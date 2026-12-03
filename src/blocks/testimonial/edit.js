@@ -59,6 +59,7 @@ export default function Edit( {
 
 		showAuthorName,
 		showAuthorDesignation,
+		showReviewDate,
 		showTestimonialTitle,
 		showTestimonialText,
 		showAuthorImage,
@@ -75,6 +76,7 @@ export default function Edit( {
 		verticalPaginationAlignment,
 		authorNameHtmlTag,
 		authorDesignationHtmlTag,
+		reviewDateHtmlTag,
 		testimonialTitleHtmlTag,
 		testimonialTextHtmlTag,
 		globalID,
@@ -133,10 +135,16 @@ export default function Edit( {
 
 	const [ sliderItemList, setSliderItemList ] = useState( sliderItems );
 	const [ selectedSlideIndex, setSelectedSlideIndex ] = useState( 0 );
+	// Slide whose review date is being edited, kept mounted while the value is empty
+	const [ editingReviewDateId, setEditingReviewDateId ] = useState( null );
+	// Serialized slide list last shared between local state and the attribute
+	const syncedItemsRef = useRef( JSON.stringify( sliderItems ) );
 
 	// Refs for vanilla JS Swiper
 	const swiperContainerRef = useRef( null );
 	const swiperInstanceRef = useRef( null );
+	// Last active slide, so inline canvas edits do not snap the preview back to slide 1
+	const activeSlideIndexRef = useRef( 0 );
 
 	// Ref for panel settings focus management
 	const panelRef = useRef( null );
@@ -250,6 +258,11 @@ export default function Edit( {
 				  }
 				: false,
 			speed: speed?.[ deviceType ] || 800,
+			// Rebuilt instances resume on the slide the author was viewing
+			initialSlide: Math.min(
+				activeSlideIndexRef.current,
+				Math.max( sliderItemList.length - 1, 0 )
+			),
 			allowTouchMove: allowTouchMove,
 			mousewheel: mousewheelControl,
 			keyboard: keyboardNavigation
@@ -291,9 +304,14 @@ export default function Edit( {
 				},
 			} ),
 			on: {
-				init: ( swiper ) => setSelectedSlideIndex( swiper.realIndex ),
-				slideChange: ( swiper ) =>
-					setSelectedSlideIndex( swiper.realIndex ),
+				init: ( swiper ) => {
+					activeSlideIndexRef.current = swiper.realIndex;
+					setSelectedSlideIndex( swiper.realIndex );
+				},
+				slideChange: ( swiper ) => {
+					activeSlideIndexRef.current = swiper.realIndex;
+					setSelectedSlideIndex( swiper.realIndex );
+				},
 			},
 		};
 
@@ -358,6 +376,7 @@ export default function Edit( {
 				'This is the best testimonial plugin I have ever used. Highly recommended for any WordPress site!',
 			authorName: 'Alex Hunter',
 			authorDesignation: 'Software Engineer, Google',
+			reviewDate: '',
 			authorImage: {
 				url: authorImagePlaceholder,
 				id: '',
@@ -571,23 +590,38 @@ export default function Edit( {
 	};
 
 	/**
-	 * Keep sliderItems attribute in sync with local state
+	 * Keep the local slide list and the sliderItems attribute in sync
+	 * A list restored by undo or redo replaces the local state, while local
+	 * edits are written back to the attribute
 	 */
 	useEffect( () => {
-		setAttributes( { sliderItems: sliderItemList } );
-	}, [ sliderItemList, setAttributes ] );
+		const attributeItems = JSON.stringify( sliderItems );
+		const localItems = JSON.stringify( sliderItemList );
+
+		if ( attributeItems === syncedItemsRef.current ) {
+			if ( localItems !== syncedItemsRef.current ) {
+				syncedItemsRef.current = localItems;
+				setAttributes( { sliderItems: sliderItemList } );
+			}
+			return;
+		}
+
+		syncedItemsRef.current = attributeItems;
+		setSliderItemList( sliderItems );
+	}, [ sliderItems, sliderItemList, setAttributes ] );
 
 	/**
 	 * Updates a specific field of a slide at the given index
 	 * Used for RichText component changes
 	 */
 	const updateItem = ( index, field, value ) => {
-		const newItems = sliderItems.map( ( item, i ) => {
+		const newItems = sliderItemList.map( ( item, i ) => {
 			if ( i === index ) {
 				return { ...item, [ field ]: value };
 			}
 			return item;
 		} );
+		setSliderItemList( newItems );
 		setAttributes( { sliderItems: newItems } );
 	};
 
@@ -1068,6 +1102,47 @@ export default function Edit( {
 																					)
 																				}
 																				placeholder="Enter author designation"
+																			/>
+																		</div>
+																	) }
+																{ showReviewDate?.[
+																	deviceType
+																] &&
+																	( item.reviewDate ||
+																		editingReviewDateId ===
+																			item.id ) && (
+																		<div className="gslider-testimonial-review-date-wrapper">
+																			<RichText
+																				tagName={
+																					reviewDateHtmlTag
+																				}
+																				className="gslider-testimonial-review-date"
+																				value={
+																					item.reviewDate
+																				}
+																				onChange={ (
+																					value
+																				) =>
+																					handleChangeItem(
+																						item.id,
+																						'reviewDate',
+																						value
+																					)
+																				}
+																				onFocus={ () =>
+																					setEditingReviewDateId(
+																						item.id
+																					)
+																				}
+																				onBlur={ () =>
+																					setEditingReviewDateId(
+																						null
+																					)
+																				}
+																				placeholder={ __(
+																					'Enter review date',
+																					'gslider-blocks'
+																				) }
 																			/>
 																		</div>
 																	) }
