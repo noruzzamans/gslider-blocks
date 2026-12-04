@@ -16,6 +16,7 @@
  * 11. Post Carousel preserves enclosing host post context across multiple carousels and restores prior post state.
  * 12. Reusable block (synced pattern) expansion only happens for published, unprotected, or readable wp_block posts.
  * 13. Testimonial vertical direction reaches swiperConfig and turns off autoHeight.
+ * 14. Logo Carousel row layout defaults and stored two-row overrides reach REST output.
  *
  * @package GSlider\Tests\RestApi
  */
@@ -862,6 +863,47 @@ class BlockParserTest {
 			'gslider-blocks/logo-carousel'
 		);
 		$this->assert_true( 'https://example.com/logo.png' === $logo['slides'][0]['url'] && ! isset( $logo['slides'][0]['title'] ), 'logo slides stay logo items' );
+		$this->assert_true( 1 === $logo['attrs']['layoutRows'] && 20 === $logo['attrs']['rowGap']['Mobile'], 'logo carousel fills row layout defaults' );
+
+		$dual_logo = $this->normalize(
+			[
+				'layoutRows' => 2,
+				'rowGap'     => [
+					'Desktop' => 32,
+					'Tablet'  => 24,
+					'Mobile'  => 16,
+				],
+				'logos'      => [
+					[
+						'id'  => 1,
+						'url' => 'https://example.com/one.png',
+						'alt' => 'One',
+					],
+					[
+						'id'  => 2,
+						'url' => 'https://example.com/two.png',
+						'alt' => 'Two',
+					],
+					[
+						'id'  => 3,
+						'url' => 'https://example.com/three.png',
+						'alt' => 'Three',
+					],
+					[
+						'id'  => 4,
+						'url' => 'https://example.com/four.png',
+						'alt' => 'Four',
+					],
+				],
+			],
+			'gslider-blocks/logo-carousel'
+		);
+		$this->assert_true( 2 === $dual_logo['attrs']['layoutRows'] && [ 'Desktop' => 32, 'Tablet' => 24, 'Mobile' => 16 ] === $dual_logo['attrs']['rowGap'], 'logo carousel keeps all two-row overrides' );
+		$this->assert_true(
+			4 === $dual_logo['totalSlides']
+			&& [ 'https://example.com/one.png', 'https://example.com/two.png', 'https://example.com/three.png', 'https://example.com/four.png' ] === array_column( $dual_logo['slides'], 'url' ),
+			'two-row parsing keeps the original logo list in attribute order'
+		);
 
 		$testimonial = $this->normalize(
 			[
