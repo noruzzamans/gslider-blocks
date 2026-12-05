@@ -27,7 +27,7 @@ import {
 	getExcerpt,
 	getAuthorName,
 	getAuthorAvatarUrl,
-	getFormattedDate,
+	getSiteFormattedDate,
 	calculateReadingTime,
 	getRelativeDate,
 	getCommentCount,
@@ -1092,7 +1092,8 @@ export default function Edit( {
 								const authorName = getAuthorName( post );
 								const authorAvatarUrl =
 									getAuthorAvatarUrl( post );
-								const formattedDate = getFormattedDate( post );
+								const formattedDate =
+									getSiteFormattedDate( post );
 								const TagName = postTitleHtmlTag || 'h3';
 								const ExcerptTagName =
 									postExcerptHtmlTag || 'p';
