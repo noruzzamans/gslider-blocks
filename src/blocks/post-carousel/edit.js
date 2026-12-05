@@ -43,6 +43,25 @@ import {
 } from '@Utils/animation-utils';
 
 /**
+ * Render the content of one custom navigation arrow.
+ *
+ * Mirrors NavigationBuilder::render_arrow_button(): each arrow resolves its
+ * own icon or image, so mixing an icon with an image renders one pair.
+ *
+ * @param {string} align    Arrow source, 'icon' or 'image'.
+ * @param {string} icon     Icon slug used when the source is an icon.
+ * @param {string} imageUrl Image URL used when the source is an image.
+ * @param {string} imageAlt Image alternative text.
+ * @return {Element|null} Arrow content, or null when nothing is set.
+ */
+const renderCustomArrowIcon = ( align, icon, imageUrl, imageAlt ) => {
+	if ( align === 'image' ) {
+		return imageUrl ? <img src={ imageUrl } alt={ imageAlt } /> : null;
+	}
+	return renderSVG( icon );
+};
+
+/**
  * Return the number of preview slides the newsroom queue asks for.
  * @param {boolean} isDesktop  Whether the current device is the desktop one.
  * @param {string}  deviceType The device the editor is previewing.
@@ -291,6 +310,13 @@ export default function Edit( {
 		activeCarouselMode !== 'marquee' &&
 		! isMobileOnlyDesktop;
 
+	// PHP adds has-pagination only when a breakpoint enables pagination.
+	const hasAnyPagination = Boolean(
+		showPagination?.Desktop ||
+			showPagination?.Tablet ||
+			showPagination?.Mobile
+	);
+
 	/** Block props for container */
 	const blockProps = useBlockProps( {
 		className: `gslider-post-carousel-wrapper ${ blockId } is-layout-${ activeLayoutMode } is-preset-${ activePresetStyle } is-mode-${ activeCarouselMode }${
@@ -305,7 +331,7 @@ export default function Edit( {
 			isSpotlightActive ? ' is-spotlight' : ''
 		} ${ navigationArrowPositionType } ${ navigationArrowPosition } ${
 			isEqualHeight ? 'has-equal-height ' : ''
-		}${ showPagination ? 'has-pagination' : '' } ${
+		}${ hasAnyPagination ? 'has-pagination' : '' } ${
 			cardHoverAnimation !== 'none'
 				? `gslider-card-hover-${ cardHoverAnimation }`
 				: ''
@@ -958,7 +984,9 @@ export default function Edit( {
 				( Number( attributes.offset?.Desktop ) > 0 ||
 					Number( attributes.offset?.Tablet ) > 0 ||
 					Number( attributes.offset?.Mobile ) > 0 ) ) ||
-			attributes?.excludeCurrentPost === true
+			attributes?.excludeCurrentPost === true ||
+			attributes?.stickyPosts === 'only' ||
+			attributes?.useRelatedPostsQuery === true
 	);
 
 	const handleResetFilters = () => {
@@ -974,6 +1002,8 @@ export default function Edit( {
 			taxonomyQuery: {},
 			offset: { Desktop: 0, Tablet: 0, Mobile: 0 },
 			excludeCurrentPost: false,
+			stickyPosts: 'include',
+			useRelatedPostsQuery: false,
 		} );
 	};
 
@@ -2118,9 +2148,7 @@ export default function Edit( {
 
 						{ canShowNavigation &&
 							navigationArrowsIconSwitcher &&
-							navigationArrowPositionType === 'inside' &&
-							( navigationArrowsIconLeftAlign === 'icon' ||
-								navigationArrowsIconRightAlign === 'icon' ) && (
+							navigationArrowPositionType === 'inside' && (
 								<div
 									className={ `gslider-navigation-custom-icon-wrapper ${ navigationArrowPositionType } ${ navigationArrowPosition }` }
 								>
@@ -2134,8 +2162,11 @@ export default function Edit( {
 											'gslider-blocks'
 										) }
 									>
-										{ renderSVG(
-											navigationArrowsIconLeft
+										{ renderCustomArrowIcon(
+											navigationArrowsIconLeftAlign,
+											navigationArrowsIconLeft,
+											navigationArrowsIconLeftImageUrl,
+											navigationArrowsIconLeftImageAlt
 										) }
 									</div>
 									<div
@@ -2148,60 +2179,12 @@ export default function Edit( {
 											'gslider-blocks'
 										) }
 									>
-										{ renderSVG(
-											navigationArrowsIconRight
+										{ renderCustomArrowIcon(
+											navigationArrowsIconRightAlign,
+											navigationArrowsIconRight,
+											navigationArrowsIconRightImageUrl,
+											navigationArrowsIconRightImageAlt
 										) }
-									</div>
-								</div>
-							) }
-
-						{ canShowNavigation &&
-							navigationArrowsIconSwitcher &&
-							navigationArrowPositionType === 'inside' &&
-							( navigationArrowsIconLeftAlign === 'image' ||
-								navigationArrowsIconRightAlign === 'image' ) &&
-							( navigationArrowsIconLeftImageUrl ||
-								navigationArrowsIconRightImageUrl ) && (
-								<div
-									className={ `gslider-navigation-custom-icon-wrapper ${ navigationArrowPositionType } ${ navigationArrowPosition }` }
-								>
-									<div
-										className="swiper-button-prev"
-										ref={ prevRef }
-										role="button"
-										tabIndex={ 0 }
-										aria-label={ __(
-											'Previous slide',
-											'gslider-blocks'
-										) }
-									>
-										<img
-											src={
-												navigationArrowsIconLeftImageUrl
-											}
-											alt={
-												navigationArrowsIconLeftImageAlt
-											}
-										/>
-									</div>
-									<div
-										className="swiper-button-next"
-										ref={ nextRef }
-										role="button"
-										tabIndex={ 0 }
-										aria-label={ __(
-											'Next slide',
-											'gslider-blocks'
-										) }
-									>
-										<img
-											src={
-												navigationArrowsIconRightImageUrl
-											}
-											alt={
-												navigationArrowsIconRightImageAlt
-											}
-										/>
 									</div>
 								</div>
 							) }
@@ -2277,9 +2260,7 @@ export default function Edit( {
 
 				{ canShowNavigation &&
 					navigationArrowsIconSwitcher &&
-					navigationArrowPositionType === 'outside' &&
-					( navigationArrowsIconLeftAlign === 'icon' ||
-						navigationArrowsIconRightAlign === 'icon' ) && (
+					navigationArrowPositionType === 'outside' && (
 						<div
 							className={ `gslider-navigation-custom-icon-wrapper ${ navigationArrowPositionType } ${ navigationArrowPosition }` }
 						>
@@ -2293,7 +2274,12 @@ export default function Edit( {
 									'gslider-blocks'
 								) }
 							>
-								{ renderSVG( navigationArrowsIconLeft ) }
+								{ renderCustomArrowIcon(
+									navigationArrowsIconLeftAlign,
+									navigationArrowsIconLeft,
+									navigationArrowsIconLeftImageUrl,
+									navigationArrowsIconLeftImageAlt
+								) }
 							</div>
 							<div
 								className="swiper-button-next"
@@ -2305,50 +2291,12 @@ export default function Edit( {
 									'gslider-blocks'
 								) }
 							>
-								{ renderSVG( navigationArrowsIconRight ) }
-							</div>
-						</div>
-					) }
-
-				{ canShowNavigation &&
-					navigationArrowsIconSwitcher &&
-					navigationArrowPositionType === 'outside' &&
-					( navigationArrowsIconLeftAlign === 'image' ||
-						navigationArrowsIconRightAlign === 'image' ) &&
-					( navigationArrowsIconLeftImageUrl ||
-						navigationArrowsIconRightImageUrl ) && (
-						<div
-							className={ `gslider-navigation-custom-icon-wrapper ${ navigationArrowPositionType } ${ navigationArrowPosition }` }
-						>
-							<div
-								className="swiper-button-prev"
-								ref={ prevRef }
-								role="button"
-								tabIndex={ 0 }
-								aria-label={ __(
-									'Previous slide',
-									'gslider-blocks'
+								{ renderCustomArrowIcon(
+									navigationArrowsIconRightAlign,
+									navigationArrowsIconRight,
+									navigationArrowsIconRightImageUrl,
+									navigationArrowsIconRightImageAlt
 								) }
-							>
-								<img
-									src={ navigationArrowsIconLeftImageUrl }
-									alt={ navigationArrowsIconLeftImageAlt }
-								/>
-							</div>
-							<div
-								className="swiper-button-next"
-								ref={ nextRef }
-								role="button"
-								tabIndex={ 0 }
-								aria-label={ __(
-									'Next slide',
-									'gslider-blocks'
-								) }
-							>
-								<img
-									src={ navigationArrowsIconRightImageUrl }
-									alt={ navigationArrowsIconRightImageAlt }
-								/>
 							</div>
 						</div>
 					) }
