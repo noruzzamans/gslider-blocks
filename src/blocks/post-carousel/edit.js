@@ -1252,6 +1252,14 @@ export default function Edit( {
 								const hasThumbnailMedia = Boolean(
 									featuredImageUrl || allowFallback
 								);
+								// The title already links to the post, so the image
+								// link is a pointer-only duplicate, as in PHP.
+								const titleIsLink = Boolean(
+									enablePostTitleLink &&
+										showPostTitle?.Desktop &&
+										showPostTitle?.Tablet &&
+										showPostTitle?.Mobile
+								);
 								const hasRenderedThumbnail = Boolean(
 									showFeaturedImage?.[ deviceType ] &&
 										hasThumbnailMedia
@@ -1381,9 +1389,16 @@ export default function Edit( {
 																		) =>
 																			e.preventDefault()
 																		}
-																		aria-label={
-																			postTitleText
-																		}
+																		{ ...( titleIsLink
+																			? {
+																					tabIndex:
+																						-1,
+																					'aria-hidden': true,
+																			  }
+																			: {
+																					'aria-label':
+																						postTitleText,
+																			  } ) }
 																	>
 																		{
 																			thumbnailMedia
