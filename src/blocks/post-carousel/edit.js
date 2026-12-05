@@ -6,7 +6,13 @@ import {
 	ToolbarButton,
 	ToolbarDropdownMenu,
 } from '@wordpress/components';
-import { Fragment, useEffect, useRef, useState } from '@wordpress/element';
+import {
+	Fragment,
+	cloneElement,
+	useEffect,
+	useRef,
+	useState,
+} from '@wordpress/element';
 import { useSelect } from '@wordpress/data';
 import { useMergeRefs } from '@wordpress/compose';
 import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
@@ -1839,16 +1845,14 @@ export default function Edit( {
 																				(
 																					item,
 																					idx
-																				) => (
-																					<Fragment
-																						key={
-																							item.key
-																						}
-																					>
-																						{ idx >
-																							0 &&
-																							sepChar !==
-																								'' && (
+																				) =>
+																					idx >
+																						0 &&
+																					sepChar !==
+																						''
+																						? cloneElement(
+																								item,
+																								null,
 																								<span
 																									className="gslider-meta-sep"
 																									aria-hidden="true"
@@ -1856,13 +1860,12 @@ export default function Edit( {
 																									{
 																										sepChar
 																									}
-																								</span>
-																							) }
-																						{
-																							item
-																						}
-																					</Fragment>
-																				)
+																								</span>,
+																								item
+																									.props
+																									.children
+																						  )
+																						: item
 																			) }
 																		</div>
 																	);
