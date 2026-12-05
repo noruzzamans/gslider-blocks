@@ -6273,17 +6273,10 @@ var generateBaseSliderStyle = (attributes2) => {
                 display: ${showReviewDate?.Tablet ? "block" : "none"};
             }
             .${blockId}.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper .gslider-testimonial-review-date {
-                ${reviewDateFontFamily ? `font-family: ${reviewDateFontFamily};` : ""}
                 ${reviewDateFontSize.Tablet ? `font-size: ${reviewDateFontSize.Tablet}${reviewDateFontSizeUnits?.Tablet || "px"};` : ""}
                 ${reviewDateLineHeight.Tablet ? `line-height: ${reviewDateLineHeight.Tablet}${reviewDateLineHeightUnits?.Tablet || "px"};` : ""}
                 ${reviewDateLetterSpacing.Tablet ? `letter-spacing: ${reviewDateLetterSpacing.Tablet}${reviewDateLetterSpacingUnits?.Tablet || "px"};` : ""}
                 ${reviewDateWordSpacing.Tablet ? `word-spacing: ${reviewDateWordSpacing.Tablet}${reviewDateWordSpacingUnits?.Tablet || "px"};` : ""}
-                ${reviewDateFontWeight ? `font-weight: ${reviewDateFontWeight};` : ""}
-                ${reviewDateFontStyle ? `font-style: ${reviewDateFontStyle};` : ""}
-                ${reviewDateTextTransform ? `text-transform: ${reviewDateTextTransform};` : ""}
-                ${reviewDateTextDecoration ? `text-decoration: ${reviewDateTextDecoration};` : ""}
-                ${reviewDateColor ? `color: ${reviewDateColor};` : ""}
-                transition: color .3s ease-in-out;
             }
             
             /** Start Quote Icon Style */
@@ -6604,17 +6597,10 @@ var generateBaseSliderStyle = (attributes2) => {
                 display: ${showReviewDate?.Mobile ? "block" : "none"};
             }
             .${blockId}.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper .gslider-testimonial-review-date {
-                ${reviewDateFontFamily ? `font-family: ${reviewDateFontFamily};` : ""}
                 ${reviewDateFontSize.Mobile ? `font-size: ${reviewDateFontSize.Mobile}${reviewDateFontSizeUnits?.Mobile || "px"};` : ""}
                 ${reviewDateLineHeight.Mobile ? `line-height: ${reviewDateLineHeight.Mobile}${reviewDateLineHeightUnits?.Mobile || "px"};` : ""}
                 ${reviewDateLetterSpacing.Mobile ? `letter-spacing: ${reviewDateLetterSpacing.Mobile}${reviewDateLetterSpacingUnits?.Mobile || "px"};` : ""}
                 ${reviewDateWordSpacing.Mobile ? `word-spacing: ${reviewDateWordSpacing.Mobile}${reviewDateWordSpacingUnits?.Mobile || "px"};` : ""}
-                ${reviewDateFontWeight ? `font-weight: ${reviewDateFontWeight};` : ""}
-                ${reviewDateFontStyle ? `font-style: ${reviewDateFontStyle};` : ""}
-                ${reviewDateTextTransform ? `text-transform: ${reviewDateTextTransform};` : ""}
-                ${reviewDateTextDecoration ? `text-decoration: ${reviewDateTextDecoration};` : ""}
-                ${reviewDateColor ? `color: ${reviewDateColor};` : ""}
-                transition: color .3s ease-in-out;
             }
             
             /** Start Quote Icon Style */

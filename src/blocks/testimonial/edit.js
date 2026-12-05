@@ -137,14 +137,10 @@ export default function Edit( {
 	const [ selectedSlideIndex, setSelectedSlideIndex ] = useState( 0 );
 	// Slide whose review date is being edited, kept mounted while the value is empty
 	const [ editingReviewDateId, setEditingReviewDateId ] = useState( null );
-	// Serialized slide list last shared between local state and the attribute
-	const syncedItemsRef = useRef( JSON.stringify( sliderItems ) );
 
 	// Refs for vanilla JS Swiper
 	const swiperContainerRef = useRef( null );
 	const swiperInstanceRef = useRef( null );
-	// Last active slide, so inline canvas edits do not snap the preview back to slide 1
-	const activeSlideIndexRef = useRef( 0 );
 
 	// Ref for panel settings focus management
 	const panelRef = useRef( null );
@@ -258,11 +254,6 @@ export default function Edit( {
 				  }
 				: false,
 			speed: speed?.[ deviceType ] || 800,
-			// Rebuilt instances resume on the slide the author was viewing
-			initialSlide: Math.min(
-				activeSlideIndexRef.current,
-				Math.max( sliderItemList.length - 1, 0 )
-			),
 			allowTouchMove: allowTouchMove,
 			mousewheel: mousewheelControl,
 			keyboard: keyboardNavigation
@@ -304,14 +295,9 @@ export default function Edit( {
 				},
 			} ),
 			on: {
-				init: ( swiper ) => {
-					activeSlideIndexRef.current = swiper.realIndex;
-					setSelectedSlideIndex( swiper.realIndex );
-				},
-				slideChange: ( swiper ) => {
-					activeSlideIndexRef.current = swiper.realIndex;
-					setSelectedSlideIndex( swiper.realIndex );
-				},
+				init: ( swiper ) => setSelectedSlideIndex( swiper.realIndex ),
+				slideChange: ( swiper ) =>
+					setSelectedSlideIndex( swiper.realIndex ),
 			},
 		};
 
@@ -441,7 +427,25 @@ export default function Edit( {
 			itemBackgroundOverlayOpacity: 0.5,
 		};
 		setAttributes( { sliderItems: [ ...sliderItems, newItem ] } );
-		setSliderItemList( [ ...sliderItemList, newItem ] );
+		setSliderItemList(
+			withLatestReviewDates( [ ...sliderItemList, newItem ] )
+		);
+	};
+
+	/**
+	 * Keeps the latest review dates when rebuilding the local slide list
+	 * A slide whose date is being updated explicitly keeps its new value
+	 */
+	const withLatestReviewDates = ( items, updatedId = null ) => {
+		const latestDates = new Map(
+			sliderItems.map( ( item ) => [ item.id, item.reviewDate ?? '' ] )
+		);
+
+		return items.map( ( item ) =>
+			item.id !== updatedId && latestDates.has( item.id )
+				? { ...item, reviewDate: latestDates.get( item.id ) }
+				: item
+		);
 	};
 
 	/**
@@ -538,7 +542,12 @@ export default function Edit( {
 			return item;
 		} );
 
-		setSliderItemList( updatedItems );
+		setSliderItemList(
+			withLatestReviewDates(
+				updatedItems,
+				key === 'reviewDate' ? id : null
+			)
+		);
 	};
 
 	/**
@@ -554,7 +563,9 @@ export default function Edit( {
 					.substr( 2, 5 ) }`,
 			};
 			setAttributes( { sliderItems: [ ...sliderItems, newItem ] } );
-			setSliderItemList( [ ...sliderItemList, newItem ] );
+			setSliderItemList(
+				withLatestReviewDates( [ ...sliderItemList, newItem ] )
+			);
 		}
 	};
 
@@ -571,7 +582,9 @@ export default function Edit( {
 			const newIndex = sliderItems.findIndex(
 				( item ) => item.id === over.id
 			);
-			const updatedItems = arrayMove( sliderItems, oldIndex, newIndex );
+			const updatedItems = withLatestReviewDates(
+				arrayMove( sliderItems, oldIndex, newIndex )
+			);
 			setAttributes( { sliderItems: updatedItems } );
 			setSliderItemList( updatedItems );
 		}
@@ -582,46 +595,44 @@ export default function Edit( {
 	 * Updates both state and block attributes
 	 */
 	const handleDeleteItem = ( id ) => {
-		const updatedItems = sliderItemList.filter(
-			( item ) => item.id !== id
+		const updatedItems = withLatestReviewDates(
+			sliderItemList.filter( ( item ) => item.id !== id )
 		);
 		setAttributes( { sliderItems: updatedItems } );
 		setSliderItemList( updatedItems );
 	};
 
 	/**
-	 * Keep the local slide list and the sliderItems attribute in sync
-	 * A list restored by undo or redo replaces the local state, while local
-	 * edits are written back to the attribute
+	 * Keep sliderItems attribute in sync with local state
 	 */
 	useEffect( () => {
-		const attributeItems = JSON.stringify( sliderItems );
-		const localItems = JSON.stringify( sliderItemList );
-
-		if ( attributeItems === syncedItemsRef.current ) {
-			if ( localItems !== syncedItemsRef.current ) {
-				syncedItemsRef.current = localItems;
-				setAttributes( { sliderItems: sliderItemList } );
-			}
-			return;
-		}
-
-		syncedItemsRef.current = attributeItems;
-		setSliderItemList( sliderItems );
-	}, [ sliderItems, sliderItemList, setAttributes ] );
+		setAttributes( { sliderItems: sliderItemList } );
+	}, [ sliderItemList, setAttributes ] );
 
 	/**
 	 * Updates a specific field of a slide at the given index
 	 * Used for RichText component changes
 	 */
 	const updateItem = ( index, field, value ) => {
-		const newItems = sliderItemList.map( ( item, i ) => {
+		const newItems = sliderItems.map( ( item, i ) => {
 			if ( i === index ) {
 				return { ...item, [ field ]: value };
 			}
 			return item;
 		} );
-		setSliderItemList( newItems );
+		setAttributes( { sliderItems: newItems } );
+	};
+
+	/**
+	 * Updates a review date by slide ID without changing the local slide list
+	 */
+	const updateReviewDate = ( id, value ) => {
+		const newItems = sliderItems.map( ( item ) => {
+			if ( item.id === id ) {
+				return { ...item, reviewDate: value };
+			}
+			return item;
+		} );
 		setAttributes( { sliderItems: newItems } );
 	};
 
@@ -695,6 +706,7 @@ export default function Edit( {
 				setAttributes={ setAttributes }
 				handleAddItem={ handleAddItem }
 				handleChangeItem={ handleChangeItem }
+				handleReviewDateChange={ updateReviewDate }
 				handleDuplicateItem={ handleDuplicateItem }
 				handleDragEnd={ handleDragEnd }
 				handleDeleteItem={ handleDeleteItem }
@@ -714,6 +726,11 @@ export default function Edit( {
 				>
 					<div className="swiper-wrapper">
 						{ sliderItemList.map( ( item, index ) => {
+							const attributeItem = sliderItems.find(
+								( slide ) => slide.id === item.id
+							);
+							const attributeReviewDate =
+								attributeItem?.reviewDate ?? '';
 							return (
 								<div className="swiper-slide" key={ item.id }>
 									<div
@@ -1108,7 +1125,7 @@ export default function Edit( {
 																{ showReviewDate?.[
 																	deviceType
 																] &&
-																	( item.reviewDate ||
+																	( attributeReviewDate ||
 																		editingReviewDateId ===
 																			item.id ) && (
 																		<div className="gslider-testimonial-review-date-wrapper">
@@ -1118,14 +1135,13 @@ export default function Edit( {
 																				}
 																				className="gslider-testimonial-review-date"
 																				value={
-																					item.reviewDate
+																					attributeReviewDate
 																				}
 																				onChange={ (
 																					value
 																				) =>
-																					handleChangeItem(
+																					updateReviewDate(
 																						item.id,
-																						'reviewDate',
 																						value
 																					)
 																				}

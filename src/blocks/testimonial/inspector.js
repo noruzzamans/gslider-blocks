@@ -72,14 +72,15 @@ import { normalizeContentOrder } from './content-order';
 /**
  * Testimonial Slider inspector settings panel.
  *
- * @param {Object}   props                     Component props.
- * @param {Object}   props.attributes          Current block attributes.
- * @param {Function} props.setAttributes       Attribute setter callback.
- * @param {Function} props.handleAddItem       Adds a new testimonial slide.
- * @param {Function} props.handleChangeItem    Updates a testimonial slide.
- * @param {Function} props.handleDuplicateItem Duplicates a testimonial slide.
- * @param {Function} props.handleDragEnd       Persists slide reordering.
- * @param {Function} props.handleDeleteItem    Removes a testimonial slide.
+ * @param {Object}   props                        Component props.
+ * @param {Object}   props.attributes             Current block attributes.
+ * @param {Function} props.setAttributes          Attribute setter callback.
+ * @param {Function} props.handleAddItem          Adds a new testimonial slide.
+ * @param {Function} props.handleChangeItem       Updates a testimonial slide.
+ * @param {Function} props.handleDuplicateItem    Duplicates a testimonial slide.
+ * @param {Function} props.handleDragEnd          Persists slide reordering.
+ * @param {Function} props.handleDeleteItem       Removes a testimonial slide.
+ * @param {Function} props.handleReviewDateChange Updates a slide review date.
  * @return {Element} Rendered inspector panel.
  */
 const Inspector = ( {
@@ -87,6 +88,7 @@ const Inspector = ( {
 	setAttributes,
 	handleAddItem,
 	handleChangeItem,
+	handleReviewDateChange,
 	handleDuplicateItem,
 	handleDragEnd,
 	handleDeleteItem,
@@ -1188,6 +1190,9 @@ const Inspector = ( {
 										id={ item.id }
 										item={ item }
 										handleChangeItem={ handleChangeItem }
+										handleReviewDateChange={
+											handleReviewDateChange
+										}
 										handleDeleteItem={ handleDeleteItem }
 										handleDuplicateItem={
 											handleDuplicateItem
@@ -3072,7 +3077,11 @@ const Inspector = ( {
 				</PanelBody>
 			) }
 
-			{ showReviewDate?.[ deviceType ] && (
+			{ Boolean(
+				showReviewDate?.Desktop ||
+					showReviewDate?.Tablet ||
+					showReviewDate?.Mobile
+			) && (
 				<PanelBody
 					title={ __( 'Review Date', 'gslider-blocks' ) }
 					opened={ openPanels.styles === 'reviewDate' }

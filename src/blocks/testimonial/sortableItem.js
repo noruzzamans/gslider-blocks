@@ -27,6 +27,7 @@ export default function SortableItem( {
 	id,
 	item,
 	handleChangeItem,
+	handleReviewDateChange,
 	handleDeleteItem,
 	handleDuplicateItem,
 	index,
@@ -212,9 +213,8 @@ export default function SortableItem( {
 										) }
 										value={ item.reviewDate || '' }
 										onChangeValue={ ( value ) =>
-											handleChangeItem(
+											handleReviewDateChange(
 												item.id,
-												'reviewDate',
 												value
 											)
 										}
