@@ -322,12 +322,13 @@ var layoutAttributes = {
     type: "string",
     default: "outside"
   },
+  // Phones swipe and use the bullets, so arrows are off there by default.
   showNavigation: {
     type: "object",
     default: {
       Desktop: true,
       Tablet: true,
-      Mobile: true
+      Mobile: false
     }
   },
   showPagination: {
@@ -358,7 +359,7 @@ var layoutAttributes = {
   },
   heroHeightMobile: {
     type: "number",
-    default: 340
+    default: 400
   },
   heroContentAlignment: {
     type: "string",
@@ -394,7 +395,7 @@ var layoutAttributes = {
   },
   overlayGradientScrim: {
     type: "string",
-    default: "linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.4) 60%, transparent 100%)"
+    default: "linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.64) 50%, rgba(0, 0, 0, 0.55) 88%, rgba(0, 0, 0, 0.2) 100%)"
   },
   overlayScrimHeight: {
     type: "number",
@@ -1141,12 +1142,13 @@ var carouselAttributes = {
       Mobile: "px"
     }
   },
+  // Arrow width plus a gap, so outside arrows never sit on the cards.
   navigationArrowPositionOutsidePadding: {
     type: "object",
     default: {
-      Desktop: "30",
-      Tablet: "30",
-      Mobile: "30"
+      Desktop: "56",
+      Tablet: "56",
+      Mobile: "40"
     }
   },
   navigationArrowPositionOutsidePaddingUnits: {
@@ -4664,9 +4666,10 @@ var elementAttributes = {
   },
   /** End Post Date Padding */
   /** End Post Date */
+  // Empty resolves to the translated "Read More" label in edit.js and PHP.
   readMoreButtonText: {
     type: "string",
-    default: "Read More"
+    default: ""
   },
   readMoreButtonLinkType: {
     type: "string",
@@ -6252,7 +6255,7 @@ var buildCardDesktop = (attributes2) => {
     postLayoutMode = "classic",
     heroHeightDesktop = 520,
     heroHeightTablet = 420,
-    heroHeightMobile = 340,
+    heroHeightMobile = 400,
     spotlightScaleSide = 0.92,
     spotlightOpacitySide = 0.65,
     newsroomMainWidth = 65,
@@ -6300,7 +6303,7 @@ var buildCardDesktop = (attributes2) => {
   );
   const safeHeroHeightMobile = Math.min(
     1200,
-    Math.max(200, parseInt(heroHeightMobile, 10) || 340)
+    Math.max(200, parseInt(heroHeightMobile, 10) || 400)
   );
   const safeNewsroomMainWidth = Math.min(
     80,
@@ -6346,7 +6349,7 @@ var buildCardDesktop = (attributes2) => {
       )
     ).toFixed(2)
   );
-  const defaultScrim = "linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.4) 60%, transparent 100%)";
+  const defaultScrim = "linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.64) 50%, rgba(0, 0, 0, 0.55) 88%, rgba(0, 0, 0, 0.2) 100%)";
   const strippedScrim = typeof overlayGradientScrim === "string" ? overlayGradientScrim.replace(/[;{}<>]/g, "").trim() : "";
   const safeOverlayScrim = strippedScrim !== "" ? strippedScrim : defaultScrim;
   const normalBg = buildPostCardBackgroundStyles(attributes2, "Normal");
@@ -6698,7 +6701,19 @@ var buildImageTagResponsive = (attributes2, device) => {
 };
 
 // ../../src/blocks/post-carousel/styling/buildNavPaginationStyles.js
-var buildOutsideWrapperPadding = (attributes2, device) => {
+var DEVICES = ["Desktop", "Tablet", "Mobile"];
+var DEVICE_MEDIA = {
+  Desktop: "(min-width: 1025px)",
+  Tablet: "(min-width: 768px) and (max-width: 1024px)",
+  Mobile: "(max-width: 767px)"
+};
+var rendersControl = (attributes2, toggle, device) => attributes2.carouselMode !== "marquee" && !(attributes2.carouselMode === "mobile-only" && device === "Desktop") && Boolean(toggle?.[device]);
+var scopeToDevice = (device, rule) => `
+    @media only screen and ${DEVICE_MEDIA[device]} {
+        ${rule}
+    }
+`;
+var buildOutsideWrapperPaddingRule = (attributes2, device) => {
   const {
     blockId,
     navigationArrowPosition,
@@ -6720,6 +6735,14 @@ var buildOutsideWrapperPadding = (attributes2, device) => {
         }
 	`;
 };
+var buildOutsideWrapperPadding = (attributes2) => DEVICES.filter(
+  (device) => rendersControl(attributes2, attributes2.showNavigation, device)
+).map(
+  (device) => scopeToDevice(
+    device,
+    buildOutsideWrapperPaddingRule(attributes2, device)
+  )
+).join("");
 var buildNavigationOffsets = (attributes2, device) => {
   const {
     navigationArrowPosition,
@@ -6788,8 +6811,6 @@ var buildNavigationStyles = (attributes2, device) => {
   const iconFontSize = navigationArrowSize[device] ? `font-size: ${navigationArrowSize[device]}${navigationArrowSizeUnits[device]};` : "";
   if (!isDesktop) {
     return `
-            ${buildOutsideWrapperPadding(attributes2, device)}
-
             ${navigationArrowPosition && navigationArrowPosition !== "center" ? `
                 ${wrapperSelector} {
                     gap: ${gapVal};
@@ -6834,7 +6855,7 @@ var buildNavigationStyles = (attributes2, device) => {
     "Hover"
   );
   return `
-        ${buildOutsideWrapperPadding(attributes2, "Desktop")}
+        ${buildOutsideWrapperPadding(attributes2)}
 
         ${wrapperSelector} {
             z-index: 100 !important;
@@ -6988,11 +7009,20 @@ var buildPaginationStyles = (attributes2, device) => {
             bottom: -${outsideOffset} !important;
         }
 	`;
-  const hasPaginationRule = `
-        .${blockId}.gslider-post-carousel-wrapper.has-pagination {
-            margin-bottom: ${outsideOffset};
-        }
-	`;
+  const hasPaginationRule = paginationPositionType === "outside" ? DEVICES.filter(
+    (target) => rendersControl(
+      attributes2,
+      attributes2.showPagination,
+      target
+    )
+  ).map(
+    (target) => scopeToDevice(
+      target,
+      `.${blockId}.gslider-post-carousel-wrapper.has-pagination {
+                                margin-bottom: ${paginationOutsideOffset[target] ? `${paginationOutsideOffset[target]}${paginationOutsideOffsetUnits[target]}` : "30px"};
+                            }`
+    )
+  ).join("") : "";
   if (!isDesktop) {
     return `
             .${blockId} .swiper-pagination {
@@ -7026,10 +7056,7 @@ var buildPaginationStyles = (attributes2, device) => {
                 ${paginationProgressbarHeight[device] ? `height: ${paginationProgressbarHeight[device]}${paginationProgressbarHeightUnits[device]};` : ""}
             }
 
-            ${paginationPositionType === "outside" ? `
-                ${outsideBulletsRule}
-                ${hasPaginationRule}
-            ` : ""}
+            ${paginationPositionType === "outside" ? outsideBulletsRule : ""}
 		`;
   }
   return `
@@ -7664,11 +7691,6 @@ var buildReadMoreStyles = (attributes2, device) => {
             transition: all 0.6s ease-in-out;
         }
         ` : ""}
-
-        .${blockId} .gslider-post-carousel-readmore a.gslider-post-carousel-readmore-btn:focus {
-            outline: none;
-            box-shadow: none;
-        }
 
         .${blockId} .gslider-post-carousel-readmore a.gslider-post-carousel-readmore-btn .gslider-readmore-icon-wrap {
             display: inline-flex;

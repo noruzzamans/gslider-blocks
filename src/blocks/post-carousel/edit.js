@@ -6,7 +6,13 @@ import {
 	ToolbarButton,
 	ToolbarDropdownMenu,
 } from '@wordpress/components';
-import { Fragment, useEffect, useRef, useState } from '@wordpress/element';
+import {
+	Fragment,
+	cloneElement,
+	useEffect,
+	useRef,
+	useState,
+} from '@wordpress/element';
 import { useSelect } from '@wordpress/data';
 import { useMergeRefs } from '@wordpress/compose';
 import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
@@ -19,6 +25,11 @@ import POST_CAROUSEL_PRESETS from './preset';
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import generatePostCarouselStyle from './styling';
 import { normalizeContentOrder } from './content-order';
+import blockAttributes from './attributes';
+import createFittedSwiper from './fitColumns';
+import { toAllDevices } from './inspector/deviceIndependent';
+import buildPresetUpdates from './inspector/buildPresetUpdates';
+import useDerivedAttributes from './inspector/useDerivedAttributes';
 import usePostQuery from '@Utils/hooks/usePostQuery';
 import {
 	getFeaturedImageUrl,
@@ -27,7 +38,7 @@ import {
 	getExcerpt,
 	getAuthorName,
 	getAuthorAvatarUrl,
-	getFormattedDate,
+	getSiteFormattedDate,
 	calculateReadingTime,
 	getRelativeDate,
 	getCommentCount,
@@ -41,6 +52,48 @@ import {
 	prefersReducedMotion,
 	onReducedMotionChange,
 } from '@Utils/animation-utils';
+
+/**
+ * Render the content of one custom navigation arrow.
+ *
+ * Mirrors NavigationBuilder::render_arrow_button(): each arrow resolves its
+ * own icon or image, so mixing an icon with an image renders one pair.
+ *
+ * @param {string} align    Arrow source, 'icon' or 'image'.
+ * @param {string} icon     Icon slug used when the source is an icon.
+ * @param {string} imageUrl Image URL used when the source is an image.
+ * @param {string} imageAlt Image alternative text.
+ * @return {Element|null} Arrow content, or null when nothing is set.
+ */
+const renderCustomArrowIcon = ( align, icon, imageUrl, imageAlt ) => {
+	if ( align === 'image' ) {
+		return imageUrl ? <img src={ imageUrl } alt={ imageAlt } /> : null;
+	}
+	return renderSVG( icon );
+};
+
+/**
+ * Order-insensitive comparison of two attribute values.
+ *
+ * @param {*} a First value.
+ * @param {*} b Second value.
+ * @return {boolean} True when both hold the same data.
+ */
+const isSameValue = ( a, b ) => {
+	const normalize = ( value ) =>
+		JSON.stringify(
+			value && typeof value === 'object' && ! Array.isArray( value )
+				? Object.fromEntries( Object.entries( value ).sort() )
+				: value
+		);
+	return normalize( a ) === normalize( b );
+};
+
+/**
+ * The preview device is editor state, not a style edit, so switching it must
+ * not make useBlockIdGenerator issue a new block ID.
+ */
+const BLOCK_ID_EXCLUDE_KEYS = [ 'deviceType' ];
 
 /**
  * Return the number of preview slides the newsroom queue asks for.
@@ -67,7 +120,7 @@ const desktopThumbsPerView = ( isDesktop, deviceType ) => {
  */
 const heroHeightFor = ( deviceType, attributes ) => {
 	if ( deviceType === 'Mobile' ) {
-		return attributes?.heroHeightMobile ?? 340;
+		return attributes?.heroHeightMobile ?? 400;
 	}
 	if ( deviceType === 'Tablet' ) {
 		return attributes?.heroHeightTablet ?? 420;
@@ -250,13 +303,47 @@ export default function Edit( {
 		isSelected,
 		attributes,
 		setAttributes,
+		excludeKeys: BLOCK_ID_EXCLUDE_KEYS,
 	} );
 
 	/** Start Generate Block Style */
+	const setDerivedAttributes = useDerivedAttributes(
+		attributes,
+		setAttributes
+	);
+	// A block that has no ID yet was just created. Give it the look of its
+	// preset once: the preset is shown as selected, but its values are only
+	// written on a click. Keys already changed by a transform or a pattern
+	// are kept.
 	useEffect( () => {
 		if ( blockId ) {
-			const css = generatePostCarouselStyle( attributes );
-			setAttributes( { blockStyle: css } );
+			return;
+		}
+		const updates = buildPresetUpdates(
+			presetStyle || 'classic-card',
+			attributes
+		);
+		if ( ! updates ) {
+			return;
+		}
+		setDerivedAttributes(
+			Object.fromEntries(
+				Object.entries( updates ).filter( ( [ key ] ) =>
+					isSameValue(
+						attributes[ key ],
+						blockAttributes[ key ]?.default
+					)
+				)
+			)
+		);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [] );
+
+	useEffect( () => {
+		if ( blockId ) {
+			setDerivedAttributes( {
+				blockStyle: generatePostCarouselStyle( attributes ),
+			} );
 		}
 	}, [ attributes, blockId ] );
 	/** End Generate Block Style */
@@ -291,6 +378,13 @@ export default function Edit( {
 		activeCarouselMode !== 'marquee' &&
 		! isMobileOnlyDesktop;
 
+	// PHP adds has-pagination only when a breakpoint enables pagination.
+	const hasAnyPagination = Boolean(
+		showPagination?.Desktop ||
+			showPagination?.Tablet ||
+			showPagination?.Mobile
+	);
+
 	/** Block props for container */
 	const blockProps = useBlockProps( {
 		className: `gslider-post-carousel-wrapper ${ blockId } is-layout-${ activeLayoutMode } is-preset-${ activePresetStyle } is-mode-${ activeCarouselMode }${
@@ -305,7 +399,7 @@ export default function Edit( {
 			isSpotlightActive ? ' is-spotlight' : ''
 		} ${ navigationArrowPositionType } ${ navigationArrowPosition } ${
 			isEqualHeight ? 'has-equal-height ' : ''
-		}${ showPagination ? 'has-pagination' : '' } ${
+		}${ hasAnyPagination ? 'has-pagination' : '' } ${
 			cardHoverAnimation !== 'none'
 				? `gslider-card-hover-${ cardHoverAnimation }`
 				: ''
@@ -400,7 +494,9 @@ export default function Edit( {
 	/** Construct dynamic query arguments for the REST API */
 	const queryArgs = getPostQueryArgs(
 		attributes,
-		deviceType,
+		// The server runs one query per request and reads the Desktop count
+		// and offset, so the preview does the same on every device.
+		'Desktop',
 		currentPostId,
 		taxonomies,
 		currentPostCategories,
@@ -673,9 +769,13 @@ export default function Edit( {
 				return mainSwiper;
 			}
 
-			const standardSwiper = new window.Swiper(
+			// Every breakpoint carries the previewed device's columns here, so
+			// all of them are fitted, except in the Mobile preview.
+			const standardSwiper = createFittedSwiper(
+				window.Swiper,
 				swiperContainerRef.current,
-				createSwiperSettings( reduceMotion )
+				createSwiperSettings( reduceMotion ),
+				deviceType === 'Mobile' ? Infinity : 0
 			);
 			if ( canShowAutoplayProgress && autoplayProgressFillRef.current ) {
 				standardSwiper.on(
@@ -867,60 +967,16 @@ export default function Edit( {
 	);
 
 	const handleSelectPreset = ( presetSlug ) => {
-		const preset = POST_CAROUSEL_PRESETS.find(
-			( p ) => p.value === presetSlug
-		);
-		if ( ! preset ) {
-			return;
+		const updates = buildPresetUpdates( presetSlug, attributes );
+		if ( updates ) {
+			setAttributes( updates );
 		}
-
-		const sides = [ 'top', 'right', 'bottom', 'left' ];
-		const merged = { ...attributes, ...( preset.styles || {} ) };
-		const updates = { presetStyle: presetSlug, ...( preset.styles || {} ) };
-
-		Object.entries( preset.styles || {} ).forEach( ( [ key, value ] ) => {
-			const deviceMatch = key.match( /(Desktop|Tablet|Mobile)/ );
-			if ( ! deviceMatch ) {
-				return;
-			}
-			const device = deviceMatch[ 1 ];
-			if (
-				! value ||
-				typeof value !== 'object' ||
-				Array.isArray( value ) ||
-				! sides.every( ( s ) => s in value )
-			) {
-				return;
-			}
-			const units =
-				merged?.[ `${ key.replace( device, '' ) }Units` ]?.[ device ] ||
-				'px';
-			const fmt = ( v ) =>
-				v === '' || v === undefined || v === null
-					? '0'
-					: `${ v }${ units }`;
-			const hasAny = sides.some(
-				( s ) =>
-					value[ s ] !== '' &&
-					value[ s ] !== undefined &&
-					value[ s ] !== null
-			);
-			updates[ `${ key }CssStyle` ] = hasAny
-				? sides.map( ( s ) => fmt( value[ s ] ) ).join( ' ' )
-				: '';
-		} );
-
-		setAttributes( updates );
 	};
 
 	const rawPostsPerPage = attributes?.postsPerPage;
 	const currentPostCount =
 		typeof rawPostsPerPage === 'object' && rawPostsPerPage !== null
-			? Number(
-					rawPostsPerPage?.[ deviceType ] ??
-						rawPostsPerPage?.Desktop ??
-						6
-			  ) || 6
+			? Number( rawPostsPerPage?.Desktop ?? 6 ) || 6
 			: Number( rawPostsPerPage ) || 6;
 
 	const handleUpdatePostCount = ( delta ) => {
@@ -928,16 +984,7 @@ export default function Edit( {
 			1,
 			Math.min( 30, currentPostCount + delta )
 		);
-		if ( typeof rawPostsPerPage === 'object' && rawPostsPerPage !== null ) {
-			setAttributes( {
-				postsPerPage: {
-					...rawPostsPerPage,
-					[ deviceType || 'Desktop' ]: newCount,
-				},
-			} );
-		} else {
-			setAttributes( { postsPerPage: newCount } );
-		}
+		setAttributes( { postsPerPage: toAllDevices( newCount ) } );
 	};
 
 	const hasActiveFilters = Boolean(
@@ -958,7 +1005,9 @@ export default function Edit( {
 				( Number( attributes.offset?.Desktop ) > 0 ||
 					Number( attributes.offset?.Tablet ) > 0 ||
 					Number( attributes.offset?.Mobile ) > 0 ) ) ||
-			attributes?.excludeCurrentPost === true
+			attributes?.excludeCurrentPost === true ||
+			attributes?.stickyPosts === 'only' ||
+			attributes?.useRelatedPostsQuery === true
 	);
 
 	const handleResetFilters = () => {
@@ -974,6 +1023,8 @@ export default function Edit( {
 			taxonomyQuery: {},
 			offset: { Desktop: 0, Tablet: 0, Mobile: 0 },
 			excludeCurrentPost: false,
+			stickyPosts: 'include',
+			useRelatedPostsQuery: false,
 		} );
 	};
 
@@ -1087,12 +1138,13 @@ export default function Edit( {
 									postExcerptLimit,
 									postExcerptLimitSuffix,
 									postExcerptSource,
-									deviceType,
+									deviceType: 'Desktop',
 								} );
 								const authorName = getAuthorName( post );
 								const authorAvatarUrl =
 									getAuthorAvatarUrl( post );
-								const formattedDate = getFormattedDate( post );
+								const formattedDate =
+									getSiteFormattedDate( post );
 								const TagName = postTitleHtmlTag || 'h3';
 								const ExcerptTagName =
 									postExcerptHtmlTag || 'p';
@@ -1231,6 +1283,14 @@ export default function Edit( {
 								const hasThumbnailMedia = Boolean(
 									featuredImageUrl || allowFallback
 								);
+								// The title already links to the post, so the image
+								// link is a pointer-only duplicate, as in PHP.
+								const titleIsLink = Boolean(
+									enablePostTitleLink &&
+										showPostTitle?.Desktop &&
+										showPostTitle?.Tablet &&
+										showPostTitle?.Mobile
+								);
 								const hasRenderedThumbnail = Boolean(
 									showFeaturedImage?.[ deviceType ] &&
 										hasThumbnailMedia
@@ -1360,9 +1420,16 @@ export default function Edit( {
 																		) =>
 																			e.preventDefault()
 																		}
-																		aria-label={
-																			postTitleText
-																		}
+																		{ ...( titleIsLink
+																			? {
+																					tabIndex:
+																						-1,
+																					'aria-hidden': true,
+																			  }
+																			: {
+																					'aria-label':
+																						postTitleText,
+																			  } ) }
 																	>
 																		{
 																			thumbnailMedia
@@ -1397,9 +1464,7 @@ export default function Edit( {
 																	) {
 																		const limitVal =
 																			parseInt(
-																				postTitleLimit?.[
-																					deviceType
-																				] ||
+																				postTitleLimit?.Desktop ||
 																					( postTitleLimitType ===
 																					'words'
 																						? '10'
@@ -1792,16 +1857,14 @@ export default function Edit( {
 																				(
 																					item,
 																					idx
-																				) => (
-																					<Fragment
-																						key={
-																							item.key
-																						}
-																					>
-																						{ idx >
-																							0 &&
-																							sepChar !==
-																								'' && (
+																				) =>
+																					idx >
+																						0 &&
+																					sepChar !==
+																						''
+																						? cloneElement(
+																								item,
+																								null,
 																								<span
 																									className="gslider-meta-sep"
 																									aria-hidden="true"
@@ -1809,13 +1872,12 @@ export default function Edit( {
 																									{
 																										sepChar
 																									}
-																								</span>
-																							) }
-																						{
-																							item
-																						}
-																					</Fragment>
-																				)
+																								</span>,
+																								item
+																									.props
+																									.children
+																						  )
+																						: item
 																			) }
 																		</div>
 																	);
@@ -2118,9 +2180,7 @@ export default function Edit( {
 
 						{ canShowNavigation &&
 							navigationArrowsIconSwitcher &&
-							navigationArrowPositionType === 'inside' &&
-							( navigationArrowsIconLeftAlign === 'icon' ||
-								navigationArrowsIconRightAlign === 'icon' ) && (
+							navigationArrowPositionType === 'inside' && (
 								<div
 									className={ `gslider-navigation-custom-icon-wrapper ${ navigationArrowPositionType } ${ navigationArrowPosition }` }
 								>
@@ -2134,8 +2194,11 @@ export default function Edit( {
 											'gslider-blocks'
 										) }
 									>
-										{ renderSVG(
-											navigationArrowsIconLeft
+										{ renderCustomArrowIcon(
+											navigationArrowsIconLeftAlign,
+											navigationArrowsIconLeft,
+											navigationArrowsIconLeftImageUrl,
+											navigationArrowsIconLeftImageAlt
 										) }
 									</div>
 									<div
@@ -2148,60 +2211,12 @@ export default function Edit( {
 											'gslider-blocks'
 										) }
 									>
-										{ renderSVG(
-											navigationArrowsIconRight
+										{ renderCustomArrowIcon(
+											navigationArrowsIconRightAlign,
+											navigationArrowsIconRight,
+											navigationArrowsIconRightImageUrl,
+											navigationArrowsIconRightImageAlt
 										) }
-									</div>
-								</div>
-							) }
-
-						{ canShowNavigation &&
-							navigationArrowsIconSwitcher &&
-							navigationArrowPositionType === 'inside' &&
-							( navigationArrowsIconLeftAlign === 'image' ||
-								navigationArrowsIconRightAlign === 'image' ) &&
-							( navigationArrowsIconLeftImageUrl ||
-								navigationArrowsIconRightImageUrl ) && (
-								<div
-									className={ `gslider-navigation-custom-icon-wrapper ${ navigationArrowPositionType } ${ navigationArrowPosition }` }
-								>
-									<div
-										className="swiper-button-prev"
-										ref={ prevRef }
-										role="button"
-										tabIndex={ 0 }
-										aria-label={ __(
-											'Previous slide',
-											'gslider-blocks'
-										) }
-									>
-										<img
-											src={
-												navigationArrowsIconLeftImageUrl
-											}
-											alt={
-												navigationArrowsIconLeftImageAlt
-											}
-										/>
-									</div>
-									<div
-										className="swiper-button-next"
-										ref={ nextRef }
-										role="button"
-										tabIndex={ 0 }
-										aria-label={ __(
-											'Next slide',
-											'gslider-blocks'
-										) }
-									>
-										<img
-											src={
-												navigationArrowsIconRightImageUrl
-											}
-											alt={
-												navigationArrowsIconRightImageAlt
-											}
-										/>
 									</div>
 								</div>
 							) }
@@ -2277,9 +2292,7 @@ export default function Edit( {
 
 				{ canShowNavigation &&
 					navigationArrowsIconSwitcher &&
-					navigationArrowPositionType === 'outside' &&
-					( navigationArrowsIconLeftAlign === 'icon' ||
-						navigationArrowsIconRightAlign === 'icon' ) && (
+					navigationArrowPositionType === 'outside' && (
 						<div
 							className={ `gslider-navigation-custom-icon-wrapper ${ navigationArrowPositionType } ${ navigationArrowPosition }` }
 						>
@@ -2293,7 +2306,12 @@ export default function Edit( {
 									'gslider-blocks'
 								) }
 							>
-								{ renderSVG( navigationArrowsIconLeft ) }
+								{ renderCustomArrowIcon(
+									navigationArrowsIconLeftAlign,
+									navigationArrowsIconLeft,
+									navigationArrowsIconLeftImageUrl,
+									navigationArrowsIconLeftImageAlt
+								) }
 							</div>
 							<div
 								className="swiper-button-next"
@@ -2305,50 +2323,12 @@ export default function Edit( {
 									'gslider-blocks'
 								) }
 							>
-								{ renderSVG( navigationArrowsIconRight ) }
-							</div>
-						</div>
-					) }
-
-				{ canShowNavigation &&
-					navigationArrowsIconSwitcher &&
-					navigationArrowPositionType === 'outside' &&
-					( navigationArrowsIconLeftAlign === 'image' ||
-						navigationArrowsIconRightAlign === 'image' ) &&
-					( navigationArrowsIconLeftImageUrl ||
-						navigationArrowsIconRightImageUrl ) && (
-						<div
-							className={ `gslider-navigation-custom-icon-wrapper ${ navigationArrowPositionType } ${ navigationArrowPosition }` }
-						>
-							<div
-								className="swiper-button-prev"
-								ref={ prevRef }
-								role="button"
-								tabIndex={ 0 }
-								aria-label={ __(
-									'Previous slide',
-									'gslider-blocks'
+								{ renderCustomArrowIcon(
+									navigationArrowsIconRightAlign,
+									navigationArrowsIconRight,
+									navigationArrowsIconRightImageUrl,
+									navigationArrowsIconRightImageAlt
 								) }
-							>
-								<img
-									src={ navigationArrowsIconLeftImageUrl }
-									alt={ navigationArrowsIconLeftImageAlt }
-								/>
-							</div>
-							<div
-								className="swiper-button-next"
-								ref={ nextRef }
-								role="button"
-								tabIndex={ 0 }
-								aria-label={ __(
-									'Next slide',
-									'gslider-blocks'
-								) }
-							>
-								<img
-									src={ navigationArrowsIconRightImageUrl }
-									alt={ navigationArrowsIconRightImageAlt }
-								/>
 							</div>
 						</div>
 					) }

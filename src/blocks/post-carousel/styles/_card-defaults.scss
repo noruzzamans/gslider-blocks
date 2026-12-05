@@ -170,9 +170,18 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		justify-content: space-between;
+		justify-content: flex-start;
+		gap: 6px var(--gslider-meta-gap, 22px);
 		border: none;
 		padding: 0;
+
+		/* A separator sits in the gap before its item. When the item starts a
+		   line the separator falls outside the row, where this hides it. */
+		clip-path: inset(-8px -2px);
+
+		> * {
+			position: relative;
+		}
 
 		.gslider-post-author-wrapper {
 			display: flex;
@@ -213,8 +222,18 @@
 		}
 
 		.gslider-meta-sep {
+			position: absolute;
+			top: 0;
+			bottom: 0;
+			inset-inline-start: calc(-1 * var(--gslider-meta-gap, 22px));
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			width: var(--gslider-meta-gap, 22px);
 			color: var(--gslider-meta-sep-color, #94a3b8);
-			margin: 0 6px;
+			font-size: 14px;
+			line-height: 1;
+			pointer-events: none;
 			user-select: none;
 		}
 
@@ -224,7 +243,7 @@
 		}
 
 		.gslider-post-reading-time {
-			font-size: 12px;
+			font-size: 14px;
 			color: var(--gslider-meta-color, #45464d);
 		}
 
@@ -237,7 +256,7 @@
 			display: inline-flex;
 			align-items: center;
 			gap: 4px;
-			font-size: 12px;
+			font-size: 14px;
 			color: var(--gslider-meta-color, #45464d);
 
 			.gslider-post-comments-link {
@@ -281,6 +300,26 @@
 	.swiper-pagination-bullet:focus-visible {
 		outline: 2px solid #007cba;
 		outline-offset: 3px;
+	}
+
+	/* Centered outside arrows sit in the gutter the wrapper reserves for them. */
+	&:where(.outside.center) {
+		--swiper-navigation-sides-offset: 0;
+	}
+
+	/* A 24px hit area per bullet on touch screens, without changing its size. */
+	@media (pointer: coarse) {
+		--swiper-pagination-bullet-horizontal-gap: 8px;
+
+		.swiper-pagination-bullet {
+			position: relative;
+
+			&::after {
+				content: "";
+				position: absolute;
+				inset: -8px;
+			}
+		}
 	}
 
 	/* Autoplay Progress Line */
@@ -388,6 +427,30 @@
 			}
 		}
 	}
+
+	/*
+	 * Outside arrows are siblings of .swiper, so Swiper's own
+	 * "navigation disabled" rule cannot reach them on a breakpoint where
+	 * navigation is off.
+	 */
+	&:has(> .swiper.swiper-navigation-disabled) > .gslider-navigation-default-icon-wrapper,
+	&:has(> .swiper.swiper-navigation-disabled) > .gslider-navigation-custom-icon-wrapper {
+		display: none;
+	}
+}
+
+/*
+ * Keyboard focus ring of the Read More button (WCAG 2.4.7). Blocks saved
+ * before the generated `:focus { outline: none }` reset was removed still
+ * carry it in their stored CSS, so this needs more weight than that rule.
+ */
+.gslider-post-carousel-wrapper .gslider-post-carousel-card .gslider-post-carousel-readmore a.gslider-post-carousel-readmore-btn:focus-visible {
+	outline: 2px solid #007cba;
+	outline-offset: 2px;
+}
+
+.gslider-post-carousel-wrapper:is(.is-layout-overlay, .is-layout-hero) .gslider-post-carousel-card .gslider-post-carousel-readmore a.gslider-post-carousel-readmore-btn:focus-visible {
+	outline-color: #fff;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1022,6 +1022,7 @@ class PostCarouselRendererTest {
 		$this->assert_same( 1, $args_low['posts_per_page'], 'Negative postsPerPage clamps to minimum 1' );
 		$this->assert_true( ! isset( $args_low['offset'] ), 'Negative/zero offset omits offset query parameter' );
 		$this->assert_same( array( 11, 12, 88, 99 ), $args_low['post__not_in'], 'Sticky exclude merges sticky_posts with excludePosts' );
+		$this->assert_same( true, $args_low['ignore_sticky_posts'] ?? null, 'Standard query ignores sticky ordering so stickies cannot bypass filters' );
 
 		// Upper bound clamp + sticky 'only' empty fallback -> post__in=[0] + sticky overflow slice cap.
 		$this->reset_state();
@@ -1131,6 +1132,7 @@ class PostCarouselRendererTest {
 		$this->assert_same( 'date', $rel_args['orderby'], 'Related posts mode forces meta_value orderby fallback to date' );
 		$this->assert_same( 'OR', $rel_args['tax_query']['relation'], 'Combined category + post_tag uses OR relation' );
 		$this->assert_same( array( 500, 12 ), array_values( $rel_args['post__not_in'] ), 'Related query excludes current post and deduplicates excludePosts' );
+		$this->assert_same( true, $rel_args['ignore_sticky_posts'] ?? null, 'Related query ignores sticky ordering' );
 
 		// When current post has zero categories and tags, sets post__in => [0] so unrelated posts never leak.
 		$GLOBALS['gslider_test_related_cats'] = array();
@@ -1462,6 +1464,13 @@ class PostCarouselRendererTest {
 			)
 		);
 		$this->assert_same( 100, $overlay_ctx_high['overlay_scrim_height'], 'overlayScrimHeight clamps to maximum 100' );
+
+		$this->assert_same( 'Read More', PostCarouselRenderer::build_render_context( array() )['read_more_button_text'], 'Missing readMoreButtonText resolves to the default Read More label' );
+		$this->assert_same( 'Read More', PostCarouselRenderer::build_render_context( array( 'readMoreButtonText' => '' ) )['read_more_button_text'], 'Empty readMoreButtonText resolves to the default Read More label' );
+		$this->assert_same( 'Continue', PostCarouselRenderer::build_render_context( array( 'readMoreButtonText' => 'Continue' ) )['read_more_button_text'], 'Custom readMoreButtonText is preserved' );
+
+		$default_nav = PostCarouselRenderer::build_render_context( array() )['navigation_enabled_data'];
+		$this->assert_same( array( 'Mobile' => false, 'Tablet' => true, 'Desktop' => true ), $default_nav, 'Navigation defaults to off on Mobile and on for Tablet and Desktop' );
 
 		// 3. Editorial Horizontal Split preset classes, media-position-left/right, width clamping, and has-no-image fallback.
 		$horizontal_left_html = PostCarouselRenderer::render(
@@ -1928,6 +1937,9 @@ class PostCarouselRendererTest {
 		$this->assert_same( false, $marquee_settings['allowTouchMove'], 'Marquee disables touch move' );
 		$this->assert_same( false, $marquee_settings['breakpoints'][1025]['navigation']['enabled'], 'Marquee disables breakpoint navigation' );
 		$this->assert_same( false, $marquee_settings['breakpoints'][1025]['pagination']['enabled'], 'Marquee disables breakpoint pagination' );
+		$this->assert_same( 10, $marquee_settings['breakpoints'][1025]['spaceBetween'], 'Marquee Desktop gap falls back to the attribute default of 10' );
+		$this->assert_same( 10, $marquee_settings['breakpoints'][768]['spaceBetween'], 'Marquee Tablet gap falls back to the attribute default of 10' );
+		$this->assert_same( 10, $marquee_settings['breakpoints'][0]['spaceBetween'], 'Marquee Mobile gap falls back to the attribute default of 10' );
 
 		// 2. Desktop-Grid / Mobile-Carousel mode Swiper settings & HTML output
 		$mobile_only_attrs = array(

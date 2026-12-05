@@ -33,7 +33,7 @@ return [
 	'showNavigation' => [
 		'Desktop' => true,
 		'Tablet' => true,
-		'Mobile' => true,
+		'Mobile' => false,
 	],
 	'showPagination' => [
 		'Desktop' => true,
@@ -44,7 +44,7 @@ return [
 	'presetStyle' => 'classic-card',
 	'heroHeightDesktop' => 520,
 	'heroHeightTablet' => 420,
-	'heroHeightMobile' => 340,
+	'heroHeightMobile' => 400,
 	'heroContentAlignment' => 'bottom-left',
 	'enableSpotlight' => false,
 	'spotlightScaleSide' => 0.92,
@@ -53,7 +53,7 @@ return [
 	'newsroomQueuePosition' => 'right',
 	'horizontalMediaWidth' => 45,
 	'horizontalMediaPosition' => 'left',
-	'overlayGradientScrim' => 'linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.4) 60%, transparent 100%)',
+	'overlayGradientScrim' => 'linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.64) 50%, rgba(0, 0, 0, 0.55) 88%, rgba(0, 0, 0, 0.2) 100%)',
 	'overlayScrimHeight' => 75,
 	'timelineStemColor' => '#e2e8f0',
 	'timelineStemThickness' => 2,
@@ -375,9 +375,9 @@ return [
 		'Mobile' => 'px',
 	],
 	'navigationArrowPositionOutsidePadding' => [
-		'Desktop' => '30',
-		'Tablet' => '30',
-		'Mobile' => '30',
+		'Desktop' => '56',
+		'Tablet' => '56',
+		'Mobile' => '40',
 	],
 	'navigationArrowPositionOutsidePaddingUnits' => [
 		'Desktop' => 'px',
@@ -2038,7 +2038,7 @@ return [
 	],
 	'postDateMobilePaddingCssStyle' => '',
 	'postDatePaddingLink' => true,
-	'readMoreButtonText' => 'Read More',
+	'readMoreButtonText' => '',
 	'readMoreButtonLinkType' => 'post',
 	'readMoreButtonLink' => '#',
 	'readMoreButtonTargetLink' => true,

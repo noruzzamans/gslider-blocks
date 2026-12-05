@@ -552,12 +552,13 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                 : $fallback_post_type;
 
             $query_args = array(
-                'post_type'      => $resolved_post_type,
-                'posts_per_page' => $options['posts_per_page'],
-                'post_status'    => 'publish',
-                'orderby'        => $options['orderby'],
-                'order'          => $options['order'],
-                'no_found_rows'  => true,
+                'post_type'           => $resolved_post_type,
+                'posts_per_page'      => $options['posts_per_page'],
+                'post_status'         => 'publish',
+                'orderby'             => $options['orderby'],
+                'order'               => $options['order'],
+                'no_found_rows'       => true,
+                'ignore_sticky_posts' => true,
             );
 
             $related_tax = (string) $options['related_posts_taxonomy'];
@@ -627,12 +628,13 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
          */
         private static function build_standard_query_args( array $options, int $host_post_id = 0 ): array {
             $query_args = array(
-                'post_type'      => $options['post_type'],
-                'posts_per_page' => $options['posts_per_page'],
-                'post_status'    => 'publish',
-                'orderby'        => $options['orderby'],
-                'order'          => $options['order'],
-                'no_found_rows'  => true,
+                'post_type'           => $options['post_type'],
+                'posts_per_page'      => $options['posts_per_page'],
+                'post_status'         => 'publish',
+                'orderby'             => $options['orderby'],
+                'order'               => $options['order'],
+                'no_found_rows'       => true,
+                'ignore_sticky_posts' => true,
             );
 
             $tax_query = Helper::build_tax_query(
@@ -716,7 +718,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                     : array( 'Desktop' => 3, 'Tablet' => 2, 'Mobile' => 1 );
                 $carousel_per_column_gap = isset( $attributes['carouselPerColumnGap'] ) && is_array( $attributes['carouselPerColumnGap'] )
                     ? $attributes['carouselPerColumnGap']
-                    : array( 'Desktop' => 20, 'Tablet' => 20, 'Mobile' => 10 );
+                    : array( 'Desktop' => 10, 'Tablet' => 10, 'Mobile' => 10 );
 
                 return array(
                     'effect'         => 'slide',
@@ -967,7 +969,12 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                 'Mobile'  => true,
             );
 
-            $show_navigation     = isset( $attributes['showNavigation'] ) ? $attributes['showNavigation'] : $default_show;
+            // Mirrors the attribute default: arrows are off on phones unless the author turns them on.
+            $show_navigation     = isset( $attributes['showNavigation'] ) ? $attributes['showNavigation'] : array(
+                'Desktop' => true,
+                'Tablet'  => true,
+                'Mobile'  => false,
+            );
             $show_pagination     = isset( $attributes['showPagination'] ) ? $attributes['showPagination'] : $default_show;
             $show_featured_image = isset( $attributes['showFeaturedImage'] ) ? $attributes['showFeaturedImage'] : $default_show;
             $show_post_title     = isset( $attributes['showPostTitle'] ) ? $attributes['showPostTitle'] : $default_show;
@@ -1006,7 +1013,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
             $media_position     = in_array( $raw_media_position, self::ALLOWED_MEDIA_POSITIONS, true ) ? $raw_media_position : 'left';
             $raw_queue_position = isset( $attributes['newsroomQueuePosition'] ) ? sanitize_key( (string) $attributes['newsroomQueuePosition'] ) : 'right';
             $queue_position     = in_array( $raw_queue_position, self::ALLOWED_QUEUE_POSITIONS, true ) ? $raw_queue_position : 'right';
-            $default_scrim      = 'linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.4) 60%, transparent 100%)';
+            $default_scrim      = 'linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.64) 50%, rgba(0, 0, 0, 0.55) 88%, rgba(0, 0, 0, 0.2) 100%)';
             $raw_scrim          = isset( $attributes['overlayGradientScrim'] ) && is_string( $attributes['overlayGradientScrim'] )
                 ? trim( (string) preg_replace( '/[;{}<>]/', '', $attributes['overlayGradientScrim'] ) )
                 : '';
@@ -1039,7 +1046,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                 'preset_style'                           => $preset_style,
                 'hero_height_desktop'                    => isset( $attributes['heroHeightDesktop'] ) ? min( 1200, max( 200, intval( $attributes['heroHeightDesktop'] ) ) ) : 520,
                 'hero_height_tablet'                     => isset( $attributes['heroHeightTablet'] ) ? min( 1200, max( 200, intval( $attributes['heroHeightTablet'] ) ) ) : 420,
-                'hero_height_mobile'                     => isset( $attributes['heroHeightMobile'] ) ? min( 1200, max( 200, intval( $attributes['heroHeightMobile'] ) ) ) : 340,
+                'hero_height_mobile'                     => isset( $attributes['heroHeightMobile'] ) ? min( 1200, max( 200, intval( $attributes['heroHeightMobile'] ) ) ) : 400,
                 'hero_content_alignment'                 => $hero_content_align,
                 'enable_spotlight'                       => ! empty( $attributes['enableSpotlight'] ),
                 'spotlight_scale_side'                   => isset( $attributes['spotlightScaleSide'] ) ? round( min( 0.98, max( 0.80, floatval( $attributes['spotlightScaleSide'] ) ) ), 2 ) : 0.92,
@@ -1093,7 +1100,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                 'tilt_perspective'                       => self::get_responsive_int( $attributes['cardTiltPerspective'] ?? null, array( 'Desktop' => 800, 'Tablet' => 800, 'Mobile' => 800 ) ),
                 'tilt_scale'                             => self::get_responsive_float( $attributes['cardTiltHoverScale'] ?? null, array( 'Desktop' => 1.02, 'Tablet' => 1.02, 'Mobile' => 1.02 ) ),
                 'tilt_speed'                             => self::get_responsive_int( $attributes['cardTiltTransitionSpeed'] ?? null, array( 'Desktop' => 400, 'Tablet' => 400, 'Mobile' => 400 ) ),
-                'read_more_button_text'                  => ! empty( $attributes['readMoreButtonText'] ) ? sanitize_text_field( (string) $attributes['readMoreButtonText'] ) : 'Read More',
+                'read_more_button_text'                  => ! empty( $attributes['readMoreButtonText'] ) ? sanitize_text_field( (string) $attributes['readMoreButtonText'] ) : __( 'Read More', 'gslider-blocks' ),
                 'read_more_button_link_type'             => isset( $attributes['readMoreButtonLinkType'] ) ? sanitize_text_field( (string) $attributes['readMoreButtonLinkType'] ) : 'post',
                 'read_more_button_link'                  => isset( $attributes['readMoreButtonLink'] ) ? $attributes['readMoreButtonLink'] : '#',
                 'read_more_button_target_link'           => isset( $attributes['readMoreButtonTargetLink'] ) ? (bool) $attributes['readMoreButtonTargetLink'] : true,

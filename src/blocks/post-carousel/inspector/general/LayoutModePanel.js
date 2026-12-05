@@ -1,6 +1,6 @@
 /* eslint-disable import/no-unresolved */
 import { __ } from '@wordpress/i18n';
-import { useEffect, useState } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
 import { PanelBody, ToggleControl } from '@wordpress/components';
 import PresetSelector from '@Components/preset-selector';
 import SelectControls from '@Components/select-controls';
@@ -9,6 +9,8 @@ import GradientColorControl from '@Components/gradient-color-control';
 import ColorControl from '@Components/color-control';
 import InputControls from '@Components/input-control';
 import { POST_CAROUSEL_PRESETS } from '../../preset';
+import buildPresetUpdates from '../buildPresetUpdates';
+import useDerivedAttributes from '../useDerivedAttributes';
 
 const LAYOUT_MODE_OPTIONS = [
 	{ label: __( 'Classic', 'gslider-blocks' ), value: 'classic' },
@@ -28,6 +30,26 @@ const LAYOUT_MODE_OPTIONS = [
 		value: 'timeline',
 	},
 ];
+
+/**
+ * Layouts whose text sits on the photo under a dark scrim. Every other
+ * layout puts it on the card surface.
+ */
+const PHOTO_SURFACE_LAYOUTS = [ 'overlay', 'hero' ];
+
+/**
+ * The preset designed for each layout, applied when a layout change moves
+ * the text between the card surface and the photo.
+ */
+const LAYOUT_PRESETS = {
+	classic: 'classic-card',
+	overlay: 'modern-overlay',
+	horizontal: 'editorial-split',
+	hero: 'cinematic-hero',
+	minimal: 'minimal-typo',
+	newsroom: 'newsroom-stage',
+	timeline: 'changelog-timeline',
+};
 
 const TIMELINE_DATE_POSITION_OPTIONS = [
 	{ label: __( 'Above Dot', 'gslider-blocks' ), value: 'above' },
@@ -51,7 +73,7 @@ const MEDIA_POSITION_OPTIONS = [
 ];
 
 const DEFAULT_OVERLAY_SCRIM =
-	'linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.4) 60%, transparent 100%)';
+	'linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.64) 50%, rgba(0, 0, 0, 0.55) 88%, rgba(0, 0, 0, 0.2) 100%)';
 
 /**
  * Clamp numeric integer input within inclusive bounds.
@@ -98,12 +120,17 @@ const clampFloat = ( raw, min, max, fallback ) => {
  * @return {Element} Layout & Presets inspector panel.
  */
 const LayoutModePanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
+	const setDerivedAttributes = useDerivedAttributes(
+		attributes,
+		setAttributes
+	);
+	const pendingPreset = useRef( null );
 	const {
 		presetStyle = 'classic-card',
 		postLayoutMode = 'classic',
 		heroHeightDesktop = 520,
 		heroHeightTablet = 420,
-		heroHeightMobile = 340,
+		heroHeightMobile = 400,
 		heroContentAlignment = 'bottom-left',
 		enableSpotlight = false,
 		spotlightScaleSide = 0.92,
@@ -317,31 +344,81 @@ const LayoutModePanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
 		}
 	};
 
+	/**
+	 * PresetSelector reports the chosen preset first and its attribute
+	 * overrides second. Hold the slug so both land in one change, which makes
+	 * a preset a single undo step.
+	 *
+	 * @param {string} value Selected preset slug.
+	 */
+	const handlePresetChange = ( value ) => {
+		pendingPreset.current = value;
+	};
+
+	/**
+	 * Store what PresetSelector writes: the preset overrides as one edit, and
+	 * its synced `*CssStyle` strings as derived values outside the history.
+	 *
+	 * @param {Object} updates Attribute updates emitted by PresetSelector.
+	 */
+	const applyPresetAttributes = ( updates ) => {
+		const keys = Object.keys( updates );
+		if ( keys.every( ( key ) => key.endsWith( 'CssStyle' ) ) ) {
+			setDerivedAttributes( updates );
+			return;
+		}
+		const preset = pendingPreset.current;
+		pendingPreset.current = null;
+		setAttributes( preset ? { ...updates, presetStyle: preset } : updates );
+	};
+
+	/**
+	 * Colours are designed per surface, so a layout change that moves the
+	 * text between the card surface and the photo also needs the preset
+	 * designed for the chosen layout.
+	 *
+	 * @param {string} value Selected layout mode.
+	 * @return {Object} The preset's attribute updates, or none when the surface stays.
+	 */
+	const getSurfacePresetUpdates = ( value ) => {
+		const changesSurface =
+			PHOTO_SURFACE_LAYOUTS.includes( value ) !==
+			PHOTO_SURFACE_LAYOUTS.includes( postLayoutMode );
+		return (
+			( changesSurface &&
+				buildPresetUpdates( LAYOUT_PRESETS[ value ], attributes ) ) ||
+			{}
+		);
+	};
+
 	return (
 		<PanelBody
-			title={ __( 'Layout & Presets', 'gslider-blocks' ) }
+			title={ __( 'Presets & Layout', 'gslider-blocks' ) }
 			opened={ isOpen }
 			onToggle={ onToggle }
 		>
-			<PresetSelector
-				label={ __( 'Card Preset', 'gslider-blocks' ) }
-				presets={ POST_CAROUSEL_PRESETS }
-				value={ presetStyle }
-				onChange={ ( value ) =>
-					setAttributes( { presetStyle: value } )
-				}
-				setAttributes={ setAttributes }
-				currentAttributes={ attributes }
-				columns={ 3 }
-				defaultPresetValue="classic-card"
-			/>
+			<div className="gslider-post-carousel-preset-picker">
+				<PresetSelector
+					label={ __( 'Card Preset', 'gslider-blocks' ) }
+					presets={ POST_CAROUSEL_PRESETS }
+					value={ presetStyle }
+					onChange={ handlePresetChange }
+					setAttributes={ applyPresetAttributes }
+					currentAttributes={ attributes }
+					columns={ 2 }
+					defaultPresetValue="classic-card"
+				/>
+			</div>
 
 			<SelectControls
-				label={ __( 'Layout Archetype', 'gslider-blocks' ) }
+				label={ __( 'Card Layout', 'gslider-blocks' ) }
 				options={ LAYOUT_MODE_OPTIONS }
 				value={ postLayoutMode }
 				onChange={ ( value ) =>
-					setAttributes( { postLayoutMode: value } )
+					setAttributes( {
+						postLayoutMode: value,
+						...getSurfacePresetUpdates( value ),
+					} )
 				}
 			/>
 
@@ -702,7 +779,7 @@ const LayoutModePanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
 				enableSpotlight ) && (
 				<ToggleControl
 					__nextHasNoMarginBottom
-					label={ __( 'Spotlight Focus Stage', 'gslider-blocks' ) }
+					label={ __( 'Highlight Center Slide', 'gslider-blocks' ) }
 					help={ __(
 						'Emphasize the centered slide while scaling and dimming neighbor slides.',
 						'gslider-blocks'

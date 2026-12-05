@@ -1,9 +1,20 @@
 /* eslint-disable import/no-unresolved */
 import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl, RangeControl } from '@wordpress/components';
+import { CAROUSEL_EFFECT_OPTIONS } from '@Constants';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import SelectControls from '@Components/select-controls';
+import Select2Control from '@Components/select2-control';
 import ColorControl from '@Components/color-control';
+
+/**
+ * Shown under each column control: the frontend and the canvas drop columns
+ * the container cannot hold (see fitColumns.js).
+ */
+const COLUMN_FIT_NOTE = __(
+	'On tablets and desktops a narrow container shows fewer columns, so cards stay readable.',
+	'gslider-blocks'
+);
 
 const CAROUSEL_MODE_OPTIONS = [
 	{ label: __( 'Standard Carousel', 'gslider-blocks' ), value: 'carousel' },
@@ -84,6 +95,17 @@ const CarouselSettingsPanel = ( {
 				}
 			/>
 
+			{ activeMode !== 'marquee' && (
+				<Select2Control
+					label={ __( 'Transition Effect', 'gslider-blocks' ) }
+					options={ CAROUSEL_EFFECT_OPTIONS }
+					value={ attributes.carouselEffect }
+					onChange={ ( value ) =>
+						setAttributes( { carouselEffect: value } )
+					}
+				/>
+			) }
+
 			{ activeMode === 'marquee' && (
 				<>
 					<ResponsiveRangeControl
@@ -99,6 +121,9 @@ const CarouselSettingsPanel = ( {
 						resetFallbackValue={ '3' }
 						isRangeUnit={ false }
 					/>
+					<p className="components-base-control__help">
+						{ COLUMN_FIT_NOTE }
+					</p>
 					<ResponsiveRangeControl
 						min={ 0 }
 						max={ 200 }
@@ -173,6 +198,9 @@ const CarouselSettingsPanel = ( {
 						resetFallbackValue={ '2' }
 						isRangeUnit={ false }
 					/>
+					<p className="components-base-control__help">
+						{ COLUMN_FIT_NOTE }
+					</p>
 					<ResponsiveRangeControl
 						min={ 0 }
 						max={ 200 }
@@ -221,6 +249,9 @@ const CarouselSettingsPanel = ( {
 						resetFallbackValue={ '2' }
 						isRangeUnit={ false }
 					/>
+					<p className="components-base-control__help">
+						{ COLUMN_FIT_NOTE }
+					</p>
 					<ResponsiveRangeControl
 						min={ 0 }
 						max={ 200 }

@@ -439,6 +439,8 @@ class CardMarkupBuilderTest {
 		$this->test_render_card_layout_modes_ordering_and_clickable_links();
 		$this->test_render_card_taxonomy_cap_overlay_and_fallback_thumbnails();
 		$this->test_render_card_meta_separators_readmore_and_xss_escaping();
+		$this->test_render_title_character_limit_keeps_entities_intact();
+		$this->test_thumbnail_link_is_hidden_from_assistive_tech_when_title_links();
 
 		fwrite( STDOUT, "\nAll CardMarkupBuilder unit tests passed successfully!\n" );
 	}
@@ -729,11 +731,100 @@ class CardMarkupBuilderTest {
 		$this->assert_true( false !== strpos( $card_html, '>1 comment</a>' ), 'render_card() uses singular comment label when comment count is 1' );
 		$this->assert_true( false === stripos( $card_html, 'javascript:' ), 'render_card() strips javascript: protocol from comment link URL' );
 		$this->assert_true( false !== strpos( $card_html, '<span class="gslider-meta-sep" aria-hidden="true">|</span>' ), 'render_card() joins metadata elements with pipe separator' );
+		$this->assert_true( false !== strpos( $card_html, '<div class="gslider-post-carousel-meta"><div class="gslider-post-author-wrapper"><div class="gslider-post-author-avatar-wrapper">' ), 'render_card() renders no separator before the first meta part' );
+		$this->assert_true( false !== strpos( $card_html, '<div class="gslider-post-date-wrapper"><span class="gslider-meta-sep" aria-hidden="true">|</span><time ' ), 'render_card() renders the separator inside the date part' );
+		$this->assert_true( false !== strpos( $card_html, '<div class="gslider-post-reading-time-wrapper"><span class="gslider-meta-sep" aria-hidden="true">|</span><span class="gslider-post-reading-time">' ), 'render_card() renders the separator inside the reading time part' );
+		$this->assert_true( false !== strpos( $card_html, '<div class="gslider-post-comments-wrapper"><span class="gslider-meta-sep" aria-hidden="true">|</span><span class="gslider-post-comments">' ), 'render_card() renders the separator inside the comments part' );
+		$this->assert_same( 3, substr_count( $card_html, 'class="gslider-meta-sep"' ), 'render_card() renders one separator fewer than meta parts' );
 		$this->assert_true( false !== strpos( $card_html, 'href="https://example.org/docs?a=1&amp;b=2" target="_blank" rel="noopener noreferrer nofollow"' ), 'render_card() renders escaped custom Read More link and rel tokens' );
 		$this->assert_true( false !== strpos( $card_html, '<span class="gslider-readmore-text">Read &lt;Story&gt;</span>' ), 'render_card() escapes Read More button text' );
 		$this->assert_true(
 			strpos( $card_html, 'class="gslider-readmore-icon-wrap"' ) < strpos( $card_html, 'class="gslider-readmore-text"' ),
 			'render_card() places Read More icon before label when icon position is left'
+		);
+	}
+
+	/**
+	 * Verifies the character title limit counts and cuts decoded characters, never entity markup.
+	 *
+	 * @return void
+	 */
+	public function test_render_title_character_limit_keeps_entities_intact(): void {
+		$this->reset_state();
+
+		$GLOBALS['gslider_card_active_post_id']  = 51;
+		$GLOBALS['gslider_card_test_titles'][51] = 'Don&#8217;t stop believing';
+
+		$context = [
+			'content_order'           => [ 'title' ],
+			'any_title_enabled'       => true,
+			'enable_post_title_limit' => true,
+			'post_title_limit_type'   => 'characters',
+			'post_title_limit'        => [ 'Desktop' => 6 ],
+			'post_title_limit_suffix' => '...',
+		];
+
+		$trimmed_html = CardMarkupBuilder::render_card( 51, $context );
+		$this->assert_true(
+			false !== strpos( $trimmed_html, '<span class="gslider-post-title-text">Don’t ...</span>' ),
+			'Character limit cuts after 6 real characters of a texturized title'
+		);
+		$this->assert_true(
+			false === strpos( $trimmed_html, '#8' ),
+			'Character limit never leaves a broken entity fragment in the title'
+		);
+
+		$context['post_title_limit'] = [ 'Desktop' => 20 ];
+		$exact_html                  = CardMarkupBuilder::render_card( 51, $context );
+		$this->assert_true(
+			false === strpos( $exact_html, '...' ),
+			'A 20-character title is not trimmed by a 20-character limit even when it contains an entity'
+		);
+	}
+
+	/**
+	 * Verifies the thumbnail link leaves the tab order and accessibility tree only when the title link is rendered on every device.
+	 *
+	 * @return void
+	 */
+	public function test_thumbnail_link_is_hidden_from_assistive_tech_when_title_links(): void {
+		$this->reset_state();
+
+		$GLOBALS['gslider_card_active_post_id']  = 61;
+		$GLOBALS['gslider_card_test_titles'][61] = 'Single Link Card';
+
+		$context = [
+			'content_order'             => [ 'thumbnail', 'title' ],
+			'any_image_enabled'         => true,
+			'enable_fallback_thumbnail' => true,
+			'any_title_enabled'         => true,
+			'all_title_enabled'         => true,
+			'enable_post_title_link'    => true,
+		];
+
+		$linked_title_html = CardMarkupBuilder::render_card( 61, $context );
+		$this->assert_true(
+			1 === preg_match( '/<a class="gslider-post-thumb-link"[^>]*tabindex="-1" aria-hidden="true">/', $linked_title_html ),
+			'Thumbnail link is removed from the tab order and accessibility tree when the title links to the post'
+		);
+		$this->assert_true(
+			0 === preg_match( '/<a class="gslider-post-thumb-link"[^>]*aria-label=/', $linked_title_html ),
+			'Hidden thumbnail link carries no aria-label'
+		);
+
+		$context['enable_post_title_link'] = false;
+		$plain_title_html                  = CardMarkupBuilder::render_card( 61, $context );
+		$this->assert_true(
+			1 === preg_match( '/<a class="gslider-post-thumb-link"[^>]*aria-label=/', $plain_title_html ) && 0 === preg_match( '/<a class="gslider-post-thumb-link"[^>]*tabindex="-1"/', $plain_title_html ),
+			'Thumbnail link stays focusable and labelled when the title is not a link'
+		);
+
+		$context['enable_post_title_link'] = true;
+		$context['all_title_enabled']      = false;
+		$partial_title_html                = CardMarkupBuilder::render_card( 61, $context );
+		$this->assert_true(
+			0 === preg_match( '/<a class="gslider-post-thumb-link"[^>]*tabindex="-1"/', $partial_title_html ),
+			'Thumbnail link stays focusable when the title is hidden on a device'
 		);
 	}
 }
