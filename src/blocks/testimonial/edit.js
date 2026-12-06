@@ -1137,6 +1137,10 @@ export default function Edit( {
 																				value={
 																					attributeReviewDate
 																				}
+																				allowedFormats={ [] }
+																				disableLineBreaks={
+																					true
+																				}
 																				onChange={ (
 																					value
 																				) =>
