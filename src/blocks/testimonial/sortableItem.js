@@ -1,5 +1,6 @@
 /* eslint-disable import/no-unresolved, react-hooks/exhaustive-deps */
 import { __, sprintf } from '@wordpress/i18n';
+import { decodeEntities } from '@wordpress/html-entities';
 import { useState, useEffect } from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -19,13 +20,28 @@ import {
  */
 import BackgroundControl from '@Components/background-control';
 import ImageControl from '@Components/image-control';
+import InputControls from '@Components/input-control';
 import { ICON_IMAGE_ALIGN } from '@Constants';
 import SwitcherControl from '@Components/switcher-control';
+
+/**
+ * Encodes plain panel input as the HTML representation RichText stores,
+ * matching how the canvas date editor serializes its value.
+ *
+ * @param {string} value Raw text entered in the panel.
+ * @return {string} HTML representation safe for RichText.Content output.
+ */
+const encodeReviewDate = ( value ) =>
+	value
+		.replace( /&/g, '&amp;' )
+		.replace( /</g, '&lt;' )
+		.replace( />/g, '&gt;' );
 
 export default function SortableItem( {
 	id,
 	item,
 	handleChangeItem,
+	handleReviewDateChange,
 	handleDeleteItem,
 	handleDuplicateItem,
 	index,
@@ -203,6 +219,25 @@ export default function SortableItem( {
 											)
 										}
 										help="Leave blank to hide designation"
+									/>
+									<InputControls
+										label={ __(
+											'Review Date',
+											'gslider-blocks'
+										) }
+										value={ decodeEntities(
+											item.reviewDate || ''
+										) }
+										onChangeValue={ ( value ) =>
+											handleReviewDateChange(
+												item.id,
+												encodeReviewDate( value )
+											)
+										}
+										helpText={ __(
+											'Leave blank to hide review date. Written as entered, for example: March 2026.',
+											'gslider-blocks'
+										) }
 									/>
 									<ImageControl
 										label={ __(
