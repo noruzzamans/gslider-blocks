@@ -1,10 +1,12 @@
 /* eslint-disable no-console */
+import { readFileSync } from 'fs';
 import { isDeepStrictEqual } from 'util';
 import { handleGenerateBlock } from '../dist/tools/generate-block.js';
 import { handleValidateBlock } from '../dist/tools/validate-block.js';
 import {
 	attributeDefaults,
 	loadBundledBlock,
+	prepareBlock,
 } from '../dist/core/block-runtime.js';
 import { BLOCK_ID_PREFIX } from '../dist/core/registry.js';
 import { listTemplates } from '../dist/resources/templates.js';
@@ -887,6 +889,225 @@ if (
 	);
 }
 console.log( 'ok a non-slide child of flexi-content is refused' );
+
+// Two-row logo layouts serialize two independent counter-scrolling tracks.
+const {
+	blocks: logoBlocks,
+	bundled: logoBundled,
+	schema: logoSchema,
+} = prepareBlock( 'logo-carousel' );
+const dualRowAttributes = {
+	...attributeDefaults( logoBundled.attributes ),
+	blockId: 'gslider-logo-carousel-dual123',
+	logos: [
+		{
+			id: 1,
+			url: 'https://example.com/one.png',
+			alt: 'One',
+			link: 'https://example.com',
+		},
+		{ id: 2, url: 'https://example.com/two.png', alt: 'Two' },
+		{ id: 3, url: 'https://example.com/three.png', alt: 'Three' },
+		{ id: 4, url: 'https://example.com/four.png', alt: 'Four' },
+	],
+	enableLogoLinks: true,
+	layoutRows: 2,
+	rowGap: { Desktop: 32, Tablet: 24, Mobile: 16 },
+	showNavigation: { Desktop: true, Tablet: true, Mobile: true },
+	showPagination: { Desktop: true, Tablet: true, Mobile: true },
+};
+const dualRowMarkup = logoBlocks.serialize(
+	logoBlocks.createBlock( logoSchema.name, dualRowAttributes )
+);
+const trackMatches = [
+	...dualRowMarkup.matchAll(
+		/class="swiper"[^>]+data-swiper-settings="([^"]+)"/g
+	),
+];
+if ( trackMatches.length !== 2 || ! dualRowMarkup.includes( 'has-two-rows' ) ) {
+	fail( 'logo-carousel two-row layout did not serialize two Swiper tracks' );
+}
+const trackSettings = trackMatches.map( ( match ) =>
+	JSON.parse( match[ 1 ].replace( /&quot;/g, '"' ) )
+);
+for ( const settings of trackSettings ) {
+	if (
+		settings.autoplay.delay !== 0 ||
+		settings.autoplay.waitForTransition !== true ||
+		settings.loop !== true ||
+		settings.breakpoints[ 0 ].slidesPerView !== 1 ||
+		settings.breakpoints[ 768 ].spaceBetween !== 10
+	) {
+		fail(
+			`logo-carousel lost continuous responsive track settings: ${ JSON.stringify(
+				settings
+			) }`
+		);
+	}
+}
+if (
+	trackSettings[ 0 ].autoplay.reverseDirection !== false ||
+	trackSettings[ 1 ].autoplay.reverseDirection !== true
+) {
+	fail( 'logo-carousel two-row tracks are not counter-scrolling' );
+}
+if (
+	dualRowMarkup.includes( 'swiper-button-' ) ||
+	dualRowMarkup.includes( 'swiper-pagination' )
+) {
+	fail( 'logo-carousel two-row layout leaked navigation or pagination' );
+}
+const renderedLogos = [
+	...dualRowMarkup.matchAll( /src="https:\/\/example.com\/([^"]+)"/g ),
+].map( ( match ) => match[ 1 ] );
+const expectedLogos = [
+	'one.png',
+	'three.png',
+	'one.png',
+	'three.png',
+	'one.png',
+	'three.png',
+	'two.png',
+	'four.png',
+	'two.png',
+	'four.png',
+	'two.png',
+	'four.png',
+];
+if ( JSON.stringify( renderedLogos ) !== JSON.stringify( expectedLogos ) ) {
+	fail(
+		`logo-carousel two-row layout did not split logos alternately: ${ JSON.stringify(
+			renderedLogos
+		) }`
+	);
+}
+const hiddenSlides = [ ...dualRowMarkup.matchAll( /aria-hidden="true"/g ) ]
+	.length;
+const nonFocusableLinks = [ ...dualRowMarkup.matchAll( /tabindex="-1"/g ) ]
+	.length;
+if ( hiddenSlides !== 8 || nonFocusableLinks !== 2 ) {
+	fail(
+		`logo-carousel loop copies are not hidden from assistive technology: ${ JSON.stringify(
+			{ hiddenSlides, nonFocusableLinks }
+		) }`
+	);
+}
+for ( const label of [ 'Logo Carousel Row 1', 'Logo Carousel Row 2' ] ) {
+	if ( ! dualRowMarkup.includes( `aria-label="${ label }"` ) ) {
+		fail( `logo-carousel saved markup is missing stable label ${ label }` );
+	}
+}
+const logoSaveSource = readFileSync(
+	new URL( '../../../src/blocks/logo-carousel/save.js', import.meta.url ),
+	'utf8'
+);
+if ( /from ['"]@wordpress\/i18n['"]/.test( logoSaveSource ) ) {
+	fail( 'logo-carousel save() must not depend on the editor locale' );
+}
+
+// A row already at the loop minimum must not gain extra logo cycles.
+const minimumRowAttributes = {
+	...attributeDefaults( logoBundled.attributes ),
+	blockId: 'gslider-logo-carousel-minimum',
+	enableLogoLinks: false,
+	layoutRows: 2,
+	logos: Array.from( { length: 10 }, ( _, index ) => ( {
+		id: index + 1,
+		url: `https://example.com/minimum-${ index + 1 }.png`,
+		alt: `Minimum ${ index + 1 }`,
+	} ) ),
+};
+const minimumRowMarkup = logoBlocks.serialize(
+	logoBlocks.createBlock( logoSchema.name, minimumRowAttributes )
+);
+const minimumRowLogos = [
+	...minimumRowMarkup.matchAll(
+		/src="https:\/\/example.com\/minimum-([^"]+)"/g
+	),
+];
+if (
+	minimumRowLogos.length !== 10 ||
+	minimumRowMarkup.includes( 'aria-hidden="true"' )
+) {
+	fail( 'logo-carousel padded a row that already met the loop minimum' );
+}
+
+// The widest responsive breakpoint determines the rounded loop minimum.
+const widestRowAttributes = {
+	...attributeDefaults( logoBundled.attributes ),
+	blockId: 'gslider-logo-carousel-widest',
+	carouselPerColumn: { Desktop: 2, Tablet: 3, Mobile: 1 },
+	layoutRows: 2,
+	logos: [
+		{ id: 1, url: 'https://example.com/wide-one.png', alt: 'Wide one' },
+		{ id: 2, url: 'https://example.com/wide-two.png', alt: 'Wide two' },
+		{ id: 3, url: 'https://example.com/wide-three.png', alt: 'Wide three' },
+		{ id: 4, url: 'https://example.com/wide-four.png', alt: 'Wide four' },
+	],
+};
+const widestRowMarkup = logoBlocks.serialize(
+	logoBlocks.createBlock( logoSchema.name, widestRowAttributes )
+);
+const widestRenderedLogos = [
+	...widestRowMarkup.matchAll( /src="https:\/\/example.com\/wide-/g ),
+];
+const widestHiddenSlides = [
+	...widestRowMarkup.matchAll( /aria-hidden="true"/g ),
+];
+if ( widestRenderedLogos.length !== 16 || widestHiddenSlides.length !== 12 ) {
+	fail(
+		`logo-carousel widest-breakpoint padding is unbalanced: ${ JSON.stringify(
+			{
+				rendered: widestRenderedLogos.length,
+				hidden: widestHiddenSlides.length,
+			}
+		) }`
+	);
+}
+
+// External input cannot allocate an unbounded number of loop-copy slides.
+const boundedRowAttributes = {
+	...attributeDefaults( logoBundled.attributes ),
+	blockId: 'gslider-logo-carousel-bounded',
+	carouselPerColumn: { Desktop: 1000000, Tablet: 1000000, Mobile: 1000000 },
+	layoutRows: 2,
+	logos: [
+		{ id: 1, url: 'https://example.com/bounded.png', alt: 'Bounded' },
+	],
+};
+const boundedRowMarkup = logoBlocks.serialize(
+	logoBlocks.createBlock( logoSchema.name, boundedRowAttributes )
+);
+const boundedRenderedLogos = [
+	...boundedRowMarkup.matchAll( /src="https:\/\/example.com\/bounded.png"/g ),
+];
+const boundedHiddenSlides = [
+	...boundedRowMarkup.matchAll( /aria-hidden="true"/g ),
+];
+if ( boundedRenderedLogos.length !== 25 || boundedHiddenSlides.length !== 24 ) {
+	fail(
+		`logo-carousel did not bound externally supplied columns: ${ JSON.stringify(
+			{
+				rendered: boundedRenderedLogos.length,
+				hidden: boundedHiddenSlides.length,
+			}
+		) }`
+	);
+}
+const dualRowStyle = logoBundled.styling( dualRowAttributes );
+for ( const gap of [ '32px', '24px', '16px' ] ) {
+	if ( ! dualRowStyle.includes( `row-gap: ${ gap }` ) ) {
+		fail( `logo-carousel responsive row gap ${ gap } is missing` );
+	}
+}
+if (
+	logoBundled
+		.styling( attributeDefaults( logoBundled.attributes ) )
+		.includes( 'has-two-rows' )
+) {
+	fail( 'logo-carousel single-row styling contains two-row CSS' );
+}
+console.log( 'ok logo-carousel two-row counter-scrolling tracks and row gaps' );
 
 if ( failed ) {
 	process.exit( 1 );
