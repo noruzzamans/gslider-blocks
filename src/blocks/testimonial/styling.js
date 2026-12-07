@@ -5,6 +5,41 @@
  */
 
 /**
+ * Cursor follower bubble size and inner content size for one device.
+ *
+ * @param {string}  blockId   Block unique id.
+ * @param {boolean} enabled   Whether the follower is enabled on any device.
+ * @param {string}  size      Bubble size in pixels.
+ * @param {string}  innerSize Inner icon/image/text size in pixels.
+ * @param {string}  [type]    Follower type; text uses a minimum width so its pill can grow.
+ * @return {string} CSS string.
+ */
+const getCursorFollowerSizeCss = (
+	blockId,
+	enabled,
+	size,
+	innerSize,
+	type
+) => {
+	if ( ! enabled ) {
+		return '';
+	}
+	let css = '';
+	if ( size ) {
+		const widthProperty = type === 'text' ? 'min-width' : 'width';
+		css += `.${ blockId }.gslider-testimonial-wrapper > .swiper > .gslider-cursor-follower { ${ widthProperty }: ${ size }px; height: ${ size }px; }`;
+	}
+	if ( innerSize ) {
+		css += `
+        .${ blockId }.gslider-testimonial-wrapper > .swiper > .gslider-cursor-follower .gslider-cursor-icon svg { width: ${ innerSize }px; height: ${ innerSize }px; }
+        .${ blockId }.gslider-testimonial-wrapper > .swiper > .gslider-cursor-follower .gslider-cursor-image { width: ${ innerSize }px; height: ${ innerSize }px; }
+        .${ blockId }.gslider-testimonial-wrapper > .swiper > .gslider-cursor-follower .gslider-cursor-text { font-size: ${ innerSize }px; }
+        `;
+	}
+	return css;
+};
+
+/**
  * Generate block styles from attributes
  * @param {Object} attributes - Block attributes
  * @return {string} CSS string
@@ -41,6 +76,14 @@ const generateBaseSliderStyle = ( attributes ) => {
 		showPagination,
 		paginationPositionType,
 		verticalPaginationAlignment,
+		enableCursorFollower,
+		cursorFollowerType,
+		cursorFollowerBg,
+		cursorFollowerColor,
+		cursorFollowerSize,
+		cursorFollowerInnerSize,
+		cursorFollowerFontWeight,
+		cursorFollowerTextTransform,
 		/** End Show/Hide Elements */
 
 		/** Start Layout & Content Setting */
@@ -981,6 +1024,10 @@ const generateBaseSliderStyle = ( attributes ) => {
 		);
 
 	/** Start All Block Style */
+	const hasCursorFollower = Object.values( enableCursorFollower || {} ).some(
+		Boolean
+	);
+
 	const baseSliderCSS = `
         .${ blockId }.gslider-testimonial-wrapper {
             ${ globalDesktopBackgroundNormalStyles }
@@ -2489,7 +2536,44 @@ const generateBaseSliderStyle = ( attributes ) => {
 				: ''
 		}
 
+        ${
+			hasCursorFollower
+				? `.${ blockId }.gslider-testimonial-wrapper > .swiper > .gslider-cursor-follower {
+            ${ cursorFollowerBg ? `background: ${ cursorFollowerBg };` : '' }
+            ${ cursorFollowerColor ? `color: ${ cursorFollowerColor };` : '' }
+        }
+        .${ blockId }.gslider-testimonial-wrapper > .swiper > .gslider-cursor-follower .gslider-cursor-text {
+            ${
+				cursorFollowerFontWeight
+					? `font-weight: ${ cursorFollowerFontWeight };`
+					: ''
+			}
+            ${
+				cursorFollowerTextTransform &&
+				cursorFollowerTextTransform !== 'inherit'
+					? `text-transform: ${ cursorFollowerTextTransform };`
+					: ''
+			}
+        }`
+				: ''
+		}
+        ${ getCursorFollowerSizeCss(
+			blockId,
+			hasCursorFollower,
+			cursorFollowerSize?.Desktop,
+			cursorFollowerInnerSize?.Desktop,
+			cursorFollowerType
+		) }
+
         @media only screen and (max-width: 1024px) {
+
+            ${ getCursorFollowerSizeCss(
+				blockId,
+				hasCursorFollower,
+				cursorFollowerSize?.Tablet,
+				cursorFollowerInnerSize?.Tablet,
+				cursorFollowerType
+			) }
 
             .${ blockId }.gslider-testimonial-wrapper {
                 ${ globalTabletBackgroundNormalStyles }
@@ -3486,6 +3570,14 @@ const generateBaseSliderStyle = ( attributes ) => {
         }
         
         @media only screen and (max-width: 767px) {
+
+            ${ getCursorFollowerSizeCss(
+				blockId,
+				hasCursorFollower,
+				cursorFollowerSize?.Mobile,
+				cursorFollowerInnerSize?.Mobile,
+				cursorFollowerType
+			) }
 
             .${ blockId }.gslider-testimonial-wrapper {
                 ${ globalMobileBackgroundNormalStyles }
