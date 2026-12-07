@@ -1318,6 +1318,8 @@ const generateBaseSliderStyle = ( attributes ) => {
             display: ${ showReviewDate?.Desktop ? 'block' : 'none' };
         }
         .${ blockId }.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper .gslider-testimonial-review-date {
+            margin: 0;
+            margin-top: 4px;
             ${
 				reviewDateFontFamily
 					? `font-family: ${ reviewDateFontFamily };`

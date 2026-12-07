@@ -1137,7 +1137,7 @@ export default function Edit( {
 																				value={
 																					attributeReviewDate
 																				}
-																				allowedFormats={ [] }
+																				__unstableDisableFormats
 																				disableLineBreaks={
 																					true
 																				}

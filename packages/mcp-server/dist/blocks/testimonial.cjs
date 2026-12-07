@@ -5725,6 +5725,8 @@ var generateBaseSliderStyle = (attributes2) => {
             display: ${showReviewDate?.Desktop ? "block" : "none"};
         }
         .${blockId}.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper .gslider-testimonial-review-date {
+            margin: 0;
+            margin-top: 4px;
             ${reviewDateFontFamily ? `font-family: ${reviewDateFontFamily};` : ""}
             ${reviewDateFontSize.Desktop ? `font-size: ${reviewDateFontSize.Desktop}${reviewDateFontSizeUnits?.Desktop || "px"};` : ""}
             ${reviewDateLineHeight.Desktop ? `line-height: ${reviewDateLineHeight.Desktop}${reviewDateLineHeightUnits?.Desktop || "px"};` : ""}
