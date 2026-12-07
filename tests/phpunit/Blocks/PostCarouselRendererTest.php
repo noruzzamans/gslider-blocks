@@ -1572,6 +1572,10 @@ class PostCarouselRendererTest {
 			)
 		);
 		$this->assert_same( 200, $hero_ctx_bounds_low['hero_height_desktop'], 'heroHeightDesktop clamps to minimum 200' );
+		$this->assert_true( $hero_ctx_bounds_low['read_more_icon_is_directional'], 'The default arrow-right Read More icon is directional' );
+		$this->assert_true( PostCarouselRenderer::build_render_context( array( 'readMoreButtonIcon' => 'chevron-left' ) )['read_more_icon_is_directional'], 'An icon named for the left side is directional' );
+		$this->assert_true( ! PostCarouselRenderer::build_render_context( array( 'readMoreButtonIcon' => 'star' ) )['read_more_icon_is_directional'], 'An icon without a side in its name is not directional' );
+		$this->assert_true( ! PostCarouselRenderer::build_render_context( array( 'readMoreButtonIcon' => 'copyright' ) )['read_more_icon_is_directional'], 'A name that only contains "right" is not directional' );
 		$this->assert_same( 200, $hero_ctx_bounds_low['hero_height_tablet'], 'heroHeightTablet clamps to minimum 200' );
 		$this->assert_same( 200, $hero_ctx_bounds_low['hero_height_mobile'], 'heroHeightMobile clamps to minimum 200' );
 
@@ -1753,8 +1757,8 @@ class PostCarouselRendererTest {
 
 		// 3. Timeline node DOM elements
 		$this->assert_true( false !== strpos( $timeline_html, 'class="gslider-timeline-node date-position-above"' ), 'Timeline node contains date-position-above by default' );
-		$this->assert_true( false !== strpos( $timeline_html, '<div class="gslider-timeline-stem"></div>' ), 'Timeline node renders connector stem' );
-		$this->assert_true( false !== strpos( $timeline_html, '<div class="gslider-timeline-dot">' ), 'Timeline node renders milestone dot' );
+		$this->assert_true( false !== strpos( $timeline_html, '<div class="gslider-timeline-stem" aria-hidden="true"></div>' ), 'Timeline node renders connector stem' );
+		$this->assert_true( false !== strpos( $timeline_html, '<div class="gslider-timeline-dot" aria-hidden="true">' ), 'Timeline node renders milestone dot' );
 		$this->assert_true( false !== strpos( $timeline_html, '<div class="gslider-timeline-dot-inner"></div>' ), 'Timeline dot contains inner element' );
 		$this->assert_true( false !== strpos( $timeline_html, '<time class="gslider-timeline-date" datetime="2026-11-10">' ), 'Timeline node renders date element with ISO datetime' );
 

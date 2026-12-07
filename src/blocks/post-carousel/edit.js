@@ -27,6 +27,11 @@ import generatePostCarouselStyle from './styling';
 import { normalizeContentOrder } from './content-order';
 import blockAttributes from './attributes';
 import createFittedSwiper from './fitColumns';
+import {
+	ARROW_OFFSET_PROPERTY,
+	getArrowOffset,
+	watchArrowOffset,
+} from './arrowPosition';
 import { toAllDevices } from './inspector/deviceIndependent';
 import buildPresetUpdates from './inspector/buildPresetUpdates';
 import useDerivedAttributes from './inspector/useDerivedAttributes';
@@ -385,6 +390,9 @@ export default function Edit( {
 			showPagination?.Mobile
 	);
 
+	// Top offset that keeps centred arrows level with the card image.
+	const [ arrowOffset, setArrowOffset ] = useState( '' );
+
 	/** Block props for container */
 	const blockProps = useBlockProps( {
 		className: `gslider-post-carousel-wrapper ${ blockId } is-layout-${ activeLayoutMode } is-preset-${ activePresetStyle } is-mode-${ activeCarouselMode }${
@@ -405,6 +413,9 @@ export default function Edit( {
 				: ''
 		}${ trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : '' }`,
 		...( globalID && { id: globalID } ),
+		...( arrowOffset && {
+			style: { [ ARROW_OFFSET_PROPERTY ]: arrowOffset },
+		} ),
 		'data-animation-settings': hasEntranceAnimation
 			? JSON.stringify( {
 					duration: {
@@ -883,8 +894,16 @@ export default function Edit( {
 			}
 		}
 
+		const stopWatchingArrows = watchArrowOffset(
+			swiperContainerRef.current?.closest(
+				'.gslider-post-carousel-wrapper'
+			),
+			setArrowOffset
+		);
+
 		// Cleanup on unmount or before re-initialization
 		return () => {
+			stopWatchingArrows();
 			unsubscribeReducedMotion();
 			if ( swiperInstanceRef.current ) {
 				swiperInstanceRef.current.destroy( true, true );
@@ -960,6 +979,18 @@ export default function Edit( {
 		cardStaggerDelay,
 		enableSpotlight,
 	] );
+
+	// An attribute can move the image or the arrows without resizing anything
+	// the watcher observes (content order, arrow position), so the offset is
+	// also read again after every attribute change.
+	useEffect( () => {
+		const wrapper = swiperContainerRef.current?.closest(
+			'.gslider-post-carousel-wrapper'
+		);
+		if ( wrapper ) {
+			setArrowOffset( getArrowOffset( wrapper ) );
+		}
+	}, [ attributes ] );
 
 	const skeletonColumns = Math.max(
 		1,
@@ -1614,12 +1645,20 @@ export default function Edit( {
 																		] ??
 																			true ) &&
 																		authorName;
+																	// The timeline rail already shows the
+																	// date; the default format would repeat it.
 																	const canShowDate =
 																		( showMetaDate?.[
 																			deviceType
 																		] ??
 																			true ) &&
-																		post.date;
+																		post.date &&
+																		! (
+																			activeLayoutMode ===
+																				'timeline' &&
+																			dateFormat !==
+																				'relative'
+																		);
 																	const canShowReadingTime =
 																		showReadingTime ??
 																		true;
@@ -1910,7 +1949,15 @@ export default function Edit( {
 																			) {
 																				iconMarkup =
 																					(
-																						<span className="gslider-readmore-icon-wrap">
+																						<span
+																							className={ `gslider-readmore-icon-wrap${
+																								/(^|-)(left|right)(-|$)/.test(
+																									readMoreButtonIcon
+																								)
+																									? ' is-directional'
+																									: ''
+																							}` }
+																						>
 																							{ renderSVG(
 																								readMoreButtonIcon
 																							) }
@@ -2084,10 +2131,15 @@ export default function Edit( {
 																			? 'date-position-below'
 																			: 'date-position-above'
 																	}` }
-																	aria-hidden="true"
 																>
-																	<div className="gslider-timeline-stem"></div>
-																	<div className="gslider-timeline-dot">
+																	<div
+																		className="gslider-timeline-stem"
+																		aria-hidden="true"
+																	></div>
+																	<div
+																		className="gslider-timeline-dot"
+																		aria-hidden="true"
+																	>
 																		<div className="gslider-timeline-dot-inner"></div>
 																	</div>
 																	<time

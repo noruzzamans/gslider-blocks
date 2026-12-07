@@ -69,6 +69,12 @@
 	&:hover .gslider-readmore-icon-wrap {
 		transform: translateX(4px);
 	}
+
+	/* An arrow that points right in a left-to-right line points left here.
+	   `scale` leaves the hover `transform` of the wrap alone. */
+	[dir="rtl"] & .gslider-readmore-icon-wrap.is-directional svg {
+		scale: -1 1;
+	}
 }
 
 :where(.gslider-post-carousel-wrapper) {
@@ -307,6 +313,59 @@
 		--swiper-navigation-sides-offset: 0;
 	}
 
+	/*
+	 * Arrows rendered outside `.swiper` are not reached by Swiper's own
+	 * right-to-left rules (`.swiper-rtl …`). Place them by line direction:
+	 * previous at the start, next at the end.
+	 */
+	> .gslider-navigation-default-icon-wrapper,
+	> .gslider-navigation-custom-icon-wrapper {
+
+		/* One logical shorthand per arrow: it sets both sides, so the result
+		   does not depend on the order the minifier leaves declarations in. */
+		.swiper-button-prev {
+			inset-inline: var(--swiper-navigation-sides-offset, 10px) auto;
+		}
+
+		.swiper-button-next {
+			inset-inline: auto var(--swiper-navigation-sides-offset, 10px);
+		}
+	}
+
+	/*
+	 * A centred arrow hangs on its `top` by its own middle. Swiper's negative
+	 * margin does that only for its default arrow height.
+	 */
+	.gslider-navigation-default-icon-wrapper.center,
+	.gslider-navigation-custom-icon-wrapper.center {
+
+		.swiper-button-prev,
+		.swiper-button-next {
+			margin-top: 0;
+			translate: 0 -50%;
+		}
+	}
+
+	/* On a right-to-left page "previous" sits at the right and points right. */
+	[dir="rtl"] & > .gslider-navigation-default-icon-wrapper {
+
+		.swiper-button-prev::after {
+			content: "next";
+		}
+
+		.swiper-button-next::after {
+			content: "prev";
+		}
+	}
+
+	[dir="rtl"] & > .gslider-navigation-custom-icon-wrapper {
+
+		.swiper-button-prev :is(svg, img),
+		.swiper-button-next :is(svg, img) {
+			transform: scaleX(-1);
+		}
+	}
+
 	/* A 24px hit area per bullet on touch screens, without changing its size. */
 	@media (pointer: coarse) {
 		--swiper-pagination-bullet-horizontal-gap: 8px;
@@ -369,6 +428,16 @@
 	/* Desktop-Grid / Mobile-Carousel Mode */
 	&.is-mode-mobile-only {
 
+		/* At most the configured columns, fewer when a card would get narrower
+		   than the minimum (the same limits fitColumns.js uses for Swiper). */
+		--gslider-desktop-grid-min-card: 200px;
+		--gslider-desktop-grid-even-card: calc((100% - (var(--gslider-desktop-grid-columns, 3) - 1) * var(--gslider-desktop-grid-gap, 24px)) / var(--gslider-desktop-grid-columns, 3));
+		--gslider-desktop-grid-template: repeat(auto-fill, minmax(max(min(var(--gslider-desktop-grid-min-card), 100%), var(--gslider-desktop-grid-even-card)), 1fr));
+
+		&.is-layout-horizontal {
+			--gslider-desktop-grid-min-card: 380px;
+		}
+
 		@media (min-width: 1025px) {
 
 			.swiper {
@@ -377,7 +446,7 @@
 
 			.swiper-wrapper {
 				display: grid;
-				grid-template-columns: repeat(var(--gslider-desktop-grid-columns, 3), 1fr);
+				grid-template-columns: var(--gslider-desktop-grid-template);
 				gap: var(--gslider-desktop-grid-gap, 24px);
 				transform: none !important;
 				box-sizing: border-box;
@@ -406,7 +475,7 @@
 
 			.swiper-wrapper {
 				display: grid;
-				grid-template-columns: repeat(var(--gslider-desktop-grid-columns, 3), 1fr);
+				grid-template-columns: var(--gslider-desktop-grid-template);
 				gap: var(--gslider-desktop-grid-gap, 24px);
 				transform: none !important;
 				box-sizing: border-box;
@@ -436,6 +505,13 @@
 	&:has(> .swiper.swiper-navigation-disabled) > .gslider-navigation-default-icon-wrapper,
 	&:has(> .swiper.swiper-navigation-disabled) > .gslider-navigation-custom-icon-wrapper {
 		display: none;
+	}
+
+	/* Swiper locks the arrows when every slide is already in view. Its own
+	   rule for that class loses to the arrow styles of this block. */
+	.swiper-button-prev.swiper-button-lock,
+	.swiper-button-next.swiper-button-lock {
+		display: none !important;
 	}
 }
 

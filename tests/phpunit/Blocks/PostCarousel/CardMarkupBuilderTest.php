@@ -441,6 +441,7 @@ class CardMarkupBuilderTest {
 		$this->test_render_card_meta_separators_readmore_and_xss_escaping();
 		$this->test_render_title_character_limit_keeps_entities_intact();
 		$this->test_thumbnail_link_is_hidden_from_assistive_tech_when_title_links();
+		$this->test_read_more_icon_is_marked_directional_for_rtl();
 
 		fwrite( STDOUT, "\nAll CardMarkupBuilder unit tests passed successfully!\n" );
 	}
@@ -587,6 +588,29 @@ class CardMarkupBuilderTest {
 			strpos( $timeline_html, 'gslider-post-carousel-image' ) < strpos( $timeline_html, 'gslider-post-carousel-body' ),
 			'render_card() renders image container before unified body in timeline layout'
 		);
+		$this->assert_true( false !== strpos( $timeline_html, '<div class="gslider-timeline-node date-position-below">' ), 'render_card() leaves the timeline node exposed to assistive technology' );
+		$this->assert_true( false !== strpos( $timeline_html, '<div class="gslider-timeline-stem" aria-hidden="true"></div>' ) && false !== strpos( $timeline_html, '<div class="gslider-timeline-dot" aria-hidden="true">' ), 'render_card() hides only the decorative stem and dot of the timeline node' );
+
+		// The rail shows the date, so the meta row repeats it only in the relative format.
+		$timeline_meta_context = [
+			'post_layout_mode'   => 'timeline',
+			'content_order'      => [ 'title', 'meta' ],
+			'any_title_enabled'  => true,
+			'any_meta_enabled'   => true,
+			'any_author_enabled' => true,
+			'any_date_enabled'   => true,
+			'show_reading_time'  => true,
+		];
+		$timeline_default_html = CardMarkupBuilder::render_card( 21, $timeline_meta_context );
+		$this->assert_true( false !== strpos( $timeline_default_html, 'class="gslider-timeline-date"' ), 'render_card() renders the date on the timeline rail' );
+		$this->assert_true( false === strpos( $timeline_default_html, 'gslider-post-date-wrapper' ), 'render_card() omits the default-format meta date in timeline layout' );
+		$this->assert_true( false !== strpos( $timeline_default_html, 'gslider-post-reading-time-wrapper' ), 'render_card() keeps the other meta parts in timeline layout' );
+
+		$timeline_relative_html = CardMarkupBuilder::render_card( 21, array_merge( $timeline_meta_context, [ 'date_format' => 'relative' ] ) );
+		$this->assert_true( false !== strpos( $timeline_relative_html, 'gslider-post-date-wrapper' ), 'render_card() keeps the relative meta date in timeline layout' );
+
+		$classic_meta_html = CardMarkupBuilder::render_card( 21, array_merge( $timeline_meta_context, [ 'post_layout_mode' => 'classic' ] ) );
+		$this->assert_true( false !== strpos( $classic_meta_html, 'gslider-post-date-wrapper' ), 'render_card() keeps the meta date outside the timeline layout' );
 	}
 
 	/**
@@ -826,6 +850,27 @@ class CardMarkupBuilderTest {
 			0 === preg_match( '/<a class="gslider-post-thumb-link"[^>]*tabindex="-1"/', $partial_title_html ),
 			'Thumbnail link stays focusable when the title is hidden on a device'
 		);
+	}
+
+	/**
+	 * Verifies that only an icon named for a side is marked for right-to-left mirroring.
+	 *
+	 * @return void
+	 */
+	public function test_read_more_icon_is_marked_directional_for_rtl(): void {
+		$context = [
+			'content_order'                => [ 'readmore' ],
+			'any_read_more_button_enabled' => true,
+			'read_more_button_text'        => 'Read More',
+			'has_read_more_svg_icon'       => true,
+			'read_more_svg_icon_html'      => '<svg></svg>',
+		];
+
+		$directional_html = CardMarkupBuilder::render_card( 61, array_merge( $context, [ 'read_more_icon_is_directional' => true ] ) );
+		$this->assert_true( false !== strpos( $directional_html, '<span class="gslider-readmore-icon-wrap is-directional"><svg></svg></span>' ), 'render_card() marks a directional Read More icon' );
+
+		$plain_html = CardMarkupBuilder::render_card( 61, array_merge( $context, [ 'read_more_icon_is_directional' => false ] ) );
+		$this->assert_true( false !== strpos( $plain_html, '<span class="gslider-readmore-icon-wrap"><svg></svg></span>' ), 'render_card() leaves a non-directional Read More icon unmarked' );
 	}
 }
 

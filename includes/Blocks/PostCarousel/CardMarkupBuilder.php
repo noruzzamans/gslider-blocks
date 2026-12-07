@@ -466,6 +466,12 @@ if ( ! class_exists( CardMarkupBuilder::class, false ) ) {
             $show_reading_time = ! empty( $context['show_reading_time'] );
             $show_comment      = ! empty( $context['show_comment_count'] );
 
+            // The timeline rail already shows the post date. The default format
+            // would repeat the same text here; the relative one adds to it.
+            if ( 'timeline' === ( $context['post_layout_mode'] ?? 'classic' ) && 'relative' !== ( $context['date_format'] ?? 'default' ) ) {
+                $show_date = false;
+            }
+
             if ( ! $show_author && ! $show_date && ! $show_reading_time && ! $show_comment ) {
                 return '';
             }
@@ -588,7 +594,7 @@ if ( ! class_exists( CardMarkupBuilder::class, false ) ) {
 
             $icon_markup = '';
             if ( $has_read_more_svg_icon ) {
-                $icon_markup = '<span class="gslider-readmore-icon-wrap">' . $svg_icon_html . '</span>';
+                $icon_markup = '<span class="gslider-readmore-icon-wrap' . ( ! empty( $context['read_more_icon_is_directional'] ) ? ' is-directional' : '' ) . '">' . $svg_icon_html . '</span>';
             } elseif ( $has_read_more_image_icon ) {
                 $icon_markup = '<span class="gslider-readmore-icon-wrap"><img src="' . esc_url( $img_url ) . '" alt="' . esc_attr( $img_alt ) . '" /></span>';
             }
@@ -651,9 +657,9 @@ if ( ! class_exists( CardMarkupBuilder::class, false ) ) {
             $date_formatted = (string) get_the_date( '', $post_id );
             $date_pos       = isset( $context['timeline_date_position'] ) && 'below' === $context['timeline_date_position'] ? 'date-position-below' : 'date-position-above';
 
-            return '            <div class="gslider-timeline-node ' . esc_attr( $date_pos ) . '" aria-hidden="true">' . "\n"
-                . '                <div class="gslider-timeline-stem"></div>' . "\n"
-                . '                <div class="gslider-timeline-dot">' . "\n"
+            return '            <div class="gslider-timeline-node ' . esc_attr( $date_pos ) . '">' . "\n"
+                . '                <div class="gslider-timeline-stem" aria-hidden="true"></div>' . "\n"
+                . '                <div class="gslider-timeline-dot" aria-hidden="true">' . "\n"
                 . '                    <div class="gslider-timeline-dot-inner"></div>' . "\n"
                 . '                </div>' . "\n"
                 . '                <time class="gslider-timeline-date" datetime="' . esc_attr( $date_raw ) . '">' . esc_html( $date_formatted ) . '</time>' . "\n"
