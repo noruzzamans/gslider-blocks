@@ -14,6 +14,7 @@ import Inspector from './inspector';
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import generateBaseSliderStyle from './styling';
 import { normalizeContentOrder } from './content-order';
+import { encodeReviewDate } from './review-date';
 
 // Swiper is loaded globally via FrontendAssets.php (swiper-bundle.min.js)
 // We use vanilla JS Swiper in useEffect instead of swiper/react
@@ -1146,7 +1147,9 @@ export default function Edit( {
 																				) =>
 																					updateReviewDate(
 																						item.id,
-																						value
+																						encodeReviewDate(
+																							value
+																						)
 																					)
 																				}
 																				onFocus={ () =>
