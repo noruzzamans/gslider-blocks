@@ -35,7 +35,6 @@ const generateBaseSliderStyle = ( attributes ) => {
 
 		/** Start Show/Hide Elements */
 		showAuthorName,
-		showReviewDate,
 		showTestimonialTitle,
 		showTestimonialText,
 		showNavigation,
@@ -1314,9 +1313,6 @@ const generateBaseSliderStyle = ( attributes ) => {
         }
 
         /** Start Review Date Style */
-        .${ blockId }.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper {
-            display: ${ showReviewDate?.Desktop ? 'block' : 'none' };
-        }
         .${ blockId }.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper .gslider-testimonial-review-date {
             margin: 0;
             margin-top: 4px;
@@ -2830,9 +2826,6 @@ const generateBaseSliderStyle = ( attributes ) => {
 				}
             }
 
-            .${ blockId }.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper {
-                display: ${ showReviewDate?.Tablet ? 'block' : 'none' };
-            }
             .${ blockId }.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper .gslider-testimonial-review-date {
                 ${
 					reviewDateFontSize.Tablet
@@ -3861,9 +3854,6 @@ const generateBaseSliderStyle = ( attributes ) => {
 				}
             }
 
-            .${ blockId }.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper {
-                display: ${ showReviewDate?.Mobile ? 'block' : 'none' };
-            }
             .${ blockId }.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper .gslider-testimonial-review-date {
                 ${
 					reviewDateFontSize.Mobile

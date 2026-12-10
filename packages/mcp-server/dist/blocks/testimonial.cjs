@@ -141,7 +141,7 @@ var attributes = {
         testimonialText: "This is the best testimonial plugin I have ever used. Highly recommended for any WordPress site!",
         authorName: "Alex Hunter",
         authorDesignation: "Software Engineer, Google",
-        reviewDate: "",
+        reviewDate: "March 2026",
         authorImage: {
           url: "",
           id: "",
@@ -208,7 +208,7 @@ var attributes = {
         testimonialText: "I've tried many solutions, but this one stands out. It's intuitive, powerful, and exactly what I needed.",
         authorName: "Jane Smith",
         authorDesignation: "UX Designer, Google",
-        reviewDate: "",
+        reviewDate: "February 2026",
         authorImage: {
           url: "",
           id: "",
@@ -275,7 +275,7 @@ var attributes = {
         testimonialText: "Fantastic results! The implementation was smooth and the performance is top-notch. Truly impressed with the quality.",
         authorName: "Michael Brown",
         authorDesignation: "Senior Software Engineer, Google",
-        reviewDate: "",
+        reviewDate: "January 2026",
         authorImage: {
           url: "",
           id: "",
@@ -362,7 +362,7 @@ var attributes = {
         },
         reviewDate: {
           type: "string",
-          default: ""
+          default: "March 2026"
         },
         authorImage: {
           type: "object",
@@ -595,12 +595,8 @@ var attributes = {
     default: true
   },
   showReviewDate: {
-    type: "object",
-    default: {
-      Desktop: true,
-      Tablet: true,
-      Mobile: true
-    }
+    type: "boolean",
+    default: false
   },
   showTestimonialTitle: {
     type: "boolean",
@@ -4319,12 +4315,6 @@ function Save({ attributes: attributes2 }) {
     Desktop: !!showPagination?.Desktop
   };
   const anyPaginationEnabled = paginationEnabled.Mobile || paginationEnabled.Tablet || paginationEnabled.Desktop;
-  const reviewDateEnabled = {
-    Mobile: !!showReviewDate?.Mobile,
-    Tablet: !!showReviewDate?.Tablet,
-    Desktop: !!showReviewDate?.Desktop
-  };
-  const anyReviewDateEnabled = reviewDateEnabled.Mobile || reviewDateEnabled.Tablet || reviewDateEnabled.Desktop;
   const swiperSettings = JSON.stringify({
     effect: sliderType === "carousel" ? carouselEffect : slideEffect,
     breakpoints: {
@@ -4640,7 +4630,7 @@ function Save({ attributes: attributes2 }) {
                       value: item.authorDesignation
                     }
                   ) }),
-                  anyReviewDateEnabled && item.reviewDate && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-testimonial-review-date-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                  showReviewDate && item.reviewDate && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-testimonial-review-date-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                     import_block_editor.RichText.Content,
                     {
                       tagName: reviewDateHtmlTag,
@@ -4847,7 +4837,6 @@ var generateBaseSliderStyle = (attributes2) => {
     dynamicBullets,
     /** Start Show/Hide Elements */
     showAuthorName,
-    showReviewDate,
     showTestimonialTitle,
     showTestimonialText,
     showNavigation,
@@ -5721,9 +5710,6 @@ var generateBaseSliderStyle = (attributes2) => {
         }
 
         /** Start Review Date Style */
-        .${blockId}.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper {
-            display: ${showReviewDate?.Desktop ? "block" : "none"};
-        }
         .${blockId}.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper .gslider-testimonial-review-date {
             margin: 0;
             margin-top: 4px;
@@ -6271,9 +6257,6 @@ var generateBaseSliderStyle = (attributes2) => {
                 ${authorDesignationTabletPaddingCssStyle ? `padding: ${authorDesignationTabletPaddingCssStyle};` : ""}
             }
 
-            .${blockId}.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper {
-                display: ${showReviewDate?.Tablet ? "block" : "none"};
-            }
             .${blockId}.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper .gslider-testimonial-review-date {
                 ${reviewDateFontSize.Tablet ? `font-size: ${reviewDateFontSize.Tablet}${reviewDateFontSizeUnits?.Tablet || "px"};` : ""}
                 ${reviewDateLineHeight.Tablet ? `line-height: ${reviewDateLineHeight.Tablet}${reviewDateLineHeightUnits?.Tablet || "px"};` : ""}
@@ -6595,9 +6578,6 @@ var generateBaseSliderStyle = (attributes2) => {
                 ${authorDesignationMobilePaddingCssStyle ? `padding: ${authorDesignationMobilePaddingCssStyle};` : ""}
             }
 
-            .${blockId}.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper {
-                display: ${showReviewDate?.Mobile ? "block" : "none"};
-            }
             .${blockId}.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper .gslider-testimonial-review-date {
                 ${reviewDateFontSize.Mobile ? `font-size: ${reviewDateFontSize.Mobile}${reviewDateFontSizeUnits?.Mobile || "px"};` : ""}
                 ${reviewDateLineHeight.Mobile ? `line-height: ${reviewDateLineHeight.Mobile}${reviewDateLineHeightUnits?.Mobile || "px"};` : ""}

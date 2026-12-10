@@ -31,7 +31,7 @@ const attributes = {
 					'This is the best testimonial plugin I have ever used. Highly recommended for any WordPress site!',
 				authorName: 'Alex Hunter',
 				authorDesignation: 'Software Engineer, Google',
-				reviewDate: '',
+				reviewDate: 'March 2026',
 				authorImage: {
 					url: '',
 					id: '',
@@ -102,7 +102,7 @@ const attributes = {
 					"I've tried many solutions, but this one stands out. It's intuitive, powerful, and exactly what I needed.",
 				authorName: 'Jane Smith',
 				authorDesignation: 'UX Designer, Google',
-				reviewDate: '',
+				reviewDate: 'February 2026',
 				authorImage: {
 					url: '',
 					id: '',
@@ -173,7 +173,7 @@ const attributes = {
 					'Fantastic results! The implementation was smooth and the performance is top-notch. Truly impressed with the quality.',
 				authorName: 'Michael Brown',
 				authorDesignation: 'Senior Software Engineer, Google',
-				reviewDate: '',
+				reviewDate: 'January 2026',
 				authorImage: {
 					url: '',
 					id: '',
@@ -264,7 +264,7 @@ const attributes = {
 				},
 				reviewDate: {
 					type: 'string',
-					default: '',
+					default: 'March 2026',
 				},
 				authorImage: {
 					type: 'object',
@@ -502,12 +502,8 @@ const attributes = {
 		default: true,
 	},
 	showReviewDate: {
-		type: 'object',
-		default: {
-			Desktop: true,
-			Tablet: true,
-			Mobile: true,
-		},
+		type: 'boolean',
+		default: false,
 	},
 	showTestimonialTitle: {
 		type: 'boolean',

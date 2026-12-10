@@ -234,23 +234,37 @@ function savedHtml( markup ) {
 	);
 }
 
-// A review date set on a slide must render as an element in the saved HTML,
-// and a slide without one must render nothing (issue #117).
+// The review date is off by default (issue #117): a slide date renders
+// nothing until showReviewDate is on.
+if (
+	savedHtml( testimonialHorizontal.markup ).includes(
+		'gslider-testimonial-review-date'
+	)
+) {
+	fail( 'testimonial saved HTML must omit the review date by default' );
+}
+const showDate = { showReviewDate: true };
+const withDate = await generate( {
+	blockSlug: 'testimonial',
+	slides: [ slideFor( 'testimonial' ) ],
+	attributes: showDate,
+} );
 if (
 	! /class="gslider-testimonial-review-date">March 2026</.test(
-		savedHtml( testimonialHorizontal.markup )
+		savedHtml( withDate.markup )
 	)
 ) {
 	fail( 'testimonial saved HTML must render the slide review date' );
 }
 const noDate = await generate( {
 	blockSlug: 'testimonial',
-	slides: [ { testimonialText: 'Great', authorName: 'Ada', rating: 5 } ],
+	slides: [ { ...slideFor( 'testimonial' ), reviewDate: '' } ],
+	attributes: showDate,
 } );
 if (
 	savedHtml( noDate.markup ).includes( 'gslider-testimonial-review-date' )
 ) {
-	fail( 'testimonial saved HTML must omit the review date when none is set' );
+	fail( 'testimonial saved HTML must omit an empty review date' );
 }
 // The review date is plain text, so markup characters are stored encoded
 // and render as text, matching the editor.
@@ -259,6 +273,7 @@ const markupDate = await generate( {
 	slides: [
 		{ ...slideFor( 'testimonial' ), reviewDate: '<em>March</em> & co' },
 	],
+	attributes: showDate,
 } );
 if (
 	! savedHtml( markupDate.markup ).includes(
@@ -292,58 +307,6 @@ if ( ! isDeepStrictEqual( verticalHeights, [ '500px', '420px', '350px' ] ) ) {
 	);
 }
 console.log( 'ok testimonial vertical height independence' );
-
-// Per-device review date visibility (issue #117): the saved markup keeps the
-// date whenever any device shows it, and the generated CSS hides it per device.
-const desktopHidden = await generate( {
-	blockSlug: 'testimonial',
-	slides: [ slideFor( 'testimonial' ) ],
-	attributes: {
-		showReviewDate: { Desktop: false, Tablet: true, Mobile: true },
-	},
-} );
-if (
-	! savedHtml( desktopHidden.markup ).includes(
-		'class="gslider-testimonial-review-date">March 2026<'
-	)
-) {
-	fail(
-		'testimonial saved HTML must keep the review date for the devices that show it'
-	);
-}
-const desktopOnly = await generate( {
-	blockSlug: 'testimonial',
-	slides: [ slideFor( 'testimonial' ) ],
-	attributes: {
-		showReviewDate: { Desktop: true, Tablet: false, Mobile: false },
-	},
-} );
-if (
-	! savedHtml( desktopOnly.markup ).includes(
-		'class="gslider-testimonial-review-date">March 2026<'
-	)
-) {
-	fail(
-		'testimonial saved HTML must keep the review date when only Desktop shows it'
-	);
-}
-const reviewDateStyle = testimonialBlock.styling( {
-	...testimonialDefaults,
-	showReviewDate: { Desktop: false, Tablet: true, Mobile: true },
-} );
-const reviewDateDisplay = [
-	...reviewDateStyle.matchAll(
-		/gslider-testimonial-review-date-wrapper {\s*display: ([^;]+);/g
-	),
-].map( ( match ) => match[ 1 ].trim() );
-if ( ! isDeepStrictEqual( reviewDateDisplay, [ 'none', 'block', 'block' ] ) ) {
-	fail(
-		`testimonial review date display rules ${ JSON.stringify(
-			reviewDateDisplay
-		) } must hide Desktop only`
-	);
-}
-console.log( 'ok testimonial review date per-device visibility' );
 
 // Vertical sliders using outside pagination must place the bullets outside
 // the slider. Swiper tags the pagination element with swiper-pagination-vertical

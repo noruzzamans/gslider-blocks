@@ -363,7 +363,7 @@ export default function Edit( {
 				'This is the best testimonial plugin I have ever used. Highly recommended for any WordPress site!',
 			authorName: 'Alex Hunter',
 			authorDesignation: 'Software Engineer, Google',
-			reviewDate: '',
+			reviewDate: 'March 2026',
 			authorImage: {
 				url: authorImagePlaceholder,
 				id: '',
@@ -1117,9 +1117,7 @@ export default function Edit( {
 																			/>
 																		</div>
 																	) }
-																{ showReviewDate?.[
-																	deviceType
-																] &&
+																{ showReviewDate &&
 																	( attributeReviewDate ||
 																		editingReviewDateId ===
 																			item.id ) && (

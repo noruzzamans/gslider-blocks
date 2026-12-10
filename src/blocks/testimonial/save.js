@@ -107,16 +107,6 @@ export default function Save( { attributes } ) {
 		paginationEnabled.Tablet ||
 		paginationEnabled.Desktop;
 
-	const reviewDateEnabled = {
-		Mobile: !! showReviewDate?.Mobile,
-		Tablet: !! showReviewDate?.Tablet,
-		Desktop: !! showReviewDate?.Desktop,
-	};
-	const anyReviewDateEnabled =
-		reviewDateEnabled.Mobile ||
-		reviewDateEnabled.Tablet ||
-		reviewDateEnabled.Desktop;
-
 	const swiperSettings = JSON.stringify( {
 		effect: sliderType === 'carousel' ? carouselEffect : slideEffect,
 		breakpoints: {
@@ -481,20 +471,17 @@ export default function Save( { attributes } ) {
 													/>
 												</div>
 											) }
-										{ anyReviewDateEnabled &&
-											item.reviewDate && (
-												<div className="gslider-testimonial-review-date-wrapper">
-													<RichText.Content
-														tagName={
-															reviewDateHtmlTag
-														}
-														className="gslider-testimonial-review-date"
-														value={
-															item.reviewDate
-														}
-													/>
-												</div>
-											) }
+										{ showReviewDate && item.reviewDate && (
+											<div className="gslider-testimonial-review-date-wrapper">
+												<RichText.Content
+													tagName={
+														reviewDateHtmlTag
+													}
+													className="gslider-testimonial-review-date"
+													value={ item.reviewDate }
+												/>
+											</div>
+										) }
 									</div>
 								</div>
 							),

@@ -14,11 +14,7 @@ export const presetStyles = {
 		showTestimonialText: true,
 		showAuthorName: true,
 		showAuthorDesignation: true,
-		showReviewDate: {
-			Desktop: true,
-			Tablet: true,
-			Mobile: true,
-		},
+		showReviewDate: false,
 		showAuthorImage: true,
 		showRating: true,
 		showQuoteIcon: false,

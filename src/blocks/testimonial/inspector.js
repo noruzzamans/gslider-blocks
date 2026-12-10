@@ -1120,14 +1120,12 @@ const Inspector = ( {
 						setAttributes( { showAuthorDesignation: value } )
 					}
 				/>
-				<ResponsiveToggleControl
+				<ToggleControl
 					label={ __( 'Show Review Date', 'gslider-blocks' ) }
-					toggleValue={ showReviewDate }
-					setToggleValue={ ( value ) =>
+					checked={ showReviewDate }
+					onChange={ ( value ) =>
 						setAttributes( { showReviewDate: value } )
 					}
-					deviceType={ deviceType }
-					setAttributes={ setAttributes }
 				/>
 				<ToggleControl
 					label={ __( 'Show Author Image', 'gslider-blocks' ) }
@@ -3077,11 +3075,7 @@ const Inspector = ( {
 				</PanelBody>
 			) }
 
-			{ Boolean(
-				showReviewDate?.Desktop ||
-					showReviewDate?.Tablet ||
-					showReviewDate?.Mobile
-			) && (
+			{ showReviewDate && (
 				<PanelBody
 					title={ __( 'Review Date', 'gslider-blocks' ) }
 					opened={ openPanels.styles === 'reviewDate' }

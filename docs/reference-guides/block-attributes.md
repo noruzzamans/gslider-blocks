@@ -156,7 +156,7 @@ Items stored in `sliderItems` array attribute:
 - `testimonialText` (*string*): Review quote text.
 - `authorName` (*string*): Reviewer's full name.
 - `authorDesignation` (*string*): Designation or company.
-- `reviewDate` (*string*): Optional review date, shown as entered (for example `March 2026`). Hidden when blank or when the responsive `showReviewDate` toggle is off for the device.
+- `reviewDate` (*string*): Optional review date, shown as entered (for example `March 2026`). Hidden when blank or when the `showReviewDate` toggle is off (off by default).
 - `authorImage` (*object*): Author photo as `{ url, id, alt }`.
 - `ratingIconAlign` (*string*): Rating display, `"none"`, `"icon"` or `"image"`.
 - `ratingNumber` (*number*): Star rating from `0` to `5`, supports fractional values such as `4.5`.

@@ -38,7 +38,7 @@ return [
 			'testimonialText' => 'This is the best testimonial plugin I have ever used. Highly recommended for any WordPress site!',
 			'authorName' => 'Alex Hunter',
 			'authorDesignation' => 'Software Engineer, Google',
-			'reviewDate' => '',
+			'reviewDate' => 'March 2026',
 			'authorImage' => [
 				'url' => '',
 				'id' => '',
@@ -114,7 +114,7 @@ return [
 			'testimonialText' => 'I\'ve tried many solutions, but this one stands out. It\'s intuitive, powerful, and exactly what I needed.',
 			'authorName' => 'Jane Smith',
 			'authorDesignation' => 'UX Designer, Google',
-			'reviewDate' => '',
+			'reviewDate' => 'February 2026',
 			'authorImage' => [
 				'url' => '',
 				'id' => '',
@@ -190,7 +190,7 @@ return [
 			'testimonialText' => 'Fantastic results! The implementation was smooth and the performance is top-notch. Truly impressed with the quality.',
 			'authorName' => 'Michael Brown',
 			'authorDesignation' => 'Senior Software Engineer, Google',
-			'reviewDate' => '',
+			'reviewDate' => 'January 2026',
 			'authorImage' => [
 				'url' => '',
 				'id' => '',
@@ -297,11 +297,7 @@ return [
 	'dynamicBullets' => false,
 	'showAuthorName' => true,
 	'showAuthorDesignation' => true,
-	'showReviewDate' => [
-		'Desktop' => true,
-		'Tablet' => true,
-		'Mobile' => true,
-	],
+	'showReviewDate' => false,
 	'showTestimonialTitle' => true,
 	'showTestimonialText' => true,
 	'showAuthorImage' => true,
