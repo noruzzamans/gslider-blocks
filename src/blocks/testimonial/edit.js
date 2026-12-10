@@ -435,15 +435,14 @@ export default function Edit( {
 
 	/**
 	 * Keeps the latest review dates when rebuilding the local slide list
-	 * A slide whose date is being updated explicitly keeps its new value
 	 */
-	const withLatestReviewDates = ( items, updatedId = null ) => {
+	const withLatestReviewDates = ( items ) => {
 		const latestDates = new Map(
 			sliderItems.map( ( item ) => [ item.id, item.reviewDate ?? '' ] )
 		);
 
 		return items.map( ( item ) =>
-			item.id !== updatedId && latestDates.has( item.id )
+			latestDates.has( item.id )
 				? { ...item, reviewDate: latestDates.get( item.id ) }
 				: item
 		);
@@ -543,12 +542,7 @@ export default function Edit( {
 			return item;
 		} );
 
-		setSliderItemList(
-			withLatestReviewDates(
-				updatedItems,
-				key === 'reviewDate' ? id : null
-			)
-		);
+		setSliderItemList( withLatestReviewDates( updatedItems ) );
 	};
 
 	/**

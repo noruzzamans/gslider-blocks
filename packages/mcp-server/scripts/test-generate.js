@@ -252,6 +252,21 @@ if (
 ) {
 	fail( 'testimonial saved HTML must omit the review date when none is set' );
 }
+// The review date is plain text, so markup characters are stored encoded
+// and render as text, matching the editor.
+const markupDate = await generate( {
+	blockSlug: 'testimonial',
+	slides: [
+		{ ...slideFor( 'testimonial' ), reviewDate: '<em>March</em> & co' },
+	],
+} );
+if (
+	! savedHtml( markupDate.markup ).includes(
+		'class="gslider-testimonial-review-date">&lt;em&gt;March&lt;/em&gt; &amp; co<'
+	)
+) {
+	fail( 'testimonial review date must be stored HTML-encoded as plain text' );
+}
 console.log( 'ok testimonial review date rendering' );
 
 // Testimonial vertical styling must use the dedicated verticalHeight

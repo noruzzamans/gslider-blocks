@@ -317,7 +317,15 @@ function buildSlide(
 		copy( 'testimonialText', 'testimonialText' );
 		copy( 'authorName', 'authorName' );
 		copy( 'authorDesignation', 'authorDesignation' );
-		copy( 'reviewDate', 'reviewDate' );
+		// The review date is plain text: encode it the way the editor does
+		// (encodeReviewDate in src/blocks/testimonial/review-date.js), so
+		// `&`, `<` and `>` render as text, not markup.
+		if ( slide.reviewDate !== undefined ) {
+			item.reviewDate = slide.reviewDate
+				.replace( /&/g, '&amp;' )
+				.replace( /</g, '&lt;' )
+				.replace( />/g, '&gt;' );
+		}
 		copy( 'rating', 'ratingNumber' );
 		if (
 			slide.authorImageUrl !== undefined ||
