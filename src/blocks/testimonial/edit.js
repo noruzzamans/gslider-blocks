@@ -4,7 +4,9 @@ import {
 	RichText,
 	useBlockProps,
 	BlockControls,
+	store as blockEditorStore,
 } from '@wordpress/block-editor';
+import { useDispatch } from '@wordpress/data';
 import { ToolbarGroup, ToolbarButton } from '@wordpress/components';
 import { useState, useEffect, useRef } from '@wordpress/element';
 import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
@@ -113,10 +115,17 @@ export default function Edit( {
 	} );
 
 	/** Start Generate Block Style */
+	const { __unstableMarkNextChangeAsNotPersistent } =
+		useDispatch( blockEditorStore );
 	useEffect( () => {
 		if ( blockId ) {
 			const css = generateBaseSliderStyle( attributes );
-			setAttributes( { blockStyle: css } );
+			// Derived from the other attributes: written as a regular change it adds an
+			// undo level that Undo reverts and this effect writes straight back
+			if ( css !== attributes.blockStyle ) {
+				__unstableMarkNextChangeAsNotPersistent();
+				setAttributes( { blockStyle: css } );
+			}
 		}
 	}, [ attributes, blockId ] );
 	/** End Generate Block Style */
