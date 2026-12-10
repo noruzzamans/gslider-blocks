@@ -148,6 +148,14 @@ export default function Edit( {
 	const slideIdsKey = sliderItems.map( ( item ) => item.id ).join( '|' );
 	// Slide whose review date is being edited, kept mounted while the value is empty
 	const [ editingReviewDateId, setEditingReviewDateId ] = useState( null );
+	// Text field being edited on the canvas ("<slide id>:<key>"), kept mounted while it is empty
+	const [ editingFieldKey, setEditingFieldKey ] = useState( null );
+	const isEditingField = ( id, key ) =>
+		editingFieldKey === `${ id }:${ key }`;
+	const editingFieldProps = ( id, key ) => ( {
+		onFocus: () => setEditingFieldKey( `${ id }:${ key }` ),
+		onBlur: () => setEditingFieldKey( null ),
+	} );
 
 	// Refs for vanilla JS Swiper
 	const swiperContainerRef = useRef( null );
@@ -741,7 +749,11 @@ export default function Edit( {
 															className="gslider-testimonial-content-group"
 														>
 															{ showTestimonialTitle &&
-																item.testimonialTitle && (
+																( item.testimonialTitle ||
+																	isEditingField(
+																		item.id,
+																		'testimonialTitle'
+																	) ) && (
 																	<div className="gslider-testimonial-title-wrapper">
 																		<RichText
 																			tagName={
@@ -751,6 +763,10 @@ export default function Edit( {
 																			value={
 																				item.testimonialTitle
 																			}
+																			{ ...editingFieldProps(
+																				item.id,
+																				'testimonialTitle'
+																			) }
 																			onChange={ (
 																				value
 																			) =>
@@ -765,7 +781,11 @@ export default function Edit( {
 																	</div>
 																) }
 															{ showTestimonialText &&
-																item.testimonialText && (
+																( item.testimonialText ||
+																	isEditingField(
+																		item.id,
+																		'testimonialText'
+																	) ) && (
 																	<div className="gslider-testimonial-text-wrapper">
 																		<RichText
 																			tagName={
@@ -775,6 +795,10 @@ export default function Edit( {
 																			value={
 																				item.testimonialText
 																			}
+																			{ ...editingFieldProps(
+																				item.id,
+																				'testimonialText'
+																			) }
 																			onChange={ (
 																				value
 																			) =>
@@ -1041,7 +1065,11 @@ export default function Edit( {
 																) }
 															<div className="gslider-author-meta">
 																{ showAuthorName &&
-																	item.authorName && (
+																	( item.authorName ||
+																		isEditingField(
+																			item.id,
+																			'authorName'
+																		) ) && (
 																		<div className="gslider-testimonial-author-name-wrapper">
 																			<RichText
 																				tagName={
@@ -1051,6 +1079,10 @@ export default function Edit( {
 																				value={
 																					item.authorName
 																				}
+																				{ ...editingFieldProps(
+																					item.id,
+																					'authorName'
+																				) }
 																				onChange={ (
 																					value
 																				) =>
@@ -1065,7 +1097,11 @@ export default function Edit( {
 																		</div>
 																	) }
 																{ showAuthorDesignation &&
-																	item.authorDesignation && (
+																	( item.authorDesignation ||
+																		isEditingField(
+																			item.id,
+																			'authorDesignation'
+																		) ) && (
 																		<div className="gslider-testimonial-author-designation-wrapper">
 																			<RichText
 																				tagName={
@@ -1075,6 +1111,10 @@ export default function Edit( {
 																				value={
 																					item.authorDesignation
 																				}
+																				{ ...editingFieldProps(
+																					item.id,
+																					'authorDesignation'
+																				) }
 																				onChange={ (
 																					value
 																				) =>
