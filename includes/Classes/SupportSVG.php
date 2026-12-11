@@ -299,6 +299,12 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
                 $this->initFilesystem();
             }
 
+            // WP_Filesystem() can fail, for example without FTP/SSH credentials.
+            if ( ! is_object( $this->wpFilesystem ) ) {
+                $file['error'] = __( 'Unable to read SVG file.', 'gslider-blocks' );
+                return $file;
+            }
+
             // Read file content.
             if ( ! $this->wpFilesystem->exists( $file['tmp_name'] ) ) {
                 $file['error'] = __( 'Unable to locate uploaded file.', 'gslider-blocks' );
@@ -527,18 +533,28 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
                 return true;
             }
 
-            // Remove comments and internal entities whose text has no markup or references.
-            $rest = preg_replace(
-                [
-                    '/<!--.*?-->/s',
-                    '/<!ENTITY\s+[A-Za-z_][\w.:-]*\s+(?:"[^"<&%]*"|\'[^\'<&%]*\')\s*>/',
-                ],
-                '',
-                $subset
-            );
+            // Read the subset one declaration at a time from the start, so a quoted
+            // entity value is always consumed whole and text such as "<!--" inside
+            // it can never be taken for a comment.
+            $declaration = '/\G\s*(?:<!--(?:(?!--).)*-->|<!ENTITY\s+[A-Za-z_][\w.:-]*\s+("[^"]*"|\'[^\']*\')\s*>)/s';
+            $offset      = 0;
+            $length      = strlen( $subset );
+            $entities    = 0;
+            while ( $offset < $length && 1 === preg_match( $declaration, $subset, $match, 0, $offset ) ) {
+                $offset += strlen( $match[0] );
+                if ( isset( $match[1] ) && '' !== $match[1] ) {
+                    // Entity text with markup or references is rejected.
+                    if ( 1 === preg_match( '/[<&%]/', $match[1] ) ) {
+                        return false;
+                    }
+                    ++$entities;
+                }
+            }
 
-            // Anything left (markup entities, SYSTEM/PUBLIC, %, ATTLIST, ELEMENT) is rejected.
-            return is_string( $rest ) && '' === trim( $rest );
+            // Anything left (SYSTEM/PUBLIC, %, ATTLIST, ELEMENT, unparsed text) is rejected,
+            // and every entity libxml loaded must be one of the plain ones read above.
+            return '' === trim( substr( $subset, $offset ) )
+                && $entities === $doc->doctype->entities->length;
         }
 
         /**
@@ -652,6 +668,10 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
             // xml-stylesheet, which can apply an XSLT stylesheet when the file is opened.
             $xpath = new \DOMXPath( $doc );
             foreach ( $xpath->query( '//comment() | //processing-instruction()' ) as $node ) {
+                // Nodes inside the DOCTYPE are read-only; isSafeDoctype() already checked them.
+                if ( $node->parentNode instanceof \DOMDocumentType ) {
+                    continue;
+                }
                 $node->parentNode->removeChild( $node );
             }
 

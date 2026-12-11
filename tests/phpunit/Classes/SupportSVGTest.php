@@ -15,6 +15,8 @@
  * 7a. validateSvgUpload() rejects active content hidden behind namespace prefixes or the XHTML namespace, and non-SVG roots.
  * 7b. validateSvgUpload() rejects DOCTYPE internal subsets that can add markup, attributes or external content.
  * 7c. validateSvgUpload() still accepts and keeps real-world exports from design tools unchanged, and drops processing instructions.
+ * 7d. validateSvgUpload() accepts a comment inside the DOCTYPE without a fatal error.
+ * 7e. validateSvgUpload() returns an error instead of a fatal error when the filesystem cannot be loaded.
  * 8. fixSvgThumbnail() sets full size dimensions for SVG attachments only.
  *
  * Uploaded files live in an in-memory filesystem, so nothing is written to disk.
@@ -173,7 +175,11 @@ stream_wrapper_register( 'gslidertest', SupportSVGTestEntityStream::class );
 
 if ( ! function_exists( 'WP_Filesystem' ) ) {
 	function WP_Filesystem(): bool {
-		global $wp_filesystem;
+		global $wp_filesystem, $wp_filesystem_fails;
+		if ( ! empty( $wp_filesystem_fails ) ) {
+			$wp_filesystem = null;
+			return false;
+		}
 		$wp_filesystem = new SupportSVGTestFilesystem();
 		return true;
 	}
@@ -372,6 +378,8 @@ class SupportSVGTest {
 		$this->test_validate_svg_upload_rejects_namespace_prefixed_active_content();
 		$this->test_validate_svg_upload_rejects_unsafe_doctype_subsets();
 		$this->test_validate_svg_upload_accepts_design_tool_exports();
+		$this->test_validate_svg_upload_accepts_doctype_comment();
+		$this->test_validate_svg_upload_reports_missing_filesystem();
 		$this->test_fix_svg_thumbnail_dimensions();
 		$this->test_sanitize_inline_svg_preserves_clean_icon_markup();
 		$this->test_sanitize_inline_svg_rejects_non_string_and_empty_inputs();
@@ -630,6 +638,8 @@ class SupportSVGTest {
 			'entity hiding a javascript URL' => '<!DOCTYPE svg [<!ENTITY j "javascript:alert(1)">]><svg xmlns="http://www.w3.org/2000/svg"><a href="&j;"><rect width="1" height="1"/></a></svg>',
 			'ATTLIST default handler'     => '<!DOCTYPE svg [<!ATTLIST svg onload CDATA "alert(1)">]><svg xmlns="http://www.w3.org/2000/svg"/>',
 			'parameter entity'            => '<!DOCTYPE svg [<!ENTITY % p "<!ENTITY q \'x\'>"> %p;]><svg xmlns="http://www.w3.org/2000/svg"/>',
+			'comment split across entities' => '<!DOCTYPE svg [<!ENTITY a "<!--"><!ENTITY m "<script xmlns=\'http://www.w3.org/2000/svg\'>alert(1)</script>"><!ENTITY z "-->">]><svg xmlns="http://www.w3.org/2000/svg">&m;</svg>',
+			'comment before markup entity'  => '<!DOCTYPE svg [<!--x--><!ENTITY m "<script>alert(1)</script>">]><svg xmlns="http://www.w3.org/2000/svg">&m;</svg>',
 		];
 
 		foreach ( $payloads as $label => $payload ) {
@@ -676,6 +686,54 @@ class SupportSVGTest {
 		$this->assert_same( 0, $file['error'], 'validateSvgUpload() accepts an SVG with an xml-stylesheet processing instruction' );
 		$this->assert_true( false === strpos( $saved, 'xml-stylesheet' ), 'validateSvgUpload() removes processing instructions from the saved SVG' );
 		$this->assert_true( false !== strpos( $saved, '<rect width="1" height="1"/>' ), 'validateSvgUpload() keeps the shapes when it removes a processing instruction' );
+	}
+
+	/**
+	 * Test 7d: validateSvgUpload() accepts a comment inside the DOCTYPE.
+	 *
+	 * The sanitizer removes comments, but nodes inside the DOCTYPE are
+	 * read-only and removing one threw a DOMException.
+	 *
+	 * @return void
+	 */
+	public function test_validate_svg_upload_accepts_doctype_comment(): void {
+		global $wp_filesystem;
+		$file  = $this->upload_svg( '<!DOCTYPE svg [<!-- exported --><!ENTITY ns_svg "http://www.w3.org/2000/svg">]><svg xmlns="&ns_svg;"><rect width="1" height="1"/></svg>' );
+		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
+		$this->assert_same( 0, $file['error'], 'validateSvgUpload() accepts an SVG with a comment inside the DOCTYPE' );
+		$this->assert_true( false !== strpos( $saved, '<rect width="1" height="1"/>' ), 'validateSvgUpload() keeps the shapes of an SVG with a DOCTYPE comment' );
+	}
+
+	/**
+	 * Test 7e: validateSvgUpload() reports an error when WP_Filesystem() cannot be loaded.
+	 *
+	 * Outside wp-admin the filesystem is loaded on the first SVG upload, and
+	 * WP_Filesystem() can fail, for example without FTP or SSH credentials.
+	 *
+	 * @return void
+	 */
+	public function test_validate_svg_upload_reports_missing_filesystem(): void {
+		global $wp_filesystem, $wp_filesystem_fails;
+		$svg       = SupportSVG::getInstance();
+		$property  = new ReflectionProperty( SupportSVG::class, 'wpFilesystem' );
+		$saved_fs  = $wp_filesystem;
+		$saved_val = $property->getValue( $svg );
+
+		$wp_filesystem_fails = true;
+		$property->setValue( $svg, null );
+		$file = $svg->validateSvgUpload(
+			[
+				'name'     => 'upload.svg',
+				'type'     => 'image/svg+xml',
+				'tmp_name' => self::TMP_NAME,
+				'error'    => 0,
+			]
+		);
+		$this->assert_same( 'Unable to read SVG file.', $file['error'], 'validateSvgUpload() returns an error when the filesystem cannot be loaded' );
+
+		$wp_filesystem_fails = false;
+		$wp_filesystem       = $saved_fs;
+		$property->setValue( $svg, $saved_val );
 	}
 
 	/**
