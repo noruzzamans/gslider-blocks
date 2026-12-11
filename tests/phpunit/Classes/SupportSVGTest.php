@@ -716,6 +716,9 @@ class SupportSVGTest {
 		global $wp_filesystem, $wp_filesystem_fails;
 		$svg       = SupportSVG::getInstance();
 		$property  = new ReflectionProperty( SupportSVG::class, 'wpFilesystem' );
+		if ( PHP_VERSION_ID < 80100 ) {
+			$property->setAccessible( true );
+		}
 		$saved_fs  = $wp_filesystem;
 		$saved_val = $property->getValue( $svg );
 
