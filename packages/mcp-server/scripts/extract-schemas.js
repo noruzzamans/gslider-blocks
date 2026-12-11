@@ -312,7 +312,6 @@ function extractAllowedValues( slug, rawAttrs, constants ) {
 	const allowed = {};
 	const unresolved = [];
 	const re = /\boptions=\{/g;
-
 	for ( const { rel, abs } of files ) {
 		const source = fs.readFileSync( abs, 'utf8' );
 		const localOptions = extractLocalOptionArrays( source );
@@ -329,6 +328,10 @@ function extractAllowedValues( slug, rawAttrs, constants ) {
 				constants,
 				localOptions
 			);
+			// Only string enums go in allowedValues, the attribute type already covers boolean switchers.
+			if ( values && values.some( ( v ) => typeof v !== 'string' ) ) {
+				continue;
+			}
 			const tag = findEnclosingTag( source, m.index );
 			const keys = new Set(
 				[
