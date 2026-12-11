@@ -11,7 +11,8 @@
  * 6. render_notice() offers the check, with a nonce, when SVG files exist and none was run.
  * 7. render_notice() lists unsafe files that still exist, and reports a clean check.
  * 8. render_notice() reports files that could not be read and never calls them passing.
- * 9. dismiss() hides the result notice until the check is run again.
+ * 9. dismiss() hides the offer or the result notice until the check is run again.
+ * 10. The check is offered only for SVG files added before record_start() ran.
  *
  * Files live in an in-memory filesystem, so nothing is read from or written to disk.
  *
@@ -130,10 +131,15 @@ if ( ! function_exists( 'get_posts' ) ) {
 		$svg_scanner_queries[] = $args;
 
 		$ids = [];
+		$before = isset( $args['date_query'][0]['before'] ) ? strtotime( $args['date_query'][0]['before'] . ' UTC' ) : null;
 		foreach ( (array) $svg_scanner_attachments as $id => $attachment ) {
-			if ( ( $args['post_mime_type'] ?? '' ) === $attachment['mime'] ) {
-				$ids[] = (int) $id;
+			if ( ( $args['post_mime_type'] ?? '' ) !== $attachment['mime'] ) {
+				continue;
 			}
+			if ( null !== $before && ( $attachment['date'] ?? 0 ) >= $before ) {
+				continue;
+			}
+			$ids[] = (int) $id;
 		}
 		sort( $ids );
 
@@ -313,6 +319,7 @@ class SvgUploadScannerTest {
 		$this->test_render_notice_lists_unsafe_and_reports_clean();
 		$this->test_render_notice_reports_unreadable_files();
 		$this->test_dismiss_hides_notice_until_next_check();
+		$this->test_check_is_offered_only_for_older_files();
 
 		echo "\nAll SvgUploadScanner unit tests passed successfully!\n";
 	}
@@ -343,6 +350,9 @@ class SvgUploadScannerTest {
 		global $wp_actions;
 		$scanner = SvgUploadScanner::getInstance();
 		$scanner->register();
+
+		$starts = array_column( $wp_actions['admin_init'] ?? [], 'callback' );
+		$this->assert_true( in_array( [ $scanner, 'record_start' ], $starts, true ), "register() hooks record_start into 'admin_init'" );
 
 		$notices = array_column( $wp_actions['admin_notices'] ?? [], 'callback' );
 		$this->assert_true( in_array( [ $scanner, 'render_notice' ], $notices, true ), "register() hooks render_notice into 'admin_notices'" );
@@ -433,6 +443,7 @@ class SvgUploadScannerTest {
 		$this->assert_true( false !== strpos( $html, 'admin-post.php' ) && false !== strpos( $html, 'value="' . SvgUploadScanner::ACTION . '"' ), 'render_notice() posts the check to admin-post with its action' );
 		$this->assert_true( false !== strpos( $html, 'mock_nonce_' . SvgUploadScanner::ACTION ), 'render_notice() includes a nonce for the check' );
 		$this->assert_true( false !== strpos( $html, 'Nothing is changed or deleted.' ), 'render_notice() says the check does not change files' );
+		$this->assert_true( false !== strpos( $html, 'value="' . SvgUploadScanner::DISMISS_ACTION . '"' ) && false !== strpos( $html, 'mock_nonce_' . SvgUploadScanner::DISMISS_ACTION ), 'render_notice() lets the offer be dismissed without running the check' );
 	}
 
 	/**
@@ -529,8 +540,10 @@ class SvgUploadScannerTest {
 		$scanner = SvgUploadScanner::getInstance();
 
 		$this->set_library( [ 1 => self::CLEAN ] );
+		$this->assert_true( false !== strpos( $this->render(), 'Check SVG files' ), 'render_notice() offers the check before it is dismissed' );
 		$scanner->dismiss();
-		$this->assert_true( ! isset( $wp_options[ SvgUploadScanner::OPTION ] ), 'dismiss() stores nothing when no check has run' );
+		$this->assert_same( '', $this->render(), 'render_notice() shows nothing after the offer is dismissed without a check' );
+		$this->assert_same( [ 'dismissed' => true ], $wp_options[ SvgUploadScanner::OPTION ] ?? null, 'dismiss() stores only the dismissal when no check has run' );
 
 		$this->set_library(
 			[
@@ -548,6 +561,45 @@ class SvgUploadScannerTest {
 
 		$scanner->run_check();
 		$this->assert_true( false !== strpos( $this->render(), 'would be rejected' ), 'render_notice() lists the file again after a new check' );
+	}
+
+	/**
+	 * Test 10: the check is offered only for SVG files added before record_start() ran.
+	 *
+	 * @return void
+	 */
+	public function test_check_is_offered_only_for_older_files(): void {
+		global $wp_options, $svg_scanner_attachments, $svg_scanner_queries;
+		$scanner = SvgUploadScanner::getInstance();
+
+		$this->set_library( [ 1 => self::CLEAN ] );
+		$scanner->record_start();
+		$since = $wp_options[ SvgUploadScanner::SINCE_OPTION ] ?? null;
+		$this->assert_true( is_int( $since ) && abs( time() - $since ) < 5, 'record_start() stores the current time' );
+
+		$wp_options[ SvgUploadScanner::SINCE_OPTION ] = 1000;
+		$scanner->record_start();
+		$this->assert_same( 1000, $wp_options[ SvgUploadScanner::SINCE_OPTION ], 'record_start() keeps a time that is already stored' );
+
+		// Uploaded after the start time: it went through the current upload check.
+		$svg_scanner_attachments[1]['date'] = 2000;
+		$this->assert_same( '', $this->render(), 'render_notice() does not offer the check for an SVG added after the start time' );
+		$query = end( $svg_scanner_queries );
+		$this->assert_same( 'post_date_gmt', $query['date_query'][0]['column'] ?? null, 'render_notice() compares the upload time in GMT' );
+		$this->assert_same( '1970-01-01 00:16:40', $query['date_query'][0]['before'] ?? null, 'render_notice() looks for SVG files from before the start time' );
+
+		// Uploaded in the same second as the start time: also checked on upload.
+		$svg_scanner_attachments[1]['date'] = 1000;
+		$this->assert_same( '', $this->render(), 'render_notice() does not offer the check for an SVG added at the start time' );
+
+		// Uploaded before the start time: saved by the older rules.
+		$svg_scanner_attachments[1]['date'] = 999;
+		$this->assert_true( false !== strpos( $this->render(), 'Check SVG files' ), 'render_notice() offers the check for an SVG added before the start time' );
+
+		// Without a stored start time every SVG counts.
+		unset( $wp_options[ SvgUploadScanner::SINCE_OPTION ] );
+		$svg_scanner_attachments[1]['date'] = 2000;
+		$this->assert_true( false !== strpos( $this->render(), 'Check SVG files' ), 'render_notice() offers the check when no start time is stored' );
 	}
 }
 

@@ -60,6 +60,18 @@ if ( ! class_exists( SvgUploadScanner::class, false ) ) {
 		public const DISMISS_ACTION = 'gslider_dismiss_svg_check';
 
 		/**
+		 * Option that stores when this check first became available on the site.
+		 *
+		 * SVG files added after that moment went through the current upload
+		 * check, so only older files are a reason to offer the check.
+		 *
+		 * @since 1.2.3
+		 *
+		 * @var string
+		 */
+		public const SINCE_OPTION = 'gslider_svg_check_since';
+
+		/**
 		 * Attachments read per query.
 		 *
 		 * @since 1.2.3
@@ -85,9 +97,23 @@ if ( ! class_exists( SvgUploadScanner::class, false ) ) {
 		 * @return void
 		 */
 		public function register(): void {
+			add_action( 'admin_init', [ $this, 'record_start' ] );
 			add_action( 'admin_notices', [ $this, 'render_notice' ] );
 			add_action( 'admin_post_' . self::ACTION, [ $this, 'handle_check' ] );
 			add_action( 'admin_post_' . self::DISMISS_ACTION, [ $this, 'handle_dismiss' ] );
+		}
+
+		/**
+		 * Stores, once, the time from which SVG uploads are checked by the current rules.
+		 *
+		 * @since 1.2.3
+		 *
+		 * @return void
+		 */
+		public function record_start(): void {
+			if ( false === get_option( self::SINCE_OPTION ) ) {
+				update_option( self::SINCE_OPTION, time() );
+			}
 		}
 
 		/**
@@ -197,21 +223,20 @@ if ( ! class_exists( SvgUploadScanner::class, false ) ) {
 		}
 
 		/**
-		 * Marks the stored result as dismissed, so its notice is no longer shown.
+		 * Dismisses the notice: the offer to check, or the result of a check.
 		 *
-		 * The result is kept. Running the check again stores a new one and
-		 * shows its notice.
+		 * A stored result is kept. Running the check again stores a new one
+		 * and shows its notice.
 		 *
 		 * @since 1.2.3
 		 *
 		 * @return void
 		 */
 		public function dismiss(): void {
-			$result = get_option( self::OPTION, null );
-			if ( is_array( $result ) ) {
-				$result['dismissed'] = true;
-				update_option( self::OPTION, $result, false );
-			}
+			$result              = get_option( self::OPTION, null );
+			$result              = is_array( $result ) ? $result : [];
+			$result['dismissed'] = true;
+			update_option( self::OPTION, $result, false );
 		}
 
 		/**
@@ -248,7 +273,7 @@ if ( ! class_exists( SvgUploadScanner::class, false ) ) {
 			$result = get_option( self::OPTION, null );
 
 			if ( ! is_array( $result ) ) {
-				if ( $this->has_svg_attachments() ) {
+				if ( $this->has_unchecked_svg_attachments() ) {
 					$this->print_prompt();
 				}
 				return;
@@ -330,24 +355,37 @@ if ( ! class_exists( SvgUploadScanner::class, false ) ) {
 		}
 
 		/**
-		 * Whether the media library has at least one SVG attachment.
+		 * Whether the media library has an SVG attachment from before the current upload check.
+		 *
+		 * Files added after record_start() ran were checked when they were
+		 * uploaded, so they are not a reason to offer the check. Without a
+		 * stored start time every SVG attachment counts.
 		 *
 		 * @since 1.2.3
 		 *
 		 * @return bool
 		 */
-		private function has_svg_attachments(): bool {
-			$ids = get_posts(
-				[
-					'post_type'      => 'attachment',
-					'post_mime_type' => 'image/svg+xml',
-					'post_status'    => 'inherit',
-					'fields'         => 'ids',
-					'posts_per_page' => 1,
-					'no_found_rows'  => true,
-				]
-			);
-			return ! empty( $ids );
+		private function has_unchecked_svg_attachments(): bool {
+			$query = [
+				'post_type'      => 'attachment',
+				'post_mime_type' => 'image/svg+xml',
+				'post_status'    => 'inherit',
+				'fields'         => 'ids',
+				'posts_per_page' => 1,
+				'no_found_rows'  => true,
+			];
+
+			$since = (int) get_option( self::SINCE_OPTION, 0 );
+			if ( $since > 0 ) {
+				$query['date_query'] = [
+					[
+						'column' => 'post_date_gmt',
+						'before' => gmdate( 'Y-m-d H:i:s', $since ),
+					],
+				];
+			}
+
+			return ! empty( get_posts( $query ) );
 		}
 
 		/**
@@ -391,6 +429,7 @@ if ( ! class_exists( SvgUploadScanner::class, false ) ) {
 			echo esc_html__( 'GSlider Blocks now checks SVG uploads more strictly. Check the SVG files already in your Media Library with the same rules. Nothing is changed or deleted.', 'gslider-blocks' );
 			echo '</p>';
 			$this->print_check_form( __( 'Check SVG files', 'gslider-blocks' ) );
+			$this->print_action_form( self::DISMISS_ACTION, __( 'Dismiss', 'gslider-blocks' ) );
 			echo '</div>';
 		}
 
