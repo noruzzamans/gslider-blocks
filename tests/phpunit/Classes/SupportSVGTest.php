@@ -17,6 +17,8 @@
  * 7c. validateSvgUpload() still accepts and keeps real-world exports from design tools unchanged, and drops processing instructions.
  * 7d. validateSvgUpload() accepts a comment inside the DOCTYPE without a fatal error.
  * 7e. validateSvgUpload() returns an error instead of a fatal error when the filesystem cannot be loaded.
+ * 7f. validateSvgUpload() accepts only known SVG elements in the SVG namespace.
+ * 7g. validateSvgUpload() drops external href on non-link elements and @import rules, keeping the rest of the drawing.
  * 8. fixSvgThumbnail() sets full size dimensions for SVG attachments only.
  *
  * Uploaded files live in an in-memory filesystem, so nothing is written to disk.
@@ -380,6 +382,8 @@ class SupportSVGTest {
 		$this->test_validate_svg_upload_accepts_design_tool_exports();
 		$this->test_validate_svg_upload_accepts_doctype_comment();
 		$this->test_validate_svg_upload_reports_missing_filesystem();
+		$this->test_validate_svg_upload_allows_only_known_svg_elements();
+		$this->test_validate_svg_upload_drops_external_references();
 		$this->test_fix_svg_thumbnail_dimensions();
 		$this->test_sanitize_inline_svg_preserves_clean_icon_markup();
 		$this->test_sanitize_inline_svg_rejects_non_string_and_empty_inputs();
@@ -738,6 +742,51 @@ class SupportSVGTest {
 		$wp_filesystem_fails = false;
 		$wp_filesystem       = $saved_fs;
 		$property->setValue( $svg, $saved_val );
+	}
+
+	/**
+	 * Test 7f: validateSvgUpload() accepts only known SVG elements in the SVG namespace.
+	 *
+	 * @return void
+	 */
+	public function test_validate_svg_upload_allows_only_known_svg_elements(): void {
+		$rejected = [
+			'unknown SVG element'          => '<svg xmlns="http://www.w3.org/2000/svg"><foo/></svg>',
+			'SVG Tiny handler element'     => '<svg xmlns="http://www.w3.org/2000/svg"><handler type="application/ecmascript">alert(1)</handler></svg>',
+			'unknown element, no namespace' => '<svg viewBox="0 0 1 1"><listener/></svg>',
+		];
+		foreach ( $rejected as $label => $payload ) {
+			$file = $this->upload_svg( $payload );
+			$this->assert_same( 'SVG contains prohibited elements or attributes.', $file['error'], "validateSvgUpload() rejects SVG with an {$label}" );
+		}
+
+		$file = $this->upload_svg( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><defs><linearGradient id="g"><stop offset="0"/></linearGradient><filter id="f"><feGaussianBlur stdDeviation="1"/><feOffset dx="1"/></filter><clipPath id="c"><rect width="10" height="10"/></clipPath></defs><switch><g clip-path="url(#c)" filter="url(#f)"><text><tspan>x</tspan></text></g></switch></svg>' );
+		$this->assert_same( 0, $file['error'], 'validateSvgUpload() accepts known SVG elements such as gradients, filters, clipPath, switch and text' );
+	}
+
+	/**
+	 * Test 7g: validateSvgUpload() drops external references but keeps the drawing.
+	 *
+	 * @return void
+	 */
+	public function test_validate_svg_upload_drops_external_references(): void {
+		global $wp_filesystem;
+		$file  = $this->upload_svg(
+			'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 10 10">'
+			. '<style><![CDATA[@import url(https://example.com/a.css); .a{fill:#0a0}]]></style>'
+			. '<defs><linearGradient id="g1"><stop offset="0"/></linearGradient><linearGradient id="g2" xlink:href="#g1"/>'
+			. '<filter id="f"><feImage href="https://example.com/x.png"/></filter></defs>'
+			. '<a href="https://example.com/"><rect class="a" width="10" height="10" fill="url(#g2)"/></a></svg>'
+		);
+		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
+
+		$this->assert_same( 0, $file['error'], 'validateSvgUpload() accepts an SVG with external references' );
+		$this->assert_true( false === strpos( $saved, '@import' ), 'validateSvgUpload() drops @import rules from <style>' );
+		$this->assert_true( false !== strpos( $saved, '.a{fill:#0a0}' ), 'validateSvgUpload() keeps the other CSS rules' );
+		$this->assert_true( false === strpos( $saved, 'example.com/x.png' ), 'validateSvgUpload() drops an external href on feImage' );
+		$this->assert_true( false !== strpos( $saved, 'xlink:href="#g1"' ), 'validateSvgUpload() keeps a same-file #id reference' );
+		$this->assert_true( false !== strpos( $saved, '<a href="https://example.com/">' ), 'validateSvgUpload() keeps an external link on <a>' );
+		$this->assert_true( false !== strpos( $saved, '<rect class="a" width="10" height="10" fill="url(#g2)"/>' ), 'validateSvgUpload() keeps the shapes' );
 	}
 
 	/**

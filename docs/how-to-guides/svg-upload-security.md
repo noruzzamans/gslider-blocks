@@ -1,0 +1,77 @@
+# SVG Upload Security
+
+GSlider Blocks lets users upload SVG files in the Media Library so they can be used in sliders and as custom icons. An SVG file is XML that a browser can run script from when the file is opened directly, so every upload is checked before it is saved. This guide explains what the check does, how to restrict who can upload SVG, and how to add a server header that stops script in SVG files even if one gets through.
+
+---
+
+## What is checked
+
+Every SVG upload, from the Media Library, the block editor (REST API) or a sideload, goes through `SupportSVG::validateSvgUpload()`:
+
+- The root element must be `svg`.
+- Elements in the SVG namespace must be known SVG elements. `script`, `foreignObject`, `use`, `image`, `set` and `animate*` are rejected, as is any element in the XHTML namespace. Names are compared by local name, so a namespace prefix cannot hide an element.
+- Event handler attributes (`on*`) and `javascript:`, `data:` and `vbscript:` values are rejected.
+- A DOCTYPE may only declare comments and plain-text entities (like the namespace entities older Adobe Illustrator exports use).
+- The saved file is written from the parsed document: comments, processing instructions such as `xml-stylesheet`, `@import` rules in `<style>`, and `href` values on non-link elements that point outside the file are removed. Links on `<a>` and same-file references such as `href="#gradient"` are kept.
+
+Exports from Illustrator, Inkscape, Figma, Sketch and icon sets pass this check unchanged apart from comments.
+
+---
+
+## Restrict who can upload SVG
+
+By default everyone who can upload media can upload SVG files. To allow only users who may post unfiltered HTML (Administrators, and Editors on a single site), add this to a site plugin or your theme's `functions.php`:
+
+```php
+add_filter( 'gslider_svg_upload_capability', function () {
+    return 'unfiltered_html';
+} );
+```
+
+Users without the capability no longer see `.svg` as an allowed type, and an SVG they try to upload is rejected.
+
+---
+
+## Check SVG files uploaded before 1.2.3
+
+The stricter check applies to new uploads. From 1.2.3, administrators see a notice on **Media → Library** that offers to check the SVG files already in the library with the same rules. Files that would now be rejected are listed with a link to each one. Nothing is changed or deleted; open each file, check where it is used, and delete any you do not trust.
+
+---
+
+## Add a Content Security Policy for SVG files
+
+Uploaded files are served by your web server, not by WordPress, so a header on the server is the strongest protection: browsers then refuse to run script from SVG files in the uploads folder, whatever the file contains. Add it if your host lets you change the server configuration.
+
+### nginx
+
+Inside the `server` block of the site:
+
+```nginx
+location ~* ^/wp-content/uploads/.*\.svg$ {
+    add_header Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox" always;
+    add_header X-Content-Type-Options "nosniff" always;
+}
+```
+
+### Apache
+
+In the `.htaccess` file of `wp-content/uploads` (requires `mod_headers`):
+
+```apache
+<IfModule mod_headers.c>
+    <FilesMatch "\.svg$">
+        Header set Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox"
+        Header set X-Content-Type-Options "nosniff"
+    </FilesMatch>
+</IfModule>
+```
+
+The header only affects an SVG opened on its own (for example from a direct link or the lightbox link "open in new tab"). SVG images shown in pages with `<img>` or as CSS backgrounds are not affected and keep displaying normally.
+
+To check it, open an uploaded `.svg` URL in the browser and look for the `Content-Security-Policy` response header in the developer tools.
+
+---
+
+## Why not an external sanitizer library?
+
+`enshrined/svg-sanitize` (used by Safe SVG and WordPress VIP) was evaluated for 1.2.3. GSlider Blocks keeps its own check instead: it covers every bypass reported so far with tests that run on PHP 7.4 to 8.5, and it avoids shipping a second copy of a library that other plugins also bundle, which would need prefixing with Strauss or PHP-Scoper to prevent version conflicts. This can be revisited if the check needs to grow beyond its current rules.

@@ -164,6 +164,31 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
         ];
 
         /**
+         * SVG elements an upload may contain, by lowercase local name.
+         *
+         * Elements in the SVG namespace (or in no namespace) must be on this
+         * list. It holds the SVG 1.1 and SVG 2 elements without the ones that
+         * run script, load other documents or animate attributes (script,
+         * foreignObject, use, image, set, animate*), which are also rejected
+         * by name. Elements in other namespaces, such as editor metadata from
+         * Inkscape or Illustrator, are inert and checked by name only.
+         *
+         * @since 1.2.3
+         *
+         * @var string[]
+         */
+        private const SVG_ALLOWED_ELEMENTS = [
+            'a', 'altglyph', 'altglyphdef', 'altglyphitem', 'circle', 'clippath', 'color-profile', 'cursor', 'defs', 'desc', 'ellipse',
+            'feblend', 'fecolormatrix', 'fecomponenttransfer', 'fecomposite', 'feconvolvematrix', 'fediffuselighting', 'fedisplacementmap',
+            'fedistantlight', 'fedropshadow', 'feflood', 'fefunca', 'fefuncb', 'fefuncg', 'fefuncr', 'fegaussianblur', 'feimage', 'femerge',
+            'femergenode', 'femorphology', 'feoffset', 'fepointlight', 'fespecularlighting', 'fespotlight', 'fetile', 'feturbulence', 'filter',
+            'font', 'font-face', 'font-face-format', 'font-face-name', 'font-face-src', 'font-face-uri', 'g', 'glyph', 'glyphref', 'hkern',
+            'line', 'lineargradient', 'marker', 'mask', 'metadata', 'missing-glyph', 'mpath', 'path', 'pattern', 'polygon', 'polyline',
+            'radialgradient', 'rect', 'solidcolor', 'stop', 'style', 'svg', 'switch', 'symbol', 'text', 'textpath', 'title', 'tref', 'tspan',
+            'view', 'vkern',
+        ];
+
+        /**
          * WordPress filesystem instance.
          *
          * @since 1.0.0
@@ -603,6 +628,12 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
                     return false;
                 }
 
+                // SVG elements must be known ones, so a new or browser-specific element cannot slip through.
+                $isSvgElement = in_array( (string) $element->namespaceURI, [ '', 'http://www.w3.org/2000/svg' ], true );
+                if ( $isSvgElement && ! in_array( $tagName, self::SVG_ALLOWED_ELEMENTS, true ) ) {
+                    return false;
+                }
+
                 // Check text content of style tags for dynamic styles / import payloads.
                 if ( 'style' === $tagName ) {
                     $styleContent = html_entity_decode( $element->nodeValue, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
@@ -682,10 +713,29 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
                 foreach ( $element->attributes as $attribute ) {
                     $attributes[] = $attribute;
                 }
+                $tagName = strtolower( (string) ( $element->localName ?? $element->nodeName ) );
                 foreach ( $attributes as $attribute ) {
-                    if ( 0 === strpos( strtolower( (string) ( $attribute->localName ?? $attribute->nodeName ) ), 'on' ) ) {
+                    $name = strtolower( (string) ( $attribute->localName ?? $attribute->nodeName ) );
+                    if ( 0 === strpos( $name, 'on' ) ) {
+                        $element->removeAttributeNode( $attribute );
+                        continue;
+                    }
+
+                    // Only links may point outside the file; references such as a
+                    // gradient or filter href="#id" stay. Other hrefs are dropped,
+                    // not rejected, so the rest of the drawing is kept.
+                    if ( 'href' === $name && 'a' !== $tagName && 0 !== strpos( trim( (string) $attribute->value ), '#' ) ) {
                         $element->removeAttributeNode( $attribute );
                     }
+                }
+
+                // Drop @import rules, which load stylesheets from other sites.
+                if ( 'style' === $tagName && false !== stripos( (string) $element->textContent, '@import' ) ) {
+                    $css = preg_replace( '/@import\s[^;]*;?/i', '', (string) $element->textContent );
+                    while ( $element->firstChild ) {
+                        $element->removeChild( $element->firstChild );
+                    }
+                    $element->appendChild( $doc->createTextNode( is_string( $css ) ? $css : '' ) );
                 }
             }
 
