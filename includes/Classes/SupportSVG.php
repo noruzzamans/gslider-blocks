@@ -267,7 +267,7 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
             }
 
             // Check for prohibited elements and attributes.
-            $isValid = $this->validateSvgContent( $doc );
+            $isValid = $this->isSafeDoctype( $doc ) && $this->validateSvgContent( $doc );
             if ( ! $isValid ) {
                 $file['error'] = __( 'SVG contains prohibited elements or attributes.', 'gslider-blocks' );
                 return $file;
@@ -444,6 +444,46 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
         }
 
         /**
+         * Checks that the DOCTYPE cannot add content the DOM check does not see.
+         *
+         * A plain DOCTYPE is fine. An internal subset may only declare
+         * internal entities whose text has no markup, like the namespace
+         * entities older Adobe Illustrator exports use. Entities with markup,
+         * external or parameter entities, and attribute or element
+         * declarations are rejected: browsers expand or apply them when the
+         * file is opened, but the parsed DOM does not show them on every
+         * libxml version.
+         *
+         * @since 1.2.3
+         *
+         * @param \DOMDocument $doc The parsed SVG DOM document.
+         * @return bool True if the DOCTYPE is absent or safe.
+         */
+        private function isSafeDoctype( \DOMDocument $doc ): bool {
+            if ( null === $doc->doctype ) {
+                return true;
+            }
+
+            $subset = (string) $doc->doctype->internalSubset;
+            if ( '' === trim( $subset ) ) {
+                return true;
+            }
+
+            // Remove comments and internal entities whose text has no markup or references.
+            $rest = preg_replace(
+                [
+                    '/<!--.*?-->/s',
+                    '/<!ENTITY\s+[A-Za-z_][\w.:-]*\s+(?:"[^"<&%]*"|\'[^\'<&%]*\')\s*>/',
+                ],
+                '',
+                $subset
+            );
+
+            // Anything left (markup entities, SYSTEM/PUBLIC, %, ATTLIST, ELEMENT) is rejected.
+            return is_string( $rest ) && '' === trim( $rest );
+        }
+
+        /**
          * Validates SVG DOM for prohibited elements and attributes.
          *
          * Checks for script/iframe elements and event handler
@@ -473,11 +513,13 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
                 'animatemotion',
             ];
 
-            // Loop through all elements and check their tag names.
+            // Loop through all elements and check their local names, so a
+            // namespace prefix such as <s:script> cannot hide an element.
+            // XHTML elements are active content in an SVG file and are never allowed.
             $elements = $doc->getElementsByTagName( '*' );
             foreach ( $elements as $element ) {
-                $tagName = strtolower( $element->nodeName );
-                if ( in_array( $tagName, $prohibitedElements, true ) ) {
+                $tagName = strtolower( (string) ( $element->localName ?? $element->nodeName ) );
+                if ( 'http://www.w3.org/1999/xhtml' === $element->namespaceURI || in_array( $tagName, $prohibitedElements, true ) ) {
                     return false;
                 }
 
@@ -495,7 +537,7 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
 
                 // Check attributes.
                 foreach ( $element->attributes as $attribute ) {
-                    $name  = strtolower( $attribute->nodeName );
+                    $name  = strtolower( (string) ( $attribute->localName ?? $attribute->nodeName ) );
                     // Decode HTML entities (e.g. &#106;&#x61;vascript: to javascript:)
                     $value = html_entity_decode( $attribute->nodeValue, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
                     // Strip whitespaces, control characters, newlines, tabs, etc.
@@ -553,11 +595,11 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
             foreach ( $elements as $element ) {
                 $attributes = [];
                 foreach ( $element->attributes as $attribute ) {
-                    $attributes[] = $attribute->nodeName;
+                    $attributes[] = $attribute;
                 }
                 foreach ( $attributes as $attribute ) {
-                    if ( 0 === strpos( $attribute, 'on' ) ) {
-                        $element->removeAttribute( $attribute );
+                    if ( 0 === strpos( strtolower( (string) ( $attribute->localName ?? $attribute->nodeName ) ), 'on' ) ) {
+                        $element->removeAttributeNode( $attribute );
                     }
                 }
             }
