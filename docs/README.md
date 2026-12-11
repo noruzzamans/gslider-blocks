@@ -16,7 +16,8 @@ docs/
 ├── how-to-guides/                     # Practical step-by-step guides for technical tasks
 │   ├── custom-block-patterns.md       # Custom Block Patterns registration & best practices
 │   ├── headless-rest-api.md           # Decoupled Headless REST API & Next.js integration
-│   └── mcp-server-ai-workflows.md     # Local MCP Server & Cursor/Claude integration
+│   ├── mcp-server-ai-workflows.md     # Local MCP Server & Cursor/Claude integration
+│   └── svg-upload-security.md         # SVG upload checks, upload capability & CSP headers
 ├── reference-guides/                  # Exhaustive API specifications & schema references
 │   ├── rest-api-schemas.md            # REST API endpoints & JSON response schemas
 │   ├── block-attributes.md            # Standardized spacing, typography & color schemas
@@ -48,6 +49,8 @@ Actionable recipes and step-by-step technical guides for solving specific real-w
   Local stdio MCP server setup, TypeScript build, Cursor/Claude/Antigravity integration, registered tools, and design templates.
 - 🎨 **[Custom Block Patterns Guide](how-to-guides/custom-block-patterns.md)**
   Building, customizing, and registering production block pattern collections with local vector SVGs, proper escaping, and zero block invalidations.
+- 🛡️ **[SVG Upload Security](how-to-guides/svg-upload-security.md)**
+  What the SVG upload check rejects and removes, how to restrict SVG uploads to trusted roles or leave them to another plugin, how to check files uploaded before 1.2.3, and nginx/Apache Content Security Policy rules for SVG files.
 
 ---
 

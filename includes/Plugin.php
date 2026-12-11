@@ -98,12 +98,11 @@ if ( ! class_exists( Plugin::class, false ) ) {
 				$service_class::getInstance()->register();
 			}
 
-			// SVG uploads are allowed in wp-admin only, but every SVG upload is validated,
-			// including REST and sideloaded files that another plugin allows.
+			// SVG uploads are allowed, and checked, in wp-admin only. Outside it this
+			// plugin does not allow SVG, so an SVG uploaded there (REST API, front end)
+			// was allowed by another plugin or the theme and is left to it.
 			if ( is_admin() ) {
 				SupportSVG::getInstance()->register();
-			} else {
-				SupportSVG::getInstance()->registerUploadValidation();
 			}
 		}
 

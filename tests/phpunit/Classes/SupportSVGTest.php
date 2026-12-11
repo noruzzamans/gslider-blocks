@@ -17,6 +17,9 @@
  * 7c. validateSvgUpload() still accepts and keeps real-world exports from design tools unchanged, and drops processing instructions.
  * 7d. validateSvgUpload() accepts a comment inside the DOCTYPE without a fatal error.
  * 7e. validateSvgUpload() returns an error instead of a fatal error when the filesystem cannot be loaded.
+ * 3b. gslider_svg_upload_enabled turns the plugin's SVG handling off, so another plugin can own it.
+ * 7f. validateSvgUpload() accepts only known SVG elements in the SVG namespace.
+ * 7g. validateSvgUpload() drops external href on non-link elements and @import rules, keeping the rest of the drawing.
  * 8. fixSvgThumbnail() sets full size dimensions for SVG attachments only.
  *
  * Uploaded files live in an in-memory filesystem, so nothing is written to disk.
@@ -371,6 +374,7 @@ class SupportSVGTest {
 		$this->test_register_upload_validation_hooks_only_prefilters();
 		$this->test_allow_svg_mime_type();
 		$this->test_svg_upload_capability_filter();
+		$this->test_svg_upload_enabled_filter();
 		$this->test_validate_svg_upload_rejects_malicious_script();
 		$this->test_validate_svg_upload_rejects_event_handlers();
 		$this->test_validate_svg_upload_does_not_expand_xxe_entities();
@@ -380,6 +384,8 @@ class SupportSVGTest {
 		$this->test_validate_svg_upload_accepts_design_tool_exports();
 		$this->test_validate_svg_upload_accepts_doctype_comment();
 		$this->test_validate_svg_upload_reports_missing_filesystem();
+		$this->test_validate_svg_upload_allows_only_known_svg_elements();
+		$this->test_validate_svg_upload_drops_external_references();
 		$this->test_fix_svg_thumbnail_dimensions();
 		$this->test_sanitize_inline_svg_preserves_clean_icon_markup();
 		$this->test_sanitize_inline_svg_rejects_non_string_and_empty_inputs();
@@ -520,7 +526,7 @@ class SupportSVGTest {
 		$mimes = $svg->allowSvgMimeType( [ 'png' => 'image/png' ] );
 		$this->assert_true( ! isset( $mimes['svg'] ), 'allowSvgMimeType() does not add svg for a user without the filtered capability' );
 		$file = $this->upload_svg( $clean );
-		$this->assert_same( 'Sorry, you are not allowed to upload SVG files.', $file['error'], 'validateSvgUpload() rejects an SVG from a user without the filtered capability' );
+		$this->assert_same( 'GSlider Blocks: Sorry, you are not allowed to upload SVG files.', $file['error'], 'validateSvgUpload() rejects an SVG from a user without the filtered capability' );
 
 		$current_caps['unfiltered_html'] = true;
 		$mimes                           = $svg->allowSvgMimeType( [ 'png' => 'image/png' ] );
@@ -533,13 +539,49 @@ class SupportSVGTest {
 	}
 
 	/**
+	 * Test 3b: gslider_svg_upload_enabled turns the plugin's SVG handling off.
+	 *
+	 * @return void
+	 */
+	public function test_svg_upload_enabled_filter(): void {
+		global $wp_filters, $wp_filesystem;
+		$svg    = SupportSVG::getInstance();
+		$script = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>';
+		$sniff  = [
+			'ext'             => false,
+			'type'            => false,
+			'proper_filename' => false,
+		];
+
+		$file = $this->upload_svg( $script );
+		$this->assert_same( 'GSlider Blocks: SVG contains prohibited elements or attributes.', $file['error'], 'validateSvgUpload() names the plugin in the error it returns' );
+
+		$saved_filters = $wp_filters;
+		add_filter( 'gslider_svg_upload_enabled', '__return_false' );
+
+		$mimes = $svg->allowSvgMimeType( [ 'png' => 'image/png' ] );
+		$this->assert_true( ! isset( $mimes['svg'] ), 'allowSvgMimeType() does not add svg when SVG handling is turned off' );
+
+		$mimes = $svg->allowSvgMimeType( [ 'svg' => 'image/svg+xml' ] );
+		$this->assert_same( 'image/svg+xml', $mimes['svg'] ?? null, 'allowSvgMimeType() keeps an svg type that another plugin added' );
+
+		$file = $this->upload_svg( $script );
+		$this->assert_same( 0, $file['error'], 'validateSvgUpload() leaves an SVG alone when SVG handling is turned off' );
+		$this->assert_same( $script, $wp_filesystem->get_contents( self::TMP_NAME ), 'validateSvgUpload() does not rewrite the file when SVG handling is turned off' );
+
+		$this->assert_same( $sniff, $svg->filterFiletypeAndExt( $sniff, '/tmp/a.svg', 'a.svg', [ 'svg' => 'image/svg+xml' ] ), 'filterFiletypeAndExt() keeps the WordPress result when SVG handling is turned off' );
+
+		$wp_filters = $saved_filters;
+	}
+
+	/**
 	 * Test 4: validateSvgUpload() rejects SVGs with <script> elements.
 	 *
 	 * @return void
 	 */
 	public function test_validate_svg_upload_rejects_malicious_script(): void {
 		$file = $this->upload_svg( '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script><rect width="10" height="10"/></svg>' );
-		$this->assert_same( 'SVG contains prohibited elements or attributes.', $file['error'], 'validateSvgUpload() rejects SVG with <script> element' );
+		$this->assert_same( 'GSlider Blocks: SVG contains prohibited elements or attributes.', $file['error'], 'validateSvgUpload() rejects SVG with <script> element' );
 	}
 
 	/**
@@ -556,7 +598,7 @@ class SupportSVGTest {
 
 		foreach ( $payloads as $handler => $payload ) {
 			$file = $this->upload_svg( $payload );
-			$this->assert_same( 'SVG contains prohibited elements or attributes.', $file['error'], "validateSvgUpload() rejects SVG with {$handler} handler" );
+			$this->assert_same( 'GSlider Blocks: SVG contains prohibited elements or attributes.', $file['error'], "validateSvgUpload() rejects SVG with {$handler} handler" );
 		}
 	}
 
@@ -578,7 +620,7 @@ class SupportSVGTest {
 		$result = $this->upload_svg( $payload );
 
 		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
-		$this->assert_same( 'SVG contains prohibited elements or attributes.', $result['error'], 'validateSvgUpload() rejects an SVG that declares an external entity' );
+		$this->assert_same( 'GSlider Blocks: SVG contains prohibited elements or attributes.', $result['error'], 'validateSvgUpload() rejects an SVG that declares an external entity' );
 		$this->assert_same( 0, SupportSVGTestEntityStream::$opened, 'validateSvgUpload() never fetches the external entity URL' );
 		$this->assert_true( false === strpos( $saved, SupportSVGTestEntityStream::CANARY ), 'validateSvgUpload() does not expand external entities into the saved SVG' );
 	}
@@ -622,7 +664,7 @@ class SupportSVGTest {
 
 		foreach ( $payloads as $label => $payload ) {
 			$file = $this->upload_svg( $payload );
-			$this->assert_same( 'SVG contains prohibited elements or attributes.', $file['error'], "validateSvgUpload() rejects SVG with {$label}" );
+			$this->assert_same( 'GSlider Blocks: SVG contains prohibited elements or attributes.', $file['error'], "validateSvgUpload() rejects SVG with {$label}" );
 		}
 	}
 
@@ -645,7 +687,7 @@ class SupportSVGTest {
 
 		foreach ( $payloads as $label => $payload ) {
 			$file = $this->upload_svg( $payload );
-			$this->assert_same( 'SVG contains prohibited elements or attributes.', $file['error'], "validateSvgUpload() rejects SVG with a DOCTYPE {$label}" );
+			$this->assert_same( 'GSlider Blocks: SVG contains prohibited elements or attributes.', $file['error'], "validateSvgUpload() rejects SVG with a DOCTYPE {$label}" );
 		}
 	}
 
@@ -733,11 +775,115 @@ class SupportSVGTest {
 				'error'    => 0,
 			]
 		);
-		$this->assert_same( 'Unable to read SVG file.', $file['error'], 'validateSvgUpload() returns an error when the filesystem cannot be loaded' );
+		$this->assert_same( 'GSlider Blocks: Unable to read SVG file.', $file['error'], 'validateSvgUpload() returns an error when the filesystem cannot be loaded' );
 
 		$wp_filesystem_fails = false;
 		$wp_filesystem       = $saved_fs;
 		$property->setValue( $svg, $saved_val );
+	}
+
+	/**
+	 * Test 7f: validateSvgUpload() accepts only known SVG elements in the SVG namespace.
+	 *
+	 * @return void
+	 */
+	public function test_validate_svg_upload_allows_only_known_svg_elements(): void {
+		$rejected = [
+			'unknown SVG element'          => '<svg xmlns="http://www.w3.org/2000/svg"><foo/></svg>',
+			'SVG Tiny handler element'     => '<svg xmlns="http://www.w3.org/2000/svg"><handler type="application/ecmascript">alert(1)</handler></svg>',
+			'unknown element, no namespace' => '<svg viewBox="0 0 1 1"><listener/></svg>',
+		];
+		foreach ( $rejected as $label => $payload ) {
+			$file = $this->upload_svg( $payload );
+			$this->assert_same( 'GSlider Blocks: SVG contains prohibited elements or attributes.', $file['error'], "validateSvgUpload() rejects SVG with an {$label}" );
+		}
+
+		$file = $this->upload_svg( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><defs><linearGradient id="g"><stop offset="0"/></linearGradient><filter id="f"><feGaussianBlur stdDeviation="1"/><feOffset dx="1"/></filter><clipPath id="c"><rect width="10" height="10"/></clipPath></defs><switch><g clip-path="url(#c)" filter="url(#f)"><text><tspan>x</tspan></text></g></switch></svg>' );
+		$this->assert_same( 0, $file['error'], 'validateSvgUpload() accepts known SVG elements such as gradients, filters, clipPath, switch and text' );
+
+		// Inert SVG 1.2 and SVG 2 draft elements that Inkscape writes.
+		$accepted = [
+			'Inkscape flowed text'   => '<svg xmlns="http://www.w3.org/2000/svg"><flowRoot xml:space="preserve"><flowRegion><rect width="10" height="10"/></flowRegion><flowPara>Hello <flowSpan>there</flowSpan></flowPara></flowRoot></svg>',
+			'Inkscape mesh gradient' => '<svg xmlns="http://www.w3.org/2000/svg"><defs><meshgradient id="m"><meshrow><meshpatch><stop path="c 1,0 2,0 3,0"/></meshpatch></meshrow></meshgradient></defs><rect fill="url(#m)" width="3" height="3"/></svg>',
+			'SVG 2 hatch'            => '<svg xmlns="http://www.w3.org/2000/svg"><defs><hatch id="h" pitch="5"><hatchpath stroke="#000"/></hatch></defs><rect fill="url(#h)" width="3" height="3"/></svg>',
+		];
+		foreach ( $accepted as $label => $payload ) {
+			$file = $this->upload_svg( $payload );
+			$this->assert_same( 0, $file['error'], "validateSvgUpload() accepts an SVG with {$label}" );
+		}
+	}
+
+	/**
+	 * Test 7g: validateSvgUpload() drops external references but keeps the drawing.
+	 *
+	 * @return void
+	 */
+	public function test_validate_svg_upload_drops_external_references(): void {
+		global $wp_filesystem;
+		$file  = $this->upload_svg(
+			'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 10 10">'
+			. '<style><![CDATA[@import url(https://example.com/a.css); .a{fill:#0a0}]]></style>'
+			. '<defs><linearGradient id="g1"><stop offset="0"/></linearGradient><linearGradient id="g2" xlink:href="#g1"/>'
+			. '<filter id="f"><feImage href="https://example.com/x.png"/></filter></defs>'
+			. '<a href="https://example.com/"><rect class="a" width="10" height="10" fill="url(#g2)"/></a></svg>'
+		);
+		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
+
+		$this->assert_same( 0, $file['error'], 'validateSvgUpload() accepts an SVG with external references' );
+		$this->assert_true( false === strpos( $saved, '@import' ), 'validateSvgUpload() drops @import rules from <style>' );
+		$this->assert_true( false !== strpos( $saved, '.a{fill:#0a0}' ), 'validateSvgUpload() keeps the other CSS rules' );
+		$this->assert_true( false === strpos( $saved, 'example.com/x.png' ), 'validateSvgUpload() drops an external href on feImage' );
+		$this->assert_true( false !== strpos( $saved, 'xlink:href="#g1"' ), 'validateSvgUpload() keeps a same-file #id reference' );
+		$this->assert_true( false !== strpos( $saved, '<a href="https://example.com/">' ), 'validateSvgUpload() keeps an external link on <a>' );
+		$this->assert_true( false !== strpos( $saved, '<rect class="a" width="10" height="10" fill="url(#g2)"/>' ), 'validateSvgUpload() keeps the shapes' );
+
+		// Every way CSS allows an @import rule to be written is removed.
+		$spellings = [
+			'no space before a string'      => '@import"https://example.com/a.css";',
+			'a comment instead of a space'  => '@import/**/url(https://example.com/a.css);',
+			'an escaped keyword'            => '@\69mport url(https://example.com/a.css);',
+			'an escaped keyword with space' => '@i\00006d port url(https://example.com/a.css);',
+			'upper case'                    => '@IMPORT url(https://example.com/a.css);',
+			'a rule that re-forms'          => '@im@import x;port url(https://example.com/a.css);',
+			'a keyword hidden in a string'  => 'url(a\'b){} @import url(https://example.com/a.css); \'',
+		];
+		foreach ( $spellings as $label => $rule ) {
+			$file  = $this->upload_svg( '<svg xmlns="http://www.w3.org/2000/svg"><style>' . $rule . "\n" . '.a{fill:#0a0}</style><rect class="a"/></svg>' );
+			$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
+			$this->assert_same( 0, $file['error'], "validateSvgUpload() accepts an SVG with @import written with {$label}" );
+			$this->assert_same( 0, preg_match( '/@(?:import|\\\\69|i\\\\0)/i', $saved ), "validateSvgUpload() drops @import written with {$label}" );
+			$this->assert_true( false !== strpos( $saved, '.a{fill:#0a0}' ), "validateSvgUpload() keeps the other CSS rules after @import written with {$label}" );
+		}
+
+		// Removing a rule takes all of it and nothing else.
+		$this->upload_svg( '<svg xmlns="http://www.w3.org/2000/svg"><style>@import url("https://fonts.example.com/css2?family=Roboto:wght@400;700&amp;display=swap"); .a{fill:#0a0}</style><rect class="a"/></svg>' );
+		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
+		$this->assert_true( false !== strpos( $saved, '<style>  .a{fill:#0a0}</style>' ), 'validateSvgUpload() removes a whole @import rule whose URL contains a semicolon' );
+
+		$this->upload_svg( '<svg xmlns="http://www.w3.org/2000/svg"><style>/* do not use @import here */ .a{fill:#0a0; stroke:#000} .b{fill:#00a}</style><rect class="a"/></svg>' );
+		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
+		$this->assert_true( false !== strpos( $saved, '*/ .a{fill:#0a0; stroke:#000} .b{fill:#00a}</style>' ), 'validateSvgUpload() keeps every rule when a CSS comment mentions @import' );
+
+		$this->upload_svg( '<svg xmlns="http://www.w3.org/2000/svg"><style>.a{fill:#0a0} @import url(https://example.com/a.css) screen { } .b{fill:#00a}</style><rect class="a"/></svg>' );
+		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
+		$this->assert_true( false !== strpos( $saved, '<style>.a{fill:#0a0}   .b{fill:#00a}</style>' ), 'validateSvgUpload() removes an @import rule that ends with a block' );
+
+		// A quoted value that mentions @import keeps its meaning: "\40 " is the CSS escape for "@".
+		$this->upload_svg( '<svg xmlns="http://www.w3.org/2000/svg"><style>[aria-label="@import"]{fill:#0a0} text::after{content:\'see @import\'}</style><rect aria-label="@import"/></svg>' );
+		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
+		$this->assert_true( false !== strpos( $saved, '<style>[aria-label="\40 import"]{fill:#0a0} text::after{content:\'see \40 import\'}</style>' ), 'validateSvgUpload() keeps a quoted CSS value that mentions @import, with the @ escaped' );
+		$this->assert_true( false !== strpos( $saved, '<rect aria-label="@import"/>' ), 'validateSvgUpload() leaves an attribute value that mentions @import alone' );
+
+		// xml:base is removed, so a same-file reference cannot be pointed at another document.
+		$this->upload_svg( '<svg xmlns="http://www.w3.org/2000/svg" xml:base="https://example.com/a.svg"><filter id="f"><feImage xml:base="https://example.com/b.svg" href="#pixel"/></filter><a xml:base="https://example.com/" href="page"><rect id="pixel" width="1" height="1"/></a></svg>' );
+		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
+		$this->assert_true( false === strpos( $saved, 'xml:base' ) && false === strpos( $saved, 'example.com/a.svg' ) && false === strpos( $saved, 'example.com/b.svg' ), 'validateSvgUpload() drops xml:base from every element' );
+		$this->assert_true( false !== strpos( $saved, '<feImage href="#pixel"/>' ) && false !== strpos( $saved, '<a href="page">' ), 'validateSvgUpload() keeps the references that xml:base was set on' );
+
+		$styled = '<svg xmlns="http://www.w3.org/2000/svg"><style><![CDATA[@media (min-width:10px){.a{fill:#0a0}} @font-face{font-family:x}]]></style><rect class="a"/></svg>';
+		$this->upload_svg( $styled );
+		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
+		$this->assert_true( false !== strpos( $saved, $styled ), 'validateSvgUpload() saves a <style> with other at-rules unchanged' );
 	}
 
 	/**
