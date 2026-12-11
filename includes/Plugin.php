@@ -26,6 +26,7 @@ use GSlider\RestApi\BlocksController;
 use GSlider\RestApi\QueryManager;
 use GSlider\Admin\Dashboard;
 use GSlider\Admin\DashboardController;
+use GSlider\Admin\SvgUploadScanner;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -65,6 +66,7 @@ if ( ! class_exists( Plugin::class, false ) ) {
 			QueryManager::class,
 			Dashboard::class,
 			DashboardController::class,
+			SvgUploadScanner::class,
 		];
 
 		/**
