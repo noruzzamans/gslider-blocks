@@ -20,6 +20,7 @@
  * 3b. gslider_svg_upload_enabled turns the plugin's SVG handling off, so another plugin can own it.
  * 7f. validateSvgUpload() accepts only known SVG elements in the SVG namespace.
  * 7g. validateSvgUpload() drops external href on non-link elements and @import rules, keeping the rest of the drawing.
+ * 7h. validateSvgUpload() keeps only known attributes on SVG elements, and leaves editor namespaces alone.
  * 8. fixSvgThumbnail() sets full size dimensions for SVG attachments only.
  *
  * Uploaded files live in an in-memory filesystem, so nothing is written to disk.
@@ -386,6 +387,7 @@ class SupportSVGTest {
 		$this->test_validate_svg_upload_reports_missing_filesystem();
 		$this->test_validate_svg_upload_allows_only_known_svg_elements();
 		$this->test_validate_svg_upload_drops_external_references();
+		$this->test_validate_svg_upload_keeps_only_known_attributes();
 		$this->test_fix_svg_thumbnail_dimensions();
 		$this->test_sanitize_inline_svg_preserves_clean_icon_markup();
 		$this->test_sanitize_inline_svg_rejects_non_string_and_empty_inputs();
@@ -884,6 +886,39 @@ class SupportSVGTest {
 		$this->upload_svg( $styled );
 		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
 		$this->assert_true( false !== strpos( $saved, $styled ), 'validateSvgUpload() saves a <style> with other at-rules unchanged' );
+	}
+
+	/**
+	 * Test 7h: validateSvgUpload() keeps only known attributes on SVG elements.
+	 *
+	 * @return void
+	 */
+	public function test_validate_svg_upload_keeps_only_known_attributes(): void {
+		global $wp_filesystem;
+		$file  = $this->upload_svg(
+			'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:x="urn:example"'
+			. ' viewBox="0 0 10 10" role="img" aria-hidden="true" focusable="false" data-icon="star" t="1569683" p-id="42" madeup="1">'
+			. '<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="10" y2="0" future-attr="x"><stop offset="0" stop-color="#f00"/></linearGradient></defs>'
+			. '<g inkscape:label="Layer 1" inkscape:groupmode="layer" xml:space="preserve">'
+			. '<path d="M0 0h10v10H0z" fill="url(#g)" fill-rule="evenodd" fillRule="evenodd" vector-effect="non-scaling-stroke" paint-order="stroke" transform="scale(1)" sketchy="1"/>'
+			. '</g>'
+			. '<a href="https://example.com/" target="_blank" rel="noopener" ping="https://example.com/track"><text x="1" y="9" font-family="serif" text-anchor="start" lengthAdjust="spacing">a</text></a>'
+			. '<x:note madeup="1" other="2"/>'
+			. '</svg>'
+		);
+		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
+
+		$this->assert_same( 0, $file['error'], 'validateSvgUpload() accepts an SVG that has unknown attributes' );
+		foreach ( [ ' t="1569683"', ' p-id="42"', ' madeup="1">', ' future-attr="x"', ' fillRule="evenodd"', ' sketchy="1"', ' ping=' ] as $removed ) {
+			$this->assert_true( false === strpos( $saved, $removed ), "validateSvgUpload() removes the unknown attribute{$removed}" );
+		}
+		$this->assert_true( false !== strpos( $saved, ' viewBox="0 0 10 10" role="img" aria-hidden="true" focusable="false" data-icon="star">' ), 'validateSvgUpload() keeps viewBox, role, focusable, aria-* and data-* on the root' );
+		$this->assert_true( false !== strpos( $saved, '<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="10" y2="0">' ), 'validateSvgUpload() keeps gradient attributes' );
+		$this->assert_true( false !== strpos( $saved, '<path d="M0 0h10v10H0z" fill="url(#g)" fill-rule="evenodd" vector-effect="non-scaling-stroke" paint-order="stroke" transform="scale(1)"/>' ), 'validateSvgUpload() keeps geometry and presentation attributes' );
+		$this->assert_true( false !== strpos( $saved, '<g inkscape:label="Layer 1" inkscape:groupmode="layer" xml:space="preserve">' ), 'validateSvgUpload() leaves attributes in other namespaces alone' );
+		$this->assert_true( false !== strpos( $saved, '<a href="https://example.com/" target="_blank" rel="noopener">' ), 'validateSvgUpload() keeps link attributes except ping' );
+		$this->assert_true( false !== strpos( $saved, '<text x="1" y="9" font-family="serif" text-anchor="start" lengthAdjust="spacing">' ), 'validateSvgUpload() keeps text attributes whatever their letter case' );
+		$this->assert_true( false !== strpos( $saved, '<x:note madeup="1" other="2"/>' ), 'validateSvgUpload() does not touch attributes of elements in another namespace' );
 	}
 
 	/**

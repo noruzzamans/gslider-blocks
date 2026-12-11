@@ -196,6 +196,63 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
         ];
 
         /**
+         * Attributes an SVG element may keep, by lowercase name.
+         *
+         * Applies to attributes without a namespace on elements in the SVG
+         * namespace or in no namespace. Any data-* and aria-* attribute is
+         * kept as well. An attribute that is not listed is removed when the
+         * file is saved, so a new or browser-specific attribute cannot
+         * become active content without this check knowing it. Attributes in
+         * other namespaces hold editor data (Inkscape, Illustrator, Sketch)
+         * that does nothing in a browser, and are left as they are.
+         *
+         * @since 1.2.3
+         *
+         * @var string[]
+         */
+        private const SVG_ALLOWED_ATTRIBUTES = [
+            // Core, conditional processing and document attributes.
+            'id', 'class', 'style', 'lang', 'tabindex', 'role', 'focusable', 'version', 'baseprofile', 'contentscripttype', 'contentstyletype',
+            'zoomandpan', 'requiredfeatures', 'requiredextensions', 'systemlanguage', 'media', 'title', 'type',
+            // Geometry, viewport and transforms.
+            'x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'width', 'height', 'd', 'points', 'pathlength', 'dx', 'dy', 'rotate',
+            'textlength', 'lengthadjust', 'transform', 'viewbox', 'preserveaspectratio',
+            // Presentation attributes.
+            'alignment-baseline', 'baseline-shift', 'clip', 'clip-path', 'clip-rule', 'color', 'color-interpolation', 'color-interpolation-filters',
+            'color-profile', 'color-rendering', 'cursor', 'direction', 'display', 'dominant-baseline', 'enable-background', 'fill', 'fill-opacity',
+            'fill-rule', 'filter', 'flood-color', 'flood-opacity', 'font', 'font-family', 'font-feature-settings', 'font-kerning', 'font-size',
+            'font-size-adjust', 'font-stretch', 'font-style', 'font-variant', 'font-variant-caps', 'font-variant-east-asian',
+            'font-variant-ligatures', 'font-variant-numeric', 'font-variant-position', 'font-variation-settings', 'font-weight',
+            'glyph-orientation-horizontal', 'glyph-orientation-vertical', 'image-rendering', 'inline-size', 'isolation', 'kerning', 'letter-spacing',
+            'lighting-color', 'line-height', 'marker', 'marker-end', 'marker-mid', 'marker-start', 'mask', 'mask-type', 'mix-blend-mode', 'opacity',
+            'overflow', 'paint-order', 'pointer-events', 'shape-inside', 'shape-margin', 'shape-padding', 'shape-rendering', 'shape-subtract',
+            'solid-color', 'solid-opacity', 'stop-color', 'stop-opacity', 'stroke', 'stroke-dasharray', 'stroke-dashoffset', 'stroke-linecap',
+            'stroke-linejoin', 'stroke-miterlimit', 'stroke-opacity', 'stroke-width', 'text-align', 'text-anchor', 'text-decoration',
+            'text-decoration-color', 'text-decoration-line', 'text-decoration-style', 'text-indent', 'text-orientation', 'text-overflow',
+            'text-rendering', 'transform-box', 'transform-origin', 'unicode-bidi', 'vector-effect', 'visibility', 'white-space', 'word-spacing',
+            'writing-mode',
+            // Paint servers, clipping, masking and markers.
+            'gradientunits', 'gradienttransform', 'spreadmethod', 'offset', 'fx', 'fy', 'fr', 'patternunits', 'patterncontentunits',
+            'patterntransform', 'clippathunits', 'maskunits', 'maskcontentunits', 'markerunits', 'markerwidth', 'markerheight', 'refx', 'refy',
+            'orient', 'hatchunits', 'hatchcontentunits', 'pitch', 'path',
+            // Filter primitives.
+            'filterunits', 'primitiveunits', 'filterres', 'in', 'in2', 'result', 'stddeviation', 'edgemode', 'mode', 'values', 'operator', 'k1', 'k2',
+            'k3', 'k4', 'order', 'kernelmatrix', 'divisor', 'bias', 'targetx', 'targety', 'kernelunitlength', 'preservealpha', 'surfacescale',
+            'diffuseconstant', 'specularconstant', 'specularexponent', 'azimuth', 'elevation', 'z', 'pointsatx', 'pointsaty', 'pointsatz',
+            'limitingconeangle', 'scale', 'xchannelselector', 'ychannelselector', 'tablevalues', 'slope', 'intercept', 'amplitude', 'exponent',
+            'radius', 'basefrequency', 'numoctaves', 'seed', 'stitchtiles',
+            // Text, links and views. href is limited to same-file references on other elements below.
+            'href', 'startoffset', 'method', 'spacing', 'side', 'glyphref', 'format', 'target', 'rel', 'hreflang', 'download', 'referrerpolicy',
+            'viewtarget',
+            // SVG fonts and colour profiles.
+            'horiz-adv-x', 'horiz-origin-x', 'horiz-origin-y', 'vert-adv-y', 'vert-origin-x', 'vert-origin-y', 'unicode', 'glyph-name', 'arabic-form',
+            'units-per-em', 'ascent', 'descent', 'cap-height', 'x-height', 'bbox', 'panose-1', 'stemv', 'stemh', 'alphabetic', 'hanging',
+            'ideographic', 'mathematical', 'underline-position', 'underline-thickness', 'strikethrough-position', 'strikethrough-thickness',
+            'overline-position', 'overline-thickness', 'unicode-range', 'widths', 'accent-height', 'v-alphabetic', 'v-hanging', 'v-ideographic',
+            'v-mathematical', 'u1', 'u2', 'g1', 'g2', 'k', 'name', 'string', 'local', 'rendering-intent',
+        ];
+
+        /**
          * Matches a CSS at-keyword such as "@import" at the current offset.
          *
          * The name may hold CSS escapes ("@\69mport"), which browsers decode
@@ -809,10 +866,18 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
                 foreach ( $element->attributes as $attribute ) {
                     $attributes[] = $attribute;
                 }
-                $tagName = strtolower( (string) ( $element->localName ?? $element->nodeName ) );
+                $tagName      = strtolower( (string) ( $element->localName ?? $element->nodeName ) );
+                $isSvgElement = in_array( (string) $element->namespaceURI, [ '', 'http://www.w3.org/2000/svg' ], true );
                 foreach ( $attributes as $attribute ) {
                     $name = strtolower( (string) ( $attribute->localName ?? $attribute->nodeName ) );
                     if ( 0 === strpos( $name, 'on' ) ) {
+                        $element->removeAttributeNode( $attribute );
+                        continue;
+                    }
+
+                    // SVG elements keep only known attributes. Attributes in another
+                    // namespace are editor data and are not looked at here.
+                    if ( $isSvgElement && '' === (string) $attribute->namespaceURI && ! $this->isAllowedSvgAttribute( $name ) ) {
                         $element->removeAttributeNode( $attribute );
                         continue;
                     }
@@ -848,6 +913,23 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
 
             libxml_clear_errors();
             return $doc->saveXML();
+        }
+
+        /**
+         * Whether an SVG element may keep an attribute without a namespace.
+         *
+         * @since 1.2.3
+         *
+         * @param string $name Lowercase attribute name.
+         * @return bool
+         */
+        private function isAllowedSvgAttribute( string $name ): bool {
+            static $allowed = null;
+            if ( null === $allowed ) {
+                $allowed = array_fill_keys( self::SVG_ALLOWED_ATTRIBUTES, true );
+            }
+
+            return isset( $allowed[ $name ] ) || 0 === strpos( $name, 'data-' ) || 0 === strpos( $name, 'aria-' );
         }
 
         /**
