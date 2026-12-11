@@ -6,7 +6,9 @@ GSlider Blocks lets users upload SVG files in the Media Library so they can be u
 
 ## What is checked
 
-Every SVG upload, from the Media Library, the block editor (REST API) or a sideload, goes through `SupportSVG::validateSvgUpload()`:
+GSlider Blocks allows SVG uploads in wp-admin (the Media Library and the media dialog), and every SVG uploaded or sideloaded there goes through `SupportSVG::validateSvgUpload()`. Outside wp-admin (the REST API, front-end forms) the plugin does not allow SVG, so an SVG uploaded there was allowed by another plugin or the theme and is left to it. A refused upload shows an error that starts with "GSlider Blocks:", so it is clear which plugin refused the file.
+
+The check:
 
 - The root element must be `svg`.
 - Elements in the SVG namespace must be known SVG elements. `script`, `foreignObject`, `use`, `image`, `set` and `animate*` are rejected, as is any element in the XHTML namespace. Names are compared by local name, so a namespace prefix cannot hide an element.
@@ -29,6 +31,18 @@ add_filter( 'gslider_svg_upload_capability', function () {
 ```
 
 Users without the capability no longer see `.svg` as an allowed type, and an SVG they try to upload is rejected.
+
+---
+
+## Leave SVG uploads to another plugin
+
+If a dedicated SVG plugin (for example Safe SVG) handles SVG files on the site, both plugins check the same upload in wp-admin and the stricter one wins: a file the other plugin would clean and accept, such as an export that contains `<use>` or `<image>`, is refused by GSlider Blocks. To hand SVG over completely, turn the GSlider Blocks handling off:
+
+```php
+add_filter( 'gslider_svg_upload_enabled', '__return_false' );
+```
+
+GSlider Blocks then neither allows nor checks SVG uploads. Without another plugin that allows SVG, WordPress refuses SVG uploads again.
 
 ---
 

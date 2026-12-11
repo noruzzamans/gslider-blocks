@@ -50,7 +50,7 @@ Actionable recipes and step-by-step technical guides for solving specific real-w
 - 🎨 **[Custom Block Patterns Guide](how-to-guides/custom-block-patterns.md)**
   Building, customizing, and registering production block pattern collections with local vector SVGs, proper escaping, and zero block invalidations.
 - 🛡️ **[SVG Upload Security](how-to-guides/svg-upload-security.md)**
-  What the SVG upload check rejects and removes, how to restrict SVG uploads to trusted roles, how to check files uploaded before 1.2.3, and nginx/Apache Content Security Policy rules for SVG files.
+  What the SVG upload check rejects and removes, how to restrict SVG uploads to trusted roles or leave them to another plugin, how to check files uploaded before 1.2.3, and nginx/Apache Content Security Policy rules for SVG files.
 
 ---
 

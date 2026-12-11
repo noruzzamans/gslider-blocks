@@ -235,11 +235,10 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
         }
 
         /**
-         * Validates every SVG upload, including REST and sideloaded files.
+         * Validates SVG uploads and sideloaded SVG files.
          *
-         * Runs outside wp-admin too, so an SVG that another plugin allows
-         * through the REST API or a sideload gets the same checks as one
-         * uploaded in the Media Library. It does not allow SVG uploads by itself.
+         * The plugin registers this in wp-admin only, where it also allows SVG
+         * uploads. It does not allow SVG uploads by itself.
          *
          * @since 1.2.3
          *
@@ -266,6 +265,37 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
             WP_Filesystem();
             global $wp_filesystem;
             $this->wpFilesystem = $wp_filesystem;
+        }
+
+        /**
+         * Whether this plugin handles SVG uploads on the site.
+         *
+         * On by default. A site that leaves SVG to another plugin can turn it
+         * off, and this plugin then neither allows nor checks SVG uploads:
+         * add_filter( 'gslider_svg_upload_enabled', '__return_false' );
+         *
+         * @since 1.2.3
+         *
+         * @return bool
+         */
+        private function isSvgUploadEnabled(): bool {
+            return (bool) apply_filters( 'gslider_svg_upload_enabled', true );
+        }
+
+        /**
+         * Returns an upload error that says which plugin refused the file.
+         *
+         * WordPress shows upload errors without their source, and a site can
+         * have more than one plugin that checks SVG files.
+         *
+         * @since 1.2.3
+         *
+         * @param string $message Translated reason.
+         * @return string
+         */
+        private function uploadError( string $message ): string {
+            /* translators: %s: Reason an SVG upload was refused. */
+            return sprintf( __( 'GSlider Blocks: %s', 'gslider-blocks' ), $message );
         }
 
         /**
@@ -296,7 +326,7 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
          * @return string[] Modified array with the SVG MIME type added.
          */
         public function allowSvgMimeType( array $mimes ): array {
-            if ( ! $this->canUploadSvg() ) {
+            if ( ! $this->isSvgUploadEnabled() || ! $this->canUploadSvg() ) {
                 return $mimes;
             }
             $mimes['svg'] = 'image/svg+xml';
@@ -329,13 +359,18 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
                 return $file;
             }
 
+            // Another plugin handles SVG on this site.
+            if ( ! $this->isSvgUploadEnabled() ) {
+                return $file;
+            }
+
             if ( ! $hasSvgExtension ) {
-                $file['error'] = __( 'Invalid SVG file extension.', 'gslider-blocks' );
+                $file['error'] = $this->uploadError( __( 'Invalid SVG file extension.', 'gslider-blocks' ) );
                 return $file;
             }
 
             if ( ! $this->canUploadSvg() ) {
-                $file['error'] = __( 'Sorry, you are not allowed to upload SVG files.', 'gslider-blocks' );
+                $file['error'] = $this->uploadError( __( 'Sorry, you are not allowed to upload SVG files.', 'gslider-blocks' ) );
                 return $file;
             }
 
@@ -345,19 +380,19 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
 
             // WP_Filesystem() can fail, for example without FTP/SSH credentials.
             if ( ! is_object( $this->wpFilesystem ) ) {
-                $file['error'] = __( 'Unable to read SVG file.', 'gslider-blocks' );
+                $file['error'] = $this->uploadError( __( 'Unable to read SVG file.', 'gslider-blocks' ) );
                 return $file;
             }
 
             // Read file content.
             if ( ! $this->wpFilesystem->exists( $file['tmp_name'] ) ) {
-                $file['error'] = __( 'Unable to locate uploaded file.', 'gslider-blocks' );
+                $file['error'] = $this->uploadError( __( 'Unable to locate uploaded file.', 'gslider-blocks' ) );
                 return $file;
             }
 
             $content = $this->wpFilesystem->get_contents( $file['tmp_name'] );
             if ( ! $content ) {
-                $file['error'] = __( 'Unable to read SVG file.', 'gslider-blocks' );
+                $file['error'] = $this->uploadError( __( 'Unable to read SVG file.', 'gslider-blocks' ) );
                 return $file;
             }
 
@@ -369,7 +404,7 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
             $loadResult = $doc->loadXML( $content, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING );
 
             if ( ! $loadResult ) {
-                $file['error'] = __( 'Invalid SVG XML structure.', 'gslider-blocks' );
+                $file['error'] = $this->uploadError( __( 'Invalid SVG XML structure.', 'gslider-blocks' ) );
                 libxml_clear_errors();
                 return $file;
             }
@@ -377,14 +412,14 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
             // Check for prohibited elements and attributes.
             $isValid = $this->isSafeDoctype( $doc ) && $this->validateSvgContent( $doc );
             if ( ! $isValid ) {
-                $file['error'] = __( 'SVG contains prohibited elements or attributes.', 'gslider-blocks' );
+                $file['error'] = $this->uploadError( __( 'SVG contains prohibited elements or attributes.', 'gslider-blocks' ) );
                 return $file;
             }
 
             // Sanitize SVG content.
             $sanitizedContent = $this->sanitizeSvgContent( $content );
             if ( ! $this->wpFilesystem->put_contents( $file['tmp_name'], $sanitizedContent ) ) {
-                $file['error'] = __( 'Unable to save sanitized SVG file.', 'gslider-blocks' );
+                $file['error'] = $this->uploadError( __( 'Unable to save sanitized SVG file.', 'gslider-blocks' ) );
                 return $file;
             }
 
@@ -444,7 +479,7 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
         public function filterFiletypeAndExt( $data, $file, $filename, $mimes ) {
             unset( $file );
             $extension = strtolower( pathinfo( (string) $filename, PATHINFO_EXTENSION ) );
-            if ( ! in_array( $extension, [ 'svg', 'svgz' ], true ) ) {
+            if ( ! in_array( $extension, [ 'svg', 'svgz' ], true ) || ! $this->isSvgUploadEnabled() ) {
                 return $data;
             }
 

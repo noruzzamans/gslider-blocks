@@ -17,6 +17,7 @@
  * 7c. validateSvgUpload() still accepts and keeps real-world exports from design tools unchanged, and drops processing instructions.
  * 7d. validateSvgUpload() accepts a comment inside the DOCTYPE without a fatal error.
  * 7e. validateSvgUpload() returns an error instead of a fatal error when the filesystem cannot be loaded.
+ * 3b. gslider_svg_upload_enabled turns the plugin's SVG handling off, so another plugin can own it.
  * 7f. validateSvgUpload() accepts only known SVG elements in the SVG namespace.
  * 7g. validateSvgUpload() drops external href on non-link elements and @import rules, keeping the rest of the drawing.
  * 8. fixSvgThumbnail() sets full size dimensions for SVG attachments only.
@@ -373,6 +374,7 @@ class SupportSVGTest {
 		$this->test_register_upload_validation_hooks_only_prefilters();
 		$this->test_allow_svg_mime_type();
 		$this->test_svg_upload_capability_filter();
+		$this->test_svg_upload_enabled_filter();
 		$this->test_validate_svg_upload_rejects_malicious_script();
 		$this->test_validate_svg_upload_rejects_event_handlers();
 		$this->test_validate_svg_upload_does_not_expand_xxe_entities();
@@ -524,7 +526,7 @@ class SupportSVGTest {
 		$mimes = $svg->allowSvgMimeType( [ 'png' => 'image/png' ] );
 		$this->assert_true( ! isset( $mimes['svg'] ), 'allowSvgMimeType() does not add svg for a user without the filtered capability' );
 		$file = $this->upload_svg( $clean );
-		$this->assert_same( 'Sorry, you are not allowed to upload SVG files.', $file['error'], 'validateSvgUpload() rejects an SVG from a user without the filtered capability' );
+		$this->assert_same( 'GSlider Blocks: Sorry, you are not allowed to upload SVG files.', $file['error'], 'validateSvgUpload() rejects an SVG from a user without the filtered capability' );
 
 		$current_caps['unfiltered_html'] = true;
 		$mimes                           = $svg->allowSvgMimeType( [ 'png' => 'image/png' ] );
@@ -537,13 +539,49 @@ class SupportSVGTest {
 	}
 
 	/**
+	 * Test 3b: gslider_svg_upload_enabled turns the plugin's SVG handling off.
+	 *
+	 * @return void
+	 */
+	public function test_svg_upload_enabled_filter(): void {
+		global $wp_filters, $wp_filesystem;
+		$svg    = SupportSVG::getInstance();
+		$script = '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>';
+		$sniff  = [
+			'ext'             => false,
+			'type'            => false,
+			'proper_filename' => false,
+		];
+
+		$file = $this->upload_svg( $script );
+		$this->assert_same( 'GSlider Blocks: SVG contains prohibited elements or attributes.', $file['error'], 'validateSvgUpload() names the plugin in the error it returns' );
+
+		$saved_filters = $wp_filters;
+		add_filter( 'gslider_svg_upload_enabled', '__return_false' );
+
+		$mimes = $svg->allowSvgMimeType( [ 'png' => 'image/png' ] );
+		$this->assert_true( ! isset( $mimes['svg'] ), 'allowSvgMimeType() does not add svg when SVG handling is turned off' );
+
+		$mimes = $svg->allowSvgMimeType( [ 'svg' => 'image/svg+xml' ] );
+		$this->assert_same( 'image/svg+xml', $mimes['svg'] ?? null, 'allowSvgMimeType() keeps an svg type that another plugin added' );
+
+		$file = $this->upload_svg( $script );
+		$this->assert_same( 0, $file['error'], 'validateSvgUpload() leaves an SVG alone when SVG handling is turned off' );
+		$this->assert_same( $script, $wp_filesystem->get_contents( self::TMP_NAME ), 'validateSvgUpload() does not rewrite the file when SVG handling is turned off' );
+
+		$this->assert_same( $sniff, $svg->filterFiletypeAndExt( $sniff, '/tmp/a.svg', 'a.svg', [ 'svg' => 'image/svg+xml' ] ), 'filterFiletypeAndExt() keeps the WordPress result when SVG handling is turned off' );
+
+		$wp_filters = $saved_filters;
+	}
+
+	/**
 	 * Test 4: validateSvgUpload() rejects SVGs with <script> elements.
 	 *
 	 * @return void
 	 */
 	public function test_validate_svg_upload_rejects_malicious_script(): void {
 		$file = $this->upload_svg( '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script><rect width="10" height="10"/></svg>' );
-		$this->assert_same( 'SVG contains prohibited elements or attributes.', $file['error'], 'validateSvgUpload() rejects SVG with <script> element' );
+		$this->assert_same( 'GSlider Blocks: SVG contains prohibited elements or attributes.', $file['error'], 'validateSvgUpload() rejects SVG with <script> element' );
 	}
 
 	/**
@@ -560,7 +598,7 @@ class SupportSVGTest {
 
 		foreach ( $payloads as $handler => $payload ) {
 			$file = $this->upload_svg( $payload );
-			$this->assert_same( 'SVG contains prohibited elements or attributes.', $file['error'], "validateSvgUpload() rejects SVG with {$handler} handler" );
+			$this->assert_same( 'GSlider Blocks: SVG contains prohibited elements or attributes.', $file['error'], "validateSvgUpload() rejects SVG with {$handler} handler" );
 		}
 	}
 
@@ -582,7 +620,7 @@ class SupportSVGTest {
 		$result = $this->upload_svg( $payload );
 
 		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
-		$this->assert_same( 'SVG contains prohibited elements or attributes.', $result['error'], 'validateSvgUpload() rejects an SVG that declares an external entity' );
+		$this->assert_same( 'GSlider Blocks: SVG contains prohibited elements or attributes.', $result['error'], 'validateSvgUpload() rejects an SVG that declares an external entity' );
 		$this->assert_same( 0, SupportSVGTestEntityStream::$opened, 'validateSvgUpload() never fetches the external entity URL' );
 		$this->assert_true( false === strpos( $saved, SupportSVGTestEntityStream::CANARY ), 'validateSvgUpload() does not expand external entities into the saved SVG' );
 	}
@@ -626,7 +664,7 @@ class SupportSVGTest {
 
 		foreach ( $payloads as $label => $payload ) {
 			$file = $this->upload_svg( $payload );
-			$this->assert_same( 'SVG contains prohibited elements or attributes.', $file['error'], "validateSvgUpload() rejects SVG with {$label}" );
+			$this->assert_same( 'GSlider Blocks: SVG contains prohibited elements or attributes.', $file['error'], "validateSvgUpload() rejects SVG with {$label}" );
 		}
 	}
 
@@ -649,7 +687,7 @@ class SupportSVGTest {
 
 		foreach ( $payloads as $label => $payload ) {
 			$file = $this->upload_svg( $payload );
-			$this->assert_same( 'SVG contains prohibited elements or attributes.', $file['error'], "validateSvgUpload() rejects SVG with a DOCTYPE {$label}" );
+			$this->assert_same( 'GSlider Blocks: SVG contains prohibited elements or attributes.', $file['error'], "validateSvgUpload() rejects SVG with a DOCTYPE {$label}" );
 		}
 	}
 
@@ -737,7 +775,7 @@ class SupportSVGTest {
 				'error'    => 0,
 			]
 		);
-		$this->assert_same( 'Unable to read SVG file.', $file['error'], 'validateSvgUpload() returns an error when the filesystem cannot be loaded' );
+		$this->assert_same( 'GSlider Blocks: Unable to read SVG file.', $file['error'], 'validateSvgUpload() returns an error when the filesystem cannot be loaded' );
 
 		$wp_filesystem_fails = false;
 		$wp_filesystem       = $saved_fs;
@@ -757,7 +795,7 @@ class SupportSVGTest {
 		];
 		foreach ( $rejected as $label => $payload ) {
 			$file = $this->upload_svg( $payload );
-			$this->assert_same( 'SVG contains prohibited elements or attributes.', $file['error'], "validateSvgUpload() rejects SVG with an {$label}" );
+			$this->assert_same( 'GSlider Blocks: SVG contains prohibited elements or attributes.', $file['error'], "validateSvgUpload() rejects SVG with an {$label}" );
 		}
 
 		$file = $this->upload_svg( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><defs><linearGradient id="g"><stop offset="0"/></linearGradient><filter id="f"><feGaussianBlur stdDeviation="1"/><feOffset dx="1"/></filter><clipPath id="c"><rect width="10" height="10"/></clipPath></defs><switch><g clip-path="url(#c)" filter="url(#f)"><text><tspan>x</tspan></text></g></switch></svg>' );
