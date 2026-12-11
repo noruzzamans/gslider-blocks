@@ -51,6 +51,15 @@ if ( ! class_exists( SvgUploadScanner::class, false ) ) {
 		public const ACTION = 'gslider_check_svg_uploads';
 
 		/**
+		 * admin-post action and nonce action for dismissing the result notice.
+		 *
+		 * @since 1.2.3
+		 *
+		 * @var string
+		 */
+		public const DISMISS_ACTION = 'gslider_dismiss_svg_check';
+
+		/**
 		 * Attachments read per query.
 		 *
 		 * @since 1.2.3
@@ -78,6 +87,7 @@ if ( ! class_exists( SvgUploadScanner::class, false ) ) {
 		public function register(): void {
 			add_action( 'admin_notices', [ $this, 'render_notice' ] );
 			add_action( 'admin_post_' . self::ACTION, [ $this, 'handle_check' ] );
+			add_action( 'admin_post_' . self::DISMISS_ACTION, [ $this, 'handle_dismiss' ] );
 		}
 
 		/**
@@ -187,6 +197,43 @@ if ( ! class_exists( SvgUploadScanner::class, false ) ) {
 		}
 
 		/**
+		 * Marks the stored result as dismissed, so its notice is no longer shown.
+		 *
+		 * The result is kept. Running the check again stores a new one and
+		 * shows its notice.
+		 *
+		 * @since 1.2.3
+		 *
+		 * @return void
+		 */
+		public function dismiss(): void {
+			$result = get_option( self::OPTION, null );
+			if ( is_array( $result ) ) {
+				$result['dismissed'] = true;
+				update_option( self::OPTION, $result, false );
+			}
+		}
+
+		/**
+		 * Handles the "Dismiss" form of the result notice.
+		 *
+		 * @since 1.2.3
+		 *
+		 * @return void
+		 */
+		public function handle_dismiss(): void {
+			if ( ! current_user_can( Dashboard::CAPABILITY ) ) {
+				wp_die( esc_html__( 'Sorry, you are not allowed to dismiss this notice.', 'gslider-blocks' ), '', [ 'response' => 403 ] );
+			}
+
+			check_admin_referer( self::DISMISS_ACTION );
+			$this->dismiss();
+
+			wp_safe_redirect( admin_url( 'upload.php' ) );
+			exit;
+		}
+
+		/**
 		 * Shows the check prompt or its result on the Media Library screen.
 		 *
 		 * @since 1.2.3
@@ -207,24 +254,29 @@ if ( ! class_exists( SvgUploadScanner::class, false ) ) {
 				return;
 			}
 
-			// Files deleted since the check drop out of the list.
-			$unsafe = array_values(
-				array_filter(
-					array_map( 'intval', (array) ( $result['unsafe'] ?? [] ) ),
-					static function ( int $attachment_id ): bool {
-						return 'image/svg+xml' === get_post_mime_type( $attachment_id );
-					}
-				)
-			);
-
-			if ( ! empty( $unsafe ) ) {
-				$this->print_unsafe_list( $unsafe );
+			if ( ! empty( $result['dismissed'] ) ) {
 				return;
 			}
 
+			// Files deleted since the check drop out of the lists.
+			$unsafe     = $this->existing_svg_attachments( (array) ( $result['unsafe'] ?? [] ) );
+			$unreadable = $this->existing_svg_attachments( (array) ( $result['unreadable'] ?? [] ) );
+
+			if ( ! empty( $unsafe ) ) {
+				$this->print_unsafe_list( $unsafe, count( $unreadable ) );
+				return;
+			}
+
+			// A file that could not be read was not checked, so it is never reported as passing.
+			if ( ! empty( $unreadable ) ) {
+				$this->print_unreadable_notice( count( $unreadable ) );
+				return;
+			}
+
+			$checked = (int) ( $result['checked'] ?? 0 );
+
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only flag set by our own redirect after a nonce-checked request.
-			if ( isset( $_GET['gslider-svg-checked'] ) ) {
-				$checked = (int) ( $result['checked'] ?? 0 );
+			if ( $checked > 0 && isset( $_GET['gslider-svg-checked'] ) ) {
 				printf(
 					'<div class="notice notice-success is-dismissible"><p>%s</p></div>',
 					esc_html(
@@ -241,6 +293,25 @@ if ( ! class_exists( SvgUploadScanner::class, false ) ) {
 					)
 				);
 			}
+		}
+
+		/**
+		 * Keeps the IDs that still belong to an SVG attachment.
+		 *
+		 * @since 1.2.3
+		 *
+		 * @param array $attachment_ids Attachment IDs from a stored result.
+		 * @return int[]
+		 */
+		private function existing_svg_attachments( array $attachment_ids ): array {
+			return array_values(
+				array_filter(
+					array_map( 'intval', $attachment_ids ),
+					static function ( int $attachment_id ): bool {
+						return 'image/svg+xml' === get_post_mime_type( $attachment_id );
+					}
+				)
+			);
 		}
 
 		/**
@@ -288,9 +359,22 @@ if ( ! class_exists( SvgUploadScanner::class, false ) ) {
 		 * @return void
 		 */
 		private function print_check_form( string $label ): void {
-			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin:0 0 8px;">';
-			echo '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '" />';
-			wp_nonce_field( self::ACTION );
+			$this->print_action_form( self::ACTION, $label );
+		}
+
+		/**
+		 * Prints a one-button form that posts an action to admin-post.php.
+		 *
+		 * @since 1.2.3
+		 *
+		 * @param string $action admin-post action, also used as the nonce action.
+		 * @param string $label  Button label.
+		 * @return void
+		 */
+		private function print_action_form( string $action, string $label ): void {
+			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline-block;margin:0 8px 8px 0;">';
+			echo '<input type="hidden" name="action" value="' . esc_attr( $action ) . '" />';
+			wp_nonce_field( $action );
 			echo '<button type="submit" class="button">' . esc_html( $label ) . '</button>';
 			echo '</form>';
 		}
@@ -315,10 +399,11 @@ if ( ! class_exists( SvgUploadScanner::class, false ) ) {
 		 *
 		 * @since 1.2.3
 		 *
-		 * @param int[] $unsafe Attachment IDs that fail the check.
+		 * @param int[] $unsafe           Attachment IDs that fail the check.
+		 * @param int   $unreadable_count Number of files that could not be read.
 		 * @return void
 		 */
-		private function print_unsafe_list( array $unsafe ): void {
+		private function print_unsafe_list( array $unsafe, int $unreadable_count = 0 ): void {
 			$count = count( $unsafe );
 
 			echo '<div class="notice notice-warning"><p><strong>';
@@ -335,7 +420,7 @@ if ( ! class_exists( SvgUploadScanner::class, false ) ) {
 				)
 			);
 			echo '</strong></p><p>';
-			echo esc_html__( 'They were uploaded before the stricter check and may contain script. Open each file, check where it is used, and delete any you do not trust. GSlider Blocks does not change or delete them.', 'gslider-blocks' );
+			echo esc_html__( 'They contain markup the current rules do not allow: script, or elements such as use, image or animate that can load or change content. Open each file, check where it is used, and delete any you do not trust. If you trust them, dismiss this notice. GSlider Blocks does not change or delete them.', 'gslider-blocks' );
 			echo '</p><ul style="list-style:disc;margin-left:2em;">';
 
 			foreach ( array_slice( $unsafe, 0, self::LIST_LIMIT ) as $attachment_id ) {
@@ -361,8 +446,52 @@ if ( ! class_exists( SvgUploadScanner::class, false ) ) {
 					)
 				) . '</p>';
 			}
+			if ( $unreadable_count > 0 ) {
+				echo '<p>' . esc_html( $this->unreadable_message( $unreadable_count ) ) . '</p>';
+			}
 			$this->print_check_form( __( 'Check again', 'gslider-blocks' ) );
+			$this->print_action_form( self::DISMISS_ACTION, __( 'Dismiss', 'gslider-blocks' ) );
 			echo '</div>';
+		}
+
+		/**
+		 * Prints the notice for a check in which files could not be read.
+		 *
+		 * @since 1.2.3
+		 *
+		 * @param int $unreadable_count Number of files that could not be read.
+		 * @return void
+		 */
+		private function print_unreadable_notice( int $unreadable_count ): void {
+			echo '<div class="notice notice-warning"><p><strong>';
+			echo esc_html( $this->unreadable_message( $unreadable_count ) );
+			echo '</strong></p><p>';
+			echo esc_html__( 'This happens when a file is missing from the uploads folder, is stored on another server, or the site cannot read its own files. These files were not checked.', 'gslider-blocks' );
+			echo '</p>';
+			$this->print_check_form( __( 'Check again', 'gslider-blocks' ) );
+			$this->print_action_form( self::DISMISS_ACTION, __( 'Dismiss', 'gslider-blocks' ) );
+			echo '</div>';
+		}
+
+		/**
+		 * Returns the sentence that says how many files could not be read.
+		 *
+		 * @since 1.2.3
+		 *
+		 * @param int $unreadable_count Number of files that could not be read.
+		 * @return string
+		 */
+		private function unreadable_message( int $unreadable_count ): string {
+			return sprintf(
+				/* translators: %d: Number of SVG files that could not be read. */
+				_n(
+					'GSlider Blocks could not read %d SVG file in your Media Library, so it was not checked.',
+					'GSlider Blocks could not read %d SVG files in your Media Library, so they were not checked.',
+					$unreadable_count,
+					'gslider-blocks'
+				),
+				$unreadable_count
+			);
 		}
 
 		/**
@@ -378,7 +507,10 @@ if ( ! class_exists( SvgUploadScanner::class, false ) ) {
 			if ( ! function_exists( 'WP_Filesystem' ) ) {
 				require_once ABSPATH . 'wp-admin/includes/file.php';
 			}
-			WP_Filesystem();
+			// WP_Filesystem() can fail, for example without FTP/SSH credentials.
+			if ( ! WP_Filesystem() ) {
+				return null;
+			}
 			global $wp_filesystem;
 			return is_object( $wp_filesystem ) ? $wp_filesystem : null;
 		}

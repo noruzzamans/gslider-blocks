@@ -10,6 +10,8 @@
  * 5. render_notice() shows nothing to non-administrators or outside the Media Library.
  * 6. render_notice() offers the check, with a nonce, when SVG files exist and none was run.
  * 7. render_notice() lists unsafe files that still exist, and reports a clean check.
+ * 8. render_notice() reports files that could not be read and never calls them passing.
+ * 9. dismiss() hides the result notice until the check is run again.
  *
  * Files live in an in-memory filesystem, so nothing is read from or written to disk.
  *
@@ -213,6 +215,12 @@ class SvgUploadScannerTest {
 	const CLEAN  = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M0 0h10v10H0z"/></svg>';
 	const UNSAFE = '<s:svg xmlns:s="http://www.w3.org/2000/svg"><s:script>alert(1)</s:script></s:svg>';
 
+	// A file the old validator saved: it applies itself as an XSLT stylesheet that writes a script element.
+	const STYLESHEET = '<?xml version="1.0"?><?xml-stylesheet type="text/xsl" href=""?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xsl:version="1.0"><xsl:element name="script" namespace="http://www.w3.org/2000/svg">alert(1)</xsl:element></svg>';
+
+	// Adobe XMP metadata uses processing instructions that do nothing in a browser.
+	const XPACKET = '<svg xmlns="http://www.w3.org/2000/svg"><metadata><?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?><?xpacket end="w"?></metadata><path d="M0 0h10v10H0z"/></svg>';
+
 	/**
 	 * Assert a condition is true.
 	 *
@@ -303,6 +311,8 @@ class SvgUploadScannerTest {
 		$this->test_render_notice_is_admin_and_media_library_only();
 		$this->test_render_notice_offers_check();
 		$this->test_render_notice_lists_unsafe_and_reports_clean();
+		$this->test_render_notice_reports_unreadable_files();
+		$this->test_dismiss_hides_notice_until_next_check();
 
 		echo "\nAll SvgUploadScanner unit tests passed successfully!\n";
 	}
@@ -339,6 +349,9 @@ class SvgUploadScannerTest {
 
 		$handlers = array_column( $wp_actions[ 'admin_post_' . SvgUploadScanner::ACTION ] ?? [], 'callback' );
 		$this->assert_true( in_array( [ $scanner, 'handle_check' ], $handlers, true ), 'register() hooks handle_check into the admin-post action' );
+
+		$handlers = array_column( $wp_actions[ 'admin_post_' . SvgUploadScanner::DISMISS_ACTION ] ?? [], 'callback' );
+		$this->assert_true( in_array( [ $scanner, 'handle_dismiss' ], $handlers, true ), 'register() hooks handle_dismiss into its admin-post action' );
 	}
 
 	/**
@@ -354,12 +367,14 @@ class SvgUploadScannerTest {
 				2 => self::UNSAFE,
 				3 => null,
 				4 => 'not xml',
+				5 => self::STYLESHEET,
+				6 => self::XPACKET,
 			]
 		);
 
-		$result = SvgUploadScanner::getInstance()->check_attachments( [ 1, 2, 3, 4 ] );
-		$this->assert_same( 3, $result['checked'], 'check_attachments() counts the files it could read' );
-		$this->assert_same( [ 2, 4 ], $result['unsafe'], 'check_attachments() lists files that fail the upload check, including malformed XML' );
+		$result = SvgUploadScanner::getInstance()->check_attachments( [ 1, 2, 3, 4, 5, 6 ] );
+		$this->assert_same( 5, $result['checked'], 'check_attachments() counts the files it could read' );
+		$this->assert_same( [ 2, 4, 5 ], $result['unsafe'], 'check_attachments() lists files that fail the upload check, including malformed XML and an xml-stylesheet instruction, but not other processing instructions' );
 		$this->assert_same( [ 3 ], $result['unreadable'], 'check_attachments() lists files it could not read' );
 		$this->assert_same( 0, $wp_filesystem->writes, 'check_attachments() never writes to a file' );
 		$this->assert_same( self::UNSAFE, $wp_filesystem->files['/uploads/file-2.svg'], 'check_attachments() leaves unsafe files unchanged' );
@@ -445,6 +460,8 @@ class SvgUploadScannerTest {
 		$this->assert_true( false === strpos( $html, 'file-3.svg' ), 'render_notice() drops files deleted after the check' );
 		$this->assert_true( false !== strpos( $html, 'does not change or delete them' ), 'render_notice() says files are not changed' );
 		$this->assert_true( false !== strpos( $html, 'Check again' ), 'render_notice() offers to check again' );
+		$this->assert_true( false !== strpos( $html, 'value="' . SvgUploadScanner::DISMISS_ACTION . '"' ) && false !== strpos( $html, 'mock_nonce_' . SvgUploadScanner::DISMISS_ACTION ), 'render_notice() offers to dismiss the list, with its own nonce' );
+		$this->assert_true( false === strpos( $html, 'could not read' ), 'render_notice() does not mention unreadable files when every file was read' );
 
 		$this->set_library( [ 1 => self::CLEAN ] );
 		SvgUploadScanner::getInstance()->run_check();
@@ -454,6 +471,83 @@ class SvgUploadScannerTest {
 		$html                        = $this->render();
 		unset( $_GET['gslider-svg-checked'] );
 		$this->assert_true( false !== strpos( $html, 'checked 1 SVG file. It passes' ), 'render_notice() confirms a clean check right after it ran' );
+	}
+
+	/**
+	 * Test 8: render_notice() reports files that could not be read and never calls them passing.
+	 *
+	 * @return void
+	 */
+	public function test_render_notice_reports_unreadable_files(): void {
+		// No file can be read, as with offloaded media or a filesystem that cannot be loaded.
+		$this->set_library(
+			[
+				1 => null,
+				2 => null,
+			]
+		);
+		$result = SvgUploadScanner::getInstance()->run_check();
+		$this->assert_same( [ 1, 2 ], $result['unreadable'], 'run_check() stores the files it could not read' );
+
+		$_GET['gslider-svg-checked'] = '1';
+		$html                        = $this->render();
+		unset( $_GET['gslider-svg-checked'] );
+		$this->assert_true( false !== strpos( $html, 'could not read 2 SVG files' ), 'render_notice() says how many files could not be read right after the check' );
+		$this->assert_true( false === strpos( $html, 'pass the current upload check' ), 'render_notice() never reports unread files as passing' );
+
+		$html = $this->render();
+		$this->assert_true( false !== strpos( $html, 'could not read 2 SVG files' ) && false !== strpos( $html, 'Check again' ), 'render_notice() keeps the unreadable warning, with a way to check again, on later visits' );
+
+		// One unsafe and one unreadable file: both are reported in the same notice.
+		$this->set_library(
+			[
+				1 => self::UNSAFE,
+				2 => null,
+				3 => self::CLEAN,
+			]
+		);
+		SvgUploadScanner::getInstance()->run_check();
+		$html = $this->render();
+		$this->assert_true( false !== strpos( $html, '1 SVG file in your Media Library would be rejected' ) && false !== strpos( $html, 'could not read 1 SVG file ' ), 'render_notice() reports unsafe and unreadable files together' );
+
+		// Nothing was read and nothing is left to report: no success message for zero files.
+		$this->set_library( [] );
+		SvgUploadScanner::getInstance()->run_check();
+		$_GET['gslider-svg-checked'] = '1';
+		$html                        = $this->render();
+		unset( $_GET['gslider-svg-checked'] );
+		$this->assert_same( '', $html, 'render_notice() does not report a pass when no file was checked' );
+	}
+
+	/**
+	 * Test 9: dismiss() hides the result notice until the check is run again.
+	 *
+	 * @return void
+	 */
+	public function test_dismiss_hides_notice_until_next_check(): void {
+		global $wp_options, $wp_filesystem;
+		$scanner = SvgUploadScanner::getInstance();
+
+		$this->set_library( [ 1 => self::CLEAN ] );
+		$scanner->dismiss();
+		$this->assert_true( ! isset( $wp_options[ SvgUploadScanner::OPTION ] ), 'dismiss() stores nothing when no check has run' );
+
+		$this->set_library(
+			[
+				1 => self::UNSAFE,
+				2 => self::CLEAN,
+			]
+		);
+		$scanner->run_check();
+		$this->assert_true( false !== strpos( $this->render(), 'would be rejected' ), 'render_notice() lists the unsafe file before it is dismissed' );
+
+		$scanner->dismiss();
+		$this->assert_same( '', $this->render(), 'render_notice() shows nothing after the result is dismissed' );
+		$this->assert_same( [ 1 ], $wp_options[ SvgUploadScanner::OPTION ]['unsafe'] ?? null, 'dismiss() keeps the stored result' );
+		$this->assert_same( 0, $wp_filesystem->writes, 'dismiss() never writes to a file' );
+
+		$scanner->run_check();
+		$this->assert_true( false !== strpos( $this->render(), 'would be rejected' ), 'render_notice() lists the file again after a new check' );
 	}
 }
 

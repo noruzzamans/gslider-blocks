@@ -351,12 +351,15 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
          * Whether SVG markup passes the same checks as a new upload.
          *
          * Used to check files that are already in the media library. Markup
-         * that is not well-formed XML counts as unsafe.
+         * that is not well-formed XML counts as unsafe. So does markup with an
+         * xml-stylesheet processing instruction: an upload is saved without
+         * it, but a stored file still has it, and it applies a stylesheet
+         * (XSLT included) when the file is opened.
          *
          * @since 1.2.3
          *
          * @param string $content SVG markup.
-         * @return bool True if the markup would be accepted as an upload.
+         * @return bool True if the markup would be accepted as an upload and saved as it is.
          */
         public function isSafeSvgContent( string $content ): bool {
             if ( '' === trim( $content ) ) {
@@ -369,7 +372,21 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
             libxml_clear_errors();
             libxml_use_internal_errors( $previous );
 
-            return $loaded && $this->isSafeDoctype( $doc ) && $this->validateSvgContent( $doc );
+            if ( ! $loaded || ! $this->isSafeDoctype( $doc ) || ! $this->validateSvgContent( $doc ) ) {
+                return false;
+            }
+
+            $instructions = ( new \DOMXPath( $doc ) )->query( '//processing-instruction()' );
+            if ( false === $instructions ) {
+                return false;
+            }
+            foreach ( $instructions as $instruction ) {
+                if ( 'xml-stylesheet' === strtolower( (string) $instruction->nodeName ) ) {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         /**
