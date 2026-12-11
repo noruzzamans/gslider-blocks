@@ -466,7 +466,7 @@ if ( ! class_exists( SvgUploadScanner::class, false ) ) {
 			echo '<div class="notice notice-warning"><p><strong>';
 			echo esc_html( $this->unreadable_message( $unreadable_count ) );
 			echo '</strong></p><p>';
-			echo esc_html__( 'This happens when a file is missing from the uploads folder, is stored on another server, or the site cannot read its own files. These files were not checked.', 'gslider-blocks' );
+			echo esc_html__( 'This happens when a file is missing from the uploads folder, is stored on another server, or the site cannot read its own files.', 'gslider-blocks' );
 			echo '</p>';
 			$this->print_check_form( __( 'Check again', 'gslider-blocks' ) );
 			$this->print_action_form( self::DISMISS_ACTION, __( 'Dismiss', 'gslider-blocks' ) );
