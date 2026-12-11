@@ -4,8 +4,10 @@
  *
  * Verifies that:
  * 1. SupportSVG implements Registrable interface and SingletonTrait.
- * 2. register() hooks upload_mimes, wp_handle_upload_prefilter, wp_prepare_attachment_for_js and admin_init.
- * 3. allowSvgMimeType() adds svg and svgz without removing existing MIME types.
+ * 2. register() hooks upload_mimes, the upload and sideload prefilters, wp_prepare_attachment_for_js and admin_init.
+ * 2a. registerUploadValidation() hooks only the upload and sideload prefilters.
+ * 3. allowSvgMimeType() adds svg (not svgz) without removing existing MIME types.
+ * 3a. gslider_svg_upload_capability can restrict who may upload SVG; the default keeps every uploader.
  * 4. validateSvgUpload() rejects SVGs with <script> elements.
  * 5. validateSvgUpload() rejects SVGs with event handler attributes.
  * 6. validateSvgUpload() rejects external XML entities (XXE) and never expands them into the saved file.
@@ -354,9 +356,15 @@ class SupportSVGTest {
 	public function run_all_tests(): void {
 		echo "=== GSlider SupportSVG Unit Tests ===\n\n";
 
+		// The current user can upload media, as every SVG upload in WordPress requires.
+		global $current_caps;
+		$current_caps = [ 'upload_files' => true ];
+
 		$this->test_class_implements_registrable_and_singleton();
 		$this->test_register_hooks();
+		$this->test_register_upload_validation_hooks_only_prefilters();
 		$this->test_allow_svg_mime_type();
+		$this->test_svg_upload_capability_filter();
 		$this->test_validate_svg_upload_rejects_malicious_script();
 		$this->test_validate_svg_upload_rejects_event_handlers();
 		$this->test_validate_svg_upload_does_not_expand_xxe_entities();
@@ -420,6 +428,7 @@ class SupportSVGTest {
 		$expected_filters = [
 			'upload_mimes'                 => 'allowSvgMimeType',
 			'wp_handle_upload_prefilter'   => 'validateSvgUpload',
+			'wp_handle_sideload_prefilter' => 'validateSvgUpload',
 			'wp_prepare_attachment_for_js' => 'fixSvgThumbnail',
 		];
 		foreach ( $expected_filters as $hook => $method ) {
@@ -448,10 +457,71 @@ class SupportSVGTest {
 		$mimes = SupportSVG::getInstance()->allowSvgMimeType( $core_mimes );
 
 		$this->assert_same( 'image/svg+xml', $mimes['svg'] ?? null, 'allowSvgMimeType() adds svg as image/svg+xml' );
-		$this->assert_same( 'image/svg+xml', $mimes['svgz'] ?? null, 'allowSvgMimeType() adds svgz as image/svg+xml' );
+		$this->assert_true( ! isset( $mimes['svgz'] ), 'allowSvgMimeType() does not add svgz, which can never pass validation' );
 		foreach ( $core_mimes as $ext => $type ) {
 			$this->assert_same( $type, $mimes[ $ext ] ?? null, "allowSvgMimeType() keeps core MIME type '{$ext}'" );
 		}
+	}
+
+	/**
+	 * Test 2a: registerUploadValidation() hooks the prefilters without allowing SVG uploads.
+	 *
+	 * Plugin.php calls it outside wp-admin, so REST and sideloaded SVGs that
+	 * another plugin allows are validated too.
+	 *
+	 * @return void
+	 */
+	public function test_register_upload_validation_hooks_only_prefilters(): void {
+		global $wp_filters;
+		$saved_filters = $wp_filters;
+		$wp_filters    = [];
+
+		$svg = SupportSVG::getInstance();
+		$svg->registerUploadValidation();
+
+		foreach ( [ 'wp_handle_upload_prefilter', 'wp_handle_sideload_prefilter' ] as $hook ) {
+			$callbacks = array_column( $wp_filters[ $hook ] ?? [], 'callback' );
+			$this->assert_true( in_array( [ $svg, 'validateSvgUpload' ], $callbacks, true ), "registerUploadValidation() hooks validateSvgUpload into '{$hook}'" );
+		}
+		$this->assert_true( empty( $wp_filters['upload_mimes'] ), 'registerUploadValidation() does not allow SVG uploads by itself' );
+
+		$wp_filters = $saved_filters;
+	}
+
+	/**
+	 * Test 3a: gslider_svg_upload_capability restricts SVG uploads only when a site asks for it.
+	 *
+	 * @return void
+	 */
+	public function test_svg_upload_capability_filter(): void {
+		global $current_caps, $wp_filters;
+		$svg   = SupportSVG::getInstance();
+		$clean = '<svg xmlns="http://www.w3.org/2000/svg"><rect width="1" height="1"/></svg>';
+
+		$file = $this->upload_svg( $clean );
+		$this->assert_same( 0, $file['error'], 'By default every user who can upload media can upload a clean SVG' );
+
+		$saved_filters = $wp_filters;
+		add_filter(
+			'gslider_svg_upload_capability',
+			static function () {
+				return 'unfiltered_html';
+			}
+		);
+
+		$mimes = $svg->allowSvgMimeType( [ 'png' => 'image/png' ] );
+		$this->assert_true( ! isset( $mimes['svg'] ), 'allowSvgMimeType() does not add svg for a user without the filtered capability' );
+		$file = $this->upload_svg( $clean );
+		$this->assert_same( 'Sorry, you are not allowed to upload SVG files.', $file['error'], 'validateSvgUpload() rejects an SVG from a user without the filtered capability' );
+
+		$current_caps['unfiltered_html'] = true;
+		$mimes                           = $svg->allowSvgMimeType( [ 'png' => 'image/png' ] );
+		$this->assert_same( 'image/svg+xml', $mimes['svg'] ?? null, 'allowSvgMimeType() adds svg for a user with the filtered capability' );
+		$file = $this->upload_svg( $clean );
+		$this->assert_same( 0, $file['error'], 'validateSvgUpload() accepts an SVG from a user with the filtered capability' );
+
+		unset( $current_caps['unfiltered_html'] );
+		$wp_filters = $saved_filters;
 	}
 
 	/**

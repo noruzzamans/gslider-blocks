@@ -168,7 +168,7 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
          *
          * @since 1.0.0
          *
-         * @var WP_Filesystem_Base
+         * @var WP_Filesystem_Base|null
          */
         private $wpFilesystem;
 
@@ -183,11 +183,39 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
          */
         public function register(): void {
             add_filter( 'upload_mimes', [ $this, 'allowSvgMimeType' ] );
-            add_filter( 'wp_handle_upload_prefilter', [ $this, 'validateSvgUpload' ] );
+            $this->registerUploadValidation();
             add_filter( 'wp_prepare_attachment_for_js', [ $this, 'fixSvgThumbnail' ] );
             add_action( 'admin_init', [ $this, 'enableSvgSupport' ] );
 
-            // WP Filesystem init.
+            $this->initFilesystem();
+        }
+
+        /**
+         * Validates every SVG upload, including REST and sideloaded files.
+         *
+         * Runs outside wp-admin too, so an SVG that another plugin allows
+         * through the REST API or a sideload gets the same checks as one
+         * uploaded in the Media Library. It does not allow SVG uploads by itself.
+         *
+         * @since 1.2.3
+         *
+         * @return void
+         */
+        public function registerUploadValidation(): void {
+            add_filter( 'wp_handle_upload_prefilter', [ $this, 'validateSvgUpload' ] );
+            add_filter( 'wp_handle_sideload_prefilter', [ $this, 'validateSvgUpload' ] );
+        }
+
+        /**
+         * Loads the WordPress filesystem used to read and rewrite uploads.
+         *
+         * @since 1.2.3
+         *
+         * @global WP_Filesystem_Base $wp_filesystem WordPress filesystem abstraction.
+         *
+         * @return void
+         */
+        private function initFilesystem(): void {
             if ( ! function_exists( 'WP_Filesystem' ) ) {
                 require_once ABSPATH . 'wp-admin/includes/file.php';
             }
@@ -197,16 +225,37 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
         }
 
         /**
-         * Adds SVG and SVGZ MIME types to allowed upload types.
+         * Whether the current user may upload SVG files.
+         *
+         * Defaults to everyone who can upload media, as before. Sites can
+         * require a stricter capability, for example:
+         * add_filter( 'gslider_svg_upload_capability', fn() => 'unfiltered_html' );
+         *
+         * @since 1.2.3
+         *
+         * @return bool
+         */
+        private function canUploadSvg(): bool {
+            $capability = apply_filters( 'gslider_svg_upload_capability', 'upload_files' );
+            return is_string( $capability ) && '' !== $capability && current_user_can( $capability );
+        }
+
+        /**
+         * Adds the SVG MIME type to allowed upload types.
+         *
+         * Only for users who pass canUploadSvg(). SVGZ is not added: its
+         * compressed content can never pass the XML check in validateSvgUpload().
          *
          * @since 1.0.0
          *
          * @param string[] $mimes Array of allowed MIME types keyed by extension.
-         * @return string[] Modified array with SVG MIME types added.
+         * @return string[] Modified array with the SVG MIME type added.
          */
         public function allowSvgMimeType( array $mimes ): array {
-            $mimes['svg']  = 'image/svg+xml';
-            $mimes['svgz'] = 'image/svg+xml';
+            if ( ! $this->canUploadSvg() ) {
+                return $mimes;
+            }
+            $mimes['svg'] = 'image/svg+xml';
             return $mimes;
         }
 
@@ -239,6 +288,15 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
             if ( ! $hasSvgExtension ) {
                 $file['error'] = __( 'Invalid SVG file extension.', 'gslider-blocks' );
                 return $file;
+            }
+
+            if ( ! $this->canUploadSvg() ) {
+                $file['error'] = __( 'Sorry, you are not allowed to upload SVG files.', 'gslider-blocks' );
+                return $file;
+            }
+
+            if ( null === $this->wpFilesystem ) {
+                $this->initFilesystem();
             }
 
             // Read file content.
