@@ -640,6 +640,7 @@ class SupportSVGTest {
 			'parameter entity'            => '<!DOCTYPE svg [<!ENTITY % p "<!ENTITY q \'x\'>"> %p;]><svg xmlns="http://www.w3.org/2000/svg"/>',
 			'comment split across entities' => '<!DOCTYPE svg [<!ENTITY a "<!--"><!ENTITY m "<script xmlns=\'http://www.w3.org/2000/svg\'>alert(1)</script>"><!ENTITY z "-->">]><svg xmlns="http://www.w3.org/2000/svg">&m;</svg>',
 			'comment before markup entity'  => '<!DOCTYPE svg [<!--x--><!ENTITY m "<script>alert(1)</script>">]><svg xmlns="http://www.w3.org/2000/svg">&m;</svg>',
+			'comment split, single quotes'  => "<!DOCTYPE svg [<!ENTITY a '<!--'><!ENTITY m '<script>alert(1)</script>'><!ENTITY z '-->'>]><svg xmlns=\"http://www.w3.org/2000/svg\">&m;</svg>",
 		];
 
 		foreach ( $payloads as $label => $payload ) {
