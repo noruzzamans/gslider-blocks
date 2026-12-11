@@ -10,9 +10,9 @@
  * 5. validateSvgUpload() rejects SVGs with event handler attributes.
  * 6. validateSvgUpload() rejects external XML entities (XXE) and never expands them into the saved file.
  * 7. validateSvgUpload() accepts clean vector SVGs.
- * 7a. validateSvgUpload() rejects active content hidden behind namespace prefixes or the XHTML namespace.
+ * 7a. validateSvgUpload() rejects active content hidden behind namespace prefixes or the XHTML namespace, and non-SVG roots.
  * 7b. validateSvgUpload() rejects DOCTYPE internal subsets that can add markup, attributes or external content.
- * 7c. validateSvgUpload() still accepts and keeps real-world exports from design tools unchanged.
+ * 7c. validateSvgUpload() still accepts and keeps real-world exports from design tools unchanged, and drops processing instructions.
  * 8. fixSvgThumbnail() sets full size dimensions for SVG attachments only.
  *
  * Uploaded files live in an in-memory filesystem, so nothing is written to disk.
@@ -538,6 +538,8 @@ class SupportSVGTest {
 			'prefixed use'                  => '<svg xmlns="http://www.w3.org/2000/svg" xmlns:s="http://www.w3.org/2000/svg"><s:use href="https://example.com/x.svg#a"/></svg>',
 			'prefixed event attribute'      => '<svg xmlns="http://www.w3.org/2000/svg" xmlns:x="http://www.w3.org/2000/svg"><rect width="1" height="1" x:onclick="alert(1)"/></svg>',
 			'prefixed xlink javascript URL' => '<svg xmlns="http://www.w3.org/2000/svg" xmlns:L="http://www.w3.org/1999/xlink"><a L:href="java&#x09;script:alert(1)"><rect width="1" height="1"/></a></svg>',
+			'XSLT stylesheet root'          => '<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"><xsl:template match="/"><xsl:element name="script" namespace="http://www.w3.org/1999/xhtml">alert(1)</xsl:element></xsl:template></xsl:stylesheet>',
+			'non-SVG root element'          => '<foo xmlns="urn:example"><bar/></foo>',
 		];
 
 		foreach ( $payloads as $label => $payload ) {
@@ -597,6 +599,13 @@ class SupportSVGTest {
 			$this->assert_same( 0, $file['error'], "validateSvgUpload() accepts an {$label} export" );
 			$this->assert_true( false !== strpos( $saved, $kept_markup ), "validateSvgUpload() keeps the shapes of an {$label} export" );
 		}
+
+		// A processing instruction such as xml-stylesheet can apply an XSLT stylesheet, so it is dropped from the saved file.
+		$file  = $this->upload_svg( '<?xml version="1.0"?><?xml-stylesheet type="text/xsl" href="/wp-content/uploads/x.svg"?><svg xmlns="http://www.w3.org/2000/svg"><rect width="1" height="1"/></svg>' );
+		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
+		$this->assert_same( 0, $file['error'], 'validateSvgUpload() accepts an SVG with an xml-stylesheet processing instruction' );
+		$this->assert_true( false === strpos( $saved, 'xml-stylesheet' ), 'validateSvgUpload() removes processing instructions from the saved SVG' );
+		$this->assert_true( false !== strpos( $saved, '<rect width="1" height="1"/>' ), 'validateSvgUpload() keeps the shapes when it removes a processing instruction' );
 	}
 
 	/**

@@ -495,6 +495,12 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
          * @return bool True if the SVG is safe, false if prohibited content found.
          */
         private function validateSvgContent( \DOMDocument $doc ): bool {
+            // The file must be an SVG document, not another XML format such as an XSLT stylesheet.
+            $root = $doc->documentElement;
+            if ( null === $root || 'svg' !== strtolower( (string) ( $root->localName ?? $root->nodeName ) ) ) {
+                return false;
+            }
+
             // Elements that are dangerous and should be banned completely.
             $prohibitedElements = [
                 'script',
@@ -584,10 +590,11 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
                 return '';
             }
 
-            // Remove comments.
+            // Remove comments and processing instructions such as
+            // xml-stylesheet, which can apply an XSLT stylesheet when the file is opened.
             $xpath = new \DOMXPath( $doc );
-            foreach ( $xpath->query( '//comment()' ) as $comment ) {
-                $comment->parentNode->removeChild( $comment );
+            foreach ( $xpath->query( '//comment() | //processing-instruction()' ) as $node ) {
+                $node->parentNode->removeChild( $node );
             }
 
             // Remove unsafe attributes.
