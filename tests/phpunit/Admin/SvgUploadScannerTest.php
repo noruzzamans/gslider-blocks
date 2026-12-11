@@ -1,0 +1,460 @@
+<?php
+/**
+ * Unit tests for GSlider\Admin\SvgUploadScanner.
+ *
+ * Verifies that:
+ * 1. SvgUploadScanner implements Registrable and SingletonTrait, and is a plugin service.
+ * 2. register() hooks the Media Library notice and the admin-post check handler.
+ * 3. check_attachments() sorts files into passing, unsafe and unreadable, and never writes.
+ * 4. run_check() pages through every SVG attachment and stores a non-autoloaded result.
+ * 5. render_notice() shows nothing to non-administrators or outside the Media Library.
+ * 6. render_notice() offers the check, with a nonce, when SVG files exist and none was run.
+ * 7. render_notice() lists unsafe files that still exist, and reports a clean check.
+ *
+ * Files live in an in-memory filesystem, so nothing is read from or written to disk.
+ *
+ * @package GSlider\Tests\Admin
+ */
+
+require_once dirname( __DIR__ ) . '/bootstrap.php';
+
+use GSlider\Admin\SvgUploadScanner;
+use GSlider\Interfaces\Registrable;
+use GSlider\Plugin;
+
+/**
+ * In-memory stand-in for WP_Filesystem_Base that records writes.
+ */
+class SvgUploadScannerTestFilesystem {
+
+	/**
+	 * File contents keyed by path.
+	 *
+	 * @var string[]
+	 */
+	public $files = [];
+
+	/**
+	 * Number of write calls.
+	 *
+	 * @var int
+	 */
+	public $writes = 0;
+
+	/**
+	 * Checks if a file exists.
+	 *
+	 * @param string $path File path.
+	 * @return bool
+	 */
+	public function exists( string $path ): bool {
+		return isset( $this->files[ $path ] );
+	}
+
+	/**
+	 * Reads a file.
+	 *
+	 * @param string $path File path.
+	 * @return string|false
+	 */
+	public function get_contents( string $path ) {
+		return $this->files[ $path ] ?? false;
+	}
+
+	/**
+	 * Records a write.
+	 *
+	 * @param string $path    File path.
+	 * @param string $content File content.
+	 * @return bool
+	 */
+	public function put_contents( string $path, string $content ): bool {
+		++$this->writes;
+		$this->files[ $path ] = $content;
+		return true;
+	}
+}
+
+if ( ! function_exists( 'WP_Filesystem' ) ) {
+	/**
+	 * Loads the in-memory filesystem.
+	 *
+	 * @return bool
+	 */
+	function WP_Filesystem(): bool {
+		global $wp_filesystem;
+		if ( ! $wp_filesystem instanceof SvgUploadScannerTestFilesystem ) {
+			$wp_filesystem = new SvgUploadScannerTestFilesystem();
+		}
+		return true;
+	}
+}
+
+if ( ! function_exists( 'get_attached_file' ) ) {
+	/**
+	 * Returns the mock file path of an attachment.
+	 *
+	 * @param int $attachment_id Attachment ID.
+	 * @return string|false
+	 */
+	function get_attached_file( $attachment_id ) {
+		global $svg_scanner_attachments;
+		return $svg_scanner_attachments[ (int) $attachment_id ]['path'] ?? false;
+	}
+}
+
+if ( ! function_exists( 'get_post_mime_type' ) ) {
+	/**
+	 * Returns the mock MIME type of an attachment.
+	 *
+	 * @param int $attachment_id Attachment ID.
+	 * @return string|false
+	 */
+	function get_post_mime_type( $attachment_id ) {
+		global $svg_scanner_attachments;
+		return $svg_scanner_attachments[ (int) $attachment_id ]['mime'] ?? false;
+	}
+}
+
+if ( ! function_exists( 'get_posts' ) ) {
+	/**
+	 * Returns mock attachment IDs for the requested MIME type, one page at a time.
+	 *
+	 * @param array $args Query arguments.
+	 * @return int[]
+	 */
+	function get_posts( $args = [] ) {
+		global $svg_scanner_attachments, $svg_scanner_queries;
+		$svg_scanner_queries[] = $args;
+
+		$ids = [];
+		foreach ( (array) $svg_scanner_attachments as $id => $attachment ) {
+			if ( ( $args['post_mime_type'] ?? '' ) === $attachment['mime'] ) {
+				$ids[] = (int) $id;
+			}
+		}
+		sort( $ids );
+
+		$per_page = (int) ( $args['posts_per_page'] ?? 10 );
+		$page     = max( 1, (int) ( $args['paged'] ?? 1 ) );
+		return array_slice( $ids, ( $page - 1 ) * $per_page, $per_page );
+	}
+}
+
+if ( ! function_exists( 'get_current_screen' ) ) {
+	/**
+	 * Returns the mock admin screen.
+	 *
+	 * @return object|null
+	 */
+	function get_current_screen() {
+		global $svg_scanner_screen;
+		return $svg_scanner_screen ? (object) [ 'id' => $svg_scanner_screen ] : null;
+	}
+}
+
+if ( ! function_exists( 'get_edit_post_link' ) ) {
+	/**
+	 * Returns a mock edit link.
+	 *
+	 * @param int    $post_id Post ID.
+	 * @param string $context Link context.
+	 * @return string
+	 */
+	function get_edit_post_link( $post_id, $context = 'display' ) {
+		unset( $context );
+		return 'http://example.org/wp-admin/post.php?post=' . (int) $post_id . '&action=edit';
+	}
+}
+
+if ( ! function_exists( 'wp_nonce_field' ) ) {
+	/**
+	 * Prints a mock nonce field.
+	 *
+	 * @param string $action Nonce action.
+	 * @return void
+	 */
+	function wp_nonce_field( $action = -1 ) {
+		echo '<input type="hidden" name="_wpnonce" value="mock_nonce_' . esc_attr( $action ) . '" />';
+	}
+}
+
+if ( ! function_exists( 'wp_basename' ) ) {
+	/**
+	 * Returns the file name of a path.
+	 *
+	 * @param string $path File path.
+	 * @return string
+	 */
+	function wp_basename( $path ) {
+		return basename( (string) $path );
+	}
+}
+
+if ( ! function_exists( '_n' ) ) {
+	/**
+	 * Returns the singular or plural string.
+	 *
+	 * @param string $single Singular form.
+	 * @param string $plural Plural form.
+	 * @param int    $number Count.
+	 * @return string
+	 */
+	function _n( $single, $plural, $number ) {
+		return 1 === (int) $number ? $single : $plural;
+	}
+}
+
+/**
+ * Test class for GSlider\Admin\SvgUploadScanner.
+ */
+class SvgUploadScannerTest {
+
+	const CLEAN  = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M0 0h10v10H0z"/></svg>';
+	const UNSAFE = '<s:svg xmlns:s="http://www.w3.org/2000/svg"><s:script>alert(1)</s:script></s:svg>';
+
+	/**
+	 * Assert a condition is true.
+	 *
+	 * @param bool   $condition Condition.
+	 * @param string $message   Message.
+	 * @return void
+	 */
+	private function assert_true( bool $condition, string $message ): void {
+		if ( ! $condition ) {
+			fwrite( STDERR, "FAIL: {$message}\n" );
+			exit( 1 );
+		}
+		fwrite( STDOUT, "OK: {$message}\n" );
+	}
+
+	/**
+	 * Assert two values are identical.
+	 *
+	 * @param mixed  $expected Expected value.
+	 * @param mixed  $actual   Actual value.
+	 * @param string $message  Message.
+	 * @return void
+	 */
+	private function assert_same( $expected, $actual, string $message ): void {
+		if ( $expected !== $actual ) {
+			fwrite( STDERR, "FAIL: {$message} (Expected: " . var_export( $expected, true ) . ', Got: ' . var_export( $actual, true ) . ")\n" );
+			exit( 1 );
+		}
+		fwrite( STDOUT, "OK: {$message}\n" );
+	}
+
+	/**
+	 * Resets the mock media library, filesystem, options and user.
+	 *
+	 * @param array $files Map of attachment ID to SVG content (null for a missing file).
+	 * @return void
+	 */
+	private function set_library( array $files ): void {
+		global $svg_scanner_attachments, $svg_scanner_queries, $wp_filesystem, $wp_options, $current_caps, $svg_scanner_screen;
+		$svg_scanner_attachments = [];
+		$svg_scanner_queries     = [];
+		$wp_filesystem           = new SvgUploadScannerTestFilesystem();
+		$wp_options              = [];
+		$current_caps            = [ 'manage_options' => true ];
+		$svg_scanner_screen      = 'upload';
+		unset( $_GET['gslider-svg-checked'] );
+
+		foreach ( $files as $id => $content ) {
+			$path                           = "/uploads/file-{$id}.svg";
+			$svg_scanner_attachments[ $id ] = [
+				'path' => $path,
+				'mime' => 'image/svg+xml',
+			];
+			if ( null !== $content ) {
+				$wp_filesystem->files[ $path ] = $content;
+			}
+		}
+		// A PNG must never be checked.
+		$svg_scanner_attachments[999] = [
+			'path' => '/uploads/photo.png',
+			'mime' => 'image/png',
+		];
+	}
+
+	/**
+	 * Captures the output of render_notice().
+	 *
+	 * @return string
+	 */
+	private function render(): string {
+		ob_start();
+		SvgUploadScanner::getInstance()->render_notice();
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Run all test methods in class.
+	 *
+	 * @return void
+	 */
+	public function run_all_tests(): void {
+		echo "=== GSlider SvgUploadScanner Unit Tests ===\n\n";
+
+		$this->test_class_contract_and_service();
+		$this->test_register_hooks();
+		$this->test_check_attachments_classifies_files();
+		$this->test_run_check_pages_and_stores_result();
+		$this->test_render_notice_is_admin_and_media_library_only();
+		$this->test_render_notice_offers_check();
+		$this->test_render_notice_lists_unsafe_and_reports_clean();
+
+		echo "\nAll SvgUploadScanner unit tests passed successfully!\n";
+	}
+
+	/**
+	 * Test 1: Registrable, singleton and plugin service.
+	 *
+	 * @return void
+	 */
+	public function test_class_contract_and_service(): void {
+		$scanner = SvgUploadScanner::getInstance();
+		$this->assert_true( $scanner instanceof Registrable, 'SvgUploadScanner implements Registrable' );
+		$this->assert_true( $scanner === SvgUploadScanner::getInstance(), 'SvgUploadScanner getInstance() returns the same instance' );
+
+		$property = new ReflectionProperty( Plugin::class, 'services' );
+		if ( PHP_VERSION_ID < 80100 ) {
+			$property->setAccessible( true );
+		}
+		$this->assert_true( in_array( SvgUploadScanner::class, $property->getValue( Plugin::getInstance() ), true ), 'Plugin services include SvgUploadScanner' );
+	}
+
+	/**
+	 * Test 2: register() hooks the notice and the check handler.
+	 *
+	 * @return void
+	 */
+	public function test_register_hooks(): void {
+		global $wp_actions;
+		$scanner = SvgUploadScanner::getInstance();
+		$scanner->register();
+
+		$notices = array_column( $wp_actions['admin_notices'] ?? [], 'callback' );
+		$this->assert_true( in_array( [ $scanner, 'render_notice' ], $notices, true ), "register() hooks render_notice into 'admin_notices'" );
+
+		$handlers = array_column( $wp_actions[ 'admin_post_' . SvgUploadScanner::ACTION ] ?? [], 'callback' );
+		$this->assert_true( in_array( [ $scanner, 'handle_check' ], $handlers, true ), 'register() hooks handle_check into the admin-post action' );
+	}
+
+	/**
+	 * Test 3: check_attachments() sorts files and never writes.
+	 *
+	 * @return void
+	 */
+	public function test_check_attachments_classifies_files(): void {
+		global $wp_filesystem;
+		$this->set_library(
+			[
+				1 => self::CLEAN,
+				2 => self::UNSAFE,
+				3 => null,
+				4 => 'not xml',
+			]
+		);
+
+		$result = SvgUploadScanner::getInstance()->check_attachments( [ 1, 2, 3, 4 ] );
+		$this->assert_same( 3, $result['checked'], 'check_attachments() counts the files it could read' );
+		$this->assert_same( [ 2, 4 ], $result['unsafe'], 'check_attachments() lists files that fail the upload check, including malformed XML' );
+		$this->assert_same( [ 3 ], $result['unreadable'], 'check_attachments() lists files it could not read' );
+		$this->assert_same( 0, $wp_filesystem->writes, 'check_attachments() never writes to a file' );
+		$this->assert_same( self::UNSAFE, $wp_filesystem->files['/uploads/file-2.svg'], 'check_attachments() leaves unsafe files unchanged' );
+	}
+
+	/**
+	 * Test 4: run_check() covers every SVG attachment across pages and stores the result.
+	 *
+	 * @return void
+	 */
+	public function test_run_check_pages_and_stores_result(): void {
+		global $wp_options, $svg_scanner_queries;
+		$files = [];
+		for ( $id = 1; $id <= 450; $id++ ) {
+			$files[ $id ] = 0 === $id % 150 ? self::UNSAFE : self::CLEAN;
+		}
+		$this->set_library( $files );
+
+		$result = SvgUploadScanner::getInstance()->run_check();
+		$this->assert_same( 450, $result['checked'], 'run_check() checks every SVG attachment across pages' );
+		$this->assert_same( [ 150, 300, 450 ], $result['unsafe'], 'run_check() collects unsafe files from every page' );
+		$this->assert_same( 3, count( $svg_scanner_queries ), 'run_check() reads attachments in pages of 200' );
+		$this->assert_same( 'image/svg+xml', $svg_scanner_queries[0]['post_mime_type'], 'run_check() only queries SVG attachments' );
+		$this->assert_same( $result, $wp_options[ SvgUploadScanner::OPTION ] ?? null, 'run_check() stores the result in its option' );
+	}
+
+	/**
+	 * Test 5: render_notice() is for administrators on the Media Library only.
+	 *
+	 * @return void
+	 */
+	public function test_render_notice_is_admin_and_media_library_only(): void {
+		global $current_caps, $svg_scanner_screen;
+		$this->set_library( [ 1 => self::UNSAFE ] );
+
+		$current_caps = [ 'upload_files' => true ];
+		$this->assert_same( '', $this->render(), 'render_notice() shows nothing to users without manage_options' );
+
+		$current_caps       = [ 'manage_options' => true ];
+		$svg_scanner_screen = 'dashboard';
+		$this->assert_same( '', $this->render(), 'render_notice() shows nothing outside the Media Library' );
+	}
+
+	/**
+	 * Test 6: render_notice() offers the check when SVG files exist and none was run.
+	 *
+	 * @return void
+	 */
+	public function test_render_notice_offers_check(): void {
+		$this->set_library( [] );
+		$this->assert_same( '', $this->render(), 'render_notice() shows nothing when there are no SVG files' );
+
+		$this->set_library( [ 1 => self::CLEAN ] );
+		$html = $this->render();
+		$this->assert_true( false !== strpos( $html, 'Check SVG files' ), 'render_notice() offers the check when SVG files exist' );
+		$this->assert_true( false !== strpos( $html, 'admin-post.php' ) && false !== strpos( $html, 'value="' . SvgUploadScanner::ACTION . '"' ), 'render_notice() posts the check to admin-post with its action' );
+		$this->assert_true( false !== strpos( $html, 'mock_nonce_' . SvgUploadScanner::ACTION ), 'render_notice() includes a nonce for the check' );
+		$this->assert_true( false !== strpos( $html, 'Nothing is changed or deleted.' ), 'render_notice() says the check does not change files' );
+	}
+
+	/**
+	 * Test 7: render_notice() lists unsafe files that still exist, and reports a clean check.
+	 *
+	 * @return void
+	 */
+	public function test_render_notice_lists_unsafe_and_reports_clean(): void {
+		global $svg_scanner_attachments;
+		$this->set_library(
+			[
+				1 => self::CLEAN,
+				2 => self::UNSAFE,
+				3 => self::UNSAFE,
+			]
+		);
+		SvgUploadScanner::getInstance()->run_check();
+
+		// Attachment 3 is deleted after the check.
+		unset( $svg_scanner_attachments[3] );
+
+		$html = $this->render();
+		$this->assert_true( false !== strpos( $html, '1 SVG file in your Media Library would be rejected' ), 'render_notice() counts only unsafe files that still exist' );
+		$this->assert_true( false !== strpos( $html, 'post.php?post=2' ) && false !== strpos( $html, 'file-2.svg' ), 'render_notice() links to the unsafe file' );
+		$this->assert_true( false === strpos( $html, 'file-3.svg' ), 'render_notice() drops files deleted after the check' );
+		$this->assert_true( false !== strpos( $html, 'does not change or delete them' ), 'render_notice() says files are not changed' );
+		$this->assert_true( false !== strpos( $html, 'Check again' ), 'render_notice() offers to check again' );
+
+		$this->set_library( [ 1 => self::CLEAN ] );
+		SvgUploadScanner::getInstance()->run_check();
+		$this->assert_same( '', $this->render(), 'render_notice() stays quiet after a clean check' );
+
+		$_GET['gslider-svg-checked'] = '1';
+		$html                        = $this->render();
+		unset( $_GET['gslider-svg-checked'] );
+		$this->assert_true( false !== strpos( $html, 'checked 1 SVG file. It passes' ), 'render_notice() confirms a clean check right after it ran' );
+	}
+}
+
+( new SvgUploadScannerTest() )->run_all_tests();
