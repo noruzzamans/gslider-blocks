@@ -762,6 +762,17 @@ class SupportSVGTest {
 
 		$file = $this->upload_svg( '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><defs><linearGradient id="g"><stop offset="0"/></linearGradient><filter id="f"><feGaussianBlur stdDeviation="1"/><feOffset dx="1"/></filter><clipPath id="c"><rect width="10" height="10"/></clipPath></defs><switch><g clip-path="url(#c)" filter="url(#f)"><text><tspan>x</tspan></text></g></switch></svg>' );
 		$this->assert_same( 0, $file['error'], 'validateSvgUpload() accepts known SVG elements such as gradients, filters, clipPath, switch and text' );
+
+		// Inert SVG 1.2 and SVG 2 draft elements that Inkscape writes.
+		$accepted = [
+			'Inkscape flowed text'   => '<svg xmlns="http://www.w3.org/2000/svg"><flowRoot xml:space="preserve"><flowRegion><rect width="10" height="10"/></flowRegion><flowPara>Hello <flowSpan>there</flowSpan></flowPara></flowRoot></svg>',
+			'Inkscape mesh gradient' => '<svg xmlns="http://www.w3.org/2000/svg"><defs><meshgradient id="m"><meshrow><meshpatch><stop path="c 1,0 2,0 3,0"/></meshpatch></meshrow></meshgradient></defs><rect fill="url(#m)" width="3" height="3"/></svg>',
+			'SVG 2 hatch'            => '<svg xmlns="http://www.w3.org/2000/svg"><defs><hatch id="h" pitch="5"><hatchpath stroke="#000"/></hatch></defs><rect fill="url(#h)" width="3" height="3"/></svg>',
+		];
+		foreach ( $accepted as $label => $payload ) {
+			$file = $this->upload_svg( $payload );
+			$this->assert_same( 0, $file['error'], "validateSvgUpload() accepts an SVG with {$label}" );
+		}
 	}
 
 	/**
@@ -787,6 +798,42 @@ class SupportSVGTest {
 		$this->assert_true( false !== strpos( $saved, 'xlink:href="#g1"' ), 'validateSvgUpload() keeps a same-file #id reference' );
 		$this->assert_true( false !== strpos( $saved, '<a href="https://example.com/">' ), 'validateSvgUpload() keeps an external link on <a>' );
 		$this->assert_true( false !== strpos( $saved, '<rect class="a" width="10" height="10" fill="url(#g2)"/>' ), 'validateSvgUpload() keeps the shapes' );
+
+		// Every way CSS allows an @import rule to be written is removed.
+		$spellings = [
+			'no space before a string'      => '@import"https://example.com/a.css";',
+			'a comment instead of a space'  => '@import/**/url(https://example.com/a.css);',
+			'an escaped keyword'            => '@\69mport url(https://example.com/a.css);',
+			'an escaped keyword with space' => '@i\00006d port url(https://example.com/a.css);',
+			'upper case'                    => '@IMPORT url(https://example.com/a.css);',
+			'a rule that re-forms'          => '@im@import x;port url(https://example.com/a.css);',
+			'a keyword hidden in a string'  => 'url(a\'b){} @import url(https://example.com/a.css); \'',
+		];
+		foreach ( $spellings as $label => $rule ) {
+			$file  = $this->upload_svg( '<svg xmlns="http://www.w3.org/2000/svg"><style>' . $rule . "\n" . '.a{fill:#0a0}</style><rect class="a"/></svg>' );
+			$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
+			$this->assert_same( 0, $file['error'], "validateSvgUpload() accepts an SVG with @import written with {$label}" );
+			$this->assert_same( 0, preg_match( '/@(?:import|\\\\69|i\\\\0)/i', $saved ), "validateSvgUpload() drops @import written with {$label}" );
+			$this->assert_true( false !== strpos( $saved, '.a{fill:#0a0}' ), "validateSvgUpload() keeps the other CSS rules after @import written with {$label}" );
+		}
+
+		// Removing a rule takes all of it and nothing else.
+		$this->upload_svg( '<svg xmlns="http://www.w3.org/2000/svg"><style>@import url("https://fonts.example.com/css2?family=Roboto:wght@400;700&amp;display=swap"); .a{fill:#0a0}</style><rect class="a"/></svg>' );
+		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
+		$this->assert_true( false !== strpos( $saved, '<style>  .a{fill:#0a0}</style>' ), 'validateSvgUpload() removes a whole @import rule whose URL contains a semicolon' );
+
+		$this->upload_svg( '<svg xmlns="http://www.w3.org/2000/svg"><style>/* do not use @import here */ .a{fill:#0a0; stroke:#000} .b{fill:#00a}</style><rect class="a"/></svg>' );
+		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
+		$this->assert_true( false !== strpos( $saved, '*/ .a{fill:#0a0; stroke:#000} .b{fill:#00a}</style>' ), 'validateSvgUpload() keeps every rule when a CSS comment mentions @import' );
+
+		$this->upload_svg( '<svg xmlns="http://www.w3.org/2000/svg"><style>.a{fill:#0a0} @import url(https://example.com/a.css) screen { } .b{fill:#00a}</style><rect class="a"/></svg>' );
+		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
+		$this->assert_true( false !== strpos( $saved, '<style>.a{fill:#0a0}   .b{fill:#00a}</style>' ), 'validateSvgUpload() removes an @import rule that ends with a block' );
+
+		$styled = '<svg xmlns="http://www.w3.org/2000/svg"><style><![CDATA[@media (min-width:10px){.a{fill:#0a0}} @font-face{font-family:x}]]></style><rect class="a"/></svg>';
+		$this->upload_svg( $styled );
+		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
+		$this->assert_true( false !== strpos( $saved, $styled ), 'validateSvgUpload() saves a <style> with other at-rules unchanged' );
 	}
 
 	/**

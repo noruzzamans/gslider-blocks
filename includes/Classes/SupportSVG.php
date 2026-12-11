@@ -173,11 +173,18 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
          * by name. Elements in other namespaces, such as editor metadata from
          * Inkscape or Illustrator, are inert and checked by name only.
          *
+         * The flow*, mesh* and hatch* names are SVG 1.2 and SVG 2 draft
+         * elements that Inkscape writes for flowed text, mesh gradients and
+         * hatches. Browsers do not render them and they cannot run script or
+         * load anything, so files that use them keep uploading.
+         *
          * @since 1.2.3
          *
          * @var string[]
          */
         private const SVG_ALLOWED_ELEMENTS = [
+            'flowdiv', 'flowline', 'flowpara', 'flowregion', 'flowregionexclude', 'flowroot', 'flowspan', 'hatch', 'hatchpath',
+            'meshgradient', 'meshpatch', 'meshrow',
             'a', 'altglyph', 'altglyphdef', 'altglyphitem', 'circle', 'clippath', 'color-profile', 'cursor', 'defs', 'desc', 'ellipse',
             'feblend', 'fecolormatrix', 'fecomponenttransfer', 'fecomposite', 'feconvolvematrix', 'fediffuselighting', 'fedisplacementmap',
             'fedistantlight', 'fedropshadow', 'feflood', 'fefunca', 'fefuncb', 'fefuncg', 'fefuncr', 'fegaussianblur', 'feimage', 'femerge',
@@ -187,6 +194,18 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
             'radialgradient', 'rect', 'solidcolor', 'stop', 'style', 'svg', 'switch', 'symbol', 'text', 'textpath', 'title', 'tref', 'tspan',
             'view', 'vkern',
         ];
+
+        /**
+         * Matches a CSS at-keyword such as "@import" at the current offset.
+         *
+         * The name may hold CSS escapes ("@\69mport"), which browsers decode
+         * before they compare it, so the first group is decoded before use.
+         *
+         * @since 1.2.3
+         *
+         * @var string
+         */
+        private const CSS_AT_KEYWORD = '/@((?:[a-zA-Z0-9_-]|[^\x00-\x7F]|\\\\[0-9a-fA-F]{1,6}(?:\r\n|[ \t\n\r\f])?|\\\\[^\n\r\f0-9a-fA-F])++)/';
 
         /**
          * WordPress filesystem instance.
@@ -730,17 +749,136 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
                 }
 
                 // Drop @import rules, which load stylesheets from other sites.
-                if ( 'style' === $tagName && false !== stripos( (string) $element->textContent, '@import' ) ) {
-                    $css = preg_replace( '/@import\s[^;]*;?/i', '', (string) $element->textContent );
-                    while ( $element->firstChild ) {
-                        $element->removeChild( $element->firstChild );
+                // A <style> that does not mention @import is left exactly as it was written.
+                if ( 'style' === $tagName && false !== strpos( (string) $element->textContent, '@' ) ) {
+                    $original = (string) $element->textContent;
+                    $css      = $this->removeCssImports( $original );
+                    if ( $css !== $original ) {
+                        while ( $element->firstChild ) {
+                            $element->removeChild( $element->firstChild );
+                        }
+                        $element->appendChild( $doc->createTextNode( $css ) );
                     }
-                    $element->appendChild( $doc->createTextNode( is_string( $css ) ? $css : '' ) );
                 }
             }
 
             libxml_clear_errors();
             return $doc->saveXML();
+        }
+
+        /**
+         * Removes @import rules from the CSS text of a <style> element.
+         *
+         * Reads the text the way a CSS parser does. Comments and quoted
+         * strings are copied as they are, so the word "@import" in a comment
+         * does not start a rule, and a rule ends at the first ";" outside
+         * strings, comments and brackets, so a ";" inside a URL does not cut
+         * it short and leave half of it behind. The at-keyword is compared
+         * with its CSS escapes decoded, and each removed rule leaves a space
+         * so the text on both sides cannot join into a new rule.
+         *
+         * Any "@import" keyword still present afterwards, wherever it is, has
+         * its "@" replaced with a space, so the result never holds one even
+         * if a browser reads some part of the text differently.
+         *
+         * @since 1.2.3
+         *
+         * @param string $css CSS text.
+         * @return string CSS text without @import rules, or an empty string if it cannot be read.
+         */
+        private function removeCssImports( string $css ): string {
+            $length = strlen( $css );
+            $output = '';
+            $offset = 0;
+            $inRule = false; // Inside an @import rule that is being removed.
+            $depth  = 0;     // Open brackets inside that rule.
+            $braced = false; // The rule has a { } block, which ends it instead of ";".
+
+            while ( $offset < $length ) {
+                $char  = $css[ $offset ];
+                $span  = 1;
+                $plain = false;
+
+                if ( '/' === $char && '*' === ( $css[ $offset + 1 ] ?? '' ) ) {
+                    $end  = strpos( $css, '*/', $offset + 2 );
+                    $span = ( false === $end ? $length : $end + 2 ) - $offset;
+                } elseif ( '"' === $char || "'" === $char ) {
+                    // A quoted string ends at its closing quote or, when that is missing, at the end of the line.
+                    if ( 1 === preg_match( '/\G' . $char . '(?:[^' . $char . '\\\\\n\r\f]|\\\\(?:\r\n|.))*+' . $char . '?/s', $css, $match, 0, $offset ) ) {
+                        $span = strlen( $match[0] );
+                    }
+                } elseif ( '\\' === $char ) {
+                    $span = min( 2, $length - $offset );
+                } elseif ( ! $inRule && '@' === $char
+                    && 1 === preg_match( '/\G' . substr( self::CSS_AT_KEYWORD, 1 ), $css, $match, 0, $offset )
+                    && $this->isCssImportKeyword( $match[1] ) ) {
+                    $span    = strlen( $match[0] );
+                    $inRule  = true;
+                    $depth   = 0;
+                    $braced  = false;
+                    $output .= ' ';
+                    $offset += $span;
+                    continue;
+                } else {
+                    $plain = true;
+                }
+
+                if ( ! $inRule ) {
+                    $output .= substr( $css, $offset, $span );
+                } elseif ( $plain ) {
+                    if ( 0 === $depth && ';' === $char ) {
+                        $inRule = false;
+                    } elseif ( 0 === $depth && '}' === $char ) {
+                        // The end of the block the rule sits in; keep it.
+                        $inRule  = false;
+                        $output .= $char;
+                    } elseif ( '(' === $char || '[' === $char || '{' === $char ) {
+                        $braced = $braced || ( 0 === $depth && '{' === $char );
+                        ++$depth;
+                    } elseif ( ')' === $char || ']' === $char || '}' === $char ) {
+                        $depth = max( 0, $depth - 1 );
+                        if ( 0 === $depth && $braced && '}' === $char ) {
+                            $inRule = false;
+                        }
+                    }
+                }
+
+                $offset += $span;
+            }
+
+            $output = preg_replace_callback(
+                self::CSS_AT_KEYWORD,
+                function ( array $keyword ): string {
+                    return $this->isCssImportKeyword( $keyword[1] ) ? ' ' . substr( $keyword[0], 1 ) : $keyword[0];
+                },
+                $output
+            );
+
+            return is_string( $output ) ? $output : '';
+        }
+
+        /**
+         * Whether a CSS at-keyword name is "import" once its escapes are decoded.
+         *
+         * @since 1.2.3
+         *
+         * @param string $name At-keyword name without the "@", as written.
+         * @return bool
+         */
+        private function isCssImportKeyword( string $name ): bool {
+            $decoded = preg_replace_callback(
+                '/\\\\(?:([0-9a-fA-F]{1,6})(?:\r\n|[ \t\n\r\f])?|(.))/s',
+                static function ( array $escape ): string {
+                    if ( '' === $escape[1] ) {
+                        return $escape[2];
+                    }
+                    $codepoint = hexdec( $escape[1] );
+                    return $codepoint > 0 && $codepoint < 128 ? chr( (int) $codepoint ) : '?';
+                },
+                $name
+            );
+
+            return is_string( $decoded ) && 'import' === strtolower( $decoded );
         }
     }
 }
