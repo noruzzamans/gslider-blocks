@@ -74,19 +74,47 @@ jobs:
             const title = `${ match[ 1 ] }.${ match[ 2 ] }.${ Number( match[ 3 ] ) + 1 }`;
 
             // Find the milestone, or create it.
-            const milestones = await github.paginate( github.rest.issues.listMilestones, { owner, repo, state: 'all', per_page: 100 } );
-            let milestone = milestones.find( ( m ) => m.title === title );
-            if ( milestone && milestone.state !== 'open' ) {
+            const findMilestone = async () => {
+              const milestones = await github.paginate( github.rest.issues.listMilestones, { owner, repo, state: 'all', per_page: 100 } );
+              return milestones.find( ( m ) => m.title === title );
+            };
+            let milestone = await findMilestone();
+            if ( ! milestone ) {
+              try {
+                ( { data: milestone } = await github.rest.issues.createMilestone( { owner, repo, title } ) );
+                core.info( `Created milestone ${ title }.` );
+              } catch ( error ) {
+                // Another run created it after our lookup: use that one.
+                const alreadyExists = error.status === 422 && ( error.response?.data?.errors || [] ).some( ( e ) => e.code === 'already_exists' );
+                if ( ! alreadyExists ) {
+                  throw error;
+                }
+                milestone = await findMilestone();
+                if ( ! milestone ) {
+                  throw error;
+                }
+              }
+            }
+            if ( milestone.state !== 'open' ) {
               core.warning( `Milestone ${ title } is already closed. Set the milestone of #${ prNumber } by hand.` );
               return;
             }
-            if ( ! milestone ) {
-              ( { data: milestone } = await github.rest.issues.createMilestone( { owner, repo, title } ) );
-              core.info( `Created milestone ${ title }.` );
-            }
 
             const assign = async ( number, kind ) => {
-              const { data: item } = await github.rest.issues.get( { owner, repo, issue_number: number } );
+              let item;
+              try {
+                ( { data: item } = await github.rest.issues.get( { owner, repo, issue_number: number } ) );
+              } catch ( error ) {
+                if ( error.status === 404 || error.status === 410 ) {
+                  core.info( `${ kind } #${ number } does not exist. Skipped.` );
+                  return;
+                }
+                throw error;
+              }
+              if ( kind === 'Issue' && item.pull_request ) {
+                core.info( `#${ number } is a pull request, not an issue. Skipped.` );
+                return;
+              }
               if ( item.milestone ) {
                 core.info( `${ kind } #${ number } already has milestone ${ item.milestone.title }. Left as is.` );
                 return;
@@ -97,7 +125,12 @@ jobs:
 
             await assign( prNumber, 'Pull request' );
 
-            // Issues this pull request closes (Fixes #123 and the like).
+            // Issues this pull request closes. GitHub links those named in the
+            // description; those named only in a commit message are closed on merge
+            // but not linked, so read the commit messages too.
+            const fullName = `${ owner }/${ repo }`.toLowerCase();
+            const issueNumbers = new Set();
+
             const { repository } = await github.graphql(
               `query( $owner: String!, $repo: String!, $number: Int! ) {
                 repository( owner: $owner, name: $repo ) {
@@ -110,9 +143,24 @@ jobs:
               }`,
               { owner, repo, number: prNumber }
             );
-            const fullName = `${ owner }/${ repo }`.toLowerCase();
             for ( const issue of repository.pullRequest.closingIssuesReferences.nodes ) {
               if ( issue.repository.nameWithOwner.toLowerCase() === fullName ) {
-                await assign( issue.number, 'Issue' );
+                issueNumbers.add( issue.number );
               }
+            }
+
+            const commits = await github.paginate( github.rest.pulls.listCommits, { owner, repo, pull_number: prNumber, per_page: 100 } );
+            const messages = [ mergeCommit.commit.message, ...commits.map( ( c ) => c.commit.message ) ];
+            const keyword = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s*:?\s+(?:https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/issues\/|([\w.-]+\/[\w.-]+)#|#)(\d+)\b/gi;
+            for ( const message of messages ) {
+              for ( const [ , urlRepo, refRepo, number ] of ( message || '' ).matchAll( keyword ) ) {
+                const target = ( urlRepo || refRepo || fullName ).toLowerCase();
+                if ( target === fullName && Number( number ) !== prNumber ) {
+                  issueNumbers.add( Number( number ) );
+                }
+              }
+            }
+
+            for ( const number of issueNumbers ) {
+              await assign( number, 'Issue' );
             }
