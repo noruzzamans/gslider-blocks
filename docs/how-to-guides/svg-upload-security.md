@@ -14,9 +14,9 @@ The check:
 - Elements in the SVG namespace must be known SVG elements. `script`, `foreignObject`, `use`, `image`, `set` and `animate*` are rejected, as is any element in the XHTML namespace. Names are compared by local name, so a namespace prefix cannot hide an element.
 - Event handler attributes (`on*`) and `javascript:`, `data:` and `vbscript:` values are rejected.
 - A DOCTYPE may only declare comments and plain-text entities (like the namespace entities older Adobe Illustrator exports use).
-- The saved file is written from the parsed document: comments, processing instructions such as `xml-stylesheet`, `@import` rules in `<style>`, and `href` values on non-link elements that point outside the file are removed. Links on `<a>` and same-file references such as `href="#gradient"` are kept.
+- The saved file is written from the parsed document: comments, processing instructions such as `xml-stylesheet`, `@import` rules in `<style>`, `xml:base` attributes, and `href` values on non-link elements that point outside the file are removed. Links on `<a>` and same-file references such as `href="#gradient"` are kept.
 
-Exports from Illustrator, Inkscape, Figma, Sketch and icon sets pass this check unchanged apart from comments.
+Flattened vector artwork from Illustrator, Inkscape, Figma, Sketch and icon sets passes this check and is saved without the items listed above. Not every export is flattened, though. A file is refused when it contains `<use>`, `<image>`, `<foreignObject>` or an animation element, and some export settings add them: Sketch reuses shapes with `<use>`, Figma embeds bitmap fills with `<image>`, and Illustrator's "Preserve Illustrator Editing Capabilities" option adds `<foreignObject>`. Export such artwork again as plain outlines, without embedded images or editing data.
 
 ---
 
@@ -48,7 +48,7 @@ GSlider Blocks then neither allows nor checks SVG uploads. Without another plugi
 
 ## Check SVG files uploaded before 1.2.3
 
-The stricter check applies to new uploads. From 1.2.3, administrators see a notice on **Media → Library** that offers to check the SVG files already in the library with the same rules. Files that would now be rejected are listed with a link to each one. Nothing is changed or deleted; open each file, check where it is used, and delete any you do not trust.
+The stricter check applies to new uploads. From 1.2.3, when the library has SVG files from before the update, administrators see a notice on **Media → Library** that offers to check them with the same rules. The notice can be dismissed. Files that would now be rejected are listed with a link to each one. Nothing is changed or deleted; open each file, check where it is used, and delete any you do not trust.
 
 ---
 
@@ -61,11 +61,17 @@ Uploaded files are served by your web server, not by WordPress, so a header on t
 Inside the `server` block of the site:
 
 ```nginx
-location ~* ^/wp-content/uploads/.*\.svg$ {
+location ~* /wp-content/uploads/.*\.svg$ {
     add_header Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox" always;
     add_header X-Content-Type-Options "nosniff" always;
 }
 ```
+
+Three things to check on your server:
+
+- **The path.** The pattern matches the default uploads folder, also when WordPress is installed in a subdirectory such as `/blog/wp-content/uploads/`. If the site uses another upload folder, change the path to match the URL of an uploaded file.
+- **The order.** nginx uses the first regular-expression location that matches. Put this block before a general static-file block such as `location ~* \.(svg|png|jpg|css|js)$`, or it is never used.
+- **Your other headers.** `add_header` inside a location replaces the headers set in the `server` block for these responses. Repeat the ones you rely on, for example `Strict-Transport-Security`, inside this location.
 
 ### Apache
 

@@ -775,6 +775,13 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
                         continue;
                     }
 
+                    // xml:base would make a same-file reference such as href="#id"
+                    // resolve against another document where it is still supported.
+                    if ( 'base' === $name && 'http://www.w3.org/XML/1998/namespace' === $attribute->namespaceURI ) {
+                        $element->removeAttributeNode( $attribute );
+                        continue;
+                    }
+
                     // Only links may point outside the file; references such as a
                     // gradient or filter href="#id" stay. Other hrefs are dropped,
                     // not rejected, so the rest of the drawing is kept.
@@ -813,8 +820,11 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
          * so the text on both sides cannot join into a new rule.
          *
          * Any "@import" keyword still present afterwards, wherever it is, has
-         * its "@" replaced with a space, so the result never holds one even
-         * if a browser reads some part of the text differently.
+         * its "@" written as the CSS escape "\40 ", so the result never holds
+         * one even if a browser reads some part of the text differently. In a
+         * quoted value the escape still means "@", so a selector such as
+         * [aria-label="@import"] keeps matching; anywhere else an escaped "@"
+         * cannot start an at-rule.
          *
          * @since 1.2.3
          *
@@ -884,7 +894,7 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
             $output = preg_replace_callback(
                 self::CSS_AT_KEYWORD,
                 function ( array $keyword ): string {
-                    return $this->isCssImportKeyword( $keyword[1] ) ? ' ' . substr( $keyword[0], 1 ) : $keyword[0];
+                    return $this->isCssImportKeyword( $keyword[1] ) ? '\\40 ' . substr( $keyword[0], 1 ) : $keyword[0];
                 },
                 $output
             );

@@ -868,6 +868,18 @@ class SupportSVGTest {
 		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
 		$this->assert_true( false !== strpos( $saved, '<style>.a{fill:#0a0}   .b{fill:#00a}</style>' ), 'validateSvgUpload() removes an @import rule that ends with a block' );
 
+		// A quoted value that mentions @import keeps its meaning: "\40 " is the CSS escape for "@".
+		$this->upload_svg( '<svg xmlns="http://www.w3.org/2000/svg"><style>[aria-label="@import"]{fill:#0a0} text::after{content:\'see @import\'}</style><rect aria-label="@import"/></svg>' );
+		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
+		$this->assert_true( false !== strpos( $saved, '<style>[aria-label="\40 import"]{fill:#0a0} text::after{content:\'see \40 import\'}</style>' ), 'validateSvgUpload() keeps a quoted CSS value that mentions @import, with the @ escaped' );
+		$this->assert_true( false !== strpos( $saved, '<rect aria-label="@import"/>' ), 'validateSvgUpload() leaves an attribute value that mentions @import alone' );
+
+		// xml:base is removed, so a same-file reference cannot be pointed at another document.
+		$this->upload_svg( '<svg xmlns="http://www.w3.org/2000/svg" xml:base="https://example.com/a.svg"><filter id="f"><feImage xml:base="https://example.com/b.svg" href="#pixel"/></filter><a xml:base="https://example.com/" href="page"><rect id="pixel" width="1" height="1"/></a></svg>' );
+		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
+		$this->assert_true( false === strpos( $saved, 'xml:base' ) && false === strpos( $saved, 'example.com/a.svg' ) && false === strpos( $saved, 'example.com/b.svg' ), 'validateSvgUpload() drops xml:base from every element' );
+		$this->assert_true( false !== strpos( $saved, '<feImage href="#pixel"/>' ) && false !== strpos( $saved, '<a href="page">' ), 'validateSvgUpload() keeps the references that xml:base was set on' );
+
 		$styled = '<svg xmlns="http://www.w3.org/2000/svg"><style><![CDATA[@media (min-width:10px){.a{fill:#0a0}} @font-face{font-family:x}]]></style><rect class="a"/></svg>';
 		$this->upload_svg( $styled );
 		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
