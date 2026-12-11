@@ -4,12 +4,19 @@
  *
  * Verifies that:
  * 1. SupportSVG implements Registrable interface and SingletonTrait.
- * 2. register() hooks upload_mimes, wp_handle_upload_prefilter, wp_prepare_attachment_for_js and admin_init.
- * 3. allowSvgMimeType() adds svg and svgz without removing existing MIME types.
+ * 2. register() hooks upload_mimes, the upload and sideload prefilters, wp_prepare_attachment_for_js and admin_init.
+ * 2a. registerUploadValidation() hooks only the upload and sideload prefilters.
+ * 3. allowSvgMimeType() adds svg (not svgz) without removing existing MIME types.
+ * 3a. gslider_svg_upload_capability can restrict who may upload SVG; the default keeps every uploader.
  * 4. validateSvgUpload() rejects SVGs with <script> elements.
  * 5. validateSvgUpload() rejects SVGs with event handler attributes.
- * 6. validateSvgUpload() never expands external XML entities (XXE) into the saved file.
+ * 6. validateSvgUpload() rejects external XML entities (XXE) and never expands them into the saved file.
  * 7. validateSvgUpload() accepts clean vector SVGs.
+ * 7a. validateSvgUpload() rejects active content hidden behind namespace prefixes or the XHTML namespace, and non-SVG roots.
+ * 7b. validateSvgUpload() rejects DOCTYPE internal subsets that can add markup, attributes or external content.
+ * 7c. validateSvgUpload() still accepts and keeps real-world exports from design tools unchanged, and drops processing instructions.
+ * 7d. validateSvgUpload() accepts a comment inside the DOCTYPE without a fatal error.
+ * 7e. validateSvgUpload() returns an error instead of a fatal error when the filesystem cannot be loaded.
  * 8. fixSvgThumbnail() sets full size dimensions for SVG attachments only.
  *
  * Uploaded files live in an in-memory filesystem, so nothing is written to disk.
@@ -168,7 +175,11 @@ stream_wrapper_register( 'gslidertest', SupportSVGTestEntityStream::class );
 
 if ( ! function_exists( 'WP_Filesystem' ) ) {
 	function WP_Filesystem(): bool {
-		global $wp_filesystem;
+		global $wp_filesystem, $wp_filesystem_fails;
+		if ( ! empty( $wp_filesystem_fails ) ) {
+			$wp_filesystem = null;
+			return false;
+		}
 		$wp_filesystem = new SupportSVGTestFilesystem();
 		return true;
 	}
@@ -351,13 +362,24 @@ class SupportSVGTest {
 	public function run_all_tests(): void {
 		echo "=== GSlider SupportSVG Unit Tests ===\n\n";
 
+		// The current user can upload media, as every SVG upload in WordPress requires.
+		global $current_caps;
+		$current_caps = [ 'upload_files' => true ];
+
 		$this->test_class_implements_registrable_and_singleton();
 		$this->test_register_hooks();
+		$this->test_register_upload_validation_hooks_only_prefilters();
 		$this->test_allow_svg_mime_type();
+		$this->test_svg_upload_capability_filter();
 		$this->test_validate_svg_upload_rejects_malicious_script();
 		$this->test_validate_svg_upload_rejects_event_handlers();
 		$this->test_validate_svg_upload_does_not_expand_xxe_entities();
 		$this->test_validate_svg_upload_accepts_clean_vector();
+		$this->test_validate_svg_upload_rejects_namespace_prefixed_active_content();
+		$this->test_validate_svg_upload_rejects_unsafe_doctype_subsets();
+		$this->test_validate_svg_upload_accepts_design_tool_exports();
+		$this->test_validate_svg_upload_accepts_doctype_comment();
+		$this->test_validate_svg_upload_reports_missing_filesystem();
 		$this->test_fix_svg_thumbnail_dimensions();
 		$this->test_sanitize_inline_svg_preserves_clean_icon_markup();
 		$this->test_sanitize_inline_svg_rejects_non_string_and_empty_inputs();
@@ -414,6 +436,7 @@ class SupportSVGTest {
 		$expected_filters = [
 			'upload_mimes'                 => 'allowSvgMimeType',
 			'wp_handle_upload_prefilter'   => 'validateSvgUpload',
+			'wp_handle_sideload_prefilter' => 'validateSvgUpload',
 			'wp_prepare_attachment_for_js' => 'fixSvgThumbnail',
 		];
 		foreach ( $expected_filters as $hook => $method ) {
@@ -442,10 +465,71 @@ class SupportSVGTest {
 		$mimes = SupportSVG::getInstance()->allowSvgMimeType( $core_mimes );
 
 		$this->assert_same( 'image/svg+xml', $mimes['svg'] ?? null, 'allowSvgMimeType() adds svg as image/svg+xml' );
-		$this->assert_same( 'image/svg+xml', $mimes['svgz'] ?? null, 'allowSvgMimeType() adds svgz as image/svg+xml' );
+		$this->assert_true( ! isset( $mimes['svgz'] ), 'allowSvgMimeType() does not add svgz, which can never pass validation' );
 		foreach ( $core_mimes as $ext => $type ) {
 			$this->assert_same( $type, $mimes[ $ext ] ?? null, "allowSvgMimeType() keeps core MIME type '{$ext}'" );
 		}
+	}
+
+	/**
+	 * Test 2a: registerUploadValidation() hooks the prefilters without allowing SVG uploads.
+	 *
+	 * Plugin.php calls it outside wp-admin, so REST and sideloaded SVGs that
+	 * another plugin allows are validated too.
+	 *
+	 * @return void
+	 */
+	public function test_register_upload_validation_hooks_only_prefilters(): void {
+		global $wp_filters;
+		$saved_filters = $wp_filters;
+		$wp_filters    = [];
+
+		$svg = SupportSVG::getInstance();
+		$svg->registerUploadValidation();
+
+		foreach ( [ 'wp_handle_upload_prefilter', 'wp_handle_sideload_prefilter' ] as $hook ) {
+			$callbacks = array_column( $wp_filters[ $hook ] ?? [], 'callback' );
+			$this->assert_true( in_array( [ $svg, 'validateSvgUpload' ], $callbacks, true ), "registerUploadValidation() hooks validateSvgUpload into '{$hook}'" );
+		}
+		$this->assert_true( empty( $wp_filters['upload_mimes'] ), 'registerUploadValidation() does not allow SVG uploads by itself' );
+
+		$wp_filters = $saved_filters;
+	}
+
+	/**
+	 * Test 3a: gslider_svg_upload_capability restricts SVG uploads only when a site asks for it.
+	 *
+	 * @return void
+	 */
+	public function test_svg_upload_capability_filter(): void {
+		global $current_caps, $wp_filters;
+		$svg   = SupportSVG::getInstance();
+		$clean = '<svg xmlns="http://www.w3.org/2000/svg"><rect width="1" height="1"/></svg>';
+
+		$file = $this->upload_svg( $clean );
+		$this->assert_same( 0, $file['error'], 'By default every user who can upload media can upload a clean SVG' );
+
+		$saved_filters = $wp_filters;
+		add_filter(
+			'gslider_svg_upload_capability',
+			static function () {
+				return 'unfiltered_html';
+			}
+		);
+
+		$mimes = $svg->allowSvgMimeType( [ 'png' => 'image/png' ] );
+		$this->assert_true( ! isset( $mimes['svg'] ), 'allowSvgMimeType() does not add svg for a user without the filtered capability' );
+		$file = $this->upload_svg( $clean );
+		$this->assert_same( 'Sorry, you are not allowed to upload SVG files.', $file['error'], 'validateSvgUpload() rejects an SVG from a user without the filtered capability' );
+
+		$current_caps['unfiltered_html'] = true;
+		$mimes                           = $svg->allowSvgMimeType( [ 'png' => 'image/png' ] );
+		$this->assert_same( 'image/svg+xml', $mimes['svg'] ?? null, 'allowSvgMimeType() adds svg for a user with the filtered capability' );
+		$file = $this->upload_svg( $clean );
+		$this->assert_same( 0, $file['error'], 'validateSvgUpload() accepts an SVG from a user with the filtered capability' );
+
+		unset( $current_caps['unfiltered_html'] );
+		$wp_filters = $saved_filters;
 	}
 
 	/**
@@ -494,8 +578,7 @@ class SupportSVGTest {
 		$result = $this->upload_svg( $payload );
 
 		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
-		// shortcut: the DOCTYPE upload is still accepted today, switch to a rejection check once #317 lands.
-		$this->assert_same( 0, $result['error'], 'validateSvgUpload() currently accepts a DOCTYPE upload (see #317)' );
+		$this->assert_same( 'SVG contains prohibited elements or attributes.', $result['error'], 'validateSvgUpload() rejects an SVG that declares an external entity' );
 		$this->assert_same( 0, SupportSVGTestEntityStream::$opened, 'validateSvgUpload() never fetches the external entity URL' );
 		$this->assert_true( false === strpos( $saved, SupportSVGTestEntityStream::CANARY ), 'validateSvgUpload() does not expand external entities into the saved SVG' );
 	}
@@ -513,6 +596,148 @@ class SupportSVGTest {
 
 		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
 		$this->assert_true( false !== strpos( $saved, '<circle cx="12" cy="12" r="4" fill="#ff0000"/>' ), 'validateSvgUpload() keeps clean SVG shapes in the saved file' );
+	}
+
+	/**
+	 * Test 7a: validateSvgUpload() rejects active content hidden behind a namespace prefix.
+	 *
+	 * Browsers match elements and event attributes by namespace and local name,
+	 * so <s:script> in the SVG namespace runs like <script>.
+	 *
+	 * @return void
+	 */
+	public function test_validate_svg_upload_rejects_namespace_prefixed_active_content(): void {
+		$payloads = [
+			'prefixed script'               => '<s:svg xmlns:s="http://www.w3.org/2000/svg"><s:script>alert(1)</s:script></s:svg>',
+			'uppercase prefixed script'     => '<S:svg xmlns:S="http://www.w3.org/2000/svg"><S:SCRIPT>alert(1)</S:SCRIPT></S:svg>',
+			'XHTML namespace script'        => '<svg xmlns="http://www.w3.org/2000/svg"><h:script xmlns:h="http://www.w3.org/1999/xhtml">alert(1)</h:script></svg>',
+			'XHTML default namespace'       => '<svg xmlns="http://www.w3.org/2000/svg"><div xmlns="http://www.w3.org/1999/xhtml">x</div></svg>',
+			'prefixed foreignObject'        => '<svg xmlns="http://www.w3.org/2000/svg" xmlns:s="http://www.w3.org/2000/svg"><s:foreignObject><s:g/></s:foreignObject></svg>',
+			'prefixed use'                  => '<svg xmlns="http://www.w3.org/2000/svg" xmlns:s="http://www.w3.org/2000/svg"><s:use href="https://example.com/x.svg#a"/></svg>',
+			'prefixed event attribute'      => '<svg xmlns="http://www.w3.org/2000/svg" xmlns:x="http://www.w3.org/2000/svg"><rect width="1" height="1" x:onclick="alert(1)"/></svg>',
+			'prefixed xlink javascript URL' => '<svg xmlns="http://www.w3.org/2000/svg" xmlns:L="http://www.w3.org/1999/xlink"><a L:href="java&#x09;script:alert(1)"><rect width="1" height="1"/></a></svg>',
+			'XSLT stylesheet root'          => '<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"><xsl:template match="/"><xsl:element name="script" namespace="http://www.w3.org/1999/xhtml">alert(1)</xsl:element></xsl:template></xsl:stylesheet>',
+			'non-SVG root element'          => '<foo xmlns="urn:example"><bar/></foo>',
+		];
+
+		foreach ( $payloads as $label => $payload ) {
+			$file = $this->upload_svg( $payload );
+			$this->assert_same( 'SVG contains prohibited elements or attributes.', $file['error'], "validateSvgUpload() rejects SVG with {$label}" );
+		}
+	}
+
+	/**
+	 * Test 7b: validateSvgUpload() rejects DOCTYPE subsets that can add content the DOM check does not see.
+	 *
+	 * @return void
+	 */
+	public function test_validate_svg_upload_rejects_unsafe_doctype_subsets(): void {
+		$payloads = [
+			'entity with markup'          => '<!DOCTYPE svg [<!ENTITY m "<script>alert(1)</script>">]><svg xmlns="http://www.w3.org/2000/svg">&m;</svg>',
+			'entity with character refs'  => '<!DOCTYPE svg [<!ENTITY m "&#x3C;script>alert(1)&#x3C;/script>">]><svg xmlns="http://www.w3.org/2000/svg">&m;</svg>',
+			'entity hiding a javascript URL' => '<!DOCTYPE svg [<!ENTITY j "javascript:alert(1)">]><svg xmlns="http://www.w3.org/2000/svg"><a href="&j;"><rect width="1" height="1"/></a></svg>',
+			'ATTLIST default handler'     => '<!DOCTYPE svg [<!ATTLIST svg onload CDATA "alert(1)">]><svg xmlns="http://www.w3.org/2000/svg"/>',
+			'parameter entity'            => '<!DOCTYPE svg [<!ENTITY % p "<!ENTITY q \'x\'>"> %p;]><svg xmlns="http://www.w3.org/2000/svg"/>',
+			'comment split across entities' => '<!DOCTYPE svg [<!ENTITY a "<!--"><!ENTITY m "<script xmlns=\'http://www.w3.org/2000/svg\'>alert(1)</script>"><!ENTITY z "-->">]><svg xmlns="http://www.w3.org/2000/svg">&m;</svg>',
+			'comment before markup entity'  => '<!DOCTYPE svg [<!--x--><!ENTITY m "<script>alert(1)</script>">]><svg xmlns="http://www.w3.org/2000/svg">&m;</svg>',
+			'comment split, single quotes'  => "<!DOCTYPE svg [<!ENTITY a '<!--'><!ENTITY m '<script>alert(1)</script>'><!ENTITY z '-->'>]><svg xmlns=\"http://www.w3.org/2000/svg\">&m;</svg>",
+		];
+
+		foreach ( $payloads as $label => $payload ) {
+			$file = $this->upload_svg( $payload );
+			$this->assert_same( 'SVG contains prohibited elements or attributes.', $file['error'], "validateSvgUpload() rejects SVG with a DOCTYPE {$label}" );
+		}
+	}
+
+	/**
+	 * Test 7c: validateSvgUpload() keeps accepting exports from common design tools unchanged.
+	 *
+	 * Covers a plain DOCTYPE, older Illustrator namespace entities and
+	 * Inkscape editor metadata in other namespaces.
+	 *
+	 * @return void
+	 */
+	public function test_validate_svg_upload_accepts_design_tool_exports(): void {
+		global $wp_filesystem;
+		$exports = [
+			'Illustrator DOCTYPE'           => [
+				'<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><style type="text/css">.st0{fill:#E30613;}</style><path class="st0" d="M1,1h8v8H1z"/></svg>',
+				'<path class="st0" d="M1,1h8v8H1z"/>',
+			],
+			'Illustrator namespace entities' => [
+				'<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [<!ENTITY ns_ai "http://ns.adobe.com/AdobeIllustrator/10.0/"><!ENTITY ns_svg "http://www.w3.org/2000/svg">]><svg xmlns:i="&ns_ai;" xmlns="&ns_svg;" viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8" fill="#333"/></svg>',
+				'<rect x="1" y="1" width="8" height="8" fill="#333"/>',
+			],
+			'Inkscape metadata'             => [
+				'<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" viewBox="0 0 10 10"><sodipodi:namedview id="nv" inkscape:zoom="0.7"/><g inkscape:label="Layer 1" inkscape:groupmode="layer"><circle cx="5" cy="5" r="4"/></g></svg>',
+				'<circle cx="5" cy="5" r="4"/>',
+			],
+		];
+
+		foreach ( $exports as $label => list( $content, $kept_markup ) ) {
+			$file  = $this->upload_svg( $content );
+			$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
+			$this->assert_same( 0, $file['error'], "validateSvgUpload() accepts an {$label} export" );
+			$this->assert_true( false !== strpos( $saved, $kept_markup ), "validateSvgUpload() keeps the shapes of an {$label} export" );
+		}
+
+		// A processing instruction such as xml-stylesheet can apply an XSLT stylesheet, so it is dropped from the saved file.
+		$file  = $this->upload_svg( '<?xml version="1.0"?><?xml-stylesheet type="text/xsl" href="/wp-content/uploads/x.svg"?><svg xmlns="http://www.w3.org/2000/svg"><rect width="1" height="1"/></svg>' );
+		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
+		$this->assert_same( 0, $file['error'], 'validateSvgUpload() accepts an SVG with an xml-stylesheet processing instruction' );
+		$this->assert_true( false === strpos( $saved, 'xml-stylesheet' ), 'validateSvgUpload() removes processing instructions from the saved SVG' );
+		$this->assert_true( false !== strpos( $saved, '<rect width="1" height="1"/>' ), 'validateSvgUpload() keeps the shapes when it removes a processing instruction' );
+	}
+
+	/**
+	 * Test 7d: validateSvgUpload() accepts a comment inside the DOCTYPE.
+	 *
+	 * The sanitizer removes comments, but nodes inside the DOCTYPE are
+	 * read-only and removing one threw a DOMException.
+	 *
+	 * @return void
+	 */
+	public function test_validate_svg_upload_accepts_doctype_comment(): void {
+		global $wp_filesystem;
+		$file  = $this->upload_svg( '<!DOCTYPE svg [<!-- exported --><!ENTITY ns_svg "http://www.w3.org/2000/svg">]><svg xmlns="&ns_svg;"><rect width="1" height="1"/></svg>' );
+		$saved = (string) $wp_filesystem->get_contents( self::TMP_NAME );
+		$this->assert_same( 0, $file['error'], 'validateSvgUpload() accepts an SVG with a comment inside the DOCTYPE' );
+		$this->assert_true( false !== strpos( $saved, '<rect width="1" height="1"/>' ), 'validateSvgUpload() keeps the shapes of an SVG with a DOCTYPE comment' );
+	}
+
+	/**
+	 * Test 7e: validateSvgUpload() reports an error when WP_Filesystem() cannot be loaded.
+	 *
+	 * Outside wp-admin the filesystem is loaded on the first SVG upload, and
+	 * WP_Filesystem() can fail, for example without FTP or SSH credentials.
+	 *
+	 * @return void
+	 */
+	public function test_validate_svg_upload_reports_missing_filesystem(): void {
+		global $wp_filesystem, $wp_filesystem_fails;
+		$svg       = SupportSVG::getInstance();
+		$property  = new ReflectionProperty( SupportSVG::class, 'wpFilesystem' );
+		if ( PHP_VERSION_ID < 80100 ) {
+			$property->setAccessible( true );
+		}
+		$saved_fs  = $wp_filesystem;
+		$saved_val = $property->getValue( $svg );
+
+		$wp_filesystem_fails = true;
+		$property->setValue( $svg, null );
+		$file = $svg->validateSvgUpload(
+			[
+				'name'     => 'upload.svg',
+				'type'     => 'image/svg+xml',
+				'tmp_name' => self::TMP_NAME,
+				'error'    => 0,
+			]
+		);
+		$this->assert_same( 'Unable to read SVG file.', $file['error'], 'validateSvgUpload() returns an error when the filesystem cannot be loaded' );
+
+		$wp_filesystem_fails = false;
+		$wp_filesystem       = $saved_fs;
+		$property->setValue( $svg, $saved_val );
 	}
 
 	/**

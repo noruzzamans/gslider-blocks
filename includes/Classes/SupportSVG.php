@@ -168,7 +168,7 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
          *
          * @since 1.0.0
          *
-         * @var WP_Filesystem_Base
+         * @var WP_Filesystem_Base|null
          */
         private $wpFilesystem;
 
@@ -183,11 +183,39 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
          */
         public function register(): void {
             add_filter( 'upload_mimes', [ $this, 'allowSvgMimeType' ] );
-            add_filter( 'wp_handle_upload_prefilter', [ $this, 'validateSvgUpload' ] );
+            $this->registerUploadValidation();
             add_filter( 'wp_prepare_attachment_for_js', [ $this, 'fixSvgThumbnail' ] );
             add_action( 'admin_init', [ $this, 'enableSvgSupport' ] );
 
-            // WP Filesystem init.
+            $this->initFilesystem();
+        }
+
+        /**
+         * Validates every SVG upload, including REST and sideloaded files.
+         *
+         * Runs outside wp-admin too, so an SVG that another plugin allows
+         * through the REST API or a sideload gets the same checks as one
+         * uploaded in the Media Library. It does not allow SVG uploads by itself.
+         *
+         * @since 1.2.3
+         *
+         * @return void
+         */
+        public function registerUploadValidation(): void {
+            add_filter( 'wp_handle_upload_prefilter', [ $this, 'validateSvgUpload' ] );
+            add_filter( 'wp_handle_sideload_prefilter', [ $this, 'validateSvgUpload' ] );
+        }
+
+        /**
+         * Loads the WordPress filesystem used to read and rewrite uploads.
+         *
+         * @since 1.2.3
+         *
+         * @global WP_Filesystem_Base $wp_filesystem WordPress filesystem abstraction.
+         *
+         * @return void
+         */
+        private function initFilesystem(): void {
             if ( ! function_exists( 'WP_Filesystem' ) ) {
                 require_once ABSPATH . 'wp-admin/includes/file.php';
             }
@@ -197,16 +225,37 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
         }
 
         /**
-         * Adds SVG and SVGZ MIME types to allowed upload types.
+         * Whether the current user may upload SVG files.
+         *
+         * Defaults to everyone who can upload media, as before. Sites can
+         * require a stricter capability, for example:
+         * add_filter( 'gslider_svg_upload_capability', fn() => 'unfiltered_html' );
+         *
+         * @since 1.2.3
+         *
+         * @return bool
+         */
+        private function canUploadSvg(): bool {
+            $capability = apply_filters( 'gslider_svg_upload_capability', 'upload_files' );
+            return is_string( $capability ) && '' !== $capability && current_user_can( $capability );
+        }
+
+        /**
+         * Adds the SVG MIME type to allowed upload types.
+         *
+         * Only for users who pass canUploadSvg(). SVGZ is not added: its
+         * compressed content can never pass the XML check in validateSvgUpload().
          *
          * @since 1.0.0
          *
          * @param string[] $mimes Array of allowed MIME types keyed by extension.
-         * @return string[] Modified array with SVG MIME types added.
+         * @return string[] Modified array with the SVG MIME type added.
          */
         public function allowSvgMimeType( array $mimes ): array {
-            $mimes['svg']  = 'image/svg+xml';
-            $mimes['svgz'] = 'image/svg+xml';
+            if ( ! $this->canUploadSvg() ) {
+                return $mimes;
+            }
+            $mimes['svg'] = 'image/svg+xml';
             return $mimes;
         }
 
@@ -241,6 +290,21 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
                 return $file;
             }
 
+            if ( ! $this->canUploadSvg() ) {
+                $file['error'] = __( 'Sorry, you are not allowed to upload SVG files.', 'gslider-blocks' );
+                return $file;
+            }
+
+            if ( null === $this->wpFilesystem ) {
+                $this->initFilesystem();
+            }
+
+            // WP_Filesystem() can fail, for example without FTP/SSH credentials.
+            if ( ! is_object( $this->wpFilesystem ) ) {
+                $file['error'] = __( 'Unable to read SVG file.', 'gslider-blocks' );
+                return $file;
+            }
+
             // Read file content.
             if ( ! $this->wpFilesystem->exists( $file['tmp_name'] ) ) {
                 $file['error'] = __( 'Unable to locate uploaded file.', 'gslider-blocks' );
@@ -267,7 +331,7 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
             }
 
             // Check for prohibited elements and attributes.
-            $isValid = $this->validateSvgContent( $doc );
+            $isValid = $this->isSafeDoctype( $doc ) && $this->validateSvgContent( $doc );
             if ( ! $isValid ) {
                 $file['error'] = __( 'SVG contains prohibited elements or attributes.', 'gslider-blocks' );
                 return $file;
@@ -444,6 +508,56 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
         }
 
         /**
+         * Checks that the DOCTYPE cannot add content the DOM check does not see.
+         *
+         * A plain DOCTYPE is fine. An internal subset may only declare
+         * internal entities whose text has no markup, like the namespace
+         * entities older Adobe Illustrator exports use. Entities with markup,
+         * external or parameter entities, and attribute or element
+         * declarations are rejected: browsers expand or apply them when the
+         * file is opened, but the parsed DOM does not show them on every
+         * libxml version.
+         *
+         * @since 1.2.3
+         *
+         * @param \DOMDocument $doc The parsed SVG DOM document.
+         * @return bool True if the DOCTYPE is absent or safe.
+         */
+        private function isSafeDoctype( \DOMDocument $doc ): bool {
+            if ( null === $doc->doctype ) {
+                return true;
+            }
+
+            $subset = (string) $doc->doctype->internalSubset;
+            if ( '' === trim( $subset ) ) {
+                return true;
+            }
+
+            // Read the subset one declaration at a time from the start, so a quoted
+            // entity value is always consumed whole and text such as "<!--" inside
+            // it can never be taken for a comment.
+            $declaration = '/\G\s*(?:<!--(?:(?!--).)*-->|<!ENTITY\s+[A-Za-z_][\w.:-]*\s+("[^"]*"|\'[^\']*\')\s*>)/s';
+            $offset      = 0;
+            $length      = strlen( $subset );
+            $entities    = 0;
+            while ( $offset < $length && 1 === preg_match( $declaration, $subset, $match, 0, $offset ) ) {
+                $offset += strlen( $match[0] );
+                if ( isset( $match[1] ) && '' !== $match[1] ) {
+                    // Entity text with markup or references is rejected.
+                    if ( 1 === preg_match( '/[<&%]/', $match[1] ) ) {
+                        return false;
+                    }
+                    ++$entities;
+                }
+            }
+
+            // Anything left (SYSTEM/PUBLIC, %, ATTLIST, ELEMENT, unparsed text) is rejected,
+            // and every entity libxml loaded must be one of the plain ones read above.
+            return '' === trim( substr( $subset, $offset ) )
+                && $entities === $doc->doctype->entities->length;
+        }
+
+        /**
          * Validates SVG DOM for prohibited elements and attributes.
          *
          * Checks for script/iframe elements and event handler
@@ -455,6 +569,12 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
          * @return bool True if the SVG is safe, false if prohibited content found.
          */
         private function validateSvgContent( \DOMDocument $doc ): bool {
+            // The file must be an SVG document, not another XML format such as an XSLT stylesheet.
+            $root = $doc->documentElement;
+            if ( null === $root || 'svg' !== strtolower( (string) ( $root->localName ?? $root->nodeName ) ) ) {
+                return false;
+            }
+
             // Elements that are dangerous and should be banned completely.
             $prohibitedElements = [
                 'script',
@@ -473,11 +593,13 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
                 'animatemotion',
             ];
 
-            // Loop through all elements and check their tag names.
+            // Loop through all elements and check their local names, so a
+            // namespace prefix such as <s:script> cannot hide an element.
+            // XHTML elements are active content in an SVG file and are never allowed.
             $elements = $doc->getElementsByTagName( '*' );
             foreach ( $elements as $element ) {
-                $tagName = strtolower( $element->nodeName );
-                if ( in_array( $tagName, $prohibitedElements, true ) ) {
+                $tagName = strtolower( (string) ( $element->localName ?? $element->nodeName ) );
+                if ( 'http://www.w3.org/1999/xhtml' === $element->namespaceURI || in_array( $tagName, $prohibitedElements, true ) ) {
                     return false;
                 }
 
@@ -495,7 +617,7 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
 
                 // Check attributes.
                 foreach ( $element->attributes as $attribute ) {
-                    $name  = strtolower( $attribute->nodeName );
+                    $name  = strtolower( (string) ( $attribute->localName ?? $attribute->nodeName ) );
                     // Decode HTML entities (e.g. &#106;&#x61;vascript: to javascript:)
                     $value = html_entity_decode( $attribute->nodeValue, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
                     // Strip whitespaces, control characters, newlines, tabs, etc.
@@ -542,10 +664,15 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
                 return '';
             }
 
-            // Remove comments.
+            // Remove comments and processing instructions such as
+            // xml-stylesheet, which can apply an XSLT stylesheet when the file is opened.
             $xpath = new \DOMXPath( $doc );
-            foreach ( $xpath->query( '//comment()' ) as $comment ) {
-                $comment->parentNode->removeChild( $comment );
+            foreach ( $xpath->query( '//comment() | //processing-instruction()' ) as $node ) {
+                // Nodes inside the DOCTYPE are read-only; isSafeDoctype() already checked them.
+                if ( $node->parentNode instanceof \DOMDocumentType ) {
+                    continue;
+                }
+                $node->parentNode->removeChild( $node );
             }
 
             // Remove unsafe attributes.
@@ -553,11 +680,11 @@ if ( ! class_exists( SupportSVG::class, false ) ) {
             foreach ( $elements as $element ) {
                 $attributes = [];
                 foreach ( $element->attributes as $attribute ) {
-                    $attributes[] = $attribute->nodeName;
+                    $attributes[] = $attribute;
                 }
                 foreach ( $attributes as $attribute ) {
-                    if ( 0 === strpos( $attribute, 'on' ) ) {
-                        $element->removeAttribute( $attribute );
+                    if ( 0 === strpos( strtolower( (string) ( $attribute->localName ?? $attribute->nodeName ) ), 'on' ) ) {
+                        $element->removeAttributeNode( $attribute );
                     }
                 }
             }
