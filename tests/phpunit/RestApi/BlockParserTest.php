@@ -12,10 +12,11 @@
  * 7. Flexi Content vertical direction reaches swiperConfig and turns off autoHeight.
  * 8. Dynamic observers (observer, observeParents, resizeObserver) are passed in swiperConfig.
  * 9. Flexi Content grabCursor propagates only when enableGrabCursor and allowTouchMove are enabled.
- * 10. Post Carousel defaults, Swiper config, sticky overflow cap, and queried post slides normalize cleanly.
- * 11. Post Carousel preserves enclosing host post context across multiple carousels and restores prior post state.
- * 12. Reusable block (synced pattern) expansion only happens for published, unprotected, or readable wp_block posts.
- * 13. Testimonial vertical direction reaches swiperConfig and turns off autoHeight.
+ * 10. Flexi Content hidden slide flag (isSlideHidden) hides slide content from REST output.
+ * 11. Post Carousel defaults, Swiper config, sticky overflow cap, and queried post slides normalize cleanly.
+ * 12. Post Carousel preserves enclosing host post context across multiple carousels and restores prior post state.
+ * 13. Reusable block (synced pattern) expansion only happens for published, unprotected, or readable wp_block posts.
+ * 14. Testimonial vertical direction reaches swiperConfig and turns off autoHeight.
  *
  * @package GSlider\Tests\RestApi
  */
@@ -667,7 +668,7 @@ class BlockParserTest {
 		$this->test_testimonial_vertical_direction();
 		$this->test_swiper_dynamic_observers();
 		$this->test_flexi_grab_cursor();
-		$this->test_flexi_grab_cursor();
+		$this->test_flexi_hidden_slide_flag();
 		$this->test_post_carousel_normalization();
 		$this->test_post_carousel_host_post_context_and_restoration();
 		$this->test_reusable_block_expansion_gating();
@@ -1123,7 +1124,94 @@ class BlockParserTest {
 		}
 	}
 	/**
-	 * Test 10: Post Carousel defaults, Swiper configuration, sticky slice cap, and post slides.
+	 * Test 10: Flexi Content hidden slide flag in REST payloads.
+	 *
+	 * Verifies that isSlideHidden defaults to false, and drafted slides
+	 * expose no HTML, CSS, or inner blocks in REST output.
+	 *
+	 * @return void
+	 */
+	public function test_flexi_hidden_slide_flag(): void {
+		$flexi = BlockParser::normalize_block(
+			[
+				'blockName'   => 'gslider-blocks/flexi-content',
+				'attrs'       => [],
+				'innerBlocks' => [
+					[
+						'blockName'   => 'gslider-blocks/flexi-content-item',
+						'attrs'       => [
+							'blockId'    => 'gslider-flexi-visible',
+							'blockStyle' => '.gslider-flexi-visible{color:#111111}',
+						],
+						'innerBlocks' => [
+							[
+								'blockName'   => 'gslider-blocks/flexi-content-item',
+								'attrs'       => [
+									'blockId'       => 'gslider-nested-hidden',
+									'blockStyle'    => '.gslider-nested-hidden{color:#222222}',
+									'isSlideHidden' => true,
+								],
+								'innerBlocks' => [
+									[
+										'blockName'   => 'core/paragraph',
+										'attrs'       => [],
+										'innerBlocks' => [],
+										'innerHTML'   => '<p>secret nested</p>',
+									],
+								],
+								'innerHTML'   => '<div>secret nested</div>',
+							],
+						],
+					],
+					[
+						'blockName'   => 'gslider-blocks/flexi-content-item',
+						'attrs'       => [
+							'blockId'       => 'gslider-flexi-hidden',
+							'blockStyle'    => '.gslider-flexi-hidden{color:#333333}',
+							'isSlideHidden' => true,
+						],
+						'innerBlocks' => [
+							[
+								'blockName'   => 'core/paragraph',
+								'attrs'       => [],
+								'innerBlocks' => [],
+								'innerHTML'   => '<p>secret</p>',
+							],
+						],
+					],
+					[
+						'blockName'   => 'gslider-blocks/flexi-content-item',
+						'attrs'       => [
+							'blockId'       => 'gslider-flexi-bad',
+							'blockStyle'    => '.gslider-flexi-bad{color:#444444}',
+							'isSlideHidden' => 'yes',
+						],
+						'innerBlocks' => [
+							[
+								'blockName'   => 'core/paragraph',
+								'attrs'       => [],
+								'innerBlocks' => [],
+								'innerHTML'   => '<p>secret bad</p>',
+							],
+						],
+					],
+				],
+			]
+		);
+
+		$slides = $flexi['slides'];
+		$this->assert_true( 3 === count( $slides ), 'flexi normalization keeps every stored slide' );
+		$this->assert_true( false === $slides[0]['isSlideHidden'], 'flexi slide without the flag defaults isSlideHidden to false' );
+		$this->assert_true( true === $slides[1]['isSlideHidden'], 'flexi hidden slide exposes isSlideHidden true' );
+		$this->assert_true( true === $slides[2]['isSlideHidden'], 'flexi isSlideHidden is cast to boolean' );
+		$this->assert_true( '' === $slides[1]['innerHtml'] && '' === $slides[1]['css'] && [] === $slides[1]['innerBlocks'], 'flexi hidden slide exposes no HTML, CSS, or inner blocks' );
+		$this->assert_true( '' === $slides[2]['innerHtml'] && '' === $slides[2]['css'] && [] === $slides[2]['innerBlocks'], 'flexi cast-hidden slide exposes no content' );
+		$this->assert_true( false !== strpos( $slides[0]['css'], '.gslider-flexi-visible{color:#111111}' ) && false === strpos( $slides[0]['css'], 'nested-hidden' ), 'flexi visible slide keeps its own CSS without nested hidden CSS' );
+		$this->assert_true( [] === $slides[0]['innerBlocks'][0]['innerBlocks'] && '' === ( $slides[0]['innerBlocks'][0]['innerHTML'] ?? '' ), 'flexi normalization redacts hidden descendants inside visible slides' );
+	}
+
+	/**
+	 * Test 11: Post Carousel Normalization.
 	 *
 	 * @return void
 	 */
@@ -1274,7 +1362,7 @@ class BlockParserTest {
 	}
 
 	/**
-	 * Test 11: Host post propagation and global post/postdata restoration across REST Post Carousel queries.
+	 * Test 12: Host post propagation and global post/postdata restoration across REST Post Carousel queries.
 	 *
 	 * @return void
 	 */
@@ -1411,7 +1499,7 @@ class BlockParserTest {
 	}
 
 	/**
-	 * Test 12: Reusable block (synced pattern) expansion is gated by status, password, and capability.
+	 * Test 13: Reusable block (synced pattern) expansion is gated by status, password, and capability.
 	 *
 	 * @return void
 	 */

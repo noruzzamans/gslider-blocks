@@ -13,6 +13,7 @@
  * 7. LCP image optimization (WP_HTML_Tag_Processor) prioritizes only the first real slide image,
  *    skips testimonial rating icons, cannot be abused via attribute values (XSS), and can be disabled.
  * 8. reset_styles() resets collected styles, printed IDs, and optimization state.
+ * 9. Drafted Flexi slides render nothing and collect no styles.
  *
  * @package GSlider\Tests\Classes
  */
@@ -59,6 +60,7 @@ class StyleGeneratorTest {
 		$this->test_rest_request_exclusion();
 		$this->test_json_accept_ajax_keeps_styles();
 		$this->test_headless_render_keeps_styles_in_rest();
+		$this->test_hidden_flexi_slide_render_exclusion();
 		$this->test_lcp_image_optimization();
 		$this->test_lcp_preserves_existing_fetchpriority_and_decoding();
 		$this->test_lcp_xss_payload_creates_no_attribute();
@@ -127,6 +129,14 @@ class StyleGeneratorTest {
 		$generator = StyleGenerator::getInstance();
 		$generator->register();
 
+		$has_pre_filter = false;
+		foreach ( $wp_filters['pre_render_block'] ?? [] as $filter ) {
+			if ( is_array( $filter['callback'] ) && $filter['callback'][0] instanceof StyleGenerator && 'render_hidden_flexi_item' === $filter['callback'][1] ) {
+				$has_pre_filter = true;
+				break;
+			}
+		}
+
 		// Check render_block filter.
 		$has_filter = false;
 		if ( ! empty( $wp_filters['render_block'] ) ) {
@@ -137,8 +147,8 @@ class StyleGeneratorTest {
 				}
 			}
 		}
-		if ( ! $has_filter ) {
-			fwrite( STDERR, "FAIL: StyleGenerator does not hook collect_and_render_dynamic_styles into render_block\n" );
+		if ( ! $has_pre_filter || ! $has_filter ) {
+			fwrite( STDERR, "FAIL: StyleGenerator does not hook the expected pre_render_block and render_block callbacks\n" );
 			exit( 1 );
 		}
 		echo "OK: StyleGenerator hooks into render_block filter\n";
@@ -618,6 +628,52 @@ class StyleGeneratorTest {
 		echo "OK: Headless scope is restored after rendering\n";
 
 		$is_rest_mock = false;
+	}
+
+	/**
+	 * Verify a drafted Flexi slide renders nothing and collects no styles.
+	 *
+	 * @return void
+	 */
+	public function test_hidden_flexi_slide_render_exclusion(): void {
+		global $is_rest_mock;
+		$is_rest_mock = false;
+
+		StyleGenerator::reset_styles();
+		$generator = StyleGenerator::getInstance();
+		$block     = [
+			'blockName' => 'gslider-blocks/flexi-content-item',
+			'attrs'     => [
+				'blockId'       => 'gslider-hidden-flexi-slide',
+				'blockStyle'    => '.gslider-hidden-flexi-slide { background: #123456; }',
+				'isSlideHidden' => true,
+			],
+		];
+
+		$pre_render = $generator->render_hidden_flexi_item( null, $block );
+		$visible = $block;
+		$visible['attrs']['isSlideHidden'] = false;
+		if ( '' !== $pre_render || null !== $generator->render_hidden_flexi_item( null, $visible ) ) {
+			fwrite( STDERR, "FAIL: pre_render_block did not distinguish hidden and visible Flexi slides\n" );
+			exit( 1 );
+		}
+
+		$output = $generator->collect_and_render_dynamic_styles( '<div>Draft</div>', $block );
+		if ( '' !== $output ) {
+			fwrite( STDERR, "FAIL: Hidden Flexi slide leaked rendered content: $output\n" );
+			exit( 1 );
+		}
+		if ( [] !== StyleGenerator::get_collected_styles() ) {
+			fwrite( STDERR, "FAIL: Hidden Flexi slide collected styles before returning empty content\n" );
+			exit( 1 );
+		}
+
+		$output = $generator->collect_and_render_dynamic_styles( '<div>Visible</div>', $visible );
+		if ( false === strpos( $output, '<style id="gslider-style-gslider-hidden-flexi-slide">' ) ) {
+			fwrite( STDERR, "FAIL: Unhidden Flexi slide lost its style tag\n" );
+			exit( 1 );
+		}
+		echo "OK: Hidden Flexi slides render nothing and collect no styles\n";
 	}
 
 	/**

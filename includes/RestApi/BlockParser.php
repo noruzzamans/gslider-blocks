@@ -828,19 +828,31 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 
 				$inner_name  = $inner_block['blockName'] ?? '';
 				$inner_attrs = isset( $inner_block['attrs'] ) && is_array( $inner_block['attrs'] ) ? $inner_block['attrs'] : [];
-				$slide_id    = isset( $inner_attrs['blockId'] ) ? sanitize_key( $inner_attrs['blockId'] ) : ( 'slide-' . ( $index + 1 ) );
+				$slide_id      = isset( $inner_attrs['blockId'] ) ? sanitize_key( $inner_attrs['blockId'] ) : ( 'slide-' . ( $index + 1 ) );
+				$is_hidden     = self::base_flag( $inner_attrs, 'isSlideHidden', false );
 
-				// Render through StyleGenerator so the slide keeps its scoped <style> tags in REST output.
-				$inner_html = class_exists( StyleGenerator::class )
-					? StyleGenerator::render_block_with_styles( $inner_block )
-					: render_block( $inner_block );
+				if ( $is_hidden ) {
+					$inner_html = '';
+					$slide_css  = '';
+					$inner_blocks = [];
+				} else {
+					$render_block = $inner_block;
+					$render_block['innerBlocks'] = self::redact_hidden_flexi_items( $inner_block['innerBlocks'] ?? [] );
+					// Render through StyleGenerator so the slide keeps its scoped <style> tags in REST output.
+					$inner_html = class_exists( StyleGenerator::class )
+						? StyleGenerator::render_block_with_styles( $render_block )
+						: render_block( $render_block );
+					$slide_css    = self::collect_inner_block_styles( $render_block );
+					$inner_blocks = $render_block['innerBlocks'];
+				}
 
 				$slides[] = [
-					'id'          => $slide_id,
-					'blockName'   => $inner_name,
-					'innerHtml'   => $inner_html,
-					'css'         => self::collect_inner_block_styles( $inner_block ),
-					'innerBlocks' => $inner_block['innerBlocks'] ?? [],
+					'id'            => $slide_id,
+					'blockName'     => $inner_name,
+					'isSlideHidden' => $is_hidden,
+					'innerHtml'     => $inner_html,
+					'css'           => $slide_css,
+					'innerBlocks'   => $inner_blocks,
 				];
 			}
 
@@ -1064,6 +1076,44 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			}
 
 			return $normalized;
+		}
+
+		/**
+		 * Recursively empties hidden Flexi items inside a visible slide.
+		 *
+		 * The hidden item keeps its blockName and attrs so the stored shape
+		 * stays recognizable, but its own HTML and children are removed.
+		 *
+		 * @since 1.2.3
+		 *
+		 * @param array $blocks Parsed blocks to sanitize.
+		 * @return array Blocks with hidden Flexi items redacted.
+		 */
+		private static function redact_hidden_flexi_items( array $blocks ): array {
+			foreach ( $blocks as &$block ) {
+				if ( ! is_array( $block ) ) {
+					continue;
+				}
+
+				$attrs = isset( $block['attrs'] ) && is_array( $block['attrs'] ) ? $block['attrs'] : [];
+				if (
+					'gslider-blocks/flexi-content-item' === ( $block['blockName'] ?? '' ) &&
+					self::base_flag( $attrs, 'isSlideHidden', false )
+				) {
+					$block['innerHTML']          = '';
+					$block['innerContent']       = [];
+					$block['innerBlocks']        = [];
+					$block['attrs']['blockStyle'] = '';
+					continue;
+				}
+
+				if ( ! empty( $block['innerBlocks'] ) && is_array( $block['innerBlocks'] ) ) {
+					$block['innerBlocks'] = self::redact_hidden_flexi_items( $block['innerBlocks'] );
+				}
+			}
+			unset( $block );
+
+			return $blocks;
 		}
 
 		/**
