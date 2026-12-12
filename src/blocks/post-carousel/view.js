@@ -10,6 +10,7 @@ import {
 } from '@Utils/animation-utils';
 import createFittedSwiper from './fitColumns';
 import { ARROW_OFFSET_PROPERTY, watchArrowOffset } from './arrowPosition';
+import initPlayPause from './playPause';
 
 document.addEventListener( 'DOMContentLoaded', () => {
 	/**
@@ -217,6 +218,8 @@ document.addEventListener( 'DOMContentLoaded', () => {
 					arrow.style.transition = '';
 				} );
 			} );
+
+			initPlayPause( sliderContainer );
 
 			// Initialize animations (stagger BEFORE entrance so delays stack)
 			applyStaggerDelays( sliderContainer );

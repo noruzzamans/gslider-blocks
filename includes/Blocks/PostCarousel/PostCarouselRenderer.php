@@ -204,6 +204,9 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
             ?>
 <div <?php echo $wrapper_attributes; ?>>
     <div class="<?php echo esc_attr( $main_swiper_class ); ?>" role="region" aria-label="<?php echo esc_attr( $main_aria_label ); ?>">
+        <?php if ( ! empty( $context['show_play_pause'] ) ) : ?>
+            <?php echo NavigationBuilder::render_play_pause(); ?>
+        <?php endif; ?>
         <?php if ( ! $is_marquee && ! empty( $context['show_autoplay_progress'] ) && 'top' === $context['autoplay_progress_position'] ) : ?>
             <div class="gslider-autoplay-progress position-top" aria-hidden="true"><span class="gslider-autoplay-progress-fill"></span></div>
         <?php endif; ?>
@@ -1242,6 +1245,9 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
             $marquee_speed              = isset( $attributes['marqueeSpeed'] ) ? max( 500, min( 30000, intval( $attributes['marqueeSpeed'] ) ) ) : 6000;
             $marquee_pause_on_hover     = ! isset( $attributes['marqueePauseOnHover'] ) || ! empty( $attributes['marqueePauseOnHover'] );
             $show_autoplay_progress     = ! empty( $attributes['showAutoplayProgress'] );
+            // Moving content must be pausable (WCAG 2.2.2). The option defaults to on, and Gutenberg omits defaults.
+            $show_play_pause            = ( 'marquee' === $carousel_mode || ! empty( $attributes['autoplay'] ) )
+                && ( ! isset( $attributes['showPlayPause'] ) || ! empty( $attributes['showPlayPause'] ) );
             $raw_progress_pos           = isset( $attributes['autoplayProgressPosition'] ) ? sanitize_key( (string) $attributes['autoplayProgressPosition'] ) : 'top';
             $autoplay_progress_position = in_array( $raw_progress_pos, array( 'top', 'bottom' ), true ) ? $raw_progress_pos : 'top';
             $autoplay_progress_color    = self::sanitize_color_value( $attributes['autoplayProgressColor'] ?? null, '#007cba' );
@@ -1338,6 +1344,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                 'marquee_speed'                          => $marquee_speed,
                 'marquee_pause_on_hover'                 => $marquee_pause_on_hover,
                 'show_autoplay_progress'                 => $show_autoplay_progress,
+                'show_play_pause'                        => $show_play_pause,
                 'autoplay_progress_position'             => $autoplay_progress_position,
                 'autoplay_progress_color'                => $autoplay_progress_color,
                 'autoplay_progress_height'               => $autoplay_progress_height,

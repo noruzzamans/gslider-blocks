@@ -159,6 +159,7 @@ export default function Edit( {
 		carouselPerColumnGap,
 		speed,
 		autoplay,
+		showPlayPause,
 		autoplayDelay,
 		infiniteLoop,
 		allowTouchMove,
@@ -385,6 +386,12 @@ export default function Edit( {
 		activeCarouselMode !== 'marquee' &&
 		! isMobileOnlyDesktop &&
 		Boolean( showPagination?.[ deviceType ] );
+	// The front end shows a play/pause button whenever the carousel moves on its own.
+	const showsPlayPause =
+		( Boolean( autoplay ) || activeCarouselMode === 'marquee' ) &&
+		showPlayPause !== false &&
+		! isMobileOnlyDesktop;
+
 	const canShowAutoplayProgress =
 		Boolean( showAutoplayProgress ) &&
 		activeCarouselMode !== 'marquee' &&
@@ -1177,6 +1184,33 @@ export default function Edit( {
 						}
 						key={ posts.map( ( p ) => p.id ).join( '-' ) }
 					>
+						{ showsPlayPause && (
+							<span
+								className="gslider-play-pause is-preview"
+								aria-hidden="true"
+							>
+								<svg
+									className="gslider-play-pause-icon is-pause"
+									viewBox="0 0 24 24"
+									focusable="false"
+								>
+									<rect
+										x="6"
+										y="5"
+										width="4"
+										height="14"
+										rx="1"
+									/>
+									<rect
+										x="14"
+										y="5"
+										width="4"
+										height="14"
+										rx="1"
+									/>
+								</svg>
+							</span>
+						) }
 						{ canShowAutoplayProgress &&
 							( autoplayProgressPosition === 'top' ||
 								! autoplayProgressPosition ) && (
