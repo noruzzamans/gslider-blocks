@@ -16,7 +16,8 @@
     "spotlight-center",
     "minimal-typo",
     "changelog-timeline",
-    "marquee-row"
+    "marquee-row",
+    "split-hero"
   ],
   "allowedEffects": {
     "carouselEffect": [

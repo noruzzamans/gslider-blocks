@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-12T13:35:57+00:00\n"
+"POT-Creation-Date: 2026-12-12T13:39:35+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -3681,6 +3681,14 @@ msgstr ""
 
 #: src/blocks/post-carousel/presets/presetOverlayGrid.js:224
 msgid "A front page that turns: pages of one large and four small photo tiles with the text over a dark scrim. Small tiles show the title and date."
+msgstr ""
+
+#: src/blocks/post-carousel/presets/presetSplitHero.js:212
+msgid "Split Hero"
+msgstr ""
+
+#: src/blocks/post-carousel/presets/presetSplitHero.js:213
+msgid "One large story at a time: the image on one half and a big headline with the excerpt on the other. On phones the image sits above the text."
 msgstr ""
 
 #: src/blocks/post-carousel/presets/presetSpotlightCenter.js:232
