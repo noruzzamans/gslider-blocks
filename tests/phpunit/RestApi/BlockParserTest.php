@@ -1228,7 +1228,7 @@ class BlockParserTest {
 
 		$unknown_effect = $this->normalize(
 			[
-				'carouselEffect'    => 'cube',
+				'carouselEffect'    => 'creative',
 				'carouselPerColumn' => $one_column,
 			],
 			'gslider-blocks/post-carousel'

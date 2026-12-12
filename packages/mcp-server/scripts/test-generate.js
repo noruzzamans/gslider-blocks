@@ -692,9 +692,9 @@ await rejects(
 await rejects(
 	{
 		blockSlug: 'post-carousel',
-		layout: { effect: 'cube' },
+		layout: { effect: 'creative' },
 	},
-	'cube'
+	'creative'
 );
 await rejects(
 	{
@@ -778,12 +778,12 @@ const postBadEffect = await handleValidateBlock( {
 	blockSlug: 'post-carousel',
 	attributes: {
 		blockId: 'gslider-post-carousel-abcd1234',
-		carouselEffect: 'cube',
+		carouselEffect: 'creative',
 	},
 } );
-if ( ! postBadEffect.content[ 0 ].text.includes( 'cube' ) ) {
+if ( ! postBadEffect.content[ 0 ].text.includes( 'creative' ) ) {
 	fail(
-		`post-carousel validate did not report cube effect: ${ postBadEffect.content[ 0 ].text }`
+		`post-carousel validate did not report the unknown effect: ${ postBadEffect.content[ 0 ].text }`
 	);
 }
 

@@ -24,7 +24,10 @@
     "carouselEffect": [
       "slide",
       "coverflow",
-      "fade"
+      "fade",
+      "cube",
+      "flip",
+      "cards"
     ]
   },
   "totalAttributes": 967,
@@ -52,7 +55,10 @@
     "carouselEffect": [
       "slide",
       "coverflow",
-      "fade"
+      "fade",
+      "cube",
+      "flip",
+      "cards"
     ],
     "carouselMode": [
       "carousel",
