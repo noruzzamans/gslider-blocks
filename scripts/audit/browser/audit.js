@@ -39,7 +39,8 @@
 			next: '.swiper-button-next',
 			bullet: '.swiper-pagination-bullet',
 			// Text inside these sits on a photo, so its contrast cannot be computed.
-			photoSurface: '.is-layout-overlay, .is-layout-hero',
+			photoSurface:
+				'.is-layout-overlay, .is-layout-hero, .is-layout-grid',
 			body: '.gslider-post-carousel-body',
 		},
 	};

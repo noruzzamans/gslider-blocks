@@ -27,6 +27,7 @@ import generatePostCarouselStyle from './styling';
 import { normalizeContentOrder } from './content-order';
 import blockAttributes from './attributes';
 import createFittedSwiper from './fitColumns';
+import GridSwiperWrapper from './gridPages';
 import { resolveCarouselEffect, effectSettings } from './carouselEffect';
 import {
 	ARROW_OFFSET_PROPERTY,
@@ -363,11 +364,16 @@ export default function Edit( {
 	const safeHeroAlign = allowedHeroAlignments.includes( heroContentAlignment )
 		? heroContentAlignment
 		: 'bottom-left';
-	const isSpotlightActive = Boolean( enableSpotlight );
+	// An Overlay Grid slide is a page of up to five posts; carousel mode,
+	// columns and spotlight do not apply to it (PostCarouselRenderer).
+	const isGridLayout = activeLayoutMode === 'grid';
+	const isSpotlightActive = ! isGridLayout && Boolean( enableSpotlight );
 	const isEqualHeight = equalHeight ?? true;
 	const isCardClickable = Boolean( enableCardClickableLink );
 
-	const activeCarouselMode = carouselMode || 'carousel';
+	const activeCarouselMode = isGridLayout
+		? 'carousel'
+		: carouselMode || 'carousel';
 	const activeCarouselEffect = resolveCarouselEffect( attributes );
 	const isMobileOnlyDesktop =
 		activeCarouselMode === 'mobile-only' && deviceType === 'Desktop';
@@ -648,16 +654,22 @@ export default function Edit( {
 				...( isSpotlightActive ? { centeredSlides: true } : {} ),
 				breakpoints: {
 					0: {
-						slidesPerView: carouselPerColumn?.[ deviceType ] || 1,
+						slidesPerView: isGridLayout
+							? 1
+							: carouselPerColumn?.[ deviceType ] || 1,
 						spaceBetween: carouselPerColumnGap?.[ deviceType ] ?? 0,
 					},
 					768: {
-						slidesPerView: carouselPerColumn?.[ deviceType ] || 2,
+						slidesPerView: isGridLayout
+							? 1
+							: carouselPerColumn?.[ deviceType ] || 2,
 						spaceBetween:
 							carouselPerColumnGap?.[ deviceType ] ?? 20,
 					},
 					1025: {
-						slidesPerView: carouselPerColumn?.[ deviceType ] || 3,
+						slidesPerView: isGridLayout
+							? 1
+							: carouselPerColumn?.[ deviceType ] || 3,
 						spaceBetween:
 							carouselPerColumnGap?.[ deviceType ] ?? 20,
 					},
@@ -935,6 +947,7 @@ export default function Edit( {
 		newsroomQueuePosition,
 		posts,
 		activeCarouselEffect,
+		isGridLayout,
 		carouselPerColumn,
 		carouselPerColumnGap,
 		infiniteLoop,
@@ -1172,7 +1185,7 @@ export default function Edit( {
 									/>
 								</div>
 							) }
-						<div className="swiper-wrapper">
+						<GridSwiperWrapper isGridLayout={ isGridLayout }>
 							{ posts.map( ( post ) => {
 								const postTitleText =
 									decodeHtmlEntities(
@@ -1412,7 +1425,11 @@ export default function Edit( {
 
 								return (
 									<div
-										className="swiper-slide"
+										className={
+											isGridLayout
+												? 'gslider-post-grid-item'
+												: 'swiper-slide'
+										}
 										key={ post.id }
 									>
 										<div className="gslider-post-carousel-content-wrapper">
@@ -2203,7 +2220,7 @@ export default function Edit( {
 									</div>
 								);
 							} ) }
-						</div>
+						</GridSwiperWrapper>
 
 						{ canShowAutoplayProgress &&
 							autoplayProgressPosition === 'bottom' && (

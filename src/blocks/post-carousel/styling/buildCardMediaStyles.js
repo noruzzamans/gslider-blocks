@@ -13,10 +13,12 @@ import {
  * background (`position: absolute; inset: 0`) inside the card.
  *
  * @param {string} postLayoutMode Active post layout archetype slug.
- * @return {boolean} True for `overlay` and `hero` layouts.
+ * @return {boolean} True for `overlay`, `hero` and `grid` layouts.
  */
 const isFullBleedImageLayout = ( postLayoutMode ) =>
-	postLayoutMode === 'overlay' || postLayoutMode === 'hero';
+	postLayoutMode === 'overlay' ||
+	postLayoutMode === 'hero' ||
+	postLayoutMode === 'grid';
 
 /**
  * Build image wrapper positioning rules for image hover pseudo-element effects
@@ -140,6 +142,7 @@ export const buildCardDesktop = ( attributes ) => {
 		timelineStemThickness = 2,
 		timelineDotSize = 16,
 		timelineDotColor = '#007cba',
+		gridTileGap,
 		postCardMarginDesktopCssStyle,
 		postCardPaddingDesktopCssStyle,
 		postCardBorder,
@@ -160,6 +163,20 @@ export const buildCardDesktop = ( attributes ) => {
 
 	const isEqualHeight = equalHeight ?? true;
 	const isHorizontalLayout = postLayoutMode === 'horizontal';
+	/**
+	 * Overlay Grid tile gap of one device, clamped to 0–48px.
+	 *
+	 * @param {string} device   Desktop, Tablet or Mobile.
+	 * @param {number} fallback Gap when none is stored.
+	 * @return {number} Gap in pixels.
+	 */
+	const gridGap = ( device, fallback ) => {
+		const value = parseInt( gridTileGap?.[ device ], 10 );
+		return Math.min(
+			48,
+			Math.max( 0, Number.isNaN( value ) ? fallback : value )
+		);
+	};
 	const safeMediaWidth = Math.min(
 		60,
 		Math.max( 30, parseInt( horizontalMediaWidth, 10 ) || 45 )
@@ -248,6 +265,9 @@ export const buildCardDesktop = ( attributes ) => {
             --gslider-timeline-stem-thickness: ${ safeStemThickness }px;
             --gslider-timeline-dot-size: ${ safeDotSize }px;
             --gslider-timeline-dot-color: ${ safeDotColor };
+            --gslider-grid-gap-desktop: ${ gridGap( 'Desktop', 16 ) }px;
+            --gslider-grid-gap-tablet: ${ gridGap( 'Tablet', 12 ) }px;
+            --gslider-grid-gap-mobile: ${ gridGap( 'Mobile', 10 ) }px;
         }
 
         .${ blockId } .gslider-post-carousel-card {

@@ -425,6 +425,14 @@ var layoutAttributes = {
     type: "string",
     default: "above"
   },
+  gridTileGap: {
+    type: "object",
+    default: {
+      Desktop: 16,
+      Tablet: 12,
+      Mobile: 10
+    }
+  },
   layoutHeight: {
     type: "object",
     default: {
@@ -6181,7 +6189,7 @@ var buildContentWrapperStyles = (attributes2, device) => {
 };
 
 // ../../src/blocks/post-carousel/styling/buildCardMediaStyles.js
-var isFullBleedImageLayout = (postLayoutMode) => postLayoutMode === "overlay" || postLayoutMode === "hero";
+var isFullBleedImageLayout = (postLayoutMode) => postLayoutMode === "overlay" || postLayoutMode === "hero" || postLayoutMode === "grid";
 var getHoverEffectImageWrapperRule = (blockId, postLayoutMode, withOverflowHidden) => {
   const declarations = [];
   if (!isFullBleedImageLayout(postLayoutMode)) {
@@ -6271,6 +6279,7 @@ var buildCardDesktop = (attributes2) => {
     timelineStemThickness = 2,
     timelineDotSize = 16,
     timelineDotColor = "#007cba",
+    gridTileGap,
     postCardMarginDesktopCssStyle,
     postCardPaddingDesktopCssStyle,
     postCardBorder,
@@ -6290,6 +6299,13 @@ var buildCardDesktop = (attributes2) => {
   } = attributes2;
   const isEqualHeight = equalHeight ?? true;
   const isHorizontalLayout = postLayoutMode === "horizontal";
+  const gridGap = (device, fallback) => {
+    const value = parseInt(gridTileGap?.[device], 10);
+    return Math.min(
+      48,
+      Math.max(0, Number.isNaN(value) ? fallback : value)
+    );
+  };
   const safeMediaWidth = Math.min(
     60,
     Math.max(30, parseInt(horizontalMediaWidth, 10) || 45)
@@ -6372,6 +6388,9 @@ var buildCardDesktop = (attributes2) => {
             --gslider-timeline-stem-thickness: ${safeStemThickness}px;
             --gslider-timeline-dot-size: ${safeDotSize}px;
             --gslider-timeline-dot-color: ${safeDotColor};
+            --gslider-grid-gap-desktop: ${gridGap("Desktop", 16)}px;
+            --gslider-grid-gap-tablet: ${gridGap("Tablet", 12)}px;
+            --gslider-grid-gap-mobile: ${gridGap("Mobile", 10)}px;
         }
 
         .${blockId} .gslider-post-carousel-card {

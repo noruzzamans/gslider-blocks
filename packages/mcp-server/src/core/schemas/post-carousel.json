@@ -14,7 +14,8 @@
     "minimal-typo",
     "spotlight-center",
     "newsroom-stage",
-    "changelog-timeline"
+    "changelog-timeline",
+    "overlay-grid"
   ],
   "allowedEffects": {
     "carouselEffect": [
@@ -23,7 +24,7 @@
       "fade"
     ]
   },
-  "totalAttributes": 965,
+  "totalAttributes": 966,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WP_Query",
@@ -180,7 +181,8 @@
       "hero",
       "minimal",
       "newsroom",
-      "timeline"
+      "timeline",
+      "grid"
     ],
     "postTaxonomyDisplay": [
       "category",
@@ -391,6 +393,14 @@
     "timelineDatePosition": {
       "type": "string",
       "default": "above"
+    },
+    "gridTileGap": {
+      "type": "object",
+      "default": {
+        "Desktop": 16,
+        "Tablet": 12,
+        "Mobile": 10
+      }
     },
     "layoutHeight": {
       "type": "object",

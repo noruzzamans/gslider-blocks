@@ -559,6 +559,16 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 		public static function extract_swiper_config( array $attrs, string $block_name = '' ): array {
 			$attrs = self::merge_swiper_defaults( $block_name, $attrs );
 
+			// A Post Carousel Overlay Grid slide is a page of up to five posts, as on the front end.
+			if ( 'gslider-blocks/post-carousel' === $block_name && 'grid' === ( $attrs['postLayoutMode'] ?? '' ) ) {
+				$attrs['carouselPerColumn'] = [
+					'Desktop' => 1,
+					'Tablet'  => 1,
+					'Mobile'  => 1,
+				];
+				$attrs['enableSpotlight']   = false;
+			}
+
 			$uses_slider_type = in_array(
 				$block_name,
 				[ 'gslider-blocks/base', 'gslider-blocks/testimonial', 'gslider-blocks/flexi-content' ],

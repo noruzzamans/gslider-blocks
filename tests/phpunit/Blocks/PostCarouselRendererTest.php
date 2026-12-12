@@ -17,6 +17,7 @@
  * 12. The fade effect is kept only where one post shows at a time, and an unknown effect falls back to slide.
  * 13. Hand-picked posts (`includePosts`) replace the filters, keep their order, honour "Exclude Current Post" and reject bad IDs.
  * 14. Every custom field comparison operator, including `<` and `<=`, reaches the meta query.
+ * 15. The Overlay Grid layout groups posts into pages of five, lays out short last pages, shows one page per view and keeps one schema item per post.
  *
  * @package GSlider\Tests\Blocks
  */
@@ -982,6 +983,7 @@ class PostCarouselRendererTest {
 		$this->test_fade_effect_resolution_and_swiper_settings();
 		$this->test_hand_picked_posts_query();
 		$this->test_meta_compare_operators_reach_query();
+		$this->test_overlay_grid_layout();
 
 		echo "\nAll PostCarouselRenderer unit tests passed successfully!\n";
 	}
@@ -2370,6 +2372,126 @@ class PostCarouselRendererTest {
 		foreach ( array( '&lt;', '<script>', 'REGEXP', array( '<' ) ) as $invalid ) {
 			$this->assert_same( '=', PostCarouselRenderer::parse_query_options( array( 'metaCompare' => $invalid ) )['meta_compare'], 'Operator ' . wp_json_encode( $invalid ) . ' falls back to =' );
 		}
+	}
+
+	/**
+	 * Test 19: Overlay Grid pages, their size classes, one page per view, and the settings the layout ignores.
+	 *
+	 * @return void
+	 */
+	public function test_overlay_grid_layout(): void {
+		$read_settings = static function ( string $html ): array {
+			preg_match( '/data-swiper-settings="([^"]+)"/', $html, $match );
+			$settings = json_decode( html_entity_decode( $match[1] ?? '', ENT_QUOTES, 'UTF-8' ), true );
+			return is_array( $settings ) ? $settings : array();
+		};
+		$seed = function ( int $count ): void {
+			$this->reset_state();
+			$posts = array();
+			for ( $i = 1; $i <= $count; $i++ ) {
+				$post               = new WP_Post();
+				$post->ID           = 400 + $i;
+				$post->post_title   = 'Grid post ' . $i;
+				$post->post_content = 'Body ' . $i;
+				$posts[]            = $post;
+			}
+			$GLOBALS['gslider_test_render_posts'] = $posts;
+		};
+
+		// Twelve posts: pages of 5, 5 and 2, every post rendered once.
+		$seed( 12 );
+		$html = PostCarouselRenderer::render(
+			array(
+				'blockId'        => 'gslider-test-grid',
+				'postLayoutMode' => 'grid',
+				'postsPerPage'   => array( 'Desktop' => 12 ),
+			)
+		);
+		$this->assert_true( false !== strpos( $html, 'is-layout-grid' ), 'Grid render carries the is-layout-grid wrapper class' );
+		$this->assert_same( 3, substr_count( $html, 'class="swiper-slide gslider-post-grid-page' ), 'Twelve posts make three grid pages' );
+		$this->assert_same( 2, substr_count( $html, 'has-5-posts' ), 'The first two pages hold five posts' );
+		$this->assert_same( 1, substr_count( $html, 'has-2-posts' ), 'The last page holds the remaining two posts' );
+		$this->assert_same( 12, substr_count( $html, 'class="gslider-post-grid-item"' ), 'Every post is one grid tile' );
+		$this->assert_same( 12, substr_count( $html, '<article class="gslider-post-carousel-card' ), 'Every post is rendered once' );
+		$this->assert_same( 0, substr_count( $html, '<div class="swiper-slide">' ), 'No card is rendered as a slide of its own' );
+
+		$settings = $read_settings( $html );
+		foreach ( array( 0, 768, 1025 ) as $breakpoint ) {
+			$this->assert_same( 1, $settings['breakpoints'][ $breakpoint ]['slidesPerView'] ?? null, "Grid shows one page per view at the {$breakpoint}px breakpoint" );
+		}
+
+		// Short last pages, one to four posts.
+		foreach ( array( 1, 2, 3, 4 ) as $count ) {
+			$seed( $count );
+			$short = PostCarouselRenderer::render(
+				array(
+					'blockId'        => 'gslider-test-grid-' . $count,
+					'postLayoutMode' => 'grid',
+				)
+			);
+			$this->assert_same( 1, substr_count( $short, "has-{$count}-posts" ), "{$count} post(s) make one page marked has-{$count}-posts" );
+		}
+
+		// Settings the layout ignores: marquee, desktop grid mode, spotlight and columns.
+		$seed( 6 );
+		$ignored = $read_settings(
+			PostCarouselRenderer::render(
+				array(
+					'blockId'           => 'gslider-test-grid-ignored',
+					'postLayoutMode'    => 'grid',
+					'carouselMode'      => 'marquee',
+					'enableSpotlight'   => true,
+					'carouselPerColumn' => array(
+						'Desktop' => 3,
+						'Tablet'  => 2,
+						'Mobile'  => 2,
+					),
+				)
+			)
+		);
+		$this->assert_true( empty( $ignored['freeMode'] ), 'Marquee mode does not apply to the grid' );
+		$this->assert_true( ! isset( $ignored['centeredSlides'] ), 'Spotlight does not apply to the grid' );
+		$this->assert_same( 1, $ignored['breakpoints'][1025]['slidesPerView'] ?? null, 'Columns do not apply to the grid' );
+		$seed( 6 );
+		$mobile_only = PostCarouselRenderer::render(
+			array(
+				'blockId'        => 'gslider-test-grid-mobile-only',
+				'postLayoutMode' => 'grid',
+				'carouselMode'   => 'mobile-only',
+			)
+		);
+		$this->assert_true( false !== strpos( $mobile_only, 'is-mode-carousel' ) && false === strpos( $mobile_only, 'is-mode-mobile-only' ), 'The desktop grid mode does not apply to the grid' );
+
+		// Fade runs for the grid, whatever the columns say.
+		$this->assert_same( 'fade', PostCarouselRenderer::resolve_carousel_effect( array( 'postLayoutMode' => 'grid', 'carouselEffect' => 'fade', 'carouselMode' => 'marquee' ) ), 'Fade is kept for the grid, which shows one page at a time' );
+		$this->assert_same( 'coverflow', PostCarouselRenderer::resolve_carousel_effect( array( 'postLayoutMode' => 'grid', 'carouselEffect' => 'coverflow' ) ), 'Other effects are kept for the grid' );
+
+		// JSON-LD keeps one item per post.
+		$seed( 7 );
+		$GLOBALS['is_admin_mock'] = false;
+		$GLOBALS['is_rest_mock']  = false;
+		$GLOBALS['is_feed_mock']  = false;
+		$schema_html              = PostCarouselRenderer::render(
+			array(
+				'blockId'        => 'gslider-test-grid-schema',
+				'postLayoutMode' => 'grid',
+				'postsPerPage'   => array( 'Desktop' => 7 ),
+			)
+		);
+		preg_match( '/<script type="application\/ld\+json">([^<]+)<\/script>/', $schema_html, $schema_match );
+		$schema = json_decode( $schema_match[1] ?? '', true );
+		$this->assert_same( 7, count( $schema['itemListElement'] ?? array() ), 'Schema lists every post, not every page' );
+		$GLOBALS['is_admin_mock'] = true;
+
+		// An unknown layout still falls back to classic.
+		$seed( 2 );
+		$fallback = PostCarouselRenderer::render(
+			array(
+				'blockId'        => 'gslider-test-grid-unknown',
+				'postLayoutMode' => 'grids',
+			)
+		);
+		$this->assert_true( false !== strpos( $fallback, 'is-layout-classic' ) && false === strpos( $fallback, 'gslider-post-grid' ), 'An unknown layout renders the classic layout' );
 	}
 }
 

@@ -22,6 +22,9 @@ import presetNewsroomStage, {
 import presetChangelogTimeline, {
 	changelogTimelineStyles,
 } from './presets/presetChangelogTimeline';
+import presetOverlayGrid, {
+	overlayGridStyles,
+} from './presets/presetOverlayGrid';
 
 /**
  * Post Carousel Block — Preset Styles Data Object
@@ -37,6 +40,7 @@ export const presetStyles = {
 	'spotlight-center': spotlightCenterStyles,
 	'newsroom-stage': newsroomStageStyles,
 	'changelog-timeline': changelogTimelineStyles,
+	'overlay-grid': overlayGridStyles,
 };
 
 /**
@@ -53,6 +57,7 @@ export const POST_CAROUSEL_PRESETS = [
 	presetSpotlightCenter,
 	presetNewsroomStage,
 	presetChangelogTimeline,
+	presetOverlayGrid,
 ];
 
 export default POST_CAROUSEL_PRESETS;
