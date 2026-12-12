@@ -118,6 +118,14 @@ const layoutAttributes = {
 		type: 'string',
 		default: 'above',
 	},
+	gridTileGap: {
+		type: 'object',
+		default: {
+			Desktop: 16,
+			Tablet: 12,
+			Mobile: 10,
+		},
+	},
 	layoutHeight: {
 		type: 'object',
 		default: {

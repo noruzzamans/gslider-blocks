@@ -4,7 +4,7 @@
 > Type: **dynamic** (server-rendered via `render.php`, `save()` returns `null`)
 > Attributes: **964** (as extracted into the MCP schema)
 
-The Post Carousel shows posts (or any public post type) in a Swiper slider. The editor fetches posts through the WordPress core data store and the frontend renders them with `WP_Query` in PHP. The block ships 8 layout presets, 7 layout modes, 3 carousel modes, SEO schema, block transforms, a headless REST serializer and MCP server support.
+The Post Carousel shows posts (or any public post type) in a Swiper slider. The editor fetches posts through the WordPress core data store and the frontend renders them with `WP_Query` in PHP. The block ships 9 layout presets, 8 layout modes, 3 carousel modes, SEO schema, block transforms, a headless REST serializer and MCP server support.
 
 ---
 
@@ -26,14 +26,15 @@ The Post Carousel shows posts (or any public post type) in a Swiper slider. The 
 | `render.php` | Thin bootstrap → `PostCarouselRenderer::render()` |
 | `view.js` | Frontend Swiper init, newsroom thumbs sync, autoplay progress line, animations, reduced motion |
 | `fitColumns.js` | `createFittedSwiper()`: caps the column count by the container width and turns loop off where there are too few slides. Used by `view.js` and `edit.js` (see §4.1) |
+| `gridPages.js` | `GridSwiperWrapper` and `groupGridPages()`: group the editor's cards into Overlay Grid pages of five, like `PostCarouselRenderer::render_grid_pages()` |
 | `carouselEffect.js` | `resolveCarouselEffect()`: the transition effect the editor's Swiper runs with; fade only where one post shows at a time (see §4.2) |
 | `styling.js` + `styling/*` | Builds the `blockStyle` CSS string (Desktop + Tablet ≤1024px + Mobile ≤767px) |
 | `inspector.js` + `inspector/*` | Sidebar: General / Styles / Advanced tabs |
-| `preset.js` + `presets/*` | 8 presets (attribute override objects + selector metadata) |
+| `preset.js` + `presets/*` | 9 presets (attribute override objects + selector metadata) |
 | `content-order.js` | Default card element order + `normalizeContentOrder()` |
 | `transforms.js` | Transforms to/from `core/latest-posts` and from `core/query` |
 | `components/` | `SkeletonLoader`, `EmptyPostsState`, `NewsroomQueue` (editor only) |
-| `style.scss` + `styles/*` | Frontend styles per layout (`_card-base`, `_card-defaults`, `_card-classic`, `_card-overlay`, `_card-horizontal`, `_card-hero`, `_card-minimal`, `_spotlight`, `_card-newsroom`, `_card-timeline`) |
+| `style.scss` + `styles/*` | Frontend styles per layout (`_card-base`, `_card-defaults`, `_card-classic`, `_card-overlay`, `_card-horizontal`, `_card-hero`, `_card-minimal`, `_spotlight`, `_card-newsroom`, `_card-timeline`, `_card-grid`) |
 | `editor.scss` | Editor-only styles |
 | `icon.js` | Block icon |
 | `deprecated.js` | Empty list. The block is rendered in PHP, so only a renamed, removed or reshaped attribute of a released version needs an entry |
@@ -132,9 +133,9 @@ Output is Desktop rules + `@media (max-width:1024px)` Tablet + `@media (max-widt
 
 ## 3. Layout modes and presets
 
-### 3.1 `postLayoutMode` (7)
+### 3.1 `postLayoutMode` (8)
 
-`classic` · `overlay` · `horizontal` · `hero` · `minimal` · `newsroom` · `timeline`
+`classic` · `overlay` · `horizontal` · `hero` · `minimal` · `newsroom` · `timeline` · `grid`
 
 Mode-specific attributes:
 
@@ -145,13 +146,14 @@ Mode-specific attributes:
 | horizontal | `horizontalMediaWidth` (45), `horizontalMediaPosition` (`left` \| `right`) |
 | newsroom | `newsroomMainWidth` (65), `newsroomQueuePosition` (`right` \| `left`) |
 | timeline | `timelineStemColor`, `timelineStemThickness` (2), `timelineDotSize` (16), `timelineDotColor`, `timelineDatePosition` (`above` \| `below`). The rail shows the post date, so the meta row leaves the date out unless `dateFormat` is `relative` |
+| grid | `gridTileGap` (16 / 12 / 10 px). Each slide is a page of up to five posts: one large tile (two rows high) and four small ones. Pages carry `has-{n}-posts`, so a last page with one to four posts has no empty cells. Below a 680px wide slide (container query, so also in the content column) the large tile sits on top and the small tiles go two by two. Small tiles show the categories, title (three lines at most) and date only. Columns, marquee, the desktop grid mode and spotlight do not apply: the server and the editor show one page per view, and fade is always allowed. Tiles use the overlay surface and its scrim settings |
 | any (spotlight) | `enableSpotlight` (false), `spotlightScaleSide` (0.92), `spotlightOpacitySide` (0.65). Spotlight sets `centeredSlides` and allows fractional `slidesPerView` |
 
-**Switching the layout by hand.** Presets are designed for one of two surfaces: the card itself (`classic`, `horizontal`, `minimal`, `newsroom`, `timeline`) or the photo under a dark scrim (`overlay`, `hero`). The Card Layout select writes only `postLayoutMode` when the surface stays the same, so custom colours survive. When the change crosses surfaces it also applies the preset designed for the chosen layout, in the same edit, because the previous colours would be unreadable.
+**Switching the layout by hand.** Presets are designed for one of two surfaces: the card itself (`classic`, `horizontal`, `minimal`, `newsroom`, `timeline`) or the photo under a dark scrim (`overlay`, `hero`, `grid`). The Card Layout select writes only `postLayoutMode` when the surface stays the same, so custom colours survive. When the change crosses surfaces it also applies the preset designed for the chosen layout, in the same edit, because the previous colours would be unreadable.
 
 Card body DOM: `classic` and `minimal` keep the thumbnail where it sits in `contentOrder`. All other modes put the thumbnail first and every other element inside `.gslider-post-carousel-body`.
 
-### 3.2 Presets — `presetStyle` (8)
+### 3.2 Presets — `presetStyle` (9)
 
 | Value | Label | Layout mode | Description |
 | :--- | :--- | :--- | :--- |
@@ -163,8 +165,9 @@ Card body DOM: `classic` and `minimal` keep the thumbnail where it sits in `cont
 | `spotlight-center` | Centered Spotlight | overlay + spotlight | Active slide scaled up, neighbours dimmed |
 | `newsroom-stage` | Newsroom Stage | newsroom | Featured slider synced with a headline playlist (Swiper Thumbs) |
 | `changelog-timeline` | Changelog Timeline | timeline | Horizontal milestone rail with stems and date nodes |
+| `overlay-grid` | Overlay Grid | grid | Pages of one large and four small photo tiles, title and date over a dark scrim |
 
-Each preset file exports `{ value, label, description, ... }` and a `*Styles` attribute-override object. All eight objects carry the same set of keys, so applying one preset after another leaves nothing of the first behind. `presetStyles` (slug → overrides) is also consumed by the MCP schema extractor and by `scripts/audit/preview.js`.
+Each preset file exports `{ value, label, description, ... }` and a `*Styles` attribute-override object. All nine objects carry the same set of keys, so applying one preset after another leaves nothing of the first behind. `presetStyles` (slug → overrides) is also consumed by the MCP schema extractor and by `scripts/audit/preview.js`.
 
 ---
 

@@ -63,6 +63,7 @@ const GeneralTab = ( {
 			<LayoutModePanel
 				attributes={ attributes }
 				setAttributes={ setAttributes }
+				deviceType={ deviceType }
 				isOpen={ openPanel === 'layout-presets' }
 				onToggle={ () => onTogglePanel( 'layout-presets' ) }
 			/>

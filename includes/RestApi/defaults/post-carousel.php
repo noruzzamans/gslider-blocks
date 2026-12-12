@@ -60,6 +60,11 @@ return [
 	'timelineDotSize' => 16,
 	'timelineDotColor' => '#007cba',
 	'timelineDatePosition' => 'above',
+	'gridTileGap' => [
+		'Desktop' => 16,
+		'Tablet' => 12,
+		'Mobile' => 10,
+	],
 	'layoutHeight' => [
 		'Desktop' => '',
 		'Tablet' => '',

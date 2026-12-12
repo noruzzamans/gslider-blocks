@@ -37,6 +37,11 @@ export const canFade = ( attributes = {} ) => {
 	const { carouselMode, postLayoutMode, enableSpotlight, carouselPerColumn } =
 		attributes;
 
+	// The Overlay Grid always shows one page and ignores carousel mode and spotlight.
+	if ( postLayoutMode === 'grid' ) {
+		return true;
+	}
+
 	if (
 		[ 'marquee', 'mobile-only' ].includes( carouselMode ) ||
 		enableSpotlight

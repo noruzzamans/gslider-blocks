@@ -26,6 +26,12 @@ const FADE_NOTE = __(
 	'gslider-blocks'
 );
 
+/** Shown instead of the carousel mode and columns for the Overlay Grid. */
+const GRID_NOTE = __(
+	'Overlay Grid shows one page of up to five posts per slide, so the carousel mode and the number of columns do not apply.',
+	'gslider-blocks'
+);
+
 const CAROUSEL_MODE_OPTIONS = [
 	{ label: __( 'Standard Carousel', 'gslider-blocks' ), value: 'carousel' },
 	{
@@ -89,7 +95,8 @@ const CarouselSettingsPanel = ( {
 		carouselEffect,
 	} = attributes;
 
-	const activeMode = carouselMode || 'carousel';
+	const isGridLayout = attributes.postLayoutMode === 'grid';
+	const activeMode = isGridLayout ? 'carousel' : carouselMode || 'carousel';
 
 	return (
 		<PanelBody
@@ -97,14 +104,18 @@ const CarouselSettingsPanel = ( {
 			opened={ isOpen }
 			onToggle={ onToggle }
 		>
-			<SelectControls
-				label={ __( 'Carousel Mode', 'gslider-blocks' ) }
-				options={ CAROUSEL_MODE_OPTIONS }
-				value={ activeMode }
-				onChange={ ( value ) =>
-					setAttributes( { carouselMode: value } )
-				}
-			/>
+			{ isGridLayout ? (
+				<p className="components-base-control__help">{ GRID_NOTE }</p>
+			) : (
+				<SelectControls
+					label={ __( 'Carousel Mode', 'gslider-blocks' ) }
+					options={ CAROUSEL_MODE_OPTIONS }
+					value={ activeMode }
+					onChange={ ( value ) =>
+						setAttributes( { carouselMode: value } )
+					}
+				/>
+			) }
 
 			{ activeMode !== 'marquee' && (
 				<Select2Control
@@ -255,22 +266,31 @@ const CarouselSettingsPanel = ( {
 
 			{ activeMode === 'carousel' && (
 				<>
-					<ResponsiveRangeControl
-						min={ 1 }
-						max={ 12 }
-						label={ __( 'Number of Columns', 'gslider-blocks' ) }
-						rangeValue={ carouselPerColumn }
-						onChangeValue={ ( value ) =>
-							setAttributes( { carouselPerColumn: value } )
-						}
-						deviceType={ deviceType }
-						step={ attributes.enableSpotlight ? 0.1 : 1 }
-						resetFallbackValue={ '2' }
-						isRangeUnit={ false }
-					/>
-					<p className="components-base-control__help">
-						{ COLUMN_FIT_NOTE }
-					</p>
+					{ ! isGridLayout && (
+						<>
+							<ResponsiveRangeControl
+								min={ 1 }
+								max={ 12 }
+								label={ __(
+									'Number of Columns',
+									'gslider-blocks'
+								) }
+								rangeValue={ carouselPerColumn }
+								onChangeValue={ ( value ) =>
+									setAttributes( {
+										carouselPerColumn: value,
+									} )
+								}
+								deviceType={ deviceType }
+								step={ attributes.enableSpotlight ? 0.1 : 1 }
+								resetFallbackValue={ '2' }
+								isRangeUnit={ false }
+							/>
+							<p className="components-base-control__help">
+								{ COLUMN_FIT_NOTE }
+							</p>
+						</>
+					) }
 					<ResponsiveRangeControl
 						min={ 0 }
 						max={ 200 }

@@ -8,6 +8,7 @@ import SwitcherControl from '@Components/switcher-control';
 import GradientColorControl from '@Components/gradient-color-control';
 import ColorControl from '@Components/color-control';
 import InputControls from '@Components/input-control';
+import ResponsiveRangeControl from '@Components/responsive-range-control';
 import { POST_CAROUSEL_PRESETS } from '../../preset';
 import buildPresetUpdates from '../buildPresetUpdates';
 import useDerivedAttributes from '../useDerivedAttributes';
@@ -29,13 +30,17 @@ const LAYOUT_MODE_OPTIONS = [
 		label: __( 'Timeline Rail', 'gslider-blocks' ),
 		value: 'timeline',
 	},
+	{
+		label: __( 'Overlay Grid', 'gslider-blocks' ),
+		value: 'grid',
+	},
 ];
 
 /**
  * Layouts whose text sits on the photo under a dark scrim. Every other
  * layout puts it on the card surface.
  */
-const PHOTO_SURFACE_LAYOUTS = [ 'overlay', 'hero' ];
+const PHOTO_SURFACE_LAYOUTS = [ 'overlay', 'hero', 'grid' ];
 
 /**
  * The preset designed for each layout, applied when a layout change moves
@@ -49,6 +54,7 @@ const LAYOUT_PRESETS = {
 	minimal: 'minimal-typo',
 	newsroom: 'newsroom-stage',
 	timeline: 'changelog-timeline',
+	grid: 'overlay-grid',
 };
 
 const TIMELINE_DATE_POSITION_OPTIONS = [
@@ -117,9 +123,16 @@ const clampFloat = ( raw, min, max, fallback ) => {
  * @param {Function} props.setAttributes Block attribute setter callback.
  * @param {boolean}  props.isOpen        Whether panel is expanded.
  * @param {Function} props.onToggle      Panel toggle callback.
+ * @param {string}   props.deviceType    Active responsive viewport.
  * @return {Element} Layout & Presets inspector panel.
  */
-const LayoutModePanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
+const LayoutModePanel = ( {
+	attributes,
+	setAttributes,
+	isOpen,
+	onToggle,
+	deviceType = 'Desktop',
+} ) => {
 	const setDerivedAttributes = useDerivedAttributes(
 		attributes,
 		setAttributes
@@ -146,6 +159,7 @@ const LayoutModePanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
 		timelineDotSize = 16,
 		timelineDotColor = '#007cba',
 		timelineDatePosition = 'above',
+		gridTileGap,
 	} = attributes;
 
 	const [ isCustomScrim, setIsCustomScrim ] = useState( false );
@@ -531,7 +545,31 @@ const LayoutModePanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
 				</>
 			) }
 
-			{ postLayoutMode === 'overlay' && (
+			{ postLayoutMode === 'grid' && (
+				<>
+					<p className="components-base-control__help">
+						{ __(
+							'Each slide is a page of up to five posts: one large tile and four small ones. Narrow containers stack the large tile above the small ones.',
+							'gslider-blocks'
+						) }
+					</p>
+					<ResponsiveRangeControl
+						min={ 0 }
+						max={ 48 }
+						label={ __( 'Tile Gap (px)', 'gslider-blocks' ) }
+						rangeValue={ gridTileGap }
+						onChangeValue={ ( value ) =>
+							setAttributes( { gridTileGap: value } )
+						}
+						deviceType={ deviceType }
+						step={ 1 }
+						resetFallbackValue={ '16' }
+						isRangeUnit={ false }
+					/>
+				</>
+			) }
+
+			{ ( postLayoutMode === 'overlay' || postLayoutMode === 'grid' ) && (
 				<>
 					<GradientColorControl
 						label={ __(
@@ -775,8 +813,9 @@ const LayoutModePanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
 
 			{ ( ( postLayoutMode !== 'hero' &&
 				postLayoutMode !== 'newsroom' &&
-				postLayoutMode !== 'timeline' ) ||
-				enableSpotlight ) && (
+				postLayoutMode !== 'timeline' &&
+				postLayoutMode !== 'grid' ) ||
+				( enableSpotlight && postLayoutMode !== 'grid' ) ) && (
 				<ToggleControl
 					__nextHasNoMarginBottom
 					label={ __( 'Highlight Center Slide', 'gslider-blocks' ) }

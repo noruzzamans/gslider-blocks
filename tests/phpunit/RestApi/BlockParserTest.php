@@ -1213,6 +1213,19 @@ class BlockParserTest {
 		$this->assert_true( 'slide' === $fade_multi['swiperConfig']['effect'] && ! array_key_exists( 'fadeEffect', $fade_multi['swiperConfig'] ), 'post-carousel fade with three columns falls back to slide in swiperConfig' );
 		$this->assert_true( 'fade' === $fade_multi['attrs']['carouselEffect'], 'post-carousel attrs keep the stored effect' );
 
+		$grid = $this->normalize(
+			[
+				'postLayoutMode'    => 'grid',
+				'enableSpotlight'   => true,
+				'carouselPerColumn' => [ 'Desktop' => 3, 'Tablet' => 2, 'Mobile' => 1 ],
+			],
+			'gslider-blocks/post-carousel'
+		);
+		$this->assert_true(
+			1.0 === $grid['swiperConfig']['breakpoints'][1025]['slidesPerView'] && 1.0 === $grid['swiperConfig']['breakpoints'][768]['slidesPerView'] && ! isset( $grid['swiperConfig']['centeredSlides'] ),
+			'post-carousel Overlay Grid reports one page per view and no spotlight in swiperConfig'
+		);
+
 		$unknown_effect = $this->normalize(
 			[
 				'carouselEffect'    => 'cube',

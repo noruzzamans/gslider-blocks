@@ -45,7 +45,16 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
          *
          * @var string[]
          */
-        private const ALLOWED_LAYOUT_MODES = array( 'classic', 'overlay', 'horizontal', 'hero', 'minimal', 'newsroom', 'timeline' );
+        private const ALLOWED_LAYOUT_MODES = array( 'classic', 'overlay', 'horizontal', 'hero', 'minimal', 'newsroom', 'timeline', 'grid' );
+
+        /**
+         * Posts on one page of the Overlay Grid layout: one large tile and four small ones.
+         *
+         * @since 1.2.3
+         *
+         * @var int
+         */
+        private const GRID_PAGE_SIZE = 5;
 
         /**
          * Allowlisted newsroom headline queue positions.
@@ -159,16 +168,19 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
             $swiper_settings    = self::build_swiper_settings( $attributes, $context );
             $wrapper_attributes = self::build_wrapper_attributes( $context, $swiper_settings );
 
-            $slides_html       = '';
+            $is_grid_layout    = 'grid' === $context['post_layout_mode'];
+            $cards_html        = array();
             $rendered_post_ids = array();
             while ( $posts_query->have_posts() ) {
                 $posts_query->the_post();
                 $post_id             = (int) get_the_ID();
                 $rendered_post_ids[] = $post_id;
-                $slides_html        .= CardMarkupBuilder::render_card( $post_id, $context );
+                $cards_html[]        = CardMarkupBuilder::render_card( $post_id, $context, $is_grid_layout ? 'gslider-post-grid-item' : 'swiper-slide' );
             }
 
             wp_reset_postdata();
+
+            $slides_html = $is_grid_layout ? self::render_grid_pages( $cards_html ) : implode( '', $cards_html );
 
             $is_marquee         = 'marquee' === ( $context['carousel_mode'] ?? 'carousel' );
             $nav_inside         = ! $is_marquee ? NavigationBuilder::render_navigation( 'inside', $context['navigation'] ) : '';
@@ -224,6 +236,30 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
             <?php
 
             return (string) ob_get_clean();
+        }
+
+        /**
+         * Groups Overlay Grid cards into Swiper slides of up to GRID_PAGE_SIZE posts.
+         *
+         * Each page carries `has-{n}-posts`, so a last page with fewer posts is
+         * laid out without empty cells.
+         *
+         * @since 1.2.3
+         *
+         * @param string[] $cards_html Card markup, one entry per post.
+         * @return string Slide markup.
+         */
+        private static function render_grid_pages( array $cards_html ): string {
+            $pages_html = '';
+            foreach ( array_chunk( $cards_html, self::GRID_PAGE_SIZE ) as $page ) {
+                $pages_html .= '<div class="swiper-slide gslider-post-grid-page has-' . count( $page ) . '-posts">' . "\n"
+                    . '    <div class="gslider-post-grid">' . "\n"
+                    . implode( '', $page )
+                    . '    </div>' . "\n"
+                    . '</div>' . "\n";
+            }
+
+            return $pages_html;
         }
 
         /**
@@ -815,6 +851,12 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                 return $effect;
             }
 
+            $layout_mode = isset( $attributes['postLayoutMode'] ) && is_string( $attributes['postLayoutMode'] ) ? sanitize_key( $attributes['postLayoutMode'] ) : 'classic';
+            if ( 'grid' === $layout_mode ) {
+                // The Overlay Grid always shows one page and ignores the carousel mode and spotlight.
+                return 'fade';
+            }
+
             $carousel_mode = isset( $attributes['carouselMode'] ) && is_string( $attributes['carouselMode'] ) ? sanitize_key( $attributes['carouselMode'] ) : 'carousel';
             if ( in_array( $carousel_mode, array( 'marquee', 'mobile-only' ), true ) || ! empty( $attributes['enableSpotlight'] ) ) {
                 return 'slide';
@@ -909,6 +951,10 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
             $carousel_per_column     = isset( $attributes['carouselPerColumn'] ) && is_array( $attributes['carouselPerColumn'] )
                 ? $attributes['carouselPerColumn']
                 : array( 'Desktop' => 3, 'Tablet' => 2, 'Mobile' => 1 );
+            if ( 'grid' === $context['post_layout_mode'] ) {
+                // Each slide is a page of up to five posts.
+                $carousel_per_column = array( 'Desktop' => 1, 'Tablet' => 1, 'Mobile' => 1 );
+            }
             $carousel_per_column_gap = isset( $attributes['carouselPerColumnGap'] ) && is_array( $attributes['carouselPerColumnGap'] )
                 ? $attributes['carouselPerColumnGap']
                 : array( 'Desktop' => 10, 'Tablet' => 10, 'Mobile' => 10 );
@@ -1174,6 +1220,10 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
 
             $raw_mode                   = isset( $attributes['carouselMode'] ) ? sanitize_key( (string) $attributes['carouselMode'] ) : 'carousel';
             $carousel_mode              = in_array( $raw_mode, array( 'carousel', 'marquee', 'mobile-only' ), true ) ? $raw_mode : 'carousel';
+            if ( 'grid' === $post_layout_mode ) {
+                // A grid page is the slide, so the marquee and desktop grid modes do not apply.
+                $carousel_mode = 'carousel';
+            }
             $marquee_speed              = isset( $attributes['marqueeSpeed'] ) ? max( 500, min( 30000, intval( $attributes['marqueeSpeed'] ) ) ) : 6000;
             $marquee_pause_on_hover     = ! isset( $attributes['marqueePauseOnHover'] ) || ! empty( $attributes['marqueePauseOnHover'] );
             $show_autoplay_progress     = ! empty( $attributes['showAutoplayProgress'] );
@@ -1194,7 +1244,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                 'hero_height_tablet'                     => isset( $attributes['heroHeightTablet'] ) ? min( 1200, max( 200, intval( $attributes['heroHeightTablet'] ) ) ) : 420,
                 'hero_height_mobile'                     => isset( $attributes['heroHeightMobile'] ) ? min( 1200, max( 200, intval( $attributes['heroHeightMobile'] ) ) ) : 400,
                 'hero_content_alignment'                 => $hero_content_align,
-                'enable_spotlight'                       => ! empty( $attributes['enableSpotlight'] ),
+                'enable_spotlight'                       => 'grid' !== $post_layout_mode && ! empty( $attributes['enableSpotlight'] ),
                 'spotlight_scale_side'                   => isset( $attributes['spotlightScaleSide'] ) ? round( min( 0.98, max( 0.80, floatval( $attributes['spotlightScaleSide'] ) ) ), 2 ) : 0.92,
                 'spotlight_opacity_side'                 => isset( $attributes['spotlightOpacitySide'] ) ? round( min( 1.0, max( 0.30, floatval( $attributes['spotlightOpacitySide'] ) ) ), 2 ) : 0.65,
                 'horizontal_media_width'                 => isset( $attributes['horizontalMediaWidth'] ) ? min( 60, max( 30, intval( $attributes['horizontalMediaWidth'] ) ) ) : 45,

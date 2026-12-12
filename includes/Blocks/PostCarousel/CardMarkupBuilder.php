@@ -52,11 +52,13 @@ if ( ! class_exists( CardMarkupBuilder::class, false ) ) {
          *
          * @since 1.2.3
          *
-         * @param int   $post_id Current post ID inside the WP_Query loop.
-         * @param array $context Compiled block rendering context.
+         * @param int    $post_id     Current post ID inside the WP_Query loop.
+         * @param array  $context     Compiled block rendering context.
+         * @param string $slide_class Class of the outer element: `swiper-slide`, or
+         *                            `gslider-post-grid-item` for a tile of an Overlay Grid page.
          * @return string Rendered slide card HTML.
          */
-        public static function render_card( int $post_id, array $context ): string {
+        public static function render_card( int $post_id, array $context, string $slide_class = 'swiper-slide' ): string {
             $taxonomy_markup = self::build_taxonomy_markup( $post_id, $context );
             $excerpt         = self::build_excerpt( $post_id, $context );
 
@@ -169,7 +171,7 @@ if ( ! class_exists( CardMarkupBuilder::class, false ) ) {
                 $elements_html = self::render_timeline_node( $post_id, $context ) . $elements_html;
             }
 
-            return '<div class="swiper-slide">' . "\n"
+            return '<div class="' . esc_attr( $slide_class ) . '">' . "\n"
                 . '    <div class="gslider-post-carousel-content-wrapper">' . "\n"
                 . '        <article class="' . esc_attr( $article_class ) . '">' . "\n"
                 . $elements_html

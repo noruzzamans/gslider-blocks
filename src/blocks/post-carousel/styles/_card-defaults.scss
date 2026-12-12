@@ -525,7 +525,7 @@
 	outline-offset: 2px;
 }
 
-.gslider-post-carousel-wrapper:is(.is-layout-overlay, .is-layout-hero) .gslider-post-carousel-card .gslider-post-carousel-readmore a.gslider-post-carousel-readmore-btn:focus-visible {
+.gslider-post-carousel-wrapper:is(.is-layout-overlay, .is-layout-hero, .is-layout-grid) .gslider-post-carousel-card .gslider-post-carousel-readmore a.gslider-post-carousel-readmore-btn:focus-visible {
 	outline-color: #fff;
 }
 
