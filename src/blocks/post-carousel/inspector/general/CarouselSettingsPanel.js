@@ -391,7 +391,7 @@ const CarouselSettingsPanel = ( {
 								}
 								deviceType={ deviceType }
 								step={ 100 }
-								resetFallbackValue={ '1000' }
+								resetFallbackValue={ '5000' }
 								isRangeUnit={ false }
 							/>
 							<ToggleControl

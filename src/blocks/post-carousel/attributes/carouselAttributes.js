@@ -35,9 +35,9 @@ const carouselAttributes = {
 	autoplayDelay: {
 		type: 'object',
 		default: {
-			Desktop: 1000,
-			Tablet: 1000,
-			Mobile: 1000,
+			Desktop: 5000,
+			Tablet: 5000,
+			Mobile: 5000,
 		},
 	},
 	infiniteLoop: {
@@ -50,7 +50,7 @@ const carouselAttributes = {
 	},
 	pauseOnHover: {
 		type: 'boolean',
-		default: false,
+		default: true,
 	},
 	stopOnLastSlide: {
 		type: 'boolean',

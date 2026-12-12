@@ -673,9 +673,9 @@ var carouselAttributes = {
   autoplayDelay: {
     type: "object",
     default: {
-      Desktop: 1e3,
-      Tablet: 1e3,
-      Mobile: 1e3
+      Desktop: 5e3,
+      Tablet: 5e3,
+      Mobile: 5e3
     }
   },
   infiniteLoop: {
@@ -688,7 +688,7 @@ var carouselAttributes = {
   },
   pauseOnHover: {
     type: "boolean",
-    default: false
+    default: true
   },
   stopOnLastSlide: {
     type: "boolean",

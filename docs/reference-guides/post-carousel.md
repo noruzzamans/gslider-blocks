@@ -181,8 +181,9 @@ Each preset file exports `{ value, label, description, ... }` and a `*Styles` at
 | `carouselPerColumn` | D3 / T2 / M1 | `slidesPerView` per breakpoint (0 / 768 / 1025). A maximum from the tablet breakpoint up, see §4.1 |
 | `carouselPerColumnGap` | 10 / 10 / 10 | `spaceBetween`. The presets set 24 / 20 / 16 |
 | `speed` | 800 (responsive) | |
-| `autoplay` / `autoplayDelay` | false / 1000 | |
-| `pauseOnHover`, `stopOnLastSlide`, `reverseDirection` | false | Autoplay also pauses on hover when card tilt or a card hover animation is on |
+| `autoplay` / `autoplayDelay` | false / 5000 | Delay in ms, per device |
+| `pauseOnHover` | true | Autoplay also pauses on hover when card tilt or a card hover animation is on |
+| `stopOnLastSlide`, `reverseDirection` | false | |
 | `infiniteLoop` / `allowTouchMove` | true / true | Loop is applied per breakpoint, see §4.1 |
 | `carouselEffect` | `slide` | `slide` \| `coverflow` \| `fade`. Fade needs one post per view, see §4.2 |
 | `mousewheelControl` / `keyboardNavigation` | false / false | Keyboard: `onlyInViewport: true` |
