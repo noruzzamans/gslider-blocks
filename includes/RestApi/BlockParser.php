@@ -585,7 +585,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				$effect      = $carousel_effect;
 			}
 
-			// Post Carousel keeps fade only where it shows one post per view, as on the front end.
+			// Post Carousel keeps fade, cube, flip and cards only where it shows one post per view, as on the front end.
 			$is_post_carousel = 'gslider-blocks/post-carousel' === $block_name && class_exists( PostCarouselRenderer::class );
 			if ( $is_post_carousel ) {
 				$effect = PostCarouselRenderer::resolve_carousel_effect( $attrs );

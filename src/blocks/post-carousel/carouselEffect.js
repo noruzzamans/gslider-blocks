@@ -1,13 +1,16 @@
 /**
  * Transition effect of the Post Carousel.
  *
- * Swiper's fade effect stacks the slides and shows one at a time, so it is
- * used only where the carousel shows one post per view. The same rule lives
- * in PostCarouselRenderer::resolve_carousel_effect(), which decides for the
- * front end and the REST API.
+ * Swiper's fade, cube, flip and cards effects stack the slides and show one
+ * at a time, so they are used only where the carousel shows one post per
+ * view. The same rule lives in PostCarouselRenderer::resolve_carousel_effect(),
+ * which decides for the front end and the REST API.
  */
 
-const EFFECTS = [ 'slide', 'coverflow', 'fade' ];
+const EFFECTS = [ 'slide', 'coverflow', 'fade', 'cube', 'flip', 'cards' ];
+
+/** Effects that show one post at a time. */
+export const SINGLE_POST_EFFECTS = [ 'fade', 'cube', 'flip', 'cards' ];
 
 /** Column defaults of the `carouselPerColumn` attribute. */
 const DEFAULT_COLUMNS = { Desktop: 3, Tablet: 2, Mobile: 1 };
@@ -28,7 +31,8 @@ const showsOnePost = ( perColumn ) =>
 	);
 
 /**
- * Whether the block's settings allow the fade effect.
+ * Whether the block's settings allow an effect that shows one post at a time
+ * (fade, cube, flip, cards).
  *
  * @param {Object} attributes Block attributes.
  * @return {boolean} True when one post shows at a time in a standard carousel.
@@ -57,14 +61,16 @@ export const canFade = ( attributes = {} ) => {
  * The effect Swiper runs with for a set of block attributes.
  *
  * @param {Object} attributes Block attributes.
- * @return {string} `slide`, `coverflow` or `fade`.
+ * @return {string} `slide`, `coverflow`, `fade`, `cube`, `flip` or `cards`.
  */
 export const resolveCarouselEffect = ( attributes = {} ) => {
 	const effect = EFFECTS.includes( attributes.carouselEffect )
 		? attributes.carouselEffect
 		: 'slide';
 
-	return effect === 'fade' && ! canFade( attributes ) ? 'slide' : effect;
+	return SINGLE_POST_EFFECTS.includes( effect ) && ! canFade( attributes )
+		? 'slide'
+		: effect;
 };
 
 /**

@@ -123,7 +123,16 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
          *
          * @var string[]
          */
-        private const ALLOWED_CAROUSEL_EFFECTS = array( 'slide', 'coverflow', 'fade' );
+        private const ALLOWED_CAROUSEL_EFFECTS = array( 'slide', 'coverflow', 'fade', 'cube', 'flip', 'cards' );
+
+        /**
+         * Effects that stack the slides and show one post at a time.
+         *
+         * @since 1.2.3
+         *
+         * @var string[]
+         */
+        private const SINGLE_POST_EFFECTS = array( 'fade', 'cube', 'flip', 'cards' );
 
         /**
          * Default ordered list of card content elements.
@@ -834,15 +843,16 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
         /**
          * Resolves the Swiper transition effect for a set of block attributes.
          *
-         * An unknown value falls back to `slide`. Swiper's fade effect stacks the
-         * slides and shows one at a time, so `fade` is kept only for a standard
-         * carousel without spotlight that shows one post per view: the newsroom
-         * stage, or one column on every device. Mirrors carouselEffect.js.
+         * An unknown value falls back to `slide`. Swiper's fade, cube, flip and
+         * cards effects stack the slides and show one at a time, so they are kept
+         * only for a standard carousel without spotlight that shows one post per
+         * view: the newsroom stage, the Overlay Grid, or one column on every
+         * device. Elsewhere they become `slide`. Mirrors carouselEffect.js.
          *
          * @since 1.2.3
          *
          * @param array $attributes Block attributes.
-         * @return string `slide`, `coverflow` or `fade`.
+         * @return string `slide`, `coverflow`, `fade`, `cube`, `flip` or `cards`.
          */
         public static function resolve_carousel_effect( array $attributes ): string {
             $effect = isset( $attributes['carouselEffect'] ) && is_string( $attributes['carouselEffect'] ) ? $attributes['carouselEffect'] : 'slide';
@@ -850,14 +860,14 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                 return 'slide';
             }
 
-            if ( 'fade' !== $effect ) {
+            if ( ! in_array( $effect, self::SINGLE_POST_EFFECTS, true ) ) {
                 return $effect;
             }
 
             $layout_mode = isset( $attributes['postLayoutMode'] ) && is_string( $attributes['postLayoutMode'] ) ? sanitize_key( $attributes['postLayoutMode'] ) : 'classic';
             if ( 'grid' === $layout_mode ) {
                 // The Overlay Grid always shows one page and ignores the carousel mode and spotlight.
-                return 'fade';
+                return $effect;
             }
 
             $carousel_mode = isset( $attributes['carouselMode'] ) && is_string( $attributes['carouselMode'] ) ? sanitize_key( $attributes['carouselMode'] ) : 'carousel';
@@ -866,7 +876,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
             }
 
             if ( isset( $attributes['postLayoutMode'] ) && is_string( $attributes['postLayoutMode'] ) && 'newsroom' === sanitize_key( $attributes['postLayoutMode'] ) ) {
-                return 'fade';
+                return $effect;
             }
 
             $per_column = isset( $attributes['carouselPerColumn'] ) && is_array( $attributes['carouselPerColumn'] ) ? $attributes['carouselPerColumn'] : array();
@@ -882,7 +892,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                 }
             }
 
-            return 'fade';
+            return $effect;
         }
 
         /**

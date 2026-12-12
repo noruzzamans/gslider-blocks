@@ -6,7 +6,7 @@ import ResponsiveRangeControl from '@Components/responsive-range-control';
 import SelectControls from '@Components/select-controls';
 import Select2Control from '@Components/select2-control';
 import ColorControl from '@Components/color-control';
-import { canFade } from '../../carouselEffect';
+import { canFade, SINGLE_POST_EFFECTS } from '../../carouselEffect';
 
 /**
  * Shown under each column control: the frontend and the canvas drop columns
@@ -22,7 +22,7 @@ const COLUMN_FIT_NOTE = __(
  * case the carousel slides instead (see carouselEffect.js).
  */
 const FADE_NOTE = __(
-	'Fade shows one post at a time. It needs the Standard Carousel mode, one column on every device and Highlight Center Slide turned off; until then the carousel slides.',
+	'Fade, Cube, Flip and Cards show one post at a time. They need the Standard Carousel mode, one column on every device and Highlight Center Slide turned off; until then the carousel slides.',
 	'gslider-blocks'
 );
 
@@ -135,7 +135,7 @@ const CarouselSettingsPanel = ( {
 			) }
 
 			{ activeMode !== 'marquee' &&
-				carouselEffect === 'fade' &&
+				SINGLE_POST_EFFECTS.includes( carouselEffect ) &&
 				! canFade( attributes ) && (
 					<p className="components-base-control__help">
 						{ FADE_NOTE }

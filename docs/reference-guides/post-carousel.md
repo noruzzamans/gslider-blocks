@@ -27,7 +27,7 @@ The Post Carousel shows posts (or any public post type) in a Swiper slider. The 
 | `view.js` | Frontend Swiper init, newsroom thumbs sync, autoplay progress line, animations, reduced motion |
 | `fitColumns.js` | `createFittedSwiper()`: caps the column count by the container width and turns loop off where there are too few slides. Used by `view.js` and `edit.js` (see §4.1) |
 | `gridPages.js` | `GridSwiperWrapper` and `groupGridPages()`: group the editor's cards into Overlay Grid pages of five, like `PostCarouselRenderer::render_grid_pages()` |
-| `carouselEffect.js` | `resolveCarouselEffect()`: the transition effect the editor's Swiper runs with; fade only where one post shows at a time (see §4.2) |
+| `carouselEffect.js` | `resolveCarouselEffect()`: the transition effect the editor's Swiper runs with; fade, cube, flip and cards only where one post shows at a time (see §4.2) |
 | `styling.js` + `styling/*` | Builds the `blockStyle` CSS string (Desktop + Tablet ≤1024px + Mobile ≤767px) |
 | `inspector.js` + `inspector/*` | Sidebar: General / Styles / Advanced tabs |
 | `preset.js` + `presets/*` | 9 presets (attribute override objects + selector metadata) |
@@ -190,7 +190,7 @@ Each preset file exports `{ value, label, description, ... }` and a `*Styles` at
 | `pauseOnHover` | true | Autoplay also pauses on hover when card tilt or a card hover animation is on |
 | `stopOnLastSlide`, `reverseDirection` | false | |
 | `infiniteLoop` / `allowTouchMove` | true / true | Loop is applied per breakpoint, see §4.1 |
-| `carouselEffect` | `slide` | `slide` \| `coverflow` \| `fade`. Fade needs one post per view, see §4.2 |
+| `carouselEffect` | `slide` | `slide` \| `coverflow` \| `fade` \| `cube` \| `flip` \| `cards`. Fade, cube, flip and cards need one post per view, see §4.2 |
 | `mousewheelControl` / `keyboardNavigation` | false / false | Keyboard: `onlyInViewport: true` |
 | `showNavigation` / `showPagination` | D true, T true, M false / true on all | Toggled per breakpoint. Outside arrows are hidden where navigation is off |
 | `paginationType` | `bullets` | `bullets` \| `fraction` \| `progressbar`; `dynamicBullets` only for bullets |
@@ -209,14 +209,14 @@ Swiper's breakpoints are keyed on the viewport so they match the Desktop / Table
 
 The `mobile-only` desktop grid applies the same 200px / 380px minimum in CSS.
 
-### 4.2 Fade
+### 4.2 Fade, cube, flip and cards
 
-Swiper's fade effect stacks the slides and shows one at a time, and `effect` cannot change per breakpoint. `fade` is therefore used only when the carousel shows one post per view:
+Swiper's fade, cube, flip and cards effects stack the slides and show one at a time, and `effect` cannot change per breakpoint. They are therefore used only when the carousel shows one post per view:
 
 - `carouselMode` is `carousel` (not `marquee` or `mobile-only`) and spotlight is off, and
-- `carouselPerColumn` is 1 on Desktop, Tablet and Mobile, or the layout is `newsroom`, whose featured slider always shows one post.
+- `carouselPerColumn` is 1 on Desktop, Tablet and Mobile, or the layout is `newsroom`, whose featured slider always shows one post, or `grid`, whose slide is one page.
 
-In every other case the block slides, and the inspector says so under the Transition Effect control. An unknown stored value also resolves to `slide`. The rule lives in `carouselEffect.js` (`resolveCarouselEffect()`, editor canvas) and in `PostCarouselRenderer::resolve_carousel_effect()` (front end and REST `swiperConfig`); keep the two in step. With fade, `fadeEffect.crossFade` is on, so the outgoing card does not show through the transparent parts of the incoming one.
+In every other case the block slides, and the inspector says so under the Transition Effect control. An unknown stored value also resolves to `slide`. The rule lives in `carouselEffect.js` (`resolveCarouselEffect()`, editor canvas) and in `PostCarouselRenderer::resolve_carousel_effect()` (front end and REST `swiperConfig`); keep the two in step. With fade, `fadeEffect.crossFade` is on, so the outgoing card does not show through the transparent parts of the incoming one. The cards effect stacks the next cards right behind the active one, so it needs an opaque card background (every card preset sets one); a transparent card lets the cards behind show through.
 
 The option list is `POST_CAROUSEL_EFFECT_OPTIONS` in `src/constants/index.js`. The shared `CAROUSEL_EFFECT_OPTIONS` of the other blocks does not offer fade.
 

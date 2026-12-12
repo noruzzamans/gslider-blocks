@@ -987,6 +987,7 @@ class PostCarouselRendererTest {
 		$this->test_autoplay_defaults();
 		$this->test_fractional_slides_per_view();
 		$this->test_play_pause_button();
+		$this->test_single_post_3d_effects();
 
 		echo "\nAll PostCarouselRenderer unit tests passed successfully!\n";
 	}
@@ -2169,7 +2170,7 @@ class PostCarouselRendererTest {
 		$this->assert_same( 'coverflow', PostCarouselRenderer::resolve_carousel_effect( array( 'carouselEffect' => 'coverflow' ) ), 'Coverflow is kept with any column count' );
 		$this->assert_same( 'slide', PostCarouselRenderer::resolve_carousel_effect( array() ), 'A missing effect resolves to slide' );
 
-		$unknown_effects = array( 'cube', 'FADE', '<script>alert(1)</script>', '', null, 7, array( 'fade' ) );
+		$unknown_effects = array( 'creative', 'CUBE', 'FADE', '<script>alert(1)</script>', '', null, 7, array( 'fade' ) );
 		foreach ( $unknown_effects as $unknown ) {
 			$this->assert_same(
 				'slide',
@@ -2647,6 +2648,41 @@ class PostCarouselRendererTest {
 			)
 		);
 		$this->assert_true( 1 === substr_count( $newsroom, 'class="gslider-play-pause"' ), 'The newsroom stage renders one button, in its main carousel' );
+	}
+
+	/**
+	 * Cube, flip and cards follow the fade's rule: one post per view, else slide.
+	 *
+	 * @return void
+	 */
+	public function test_single_post_3d_effects(): void {
+		$this->reset_state();
+		$one = array(
+			'Desktop' => 1,
+			'Tablet'  => 1,
+			'Mobile'  => 1,
+		);
+		foreach ( array( 'cube', 'flip', 'cards' ) as $effect ) {
+			$this->assert_same( $effect, PostCarouselRenderer::resolve_carousel_effect( array( 'carouselEffect' => $effect, 'carouselPerColumn' => $one ) ), "{$effect} is kept with one column on every device" );
+			$this->assert_same( 'slide', PostCarouselRenderer::resolve_carousel_effect( array( 'carouselEffect' => $effect ) ), "{$effect} falls back to slide with the default 3 / 2 / 1 columns" );
+			$this->assert_same( 'slide', PostCarouselRenderer::resolve_carousel_effect( array( 'carouselEffect' => $effect, 'carouselPerColumn' => $one, 'enableSpotlight' => true ) ), "{$effect} falls back to slide with the spotlight" );
+			$this->assert_same( 'slide', PostCarouselRenderer::resolve_carousel_effect( array( 'carouselEffect' => $effect, 'carouselPerColumn' => $one, 'carouselMode' => 'marquee' ) ), "{$effect} falls back to slide in marquee mode" );
+			$this->assert_same( $effect, PostCarouselRenderer::resolve_carousel_effect( array( 'carouselEffect' => $effect, 'postLayoutMode' => 'newsroom' ) ), "{$effect} is kept on the newsroom stage" );
+			$this->assert_same( $effect, PostCarouselRenderer::resolve_carousel_effect( array( 'carouselEffect' => $effect, 'postLayoutMode' => 'grid' ) ), "{$effect} is kept on Overlay Grid pages" );
+		}
+		$this->assert_same( 'coverflow', PostCarouselRenderer::resolve_carousel_effect( array( 'carouselEffect' => 'coverflow' ) ), 'Coverflow is not limited to one post per view' );
+		$this->assert_same( 'slide', PostCarouselRenderer::resolve_carousel_effect( array( 'carouselEffect' => 'creative' ) ), 'An unknown effect falls back to slide' );
+
+		$html = PostCarouselRenderer::render(
+			array(
+				'carouselEffect'    => 'cube',
+				'carouselPerColumn' => $one,
+			)
+		);
+		preg_match( '/data-swiper-settings="([^"]+)"/', $html, $match );
+		$settings = json_decode( html_entity_decode( $match[1] ?? '', ENT_QUOTES, 'UTF-8' ), true );
+		$this->assert_same( 'cube', $settings['effect'] ?? null, 'The front end runs the cube effect' );
+		$this->assert_true( ! isset( $settings['fadeEffect'] ), 'Only the fade gets fadeEffect settings' );
 	}
 }
 

@@ -194,10 +194,13 @@ export const CAROUSEL_EFFECT_OPTIONS = [
 	{ label: __( 'Coverflow', 'gslider-blocks' ), value: 'coverflow' },
 ];
 
-/** The Post Carousel also fades, where it shows one post at a time. */
+/** The Post Carousel also fades, cubes, flips and stacks cards, where it shows one post at a time. */
 export const POST_CAROUSEL_EFFECT_OPTIONS = [
 	...CAROUSEL_EFFECT_OPTIONS,
 	{ label: __( 'Fade', 'gslider-blocks' ), value: 'fade' },
+	{ label: __( 'Cube', 'gslider-blocks' ), value: 'cube' },
+	{ label: __( 'Flip', 'gslider-blocks' ), value: 'flip' },
+	{ label: __( 'Cards', 'gslider-blocks' ), value: 'cards' },
 ];
 
 export const SLIDER_TYPE = [
