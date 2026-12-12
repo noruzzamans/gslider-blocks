@@ -1,5 +1,8 @@
 import { Children } from '@wordpress/element';
 
+import { parsePostIds } from '@Utils/getPostQueryArgs';
+import { toAllDevices } from './inspector/deviceIndependent';
+
 /**
  * Overlay Grid pages for the editor canvas.
  *
@@ -10,6 +13,41 @@ import { Children } from '@wordpress/element';
 
 /** Posts on one Overlay Grid page. */
 export const GRID_PAGE_SIZE = 5;
+
+/** Most posts the block queries. */
+const MAX_POSTS = 30;
+
+/**
+ * The post count to store when a block switches to the Overlay Grid.
+ *
+ * A count one above a full page (6, 11, 16, 21, 26) leaves a last page with a
+ * single tile, which is what a freshly inserted block (six posts) would show.
+ * Such a count is rounded up to fill the last page (6 becomes 10). Other
+ * counts, and hand-picked posts (counted by the picks), stay as they are.
+ *
+ * @param {Object} attributes Current block attributes.
+ * @return {Object} `{ postsPerPage }` to merge into the edit, or an empty object.
+ */
+export const gridPostCountUpdates = ( attributes = {} ) => {
+	const { postsPerPage, includePosts, useRelatedPostsQuery } = attributes;
+	if ( ! useRelatedPostsQuery && parsePostIds( includePosts ).length > 0 ) {
+		return {};
+	}
+	const count =
+		Number(
+			typeof postsPerPage === 'object' && postsPerPage !== null
+				? postsPerPage.Desktop
+				: postsPerPage
+		) || 6;
+	if ( count <= GRID_PAGE_SIZE || count % GRID_PAGE_SIZE !== 1 ) {
+		return {};
+	}
+	return {
+		postsPerPage: toAllDevices(
+			Math.min( MAX_POSTS, count + GRID_PAGE_SIZE - 1 )
+		),
+	};
+};
 
 /**
  * Group rendered cards into Overlay Grid pages.

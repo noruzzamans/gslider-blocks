@@ -11,6 +11,7 @@ import InputControls from '@Components/input-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import { POST_CAROUSEL_PRESETS } from '../../preset';
 import buildPresetUpdates from '../buildPresetUpdates';
+import { gridPostCountUpdates } from '../../gridPages';
 import useDerivedAttributes from '../useDerivedAttributes';
 
 const LAYOUT_MODE_OPTIONS = [
@@ -383,7 +384,15 @@ const LayoutModePanel = ( {
 		}
 		const preset = pendingPreset.current;
 		pendingPreset.current = null;
-		setAttributes( preset ? { ...updates, presetStyle: preset } : updates );
+		const gridCount =
+			updates.postLayoutMode === 'grid'
+				? gridPostCountUpdates( attributes )
+				: {};
+		setAttributes(
+			preset
+				? { ...updates, ...gridCount, presetStyle: preset }
+				: { ...updates, ...gridCount }
+		);
 	};
 
 	/**
@@ -432,6 +441,9 @@ const LayoutModePanel = ( {
 					setAttributes( {
 						postLayoutMode: value,
 						...getSurfacePresetUpdates( value ),
+						...( value === 'grid'
+							? gridPostCountUpdates( attributes )
+							: {} ),
 					} )
 				}
 			/>
