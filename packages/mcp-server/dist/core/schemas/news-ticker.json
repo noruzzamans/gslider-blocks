@@ -13,7 +13,7 @@
       "fade"
     ]
   },
-  "totalAttributes": 162,
+  "totalAttributes": 163,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WP_Query",
@@ -33,7 +33,8 @@
     "tickerStyle": [
       "step",
       "marquee",
-      "vertical"
+      "vertical",
+      "typewriter"
     ]
   },
   "attributes": {
@@ -414,6 +415,14 @@
         "Desktop": 60,
         "Tablet": 60,
         "Mobile": 60
+      }
+    },
+    "typeSpeed": {
+      "type": "object",
+      "default": {
+        "Desktop": 50,
+        "Tablet": 50,
+        "Mobile": 50
       }
     },
     "autoplay": {
