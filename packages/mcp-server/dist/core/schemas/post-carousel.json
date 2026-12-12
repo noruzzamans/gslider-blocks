@@ -18,7 +18,8 @@
     "spotlight-center",
     "marquee-row",
     "minimal-typo",
-    "changelog-timeline"
+    "changelog-timeline",
+    "responsive-grid"
   ],
   "allowedEffects": {
     "carouselEffect": [
