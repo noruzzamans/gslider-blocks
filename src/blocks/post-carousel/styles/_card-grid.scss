@@ -81,6 +81,41 @@
 			padding-top: 48px;
 		}
 
+		/*
+		 * One badge on one line, so the badges never wrap onto the title:
+		 * the first category (or the first tag when there is no category),
+		 * shortened with an ellipsis when it is too long for the tile.
+		 */
+		.gslider-taxonomy-badge-overlay {
+			right: 16px;
+		}
+
+		.gslider-post-carousel-categories,
+		.gslider-post-carousel-tags {
+			flex-wrap: nowrap;
+			min-width: 0;
+			max-width: 100%;
+		}
+
+		.gslider-category-item,
+		.gslider-tag-item {
+			min-width: 0;
+			max-width: 100%;
+
+			a {
+				display: block;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+		}
+
+		.gslider-post-carousel-categories + .gslider-post-carousel-tags,
+		.gslider-category-item:not(:first-child),
+		.gslider-tag-item:not(:first-child) {
+			display: none;
+		}
+
 		.gslider-post-carousel-title,
 		.gslider-post-carousel-title .gslider-post-title-text,
 		.gslider-post-carousel-title a {
