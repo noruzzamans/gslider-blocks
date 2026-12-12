@@ -160,7 +160,7 @@ Card body DOM: `classic` and `minimal` keep the thumbnail where it sits in `cont
 | `classic-card` *(default)* | Classic Card | classic | 16:9 media on top, floating category badge, CTA aligned to the bottom |
 | `modern-overlay` | Modern Overlay | overlay | Full-bleed media, dark gradient scrim, frosted pills, white text |
 | `editorial-split` | Editorial Split | horizontal | Text beside an image on the right, warm paper card with a rose accent, two cards per row on desktop, stacks on mobile |
-| `cinematic-hero` | Cinematic Hero | hero | Full-width hero with responsive height, frosted scrim, pill CTA, fade transition |
+| `cinematic-hero` | Cinematic Hero | hero | Full-width hero with responsive height, frosted scrim, pill CTA, fade transition. The one preset that plays on its own: autoplay every 6 s with the progress line, pause on hover and the play/pause button |
 | `minimal-typo` | Minimal Typographic | minimal | Uppercase eyebrow labels, serif headline, underline-link CTA |
 | `spotlight-center` | Centered Spotlight | classic + spotlight | Light card with an indigo accent; active slide at full size, side slides scaled down (`spotlightScaleSide`) and dimmed |
 | `newsroom-stage` | Newsroom Stage | newsroom | Featured slider synced with a headline playlist (Swiper Thumbs), fade transition |
