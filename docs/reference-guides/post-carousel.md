@@ -55,11 +55,13 @@ The Post Carousel shows posts (or any public post type) in a Swiper slider. The 
 
 | Class | Responsibility |
 | :--- | :--- |
-| `PostCarouselRenderer` | Entry point. `render()`, `parse_query_options()`, `build_query_args()` (standard / related), `build_swiper_settings()`, `build_wrapper_attributes()`, `build_render_context()`, sanitizers and allowlists |
+| `PostCarouselRenderer` | Entry point. `render()`, `build_swiper_settings()`, `build_wrapper_attributes()`, `build_render_context()`, sanitizers and allowlists. The query comes from `GSlider\Query\PostQueryBuilder` |
 | `CardMarkupBuilder` | `render_card()` builds each slide: thumbnail, taxonomy badges, title, excerpt, meta, read-more, timeline node, clickable card overlay link. `build_excerpt()` is public and reused by REST |
 | `NavigationBuilder` | Prev/next arrow buttons (icon / custom SVG / image) and pagination containers, inside or outside |
 | `NewsroomBuilder` | Headline queue (thumbs list) for the newsroom layout, reading time |
 | `SchemaBuilder` | JSON-LD `ItemList` of `BlogPosting` items |
+
+The post query is shared with other post blocks: `includes/Query/PostQueryBuilder.php` (namespace `GSlider\Query`) has `parse_query_options()` and `build_query_args()` (standard, hand-picked or related). `PostCarouselRenderer::render()` and `BlockParser::normalize_post_carousel()` both call it.
 
 Shared helpers used: `GSlider\Utils\Helper::build_tax_query()`, `build_author_query()`, `build_date_query()`, `build_meta_query()`, `build_excluded_posts()`, `calculate_reading_time()` (200 wpm).
 
@@ -97,7 +99,7 @@ Shared helpers used: `GSlider\Utils\Helper::build_tax_query()`, `build_author_qu
 ### 2.2 Frontend (`render.php` → `PostCarouselRenderer::render()`)
 
 1. `build_render_context()` → normalized/sanitized context.
-2. `parse_query_options()` → sanitized options. `build_query_args()` → standard or related `WP_Query` args.
+2. `PostQueryBuilder::parse_query_options()` → sanitized options. `PostQueryBuilder::build_query_args()` → standard, hand-picked or related `WP_Query` args.
 3. Results are sliced to `posts_per_page` again, because sticky posts can push the count over the limit.
 4. No posts → returns an empty string.
 5. Each post → `CardMarkupBuilder::render_card()` inside `.swiper-slide > .gslider-post-carousel-content-wrapper > article.gslider-post-carousel-card`.
@@ -239,7 +241,7 @@ Shared attributes from `@Components/query-settings-panel/query-attributes`:
 
 Block-specific: `useRelatedPostsQuery` (false), `relatedPostsTaxonomy` (`category` \| `post_tag` \| `both`).
 
-**Server-side rules (`parse_query_options`):**
+**Server-side rules (`PostQueryBuilder::parse_query_options()`):**
 
 - `postsPerPage` is clamped to **1–30**; `offset` is clamped to **0–100**.
 - The server renders the query once per request and reads the **Desktop** value of `postsPerPage` and `offset`. The inspector and the toolbar stepper therefore write the same value to all three device keys (`deviceIndependent.js`), so the canvas and the frontend agree. The title and excerpt length limits work the same way.

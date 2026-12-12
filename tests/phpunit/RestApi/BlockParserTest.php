@@ -167,6 +167,7 @@ require_once ABSPATH . 'includes/Utils/Helper.php';
 require_once ABSPATH . 'includes/Classes/StyleGenerator.php';
 require_once ABSPATH . 'includes/Blocks/PostCarousel/NavigationBuilder.php';
 require_once ABSPATH . 'includes/Blocks/PostCarousel/CardMarkupBuilder.php';
+require_once ABSPATH . 'includes/Query/PostQueryBuilder.php';
 require_once ABSPATH . 'includes/Blocks/PostCarousel/PostCarouselRenderer.php';
 require_once ABSPATH . 'includes/RestApi/BlockParser.php';
 
