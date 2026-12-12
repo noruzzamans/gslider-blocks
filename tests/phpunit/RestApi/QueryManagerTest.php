@@ -8,7 +8,7 @@
  * 3. Unauthenticated callers lacking 'edit_posts' cannot inject meta_query or expose meta_value ordering.
  * 4. Authorized callers with 'edit_posts' append clauses on public meta keys while preserving pre-existing meta_query entries.
  * 5. Protected meta keys (_sku, _thumbnail_id, and custom protected keys) are rejected even for authorized users, restoring orderby.
- * 6. meta_compare is normalized to uppercase against the allowlist, EXISTS/NOT EXISTS omit value, invalid operators fall back to '=', and '0' meta_value is preserved.
+ * 6. meta_compare is normalized to uppercase against the allowlist, `<` and `<=` survive the sanitize callback, range operators compare numbers as numbers, EXISTS/NOT EXISTS omit value, invalid operators fall back to '=', and '0' meta_value is preserved.
  *
  * @package GSlider\Tests\RestApi
  */
@@ -61,10 +61,12 @@ set_error_handler(
 
 require_once ABSPATH . 'includes/Interfaces/Registrable.php';
 require_once ABSPATH . 'includes/Traits/SingletonTrait.php';
+require_once ABSPATH . 'includes/Utils/Helper.php';
 require_once ABSPATH . 'includes/RestApi/QueryManager.php';
 
 use GSlider\Interfaces\Registrable;
 use GSlider\RestApi\QueryManager;
+use GSlider\Utils\Helper;
 
 /**
  * Test class for GSlider\RestApi\QueryManager.
@@ -312,10 +314,11 @@ class QueryManagerTest {
 					'key'     => 'featured_rank',
 					'compare' => '>=',
 					'value'   => '5',
+					'type'    => 'DECIMAL(20,6)',
 				],
 			],
 			$result['meta_query'] ?? null,
-			'Authorized caller appends meta clause while preserving pre-existing meta_query'
+			'Authorized caller appends meta clause while preserving pre-existing meta_query, comparing the number as a number'
 		);
 
 		// Missing meta_key with orderby=meta_value does not override orderby even when authorized.
@@ -473,6 +476,52 @@ class QueryManagerTest {
 			$exists_result['meta_query'] ?? null,
 			"Lowercase 'exists' is normalized to 'EXISTS' and omits value"
 		);
+
+		// `<` and `<=` survive the parameter's sanitize callback and reach the meta query.
+		$params = $manager->add_custom_query_params( [] );
+		$this->assert_same( Helper::META_COMPARE_OPERATORS, $params['meta_compare']['enum'], 'meta_compare enum is the shared operator allowlist' );
+		foreach ( [ '<', '<=' ] as $operator ) {
+			$sanitized = call_user_func( $params['meta_compare']['sanitize_callback'], $operator );
+			$this->assert_same( $operator, $sanitized, "meta_compare sanitize callback keeps '{$operator}'" );
+
+			$result = $manager->apply_custom_query_params(
+				[],
+				new WP_REST_Request(
+					[
+						'meta_key'     => 'price',
+						'meta_value'   => '10',
+						'meta_compare' => $sanitized,
+					]
+				)
+			);
+			$this->assert_same(
+				[
+					[
+						'key'     => 'price',
+						'compare' => $operator,
+						'value'   => '10',
+						'type'    => 'DECIMAL(20,6)',
+					],
+				],
+				$result['meta_query'] ?? null,
+				"The '{$operator}' operator reaches the meta query and compares the number as a number"
+			);
+		}
+
+		// Text values and equality keep the default text comparison, as on the front end.
+		foreach ( [ [ '>=', '2026-12-01' ], [ '=', '10' ], [ 'LIKE', '10' ], [ '<', '1e3' ] ] as $case ) {
+			$text_result = $manager->apply_custom_query_params(
+				[],
+				new WP_REST_Request(
+					[
+						'meta_key'     => 'price',
+						'meta_value'   => $case[1],
+						'meta_compare' => $case[0],
+					]
+				)
+			);
+			$this->assert_true( ! isset( $text_result['meta_query'][0]['type'] ), "'{$case[0]} {$case[1]}' keeps the default text comparison" );
+		}
 
 		// Invalid operator falls back to '='.
 		$invalid_result = $manager->apply_custom_query_params(
