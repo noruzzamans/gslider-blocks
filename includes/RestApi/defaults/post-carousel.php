@@ -65,6 +65,7 @@ return [
 		'Tablet' => 12,
 		'Mobile' => 10,
 	],
+	'gridPageShape' => '1-4',
 	'layoutHeight' => [
 		'Desktop' => '',
 		'Tablet' => '',

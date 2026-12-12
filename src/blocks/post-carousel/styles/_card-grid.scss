@@ -1,8 +1,9 @@
 /*
  * Post Carousel - Overlay Grid layout.
  *
- * Each slide is a page of up to five posts: one large tile and four small
- * ones, laid out with CSS grid. The tiles reuse the overlay card surface
+ * Each slide is a page of posts in the chosen shape (`is-grid-shape-*`): one
+ * large tile with four (the base rules below), three or two small ones, or two
+ * large tiles, laid out with CSS grid. The tiles reuse the overlay card surface
  * (_card-overlay.scss). The arrangement follows the width of the slide, not
  * the viewport, so a block in the content column stacks like a phone.
  * `has-{n}-posts` lays out a last page with fewer posts without empty cells.
@@ -70,7 +71,7 @@
 	}
 
 	/* Small tiles: title, categories and date only, on a smaller scale. */
-	.gslider-post-grid-item:not(:first-child) {
+	&:not(.is-grid-shape-2) .gslider-post-grid-item:not(:first-child) {
 
 		.gslider-post-carousel-body {
 			padding: 16px;
@@ -176,13 +177,42 @@
 			grid-column: 1 / -1;
 		}
 
-		.gslider-post-grid-item:not(:first-child) {
+		&:not(.is-grid-shape-2) .gslider-post-grid-item:not(:first-child) {
 
 			.gslider-post-carousel-title,
 			.gslider-post-carousel-title .gslider-post-title-text,
 			.gslider-post-carousel-title a {
 				font-size: 15px;
 			}
+		}
+
+		/* Two large tiles stack, each as tall as a large tile. */
+		&.is-grid-shape-2 .has-2-posts .gslider-post-grid .gslider-post-grid-item:nth-child(2) {
+			min-height: 300px;
+		}
+	}
+
+	/* Wide slides: the shapes other than one large and four small. */
+	@container (min-width: 681px) {
+
+		/* One large tile and three small ones stacked beside it. */
+		&.is-grid-shape-1-3 .has-4-posts .gslider-post-grid {
+			grid-template-columns: 2fr 1fr;
+			grid-template-rows: repeat(3, minmax(0, 1fr));
+			aspect-ratio: 2 / 1;
+
+			.gslider-post-grid-item:first-child {
+				grid-row: span 3;
+			}
+
+			.gslider-post-grid-item:nth-child(2) {
+				grid-column: auto;
+			}
+		}
+
+		/* Two large tiles of equal width. */
+		&.is-grid-shape-2 .has-2-posts .gslider-post-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 	}
 

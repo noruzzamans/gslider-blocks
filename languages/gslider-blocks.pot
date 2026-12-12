@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-12T13:49:32+00:00\n"
+"POT-Creation-Date: 2026-12-12T14:02:52+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -88,9 +88,9 @@ msgid "Logo Carousel"
 msgstr ""
 
 #: includes/Admin/DashboardController.php:532
-#: includes/Blocks/PostCarousel/PostCarouselRenderer.php:204
+#: includes/Blocks/PostCarousel/PostCarouselRenderer.php:210
 #: admin/src/tabs/BlocksTab.js:73
-#: src/blocks/post-carousel/edit.js:1183
+#: src/blocks/post-carousel/edit.js:1195
 msgid "Post Carousel"
 msgstr ""
 
@@ -188,7 +188,7 @@ msgstr[1] ""
 
 #. translators: %d: Number of remaining categories.
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:214
-#: src/blocks/post-carousel/edit.js:1318
+#: src/blocks/post-carousel/edit.js:1335
 msgid "%d more category"
 msgid_plural "%d more categories"
 msgstr[0] ""
@@ -196,7 +196,7 @@ msgstr[1] ""
 
 #. translators: %d: Number of remaining tags.
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:232
-#: src/blocks/post-carousel/edit.js:1356
+#: src/blocks/post-carousel/edit.js:1373
 msgid "%d more tag"
 msgid_plural "%d more tags"
 msgstr[0] ""
@@ -211,7 +211,7 @@ msgstr ""
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:522
 #: includes/Blocks/PostCarousel/NewsroomBuilder.php:47
 #: src/blocks/post-carousel/components/NewsroomQueue.js:26
-#: src/blocks/post-carousel/edit.js:1865
+#: src/blocks/post-carousel/edit.js:1882
 msgid "%d min read"
 msgid_plural "%d min read"
 msgstr[0] ""
@@ -241,10 +241,10 @@ msgstr[1] ""
 #: src/blocks/logo-carousel/edit.js:860
 #: src/blocks/logo-carousel/edit.js:932
 #: src/blocks/logo-carousel/edit.js:962
-#: src/blocks/post-carousel/edit.js:2289
-#: src/blocks/post-carousel/edit.js:2319
-#: src/blocks/post-carousel/edit.js:2401
-#: src/blocks/post-carousel/edit.js:2431
+#: src/blocks/post-carousel/edit.js:2306
+#: src/blocks/post-carousel/edit.js:2336
+#: src/blocks/post-carousel/edit.js:2418
+#: src/blocks/post-carousel/edit.js:2448
 #: src/blocks/testimonial/edit.js:1152
 #: src/blocks/testimonial/edit.js:1180
 #: src/blocks/testimonial/edit.js:1253
@@ -269,10 +269,10 @@ msgstr ""
 #: src/blocks/logo-carousel/edit.js:887
 #: src/blocks/logo-carousel/edit.js:942
 #: src/blocks/logo-carousel/edit.js:982
-#: src/blocks/post-carousel/edit.js:2299
-#: src/blocks/post-carousel/edit.js:2336
-#: src/blocks/post-carousel/edit.js:2411
-#: src/blocks/post-carousel/edit.js:2448
+#: src/blocks/post-carousel/edit.js:2316
+#: src/blocks/post-carousel/edit.js:2353
+#: src/blocks/post-carousel/edit.js:2428
+#: src/blocks/post-carousel/edit.js:2465
 #: src/blocks/testimonial/edit.js:1161
 #: src/blocks/testimonial/edit.js:1207
 #: src/blocks/testimonial/edit.js:1262
@@ -283,7 +283,7 @@ msgstr ""
 #: includes/Blocks/PostCarousel/NavigationBuilder.php:90
 #: src/blocks/base/edit.js:908
 #: src/blocks/logo-carousel/edit.js:1008
-#: src/blocks/post-carousel/edit.js:2468
+#: src/blocks/post-carousel/edit.js:2485
 msgid "Carousel pagination"
 msgstr ""
 
@@ -297,7 +297,7 @@ msgstr ""
 
 #: includes/Blocks/PostCarousel/NewsroomBuilder.php:65
 #: src/blocks/post-carousel/components/NewsroomQueue.js:66
-#: src/blocks/post-carousel/edit.js:1232
+#: src/blocks/post-carousel/edit.js:1249
 msgid "(Untitled)"
 msgstr ""
 
@@ -306,13 +306,13 @@ msgstr ""
 msgid "Story Playlist"
 msgstr ""
 
-#: includes/Blocks/PostCarousel/PostCarouselRenderer.php:203
-#: src/blocks/post-carousel/edit.js:1182
+#: includes/Blocks/PostCarousel/PostCarouselRenderer.php:209
+#: src/blocks/post-carousel/edit.js:1194
 msgid "Featured Story"
 msgstr ""
 
-#: includes/Blocks/PostCarousel/PostCarouselRenderer.php:1330
-#: src/blocks/post-carousel/edit.js:2008
+#: includes/Blocks/PostCarousel/PostCarouselRenderer.php:1342
+#: src/blocks/post-carousel/edit.js:2025
 msgid "Read More"
 msgstr ""
 
@@ -2657,30 +2657,30 @@ msgstr ""
 msgid "Reset Query Filters"
 msgstr ""
 
-#: src/blocks/post-carousel/edit.js:1105
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:425
+#: src/blocks/post-carousel/edit.js:1117
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:442
 msgid "Card Preset"
 msgstr ""
 
-#: src/blocks/post-carousel/edit.js:1116
+#: src/blocks/post-carousel/edit.js:1128
 msgid "Decrease Posts Count"
 msgstr ""
 
 #. translators: %d: number of posts per page
-#: src/blocks/post-carousel/edit.js:1128
+#: src/blocks/post-carousel/edit.js:1140
 msgid "Posts count: %d"
 msgstr ""
 
-#: src/blocks/post-carousel/edit.js:1131
+#: src/blocks/post-carousel/edit.js:1143
 msgid "Posts per page"
 msgstr ""
 
-#: src/blocks/post-carousel/edit.js:1137
+#: src/blocks/post-carousel/edit.js:1149
 msgid "Increase Posts Count"
 msgstr ""
 
 #. translators: %d: Number of comments.
-#: src/blocks/post-carousel/edit.js:1897
+#: src/blocks/post-carousel/edit.js:1914
 msgid "%d comment"
 msgid_plural "%d comments"
 msgstr[0] ""
@@ -2825,7 +2825,7 @@ msgid "Top Right"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/ContentOrderPanel.js:60
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:72
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:88
 #: src/constants/index.js:239
 msgid "Bottom Left"
 msgstr ""
@@ -2921,45 +2921,61 @@ msgid "Overlay"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:20
-#: src/blocks/post-carousel/presets/presetEditorialSplit.js:211
+#: src/blocks/post-carousel/presets/presetEditorialSplit.js:212
 msgid "Editorial Split"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:21
-#: src/blocks/post-carousel/presets/presetCinematicHero.js:254
+#: src/blocks/post-carousel/presets/presetCinematicHero.js:255
 msgid "Cinematic Hero"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:23
-#: src/blocks/post-carousel/presets/presetMinimalTypo.js:227
+#: src/blocks/post-carousel/presets/presetMinimalTypo.js:228
 msgid "Minimal Typographic"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:27
-#: src/blocks/post-carousel/presets/presetNewsroomStage.js:318
+#: src/blocks/post-carousel/presets/presetNewsroomStage.js:319
 msgid "Newsroom Stage"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:31
-#: src/blocks/post-carousel/presets/presetChangelogTimeline.js:281
+#: src/blocks/post-carousel/presets/presetChangelogTimeline.js:282
 msgid "Changelog Timeline"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:35
-#: src/blocks/post-carousel/presets/presetOverlayGrid.js:223
+#: src/blocks/post-carousel/presets/presetOverlayGrid.js:224
 msgid "Overlay Grid"
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:62
-msgid "Above Dot"
-msgstr ""
-
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:63
-msgid "Below Dot"
+msgid "One large, four small"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:67
+msgid "One large, three small"
+msgstr ""
+
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:71
+msgid "One large, two small"
+msgstr ""
+
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:74
+msgid "Two large"
+msgstr ""
+
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:78
+msgid "Above Dot"
+msgstr ""
+
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:79
+msgid "Below Dot"
+msgstr ""
+
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:83
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:95
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:27
 #: src/blocks/testimonial/inspector.js:4642
 #: src/components/responsive-spacing-control/index.js:253
@@ -2968,8 +2984,8 @@ msgstr ""
 msgid "Right"
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:68
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:78
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:84
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:94
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:26
 #: src/blocks/testimonial/inspector.js:4613
 #: src/components/responsive-spacing-control/index.js:279
@@ -2978,145 +2994,149 @@ msgstr ""
 msgid "Left"
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:73
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:89
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:23
 msgid "Center"
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:74
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:90
 #: src/constants/index.js:240
 msgid "Bottom Center"
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:419
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:436
 msgid "Presets & Layout"
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:437
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:454
 msgid "Card Layout"
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:454
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:471
 msgid "Hero Content Alignment"
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:477
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:494
 msgid "Hero Min Height Desktop (px)"
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:489
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:506
 msgid "Minimum hero stage height on desktop (200–1200px)."
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:508
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:525
 msgid "Hero Min Height Tablet (px)"
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:520
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:537
 msgid "Minimum hero stage height on tablet (200–1200px)."
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:539
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:556
 msgid "Hero Min Height Mobile (px)"
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:551
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:568
 msgid "Minimum hero stage height on mobile (200–1200px)."
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:563
-msgid "Each slide is a page of up to five posts: one large tile and four small ones. Narrow containers stack the large tile above the small ones."
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:580
+msgid "Page Shape"
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:571
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:594
+msgid "Each slide is a page of posts in this shape. Narrow containers stack the large tile above the others."
+msgstr ""
+
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:602
 msgid "Tile Gap (px)"
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:587
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:618
 msgid "Overlay Gradient Scrim"
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:611
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:642
 msgid "Scrim Height (%)"
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:614
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:645
 msgid "Gradient scrim minimum height percentage (40–100%)."
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:626
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:657
 msgid "Media Position"
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:636
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:667
 msgid "Media Column Width (%)"
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:642
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:673
 msgid "Image column width percentage on desktop/tablet (30–60%)."
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:670
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:701
 msgid "Main Stage Width (%)"
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:688
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:719
 msgid "Width of the primary story slider on desktop (50–80%)."
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:696
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:727
 msgid "Headline Queue Position"
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:714
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:745
 msgid "Date Position"
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:739
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:770
 msgid "Stem Thickness (px)"
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:757
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:788
 msgid "Horizontal rail stem line thickness (1–10px)."
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:781
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:812
 msgid "Milestone Dot Size (px)"
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:799
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:830
 msgid "Milestone circular node diameter (8–48px)."
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:807
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:838
 msgid "Stem Color"
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:816
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:847
 msgid "Milestone Dot Color"
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:833
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:864
 msgid "Highlight Center Slide"
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:834
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:865
 msgid "Emphasize the centered slide while scaling and dimming neighbor slides."
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:849
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:880
 msgid "Side Slide Scale"
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:852
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:883
 msgid "Scale factor for adjacent slides (0.80–0.98)."
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:861
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:892
 msgid "Side Slide Opacity"
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:867
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:898
 msgid "Opacity level for adjacent slides (0.30–1.00)."
 msgstr ""
 
@@ -3635,77 +3655,77 @@ msgstr ""
 msgid "Expand Divider on Hover"
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetChangelogTimeline.js:282
+#: src/blocks/post-carousel/presets/presetChangelogTimeline.js:283
 msgid "Horizontal chronological milestone rail with continuous connector stems and date nodes for changelogs and roadmaps."
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetCinematicHero.js:255
+#: src/blocks/post-carousel/presets/presetCinematicHero.js:256
 msgid "One story at a time across the full width, with the headline over the photo. Plays on its own every six seconds with a progress line and a pause button."
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetClassicCard.js:210
+#: src/blocks/post-carousel/presets/presetClassicCard.js:211
 msgid "Classic Card"
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetClassicCard.js:211
+#: src/blocks/post-carousel/presets/presetClassicCard.js:212
 msgid "Standard 16:9 media top card with floating category badge and bottom-aligned CTA."
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetCoverflow.js:217
+#: src/blocks/post-carousel/presets/presetCoverflow.js:218
 #: src/constants/index.js:187
 #: src/constants/index.js:194
 msgid "Coverflow"
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetCoverflow.js:218
+#: src/blocks/post-carousel/presets/presetCoverflow.js:219
 msgid "Three cards with the middle one in front and the side cards turned away in 3D. On phones one card shows."
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetEditorialSplit.js:212
+#: src/blocks/post-carousel/presets/presetEditorialSplit.js:213
 msgid "Side-by-side 2-column horizontal split with hairline border and automatic mobile stack."
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetMarqueeRow.js:256
+#: src/blocks/post-carousel/presets/presetMarqueeRow.js:257
 msgid "Marquee Row"
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetMarqueeRow.js:257
+#: src/blocks/post-carousel/presets/presetMarqueeRow.js:258
 msgid "A row of compact cards that keeps scrolling on its own. It stops under the mouse and with its pause button."
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetMinimalTypo.js:228
+#: src/blocks/post-carousel/presets/presetMinimalTypo.js:229
 msgid "Clean editorial layout with uppercase eyebrow labels, serif headline contrast, hairline bottom border, and underline link CTA."
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetModernOverlay.js:237
+#: src/blocks/post-carousel/presets/presetModernOverlay.js:238
 msgid "Modern Overlay"
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetModernOverlay.js:238
+#: src/blocks/post-carousel/presets/presetModernOverlay.js:239
 msgid "Full-bleed media background with bottom dark gradient scrim, frosted glass pills, and crisp white text."
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetNewsroomStage.js:319
+#: src/blocks/post-carousel/presets/presetNewsroomStage.js:320
 msgid "A large lead story beside a list of headlines. Click a headline to show its story."
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetOverlayGrid.js:224
+#: src/blocks/post-carousel/presets/presetOverlayGrid.js:225
 msgid "A front page that turns: pages of one large and four small photo tiles with the text over a dark scrim. Small tiles show the title and date."
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetSplitHero.js:212
+#: src/blocks/post-carousel/presets/presetSplitHero.js:213
 msgid "Split Hero"
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetSplitHero.js:213
+#: src/blocks/post-carousel/presets/presetSplitHero.js:214
 msgid "One large story at a time: the image on one half and a big headline with the excerpt on the other. On phones the image sits above the text."
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetSpotlightCenter.js:232
+#: src/blocks/post-carousel/presets/presetSpotlightCenter.js:233
 msgid "Centered Spotlight"
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetSpotlightCenter.js:233
+#: src/blocks/post-carousel/presets/presetSpotlightCenter.js:234
 msgid "One post in focus at full size with a soft shadow, and the posts on either side shown smaller and dimmed."
 msgstr ""
 

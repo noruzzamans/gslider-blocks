@@ -31,6 +31,7 @@ export const modernOverlayStyles = {
 		Tablet: 12,
 		Mobile: 10,
 	},
+	gridPageShape: '1-4',
 	carouselPerColumn: {
 		Desktop: 3,
 		Tablet: 2,

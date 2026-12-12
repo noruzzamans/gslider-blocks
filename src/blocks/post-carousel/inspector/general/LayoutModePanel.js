@@ -58,6 +58,22 @@ const LAYOUT_PRESETS = {
 	grid: 'overlay-grid',
 };
 
+const GRID_PAGE_SHAPE_OPTIONS = [
+	{
+		label: __( 'One large, four small', 'gslider-blocks' ),
+		value: '1-4',
+	},
+	{
+		label: __( 'One large, three small', 'gslider-blocks' ),
+		value: '1-3',
+	},
+	{
+		label: __( 'One large, two small', 'gslider-blocks' ),
+		value: '1-2',
+	},
+	{ label: __( 'Two large', 'gslider-blocks' ), value: '2' },
+];
+
 const TIMELINE_DATE_POSITION_OPTIONS = [
 	{ label: __( 'Above Dot', 'gslider-blocks' ), value: 'above' },
 	{ label: __( 'Below Dot', 'gslider-blocks' ), value: 'below' },
@@ -161,6 +177,7 @@ const LayoutModePanel = ( {
 		timelineDotColor = '#007cba',
 		timelineDatePosition = 'above',
 		gridTileGap,
+		gridPageShape,
 	} = attributes;
 
 	const [ isCustomScrim, setIsCustomScrim ] = useState( false );
@@ -559,9 +576,23 @@ const LayoutModePanel = ( {
 
 			{ postLayoutMode === 'grid' && (
 				<>
+					<SelectControls
+						label={ __( 'Page Shape', 'gslider-blocks' ) }
+						options={ GRID_PAGE_SHAPE_OPTIONS }
+						value={ gridPageShape || '1-4' }
+						onChange={ ( value ) =>
+							setAttributes( {
+								gridPageShape: value,
+								...gridPostCountUpdates( {
+									...attributes,
+									gridPageShape: value,
+								} ),
+							} )
+						}
+					/>
 					<p className="components-base-control__help">
 						{ __(
-							'Each slide is a page of up to five posts: one large tile and four small ones. Narrow containers stack the large tile above the small ones.',
+							'Each slide is a page of posts in this shape. Narrow containers stack the large tile above the others.',
 							'gslider-blocks'
 						) }
 					</p>
