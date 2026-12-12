@@ -25,6 +25,7 @@ import presetChangelogTimeline, {
 import presetOverlayGrid, {
 	overlayGridStyles,
 } from './presets/presetOverlayGrid';
+import presetMarqueeRow, { marqueeRowStyles } from './presets/presetMarqueeRow';
 
 /**
  * Post Carousel Block — Preset Styles Data Object
@@ -41,6 +42,7 @@ export const presetStyles = {
 	'spotlight-center': spotlightCenterStyles,
 	'minimal-typo': minimalTypoStyles,
 	'changelog-timeline': changelogTimelineStyles,
+	'marquee-row': marqueeRowStyles,
 };
 
 /**
@@ -62,6 +64,7 @@ export const POST_CAROUSEL_PRESETS = [
 	presetSpotlightCenter,
 	presetMinimalTypo,
 	presetChangelogTimeline,
+	presetMarqueeRow,
 ];
 
 export default POST_CAROUSEL_PRESETS;
