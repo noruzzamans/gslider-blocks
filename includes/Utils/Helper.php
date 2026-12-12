@@ -158,6 +158,37 @@ if ( ! class_exists( Helper::class, false ) ) {
         }
 
         /**
+         * Meta query comparison operators the blocks accept.
+         *
+         * @since 1.2.3
+         *
+         * @var string[]
+         */
+        public const META_COMPARE_OPERATORS = array( '=', '!=', '>', '>=', '<', '<=', 'LIKE', 'NOT LIKE', 'EXISTS', 'NOT EXISTS' );
+
+        /**
+         * Returns a meta query comparison operator from the allowlist.
+         *
+         * The raw value is checked against the allowlist, which is the
+         * validation. sanitize_text_field() must not run first: it encodes `<`
+         * as `&lt;`, which turned `<` and `<=` into `=`.
+         *
+         * @since 1.2.3
+         *
+         * @param mixed $operator Raw operator.
+         * @return string An allowed operator in upper case, or `=`.
+         */
+        public static function sanitize_meta_compare( $operator ): string {
+            if ( ! is_string( $operator ) ) {
+                return '=';
+            }
+
+            $operator = strtoupper( trim( $operator ) );
+
+            return in_array( $operator, self::META_COMPARE_OPERATORS, true ) ? $operator : '=';
+        }
+
+        /**
          * Compiles a single custom field metadata comparison array.
          *
          * @since 1.2.0
@@ -173,11 +204,7 @@ if ( ! class_exists( Helper::class, false ) ) {
                 return array();
             }
 
-            $allowed_compares = array( '=', '!=', '>', '>=', '<', '<=', 'LIKE', 'NOT LIKE', 'EXISTS', 'NOT EXISTS' );
-            $meta_compare     = strtoupper( sanitize_text_field( $meta_compare ) );
-            if ( ! in_array( $meta_compare, $allowed_compares, true ) ) {
-                $meta_compare = '=';
-            }
+            $meta_compare = self::sanitize_meta_compare( $meta_compare );
 
             $meta_query = array(
                 'key'     => $meta_key,

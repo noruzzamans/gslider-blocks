@@ -6,6 +6,7 @@
  * 1. Helper class exists via Helper::class.
  * 2. build_date_query() uses wp_date() site timezone and integer casts for current_month and current_year, while keeping relative ranges intact.
  * 3. build_meta_query() normalizes and allowlists meta_compare, omits value on EXISTS/NOT EXISTS, and preserves '0' while skipping empty ''.
+ * 4. sanitize_meta_compare() keeps every allowlisted operator, including `<` and `<=`, and falls back to '=' for anything else.
  *
  * @package GSlider\Tests\Utils
  */
@@ -94,6 +95,7 @@ class HelperTest {
 		$this->test_build_author_query();
 		$this->test_build_date_query_site_timezone_and_ranges();
 		$this->test_build_meta_query();
+		$this->test_sanitize_meta_compare();
 		$this->test_build_excluded_posts();
 		$this->test_calculate_reading_time();
 
@@ -267,6 +269,38 @@ class HelperTest {
 			Helper::build_meta_query( 'stock', '', '!=' ),
 			"build_meta_query() omits empty string '' meta_value"
 		);
+	}
+
+	/**
+	 * Tests Helper::sanitize_meta_compare() against every operator and values outside the allowlist.
+	 *
+	 * The operator used to pass through sanitize_text_field() first, which turned `<` and `<=` into `=`.
+	 *
+	 * @return void
+	 */
+	public function test_sanitize_meta_compare(): void {
+		foreach ( Helper::META_COMPARE_OPERATORS as $operator ) {
+			$this->assert_same( $operator, Helper::sanitize_meta_compare( $operator ), "sanitize_meta_compare() keeps '{$operator}'" );
+			$this->assert_same(
+				[
+					[
+						'key'     => 'price',
+						'compare' => $operator,
+					],
+				],
+				Helper::build_meta_query( 'price', '', $operator ),
+				"build_meta_query() keeps the '{$operator}' operator"
+			);
+		}
+		$this->assert_same( 10, count( Helper::META_COMPARE_OPERATORS ), 'The allowlist holds the ten operators the inspector offers' );
+
+		$this->assert_same( '<=', Helper::sanitize_meta_compare( ' <= ' ), 'Surrounding spaces are trimmed' );
+		$this->assert_same( 'NOT LIKE', Helper::sanitize_meta_compare( 'not like' ), 'Lowercase operators are upper-cased' );
+
+		$rejected = [ '&lt;', '&lt;=', '<script>', '< =', '<>', '=<', 'REGEXP', '', ' ', '1; DROP TABLE wp_posts', null, 5, [ '<' ], true ];
+		foreach ( $rejected as $value ) {
+			$this->assert_same( '=', Helper::sanitize_meta_compare( $value ), 'sanitize_meta_compare() falls back to = for ' . var_export( $value, true ) );
+		}
 	}
 
 	/**

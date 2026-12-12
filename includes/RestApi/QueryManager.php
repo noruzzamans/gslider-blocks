@@ -14,6 +14,7 @@ namespace GSlider\RestApi;
 
 use GSlider\Interfaces\Registrable;
 use GSlider\Traits\SingletonTrait;
+use GSlider\Utils\Helper;
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
@@ -87,8 +88,9 @@ if ( ! class_exists( QueryManager::class, false ) ) {
             $query_params['meta_compare'] = [
                 'description'       => __( 'Comparison operator for meta query.', 'gslider-blocks' ),
                 'type'              => 'string',
-                'enum'              => [ '=', '!=', '>', '>=', '<', '<=', 'LIKE', 'NOT LIKE', 'EXISTS', 'NOT EXISTS' ],
-                'sanitize_callback' => 'sanitize_text_field',
+                'enum'              => Helper::META_COMPARE_OPERATORS,
+                // sanitize_text_field() would turn `<` into `&lt;`.
+                'sanitize_callback' => [ Helper::class, 'sanitize_meta_compare' ],
             ];
 
             return $query_params;
@@ -134,11 +136,7 @@ if ( ! class_exists( QueryManager::class, false ) ) {
                     return $args;
                 }
 
-                $allowed_compares = [ '=', '!=', '>', '>=', '<', '<=', 'LIKE', 'NOT LIKE', 'EXISTS', 'NOT EXISTS' ];
-                $meta_compare     = is_scalar( $meta_compare ) ? strtoupper( sanitize_text_field( (string) $meta_compare ) ) : '';
-                if ( ! in_array( $meta_compare, $allowed_compares, true ) ) {
-                    $meta_compare = '=';
-                }
+                $meta_compare = Helper::sanitize_meta_compare( $meta_compare );
 
                 $meta_query = [
                     'key'     => $meta_key,

@@ -16,6 +16,7 @@
  * 11. Wave 5b Newsroom Stage preset (`newsroom-stage`), synchronized headline queue playlist, and width/position clamping.
  * 12. The fade effect is kept only where one post shows at a time, and an unknown effect falls back to slide.
  * 13. Hand-picked posts (`includePosts`) replace the filters, keep their order, honour "Exclude Current Post" and reject bad IDs.
+ * 14. Every custom field comparison operator, including `<` and `<=`, reaches the meta query.
  *
  * @package GSlider\Tests\Blocks
  */
@@ -980,6 +981,7 @@ class PostCarouselRendererTest {
 		$this->test_wave8_google_carousel_seo_schema();
 		$this->test_fade_effect_resolution_and_swiper_settings();
 		$this->test_hand_picked_posts_query();
+		$this->test_meta_compare_operators_reach_query();
 
 		echo "\nAll PostCarouselRenderer unit tests passed successfully!\n";
 	}
@@ -2338,6 +2340,36 @@ class PostCarouselRendererTest {
 		);
 		$this->assert_same( array( 301, 302, 303, 304 ), $GLOBALS['gslider_test_last_query_args']['post__in'] ?? null, 'Render queries the picked posts' );
 		$this->assert_same( 4, substr_count( $html, 'class="swiper-slide"' ), 'Render shows all four picked posts although the posts count is 2' );
+	}
+
+	/**
+	 * Test 18: Every custom field comparison operator reaches the meta query unchanged.
+	 *
+	 * `<` and `<=` used to become `=`, because sanitize_text_field() encoded `<` before the allowlist check.
+	 *
+	 * @return void
+	 */
+	public function test_meta_compare_operators_reach_query(): void {
+		$this->reset_state();
+
+		foreach ( array( '=', '!=', '>', '>=', '<', '<=', 'LIKE', 'NOT LIKE', 'EXISTS', 'NOT EXISTS' ) as $operator ) {
+			$args = PostCarouselRenderer::build_query_args(
+				PostCarouselRenderer::parse_query_options(
+					array(
+						'metaKey'     => 'price',
+						'metaValue'   => '10',
+						'metaCompare' => $operator,
+					)
+				)
+			);
+			$this->assert_same( $operator, $args['meta_query'][0]['compare'] ?? null, "metaCompare '{$operator}' reaches the meta query" );
+		}
+
+		$this->assert_same( '<=', PostCarouselRenderer::parse_query_options( array( 'metaCompare' => ' <= ' ) )['meta_compare'], 'A padded operator is trimmed' );
+		$this->assert_same( 'LIKE', PostCarouselRenderer::parse_query_options( array( 'metaCompare' => 'like' ) )['meta_compare'], 'A lowercase operator is upper-cased' );
+		foreach ( array( '&lt;', '<script>', 'REGEXP', array( '<' ) ) as $invalid ) {
+			$this->assert_same( '=', PostCarouselRenderer::parse_query_options( array( 'metaCompare' => $invalid ) )['meta_compare'], 'Operator ' . wp_json_encode( $invalid ) . ' falls back to =' );
+		}
 	}
 }
 

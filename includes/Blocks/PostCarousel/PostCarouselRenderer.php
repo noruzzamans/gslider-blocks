@@ -108,15 +108,6 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
         private const MAX_PICKED_POSTS = 30;
 
         /**
-         * Allowlisted SQL meta comparison operators.
-         *
-         * @since 1.2.3
-         *
-         * @var string[]
-         */
-        private const ALLOWED_META_COMPARE = array( '=', '!=', '>', '>=', '<', '<=', 'LIKE', 'NOT LIKE', 'EXISTS', 'NOT EXISTS' );
-
-        /**
          * Transition effects the carousel accepts.
          *
          * @since 1.2.3
@@ -494,10 +485,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
             }
             $meta_key                = isset( $attributes['metaKey'] ) ? sanitize_text_field( (string) $attributes['metaKey'] ) : '';
             $meta_value              = isset( $attributes['metaValue'] ) ? sanitize_text_field( (string) $attributes['metaValue'] ) : '';
-            $meta_compare            = strtoupper( isset( $attributes['metaCompare'] ) ? sanitize_text_field( (string) $attributes['metaCompare'] ) : '=' );
-            if ( ! in_array( $meta_compare, self::ALLOWED_META_COMPARE, true ) ) {
-                $meta_compare = '=';
-            }
+            $meta_compare            = Helper::sanitize_meta_compare( $attributes['metaCompare'] ?? '=' );
 
             $orderby = isset( $attributes['orderBy'] ) ? sanitize_text_field( (string) $attributes['orderBy'] ) : 'date';
             if ( ! in_array( $orderby, self::ALLOWED_ORDERBY, true ) ) {

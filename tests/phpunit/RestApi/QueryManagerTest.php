@@ -8,7 +8,7 @@
  * 3. Unauthenticated callers lacking 'edit_posts' cannot inject meta_query or expose meta_value ordering.
  * 4. Authorized callers with 'edit_posts' append clauses on public meta keys while preserving pre-existing meta_query entries.
  * 5. Protected meta keys (_sku, _thumbnail_id, and custom protected keys) are rejected even for authorized users, restoring orderby.
- * 6. meta_compare is normalized to uppercase against the allowlist, EXISTS/NOT EXISTS omit value, invalid operators fall back to '=', and '0' meta_value is preserved.
+ * 6. meta_compare is normalized to uppercase against the allowlist, `<` and `<=` survive the sanitize callback, EXISTS/NOT EXISTS omit value, invalid operators fall back to '=', and '0' meta_value is preserved.
  *
  * @package GSlider\Tests\RestApi
  */
@@ -61,10 +61,12 @@ set_error_handler(
 
 require_once ABSPATH . 'includes/Interfaces/Registrable.php';
 require_once ABSPATH . 'includes/Traits/SingletonTrait.php';
+require_once ABSPATH . 'includes/Utils/Helper.php';
 require_once ABSPATH . 'includes/RestApi/QueryManager.php';
 
 use GSlider\Interfaces\Registrable;
 use GSlider\RestApi\QueryManager;
+use GSlider\Utils\Helper;
 
 /**
  * Test class for GSlider\RestApi\QueryManager.
@@ -473,6 +475,36 @@ class QueryManagerTest {
 			$exists_result['meta_query'] ?? null,
 			"Lowercase 'exists' is normalized to 'EXISTS' and omits value"
 		);
+
+		// `<` and `<=` survive the parameter's sanitize callback and reach the meta query.
+		$params = $manager->add_custom_query_params( [] );
+		$this->assert_same( Helper::META_COMPARE_OPERATORS, $params['meta_compare']['enum'], 'meta_compare enum is the shared operator allowlist' );
+		foreach ( [ '<', '<=' ] as $operator ) {
+			$sanitized = call_user_func( $params['meta_compare']['sanitize_callback'], $operator );
+			$this->assert_same( $operator, $sanitized, "meta_compare sanitize callback keeps '{$operator}'" );
+
+			$result = $manager->apply_custom_query_params(
+				[],
+				new WP_REST_Request(
+					[
+						'meta_key'     => 'price',
+						'meta_value'   => '10',
+						'meta_compare' => $sanitized,
+					]
+				)
+			);
+			$this->assert_same(
+				[
+					[
+						'key'     => 'price',
+						'compare' => $operator,
+						'value'   => '10',
+					],
+				],
+				$result['meta_query'] ?? null,
+				"The '{$operator}' operator reaches the meta query"
+			);
+		}
 
 		// Invalid operator falls back to '='.
 		$invalid_result = $manager->apply_custom_query_params(
