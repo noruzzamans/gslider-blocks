@@ -27,6 +27,7 @@ import presetOverlayGrid, {
 } from './presets/presetOverlayGrid';
 import presetMarqueeRow, { marqueeRowStyles } from './presets/presetMarqueeRow';
 import presetSplitHero, { splitHeroStyles } from './presets/presetSplitHero';
+import presetCoverflow, { coverflowStyles } from './presets/presetCoverflow';
 
 /**
  * Post Carousel Block — Preset Styles Data Object
@@ -38,13 +39,14 @@ export const presetStyles = {
 	'cinematic-hero': cinematicHeroStyles,
 	'modern-overlay': modernOverlayStyles,
 	'editorial-split': editorialSplitStyles,
+	'split-hero': splitHeroStyles,
+	coverflow: coverflowStyles,
 	'newsroom-stage': newsroomStageStyles,
 	'overlay-grid': overlayGridStyles,
 	'spotlight-center': spotlightCenterStyles,
+	'marquee-row': marqueeRowStyles,
 	'minimal-typo': minimalTypoStyles,
 	'changelog-timeline': changelogTimelineStyles,
-	'marquee-row': marqueeRowStyles,
-	'split-hero': splitHeroStyles,
 };
 
 /**
@@ -61,13 +63,14 @@ export const POST_CAROUSEL_PRESETS = [
 	presetCinematicHero,
 	presetModernOverlay,
 	presetEditorialSplit,
+	presetSplitHero,
+	presetCoverflow,
 	presetNewsroomStage,
 	presetOverlayGrid,
 	presetSpotlightCenter,
+	presetMarqueeRow,
 	presetMinimalTypo,
 	presetChangelogTimeline,
-	presetMarqueeRow,
-	presetSplitHero,
 ];
 
 export default POST_CAROUSEL_PRESETS;
