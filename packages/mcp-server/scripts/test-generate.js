@@ -692,9 +692,9 @@ await rejects(
 await rejects(
 	{
 		blockSlug: 'post-carousel',
-		layout: { effect: 'fade' },
+		layout: { effect: 'cube' },
 	},
-	'fade'
+	'cube'
 );
 await rejects(
 	{
@@ -702,6 +702,18 @@ await rejects(
 	},
 	'slides'
 );
+
+// Fade is a Post Carousel effect. The block runs it where one post shows per view.
+const postCarouselFade = await generate( {
+	blockSlug: 'post-carousel',
+	layout: { effect: 'fade', columns: 1 },
+} );
+if ( postCarouselFade.attributes.carouselEffect !== 'fade' ) {
+	fail( 'post-carousel fade effect' );
+}
+if ( ! postCarouselFade.validation.isValid ) {
+	fail( 'post-carousel fade validation' );
+}
 
 const postCarousel = await generate( {
 	blockSlug: 'post-carousel',

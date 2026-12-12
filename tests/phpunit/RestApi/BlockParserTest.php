@@ -1175,6 +1175,30 @@ class BlockParserTest {
 			'post-carousel postsPerPage defaults to responsive 6'
 		);
 		$this->assert_true( 'slide' === $untouched['swiperConfig']['effect'], 'post-carousel default carouselEffect resolves to slide' );
+
+		$one_column = [ 'Desktop' => 1, 'Tablet' => 1, 'Mobile' => 1 ];
+		$fade       = $this->normalize(
+			[
+				'carouselEffect'    => 'fade',
+				'carouselPerColumn' => $one_column,
+			],
+			'gslider-blocks/post-carousel'
+		);
+		$this->assert_true( 'fade' === $fade['swiperConfig']['effect'] && [ 'crossFade' => true ] === ( $fade['swiperConfig']['fadeEffect'] ?? null ), 'post-carousel fade with one column reaches swiperConfig with cross-fade' );
+		$this->assert_true( 1.0 === $fade['swiperConfig']['breakpoints'][1025]['slidesPerView'], 'post-carousel fade shows one slide per view' );
+
+		$fade_multi = $this->normalize( [ 'carouselEffect' => 'fade' ], 'gslider-blocks/post-carousel' );
+		$this->assert_true( 'slide' === $fade_multi['swiperConfig']['effect'] && ! array_key_exists( 'fadeEffect', $fade_multi['swiperConfig'] ), 'post-carousel fade with three columns falls back to slide in swiperConfig' );
+		$this->assert_true( 'fade' === $fade_multi['attrs']['carouselEffect'], 'post-carousel attrs keep the stored effect' );
+
+		$unknown_effect = $this->normalize(
+			[
+				'carouselEffect'    => 'cube',
+				'carouselPerColumn' => $one_column,
+			],
+			'gslider-blocks/post-carousel'
+		);
+		$this->assert_true( 'slide' === $unknown_effect['swiperConfig']['effect'], 'post-carousel unknown effect falls back to slide in swiperConfig' );
 		$this->assert_true( true === $untouched['swiperConfig']['loop'], 'post-carousel default infiniteLoop is true' );
 		$this->assert_true( 1.0 === $untouched['swiperConfig']['breakpoints'][0]['slidesPerView'], 'post-carousel mobile slidesPerView defaults to 1.0' );
 		$this->assert_true( 2.0 === $untouched['swiperConfig']['breakpoints'][768]['slidesPerView'], 'post-carousel tablet slidesPerView defaults to 2.0' );

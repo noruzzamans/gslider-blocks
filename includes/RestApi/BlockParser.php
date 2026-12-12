@@ -575,6 +575,12 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				$effect      = $carousel_effect;
 			}
 
+			// Post Carousel keeps fade only where it shows one post per view, as on the front end.
+			$is_post_carousel = 'gslider-blocks/post-carousel' === $block_name && class_exists( PostCarouselRenderer::class );
+			if ( $is_post_carousel ) {
+				$effect = PostCarouselRenderer::resolve_carousel_effect( $attrs );
+			}
+
 			$per_column     = is_array( $attrs['carouselPerColumn'] ?? null ) ? $attrs['carouselPerColumn'] : [];
 			$gap            = is_array( $attrs['carouselPerColumnGap'] ?? null ) ? $attrs['carouselPerColumnGap'] : [];
 			$speed          = is_array( $attrs['speed'] ?? null ) ? $attrs['speed'] : [];
@@ -679,6 +685,10 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			}
 
 			$is_vertical = 'vertical' === ( $attrs['direction'] ?? 'horizontal' );
+
+			if ( $is_post_carousel && 'fade' === $effect ) {
+				$config['fadeEffect'] = [ 'crossFade' => true ];
+			}
 
 			if ( $uses_slider_type && 'creative' === $slide_effect ) {
 				$config['creativeEffect'] = [

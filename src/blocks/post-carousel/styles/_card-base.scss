@@ -153,3 +153,19 @@
 		margin-top: 0;
 	}
 }
+
+/*
+ * Fade effect: the slides are stacked and only the active one is opaque.
+ * The others are also hidden from the keyboard and from assistive technology,
+ * so focus cannot land on a link nobody can see. Visibility shares the
+ * opacity transition, which keeps the outgoing slide visible until the
+ * cross-fade ends.
+ */
+.gslider-post-carousel-wrapper .swiper-fade > .swiper-wrapper > .swiper-slide {
+	visibility: hidden;
+	transition-property: opacity, visibility;
+
+	&.swiper-slide-active {
+		visibility: visible;
+	}
+}

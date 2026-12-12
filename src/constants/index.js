@@ -194,6 +194,12 @@ export const CAROUSEL_EFFECT_OPTIONS = [
 	{ label: __( 'Coverflow', 'gslider-blocks' ), value: 'coverflow' },
 ];
 
+/** The Post Carousel also fades, where it shows one post at a time. */
+export const POST_CAROUSEL_EFFECT_OPTIONS = [
+	...CAROUSEL_EFFECT_OPTIONS,
+	{ label: __( 'Fade', 'gslider-blocks' ), value: 'fade' },
+];
+
 export const SLIDER_TYPE = [
 	{ label: __( 'Slider', 'gslider-blocks' ), value: 'slider' },
 	{ label: __( 'Carousel', 'gslider-blocks' ), value: 'carousel' },
