@@ -48,6 +48,17 @@ export const modernOverlayStyles = {
 		Mobile: 800,
 	},
 	infiniteLoop: true,
+	carouselMode: 'carousel',
+	marqueeSpeed: 6000,
+	autoplay: false,
+	autoplayDelay: {
+		Desktop: 5000,
+		Tablet: 5000,
+		Mobile: 5000,
+	},
+	pauseOnHover: true,
+	showAutoplayProgress: false,
+	paginationType: 'bullets',
 	imageHeight: {
 		Desktop: '',
 		Tablet: '',

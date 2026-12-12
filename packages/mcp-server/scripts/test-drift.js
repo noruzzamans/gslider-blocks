@@ -60,6 +60,87 @@ async function extractBlockAttributes( slug ) {
 	return mod.exports.default || mod.exports;
 }
 
+/**
+ * Loads a block's `presetStyles` map (slug -> attribute overrides), or null
+ * when the block has no presets.
+ *
+ * @param {string} slug Block slug.
+ * @return {Promise<Object|null>} The map, or null.
+ */
+async function extractPresetStyles( slug ) {
+	const presetPath = path.resolve( rootDir, 'src/blocks', slug, 'preset.js' );
+	if ( ! fs.existsSync( presetPath ) ) {
+		return null;
+	}
+	const result = await esbuild.build( {
+		entryPoints: [ presetPath ],
+		bundle: true,
+		write: false,
+		format: 'cjs',
+		platform: 'node',
+		loader: { '.js': 'jsx' },
+		alias: aliases,
+		external: [ '@wordpress/*' ],
+	} );
+	const mod = { exports: {} };
+	const fn = new Function(
+		'React',
+		'module',
+		'exports',
+		'require',
+		result.outputFiles[ 0 ].text
+	);
+	fn( { createElement: () => null }, mod, mod.exports, () => ( {
+		__: ( s ) => ( typeof s === 'string' ? s : '' ),
+		Dashicon: () => null,
+	} ) );
+	return mod.exports.presetStyles || null;
+}
+
+/**
+ * Presets must share one key set, so applying one preset after another
+ * leaves nothing of the first behind, and every key must be an attribute.
+ *
+ * @param {string} slug         Block slug.
+ * @param {Object} presetStyles Map of preset slug to attribute overrides.
+ * @param {Object} liveAttrs    Block attributes from attributes.js.
+ * @return {string[]} Problems found.
+ */
+export function presetKeyProblems( slug, presetStyles, liveAttrs ) {
+	const entries = Object.entries( presetStyles || {} );
+	if ( entries.length === 0 ) {
+		return [];
+	}
+	const problems = [];
+	const [ firstSlug, firstStyles ] = entries[ 0 ];
+	const expected = new Set( Object.keys( firstStyles ) );
+	for ( const [ presetSlug, styles ] of entries ) {
+		const keys = new Set( Object.keys( styles ) );
+		for ( const key of keys ) {
+			if ( ! expected.has( key ) ) {
+				problems.push(
+					`"${ slug }" preset "${ presetSlug }" sets "${ key }", which "${ firstSlug }" does not`
+				);
+			}
+			if (
+				! Object.prototype.hasOwnProperty.call( liveAttrs || {}, key )
+			) {
+				problems.push(
+					`"${ slug }" preset "${ presetSlug }" sets "${ key }", which is not an attribute`
+				);
+			}
+		}
+		for ( const key of expected ) {
+			if ( ! keys.has( key ) ) {
+				problems.push(
+					`"${ slug }" preset "${ presetSlug }" lacks "${ key }", which "${ firstSlug }" sets`
+				);
+			}
+		}
+	}
+	return problems;
+}
+
 export function isEmptySlideItemSchema( schema ) {
 	if ( schema == null ) {
 		return true;
@@ -409,6 +490,15 @@ async function runDriftCheck() {
 			cachedBlock.attributes
 		) ) {
 			console.error( `FAIL: ${ problem }` );
+			hasDrift = true;
+		}
+
+		for ( const problem of presetKeyProblems(
+			slug,
+			await extractPresetStyles( slug ),
+			liveAttrs
+		) ) {
+			console.error( `FAIL: ${ problem }.` );
 			hasDrift = true;
 		}
 	}
