@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-12T16:42:26+00:00\n"
+"POT-Creation-Date: 2026-12-12T16:49:08+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -4656,12 +4656,28 @@ msgstr ""
 msgid "Advanced"
 msgstr ""
 
-#: src/components/preset-selector/index.js:237
+#: src/components/preset-selector/index.js:242
 msgid "Reset to default preset"
 msgstr ""
 
-#: src/components/preset-selector/index.js:288
+#: src/components/preset-selector/index.js:294
 msgid "Pro"
+msgstr ""
+
+#: src/components/preset-selector/index.js:304
+#: src/components/responsive-background-image-control/index.js:220
+#: src/components/responsive-background-image-control/index.js:259
+#: src/components/responsive-background-image-control/index.js:310
+#: src/components/responsive-typography-control/index.js:303
+#: src/constants/index.js:259
+#: src/constants/index.js:272
+#: src/constants/index.js:279
+#: src/constants/index.js:287
+msgid "Default"
+msgstr ""
+
+#: src/components/preset-selector/index.js:346
+msgid "(default)"
 msgstr ""
 
 #. translators: %d: post ID
@@ -4838,17 +4854,6 @@ msgstr ""
 
 #: src/components/responsive-background-image-control/index.js:205
 msgid "Attachment"
-msgstr ""
-
-#: src/components/responsive-background-image-control/index.js:220
-#: src/components/responsive-background-image-control/index.js:259
-#: src/components/responsive-background-image-control/index.js:310
-#: src/components/responsive-typography-control/index.js:303
-#: src/constants/index.js:259
-#: src/constants/index.js:272
-#: src/constants/index.js:279
-#: src/constants/index.js:287
-msgid "Default"
 msgstr ""
 
 #: src/components/responsive-background-image-control/index.js:227
