@@ -678,7 +678,7 @@ export default function Edit( {
 				autoplay:
 					! reduceMotion && autoplay
 						? {
-								delay: autoplayDelay?.[ deviceType ] || 1000,
+								delay: autoplayDelay?.[ deviceType ] || 5000,
 								pauseOnMouseEnter:
 									pauseOnHover ||
 									enableCardTilt ||

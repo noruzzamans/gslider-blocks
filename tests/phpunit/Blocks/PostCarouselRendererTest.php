@@ -984,6 +984,7 @@ class PostCarouselRendererTest {
 		$this->test_hand_picked_posts_query();
 		$this->test_meta_compare_operators_reach_query();
 		$this->test_overlay_grid_layout();
+		$this->test_autoplay_defaults();
 
 		echo "\nAll PostCarouselRenderer unit tests passed successfully!\n";
 	}
@@ -2492,6 +2493,48 @@ class PostCarouselRendererTest {
 			)
 		);
 		$this->assert_true( false !== strpos( $fallback, 'is-layout-classic' ) && false === strpos( $fallback, 'gslider-post-grid' ), 'An unknown layout renders the classic layout' );
+	}
+
+	/**
+	 * Autoplay waits five seconds per slide and pauses on hover unless the block turns that off.
+	 *
+	 * @return void
+	 */
+	public function test_autoplay_defaults(): void {
+		$this->reset_state();
+		$read_settings = static function ( string $html ): array {
+			preg_match( '/data-swiper-settings="([^"]+)"/', $html, $match );
+			$settings = json_decode( html_entity_decode( $match[1] ?? '', ENT_QUOTES, 'UTF-8' ), true );
+			return is_array( $settings ) ? $settings : array();
+		};
+
+		// Gutenberg leaves default values out of the block comment, so only autoplay is set here.
+		$defaults = $read_settings( PostCarouselRenderer::render( array( 'autoplay' => true ) ) );
+		foreach ( $defaults['breakpoints'] ?? array() as $width => $breakpoint ) {
+			$this->assert_same( 5000, $breakpoint['autoplay']['delay'] ?? null, "Autoplay waits 5000 ms by default from {$width}px" );
+		}
+		$this->assert_same( 3, count( $defaults['breakpoints'] ?? array() ), 'Phone, tablet and desktop breakpoints are present' );
+		$this->assert_same( true, $defaults['autoplay']['pauseOnMouseEnter'] ?? null, 'Autoplay pauses on hover by default' );
+
+		$custom = $read_settings(
+			PostCarouselRenderer::render(
+				array(
+					'autoplay'      => true,
+					'autoplayDelay' => array(
+						'Desktop' => 3000,
+						'Tablet'  => 4000,
+						'Mobile'  => 2500,
+					),
+					'pauseOnHover'  => false,
+				)
+			)
+		);
+		$this->assert_same( 3000, $custom['breakpoints'][1025]['autoplay']['delay'] ?? null, 'A saved desktop delay is kept' );
+		$this->assert_same( 2500, $custom['breakpoints'][0]['autoplay']['delay'] ?? null, 'A saved phone delay is kept' );
+		$this->assert_same( false, $custom['autoplay']['pauseOnMouseEnter'] ?? null, 'pauseOnHover false turns pausing on hover off' );
+
+		$off = $read_settings( PostCarouselRenderer::render( array() ) );
+		$this->assert_same( false, $off['autoplay'] ?? null, 'Autoplay stays off by default' );
 	}
 }
 

@@ -964,10 +964,11 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
             $autoplay                = ! empty( $attributes['autoplay'] );
             $autoplay_delay          = isset( $attributes['autoplayDelay'] ) && is_array( $attributes['autoplayDelay'] )
                 ? $attributes['autoplayDelay']
-                : array( 'Desktop' => 1000, 'Tablet' => 1000, 'Mobile' => 1000 );
+                : array( 'Desktop' => 5000, 'Tablet' => 5000, 'Mobile' => 5000 );
             $infinite_loop           = isset( $attributes['infiniteLoop'] ) ? (bool) $attributes['infiniteLoop'] : true;
             $allow_touch_move        = isset( $attributes['allowTouchMove'] ) ? (bool) $attributes['allowTouchMove'] : true;
-            $pause_on_hover          = ! empty( $attributes['pauseOnHover'] );
+            // Gutenberg omits attributes left at their default (on), so a missing value means on.
+            $pause_on_hover          = ! isset( $attributes['pauseOnHover'] ) || ! empty( $attributes['pauseOnHover'] );
             $stop_on_last_slide      = ! empty( $attributes['stopOnLastSlide'] );
             $reverse_direction       = ! empty( $attributes['reverseDirection'] );
             $carousel_effect         = self::resolve_carousel_effect( $attributes );
@@ -990,7 +991,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                             : ( $is_spotlight ? 1.0 : 1 ),
                         'spaceBetween'  => isset( $carousel_per_column_gap['Mobile'] ) ? (int) $carousel_per_column_gap['Mobile'] : 0,
                         'speed'         => isset( $speed['Mobile'] ) ? (int) $speed['Mobile'] : 800,
-                        'autoplay'      => $autoplay ? array( 'delay' => isset( $autoplay_delay['Mobile'] ) ? (int) $autoplay_delay['Mobile'] : 1000 ) : false,
+                        'autoplay'      => $autoplay ? array( 'delay' => isset( $autoplay_delay['Mobile'] ) ? (int) $autoplay_delay['Mobile'] : 5000 ) : false,
                         'navigation'    => array( 'enabled' => $nav_enabled_data['Mobile'] ),
                         'pagination'    => array( 'enabled' => $pagination_enabled_data['Mobile'] ),
                     ),
@@ -1000,7 +1001,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                             : ( $is_spotlight ? 2.0 : 2 ),
                         'spaceBetween'  => isset( $carousel_per_column_gap['Tablet'] ) ? (int) $carousel_per_column_gap['Tablet'] : 20,
                         'speed'         => isset( $speed['Tablet'] ) ? (int) $speed['Tablet'] : 800,
-                        'autoplay'      => $autoplay ? array( 'delay' => isset( $autoplay_delay['Tablet'] ) ? (int) $autoplay_delay['Tablet'] : 1000 ) : false,
+                        'autoplay'      => $autoplay ? array( 'delay' => isset( $autoplay_delay['Tablet'] ) ? (int) $autoplay_delay['Tablet'] : 5000 ) : false,
                         'navigation'    => array( 'enabled' => $nav_enabled_data['Tablet'] ),
                         'pagination'    => array( 'enabled' => $pagination_enabled_data['Tablet'] ),
                     ),
@@ -1010,7 +1011,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                             : ( $is_spotlight ? 3.0 : 3 ),
                         'spaceBetween'  => isset( $carousel_per_column_gap['Desktop'] ) ? (int) $carousel_per_column_gap['Desktop'] : 20,
                         'speed'         => isset( $speed['Desktop'] ) ? (int) $speed['Desktop'] : 800,
-                        'autoplay'      => $autoplay ? array( 'delay' => isset( $autoplay_delay['Desktop'] ) ? (int) $autoplay_delay['Desktop'] : 1000 ) : false,
+                        'autoplay'      => $autoplay ? array( 'delay' => isset( $autoplay_delay['Desktop'] ) ? (int) $autoplay_delay['Desktop'] : 5000 ) : false,
                         'navigation'    => array( 'enabled' => $nav_enabled_data['Desktop'] ),
                         'pagination'    => array( 'enabled' => $pagination_enabled_data['Desktop'] ),
                     ),
