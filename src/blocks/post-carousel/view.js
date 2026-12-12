@@ -142,13 +142,32 @@ document.addEventListener( 'DOMContentLoaded', () => {
 							} );
 						}
 					} else {
+						// The thumbnail strip under a one-post carousel drives it
+						// through Swiper Thumbs, like the newsroom headline list.
+						const thumbStrip = sliderContainer.querySelector(
+							'.gslider-post-thumbs'
+						);
+						const thumbsSwiper = thumbStrip
+							? new Swiper( thumbStrip, {
+									slidesPerView: 'auto',
+									spaceBetween: 10,
+									watchSlidesProgress: true,
+									slideToClickedSlide: true,
+							  } )
+							: null;
+
 						// A constructor that fits the column count to the container,
 						// also used when reduced motion re-creates the carousel.
 						const FittedSwiper = function ( element, options ) {
 							return createFittedSwiper(
 								Swiper,
 								element,
-								options
+								thumbsSwiper
+									? {
+											...options,
+											thumbs: { swiper: thumbsSwiper },
+									  }
+									: options
 							);
 						};
 						registerReducedMotionSwiper(
@@ -161,6 +180,31 @@ document.addEventListener( 'DOMContentLoaded', () => {
 							sliderContainer.querySelector( '.swiper' ),
 							settings
 						);
+
+						// Enter and Space on a thumbnail open its post.
+						thumbStrip?.addEventListener( 'keydown', ( e ) => {
+							const item = e.target.closest(
+								'.gslider-newsroom-queue-item'
+							);
+							if (
+								! item ||
+								( e.key !== 'Enter' && e.key !== ' ' )
+							) {
+								return;
+							}
+							e.preventDefault();
+							const current =
+								sliderContainer.querySelector(
+									'.swiper'
+								).swiper;
+							const index =
+								parseInt( item.dataset.slideIndex, 10 ) || 0;
+							if ( current?.params?.loop ) {
+								current.slideToLoop( index );
+							} else {
+								current?.slideTo( index );
+							}
+						} );
 
 						// Bind Autoplay Countdown Progress Line
 						const progressFill = sliderContainer.querySelector(

@@ -30,7 +30,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 968,
+  "totalAttributes": 969,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WP_Query",
@@ -711,6 +711,10 @@
     "showPlayPause": {
       "type": "boolean",
       "default": true
+    },
+    "showThumbsNav": {
+      "type": "boolean",
+      "default": false
     },
     "autoplayProgressPosition": {
       "type": "string",

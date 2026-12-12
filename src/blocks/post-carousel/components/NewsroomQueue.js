@@ -40,6 +40,7 @@ const getReadingTime = ( post ) => {
  * @param {Function} props.onSelectIndex   Click callback to navigate the main slider.
  * @param {number}   props.activeIndex     Active slide index.
  * @param {boolean}  props.showReadingTime Whether reading time is enabled.
+ * @param {string}   props.variant         `newsroom` (headline list) or `thumbs` (thumbnail strip under a one-post carousel).
  * @return {JSX.Element} Rendered aside element.
  */
 export default function NewsroomQueue( {
@@ -48,6 +49,7 @@ export default function NewsroomQueue( {
 	onSelectIndex,
 	activeIndex = 0,
 	showReadingTime = true,
+	variant = 'newsroom',
 } ) {
 	if ( ! posts || posts.length === 0 ) {
 		return null;
@@ -55,9 +57,17 @@ export default function NewsroomQueue( {
 
 	return (
 		<aside
-			className="gslider-newsroom-queue swiper"
+			className={
+				variant === 'thumbs'
+					? 'gslider-post-thumbs swiper'
+					: 'gslider-newsroom-queue swiper'
+			}
 			ref={ queueRef }
-			aria-label={ __( 'Story Playlist', 'gslider-blocks' ) }
+			aria-label={
+				variant === 'thumbs'
+					? __( 'Post thumbnails', 'gslider-blocks' )
+					: __( 'Story Playlist', 'gslider-blocks' )
+			}
 		>
 			<div className="swiper-wrapper">
 				{ posts.map( ( post, index ) => {

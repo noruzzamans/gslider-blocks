@@ -32,7 +32,11 @@ import GridSwiperWrapper, {
 	gridPageSize,
 	GRID_PAGE_SIZES,
 } from './gridPages';
-import { resolveCarouselEffect, effectSettings } from './carouselEffect';
+import {
+	resolveCarouselEffect,
+	effectSettings,
+	showsThumbStrip,
+} from './carouselEffect';
 import {
 	ARROW_OFFSET_PROPERTY,
 	getArrowOffset,
@@ -380,6 +384,7 @@ export default function Edit( {
 		? 'carousel'
 		: carouselMode || 'carousel';
 	const activeCarouselEffect = resolveCarouselEffect( attributes );
+	const hasThumbStrip = showsThumbStrip( attributes );
 	const isMobileOnlyDesktop =
 		activeCarouselMode === 'mobile-only' && deviceType === 'Desktop';
 	const canShowNavigation =
@@ -425,7 +430,7 @@ export default function Edit( {
 							: '1-4'
 				  }`
 				: ''
-		}${
+		}${ hasThumbStrip ? ' has-thumb-strip' : '' }${
 			activeLayoutMode === 'newsroom'
 				? ` queue-position-${ newsroomQueuePosition || 'right' }`
 				: ''
@@ -550,6 +555,7 @@ export default function Edit( {
 	const swiperInstanceRef = useRef( null );
 	const autoplayProgressFillRef = useRef( null );
 	const queueContainerRef = useRef( null );
+	const thumbStripRef = useRef( null );
 	const thumbsSwiperRef = useRef( null );
 	const [ activeQueueIndex, setActiveQueueIndex ] = useState( 0 );
 
@@ -814,12 +820,31 @@ export default function Edit( {
 
 			// Every breakpoint carries the previewed device's columns here, so
 			// all of them are fitted, except in the Mobile preview.
+			// The thumbnail strip drives a one-post carousel through Swiper Thumbs.
+			const stripSwiper =
+				hasThumbStrip && thumbStripRef.current
+					? new window.Swiper( thumbStripRef.current, {
+							slidesPerView: 'auto',
+							spaceBetween: 10,
+							watchSlidesProgress: true,
+							slideToClickedSlide: true,
+					  } )
+					: null;
+			thumbsSwiperRef.current = stripSwiper;
+			const standardSettings = createSwiperSettings( reduceMotion );
 			const standardSwiper = createFittedSwiper(
 				window.Swiper,
 				swiperContainerRef.current,
-				createSwiperSettings( reduceMotion ),
+				stripSwiper
+					? { ...standardSettings, thumbs: { swiper: stripSwiper } }
+					: standardSettings,
 				deviceType === 'Mobile' ? Infinity : 0
 			);
+			if ( stripSwiper ) {
+				standardSwiper.on( 'slideChange', () =>
+					setActiveQueueIndex( standardSwiper.realIndex )
+				);
+			}
 			if ( canShowAutoplayProgress && autoplayProgressFillRef.current ) {
 				standardSwiper.on(
 					'autoplayTimeLeft',
@@ -962,6 +987,7 @@ export default function Edit( {
 		blockId,
 		deviceType,
 		activeLayoutMode,
+		hasThumbStrip,
 		newsroomMainWidth,
 		newsroomQueuePosition,
 		posts,
@@ -2373,6 +2399,24 @@ export default function Edit( {
 							></div>
 						) }
 					</div>
+				) }
+
+				{ hasThumbStrip && ! isLoading && posts && posts.length > 0 && (
+					<NewsroomQueue
+						posts={ posts }
+						queueRef={ thumbStripRef }
+						activeIndex={ activeQueueIndex }
+						showReadingTime={ showReadingTime }
+						variant="thumbs"
+						onSelectIndex={ ( idx ) => {
+							if ( swiperInstanceRef.current?.params?.loop ) {
+								swiperInstanceRef.current.slideToLoop( idx );
+							} else {
+								swiperInstanceRef.current?.slideTo( idx );
+							}
+							setActiveQueueIndex( idx );
+						} }
+					/>
 				) }
 
 				{ activeLayoutMode === 'newsroom' &&

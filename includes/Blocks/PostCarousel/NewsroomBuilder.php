@@ -111,11 +111,12 @@ if ( ! class_exists( NewsroomBuilder::class, false ) ) {
          *
          * @since 1.2.3
          *
-         * @param array $post_ids Array of rendered post IDs in query order.
-         * @param array $context  Compiled block render context.
+         * @param array  $post_ids Array of rendered post IDs in query order.
+         * @param array  $context  Compiled block render context.
+         * @param string $variant  `newsroom` for the headline list, `thumbs` for the thumbnail strip under a one-post carousel.
          * @return string Rendered aside queue HTML string.
          */
-        public static function render_queue( array $post_ids, array $context ): string {
+        public static function render_queue( array $post_ids, array $context, string $variant = 'newsroom' ): string {
             if ( empty( $post_ids ) ) {
                 return '';
             }
@@ -125,7 +126,11 @@ if ( ! class_exists( NewsroomBuilder::class, false ) ) {
                 $slides_html .= self::render_queue_item( (int) $post_id, $context, (int) $index );
             }
 
-            $output  = '    <aside class="gslider-newsroom-queue swiper" aria-label="' . esc_attr__( 'Story Playlist', 'gslider-blocks' ) . '">' . "\n";
+            $is_thumbs = 'thumbs' === $variant;
+            $class     = $is_thumbs ? 'gslider-post-thumbs swiper' : 'gslider-newsroom-queue swiper';
+            $label     = $is_thumbs ? __( 'Post thumbnails', 'gslider-blocks' ) : __( 'Story Playlist', 'gslider-blocks' );
+
+            $output  = '    <aside class="' . esc_attr( $class ) . '" aria-label="' . esc_attr( $label ) . '">' . "\n";
             $output .= '        <div class="swiper-wrapper">' . "\n";
             $output .= $slides_html;
             $output .= '        </div>' . "\n";

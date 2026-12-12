@@ -58,6 +58,20 @@ export const canFade = ( attributes = {} ) => {
 };
 
 /**
+ * Whether the block shows the thumbnail strip under the carousel. The strip
+ * is one image per post, so it needs one post per view; the newsroom stage
+ * has its own headline list and an Overlay Grid slide is a page of posts.
+ * Mirrors PostCarouselRenderer::shows_thumb_strip().
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {boolean} True when the strip is on and can be shown.
+ */
+export const showsThumbStrip = ( attributes = {} ) =>
+	Boolean( attributes.showThumbsNav ) &&
+	! [ 'newsroom', 'grid' ].includes( attributes.postLayoutMode ) &&
+	canFade( attributes );
+
+/**
  * The effect Swiper runs with for a set of block attributes.
  *
  * @param {Object} attributes Block attributes.

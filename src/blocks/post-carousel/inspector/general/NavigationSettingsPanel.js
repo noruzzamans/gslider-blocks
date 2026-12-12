@@ -12,6 +12,12 @@ import Select2Control from '@Components/select2-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import IconPicker from '@Components/icon-picker';
 import ImageControl from '@Components/image-control';
+import { showsThumbStrip } from '../../carouselEffect';
+
+const THUMB_STRIP_NOTE = __(
+	'The strip shows under a carousel with one post per view: Standard Carousel mode, one column on every device and Highlight Center Slide off. Newsroom Stage and Overlay Grid have their own navigation.',
+	'gslider-blocks'
+);
 
 const OFFSET_BY_POSITION = {
 	'top-left': {
@@ -150,6 +156,7 @@ const NavigationSettingsPanel = ( {
 	onToggle,
 } ) => {
 	const {
+		showThumbsNav,
 		navigationArrowsIconSwitcher,
 		navigationArrowPositionType,
 		navigationArrowPosition,
@@ -168,6 +175,22 @@ const NavigationSettingsPanel = ( {
 			opened={ isOpen }
 			onToggle={ onToggle }
 		>
+			<ToggleControl
+				label={ __( 'Thumbnail Strip', 'gslider-blocks' ) }
+				help={ __(
+					'A row of post images under the slider; click one to show its post.',
+					'gslider-blocks'
+				) }
+				checked={ Boolean( showThumbsNav ) }
+				onChange={ ( value ) =>
+					setAttributes( { showThumbsNav: value } )
+				}
+			/>
+			{ showThumbsNav && ! showsThumbStrip( attributes ) && (
+				<p className="components-base-control__help">
+					{ THUMB_STRIP_NOTE }
+				</p>
+			) }
 			<ToggleControl
 				label={ __( 'Custom Icon', 'gslider-blocks' ) }
 				checked={ navigationArrowsIconSwitcher }

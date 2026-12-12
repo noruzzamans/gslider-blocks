@@ -989,6 +989,7 @@ class PostCarouselRendererTest {
 		$this->test_play_pause_button();
 		$this->test_single_post_3d_effects();
 		$this->test_overlay_grid_page_shapes();
+		$this->test_thumb_strip();
 
 		echo "\nAll PostCarouselRenderer unit tests passed successfully!\n";
 	}
@@ -2745,6 +2746,62 @@ class PostCarouselRendererTest {
 		$seed( 4 );
 		$card = PostCarouselRenderer::render( array( 'gridPageShape' => '2' ) );
 		$this->assert_true( false === strpos( $card, 'is-grid-shape-' ), 'Card layouts get no grid shape class' );
+	}
+
+	/**
+	 * The thumbnail strip renders under a one-post carousel only.
+	 *
+	 * @return void
+	 */
+	public function test_thumb_strip(): void {
+		$seed = function ( int $count ): void {
+			$this->reset_state();
+			$posts = array();
+			for ( $i = 1; $i <= $count; $i++ ) {
+				$post               = new WP_Post();
+				$post->ID           = 700 + $i;
+				$post->post_title   = 'Strip post ' . $i;
+				$post->post_content = 'Body ' . $i;
+				$posts[]            = $post;
+			}
+			$GLOBALS['gslider_test_render_posts'] = $posts;
+		};
+		$one = array(
+			'Desktop' => 1,
+			'Tablet'  => 1,
+			'Mobile'  => 1,
+		);
+
+		$seed( 4 );
+		$html = PostCarouselRenderer::render(
+			array(
+				'showThumbsNav'     => true,
+				'postLayoutMode'    => 'hero',
+				'carouselPerColumn' => $one,
+			)
+		);
+		$this->assert_true( false !== strpos( $html, 'has-thumb-strip' ), 'A one-post carousel with the strip on gets has-thumb-strip' );
+		$this->assert_true( false !== strpos( $html, '<aside class="gslider-post-thumbs swiper" aria-label="Post thumbnails">' ), 'The strip is an aside named Post thumbnails' );
+		$this->assert_same( 4, substr_count( $html, 'gslider-newsroom-queue-item' ), 'The strip has one item per post' );
+		$this->assert_true( strpos( $html, 'class="swiper-wrapper"' ) < strpos( $html, 'gslider-post-thumbs' ), 'The strip comes after the carousel' );
+		$this->assert_true( false !== strpos( $html, 'data-slide-index="3"' ), 'Each item carries its slide index' );
+
+		$cases = array(
+			'strip off'          => array( 'carouselPerColumn' => $one ),
+			'three columns'      => array( 'showThumbsNav' => true ),
+			'spotlight'          => array( 'showThumbsNav' => true, 'carouselPerColumn' => $one, 'enableSpotlight' => true ),
+			'marquee'            => array( 'showThumbsNav' => true, 'carouselPerColumn' => $one, 'carouselMode' => 'marquee' ),
+			'newsroom stage'     => array( 'showThumbsNav' => true, 'postLayoutMode' => 'newsroom' ),
+			'overlay grid pages' => array( 'showThumbsNav' => true, 'postLayoutMode' => 'grid' ),
+		);
+		foreach ( $cases as $label => $attributes ) {
+			$seed( 4 );
+			$html = PostCarouselRenderer::render( $attributes );
+			$this->assert_true( false === strpos( $html, 'gslider-post-thumbs' ) && false === strpos( $html, 'has-thumb-strip' ), "No strip: {$label}" );
+		}
+
+		$this->assert_true( PostCarouselRenderer::shows_one_post_per_view( array( 'carouselPerColumn' => $one ) ), 'One column everywhere shows one post per view' );
+		$this->assert_true( ! PostCarouselRenderer::shows_one_post_per_view( array() ), 'The default 3 / 2 / 1 columns show more than one post' );
 	}
 }
 
