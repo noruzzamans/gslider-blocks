@@ -706,6 +706,18 @@ var carouselAttributes = {
     type: "string",
     default: "slide"
   },
+  carouselDirection: {
+    type: "string",
+    default: "horizontal"
+  },
+  carouselVerticalHeight: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
   mousewheelControl: {
     type: "boolean",
     default: false
@@ -6092,7 +6104,47 @@ var buildNavArrowBorderRadius = (attributes2, device) => {
   return "border-radius: 50px 50px 50px 50px;";
 };
 
+// ../../src/blocks/post-carousel/carouselEffect.js
+var EFFECTS = ["slide", "coverflow", "fade", "cube", "flip", "cards"];
+var SINGLE_POST_EFFECTS = ["fade", "cube", "flip", "cards"];
+var DEFAULT_COLUMNS = { Desktop: 3, Tablet: 2, Mobile: 1 };
+var showsOnePost = (perColumn) => Object.keys(DEFAULT_COLUMNS).every(
+  (device) => parseInt(
+    perColumn?.[device] ?? DEFAULT_COLUMNS[device],
+    10
+  ) === 1
+);
+var canFade = (attributes2 = {}) => {
+  const { carouselMode, postLayoutMode, enableSpotlight, carouselPerColumn } = attributes2;
+  if (postLayoutMode === "grid") {
+    return true;
+  }
+  if (["marquee", "mobile-only"].includes(carouselMode) || enableSpotlight) {
+    return false;
+  }
+  return postLayoutMode === "newsroom" || showsOnePost(carouselPerColumn);
+};
+var resolveCarouselEffect = (attributes2 = {}) => {
+  const effect = EFFECTS.includes(attributes2.carouselEffect) ? attributes2.carouselEffect : "slide";
+  return SINGLE_POST_EFFECTS.includes(effect) && !canFade(attributes2) ? "slide" : effect;
+};
+var HORIZONTAL_ONLY_EFFECTS = ["coverflow", "cube", "flip", "cards"];
+var resolveCarouselDirection = (attributes2 = {}) => {
+  const { carouselDirection, carouselMode, postLayoutMode, enableSpotlight } = attributes2;
+  if (carouselDirection !== "vertical" || (carouselMode || "carousel") !== "carousel" || enableSpotlight || ["newsroom", "grid"].includes(postLayoutMode) || HORIZONTAL_ONLY_EFFECTS.includes(resolveCarouselEffect(attributes2))) {
+    return "horizontal";
+  }
+  return "vertical";
+};
+
 // ../../src/blocks/post-carousel/styling/buildGlobalStyles.js
+var verticalHeightProperty = (attributes2, device) => {
+  const height = parseInt(
+    attributes2.carouselVerticalHeight?.[device],
+    10
+  );
+  return resolveCarouselDirection(attributes2) === "vertical" && height > 0 ? `--gslider-vertical-height: ${height}px;` : "";
+};
 var buildGlobalDesktop = (attributes2) => {
   const {
     blockId,
@@ -6122,6 +6174,7 @@ var buildGlobalDesktop = (attributes2) => {
             --gslider-autoplay-progress-height: ${attributes2.autoplayProgressHeight || 4}px;
             --gslider-desktop-grid-columns: ${attributes2.desktopGridColumns ?? 3};
             --gslider-desktop-grid-gap: ${attributes2.desktopGridGap ?? 24}px;
+            ${verticalHeightProperty(attributes2, "Desktop")}
             ${bgNormal}
             ${globalMarginDesktopCssStyle ? `margin: ${globalMarginDesktopCssStyle};` : ""}
             ${globalPaddingDesktopCssStyle ? `padding: ${globalPaddingDesktopCssStyle};` : ""}
@@ -6166,6 +6219,7 @@ var buildGlobalResponsive = (attributes2, device) => {
   return `
         .${blockId}.gslider-post-carousel-wrapper {
             ${bgNormal}
+            ${verticalHeightProperty(attributes2, device)}
             ${margin ? `margin: ${margin};` : ""}
             ${padding ? `padding: ${padding};` : ""}
             ${borderWidth ? `border-width: ${borderWidth};` : ""}
@@ -7040,6 +7094,7 @@ var buildPaginationStyles = (attributes2, device) => {
   const outsideBulletsRule = `
         .${blockId}.gslider-post-carousel-wrapper .swiper-horizontal>.swiper-pagination-bullets,
         .${blockId}.gslider-post-carousel-wrapper .swiper-pagination-bullets.swiper-pagination-horizontal,
+        .${blockId}.gslider-post-carousel-wrapper.is-direction-vertical .swiper-pagination-bullets.swiper-pagination-vertical,
         .${blockId}.gslider-post-carousel-wrapper .swiper-pagination-custom,
         .${blockId}.gslider-post-carousel-wrapper .swiper-pagination-fraction {
             bottom: -${outsideOffset} !important;

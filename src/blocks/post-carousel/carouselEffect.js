@@ -87,6 +87,37 @@ export const resolveCarouselEffect = ( attributes = {} ) => {
 		: effect;
 };
 
+/** Effects that turn or stack the slides in 3D and cannot run vertically. */
+export const HORIZONTAL_ONLY_EFFECTS = [ 'coverflow', 'cube', 'flip', 'cards' ];
+
+/**
+ * The direction Swiper runs in for a set of block attributes.
+ *
+ * Vertical needs the Standard Carousel mode without spotlight, a card layout
+ * (the Newsroom Stage and the Overlay Grid have their own shape) and an
+ * effect that is not 3D. Elsewhere the carousel stays horizontal. Mirrors
+ * PostCarouselRenderer::resolve_carousel_direction().
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {string} `horizontal` or `vertical`.
+ */
+export const resolveCarouselDirection = ( attributes = {} ) => {
+	const { carouselDirection, carouselMode, postLayoutMode, enableSpotlight } =
+		attributes;
+
+	if (
+		carouselDirection !== 'vertical' ||
+		( carouselMode || 'carousel' ) !== 'carousel' ||
+		enableSpotlight ||
+		[ 'newsroom', 'grid' ].includes( postLayoutMode ) ||
+		HORIZONTAL_ONLY_EFFECTS.includes( resolveCarouselEffect( attributes ) )
+	) {
+		return 'horizontal';
+	}
+
+	return 'vertical';
+};
+
 /**
  * Swiper settings for an effect.
  *

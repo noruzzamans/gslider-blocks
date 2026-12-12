@@ -34,6 +34,7 @@ import GridSwiperWrapper, {
 } from './gridPages';
 import {
 	resolveCarouselEffect,
+	resolveCarouselDirection,
 	effectSettings,
 	showsThumbStrip,
 } from './carouselEffect';
@@ -384,6 +385,7 @@ export default function Edit( {
 		? 'carousel'
 		: carouselMode || 'carousel';
 	const activeCarouselEffect = resolveCarouselEffect( attributes );
+	const activeCarouselDirection = resolveCarouselDirection( attributes );
 	const hasThumbStrip = showsThumbStrip( attributes );
 	const isMobileOnlyDesktop =
 		activeCarouselMode === 'mobile-only' && deviceType === 'Desktop';
@@ -421,6 +423,10 @@ export default function Edit( {
 		className: `gslider-post-carousel-wrapper ${ blockId } is-layout-${ activeLayoutMode } is-preset-${ activePresetStyle } is-mode-${ activeCarouselMode }${
 			isMobileOnlyDesktop ? ' editor-device-desktop' : ''
 		}${ canShowAutoplayProgress ? ' has-autoplay-progress' : '' }${
+			activeCarouselDirection === 'vertical'
+				? ' is-direction-vertical'
+				: ''
+		}${
 			activeLayoutMode === 'hero' ? ` hero-align-${ safeHeroAlign }` : ''
 		}${
 			activeLayoutMode === 'grid'
@@ -677,6 +683,9 @@ export default function Edit( {
 			return {
 				...effectSettings( activeCarouselEffect ),
 				...( isSpotlightActive ? { centeredSlides: true } : {} ),
+				...( activeCarouselDirection === 'vertical'
+					? { direction: 'vertical' }
+					: {} ),
 				breakpoints: {
 					0: {
 						slidesPerView: isGridLayout
@@ -737,9 +746,13 @@ export default function Edit( {
 									: paginationInsideRef.current,
 							type: paginationType,
 							dynamicBullets:
-								paginationType === 'bullets'
+								paginationType === 'bullets' &&
+								activeCarouselDirection !== 'vertical'
 									? dynamicBullets
 									: false,
+							// The progress bar of a vertical carousel stays horizontal.
+							progressbarOpposite:
+								activeCarouselDirection === 'vertical',
 							clickable: true,
 					  }
 					: false,
@@ -992,6 +1005,7 @@ export default function Edit( {
 		newsroomQueuePosition,
 		posts,
 		activeCarouselEffect,
+		activeCarouselDirection,
 		isGridLayout,
 		carouselPerColumn,
 		carouselPerColumnGap,
@@ -1038,6 +1052,21 @@ export default function Edit( {
 		cardStaggerDelay,
 		enableSpotlight,
 	] );
+
+	// A vertical carousel fits its height to the cards or to the height set
+	// in the settings, which reaches the canvas with the block style one
+	// render after the attribute. Refit it whenever the style changes.
+	useEffect( () => {
+		const swiper = swiperInstanceRef.current;
+		if (
+			activeCarouselDirection === 'vertical' &&
+			swiper &&
+			! swiper.destroyed
+		) {
+			swiper.emit( 'beforeResize' );
+			swiper.update();
+		}
+	}, [ blockStyle, activeCarouselDirection ] );
 
 	// An attribute can move the image or the arrows without resizing anything
 	// the watcher observes (content order, arrow position), so the offset is

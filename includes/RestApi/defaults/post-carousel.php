@@ -195,6 +195,12 @@ return [
 	'stopOnLastSlide' => false,
 	'reverseDirection' => false,
 	'carouselEffect' => 'slide',
+	'carouselDirection' => 'horizontal',
+	'carouselVerticalHeight' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
 	'mousewheelControl' => false,
 	'keyboardNavigation' => false,
 	'paginationType' => 'bullets',

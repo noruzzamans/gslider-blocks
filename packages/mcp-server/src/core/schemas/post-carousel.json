@@ -30,7 +30,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 969,
+  "totalAttributes": 971,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WP_Query",
@@ -51,6 +51,10 @@
     "autoplayProgressPosition": [
       "top",
       "bottom"
+    ],
+    "carouselDirection": [
+      "horizontal",
+      "vertical"
     ],
     "carouselEffect": [
       "slide",
@@ -675,6 +679,18 @@
     "carouselEffect": {
       "type": "string",
       "default": "slide"
+    },
+    "carouselDirection": {
+      "type": "string",
+      "default": "horizontal"
+    },
+    "carouselVerticalHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
     },
     "mousewheelControl": {
       "type": "boolean",

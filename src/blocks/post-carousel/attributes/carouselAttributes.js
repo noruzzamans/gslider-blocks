@@ -64,6 +64,18 @@ const carouselAttributes = {
 		type: 'string',
 		default: 'slide',
 	},
+	carouselDirection: {
+		type: 'string',
+		default: 'horizontal',
+	},
+	carouselVerticalHeight: {
+		type: 'object',
+		default: {
+			Desktop: '',
+			Tablet: '',
+			Mobile: '',
+		},
+	},
 	mousewheelControl: {
 		type: 'boolean',
 		default: false,

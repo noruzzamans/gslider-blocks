@@ -480,6 +480,7 @@ export const buildPaginationStyles = ( attributes, device ) => {
 	const outsideBulletsRule = `
         .${ blockId }.gslider-post-carousel-wrapper .swiper-horizontal>.swiper-pagination-bullets,
         .${ blockId }.gslider-post-carousel-wrapper .swiper-pagination-bullets.swiper-pagination-horizontal,
+        .${ blockId }.gslider-post-carousel-wrapper.is-direction-vertical .swiper-pagination-bullets.swiper-pagination-vertical,
         .${ blockId }.gslider-post-carousel-wrapper .swiper-pagination-custom,
         .${ blockId }.gslider-post-carousel-wrapper .swiper-pagination-fraction {
             bottom: -${ outsideOffset } !important;
