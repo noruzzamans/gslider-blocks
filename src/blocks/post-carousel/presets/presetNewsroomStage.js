@@ -38,7 +38,7 @@ export const newsroomStageStyles = {
 		Tablet: 0,
 		Mobile: 0,
 	},
-	carouselEffect: 'slide',
+	carouselEffect: 'fade',
 	speed: {
 		Desktop: 600,
 		Tablet: 600,

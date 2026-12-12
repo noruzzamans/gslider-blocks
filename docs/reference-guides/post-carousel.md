@@ -160,10 +160,10 @@ Card body DOM: `classic` and `minimal` keep the thumbnail where it sits in `cont
 | `classic-card` *(default)* | Classic Card | classic | 16:9 media on top, floating category badge, CTA aligned to the bottom |
 | `modern-overlay` | Modern Overlay | overlay | Full-bleed media, dark gradient scrim, frosted pills, white text |
 | `editorial-split` | Editorial Split | horizontal | Image beside text with a hairline border, two cards per row on desktop, stacks on mobile |
-| `cinematic-hero` | Cinematic Hero | hero | Full-width hero with responsive height, frosted scrim, pill CTA |
+| `cinematic-hero` | Cinematic Hero | hero | Full-width hero with responsive height, frosted scrim, pill CTA, fade transition |
 | `minimal-typo` | Minimal Typographic | minimal | Uppercase eyebrow labels, serif headline, underline-link CTA |
 | `spotlight-center` | Centered Spotlight | overlay + spotlight | Active slide scaled up, neighbours dimmed |
-| `newsroom-stage` | Newsroom Stage | newsroom | Featured slider synced with a headline playlist (Swiper Thumbs) |
+| `newsroom-stage` | Newsroom Stage | newsroom | Featured slider synced with a headline playlist (Swiper Thumbs), fade transition |
 | `changelog-timeline` | Changelog Timeline | timeline | Horizontal milestone rail with stems and date nodes |
 | `overlay-grid` | Overlay Grid | grid | Pages of one large and four small photo tiles, title and date over a dark scrim |
 
