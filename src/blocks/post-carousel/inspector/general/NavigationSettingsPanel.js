@@ -14,6 +14,22 @@ import IconPicker from '@Components/icon-picker';
 import ImageControl from '@Components/image-control';
 import { showsThumbStrip } from '../../carouselEffect';
 
+const THUMB_SIZE_OPTIONS = [
+	{ label: __( 'Small', 'gslider-blocks' ), value: 'small' },
+	{ label: __( 'Fill Width', 'gslider-blocks' ), value: 'fill' },
+];
+
+const THUMB_SIZE_HELP = {
+	small: __(
+		'Small thumbnails side by side; many posts fit in one row.',
+		'gslider-blocks'
+	),
+	fill: __(
+		'Equal thumbnails across the width: four on desktops, three on tablets, two on phones. The others scroll into view.',
+		'gslider-blocks'
+	),
+};
+
 const THUMB_STRIP_NOTE = __(
 	'The strip shows under the Standard Carousel mode. The marquee and the desktop grid do not use it, and Newsroom Stage and Overlay Grid have their own navigation.',
 	'gslider-blocks'
@@ -157,6 +173,7 @@ const NavigationSettingsPanel = ( {
 } ) => {
 	const {
 		showThumbsNav,
+		thumbStripSize,
 		navigationArrowsIconSwitcher,
 		navigationArrowPositionType,
 		navigationArrowPosition,
@@ -190,6 +207,21 @@ const NavigationSettingsPanel = ( {
 				<p className="components-base-control__help">
 					{ THUMB_STRIP_NOTE }
 				</p>
+			) }
+			{ showsThumbStrip( attributes ) && (
+				<SwitcherControl
+					label={ __( 'Thumbnail Size', 'gslider-blocks' ) }
+					options={ THUMB_SIZE_OPTIONS }
+					value={ thumbStripSize === 'fill' ? 'fill' : 'small' }
+					onChange={ ( value ) =>
+						setAttributes( { thumbStripSize: value } )
+					}
+					help={
+						THUMB_SIZE_HELP[
+							thumbStripSize === 'fill' ? 'fill' : 'small'
+						]
+					}
+				/>
 			) }
 			<ToggleControl
 				label={ __( 'Custom Icon', 'gslider-blocks' ) }

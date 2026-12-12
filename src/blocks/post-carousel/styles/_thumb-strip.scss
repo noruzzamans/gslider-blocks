@@ -1,4 +1,4 @@
-/* Post Carousel - Thumbnail strip under a one-post carousel. */
+/* Post Carousel - Thumbnail strip under the carousel. */
 
 .gslider-post-carousel-wrapper.has-thumb-strip {
 	--gslider-thumb-width: 96px;
@@ -76,5 +76,26 @@
 	@media (max-width: 767px) {
 		--gslider-thumb-width: 72px;
 		--gslider-thumb-height: 48px;
+	}
+
+	/*
+	 * Fill width: equal thumbnails across the strip, four on desktops, three
+	 * on tablets and two on phones, with the 10px gap Swiper puts between
+	 * them. The height stays fixed so outside arrows stay level.
+	 */
+	&.is-thumbs-fill {
+		--gslider-thumb-columns: 4;
+		--gslider-thumb-width: calc((100% - (var(--gslider-thumb-columns) - 1) * 10px) / var(--gslider-thumb-columns));
+		--gslider-thumb-height: 96px;
+
+		@media (max-width: 1024px) {
+			--gslider-thumb-columns: 3;
+			--gslider-thumb-height: 80px;
+		}
+
+		@media (max-width: 767px) {
+			--gslider-thumb-columns: 2;
+			--gslider-thumb-height: 64px;
+		}
 	}
 }

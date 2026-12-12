@@ -439,6 +439,10 @@ export default function Edit( {
 				  }`
 				: ''
 		}${ hasThumbStrip ? ' has-thumb-strip' : '' }${
+			hasThumbStrip && attributes.thumbStripSize === 'fill'
+				? ' is-thumbs-fill'
+				: ''
+		}${
 			activeLayoutMode === 'newsroom'
 				? ` queue-position-${ newsroomQueuePosition || 'right' }`
 				: ''
