@@ -217,7 +217,7 @@ const presetSpotlightCenter = {
 	value: 'spotlight-center',
 	label: __( 'Centered Spotlight', 'gslider-blocks' ),
 	description: __(
-		'Centered focus stage that scales up the active slide with depth shadow while subtly dimming peeking neighbor slides.',
+		'One post in focus at full size with a soft shadow, and the posts on either side shown smaller and dimmed.',
 		'gslider-blocks'
 	),
 	preview: <SpotlightCenterPreview />,

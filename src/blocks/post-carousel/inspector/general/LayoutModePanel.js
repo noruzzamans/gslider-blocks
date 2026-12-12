@@ -17,7 +17,7 @@ import useDerivedAttributes from '../useDerivedAttributes';
 const LAYOUT_MODE_OPTIONS = [
 	{ label: __( 'Classic', 'gslider-blocks' ), value: 'classic' },
 	{ label: __( 'Overlay', 'gslider-blocks' ), value: 'overlay' },
-	{ label: __( 'Horizontal', 'gslider-blocks' ), value: 'horizontal' },
+	{ label: __( 'Editorial Split', 'gslider-blocks' ), value: 'horizontal' },
 	{ label: __( 'Cinematic Hero', 'gslider-blocks' ), value: 'hero' },
 	{
 		label: __( 'Minimal Typographic', 'gslider-blocks' ),
@@ -28,7 +28,7 @@ const LAYOUT_MODE_OPTIONS = [
 		value: 'newsroom',
 	},
 	{
-		label: __( 'Timeline Rail', 'gslider-blocks' ),
+		label: __( 'Changelog Timeline', 'gslider-blocks' ),
 		value: 'timeline',
 	},
 	{
@@ -530,7 +530,7 @@ const LayoutModePanel = ( {
 								heroMobileDraft,
 								setHeroMobileDraft,
 								'heroHeightMobile',
-								340,
+								400,
 								heroHeightMobile
 							)
 						}

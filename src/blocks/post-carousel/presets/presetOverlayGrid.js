@@ -211,7 +211,7 @@ const presetOverlayGrid = {
 	value: 'overlay-grid',
 	label: __( 'Overlay Grid', 'gslider-blocks' ),
 	description: __(
-		'A front page that turns: pages of one large and four small photo tiles with the title and date over a dark scrim.',
+		'A front page that turns: pages of one large and four small photo tiles with the text over a dark scrim. Small tiles show the title and date.',
 		'gslider-blocks'
 	),
 	preview: <OverlayGridPreview />,
