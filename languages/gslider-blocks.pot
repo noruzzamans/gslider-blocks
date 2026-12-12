@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-12T14:02:52+00:00\n"
+"POT-Creation-Date: 2026-12-12T14:13:16+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -90,7 +90,7 @@ msgstr ""
 #: includes/Admin/DashboardController.php:532
 #: includes/Blocks/PostCarousel/PostCarouselRenderer.php:210
 #: admin/src/tabs/BlocksTab.js:73
-#: src/blocks/post-carousel/edit.js:1195
+#: src/blocks/post-carousel/edit.js:1221
 msgid "Post Carousel"
 msgstr ""
 
@@ -188,7 +188,7 @@ msgstr[1] ""
 
 #. translators: %d: Number of remaining categories.
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:214
-#: src/blocks/post-carousel/edit.js:1335
+#: src/blocks/post-carousel/edit.js:1361
 msgid "%d more category"
 msgid_plural "%d more categories"
 msgstr[0] ""
@@ -196,7 +196,7 @@ msgstr[1] ""
 
 #. translators: %d: Number of remaining tags.
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:232
-#: src/blocks/post-carousel/edit.js:1373
+#: src/blocks/post-carousel/edit.js:1399
 msgid "%d more tag"
 msgid_plural "%d more tags"
 msgstr[0] ""
@@ -211,7 +211,7 @@ msgstr ""
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:522
 #: includes/Blocks/PostCarousel/NewsroomBuilder.php:47
 #: src/blocks/post-carousel/components/NewsroomQueue.js:26
-#: src/blocks/post-carousel/edit.js:1882
+#: src/blocks/post-carousel/edit.js:1908
 msgid "%d min read"
 msgid_plural "%d min read"
 msgstr[0] ""
@@ -241,10 +241,10 @@ msgstr[1] ""
 #: src/blocks/logo-carousel/edit.js:860
 #: src/blocks/logo-carousel/edit.js:932
 #: src/blocks/logo-carousel/edit.js:962
-#: src/blocks/post-carousel/edit.js:2306
-#: src/blocks/post-carousel/edit.js:2336
-#: src/blocks/post-carousel/edit.js:2418
-#: src/blocks/post-carousel/edit.js:2448
+#: src/blocks/post-carousel/edit.js:2332
+#: src/blocks/post-carousel/edit.js:2362
+#: src/blocks/post-carousel/edit.js:2462
+#: src/blocks/post-carousel/edit.js:2492
 #: src/blocks/testimonial/edit.js:1152
 #: src/blocks/testimonial/edit.js:1180
 #: src/blocks/testimonial/edit.js:1253
@@ -269,10 +269,10 @@ msgstr ""
 #: src/blocks/logo-carousel/edit.js:887
 #: src/blocks/logo-carousel/edit.js:942
 #: src/blocks/logo-carousel/edit.js:982
-#: src/blocks/post-carousel/edit.js:2316
-#: src/blocks/post-carousel/edit.js:2353
-#: src/blocks/post-carousel/edit.js:2428
-#: src/blocks/post-carousel/edit.js:2465
+#: src/blocks/post-carousel/edit.js:2342
+#: src/blocks/post-carousel/edit.js:2379
+#: src/blocks/post-carousel/edit.js:2472
+#: src/blocks/post-carousel/edit.js:2509
 #: src/blocks/testimonial/edit.js:1161
 #: src/blocks/testimonial/edit.js:1207
 #: src/blocks/testimonial/edit.js:1262
@@ -283,7 +283,7 @@ msgstr ""
 #: includes/Blocks/PostCarousel/NavigationBuilder.php:90
 #: src/blocks/base/edit.js:908
 #: src/blocks/logo-carousel/edit.js:1008
-#: src/blocks/post-carousel/edit.js:2485
+#: src/blocks/post-carousel/edit.js:2529
 msgid "Carousel pagination"
 msgstr ""
 
@@ -296,23 +296,28 @@ msgid "Play carousel"
 msgstr ""
 
 #: includes/Blocks/PostCarousel/NewsroomBuilder.php:65
-#: src/blocks/post-carousel/components/NewsroomQueue.js:66
-#: src/blocks/post-carousel/edit.js:1249
+#: src/blocks/post-carousel/components/NewsroomQueue.js:76
+#: src/blocks/post-carousel/edit.js:1275
 msgid "(Untitled)"
 msgstr ""
 
-#: includes/Blocks/PostCarousel/NewsroomBuilder.php:128
-#: src/blocks/post-carousel/components/NewsroomQueue.js:60
+#: includes/Blocks/PostCarousel/NewsroomBuilder.php:131
+#: src/blocks/post-carousel/components/NewsroomQueue.js:68
+msgid "Post thumbnails"
+msgstr ""
+
+#: includes/Blocks/PostCarousel/NewsroomBuilder.php:131
+#: src/blocks/post-carousel/components/NewsroomQueue.js:69
 msgid "Story Playlist"
 msgstr ""
 
 #: includes/Blocks/PostCarousel/PostCarouselRenderer.php:209
-#: src/blocks/post-carousel/edit.js:1194
+#: src/blocks/post-carousel/edit.js:1220
 msgid "Featured Story"
 msgstr ""
 
-#: includes/Blocks/PostCarousel/PostCarouselRenderer.php:1342
-#: src/blocks/post-carousel/edit.js:2025
+#: includes/Blocks/PostCarousel/PostCarouselRenderer.php:1388
+#: src/blocks/post-carousel/edit.js:2051
 msgid "Read More"
 msgstr ""
 
@@ -1121,7 +1126,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector.js:2718
 #: src/blocks/logo-carousel/inspector.js:1093
 #: src/blocks/logo-carousel/inspector.js:2750
-#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:167
+#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:174
 #: src/blocks/post-carousel/inspector/styles/NavStylePanel.js:62
 #: src/blocks/testimonial/inspector.js:1701
 #: src/blocks/testimonial/inspector.js:4676
@@ -1132,7 +1137,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:1147
 #: src/blocks/image-slider/inspector.js:1100
 #: src/blocks/logo-carousel/inspector.js:1098
-#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:172
+#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:195
 #: src/blocks/testimonial/inspector.js:1706
 msgid "Custom Icon"
 msgstr ""
@@ -1142,7 +1147,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:3242
 #: src/blocks/image-slider/inspector.js:1113
 #: src/blocks/logo-carousel/inspector.js:1111
-#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:182
+#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:205
 #: src/blocks/testimonial/inspector.js:1719
 msgid "Left Icon"
 msgstr ""
@@ -1152,7 +1157,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:3253
 #: src/blocks/image-slider/inspector.js:1172
 #: src/blocks/logo-carousel/inspector.js:1170
-#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:192
+#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:215
 #: src/blocks/testimonial/inspector.js:1778
 msgid "Right Icon"
 msgstr ""
@@ -1161,7 +1166,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:1280
 #: src/blocks/image-slider/inspector.js:1233
 #: src/blocks/logo-carousel/inspector.js:1231
-#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:205
+#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:228
 #: src/blocks/testimonial/inspector.js:1839
 msgid "Positioning"
 msgstr ""
@@ -1182,7 +1187,7 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:1650
 #: src/blocks/logo-carousel/inspector.js:3162
 #: src/blocks/logo-carousel/inspector.js:3185
-#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:214
+#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:237
 #: src/blocks/post-carousel/inspector/general/PaginationSettingsPanel.js:34
 #: src/blocks/post-carousel/inspector/styles/PaginationStylePanel.js:91
 #: src/blocks/post-carousel/inspector/styles/PaginationStylePanel.js:108
@@ -1198,7 +1203,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:1301
 #: src/blocks/image-slider/inspector.js:1254
 #: src/blocks/logo-carousel/inspector.js:1252
-#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:224
+#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:247
 #: src/blocks/testimonial/inspector.js:1860
 msgid "Arrow Direction"
 msgstr ""
@@ -1215,11 +1220,11 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:1266
 #: src/blocks/logo-carousel/inspector.js:1313
 #: src/blocks/logo-carousel/inspector.js:1361
-#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:20
-#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:28
-#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:36
-#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:52
-#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:60
+#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:26
+#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:34
+#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:42
+#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:58
+#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:66
 #: src/blocks/testimonial/inspector.js:1874
 #: src/blocks/testimonial/inspector.js:1921
 #: src/blocks/testimonial/inspector.js:1969
@@ -1242,10 +1247,10 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:1334
 #: src/blocks/logo-carousel/inspector.js:1442
 #: src/blocks/logo-carousel/inspector.js:1497
-#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:23
-#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:31
-#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:47
-#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:55
+#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:29
+#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:37
+#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:53
+#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:61
 #: src/blocks/testimonial/inspector.js:1895
 #: src/blocks/testimonial/inspector.js:1942
 #: src/blocks/testimonial/inspector.js:2050
@@ -1261,8 +1266,8 @@ msgstr ""
 #: src/blocks/image-slider/inspector.js:1555
 #: src/blocks/logo-carousel/inspector.js:1382
 #: src/blocks/logo-carousel/inspector.js:1553
-#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:39
-#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:63
+#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:45
+#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:69
 #: src/blocks/testimonial/inspector.js:1990
 #: src/blocks/testimonial/inspector.js:2161
 msgid "Right Offset"
@@ -1280,7 +1285,7 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:1413
 #: src/blocks/logo-carousel/inspector.js:1468
 #: src/blocks/logo-carousel/inspector.js:1524
-#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:44
+#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:50
 #: src/blocks/testimonial/inspector.js:2021
 #: src/blocks/testimonial/inspector.js:2076
 #: src/blocks/testimonial/inspector.js:2132
@@ -1291,7 +1296,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:1632
 #: src/blocks/image-slider/inspector.js:1585
 #: src/blocks/logo-carousel/inspector.js:1583
-#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:280
+#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:303
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:268
 #: src/blocks/post-carousel/inspector/styles/TaxonomyStylePanel.js:101
 #: src/blocks/testimonial/inspector.js:2191
@@ -1321,7 +1326,7 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:2658
 #: src/blocks/logo-carousel/inspector.js:4200
 #: src/blocks/post-carousel/inspector/advanced/AdvancedTab.js:50
-#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:306
+#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:329
 #: src/blocks/post-carousel/inspector/styles/AuthorImageStylePanel.js:106
 #: src/blocks/post-carousel/inspector/styles/AuthorNameStylePanel.js:75
 #: src/blocks/post-carousel/inspector/styles/CardStylePanel.js:43
@@ -2657,30 +2662,30 @@ msgstr ""
 msgid "Reset Query Filters"
 msgstr ""
 
-#: src/blocks/post-carousel/edit.js:1117
+#: src/blocks/post-carousel/edit.js:1143
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:442
 msgid "Card Preset"
 msgstr ""
 
-#: src/blocks/post-carousel/edit.js:1128
+#: src/blocks/post-carousel/edit.js:1154
 msgid "Decrease Posts Count"
 msgstr ""
 
 #. translators: %d: number of posts per page
-#: src/blocks/post-carousel/edit.js:1140
+#: src/blocks/post-carousel/edit.js:1166
 msgid "Posts count: %d"
 msgstr ""
 
-#: src/blocks/post-carousel/edit.js:1143
+#: src/blocks/post-carousel/edit.js:1169
 msgid "Posts per page"
 msgstr ""
 
-#: src/blocks/post-carousel/edit.js:1149
+#: src/blocks/post-carousel/edit.js:1175
 msgid "Increase Posts Count"
 msgstr ""
 
 #. translators: %d: Number of comments.
-#: src/blocks/post-carousel/edit.js:1914
+#: src/blocks/post-carousel/edit.js:1940
 msgid "%d comment"
 msgid_plural "%d comments"
 msgstr[0] ""
@@ -3182,6 +3187,18 @@ msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/MetaSettingsPanel.js:71
 msgid "Meta Separator"
+msgstr ""
+
+#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:17
+msgid "The strip shows under a carousel with one post per view: Standard Carousel mode, one column on every device and Highlight Center Slide off. Newsroom Stage and Overlay Grid have their own navigation."
+msgstr ""
+
+#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:179
+msgid "Thumbnail Strip"
+msgstr ""
+
+#: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:180
+msgid "A row of post images under the slider; click one to show its post."
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/PerformanceSeoPanel.js:22

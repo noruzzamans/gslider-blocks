@@ -241,6 +241,9 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
     <?php if ( $is_newsroom_layout ) : ?>
         <?php echo NewsroomBuilder::render_queue( $rendered_post_ids, $context ); ?>
     <?php endif; ?>
+    <?php if ( ! empty( $context['show_thumb_strip'] ) ) : ?>
+        <?php echo NewsroomBuilder::render_queue( $rendered_post_ids, $context, 'thumbs' ); ?>
+    <?php endif; ?>
     <?php if ( '' !== $nav_outside ) : ?>
         <?php echo $nav_outside; ?>
     <?php endif; ?>
@@ -867,23 +870,39 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                 return 'slide';
             }
 
-            if ( ! in_array( $effect, self::SINGLE_POST_EFFECTS, true ) ) {
-                return $effect;
+            if ( in_array( $effect, self::SINGLE_POST_EFFECTS, true ) && ! self::shows_one_post_per_view( $attributes ) ) {
+                return 'slide';
             }
 
+            return $effect;
+        }
+
+        /**
+         * Whether the carousel shows one post (or one Overlay Grid page) at a time.
+         *
+         * True for the Overlay Grid, and for a standard carousel without
+         * spotlight that is the newsroom stage or has one column on every
+         * device. Mirrors canFade() in carouselEffect.js.
+         *
+         * @since 1.2.3
+         *
+         * @param array $attributes Block attributes.
+         * @return bool Whether one post shows per view.
+         */
+        public static function shows_one_post_per_view( array $attributes ): bool {
             $layout_mode = isset( $attributes['postLayoutMode'] ) && is_string( $attributes['postLayoutMode'] ) ? sanitize_key( $attributes['postLayoutMode'] ) : 'classic';
             if ( 'grid' === $layout_mode ) {
                 // The Overlay Grid always shows one page and ignores the carousel mode and spotlight.
-                return $effect;
+                return true;
             }
 
             $carousel_mode = isset( $attributes['carouselMode'] ) && is_string( $attributes['carouselMode'] ) ? sanitize_key( $attributes['carouselMode'] ) : 'carousel';
             if ( in_array( $carousel_mode, array( 'marquee', 'mobile-only' ), true ) || ! empty( $attributes['enableSpotlight'] ) ) {
-                return 'slide';
+                return false;
             }
 
-            if ( isset( $attributes['postLayoutMode'] ) && is_string( $attributes['postLayoutMode'] ) && 'newsroom' === sanitize_key( $attributes['postLayoutMode'] ) ) {
-                return $effect;
+            if ( 'newsroom' === $layout_mode ) {
+                return true;
             }
 
             $per_column = isset( $attributes['carouselPerColumn'] ) && is_array( $attributes['carouselPerColumn'] ) ? $attributes['carouselPerColumn'] : array();
@@ -895,11 +914,34 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
             foreach ( $defaults as $device => $default ) {
                 $columns = isset( $per_column[ $device ] ) && is_scalar( $per_column[ $device ] ) ? (int) $per_column[ $device ] : $default;
                 if ( 1 !== $columns ) {
-                    return 'slide';
+                    return false;
                 }
             }
 
-            return $effect;
+            return true;
+        }
+
+        /**
+         * Whether the block shows the thumbnail strip under the carousel.
+         *
+         * The strip is one image per post, so it needs one post per view; the
+         * newsroom stage has its own headline list and an Overlay Grid slide is
+         * a page of posts, so neither gets one.
+         *
+         * @since 1.2.3
+         *
+         * @param array $attributes Block attributes.
+         * @return bool Whether to render the strip.
+         */
+        public static function shows_thumb_strip( array $attributes ): bool {
+            if ( empty( $attributes['showThumbsNav'] ) ) {
+                return false;
+            }
+            $layout_mode = isset( $attributes['postLayoutMode'] ) && is_string( $attributes['postLayoutMode'] ) ? sanitize_key( $attributes['postLayoutMode'] ) : 'classic';
+            if ( in_array( $layout_mode, array( 'newsroom', 'grid' ), true ) ) {
+                return false;
+            }
+            return self::shows_one_post_per_view( $attributes );
         }
 
         /**
@@ -1124,6 +1166,10 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
 
             if ( 'grid' === $context['post_layout_mode'] ) {
                 $wrapper_classes[] = 'is-grid-shape-' . $context['grid_page_shape'];
+            }
+
+            if ( ! empty( $context['show_thumb_strip'] ) ) {
+                $wrapper_classes[] = 'has-thumb-strip';
             }
 
             if ( 'hero' === $context['post_layout_mode'] ) {
@@ -1367,6 +1413,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                 'marquee_pause_on_hover'                 => $marquee_pause_on_hover,
                 'show_autoplay_progress'                 => $show_autoplay_progress,
                 'show_play_pause'                        => $show_play_pause,
+                'show_thumb_strip'                       => self::shows_thumb_strip( $attributes ),
                 'autoplay_progress_position'             => $autoplay_progress_position,
                 'autoplay_progress_color'                => $autoplay_progress_color,
                 'autoplay_progress_height'               => $autoplay_progress_height,

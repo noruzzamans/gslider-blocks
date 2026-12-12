@@ -204,6 +204,7 @@ return [
 	'marqueePauseOnHover' => true,
 	'showAutoplayProgress' => false,
 	'showPlayPause' => true,
+	'showThumbsNav' => false,
 	'autoplayProgressPosition' => 'top',
 	'autoplayProgressColor' => '#007cba',
 	'autoplayProgressHeight' => 4,

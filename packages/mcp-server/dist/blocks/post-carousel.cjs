@@ -742,6 +742,10 @@ var carouselAttributes = {
     type: "boolean",
     default: true
   },
+  showThumbsNav: {
+    type: "boolean",
+    default: false
+  },
   autoplayProgressPosition: {
     type: "string",
     default: "top"
