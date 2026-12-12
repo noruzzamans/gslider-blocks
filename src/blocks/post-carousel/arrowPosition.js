@@ -2,17 +2,18 @@
  * Vertical position of centred navigation arrows.
  *
  * Swiper places its arrows at `--swiper-navigation-top-offset` (50% by
- * default). In the layouts that put the image at the top of the card, 50% of
- * the block is far below the image, so the arrows are placed level with the
- * image centre instead.
+ * default). In the Minimal, Timeline and Newsroom layouts, which put the image
+ * at the top of the card, 50% of the block is far below the image, so the
+ * arrows are placed level with the image centre instead. The Classic layout
+ * (Classic Card preset) keeps them in the middle of the card.
  */
 
 /** Custom property Swiper's stylesheet reads the arrows' `top` from. */
 export const ARROW_OFFSET_PROPERTY = '--swiper-navigation-top-offset';
 
-/** Layouts whose card starts with the image, above the text. */
+/** Layouts whose centred arrows line up with the image at the top of the card. */
 const IMAGE_ON_TOP_LAYOUTS =
-	'.is-layout-classic, .is-layout-minimal, .is-layout-timeline, .is-layout-newsroom';
+	'.is-layout-minimal, .is-layout-timeline, .is-layout-newsroom';
 
 /**
  * Distance from the top of `ancestor` to the top of `element`, read from the
