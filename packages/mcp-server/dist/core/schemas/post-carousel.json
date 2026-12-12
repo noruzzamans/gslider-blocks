@@ -11,13 +11,14 @@
     "cinematic-hero",
     "modern-overlay",
     "editorial-split",
+    "split-hero",
+    "coverflow",
     "newsroom-stage",
     "overlay-grid",
     "spotlight-center",
-    "minimal-typo",
-    "changelog-timeline",
     "marquee-row",
-    "split-hero"
+    "minimal-typo",
+    "changelog-timeline"
   ],
   "allowedEffects": {
     "carouselEffect": [

@@ -153,7 +153,7 @@ Mode-specific attributes:
 
 Card body DOM: `classic` and `minimal` keep the thumbnail where it sits in `contentOrder`. All other modes put the thumbnail first and every other element inside `.gslider-post-carousel-body`.
 
-### 3.2 Presets — `presetStyle` (11)
+### 3.2 Presets — `presetStyle` (12)
 
 | Value | Label | Layout mode | Description |
 | :--- | :--- | :--- | :--- |
@@ -168,8 +168,9 @@ Card body DOM: `classic` and `minimal` keep the thumbnail where it sits in `cont
 | `overlay-grid` | Overlay Grid | grid | Pages of one large and four small photo tiles over a dark scrim; small tiles show the title and date |
 | `marquee-row` | Marquee Row | classic, marquee mode | Compact cards (4 / 3 / 1 per view) on a light card with a teal accent that scroll without stopping at 7000 ms per card; pauses on hover and with the play/pause button |
 | `split-hero` | Split Hero | horizontal | One post per view on every device: image on the left half, a 32 / 26 / 22 px headline and the excerpt on the right, blue accent, fade transition; the image stacks above the text on phones |
+| `coverflow` | Coverflow | classic + spotlight, coverflow effect | Three cards (3 / 2 / 1) with the middle one in front and the side cards turned away in 3D; spotlight softened to 0.96 scale and 0.8 opacity; amber accent |
 
-The preset picker and the toolbar "Card Preset" menu list them in the order of `POST_CAROUSEL_PRESETS`: Classic Card, Cinematic Hero, Modern Overlay, Editorial Split, Newsroom Stage, Overlay Grid, Centered Spotlight, Minimal Typographic, Changelog Timeline, Marquee Row, Split Hero. The default comes first, and each row of the two-column picker pairs a card design with a photo design.
+The preset picker and the toolbar "Card Preset" menu list them in the order of `POST_CAROUSEL_PRESETS`: Classic Card, Cinematic Hero, Modern Overlay, Editorial Split, Split Hero, Coverflow, Newsroom Stage, Overlay Grid, Centered Spotlight, Marquee Row, Minimal Typographic, Changelog Timeline. The default comes first, the two most common shapes (card carousel and one-post hero) fill the first row, the two-column picker fills six rows, and look-alike presets never sit next to or above each other.
 
 Each preset file exports `{ value, label, description, ... }` and a `*Styles` attribute-override object. All preset objects carry the same set of keys, so applying one preset after another leaves nothing of the first behind; `npm run mcp:test` fails when a preset lacks a key the others set or sets a key that is not an attribute. Besides layout and styling, presets set the carousel mode (`carouselMode`, `marqueeSpeed`), playback (`autoplay`, `autoplayDelay`, `pauseOnHover`, `showAutoplayProgress`) and `paginationType`, so a preset can turn these on and the next preset turns them back off. `presetStyles` (slug → overrides) is also consumed by the MCP schema extractor and by `scripts/audit/preview.js`.
 
