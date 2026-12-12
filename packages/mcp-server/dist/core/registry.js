@@ -6,6 +6,7 @@ export const SUPPORTED_BLOCK_SLUGS = [
     'flexi-content',
     'flexi-content-item',
     'post-carousel',
+    'news-ticker',
     'base',
 ];
 /**
@@ -21,6 +22,7 @@ export const BLOCK_ID_PREFIX = {
     'flexi-content': 'gslider-flexi-content',
     'flexi-content-item': 'gslider-flexi-content-item',
     'post-carousel': 'gslider-post-carousel',
+    'news-ticker': 'gslider-news-ticker',
 };
 function loadBlockSchema(slug) {
     const url = new URL(`./schemas/${slug}.json`, import.meta.url);

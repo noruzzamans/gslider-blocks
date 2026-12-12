@@ -90,7 +90,11 @@ function checkAttributes(slug, raw) {
             errors.push(`Attribute "${key}" must be one of: ${allowed.join(', ')}.`);
         }
     }
-    for (const effectKey of ['slideEffect', 'carouselEffect']) {
+    for (const effectKey of [
+        'slideEffect',
+        'carouselEffect',
+        'tickerEffect',
+    ]) {
         const value = raw[effectKey];
         if (typeof value !== 'string') {
             continue;

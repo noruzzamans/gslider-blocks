@@ -23,6 +23,7 @@ export const BLOCK_SLUGS = [
 	'image-slider',
 	'logo-carousel',
 	'post-carousel',
+	'news-ticker',
 	'flexi-content',
 	'flexi-content-item',
 ];

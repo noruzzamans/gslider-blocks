@@ -17,6 +17,7 @@ import {
 	ImageSliderIcon,
 	LogoCarouselIcon,
 	PostCarouselIcon,
+	NewsTickerIcon,
 	TestimonialSliderIcon,
 	ActiveStatusDotIcon,
 	ToastSuccessIcon,
@@ -76,6 +77,15 @@ const getBlocksMetadata = () => [
 			'gslider-blocks'
 		),
 		icon: <PostCarouselIcon />,
+	},
+	{
+		slug: 'news-ticker',
+		name: __( 'News Ticker', 'gslider-blocks' ),
+		description: __(
+			'Breaking-news headlines from your posts, one at a time on a single line, with play and pause.',
+			'gslider-blocks'
+		),
+		icon: <NewsTickerIcon />,
 	},
 	{
 		slug: 'testimonial',

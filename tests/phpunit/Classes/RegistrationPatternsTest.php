@@ -198,6 +198,18 @@ class RegistrationPatternsTest {
 			],
 		];
 
+		// The News Ticker is rendered in PHP, so its pattern is a single self-closing block comment.
+		$ticker = $wp_block_patterns['gslider-blocks/breaking-news-ticker'] ?? null;
+		if ( ! is_array( $ticker ) || 'Breaking News Ticker' !== $ticker['title'] || ! in_array( 'gslider-blocks', $ticker['categories'], true ) ) {
+			fwrite( STDERR, "FAIL: Pattern 'gslider-blocks/breaking-news-ticker' was not registered with its title and category\n" );
+			exit( 1 );
+		}
+		if ( 0 !== strpos( $ticker['content'], '<!-- wp:gslider-blocks/news-ticker ' ) || '/-->' !== substr( $ticker['content'], -4 ) ) {
+			fwrite( STDERR, "FAIL: Pattern 'gslider-blocks/breaking-news-ticker' is not one self-closing news-ticker block\n" );
+			exit( 1 );
+		}
+		echo "OK: Breaking News Ticker pattern registers one self-closing news-ticker block\n";
+
 		foreach ( $expected_patterns as $pattern_name => $expected ) {
 			if ( ! isset( $wp_block_patterns[ $pattern_name ] ) ) {
 				fwrite( STDERR, "FAIL: Expected pattern '$pattern_name' was not registered\n" );

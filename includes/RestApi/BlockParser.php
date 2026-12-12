@@ -11,6 +11,7 @@
 
 namespace GSlider\RestApi;
 
+use GSlider\Blocks\NewsTicker\NewsTickerRenderer;
 use GSlider\Blocks\PostCarousel\CardMarkupBuilder;
 use GSlider\Blocks\PostCarousel\PostCarouselRenderer;
 use GSlider\Classes\StyleGenerator;
@@ -312,13 +313,19 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 					$slides = self::normalize_post_carousel( $attrs, $host_post_id );
 					break;
 
+				case 'gslider-blocks/news-ticker':
+					$slides = self::normalize_news_ticker( $attrs, $host_post_id );
+					break;
+
 				default:
 					$slides = [];
 					break;
 			}
 
 			$attrs         = self::sanitize_attrs( $attrs );
-			$swiper_config = self::extract_swiper_config( $attrs, $block_name );
+			$swiper_config = 'gslider-blocks/news-ticker' === $block_name && class_exists( NewsTickerRenderer::class )
+				? NewsTickerRenderer::build_settings( $attrs, count( $slides ) )
+				: self::extract_swiper_config( $attrs, $block_name );
 			$css           = $attrs['blockStyle'] ?? '';
 
 			$data = [
@@ -1164,6 +1171,44 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			} finally {
 				self::restore_post_context( $previous_post );
 			}
+		}
+
+		/**
+		 * Normalizes the headlines of a News Ticker block.
+		 *
+		 * Runs the same shared query as the front end and returns each post's
+		 * ID, title, link and date.
+		 *
+		 * @since 1.2.3
+		 *
+		 * @param array $attrs        Block attributes merged with defaults.
+		 * @param int   $host_post_id ID of the post holding the block, for related posts and "exclude current".
+		 * @return array List of headline objects.
+		 */
+		public static function normalize_news_ticker( array $attrs, int $host_post_id = 0 ): array {
+			if ( ! class_exists( '\WP_Query' ) || ! class_exists( PostQueryBuilder::class ) ) {
+				return [];
+			}
+
+			$query_options = PostQueryBuilder::parse_query_options( $attrs );
+			$posts_query   = new \WP_Query( PostQueryBuilder::build_query_args( $query_options, $host_post_id ) );
+			$posts         = is_array( $posts_query->posts ) ? array_slice( $posts_query->posts, 0, (int) $query_options['posts_per_page'] ) : [];
+
+			$slides = [];
+			foreach ( $posts as $post ) {
+				$post_id = (int) ( is_object( $post ) ? $post->ID : $post );
+				if ( $post_id <= 0 ) {
+					continue;
+				}
+				$slides[] = [
+					'id'    => $post_id,
+					'title' => function_exists( 'get_the_title' ) ? sanitize_text_field( (string) get_the_title( $post_id ) ) : '',
+					'link'  => function_exists( 'get_permalink' ) ? esc_url_raw( (string) get_permalink( $post_id ) ) : '',
+					'date'  => function_exists( 'get_the_date' ) ? sanitize_text_field( (string) get_the_date( '', $post_id ) ) : '',
+				];
+			}
+
+			return $slides;
 		}
 
 		/**

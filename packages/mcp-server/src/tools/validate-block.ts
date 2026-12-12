@@ -129,7 +129,11 @@ function checkAttributes(
 		}
 	}
 
-	for ( const effectKey of [ 'slideEffect', 'carouselEffect' ] as const ) {
+	for ( const effectKey of [
+		'slideEffect',
+		'carouselEffect',
+		'tickerEffect',
+	] as const ) {
 		const value = raw[ effectKey ];
 		if ( typeof value !== 'string' ) {
 			continue;

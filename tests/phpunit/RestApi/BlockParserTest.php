@@ -168,6 +168,7 @@ require_once ABSPATH . 'includes/Classes/StyleGenerator.php';
 require_once ABSPATH . 'includes/Blocks/PostCarousel/NavigationBuilder.php';
 require_once ABSPATH . 'includes/Blocks/PostCarousel/CardMarkupBuilder.php';
 require_once ABSPATH . 'includes/Query/PostQueryBuilder.php';
+require_once ABSPATH . 'includes/Blocks/NewsTicker/NewsTickerRenderer.php';
 require_once ABSPATH . 'includes/Blocks/PostCarousel/PostCarouselRenderer.php';
 require_once ABSPATH . 'includes/RestApi/BlockParser.php';
 
@@ -785,7 +786,7 @@ class BlockParserTest {
 	 */
 	public function test_attribute_defaults_matching_schemas(): void {
 		$schemas_dir = GSLIDER_DIR_PATH . 'packages/mcp-server/src/core/schemas';
-		$slugs       = [ 'base', 'testimonial', 'image-slider', 'logo-carousel', 'flexi-content', 'post-carousel' ];
+		$slugs       = [ 'base', 'testimonial', 'image-slider', 'logo-carousel', 'flexi-content', 'post-carousel', 'news-ticker' ];
 
 		// Every generated defaults file is checked, so a new block cannot be left out of this test.
 		$generated = array_map(
@@ -1375,8 +1376,33 @@ class BlockParserTest {
 		$this->assert_true( false !== strpos( $queried['css'], '.gslider-post-carousel-live{color:#111}' ) && false === strpos( strtolower( $queried['css'] ), '@import' ), 'post-carousel REST css is scoped and sanitized' );
 		$this->assert_true( null === $GLOBALS['gslider_test_bp_current_post'], 'wp_reset_postdata() resets post global after query' );
 
+		// News Ticker: the same shared query, headlines only, and the ticker's own Swiper settings.
+		$ticker = $this->normalize(
+			[
+				'blockId'      => 'gslider-news-ticker-live',
+				'postsPerPage' => [ 'Desktop' => 2 ],
+				'tickerEffect' => 'fade',
+			],
+			'gslider-blocks/news-ticker'
+		);
+		$this->assert_true( 'news-ticker' === $ticker['sliderType'] && 2 === $ticker['totalSlides'], 'news-ticker reports its type and enforces the posts count over sticky overflow' );
+		$this->assert_true(
+			[
+				'id'    => 301,
+				'title' => 'Editorial Launch',
+				'link'  => 'https://example.org/post-301/',
+				'date'  => 'November 10, 2026',
+			] === $ticker['slides'][0],
+			'news-ticker slides carry the sanitized title, link and date'
+		);
+		$this->assert_true( 'fade' === $ticker['swiperConfig']['effect'] && [ 'crossFade' => true ] === ( $ticker['swiperConfig']['fadeEffect'] ?? null ), 'news-ticker swiperConfig comes from the ticker settings' );
+		$this->assert_true( 4000 === ( $ticker['swiperConfig']['autoplay']['delay'] ?? null ) && true === $ticker['swiperConfig']['loop'], 'news-ticker swiperConfig autoplays and loops by default' );
+
 		$GLOBALS['gslider_test_bp_render_posts'] = [];
 		$GLOBALS['gslider_test_bp_sticky_extra'] = 0;
+
+		$empty_ticker = $this->normalize( [], 'gslider-blocks/news-ticker' );
+		$this->assert_true( 0 === $empty_ticker['totalSlides'] && false === $empty_ticker['swiperConfig']['autoplay'], 'news-ticker without posts has no slides and does not autoplay' );
 	}
 
 	/**
