@@ -38,7 +38,7 @@ export const cinematicHeroStyles = {
 		Tablet: 0,
 		Mobile: 0,
 	},
-	carouselEffect: 'slide',
+	carouselEffect: 'fade',
 	speed: {
 		Desktop: 800,
 		Tablet: 800,
