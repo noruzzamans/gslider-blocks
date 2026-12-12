@@ -13,10 +13,13 @@ The check:
 - The root element must be `svg`.
 - Elements in the SVG namespace must be known SVG elements. `script`, `foreignObject`, `use`, `image`, `set` and `animate*` are rejected, as is any element in the XHTML namespace. Names are compared by local name, so a namespace prefix cannot hide an element.
 - Event handler attributes (`on*`) and `javascript:`, `data:` and `vbscript:` values are rejected.
+- SVG elements keep known SVG attributes and any `data-*` or `aria-*` attribute. Another attribute without a namespace is removed when the file is saved, for example the `t` and `p-id` attributes some icon sites add, or `ping` on a link. Attributes in a namespace of their own, such as the `inkscape:` and `sodipodi:` editor data, are left as they are.
 - A DOCTYPE may only declare comments and plain-text entities (like the namespace entities older Adobe Illustrator exports use).
 - The saved file is written from the parsed document: comments, processing instructions such as `xml-stylesheet`, `@import` rules in `<style>`, `xml:base` attributes, and `href` values on non-link elements that point outside the file are removed. Links on `<a>` and same-file references such as `href="#gradient"` are kept.
 
 Flattened vector artwork from Illustrator, Inkscape, Figma, Sketch and icon sets passes this check and is saved without the items listed above. Not every export is flattened, though. A file is refused when it contains `<use>`, `<image>`, `<foreignObject>` or an animation element, and some export settings add them: Sketch reuses shapes with `<use>`, Figma embeds bitmap fills with `<image>`, and Illustrator's "Preserve Illustrator Editing Capabilities" option adds `<foreignObject>`. Export such artwork again as plain outlines, without embedded images or editing data.
+
+`url(...)` values in CSS and in attributes such as `fill` are not changed, also when they point to another site: they cannot run script, and browsers do not load them when the SVG is shown with `<img>` or as a background. The header in [Add a Content Security Policy for SVG files](#add-a-content-security-policy-for-svg-files) stops them when a file is opened on its own.
 
 ---
 
