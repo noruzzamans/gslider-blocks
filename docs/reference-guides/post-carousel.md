@@ -167,6 +167,8 @@ Card body DOM: `classic` and `minimal` keep the thumbnail where it sits in `cont
 | `changelog-timeline` | Changelog Timeline | timeline | Horizontal milestone rail with stems and date nodes |
 | `overlay-grid` | Overlay Grid | grid | Pages of one large and four small photo tiles over a dark scrim; small tiles show the title and date |
 
+The preset picker and the toolbar "Card Preset" menu list them in the order of `POST_CAROUSEL_PRESETS`: Classic Card, Cinematic Hero, Modern Overlay, Editorial Split, Newsroom Stage, Overlay Grid, Centered Spotlight, Minimal Typographic, Changelog Timeline. The default comes first, and each row of the two-column picker pairs a card design with a photo design.
+
 Each preset file exports `{ value, label, description, ... }` and a `*Styles` attribute-override object. All nine objects carry the same set of keys, so applying one preset after another leaves nothing of the first behind. `presetStyles` (slug → overrides) is also consumed by the MCP schema extractor and by `scripts/audit/preview.js`.
 
 ---

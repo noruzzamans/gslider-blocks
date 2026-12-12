@@ -33,31 +33,35 @@ import presetOverlayGrid, {
  */
 export const presetStyles = {
 	'classic-card': classicCardStyles,
+	'cinematic-hero': cinematicHeroStyles,
 	'modern-overlay': modernOverlayStyles,
 	'editorial-split': editorialSplitStyles,
-	'cinematic-hero': cinematicHeroStyles,
-	'minimal-typo': minimalTypoStyles,
-	'spotlight-center': spotlightCenterStyles,
 	'newsroom-stage': newsroomStageStyles,
-	'changelog-timeline': changelogTimelineStyles,
 	'overlay-grid': overlayGridStyles,
+	'spotlight-center': spotlightCenterStyles,
+	'minimal-typo': minimalTypoStyles,
+	'changelog-timeline': changelogTimelineStyles,
 };
 
 /**
  * Post Carousel Block Presets
  *
- * Consumed by @Components/preset-selector in LayoutModePanel.
+ * Consumed by @Components/preset-selector in LayoutModePanel and by the
+ * toolbar "Card Preset" menu, in this order. The default comes first, and the
+ * two-column picker pairs a card design with a photo design in each row, so
+ * look-alike presets never sit next to or above each other. Everything else
+ * looks presets up by slug, so the order only affects what users see.
  */
 export const POST_CAROUSEL_PRESETS = [
 	presetClassicCard,
+	presetCinematicHero,
 	presetModernOverlay,
 	presetEditorialSplit,
-	presetCinematicHero,
-	presetMinimalTypo,
-	presetSpotlightCenter,
 	presetNewsroomStage,
-	presetChangelogTimeline,
 	presetOverlayGrid,
+	presetSpotlightCenter,
+	presetMinimalTypo,
+	presetChangelogTimeline,
 ];
 
 export default POST_CAROUSEL_PRESETS;

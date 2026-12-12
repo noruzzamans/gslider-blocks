@@ -8,14 +8,14 @@
   "slideField": "",
   "presets": [
     "classic-card",
+    "cinematic-hero",
     "modern-overlay",
     "editorial-split",
-    "cinematic-hero",
-    "minimal-typo",
-    "spotlight-center",
     "newsroom-stage",
-    "changelog-timeline",
-    "overlay-grid"
+    "overlay-grid",
+    "spotlight-center",
+    "minimal-typo",
+    "changelog-timeline"
   ],
   "allowedEffects": {
     "carouselEffect": [
