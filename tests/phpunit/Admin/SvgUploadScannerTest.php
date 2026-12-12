@@ -13,6 +13,7 @@
  * 8. render_notice() reports files that could not be read and never calls them passing.
  * 9. dismiss() hides the offer or the result notice until the check is run again.
  * 10. The check is offered only for SVG files added before record_start() ran.
+ * 11. The Plugins screen link brings the offer back after a dismissal or a clean result.
  *
  * Files live in an in-memory filesystem, so nothing is read from or written to disk.
  *
@@ -199,6 +200,22 @@ if ( ! function_exists( 'wp_basename' ) ) {
 	}
 }
 
+if ( ! defined( 'GSLIDER_FILE' ) ) {
+	define( 'GSLIDER_FILE', GSLIDER_DIR_PATH . 'gslider-blocks.php' );
+}
+
+if ( ! function_exists( 'plugin_basename' ) ) {
+	/**
+	 * Returns the mock plugin basename.
+	 *
+	 * @param string $file Plugin file path.
+	 * @return string
+	 */
+	function plugin_basename( $file ) {
+		return basename( dirname( (string) $file ) ) . '/' . basename( (string) $file );
+	}
+}
+
 if ( ! function_exists( '_n' ) ) {
 	/**
 	 * Returns the singular or plural string.
@@ -272,7 +289,7 @@ class SvgUploadScannerTest {
 		$wp_options              = [];
 		$current_caps            = [ 'manage_options' => true ];
 		$svg_scanner_screen      = 'upload';
-		unset( $_GET['gslider-svg-checked'] );
+		unset( $_GET['gslider-svg-checked'], $_GET[ SvgUploadScanner::QUERY_ARG ] );
 
 		foreach ( $files as $id => $content ) {
 			$path                           = "/uploads/file-{$id}.svg";
@@ -320,6 +337,7 @@ class SvgUploadScannerTest {
 		$this->test_render_notice_reports_unreadable_files();
 		$this->test_dismiss_hides_notice_until_next_check();
 		$this->test_check_is_offered_only_for_older_files();
+		$this->test_plugin_link_brings_the_offer_back();
 
 		echo "\nAll SvgUploadScanner unit tests passed successfully!\n";
 	}
@@ -359,6 +377,10 @@ class SvgUploadScannerTest {
 
 		$handlers = array_column( $wp_actions[ 'admin_post_' . SvgUploadScanner::ACTION ] ?? [], 'callback' );
 		$this->assert_true( in_array( [ $scanner, 'handle_check' ], $handlers, true ), 'register() hooks handle_check into the admin-post action' );
+
+		global $wp_filters;
+		$links = array_column( $wp_filters[ 'plugin_action_links_' . plugin_basename( GSLIDER_FILE ) ] ?? [], 'callback' );
+		$this->assert_true( in_array( [ $scanner, 'add_plugin_link' ], $links, true ), 'register() adds the Check SVG files link to the plugin row' );
 
 		$handlers = array_column( $wp_actions[ 'admin_post_' . SvgUploadScanner::DISMISS_ACTION ] ?? [], 'callback' );
 		$this->assert_true( in_array( [ $scanner, 'handle_dismiss' ], $handlers, true ), 'register() hooks handle_dismiss into its admin-post action' );
@@ -600,6 +622,55 @@ class SvgUploadScannerTest {
 		unset( $wp_options[ SvgUploadScanner::SINCE_OPTION ] );
 		$svg_scanner_attachments[1]['date'] = 2000;
 		$this->assert_true( false !== strpos( $this->render(), 'Check SVG files' ), 'render_notice() offers the check when no start time is stored' );
+	}
+
+	/**
+	 * Test 11: the Plugins screen link brings the offer back after a dismissal or a clean result.
+	 *
+	 * @return void
+	 */
+	public function test_plugin_link_brings_the_offer_back(): void {
+		global $current_caps, $wp_options, $svg_scanner_attachments;
+		$scanner = SvgUploadScanner::getInstance();
+
+		$this->set_library( [ 1 => self::UNSAFE ] );
+		$links = $scanner->add_plugin_link( [ '<a href="#">Deactivate</a>' ] );
+		$this->assert_same( 2, count( $links ), 'add_plugin_link() adds one link for an administrator' );
+		$this->assert_true( false !== strpos( $links[1], 'upload.php?' . SvgUploadScanner::QUERY_ARG . '=1' ) && false !== strpos( $links[1], 'Check SVG files' ), 'add_plugin_link() links to the Media Library with the query argument' );
+
+		$current_caps = [ 'upload_files' => true ];
+		$this->assert_same( [ 'x' ], $scanner->add_plugin_link( [ 'x' ] ), 'add_plugin_link() adds nothing for a user without manage_options' );
+		$_GET[ SvgUploadScanner::QUERY_ARG ] = '1';
+		$this->assert_same( '', $this->render(), 'render_notice() shows nothing to a user without manage_options, even with the query argument' );
+		$current_caps = [ 'manage_options' => true ];
+		unset( $_GET[ SvgUploadScanner::QUERY_ARG ] );
+
+		// Dismissed offer: quiet without the argument, offered again with it.
+		$scanner->dismiss();
+		$this->assert_same( '', $this->render(), 'render_notice() stays quiet after a dismissal without the query argument' );
+		$_GET[ SvgUploadScanner::QUERY_ARG ] = '1';
+		$html = $this->render();
+		$this->assert_true( false !== strpos( $html, 'Check SVG files' ) && false !== strpos( $html, 'value="' . SvgUploadScanner::DISMISS_ACTION . '"' ), 'render_notice() offers the check again, with Dismiss, when the query argument is set' );
+		unset( $_GET[ SvgUploadScanner::QUERY_ARG ] );
+
+		// Clean result: quiet without the argument, offered again with it.
+		$this->set_library( [ 1 => self::CLEAN ] );
+		$scanner->run_check();
+		$this->assert_same( '', $this->render(), 'render_notice() stays quiet after a clean check without the query argument' );
+		$_GET[ SvgUploadScanner::QUERY_ARG ] = '1';
+		$this->assert_true( false !== strpos( $this->render(), 'Check SVG files' ), 'render_notice() offers the check again after a clean check when the query argument is set' );
+
+		// An SVG added after the start time still counts when the check is asked for.
+		$wp_options[ SvgUploadScanner::SINCE_OPTION ] = 1000;
+		$svg_scanner_attachments[1]['date']           = 2000;
+		$this->assert_true( false !== strpos( $this->render(), 'Check SVG files' ), 'render_notice() offers the check for newer SVG files when it is asked for' );
+
+		// No SVG at all: a short message instead of the offer.
+		$this->set_library( [] );
+		$_GET[ SvgUploadScanner::QUERY_ARG ] = '1';
+		$html = $this->render();
+		$this->assert_true( false !== strpos( $html, 'no SVG files to check' ) && false === strpos( $html, 'Check SVG files' ), 'render_notice() says there is nothing to check when the library has no SVG files' );
+		unset( $_GET[ SvgUploadScanner::QUERY_ARG ] );
 	}
 }
 
