@@ -95,7 +95,17 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
             'menu_order',
             'meta_value',
             'meta_value_num',
+            'post__in',
         );
+
+        /**
+         * Most posts a block can hand-pick, the same cap as the posts count.
+         *
+         * @since 1.2.3
+         *
+         * @var int
+         */
+        private const MAX_PICKED_POSTS = 30;
 
         /**
          * Allowlisted SQL meta comparison operators.
@@ -476,6 +486,12 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
             $offset = max( 0, min( 100, $offset ) );
 
             $use_related_posts_query = ! empty( $attributes['useRelatedPostsQuery'] );
+            $include_posts           = $use_related_posts_query ? array() : self::parse_post_ids( $attributes['includePosts'] ?? '' );
+            $is_picked               = ! empty( $include_posts );
+            if ( $is_picked ) {
+                // Every picked post is shown; the posts count does not apply.
+                $posts_per_page = count( $include_posts );
+            }
             $meta_key                = isset( $attributes['metaKey'] ) ? sanitize_text_field( (string) $attributes['metaKey'] ) : '';
             $meta_value              = isset( $attributes['metaValue'] ) ? sanitize_text_field( (string) $attributes['metaValue'] ) : '';
             $meta_compare            = strtoupper( isset( $attributes['metaCompare'] ) ? sanitize_text_field( (string) $attributes['metaCompare'] ) : '=' );
@@ -490,7 +506,11 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
             if ( 'id' === $orderby ) {
                 $orderby = 'ID';
             }
-            if ( in_array( $orderby, array( 'meta_value', 'meta_value_num' ), true ) && ( '' === $meta_key || $use_related_posts_query ) ) {
+            if ( in_array( $orderby, array( 'meta_value', 'meta_value_num' ), true ) && ( '' === $meta_key || $use_related_posts_query || $is_picked ) ) {
+                $orderby = 'date';
+            }
+            // Selected order needs picked posts; picked posts have no search term to rank by.
+            if ( ( 'post__in' === $orderby && ! $is_picked ) || ( 'relevance' === $orderby && $is_picked ) ) {
                 $orderby = 'date';
             }
 
@@ -509,6 +529,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                 'authors'                 => isset( $attributes['authors'] ) ? array_map( 'intval', (array) $attributes['authors'] ) : array(),
                 'author_filter_type'      => isset( $attributes['authorFilterType'] ) ? sanitize_text_field( (string) $attributes['authorFilterType'] ) : 'include',
                 'exclude_posts'           => isset( $attributes['excludePosts'] ) ? sanitize_text_field( (string) $attributes['excludePosts'] ) : '',
+                'include_posts'           => $include_posts,
                 'offset'                  => $offset,
                 'orderby'                 => $orderby,
                 'order'                   => $order,
@@ -540,7 +561,82 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                 return self::build_related_query_args( $options, $host_post_id );
             }
 
+            if ( ! empty( $options['include_posts'] ) ) {
+                return self::build_picked_query_args( $options, $host_post_id );
+            }
+
             return self::build_standard_query_args( $options, $host_post_id );
+        }
+
+        /**
+         * Reads a list of post IDs from a block attribute.
+         *
+         * Accepts a comma-separated string or an array of integers and numeric
+         * strings. Keeps positive IDs in their first-seen order, without
+         * duplicates, up to MAX_PICKED_POSTS.
+         *
+         * @since 1.2.3
+         *
+         * @param mixed $raw Attribute value.
+         * @return int[] Post IDs.
+         */
+        private static function parse_post_ids( $raw ): array {
+            if ( is_string( $raw ) ) {
+                $raw = explode( ',', $raw );
+            }
+            if ( ! is_array( $raw ) ) {
+                return array();
+            }
+
+            $ids = array();
+            foreach ( $raw as $value ) {
+                if ( ! ( is_int( $value ) || is_string( $value ) ) || ! preg_match( '/^\s*\d+\s*$/', (string) $value ) ) {
+                    continue;
+                }
+                $id = (int) $value;
+                if ( $id > 0 && ! in_array( $id, $ids, true ) ) {
+                    $ids[] = $id;
+                }
+                if ( count( $ids ) >= self::MAX_PICKED_POSTS ) {
+                    break;
+                }
+            }
+
+            return $ids;
+        }
+
+        /**
+         * Builds WP_Query arguments for hand-picked posts.
+         *
+         * Shows exactly the picked posts that are published and of the block's
+         * post type. The taxonomy, author, date, meta, search, offset, exclude
+         * and sticky filters do not apply. "Exclude Current Post" still does.
+         *
+         * @since 1.2.3
+         *
+         * @param array $options      Normalized query options with a non-empty `include_posts`.
+         * @param int   $host_post_id Optional host post ID fallback when `get_the_ID()` is empty.
+         * @return array<string, mixed> WP_Query arguments for the picked posts.
+         */
+        private static function build_picked_query_args( array $options, int $host_post_id = 0 ): array {
+            $post_ids = array_map( 'intval', (array) $options['include_posts'] );
+
+            if ( ! empty( $options['exclude_current_post'] ) ) {
+                $current_post_id = $host_post_id > 0 ? $host_post_id : (int) get_the_ID();
+                $post_ids        = array_values( array_diff( $post_ids, array( $current_post_id ) ) );
+            }
+
+            return array(
+                'post_type'           => $options['post_type'],
+                // post__in of [0] matches nothing, where an empty array would match every post.
+                'post__in'            => ! empty( $post_ids ) ? $post_ids : array( 0 ),
+                'posts_per_page'      => max( 1, count( $post_ids ) ),
+                'post_status'         => 'publish',
+                'orderby'             => $options['orderby'],
+                'order'               => $options['order'],
+                'no_found_rows'       => true,
+                'ignore_sticky_posts' => true,
+            );
         }
 
         /**

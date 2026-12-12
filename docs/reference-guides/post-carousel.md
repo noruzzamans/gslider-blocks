@@ -217,7 +217,7 @@ The option list is `POST_CAROUSEL_EFFECT_OPTIONS` in `src/constants/index.js`. T
 
 Shared attributes from `@Components/query-settings-panel/query-attributes`:
 
-`postType` (post), `postsPerPage` (6 on every device), `categories` + `categoryFilterType`, `tags` + `tagFilterType`, `authors` + `authorFilterType`, `excludePosts` (comma-separated IDs), `offset`, `orderBy` (date), `order` (desc), `searchQuery`, `stickyPosts` (`include` \| `exclude` \| `only`), `taxonomyQuery` + `taxonomyFilterTypes` (custom taxonomies), `metaKey` / `metaValue` / `metaCompare`, `dateRange` (any), `excludeCurrentPost`.
+`postType` (post), `postsPerPage` (6 on every device), `includePosts` (comma-separated IDs, see below), `categories` + `categoryFilterType`, `tags` + `tagFilterType`, `authors` + `authorFilterType`, `excludePosts` (comma-separated IDs), `offset`, `orderBy` (date), `order` (desc), `searchQuery`, `stickyPosts` (`include` \| `exclude` \| `only`), `taxonomyQuery` + `taxonomyFilterTypes` (custom taxonomies), `metaKey` / `metaValue` / `metaCompare`, `dateRange` (any), `excludeCurrentPost`.
 
 Block-specific: `useRelatedPostsQuery` (false), `relatedPostsTaxonomy` (`category` \| `post_tag` \| `both`).
 
@@ -225,10 +225,11 @@ Block-specific: `useRelatedPostsQuery` (false), `relatedPostsTaxonomy` (`categor
 
 - `postsPerPage` is clamped to **1–30**; `offset` is clamped to **0–100**.
 - The server renders the query once per request and reads the **Desktop** value of `postsPerPage` and `offset`. The inspector and the toolbar stepper therefore write the same value to all three device keys (`deviceIndependent.js`), so the canvas and the frontend agree. The title and excerpt length limits work the same way.
-- `orderBy` is allowlisted (`date, title, name, id→ID, author, modified, relevance, rand, comment_count, menu_order, meta_value, meta_value_num`). Meta ordering falls back to `date` when there is no meta key or in related mode.
+- `orderBy` is allowlisted (`date, title, name, id→ID, author, modified, relevance, rand, comment_count, menu_order, meta_value, meta_value_num, post__in`). Meta ordering falls back to `date` when there is no meta key or in related mode.
 - `metaCompare` is allowlisted (`= != > >= < <= LIKE, NOT LIKE, EXISTS, NOT EXISTS`).
 - `post_status: publish`, `no_found_rows: true`. The post type must exist and be viewable (`resolve_post_type`).
 - **Related mode:** matches the current post's categories and/or tags (`OR` when both are used) and always excludes the current post. When the post has no matching terms it uses `post__in: [0]`, which returns nothing instead of all posts.
+- **Hand-picked posts:** when `includePosts` holds at least one valid ID and Related Posts mode is off, the block shows exactly those posts (`post__in`), at most 30, as many as were picked (`postsPerPage` does not apply), published and of `postType`. The taxonomy, author, date, meta, search, offset, exclude and sticky filters do not apply and the Query Settings panel hides them, together with the posts count and the toolbar stepper. `excludeCurrentPost` still removes the current post; if nothing is left the query uses `post__in: [0]`. IDs are read in their first-seen order without duplicates; text, negative, zero and decimal values are dropped (`parse_post_ids()` in PHP, `parsePostIds()` in `src/utils/getPostQueryArgs.js`). Order By offers **Selected Order** (`post__in`, REST `orderby=include`) while posts are picked, and picking the first post switches a date, relevance or custom field order to it; `relevance` and `meta_value*` fall back to `date`. Without picked posts `post__in` falls back to `date`. Changing the post type clears the picks. Related Posts mode ignores them.
 - **Sticky posts:** `ignore_sticky_posts` is always set, so sticky posts are never moved to the front. `include` leaves them in their normal place in the order, `exclude` adds them to `post__not_in`, and `only` uses `post__in` = sticky IDs, or `[0]` when there are none.
 
 ---

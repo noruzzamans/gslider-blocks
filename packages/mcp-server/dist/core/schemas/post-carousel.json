@@ -23,7 +23,7 @@
       "fade"
     ]
   },
-  "totalAttributes": 964,
+  "totalAttributes": 965,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WP_Query",
@@ -5624,6 +5624,10 @@
       "default": "include"
     },
     "excludePosts": {
+      "type": "string",
+      "default": ""
+    },
+    "includePosts": {
       "type": "string",
       "default": ""
     },
