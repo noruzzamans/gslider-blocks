@@ -986,6 +986,7 @@ class PostCarouselRendererTest {
 		$this->test_overlay_grid_layout();
 		$this->test_autoplay_defaults();
 		$this->test_fractional_slides_per_view();
+		$this->test_play_pause_button();
 
 		echo "\nAll PostCarouselRenderer unit tests passed successfully!\n";
 	}
@@ -2609,6 +2610,43 @@ class PostCarouselRendererTest {
 		);
 		$this->assert_same( 2.0, (float) ( $spotlight[1025] ?? 0 ), 'The spotlight keeps a whole desktop count' );
 		$this->assert_same( 1.3, $spotlight[768] ?? null, 'The spotlight keeps its decimal' );
+	}
+
+	/**
+	 * A carousel that moves on its own gets a play/pause button, first in its region.
+	 *
+	 * @return void
+	 */
+	public function test_play_pause_button(): void {
+		$this->reset_state();
+		$button = '<button type="button" class="gslider-play-pause" aria-label="Pause carousel" data-label-pause="Pause carousel" data-label-play="Play carousel">';
+
+		$autoplay = PostCarouselRenderer::render( array( 'autoplay' => true ) );
+		$this->assert_true( false !== strpos( $autoplay, $button ), 'Autoplay renders the play/pause button by default' );
+		$this->assert_true( strpos( $autoplay, $button ) < strpos( $autoplay, 'class="swiper-wrapper"' ), 'The button comes before the slides, so keyboard users reach it first' );
+		$this->assert_true( false !== strpos( $autoplay, 'gslider-play-pause-icon is-pause' ) && false !== strpos( $autoplay, 'gslider-play-pause-icon is-play' ), 'The button carries a pause and a play icon' );
+
+		$marquee = PostCarouselRenderer::render( array( 'carouselMode' => 'marquee' ) );
+		$this->assert_true( false !== strpos( $marquee, $button ), 'Marquee mode renders the button, although it hides arrows and pagination' );
+
+		$still = PostCarouselRenderer::render( array() );
+		$this->assert_true( false === strpos( $still, 'gslider-play-pause' ), 'A carousel that does not move on its own has no button' );
+
+		$off = PostCarouselRenderer::render(
+			array(
+				'autoplay'      => true,
+				'showPlayPause' => false,
+			)
+		);
+		$this->assert_true( false === strpos( $off, 'gslider-play-pause' ), 'showPlayPause false removes the button' );
+
+		$newsroom = PostCarouselRenderer::render(
+			array(
+				'autoplay'       => true,
+				'postLayoutMode' => 'newsroom',
+			)
+		);
+		$this->assert_true( 1 === substr_count( $newsroom, 'class="gslider-play-pause"' ), 'The newsroom stage renders one button, in its main carousel' );
 	}
 }
 

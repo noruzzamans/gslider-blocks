@@ -96,6 +96,10 @@ const carouselAttributes = {
 		type: 'boolean',
 		default: false,
 	},
+	showPlayPause: {
+		type: 'boolean',
+		default: true,
+	},
 	autoplayProgressPosition: {
 		type: 'string',
 		default: 'top',

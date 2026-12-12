@@ -24,7 +24,7 @@
       "fade"
     ]
   },
-  "totalAttributes": 966,
+  "totalAttributes": 967,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WP_Query",
@@ -688,6 +688,10 @@
     "showAutoplayProgress": {
       "type": "boolean",
       "default": false
+    },
+    "showPlayPause": {
+      "type": "boolean",
+      "default": true
     },
     "autoplayProgressPosition": {
       "type": "string",

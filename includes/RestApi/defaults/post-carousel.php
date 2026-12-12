@@ -202,6 +202,7 @@ return [
 	'marqueeSpeed' => 6000,
 	'marqueePauseOnHover' => true,
 	'showAutoplayProgress' => false,
+	'showPlayPause' => true,
 	'autoplayProgressPosition' => 'top',
 	'autoplayProgressColor' => '#007cba',
 	'autoplayProgressHeight' => 4,

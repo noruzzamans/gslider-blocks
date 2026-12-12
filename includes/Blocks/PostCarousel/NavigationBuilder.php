@@ -91,6 +91,26 @@ if ( ! class_exists( NavigationBuilder::class, false ) ) {
         }
 
         /**
+         * Play/pause button for a carousel that moves on its own.
+         *
+         * It starts in the playing state, so its name says what pressing it does.
+         * view.js swaps the name and the icon, and hides the button when reduced
+         * motion keeps the carousel still.
+         *
+         * @return string Button markup.
+         */
+        public static function render_play_pause(): string {
+            $pause_label = __( 'Pause carousel', 'gslider-blocks' );
+            $play_label  = __( 'Play carousel', 'gslider-blocks' );
+
+            return '<button type="button" class="gslider-play-pause" aria-label="' . esc_attr( $pause_label ) . '"'
+                . ' data-label-pause="' . esc_attr( $pause_label ) . '" data-label-play="' . esc_attr( $play_label ) . '">'
+                . '<svg class="gslider-play-pause-icon is-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'
+                . '<svg class="gslider-play-pause-icon is-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>'
+                . '</button>';
+        }
+
+        /**
          * Renders a single previous/next arrow control button with optional custom SVG or image icon.
          *
          * @since 1.2.3

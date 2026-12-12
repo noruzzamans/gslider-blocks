@@ -32,6 +32,11 @@ const GRID_NOTE = __(
 	'gslider-blocks'
 );
 
+const PLAY_PAUSE_HELP = __(
+	'Lets visitors stop the movement with the keyboard, mouse or touch. Keep it on: a carousel that moves on its own needs a way to pause it.',
+	'gslider-blocks'
+);
+
 const CAROUSEL_MODE_OPTIONS = [
 	{ label: __( 'Standard Carousel', 'gslider-blocks' ), value: 'carousel' },
 	{
@@ -87,6 +92,7 @@ const CarouselSettingsPanel = ( {
 		marqueeSpeed,
 		marqueePauseOnHover,
 		showAutoplayProgress,
+		showPlayPause,
 		autoplayProgressPosition,
 		autoplayProgressColor,
 		autoplayProgressHeight,
@@ -182,6 +188,14 @@ const CarouselSettingsPanel = ( {
 						checked={ marqueePauseOnHover ?? true }
 						onChange={ ( value ) =>
 							setAttributes( { marqueePauseOnHover: value } )
+						}
+					/>
+					<ToggleControl
+						label={ __( 'Play/Pause Button', 'gslider-blocks' ) }
+						help={ PLAY_PAUSE_HELP }
+						checked={ showPlayPause ?? true }
+						onChange={ ( value ) =>
+							setAttributes( { showPlayPause: value } )
 						}
 					/>
 				</>
@@ -393,6 +407,17 @@ const CarouselSettingsPanel = ( {
 								step={ 100 }
 								resetFallbackValue={ '5000' }
 								isRangeUnit={ false }
+							/>
+							<ToggleControl
+								label={ __(
+									'Play/Pause Button',
+									'gslider-blocks'
+								) }
+								help={ PLAY_PAUSE_HELP }
+								checked={ showPlayPause ?? true }
+								onChange={ ( value ) =>
+									setAttributes( { showPlayPause: value } )
+								}
 							/>
 							<ToggleControl
 								label={ __(
