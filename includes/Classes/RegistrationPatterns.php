@@ -370,6 +370,17 @@ if ( ! class_exists( RegistrationPatterns::class, false ) ) {
 						__( 'banner', 'gslider-blocks' ),
 					],
 				],
+				'gslider-blocks/breaking-news-ticker' => [
+					'title'       => __( 'Breaking News Ticker', 'gslider-blocks' ),
+					'description' => __( 'Your five latest posts as a breaking-news ticker that fades from one headline to the next, with play and pause.', 'gslider-blocks' ),
+					'keywords'    => [
+						__( 'news', 'gslider-blocks' ),
+						__( 'ticker', 'gslider-blocks' ),
+						__( 'breaking', 'gslider-blocks' ),
+						__( 'headlines', 'gslider-blocks' ),
+						__( 'posts', 'gslider-blocks' ),
+					],
+				],
 			];
 		}
 

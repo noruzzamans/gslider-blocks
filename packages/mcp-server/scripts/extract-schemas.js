@@ -16,6 +16,7 @@ const BLOCK_SLUGS = [
 	'flexi-content',
 	'flexi-content-item',
 	'post-carousel',
+	'news-ticker',
 	'base',
 ];
 
@@ -389,6 +390,18 @@ async function resolveSlideSchema( slug, rawAttrs, slideFields, blockJson ) {
 		};
 	}
 
+	if ( slug === 'news-ticker' ) {
+		return {
+			slideField: '',
+			slideItemSchema: {
+				type: 'dynamicQuery',
+				source: 'WP_Query',
+				render: blockJson.render || 'file:./render.php',
+				postFields: [ 'id', 'title', 'link', 'date' ],
+			},
+		};
+	}
+
 	if ( slug === 'post-carousel' ) {
 		return {
 			slideField: '',
@@ -477,7 +490,9 @@ async function generate() {
 
 		const hasSliderType = slug in rawAttrs && 'sliderType' in rawAttrs;
 		const allowedEffects = {};
-		if ( slug !== 'flexi-content-item' ) {
+		if ( slug === 'news-ticker' ) {
+			allowedEffects.tickerEffect = [ 'slide', 'fade' ];
+		} else if ( slug !== 'flexi-content-item' ) {
 			allowedEffects.carouselEffect =
 				slug === 'post-carousel'
 					? constants.postCarouselEffects

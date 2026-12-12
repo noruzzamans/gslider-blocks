@@ -14,6 +14,7 @@ export interface BlockSummary {
 		carouselEffect?: string[];
 		slideEffect?: string[];
 		sliderType?: string[];
+		tickerEffect?: string[];
 	};
 }
 
@@ -38,6 +39,7 @@ export const SUPPORTED_BLOCK_SLUGS = [
 	'flexi-content',
 	'flexi-content-item',
 	'post-carousel',
+	'news-ticker',
 	'base',
 ] as const;
 
@@ -56,6 +58,7 @@ export const BLOCK_ID_PREFIX: Record< SupportedBlockSlug, string > = {
 	'flexi-content': 'gslider-flexi-content',
 	'flexi-content-item': 'gslider-flexi-content-item',
 	'post-carousel': 'gslider-post-carousel',
+	'news-ticker': 'gslider-news-ticker',
 };
 
 function loadBlockSchema( slug: string ): BlockDetail {

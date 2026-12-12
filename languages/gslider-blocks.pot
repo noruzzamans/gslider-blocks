@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-12T14:40:18+00:00\n"
+"POT-Creation-Date: 2026-12-12T15:06:27+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -63,58 +63,63 @@ msgstr ""
 msgid "Unknown block slug."
 msgstr ""
 
-#: includes/Admin/DashboardController.php:357
+#: includes/Admin/DashboardController.php:358
 msgid "Another block status update is in progress. Please try again in a moment."
 msgstr ""
 
-#: includes/Admin/DashboardController.php:512
+#: includes/Admin/DashboardController.php:513
 msgid "Base"
 msgstr ""
 
-#: includes/Admin/DashboardController.php:517
+#: includes/Admin/DashboardController.php:518
 msgid "Flexi Content"
 msgstr ""
 
-#: includes/Admin/DashboardController.php:522
-#: admin/src/tabs/BlocksTab.js:55
+#: includes/Admin/DashboardController.php:523
+#: admin/src/tabs/BlocksTab.js:56
 #: src/blocks/image-slider/edit.js:637
 msgid "Image Slider"
 msgstr ""
 
-#: includes/Admin/DashboardController.php:527
-#: admin/src/tabs/BlocksTab.js:64
+#: includes/Admin/DashboardController.php:528
+#: admin/src/tabs/BlocksTab.js:65
 #: src/blocks/logo-carousel/edit.js:447
 msgid "Logo Carousel"
 msgstr ""
 
-#: includes/Admin/DashboardController.php:532
-#: includes/Blocks/PostCarousel/PostCarouselRenderer.php:219
-#: admin/src/tabs/BlocksTab.js:73
-#: src/blocks/post-carousel/edit.js:1247
+#: includes/Admin/DashboardController.php:533
+#: includes/Blocks/PostCarousel/PostCarouselRenderer.php:186
+#: admin/src/tabs/BlocksTab.js:74
+#: src/blocks/post-carousel/edit.js:1250
 msgid "Post Carousel"
 msgstr ""
 
-#: includes/Admin/DashboardController.php:537
+#: includes/Admin/DashboardController.php:538
+#: admin/src/tabs/BlocksTab.js:83
+msgid "News Ticker"
+msgstr ""
+
+#: includes/Admin/DashboardController.php:543
 msgid "Testimonial"
 msgstr ""
 
-#: includes/Admin/DashboardController.php:596
+#: includes/Admin/DashboardController.php:602
 msgid "Response status."
 msgstr ""
 
-#: includes/Admin/DashboardController.php:602
+#: includes/Admin/DashboardController.php:608
 msgid "Plugin version."
 msgstr ""
 
-#: includes/Admin/DashboardController.php:607
+#: includes/Admin/DashboardController.php:613
 msgid "Total number of published sliders across posts and pages."
 msgstr ""
 
-#: includes/Admin/DashboardController.php:612
+#: includes/Admin/DashboardController.php:618
 msgid "List of available blocks with active status."
 msgstr ""
 
-#: includes/Admin/DashboardController.php:634
+#: includes/Admin/DashboardController.php:640
 msgid "Server and WordPress environment metrics."
 msgstr ""
 
@@ -186,9 +191,40 @@ msgid_plural "GSlider Blocks could not read %d SVG files in your Media Library, 
 msgstr[0] ""
 msgstr[1] ""
 
+#: includes/Blocks/NewsTicker/NewsTickerRenderer.php:96
+#: src/blocks/news-ticker/edit.js:171
+msgid "Breaking News"
+msgstr ""
+
+#: includes/Blocks/NewsTicker/NewsTickerRenderer.php:190
+#: src/blocks/news-ticker/edit.js:271
+msgid "(no title)"
+msgstr ""
+
+#: includes/Blocks/NewsTicker/NewsTickerRenderer.php:225
+#: src/blocks/news-ticker/edit.js:308
+msgid "Previous headline"
+msgstr ""
+
+#: includes/Blocks/NewsTicker/NewsTickerRenderer.php:228
+#: src/blocks/news-ticker/edit.js:320
+#: src/blocks/news-ticker/edit.js:324
+msgid "Pause ticker"
+msgstr ""
+
+#: includes/Blocks/NewsTicker/NewsTickerRenderer.php:229
+#: src/blocks/news-ticker/edit.js:328
+msgid "Play ticker"
+msgstr ""
+
+#: includes/Blocks/NewsTicker/NewsTickerRenderer.php:236
+#: src/blocks/news-ticker/edit.js:368
+msgid "Next headline"
+msgstr ""
+
 #. translators: %d: Number of remaining categories.
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:214
-#: src/blocks/post-carousel/edit.js:1387
+#: src/blocks/post-carousel/edit.js:1390
 msgid "%d more category"
 msgid_plural "%d more categories"
 msgstr[0] ""
@@ -196,7 +232,7 @@ msgstr[1] ""
 
 #. translators: %d: Number of remaining tags.
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:232
-#: src/blocks/post-carousel/edit.js:1425
+#: src/blocks/post-carousel/edit.js:1428
 msgid "%d more tag"
 msgid_plural "%d more tags"
 msgstr[0] ""
@@ -211,7 +247,7 @@ msgstr ""
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:522
 #: includes/Blocks/PostCarousel/NewsroomBuilder.php:47
 #: src/blocks/post-carousel/components/NewsroomQueue.js:26
-#: src/blocks/post-carousel/edit.js:1934
+#: src/blocks/post-carousel/edit.js:1937
 msgid "%d min read"
 msgid_plural "%d min read"
 msgstr[0] ""
@@ -241,10 +277,10 @@ msgstr[1] ""
 #: src/blocks/logo-carousel/edit.js:860
 #: src/blocks/logo-carousel/edit.js:932
 #: src/blocks/logo-carousel/edit.js:962
-#: src/blocks/post-carousel/edit.js:2358
-#: src/blocks/post-carousel/edit.js:2388
-#: src/blocks/post-carousel/edit.js:2488
-#: src/blocks/post-carousel/edit.js:2518
+#: src/blocks/post-carousel/edit.js:2361
+#: src/blocks/post-carousel/edit.js:2391
+#: src/blocks/post-carousel/edit.js:2491
+#: src/blocks/post-carousel/edit.js:2521
 #: src/blocks/testimonial/edit.js:1152
 #: src/blocks/testimonial/edit.js:1180
 #: src/blocks/testimonial/edit.js:1253
@@ -269,10 +305,10 @@ msgstr ""
 #: src/blocks/logo-carousel/edit.js:887
 #: src/blocks/logo-carousel/edit.js:942
 #: src/blocks/logo-carousel/edit.js:982
-#: src/blocks/post-carousel/edit.js:2368
-#: src/blocks/post-carousel/edit.js:2405
-#: src/blocks/post-carousel/edit.js:2498
-#: src/blocks/post-carousel/edit.js:2535
+#: src/blocks/post-carousel/edit.js:2371
+#: src/blocks/post-carousel/edit.js:2408
+#: src/blocks/post-carousel/edit.js:2501
+#: src/blocks/post-carousel/edit.js:2538
 #: src/blocks/testimonial/edit.js:1161
 #: src/blocks/testimonial/edit.js:1207
 #: src/blocks/testimonial/edit.js:1262
@@ -283,7 +319,7 @@ msgstr ""
 #: includes/Blocks/PostCarousel/NavigationBuilder.php:90
 #: src/blocks/base/edit.js:908
 #: src/blocks/logo-carousel/edit.js:1008
-#: src/blocks/post-carousel/edit.js:2555
+#: src/blocks/post-carousel/edit.js:2558
 msgid "Carousel pagination"
 msgstr ""
 
@@ -297,7 +333,7 @@ msgstr ""
 
 #: includes/Blocks/PostCarousel/NewsroomBuilder.php:65
 #: src/blocks/post-carousel/components/NewsroomQueue.js:76
-#: src/blocks/post-carousel/edit.js:1301
+#: src/blocks/post-carousel/edit.js:1304
 msgid "(Untitled)"
 msgstr ""
 
@@ -311,13 +347,13 @@ msgstr ""
 msgid "Story Playlist"
 msgstr ""
 
-#: includes/Blocks/PostCarousel/PostCarouselRenderer.php:218
-#: src/blocks/post-carousel/edit.js:1246
+#: includes/Blocks/PostCarousel/PostCarouselRenderer.php:185
+#: src/blocks/post-carousel/edit.js:1249
 msgid "Featured Story"
 msgstr ""
 
-#: includes/Blocks/PostCarousel/PostCarouselRenderer.php:1438
-#: src/blocks/post-carousel/edit.js:2077
+#: includes/Blocks/PostCarousel/PostCarouselRenderer.php:1031
+#: src/blocks/post-carousel/edit.js:2080
 msgid "Read More"
 msgstr ""
 
@@ -449,6 +485,34 @@ msgstr ""
 msgid "cta"
 msgstr ""
 
+#: includes/Classes/RegistrationPatterns.php:374
+msgid "Breaking News Ticker"
+msgstr ""
+
+#: includes/Classes/RegistrationPatterns.php:375
+msgid "Your five latest posts as a breaking-news ticker that fades from one headline to the next, with play and pause."
+msgstr ""
+
+#: includes/Classes/RegistrationPatterns.php:377
+msgid "news"
+msgstr ""
+
+#: includes/Classes/RegistrationPatterns.php:378
+msgid "ticker"
+msgstr ""
+
+#: includes/Classes/RegistrationPatterns.php:379
+msgid "breaking"
+msgstr ""
+
+#: includes/Classes/RegistrationPatterns.php:380
+msgid "headlines"
+msgstr ""
+
+#: includes/Classes/RegistrationPatterns.php:381
+msgid "posts"
+msgstr ""
+
 #. translators: %s: Reason an SVG upload was refused.
 #: includes/Classes/SupportSVG.php:355
 msgid "GSlider Blocks: %s"
@@ -555,123 +619,127 @@ msgid_plural "%d active blocks"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/src/tabs/BlocksTab.js:37
+#: admin/src/tabs/BlocksTab.js:38
 msgid "Base Slider"
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:38
+#: admin/src/tabs/BlocksTab.js:39
 msgid "Flexible, full-featured carousel block with customizable slides, buttons, and animations."
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:46
+#: admin/src/tabs/BlocksTab.js:47
 msgid "Flexi Content Slider"
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:47
+#: admin/src/tabs/BlocksTab.js:48
 msgid "Multi-slide layout container supporting nested Gutenberg blocks per slide."
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:56
+#: admin/src/tabs/BlocksTab.js:57
 msgid "High-performance image gallery carousel with lightbox and thumbnail navigation."
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:65
+#: admin/src/tabs/BlocksTab.js:66
 msgid "Continuous client and sponsor logo showcase with grayscale and hover effects."
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:74
+#: admin/src/tabs/BlocksTab.js:75
 msgid "Dynamic WordPress post query carousel with custom layouts, metadata, and hover animations."
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:82
+#: admin/src/tabs/BlocksTab.js:84
+msgid "Breaking-news headlines from your posts, one at a time on a single line, with play and pause."
+msgstr ""
+
+#: admin/src/tabs/BlocksTab.js:92
 msgid "Testimonial Slider"
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:83
+#: admin/src/tabs/BlocksTab.js:93
 msgid "Customer reviews and ratings carousel with star ratings and avatar styling."
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:132
+#: admin/src/tabs/BlocksTab.js:142
 msgid "Your session has expired. Please reload the page and try again."
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:142
+#: admin/src/tabs/BlocksTab.js:152
 msgid "Failed to update block status. Please try again."
 msgstr ""
 
 #. translators: %s: Block name
-#: admin/src/tabs/BlocksTab.js:422
+#: admin/src/tabs/BlocksTab.js:432
 msgid "%s enabled successfully"
 msgstr ""
 
 #. translators: %s: Block name
-#: admin/src/tabs/BlocksTab.js:430
+#: admin/src/tabs/BlocksTab.js:440
 msgid "%s disabled successfully"
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:526
+#: admin/src/tabs/BlocksTab.js:536
 msgid "All slider blocks activated successfully"
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:530
+#: admin/src/tabs/BlocksTab.js:540
 msgid "All slider blocks deactivated successfully"
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:613
+#: admin/src/tabs/BlocksTab.js:623
 #: admin/src/tabs/OverviewTab.js:174
 msgid "Unable to load block status"
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:617
+#: admin/src/tabs/BlocksTab.js:627
 msgid "Loading block status"
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:624
+#: admin/src/tabs/BlocksTab.js:634
 msgid "The block list could not be loaded. Your saved settings are unchanged."
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:628
+#: admin/src/tabs/BlocksTab.js:638
 msgid "Fetching the current block status from the server."
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:642
+#: admin/src/tabs/BlocksTab.js:652
 #: admin/src/tabs/OverviewTab.js:141
 msgid "Try again"
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:656
+#: admin/src/tabs/BlocksTab.js:666
 msgid "Core Slider Blocks"
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:659
+#: admin/src/tabs/BlocksTab.js:669
 msgid "Enable or disable individual slider blocks in the Gutenberg inserter. Disabled blocks will not appear in the inserter, but existing published sliders on your site remain fully functional."
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:677
+#: admin/src/tabs/BlocksTab.js:687
 msgid "Activate All"
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:689
+#: admin/src/tabs/BlocksTab.js:699
 msgid "Deactivate All"
 msgstr ""
 
 #. translators: 1: number of active blocks, 2: total number of blocks
-#: admin/src/tabs/BlocksTab.js:697
+#: admin/src/tabs/BlocksTab.js:707
 #: admin/src/tabs/OverviewTab.js:75
 msgid "%1$d of %2$d Active"
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:737
+#: admin/src/tabs/BlocksTab.js:747
 #: src/constants/index.js:255
 msgid "Active"
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:738
+#: admin/src/tabs/BlocksTab.js:748
 msgid "Disabled"
 msgstr ""
 
 #. translators: %s: Block name
-#: admin/src/tabs/BlocksTab.js:761
+#: admin/src/tabs/BlocksTab.js:771
 msgid "Toggle %s status"
 msgstr ""
 
@@ -977,6 +1045,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:851
 #: src/blocks/image-slider/inspector.js:867
 #: src/blocks/logo-carousel/inspector.js:867
+#: src/blocks/news-ticker/inspector.js:215
 #: src/blocks/post-carousel/inspector/general/CarouselSettingsPanel.js:292
 #: src/blocks/post-carousel/inspector/general/CarouselSettingsPanel.js:402
 #: src/blocks/testimonial/inspector.js:1530
@@ -987,6 +1056,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:876
 #: src/blocks/image-slider/inspector.js:874
 #: src/blocks/logo-carousel/inspector.js:874
+#: src/blocks/news-ticker/inspector.js:172
 #: src/blocks/post-carousel/inspector/general/CarouselSettingsPanel.js:207
 #: src/blocks/post-carousel/inspector/general/CarouselSettingsPanel.js:409
 #: src/blocks/testimonial/inspector.js:1537
@@ -1041,6 +1111,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:924
 #: src/blocks/image-slider/inspector.js:922
 #: src/blocks/logo-carousel/inspector.js:922
+#: src/blocks/news-ticker/inspector.js:150
 #: src/blocks/post-carousel/inspector/general/CarouselSettingsPanel.js:460
 #: src/blocks/testimonial/inspector.js:1585
 msgid "Autoplay"
@@ -1059,6 +1130,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:1013
 #: src/blocks/image-slider/inspector.js:947
 #: src/blocks/logo-carousel/inspector.js:947
+#: src/blocks/news-ticker/inspector.js:195
 #: src/blocks/post-carousel/inspector/general/CarouselSettingsPanel.js:563
 #: src/blocks/testimonial/inspector.js:1610
 msgid "Transition Speed (ms)"
@@ -1325,6 +1397,7 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:2410
 #: src/blocks/logo-carousel/inspector.js:2658
 #: src/blocks/logo-carousel/inspector.js:4200
+#: src/blocks/news-ticker/inspector.js:273
 #: src/blocks/post-carousel/inspector/advanced/AdvancedTab.js:50
 #: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:329
 #: src/blocks/post-carousel/inspector/styles/AuthorImageStylePanel.js:106
@@ -1385,6 +1458,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1999
 #: src/blocks/flexi-content/inspector.js:1753
+#: src/blocks/news-ticker/inspector.js:93
 #: src/blocks/testimonial/inspector.js:1480
 #: src/blocks/testimonial/inspector.js:2312
 msgid "Content"
@@ -1414,6 +1488,9 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:3370
 #: src/blocks/logo-carousel/inspector.js:3681
 #: src/blocks/logo-carousel/inspector.js:4022
+#: src/blocks/news-ticker/inspector.js:293
+#: src/blocks/news-ticker/inspector.js:315
+#: src/blocks/news-ticker/inspector.js:331
 #: src/blocks/post-carousel/inspector/styles/AuthorNameStylePanel.js:57
 #: src/blocks/post-carousel/inspector/styles/ExcerptStylePanel.js:172
 #: src/blocks/post-carousel/inspector/styles/PaginationStylePanel.js:204
@@ -1631,6 +1708,7 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:2536
 #: src/blocks/logo-carousel/inspector.js:2864
 #: src/blocks/logo-carousel/inspector.js:4069
+#: src/blocks/news-ticker/inspector.js:259
 #: src/blocks/post-carousel/inspector/styles/CardStylePanel.js:51
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:360
 #: src/blocks/post-carousel/inspector/styles/NavStylePanel.js:123
@@ -2580,6 +2658,7 @@ msgstr ""
 
 #: src/blocks/image-slider/inspector.js:2489
 #: src/blocks/logo-carousel/inspector.js:2527
+#: src/blocks/news-ticker/inspector.js:251
 #: src/blocks/post-carousel/inspector/styles/TaxonomyStylePanel.js:64
 msgid "Text Color"
 msgstr ""
@@ -2642,6 +2721,94 @@ msgstr ""
 msgid "Logo"
 msgstr ""
 
+#: src/blocks/news-ticker/edit.js:36
+msgid "Markets rally as the new season opens"
+msgstr ""
+
+#: src/blocks/news-ticker/edit.js:40
+msgid "City council approves the riverside park"
+msgstr ""
+
+#: src/blocks/news-ticker/inspector.js:26
+#: src/constants/index.js:185
+#: src/constants/index.js:193
+msgid "Slide"
+msgstr ""
+
+#: src/blocks/news-ticker/inspector.js:27
+#: src/constants/index.js:186
+#: src/constants/index.js:200
+msgid "Fade"
+msgstr ""
+
+#: src/blocks/news-ticker/inspector.js:30
+msgid "Lets visitors stop the ticker with the keyboard, mouse or touch. Keep it on: headlines that change on their own need a way to pause them."
+msgstr ""
+
+#: src/blocks/news-ticker/inspector.js:98
+msgid "Show Label"
+msgstr ""
+
+#: src/blocks/news-ticker/inspector.js:106
+msgid "Label Text"
+msgstr ""
+
+#: src/blocks/news-ticker/inspector.js:111
+msgid "Empty shows \"Breaking News\". The label also names the ticker for screen readers."
+msgstr ""
+
+#: src/blocks/news-ticker/inspector.js:118
+#: src/blocks/post-carousel/inspector/styles/PostDateStylePanel.js:39
+msgid "Show Date"
+msgstr ""
+
+#: src/blocks/news-ticker/inspector.js:131
+#: src/blocks/post-carousel/inspector/general/GeneralTab.js:76
+#: src/components/query-settings-panel/index.js:1598
+msgid "Query Settings"
+msgstr ""
+
+#: src/blocks/news-ticker/inspector.js:137
+msgid "Playback"
+msgstr ""
+
+#: src/blocks/news-ticker/inspector.js:142
+#: src/blocks/post-carousel/inspector/general/CarouselSettingsPanel.js:148
+msgid "Transition Effect"
+msgstr ""
+
+#: src/blocks/news-ticker/inspector.js:162
+#: src/components/animation-control/index.js:171
+msgid "Delay (ms)"
+msgstr ""
+
+#: src/blocks/news-ticker/inspector.js:179
+#: src/blocks/post-carousel/inspector/general/CarouselSettingsPanel.js:214
+#: src/blocks/post-carousel/inspector/general/CarouselSettingsPanel.js:485
+msgid "Play/Pause Button"
+msgstr ""
+
+#: src/blocks/news-ticker/inspector.js:205
+msgid "Previous and Next Buttons"
+msgstr ""
+
+#: src/blocks/news-ticker/inspector.js:246
+msgid "Label"
+msgstr ""
+
+#: src/blocks/news-ticker/inspector.js:282
+msgid "Headline"
+msgstr ""
+
+#: src/blocks/news-ticker/inspector.js:304
+#: src/constants/query-constants.js:14
+msgid "Date"
+msgstr ""
+
+#: src/blocks/news-ticker/inspector.js:326
+msgid "Buttons"
+msgstr ""
+
 #: src/blocks/post-carousel/components/EmptyPostsState.js:59
 msgid "No Posts Found Matching Your Criteria"
 msgstr ""
@@ -2662,30 +2829,30 @@ msgstr ""
 msgid "Reset Query Filters"
 msgstr ""
 
-#: src/blocks/post-carousel/edit.js:1169
+#: src/blocks/post-carousel/edit.js:1172
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:442
 msgid "Card Preset"
 msgstr ""
 
-#: src/blocks/post-carousel/edit.js:1180
+#: src/blocks/post-carousel/edit.js:1183
 msgid "Decrease Posts Count"
 msgstr ""
 
 #. translators: %d: number of posts per page
-#: src/blocks/post-carousel/edit.js:1192
+#: src/blocks/post-carousel/edit.js:1195
 msgid "Posts count: %d"
 msgstr ""
 
-#: src/blocks/post-carousel/edit.js:1195
+#: src/blocks/post-carousel/edit.js:1198
 msgid "Posts per page"
 msgstr ""
 
-#: src/blocks/post-carousel/edit.js:1201
+#: src/blocks/post-carousel/edit.js:1204
 msgid "Increase Posts Count"
 msgstr ""
 
 #. translators: %d: Number of comments.
-#: src/blocks/post-carousel/edit.js:1966
+#: src/blocks/post-carousel/edit.js:1969
 msgid "%d comment"
 msgid_plural "%d comments"
 msgstr[0] ""
@@ -2747,15 +2914,6 @@ msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/CarouselSettingsPanel.js:137
 msgid "Carousel Mode"
-msgstr ""
-
-#: src/blocks/post-carousel/inspector/general/CarouselSettingsPanel.js:148
-msgid "Transition Effect"
-msgstr ""
-
-#: src/blocks/post-carousel/inspector/general/CarouselSettingsPanel.js:214
-#: src/blocks/post-carousel/inspector/general/CarouselSettingsPanel.js:485
-msgid "Play/Pause Button"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/CarouselSettingsPanel.js:227
@@ -2908,11 +3066,6 @@ msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/ContentOrderPanel.js:228
 msgid "Badge Horizontal Offset (Left/Right)"
-msgstr ""
-
-#: src/blocks/post-carousel/inspector/general/GeneralTab.js:76
-#: src/components/query-settings-panel/index.js:1598
-msgid "Query Settings"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/LayoutContentPanel.js:38
@@ -3523,10 +3676,6 @@ msgstr ""
 
 #: src/blocks/post-carousel/inspector/styles/PostDateStylePanel.js:34
 msgid "Post Date"
-msgstr ""
-
-#: src/blocks/post-carousel/inspector/styles/PostDateStylePanel.js:39
-msgid "Show Date"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:21
@@ -4183,10 +4332,6 @@ msgstr ""
 msgid "Duration (ms)"
 msgstr ""
 
-#: src/components/animation-control/index.js:171
-msgid "Delay (ms)"
-msgstr ""
-
 #: src/components/animation-control/index.js:183
 msgid "Viewport Offset (%)"
 msgstr ""
@@ -4767,16 +4912,6 @@ msgstr ""
 msgid "Ridge"
 msgstr ""
 
-#: src/constants/index.js:185
-#: src/constants/index.js:193
-msgid "Slide"
-msgstr ""
-
-#: src/constants/index.js:186
-#: src/constants/index.js:200
-msgid "Fade"
-msgstr ""
-
 #: src/constants/index.js:188
 #: src/constants/index.js:202
 msgid "Flip"
@@ -4946,10 +5081,6 @@ msgstr ""
 
 #: src/constants/index.js:319
 msgid "Vimeo"
-msgstr ""
-
-#: src/constants/query-constants.js:14
-msgid "Date"
 msgstr ""
 
 #: src/constants/query-constants.js:16
@@ -5347,6 +5478,51 @@ msgstr ""
 #: src/blocks/logo-carousel/block.json
 msgctxt "block keyword"
 msgid "logo slider"
+msgstr ""
+
+#: src/blocks/news-ticker/block.json
+msgctxt "block title"
+msgid "News Ticker"
+msgstr ""
+
+#: src/blocks/news-ticker/block.json
+msgctxt "block description"
+msgid "Show the latest headlines one at a time on a single line, after a label such as Breaking News."
+msgstr ""
+
+#: src/blocks/news-ticker/block.json
+msgctxt "block keyword"
+msgid "news"
+msgstr ""
+
+#: src/blocks/news-ticker/block.json
+msgctxt "block keyword"
+msgid "ticker"
+msgstr ""
+
+#: src/blocks/news-ticker/block.json
+msgctxt "block keyword"
+msgid "breaking"
+msgstr ""
+
+#: src/blocks/news-ticker/block.json
+msgctxt "block keyword"
+msgid "headline"
+msgstr ""
+
+#: src/blocks/news-ticker/block.json
+msgctxt "block keyword"
+msgid "latest posts"
+msgstr ""
+
+#: src/blocks/news-ticker/block.json
+msgctxt "block keyword"
+msgid "news ticker"
+msgstr ""
+
+#: src/blocks/news-ticker/block.json
+msgctxt "block keyword"
+msgid "breaking news"
 msgstr ""
 
 #: src/blocks/post-carousel/block.json
