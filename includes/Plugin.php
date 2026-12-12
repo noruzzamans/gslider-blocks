@@ -27,6 +27,7 @@ use GSlider\RestApi\QueryManager;
 use GSlider\Admin\Dashboard;
 use GSlider\Admin\DashboardController;
 use GSlider\Admin\SvgUploadScanner;
+use GSlider\Blocks\Testimonial\RatingLabel;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -67,6 +68,7 @@ if ( ! class_exists( Plugin::class, false ) ) {
 			Dashboard::class,
 			DashboardController::class,
 			SvgUploadScanner::class,
+			RatingLabel::class,
 		];
 
 		/**
