@@ -7,6 +7,8 @@
 
 const EFFECTS = [ 'slide', 'fade' ];
 
+const STYLES = [ 'step', 'marquee', 'vertical' ];
+
 const BREAKPOINTS = { 0: 'Mobile', 768: 'Tablet', 1025: 'Desktop' };
 
 /**
@@ -19,6 +21,15 @@ export const resolveTickerEffect = ( attributes = {} ) =>
 	EFFECTS.includes( attributes.tickerEffect )
 		? attributes.tickerEffect
 		: 'slide';
+
+/**
+ * The ticker style; anything unknown is `step`.
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {string} `step`, `marquee` or `vertical`.
+ */
+export const resolveTickerStyle = ( attributes = {} ) =>
+	STYLES.includes( attributes.tickerStyle ) ? attributes.tickerStyle : 'step';
 
 /**
  * A responsive whole number, clamped, with a fallback for each device.
@@ -46,7 +57,27 @@ const responsiveInt = ( value, fallback, min, max, device ) => {
  * @return {Object} Swiper settings.
  */
 const buildTickerSettings = ( attributes = {}, postCount = 0 ) => {
-	const effect = resolveTickerEffect( attributes );
+	const style = resolveTickerStyle( attributes );
+	if ( style === 'marquee' ) {
+		return {
+			marqueeSpeed: Object.fromEntries(
+				[ 'Desktop', 'Tablet', 'Mobile' ].map( ( device ) => [
+					device,
+					responsiveInt(
+						attributes.marqueeSpeed,
+						60,
+						10,
+						400,
+						device
+					),
+				] )
+			),
+			pauseOnHover: attributes.pauseOnHover !== false,
+		};
+	}
+
+	const effect =
+		style === 'vertical' ? 'slide' : resolveTickerEffect( attributes );
 	const autoplay = attributes.autoplay !== false && postCount > 1;
 	const delay = ( device ) =>
 		responsiveInt( attributes.autoplayDelay, 4000, 1000, 30000, device );
@@ -77,6 +108,7 @@ const buildTickerSettings = ( attributes = {}, postCount = 0 ) => {
 			] )
 		),
 		...( effect === 'fade' ? { fadeEffect: { crossFade: true } } : {} ),
+		...( style === 'vertical' ? { direction: 'vertical' } : {} ),
 	};
 };
 

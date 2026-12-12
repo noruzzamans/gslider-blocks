@@ -9,6 +9,7 @@
  * 4. One headline does not move: no autoplay, no loop and no buttons.
  * 5. The previous / next and play/pause buttons follow their settings; play/pause needs autoplay.
  * 6. The wrapper carries the block ID, effect class, sanitized custom classes and ID.
+ * 7. The marquee runs at a clamped speed with play/pause and no previous / next; the vertical style slides up; an unknown style steps.
  *
  * @package GSlider\Tests\Blocks
  */
@@ -287,6 +288,7 @@ class NewsTickerRendererTest {
 		$this->test_single_headline();
 		$this->test_controls();
 		$this->test_wrapper();
+		$this->test_styles();
 
 		echo "\nAll NewsTickerRenderer unit tests passed successfully!\n";
 	}
@@ -426,6 +428,58 @@ class NewsTickerRendererTest {
 	}
 
 	/**
+	 * The step, marquee and vertical styles.
+	 *
+	 * @return void
+	 */
+	public function test_styles(): void {
+		$this->seed( array( 'One', 'Two', 'Three' ) );
+
+		$html = NewsTickerRenderer::render( array() );
+		$this->assert_true( false !== strpos( $html, 'is-style-step' ), 'The ticker steps by default' );
+		$this->assert_same( 'step', NewsTickerRenderer::resolve_style( array( 'tickerStyle' => 'typewriter-x' ) ), 'An unknown style steps' );
+
+		$html     = NewsTickerRenderer::render(
+			array(
+				'tickerStyle'  => 'marquee',
+				'autoplay'     => false,
+				'marqueeSpeed' => array( 'Desktop' => 5, 'Tablet' => 120, 'Mobile' => 999 ),
+				'pauseOnHover' => false,
+			)
+		);
+		$settings = $this->settings_of( $html );
+		$this->assert_true( false !== strpos( $html, 'is-style-marquee' ), 'The marquee has its style class' );
+		$this->assert_same(
+			array(
+				'marqueeSpeed' => array(
+					'Desktop' => 10,
+					'Tablet'  => 120,
+					'Mobile'  => 400,
+				),
+				'pauseOnHover' => false,
+			),
+			$settings,
+			'The marquee settings are its clamped speed and the hover pause'
+		);
+		$this->assert_true( false !== strpos( $html, 'gslider-news-ticker-toggle' ), 'The marquee always moves, so it has a play/pause button even with autoplay off' );
+		$this->assert_true( false === strpos( $html, 'gslider-news-ticker-prev' ) && false === strpos( $html, 'gslider-news-ticker-next' ), 'The marquee has no previous or next button' );
+		$this->assert_same( array( 'Desktop' => 60, 'Tablet' => 60, 'Mobile' => 60 ), $this->settings_of( NewsTickerRenderer::render( array( 'tickerStyle' => 'marquee' ) ) )['marqueeSpeed'] ?? null, 'The marquee runs at 60 pixels per second by default' );
+
+		$settings = $this->settings_of(
+			NewsTickerRenderer::render(
+				array(
+					'tickerStyle'  => 'vertical',
+					'tickerEffect' => 'fade',
+				)
+			)
+		);
+		$this->assert_same( 'vertical', $settings['direction'] ?? null, 'The vertical style slides up' );
+		$this->assert_same( 'slide', $settings['effect'] ?? null, 'The vertical style slides even when fade is chosen' );
+		$this->assert_true( ! isset( $settings['fadeEffect'] ), 'The vertical style has no fade settings' );
+		$this->assert_true( ! isset( $this->settings_of( NewsTickerRenderer::render( array() ) )['direction'] ), 'The step style sets no direction' );
+	}
+
+	/**
 	 * The wrapper attributes.
 	 *
 	 * @return void
@@ -441,7 +495,7 @@ class NewsTickerRendererTest {
 				'globalID'     => 'top"news',
 			)
 		);
-		$this->assert_true( 0 === strpos( $html, '<div class="gslider-news-ticker-wrapper gslider-news-ticker-1a2b3c4d is-effect-fade my-ticker script other"' ), 'The wrapper carries the block ID, effect and sanitized custom classes' );
+		$this->assert_true( 0 === strpos( $html, '<div class="gslider-news-ticker-wrapper gslider-news-ticker-1a2b3c4d is-effect-fade is-style-step my-ticker script other"' ), 'The wrapper carries the block ID, effect, style and sanitized custom classes' );
 		$this->assert_true( false !== strpos( $html, 'id="topnews"' ), 'The custom ID is sanitized' );
 		$this->assert_true( false !== strpos( $html, 'data-ticker-settings="{&quot;effect&quot;:&quot;fade&quot;' ), 'The settings are printed escaped on the wrapper' );
 	}

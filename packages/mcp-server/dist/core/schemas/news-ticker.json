@@ -13,7 +13,7 @@
       "fade"
     ]
   },
-  "totalAttributes": 160,
+  "totalAttributes": 162,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WP_Query",
@@ -29,6 +29,11 @@
     "tickerEffect": [
       "slide",
       "fade"
+    ],
+    "tickerStyle": [
+      "step",
+      "marquee",
+      "vertical"
     ]
   },
   "attributes": {
@@ -395,9 +400,21 @@
       "type": "string",
       "default": ""
     },
+    "tickerStyle": {
+      "type": "string",
+      "default": "step"
+    },
     "tickerEffect": {
       "type": "string",
       "default": "slide"
+    },
+    "marqueeSpeed": {
+      "type": "object",
+      "default": {
+        "Desktop": 60,
+        "Tablet": 60,
+        "Mobile": 60
+      }
     },
     "autoplay": {
       "type": "boolean",

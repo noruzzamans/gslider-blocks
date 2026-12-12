@@ -98,7 +98,9 @@ const attributes = {
 	...colors( 'date' ),
 
 	/** Playback */
+	tickerStyle: { type: 'string', default: 'step' },
 	tickerEffect: { type: 'string', default: 'slide' },
+	marqueeSpeed: responsive( 60 ),
 	autoplay: { type: 'boolean', default: true },
 	autoplayDelay: responsive( 4000 ),
 	speed: responsive( 600 ),

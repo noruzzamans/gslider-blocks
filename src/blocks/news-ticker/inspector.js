@@ -22,6 +22,21 @@ import {
 import { syncAllDevices } from '../post-carousel/inspector/deviceIndependent';
 import AdvancedTab from '../post-carousel/inspector/advanced/AdvancedTab';
 
+const STYLE_OPTIONS = [
+	{ label: __( 'Step', 'gslider-blocks' ), value: 'step' },
+	{ label: __( 'Marquee', 'gslider-blocks' ), value: 'marquee' },
+	{ label: __( 'Vertical', 'gslider-blocks' ), value: 'vertical' },
+];
+
+const STYLE_HELP = {
+	step: __( 'One headline at a time, sliding or fading.', 'gslider-blocks' ),
+	marquee: __(
+		'All headlines run as one continuous line. Hovering, keyboard focus and the play/pause button stop it.',
+		'gslider-blocks'
+	),
+	vertical: __( 'One headline at a time, rolling up.', 'gslider-blocks' ),
+};
+
 const EFFECT_OPTIONS = [
 	{ label: __( 'Slide', 'gslider-blocks' ), value: 'slide' },
 	{ label: __( 'Fade', 'gslider-blocks' ), value: 'fade' },
@@ -71,7 +86,13 @@ const GeneralTab = ( {
 		showPlayPause,
 		showNavigation,
 		allowTouchMove,
+		tickerStyle,
+		marqueeSpeed,
 	} = attributes;
+	const style = [ 'marquee', 'vertical' ].includes( tickerStyle )
+		? tickerStyle
+		: 'step';
+	const isMarquee = style === 'marquee';
 
 	const setQueryAttributes = ( updates ) => {
 		const next = { ...updates };
@@ -139,35 +160,67 @@ const GeneralTab = ( {
 				onToggle={ () => onTogglePanel( 'playback' ) }
 			>
 				<SwitcherControl
-					label={ __( 'Transition Effect', 'gslider-blocks' ) }
-					options={ EFFECT_OPTIONS }
-					value={ tickerEffect || 'slide' }
+					label={ __( 'Ticker Style', 'gslider-blocks' ) }
+					options={ STYLE_OPTIONS }
+					value={ style }
 					onChange={ ( value ) =>
-						setAttributes( { tickerEffect: value } )
+						setAttributes( { tickerStyle: value } )
 					}
+					help={ STYLE_HELP[ style ] }
 				/>
-				<ToggleControl
-					label={ __( 'Autoplay', 'gslider-blocks' ) }
-					checked={ autoplay !== false }
-					onChange={ ( value ) =>
-						setAttributes( { autoplay: value } )
-					}
-				/>
-				{ autoplay !== false && (
+				{ style === 'step' && (
+					<SwitcherControl
+						label={ __( 'Transition Effect', 'gslider-blocks' ) }
+						options={ EFFECT_OPTIONS }
+						value={ tickerEffect || 'slide' }
+						onChange={ ( value ) =>
+							setAttributes( { tickerEffect: value } )
+						}
+					/>
+				) }
+				{ isMarquee ? (
+					<ResponsiveRangeControl
+						min={ 10 }
+						max={ 400 }
+						step={ 5 }
+						label={ __(
+							'Speed (pixels per second)',
+							'gslider-blocks'
+						) }
+						rangeValue={ marqueeSpeed }
+						onChangeValue={ ( value ) =>
+							setAttributes( { marqueeSpeed: value } )
+						}
+						deviceType={ deviceType }
+						resetFallbackValue={ '60' }
+						isRangeUnit={ false }
+					/>
+				) : (
+					<ToggleControl
+						label={ __( 'Autoplay', 'gslider-blocks' ) }
+						checked={ autoplay !== false }
+						onChange={ ( value ) =>
+							setAttributes( { autoplay: value } )
+						}
+					/>
+				) }
+				{ ! isMarquee && autoplay !== false && (
+					<ResponsiveRangeControl
+						min={ 1000 }
+						max={ 30000 }
+						step={ 500 }
+						label={ __( 'Delay (ms)', 'gslider-blocks' ) }
+						rangeValue={ autoplayDelay }
+						onChangeValue={ ( value ) =>
+							setAttributes( { autoplayDelay: value } )
+						}
+						deviceType={ deviceType }
+						resetFallbackValue={ '4000' }
+						isRangeUnit={ false }
+					/>
+				) }
+				{ ( isMarquee || autoplay !== false ) && (
 					<>
-						<ResponsiveRangeControl
-							min={ 1000 }
-							max={ 30000 }
-							step={ 500 }
-							label={ __( 'Delay (ms)', 'gslider-blocks' ) }
-							rangeValue={ autoplayDelay }
-							onChangeValue={ ( value ) =>
-								setAttributes( { autoplayDelay: value } )
-							}
-							deviceType={ deviceType }
-							resetFallbackValue={ '4000' }
-							isRangeUnit={ false }
-						/>
 						<ToggleControl
 							label={ __( 'Pause on Hover', 'gslider-blocks' ) }
 							checked={ pauseOnHover !== false }
@@ -188,36 +241,46 @@ const GeneralTab = ( {
 						/>
 					</>
 				) }
-				<ResponsiveRangeControl
-					min={ 0 }
-					max={ 5000 }
-					step={ 50 }
-					label={ __( 'Transition Speed (ms)', 'gslider-blocks' ) }
-					rangeValue={ speed }
-					onChangeValue={ ( value ) =>
-						setAttributes( { speed: value } )
-					}
-					deviceType={ deviceType }
-					resetFallbackValue={ '600' }
-					isRangeUnit={ false }
-				/>
-				<ToggleControl
-					label={ __(
-						'Previous and Next Buttons',
-						'gslider-blocks'
-					) }
-					checked={ showNavigation !== false }
-					onChange={ ( value ) =>
-						setAttributes( { showNavigation: value } )
-					}
-				/>
-				<ToggleControl
-					label={ __( 'Touch Swipe Control', 'gslider-blocks' ) }
-					checked={ allowTouchMove !== false }
-					onChange={ ( value ) =>
-						setAttributes( { allowTouchMove: value } )
-					}
-				/>
+				{ ! isMarquee && (
+					<>
+						<ResponsiveRangeControl
+							min={ 0 }
+							max={ 5000 }
+							step={ 50 }
+							label={ __(
+								'Transition Speed (ms)',
+								'gslider-blocks'
+							) }
+							rangeValue={ speed }
+							onChangeValue={ ( value ) =>
+								setAttributes( { speed: value } )
+							}
+							deviceType={ deviceType }
+							resetFallbackValue={ '600' }
+							isRangeUnit={ false }
+						/>
+						<ToggleControl
+							label={ __(
+								'Previous and Next Buttons',
+								'gslider-blocks'
+							) }
+							checked={ showNavigation !== false }
+							onChange={ ( value ) =>
+								setAttributes( { showNavigation: value } )
+							}
+						/>
+						<ToggleControl
+							label={ __(
+								'Touch Swipe Control',
+								'gslider-blocks'
+							) }
+							checked={ allowTouchMove !== false }
+							onChange={ ( value ) =>
+								setAttributes( { allowTouchMove: value } )
+							}
+						/>
+					</>
+				) }
 			</PanelBody>
 		</>
 	);

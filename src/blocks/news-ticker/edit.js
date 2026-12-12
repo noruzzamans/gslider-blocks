@@ -23,7 +23,10 @@ import EmptyPostsState from '../post-carousel/components/EmptyPostsState';
 import useDerivedAttributes from '../post-carousel/inspector/useDerivedAttributes';
 import Inspector from './inspector';
 import generateNewsTickerStyle from './styling';
-import buildTickerSettings, { resolveTickerEffect } from './tickerSettings';
+import buildTickerSettings, {
+	resolveTickerEffect,
+	resolveTickerStyle,
+} from './tickerSettings';
 import initNewsTicker from './ticker';
 
 /** Editor-only attributes that must not make useBlockIdGenerator issue a new ID. */
@@ -169,18 +172,23 @@ export default function Edit( {
 
 	const label =
 		( labelText || '' ).trim() || __( 'Breaking News', 'gslider-blocks' );
+	const tickerStyle = resolveTickerStyle( attributes );
+	const isMarquee = tickerStyle === 'marquee';
 	const settings = buildTickerSettings( attributes, postCount );
 	const settingsKey = JSON.stringify( settings );
-	const canPlay = autoplay !== false && postCount > 1;
+	// A marquee always moves and has no headline to step to.
+	const canPlay = ( isMarquee || autoplay !== false ) && postCount > 1;
+	const hasNavigation = ! isMarquee && showNavigation !== false;
 	const hasControls =
 		postCount > 1 &&
-		( showNavigation !== false || ( canPlay && showPlayPause !== false ) );
+		( hasNavigation || ( canPlay && showPlayPause !== false ) );
 
 	const blockProps = useBlockProps( {
 		className: [
 			'gslider-news-ticker-wrapper',
 			blockId,
 			`is-effect-${ resolveTickerEffect( attributes ) }`,
+			`is-style-${ tickerStyle }`,
 			( globalClass || '' ).trim(),
 		]
 			.filter( Boolean )
@@ -207,6 +215,7 @@ export default function Edit( {
 		);
 	}, [
 		settingsKey,
+		tickerStyle,
 		postCount,
 		posts,
 		showDate,
@@ -301,7 +310,7 @@ export default function Edit( {
 				</div>
 				{ hasControls && (
 					<div className="gslider-news-ticker-controls">
-						{ showNavigation !== false && (
+						{ hasNavigation && (
 							<button
 								type="button"
 								className="gslider-news-ticker-button gslider-news-ticker-prev"
@@ -361,7 +370,7 @@ export default function Edit( {
 								</svg>
 							</button>
 						) }
-						{ showNavigation !== false && (
+						{ hasNavigation && (
 							<button
 								type="button"
 								className="gslider-news-ticker-button gslider-news-ticker-next"
