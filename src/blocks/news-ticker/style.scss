@@ -208,3 +208,77 @@
 		transform: none;
 	}
 }
+
+/*
+ * Marquee: the headlines run as one continuous line. ticker.js adds a copy of
+ * the headlines and sets the duration; moving by half the line loops it.
+ */
+.gslider-news-ticker-wrapper.is-style-marquee {
+
+	.gslider-news-ticker-track .swiper-wrapper {
+		width: max-content;
+		animation: gslider-news-ticker-marquee var(--gslider-news-ticker-duration, 30s) linear infinite;
+	}
+
+	[dir="rtl"] & .gslider-news-ticker-track .swiper-wrapper {
+		animation-name: gslider-news-ticker-marquee-rtl;
+	}
+
+	/* Keyboard focus, the play/pause button and hover (when on) stop the line. */
+	.gslider-news-ticker-track:focus-within .swiper-wrapper,
+	&.is-paused .gslider-news-ticker-track .swiper-wrapper,
+	&.is-hover-pause .gslider-news-ticker-track:hover .swiper-wrapper {
+		animation-play-state: paused;
+	}
+
+	.gslider-news-ticker-item {
+		width: auto;
+		padding: 0 24px;
+
+		/* A dot between headlines. */
+		&::before {
+			content: "";
+			flex: 0 0 auto;
+			width: 6px;
+			height: 6px;
+			margin-inline-end: 12px;
+			border-radius: 50%;
+			background-color: var(--gslider-news-ticker-accent);
+		}
+	}
+
+	.gslider-news-ticker-link {
+		overflow: visible;
+		text-overflow: clip;
+	}
+}
+
+@keyframes gslider-news-ticker-marquee {
+
+	to {
+		transform: translateX(-50%);
+	}
+}
+
+@keyframes gslider-news-ticker-marquee-rtl {
+
+	to {
+		transform: translateX(50%);
+	}
+}
+
+/* Vertical: headlines roll up; the buttons point up and down. */
+.gslider-news-ticker-wrapper.is-style-vertical {
+
+	.gslider-news-ticker-track {
+		height: var(--gslider-news-ticker-height);
+	}
+
+	.gslider-news-ticker-prev svg {
+		transform: rotate(90deg);
+	}
+
+	.gslider-news-ticker-next svg {
+		transform: rotate(-90deg);
+	}
+}

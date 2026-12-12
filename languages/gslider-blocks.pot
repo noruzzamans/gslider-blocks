@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-12T15:06:27+00:00\n"
+"POT-Creation-Date: 2026-12-12T15:26:10+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -191,34 +191,34 @@ msgid_plural "GSlider Blocks could not read %d SVG files in your Media Library, 
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Blocks/NewsTicker/NewsTickerRenderer.php:96
-#: src/blocks/news-ticker/edit.js:171
+#: includes/Blocks/NewsTicker/NewsTickerRenderer.php:106
+#: src/blocks/news-ticker/edit.js:174
 msgid "Breaking News"
 msgstr ""
 
-#: includes/Blocks/NewsTicker/NewsTickerRenderer.php:190
-#: src/blocks/news-ticker/edit.js:271
+#: includes/Blocks/NewsTicker/NewsTickerRenderer.php:230
+#: src/blocks/news-ticker/edit.js:280
 msgid "(no title)"
 msgstr ""
 
-#: includes/Blocks/NewsTicker/NewsTickerRenderer.php:225
-#: src/blocks/news-ticker/edit.js:308
+#: includes/Blocks/NewsTicker/NewsTickerRenderer.php:267
+#: src/blocks/news-ticker/edit.js:317
 msgid "Previous headline"
 msgstr ""
 
-#: includes/Blocks/NewsTicker/NewsTickerRenderer.php:228
-#: src/blocks/news-ticker/edit.js:320
-#: src/blocks/news-ticker/edit.js:324
+#: includes/Blocks/NewsTicker/NewsTickerRenderer.php:270
+#: src/blocks/news-ticker/edit.js:329
+#: src/blocks/news-ticker/edit.js:333
 msgid "Pause ticker"
 msgstr ""
 
-#: includes/Blocks/NewsTicker/NewsTickerRenderer.php:229
-#: src/blocks/news-ticker/edit.js:328
+#: includes/Blocks/NewsTicker/NewsTickerRenderer.php:271
+#: src/blocks/news-ticker/edit.js:337
 msgid "Play ticker"
 msgstr ""
 
-#: includes/Blocks/NewsTicker/NewsTickerRenderer.php:236
-#: src/blocks/news-ticker/edit.js:368
+#: includes/Blocks/NewsTicker/NewsTickerRenderer.php:278
+#: src/blocks/news-ticker/edit.js:377
 msgid "Next headline"
 msgstr ""
 
@@ -1045,7 +1045,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:851
 #: src/blocks/image-slider/inspector.js:867
 #: src/blocks/logo-carousel/inspector.js:867
-#: src/blocks/news-ticker/inspector.js:215
+#: src/blocks/news-ticker/inspector.js:273
 #: src/blocks/post-carousel/inspector/general/CarouselSettingsPanel.js:292
 #: src/blocks/post-carousel/inspector/general/CarouselSettingsPanel.js:402
 #: src/blocks/testimonial/inspector.js:1530
@@ -1056,7 +1056,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:876
 #: src/blocks/image-slider/inspector.js:874
 #: src/blocks/logo-carousel/inspector.js:874
-#: src/blocks/news-ticker/inspector.js:172
+#: src/blocks/news-ticker/inspector.js:225
 #: src/blocks/post-carousel/inspector/general/CarouselSettingsPanel.js:207
 #: src/blocks/post-carousel/inspector/general/CarouselSettingsPanel.js:409
 #: src/blocks/testimonial/inspector.js:1537
@@ -1111,7 +1111,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:924
 #: src/blocks/image-slider/inspector.js:922
 #: src/blocks/logo-carousel/inspector.js:922
-#: src/blocks/news-ticker/inspector.js:150
+#: src/blocks/news-ticker/inspector.js:200
 #: src/blocks/post-carousel/inspector/general/CarouselSettingsPanel.js:460
 #: src/blocks/testimonial/inspector.js:1585
 msgid "Autoplay"
@@ -1130,7 +1130,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:1013
 #: src/blocks/image-slider/inspector.js:947
 #: src/blocks/logo-carousel/inspector.js:947
-#: src/blocks/news-ticker/inspector.js:195
+#: src/blocks/news-ticker/inspector.js:250
 #: src/blocks/post-carousel/inspector/general/CarouselSettingsPanel.js:563
 #: src/blocks/testimonial/inspector.js:1610
 msgid "Transition Speed (ms)"
@@ -1397,7 +1397,7 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:2410
 #: src/blocks/logo-carousel/inspector.js:2658
 #: src/blocks/logo-carousel/inspector.js:4200
-#: src/blocks/news-ticker/inspector.js:273
+#: src/blocks/news-ticker/inspector.js:336
 #: src/blocks/post-carousel/inspector/advanced/AdvancedTab.js:50
 #: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:329
 #: src/blocks/post-carousel/inspector/styles/AuthorImageStylePanel.js:106
@@ -1458,7 +1458,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1999
 #: src/blocks/flexi-content/inspector.js:1753
-#: src/blocks/news-ticker/inspector.js:93
+#: src/blocks/news-ticker/inspector.js:114
 #: src/blocks/testimonial/inspector.js:1480
 #: src/blocks/testimonial/inspector.js:2312
 msgid "Content"
@@ -1488,9 +1488,9 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:3370
 #: src/blocks/logo-carousel/inspector.js:3681
 #: src/blocks/logo-carousel/inspector.js:4022
-#: src/blocks/news-ticker/inspector.js:293
-#: src/blocks/news-ticker/inspector.js:315
-#: src/blocks/news-ticker/inspector.js:331
+#: src/blocks/news-ticker/inspector.js:356
+#: src/blocks/news-ticker/inspector.js:378
+#: src/blocks/news-ticker/inspector.js:394
 #: src/blocks/post-carousel/inspector/styles/AuthorNameStylePanel.js:57
 #: src/blocks/post-carousel/inspector/styles/ExcerptStylePanel.js:172
 #: src/blocks/post-carousel/inspector/styles/PaginationStylePanel.js:204
@@ -1708,7 +1708,7 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:2536
 #: src/blocks/logo-carousel/inspector.js:2864
 #: src/blocks/logo-carousel/inspector.js:4069
-#: src/blocks/news-ticker/inspector.js:259
+#: src/blocks/news-ticker/inspector.js:322
 #: src/blocks/post-carousel/inspector/styles/CardStylePanel.js:51
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:360
 #: src/blocks/post-carousel/inspector/styles/NavStylePanel.js:123
@@ -2658,7 +2658,7 @@ msgstr ""
 
 #: src/blocks/image-slider/inspector.js:2489
 #: src/blocks/logo-carousel/inspector.js:2527
-#: src/blocks/news-ticker/inspector.js:251
+#: src/blocks/news-ticker/inspector.js:314
 #: src/blocks/post-carousel/inspector/styles/TaxonomyStylePanel.js:64
 msgid "Text Color"
 msgstr ""
@@ -2721,91 +2721,124 @@ msgstr ""
 msgid "Logo"
 msgstr ""
 
-#: src/blocks/news-ticker/edit.js:36
+#: src/blocks/news-ticker/edit.js:39
 msgid "Markets rally as the new season opens"
 msgstr ""
 
-#: src/blocks/news-ticker/edit.js:40
+#: src/blocks/news-ticker/edit.js:43
 msgid "City council approves the riverside park"
 msgstr ""
 
 #: src/blocks/news-ticker/inspector.js:26
+msgid "Step"
+msgstr ""
+
+#: src/blocks/news-ticker/inspector.js:27
+msgid "Marquee"
+msgstr ""
+
+#: src/blocks/news-ticker/inspector.js:28
+#: src/constants/index.js:212
+msgid "Vertical"
+msgstr ""
+
+#: src/blocks/news-ticker/inspector.js:32
+msgid "One headline at a time, sliding or fading."
+msgstr ""
+
+#: src/blocks/news-ticker/inspector.js:33
+msgid "All headlines run as one continuous line. Hovering, keyboard focus and the play/pause button stop it."
+msgstr ""
+
+#: src/blocks/news-ticker/inspector.js:37
+msgid "One headline at a time, rolling up."
+msgstr ""
+
+#: src/blocks/news-ticker/inspector.js:41
 #: src/constants/index.js:185
 #: src/constants/index.js:193
 msgid "Slide"
 msgstr ""
 
-#: src/blocks/news-ticker/inspector.js:27
+#: src/blocks/news-ticker/inspector.js:42
 #: src/constants/index.js:186
 #: src/constants/index.js:200
 msgid "Fade"
 msgstr ""
 
-#: src/blocks/news-ticker/inspector.js:30
+#: src/blocks/news-ticker/inspector.js:45
 msgid "Lets visitors stop the ticker with the keyboard, mouse or touch. Keep it on: headlines that change on their own need a way to pause them."
 msgstr ""
 
-#: src/blocks/news-ticker/inspector.js:98
+#: src/blocks/news-ticker/inspector.js:119
 msgid "Show Label"
 msgstr ""
 
-#: src/blocks/news-ticker/inspector.js:106
+#: src/blocks/news-ticker/inspector.js:127
 msgid "Label Text"
 msgstr ""
 
-#: src/blocks/news-ticker/inspector.js:111
+#: src/blocks/news-ticker/inspector.js:132
 msgid "Empty shows \"Breaking News\". The label also names the ticker for screen readers."
 msgstr ""
 
-#: src/blocks/news-ticker/inspector.js:118
+#: src/blocks/news-ticker/inspector.js:139
 #: src/blocks/post-carousel/inspector/styles/PostDateStylePanel.js:39
 msgid "Show Date"
 msgstr ""
 
-#: src/blocks/news-ticker/inspector.js:131
+#: src/blocks/news-ticker/inspector.js:152
 #: src/blocks/post-carousel/inspector/general/GeneralTab.js:76
 #: src/components/query-settings-panel/index.js:1598
 msgid "Query Settings"
 msgstr ""
 
-#: src/blocks/news-ticker/inspector.js:137
+#: src/blocks/news-ticker/inspector.js:158
 msgid "Playback"
 msgstr ""
 
-#: src/blocks/news-ticker/inspector.js:142
+#: src/blocks/news-ticker/inspector.js:163
+msgid "Ticker Style"
+msgstr ""
+
+#: src/blocks/news-ticker/inspector.js:173
 #: src/blocks/post-carousel/inspector/general/CarouselSettingsPanel.js:148
 msgid "Transition Effect"
 msgstr ""
 
-#: src/blocks/news-ticker/inspector.js:162
+#: src/blocks/news-ticker/inspector.js:186
+msgid "Speed (pixels per second)"
+msgstr ""
+
+#: src/blocks/news-ticker/inspector.js:212
 #: src/components/animation-control/index.js:171
 msgid "Delay (ms)"
 msgstr ""
 
-#: src/blocks/news-ticker/inspector.js:179
+#: src/blocks/news-ticker/inspector.js:232
 #: src/blocks/post-carousel/inspector/general/CarouselSettingsPanel.js:214
 #: src/blocks/post-carousel/inspector/general/CarouselSettingsPanel.js:485
 msgid "Play/Pause Button"
 msgstr ""
 
-#: src/blocks/news-ticker/inspector.js:205
+#: src/blocks/news-ticker/inspector.js:263
 msgid "Previous and Next Buttons"
 msgstr ""
 
-#: src/blocks/news-ticker/inspector.js:246
+#: src/blocks/news-ticker/inspector.js:309
 msgid "Label"
 msgstr ""
 
-#: src/blocks/news-ticker/inspector.js:282
+#: src/blocks/news-ticker/inspector.js:345
 msgid "Headline"
 msgstr ""
 
-#: src/blocks/news-ticker/inspector.js:304
+#: src/blocks/news-ticker/inspector.js:367
 #: src/constants/query-constants.js:14
 msgid "Date"
 msgstr ""
 
-#: src/blocks/news-ticker/inspector.js:326
+#: src/blocks/news-ticker/inspector.js:389
 msgid "Buttons"
 msgstr ""
 
@@ -4939,10 +4972,6 @@ msgstr ""
 
 #: src/constants/index.js:211
 msgid "Horizontal"
-msgstr ""
-
-#: src/constants/index.js:212
-msgid "Vertical"
 msgstr ""
 
 #: src/constants/index.js:216

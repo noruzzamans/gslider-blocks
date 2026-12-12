@@ -625,7 +625,9 @@ var attributes = {
   ...typography("date"),
   ...colors("date"),
   /** Playback */
+  tickerStyle: { type: "string", default: "step" },
   tickerEffect: { type: "string", default: "slide" },
+  marqueeSpeed: responsive(60),
   autoplay: { type: "boolean", default: true },
   autoplayDelay: responsive(4e3),
   speed: responsive(600),

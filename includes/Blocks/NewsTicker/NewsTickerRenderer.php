@@ -38,6 +38,16 @@ if ( ! class_exists( NewsTickerRenderer::class, false ) ) {
         private const ALLOWED_EFFECTS = array( 'slide', 'fade' );
 
         /**
+         * Ways the ticker shows its headlines: one at a time, a continuous
+         * line, or rolling up.
+         *
+         * @since 1.2.3
+         *
+         * @var string[]
+         */
+        private const ALLOWED_STYLES = array( 'step', 'marquee', 'vertical' );
+
+        /**
          * Renders the block.
          *
          * @since 1.2.3
@@ -110,11 +120,27 @@ if ( ! class_exists( NewsTickerRenderer::class, false ) ) {
         }
 
         /**
+         * The ticker style; anything unknown is `step`.
+         *
+         * @since 1.2.3
+         *
+         * @param array $attributes Block attributes.
+         * @return string `step`, `marquee` or `vertical`.
+         */
+        public static function resolve_style( array $attributes ): string {
+            $style = isset( $attributes['tickerStyle'] ) && is_string( $attributes['tickerStyle'] ) ? $attributes['tickerStyle'] : 'step';
+            return in_array( $style, self::ALLOWED_STYLES, true ) ? $style : 'step';
+        }
+
+        /**
          * Builds the Swiper settings of the ticker.
          *
          * The navigation elements are found by view.js inside the block, so
          * the settings carry no selectors. A missing attribute means its
          * default, because Gutenberg leaves defaults out of the block comment.
+         * The marquee runs on a CSS animation, not on Swiper: its settings are
+         * its speed in pixels per second and whether hovering pauses it. The
+         * vertical style slides up.
          *
          * @since 1.2.3
          *
@@ -123,7 +149,17 @@ if ( ! class_exists( NewsTickerRenderer::class, false ) ) {
          * @return array<string, mixed> Swiper settings.
          */
         public static function build_settings( array $attributes, int $post_count ): array {
-            $effect   = self::resolve_effect( $attributes );
+            $style          = self::resolve_style( $attributes );
+            $pause_on_hover = ! isset( $attributes['pauseOnHover'] ) || ! empty( $attributes['pauseOnHover'] );
+
+            if ( 'marquee' === $style ) {
+                return array(
+                    'marqueeSpeed' => self::responsive_int( $attributes['marqueeSpeed'] ?? null, 60, 10, 400 ),
+                    'pauseOnHover' => $pause_on_hover,
+                );
+            }
+
+            $effect   = 'vertical' === $style ? 'slide' : self::resolve_effect( $attributes );
             $autoplay = ( ! isset( $attributes['autoplay'] ) || ! empty( $attributes['autoplay'] ) ) && $post_count > 1;
             $delay    = self::responsive_int( $attributes['autoplayDelay'] ?? null, 4000, 1000, 30000 );
             $speed    = self::responsive_int( $attributes['speed'] ?? null, 600, 0, 5000 );
@@ -146,10 +182,14 @@ if ( ! class_exists( NewsTickerRenderer::class, false ) ) {
                 'autoplay'       => $autoplay ? array(
                     'delay'                => $delay['Desktop'],
                     'disableOnInteraction' => false,
-                    'pauseOnMouseEnter'    => ! isset( $attributes['pauseOnHover'] ) || ! empty( $attributes['pauseOnHover'] ),
+                    'pauseOnMouseEnter'    => $pause_on_hover,
                 ) : false,
                 'breakpoints'    => $breakpoints,
             );
+
+            if ( 'vertical' === $style ) {
+                $settings['direction'] = 'vertical';
+            }
 
             if ( 'fade' === $effect ) {
                 // Cross-fade hides the outgoing headline, which would show through the transparent track.
@@ -212,8 +252,10 @@ if ( ! class_exists( NewsTickerRenderer::class, false ) ) {
                 return '';
             }
 
-            $show_navigation = ! isset( $attributes['showNavigation'] ) || ! empty( $attributes['showNavigation'] );
-            $autoplay        = ! isset( $attributes['autoplay'] ) || ! empty( $attributes['autoplay'] );
+            $is_marquee      = 'marquee' === self::resolve_style( $attributes );
+            // A marquee always moves and has no headline to step to.
+            $show_navigation = ! $is_marquee && ( ! isset( $attributes['showNavigation'] ) || ! empty( $attributes['showNavigation'] ) );
+            $autoplay        = $is_marquee || ! isset( $attributes['autoplay'] ) || ! empty( $attributes['autoplay'] );
             $show_play_pause = $autoplay && ( ! isset( $attributes['showPlayPause'] ) || ! empty( $attributes['showPlayPause'] ) );
             if ( ! $show_navigation && ! $show_play_pause ) {
                 return '';
@@ -252,6 +294,7 @@ if ( ! class_exists( NewsTickerRenderer::class, false ) ) {
                 'gslider-news-ticker-wrapper',
                 isset( $attributes['blockId'] ) ? sanitize_html_class( (string) $attributes['blockId'] ) : '',
                 'is-effect-' . self::resolve_effect( $attributes ),
+                'is-style-' . self::resolve_style( $attributes ),
             );
 
             $global_class = isset( $attributes['globalClass'] ) && is_string( $attributes['globalClass'] ) ? preg_split( '/\s+/', trim( $attributes['globalClass'] ) ) : array();

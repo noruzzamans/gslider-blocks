@@ -203,7 +203,13 @@ return [
 	'dateColorSwitcher' => 'normal',
 	'dateColor' => '',
 	'dateColorHover' => '',
+	'tickerStyle' => 'step',
 	'tickerEffect' => 'slide',
+	'marqueeSpeed' => [
+		'Desktop' => 60,
+		'Tablet' => 60,
+		'Mobile' => 60,
+	],
 	'autoplay' => true,
 	'autoplayDelay' => [
 		'Desktop' => 4000,
