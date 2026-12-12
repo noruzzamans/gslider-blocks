@@ -189,6 +189,29 @@ if ( ! class_exists( Helper::class, false ) ) {
         }
 
         /**
+         * Meta query type for comparing a custom field with a value.
+         *
+         * Without a type WordPress compares the field as text, so `"5" > "10"`.
+         * When a range operator meets a plain number, the field is compared as a
+         * DECIMAL instead. NUMERIC is not used: WordPress casts it to SIGNED,
+         * which drops decimals. Numbers that do not fit DECIMAL(20,6), text such
+         * as ISO dates, and the other operators keep the default text comparison.
+         *
+         * @since 1.2.3
+         *
+         * @param string $meta_value   Sanitized value the field is compared with.
+         * @param string $meta_compare Sanitized comparison operator.
+         * @return string `DECIMAL(20,6)`, or an empty string for the default.
+         */
+        public static function meta_compare_type( string $meta_value, string $meta_compare ): string {
+            if ( ! in_array( $meta_compare, array( '<', '<=', '>', '>=' ), true ) ) {
+                return '';
+            }
+
+            return 1 === preg_match( '/^-?\d{1,14}(?:\.\d{1,6})?$/', $meta_value ) ? 'DECIMAL(20,6)' : '';
+        }
+
+        /**
          * Compiles a single custom field metadata comparison array.
          *
          * @since 1.2.0
@@ -213,6 +236,11 @@ if ( ! class_exists( Helper::class, false ) ) {
 
             if ( '' !== $meta_value && ! in_array( $meta_compare, array( 'EXISTS', 'NOT EXISTS' ), true ) ) {
                 $meta_query['value'] = sanitize_text_field( $meta_value );
+
+                $meta_type = self::meta_compare_type( $meta_query['value'], $meta_compare );
+                if ( '' !== $meta_type ) {
+                    $meta_query['type'] = $meta_type;
+                }
             }
 
             return array( $meta_query );

@@ -145,6 +145,12 @@ if ( ! class_exists( QueryManager::class, false ) ) {
 
                 if ( null !== $meta_value && is_scalar( $meta_value ) && ! in_array( $meta_compare, [ 'EXISTS', 'NOT EXISTS' ], true ) ) {
                     $meta_query['value'] = sanitize_text_field( (string) $meta_value );
+
+                    // Same comparison type as the front end (Helper::build_meta_query()).
+                    $meta_type = Helper::meta_compare_type( $meta_query['value'], $meta_compare );
+                    if ( '' !== $meta_type ) {
+                        $meta_query['type'] = $meta_type;
+                    }
                 }
 
                 if ( ! isset( $args['meta_query'] ) || ! is_array( $args['meta_query'] ) ) {

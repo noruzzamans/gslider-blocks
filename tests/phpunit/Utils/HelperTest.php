@@ -7,6 +7,7 @@
  * 2. build_date_query() uses wp_date() site timezone and integer casts for current_month and current_year, while keeping relative ranges intact.
  * 3. build_meta_query() normalizes and allowlists meta_compare, omits value on EXISTS/NOT EXISTS, and preserves '0' while skipping empty ''.
  * 4. sanitize_meta_compare() keeps every allowlisted operator, including `<` and `<=`, and falls back to '=' for anything else.
+ * 5. meta_compare_type() compares plain numbers as DECIMAL for range operators and leaves everything else as text.
  *
  * @package GSlider\Tests\Utils
  */
@@ -96,6 +97,7 @@ class HelperTest {
 		$this->test_build_date_query_site_timezone_and_ranges();
 		$this->test_build_meta_query();
 		$this->test_sanitize_meta_compare();
+		$this->test_meta_compare_type();
 		$this->test_build_excluded_posts();
 		$this->test_calculate_reading_time();
 
@@ -301,6 +303,65 @@ class HelperTest {
 		foreach ( $rejected as $value ) {
 			$this->assert_same( '=', Helper::sanitize_meta_compare( $value ), 'sanitize_meta_compare() falls back to = for ' . var_export( $value, true ) );
 		}
+	}
+
+	/**
+	 * Tests Helper::meta_compare_type() and the type build_meta_query() adds.
+	 *
+	 * Without a type WordPress compares as text, where "5" > "10".
+	 *
+	 * @return void
+	 */
+	public function test_meta_compare_type(): void {
+		foreach ( [ '<', '<=', '>', '>=' ] as $operator ) {
+			foreach ( [ '10', '0', '-5', '12.5', '0.000001', '99999999999999' ] as $number ) {
+				$this->assert_same( 'DECIMAL(20,6)', Helper::meta_compare_type( $number, $operator ), "'{$operator} {$number}' compares as a number" );
+			}
+		}
+
+		foreach ( [ '=', '!=', 'LIKE', 'NOT LIKE', 'EXISTS', 'NOT EXISTS' ] as $operator ) {
+			$this->assert_same( '', Helper::meta_compare_type( '10', $operator ), "'{$operator} 10' keeps the text comparison" );
+		}
+
+		$text_values = [ '', 'abc', '2026-12-01', '1e3', '0x1A', '1,000', ' 10', '10 ', '+5', '12.', '.5', '12.1234567', '100000000000000', '1; DROP' ];
+		foreach ( $text_values as $value ) {
+			$this->assert_same( '', Helper::meta_compare_type( $value, '>' ), "'> {$value}' keeps the text comparison" );
+		}
+
+		$this->assert_same(
+			[
+				[
+					'key'     => 'price',
+					'compare' => '>',
+					'value'   => '10',
+					'type'    => 'DECIMAL(20,6)',
+				],
+			],
+			Helper::build_meta_query( 'price', '10', '>' ),
+			'build_meta_query() compares a number field as a number'
+		);
+		$this->assert_same(
+			[
+				[
+					'key'     => 'launch',
+					'compare' => '>=',
+					'value'   => '2026-12-01',
+				],
+			],
+			Helper::build_meta_query( 'launch', '2026-12-01', '>=' ),
+			'build_meta_query() keeps comparing an ISO date as text'
+		);
+		$this->assert_same(
+			[
+				[
+					'key'     => 'sku',
+					'compare' => '=',
+					'value'   => '007',
+				],
+			],
+			Helper::build_meta_query( 'sku', '007', '=' ),
+			'build_meta_query() keeps = exact, so 007 does not match 7'
+		);
 	}
 
 	/**
