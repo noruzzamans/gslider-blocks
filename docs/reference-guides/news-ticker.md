@@ -19,7 +19,7 @@ The block is dynamic: `save` returns `null` and `render.php` calls `NewsTickerRe
 ## 2. Markup
 
 ```html
-<div class="gslider-news-ticker-wrapper {blockId} is-effect-{slide|fade} is-style-{step|marquee|vertical}" data-ticker-settings="{…}">
+<div class="gslider-news-ticker-wrapper {blockId} is-effect-{slide|fade} is-style-{step|marquee|vertical|typewriter}" data-ticker-settings="{…}">
   <div class="gslider-news-ticker-label"><span class="gslider-news-ticker-label-text">Breaking News</span></div>
   <div class="gslider-news-ticker-track swiper" role="region" aria-label="Breaking News">
     <div class="swiper-wrapper">
@@ -36,10 +36,11 @@ No matching post renders nothing. One headline does not move: no autoplay, no lo
 
 ## 3. Behaviour
 
-- **Styles:** `tickerStyle` is `step` (default: one headline at a time), `marquee` or `vertical`; anything else steps.
+- **Styles:** `tickerStyle` is `step` (default: one headline at a time), `marquee`, `vertical` or `typewriter`; anything else steps.
   - `step` changes headline with `tickerEffect`: `slide` (default) or `fade`; anything else slides. Fade cross-fades and hides the other headlines.
   - `marquee` runs every headline as one continuous line. It uses a CSS animation, not Swiper: `ticker.js` appends a copy of the headlines (hidden from assistive technology and the keyboard) and moves the line by the width of one set at `marqueeSpeed` pixels per second (10–400 per device, default 60). Hovering (unless `pauseOnHover` is off), keyboard focus on a headline and the play/pause button stop it. It has no previous / next buttons and always has the play/pause button when it is on.
   - `vertical` rolls the headlines up (Swiper `direction: 'vertical'`, always sliding); the buttons point up and down.
+  - `typewriter` types each headline at `typeSpeed` milliseconds a letter (10–300 per device, default 50), holds it for the delay, then types the next. It runs on `ticker.js`, not Swiper. The letters go into `.gslider-news-ticker-typed` (`aria-hidden`); the full title stays in `.gslider-news-ticker-full`, visually hidden, and names the link, so screen readers get the whole headline and the link works while it is typed. The track is a polite live region only while paused, so a headline chosen with the buttons is announced once. Pausing stops the typing and shows the whole headline; hovering (unless `pauseOnHover` is off) and keyboard focus hold it. Under reduced motion it starts paused with whole headlines.
 - **Autoplay:** on by default, 4 s delay (1–30 s per device), speed 600 ms (0–5 s per device), pauses on hover unless `pauseOnHover` is off.
 - **Pausing (WCAG 2.2.2):** the play/pause button stops the ticker until it is pressed again. Keyboard focus on a headline holds it while the focus stays. Under `prefers-reduced-motion` the ticker starts paused and changes without animation.
 - **Keyboard:** only the headline in view can take focus; the buttons are native buttons.

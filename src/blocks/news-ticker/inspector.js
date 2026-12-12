@@ -26,6 +26,7 @@ const STYLE_OPTIONS = [
 	{ label: __( 'Step', 'gslider-blocks' ), value: 'step' },
 	{ label: __( 'Marquee', 'gslider-blocks' ), value: 'marquee' },
 	{ label: __( 'Vertical', 'gslider-blocks' ), value: 'vertical' },
+	{ label: __( 'Typewriter', 'gslider-blocks' ), value: 'typewriter' },
 ];
 
 const STYLE_HELP = {
@@ -35,6 +36,10 @@ const STYLE_HELP = {
 		'gslider-blocks'
 	),
 	vertical: __( 'One headline at a time, rolling up.', 'gslider-blocks' ),
+	typewriter: __(
+		'Each headline is typed out, held, then replaced by the next. Screen readers get the whole headline.',
+		'gslider-blocks'
+	),
 };
 
 const EFFECT_OPTIONS = [
@@ -88,11 +93,17 @@ const GeneralTab = ( {
 		allowTouchMove,
 		tickerStyle,
 		marqueeSpeed,
+		typeSpeed,
 	} = attributes;
-	const style = [ 'marquee', 'vertical' ].includes( tickerStyle )
+	const style = [ 'marquee', 'vertical', 'typewriter' ].includes(
+		tickerStyle
+	)
 		? tickerStyle
 		: 'step';
 	const isMarquee = style === 'marquee';
+	const isTypewriter = style === 'typewriter';
+	// The marquee and the typewriter always move.
+	const moves = isMarquee || isTypewriter || autoplay !== false;
 
 	const setQueryAttributes = ( updates ) => {
 		const next = { ...updates };
@@ -195,7 +206,26 @@ const GeneralTab = ( {
 						resetFallbackValue={ '60' }
 						isRangeUnit={ false }
 					/>
-				) : (
+				) : null }
+				{ isTypewriter && (
+					<ResponsiveRangeControl
+						min={ 10 }
+						max={ 300 }
+						step={ 5 }
+						label={ __(
+							'Typing Speed (ms per letter)',
+							'gslider-blocks'
+						) }
+						rangeValue={ typeSpeed }
+						onChangeValue={ ( value ) =>
+							setAttributes( { typeSpeed: value } )
+						}
+						deviceType={ deviceType }
+						resetFallbackValue={ '50' }
+						isRangeUnit={ false }
+					/>
+				) }
+				{ ! isMarquee && ! isTypewriter && (
 					<ToggleControl
 						label={ __( 'Autoplay', 'gslider-blocks' ) }
 						checked={ autoplay !== false }
@@ -204,7 +234,7 @@ const GeneralTab = ( {
 						}
 					/>
 				) }
-				{ ! isMarquee && autoplay !== false && (
+				{ ! isMarquee && moves && (
 					<ResponsiveRangeControl
 						min={ 1000 }
 						max={ 30000 }
@@ -219,7 +249,7 @@ const GeneralTab = ( {
 						isRangeUnit={ false }
 					/>
 				) }
-				{ ( isMarquee || autoplay !== false ) && (
+				{ moves && (
 					<>
 						<ToggleControl
 							label={ __( 'Pause on Hover', 'gslider-blocks' ) }
@@ -241,45 +271,44 @@ const GeneralTab = ( {
 						/>
 					</>
 				) }
+				{ ! isMarquee && ! isTypewriter && (
+					<ResponsiveRangeControl
+						min={ 0 }
+						max={ 5000 }
+						step={ 50 }
+						label={ __(
+							'Transition Speed (ms)',
+							'gslider-blocks'
+						) }
+						rangeValue={ speed }
+						onChangeValue={ ( value ) =>
+							setAttributes( { speed: value } )
+						}
+						deviceType={ deviceType }
+						resetFallbackValue={ '600' }
+						isRangeUnit={ false }
+					/>
+				) }
 				{ ! isMarquee && (
-					<>
-						<ResponsiveRangeControl
-							min={ 0 }
-							max={ 5000 }
-							step={ 50 }
-							label={ __(
-								'Transition Speed (ms)',
-								'gslider-blocks'
-							) }
-							rangeValue={ speed }
-							onChangeValue={ ( value ) =>
-								setAttributes( { speed: value } )
-							}
-							deviceType={ deviceType }
-							resetFallbackValue={ '600' }
-							isRangeUnit={ false }
-						/>
-						<ToggleControl
-							label={ __(
-								'Previous and Next Buttons',
-								'gslider-blocks'
-							) }
-							checked={ showNavigation !== false }
-							onChange={ ( value ) =>
-								setAttributes( { showNavigation: value } )
-							}
-						/>
-						<ToggleControl
-							label={ __(
-								'Touch Swipe Control',
-								'gslider-blocks'
-							) }
-							checked={ allowTouchMove !== false }
-							onChange={ ( value ) =>
-								setAttributes( { allowTouchMove: value } )
-							}
-						/>
-					</>
+					<ToggleControl
+						label={ __(
+							'Previous and Next Buttons',
+							'gslider-blocks'
+						) }
+						checked={ showNavigation !== false }
+						onChange={ ( value ) =>
+							setAttributes( { showNavigation: value } )
+						}
+					/>
+				) }
+				{ ! isMarquee && ! isTypewriter && (
+					<ToggleControl
+						label={ __( 'Touch Swipe Control', 'gslider-blocks' ) }
+						checked={ allowTouchMove !== false }
+						onChange={ ( value ) =>
+							setAttributes( { allowTouchMove: value } )
+						}
+					/>
 				) }
 			</PanelBody>
 		</>

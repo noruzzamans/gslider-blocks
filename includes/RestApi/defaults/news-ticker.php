@@ -210,6 +210,11 @@ return [
 		'Tablet' => 60,
 		'Mobile' => 60,
 	],
+	'typeSpeed' => [
+		'Desktop' => 50,
+		'Tablet' => 50,
+		'Mobile' => 50,
+	],
 	'autoplay' => true,
 	'autoplayDelay' => [
 		'Desktop' => 4000,

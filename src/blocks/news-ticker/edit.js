@@ -174,10 +174,12 @@ export default function Edit( {
 		( labelText || '' ).trim() || __( 'Breaking News', 'gslider-blocks' );
 	const tickerStyle = resolveTickerStyle( attributes );
 	const isMarquee = tickerStyle === 'marquee';
+	const isTypewriter = tickerStyle === 'typewriter';
 	const settings = buildTickerSettings( attributes, postCount );
 	const settingsKey = JSON.stringify( settings );
-	// A marquee always moves and has no headline to step to.
-	const canPlay = ( isMarquee || autoplay !== false ) && postCount > 1;
+	// A marquee always moves and has no headline to step to; the typewriter always types.
+	const canPlay =
+		( isMarquee || isTypewriter || autoplay !== false ) && postCount > 1;
 	const hasNavigation = ! isMarquee && showNavigation !== false;
 	const hasControls =
 		postCount > 1 &&
@@ -290,7 +292,19 @@ export default function Edit( {
 											event.preventDefault()
 										}
 									>
-										{ title }
+										{ isTypewriter ? (
+											<>
+												<span
+													className="gslider-news-ticker-typed"
+													aria-hidden="true"
+												/>
+												<span className="gslider-news-ticker-full">
+													{ title }
+												</span>
+											</>
+										) : (
+											title
+										) }
 									</a>
 									{ showDate !== false && post.date && (
 										<>

@@ -282,3 +282,58 @@
 		transform: rotate(-90deg);
 	}
 }
+
+/*
+ * Typewriter: one headline at a time, typed into a span hidden from
+ * assistive technology; the full title stays as the name of the link.
+ */
+.gslider-news-ticker-wrapper.is-style-typewriter {
+
+	.gslider-news-ticker-item {
+		display: none;
+	}
+
+	&:not(.is-typewriter-ready) .gslider-news-ticker-item:first-child,
+	.gslider-news-ticker-item.is-active {
+		display: flex;
+	}
+
+	&.is-typewriter-ready .gslider-news-ticker-full {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	/* The caret blinks while the ticker runs. */
+	&.is-typewriter-ready .gslider-news-ticker-typed::after {
+		content: "";
+		display: inline-block;
+		width: 2px;
+		height: 1em;
+		margin-inline-start: 2px;
+		vertical-align: -0.15em;
+		background-color: currentcolor;
+		animation: gslider-news-ticker-caret 1s steps(2, start) infinite;
+	}
+
+	&.is-paused .gslider-news-ticker-typed::after {
+		animation: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+
+		&.is-typewriter-ready .gslider-news-ticker-typed::after {
+			animation: none;
+		}
+	}
+}
+
+@keyframes gslider-news-ticker-caret {
+
+	to {
+		visibility: hidden;
+	}
+}

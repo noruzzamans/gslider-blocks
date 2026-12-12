@@ -39,13 +39,13 @@ if ( ! class_exists( NewsTickerRenderer::class, false ) ) {
 
         /**
          * Ways the ticker shows its headlines: one at a time, a continuous
-         * line, or rolling up.
+         * line, rolling up, or typed out letter by letter.
          *
          * @since 1.2.3
          *
          * @var string[]
          */
-        private const ALLOWED_STYLES = array( 'step', 'marquee', 'vertical' );
+        private const ALLOWED_STYLES = array( 'step', 'marquee', 'vertical', 'typewriter' );
 
         /**
          * Renders the block.
@@ -71,10 +71,11 @@ if ( ! class_exists( NewsTickerRenderer::class, false ) ) {
             }
 
             $show_date = ! isset( $attributes['showDate'] ) || ! empty( $attributes['showDate'] );
-            $items     = '';
+            $typewriter = 'typewriter' === self::resolve_style( $attributes );
+            $items      = '';
             foreach ( $posts as $post ) {
                 $post_id = (int) ( is_object( $post ) ? $post->ID : $post );
-                $items  .= self::render_item( $post_id, $show_date );
+                $items  .= self::render_item( $post_id, $show_date, $typewriter );
             }
 
             $label    = self::label_text( $attributes );
@@ -125,7 +126,7 @@ if ( ! class_exists( NewsTickerRenderer::class, false ) ) {
          * @since 1.2.3
          *
          * @param array $attributes Block attributes.
-         * @return string `step`, `marquee` or `vertical`.
+         * @return string `step`, `marquee`, `vertical` or `typewriter`.
          */
         public static function resolve_style( array $attributes ): string {
             $style = isset( $attributes['tickerStyle'] ) && is_string( $attributes['tickerStyle'] ) ? $attributes['tickerStyle'] : 'step';
@@ -140,7 +141,9 @@ if ( ! class_exists( NewsTickerRenderer::class, false ) ) {
          * default, because Gutenberg leaves defaults out of the block comment.
          * The marquee runs on a CSS animation, not on Swiper: its settings are
          * its speed in pixels per second and whether hovering pauses it. The
-         * vertical style slides up.
+         * vertical style slides up. The typewriter types each headline at
+         * `typeSpeed` milliseconds a letter, holds it for the delay, then
+         * moves on; it runs on its own script, not on Swiper.
          *
          * @since 1.2.3
          *
@@ -151,6 +154,14 @@ if ( ! class_exists( NewsTickerRenderer::class, false ) ) {
         public static function build_settings( array $attributes, int $post_count ): array {
             $style          = self::resolve_style( $attributes );
             $pause_on_hover = ! isset( $attributes['pauseOnHover'] ) || ! empty( $attributes['pauseOnHover'] );
+
+            if ( 'typewriter' === $style ) {
+                return array(
+                    'typeSpeed'    => self::responsive_int( $attributes['typeSpeed'] ?? null, 50, 10, 300 ),
+                    'delay'        => self::responsive_int( $attributes['autoplayDelay'] ?? null, 4000, 1000, 30000 ),
+                    'pauseOnHover' => $pause_on_hover,
+                );
+            }
 
             if ( 'marquee' === $style ) {
                 return array(
@@ -220,18 +231,26 @@ if ( ! class_exists( NewsTickerRenderer::class, false ) ) {
         /**
          * Renders one headline.
          *
-         * @param int  $post_id   Post ID.
-         * @param bool $show_date Whether the date follows the headline.
+         * The typewriter types into an empty span hidden from assistive
+         * technology; the full title stays in its own span and names the link.
+         *
+         * @param int  $post_id    Post ID.
+         * @param bool $show_date  Whether the date follows the headline.
+         * @param bool $typewriter Whether the ticker types its headlines.
          * @return string Slide HTML.
          */
-        private static function render_item( int $post_id, bool $show_date ): string {
+        private static function render_item( int $post_id, bool $show_date, bool $typewriter = false ): string {
             $title = get_the_title( $post_id );
             if ( '' === trim( wp_strip_all_tags( $title ) ) ) {
                 $title = __( '(no title)', 'gslider-blocks' );
             }
 
             $html  = '<div class="swiper-slide gslider-news-ticker-item">';
-            $html .= '<a class="gslider-news-ticker-link" href="' . esc_url( (string) get_permalink( $post_id ) ) . '">' . esc_html( wp_strip_all_tags( $title ) ) . '</a>';
+            $text  = esc_html( wp_strip_all_tags( $title ) );
+            if ( $typewriter ) {
+                $text = '<span class="gslider-news-ticker-typed" aria-hidden="true"></span><span class="gslider-news-ticker-full">' . $text . '</span>';
+            }
+            $html .= '<a class="gslider-news-ticker-link" href="' . esc_url( (string) get_permalink( $post_id ) ) . '">' . $text . '</a>';
             if ( $show_date ) {
                 $html .= ' <time class="gslider-news-ticker-date" datetime="' . esc_attr( (string) get_the_date( 'c', $post_id ) ) . '">' . esc_html( (string) get_the_date( '', $post_id ) ) . '</time>';
             }
@@ -252,10 +271,11 @@ if ( ! class_exists( NewsTickerRenderer::class, false ) ) {
                 return '';
             }
 
-            $is_marquee      = 'marquee' === self::resolve_style( $attributes );
-            // A marquee always moves and has no headline to step to.
+            $style      = self::resolve_style( $attributes );
+            $is_marquee = 'marquee' === $style;
+            // A marquee always moves and has no headline to step to; the typewriter always types.
             $show_navigation = ! $is_marquee && ( ! isset( $attributes['showNavigation'] ) || ! empty( $attributes['showNavigation'] ) );
-            $autoplay        = $is_marquee || ! isset( $attributes['autoplay'] ) || ! empty( $attributes['autoplay'] );
+            $autoplay        = $is_marquee || 'typewriter' === $style || ! isset( $attributes['autoplay'] ) || ! empty( $attributes['autoplay'] );
             $show_play_pause = $autoplay && ( ! isset( $attributes['showPlayPause'] ) || ! empty( $attributes['showPlayPause'] ) );
             if ( ! $show_navigation && ! $show_play_pause ) {
                 return '';

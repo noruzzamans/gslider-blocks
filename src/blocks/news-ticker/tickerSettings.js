@@ -7,7 +7,7 @@
 
 const EFFECTS = [ 'slide', 'fade' ];
 
-const STYLES = [ 'step', 'marquee', 'vertical' ];
+const STYLES = [ 'step', 'marquee', 'vertical', 'typewriter' ];
 
 const BREAKPOINTS = { 0: 'Mobile', 768: 'Tablet', 1025: 'Desktop' };
 
@@ -26,7 +26,7 @@ export const resolveTickerEffect = ( attributes = {} ) =>
  * The ticker style; anything unknown is `step`.
  *
  * @param {Object} attributes Block attributes.
- * @return {string} `step`, `marquee` or `vertical`.
+ * @return {string} `step`, `marquee`, `vertical` or `typewriter`.
  */
 export const resolveTickerStyle = ( attributes = {} ) =>
 	STYLES.includes( attributes.tickerStyle ) ? attributes.tickerStyle : 'step';
@@ -58,20 +58,23 @@ const responsiveInt = ( value, fallback, min, max, device ) => {
  */
 const buildTickerSettings = ( attributes = {}, postCount = 0 ) => {
 	const style = resolveTickerStyle( attributes );
+	const perDevice = ( value, fallback, min, max ) =>
+		Object.fromEntries(
+			[ 'Desktop', 'Tablet', 'Mobile' ].map( ( device ) => [
+				device,
+				responsiveInt( value, fallback, min, max, device ),
+			] )
+		);
+	if ( style === 'typewriter' ) {
+		return {
+			typeSpeed: perDevice( attributes.typeSpeed, 50, 10, 300 ),
+			delay: perDevice( attributes.autoplayDelay, 4000, 1000, 30000 ),
+			pauseOnHover: attributes.pauseOnHover !== false,
+		};
+	}
 	if ( style === 'marquee' ) {
 		return {
-			marqueeSpeed: Object.fromEntries(
-				[ 'Desktop', 'Tablet', 'Mobile' ].map( ( device ) => [
-					device,
-					responsiveInt(
-						attributes.marqueeSpeed,
-						60,
-						10,
-						400,
-						device
-					),
-				] )
-			),
+			marqueeSpeed: perDevice( attributes.marqueeSpeed, 60, 10, 400 ),
 			pauseOnHover: attributes.pauseOnHover !== false,
 		};
 	}

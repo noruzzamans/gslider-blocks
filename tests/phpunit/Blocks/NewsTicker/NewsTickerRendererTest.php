@@ -10,6 +10,7 @@
  * 5. The previous / next and play/pause buttons follow their settings; play/pause needs autoplay.
  * 6. The wrapper carries the block ID, effect class, sanitized custom classes and ID.
  * 7. The marquee runs at a clamped speed with play/pause and no previous / next; the vertical style slides up; an unknown style steps.
+ * 8. The typewriter types into a span hidden from assistive technology while the full title names the link, at a clamped speed and delay.
  *
  * @package GSlider\Tests\Blocks
  */
@@ -289,6 +290,7 @@ class NewsTickerRendererTest {
 		$this->test_controls();
 		$this->test_wrapper();
 		$this->test_styles();
+		$this->test_typewriter();
 
 		echo "\nAll NewsTickerRenderer unit tests passed successfully!\n";
 	}
@@ -477,6 +479,35 @@ class NewsTickerRendererTest {
 		$this->assert_same( 'slide', $settings['effect'] ?? null, 'The vertical style slides even when fade is chosen' );
 		$this->assert_true( ! isset( $settings['fadeEffect'] ), 'The vertical style has no fade settings' );
 		$this->assert_true( ! isset( $this->settings_of( NewsTickerRenderer::render( array() ) )['direction'] ), 'The step style sets no direction' );
+	}
+
+	/**
+	 * The typewriter style.
+	 *
+	 * @return void
+	 */
+	public function test_typewriter(): void {
+		$this->seed( array( 'Fast & "live"', 'Two' ) );
+
+		$html     = NewsTickerRenderer::render(
+			array(
+				'tickerStyle'   => 'typewriter',
+				'autoplay'      => false,
+				'typeSpeed'     => array( 'Desktop' => 1, 'Tablet' => 80, 'Mobile' => 999 ),
+				'autoplayDelay' => array( 'Desktop' => 6000 ),
+			)
+		);
+		$settings = $this->settings_of( $html );
+		$this->assert_true( false !== strpos( $html, 'is-style-typewriter' ), 'The typewriter has its style class' );
+		$this->assert_true( false !== strpos( $html, '<a class="gslider-news-ticker-link" href="https://example.org/post-900/"><span class="gslider-news-ticker-typed" aria-hidden="true"></span><span class="gslider-news-ticker-full">Fast &amp; &quot;live&quot;</span></a>' ), 'The letters are typed into a hidden span while the escaped full title names the link' );
+		$this->assert_same( array( 'Desktop' => 10, 'Tablet' => 80, 'Mobile' => 300 ), $settings['typeSpeed'] ?? null, 'The typing speed is clamped to 10-300 ms a letter' );
+		$this->assert_same( array( 'Desktop' => 6000, 'Tablet' => 4000, 'Mobile' => 4000 ), $settings['delay'] ?? null, 'A typed headline is held for the delay' );
+		$this->assert_same( true, $settings['pauseOnHover'] ?? null, 'Hovering pauses the typewriter by default' );
+		$this->assert_true( false !== strpos( $html, 'gslider-news-ticker-toggle' ), 'The typewriter always types, so it has a play/pause button even with autoplay off' );
+		$this->assert_true( false !== strpos( $html, 'gslider-news-ticker-prev' ) && false !== strpos( $html, 'gslider-news-ticker-next' ), 'The typewriter keeps previous and next' );
+
+		$html = NewsTickerRenderer::render( array() );
+		$this->assert_true( false === strpos( $html, 'gslider-news-ticker-typed' ), 'Other styles print the title directly' );
 	}
 
 	/**
