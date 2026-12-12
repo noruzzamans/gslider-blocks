@@ -211,6 +211,7 @@ return [
 	'showAutoplayProgress' => false,
 	'showPlayPause' => true,
 	'showThumbsNav' => false,
+	'thumbStripSize' => 'small',
 	'autoplayProgressPosition' => 'top',
 	'autoplayProgressColor' => '#007cba',
 	'autoplayProgressHeight' => 4,

@@ -758,6 +758,10 @@ var carouselAttributes = {
     type: "boolean",
     default: false
   },
+  thumbStripSize: {
+    type: "string",
+    default: "small"
+  },
   autoplayProgressPosition: {
     type: "string",
     default: "top"

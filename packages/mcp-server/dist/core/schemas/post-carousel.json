@@ -30,7 +30,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 971,
+  "totalAttributes": 972,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WP_Query",
@@ -289,6 +289,10 @@
     "taxonomyBadgeOverlayVisibility": [
       "always",
       "hover"
+    ],
+    "thumbStripSize": [
+      "small",
+      "fill"
     ],
     "timelineDatePosition": [
       "above",
@@ -731,6 +735,10 @@
     "showThumbsNav": {
       "type": "boolean",
       "default": false
+    },
+    "thumbStripSize": {
+      "type": "string",
+      "default": "small"
     },
     "autoplayProgressPosition": {
       "type": "string",

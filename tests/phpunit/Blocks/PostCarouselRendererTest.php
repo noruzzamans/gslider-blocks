@@ -2699,6 +2699,19 @@ class PostCarouselRendererTest {
 			$this->assert_true( false === strpos( $html, 'gslider-post-thumbs' ) && false === strpos( $html, 'has-thumb-strip' ), "No strip: {$label}" );
 		}
 
+		$seed( 4 );
+		$html = PostCarouselRenderer::render( array( 'showThumbsNav' => true ) );
+		$this->assert_true( false === strpos( $html, 'is-thumbs-fill' ), 'The strip has small thumbnails by default' );
+		$seed( 4 );
+		$html = PostCarouselRenderer::render( array( 'showThumbsNav' => true, 'thumbStripSize' => 'fill' ) );
+		$this->assert_true( false !== strpos( $html, 'has-thumb-strip is-thumbs-fill' ), 'Fill Width adds is-thumbs-fill' );
+		$seed( 4 );
+		$html = PostCarouselRenderer::render( array( 'showThumbsNav' => true, 'thumbStripSize' => 'huge"><script>' ) );
+		$this->assert_true( false === strpos( $html, 'is-thumbs-fill' ) && false === strpos( $html, '<script>' ), 'An unknown size is small and never printed' );
+		$seed( 4 );
+		$html = PostCarouselRenderer::render( array( 'thumbStripSize' => 'fill' ) );
+		$this->assert_true( false === strpos( $html, 'is-thumbs-fill' ), 'Fill Width without the strip adds nothing' );
+
 		$this->assert_true( PostCarouselRenderer::shows_one_post_per_view( array( 'carouselPerColumn' => $one ) ), 'One column everywhere shows one post per view' );
 		$this->assert_true( ! PostCarouselRenderer::shows_one_post_per_view( array() ), 'The default 3 / 2 / 1 columns show more than one post' );
 	}

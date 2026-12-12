@@ -816,6 +816,9 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
 
             if ( ! empty( $context['show_thumb_strip'] ) ) {
                 $wrapper_classes[] = 'has-thumb-strip';
+                if ( 'fill' === $context['thumb_strip_size'] ) {
+                    $wrapper_classes[] = 'is-thumbs-fill';
+                }
             }
 
             if ( 'hero' === $context['post_layout_mode'] ) {
@@ -1061,6 +1064,8 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                 'show_autoplay_progress'                 => $show_autoplay_progress,
                 'show_play_pause'                        => $show_play_pause,
                 'show_thumb_strip'                       => self::shows_thumb_strip( $attributes ),
+                // Small thumbnails, or as many equal thumbnails as fill the width; anything else is small.
+                'thumb_strip_size'                       => isset( $attributes['thumbStripSize'] ) && 'fill' === $attributes['thumbStripSize'] ? 'fill' : 'small',
                 'autoplay_progress_position'             => $autoplay_progress_position,
                 'autoplay_progress_color'                => $autoplay_progress_color,
                 'autoplay_progress_height'               => $autoplay_progress_height,
