@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-12T15:32:34+00:00\n"
+"POT-Creation-Date: 2026-12-12T16:08:33+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -90,7 +90,7 @@ msgstr ""
 #: includes/Admin/DashboardController.php:533
 #: includes/Blocks/PostCarousel/PostCarouselRenderer.php:186
 #: admin/src/tabs/BlocksTab.js:74
-#: src/blocks/post-carousel/edit.js:1250
+#: src/blocks/post-carousel/edit.js:1251
 msgid "Post Carousel"
 msgstr ""
 
@@ -224,7 +224,7 @@ msgstr ""
 
 #. translators: %d: Number of remaining categories.
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:214
-#: src/blocks/post-carousel/edit.js:1390
+#: src/blocks/post-carousel/edit.js:1391
 msgid "%d more category"
 msgid_plural "%d more categories"
 msgstr[0] ""
@@ -232,7 +232,7 @@ msgstr[1] ""
 
 #. translators: %d: Number of remaining tags.
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:232
-#: src/blocks/post-carousel/edit.js:1428
+#: src/blocks/post-carousel/edit.js:1429
 msgid "%d more tag"
 msgid_plural "%d more tags"
 msgstr[0] ""
@@ -247,7 +247,7 @@ msgstr ""
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:522
 #: includes/Blocks/PostCarousel/NewsroomBuilder.php:47
 #: src/blocks/post-carousel/components/NewsroomQueue.js:26
-#: src/blocks/post-carousel/edit.js:1937
+#: src/blocks/post-carousel/edit.js:1938
 msgid "%d min read"
 msgid_plural "%d min read"
 msgstr[0] ""
@@ -277,8 +277,8 @@ msgstr[1] ""
 #: src/blocks/logo-carousel/edit.js:860
 #: src/blocks/logo-carousel/edit.js:932
 #: src/blocks/logo-carousel/edit.js:962
-#: src/blocks/post-carousel/edit.js:2361
-#: src/blocks/post-carousel/edit.js:2391
+#: src/blocks/post-carousel/edit.js:2362
+#: src/blocks/post-carousel/edit.js:2392
 #: src/blocks/post-carousel/edit.js:2491
 #: src/blocks/post-carousel/edit.js:2521
 #: src/blocks/testimonial/edit.js:1152
@@ -305,8 +305,8 @@ msgstr ""
 #: src/blocks/logo-carousel/edit.js:887
 #: src/blocks/logo-carousel/edit.js:942
 #: src/blocks/logo-carousel/edit.js:982
-#: src/blocks/post-carousel/edit.js:2371
-#: src/blocks/post-carousel/edit.js:2408
+#: src/blocks/post-carousel/edit.js:2372
+#: src/blocks/post-carousel/edit.js:2409
 #: src/blocks/post-carousel/edit.js:2501
 #: src/blocks/post-carousel/edit.js:2538
 #: src/blocks/testimonial/edit.js:1161
@@ -333,7 +333,7 @@ msgstr ""
 
 #: includes/Blocks/PostCarousel/NewsroomBuilder.php:65
 #: src/blocks/post-carousel/components/NewsroomQueue.js:76
-#: src/blocks/post-carousel/edit.js:1304
+#: src/blocks/post-carousel/edit.js:1305
 msgid "(Untitled)"
 msgstr ""
 
@@ -348,12 +348,12 @@ msgid "Story Playlist"
 msgstr ""
 
 #: includes/Blocks/PostCarousel/PostCarouselRenderer.php:185
-#: src/blocks/post-carousel/edit.js:1249
+#: src/blocks/post-carousel/edit.js:1250
 msgid "Featured Story"
 msgstr ""
 
-#: includes/Blocks/PostCarousel/PostCarouselRenderer.php:1031
-#: src/blocks/post-carousel/edit.js:2080
+#: includes/Blocks/PostCarousel/PostCarouselRenderer.php:1034
+#: src/blocks/post-carousel/edit.js:2081
 msgid "Read More"
 msgstr ""
 
@@ -2874,30 +2874,30 @@ msgstr ""
 msgid "Reset Query Filters"
 msgstr ""
 
-#: src/blocks/post-carousel/edit.js:1172
+#: src/blocks/post-carousel/edit.js:1173
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:442
 msgid "Card Preset"
 msgstr ""
 
-#: src/blocks/post-carousel/edit.js:1183
+#: src/blocks/post-carousel/edit.js:1184
 msgid "Decrease Posts Count"
 msgstr ""
 
 #. translators: %d: number of posts per page
-#: src/blocks/post-carousel/edit.js:1195
+#: src/blocks/post-carousel/edit.js:1196
 msgid "Posts count: %d"
 msgstr ""
 
-#: src/blocks/post-carousel/edit.js:1198
+#: src/blocks/post-carousel/edit.js:1199
 msgid "Posts per page"
 msgstr ""
 
-#: src/blocks/post-carousel/edit.js:1204
+#: src/blocks/post-carousel/edit.js:1205
 msgid "Increase Posts Count"
 msgstr ""
 
 #. translators: %d: Number of comments.
-#: src/blocks/post-carousel/edit.js:1969
+#: src/blocks/post-carousel/edit.js:1970
 msgid "%d comment"
 msgid_plural "%d comments"
 msgstr[0] ""
@@ -3408,7 +3408,7 @@ msgid "Meta Separator"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:17
-msgid "The strip shows under a carousel with one post per view: Standard Carousel mode, one column on every device and Highlight Center Slide off. Newsroom Stage and Overlay Grid have their own navigation."
+msgid "The strip shows under the Standard Carousel mode. The marquee and the desktop grid do not use it, and Newsroom Stage and Overlay Grid have their own navigation."
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/NavigationSettingsPanel.js:179

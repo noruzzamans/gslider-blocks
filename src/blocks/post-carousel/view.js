@@ -9,6 +9,7 @@ import {
 	onReducedMotionChange,
 } from '@Utils/animation-utils';
 import createFittedSwiper from './fitColumns';
+import { bindThumbStrip } from './thumbStrip';
 import { ARROW_OFFSET_PROPERTY, watchArrowOffset } from './arrowPosition';
 import initPlayPause from './playPause';
 
@@ -142,8 +143,8 @@ document.addEventListener( 'DOMContentLoaded', () => {
 							} );
 						}
 					} else {
-						// The thumbnail strip under a one-post carousel drives it
-						// through Swiper Thumbs, like the newsroom headline list.
+						// The thumbnail strip drives the carousel through Swiper
+						// Thumbs, like the newsroom headline list.
 						const thumbStrip = sliderContainer.querySelector(
 							'.gslider-post-thumbs'
 						);
@@ -159,7 +160,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 						// A constructor that fits the column count to the container,
 						// also used when reduced motion re-creates the carousel.
 						const FittedSwiper = function ( element, options ) {
-							return createFittedSwiper(
+							const fitted = createFittedSwiper(
 								Swiper,
 								element,
 								thumbsSwiper
@@ -169,6 +170,8 @@ document.addEventListener( 'DOMContentLoaded', () => {
 									  }
 									: options
 							);
+							bindThumbStrip( fitted, thumbsSwiper );
+							return fitted;
 						};
 						registerReducedMotionSwiper(
 							sliderContainer,
