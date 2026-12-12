@@ -28,6 +28,9 @@ import presetOverlayGrid, {
 import presetMarqueeRow, { marqueeRowStyles } from './presets/presetMarqueeRow';
 import presetSplitHero, { splitHeroStyles } from './presets/presetSplitHero';
 import presetCoverflow, { coverflowStyles } from './presets/presetCoverflow';
+import presetResponsiveGrid, {
+	responsiveGridStyles,
+} from './presets/presetResponsiveGrid';
 
 /**
  * Post Carousel Block — Preset Styles Data Object
@@ -47,6 +50,7 @@ export const presetStyles = {
 	'marquee-row': marqueeRowStyles,
 	'minimal-typo': minimalTypoStyles,
 	'changelog-timeline': changelogTimelineStyles,
+	'responsive-grid': responsiveGridStyles,
 };
 
 /**
@@ -71,6 +75,7 @@ export const POST_CAROUSEL_PRESETS = [
 	presetMarqueeRow,
 	presetMinimalTypo,
 	presetChangelogTimeline,
+	presetResponsiveGrid,
 ];
 
 export default POST_CAROUSEL_PRESETS;
