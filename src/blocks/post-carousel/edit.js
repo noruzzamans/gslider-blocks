@@ -27,7 +27,7 @@ import generatePostCarouselStyle from './styling';
 import { normalizeContentOrder } from './content-order';
 import blockAttributes from './attributes';
 import createFittedSwiper from './fitColumns';
-import GridSwiperWrapper from './gridPages';
+import GridSwiperWrapper, { gridPostCountUpdates } from './gridPages';
 import { resolveCarouselEffect, effectSettings } from './carouselEffect';
 import {
 	ARROW_OFFSET_PROPERTY,
@@ -1014,7 +1014,12 @@ export default function Edit( {
 	const handleSelectPreset = ( presetSlug ) => {
 		const updates = buildPresetUpdates( presetSlug, attributes );
 		if ( updates ) {
-			setAttributes( updates );
+			setAttributes( {
+				...updates,
+				...( updates.postLayoutMode === 'grid'
+					? gridPostCountUpdates( attributes )
+					: {} ),
+			} );
 		}
 	};
 
