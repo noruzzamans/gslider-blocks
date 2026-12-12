@@ -1,0 +1,104 @@
+/* Post Carousel - Vertical direction: the carousel moves up and down. */
+
+.gslider-post-carousel-wrapper.is-direction-vertical {
+
+	/* The least a stacked image shrinks to: room for the badges on it. */
+	--gslider-vertical-image-min: 64px;
+
+	/*
+	 * A height chosen in the settings. Without one, fitColumns.js sizes the
+	 * container for its tallest card and this declaration is ignored.
+	 */
+	> .swiper:not(.gslider-post-thumbs) {
+		height: var(--gslider-vertical-height);
+	}
+
+	/* No transitions while fitColumns.js measures, so it reads final values. */
+	> .swiper.is-sizing * {
+		transition: none !important;
+	}
+
+	/* Natural card heights, read by fitColumns.js before it sizes the carousel. */
+	> .swiper.is-measuring > .swiper-wrapper > .swiper-slide {
+		height: auto !important;
+	}
+
+	/* The least height of the text alone, so a set height never cuts it. */
+	> .swiper.is-measuring-text .gslider-post-carousel-card {
+		min-height: 0;
+	}
+
+	&:not(.is-layout-horizontal, .is-layout-overlay, .is-layout-hero) > .swiper.is-measuring-text .gslider-post-carousel-image {
+		height: var(--gslider-vertical-image-min);
+		aspect-ratio: auto;
+	}
+
+	/*
+	 * A slide shorter than its card (a fixed height) shrinks the image, not
+	 * the text: the card drops its minimum height and a stacked image takes
+	 * whatever room the text leaves, down to its own minimum.
+	 */
+	> .swiper:not(.is-measuring) {
+
+		.gslider-post-carousel-card {
+			min-height: 0;
+		}
+
+		.gslider-post-carousel-card.has-equal-height .gslider-post-carousel-body {
+			flex: 0 0 auto;
+		}
+	}
+
+	&:not(.is-layout-horizontal, .is-layout-overlay, .is-layout-hero) > .swiper:not(.is-measuring) .gslider-post-carousel-image {
+		flex: 1 1 0;
+		min-height: var(--gslider-vertical-image-min);
+		aspect-ratio: auto;
+	}
+
+	/*
+	 * Swiper stacks the bullets of a vertical carousel at its right edge,
+	 * where the outside arrows sit. Keep them in a row under the slides, as
+	 * in a horizontal carousel, so the pagination settings mean the same.
+	 */
+	.swiper-pagination-bullets.swiper-pagination-vertical {
+		top: auto;
+		right: auto;
+		left: 0;
+		bottom: var(--swiper-pagination-bottom, 8px);
+		width: 100%;
+		transform: none;
+
+		.swiper-pagination-bullet {
+			display: inline-block;
+			margin: 0 var(--swiper-pagination-bullet-horizontal-gap, 4px);
+		}
+	}
+
+	/* The arrows point up and down. */
+	.swiper-button-prev::after,
+	.swiper-button-next::after,
+	.swiper-button-prev :is(svg, img),
+	.swiper-button-next :is(svg, img) {
+		rotate: 90deg;
+	}
+
+	/* Up and down do not change on a right-to-left page. */
+	[dir="rtl"] & > .gslider-navigation-default-icon-wrapper {
+
+		.swiper-button-prev::after {
+			content: "prev";
+		}
+
+		.swiper-button-next::after {
+			content: "next";
+		}
+	}
+
+	[dir="rtl"] & > .gslider-navigation-custom-icon-wrapper {
+
+		.swiper-button-prev :is(svg, img),
+		.swiper-button-next :is(svg, img) {
+			transform: none;
+		}
+	}
+}

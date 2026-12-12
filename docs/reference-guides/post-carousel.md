@@ -191,6 +191,7 @@ Each preset file exports `{ value, label, description, ... }` and a `*Styles` at
 | `stopOnLastSlide`, `reverseDirection` | false | |
 | `infiniteLoop` / `allowTouchMove` | true / true | Loop is applied per breakpoint, see §4.1 |
 | `carouselEffect` | `slide` | `slide` \| `coverflow` \| `fade` \| `cube` \| `flip` \| `cards`. Fade, cube, flip and cards need one post per view, see §4.2 |
+| `carouselDirection` / `carouselVerticalHeight` | `horizontal` / empty | `horizontal` \| `vertical`; height in px per device, empty fits the tallest card. See §4.3 |
 | `mousewheelControl` / `keyboardNavigation` | false / false | Keyboard: `onlyInViewport: true` |
 | `showNavigation` / `showPagination` | D true, T true, M false / true on all | Toggled per breakpoint. Outside arrows are hidden where navigation is off |
 | `paginationType` | `bullets` | `bullets` \| `fraction` \| `progressbar`; `dynamicBullets` only for bullets |
@@ -219,6 +220,14 @@ Swiper's fade, cube, flip and cards effects stack the slides and show one at a t
 In every other case the block slides, and the inspector says so under the Transition Effect control. An unknown stored value also resolves to `slide`. The rule lives in `carouselEffect.js` (`resolveCarouselEffect()`, editor canvas) and in `PostCarouselRenderer::resolve_carousel_effect()` (front end and REST `swiperConfig`); keep the two in step. With fade, `fadeEffect.crossFade` is on, so the outgoing card does not show through the transparent parts of the incoming one. The cards effect stacks the next cards right behind the active one, so it needs an opaque card background (every card preset sets one); a transparent card lets the cards behind show through.
 
 The option list is `POST_CAROUSEL_EFFECT_OPTIONS` in `src/constants/index.js`. The shared `CAROUSEL_EFFECT_OPTIONS` of the other blocks does not offer fade.
+
+### 4.3 Vertical direction
+
+`carouselDirection: 'vertical'` makes the carousel move up and down. It applies only to the `carousel` mode without spotlight, in a card layout (not `newsroom` or `grid`), with the `slide` or `fade` effect; anything else stays horizontal and the inspector says why. The rule lives in `resolveCarouselDirection()` (`carouselEffect.js`) and `PostCarouselRenderer::resolve_carousel_direction()` (front end and REST `swiperConfig`); keep the two in step. A vertical carousel gets the `is-direction-vertical` wrapper class and `direction: 'vertical'` in its Swiper settings.
+
+- **Posts in view:** `carouselPerColumn` counts rows, and the width-based column cap of §4.1 is skipped.
+- **Height:** with `carouselVerticalHeight` empty, `fitColumns.js` measures every slide at its natural height and sizes the container for `slidesPerView` of the tallest, so no card is cut. A height set per device reaches the stylesheet as `--gslider-vertical-height`; a stacked image then shrinks to fit (down to 64px), and the height is raised only when the text of the cards would not fit. The height is fitted again on resize and after web fonts load.
+- **Controls:** the arrows turn to point up and down. Bullets stay in a row under the slides, dynamic bullets are off, and the progress bar stays horizontal (`progressbarOpposite`), so the pagination settings mean the same as in a horizontal carousel. With keyboard navigation on, the up and down keys move the carousel.
 
 ---
 

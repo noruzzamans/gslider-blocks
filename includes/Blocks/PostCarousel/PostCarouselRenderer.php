@@ -141,6 +141,15 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
         private const SINGLE_POST_EFFECTS = array( 'fade', 'cube', 'flip', 'cards' );
 
         /**
+         * Effects that turn or stack the slides in 3D and cannot run vertically.
+         *
+         * @since 1.2.3
+         *
+         * @var string[]
+         */
+        private const HORIZONTAL_ONLY_EFFECTS = array( 'coverflow', 'cube', 'flip', 'cards' );
+
+        /**
          * Default ordered list of card content elements.
          *
          * @since 1.2.3
@@ -945,6 +954,38 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
         }
 
         /**
+         * Resolves the direction the carousel slides in.
+         *
+         * Vertical needs the Standard Carousel mode without spotlight, a card
+         * layout (the Newsroom Stage and the Overlay Grid have their own shape)
+         * and an effect that is not 3D. Anything else, including an unknown
+         * value, is horizontal. Mirrors resolveCarouselDirection() in
+         * carouselEffect.js.
+         *
+         * @since 1.2.3
+         *
+         * @param array $attributes Block attributes.
+         * @return string `horizontal` or `vertical`.
+         */
+        public static function resolve_carousel_direction( array $attributes ): string {
+            if ( ! isset( $attributes['carouselDirection'] ) || 'vertical' !== $attributes['carouselDirection'] ) {
+                return 'horizontal';
+            }
+
+            $carousel_mode = isset( $attributes['carouselMode'] ) && is_string( $attributes['carouselMode'] ) ? sanitize_key( $attributes['carouselMode'] ) : 'carousel';
+            $layout_mode   = isset( $attributes['postLayoutMode'] ) && is_string( $attributes['postLayoutMode'] ) ? sanitize_key( $attributes['postLayoutMode'] ) : 'classic';
+            if ( 'carousel' !== $carousel_mode || ! empty( $attributes['enableSpotlight'] ) || in_array( $layout_mode, array( 'newsroom', 'grid' ), true ) ) {
+                return 'horizontal';
+            }
+
+            if ( in_array( self::resolve_carousel_effect( $attributes ), self::HORIZONTAL_ONLY_EFFECTS, true ) ) {
+                return 'horizontal';
+            }
+
+            return 'vertical';
+        }
+
+        /**
          * Slides per view of one breakpoint of the standard carousel.
          *
          * A whole number stays an integer. A decimal, such as 1.2 to show part of
@@ -1057,7 +1098,8 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
             $mousewheel_control      = ! empty( $attributes['mousewheelControl'] );
             $keyboard_navigation     = ! empty( $attributes['keyboardNavigation'] );
             $pagination_type         = isset( $attributes['paginationType'] ) ? sanitize_text_field( (string) $attributes['paginationType'] ) : 'bullets';
-            $dynamic_bullets         = ! empty( $attributes['dynamicBullets'] );
+            // Dynamic bullets follow the slide direction; a vertical carousel keeps its bullets in a row.
+            $dynamic_bullets         = ! empty( $attributes['dynamicBullets'] ) && 'vertical' !== ( $context['carousel_direction'] ?? 'horizontal' );
 
             $nav_enabled_data        = $context['navigation_enabled_data'];
             $pagination_enabled_data = $context['pagination_enabled_data'];
@@ -1124,6 +1166,12 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                 $swiper_config['centeredSlides'] = true;
             }
 
+            if ( 'vertical' === ( $context['carousel_direction'] ?? 'horizontal' ) ) {
+                $swiper_config['direction'] = 'vertical';
+                // The progress bar stays a horizontal bar, as in a horizontal carousel.
+                $swiper_config['pagination']['progressbarOpposite'] = true;
+            }
+
             // Cross-fade hides the outgoing slide, which would show through a transparent card.
             if ( 'fade' === $carousel_effect ) {
                 $swiper_config['fadeEffect'] = array( 'crossFade' => true );
@@ -1162,6 +1210,10 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
 
             if ( ! empty( $context['show_autoplay_progress'] ) && 'marquee' !== $context['carousel_mode'] ) {
                 $wrapper_classes[] = 'has-autoplay-progress';
+            }
+
+            if ( 'vertical' === ( $context['carousel_direction'] ?? 'horizontal' ) ) {
+                $wrapper_classes[] = 'is-direction-vertical';
             }
 
             if ( 'grid' === $context['post_layout_mode'] ) {
@@ -1409,6 +1461,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                 'taxonomy_max_count'                     => $taxonomy_max_count,
                 'meta_separator'                         => $meta_separator,
                 'carousel_mode'                          => $carousel_mode,
+                'carousel_direction'                     => self::resolve_carousel_direction( $attributes ),
                 'marquee_speed'                          => $marquee_speed,
                 'marquee_pause_on_hover'                 => $marquee_pause_on_hover,
                 'show_autoplay_progress'                 => $show_autoplay_progress,

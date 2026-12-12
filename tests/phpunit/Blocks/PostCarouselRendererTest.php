@@ -990,6 +990,7 @@ class PostCarouselRendererTest {
 		$this->test_single_post_3d_effects();
 		$this->test_overlay_grid_page_shapes();
 		$this->test_thumb_strip();
+		$this->test_vertical_direction();
 
 		echo "\nAll PostCarouselRenderer unit tests passed successfully!\n";
 	}
@@ -2802,6 +2803,63 @@ class PostCarouselRendererTest {
 
 		$this->assert_true( PostCarouselRenderer::shows_one_post_per_view( array( 'carouselPerColumn' => $one ) ), 'One column everywhere shows one post per view' );
 		$this->assert_true( ! PostCarouselRenderer::shows_one_post_per_view( array() ), 'The default 3 / 2 / 1 columns show more than one post' );
+	}
+
+	/**
+	 * A vertical carousel slides up and down where its settings allow it.
+	 *
+	 * @return void
+	 */
+	public function test_vertical_direction(): void {
+		$this->reset_state();
+		$vertical = array( 'carouselDirection' => 'vertical' );
+
+		$this->assert_same( 'horizontal', PostCarouselRenderer::resolve_carousel_direction( array() ), 'A missing direction is horizontal' );
+		$this->assert_same( 'horizontal', PostCarouselRenderer::resolve_carousel_direction( array( 'carouselDirection' => 'diagonal' ) ), 'An unknown direction is horizontal' );
+		$this->assert_same( 'vertical', PostCarouselRenderer::resolve_carousel_direction( $vertical ), 'Vertical is kept for a standard card carousel' );
+		$this->assert_same( 'vertical', PostCarouselRenderer::resolve_carousel_direction( $vertical + array( 'carouselEffect' => 'fade', 'carouselPerColumn' => array( 'Desktop' => 1, 'Tablet' => 1, 'Mobile' => 1 ) ) ), 'Vertical is kept with the fade' );
+
+		$cases = array(
+			'marquee'        => array( 'carouselMode' => 'marquee' ),
+			'mobile-only'    => array( 'carouselMode' => 'mobile-only' ),
+			'spotlight'      => array( 'enableSpotlight' => true ),
+			'newsroom stage' => array( 'postLayoutMode' => 'newsroom' ),
+			'overlay grid'   => array( 'postLayoutMode' => 'grid' ),
+			'coverflow'      => array( 'carouselEffect' => 'coverflow' ),
+			'cube'           => array( 'carouselEffect' => 'cube', 'carouselPerColumn' => array( 'Desktop' => 1, 'Tablet' => 1, 'Mobile' => 1 ) ),
+		);
+		foreach ( $cases as $label => $attributes ) {
+			$this->assert_same( 'horizontal', PostCarouselRenderer::resolve_carousel_direction( $vertical + $attributes ), "Horizontal with {$label}" );
+		}
+
+		$read_settings = static function ( string $html ): array {
+			preg_match( '/data-swiper-settings="([^"]+)"/', $html, $match );
+			return (array) json_decode( html_entity_decode( $match[1] ?? '', ENT_QUOTES, 'UTF-8' ), true );
+		};
+
+		$html     = PostCarouselRenderer::render( $vertical );
+		$settings = $read_settings( $html );
+		$this->assert_same( 'vertical', $settings['direction'] ?? null, 'The front end slides vertically' );
+		$this->assert_true( false !== strpos( $html, 'is-direction-vertical' ), 'A vertical carousel gets is-direction-vertical' );
+
+		$this->reset_state();
+		$settings = $read_settings( PostCarouselRenderer::render( $vertical + array( 'dynamicBullets' => true ) ) );
+		$this->assert_true( false === ( $settings['pagination']['dynamicBullets'] ?? null ), 'A vertical carousel keeps its bullets in a row' );
+		$this->assert_true( true === ( $settings['pagination']['progressbarOpposite'] ?? null ), 'A vertical carousel keeps a horizontal progress bar' );
+		$this->reset_state();
+		$settings = $read_settings( PostCarouselRenderer::render( array( 'dynamicBullets' => true ) ) );
+		$this->assert_true( true === ( $settings['pagination']['dynamicBullets'] ?? null ), 'A horizontal carousel keeps dynamic bullets' );
+
+		$this->reset_state();
+		$html     = PostCarouselRenderer::render( array() );
+		$settings = $read_settings( $html );
+		$this->assert_true( ! isset( $settings['direction'] ), 'A horizontal carousel sets no direction' );
+		$this->assert_true( ! isset( $settings['pagination']['progressbarOpposite'] ), 'A horizontal carousel leaves the progress bar alone' );
+		$this->assert_true( false === strpos( $html, 'is-direction-vertical' ), 'A horizontal carousel has no direction class' );
+
+		$this->reset_state();
+		$html = PostCarouselRenderer::render( $vertical + array( 'enableSpotlight' => true ) );
+		$this->assert_true( ! isset( $read_settings( $html )['direction'] ) && false === strpos( $html, 'is-direction-vertical' ), 'A spotlight carousel stays horizontal' );
 	}
 }
 

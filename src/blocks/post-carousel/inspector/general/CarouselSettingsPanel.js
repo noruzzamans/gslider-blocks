@@ -1,12 +1,17 @@
 /* eslint-disable import/no-unresolved */
 import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl, RangeControl } from '@wordpress/components';
-import { POST_CAROUSEL_EFFECT_OPTIONS } from '@Constants';
+import { POST_CAROUSEL_EFFECT_OPTIONS, SLIDER_DIRECTION } from '@Constants';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import SelectControls from '@Components/select-controls';
 import Select2Control from '@Components/select2-control';
 import ColorControl from '@Components/color-control';
-import { canFade, SINGLE_POST_EFFECTS } from '../../carouselEffect';
+import SwitcherControl from '@Components/switcher-control';
+import {
+	canFade,
+	SINGLE_POST_EFFECTS,
+	resolveCarouselDirection,
+} from '../../carouselEffect';
 
 /**
  * Shown under each column control: the frontend and the canvas drop columns
@@ -23,6 +28,18 @@ const COLUMN_FIT_NOTE = __(
  */
 const FADE_NOTE = __(
 	'Fade, Cube, Flip and Cards show one post at a time. They need the Standard Carousel mode, one column on every device and Highlight Center Slide turned off; until then the carousel slides.',
+	'gslider-blocks'
+);
+
+/** Shown when Vertical is selected but the settings do not allow it. */
+const VERTICAL_NOTE = __(
+	'Vertical needs Highlight Center Slide turned off and the Slide or Fade effect. The Newsroom Stage keeps its own layout. Until then the carousel slides sideways.',
+	'gslider-blocks'
+);
+
+/** Shown under the height of a vertical carousel. */
+const VERTICAL_HEIGHT_NOTE = __(
+	'Leave it empty to fit the tallest card. A smaller height shrinks the images, never the text.',
 	'gslider-blocks'
 );
 
@@ -99,10 +116,13 @@ const CarouselSettingsPanel = ( {
 		desktopGridColumns,
 		desktopGridGap,
 		carouselEffect,
+		carouselDirection,
+		carouselVerticalHeight,
 	} = attributes;
 
 	const isGridLayout = attributes.postLayoutMode === 'grid';
 	const activeMode = isGridLayout ? 'carousel' : carouselMode || 'carousel';
+	const isVertical = resolveCarouselDirection( attributes ) === 'vertical';
 
 	return (
 		<PanelBody
@@ -282,13 +302,64 @@ const CarouselSettingsPanel = ( {
 				<>
 					{ ! isGridLayout && (
 						<>
+							<SwitcherControl
+								label={ __(
+									'Slide Direction',
+									'gslider-blocks'
+								) }
+								options={ SLIDER_DIRECTION }
+								value={ carouselDirection || 'horizontal' }
+								onChange={ ( value ) =>
+									setAttributes( {
+										carouselDirection: value,
+									} )
+								}
+							/>
+							{ carouselDirection === 'vertical' &&
+								! isVertical && (
+									<p className="components-base-control__help">
+										{ VERTICAL_NOTE }
+									</p>
+								) }
+							{ isVertical && (
+								<>
+									<ResponsiveRangeControl
+										min={ 120 }
+										max={ 1600 }
+										label={ __(
+											'Carousel Height (px)',
+											'gslider-blocks'
+										) }
+										rangeValue={ carouselVerticalHeight }
+										onChangeValue={ ( value ) =>
+											setAttributes( {
+												carouselVerticalHeight: value,
+											} )
+										}
+										deviceType={ deviceType }
+										step={ 1 }
+										resetFallbackValue={ '' }
+										isRangeUnit={ false }
+									/>
+									<p className="components-base-control__help">
+										{ VERTICAL_HEIGHT_NOTE }
+									</p>
+								</>
+							) }
 							<ResponsiveRangeControl
 								min={ 1 }
 								max={ 12 }
-								label={ __(
-									'Number of Columns',
-									'gslider-blocks'
-								) }
+								label={
+									isVertical
+										? __(
+												'Posts in View',
+												'gslider-blocks'
+										  )
+										: __(
+												'Number of Columns',
+												'gslider-blocks'
+										  )
+								}
 								rangeValue={ carouselPerColumn }
 								onChangeValue={ ( value ) =>
 									setAttributes( {
@@ -300,9 +371,11 @@ const CarouselSettingsPanel = ( {
 								resetFallbackValue={ '2' }
 								isRangeUnit={ false }
 							/>
-							<p className="components-base-control__help">
-								{ COLUMN_FIT_NOTE }
-							</p>
+							{ ! isVertical && (
+								<p className="components-base-control__help">
+									{ COLUMN_FIT_NOTE }
+								</p>
+							) }
 						</>
 					) }
 					<ResponsiveRangeControl

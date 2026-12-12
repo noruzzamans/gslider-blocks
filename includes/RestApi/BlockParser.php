@@ -694,7 +694,14 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				$config['autoplay'] = false;
 			}
 
-			$is_vertical = 'vertical' === ( $attrs['direction'] ?? 'horizontal' );
+			// Post Carousel slides vertically only where the front end does, and keeps its bullets in a row there.
+			$is_vertical = $is_post_carousel
+				? 'vertical' === PostCarouselRenderer::resolve_carousel_direction( $attrs )
+				: 'vertical' === ( $attrs['direction'] ?? 'horizontal' );
+			if ( $is_post_carousel && $is_vertical ) {
+				$config['pagination']['dynamicBullets']      = false;
+				$config['pagination']['progressbarOpposite'] = true;
+			}
 
 			if ( $is_post_carousel && 'fade' === $effect ) {
 				$config['fadeEffect'] = [ 'crossFade' => true ];

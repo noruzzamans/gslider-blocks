@@ -1234,6 +1234,18 @@ class BlockParserTest {
 			'gslider-blocks/post-carousel'
 		);
 		$this->assert_true( 'slide' === $unknown_effect['swiperConfig']['effect'], 'post-carousel unknown effect falls back to slide in swiperConfig' );
+
+		$vertical = $this->normalize( [ 'carouselDirection' => 'vertical' ], 'gslider-blocks/post-carousel' );
+		$this->assert_true( 'vertical' === ( $vertical['swiperConfig']['direction'] ?? null ), 'post-carousel vertical direction reaches swiperConfig' );
+		$vertical_spotlight = $this->normalize(
+			[
+				'carouselDirection' => 'vertical',
+				'enableSpotlight'   => true,
+			],
+			'gslider-blocks/post-carousel'
+		);
+		$this->assert_true( ! array_key_exists( 'direction', $vertical_spotlight['swiperConfig'] ), 'post-carousel vertical with the spotlight stays horizontal in swiperConfig' );
+		$this->assert_true( ! array_key_exists( 'direction', $untouched['swiperConfig'] ), 'post-carousel default swiperConfig has no direction' );
 		$this->assert_true( true === $untouched['swiperConfig']['loop'], 'post-carousel default infiniteLoop is true' );
 		$this->assert_true( 1.0 === $untouched['swiperConfig']['breakpoints'][0]['slidesPerView'], 'post-carousel mobile slidesPerView defaults to 1.0' );
 		$this->assert_true( 2.0 === $untouched['swiperConfig']['breakpoints'][768]['slidesPerView'], 'post-carousel tablet slidesPerView defaults to 2.0' );
