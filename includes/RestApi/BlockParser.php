@@ -15,6 +15,7 @@ use GSlider\Blocks\PostCarousel\CardMarkupBuilder;
 use GSlider\Blocks\PostCarousel\PostCarouselRenderer;
 use GSlider\Classes\StyleGenerator;
 use GSlider\Classes\SupportSVG;
+use GSlider\Query\PostQueryBuilder;
 use GSlider\Utils\CssSanitizer;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -1053,8 +1054,8 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 					}
 				}
 
-				$query_options = PostCarouselRenderer::parse_query_options( $attrs );
-				$query_args    = PostCarouselRenderer::build_query_args( $query_options, $host_post_id );
+				$query_options = PostQueryBuilder::parse_query_options( $attrs );
+				$query_args    = PostQueryBuilder::build_query_args( $query_options, $host_post_id );
 				$context       = PostCarouselRenderer::build_render_context( $attrs );
 				$posts_query   = new \WP_Query( $query_args );
 
