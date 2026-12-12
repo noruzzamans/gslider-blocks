@@ -883,6 +883,26 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
         }
 
         /**
+         * Slides per view of one breakpoint of the standard carousel.
+         *
+         * A whole number stays an integer. A decimal, such as 1.2 to show part of
+         * the next card, is kept to two places; the spotlight always uses one. A
+         * missing or non-numeric value falls back, and the count is at least one.
+         *
+         * @param mixed $value        Stored column count for the breakpoint.
+         * @param int   $fallback     Count used when the value is missing.
+         * @param bool  $is_spotlight Whether the centred spotlight is on.
+         * @return int|float Slides per view for Swiper.
+         */
+        private static function slides_per_view( $value, int $fallback, bool $is_spotlight ) {
+            $count = is_numeric( $value ) ? max( 1.0, (float) $value ) : (float) $fallback;
+            if ( $is_spotlight ) {
+                return round( $count, 2 );
+            }
+            return floor( $count ) === $count ? (int) $count : round( $count, 2 );
+        }
+
+        /**
          * Compiles responsive Swiper configuration payload from block attributes and render context.
          *
          * @since 1.2.3
@@ -986,9 +1006,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                 'effect'         => $carousel_effect,
                 'breakpoints'    => array(
                     0    => array(
-                        'slidesPerView' => isset( $carousel_per_column['Mobile'] )
-                            ? ( $is_spotlight ? round( max( 1.0, (float) $carousel_per_column['Mobile'] ), 2 ) : (int) $carousel_per_column['Mobile'] )
-                            : ( $is_spotlight ? 1.0 : 1 ),
+                        'slidesPerView' => self::slides_per_view( $carousel_per_column['Mobile'] ?? null, 1, $is_spotlight ),
                         'spaceBetween'  => isset( $carousel_per_column_gap['Mobile'] ) ? (int) $carousel_per_column_gap['Mobile'] : 0,
                         'speed'         => isset( $speed['Mobile'] ) ? (int) $speed['Mobile'] : 800,
                         'autoplay'      => $autoplay ? array( 'delay' => isset( $autoplay_delay['Mobile'] ) ? (int) $autoplay_delay['Mobile'] : 5000 ) : false,
@@ -996,9 +1014,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                         'pagination'    => array( 'enabled' => $pagination_enabled_data['Mobile'] ),
                     ),
                     768  => array(
-                        'slidesPerView' => isset( $carousel_per_column['Tablet'] )
-                            ? ( $is_spotlight ? round( max( 1.0, (float) $carousel_per_column['Tablet'] ), 2 ) : (int) $carousel_per_column['Tablet'] )
-                            : ( $is_spotlight ? 2.0 : 2 ),
+                        'slidesPerView' => self::slides_per_view( $carousel_per_column['Tablet'] ?? null, 2, $is_spotlight ),
                         'spaceBetween'  => isset( $carousel_per_column_gap['Tablet'] ) ? (int) $carousel_per_column_gap['Tablet'] : 20,
                         'speed'         => isset( $speed['Tablet'] ) ? (int) $speed['Tablet'] : 800,
                         'autoplay'      => $autoplay ? array( 'delay' => isset( $autoplay_delay['Tablet'] ) ? (int) $autoplay_delay['Tablet'] : 5000 ) : false,
@@ -1006,9 +1022,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                         'pagination'    => array( 'enabled' => $pagination_enabled_data['Tablet'] ),
                     ),
                     1025 => array(
-                        'slidesPerView' => isset( $carousel_per_column['Desktop'] )
-                            ? ( $is_spotlight ? round( max( 1.0, (float) $carousel_per_column['Desktop'] ), 2 ) : (int) $carousel_per_column['Desktop'] )
-                            : ( $is_spotlight ? 3.0 : 3 ),
+                        'slidesPerView' => self::slides_per_view( $carousel_per_column['Desktop'] ?? null, 3, $is_spotlight ),
                         'spaceBetween'  => isset( $carousel_per_column_gap['Desktop'] ) ? (int) $carousel_per_column_gap['Desktop'] : 20,
                         'speed'         => isset( $speed['Desktop'] ) ? (int) $speed['Desktop'] : 800,
                         'autoplay'      => $autoplay ? array( 'delay' => isset( $autoplay_delay['Desktop'] ) ? (int) $autoplay_delay['Desktop'] : 5000 ) : false,

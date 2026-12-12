@@ -34,7 +34,7 @@ export const modernOverlayStyles = {
 	carouselPerColumn: {
 		Desktop: 3,
 		Tablet: 2,
-		Mobile: 1,
+		Mobile: 1.2,
 	},
 	carouselPerColumnGap: {
 		Desktop: 24,

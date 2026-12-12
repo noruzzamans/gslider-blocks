@@ -31,7 +31,7 @@ export const editorialSplitStyles = {
 	carouselPerColumn: {
 		Desktop: 2,
 		Tablet: 1,
-		Mobile: 1,
+		Mobile: 1.2,
 	},
 	carouselPerColumnGap: {
 		Desktop: 24,
