@@ -268,6 +268,12 @@ class BlocksControllerTest {
 		$data = $response->get_data();
 		$this->assert_true( 14 === $data['post_id'], 'Response post_id matches request' );
 		$this->assert_true( isset( $data['blocks'] ) && is_array( $data['blocks'] ), 'Response contains blocks array' );
+
+		// The parse_blocks() stub returns one Image Slider with blockId "slider-abc123"; an empty or wrong payload must fail.
+		$this->assert_true( 1 === count( $data['blocks'] ), 'Response contains exactly the one slider in the post' );
+		$this->assert_true( 1 === ( $data['total_sliders'] ?? null ), 'Response total_sliders counts the one slider' );
+		$this->assert_true( 'gslider-blocks/image-slider' === ( $data['blocks'][0]['blockName'] ?? null ), 'Response block is the Image Slider' );
+		$this->assert_true( 'slider-abc123' === ( $data['blocks'][0]['blockId'] ?? null ), 'Response block carries the parsed blockId' );
 	}
 
 	/**
@@ -276,13 +282,31 @@ class BlocksControllerTest {
 	 * @return void
 	 */
 	public function test_get_gslider_blocks_field_returns_empty_when_missing_or_locked(): void {
+		global $wp_mock_posts, $password_clear;
 		$controller = BlocksController::getInstance();
+		$slider     = '<!-- wp:gslider-blocks/image-slider {"blockId":"slider-15"} /-->';
 
 		$empty_id = $controller->get_gslider_blocks_field( [ 'id' => 0 ] );
 		$this->assert_true( [] === $empty_id, 'Missing or zero post ID returns empty array' );
 
 		$missing_post = $controller->get_gslider_blocks_field( [ 'id' => 99 ] );
 		$this->assert_true( [] === $missing_post, 'Non-existent post returns empty array' );
+
+		// A public post returns its blocks, so the empty results above and below are not the only possible answer.
+		$wp_mock_posts[15] = $this->create_mock_post( 15, 'publish', 'post', '', $slider );
+		$public            = $controller->get_gslider_blocks_field( [ 'id' => 15 ] );
+		$this->assert_true( 1 === count( $public ) && 'slider-abc123' === ( $public[0]['blockId'] ?? null ), 'A public post returns its parsed slider' );
+
+		// A password-protected post whose password was not entered is locked.
+		$wp_mock_posts[16] = $this->create_mock_post( 16, 'publish', 'post', 'secret', $slider );
+		unset( $password_clear[16] );
+		$this->assert_true( [] === $controller->get_gslider_blocks_field( [ 'id' => 16 ] ), 'A password-protected post returns an empty array until its password is entered' );
+
+		// Once the visitor entered the password, the same post returns its blocks.
+		$password_clear[16] = true;
+		$unlocked           = $controller->get_gslider_blocks_field( [ 'id' => 16 ] );
+		$this->assert_true( 1 === count( $unlocked ), 'A password-protected post returns its blocks after the password is entered' );
+		unset( $password_clear[16], $wp_mock_posts[15], $wp_mock_posts[16] );
 	}
 }
 

@@ -784,12 +784,27 @@ class BlockParserTest {
 	 */
 	public function test_attribute_defaults_matching_schemas(): void {
 		$schemas_dir = GSLIDER_DIR_PATH . 'packages/mcp-server/src/core/schemas';
-		foreach ( [ 'base', 'testimonial', 'image-slider', 'logo-carousel', 'flexi-content', 'post-carousel' ] as $slug ) {
+		$slugs       = [ 'base', 'testimonial', 'image-slider', 'logo-carousel', 'flexi-content', 'post-carousel' ];
+
+		// Every generated defaults file is checked, so a new block cannot be left out of this test.
+		$generated = array_map(
+			static function ( string $file ): string {
+				return basename( $file, '.php' );
+			},
+			(array) glob( GSLIDER_DIR_PATH . 'includes/RestApi/defaults/*.php' )
+		);
+		sort( $generated );
+		$listed = $slugs;
+		sort( $listed );
+		$this->assert_true( $listed === $generated, 'the drift check covers every block with generated defaults (' . implode( ', ', $generated ) . ')' );
+
+		$base_expected = [];
+		foreach ( $slugs as $slug ) {
 			$schema_file = "{$schemas_dir}/{$slug}.json";
-			if ( ! file_exists( $schema_file ) ) {
-				continue;
-			}
-			$schema   = json_decode( file_get_contents( $schema_file ), true );
+			// A renamed or deleted schema must fail here, not skip the drift check for that block.
+			$this->assert_true( file_exists( $schema_file ), "{$slug} MCP schema exists at packages/mcp-server/src/core/schemas/{$slug}.json" );
+			$schema = json_decode( (string) file_get_contents( $schema_file ), true );
+			$this->assert_true( is_array( $schema ) && isset( $schema['attributes'] ) && is_array( $schema['attributes'] ), "{$slug} MCP schema is valid JSON with attributes" );
 			$expected = [];
 			foreach ( $schema['attributes'] as $name => $definition ) {
 				if ( array_key_exists( 'default', $definition ) ) {
@@ -801,10 +816,17 @@ class BlockParserTest {
 
 			$filled = $this->normalize( [], "gslider-blocks/{$slug}" );
 			$this->assert_true( $expected === $filled['attrs'], "an untouched {$slug} block returns every default in attrs" );
+
+			if ( 'base' === $slug ) {
+				$base_expected = $expected;
+			}
 		}
 
 		$base_defaults = BlockParser::attribute_defaults( 'gslider-blocks/base' );
-		$this->assert_true( true === $base_defaults['showTitle'] || false === $base_defaults['showTitle'], 'base defaults include showTitle' );
+		$this->assert_true(
+			array_key_exists( 'showTitle', $base_expected ) && array_key_exists( 'showTitle', $base_defaults ) && $base_expected['showTitle'] === $base_defaults['showTitle'],
+			'base showTitle default matches the schema default'
+		);
 	}
 
 	/**
