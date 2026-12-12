@@ -171,11 +171,10 @@ export const newsroomStageStyles = {
 const NewsroomStagePreview = () => (
 	<svg
 		viewBox="0 0 120 90"
-		width="100%"
-		height="100%"
-		className="gslider-preset-preview-svg"
+		width="120"
+		height="90"
+		fill="none"
 		aria-hidden="true"
-		focusable="false"
 	>
 		{ /* Featured Story Main Card (Left) */ }
 		<rect
@@ -307,7 +306,7 @@ const presetNewsroomStage = {
 	value: 'newsroom-stage',
 	label: __( 'Newsroom Stage', 'gslider-blocks' ),
 	description: __(
-		'Interactive media newsroom stage coordinating a primary featured slider with a synchronized vertical headline playlist via Swiper Thumbs.',
+		'A large lead story beside a list of headlines. Click a headline to show its story.',
 		'gslider-blocks'
 	),
 	preview: <NewsroomStagePreview />,

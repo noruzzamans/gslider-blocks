@@ -162,10 +162,10 @@ Card body DOM: `classic` and `minimal` keep the thumbnail where it sits in `cont
 | `editorial-split` | Editorial Split | horizontal | Image beside text with a hairline border, two cards per row on desktop, stacks on mobile |
 | `cinematic-hero` | Cinematic Hero | hero | Full-width hero with responsive height, frosted scrim, pill CTA, fade transition |
 | `minimal-typo` | Minimal Typographic | minimal | Uppercase eyebrow labels, serif headline, underline-link CTA |
-| `spotlight-center` | Centered Spotlight | overlay + spotlight | Active slide scaled up, neighbours dimmed |
+| `spotlight-center` | Centered Spotlight | overlay + spotlight | Active slide at full size, side slides scaled down (`spotlightScaleSide`) and dimmed |
 | `newsroom-stage` | Newsroom Stage | newsroom | Featured slider synced with a headline playlist (Swiper Thumbs), fade transition |
 | `changelog-timeline` | Changelog Timeline | timeline | Horizontal milestone rail with stems and date nodes |
-| `overlay-grid` | Overlay Grid | grid | Pages of one large and four small photo tiles, title and date over a dark scrim |
+| `overlay-grid` | Overlay Grid | grid | Pages of one large and four small photo tiles over a dark scrim; small tiles show the title and date |
 
 Each preset file exports `{ value, label, description, ... }` and a `*Styles` attribute-override object. All nine objects carry the same set of keys, so applying one preset after another leaves nothing of the first behind. `presetStyles` (slug → overrides) is also consumed by the MCP schema extractor and by `scripts/audit/preview.js`.
 

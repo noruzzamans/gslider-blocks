@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-12T07:26:50+00:00\n"
+"POT-Creation-Date: 2026-12-12T12:55:27+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -188,7 +188,7 @@ msgstr[1] ""
 
 #. translators: %d: Number of remaining categories.
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:214
-#: src/blocks/post-carousel/edit.js:1288
+#: src/blocks/post-carousel/edit.js:1279
 msgid "%d more category"
 msgid_plural "%d more categories"
 msgstr[0] ""
@@ -196,7 +196,7 @@ msgstr[1] ""
 
 #. translators: %d: Number of remaining tags.
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:232
-#: src/blocks/post-carousel/edit.js:1329
+#: src/blocks/post-carousel/edit.js:1317
 msgid "%d more tag"
 msgid_plural "%d more tags"
 msgstr[0] ""
@@ -211,7 +211,7 @@ msgstr ""
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:522
 #: includes/Blocks/PostCarousel/NewsroomBuilder.php:47
 #: src/blocks/post-carousel/components/NewsroomQueue.js:26
-#: src/blocks/post-carousel/edit.js:1842
+#: src/blocks/post-carousel/edit.js:1826
 msgid "%d min read"
 msgid_plural "%d min read"
 msgstr[0] ""
@@ -241,10 +241,10 @@ msgstr[1] ""
 #: src/blocks/logo-carousel/edit.js:860
 #: src/blocks/logo-carousel/edit.js:932
 #: src/blocks/logo-carousel/edit.js:962
+#: src/blocks/post-carousel/edit.js:2250
 #: src/blocks/post-carousel/edit.js:2280
-#: src/blocks/post-carousel/edit.js:2310
+#: src/blocks/post-carousel/edit.js:2362
 #: src/blocks/post-carousel/edit.js:2392
-#: src/blocks/post-carousel/edit.js:2422
 #: src/blocks/testimonial/edit.js:1152
 #: src/blocks/testimonial/edit.js:1180
 #: src/blocks/testimonial/edit.js:1253
@@ -269,10 +269,10 @@ msgstr ""
 #: src/blocks/logo-carousel/edit.js:887
 #: src/blocks/logo-carousel/edit.js:942
 #: src/blocks/logo-carousel/edit.js:982
-#: src/blocks/post-carousel/edit.js:2290
-#: src/blocks/post-carousel/edit.js:2327
-#: src/blocks/post-carousel/edit.js:2402
-#: src/blocks/post-carousel/edit.js:2439
+#: src/blocks/post-carousel/edit.js:2260
+#: src/blocks/post-carousel/edit.js:2297
+#: src/blocks/post-carousel/edit.js:2372
+#: src/blocks/post-carousel/edit.js:2409
 #: src/blocks/testimonial/edit.js:1161
 #: src/blocks/testimonial/edit.js:1207
 #: src/blocks/testimonial/edit.js:1262
@@ -283,13 +283,13 @@ msgstr ""
 #: includes/Blocks/PostCarousel/NavigationBuilder.php:90
 #: src/blocks/base/edit.js:908
 #: src/blocks/logo-carousel/edit.js:1008
-#: src/blocks/post-carousel/edit.js:2459
+#: src/blocks/post-carousel/edit.js:2429
 msgid "Carousel pagination"
 msgstr ""
 
 #: includes/Blocks/PostCarousel/NewsroomBuilder.php:65
 #: src/blocks/post-carousel/components/NewsroomQueue.js:66
-#: src/blocks/post-carousel/edit.js:1196
+#: src/blocks/post-carousel/edit.js:1193
 msgid "(Untitled)"
 msgstr ""
 
@@ -303,8 +303,8 @@ msgstr ""
 msgid "Featured Story"
 msgstr ""
 
-#: includes/Blocks/PostCarousel/PostCarouselRenderer.php:1299
-#: src/blocks/post-carousel/edit.js:1985
+#: includes/Blocks/PostCarousel/PostCarouselRenderer.php:1300
+#: src/blocks/post-carousel/edit.js:1969
 msgid "Read More"
 msgstr ""
 
@@ -2672,7 +2672,7 @@ msgid "Increase Posts Count"
 msgstr ""
 
 #. translators: %d: Number of comments.
-#: src/blocks/post-carousel/edit.js:1874
+#: src/blocks/post-carousel/edit.js:1858
 msgid "%d comment"
 msgid_plural "%d comments"
 msgstr[0] ""
@@ -2904,8 +2904,8 @@ msgid "Overlay"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:19
-#: src/constants/index.js:208
-msgid "Horizontal"
+#: src/blocks/post-carousel/presets/presetEditorialSplit.js:200
+msgid "Editorial Split"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:20
@@ -2919,16 +2919,17 @@ msgid "Minimal Typographic"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:26
-#: src/blocks/post-carousel/presets/presetNewsroomStage.js:308
+#: src/blocks/post-carousel/presets/presetNewsroomStage.js:307
 msgid "Newsroom Stage"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:30
-msgid "Timeline Rail"
+#: src/blocks/post-carousel/presets/presetChangelogTimeline.js:270
+msgid "Changelog Timeline"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:34
-#: src/blocks/post-carousel/presets/presetOverlayGrid.js:196
+#: src/blocks/post-carousel/presets/presetOverlayGrid.js:212
 msgid "Overlay Grid"
 msgstr ""
 
@@ -3617,11 +3618,7 @@ msgstr ""
 msgid "Expand Divider on Hover"
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetChangelogTimeline.js:267
-msgid "Changelog Timeline"
-msgstr ""
-
-#: src/blocks/post-carousel/presets/presetChangelogTimeline.js:268
+#: src/blocks/post-carousel/presets/presetChangelogTimeline.js:271
 msgid "Horizontal chronological milestone rail with continuous connector stems and date nodes for changelogs and roadmaps."
 msgstr ""
 
@@ -3635,10 +3632,6 @@ msgstr ""
 
 #: src/blocks/post-carousel/presets/presetClassicCard.js:200
 msgid "Standard 16:9 media top card with floating category badge and bottom-aligned CTA."
-msgstr ""
-
-#: src/blocks/post-carousel/presets/presetEditorialSplit.js:200
-msgid "Editorial Split"
 msgstr ""
 
 #: src/blocks/post-carousel/presets/presetEditorialSplit.js:201
@@ -3657,12 +3650,12 @@ msgstr ""
 msgid "Full-bleed media background with bottom dark gradient scrim, frosted glass pills, and crisp white text."
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetNewsroomStage.js:309
-msgid "Interactive media newsroom stage coordinating a primary featured slider with a synchronized vertical headline playlist via Swiper Thumbs."
+#: src/blocks/post-carousel/presets/presetNewsroomStage.js:308
+msgid "A large lead story beside a list of headlines. Click a headline to show its story."
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetOverlayGrid.js:197
-msgid "A front page that turns: pages of one large and four small photo tiles with the title and date over a dark scrim."
+#: src/blocks/post-carousel/presets/presetOverlayGrid.js:213
+msgid "A front page that turns: pages of one large and four small photo tiles with the text over a dark scrim. Small tiles show the title and date."
 msgstr ""
 
 #: src/blocks/post-carousel/presets/presetSpotlightCenter.js:218
@@ -3670,7 +3663,7 @@ msgid "Centered Spotlight"
 msgstr ""
 
 #: src/blocks/post-carousel/presets/presetSpotlightCenter.js:219
-msgid "Centered focus stage that scales up the active slide with depth shadow while subtly dimming peeking neighbor slides."
+msgid "One post in focus at full size with a soft shadow, and the posts on either side shown smaller and dimmed."
 msgstr ""
 
 #: src/blocks/testimonial/edit.js:1113
@@ -4703,6 +4696,10 @@ msgstr ""
 
 #: src/constants/index.js:205
 msgid "Carousel"
+msgstr ""
+
+#: src/constants/index.js:208
+msgid "Horizontal"
 msgstr ""
 
 #: src/constants/index.js:209
