@@ -14,6 +14,8 @@ namespace GSlider\RestApi;
 use GSlider\Blocks\PostCarousel\CardMarkupBuilder;
 use GSlider\Blocks\PostCarousel\PostCarouselRenderer;
 use GSlider\Classes\StyleGenerator;
+use GSlider\Classes\SupportSVG;
+use GSlider\Utils\CssSanitizer;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -64,6 +66,29 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			'enableCardTilt',
 			'cardHoverAnimation',
 			'enableSpotlight',
+		];
+
+		/**
+		 * Slide item attributes that hold RichText markup.
+		 *
+		 * sanitize_attrs() filters these with wp_kses_post(), the same rule
+		 * normalize_base() and normalize_testimonial() apply to `slides`.
+		 *
+		 * @since 1.2.3
+		 *
+		 * @var string[]
+		 */
+		private const RICH_TEXT_ATTRIBUTES = [
+			'subTitle',
+			'title',
+			'description',
+			'primaryButtonText',
+			'secondaryButtonText',
+			'authorName',
+			'authorDesignation',
+			'reviewDate',
+			'testimonialTitle',
+			'testimonialText',
 		];
 
 		/**
@@ -291,12 +316,9 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 					break;
 			}
 
+			$attrs         = self::sanitize_attrs( $attrs );
 			$swiper_config = self::extract_swiper_config( $attrs, $block_name );
-			$css           = self::extract_block_styles( $attrs );
-
-			if ( array_key_exists( 'blockStyle', $attrs ) ) {
-				$attrs['blockStyle'] = $css;
-			}
+			$css           = $attrs['blockStyle'] ?? '';
 
 			$data = [
 				'blockId'      => $block_id,
@@ -318,6 +340,126 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			 * @param array $block Raw Gutenberg block structure.
 			 */
 			return apply_filters( 'gslider_normalized_block_data', $data, $block );
+		}
+
+		/**
+		 * Sanitizes a block's attributes for REST output.
+		 *
+		 * Block comment attributes are author input that core does not
+		 * URL-sanitize, so every string is filtered by the rule its key calls
+		 * for. Numbers, booleans and null keep their value and type. An entry
+		 * whose key contains `<` is dropped, as no attribute name does.
+		 * `blockStyle` is replaced with the scoped CSS from extract_block_styles().
+		 *
+		 * @since 1.2.3
+		 *
+		 * @param array $attrs Block attributes, with or without defaults filled in.
+		 * @return array Sanitized attributes.
+		 */
+		public static function sanitize_attrs( array $attrs ): array {
+			$clean = [];
+
+			foreach ( $attrs as $key => $value ) {
+				if ( 'blockStyle' === $key ) {
+					$clean[ $key ] = self::extract_block_styles( $attrs );
+					continue;
+				}
+
+				if ( false === strpos( (string) $key, '<' ) ) {
+					$clean[ $key ] = self::sanitize_attr_value( (string) $key, $value );
+				}
+			}
+
+			return $clean;
+		}
+
+		/**
+		 * Sanitizes one attribute value, walking into nested arrays.
+		 *
+		 * The rule is picked from the attribute key. List items and per-device
+		 * values (Desktop, Tablet, Mobile) use the key of the array that holds
+		 * them. Nested entries whose key contains `<` are dropped.
+		 *
+		 * @since 1.2.3
+		 *
+		 * @param string $key   Attribute key that decides the rule.
+		 * @param mixed  $value Attribute value.
+		 * @return mixed Sanitized value.
+		 */
+		private static function sanitize_attr_value( string $key, $value ) {
+			if ( is_array( $value ) ) {
+				$clean = [];
+
+				foreach ( $value as $child_key => $child ) {
+					if ( false !== strpos( (string) $child_key, '<' ) ) {
+						continue;
+					}
+
+					$inherits            = is_int( $child_key ) || in_array( $child_key, [ 'Desktop', 'Tablet', 'Mobile' ], true );
+					$clean[ $child_key ] = self::sanitize_attr_value( $inherits ? $key : (string) $child_key, $child );
+				}
+
+				return $clean;
+			}
+
+			if ( ! is_string( $value ) || '' === $value ) {
+				return $value;
+			}
+
+			if ( preg_match( '/(?:url|link|href|src)s?$/i', $key ) ) {
+				return esc_url_raw( $value );
+			}
+
+			// Inline SVG icon markup, filtered the way PostCarouselRenderer prints it.
+			if ( preg_match( '/Icon(?:Left|Right)?Html$/', $key ) ) {
+				return SupportSVG::sanitize_inline_svg( $value );
+			}
+
+			if ( in_array( $key, self::RICH_TEXT_ATTRIBUTES, true ) ) {
+				return wp_kses_post( $value );
+			}
+
+			// sanitize_text_field() would collapse the line breaks and drop percent-encoded octets.
+			if ( 'globalCustomCSS' === $key ) {
+				return CssSanitizer::sanitize( $value );
+			}
+
+			// A bare comparison operator (Post Carousel metaCompare) cannot open a tag.
+			if ( '<' === $value || '<=' === $value ) {
+				return $value;
+			}
+
+			return sanitize_text_field( $value );
+		}
+
+		/**
+		 * Sanitizes the attributes of every block in a parsed block tree.
+		 *
+		 * The saved markup (innerHTML, innerContent) is left as stored. It is
+		 * post content with the trust of core's `content.rendered`, and the
+		 * same markup is returned rendered in `innerHtml`.
+		 *
+		 * @since 1.2.3
+		 *
+		 * @param array $blocks Parsed blocks from parse_blocks().
+		 * @return array Blocks with sanitized attributes.
+		 */
+		private static function sanitize_inner_blocks( array $blocks ): array {
+			foreach ( $blocks as $index => $block ) {
+				if ( ! is_array( $block ) ) {
+					continue;
+				}
+
+				if ( isset( $block['attrs'] ) && is_array( $block['attrs'] ) ) {
+					$blocks[ $index ]['attrs'] = self::sanitize_attrs( $block['attrs'] );
+				}
+
+				if ( isset( $block['innerBlocks'] ) && is_array( $block['innerBlocks'] ) ) {
+					$blocks[ $index ]['innerBlocks'] = self::sanitize_inner_blocks( $block['innerBlocks'] );
+				}
+			}
+
+			return $blocks;
 		}
 
 		/**
@@ -666,7 +808,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 					: 'html5';
 
 				$slides[] = [
-					'id'               => $item['id'] ?? ( $index + 1 ),
+					'id'               => self::sanitize_attr_value( 'id', $item['id'] ?? ( $index + 1 ) ),
 					'url'              => esc_url_raw( $item['url'] ?? '' ),
 					'alt'              => sanitize_text_field( $item['alt'] ?? '' ),
 					'caption'          => sanitize_text_field( $item['caption'] ?? '' ),
@@ -699,7 +841,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				}
 
 				$slides[] = [
-					'id'          => $item['id'] ?? ( $index + 1 ),
+					'id'          => self::sanitize_attr_value( 'id', $item['id'] ?? ( $index + 1 ) ),
 					'url'         => esc_url_raw( $item['url'] ?? '' ),
 					'alt'         => sanitize_text_field( $item['alt'] ?? '' ),
 					'caption'     => sanitize_text_field( $item['caption'] ?? '' ),
@@ -738,7 +880,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				$rating = isset( $item['ratingNumber'] ) ? (float) $item['ratingNumber'] : 5.0;
 
 				$slides[] = [
-					'id'                => $item['id'] ?? ( $index + 1 ),
+					'id'                => self::sanitize_attr_value( 'id', $item['id'] ?? ( $index + 1 ) ),
 					'authorName'        => wp_kses_post( $item['authorName'] ?? '' ),
 					'authorDesignation' => wp_kses_post( $item['authorDesignation'] ?? '' ),
 					'reviewDate'        => wp_kses_post( $item['reviewDate'] ?? '' ),
@@ -771,7 +913,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				}
 
 				$slides[] = [
-					'id'                        => $item['id'] ?? ( $index + 1 ),
+					'id'                        => self::sanitize_attr_value( 'id', $item['id'] ?? ( $index + 1 ) ),
 					'subTitle'                  => wp_kses_post( (string) ( $item['subTitle'] ?? '' ) ),
 					'title'                     => wp_kses_post( (string) ( $item['title'] ?? '' ) ),
 					'description'               => wp_kses_post( (string) ( $item['description'] ?? '' ) ),
@@ -840,7 +982,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 					'blockName'   => $inner_name,
 					'innerHtml'   => $inner_html,
 					'css'         => self::collect_inner_block_styles( $inner_block ),
-					'innerBlocks' => $inner_block['innerBlocks'] ?? [],
+					'innerBlocks' => self::sanitize_inner_blocks( isset( $inner_block['innerBlocks'] ) && is_array( $inner_block['innerBlocks'] ) ? $inner_block['innerBlocks'] : [] ),
 				];
 			}
 

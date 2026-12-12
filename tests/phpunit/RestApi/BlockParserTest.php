@@ -16,6 +16,7 @@
  * 11. Post Carousel preserves enclosing host post context across multiple carousels and restores prior post state.
  * 12. Reusable block (synced pattern) expansion only happens for published, unprotected, or readable wp_block posts.
  * 13. Testimonial vertical direction reaches swiperConfig and turns off autoHeight.
+ * 14. attrs, the Flexi Content innerBlocks tree and slide ids are sanitized like slides, and ordinary values are unchanged.
  *
  * @package GSlider\Tests\RestApi
  */
@@ -86,6 +87,44 @@ if ( ! function_exists( 'parse_blocks' ) ) {
 	}
 }
 
+if ( ! function_exists( 'esc_url_raw' ) ) {
+	/**
+	 * Stub for WordPress esc_url_raw() that drops URLs with an unsafe scheme.
+	 *
+	 * The bootstrap stub returns its input, which would hide a missing URL sanitizer.
+	 *
+	 * @param string $url Raw URL.
+	 * @return string The URL, or an empty string for a scheme outside http, https, mailto and tel.
+	 */
+	function esc_url_raw( $url ) {
+		$url    = (string) $url;
+		$scheme = [];
+		if ( preg_match( '/^([a-z][a-z0-9+.\-]*):/i', preg_replace( '/[\x00-\x20]+/', '', $url ), $scheme )
+			&& ! in_array( strtolower( $scheme[1] ), [ 'http', 'https', 'mailto', 'tel' ], true ) ) {
+			return '';
+		}
+		return $url;
+	}
+}
+
+if ( ! function_exists( 'wp_kses_post' ) ) {
+	/**
+	 * Stub for WordPress wp_kses_post() that removes scripting and keeps formatting tags.
+	 *
+	 * The bootstrap stub returns its input, which would hide a missing rich text filter.
+	 *
+	 * @param string $text Raw markup.
+	 * @return string Markup without script, style and iframe elements, event handlers and script URLs.
+	 */
+	function wp_kses_post( $text ) {
+		$text = preg_replace( '@<(script|style|iframe)\b[^>]*>.*?</\1\s*>@is', '', (string) $text );
+		$text = preg_replace( '@</?(?:script|style|iframe)\b[^>]*>@i', '', $text );
+		$text = preg_replace( '/\s+on[a-z]+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $text );
+		return preg_replace( '/\b(href|src)\s*=\s*(["\']?)\s*(?:javascript|vbscript|data)\s*:/i', '$1=$2', $text );
+	}
+}
+
+require_once dirname( __DIR__ ) . '/stubs/wp-kses-escaping.php';
 require_once dirname( __DIR__ ) . '/bootstrap.php';
 
 if ( ! function_exists( 'sanitize_text_field' ) ) {
@@ -98,12 +137,6 @@ if ( ! function_exists( 'sanitize_key' ) ) {
 	function sanitize_key( $key ) {
 		$key = strtolower( (string) $key );
 		return preg_replace( '/[^a-z0-9_\-]/', '', $key );
-	}
-}
-
-if ( ! function_exists( 'wp_kses_post' ) ) {
-	function wp_kses_post( $text ) {
-		return (string) $text;
 	}
 }
 
@@ -671,6 +704,7 @@ class BlockParserTest {
 		$this->test_post_carousel_normalization();
 		$this->test_post_carousel_host_post_context_and_restoration();
 		$this->test_reusable_block_expansion_gating();
+		$this->test_attrs_sanitization();
 
 		fwrite( STDOUT, "\nAll BlockParser tests passed successfully!\n" );
 	}
@@ -1470,6 +1504,349 @@ class BlockParserTest {
 
 		$can_read       = [];
 		$password_clear = [];
+	}
+
+	/**
+	 * Test 14: attrs, the Flexi Content innerBlocks tree and slide ids are sanitized like slides.
+	 *
+	 * Covers issue #316: a `javascript:` link was stripped from `slides` but returned raw in `attrs`.
+	 *
+	 * @return void
+	 */
+	public function test_attrs_sanitization(): void {
+		$js  = 'javascript:alert(1)';
+		$xss = '<script>alert(1)</script>';
+
+		// Image Slider: hostile first image, ordinary second image and ordinary styling values.
+		$gradient = 'linear-gradient(135deg,rgb(6,147,227) 0%,rgb(155,81,224) 100%)';
+		$image    = $this->normalize(
+			[
+				'images'                              => [
+					[
+						'id'               => 7,
+						'url'              => $js,
+						'alt'              => 'Alt' . $xss,
+						'caption'          => '<b onclick="alert(1)">Cap</b>',
+						'link'             => $js,
+						'tooltipText'      => 'Tip' . $xss,
+						'videoSource'      => 'youtube',
+						'videoExternalUrl' => 'data:text/html,' . $xss,
+						'videoExternalId'  => 'abc' . $xss,
+					],
+					[
+						'id'          => 8,
+						'url'         => 'https://example.com/photo.jpg?x=1&y=2',
+						'alt'         => 'Tom & Jerry',
+						'caption'     => 'Caption',
+						'link'        => '/services#top',
+						'tooltipText' => 'Tip',
+					],
+				],
+				'imageCaptionColor'                   => '#ff0000',
+				'imageCaptionFontFamily'              => '"Helvetica Neue", sans-serif',
+				'imageBoxShadowCssValue'              => '0px 4px 10px 0px rgba(0,0,0,.5)',
+				'imageNormalCustomGradientInputValue' => $gradient,
+				'imageOverlayColor'                   => 'var(--wp--preset--color--primary)',
+				'carouselEffect'                      => 'fade' . $xss,
+				'speed'                               => [
+					'Desktop' => 650,
+					'Tablet'  => 0,
+					'Mobile'  => 300,
+				],
+				'carouselPerColumn'                   => [
+					'Desktop' => 2.5,
+					'Tablet'  => 2,
+					'Mobile'  => 1,
+				],
+				'infiniteLoop'                        => false,
+				'customNull'                          => null,
+				'customSrc'                           => 42,
+				'customLinks'                         => [ $js, [ 'href' => $js ] ],
+				'customURL'                           => $js,
+				$xss                                  => 'hostile key',
+			],
+			'gslider-blocks/image-slider'
+		);
+		$images   = $image['attrs']['images'];
+		$this->assert_true( '' === $images[0]['link'] && '' === $image['slides'][0]['link'], 'image-slider: a javascript: link is removed from attrs and slides' );
+		$this->assert_true( '' === $images[0]['url'] && '' === $images[0]['videoExternalUrl'], 'image-slider: javascript: and data: URLs are removed from attrs' );
+		$this->assert_true( 'Alt' === $images[0]['alt'] && 'Cap' === $images[0]['caption'] && 'Tip' === $images[0]['tooltipText'] && 'abc' === $images[0]['videoExternalId'], 'image-slider: plain text in attrs has its tags stripped' );
+		$this->assert_true( ! $this->has_scripting( $image['attrs'] ) && ! $this->has_scripting( $image['slides'] ), 'image-slider: no scripting is left in attrs or slides' );
+		$this->assert_true(
+			[
+				'id'          => 8,
+				'url'         => 'https://example.com/photo.jpg?x=1&y=2',
+				'alt'         => 'Tom & Jerry',
+				'caption'     => 'Caption',
+				'link'        => '/services#top',
+				'tooltipText' => 'Tip',
+			] === $images[1],
+			'image-slider: an ordinary image comes back unchanged in attrs'
+		);
+		$this->assert_true(
+			'#ff0000' === $image['attrs']['imageCaptionColor']
+			&& '"Helvetica Neue", sans-serif' === $image['attrs']['imageCaptionFontFamily']
+			&& '0px 4px 10px 0px rgba(0,0,0,.5)' === $image['attrs']['imageBoxShadowCssValue']
+			&& $gradient === $image['attrs']['imageNormalCustomGradientInputValue']
+			&& 'var(--wp--preset--color--primary)' === $image['attrs']['imageOverlayColor'],
+			'image-slider: colors, font names, shadows and gradients come back unchanged'
+		);
+		$this->assert_true(
+			650 === $image['attrs']['speed']['Desktop'] && 0 === $image['attrs']['speed']['Tablet']
+			&& 2.5 === $image['attrs']['carouselPerColumn']['Desktop']
+			&& false === $image['attrs']['infiniteLoop']
+			&& array_key_exists( 'customNull', $image['attrs'] ) && null === $image['attrs']['customNull']
+			&& 42 === $image['attrs']['customSrc'],
+			'image-slider: numbers, booleans and null keep their value and type'
+		);
+		$this->assert_true( [ '', [ 'href' => '' ] ] === $image['attrs']['customLinks'] && '' === $image['attrs']['customURL'], 'image-slider: list items use the URL rule of the key that holds them, in any letter case' );
+		$this->assert_true( ! array_key_exists( $xss, $image['attrs'] ), 'image-slider: an attribute whose key carries markup is dropped' );
+		$this->assert_true( 'fade' === $image['swiperConfig']['effect'] && 650 === $image['swiperConfig']['breakpoints'][1025]['speed'], 'image-slider: swiperConfig is built from the sanitized attributes' );
+
+		// Logo Carousel: item URLs and a per-device URL map.
+		$logo = $this->normalize(
+			[
+				'logos'                        => [
+					[
+						'id'          => 1,
+						'url'         => " JaVaScRiPt:alert(1)",
+						'alt'         => 'Logo',
+						'caption'     => 'Caption',
+						'link'        => "java\tscript:alert(1)",
+						'tooltipText' => $xss,
+					],
+				],
+				'logoNormalBackgroundImageUrl' => [
+					'Desktop' => $js,
+					'Tablet'  => 'https://example.com/bg.png',
+					'Mobile'  => '',
+				],
+				'logoLinkRel'                  => 'noopener noreferrer',
+			],
+			'gslider-blocks/logo-carousel'
+		);
+		$this->assert_true( '' === $logo['attrs']['logos'][0]['link'] && '' === $logo['attrs']['logos'][0]['url'] && '' === $logo['slides'][0]['link'], 'logo-carousel: a javascript: link is removed from attrs and slides' );
+		$this->assert_true(
+			[
+				'Desktop' => '',
+				'Tablet'  => 'https://example.com/bg.png',
+				'Mobile'  => '',
+			] === $logo['attrs']['logoNormalBackgroundImageUrl'],
+			'logo-carousel: per-device URLs are sanitized one by one'
+		);
+		$this->assert_true( 'Logo' === $logo['attrs']['logos'][0]['alt'] && 'noopener noreferrer' === $logo['attrs']['logoLinkRel'], 'logo-carousel: ordinary values come back unchanged' );
+		$this->assert_true( ! $this->has_scripting( $logo['attrs'] ) && ! $this->has_scripting( $logo['slides'] ), 'logo-carousel: no scripting is left in attrs or slides' );
+
+		// Testimonial: rich text keeps its formatting, loses its scripting, and matches slides.
+		$testimonial = $this->normalize(
+			[
+				'sliderItems' => [
+					[
+						'id'                => 'item-1' . $xss,
+						'testimonialTitle'  => 'Great <em>work</em>' . $xss,
+						'testimonialText'   => '<strong>Solid</strong>' . $xss . '<a href="' . $js . '" onclick="alert(1)">link</a>',
+						'authorName'        => 'Jane <img src="x" onerror="alert(1)">',
+						'authorDesignation' => 'CEO &amp; Founder',
+						'reviewDate'        => 'March 2026',
+						'authorImage'       => [
+							'url' => $js,
+							'id'  => 5,
+							'alt' => 'Jane' . $xss,
+						],
+						'ratingNumber'      => 4.5,
+					],
+				],
+			],
+			'gslider-blocks/testimonial'
+		);
+		$item        = $testimonial['attrs']['sliderItems'][0];
+		$slide       = $testimonial['slides'][0];
+		$this->assert_true( '' === $item['authorImage']['url'] && '' === $slide['authorImageUrl'], 'testimonial: a javascript: author image URL is removed from attrs and slides' );
+		$this->assert_true( false !== strpos( $item['testimonialText'], '<strong>Solid</strong>' ) && 'Great <em>work</em>' === $item['testimonialTitle'], 'testimonial: rich text in attrs keeps its formatting' );
+		$this->assert_true(
+			$slide['testimonialText'] === $item['testimonialText'] && $slide['testimonialTitle'] === $item['testimonialTitle']
+			&& $slide['authorName'] === $item['authorName'] && $slide['authorImageAlt'] === $item['authorImage']['alt'],
+			'testimonial: attrs and slides hold the same sanitized values'
+		);
+		$this->assert_true( 'item-1' === $item['id'] && 'item-1' === $slide['id'], 'testimonial: a slide id carrying markup is sanitized in attrs and slides' );
+		$this->assert_true( 'CEO &amp; Founder' === $item['authorDesignation'] && 'March 2026' === $item['reviewDate'] && 4.5 === $item['ratingNumber'] && 5 === $item['authorImage']['id'], 'testimonial: ordinary values come back unchanged' );
+		$this->assert_true( ! $this->has_scripting( $testimonial['attrs'] ) && ! $this->has_scripting( $testimonial['slides'] ), 'testimonial: no scripting is left in attrs or slides' );
+
+		// Base: button links and rich text.
+		$base      = $this->normalize(
+			[
+				'sliderItems' => [
+					[
+						'id'                       => 'item-1',
+						'subTitle'                 => 'Sub',
+						'title'                    => 'Title' . $xss,
+						'description'              => 'Desc <mark class="has-inline-color">mark</mark>',
+						'primaryButtonText'        => 'Go',
+						'primaryButtonLink'        => $js,
+						'primaryButtonTargetLink'  => false,
+						'secondaryButtonSwitcher'  => true,
+						'secondaryButtonText'      => 'More',
+						'secondaryButtonLink'      => 'vbscript:msgbox(1)',
+						'normalItemClassicColor'   => '#EDEDED',
+						'normalBackgroundImageUrl' => [
+							'Desktop' => $js,
+							'Tablet'  => '',
+							'Mobile'  => '',
+						],
+					],
+					[
+						'id'                => 'item-2',
+						'title'             => 'Second',
+						'primaryButtonLink' => 'https://example.com/pricing',
+					],
+				],
+			],
+			'gslider-blocks/base'
+		);
+		$base_item = $base['attrs']['sliderItems'][0];
+		$this->assert_true( '' === $base_item['primaryButtonLink'] && '' === $base_item['secondaryButtonLink'] && '' === $base['slides'][0]['primaryButtonLink'], 'base: javascript: and vbscript: button links are removed from attrs and slides' );
+		$this->assert_true( '' === $base_item['normalBackgroundImageUrl']['Desktop'], 'base: a javascript: slide background URL is removed from attrs' );
+		$this->assert_true( 'Title' === $base_item['title'] && $base['slides'][0]['title'] === $base_item['title'] && $base['slides'][0]['description'] === $base_item['description'], 'base: attrs and slides hold the same sanitized rich text' );
+		$this->assert_true(
+			'Desc <mark class="has-inline-color">mark</mark>' === $base_item['description'] && '#EDEDED' === $base_item['normalItemClassicColor']
+			&& false === $base_item['primaryButtonTargetLink'] && true === $base_item['secondaryButtonSwitcher']
+			&& 'https://example.com/pricing' === $base['attrs']['sliderItems'][1]['primaryButtonLink'],
+			'base: ordinary values come back unchanged'
+		);
+		$this->assert_true( ! $this->has_scripting( $base['attrs'] ) && ! $this->has_scripting( $base['slides'] ), 'base: no scripting is left in attrs or slides' );
+
+		// Post Carousel: links, inline SVG icons, custom CSS and the meta_query operator.
+		$custom_css = ".a > .b {\n  width: 50%;\n  background: url(\"https://example.com/a%20b.png\");\n}";
+		$carousel   = $this->normalize(
+			[
+				'readMoreButtonLink'           => $js,
+				'fallbackThumbnailUrl'         => $js,
+				'readMoreButtonIconHtml'       => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" onload="alert(1)">' . $xss . '<path d="M0 0h10v10z"></path></svg>',
+				'navigationArrowsIconLeftHtml' => '<img src="x" onerror="alert(1)">',
+				'readMoreButtonText'           => 'Read more' . $xss,
+				'metaCompare'                  => '<=',
+				'globalCustomCSS'              => $custom_css . "\n@import url(https://evil.example/a.css);</style>" . $xss,
+				'postTitleLimitSuffix'         => '...',
+			],
+			'gslider-blocks/post-carousel'
+		);
+		$this->assert_true( '' === $carousel['attrs']['readMoreButtonLink'] && '' === $carousel['attrs']['fallbackThumbnailUrl'], 'post-carousel: javascript: URLs are removed from attrs' );
+		$this->assert_true(
+			false !== strpos( $carousel['attrs']['readMoreButtonIconHtml'], 'M0 0h10v10z' ) && 0 === strpos( $carousel['attrs']['readMoreButtonIconHtml'], '<svg' )
+			&& '' === $carousel['attrs']['navigationArrowsIconLeftHtml'],
+			'post-carousel: an inline SVG icon keeps its shapes and markup that is not SVG is dropped'
+		);
+		$this->assert_true( $custom_css === $carousel['attrs']['globalCustomCSS'], 'post-carousel: custom CSS keeps its line breaks and percent-encoding and loses @import and tags' );
+		$this->assert_true( '<=' === $carousel['attrs']['metaCompare'] && '...' === $carousel['attrs']['postTitleLimitSuffix'] && 'Read more' === $carousel['attrs']['readMoreButtonText'], 'post-carousel: a comparison operator and ordinary text come back unchanged' );
+		$this->assert_true( ! $this->has_scripting( $carousel['attrs'] ), 'post-carousel: no scripting is left in attrs' );
+
+		// Flexi Content: its own attrs and the attrs of every block in slides[].innerBlocks.
+		$saved_html = '<p class="lead">Saved <strong>markup</strong></p>';
+		$flexi      = BlockParser::normalize_block(
+			[
+				'blockName'   => 'gslider-blocks/flexi-content',
+				'attrs'       => [
+					'blockId' => 'gslider-flexi-content-99998888',
+					'href'    => $js,
+				],
+				'innerBlocks' => [
+					[
+						'blockName'   => 'gslider-blocks/flexi-content-item',
+						'attrs'       => [ 'blockId' => 'gslider-flexi-content-item-11112222' ],
+						'innerBlocks' => [
+							[
+								'blockName'    => 'core/paragraph',
+								'attrs'        => [
+									'className' => 'lead',
+									'style'     => [ 'color' => [ 'gradient' => $gradient ] ],
+									'note'      => $xss,
+								],
+								'innerBlocks'  => [],
+								'innerHTML'    => $saved_html,
+								'innerContent' => [ $saved_html ],
+							],
+							[
+								'blockName'   => 'gslider-blocks/image-slider',
+								'attrs'       => [
+									'blockId'    => 'gslider-image-slider-ffff6666',
+									'blockStyle' => 'body{display:none}' . $xss,
+									'images'     => [
+										[
+											'id'   => 1,
+											'url'  => 'https://example.com/nested.jpg',
+											'link' => $js,
+										],
+									],
+								],
+								'innerBlocks' => [
+									[
+										'blockName'   => 'core/embed',
+										'attrs'       => [
+											'url'        => $js,
+											'responsive' => true,
+										],
+										'innerBlocks' => [],
+									],
+								],
+							],
+						],
+					],
+				],
+			]
+		);
+		$tree       = $flexi['slides'][0]['innerBlocks'];
+		$this->assert_true( '' === $flexi['attrs']['href'], 'flexi-content: a javascript: URL is removed from attrs' );
+		$this->assert_true( '' === $tree[1]['attrs']['images'][0]['link'] && 'https://example.com/nested.jpg' === $tree[1]['attrs']['images'][0]['url'], 'flexi-content: a javascript: link is removed from a nested block in slides[].innerBlocks' );
+		$this->assert_true( '' === $tree[1]['attrs']['blockStyle'], 'flexi-content: unscoped blockStyle of a nested block is dropped' );
+		$this->assert_true( '' === $tree[1]['innerBlocks'][0]['attrs']['url'] && true === $tree[1]['innerBlocks'][0]['attrs']['responsive'], 'flexi-content: attrs are sanitized at every depth of the tree' );
+		$this->assert_true( '' === $tree[0]['attrs']['note'] && 'lead' === $tree[0]['attrs']['className'] && $gradient === $tree[0]['attrs']['style']['color']['gradient'], 'flexi-content: core block attrs keep ordinary values and lose markup' );
+		$this->assert_true( $saved_html === $tree[0]['innerHTML'] && [ $saved_html ] === $tree[0]['innerContent'] && 'core/paragraph' === $tree[0]['blockName'], 'flexi-content: saved block markup in the tree is left as stored' );
+		$this->assert_true( ! $this->has_scripting( $flexi['attrs'] ) && ! $this->has_scripting( $tree ), 'flexi-content: no scripting is left in attrs or slides[].innerBlocks' );
+
+		// Defaults: sanitizing must not change a single default value or the Swiper config built from them.
+		$block_names = [ 'base', 'testimonial', 'image-slider', 'logo-carousel', 'flexi-content', 'post-carousel' ];
+		foreach ( $block_names as $slug ) {
+			$name     = 'gslider-blocks/' . $slug;
+			$defaults = BlockParser::attribute_defaults( $name );
+			$this->assert_true( ! empty( $defaults ) && $defaults === BlockParser::sanitize_attrs( $defaults ), $slug . ': every default attribute comes back unchanged' );
+			$this->assert_true( BlockParser::extract_swiper_config( $defaults, $name ) === $this->normalize( [], $name )['swiperConfig'], $slug . ': default swiperConfig is unchanged' );
+		}
+
+		// parse_post_blocks(), the path both REST endpoints use.
+		$GLOBALS['gslider_test_bp_parsed_blocks'] = [
+			[
+				'blockName'   => 'core/group',
+				'attrs'       => [],
+				'innerBlocks' => [
+					[
+						'blockName'   => 'gslider-blocks/image-slider',
+						'attrs'       => [
+							'images' => [
+								[
+									'id'   => 1,
+									'url'  => 'https://example.com/a.jpg',
+									'link' => $js,
+								],
+							],
+						],
+						'innerBlocks' => [],
+					],
+				],
+			],
+		];
+		$parsed                                   = BlockParser::parse_post_blocks( '<!-- wp:group -->' );
+		unset( $GLOBALS['gslider_test_bp_parsed_blocks'] );
+		$this->assert_true( 1 === count( $parsed ) && '' === $parsed[0]['attrs']['images'][0]['link'] && 'https://example.com/a.jpg' === $parsed[0]['attrs']['images'][0]['url'], 'parse_post_blocks() returns sanitized attrs for a nested slider' );
+	}
+
+	/**
+	 * Checks whether a REST value still carries scripting.
+	 *
+	 * @param mixed $value Value from a normalized block.
+	 * @return bool True when a script URL, a script element or an event handler is present.
+	 */
+	private function has_scripting( $value ): bool {
+		return 1 === preg_match( '/javascript:|vbscript:|data:text|<script|onclick|onerror|onload|@import/i', (string) json_encode( $value ) );
 	}
 
 	/**
