@@ -524,9 +524,11 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
         /**
          * Whether the block shows the thumbnail strip under the carousel.
          *
-         * The strip is one image per post, so it needs one post per view; the
-         * newsroom stage has its own headline list and an Overlay Grid slide is
-         * a page of posts, so neither gets one.
+         * It needs the Standard Carousel mode: the marquee never stops on a
+         * post and the desktop grid does not slide. The newsroom stage has its
+         * own headline list and an Overlay Grid slide is a page of posts, so
+         * neither gets one. With several columns the thumbnails of every post
+         * in view are marked active.
          *
          * @since 1.2.3
          *
@@ -541,7 +543,8 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
             if ( in_array( $layout_mode, array( 'newsroom', 'grid' ), true ) ) {
                 return false;
             }
-            return self::shows_one_post_per_view( $attributes );
+            $carousel_mode = isset( $attributes['carouselMode'] ) && is_string( $attributes['carouselMode'] ) ? sanitize_key( $attributes['carouselMode'] ) : 'carousel';
+            return 'carousel' === $carousel_mode;
         }
 
         /**

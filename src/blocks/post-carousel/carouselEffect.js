@@ -58,10 +58,11 @@ export const canFade = ( attributes = {} ) => {
 };
 
 /**
- * Whether the block shows the thumbnail strip under the carousel. The strip
- * is one image per post, so it needs one post per view; the newsroom stage
- * has its own headline list and an Overlay Grid slide is a page of posts.
- * Mirrors PostCarouselRenderer::shows_thumb_strip().
+ * Whether the block shows the thumbnail strip under the carousel. It needs
+ * the Standard Carousel mode (the marquee never stops on a post and the
+ * desktop grid does not slide); the newsroom stage has its own headline list
+ * and an Overlay Grid slide is a page of posts. Mirrors
+ * PostCarouselRenderer::shows_thumb_strip().
  *
  * @param {Object} attributes Block attributes.
  * @return {boolean} True when the strip is on and can be shown.
@@ -69,7 +70,7 @@ export const canFade = ( attributes = {} ) => {
 export const showsThumbStrip = ( attributes = {} ) =>
 	Boolean( attributes.showThumbsNav ) &&
 	! [ 'newsroom', 'grid' ].includes( attributes.postLayoutMode ) &&
-	canFade( attributes );
+	( attributes.carouselMode || 'carousel' ) === 'carousel';
 
 /**
  * The effect Swiper runs with for a set of block attributes.

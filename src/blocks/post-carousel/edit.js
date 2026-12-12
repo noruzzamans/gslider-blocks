@@ -38,6 +38,7 @@ import {
 	effectSettings,
 	showsThumbStrip,
 } from './carouselEffect';
+import { bindThumbStrip } from './thumbStrip';
 import {
 	ARROW_OFFSET_PROPERTY,
 	getArrowOffset,
@@ -834,7 +835,7 @@ export default function Edit( {
 
 			// Every breakpoint carries the previewed device's columns here, so
 			// all of them are fitted, except in the Mobile preview.
-			// The thumbnail strip drives a one-post carousel through Swiper Thumbs.
+			// The thumbnail strip drives the carousel through Swiper Thumbs.
 			const stripSwiper =
 				hasThumbStrip && thumbStripRef.current
 					? new window.Swiper( thumbStripRef.current, {
@@ -854,11 +855,9 @@ export default function Edit( {
 					: standardSettings,
 				deviceType === 'Mobile' ? Infinity : 0
 			);
-			if ( stripSwiper ) {
-				standardSwiper.on( 'slideChange', () =>
-					setActiveQueueIndex( standardSwiper.realIndex )
-				);
-			}
+			// Swiper marks the active thumbnails, not React, so every post in
+			// view can be marked.
+			bindThumbStrip( standardSwiper, stripSwiper );
 			if ( canShowAutoplayProgress && autoplayProgressFillRef.current ) {
 				standardSwiper.on(
 					'autoplayTimeLeft',
@@ -2436,7 +2435,7 @@ export default function Edit( {
 					<NewsroomQueue
 						posts={ posts }
 						queueRef={ thumbStripRef }
-						activeIndex={ activeQueueIndex }
+						activeIndex={ -1 }
 						showReadingTime={ showReadingTime }
 						variant="thumbs"
 						onSelectIndex={ ( idx ) => {
@@ -2445,7 +2444,6 @@ export default function Edit( {
 							} else {
 								swiperInstanceRef.current?.slideTo( idx );
 							}
-							setActiveQueueIndex( idx );
 						} }
 					/>
 				) }

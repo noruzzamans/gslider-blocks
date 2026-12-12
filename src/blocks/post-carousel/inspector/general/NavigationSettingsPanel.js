@@ -15,7 +15,7 @@ import ImageControl from '@Components/image-control';
 import { showsThumbStrip } from '../../carouselEffect';
 
 const THUMB_STRIP_NOTE = __(
-	'The strip shows under a carousel with one post per view: Standard Carousel mode, one column on every device and Highlight Center Slide off. Newsroom Stage and Overlay Grid have their own navigation.',
+	'The strip shows under the Standard Carousel mode. The marquee and the desktop grid do not use it, and Newsroom Stage and Overlay Grid have their own navigation.',
 	'gslider-blocks'
 );
 

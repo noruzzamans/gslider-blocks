@@ -2676,11 +2676,20 @@ class PostCarouselRendererTest {
 		$this->assert_true( strpos( $html, 'class="swiper-wrapper"' ) < strpos( $html, 'gslider-post-thumbs' ), 'The strip comes after the carousel' );
 		$this->assert_true( false !== strpos( $html, 'data-slide-index="3"' ), 'Each item carries its slide index' );
 
+		$shown = array(
+			'three columns' => array( 'showThumbsNav' => true ),
+			'spotlight'     => array( 'showThumbsNav' => true, 'enableSpotlight' => true ),
+		);
+		foreach ( $shown as $label => $attributes ) {
+			$seed( 4 );
+			$html = PostCarouselRenderer::render( $attributes );
+			$this->assert_true( false !== strpos( $html, 'gslider-post-thumbs' ) && false !== strpos( $html, 'has-thumb-strip' ), "Strip under a standard carousel: {$label}" );
+		}
+
 		$cases = array(
 			'strip off'          => array( 'carouselPerColumn' => $one ),
-			'three columns'      => array( 'showThumbsNav' => true ),
-			'spotlight'          => array( 'showThumbsNav' => true, 'carouselPerColumn' => $one, 'enableSpotlight' => true ),
 			'marquee'            => array( 'showThumbsNav' => true, 'carouselPerColumn' => $one, 'carouselMode' => 'marquee' ),
+			'desktop grid'       => array( 'showThumbsNav' => true, 'carouselMode' => 'mobile-only' ),
 			'newsroom stage'     => array( 'showThumbsNav' => true, 'postLayoutMode' => 'newsroom' ),
 			'overlay grid pages' => array( 'showThumbsNav' => true, 'postLayoutMode' => 'grid' ),
 		);
