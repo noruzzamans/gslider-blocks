@@ -985,6 +985,7 @@ class PostCarouselRendererTest {
 		$this->test_meta_compare_operators_reach_query();
 		$this->test_overlay_grid_layout();
 		$this->test_autoplay_defaults();
+		$this->test_fractional_slides_per_view();
 
 		echo "\nAll PostCarouselRenderer unit tests passed successfully!\n";
 	}
@@ -2535,6 +2536,79 @@ class PostCarouselRendererTest {
 
 		$off = $read_settings( PostCarouselRenderer::render( array() ) );
 		$this->assert_same( false, $off['autoplay'] ?? null, 'Autoplay stays off by default' );
+	}
+
+	/**
+	 * A decimal column count (part of the next card shows) reaches Swiper; whole numbers stay integers.
+	 *
+	 * @return void
+	 */
+	public function test_fractional_slides_per_view(): void {
+		$this->reset_state();
+		$read_settings = static function ( string $html ): array {
+			preg_match( '/data-swiper-settings="([^"]+)"/', $html, $match );
+			$settings = json_decode( html_entity_decode( $match[1] ?? '', ENT_QUOTES, 'UTF-8' ), true );
+			return is_array( $settings ) ? $settings : array();
+		};
+		$per_view = static function ( array $settings ): array {
+			return array_map(
+				static function ( $breakpoint ) {
+					return $breakpoint['slidesPerView'] ?? null;
+				},
+				$settings['breakpoints'] ?? array()
+			);
+		};
+
+		$peek = $per_view(
+			$read_settings(
+				PostCarouselRenderer::render(
+					array(
+						'carouselPerColumn' => array(
+							'Desktop' => 3,
+							'Tablet'  => '2',
+							'Mobile'  => 1.2,
+						),
+					)
+				)
+			)
+		);
+		$this->assert_same( 1.2, $peek[0] ?? null, 'A phone count of 1.2 reaches Swiper as 1.2' );
+		$this->assert_same( 2, $peek[768] ?? null, 'A whole tablet count stays an integer, also from a string' );
+		$this->assert_same( 3, $peek[1025] ?? null, 'A whole desktop count stays an integer' );
+
+		$odd = $per_view(
+			$read_settings(
+				PostCarouselRenderer::render(
+					array(
+						'carouselPerColumn' => array(
+							'Desktop' => 2.456,
+							'Tablet'  => '',
+							'Mobile'  => 0,
+						),
+					)
+				)
+			)
+		);
+		$this->assert_same( 2.46, $odd[1025] ?? null, 'A decimal is kept to two places' );
+		$this->assert_same( 2, $odd[768] ?? null, 'An empty value falls back to the tablet default' );
+		$this->assert_same( 1, $odd[0] ?? null, 'A count below one becomes one' );
+
+		$spotlight = $per_view(
+			$read_settings(
+				PostCarouselRenderer::render(
+					array(
+						'enableSpotlight'   => true,
+						'carouselPerColumn' => array(
+							'Desktop' => 2,
+							'Tablet'  => 1.3,
+							'Mobile'  => 1,
+						),
+					)
+				)
+			)
+		);
+		$this->assert_same( 2.0, (float) ( $spotlight[1025] ?? 0 ), 'The spotlight keeps a whole desktop count' );
+		$this->assert_same( 1.3, $spotlight[768] ?? null, 'The spotlight keeps its decimal' );
 	}
 }
 

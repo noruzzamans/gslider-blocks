@@ -282,7 +282,7 @@ const CarouselSettingsPanel = ( {
 									} )
 								}
 								deviceType={ deviceType }
-								step={ attributes.enableSpotlight ? 0.1 : 1 }
+								step={ 0.1 }
 								resetFallbackValue={ '2' }
 								isRangeUnit={ false }
 							/>
