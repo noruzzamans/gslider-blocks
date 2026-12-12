@@ -28,6 +28,7 @@ export const editorialSplitStyles = {
 		Tablet: 12,
 		Mobile: 10,
 	},
+	gridPageShape: '1-4',
 	carouselPerColumn: {
 		Desktop: 2,
 		Tablet: 1,

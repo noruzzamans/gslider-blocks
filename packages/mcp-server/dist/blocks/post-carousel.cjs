@@ -433,6 +433,10 @@ var layoutAttributes = {
       Mobile: 10
     }
   },
+  gridPageShape: {
+    type: "string",
+    default: "1-4"
+  },
   layoutHeight: {
     type: "object",
     default: {

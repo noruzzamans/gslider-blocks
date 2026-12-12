@@ -28,6 +28,7 @@ export const marqueeRowStyles = {
 		Tablet: 12,
 		Mobile: 10,
 	},
+	gridPageShape: '1-4',
 	carouselPerColumn: {
 		Desktop: 4,
 		Tablet: 3,

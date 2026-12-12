@@ -27,7 +27,11 @@ import generatePostCarouselStyle from './styling';
 import { normalizeContentOrder } from './content-order';
 import blockAttributes from './attributes';
 import createFittedSwiper from './fitColumns';
-import GridSwiperWrapper, { gridPostCountUpdates } from './gridPages';
+import GridSwiperWrapper, {
+	gridPostCountUpdates,
+	gridPageSize,
+	GRID_PAGE_SIZES,
+} from './gridPages';
 import { resolveCarouselEffect, effectSettings } from './carouselEffect';
 import {
 	ARROW_OFFSET_PROPERTY,
@@ -413,6 +417,14 @@ export default function Edit( {
 			isMobileOnlyDesktop ? ' editor-device-desktop' : ''
 		}${ canShowAutoplayProgress ? ' has-autoplay-progress' : '' }${
 			activeLayoutMode === 'hero' ? ` hero-align-${ safeHeroAlign }` : ''
+		}${
+			activeLayoutMode === 'grid'
+				? ` is-grid-shape-${
+						GRID_PAGE_SIZES[ attributes?.gridPageShape ]
+							? attributes.gridPageShape
+							: '1-4'
+				  }`
+				: ''
 		}${
 			activeLayoutMode === 'newsroom'
 				? ` queue-position-${ newsroomQueuePosition || 'right' }`
@@ -1224,7 +1236,12 @@ export default function Edit( {
 									/>
 								</div>
 							) }
-						<GridSwiperWrapper isGridLayout={ isGridLayout }>
+						<GridSwiperWrapper
+							isGridLayout={ isGridLayout }
+							pageSize={ gridPageSize(
+								attributes?.gridPageShape
+							) }
+						>
 							{ posts.map( ( post ) => {
 								const postTitleText =
 									decodeHtmlEntities(

@@ -48,13 +48,19 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
         private const ALLOWED_LAYOUT_MODES = array( 'classic', 'overlay', 'horizontal', 'hero', 'minimal', 'newsroom', 'timeline', 'grid' );
 
         /**
-         * Posts on one page of the Overlay Grid layout: one large tile and four small ones.
+         * Overlay Grid page shapes and the posts each page holds: one large tile
+         * with four, three or two small ones, or two large tiles.
          *
          * @since 1.2.3
          *
-         * @var int
+         * @var array<string, int>
          */
-        private const GRID_PAGE_SIZE = 5;
+        private const GRID_PAGE_SIZES = array(
+            '1-4' => 5,
+            '1-3' => 4,
+            '1-2' => 3,
+            '2'   => 2,
+        );
 
         /**
          * Allowlisted newsroom headline queue positions.
@@ -189,7 +195,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
 
             wp_reset_postdata();
 
-            $slides_html = $is_grid_layout ? self::render_grid_pages( $cards_html ) : implode( '', $cards_html );
+            $slides_html = $is_grid_layout ? self::render_grid_pages( $cards_html, self::GRID_PAGE_SIZES[ $context['grid_page_shape'] ] ) : implode( '', $cards_html );
 
             $is_marquee         = 'marquee' === ( $context['carousel_mode'] ?? 'carousel' );
             $nav_inside         = ! $is_marquee ? NavigationBuilder::render_navigation( 'inside', $context['navigation'] ) : '';
@@ -251,7 +257,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
         }
 
         /**
-         * Groups Overlay Grid cards into Swiper slides of up to GRID_PAGE_SIZE posts.
+         * Groups Overlay Grid cards into Swiper slides of one page each.
          *
          * Each page carries `has-{n}-posts`, so a last page with fewer posts is
          * laid out without empty cells.
@@ -259,11 +265,12 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
          * @since 1.2.3
          *
          * @param string[] $cards_html Card markup, one entry per post.
+         * @param int      $page_size  Posts on one page.
          * @return string Slide markup.
          */
-        private static function render_grid_pages( array $cards_html ): string {
+        private static function render_grid_pages( array $cards_html, int $page_size ): string {
             $pages_html = '';
-            foreach ( array_chunk( $cards_html, self::GRID_PAGE_SIZE ) as $page ) {
+            foreach ( array_chunk( $cards_html, max( 1, $page_size ) ) as $page ) {
                 $pages_html .= '<div class="swiper-slide gslider-post-grid-page has-' . count( $page ) . '-posts">' . "\n"
                     . '    <div class="gslider-post-grid">' . "\n"
                     . implode( '', $page )
@@ -1115,6 +1122,10 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                 $wrapper_classes[] = 'has-autoplay-progress';
             }
 
+            if ( 'grid' === $context['post_layout_mode'] ) {
+                $wrapper_classes[] = 'is-grid-shape-' . $context['grid_page_shape'];
+            }
+
             if ( 'hero' === $context['post_layout_mode'] ) {
                 $wrapper_classes[] = 'hero-align-' . $context['hero_content_alignment'];
             }
@@ -1270,6 +1281,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                 'global_id'                              => isset( $attributes['globalID'] ) ? sanitize_html_class( (string) $attributes['globalID'] ) : '',
                 'global_class'                           => self::sanitize_global_classes( $attributes['globalClass'] ?? '' ),
                 'post_layout_mode'                       => $post_layout_mode,
+                'grid_page_shape'                        => isset( $attributes['gridPageShape'] ) && is_string( $attributes['gridPageShape'] ) && isset( self::GRID_PAGE_SIZES[ $attributes['gridPageShape'] ] ) ? $attributes['gridPageShape'] : '1-4',
                 'preset_style'                           => $preset_style,
                 'hero_height_desktop'                    => isset( $attributes['heroHeightDesktop'] ) ? min( 1200, max( 200, intval( $attributes['heroHeightDesktop'] ) ) ) : 520,
                 'hero_height_tablet'                     => isset( $attributes['heroHeightTablet'] ) ? min( 1200, max( 200, intval( $attributes['heroHeightTablet'] ) ) ) : 420,

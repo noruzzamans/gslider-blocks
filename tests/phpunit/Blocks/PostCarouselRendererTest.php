@@ -988,6 +988,7 @@ class PostCarouselRendererTest {
 		$this->test_fractional_slides_per_view();
 		$this->test_play_pause_button();
 		$this->test_single_post_3d_effects();
+		$this->test_overlay_grid_page_shapes();
 
 		echo "\nAll PostCarouselRenderer unit tests passed successfully!\n";
 	}
@@ -2683,6 +2684,67 @@ class PostCarouselRendererTest {
 		$settings = json_decode( html_entity_decode( $match[1] ?? '', ENT_QUOTES, 'UTF-8' ), true );
 		$this->assert_same( 'cube', $settings['effect'] ?? null, 'The front end runs the cube effect' );
 		$this->assert_true( ! isset( $settings['fadeEffect'] ), 'Only the fade gets fadeEffect settings' );
+	}
+
+	/**
+	 * Overlay Grid page shapes set how many posts a page holds and add a shape class.
+	 *
+	 * @return void
+	 */
+	public function test_overlay_grid_page_shapes(): void {
+		$seed = function ( int $count ): void {
+			$this->reset_state();
+			$posts = array();
+			for ( $i = 1; $i <= $count; $i++ ) {
+				$post               = new WP_Post();
+				$post->ID           = 600 + $i;
+				$post->post_title   = 'Shape post ' . $i;
+				$post->post_content = 'Body ' . $i;
+				$posts[]            = $post;
+			}
+			$GLOBALS['gslider_test_render_posts'] = $posts;
+		};
+		$pages = static function ( string $html ): array {
+			preg_match_all( '/gslider-post-grid-page has-(\d+)-posts/', $html, $matches );
+			return array_map( 'intval', $matches[1] );
+		};
+		$expected = array(
+			'1-4' => array( 5, 5 ),
+			'1-3' => array( 4, 4, 2 ),
+			'1-2' => array( 3, 3, 3, 1 ),
+			'2'   => array( 2, 2, 2, 2, 2 ),
+		);
+		foreach ( $expected as $shape => $sizes ) {
+			$seed( 10 );
+			$html = PostCarouselRenderer::render(
+				array(
+					'postLayoutMode' => 'grid',
+					'gridPageShape'  => (string) $shape,
+					'postsPerPage'   => array(
+						'Desktop' => 10,
+						'Tablet'  => 10,
+						'Mobile'  => 10,
+					),
+				)
+			);
+			$this->assert_same( $sizes, $pages( $html ), "Shape {$shape} groups ten posts into pages of " . implode( ', ', $sizes ) );
+			$this->assert_true( false !== strpos( $html, 'is-grid-shape-' . $shape ), "Shape {$shape} adds is-grid-shape-{$shape} to the wrapper" );
+		}
+
+		$seed( 10 );
+		$fallback = PostCarouselRenderer::render(
+			array(
+				'postLayoutMode' => 'grid',
+				'gridPageShape'  => '1-9"><script>',
+				'postsPerPage'   => array( 'Desktop' => 10 ),
+			)
+		);
+		$this->assert_same( array( 5, 5 ), $pages( $fallback ), 'An unknown shape falls back to one large and four small' );
+		$this->assert_true( false !== strpos( $fallback, 'is-grid-shape-1-4' ) && false === strpos( $fallback, '<script>' ), 'An unknown shape uses the 1-4 class and is not printed' );
+
+		$seed( 4 );
+		$card = PostCarouselRenderer::render( array( 'gridPageShape' => '2' ) );
+		$this->assert_true( false === strpos( $card, 'is-grid-shape-' ), 'Card layouts get no grid shape class' );
 	}
 }
 
