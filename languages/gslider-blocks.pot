@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-12T13:17:39+00:00\n"
+"POT-Creation-Date: 2026-12-12T13:29:00+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -311,7 +311,7 @@ msgstr ""
 msgid "Featured Story"
 msgstr ""
 
-#: includes/Blocks/PostCarousel/PostCarouselRenderer.php:1306
+#: includes/Blocks/PostCarousel/PostCarouselRenderer.php:1320
 #: src/blocks/post-carousel/edit.js:2008
 msgid "Read More"
 msgstr ""
@@ -2921,32 +2921,32 @@ msgid "Overlay"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:20
-#: src/blocks/post-carousel/presets/presetEditorialSplit.js:200
+#: src/blocks/post-carousel/presets/presetEditorialSplit.js:211
 msgid "Editorial Split"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:21
-#: src/blocks/post-carousel/presets/presetCinematicHero.js:243
+#: src/blocks/post-carousel/presets/presetCinematicHero.js:254
 msgid "Cinematic Hero"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:23
-#: src/blocks/post-carousel/presets/presetMinimalTypo.js:216
+#: src/blocks/post-carousel/presets/presetMinimalTypo.js:227
 msgid "Minimal Typographic"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:27
-#: src/blocks/post-carousel/presets/presetNewsroomStage.js:307
+#: src/blocks/post-carousel/presets/presetNewsroomStage.js:318
 msgid "Newsroom Stage"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:31
-#: src/blocks/post-carousel/presets/presetChangelogTimeline.js:270
+#: src/blocks/post-carousel/presets/presetChangelogTimeline.js:281
 msgid "Changelog Timeline"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:35
-#: src/blocks/post-carousel/presets/presetOverlayGrid.js:212
+#: src/blocks/post-carousel/presets/presetOverlayGrid.js:223
 msgid "Overlay Grid"
 msgstr ""
 
@@ -3635,51 +3635,51 @@ msgstr ""
 msgid "Expand Divider on Hover"
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetChangelogTimeline.js:271
+#: src/blocks/post-carousel/presets/presetChangelogTimeline.js:282
 msgid "Horizontal chronological milestone rail with continuous connector stems and date nodes for changelogs and roadmaps."
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetCinematicHero.js:244
-msgid "Full-width magazine hero stage with responsive height, frosted glass scrim, fluid headline typography, and elevated pill CTA."
+#: src/blocks/post-carousel/presets/presetCinematicHero.js:255
+msgid "One story at a time across the full width, with the headline over the photo. Plays on its own every six seconds with a progress line and a pause button."
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetClassicCard.js:199
+#: src/blocks/post-carousel/presets/presetClassicCard.js:210
 msgid "Classic Card"
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetClassicCard.js:200
+#: src/blocks/post-carousel/presets/presetClassicCard.js:211
 msgid "Standard 16:9 media top card with floating category badge and bottom-aligned CTA."
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetEditorialSplit.js:201
+#: src/blocks/post-carousel/presets/presetEditorialSplit.js:212
 msgid "Side-by-side 2-column horizontal split with hairline border and automatic mobile stack."
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetMinimalTypo.js:217
+#: src/blocks/post-carousel/presets/presetMinimalTypo.js:228
 msgid "Clean editorial layout with uppercase eyebrow labels, serif headline contrast, hairline bottom border, and underline link CTA."
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetModernOverlay.js:226
+#: src/blocks/post-carousel/presets/presetModernOverlay.js:237
 msgid "Modern Overlay"
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetModernOverlay.js:227
+#: src/blocks/post-carousel/presets/presetModernOverlay.js:238
 msgid "Full-bleed media background with bottom dark gradient scrim, frosted glass pills, and crisp white text."
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetNewsroomStage.js:308
+#: src/blocks/post-carousel/presets/presetNewsroomStage.js:319
 msgid "A large lead story beside a list of headlines. Click a headline to show its story."
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetOverlayGrid.js:213
+#: src/blocks/post-carousel/presets/presetOverlayGrid.js:224
 msgid "A front page that turns: pages of one large and four small photo tiles with the text over a dark scrim. Small tiles show the title and date."
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetSpotlightCenter.js:221
+#: src/blocks/post-carousel/presets/presetSpotlightCenter.js:232
 msgid "Centered Spotlight"
 msgstr ""
 
-#: src/blocks/post-carousel/presets/presetSpotlightCenter.js:222
+#: src/blocks/post-carousel/presets/presetSpotlightCenter.js:233
 msgid "One post in focus at full size with a soft shadow, and the posts on either side shown smaller and dimmed."
 msgstr ""
 

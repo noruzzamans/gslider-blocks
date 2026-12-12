@@ -47,14 +47,14 @@ export const cinematicHeroStyles = {
 	infiniteLoop: true,
 	carouselMode: 'carousel',
 	marqueeSpeed: 6000,
-	autoplay: false,
+	autoplay: true,
 	autoplayDelay: {
-		Desktop: 5000,
-		Tablet: 5000,
-		Mobile: 5000,
+		Desktop: 6000,
+		Tablet: 6000,
+		Mobile: 6000,
 	},
 	pauseOnHover: true,
-	showAutoplayProgress: false,
+	showAutoplayProgress: true,
 	paginationType: 'bullets',
 	equalHeight: true,
 	contentOrder: [ ...DEFAULT_POST_CAROUSEL_CONTENT_ORDER ],
@@ -253,7 +253,7 @@ const presetCinematicHero = {
 	value: 'cinematic-hero',
 	label: __( 'Cinematic Hero', 'gslider-blocks' ),
 	description: __(
-		'Full-width magazine hero stage with responsive height, frosted glass scrim, fluid headline typography, and elevated pill CTA.',
+		'One story at a time across the full width, with the headline over the photo. Plays on its own every six seconds with a progress line and a pause button.',
 		'gslider-blocks'
 	),
 	preview: <CinematicHeroPreview />,
