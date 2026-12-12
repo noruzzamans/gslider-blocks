@@ -451,6 +451,9 @@ async function generate() {
 		carouselEffects: optionValues(
 			constantsModule.CAROUSEL_EFFECT_OPTIONS
 		),
+		postCarouselEffects: optionValues(
+			constantsModule.POST_CAROUSEL_EFFECT_OPTIONS
+		),
 		sliderTypes: optionValues( constantsModule.SLIDER_TYPE ),
 	};
 
@@ -475,7 +478,10 @@ async function generate() {
 		const hasSliderType = slug in rawAttrs && 'sliderType' in rawAttrs;
 		const allowedEffects = {};
 		if ( slug !== 'flexi-content-item' ) {
-			allowedEffects.carouselEffect = constants.carouselEffects;
+			allowedEffects.carouselEffect =
+				slug === 'post-carousel'
+					? constants.postCarouselEffects
+					: constants.carouselEffects;
 		}
 		if (
 			slug !== 'flexi-content-item' &&

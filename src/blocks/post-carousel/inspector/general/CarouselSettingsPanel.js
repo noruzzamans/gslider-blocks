@@ -1,11 +1,12 @@
 /* eslint-disable import/no-unresolved */
 import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl, RangeControl } from '@wordpress/components';
-import { CAROUSEL_EFFECT_OPTIONS } from '@Constants';
+import { POST_CAROUSEL_EFFECT_OPTIONS } from '@Constants';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import SelectControls from '@Components/select-controls';
 import Select2Control from '@Components/select2-control';
 import ColorControl from '@Components/color-control';
+import { canFade } from '../../carouselEffect';
 
 /**
  * Shown under each column control: the frontend and the canvas drop columns
@@ -13,6 +14,15 @@ import ColorControl from '@Components/color-control';
  */
 const COLUMN_FIT_NOTE = __(
 	'On tablets and desktops a narrow container shows fewer columns, so cards stay readable.',
+	'gslider-blocks'
+);
+
+/**
+ * Shown when Fade is selected but the settings do not allow it, in which
+ * case the carousel slides instead (see carouselEffect.js).
+ */
+const FADE_NOTE = __(
+	'Fade shows one post at a time. It needs the Standard Carousel mode, one column on every device and Highlight Center Slide turned off; until then the carousel slides.',
 	'gslider-blocks'
 );
 
@@ -76,6 +86,7 @@ const CarouselSettingsPanel = ( {
 		autoplayProgressHeight,
 		desktopGridColumns,
 		desktopGridGap,
+		carouselEffect,
 	} = attributes;
 
 	const activeMode = carouselMode || 'carousel';
@@ -98,13 +109,21 @@ const CarouselSettingsPanel = ( {
 			{ activeMode !== 'marquee' && (
 				<Select2Control
 					label={ __( 'Transition Effect', 'gslider-blocks' ) }
-					options={ CAROUSEL_EFFECT_OPTIONS }
-					value={ attributes.carouselEffect }
+					options={ POST_CAROUSEL_EFFECT_OPTIONS }
+					value={ carouselEffect }
 					onChange={ ( value ) =>
 						setAttributes( { carouselEffect: value } )
 					}
 				/>
 			) }
+
+			{ activeMode !== 'marquee' &&
+				carouselEffect === 'fade' &&
+				! canFade( attributes ) && (
+					<p className="components-base-control__help">
+						{ FADE_NOTE }
+					</p>
+				) }
 
 			{ activeMode === 'marquee' && (
 				<>

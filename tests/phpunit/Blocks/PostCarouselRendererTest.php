@@ -14,6 +14,7 @@
  * 9. Wave 4 Core Layout Presets (`classic-card`, `modern-overlay`, `editorial-split`), layout mode classes, horizontal media position/no-image classes, and context clamping/sanitization.
  * 10. Wave 5a Layout Presets (`cinematic-hero`, `minimal-typo`, `spotlight-center`), spotlight Swiper settings, and scale/opacity bounds clamping.
  * 11. Wave 5b Newsroom Stage preset (`newsroom-stage`), synchronized headline queue playlist, and width/position clamping.
+ * 12. The fade effect is kept only where one post shows at a time, and an unknown effect falls back to slide.
  *
  * @package GSlider\Tests\Blocks
  */
@@ -976,6 +977,7 @@ class PostCarouselRendererTest {
 		$this->test_wave6_editorial_meta_reading_time_relative_dates_comments_separators_and_badge_cap();
 		$this->test_wave7_marquee_autoplay_progress_and_mobile_only_grid();
 		$this->test_wave8_google_carousel_seo_schema();
+		$this->test_fade_effect_resolution_and_swiper_settings();
 
 		echo "\nAll PostCarouselRenderer unit tests passed successfully!\n";
 	}
@@ -2081,6 +2083,150 @@ class PostCarouselRendererTest {
 		$GLOBALS['is_admin_mock'] = true;
 		$GLOBALS['is_rest_mock']  = false;
 		$GLOBALS['is_feed_mock']  = false;
+	}
+
+	/**
+	 * Test 16: The fade effect is kept only where one post shows at a time, and unknown effects fall back to slide.
+	 *
+	 * @return void
+	 */
+	public function test_fade_effect_resolution_and_swiper_settings(): void {
+		$this->reset_state();
+
+		$one_column = array(
+			'Desktop' => 1,
+			'Tablet'  => 1,
+			'Mobile'  => 1,
+		);
+		$fade       = array(
+			'carouselEffect'    => 'fade',
+			'carouselPerColumn' => $one_column,
+		);
+
+		// 1. resolve_carousel_effect() decides the effect for the front end and the REST API.
+		$this->assert_same( 'fade', PostCarouselRenderer::resolve_carousel_effect( $fade ), 'Fade is kept with one column on every device' );
+		$this->assert_same(
+			'fade',
+			PostCarouselRenderer::resolve_carousel_effect(
+				array(
+					'carouselEffect'    => 'fade',
+					'carouselPerColumn' => array(
+						'Desktop' => '1',
+						'Tablet'  => '1',
+						'Mobile'  => '1',
+					),
+				)
+			),
+			'Fade is kept when the column counts are stored as strings'
+		);
+		$this->assert_same( 'slide', PostCarouselRenderer::resolve_carousel_effect( array( 'carouselEffect' => 'fade' ) ), 'Fade falls back to slide with the default 3 / 2 / 1 columns' );
+		$this->assert_same(
+			'slide',
+			PostCarouselRenderer::resolve_carousel_effect(
+				array(
+					'carouselEffect'    => 'fade',
+					'carouselPerColumn' => array(
+						'Desktop' => 1,
+						'Tablet'  => 2,
+						'Mobile'  => 1,
+					),
+				)
+			),
+			'Fade falls back to slide when one device shows two columns'
+		);
+		$this->assert_same(
+			'slide',
+			PostCarouselRenderer::resolve_carousel_effect(
+				array(
+					'carouselEffect'    => 'fade',
+					'carouselPerColumn' => array( 'Desktop' => 1 ),
+				)
+			),
+			'A missing device uses its default column count'
+		);
+		$this->assert_same( 'slide', PostCarouselRenderer::resolve_carousel_effect( $fade + array( 'carouselMode' => 'marquee' ) ), 'Fade falls back to slide in marquee mode' );
+		$this->assert_same( 'slide', PostCarouselRenderer::resolve_carousel_effect( $fade + array( 'carouselMode' => 'mobile-only' ) ), 'Fade falls back to slide in the desktop grid mode' );
+		$this->assert_same( 'slide', PostCarouselRenderer::resolve_carousel_effect( $fade + array( 'enableSpotlight' => true ) ), 'Fade falls back to slide with spotlight on' );
+		$this->assert_same(
+			'fade',
+			PostCarouselRenderer::resolve_carousel_effect(
+				array(
+					'carouselEffect' => 'fade',
+					'postLayoutMode' => 'newsroom',
+				)
+			),
+			'Fade is kept in the newsroom layout, which always shows one post'
+		);
+		$this->assert_same( 'coverflow', PostCarouselRenderer::resolve_carousel_effect( array( 'carouselEffect' => 'coverflow' ) ), 'Coverflow is kept with any column count' );
+		$this->assert_same( 'slide', PostCarouselRenderer::resolve_carousel_effect( array() ), 'A missing effect resolves to slide' );
+
+		$unknown_effects = array( 'cube', 'FADE', '<script>alert(1)</script>', '', null, 7, array( 'fade' ) );
+		foreach ( $unknown_effects as $unknown ) {
+			$this->assert_same(
+				'slide',
+				PostCarouselRenderer::resolve_carousel_effect(
+					array(
+						'carouselEffect'    => $unknown,
+						'carouselPerColumn' => $one_column,
+					)
+				),
+				'Unknown effect ' . wp_json_encode( $unknown ) . ' resolves to slide'
+			);
+		}
+
+		// 2. Rendered Swiper settings.
+		$read_settings = static function ( string $html ): array {
+			preg_match( '/data-swiper-settings="([^"]+)"/', $html, $match );
+			$settings = json_decode( html_entity_decode( $match[1] ?? '', ENT_QUOTES, 'UTF-8' ), true );
+			return is_array( $settings ) ? $settings : array();
+		};
+
+		$fade_settings = $read_settings( PostCarouselRenderer::render( $fade + array( 'blockId' => 'gslider-test-fade' ) ) );
+		$this->assert_same( 'fade', $fade_settings['effect'] ?? null, 'One-column fade render sets the fade effect' );
+		$this->assert_same( array( 'crossFade' => true ), $fade_settings['fadeEffect'] ?? null, 'Fade render cross-fades, so the outgoing slide does not show through' );
+		$this->assert_same( 1, $fade_settings['breakpoints'][1025]['slidesPerView'] ?? null, 'Fade render shows one slide per view on desktop' );
+
+		$multi_settings = $read_settings(
+			PostCarouselRenderer::render(
+				array(
+					'blockId'        => 'gslider-test-fade-multi',
+					'carouselEffect' => 'fade',
+				)
+			)
+		);
+		$this->assert_same( 'slide', $multi_settings['effect'] ?? null, 'Fade with three columns renders with the slide effect' );
+		$this->assert_true( ! array_key_exists( 'fadeEffect', $multi_settings ), 'A sliding render carries no fadeEffect settings' );
+
+		$coverflow_settings = $read_settings(
+			PostCarouselRenderer::render(
+				array(
+					'blockId'        => 'gslider-test-coverflow',
+					'carouselEffect' => 'coverflow',
+				)
+			)
+		);
+		$this->assert_same( 'coverflow', $coverflow_settings['effect'] ?? null, 'Coverflow render keeps the coverflow effect' );
+
+		$unknown_settings = $read_settings(
+			PostCarouselRenderer::render(
+				array(
+					'blockId'        => 'gslider-test-unknown-effect',
+					'carouselEffect' => 'cube"><script>alert(1)</script>',
+				)
+			)
+		);
+		$this->assert_same( 'slide', $unknown_settings['effect'] ?? null, 'An unknown stored effect renders with the slide effect' );
+
+		$newsroom_settings = $read_settings(
+			PostCarouselRenderer::render(
+				array(
+					'blockId'        => 'gslider-test-fade-newsroom',
+					'postLayoutMode' => 'newsroom',
+					'carouselEffect' => 'fade',
+				)
+			)
+		);
+		$this->assert_same( 'fade', $newsroom_settings['effect'] ?? null, 'Newsroom render keeps the fade effect for its featured slider' );
 	}
 }
 

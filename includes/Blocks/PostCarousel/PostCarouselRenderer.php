@@ -107,6 +107,15 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
         private const ALLOWED_META_COMPARE = array( '=', '!=', '>', '>=', '<', '<=', 'LIKE', 'NOT LIKE', 'EXISTS', 'NOT EXISTS' );
 
         /**
+         * Transition effects the carousel accepts.
+         *
+         * @since 1.2.3
+         *
+         * @var string[]
+         */
+        private const ALLOWED_CAROUSEL_EFFECTS = array( 'slide', 'coverflow', 'fade' );
+
+        /**
          * Default ordered list of card content elements.
          *
          * @since 1.2.3
@@ -700,6 +709,54 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
         }
 
         /**
+         * Resolves the Swiper transition effect for a set of block attributes.
+         *
+         * An unknown value falls back to `slide`. Swiper's fade effect stacks the
+         * slides and shows one at a time, so `fade` is kept only for a standard
+         * carousel without spotlight that shows one post per view: the newsroom
+         * stage, or one column on every device. Mirrors carouselEffect.js.
+         *
+         * @since 1.2.3
+         *
+         * @param array $attributes Block attributes.
+         * @return string `slide`, `coverflow` or `fade`.
+         */
+        public static function resolve_carousel_effect( array $attributes ): string {
+            $effect = isset( $attributes['carouselEffect'] ) && is_string( $attributes['carouselEffect'] ) ? $attributes['carouselEffect'] : 'slide';
+            if ( ! in_array( $effect, self::ALLOWED_CAROUSEL_EFFECTS, true ) ) {
+                return 'slide';
+            }
+
+            if ( 'fade' !== $effect ) {
+                return $effect;
+            }
+
+            $carousel_mode = isset( $attributes['carouselMode'] ) && is_string( $attributes['carouselMode'] ) ? sanitize_key( $attributes['carouselMode'] ) : 'carousel';
+            if ( in_array( $carousel_mode, array( 'marquee', 'mobile-only' ), true ) || ! empty( $attributes['enableSpotlight'] ) ) {
+                return 'slide';
+            }
+
+            if ( isset( $attributes['postLayoutMode'] ) && is_string( $attributes['postLayoutMode'] ) && 'newsroom' === sanitize_key( $attributes['postLayoutMode'] ) ) {
+                return 'fade';
+            }
+
+            $per_column = isset( $attributes['carouselPerColumn'] ) && is_array( $attributes['carouselPerColumn'] ) ? $attributes['carouselPerColumn'] : array();
+            $defaults   = array(
+                'Desktop' => 3,
+                'Tablet'  => 2,
+                'Mobile'  => 1,
+            );
+            foreach ( $defaults as $device => $default ) {
+                $columns = isset( $per_column[ $device ] ) && is_scalar( $per_column[ $device ] ) ? (int) $per_column[ $device ] : $default;
+                if ( 1 !== $columns ) {
+                    return 'slide';
+                }
+            }
+
+            return 'fade';
+        }
+
+        /**
          * Compiles responsive Swiper configuration payload from block attributes and render context.
          *
          * @since 1.2.3
@@ -783,7 +840,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
             $pause_on_hover          = ! empty( $attributes['pauseOnHover'] );
             $stop_on_last_slide      = ! empty( $attributes['stopOnLastSlide'] );
             $reverse_direction       = ! empty( $attributes['reverseDirection'] );
-            $carousel_effect         = isset( $attributes['carouselEffect'] ) ? sanitize_text_field( (string) $attributes['carouselEffect'] ) : 'slide';
+            $carousel_effect         = self::resolve_carousel_effect( $attributes );
             $mousewheel_control      = ! empty( $attributes['mousewheelControl'] );
             $keyboard_navigation     = ! empty( $attributes['keyboardNavigation'] );
             $pagination_type         = isset( $attributes['paginationType'] ) ? sanitize_text_field( (string) $attributes['paginationType'] ) : 'bullets';
@@ -858,6 +915,11 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
 
             if ( ! empty( $context['enable_spotlight'] ) ) {
                 $swiper_config['centeredSlides'] = true;
+            }
+
+            // Cross-fade hides the outgoing slide, which would show through a transparent card.
+            if ( 'fade' === $carousel_effect ) {
+                $swiper_config['fadeEffect'] = array( 'crossFade' => true );
             }
 
             if ( 'mobile-only' === $carousel_mode ) {

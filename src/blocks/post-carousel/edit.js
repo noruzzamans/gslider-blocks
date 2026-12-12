@@ -27,6 +27,7 @@ import generatePostCarouselStyle from './styling';
 import { normalizeContentOrder } from './content-order';
 import blockAttributes from './attributes';
 import createFittedSwiper from './fitColumns';
+import { resolveCarouselEffect, effectSettings } from './carouselEffect';
 import {
 	ARROW_OFFSET_PROPERTY,
 	getArrowOffset,
@@ -163,7 +164,6 @@ export default function Edit( {
 		pauseOnHover,
 		stopOnLastSlide,
 		reverseDirection,
-		carouselEffect,
 		mousewheelControl,
 		keyboardNavigation,
 		paginationType,
@@ -368,6 +368,7 @@ export default function Edit( {
 	const isCardClickable = Boolean( enableCardClickableLink );
 
 	const activeCarouselMode = carouselMode || 'carousel';
+	const activeCarouselEffect = resolveCarouselEffect( attributes );
 	const isMobileOnlyDesktop =
 		activeCarouselMode === 'mobile-only' && deviceType === 'Desktop';
 	const canShowNavigation =
@@ -643,7 +644,7 @@ export default function Edit( {
 			}
 
 			return {
-				effect: carouselEffect,
+				...effectSettings( activeCarouselEffect ),
 				...( isSpotlightActive ? { centeredSlides: true } : {} ),
 				breakpoints: {
 					0: {
@@ -933,7 +934,7 @@ export default function Edit( {
 		newsroomMainWidth,
 		newsroomQueuePosition,
 		posts,
-		carouselEffect,
+		activeCarouselEffect,
 		carouselPerColumn,
 		carouselPerColumnGap,
 		infiniteLoop,

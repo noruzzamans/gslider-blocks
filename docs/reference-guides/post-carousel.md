@@ -26,6 +26,7 @@ The Post Carousel shows posts (or any public post type) in a Swiper slider. The 
 | `render.php` | Thin bootstrap → `PostCarouselRenderer::render()` |
 | `view.js` | Frontend Swiper init, newsroom thumbs sync, autoplay progress line, animations, reduced motion |
 | `fitColumns.js` | `createFittedSwiper()`: caps the column count by the container width and turns loop off where there are too few slides. Used by `view.js` and `edit.js` (see §4.1) |
+| `carouselEffect.js` | `resolveCarouselEffect()`: the transition effect the editor's Swiper runs with; fade only where one post shows at a time (see §4.2) |
 | `styling.js` + `styling/*` | Builds the `blockStyle` CSS string (Desktop + Tablet ≤1024px + Mobile ≤767px) |
 | `inspector.js` + `inspector/*` | Sidebar: General / Styles / Advanced tabs |
 | `preset.js` + `presets/*` | 8 presets (attribute override objects + selector metadata) |
@@ -180,7 +181,7 @@ Each preset file exports `{ value, label, description, ... }` and a `*Styles` at
 | `autoplay` / `autoplayDelay` | false / 1000 | |
 | `pauseOnHover`, `stopOnLastSlide`, `reverseDirection` | false | Autoplay also pauses on hover when card tilt or a card hover animation is on |
 | `infiniteLoop` / `allowTouchMove` | true / true | Loop is applied per breakpoint, see §4.1 |
-| `carouselEffect` | `slide` | `slide` \| `coverflow` |
+| `carouselEffect` | `slide` | `slide` \| `coverflow` \| `fade`. Fade needs one post per view, see §4.2 |
 | `mousewheelControl` / `keyboardNavigation` | false / false | Keyboard: `onlyInViewport: true` |
 | `showNavigation` / `showPagination` | D true, T true, M false / true on all | Toggled per breakpoint. Outside arrows are hidden where navigation is off |
 | `paginationType` | `bullets` | `bullets` \| `fraction` \| `progressbar`; `dynamicBullets` only for bullets |
@@ -198,6 +199,17 @@ Swiper's breakpoints are keyed on the viewport so they match the Desktop / Table
 - **Locked arrows:** when every slide is in view, Swiper locks the arrows and the block hides them.
 
 The `mobile-only` desktop grid applies the same 200px / 380px minimum in CSS.
+
+### 4.2 Fade
+
+Swiper's fade effect stacks the slides and shows one at a time, and `effect` cannot change per breakpoint. `fade` is therefore used only when the carousel shows one post per view:
+
+- `carouselMode` is `carousel` (not `marquee` or `mobile-only`) and spotlight is off, and
+- `carouselPerColumn` is 1 on Desktop, Tablet and Mobile, or the layout is `newsroom`, whose featured slider always shows one post.
+
+In every other case the block slides, and the inspector says so under the Transition Effect control. An unknown stored value also resolves to `slide`. The rule lives in `carouselEffect.js` (`resolveCarouselEffect()`, editor canvas) and in `PostCarouselRenderer::resolve_carousel_effect()` (front end and REST `swiperConfig`); keep the two in step. With fade, `fadeEffect.crossFade` is on, so the outgoing card does not show through the transparent parts of the incoming one.
+
+The option list is `POST_CAROUSEL_EFFECT_OPTIONS` in `src/constants/index.js`. The shared `CAROUSEL_EFFECT_OPTIONS` of the other blocks does not offer fade.
 
 ---
 
