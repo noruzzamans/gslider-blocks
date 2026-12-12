@@ -15,6 +15,7 @@
  * 10. Wave 5a Layout Presets (`cinematic-hero`, `minimal-typo`, `spotlight-center`), spotlight Swiper settings, and scale/opacity bounds clamping.
  * 11. Wave 5b Newsroom Stage preset (`newsroom-stage`), synchronized headline queue playlist, and width/position clamping.
  * 12. The fade effect is kept only where one post shows at a time, and an unknown effect falls back to slide.
+ * 13. Hand-picked posts (`includePosts`) replace the filters, keep their order, honour "Exclude Current Post" and reject bad IDs.
  *
  * @package GSlider\Tests\Blocks
  */
@@ -978,6 +979,7 @@ class PostCarouselRendererTest {
 		$this->test_wave7_marquee_autoplay_progress_and_mobile_only_grid();
 		$this->test_wave8_google_carousel_seo_schema();
 		$this->test_fade_effect_resolution_and_swiper_settings();
+		$this->test_hand_picked_posts_query();
 
 		echo "\nAll PostCarouselRenderer unit tests passed successfully!\n";
 	}
@@ -2227,6 +2229,115 @@ class PostCarouselRendererTest {
 			)
 		);
 		$this->assert_same( 'fade', $newsroom_settings['effect'] ?? null, 'Newsroom render keeps the fade effect for its featured slider' );
+	}
+
+	/**
+	 * Test 17: Hand-picked posts replace the filters and keep the order they were picked in.
+	 *
+	 * @return void
+	 */
+	public function test_hand_picked_posts_query(): void {
+		$this->reset_state();
+
+		$args_for = static function ( array $attributes, int $host_post_id = 0 ): array {
+			return PostCarouselRenderer::build_query_args( PostCarouselRenderer::parse_query_options( $attributes ), $host_post_id );
+		};
+
+		// 1. Every filter is set, and none of them reaches the query once posts are picked.
+		$filters = array(
+			'postType'            => 'post',
+			'postsPerPage'        => array( 'Desktop' => 2 ),
+			'categories'          => array( 10 ),
+			'tags'                => array( 30 ),
+			'authors'             => array( 7 ),
+			'taxonomyQuery'       => array( 'genre' => array( 4 ) ),
+			'excludePosts'        => '12',
+			'offset'              => array( 'Desktop' => 5 ),
+			'searchQuery'         => 'carousel',
+			'stickyPosts'         => 'only',
+			'dateRange'           => 'last_7_days',
+			'metaKey'             => 'price',
+			'metaValue'           => '10',
+			'metaCompare'         => '<',
+			'excludeCurrentPost'  => false,
+		);
+		$picked  = $args_for( $filters + array( 'includePosts' => '12, 7,abc,7,-3,0,12,4.5, 9 ' ) );
+		$this->assert_same( array( 12, 7, 9 ), $picked['post__in'], 'Picked IDs keep their order, lose duplicates, and drop text, negative, zero and decimal values' );
+		$this->assert_same( 3, $picked['posts_per_page'], 'Every picked post is shown, whatever the posts count says' );
+		$this->assert_same( 'publish', $picked['post_status'], 'Picked posts must be published' );
+		$this->assert_same( 'post', $picked['post_type'], 'Picked posts must be of the block post type' );
+		$this->assert_same( true, $picked['ignore_sticky_posts'], 'Sticky posts are not moved to the front of picked posts' );
+		foreach ( array( 'tax_query', 'author__in', 'author__not_in', 'offset', 's', 'date_query', 'meta_query', 'meta_key', 'post__not_in' ) as $unused ) {
+			$this->assert_true( ! array_key_exists( $unused, $picked ), 'Picked posts ignore the ' . $unused . ' filter' );
+		}
+		$this->assert_same( 'date', $picked['orderby'], 'The default date order is kept for picked posts' );
+
+		// 2. Without picked posts the same filters build exactly the query they built before.
+		$unpicked = $args_for( $filters );
+		$this->assert_same( $unpicked, $args_for( $filters + array( 'includePosts' => '' ) ), 'An empty pick list leaves the filtered query unchanged' );
+		$this->assert_same( $unpicked, $args_for( $filters + array( 'includePosts' => ' , ,abc,-1,0' ) ), 'A pick list without a valid ID leaves the filtered query unchanged' );
+		$this->assert_same( $unpicked, $args_for( $filters + array( 'includePosts' => array( 'nested' => array( 3 ) ) ) ), 'A nested value is not read as a pick list' );
+		$this->assert_true( isset( $unpicked['tax_query'], $unpicked['s'], $unpicked['meta_query'] ), 'The filtered query still uses its filters' );
+
+		// 3. Order By.
+		$selected = $args_for( array( 'includePosts' => '5,3,8', 'orderBy' => 'post__in' ) );
+		$this->assert_same( 'post__in', $selected['orderby'], 'Selected Order keeps the order of picking' );
+		$this->assert_same( 'date', $args_for( array( 'orderBy' => 'post__in' ) )['orderby'], 'Selected Order without picked posts falls back to date' );
+		$this->assert_same( 'title', $args_for( array( 'includePosts' => '5,3', 'orderBy' => 'title', 'order' => 'asc' ) )['orderby'], 'Picked posts can be ordered by title' );
+		$this->assert_same( 'date', $args_for( array( 'includePosts' => '5,3', 'orderBy' => 'relevance' ) )['orderby'], 'Relevance needs a search term, so picked posts fall back to date' );
+		$this->assert_same( 'date', $args_for( array( 'includePosts' => '5,3', 'orderBy' => 'meta_value', 'metaKey' => 'price' ) )['orderby'], 'Custom field order does not apply to picked posts' );
+
+		// 4. Input shapes and the cap.
+		$this->assert_same( array( 5, 6 ), $args_for( array( 'includePosts' => array( 5, '6', 'x', null, true, array( 7 ) ) ) )['post__in'], 'An array of IDs is read, skipping values that are not IDs' );
+		$many = $args_for( array( 'includePosts' => implode( ',', range( 1, 40 ) ) ) );
+		$this->assert_same( range( 1, 30 ), $many['post__in'], 'At most 30 posts are picked, the first 30' );
+		$this->assert_same( 30, $many['posts_per_page'], 'The count follows the capped pick list' );
+
+		// 5. Exclude Current Post still applies.
+		$without_current = $args_for( array( 'includePosts' => '10,20,30', 'excludeCurrentPost' => true ), 20 );
+		$this->assert_same( array( 10, 30 ), $without_current['post__in'], 'The current post is removed from the picked posts' );
+		$this->assert_same( 2, $without_current['posts_per_page'], 'The count drops with the removed current post' );
+		$only_current = $args_for( array( 'includePosts' => '20', 'excludeCurrentPost' => true ), 20 );
+		$this->assert_same( array( 0 ), $only_current['post__in'], 'When the current post was the only pick, nothing is shown instead of every post' );
+		$GLOBALS['gslider_test_current_page_id'] = 30;
+		$this->assert_same( array( 10, 20 ), $args_for( array( 'includePosts' => '10,20,30', 'excludeCurrentPost' => true ) )['post__in'], 'Without a host ID the current post comes from the loop' );
+		$GLOBALS['gslider_test_current_page_id'] = 500;
+		$this->assert_same( array( 10, 20 ), $args_for( array( 'includePosts' => '10,20', 'excludeCurrentPost' => false ), 20 )['post__in'], 'The current post stays when Exclude Current Post is off' );
+
+		// 6. Related posts mode wins over picked posts.
+		$related = $args_for(
+			array(
+				'includePosts'         => '10,20',
+				'useRelatedPostsQuery' => true,
+				'orderBy'              => 'post__in',
+			),
+			500
+		);
+		$this->assert_true( isset( $related['tax_query'] ) && ! isset( $related['post__in'] ), 'Related posts mode ignores picked posts' );
+		$this->assert_same( 'date', $related['orderby'], 'Selected Order falls back to date in related posts mode' );
+		$this->assert_same( 6, $related['posts_per_page'], 'Related posts mode keeps the posts count' );
+
+		// 7. The rendered carousel shows every picked post even when the posts count is lower.
+		$this->reset_state();
+		$posts = array();
+		foreach ( array( 301, 302, 303, 304 ) as $id ) {
+			$post               = new WP_Post();
+			$post->ID           = $id;
+			$post->post_title   = 'Picked ' . $id;
+			$post->post_content = 'Body ' . $id;
+			$posts[]            = $post;
+		}
+		$GLOBALS['gslider_test_render_posts'] = $posts;
+		$html                                 = PostCarouselRenderer::render(
+			array(
+				'blockId'      => 'gslider-test-picked',
+				'postsPerPage' => array( 'Desktop' => 2 ),
+				'includePosts' => '301,302,303,304',
+				'orderBy'      => 'post__in',
+			)
+		);
+		$this->assert_same( array( 301, 302, 303, 304 ), $GLOBALS['gslider_test_last_query_args']['post__in'] ?? null, 'Render queries the picked posts' );
+		$this->assert_same( 4, substr_count( $html, 'class="swiper-slide"' ), 'Render shows all four picked posts although the posts count is 2' );
 	}
 }
 

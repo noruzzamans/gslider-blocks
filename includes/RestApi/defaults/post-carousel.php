@@ -2577,6 +2577,7 @@ return [
 	'authors' => [],
 	'authorFilterType' => 'include',
 	'excludePosts' => '',
+	'includePosts' => '',
 	'offset' => [
 		'Desktop' => 0,
 		'Tablet' => 0,

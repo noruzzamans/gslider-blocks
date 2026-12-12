@@ -50,7 +50,7 @@ import {
 	getCommentCount,
 	decodeHtmlEntities,
 } from '@Utils/postHelpers';
-import { getPostQueryArgs } from '@Utils/getPostQueryArgs';
+import { getPostQueryArgs, parsePostIds } from '@Utils/getPostQueryArgs';
 import {
 	initCardTilt,
 	initEntranceAnimations,
@@ -1011,6 +1011,11 @@ export default function Edit( {
 			? Number( rawPostsPerPage?.Desktop ?? 6 ) || 6
 			: Number( rawPostsPerPage ) || 6;
 
+	// With hand-picked posts the count is the number of posts picked.
+	const hasPickedPosts =
+		! attributes?.useRelatedPostsQuery &&
+		parsePostIds( attributes?.includePosts ).length > 0;
+
 	const handleUpdatePostCount = ( delta ) => {
 		const newCount = Math.max(
 			1,
@@ -1027,6 +1032,7 @@ export default function Edit( {
 				attributes.searchQuery.trim() !== '' ) ||
 			( typeof attributes?.excludePosts === 'string' &&
 				attributes.excludePosts.trim() !== '' ) ||
+			hasPickedPosts ||
 			( typeof attributes?.metaKey === 'string' &&
 				attributes.metaKey.trim() !== '' ) ||
 			( attributes?.dateRange && attributes.dateRange !== 'any' ) ||
@@ -1049,6 +1055,10 @@ export default function Edit( {
 			authors: [],
 			searchQuery: '',
 			excludePosts: '',
+			includePosts: '',
+			...( attributes?.orderBy === 'post__in'
+				? { orderBy: 'date' }
+				: {} ),
 			metaKey: '',
 			metaValue: '',
 			dateRange: 'any',
@@ -1074,32 +1084,40 @@ export default function Edit( {
 						onClick: () => handleSelectPreset( preset.value ),
 					} ) ) }
 				/>
-				<ToolbarGroup>
-					<ToolbarButton
-						icon="minus"
-						label={ __( 'Decrease Posts Count', 'gslider-blocks' ) }
-						onClick={ () => handleUpdatePostCount( -1 ) }
-						disabled={ currentPostCount <= 1 }
-					/>
-					<span
-						className="gslider-toolbar-post-count-label"
-						role="status"
-						aria-label={ sprintf(
-							/* translators: %d: number of posts per page */
-							__( 'Posts count: %d', 'gslider-blocks' ),
-							currentPostCount
-						) }
-						title={ __( 'Posts per page', 'gslider-blocks' ) }
-					>
-						{ currentPostCount }
-					</span>
-					<ToolbarButton
-						icon="plus"
-						label={ __( 'Increase Posts Count', 'gslider-blocks' ) }
-						onClick={ () => handleUpdatePostCount( 1 ) }
-						disabled={ currentPostCount >= 30 }
-					/>
-				</ToolbarGroup>
+				{ ! hasPickedPosts && (
+					<ToolbarGroup>
+						<ToolbarButton
+							icon="minus"
+							label={ __(
+								'Decrease Posts Count',
+								'gslider-blocks'
+							) }
+							onClick={ () => handleUpdatePostCount( -1 ) }
+							disabled={ currentPostCount <= 1 }
+						/>
+						<span
+							className="gslider-toolbar-post-count-label"
+							role="status"
+							aria-label={ sprintf(
+								/* translators: %d: number of posts per page */
+								__( 'Posts count: %d', 'gslider-blocks' ),
+								currentPostCount
+							) }
+							title={ __( 'Posts per page', 'gslider-blocks' ) }
+						>
+							{ currentPostCount }
+						</span>
+						<ToolbarButton
+							icon="plus"
+							label={ __(
+								'Increase Posts Count',
+								'gslider-blocks'
+							) }
+							onClick={ () => handleUpdatePostCount( 1 ) }
+							disabled={ currentPostCount >= 30 }
+						/>
+					</ToolbarGroup>
+				) }
 			</BlockControls>
 
 			<Inspector

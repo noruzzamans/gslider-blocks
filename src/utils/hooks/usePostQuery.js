@@ -38,6 +38,7 @@ export const usePostQuery = ( queryArgs = {}, postType = 'post' ) => {
 
 			// Format taxonomy and author filter arrays to integer arrays as expected by core store API
 			const idArrayKeys = [
+				'include',
 				'exclude',
 				'categories',
 				'categories_exclude',
