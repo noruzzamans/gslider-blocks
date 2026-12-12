@@ -14,7 +14,7 @@ export const editorialSplitStyles = {
 	newsroomMainWidth: 65,
 	newsroomQueuePosition: 'right',
 	horizontalMediaWidth: 45,
-	horizontalMediaPosition: 'left',
+	horizontalMediaPosition: 'right',
 	overlayGradientScrim:
 		'linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.64) 50%, rgba(0, 0, 0, 0.55) 88%, rgba(0, 0, 0, 0.2) 100%)',
 	overlayScrimHeight: 75,
@@ -54,7 +54,7 @@ export const editorialSplitStyles = {
 		Mobile: '',
 	},
 	postCardNormalBackgroundType: 'classic',
-	postCardNormalClassicColor: '#ffffff',
+	postCardNormalClassicColor: '#fffbf7',
 	postCardPaddingDesktop: {
 		top: '',
 		right: '',
@@ -68,7 +68,7 @@ export const editorialSplitStyles = {
 		bottom: '1',
 		left: '1',
 	},
-	postCardBorderColor: '#e2e8f0',
+	postCardBorderColor: '#eaded3',
 	postCardBorderRadiusDesktop: {
 		top: '12',
 		right: '12',
@@ -95,8 +95,8 @@ export const editorialSplitStyles = {
 		Mobile: 'px',
 	},
 	postTitleNormalBackgroundType: 'classic',
-	postTitleNormalClassicColor: '#111c2d',
-	postTitleHoverClassicColor: '#000000',
+	postTitleNormalClassicColor: '#1c1917',
+	postTitleHoverClassicColor: '#9f1239',
 	postTitleDesktopMargin: {
 		top: '',
 		right: '',
@@ -108,7 +108,7 @@ export const editorialSplitStyles = {
 		Tablet: '16',
 		Mobile: '16',
 	},
-	postExcerptColor: '#45464d',
+	postExcerptColor: '#57534e',
 	postExcerptLineHeight: {
 		Desktop: '',
 		Tablet: '',
@@ -125,17 +125,17 @@ export const editorialSplitStyles = {
 		bottom: '',
 		left: '',
 	},
-	authorNameColor: '#111c2d',
-	postDateColor: '#45464d',
-	postCategoryColor: '',
-	postCategoryColorHover: '',
+	authorNameColor: '#1c1917',
+	postDateColor: '#57534e',
+	postCategoryColor: '#9f1239',
+	postCategoryColorHover: '#881337',
 	postCategoryFontSize: {
 		Desktop: '13',
 		Tablet: '13',
 		Mobile: '13',
 	},
-	postCategoryFontWeight: '',
-	postCategoryTextTransform: '',
+	postCategoryFontWeight: '600',
+	postCategoryTextTransform: 'uppercase',
 	postCategoryLetterSpacing: {
 		Desktop: '',
 		Tablet: '',
@@ -147,9 +147,9 @@ export const editorialSplitStyles = {
 	readMoreButtonIconColor: '#ffffff',
 	readMoreButtonIconColorHover: '#ffffff',
 	readMoreButtonNormalBackgroundType: 'classic',
-	readMoreButtonNormalClassicColor: '#111c2d',
+	readMoreButtonNormalClassicColor: '#9f1239',
 	readMoreButtonHoverBackgroundType: 'classic',
-	readMoreButtonHoverClassicColor: '#000000',
+	readMoreButtonHoverClassicColor: '#881337',
 	readMoreButtonTextDecoration: 'none',
 	readMoreButtonDesktopPadding: {
 		top: '',
@@ -182,16 +182,16 @@ const EditorialSplitPreview = () => (
 			width="104"
 			height="66"
 			rx="6"
-			fill="#ffffff"
-			stroke="#cbd5e1"
+			fill="#fffbf7"
+			stroke="#eaded3"
 			strokeWidth="1.5"
 		/>
-		<rect x="14" y="18" width="40" height="54" rx="4" fill="#dbeafe" />
-		<rect x="60" y="20" width="20" height="5" rx="2.5" fill="#007cba" />
-		<rect x="60" y="30" width="44" height="6" rx="3" fill="#334155" />
-		<rect x="60" y="40" width="46" height="4" rx="2" fill="#94a3b8" />
-		<rect x="60" y="48" width="38" height="4" rx="2" fill="#94a3b8" />
-		<rect x="60" y="60" width="28" height="6" rx="3" fill="#007cba" />
+		<rect x="66" y="18" width="40" height="54" rx="4" fill="#fde2e7" />
+		<rect x="14" y="20" width="24" height="4" rx="2" fill="#9f1239" />
+		<rect x="14" y="30" width="44" height="6" rx="3" fill="#1c1917" />
+		<rect x="14" y="40" width="46" height="4" rx="2" fill="#a8a29e" />
+		<rect x="14" y="48" width="38" height="4" rx="2" fill="#a8a29e" />
+		<rect x="14" y="60" width="28" height="6" rx="3" fill="#9f1239" />
 	</svg>
 );
 
