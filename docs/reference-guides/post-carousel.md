@@ -153,7 +153,7 @@ Mode-specific attributes:
 
 Card body DOM: `classic` and `minimal` keep the thumbnail where it sits in `contentOrder`. All other modes put the thumbnail first and every other element inside `.gslider-post-carousel-body`.
 
-### 3.2 Presets — `presetStyle` (9)
+### 3.2 Presets — `presetStyle` (10)
 
 | Value | Label | Layout mode | Description |
 | :--- | :--- | :--- | :--- |
@@ -166,10 +166,11 @@ Card body DOM: `classic` and `minimal` keep the thumbnail where it sits in `cont
 | `newsroom-stage` | Newsroom Stage | newsroom | Featured slider synced with a headline playlist (Swiper Thumbs), fade transition |
 | `changelog-timeline` | Changelog Timeline | timeline | Horizontal milestone rail with stems and date nodes |
 | `overlay-grid` | Overlay Grid | grid | Pages of one large and four small photo tiles over a dark scrim; small tiles show the title and date |
+| `marquee-row` | Marquee Row | classic, marquee mode | Compact cards (4 / 3 / 1 per view) on a light card with a teal accent that scroll without stopping at 7000 ms per card; pauses on hover and with the play/pause button |
 
-The preset picker and the toolbar "Card Preset" menu list them in the order of `POST_CAROUSEL_PRESETS`: Classic Card, Cinematic Hero, Modern Overlay, Editorial Split, Newsroom Stage, Overlay Grid, Centered Spotlight, Minimal Typographic, Changelog Timeline. The default comes first, and each row of the two-column picker pairs a card design with a photo design.
+The preset picker and the toolbar "Card Preset" menu list them in the order of `POST_CAROUSEL_PRESETS`: Classic Card, Cinematic Hero, Modern Overlay, Editorial Split, Newsroom Stage, Overlay Grid, Centered Spotlight, Minimal Typographic, Changelog Timeline, Marquee Row. The default comes first, and each row of the two-column picker pairs a card design with a photo design.
 
-Each preset file exports `{ value, label, description, ... }` and a `*Styles` attribute-override object. All nine objects carry the same set of keys, so applying one preset after another leaves nothing of the first behind; `npm run mcp:test` fails when a preset lacks a key the others set or sets a key that is not an attribute. Besides layout and styling, presets set the carousel mode (`carouselMode`, `marqueeSpeed`), playback (`autoplay`, `autoplayDelay`, `pauseOnHover`, `showAutoplayProgress`) and `paginationType`, so a preset can turn these on and the next preset turns them back off. `presetStyles` (slug → overrides) is also consumed by the MCP schema extractor and by `scripts/audit/preview.js`.
+Each preset file exports `{ value, label, description, ... }` and a `*Styles` attribute-override object. All preset objects carry the same set of keys, so applying one preset after another leaves nothing of the first behind; `npm run mcp:test` fails when a preset lacks a key the others set or sets a key that is not an attribute. Besides layout and styling, presets set the carousel mode (`carouselMode`, `marqueeSpeed`), playback (`autoplay`, `autoplayDelay`, `pauseOnHover`, `showAutoplayProgress`) and `paginationType`, so a preset can turn these on and the next preset turns them back off. `presetStyles` (slug → overrides) is also consumed by the MCP schema extractor and by `scripts/audit/preview.js`.
 
 ---
 

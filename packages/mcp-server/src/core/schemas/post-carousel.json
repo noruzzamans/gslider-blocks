@@ -15,7 +15,8 @@
     "overlay-grid",
     "spotlight-center",
     "minimal-typo",
-    "changelog-timeline"
+    "changelog-timeline",
+    "marquee-row"
   ],
   "allowedEffects": {
     "carouselEffect": [
