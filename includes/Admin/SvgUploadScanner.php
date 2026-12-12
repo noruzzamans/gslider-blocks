@@ -72,6 +72,15 @@ if ( ! class_exists( SvgUploadScanner::class, false ) ) {
 		public const SINCE_OPTION = 'gslider_svg_check_since';
 
 		/**
+		 * Media Library query argument that shows the offer whatever the stored result is.
+		 *
+		 * @since 1.2.3
+		 *
+		 * @var string
+		 */
+		public const QUERY_ARG = 'gslider-svg-check';
+
+		/**
 		 * Attachments read per query.
 		 *
 		 * @since 1.2.3
@@ -101,6 +110,30 @@ if ( ! class_exists( SvgUploadScanner::class, false ) ) {
 			add_action( 'admin_notices', [ $this, 'render_notice' ] );
 			add_action( 'admin_post_' . self::ACTION, [ $this, 'handle_check' ] );
 			add_action( 'admin_post_' . self::DISMISS_ACTION, [ $this, 'handle_dismiss' ] );
+
+			if ( defined( 'GSLIDER_FILE' ) ) {
+				add_filter( 'plugin_action_links_' . plugin_basename( GSLIDER_FILE ), [ $this, 'add_plugin_link' ] );
+			}
+		}
+
+		/**
+		 * Adds a "Check SVG files" link to the plugin's row on the Plugins screen.
+		 *
+		 * The offer on the Media Library goes away after it is dismissed or
+		 * after a check that finds nothing. This link is the way back to it.
+		 *
+		 * @since 1.2.3
+		 *
+		 * @param string[] $links Action links of the plugin row.
+		 * @return string[]
+		 */
+		public function add_plugin_link( $links ) {
+			if ( ! is_array( $links ) || ! current_user_can( Dashboard::CAPABILITY ) ) {
+				return $links;
+			}
+
+			$links[] = '<a href="' . esc_url( add_query_arg( [ self::QUERY_ARG => '1' ], admin_url( 'upload.php' ) ) ) . '">' . esc_html__( 'Check SVG files', 'gslider-blocks' ) . '</a>';
+			return $links;
 		}
 
 		/**
@@ -270,10 +303,21 @@ if ( ! class_exists( SvgUploadScanner::class, false ) ) {
 				return;
 			}
 
+			// Asked for from the Plugins screen: show the offer whatever the stored result is.
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only flag: it only shows the offer, and the check itself needs a nonce.
+			if ( isset( $_GET[ self::QUERY_ARG ] ) ) {
+				if ( $this->has_svg_attachments( false ) ) {
+					$this->print_prompt();
+				} else {
+					echo '<div class="notice notice-info is-dismissible"><p>' . esc_html__( 'Your Media Library has no SVG files to check.', 'gslider-blocks' ) . '</p></div>';
+				}
+				return;
+			}
+
 			$result = get_option( self::OPTION, null );
 
 			if ( ! is_array( $result ) ) {
-				if ( $this->has_unchecked_svg_attachments() ) {
+				if ( $this->has_svg_attachments( true ) ) {
 					$this->print_prompt();
 				}
 				return;
@@ -355,17 +399,19 @@ if ( ! class_exists( SvgUploadScanner::class, false ) ) {
 		}
 
 		/**
-		 * Whether the media library has an SVG attachment from before the current upload check.
+		 * Whether the media library has an SVG attachment.
 		 *
-		 * Files added after record_start() ran were checked when they were
-		 * uploaded, so they are not a reason to offer the check. Without a
-		 * stored start time every SVG attachment counts.
+		 * With $only_unchecked, only attachments from before the current
+		 * upload check count: files added after record_start() ran were
+		 * checked when they were uploaded, so they are not a reason to offer
+		 * the check. Without a stored start time every SVG attachment counts.
 		 *
 		 * @since 1.2.3
 		 *
+		 * @param bool $only_unchecked Whether to count only attachments from before the stored start time.
 		 * @return bool
 		 */
-		private function has_unchecked_svg_attachments(): bool {
+		private function has_svg_attachments( bool $only_unchecked ): bool {
 			$query = [
 				'post_type'      => 'attachment',
 				'post_mime_type' => 'image/svg+xml',
@@ -375,7 +421,7 @@ if ( ! class_exists( SvgUploadScanner::class, false ) ) {
 				'no_found_rows'  => true,
 			];
 
-			$since = (int) get_option( self::SINCE_OPTION, 0 );
+			$since = $only_unchecked ? (int) get_option( self::SINCE_OPTION, 0 ) : 0;
 			if ( $since > 0 ) {
 				$query['date_query'] = [
 					[
