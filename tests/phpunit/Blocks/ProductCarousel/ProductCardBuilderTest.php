@@ -11,6 +11,7 @@
  * 6. The `woocommerce_loop_product_link` filter changes both links; the name tag and the hidden name are handled.
  * 7. A missing product renders nothing.
  * 8. The image, sale badge and price can each be left out; the badge goes with the image.
+ * 9. WooCommerce's loop button prints for each product type, with a custom text and unique description IDs.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
  */
@@ -98,10 +99,12 @@ class ProductCardBuilderTest {
 	}
 
 	/**
-	 * Returns the links of a card that a keyboard reaches.
+	 * Returns the links to the product page that a keyboard reaches.
+	 *
+	 * The add to cart button is an action of its own, so it is not counted.
 	 *
 	 * @param string $html Card HTML.
-	 * @return string[] Opening tags of the focusable links.
+	 * @return string[] Opening tags of the focusable product links.
 	 */
 	private function focusable_links( string $html ): array {
 		preg_match_all( '/<a\b[^>]*>/', $html, $matches );
@@ -109,7 +112,7 @@ class ProductCardBuilderTest {
 			array_filter(
 				$matches[0],
 				static function ( $tag ) {
-					return false === strpos( $tag, 'tabindex="-1"' );
+					return false === strpos( $tag, 'tabindex="-1"' ) && false === strpos( $tag, 'class="button' );
 				}
 			)
 		);
@@ -129,6 +132,7 @@ class ProductCardBuilderTest {
 		$this->test_link_filter_name_tag_and_hidden_name();
 		$this->test_missing_product_renders_nothing();
 		$this->test_parts_can_be_left_out();
+		$this->test_add_to_cart_button();
 		fwrite( STDOUT, "\nAll ProductCardBuilder tests passed.\n" );
 	}
 
@@ -250,7 +254,7 @@ class ProductCardBuilderTest {
 		);
 		$html     = ProductCardBuilder::render_card( $external );
 		$this->assert_contains( 'href="https://example.org/product/partner-store-backpack/"', $html, 'An external product card links to its product page' );
-		$this->assert_true( false === strpos( $html, 'partner.example' ), 'An external product card does not link to the other site' );
+		$this->assert_true( 1 !== preg_match( '/class="gslider-product-carousel-(?:image|name)-link" href="https:\/\/partner/', $html ), 'An external product\'s image and name link to its product page, not the other site' );
 		$this->assert_contains( '79.00', $html, 'An external product shows its price' );
 	}
 
@@ -386,6 +390,76 @@ class ProductCardBuilderTest {
 
 		$defaults = ProductCardBuilder::render_card( $product, array() );
 		$this->assert_true( false !== strpos( $defaults, 'onsale' ) && false !== strpos( $defaults, 'gslider-product-carousel-price' ) && false !== strpos( $defaults, 'image-12' ), 'A missing context key means the part shows' );
+	}
+
+	/**
+	 * Test 9: WooCommerce's loop button for each product type.
+	 *
+	 * @return void
+	 */
+	public function test_add_to_cart_button(): void {
+		$this->reset();
+
+		$simple   = gslider_wc_stub_add_product(
+			array(
+				'name'          => 'Beanie',
+				'regular_price' => '20',
+			)
+		);
+		$variable = gslider_wc_stub_add_product(
+			array(
+				'name'          => 'Sweater',
+				'regular_price' => '20',
+			),
+			'variable'
+		);
+		$grouped  = gslider_wc_stub_add_product( array( 'name' => 'Winter Bundle' ), 'grouped' );
+		$external = gslider_wc_stub_add_product(
+			array(
+				'name'          => 'Backpack',
+				'regular_price' => '79',
+				'meta'          => array(
+					'product_url' => 'https://partner.example/bag',
+					'button_text' => 'Buy at Partner',
+				),
+			),
+			'external'
+		);
+		$sold_out = gslider_wc_stub_add_product(
+			array(
+				'name'          => 'Belt',
+				'regular_price' => '65',
+				'stock_status'  => 'outofstock',
+			)
+		);
+
+		$html = ProductCardBuilder::render_card( $simple );
+		$this->assert_contains( '<div class="gslider-product-carousel-actions"><a href="?add-to-cart=' . $simple->get_id() . '"', $html, 'A simple product links to its add-to-cart URL inside the actions area' );
+		$this->assert_contains( 'class="button product_type_simple add_to_cart_button ajax_add_to_cart"', $html, 'A buyable simple product gets WooCommerce\'s AJAX classes' );
+		$this->assert_contains( '>Add to cart</a>', $html, 'A simple product says Add to cart' );
+
+		$this->assert_contains( '>Select options</a>', ProductCardBuilder::render_card( $variable ), 'A variable product says Select options' );
+		$this->assert_contains( '>View products</a>', ProductCardBuilder::render_card( $grouped ), 'A grouped product says View products' );
+		$html = ProductCardBuilder::render_card( $external );
+		$this->assert_contains( 'href="https://partner.example/bag"', $html, 'An external product\'s button links to the other site' );
+		$this->assert_contains( '>Buy at Partner</a>', $html, 'An external product keeps its own button text' );
+		$html = ProductCardBuilder::render_card( $sold_out );
+		$this->assert_contains( '>Read more</a>', $html, 'A sold-out product says Read more' );
+		$this->assert_true( false === strpos( $html, 'add_to_cart_button' ), 'A sold-out product has no add-to-cart class' );
+
+		$custom = ProductCardBuilder::render_card( $simple, array( 'button_text' => 'Buy <b>now</b>' ) );
+		$this->assert_contains( '>Buy now</a>', $custom, 'A custom text replaces the button text, as plain text' );
+		$this->assert_contains( 'aria-label="Buy now: &amp;ldquo;Beanie&amp;rdquo;"', $custom, 'The accessible name starts with the custom text' );
+		$this->assert_contains( '>Add to cart</a>', ProductCardBuilder::render_card( $simple ), 'The custom text does not leak into the next card' );
+
+		$first  = ProductCardBuilder::render_card( $variable );
+		$second = ProductCardBuilder::render_card( $variable );
+		preg_match( '/aria-describedby="([^"]+)"/', $first, $a );
+		preg_match( '/aria-describedby="([^"]+)"/', $second, $b );
+		$this->assert_true( isset( $a[1], $b[1] ) && $a[1] !== $b[1], 'The same product in two carousels gets two description IDs' );
+		$this->assert_contains( 'id="' . $a[1] . '"', $first, 'The description element carries the ID the button points to' );
+
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $simple, array( 'show_button' => false ) ), 'gslider-product-carousel-actions' ), 'The button can be left out' );
 	}
 }
 

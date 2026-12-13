@@ -124,6 +124,8 @@ export const cardParts = ( attributes ) => ( {
 	showName: onAnyDevice( attributes.showProductName ),
 	showPrice: onAnyDevice( attributes.showProductPrice ),
 	showBadge: onAnyDevice( attributes.showSaleBadge ),
+	showButton: onAnyDevice( attributes.showAddToCart ),
+	buttonText: attributes.addToCartText || '',
 } );
 
 /**

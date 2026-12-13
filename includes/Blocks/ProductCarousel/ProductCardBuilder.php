@@ -43,6 +43,17 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
         private const NAME_TAGS = array( 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div', 'span' );
 
         /**
+         * Cards printed with a button so far in this request, so the IDs
+         * WooCommerce gives a button's description stay unique when one
+         * product shows in two carousels.
+         *
+         * @since 1.2.4
+         *
+         * @var int
+         */
+        private static $button_count = 0;
+
+        /**
          * Renders a `.swiper-slide` card for a product.
          *
          * Sets the global post and product for the card, as WooCommerce's
@@ -51,8 +62,10 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          *
          * Context keys, each optional:
          * - `name_tag`: tag of the product name, default `h3`.
-         * - `show_image`, `show_name`, `show_price`, `show_badge`: whether the
-         *   image, the name, the price and the sale badge print, default true.
+         * - `show_image`, `show_name`, `show_price`, `show_badge`, `show_button`:
+         *   whether the image, the name, the price, the sale badge and the
+         *   add to cart button print, default true.
+         * - `button_text`: text for the button; empty keeps WooCommerce's text.
          * - `image_size`: image size, default `woocommerce_thumbnail`.
          * - `lazy_load`: whether the image loads lazily, default true.
          *
@@ -154,11 +167,75 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             if ( '' !== $price ) {
                 $html .= '            <div class="gslider-product-carousel-price"><span class="price">' . $price . '</span></div>' . "\n"; // Filtered WooCommerce price HTML.
             }
+            $button = self::shows( $context, 'show_button' ) ? self::render_button( $product, (string) ( $context['button_text'] ?? '' ) ) : '';
+            if ( '' !== $button ) {
+                $html .= '            <div class="gslider-product-carousel-actions">' . $button . '</div>' . "\n"; // WooCommerce's filtered loop button.
+            }
             $html .= '        </div>' . "\n";
             $html .= '    </article>' . "\n";
             $html .= '</div>' . "\n";
 
             return $html;
+        }
+
+        /**
+         * WooCommerce's own loop button for the global product.
+         *
+         * `woocommerce_template_loop_add_to_cart()` prints the text, URL,
+         * classes and accessible name for each product type and passes them
+         * through WooCommerce's filters; with AJAX add to cart on, its script
+         * handles the click. Nothing per visitor is printed, so the button
+         * works on cached pages.
+         *
+         * A custom text replaces the visible text and starts the accessible
+         * name, so what is read matches what is shown. The ID of the button's
+         * description gets a suffix, so it stays unique on the page.
+         *
+         * @since 1.2.4
+         *
+         * @param \WC_Product $product     Product, already the global product.
+         * @param string      $button_text Custom text, or empty.
+         * @return string Button HTML.
+         */
+        private static function render_button( \WC_Product $product, string $button_text ): string {
+            if ( ! function_exists( 'woocommerce_template_loop_add_to_cart' ) ) {
+                return '';
+            }
+
+            $button_text = trim( wp_strip_all_tags( $button_text ) );
+            $text_filter = null;
+            $name_filter = null;
+            if ( '' !== $button_text ) {
+                $text_filter = static function () use ( $button_text ) {
+                    return $button_text;
+                };
+                $name_filter = static function ( $description, $filtered ) use ( $button_text ) {
+                    return $filtered instanceof \WC_Product
+                        /* translators: 1: button text, 2: product name. */
+                        ? sprintf( __( '%1$s: &ldquo;%2$s&rdquo;', 'gslider-blocks' ), $button_text, $filtered->get_name() )
+                        : $description;
+                };
+                add_filter( 'woocommerce_product_add_to_cart_text', $text_filter, PHP_INT_MAX );
+                add_filter( 'woocommerce_product_add_to_cart_description', $name_filter, PHP_INT_MAX, 2 );
+            }
+
+            ob_start();
+            woocommerce_template_loop_add_to_cart();
+            $html = trim( (string) ob_get_clean() );
+
+            if ( null !== $text_filter ) {
+                remove_filter( 'woocommerce_product_add_to_cart_text', $text_filter, PHP_INT_MAX );
+                remove_filter( 'woocommerce_product_add_to_cart_description', $name_filter, PHP_INT_MAX );
+            }
+
+            if ( '' === $html ) {
+                return '';
+            }
+
+            ++self::$button_count;
+            $id = 'woocommerce_loop_add_to_cart_link_describedby_' . $product->get_id();
+
+            return str_replace( '"' . $id . '"', '"' . $id . '-gslider-' . self::$button_count . '"', $html );
         }
 
         /**

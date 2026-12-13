@@ -93,6 +93,25 @@ $pagination: ".swiper-pagination-product-carousel";
 		}
 	}
 
+	/* The body fills the card, so every button sits on one line across a row. */
+	.gslider-product-carousel-body {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+	}
+
+	.gslider-product-carousel-actions {
+		margin-top: auto;
+		padding-top: 12px;
+
+		/* A dark ring with a white gap shows on light and dark backgrounds alike. */
+		.button:focus-visible {
+			outline: 2px solid #1e1e1e;
+			outline-offset: 2px;
+			box-shadow: 0 0 0 2px #fff;
+		}
+	}
+
 	.gslider-product-carousel-name {
 		margin: 12px 0 4px;
 		overflow-wrap: anywhere;

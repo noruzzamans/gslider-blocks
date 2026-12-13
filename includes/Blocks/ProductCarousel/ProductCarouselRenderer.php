@@ -151,20 +151,22 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
          * @since 1.2.4
          *
          * @param array $attributes Block attributes.
-         * @return array<string, bool> Card context.
+         * @return array<string, bool|string> Card context.
          */
         public static function build_card_context( array $attributes ): array {
             $context = array( 'lazy_load' => true );
             foreach ( array(
-                'show_image' => 'showProductImage',
-                'show_name'  => 'showProductName',
-                'show_price' => 'showProductPrice',
-                'show_badge' => 'showSaleBadge',
+                'show_image'  => 'showProductImage',
+                'show_name'   => 'showProductName',
+                'show_price'  => 'showProductPrice',
+                'show_badge'  => 'showSaleBadge',
+                'show_button' => 'showAddToCart',
             ) as $key => $attribute ) {
                 $context[ $key ] = isset( $attributes[ $attribute ] ) && is_array( $attributes[ $attribute ] )
                     ? AttributeSanitizer::is_any_breakpoint_enabled( $attributes[ $attribute ] )
                     : true;
             }
+            $context['button_text'] = isset( $attributes['addToCartText'] ) && is_string( $attributes['addToCartText'] ) ? $attributes['addToCartText'] : '';
             return $context;
         }
 
