@@ -12,6 +12,7 @@
  * 6. Inside arrows and pagination go inside the slider; two blocks keep their own selectors.
  * 7. The query follows the block and never prints more than 30 products,
  *    and the global post is left as it was.
+ * 8. The ItemList structured data prints after the carousel only when switched on.
  *
  * Case 1 needs a site without WooCommerce, so this file runs itself again in
  * a child process without the WooCommerce stubs for that case.
@@ -109,6 +110,7 @@ if ( ! class_exists( 'WP_Query' ) ) {
 require_once ABSPATH . 'includes/Carousel/AttributeSanitizer.php';
 require_once ABSPATH . 'includes/Carousel/SwiperSettingsBuilder.php';
 require_once ABSPATH . 'includes/Carousel/WrapperBuilder.php';
+require_once ABSPATH . 'includes/Carousel/RequestContext.php';
 require_once ABSPATH . 'includes/Classes/SupportSVG.php';
 require_once ABSPATH . 'includes/Blocks/PostCarousel/NavigationBuilder.php';
 require_once ABSPATH . 'includes/Utils/Helper.php';
@@ -116,6 +118,8 @@ require_once ABSPATH . 'includes/Query/PostQueryBuilder.php';
 require_once ABSPATH . 'includes/Query/ProductQueryBuilder.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/WooCommerceSupport.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductCardBuilder.php';
+require_once ABSPATH . 'includes/Blocks/PostCarousel/SchemaBuilder.php';
+require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductSchemaBuilder.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductCarouselRenderer.php';
 
 use GSlider\Blocks\ProductCarousel\ProductCarouselRenderer;
@@ -231,6 +235,7 @@ class ProductCarouselRendererTest {
 		$this->test_peek_per_device();
 		$this->test_inside_controls_and_two_blocks();
 		$this->test_query_cap_and_globals();
+		$this->test_item_list_only_when_switched_on();
 		fwrite( STDOUT, "\nAll ProductCarouselRenderer tests passed.\n" );
 	}
 
@@ -455,6 +460,30 @@ class ProductCarouselRendererTest {
 		ProductCarouselRenderer::render( array() );
 		$this->assert_same( 368, $GLOBALS['post']->ID ?? null, 'The page\'s global post is restored after the cards' );
 		$this->assert_same( false, isset( $GLOBALS['product'] ), 'No global product is left behind' );
+	}
+
+	/**
+	 * Test 8: the ItemList structured data prints after the carousel only when switched on.
+	 *
+	 * @return void
+	 */
+	public function test_item_list_only_when_switched_on(): void {
+		$this->add_products( 3 );
+
+		$this->assert_not_contains( 'application/ld+json', ProductCarouselRenderer::render( array() ), 'No structured data by default' );
+
+		// The bootstrap's is_admin() is true unless told otherwise; a visitor's page is not an admin screen.
+		$GLOBALS['is_admin_mock'] = true;
+		$this->assert_not_contains( 'application/ld+json', ProductCarouselRenderer::render( array( 'enableSchemaMarkup' => true ) ), 'No structured data on an admin screen, such as the editor' );
+
+		$GLOBALS['is_admin_mock'] = false;
+		$html                     = ProductCarouselRenderer::render( array( 'enableSchemaMarkup' => true ) );
+		unset( $GLOBALS['is_admin_mock'] );
+		$this->assert_same( 1, substr_count( $html, '<script type="application/ld+json">' ), 'Switched on, one ItemList is printed on a page' );
+		$this->assert_same( true, strpos( $html, '<script type="application/ld+json">' ) > strrpos( $html, '</div>' ), 'The ItemList follows the carousel markup' );
+		preg_match( '#<script type="application/ld\+json">(.*)</script>#', $html, $json );
+		$urls = array_column( (array) ( json_decode( $json[1] ?? '', true )['itemListElement'] ?? array() ), 'url' );
+		$this->assert_same( array( 'https://example.org/product/product-1/', 'https://example.org/product/product-2/', 'https://example.org/product/product-3/' ), $urls, 'It lists every product shown, in order' );
 	}
 }
 

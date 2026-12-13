@@ -219,12 +219,14 @@ if ( ! class_exists( SchemaBuilder::class, false ) ) {
 		/**
 		 * Validates HTTP(S) URLs for JSON-LD fields without HTML entity encoding.
 		 *
+		 * Public so the Product Carousel's ItemList checks its URLs the same way.
+		 *
 		 * @since 1.2.3
 		 *
 		 * @param string $url Raw URL candidate.
 		 * @return string Sanitized absolute HTTP(S) URL or empty string.
 		 */
-		private static function sanitize_schema_url( string $url ): string {
+		public static function sanitize_schema_url( string $url ): string {
 			$trimmed = trim( $url );
 			if ( '' === $trimmed ) {
 				return '';
