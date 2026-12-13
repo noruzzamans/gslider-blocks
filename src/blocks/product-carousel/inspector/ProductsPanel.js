@@ -148,6 +148,17 @@ const TaxonomyTermPicker = ( { taxonomy, value, setAttributes } ) => {
 /** Store API route of the global product attributes. */
 const STORE_ATTRIBUTES_PATH = '/wc/store/v1/products/attributes';
 
+const STOCK_STATUS_OPTIONS = [
+	{ value: 'instock', label: __( 'In Stock', 'gslider-blocks' ) },
+	{ value: 'onbackorder', label: __( 'On Backorder', 'gslider-blocks' ) },
+	{ value: 'outofstock', label: __( 'Out of Stock', 'gslider-blocks' ) },
+];
+
+const LOW_STOCK_OPTIONS = [
+	{ value: false, label: __( 'No', 'gslider-blocks' ) },
+	{ value: true, label: __( 'Yes', 'gslider-blocks' ) },
+];
+
 const FILTER_RELATION_OPTIONS = [
 	{ value: 'all', label: __( 'All Filters', 'gslider-blocks' ) },
 	{ value: 'any', label: __( 'Any Filter', 'gslider-blocks' ) },
@@ -1037,6 +1048,38 @@ const ProductsPanel = ( {
 						setAttributes( { featuredFilter: value } )
 					}
 				/>
+			) }
+
+			{ ! isPicked && (
+				<>
+					<Select2Control
+						label={ __( 'Stock Status', 'gslider-blocks' ) }
+						options={ STOCK_STATUS_OPTIONS }
+						value={ attributes.stockStatuses || [] }
+						onChange={ ( value ) =>
+							setAttributes( {
+								stockStatuses: Array.isArray( value )
+									? value
+									: [],
+							} )
+						}
+						isMulti
+						isClearable
+						placeholder={ __( 'Every status', 'gslider-blocks' ) }
+					/>
+					<SwitcherControl
+						label={ __( 'Low Stock Only', 'gslider-blocks' ) }
+						options={ LOW_STOCK_OPTIONS }
+						value={ Boolean( attributes.lowStockOnly ) }
+						onChange={ ( value ) =>
+							setAttributes( { lowStockOnly: value } )
+						}
+						help={ __(
+							'Products whose managed stock is above zero and at or under the store’s low stock threshold (WooCommerce › Settings › Products › Inventory).',
+							'gslider-blocks'
+						) }
+					/>
+				</>
 			) }
 
 			{ ! isPicked && (

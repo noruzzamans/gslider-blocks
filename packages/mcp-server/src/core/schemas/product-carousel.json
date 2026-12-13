@@ -28,7 +28,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 700,
+  "totalAttributes": 702,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -259,6 +259,11 @@
       "on_sale",
       "not_on_sale"
     ],
+    "stockStatuses": [
+      "instock",
+      "onbackorder",
+      "outofstock"
+    ],
     "thumbStripSize": [
       "small",
       "fill"
@@ -337,6 +342,14 @@
     "filterRelation": {
       "type": "string",
       "default": "all"
+    },
+    "stockStatuses": {
+      "type": "array",
+      "default": []
+    },
+    "lowStockOnly": {
+      "type": "boolean",
+      "default": false
     },
     "onlyWithImage": {
       "type": "boolean",

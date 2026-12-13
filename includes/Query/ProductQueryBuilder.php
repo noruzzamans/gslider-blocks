@@ -201,6 +201,8 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 'include_products'  => PostQueryBuilder::parse_post_ids( $attributes['includeProducts'] ?? '' ),
                 'hide_out_of_stock' => ! empty( $attributes['hideOutOfStock'] ),
                 'with_image_only'   => ! empty( $attributes['onlyWithImage'] ),
+                'stock_statuses'    => array_values( array_intersect( array( 'instock', 'outofstock', 'onbackorder' ), array_map( 'strval', (array) ( $attributes['stockStatuses'] ?? array() ) ) ) ),
+                'low_stock_only'    => ! empty( $attributes['lowStockOnly'] ),
                 'filter_relation'   => 'any' === ( $attributes['filterRelation'] ?? 'all' ) ? 'any' : 'all',
                 'sale_filter'       => $sale_filter,
                 'keyword'           => self::read_keyword( $attributes['productKeyword'] ?? '' ),
@@ -515,6 +517,34 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                     'compare' => '>',
                     'type'    => 'NUMERIC',
                 );
+            }
+
+            // Stock status and low stock narrow every source but a set of picks.
+            if ( 'picked' !== $source && ( ! empty( $options['stock_statuses'] ) || ! empty( $options['low_stock_only'] ) ) ) {
+                $args['meta_query'] = isset( $args['meta_query'] ) && is_array( $args['meta_query'] ) ? $args['meta_query'] : array(); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+                if ( ! empty( $options['stock_statuses'] ) ) {
+                    $args['meta_query'][] = array(
+                        'key'     => '_stock_status',
+                        'value'   => $options['stock_statuses'],
+                        'compare' => 'IN',
+                    );
+                }
+                if ( ! empty( $options['low_stock_only'] ) ) {
+                    // Low stock as WooCommerce counts it: managed stock above zero, at or under the store's threshold.
+                    $args['meta_query'][] = array(
+                        'relation' => 'AND',
+                        array(
+                            'key'   => '_manage_stock',
+                            'value' => 'yes',
+                        ),
+                        array(
+                            'key'     => '_stock',
+                            'value'   => array( 1, max( 1, (int) get_option( 'woocommerce_notify_low_stock_amount', 2 ) ) ),
+                            'compare' => 'BETWEEN',
+                            'type'    => 'NUMERIC',
+                        ),
+                    );
+                }
             }
 
             return $args;

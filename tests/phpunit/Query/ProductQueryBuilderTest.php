@@ -295,6 +295,15 @@ class ProductQueryBuilderTest {
 		$this->assert_same( false, $featured_terms( $this->args( array( 'productSource' => 'picked', 'includeProducts' => '12', 'featuredFilter' => 'only' ) ), 'IN' ), 'Picks stay as picked' );
 		$this->assert_same( false, $featured_terms( $this->args( array( 'productSource' => 'latest', 'featuredFilter' => 'sometimes' ) ), 'IN' ) || $featured_terms( $this->args( array( 'productSource' => 'latest', 'featuredFilter' => 'sometimes' ) ), 'NOT IN' ), 'An unknown value does not filter' );
 
+		// Stock status and low stock (#1072): meta clauses on every source but picks.
+		$stock = $this->args( array( 'productSource' => 'latest', 'stockStatuses' => array( 'onbackorder', 'bogus' ), 'lowStockOnly' => true ) );
+		$this->assert_same( array( 'key' => '_stock_status', 'value' => array( 'onbackorder' ), 'compare' => 'IN' ), $stock['meta_query'][0] ?? null, 'Only the chosen, known stock statuses' );
+		$this->assert_same( '_manage_stock', $stock['meta_query'][1][0]['key'] ?? '', 'Low stock needs managed stock' );
+		$this->assert_same( 'BETWEEN', $stock['meta_query'][1][1]['compare'] ?? '', 'Low stock is between one and the store threshold' );
+		$this->assert_same( 1, $stock['meta_query'][1][1]['value'][0] ?? 0, 'Above zero' );
+		$this->assert_same( false, isset( $this->args( array( 'productSource' => 'picked', 'includeProducts' => '12', 'stockStatuses' => array( 'instock' ) ) )['meta_query'] ), 'Picks stay as picked' );
+		$this->assert_same( false, isset( $this->args( array( 'productSource' => 'latest', 'stockStatuses' => array( 'sold' ) ) )['meta_query'] ), 'Unknown statuses do not filter' );
+
 		// Only products with an image (#1120): a meta clause on the featured image, never for picks.
 		$image = $this->args( array( 'productSource' => 'category', 'productCategories' => array( 15 ), 'onlyWithImage' => true ) );
 		$this->assert_same( array( array( 'key' => '_thumbnail_id', 'value' => 0, 'compare' => '>', 'type' => 'NUMERIC' ) ), $image['meta_query'] ?? null, 'Only products with an image are queried' );

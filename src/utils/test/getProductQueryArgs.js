@@ -540,3 +540,40 @@ describe( 'Term filter count', () => {
 		).toBe( 1 );
 	} );
 } );
+
+describe( 'Stock status and low stock', () => {
+	it( 'sends the chosen statuses, and with sold-out hidden keeps only the overlap', () => {
+		expect(
+			getProductQueryArgs( { stockStatuses: [ 'onbackorder' ] } )
+				.stock_status
+		).toEqual( [ 'onbackorder' ] );
+		expect(
+			getProductQueryArgs( {
+				stockStatuses: [ 'outofstock', 'instock' ],
+				hideOutOfStock: true,
+			} ).stock_status
+		).toEqual( [ 'instock' ] );
+		expect(
+			getProductQueryArgs( {
+				stockStatuses: [ 'outofstock' ],
+				hideOutOfStock: true,
+			} )
+		).toBeNull();
+	} );
+
+	it( 'keeps only products with low stock in the preview', () => {
+		const products = [
+			{ id: 1, low_stock_remaining: 2 },
+			{ id: 2, low_stock_remaining: null },
+			{ id: 3 },
+		];
+		expect(
+			keepWithImage( products, { lowStockOnly: true } ).map(
+				( p ) => p.id
+			)
+		).toEqual( [ 1 ] );
+		expect( getProductQueryArgs( { lowStockOnly: true } ).per_page ).toBe(
+			26
+		);
+	} );
+} );

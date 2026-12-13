@@ -251,6 +251,12 @@ export const parseProductQueryOptions = ( attributes = {} ) => {
 		includeProducts: parsePostIds( attributes.includeProducts ?? '' ),
 		hideOutOfStock: notEmpty( attributes.hideOutOfStock ),
 		onlyWithImage: notEmpty( attributes.onlyWithImage ),
+		stockStatuses: [ 'instock', 'outofstock', 'onbackorder' ].filter(
+			( status ) =>
+				Array.isArray( attributes.stockStatuses ) &&
+				attributes.stockStatuses.includes( status )
+		),
+		lowStockOnly: notEmpty( attributes.lowStockOnly ),
 		saleFilter: SALE_FILTERS.includes( saleFilter ) ? saleFilter : 'all',
 		keyword: readKeyword( attributes.productKeyword ),
 		published: {
@@ -486,8 +492,23 @@ export const getProductQueryArgs = (
 		args.featured = options.featuredFilter === 'only';
 	}
 
-	// The Store API cannot filter by image: ask for more, and the preview keeps those with one.
-	if ( options.onlyWithImage && options.source !== 'picked' ) {
+	// Chosen stock statuses; with sold-out products hidden too, both must hold.
+	if ( options.stockStatuses.length && options.source !== 'picked' ) {
+		args.stock_status = args.stock_status
+			? options.stockStatuses.filter( ( status ) =>
+					args.stock_status.includes( status )
+			  )
+			: options.stockStatuses;
+		if ( ! args.stock_status.length ) {
+			return null;
+		}
+	}
+
+	// The Store API cannot filter by image or low stock: ask for more, and the preview keeps the matching ones.
+	if (
+		( options.onlyWithImage || options.lowStockOnly ) &&
+		options.source !== 'picked'
+	) {
 		args.per_page = Math.min( 100, options.count + 20 );
 	}
 
@@ -511,8 +532,8 @@ export const getProductQueryArgs = (
 export default getProductQueryArgs;
 
 /**
- * The preview's products with an image, as the page's query keeps them;
- * picked products stay as picked.
+ * The preview's products with an image and with low stock, when those are
+ * chosen, as the page's query keeps them; picked products stay as picked.
  *
  * @param {Array}  products   Store API products.
  * @param {Object} attributes Block attributes.
@@ -520,11 +541,24 @@ export default getProductQueryArgs;
  */
 export const keepWithImage = ( products, attributes = {} ) => {
 	const options = parseProductQueryOptions( attributes );
-	if ( ! options.onlyWithImage || options.source === 'picked' ) {
+	if (
+		( ! options.onlyWithImage && ! options.lowStockOnly ) ||
+		options.source === 'picked'
+	) {
 		return products;
 	}
 	return products
-		.filter( ( product ) => ( product.images || [] ).length > 0 )
+		.filter(
+			( product ) =>
+				! options.onlyWithImage || ( product.images || [] ).length > 0
+		)
+		.filter(
+			// The Store API names the low stock it shows; null otherwise.
+			( product ) =>
+				! options.lowStockOnly ||
+				( product.low_stock_remaining !== null &&
+					product.low_stock_remaining !== undefined )
+		)
 		.slice( 0, options.count );
 };
 

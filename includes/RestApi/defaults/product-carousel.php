@@ -49,6 +49,8 @@ return [
 	'hideOutOfStock' => false,
 	'featuredFilter' => 'all',
 	'filterRelation' => 'all',
+	'stockStatuses' => [],
+	'lowStockOnly' => false,
 	'onlyWithImage' => false,
 	'productKeyword' => '',
 	'publishedRange' => 'any',

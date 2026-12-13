@@ -1693,6 +1693,16 @@ var queryAttributes = {
     type: "string",
     default: "all"
   },
+  /** Stock statuses to show: instock, outofstock, onbackorder; empty shows every status. */
+  stockStatuses: {
+    type: "array",
+    default: []
+  },
+  /** Only products with low stock, at or under the store's threshold. */
+  lowStockOnly: {
+    type: "boolean",
+    default: false
+  },
   /** Only products with an image; picked products stay as picked. */
   onlyWithImage: {
     type: "boolean",
