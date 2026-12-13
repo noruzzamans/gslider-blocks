@@ -47,6 +47,7 @@ return [
 	'productTags' => [],
 	'includeProducts' => '',
 	'hideOutOfStock' => false,
+	'variationCards' => 'off',
 	'relatedProduct' => 0,
 	'relatedFallback' => 'none',
 	'productAttribute' => '',

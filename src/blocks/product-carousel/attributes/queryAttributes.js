@@ -53,6 +53,11 @@ const queryAttributes = {
 		type: 'boolean',
 		default: false,
 	},
+	/** off, variations (a card per variation) or both (the product, then its variations). */
+	variationCards: {
+		type: 'string',
+		default: 'off',
+	},
 	/** Product whose related products, upsells or cross-sells show; 0 is the product of the page. */
 	relatedProduct: {
 		type: 'number',

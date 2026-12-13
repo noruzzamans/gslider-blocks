@@ -35,6 +35,7 @@
  * 30. The theme card prints WooCommerce's loop template in a slide, inside a list, with the product as the global product, and restores the caller's globals.
  * 31. A product video from a custom field (YouTube, Vimeo, or a media library video by ID or URL) adds a click-to-load facade over the image, named with the product; other values and protected fields add none.
  * 32. The quick view button is hidden until the script shows it, opens a dialog, carries the route address and its messages, and prints only when turned on, with or without the add to cart button.
+ * 33. A variation's card adds it with its attributes through the cart module, and its quick view opens its product.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
  */
@@ -89,6 +90,7 @@ require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductCardBuilder.php';
 require_once ABSPATH . 'includes/Interfaces/Registrable.php';
 require_once ABSPATH . 'includes/Traits/SingletonTrait.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductQuickView.php';
+require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductVariationCards.php';
 
 use GSlider\Blocks\ProductCarousel\ProductCardBuilder;
 
@@ -213,6 +215,7 @@ class ProductCardBuilderTest {
 		$this->test_image_lightbox();
 		$this->test_video();
 		$this->test_quick_view_button();
+		$this->test_variation_card();
 		fwrite( STDOUT, "\nAll ProductCardBuilder tests passed.\n" );
 	}
 
@@ -1510,6 +1513,26 @@ class ProductCardBuilderTest {
 		$this->assert_contains( '<div class="gslider-product-carousel-actions"><button type="button" class="gslider-product-carousel-quick-view-button"', $html, 'It shows without the add to cart button' );
 		$this->assert_contains( 'aria-label="Peek: Cap">Peek</button>', $html, 'Custom text is plain text' );
 		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $product ), 'quick-view' ), 'No button unless turned on' );
+	}
+
+	/**
+	 * Test 33: a variation's card.
+	 *
+	 * @return void
+	 */
+	public function test_variation_card(): void {
+		$this->reset();
+		$parent    = gslider_wc_stub_add_product( array( 'name' => 'Polo', 'regular_price' => '20' ), 'variable' );
+		$variation = gslider_wc_stub_add_product( array( 'name' => 'Polo - Red', 'regular_price' => '20', 'parent_id' => $parent->get_id(), 'meta' => array( '_gslider_stub_attributes' => array( 'attribute_pa_color' => 'red' ) ) ), 'variation' );
+
+		$html = ProductCardBuilder::render_card( $variation, array( 'show_quick_view' => true ) );
+		$this->assert_contains( 'Polo - Red', $html, 'The card shows the variation\'s name' );
+		$this->assert_contains( 'data-gslider-add-to-cart="true"', $html, 'Its button goes to the cart module' );
+		$this->assert_contains( 'data-variation="[{&quot;attribute&quot;:&quot;pa_color&quot;,&quot;value&quot;:&quot;red&quot;}]"', $html, 'With its attributes' );
+		$this->assert_contains( 'data-gslider-quick-view="' . $parent->get_id() . '"', $html, 'Its quick view opens the product' );
+
+		$open = gslider_wc_stub_add_product( array( 'name' => 'Polo - Any', 'regular_price' => '20', 'parent_id' => $parent->get_id(), 'meta' => array( '_gslider_stub_attributes' => array( 'attribute_pa_color' => '' ) ) ), 'variation' );
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $open ), 'data-gslider-add-to-cart' ), 'A variation with an open attribute keeps WooCommerce\'s link' );
 	}
 }
 

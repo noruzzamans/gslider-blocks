@@ -27,6 +27,7 @@ import {
 	parseProductQueryOptions,
 } from '@Utils/getProductQueryArgs';
 import { useProductTaxonomies } from '@Utils/hooks/useProductTaxonomies';
+import { VARIATION_CARD_SOURCES } from '../components/variationCards';
 
 const PRODUCT_SOURCE_OPTIONS = [
 	{ value: 'latest', label: __( 'Latest', 'gslider-blocks' ) },
@@ -142,6 +143,18 @@ const TaxonomyTermPicker = ( { taxonomy, value, setAttributes } ) => {
 
 /** Store API route of the global product attributes. */
 const STORE_ATTRIBUTES_PATH = '/wc/store/v1/products/attributes';
+
+const VARIATION_CARD_OPTIONS = [
+	{ value: 'off', label: __( 'One Card per Product', 'gslider-blocks' ) },
+	{
+		value: 'variations',
+		label: __( 'A Card per Variation', 'gslider-blocks' ),
+	},
+	{
+		value: 'both',
+		label: __( 'The Product and Its Variations', 'gslider-blocks' ),
+	},
+];
 
 const OUT_OF_STOCK_OPTIONS = [
 	{ value: false, label: __( 'Show', 'gslider-blocks' ) },
@@ -867,6 +880,26 @@ const ProductsPanel = ( {
 				match={ attributeMatch }
 				setAttributes={ setAttributes }
 			/>
+
+			{ VARIATION_CARD_SOURCES.includes( source ) && (
+				<SelectControls
+					label={ __( 'Variable Products', 'gslider-blocks' ) }
+					options={ VARIATION_CARD_OPTIONS }
+					value={ attributes.variationCards || 'off' }
+					onChange={ ( value ) =>
+						setAttributes( { variationCards: value } )
+					}
+				/>
+			) }
+			{ VARIATION_CARD_SOURCES.includes( source ) &&
+				( attributes.variationCards || 'off' ) !== 'off' && (
+					<p className="components-base-control__help">
+						{ __(
+							'Each variation gets its own card with its image, price and add to cart button. Disabled variations and variations without a price never show; sold-out ones follow the setting below and the shop’s. The number of products counts cards.',
+							'gslider-blocks'
+						) }
+					</p>
+				) }
 
 			<SwitcherControl
 				label={ __( 'Out-of-Stock Products', 'gslider-blocks' ) }

@@ -119,11 +119,23 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $products      = ProductQueryBuilder::query( $query_options );
             $posts         = is_array( $products->posts ) ? array_slice( $products->posts, 0, ProductQueryBuilder::MAX_PRODUCTS ) : array();
 
+            $queried = array();
+            foreach ( $posts as $post ) {
+                $product = wc_get_product( (int) ( is_object( $post ) ? $post->ID : $post ) );
+                if ( $product ) {
+                    $queried[] = $product;
+                }
+            }
+            // Variations as cards: the cap counts cards, as many as the block asks for.
+            $variation_mode = ProductVariationCards::mode( $attributes );
+            if ( ProductVariationCards::applies( $variation_mode, (string) ( $query_options['source'] ?? '' ) ) ) {
+                $queried = ProductVariationCards::expand( $queried, $variation_mode, (string) $query_options['source'], ! empty( $query_options['hide_out_of_stock'] ), 'picked' === $query_options['source'] ? ProductQueryBuilder::MAX_PRODUCTS : (int) $query_options['count'] );
+            }
+
             $eager_cards  = ! empty( $attributes['aboveTheFold'] ) ? self::first_view_count( $attributes ) : 0;
             $slides       = array();
             $shown        = array();
-            foreach ( $posts as $post ) {
-                $product = wc_get_product( (int) ( is_object( $post ) ? $post->ID : $post ) );
+            foreach ( $queried as $product ) {
                 $options = count( $slides ) < $eager_cards
                     ? array_merge(
                         $card_context,
@@ -133,9 +145,6 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
                         )
                     )
                     : $card_context;
-                if ( ! $product ) {
-                    continue;
-                }
                 $card = 'theme' === ( $attributes['cardSource'] ?? '' ) ? ProductCardBuilder::render_theme_card( $product ) : ProductCardBuilder::render_card( $product, $options );
                 if ( '' !== $card ) {
                     $slides[] = $card;

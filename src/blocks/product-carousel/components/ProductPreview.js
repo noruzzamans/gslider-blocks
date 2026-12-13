@@ -13,9 +13,11 @@ import { useProductTaxonomies } from '@Utils/hooks/useProductTaxonomies';
 import {
 	getProductQueryArgs,
 	parseProductQueryOptions,
+	MAX_PRODUCTS,
 } from '@Utils/getProductQueryArgs';
 import { toAllDevices } from '@Carousel/inspector/deviceIndependent';
 import ProductCard from './ProductCard';
+import { useVariationCards } from './useVariationCards';
 import { useCustomField } from './useCustomField';
 import { parseVideo } from '@Carousel/embedVideo';
 import {
@@ -270,10 +272,17 @@ const ProductPreview = ( { attributes, setAttributes, currentProductId } ) => {
 	const productTaxonomies = useProductTaxonomies();
 	// Brands and another taxonomy count once the store's taxonomies are known.
 	const taxonomies = productTaxonomies.isResolved ? productTaxonomies : null;
-	const { products, isLoading, error } = useProductQuery(
+	const {
+		products: queried,
+		isLoading,
+		error,
+	} = useProductQuery( attributes, currentProductId, taxonomies );
+	const queryOptions = parseProductQueryOptions( attributes );
+	// The cap counts cards; picked products show every pick.
+	const products = useVariationCards(
+		queried,
 		attributes,
-		currentProductId,
-		taxonomies
+		queryOptions.source === 'picked' ? MAX_PRODUCTS : queryOptions.count
 	);
 	const badgeSettings = parseBadges( attributes );
 	const badgeData = useBadgeData( badgeSettings, products );

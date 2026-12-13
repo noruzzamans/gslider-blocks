@@ -244,7 +244,7 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          */
         private static function build_card( \WC_Product $product, \WP_Post $post, array $context, string $slide_class ): string {
             $link      = (string) apply_filters( 'woocommerce_loop_product_link', $product->get_permalink(), $product );
-            $name      = trim( wp_strip_all_tags( get_the_title( $post ) ) );
+            $name      = $product->is_type( 'variation' ) ? ProductVariationCards::name( $product ) : trim( wp_strip_all_tags( get_the_title( $post ) ) );
             $show_name = self::shows( $context, 'show_name' );
 
             $name_tag = isset( $context['name_tag'] ) ? strtolower( (string) $context['name_tag'] ) : 'h3';
@@ -414,11 +414,13 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             if ( ! function_exists( 'rest_url' ) ) {
                 return '';
             }
+            // A variation's card opens its product, where the variation can be chosen.
+            $id    = $product->is_type( 'variation' ) ? (int) $product->get_parent_id() : (int) $product->get_id();
             $label = trim( wp_strip_all_tags( $text ) );
             $label = '' !== $label ? $label : __( 'Quick view', 'gslider-blocks' );
             return '<button type="button" class="gslider-product-carousel-quick-view-button" hidden'
-                . ' data-gslider-quick-view="' . esc_attr( (string) $product->get_id() ) . '"'
-                . ' data-quick-view-url="' . esc_url( rest_url( ProductQuickView::ROUTE_NAMESPACE . '/' . ProductQuickView::ROUTE_BASE . '/' . $product->get_id() ) ) . '"'
+                . ' data-gslider-quick-view="' . esc_attr( (string) $id ) . '"'
+                . ' data-quick-view-url="' . esc_url( rest_url( ProductQuickView::ROUTE_NAMESPACE . '/' . ProductQuickView::ROUTE_BASE . '/' . $id ) ) . '"'
                 . ' data-product-name="' . esc_attr( $name ) . '"'
                 . ' data-product-url="' . esc_url( $product->get_permalink() ) . '"'
                 . ' data-close-text="' . esc_attr__( 'Close', 'gslider-blocks' ) . '"'
@@ -549,6 +551,40 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             }
             $args['class']      = implode( ' ', array_diff( $classes, array( 'ajax_add_to_cart' ) ) );
             $args['attributes'] = array_merge( (array) ( $args['attributes'] ?? array() ), array( 'data-gslider-add-to-cart' => 'true' ), self::module_attributes() );
+            return $args;
+        }
+
+        /**
+         * A variation's own card adds it through the cart module, with its
+         * attributes, like a simple product. A variation with an attribute
+         * left open ("any") keeps WooCommerce's link to choose it.
+         *
+         * @param array       $args      Loop button arguments.
+         * @param \WC_Product $variation Variation.
+         * @return array
+         */
+        private static function variation_module_args( array $args, \WC_Product $variation ): array {
+            if ( ! $variation->is_purchasable() || ! $variation->is_in_stock() || 'yes' !== get_option( 'woocommerce_enable_ajax_add_to_cart', 'yes' ) ) {
+                return $args;
+            }
+            $chosen = array();
+            foreach ( (array) $variation->get_variation_attributes() as $name => $value ) {
+                if ( '' === (string) $value ) {
+                    return $args;
+                }
+                $chosen[] = array(
+                    'attribute' => (string) preg_replace( '/^attribute_/', '', (string) $name ),
+                    'value'     => (string) $value,
+                );
+            }
+            $args['attributes'] = array_merge(
+                (array) ( $args['attributes'] ?? array() ),
+                array(
+                    'data-gslider-add-to-cart' => 'true',
+                    'data-variation'           => (string) wp_json_encode( $chosen ),
+                ),
+                self::module_attributes()
+            );
             return $args;
         }
 
@@ -1188,7 +1224,10 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
                 if ( ! $filtered instanceof \WC_Product || $filtered->get_id() !== $product->get_id() ) {
                     return $args;
                 }
-                return $variable ? self::variable_module_args( (array) $args ) : self::cart_module_args( (array) $args );
+                if ( $variable ) {
+                    return self::variable_module_args( (array) $args );
+                }
+                return $product->is_type( 'variation' ) ? self::variation_module_args( (array) $args, $product ) : self::cart_module_args( (array) $args );
             };
             add_filter( 'woocommerce_loop_add_to_cart_args', $cart_filter, PHP_INT_MAX, 2 );
 

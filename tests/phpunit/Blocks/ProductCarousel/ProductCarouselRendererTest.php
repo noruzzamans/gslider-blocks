@@ -162,6 +162,7 @@ require_once ABSPATH . 'includes/Blocks/PostCarousel/SchemaBuilder.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductSchemaBuilder.php';
 require_once ABSPATH . 'includes/Blocks/PostCarousel/PostCarouselRenderer.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductCarouselRenderer.php';
+require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductVariationCards.php';
 require_once ABSPATH . 'includes/Interfaces/Registrable.php';
 require_once ABSPATH . 'includes/Traits/SingletonTrait.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductQuickView.php';
@@ -679,6 +680,19 @@ class ProductCarouselRendererTest {
 		$this->assert_contains( 'gslider-product-carousel-card', $fallback, 'The fallback source renders on the server' );
 		$this->assert_not_contains( ' hidden>', $fallback, 'With fallback products it shows at once' );
 		$this->assert_contains( 'data-recently-viewed="', $fallback, 'And the browser can still fill it' );
+
+		// Variations as cards (#1079): picked products show their variations; the cap counts cards.
+		$red  = gslider_wc_stub_add_product( array( 'name' => 'Polo - Red', 'regular_price' => '20', 'meta' => array( '_gslider_stub_attributes' => array( 'attribute_color' => 'Red' ) ) ), 'variation' );
+		$blue = gslider_wc_stub_add_product( array( 'name' => 'Polo - Blue', 'regular_price' => '20', 'meta' => array( '_gslider_stub_attributes' => array( 'attribute_color' => 'Blue' ) ) ), 'variation' );
+		$polo = gslider_wc_stub_add_product( array( 'name' => 'Polo', 'regular_price' => '20', 'children' => array( $red->get_id(), $blue->get_id() ) ), 'variable' );
+		$cards = ProductCarouselRenderer::render( array( 'productSource' => 'picked', 'includeProducts' => (string) $polo->get_id(), 'variationCards' => 'variations' ) );
+		$this->assert_contains( 'Polo - Red', $cards, 'Each variation gets a card' );
+		$this->assert_contains( 'Polo - Blue', $cards, 'Every variation shows' );
+		$this->assert_same( 2, substr_count( $cards, '<article class="gslider-product-carousel-card' ), 'Only the variations, not the product' );
+		$both = ProductCarouselRenderer::render( array( 'productSource' => 'picked', 'includeProducts' => (string) $polo->get_id(), 'variationCards' => 'both' ) );
+		$this->assert_same( 3, substr_count( $both, '<article class="gslider-product-carousel-card' ), 'Or the product and its variations' );
+		$ranked = ProductCarouselRenderer::render( array( 'productSource' => 'picked', 'includeProducts' => (string) $polo->get_id() ) );
+		$this->assert_same( 1, substr_count( $ranked, '<article class="gslider-product-carousel-card' ), 'Off by default' );
 
 		// Accessibility (#1116): the region name, the arrow names and no title on image links.
 		$this->assert_same( 'On sale products', ProductCarouselRenderer::region_label( array( 'productSource' => 'on_sale' ) ), 'The region is named by the source' );
