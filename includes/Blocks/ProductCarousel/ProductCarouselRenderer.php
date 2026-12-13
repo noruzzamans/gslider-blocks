@@ -73,7 +73,9 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
          *
          * @var array<string, string>
          */
-        public const FEATURE_SCRIPTS = array();
+        public const FEATURE_SCRIPTS = array(
+            'imageLightbox' => 'gslider-blocks-fslightbox-script',
+        );
 
         /**
          * Preset a block without a `presetStyle` attribute uses.
@@ -370,6 +372,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $context['term_links']              = false !== ( $attributes['termLabelLink'] ?? true );
             $context['image_size']              = self::image_size( $attributes['productImageSize'] ?? '' );
             $context['placeholder_id']          = isset( $attributes['productPlaceholderId'] ) && is_numeric( $attributes['productPlaceholderId'] ) ? max( 0, (int) $attributes['productPlaceholderId'] ) : 0;
+            $context['image_lightbox']          = ! empty( $attributes['imageLightbox'] );
             $context['hover_image']             = isset( $attributes['imageHoverEffect'] ) && in_array( $attributes['imageHoverEffect'], ProductCardBuilder::HOVER_EFFECTS, true ) ? $attributes['imageHoverEffect'] : 'none';
             $context['element_order']           = ProductCardBuilder::element_order( $attributes['cardElementOrder'] ?? null );
             $context['name_tag']                = isset( $attributes['productNameTag'] ) && is_string( $attributes['productNameTag'] ) ? $attributes['productNameTag'] : 'h3';

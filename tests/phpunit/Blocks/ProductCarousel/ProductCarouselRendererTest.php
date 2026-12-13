@@ -597,6 +597,7 @@ class ProductCarouselRendererTest {
 				'term_links'              => true,
 				'image_size'              => 'woocommerce_thumbnail',
 				'placeholder_id'          => 0,
+				'image_lightbox'          => false,
 				'hover_image'             => 'none',
 				'element_order'           => ProductCardBuilder::ELEMENT_ORDER,
 				'name_tag'                => 'h3',
@@ -869,7 +870,8 @@ class ProductCarouselRendererTest {
 		);
 		$this->assert_same( array(), ProductCarouselRenderer::feature_script_handles( array(), $features ), 'No feature script loads with every feature off' );
 		$this->assert_same( array( 'gslider-test-countdown' ), ProductCarouselRenderer::feature_script_handles( array( 'enableCountdown' => true, 'enableLightbox' => false ), $features ), 'A feature script loads only when its feature is on' );
-		$this->assert_same( array(), ProductCarouselRenderer::FEATURE_SCRIPTS, 'No optional feature script exists yet' );
+		$this->assert_same( array( 'imageLightbox' => 'gslider-blocks-fslightbox-script' ), ProductCarouselRenderer::FEATURE_SCRIPTS, 'The image lightbox loads fsLightbox only where it is on' );
+		$this->assert_same( array( true, false ), array( ProductCarouselRenderer::build_card_context( array( 'imageLightbox' => true ) )['image_lightbox'], ProductCarouselRenderer::build_card_context( array() )['image_lightbox'] ), 'The lightbox option reaches the cards' );
 	}
 
 	/**

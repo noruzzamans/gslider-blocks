@@ -176,6 +176,7 @@ export const cardParts = ( attributes ) => ( {
 	nameTag: attributes.productNameTag || 'h3',
 	hoverEffect: attributes.imageHoverEffect || 'none',
 	imageSize: attributes.productImageSize || 'woocommerce_thumbnail',
+	imageLightbox: !! attributes.imageLightbox,
 	placeholderUrl:
 		attributes.productPlaceholderId > 0
 			? attributes.productPlaceholderUrl || ''

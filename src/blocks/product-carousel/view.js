@@ -20,7 +20,7 @@ export const COLLECTION = 'gslider-blocks/product-carousel';
 
 /** Links of a card that open the product page. */
 const PRODUCT_LINK_SELECTOR =
-	'.gslider-product-carousel-image-link, .gslider-product-carousel-name-link';
+	'.gslider-product-carousel-image-link:not([data-gslider-lightbox]), .gslider-product-carousel-name-link';
 
 /**
  * Dispatch an event the way WooCommerce's blocks do: on the document body,
@@ -238,6 +238,55 @@ export const bindShare = ( wrapper ) => {
 	} );
 };
 
+/**
+ * Image lightbox: an image link with `data-gslider-lightbox` opens the
+ * product image and its gallery in fsLightbox (enqueued only for blocks with
+ * the option on), and focus goes back to the link when it closes. Without
+ * the script the link still opens the full-size image.
+ *
+ * @param {Element} wrapper Carousel wrapper.
+ */
+export const bindLightbox = ( wrapper ) => {
+	const view = wrapper.ownerDocument.defaultView;
+	if (
+		typeof view?.FsLightbox !== 'function' ||
+		wrapper.dataset.gsliderLightbox === 'true'
+	) {
+		return;
+	}
+	wrapper.dataset.gsliderLightbox = 'true';
+	const lightboxes = new WeakMap();
+
+	wrapper.addEventListener( 'click', ( event ) => {
+		const link = event.target.closest?.( '[data-gslider-lightbox]' );
+		if ( ! link || ! wrapper.contains( link ) ) {
+			return;
+		}
+		let sources = [];
+		try {
+			sources = JSON.parse( link.dataset.gsliderLightbox || '[]' );
+		} catch ( error ) {
+			return;
+		}
+		sources = Array.isArray( sources )
+			? sources.filter( ( src ) => typeof src === 'string' && src )
+			: [];
+		if ( ! sources.length ) {
+			return;
+		}
+		event.preventDefault();
+		let lightbox = lightboxes.get( link );
+		if ( ! lightbox ) {
+			lightbox = new view.FsLightbox();
+			lightbox.props.sources = sources;
+			lightbox.props.types = sources.map( () => 'image' );
+			lightbox.props.onClose = () => link.focus();
+			lightboxes.set( link, lightbox );
+		}
+		lightbox.open();
+	} );
+};
+
 document.addEventListener( 'DOMContentLoaded', () => {
 	initCarousels( WRAPPER_SELECTOR );
 	document.querySelectorAll( WRAPPER_SELECTOR ).forEach( ( wrapper ) => {
@@ -245,6 +294,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		bindCardLink( wrapper );
 		bindEntrance( wrapper );
 		bindShare( wrapper );
+		bindLightbox( wrapper );
 		bindVariations( wrapper );
 		bindCountdowns( wrapper );
 		bindAddToCart( wrapper );

@@ -1,6 +1,6 @@
 /* eslint-disable import/no-unresolved */
 import { __ } from '@wordpress/i18n';
-import { PanelBody } from '@wordpress/components';
+import { PanelBody, ToggleControl } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
 import Select2Control from '@Components/select2-control';
 import ColorControl from '@Components/color-control';
@@ -124,6 +124,18 @@ const ImagePanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
 					'gslider-blocks'
 				) }
 			</p>
+			<ToggleControl
+				__nextHasNoMarginBottom
+				label={ __( 'Open Images in a Lightbox', 'gslider-blocks' ) }
+				help={ __(
+					'The image opens the product image and its gallery, full size; the name still links to the product. The lightbox opens with the keyboard too.',
+					'gslider-blocks'
+				) }
+				checked={ !! attributes.imageLightbox }
+				onChange={ ( value ) =>
+					setAttributes( { imageLightbox: value } )
+				}
+			/>
 			<Select2Control
 				label={ __( 'Second Image on Hover', 'gslider-blocks' ) }
 				options={ HOVER_EFFECTS }

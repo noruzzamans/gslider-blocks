@@ -240,6 +240,16 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             $image_link_attributes = $show_name
                 ? ' tabindex="-1" aria-hidden="true"'
                 : ' aria-label="' . esc_attr( $name ) . '"';
+            $image_href            = $link;
+            $lightbox              = ! empty( $context['image_lightbox'] ) && '' !== $image ? self::lightbox_sources( $product ) : array();
+            if ( $lightbox ) {
+                // The image opens the photos instead of the product: a link of its own, reachable by keyboard.
+                $image_href            = $lightbox[0];
+                $image_link_attributes = ' aria-haspopup="dialog" aria-label="' . esc_attr(
+                    /* translators: %s: product name. */
+                    sprintf( __( 'View larger images of %s', 'gslider-blocks' ), $name )
+                ) . '" data-gslider-lightbox="' . esc_attr( (string) wp_json_encode( $lightbox ) ) . '"';
+            }
 
             // `first` and `last` mark the columns of WooCommerce's shop grid, which a carousel does not have.
             $classes = array_diff( (array) wc_get_product_class( '', $product ), array( 'first', 'last' ) );
@@ -253,7 +263,7 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
                 $hover_image = self::hover_image( $product, $effect, $image_size );
                 $image_class = 'gslider-product-carousel-image' . ( '' !== $hover_image ? ' has-hover-image is-hover-' . $effect : '' );
                 $html       .= '        <div class="' . esc_attr( $image_class ) . '">' . "\n";
-                $html       .= '            <a class="gslider-product-carousel-image-link" href="' . esc_url( $link ) . '"' . $image_link_attributes . '>' . $image . $hover_image . '</a>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Filtered WooCommerce and core image HTML.
+                $html       .= '            <a class="gslider-product-carousel-image-link" href="' . esc_url( $image_href ) . '"' . $image_link_attributes . '>' . $image . $hover_image . '</a>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Filtered WooCommerce and core image HTML.
                 $stacks = self::badge_stacks( $product, $context );
                 if ( '' !== $badge && ! isset( $stacks[ $badge_corner ] ) ) {
                     $html .= '            ' . $badge . "\n"; // Filtered WooCommerce sale badge HTML, or the escaped out-of-stock badge.
@@ -555,6 +565,28 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
                 },
                 ARRAY_FILTER_USE_KEY
             );
+        }
+
+        /**
+         * Full-size URLs of the product image and its gallery, for the image
+         * lightbox; each image once. A product without an image has none, so
+         * its image keeps linking to the product.
+         *
+         * @since 1.2.4
+         *
+         * @param \WC_Product $product Product.
+         * @return string[] Image URLs.
+         */
+        public static function lightbox_sources( \WC_Product $product ): array {
+            $ids  = array_merge( array( (int) $product->get_image_id() ), array_map( 'intval', (array) $product->get_gallery_image_ids() ) );
+            $urls = array();
+            foreach ( array_unique( array_filter( $ids ) ) as $id ) {
+                $url = wp_get_attachment_image_url( $id, 'full' );
+                if ( is_string( $url ) && '' !== $url ) {
+                    $urls[] = esc_url_raw( $url );
+                }
+            }
+            return array_values( array_unique( $urls ) );
         }
 
         /**

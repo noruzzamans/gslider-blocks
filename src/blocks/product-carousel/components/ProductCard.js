@@ -860,6 +860,7 @@ const ShareArea = ( { name, link, text, networks, onClick } ) => {
  * @param {boolean} props.showReadMore         Whether the "Read more" link shows.
  * @param {string}  props.readMoreText         Custom link text, or empty.
  * @param {Array}   props.elementOrder         Order of the body parts (content-order.js).
+ * @param {boolean} props.imageLightbox        Whether the image opens a lightbox.
  * @return {Element} Slide.
  */
 const ProductCard = ( {
@@ -910,6 +911,7 @@ const ProductCard = ( {
 	showReadMore = false,
 	readMoreText = '',
 	elementOrder = DEFAULT_PRODUCT_ELEMENT_ORDER,
+	imageLightbox = false,
 	lazyLoad = true,
 	slideClass = 'swiper-slide',
 } ) => {
@@ -957,9 +959,30 @@ const ProductCard = ( {
 			];
 		} );
 
-	const imageLinkProps = showName
+	// With the lightbox, the image opens the photos: a link of its own, as on the front end.
+	const lightboxSources = imageLightbox
+		? [
+				...new Set(
+					( product.images || [] )
+						.map( ( image ) => image?.src )
+						.filter( Boolean )
+				),
+		  ]
+		: [];
+	let imageLinkProps = showName
 		? { tabIndex: -1, 'aria-hidden': true }
 		: { 'aria-label': name };
+	if ( lightboxSources.length ) {
+		imageLinkProps = {
+			'aria-haspopup': 'dialog',
+			'aria-label': sprintf(
+				/* translators: %s: product name. */
+				__( 'View larger images of %s', 'gslider-blocks' ),
+				name
+			),
+			'data-gslider-lightbox': JSON.stringify( lightboxSources ),
+		};
+	}
 
 	// The parts of the body, printed in the order the block sets.
 	const parts = {
@@ -1099,7 +1122,7 @@ const ProductCard = ( {
 					>
 						<a
 							className="gslider-product-carousel-image-link"
-							href={ link }
+							href={ lightboxSources[ 0 ] || link }
 							onClick={ stay }
 							{ ...imageLinkProps }
 						>

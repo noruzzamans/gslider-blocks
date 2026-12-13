@@ -30,7 +30,8 @@
  * 25. A variable product's chooser comes before its "Select options" link, which gets the cart module's data but still opens the product page.
  * 26. "Buy now" is a checkout link that adds the product without JavaScript; hidden for a variable product until a variation is chosen; none for other buttons.
  * 27. A sale with a future end date gets a countdown under the price: the absolute end time, the end as text, and a timer hidden from screen readers; no end, a past end or no sale give none.
- * 22. The body parts print in the chosen order; a bad order is completed in the default order, and the default order is today's.
+ * 28. The body parts print in the chosen order; a bad order is completed in the default order, and the default order is today's.
+ * 29. With the lightbox on, the image links to its full size with the product and gallery images, reachable by keyboard; without an image or the option it keeps linking to the product.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
  */
@@ -177,6 +178,7 @@ class ProductCardBuilderTest {
 		$this->test_buy_now();
 		$this->test_countdown();
 		$this->test_element_order();
+		$this->test_image_lightbox();
 		fwrite( STDOUT, "\nAll ProductCardBuilder tests passed.\n" );
 	}
 
@@ -1072,7 +1074,7 @@ class ProductCardBuilderTest {
 	}
 
 	/**
-	 * Test 22: element order.
+	 * Test 28: element order.
 	 *
 	 * @return void
 	 */
@@ -1354,6 +1356,44 @@ class ProductCardBuilderTest {
 
 		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $endless, $on ), 'gslider-product-carousel-countdown' ), 'A sale without an end date has no countdown' );
 		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $full, $on ), 'gslider-product-carousel-countdown' ), 'A product not on sale has no countdown' );
+	}
+
+	/**
+	 * Test 29: image lightbox.
+	 *
+	 * @return void
+	 */
+	public function test_image_lightbox(): void {
+		$this->reset();
+		$product = gslider_wc_stub_add_product(
+			array(
+				'name'              => 'Linen & Shirt',
+				'image_id'          => 90,
+				'gallery_image_ids' => array( 91, 92, 91, 0 ),
+			)
+		);
+		$bare    = gslider_wc_stub_add_product( array( 'name' => 'No Photo' ) );
+		$link    = 'https://example.org/product/product-' . $product->get_id() . '/';
+
+		$this->assert_same(
+			array( 'https://example.org/wp-content/uploads/image-90-full.jpg', 'https://example.org/wp-content/uploads/image-91-full.jpg', 'https://example.org/wp-content/uploads/image-92-full.jpg' ),
+			ProductCardBuilder::lightbox_sources( $product ),
+			'The main image, then each gallery image once, full size'
+		);
+		$this->assert_same( array(), ProductCardBuilder::lightbox_sources( $bare ), 'A product without an image has no sources' );
+
+		$html = ProductCardBuilder::render_card( $product );
+		$this->assert_contains( '<a class="gslider-product-carousel-image-link" href="' . $link . '" tabindex="-1" aria-hidden="true">', $html, 'Without the option the image is the pointer-only product link' );
+
+		$html = ProductCardBuilder::render_card( $product, array( 'image_lightbox' => true ) );
+		$this->assert_contains( '<a class="gslider-product-carousel-image-link" href="https://example.org/wp-content/uploads/image-90-full.jpg" aria-haspopup="dialog" aria-label="View larger images of Linen &amp; Shirt" data-gslider-lightbox="', $html, 'With the option the image links to its full size, named, keyboard-reachable' );
+		$this->assert_contains( 'image-92-full.jpg&quot;]"', $html, 'The sources are an escaped JSON list' );
+		$this->assert_true( false === strpos( $html, 'tabindex="-1"' ), 'The lightbox link is not taken out of the tab order' );
+		$this->assert_contains( '<a class="gslider-product-carousel-name-link" href="' . $link . '">', $html, 'The name still links to the product' );
+
+		$html = ProductCardBuilder::render_card( $bare, array( 'image_lightbox' => true ) );
+		$this->assert_true( false === strpos( $html, 'data-gslider-lightbox' ), 'A product without an image keeps the product link' );
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $product, array( 'image_lightbox' => true, 'show_image' => false ) ), 'data-gslider-lightbox' ), 'A hidden image prints no lightbox' );
 	}
 }
 

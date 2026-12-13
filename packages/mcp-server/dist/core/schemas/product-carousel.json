@@ -26,7 +26,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 672,
+  "totalAttributes": 673,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -1744,6 +1744,10 @@
     "imageHoverZoom": {
       "type": "string",
       "default": "none"
+    },
+    "imageLightbox": {
+      "type": "boolean",
+      "default": false
     },
     "imageColorMode": {
       "type": "string",
