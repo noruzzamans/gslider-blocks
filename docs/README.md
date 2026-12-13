@@ -22,6 +22,7 @@ docs/
 │   ├── rest-api-schemas.md            # REST API endpoints & JSON response schemas
 │   ├── block-attributes.md            # Standardized spacing, typography & color schemas
 │   ├── post-carousel.md               # Post Carousel block: files, pipeline, presets, behaviour
+│   ├── product-carousel.md            # Product Carousel block: front-end events (more to come)
 │   └── php-hooks.md                   # WordPress actions & filters reference
 └── getting-started/                   # Onboarding & environment setup guides
     ├── quick-start.md                 # Plugin activation & first slider setup
@@ -63,6 +64,8 @@ Exhaustive technical references for APIs, schemas, and extension points.
   Standardized 8-key spacing pattern, 13-key typography pattern, 3-key color pattern, responsive object rules, and block-specific slide structures across all 5 blocks.
 - 📰 **[Post Carousel Block Reference](reference-guides/post-carousel.md)**
   File map, editor and frontend rendering pipeline, layout modes and presets, carousel and query rules, right-to-left behaviour, and the rules for changing the block.
+- 🛒 **[Product Carousel Block Reference](reference-guides/product-carousel.md)**
+  The WooCommerce product list events the carousel sends for analytics extensions. The full reference follows with the block's documentation.
 - 🪝 **[PHP Actions & Filters Reference](reference-guides/php-hooks.md)**
   Customization hooks for dynamic CSS delivery, custom post type REST exposure, Google Fonts privacy, and block pattern loaders.
 
