@@ -26,7 +26,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 627,
+  "totalAttributes": 628,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -1736,6 +1736,19 @@
         "Tablet": "below",
         "Mobile": "below"
       }
+    },
+    "cardElementOrder": {
+      "type": "array",
+      "default": [
+        "terms",
+        "name",
+        "description",
+        "rating",
+        "price",
+        "meta",
+        "stock",
+        "button"
+      ]
     },
     "productCardPaddingUnits": {
       "type": "object",

@@ -9,6 +9,7 @@ import {
 	boxShadowAttributes,
 } from '@Carousel/attributes/attributeSets';
 import BADGE_KEYS, { badgePrefix } from './badgeKeys';
+import { DEFAULT_PRODUCT_ELEMENT_ORDER } from '../content-order';
 
 /**
  * One more badge: per-device toggle, text, corner and colours. Its colours
@@ -95,6 +96,11 @@ const elementAttributes = {
 	/* Where the name, price and button sit: below, above, left of, right of
 	   or over the image. */
 	contentPosition: responsive( 'below' ),
+	/* Order of the parts of the card body (content-order.js). */
+	cardElementOrder: {
+		type: 'array',
+		default: [ ...DEFAULT_PRODUCT_ELEMENT_ORDER ],
+	},
 
 	/** Card */
 	...spacingAttributes( 'productCard', 'Padding' ),

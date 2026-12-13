@@ -161,6 +161,7 @@ require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductSchemaBuilder.php
 require_once ABSPATH . 'includes/Blocks/PostCarousel/PostCarouselRenderer.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductCarouselRenderer.php';
 
+use GSlider\Blocks\ProductCarousel\ProductCardBuilder;
 use GSlider\Blocks\ProductCarousel\ProductCarouselRenderer;
 
 /**
@@ -585,6 +586,7 @@ class ProductCarouselRendererTest {
 				'image_size'              => 'woocommerce_thumbnail',
 				'placeholder_id'          => 0,
 				'hover_image'             => 'none',
+				'element_order'           => ProductCardBuilder::ELEMENT_ORDER,
 				'name_tag'                => 'h3',
 				'name_limit_type'         => 'none',
 				'name_limit'              => 2,
@@ -653,6 +655,7 @@ class ProductCarouselRendererTest {
 		$this->assert_same( 'zoom', ProductCarouselRenderer::build_card_context( array( 'imageHoverEffect' => 'zoom' ) )['hover_image'], 'The hover effect reaches the cards' );
 		$parts = ProductCarouselRenderer::build_card_context( array( 'showProductBrand' => array( 'Desktop' => false, 'Tablet' => false, 'Mobile' => true ), 'brandLabel' => 'Maker:', 'skuLabel' => array( 'x' ) ) );
 		$this->assert_same( array( true, 'Maker:', false, '' ), array( $parts['show_brand'], $parts['brand_label'], $parts['show_sku'], $parts['sku_label'] ), 'Details: on for any device, custom labels, malformed labels empty' );
+		$this->assert_same( array( 'price', 'name', 'terms', 'description', 'rating', 'meta', 'stock', 'button' ), ProductCarouselRenderer::build_card_context( array( 'cardElementOrder' => array( 'price', 'name', 'price' ) ) )['element_order'], 'The card element order reaches the cards, completed' );
 		$this->assert_same( 'medium', ProductCarouselRenderer::build_card_context( array( 'productImageSize' => 'medium' ) )['image_size'], 'A registered image size reaches the cards' );
 		$this->assert_same( 'full', ProductCarouselRenderer::build_card_context( array( 'productImageSize' => 'full' ) )['image_size'], 'The full size is allowed' );
 		$this->assert_same( 'woocommerce_thumbnail', ProductCarouselRenderer::build_card_context( array( 'productImageSize' => 'huge' ) )['image_size'], 'An unregistered size falls back to the WooCommerce thumbnail' );

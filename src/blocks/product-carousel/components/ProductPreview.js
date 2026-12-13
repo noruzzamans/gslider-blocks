@@ -200,6 +200,7 @@ export const cardParts = ( attributes ) => ( {
 	descriptionLimit: attributes.productDescriptionLimit?.Desktop ?? 20,
 	showReadMore: !! attributes.showReadMore,
 	readMoreText: attributes.readMoreText || '',
+	elementOrder: attributes.cardElementOrder,
 	salePosition: BADGE_POSITIONS.includes( attributes.saleBadgePosition )
 		? attributes.saleBadgePosition
 		: 'top-left',

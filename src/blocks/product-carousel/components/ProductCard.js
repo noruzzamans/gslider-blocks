@@ -6,6 +6,10 @@ import { decodeEntities } from '@wordpress/html-entities';
 import { Fragment } from '@wordpress/element';
 import { descriptionText, cutDescription } from './productDescription';
 import { META_FIELDS } from './metaFields';
+import {
+	DEFAULT_PRODUCT_ELEMENT_ORDER,
+	normalizeElementOrder,
+} from '../content-order';
 
 /** Tags the product name may use, as ProductCardBuilder::NAME_TAGS. */
 const NAME_TAGS = [ 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div', 'span' ];
@@ -657,6 +661,7 @@ const AddToCartButton = ( { product, buttonText } ) => {
  * @param {number}  props.descriptionLimit     Most words or characters.
  * @param {boolean} props.showReadMore         Whether the "Read more" link shows.
  * @param {string}  props.readMoreText         Custom link text, or empty.
+ * @param {Array}   props.elementOrder         Order of the body parts (content-order.js).
  * @return {Element} Slide.
  */
 const ProductCard = ( {
@@ -699,6 +704,7 @@ const ProductCard = ( {
 	descriptionLimit = 20,
 	showReadMore = false,
 	readMoreText = '',
+	elementOrder = DEFAULT_PRODUCT_ELEMENT_ORDER,
 	lazyLoad = true,
 	slideClass = 'swiper-slide',
 } ) => {
@@ -749,6 +755,89 @@ const ProductCard = ( {
 	const imageLinkProps = showName
 		? { tabIndex: -1, 'aria-hidden': true }
 		: { 'aria-label': name };
+
+	// The parts of the body, printed in the order the block sets.
+	const parts = {
+		terms: (
+			<ProductTerms
+				product={ product }
+				showCategories={ showCategories }
+				showTags={ showTags }
+				categoryMax={ categoryMax }
+				tagMax={ tagMax }
+				linked={ termLinks }
+				onClick={ stay }
+			/>
+		),
+		name: showName && (
+			<NameTag
+				className={ `gslider-product-carousel-name${
+					nameLimitType === 'lines' ? ' is-clamped' : ''
+				}` }
+			>
+				<a
+					className="gslider-product-carousel-name-link"
+					href={ link }
+					onClick={ stay }
+				>
+					<NameText
+						name={ name }
+						type={ nameLimitType }
+						limit={ nameLimit }
+					/>
+				</a>
+			</NameTag>
+		),
+		description: showDescription && (
+			<ProductDescription
+				product={ product }
+				source={ descriptionSource }
+				limitType={ descriptionLimitType }
+				limit={ descriptionLimit }
+				showReadMore={ showReadMore }
+				readMoreText={ readMoreText }
+				link={ link }
+				name={ name }
+				onClick={ stay }
+			/>
+		),
+		rating: showRating && (
+			<ProductRating
+				product={ product }
+				showReviewCount={ showReviewCount }
+				showEmptyRating={ showEmptyRating }
+			/>
+		),
+		price:
+			showPrice && product.price_html ? (
+				<div className="gslider-product-carousel-price">
+					<span
+						className="price"
+						dangerouslySetInnerHTML={ {
+							__html: product.price_html,
+						} }
+					/>
+				</div>
+			) : null,
+		meta: (
+			<ProductMeta
+				product={ product }
+				shown={ metaShown }
+				labels={ metaLabels }
+				customField={ customField }
+			/>
+		),
+		stock: (
+			<ProductStock
+				product={ product }
+				showLabel={ showStock }
+				showBar={ showStockBar }
+			/>
+		),
+		button: showButton && (
+			<AddToCartButton product={ product } buttonText={ buttonText } />
+		),
+	};
 
 	return (
 		<div className={ slideClass }>
@@ -811,81 +900,9 @@ const ProductCard = ( {
 					</div>
 				) }
 				<div className="gslider-product-carousel-body">
-					<ProductTerms
-						product={ product }
-						showCategories={ showCategories }
-						showTags={ showTags }
-						categoryMax={ categoryMax }
-						tagMax={ tagMax }
-						linked={ termLinks }
-						onClick={ stay }
-					/>
-					{ showName && (
-						<NameTag
-							className={ `gslider-product-carousel-name${
-								nameLimitType === 'lines' ? ' is-clamped' : ''
-							}` }
-						>
-							<a
-								className="gslider-product-carousel-name-link"
-								href={ link }
-								onClick={ stay }
-							>
-								<NameText
-									name={ name }
-									type={ nameLimitType }
-									limit={ nameLimit }
-								/>
-							</a>
-						</NameTag>
-					) }
-					{ showDescription && (
-						<ProductDescription
-							product={ product }
-							source={ descriptionSource }
-							limitType={ descriptionLimitType }
-							limit={ descriptionLimit }
-							showReadMore={ showReadMore }
-							readMoreText={ readMoreText }
-							link={ link }
-							name={ name }
-							onClick={ stay }
-						/>
-					) }
-					{ showRating && (
-						<ProductRating
-							product={ product }
-							showReviewCount={ showReviewCount }
-							showEmptyRating={ showEmptyRating }
-						/>
-					) }
-					{ showPrice && product.price_html ? (
-						<div className="gslider-product-carousel-price">
-							<span
-								className="price"
-								dangerouslySetInnerHTML={ {
-									__html: product.price_html,
-								} }
-							/>
-						</div>
-					) : null }
-					<ProductMeta
-						product={ product }
-						shown={ metaShown }
-						labels={ metaLabels }
-						customField={ customField }
-					/>
-					<ProductStock
-						product={ product }
-						showLabel={ showStock }
-						showBar={ showStockBar }
-					/>
-					{ showButton && (
-						<AddToCartButton
-							product={ product }
-							buttonText={ buttonText }
-						/>
-					) }
+					{ normalizeElementOrder( elementOrder ).map( ( part ) => (
+						<Fragment key={ part }>{ parts[ part ] }</Fragment>
+					) ) }
 				</div>
 			</article>
 		</div>

@@ -1,4 +1,5 @@
 import { __ } from '@wordpress/i18n';
+import { DEFAULT_PRODUCT_ELEMENT_ORDER } from '../content-order';
 
 /**
  * The same value for Desktop, Tablet and Mobile.
@@ -72,6 +73,7 @@ export const classicCardStyles = {
 	equalHeight: true,
 	productTextAlign: allDevices( '' ),
 	contentPosition: allDevices( 'below' ),
+	cardElementOrder: [ ...DEFAULT_PRODUCT_ELEMENT_ORDER ],
 	productCardNormalBackgroundType: 'classic',
 	productCardNormalClassicColor: '#ffffff',
 	productCardHoverBackgroundType: 'classic',

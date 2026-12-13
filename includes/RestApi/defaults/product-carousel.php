@@ -750,6 +750,16 @@ return [
 		'Tablet' => 'below',
 		'Mobile' => 'below',
 	],
+	'cardElementOrder' => [
+		'terms',
+		'name',
+		'description',
+		'rating',
+		'price',
+		'meta',
+		'stock',
+		'button',
+	],
 	'productCardPaddingUnits' => [
 		'Desktop' => 'px',
 		'Tablet' => 'px',
