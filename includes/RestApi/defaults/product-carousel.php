@@ -793,6 +793,11 @@ return [
 		'Tablet' => 'below',
 		'Mobile' => 'below',
 	],
+	'actionsOverImage' => [
+		'Desktop' => false,
+		'Tablet' => false,
+		'Mobile' => false,
+	],
 	'cardElementOrder' => [
 		'terms',
 		'name',

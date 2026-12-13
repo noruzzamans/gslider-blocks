@@ -15,7 +15,8 @@
     "overlay",
     "horizontal-split",
     "product-hero",
-    "deal-countdown"
+    "deal-countdown",
+    "hover-actions"
   ],
   "allowedEffects": {
     "carouselEffect": [
@@ -27,7 +28,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 683,
+  "totalAttributes": 684,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -1840,6 +1841,14 @@
         "Desktop": "below",
         "Tablet": "below",
         "Mobile": "below"
+      }
+    },
+    "actionsOverImage": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
       }
     },
     "cardElementOrder": {

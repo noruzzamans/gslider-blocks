@@ -70,12 +70,15 @@ export const classicCardStyles = {
 	showOutOfStockBadge: allDevices( false ),
 	showProductDescription: allDevices( false ),
 	showSaleCountdown: allDevices( false ),
+	showQuickView: allDevices( false ),
 
 	/* Card */
 	equalHeight: true,
 	productTextAlign: allDevices( '' ),
 	contentPosition: allDevices( 'below' ),
+	actionsOverImage: allDevices( false ),
 	cardElementOrder: [ ...DEFAULT_PRODUCT_ELEMENT_ORDER ],
+	imageHoverEffect: 'none',
 	productCardNormalBackgroundType: 'classic',
 	productCardNormalClassicColor: '#ffffff',
 	productCardHoverBackgroundType: 'classic',

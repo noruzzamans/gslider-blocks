@@ -19,6 +19,9 @@ import presetProductHero, {
 import presetDealCountdown, {
 	dealCountdownStyles,
 } from './presets/presetDealCountdown';
+import presetHoverActions, {
+	hoverActionsStyles,
+} from './presets/presetHoverActions';
 
 /** Preset a new block starts with. */
 export const DEFAULT_PRESET = 'classic-card';
@@ -39,6 +42,7 @@ export const presetStyles = {
 	'horizontal-split': horizontalSplitStyles,
 	'product-hero': productHeroStyles,
 	'deal-countdown': dealCountdownStyles,
+	'hover-actions': hoverActionsStyles,
 };
 
 /**
@@ -55,4 +59,5 @@ export const PRODUCT_CAROUSEL_PRESETS = [
 	presetHorizontalSplit,
 	presetProductHero,
 	presetDealCountdown,
+	presetHoverActions,
 ];

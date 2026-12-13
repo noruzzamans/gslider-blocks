@@ -1345,3 +1345,22 @@ $pagination: ".swiper-pagination-product-carousel";
 		min-height: 24px;
 	}
 }
+
+/*
+ * Buttons over the image (buildContentPositionStyles): they show on hover
+ * and keyboard focus. Touch screens have no hover, so they always show
+ * there; with reduced motion they appear without fading.
+ */
+@media (hover: none) {
+
+	#{$wrapper} .gslider-product-carousel-actions {
+		opacity: 1 !important;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	#{$wrapper} .gslider-product-carousel-actions {
+		transition: none !important;
+	}
+}
