@@ -48,7 +48,17 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
          *
          * @var string[]
          */
-        public const SOURCES = array( 'latest', 'featured', 'on_sale', 'best_selling', 'top_rated', 'related', 'upsells', 'cross_sells', 'category', 'tag', 'brand', 'taxonomy', 'picked', 'recently_viewed' );
+        public const SOURCES = array( 'latest', 'featured', 'on_sale', 'best_selling', 'top_rated', 'related', 'upsells', 'cross_sells', 'category', 'tag', 'brand', 'taxonomy', 'picked', 'recently_viewed', 'in_cart' );
+
+        /**
+         * Sources the visitor's browser fills in after the page loads: the
+         * page renders their fallback source, or no product.
+         *
+         * @since 1.2.4
+         *
+         * @var string[]
+         */
+        public const CLIENT_SOURCES = array( 'recently_viewed', 'in_cart' );
 
         /**
          * Product taxonomies with their own controls, never offered as another
@@ -180,9 +190,9 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
         public static function resolve_product_source( array $options, int $current_post_id ): array {
             $source = (string) ( $options['source'] ?? '' );
 
-            // The visitor's browser fills recently viewed products in; the page renders the fallback, or nothing.
-            if ( 'recently_viewed' === $source ) {
-                $options['recently_viewed'] = true;
+            // The visitor's browser fills these in; the page renders the fallback, or nothing.
+            if ( in_array( $source, self::CLIENT_SOURCES, true ) ) {
+                $options['client_source'] = $source;
                 $fallback                   = (string) ( $options['related_fallback'] ?? 'none' );
                 if ( 'none' !== $fallback && in_array( $fallback, self::RELATED_FALLBACKS, true ) ) {
                     $options['source'] = $fallback;

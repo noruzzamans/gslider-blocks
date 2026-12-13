@@ -166,6 +166,7 @@ require_once ABSPATH . 'includes/Interfaces/Registrable.php';
 require_once ABSPATH . 'includes/Traits/SingletonTrait.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductQuickView.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/RecentlyViewed.php';
+require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductCardsRoute.php';
 
 if ( ! function_exists( 'wp_hash' ) ) {
 	/**
@@ -666,10 +667,10 @@ class ProductCarouselRendererTest {
 
 		// Recently viewed (#1087): an empty, hidden carousel the browser fills, or the fallback.
 		$recent = ProductCarouselRenderer::render( array( 'productSource' => 'recently_viewed', 'productsPerPage' => array( 'Desktop' => 4 ) ) );
-		$this->assert_contains( 'data-recently-viewed="', $recent, 'The carousel carries what the browser needs' );
+		$this->assert_contains( 'data-client-products="', $recent, 'The carousel carries what the browser needs' );
 		$this->assert_contains( ' hidden>', $recent, 'With no fallback it is hidden until it is filled' );
 		$this->assert_not_contains( 'gslider-product-carousel-card', $recent, 'No product is rendered for the visitor on the server' );
-		preg_match( '/data-recently-viewed="([^"]*)"/', $recent, $m );
+		preg_match( '/data-client-products="([^"]*)"/', $recent, $m );
 		$data = json_decode( html_entity_decode( $m[1] ?? '', ENT_QUOTES ), true );
 		$this->assert_same( 'http://example.org/wp-json/gslider/v1/product-cards', $data['url'] ?? '', 'The browser asks the cards route' );
 		$this->assert_same( 4, $data['limit'] ?? 0, 'Up to the block\'s number of products' );
@@ -678,7 +679,16 @@ class ProductCarouselRendererTest {
 		$fallback = ProductCarouselRenderer::render( array( 'productSource' => 'recently_viewed', 'relatedFallback' => 'latest' ) );
 		$this->assert_contains( 'gslider-product-carousel-card', $fallback, 'The fallback source renders on the server' );
 		$this->assert_not_contains( ' hidden>', $fallback, 'With fallback products it shows at once' );
-		$this->assert_contains( 'data-recently-viewed="', $fallback, 'And the browser can still fill it' );
+		$this->assert_contains( 'data-client-products="', $fallback, 'And the browser can still fill it' );
+		$this->assert_same( 'recently_viewed', $data['source'] ?? '', 'The browser knows the source' );
+
+		// In the cart (#1123): the same empty carousel, with the Store API cart address.
+		$cart = ProductCarouselRenderer::render( array( 'productSource' => 'in_cart' ) );
+		preg_match( '/data-client-products="([^"]*)"/', $cart, $m );
+		$data = json_decode( html_entity_decode( $m[1] ?? '', ENT_QUOTES ), true );
+		$this->assert_same( 'in_cart', $data['source'] ?? '', 'The in-the-cart source is filled by the browser' );
+		$this->assert_same( 'http://example.org/wp-json/wc/store/v1/cart', $data['cart'] ?? '', 'It reads the Store API cart' );
+		$this->assert_contains( ' hidden>', $cart, 'An empty cart shows nothing until it is read' );
 
 		// Accessibility (#1116): the region name, the arrow names and no title on image links.
 		$this->assert_same( 'On sale products', ProductCarouselRenderer::region_label( array( 'productSource' => 'on_sale' ) ), 'The region is named by the source' );

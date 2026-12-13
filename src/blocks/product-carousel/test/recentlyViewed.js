@@ -10,7 +10,7 @@ import {
 const setUp = ( { fallback = false } = {} ) => {
 	document.body.innerHTML = `<div class="gslider-product-carousel-wrapper" ${
 		fallback ? '' : 'hidden'
-	} data-recently-viewed='${ JSON.stringify( {
+	} data-client-products='${ JSON.stringify( {
 		url: 'https://shop.test/wp-json/gslider/v1/product-cards',
 		settings: '{"limit":4}',
 		signature: 'sig',

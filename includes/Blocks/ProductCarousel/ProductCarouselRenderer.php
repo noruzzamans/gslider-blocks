@@ -143,8 +143,9 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
                 }
             }
 
-            // Recently viewed: an empty carousel, or the fallback, that the visitor's browser fills in.
-            $recent  = ! empty( $query_options['recently_viewed'] );
+            // Recently viewed and in the cart: an empty carousel, or the fallback, that the visitor's browser fills in.
+            $client  = (string) ( $query_options['client_source'] ?? '' );
+            $recent  = '' !== $client;
             $context = self::build_render_context( $attributes, $recent ? max( count( $slides ), (int) $query_options['count'] ) : count( $slides ) );
 
             if ( empty( $slides ) && ! $recent ) {
@@ -153,7 +154,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             if ( $recent ) {
                 // The cards change per visitor, so no thumbnail strip and no product list for search engines.
                 $context['show_thumb_strip'] = false;
-                if ( RequestContext::is_frontend_request() ) {
+                if ( RecentlyViewed::SOURCE === $client && RequestContext::is_frontend_request() ) {
                     RecentlyViewed::mark_in_use();
                 }
             }
@@ -172,7 +173,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $wrapper  = WrapperBuilder::build( $context, $settings, self::WRAPPER_CLASS, array( 'woocommerce', 'is-preset-' . $context['preset_style'] ), $layout );
             if ( $recent ) {
                 $page_id  = self::current_post_id( $block );
-                $wrapper .= self::recently_viewed_attributes( $attributes, $card_settings, $query_options, $page_id > 0 && 'product' === get_post_type( $page_id ) ? $page_id : 0, empty( $slides ) );
+                $wrapper .= self::client_products_attributes( $client, $attributes, $card_settings, $query_options, $page_id > 0 && 'product' === get_post_type( $page_id ) ? $page_id : 0, empty( $slides ) );
             }
 
             // The marquee never stops on a product, so it has no arrows or pagination.
@@ -208,13 +209,14 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
         }
 
         /**
-         * The wrapper attributes of a recently viewed carousel: where the
-         * browser asks for the cards, the signed card settings, how many to
-         * show and the product of the page, which never shows. With no
-         * fallback products the carousel stays hidden until it is filled.
+         * The wrapper attributes of a carousel the browser fills in: its
+         * source, where it asks for the cards, the signed card settings, how
+         * many to show and the product of the page, which never shows. With
+         * no fallback products the carousel stays hidden until it is filled.
          *
          * @since 1.2.4
          *
+         * @param string $source       `recently_viewed` or `in_cart`.
          * @param array $attributes    Block attributes.
          * @param array $card_settings Card options before the badges load.
          * @param array $query_options Resolved query options.
@@ -222,16 +224,18 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
          * @param bool  $empty         Whether no fallback product printed.
          * @return string Escaped attributes, each with a leading space.
          */
-        private static function recently_viewed_attributes( array $attributes, array $card_settings, array $query_options, int $current_id, bool $empty ): string {
-            $signed = RecentlyViewed::sign( $card_settings, (string) ( $attributes['cardSource'] ?? '' ), (int) $query_options['count'], ! empty( $query_options['hide_out_of_stock'] ) );
+        private static function client_products_attributes( string $source, array $attributes, array $card_settings, array $query_options, int $current_id, bool $empty ): string {
+            $signed = ProductCardsRoute::sign( $card_settings, (string) ( $attributes['cardSource'] ?? '' ), (int) $query_options['count'], ! empty( $query_options['hide_out_of_stock'] ) );
             $data   = array(
-                'url'       => rest_url( ProductQuickView::ROUTE_NAMESPACE . '/' . RecentlyViewed::ROUTE_BASE ),
+                'source'    => $source,
+                'url'       => rest_url( ProductQuickView::ROUTE_NAMESPACE . '/' . ProductCardsRoute::ROUTE_BASE ),
+                'cart'      => rest_url( 'wc/store/v1/cart' ),
                 'settings'  => $signed['settings'],
                 'signature' => $signed['signature'],
                 'limit'     => (int) $query_options['count'],
                 'exclude'   => $current_id,
             );
-            return ' data-recently-viewed="' . esc_attr( (string) wp_json_encode( $data ) ) . '"' . ( $empty ? ' hidden' : '' );
+            return ' data-client-products="' . esc_attr( (string) wp_json_encode( $data ) ) . '"' . ( $empty ? ' hidden' : '' );
         }
 
         /**

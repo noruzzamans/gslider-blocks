@@ -46,6 +46,7 @@ const PRODUCT_SOURCE_OPTIONS = [
 		value: 'recently_viewed',
 		label: __( 'Recently Viewed', 'gslider-blocks' ),
 	},
+	{ value: 'in_cart', label: __( 'In the Cart', 'gslider-blocks' ) },
 ];
 
 const PRODUCT_ORDER_BY_OPTIONS = [
@@ -188,6 +189,10 @@ const SOURCE_HELP = {
 	),
 	picked: __(
 		'The products you pick, in the order you pick them.',
+		'gslider-blocks'
+	),
+	in_cart: __(
+		'The products in each visitor’s cart, in cart order; a chosen variation shows as its product. The browser reads the cart after the page loads and follows it as it changes, so cached pages keep working.',
 		'gslider-blocks'
 	),
 	recently_viewed: __(
@@ -601,8 +606,10 @@ const ProductsPanel = ( {
 	const isSetOrder =
 		source === 'upsells' ||
 		source === 'cross_sells' ||
-		source === 'recently_viewed';
-	const isRecent = source === 'recently_viewed';
+		source === 'recently_viewed' ||
+		source === 'in_cart';
+	// Sources each visitor's browser fills in.
+	const isRecent = source === 'recently_viewed' || source === 'in_cart';
 
 	return (
 		<PanelBody
@@ -696,7 +703,11 @@ const ProductsPanel = ( {
 
 			{ isRecent && (
 				<SelectControls
-					label={ __( 'With No History, Show', 'gslider-blocks' ) }
+					label={
+						source === 'in_cart'
+							? __( 'With an Empty Cart, Show', 'gslider-blocks' )
+							: __( 'With No History, Show', 'gslider-blocks' )
+					}
 					options={ RELATED_FALLBACK_OPTIONS }
 					value={ relatedFallback }
 					onChange={ ( value ) =>
@@ -707,7 +718,7 @@ const ProductsPanel = ( {
 			{ isRecent && (
 				<p className="components-base-control__help">
 					{ __(
-						'What a visitor who has not viewed a product yet sees. With nothing, the block does not show for them.',
+						'What a visitor who has not viewed a product yet, or whose cart is empty, sees. With nothing, the block does not show for them.',
 						'gslider-blocks'
 					) }
 				</p>

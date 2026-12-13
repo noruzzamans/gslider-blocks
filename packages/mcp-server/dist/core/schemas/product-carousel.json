@@ -198,7 +198,8 @@
       "brand",
       "taxonomy",
       "picked",
-      "recently_viewed"
+      "recently_viewed",
+      "in_cart"
     ],
     "productTextAlign": [
       "left",

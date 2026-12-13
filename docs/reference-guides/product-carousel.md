@@ -99,23 +99,35 @@ Product cards carry links and buttons in every slide, so the block meets these r
 
 **Back to Product Collection:** the transform uses the collection WooCommerce registers for the source, with its product template, then the count, order, terms, picked products, stock rule and columns.
 
-## Recently viewed
+## Recently viewed and In the cart
 
-The **Recently Viewed** source shows each visitor the products they viewed in this browser, most recent first. The product of the page never shows. Nothing about the visitor reaches the server's page, and the block sets no cookie, so cached pages keep working.
+Two sources are filled in by the visitor's browser after the page loads. Nothing about the visitor is rendered on the server and the block sets no cookie, so cached pages keep working.
 
-**Remembering:** on a product page, a few lines of inline script put the product first in `localStorage` (`gslider_recently_viewed`, up to 30 IDs). This runs only once a carousel with this source has been shown on the site: rendering one sets the option `gslider_recently_viewed_in_use`.
+- **Recently Viewed:** the products the visitor viewed in this browser, most recent first, never the product of the page.
+  - On a product page, a few lines of inline script put the product first in `localStorage` (`gslider_recently_viewed`, up to 30 IDs).
+  - This runs only once a carousel with this source has been shown on the site; rendering one sets the option `gslider_recently_viewed_in_use`.
+- **In the Cart:** the products in the visitor's cart, in cart order; a chosen variation shows as its product.
+  - The browser reads `GET /wp-json/wc/store/v1/cart` with the cart session cookie.
+  - The carousel follows the cart. On `wc-blocks_added_to_cart`, `wc-blocks_removed_from_cart` and the classic cart's jQuery events, it is built again from the page's copy, so no old Swiper or listener stays behind.
 
-**The page:** the server renders the carousel with the fallback source (**With No History, Show**). With no fallback, it renders an empty carousel that stays hidden. Either way, the wrapper carries `data-recently-viewed` with:
-- the cards route;
+### The page
+
+The server renders the carousel with the fallback source (**With No History, Show** or **With an Empty Cart, Show**). With no fallback, it renders an empty carousel that stays hidden.
+
+Either way the wrapper carries `data-client-products`, with:
+- the source;
+- the cards route and the Store API cart address;
 - the block's card settings, signed with `wp_hash()`;
 - the number of products;
 - the product of the page.
 
-There is no thumbnail strip and no ItemList schema for this source.
+Neither source prints a thumbnail strip or ItemList schema.
 
-**Filling it:**
-1. The block's script sends the remembered IDs with the signed settings to `POST /wp-json/gslider/v1/product-cards`, without cookies.
-2. The route refuses settings it did not sign. It renders the same cards as the server (or the theme's card), in the order of the IDs, up to the number of products. It returns only products anyone may see; sold-out products are left out when the block hides them.
-3. The script puts the cards in, shows the carousel and starts it.
+### Filling it
 
-**Without a history, or when the request fails:** the fallback stays, or the block stays hidden.
+The block's script sends the product IDs with the signed settings to `POST /wp-json/gslider/v1/product-cards`, without cookies. The route (`ProductCardsRoute`):
+- refuses settings it did not sign;
+- renders the same cards as the server (or the theme's card), in the order of the IDs, up to the number of products;
+- returns only products anyone may see; sold-out products are left out when the block hides them.
+
+The script then puts the cards in, shows the carousel and starts it. Without products, or when a request fails, the fallback stays, or the block stays hidden.

@@ -30,6 +30,7 @@ use GSlider\Admin\SvgUploadScanner;
 use GSlider\Blocks\Testimonial\RatingLabel;
 use GSlider\Blocks\ProductCarousel\ProductQuickView;
 use GSlider\Blocks\ProductCarousel\RecentlyViewed;
+use GSlider\Blocks\ProductCarousel\ProductCardsRoute;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -73,6 +74,7 @@ if ( ! class_exists( Plugin::class, false ) ) {
 			RatingLabel::class,
 			ProductQuickView::class,
 			RecentlyViewed::class,
+			ProductCardsRoute::class,
 		];
 
 		/**
