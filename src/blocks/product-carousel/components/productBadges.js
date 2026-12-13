@@ -83,6 +83,8 @@ const readNumber = ( raw, fallback, min, max ) => {
  */
 const plainText = ( text ) =>
 	String( text || '' )
+		// As wp_strip_all_tags(): script and style content goes too.
+		.replace( /<(script|style)[^>]*?>[\s\S]*?<\/\1>/gi, '' )
 		.replace( /<[^>]*>/g, '' )
 		.trim();
 
