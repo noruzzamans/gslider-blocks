@@ -417,6 +417,10 @@ export default function Edit( {
 		activeCarouselMode !== 'marquee' &&
 		! isMobileOnlyDesktop;
 
+	// The editor shows the link whenever it is on; the front end needs a URL
+	// to link to, which every post type with an archive (and posts) has.
+	const showsViewAll = Boolean( attributes.showViewAll );
+
 	// A selected carousel holds still while its settings change. Its
 	// play/pause button plays or pauses the preview until the selection
 	// changes ('play' or 'pause'; null follows the selection).
@@ -456,6 +460,8 @@ export default function Edit( {
 				  }`
 				: ''
 		}${ hasThumbStrip ? ' has-thumb-strip' : '' }${
+			showsViewAll ? ' has-view-all' : ''
+		}${
 			hasThumbStrip && attributes.thumbStripSize === 'fill'
 				? ' is-thumbs-fill'
 				: ''
@@ -2647,6 +2653,38 @@ export default function Edit( {
 							'gslider-blocks'
 						) }
 					></div>
+				) }
+
+				{ showsViewAll && (
+					<div
+						className={ `gslider-post-carousel-view-all is-align-${
+							[ 'left', 'right' ].includes(
+								attributes.viewAllAlign
+							)
+								? attributes.viewAllAlign
+								: 'center'
+						}` }
+					>
+						<a
+							className="gslider-post-carousel-view-all-link"
+							href={ attributes.viewAllUrl || '#' }
+							onClick={ ( event ) => event.preventDefault() }
+						>
+							<span>
+								{ attributes.viewAllText?.trim() ||
+									__( 'View all posts', 'gslider-blocks' ) }
+							</span>
+							<svg
+								viewBox="0 0 24 24"
+								width="16"
+								height="16"
+								aria-hidden="true"
+								focusable="false"
+							>
+								<path d="M13.3 5.3 12 6.6l4.4 4.4H4v2h12.4L12 17.4l1.3 1.3L20 12z" />
+							</svg>
+						</a>
+					</div>
 				) }
 			</div>
 			<style>{ blockStyle }</style>

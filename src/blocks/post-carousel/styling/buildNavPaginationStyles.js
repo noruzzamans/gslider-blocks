@@ -507,11 +507,12 @@ export const buildPaginationStyles = ( attributes, device ) => {
 						scopeToDevice(
 							target,
 							`.${ blockId }.gslider-post-carousel-wrapper.has-pagination {
-                                margin-bottom: ${
+                                --gslider-pagination-room: ${
 									paginationOutsideOffset[ target ]
 										? `${ paginationOutsideOffset[ target ] }${ paginationOutsideOffsetUnits[ target ] }`
 										: '30px'
 								};
+                                margin-bottom: calc(var(--gslider-pagination-room) + var(--gslider-view-all-room, 0px));
                             }`
 						)
 					)

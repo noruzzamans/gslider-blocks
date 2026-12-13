@@ -232,6 +232,13 @@ The option list is `POST_CAROUSEL_EFFECT_OPTIONS` in `src/constants/index.js`. T
 - **Height:** with `carouselVerticalHeight` empty, `fitColumns.js` measures every slide at its natural height and sizes the container for `slidesPerView` of the tallest, so no card is cut. A height set per device reaches the stylesheet as `--gslider-vertical-height`; a stacked image then shrinks to fit (down to 64px), and the height is raised only when the text of the cards would not fit. The height is fitted again on resize and after web fonts load.
 - **Controls:** the arrows turn to point up and down. With the `center` arrow position, the previous arrow sits above the slides and the next arrow below them, both centred across the carousel, so a tall carousel never pushes them out of view; `outside` keeps room above and below the slides (`navigationArrowPositionOutsidePadding`) instead of at the sides, and the image-centre offset of `arrowPosition.js` does not apply. Bullets stay in a row under the slides, dynamic bullets are off, and the progress bar stays horizontal (`progressbarOpposite`), so the pagination settings mean the same as in a horizontal carousel. With keyboard navigation on, the up and down keys move the carousel.
 
+
+### 4.4 View all link
+
+`showViewAll` (false) adds a link under the carousel to the rest of the posts, so the block can show a few posts and still lead to all of them. `viewAllText` (empty shows "View all posts"), `viewAllUrl`, `viewAllAlign` (`left` | `center` | `right`), `viewAllColor` and `viewAllColorHover` (empty inherits the theme's text colour).
+
+- **Destination** (`PostCarouselRenderer::resolve_view_all_url()`): the set URL; otherwise, for posts filtered by exactly one included category or one included tag (not hand-picked or related posts), that archive; otherwise `get_post_type_archive_link()`, which for posts is the posts page. A post type without an archive and no URL renders no link on the front end; the editor always shows it.
+- **Placement:** the link is absolutely placed under the wrapper, below outside pagination, and the wrapper keeps room for it in its bottom margin (`--gslider-view-all-room`, 48px). Outside pagination sets `--gslider-pagination-room`, so the link sits under the bullets and the carousel's own height, its outside arrows and its bullets do not move. The wrapper gets `has-view-all`.
 ---
 
 ## 5. Query

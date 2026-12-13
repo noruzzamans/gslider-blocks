@@ -2377,6 +2377,12 @@ return [
 	'readMoreButtonIconBoxShadowCssValue' => '',
 	'readMoreButtonIconBoxShadowHoverValues' => [],
 	'readMoreButtonIconBoxShadowHoverCssValue' => '',
+	'showViewAll' => false,
+	'viewAllText' => '',
+	'viewAllUrl' => '',
+	'viewAllAlign' => 'center',
+	'viewAllColor' => '',
+	'viewAllColorHover' => '',
 	'globalMarginUnits' => [
 		'Desktop' => 'px',
 		'Tablet' => 'px',

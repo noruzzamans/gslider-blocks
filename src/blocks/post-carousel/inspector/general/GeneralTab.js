@@ -11,6 +11,7 @@ import CarouselSettingsPanel from './CarouselSettingsPanel';
 import ReadMoreSettingsPanel from './ReadMoreSettingsPanel';
 import NavigationSettingsPanel from './NavigationSettingsPanel';
 import PaginationSettingsPanel from './PaginationSettingsPanel';
+import ViewAllPanel from './ViewAllPanel';
 import PerformanceSeoPanel from './PerformanceSeoPanel';
 import { syncAllDevices } from '../deviceIndependent';
 
@@ -145,6 +146,13 @@ const GeneralTab = ( {
 					onToggle={ () => onTogglePanel( 'pagination' ) }
 				/>
 			) }
+
+			<ViewAllPanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				isOpen={ openPanel === 'view-all' }
+				onToggle={ () => onTogglePanel( 'view-all' ) }
+			/>
 
 			<AnimationControl
 				attributes={ attributes }

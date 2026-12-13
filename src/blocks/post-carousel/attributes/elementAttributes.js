@@ -3789,6 +3789,33 @@ const elementAttributes = {
 		default: '',
 	},
 	/** End Read More Button Icon Box Shadow */
+
+	/** Start View All Link */
+	showViewAll: {
+		type: 'boolean',
+		default: false,
+	},
+	viewAllText: {
+		type: 'string',
+		default: '',
+	},
+	viewAllUrl: {
+		type: 'string',
+		default: '',
+	},
+	viewAllAlign: {
+		type: 'string',
+		default: 'center',
+	},
+	viewAllColor: {
+		type: 'string',
+		default: '',
+	},
+	viewAllColorHover: {
+		type: 'string',
+		default: '',
+	},
+	/** End View All Link */
 };
 
 export default elementAttributes;

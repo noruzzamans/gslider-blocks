@@ -31,7 +31,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 972,
+  "totalAttributes": 978,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WP_Query",
@@ -303,6 +303,11 @@
       "flex-start",
       "center",
       "flex-end"
+    ],
+    "viewAllAlign": [
+      "left",
+      "center",
+      "right"
     ]
   },
   "attributes": {
@@ -5246,6 +5251,30 @@
       "default": []
     },
     "readMoreButtonIconBoxShadowHoverCssValue": {
+      "type": "string",
+      "default": ""
+    },
+    "showViewAll": {
+      "type": "boolean",
+      "default": false
+    },
+    "viewAllText": {
+      "type": "string",
+      "default": ""
+    },
+    "viewAllUrl": {
+      "type": "string",
+      "default": ""
+    },
+    "viewAllAlign": {
+      "type": "string",
+      "default": "center"
+    },
+    "viewAllColor": {
+      "type": "string",
+      "default": ""
+    },
+    "viewAllColorHover": {
       "type": "string",
       "default": ""
     },

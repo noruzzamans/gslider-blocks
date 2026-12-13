@@ -412,6 +412,22 @@ if ( ! function_exists( 'get_tag_link' ) ) {
 	}
 }
 
+if ( ! function_exists( 'get_post_type_archive_link' ) ) {
+	/**
+	 * Stub for WordPress get_post_type_archive_link(): posts link to the
+	 * posts page, a type without an archive returns false.
+	 *
+	 * @param string $post_type Post type.
+	 * @return string|false Archive URL or false.
+	 */
+	function get_post_type_archive_link( $post_type ) {
+		if ( 'post' === $post_type ) {
+			return 'https://example.org/blog/';
+		}
+		return 'product' === $post_type ? 'https://example.org/products/' : false;
+	}
+}
+
 if ( ! function_exists( 'has_excerpt' ) ) {
 	/**
 	 * Stub for WordPress has_excerpt().
@@ -863,6 +879,7 @@ use GSlider\Blocks\PostCarousel\NavigationBuilder;
 use GSlider\Blocks\PostCarousel\NewsroomBuilder;
 use GSlider\Blocks\PostCarousel\PostCarouselRenderer;
 use GSlider\Blocks\PostCarousel\SchemaBuilder;
+use GSlider\Query\PostQueryBuilder;
 
 /**
  * Test class for GSlider\Blocks\PostCarousel\PostCarouselRenderer and companion builders.
@@ -907,6 +924,54 @@ class PostCarouselRendererTest {
 	 *
 	 * @return void
 	 */
+	/**
+	 * The optional "View all posts" link and where it points.
+	 *
+	 * @return void
+	 */
+	public function test_view_all_link(): void {
+		$this->reset_state();
+		$html = PostCarouselRenderer::render( array() );
+		$this->assert_true( false === strpos( $html, 'gslider-post-carousel-view-all' ), 'The link is off by default' );
+		$this->assert_true( false === strpos( $html, 'has-view-all' ), 'No has-view-all class by default' );
+
+		$this->reset_state();
+		$html = PostCarouselRenderer::render( array( 'showViewAll' => true ) );
+		$this->assert_true( false !== strpos( $html, 'has-view-all' ), 'The wrapper gets has-view-all' );
+		$this->assert_true( false !== strpos( $html, 'href="https://example.org/blog/"' ), 'Without filters the link goes to the posts page' );
+		$this->assert_true( false !== strpos( $html, '<span>View all posts</span>' ), 'The default text is "View all posts"' );
+		$this->assert_true( false !== strpos( $html, 'is-align-center' ), 'The link is centred by default' );
+		$this->assert_true( strpos( $html, 'gslider-post-carousel-view-all' ) > strrpos( $html, 'swiper-wrapper' ), 'The link comes after the slides' );
+
+		$this->reset_state();
+		$html = PostCarouselRenderer::render(
+			array(
+				'showViewAll'  => true,
+				'viewAllText'  => 'More <b>stories</b>',
+				'viewAllUrl'   => 'https://example.org/news/',
+				'viewAllAlign' => 'right',
+				'categories'   => array( 10 ),
+			)
+		);
+		$this->assert_true( false !== strpos( $html, 'href="https://example.org/news/"' ), 'A set URL wins over the category' );
+		$this->assert_true( false !== strpos( $html, '<span>More stories</span>' ), 'The text is plain' );
+		$this->assert_true( false !== strpos( $html, 'is-align-right' ), 'The alignment is applied' );
+
+		$cases = array(
+			'one category'      => array( array( 'categories' => array( 10 ) ), 'https://example.org/category/cat-10/' ),
+			'one tag'           => array( array( 'tags' => array( 30 ) ), 'https://example.org/tag/tag-30/' ),
+			'two categories'    => array( array( 'categories' => array( 10, 20 ) ), 'https://example.org/blog/' ),
+			'excluded category' => array( array( 'categories' => array( 10 ), 'categoryFilterType' => 'exclude' ), 'https://example.org/blog/' ),
+			'category and tag'  => array( array( 'categories' => array( 10 ), 'tags' => array( 30 ) ), 'https://example.org/blog/' ),
+			'hand-picked'       => array( array( 'categories' => array( 10 ), 'includePosts' => '101,102' ), 'https://example.org/blog/' ),
+		);
+		foreach ( $cases as $label => $case ) {
+			$this->assert_same( $case[1], PostCarouselRenderer::resolve_view_all_url( array( 'showViewAll' => true ) + $case[0], PostQueryBuilder::parse_query_options( $case[0] ) ), "View all URL with {$label}" );
+		}
+		$this->assert_same( 'https://example.org/products/', PostCarouselRenderer::resolve_view_all_url( array(), array( 'post_type' => 'product' ) ), 'A custom post type links to its archive' );
+		$this->assert_same( '', PostCarouselRenderer::resolve_view_all_url( array(), array( 'post_type' => 'note' ) ), 'A post type without an archive has no link' );
+	}
+
 	private function reset_state(): void {
 		global $wp_options;
 		$wp_options = array();
@@ -990,6 +1055,7 @@ class PostCarouselRendererTest {
 		$this->test_overlay_grid_page_shapes();
 		$this->test_thumb_strip();
 		$this->test_vertical_direction();
+		$this->test_view_all_link();
 
 		echo "\nAll PostCarouselRenderer unit tests passed successfully!\n";
 	}

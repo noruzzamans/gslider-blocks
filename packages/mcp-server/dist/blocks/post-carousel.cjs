@@ -5472,8 +5472,34 @@ var elementAttributes = {
   readMoreButtonIconBoxShadowHoverCssValue: {
     type: "string",
     default: ""
-  }
+  },
   /** End Read More Button Icon Box Shadow */
+  /** Start View All Link */
+  showViewAll: {
+    type: "boolean",
+    default: false
+  },
+  viewAllText: {
+    type: "string",
+    default: ""
+  },
+  viewAllUrl: {
+    type: "string",
+    default: ""
+  },
+  viewAllAlign: {
+    type: "string",
+    default: "center"
+  },
+  viewAllColor: {
+    type: "string",
+    default: ""
+  },
+  viewAllColorHover: {
+    type: "string",
+    default: ""
+  }
+  /** End View All Link */
 };
 var elementAttributes_default = elementAttributes;
 
@@ -7133,7 +7159,8 @@ var buildPaginationStyles = (attributes2, device) => {
     (target) => scopeToDevice(
       target,
       `.${blockId}.gslider-post-carousel-wrapper.has-pagination {
-                                margin-bottom: ${paginationOutsideOffset[target] ? `${paginationOutsideOffset[target]}${paginationOutsideOffsetUnits[target]}` : "30px"};
+                                --gslider-pagination-room: ${paginationOutsideOffset[target] ? `${paginationOutsideOffset[target]}${paginationOutsideOffsetUnits[target]}` : "30px"};
+                                margin-bottom: calc(var(--gslider-pagination-room) + var(--gslider-view-all-room, 0px));
                             }`
     )
   ).join("") : "";
@@ -7890,6 +7917,7 @@ var buildResponsiveBreakpoint = (attributes2, device, maxWidth) => `
         ${buildReadMoreStyles(attributes2, device)}
     }
 `;
+var buildViewAllStyles = ({ blockId, viewAllColor, viewAllColorHover }) => `${viewAllColor ? `.${blockId} .gslider-post-carousel-view-all-link { color: ${viewAllColor}; }` : ""}${viewAllColorHover ? `.${blockId} .gslider-post-carousel-view-all-link:hover, .${blockId} .gslider-post-carousel-view-all-link:focus-visible { color: ${viewAllColorHover}; }` : ""}`;
 var generatePostCarouselStyle = (attributes2) => {
   const postCarouselCSS = `
         ${buildGlobalDesktop(attributes2)}
@@ -7918,6 +7946,7 @@ var generatePostCarouselStyle = (attributes2) => {
         ${buildAuthorNameStyles(attributes2, "Desktop")}
         ${buildPostDateStyles(attributes2, "Desktop")}
         ${buildReadMoreStyles(attributes2, "Desktop")}
+        ${buildViewAllStyles(attributes2)}
         ${buildResponsiveBreakpoint(attributes2, "Tablet", "1024px")}
         ${buildResponsiveBreakpoint(attributes2, "Mobile", "767px")}
 	`;

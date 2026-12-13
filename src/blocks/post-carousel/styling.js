@@ -75,6 +75,26 @@ const buildResponsiveBreakpoint = ( attributes, device, maxWidth ) => `
 `;
 
 /**
+ * Colours of the "View all posts" link.
+ *
+ * @param {Object} attributes                   Block attributes.
+ * @param {string} attributes.blockId           Block ID class.
+ * @param {string} attributes.viewAllColor      Link colour.
+ * @param {string} attributes.viewAllColorHover Link hover colour.
+ * @return {string} CSS rules, empty when no colour is set.
+ */
+const buildViewAllStyles = ( { blockId, viewAllColor, viewAllColorHover } ) =>
+	`${
+		viewAllColor
+			? `.${ blockId } .gslider-post-carousel-view-all-link { color: ${ viewAllColor }; }`
+			: ''
+	}${
+		viewAllColorHover
+			? `.${ blockId } .gslider-post-carousel-view-all-link:hover, .${ blockId } .gslider-post-carousel-view-all-link:focus-visible { color: ${ viewAllColorHover }; }`
+			: ''
+	}`;
+
+/**
  * Generate block styles from attributes.
  *
  * @param {Object} attributes Block attributes.
@@ -108,6 +128,7 @@ const generatePostCarouselStyle = ( attributes ) => {
         ${ buildAuthorNameStyles( attributes, 'Desktop' ) }
         ${ buildPostDateStyles( attributes, 'Desktop' ) }
         ${ buildReadMoreStyles( attributes, 'Desktop' ) }
+        ${ buildViewAllStyles( attributes ) }
         ${ buildResponsiveBreakpoint( attributes, 'Tablet', '1024px' ) }
         ${ buildResponsiveBreakpoint( attributes, 'Mobile', '767px' ) }
 	`;

@@ -172,6 +172,10 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                 ? (int) ceil( $post_total / self::GRID_PAGE_SIZES[ $context['grid_page_shape'] ] )
                 : $post_total;
 
+            $view_all_url             = ! empty( $attributes['showViewAll'] ) ? self::resolve_view_all_url( $attributes, $query_options ) : '';
+            $context['show_view_all'] = '' !== $view_all_url;
+            $view_all_html            = $context['show_view_all'] ? self::render_view_all( $attributes, $view_all_url ) : '';
+
             $swiper_settings    = self::build_swiper_settings( $attributes, $context );
             $wrapper_attributes = self::build_wrapper_attributes( $context, $swiper_settings );
 
@@ -242,6 +246,9 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
     <?php if ( '' !== $pagination_outside ) : ?>
         <?php echo $pagination_outside; ?>
     <?php endif; ?>
+    <?php if ( '' !== $view_all_html ) : ?>
+        <?php echo $view_all_html; ?>
+    <?php endif; ?>
 </div>
 <?php if ( '' !== $schema_markup ) : ?>
     <?php echo $schema_markup; ?>
@@ -249,6 +256,73 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
             <?php
 
             return (string) ob_get_clean();
+        }
+
+        /**
+         * Where the "View all posts" link goes.
+         *
+         * A URL set in the block wins. Otherwise, for posts filtered by
+         * exactly one category or one tag, the link goes to that archive;
+         * otherwise to the post type archive, which for posts is the posts
+         * page. Hand-picked and related posts skip the term archives.
+         *
+         * @since 1.2.3
+         *
+         * @param array $attributes    Block attributes.
+         * @param array $query_options Parsed query options.
+         * @return string URL, or an empty string when there is nowhere to link.
+         */
+        public static function resolve_view_all_url( array $attributes, array $query_options ): string {
+            $custom = isset( $attributes['viewAllUrl'] ) ? trim( (string) $attributes['viewAllUrl'] ) : '';
+            if ( '' !== $custom ) {
+                return esc_url_raw( $custom );
+            }
+
+            $post_type = (string) ( $query_options['post_type'] ?? 'post' );
+            $is_picked = '' !== trim( (string) ( $attributes['includePosts'] ?? '' ) );
+            if ( 'post' === $post_type && ! $is_picked && empty( $query_options['use_related_posts_query'] ) ) {
+                $categories = array_values( array_filter( (array) ( $query_options['categories'] ?? array() ) ) );
+                $tags       = array_values( array_filter( (array) ( $query_options['tags'] ?? array() ) ) );
+                $cat_in     = 'exclude' !== ( $query_options['category_filter_type'] ?? 'include' );
+                $tag_in     = 'exclude' !== ( $query_options['tag_filter_type'] ?? 'include' );
+
+                if ( 1 === count( $categories ) && $cat_in && array() === $tags ) {
+                    $link = get_category_link( (int) $categories[0] );
+                    if ( is_string( $link ) && '' !== $link ) {
+                        return $link;
+                    }
+                }
+                if ( 1 === count( $tags ) && $tag_in && array() === $categories ) {
+                    $link = get_tag_link( (int) $tags[0] );
+                    if ( is_string( $link ) && '' !== $link ) {
+                        return $link;
+                    }
+                }
+            }
+
+            $archive = get_post_type_archive_link( $post_type );
+            return is_string( $archive ) ? $archive : '';
+        }
+
+        /**
+         * Renders the "View all posts" link.
+         *
+         * @since 1.2.3
+         *
+         * @param array  $attributes Block attributes.
+         * @param string $url        Link destination.
+         * @return string Link markup.
+         */
+        private static function render_view_all( array $attributes, string $url ): string {
+            $text  = isset( $attributes['viewAllText'] ) ? trim( wp_strip_all_tags( (string) $attributes['viewAllText'] ) ) : '';
+            $text  = '' !== $text ? $text : __( 'View all posts', 'gslider-blocks' );
+            $align = isset( $attributes['viewAllAlign'] ) && in_array( $attributes['viewAllAlign'], array( 'left', 'center', 'right' ), true ) ? $attributes['viewAllAlign'] : 'center';
+
+            return '<div class="gslider-post-carousel-view-all is-align-' . esc_attr( $align ) . '">'
+                . '<a class="gslider-post-carousel-view-all-link" href="' . esc_url( $url ) . '">'
+                . '<span>' . esc_html( $text ) . '</span>'
+                . '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M13.3 5.3 12 6.6l4.4 4.4H4v2h12.4L12 17.4l1.3 1.3L20 12z"/></svg>'
+                . '</a></div>';
         }
 
         /**
@@ -830,6 +904,10 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
 
             if ( 'grid' === $context['post_layout_mode'] ) {
                 $wrapper_classes[] = 'is-grid-shape-' . $context['grid_page_shape'];
+            }
+
+            if ( ! empty( $context['show_view_all'] ) ) {
+                $wrapper_classes[] = 'has-view-all';
             }
 
             if ( ! empty( $context['show_thumb_strip'] ) ) {

@@ -1,0 +1,69 @@
+/* Post Carousel - "View all posts" link */
+
+/*
+ * The link sits under the carousel, below outside pagination, without
+ * changing the carousel's height: the wrapper keeps room for it in its
+ * bottom margin, so outside arrows stay centred on the slides and outside
+ * bullets keep their place. --gslider-pagination-room is the room the
+ * outside pagination takes, set per device by the block style.
+ */
+.gslider-post-carousel-wrapper.has-view-all {
+	--gslider-view-all-room: 48px;
+	margin-bottom: var(--gslider-view-all-room);
+
+	.gslider-post-carousel-view-all {
+		position: absolute;
+		top: calc(100% + var(--gslider-pagination-room, 0px) + 12px);
+		right: 0;
+		left: 0;
+		display: flex;
+		justify-content: center;
+
+		&.is-align-left {
+			justify-content: flex-start;
+		}
+
+		&.is-align-right {
+			justify-content: flex-end;
+		}
+	}
+}
+
+/* One class, so a colour set in the block's style overrides it. */
+.gslider-post-carousel-view-all-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: inherit;
+	font-weight: 600;
+	line-height: 24px;
+	text-decoration: none;
+
+	svg {
+		width: 16px;
+		height: 16px;
+		fill: currentcolor;
+		transition: transform 0.2s ease;
+	}
+
+	&:hover,
+	&:focus-visible {
+		text-decoration: underline;
+
+		svg {
+			transform: translateX(3px);
+		}
+	}
+
+	&:focus-visible {
+		outline: 2px solid currentcolor;
+		outline-offset: 3px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.gslider-post-carousel-view-all-link svg {
+		transition: none;
+	}
+}
