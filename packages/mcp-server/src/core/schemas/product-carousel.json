@@ -9,7 +9,8 @@
   "presets": [
     "classic-card",
     "minimal",
-    "responsive-grid"
+    "responsive-grid",
+    "center-spotlight"
   ],
   "allowedEffects": {
     "carouselEffect": [

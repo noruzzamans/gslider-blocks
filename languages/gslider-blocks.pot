@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T16:06:18+00:00\n"
+"POT-Creation-Date: 2026-12-13T16:10:30+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -4601,6 +4601,14 @@ msgstr ""
 
 #: src/blocks/product-carousel/inspector/TextStylePanels.js:286
 msgid "Dim Out of Stock Images"
+msgstr ""
+
+#: src/blocks/product-carousel/presets/presetCenterSpotlight.js:67
+msgid "Center Spotlight"
+msgstr ""
+
+#: src/blocks/product-carousel/presets/presetCenterSpotlight.js:68
+msgid "Classic cards in a centred coverflow: the product in the middle faces you at full size and the ones beside it turn away and step back."
 msgstr ""
 
 #: src/blocks/product-carousel/presets/presetClassicCard.js:207
