@@ -1,8 +1,121 @@
 # Product Carousel Block — Reference
 
-> Block name: `gslider-blocks/product-carousel` · planned for plugin `1.2.4` · needs WooCommerce 9.8 or newer
+> Block name: `gslider-blocks/product-carousel` · since plugin `1.2.4` · needs WooCommerce 9.8 or newer
 
-The full reference (attributes, query sources, markup, WooCommerce functions, caching) is added with the block's documentation issue. This page starts with the front-end events.
+Product Carousel shows WooCommerce products as a carousel of product cards: the latest, featured, on sale, best sellers, top rated, related products, upsells, cross-sells, products of a category, tag, brand or other taxonomy, hand-picked products, recently viewed products and the products in the cart. It is a dynamic block: the server renders the cards, so prices, stock and sale badges come from the store when the page is built.
+
+## Requirements and behaviour without WooCommerce
+
+- **Requirements:** WooCommerce 9.8 or newer (`WooCommerceSupport::MIN_VERSION`). WordPress and PHP follow the plugin's own requirements.
+- **Without WooCommerce, or with an older version:**
+  - the block prints nothing on the page;
+  - the editor shows a placeholder that says WooCommerce is missing, or which version is needed and which one runs;
+  - the WooCommerce-only REST routes (quick view, product cards) are not registered;
+  - the bundled WooCommerce pattern is not registered.
+- **With no matching product:** the block prints nothing, or the **No Products Found** message inside an empty wrapper (`.gslider-product-carousel-wrapper.is-empty`).
+
+## Attributes
+
+The block has about 690 attributes. Most are styles that follow the shared conventions: spacing, typography, colours and borders per device. The full list with types and defaults comes from the MCP tool `gslider_get_block_schema` (`product-carousel`), or from `includes/RestApi/defaults/product-carousel.php`.
+
+The attributes that decide which products show and how the carousel behaves:
+
+| Attribute | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `productSource` | string | `latest` | The source; see the next section. |
+| `productsPerPage` | object | `6` on every device | How many products (cards). The desktop value is used; at most 30. |
+| `offset` | object | `0` | Products to skip; not for picked products or a product's own lists. At most 100. |
+| `orderBy`, `order` | string | `date`, `desc` | `date`, `title` or `rand`. Ranked sources and set lists keep their own order. |
+| `productCategories`, `productTags`, `productBrands` | array | `[]` | Term IDs: the category, tag and brand sources; they also narrow best sellers and top rated. |
+| `productTaxonomy`, `productTaxonomyTerms` | string, array | `''`, `[]` | Another product taxonomy and its terms. |
+| `productAttribute`, `productAttributeTerms`, `productAttributeMatch` | string, array, string | `''`, `[]`, `any` | A global attribute (such as `pa_color`) that narrows every source, matching any or all terms. |
+| `includeProducts` | string | `''` | Comma-separated IDs of the picked source, shown in this order. |
+| `hideOutOfStock` | boolean | `false` | Leaves sold-out products out; the store's own setting applies as well. |
+| `relatedProduct`, `relatedFallback` | number, string | `0`, `none` | The product of related, upsells and cross-sells (0 is the page's product), and what shows without one. For recently viewed and in the cart, what shows with no history or an empty cart. |
+| `variationCards` | string | `off` | `variations` or `both`: variable products show one card per variation (category, tag, brand, taxonomy, picked and on-sale sources). |
+| `cardSource` | string | `gslider` | `theme` prints the theme's own shop card (`content-product.php`). |
+| `presetStyle` | string | `classic-card` | One of ten presets: `classic-card`, `minimal`, `responsive-grid`, `center-spotlight`, `marquee-row`, `overlay`, `horizontal-split`, `product-hero`, `deal-countdown` or `hover-actions`. |
+| `carouselMode` | string | `carousel` | `carousel`, `marquee`, or `mobile-only` (a grid on desktops). |
+| `carouselLabel` | string | `''` | The region's name for screen readers; empty: named by the source. |
+| `hideOnDevice` | object | all `false` | Hides the whole block on chosen devices with CSS. |
+| `showAddToCart`, `showQuantity`, `showVariations`, `showBuyNow`, `showQuickView`, `showShareButton`, `showSaleCountdown` | object | add to cart on, the rest off | Card parts per device. |
+| `noProductsMessage` | string | `''` | Text when no product matches; empty prints nothing. |
+| `enableSchemaMarkup` | boolean | `false` | Prints an ItemList of the products as JSON-LD. |
+
+## Product sources
+
+| Source | Products |
+| --- | --- |
+| `latest` | The newest products. |
+| `featured` | Products marked as featured. |
+| `on_sale` | Products with a sale price now (`wc_get_product_ids_on_sale()`). |
+| `best_selling` | The most sold first (`total_sales`), as the shop's popularity order. |
+| `top_rated` | The best average rating first, then the most reviews. |
+| `related` | `wc_get_related_products()` of the chosen product or the page's product. |
+| `upsells`, `cross_sells` | The product's own lists, in their order. On the cart page, cross-sells come from the cart, and that page is kept out of page caches. |
+| `category`, `tag`, `brand`, `taxonomy` | Products with any of the chosen terms. |
+| `picked` | The chosen products, in the chosen order. |
+| `recently_viewed` | What the visitor viewed in this browser; filled in by the browser (see below). |
+| `in_cart` | The products in the visitor's cart; filled in by the browser (see below). |
+
+**Catalog rules:** every source leaves out products hidden from the catalog, drafts, private products and password-protected products. Sold-out products follow the store's **Hide out of stock items** setting, and the block's own toggle.
+
+## Markup
+
+```html
+<div class="gslider-product-carousel-wrapper gslider-product-carousel-{id} woocommerce is-preset-classic-card is-mode-carousel outside center …"
+     data-swiper-settings="{…}">
+  <div class="swiper" role="region" aria-label="On sale products">
+    <button class="gslider-play-pause">…</button>            <!-- with autoplay or the marquee -->
+    <div class="swiper-wrapper">
+      <div class="swiper-slide">
+        <article class="gslider-product-carousel-card product type-product post-123 …">
+          <div class="gslider-product-carousel-image">…image link, badges…</div>
+          <div class="gslider-product-carousel-body">
+            …terms, name, description, rating, price, meta, stock, actions…
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+  <div class="gslider-navigation-default-icon-wrapper outside center">…arrows…</div>
+  <div class="swiper-pagination swiper-pagination-product-carousel"></div>
+</div>
+```
+
+- **Card classes:** each card carries WooCommerce's product classes (`wc_get_product_class()`), so `.woocommerce` styles for stars, prices and sale badges apply.
+- **Part order:** the card parts follow `cardElementOrder`.
+- **Wrapper state classes:** `has-equal-height`, `has-card-link`, `is-theme-card`, `has-arrows-on-hover`, badge and image effect classes, and `is-hidden-desktop|tablet|mobile`.
+
+## WooCommerce functions used
+
+**Products:**
+- `wc_get_product()`, `wc_get_products()`, `wc_get_product_ids_on_sale()`, `wc_get_related_products()`;
+- the product's upsell and cross-sell IDs, and `WC()->cart->get_cross_sells()` on the cart page.
+
+**Cards:**
+- `wc_setup_product_data()` and `wc_get_product_class()`;
+- `woocommerce_template_loop_add_to_cart()`, with WooCommerce's loop button filters;
+- `get_price_html()`, `wc_get_rating_html()` / `wc_review_ratings_enabled()`, `wc_get_stock_html()`;
+- `wc_format_weight()`, `wc_format_dimensions()`, `wc_get_product_terms()`, `wc_attribute_label()`;
+- `wc_get_formatted_variation()` for variation names;
+- the `woocommerce_loop_product_link`, `woocommerce_sale_flash` and `woocommerce_short_description` filters are applied as in the shop loop.
+
+**Theme card:** `wc_get_template_part( 'content', 'product' )`.
+
+**Store API:**
+- the editor preview reads `GET /wc/store/v1/products`;
+- the cart module adds through `POST /wc/store/v1/cart/add-item` (see below);
+- the In the Cart source reads `GET /wc/store/v1/cart`.
+
+## Page caches
+
+The cards are part of the page, so a page cache keeps them as they were when the page was cached:
+
+- **Prices and sale badges:** a cached page shows the prices and sale badges of the moment it was cached, until the cache is cleared. Most cache plugins clear a page when a product it shows is saved; scheduled sales start and end without a save.
+- **The sale countdown:** it counts from the sale's end time, so it is right on a cached page, but the price next to it is the cached one.
+- **Random order:** it is picked when the page is rendered, so every visitor of a cached copy sees the same order.
+- **Personal data:** none of it is in the page. Cross-sells on the cart page keep that page out of caches (as WooCommerce does for the cart). Recently viewed products and the products in the cart are filled in by the browser. The cart module and the quick view read nothing about the visitor from the page.
 
 ---
 

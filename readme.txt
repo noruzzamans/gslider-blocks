@@ -95,6 +95,17 @@ Show the latest headlines on one line, like a breaking-news bar.
 * Label, optional date, previous/next buttons, and a play/pause button
 * Uses the same post query options as the Post Carousel
 
+**8. Product Carousel Block** (needs WooCommerce 9.8 or newer)
+Show WooCommerce products as a carousel of product cards, with every feature free.
+
+* Sources: latest, featured, on sale, best sellers, top rated, related, upsells, cross-sells, category, tag, brand or any product taxonomy, hand-picked, recently viewed, and the products in the cart
+* 10 presets, the theme's own product card, or variations as their own cards
+* Card parts: sale and stock badges, categories, description, rating, price with a sale countdown, SKU and details, quantity, variation choice, add to cart and Buy now, quick view, share, and an image lightbox or product video
+* Adds to the cart without a page reload, also on cached pages
+* Carousel, continuous marquee, or a desktop grid that turns into a carousel on phones; hide on chosen devices
+* Converts from the WooCommerce Product Collection and product grid blocks, and back to Product Collection
+* Keyboard, screen reader, right-to-left and reduced-motion support
+
 == Key Features ==
 
 * **Multiple Transition Effects:** Slide, Fade, Coverflow, Flip, and Creative (Base Slider, Flexi Content, and Testimonial in slider mode); Slide and Coverflow in carousel mode and for Image Slider and Logo Carousel
@@ -205,6 +216,9 @@ The plugin does not track usage or send any data about the site.
 == Screenshots ==
 
 == Changelog ==
+
+= 1.2.4 – Unreleased =
+* New Block: Product Carousel shows WooCommerce products in a carousel, with 14 product sources, 10 presets, quick view, variation choice, and add to cart on cached pages.
 
 = 1.2.3 – December 13, 2026 =
 * New Block: Post Carousel shows posts, pages, or custom post types in a carousel, grid, or ticker, with 13 ready-made presets.
