@@ -10,7 +10,9 @@
  * 5. An empty on-sale, category, tag or hand-picked list matches no product, never every product.
  * 6. Hand-picked products keep their order, ignore the count and offset, and reject bad IDs.
  * 7. Without WooCommerce the query matches nothing.
- * 8. The best-seller query asks for published products with sales, most sold first, as IDs, 1 to 100.
+ * 8. Best selling and top rated use WooCommerce's catalog orders, narrowed by the
+ *    chosen categories and tags, and the order applies to this query only.
+ * 9. The best-seller query asks for published products with sales, most sold first, as IDs, 1 to 100.
  *
  * @package GSlider\Tests\Query
  */
@@ -126,6 +128,7 @@ class ProductQueryBuilderTest {
 		$this->test_empty_lists_match_nothing();
 		$this->test_picked_products_keep_their_order();
 		$this->test_without_woocommerce_matches_nothing();
+		$this->test_best_selling_and_top_rated();
 		$this->test_best_seller_query();
 		fwrite( STDOUT, "\nAll ProductQueryBuilder tests passed.\n" );
 	}
@@ -193,12 +196,14 @@ class ProductQueryBuilderTest {
 		);
 
 		$attributes = array(
-			'latest'   => array(),
-			'featured' => array(),
-			'on_sale'  => array(),
-			'category' => array( 'productCategories' => array( 15 ) ),
-			'tag'      => array( 'productTags' => array( 9 ) ),
-			'picked'   => array( 'includeProducts' => '12,13' ),
+			'latest'       => array(),
+			'featured'     => array(),
+			'on_sale'      => array(),
+			'best_selling' => array(),
+			'top_rated'    => array( 'productCategories' => array( 15 ) ),
+			'category'     => array( 'productCategories' => array( 15 ) ),
+			'tag'          => array( 'productTags' => array( 9 ) ),
+			'picked'       => array( 'includeProducts' => '12,13' ),
 		);
 		foreach ( ProductQueryBuilder::SOURCES as $source ) {
 			$args = $this->args( array_merge( array( 'productSource' => $source ), $attributes[ $source ] ) );
@@ -355,7 +360,41 @@ class ProductQueryBuilderTest {
 	}
 
 	/**
-	 * Test 8: the best-seller query.
+	 * Test 8: best selling and top rated use WooCommerce's catalog orders.
+	 *
+	 * @return void
+	 */
+	public function test_best_selling_and_top_rated(): void {
+		$this->reset();
+
+		$best = $this->args(
+			array(
+				'productSource' => 'best_selling',
+				'orderBy'       => 'title',
+				'order'         => 'asc',
+				'offset'        => 2,
+			)
+		);
+		$this->assert_same( array( 'popularity', 'DESC' ), array( $best['orderby'], $best['order'] ), 'Best selling uses WooCommerce\'s popularity order, whatever the order setting' );
+		$this->assert_same( 2, $best['offset'] ?? null, 'The offset applies' );
+		$this->assert_same( false, isset( $best['post__in'] ), 'Every product can be listed' );
+		$this->assert_same( null, $this->included_clause( $best, 'product_cat' ), 'No category limits it without a choice' );
+
+		$rated = $this->args(
+			array(
+				'productSource'     => 'top_rated',
+				'productCategories' => array( 15, 16 ),
+				'productTags'       => array( 9 ),
+			)
+		);
+		$this->assert_same( 'rating', $rated['orderby'], 'Top rated uses WooCommerce\'s rating order' );
+		$this->assert_same( array( 15, 16 ), $this->included_clause( $rated, 'product_cat' )['terms'] ?? null, 'The chosen categories narrow the list' );
+		$this->assert_same( array( 9 ), $this->included_clause( $rated, 'product_tag' )['terms'] ?? null, 'and so do the chosen tags' );
+		$this->assert_same( array( 'exclude-from-catalog' ), $this->excluded_visibility_terms( $rated ), 'Catalog-hidden products stay out' );
+	}
+
+	/**
+	 * Test 9: the best-seller query.
 	 *
 	 * @return void
 	 */

@@ -8,7 +8,8 @@
   "slideField": "",
   "presets": [
     "classic-card",
-    "minimal"
+    "minimal",
+    "responsive-grid"
   ],
   "allowedEffects": {
     "carouselEffect": [
@@ -105,6 +106,8 @@
       "latest",
       "featured",
       "on_sale",
+      "best_selling",
+      "top_rated",
       "category",
       "tag",
       "picked"

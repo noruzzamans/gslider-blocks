@@ -2,6 +2,9 @@ import presetClassicCard, {
 	classicCardStyles,
 } from './presets/presetClassicCard';
 import presetMinimal, { minimalStyles } from './presets/presetMinimal';
+import presetResponsiveGrid, {
+	responsiveGridStyles,
+} from './presets/presetResponsiveGrid';
 
 /** Preset a new block starts with. */
 export const DEFAULT_PRESET = 'classic-card';
@@ -15,10 +18,15 @@ export const DEFAULT_PRESET = 'classic-card';
 export const presetStyles = {
 	'classic-card': classicCardStyles,
 	minimal: minimalStyles,
+	'responsive-grid': responsiveGridStyles,
 };
 
 /**
  * Product Carousel Block Presets, in the order the picker shows them. The
  * default comes first.
  */
-export const PRODUCT_CAROUSEL_PRESETS = [ presetClassicCard, presetMinimal ];
+export const PRODUCT_CAROUSEL_PRESETS = [
+	presetClassicCard,
+	presetMinimal,
+	presetResponsiveGrid,
+];

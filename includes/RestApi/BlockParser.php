@@ -1245,7 +1245,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			}
 
 			$query_options = ProductQueryBuilder::parse_query_options( $attrs );
-			$posts_query   = new \WP_Query( ProductQueryBuilder::build_query_args( $query_options ) );
+			$posts_query   = ProductQueryBuilder::query( $query_options );
 			$posts         = is_array( $posts_query->posts ) ? $posts_query->posts : [];
 
 			$slides = [];

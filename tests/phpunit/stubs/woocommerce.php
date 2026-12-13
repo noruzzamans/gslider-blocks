@@ -63,6 +63,39 @@ if ( ! class_exists( 'WC_Query' ) ) {
 	class WC_Query {
 
 		/**
+		 * Catalog order WooCommerce applies to the queries that follow,
+		 * set by get_catalog_ordering_args() and cleared by remove_ordering_args().
+		 *
+		 * @var string
+		 */
+		public $active_ordering = '';
+
+		/**
+		 * Starts a catalog order, as WooCommerce adds its `posts_clauses` filter.
+		 *
+		 * @param string $orderby Order key, e.g. `popularity` or `rating`.
+		 * @param string $order   ASC or DESC.
+		 * @return array Ordering arguments.
+		 */
+		public function get_catalog_ordering_args( $orderby = '', $order = '' ) {
+			$this->active_ordering = (string) $orderby;
+			return [
+				'orderby'  => (string) $orderby,
+				'order'    => 'DESC' === $order ? 'DESC' : 'ASC',
+				'meta_key' => '', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+			];
+		}
+
+		/**
+		 * Stops the catalog order.
+		 *
+		 * @return void
+		 */
+		public function remove_ordering_args() {
+			$this->active_ordering = '';
+		}
+
+		/**
 		 * Appends the catalog visibility rules WooCommerce adds to product queries.
 		 *
 		 * Catalog-hidden products are always excluded; out-of-stock products are

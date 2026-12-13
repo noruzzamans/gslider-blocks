@@ -48,7 +48,7 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
          *
          * @var string[]
          */
-        public const SOURCES = array( 'latest', 'featured', 'on_sale', 'category', 'tag', 'picked' );
+        public const SOURCES = array( 'latest', 'featured', 'on_sale', 'best_selling', 'top_rated', 'category', 'tag', 'picked' );
 
         /**
          * Allowlisted order by keys.
@@ -197,6 +197,23 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                     $args['post__in'] = self::ids_or_none( wc_get_product_ids_on_sale() );
                     break;
 
+                case 'best_selling':
+                case 'top_rated':
+                    // WooCommerce's own orders; query() applies them. The chosen categories and tags narrow the list.
+                    $args['orderby'] = 'best_selling' === $source ? 'popularity' : 'rating';
+                    $args['order']   = 'DESC';
+                    $tax_query       = Helper::build_tax_query(
+                        array(),
+                        'include',
+                        array(),
+                        'include',
+                        array(
+                            'product_cat' => $options['categories'],
+                            'product_tag' => $options['tags'],
+                        )
+                    );
+                    break;
+
                 case 'category':
                 case 'tag':
                     $taxonomy = 'category' === $source ? 'product_cat' : 'product_tag';
@@ -233,6 +250,43 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
             $args['tax_query'] = WC()->query->get_tax_query( $tax_query ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
 
             return $args;
+        }
+
+        /**
+         * Runs the product query for the parsed options.
+         *
+         * Best selling and top rated use WooCommerce's catalog orders, as the
+         * Store API does for `orderby=popularity` and `rating`: most sales,
+         * or highest average rating and then most reviews, newest product
+         * first on a tie; products with none come last. WooCommerce adds
+         * those orders as a `posts_clauses` filter, which is removed right
+         * after this query so no other query of the page is reordered.
+         *
+         * @since 1.2.4
+         *
+         * @param array $options Options from parse_query_options().
+         * @return \WP_Query Query with its posts.
+         */
+        public static function query( array $options ): \WP_Query {
+            $args     = self::build_query_args( $options );
+            $ordering = isset( $args['orderby'] ) && in_array( $args['orderby'], array( 'popularity', 'rating' ), true ) ? $args['orderby'] : '';
+
+            if ( '' === $ordering || ! function_exists( 'WC' ) || ! isset( WC()->query ) ) {
+                return new \WP_Query( $args );
+            }
+
+            $ordering_args   = WC()->query->get_catalog_ordering_args( $ordering, 'DESC' );
+            $args['orderby'] = $ordering_args['orderby'];
+            $args['order']   = $ordering_args['order'];
+            if ( ! empty( $ordering_args['meta_key'] ) ) {
+                $args['meta_key'] = $ordering_args['meta_key']; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+            }
+
+            try {
+                return new \WP_Query( $args );
+            } finally {
+                WC()->query->remove_ordering_args();
+            }
         }
 
         /**

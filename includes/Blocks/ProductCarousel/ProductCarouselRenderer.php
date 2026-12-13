@@ -20,7 +20,6 @@ use GSlider\Carousel\SwiperSettingsBuilder;
 use GSlider\Carousel\ThumbStripBuilder;
 use GSlider\Carousel\WrapperBuilder;
 use GSlider\Query\ProductQueryBuilder;
-use WP_Query;
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
@@ -110,7 +109,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $card_context['badges'] = ProductBadges::load( $card_context['badges'] );
 
             $query_options = ProductQueryBuilder::parse_query_options( $attributes );
-            $products      = new WP_Query( ProductQueryBuilder::build_query_args( $query_options ) );
+            $products      = ProductQueryBuilder::query( $query_options );
             $posts         = is_array( $products->posts ) ? array_slice( $products->posts, 0, ProductQueryBuilder::MAX_PRODUCTS ) : array();
 
             $eager_cards  = ! empty( $attributes['aboveTheFold'] ) ? self::first_view_count( $attributes ) : 0;
