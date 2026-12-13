@@ -504,7 +504,7 @@ function presetUpdates(
 				merged[ `${ key.replace( device, '' ) }Units` ] as
 					| Record< string, string >
 					| undefined
-			)?.[ device ] || 'px';
+			 )?.[ device ] || 'px';
 		const side = ( part: unknown ) =>
 			part === '' || part === undefined || part === null
 				? '0'

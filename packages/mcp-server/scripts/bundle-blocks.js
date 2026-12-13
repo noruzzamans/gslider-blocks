@@ -31,7 +31,8 @@ export const BLOCK_SLUGS = [
 
 /** Blocks whose presets the generator applies, by the module that lists them. */
 const PRESET_EXPORTS = {
-	'product-carousel': "export { PRODUCT_CAROUSEL_PRESETS as presets } from './preset.js';",
+	'product-carousel':
+		"export { PRODUCT_CAROUSEL_PRESETS as presets } from './preset.js';",
 };
 
 const aliases = {
