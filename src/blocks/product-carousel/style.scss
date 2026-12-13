@@ -63,6 +63,29 @@ $wrapper: ".gslider-product-carousel-wrapper";
 		overflow-wrap: anywhere;
 	}
 
+	/*
+	 * Room for the bullets and the fraction, so they never cover a card.
+	 * Outside the slider they hang 30px below it, as in Post Carousel; the
+	 * block's generated styles move them by the Outside Offset setting.
+	 * Inside the slider, where they sit 8px above its bottom edge, the cards
+	 * end above them. A progress bar is a thin line at the top and needs no
+	 * room.
+	 */
+	--gslider-product-pagination-room: 30px;
+	--gslider-product-pagination-inside-room: 40px;
+
+	&:has(> .swiper-pagination:is(.swiper-pagination-bullets, .swiper-pagination-fraction):not(.swiper-pagination-disabled, .swiper-pagination-lock)) {
+		margin-bottom: var(--gslider-product-pagination-room);
+	}
+
+	> .swiper-pagination:is(.swiper-pagination-bullets, .swiper-pagination-fraction) {
+		bottom: calc(-1 * var(--gslider-product-pagination-room));
+	}
+
+	> .swiper:has(> .swiper-pagination:is(.swiper-pagination-bullets, .swiper-pagination-fraction):not(.swiper-pagination-disabled, .swiper-pagination-lock)) {
+		padding-bottom: var(--gslider-product-pagination-inside-room);
+	}
+
 	/* Navigation arrows and pagination (shared). */
 	@include navigation-pagination.base;
 
