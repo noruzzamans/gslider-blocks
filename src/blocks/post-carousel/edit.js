@@ -27,6 +27,7 @@ import generatePostCarouselStyle from './styling';
 import { normalizeContentOrder } from './content-order';
 import blockAttributes from './attributes';
 import createFittedSwiper from './fitColumns';
+import holdWhileEditing from './editorHold';
 import GridSwiperWrapper, {
 	gridPostCountUpdates,
 	gridPageSize,
@@ -565,6 +566,14 @@ export default function Edit( {
 	/** Refs for vanilla JS Swiper */
 	const swiperContainerRef = useRef( null );
 	const swiperInstanceRef = useRef( null );
+	// Read by the Swiper setup, which also runs when the block is selected.
+	const isSelectedRef = useRef( isSelected );
+	isSelectedRef.current = isSelected;
+
+	// Hold autoplay and the marquee while the block is selected.
+	useEffect( () => {
+		holdWhileEditing( swiperInstanceRef.current, isSelected );
+	}, [ isSelected ] );
 	const autoplayProgressFillRef = useRef( null );
 	const queueContainerRef = useRef( null );
 	const thumbStripRef = useRef( null );
@@ -881,6 +890,7 @@ export default function Edit( {
 		swiperInstanceRef.current = initSwiperInstance(
 			prefersReducedMotion()
 		);
+		holdWhileEditing( swiperInstanceRef.current, isSelectedRef.current );
 		if ( activeLayoutMode === 'newsroom' ) {
 			setActiveQueueIndex( 0 );
 		}
@@ -900,6 +910,7 @@ export default function Edit( {
 				resetSwiper();
 				const nextSwiper = initSwiperInstance( reduceMotion );
 				swiperInstanceRef.current = nextSwiper;
+				holdWhileEditing( nextSwiper, isSelectedRef.current );
 				if ( typeof activeIndex === 'number' && activeIndex > 0 ) {
 					if ( nextSwiper.params?.loop ) {
 						nextSwiper.slideToLoop( activeIndex, 0, false );
