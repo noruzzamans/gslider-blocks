@@ -2,6 +2,7 @@
  * Internal dependencies
  */
 import {
+	countTermFilters,
 	keepWithImage,
 	getProductQueryArgs,
 	parseProductQueryOptions,
@@ -470,5 +471,26 @@ describe( 'Featured filter', () => {
 		expect(
 			getProductQueryArgs( { featuredFilter: 'maybe' } ).featured
 		).toBeUndefined();
+	} );
+} );
+
+describe( 'Term filter count', () => {
+	it( 'counts the filters the source uses', () => {
+		expect( countTermFilters( {} ) ).toBe( 0 );
+		expect(
+			countTermFilters( {
+				productSource: 'category',
+				productCategories: [ 1 ],
+				productBrands: [ 2 ],
+			} )
+		).toBe( 2 );
+		expect(
+			countTermFilters( {
+				productSource: 'latest',
+				productCategories: [ 1 ],
+				productAttribute: 'pa_color',
+				productAttributeTerms: [ 3 ],
+			} )
+		).toBe( 1 );
 	} );
 } );

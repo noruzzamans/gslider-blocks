@@ -28,7 +28,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 694,
+  "totalAttributes": 695,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -79,6 +79,10 @@
       "all",
       "only",
       "exclude"
+    ],
+    "filterRelation": [
+      "all",
+      "any"
     ],
     "imageColorMode": [
       "normal",
@@ -322,6 +326,10 @@
       "default": false
     },
     "featuredFilter": {
+      "type": "string",
+      "default": "all"
+    },
+    "filterRelation": {
       "type": "string",
       "default": "all"
     },

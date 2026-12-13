@@ -1688,6 +1688,11 @@ var queryAttributes = {
     type: "string",
     default: "all"
   },
+  /** all (every term filter must match) or any (one of them is enough). */
+  filterRelation: {
+    type: "string",
+    default: "all"
+  },
   /** Only products with an image; picked products stay as picked. */
   onlyWithImage: {
     type: "boolean",

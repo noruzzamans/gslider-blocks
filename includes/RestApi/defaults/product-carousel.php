@@ -48,6 +48,7 @@ return [
 	'includeProducts' => '',
 	'hideOutOfStock' => false,
 	'featuredFilter' => 'all',
+	'filterRelation' => 'all',
 	'onlyWithImage' => false,
 	'saleFilter' => 'all',
 	'variationCards' => 'off',

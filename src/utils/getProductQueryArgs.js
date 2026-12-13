@@ -403,3 +403,24 @@ export const keepWithImage = ( products, attributes = {} ) => {
 		.filter( ( product ) => ( product.images || [] ).length > 0 )
 		.slice( 0, options.count );
 };
+
+/**
+ * How many term filters narrow the products: the categories and tags their
+ * sources use, brands, another taxonomy's terms and an attribute's terms.
+ * With two or more, they can match all or any.
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {number} Number of term filters.
+ */
+export const countTermFilters = ( attributes = {} ) => {
+	const options = parseProductQueryOptions( attributes );
+	const ranked = [ 'best_selling', 'top_rated' ].includes( options.source );
+	return [
+		options.categories.length &&
+			( ranked || options.source === 'category' ),
+		options.tags.length && ( ranked || options.source === 'tag' ),
+		options.brands.length,
+		options.taxonomy && options.taxonomyTerms.length,
+		options.attribute && options.attributeTerms.length,
+	].filter( Boolean ).length;
+};

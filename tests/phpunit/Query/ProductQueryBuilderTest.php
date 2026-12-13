@@ -70,6 +70,21 @@ class ProductQueryBuilderTest {
 	}
 
 	/**
+	 * Whether the tax query has an OR group.
+	 *
+	 * @param array $args Query arguments.
+	 * @return bool
+	 */
+	private function has_or_group( array $args ): bool {
+		foreach ( $args['tax_query'] ?? array() as $clause ) {
+			if ( is_array( $clause ) && 'OR' === ( $clause['relation'] ?? '' ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * Builds the query arguments for block attributes.
 	 *
 	 * @param array $attributes Block attributes.
@@ -232,6 +247,24 @@ class ProductQueryBuilderTest {
 			$args = $this->args( array_merge( array( 'productSource' => $source ), $attributes[ $source ] ) );
 			$this->assert_same( array( 'exclude-from-catalog' ), $this->excluded_visibility_terms( $args ), "The {$source} source excludes catalog-hidden products" );
 		}
+
+		// Any or all (#1078): the term filters form one OR group; visibility, stock and exclusions stay.
+		$any = ProductQueryBuilder::match_any_filter(
+			array(
+				array( 'taxonomy' => 'product_brand', 'field' => 'term_id', 'terms' => array( 4 ), 'operator' => 'IN' ),
+				array( 'taxonomy' => 'pa_color', 'field' => 'term_id', 'terms' => array( 7 ), 'operator' => 'IN' ),
+				array( 'taxonomy' => 'product_tag', 'field' => 'term_id', 'terms' => array( 9 ), 'operator' => 'NOT IN' ),
+				array( 'taxonomy' => 'product_visibility', 'field' => 'name', 'terms' => 'outofstock', 'operator' => 'NOT IN' ),
+			)
+		);
+		$this->assert_same( 3, count( $any ), 'Rules stay apart from the OR group' );
+		$this->assert_same( array( 'relation' => 'OR' ), array_slice( $any[2], 0, 1, true ), 'The filters match any' );
+		$this->assert_same( array( 'product_brand', 'pa_color' ), array( $any[2][0]['taxonomy'], $any[2][1]['taxonomy'] ), 'Brand and attribute are in the group' );
+		$this->assert_same( 'NOT IN', $any[0]['operator'], 'An exclusion still applies to all' );
+		$single = array( array( 'taxonomy' => 'product_brand', 'field' => 'term_id', 'terms' => array( 4 ), 'operator' => 'IN' ) );
+		$this->assert_same( $single, ProductQueryBuilder::match_any_filter( $single ), 'One filter is left as it is' );
+		$all = $this->args( array( 'productSource' => 'brand', 'productBrands' => array( 4 ), 'productAttribute' => 'pa_color', 'productAttributeTerms' => array( 7 ) ) );
+		$this->assert_same( false, $this->has_or_group( $all ), 'All is the default' );
 
 		// Featured filter (#1121): with any source, combined with the others; not for featured or picks.
 		$featured_terms = static function ( array $args, string $operator ): bool {

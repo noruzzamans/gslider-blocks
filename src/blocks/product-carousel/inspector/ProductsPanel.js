@@ -25,6 +25,7 @@ import {
 	PRODUCT_LIST_SOURCES,
 	STORE_PRODUCTS_PATH,
 	parseProductQueryOptions,
+	countTermFilters,
 } from '@Utils/getProductQueryArgs';
 import { useProductTaxonomies } from '@Utils/hooks/useProductTaxonomies';
 import { VARIATION_CARD_SOURCES } from '../components/variationCards';
@@ -145,6 +146,11 @@ const TaxonomyTermPicker = ( { taxonomy, value, setAttributes } ) => {
 
 /** Store API route of the global product attributes. */
 const STORE_ATTRIBUTES_PATH = '/wc/store/v1/products/attributes';
+
+const FILTER_RELATION_OPTIONS = [
+	{ value: 'all', label: __( 'All Filters', 'gslider-blocks' ) },
+	{ value: 'any', label: __( 'Any Filter', 'gslider-blocks' ) },
+];
 
 const FEATURED_FILTER_OPTIONS = [
 	{ value: 'all', label: __( 'All Products', 'gslider-blocks' ) },
@@ -948,6 +954,32 @@ const ProductsPanel = ( {
 						) }
 					</p>
 				) }
+
+			{ countTermFilters( attributes ) >= 2 && (
+				<>
+					<SelectControls
+						label={ __( 'Match', 'gslider-blocks' ) }
+						options={ FILTER_RELATION_OPTIONS }
+						value={
+							attributes.filterRelation === 'any' ? 'any' : 'all'
+						}
+						onChange={ ( value ) =>
+							setAttributes( { filterRelation: value } )
+						}
+					/>
+					<p className="components-base-control__help">
+						{ attributes.filterRelation === 'any'
+							? __(
+									'A product shows when it matches any of the chosen categories, tags, brands or terms. Stock, visibility, featured and exclusion rules still apply to all. The editor preview shows the products that match all of them.',
+									'gslider-blocks'
+							  )
+							: __(
+									'A product shows when it matches all the chosen categories, tags, brands and terms.',
+									'gslider-blocks'
+							  ) }
+					</p>
+				</>
+			) }
 
 			{ ! isPicked && source !== 'featured' && (
 				<SelectControls

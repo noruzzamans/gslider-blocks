@@ -174,6 +174,7 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 'include_products'  => PostQueryBuilder::parse_post_ids( $attributes['includeProducts'] ?? '' ),
                 'hide_out_of_stock' => ! empty( $attributes['hideOutOfStock'] ),
                 'with_image_only'   => ! empty( $attributes['onlyWithImage'] ),
+                'filter_relation'   => 'any' === ( $attributes['filterRelation'] ?? 'all' ) ? 'any' : 'all',
                 'sale_filter'       => $sale_filter,
                 'featured_filter'   => in_array( $attributes['featuredFilter'] ?? 'all', array( 'only', 'exclude' ), true ) ? (string) $attributes['featuredFilter'] : 'all',
                 'related_product'   => max( 0, self::read_desktop_int( $attributes, 'relatedProduct', 0 ) ),
@@ -458,6 +459,10 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 );
             }
 
+            if ( 'any' === ( $options['filter_relation'] ?? 'all' ) ) {
+                $tax_query = self::match_any_filter( $tax_query );
+            }
+
             $args['tax_query'] = WC()->query->get_tax_query( $tax_query ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
 
             // Only products with an image: the query skips the others, so the carousel still fills. Picks stay as picked.
@@ -500,6 +505,38 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 $args['post__not_in'] = $on_sale;
             }
             return $args;
+        }
+
+        /**
+         * Match any of the term filters instead of all of them: the chosen
+         * categories, tags, brands, attribute and other taxonomy terms form
+         * one OR group. Visibility, stock and featured rules and every
+         * exclusion still apply to all products, and WooCommerce adds its
+         * own catalog rules around them.
+         *
+         * @since 1.2.4
+         *
+         * @param array $tax_query Tax query clauses.
+         * @return array Tax query clauses.
+         */
+        public static function match_any_filter( array $tax_query ): array {
+            $rules   = array();
+            $filters = array();
+            foreach ( $tax_query as $clause ) {
+                if ( ! is_array( $clause ) ) {
+                    continue;
+                }
+                if ( 'product_visibility' === ( $clause['taxonomy'] ?? '' ) || 'NOT IN' === ( $clause['operator'] ?? '' ) ) {
+                    $rules[] = $clause;
+                } else {
+                    $filters[] = $clause;
+                }
+            }
+            if ( count( $filters ) < 2 ) {
+                return $tax_query;
+            }
+            $rules[] = array_merge( array( 'relation' => 'OR' ), $filters );
+            return $rules;
         }
 
         /**
