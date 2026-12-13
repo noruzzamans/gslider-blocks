@@ -119,6 +119,13 @@ describe( 'Product Carousel colour schemes', () => {
 				4.5
 			);
 			need( 'stock bar', s.stockBarColor, s.stockBarTrackColor, 3 );
+			need( 'countdown', s.saleCountdownColor, card, 4.5 );
+			need(
+				'countdown in its box',
+				s.saleCountdownColor,
+				s.saleCountdownBoxColor,
+				4.5
+			);
 			expect( problems ).toEqual( [] );
 		}
 	);

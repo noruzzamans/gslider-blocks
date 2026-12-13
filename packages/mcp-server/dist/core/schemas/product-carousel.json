@@ -14,7 +14,8 @@
     "marquee-row",
     "overlay",
     "horizontal-split",
-    "product-hero"
+    "product-hero",
+    "deal-countdown"
   ],
   "allowedEffects": {
     "carouselEffect": [
@@ -26,7 +27,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 678,
+  "totalAttributes": 681,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -137,6 +138,10 @@
       "bullets",
       "fraction",
       "progressbar"
+    ],
+    "productAttributeMatch": [
+      "any",
+      "all"
     ],
     "productDescriptionLimitType": [
       "words",
@@ -296,6 +301,18 @@
     "relatedFallback": {
       "type": "string",
       "default": "none"
+    },
+    "productAttribute": {
+      "type": "string",
+      "default": ""
+    },
+    "productAttributeTerms": {
+      "type": "array",
+      "default": []
+    },
+    "productAttributeMatch": {
+      "type": "string",
+      "default": "any"
     },
     "carouselPerColumn": {
       "type": "object",

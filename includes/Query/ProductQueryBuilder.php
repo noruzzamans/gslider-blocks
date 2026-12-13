@@ -141,6 +141,9 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 'hide_out_of_stock' => ! empty( $attributes['hideOutOfStock'] ),
                 'related_product'   => max( 0, self::read_desktop_int( $attributes, 'relatedProduct', 0 ) ),
                 'related_fallback'  => $related_fallback,
+                'attribute'         => self::read_attribute_taxonomy( $attributes['productAttribute'] ?? '' ),
+                'attribute_terms'   => self::read_term_ids( $attributes['productAttributeTerms'] ?? array() ),
+                'attribute_match'   => 'all' === ( $attributes['productAttributeMatch'] ?? 'any' ) ? 'all' : 'any',
             );
         }
 
@@ -338,6 +341,16 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 $args['offset'] = (int) $options['offset'];
             }
 
+            // An attribute narrows every source; with no term chosen it does not filter.
+            if ( '' !== ( $options['attribute'] ?? '' ) && ! empty( $options['attribute_terms'] ) ) {
+                $tax_query[] = array(
+                    'taxonomy' => $options['attribute'],
+                    'field'    => 'term_id',
+                    'terms'    => $options['attribute_terms'],
+                    'operator' => 'all' === $options['attribute_match'] ? 'AND' : 'IN',
+                );
+            }
+
             if ( ! empty( $options['hide_out_of_stock'] ) ) {
                 $tax_query[] = array(
                     'taxonomy' => 'product_visibility',
@@ -424,6 +437,27 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
             }
 
             return is_numeric( $value ) ? (int) $value : $fallback;
+        }
+
+        /**
+         * Reads a global product attribute taxonomy, such as `pa_color`.
+         *
+         * Only a taxonomy WooCommerce lists as a product attribute counts, as
+         * in the Store API's attribute filter. A variable product holds the
+         * terms of its variations, so it matches through them.
+         *
+         * @since 1.2.4
+         *
+         * @param mixed $raw Attribute value.
+         * @return string Taxonomy name, or an empty string.
+         */
+        private static function read_attribute_taxonomy( $raw ): string {
+            $taxonomy = is_string( $raw ) ? sanitize_key( $raw ) : '';
+            if ( '' === $taxonomy || ! function_exists( 'wc_get_attribute_taxonomy_names' ) ) {
+                return '';
+            }
+
+            return in_array( $taxonomy, wc_get_attribute_taxonomy_names(), true ) ? $taxonomy : '';
         }
 
         /**

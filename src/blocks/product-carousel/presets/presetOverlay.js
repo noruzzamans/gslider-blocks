@@ -54,6 +54,8 @@ export const overlayStyles = {
 	readMoreColorHover: '#e2e8f0',
 	productMetaColor: '#ffffff',
 	productMetaLabelColor: '#cbd5e1',
+	saleCountdownColor: '#fecaca',
+	saleCountdownBoxColor: '#1f2d44',
 };
 
 /**

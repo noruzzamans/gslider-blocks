@@ -149,6 +149,10 @@ export const parseProductQueryOptions = ( attributes = {} ) => {
 		relatedFallback: RELATED_FALLBACKS.includes( relatedFallback )
 			? relatedFallback
 			: 'none',
+		attribute: sanitizeKey( attributes.productAttribute ?? '' ),
+		attributeTerms: readTermIds( attributes.productAttributeTerms ),
+		attributeMatch:
+			attributes.productAttributeMatch === 'all' ? 'all' : 'any',
 	};
 };
 
@@ -168,6 +172,8 @@ export const parseProductQueryOptions = ( attributes = {} ) => {
  *   or nothing, as ProductQueryBuilder::resolve_product_source() does.
  * - Upsells and cross-sells have no Store API parameter: the preview shows
  *   the latest products, and the editor says the page shows the real list.
+ * - A product attribute with chosen terms narrows every source; any or all
+ *   of the terms must match, as on the front end.
  *
  * @param {Object} attributes       Block attributes.
  * @param {number} currentProductId ID of the product being edited, 0 when it is not a product.
@@ -256,6 +262,16 @@ export const getProductQueryArgs = (
 			args.orderby = 'include';
 			delete args.order;
 			break;
+	}
+
+	if ( options.attribute && options.attributeTerms.length ) {
+		args.attributes = [
+			{
+				attribute: options.attribute,
+				term_id: options.attributeTerms,
+				operator: options.attributeMatch === 'all' ? 'and' : 'in',
+			},
+		];
 	}
 
 	// Hand-picked products and a product's own lists are set lists; an offset does not apply.
