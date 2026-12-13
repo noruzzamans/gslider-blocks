@@ -15,6 +15,9 @@ export const ARROW_OFFSET_PROPERTY = '--swiper-navigation-top-offset';
 const IMAGE_ON_TOP_LAYOUTS =
 	'.is-layout-minimal, .is-layout-timeline, .is-layout-newsroom';
 
+/** Card image the arrows are centred on by default. */
+export const DEFAULT_IMAGE_SELECTOR = '.gslider-post-carousel-image';
+
 /**
  * Distance from the top of `ancestor` to the top of `element`, read from the
  * layout tree so a transform on a card (hover lift, entrance animation) does
@@ -42,10 +45,14 @@ const offsetTopWithin = ( element, ancestor ) => {
 /**
  * The `top` value that puts centred arrows level with the card image.
  *
- * @param {HTMLElement} wrapper The block wrapper.
+ * @param {HTMLElement} wrapper       The block wrapper.
+ * @param {string}      imageSelector Selector of the card image.
  * @return {string} A pixel length, or an empty string to keep Swiper's 50%.
  */
-export const getArrowOffset = ( wrapper ) => {
+export const getArrowOffset = (
+	wrapper,
+	imageSelector = DEFAULT_IMAGE_SELECTOR
+) => {
 	// Images share one height only in equal-height cards, and only centred
 	// arrows are positioned by this offset.
 	// A vertical carousel puts its centred arrows above and below the slides.
@@ -64,7 +71,7 @@ export const getArrowOffset = ( wrapper ) => {
 		'.swiper-button-prev, .swiper-button-next'
 	);
 	const images = [
-		...( track?.querySelectorAll( '.gslider-post-carousel-image' ) || [] ),
+		...( track?.querySelectorAll( imageSelector ) || [] ),
 	].filter( ( candidate ) => candidate.offsetHeight > 0 );
 	// The arrows are positioned inside their offset parent, which is the
 	// wrapper, the `.swiper`, or the arrow container, so both are measured
@@ -99,11 +106,16 @@ export const getArrowOffset = ( wrapper ) => {
  * the size of the block or of an image, and the wrapper's classes (equal
  * height, arrow position and layout are classes).
  *
- * @param {HTMLElement} wrapper  The block wrapper.
- * @param {Function}    onChange Called with the current offset; it may repeat.
+ * @param {HTMLElement} wrapper       The block wrapper.
+ * @param {Function}    onChange      Called with the current offset; it may repeat.
+ * @param {string}      imageSelector Selector of the card image.
  * @return {Function} Stops watching.
  */
-export const watchArrowOffset = ( wrapper, onChange ) => {
+export const watchArrowOffset = (
+	wrapper,
+	onChange,
+	imageSelector = DEFAULT_IMAGE_SELECTOR
+) => {
 	// The wrapper can live in the editor's canvas iframe, so use its window.
 	const view = wrapper?.ownerDocument.defaultView;
 	if ( ! view?.ResizeObserver ) {
@@ -111,11 +123,11 @@ export const watchArrowOffset = ( wrapper, onChange ) => {
 	}
 	// No cache here: the editor also sets the offset from its own effect, and
 	// a remembered value would hide a change back to it.
-	const report = () => onChange( getArrowOffset( wrapper ) );
+	const report = () => onChange( getArrowOffset( wrapper, imageSelector ) );
 	const sizeObserver = new view.ResizeObserver( report );
 	sizeObserver.observe( wrapper );
 	wrapper
-		.querySelectorAll( '.gslider-post-carousel-image' )
+		.querySelectorAll( imageSelector )
 		.forEach( ( image ) => sizeObserver.observe( image ) );
 	const classObserver = view.MutationObserver
 		? new view.MutationObserver( report )

@@ -113,6 +113,7 @@ const loadBlock = ( sourceRoot, block, tmpDir ) => {
 			'@Components': path.join( sourceRoot, 'src/components' ),
 			'@Utils': path.join( sourceRoot, 'src/utils' ),
 			'@Constants': path.join( sourceRoot, 'src/constants' ),
+			'@Carousel': path.join( sourceRoot, 'src/carousel' ),
 		},
 		nodePaths: [ path.join( repoRoot, 'node_modules' ) ],
 		logLevel: 'error',

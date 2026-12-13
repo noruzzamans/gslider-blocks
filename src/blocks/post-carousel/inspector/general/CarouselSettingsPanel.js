@@ -11,7 +11,7 @@ import {
 	canFade,
 	SINGLE_POST_EFFECTS,
 	resolveCarouselDirection,
-} from '../../carouselEffect';
+} from '@Carousel/carouselEffect';
 
 /**
  * Shown under each column control: the frontend and the canvas drop columns

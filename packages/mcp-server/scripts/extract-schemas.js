@@ -27,6 +27,7 @@ const aliases = {
 	'@Blocks': path.join( rootDir, 'src/blocks' ),
 	'@Controls': path.join( rootDir, 'blocks-config/gslider-controls' ),
 	'@Store': path.join( rootDir, 'src/store' ),
+	'@Carousel': path.join( rootDir, 'src/carousel' ),
 	'@Attributes': path.join( rootDir, 'blocks-config/blocks-attributes' ),
 };
 

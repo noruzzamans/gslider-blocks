@@ -24,10 +24,10 @@ The Post Carousel shows posts (or any public post type) in a Swiper slider. The 
 | `edit.js` | Editor component: post fetching, Swiper lifecycle, toolbar, skeleton/empty states, card preview markup |
 | `save.js` | Returns `null` (dynamic block) |
 | `render.php` | Thin bootstrap → `PostCarouselRenderer::render()` |
-| `view.js` | Frontend Swiper init, newsroom thumbs sync, autoplay progress line, animations, reduced motion |
-| `fitColumns.js` | `createFittedSwiper()`: caps the column count by the container width and turns loop off where there are too few slides. Used by `view.js` and `edit.js` (see §4.1) |
+| `view.js` | Frontend entry: calls `initCarousels()` from `src/carousel/view.js` (Swiper init, newsroom thumbs sync, autoplay progress line, animations, reduced motion) |
+| `src/carousel/fitColumns.js` | `createFittedSwiper()`: caps the column count by the container width and turns loop off where there are too few slides. Used by `view.js` and `edit.js` (see §4.1) |
 | `gridPages.js` | `GridSwiperWrapper` and `groupGridPages()`: group the editor's cards into Overlay Grid pages of five, like `PostCarouselRenderer::render_grid_pages()` |
-| `carouselEffect.js` | `resolveCarouselEffect()`: the transition effect the editor's Swiper runs with; fade, cube, flip and cards only where one post shows at a time (see §4.2) |
+| `src/carousel/carouselEffect.js` | `resolveCarouselEffect()`: the transition effect the editor's Swiper runs with; fade, cube, flip and cards only where one post shows at a time (see §4.2) |
 | `styling.js` + `styling/*` | Builds the `blockStyle` CSS string (Desktop + Tablet ≤1024px + Mobile ≤767px) |
 | `inspector.js` + `inspector/*` | Sidebar: General / Styles / Advanced tabs |
 | `preset.js` + `presets/*` | 9 presets (attribute override objects + selector metadata) |

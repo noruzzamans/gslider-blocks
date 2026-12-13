@@ -26,8 +26,8 @@ import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import generatePostCarouselStyle from './styling';
 import { normalizeContentOrder } from './content-order';
 import blockAttributes from './attributes';
-import createFittedSwiper from './fitColumns';
-import holdWhileEditing from './editorHold';
+import createFittedSwiper from '@Carousel/fitColumns';
+import holdWhileEditing from '@Carousel/editorHold';
 import GridSwiperWrapper, {
 	gridPostCountUpdates,
 	gridPageSize,
@@ -38,13 +38,13 @@ import {
 	resolveCarouselDirection,
 	effectSettings,
 	showsThumbStrip,
-} from './carouselEffect';
-import { bindThumbStrip } from './thumbStrip';
+} from '@Carousel/carouselEffect';
+import { bindThumbStrip } from '@Carousel/thumbStrip';
 import {
 	ARROW_OFFSET_PROPERTY,
 	getArrowOffset,
 	watchArrowOffset,
-} from './arrowPosition';
+} from '@Carousel/arrowPosition';
 import { toAllDevices } from './inspector/deviceIndependent';
 import buildPresetUpdates from './inspector/buildPresetUpdates';
 import useDerivedAttributes from './inspector/useDerivedAttributes';

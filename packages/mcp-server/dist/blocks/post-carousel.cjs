@@ -6108,7 +6108,7 @@ var buildNavArrowBorderRadius = (attributes2, device) => {
   return "border-radius: 50px 50px 50px 50px;";
 };
 
-// ../../src/blocks/post-carousel/carouselEffect.js
+// ../../src/carousel/carouselEffect.js
 var EFFECTS = ["slide", "coverflow", "fade", "cube", "flip", "cards"];
 var SINGLE_POST_EFFECTS = ["fade", "cube", "flip", "cards"];
 var DEFAULT_COLUMNS = { Desktop: 3, Tablet: 2, Mobile: 1 };

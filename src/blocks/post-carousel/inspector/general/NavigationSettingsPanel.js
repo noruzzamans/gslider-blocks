@@ -12,7 +12,7 @@ import Select2Control from '@Components/select2-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import IconPicker from '@Components/icon-picker';
 import ImageControl from '@Components/image-control';
-import { showsThumbStrip } from '../../carouselEffect';
+import { showsThumbStrip } from '@Carousel/carouselEffect';
 
 const THUMB_SIZE_OPTIONS = [
 	{ label: __( 'Small', 'gslider-blocks' ), value: 'small' },
