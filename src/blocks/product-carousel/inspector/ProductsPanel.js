@@ -146,6 +146,12 @@ const TaxonomyTermPicker = ( { taxonomy, value, setAttributes } ) => {
 /** Store API route of the global product attributes. */
 const STORE_ATTRIBUTES_PATH = '/wc/store/v1/products/attributes';
 
+const FEATURED_FILTER_OPTIONS = [
+	{ value: 'all', label: __( 'All Products', 'gslider-blocks' ) },
+	{ value: 'only', label: __( 'Featured Only', 'gslider-blocks' ) },
+	{ value: 'exclude', label: __( 'Not Featured', 'gslider-blocks' ) },
+];
+
 const VARIATION_CARD_OPTIONS = [
 	{ value: 'off', label: __( 'One Card per Product', 'gslider-blocks' ) },
 	{
@@ -161,6 +167,12 @@ const VARIATION_CARD_OPTIONS = [
 const OUT_OF_STOCK_OPTIONS = [
 	{ value: false, label: __( 'Show', 'gslider-blocks' ) },
 	{ value: true, label: __( 'Hide', 'gslider-blocks' ) },
+];
+
+const SALE_FILTER_OPTIONS = [
+	{ value: 'all', label: __( 'All Products', 'gslider-blocks' ) },
+	{ value: 'on_sale', label: __( 'On Sale Only', 'gslider-blocks' ) },
+	{ value: 'not_on_sale', label: __( 'Not on Sale', 'gslider-blocks' ) },
 ];
 
 /** What each source shows, under the source control. */
@@ -601,6 +613,7 @@ const ProductsPanel = ( {
 		productTags,
 		includeProducts,
 		hideOutOfStock,
+		saleFilter,
 	} = attributes;
 	const {
 		source,
@@ -936,6 +949,17 @@ const ProductsPanel = ( {
 					</p>
 				) }
 
+			{ ! isPicked && source !== 'featured' && (
+				<SelectControls
+					label={ __( 'Featured Products', 'gslider-blocks' ) }
+					options={ FEATURED_FILTER_OPTIONS }
+					value={ attributes.featuredFilter || 'all' }
+					onChange={ ( value ) =>
+						setAttributes( { featuredFilter: value } )
+					}
+				/>
+			) }
+
 			{ ! isPicked && (
 				<SwitcherControl
 					label={ __(
@@ -961,6 +985,29 @@ const ProductsPanel = ( {
 				/>
 			) }
 
+			{ source !== 'on_sale' && (
+				<>
+					<SelectControls
+						label={ __( 'Sale Products', 'gslider-blocks' ) }
+						options={ SALE_FILTER_OPTIONS }
+						value={ saleFilter || 'all' }
+						onChange={ ( value ) =>
+							setAttributes( { saleFilter: value } )
+						}
+					/>
+					<p className="components-base-control__help">
+						{ saleFilter === 'not_on_sale'
+							? __(
+									'Products on sale do not show, including a variable product with a variation on sale.',
+									'gslider-blocks'
+							  )
+							: __(
+									'Narrows the products of the source to those on sale, or leaves them out.',
+									'gslider-blocks'
+							  ) }
+					</p>
+				</>
+			) }
 			<SwitcherControl
 				label={ __( 'Out-of-Stock Products', 'gslider-blocks' ) }
 				options={ OUT_OF_STOCK_OPTIONS }

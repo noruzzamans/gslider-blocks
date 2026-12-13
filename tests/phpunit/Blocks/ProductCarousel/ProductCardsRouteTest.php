@@ -201,6 +201,13 @@ class ProductCardsRouteTest {
 		$this->assert_true( 2 === $route->get_cards( $this->request( ProductCardsRoute::sign( array(), 'gslider', 6 ), $with_sold ) )->get_data()['count'], 'Sold-out products show by default' );
 		$this->assert_true( 1 === $route->get_cards( $this->request( ProductCardsRoute::sign( array(), 'gslider', 6, true ), $with_sold ) )->get_data()['count'], 'Sold-out products stay out when the block hides them' );
 
+		$sale      = gslider_wc_stub_add_product( array( 'name' => 'Sale', 'regular_price' => '10', 'sale_price' => '8' ) );
+		$with_sale = array( $sale->get_id(), $a->get_id() );
+		$this->assert_true( ProductCardsRoute::sign( array(), 'gslider', 6 ) === ProductCardsRoute::sign( array(), 'gslider', 6, false, 'all' ), 'All products sign the settings as before' );
+		$this->assert_true( 2 === $route->get_cards( $this->request( ProductCardsRoute::sign( array(), 'gslider', 6 ), $with_sale ) )->get_data()['count'], 'Products on sale show by default' );
+		$this->assert_true( array( $sale->get_id() ) === $this->ids_in( $route->get_cards( $this->request( ProductCardsRoute::sign( array(), 'gslider', 6, false, 'on_sale' ), $with_sale ) )->get_data()['html'] ), 'On sale only keeps the products on sale' );
+		$this->assert_true( array( $a->get_id() ) === $this->ids_in( $route->get_cards( $this->request( ProductCardsRoute::sign( array(), 'gslider', 6, false, 'not_on_sale' ), $with_sale ) )->get_data()['html'] ), 'Not on sale leaves them out' );
+
 		$theme = $route->get_cards( $this->request( ProductCardsRoute::sign( array(), 'theme', 6 ), array( $a->get_id() ) ) )->get_data();
 		$this->assert_true( false !== strpos( $theme['html'], 'gslider-product-carousel-theme-card' ), 'The theme card is used when the block uses it' );
 	}

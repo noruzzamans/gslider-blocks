@@ -398,6 +398,25 @@ describe( 'getProductQueryArgs', () => {
 			} )
 		).toBe( null );
 	} );
+
+	it( 'narrows the products to those on sale, or leaves them out', () => {
+		expect( getProductQueryArgs( {} ) ).not.toHaveProperty( 'on_sale' );
+		expect( getProductQueryArgs( { saleFilter: 'on_sale' } ).on_sale ).toBe(
+			true
+		);
+		expect(
+			getProductQueryArgs( { saleFilter: 'not_on_sale' } ).on_sale
+		).toBe( false );
+		expect(
+			getProductQueryArgs( { saleFilter: 'cheap' } )
+		).not.toHaveProperty( 'on_sale' );
+		expect(
+			getProductQueryArgs( {
+				productSource: 'on_sale',
+				saleFilter: 'not_on_sale',
+			} ).on_sale
+		).toBe( true );
+	} );
 } );
 
 describe( 'Only products with an image', () => {
@@ -424,5 +443,32 @@ describe( 'Only products with an image', () => {
 			} )
 		).toHaveLength( 4 );
 		expect( keepWithImage( products, {} ) ).toHaveLength( 4 );
+	} );
+} );
+
+describe( 'Featured filter', () => {
+	it( 'sends featured true or false with any source but featured and picks', () => {
+		expect(
+			getProductQueryArgs( {
+				productSource: 'on_sale',
+				featuredFilter: 'only',
+			} ).featured
+		).toBe( true );
+		expect(
+			getProductQueryArgs( {
+				productSource: 'latest',
+				featuredFilter: 'exclude',
+			} ).featured
+		).toBe( false );
+		expect(
+			getProductQueryArgs( {
+				productSource: 'picked',
+				includeProducts: '3',
+				featuredFilter: 'only',
+			} ).featured
+		).toBeUndefined();
+		expect(
+			getProductQueryArgs( { featuredFilter: 'maybe' } ).featured
+		).toBeUndefined();
 	} );
 } );

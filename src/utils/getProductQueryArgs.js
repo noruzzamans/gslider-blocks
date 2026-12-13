@@ -40,6 +40,9 @@ export const RELATED_FALLBACKS = [
 ];
 
 /** Orders, as ProductQueryBuilder::ORDERBY. */
+/** Every product, products on sale only, or products not on sale. */
+export const SALE_FILTERS = [ 'all', 'on_sale', 'not_on_sale' ];
+
 export const PRODUCT_ORDER_BY = [ 'date', 'title', 'rand' ];
 
 /** Most products one block shows, as ProductQueryBuilder::MAX_PRODUCTS. */
@@ -126,6 +129,7 @@ export const parseProductQueryOptions = ( attributes = {} ) => {
 	const orderBy = sanitizeKey( attributes.orderBy ?? 'date' );
 	const order = sanitizeKey( attributes.order ?? 'desc' );
 	const relatedFallback = sanitizeKey( attributes.relatedFallback ?? 'none' );
+	const saleFilter = sanitizeKey( attributes.saleFilter ?? 'all' );
 
 	return {
 		source: PRODUCT_SOURCES.includes( source ) ? source : 'latest',
@@ -147,6 +151,12 @@ export const parseProductQueryOptions = ( attributes = {} ) => {
 		includeProducts: parsePostIds( attributes.includeProducts ?? '' ),
 		hideOutOfStock: notEmpty( attributes.hideOutOfStock ),
 		onlyWithImage: notEmpty( attributes.onlyWithImage ),
+		saleFilter: SALE_FILTERS.includes( saleFilter ) ? saleFilter : 'all',
+		featuredFilter: [ 'only', 'exclude' ].includes(
+			attributes.featuredFilter
+		)
+			? attributes.featuredFilter
+			: 'all',
 		relatedProduct: Math.max(
 			0,
 			readDesktopInt( attributes, 'relatedProduct', 0 )
@@ -353,9 +363,22 @@ export const getProductQueryArgs = (
 		args.stock_status = [ 'instock', 'onbackorder' ];
 	}
 
+	// Featured only, or not featured, as on the page.
+	if (
+		options.featuredFilter !== 'all' &&
+		! [ 'featured', 'picked' ].includes( options.source )
+	) {
+		args.featured = options.featuredFilter === 'only';
+	}
+
 	// The Store API cannot filter by image: ask for more, and the preview keeps those with one.
 	if ( options.onlyWithImage && options.source !== 'picked' ) {
 		args.per_page = Math.min( 100, options.count + 20 );
+	}
+
+	// On sale only, or not on sale: narrows every source but On Sale itself.
+	if ( options.saleFilter !== 'all' && options.source !== 'on_sale' ) {
+		args.on_sale = options.saleFilter === 'on_sale';
 	}
 
 	return args;
