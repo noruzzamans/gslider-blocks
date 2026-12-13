@@ -68,12 +68,15 @@ export const minimalStyles = {
 	showOutOfStockBadge: allDevices( false ),
 	showProductDescription: allDevices( false ),
 	showSaleCountdown: allDevices( false ),
+	showQuickView: allDevices( false ),
 
 	/* Card: no surface, border, padding or shadow. */
 	equalHeight: true,
 	productTextAlign: allDevices( '' ),
 	contentPosition: allDevices( 'below' ),
+	actionsOverImage: allDevices( false ),
 	cardElementOrder: [ ...DEFAULT_PRODUCT_ELEMENT_ORDER ],
+	imageHoverEffect: 'none',
 	productCardNormalBackgroundType: 'classic',
 	productCardNormalClassicColor: '',
 	productCardHoverBackgroundType: 'classic',

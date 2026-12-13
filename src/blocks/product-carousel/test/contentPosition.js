@@ -68,7 +68,7 @@ describe( 'Product Carousel content position', () => {
 			`${ CARD } > .gslider-product-carousel-image { grid-area: 1 / 1;`
 		);
 		expect( css ).toContain(
-			`${ CARD } > .gslider-product-carousel-body { grid-area: 1 / 1; align-self: end;`
+			`${ CARD } > .gslider-product-carousel-body { display: flex; grid-area: 1 / 1; align-self: end;`
 		);
 		expect( css ).toContain(
 			'color-mix(in srgb, #111c2d 92%, transparent) 40px'
@@ -150,6 +150,94 @@ describe( 'Product Carousel content position', () => {
 			showsPlayPause( { carouselMode: 'marquee' } ) &&
 				! showsPlayPause( {} )
 		).toBe( true );
+	} );
+
+	it( 'puts the buttons over the image on devices that ask for it', () => {
+		const attributes = {
+			actionsOverImage: { Desktop: true, Tablet: true, Mobile: false },
+			productCardNormalBackgroundType: 'classic',
+			productCardNormalClassicColor: '#ffffff',
+		};
+		const desktop = buildContentPositionStyles(
+			attributes,
+			'Desktop',
+			WRAPPER
+		);
+		const mobile = buildContentPositionStyles(
+			attributes,
+			'Mobile',
+			WRAPPER
+		);
+		const ACTIONS = `${ CARD } > .gslider-product-carousel-body > .gslider-product-carousel-actions`;
+
+		expect( desktop ).toContain(
+			`${ CARD } { display: grid; grid-template: none / minmax(0, 1fr);`
+		);
+		expect( desktop ).toContain(
+			`${ CARD } > .gslider-product-carousel-body { display: contents;`
+		);
+		expect( desktop ).toContain(
+			`${ ACTIONS } { grid-area: 1 / 1; align-self: end;`
+		);
+		expect( desktop ).toContain( 'opacity: 0;' );
+		expect( desktop ).toContain(
+			`${ CARD }:hover > .gslider-product-carousel-body > .gslider-product-carousel-actions, ${ CARD }:focus-within > .gslider-product-carousel-body > .gslider-product-carousel-actions { opacity: 1; }`
+		);
+		expect( desktop ).toContain(
+			'color-mix(in srgb, #ffffff 92%, transparent) 24px'
+		);
+		// A device without the option gets every rule back.
+		expect( mobile ).toContain(
+			`${ CARD } { display: flex; grid-template: none;`
+		);
+		expect( mobile ).toContain(
+			`${ ACTIONS } { grid-area: auto; align-self: auto; position: static; z-index: auto; display: block;`
+		);
+		expect( mobile ).toContain(
+			'padding: 12px 0 0; background: none; opacity: 1;'
+		);
+	} );
+
+	it( 'keeps the buttons in the card where the content is not below the image', () => {
+		const css = ( position ) =>
+			buildContentPositionStyles(
+				{
+					contentPosition: {
+						Desktop: position,
+						Tablet: position,
+						Mobile: position,
+					},
+					actionsOverImage: {
+						Desktop: true,
+						Tablet: true,
+						Mobile: true,
+					},
+				},
+				'Desktop',
+				WRAPPER
+			);
+
+		[ 'above', 'left', 'right', 'over' ].forEach( ( position ) =>
+			expect( css( position ) ).not.toContain( 'display: contents;' )
+		);
+		expect(
+			buildContentPositionStyles(
+				{
+					actionsOverImage: {
+						Desktop: true,
+						Tablet: true,
+						Mobile: true,
+					},
+					showProductImage: {
+						Desktop: false,
+						Tablet: false,
+						Mobile: false,
+					},
+				},
+				'Desktop',
+				WRAPPER
+			)
+		).toBe( '' );
 	} );
 
 	it( 'falls back to the theme colour without a card colour', () => {

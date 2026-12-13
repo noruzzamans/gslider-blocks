@@ -116,6 +116,9 @@ const elementAttributes = {
 	/* Where the name, price and button sit: below, above, left of, right of
 	   or over the image. */
 	contentPosition: responsive( 'below' ),
+	/* The buttons sit over the bottom of the image and show on hover and
+	   keyboard focus (always on touch screens); content below the image only. */
+	actionsOverImage: responsive( false ),
 	/* Order of the parts of the card body (content-order.js). */
 	cardElementOrder: {
 		type: 'array',

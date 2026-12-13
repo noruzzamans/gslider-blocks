@@ -76,9 +76,15 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 		CONTENT_DIRECTIONS[ attributes.contentPosition?.[ each ] ]
 			? attributes.contentPosition[ each ]
 			: 'below';
+	// Buttons over the image: only below the image, and only with the image shown.
+	const actionsOverOn = ( each ) =>
+		attributes.actionsOverImage?.[ each ] === true &&
+		positionOf( each ) === 'below' &&
+		attributes.showProductImage?.[ each ] !== false;
 	if (
 		[ 'Desktop', 'Tablet', 'Mobile' ].every(
-			( each ) => positionOf( each ) === 'below'
+			( each ) =>
+				positionOf( each ) === 'below' && ! actionsOverOn( each )
 		)
 	) {
 		return '';
@@ -89,19 +95,32 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 	const isOver =
 		position === 'over' &&
 		attributes.showProductImage?.[ device ] !== false;
+	const actionsOver = actionsOverOn( device );
+	const isGrid = isOver || actionsOver;
 	const card = `${ wrapper } .gslider-product-carousel-card`;
 	const image = `${ card } > .gslider-product-carousel-image`;
+	const body = `${ card } > .gslider-product-carousel-body`;
+	const actions = `${ body } > .gslider-product-carousel-actions`;
 	const panel = contentPanelColor( attributes );
 	const keepClear = ( each ) =>
 		showsPlayPause( attributes ) &&
 		UNDER_PLAY_PAUSE.includes( positionOf( each ) );
+	const fade = ( height ) =>
+		`background: ${ panel }; background: linear-gradient(to bottom, color-mix(in srgb, ${ panel } 0%, transparent) 0, color-mix(in srgb, ${ panel } 92%, transparent) ${ height });`;
+
+	let gridTemplate = 'none';
+	if ( isOver ) {
+		gridTemplate = '1fr / minmax(0, 1fr)';
+	} else if ( actionsOver ) {
+		gridTemplate = 'none / minmax(0, 1fr)';
+	}
 
 	return [
 		rule(
 			card,
 			[
-				`display: ${ isOver ? 'grid' : 'flex' };`,
-				`grid-template: ${ isOver ? '1fr / minmax(0, 1fr)' : 'none' };`,
+				`display: ${ isGrid ? 'grid' : 'flex' };`,
+				`grid-template: ${ gridTemplate };`,
 				`flex-direction: ${ CONTENT_DIRECTIONS[ position ] };`,
 				`column-gap: ${ isSide ? '16px' : 'normal' };`,
 				`overflow: ${ isOver ? 'hidden' : 'visible' };`,
@@ -110,26 +129,60 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 		rule(
 			image,
 			[
-				`grid-area: ${ isOver ? '1 / 1' : 'auto' };`,
+				`grid-area: ${ isGrid ? '1 / 1' : 'auto' };`,
 				isSide
 					? 'flex: 0 0 40%; width: 40%;'
 					: 'flex: 0 1 auto; width: auto;',
 			].join( ' ' )
 		),
 		rule(
-			`${ card } > .gslider-product-carousel-body`,
+			body,
 			isOver
 				? [
+						'display: flex;',
 						'grid-area: 1 / 1;',
 						'align-self: end;',
 						'position: relative;',
 						'z-index: 1;',
 						'padding: 40px 16px 16px;',
-						`background: ${ panel };`,
-						`background: linear-gradient(to bottom, color-mix(in srgb, ${ panel } 0%, transparent) 0, color-mix(in srgb, ${ panel } 92%, transparent) 40px);`,
+						fade( '40px' ),
 				  ].join( ' ' )
-				: 'grid-area: auto; align-self: auto; position: static; z-index: auto; padding: 0; background: none;'
+				: `display: ${
+						actionsOver ? 'contents' : 'flex'
+				  }; grid-area: auto; align-self: auto; position: static; z-index: auto; padding: 0; background: none;`
 		),
+		/* Buttons over the image: they share the image's grid cell at its
+		   bottom edge, on a panel in the card colour so they keep the contrast
+		   they have on the card, and show on hover and keyboard focus (always
+		   on touch screens, by the stylesheet). The body's other parts follow
+		   the image as before. */
+		[ 'Desktop', 'Tablet', 'Mobile' ].some( actionsOverOn )
+			? [
+					rule(
+						actions,
+						actionsOver
+							? [
+									'grid-area: 1 / 1;',
+									'align-self: end;',
+									'position: relative;',
+									'z-index: 2;',
+									'display: flex;',
+									'flex-wrap: wrap;',
+									'justify-content: center;',
+									'gap: 8px;',
+									'padding: 28px 12px 12px;',
+									fade( '24px' ),
+									'opacity: 0;',
+									'transition: opacity 0.2s ease;',
+							  ].join( ' ' )
+							: 'grid-area: auto; align-self: auto; position: static; z-index: auto; display: block; flex-wrap: nowrap; justify-content: normal; gap: normal; padding: 12px 0 0; background: none; opacity: 1; transition: none;'
+					),
+					rule(
+						`${ card }:hover > .gslider-product-carousel-body > .gslider-product-carousel-actions, ${ card }:focus-within > .gslider-product-carousel-body > .gslider-product-carousel-actions`,
+						'opacity: 1;'
+					),
+			  ].join( ' ' )
+			: '',
 		/* The play/pause button sits in the top inline-end corner: keep the
 		   name clear of it where the content starts there. */
 		[ 'Desktop', 'Tablet', 'Mobile' ].some( keepClear )

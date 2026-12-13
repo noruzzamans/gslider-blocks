@@ -3,6 +3,7 @@ import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl } from '@wordpress/components';
 import { TEXT_ALIGN } from '@Constants';
 import ResponsiveAlignmentControl from '@Components/responsive-alignment-control';
+import ResponsiveToggleControl from '@Components/responsive-toggle-control';
 import {
 	spacingKeys,
 	BoundSpacingControl,
@@ -88,6 +89,22 @@ const CardStylePanel = ( {
 			setAttributes={ setAttributes }
 			className="gslider-product-carousel-content-position"
 		/>
+
+		<ResponsiveToggleControl
+			label={ __( 'Buttons Over the Image', 'gslider-blocks' ) }
+			toggleValue={ attributes.actionsOverImage }
+			setToggleValue={ ( value ) =>
+				setAttributes( { actionsOverImage: value } )
+			}
+			deviceType={ deviceType }
+			setAttributes={ setAttributes }
+		/>
+		<p className="components-base-control__help">
+			{ __(
+				'The add to cart and quick view buttons sit over the bottom of the image and show on hover and keyboard focus; touch screens always show them. Works with the content below the image.',
+				'gslider-blocks'
+			) }
+		</p>
 
 		<BoundSpacingControl
 			label={ __( 'Padding', 'gslider-blocks' ) }
