@@ -55,6 +55,7 @@ class RegistrationPatternsTest {
 		$this->test_curated_starter_patterns();
 		$this->test_directory_architecture_and_translations();
 		$this->test_woocommerce_pattern_needs_woocommerce();
+		$this->test_shop_section_patterns();
 
 		echo "\nAll GSlider Block Patterns Registration tests passed successfully!\n";
 	}
@@ -309,11 +310,13 @@ class RegistrationPatternsTest {
 		$patterns = RegistrationPatterns::getInstance();
 		$file     = $patterns->get_patterns_dir() . '/woocommerce-best-sellers-carousel.php';
 
-		if ( null !== $patterns->parse_pattern_file( $file ) ) {
-			fwrite( STDERR, "FAIL: The WooCommerce pattern registered without WooCommerce\n" );
-			exit( 1 );
+		foreach ( glob( $patterns->get_patterns_dir() . '/woocommerce-*.php' ) as $woo_file ) {
+			if ( null !== $patterns->parse_pattern_file( $woo_file ) ) {
+				fwrite( STDERR, 'FAIL: ' . basename( $woo_file ) . " registered without WooCommerce\n" );
+				exit( 1 );
+			}
 		}
-		echo "OK: The WooCommerce pattern is absent without WooCommerce\n";
+		echo "OK: The WooCommerce patterns are absent without WooCommerce\n";
 
 		if ( ! class_exists( 'WooCommerce', false ) ) {
 			eval( 'class WooCommerce {}' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- Stands in for the WooCommerce class in this test.
@@ -338,6 +341,66 @@ class RegistrationPatternsTest {
 			exit( 1 );
 		}
 		echo "OK: A pattern for an unknown plugin stays out\n";
+	}
+
+	/**
+	 * The shop section patterns (#1104): each is one product-carousel block
+	 * with its source and preset, translated, with no block ID so the editor
+	 * gives it the preset's look; Related products suits the single product
+	 * template.
+	 *
+	 * @return void
+	 */
+	public function test_shop_section_patterns(): void {
+		$patterns = RegistrationPatterns::getInstance();
+		$expected = array(
+			'woocommerce-new-arrivals-carousel'      => array( 'latest', 'classic-card' ),
+			'woocommerce-on-sale-countdown-carousel' => array( 'on_sale', 'deal-countdown' ),
+			'woocommerce-best-sellers-carousel'      => array( 'best_selling', 'classic-card' ),
+			'woocommerce-featured-product-hero'      => array( 'featured', 'product-hero' ),
+			'woocommerce-related-products-carousel'  => array( 'related', 'classic-card' ),
+			'woocommerce-shop-by-price-carousel'     => array( 'latest', 'classic-card' ),
+		);
+		$files = array_map(
+			static function ( $file ) {
+				return basename( $file, '.php' );
+			},
+			glob( $patterns->get_patterns_dir() . '/woocommerce-*.php' )
+		);
+		sort( $files );
+		$names = array_keys( $expected );
+		sort( $names );
+		if ( $files !== $names ) {
+			fwrite( STDERR, 'FAIL: The WooCommerce patterns are not the six shop sections: ' . implode( ', ', $files ) . "\n" );
+			exit( 1 );
+		}
+
+		foreach ( $expected as $name => $want ) {
+			$pattern = $patterns->parse_pattern_file( $patterns->get_patterns_dir() . '/' . $name . '.php' );
+			$block   = is_array( $pattern ) && preg_match( '/^<!-- wp:gslider-blocks\/product-carousel (\{.*\}) \/-->$/', $pattern['content'], $match ) ? json_decode( $match[1], true ) : null;
+			if ( ! is_array( $block ) ) {
+				fwrite( STDERR, "FAIL: {$name} is not one self-closing product-carousel block\n" );
+				exit( 1 );
+			}
+			if ( $want[0] !== ( $block['productSource'] ?? '' ) || $want[1] !== ( $block['presetStyle'] ?? '' ) ) {
+				fwrite( STDERR, "FAIL: {$name} does not show {$want[0]} with the {$want[1]} preset\n" );
+				exit( 1 );
+			}
+			if ( '' !== $want[1] && isset( $block['blockId'] ) ) {
+				fwrite( STDERR, "FAIL: {$name} has a block ID, so the editor would not give it its preset's look\n" );
+				exit( 1 );
+			}
+			if ( '' === (string) $pattern['description'] || $pattern['title'] === $name ) {
+				fwrite( STDERR, "FAIL: {$name} has no title or description\n" );
+				exit( 1 );
+			}
+			$templates = $pattern['templateTypes'] ?? array();
+			if ( ( 'woocommerce-related-products-carousel' === $name ? array( 'single-product' ) : array() ) !== $templates ) {
+				fwrite( STDERR, "FAIL: {$name} has the wrong template types\n" );
+				exit( 1 );
+			}
+		}
+		echo "OK: The six shop section patterns show their sources and presets\n";
 	}
 }
 

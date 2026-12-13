@@ -11,7 +11,7 @@ Product Carousel shows WooCommerce products as a carousel of product cards: the 
   - the block prints nothing on the page;
   - the editor shows a placeholder that says WooCommerce is missing, or which version is needed and which one runs;
   - the WooCommerce-only REST routes (quick view, product cards) are not registered;
-  - the bundled WooCommerce pattern is not registered.
+  - the bundled WooCommerce patterns are not registered.
 - **With no matching product:** the block prints nothing, or the **No Products Found** message inside an empty wrapper (`.gslider-product-carousel-wrapper.is-empty`).
 
 ## Attributes
@@ -77,6 +77,21 @@ The attributes that decide which products show and how the carousel behaves:
 | `in_cart` | The products in the visitor's cart; filled in by the browser (see below). |
 
 **Catalog rules:** every source leaves out products hidden from the catalog, drafts, private products and password-protected products. Sold-out products follow the store's **Hide out of stock items** setting, and the block's own toggle.
+
+## Bundled patterns
+
+Six shop sections in the **GSlider Blocks** pattern category. They register only while WooCommerce is active (`Requires Plugins: woocommerce` in the pattern header). Each is one Product Carousel block:
+
+| Pattern | Source | Preset |
+| --- | --- | --- |
+| New Arrivals | `latest` | Classic Card |
+| On Sale Now | `on_sale` | Deal Countdown: a countdown for sales with an end date |
+| Best Sellers | `best_selling` | Classic Card |
+| Featured Product Hero | `featured` | Product Hero: one product per slide |
+| Related Products | `related`; with no product, best sellers | Classic Card. Offered for the single product template (`Template Types: single-product`). |
+| Shop by Price | `latest`, at most 25 in the store currency | Classic Card |
+
+The patterns name their preset (`presetStyle`) and have no `blockId`. On insert, the editor gives the block a new ID and its preset's look, as for a new block. The few attributes the pattern sets are kept.
 
 ## Markup
 
