@@ -1,0 +1,356 @@
+<?php
+/**
+ * Unit tests for GSlider\Query\ProductQueryBuilder.
+ *
+ * Verifies that:
+ * 1. Missing and invalid attributes fall back to the defaults; the count is kept between 1 and 30 and the offset between 0 and 100.
+ * 2. Every source keeps WooCommerce's catalog visibility rule, so catalog-hidden products never appear.
+ * 3. Out-of-stock products follow the store setting, and the block toggle hides them as well.
+ * 4. Latest, featured, on-sale, category and tag sources build the WooCommerce query for each.
+ * 5. An empty on-sale, category, tag or hand-picked list matches no product, never every product.
+ * 6. Hand-picked products keep their order, ignore the count and offset, and reject bad IDs.
+ * 7. Without WooCommerce the query matches nothing.
+ *
+ * @package GSlider\Tests\Query
+ */
+
+require_once dirname( __DIR__ ) . '/stubs/woocommerce.php';
+require_once dirname( __DIR__ ) . '/bootstrap.php';
+require_once ABSPATH . 'includes/Utils/Helper.php';
+require_once ABSPATH . 'includes/Query/PostQueryBuilder.php';
+require_once ABSPATH . 'includes/Query/ProductQueryBuilder.php';
+
+use GSlider\Query\ProductQueryBuilder;
+
+/**
+ * Test class for GSlider\Query\ProductQueryBuilder.
+ */
+class ProductQueryBuilderTest {
+
+	/**
+	 * Assert a condition is true.
+	 *
+	 * @param bool   $condition Condition.
+	 * @param string $message   Message.
+	 * @return void
+	 */
+	private function assert_true( bool $condition, string $message ): void {
+		if ( ! $condition ) {
+			fwrite( STDERR, "FAIL: {$message}\n" );
+			exit( 1 );
+		}
+		fwrite( STDOUT, "OK: {$message}\n" );
+	}
+
+	/**
+	 * Assert two values are identical.
+	 *
+	 * @param mixed  $expected Expected value.
+	 * @param mixed  $actual   Actual value.
+	 * @param string $message  Message.
+	 * @return void
+	 */
+	private function assert_same( $expected, $actual, string $message ): void {
+		if ( $expected !== $actual ) {
+			fwrite( STDERR, "FAIL: {$message} (Expected: " . var_export( $expected, true ) . ', Got: ' . var_export( $actual, true ) . ")\n" );
+			exit( 1 );
+		}
+		fwrite( STDOUT, "OK: {$message}\n" );
+	}
+
+	/**
+	 * Builds the query arguments for block attributes.
+	 *
+	 * @param array $attributes Block attributes.
+	 * @return array
+	 */
+	private function args( array $attributes ): array {
+		return ProductQueryBuilder::build_query_args( ProductQueryBuilder::parse_query_options( $attributes ) );
+	}
+
+	/**
+	 * Returns the terms of the product_visibility clauses that exclude products.
+	 *
+	 * @param array $args Query arguments.
+	 * @return string[]
+	 */
+	private function excluded_visibility_terms( array $args ): array {
+		$terms = array();
+		foreach ( $args['tax_query'] ?? array() as $clause ) {
+			if ( is_array( $clause ) && 'product_visibility' === ( $clause['taxonomy'] ?? '' ) && 'NOT IN' === ( $clause['operator'] ?? '' ) ) {
+				$terms = array_merge( $terms, (array) $clause['terms'] );
+			}
+		}
+		sort( $terms );
+		return $terms;
+	}
+
+	/**
+	 * Returns the first tax clause for a taxonomy that includes terms.
+	 *
+	 * @param array  $args     Query arguments.
+	 * @param string $taxonomy Taxonomy.
+	 * @return array|null
+	 */
+	private function included_clause( array $args, string $taxonomy ) {
+		foreach ( $args['tax_query'] ?? array() as $clause ) {
+			if ( is_array( $clause ) && $taxonomy === ( $clause['taxonomy'] ?? '' ) && 'IN' === ( $clause['operator'] ?? '' ) ) {
+				return $clause;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Clears products and options between tests.
+	 *
+	 * @return void
+	 */
+	private function reset(): void {
+		global $wp_options;
+		gslider_wc_stub_reset();
+		$wp_options = array();
+	}
+
+	/**
+	 * Runs every test.
+	 *
+	 * @return void
+	 */
+	public function run_all_tests(): void {
+		$this->test_defaults_and_bounds();
+		$this->test_every_source_keeps_catalog_visibility();
+		$this->test_out_of_stock_follows_store_and_toggle();
+		$this->test_sources_build_woocommerce_queries();
+		$this->test_empty_lists_match_nothing();
+		$this->test_picked_products_keep_their_order();
+		$this->test_without_woocommerce_matches_nothing();
+		fwrite( STDOUT, "\nAll ProductQueryBuilder tests passed.\n" );
+	}
+
+	/**
+	 * Test 1: missing and invalid attributes fall back to the defaults; count and offset are bounded.
+	 *
+	 * @return void
+	 */
+	public function test_defaults_and_bounds(): void {
+		$this->reset();
+
+		$options = ProductQueryBuilder::parse_query_options( array() );
+		$this->assert_same( 'latest', $options['source'], 'A missing source means latest products' );
+		$this->assert_same( 6, $options['count'], 'A missing count means 6 products' );
+		$this->assert_same( 0, $options['offset'], 'A missing offset means 0' );
+		$this->assert_same( 'date', $options['orderby'], 'A missing order by means date' );
+		$this->assert_same( 'DESC', $options['order'], 'A missing order means newest first' );
+		$this->assert_same( false, $options['hide_out_of_stock'], 'Out-of-stock products are not hidden by the block by default' );
+
+		$args = $this->args( array() );
+		$this->assert_same( 'product', $args['post_type'], 'The query asks for products' );
+		$this->assert_same( 'publish', $args['post_status'], 'Only published products are queried' );
+		$this->assert_true( true === $args['no_found_rows'] && true === $args['ignore_sticky_posts'], 'The query skips counting rows and sticky posts' );
+
+		$invalid = ProductQueryBuilder::parse_query_options(
+			array(
+				'productSource' => 'everything<script>',
+				'orderBy'       => 'meta_value',
+				'order'         => 'sideways',
+			)
+		);
+		$this->assert_same( array( 'latest', 'date', 'DESC' ), array( $invalid['source'], $invalid['orderby'], $invalid['order'] ), 'Unknown source, order by and order fall back to the defaults' );
+
+		$this->assert_same( 30, ProductQueryBuilder::parse_query_options( array( 'productsPerPage' => 500 ) )['count'], 'The count is capped at 30' );
+		$this->assert_same( 1, ProductQueryBuilder::parse_query_options( array( 'productsPerPage' => -1 ) )['count'], 'A count of -1 cannot load every product' );
+		$this->assert_same( 12, ProductQueryBuilder::parse_query_options( array( 'productsPerPage' => array( 'Desktop' => 12, 'Mobile' => 2 ) ) )['count'], 'A per-device count uses the desktop value' );
+		$this->assert_same( 100, ProductQueryBuilder::parse_query_options( array( 'offset' => 999 ) )['offset'], 'The offset is capped at 100' );
+		$this->assert_same( 0, ProductQueryBuilder::parse_query_options( array( 'offset' => -4 ) )['offset'], 'A negative offset becomes 0' );
+
+		$args = $this->args(
+			array(
+				'productsPerPage' => 8,
+				'offset'          => 3,
+				'orderBy'         => 'title',
+				'order'           => 'asc',
+			)
+		);
+		$this->assert_same( array( 8, 3, 'title', 'ASC' ), array( $args['posts_per_page'], $args['offset'], $args['orderby'], $args['order'] ), 'Count, offset, order by and order reach the query' );
+		$this->assert_same( 'rand', $this->args( array( 'orderBy' => 'rand' ) )['orderby'], 'Random order is kept' );
+	}
+
+	/**
+	 * Test 2: every source keeps WooCommerce's catalog visibility rule.
+	 *
+	 * @return void
+	 */
+	public function test_every_source_keeps_catalog_visibility(): void {
+		$this->reset();
+		gslider_wc_stub_add_product(
+			array(
+				'regular_price' => '20',
+				'sale_price'    => '10',
+			)
+		);
+
+		$attributes = array(
+			'latest'   => array(),
+			'featured' => array(),
+			'on_sale'  => array(),
+			'category' => array( 'productCategories' => array( 15 ) ),
+			'tag'      => array( 'productTags' => array( 9 ) ),
+			'picked'   => array( 'includeProducts' => '12,13' ),
+		);
+		foreach ( ProductQueryBuilder::SOURCES as $source ) {
+			$args = $this->args( array_merge( array( 'productSource' => $source ), $attributes[ $source ] ) );
+			$this->assert_same( array( 'exclude-from-catalog' ), $this->excluded_visibility_terms( $args ), "The {$source} source excludes catalog-hidden products" );
+		}
+	}
+
+	/**
+	 * Test 3: out-of-stock products follow the store setting, and the block toggle hides them as well.
+	 *
+	 * @return void
+	 */
+	public function test_out_of_stock_follows_store_and_toggle(): void {
+		global $wp_options;
+		$this->reset();
+
+		$this->assert_same( array( 'exclude-from-catalog', 'outofstock' ), $this->excluded_visibility_terms( $this->args( array( 'hideOutOfStock' => true ) ) ), 'The block toggle hides out-of-stock products' );
+
+		$wp_options['woocommerce_hide_out_of_stock_items'] = 'yes';
+		$terms = $this->excluded_visibility_terms( $this->args( array() ) );
+		$this->assert_same( array( 'exclude-from-catalog', 'outofstock' ), $terms, 'A store that hides out-of-stock items hides them in the block too' );
+	}
+
+	/**
+	 * Test 4: latest, featured, on-sale, category and tag sources build the WooCommerce query for each.
+	 *
+	 * @return void
+	 */
+	public function test_sources_build_woocommerce_queries(): void {
+		$this->reset();
+		$sale  = gslider_wc_stub_add_product(
+			array(
+				'regular_price' => '45',
+				'sale_price'    => '42',
+			)
+		);
+		$other = gslider_wc_stub_add_product( array( 'regular_price' => '18' ) );
+
+		$latest = $this->args( array( 'productSource' => 'latest' ) );
+		$this->assert_true( ! isset( $latest['post__in'] ), 'Latest products are not limited to a list of IDs' );
+		$this->assert_same( 'date', $latest['orderby'], 'Latest products are ordered by date' );
+
+		$featured = $this->included_clause( $this->args( array( 'productSource' => 'featured' ) ), 'product_visibility' );
+		$this->assert_same( 'featured', $featured['terms'] ?? null, 'Featured products come from the featured visibility term' );
+
+		$on_sale = $this->args( array( 'productSource' => 'on_sale' ) );
+		$this->assert_same( array( $sale->get_id() ), $on_sale['post__in'], 'On-sale products come from wc_get_product_ids_on_sale()' );
+		$this->assert_true( ! in_array( $other->get_id(), $on_sale['post__in'], true ), 'A product without a sale is left out' );
+
+		$category = $this->included_clause(
+			$this->args(
+				array(
+					'productSource'     => 'category',
+					'productCategories' => array( '15', 0, -3, 15, 'x', 22 ),
+				)
+			),
+			'product_cat'
+		);
+		$this->assert_same( array( 15, 22 ), $category['terms'] ?? null, 'The category source keeps positive category IDs once' );
+
+		$tag = $this->included_clause(
+			$this->args(
+				array(
+					'productSource'     => 'tag',
+					'productTags'       => array( 9 ),
+					'productCategories' => array( 15 ),
+				)
+			),
+			'product_tag'
+		);
+		$this->assert_same( array( 9 ), $tag['terms'] ?? null, 'The tag source filters by product tag' );
+		$this->assert_true(
+			null === $this->included_clause(
+				$this->args(
+					array(
+						'productSource'     => 'tag',
+						'productTags'       => array( 9 ),
+						'productCategories' => array( 15 ),
+					)
+				),
+				'product_cat'
+			),
+			'The tag source ignores the categories of the category source'
+		);
+	}
+
+	/**
+	 * Test 5: an empty on-sale, category, tag or hand-picked list matches no product.
+	 *
+	 * @return void
+	 */
+	public function test_empty_lists_match_nothing(): void {
+		$this->reset();
+		gslider_wc_stub_add_product( array( 'regular_price' => '18' ) );
+
+		$this->assert_same( array( 0 ), $this->args( array( 'productSource' => 'on_sale' ) )['post__in'], 'No product on sale matches nothing' );
+		$this->assert_same( array( 0 ), $this->args( array( 'productSource' => 'category' ) )['post__in'], 'The category source without a category matches nothing' );
+		$this->assert_same( array( 0 ), $this->args( array( 'productSource' => 'tag' ) )['post__in'], 'The tag source without a tag matches nothing' );
+		$this->assert_same( array( 0 ), $this->args( array( 'productSource' => 'picked' ) )['post__in'], 'No hand-picked product matches nothing' );
+		$this->assert_same( array( 0 ), $this->args( array( 'productSource' => 'picked', 'includeProducts' => 'abc, -4, 0' ) )['post__in'], 'Only invalid hand-picked IDs match nothing' );
+	}
+
+	/**
+	 * Test 6: hand-picked products keep their order, ignore the count and offset, and reject bad IDs.
+	 *
+	 * @return void
+	 */
+	public function test_picked_products_keep_their_order(): void {
+		$this->reset();
+
+		$args = $this->args(
+			array(
+				'productSource'   => 'picked',
+				'includeProducts' => '42, 7, 42, abc, 19',
+				'productsPerPage' => 1,
+				'offset'          => 5,
+				'orderBy'         => 'title',
+			)
+		);
+		$this->assert_same( array( 42, 7, 19 ), $args['post__in'], 'Hand-picked IDs keep their order, once each, without bad values' );
+		$this->assert_same( 'post__in', $args['orderby'], 'Hand-picked products are shown in the picked order' );
+		$this->assert_same( 3, $args['posts_per_page'], 'Every hand-picked product is shown, whatever the count' );
+		$this->assert_true( ! isset( $args['offset'] ) && ! isset( $args['order'] ), 'Offset and order do not apply to hand-picked products' );
+
+		$ids  = implode( ',', range( 1, 40 ) );
+		$args = $this->args(
+			array(
+				'productSource'   => 'picked',
+				'includeProducts' => $ids,
+			)
+		);
+		$this->assert_same( 30, count( $args['post__in'] ), 'At most 30 products can be hand-picked' );
+		$this->assert_same( array( 5, 6 ), $this->args( array( 'productSource' => 'picked', 'includeProducts' => array( 5, '6' ) ) )['post__in'], 'Hand-picked IDs may also be an array' );
+	}
+
+	/**
+	 * Test 7: without WooCommerce the query matches nothing.
+	 *
+	 * Runs in a child process without the WooCommerce stubs.
+	 *
+	 * @return void
+	 */
+	public function test_without_woocommerce_matches_nothing(): void {
+		$root   = var_export( dirname( __DIR__, 3 ) . '/', true );
+		$script = '<?php define( "ABSPATH", ' . $root . ' ); require ' . var_export( dirname( __DIR__ ) . '/bootstrap.php', true ) . '; require ABSPATH . "includes/Utils/Helper.php"; require ABSPATH . "includes/Query/PostQueryBuilder.php"; require ABSPATH . "includes/Query/ProductQueryBuilder.php";'
+			. ' $a = GSlider\\Query\\ProductQueryBuilder::build_query_args( GSlider\\Query\\ProductQueryBuilder::parse_query_options( array() ) );'
+			. ' echo json_encode( array( function_exists( "WC" ), $a["post__in"] ?? null, isset( $a["tax_query"] ) ) );';
+		$file   = tempnam( sys_get_temp_dir(), 'gslider-pq' );
+		file_put_contents( $file, $script );
+		$output = shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( $file ) );
+		unlink( $file );
+
+		$this->assert_same( '[false,[0],false]', trim( (string) $output ), 'Without WooCommerce the query matches no product' );
+	}
+}
+
+( new ProductQueryBuilderTest() )->run_all_tests();

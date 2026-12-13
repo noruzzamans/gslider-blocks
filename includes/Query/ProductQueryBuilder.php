@@ -1,0 +1,263 @@
+<?php
+/**
+ * Product query builder.
+ *
+ * Turns the query attributes of the Product Carousel block (source, count,
+ * offset, order, categories, tags, hand-picked products and the out-of-stock
+ * toggle) into sanitized options and WP_Query arguments that follow
+ * WooCommerce's catalog rules.
+ *
+ * @package GSlider\Query
+ * @since   1.2.4
+ */
+
+namespace GSlider\Query;
+
+use GSlider\Utils\Helper;
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
+
+    /**
+     * Builds sanitized product query options and WP_Query arguments.
+     *
+     * Why WP_Query arguments and not wc_get_products(): wc_get_products() has
+     * no on-sale flag and no popularity or rating order, and it cannot take
+     * WooCommerce's own catalog visibility tax query. WooCommerce's Products
+     * shortcode and Product Collection block build WP_Query arguments the
+     * same way: the visibility and stock rules come from
+     * WC()->query->get_tax_query(), sales from wc_get_product_ids_on_sale()
+     * and featured products from the `featured` product_visibility term. So
+     * catalog-hidden products never appear, and out-of-stock products follow
+     * the store setting unless the block hides them as well.
+     *
+     * Random order is chosen when the page is rendered. On a cached page it
+     * only changes when the cache is rebuilt.
+     *
+     * @since 1.2.4
+     */
+    class ProductQueryBuilder {
+
+        /**
+         * Product sources this builder supports.
+         *
+         * @since 1.2.4
+         *
+         * @var string[]
+         */
+        public const SOURCES = array( 'latest', 'featured', 'on_sale', 'category', 'tag', 'picked' );
+
+        /**
+         * Allowlisted order by keys.
+         *
+         * @since 1.2.4
+         *
+         * @var string[]
+         */
+        public const ORDERBY = array( 'date', 'title', 'rand' );
+
+        /**
+         * Most products one block shows.
+         *
+         * @since 1.2.4
+         *
+         * @var int
+         */
+        public const MAX_PRODUCTS = 30;
+
+        /**
+         * Largest offset, the same as Post Carousel's.
+         *
+         * @since 1.2.4
+         *
+         * @var int
+         */
+        private const MAX_OFFSET = 100;
+
+        /**
+         * Parses and sanitizes the query attributes; a missing attribute means its default.
+         *
+         * @since 1.2.4
+         *
+         * @param array $attributes Raw block attributes.
+         * @return array<string, mixed> Sanitized query options.
+         */
+        public static function parse_query_options( array $attributes ): array {
+            $source = isset( $attributes['productSource'] ) ? sanitize_key( (string) $attributes['productSource'] ) : 'latest';
+            if ( ! in_array( $source, self::SOURCES, true ) ) {
+                $source = 'latest';
+            }
+
+            $count  = max( 1, min( self::MAX_PRODUCTS, self::read_desktop_int( $attributes, 'productsPerPage', 6 ) ) );
+            $offset = max( 0, min( self::MAX_OFFSET, self::read_desktop_int( $attributes, 'offset', 0 ) ) );
+
+            $orderby = isset( $attributes['orderBy'] ) ? sanitize_key( (string) $attributes['orderBy'] ) : 'date';
+            if ( ! in_array( $orderby, self::ORDERBY, true ) ) {
+                $orderby = 'date';
+            }
+
+            $order = strtoupper( isset( $attributes['order'] ) ? sanitize_key( (string) $attributes['order'] ) : 'desc' );
+            if ( ! in_array( $order, array( 'ASC', 'DESC' ), true ) ) {
+                $order = 'DESC';
+            }
+
+            return array(
+                'source'            => $source,
+                'count'             => $count,
+                'offset'            => $offset,
+                'orderby'           => $orderby,
+                'order'             => $order,
+                'categories'        => self::read_term_ids( $attributes['productCategories'] ?? array() ),
+                'tags'              => self::read_term_ids( $attributes['productTags'] ?? array() ),
+                'include_products'  => PostQueryBuilder::parse_post_ids( $attributes['includeProducts'] ?? '' ),
+                'hide_out_of_stock' => ! empty( $attributes['hideOutOfStock'] ),
+            );
+        }
+
+        /**
+         * Builds the WP_Query arguments for the parsed options.
+         *
+         * A source with nothing to show (no sale, no featured product, no
+         * chosen category, tag or product) matches no product, never every
+         * product. Without WooCommerce it matches nothing either.
+         *
+         * @since 1.2.4
+         *
+         * @param array $options Options from parse_query_options().
+         * @return array<string, mixed> Arguments ready for WP_Query.
+         */
+        public static function build_query_args( array $options ): array {
+            $args = array(
+                'post_type'           => 'product',
+                'post_status'         => 'publish',
+                'posts_per_page'      => (int) $options['count'],
+                'orderby'             => $options['orderby'],
+                'order'               => $options['order'],
+                'no_found_rows'       => true,
+                'ignore_sticky_posts' => true,
+            );
+
+            if ( ! function_exists( 'WC' ) || ! isset( WC()->query ) ) {
+                $args['post__in'] = array( 0 );
+                return $args;
+            }
+
+            $source    = (string) $options['source'];
+            $tax_query = array();
+
+            switch ( $source ) {
+                case 'featured':
+                    $tax_query[] = array(
+                        'taxonomy' => 'product_visibility',
+                        'field'    => 'name',
+                        'terms'    => 'featured',
+                        'operator' => 'IN',
+                    );
+                    break;
+
+                case 'on_sale':
+                    $args['post__in'] = self::ids_or_none( wc_get_product_ids_on_sale() );
+                    break;
+
+                case 'category':
+                case 'tag':
+                    $taxonomy = 'category' === $source ? 'product_cat' : 'product_tag';
+                    $term_ids = 'category' === $source ? $options['categories'] : $options['tags'];
+                    if ( empty( $term_ids ) ) {
+                        $args['post__in'] = array( 0 );
+                        break;
+                    }
+                    $tax_query = Helper::build_tax_query( array(), 'include', array(), 'include', array( $taxonomy => $term_ids ) );
+                    break;
+
+                case 'picked':
+                    $ids                    = self::ids_or_none( $options['include_products'] );
+                    $args['post__in']       = $ids;
+                    $args['posts_per_page'] = count( $ids );
+                    $args['orderby']        = 'post__in';
+                    unset( $args['order'] );
+                    break;
+            }
+
+            if ( 'picked' !== $source && $options['offset'] > 0 ) {
+                $args['offset'] = (int) $options['offset'];
+            }
+
+            if ( ! empty( $options['hide_out_of_stock'] ) ) {
+                $tax_query[] = array(
+                    'taxonomy' => 'product_visibility',
+                    'field'    => 'name',
+                    'terms'    => 'outofstock',
+                    'operator' => 'NOT IN',
+                );
+            }
+
+            $args['tax_query'] = WC()->query->get_tax_query( $tax_query ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+
+            return $args;
+        }
+
+        /**
+         * Returns the IDs, or a list that matches nothing when it is empty.
+         *
+         * @since 1.2.4
+         *
+         * @param array $ids Product IDs.
+         * @return int[] IDs for post__in.
+         */
+        private static function ids_or_none( array $ids ): array {
+            $ids = array_values( array_unique( array_filter( array_map( 'intval', $ids ) ) ) );
+            // post__in of [0] matches nothing, where an empty array would match every product.
+            return ! empty( $ids ) ? $ids : array( 0 );
+        }
+
+        /**
+         * Reads a whole number that may be stored per device; the desktop value applies.
+         *
+         * @since 1.2.4
+         *
+         * @param array  $attributes Raw block attributes.
+         * @param string $key        Attribute name.
+         * @param int    $fallback   Value when the attribute is missing.
+         * @return int
+         */
+        private static function read_desktop_int( array $attributes, string $key, int $fallback ): int {
+            if ( ! isset( $attributes[ $key ] ) ) {
+                return $fallback;
+            }
+
+            $value = $attributes[ $key ];
+            if ( is_array( $value ) ) {
+                $value = $value['Desktop'] ?? $fallback;
+            }
+
+            return is_numeric( $value ) ? (int) $value : $fallback;
+        }
+
+        /**
+         * Reads positive term IDs from an attribute.
+         *
+         * @since 1.2.4
+         *
+         * @param mixed $raw Attribute value.
+         * @return int[] Term IDs.
+         */
+        private static function read_term_ids( $raw ): array {
+            if ( ! is_array( $raw ) ) {
+                return array();
+            }
+
+            $ids = array_filter(
+                array_map( 'intval', $raw ),
+                static function ( $id ) {
+                    return $id > 0;
+                }
+            );
+
+            return array_values( array_unique( $ids ) );
+        }
+    }
+}

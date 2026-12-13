@@ -207,14 +207,15 @@ if ( ! class_exists( PostQueryBuilder::class, false ) ) {
          *
          * Accepts a comma-separated string or an array of integers and numeric
          * strings. Keeps positive IDs in their first-seen order, without
-         * duplicates, up to MAX_PICKED_POSTS.
+         * duplicates, up to MAX_PICKED_POSTS. Public so the product query reads
+         * hand-picked products the same way.
          *
          * @since 1.2.3
          *
          * @param mixed $raw Attribute value.
          * @return int[] Post IDs.
          */
-        private static function parse_post_ids( $raw ): array {
+        public static function parse_post_ids( $raw ): array {
             if ( is_string( $raw ) ) {
                 $raw = explode( ',', $raw );
             }
