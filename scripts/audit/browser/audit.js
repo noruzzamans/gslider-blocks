@@ -43,6 +43,26 @@
 				'.is-layout-overlay, .is-layout-hero, .is-layout-grid',
 			body: '.gslider-post-carousel-body',
 		},
+		'product-carousel': {
+			wrapper: '.gslider-product-carousel-wrapper',
+			track: '.swiper',
+			slide: ':scope > .swiper-wrapper > .swiper-slide',
+			card: '.gslider-product-carousel-card',
+			image: '.gslider-product-carousel-image',
+			title: '.gslider-product-carousel-name',
+			titleText: '.gslider-product-carousel-name-link',
+			excerpt: '.gslider-product-carousel-description',
+			meta: '.gslider-product-carousel-price',
+			metaText: '.gslider-product-carousel-price',
+			button: '.gslider-product-carousel-actions .button',
+			badge: '.gslider-product-carousel-badges',
+			prev: '.swiper-button-prev',
+			next: '.swiper-button-next',
+			bullet: '.swiper-pagination-bullet',
+			// The Overlay preset sets the card's text on the product photo.
+			photoSurface: '.is-preset-overlay',
+			body: '.gslider-product-carousel-body',
+		},
 	};
 
 	// Captured while the script loads; scan() resolves preview names against it.
@@ -273,7 +293,11 @@
 
 		const track = wrapper.querySelector( profile.track ) || wrapper;
 		const trackBox = rect( track );
-		const isTrackClipped = styleOf( track ).overflowX !== 'visible';
+		// A track clips its slides with overflow, or with an inset clip-path
+		// that leaves room for card shadows (Product Carousel).
+		const isTrackClipped =
+			styleOf( track ).overflowX !== 'visible' ||
+			styleOf( track ).clipPath.startsWith( 'inset(' );
 		const slides = [ ...track.querySelectorAll( profile.slide ) ].filter(
 			( slide ) => {
 				const box = slide.getBoundingClientRect();

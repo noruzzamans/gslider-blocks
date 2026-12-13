@@ -255,6 +255,43 @@ Product cards carry links and buttons in every slide, so the block meets these r
 
 **Order and markup:** the pause button comes before the slides. Product images and image links carry no `title` attribute.
 
+## Assets and weight
+
+Measured on the build of 1.2.4. Sizes are minified, then compressed with gzip level 9.
+
+| File | When it loads | Size | gzip |
+| --- | --- | --- | --- |
+| `build/blocks/product-carousel/view.js` | Pages with the block | 35.6 KB | 11.4 KB |
+| `build/blocks/product-carousel/style-index.css` | Pages with the block | 58.1 KB | 7.3 KB |
+| `assets/js/swiper-bundle.min.js`, `assets/css/swiper-bundle.min.css` | Pages with any GSlider slider, once per page | 154.0 KB, 18.5 KB | 42.8 KB, 4.8 KB |
+| `assets/js/fslightbox.min.js` | Only with **Image Lightbox** on | 31.4 KB | 10.0 KB |
+| Inline script that remembers the product | Only on product pages, and only once a Recently viewed block has rendered | about 0.3 KB | — |
+| `build/blocks/product-carousel/index.js` | The block editor only | 597.2 KB | 153.7 KB |
+
+**Loaded only when used:**
+- the quick view's content comes from `GET gslider/v1/quick-view/<id>` when its button is clicked;
+- the cards of the Recently viewed and In the cart sources come from `POST gslider/v1/product-cards` after the page loads;
+- adding to the cart calls the Store API when a button is clicked.
+
+Nothing is loaded for a feature that is switched off.
+
+## Audit
+
+The block and its ten presets are in the audit tools: `scripts/audit/preview.js --block product-carousel --preset <slug>` builds the previews, and `audit.js` has a `product-carousel` profile. See the `gslider-block-audit` skill.
+
+**Last audit:** 2026-12-14, with 12 products, on the test store's block theme, whose content column is 640px wide. In that theme the wide previews render in the content column too.
+
+- **Scan, at 1440, 820 and 390px:** every preset, wide and content column, shows no flag: no page overflow, no overlapping parts, no content outside its card, and no text below 4.5:1 against a flat background. The scan counts columns per carousel row, so for the Responsive Grid preset, which is a grid on desktop, its column number is not meaningful.
+- **By eye:**
+  - the long title "Rock & Roll Polo — “Special” Edition bold" fits the Overlay card at 390px;
+  - the Overlay text on its dark gradient is readable;
+  - the turned side cards of Center Spotlight pass under the arrows, as coverflow does in Post Carousel.
+- **Keyboard (Classic Card, 1440px):** Tab reaches the links and button of the cards in view, then the arrows and the pagination; cards out of view are skipped. Every control shows a focus ring: links dotted 2px, buttons solid 2px, arrows solid 3px, bullets solid 2px #007cba.
+
+**Not checked yet:**
+- a screen reader and other browsers;
+- a multilingual plugin, a multisite and a plugin that changes prices: each needs a plugin installed on the test store.
+
 ## Transforms
 
 **Into Product Carousel:** from the WooCommerce Product Collection block, its older product grid blocks, and a Post Carousel whose post type is `product`. The query maps onto the carousel's own sources:
