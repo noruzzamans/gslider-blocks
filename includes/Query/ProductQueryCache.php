@@ -109,7 +109,11 @@ if ( ! class_exists( '\GSlider\Query\ProductQueryCache', false ) ) {
         }
 
         /**
-         * The transient name for query arguments, in the current catalog version.
+         * The transient name for query arguments, in the current catalog
+         * version and the running GSlider and WooCommerce versions. An update
+         * of either can change what the same arguments return (WooCommerce
+         * orders by price, popularity and rating through its own clauses), so
+         * results cached before it are not read after it.
          *
          * @since 1.2.4
          *
@@ -117,7 +121,8 @@ if ( ! class_exists( '\GSlider\Query\ProductQueryCache', false ) ) {
          * @return string
          */
         public static function key( array $args ): string {
-            return self::PREFIX . md5( (string) wp_json_encode( $args ) . '|' . (string) get_option( self::VERSION_OPTION, '0' ) );
+            $versions = ( defined( 'GSLIDER_VERSION' ) ? (string) GSLIDER_VERSION : '' ) . '|' . ( defined( 'WC_VERSION' ) ? (string) WC_VERSION : '' );
+            return self::PREFIX . md5( (string) wp_json_encode( $args ) . '|' . (string) get_option( self::VERSION_OPTION, '0' ) . '|' . $versions );
         }
 
         /**

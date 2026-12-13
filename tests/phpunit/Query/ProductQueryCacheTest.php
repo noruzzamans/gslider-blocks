@@ -8,6 +8,7 @@
  * 3. Random order, the visitor's cart cross-sells and the filter skip the cache.
  * 4. Only product and variation posts, and product taxonomies, move the version on.
  * 5. Catalog hooks are registered.
+ * 6. The key names the GSlider and WooCommerce versions.
  *
  * @package GSlider\Tests\Query
  */
@@ -145,6 +146,12 @@ class ProductQueryCacheTest {
 		foreach ( array( 'woocommerce_update_product', 'woocommerce_product_set_stock', 'wc_after_products_starting_sales', 'wc_after_products_ending_sales', 'woocommerce_recorded_sales', 'wp_update_comment_count', 'set_object_terms' ) as $hook ) {
 			$this->assert_same( true, ! empty( $GLOBALS['wp_actions'][ $hook ] ), "{$hook} drops the cache" );
 		}
+
+		// 6.
+		$catalog = (string) get_option( ProductQueryCache::VERSION_OPTION, '0' );
+		$wc      = defined( 'WC_VERSION' ) ? (string) WC_VERSION : '';
+		$this->assert_same( ProductQueryCache::PREFIX . md5( wp_json_encode( $args ) . '|' . $catalog . '|' . GSLIDER_VERSION . '|' . $wc ), ProductQueryCache::key( $args ), 'The key names the GSlider and WooCommerce versions, so an update reads no older result' );
+		$this->assert_same( false, ProductQueryCache::PREFIX . md5( wp_json_encode( $args ) . '|' . $catalog ) === ProductQueryCache::key( $args ), 'A key from before the versions were in it is not read' );
 
 		fwrite( STDOUT, "\nAll ProductQueryCache tests passed.\n" );
 	}

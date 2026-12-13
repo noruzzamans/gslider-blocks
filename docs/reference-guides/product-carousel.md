@@ -161,6 +161,8 @@ Ordering by sales or rating reads meta for the whole catalog, so each block keep
 - reviews change;
 - a product's terms change, or a product term is edited or deleted.
 
+The name also holds the running GSlider and WooCommerce versions. Results cached before an update of either are never read after it, because an update can change what the same arguments return; WooCommerce orders by price, popularity and rating through its own clauses.
+
 The next render then queries again, and old entries expire on their own.
 
 **Loading:** kept IDs load their posts and meta in one go (`_prime_post_caches()`), so a cached render runs fewer queries than an uncached one.
