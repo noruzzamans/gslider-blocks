@@ -12,14 +12,18 @@
 @use "styles/card-grid";
 @use "styles/vertical-cards";
 @use "../../carousel/styles/play-pause";
-@use "../../carousel/styles/thumb-strip";
+@use "../../carousel/styles/thumb-strip" as strip;
 @use "../../carousel/styles/vertical";
 
 /* Shared carousel parts, for this block's wrapper. */
 $wrapper: ".gslider-post-carousel-wrapper";
 
 @include play-pause.styles($wrapper);
-@include thumb-strip.styles($wrapper);
+
+#{$wrapper}.has-thumb-strip {
+
+	@include strip.thumb-strip;
+}
 
 @include vertical.styles($wrapper) {
 
