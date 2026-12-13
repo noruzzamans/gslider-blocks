@@ -133,7 +133,27 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
          *
          * @var string[]
          */
-        public const ORDERBY = array( 'date', 'title', 'rand' );
+        public const ORDERBY = array( 'date', 'title', 'rand', 'price', 'popularity', 'rating', 'comment_count', 'modified', 'slug', 'menu_order', 'id', 'meta_value_num' );
+
+        /**
+         * Orders WooCommerce sets up, as the Store API does for the editor
+         * preview, so the page and the preview order alike.
+         *
+         * @since 1.2.4
+         *
+         * @var string[]
+         */
+        public const CATALOG_ORDERS = array( 'price', 'popularity', 'rating', 'comment_count', 'modified', 'slug', 'menu_order', 'id' );
+
+        /**
+         * Query variable that asks query() to show featured products first;
+         * it is part of the arguments, so the query cache keeps the two apart.
+         *
+         * @since 1.2.4
+         *
+         * @var string
+         */
+        public const FEATURED_FIRST_VAR = 'gslider_featured_first';
 
         /**
          * Most products one block shows.
@@ -174,6 +194,11 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
             if ( ! in_array( $orderby, self::ORDERBY, true ) ) {
                 $orderby = 'date';
             }
+            // A custom field order needs a key it may read; without one, newest first.
+            $order_meta_key = self::read_meta_key( $attributes['orderMetaKey'] ?? '' );
+            if ( 'meta_value_num' === $orderby && '' === $order_meta_key ) {
+                $orderby = 'date';
+            }
 
             $order = strtoupper( isset( $attributes['order'] ) ? sanitize_key( (string) $attributes['order'] ) : 'desc' );
             if ( ! in_array( $order, array( 'ASC', 'DESC' ), true ) ) {
@@ -205,6 +230,8 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 'low_stock_only'    => ! empty( $attributes['lowStockOnly'] ),
                 'filter_relation'   => 'any' === ( $attributes['filterRelation'] ?? 'all' ) ? 'any' : 'all',
                 'sale_filter'       => $sale_filter,
+                'order_meta_key'    => 'meta_value_num' === $orderby ? $order_meta_key : '',
+                'featured_first'    => ! empty( $attributes['featuredFirst'] ),
                 'keyword'           => self::read_keyword( $attributes['productKeyword'] ?? '' ),
                 'price_min'         => self::read_price( $attributes['priceMin'] ?? '' ),
                 'price_max'         => self::read_price( $attributes['priceMax'] ?? '' ),
@@ -569,6 +596,16 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 }
             }
 
+            // A custom field order reads its key; a product without the field does not show.
+            if ( 'meta_value_num' === ( $args['orderby'] ?? '' ) ) {
+                $args['meta_key'] = (string) $options['order_meta_key']; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+            }
+
+            // Featured products first, then the chosen order; a set list keeps its own order.
+            if ( ! empty( $options['featured_first'] ) && 'post__in' !== ( $args['orderby'] ?? '' ) && 'featured' !== $source && 'all' === (string) ( $options['featured_filter'] ?? 'all' ) ) {
+                $args[ self::FEATURED_FIRST_VAR ] = true;
+            }
+
             return $args;
         }
 
@@ -781,10 +818,7 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
          * @return array{key: string, value: string, compare: string}
          */
         private static function read_meta( array $attributes ): array {
-            $key = is_scalar( $attributes['productMetaKey'] ?? '' ) ? trim( sanitize_text_field( (string) ( $attributes['productMetaKey'] ?? '' ) ) ) : '';
-            if ( '' !== $key && ( strlen( $key ) > 255 || is_protected_meta( $key, 'post' ) ) ) {
-                $key = '';
-            }
+            $key   = self::read_meta_key( $attributes['productMetaKey'] ?? '' );
             $value = is_scalar( $attributes['productMetaValue'] ?? '' ) ? sanitize_text_field( (string) ( $attributes['productMetaValue'] ?? '' ) ) : '';
 
             return array(
@@ -792,6 +826,20 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 'value'   => $value,
                 'compare' => Helper::sanitize_meta_compare( $attributes['productMetaCompare'] ?? '=' ),
             );
+        }
+
+        /**
+         * A custom field key the query may read: plain text, at most 255
+         * characters, and not protected (not starting with an underscore).
+         *
+         * @since 1.2.4
+         *
+         * @param mixed $raw Raw key.
+         * @return string Key, or an empty string.
+         */
+        private static function read_meta_key( $raw ): string {
+            $key = is_scalar( $raw ) ? trim( sanitize_text_field( (string) $raw ) ) : '';
+            return '' !== $key && strlen( $key ) <= 255 && ! is_protected_meta( $key, 'post' ) ? $key : '';
         }
 
         /**
@@ -890,12 +938,15 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
         /**
          * Runs the product query for the parsed options.
          *
-         * Best selling and top rated use WooCommerce's catalog orders, as the
-         * Store API does for `orderby=popularity` and `rating`: most sales,
-         * or highest average rating and then most reviews, newest product
-         * first on a tie; products with none come last. WooCommerce adds
-         * those orders as a `posts_clauses` filter, which is removed right
-         * after this query so no other query of the page is reordered.
+         * The orders in CATALOG_ORDERS are WooCommerce's catalog orders, set
+         * up as the Store API sets them up for the editor preview: price by
+         * the lowest price of a variable product going up and its highest
+         * going down, as the shop sorts; best selling and top rated by most
+         * sales, or highest average rating and then most reviews; menu order
+         * then title; a slug orders by `name`. WooCommerce adds some of these
+         * as a `posts_clauses` filter, removed right after this query so no
+         * other query of the page is reordered. Featured products first adds
+         * one more such filter, for this query only.
          *
          * @since 1.2.4
          *
@@ -905,24 +956,60 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
          */
         public static function query( array $options, ?array $args = null ): \WP_Query {
             $args     = null !== $args ? $args : self::build_query_args( $options );
-            $ordering = isset( $args['orderby'] ) && in_array( $args['orderby'], array( 'popularity', 'rating' ), true ) ? $args['orderby'] : '';
+            $ordering = isset( $args['orderby'] ) && is_string( $args['orderby'] ) && in_array( $args['orderby'], self::CATALOG_ORDERS, true ) ? $args['orderby'] : '';
+            $featured = ! empty( $args[ self::FEATURED_FIRST_VAR ] ) ? array( self::class, 'featured_first_clauses' ) : null;
 
             if ( '' === $ordering || ! function_exists( 'WC' ) || ! isset( WC()->query ) ) {
-                return new \WP_Query( $args );
+                $ordering = '';
+            } else {
+                // The direction of a best seller or top rated list is WooCommerce's: most first.
+                $ordering_args   = WC()->query->get_catalog_ordering_args( $ordering, (string) ( $args['order'] ?? 'DESC' ) );
+                $args['orderby'] = 'slug' === $ordering ? 'name' : $ordering_args['orderby'];
+                $args['order']   = $ordering_args['order'];
+                if ( ! empty( $ordering_args['meta_key'] ) ) {
+                    $args['meta_key'] = $ordering_args['meta_key']; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+                }
             }
 
-            $ordering_args   = WC()->query->get_catalog_ordering_args( $ordering, 'DESC' );
-            $args['orderby'] = $ordering_args['orderby'];
-            $args['order']   = $ordering_args['order'];
-            if ( ! empty( $ordering_args['meta_key'] ) ) {
-                $args['meta_key'] = $ordering_args['meta_key']; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+            if ( $featured ) {
+                // After WooCommerce's own order clauses, which replace the order.
+                add_filter( 'posts_clauses', $featured, 20, 2 );
             }
-
             try {
                 return new \WP_Query( $args );
             } finally {
-                WC()->query->remove_ordering_args();
+                if ( $featured ) {
+                    remove_filter( 'posts_clauses', $featured, 20 );
+                }
+                if ( '' !== $ordering ) {
+                    WC()->query->remove_ordering_args();
+                }
             }
+        }
+
+        /**
+         * Puts featured products first in the query that asks for it, then
+         * the order it already has.
+         *
+         * @since 1.2.4
+         *
+         * @param array     $clauses  Query clauses.
+         * @param \WP_Query $wp_query Query.
+         * @return array Clauses.
+         */
+        public static function featured_first_clauses( $clauses, $wp_query ) {
+            if ( ! is_array( $clauses ) || ! $wp_query instanceof \WP_Query || ! $wp_query->get( self::FEATURED_FIRST_VAR ) ) {
+                return $clauses;
+            }
+            $term = get_term_by( 'name', 'featured', 'product_visibility' );
+            if ( ! $term || empty( $term->term_taxonomy_id ) ) {
+                return $clauses;
+            }
+            global $wpdb;
+            $clauses['join']   .= $wpdb->prepare( " LEFT JOIN {$wpdb->term_relationships} AS gslider_featured ON ( {$wpdb->posts}.ID = gslider_featured.object_id AND gslider_featured.term_taxonomy_id = %d ) ", (int) $term->term_taxonomy_id );
+            $order              = trim( (string) ( $clauses['orderby'] ?? '' ) );
+            $clauses['orderby'] = 'gslider_featured.object_id IS NULL ASC' . ( '' !== $order ? ', ' . $order : '' );
+            return $clauses;
         }
 
         /**

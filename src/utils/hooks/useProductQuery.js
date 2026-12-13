@@ -11,39 +11,96 @@ import { addQueryArgs } from '@wordpress/url';
 import {
 	CORE_PRODUCTS_PATH,
 	getProductIdArgs,
+	getProductOrderIdArgs,
 	getProductQueryArgs,
 	narrowToIds,
+	orderByIds,
+	showsFeaturedFirst,
 	STORE_PRODUCTS_PATH,
 } from '../getProductQueryArgs';
 
 /**
- * Fetch the preview's products: from the Store API, after the core REST
- * route has found the products of the chosen authors or with the custom
- * field when either filter is set.
+ * IDs from a core REST response of `_fields=id` rows.
+ *
+ * @param {*} rows Response.
+ * @return {number[]} IDs.
+ */
+const idsOf = ( rows ) =>
+	( Array.isArray( rows ) ? rows : [] ).map( ( row ) => row?.id );
+
+/**
+ * Featured products first, then the others, each in the query's order: the
+ * Store API cannot order by featured, so it is asked twice and the lists are
+ * joined before the offset and the count apply.
  *
  * @param {Object}      args   Store API arguments.
- * @param {string|null} idPath Core REST request of the author and custom field filters.
  * @param {AbortSignal} signal Abort signal.
  * @return {Promise<Array>} Store API products.
  */
-const fetchProducts = async ( args, idPath, signal ) => {
-	if ( ! idPath ) {
-		return apiFetch( {
-			path: addQueryArgs( STORE_PRODUCTS_PATH, args ),
+const fetchFeaturedFirst = async ( args, signal ) => {
+	const { offset = 0, ...rest } = args;
+	const count = Number( args.per_page ) || 1;
+	const request = ( featured ) =>
+		apiFetch( {
+			path: addQueryArgs( STORE_PRODUCTS_PATH, {
+				...rest,
+				per_page: Math.min( 100, count + Number( offset ) ),
+				featured,
+			} ),
 			signal,
 		} );
+	const [ featured, others ] = await Promise.all( [
+		request( true ),
+		request( false ),
+	] );
+	return [
+		...( Array.isArray( featured ) ? featured : [] ),
+		...( Array.isArray( others ) ? others : [] ),
+	].slice( Number( offset ), Number( offset ) + count );
+};
+
+/**
+ * Fetch the preview's products from the Store API. When they are set, the
+ * core REST route first finds the products of the chosen authors or with the
+ * custom field, then puts them in the order of a numeric custom field; the
+ * Store API can do neither. Featured products come first when asked.
+ *
+ * @param {Object}      args          Store API arguments.
+ * @param {string|null} idPath        Core REST request of the author and custom field filters.
+ * @param {string|null} orderPath     Core REST request of the custom field order.
+ * @param {boolean}     featuredFirst Whether featured products come first.
+ * @param {AbortSignal} signal        Abort signal.
+ * @return {Promise<Array>} Store API products.
+ */
+const fetchProducts = async (
+	args,
+	idPath,
+	orderPath,
+	featuredFirst,
+	signal
+) => {
+	let next = args;
+	if ( idPath ) {
+		next = narrowToIds(
+			next,
+			idsOf( await apiFetch( { path: idPath, signal } ) )
+		);
 	}
-	const rows = await apiFetch( { path: idPath, signal } );
-	const next = narrowToIds(
-		args,
-		( Array.isArray( rows ) ? rows : [] ).map( ( row ) => row?.id )
-	);
-	return next
-		? apiFetch( {
+	if ( next && orderPath ) {
+		next = orderByIds(
+			next,
+			idsOf( await apiFetch( { path: orderPath, signal } ) )
+		);
+	}
+	if ( ! next ) {
+		return [];
+	}
+	return featuredFirst
+		? fetchFeaturedFirst( next, signal )
+		: apiFetch( {
 				path: addQueryArgs( STORE_PRODUCTS_PATH, next ),
 				signal,
-		  } )
-		: [];
+		  } );
 };
 
 /** Responses kept for the editor session, so a repeated query is instant. */
@@ -111,9 +168,19 @@ export const useProductQuery = (
 	);
 	const idArgs = args ? getProductIdArgs( attributes ) : null;
 	const idPath = idArgs ? addQueryArgs( CORE_PRODUCTS_PATH, idArgs ) : null;
-	// One key for both requests, so the cache and the state follow either.
+	const orderArgs = args ? getProductOrderIdArgs( attributes ) : null;
+	const orderPath = orderArgs
+		? addQueryArgs( CORE_PRODUCTS_PATH, orderArgs )
+		: null;
+	const featuredFirst = showsFeaturedFirst( attributes, args );
+	// One key for every request, so the cache and the state follow any of them.
 	const path = args
-		? [ idPath, addQueryArgs( STORE_PRODUCTS_PATH, args ) ]
+		? [
+				idPath,
+				orderPath,
+				addQueryArgs( STORE_PRODUCTS_PATH, args ),
+				featuredFirst ? 'featured first' : '',
+		  ]
 				.filter( Boolean )
 				.join( ' then ' )
 		: null;
@@ -137,7 +204,13 @@ export const useProductQuery = (
 				? null
 				: new AbortController();
 
-		fetchProducts( args, idPath, controller?.signal )
+		fetchProducts(
+			args,
+			idPath,
+			orderPath,
+			featuredFirst,
+			controller?.signal
+		)
 			.then( ( products ) => {
 				const list = Array.isArray( products ) ? products : [];
 				remember( path, list );
@@ -160,7 +233,7 @@ export const useProductQuery = (
 			active = false;
 			controller?.abort();
 		};
-		// `path` is built from `args` and `idPath`, so it changes whenever they do.
+		// `path` is built from every request, so it changes whenever one does.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [ path ] );
 

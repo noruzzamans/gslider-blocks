@@ -40,6 +40,74 @@ if ( ! function_exists( 'wp_date' ) ) {
 	}
 }
 require_once dirname( __DIR__ ) . '/bootstrap.php';
+
+if ( ! class_exists( 'WP_Query' ) ) {
+	/**
+	 * WP_Query stub: keeps its arguments and runs `posts_clauses`, as WordPress does.
+	 */
+	class WP_Query {
+		/**
+		 * Query variables.
+		 *
+		 * @var array
+		 */
+		public $query_vars;
+
+		/**
+		 * Posts.
+		 *
+		 * @var array
+		 */
+		public $posts = array();
+
+		/**
+		 * Clauses after the filters.
+		 *
+		 * @var array
+		 */
+		public $clauses;
+
+		/**
+		 * Constructor.
+		 *
+		 * @param array $args Query arguments.
+		 */
+		public function __construct( $args ) {
+			$this->query_vars = $args;
+			$this->clauses    = apply_filters(
+				'posts_clauses',
+				array(
+					'join'    => '',
+					'orderby' => 'wp_posts.post_date DESC',
+				),
+				$this
+			);
+		}
+
+		/**
+		 * A query variable.
+		 *
+		 * @param string $key Key.
+		 * @return mixed
+		 */
+		public function get( $key ) {
+			return $this->query_vars[ $key ] ?? '';
+		}
+	}
+}
+if ( ! function_exists( 'get_term_by' ) ) {
+	/**
+	 * Stub for get_term_by(): the featured visibility term only.
+	 *
+	 * @param string $field    Field.
+	 * @param string $value    Value.
+	 * @param string $taxonomy Taxonomy.
+	 * @return object|false
+	 */
+	function get_term_by( $field, $value, $taxonomy ) {
+		return 'product_visibility' === $taxonomy && 'featured' === $value ? (object) array( 'term_taxonomy_id' => 77 ) : false;
+	}
+}
 require_once ABSPATH . 'includes/Utils/Helper.php';
 require_once ABSPATH . 'includes/Query/PostQueryBuilder.php';
 require_once ABSPATH . 'includes/Query/ProductQueryBuilder.php';
@@ -173,6 +241,7 @@ class ProductQueryBuilderTest {
 		$this->test_keyword_and_dates();
 		$this->test_price_range();
 		$this->test_authors_and_custom_field();
+		$this->test_more_orders();
 		$this->test_brand_and_other_taxonomies();
 		fwrite( STDOUT, "\nAll ProductQueryBuilder tests passed.\n" );
 	}
@@ -933,6 +1002,58 @@ class ProductQueryBuilderTest {
 
 		$picked = $this->args( array( 'productSource' => 'picked', 'includeProducts' => '5,6', 'productAuthors' => array( 3 ), 'productMetaKey' => 'origin' ) );
 		$this->assert_same( false, isset( $picked['author__in'] ) || isset( $picked['meta_query'] ), 'Picked products stay as picked' );
+	}
+
+	/**
+	 * More orders: WooCommerce's catalog orders, a numeric custom field and featured products first.
+	 *
+	 * @return void
+	 */
+	public function test_more_orders(): void {
+		$this->reset();
+		foreach ( array( 'price', 'popularity', 'rating', 'comment_count', 'modified', 'slug', 'menu_order', 'id' ) as $order ) {
+			$this->assert_same( $order, $this->args( array( 'orderBy' => $order ) )['orderby'], 'Order by ' . $order . ' is kept' );
+		}
+		$this->assert_same( 'date', $this->args( array( 'orderBy' => 'meta_value_num' ) )['orderby'], 'A custom field order without a key is newest first' );
+		$this->assert_same( 'date', $this->args( array( 'orderBy' => 'meta_value_num', 'orderMetaKey' => '_price' ) )['orderby'], 'and so is one with a protected key' );
+		$field = $this->args( array( 'orderBy' => 'meta_value_num', 'orderMetaKey' => 'total_sales', 'order' => 'asc' ) );
+		$this->assert_same( array( 'meta_value_num', 'total_sales', 'ASC' ), array( $field['orderby'], $field['meta_key'], $field['order'] ), 'A numeric custom field orders by its key' );
+		$this->assert_same( false, isset( $this->args( array( 'orderMetaKey' => 'total_sales' ) )['meta_key'] ), 'The key is read only with that order' );
+
+		$plain = $this->args( array( 'orderBy' => 'price' ) );
+		$this->assert_same( false, isset( $plain[ ProductQueryBuilder::FEATURED_FIRST_VAR ] ), 'Featured products are not first by default' );
+		$this->assert_same( true, $this->args( array( 'featuredFirst' => true ) )[ ProductQueryBuilder::FEATURED_FIRST_VAR ] ?? null, 'Featured products first is part of the arguments, so the cache keeps it apart' );
+		foreach (
+			array(
+				'picked'          => array( 'productSource' => 'picked', 'includeProducts' => '4,5' ),
+				'featured source' => array( 'productSource' => 'featured' ),
+				'featured filter' => array( 'featuredFilter' => 'only' ),
+				'upsells'         => array( 'productSource' => 'upsells', 'relatedProduct' => 4 ),
+			) as $name => $attributes
+		) {
+			$this->assert_same( false, isset( $this->args( $attributes + array( 'featuredFirst' => true ) )[ ProductQueryBuilder::FEATURED_FIRST_VAR ] ), 'No featured first for ' . $name );
+		}
+
+		$query = ProductQueryBuilder::query( ProductQueryBuilder::parse_query_options( array( 'orderBy' => 'slug', 'order' => 'asc' ) ) );
+		$this->assert_same( array( 'name', 'ASC' ), array( $query->query_vars['orderby'], $query->query_vars['order'] ), 'A slug orders by name, as the Store API does' );
+		$query = ProductQueryBuilder::query( ProductQueryBuilder::parse_query_options( array( 'orderBy' => 'price', 'order' => 'desc' ) ) );
+		$this->assert_same( array( 'price', 'DESC' ), array( $query->query_vars['orderby'], $query->query_vars['order'] ), 'Price goes through WooCommerce\'s catalog order' );
+		$this->assert_same( '', WC()->query->active_ordering, 'and WooCommerce\'s order is removed after the query' );
+
+		$wpdb_before     = $GLOBALS['wpdb'];
+		$GLOBALS['wpdb'] = new class() extends MockWPDB {
+			/**
+			 * Term relationships table.
+			 *
+			 * @var string
+			 */
+			public $term_relationships = 'wp_term_relationships';
+		};
+		$query = ProductQueryBuilder::query( ProductQueryBuilder::parse_query_options( array( 'featuredFirst' => true ) ) );
+		$this->assert_true( 0 === strpos( $query->clauses['orderby'], 'gslider_featured.object_id IS NULL ASC, ' ), 'Featured products come first, then the chosen order' );
+		$this->assert_true( false !== strpos( $query->clauses['join'], 'term_taxonomy_id = 77' ), 'by the featured visibility term' );
+		$this->assert_same( 'wp_posts.post_date DESC', ( new WP_Query( array() ) )->clauses['orderby'], 'Other queries are left alone' );
+		$GLOBALS['wpdb'] = $wpdb_before;
 	}
 }
 

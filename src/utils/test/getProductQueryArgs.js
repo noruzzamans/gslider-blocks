@@ -10,6 +10,9 @@ import {
 	publishedArgs,
 	getProductIdArgs,
 	narrowToIds,
+	getProductOrderIdArgs,
+	orderByIds,
+	showsFeaturedFirst,
 } from '../getProductQueryArgs';
 
 describe( 'getProductQueryArgs', () => {
@@ -57,7 +60,7 @@ describe( 'getProductQueryArgs', () => {
 		expect(
 			getProductQueryArgs( {
 				productSource: 'most_viewed',
-				orderBy: 'price',
+				orderBy: 'cheapest',
 				order: 'sideways',
 			} )
 		).toEqual( getProductQueryArgs( {} ) );
@@ -591,6 +594,83 @@ describe( 'Term filter count', () => {
 			include: [ 9, 5 ],
 		} );
 		expect( narrowToIds( { per_page: 6 }, [] ) ).toBeNull();
+	} );
+
+	it( 'previews the WooCommerce orders through the Store API', () => {
+		[
+			'price',
+			'popularity',
+			'rating',
+			'comment_count',
+			'modified',
+			'slug',
+			'menu_order',
+			'id',
+		].forEach( ( orderBy ) =>
+			expect(
+				getProductQueryArgs( { orderBy, order: 'asc' } )
+			).toMatchObject( { orderby: orderBy, order: 'asc' } )
+		);
+		expect(
+			getProductQueryArgs( { orderBy: 'meta_value_num' } ).orderby
+		).toBe( 'date' );
+		expect(
+			parseProductQueryOptions( {
+				orderBy: 'meta_value_num',
+				orderMetaKey: '_price',
+			} ).orderBy
+		).toBe( 'date' );
+	} );
+
+	it( 'orders by a numeric custom field through the core route', () => {
+		expect( getProductOrderIdArgs( { orderBy: 'price' } ) ).toBeNull();
+		expect(
+			getProductOrderIdArgs( {
+				orderBy: 'meta_value_num',
+				orderMetaKey: 'total_sales',
+				order: 'asc',
+			} )
+		).toEqual( {
+			per_page: 100,
+			_fields: 'id',
+			orderby: 'meta_value_num',
+			meta_key: 'total_sales',
+			order: 'asc',
+		} );
+		expect(
+			getProductOrderIdArgs( {
+				productSource: 'best_selling',
+				orderBy: 'meta_value_num',
+				orderMetaKey: 'total_sales',
+			} )
+		).toBeNull();
+		expect(
+			orderByIds( { per_page: 6, order: 'desc' }, [ 9, 4 ] )
+		).toEqual( { per_page: 6, include: [ 9, 4 ], orderby: 'include' } );
+		expect(
+			orderByIds( { include: [ 4, 7 ] }, [ 9, 4, 7 ] ).include
+		).toEqual( [ 4, 7 ] );
+		expect( orderByIds( { include: [ 3 ] }, [ 9 ] ) ).toBeNull();
+	} );
+
+	it( 'puts featured products first where the page does', () => {
+		const on = { featuredFirst: true };
+		expect( showsFeaturedFirst( on, getProductQueryArgs( on ) ) ).toBe(
+			true
+		);
+		expect( showsFeaturedFirst( {}, getProductQueryArgs( {} ) ) ).toBe(
+			false
+		);
+		[
+			{ productSource: 'featured' },
+			{ productSource: 'best_selling' },
+			{ featuredFilter: 'only' },
+		].forEach( ( attributes ) => {
+			const all = { ...attributes, ...on };
+			expect(
+				showsFeaturedFirst( all, getProductQueryArgs( all ) )
+			).toBe( false );
+		} );
 	} );
 } );
 

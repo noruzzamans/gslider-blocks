@@ -25,7 +25,9 @@ The attributes that decide which products show and how the carousel behaves:
 | `productSource` | string | `latest` | The source; see the next section. |
 | `productsPerPage` | object | `6` on every device | How many products (cards). The desktop value is used; at most 30. |
 | `offset` | object | `0` | Products to skip; not for picked products or a product's own lists. At most 100. |
-| `orderBy`, `order` | string | `date`, `desc` | `date`, `title` or `rand`. Ranked sources and set lists keep their own order. |
+| `orderBy`, `order` | string | `date`, `desc` | `date`, `title`, `rand`, `price`, `popularity`, `rating`, `comment_count` (number of reviews), `modified`, `slug`, `menu_order`, `id` or `meta_value_num` (a numeric custom field, `orderMetaKey`). Price, popularity, rating and the other WooCommerce orders sort as the shop does: price going up counts a variable product's lowest price, going down its highest; popularity and rating are always most first. Ranked sources and set lists keep their own order. |
+| `orderMetaKey` | string | `''` | Numeric custom field of the `meta_value_num` order; a product without it does not show. A protected key (starting with `_`) is not read, and the order falls back to `date`. |
+| `featuredFirst` | boolean | `false` | Featured products first, then the chosen order. Not with the Featured source, a featured filter, or sources with their own order. |
 | `productCategories`, `productTags`, `productBrands` | array | `[]` | Term IDs: the category, tag and brand sources; they also narrow best sellers and top rated. |
 | `productTaxonomy`, `productTaxonomyTerms` | string, array | `''`, `[]` | Another product taxonomy and its terms. |
 | `productAttribute`, `productAttributeTerms`, `productAttributeMatch` | string, array, string | `''`, `[]`, `any` | A global attribute (such as `pa_color`) that narrows every source, matching any or all terms. |
