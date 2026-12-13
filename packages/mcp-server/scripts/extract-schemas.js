@@ -328,7 +328,13 @@ function collectSharedInspectorFiles( blockFiles ) {
 }
 
 function resolveOptions( expression, constants, localOptions = {} ) {
-	const expr = expression.trim();
+	let expr = expression.trim();
+	// A control that hides some options at run time, `LIST.filter( … )`, still
+	// writes only values of LIST: the schema lists them all.
+	const filtered = expr.match( /^([A-Z][A-Z0-9_]*)\.filter\(/ );
+	if ( filtered ) {
+		expr = filtered[ 1 ];
+	}
 	if ( /^[A-Z][A-Z0-9_]*$/.test( expr ) ) {
 		if ( Array.isArray( constants[ expr ] ) ) {
 			return optionValues( constants[ expr ] );

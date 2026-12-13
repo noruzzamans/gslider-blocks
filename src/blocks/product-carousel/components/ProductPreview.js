@@ -67,6 +67,22 @@ const emptyMessage = ( source, nothingChosen ) => {
 					'gslider-blocks'
 				),
 			};
+		case 'brand':
+			return {
+				title: __( 'No brand chosen', 'gslider-blocks' ),
+				description: __(
+					'Choose at least one brand, or show other products.',
+					'gslider-blocks'
+				),
+			};
+		case 'taxonomy':
+			return {
+				title: __( 'No term chosen', 'gslider-blocks' ),
+				description: __(
+					'Choose a taxonomy and at least one of its terms, or show other products.',
+					'gslider-blocks'
+				),
+			};
 		case 'related':
 			return {
 				title: __( 'Related products show here', 'gslider-blocks' ),

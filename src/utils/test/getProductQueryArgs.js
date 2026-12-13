@@ -339,4 +339,42 @@ describe( 'getProductQueryArgs', () => {
 			getProductQueryArgs( { productAttribute: 'pa_color' } )
 		).not.toHaveProperty( 'attributes' );
 	} );
+
+	it( 'shows or narrows by brands and another taxonomy', () => {
+		expect(
+			getProductQueryArgs( {
+				productSource: 'brand',
+				productBrands: [ 89, '94', 89 ],
+			} )
+		).toEqual( {
+			catalog_visibility: 'catalog',
+			per_page: 6,
+			orderby: 'date',
+			order: 'desc',
+			brand: '89,94',
+			brand_operator: 'in',
+		} );
+		expect( getProductQueryArgs( { productSource: 'brand' } ) ).toBe(
+			null
+		);
+		expect(
+			getProductQueryArgs( {
+				productSource: 'taxonomy',
+				productTaxonomy: 'collection',
+			} )
+		).toBe( null );
+		expect(
+			getProductQueryArgs( {
+				productSource: 'on_sale',
+				productTaxonomy: 'collection',
+				productTaxonomyTerms: [ 7, 8 ],
+			} )
+		).toEqual(
+			expect.objectContaining( {
+				on_sale: true,
+				_unstable_tax_collection: '7,8',
+				_unstable_tax_collection_operator: 'in',
+			} )
+		);
+	} );
 } );

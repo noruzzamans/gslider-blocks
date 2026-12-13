@@ -38,6 +38,8 @@ const PRODUCT_SOURCE_OPTIONS = [
 	{ value: 'cross_sells', label: __( 'Cross-sells', 'gslider-blocks' ) },
 	{ value: 'category', label: __( 'Category', 'gslider-blocks' ) },
 	{ value: 'tag', label: __( 'Tag', 'gslider-blocks' ) },
+	{ value: 'brand', label: __( 'Brand', 'gslider-blocks' ) },
+	{ value: 'taxonomy', label: __( 'Other Taxonomy', 'gslider-blocks' ) },
 	{ value: 'picked', label: __( 'Hand-picked', 'gslider-blocks' ) },
 ];
 
@@ -74,6 +76,94 @@ const ATTRIBUTE_MATCH_OPTIONS = [
 	{ value: 'any', label: __( 'Any Chosen Term', 'gslider-blocks' ) },
 	{ value: 'all', label: __( 'All Chosen Terms', 'gslider-blocks' ) },
 ];
+
+/** Product taxonomies with their own control, never offered as another taxonomy. */
+const OWN_TAXONOMIES = [ 'product_cat', 'product_tag', 'product_brand' ];
+
+/**
+ * The store's brand taxonomy and its other public product taxonomies, as
+ * ProductQueryBuilder::other_taxonomies() lists them: categories, tags,
+ * brands and attributes (`pa_*`) have their own controls.
+ *
+ * @return {{hasBrands: boolean, others: Array<{slug: string, name: string}>}} Taxonomies.
+ */
+const useProductTaxonomies = () => {
+	const taxonomies = useSelect(
+		( select ) =>
+			select( 'core' ).getTaxonomies( { type: 'product', per_page: -1 } ),
+		[]
+	);
+	return useMemo( () => {
+		const list = taxonomies || [];
+		return {
+			hasBrands: list.some( ( item ) => item.slug === 'product_brand' ),
+			others: list.filter(
+				( item ) =>
+					item.visibility?.public &&
+					! OWN_TAXONOMIES.includes( item.slug ) &&
+					! item.slug.startsWith( 'pa_' )
+			),
+		};
+	}, [ taxonomies ] );
+};
+
+/**
+ * Brand picker, rendered only when the store has the brand taxonomy.
+ *
+ * @param {Object}   props               Component props.
+ * @param {number[]} props.value         Chosen brand IDs.
+ * @param {boolean}  props.isSource      Whether brands are the source.
+ * @param {Function} props.setAttributes Attribute setter.
+ * @return {Element} Control.
+ */
+const BrandPicker = ( { value, isSource, setAttributes } ) => {
+	const options = useTermOptions( 'product_brand' );
+	return (
+		<Select2Control
+			label={
+				isSource
+					? __( 'Brands', 'gslider-blocks' )
+					: __( 'Only From These Brands', 'gslider-blocks' )
+			}
+			options={ options }
+			value={ value }
+			onChange={ ( ids ) => setAttributes( { productBrands: ids } ) }
+			isMulti
+			isClearable
+			placeholder={
+				isSource
+					? __( 'Choose brands…', 'gslider-blocks' )
+					: __( 'All brands', 'gslider-blocks' )
+			}
+		/>
+	);
+};
+
+/**
+ * Terms of another product taxonomy.
+ *
+ * @param {Object}   props               Component props.
+ * @param {string}   props.taxonomy      Taxonomy slug.
+ * @param {number[]} props.value         Chosen term IDs.
+ * @param {Function} props.setAttributes Attribute setter.
+ * @return {Element} Control.
+ */
+const TaxonomyTermPicker = ( { taxonomy, value, setAttributes } ) => {
+	const options = useTermOptions( taxonomy );
+	return (
+		<Select2Control
+			label={ __( 'Terms', 'gslider-blocks' ) }
+			options={ options }
+			value={ value }
+			onChange={ ( ids ) =>
+				setAttributes( { productTaxonomyTerms: ids } )
+			}
+			isMulti
+			isClearable
+			placeholder={ __( 'Choose terms…', 'gslider-blocks' ) }
+		/>
+	);
+};
 
 /** Store API route of the global product attributes. */
 const STORE_ATTRIBUTES_PATH = '/wc/store/v1/products/attributes';
@@ -116,6 +206,11 @@ const SOURCE_HELP = {
 		'gslider-blocks'
 	),
 	tag: __( 'Products with any of the chosen tags.', 'gslider-blocks' ),
+	brand: __( 'Products of any of the chosen brands.', 'gslider-blocks' ),
+	taxonomy: __(
+		'Products with any of the chosen terms of a taxonomy that a plugin or the theme adds to products.',
+		'gslider-blocks'
+	),
 	picked: __(
 		'The products you pick, in the order you pick them.',
 		'gslider-blocks'
@@ -495,7 +590,23 @@ const ProductsPanel = ( {
 		attribute,
 		attributeTerms,
 		attributeMatch,
+		brands,
+		taxonomy,
+		taxonomyTerms,
 	} = parseProductQueryOptions( attributes );
+	const { hasBrands, others } = useProductTaxonomies();
+	const taxonomyOptions = [
+		{ value: '', label: __( 'None', 'gslider-blocks' ) },
+		...others.map( ( item ) => ( {
+			value: item.slug,
+			label: decodeEntities( item.name ),
+		} ) ),
+	];
+	// The chosen source stays listed, even when the store no longer has it.
+	const hiddenSources = [
+		! hasBrands && source !== 'brand' && 'brand',
+		! others.length && source !== 'taxonomy' && 'taxonomy',
+	];
 	const pickedIds = useMemo(
 		() => parsePostIds( includeProducts ),
 		[ includeProducts ]
@@ -518,7 +629,9 @@ const ProductsPanel = ( {
 		>
 			<SelectControls
 				label={ __( 'Show', 'gslider-blocks' ) }
-				options={ PRODUCT_SOURCE_OPTIONS }
+				options={ PRODUCT_SOURCE_OPTIONS.filter(
+					( option ) => ! hiddenSources.includes( option.value )
+				) }
 				value={ source }
 				onChange={ ( value ) =>
 					setAttributes( { productSource: value } )
@@ -707,6 +820,42 @@ const ProductsPanel = ( {
 								/>
 							) }
 						</>
+					) }
+				</>
+			) }
+
+			{ ( hasBrands || brands.length > 0 ) && (
+				<BrandPicker
+					value={ brands }
+					isSource={ source === 'brand' }
+					setAttributes={ setAttributes }
+				/>
+			) }
+
+			{ ( others.length > 0 || taxonomy ) && (
+				<>
+					<SelectControls
+						label={
+							source === 'taxonomy'
+								? __( 'Taxonomy', 'gslider-blocks' )
+								: __( 'Filter by Taxonomy', 'gslider-blocks' )
+						}
+						options={ taxonomyOptions }
+						value={ taxonomy }
+						onChange={ ( value ) =>
+							setAttributes( {
+								productTaxonomy: value,
+								// Terms belong to one taxonomy.
+								productTaxonomyTerms: [],
+							} )
+						}
+					/>
+					{ taxonomy && (
+						<TaxonomyTermPicker
+							taxonomy={ taxonomy }
+							value={ taxonomyTerms }
+							setAttributes={ setAttributes }
+						/>
 					) }
 				</>
 			) }

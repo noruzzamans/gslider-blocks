@@ -19,6 +19,8 @@ export const PRODUCT_SOURCES = [
 	'cross_sells',
 	'category',
 	'tag',
+	'brand',
+	'taxonomy',
 	'picked',
 ];
 
@@ -151,6 +153,9 @@ export const parseProductQueryOptions = ( attributes = {} ) => {
 			: 'none',
 		attribute: sanitizeKey( attributes.productAttribute ?? '' ),
 		attributeTerms: readTermIds( attributes.productAttributeTerms ),
+		brands: readTermIds( attributes.productBrands ),
+		taxonomy: sanitizeKey( attributes.productTaxonomy ?? '' ),
+		taxonomyTerms: readTermIds( attributes.productTaxonomyTerms ),
 		attributeMatch:
 			attributes.productAttributeMatch === 'all' ? 'all' : 'any',
 	};
@@ -174,6 +179,9 @@ export const parseProductQueryOptions = ( attributes = {} ) => {
  *   the latest products, and the editor says the page shows the real list.
  * - A product attribute with chosen terms narrows every source; any or all
  *   of the terms must match, as on the front end.
+ * - Chosen brands and terms of another product taxonomy narrow every source,
+ *   and are the brand and taxonomy sources; those sources with nothing
+ *   chosen return `null`.
  *
  * @param {Object} attributes       Block attributes.
  * @param {number} currentProductId ID of the product being edited, 0 when it is not a product.
@@ -253,6 +261,16 @@ export const getProductQueryArgs = (
 			args.tag_operator = 'in';
 			break;
 
+		case 'brand':
+			if ( ! options.brands.length ) {
+				return null;
+			}
+			break;
+		case 'taxonomy':
+			if ( ! options.taxonomy || ! options.taxonomyTerms.length ) {
+				return null;
+			}
+			break;
 		case 'picked':
 			if ( ! options.includeProducts.length ) {
 				return null;
@@ -262,6 +280,17 @@ export const getProductQueryArgs = (
 			args.orderby = 'include';
 			delete args.order;
 			break;
+	}
+
+	if ( options.brands.length ) {
+		args.brand = options.brands.join( ',' );
+		args.brand_operator = 'in';
+	}
+	if ( options.taxonomy && options.taxonomyTerms.length ) {
+		// The Store API reads any product taxonomy under this prefix.
+		args[ `_unstable_tax_${ options.taxonomy }` ] =
+			options.taxonomyTerms.join( ',' );
+		args[ `_unstable_tax_${ options.taxonomy }_operator` ] = 'in';
 	}
 
 	if ( options.attribute && options.attributeTerms.length ) {

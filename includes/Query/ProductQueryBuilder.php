@@ -48,7 +48,17 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
          *
          * @var string[]
          */
-        public const SOURCES = array( 'latest', 'featured', 'on_sale', 'best_selling', 'top_rated', 'related', 'upsells', 'cross_sells', 'category', 'tag', 'picked' );
+        public const SOURCES = array( 'latest', 'featured', 'on_sale', 'best_selling', 'top_rated', 'related', 'upsells', 'cross_sells', 'category', 'tag', 'brand', 'taxonomy', 'picked' );
+
+        /**
+         * Product taxonomies with their own controls, never offered as another
+         * taxonomy; product attributes (`pa_*`) have their own filter too.
+         *
+         * @since 1.2.4
+         *
+         * @var string[]
+         */
+        private const OWN_TAXONOMIES = array( 'product_cat', 'product_tag', 'product_brand' );
 
         /**
          * Sources that show products of one product: its related products,
@@ -144,6 +154,9 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 'attribute'         => self::read_attribute_taxonomy( $attributes['productAttribute'] ?? '' ),
                 'attribute_terms'   => self::read_term_ids( $attributes['productAttributeTerms'] ?? array() ),
                 'attribute_match'   => 'all' === ( $attributes['productAttributeMatch'] ?? 'any' ) ? 'all' : 'any',
+                'brands'            => function_exists( 'taxonomy_exists' ) && taxonomy_exists( 'product_brand' ) ? self::read_term_ids( $attributes['productBrands'] ?? array() ) : array(),
+                'taxonomy'          => self::read_other_taxonomy( $attributes['productTaxonomy'] ?? '' ),
+                'taxonomy_terms'    => self::read_term_ids( $attributes['productTaxonomyTerms'] ?? array() ),
             );
         }
 
@@ -316,6 +329,15 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                     unset( $args['order'] );
                     break;
 
+                case 'brand':
+                case 'taxonomy':
+                    // Chosen brands or terms narrow every source below; as a source, nothing chosen matches nothing.
+                    $chosen = 'brand' === $source ? $options['brands'] : ( '' !== $options['taxonomy'] ? $options['taxonomy_terms'] : array() );
+                    if ( empty( $chosen ) ) {
+                        $args['post__in'] = array( 0 );
+                    }
+                    break;
+
                 case 'category':
                 case 'tag':
                     $taxonomy = 'category' === $source ? 'product_cat' : 'product_tag';
@@ -339,6 +361,24 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
             // Hand-picked products and a product's own lists are set lists; an offset does not apply.
             if ( 'picked' !== $source && ! in_array( $source, self::PRODUCT_SOURCES, true ) && $options['offset'] > 0 ) {
                 $args['offset'] = (int) $options['offset'];
+            }
+
+            // Brands and another taxonomy narrow every source, and are the brand and taxonomy sources.
+            if ( ! empty( $options['brands'] ) ) {
+                $tax_query[] = array(
+                    'taxonomy' => 'product_brand',
+                    'field'    => 'term_id',
+                    'terms'    => $options['brands'],
+                    'operator' => 'IN',
+                );
+            }
+            if ( '' !== $options['taxonomy'] && ! empty( $options['taxonomy_terms'] ) ) {
+                $tax_query[] = array(
+                    'taxonomy' => $options['taxonomy'],
+                    'field'    => 'term_id',
+                    'terms'    => $options['taxonomy_terms'],
+                    'operator' => 'IN',
+                );
             }
 
             // An attribute narrows every source; with no term chosen it does not filter.
@@ -437,6 +477,42 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
             }
 
             return is_numeric( $value ) ? (int) $value : $fallback;
+        }
+
+        /**
+         * Public product taxonomies, other than categories, tags, brands and
+         * attributes, that a carousel can show or filter by: those another
+         * plugin or the theme registers.
+         *
+         * @since 1.2.4
+         *
+         * @return string[] Taxonomy names.
+         */
+        public static function other_taxonomies(): array {
+            $names = array();
+            if ( ! function_exists( 'get_object_taxonomies' ) ) {
+                return $names;
+            }
+            foreach ( get_object_taxonomies( 'product', 'objects' ) as $taxonomy ) {
+                if ( ! empty( $taxonomy->public ) && ! in_array( $taxonomy->name, self::OWN_TAXONOMIES, true ) && 0 !== strpos( $taxonomy->name, 'pa_' ) ) {
+                    $names[] = $taxonomy->name;
+                }
+            }
+            return $names;
+        }
+
+        /**
+         * Reads another product taxonomy; one that is not public, or has its
+         * own control, does not count.
+         *
+         * @since 1.2.4
+         *
+         * @param mixed $raw Attribute value.
+         * @return string Taxonomy name, or an empty string.
+         */
+        private static function read_other_taxonomy( $raw ): string {
+            $taxonomy = is_string( $raw ) ? sanitize_key( $raw ) : '';
+            return '' !== $taxonomy && in_array( $taxonomy, self::other_taxonomies(), true ) ? $taxonomy : '';
         }
 
         /**

@@ -19,6 +19,8 @@
  *     cross-sells come from the cart; empty lists match nothing.
  * 12. A product attribute with chosen terms narrows every source, matching any or all
  *     of them; an attribute without terms, or one the store does not have, does not filter.
+ * 13. Brands and another public product taxonomy are sources and narrow every source;
+ *     without brands, or for a taxonomy that is not public, nothing is offered or filtered.
  *
  * @package GSlider\Tests\Query
  */
@@ -139,6 +141,7 @@ class ProductQueryBuilderTest {
 		$this->test_related_products();
 		$this->test_upsells_and_cross_sells();
 		$this->test_attribute_filter();
+		$this->test_brand_and_other_taxonomies();
 		fwrite( STDOUT, "\nAll ProductQueryBuilder tests passed.\n" );
 	}
 
@@ -215,6 +218,11 @@ class ProductQueryBuilderTest {
 			'cross_sells'  => array( 'relatedProduct' => 1001 ),
 			'category'     => array( 'productCategories' => array( 15 ) ),
 			'tag'          => array( 'productTags' => array( 9 ) ),
+			'brand'        => array( 'productBrands' => array( 4 ) ),
+			'taxonomy'     => array(
+				'productTaxonomy'      => 'collection',
+				'productTaxonomyTerms' => array( 4 ),
+			),
 			'picked'       => array( 'includeProducts' => '12,13' ),
 		);
 		foreach ( ProductQueryBuilder::SOURCES as $source ) {
@@ -618,6 +626,65 @@ class ProductQueryBuilderTest {
 		$this->assert_same( null, $this->clause_of( $this->args( array( 'productAttribute' => 'pa_weight', 'productAttributeTerms' => array( 5 ) ) ), 'pa_weight' ), 'An attribute the store does not have does not filter' );
 		$this->assert_same( '', ProductQueryBuilder::parse_query_options( array( 'productAttribute' => 'product_cat' ) )['attribute'], 'Only product attributes are read' );
 		$this->assert_same( 'any', ProductQueryBuilder::parse_query_options( array( 'productAttributeMatch' => 'some' ) )['attribute_match'], 'An unknown match means any' );
+	}
+
+	/**
+	 * Test 13: brands and other product taxonomies.
+	 *
+	 * @return void
+	 */
+	public function test_brand_and_other_taxonomies(): void {
+		$this->reset();
+		$GLOBALS['gslider_wc_stub_product_taxonomies'] = array(
+			'product_cat'        => true,
+			'product_tag'        => true,
+			'product_brand'      => true,
+			'pa_material'        => true,
+			'collection'         => true,
+			'internal_flag'      => false,
+			'product_visibility' => false,
+		);
+
+		$this->assert_same( array( 'collection' ), ProductQueryBuilder::other_taxonomies(), 'Only public taxonomies without their own control are offered' );
+
+		$brand = $this->args(
+			array(
+				'productSource' => 'brand',
+				'productBrands' => array( 89, '94', 89 ),
+			)
+		);
+		$this->assert_same( array( 89, 94 ), $this->clause_of( $brand, 'product_brand' )['terms'] ?? null, 'The brand source shows the chosen brands' );
+		$this->assert_same( false, isset( $brand['post__in'] ), 'Every product of those brands can show' );
+		$this->assert_same( array( 0 ), $this->args( array( 'productSource' => 'brand' ) )['post__in'] ?? null, 'The brand source with no brand matches nothing' );
+
+		$sale = $this->args(
+			array(
+				'productSource'        => 'featured',
+				'productBrands'        => array( 89 ),
+				'productTaxonomy'      => 'collection',
+				'productTaxonomyTerms' => array( 7 ),
+			)
+		);
+		$this->assert_same( array( array( 89 ), array( 7 ) ), array( $this->clause_of( $sale, 'product_brand' )['terms'] ?? null, $this->clause_of( $sale, 'collection' )['terms'] ?? null ), 'Brands and another taxonomy narrow any source' );
+		$this->assert_same( array( 'exclude-from-catalog' ), $this->excluded_visibility_terms( $sale ), 'Catalog-hidden products stay out' );
+
+		$this->assert_same( array( 0 ), $this->args( array( 'productSource' => 'taxonomy', 'productTaxonomy' => 'collection' ) )['post__in'] ?? null, 'The taxonomy source with no term matches nothing' );
+		$hidden = $this->args(
+			array(
+				'productSource'        => 'taxonomy',
+				'productTaxonomy'      => 'internal_flag',
+				'productTaxonomyTerms' => array( 3 ),
+			)
+		);
+		$this->assert_same( array( null, array( 0 ) ), array( $this->clause_of( $hidden, 'internal_flag' ), $hidden['post__in'] ?? null ), 'A taxonomy that is not public is never queried' );
+		$this->assert_same( '', ProductQueryBuilder::parse_query_options( array( 'productTaxonomy' => 'product_cat' ) )['taxonomy'], 'Categories are not another taxonomy' );
+		$this->assert_same( '', ProductQueryBuilder::parse_query_options( array( 'productTaxonomy' => 'pa_material' ) )['taxonomy'], 'Nor are attributes' );
+
+		unset( $GLOBALS['gslider_wc_stub_product_taxonomies']['product_brand'] );
+		$this->assert_same( array(), ProductQueryBuilder::parse_query_options( array( 'productBrands' => array( 89 ) ) )['brands'], 'Without brands on the store, saved brands do not filter' );
+		$this->assert_same( array( 0 ), $this->args( array( 'productSource' => 'brand', 'productBrands' => array( 89 ) ) )['post__in'] ?? null, 'and the brand source shows nothing' );
+
+		unset( $GLOBALS['gslider_wc_stub_product_taxonomies'] );
 	}
 }
 
