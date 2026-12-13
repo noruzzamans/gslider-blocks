@@ -364,6 +364,8 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $context['countdown_style']         = isset( $attributes['saleCountdownStyle'] ) && 'boxed' === $attributes['saleCountdownStyle'] ? 'boxed' : 'inline';
             $context['show_buy_now']            = isset( $attributes['showBuyNow'] ) && is_array( $attributes['showBuyNow'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showBuyNow'] );
             $context['buy_now_text']            = isset( $attributes['buyNowText'] ) && is_string( $attributes['buyNowText'] ) ? $attributes['buyNowText'] : '';
+            $context['show_quick_view']         = isset( $attributes['showQuickView'] ) && is_array( $attributes['showQuickView'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showQuickView'] );
+            $context['quick_view_text']         = isset( $attributes['quickViewText'] ) && is_string( $attributes['quickViewText'] ) ? $attributes['quickViewText'] : '';
             $context['show_quantity']           = isset( $attributes['showQuantity'] ) && is_array( $attributes['showQuantity'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showQuantity'] );
             $context['show_share']              = isset( $attributes['showShareButton'] ) && is_array( $attributes['showShareButton'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showShareButton'] );
             $context['share_text']              = isset( $attributes['shareButtonText'] ) && is_string( $attributes['shareButtonText'] ) ? $attributes['shareButtonText'] : '';

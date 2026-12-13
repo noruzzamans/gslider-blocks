@@ -27,7 +27,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 675,
+  "totalAttributes": 677,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -1588,6 +1588,14 @@
         "Mobile": false
       }
     },
+    "showQuickView": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
+      }
+    },
     "showSaleCountdown": {
       "type": "object",
       "default": {
@@ -2697,6 +2705,10 @@
       "default": ""
     },
     "buyNowText": {
+      "type": "string",
+      "default": ""
+    },
+    "quickViewText": {
       "type": "string",
       "default": ""
     },

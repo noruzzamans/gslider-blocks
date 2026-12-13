@@ -14,6 +14,7 @@ jest.mock(
 	() => ( { initEmbedVideos: jest.fn(), syncEmbedVideos: jest.fn() } ),
 	{ virtual: true }
 );
+jest.mock( '@Carousel/motionControl', () => jest.fn(), { virtual: true } );
 
 const card = ( id ) => `
 	<div class="swiper-slide">

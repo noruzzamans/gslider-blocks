@@ -34,6 +34,7 @@
  * 29. With the lightbox on, the image links to its full size with the product and gallery images, reachable by keyboard; without an image or the option it keeps linking to the product.
  * 30. The theme card prints WooCommerce's loop template in a slide, inside a list, with the product as the global product, and restores the caller's globals.
  * 31. A product video from a custom field (YouTube, Vimeo, or a media library video by ID or URL) adds a click-to-load facade over the image, named with the product; other values and protected fields add none.
+ * 32. The quick view button is hidden until the script shows it, opens a dialog, carries the route address and its messages, and prints only when turned on, with or without the add to cart button.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
  */
@@ -85,6 +86,9 @@ if ( ! function_exists( 'wp_get_attachment_url' ) ) {
 
 require_once ABSPATH . 'includes/Carousel/EmbedVideoBuilder.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductCardBuilder.php';
+require_once ABSPATH . 'includes/Interfaces/Registrable.php';
+require_once ABSPATH . 'includes/Traits/SingletonTrait.php';
+require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductQuickView.php';
 
 use GSlider\Blocks\ProductCarousel\ProductCardBuilder;
 
@@ -208,6 +212,7 @@ class ProductCardBuilderTest {
 		$this->test_element_order();
 		$this->test_image_lightbox();
 		$this->test_video();
+		$this->test_quick_view_button();
 		fwrite( STDOUT, "\nAll ProductCardBuilder tests passed.\n" );
 	}
 
@@ -1484,6 +1489,27 @@ class ProductCardBuilderTest {
 		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $make( 'just text' ), $on ), 'gslider-embed-video' ), 'Text that is not a video link adds nothing' );
 		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $youtube, array( 'video_key' => '_secret_video' ) ), 'gslider-embed-video' ), 'A protected field is never read' );
 		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $youtube, $on + array( 'show_image' => false ) ), 'gslider-embed-video' ), 'Without the image there is no video' );
+	}
+
+	/**
+	 * Test 32: quick view button.
+	 *
+	 * @return void
+	 */
+	public function test_quick_view_button(): void {
+		$this->reset();
+		$product = gslider_wc_stub_add_product( array( 'name' => 'Cap', 'regular_price' => '9' ) );
+		$id      = $product->get_id();
+
+		$html = ProductCardBuilder::render_card( $product, array( 'show_quick_view' => true ) );
+		$this->assert_contains( '<button type="button" class="gslider-product-carousel-quick-view-button" hidden data-gslider-quick-view="' . $id . '" data-quick-view-url="http://example.org/wp-json/gslider/v1/product-quick-view/' . $id . '" data-product-name="Cap"', $html, 'The button is hidden until the script shows it and carries the route address' );
+		$this->assert_contains( 'data-close-text="Close" data-loading-text="Loading…" data-error-text="The product could not be loaded." data-open-text="Open the product page" aria-haspopup="dialog" aria-label="Quick view: Cap">Quick view</button>', $html, 'It opens a dialog, is named with the product and carries its messages' );
+		$this->assert_true( strpos( $html, 'gslider-product-carousel-quick-view-button' ) > strpos( $html, 'add_to_cart_button' ), 'It comes after the add to cart button' );
+
+		$html = ProductCardBuilder::render_card( $product, array( 'show_quick_view' => true, 'quick_view_text' => '<b>Peek</b>', 'show_button' => false ) );
+		$this->assert_contains( '<div class="gslider-product-carousel-actions"><button type="button" class="gslider-product-carousel-quick-view-button"', $html, 'It shows without the add to cart button' );
+		$this->assert_contains( 'aria-label="Peek: Cap">Peek</button>', $html, 'Custom text is plain text' );
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $product ), 'quick-view' ), 'No button unless turned on' );
 	}
 }
 

@@ -560,6 +560,174 @@ $pagination: ".swiper-pagination-product-carousel";
 		margin-inline-start: 8px;
 	}
 
+	/* Quick view button: a quiet outline button beside the add to cart button. */
+	.gslider-product-carousel-quick-view-button {
+		display: inline-block;
+		margin-inline-start: 8px;
+		padding: 0.5em 1em;
+		border: 1px solid currentcolor;
+		border-radius: 3px;
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		line-height: 1.4;
+		cursor: pointer;
+
+		&:focus-visible {
+			outline: 2px solid #1e1e1e;
+			outline-offset: 2px;
+		}
+	}
+
+	/* Stays hidden until the script shows it, over the per-device display rule. */
+	.gslider-product-carousel-actions .gslider-product-carousel-quick-view-button[hidden] {
+		display: none;
+	}
+
+	.gslider-product-carousel-actions > .gslider-product-carousel-quick-view-button:first-child {
+		margin-inline-start: 0;
+	}
+
+	/*
+	 * Quick view dialog. It opens in the top layer, so the carousel's
+	 * clipping and transforms do not reach it, and the page behind it keeps
+	 * its scroll position and size.
+	 */
+	.gslider-product-carousel-quick-view {
+		box-sizing: border-box;
+		width: min(960px, calc(100vw - 32px));
+		max-width: none;
+		max-height: calc(100dvh - 32px);
+		padding: 0;
+		border: 0;
+		border-radius: 8px;
+		background: #fff;
+		color: #1e1e1e;
+		box-shadow: 0 12px 40px rgb(0 0 0 / 25%);
+		overflow: auto;
+		overscroll-behavior: contain;
+
+		&::backdrop {
+			background: rgb(0 0 0 / 55%);
+		}
+	}
+
+	.gslider-product-carousel-quick-view-close {
+		position: sticky;
+		top: 8px;
+		z-index: 2;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+		height: 40px;
+		margin-block: 8px -48px;
+		margin-inline: auto 8px;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: rgb(255 255 255 / 90%);
+		color: #1e1e1e;
+		font-size: 28px;
+		line-height: 1;
+		cursor: pointer;
+
+		&:hover {
+			background: #f0f0f0;
+		}
+
+		&:focus-visible {
+			outline: 2px solid #1e1e1e;
+			outline-offset: 2px;
+		}
+	}
+
+	.gslider-product-carousel-quick-view-body {
+		padding: 24px;
+
+		&[aria-busy="true"] {
+			min-height: 120px;
+		}
+	}
+
+	.gslider-product-carousel-quick-view-product {
+		display: grid;
+		gap: 24px;
+
+		@media (min-width: 700px) {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			align-items: start;
+		}
+	}
+
+	.gslider-product-carousel-quick-view-image {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-radius: 4px;
+	}
+
+	.gslider-product-carousel-quick-view-thumbs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-top: 8px;
+	}
+
+	.gslider-product-carousel-quick-view-thumb {
+		width: 64px;
+		padding: 0;
+		border: 2px solid transparent;
+		border-radius: 4px;
+		background: none;
+		cursor: pointer;
+
+		&[aria-pressed="true"] {
+			border-color: currentcolor;
+		}
+
+		&:focus-visible {
+			outline: 2px solid #1e1e1e;
+			outline-offset: 2px;
+		}
+
+		img {
+			display: block;
+			width: 100%;
+			height: auto;
+			border-radius: 2px;
+		}
+	}
+
+	.gslider-product-carousel-quick-view-name {
+		margin-block: 0 8px;
+		margin-inline: 0 48px;
+		font-size: 1.5em;
+		line-height: 1.25;
+	}
+
+	.gslider-product-carousel-quick-view-description {
+		margin: 16px 0;
+
+		> :first-child {
+			margin-top: 0;
+		}
+
+		> :last-child {
+			margin-bottom: 0;
+		}
+	}
+
+	.gslider-product-carousel-quick-view-details .gslider-product-carousel-actions {
+		margin-top: 16px;
+	}
+
+	.gslider-product-carousel-quick-view-link {
+		display: inline-block;
+		margin-top: 16px;
+		color: inherit;
+	}
+
 	/* Share: the share button, then the network links, in one wrapping row. */
 	.gslider-product-carousel-share {
 		display: flex;

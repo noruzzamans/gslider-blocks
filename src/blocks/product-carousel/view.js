@@ -9,6 +9,7 @@ import { bindAddToCart } from './cart';
 import { bindVariations } from './variations';
 import { initEmbedVideos, syncEmbedVideos } from '@Carousel/embedVideo';
 import { bindCountdowns } from './countdown';
+import { bindQuickView } from './quickView';
 
 const WRAPPER_SELECTOR = '.gslider-product-carousel-wrapper';
 
@@ -322,5 +323,6 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		bindVariations( wrapper );
 		bindCountdowns( wrapper );
 		bindAddToCart( wrapper );
+		bindQuickView( wrapper );
 	} );
 } );

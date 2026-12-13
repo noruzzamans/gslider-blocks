@@ -149,10 +149,25 @@ export const quantityOf = ( input, value ) => {
 };
 
 /**
+ * Show the quantity fields under a root. They work only through this
+ * module, so the page prints them hidden.
+ *
+ * @param {Element} root Element that holds the fields.
+ */
+export const showQuantityFields = ( root ) => {
+	root.querySelectorAll(
+		'.gslider-product-carousel-quantity[hidden]'
+	).forEach( ( field ) => {
+		field.hidden = false;
+	} );
+};
+
+/**
  * Lets the card buttons the server handed to this module
  * (`data-gslider-add-to-cart`) add their product, with their states:
  * adding, added (with a View cart link) and error, said in the status after
- * the button. Focus stays on the button.
+ * the button. Focus stays on the button. Clicks are handled on the wrapper,
+ * so content added later, such as the quick view, works too.
  *
  * @param {Element} wrapper Carousel wrapper.
  */
@@ -162,12 +177,7 @@ export const bindAddToCart = ( wrapper ) => {
 	}
 	wrapper.dataset.gsliderCart = 'true';
 
-	// The quantity fields work only through this module, so they show now.
-	wrapper
-		.querySelectorAll( '.gslider-product-carousel-quantity[hidden]' )
-		.forEach( ( field ) => {
-			field.hidden = false;
-		} );
+	showQuantityFields( wrapper );
 
 	wrapper.addEventListener( 'click', ( event ) => {
 		const step = event.target.closest?.(

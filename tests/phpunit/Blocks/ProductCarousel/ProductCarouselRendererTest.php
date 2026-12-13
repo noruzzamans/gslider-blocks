@@ -586,6 +586,8 @@ class ProductCarouselRendererTest {
 				'countdown_style'         => 'inline',
 				'show_buy_now'            => false,
 				'buy_now_text'            => '',
+				'show_quick_view'         => false,
+				'quick_view_text'         => '',
 				'show_quantity'           => false,
 				'show_share'              => false,
 				'share_text'              => '',
