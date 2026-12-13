@@ -90,6 +90,9 @@ const elementAttributes = {
 	imageHoverZoom: { type: 'string', default: 'none' },
 	/* The image opens the product image and its gallery in a lightbox. */
 	imageLightbox: { type: 'boolean', default: false },
+	/* Product custom field with a YouTube or Vimeo link or a media library
+	   video (its ID or URL); a play button over the image loads it on click. */
+	productVideoKey: { type: 'string', default: '' },
 	imageColorMode: { type: 'string', default: 'normal' },
 	imageTintColor: { type: 'string', default: 'rgba(0, 0, 0, 0.3)' },
 

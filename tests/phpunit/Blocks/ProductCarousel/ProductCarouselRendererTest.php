@@ -600,6 +600,7 @@ class ProductCarouselRendererTest {
 				'image_size'              => 'woocommerce_thumbnail',
 				'placeholder_id'          => 0,
 				'image_lightbox'          => false,
+				'video_key'               => '',
 				'hover_image'             => 'none',
 				'element_order'           => ProductCardBuilder::ELEMENT_ORDER,
 				'name_tag'                => 'h3',

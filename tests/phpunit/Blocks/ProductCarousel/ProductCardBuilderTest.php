@@ -33,7 +33,8 @@
  * 28. The body parts print in the chosen order; a bad order is completed in the default order, and the default order is today's.
  * 29. With the lightbox on, the image links to its full size with the product and gallery images, reachable by keyboard; without an image or the option it keeps linking to the product.
  * 30. The theme card prints WooCommerce's loop template in a slide, inside a list, with the product as the global product, and restores the caller's globals.
- * 31. The quick view button is hidden until the script shows it, opens a dialog, carries the route address and its messages, and prints only when turned on, with or without the add to cart button.
+ * 31. A product video from a custom field (YouTube, Vimeo, or a media library video by ID or URL) adds a click-to-load facade over the image, named with the product; other values and protected fields add none.
+ * 32. The quick view button is hidden until the script shows it, opens a dialog, carries the route address and its messages, and prints only when turned on, with or without the add to cart button.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
  */
@@ -59,6 +60,31 @@ require_once ABSPATH . 'includes/Query/ProductQueryBuilder.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductBadges.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductDescription.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductVariations.php';
+if ( ! function_exists( 'get_post_mime_type' ) ) {
+	/**
+	 * Stub for WordPress get_post_mime_type(): attachment 70 is a video, 71 an image.
+	 *
+	 * @param int $post Attachment ID.
+	 * @return string|false
+	 */
+	function get_post_mime_type( $post ) {
+		return 70 === (int) $post ? 'video/mp4' : ( 71 === (int) $post ? 'image/jpeg' : false );
+	}
+}
+
+if ( ! function_exists( 'wp_get_attachment_url' ) ) {
+	/**
+	 * Stub for WordPress wp_get_attachment_url().
+	 *
+	 * @param int $attachment_id Attachment ID.
+	 * @return string|false
+	 */
+	function wp_get_attachment_url( $attachment_id ) {
+		return 70 === (int) $attachment_id ? 'https://example.org/wp-content/uploads/demo.mp4' : ( 71 === (int) $attachment_id ? 'https://example.org/wp-content/uploads/photo.jpg' : false );
+	}
+}
+
+require_once ABSPATH . 'includes/Carousel/EmbedVideoBuilder.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductCardBuilder.php';
 require_once ABSPATH . 'includes/Interfaces/Registrable.php';
 require_once ABSPATH . 'includes/Traits/SingletonTrait.php';
@@ -185,6 +211,7 @@ class ProductCardBuilderTest {
 		$this->test_theme_card();
 		$this->test_element_order();
 		$this->test_image_lightbox();
+		$this->test_video();
 		$this->test_quick_view_button();
 		fwrite( STDOUT, "\nAll ProductCardBuilder tests passed.\n" );
 	}
@@ -1427,7 +1454,45 @@ class ProductCardBuilderTest {
 	}
 
 	/**
-	 * Test 31: quick view button.
+	 * Test 31: product video.
+	 *
+	 * @return void
+	 */
+	public function test_video(): void {
+		$this->reset();
+		$make = static function ( $value ) {
+			return gslider_wc_stub_add_product(
+				array(
+					'name'     => 'Trail Shoe',
+					'image_id' => 90,
+					'meta'     => array(
+						'product_video' => $value,
+						'_secret_video' => 'https://youtu.be/dQw4w9WgXcQ',
+					),
+				)
+			);
+		};
+		$youtube = $make( 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' );
+		$on      = array( 'video_key' => 'product_video' );
+
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $youtube ), 'gslider-embed-video' ), 'No video without a field' );
+
+		$html = ProductCardBuilder::render_card( $youtube, $on );
+		$this->assert_contains( '<div class="gslider-product-carousel-image has-video">', $html, 'The image box is marked' );
+		$this->assert_contains( '<div class="gslider-embed-video gslider-product-carousel-video" data-embed-type="youtube" data-embed-id="dQw4w9WgXcQ"><button type="button" class="gslider-embed-video-play" aria-label="Play video: Trail Shoe"></button></div>', $html, 'A YouTube facade, named with the product' );
+		$this->assert_true( strpos( $html, 'gslider-product-carousel-image-link' ) < strpos( $html, 'gslider-embed-video' ), 'The facade comes after the image link, over it' );
+		$this->assert_true( false === strpos( $html, 'youtube-nocookie' ) && false === strpos( $html, '<iframe' ), 'Nothing loads from the video host' );
+
+		$this->assert_contains( 'data-embed-type="vimeo" data-embed-id="76979871/a1b2c3"', ProductCardBuilder::render_card( $make( 'https://vimeo.com/76979871/a1b2c3' ), $on ), 'A Vimeo facade' );
+		$this->assert_contains( 'data-embed-type="file" data-embed-id="https://example.org/wp-content/uploads/demo.mp4"', ProductCardBuilder::render_card( $make( '70' ), $on ), 'A media library video by ID' );
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $make( '71' ), $on ), 'gslider-embed-video' ), 'An image attachment is not a video' );
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $make( 'just text' ), $on ), 'gslider-embed-video' ), 'Text that is not a video link adds nothing' );
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $youtube, array( 'video_key' => '_secret_video' ) ), 'gslider-embed-video' ), 'A protected field is never read' );
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $youtube, $on + array( 'show_image' => false ) ), 'gslider-embed-video' ), 'Without the image there is no video' );
+	}
+
+	/**
+	 * Test 32: quick view button.
 	 *
 	 * @return void
 	 */

@@ -11,6 +11,8 @@
 
 namespace GSlider\Blocks\ProductCarousel;
 
+use GSlider\Carousel\EmbedVideoBuilder;
+
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
@@ -305,9 +307,13 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             if ( '' !== $image ) {
                 $effect      = (string) ( $context['hover_image'] ?? 'none' );
                 $hover_image = self::hover_image( $product, $effect, $image_size );
-                $image_class = 'gslider-product-carousel-image' . ( '' !== $hover_image ? ' has-hover-image is-hover-' . $effect : '' );
+                $video       = self::video_facade( $product, (string) ( $context['video_key'] ?? '' ), $name );
+                $image_class = 'gslider-product-carousel-image' . ( '' !== $hover_image ? ' has-hover-image is-hover-' . $effect : '' ) . ( '' !== $video ? ' has-video' : '' );
                 $html       .= '        <div class="' . esc_attr( $image_class ) . '">' . "\n";
                 $html       .= '            <a class="gslider-product-carousel-image-link" href="' . esc_url( $image_href ) . '"' . $image_link_attributes . '>' . $image . $hover_image . '</a>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Filtered WooCommerce and core image HTML.
+                if ( '' !== $video ) {
+                    $html .= '            ' . $video . "\n"; // Escaped by EmbedVideoBuilder::render().
+                }
                 $stacks = self::badge_stacks( $product, $context );
                 if ( '' !== $badge && ! isset( $stacks[ $badge_corner ] ) ) {
                     $html .= '            ' . $badge . "\n"; // Filtered WooCommerce sale badge HTML, or the escaped out-of-stock badge.
@@ -656,6 +662,40 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
                     return in_array( $key, $networks, true );
                 },
                 ARRAY_FILTER_USE_KEY
+            );
+        }
+
+        /**
+         * The click-to-load video of a product: the value of the public custom
+         * field `$key` read as a YouTube or Vimeo link, or a media library
+         * video given by its attachment ID or URL. It sits over the card image,
+         * which is its poster; the play button names the product.
+         *
+         * @since 1.2.4
+         *
+         * @param \WC_Product $product Product.
+         * @param string      $key     Custom field that holds the video.
+         * @param string      $name    Product name, plain text.
+         * @return string Escaped facade HTML, or an empty string.
+         */
+        public static function video_facade( \WC_Product $product, string $key, string $name ): string {
+            if ( '' === trim( $key ) ) {
+                return '';
+            }
+            $value = self::custom_field_value( $product, $key );
+            if ( ctype_digit( $value ) ) {
+                $id    = (int) $value;
+                $value = 0 === strpos( (string) get_post_mime_type( $id ), 'video/' ) ? (string) wp_get_attachment_url( $id ) : '';
+            }
+            $video = '' !== $value ? EmbedVideoBuilder::parse( $value ) : null;
+            if ( ! $video ) {
+                return '';
+            }
+            return EmbedVideoBuilder::render(
+                $video,
+                /* translators: %s: product name. */
+                sprintf( __( 'Play video: %s', 'gslider-blocks' ), $name ),
+                'gslider-product-carousel-video'
             );
         }
 
