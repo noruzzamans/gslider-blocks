@@ -297,6 +297,11 @@ if ( ! class_exists( SwiperSettingsBuilder::class, false ) ) {
                 }
             }
 
+            // Adaptive height: only when set, so carousels at the default keep their settings.
+            if ( self::adaptive_height( $attributes, $context ) ) {
+                $swiper_config['autoHeight'] = true;
+            }
+
             if ( 'mobile-only' === $carousel_mode ) {
                 $swiper_config['breakpoints'][1025] = array(
                     'enabled'       => false,
@@ -305,6 +310,21 @@ if ( ! class_exists( SwiperSettingsBuilder::class, false ) ) {
             }
 
             return $swiper_config;
+        }
+
+        /**
+         * Whether the carousel follows the height of the slides in view
+         * (Swiper's `autoHeight`): turned on, with Equal Heights off, in a
+         * carousel that moves sideways. A marquee returns before this.
+         *
+         * @param array $attributes Block attributes.
+         * @param array $context    Normalized render context.
+         * @return bool
+         */
+        public static function adaptive_height( array $attributes, array $context ): bool {
+            return ! empty( $attributes['adaptiveHeight'] )
+                && false === ( $attributes['equalHeight'] ?? true )
+                && 'vertical' !== ( $context['carousel_direction'] ?? 'horizontal' );
         }
 
         /**

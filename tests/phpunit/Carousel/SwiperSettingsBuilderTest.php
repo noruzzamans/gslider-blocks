@@ -101,6 +101,7 @@ class SwiperSettingsBuilderTest {
 		$this->test_build_centered_slides_and_free_mode();
 		$this->test_slides_per_step();
 		$this->test_pagination_styles();
+		$this->test_adaptive_height();
 		fwrite( STDOUT, "\nAll SwiperSettingsBuilder unit tests passed successfully!\n" );
 	}
 
@@ -342,6 +343,22 @@ class SwiperSettingsBuilderTest {
 		$this->assert_same( array( 'enabled' => false ), $scrollbar['breakpoints'][1025]['pagination'], 'No breakpoint turns the pagination back on' );
 		$this->assert_same( true, array_key_exists( 'enabled', $scrollbar['breakpoints'][0]['scrollbar'] ), 'Each breakpoint shows or hides the scrollbar like the pagination' );
 		$this->assert_same( '', SwiperSettingsBuilder::pagination_style( array( 'numbers' ) ), 'A malformed type is not a style' );
+	}
+
+	/**
+	 * Adaptive height: only when set, with Equal Heights off, sideways.
+	 *
+	 * @return void
+	 */
+	public function test_adaptive_height(): void {
+		$this->assert_same( false, isset( SwiperSettingsBuilder::build( array(), $this->context() )['autoHeight'] ), 'A carousel at the default has no autoHeight' );
+
+		$on = array( 'adaptiveHeight' => true, 'equalHeight' => false );
+		$this->assert_same( true, SwiperSettingsBuilder::build( $on, $this->context() )['autoHeight'] ?? null, 'Adaptive height turns autoHeight on' );
+		$this->assert_same( false, isset( SwiperSettingsBuilder::build( array( 'adaptiveHeight' => true ), $this->context() )['autoHeight'] ), 'Equal Heights at its default keeps one height' );
+		$this->assert_same( false, isset( SwiperSettingsBuilder::build( array( 'adaptiveHeight' => true, 'equalHeight' => true ), $this->context() )['autoHeight'] ), 'Equal Heights keeps one height' );
+		$this->assert_same( false, isset( SwiperSettingsBuilder::build( $on, $this->context( array( 'carousel_direction' => 'vertical' ) ) )['autoHeight'] ), 'A vertical carousel keeps its height' );
+		$this->assert_same( false, isset( SwiperSettingsBuilder::build( $on, $this->context( array( 'carousel_mode' => 'marquee' ) ) )['autoHeight'] ), 'A marquee keeps its height' );
 	}
 }
 
