@@ -146,6 +146,7 @@ export const parseProductQueryOptions = ( attributes = {} ) => {
 		tags: readTermIds( attributes.productTags ),
 		includeProducts: parsePostIds( attributes.includeProducts ?? '' ),
 		hideOutOfStock: notEmpty( attributes.hideOutOfStock ),
+		onlyWithImage: notEmpty( attributes.onlyWithImage ),
 		relatedProduct: Math.max(
 			0,
 			readDesktopInt( attributes, 'relatedProduct', 0 )
@@ -352,7 +353,30 @@ export const getProductQueryArgs = (
 		args.stock_status = [ 'instock', 'onbackorder' ];
 	}
 
+	// The Store API cannot filter by image: ask for more, and the preview keeps those with one.
+	if ( options.onlyWithImage && options.source !== 'picked' ) {
+		args.per_page = Math.min( 100, options.count + 20 );
+	}
+
 	return args;
 };
 
 export default getProductQueryArgs;
+
+/**
+ * The preview's products with an image, as the page's query keeps them;
+ * picked products stay as picked.
+ *
+ * @param {Array}  products   Store API products.
+ * @param {Object} attributes Block attributes.
+ * @return {Array} Products to preview.
+ */
+export const keepWithImage = ( products, attributes = {} ) => {
+	const options = parseProductQueryOptions( attributes );
+	if ( ! options.onlyWithImage || options.source === 'picked' ) {
+		return products;
+	}
+	return products
+		.filter( ( product ) => ( product.images || [] ).length > 0 )
+		.slice( 0, options.count );
+};

@@ -14,6 +14,7 @@ import {
 	getProductQueryArgs,
 	parseProductQueryOptions,
 	MAX_PRODUCTS,
+	keepWithImage,
 } from '@Utils/getProductQueryArgs';
 import { toAllDevices } from '@Carousel/inspector/deviceIndependent';
 import ProductCard from './ProductCard';
@@ -284,7 +285,7 @@ const ProductPreview = ( { attributes, setAttributes, currentProductId } ) => {
 	const queryOptions = parseProductQueryOptions( attributes );
 	// The cap counts cards; picked products show every pick.
 	const products = useVariationCards(
-		queried,
+		keepWithImage( queried, attributes ),
 		attributes,
 		queryOptions.source === 'picked' ? MAX_PRODUCTS : queryOptions.count
 	);

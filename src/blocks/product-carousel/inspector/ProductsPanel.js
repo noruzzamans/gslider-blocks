@@ -912,6 +912,31 @@ const ProductsPanel = ( {
 					</p>
 				) }
 
+			{ ! isPicked && (
+				<SwitcherControl
+					label={ __(
+						'Products Without an Image',
+						'gslider-blocks'
+					) }
+					options={ OUT_OF_STOCK_OPTIONS }
+					value={ Boolean( attributes.onlyWithImage ) }
+					onChange={ ( value ) =>
+						setAttributes( { onlyWithImage: value } )
+					}
+					help={
+						attributes.onlyWithImage
+							? __(
+									'Only products with an image show, so no placeholder card appears; the carousel fills up from the others.',
+									'gslider-blocks'
+							  )
+							: __(
+									'Products without an image show WooCommerce’s placeholder.',
+									'gslider-blocks'
+							  )
+					}
+				/>
+			) }
+
 			<SwitcherControl
 				label={ __( 'Out-of-Stock Products', 'gslider-blocks' ) }
 				options={ OUT_OF_STOCK_OPTIONS }

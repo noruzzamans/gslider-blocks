@@ -159,6 +159,7 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 'tags'              => self::read_term_ids( $attributes['productTags'] ?? array() ),
                 'include_products'  => PostQueryBuilder::parse_post_ids( $attributes['includeProducts'] ?? '' ),
                 'hide_out_of_stock' => ! empty( $attributes['hideOutOfStock'] ),
+                'with_image_only'   => ! empty( $attributes['onlyWithImage'] ),
                 'related_product'   => max( 0, self::read_desktop_int( $attributes, 'relatedProduct', 0 ) ),
                 'related_fallback'  => $related_fallback,
                 'attribute'         => self::read_attribute_taxonomy( $attributes['productAttribute'] ?? '' ),
@@ -425,6 +426,18 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
             }
 
             $args['tax_query'] = WC()->query->get_tax_query( $tax_query ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+
+            // Only products with an image: the query skips the others, so the carousel still fills. Picks stay as picked.
+            if ( ! empty( $options['with_image_only'] ) && 'picked' !== $source ) {
+                // Added to any other meta clause, which all must match.
+                $args['meta_query']   = isset( $args['meta_query'] ) && is_array( $args['meta_query'] ) ? $args['meta_query'] : array(); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+                $args['meta_query'][] = array(
+                    'key'     => '_thumbnail_id',
+                    'value'   => 0,
+                    'compare' => '>',
+                    'type'    => 'NUMERIC',
+                );
+            }
 
             return $args;
         }

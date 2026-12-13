@@ -1683,6 +1683,11 @@ var queryAttributes = {
     type: "boolean",
     default: false
   },
+  /** Only products with an image; picked products stay as picked. */
+  onlyWithImage: {
+    type: "boolean",
+    default: false
+  },
   /** off, variations (a card per variation) or both (the product, then its variations). */
   variationCards: {
     type: "string",

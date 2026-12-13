@@ -232,6 +232,12 @@ class ProductQueryBuilderTest {
 			$this->assert_same( array( 'exclude-from-catalog' ), $this->excluded_visibility_terms( $args ), "The {$source} source excludes catalog-hidden products" );
 		}
 
+		// Only products with an image (#1120): a meta clause on the featured image, never for picks.
+		$image = $this->args( array( 'productSource' => 'category', 'productCategories' => array( 15 ), 'onlyWithImage' => true ) );
+		$this->assert_same( array( array( 'key' => '_thumbnail_id', 'value' => 0, 'compare' => '>', 'type' => 'NUMERIC' ) ), $image['meta_query'] ?? null, 'Only products with an image are queried' );
+		$this->assert_same( false, isset( $this->args( array( 'productSource' => 'picked', 'includeProducts' => '12,13', 'onlyWithImage' => true ) )['meta_query'] ), 'Picked products stay as picked' );
+		$this->assert_same( false, isset( $this->args( array( 'productSource' => 'latest' ) )['meta_query'] ), 'Off by default' );
+
 		// Recently viewed: the browser fills it; the page renders the fallback source, or no product.
 		$none = ProductQueryBuilder::resolve_product_source( ProductQueryBuilder::parse_query_options( array( 'productSource' => 'recently_viewed' ) ), 0 );
 		$this->assert_same( true, 'recently_viewed' === $none['client_source'] && 'picked' === $none['source'] && array() === $none['include_products'], 'Recently viewed without a fallback renders no product' );

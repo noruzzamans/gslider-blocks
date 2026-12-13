@@ -2,6 +2,7 @@
  * Internal dependencies
  */
 import {
+	keepWithImage,
 	getProductQueryArgs,
 	parseProductQueryOptions,
 } from '../getProductQueryArgs';
@@ -396,5 +397,32 @@ describe( 'getProductQueryArgs', () => {
 				others: [],
 			} )
 		).toBe( null );
+	} );
+} );
+
+describe( 'Only products with an image', () => {
+	it( 'asks for more products and keeps those with an image, never for picks', () => {
+		const attributes = {
+			productSource: 'latest',
+			onlyWithImage: true,
+			productsPerPage: { Desktop: 2 },
+		};
+		expect( getProductQueryArgs( attributes ).per_page ).toBe( 22 );
+		const products = [
+			{ id: 1, images: [] },
+			{ id: 2, images: [ {} ] },
+			{ id: 3, images: [ {} ] },
+			{ id: 4, images: [ {} ] },
+		];
+		expect(
+			keepWithImage( products, attributes ).map( ( p ) => p.id )
+		).toEqual( [ 2, 3 ] );
+		expect(
+			keepWithImage( products, {
+				...attributes,
+				productSource: 'picked',
+			} )
+		).toHaveLength( 4 );
+		expect( keepWithImage( products, {} ) ).toHaveLength( 4 );
 	} );
 } );

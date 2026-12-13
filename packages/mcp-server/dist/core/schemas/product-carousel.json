@@ -28,7 +28,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 691,
+  "totalAttributes": 692,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -308,6 +308,10 @@
       "default": ""
     },
     "hideOutOfStock": {
+      "type": "boolean",
+      "default": false
+    },
+    "onlyWithImage": {
       "type": "boolean",
       "default": false
     },

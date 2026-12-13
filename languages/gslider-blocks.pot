@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T20:26:39+00:00\n"
+"POT-Creation-Date: 2026-12-13T20:29:43+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -4359,115 +4359,115 @@ msgstr ""
 msgid "Stock bar: the page shows how many were sold and how many are left."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:35
+#: src/blocks/product-carousel/components/ProductPreview.js:36
 msgid "The editor shows the latest products. On the page, this shows the upsells of the product, in the order set on it."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:39
+#: src/blocks/product-carousel/components/ProductPreview.js:40
 msgid "The editor shows the latest products. On the page, this shows the cross-sells of the product, in the order set on it, or on the cart page those of the products in the cart."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:43
+#: src/blocks/product-carousel/components/ProductPreview.js:44
 msgid "The editor shows the fallback products, or the latest. On the page, each visitor sees the products in their cart, and the carousel follows the cart as it changes; with an empty cart, the fallback shows, or nothing."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:47
+#: src/blocks/product-carousel/components/ProductPreview.js:48
 msgid "The editor shows the fallback products, or the latest. On the page, each visitor sees the products they viewed, most recent first; without any, the fallback shows, or nothing."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:67
+#: src/blocks/product-carousel/components/ProductPreview.js:68
 msgid "No product category chosen"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:68
+#: src/blocks/product-carousel/components/ProductPreview.js:69
 msgid "Choose at least one product category, or show other products."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:75
+#: src/blocks/product-carousel/components/ProductPreview.js:76
 msgid "No product tag chosen"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:76
+#: src/blocks/product-carousel/components/ProductPreview.js:77
 msgid "Choose at least one product tag, or show other products."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:83
+#: src/blocks/product-carousel/components/ProductPreview.js:84
 msgid "No brand chosen"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:84
+#: src/blocks/product-carousel/components/ProductPreview.js:85
 msgid "Choose at least one brand, or show other products."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:91
+#: src/blocks/product-carousel/components/ProductPreview.js:92
 msgid "No term chosen"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:92
+#: src/blocks/product-carousel/components/ProductPreview.js:93
 msgid "Choose a taxonomy and at least one of its terms, or show other products."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:99
+#: src/blocks/product-carousel/components/ProductPreview.js:100
 msgid "Related products show here"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:100
+#: src/blocks/product-carousel/components/ProductPreview.js:101
 msgid "On a product page, this shows products related to that product. Choose a product to preview them, or choose what shows on other pages."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:107
+#: src/blocks/product-carousel/components/ProductPreview.js:108
 msgid "No product picked"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:108
+#: src/blocks/product-carousel/components/ProductPreview.js:109
 msgid "Pick the products to show, or show other products."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:115
+#: src/blocks/product-carousel/components/ProductPreview.js:116
 msgid "No products to show yet"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:116
+#: src/blocks/product-carousel/components/ProductPreview.js:117
 msgid "Publish products in WooCommerce and make sure they are visible in the shop."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:123
+#: src/blocks/product-carousel/components/ProductPreview.js:124
 msgid "No products match these settings"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:127
+#: src/blocks/product-carousel/components/ProductPreview.js:128
 msgid "No published product that is visible in the shop matches these settings. Change them, or show other products."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:309
+#: src/blocks/product-carousel/components/ProductPreview.js:310
 msgid "Loading products…"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:314
+#: src/blocks/product-carousel/components/ProductPreview.js:315
 msgid "The products could not be loaded"
 msgstr ""
 
 #. translators: %s: error message from the WooCommerce Store API.
-#: src/blocks/product-carousel/components/ProductPreview.js:326
+#: src/blocks/product-carousel/components/ProductPreview.js:327
 msgid "WooCommerce answered: %s"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:329
+#: src/blocks/product-carousel/components/ProductPreview.js:330
 msgid "unknown error"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:360
+#: src/blocks/product-carousel/components/ProductPreview.js:361
 msgid "Show the latest products"
 msgstr ""
 
 #. translators: %d: number of products in the preview.
-#: src/blocks/product-carousel/components/ProductPreview.js:368
+#: src/blocks/product-carousel/components/ProductPreview.js:369
 msgid "%d product shown."
 msgid_plural "%d products shown."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:421
+#: src/blocks/product-carousel/components/ProductPreview.js:422
 msgid "The page shows your theme’s product card. The theme renders it only on the page, so the editor shows the GSlider card here."
 msgstr ""
 
@@ -5284,23 +5284,35 @@ msgstr ""
 msgid "Each variation gets its own card with its image, price and add to cart button. Disabled variations and variations without a price never show; sold-out ones follow the setting below and the shop’s. The number of products counts cards."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:916
-msgid "Out-of-Stock Products"
-msgstr ""
-
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:924
-msgid "Sold-out products do not show in this carousel."
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:917
+msgid "Products Without an Image"
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/ProductsPanel.js:928
+msgid "Only products with an image show, so no placeholder card appears; the carousel fills up from the others."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:932
+msgid "Products without an image show WooCommerce’s placeholder."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:941
+msgid "Out-of-Stock Products"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:949
+msgid "Sold-out products do not show in this carousel."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:953
 msgid "Sold-out products show, unless the shop hides them (WooCommerce › Settings › Products › Inventory)."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:935
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:960
 msgid "Name for Screen Readers"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:940
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:965
 msgid "Screen readers announce the products as a region with this name. Leave empty to name it by the source, such as “On sale products”. No need to add “carousel”."
 msgstr ""
 
