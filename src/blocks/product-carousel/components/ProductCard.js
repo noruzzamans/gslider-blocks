@@ -6,6 +6,7 @@ import { decodeEntities } from '@wordpress/html-entities';
 import { Fragment } from '@wordpress/element';
 import { descriptionText, cutDescription } from './productDescription';
 import { META_FIELDS } from './metaFields';
+import { SHARE_NETWORKS } from './shareNetworks';
 import {
 	DEFAULT_PRODUCT_ELEMENT_ORDER,
 	normalizeElementOrder,
@@ -596,15 +597,72 @@ const AddToCartButton = ( { product, buttonText } ) => {
 		.join( ' ' );
 
 	return (
-		<div className="gslider-product-carousel-actions">
-			<a
-				href={ product.permalink || '#' }
-				className={ className }
-				aria-label={ label }
-				onClick={ stay }
+		<a
+			href={ product.permalink || '#' }
+			className={ className }
+			aria-label={ label }
+			onClick={ stay }
+		>
+			{ text }
+		</a>
+	);
+};
+
+/**
+ * The share area, as ProductCardBuilder::render_share() prints it. The
+ * editor shows the button the page reveals with its script.
+ *
+ * @param {Object}   props          Component properties.
+ * @param {string}   props.name     Plain product name.
+ * @param {string}   props.link     Product URL (the editor does not follow it).
+ * @param {string}   props.text     Custom button text, or empty.
+ * @param {Array}    props.networks Chosen network links.
+ * @param {Function} props.onClick  Link click handler.
+ * @return {Element} Share area.
+ */
+const ShareArea = ( { name, link, text, networks, onClick } ) => {
+	const label =
+		String( text || '' )
+			.replace( /<[^>]*>/g, '' )
+			.trim() || __( 'Share', 'gslider-blocks' );
+	return (
+		<div className="gslider-product-carousel-share">
+			<button
+				type="button"
+				className="gslider-product-carousel-share-button"
+				aria-label={ sprintf(
+					/* translators: 1: button text, such as "Share", 2: product name. */
+					__( '%1$s %2$s', 'gslider-blocks' ),
+					label,
+					name
+				) }
 			>
-				{ text }
-			</a>
+				<svg
+					aria-hidden="true"
+					focusable="false"
+					width="16"
+					height="16"
+					viewBox="0 0 24 24"
+				>
+					<path
+						fill="currentColor"
+						d="M18 16.1c-.8 0-1.4.3-2 .8l-7.1-4.2c.1-.2.1-.5.1-.7s0-.5-.1-.7L16 7.2c.5.5 1.2.8 2 .8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7L8 9.8C7.5 9.3 6.8 9 6 9c-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.2-2.9-2.8-2.9z"
+					/>
+				</svg>
+				<span>{ label }</span>
+			</button>
+			{ SHARE_NETWORKS.filter( ( { value } ) =>
+				( networks || [] ).includes( value )
+			).map( ( { value, label: network } ) => (
+				<a
+					key={ value }
+					className={ `gslider-product-carousel-share-link is-${ value }` }
+					href={ link }
+					onClick={ onClick }
+				>
+					{ network }
+				</a>
+			) ) }
 		</div>
 	);
 };
@@ -637,6 +695,9 @@ const AddToCartButton = ( { product, buttonText } ) => {
  * @param {boolean} props.showReviewCount      Whether the review count shows.
  * @param {boolean} props.showEmptyRating      Whether unrated products show empty stars.
  * @param {boolean} props.showStock            Whether the stock text shows.
+ * @param {boolean} props.showShare            Whether the share area shows.
+ * @param {string}  props.shareText            Custom share button text, or empty.
+ * @param {Array}   props.shareNetworks        Chosen share network links.
  * @param {Object}  props.metaShown            Which details show: `{ sku, brand, weight, dimensions }`.
  * @param {Object}  props.metaLabels           Custom labels of the details, by key.
  * @param {Object}  props.customField          The custom field line, `{ label, value }`, or null.
@@ -682,6 +743,9 @@ const ProductCard = ( {
 	showReviewCount = false,
 	showEmptyRating = false,
 	showStock = false,
+	showShare = false,
+	shareText = '',
+	shareNetworks = [],
 	metaShown = {},
 	metaLabels = {},
 	customField = null,
@@ -834,8 +898,24 @@ const ProductCard = ( {
 				showBar={ showStockBar }
 			/>
 		),
-		button: showButton && (
-			<AddToCartButton product={ product } buttonText={ buttonText } />
+		button: ( showButton || showShare ) && (
+			<div className="gslider-product-carousel-actions">
+				{ showButton && (
+					<AddToCartButton
+						product={ product }
+						buttonText={ buttonText }
+					/>
+				) }
+				{ showShare && (
+					<ShareArea
+						name={ name }
+						link={ link }
+						text={ shareText }
+						networks={ shareNetworks }
+						onClick={ stay }
+					/>
+				) }
+			</div>
 		),
 	};
 

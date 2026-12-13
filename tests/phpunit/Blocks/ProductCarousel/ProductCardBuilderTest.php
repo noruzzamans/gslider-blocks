@@ -24,6 +24,7 @@
  * 19. The chosen image size reaches WooCommerce's image, and a chosen placeholder replaces the store's only for products without an image.
  * 20. SKU, brand, weight and dimensions print with their labels in the store's units; empty values and hidden details print nothing.
  * 21. One public custom field prints as text with an optional label; protected fields, WooCommerce's own data, filtered keys and non-text values never print.
+ * 22. The share area has a hidden share button named with the product, a status for "Link copied", and plain links to the chosen networks only.
  * 22. The body parts print in the chosen order; a bad order is completed in the default order, and the default order is today's.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
@@ -163,6 +164,7 @@ class ProductCardBuilderTest {
 		$this->test_image_size_and_placeholder();
 		$this->test_meta();
 		$this->test_custom_field();
+		$this->test_share();
 		$this->test_element_order();
 		fwrite( STDOUT, "\nAll ProductCardBuilder tests passed.\n" );
 	}
@@ -1105,6 +1107,40 @@ class ProductCardBuilderTest {
 		$html = ProductCardBuilder::render_card( $product, $context + array( 'element_order' => array( 'price', 'name', 'button', 'rating', 'description' ) ) );
 		$this->assert_same( array( 'price', 'name', 'button', 'rating', 'description', 'meta' ), $positions( $html ), 'The parts print in the chosen order; the details, left out of it, come after' );
 		$this->assert_same( substr_count( $default, '<' ), substr_count( $html, '<' ), 'Reordering adds and drops nothing' );
+	}
+
+	/**
+	 * Test 22: share area.
+	 *
+	 * @return void
+	 */
+	public function test_share(): void {
+		$this->reset();
+		$product = gslider_wc_stub_add_product(
+			array(
+				'name'      => 'Tee & Cap',
+				'image_id'  => 70,
+				'permalink' => 'https://example.org/product/tee/',
+			)
+		);
+
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $product ), 'gslider-product-carousel-share' ), 'No share area by default' );
+
+		$html = ProductCardBuilder::render_card( $product, array( 'show_share' => true ) );
+		$this->assert_contains( '<button type="button" class="gslider-product-carousel-share-button" hidden data-share-url="https://example.org/product/tee/" data-share-title="Tee &amp; Cap" data-copied-text="Link copied" aria-label="Share Tee &amp; Cap">', $html, 'A hidden button carries the link, the title, the copy message and a name with the product' );
+		$this->assert_contains( '<span class="gslider-product-carousel-share-status screen-reader-text" role="status"></span>', $html, 'A status region announces the copy' );
+		$this->assert_true( false === strpos( $html, 'gslider-product-carousel-share-link' ), 'No network links unless chosen' );
+		$this->assert_true( strpos( $html, 'add_to_cart_button' ) < strpos( $html, 'gslider-product-carousel-share' ), 'The share area follows the add to cart button' );
+
+		$html = ProductCardBuilder::render_card( $product, array( 'show_share' => true, 'show_button' => false, 'share_text' => '<b>Send</b>', 'share_networks' => array( 'email', 'facebook', 'myspace', 'pinterest' ) ) );
+		$this->assert_contains( '<div class="gslider-product-carousel-actions"><div class="gslider-product-carousel-share">', $html, 'The share area shows without the button' );
+		$this->assert_contains( 'aria-label="Send Tee &amp; Cap"><svg', $html, 'A custom text is plain' );
+		$this->assert_contains( 'class="gslider-product-carousel-share-link is-facebook" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fexample.org%2Fproduct%2Ftee%2F" target="_blank" rel="noopener noreferrer">Facebook<span class="screen-reader-text">: share Tee &amp; Cap (opens in a new tab)</span></a>', $html, 'Facebook gets a plain link that names the product' );
+		$this->assert_contains( 'media=https%3A%2F%2Fexample.org%2Fwp-content%2Fuploads%2Fimage-70-large.jpg', $html, 'Pinterest gets the product image' );
+		$this->assert_contains( 'href="mailto:?subject=Tee%20%26%20Cap&amp;body=https%3A%2F%2Fexample.org%2Fproduct%2Ftee%2F">Email<span class="screen-reader-text">: share Tee &amp; Cap</span></a>', $html, 'Email opens the mail app in the same tab' );
+		$this->assert_true( strpos( $html, 'is-facebook' ) < strpos( $html, 'is-pinterest' ) && strpos( $html, 'is-pinterest' ) < strpos( $html, 'is-email' ), 'Links follow a fixed order' );
+		$this->assert_true( false === strpos( $html, 'myspace' ), 'Unknown networks are ignored' );
+		$this->assert_true( false === strpos( $html, '<script' ), 'No script is added' );
 	}
 }
 

@@ -26,7 +26,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 648,
+  "totalAttributes": 651,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -1547,6 +1547,14 @@
         "Mobile": false
       }
     },
+    "showShareButton": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
+      }
+    },
     "productImageSize": {
       "type": "string",
       "default": "woocommerce_thumbnail"
@@ -2530,6 +2538,14 @@
     "productMetaLabelColor": {
       "type": "string",
       "default": ""
+    },
+    "shareButtonText": {
+      "type": "string",
+      "default": ""
+    },
+    "shareNetworks": {
+      "type": "array",
+      "default": []
     },
     "productPriceFontFamily": {
       "type": "string",

@@ -1264,6 +1264,19 @@ if ( ! function_exists( 'gslider_wc_stub_add_term' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wp_get_attachment_image_url' ) ) {
+	/**
+	 * Stub for WordPress wp_get_attachment_image_url().
+	 *
+	 * @param int    $attachment_id Attachment ID.
+	 * @param string $size          Image size.
+	 * @return string|false
+	 */
+	function wp_get_attachment_image_url( $attachment_id, $size = 'thumbnail' ) {
+		return (int) $attachment_id > 0 ? 'https://example.org/wp-content/uploads/image-' . (int) $attachment_id . '-' . $size . '.jpg' : false;
+	}
+}
+
 if ( ! function_exists( 'is_protected_meta' ) ) {
 	/**
 	 * Stub for WordPress is_protected_meta(): keys that start with "_", or

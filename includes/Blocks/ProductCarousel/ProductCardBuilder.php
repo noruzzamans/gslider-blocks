@@ -126,6 +126,8 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          * - `badges`: New, Featured, Best seller, Top rated and custom badge
          *   settings from ProductBadges::parse() and ProductBadges::load().
          * - `image_size`: image size, default `woocommerce_thumbnail`.
+         * - `show_share`: a share button (and `share_networks` links) after the
+         *   add to cart button, with `share_text` (empty keeps "Share").
          * - `card_classes`: extra card classes, such as the entrance animation.
          * - `placeholder_id`: attachment shown for products without an image;
          *   0 (default) keeps the store's placeholder.
@@ -287,8 +289,9 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
                 $parts['stock'] = '            <div class="gslider-product-carousel-stock">' . $stock . '</div>' . "\n"; // WooCommerce's filtered stock HTML and an escaped bar.
             }
             $button = self::shows( $context, 'show_button' ) ? self::render_button( $product, (string) ( $context['button_text'] ?? '' ) ) : '';
-            if ( '' !== $button ) {
-                $parts['button'] = '            <div class="gslider-product-carousel-actions">' . $button . '</div>' . "\n"; // WooCommerce's filtered loop button.
+            $share  = ! empty( $context['show_share'] ) ? self::render_share( $product, $context, $link, $name ) : '';
+            if ( '' !== $button || '' !== $share ) {
+                $parts['button'] = '            <div class="gslider-product-carousel-actions">' . $button . $share . '</div>' . "\n"; // WooCommerce's filtered loop button and the escaped share area.
             }
             foreach ( self::element_order( $context['element_order'] ?? null ) as $part ) {
                 $html .= $parts[ $part ] ?? ''; // Built and escaped above.
@@ -298,6 +301,75 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             $html .= '</div>' . "\n";
 
             return $html;
+        }
+
+        /**
+         * The share area: a button for the browser's share sheet (or a copy of
+         * the link) that the block's script reveals, and plain links to the
+         * chosen networks. Nothing loads from another site until a link is
+         * followed.
+         *
+         * @param \WC_Product $product Product.
+         * @param array       $context Card context.
+         * @param string      $link    Product URL.
+         * @param string      $name    Plain product name.
+         * @return string Escaped HTML.
+         */
+        private static function render_share( \WC_Product $product, array $context, string $link, string $name ): string {
+            $label = trim( wp_strip_all_tags( (string) ( $context['share_text'] ?? '' ) ) );
+            $label = '' !== $label ? $label : __( 'Share', 'gslider-blocks' );
+
+            $html  = '<div class="gslider-product-carousel-share">';
+            // Hidden until the script finds the share sheet or the clipboard; without them it would do nothing.
+            $html .= '<button type="button" class="gslider-product-carousel-share-button" hidden'
+                . ' data-share-url="' . esc_url( $link ) . '"'
+                . ' data-share-title="' . esc_attr( $name ) . '"'
+                . ' data-copied-text="' . esc_attr__( 'Link copied', 'gslider-blocks' ) . '"'
+                /* translators: 1: button text, such as "Share", 2: product name. */
+                . ' aria-label="' . esc_attr( sprintf( __( '%1$s %2$s', 'gslider-blocks' ), $label, $name ) ) . '">'
+                . '<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24"><path fill="currentColor" d="M18 16.1c-.8 0-1.4.3-2 .8l-7.1-4.2c.1-.2.1-.5.1-.7s0-.5-.1-.7L16 7.2c.5.5 1.2.8 2 .8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7L8 9.8C7.5 9.3 6.8 9 6 9c-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.2-2.9-2.8-2.9z"/></svg>'
+                . '<span>' . esc_html( $label ) . '</span></button>';
+            $html .= '<span class="gslider-product-carousel-share-status screen-reader-text" role="status"></span>';
+
+            foreach ( self::share_links( $product, (array) ( $context['share_networks'] ?? array() ), $link, $name ) as $network => list( $text, $url ) ) {
+                $html .= '<a class="gslider-product-carousel-share-link is-' . esc_attr( $network ) . '" href="' . esc_url( $url, array( 'https', 'mailto' ) ) . '"'
+                    . ( 'email' === $network ? '' : ' target="_blank" rel="noopener noreferrer"' ) . '>'
+                    . esc_html( $text )
+                    /* translators: %s: product name. */
+                    . '<span class="screen-reader-text">' . esc_html( sprintf( 'email' === $network ? __( ': share %s', 'gslider-blocks' ) : __( ': share %s (opens in a new tab)', 'gslider-blocks' ), $name ) ) . '</span></a>';
+            }
+            return $html . '</div>';
+        }
+
+        /**
+         * Share links of the chosen networks, in a fixed order.
+         *
+         * @param \WC_Product $product  Product.
+         * @param string[]    $networks Chosen networks.
+         * @param string      $link     Product URL.
+         * @param string      $name     Plain product name.
+         * @return array<string, array{0: string, 1: string}> Text and URL by network.
+         */
+        private static function share_links( \WC_Product $product, array $networks, string $link, string $name ): array {
+            $url   = rawurlencode( $link );
+            $title = rawurlencode( $name );
+            $image = (int) $product->get_image_id() > 0 ? (string) wp_get_attachment_image_url( (int) $product->get_image_id(), 'large' ) : '';
+            $all   = array(
+                'facebook'  => array( 'Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' . $url ),
+                'x'         => array( 'X', 'https://x.com/intent/post?url=' . $url . '&text=' . $title ),
+                'pinterest' => array( 'Pinterest', 'https://www.pinterest.com/pin/create/button/?url=' . $url . '&description=' . $title . ( '' !== $image ? '&media=' . rawurlencode( $image ) : '' ) ),
+                'linkedin'  => array( 'LinkedIn', 'https://www.linkedin.com/sharing/share-offsite/?url=' . $url ),
+                'whatsapp'  => array( 'WhatsApp', 'https://wa.me/?text=' . rawurlencode( $name . ' ' . $link ) ),
+                'email'     => array( __( 'Email', 'gslider-blocks' ), 'mailto:?subject=' . $title . '&body=' . $url ),
+            );
+            $networks = array_map( 'strval', $networks );
+            return array_filter(
+                $all,
+                static function ( $key ) use ( $networks ) {
+                    return in_array( $key, $networks, true );
+                },
+                ARRAY_FILTER_USE_KEY
+            );
         }
 
         /**

@@ -1,7 +1,12 @@
 /**
  * Internal dependencies
  */
-import { bindProductEvents, bindCardLink, COLLECTION } from '../view';
+import {
+	bindProductEvents,
+	bindCardLink,
+	bindShare,
+	COLLECTION,
+} from '../view';
 
 jest.mock( '@Carousel/view', () => jest.fn(), { virtual: true } );
 
@@ -165,5 +170,79 @@ describe( 'Product Carousel whole-card link', () => {
 		bindCardLink( on.wrapper );
 		on.price.click();
 		expect( on.clicks ).toHaveLength( 1 );
+	} );
+} );
+
+/* global navigator */
+describe( 'Product Carousel share button', () => {
+	const shareMarkup = `<div class="gslider-product-carousel-wrapper"><div class="gslider-product-carousel-share"><button type="button" class="gslider-product-carousel-share-button" hidden data-share-url="https://example.org/p/" data-share-title="Tee" data-copied-text="Link copied">Share</button><span class="gslider-product-carousel-share-status" role="status"></span></div></div>`;
+	const original = { share: navigator.share, clipboard: navigator.clipboard };
+
+	afterEach( () => {
+		document.body.innerHTML = '';
+		Object.defineProperty( navigator, 'share', {
+			value: original.share,
+			configurable: true,
+		} );
+		Object.defineProperty( navigator, 'clipboard', {
+			value: original.clipboard,
+			configurable: true,
+		} );
+	} );
+
+	const setup = () => {
+		document.body.innerHTML = shareMarkup;
+		const wrapper = document.querySelector(
+			'.gslider-product-carousel-wrapper'
+		);
+		bindShare( wrapper );
+		return {
+			button: wrapper.querySelector( 'button' ),
+			status: wrapper.querySelector( '[role="status"]' ),
+		};
+	};
+
+	it( 'stays hidden without a share sheet or a clipboard', () => {
+		Object.defineProperty( navigator, 'share', {
+			value: undefined,
+			configurable: true,
+		} );
+		Object.defineProperty( navigator, 'clipboard', {
+			value: undefined,
+			configurable: true,
+		} );
+		expect( setup().button.hidden ).toBe( true );
+	} );
+
+	it( 'opens the share sheet with the title and link', () => {
+		const share = jest.fn( () => Promise.resolve() );
+		Object.defineProperty( navigator, 'share', {
+			value: share,
+			configurable: true,
+		} );
+		const { button } = setup();
+		expect( button.hidden ).toBe( false );
+		button.click();
+		expect( share ).toHaveBeenCalledWith( {
+			title: 'Tee',
+			url: 'https://example.org/p/',
+		} );
+	} );
+
+	it( 'copies the link and says so when there is no share sheet', async () => {
+		const writeText = jest.fn( () => Promise.resolve() );
+		Object.defineProperty( navigator, 'share', {
+			value: undefined,
+			configurable: true,
+		} );
+		Object.defineProperty( navigator, 'clipboard', {
+			value: { writeText },
+			configurable: true,
+		} );
+		const { button, status } = setup();
+		button.click();
+		await Promise.resolve();
+		expect( writeText ).toHaveBeenCalledWith( 'https://example.org/p/' );
+		expect( status.textContent ).toBe( 'Link copied' );
 	} );
 } );

@@ -354,6 +354,9 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $context['custom_field_label']      = isset( $attributes['customFieldLabel'] ) && is_string( $attributes['customFieldLabel'] ) ? $attributes['customFieldLabel'] : '';
             // Entrance and tilt classes for the shared front-end animation script.
             $context['card_classes']            = AnimationContext::card_classes( AnimationContext::build( $attributes ) );
+            $context['show_share']              = isset( $attributes['showShareButton'] ) && is_array( $attributes['showShareButton'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showShareButton'] );
+            $context['share_text']              = isset( $attributes['shareButtonText'] ) && is_string( $attributes['shareButtonText'] ) ? $attributes['shareButtonText'] : '';
+            $context['share_networks']          = isset( $attributes['shareNetworks'] ) && is_array( $attributes['shareNetworks'] ) ? array_values( array_filter( $attributes['shareNetworks'], 'is_string' ) ) : array();
             $context['show_categories']         = isset( $attributes['showCategoryLabel'] ) && is_array( $attributes['showCategoryLabel'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showCategoryLabel'] );
             $context['show_tags']               = isset( $attributes['showTagLabel'] ) && is_array( $attributes['showTagLabel'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showTagLabel'] );
             $context['category_max']            = self::desktop_number( $attributes['categoryLabelMax'] ?? null, 2 );

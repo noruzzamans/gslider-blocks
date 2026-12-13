@@ -665,6 +665,11 @@ return [
 		'Tablet' => false,
 		'Mobile' => false,
 	],
+	'showShareButton' => [
+		'Desktop' => false,
+		'Tablet' => false,
+		'Mobile' => false,
+	],
 	'productImageSize' => 'woocommerce_thumbnail',
 	'productImageRatio' => 'original',
 	'productImageFit' => 'cover',
@@ -1130,6 +1135,8 @@ return [
 	],
 	'productMetaColor' => '',
 	'productMetaLabelColor' => '',
+	'shareButtonText' => '',
+	'shareNetworks' => [],
 	'productPriceFontFamily' => '',
 	'productPriceFontSize' => [
 		'Desktop' => '',

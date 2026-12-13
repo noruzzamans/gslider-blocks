@@ -62,6 +62,7 @@ const elementAttributes = {
 	showProductWeight: responsive( false ),
 	showProductDimensions: responsive( false ),
 	showCustomField: responsive( false ),
+	showShareButton: responsive( false ),
 
 	/**
 	 * Image: a registered size, an aspect ratio with cover or contain (and a
@@ -150,6 +151,10 @@ const elementAttributes = {
 	...typographyAttributes( 'productMeta' ),
 	productMetaColor: { type: 'string', default: '' },
 	productMetaLabelColor: { type: 'string', default: '' },
+
+	/** Share: the browser's share sheet or a copied link, and plain network links */
+	shareButtonText: { type: 'string', default: '' },
+	shareNetworks: { type: 'array', default: [] },
 
 	/** Price */
 	...typographyAttributes( 'productPrice' ),

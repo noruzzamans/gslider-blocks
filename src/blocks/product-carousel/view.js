@@ -189,11 +189,58 @@ export const bindEntrance = ( wrapper ) => {
 	cards.forEach( ( card ) => observer.observe( card ) );
 };
 
+/**
+ * Share buttons: the browser's share sheet where it exists, otherwise a copy
+ * of the product link, announced as "Link copied". A button stays hidden
+ * when the browser has neither.
+ *
+ * @param {Element} wrapper Carousel wrapper.
+ */
+export const bindShare = ( wrapper ) => {
+	const view = wrapper.ownerDocument.defaultView;
+	const nav = view?.navigator;
+	const canShare = typeof nav?.share === 'function';
+	const canCopy = typeof nav?.clipboard?.writeText === 'function';
+	const buttons = wrapper.querySelectorAll(
+		'.gslider-product-carousel-share-button'
+	);
+	if ( ! buttons.length || ( ! canShare && ! canCopy ) ) {
+		return;
+	}
+	buttons.forEach( ( button ) => {
+		if ( button.dataset.gsliderShare === 'true' ) {
+			return;
+		}
+		button.dataset.gsliderShare = 'true';
+		button.hidden = false;
+		button.addEventListener( 'click', () => {
+			const url = button.dataset.shareUrl;
+			const status = button.parentElement?.querySelector(
+				'.gslider-product-carousel-share-status'
+			);
+			if ( canShare ) {
+				// A closed share sheet rejects; that is not an error.
+				nav.share( { title: button.dataset.shareTitle, url } ).catch(
+					() => {}
+				);
+				return;
+			}
+			nav.clipboard.writeText( url ).then( () => {
+				if ( status ) {
+					status.textContent = '';
+					status.textContent = button.dataset.copiedText || '';
+				}
+			} );
+		} );
+	} );
+};
+
 document.addEventListener( 'DOMContentLoaded', () => {
 	initCarousels( WRAPPER_SELECTOR );
 	document.querySelectorAll( WRAPPER_SELECTOR ).forEach( ( wrapper ) => {
 		bindProductEvents( wrapper );
 		bindCardLink( wrapper );
 		bindEntrance( wrapper );
+		bindShare( wrapper );
 	} );
 } );

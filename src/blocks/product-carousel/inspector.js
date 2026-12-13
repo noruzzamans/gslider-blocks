@@ -33,6 +33,7 @@ import StockStylePanel from './inspector/StockStylePanel';
 import { BadgesPanel, BadgesStylePanel } from './inspector/BadgePanels';
 import { TermsPanel, TermsStylePanel } from './inspector/TermPanels';
 import NamePanel from './inspector/NamePanel';
+import SharePanel from './inspector/SharePanel';
 import ImagePanel from './inspector/ImagePanel';
 import { MetaPanel, MetaStylePanel } from './inspector/MetaPanels';
 import ImageStylePanel from './inspector/ImageStylePanel';
@@ -177,6 +178,12 @@ const Inspector = ( { attributes, setAttributes } ) => {
 						setAttributes={ setAttributes }
 						isOpen={ openPanel === 'button' }
 						onToggle={ () => togglePanel( 'button' ) }
+					/>
+					<SharePanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						isOpen={ openPanel === 'share' }
+						onToggle={ () => togglePanel( 'share' ) }
 					/>
 					<EmptyResultPanel
 						attributes={ attributes }
