@@ -8,6 +8,7 @@ export declare const getBlockSchemaInputZod: z.ZodObject<{
         "logo-carousel": "logo-carousel";
         "news-ticker": "news-ticker";
         "post-carousel": "post-carousel";
+        "product-carousel": "product-carousel";
         testimonial: "testimonial";
     }>;
 }, z.core.$strip>;
@@ -19,7 +20,7 @@ export declare const getBlockSchemaToolDefinition: {
         properties: {
             blockSlug: {
                 type: string;
-                enum: readonly ["image-slider", "testimonial", "logo-carousel", "flexi-content", "flexi-content-item", "post-carousel", "news-ticker", "base"];
+                enum: readonly ["image-slider", "testimonial", "logo-carousel", "flexi-content", "flexi-content-item", "post-carousel", "news-ticker", "product-carousel", "base"];
                 description: string;
             };
         };

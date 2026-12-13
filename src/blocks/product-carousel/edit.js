@@ -1,0 +1,144 @@
+/* eslint-disable import/no-unresolved */
+/**
+ * Product Carousel Block - Edit Component
+ *
+ * Without a supported WooCommerce the block explains what it needs; the
+ * front end then prints nothing. The product preview is drawn by the
+ * editor preview issue (#1040).
+ */
+
+import { __, sprintf } from '@wordpress/i18n';
+import { useBlockProps } from '@wordpress/block-editor';
+import { useEffect } from '@wordpress/element';
+import { Placeholder } from '@wordpress/components';
+import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
+import { useDeviceType } from '@Utils/displayType';
+import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
+import Inspector from './inspector';
+import generateProductCarouselStyle from './styling';
+import Icon from './icon';
+
+/** Editor-only attributes that must not make useBlockIdGenerator issue a new ID. */
+const BLOCK_ID_EXCLUDE_KEYS = [ 'deviceType' ];
+
+/**
+ * What the server says about WooCommerce (see `WooCommerceSupport::editor_status()`).
+ *
+ * @return {{active: boolean, supported: boolean, version: string, minVersion: string}} Status.
+ */
+export const getWooCommerceStatus = () => {
+	const status = window.GSliderBlocksData?.wooCommerce || {};
+	return {
+		active: Boolean( status.active ),
+		supported: Boolean( status.supported ),
+		version: String( status.version || '' ),
+		minVersion: String( status.minVersion || '' ),
+	};
+};
+
+/**
+ * The notice for a site whose WooCommerce the block cannot use.
+ *
+ * @param {Object} status Status from getWooCommerceStatus().
+ * @return {string} Notice text.
+ */
+export const getWooCommerceNotice = ( status ) => {
+	if ( ! status.active ) {
+		return __(
+			'Product Carousel shows products from WooCommerce. Install and activate WooCommerce to use it. Until then, nothing shows on the page.',
+			'gslider-blocks'
+		);
+	}
+	return sprintf(
+		/* translators: 1: required WooCommerce version, 2: installed WooCommerce version. */
+		__(
+			'Product Carousel needs WooCommerce %1$s or newer. This site runs WooCommerce %2$s. Update WooCommerce to use it. Until then, nothing shows on the page.',
+			'gslider-blocks'
+		),
+		status.minVersion,
+		status.version
+	);
+};
+
+/**
+ * Edit component.
+ *
+ * @param {Object}   props               Block props.
+ * @param {Object}   props.attributes    Block attributes.
+ * @param {Function} props.setAttributes Attribute setter.
+ * @param {string}   props.clientId      Block client ID.
+ * @param {boolean}  props.isSelected    Whether the block is selected.
+ * @return {Element} Editor markup.
+ */
+export default function Edit( {
+	attributes,
+	setAttributes,
+	clientId,
+	isSelected,
+} ) {
+	const { blockId, globalID, globalClass } = attributes;
+
+	useBlockIdGenerator( {
+		clientId,
+		blockId,
+		blockPrefix: 'gslider-product-carousel',
+		isSelected,
+		attributes,
+		setAttributes,
+		excludeKeys: BLOCK_ID_EXCLUDE_KEYS,
+	} );
+
+	const setDerivedAttributes = useDerivedAttributes(
+		attributes,
+		setAttributes
+	);
+	const deviceType = useDeviceType();
+	useEffect( () => {
+		setDerivedAttributes( { deviceType } );
+	}, [ deviceType, setDerivedAttributes ] );
+	useEffect( () => {
+		if ( blockId ) {
+			setDerivedAttributes( {
+				blockStyle: generateProductCarouselStyle( attributes ),
+			} );
+		}
+	}, [ attributes, blockId, setDerivedAttributes ] );
+
+	const status = getWooCommerceStatus();
+
+	const blockProps = useBlockProps( {
+		className: [
+			'gslider-product-carousel-wrapper',
+			blockId,
+			( globalClass || '' ).trim(),
+		]
+			.filter( Boolean )
+			.join( ' ' ),
+		...( globalID ? { id: globalID } : {} ),
+	} );
+
+	return (
+		<>
+			{ status.supported && (
+				<Inspector
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+				/>
+			) }
+			<div { ...blockProps }>
+				<Placeholder
+					icon={ <Icon /> }
+					label={ __( 'Product Carousel', 'gslider-blocks' ) }
+					instructions={
+						status.supported
+							? __(
+									'Your products will show here as a carousel.',
+									'gslider-blocks'
+							  )
+							: getWooCommerceNotice( status )
+					}
+				/>
+			</div>
+		</>
+	);
+}

@@ -171,6 +171,8 @@ require_once ABSPATH . 'includes/Carousel/WrapperBuilder.php';
 require_once ABSPATH . 'includes/Blocks/PostCarousel/NavigationBuilder.php';
 require_once ABSPATH . 'includes/Blocks/PostCarousel/CardMarkupBuilder.php';
 require_once ABSPATH . 'includes/Query/PostQueryBuilder.php';
+require_once ABSPATH . 'includes/Query/ProductQueryBuilder.php';
+require_once ABSPATH . 'includes/Blocks/ProductCarousel/WooCommerceSupport.php';
 require_once ABSPATH . 'includes/Blocks/NewsTicker/NewsTickerRenderer.php';
 require_once ABSPATH . 'includes/Blocks/PostCarousel/PostCarouselRenderer.php';
 require_once ABSPATH . 'includes/RestApi/BlockParser.php';
@@ -708,6 +710,7 @@ class BlockParserTest {
 		$this->test_flexi_grab_cursor();
 		$this->test_post_carousel_normalization();
 		$this->test_post_carousel_host_post_context_and_restoration();
+		$this->test_product_carousel_without_woocommerce();
 		$this->test_reusable_block_expansion_gating();
 		$this->test_attrs_sanitization();
 
@@ -789,7 +792,7 @@ class BlockParserTest {
 	 */
 	public function test_attribute_defaults_matching_schemas(): void {
 		$schemas_dir = GSLIDER_DIR_PATH . 'packages/mcp-server/src/core/schemas';
-		$slugs       = [ 'base', 'testimonial', 'image-slider', 'logo-carousel', 'flexi-content', 'post-carousel', 'news-ticker' ];
+		$slugs       = [ 'base', 'testimonial', 'image-slider', 'logo-carousel', 'flexi-content', 'post-carousel', 'news-ticker', 'product-carousel' ];
 
 		// Every generated defaults file is checked, so a new block cannot be left out of this test.
 		$generated = array_map(
@@ -1183,6 +1186,20 @@ class BlockParserTest {
 			);
 		}
 	}
+	/**
+	 * Product Carousel without WooCommerce: no slides, and stored attributes merged with the defaults.
+	 *
+	 * @return void
+	 */
+	public function test_product_carousel_without_woocommerce(): void {
+		$output = $this->normalize( [ 'productSource' => 'on_sale' ], 'gslider-blocks/product-carousel' );
+		$this->assert_true( 'product-carousel' === $output['sliderType'], 'product-carousel sliderType matches block slug' );
+		$this->assert_true( [] === $output['slides'] && 0 === $output['totalSlides'], 'product-carousel has no slides without WooCommerce' );
+		$this->assert_true( 'on_sale' === $output['attrs']['productSource'] && false === $output['attrs']['hideOutOfStock'], 'product-carousel keeps its stored attributes and fills missing ones with defaults' );
+		$this->assert_true( [] === BlockParser::normalize_product_carousel( [] ), 'normalize_product_carousel() returns nothing without WooCommerce' );
+	}
+
+
 	/**
 	 * Test 10: Post Carousel defaults, Swiper configuration, sticky slice cap, and post slides.
 	 *

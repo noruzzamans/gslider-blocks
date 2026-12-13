@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T13:40:24+00:00\n"
+"POT-Creation-Date: 2026-12-13T13:53:08+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -63,63 +63,69 @@ msgstr ""
 msgid "Unknown block slug."
 msgstr ""
 
-#: includes/Admin/DashboardController.php:358
+#: includes/Admin/DashboardController.php:359
 msgid "Another block status update is in progress. Please try again in a moment."
 msgstr ""
 
-#: includes/Admin/DashboardController.php:513
+#: includes/Admin/DashboardController.php:514
 msgid "Base"
 msgstr ""
 
-#: includes/Admin/DashboardController.php:518
+#: includes/Admin/DashboardController.php:519
 msgid "Flexi Content"
 msgstr ""
 
-#: includes/Admin/DashboardController.php:523
-#: admin/src/tabs/BlocksTab.js:56
+#: includes/Admin/DashboardController.php:524
+#: admin/src/tabs/BlocksTab.js:57
 #: src/blocks/image-slider/edit.js:637
 msgid "Image Slider"
 msgstr ""
 
-#: includes/Admin/DashboardController.php:528
-#: admin/src/tabs/BlocksTab.js:65
+#: includes/Admin/DashboardController.php:529
+#: admin/src/tabs/BlocksTab.js:66
 #: src/blocks/logo-carousel/edit.js:447
 msgid "Logo Carousel"
 msgstr ""
 
-#: includes/Admin/DashboardController.php:533
+#: includes/Admin/DashboardController.php:534
 #: includes/Blocks/PostCarousel/PostCarouselRenderer.php:196
-#: admin/src/tabs/BlocksTab.js:74
+#: admin/src/tabs/BlocksTab.js:75
 #: src/blocks/post-carousel/edit.js:1304
 msgid "Post Carousel"
 msgstr ""
 
-#: includes/Admin/DashboardController.php:538
-#: admin/src/tabs/BlocksTab.js:83
+#: includes/Admin/DashboardController.php:539
+#: admin/src/tabs/BlocksTab.js:84
 msgid "News Ticker"
 msgstr ""
 
-#: includes/Admin/DashboardController.php:543
+#: includes/Admin/DashboardController.php:544
+#: admin/src/tabs/BlocksTab.js:93
+#: src/blocks/product-carousel/edit.js:131
+msgid "Product Carousel"
+msgstr ""
+
+#: includes/Admin/DashboardController.php:549
 msgid "Testimonial"
 msgstr ""
 
-#: includes/Admin/DashboardController.php:602
+#: includes/Admin/DashboardController.php:608
 msgid "Response status."
 msgstr ""
 
-#: includes/Admin/DashboardController.php:608
+#: includes/Admin/DashboardController.php:614
 msgid "Plugin version."
 msgstr ""
 
-#: includes/Admin/DashboardController.php:613
+#: includes/Admin/DashboardController.php:619
 msgid "Total number of published sliders across posts and pages."
 msgstr ""
 
-#: includes/Admin/DashboardController.php:618
+#: includes/Admin/DashboardController.php:624
 msgid "List of available blocks with active status."
 msgstr ""
 
-#: includes/Admin/DashboardController.php:640
+#: includes/Admin/DashboardController.php:646
 msgid "Server and WordPress environment metrics."
 msgstr ""
 
@@ -625,127 +631,131 @@ msgid_plural "%d active blocks"
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/src/tabs/BlocksTab.js:38
+#: admin/src/tabs/BlocksTab.js:39
 msgid "Base Slider"
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:39
+#: admin/src/tabs/BlocksTab.js:40
 msgid "Flexible, full-featured carousel block with customizable slides, buttons, and animations."
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:47
+#: admin/src/tabs/BlocksTab.js:48
 msgid "Flexi Content Slider"
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:48
+#: admin/src/tabs/BlocksTab.js:49
 msgid "Multi-slide layout container supporting nested Gutenberg blocks per slide."
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:57
+#: admin/src/tabs/BlocksTab.js:58
 msgid "High-performance image gallery carousel with lightbox and thumbnail navigation."
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:66
+#: admin/src/tabs/BlocksTab.js:67
 msgid "Continuous client and sponsor logo showcase with grayscale and hover effects."
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:75
+#: admin/src/tabs/BlocksTab.js:76
 msgid "Dynamic WordPress post query carousel with custom layouts, metadata, and hover animations."
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:84
+#: admin/src/tabs/BlocksTab.js:85
 msgid "Breaking-news headlines from your posts, one at a time on a single line, with play and pause."
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:92
+#: admin/src/tabs/BlocksTab.js:94
+msgid "WooCommerce products in a carousel: latest, featured, on sale, by category or tag, or picked by hand. Needs WooCommerce."
+msgstr ""
+
+#: admin/src/tabs/BlocksTab.js:102
 msgid "Testimonial Slider"
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:93
+#: admin/src/tabs/BlocksTab.js:103
 msgid "Customer reviews and ratings carousel with star ratings and avatar styling."
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:142
+#: admin/src/tabs/BlocksTab.js:152
 msgid "Your session has expired. Please reload the page and try again."
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:152
+#: admin/src/tabs/BlocksTab.js:162
 msgid "Failed to update block status. Please try again."
 msgstr ""
 
 #. translators: %s: Block name
-#: admin/src/tabs/BlocksTab.js:432
+#: admin/src/tabs/BlocksTab.js:442
 msgid "%s enabled successfully"
 msgstr ""
 
 #. translators: %s: Block name
-#: admin/src/tabs/BlocksTab.js:440
+#: admin/src/tabs/BlocksTab.js:450
 msgid "%s disabled successfully"
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:536
+#: admin/src/tabs/BlocksTab.js:546
 msgid "All slider blocks activated successfully"
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:540
+#: admin/src/tabs/BlocksTab.js:550
 msgid "All slider blocks deactivated successfully"
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:623
+#: admin/src/tabs/BlocksTab.js:633
 #: admin/src/tabs/OverviewTab.js:174
 msgid "Unable to load block status"
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:627
+#: admin/src/tabs/BlocksTab.js:637
 msgid "Loading block status"
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:634
+#: admin/src/tabs/BlocksTab.js:644
 msgid "The block list could not be loaded. Your saved settings are unchanged."
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:638
+#: admin/src/tabs/BlocksTab.js:648
 msgid "Fetching the current block status from the server."
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:652
+#: admin/src/tabs/BlocksTab.js:662
 #: admin/src/tabs/OverviewTab.js:141
 msgid "Try again"
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:666
+#: admin/src/tabs/BlocksTab.js:676
 msgid "Core Slider Blocks"
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:669
+#: admin/src/tabs/BlocksTab.js:679
 msgid "Enable or disable individual slider blocks in the Gutenberg inserter. Disabled blocks will not appear in the inserter, but existing published sliders on your site remain fully functional."
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:687
+#: admin/src/tabs/BlocksTab.js:697
 msgid "Activate All"
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:699
+#: admin/src/tabs/BlocksTab.js:709
 msgid "Deactivate All"
 msgstr ""
 
 #. translators: 1: number of active blocks, 2: total number of blocks
-#: admin/src/tabs/BlocksTab.js:707
+#: admin/src/tabs/BlocksTab.js:717
 #: admin/src/tabs/OverviewTab.js:75
 msgid "%1$d of %2$d Active"
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:747
+#: admin/src/tabs/BlocksTab.js:757
 #: src/constants/index.js:255
 msgid "Active"
 msgstr ""
 
-#: admin/src/tabs/BlocksTab.js:748
+#: admin/src/tabs/BlocksTab.js:758
 msgid "Disabled"
 msgstr ""
 
 #. translators: %s: Block name
-#: admin/src/tabs/BlocksTab.js:771
+#: admin/src/tabs/BlocksTab.js:781
 msgid "Toggle %s status"
 msgstr ""
 
@@ -3883,6 +3893,19 @@ msgstr ""
 msgid "One post in focus at full size with a soft shadow, and the posts on either side shown smaller and dimmed."
 msgstr ""
 
+#: src/blocks/product-carousel/edit.js:47
+msgid "Product Carousel shows products from WooCommerce. Install and activate WooCommerce to use it. Until then, nothing shows on the page."
+msgstr ""
+
+#. translators: 1: required WooCommerce version, 2: installed WooCommerce version.
+#: src/blocks/product-carousel/edit.js:54
+msgid "Product Carousel needs WooCommerce %1$s or newer. This site runs WooCommerce %2$s. Update WooCommerce to use it. Until then, nothing shows on the page."
+msgstr ""
+
+#: src/blocks/product-carousel/edit.js:134
+msgid "Your products will show here as a carousel."
+msgstr ""
+
 #: src/blocks/testimonial/edit.js:1113
 msgid "Enter review date"
 msgstr ""
@@ -5391,6 +5414,7 @@ msgstr ""
 #: src/blocks/image-slider/block.json
 #: src/blocks/logo-carousel/block.json
 #: src/blocks/post-carousel/block.json
+#: src/blocks/product-carousel/block.json
 #: src/blocks/testimonial/block.json
 msgctxt "block keyword"
 msgid "slider"
@@ -5401,6 +5425,7 @@ msgstr ""
 #: src/blocks/image-slider/block.json
 #: src/blocks/logo-carousel/block.json
 #: src/blocks/post-carousel/block.json
+#: src/blocks/product-carousel/block.json
 #: src/blocks/testimonial/block.json
 msgctxt "block keyword"
 msgid "carousel"
@@ -5658,6 +5683,41 @@ msgstr ""
 #: src/blocks/post-carousel/block.json
 msgctxt "block keyword"
 msgid "article"
+msgstr ""
+
+#: src/blocks/product-carousel/block.json
+msgctxt "block title"
+msgid "Product Carousel"
+msgstr ""
+
+#: src/blocks/product-carousel/block.json
+msgctxt "block description"
+msgid "Show WooCommerce products in a carousel: the latest, featured, on sale, from a category or tag, or picked by hand."
+msgstr ""
+
+#: src/blocks/product-carousel/block.json
+msgctxt "block keyword"
+msgid "product"
+msgstr ""
+
+#: src/blocks/product-carousel/block.json
+msgctxt "block keyword"
+msgid "products"
+msgstr ""
+
+#: src/blocks/product-carousel/block.json
+msgctxt "block keyword"
+msgid "woocommerce"
+msgstr ""
+
+#: src/blocks/product-carousel/block.json
+msgctxt "block keyword"
+msgid "shop"
+msgstr ""
+
+#: src/blocks/product-carousel/block.json
+msgctxt "block keyword"
+msgid "product carousel"
 msgstr ""
 
 #: src/blocks/testimonial/block.json

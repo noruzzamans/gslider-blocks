@@ -14,9 +14,11 @@ namespace GSlider\RestApi;
 use GSlider\Blocks\NewsTicker\NewsTickerRenderer;
 use GSlider\Blocks\PostCarousel\CardMarkupBuilder;
 use GSlider\Blocks\PostCarousel\PostCarouselRenderer;
+use GSlider\Blocks\ProductCarousel\WooCommerceSupport;
 use GSlider\Classes\StyleGenerator;
 use GSlider\Classes\SupportSVG;
 use GSlider\Query\PostQueryBuilder;
+use GSlider\Query\ProductQueryBuilder;
 use GSlider\Utils\CssSanitizer;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -315,6 +317,10 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 
 				case 'gslider-blocks/news-ticker':
 					$slides = self::normalize_news_ticker( $attrs, $host_post_id );
+					break;
+
+				case 'gslider-blocks/product-carousel':
+					$slides = self::normalize_product_carousel( $attrs );
 					break;
 
 				default:
@@ -1205,6 +1211,48 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 					'title' => function_exists( 'get_the_title' ) ? sanitize_text_field( (string) get_the_title( $post_id ) ) : '',
 					'link'  => function_exists( 'get_permalink' ) ? esc_url_raw( (string) get_permalink( $post_id ) ) : '',
 					'date'  => function_exists( 'get_the_date' ) ? sanitize_text_field( (string) get_the_date( '', $post_id ) ) : '',
+				];
+			}
+
+			return $slides;
+		}
+
+		/**
+		 * Normalizes the products of a Product Carousel block.
+		 *
+		 * Runs the same product query as the front end. Without a supported
+		 * WooCommerce there are no products, as on the page. Each product
+		 * gives its ID, name, link, WooCommerce's price HTML, sale state and
+		 * image URL.
+		 *
+		 * @since 1.2.4
+		 *
+		 * @param array $attrs Block attributes merged with defaults.
+		 * @return array List of product objects.
+		 */
+		public static function normalize_product_carousel( array $attrs ): array {
+			if ( ! WooCommerceSupport::is_supported() || ! class_exists( '\WP_Query' ) ) {
+				return [];
+			}
+
+			$query_options = ProductQueryBuilder::parse_query_options( $attrs );
+			$posts_query   = new \WP_Query( ProductQueryBuilder::build_query_args( $query_options ) );
+			$posts         = is_array( $posts_query->posts ) ? $posts_query->posts : [];
+
+			$slides = [];
+			foreach ( $posts as $post ) {
+				$product = wc_get_product( is_object( $post ) ? $post->ID : $post );
+				if ( ! $product ) {
+					continue;
+				}
+				$image_id = (int) $product->get_image_id();
+				$slides[] = [
+					'id'        => (int) $product->get_id(),
+					'title'     => sanitize_text_field( wp_strip_all_tags( (string) $product->get_name() ) ),
+					'link'      => esc_url_raw( (string) $product->get_permalink() ),
+					'priceHtml' => wp_kses_post( (string) $product->get_price_html() ),
+					'onSale'    => (bool) $product->is_on_sale(),
+					'image'     => $image_id && function_exists( 'wp_get_attachment_image_url' ) ? esc_url_raw( (string) wp_get_attachment_image_url( $image_id, 'woocommerce_thumbnail' ) ) : '',
 				];
 			}
 

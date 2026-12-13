@@ -17,6 +17,7 @@ const BLOCK_SLUGS = [
 	'flexi-content-item',
 	'post-carousel',
 	'news-ticker',
+	'product-carousel',
 	'base',
 ];
 
@@ -438,6 +439,25 @@ async function resolveSlideSchema( slug, rawAttrs, slideFields, blockJson ) {
 				type: 'childBlock',
 				name: 'gslider-blocks/flexi-content-item',
 				parent: [ 'gslider-blocks/flexi-content' ],
+			},
+		};
+	}
+
+	if ( slug === 'product-carousel' ) {
+		return {
+			slideField: '',
+			slideItemSchema: {
+				type: 'dynamicQuery',
+				source: 'WooCommerce products',
+				render: blockJson.render || 'file:./render.php',
+				postFields: [
+					'id',
+					'title',
+					'link',
+					'priceHtml',
+					'onSale',
+					'image',
+				],
 			},
 		};
 	}

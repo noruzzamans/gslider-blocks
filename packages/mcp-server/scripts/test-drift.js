@@ -17,6 +17,7 @@ const BLOCK_SLUGS = [
 	'flexi-content-item',
 	'post-carousel',
 	'news-ticker',
+	'product-carousel',
 	'base',
 ];
 
@@ -178,7 +179,11 @@ export function slideSchemaProblems( slug, block ) {
 		}
 		return problems;
 	}
-	if ( slug === 'post-carousel' || slug === 'news-ticker' ) {
+	if (
+		slug === 'post-carousel' ||
+		slug === 'news-ticker' ||
+		slug === 'product-carousel'
+	) {
 		if ( block?.slideItemSchema?.type !== 'dynamicQuery' ) {
 			problems.push(
 				`"${ slug }" slideItemSchema must have type "dynamicQuery"`

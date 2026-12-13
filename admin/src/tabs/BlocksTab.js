@@ -1,7 +1,7 @@
 /**
  * BlocksTab component for the GSlider Blocks React Admin Dashboard SPA.
  *
- * Provides live enable/disable toggles for all 6 core slider blocks,
+ * Provides live enable/disable toggles for all 8 core slider blocks,
  * updating the WordPress Gutenberg inserter filter via REST API.
  *
  * @since 1.2.0
@@ -18,6 +18,7 @@ import {
 	LogoCarouselIcon,
 	PostCarouselIcon,
 	NewsTickerIcon,
+	ProductCarouselIcon,
 	TestimonialSliderIcon,
 	ActiveStatusDotIcon,
 	ToastSuccessIcon,
@@ -25,7 +26,7 @@ import {
 } from '../icons';
 
 /**
- * Returns metadata for all 6 top-level GSlider blocks in alphabetical order.
+ * Returns metadata for all 8 top-level GSlider blocks in alphabetical order.
  *
  * Evaluated lazily at call time so the `__()` name and description lookups
  * run after WordPress has injected the script translations locale data.
@@ -86,6 +87,15 @@ const getBlocksMetadata = () => [
 			'gslider-blocks'
 		),
 		icon: <NewsTickerIcon />,
+	},
+	{
+		slug: 'product-carousel',
+		name: __( 'Product Carousel', 'gslider-blocks' ),
+		description: __(
+			'WooCommerce products in a carousel: latest, featured, on sale, by category or tag, or picked by hand. Needs WooCommerce.',
+			'gslider-blocks'
+		),
+		icon: <ProductCarouselIcon />,
 	},
 	{
 		slug: 'testimonial',
