@@ -42,6 +42,10 @@ const PRODUCT_SOURCE_OPTIONS = [
 	{ value: 'brand', label: __( 'Brand', 'gslider-blocks' ) },
 	{ value: 'taxonomy', label: __( 'Other Taxonomy', 'gslider-blocks' ) },
 	{ value: 'picked', label: __( 'Hand-picked', 'gslider-blocks' ) },
+	{
+		value: 'recently_viewed',
+		label: __( 'Recently Viewed', 'gslider-blocks' ),
+	},
 ];
 
 const PRODUCT_ORDER_BY_OPTIONS = [
@@ -184,6 +188,10 @@ const SOURCE_HELP = {
 	),
 	picked: __(
 		'The products you pick, in the order you pick them.',
+		'gslider-blocks'
+	),
+	recently_viewed: __(
+		'The products each visitor viewed in this browser, most recent first, never the product of the page. The browser remembers them; no cookie is set and cached pages keep working.',
 		'gslider-blocks'
 	),
 };
@@ -589,8 +597,12 @@ const ProductsPanel = ( {
 	const isRanked = source === 'best_selling' || source === 'top_rated';
 	// Related products, upsells and cross-sells are lists of one product.
 	const isProductList = PRODUCT_LIST_SOURCES.includes( source );
-	// Upsells and cross-sells keep the order set on the product.
-	const isSetOrder = source === 'upsells' || source === 'cross_sells';
+	// Upsells, cross-sells and recently viewed products keep their own order.
+	const isSetOrder =
+		source === 'upsells' ||
+		source === 'cross_sells' ||
+		source === 'recently_viewed';
+	const isRecent = source === 'recently_viewed';
 
 	return (
 		<PanelBody
@@ -682,6 +694,24 @@ const ProductsPanel = ( {
 				/>
 			) }
 
+			{ isRecent && (
+				<SelectControls
+					label={ __( 'With No History, Show', 'gslider-blocks' ) }
+					options={ RELATED_FALLBACK_OPTIONS }
+					value={ relatedFallback }
+					onChange={ ( value ) =>
+						setAttributes( { relatedFallback: value } )
+					}
+				/>
+			) }
+			{ isRecent && (
+				<p className="components-base-control__help">
+					{ __(
+						'What a visitor who has not viewed a product yet sees. With nothing, the block does not show for them.',
+						'gslider-blocks'
+					) }
+				</p>
+			) }
 			{ isProductList && (
 				<>
 					<ProductPicker
@@ -739,7 +769,7 @@ const ProductsPanel = ( {
 						resetFallbackValue="6"
 						isRangeUnit={ false }
 					/>
-					{ ! isProductList && (
+					{ ! isProductList && ! isRecent && (
 						<ResponsiveRangeControl
 							label={ __( 'Offset', 'gslider-blocks' ) }
 							rangeValue={ offset }

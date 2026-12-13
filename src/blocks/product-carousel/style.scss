@@ -1364,3 +1364,8 @@ $pagination: ".swiper-pagination-product-carousel";
 		transition: none !important;
 	}
 }
+
+/* Recently viewed: hidden until the visitor's browser fills it. */
+#{$wrapper}[hidden] {
+	display: none;
+}

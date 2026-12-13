@@ -22,6 +22,7 @@ export const PRODUCT_SOURCES = [
 	'brand',
 	'taxonomy',
 	'picked',
+	'recently_viewed',
 ];
 
 /** Sources that show products of one product, as ProductQueryBuilder::PRODUCT_SOURCES. */
@@ -265,6 +266,19 @@ export const getProductQueryArgs = (
 			args.orderby = 'date';
 			args.order = 'desc';
 			break;
+		case 'recently_viewed':
+			// Each visitor's own products fill it on the page; the editor shows the fallback or the latest.
+			return getProductQueryArgs(
+				{
+					...attributes,
+					productSource:
+						options.relatedFallback === 'none'
+							? 'latest'
+							: options.relatedFallback,
+				},
+				0,
+				taxonomies
+			);
 		case 'category':
 			if ( ! options.categories.length ) {
 				return null;
