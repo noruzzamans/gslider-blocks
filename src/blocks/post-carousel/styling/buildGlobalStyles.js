@@ -3,7 +3,7 @@
  */
 
 import { buildBackgroundStyles } from './styleHelpers';
-import { resolveCarouselDirection } from '../carouselEffect';
+import { resolveCarouselDirection } from '@Carousel/carouselEffect';
 
 /**
  * The height of a vertical carousel on one device, as a custom property the

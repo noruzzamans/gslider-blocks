@@ -7,7 +7,7 @@ import {
 	buildNavArrowBorderRadius,
 	buildTypographyCss,
 } from './styleHelpers';
-import { resolveCarouselDirection } from '../carouselEffect';
+import { resolveCarouselDirection } from '@Carousel/carouselEffect';
 
 const DEVICES = [ 'Desktop', 'Tablet', 'Mobile' ];
 
