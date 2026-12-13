@@ -28,6 +28,7 @@ import generatePostCarouselStyle from './styling';
 import { normalizeContentOrder } from './content-order';
 import blockAttributes from './attributes';
 import createFittedSwiper from '@Carousel/fitColumns';
+import { stepsOf, slidesPerGroup } from '@Carousel/slidesPerStep';
 import holdWhileEditing from '@Carousel/editorHold';
 import GridSwiperWrapper, {
 	gridPostCountUpdates,
@@ -722,6 +723,21 @@ export default function Edit( {
 				};
 			}
 
+			// Slides per step, previewed for the device the editor shows; nothing at the default.
+			const steps =
+				isGridLayout || isSpotlightActive || centeredSlides
+					? null
+					: stepsOf( attributes.slidesPerStep );
+			const stepFor = ( perView ) =>
+				steps
+					? {
+							slidesPerGroup: slidesPerGroup(
+								steps[ deviceType ] ?? 1,
+								perView
+							),
+					  }
+					: {};
+
 			return {
 				...effectSettings( activeCarouselEffect ),
 				...( isSpotlightActive || centeredSlides
@@ -739,6 +755,7 @@ export default function Edit( {
 							? 1
 							: carouselPerColumn?.[ deviceType ] || 1,
 						spaceBetween: carouselPerColumnGap?.[ deviceType ] ?? 0,
+						...stepFor( carouselPerColumn?.[ deviceType ] || 1 ),
 					},
 					768: {
 						slidesPerView: isGridLayout
@@ -746,6 +763,7 @@ export default function Edit( {
 							: carouselPerColumn?.[ deviceType ] || 2,
 						spaceBetween:
 							carouselPerColumnGap?.[ deviceType ] ?? 20,
+						...stepFor( carouselPerColumn?.[ deviceType ] || 2 ),
 					},
 					1025: {
 						slidesPerView: isGridLayout
@@ -753,6 +771,7 @@ export default function Edit( {
 							: carouselPerColumn?.[ deviceType ] || 3,
 						spaceBetween:
 							carouselPerColumnGap?.[ deviceType ] ?? 20,
+						...stepFor( carouselPerColumn?.[ deviceType ] || 3 ),
 					},
 				},
 				loop: infiniteLoop,
@@ -1066,6 +1085,7 @@ export default function Edit( {
 		gridPageShape,
 		carouselPerColumn,
 		carouselPerColumnGap,
+		attributes.slidesPerStep,
 		infiniteLoop,
 		autoplay,
 		autoplayDelay,

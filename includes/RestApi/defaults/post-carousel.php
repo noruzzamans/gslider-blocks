@@ -177,6 +177,11 @@ return [
 		'Tablet' => 10,
 		'Mobile' => 10,
 	],
+	'slidesPerStep' => [
+		'Desktop' => 1,
+		'Tablet' => 1,
+		'Mobile' => 1,
+	],
 	'speed' => [
 		'Desktop' => 800,
 		'Tablet' => 800,
