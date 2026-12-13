@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-12T16:49:08+00:00\n"
+"POT-Creation-Date: 2026-12-13T03:26:53+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -4544,6 +4544,11 @@ msgstr ""
 
 #: src/components/gradient-color-control/index.js:37
 msgid "Add your gradient color here."
+msgstr ""
+
+#. translators: %d: number of the gradient preset in the list.
+#: src/components/gradient-color-control/index.js:460
+msgid "Preset %d"
 msgstr ""
 
 #: src/components/html-tag-control/index.js:11
