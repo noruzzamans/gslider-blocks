@@ -28,7 +28,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 712,
+  "totalAttributes": 715,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -74,6 +74,11 @@
       "left",
       "right",
       "over"
+    ],
+    "downloadableFilter": [
+      "all",
+      "only",
+      "exclude"
     ],
     "featuredFilter": [
       "all",
@@ -290,6 +295,11 @@
       "off",
       "variations",
       "both"
+    ],
+    "virtualFilter": [
+      "all",
+      "only",
+      "exclude"
     ]
   },
   "attributes": {
@@ -412,6 +422,18 @@
     "publishedLastDays": {
       "type": "number",
       "default": 30
+    },
+    "hiddenProductTypes": {
+      "type": "array",
+      "default": []
+    },
+    "downloadableFilter": {
+      "type": "string",
+      "default": "all"
+    },
+    "virtualFilter": {
+      "type": "string",
+      "default": "all"
     },
     "productAuthors": {
       "type": "array",

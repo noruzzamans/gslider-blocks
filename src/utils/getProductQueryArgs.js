@@ -195,6 +195,45 @@ export const publishedArgs = ( published, now = Date.now() ) => {
 	return args;
 };
 
+/** WooCommerce's product types, each shown unless unchecked. */
+export const PRODUCT_TYPES = [ 'simple', 'variable', 'grouped', 'external' ];
+
+/** Downloadable and virtual filters: every product, only those, or none of them. */
+export const FLAG_FILTERS = [ 'all', 'only', 'exclude' ];
+
+/**
+ * Unique slugs, as ProductQueryBuilder::read_slugs().
+ *
+ * @param {*} raw Attribute value.
+ * @return {string[]} Slugs.
+ */
+const readSlugs = ( raw ) =>
+	Array.isArray( raw )
+		? [
+				...new Set(
+					raw
+						.map( ( value ) =>
+							typeof value === 'string' ||
+							typeof value === 'number'
+								? sanitizeKey( String( value ) )
+								: ''
+						)
+						.filter( Boolean )
+				),
+		  ]
+		: [];
+
+/**
+ * A downloadable or virtual filter from FLAG_FILTERS.
+ *
+ * @param {*} raw Attribute value.
+ * @return {string} Filter.
+ */
+const readFlagFilter = ( raw ) => {
+	const filter = sanitizeKey( typeof raw === 'string' ? raw : 'all' );
+	return FLAG_FILTERS.includes( filter ) ? filter : 'all';
+};
+
 /** Every product, products on sale only, or products not on sale. */
 export const SALE_FILTERS = [ 'all', 'on_sale', 'not_on_sale' ];
 
@@ -370,6 +409,9 @@ export const parseProductQueryOptions = ( attributes = {} ) => {
 		lowStockOnly: notEmpty( attributes.lowStockOnly ),
 		saleFilter: SALE_FILTERS.includes( saleFilter ) ? saleFilter : 'all',
 		keyword: readKeyword( attributes.productKeyword ),
+		hiddenTypes: readSlugs( attributes.hiddenProductTypes ),
+		downloadable: readFlagFilter( attributes.downloadableFilter ),
+		virtual: readFlagFilter( attributes.virtualFilter ),
 		priceMin: readPrice( attributes.priceMin ),
 		priceMax: readPrice( attributes.priceMax ),
 		freeProducts: [ 'only', 'exclude' ].includes( attributes.freeProducts )
@@ -638,9 +680,14 @@ export const getProductQueryArgs = (
 		Object.assign( args, priceArgs( options ) );
 	}
 
-	// A keyword and a publish date range narrow every source; picks stay as picked.
-	// The Store API's search matches the name and the SKU.
+	// A keyword, a publish date range and the product types narrow every
+	// source; picks stay as picked. The Store API's search matches the name
+	// and the SKU; it reads any product taxonomy under its `_unstable_tax_` prefix.
 	if ( options.source !== 'picked' ) {
+		if ( options.hiddenTypes.length ) {
+			args._unstable_tax_product_type = options.hiddenTypes;
+			args._unstable_tax_product_type_operator = 'not_in';
+		}
 		if ( options.keyword ) {
 			args.search = options.keyword;
 		}
@@ -717,10 +764,24 @@ export const getProductIdArgs = ( attributes = {} ) => {
 	}
 	const authors = readTermIds( attributes.productAuthors );
 	const meta = readMetaFilter( attributes );
-	if ( ! authors.length && ! meta.key ) {
+	const downloadable = readFlagFilter( attributes.downloadableFilter );
+	const virtual = readFlagFilter( attributes.virtualFilter );
+	if (
+		! authors.length &&
+		! meta.key &&
+		downloadable === 'all' &&
+		virtual === 'all'
+	) {
 		return null;
 	}
 	const args = { per_page: 100, _fields: 'id' };
+	// GSlider's ProductRestQuery reads them as the page does.
+	if ( downloadable !== 'all' ) {
+		args.downloadable = downloadable;
+	}
+	if ( virtual !== 'all' ) {
+		args.virtual = virtual;
+	}
 	if ( authors.length ) {
 		args[
 			attributes.productAuthorFilter === 'exclude'

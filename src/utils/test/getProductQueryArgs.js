@@ -759,4 +759,39 @@ describe( 'Price range and free products', () => {
 			} ).max_price
 		).toBeUndefined();
 	} );
+
+	it( 'leaves unchecked product types out, and finds downloadable and virtual products first', () => {
+		expect( getProductQueryArgs( {} ) ).not.toHaveProperty(
+			'_unstable_tax_product_type'
+		);
+		expect(
+			getProductQueryArgs( {
+				hiddenProductTypes: [ 'external', 'grouped', 'external' ],
+			} )
+		).toMatchObject( {
+			_unstable_tax_product_type: [ 'external', 'grouped' ],
+			_unstable_tax_product_type_operator: 'not_in',
+		} );
+		expect(
+			getProductQueryArgs( {
+				productSource: 'picked',
+				includeProducts: '4',
+				hiddenProductTypes: [ 'simple' ],
+			} )
+		).not.toHaveProperty( '_unstable_tax_product_type' );
+		expect(
+			getProductIdArgs( {
+				downloadableFilter: 'only',
+				virtualFilter: 'exclude',
+			} )
+		).toEqual( {
+			per_page: 100,
+			_fields: 'id',
+			downloadable: 'only',
+			virtual: 'exclude',
+		} );
+		expect(
+			getProductIdArgs( { downloadableFilter: 'maybe' } )
+		).toBeNull();
+	} );
 } );

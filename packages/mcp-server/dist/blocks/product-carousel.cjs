@@ -1756,6 +1756,21 @@ var queryAttributes = {
     type: "number",
     default: 30
   },
+  /** Product type slugs left out (unchecked); other plugins' types stay unless listed. Picks stay as picked. */
+  hiddenProductTypes: {
+    type: "array",
+    default: []
+  },
+  /** all, only or exclude downloadable products (the product's own setting). */
+  downloadableFilter: {
+    type: "string",
+    default: "all"
+  },
+  /** all, only or exclude virtual products (the product's own setting). */
+  virtualFilter: {
+    type: "string",
+    default: "all"
+  },
   /** User IDs; products created by them, or all but theirs. Picks stay as picked. */
   productAuthors: {
     type: "array",

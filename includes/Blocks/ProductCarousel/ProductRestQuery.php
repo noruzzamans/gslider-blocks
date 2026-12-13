@@ -1,6 +1,7 @@
 <?php
 /**
- * Product Carousel author filter in the core REST route of products.
+ * Product Carousel filters in the core REST route of products: authors,
+ * downloadable and virtual products, and a stable reviews order.
  *
  * @package GSlider
  * @since 1.2.4
@@ -16,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-if ( ! class_exists( '\GSlider\Blocks\ProductCarousel\ProductAuthorQuery', false ) ) {
+if ( ! class_exists( '\GSlider\Blocks\ProductCarousel\ProductRestQuery', false ) ) {
 
     /**
      * WooCommerce registers products without author support, so the core
@@ -24,11 +25,14 @@ if ( ! class_exists( '\GSlider\Blocks\ProductCarousel\ProductAuthorQuery', false
      * editor preview finds the products of the chosen authors there, as the
      * page does with ProductQueryBuilder; this adds `author` and
      * `author_exclude`, the parameters the posts route has. Who created a
-     * product is no more private than who wrote a post. The preview also
-     * lists products by number of reviews there, with ties broken as on
-     * the page.
+     * product is no more private than who wrote a post. It adds
+     * `downloadable` and `virtual` (`only` or `exclude`), which the Store
+     * API lacks, read as the page reads them (ProductQueryBuilder::flag_clause()):
+     * whether a product can be downloaded or needs no shipping is public.
+     * The preview also lists products by number of reviews there, with ties
+     * broken as on the page.
      */
-    final class ProductAuthorQuery implements Registrable {
+    final class ProductRestQuery implements Registrable {
 
         use SingletonTrait;
 
@@ -55,7 +59,20 @@ if ( ! class_exists( '\GSlider\Blocks\ProductCarousel\ProductAuthorQuery', false
          * @return array Parameters.
          */
         public function add_params( $params ) {
-            if ( ! is_array( $params ) || isset( $params['author'] ) ) {
+            if ( ! is_array( $params ) ) {
+                return $params;
+            }
+            foreach ( array( 'downloadable', 'virtual' ) as $flag ) {
+                if ( ! isset( $params[ $flag ] ) ) {
+                    $params[ $flag ] = array(
+                        /* translators: %s: downloadable or virtual. */
+                        'description' => sprintf( __( 'Limit result set to %s products, or leave them out.', 'gslider-blocks' ), $flag ),
+                        'type'        => 'string',
+                        'enum'        => array( 'only', 'exclude' ),
+                    );
+                }
+            }
+            if ( isset( $params['author'] ) ) {
                 return $params;
             }
             $ids                      = array(
@@ -86,8 +103,9 @@ if ( ! class_exists( '\GSlider\Blocks\ProductCarousel\ProductAuthorQuery', false
         }
 
         /**
-         * Narrows the query to, or away from, the products of the users given.
-         * Products with author support already get this from WordPress.
+         * Narrows the query to downloadable or virtual products, or away from
+         * them, and to, or away from, the products of the users given.
+         * Products with author support already get the authors from WordPress.
          *
          * @since 1.2.4
          *
@@ -96,7 +114,20 @@ if ( ! class_exists( '\GSlider\Blocks\ProductCarousel\ProductAuthorQuery', false
          * @return array Query arguments.
          */
         public function apply_params( $args, $request ) {
-            if ( ! is_array( $args ) || post_type_supports( 'product', 'author' ) ) {
+            if ( ! is_array( $args ) ) {
+                return $args;
+            }
+            foreach ( array(
+                'downloadable' => '_downloadable',
+                'virtual'      => '_virtual',
+            ) as $flag => $key ) {
+                $clause = ProductQueryBuilder::flag_clause( $key, (string) $request->get_param( $flag ) );
+                if ( $clause ) {
+                    $args['meta_query']   = isset( $args['meta_query'] ) && is_array( $args['meta_query'] ) ? $args['meta_query'] : array(); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+                    $args['meta_query'][] = $clause;
+                }
+            }
+            if ( post_type_supports( 'product', 'author' ) ) {
                 return $args;
             }
             $authors = wp_parse_id_list( (array) $request->get_param( 'author' ) );

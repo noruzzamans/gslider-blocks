@@ -242,6 +242,7 @@ class ProductQueryBuilderTest {
 		$this->test_price_range();
 		$this->test_authors_and_custom_field();
 		$this->test_more_orders();
+		$this->test_product_types();
 		$this->test_brand_and_other_taxonomies();
 		fwrite( STDOUT, "\nAll ProductQueryBuilder tests passed.\n" );
 	}
@@ -1056,6 +1057,42 @@ class ProductQueryBuilderTest {
 		$this->assert_true( false !== strpos( $query->clauses['join'], 'term_taxonomy_id = 77' ), 'by the featured visibility term' );
 		$this->assert_same( 'wp_posts.post_date DESC', ( new WP_Query( array() ) )->clauses['orderby'], 'Other queries are left alone' );
 		$GLOBALS['wpdb'] = $wpdb_before;
+	}
+
+	/**
+	 * Product types left out, and the downloadable and virtual filters.
+	 *
+	 * @return void
+	 */
+	public function test_product_types(): void {
+		$this->reset();
+		$type_clause = static function ( array $args ) {
+			foreach ( $args['tax_query'] ?? array() as $clause ) {
+				if ( is_array( $clause ) && 'product_type' === ( $clause['taxonomy'] ?? '' ) ) {
+					return $clause;
+				}
+			}
+			return null;
+		};
+		$plain = $this->args( array() );
+		$this->assert_same( null, $type_clause( $plain ), 'Every product type shows by default' );
+		$this->assert_same( false, isset( $plain['meta_query'] ), 'and no downloadable or virtual clause is added' );
+
+		$external = $type_clause( $this->args( array( 'hiddenProductTypes' => array( 'external', 'grouped', 'external', '<b>', array() ) ) ) );
+		$this->assert_same( array( 'slug', array( 'external', 'grouped', 'b' ), 'NOT IN' ), array( $external['field'], $external['terms'], $external['operator'] ), 'Unchecked types are left out by slug; other types stay' );
+		$any = $type_clause( $this->args( array( 'hiddenProductTypes' => array( 'external' ), 'filterRelation' => 'any', 'productCategories' => array( 3 ), 'productTags' => array( 4 ) ) ) );
+		$this->assert_same( 'NOT IN', $any['operator'] ?? null, 'Matching any filter still leaves the types out' );
+
+		$only = $this->args( array( 'downloadableFilter' => 'only' ) )['meta_query'][0];
+		$this->assert_same( array( 'key' => '_downloadable', 'value' => 'yes' ), $only, 'Downloadable only reads the product\'s own setting' );
+		$none = $this->args( array( 'virtualFilter' => 'exclude' ) )['meta_query'][0];
+		$this->assert_same( array( 'OR', '_virtual', 'NOT EXISTS', '!=' ), array( $none['relation'], $none[0]['key'], $none[0]['compare'], $none[1]['compare'] ), 'Leaving virtual products out keeps products without the setting' );
+		$this->assert_same( 'all', ProductQueryBuilder::parse_query_options( array( 'virtualFilter' => 'maybe' ) )['virtual'], 'An unknown filter is no filter' );
+		$both = $this->args( array( 'downloadableFilter' => 'only', 'productMetaKey' => 'origin', 'onlyWithImage' => true ) )['meta_query'];
+		$this->assert_same( 3, count( $both ), 'The clauses add to the custom field and image clauses' );
+
+		$picked = $this->args( array( 'productSource' => 'picked', 'includeProducts' => '5', 'hiddenProductTypes' => array( 'simple' ), 'downloadableFilter' => 'only' ) );
+		$this->assert_same( array( null, false ), array( $type_clause( $picked ), isset( $picked['meta_query'] ) ), 'Picked products stay as picked' );
 	}
 }
 

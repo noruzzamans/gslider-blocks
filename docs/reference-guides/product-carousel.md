@@ -46,6 +46,9 @@ The attributes that decide which products show and how the carousel behaves:
 | `publishedAfter` | string | `''` | First day, `Y-m-d`, in the site's timezone; empty for an open start. |
 | `publishedBefore` | string | `''` | Last day, `Y-m-d`, in the site's timezone; empty for an open end. |
 | `publishedLastDays` | number | `30` | Days back from now, 1 to 3650, with the `last_days` range. |
+| `hiddenProductTypes` | string[] | `[]` | Product type slugs left out (`simple`, `variable`, `grouped`, `external`, or another plugin's type). Every type shows by default. Picked products stay as picked. |
+| `downloadableFilter` | string | `all` | `all`, `only` or `exclude` downloadable products, by each product's own setting; a variable product sets it per variation, so it counts as not downloadable. |
+| `virtualFilter` | string | `all` | `all`, `only` or `exclude` virtual products, read like `downloadableFilter`. |
 | `productAuthors` | number[] | `[]` | User IDs: products these users created. Picked products stay as picked. |
 | `productAuthorFilter` | string | `include` | `include` (only these authors) or `exclude` (all but these authors). |
 | `productMetaKey` | string | `''` | Custom field key. A protected key (starting with `_`, such as WooCommerce's own product data) is not read. Shown and previewed only for users who can edit posts. |

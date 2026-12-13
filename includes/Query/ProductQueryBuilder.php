@@ -90,6 +90,25 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
         public const SALE_FILTERS = array( 'all', 'on_sale', 'not_on_sale' );
 
         /**
+         * WooCommerce's product types, each shown unless it is unchecked;
+         * other plugins' types are kept unless left out by slug.
+         *
+         * @since 1.2.4
+         *
+         * @var string[]
+         */
+        public const PRODUCT_TYPES = array( 'simple', 'variable', 'grouped', 'external' );
+
+        /**
+         * Downloadable and virtual filters: every product, only those, or none of them.
+         *
+         * @since 1.2.4
+         *
+         * @var string[]
+         */
+        public const FLAG_FILTERS = array( 'all', 'only', 'exclude' );
+
+        /**
          * Publish date ranges: any time, between two dates, or the last days.
          *
          * @since 1.2.4
@@ -239,6 +258,9 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 'authors'           => self::read_term_ids( $attributes['productAuthors'] ?? array() ),
                 'author_filter'     => 'exclude' === ( $attributes['productAuthorFilter'] ?? 'include' ) ? 'exclude' : 'include',
                 'meta'              => self::read_meta( $attributes ),
+                'hidden_types'      => self::read_slugs( $attributes['hiddenProductTypes'] ?? array() ),
+                'downloadable'      => self::read_flag_filter( $attributes['downloadableFilter'] ?? 'all' ),
+                'virtual'           => self::read_flag_filter( $attributes['virtualFilter'] ?? 'all' ),
                 'published'         => self::read_published( $attributes ),
                 'featured_filter'   => in_array( $attributes['featuredFilter'] ?? 'all', array( 'only', 'exclude' ), true ) ? (string) $attributes['featuredFilter'] : 'all',
                 'related_product'   => max( 0, self::read_desktop_int( $attributes, 'relatedProduct', 0 ) ),
@@ -529,6 +551,16 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 );
             }
 
+            // Unchecked product types are left out; other plugins' types stay unless left out too.
+            if ( 'picked' !== $source && ! empty( $options['hidden_types'] ) ) {
+                $tax_query[] = array(
+                    'taxonomy' => 'product_type',
+                    'field'    => 'slug',
+                    'terms'    => $options['hidden_types'],
+                    'operator' => 'NOT IN',
+                );
+            }
+
             if ( ! empty( $options['hide_out_of_stock'] ) ) {
                 $tax_query[] = array(
                     'taxonomy' => 'product_visibility',
@@ -599,6 +631,20 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
             // A custom field order reads its key; a product without the field does not show.
             if ( 'meta_value_num' === ( $args['orderby'] ?? '' ) ) {
                 $args['meta_key'] = (string) $options['order_meta_key']; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+            }
+
+            // Product types, downloadable and virtual narrow every source; picks stay as picked.
+            if ( 'picked' !== $source ) {
+                foreach ( array(
+                    'downloadable' => '_downloadable',
+                    'virtual'      => '_virtual',
+                ) as $flag => $key ) {
+                    $clause = self::flag_clause( $key, (string) ( $options[ $flag ] ?? 'all' ) );
+                    if ( $clause ) {
+                        $args['meta_query']   = isset( $args['meta_query'] ) && is_array( $args['meta_query'] ) ? $args['meta_query'] : array(); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+                        $args['meta_query'][] = $clause;
+                    }
+                }
             }
 
             // Featured products first, then the chosen order; a set list keeps its own order.
@@ -829,6 +875,78 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
         }
 
         /**
+         * The meta clause of a downloadable or virtual filter, on the
+         * product's own WooCommerce setting (`yes` when it is set). A
+         * variable product sets these per variation, so it counts as
+         * neither. The editor preview reads the same clause through
+         * ProductRestQuery.
+         *
+         * @since 1.2.4
+         *
+         * @param string $key    `_downloadable` or `_virtual`.
+         * @param string $filter `only` or `exclude`; anything else is no filter.
+         * @return array Meta clause, or an empty array.
+         */
+        public static function flag_clause( string $key, string $filter ): array {
+            if ( 'only' === $filter ) {
+                return array(
+                    'key'   => $key,
+                    'value' => 'yes',
+                );
+            }
+            if ( 'exclude' === $filter ) {
+                return array(
+                    'relation' => 'OR',
+                    array(
+                        'key'     => $key,
+                        'compare' => 'NOT EXISTS',
+                    ),
+                    array(
+                        'key'     => $key,
+                        'value'   => 'yes',
+                        'compare' => '!=',
+                    ),
+                );
+            }
+            return array();
+        }
+
+        /**
+         * A downloadable or virtual filter from FLAG_FILTERS.
+         *
+         * @since 1.2.4
+         *
+         * @param mixed $raw Raw attribute.
+         * @return string Filter.
+         */
+        private static function read_flag_filter( $raw ): string {
+            $filter = is_scalar( $raw ) ? sanitize_key( (string) $raw ) : 'all';
+            return in_array( $filter, self::FLAG_FILTERS, true ) ? $filter : 'all';
+        }
+
+        /**
+         * Unique slugs, such as product types to leave out.
+         *
+         * @since 1.2.4
+         *
+         * @param mixed $raw Raw attribute.
+         * @return string[] Slugs.
+         */
+        private static function read_slugs( $raw ): array {
+            if ( ! is_array( $raw ) ) {
+                return array();
+            }
+            $slugs = array();
+            foreach ( $raw as $value ) {
+                $slug = is_scalar( $value ) ? sanitize_key( (string) $value ) : '';
+                if ( '' !== $slug && ! in_array( $slug, $slugs, true ) ) {
+                    $slugs[] = $slug;
+                }
+            }
+            return $slugs;
+        }
+
+        /**
          * A custom field key the query may read: plain text, at most 255
          * characters, and not protected (not starting with an underscore).
          *
@@ -994,7 +1112,7 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
         /**
          * The number of reviews order, with the product ID breaking a tie in
          * the same direction, so the page and the editor preview (through
-         * ProductAuthorQuery) list tied products alike.
+         * ProductRestQuery) list tied products alike.
          *
          * @since 1.2.4
          *

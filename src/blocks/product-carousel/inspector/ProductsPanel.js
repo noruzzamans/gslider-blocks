@@ -28,6 +28,7 @@ import {
 	countTermFilters,
 	readDate,
 	readMetaFilter,
+	PRODUCT_TYPES,
 } from '@Utils/getProductQueryArgs';
 import { META_COMPARE_OPTIONS } from '@Constants/query-constants';
 import { useProductTaxonomies } from '@Utils/hooks/useProductTaxonomies';
@@ -413,6 +414,81 @@ const dateHelp = ( value ) =>
 				'gslider-blocks'
 		  )
 		: __( 'Year–month–day, such as 2026–12–31.', 'gslider-blocks' );
+
+/** WooCommerce's product types, each with its switch. */
+const PRODUCT_TYPE_LABELS = {
+	simple: __( 'Simple Products', 'gslider-blocks' ),
+	variable: __( 'Variable Products', 'gslider-blocks' ),
+	grouped: __( 'Grouped Products', 'gslider-blocks' ),
+	external: __( 'External Products', 'gslider-blocks' ),
+};
+
+const FLAG_FILTER_OPTIONS = [
+	{ value: 'all', label: __( 'All Products', 'gslider-blocks' ) },
+	{ value: 'only', label: __( 'Only These', 'gslider-blocks' ) },
+	{ value: 'exclude', label: __( 'Leave These Out', 'gslider-blocks' ) },
+];
+
+/**
+ * Product type switches, and the downloadable and virtual filters.
+ *
+ * @param {Object}   props               Component props.
+ * @param {Object}   props.attributes    Block attributes.
+ * @param {Function} props.setAttributes Attribute setter.
+ * @return {Element} Controls.
+ */
+const ProductTypeFilters = ( { attributes, setAttributes } ) => {
+	const hidden = Array.isArray( attributes.hiddenProductTypes )
+		? attributes.hiddenProductTypes
+		: [];
+	return (
+		<>
+			{ PRODUCT_TYPES.map( ( type ) => (
+				<SwitcherControl
+					key={ type }
+					label={ PRODUCT_TYPE_LABELS[ type ] }
+					options={ OUT_OF_STOCK_OPTIONS }
+					value={ hidden.includes( type ) }
+					onChange={ ( hide ) =>
+						setAttributes( {
+							hiddenProductTypes: hide
+								? [ ...new Set( [ ...hidden, type ] ) ]
+								: hidden.filter( ( slug ) => slug !== type ),
+						} )
+					}
+				/>
+			) ) }
+			<p className="components-base-control__help">
+				{ __(
+					'Product types other plugins add keep showing.',
+					'gslider-blocks'
+				) }
+			</p>
+			<SelectControls
+				label={ __( 'Downloadable Products', 'gslider-blocks' ) }
+				options={ FLAG_FILTER_OPTIONS }
+				value={ attributes.downloadableFilter || 'all' }
+				onChange={ ( value ) =>
+					setAttributes( { downloadableFilter: value } )
+				}
+			/>
+			<SelectControls
+				label={ __( 'Virtual Products', 'gslider-blocks' ) }
+				options={ FLAG_FILTER_OPTIONS }
+				value={ attributes.virtualFilter || 'all' }
+				onChange={ ( value ) =>
+					setAttributes( { virtualFilter: value } )
+				}
+			/>
+			<p className="components-base-control__help">
+				{ __(
+					'As set on each product; a variable product sets these per variation, so it counts as neither.',
+					'gslider-blocks'
+				) }
+			</p>
+		</>
+	);
+};
 
 const SALE_FILTER_OPTIONS = [
 	{ value: 'all', label: __( 'All Products', 'gslider-blocks' ) },
@@ -1377,6 +1453,10 @@ const ProductsPanel = ( {
 						) }
 					/>
 					<AuthorAndFieldFilters
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					/>
+					<ProductTypeFilters
 						attributes={ attributes }
 						setAttributes={ setAttributes }
 					/>
