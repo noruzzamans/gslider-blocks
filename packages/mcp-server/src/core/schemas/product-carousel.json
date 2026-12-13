@@ -11,7 +11,8 @@
     "minimal",
     "responsive-grid",
     "center-spotlight",
-    "marquee-row"
+    "marquee-row",
+    "overlay"
   ],
   "allowedEffects": {
     "carouselEffect": [

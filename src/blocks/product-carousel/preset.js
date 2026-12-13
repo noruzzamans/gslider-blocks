@@ -9,6 +9,7 @@ import presetCenterSpotlight, {
 	centerSpotlightStyles,
 } from './presets/presetCenterSpotlight';
 import presetMarqueeRow, { marqueeRowStyles } from './presets/presetMarqueeRow';
+import presetOverlay, { overlayStyles } from './presets/presetOverlay';
 
 /** Preset a new block starts with. */
 export const DEFAULT_PRESET = 'classic-card';
@@ -25,6 +26,7 @@ export const presetStyles = {
 	'responsive-grid': responsiveGridStyles,
 	'center-spotlight': centerSpotlightStyles,
 	'marquee-row': marqueeRowStyles,
+	overlay: overlayStyles,
 };
 
 /**
@@ -37,4 +39,5 @@ export const PRODUCT_CAROUSEL_PRESETS = [
 	presetResponsiveGrid,
 	presetCenterSpotlight,
 	presetMarqueeRow,
+	presetOverlay,
 ];
