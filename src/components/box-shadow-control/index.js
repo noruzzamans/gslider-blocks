@@ -26,6 +26,9 @@ export default function BoxShadowSettingsControl( {
 				if ( index === 5 ) {
 					return value;
 				}
+				if ( index === 2 ) {
+					return `${ Math.max( 0, value ) }px`;
+				}
 				return `${ value }px`;
 			} )
 			.join( ' ' );
@@ -115,24 +118,32 @@ export default function BoxShadowSettingsControl( {
 						<Control
 							label={ __( 'Offset X', 'gslider-blocks' ) }
 							type="range"
+							min={ -350 }
+							max={ 350 }
 							value={ boxShadow[ 0 ] }
 							onChangeHandler={ ( e ) => onChangeHandler( e, 0 ) }
 						/>
 						<Control
 							label={ __( 'Offset Y', 'gslider-blocks' ) }
 							type="range"
+							min={ -350 }
+							max={ 350 }
 							value={ boxShadow[ 1 ] }
 							onChangeHandler={ ( e ) => onChangeHandler( e, 1 ) }
 						/>
 						<Control
 							label={ __( 'Blur', 'gslider-blocks' ) }
 							type="range"
+							min={ 0 }
+							max={ 350 }
 							value={ boxShadow[ 2 ] }
 							onChangeHandler={ ( e ) => onChangeHandler( e, 2 ) }
 						/>
 						<Control
 							label={ __( 'Spread', 'gslider-blocks' ) }
 							type="range"
+							min={ 0 }
+							max={ 350 }
 							value={ boxShadow[ 3 ] }
 							onChangeHandler={ ( e ) => onChangeHandler( e, 3 ) }
 						/>
