@@ -355,6 +355,14 @@ const ProductPreview = ( { attributes, setAttributes, currentProductId } ) => {
 					{ PREVIEW_NOTES[ source ] }
 				</p>
 			) }
+			{ attributes.cardSource === 'theme' && (
+				<p className="gslider-product-carousel-preview-note">
+					{ __(
+						'The page shows your theme’s product card. The theme renders it only on the page, so the editor shows the GSlider card here.',
+						'gslider-blocks'
+					) }
+				</p>
+			) }
 			{ content }
 		</>
 	);

@@ -34,6 +34,7 @@ import { BadgesPanel, BadgesStylePanel } from './inspector/BadgePanels';
 import { TermsPanel, TermsStylePanel } from './inspector/TermPanels';
 import NamePanel from './inspector/NamePanel';
 import SharePanel from './inspector/SharePanel';
+import CardSourcePanel from './inspector/CardSourcePanel';
 import CountdownStylePanel from './inspector/CountdownPanels';
 import ImagePanel from './inspector/ImagePanel';
 import { MetaPanel, MetaStylePanel } from './inspector/MetaPanels';
@@ -66,16 +67,27 @@ const Inspector = ( { attributes, setAttributes } ) => {
 		[]
 	);
 
+	// The theme's card has its own look: the card presets and styles step aside.
+	const themeCard = attributes.cardSource === 'theme';
+
 	return (
 		<InspectorControl
 			generalControls={
 				<>
-					<PresetPanel
+					<CardSourcePanel
 						attributes={ attributes }
 						setAttributes={ setAttributes }
-						isOpen={ openPanel === 'presets' }
-						onToggle={ () => togglePanel( 'presets' ) }
+						isOpen={ openPanel === 'card-source' }
+						onToggle={ () => togglePanel( 'card-source' ) }
 					/>
+					{ ! themeCard && (
+						<PresetPanel
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							isOpen={ openPanel === 'presets' }
+							onToggle={ () => togglePanel( 'presets' ) }
+						/>
+					) }
 					<ProductsPanel
 						attributes={ attributes }
 						setAttributes={ setAttributes }
@@ -128,64 +140,68 @@ const Inspector = ( { attributes, setAttributes } ) => {
 							onToggle={ () => togglePanel( 'pagination' ) }
 						/>
 					) }
-					<ImagePanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						isOpen={ openPanel === 'image' }
-						onToggle={ () => togglePanel( 'image' ) }
-					/>
-					<NamePanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						deviceType={ deviceType }
-						isOpen={ openPanel === 'name' }
-						onToggle={ () => togglePanel( 'name' ) }
-					/>
-					<TermsPanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						deviceType={ deviceType }
-						isOpen={ openPanel === 'terms' }
-						onToggle={ () => togglePanel( 'terms' ) }
-					/>
-					<DescriptionPanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						deviceType={ deviceType }
-						isOpen={ openPanel === 'description' }
-						onToggle={ () => togglePanel( 'description' ) }
-					/>
-					<MetaPanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						isOpen={ openPanel === 'meta' }
-						onToggle={ () => togglePanel( 'meta' ) }
-					/>
-					<RatingPanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						isOpen={ openPanel === 'rating' }
-						onToggle={ () => togglePanel( 'rating' ) }
-					/>
-					<BadgesPanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						deviceType={ deviceType }
-						isOpen={ openPanel === 'badges' }
-						onToggle={ () => togglePanel( 'badges' ) }
-					/>
-					<ButtonPanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						isOpen={ openPanel === 'button' }
-						onToggle={ () => togglePanel( 'button' ) }
-					/>
-					<SharePanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						isOpen={ openPanel === 'share' }
-						onToggle={ () => togglePanel( 'share' ) }
-					/>
+					{ ! themeCard && (
+						<>
+							<ImagePanel
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+								isOpen={ openPanel === 'image' }
+								onToggle={ () => togglePanel( 'image' ) }
+							/>
+							<NamePanel
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+								deviceType={ deviceType }
+								isOpen={ openPanel === 'name' }
+								onToggle={ () => togglePanel( 'name' ) }
+							/>
+							<TermsPanel
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+								deviceType={ deviceType }
+								isOpen={ openPanel === 'terms' }
+								onToggle={ () => togglePanel( 'terms' ) }
+							/>
+							<DescriptionPanel
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+								deviceType={ deviceType }
+								isOpen={ openPanel === 'description' }
+								onToggle={ () => togglePanel( 'description' ) }
+							/>
+							<MetaPanel
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+								isOpen={ openPanel === 'meta' }
+								onToggle={ () => togglePanel( 'meta' ) }
+							/>
+							<RatingPanel
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+								isOpen={ openPanel === 'rating' }
+								onToggle={ () => togglePanel( 'rating' ) }
+							/>
+							<BadgesPanel
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+								deviceType={ deviceType }
+								isOpen={ openPanel === 'badges' }
+								onToggle={ () => togglePanel( 'badges' ) }
+							/>
+							<ButtonPanel
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+								isOpen={ openPanel === 'button' }
+								onToggle={ () => togglePanel( 'button' ) }
+							/>
+							<SharePanel
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+								isOpen={ openPanel === 'share' }
+								onToggle={ () => togglePanel( 'share' ) }
+							/>
+						</>
+					) }
 					<EmptyResultPanel
 						attributes={ attributes }
 						setAttributes={ setAttributes }
@@ -209,112 +225,124 @@ const Inspector = ( { attributes, setAttributes } ) => {
 			}
 			styleControls={
 				<>
-					<CardStylePanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						deviceType={ deviceType }
-						isOpen={ openPanel === 'card-style' }
-						onToggle={ () => togglePanel( 'card-style' ) }
-					/>
-					<ImageStylePanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						deviceType={ deviceType }
-						isOpen={ openPanel === 'image-style' }
-						onToggle={ () => togglePanel( 'image-style' ) }
-					/>
-					<TermsStylePanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						deviceType={ deviceType }
-						isOpen={ openPanel === 'terms-style' }
-						onToggle={ () => togglePanel( 'terms-style' ) }
-					/>
-					<NameStylePanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						deviceType={ deviceType }
-						isOpen={ openPanel === 'name-style' }
-						onToggle={ () => togglePanel( 'name-style' ) }
-					/>
-					<DescriptionStylePanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						deviceType={ deviceType }
-						isOpen={ openPanel === 'description-style' }
-						onToggle={ () => togglePanel( 'description-style' ) }
-					/>
-					{ attributes.showReadMore && (
-						<ReadMoreStylePanel
-							attributes={ attributes }
-							setAttributes={ setAttributes }
-							deviceType={ deviceType }
-							isOpen={ openPanel === 'read-more-style' }
-							onToggle={ () => togglePanel( 'read-more-style' ) }
-						/>
+					{ ! themeCard && (
+						<>
+							<CardStylePanel
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+								deviceType={ deviceType }
+								isOpen={ openPanel === 'card-style' }
+								onToggle={ () => togglePanel( 'card-style' ) }
+							/>
+							<ImageStylePanel
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+								deviceType={ deviceType }
+								isOpen={ openPanel === 'image-style' }
+								onToggle={ () => togglePanel( 'image-style' ) }
+							/>
+							<TermsStylePanel
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+								deviceType={ deviceType }
+								isOpen={ openPanel === 'terms-style' }
+								onToggle={ () => togglePanel( 'terms-style' ) }
+							/>
+							<NameStylePanel
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+								deviceType={ deviceType }
+								isOpen={ openPanel === 'name-style' }
+								onToggle={ () => togglePanel( 'name-style' ) }
+							/>
+							<DescriptionStylePanel
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+								deviceType={ deviceType }
+								isOpen={ openPanel === 'description-style' }
+								onToggle={ () =>
+									togglePanel( 'description-style' )
+								}
+							/>
+							{ attributes.showReadMore && (
+								<ReadMoreStylePanel
+									attributes={ attributes }
+									setAttributes={ setAttributes }
+									deviceType={ deviceType }
+									isOpen={ openPanel === 'read-more-style' }
+									onToggle={ () =>
+										togglePanel( 'read-more-style' )
+									}
+								/>
+							) }
+							<PriceStylePanel
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+								deviceType={ deviceType }
+								isOpen={ openPanel === 'price-style' }
+								onToggle={ () => togglePanel( 'price-style' ) }
+							/>
+							<CountdownStylePanel
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+								deviceType={ deviceType }
+								isOpen={ openPanel === 'countdown-style' }
+								onToggle={ () =>
+									togglePanel( 'countdown-style' )
+								}
+							/>
+							<RatingStylePanel
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+								deviceType={ deviceType }
+								isOpen={ openPanel === 'rating-style' }
+								onToggle={ () => togglePanel( 'rating-style' ) }
+							/>
+							<MetaStylePanel
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+								deviceType={ deviceType }
+								isOpen={ openPanel === 'meta-style' }
+								onToggle={ () => togglePanel( 'meta-style' ) }
+							/>
+							<StockStylePanel
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+								deviceType={ deviceType }
+								isOpen={ openPanel === 'stock-style' }
+								onToggle={ () => togglePanel( 'stock-style' ) }
+							/>
+							<SaleBadgeStylePanel
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+								deviceType={ deviceType }
+								isOpen={ openPanel === 'badge-style' }
+								onToggle={ () => togglePanel( 'badge-style' ) }
+							/>
+							<OutOfStockBadgeStylePanel
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+								deviceType={ deviceType }
+								isOpen={ openPanel === 'out-of-stock-style' }
+								onToggle={ () =>
+									togglePanel( 'out-of-stock-style' )
+								}
+							/>
+							<BadgesStylePanel
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+								isOpen={ openPanel === 'badges-style' }
+								onToggle={ () => togglePanel( 'badges-style' ) }
+							/>
+							<ButtonStylePanel
+								attributes={ attributes }
+								setAttributes={ setAttributes }
+								deviceType={ deviceType }
+								isOpen={ openPanel === 'button-style' }
+								onToggle={ () => togglePanel( 'button-style' ) }
+							/>
+						</>
 					) }
-					<PriceStylePanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						deviceType={ deviceType }
-						isOpen={ openPanel === 'price-style' }
-						onToggle={ () => togglePanel( 'price-style' ) }
-					/>
-					<CountdownStylePanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						deviceType={ deviceType }
-						isOpen={ openPanel === 'countdown-style' }
-						onToggle={ () => togglePanel( 'countdown-style' ) }
-					/>
-					<RatingStylePanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						deviceType={ deviceType }
-						isOpen={ openPanel === 'rating-style' }
-						onToggle={ () => togglePanel( 'rating-style' ) }
-					/>
-					<MetaStylePanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						deviceType={ deviceType }
-						isOpen={ openPanel === 'meta-style' }
-						onToggle={ () => togglePanel( 'meta-style' ) }
-					/>
-					<StockStylePanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						deviceType={ deviceType }
-						isOpen={ openPanel === 'stock-style' }
-						onToggle={ () => togglePanel( 'stock-style' ) }
-					/>
-					<SaleBadgeStylePanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						deviceType={ deviceType }
-						isOpen={ openPanel === 'badge-style' }
-						onToggle={ () => togglePanel( 'badge-style' ) }
-					/>
-					<OutOfStockBadgeStylePanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						deviceType={ deviceType }
-						isOpen={ openPanel === 'out-of-stock-style' }
-						onToggle={ () => togglePanel( 'out-of-stock-style' ) }
-					/>
-					<BadgesStylePanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						isOpen={ openPanel === 'badges-style' }
-						onToggle={ () => togglePanel( 'badges-style' ) }
-					/>
-					<ButtonStylePanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						deviceType={ deviceType }
-						isOpen={ openPanel === 'button-style' }
-						onToggle={ () => togglePanel( 'button-style' ) }
-					/>
 					{ showNavigation?.[ deviceType ] && (
 						<NavStylePanel
 							attributes={ attributes }

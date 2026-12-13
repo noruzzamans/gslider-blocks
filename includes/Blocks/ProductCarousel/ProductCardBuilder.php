@@ -158,6 +158,50 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
                 return '';
             }
 
+            return self::with_product(
+                $product,
+                static function ( \WP_Post $post ) use ( $product, $context, $slide_class ) {
+                    return self::build_card( $product, $post, $context, $slide_class );
+                }
+            );
+        }
+
+        /**
+         * The theme's own shop card for a product: WooCommerce's loop template
+         * (`content-product.php`, with what the theme and other plugins add to
+         * it) inside a carousel slide.
+         *
+         * @since 1.2.4
+         *
+         * @param \WC_Product $product     Product.
+         * @param string      $slide_class Class of the slide element.
+         * @return string Card HTML, or an empty string.
+         */
+        public static function render_theme_card( \WC_Product $product, string $slide_class = 'swiper-slide' ): string {
+            if ( ! function_exists( 'wc_get_template_part' ) ) {
+                return '';
+            }
+            return self::with_product(
+                $product,
+                static function () use ( $slide_class ) {
+                    ob_start();
+                    wc_get_template_part( 'content', 'product' );
+                    $item = trim( (string) ob_get_clean() );
+                    // The template prints an <li>; it stays in a list as on the shop page.
+                    return '' !== $item ? '<div class="' . esc_attr( $slide_class ) . '"><ul class="products gslider-product-carousel-theme-card">' . $item . '</ul></div>' . "\n" : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WooCommerce's template output.
+                }
+            );
+        }
+
+        /**
+         * Runs a callback with the product as the global post and product, as
+         * WooCommerce's loop does, and restores the caller's afterwards.
+         *
+         * @param \WC_Product $product  Product.
+         * @param callable    $callback Receives the product's post; returns HTML.
+         * @return string HTML, or an empty string without a post.
+         */
+        private static function with_product( \WC_Product $product, callable $callback ): string {
             $post = get_post( $product->get_id() );
             if ( ! $post instanceof \WP_Post ) {
                 return '';
@@ -170,7 +214,7 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             setup_postdata( $post );
             wc_setup_product_data( $post );
 
-            $html = self::build_card( $product, $post, $context, $slide_class );
+            $html = (string) $callback( $post );
 
             $GLOBALS['post'] = $previous_post; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restores the caller's post.
             if ( $previous_post instanceof \WP_Post ) {

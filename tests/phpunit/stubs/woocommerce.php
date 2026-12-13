@@ -1368,6 +1368,23 @@ if ( ! function_exists( 'wp_get_attachment_image_srcset' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wc_get_template_part' ) ) {
+	/**
+	 * Stub for wc_get_template_part( 'content', 'product' ): an <li> with the
+	 * global product's name, as the shop loop template prints it.
+	 *
+	 * @param string $slug Template slug.
+	 * @param string $name Template name.
+	 * @return void
+	 */
+	function wc_get_template_part( $slug, $name = '' ) {
+		global $product;
+		if ( 'content' === $slug && 'product' === $name && $product instanceof WC_Product && $product->is_visible() ) {
+			echo '<li class="product type-product post-' . (int) $product->get_id() . '"><h2 class="woocommerce-loop-product__title">' . esc_html( $product->get_name() ) . '</h2></li>';
+		}
+	}
+}
+
 if ( ! function_exists( 'wc_get_checkout_url' ) ) {
 	/**
 	 * Stub for wc_get_checkout_url().

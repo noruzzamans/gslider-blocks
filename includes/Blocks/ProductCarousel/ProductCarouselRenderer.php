@@ -130,7 +130,10 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
                         )
                     )
                     : $card_context;
-                $card    = $product ? ProductCardBuilder::render_card( $product, $options ) : '';
+                if ( ! $product ) {
+                    continue;
+                }
+                $card = 'theme' === ( $attributes['cardSource'] ?? '' ) ? ProductCardBuilder::render_theme_card( $product ) : ProductCardBuilder::render_card( $product, $options );
                 if ( '' !== $card ) {
                     $slides[] = $card;
                     $shown[]  = $product;
@@ -148,7 +151,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             }
 
             $settings = SwiperSettingsBuilder::build( self::swiper_attributes( $attributes ), $context, self::PAGINATION_CLASS );
-            $layout   = array_merge( false !== ( $attributes['equalHeight'] ?? true ) ? array( 'has-equal-height' ) : array(), ! empty( $attributes['wholeCardLink'] ) ? array( 'has-card-link' ) : array(), self::badge_classes( $attributes ), self::image_classes( $attributes ) );
+            $layout   = array_merge( false !== ( $attributes['equalHeight'] ?? true ) ? array( 'has-equal-height' ) : array(), ! empty( $attributes['wholeCardLink'] ) ? array( 'has-card-link' ) : array(), 'theme' === ( $attributes['cardSource'] ?? '' ) ? array( 'is-theme-card' ) : array(), self::badge_classes( $attributes ), self::image_classes( $attributes ) );
             $wrapper  = WrapperBuilder::build( $context, $settings, self::WRAPPER_CLASS, array( 'woocommerce', 'is-preset-' . $context['preset_style'] ), $layout );
 
             // The marquee never stops on a product, so it has no arrows or pagination.

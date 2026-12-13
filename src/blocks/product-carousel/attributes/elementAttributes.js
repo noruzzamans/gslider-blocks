@@ -93,6 +93,9 @@ const elementAttributes = {
 	/** The first gallery image on hover and keyboard focus: none, fade, slide, zoom or flip */
 	imageHoverEffect: { type: 'string', default: 'none' },
 
+	/** Card: the block's own card, or the theme's shop card (WooCommerce's loop template) */
+	cardSource: { type: 'string', default: 'gslider' },
+
 	/** Card layout */
 	equalHeight: { type: 'boolean', default: true },
 	/** A click anywhere on the card opens the product; the button stays its own control */

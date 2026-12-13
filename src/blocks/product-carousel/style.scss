@@ -1029,3 +1029,28 @@ $pagination: ".swiper-pagination-product-carousel";
 	overflow: visible;
 	clip-path: inset(-32px calc(-1 * var(--gslider-hover-room-x, 0px)));
 }
+
+/*
+ * Theme card: WooCommerce's own loop item in each slide. The shop grid's
+ * column widths, floats and margins do not apply inside a slide, and the
+ * item fills the slide so the cards stay equal in height.
+ */
+#{$wrapper}.is-theme-card .gslider-product-carousel-theme-card {
+	display: flex;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	> li.product {
+		float: none;
+		width: 100%;
+		max-width: none;
+		margin: 0;
+		box-sizing: border-box;
+	}
+}
+
+#{$wrapper}.is-theme-card.has-equal-height .swiper-slide {
+	height: auto;
+}
