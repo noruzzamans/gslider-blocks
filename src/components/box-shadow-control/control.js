@@ -11,14 +11,7 @@ import {
 	ColorPalette,
 } from '@wordpress/components';
 
-function Control( {
-	label,
-	type,
-	onChangeHandler,
-	value,
-	min = -350,
-	max = 350,
-} ) {
+function Control( { label, type, onChangeHandler, value, min = -350 } ) {
 	const resetColor = () => {
 		onChangeHandler( '' );
 	};
@@ -108,7 +101,7 @@ function Control( {
 					value={ value }
 					onChange={ onChangeHandler }
 					min={ min }
-					max={ max }
+					max={ 350 }
 				/>
 			) }
 		</div>
