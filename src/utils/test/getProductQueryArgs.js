@@ -310,4 +310,33 @@ describe( 'getProductQueryArgs', () => {
 			} )
 		);
 	} );
+
+	it( 'narrows any source by a product attribute', () => {
+		expect(
+			getProductQueryArgs( {
+				productSource: 'featured',
+				productAttribute: 'pa_color',
+				productAttributeTerms: [ 66, '64', 66 ],
+			} )
+		).toEqual( {
+			catalog_visibility: 'catalog',
+			per_page: 6,
+			orderby: 'date',
+			order: 'desc',
+			featured: true,
+			attributes: [
+				{ attribute: 'pa_color', term_id: [ 66, 64 ], operator: 'in' },
+			],
+		} );
+		expect(
+			getProductQueryArgs( {
+				productAttribute: 'pa_size',
+				productAttributeTerms: [ 67, 68 ],
+				productAttributeMatch: 'all',
+			} ).attributes[ 0 ].operator
+		).toBe( 'and' );
+		expect(
+			getProductQueryArgs( { productAttribute: 'pa_color' } )
+		).not.toHaveProperty( 'attributes' );
+	} );
 } );
