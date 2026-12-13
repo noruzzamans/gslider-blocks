@@ -12,7 +12,7 @@
       "slide"
     ]
   },
-  "totalAttributes": 363,
+  "totalAttributes": 412,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -1289,6 +1289,14 @@
         "Mobile": true
       }
     },
+    "showAddToCart": {
+      "type": "object",
+      "default": {
+        "Desktop": true,
+        "Tablet": true,
+        "Mobile": true
+      }
+    },
     "equalHeight": {
       "type": "boolean",
       "default": true
@@ -1717,6 +1725,287 @@
     "productRegularPriceColor": {
       "type": "string",
       "default": ""
+    },
+    "addToCartText": {
+      "type": "string",
+      "default": ""
+    },
+    "productButtonFontFamily": {
+      "type": "string",
+      "default": ""
+    },
+    "productButtonFontSize": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "productButtonFontSizeUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "productButtonFontWeight": {
+      "type": "string",
+      "default": ""
+    },
+    "productButtonFontStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "productButtonTextTransform": {
+      "type": "string",
+      "default": ""
+    },
+    "productButtonTextDecoration": {
+      "type": "string",
+      "default": ""
+    },
+    "productButtonLineHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "productButtonLineHeightUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "productButtonLetterSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "productButtonLetterSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "productButtonWordSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "productButtonWordSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "productButtonColorSwitcher": {
+      "type": "string",
+      "default": "normal"
+    },
+    "productButtonColor": {
+      "type": "string",
+      "default": ""
+    },
+    "productButtonColorHover": {
+      "type": "string",
+      "default": ""
+    },
+    "productButtonBackgroundColorSwitcher": {
+      "type": "string",
+      "default": "normal"
+    },
+    "productButtonBackgroundColor": {
+      "type": "string",
+      "default": ""
+    },
+    "productButtonBackgroundColorHover": {
+      "type": "string",
+      "default": ""
+    },
+    "productButtonPaddingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "productButtonPaddingDesktop": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "productButtonPaddingDesktopCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "productButtonPaddingTablet": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "productButtonPaddingTabletCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "productButtonPaddingMobile": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "productButtonPaddingMobileCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "productButtonPaddingLink": {
+      "type": "boolean",
+      "default": true
+    },
+    "productButtonBorder": {
+      "type": "string",
+      "default": "none"
+    },
+    "productButtonBorderColorSwitcher": {
+      "type": "string",
+      "default": "normal"
+    },
+    "productButtonBorderColor": {
+      "type": "string",
+      "default": ""
+    },
+    "productButtonBorderHoverColor": {
+      "type": "string",
+      "default": ""
+    },
+    "productButtonBorderUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "productButtonBorderDesktop": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "productButtonBorderDesktopCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "productButtonBorderTablet": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "productButtonBorderTabletCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "productButtonBorderMobile": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "productButtonBorderMobileCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "productButtonBorderLink": {
+      "type": "boolean",
+      "default": true
+    },
+    "productButtonBorderRadiusUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "productButtonBorderRadiusDesktop": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "productButtonBorderRadiusDesktopCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "productButtonBorderRadiusTablet": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "productButtonBorderRadiusTabletCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "productButtonBorderRadiusMobile": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "productButtonBorderRadiusMobileCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "productButtonBorderRadiusLink": {
+      "type": "boolean",
+      "default": true
     },
     "saleBadgeColor": {
       "type": "string",

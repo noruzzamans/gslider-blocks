@@ -17,6 +17,7 @@ const TOGGLED_PARTS = [
 	[ 'showProductName', '.gslider-product-carousel-name' ],
 	[ 'showProductPrice', '.gslider-product-carousel-price' ],
 	[ 'showSaleBadge', '.gslider-product-carousel-image .onsale' ],
+	[ 'showAddToCart', '.gslider-product-carousel-actions' ],
 ];
 
 /**
@@ -64,6 +65,8 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 	const card = `${ wrapper } .gslider-product-carousel-card`;
 	const border = attributes.productCardBorder;
 	const nameLink = `${ wrapper } .gslider-product-carousel-name-link`;
+	const button = `${ wrapper } .gslider-product-carousel-actions .button`;
+	const buttonBorder = attributes.productButtonBorder;
 
 	return [
 		rule(
@@ -104,6 +107,34 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 		rule(
 			`${ wrapper } .gslider-product-carousel-price del`,
 			declare( 'color', attributes.productRegularPriceColor )
+		),
+		rule(
+			button,
+			[
+				declare( 'color', attributes.productButtonColor ),
+				declare(
+					'background-color',
+					attributes.productButtonBackgroundColor
+				),
+				buttonBorder && buttonBorder !== 'none'
+					? `border-style: ${ buttonBorder };`
+					: '',
+				declare( 'border-color', attributes.productButtonBorderColor ),
+			].join( ' ' )
+		),
+		rule(
+			`${ button }:hover, ${ button }:focus-visible`,
+			[
+				declare( 'color', attributes.productButtonColorHover ),
+				declare(
+					'background-color',
+					attributes.productButtonBackgroundColorHover
+				),
+				declare(
+					'border-color',
+					attributes.productButtonBorderHoverColor
+				),
+			].join( ' ' )
 		),
 		rule(
 			`${ wrapper } .gslider-product-carousel-image .onsale`,
@@ -179,6 +210,24 @@ export const buildCardDeviceStyles = ( attributes, device, wrapper ) =>
 				'border-radius',
 				attributes[ `saleBadgeBorderRadius${ device }CssStyle` ]
 			)
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-actions .button`,
+			[
+				buildTypographyCss( attributes, 'productButton', device ),
+				declare(
+					'padding',
+					attributes[ `productButtonPadding${ device }CssStyle` ]
+				),
+				declare(
+					'border-width',
+					attributes[ `productButtonBorder${ device }CssStyle` ]
+				),
+				declare(
+					'border-radius',
+					attributes[ `productButtonBorderRadius${ device }CssStyle` ]
+				),
+			].join( ' ' )
 		),
 	]
 		.filter( Boolean )

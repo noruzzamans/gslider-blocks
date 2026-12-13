@@ -58,6 +58,23 @@ $wrapper: ".gslider-product-carousel-wrapper";
 		}
 	}
 
+	/* The body fills the card, so every button sits on one line across a row. */
+	.gslider-product-carousel-body {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+	}
+
+	.gslider-product-carousel-actions {
+		margin-top: auto;
+		padding-top: 12px;
+
+		.button:focus-visible {
+			outline: 2px solid currentcolor;
+			outline-offset: 2px;
+		}
+	}
+
 	.gslider-product-carousel-name {
 		margin: 12px 0 4px;
 		overflow-wrap: anywhere;

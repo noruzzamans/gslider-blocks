@@ -103,6 +103,49 @@ const ProductImage = ( { product, lazyLoad } ) => {
 };
 
 /**
+ * The add to cart button WooCommerce prints in the shop loop
+ * (`woocommerce_template_loop_add_to_cart()`), from the Store API's
+ * `add_to_cart` text and description. A custom text replaces the visible
+ * text and starts the accessible name, as on the front end. The link never
+ * leaves the editor.
+ *
+ * @param {Object} props            Component props.
+ * @param {Object} props.product    Store API product.
+ * @param {string} props.buttonText Custom text, or empty.
+ * @return {Element} Button.
+ */
+const AddToCartButton = ( { product, buttonText } ) => {
+	const custom = String( buttonText || '' ).trim();
+	const buyable = product.is_purchasable && product.is_in_stock;
+	const text = custom || decodeEntities( product.add_to_cart?.text || '' );
+	const label = custom
+		? `${ custom }: “${ nameText( product.name ) }”`
+		: decodeEntities( product.add_to_cart?.description || text );
+	const className = [
+		'button',
+		'wp-element-button',
+		product.type ? `product_type_${ product.type }` : '',
+		buyable ? 'add_to_cart_button' : '',
+		buyable && product.type === 'simple' ? 'ajax_add_to_cart' : '',
+	]
+		.filter( Boolean )
+		.join( ' ' );
+
+	return (
+		<div className="gslider-product-carousel-actions">
+			<a
+				href={ product.permalink || '#' }
+				className={ className }
+				aria-label={ label }
+				onClick={ stay }
+			>
+				{ text }
+			</a>
+		</div>
+	);
+};
+
+/**
  * Editor card of a Product Carousel slide: the markup of
  * GSlider\Blocks\ProductCarousel\ProductCardBuilder (PHP) drawn from a Store
  * API product. The price is WooCommerce's `price_html`, printed as the
@@ -119,6 +162,8 @@ const ProductImage = ( { product, lazyLoad } ) => {
  * @param {boolean} props.showName   Whether the name shows.
  * @param {boolean} props.showPrice  Whether the price shows.
  * @param {boolean} props.showBadge  Whether the sale badge shows.
+ * @param {boolean} props.showButton Whether the add to cart button shows.
+ * @param {string}  props.buttonText Custom button text, or empty.
  * @param {boolean} props.lazyLoad   Whether the image loads lazily.
  * @param {string}  props.slideClass Class of the outer element.
  * @return {Element} Slide.
@@ -130,6 +175,8 @@ const ProductCard = ( {
 	showName = true,
 	showPrice = true,
 	showBadge = true,
+	showButton = true,
+	buttonText = '',
 	lazyLoad = true,
 	slideClass = 'swiper-slide',
 } ) => {
@@ -189,6 +236,12 @@ const ProductCard = ( {
 							/>
 						</div>
 					) : null }
+					{ showButton && (
+						<AddToCartButton
+							product={ product }
+							buttonText={ buttonText }
+						/>
+					) }
 				</div>
 			</article>
 		</div>

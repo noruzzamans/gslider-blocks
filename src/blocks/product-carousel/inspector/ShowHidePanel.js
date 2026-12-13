@@ -10,6 +10,10 @@ const TOGGLE_ITEMS = [
 	{ key: 'showSaleBadge', label: __( 'Show Sale Badge', 'gslider-blocks' ) },
 	{ key: 'showProductName', label: __( 'Show Name', 'gslider-blocks' ) },
 	{ key: 'showProductPrice', label: __( 'Show Price', 'gslider-blocks' ) },
+	{
+		key: 'showAddToCart',
+		label: __( 'Show Add to Cart Button', 'gslider-blocks' ),
+	},
 ];
 
 /**

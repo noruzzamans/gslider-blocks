@@ -24,6 +24,7 @@ const elementAttributes = {
 	showProductName: responsive( true ),
 	showProductPrice: responsive( true ),
 	showSaleBadge: responsive( true ),
+	showAddToCart: responsive( true ),
 
 	/** Card layout */
 	equalHeight: { type: 'boolean', default: true },
@@ -43,6 +44,14 @@ const elementAttributes = {
 	...typographyAttributes( 'productPrice' ),
 	productPriceColor: { type: 'string', default: '' },
 	productRegularPriceColor: { type: 'string', default: '' },
+
+	/** Add to cart button: WooCommerce's loop button. An empty text keeps WooCommerce's. */
+	addToCartText: { type: 'string', default: '' },
+	...typographyAttributes( 'productButton' ),
+	...colorAttributes( 'productButton' ),
+	...colorAttributes( 'productButtonBackground' ),
+	...spacingAttributes( 'productButton', 'Padding' ),
+	...borderAttributes( 'productButton' ),
 
 	/** Sale badge */
 	saleBadgeColor: { type: 'string', default: '#ffffff' },
