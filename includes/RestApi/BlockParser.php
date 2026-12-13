@@ -1245,7 +1245,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				return [];
 			}
 
-			$query_options = ProductQueryBuilder::resolve_related( ProductQueryBuilder::parse_query_options( $attrs ), $host_post_id );
+			$query_options = ProductQueryBuilder::resolve_product_source( ProductQueryBuilder::parse_query_options( $attrs ), $host_post_id );
 			$posts_query   = ProductQueryBuilder::query( $query_options );
 			$posts         = is_array( $posts_query->posts ) ? $posts_query->posts : [];
 

@@ -6,7 +6,7 @@
  * follow Post Carousel; only the desktop value is used.
  */
 const queryAttributes = {
-	/** latest, featured, on_sale, best_selling, top_rated, related, category, tag or picked. */
+	/** latest, featured, on_sale, best_selling, top_rated, related, upsells, cross_sells, category, tag or picked. */
 	productSource: {
 		type: 'string',
 		default: 'latest',
@@ -53,12 +53,12 @@ const queryAttributes = {
 		type: 'boolean',
 		default: false,
 	},
-	/** Product the related source relates to; 0 is the product of the page. */
+	/** Product whose related products, upsells or cross-sells show; 0 is the product of the page. */
 	relatedProduct: {
 		type: 'number',
 		default: 0,
 	},
-	/** What the related source shows without a product: none or a source that needs no choice. */
+	/** What those sources show without a product: none or a source that needs no choice. */
 	relatedFallback: {
 		type: 'string',
 		default: 'none',

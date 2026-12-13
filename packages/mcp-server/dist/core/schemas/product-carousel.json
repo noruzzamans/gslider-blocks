@@ -120,6 +120,8 @@
       "best_selling",
       "top_rated",
       "related",
+      "upsells",
+      "cross_sells",
       "category",
       "tag",
       "picked"

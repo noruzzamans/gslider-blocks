@@ -81,6 +81,15 @@
 	}
 }
 
+/* Upsells and cross-sells: the preview shows other products than the page. */
+.gslider-product-carousel-preview-note {
+	margin: 0 0 12px;
+	padding: 8px 12px;
+	border-left: 4px solid #3858e9;
+	background: #f0f6fc;
+	font-size: 13px;
+}
+
 /* Preset names wrap instead of being cut off in the two-column picker. */
 .gslider-product-carousel-preset-picker .gslider-preset-selector-control .gslider-preset-selector-grid .gslider-preset-card-wrapper .gslider-preset-selector-card .gslider-preset-selector-label {
 	white-space: normal;

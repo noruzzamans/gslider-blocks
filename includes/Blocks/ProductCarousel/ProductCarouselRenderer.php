@@ -108,7 +108,10 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $card_context           = self::build_card_context( $attributes );
             $card_context['badges'] = ProductBadges::load( $card_context['badges'] );
 
-            $query_options = ProductQueryBuilder::resolve_related( ProductQueryBuilder::parse_query_options( $attributes ), self::current_post_id( $block ) );
+            $query_options = ProductQueryBuilder::resolve_product_source( ProductQueryBuilder::parse_query_options( $attributes ), self::current_post_id( $block ) );
+            if ( isset( $query_options['cart_cross_sells'] ) ) {
+                self::keep_out_of_page_cache();
+            }
             $products      = ProductQueryBuilder::query( $query_options );
             $posts         = is_array( $products->posts ) ? array_slice( $products->posts, 0, ProductQueryBuilder::MAX_PRODUCTS ) : array();
 
@@ -504,6 +507,23 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
                 'image_url' => isset( $attributes[ $prefix . 'ImageUrl' ] ) ? esc_url_raw( (string) $attributes[ $prefix . 'ImageUrl' ] ) : '',
                 'image_alt' => isset( $attributes[ $prefix . 'ImageAlt' ] ) ? sanitize_text_field( (string) $attributes[ $prefix . 'ImageAlt' ] ) : $default_alt,
             );
+        }
+
+        /**
+         * Keeps the page out of page caches, as WooCommerce does for the cart:
+         * cross-sells read from the cart belong to one visitor only.
+         *
+         * @since 1.2.4
+         *
+         * @return void
+         */
+        private static function keep_out_of_page_cache(): void {
+            if ( class_exists( '\WC_Cache_Helper' ) ) {
+                \WC_Cache_Helper::set_nocache_constants();
+            }
+            if ( function_exists( 'nocache_headers' ) && ! headers_sent() ) {
+                nocache_headers();
+            }
         }
 
         /**

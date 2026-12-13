@@ -22,6 +22,21 @@ import {
 	badgesFor,
 } from './productBadges';
 
+/**
+ * What the page shows in place of the editor's latest products, for the
+ * sources the Store API cannot preview.
+ */
+const PREVIEW_NOTES = {
+	upsells: __(
+		'The editor shows the latest products. On the page, this shows the upsells of the product, in the order set on it.',
+		'gslider-blocks'
+	),
+	cross_sells: __(
+		'The editor shows the latest products. On the page, this shows the cross-sells of the product, in the order set on it, or on the cart page those of the products in the cart.',
+		'gslider-blocks'
+	),
+};
+
 /** Most placeholder cards shown while the products load. */
 const MAX_PLACEHOLDERS = 4;
 
@@ -291,6 +306,11 @@ const ProductPreview = ( { attributes, setAttributes, currentProductId } ) => {
 			>
 				{ announcement }
 			</div>
+			{ PREVIEW_NOTES[ source ] && (
+				<p className="gslider-product-carousel-preview-note">
+					{ PREVIEW_NOTES[ source ] }
+				</p>
+			) }
 			{ content }
 		</>
 	);
