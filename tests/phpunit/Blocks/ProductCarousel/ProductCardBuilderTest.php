@@ -28,6 +28,7 @@
  * 23. WooCommerce's AJAX add to cart button goes to the block's cart module with no nonce in the page; other buttons and the AJAX setting off keep WooCommerce's behaviour.
  * 24. A hidden quantity field with labelled buttons and the product's limits comes before a module button; sold-individually products and other buttons get none.
  * 25. A variable product's chooser comes before its "Select options" link, which gets the cart module's data but still opens the product page.
+ * 26. "Buy now" is a checkout link that adds the product without JavaScript; hidden for a variable product until a variation is chosen; none for other buttons.
  * 22. The body parts print in the chosen order; a bad order is completed in the default order, and the default order is today's.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
@@ -172,6 +173,7 @@ class ProductCardBuilderTest {
 		$this->test_cart_module();
 		$this->test_quantity();
 		$this->test_variation_chooser();
+		$this->test_buy_now();
 		$this->test_element_order();
 		fwrite( STDOUT, "\nAll ProductCardBuilder tests passed.\n" );
 	}
@@ -1261,6 +1263,52 @@ class ProductCardBuilderTest {
 		$this->assert_contains( '>Select options</a>', $html, 'It keeps its text' );
 		$this->assert_true( strpos( $html, '>Select options</a>' ) < strpos( $html, '<span class="gslider-product-carousel-cart-message" role="status"></span>' ), 'and gets a status after it' );
 		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $variable, array( 'show_variations' => true, 'show_button' => false ) ), 'gslider-product-carousel-variations' ), 'Without the button there is no chooser' );
+	}
+
+	/**
+	 * Test 26: Buy now.
+	 *
+	 * @return void
+	 */
+	public function test_buy_now(): void {
+		$this->reset();
+		$simple   = gslider_wc_stub_add_product(
+			array(
+				'name'          => 'Cap',
+				'regular_price' => '15',
+			)
+		);
+		$variable = gslider_wc_stub_add_product(
+			array(
+				'name'          => 'Hoodie',
+				'regular_price' => '45',
+				'children'      => array( 11 ),
+				'meta'          => array(
+					'_gslider_stub_variation_attributes'  => array( 'Color' => array( 'Red' ) ),
+					'_gslider_stub_available_variations' => array( array( 'variation_id' => 11, 'attributes' => array( 'attribute_color' => 'Red' ), 'is_in_stock' => true, 'is_purchasable' => true ) ),
+				),
+			),
+			'variable'
+		);
+		$sold_out = gslider_wc_stub_add_product(
+			array(
+				'name'          => 'Belt',
+				'regular_price' => '10',
+				'stock_status'  => 'outofstock',
+			)
+		);
+
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $simple ), 'gslider-product-carousel-buy-now' ), 'No Buy now by default' );
+
+		$html = ProductCardBuilder::render_card( $simple, array( 'show_buy_now' => true ) );
+		$this->assert_contains( '<a class="button gslider-product-carousel-buy-now" data-gslider-buy-now="true" href="https://example.org/checkout/?add-to-cart=' . $simple->get_id() . '" data-checkout-url="https://example.org/checkout/" aria-label="Buy now: Cap" rel="nofollow">Buy now</a>', $html, 'A simple product gets a checkout link that adds it' );
+		$this->assert_true( strpos( $html, 'data-gslider-add-to-cart' ) < strpos( $html, 'gslider-product-carousel-buy-now' ), 'It follows the add to cart button' );
+		$this->assert_contains( '>Get it</a>', ProductCardBuilder::render_card( $simple, array( 'show_buy_now' => true, 'buy_now_text' => '<b>Get</b> it' ) ), 'A custom text is plain' );
+
+		$html = ProductCardBuilder::render_card( $variable, array( 'show_buy_now' => true, 'show_variations' => true ) );
+		$this->assert_contains( 'data-gslider-buy-now="true" hidden', $html, 'A variable product\'s button waits for a variation' );
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $variable, array( 'show_buy_now' => true ) ), 'gslider-product-carousel-buy-now' ), 'No chooser, no Buy now for a variable product' );
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $sold_out, array( 'show_buy_now' => true ) ), 'gslider-product-carousel-buy-now' ), 'A product that cannot be bought gets none' );
 	}
 }
 

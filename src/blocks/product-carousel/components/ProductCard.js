@@ -831,6 +831,8 @@ const ShareArea = ( { name, link, text, networks, onClick } ) => {
  * @param {boolean} props.showShare            Whether the share area shows.
  * @param {boolean} props.showQuantity         Whether the quantity field shows.
  * @param {boolean} props.showVariations       Whether the variation choice shows.
+ * @param {boolean} props.showBuyNow           Whether the Buy now button shows.
+ * @param {string}  props.buyNowText           Custom Buy now text, or empty.
  * @param {string}  props.shareText            Custom share button text, or empty.
  * @param {Array}   props.shareNetworks        Chosen share network links.
  * @param {Object}  props.metaShown            Which details show: `{ sku, brand, weight, dimensions }`.
@@ -881,6 +883,8 @@ const ProductCard = ( {
 	showShare = false,
 	showQuantity = false,
 	showVariations = false,
+	showBuyNow = false,
+	buyNowText = '',
 	shareText = '',
 	shareNetworks = [],
 	metaShown = {},
@@ -1054,6 +1058,21 @@ const ProductCard = ( {
 						buttonText={ buttonText }
 					/>
 				) }
+				{ showButton &&
+					showBuyNow &&
+					product.type === 'simple' &&
+					product.is_purchasable &&
+					product.is_in_stock && (
+						<a
+							className="button gslider-product-carousel-buy-now"
+							href={ product.permalink || '#' }
+							onClick={ stay }
+						>
+							{ String( buyNowText || '' )
+								.replace( /<[^>]*>/g, '' )
+								.trim() || __( 'Buy now', 'gslider-blocks' ) }
+						</a>
+					) }
 				{ showShare && (
 					<ShareArea
 						name={ name }

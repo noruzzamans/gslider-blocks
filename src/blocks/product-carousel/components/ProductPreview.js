@@ -186,6 +186,8 @@ export const cardParts = ( attributes ) => ( {
 	showShare: onAnyDevice( attributes.showShareButton, false ),
 	showQuantity: onAnyDevice( attributes.showQuantity, false ),
 	showVariations: onAnyDevice( attributes.showVariations, false ),
+	showBuyNow: onAnyDevice( attributes.showBuyNow, false ),
+	buyNowText: attributes.buyNowText || '',
 	shareText: attributes.shareButtonText || '',
 	shareNetworks: attributes.shareNetworks || [],
 	metaShown: {

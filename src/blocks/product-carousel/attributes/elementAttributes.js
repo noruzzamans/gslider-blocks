@@ -65,6 +65,7 @@ const elementAttributes = {
 	showShareButton: responsive( false ),
 	showQuantity: responsive( false ),
 	showVariations: responsive( false ),
+	showBuyNow: responsive( false ),
 
 	/**
 	 * Image: a registered size, an aspect ratio with cover or contain (and a
@@ -157,6 +158,9 @@ const elementAttributes = {
 	/** Share: the browser's share sheet or a copied link, and plain network links */
 	shareButtonText: { type: 'string', default: '' },
 	shareNetworks: { type: 'array', default: [] },
+
+	/** "Buy now": adds and opens the checkout; empty keeps "Buy now" */
+	buyNowText: { type: 'string', default: '' },
 
 	/** Price */
 	...typographyAttributes( 'productPrice' ),

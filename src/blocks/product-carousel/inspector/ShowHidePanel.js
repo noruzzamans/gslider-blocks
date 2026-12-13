@@ -82,6 +82,10 @@ const TOGGLE_ITEMS = [
 		label: __( 'Show Variation Choice', 'gslider-blocks' ),
 	},
 	{
+		key: 'showBuyNow',
+		label: __( 'Show Buy Now Button', 'gslider-blocks' ),
+	},
+	{
 		key: 'showQuantity',
 		label: __( 'Show Quantity', 'gslider-blocks' ),
 	},

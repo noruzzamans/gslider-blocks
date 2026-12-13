@@ -680,6 +680,11 @@ return [
 		'Tablet' => false,
 		'Mobile' => false,
 	],
+	'showBuyNow' => [
+		'Desktop' => false,
+		'Tablet' => false,
+		'Mobile' => false,
+	],
 	'productImageSize' => 'woocommerce_thumbnail',
 	'productImageRatio' => 'original',
 	'productImageFit' => 'cover',
@@ -1147,6 +1152,7 @@ return [
 	'productMetaLabelColor' => '',
 	'shareButtonText' => '',
 	'shareNetworks' => [],
+	'buyNowText' => '',
 	'productPriceFontFamily' => '',
 	'productPriceFontSize' => [
 		'Desktop' => '',

@@ -128,6 +128,8 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          * - `image_size`: image size, default `woocommerce_thumbnail`.
          * - `show_variations`: a variation chooser before a variable product's
          *   button (at most two attributes and 30 variations).
+         * - `show_buy_now`: a "Buy now" button (`buy_now_text`) after a button the
+         *   cart module handles, going to the checkout.
          * - `show_quantity`: a quantity field before a button the cart module
          *   handles, for products that are not sold one at a time.
          * - `show_share`: a share button (and `share_networks` links) after the
@@ -294,6 +296,9 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             }
             $chooser = self::shows( $context, 'show_button' ) && ! empty( $context['show_variations'] ) ? ProductVariations::render( $product, $image_size ) : '';
             $button  = self::shows( $context, 'show_button' ) ? self::render_button( $product, (string) ( $context['button_text'] ?? '' ), '' !== $chooser ) : '';
+            if ( ! empty( $context['show_buy_now'] ) ) {
+                $button .= self::render_buy_now( $product, $button, (string) ( $context['buy_now_text'] ?? '' ), $name );
+            }
             $button  = $chooser . $button;
             if ( ! empty( $context['show_quantity'] ) && false !== strpos( $button, 'data-gslider-add-to-cart' ) && ! $product->is_sold_individually() ) {
                 $button = self::render_quantity( $product, $name ) . $button;
@@ -310,6 +315,37 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             $html .= '</div>' . "\n";
 
             return $html;
+        }
+
+        /**
+         * The "Buy now" button: a link to the checkout that adds the product
+         * on the way (WooCommerce's `?add-to-cart=`), so it works without
+         * JavaScript. With JavaScript the cart module adds the product (with
+         * the chosen quantity) and then opens the checkout. A variable
+         * product's button stays hidden until a variation is chosen.
+         *
+         * @param \WC_Product $product Product.
+         * @param string      $button  The card's add to cart button HTML.
+         * @param string      $text    Custom text, or empty.
+         * @param string      $name    Plain product name.
+         * @return string Escaped HTML, or an empty string.
+         */
+        private static function render_buy_now( \WC_Product $product, string $button, string $text, string $name ): string {
+            $simple   = false !== strpos( $button, 'data-gslider-add-to-cart' );
+            $variable = false !== strpos( $button, 'data-gslider-variable' );
+            if ( ( ! $simple && ! $variable ) || ! function_exists( 'wc_get_checkout_url' ) ) {
+                return '';
+            }
+            $checkout = (string) wc_get_checkout_url();
+            $label    = trim( wp_strip_all_tags( $text ) );
+            $label    = '' !== $label ? $label : __( 'Buy now', 'gslider-blocks' );
+            return '<a class="button gslider-product-carousel-buy-now" data-gslider-buy-now="true"'
+                . ( $variable ? ' hidden' : '' )
+                . ' href="' . esc_url( add_query_arg( array( 'add-to-cart' => $product->get_id() ), $checkout ) ) . '"'
+                . ' data-checkout-url="' . esc_url( $checkout ) . '"'
+                /* translators: 1: button text, such as "Buy now", 2: product name. */
+                . ' aria-label="' . esc_attr( sprintf( __( '%1$s: %2$s', 'gslider-blocks' ), $label, $name ) ) . '"'
+                . ' rel="nofollow">' . esc_html( $label ) . '</a>';
         }
 
         /**

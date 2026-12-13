@@ -26,7 +26,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 653,
+  "totalAttributes": 655,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -1571,6 +1571,14 @@
         "Mobile": false
       }
     },
+    "showBuyNow": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
+      }
+    },
     "productImageSize": {
       "type": "string",
       "default": "woocommerce_thumbnail"
@@ -2562,6 +2570,10 @@
     "shareNetworks": {
       "type": "array",
       "default": []
+    },
+    "buyNowText": {
+      "type": "string",
+      "default": ""
     },
     "productPriceFontFamily": {
       "type": "string",

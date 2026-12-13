@@ -199,6 +199,53 @@ export const bindAddToCart = ( wrapper ) => {
 		}
 	} );
 
+	// "Buy now": add with the card's add to cart data, then open the checkout.
+	wrapper.addEventListener( 'click', async ( event ) => {
+		const buyNow = event.target.closest?.( '[data-gslider-buy-now]' );
+		const main = buyNow?.parentElement?.querySelector(
+			'[data-gslider-add-to-cart]'
+		);
+		if ( ! buyNow || ! main || buyNow.classList.contains( 'loading' ) ) {
+			return;
+		}
+		event.preventDefault();
+		const status = buyNow.parentElement.querySelector(
+			'.gslider-product-carousel-cart-message'
+		);
+		const input = buyNow.parentElement.querySelector(
+			'.gslider-product-carousel-quantity-input'
+		);
+		buyNow.classList.add( 'loading' );
+		buyNow.setAttribute( 'aria-busy', 'true' );
+		if ( status ) {
+			status.textContent = main.dataset.addingText || '';
+			status.classList.remove( 'is-error' );
+		}
+		try {
+			await addToCart( main.dataset.storeApi, {
+				id: parseInt( main.dataset.product_id, 10 ),
+				quantity: input
+					? quantityOf( input, parseInt( input.value, 10 ) )
+					: 1,
+				variation: main.dataset.variation
+					? JSON.parse( main.dataset.variation )
+					: undefined,
+			} );
+			announceCartChange( buyNow.ownerDocument );
+			buyNow.ownerDocument.defaultView.location.assign(
+				buyNow.dataset.checkoutUrl
+			);
+		} catch ( error ) {
+			if ( status ) {
+				status.textContent = error.message || main.dataset.errorText;
+				status.classList.add( 'is-error' );
+			}
+		} finally {
+			buyNow.classList.remove( 'loading' );
+			buyNow.removeAttribute( 'aria-busy' );
+		}
+	} );
+
 	wrapper.addEventListener( 'click', async ( event ) => {
 		const button = event.target.closest?.( '[data-gslider-add-to-cart]' );
 		if ( ! button || ! wrapper.contains( button ) ) {

@@ -173,3 +173,42 @@ describe( 'Product Carousel quantity field', () => {
 		expect( JSON.parse( post[ 1 ].body ).quantity ).toBe( 2 );
 	} );
 } );
+
+describe( 'Product Carousel Buy now', () => {
+	afterEach( () => {
+		delete global.fetch;
+		document.body.innerHTML = '';
+	} );
+
+	it( "adds with the card's data and quantity, then opens the checkout", async () => {
+		global.fetch = jest.fn().mockResolvedValue( {
+			ok: true,
+			status: 201,
+			headers: { get: () => null },
+			json: () => Promise.resolve( {} ),
+		} );
+		const assign = jest.fn();
+		const original = window.location;
+		delete window.location;
+		window.location = { assign };
+
+		document.body.innerHTML = `<div class="gslider-product-carousel-wrapper"><div class="gslider-product-carousel-actions"><div class="gslider-product-carousel-quantity"><input class="gslider-product-carousel-quantity-input" value="2" min="1" step="1" /></div><a href="#" data-gslider-add-to-cart="true" data-product_id="7" data-store-api="/api/">Add</a><a href="/checkout/?add-to-cart=7" data-gslider-buy-now="true" data-checkout-url="/checkout/">Buy now</a><span class="gslider-product-carousel-cart-message" role="status"></span></div></div>`;
+		const wrapper = document.querySelector(
+			'.gslider-product-carousel-wrapper'
+		);
+		bindAddToCart( wrapper );
+		wrapper.querySelector( '[data-gslider-buy-now]' ).click();
+		await new Promise( ( resolve ) => setTimeout( resolve, 0 ) );
+		await new Promise( ( resolve ) => setTimeout( resolve, 0 ) );
+
+		const post = global.fetch.mock.calls.find( ( [ url ] ) =>
+			url.endsWith( 'cart/add-item' )
+		);
+		expect( JSON.parse( post[ 1 ].body ) ).toEqual( {
+			id: 7,
+			quantity: 2,
+		} );
+		expect( assign ).toHaveBeenCalledWith( '/checkout/' );
+		window.location = original;
+	} );
+} );

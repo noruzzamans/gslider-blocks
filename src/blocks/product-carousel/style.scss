@@ -545,6 +545,15 @@ $pagination: ".swiper-pagination-product-carousel";
 		}
 	}
 
+	.gslider-product-carousel-actions .gslider-product-carousel-buy-now {
+		display: inline-block;
+		margin-inline-start: 8px;
+
+		&[hidden] {
+			display: none;
+		}
+	}
+
 	.gslider-product-carousel-actions .added_to_cart {
 		display: inline-block;
 		margin-inline-start: 8px;

@@ -42,6 +42,17 @@ export const ButtonPanel = ( {
 				'gslider-blocks'
 			) }
 		/>
+		<InputControls
+			label={ __( 'Buy Now Text', 'gslider-blocks' ) }
+			value={ attributes.buyNowText || '' }
+			onChangeValue={ ( value ) =>
+				setAttributes( { buyNowText: value } )
+			}
+			helpText={ __(
+				'Turn the Buy now button on in Show / Hide Elements. It adds the product and opens the checkout; leave empty to keep “Buy now”.',
+				'gslider-blocks'
+			) }
+		/>
 	</PanelBody>
 );
 

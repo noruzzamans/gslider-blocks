@@ -132,6 +132,10 @@ export const bindVariations = ( wrapper ) => {
 				} );
 
 				const match = matchVariation( variations, chosen, keys );
+				const buyNow = card.querySelector( '[data-gslider-buy-now]' );
+				if ( buyNow ) {
+					buyNow.hidden = ! match;
+				}
 				if ( match ) {
 					button.dataset.gsliderAddToCart = 'true';
 					button.dataset.product_id = String( match.id );

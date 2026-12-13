@@ -39,6 +39,7 @@ const TOGGLED_PARTS = [
 	[ 'showShareButton', '.gslider-product-carousel-share' ],
 	[ 'showQuantity', '.gslider-product-carousel-quantity' ],
 	[ 'showVariations', '.gslider-product-carousel-variations' ],
+	[ 'showBuyNow', '.gslider-product-carousel-buy-now' ],
 	[ 'showProductDescription', '.gslider-product-carousel-description' ],
 	[
 		'showOutOfStockBadge',
