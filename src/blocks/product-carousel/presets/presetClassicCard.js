@@ -6,7 +6,7 @@ import { __ } from '@wordpress/i18n';
  * @param {*} value Value.
  * @return {Object} Responsive value.
  */
-const allDevices = ( value ) => ( {
+export const allDevices = ( value ) => ( {
 	Desktop: value,
 	Tablet: value,
 	Mobile: value,
@@ -18,7 +18,7 @@ const allDevices = ( value ) => ( {
  * @param {string} value Value in the box's units.
  * @return {Object} Spacing box.
  */
-const box = ( value ) => ( {
+export const box = ( value ) => ( {
 	top: value,
 	right: value,
 	bottom: value,
@@ -26,7 +26,7 @@ const box = ( value ) => ( {
 } );
 
 /** An empty spacing box: the theme or the stylesheet decides. */
-const emptyBox = box( '' );
+export const emptyBox = box( '' );
 
 /**
  * Classic Product Card: the block default and the first preset key set.
@@ -52,6 +52,7 @@ export const classicCardStyles = {
 	showPagination: allDevices( true ),
 	desktopGridColumns: 3,
 	desktopGridGap: 24,
+	marqueeSpeed: 6000,
 
 	/* Card parts per device. The shop's own texts and behaviour choices
 	   (button text, badge texts, review count, dimmed sold-out images) are

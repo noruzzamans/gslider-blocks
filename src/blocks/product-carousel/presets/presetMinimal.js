@@ -53,6 +53,7 @@ export const minimalStyles = {
 	showPagination: allDevices( true ),
 	desktopGridColumns: 3,
 	desktopGridGap: 24,
+	marqueeSpeed: 6000,
 
 	/* Card parts: image, name and price only. */
 	showProductImage: allDevices( true ),
