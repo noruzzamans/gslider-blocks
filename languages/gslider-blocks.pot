@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T15:13:40+00:00\n"
+"POT-Creation-Date: 2026-12-13T15:25:20+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -100,9 +100,9 @@ msgid "News Ticker"
 msgstr ""
 
 #: includes/Admin/DashboardController.php:544
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:120
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:129
 #: admin/src/tabs/BlocksTab.js:93
-#: src/blocks/product-carousel/edit.js:144
+#: src/blocks/product-carousel/edit.js:193
 msgid "Product Carousel"
 msgstr ""
 
@@ -367,7 +367,7 @@ msgid "Read More"
 msgstr ""
 
 #: includes/Blocks/ProductCarousel/ProductCardBuilder.php:144
-#: src/blocks/product-carousel/components/ProductCard.js:329
+#: src/blocks/product-carousel/components/ProductCard.js:332
 msgid "Sale!"
 msgstr ""
 
@@ -394,15 +394,15 @@ msgstr ""
 msgid "%1$s: &ldquo;%2$s&rdquo;"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:248
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:259
 msgid "Left Arrow"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:249
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:260
 msgid "Right Arrow"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:280
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:291
 msgid "Product thumbnails"
 msgstr ""
 
@@ -3878,6 +3878,7 @@ msgid "One story at a time across the full width, with the headline over the pho
 msgstr ""
 
 #: src/blocks/post-carousel/presets/presetClassicCard.js:211
+#: src/blocks/product-carousel/presets/presetClassicCard.js:164
 msgid "Classic Card"
 msgstr ""
 
@@ -3960,7 +3961,7 @@ msgstr ""
 msgid "Rated %s out of 5"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductCard.js:197
+#: src/blocks/product-carousel/components/ProductCard.js:200
 msgid "Stock bar: the page shows how many were sold and how many are left."
 msgstr ""
 
@@ -4032,12 +4033,12 @@ msgid_plural "%d products shown."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/blocks/product-carousel/edit.js:48
+#: src/blocks/product-carousel/edit.js:68
 msgid "Product Carousel shows products from WooCommerce. Install and activate WooCommerce to use it. Until then, nothing shows on the page."
 msgstr ""
 
 #. translators: 1: required WooCommerce version, 2: installed WooCommerce version.
-#: src/blocks/product-carousel/edit.js:55
+#: src/blocks/product-carousel/edit.js:75
 msgid "Product Carousel needs WooCommerce %1$s or newer. This site runs WooCommerce %2$s. Update WooCommerce to use it. Until then, nothing shows on the page."
 msgstr ""
 
@@ -4323,6 +4324,10 @@ msgstr ""
 
 #: src/blocks/product-carousel/inspector/TextStylePanels.js:117
 msgid "Sale Badge"
+msgstr ""
+
+#: src/blocks/product-carousel/presets/presetClassicCard.js:165
+msgid "A white card with a soft border: the image with the sale badge on it, then the name, the price, the stars and the add to cart button."
 msgstr ""
 
 #: src/blocks/testimonial/edit.js:1113

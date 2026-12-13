@@ -1045,6 +1045,7 @@ return [
 	],
 	'saleBadgeBorderRadiusMobileCssStyle' => '',
 	'saleBadgeBorderRadiusLink' => true,
+	'presetStyle' => 'classic-card',
 	'globalMarginUnits' => [
 		'Desktop' => 'px',
 		'Tablet' => 'px',
