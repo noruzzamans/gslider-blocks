@@ -94,11 +94,11 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
          *
          * @param array          $attributes Block attributes.
          * @param string         $content    Block content (unused, the block is dynamic).
-         * @param \WP_Block|null $block      Block instance (unused).
+         * @param \WP_Block|null $block      Block instance; its `postId` context is the page's product for the related source.
          * @return string Rendered HTML, or an empty string.
          */
         public static function render( array $attributes, string $content = '', $block = null ): string {
-            unset( $content, $block );
+            unset( $content );
 
             if ( ! WooCommerceSupport::is_supported() ) {
                 return '';
@@ -108,7 +108,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $card_context           = self::build_card_context( $attributes );
             $card_context['badges'] = ProductBadges::load( $card_context['badges'] );
 
-            $query_options = ProductQueryBuilder::parse_query_options( $attributes );
+            $query_options = ProductQueryBuilder::resolve_related( ProductQueryBuilder::parse_query_options( $attributes ), self::current_post_id( $block ) );
             $products      = ProductQueryBuilder::query( $query_options );
             $posts         = is_array( $products->posts ) ? array_slice( $products->posts, 0, ProductQueryBuilder::MAX_PRODUCTS ) : array();
 
@@ -504,6 +504,25 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
                 'image_url' => isset( $attributes[ $prefix . 'ImageUrl' ] ) ? esc_url_raw( (string) $attributes[ $prefix . 'ImageUrl' ] ) : '',
                 'image_alt' => isset( $attributes[ $prefix . 'ImageAlt' ] ) ? sanitize_text_field( (string) $attributes[ $prefix . 'ImageAlt' ] ) : $default_alt,
             );
+        }
+
+        /**
+         * ID of the post the block shows on: the block's `postId` context,
+         * which WordPress sets from the current post, including in a single
+         * product template; on a single product page without it, the
+         * queried product.
+         *
+         * @since 1.2.4
+         *
+         * @param \WP_Block|null $block Block instance.
+         * @return int Post ID, or 0 when unknown.
+         */
+        private static function current_post_id( $block ): int {
+            if ( $block instanceof \WP_Block && ! empty( $block->context['postId'] ) ) {
+                return (int) $block->context['postId'];
+            }
+
+            return function_exists( 'is_singular' ) && is_singular( 'product' ) ? (int) get_queried_object_id() : 0;
         }
 
         /**

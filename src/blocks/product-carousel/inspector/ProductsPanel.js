@@ -32,6 +32,7 @@ const PRODUCT_SOURCE_OPTIONS = [
 	{ value: 'on_sale', label: __( 'On Sale', 'gslider-blocks' ) },
 	{ value: 'best_selling', label: __( 'Best Selling', 'gslider-blocks' ) },
 	{ value: 'top_rated', label: __( 'Top Rated', 'gslider-blocks' ) },
+	{ value: 'related', label: __( 'Related', 'gslider-blocks' ) },
 	{ value: 'category', label: __( 'Category', 'gslider-blocks' ) },
 	{ value: 'tag', label: __( 'Tag', 'gslider-blocks' ) },
 	{ value: 'picked', label: __( 'Hand-picked', 'gslider-blocks' ) },
@@ -46,6 +47,16 @@ const PRODUCT_ORDER_BY_OPTIONS = [
 const PRODUCT_ORDER_OPTIONS = [
 	{ value: 'desc', label: __( 'DESC', 'gslider-blocks' ) },
 	{ value: 'asc', label: __( 'ASC', 'gslider-blocks' ) },
+];
+
+/** What the related source shows without a product to relate to. */
+const RELATED_FALLBACK_OPTIONS = [
+	{ value: 'none', label: __( 'Nothing', 'gslider-blocks' ) },
+	{ value: 'latest', label: __( 'Latest', 'gslider-blocks' ) },
+	{ value: 'featured', label: __( 'Featured', 'gslider-blocks' ) },
+	{ value: 'on_sale', label: __( 'On Sale', 'gslider-blocks' ) },
+	{ value: 'best_selling', label: __( 'Best Selling', 'gslider-blocks' ) },
+	{ value: 'top_rated', label: __( 'Top Rated', 'gslider-blocks' ) },
 ];
 
 const OUT_OF_STOCK_OPTIONS = [
@@ -67,6 +78,10 @@ const SOURCE_HELP = {
 	),
 	top_rated: __(
 		'The best rated products first; with the same rating, the one with more reviews. Products without a rating come last.',
+		'gslider-blocks'
+	),
+	related: __(
+		'Products in the same category or with the same tag as the product, never the product itself. When it has more related products than shown, WooCommerce picks them at random.',
 		'gslider-blocks'
 	),
 	category: __(
@@ -133,16 +148,24 @@ const productLabel = ( product ) =>
 	decodeEntities( String( product.name || '' ).replace( /<[^>]*>/g, '' ) );
 
 /**
- * Hand-picked products: a search box that asks the Store API, and the list
- * of picked products in the order they were picked.
+ * Product picker: a search box that asks the Store API, and the picked
+ * products in the order they were picked.
  *
- * @param {Object}   props               Component props.
- * @param {string}   props.value         Picked IDs, comma separated.
- * @param {Function} props.setAttributes Attribute setter.
+ * @param {Object}   props             Component props.
+ * @param {number[]} props.pickedIds   Picked product IDs.
+ * @param {Function} props.onChange    Called with the picked IDs.
+ * @param {string}   props.label       Label of the list.
+ * @param {string}   props.placeholder Text of the empty list.
+ * @param {boolean}  props.isMulti     Whether several products can be picked.
  * @return {Element} Controls.
  */
-const PickedProducts = ( { value, setAttributes } ) => {
-	const pickedIds = useMemo( () => parsePostIds( value ), [ value ] );
+const ProductPicker = ( {
+	pickedIds,
+	onChange,
+	label,
+	placeholder,
+	isMulti = true,
+} ) => {
 	const [ search, setSearch ] = useState( '' );
 	const [ found, setFound ] = useState( [] );
 	const [ labels, setLabels ] = useState( {} );
@@ -226,10 +249,10 @@ const PickedProducts = ( { value, setAttributes } ) => {
 	const options = useMemo( () => {
 		const seen = new Set();
 		const list = [];
-		const add = ( id, label ) => {
+		const add = ( id, name ) => {
 			if ( ! seen.has( id ) ) {
 				seen.add( id );
-				list.push( { value: id, label } );
+				list.push( { value: id, label: name } );
 			}
 		};
 		pickedIds.forEach( ( id ) =>
@@ -258,24 +281,19 @@ const PickedProducts = ( { value, setAttributes } ) => {
 				) }
 			/>
 			<Select2Control
-				label={ sprintf(
-					/* translators: 1: number of picked products, 2: most products that can be picked. */
-					__( 'Picked Products (%1$d of %2$d)', 'gslider-blocks' ),
-					pickedIds.length,
-					MAX_PRODUCTS
-				) }
+				label={ label }
 				options={ options }
-				value={ pickedIds }
-				onChange={ ( ids ) =>
-					setAttributes( {
-						includeProducts: ids
-							.slice( 0, MAX_PRODUCTS )
-							.join( ',' ),
-					} )
-				}
-				isMulti
+				value={ isMulti ? pickedIds : pickedIds[ 0 ] ?? null }
+				onChange={ ( picked ) => {
+					if ( isMulti ) {
+						onChange( picked );
+					} else {
+						onChange( picked ? [ picked ] : [] );
+					}
+				} }
+				isMulti={ isMulti }
 				isClearable
-				placeholder={ __( 'Pick products…', 'gslider-blocks' ) }
+				placeholder={ placeholder }
 			/>
 		</>
 	);
@@ -309,7 +327,12 @@ const ProductsPanel = ( {
 		includeProducts,
 		hideOutOfStock,
 	} = attributes;
-	const { source, orderBy, order } = parseProductQueryOptions( attributes );
+	const { source, orderBy, order, relatedProduct, relatedFallback } =
+		parseProductQueryOptions( attributes );
+	const pickedIds = useMemo(
+		() => parsePostIds( includeProducts ),
+		[ includeProducts ]
+	);
 	const categoryOptions = useTermOptions( 'product_cat' );
 	const tagOptions = useTermOptions( 'product_tag' );
 	const isPicked = source === 'picked';
@@ -382,10 +405,62 @@ const ProductsPanel = ( {
 			) }
 
 			{ isPicked && (
-				<PickedProducts
-					value={ includeProducts }
-					setAttributes={ setAttributes }
+				<ProductPicker
+					pickedIds={ pickedIds }
+					onChange={ ( ids ) =>
+						setAttributes( {
+							includeProducts: ids
+								.slice( 0, MAX_PRODUCTS )
+								.join( ',' ),
+						} )
+					}
+					label={ sprintf(
+						/* translators: 1: number of picked products, 2: most products that can be picked. */
+						__(
+							'Picked Products (%1$d of %2$d)',
+							'gslider-blocks'
+						),
+						pickedIds.length,
+						MAX_PRODUCTS
+					) }
+					placeholder={ __( 'Pick products…', 'gslider-blocks' ) }
 				/>
+			) }
+
+			{ source === 'related' && (
+				<>
+					<ProductPicker
+						pickedIds={ relatedProduct ? [ relatedProduct ] : [] }
+						onChange={ ( ids ) =>
+							setAttributes( { relatedProduct: ids[ 0 ] || 0 } )
+						}
+						label={ __( 'Related To', 'gslider-blocks' ) }
+						placeholder={ __(
+							'The product of the page',
+							'gslider-blocks'
+						) }
+						isMulti={ false }
+					/>
+					<p className="components-base-control__help">
+						{ __(
+							'Leave empty to relate to the product of the page, as in the single product template.',
+							'gslider-blocks'
+						) }
+					</p>
+					{ ! relatedProduct && (
+						<SelectControls
+							label={ __(
+								'On Other Pages, Show',
+								'gslider-blocks'
+							) }
+							options={ RELATED_FALLBACK_OPTIONS }
+							value={ relatedFallback }
+							onChange={ ( value ) =>
+								setAttributes( { relatedFallback: value } )
+							}
+						/>
+					) }
+				</>
 			) }
 
 			{ ! isPicked && (
@@ -409,25 +484,27 @@ const ProductsPanel = ( {
 						resetFallbackValue="6"
 						isRangeUnit={ false }
 					/>
-					<ResponsiveRangeControl
-						label={ __( 'Offset', 'gslider-blocks' ) }
-						rangeValue={ offset }
-						onChangeValue={ ( value ) =>
-							setAttributes( {
-								offset: syncAllDevices(
-									offset,
-									value,
-									deviceType
-								),
-							} )
-						}
-						deviceType={ deviceType }
-						min={ 0 }
-						max={ 100 }
-						step={ 1 }
-						resetFallbackValue="0"
-						isRangeUnit={ false }
-					/>
+					{ source !== 'related' && (
+						<ResponsiveRangeControl
+							label={ __( 'Offset', 'gslider-blocks' ) }
+							rangeValue={ offset }
+							onChangeValue={ ( value ) =>
+								setAttributes( {
+									offset: syncAllDevices(
+										offset,
+										value,
+										deviceType
+									),
+								} )
+							}
+							deviceType={ deviceType }
+							min={ 0 }
+							max={ 100 }
+							step={ 1 }
+							resetFallbackValue="0"
+							isRangeUnit={ false }
+						/>
+					) }
 					{ ! isRanked && (
 						<>
 							<SelectControls

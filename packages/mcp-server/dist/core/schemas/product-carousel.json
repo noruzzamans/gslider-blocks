@@ -9,7 +9,8 @@
   "presets": [
     "classic-card",
     "minimal",
-    "responsive-grid"
+    "responsive-grid",
+    "center-spotlight"
   ],
   "allowedEffects": {
     "carouselEffect": [
@@ -21,7 +22,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 563,
+  "totalAttributes": 565,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -117,6 +118,7 @@
       "on_sale",
       "best_selling",
       "top_rated",
+      "related",
       "category",
       "tag",
       "picked"
@@ -125,6 +127,14 @@
       "left",
       "center",
       "right"
+    ],
+    "relatedFallback": [
+      "none",
+      "latest",
+      "featured",
+      "on_sale",
+      "best_selling",
+      "top_rated"
     ],
     "saleBadgeContent": [
       "text",
@@ -210,6 +220,14 @@
     "hideOutOfStock": {
       "type": "boolean",
       "default": false
+    },
+    "relatedProduct": {
+      "type": "number",
+      "default": 0
+    },
+    "relatedFallback": {
+      "type": "string",
+      "default": "none"
     },
     "carouselPerColumn": {
       "type": "object",

@@ -27,6 +27,7 @@
 		"customClassName": false,
 		"align": [ "wide", "full" ]
 	},
+	"usesContext": [ "postId", "postType" ],
 	"textdomain": "gslider-blocks",
 	"editorScript": [ "file:./index.js", "gslider-blocks-swiper-script" ],
 	"editorStyle": [ "file:./index.css", "gslider-blocks-swiper-style" ],

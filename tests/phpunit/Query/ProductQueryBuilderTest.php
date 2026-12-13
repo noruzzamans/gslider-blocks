@@ -13,6 +13,8 @@
  * 8. Best selling and top rated use WooCommerce's catalog orders, narrowed by the
  *    chosen categories and tags, and the order applies to this query only.
  * 9. The best-seller query asks for published products with sales, most sold first, as IDs, 1 to 100.
+ * 10. Related products relate to the chosen product or the page's product, never include it,
+ *     and fall back to the chosen source, or to nothing, without a visible product.
  *
  * @package GSlider\Tests\Query
  */
@@ -130,6 +132,7 @@ class ProductQueryBuilderTest {
 		$this->test_without_woocommerce_matches_nothing();
 		$this->test_best_selling_and_top_rated();
 		$this->test_best_seller_query();
+		$this->test_related_products();
 		fwrite( STDOUT, "\nAll ProductQueryBuilder tests passed.\n" );
 	}
 
@@ -201,6 +204,7 @@ class ProductQueryBuilderTest {
 			'on_sale'      => array(),
 			'best_selling' => array(),
 			'top_rated'    => array( 'productCategories' => array( 15 ) ),
+			'related'      => array( 'relatedProduct' => 1001 ),
 			'category'     => array( 'productCategories' => array( 15 ) ),
 			'tag'          => array( 'productTags' => array( 9 ) ),
 			'picked'       => array( 'includeProducts' => '12,13' ),
@@ -409,6 +413,71 @@ class ProductQueryBuilderTest {
 		$this->assert_same( '>', $args['meta_query'][0]['compare'], 'Products without sales are left out' );
 		$this->assert_same( 1, ProductQueryBuilder::best_seller_query_args( 0 )['posts_per_page'], 'At least one product' );
 		$this->assert_same( 100, ProductQueryBuilder::best_seller_query_args( 500 )['posts_per_page'], 'At most 100 products' );
+	}
+
+	/**
+	 * Test 10: related products.
+	 *
+	 * @return void
+	 */
+	public function test_related_products(): void {
+		$this->reset();
+		$shirt  = gslider_wc_stub_add_product( array( 'category_ids' => array( 15 ) ) );
+		$hoodie = gslider_wc_stub_add_product( array( 'category_ids' => array( 15 ) ) );
+		$cap    = gslider_wc_stub_add_product( array( 'tag_ids' => array( 9 ) ) );
+		$mug    = gslider_wc_stub_add_product( array( 'category_ids' => array( 20 ), 'tag_ids' => array( 9 ) ) );
+		$hidden = gslider_wc_stub_add_product( array( 'category_ids' => array( 15 ), 'catalog_visibility' => 'hidden' ) );
+		$page   = 77;
+
+		$related = static function ( array $attributes, int $current ) {
+			$options = ProductQueryBuilder::resolve_related( ProductQueryBuilder::parse_query_options( array_merge( array( 'productSource' => 'related' ), $attributes ) ), $current );
+			return array( $options, ProductQueryBuilder::build_query_args( $options ) );
+		};
+
+		list( $options, $args ) = $related( array(), $shirt->get_id() );
+		$this->assert_same( $shirt->get_id(), $options['related_product'], 'The product of the page is the one related to' );
+		$this->assert_same( array( $hoodie->get_id() ), $args['post__in'], 'Products of the same category show, never the product itself' );
+
+		list( $options, $args ) = $related( array( 'relatedProduct' => $cap->get_id() ), $shirt->get_id() );
+		$this->assert_same( $cap->get_id(), $options['related_product'], 'A product chosen in the block wins over the page' );
+		$this->assert_same( array( $mug->get_id() ), $args['post__in'], 'Products with the same tag show' );
+
+		list( , $args ) = $related(
+			array(
+				'productsPerPage' => 1,
+				'offset'          => 5,
+			),
+			$mug->get_id()
+		);
+		$this->assert_same( 1, count( $args['post__in'] ), 'No more related products than the count are asked' );
+		$this->assert_same( false, isset( $args['offset'] ), 'The offset does not apply to related products' );
+
+		add_filter(
+			'woocommerce_related_products',
+			$add_self = static function ( $ids, $product_id ) {
+				return array_merge( array( (int) $product_id ), $ids );
+			},
+			10,
+			2
+		);
+		list( , $args ) = $related( array(), $shirt->get_id() );
+		remove_filter( 'woocommerce_related_products', $add_self, 10 );
+		$this->assert_same( array( $hoodie->get_id() ), $args['post__in'], 'The product never shows in its own list, even when a filter adds it' );
+
+		list( $options, $args ) = $related( array(), $page );
+		$this->assert_same( array( 'related', 0, array( 0 ) ), array( $options['source'], $options['related_product'], $args['post__in'] ), 'On a page that is not a product, nothing shows by default' );
+
+		list( $options ) = $related( array( 'relatedFallback' => 'best_selling' ), 0 );
+		$this->assert_same( 'best_selling', $options['source'], 'The fallback source applies without a product' );
+
+		list( $options ) = $related( array( 'relatedProduct' => $hidden->get_id(), 'relatedFallback' => 'latest' ), 0 );
+		$this->assert_same( 'latest', $options['source'], 'A product hidden from the shop does not count' );
+
+		list( $options ) = $related( array( 'relatedFallback' => 'picked' ), 0 );
+		$this->assert_same( array( 'related', 'none' ), array( $options['source'], $options['related_fallback'] ), 'A fallback that needs a choice is not allowed' );
+
+		$latest = ProductQueryBuilder::resolve_related( ProductQueryBuilder::parse_query_options( array( 'productSource' => 'latest' ) ), $shirt->get_id() );
+		$this->assert_same( 'latest', $latest['source'], 'Other sources are left as they are' );
 	}
 }
 

@@ -50,6 +50,14 @@ const emptyMessage = ( source, nothingChosen ) => {
 					'gslider-blocks'
 				),
 			};
+		case 'related':
+			return {
+				title: __( 'Related products show here', 'gslider-blocks' ),
+				description: __(
+					'On a product page, this shows products related to that product. Choose a product to preview them, or choose what shows on other pages.',
+					'gslider-blocks'
+				),
+			};
 		case 'picked':
 			return {
 				title: __( 'No product picked', 'gslider-blocks' ),
@@ -170,13 +178,17 @@ export const cardParts = ( attributes ) => ( {
  * with the block's query attributes. The front end renders the same
  * products in PHP.
  *
- * @param {Object}   props               Component props.
- * @param {Object}   props.attributes    Block attributes.
- * @param {Function} props.setAttributes Attribute setter.
+ * @param {Object}   props                  Component props.
+ * @param {Object}   props.attributes       Block attributes.
+ * @param {Function} props.setAttributes    Attribute setter.
+ * @param {number}   props.currentProductId ID of the product being edited, 0 when it is not a product.
  * @return {Element} Preview.
  */
-const ProductPreview = ( { attributes, setAttributes } ) => {
-	const { products, isLoading, error } = useProductQuery( attributes );
+const ProductPreview = ( { attributes, setAttributes, currentProductId } ) => {
+	const { products, isLoading, error } = useProductQuery(
+		attributes,
+		currentProductId
+	);
 	const badgeSettings = parseBadges( attributes );
 	const badgeData = useBadgeData( badgeSettings, products );
 	const { source, count } = parseProductQueryOptions( attributes );
@@ -213,7 +225,7 @@ const ProductPreview = ( { attributes, setAttributes } ) => {
 	} else if ( ! products.length ) {
 		const message = emptyMessage(
 			source,
-			getProductQueryArgs( attributes ) === null
+			getProductQueryArgs( attributes, currentProductId ) === null
 		);
 		announcement = message.title;
 		content = (
