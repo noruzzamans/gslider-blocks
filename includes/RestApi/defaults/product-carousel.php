@@ -646,6 +646,11 @@ return [
 		'Tablet' => '',
 		'Mobile' => '',
 	],
+	'contentPosition' => [
+		'Desktop' => 'below',
+		'Tablet' => 'below',
+		'Mobile' => 'below',
+	],
 	'productCardPaddingUnits' => [
 		'Desktop' => 'px',
 		'Tablet' => 'px',

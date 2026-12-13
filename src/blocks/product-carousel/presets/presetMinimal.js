@@ -69,6 +69,7 @@ export const minimalStyles = {
 	/* Card: no surface, border, padding or shadow. */
 	equalHeight: true,
 	productTextAlign: allDevices( '' ),
+	contentPosition: allDevices( 'below' ),
 	productCardNormalBackgroundType: 'classic',
 	productCardNormalClassicColor: '',
 	productCardHoverBackgroundType: 'classic',

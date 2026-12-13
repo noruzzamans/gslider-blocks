@@ -11,6 +11,7 @@ import {
 	buildTypographyCss,
 } from '@Carousel/styling/styleHelpers';
 import BADGES, { badgePrefix } from '../attributes/badgeKeys';
+import { buildContentPositionStyles } from './buildContentPositionStyles';
 
 /** Card parts that can be hidden per device, with the display they show with. */
 const TOGGLED_PARTS = [
@@ -254,6 +255,7 @@ export const buildCardStyles = ( attributes, wrapper ) => {
  */
 export const buildCardDeviceStyles = ( attributes, device, wrapper ) =>
 	[
+		buildContentPositionStyles( attributes, device, wrapper ),
 		...TOGGLED_PARTS.filter( ( [ key ] ) =>
 			[ 'Desktop', 'Tablet', 'Mobile' ].some(
 				( each ) => ! isShown( attributes, key, each )

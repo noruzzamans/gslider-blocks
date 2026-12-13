@@ -23,7 +23,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 568,
+  "totalAttributes": 569,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -58,6 +58,13 @@
       "carousel",
       "marquee",
       "mobile-only"
+    ],
+    "contentPosition": [
+      "below",
+      "above",
+      "left",
+      "right",
+      "over"
     ],
     "navigationArrowDirection": [
       "row",
@@ -1475,6 +1482,14 @@
         "Desktop": "",
         "Tablet": "",
         "Mobile": ""
+      }
+    },
+    "contentPosition": {
+      "type": "object",
+      "default": {
+        "Desktop": "below",
+        "Tablet": "below",
+        "Mobile": "below"
       }
     },
     "productCardPaddingUnits": {
