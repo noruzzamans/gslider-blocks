@@ -42,6 +42,8 @@ return [
 		'Mobile' => 0,
 	],
 	'orderBy' => 'date',
+	'orderMetaKey' => '',
+	'featuredFirst' => false,
 	'order' => 'desc',
 	'productCategories' => [],
 	'productTags' => [],

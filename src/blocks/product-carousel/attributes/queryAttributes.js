@@ -27,10 +27,20 @@ const queryAttributes = {
 			Mobile: 0,
 		},
 	},
-	/** date, title or rand. */
+	/** date, title, rand, price, popularity, rating, comment_count, modified, slug, menu_order, id or meta_value_num. */
 	orderBy: {
 		type: 'string',
 		default: 'date',
+	},
+	/** Numeric custom field of the meta_value_num order; a protected key is not read. */
+	orderMetaKey: {
+		type: 'string',
+		default: '',
+	},
+	/** Featured products first, then the chosen order. */
+	featuredFirst: {
+		type: 'boolean',
+		default: false,
 	},
 	order: {
 		type: 'string',

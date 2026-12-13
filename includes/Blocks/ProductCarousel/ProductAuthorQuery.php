@@ -9,6 +9,7 @@
 namespace GSlider\Blocks\ProductCarousel;
 
 use GSlider\Interfaces\Registrable;
+use GSlider\Query\ProductQueryBuilder;
 use GSlider\Traits\SingletonTrait;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -23,7 +24,9 @@ if ( ! class_exists( '\GSlider\Blocks\ProductCarousel\ProductAuthorQuery', false
      * editor preview finds the products of the chosen authors there, as the
      * page does with ProductQueryBuilder; this adds `author` and
      * `author_exclude`, the parameters the posts route has. Who created a
-     * product is no more private than who wrote a post.
+     * product is no more private than who wrote a post. The preview also
+     * lists products by number of reviews there, with ties broken as on
+     * the page.
      */
     final class ProductAuthorQuery implements Registrable {
 
@@ -39,6 +42,8 @@ if ( ! class_exists( '\GSlider\Blocks\ProductCarousel\ProductAuthorQuery', false
         public function register(): void {
             add_filter( 'rest_product_collection_params', array( $this, 'add_params' ) );
             add_filter( 'rest_product_query', array( $this, 'apply_params' ), 10, 2 );
+            // After GSlider's QueryManager, which sets the reviews order.
+            add_filter( 'rest_product_query', array( $this, 'apply_reviews_order' ), 20 );
         }
 
         /**
@@ -61,6 +66,23 @@ if ( ! class_exists( '\GSlider\Blocks\ProductCarousel\ProductAuthorQuery', false
             $params['author']         = array( 'description' => __( 'Limit result set to products created by specific users.', 'gslider-blocks' ) ) + $ids;
             $params['author_exclude'] = array( 'description' => __( 'Ensure result set excludes products created by specific users.', 'gslider-blocks' ) ) + $ids;
             return $params;
+        }
+
+        /**
+         * Breaks ties of the number of reviews order by product ID, as the
+         * Product Carousel does on the page (ProductQueryBuilder::reviews_order()),
+         * so the editor preview lists tied products alike.
+         *
+         * @since 1.2.4
+         *
+         * @param array $args Query arguments.
+         * @return array Query arguments.
+         */
+        public function apply_reviews_order( $args ) {
+            if ( is_array( $args ) && 'comment_count' === ( $args['orderby'] ?? '' ) ) {
+                $args['orderby'] = ProductQueryBuilder::reviews_order( (string) ( $args['order'] ?? 'DESC' ) );
+            }
+            return $args;
         }
 
         /**

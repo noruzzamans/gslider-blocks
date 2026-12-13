@@ -59,7 +59,61 @@ const PRODUCT_ORDER_BY_OPTIONS = [
 	{ value: 'date', label: __( 'Date', 'gslider-blocks' ) },
 	{ value: 'title', label: __( 'Name', 'gslider-blocks' ) },
 	{ value: 'rand', label: __( 'Random', 'gslider-blocks' ) },
+	{ value: 'price', label: __( 'Price', 'gslider-blocks' ) },
+	{
+		value: 'popularity',
+		label: __( 'Popularity (Sales)', 'gslider-blocks' ),
+	},
+	{ value: 'rating', label: __( 'Average Rating', 'gslider-blocks' ) },
+	{
+		value: 'comment_count',
+		label: __( 'Number of Reviews', 'gslider-blocks' ),
+	},
+	{ value: 'modified', label: __( 'Last Modified', 'gslider-blocks' ) },
+	{ value: 'slug', label: __( 'Slug', 'gslider-blocks' ) },
+	{ value: 'menu_order', label: __( 'Menu Order', 'gslider-blocks' ) },
+	{ value: 'id', label: __( 'Product ID', 'gslider-blocks' ) },
+	{
+		value: 'meta_value_num',
+		label: __( 'Custom Field (Number)', 'gslider-blocks' ),
+	},
 ];
+
+/** Orders WooCommerce always sorts most first. */
+const MOST_FIRST_ORDERS = [ 'popularity', 'rating' ];
+
+const FEATURED_FIRST_OPTIONS = [
+	{ value: false, label: __( 'Off', 'gslider-blocks' ) },
+	{ value: true, label: __( 'On', 'gslider-blocks' ) },
+];
+
+/** Help under the order control, for the orders that need one. */
+const ORDER_HELP = {
+	rand: __(
+		'The order is chosen when the page is rendered; on a cached page it changes only when the cache is rebuilt. The editor shows the newest products.',
+		'gslider-blocks'
+	),
+	price: __(
+		'As the shop sorts: going up, a variable product counts its lowest price; going down, its highest. A product on sale counts its sale price.',
+		'gslider-blocks'
+	),
+	popularity: __(
+		'Most sales first, as WooCommerce sorts.',
+		'gslider-blocks'
+	),
+	rating: __(
+		'Highest average rating first, then most reviews, as WooCommerce sorts.',
+		'gslider-blocks'
+	),
+	menu_order: __(
+		'The order set under Products › Sorting, then the name.',
+		'gslider-blocks'
+	),
+	meta_value_num: __(
+		'Products without the field do not show. A key that starts with an underscore is not read.',
+		'gslider-blocks'
+	),
+};
 
 const PRODUCT_ORDER_OPTIONS = [
 	{ value: 'desc', label: __( 'DESC', 'gslider-blocks' ) },
@@ -1057,26 +1111,58 @@ const ProductsPanel = ( {
 									setAttributes( { orderBy: value } )
 								}
 							/>
-							{ orderBy === 'rand' ? (
-								<p className="components-base-control__help">
-									{ __(
-										'The order is chosen when the page is rendered; on a cached page it changes only when the cache is rebuilt. The editor shows the newest products.',
-										'gslider-blocks'
-									) }
-								</p>
-							) : (
-								<SelectControls
+							{ orderBy === 'meta_value_num' && (
+								<InputControls
 									label={ __(
-										'Sort Order',
+										'Custom Field Key',
 										'gslider-blocks'
 									) }
-									options={ PRODUCT_ORDER_OPTIONS }
-									value={ order }
-									onChange={ ( value ) =>
-										setAttributes( { order: value } )
+									value={ attributes.orderMetaKey || '' }
+									onChangeValue={ ( value ) =>
+										setAttributes( {
+											orderMetaKey: value ?? '',
+										} )
 									}
 								/>
 							) }
+							{ ORDER_HELP[ orderBy ] && (
+								<p className="components-base-control__help">
+									{ ORDER_HELP[ orderBy ] }
+								</p>
+							) }
+							{ orderBy !== 'rand' &&
+								! MOST_FIRST_ORDERS.includes( orderBy ) && (
+									<SelectControls
+										label={ __(
+											'Sort Order',
+											'gslider-blocks'
+										) }
+										options={ PRODUCT_ORDER_OPTIONS }
+										value={ order }
+										onChange={ ( value ) =>
+											setAttributes( { order: value } )
+										}
+									/>
+								) }
+							{ source !== 'featured' &&
+								( attributes.featuredFilter || 'all' ) ===
+									'all' && (
+									<SwitcherControl
+										label={ __(
+											'Featured Products First',
+											'gslider-blocks'
+										) }
+										options={ FEATURED_FIRST_OPTIONS }
+										value={ Boolean(
+											attributes.featuredFirst
+										) }
+										onChange={ ( value ) =>
+											setAttributes( {
+												featuredFirst: value,
+											} )
+										}
+									/>
+								) }
 						</>
 					) }
 				</>

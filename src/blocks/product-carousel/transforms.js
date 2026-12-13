@@ -19,8 +19,27 @@ import carouselAttributes from '@Carousel/attributes/carouselAttributes';
 /** Most products the carousel shows, as ProductQueryBuilder::MAX_PRODUCTS. */
 const MAX_PRODUCTS = 30;
 
-/** Orders the carousel offers; others are dropped to its default. */
-const ORDERS = [ 'date', 'title', 'rand' ];
+/** Orders WooCommerce's product blocks and the carousel share; others are dropped to the default. */
+const ORDERS = [
+	'date',
+	'title',
+	'rand',
+	'price',
+	'popularity',
+	'rating',
+	'menu_order',
+];
+
+/** The direction each order takes when the block gives none. */
+const ORDER_DIRECTIONS = {
+	date: 'desc',
+	title: 'asc',
+	rand: 'desc',
+	price: 'asc',
+	popularity: 'desc',
+	rating: 'desc',
+	menu_order: 'asc',
+};
 
 const COLLECTION = 'woocommerce/product-collection';
 
@@ -104,7 +123,8 @@ const toColumns = ( columns ) => {
 };
 
 /**
- * The order attributes for a WooCommerce order: date and title keep theirs,
+ * The order attributes for a WooCommerce order: the shared orders keep
+ * theirs, the older blocks' price orders become price with their direction,
  * others are dropped.
  *
  * @param {string} orderBy WooCommerce or WordPress order.
@@ -112,8 +132,13 @@ const toColumns = ( columns ) => {
  * @return {Object} `orderBy` and `order`, or nothing.
  */
 const toOrder = ( orderBy, order ) => {
+	// The older product blocks name the price order with its direction.
 	if ( orderBy === 'price_asc' || orderBy === 'price_desc' ) {
-		return {};
+		return { orderBy: 'price', order: orderBy.slice( 6 ) };
+	}
+	// Product Collection also calls the sales order `sales`.
+	if ( orderBy === 'sales' ) {
+		return toOrder( 'popularity', order );
 	}
 	if ( ! ORDERS.includes( orderBy ) ) {
 		return {};
@@ -124,7 +149,7 @@ const toOrder = ( orderBy, order ) => {
 		order:
 			direction === 'asc' || direction === 'desc'
 				? direction
-				: { date: 'desc', title: 'asc', rand: 'desc' }[ orderBy ],
+				: ORDER_DIRECTIONS[ orderBy ],
 	};
 };
 

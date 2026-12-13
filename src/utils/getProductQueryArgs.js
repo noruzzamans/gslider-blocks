@@ -198,7 +198,41 @@ export const publishedArgs = ( published, now = Date.now() ) => {
 /** Every product, products on sale only, or products not on sale. */
 export const SALE_FILTERS = [ 'all', 'on_sale', 'not_on_sale' ];
 
-export const PRODUCT_ORDER_BY = [ 'date', 'title', 'rand' ];
+export const PRODUCT_ORDER_BY = [
+	'date',
+	'title',
+	'rand',
+	'price',
+	'popularity',
+	'rating',
+	'comment_count',
+	'modified',
+	'slug',
+	'menu_order',
+	'id',
+	'meta_value_num',
+];
+
+/** Sources whose order is their own: a set list, or WooCommerce's ranking. */
+export const OWN_ORDER_SOURCES = [
+	'picked',
+	'upsells',
+	'cross_sells',
+	'best_selling',
+	'top_rated',
+];
+
+/**
+ * A custom field key the query may read, as ProductQueryBuilder reads it:
+ * not protected (not starting with an underscore), at most 255 characters.
+ *
+ * @param {*} value Raw key.
+ * @return {string} Key, or an empty string.
+ */
+export const readMetaKey = ( value ) => {
+	const key = typeof value === 'string' ? value.trim() : '';
+	return key && ! key.startsWith( '_' ) && key.length <= 255 ? key : '';
+};
 
 /** Most products one block shows, as ProductQueryBuilder::MAX_PRODUCTS. */
 export const MAX_PRODUCTS = 30;
@@ -281,7 +315,12 @@ const readTermIds = ( raw ) => {
  */
 export const parseProductQueryOptions = ( attributes = {} ) => {
 	const source = sanitizeKey( attributes.productSource ?? 'latest' );
-	const orderBy = sanitizeKey( attributes.orderBy ?? 'date' );
+	const orderMetaKey = readMetaKey( attributes.orderMetaKey );
+	let orderBy = sanitizeKey( attributes.orderBy ?? 'date' );
+	// A custom field order needs a key it may read; without one, newest first.
+	if ( orderBy === 'meta_value_num' && ! orderMetaKey ) {
+		orderBy = 'date';
+	}
 	const order = sanitizeKey( attributes.order ?? 'desc' );
 	const relatedFallback = sanitizeKey( attributes.relatedFallback ?? 'none' );
 	const saleFilter = sanitizeKey( attributes.saleFilter ?? 'all' );
@@ -315,6 +354,8 @@ export const parseProductQueryOptions = ( attributes = {} ) => {
 			Math.min( MAX_OFFSET, readDesktopInt( attributes, 'offset', 0 ) )
 		),
 		orderBy: PRODUCT_ORDER_BY.includes( orderBy ) ? orderBy : 'date',
+		orderMetaKey: orderBy === 'meta_value_num' ? orderMetaKey : '',
+		featuredFirst: notEmpty( attributes.featuredFirst ),
 		order: [ 'asc', 'desc' ].includes( order ) ? order : 'desc',
 		categories: readTermIds( attributes.productCategories ),
 		tags: readTermIds( attributes.productTags ),
@@ -420,8 +461,11 @@ export const getProductQueryArgs = (
 	const args = {
 		catalog_visibility: 'catalog',
 		per_page: options.count,
-		// Random order is previewed newest first.
-		orderby: options.orderBy === 'rand' ? 'date' : options.orderBy,
+		// Random order is previewed newest first; a custom field order comes
+		// from getProductOrderIdArgs(), with newest first until it arrives.
+		orderby: [ 'rand', 'meta_value_num' ].includes( options.orderBy )
+			? 'date'
+			: options.orderBy,
 		order: options.orderBy === 'rand' ? 'desc' : options.order,
 	};
 
@@ -708,6 +752,93 @@ export const narrowToIds = ( args, ids ) => {
 		? args.include.filter( ( id ) => found.includes( Number( id ) ) )
 		: found;
 	return kept.length ? { ...args, include: kept } : null;
+};
+
+/**
+ * The source the editor previews: Recently Viewed and In the Cart show their
+ * fallback, or the latest products.
+ *
+ * @param {Object} options Options from parseProductQueryOptions().
+ * @return {string} Source.
+ */
+const previewSource = ( options ) => {
+	if ( ! [ 'recently_viewed', 'in_cart' ].includes( options.source ) ) {
+		return options.source;
+	}
+	return options.relatedFallback === 'none'
+		? 'latest'
+		: options.relatedFallback;
+};
+
+/**
+ * Arguments of the core REST request that lists the products in the order of
+ * a numeric custom field, which the Store API cannot order by, or by number
+ * of reviews with ties broken by product ID as on the page; the preview then
+ * asks the Store API for them in that order. As on the page, a product
+ * without the custom field does not show. Null for any other order and for
+ * sources with their own order.
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {Object|null} Request arguments.
+ */
+export const getProductOrderIdArgs = ( attributes = {} ) => {
+	const options = parseProductQueryOptions( attributes );
+	if (
+		! [ 'meta_value_num', 'comment_count' ].includes( options.orderBy ) ||
+		OWN_ORDER_SOURCES.includes( previewSource( options ) )
+	) {
+		return null;
+	}
+	return {
+		per_page: 100,
+		_fields: 'id',
+		orderby: options.orderBy,
+		...( options.orderBy === 'meta_value_num'
+			? { meta_key: options.orderMetaKey }
+			: {} ),
+		order: options.order,
+	};
+};
+
+/**
+ * Store API arguments for products in a given order: those already asked
+ * for, if any, in that order. Null when none is left.
+ *
+ * @param {Object}   args    Store API arguments.
+ * @param {number[]} ordered Products in order.
+ * @return {Object|null} Store API arguments.
+ */
+export const orderByIds = ( args, ordered ) => {
+	const keep = Array.isArray( args.include )
+		? new Set( args.include.map( Number ) )
+		: null;
+	const list = ordered
+		.map( Number )
+		.filter( ( id ) => id > 0 && ( ! keep || keep.has( id ) ) );
+	if ( ! list.length ) {
+		return null;
+	}
+	const { order, ...rest } = args;
+	return { ...rest, include: list, orderby: 'include' };
+};
+
+/**
+ * Whether the preview puts featured products first, as the page does: not
+ * for sources with their own order, featured products only, or a featured
+ * filter.
+ *
+ * @param {Object} attributes Block attributes.
+ * @param {Object} args       Store API arguments.
+ * @return {boolean} Whether featured products come first.
+ */
+export const showsFeaturedFirst = ( attributes, args ) => {
+	const options = parseProductQueryOptions( attributes );
+	return (
+		options.featuredFirst &&
+		Boolean( args ) &&
+		! OWN_ORDER_SOURCES.includes( previewSource( options ) ) &&
+		args.featured === undefined
+	);
 };
 
 export default getProductQueryArgs;

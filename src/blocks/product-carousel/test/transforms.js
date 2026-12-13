@@ -123,7 +123,17 @@ describe( 'Product Carousel transforms', () => {
 			fromProductCollection( {
 				query: { orderBy: 'price', order: 'asc' },
 			} )
-		).toEqual( { productSource: 'latest' } );
+		).toEqual( {
+			productSource: 'latest',
+			orderBy: 'price',
+			order: 'asc',
+		} );
+		expect(
+			fromProductCollection( {
+				collection: 'woocommerce/product-collection/by-category',
+				query: { orderBy: 'sales', taxQuery: { product_cat: [ 3 ] } },
+			} )
+		).toMatchObject( { orderBy: 'popularity', order: 'desc' } );
 	} );
 
 	it( 'maps the older grid blocks with their count, order, terms and parts', () => {
@@ -166,7 +176,10 @@ describe( 'Product Carousel transforms', () => {
 			orderby: 'price_desc',
 		} );
 		expect( onSale.productCategories ).toBeUndefined();
-		expect( onSale.orderBy ).toBeUndefined();
+		expect( [ onSale.orderBy, onSale.order ] ).toEqual( [
+			'price',
+			'desc',
+		] );
 	} );
 
 	it( 'maps a Post Carousel of products with its carousel settings', () => {
@@ -187,6 +200,8 @@ describe( 'Product Carousel transforms', () => {
 			productSource: 'category',
 			productsPerPage: all( 9 ),
 			productCategories: [ 5 ],
+			orderBy: 'menu_order',
+			order: 'asc',
 		} );
 		expect(
 			fromPostCarousel( { postType: 'product', includePosts: '8, 3,x' } )

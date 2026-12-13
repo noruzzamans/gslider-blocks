@@ -28,7 +28,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 710,
+  "totalAttributes": 712,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -139,7 +139,16 @@
     "orderBy": [
       "date",
       "title",
-      "rand"
+      "rand",
+      "price",
+      "popularity",
+      "rating",
+      "comment_count",
+      "modified",
+      "slug",
+      "menu_order",
+      "id",
+      "meta_value_num"
     ],
     "paginationDotsSwitcher": [
       "normal",
@@ -323,6 +332,14 @@
     "orderBy": {
       "type": "string",
       "default": "date"
+    },
+    "orderMetaKey": {
+      "type": "string",
+      "default": ""
+    },
+    "featuredFirst": {
+      "type": "boolean",
+      "default": false
     },
     "order": {
       "type": "string",

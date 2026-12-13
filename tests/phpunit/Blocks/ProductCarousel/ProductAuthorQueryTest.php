@@ -5,6 +5,7 @@
  * Verifies that:
  * 1. The core REST route of products gets `author` and `author_exclude`, unless it has them.
  * 2. They narrow the query to, or away from, the products of the users given, and do nothing when products support authors.
+ * 3. The number of reviews order breaks ties by product ID, as on the page.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
  */
@@ -50,6 +51,9 @@ if ( ! function_exists( 'wp_parse_id_list' ) ) {
 require_once dirname( __DIR__, 2 ) . '/bootstrap.php';
 require_once ABSPATH . 'includes/Interfaces/Registrable.php';
 require_once ABSPATH . 'includes/Traits/SingletonTrait.php';
+require_once ABSPATH . 'includes/Utils/Helper.php';
+require_once ABSPATH . 'includes/Query/PostQueryBuilder.php';
+require_once ABSPATH . 'includes/Query/ProductQueryBuilder.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductAuthorQuery.php';
 
 use GSlider\Blocks\ProductCarousel\ProductAuthorQuery;
@@ -119,6 +123,7 @@ class ProductAuthorQueryTest {
 	public function run_all_tests(): void {
 		$this->test_params();
 		$this->test_query();
+		$this->test_reviews_order();
 		fwrite( STDOUT, "\nAll ProductAuthorQuery tests passed.\n" );
 	}
 
@@ -153,6 +158,17 @@ class ProductAuthorQueryTest {
 		$GLOBALS['gslider_test_supports']['product']['author'] = true;
 		$this->assert_same( $base, $filter->apply_params( $base, $this->request( array( 'author' => array( 2 ) ) ) ), 'With author support WordPress handles it' );
 		unset( $GLOBALS['gslider_test_supports'] );
+	}
+
+	/**
+	 * Test 3: the number of reviews order.
+	 *
+	 * @return void
+	 */
+	public function test_reviews_order(): void {
+		$filter = ProductAuthorQuery::getInstance();
+		$this->assert_same( array( 'comment_count' => 'ASC', 'ID' => 'ASC' ), $filter->apply_reviews_order( array( 'orderby' => 'comment_count', 'order' => 'ASC' ) )['orderby'], 'Ties of the reviews order go by product ID' );
+		$this->assert_same( array( 'orderby' => 'date' ), $filter->apply_reviews_order( array( 'orderby' => 'date' ) ), 'Other orders are left alone' );
 	}
 }
 
