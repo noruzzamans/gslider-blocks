@@ -40,6 +40,31 @@ export const fitColumns = ( columns, gap, containerWidth, minCardWidth ) => {
 };
 
 /**
+ * Keep a breakpoint's step within the whole slides it shows, so a press never
+ * skips a slide after the columns were fitted to a narrow container. A
+ * breakpoint without a step is returned as it is.
+ *
+ * @param {Object} breakpoint Swiper breakpoint settings.
+ * @return {Object} The breakpoint, its `slidesPerGroup` capped.
+ */
+export const fitGroup = ( breakpoint ) => {
+	if ( ! breakpoint || typeof breakpoint.slidesPerGroup !== 'number' ) {
+		return breakpoint;
+	}
+	const whole = Math.max(
+		1,
+		Math.floor( parseFloat( breakpoint.slidesPerView ) || 1 )
+	);
+	return {
+		...breakpoint,
+		slidesPerGroup: Math.max(
+			1,
+			Math.min( breakpoint.slidesPerGroup, whole )
+		),
+	};
+};
+
+/**
  * Fit the column count of every breakpoint from `fromBreakpoint` up.
  *
  * @param {Object} breakpoints    Swiper breakpoints keyed by min-width.
@@ -58,7 +83,7 @@ export const fitBreakpoints = (
 		Object.entries( breakpoints || {} ).map( ( [ key, breakpoint ] ) => [
 			key,
 			Number( key ) >= fromBreakpoint
-				? {
+				? fitGroup( {
 						...breakpoint,
 						slidesPerView: fitColumns(
 							breakpoint.slidesPerView,
@@ -66,7 +91,7 @@ export const fitBreakpoints = (
 							containerWidth,
 							minCardWidth
 						),
-				  }
+				  } )
 				: breakpoint,
 		] )
 	);
@@ -82,12 +107,13 @@ export const fitBreakpoints = (
  * @param {Object}  settings                Swiper settings.
  * @param {boolean} settings.centeredSlides Whether slides are centred.
  * @param {string}  settings.effect         Transition effect.
+ * @param {number}  settings.slidesPerGroup Slides one step moves.
  * @return {boolean} True when loop can be left on.
  */
 export const canLoop = (
 	columns,
 	slideCount,
-	{ centeredSlides, effect } = {}
+	{ centeredSlides, effect, slidesPerGroup } = {}
 ) => {
 	const count = parseFloat( columns );
 	if ( Number.isNaN( count ) ) {
@@ -97,7 +123,8 @@ export const canLoop = (
 	if ( centeredSlides && shown % 2 === 0 ) {
 		shown += 1;
 	}
-	return slideCount >= shown + ( effect === 'cards' ? 2 : 1 );
+	const spare = Math.max( effect === 'cards' ? 2 : 1, slidesPerGroup || 1 );
+	return slideCount >= shown + spare;
 };
 
 /**
@@ -115,11 +142,10 @@ export const fitLoop = ( breakpoints, settings, slideCount ) => {
 	}
 	return Object.fromEntries(
 		Object.entries( breakpoints || {} ).map( ( [ key, breakpoint ] ) => {
-			const loop = canLoop(
-				breakpoint.slidesPerView,
-				slideCount,
-				settings
-			);
+			const loop = canLoop( breakpoint.slidesPerView, slideCount, {
+				...settings,
+				slidesPerGroup: breakpoint.slidesPerGroup,
+			} );
 			return [ key, { ...breakpoint, loop, rewind: ! loop } ];
 		} )
 	);

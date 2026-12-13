@@ -99,6 +99,7 @@ class SwiperSettingsBuilderTest {
 		$this->test_build_mobile_only_turns_off_desktop();
 		$this->test_slides_per_view_rounding();
 		$this->test_build_centered_slides_and_free_mode();
+		$this->test_slides_per_step();
 		fwrite( STDOUT, "\nAll SwiperSettingsBuilder unit tests passed successfully!\n" );
 	}
 
@@ -278,6 +279,42 @@ class SwiperSettingsBuilderTest {
 			$this->context()
 		);
 		$this->assert_same( false, isset( $off['centeredSlides'] ) || isset( $off['freeMode'] ), 'Both stay out of the settings when off' );
+	}
+
+	/**
+	 * Slides per step: Swiper's slidesPerGroup per breakpoint, only when set.
+	 *
+	 * @return void
+	 */
+	public function test_slides_per_step(): void {
+		$groups = static function ( array $settings ): array {
+			return array_map(
+				static function ( $breakpoint ) {
+					return $breakpoint['slidesPerGroup'] ?? null;
+				},
+				$settings['breakpoints']
+			);
+		};
+
+		$this->assert_same( array( 0 => null, 768 => null, 1025 => null ), $groups( SwiperSettingsBuilder::build( array(), $this->context() ) ), 'No step by default: the settings stay as they were' );
+		$this->assert_same( array( 0 => null, 768 => null, 1025 => null ), $groups( SwiperSettingsBuilder::build( array( 'slidesPerStep' => array( 'Desktop' => 1, 'Tablet' => '1', 'Mobile' => 1 ) ), $this->context() ) ), 'One slide on every device adds nothing either' );
+
+		$four = array(
+			'carouselPerColumn' => array( 'Desktop' => 4, 'Tablet' => 2, 'Mobile' => 1.25 ),
+			'slidesPerStep'     => array( 'Desktop' => 0, 'Tablet' => 0, 'Mobile' => 0 ),
+		);
+		$this->assert_same( array( 0 => 1, 768 => 2, 1025 => 4 ), $groups( SwiperSettingsBuilder::build( $four, $this->context() ) ), 'A full page moves every whole slide in view: four with four columns' );
+
+		$numbers = array(
+			'carouselPerColumn' => array( 'Desktop' => 3, 'Tablet' => 2, 'Mobile' => 1 ),
+			'slidesPerStep'     => array( 'Desktop' => 2, 'Tablet' => 5, 'Mobile' => 'x' ),
+		);
+		$this->assert_same( array( 0 => 1, 768 => 2, 1025 => 2 ), $groups( SwiperSettingsBuilder::build( $numbers, $this->context() ) ), 'A number moves that many, never more than in view; a malformed value moves one' );
+
+		$this->assert_same( array( 0 => null, 768 => null, 1025 => null ), $groups( SwiperSettingsBuilder::build( $numbers + array( 'centeredSlides' => true ), $this->context() ) ), 'A centred carousel moves one slide' );
+		$this->assert_same( 3, SwiperSettingsBuilder::slides_per_group( 0, 3.6 ), 'A full page of 3.6 columns is 3' );
+		$this->assert_same( 1, SwiperSettingsBuilder::slides_per_group( -2, 3 ), 'A group is never below one' );
+		$this->assert_same( null, SwiperSettingsBuilder::steps( 'page' ), 'A value that is not a map moves one slide' );
 	}
 }
 

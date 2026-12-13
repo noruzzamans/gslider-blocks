@@ -994,6 +994,7 @@ class PostCarouselRendererTest {
 		$this->test_overlay_grid_page_shapes();
 		$this->test_thumb_strip();
 		$this->test_vertical_direction();
+		$this->test_slides_per_step();
 
 		echo "\nAll PostCarouselRenderer unit tests passed successfully!\n";
 	}
@@ -2813,6 +2814,25 @@ class PostCarouselRendererTest {
 		$this->reset_state();
 		$html = PostCarouselRenderer::render( $vertical + array( 'enableSpotlight' => true ) );
 		$this->assert_true( ! isset( $read_settings( $html )['direction'] ) && false === strpos( $html, 'is-direction-vertical' ), 'A spotlight carousel stays horizontal' );
+	}
+
+	/**
+	 * Slides per step: a Post Carousel at the default renders exactly as
+	 * before (no slidesPerGroup anywhere), and a step reaches Swiper.
+	 *
+	 * @return void
+	 */
+	public function test_slides_per_step(): void {
+		$this->reset_state();
+		$html = PostCarouselRenderer::render( array() );
+		$this->assert_true( false === strpos( $html, 'slidesPerGroup' ), 'A Post Carousel at the default prints no step' );
+		$this->reset_state();
+		$this->assert_same( $html, PostCarouselRenderer::render( array( 'slidesPerStep' => array( 'Desktop' => 1, 'Tablet' => 1, 'Mobile' => 1 ) ) ), 'A step of one on every device renders the same block' );
+
+		$this->reset_state();
+		preg_match( '/data-swiper-settings="([^"]+)"/', PostCarouselRenderer::render( array( 'slidesPerStep' => array( 'Desktop' => 0, 'Tablet' => 2, 'Mobile' => 1 ) ) ), $match );
+		$settings = json_decode( html_entity_decode( $match[1] ?? '', ENT_QUOTES, 'UTF-8' ), true );
+		$this->assert_same( array( 1, 2, 3 ), array( $settings['breakpoints'][0]['slidesPerGroup'] ?? null, $settings['breakpoints'][768]['slidesPerGroup'] ?? null, $settings['breakpoints'][1025]['slidesPerGroup'] ?? null ), 'A full page on desktops moves the three columns; tablets move two' );
 	}
 }
 

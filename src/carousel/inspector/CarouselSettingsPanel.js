@@ -26,6 +26,11 @@ const COLUMN_FIT_NOTE = __(
  * Shown when Fade is selected but the settings do not allow it, in which
  * case the carousel slides instead (see carouselEffect.js).
  */
+const STEP_NOTE = __(
+	'Slides one arrow press or swipe moves. 0 moves a full page; a step never goes past the slides in view, and centred or spotlight carousels move one slide.',
+	'gslider-blocks'
+);
+
 const FADE_NOTE = __(
 	'Fade, Cube, Flip and Cards show one post at a time. They need the Standard Carousel mode, one column on every device and Highlight Center Slide turned off; until then the carousel slides.',
 	'gslider-blocks'
@@ -101,6 +106,7 @@ const CarouselSettingsPanel = ( {
 		carouselMode,
 		carouselPerColumn,
 		carouselPerColumnGap,
+		slidesPerStep,
 		speed,
 		autoplay,
 		autoplayDelay,
@@ -159,6 +165,27 @@ const CarouselSettingsPanel = ( {
 						setAttributes( { carouselEffect: value } )
 					}
 				/>
+			) }
+
+			{ activeMode !== 'marquee' && ! isGridLayout && (
+				<>
+					<ResponsiveRangeControl
+						min={ 0 }
+						max={ 12 }
+						label={ __( 'Slides per Step', 'gslider-blocks' ) }
+						rangeValue={ slidesPerStep }
+						onChangeValue={ ( value ) =>
+							setAttributes( { slidesPerStep: value } )
+						}
+						deviceType={ deviceType }
+						step={ 1 }
+						resetFallbackValue={ '1' }
+						isRangeUnit={ false }
+					/>
+					<p className="components-base-control__help">
+						{ STEP_NOTE }
+					</p>
+				</>
 			) }
 
 			{ activeMode !== 'marquee' &&

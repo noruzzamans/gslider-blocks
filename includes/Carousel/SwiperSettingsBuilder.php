@@ -254,6 +254,16 @@ if ( ! class_exists( SwiperSettingsBuilder::class, false ) ) {
                 $swiper_config['fadeEffect'] = array( 'crossFade' => true );
             }
 
+            // Slides per step: only when set, so carousels at the default keep their settings.
+            if ( ! $is_spotlight && empty( $swiper_config['centeredSlides'] ) ) {
+                $steps = self::steps( $attributes['slidesPerStep'] ?? null );
+                if ( $steps ) {
+                    foreach ( array( 0 => 'Mobile', 768 => 'Tablet', 1025 => 'Desktop' ) as $breakpoint => $device ) {
+                        $swiper_config['breakpoints'][ $breakpoint ]['slidesPerGroup'] = self::slides_per_group( $steps[ $device ], $swiper_config['breakpoints'][ $breakpoint ]['slidesPerView'] );
+                    }
+                }
+            }
+
             if ( 'mobile-only' === $carousel_mode ) {
                 $swiper_config['breakpoints'][1025] = array(
                     'enabled'       => false,
@@ -262,6 +272,41 @@ if ( ! class_exists( SwiperSettingsBuilder::class, false ) ) {
             }
 
             return $swiper_config;
+        }
+
+        /**
+         * The slides each arrow press moves on each device, from the
+         * `slidesPerStep` attribute: a whole number, or 0 for a full page. A
+         * missing or malformed value counts as one slide.
+         *
+         * @since 1.2.4
+         *
+         * @param mixed $value Stored `slidesPerStep`.
+         * @return array<string, int>|null Steps per device, or null while every device moves one slide.
+         */
+        public static function steps( $value ): ?array {
+            $steps = array();
+            foreach ( array( 'Desktop', 'Tablet', 'Mobile' ) as $device ) {
+                $step             = is_array( $value ) && isset( $value[ $device ] ) && is_numeric( $value[ $device ] ) ? (int) $value[ $device ] : 1;
+                $steps[ $device ] = $step < 0 ? 1 : $step;
+            }
+            return array( 1, 1, 1 ) === array_values( $steps ) ? null : $steps;
+        }
+
+        /**
+         * Swiper's `slidesPerGroup` for one breakpoint: the step, never more
+         * than the whole slides in view, so no slide is skipped; a full page
+         * (0) is every whole slide in view.
+         *
+         * @since 1.2.4
+         *
+         * @param int       $step     Step from steps().
+         * @param int|float $per_view slidesPerView of the breakpoint.
+         * @return int Slides per group, at least one.
+         */
+        public static function slides_per_group( int $step, $per_view ): int {
+            $whole = max( 1, (int) floor( (float) $per_view ) );
+            return 0 === $step ? $whole : max( 1, min( $step, $whole ) );
         }
     }
 }

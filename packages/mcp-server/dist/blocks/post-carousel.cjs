@@ -659,6 +659,15 @@ var carouselAttributes = {
       Mobile: 10
     }
   },
+  /* Slides one arrow press moves per device; 0 moves a full page. */
+  slidesPerStep: {
+    type: "object",
+    default: {
+      Desktop: 1,
+      Tablet: 1,
+      Mobile: 1
+    }
+  },
   speed: {
     type: "object",
     default: {

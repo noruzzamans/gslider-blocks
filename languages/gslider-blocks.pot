@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T19:08:08+00:00\n"
+"POT-Creation-Date: 2026-12-13T19:09:26+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -90,7 +90,7 @@ msgstr ""
 #: includes/Admin/DashboardController.php:534
 #: includes/Blocks/PostCarousel/PostCarouselRenderer.php:197
 #: admin/src/tabs/BlocksTab.js:75
-#: src/blocks/post-carousel/edit.js:1313
+#: src/blocks/post-carousel/edit.js:1333
 msgid "Post Carousel"
 msgstr ""
 
@@ -232,7 +232,7 @@ msgstr ""
 #. translators: %d: number of categories not shown.
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:214
 #: includes/Blocks/ProductCarousel/ProductCardBuilder.php:954
-#: src/blocks/post-carousel/edit.js:1493
+#: src/blocks/post-carousel/edit.js:1513
 #: src/blocks/product-carousel/components/ProductCard.js:384
 msgid "%d more category"
 msgid_plural "%d more categories"
@@ -243,7 +243,7 @@ msgstr[1] ""
 #. translators: %d: number of tags not shown.
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:232
 #: includes/Blocks/ProductCarousel/ProductCardBuilder.php:956
-#: src/blocks/post-carousel/edit.js:1531
+#: src/blocks/post-carousel/edit.js:1551
 #: src/blocks/product-carousel/components/ProductCard.js:400
 msgid "%d more tag"
 msgid_plural "%d more tags"
@@ -259,7 +259,7 @@ msgstr ""
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:522
 #: includes/Blocks/PostCarousel/NewsroomBuilder.php:48
 #: src/blocks/post-carousel/components/NewsroomQueue.js:27
-#: src/blocks/post-carousel/edit.js:2040
+#: src/blocks/post-carousel/edit.js:2060
 msgid "%d min read"
 msgid_plural "%d min read"
 msgstr[0] ""
@@ -289,10 +289,10 @@ msgstr[1] ""
 #: src/blocks/logo-carousel/edit.js:860
 #: src/blocks/logo-carousel/edit.js:932
 #: src/blocks/logo-carousel/edit.js:962
-#: src/blocks/post-carousel/edit.js:2464
-#: src/blocks/post-carousel/edit.js:2494
-#: src/blocks/post-carousel/edit.js:2593
-#: src/blocks/post-carousel/edit.js:2623
+#: src/blocks/post-carousel/edit.js:2484
+#: src/blocks/post-carousel/edit.js:2514
+#: src/blocks/post-carousel/edit.js:2613
+#: src/blocks/post-carousel/edit.js:2643
 #: src/blocks/testimonial/edit.js:1152
 #: src/blocks/testimonial/edit.js:1180
 #: src/blocks/testimonial/edit.js:1253
@@ -317,10 +317,10 @@ msgstr ""
 #: src/blocks/logo-carousel/edit.js:887
 #: src/blocks/logo-carousel/edit.js:942
 #: src/blocks/logo-carousel/edit.js:982
-#: src/blocks/post-carousel/edit.js:2474
-#: src/blocks/post-carousel/edit.js:2511
-#: src/blocks/post-carousel/edit.js:2603
-#: src/blocks/post-carousel/edit.js:2640
+#: src/blocks/post-carousel/edit.js:2494
+#: src/blocks/post-carousel/edit.js:2531
+#: src/blocks/post-carousel/edit.js:2623
+#: src/blocks/post-carousel/edit.js:2660
 #: src/blocks/testimonial/edit.js:1161
 #: src/blocks/testimonial/edit.js:1207
 #: src/blocks/testimonial/edit.js:1262
@@ -331,23 +331,23 @@ msgstr ""
 #: includes/Blocks/PostCarousel/NavigationBuilder.php:95
 #: src/blocks/base/edit.js:908
 #: src/blocks/logo-carousel/edit.js:1008
-#: src/blocks/post-carousel/edit.js:2660
+#: src/blocks/post-carousel/edit.js:2680
 msgid "Carousel pagination"
 msgstr ""
 
 #: includes/Blocks/PostCarousel/NavigationBuilder.php:108
-#: src/blocks/post-carousel/edit.js:1327
+#: src/blocks/post-carousel/edit.js:1347
 msgid "Pause carousel"
 msgstr ""
 
 #: includes/Blocks/PostCarousel/NavigationBuilder.php:109
-#: src/blocks/post-carousel/edit.js:1323
+#: src/blocks/post-carousel/edit.js:1343
 msgid "Play carousel"
 msgstr ""
 
 #: includes/Blocks/PostCarousel/NewsroomBuilder.php:65
 #: src/blocks/post-carousel/components/NewsroomQueue.js:64
-#: src/blocks/post-carousel/edit.js:1407
+#: src/blocks/post-carousel/edit.js:1427
 msgid "(Untitled)"
 msgstr ""
 
@@ -362,12 +362,12 @@ msgid "Story Playlist"
 msgstr ""
 
 #: includes/Blocks/PostCarousel/PostCarouselRenderer.php:196
-#: src/blocks/post-carousel/edit.js:1312
+#: src/blocks/post-carousel/edit.js:1332
 msgid "Featured Story"
 msgstr ""
 
 #: includes/Blocks/PostCarousel/PostCarouselRenderer.php:600
-#: src/blocks/post-carousel/edit.js:2183
+#: src/blocks/post-carousel/edit.js:2203
 msgid "Read More"
 msgstr ""
 
@@ -1371,8 +1371,8 @@ msgstr ""
 #: src/blocks/image-slider/inspector.js:860
 #: src/blocks/logo-carousel/inspector.js:860
 #: src/blocks/testimonial/inspector.js:1523
-#: src/carousel/inspector/CarouselSettingsPanel.js:292
-#: src/carousel/inspector/CarouselSettingsPanel.js:402
+#: src/carousel/inspector/CarouselSettingsPanel.js:319
+#: src/carousel/inspector/CarouselSettingsPanel.js:429
 msgid "Infinite Loop"
 msgstr ""
 
@@ -1382,8 +1382,8 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:867
 #: src/blocks/news-ticker/inspector.js:306
 #: src/blocks/testimonial/inspector.js:1530
-#: src/carousel/inspector/CarouselSettingsPanel.js:299
-#: src/carousel/inspector/CarouselSettingsPanel.js:409
+#: src/carousel/inspector/CarouselSettingsPanel.js:326
+#: src/carousel/inspector/CarouselSettingsPanel.js:436
 msgid "Touch Swipe Control"
 msgstr ""
 
@@ -1393,8 +1393,8 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:874
 #: src/blocks/news-ticker/inspector.js:255
 #: src/blocks/testimonial/inspector.js:1537
-#: src/carousel/inspector/CarouselSettingsPanel.js:214
-#: src/carousel/inspector/CarouselSettingsPanel.js:487
+#: src/carousel/inspector/CarouselSettingsPanel.js:241
+#: src/carousel/inspector/CarouselSettingsPanel.js:514
 msgid "Pause on Hover"
 msgstr ""
 
@@ -1403,7 +1403,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector.js:881
 #: src/blocks/logo-carousel/inspector.js:881
 #: src/blocks/testimonial/inspector.js:1544
-#: src/carousel/inspector/CarouselSettingsPanel.js:497
+#: src/carousel/inspector/CarouselSettingsPanel.js:524
 msgid "Stop Autoplay at Last Slide"
 msgstr ""
 
@@ -1412,7 +1412,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector.js:895
 #: src/blocks/logo-carousel/inspector.js:895
 #: src/blocks/testimonial/inspector.js:1558
-#: src/carousel/inspector/CarouselSettingsPanel.js:513
+#: src/carousel/inspector/CarouselSettingsPanel.js:540
 msgid "Reverse Autoplay Direction"
 msgstr ""
 
@@ -1421,7 +1421,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector.js:908
 #: src/blocks/logo-carousel/inspector.js:908
 #: src/blocks/testimonial/inspector.js:1571
-#: src/carousel/inspector/CarouselSettingsPanel.js:416
+#: src/carousel/inspector/CarouselSettingsPanel.js:443
 msgid "Mousewheel Navigation"
 msgstr ""
 
@@ -1430,7 +1430,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector.js:915
 #: src/blocks/logo-carousel/inspector.js:915
 #: src/blocks/testimonial/inspector.js:1578
-#: src/carousel/inspector/CarouselSettingsPanel.js:426
+#: src/carousel/inspector/CarouselSettingsPanel.js:453
 msgid "Keyboard Navigation"
 msgstr ""
 
@@ -1448,7 +1448,7 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:922
 #: src/blocks/news-ticker/inspector.js:230
 #: src/blocks/testimonial/inspector.js:1585
-#: src/carousel/inspector/CarouselSettingsPanel.js:462
+#: src/carousel/inspector/CarouselSettingsPanel.js:489
 msgid "Autoplay"
 msgstr ""
 
@@ -1457,7 +1457,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector.js:932
 #: src/blocks/logo-carousel/inspector.js:932
 #: src/blocks/testimonial/inspector.js:1595
-#: src/carousel/inspector/CarouselSettingsPanel.js:473
+#: src/carousel/inspector/CarouselSettingsPanel.js:500
 msgid "Autoplay Delay (ms)"
 msgstr ""
 
@@ -1467,7 +1467,7 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:947
 #: src/blocks/news-ticker/inspector.js:279
 #: src/blocks/testimonial/inspector.js:1610
-#: src/carousel/inspector/CarouselSettingsPanel.js:605
+#: src/carousel/inspector/CarouselSettingsPanel.js:632
 msgid "Transition Speed (ms)"
 msgstr ""
 
@@ -1476,7 +1476,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector.js:829
 #: src/blocks/logo-carousel/inspector.js:829
 #: src/blocks/testimonial/inspector.js:1624
-#: src/carousel/inspector/CarouselSettingsPanel.js:136
+#: src/carousel/inspector/CarouselSettingsPanel.js:142
 msgid "Carousel Settings"
 msgstr ""
 
@@ -1485,8 +1485,8 @@ msgstr ""
 #: src/blocks/image-slider/inspector.js:836
 #: src/blocks/logo-carousel/inspector.js:836
 #: src/blocks/testimonial/inspector.js:1633
-#: src/carousel/inspector/CarouselSettingsPanel.js:177
-#: src/carousel/inspector/CarouselSettingsPanel.js:365
+#: src/carousel/inspector/CarouselSettingsPanel.js:204
+#: src/carousel/inspector/CarouselSettingsPanel.js:392
 msgid "Number of Columns"
 msgstr ""
 
@@ -1495,8 +1495,8 @@ msgstr ""
 #: src/blocks/image-slider/inspector.js:849
 #: src/blocks/logo-carousel/inspector.js:849
 #: src/blocks/testimonial/inspector.js:1648
-#: src/carousel/inspector/CarouselSettingsPanel.js:193
-#: src/carousel/inspector/CarouselSettingsPanel.js:391
+#: src/carousel/inspector/CarouselSettingsPanel.js:220
+#: src/carousel/inspector/CarouselSettingsPanel.js:418
 msgid "Column Gap (px)"
 msgstr ""
 
@@ -2632,7 +2632,7 @@ msgid "Continuous Marquee Mode"
 msgstr ""
 
 #: src/blocks/flexi-content/inspector.js:1037
-#: src/carousel/inspector/CarouselSettingsPanel.js:204
+#: src/carousel/inspector/CarouselSettingsPanel.js:231
 msgid "Marquee Speed (ms)"
 msgstr ""
 
@@ -3207,7 +3207,7 @@ msgid "Ticker Style"
 msgstr ""
 
 #: src/blocks/news-ticker/inspector.js:184
-#: src/carousel/inspector/CarouselSettingsPanel.js:155
+#: src/carousel/inspector/CarouselSettingsPanel.js:161
 msgid "Transition Effect"
 msgstr ""
 
@@ -3225,8 +3225,8 @@ msgid "Delay (ms)"
 msgstr ""
 
 #: src/blocks/news-ticker/inspector.js:262
-#: src/carousel/inspector/CarouselSettingsPanel.js:221
-#: src/carousel/inspector/CarouselSettingsPanel.js:525
+#: src/carousel/inspector/CarouselSettingsPanel.js:248
+#: src/carousel/inspector/CarouselSettingsPanel.js:552
 msgid "Play/Pause Button"
 msgstr ""
 
@@ -3252,31 +3252,31 @@ msgstr ""
 msgid "Buttons"
 msgstr ""
 
-#: src/blocks/post-carousel/edit.js:1235
+#: src/blocks/post-carousel/edit.js:1255
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:446
 #: src/blocks/product-carousel/inspector/PresetPanel.js:65
 msgid "Card Preset"
 msgstr ""
 
-#: src/blocks/post-carousel/edit.js:1246
+#: src/blocks/post-carousel/edit.js:1266
 msgid "Decrease Posts Count"
 msgstr ""
 
 #. translators: %d: number of posts per page
-#: src/blocks/post-carousel/edit.js:1258
+#: src/blocks/post-carousel/edit.js:1278
 msgid "Posts count: %d"
 msgstr ""
 
-#: src/blocks/post-carousel/edit.js:1261
+#: src/blocks/post-carousel/edit.js:1281
 msgid "Posts per page"
 msgstr ""
 
-#: src/blocks/post-carousel/edit.js:1267
+#: src/blocks/post-carousel/edit.js:1287
 msgid "Increase Posts Count"
 msgstr ""
 
 #. translators: %d: Number of comments.
-#: src/blocks/post-carousel/edit.js:2072
+#: src/blocks/post-carousel/edit.js:2092
 msgid "%d comment"
 msgid_plural "%d comments"
 msgstr[0] ""
@@ -3917,7 +3917,7 @@ msgstr ""
 
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:24
 #: src/blocks/testimonial/inspector.js:4555
-#: src/carousel/inspector/CarouselSettingsPanel.js:73
+#: src/carousel/inspector/CarouselSettingsPanel.js:78
 #: src/components/responsive-spacing-control/index.js:240
 #: src/constants/index.js:300
 #: src/constants/shapeDividers.js:20
@@ -3926,7 +3926,7 @@ msgstr ""
 
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:25
 #: src/blocks/testimonial/inspector.js:4584
-#: src/carousel/inspector/CarouselSettingsPanel.js:74
+#: src/carousel/inspector/CarouselSettingsPanel.js:79
 #: src/components/responsive-spacing-control/index.js:266
 #: src/constants/index.js:301
 #: src/constants/shapeDividers.js:21
@@ -5792,98 +5792,106 @@ msgid "On tablets and desktops a narrow container shows fewer columns, so cards 
 msgstr ""
 
 #: src/carousel/inspector/CarouselSettingsPanel.js:29
+msgid "Slides one arrow press or swipe moves. 0 moves a full page; a step never goes past the slides in view, and centred or spotlight carousels move one slide."
+msgstr ""
+
+#: src/carousel/inspector/CarouselSettingsPanel.js:34
 msgid "Fade, Cube, Flip and Cards show one post at a time. They need the Standard Carousel mode, one column on every device and Highlight Center Slide turned off; until then the carousel slides."
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:35
+#: src/carousel/inspector/CarouselSettingsPanel.js:40
 msgid "Vertical needs Highlight Center Slide turned off and the Slide or Fade effect. The Newsroom Stage keeps its own layout. Until then the carousel slides sideways."
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:41
+#: src/carousel/inspector/CarouselSettingsPanel.js:46
 msgid "Leave it empty to fit the tallest card. A smaller height shrinks the images, never the text."
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:47
+#: src/carousel/inspector/CarouselSettingsPanel.js:52
 msgid "Overlay Grid shows one page of up to five posts per slide, so the carousel mode and the number of columns do not apply."
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:52
+#: src/carousel/inspector/CarouselSettingsPanel.js:57
 msgid "Lets visitors stop the movement with the keyboard, mouse or touch. Keep it on: a carousel that moves on its own needs a way to pause it."
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:58
+#: src/carousel/inspector/CarouselSettingsPanel.js:63
 msgid "Standard Carousel"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:60
+#: src/carousel/inspector/CarouselSettingsPanel.js:65
 msgid "Marquee Ticker (Continuous Smooth Glide)"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:67
+#: src/carousel/inspector/CarouselSettingsPanel.js:72
 msgid "Desktop Grid / Mobile Carousel"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:144
+#: src/carousel/inspector/CarouselSettingsPanel.js:150
 msgid "Carousel Mode"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:234
+#: src/carousel/inspector/CarouselSettingsPanel.js:175
+msgid "Slides per Step"
+msgstr ""
+
+#: src/carousel/inspector/CarouselSettingsPanel.js:261
 msgid "Desktop Grid Columns"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:244
+#: src/carousel/inspector/CarouselSettingsPanel.js:271
 msgid "Desktop Grid Gap (px)"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:259
+#: src/carousel/inspector/CarouselSettingsPanel.js:286
 msgid "Mobile/Tablet Columns"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:278
+#: src/carousel/inspector/CarouselSettingsPanel.js:305
 msgid "Mobile/Tablet Gap (px)"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:313
+#: src/carousel/inspector/CarouselSettingsPanel.js:340
 msgid "Slide Direction"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:336
+#: src/carousel/inspector/CarouselSettingsPanel.js:363
 msgid "Carousel Height (px)"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:361
+#: src/carousel/inspector/CarouselSettingsPanel.js:388
 msgid "Posts in View"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:434
+#: src/carousel/inspector/CarouselSettingsPanel.js:461
 msgid "Center the Active Slide"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:438
+#: src/carousel/inspector/CarouselSettingsPanel.js:465
 msgid "Keeps the active slide in the middle, with part of the slides on each side in view."
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:450
+#: src/carousel/inspector/CarouselSettingsPanel.js:477
 msgid "Free Scroll"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:451
+#: src/carousel/inspector/CarouselSettingsPanel.js:478
 msgid "Swiping glides the slides and stops anywhere, instead of snapping to the next slide."
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:537
+#: src/carousel/inspector/CarouselSettingsPanel.js:564
 msgid "Show Autoplay Progress Line"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:552
+#: src/carousel/inspector/CarouselSettingsPanel.js:579
 msgid "Progress Line Position"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:569
+#: src/carousel/inspector/CarouselSettingsPanel.js:596
 msgid "Progress Line Color"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:584
+#: src/carousel/inspector/CarouselSettingsPanel.js:611
 msgid "Progress Line Height (px)"
 msgstr ""
 
