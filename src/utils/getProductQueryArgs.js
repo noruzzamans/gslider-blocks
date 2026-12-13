@@ -23,6 +23,7 @@ export const PRODUCT_SOURCES = [
 	'taxonomy',
 	'picked',
 	'recently_viewed',
+	'in_cart',
 ];
 
 /** Sources that show products of one product, as ProductQueryBuilder::PRODUCT_SOURCES. */
@@ -267,6 +268,7 @@ export const getProductQueryArgs = (
 			args.order = 'desc';
 			break;
 		case 'recently_viewed':
+		case 'in_cart':
 			// Each visitor's own products fill it on the page; the editor shows the fallback or the latest.
 			return getProductQueryArgs(
 				{

@@ -225,6 +225,7 @@ class ProductQueryBuilderTest {
 			),
 			'picked'          => array( 'includeProducts' => '12,13' ),
 			'recently_viewed' => array( 'relatedFallback' => 'latest' ),
+			'in_cart'         => array( 'relatedFallback' => 'latest' ),
 		);
 		foreach ( ProductQueryBuilder::SOURCES as $source ) {
 			$args = $this->args( array_merge( array( 'productSource' => $source ), $attributes[ $source ] ) );
@@ -233,10 +234,12 @@ class ProductQueryBuilderTest {
 
 		// Recently viewed: the browser fills it; the page renders the fallback source, or no product.
 		$none = ProductQueryBuilder::resolve_product_source( ProductQueryBuilder::parse_query_options( array( 'productSource' => 'recently_viewed' ) ), 0 );
-		$this->assert_same( true, $none['recently_viewed'] && 'picked' === $none['source'] && array() === $none['include_products'], 'Recently viewed without a fallback renders no product' );
+		$this->assert_same( true, 'recently_viewed' === $none['client_source'] && 'picked' === $none['source'] && array() === $none['include_products'], 'Recently viewed without a fallback renders no product' );
 		$this->assert_same( array( 0 ), ProductQueryBuilder::build_query_args( $none )['post__in'] ?? null, 'Its query matches nothing' );
 		$latest = ProductQueryBuilder::resolve_product_source( ProductQueryBuilder::parse_query_options( array( 'productSource' => 'recently_viewed', 'relatedFallback' => 'on_sale' ) ), 0 );
 		$this->assert_same( 'on_sale', $latest['source'], 'Recently viewed renders its fallback source on the page' );
+		$cart = ProductQueryBuilder::resolve_product_source( ProductQueryBuilder::parse_query_options( array( 'productSource' => 'in_cart' ) ), 0 );
+		$this->assert_same( true, 'in_cart' === $cart['client_source'] && array( 0 ) === ( ProductQueryBuilder::build_query_args( $cart )['post__in'] ?? null ), 'In the cart renders no product on the server' );
 	}
 
 	/**

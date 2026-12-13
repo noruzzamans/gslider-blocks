@@ -659,6 +659,11 @@ var carouselAttributes = {
       Mobile: 10
     }
   },
+  /* The carousel follows the height of the slides in view (Swiper's autoHeight). */
+  adaptiveHeight: {
+    type: "boolean",
+    default: false
+  },
   /* Slides one arrow press moves per device; 0 moves a full page. */
   slidesPerStep: {
     type: "object",
@@ -7258,7 +7263,45 @@ var buildPaginationStyles = (attributes2, device, wrapperClass = DEFAULT_WRAPPER
         ${paginationPositionType === "outside" ? outsideBulletsRule : ""}
 
         ${hasPaginationRule}
+
+        ${buildPaginationStyleColors(attributes2)}
 	`;
+};
+var buildPaginationStyleColors = (attributes2) => {
+  const {
+    blockId,
+    paginationType,
+    paginationNormalDotsBgColor,
+    paginationActiveDotsBgColor
+  } = attributes2;
+  const normal = paginationNormalDotsBgColor || "#333333";
+  if (paginationType === "numbers") {
+    return `
+        .${blockId} .swiper-pagination.is-numbers .swiper-pagination-bullet {
+            background-color: transparent;
+            color: ${normal};
+            box-shadow: inset 0 0 0 1px ${normal};
+        }
+
+        .${blockId} .swiper-pagination.is-numbers .swiper-pagination-bullet-active {
+            background-color: ${paginationActiveDotsBgColor || "#1e1e1e"};
+            color: #ffffff;
+            box-shadow: none;
+        }
+		`;
+  }
+  if (paginationType === "scrollbar") {
+    return `
+        .${blockId} .gslider-carousel-scrollbar {
+            background-color: color-mix(in srgb, ${normal} 20%, transparent);
+        }
+
+        .${blockId} .gslider-carousel-scrollbar .swiper-scrollbar-drag {
+            background-color: ${paginationActiveDotsBgColor || normal};
+        }
+		`;
+  }
+  return "";
 };
 
 // ../../src/blocks/post-carousel/classNames.js

@@ -250,6 +250,28 @@ class NavigationBuilderTest {
 			NavigationBuilder::render_pagination( 'outside', 'gslider-xyz', true, 'outside', 'swiper-pagination-product-carousel' ),
 			'render_pagination() prints the pagination class the caller passes in place of the Post Carousel one'
 		);
+
+		$this->assert_same(
+			NavigationBuilder::render_pagination( 'inside', 'gslider-abc', true, 'inside' ),
+			NavigationBuilder::render_pagination( 'inside', 'gslider-abc', true, 'inside', 'swiper-pagination-post-carousel', '' ),
+			'Without a style the pagination is unchanged'
+		);
+		$this->assert_same(
+			'<div class="swiper-pagination swiper-pagination-post-carousel is-numbers" aria-label="Carousel pagination"></div>',
+			NavigationBuilder::render_pagination( 'inside', 'gslider-abc', true, 'inside', 'swiper-pagination-post-carousel', 'numbers' ),
+			'Numbers mark the pagination for their styles'
+		);
+		$this->assert_same(
+			'<div class="swiper-pagination swiper-pagination-post-carousel swiper-pagination-gslider-xyz is-lines" aria-label="Carousel pagination"></div>',
+			NavigationBuilder::render_pagination( 'outside', 'gslider-xyz', true, 'outside', 'swiper-pagination-post-carousel', 'lines' ),
+			'Lines keep the outside scoping'
+		);
+		$this->assert_same(
+			'<div class="swiper-scrollbar gslider-carousel-scrollbar is-outside" data-label="Carousel position" data-value-text="Slide %1$s of %2$s"></div>',
+			NavigationBuilder::render_pagination( 'outside', 'gslider-xyz', true, 'outside', 'swiper-pagination-post-carousel', 'scrollbar' ),
+			'The scrollbar carries the name and value text view.js gives its slider'
+		);
+		$this->assert_same( '', NavigationBuilder::render_pagination( 'inside', 'gslider-abc', false, 'inside', 'swiper-pagination-post-carousel', 'scrollbar' ), 'A scrollbar that is off prints nothing' );
 	}
 }
 

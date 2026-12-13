@@ -31,7 +31,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 976,
+  "totalAttributes": 977,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WP_Query",
@@ -172,7 +172,10 @@
     "paginationType": [
       "bullets",
       "fraction",
-      "progressbar"
+      "progressbar",
+      "numbers",
+      "lines",
+      "scrollbar"
     ],
     "postExcerptAlign": [
       "left",
@@ -640,6 +643,10 @@
         "Tablet": 10,
         "Mobile": 10
       }
+    },
+    "adaptiveHeight": {
+      "type": "boolean",
+      "default": false
     },
     "slidesPerStep": {
       "type": "object",
