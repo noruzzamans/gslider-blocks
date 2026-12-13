@@ -155,45 +155,47 @@ $pagination: ".swiper-pagination-product-carousel";
 	/*
 	 * Sale badge position and shape (wrapper classes from the block settings).
 	 * Positions use logical sides, so they mirror on right-to-left sites.
+	 * The class is doubled so a setting the user picked wins over a preset's
+	 * default badge rule of the same specificity.
 	 */
 	&[class*="has-badge-"] .gslider-product-carousel-image .onsale {
 		position: absolute;
 		margin: 0;
 	}
 
-	&.has-badge-top-left,
-	&.has-badge-top-right,
-	&.has-badge-bottom-left,
-	&.has-badge-bottom-right {
+	&.has-badge-top-left.has-badge-top-left,
+	&.has-badge-top-right.has-badge-top-right,
+	&.has-badge-bottom-left.has-badge-bottom-left,
+	&.has-badge-bottom-right.has-badge-bottom-right {
 
 		.gslider-product-carousel-image .onsale {
 			inset: auto;
 		}
 	}
 
-	&.has-badge-top-left .gslider-product-carousel-image .onsale {
+	&.has-badge-top-left.has-badge-top-left .gslider-product-carousel-image .onsale {
 		top: 8px;
 		inset-inline-start: 8px;
 	}
 
-	&.has-badge-top-right .gslider-product-carousel-image .onsale {
+	&.has-badge-top-right.has-badge-top-right .gslider-product-carousel-image .onsale {
 		top: 8px;
 		inset-inline-end: 8px;
 	}
 
-	&.has-badge-bottom-left .gslider-product-carousel-image .onsale {
+	&.has-badge-bottom-left.has-badge-bottom-left .gslider-product-carousel-image .onsale {
 		bottom: 8px;
 		inset-inline-start: 8px;
 	}
 
-	&.has-badge-bottom-right .gslider-product-carousel-image .onsale {
+	&.has-badge-bottom-right.has-badge-bottom-right .gslider-product-carousel-image .onsale {
 		bottom: 8px;
 		inset-inline-end: 8px;
 	}
 
-	&.has-badge-pill,
-	&.has-badge-square,
-	&.has-badge-ribbon {
+	&.has-badge-pill.has-badge-pill,
+	&.has-badge-square.has-badge-square,
+	&.has-badge-ribbon.has-badge-ribbon {
 
 		.gslider-product-carousel-image .onsale {
 			min-width: 0;
@@ -205,15 +207,15 @@ $pagination: ".swiper-pagination-product-carousel";
 		}
 	}
 
-	&.has-badge-pill .gslider-product-carousel-image .onsale {
+	&.has-badge-pill.has-badge-pill .gslider-product-carousel-image .onsale {
 		border-radius: 999px;
 	}
 
-	&.has-badge-square .gslider-product-carousel-image .onsale {
+	&.has-badge-square.has-badge-square .gslider-product-carousel-image .onsale {
 		border-radius: 0;
 	}
 
-	&.has-badge-circle .gslider-product-carousel-image .onsale {
+	&.has-badge-circle.has-badge-circle .gslider-product-carousel-image .onsale {
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -227,13 +229,13 @@ $pagination: ".swiper-pagination-product-carousel";
 		text-align: center;
 	}
 
-	&.has-badge-ribbon .gslider-product-carousel-image .onsale {
+	&.has-badge-ribbon.has-badge-ribbon .gslider-product-carousel-image .onsale {
 		border-radius: 0;
 		padding-inline-end: 1.4em;
 		clip-path: polygon(0 0, 100% 0, calc(100% - 0.7em) 50%, 100% 100%, 0 100%);
 	}
 
-	[dir="rtl"] &.has-badge-ribbon .gslider-product-carousel-image .onsale {
+	[dir="rtl"] &.has-badge-ribbon.has-badge-ribbon .gslider-product-carousel-image .onsale {
 		clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0.7em 50%);
 	}
 
