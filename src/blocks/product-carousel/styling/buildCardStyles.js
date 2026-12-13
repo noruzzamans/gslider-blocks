@@ -118,6 +118,12 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 			ratio ? `aspect-ratio: ${ ratio }; object-fit: ${ fit };` : ''
 		),
 		rule(
+			`${ wrapper } .gslider-product-carousel-image::after`,
+			attributes.imageColorMode === 'tint'
+				? declare( 'background-color', attributes.imageTintColor )
+				: ''
+		),
+		rule(
 			`${ wrapper } .gslider-product-carousel-image-link`,
 			fit === 'contain'
 				? declare(

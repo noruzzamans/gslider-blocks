@@ -147,7 +147,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             }
 
             $settings = SwiperSettingsBuilder::build( self::swiper_attributes( $attributes ), $context, self::PAGINATION_CLASS );
-            $layout   = array_merge( false !== ( $attributes['equalHeight'] ?? true ) ? array( 'has-equal-height' ) : array(), self::badge_classes( $attributes ) );
+            $layout   = array_merge( false !== ( $attributes['equalHeight'] ?? true ) ? array( 'has-equal-height' ) : array(), self::badge_classes( $attributes ), self::image_classes( $attributes ) );
             $wrapper  = WrapperBuilder::build( $context, $settings, self::WRAPPER_CLASS, array( 'woocommerce', 'is-preset-' . $context['preset_style'] ), $layout );
 
             // The marquee never stops on a product, so it has no arrows or pagination.
@@ -246,6 +246,28 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
         private static function desktop_number( $raw, int $fallback ): int {
             $value = is_array( $raw ) ? ( $raw['Desktop'] ?? null ) : $raw;
             return is_numeric( $value ) ? min( 10, max( 1, (int) $value ) ) : $fallback;
+        }
+
+        /**
+         * Wrapper classes for the image hover effect and colour mode. An empty
+         * or unknown value adds no class, so the image stays as it is.
+         *
+         * @since 1.2.4
+         *
+         * @param array $attributes Block attributes.
+         * @return string[] Classes.
+         */
+        public static function image_classes( array $attributes ): array {
+            $classes = array();
+            $effect  = (string) ( $attributes['imageHoverZoom'] ?? '' );
+            $color   = (string) ( $attributes['imageColorMode'] ?? '' );
+            if ( in_array( $effect, array( 'zoom-in', 'zoom-out', 'fade' ), true ) ) {
+                $classes[] = 'has-image-' . $effect;
+            }
+            if ( in_array( $color, array( 'grayscale', 'grayscale-hover', 'color-hover', 'tint' ), true ) ) {
+                $classes[] = 'has-image-' . $color;
+            }
+            return $classes;
         }
 
         /**

@@ -67,6 +67,25 @@ export const badgeClasses = ( attributes ) =>
 		attributes.dimOutOfStockImage ? 'has-dimmed-out-of-stock' : '',
 	].filter( Boolean );
 
+/**
+ * Wrapper classes for the image hover effect and colour mode, as
+ * ProductCarouselRenderer::image_classes() prints them on the page.
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {string[]} Classes.
+ */
+export const imageClasses = ( attributes ) =>
+	[
+		[ 'zoom-in', 'zoom-out', 'fade' ].includes( attributes.imageHoverZoom )
+			? `has-image-${ attributes.imageHoverZoom }`
+			: '',
+		[ 'grayscale', 'grayscale-hover', 'color-hover', 'tint' ].includes(
+			attributes.imageColorMode
+		)
+			? `has-image-${ attributes.imageColorMode }`
+			: '',
+	].filter( Boolean );
+
 /** Editor-only attributes that must not make useBlockIdGenerator issue a new ID. */
 const BLOCK_ID_EXCLUDE_KEYS = [ 'deviceType' ];
 
@@ -196,6 +215,7 @@ export default function Edit( {
 				? 'has-equal-height'
 				: '',
 			...badgeClasses( attributes ),
+			...imageClasses( attributes ),
 			( globalClass || '' ).trim(),
 		]
 			.filter( Boolean )

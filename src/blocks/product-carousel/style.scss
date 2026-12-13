@@ -651,3 +651,87 @@ $pagination: ".swiper-pagination-product-carousel";
 		transition: none;
 	}
 }
+
+/*
+ * Image hover effect and colour mode (wrapper classes). The image link moves
+ * inside the image box, which clips it, so nothing around the image moves.
+ * Touch screens have no hover: "until hover" modes keep the colour image.
+ */
+#{$wrapper}[class*="has-image-zoom"] .gslider-product-carousel-image,
+#{$wrapper}.has-image-tint .gslider-product-carousel-image {
+	overflow: hidden;
+}
+
+#{$wrapper}.has-image-grayscale .gslider-product-carousel-image-link {
+	filter: grayscale(1);
+}
+
+#{$wrapper}.has-image-tint .gslider-product-carousel-image::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	background-color: rgba(0, 0, 0, 0.3);
+	pointer-events: none;
+}
+
+@mixin image-effects-on($state) {
+
+	#{$wrapper}.has-image-fade .gslider-product-carousel-card#{$state} .gslider-product-carousel-image-link {
+		opacity: 0.75;
+	}
+
+	#{$wrapper}.has-image-grayscale-hover .gslider-product-carousel-card#{$state} .gslider-product-carousel-image-link {
+		filter: none;
+	}
+
+	#{$wrapper}.has-image-color-hover .gslider-product-carousel-card#{$state} .gslider-product-carousel-image-link {
+		filter: grayscale(1);
+	}
+
+	#{$wrapper}.has-image-tint .gslider-product-carousel-card#{$state} .gslider-product-carousel-image::after {
+		opacity: 0;
+	}
+}
+
+@mixin image-zoom-on($state) {
+
+	#{$wrapper}.has-image-zoom-in .gslider-product-carousel-card#{$state} .gslider-product-carousel-image-link {
+		transform: scale(1.08);
+	}
+
+	#{$wrapper}.has-image-zoom-out .gslider-product-carousel-card#{$state} .gslider-product-carousel-image-link {
+		transform: none;
+	}
+}
+
+@media (hover: hover) {
+
+	#{$wrapper}.has-image-grayscale-hover .gslider-product-carousel-image-link {
+		filter: grayscale(1);
+	}
+
+	@include image-effects-on(":hover");
+}
+
+@include image-effects-on(":has(:focus-visible)");
+
+/* Zoom and transitions only for people who do not ask for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+
+	#{$wrapper}[class*="has-image-"] .gslider-product-carousel-image-link,
+	#{$wrapper}.has-image-tint .gslider-product-carousel-image::after {
+		transition: transform 0.4s ease, opacity 0.4s ease, filter 0.4s ease;
+	}
+
+	#{$wrapper}.has-image-zoom-out .gslider-product-carousel-image-link {
+		transform: scale(1.08);
+	}
+
+	@include image-zoom-on(":has(:focus-visible)");
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+
+	@include image-zoom-on(":hover");
+}

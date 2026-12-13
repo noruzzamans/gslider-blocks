@@ -709,6 +709,9 @@ return [
 	'productImageBorderRadiusLink' => true,
 	'productPlaceholderId' => 0,
 	'productPlaceholderUrl' => '',
+	'imageHoverZoom' => 'none',
+	'imageColorMode' => 'normal',
+	'imageTintColor' => 'rgba(0, 0, 0, 0.3)',
 	'imageHoverEffect' => 'none',
 	'equalHeight' => true,
 	'productTextAlign' => [

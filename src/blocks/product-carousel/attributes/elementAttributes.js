@@ -71,6 +71,14 @@ const elementAttributes = {
 	productPlaceholderId: { type: 'number', default: 0 },
 	productPlaceholderUrl: { type: 'string', default: '' },
 
+	/**
+	 * Image hover effect (none, zoom in, zoom out, fade) and colour mode
+	 * (normal, grayscale, grayscale until hover, colour until hover, tint).
+	 */
+	imageHoverZoom: { type: 'string', default: 'none' },
+	imageColorMode: { type: 'string', default: 'normal' },
+	imageTintColor: { type: 'string', default: 'rgba(0, 0, 0, 0.3)' },
+
 	/** The first gallery image on hover and keyboard focus: none, fade, slide, zoom or flip */
 	imageHoverEffect: { type: 'string', default: 'none' },
 

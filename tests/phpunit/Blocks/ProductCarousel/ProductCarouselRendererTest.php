@@ -602,6 +602,10 @@ class ProductCarouselRendererTest {
 		$this->assert_not_contains( 'gslider-product-carousel-price', ProductCarouselRenderer::render( array( 'showProductPrice' => array( 'Desktop' => false, 'Tablet' => false, 'Mobile' => false ) ) ), 'A price hidden on every device is not printed' );
 
 		$this->assert_same( array(), ProductCarouselRenderer::badge_classes( array() ), 'No badge class by default, so the theme\'s badge stays' );
+		$this->assert_same( array(), ProductCarouselRenderer::image_classes( array() ), 'No image effect class by default' );
+		$this->assert_same( array( 'has-image-zoom-out', 'has-image-grayscale-hover' ), ProductCarouselRenderer::image_classes( array( 'imageHoverZoom' => 'zoom-out', 'imageColorMode' => 'grayscale-hover' ) ), 'The hover effect and colour mode become wrapper classes' );
+		$this->assert_same( array(), ProductCarouselRenderer::image_classes( array( 'imageHoverZoom' => 'spin" onload="x', 'imageColorMode' => 'normal' ) ), 'Unknown effects and the normal colour add nothing' );
+		$this->assert_contains( 'has-image-fade has-image-tint', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'imageHoverZoom' => 'fade', 'imageColorMode' => 'tint' ) ) ), 'The wrapper carries the image effect classes' );
 		$this->assert_same( array( 'has-badge-bottom-right', 'has-badge-ribbon' ), ProductCarouselRenderer::badge_classes( array( 'saleBadgePosition' => 'bottom-right', 'saleBadgeShape' => 'ribbon' ) ), 'Position and shape become wrapper classes' );
 		$this->assert_same( array(), ProductCarouselRenderer::badge_classes( array( 'saleBadgePosition' => 'middle" onload="x', 'saleBadgeShape' => 'star' ) ), 'Unknown positions and shapes add nothing' );
 		$this->assert_same( array( 'has-stock-badge-bottom-right', 'has-dimmed-out-of-stock' ), ProductCarouselRenderer::badge_classes( array( 'outOfStockBadgePosition' => 'bottom-right', 'dimOutOfStockImage' => true ) ), 'The out-of-stock badge position and dimmed images become wrapper classes' );
