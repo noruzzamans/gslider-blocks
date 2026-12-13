@@ -66,6 +66,11 @@ return [
 		'Tablet' => 10,
 		'Mobile' => 10,
 	],
+	'carouselRows' => [
+		'Desktop' => 1,
+		'Tablet' => 1,
+		'Mobile' => 1,
+	],
 	'adaptiveHeight' => false,
 	'slidesPerStep' => [
 		'Desktop' => 1,

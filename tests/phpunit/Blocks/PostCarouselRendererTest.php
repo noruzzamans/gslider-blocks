@@ -2836,6 +2836,7 @@ class PostCarouselRendererTest {
 
 		$this->assert_true( false === strpos( $html, 'gslider-carousel-scrollbar' ) && false === strpos( $html, 'is-numbers' ) && false === strpos( $html, 'renderNumbers' ), 'A Post Carousel at the default has no pagination style' );
 		$this->assert_true( false === strpos( $html, 'autoHeight' ), 'A Post Carousel at the default keeps one height' );
+		$this->assert_true( false === strpos( $html, '&quot;grid&quot;' ) && false === strpos( $html, '"grid"' ), 'A Post Carousel at the default has one row' );
 		$this->reset_state();
 		$scrollbar = PostCarouselRenderer::render( array( 'paginationType' => 'scrollbar' ) );
 		$this->assert_true( false !== strpos( $scrollbar, 'swiper-scrollbar gslider-carousel-scrollbar' ) && false === strpos( $scrollbar, 'class="swiper-pagination ' ), 'The scrollbar replaces the pagination element' );

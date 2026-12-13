@@ -297,8 +297,23 @@ if ( ! class_exists( SwiperSettingsBuilder::class, false ) ) {
                 }
             }
 
+            // Rows: only when set, so carousels at the default keep their settings.
+            $rows = self::carousel_rows( $attributes, $context, ! empty( $swiper_config['centeredSlides'] ) );
+            if ( $rows ) {
+                // Swiper's grid slides, never loops and never follows one slide's height.
+                $swiper_config['effect'] = 'slide';
+                $swiper_config['loop']   = false;
+                unset( $swiper_config['fadeEffect'] );
+                foreach ( array( 0 => 'Mobile', 768 => 'Tablet', 1025 => 'Desktop' ) as $breakpoint => $device ) {
+                    $swiper_config['breakpoints'][ $breakpoint ]['grid'] = array(
+                        'rows' => $rows[ $device ],
+                        'fill' => 'column',
+                    );
+                }
+            }
+
             // Adaptive height: only when set, so carousels at the default keep their settings.
-            if ( self::adaptive_height( $attributes, $context ) ) {
+            if ( ! $rows && self::adaptive_height( $attributes, $context ) ) {
                 $swiper_config['autoHeight'] = true;
             }
 
@@ -310,6 +325,31 @@ if ( ! class_exists( SwiperSettingsBuilder::class, false ) ) {
             }
 
             return $swiper_config;
+        }
+
+        /**
+         * Rows per device, 1 to 3, filled column by column (Swiper's grid).
+         * Null when every device has one row, and in a carousel that cannot
+         * have rows: vertical, centred or spotlight, and the Post Carousel's
+         * Overlay Grid and Newsroom layouts. A marquee returns before this.
+         *
+         * @param array $attributes Block attributes.
+         * @param array $context    Normalized render context.
+         * @param bool  $centered   Whether the slides are centred.
+         * @return array<string,int>|null
+         */
+        public static function carousel_rows( array $attributes, array $context, bool $centered = false ): ?array {
+            if ( $centered || ! empty( $context['enable_spotlight'] )
+                || 'vertical' === ( $context['carousel_direction'] ?? 'horizontal' )
+                || in_array( $context['post_layout_mode'] ?? '', array( 'grid', 'newsroom' ), true ) ) {
+                return null;
+            }
+            $value = isset( $attributes['carouselRows'] ) && is_array( $attributes['carouselRows'] ) ? $attributes['carouselRows'] : array();
+            $rows  = array();
+            foreach ( array( 'Desktop', 'Tablet', 'Mobile' ) as $device ) {
+                $rows[ $device ] = isset( $value[ $device ] ) && is_numeric( $value[ $device ] ) ? max( 1, min( 3, (int) $value[ $device ] ) ) : 1;
+            }
+            return array( 1, 1, 1 ) === array_values( $rows ) ? null : $rows;
         }
 
         /**

@@ -31,6 +31,7 @@ import createFittedSwiper from '@Carousel/fitColumns';
 import { stepsOf, slidesPerGroup } from '@Carousel/slidesPerStep';
 import { numberedBullet } from '@Carousel/paginationStyles';
 import { usesAdaptiveHeight } from '@Carousel/adaptiveHeight';
+import { carouselRowsOf, gridFor } from '@Carousel/rows';
 import holdWhileEditing from '@Carousel/editorHold';
 import GridSwiperWrapper, {
 	gridPostCountUpdates,
@@ -756,8 +757,16 @@ export default function Edit( {
 					  }
 					: {};
 
+			// Rows (rows.js), previewed for the device the editor shows.
+			const rows = carouselRowsOf( attributes, {
+				direction: activeCarouselDirection,
+				mode: activeCarouselMode,
+				centered: isSpotlightActive || centeredSlides,
+				layoutMode: attributes.postLayoutMode,
+			} );
+
 			return {
-				...effectSettings( activeCarouselEffect ),
+				...effectSettings( rows ? 'slide' : activeCarouselEffect ),
 				...( isSpotlightActive || centeredSlides
 					? { centeredSlides: true }
 					: {} ),
@@ -774,6 +783,7 @@ export default function Edit( {
 							: carouselPerColumn?.[ deviceType ] || 1,
 						spaceBetween: carouselPerColumnGap?.[ deviceType ] ?? 0,
 						...stepFor( carouselPerColumn?.[ deviceType ] || 1 ),
+						...gridFor( rows, deviceType ),
 					},
 					768: {
 						slidesPerView: isGridLayout
@@ -782,6 +792,7 @@ export default function Edit( {
 						spaceBetween:
 							carouselPerColumnGap?.[ deviceType ] ?? 20,
 						...stepFor( carouselPerColumn?.[ deviceType ] || 2 ),
+						...gridFor( rows, deviceType ),
 					},
 					1025: {
 						slidesPerView: isGridLayout
@@ -790,9 +801,10 @@ export default function Edit( {
 						spaceBetween:
 							carouselPerColumnGap?.[ deviceType ] ?? 20,
 						...stepFor( carouselPerColumn?.[ deviceType ] || 3 ),
+						...gridFor( rows, deviceType ),
 					},
 				},
-				loop: infiniteLoop,
+				loop: rows ? false : infiniteLoop,
 				autoplay:
 					! reduceMotion && autoplay
 						? {
@@ -809,6 +821,7 @@ export default function Edit( {
 				speed: reduceMotion ? 0 : speed?.[ deviceType ] || 800,
 				// Adaptive height (adaptiveHeight.js); one height with reduced motion.
 				...( ! reduceMotion &&
+				! rows &&
 				usesAdaptiveHeight(
 					{ adaptiveHeight, equalHeight: isEqualHeight },
 					activeCarouselDirection,
@@ -1143,6 +1156,7 @@ export default function Edit( {
 		carouselPerColumn,
 		carouselPerColumnGap,
 		attributes.slidesPerStep,
+		attributes.carouselRows,
 		adaptiveHeight,
 		isEqualHeight,
 		infiniteLoop,

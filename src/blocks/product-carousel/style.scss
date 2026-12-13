@@ -14,6 +14,7 @@
 @use "../../carousel/styles/play-pause";
 @use "../../carousel/styles/thumb-strip" as strip;
 @use "../../carousel/styles/vertical";
+@use "../../carousel/styles/rows";
 @use "../../carousel/styles/embed-video";
 
 $wrapper: ".gslider-product-carousel-wrapper";
@@ -25,6 +26,8 @@ $pagination: ".swiper-pagination-product-carousel";
 
 	@include strip.thumb-strip;
 }
+
+@include rows.styles($wrapper);
 
 @include vertical.styles($wrapper) {
 

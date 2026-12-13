@@ -16,6 +16,15 @@ const carouselAttributes = {
 			Mobile: 10,
 		},
 	},
+	/* Rows per device, 1 to 3, filled column by column (Swiper's grid). */
+	carouselRows: {
+		type: 'object',
+		default: {
+			Desktop: 1,
+			Tablet: 1,
+			Mobile: 1,
+		},
+	},
 	/* The carousel follows the height of the slides in view (Swiper's autoHeight). */
 	adaptiveHeight: {
 		type: 'boolean',

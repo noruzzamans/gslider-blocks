@@ -258,6 +258,34 @@ const fitVerticalHeight = ( element, settings ) => {
 };
 
 /**
+ * Give a carousel with rows (Swiper's grid) the height of its rows: Swiper
+ * divides the container height between them, so each row is as tall as the
+ * tallest card at the current column width. One row leaves the height to the
+ * cards.
+ *
+ * @param {HTMLElement} element The `.swiper` container.
+ * @param {Object}      swiper  Swiper instance, sized for the current width.
+ * @return {boolean} Whether the height changed.
+ */
+export const fitRowsHeight = ( element, swiper ) => {
+	const rows = parseInt( swiper.params.grid?.rows, 10 ) || 1;
+	const before = element.style.height;
+	if ( rows < 2 ) {
+		element.style.removeProperty( 'height' );
+	} else {
+		const tallest = tallestSlide( element, [ 'is-measuring' ] );
+		if ( tallest > 0 ) {
+			element.style.height = `${ verticalHeight(
+				tallest,
+				rows,
+				swiper.params.spaceBetween
+			) }px`;
+		}
+	}
+	return element.style.height !== before;
+};
+
+/**
  * Create a Swiper whose column count follows the width of its container and
  * whose loop is on only where it has the slides for it. A vertical carousel
  * keeps its count (it counts rows) and gets a height that fits its cards.
@@ -281,6 +309,9 @@ const createFittedSwiper = (
 		':scope > .swiper-wrapper > .swiper-slide'
 	).length;
 	const isVertical = settings.direction === 'vertical';
+	const hasRows = Object.values( settings.breakpoints || {} ).some(
+		( breakpoint ) => ( breakpoint.grid?.rows || 1 ) > 1
+	);
 	const fit = () =>
 		fitLoop(
 			isVertical
@@ -319,6 +350,24 @@ const createFittedSwiper = (
 			if ( ! swiper.destroyed ) {
 				fitHeight();
 				swiper.update();
+			}
+		} );
+	}
+
+	if ( hasRows ) {
+		// Rows are measured once Swiper has sized the columns, and again when
+		// the width, the fonts or the images change the card heights.
+		const fitRows = () => {
+			if ( ! swiper.destroyed && fitRowsHeight( element, swiper ) ) {
+				swiper.update();
+			}
+		};
+		fitRows();
+		swiper.on( 'resize', fitRows );
+		view.document.fonts?.ready.then( fitRows );
+		element.querySelectorAll( 'img' ).forEach( ( image ) => {
+			if ( ! image.complete ) {
+				image.addEventListener( 'load', fitRows, { once: true } );
 			}
 		} );
 	}
