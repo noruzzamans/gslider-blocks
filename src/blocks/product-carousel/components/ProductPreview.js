@@ -135,6 +135,7 @@ export const cardParts = ( attributes ) => ( {
 	showStock: onAnyDevice( attributes.showStockLabel, false ),
 	showStockBar: onAnyDevice( attributes.showStockBar, false ),
 	badgeContent: attributes.saleBadgeContent || 'text',
+	badgeText: attributes.saleBadgeText || '',
 } );
 
 /**

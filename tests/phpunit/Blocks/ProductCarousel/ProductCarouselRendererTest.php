@@ -521,6 +521,7 @@ class ProductCarouselRendererTest {
 				'show_empty_rating' => false,
 				'show_stock'        => false,
 				'badge_content'     => 'text',
+				'badge_text'        => '',
 				'show_stock_bar'    => false,
 			),
 			ProductCarouselRenderer::build_card_context( array() ),
@@ -538,6 +539,11 @@ class ProductCarouselRendererTest {
 		$this->assert_contains( 'has-equal-height', $this->wrapper_class_of( ProductCarouselRenderer::render( array() ) ), 'Equal heights are on by default' );
 		$this->assert_not_contains( 'has-equal-height', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'equalHeight' => false ) ) ), 'Equal heights can be switched off' );
 		$this->assert_not_contains( 'gslider-product-carousel-price', ProductCarouselRenderer::render( array( 'showProductPrice' => array( 'Desktop' => false, 'Tablet' => false, 'Mobile' => false ) ) ), 'A price hidden on every device is not printed' );
+
+		$this->assert_same( array(), ProductCarouselRenderer::badge_classes( array() ), 'No badge class by default, so the theme\'s badge stays' );
+		$this->assert_same( array( 'has-badge-bottom-right', 'has-badge-ribbon' ), ProductCarouselRenderer::badge_classes( array( 'saleBadgePosition' => 'bottom-right', 'saleBadgeShape' => 'ribbon' ) ), 'Position and shape become wrapper classes' );
+		$this->assert_same( array(), ProductCarouselRenderer::badge_classes( array( 'saleBadgePosition' => 'middle" onload="x', 'saleBadgeShape' => 'star' ) ), 'Unknown positions and shapes add nothing' );
+		$this->assert_contains( 'has-badge-top-left has-badge-pill', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'saleBadgePosition' => 'top-left', 'saleBadgeShape' => 'pill' ) ) ), 'The wrapper carries the badge classes' );
 	}
 
 	/**

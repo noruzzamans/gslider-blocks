@@ -225,10 +225,13 @@ export const buildCardDeviceStyles = ( attributes, device, wrapper ) =>
 		),
 		rule(
 			`${ wrapper } .gslider-product-carousel-image .onsale`,
-			declare(
-				'border-radius',
-				attributes[ `saleBadgeBorderRadius${ device }CssStyle` ]
-			)
+			[
+				declare(
+					'border-radius',
+					attributes[ `saleBadgeBorderRadius${ device }CssStyle` ]
+				),
+				buildTypographyCss( attributes, 'saleBadge', device ),
+			].join( ' ' )
 		),
 		rule(
 			`${ wrapper } .gslider-product-carousel-rating .star-rating`,

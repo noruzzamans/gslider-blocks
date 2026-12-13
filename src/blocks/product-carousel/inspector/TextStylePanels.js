@@ -3,12 +3,32 @@ import { __ } from '@wordpress/i18n';
 import { PanelBody } from '@wordpress/components';
 import ColorControl from '@Components/color-control';
 import SwitcherControl from '@Components/switcher-control';
+import InputControls from '@Components/input-control';
+import Select2Control from '@Components/select2-control';
 import {
 	spacingKeys,
 	BoundSpacingControl,
 	BoundTypographyControl,
 	BoundColorSwitcherControl,
 } from '@Carousel/inspector/sharedControls';
+
+/** Sale badge corners; left and right mirror on right-to-left sites. */
+const BADGE_POSITIONS = [
+	{ label: __( 'Theme Default', 'gslider-blocks' ), value: '' },
+	{ label: __( 'Top Left', 'gslider-blocks' ), value: 'top-left' },
+	{ label: __( 'Top Right', 'gslider-blocks' ), value: 'top-right' },
+	{ label: __( 'Bottom Left', 'gslider-blocks' ), value: 'bottom-left' },
+	{ label: __( 'Bottom Right', 'gslider-blocks' ), value: 'bottom-right' },
+];
+
+/** Sale badge shapes. */
+const BADGE_SHAPES = [
+	{ label: __( 'Theme Default', 'gslider-blocks' ), value: '' },
+	{ label: __( 'Pill', 'gslider-blocks' ), value: 'pill' },
+	{ label: __( 'Square', 'gslider-blocks' ), value: 'square' },
+	{ label: __( 'Circle', 'gslider-blocks' ), value: 'circle' },
+	{ label: __( 'Ribbon', 'gslider-blocks' ), value: 'ribbon' },
+];
 
 /**
  * Shared props of the text style panels.
@@ -137,6 +157,34 @@ export const SaleBadgeStylePanel = ( {
 				'The discount is worked out from the regular and sale price. Variable and grouped products show their largest discount, as "Up to -25%".',
 				'gslider-blocks'
 			) }
+		/>
+		<InputControls
+			label={ __( 'Badge Text', 'gslider-blocks' ) }
+			value={ attributes.saleBadgeText || '' }
+			onChangeValue={ ( value ) =>
+				setAttributes( { saleBadgeText: value } )
+			}
+			helpText={ __( 'Leave empty to keep “Sale!”.', 'gslider-blocks' ) }
+		/>
+		<Select2Control
+			label={ __( 'Position', 'gslider-blocks' ) }
+			options={ BADGE_POSITIONS }
+			value={ attributes.saleBadgePosition || '' }
+			onChange={ ( value ) =>
+				setAttributes( { saleBadgePosition: value } )
+			}
+		/>
+		<Select2Control
+			label={ __( 'Shape', 'gslider-blocks' ) }
+			options={ BADGE_SHAPES }
+			value={ attributes.saleBadgeShape || '' }
+			onChange={ ( value ) => setAttributes( { saleBadgeShape: value } ) }
+		/>
+		<BoundTypographyControl
+			prefix="saleBadge"
+			deviceType={ deviceType }
+			attributes={ attributes }
+			setAttributes={ setAttributes }
 		/>
 		<ColorControl
 			label={ __( 'Text Color', 'gslider-blocks' ) }

@@ -646,6 +646,10 @@ class ProductCardBuilderTest {
 			}
 		);
 		$this->assert_contains( '<span class="onsale my-badge">-25%</span>', ProductCardBuilder::render_card( $simple, array( 'badge_content' => 'percentage' ) ), 'The discount badge still passes through woocommerce_sale_flash' );
+
+		$this->assert_contains( '<span class="onsale my-badge">Deal -25%</span>', ProductCardBuilder::render_card( $simple, array( 'badge_content' => 'both', 'badge_text' => 'Deal<b></b>' ) ), 'A custom badge text replaces Sale!, without tags, next to the discount' );
+		$this->assert_contains( '>Deal</span>', ProductCardBuilder::render_card( $simple, array( 'badge_text' => '  Deal  ' ) ), 'A custom badge text is trimmed' );
+		$this->assert_contains( '>Sale!</span>', ProductCardBuilder::render_card( $simple, array( 'badge_text' => '<i></i>' ) ), 'A custom text with no words keeps Sale!' );
 	}
 }
 

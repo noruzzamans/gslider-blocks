@@ -115,7 +115,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             }
 
             $settings = SwiperSettingsBuilder::build( self::swiper_attributes( $attributes ), $context, self::PAGINATION_CLASS );
-            $layout   = false !== ( $attributes['equalHeight'] ?? true ) ? array( 'has-equal-height' ) : array();
+            $layout   = array_merge( false !== ( $attributes['equalHeight'] ?? true ) ? array( 'has-equal-height' ) : array(), self::badge_classes( $attributes ) );
             $wrapper  = WrapperBuilder::build( $context, $settings, self::WRAPPER_CLASS, array( 'woocommerce', 'is-preset-' . $context['preset_style'] ), $layout );
 
             // The marquee never stops on a product, so it has no arrows or pagination.
@@ -151,6 +151,29 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
         }
 
         /**
+         * Wrapper classes for the sale badge's position and shape.
+         *
+         * An empty or unknown value adds no class, so the theme's badge stays.
+         *
+         * @since 1.2.4
+         *
+         * @param array $attributes Block attributes.
+         * @return string[] Classes.
+         */
+        public static function badge_classes( array $attributes ): array {
+            $classes  = array();
+            $position = (string) ( $attributes['saleBadgePosition'] ?? '' );
+            $shape    = (string) ( $attributes['saleBadgeShape'] ?? '' );
+            if ( in_array( $position, array( 'top-left', 'top-right', 'bottom-left', 'bottom-right' ), true ) ) {
+                $classes[] = 'has-badge-' . $position;
+            }
+            if ( in_array( $shape, array( 'pill', 'square', 'circle', 'ribbon' ), true ) ) {
+                $classes[] = 'has-badge-' . $shape;
+            }
+            return $classes;
+        }
+
+        /**
          * The context the card builder reads: which card parts print.
          *
          * A part prints when it shows on at least one device; styling.js
@@ -181,6 +204,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $context['show_empty_rating'] = ! empty( $attributes['showEmptyRating'] );
             $context['show_stock']        = isset( $attributes['showStockLabel'] ) && is_array( $attributes['showStockLabel'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showStockLabel'] );
             $context['badge_content']     = isset( $attributes['saleBadgeContent'] ) && in_array( $attributes['saleBadgeContent'], array( 'text', 'percentage', 'both' ), true ) ? $attributes['saleBadgeContent'] : 'text';
+            $context['badge_text']        = isset( $attributes['saleBadgeText'] ) && is_string( $attributes['saleBadgeText'] ) ? $attributes['saleBadgeText'] : '';
             $context['show_stock_bar']    = isset( $attributes['showStockBar'] ) && is_array( $attributes['showStockBar'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showStockBar'] );
             return $context;
         }
