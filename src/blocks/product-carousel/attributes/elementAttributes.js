@@ -53,6 +53,8 @@ const elementAttributes = {
 	showStockLabel: responsive( false ),
 	showStockBar: responsive( false ),
 	showOutOfStockBadge: responsive( false ),
+	showCategoryLabel: responsive( false ),
+	showTagLabel: responsive( false ),
 
 	/** Card layout */
 	equalHeight: { type: 'boolean', default: true },
@@ -63,6 +65,13 @@ const elementAttributes = {
 	...backgroundAttributes( 'productCard' ),
 	...borderAttributes( 'productCard' ),
 	...boxShadowAttributes( 'productCard' ),
+
+	/** Category and tag labels above the name */
+	categoryLabelMax: responsive( 2 ),
+	tagLabelMax: responsive( 2 ),
+	termLabelLink: { type: 'boolean', default: true },
+	...typographyAttributes( 'termLabel' ),
+	...colorAttributes( 'termLabel' ),
 
 	/** Name */
 	...typographyAttributes( 'productName' ),

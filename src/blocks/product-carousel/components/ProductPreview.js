@@ -144,6 +144,11 @@ export const cardParts = ( attributes ) => ( {
 	badgeText: attributes.saleBadgeText || '',
 	showOutOfStockBadge: onAnyDevice( attributes.showOutOfStockBadge, false ),
 	outOfStockText: attributes.outOfStockBadgeText || '',
+	showCategories: onAnyDevice( attributes.showCategoryLabel, false ),
+	showTags: onAnyDevice( attributes.showTagLabel, false ),
+	categoryMax: attributes.categoryLabelMax?.Desktop ?? 2,
+	tagMax: attributes.tagLabelMax?.Desktop ?? 2,
+	termLinks: attributes.termLabelLink !== false,
 	salePosition: BADGE_POSITIONS.includes( attributes.saleBadgePosition )
 		? attributes.saleBadgePosition
 		: 'top-left',

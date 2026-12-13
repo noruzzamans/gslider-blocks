@@ -1124,6 +1124,62 @@ if ( ! function_exists( 'gslider_wc_stub_reset' ) ) {
 	}
 }
 
+if ( ! function_exists( 'gslider_wc_stub_add_term' ) ) {
+	/**
+	 * Registers a stub product term for get_the_terms().
+	 *
+	 * @param int    $id       Term ID.
+	 * @param string $name     Name, as WordPress stores it.
+	 * @param string $taxonomy `product_cat` or `product_tag`.
+	 * @return void
+	 */
+	function gslider_wc_stub_add_term( $id, $name, $taxonomy = 'product_cat' ) {
+		$GLOBALS['gslider_wc_stub_terms'][ (int) $id ] = (object) [
+			'term_id'  => (int) $id,
+			'name'     => (string) $name,
+			'slug'     => 'term-' . (int) $id,
+			'taxonomy' => (string) $taxonomy,
+		];
+	}
+}
+
+if ( ! function_exists( 'get_the_terms' ) ) {
+	/**
+	 * Stub for WordPress get_the_terms(): a product's stub terms, by the
+	 * category or tag IDs of the product, or false when it has none.
+	 *
+	 * @param int    $post_id  Product ID.
+	 * @param string $taxonomy Taxonomy.
+	 * @return array|false
+	 */
+	function get_the_terms( $post_id, $taxonomy ) {
+		$product = $GLOBALS['gslider_wc_stub_products'][ (int) $post_id ] ?? null;
+		if ( ! $product ) {
+			return false;
+		}
+		$ids   = 'product_tag' === $taxonomy ? $product->get_tag_ids() : $product->get_category_ids();
+		$terms = [];
+		foreach ( $ids as $id ) {
+			if ( isset( $GLOBALS['gslider_wc_stub_terms'][ $id ] ) ) {
+				$terms[] = $GLOBALS['gslider_wc_stub_terms'][ $id ];
+			}
+		}
+		return $terms ? $terms : false;
+	}
+}
+
+if ( ! function_exists( 'get_term_link' ) ) {
+	/**
+	 * Stub for WordPress get_term_link().
+	 *
+	 * @param object $term Term.
+	 * @return string
+	 */
+	function get_term_link( $term ) {
+		return 'https://example.org/' . $term->taxonomy . '/' . $term->slug . '/';
+	}
+}
+
 if ( ! function_exists( 'wc_get_product' ) ) {
 	/**
 	 * Returns a stub product by ID, post or product, or false.

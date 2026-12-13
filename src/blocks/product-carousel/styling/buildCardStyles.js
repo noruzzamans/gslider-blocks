@@ -22,6 +22,8 @@ const TOGGLED_PARTS = [
 	[ 'showProductRating', '.gslider-product-carousel-rating' ],
 	[ 'showStockLabel', '.gslider-product-carousel-stock .stock' ],
 	[ 'showStockBar', '.gslider-product-carousel-stock-bar' ],
+	[ 'showCategoryLabel', '.gslider-product-carousel-categories' ],
+	[ 'showTagLabel', '.gslider-product-carousel-tags' ],
 	[
 		'showOutOfStockBadge',
 		'.gslider-product-carousel-image .gslider-product-carousel-out-of-stock',
@@ -106,6 +108,14 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 					attributes.productCardBoxShadowHoverCssValue
 				),
 			].join( ' ' )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-terms, ${ wrapper } .gslider-product-carousel-terms a`,
+			declare( 'color', attributes.termLabelColor )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-terms a:hover, ${ wrapper } .gslider-product-carousel-terms a:focus-visible`,
+			declare( 'color', attributes.termLabelColorHover )
 		),
 		rule( nameLink, declare( 'color', attributes.productNameColor ) ),
 		rule(
@@ -252,6 +262,10 @@ export const buildCardDeviceStyles = ( attributes, device, wrapper ) =>
 		rule(
 			`${ wrapper } .gslider-product-carousel-name`,
 			buildTypographyCss( attributes, 'productName', device )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-terms`,
+			buildTypographyCss( attributes, 'termLabel', device )
 		),
 		rule(
 			`${ wrapper } .gslider-product-carousel-price .price`,

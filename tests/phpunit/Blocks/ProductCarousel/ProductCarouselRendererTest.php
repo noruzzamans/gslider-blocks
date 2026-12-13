@@ -535,6 +535,11 @@ class ProductCarouselRendererTest {
 				'sale_position'           => 'top-left',
 				'out_of_stock_position'   => 'top-left',
 				'badges'                  => array(),
+				'show_categories'         => false,
+				'show_tags'               => false,
+				'category_max'            => 2,
+				'tag_max'                 => 2,
+				'term_links'              => true,
 				'show_stock_bar'          => false,
 			),
 			ProductCarouselRenderer::build_card_context( array() ),
@@ -563,6 +568,15 @@ class ProductCarouselRendererTest {
 		$this->assert_same( array( true, 'Gone' ), array( $parts['show_out_of_stock_badge'], $parts['out_of_stock_text'] ), 'The out-of-stock badge prints when it shows on any device' );
 		$parts = ProductCarouselRenderer::build_card_context( array( 'showOutOfStockBadge' => true, 'outOfStockBadgeText' => array( 'x' ) ) );
 		$this->assert_same( array( false, '' ), array( $parts['show_out_of_stock_badge'], $parts['out_of_stock_text'] ), 'Malformed out-of-stock attributes fall back to off and empty' );
+		$parts = ProductCarouselRenderer::build_card_context(
+			array(
+				'showCategoryLabel' => array( 'Desktop' => false, 'Tablet' => true, 'Mobile' => false ),
+				'categoryLabelMax'  => array( 'Desktop' => 3, 'Tablet' => 9, 'Mobile' => 9 ),
+				'tagLabelMax'       => array( 'Desktop' => 'x' ),
+				'termLabelLink'     => false,
+			)
+		);
+		$this->assert_same( array( true, false, 3, 2, false ), array( $parts['show_categories'], $parts['show_tags'], $parts['category_max'], $parts['tag_max'], $parts['term_links'] ), 'Term labels: on for any device, Desktop limits, fallbacks and the link switch' );
 		$this->assert_contains( 'has-badge-top-left has-badge-pill', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'saleBadgePosition' => 'top-left', 'saleBadgeShape' => 'pill' ) ) ), 'The wrapper carries the badge classes' );
 	}
 

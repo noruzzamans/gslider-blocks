@@ -17,6 +17,7 @@
  * 12. The sale badge can show the discount, rounded, with "Up to" for variable and grouped products, through WooCommerce's filter.
  * 13. The out-of-stock badge shows on sold-out products only, in place of the sale badge, with plain custom text.
  * 14. Other badges stack in their corner; the sale or out-of-stock badge in the same corner is the first of the stack, never covered.
+ * 15. Category and tag labels show up to their limit, linked or plain, with the number left out; names are escaped.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
  */
@@ -147,6 +148,7 @@ class ProductCardBuilderTest {
 		$this->test_discount_badge();
 		$this->test_out_of_stock_badge();
 		$this->test_badge_stacks();
+		$this->test_term_labels();
 		fwrite( STDOUT, "\nAll ProductCardBuilder tests passed.\n" );
 	}
 
@@ -785,6 +787,47 @@ class ProductCardBuilderTest {
 		$plain = gslider_wc_stub_add_product( array( 'regular_price' => '20' ) );
 		$this->assert_same( false, strpos( ProductCardBuilder::render_card( $plain, array( 'badges' => $badges( array( 'showFeaturedBadge' => $on ) ) ) ), 'gslider-product-carousel-badges' ), 'A product without badges gets no stack' );
 		$this->assert_same( false, strpos( ProductCardBuilder::render_card( $product, array( 'show_image' => false, 'badges' => $badges( array( 'showFeaturedBadge' => $on ) ) ) ), 'gslider-product-carousel-badge' ), 'Without the image there are no badges' );
+	}
+
+	/**
+	 * Test 15: category and tag labels.
+	 *
+	 * @return void
+	 */
+	public function test_term_labels(): void {
+		$this->reset();
+		gslider_wc_stub_add_term( 31, 'Hoodies' );
+		gslider_wc_stub_add_term( 32, 'Shirts & Tops' );
+		gslider_wc_stub_add_term( 33, 'Outlet' );
+		gslider_wc_stub_add_term( 41, 'Cotton', 'product_tag' );
+
+		$product = gslider_wc_stub_add_product(
+			array(
+				'name'         => 'Tee',
+				'category_ids' => array( 31, 32, 33 ),
+				'tag_ids'      => array( 41 ),
+			)
+		);
+		$bare    = gslider_wc_stub_add_product( array( 'name' => 'Plain' ) );
+
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $product ), 'gslider-product-carousel-terms' ), 'No labels by default' );
+
+		$html = ProductCardBuilder::render_card( $product, array( 'show_categories' => true ) );
+		$this->assert_contains( '<span class="gslider-product-carousel-categories"><a href="https://example.org/product_cat/term-31/" rel="tag">Hoodies</a>, <a href="https://example.org/product_cat/term-32/" rel="tag">Shirts &amp; Tops</a> <span class="gslider-product-carousel-terms-more"><span aria-hidden="true">+1</span><span class="screen-reader-text">1 more category</span></span></span>', $html, 'Two of three categories show by default, linked, with "+1" and its text alternative' );
+		$this->assert_true( strpos( $html, 'gslider-product-carousel-terms' ) < strpos( $html, 'gslider-product-carousel-name' ), 'The labels sit above the name' );
+		$this->assert_true( false === strpos( $html, 'gslider-product-carousel-tags' ), 'Tags stay off unless asked' );
+
+		$html = ProductCardBuilder::render_card( $product, array( 'show_categories' => true, 'category_max' => 3 ) );
+		$this->assert_contains( 'rel="tag">Outlet</a></span>', $html, 'A limit of three shows all three categories' );
+		$this->assert_true( false === strpos( $html, 'terms-more' ), 'Nothing is left out, so no "+N"' );
+
+		$html = ProductCardBuilder::render_card( $product, array( 'show_categories' => true, 'category_max' => 99, 'show_tags' => true, 'term_links' => false ) );
+		$this->assert_contains( '<span class="gslider-product-carousel-categories">Hoodies, Shirts &amp; Tops, Outlet</span><span class="gslider-product-carousel-tags">Cotton</span>', $html, 'Plain labels when links are off; the limit is capped at 10' );
+
+		$html = ProductCardBuilder::render_card( $product, array( 'show_categories' => true, 'category_max' => 0 ) );
+		$this->assert_contains( '+2</span><span class="screen-reader-text">2 more categories</span>', $html, 'A limit below one shows one term' );
+
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $bare, array( 'show_categories' => true, 'show_tags' => true ) ), 'gslider-product-carousel-terms' ), 'A product without terms prints no label box' );
 	}
 }
 

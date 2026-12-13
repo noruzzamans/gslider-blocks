@@ -8,6 +8,11 @@ const TOGGLE_ITEMS = [
 	{ key: 'showPagination', label: __( 'Show Pagination', 'gslider-blocks' ) },
 	{ key: 'showProductImage', label: __( 'Show Image', 'gslider-blocks' ) },
 	{ key: 'showSaleBadge', label: __( 'Show Sale Badge', 'gslider-blocks' ) },
+	{
+		key: 'showCategoryLabel',
+		label: __( 'Show Categories', 'gslider-blocks' ),
+	},
+	{ key: 'showTagLabel', label: __( 'Show Tags', 'gslider-blocks' ) },
 	{ key: 'showProductName', label: __( 'Show Name', 'gslider-blocks' ) },
 	{ key: 'showProductRating', label: __( 'Show Rating', 'gslider-blocks' ) },
 	{ key: 'showProductPrice', label: __( 'Show Price', 'gslider-blocks' ) },

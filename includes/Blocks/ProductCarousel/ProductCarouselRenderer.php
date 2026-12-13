@@ -181,6 +181,21 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
         }
 
         /**
+         * A whole number from the Desktop key, which the editor syncs to every
+         * device, kept between 1 and 10.
+         *
+         * @since 1.2.4
+         *
+         * @param mixed $raw      Responsive map or number.
+         * @param int   $fallback Default.
+         * @return int
+         */
+        private static function desktop_number( $raw, int $fallback ): int {
+            $value = is_array( $raw ) ? ( $raw['Desktop'] ?? null ) : $raw;
+            return is_numeric( $value ) ? min( 10, max( 1, (int) $value ) ) : $fallback;
+        }
+
+        /**
          * Wrapper classes for the badges: the sale badge's position and shape,
          * the out-of-stock badge's position, and dimmed sold-out images.
          *
@@ -249,6 +264,11 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $context['sale_position']           = isset( $attributes['saleBadgePosition'] ) && in_array( $attributes['saleBadgePosition'], ProductBadges::POSITIONS, true ) ? $attributes['saleBadgePosition'] : 'top-left';
             $context['out_of_stock_position']   = isset( $attributes['outOfStockBadgePosition'] ) && in_array( $attributes['outOfStockBadgePosition'], ProductBadges::POSITIONS, true ) ? $attributes['outOfStockBadgePosition'] : 'top-left';
             $context['badges']                  = ProductBadges::parse( $attributes );
+            $context['show_categories']         = isset( $attributes['showCategoryLabel'] ) && is_array( $attributes['showCategoryLabel'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showCategoryLabel'] );
+            $context['show_tags']               = isset( $attributes['showTagLabel'] ) && is_array( $attributes['showTagLabel'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showTagLabel'] );
+            $context['category_max']            = self::desktop_number( $attributes['categoryLabelMax'] ?? null, 2 );
+            $context['tag_max']                 = self::desktop_number( $attributes['tagLabelMax'] ?? null, 2 );
+            $context['term_links']              = false !== ( $attributes['termLabelLink'] ?? true );
             $context['show_stock_bar']          = isset( $attributes['showStockBar'] ) && is_array( $attributes['showStockBar'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showStockBar'] );
             return $context;
         }

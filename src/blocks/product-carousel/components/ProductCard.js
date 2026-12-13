@@ -3,6 +3,7 @@
  */
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { decodeEntities } from '@wordpress/html-entities';
+import { Fragment } from '@wordpress/element';
 
 /** Tags the product name may use, as ProductCardBuilder::NAME_TAGS. */
 const NAME_TAGS = [ 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div', 'span' ];
@@ -137,6 +138,113 @@ export const saleBadgeText = ( product, content = 'text', custom = '' ) => {
 		: /* translators: %d: discount in percent. */
 		  sprintf( __( '-%d%%', 'gslider-blocks' ), percent );
 	return content === 'both' ? `${ sale } ${ text }` : text;
+};
+
+/**
+ * Category and tag labels, as ProductCardBuilder::render_terms() prints
+ * them: the first terms, linked or plain, and how many are left out.
+ *
+ * @param {Object}   props                Component properties.
+ * @param {Object}   props.product        Store API product.
+ * @param {boolean}  props.showCategories Whether categories show.
+ * @param {boolean}  props.showTags       Whether tags show.
+ * @param {number}   props.categoryMax    Most categories.
+ * @param {number}   props.tagMax         Most tags.
+ * @param {boolean}  props.linked         Whether terms are links.
+ * @param {Function} props.onClick        Link click handler.
+ * @return {Element|null} Labels.
+ */
+const ProductTerms = ( {
+	product,
+	showCategories,
+	showTags,
+	categoryMax,
+	tagMax,
+	linked,
+	onClick,
+} ) => {
+	const groups = [
+		showCategories && {
+			className: 'categories',
+			terms: product.categories || [],
+			max: categoryMax,
+			more: ( count ) =>
+				sprintf(
+					/* translators: %d: number of categories not shown. */
+					_n(
+						'%d more category',
+						'%d more categories',
+						count,
+						'gslider-blocks'
+					),
+					count
+				),
+		},
+		showTags && {
+			className: 'tags',
+			terms: product.tags || [],
+			max: tagMax,
+			more: ( count ) =>
+				sprintf(
+					/* translators: %d: number of tags not shown. */
+					_n(
+						'%d more tag',
+						'%d more tags',
+						count,
+						'gslider-blocks'
+					),
+					count
+				),
+		},
+	].filter( ( group ) => group && group.terms.length );
+	if ( ! groups.length ) {
+		return null;
+	}
+	return (
+		<div className="gslider-product-carousel-terms">
+			{ groups.map( ( { className, terms, max, more } ) => {
+				const shown = terms.slice(
+					0,
+					Math.min( 10, Math.max( 1, parseInt( max, 10 ) || 2 ) )
+				);
+				const left = terms.length - shown.length;
+				return (
+					<span
+						key={ className }
+						className={ `gslider-product-carousel-${ className }` }
+					>
+						{ shown.map( ( term, index ) => (
+							<Fragment key={ term.id }>
+								{ index > 0 && ', ' }
+								{ linked && term.link ? (
+									<a
+										href={ term.link }
+										rel="tag"
+										onClick={ onClick }
+									>
+										{ decodeEntities( term.name ) }
+									</a>
+								) : (
+									decodeEntities( term.name )
+								) }
+							</Fragment>
+						) ) }
+						{ left > 0 && (
+							<>
+								{ ' ' }
+								<span className="gslider-product-carousel-terms-more">
+									<span aria-hidden="true">+{ left }</span>
+									<span className="screen-reader-text">
+										{ more( left ) }
+									</span>
+								</span>
+							</>
+						) }
+					</span>
+				);
+			} ) }
+		</div>
+	);
 };
 
 /**
@@ -323,6 +431,11 @@ const AddToCartButton = ( { product, buttonText } ) => {
  * @param {string}  props.salePosition        Corner of the sale badge.
  * @param {string}  props.outOfStockPosition  Corner of the out-of-stock badge.
  * @param {Array}   props.badges              Other badges the product earns, from badgesFor().
+ * @param {boolean} props.showCategories      Whether the category label shows.
+ * @param {boolean} props.showTags            Whether the tag label shows.
+ * @param {number}  props.categoryMax         Most categories shown.
+ * @param {number}  props.tagMax              Most tags shown.
+ * @param {boolean} props.termLinks           Whether terms link to their archives.
  * @param {boolean} props.lazyLoad            Whether the image loads lazily.
  * @param {string}  props.slideClass          Class of the outer element.
  * @return {Element} Slide.
@@ -348,6 +461,11 @@ const ProductCard = ( {
 	salePosition = 'top-left',
 	outOfStockPosition = 'top-left',
 	badges = [],
+	showCategories = false,
+	showTags = false,
+	categoryMax = 2,
+	tagMax = 2,
+	termLinks = true,
 	lazyLoad = true,
 	slideClass = 'swiper-slide',
 } ) => {
@@ -436,6 +554,15 @@ const ProductCard = ( {
 					</div>
 				) }
 				<div className="gslider-product-carousel-body">
+					<ProductTerms
+						product={ product }
+						showCategories={ showCategories }
+						showTags={ showTags }
+						categoryMax={ categoryMax }
+						tagMax={ tagMax }
+						linked={ termLinks }
+						onClick={ stay }
+					/>
 					{ showName && (
 						<NameTag className="gslider-product-carousel-name">
 							<a

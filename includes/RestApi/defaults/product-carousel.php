@@ -623,6 +623,16 @@ return [
 		'Tablet' => false,
 		'Mobile' => false,
 	],
+	'showCategoryLabel' => [
+		'Desktop' => false,
+		'Tablet' => false,
+		'Mobile' => false,
+	],
+	'showTagLabel' => [
+		'Desktop' => false,
+		'Tablet' => false,
+		'Mobile' => false,
+	],
 	'equalHeight' => true,
 	'productTextAlign' => [
 		'Desktop' => '',
@@ -729,6 +739,65 @@ return [
 	'productCardBoxShadowCssValue' => '',
 	'productCardBoxShadowHoverValues' => [],
 	'productCardBoxShadowHoverCssValue' => '',
+	'categoryLabelMax' => [
+		'Desktop' => 2,
+		'Tablet' => 2,
+		'Mobile' => 2,
+	],
+	'tagLabelMax' => [
+		'Desktop' => 2,
+		'Tablet' => 2,
+		'Mobile' => 2,
+	],
+	'termLabelLink' => true,
+	'termLabelFontFamily' => '',
+	'termLabelFontSize' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'termLabelFontSizeUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'termLabelFontWeight' => '',
+	'termLabelFontStyle' => '',
+	'termLabelTextTransform' => '',
+	'termLabelTextDecoration' => '',
+	'termLabelLineHeight' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'termLabelLineHeightUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'termLabelLetterSpacing' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'termLabelLetterSpacingUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'termLabelWordSpacing' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'termLabelWordSpacingUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'termLabelColorSwitcher' => 'normal',
+	'termLabelColor' => '',
+	'termLabelColorHover' => '',
 	'productNameFontFamily' => '',
 	'productNameFontSize' => [
 		'Desktop' => '',

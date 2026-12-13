@@ -347,6 +347,21 @@ $pagination: ".swiper-pagination-product-carousel";
 		overflow-wrap: anywhere;
 	}
 
+	/* Category and tag labels above the name. */
+	.gslider-product-carousel-terms {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 0.75em;
+		margin: 12px 0 0;
+		font-size: 0.8125em;
+		line-height: 1.5;
+		overflow-wrap: anywhere;
+
+		+ .gslider-product-carousel-name {
+			margin-top: 4px;
+		}
+	}
+
 	/*
 	 * Room for the bullets and the fraction, so they never cover a card.
 	 * Outside the slider they hang 30px below it, as in Post Carousel; the

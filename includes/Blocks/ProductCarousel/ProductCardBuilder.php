@@ -78,6 +78,9 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          * - `out_of_stock_text`: text for that badge; empty keeps "Out of stock".
          * - `sale_position`, `out_of_stock_position`: the corners of those badges,
          *   so other badges in the same corner stack under them.
+         * - `show_categories`, `show_tags`: category and tag labels above the name
+         *   (default off), at most `category_max` / `tag_max` terms each (1 to 10,
+         *   default 2), linked to their archives unless `term_links` is false.
          * - `badges`: New, Featured, Best seller, Top rated and custom badge
          *   settings from ProductBadges::parse() and ProductBadges::load().
          * - `image_size`: image size, default `woocommerce_thumbnail`.
@@ -193,6 +196,10 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
                 $html .= '        </div>' . "\n";
             }
             $html .= '        <div class="gslider-product-carousel-body">' . "\n";
+            $terms = self::render_terms( $product, $context );
+            if ( '' !== $terms ) {
+                $html .= '            ' . $terms . "\n"; // Escaped term names and links.
+            }
             if ( $show_name ) {
                 $html .= '            <' . $name_tag . ' class="gslider-product-carousel-name"><a class="gslider-product-carousel-name-link" href="' . esc_url( $link ) . '">' . esc_html( $name ) . '</a></' . $name_tag . '>' . "\n";
             }
@@ -217,6 +224,55 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             $html .= '</div>' . "\n";
 
             return $html;
+        }
+
+        /**
+         * Category and tag labels: the first terms, linked or plain, and the
+         * number of terms left out.
+         *
+         * @param \WC_Product $product Product.
+         * @param array       $context Card context.
+         * @return string Escaped HTML, or an empty string.
+         */
+        private static function render_terms( \WC_Product $product, array $context ): string {
+            $html = '';
+            foreach ( array(
+                'product_cat' => array( 'show_categories', 'category_max', 'categories' ),
+                'product_tag' => array( 'show_tags', 'tag_max', 'tags' ),
+            ) as $taxonomy => list( $show_key, $max_key, $class ) ) {
+                if ( empty( $context[ $show_key ] ) ) {
+                    continue;
+                }
+                $terms = get_the_terms( $product->get_id(), $taxonomy );
+                if ( ! is_array( $terms ) || empty( $terms ) ) {
+                    continue;
+                }
+
+                $max   = min( 10, max( 1, (int) ( $context[ $max_key ] ?? 2 ) ) );
+                $shown = array_slice( array_values( $terms ), 0, $max );
+                $items = array();
+                foreach ( $shown as $term ) {
+                    $name    = esc_html( $term->name );
+                    $link    = false !== ( $context['term_links'] ?? true ) ? get_term_link( $term ) : '';
+                    $items[] = is_string( $link ) && '' !== $link
+                        ? '<a href="' . esc_url( $link ) . '" rel="tag">' . $name . '</a>'
+                        : $name;
+                }
+
+                $more = count( $terms ) - count( $shown );
+                $html .= '<span class="gslider-product-carousel-' . $class . '">' . implode( ', ', $items );
+                if ( $more > 0 ) {
+                    $label = 'product_cat' === $taxonomy
+                        /* translators: %d: number of categories not shown. */
+                        ? sprintf( _n( '%d more category', '%d more categories', $more, 'gslider-blocks' ), $more )
+                        /* translators: %d: number of tags not shown. */
+                        : sprintf( _n( '%d more tag', '%d more tags', $more, 'gslider-blocks' ), $more );
+                    $html .= ' <span class="gslider-product-carousel-terms-more"><span aria-hidden="true">+' . (int) $more . '</span><span class="screen-reader-text">' . esc_html( $label ) . '</span></span>';
+                }
+                $html .= '</span>';
+            }
+
+            return '' !== $html ? '<div class="gslider-product-carousel-terms">' . $html . '</div>' : '';
         }
 
         /**
