@@ -432,10 +432,7 @@ const AttributeFilter = ( { attribute, terms, match, setAttributes } ) => {
 						}
 						isMulti
 						isClearable
-						placeholder={ __(
-							'Choose terms; none does not filter',
-							'gslider-blocks'
-						) }
+						placeholder={ __( 'Choose terms…', 'gslider-blocks' ) }
 					/>
 					{ terms.length > 1 && (
 						<SelectControls
