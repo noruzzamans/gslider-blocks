@@ -116,8 +116,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             if ( isset( $query_options['cart_cross_sells'] ) ) {
                 self::keep_out_of_page_cache();
             }
-            $products      = ProductQueryBuilder::query( $query_options );
-            $posts         = is_array( $products->posts ) ? array_slice( $products->posts, 0, ProductQueryBuilder::MAX_PRODUCTS ) : array();
+            $posts         = array_slice( ProductQueryBuilder::product_ids( $query_options ), 0, ProductQueryBuilder::MAX_PRODUCTS );
 
             $queried = array();
             foreach ( $posts as $post ) {

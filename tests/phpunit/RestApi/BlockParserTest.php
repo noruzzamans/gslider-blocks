@@ -172,6 +172,11 @@ require_once ABSPATH . 'includes/Blocks/PostCarousel/NavigationBuilder.php';
 require_once ABSPATH . 'includes/Blocks/PostCarousel/CardMarkupBuilder.php';
 require_once ABSPATH . 'includes/Query/PostQueryBuilder.php';
 require_once ABSPATH . 'includes/Query/ProductQueryBuilder.php';
+require_once ABSPATH . 'includes/Interfaces/Registrable.php';
+require_once ABSPATH . 'includes/Traits/SingletonTrait.php';
+require_once ABSPATH . 'includes/Query/ProductQueryCache.php';
+// These tests change products between renders without WooCommerce's hooks: no query cache.
+add_filter( 'gslider_product_carousel_query_cache', static function () { return false; } );
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/WooCommerceSupport.php';
 require_once ABSPATH . 'includes/Blocks/NewsTicker/NewsTickerRenderer.php';
 require_once ABSPATH . 'includes/Blocks/PostCarousel/PostCarouselRenderer.php';

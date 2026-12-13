@@ -540,6 +540,31 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
         }
 
         /**
+         * The product IDs for the options, from the query cache when it
+         * holds them (see ProductQueryCache), else from the query.
+         *
+         * @since 1.2.4
+         *
+         * @param array $options Resolved query options.
+         * @return int[] Product IDs, in order.
+         */
+        public static function product_ids( array $options ): array {
+            return ProductQueryCache::ids(
+                $options,
+                self::build_query_args( $options ),
+                static function () use ( $options ) {
+                    $posts = self::query( $options )->posts;
+                    return array_map(
+                        static function ( $post ) {
+                            return (int) ( is_object( $post ) ? $post->ID : $post );
+                        },
+                        is_array( $posts ) ? $posts : array()
+                    );
+                }
+            );
+        }
+
+        /**
          * Runs the product query for the parsed options.
          *
          * Best selling and top rated use WooCommerce's catalog orders, as the
