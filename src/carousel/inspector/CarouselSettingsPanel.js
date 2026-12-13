@@ -12,6 +12,7 @@ import {
 	SINGLE_POST_EFFECTS,
 	resolveCarouselDirection,
 } from '@Carousel/carouselEffect';
+import { MAX_ROWS, rowsOf } from '@Carousel/rows';
 
 /**
  * Shown under each column control: the frontend and the canvas drop columns
@@ -28,6 +29,11 @@ const COLUMN_FIT_NOTE = __(
  */
 const STEP_NOTE = __(
 	'Slides one arrow press or swipe moves. 0 moves a full page; a step never goes past the slides in view, and centred or spotlight carousels move one slide.',
+	'gslider-blocks'
+);
+
+const ROWS_NOTE = __(
+	'Rows slide together and fill column by column, so the last page never starts with an empty row. More than one row turns Infinite Loop and Adaptive Height off and uses the Slide effect. Vertical, centred, spotlight and marquee carousels keep one row.',
 	'gslider-blocks'
 );
 
@@ -113,6 +119,7 @@ const CarouselSettingsPanel = ( {
 		carouselPerColumnGap,
 		slidesPerStep,
 		adaptiveHeight,
+		carouselRows,
 		speed,
 		autoplay,
 		autoplayDelay,
@@ -194,23 +201,54 @@ const CarouselSettingsPanel = ( {
 				</>
 			) }
 
-			{ activeMode !== 'marquee' && ! isVertical && (
-				<ToggleControl
-					label={ __( 'Adaptive Height', 'gslider-blocks' ) }
-					help={ ADAPTIVE_HEIGHT_HELP }
-					checked={
-						Boolean( adaptiveHeight ) &&
-						attributes.equalHeight === false
-					}
-					onChange={ ( value ) =>
-						setAttributes(
-							value
-								? { adaptiveHeight: true, equalHeight: false }
-								: { adaptiveHeight: false }
-						)
-					}
-				/>
-			) }
+			{ activeMode !== 'marquee' &&
+				! isVertical &&
+				! isGridLayout &&
+				attributes.postLayoutMode !== 'newsroom' &&
+				! attributes.enableSpotlight &&
+				! centeredSlides && (
+					<>
+						<ResponsiveRangeControl
+							min={ 1 }
+							max={ MAX_ROWS }
+							label={ __( 'Rows', 'gslider-blocks' ) }
+							rangeValue={ carouselRows }
+							onChangeValue={ ( value ) =>
+								setAttributes( { carouselRows: value } )
+							}
+							deviceType={ deviceType }
+							step={ 1 }
+							resetFallbackValue={ '1' }
+							isRangeUnit={ false }
+						/>
+						<p className="components-base-control__help">
+							{ ROWS_NOTE }
+						</p>
+					</>
+				) }
+
+			{ activeMode !== 'marquee' &&
+				! isVertical &&
+				! rowsOf( carouselRows ) && (
+					<ToggleControl
+						label={ __( 'Adaptive Height', 'gslider-blocks' ) }
+						help={ ADAPTIVE_HEIGHT_HELP }
+						checked={
+							Boolean( adaptiveHeight ) &&
+							attributes.equalHeight === false
+						}
+						onChange={ ( value ) =>
+							setAttributes(
+								value
+									? {
+											adaptiveHeight: true,
+											equalHeight: false,
+									  }
+									: { adaptiveHeight: false }
+							)
+						}
+					/>
+				) }
 
 			{ activeMode !== 'marquee' &&
 				SINGLE_POST_EFFECTS.includes( carouselEffect ) &&

@@ -102,6 +102,7 @@ class SwiperSettingsBuilderTest {
 		$this->test_slides_per_step();
 		$this->test_pagination_styles();
 		$this->test_adaptive_height();
+		$this->test_rows();
 		fwrite( STDOUT, "\nAll SwiperSettingsBuilder unit tests passed successfully!\n" );
 	}
 
@@ -359,6 +360,46 @@ class SwiperSettingsBuilderTest {
 		$this->assert_same( false, isset( SwiperSettingsBuilder::build( array( 'adaptiveHeight' => true, 'equalHeight' => true ), $this->context() )['autoHeight'] ), 'Equal Heights keeps one height' );
 		$this->assert_same( false, isset( SwiperSettingsBuilder::build( $on, $this->context( array( 'carousel_direction' => 'vertical' ) ) )['autoHeight'] ), 'A vertical carousel keeps its height' );
 		$this->assert_same( false, isset( SwiperSettingsBuilder::build( $on, $this->context( array( 'carousel_mode' => 'marquee' ) ) )['autoHeight'] ), 'A marquee keeps its height' );
+	}
+
+	/**
+	 * Rows: Swiper's grid per breakpoint, column fill, no loop, only where a carousel can have them.
+	 *
+	 * @return void
+	 */
+	public function test_rows(): void {
+		$default = SwiperSettingsBuilder::build( array( 'infiniteLoop' => true ), $this->context() );
+		$this->assert_same( false, isset( $default['breakpoints'][1025]['grid'] ) || isset( $default['breakpoints'][0]['grid'] ), 'A carousel at the default has no grid' );
+		$this->assert_same( $default, SwiperSettingsBuilder::build( array( 'infiniteLoop' => true, 'carouselRows' => array( 'Desktop' => 1, 'Tablet' => 1, 'Mobile' => 1 ) ), $this->context() ), 'One row on every device keeps the settings' );
+
+		$rows = SwiperSettingsBuilder::build(
+			array(
+				'infiniteLoop'   => true,
+				'adaptiveHeight' => true,
+				'equalHeight'    => false,
+				'carouselRows'   => array( 'Desktop' => 2, 'Tablet' => 9, 'Mobile' => 1 ),
+			),
+			$this->context( array( 'carousel_effect' => 'fade' ) )
+		);
+		$this->assert_same( array( 'rows' => 2, 'fill' => 'column' ), $rows['breakpoints'][1025]['grid'], 'Desktop gets two rows filled column by column' );
+		$this->assert_same( 3, $rows['breakpoints'][768]['grid']['rows'], 'Rows stop at three' );
+		$this->assert_same( 1, $rows['breakpoints'][0]['grid']['rows'], 'A device with one row says so, for Swiper to switch back' );
+		$this->assert_same( array( false, 'slide', false, false ), array( $rows['loop'], $rows['effect'], isset( $rows['autoHeight'] ), isset( $rows['fadeEffect'] ) ), 'Rows slide without loop or adaptive height' );
+
+		$on = array( 'carouselRows' => array( 'Desktop' => 2, 'Tablet' => 2, 'Mobile' => 2 ) );
+		foreach (
+			array(
+				'vertical'  => $this->context( array( 'carousel_direction' => 'vertical' ) ),
+				'spotlight' => $this->context( array( 'enable_spotlight' => true ) ),
+				'grid'      => $this->context( array( 'post_layout_mode' => 'grid' ) ),
+				'newsroom'  => $this->context( array( 'post_layout_mode' => 'newsroom' ) ),
+				'marquee'   => $this->context( array( 'carousel_mode' => 'marquee' ) ),
+			) as $name => $context
+		) {
+			$settings = SwiperSettingsBuilder::build( $on, $context );
+			$this->assert_same( false, isset( $settings['breakpoints'][1025]['grid'] ), 'A ' . $name . ' carousel keeps one row' );
+		}
+		$this->assert_same( false, isset( SwiperSettingsBuilder::build( $on + array( 'centeredSlides' => true ), $this->context() )['breakpoints'][1025]['grid'] ), 'A centred carousel keeps one row' );
 	}
 }
 

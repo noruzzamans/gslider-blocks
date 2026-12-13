@@ -14,11 +14,13 @@
 @use "../../carousel/styles/play-pause";
 @use "../../carousel/styles/thumb-strip" as strip;
 @use "../../carousel/styles/vertical";
+@use "../../carousel/styles/rows";
 
 /* Shared carousel parts, for this block's wrapper. */
 $wrapper: ".gslider-post-carousel-wrapper";
 
 @include play-pause.styles($wrapper);
+@include rows.styles($wrapper);
 
 #{$wrapper}.has-thumb-strip {
 
