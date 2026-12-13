@@ -65,6 +65,7 @@ export const minimalStyles = {
 	showStockLabel: allDevices( false ),
 	showStockBar: allDevices( false ),
 	showOutOfStockBadge: allDevices( false ),
+	showProductDescription: allDevices( false ),
 
 	/* Card: no surface, border, padding or shadow. */
 	equalHeight: true,
@@ -104,6 +105,11 @@ export const minimalStyles = {
 	productPriceLineHeight: allDevices( '' ),
 	productPriceColor: '',
 	productRegularPriceColor: '',
+
+	/* Short description (shown when the shop or a preset turns it on). */
+	productDescriptionFontSize: allDevices( '' ),
+	productDescriptionLineHeight: allDevices( '' ),
+	productDescriptionColor: '',
 
 	/* Add to cart: hidden; WooCommerce's button look if it is turned on. */
 	productButtonFontSize: allDevices( '' ),

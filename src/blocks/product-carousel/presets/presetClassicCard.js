@@ -66,6 +66,7 @@ export const classicCardStyles = {
 	showStockLabel: allDevices( false ),
 	showStockBar: allDevices( false ),
 	showOutOfStockBadge: allDevices( false ),
+	showProductDescription: allDevices( false ),
 
 	/* Card */
 	equalHeight: true,
@@ -105,6 +106,11 @@ export const classicCardStyles = {
 	productPriceLineHeight: allDevices( '' ),
 	productPriceColor: '#111c2d',
 	productRegularPriceColor: '#50575e',
+
+	/* Short description (shown when the shop or a preset turns it on). */
+	productDescriptionFontSize: allDevices( '' ),
+	productDescriptionLineHeight: allDevices( '' ),
+	productDescriptionColor: '',
 
 	/* Add to cart: white on #111c2d is 17:1, on the hover #0a4b78 8.6:1. */
 	productButtonFontSize: allDevices( '14' ),
