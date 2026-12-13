@@ -26,7 +26,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 600,
+  "totalAttributes": 623,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -1507,6 +1507,38 @@
         "Mobile": false
       }
     },
+    "showProductSku": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
+      }
+    },
+    "showProductBrand": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
+      }
+    },
+    "showProductWeight": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
+      }
+    },
+    "showProductDimensions": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
+      }
+    },
     "productImageSize": {
       "type": "string",
       "default": "woocommerce_thumbnail"
@@ -2355,6 +2387,114 @@
       "default": ""
     },
     "readMoreColorHover": {
+      "type": "string",
+      "default": ""
+    },
+    "skuLabel": {
+      "type": "string",
+      "default": ""
+    },
+    "brandLabel": {
+      "type": "string",
+      "default": ""
+    },
+    "weightLabel": {
+      "type": "string",
+      "default": ""
+    },
+    "dimensionsLabel": {
+      "type": "string",
+      "default": ""
+    },
+    "productMetaFontFamily": {
+      "type": "string",
+      "default": ""
+    },
+    "productMetaFontSize": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "productMetaFontSizeUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "productMetaFontWeight": {
+      "type": "string",
+      "default": ""
+    },
+    "productMetaFontStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "productMetaTextTransform": {
+      "type": "string",
+      "default": ""
+    },
+    "productMetaTextDecoration": {
+      "type": "string",
+      "default": ""
+    },
+    "productMetaLineHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "productMetaLineHeightUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "productMetaLetterSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "productMetaLetterSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "productMetaWordSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "productMetaWordSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "productMetaColor": {
+      "type": "string",
+      "default": ""
+    },
+    "productMetaLabelColor": {
       "type": "string",
       "default": ""
     },

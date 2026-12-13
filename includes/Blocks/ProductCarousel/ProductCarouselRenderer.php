@@ -339,6 +339,15 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $context['sale_position']           = isset( $attributes['saleBadgePosition'] ) && in_array( $attributes['saleBadgePosition'], ProductBadges::POSITIONS, true ) ? $attributes['saleBadgePosition'] : 'top-left';
             $context['out_of_stock_position']   = isset( $attributes['outOfStockBadgePosition'] ) && in_array( $attributes['outOfStockBadgePosition'], ProductBadges::POSITIONS, true ) ? $attributes['outOfStockBadgePosition'] : 'top-left';
             $context['badges']                  = ProductBadges::parse( $attributes );
+            foreach ( array(
+                'sku'        => array( 'showProductSku', 'skuLabel' ),
+                'brand'      => array( 'showProductBrand', 'brandLabel' ),
+                'weight'     => array( 'showProductWeight', 'weightLabel' ),
+                'dimensions' => array( 'showProductDimensions', 'dimensionsLabel' ),
+            ) as $key => list( $toggle, $label ) ) {
+                $context[ 'show_' . $key ]   = isset( $attributes[ $toggle ] ) && is_array( $attributes[ $toggle ] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes[ $toggle ] );
+                $context[ $key . '_label' ] = isset( $attributes[ $label ] ) && is_string( $attributes[ $label ] ) ? $attributes[ $label ] : '';
+            }
             $context['show_categories']         = isset( $attributes['showCategoryLabel'] ) && is_array( $attributes['showCategoryLabel'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showCategoryLabel'] );
             $context['show_tags']               = isset( $attributes['showTagLabel'] ) && is_array( $attributes['showTagLabel'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showTagLabel'] );
             $context['category_max']            = self::desktop_number( $attributes['categoryLabelMax'] ?? null, 2 );

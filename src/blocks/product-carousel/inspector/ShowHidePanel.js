@@ -20,6 +20,16 @@ const TOGGLE_ITEMS = [
 	},
 	{ key: 'showProductRating', label: __( 'Show Rating', 'gslider-blocks' ) },
 	{ key: 'showProductPrice', label: __( 'Show Price', 'gslider-blocks' ) },
+	{ key: 'showProductSku', label: __( 'Show SKU', 'gslider-blocks' ) },
+	{ key: 'showProductBrand', label: __( 'Show Brand', 'gslider-blocks' ) },
+	{
+		key: 'showProductWeight',
+		label: __( 'Show Weight', 'gslider-blocks' ),
+	},
+	{
+		key: 'showProductDimensions',
+		label: __( 'Show Dimensions', 'gslider-blocks' ),
+	},
 	{
 		key: 'showStockLabel',
 		label: __( 'Show Stock Status', 'gslider-blocks' ),

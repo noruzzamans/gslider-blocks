@@ -5,6 +5,7 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import { decodeEntities } from '@wordpress/html-entities';
 import { Fragment } from '@wordpress/element';
 import { descriptionText, cutDescription } from './productDescription';
+import { META_FIELDS } from './metaFields';
 
 /** Tags the product name may use, as ProductCardBuilder::NAME_TAGS. */
 const NAME_TAGS = [ 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div', 'span' ];
@@ -252,6 +253,77 @@ const ProductDescription = ( {
 				</a>
 			) }
 		</div>
+	);
+};
+
+/**
+ * The value of one product detail from the Store API product, as
+ * ProductCardBuilder::meta_value() reads it.
+ *
+ * @param {Object} product Store API product.
+ * @param {string} key     `sku`, `brand`, `weight` or `dimensions`.
+ * @return {string} Plain text.
+ */
+const metaValue = ( product, key ) => {
+	switch ( key ) {
+		case 'sku':
+			return String( product.sku || '' ).trim();
+		case 'brand':
+			return ( product.brands || [] )
+				.map( ( brand ) => decodeEntities( brand.name ) )
+				.join( ', ' );
+		case 'weight':
+			return product.weight
+				? decodeEntities( product.formatted_weight || '' )
+				: '';
+		case 'dimensions': {
+			const set = Object.values( product.dimensions || {} ).some(
+				( value ) => String( value ?? '' ) !== ''
+			);
+			return set
+				? decodeEntities( product.formatted_dimensions || '' )
+				: '';
+		}
+	}
+	return '';
+};
+
+/**
+ * SKU, brand, weight and dimensions, as ProductCardBuilder::render_meta()
+ * prints them.
+ *
+ * @param {Object} props         Component properties.
+ * @param {Object} props.product Store API product.
+ * @param {Object} props.shown   Which details show, by key.
+ * @param {Object} props.labels  Custom labels, by key.
+ * @return {Element|null} Details.
+ */
+const ProductMeta = ( { product, shown, labels } ) => {
+	const items = META_FIELDS.filter( ( { key } ) => shown[ key ] )
+		.map( ( field ) => ( {
+			...field,
+			value: metaValue( product, field.key ),
+		} ) )
+		.filter( ( { value } ) => value );
+	if ( ! items.length ) {
+		return null;
+	}
+	return (
+		<dl className="gslider-product-carousel-meta">
+			{ items.map( ( { key, label, value } ) => (
+				<div
+					key={ key }
+					className={ `gslider-product-carousel-meta-item is-${ key }` }
+				>
+					<dt>
+						{ String( labels[ key ] || '' )
+							.replace( /<[^>]*>/g, '' )
+							.trim() || label }
+					</dt>{ ' ' }
+					<dd>{ value }</dd>
+				</div>
+			) ) }
+		</dl>
 	);
 };
 
@@ -543,6 +615,8 @@ const AddToCartButton = ( { product, buttonText } ) => {
  * @param {boolean} props.showReviewCount      Whether the review count shows.
  * @param {boolean} props.showEmptyRating      Whether unrated products show empty stars.
  * @param {boolean} props.showStock            Whether the stock text shows.
+ * @param {Object}  props.metaShown            Which details show: `{ sku, brand, weight, dimensions }`.
+ * @param {Object}  props.metaLabels           Custom labels of the details, by key.
  * @param {boolean} props.showStockBar         Whether the stock bar shows.
  * @param {string}  props.badgeContent         `text`, `percentage` or `both` on the sale badge.
  * @param {string}  props.badgeText            Custom sale badge text, or empty.
@@ -584,6 +658,8 @@ const ProductCard = ( {
 	showReviewCount = false,
 	showEmptyRating = false,
 	showStock = false,
+	metaShown = {},
+	metaLabels = {},
 	showStockBar = false,
 	badgeContent = 'text',
 	badgeText = '',
@@ -773,6 +849,11 @@ const ProductCard = ( {
 							/>
 						</div>
 					) : null }
+					<ProductMeta
+						product={ product }
+						shown={ metaShown }
+						labels={ metaLabels }
+					/>
 					<ProductStock
 						product={ product }
 						showLabel={ showStock }

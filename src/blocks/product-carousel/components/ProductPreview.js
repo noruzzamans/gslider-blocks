@@ -182,6 +182,18 @@ export const cardParts = ( attributes ) => ( {
 	nameLimitType: attributes.productNameLimitType || 'none',
 	nameLimit: attributes.productNameLimit?.Desktop ?? 2,
 	showDescription: onAnyDevice( attributes.showProductDescription, false ),
+	metaShown: {
+		sku: onAnyDevice( attributes.showProductSku, false ),
+		brand: onAnyDevice( attributes.showProductBrand, false ),
+		weight: onAnyDevice( attributes.showProductWeight, false ),
+		dimensions: onAnyDevice( attributes.showProductDimensions, false ),
+	},
+	metaLabels: {
+		sku: attributes.skuLabel || '',
+		brand: attributes.brandLabel || '',
+		weight: attributes.weightLabel || '',
+		dimensions: attributes.dimensionsLabel || '',
+	},
 	descriptionSource: attributes.productDescriptionSource || 'short',
 	descriptionLimitType: attributes.productDescriptionLimitType || 'words',
 	descriptionLimit: attributes.productDescriptionLimit?.Desktop ?? 20,

@@ -88,6 +88,10 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          *   `words` or `characters`, or clamped to that many `lines` by the styles
          *   (`description_limit_type`); `show_read_more` adds a link with
          *   `read_more_text` (empty keeps "Read more").
+         * - `show_sku`, `show_brand`, `show_weight`, `show_dimensions`: product
+         *   details under the price (default off), each with a label from
+         *   `sku_label`, `brand_label`, `weight_label` or `dimensions_label`
+         *   (empty keeps the default).
          * - `show_categories`, `show_tags`: category and tag labels above the name
          *   (default off), at most `category_max` / `tag_max` terms each (1 to 10,
          *   default 2), linked to their archives unless `term_links` is false.
@@ -244,6 +248,10 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             if ( '' !== $price ) {
                 $html .= '            <div class="gslider-product-carousel-price"><span class="price">' . $price . '</span></div>' . "\n"; // Filtered WooCommerce price HTML.
             }
+            $meta = self::render_meta( $product, $context );
+            if ( '' !== $meta ) {
+                $html .= '            ' . $meta . "\n"; // Escaped labels and values.
+            }
             $stock = self::render_stock( $product, $context );
             if ( '' !== $stock ) {
                 $html .= '            <div class="gslider-product-carousel-stock">' . $stock . '</div>' . "\n"; // WooCommerce's filtered stock HTML and an escaped bar.
@@ -344,6 +352,66 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
                 $html .= '<a class="gslider-product-carousel-read-more" href="' . esc_url( $link ) . '">' . esc_html( $label ) . '<span class="screen-reader-text">: ' . esc_html( $name ) . '</span></a>';
             }
             return $html . '</div>';
+        }
+
+        /**
+         * SKU, brand, weight and dimensions, in the store's units. A detail
+         * without a value prints nothing.
+         *
+         * @param \WC_Product $product Product.
+         * @param array       $context Card context.
+         * @return string Escaped HTML, or an empty string.
+         */
+        private static function render_meta( \WC_Product $product, array $context ): string {
+            $items = array();
+            foreach ( array(
+                'sku'        => __( 'SKU:', 'gslider-blocks' ),
+                'brand'      => __( 'Brand:', 'gslider-blocks' ),
+                'weight'     => __( 'Weight:', 'gslider-blocks' ),
+                'dimensions' => __( 'Dimensions:', 'gslider-blocks' ),
+            ) as $key => $default_label ) {
+                if ( empty( $context[ 'show_' . $key ] ) ) {
+                    continue;
+                }
+                $value = self::meta_value( $product, $key );
+                if ( '' === $value ) {
+                    continue;
+                }
+                $label   = trim( wp_strip_all_tags( (string) ( $context[ $key . '_label' ] ?? '' ) ) );
+                $label   = '' !== $label ? $label : $default_label;
+                $items[] = '<div class="gslider-product-carousel-meta-item is-' . $key . '"><dt>' . esc_html( $label ) . '</dt> <dd>' . esc_html( $value ) . '</dd></div>';
+            }
+            return $items ? '<dl class="gslider-product-carousel-meta">' . implode( '', $items ) . '</dl>' : '';
+        }
+
+        /**
+         * One product detail as plain text.
+         *
+         * @param \WC_Product $product Product.
+         * @param string      $key     `sku`, `brand`, `weight` or `dimensions`.
+         * @return string
+         */
+        private static function meta_value( \WC_Product $product, string $key ): string {
+            switch ( $key ) {
+                case 'sku':
+                    return trim( (string) $product->get_sku() );
+                case 'brand':
+                    $brands = get_the_terms( $product->get_id(), 'product_brand' );
+                    return is_array( $brands ) ? implode(
+                        ', ',
+                        array_map(
+                            static function ( $brand ) {
+                                return html_entity_decode( (string) $brand->name, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+                            },
+                            $brands
+                        )
+                    ) : '';
+                case 'weight':
+                    return $product->has_weight() ? html_entity_decode( (string) wc_format_weight( $product->get_weight() ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) : '';
+                case 'dimensions':
+                    return $product->has_dimensions() ? html_entity_decode( (string) wc_format_dimensions( $product->get_dimensions( false ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) : '';
+            }
+            return '';
         }
 
         /**

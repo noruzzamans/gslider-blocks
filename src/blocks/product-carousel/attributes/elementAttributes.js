@@ -56,6 +56,10 @@ const elementAttributes = {
 	showCategoryLabel: responsive( false ),
 	showTagLabel: responsive( false ),
 	showProductDescription: responsive( false ),
+	showProductSku: responsive( false ),
+	showProductBrand: responsive( false ),
+	showProductWeight: responsive( false ),
+	showProductDimensions: responsive( false ),
 
 	/**
 	 * Image: a registered size, an aspect ratio with cover or contain (and a
@@ -125,6 +129,15 @@ const elementAttributes = {
 	readMoreText: { type: 'string', default: '' },
 	...typographyAttributes( 'readMore' ),
 	...colorAttributes( 'readMore' ),
+
+	/** Details under the price: an empty label keeps "SKU:", "Brand:" and so on */
+	skuLabel: { type: 'string', default: '' },
+	brandLabel: { type: 'string', default: '' },
+	weightLabel: { type: 'string', default: '' },
+	dimensionsLabel: { type: 'string', default: '' },
+	...typographyAttributes( 'productMeta' ),
+	productMetaColor: { type: 'string', default: '' },
+	productMetaLabelColor: { type: 'string', default: '' },
 
 	/** Price */
 	...typographyAttributes( 'productPrice' ),

@@ -434,6 +434,31 @@ $pagination: ".swiper-pagination-product-carousel";
 		margin-top: 4px;
 	}
 
+	/* SKU, brand, weight and dimensions: one "Label value" line each. */
+	.gslider-product-carousel-meta {
+		margin: 0 0 8px;
+		font-size: 0.875em;
+		line-height: 1.5;
+
+		dt,
+		dd {
+			display: inline;
+			margin: 0;
+		}
+
+		dt {
+			font-weight: 600;
+		}
+
+		dd {
+			overflow-wrap: anywhere;
+		}
+	}
+
+	.gslider-product-carousel-meta-item {
+		display: block;
+	}
+
 	/* Category and tag labels above the name. */
 	.gslider-product-carousel-terms {
 		display: flex;

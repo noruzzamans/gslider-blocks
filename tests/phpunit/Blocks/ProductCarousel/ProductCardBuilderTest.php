@@ -22,6 +22,7 @@
  * 17. A long name can be clamped to lines or cut to words or characters, keeping the full name for screen readers.
  * 18. The first gallery image is added for the hover effect: lazy, with an empty alt, hidden from screen readers; products without a gallery are unchanged.
  * 19. The chosen image size reaches WooCommerce's image, and a chosen placeholder replaces the store's only for products without an image.
+ * 20. SKU, brand, weight and dimensions print with their labels in the store's units; empty values and hidden details print nothing.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
  */
@@ -158,6 +159,7 @@ class ProductCardBuilderTest {
 		$this->test_name_limit();
 		$this->test_hover_image();
 		$this->test_image_size_and_placeholder();
+		$this->test_meta();
 		fwrite( STDOUT, "\nAll ProductCardBuilder tests passed.\n" );
 	}
 
@@ -956,6 +958,48 @@ class ProductCardBuilderTest {
 		$this->assert_contains( 'image-90-woocommerce_thumbnail.jpg', ProductCardBuilder::render_card( $with, array( 'placeholder_id' => 95 ) ), 'A product with an image keeps it' );
 		$this->assert_contains( 'woocommerce-placeholder.png', ProductCardBuilder::render_card( $without ), 'Without a chosen placeholder the store\'s shows' );
 		$this->assert_contains( 'woocommerce-placeholder.png', ProductCardBuilder::render_card( $without, array( 'placeholder_id' => -3 ) ), 'A bad placeholder ID keeps the store\'s' );
+	}
+
+	/**
+	 * Test 20: product details.
+	 *
+	 * @return void
+	 */
+	public function test_meta(): void {
+		$this->reset();
+		gslider_wc_stub_add_term( 61, 'Black &amp; White', 'product_brand' );
+		gslider_wc_stub_add_term( 62, 'Aurora', 'product_brand' );
+		$full  = gslider_wc_stub_add_product(
+			array(
+				'sku'    => 'HD-<01>',
+				'weight' => '0.7',
+				'length' => '30',
+				'width'  => '25',
+				'height' => '3',
+				'meta'   => array( '_gslider_stub_brand_ids' => array( 61, 62 ) ),
+			)
+		);
+		$empty = gslider_wc_stub_add_product( array( 'name' => 'Bare' ) );
+		$all   = array(
+			'show_sku'        => true,
+			'show_brand'      => true,
+			'show_weight'     => true,
+			'show_dimensions' => true,
+		);
+
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $full ), 'gslider-product-carousel-meta' ), 'No details by default' );
+
+		$html = ProductCardBuilder::render_card( $full, $all );
+		$this->assert_contains( '<dl class="gslider-product-carousel-meta"><div class="gslider-product-carousel-meta-item is-sku"><dt>SKU:</dt> <dd>HD-&lt;01&gt;</dd></div>', $html, 'The SKU prints escaped, with its label, first' );
+		$this->assert_contains( '<dt>Brand:</dt> <dd>Black &amp; White, Aurora</dd>', $html, 'Every brand prints, once encoded' );
+		$this->assert_contains( '<dt>Weight:</dt> <dd>0.7 kg</dd>', $html, 'The weight uses the store unit' );
+		$this->assert_contains( "<dt>Dimensions:</dt> <dd>30 \u{00d7} 25 \u{00d7} 3 cm</dd>", $html, 'The dimensions use the store unit, with a real multiplication sign' );
+		$this->assert_true( strpos( $html, 'gslider-product-carousel-price' ) < strpos( $html, 'gslider-product-carousel-meta' ), 'The details sit under the price' );
+
+		$html = ProductCardBuilder::render_card( $full, array( 'show_weight' => true, 'weight_label' => ' <b>Mass</b> ' ) );
+		$this->assert_contains( '<dl class="gslider-product-carousel-meta"><div class="gslider-product-carousel-meta-item is-weight"><dt>Mass</dt> <dd>0.7 kg</dd></div></dl>', $html, 'One detail alone, with a plain custom label' );
+
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $empty, $all ), 'gslider-product-carousel-meta' ), 'A product without values prints no details box' );
 	}
 }
 

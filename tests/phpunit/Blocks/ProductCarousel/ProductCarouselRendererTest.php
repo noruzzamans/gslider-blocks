@@ -566,6 +566,14 @@ class ProductCarouselRendererTest {
 				'sale_position'           => 'top-left',
 				'out_of_stock_position'   => 'top-left',
 				'badges'                  => array(),
+				'show_sku'                => false,
+				'sku_label'               => '',
+				'show_brand'              => false,
+				'brand_label'             => '',
+				'show_weight'             => false,
+				'weight_label'            => '',
+				'show_dimensions'         => false,
+				'dimensions_label'        => '',
 				'show_categories'         => false,
 				'show_tags'               => false,
 				'category_max'            => 2,
@@ -635,6 +643,8 @@ class ProductCarouselRendererTest {
 		$parts = ProductCarouselRenderer::build_card_context( array( 'productNameTag' => array( 'h1' ), 'productNameLimitType' => 'pages' ) );
 		$this->assert_same( array( 'h3', 'none' ), array( $parts['name_tag'], $parts['name_limit_type'] ), 'A malformed tag and an unknown limit fall back' );
 		$this->assert_same( 'zoom', ProductCarouselRenderer::build_card_context( array( 'imageHoverEffect' => 'zoom' ) )['hover_image'], 'The hover effect reaches the cards' );
+		$parts = ProductCarouselRenderer::build_card_context( array( 'showProductBrand' => array( 'Desktop' => false, 'Tablet' => false, 'Mobile' => true ), 'brandLabel' => 'Maker:', 'skuLabel' => array( 'x' ) ) );
+		$this->assert_same( array( true, 'Maker:', false, '' ), array( $parts['show_brand'], $parts['brand_label'], $parts['show_sku'], $parts['sku_label'] ), 'Details: on for any device, custom labels, malformed labels empty' );
 		$this->assert_same( 'medium', ProductCarouselRenderer::build_card_context( array( 'productImageSize' => 'medium' ) )['image_size'], 'A registered image size reaches the cards' );
 		$this->assert_same( 'full', ProductCarouselRenderer::build_card_context( array( 'productImageSize' => 'full' ) )['image_size'], 'The full size is allowed' );
 		$this->assert_same( 'woocommerce_thumbnail', ProductCarouselRenderer::build_card_context( array( 'productImageSize' => 'huge' ) )['image_size'], 'An unregistered size falls back to the WooCommerce thumbnail' );

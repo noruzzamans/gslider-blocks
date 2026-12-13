@@ -25,6 +25,13 @@ const TOGGLED_PARTS = [
 	[ 'showStockBar', '.gslider-product-carousel-stock-bar' ],
 	[ 'showCategoryLabel', '.gslider-product-carousel-categories' ],
 	[ 'showTagLabel', '.gslider-product-carousel-tags' ],
+	[ 'showProductSku', '.gslider-product-carousel-meta-item.is-sku' ],
+	[ 'showProductBrand', '.gslider-product-carousel-meta-item.is-brand' ],
+	[ 'showProductWeight', '.gslider-product-carousel-meta-item.is-weight' ],
+	[
+		'showProductDimensions',
+		'.gslider-product-carousel-meta-item.is-dimensions',
+	],
 	[ 'showProductDescription', '.gslider-product-carousel-description' ],
 	[
 		'showOutOfStockBadge',
@@ -190,6 +197,14 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 		rule(
 			`${ wrapper } .gslider-product-carousel-read-more:hover, ${ wrapper } .gslider-product-carousel-read-more:focus-visible`,
 			declare( 'color', attributes.readMoreColorHover )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-meta dd`,
+			declare( 'color', attributes.productMetaColor )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-meta dt`,
+			declare( 'color', attributes.productMetaLabelColor )
 		),
 		rule( nameLink, declare( 'color', attributes.productNameColor ) ),
 		rule(
@@ -369,6 +384,10 @@ export const buildCardDeviceStyles = ( attributes, device, wrapper ) =>
 		rule(
 			`${ wrapper } .gslider-product-carousel-terms`,
 			buildTypographyCss( attributes, 'termLabel', device )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-meta`,
+			buildTypographyCss( attributes, 'productMeta', device )
 		),
 		rule(
 			`${ wrapper } .gslider-product-carousel-name.is-clamped`,

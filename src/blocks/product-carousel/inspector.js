@@ -33,6 +33,7 @@ import { BadgesPanel, BadgesStylePanel } from './inspector/BadgePanels';
 import { TermsPanel, TermsStylePanel } from './inspector/TermPanels';
 import NamePanel from './inspector/NamePanel';
 import ImagePanel from './inspector/ImagePanel';
+import { MetaPanel, MetaStylePanel } from './inspector/MetaPanels';
 import ImageStylePanel from './inspector/ImageStylePanel';
 import {
 	DescriptionPanel,
@@ -151,6 +152,12 @@ const Inspector = ( { attributes, setAttributes } ) => {
 						isOpen={ openPanel === 'description' }
 						onToggle={ () => togglePanel( 'description' ) }
 					/>
+					<MetaPanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						isOpen={ openPanel === 'meta' }
+						onToggle={ () => togglePanel( 'meta' ) }
+					/>
 					<RatingPanel
 						attributes={ attributes }
 						setAttributes={ setAttributes }
@@ -243,6 +250,13 @@ const Inspector = ( { attributes, setAttributes } ) => {
 						deviceType={ deviceType }
 						isOpen={ openPanel === 'rating-style' }
 						onToggle={ () => togglePanel( 'rating-style' ) }
+					/>
+					<MetaStylePanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						deviceType={ deviceType }
+						isOpen={ openPanel === 'meta-style' }
+						onToggle={ () => togglePanel( 'meta-style' ) }
 					/>
 					<StockStylePanel
 						attributes={ attributes }

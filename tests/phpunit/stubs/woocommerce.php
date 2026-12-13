@@ -1246,6 +1246,31 @@ if ( ! function_exists( 'gslider_wc_stub_add_term' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wc_format_weight' ) ) {
+	/**
+	 * Stub for wc_format_weight(): the weight with the store unit (kg).
+	 *
+	 * @param string $weight Weight.
+	 * @return string
+	 */
+	function wc_format_weight( $weight ) {
+		return '' !== (string) $weight ? $weight . ' kg' : __( 'N/A', 'woocommerce' );
+	}
+}
+
+if ( ! function_exists( 'wc_format_dimensions' ) ) {
+	/**
+	 * Stub for wc_format_dimensions(): "L &times; W &times; H cm".
+	 *
+	 * @param array $dimensions Dimensions.
+	 * @return string
+	 */
+	function wc_format_dimensions( $dimensions ) {
+		$set = array_filter( (array) $dimensions, 'strlen' );
+		return $set ? implode( ' &times; ', $set ) . ' cm' : __( 'N/A', 'woocommerce' );
+	}
+}
+
 if ( ! function_exists( 'get_the_terms' ) ) {
 	/**
 	 * Stub for WordPress get_the_terms(): a product's stub terms, by the
@@ -1260,7 +1285,11 @@ if ( ! function_exists( 'get_the_terms' ) ) {
 		if ( ! $product ) {
 			return false;
 		}
-		$ids   = 'product_tag' === $taxonomy ? $product->get_tag_ids() : $product->get_category_ids();
+		if ( 'product_brand' === $taxonomy ) {
+			$ids = array_map( 'intval', (array) $product->get_meta( '_gslider_stub_brand_ids' ) );
+		} else {
+			$ids = 'product_tag' === $taxonomy ? $product->get_tag_ids() : $product->get_category_ids();
+		}
 		$terms = [];
 		foreach ( $ids as $id ) {
 			if ( isset( $GLOBALS['gslider_wc_stub_terms'][ $id ] ) ) {
