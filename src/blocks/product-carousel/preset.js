@@ -1,6 +1,7 @@
 import presetClassicCard, {
 	classicCardStyles,
 } from './presets/presetClassicCard';
+import presetMinimal, { minimalStyles } from './presets/presetMinimal';
 
 /** Preset a new block starts with. */
 export const DEFAULT_PRESET = 'classic-card';
@@ -13,10 +14,11 @@ export const DEFAULT_PRESET = 'classic-card';
  */
 export const presetStyles = {
 	'classic-card': classicCardStyles,
+	minimal: minimalStyles,
 };
 
 /**
  * Product Carousel Block Presets, in the order the picker shows them. The
  * default comes first.
  */
-export const PRODUCT_CAROUSEL_PRESETS = [ presetClassicCard ];
+export const PRODUCT_CAROUSEL_PRESETS = [ presetClassicCard, presetMinimal ];

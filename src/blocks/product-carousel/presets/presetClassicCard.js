@@ -49,6 +49,19 @@ export const classicCardStyles = {
 	peekNextProduct: allDevices( false ),
 	showThumbsNav: false,
 
+	/* Card parts per device. The shop's own texts and behaviour choices
+	   (button text, badge texts, review count, dimmed sold-out images) are
+	   not part of a preset. */
+	showProductImage: allDevices( true ),
+	showProductName: allDevices( true ),
+	showProductPrice: allDevices( true ),
+	showSaleBadge: allDevices( true ),
+	showAddToCart: allDevices( true ),
+	showProductRating: allDevices( true ),
+	showStockLabel: allDevices( false ),
+	showStockBar: allDevices( false ),
+	showOutOfStockBadge: allDevices( false ),
+
 	/* Card */
 	equalHeight: true,
 	productTextAlign: allDevices( '' ),
@@ -124,6 +137,31 @@ export const classicCardStyles = {
 	saleBadgeBorderRadiusDesktop: box( '4' ),
 	saleBadgeBorderRadiusTablet: emptyBox,
 	saleBadgeBorderRadiusMobile: emptyBox,
+	saleBadgePosition: '',
+	saleBadgeShape: '',
+	saleBadgeFontSize: allDevices( '' ),
+	saleBadgeFontWeight: '',
+	saleBadgeTextTransform: '',
+	saleBadgeLineHeight: allDevices( '' ),
+
+	/* Stock label and bar (shown when the shop turns them on). */
+	productStockFontSize: allDevices( '' ),
+	productStockFontWeight: '',
+	productStockTextTransform: '',
+	productStockLineHeight: allDevices( '' ),
+	productStockColor: '',
+	stockBarColor: '#b32d2e',
+	stockBarTrackColor: '#dcdcde',
+	stockBarHeight: allDevices( '' ),
+
+	/* Out-of-stock badge: white on #1e1e1e is 16:1. */
+	outOfStockBadgePosition: 'top-left',
+	outOfStockBadgeFontSize: allDevices( '' ),
+	outOfStockBadgeFontWeight: '',
+	outOfStockBadgeTextTransform: '',
+	outOfStockBadgeLineHeight: allDevices( '' ),
+	outOfStockBadgeColor: '#ffffff',
+	outOfStockBadgeBackgroundColor: '#1e1e1e',
 };
 
 /**
