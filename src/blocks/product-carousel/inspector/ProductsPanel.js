@@ -22,6 +22,7 @@ import { syncAllDevices } from '@Carousel/inspector/deviceIndependent';
 import { parsePostIds } from '@Utils/getPostQueryArgs';
 import {
 	MAX_PRODUCTS,
+	PRODUCT_LIST_SOURCES,
 	STORE_PRODUCTS_PATH,
 	parseProductQueryOptions,
 } from '@Utils/getProductQueryArgs';
@@ -33,6 +34,8 @@ const PRODUCT_SOURCE_OPTIONS = [
 	{ value: 'best_selling', label: __( 'Best Selling', 'gslider-blocks' ) },
 	{ value: 'top_rated', label: __( 'Top Rated', 'gslider-blocks' ) },
 	{ value: 'related', label: __( 'Related', 'gslider-blocks' ) },
+	{ value: 'upsells', label: __( 'Upsells', 'gslider-blocks' ) },
+	{ value: 'cross_sells', label: __( 'Cross-sells', 'gslider-blocks' ) },
 	{ value: 'category', label: __( 'Category', 'gslider-blocks' ) },
 	{ value: 'tag', label: __( 'Tag', 'gslider-blocks' ) },
 	{ value: 'picked', label: __( 'Hand-picked', 'gslider-blocks' ) },
@@ -49,7 +52,14 @@ const PRODUCT_ORDER_OPTIONS = [
 	{ value: 'asc', label: __( 'ASC', 'gslider-blocks' ) },
 ];
 
-/** What the related source shows without a product to relate to. */
+/** Label of the product picker of the related, upsell and cross-sell sources. */
+const PRODUCT_PICKER_LABELS = {
+	related: __( 'Related To', 'gslider-blocks' ),
+	upsells: __( 'Upsells Of', 'gslider-blocks' ),
+	cross_sells: __( 'Cross-sells Of', 'gslider-blocks' ),
+};
+
+/** What the related, upsell and cross-sell sources show without a product. */
 const RELATED_FALLBACK_OPTIONS = [
 	{ value: 'none', label: __( 'Nothing', 'gslider-blocks' ) },
 	{ value: 'latest', label: __( 'Latest', 'gslider-blocks' ) },
@@ -82,6 +92,14 @@ const SOURCE_HELP = {
 	),
 	related: __(
 		'Products in the same category or with the same tag as the product, never the product itself. When it has more related products than shown, WooCommerce picks them at random.',
+		'gslider-blocks'
+	),
+	upsells: __(
+		'The upsells set on the product, in their order. Products hidden from the shop do not show.',
+		'gslider-blocks'
+	),
+	cross_sells: __(
+		'The cross-sells set on the product, in their order. On the cart page, the cross-sells of the products in the cart; that page is not cached.',
 		'gslider-blocks'
 	),
 	category: __(
@@ -338,6 +356,10 @@ const ProductsPanel = ( {
 	const isPicked = source === 'picked';
 	// Best selling and top rated keep WooCommerce's order; categories and tags only narrow them.
 	const isRanked = source === 'best_selling' || source === 'top_rated';
+	// Related products, upsells and cross-sells are lists of one product.
+	const isProductList = PRODUCT_LIST_SOURCES.includes( source );
+	// Upsells and cross-sells keep the order set on the product.
+	const isSetOrder = source === 'upsells' || source === 'cross_sells';
 
 	return (
 		<PanelBody
@@ -427,14 +449,14 @@ const ProductsPanel = ( {
 				/>
 			) }
 
-			{ source === 'related' && (
+			{ isProductList && (
 				<>
 					<ProductPicker
 						pickedIds={ relatedProduct ? [ relatedProduct ] : [] }
 						onChange={ ( ids ) =>
 							setAttributes( { relatedProduct: ids[ 0 ] || 0 } )
 						}
-						label={ __( 'Related To', 'gslider-blocks' ) }
+						label={ PRODUCT_PICKER_LABELS[ source ] }
 						placeholder={ __(
 							'The product of the page',
 							'gslider-blocks'
@@ -443,7 +465,7 @@ const ProductsPanel = ( {
 					/>
 					<p className="components-base-control__help">
 						{ __(
-							'Leave empty to relate to the product of the page, as in the single product template.',
+							'Leave empty to use the product of the page, as in the single product template.',
 							'gslider-blocks'
 						) }
 					</p>
@@ -484,7 +506,7 @@ const ProductsPanel = ( {
 						resetFallbackValue="6"
 						isRangeUnit={ false }
 					/>
-					{ source !== 'related' && (
+					{ ! isProductList && (
 						<ResponsiveRangeControl
 							label={ __( 'Offset', 'gslider-blocks' ) }
 							rangeValue={ offset }
@@ -505,7 +527,7 @@ const ProductsPanel = ( {
 							isRangeUnit={ false }
 						/>
 					) }
-					{ ! isRanked && (
+					{ ! isRanked && ! isSetOrder && (
 						<>
 							<SelectControls
 								label={ __( 'Order By', 'gslider-blocks' ) }

@@ -288,4 +288,26 @@ describe( 'getProductQueryArgs', () => {
 			} )
 		);
 	} );
+
+	it( 'previews upsells and cross-sells with the latest products', () => {
+		[ 'upsells', 'cross_sells' ].forEach( ( productSource ) =>
+			expect(
+				getProductQueryArgs(
+					{
+						productSource,
+						relatedProduct: 51,
+						orderBy: 'title',
+						order: 'asc',
+						offset: 3,
+					},
+					51
+				)
+			).toEqual( {
+				catalog_visibility: 'catalog',
+				per_page: 6,
+				orderby: 'date',
+				order: 'desc',
+			} )
+		);
+	} );
 } );

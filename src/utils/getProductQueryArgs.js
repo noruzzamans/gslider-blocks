@@ -15,12 +15,17 @@ export const PRODUCT_SOURCES = [
 	'best_selling',
 	'top_rated',
 	'related',
+	'upsells',
+	'cross_sells',
 	'category',
 	'tag',
 	'picked',
 ];
 
-/** Related source fallbacks, as ProductQueryBuilder::RELATED_FALLBACKS. */
+/** Sources that show products of one product, as ProductQueryBuilder::PRODUCT_SOURCES. */
+export const PRODUCT_LIST_SOURCES = [ 'related', 'upsells', 'cross_sells' ];
+
+/** Fallbacks of those sources, as ProductQueryBuilder::RELATED_FALLBACKS. */
 export const RELATED_FALLBACKS = [
 	'none',
 	'latest',
@@ -160,7 +165,9 @@ export const parseProductQueryOptions = ( attributes = {} ) => {
  *   products, the front end picks at random when the page is rendered.
  * - The related source relates to the product chosen in the block, or else
  *   to the product being edited. With neither, the fallback source shows,
- *   or nothing, as ProductQueryBuilder::resolve_related() does.
+ *   or nothing, as ProductQueryBuilder::resolve_product_source() does.
+ * - Upsells and cross-sells have no Store API parameter: the preview shows
+ *   the latest products, and the editor says the page shows the real list.
  *
  * @param {Object} attributes       Block attributes.
  * @param {number} currentProductId ID of the product being edited, 0 when it is not a product.
@@ -219,6 +226,11 @@ export const getProductQueryArgs = (
 			args.related = product;
 			break;
 		}
+		case 'upsells':
+		case 'cross_sells':
+			args.orderby = 'date';
+			args.order = 'desc';
+			break;
 		case 'category':
 			if ( ! options.categories.length ) {
 				return null;
@@ -246,9 +258,10 @@ export const getProductQueryArgs = (
 			break;
 	}
 
-	// Hand-picked and related products are a set list; an offset does not apply.
+	// Hand-picked products and a product's own lists are set lists; an offset does not apply.
 	if (
-		! [ 'picked', 'related' ].includes( options.source ) &&
+		options.source !== 'picked' &&
+		! PRODUCT_LIST_SOURCES.includes( options.source ) &&
 		options.offset > 0
 	) {
 		args.offset = options.offset;

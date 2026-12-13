@@ -15,6 +15,8 @@
  * 9. The best-seller query asks for published products with sales, most sold first, as IDs, 1 to 100.
  * 10. Related products relate to the chosen product or the page's product, never include it,
  *     and fall back to the chosen source, or to nothing, without a visible product.
+ * 11. Upsells and cross-sells keep the order set on the product; on the cart page,
+ *     cross-sells come from the cart; empty lists match nothing.
  *
  * @package GSlider\Tests\Query
  */
@@ -133,6 +135,7 @@ class ProductQueryBuilderTest {
 		$this->test_best_selling_and_top_rated();
 		$this->test_best_seller_query();
 		$this->test_related_products();
+		$this->test_upsells_and_cross_sells();
 		fwrite( STDOUT, "\nAll ProductQueryBuilder tests passed.\n" );
 	}
 
@@ -205,6 +208,8 @@ class ProductQueryBuilderTest {
 			'best_selling' => array(),
 			'top_rated'    => array( 'productCategories' => array( 15 ) ),
 			'related'      => array( 'relatedProduct' => 1001 ),
+			'upsells'      => array( 'relatedProduct' => 1001 ),
+			'cross_sells'  => array( 'relatedProduct' => 1001 ),
 			'category'     => array( 'productCategories' => array( 15 ) ),
 			'tag'          => array( 'productTags' => array( 9 ) ),
 			'picked'       => array( 'includeProducts' => '12,13' ),
@@ -430,7 +435,7 @@ class ProductQueryBuilderTest {
 		$page   = 77;
 
 		$related = static function ( array $attributes, int $current ) {
-			$options = ProductQueryBuilder::resolve_related( ProductQueryBuilder::parse_query_options( array_merge( array( 'productSource' => 'related' ), $attributes ) ), $current );
+			$options = ProductQueryBuilder::resolve_product_source( ProductQueryBuilder::parse_query_options( array_merge( array( 'productSource' => 'related' ), $attributes ) ), $current );
 			return array( $options, ProductQueryBuilder::build_query_args( $options ) );
 		};
 
@@ -476,8 +481,70 @@ class ProductQueryBuilderTest {
 		list( $options ) = $related( array( 'relatedFallback' => 'picked' ), 0 );
 		$this->assert_same( array( 'related', 'none' ), array( $options['source'], $options['related_fallback'] ), 'A fallback that needs a choice is not allowed' );
 
-		$latest = ProductQueryBuilder::resolve_related( ProductQueryBuilder::parse_query_options( array( 'productSource' => 'latest' ) ), $shirt->get_id() );
+		$latest = ProductQueryBuilder::resolve_product_source( ProductQueryBuilder::parse_query_options( array( 'productSource' => 'latest' ) ), $shirt->get_id() );
 		$this->assert_same( 'latest', $latest['source'], 'Other sources are left as they are' );
+	}
+
+	/**
+	 * Test 11: upsells and cross-sells.
+	 *
+	 * @return void
+	 */
+	public function test_upsells_and_cross_sells(): void {
+		$this->reset();
+		$cap   = gslider_wc_stub_add_product();
+		$mug   = gslider_wc_stub_add_product();
+		$bag   = gslider_wc_stub_add_product();
+		$shirt = gslider_wc_stub_add_product(
+			array(
+				'upsell_ids'     => array( $mug->get_id(), $cap->get_id() ),
+				'cross_sell_ids' => array( $bag->get_id(), $cap->get_id() ),
+			)
+		);
+
+		$list = static function ( array $attributes, int $current ) {
+			$options = ProductQueryBuilder::resolve_product_source( ProductQueryBuilder::parse_query_options( $attributes ), $current );
+			return array( $options, ProductQueryBuilder::build_query_args( $options ) );
+		};
+
+		list( , $args ) = $list(
+			array(
+				'productSource'   => 'upsells',
+				'orderBy'         => 'title',
+				'offset'          => 4,
+				'productsPerPage' => 1,
+			),
+			$shirt->get_id()
+		);
+		$this->assert_same( array( $mug->get_id(), $cap->get_id() ), $args['post__in'], 'Upsells of the page\'s product, in the order set on it' );
+		$this->assert_same( array( 'post__in', false, false, 1 ), array( $args['orderby'], isset( $args['order'] ), isset( $args['offset'] ), $args['posts_per_page'] ), 'Their order is kept, the offset does not apply and the count does' );
+
+		list( , $args ) = $list( array( 'productSource' => 'cross_sells', 'relatedProduct' => $shirt->get_id() ), 0 );
+		$this->assert_same( array( $bag->get_id(), $cap->get_id() ), $args['post__in'], 'Cross-sells of the chosen product, in their order' );
+
+		list( , $args ) = $list( array( 'productSource' => 'upsells' ), $cap->get_id() );
+		$this->assert_same( array( 0 ), $args['post__in'], 'A product without upsells shows nothing' );
+
+		list( $options, $args ) = $list( array( 'productSource' => 'cross_sells' ), 0 );
+		$this->assert_same( array( 'cross_sells', false, array( 0 ) ), array( $options['source'], isset( $options['cart_cross_sells'] ), $args['post__in'] ), 'Away from the cart and a product, nothing shows' );
+
+		list( $options ) = $list( array( 'productSource' => 'upsells', 'relatedFallback' => 'featured' ), 0 );
+		$this->assert_same( 'featured', $options['source'], 'Without a product, the fallback source applies' );
+
+		$GLOBALS['gslider_wc_stub_is_cart'] = true;
+		WC()->cart                          = new WC_Cart( array( $cap->get_id(), $bag->get_id() ) );
+		list( $options, $args )             = $list( array( 'productSource' => 'cross_sells', 'relatedFallback' => 'latest' ), 0 );
+		$this->assert_same( array( $cap->get_id(), $bag->get_id() ), $options['cart_cross_sells'] ?? null, 'On the cart page, cross-sells come from the cart' );
+		$this->assert_same( array( 'cross_sells', array( $cap->get_id(), $bag->get_id() ) ), array( $options['source'], $args['post__in'] ), 'and the fallback does not replace them' );
+
+		list( , $args ) = $list( array( 'productSource' => 'upsells' ), 0 );
+		$this->assert_same( array( 0 ), $args['post__in'], 'The cart has no upsells' );
+
+		WC()->cart                          = new WC_Cart( array() );
+		list( , $args )                     = $list( array( 'productSource' => 'cross_sells' ), 0 );
+		$GLOBALS['gslider_wc_stub_is_cart'] = false;
+		WC()->cart                          = null;
+		$this->assert_same( array( 0 ), $args['post__in'], 'An empty cart shows nothing' );
 	}
 }
 

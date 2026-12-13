@@ -21,6 +21,7 @@
  * 14. Images load lazily; above the fold, the first view loads at once with a high
  *     priority; optional feature scripts load only for the features that are on.
  * 15. Related products relate to the product of the block's `postId` context.
+ * 16. Cross-sells on the cart page come from the cart and keep the page out of page caches.
  *
  * Case 1 needs a site without WooCommerce, so this file runs itself again in
  * a child process without the WooCommerce stubs for that case.
@@ -270,6 +271,7 @@ class ProductCarouselRendererTest {
 		$this->test_centered_and_free_scroll();
 		$this->test_image_loading_and_feature_scripts();
 		$this->test_related_products_follow_the_page();
+		$this->test_cart_cross_sells_skip_page_cache();
 		fwrite( STDOUT, "\nAll ProductCarouselRenderer tests passed.\n" );
 	}
 
@@ -828,6 +830,34 @@ class ProductCarouselRendererTest {
 			)
 		);
 		$this->assert_contains( 'Mug', $html, 'The fallback source prints without a product' );
+	}
+
+	/**
+	 * Case 16: cross-sells on the cart page.
+	 *
+	 * @return void
+	 */
+	public function test_cart_cross_sells_skip_page_cache(): void {
+		gslider_wc_stub_reset();
+		$cap   = gslider_wc_stub_add_product( array( 'name' => 'Cap' ) );
+		$bag   = gslider_wc_stub_add_product( array( 'name' => 'Bag' ) );
+		$shirt = gslider_wc_stub_add_product( array( 'name' => 'Shirt', 'cross_sell_ids' => array( $bag->get_id() ) ) );
+
+		$GLOBALS['gslider_wc_stub_nocache'] = 0;
+		$block                              = new WP_Block();
+		$block->context['postId']           = $shirt->get_id();
+		$html                               = ProductCarouselRenderer::render( array( 'productSource' => 'cross_sells' ), '', $block );
+		$this->assert_contains( 'Bag', $html, 'A product page shows the cross-sells of its product' );
+		$this->assert_same( 0, $GLOBALS['gslider_wc_stub_nocache'], 'and stays cacheable' );
+
+		$GLOBALS['gslider_wc_stub_is_cart'] = true;
+		WC()->cart                          = new WC_Cart( array( $cap->get_id() ) );
+		$html                               = ProductCarouselRenderer::render( array( 'productSource' => 'cross_sells' ) );
+		$GLOBALS['gslider_wc_stub_is_cart'] = false;
+		WC()->cart                          = null;
+		$this->assert_contains( 'Cap', $html, 'The cart page shows the cross-sells of the cart' );
+		$this->assert_same( false, strpos( $html, 'Bag' ), 'and only those' );
+		$this->assert_same( 1, $GLOBALS['gslider_wc_stub_nocache'], 'A list read from the cart keeps the page out of page caches' );
 	}
 }
 

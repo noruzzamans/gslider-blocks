@@ -48,11 +48,21 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
          *
          * @var string[]
          */
-        public const SOURCES = array( 'latest', 'featured', 'on_sale', 'best_selling', 'top_rated', 'related', 'category', 'tag', 'picked' );
+        public const SOURCES = array( 'latest', 'featured', 'on_sale', 'best_selling', 'top_rated', 'related', 'upsells', 'cross_sells', 'category', 'tag', 'picked' );
 
         /**
-         * What the related source shows when there is no product to relate
-         * to: nothing, or one of the sources that need no choice.
+         * Sources that show products of one product: its related products,
+         * upsells or cross-sells.
+         *
+         * @since 1.2.4
+         *
+         * @var string[]
+         */
+        public const PRODUCT_SOURCES = array( 'related', 'upsells', 'cross_sells' );
+
+        /**
+         * What the related, upsell and cross-sell sources show when there is
+         * no product: nothing, or one of the sources that need no choice.
          *
          * @since 1.2.4
          *
@@ -135,21 +145,25 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
         }
 
         /**
-         * Picks the product the related source relates to.
+         * Picks the product whose related products, upsells or cross-sells
+         * show.
          *
          * The product chosen in the block wins; otherwise the product of the
          * page, such as in a single product template. A product that does
-         * not exist or is hidden from the shop does not count. With no
-         * product, the fallback source applies, or nothing shows.
+         * not exist or is hidden from the shop does not count. On the cart
+         * page, cross-sells come from the products in the visitor's cart and
+         * `cart_cross_sells` lists them. Otherwise the fallback source
+         * applies, or nothing shows.
          *
          * @since 1.2.4
          *
          * @param array $options         Options from parse_query_options().
          * @param int   $current_post_id ID of the post the block shows on, 0 when unknown.
-         * @return array Options; for the related source, with `related_product` set or the fallback source.
+         * @return array Options; for these sources, with `related_product` set, `cart_cross_sells` set or the fallback source.
          */
-        public static function resolve_related( array $options, int $current_post_id ): array {
-            if ( 'related' !== ( $options['source'] ?? '' ) ) {
+        public static function resolve_product_source( array $options, int $current_post_id ): array {
+            $source = (string) ( $options['source'] ?? '' );
+            if ( ! in_array( $source, self::PRODUCT_SOURCES, true ) ) {
                 return $options;
             }
 
@@ -165,7 +179,14 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
             }
 
             $options['related_product'] = 0;
-            $fallback                   = (string) ( $options['related_fallback'] ?? 'none' );
+
+            // The visitor's cart is read on the cart page only, which WooCommerce keeps out of page caches.
+            if ( 'cross_sells' === $source && function_exists( 'is_cart' ) && is_cart() && function_exists( 'WC' ) && isset( WC()->cart ) ) {
+                $options['cart_cross_sells'] = array_map( 'intval', (array) WC()->cart->get_cross_sells() );
+                return $options;
+            }
+
+            $fallback = (string) ( $options['related_fallback'] ?? 'none' );
             if ( 'none' !== $fallback && in_array( $fallback, self::RELATED_FALLBACKS, true ) ) {
                 $options['source'] = $fallback;
             }
@@ -272,10 +293,24 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
 
                 case 'related':
                     // Products in the same category or with the same tag, as WooCommerce relates them;
-                    // resolve_related() picked the product, which never shows in its own list.
+                    // resolve_product_source() picked the product, which never shows in its own list.
                     $product_id       = (int) $options['related_product'];
                     $related          = $product_id > 0 ? wc_get_related_products( $product_id, (int) $options['count'] ) : array();
                     $args['post__in'] = self::ids_or_none( array_diff( array_map( 'intval', $related ), array( $product_id ) ) );
+                    break;
+
+                case 'upsells':
+                case 'cross_sells':
+                    // In the order set on the product, or of the cart; resolve_product_source() picked them.
+                    $product = $options['related_product'] > 0 ? wc_get_product( (int) $options['related_product'] ) : null;
+                    if ( $product ) {
+                        $ids = 'upsells' === $source ? $product->get_upsell_ids() : $product->get_cross_sell_ids();
+                    } else {
+                        $ids = 'cross_sells' === $source ? ( $options['cart_cross_sells'] ?? array() ) : array();
+                    }
+                    $args['post__in'] = self::ids_or_none( (array) $ids );
+                    $args['orderby']  = 'post__in';
+                    unset( $args['order'] );
                     break;
 
                 case 'category':
@@ -298,8 +333,8 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                     break;
             }
 
-            // Hand-picked and related products are a set list; an offset does not apply.
-            if ( ! in_array( $source, array( 'picked', 'related' ), true ) && $options['offset'] > 0 ) {
+            // Hand-picked products and a product's own lists are set lists; an offset does not apply.
+            if ( 'picked' !== $source && ! in_array( $source, self::PRODUCT_SOURCES, true ) && $options['offset'] > 0 ) {
                 $args['offset'] = (int) $options['offset'];
             }
 

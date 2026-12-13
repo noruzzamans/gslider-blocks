@@ -162,6 +162,13 @@ if ( ! class_exists( 'WooCommerce' ) ) {
 		public $query;
 
 		/**
+		 * Cart of the visitor, or null where WooCommerce has none (REST, admin).
+		 *
+		 * @var WC_Cart|null
+		 */
+		public $cart = null;
+
+		/**
 		 * Single instance.
 		 *
 		 * @var WooCommerce|null
@@ -191,6 +198,69 @@ if ( ! function_exists( 'WC' ) ) {
 	 */
 	function WC() { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.FunctionNameInvalid -- WooCommerce's own name.
 		return WooCommerce::instance();
+	}
+}
+
+if ( ! class_exists( 'WC_Cart' ) ) {
+	/**
+	 * Stand-in for WC_Cart: only the cross-sells of its products.
+	 */
+	class WC_Cart {
+
+		/**
+		 * Cross-sell IDs of the products in the cart.
+		 *
+		 * @var int[]
+		 */
+		private $cross_sells;
+
+		/**
+		 * Creates a cart.
+		 *
+		 * @param int[] $cross_sells Cross-sell IDs of its products.
+		 */
+		public function __construct( array $cross_sells = [] ) {
+			$this->cross_sells = $cross_sells;
+		}
+
+		/**
+		 * Cross-sell IDs of the products in the cart.
+		 *
+		 * @return int[]
+		 */
+		public function get_cross_sells() {
+			return $this->cross_sells;
+		}
+	}
+}
+
+if ( ! function_exists( 'is_cart' ) ) {
+	/**
+	 * Whether the page is the cart page: `$GLOBALS['gslider_wc_stub_is_cart']`.
+	 *
+	 * @return bool
+	 */
+	function is_cart() {
+		return ! empty( $GLOBALS['gslider_wc_stub_is_cart'] );
+	}
+}
+
+if ( ! class_exists( 'WC_Cache_Helper' ) ) {
+	/**
+	 * Stand-in for WC_Cache_Helper: counts the requests to skip page caches.
+	 */
+	class WC_Cache_Helper {
+
+		/**
+		 * Counts a request to keep the page out of page caches.
+		 *
+		 * @param mixed $return Value to return.
+		 * @return mixed
+		 */
+		public static function set_nocache_constants( $return = true ) {
+			$GLOBALS['gslider_wc_stub_nocache'] = ( $GLOBALS['gslider_wc_stub_nocache'] ?? 0 ) + 1;
+			return $return;
+		}
 	}
 }
 
