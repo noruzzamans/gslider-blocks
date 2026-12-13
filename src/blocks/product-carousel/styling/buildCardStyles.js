@@ -18,6 +18,7 @@ const TOGGLED_PARTS = [
 	[ 'showProductPrice', '.gslider-product-carousel-price' ],
 	[ 'showSaleBadge', '.gslider-product-carousel-image .onsale' ],
 	[ 'showAddToCart', '.gslider-product-carousel-actions' ],
+	[ 'showProductRating', '.gslider-product-carousel-rating' ],
 ];
 
 /**
@@ -137,6 +138,10 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 			].join( ' ' )
 		),
 		rule(
+			`${ wrapper } .gslider-product-carousel-rating .star-rating span::before`,
+			declare( 'color', attributes.ratingStarColor )
+		),
+		rule(
 			`${ wrapper } .gslider-product-carousel-image .onsale`,
 			[
 				declare( 'color', attributes.saleBadgeColor ),
@@ -210,6 +215,12 @@ export const buildCardDeviceStyles = ( attributes, device, wrapper ) =>
 				'border-radius',
 				attributes[ `saleBadgeBorderRadius${ device }CssStyle` ]
 			)
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-rating .star-rating`,
+			attributes.ratingStarSize?.[ device ]
+				? `font-size: ${ attributes.ratingStarSize[ device ] }px;`
+				: ''
 		),
 		rule(
 			`${ wrapper } .gslider-product-carousel-actions .button`,

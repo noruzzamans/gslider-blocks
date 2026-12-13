@@ -1,7 +1,7 @@
 /**
  * WordPress dependencies
  */
-import { __ } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { decodeEntities } from '@wordpress/html-entities';
 
 /** Tags the product name may use, as ProductCardBuilder::NAME_TAGS. */
@@ -103,6 +103,67 @@ const ProductImage = ( { product, lazyLoad } ) => {
 };
 
 /**
+ * Whether the store shows star ratings (reviews and ratings both on), as
+ * WooCommerce tells its blocks; assumed on when the setting is missing.
+ *
+ * @return {boolean} True when ratings show.
+ */
+const ratingsEnabled = () =>
+	typeof window === 'undefined' ||
+	window.wcSettings?.reviewRatingsEnabled !== false;
+
+/**
+ * The star rating the PHP card prints with wc_get_rating_html(): the stars
+ * with WooCommerce's text alternative, an optional review count, or empty
+ * stars for a product without reviews when asked.
+ *
+ * @param {Object}  props                 Component props.
+ * @param {Object}  props.product         Store API product.
+ * @param {boolean} props.showReviewCount Whether the review count shows.
+ * @param {boolean} props.showEmptyRating Whether unrated products show empty stars.
+ * @return {Element|null} Rating.
+ */
+const ProductRating = ( { product, showReviewCount, showEmptyRating } ) => {
+	const average = parseFloat( product.average_rating ) || 0;
+	const count = parseInt( product.review_count, 10 ) || 0;
+	if ( ! ratingsEnabled() || ( average <= 0 && ! showEmptyRating ) ) {
+		return null;
+	}
+
+	const shown = average.toFixed( 2 );
+	const label =
+		average > 0
+			? /* translators: %s: rating. */
+			  sprintf( __( 'Rated %s out of 5', 'gslider-blocks' ), shown )
+			: __( 'Not yet rated', 'gslider-blocks' );
+
+	return (
+		<div className="gslider-product-carousel-rating">
+			<div className="star-rating" role="img" aria-label={ label }>
+				<span style={ { width: `${ ( average / 5 ) * 100 }%` } } />
+			</div>
+			{ showReviewCount && count > 0 && (
+				<span className="gslider-product-carousel-review-count">
+					<span aria-hidden="true">({ count })</span>
+					<span className="screen-reader-text">
+						{ sprintf(
+							/* translators: %s: number of customer reviews. */
+							_n(
+								'%s customer review',
+								'%s customer reviews',
+								count,
+								'gslider-blocks'
+							),
+							count
+						) }
+					</span>
+				</span>
+			) }
+		</div>
+	);
+};
+
+/**
  * The add to cart button WooCommerce prints in the shop loop
  * (`woocommerce_template_loop_add_to_cart()`), from the Store API's
  * `add_to_cart` text and description. A custom text replaces the visible
@@ -155,17 +216,20 @@ const AddToCartButton = ( { product, buttonText } ) => {
  * filters only change the front end, so for those the preview is an
  * approximation.
  *
- * @param {Object}  props            Component props.
- * @param {Object}  props.product    Store API product.
- * @param {string}  props.nameTag    Tag of the product name.
- * @param {boolean} props.showImage  Whether the image (and the sale badge on it) shows.
- * @param {boolean} props.showName   Whether the name shows.
- * @param {boolean} props.showPrice  Whether the price shows.
- * @param {boolean} props.showBadge  Whether the sale badge shows.
- * @param {boolean} props.showButton Whether the add to cart button shows.
- * @param {string}  props.buttonText Custom button text, or empty.
- * @param {boolean} props.lazyLoad   Whether the image loads lazily.
- * @param {string}  props.slideClass Class of the outer element.
+ * @param {Object}  props                 Component props.
+ * @param {Object}  props.product         Store API product.
+ * @param {string}  props.nameTag         Tag of the product name.
+ * @param {boolean} props.showImage       Whether the image (and the sale badge on it) shows.
+ * @param {boolean} props.showName        Whether the name shows.
+ * @param {boolean} props.showPrice       Whether the price shows.
+ * @param {boolean} props.showBadge       Whether the sale badge shows.
+ * @param {boolean} props.showButton      Whether the add to cart button shows.
+ * @param {string}  props.buttonText      Custom button text, or empty.
+ * @param {boolean} props.showRating      Whether the star rating shows.
+ * @param {boolean} props.showReviewCount Whether the review count shows.
+ * @param {boolean} props.showEmptyRating Whether unrated products show empty stars.
+ * @param {boolean} props.lazyLoad        Whether the image loads lazily.
+ * @param {string}  props.slideClass      Class of the outer element.
  * @return {Element} Slide.
  */
 const ProductCard = ( {
@@ -177,6 +241,9 @@ const ProductCard = ( {
 	showBadge = true,
 	showButton = true,
 	buttonText = '',
+	showRating = true,
+	showReviewCount = false,
+	showEmptyRating = false,
 	lazyLoad = true,
 	slideClass = 'swiper-slide',
 } ) => {
@@ -225,6 +292,13 @@ const ProductCard = ( {
 								{ name }
 							</a>
 						</NameTag>
+					) }
+					{ showRating && (
+						<ProductRating
+							product={ product }
+							showReviewCount={ showReviewCount }
+							showEmptyRating={ showEmptyRating }
+						/>
 					) }
 					{ showPrice && product.price_html ? (
 						<div className="gslider-product-carousel-price">

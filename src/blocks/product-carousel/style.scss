@@ -77,6 +77,25 @@ $wrapper: ".gslider-product-carousel-wrapper";
 		}
 	}
 
+	/* WooCommerce floats its stars; in a card they follow the text alignment. */
+	.gslider-product-carousel-rating {
+		margin: 4px 0;
+		line-height: 1;
+
+		.star-rating {
+			display: inline-block;
+			float: none;
+			margin: 0;
+			vertical-align: middle;
+		}
+	}
+
+	.gslider-product-carousel-review-count {
+		margin-inline-start: 6px;
+		font-size: 0.875em;
+		vertical-align: middle;
+	}
+
 	.gslider-product-carousel-name {
 		margin: 12px 0 4px;
 		overflow-wrap: anywhere;

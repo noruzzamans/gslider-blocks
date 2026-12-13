@@ -66,6 +66,9 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          *   whether the image, the name, the price, the sale badge and the
          *   add to cart button print, default true.
          * - `button_text`: text for the button; empty keeps WooCommerce's text.
+         * - `show_rating`: whether the star rating prints, default true.
+         * - `show_review_count`: whether the review count follows the stars, default false.
+         * - `show_empty_rating`: whether a product without reviews shows empty stars, default false.
          * - `image_size`: image size, default `woocommerce_thumbnail`.
          * - `lazy_load`: whether the image loads lazily, default true.
          *
@@ -163,6 +166,10 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             if ( $show_name ) {
                 $html .= '            <' . $name_tag . ' class="gslider-product-carousel-name"><a class="gslider-product-carousel-name-link" href="' . esc_url( $link ) . '">' . esc_html( $name ) . '</a></' . $name_tag . '>' . "\n";
             }
+            $rating = self::shows( $context, 'show_rating' ) ? self::render_rating( $product, $context ) : '';
+            if ( '' !== $rating ) {
+                $html .= '            <div class="gslider-product-carousel-rating">' . $rating . '</div>' . "\n"; // WooCommerce's filtered rating HTML.
+            }
             $price = self::shows( $context, 'show_price' ) ? (string) $product->get_price_html() : '';
             if ( '' !== $price ) {
                 $html .= '            <div class="gslider-product-carousel-price"><span class="price">' . $price . '</span></div>' . "\n"; // Filtered WooCommerce price HTML.
@@ -176,6 +183,52 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             $html .= '</div>' . "\n";
 
             return $html;
+        }
+
+        /**
+         * The product's star rating, as WooCommerce prints it in the shop loop.
+         *
+         * Nothing prints when the store has reviews or ratings switched off.
+         * A product without reviews prints nothing, or empty stars when the
+         * block asks for them. The stars carry WooCommerce's text alternative
+         * ("Rated 4.50 out of 5"); the optional count adds the number of
+         * reviews for screen readers too.
+         *
+         * @since 1.2.4
+         *
+         * @param \WC_Product $product Product.
+         * @param array       $context Rendering context.
+         * @return string Rating HTML, or an empty string.
+         */
+        private static function render_rating( \WC_Product $product, array $context ): string {
+            if ( ! function_exists( 'wc_review_ratings_enabled' ) || ! wc_review_ratings_enabled() || ! function_exists( 'wc_get_rating_html' ) ) {
+                return '';
+            }
+
+            // The stored average ("4.50") is passed as WooCommerce's loop passes it.
+            $average = $product->get_average_rating();
+            $count   = (int) $product->get_review_count();
+
+            if ( (float) $average > 0 ) {
+                $stars = (string) wc_get_rating_html( $average, $count );
+            } elseif ( ! empty( $context['show_empty_rating'] ) ) {
+                $stars = '<div class="star-rating" role="img" aria-label="' . esc_attr__( 'Not yet rated', 'gslider-blocks' ) . '"><span style="width:0%"></span></div>';
+                $stars = (string) apply_filters( 'woocommerce_product_get_rating_html', $stars, 0, 0 );
+            } else {
+                return '';
+            }
+
+            if ( '' === $stars ) {
+                return '';
+            }
+
+            if ( ! empty( $context['show_review_count'] ) && $count > 0 ) {
+                $stars .= '<span class="gslider-product-carousel-review-count"><span aria-hidden="true">(' . esc_html( number_format_i18n( $count ) ) . ')</span>'
+                    /* translators: %s: number of customer reviews. */
+                    . '<span class="screen-reader-text">' . esc_html( sprintf( _n( '%s customer review', '%s customer reviews', $count, 'gslider-blocks' ), number_format_i18n( $count ) ) ) . '</span></span>';
+            }
+
+            return $stars;
         }
 
         /**

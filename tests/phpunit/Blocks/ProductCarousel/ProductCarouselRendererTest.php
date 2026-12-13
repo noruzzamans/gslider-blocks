@@ -496,13 +496,16 @@ class ProductCarouselRendererTest {
 	public function test_card_parts_and_equal_height(): void {
 		$this->assert_same(
 			array(
-				'lazy_load'   => true,
-				'show_image'  => true,
-				'show_name'   => true,
-				'show_price'  => true,
-				'show_badge'  => true,
-				'show_button' => true,
-				'button_text' => '',
+				'lazy_load'         => true,
+				'show_image'        => true,
+				'show_name'         => true,
+				'show_price'        => true,
+				'show_badge'        => true,
+				'show_button'       => true,
+				'button_text'       => '',
+				'show_rating'       => true,
+				'show_review_count' => false,
+				'show_empty_rating' => false,
 			),
 			ProductCarouselRenderer::build_card_context( array() ),
 			'Missing toggles mean every card part prints'

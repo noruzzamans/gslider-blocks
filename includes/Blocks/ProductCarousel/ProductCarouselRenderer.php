@@ -159,7 +159,10 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
                     ? AttributeSanitizer::is_any_breakpoint_enabled( $attributes[ $attribute ] )
                     : true;
             }
-            $context['button_text'] = isset( $attributes['addToCartText'] ) && is_string( $attributes['addToCartText'] ) ? $attributes['addToCartText'] : '';
+            $context['button_text']       = isset( $attributes['addToCartText'] ) && is_string( $attributes['addToCartText'] ) ? $attributes['addToCartText'] : '';
+            $context['show_rating']       = ! isset( $attributes['showProductRating'] ) || ! is_array( $attributes['showProductRating'] ) || AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showProductRating'] );
+            $context['show_review_count'] = ! empty( $attributes['showReviewCount'] );
+            $context['show_empty_rating'] = ! empty( $attributes['showEmptyRating'] );
             return $context;
         }
 

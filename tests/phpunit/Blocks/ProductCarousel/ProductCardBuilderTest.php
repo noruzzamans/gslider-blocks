@@ -12,6 +12,7 @@
  * 7. A missing product renders nothing.
  * 8. The image, sale badge and price can each be left out; the badge goes with the image.
  * 9. WooCommerce's loop button prints for each product type, with a custom text and unique description IDs.
+ * 10. The star rating prints with its text alternative, an optional review count and optional empty stars, and never with ratings off.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
  */
@@ -133,6 +134,7 @@ class ProductCardBuilderTest {
 		$this->test_missing_product_renders_nothing();
 		$this->test_parts_can_be_left_out();
 		$this->test_add_to_cart_button();
+		$this->test_star_rating();
 		fwrite( STDOUT, "\nAll ProductCardBuilder tests passed.\n" );
 	}
 
@@ -460,6 +462,55 @@ class ProductCardBuilderTest {
 		$this->assert_contains( 'id="' . $a[1] . '"', $first, 'The description element carries the ID the button points to' );
 
 		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $simple, array( 'show_button' => false ) ), 'gslider-product-carousel-actions' ), 'The button can be left out' );
+	}
+
+	/**
+	 * Test 10: the star rating.
+	 *
+	 * @return void
+	 */
+	public function test_star_rating(): void {
+		global $wp_options;
+		$this->reset();
+		$wp_options = array();
+
+		$rated   = gslider_wc_stub_add_product(
+			array(
+				'name'           => 'Hoodie',
+				'regular_price'  => '45',
+				'average_rating' => 4.5,
+				'rating_count'   => 3,
+				'review_count'   => 3,
+			)
+		);
+		$unrated = gslider_wc_stub_add_product(
+			array(
+				'name'          => 'Cap',
+				'regular_price' => '16',
+			)
+		);
+
+		$html = ProductCardBuilder::render_card( $rated );
+		$this->assert_contains( '<div class="gslider-product-carousel-rating"><div class="star-rating" role="img" aria-label="Rated 4.50 out of 5">', $html, 'A rated product prints WooCommerce\'s stars with their text alternative' );
+		$this->assert_true( strpos( $html, 'gslider-product-carousel-rating' ) < strpos( $html, 'gslider-product-carousel-price' ), 'The rating comes before the price, as in WooCommerce\'s loop' );
+		$this->assert_true( false === strpos( $html, 'review-count' ), 'The review count is off by default' );
+
+		$count = ProductCardBuilder::render_card( $rated, array( 'show_review_count' => true ) );
+		$this->assert_contains( '<span aria-hidden="true">(3)</span><span class="screen-reader-text">3 customer reviews</span>', $count, 'The review count shows a number and tells screen readers what it counts' );
+
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $unrated ), 'star-rating' ), 'An unrated product prints no stars by default' );
+		$empty = ProductCardBuilder::render_card( $unrated, array( 'show_empty_rating' => true, 'show_review_count' => true ) );
+		$this->assert_contains( 'role="img" aria-label="Not yet rated"><span style="width:0%"></span>', $empty, 'Empty stars are named "Not yet rated"' );
+		$this->assert_true( false === strpos( $empty, 'review-count' ), 'No review count prints for a product without reviews' );
+
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $rated, array( 'show_rating' => false ) ), 'star-rating' ), 'The rating can be left out' );
+
+		$wp_options['woocommerce_enable_review_rating'] = 'no';
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $rated, array( 'show_empty_rating' => true ) ), 'star-rating' ), 'With star ratings off in WooCommerce, no rating prints' );
+		$wp_options['woocommerce_enable_review_rating'] = 'yes';
+		$wp_options['woocommerce_enable_reviews']       = 'no';
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $rated ), 'star-rating' ), 'With reviews off in WooCommerce, no rating prints' );
+		$wp_options = array();
 	}
 }
 

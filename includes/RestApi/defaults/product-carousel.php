@@ -600,6 +600,11 @@ return [
 		'Tablet' => true,
 		'Mobile' => true,
 	],
+	'showProductRating' => [
+		'Desktop' => true,
+		'Tablet' => true,
+		'Mobile' => true,
+	],
 	'equalHeight' => true,
 	'productTextAlign' => [
 		'Desktop' => '',
@@ -938,6 +943,14 @@ return [
 	],
 	'productButtonBorderRadiusMobileCssStyle' => '',
 	'productButtonBorderRadiusLink' => true,
+	'showReviewCount' => false,
+	'showEmptyRating' => false,
+	'ratingStarColor' => '',
+	'ratingStarSize' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
 	'saleBadgeColor' => '#ffffff',
 	'saleBadgeBackgroundColor' => '#b32d2e',
 	'saleBadgeBorderRadiusUnits' => [

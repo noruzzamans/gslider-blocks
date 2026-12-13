@@ -25,6 +25,7 @@ const elementAttributes = {
 	showProductPrice: responsive( true ),
 	showSaleBadge: responsive( true ),
 	showAddToCart: responsive( true ),
+	showProductRating: responsive( true ),
 
 	/** Card layout */
 	equalHeight: { type: 'boolean', default: true },
@@ -52,6 +53,12 @@ const elementAttributes = {
 	...colorAttributes( 'productButtonBackground' ),
 	...spacingAttributes( 'productButton', 'Padding' ),
 	...borderAttributes( 'productButton' ),
+
+	/** Rating: WooCommerce's stars, shown when the store has ratings on */
+	showReviewCount: { type: 'boolean', default: false },
+	showEmptyRating: { type: 'boolean', default: false },
+	ratingStarColor: { type: 'string', default: '' },
+	ratingStarSize: responsive( '' ),
 
 	/** Sale badge */
 	saleBadgeColor: { type: 'string', default: '#ffffff' },
