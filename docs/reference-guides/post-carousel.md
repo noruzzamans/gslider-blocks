@@ -230,7 +230,7 @@ The option list is `POST_CAROUSEL_EFFECT_OPTIONS` in `src/constants/index.js`. T
 
 - **Posts in view:** `carouselPerColumn` counts rows, and the width-based column cap of §4.1 is skipped.
 - **Height:** with `carouselVerticalHeight` empty, `fitColumns.js` measures every slide at its natural height and sizes the container for `slidesPerView` of the tallest, so no card is cut. A height set per device reaches the stylesheet as `--gslider-vertical-height`; a stacked image then shrinks to fit (down to 64px), and the height is raised only when the text of the cards would not fit. The height is fitted again on resize and after web fonts load.
-- **Controls:** the arrows turn to point up and down. Bullets stay in a row under the slides, dynamic bullets are off, and the progress bar stays horizontal (`progressbarOpposite`), so the pagination settings mean the same as in a horizontal carousel. With keyboard navigation on, the up and down keys move the carousel.
+- **Controls:** the arrows turn to point up and down. With the `center` arrow position, the previous arrow sits above the slides and the next arrow below them, both centred across the carousel, so a tall carousel never pushes them out of view; `outside` keeps room above and below the slides (`navigationArrowPositionOutsidePadding`) instead of at the sides, and the image-centre offset of `arrowPosition.js` does not apply. Bullets stay in a row under the slides, dynamic bullets are off, and the progress bar stays horizontal (`progressbarOpposite`), so the pagination settings mean the same as in a horizontal carousel. With keyboard navigation on, the up and down keys move the carousel.
 
 ---
 

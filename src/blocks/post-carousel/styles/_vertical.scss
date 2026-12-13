@@ -74,6 +74,36 @@
 		}
 	}
 
+	/*
+	 * Centred arrows sit above and below the slides, centred across them, so
+	 * a tall carousel never pushes them out of view. Outside arrows use the
+	 * room the wrapper keeps above and below; inside arrows sit at the edges.
+	 */
+	.gslider-navigation-default-icon-wrapper.center,
+	.gslider-navigation-custom-icon-wrapper.center {
+
+		.swiper-button-prev,
+		.swiper-button-next {
+			inset-inline: 0;
+			margin-inline: auto;
+			translate: none;
+		}
+
+		.swiper-button-prev {
+			top: var(--gslider-vertical-arrow-edge, 0);
+			bottom: auto;
+		}
+
+		.swiper-button-next {
+			top: auto;
+			bottom: var(--gslider-vertical-arrow-edge, 0);
+		}
+	}
+
+	&.inside {
+		--gslider-vertical-arrow-edge: var(--swiper-navigation-sides-offset, 10px);
+	}
+
 	/* The arrows point up and down. */
 	.swiper-button-prev::after,
 	.swiper-button-next::after,

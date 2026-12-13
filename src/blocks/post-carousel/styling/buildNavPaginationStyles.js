@@ -7,6 +7,7 @@ import {
 	buildNavArrowBorderRadius,
 	buildTypographyCss,
 } from './styleHelpers';
+import { resolveCarouselDirection } from '../carouselEffect';
 
 const DEVICES = [ 'Desktop', 'Tablet', 'Mobile' ];
 
@@ -80,7 +81,11 @@ const buildOutsideWrapperPaddingRule = ( attributes, device ) => {
 	) {
 		paddingRule = `padding: 0 0 ${ offsetVal };`;
 	} else if ( navigationArrowPosition === 'center' ) {
-		paddingRule = `padding: 0 ${ offsetVal };`;
+		// A vertical carousel has its centred arrows above and below the slides.
+		paddingRule =
+			resolveCarouselDirection( attributes ) === 'vertical'
+				? `padding: ${ offsetVal } 0;`
+				: `padding: 0 ${ offsetVal };`;
 	}
 
 	return `

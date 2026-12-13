@@ -48,8 +48,10 @@ const offsetTopWithin = ( element, ancestor ) => {
 export const getArrowOffset = ( wrapper ) => {
 	// Images share one height only in equal-height cards, and only centred
 	// arrows are positioned by this offset.
+	// A vertical carousel puts its centred arrows above and below the slides.
 	if (
 		! wrapper?.matches( IMAGE_ON_TOP_LAYOUTS ) ||
+		wrapper.classList.contains( 'is-direction-vertical' ) ||
 		! wrapper.classList.contains( 'center' ) ||
 		! wrapper.classList.contains( 'has-equal-height' )
 	) {
