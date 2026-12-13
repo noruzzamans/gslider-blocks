@@ -84,3 +84,17 @@ Product cards carry links and buttons in every slide, so the block meets these r
 - the pause button is 36 by 36.
 
 **Order and markup:** the pause button comes before the slides. Product images and image links carry no `title` attribute.
+
+## Transforms
+
+**Into Product Carousel:** from the WooCommerce Product Collection block, its older product grid blocks, and a Post Carousel whose post type is `product`. The query maps onto the carousel's own sources:
+
+| From | Mapping |
+| --- | --- |
+| Product Collection | The collection picks the source (featured, on sale, best sellers, top rated, hand-picked, related, upsells, cross-sells, by category, by tag, new arrivals, catalog). Without a collection, the query picks it. Count, offset, order (date or title), categories, tags, hand-picked products, "hide out of stock" and the desktop columns carry over. |
+| Newest, On Sale, Best Selling, Top Rated, Hand-picked, Category and Tag grid blocks | Columns × rows become the count. Date or title order, categories (where the source uses them), tags, picked products and the hidden card parts carry over. |
+| Post Carousel of products | Count, offset, order, product categories or tags, hand-picked posts, and every carousel setting both blocks share. |
+
+**What is dropped without an error:** settings with no equivalent here, such as a price order, a new-arrivals time frame or a price range. Hand-picked products keep the order they were picked in.
+
+**Back to Product Collection:** the transform uses the collection WooCommerce registers for the source, with its product template, then the count, order, terms, picked products, stock rule and columns.
