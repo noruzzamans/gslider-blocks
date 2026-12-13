@@ -20,6 +20,7 @@
  * 15. Category and tag labels show up to their limit, linked or plain, with the number left out; names are escaped.
  * 16. The description shows under the name, cut or clamped, escaped, with an optional "Read more" link that names the product.
  * 17. A long name can be clamped to lines or cut to words or characters, keeping the full name for screen readers.
+ * 18. The first gallery image is added for the hover effect: lazy, with an empty alt, hidden from screen readers; products without a gallery are unchanged.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
  */
@@ -154,6 +155,7 @@ class ProductCardBuilderTest {
 		$this->test_term_labels();
 		$this->test_description();
 		$this->test_name_limit();
+		$this->test_hover_image();
 		fwrite( STDOUT, "\nAll ProductCardBuilder tests passed.\n" );
 	}
 
@@ -894,6 +896,41 @@ class ProductCardBuilderTest {
 
 		$this->assert_contains( '<div class="gslider-product-carousel-name"><a', ProductCardBuilder::render_card( $short, array( 'name_tag' => 'div' ) ), 'The name can be a div' );
 		$this->assert_contains( '<h3 class="gslider-product-carousel-name"><a', ProductCardBuilder::render_card( $short, array( 'name_tag' => 'script' ) ), 'An unknown tag falls back to h3' );
+	}
+
+	/**
+	 * Test 18: hover image.
+	 *
+	 * @return void
+	 */
+	public function test_hover_image(): void {
+		$this->reset();
+		$gallery = gslider_wc_stub_add_product(
+			array(
+				'image_id'          => 70,
+				'gallery_image_ids' => array( 71, 72 ),
+			)
+		);
+		$plain   = gslider_wc_stub_add_product( array( 'image_id' => 80 ) );
+
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $gallery ), 'hover-image' ), 'No hover image by default' );
+
+		$html = ProductCardBuilder::render_card( $gallery, array( 'hover_image' => 'fade' ) );
+		$this->assert_contains( '<div class="gslider-product-carousel-image has-hover-image is-hover-fade">', $html, 'The image box names the effect' );
+		$this->assert_contains( 'image-71-woocommerce_thumbnail.jpg', $html, 'The first gallery image is used' );
+		$this->assert_true( false === strpos( $html, 'image-72-' ), 'Only one gallery image is loaded' );
+		$this->assert_contains( 'class="gslider-product-carousel-hover-image"', $html, 'The hover image has its class' );
+		$this->assert_contains( 'alt=""', $html, 'The hover image has an empty alt' );
+		$this->assert_contains( 'aria-hidden="true"', $html, 'The hover image is hidden from screen readers' );
+		$this->assert_contains( 'loading="lazy"', substr( $html, strpos( $html, 'gslider-product-carousel-hover-image"' ) - 300 ), 'The hover image loads lazily' );
+		$this->assert_true( strpos( $html, 'image-70-' ) < strpos( $html, 'image-71-' ) && strpos( $html, 'image-71-' ) < strpos( $html, '</a>' ), 'The hover image follows the main image inside the image link' );
+
+		$this->assert_contains( 'is-hover-flip', ProductCardBuilder::render_card( $gallery, array( 'hover_image' => 'flip', 'image_size' => 'large' ) ), 'Every effect is named' );
+		$this->assert_contains( 'image-71-large.jpg', ProductCardBuilder::render_card( $gallery, array( 'hover_image' => 'flip', 'image_size' => 'large' ) ), 'The hover image uses the main image size' );
+
+		$html = ProductCardBuilder::render_card( $plain, array( 'hover_image' => 'fade' ) );
+		$this->assert_contains( '<div class="gslider-product-carousel-image">', $html, 'A product without a gallery is unchanged' );
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $gallery, array( 'hover_image' => 'spin' ) ), 'hover-image' ), 'An unknown effect adds nothing' );
 	}
 }
 

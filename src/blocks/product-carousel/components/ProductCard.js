@@ -9,6 +9,9 @@ import { descriptionText, cutDescription } from './productDescription';
 /** Tags the product name may use, as ProductCardBuilder::NAME_TAGS. */
 const NAME_TAGS = [ 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div', 'span' ];
 
+/** Transitions of the hover image, as ProductCardBuilder::HOVER_EFFECTS. */
+const HOVER_EFFECTS = [ 'fade', 'slide', 'zoom', 'flip' ];
+
 /**
  * Links in the canvas select the block instead of leaving the editor.
  *
@@ -499,6 +502,7 @@ const AddToCartButton = ( { product, buttonText } ) => {
  * @param {Object}  props                      Component props.
  * @param {Object}  props.product              Store API product.
  * @param {string}  props.nameTag              Tag of the product name.
+ * @param {string}  props.hoverEffect          `none`, `fade`, `slide`, `zoom` or `flip`.
  * @param {string}  props.nameLimitType        `none`, `lines`, `words` or `characters`.
  * @param {number}  props.nameLimit            Most lines, words or characters.
  * @param {boolean} props.showImage            Whether the image (and the sale badge on it) shows.
@@ -537,6 +541,7 @@ const AddToCartButton = ( { product, buttonText } ) => {
 const ProductCard = ( {
 	product,
 	nameTag = 'h3',
+	hoverEffect = 'none',
 	nameLimitType = 'none',
 	nameLimit = 2,
 	showImage = true,
@@ -572,6 +577,10 @@ const ProductCard = ( {
 	slideClass = 'swiper-slide',
 } ) => {
 	const name = nameText( product.name );
+	// The Store API lists the main image first, then the gallery.
+	const hoverImage = HOVER_EFFECTS.includes( hoverEffect )
+		? product.images?.[ 1 ]
+		: null;
 	const link = product.permalink || '#';
 	const NameTag = NAME_TAGS.includes( String( nameTag ).toLowerCase() )
 		? String( nameTag ).toLowerCase()
@@ -619,7 +628,13 @@ const ProductCard = ( {
 		<div className={ slideClass }>
 			<article className={ productClasses( product ).join( ' ' ) }>
 				{ showImage && (
-					<div className="gslider-product-carousel-image">
+					<div
+						className={ `gslider-product-carousel-image${
+							hoverImage
+								? ` has-hover-image is-hover-${ hoverEffect }`
+								: ''
+						}` }
+					>
 						<a
 							className="gslider-product-carousel-image-link"
 							href={ link }
@@ -630,6 +645,18 @@ const ProductCard = ( {
 								product={ product }
 								lazyLoad={ lazyLoad }
 							/>
+							{ hoverImage && (
+								<img
+									src={
+										hoverImage.thumbnail || hoverImage.src
+									}
+									className="gslider-product-carousel-hover-image"
+									alt=""
+									aria-hidden="true"
+									loading="lazy"
+									decoding="async"
+								/>
+							) }
 						</a>
 						{ primary &&
 							! stacks[ primary.corner ] &&

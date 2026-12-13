@@ -640,6 +640,7 @@ return [
 		'Tablet' => false,
 		'Mobile' => false,
 	],
+	'imageHoverEffect' => 'none',
 	'equalHeight' => true,
 	'productTextAlign' => [
 		'Desktop' => '',

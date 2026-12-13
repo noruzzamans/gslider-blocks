@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T16:35:51+00:00\n"
+"POT-Creation-Date: 2026-12-13T16:40:30+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -232,9 +232,9 @@ msgstr ""
 #. translators: %d: Number of remaining categories.
 #. translators: %d: number of categories not shown.
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:214
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:335
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:375
 #: src/blocks/post-carousel/edit.js:1493
-#: src/blocks/product-carousel/components/ProductCard.js:260
+#: src/blocks/product-carousel/components/ProductCard.js:263
 msgid "%d more category"
 msgid_plural "%d more categories"
 msgstr[0] ""
@@ -243,9 +243,9 @@ msgstr[1] ""
 #. translators: %d: Number of remaining tags.
 #. translators: %d: number of tags not shown.
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:232
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:337
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:377
 #: src/blocks/post-carousel/edit.js:1531
-#: src/blocks/product-carousel/components/ProductCard.js:276
+#: src/blocks/product-carousel/components/ProductCard.js:279
 msgid "%d more tag"
 msgid_plural "%d more tags"
 msgstr[0] ""
@@ -394,65 +394,65 @@ msgstr ""
 msgid "Top rated"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:173
-#: src/blocks/product-carousel/components/ProductCard.js:590
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:178
+#: src/blocks/product-carousel/components/ProductCard.js:599
 msgid "Out of stock"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:290
-#: src/blocks/product-carousel/components/ProductCard.js:205
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:330
+#: src/blocks/product-carousel/components/ProductCard.js:208
 msgid "Read more"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:377
-#: src/blocks/product-carousel/components/ProductCard.js:123
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:417
+#: src/blocks/product-carousel/components/ProductCard.js:126
 msgid "Sale!"
 msgstr ""
 
 #. translators: %d: discount in percent.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:389
-#: src/blocks/product-carousel/components/ProductCard.js:138
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:429
+#: src/blocks/product-carousel/components/ProductCard.js:141
 msgid "Up to -%d%%"
 msgstr ""
 
 #. translators: %d: discount in percent.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:391
-#: src/blocks/product-carousel/components/ProductCard.js:140
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:431
+#: src/blocks/product-carousel/components/ProductCard.js:143
 msgid "-%d%%"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:472
-#: src/blocks/product-carousel/components/ProductCard.js:369
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:512
+#: src/blocks/product-carousel/components/ProductCard.js:372
 msgid "Not yet rated"
 msgstr ""
 
 #. translators: %s: number of customer reviews.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:485
-#: src/blocks/product-carousel/components/ProductCard.js:382
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:525
+#: src/blocks/product-carousel/components/ProductCard.js:385
 msgid "%s customer review"
 msgid_plural "%s customer reviews"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of items sold, 2: number of items left.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:520
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:560
 msgid "%1$s sold, %2$s left"
 msgstr ""
 
 #. translators: 1: button text, 2: product name.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:561
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:601
 msgid "%1$s: &ldquo;%2$s&rdquo;"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:394
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:395
 msgid "Left Arrow"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:395
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:396
 msgid "Right Arrow"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:426
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:427
 msgid "Product thumbnails"
 msgstr ""
 
@@ -2666,6 +2666,7 @@ msgstr ""
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:35
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:20
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:33
+#: src/blocks/product-carousel/inspector/ImagePanel.js:8
 #: src/blocks/product-carousel/inspector/NamePanel.js:22
 #: src/components/animation-control/index.js:15
 #: src/components/animation-control/index.js:75
@@ -2919,12 +2920,14 @@ msgid "Each headline is typed out, held, then replaced by the next. Screen reade
 msgstr ""
 
 #: src/blocks/news-ticker/inspector.js:46
+#: src/blocks/product-carousel/inspector/ImagePanel.js:10
 #: src/constants/index.js:185
 #: src/constants/index.js:193
 msgid "Slide"
 msgstr ""
 
 #: src/blocks/news-ticker/inspector.js:47
+#: src/blocks/product-carousel/inspector/ImagePanel.js:9
 #: src/constants/index.js:186
 #: src/constants/index.js:200
 msgid "Fade"
@@ -4038,16 +4041,16 @@ msgstr ""
 msgid "One post in focus at full size with a soft shadow, and the posts on either side shown smaller and dimmed."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductCard.js:100
+#: src/blocks/product-carousel/components/ProductCard.js:103
 msgid "Placeholder"
 msgstr ""
 
 #. translators: %s: rating.
-#: src/blocks/product-carousel/components/ProductCard.js:368
+#: src/blocks/product-carousel/components/ProductCard.js:371
 msgid "Rated %s out of 5"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductCard.js:431
+#: src/blocks/product-carousel/components/ProductCard.js:434
 msgid "Stock bar: the page shows how many were sold and how many are left."
 msgstr ""
 
@@ -4107,29 +4110,29 @@ msgstr ""
 msgid "No published product that is visible in the shop matches these settings. Change them, or show other products."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:218
+#: src/blocks/product-carousel/components/ProductPreview.js:219
 msgid "Loading products…"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:223
+#: src/blocks/product-carousel/components/ProductPreview.js:224
 msgid "The products could not be loaded"
 msgstr ""
 
 #. translators: %s: error message from the WooCommerce Store API.
-#: src/blocks/product-carousel/components/ProductPreview.js:235
+#: src/blocks/product-carousel/components/ProductPreview.js:236
 msgid "WooCommerce answered: %s"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:238
+#: src/blocks/product-carousel/components/ProductPreview.js:239
 msgid "unknown error"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:268
+#: src/blocks/product-carousel/components/ProductPreview.js:269
 msgid "Show the latest products"
 msgstr ""
 
 #. translators: %d: number of products in the preview.
-#: src/blocks/product-carousel/components/ProductPreview.js:276
+#: src/blocks/product-carousel/components/ProductPreview.js:277
 msgid "%d product shown."
 msgid_plural "%d products shown."
 msgstr[0] ""
@@ -4144,7 +4147,7 @@ msgstr ""
 msgid "Product Carousel needs WooCommerce %1$s or newer. This site runs WooCommerce %2$s. Update WooCommerce to use it. Until then, nothing shows on the page."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector.js:96
+#: src/blocks/product-carousel/inspector.js:97
 msgid "Show Part of the Next Product"
 msgstr ""
 
@@ -4324,6 +4327,28 @@ msgstr ""
 
 #: src/blocks/product-carousel/inspector/EmptyResultPanel.js:33
 msgid "Shown on the page when no product matches. Leave it empty to show nothing."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ImagePanel.js:11
+msgid "Zoom"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ImagePanel.js:12
+#: src/constants/index.js:188
+#: src/constants/index.js:202
+msgid "Flip"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ImagePanel.js:27
+msgid "Product Image"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ImagePanel.js:32
+msgid "Second Image on Hover"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ImagePanel.js:40
+msgid "Shows the first gallery image when the pointer is on the card or the keyboard reaches it. Products without a gallery and touch screens keep the main image; with reduced motion the images swap without moving."
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/NamePanel.js:11
@@ -4820,11 +4845,11 @@ msgstr ""
 msgid "A white card with a soft border: the image with the sale badge on it, then the name, the price, the stars and the add to cart button."
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetHorizontalSplit.js:62
+#: src/blocks/product-carousel/presets/presetHorizontalSplit.js:65
 msgid "Horizontal Split"
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetHorizontalSplit.js:63
+#: src/blocks/product-carousel/presets/presetHorizontalSplit.js:66
 msgid "Wide cards with the image on one side and the name, rating, price, short description and button on the other; on phones the text sits below the image."
 msgstr ""
 
@@ -5931,11 +5956,6 @@ msgstr ""
 
 #: src/constants/index.js:181
 msgid "Ridge"
-msgstr ""
-
-#: src/constants/index.js:188
-#: src/constants/index.js:202
-msgid "Flip"
 msgstr ""
 
 #: src/constants/index.js:189

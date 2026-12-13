@@ -355,6 +355,63 @@ $pagination: ".swiper-pagination-product-carousel";
 		}
 	}
 
+	/*
+	 * Second image on hover and keyboard focus. It lies over the main image,
+	 * so nothing moves around it; touch screens keep the main image.
+	 */
+	.gslider-product-carousel-image.has-hover-image {
+
+		.gslider-product-carousel-image-link {
+			position: relative;
+			display: block;
+			overflow: hidden;
+		}
+
+		.gslider-product-carousel-image-link > img {
+			transition: opacity 0.35s ease, transform 0.35s ease;
+		}
+
+		.gslider-product-carousel-hover-image {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			opacity: 0;
+			pointer-events: none;
+		}
+
+		&.is-hover-slide .gslider-product-carousel-hover-image {
+			opacity: 1;
+			transform: translateX(100%);
+		}
+
+		&.is-hover-zoom .gslider-product-carousel-hover-image {
+			transform: scale(1.15);
+		}
+
+		&.is-hover-flip {
+
+			.gslider-product-carousel-image-link {
+				perspective: 900px;
+				overflow: visible;
+			}
+
+			.gslider-product-carousel-image-link > img {
+				backface-visibility: hidden;
+			}
+
+			.gslider-product-carousel-hover-image {
+				opacity: 1;
+				transform: rotateY(-180deg);
+			}
+		}
+	}
+
+	[dir="rtl"] & .has-hover-image.is-hover-slide .gslider-product-carousel-hover-image {
+		transform: translateX(-100%);
+	}
+
 	/* Description under the name; "lines" clamps it with the block styles. */
 	.gslider-product-carousel-description {
 		margin: 0 0 8px;
@@ -535,4 +592,62 @@ $pagination: ".swiper-pagination-product-carousel";
 	position: static;
 	inset: auto;
 	margin: 0;
+}
+
+/*
+ * The hover image shows while a mouse is over the card, or while the keyboard
+ * focuses a link in it. Touch screens have no hover, so they keep the main
+ * image.
+ */
+@mixin hover-image-shown {
+
+	.gslider-product-carousel-hover-image {
+		opacity: 1;
+		transform: none;
+	}
+
+	&.is-hover-fade .gslider-product-carousel-image-link > img:not(.gslider-product-carousel-hover-image),
+	&.is-hover-zoom .gslider-product-carousel-image-link > img:not(.gslider-product-carousel-hover-image) {
+		opacity: 0;
+	}
+
+	&.is-hover-slide .gslider-product-carousel-image-link > img:not(.gslider-product-carousel-hover-image) {
+		transform: translateX(-100%);
+	}
+
+	&.is-hover-flip .gslider-product-carousel-image-link > img:not(.gslider-product-carousel-hover-image) {
+		transform: rotateY(180deg);
+	}
+}
+
+@media (hover: hover) {
+
+	#{$wrapper} .gslider-product-carousel-card:hover .gslider-product-carousel-image.has-hover-image {
+
+		@include hover-image-shown;
+	}
+}
+
+#{$wrapper} .gslider-product-carousel-card:has(:focus-visible) .gslider-product-carousel-image.has-hover-image {
+
+	@include hover-image-shown;
+}
+
+[dir="rtl"] #{$wrapper} .gslider-product-carousel-card:has(:focus-visible) .has-hover-image.is-hover-slide .gslider-product-carousel-image-link > img:not(.gslider-product-carousel-hover-image) {
+	transform: translateX(100%);
+}
+
+@media (hover: hover) {
+
+	[dir="rtl"] #{$wrapper} .gslider-product-carousel-card:hover .has-hover-image.is-hover-slide .gslider-product-carousel-image-link > img:not(.gslider-product-carousel-hover-image) {
+		transform: translateX(100%);
+	}
+}
+
+/* No movement for people who ask for less: the images swap at once. */
+@media (prefers-reduced-motion: reduce) {
+
+	#{$wrapper} .has-hover-image .gslider-product-carousel-image-link > img {
+		transition: none;
+	}
 }

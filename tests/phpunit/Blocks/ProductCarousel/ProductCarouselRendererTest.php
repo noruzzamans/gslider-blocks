@@ -560,6 +560,7 @@ class ProductCarouselRendererTest {
 				'category_max'            => 2,
 				'tag_max'                 => 2,
 				'term_links'              => true,
+				'hover_image'             => 'none',
 				'name_tag'                => 'h3',
 				'name_limit_type'         => 'none',
 				'name_limit'              => 2,
@@ -616,6 +617,8 @@ class ProductCarouselRendererTest {
 		$this->assert_same( array( 'h5', 'words', 4 ), array( $parts['name_tag'], $parts['name_limit_type'], $parts['name_limit'] ), 'The name tag and the Desktop word limit reach the cards' );
 		$parts = ProductCarouselRenderer::build_card_context( array( 'productNameTag' => array( 'h1' ), 'productNameLimitType' => 'pages' ) );
 		$this->assert_same( array( 'h3', 'none' ), array( $parts['name_tag'], $parts['name_limit_type'] ), 'A malformed tag and an unknown limit fall back' );
+		$this->assert_same( 'zoom', ProductCarouselRenderer::build_card_context( array( 'imageHoverEffect' => 'zoom' ) )['hover_image'], 'The hover effect reaches the cards' );
+		$this->assert_same( 'none', ProductCarouselRenderer::build_card_context( array( 'imageHoverEffect' => 'spin' ) )['hover_image'], 'An unknown hover effect is none' );
 		$this->assert_contains( 'has-badge-top-left has-badge-pill', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'saleBadgePosition' => 'top-left', 'saleBadgeShape' => 'pill' ) ) ), 'The wrapper carries the badge classes' );
 	}
 

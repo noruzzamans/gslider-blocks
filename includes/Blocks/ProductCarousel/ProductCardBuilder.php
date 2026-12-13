@@ -42,6 +42,9 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          */
         private const NAME_TAGS = array( 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div', 'span' );
 
+        /** Transitions of the hover image. */
+        public const HOVER_EFFECTS = array( 'fade', 'slide', 'zoom', 'flip' );
+
         /**
          * Cards printed with a button so far in this request, so the IDs
          * WooCommerce gives a button's description stay unique when one
@@ -91,6 +94,8 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          * - `badges`: New, Featured, Best seller, Top rated and custom badge
          *   settings from ProductBadges::parse() and ProductBadges::load().
          * - `image_size`: image size, default `woocommerce_thumbnail`.
+         * - `hover_image`: `none` (default), `fade`, `slide`, `zoom` or `flip`: the
+         *   first gallery image shows on hover and keyboard focus.
          * - `lazy_load`: whether the image loads lazily, default true.
          * - `fetch_priority`: `high` to ask the browser for the image first;
          *   anything else leaves WordPress's choice.
@@ -189,8 +194,11 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             $html  = '<div class="' . esc_attr( $slide_class ) . '">' . "\n";
             $html .= '    <article class="' . esc_attr( implode( ' ', array_unique( $classes ) ) ) . '">' . "\n";
             if ( '' !== $image ) {
-                $html .= '        <div class="gslider-product-carousel-image">' . "\n";
-                $html .= '            <a class="gslider-product-carousel-image-link" href="' . esc_url( $link ) . '"' . $image_link_attributes . '>' . $image . '</a>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Filtered WooCommerce image HTML.
+                $effect      = (string) ( $context['hover_image'] ?? 'none' );
+                $hover_image = self::hover_image( $product, $effect, $image_size );
+                $image_class = 'gslider-product-carousel-image' . ( '' !== $hover_image ? ' has-hover-image is-hover-' . $effect : '' );
+                $html       .= '        <div class="' . esc_attr( $image_class ) . '">' . "\n";
+                $html       .= '            <a class="gslider-product-carousel-image-link" href="' . esc_url( $link ) . '"' . $image_link_attributes . '>' . $image . $hover_image . '</a>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Filtered WooCommerce and core image HTML.
                 $stacks = self::badge_stacks( $product, $context );
                 if ( '' !== $badge && ! isset( $stacks[ $badge_corner ] ) ) {
                     $html .= '            ' . $badge . "\n"; // Filtered WooCommerce sale badge HTML, or the escaped out-of-stock badge.
@@ -237,6 +245,38 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             $html .= '</div>' . "\n";
 
             return $html;
+        }
+
+        /**
+         * The first gallery image, shown over the main image on hover and
+         * keyboard focus. It loads lazily, has an empty `alt` and is hidden from
+         * screen readers: it repeats the product, which the link already names.
+         *
+         * @param \WC_Product $product Product.
+         * @param string      $effect  Transition; `none` or an unknown value prints nothing.
+         * @param string      $size    Image size of the main image.
+         * @return string Image HTML, or an empty string for products without a gallery.
+         */
+        private static function hover_image( \WC_Product $product, string $effect, string $size ): string {
+            if ( ! in_array( $effect, self::HOVER_EFFECTS, true ) ) {
+                return '';
+            }
+            $gallery = array_values( array_filter( array_map( 'intval', (array) $product->get_gallery_image_ids() ) ) );
+            if ( empty( $gallery ) ) {
+                return '';
+            }
+            return (string) wp_get_attachment_image(
+                $gallery[0],
+                $size,
+                false,
+                array(
+                    'class'       => 'gslider-product-carousel-hover-image',
+                    'alt'         => '',
+                    'aria-hidden' => 'true',
+                    'loading'     => 'lazy',
+                    'decoding'    => 'async',
+                )
+            );
         }
 
         /**
