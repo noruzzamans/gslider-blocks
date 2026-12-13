@@ -596,6 +596,27 @@ if ( ! class_exists( 'WC_Product' ) ) {
 		}
 
 		/**
+		 * Smallest quantity that can be bought.
+		 *
+		 * @return int
+		 */
+		public function get_min_purchase_quantity() {
+			return 1;
+		}
+
+		/**
+		 * Largest quantity that can be bought, or -1 for no limit.
+		 *
+		 * @return int
+		 */
+		public function get_max_purchase_quantity() {
+			if ( $this->is_sold_individually() ) {
+				return 1;
+			}
+			return $this->managing_stock() && null !== $this->get_stock_quantity() ? (int) $this->get_stock_quantity() : -1;
+		}
+
+		/**
 		 * Whether only one can be bought per order.
 		 *
 		 * @return bool

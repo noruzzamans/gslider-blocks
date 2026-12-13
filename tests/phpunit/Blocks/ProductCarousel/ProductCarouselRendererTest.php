@@ -580,6 +580,7 @@ class ProductCarouselRendererTest {
 				'custom_field_key'        => '',
 				'custom_field_label'      => '',
 				'card_classes'            => array(),
+				'show_quantity'           => false,
 				'show_share'              => false,
 				'share_text'              => '',
 				'share_networks'          => array(),

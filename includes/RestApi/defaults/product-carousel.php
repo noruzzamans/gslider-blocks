@@ -670,6 +670,11 @@ return [
 		'Tablet' => false,
 		'Mobile' => false,
 	],
+	'showQuantity' => [
+		'Desktop' => false,
+		'Tablet' => false,
+		'Mobile' => false,
+	],
 	'productImageSize' => 'woocommerce_thumbnail',
 	'productImageRatio' => 'original',
 	'productImageFit' => 'cover',

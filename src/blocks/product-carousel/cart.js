@@ -133,6 +133,22 @@ export const announceCartChange = ( doc ) => {
 };
 
 /**
+ * A quantity kept within a field's minimum, maximum and step.
+ *
+ * @param {HTMLInputElement} input Quantity field.
+ * @param {number}           value Wanted quantity.
+ * @return {number} Allowed quantity.
+ */
+export const quantityOf = ( input, value ) => {
+	const min = Math.max( 1, parseInt( input.min, 10 ) || 1 );
+	const max = parseInt( input.max, 10 ) || Infinity;
+	const step = Math.max( 1, parseInt( input.step, 10 ) || 1 );
+	const wanted = Number.isFinite( value ) ? value : min;
+	const stepped = min + Math.round( ( wanted - min ) / step ) * step;
+	return Math.min( Math.max( stepped, min ), max );
+};
+
+/**
  * Lets the card buttons the server handed to this module
  * (`data-gslider-add-to-cart`) add their product, with their states:
  * adding, added (with a View cart link) and error, said in the status after
@@ -145,6 +161,43 @@ export const bindAddToCart = ( wrapper ) => {
 		return;
 	}
 	wrapper.dataset.gsliderCart = 'true';
+
+	// The quantity fields work only through this module, so they show now.
+	wrapper
+		.querySelectorAll( '.gslider-product-carousel-quantity[hidden]' )
+		.forEach( ( field ) => {
+			field.hidden = false;
+		} );
+
+	wrapper.addEventListener( 'click', ( event ) => {
+		const step = event.target.closest?.(
+			'.gslider-product-carousel-quantity-minus, .gslider-product-carousel-quantity-plus'
+		);
+		const input = step?.parentElement?.querySelector( 'input' );
+		if ( ! input ) {
+			return;
+		}
+		const by = parseInt( input.step, 10 ) || 1;
+		const down = step.classList.contains(
+			'gslider-product-carousel-quantity-minus'
+		);
+		input.value = String(
+			quantityOf(
+				input,
+				( parseInt( input.value, 10 ) || 0 ) + ( down ? -by : by )
+			)
+		);
+	} );
+
+	wrapper.addEventListener( 'change', ( event ) => {
+		if (
+			event.target.matches?.( '.gslider-product-carousel-quantity-input' )
+		) {
+			event.target.value = String(
+				quantityOf( event.target, parseInt( event.target.value, 10 ) )
+			);
+		}
+	} );
 
 	wrapper.addEventListener( 'click', async ( event ) => {
 		const button = event.target.closest?.( '[data-gslider-add-to-cart]' );
@@ -172,9 +225,14 @@ export const bindAddToCart = ( wrapper ) => {
 		say( button.dataset.addingText );
 
 		try {
+			const input = button.parentElement?.querySelector(
+				'.gslider-product-carousel-quantity-input'
+			);
 			await addToCart( button.dataset.storeApi, {
 				id: parseInt( button.dataset.product_id, 10 ),
-				quantity: parseInt( button.dataset.quantity, 10 ) || 1,
+				quantity: input
+					? quantityOf( input, parseInt( input.value, 10 ) )
+					: parseInt( button.dataset.quantity, 10 ) || 1,
 			} );
 			button.classList.add( 'added' );
 			say( button.dataset.addedText );

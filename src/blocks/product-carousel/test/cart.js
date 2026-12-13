@@ -1,7 +1,7 @@
 /**
  * Internal dependencies
  */
-import { addToCart, fetchNonce, bindAddToCart } from '../cart';
+import { addToCart, fetchNonce, bindAddToCart, quantityOf } from '../cart';
 
 const ROOT = 'https://shop.test/wp-json/wc/store/v1/';
 
@@ -110,5 +110,66 @@ describe( 'Product Carousel cart module', () => {
 		);
 		expect( events ).toHaveLength( 1 );
 		expect( document.activeElement ).toBe( button );
+	} );
+} );
+
+describe( 'Product Carousel quantity field', () => {
+	afterEach( () => {
+		delete global.fetch;
+		document.body.innerHTML = '';
+	} );
+
+	const field = ( min, max, step ) => {
+		const input = document.createElement( 'input' );
+		input.min = String( min );
+		if ( max ) {
+			input.max = String( max );
+		}
+		input.step = String( step );
+		return input;
+	};
+
+	it( 'keeps a quantity within the minimum, maximum and step', () => {
+		expect( quantityOf( field( 1, 5, 1 ), 9 ) ).toBe( 5 );
+		expect( quantityOf( field( 1, 5, 1 ), 0 ) ).toBe( 1 );
+		expect( quantityOf( field( 2, 0, 2 ), 5 ) ).toBe( 6 );
+		expect( quantityOf( field( 1, 0, 1 ), NaN ) ).toBe( 1 );
+	} );
+
+	it( 'shows the field, steps it with the buttons and sends its quantity', async () => {
+		global.fetch = jest.fn().mockResolvedValueOnce( {
+			ok: true,
+			status: 201,
+			headers: { get: () => null },
+			json: () => Promise.resolve( {} ),
+		} );
+		document.body.innerHTML = `<div class="gslider-product-carousel-wrapper"><div class="gslider-product-carousel-actions"><div class="gslider-product-carousel-quantity" hidden><button type="button" class="gslider-product-carousel-quantity-minus">-</button><input type="number" class="gslider-product-carousel-quantity-input" value="1" min="1" max="3" step="1" /><button type="button" class="gslider-product-carousel-quantity-plus">+</button></div><a href="#" data-gslider-add-to-cart="true" data-product_id="7" data-store-api="/api/">Add</a><span class="gslider-product-carousel-cart-message" role="status"></span></div></div>`;
+		const wrapper = document.querySelector(
+			'.gslider-product-carousel-wrapper'
+		);
+		bindAddToCart( wrapper );
+		const box = wrapper.querySelector(
+			'.gslider-product-carousel-quantity'
+		);
+		expect( box.hidden ).toBe( false );
+
+		const plus = wrapper.querySelector(
+			'.gslider-product-carousel-quantity-plus'
+		);
+		plus.click();
+		plus.click();
+		plus.click();
+		expect( wrapper.querySelector( 'input' ).value ).toBe( '3' );
+		wrapper
+			.querySelector( '.gslider-product-carousel-quantity-minus' )
+			.click();
+		expect( wrapper.querySelector( 'input' ).value ).toBe( '2' );
+
+		wrapper.querySelector( 'a' ).click();
+		await new Promise( ( resolve ) => setTimeout( resolve, 0 ) );
+		const post = global.fetch.mock.calls.find( ( [ url ] ) =>
+			url.endsWith( 'cart/add-item' )
+		);
+		expect( JSON.parse( post[ 1 ].body ).quantity ).toBe( 2 );
 	} );
 } );

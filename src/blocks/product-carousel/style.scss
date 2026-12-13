@@ -428,6 +428,56 @@ $pagination: ".swiper-pagination-product-carousel";
 		transform: translateX(-100%);
 	}
 
+	/* Quantity before the add to cart button: minus, the number, plus. */
+	.gslider-product-carousel-quantity {
+		display: inline-flex;
+		align-items: stretch;
+		margin-inline-end: 8px;
+		vertical-align: middle;
+		border: 1px solid currentcolor;
+		border-radius: 4px;
+
+		&[hidden] {
+			display: none;
+		}
+
+		button {
+			min-width: 32px;
+			min-height: 32px;
+			padding: 0 6px;
+			border: 0;
+			background: none;
+			color: inherit;
+			font: inherit;
+			line-height: 1;
+			cursor: pointer;
+		}
+
+		input {
+			width: 3.2em;
+			min-height: 32px;
+			padding: 0;
+			border: 0;
+			background: none;
+			color: inherit;
+			font: inherit;
+			text-align: center;
+			appearance: textfield;
+
+			&::-webkit-inner-spin-button,
+			&::-webkit-outer-spin-button {
+				margin: 0;
+				appearance: none;
+			}
+		}
+
+		button:focus-visible,
+		input:focus-visible {
+			outline: 2px solid #1e1e1e;
+			outline-offset: 1px;
+		}
+	}
+
 	/* What the cart module says after an add: "Added to cart" or an error. */
 	.gslider-product-carousel-cart-message {
 		display: block;

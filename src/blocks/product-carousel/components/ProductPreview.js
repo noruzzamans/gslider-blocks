@@ -184,6 +184,7 @@ export const cardParts = ( attributes ) => ( {
 	nameLimit: attributes.productNameLimit?.Desktop ?? 2,
 	showDescription: onAnyDevice( attributes.showProductDescription, false ),
 	showShare: onAnyDevice( attributes.showShareButton, false ),
+	showQuantity: onAnyDevice( attributes.showQuantity, false ),
 	shareText: attributes.shareButtonText || '',
 	shareNetworks: attributes.shareNetworks || [],
 	metaShown: {

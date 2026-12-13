@@ -63,6 +63,7 @@ const elementAttributes = {
 	showProductDimensions: responsive( false ),
 	showCustomField: responsive( false ),
 	showShareButton: responsive( false ),
+	showQuantity: responsive( false ),
 
 	/**
 	 * Image: a registered size, an aspect ratio with cover or contain (and a

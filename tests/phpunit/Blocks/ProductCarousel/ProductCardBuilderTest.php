@@ -26,6 +26,7 @@
  * 21. One public custom field prints as text with an optional label; protected fields, WooCommerce's own data, filtered keys and non-text values never print.
  * 22. The share area has a hidden share button named with the product, a status for "Link copied", and plain links to the chosen networks only.
  * 23. WooCommerce's AJAX add to cart button goes to the block's cart module with no nonce in the page; other buttons and the AJAX setting off keep WooCommerce's behaviour.
+ * 24. A hidden quantity field with labelled buttons and the product's limits comes before a module button; sold-individually products and other buttons get none.
  * 22. The body parts print in the chosen order; a bad order is completed in the default order, and the default order is today's.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
@@ -167,6 +168,7 @@ class ProductCardBuilderTest {
 		$this->test_custom_field();
 		$this->test_share();
 		$this->test_cart_module();
+		$this->test_quantity();
 		$this->test_element_order();
 		fwrite( STDOUT, "\nAll ProductCardBuilder tests passed.\n" );
 	}
@@ -1183,6 +1185,47 @@ class ProductCardBuilderTest {
 		$html = ProductCardBuilder::render_card( $simple );
 		$this->assert_true( false === strpos( $html, 'data-gslider-add-to-cart' ), 'With AJAX add to cart off in WooCommerce, the button follows its link' );
 		update_option( 'woocommerce_enable_ajax_add_to_cart', 'yes' );
+	}
+
+	/**
+	 * Test 24: quantity field.
+	 *
+	 * @return void
+	 */
+	public function test_quantity(): void {
+		$this->reset();
+		$stocked  = gslider_wc_stub_add_product(
+			array(
+				'name'           => 'Cap',
+				'regular_price'  => '15',
+				'manage_stock'   => true,
+				'stock_quantity' => 5,
+			)
+		);
+		$single   = gslider_wc_stub_add_product(
+			array(
+				'name'              => 'Gift card',
+				'regular_price'     => '25',
+				'sold_individually' => true,
+			)
+		);
+		$variable = gslider_wc_stub_add_product( array( 'name' => 'Hoodie' ), 'variable' );
+		$on       = array( 'show_quantity' => true );
+
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $stocked ), 'gslider-product-carousel-quantity' ), 'No quantity field by default' );
+
+		$html = ProductCardBuilder::render_card( $stocked, $on );
+		$this->assert_contains( '<div class="gslider-product-carousel-actions"><div class="gslider-product-carousel-quantity" hidden>', $html, 'A hidden field comes first in the actions area' );
+		$this->assert_contains( 'aria-label="Fewer of Cap"', $html, 'The minus button is labelled with the product' );
+		$this->assert_contains( 'aria-label="More of Cap"', $html, 'The plus button is labelled with the product' );
+		$this->assert_contains( 'value="1" min="1" max="5" step="1" aria-label="Quantity of Cap"', $html, 'The field keeps the product\'s limits' );
+		$this->assert_true( strpos( $html, 'gslider-product-carousel-quantity' ) < strpos( $html, 'data-gslider-add-to-cart' ), 'The field comes before the button' );
+
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $single, $on ), 'gslider-product-carousel-quantity' ), 'A sold-individually product shows no quantity field' );
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $variable, $on ), 'gslider-product-carousel-quantity' ), 'A product the cart module does not handle shows no quantity field' );
+
+		$unlimited = gslider_wc_stub_add_product( array( 'name' => 'Pen', 'regular_price' => '2' ) );
+		$this->assert_contains( 'value="1" min="1" step="1"', ProductCardBuilder::render_card( $unlimited, $on ), 'No maximum when stock is not limited' );
 	}
 }
 

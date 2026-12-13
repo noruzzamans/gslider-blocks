@@ -609,6 +609,60 @@ const AddToCartButton = ( { product, buttonText } ) => {
 };
 
 /**
+ * The quantity field, as ProductCardBuilder::render_quantity() prints it,
+ * with the Store API's minimum, maximum and step.
+ *
+ * @param {Object} props         Component properties.
+ * @param {Object} props.product Store API product.
+ * @param {string} props.name    Plain product name.
+ * @return {Element} Field.
+ */
+const QuantityField = ( { product, name } ) => {
+	const limits = product.add_to_cart || {};
+	const min = Math.max( 1, parseInt( limits.minimum, 10 ) || 1 );
+	return (
+		<div className="gslider-product-carousel-quantity">
+			<button
+				type="button"
+				className="gslider-product-carousel-quantity-minus"
+				aria-label={ sprintf(
+					/* translators: %s: product name. */
+					__( 'Fewer of %s', 'gslider-blocks' ),
+					name
+				) }
+			>
+				<span aria-hidden="true">−</span>
+			</button>
+			<input
+				type="number"
+				className="gslider-product-carousel-quantity-input"
+				inputMode="numeric"
+				defaultValue={ min }
+				min={ min }
+				max={ parseInt( limits.maximum, 10 ) || undefined }
+				step={ parseInt( limits.multiple_of, 10 ) || 1 }
+				aria-label={ sprintf(
+					/* translators: %s: product name. */
+					__( 'Quantity of %s', 'gslider-blocks' ),
+					name
+				) }
+			/>
+			<button
+				type="button"
+				className="gslider-product-carousel-quantity-plus"
+				aria-label={ sprintf(
+					/* translators: %s: product name. */
+					__( 'More of %s', 'gslider-blocks' ),
+					name
+				) }
+			>
+				<span aria-hidden="true">+</span>
+			</button>
+		</div>
+	);
+};
+
+/**
  * The share area, as ProductCardBuilder::render_share() prints it. The
  * editor shows the button the page reveals with its script.
  *
@@ -696,6 +750,7 @@ const ShareArea = ( { name, link, text, networks, onClick } ) => {
  * @param {boolean} props.showEmptyRating      Whether unrated products show empty stars.
  * @param {boolean} props.showStock            Whether the stock text shows.
  * @param {boolean} props.showShare            Whether the share area shows.
+ * @param {boolean} props.showQuantity         Whether the quantity field shows.
  * @param {string}  props.shareText            Custom share button text, or empty.
  * @param {Array}   props.shareNetworks        Chosen share network links.
  * @param {Object}  props.metaShown            Which details show: `{ sku, brand, weight, dimensions }`.
@@ -744,6 +799,7 @@ const ProductCard = ( {
 	showEmptyRating = false,
 	showStock = false,
 	showShare = false,
+	showQuantity = false,
 	shareText = '',
 	shareNetworks = [],
 	metaShown = {},
@@ -900,6 +956,14 @@ const ProductCard = ( {
 		),
 		button: ( showButton || showShare ) && (
 			<div className="gslider-product-carousel-actions">
+				{ showButton &&
+					showQuantity &&
+					product.type === 'simple' &&
+					product.is_purchasable &&
+					product.is_in_stock &&
+					! product.sold_individually && (
+						<QuantityField product={ product } name={ name } />
+					) }
 				{ showButton && (
 					<AddToCartButton
 						product={ product }

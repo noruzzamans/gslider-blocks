@@ -126,6 +126,8 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          * - `badges`: New, Featured, Best seller, Top rated and custom badge
          *   settings from ProductBadges::parse() and ProductBadges::load().
          * - `image_size`: image size, default `woocommerce_thumbnail`.
+         * - `show_quantity`: a quantity field before a button the cart module
+         *   handles, for products that are not sold one at a time.
          * - `show_share`: a share button (and `share_networks` links) after the
          *   add to cart button, with `share_text` (empty keeps "Share").
          * - `card_classes`: extra card classes, such as the entrance animation.
@@ -289,6 +291,9 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
                 $parts['stock'] = '            <div class="gslider-product-carousel-stock">' . $stock . '</div>' . "\n"; // WooCommerce's filtered stock HTML and an escaped bar.
             }
             $button = self::shows( $context, 'show_button' ) ? self::render_button( $product, (string) ( $context['button_text'] ?? '' ) ) : '';
+            if ( ! empty( $context['show_quantity'] ) && false !== strpos( $button, 'data-gslider-add-to-cart' ) && ! $product->is_sold_individually() ) {
+                $button = self::render_quantity( $product, $name ) . $button;
+            }
             $share  = ! empty( $context['show_share'] ) ? self::render_share( $product, $context, $link, $name ) : '';
             if ( '' !== $button || '' !== $share ) {
                 $parts['button'] = '            <div class="gslider-product-carousel-actions">' . $button . $share . '</div>' . "\n"; // WooCommerce's filtered loop button and the escaped share area.
@@ -301,6 +306,31 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             $html .= '</div>' . "\n";
 
             return $html;
+        }
+
+        /**
+         * The quantity field: minus, the number and plus, within the product's
+         * minimum, maximum and step. The cart module reveals it; without
+         * JavaScript the button's link adds one, so the field stays hidden.
+         *
+         * @param \WC_Product $product Product.
+         * @param string      $name    Plain product name.
+         * @return string Escaped HTML.
+         */
+        private static function render_quantity( \WC_Product $product, string $name ): string {
+            $min  = max( 1, (int) apply_filters( 'woocommerce_quantity_input_min', $product->get_min_purchase_quantity(), $product ) );
+            $max  = (int) apply_filters( 'woocommerce_quantity_input_max', $product->get_max_purchase_quantity(), $product );
+            $step = max( 1, (int) apply_filters( 'woocommerce_quantity_input_step', 1, $product ) );
+            $max  = $max > 0 ? max( $min, $max ) : 0;
+
+            return '<div class="gslider-product-carousel-quantity" hidden>'
+                /* translators: %s: product name. */
+                . '<button type="button" class="gslider-product-carousel-quantity-minus" aria-label="' . esc_attr( sprintf( __( 'Fewer of %s', 'gslider-blocks' ), $name ) ) . '"><span aria-hidden="true">&minus;</span></button>'
+                /* translators: %s: product name. */
+                . '<input type="number" class="gslider-product-carousel-quantity-input" inputmode="numeric" value="' . esc_attr( (string) $min ) . '" min="' . esc_attr( (string) $min ) . '"' . ( $max > 0 ? ' max="' . esc_attr( (string) $max ) . '"' : '' ) . ' step="' . esc_attr( (string) $step ) . '" aria-label="' . esc_attr( sprintf( __( 'Quantity of %s', 'gslider-blocks' ), $name ) ) . '" />'
+                /* translators: %s: product name. */
+                . '<button type="button" class="gslider-product-carousel-quantity-plus" aria-label="' . esc_attr( sprintf( __( 'More of %s', 'gslider-blocks' ), $name ) ) . '"><span aria-hidden="true">+</span></button>'
+                . '</div>';
         }
 
         /**

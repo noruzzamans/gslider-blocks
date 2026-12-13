@@ -37,6 +37,7 @@ const TOGGLED_PARTS = [
 		'.gslider-product-carousel-meta-item.is-custom-field',
 	],
 	[ 'showShareButton', '.gslider-product-carousel-share' ],
+	[ 'showQuantity', '.gslider-product-carousel-quantity' ],
 	[ 'showProductDescription', '.gslider-product-carousel-description' ],
 	[
 		'showOutOfStockBadge',
