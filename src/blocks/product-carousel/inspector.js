@@ -6,7 +6,8 @@
  * (wrapper spacing, background, border, shadow, ID and class) come from the
  * shared carousel inspector, with every carousel mode, effect, direction
  * and the thumbnail strip; the autoplay progress line is left out. The
- * query and card panels are added by the issues that add those settings.
+ * Products panel picks what the block shows; the card panels are added by
+ * the issues that add those settings.
  */
 
 import { __ } from '@wordpress/i18n';
@@ -19,6 +20,7 @@ import PaginationSettingsPanel from '@Carousel/inspector/PaginationSettingsPanel
 import NavStylePanel from '@Carousel/inspector/NavStylePanel';
 import PaginationStylePanel from '@Carousel/inspector/PaginationStylePanel';
 import ResponsiveToggleControl from '@Components/responsive-toggle-control';
+import ProductsPanel from './inspector/ProductsPanel';
 import ShowHidePanel from './inspector/ShowHidePanel';
 import EmptyResultPanel from './inspector/EmptyResultPanel';
 import SeoPanel from './inspector/SeoPanel';
@@ -39,7 +41,7 @@ import {
  */
 const Inspector = ( { attributes, setAttributes } ) => {
 	const { deviceType, showNavigation, showPagination } = attributes;
-	const [ openPanel, setOpenPanel ] = useState( null );
+	const [ openPanel, setOpenPanel ] = useState( 'products' );
 	const togglePanel = useCallback(
 		( key ) => setOpenPanel( ( prev ) => ( prev === key ? null : key ) ),
 		[]
@@ -49,6 +51,13 @@ const Inspector = ( { attributes, setAttributes } ) => {
 		<InspectorControl
 			generalControls={
 				<>
+					<ProductsPanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						deviceType={ deviceType }
+						isOpen={ openPanel === 'products' }
+						onToggle={ () => togglePanel( 'products' ) }
+					/>
 					<ShowHidePanel
 						attributes={ attributes }
 						setAttributes={ setAttributes }

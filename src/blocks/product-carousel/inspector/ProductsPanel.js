@@ -1,0 +1,451 @@
+/* eslint-disable import/no-unresolved */
+/**
+ * WordPress dependencies
+ */
+import { __, sprintf } from '@wordpress/i18n';
+import { PanelBody } from '@wordpress/components';
+import { useSelect } from '@wordpress/data';
+import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
+import apiFetch from '@wordpress/api-fetch';
+import { addQueryArgs } from '@wordpress/url';
+import { decodeEntities } from '@wordpress/html-entities';
+
+/**
+ * Internal dependencies
+ */
+import SelectControls from '@Components/select-controls';
+import Select2Control from '@Components/select2-control';
+import InputControls from '@Components/input-control';
+import ResponsiveRangeControl from '@Components/responsive-range-control';
+import SwitcherControl from '@Components/switcher-control';
+import { syncAllDevices } from '@Carousel/inspector/deviceIndependent';
+import { parsePostIds } from '@Utils/getPostQueryArgs';
+import {
+	MAX_PRODUCTS,
+	STORE_PRODUCTS_PATH,
+	parseProductQueryOptions,
+} from '@Utils/getProductQueryArgs';
+
+const PRODUCT_SOURCE_OPTIONS = [
+	{ value: 'latest', label: __( 'Latest', 'gslider-blocks' ) },
+	{ value: 'featured', label: __( 'Featured', 'gslider-blocks' ) },
+	{ value: 'on_sale', label: __( 'On Sale', 'gslider-blocks' ) },
+	{ value: 'category', label: __( 'Category', 'gslider-blocks' ) },
+	{ value: 'tag', label: __( 'Tag', 'gslider-blocks' ) },
+	{ value: 'picked', label: __( 'Hand-picked', 'gslider-blocks' ) },
+];
+
+const PRODUCT_ORDER_BY_OPTIONS = [
+	{ value: 'date', label: __( 'Date', 'gslider-blocks' ) },
+	{ value: 'title', label: __( 'Name', 'gslider-blocks' ) },
+	{ value: 'rand', label: __( 'Random', 'gslider-blocks' ) },
+];
+
+const PRODUCT_ORDER_OPTIONS = [
+	{ value: 'desc', label: __( 'DESC', 'gslider-blocks' ) },
+	{ value: 'asc', label: __( 'ASC', 'gslider-blocks' ) },
+];
+
+const OUT_OF_STOCK_OPTIONS = [
+	{ value: false, label: __( 'Show', 'gslider-blocks' ) },
+	{ value: true, label: __( 'Hide', 'gslider-blocks' ) },
+];
+
+/** What each source shows, under the source control. */
+const SOURCE_HELP = {
+	latest: __( 'The newest products of the shop.', 'gslider-blocks' ),
+	featured: __(
+		'Products marked as featured in WooCommerce.',
+		'gslider-blocks'
+	),
+	on_sale: __( 'Products with a sale price right now.', 'gslider-blocks' ),
+	category: __(
+		'Products in any of the chosen categories.',
+		'gslider-blocks'
+	),
+	tag: __( 'Products with any of the chosen tags.', 'gslider-blocks' ),
+	picked: __(
+		'The products you pick, in the order you pick them.',
+		'gslider-blocks'
+	),
+};
+
+/** Waiting time before a typed search is sent. */
+const SEARCH_DELAY = 300;
+
+/**
+ * Options of a product taxonomy, with the parent's name before a child term.
+ *
+ * @param {string} taxonomy Taxonomy slug.
+ * @return {Array<{value: number, label: string}>} Term options.
+ */
+const useTermOptions = ( taxonomy ) => {
+	const terms = useSelect(
+		( select ) =>
+			select( 'core' ).getEntityRecords( 'taxonomy', taxonomy, {
+				per_page: -1,
+				orderby: 'name',
+				order: 'asc',
+				_fields: 'id,name,parent,count',
+				context: 'view',
+			} ),
+		[ taxonomy ]
+	);
+
+	return useMemo( () => {
+		const list = terms || [];
+		const byId = new Map( list.map( ( term ) => [ term.id, term ] ) );
+		return list.map( ( term ) => {
+			const parent = byId.get( term.parent );
+			const name = decodeEntities( term.name );
+			return {
+				value: term.id,
+				label: sprintf(
+					/* translators: 1: term name, 2: number of products. */
+					__( '%1$s (%2$d)', 'gslider-blocks' ),
+					parent
+						? `${ decodeEntities( parent.name ) } › ${ name }`
+						: name,
+					term.count
+				),
+			};
+		} );
+	}, [ terms ] );
+};
+
+/**
+ * Plain text name of a Store API product.
+ *
+ * @param {Object} product Store API product.
+ * @return {string} Name.
+ */
+const productLabel = ( product ) =>
+	decodeEntities( String( product.name || '' ).replace( /<[^>]*>/g, '' ) );
+
+/**
+ * Hand-picked products: a search box that asks the Store API, and the list
+ * of picked products in the order they were picked.
+ *
+ * @param {Object}   props               Component props.
+ * @param {string}   props.value         Picked IDs, comma separated.
+ * @param {Function} props.setAttributes Attribute setter.
+ * @return {Element} Controls.
+ */
+const PickedProducts = ( { value, setAttributes } ) => {
+	const pickedIds = useMemo( () => parsePostIds( value ), [ value ] );
+	const [ search, setSearch ] = useState( '' );
+	const [ found, setFound ] = useState( [] );
+	const [ labels, setLabels ] = useState( {} );
+	const requested = useRef( new Set() );
+
+	// Products matching the search, or the newest ones before anything is typed.
+	useEffect( () => {
+		let active = true;
+		const timer = setTimeout( () => {
+			apiFetch( {
+				path: addQueryArgs( STORE_PRODUCTS_PATH, {
+					catalog_visibility: 'catalog',
+					per_page: 20,
+					...( search.trim() ? { search: search.trim() } : {} ),
+				} ),
+			} )
+				.then( ( products ) => {
+					if ( active && Array.isArray( products ) ) {
+						setFound( products );
+					}
+				} )
+				.catch( () => {
+					if ( active ) {
+						setFound( [] );
+					}
+				} );
+		}, SEARCH_DELAY );
+		return () => {
+			active = false;
+			clearTimeout( timer );
+		};
+	}, [ search ] );
+
+	// Names of picked products that are not among the search results.
+	useEffect( () => {
+		const known = new Set( found.map( ( product ) => product.id ) );
+		const missing = pickedIds.filter(
+			( id ) =>
+				! known.has( id ) &&
+				! labels[ id ] &&
+				! requested.current.has( id )
+		);
+		if ( ! missing.length ) {
+			return;
+		}
+		missing.forEach( ( id ) => requested.current.add( id ) );
+		apiFetch( {
+			path: addQueryArgs( STORE_PRODUCTS_PATH, {
+				catalog_visibility: 'catalog',
+				include: missing,
+				per_page: missing.length,
+			} ),
+		} )
+			.then( ( products ) => {
+				const next = {};
+				( Array.isArray( products ) ? products : [] ).forEach(
+					( product ) => {
+						next[ product.id ] = productLabel( product );
+					}
+				);
+				// A picked product the shop does not list never shows on the page.
+				missing.forEach( ( id ) => {
+					if ( ! next[ id ] ) {
+						next[ id ] = sprintf(
+							/* translators: %d: product ID. */
+							__(
+								'#%d (not shown in the shop)',
+								'gslider-blocks'
+							),
+							id
+						);
+					}
+				} );
+				setLabels( ( prev ) => ( { ...prev, ...next } ) );
+			} )
+			.catch( () => {
+				missing.forEach( ( id ) => requested.current.delete( id ) );
+			} );
+	}, [ pickedIds, found, labels ] );
+
+	const options = useMemo( () => {
+		const seen = new Set();
+		const list = [];
+		const add = ( id, label ) => {
+			if ( ! seen.has( id ) ) {
+				seen.add( id );
+				list.push( { value: id, label } );
+			}
+		};
+		pickedIds.forEach( ( id ) =>
+			add(
+				id,
+				labels[ id ] ||
+					productLabel( found.find( ( p ) => p.id === id ) || {} ) ||
+					`#${ id }`
+			)
+		);
+		found.forEach( ( product ) =>
+			add( product.id, productLabel( product ) )
+		);
+		return list;
+	}, [ pickedIds, found, labels ] );
+
+	return (
+		<>
+			<InputControls
+				label={ __( 'Find Products', 'gslider-blocks' ) }
+				value={ search }
+				onChangeValue={ setSearch }
+				helpText={ __(
+					'Type part of a product name; the matches appear in the list below.',
+					'gslider-blocks'
+				) }
+			/>
+			<Select2Control
+				label={ sprintf(
+					/* translators: 1: number of picked products, 2: most products that can be picked. */
+					__( 'Picked Products (%1$d of %2$d)', 'gslider-blocks' ),
+					pickedIds.length,
+					MAX_PRODUCTS
+				) }
+				options={ options }
+				value={ pickedIds }
+				onChange={ ( ids ) =>
+					setAttributes( {
+						includeProducts: ids
+							.slice( 0, MAX_PRODUCTS )
+							.join( ',' ),
+					} )
+				}
+				isMulti
+				isClearable
+				placeholder={ __( 'Pick products…', 'gslider-blocks' ) }
+			/>
+		</>
+	);
+};
+
+/**
+ * Products panel: which products the carousel shows. The settings are read
+ * on the server by GSlider\Query\ProductQueryBuilder and in the editor
+ * preview by getProductQueryArgs(), so both show the same products.
+ *
+ * @param {Object}   props               Component properties.
+ * @param {Object}   props.attributes    Block attributes.
+ * @param {Function} props.setAttributes Attribute setter.
+ * @param {string}   props.deviceType    Active preview device.
+ * @param {boolean}  props.isOpen        Whether the panel is open.
+ * @param {Function} props.onToggle      Panel toggle callback.
+ * @return {Element} Panel.
+ */
+const ProductsPanel = ( {
+	attributes,
+	setAttributes,
+	deviceType,
+	isOpen,
+	onToggle,
+} ) => {
+	const {
+		productsPerPage,
+		offset,
+		productCategories,
+		productTags,
+		includeProducts,
+		hideOutOfStock,
+	} = attributes;
+	const { source, orderBy, order } = parseProductQueryOptions( attributes );
+	const categoryOptions = useTermOptions( 'product_cat' );
+	const tagOptions = useTermOptions( 'product_tag' );
+	const isPicked = source === 'picked';
+
+	return (
+		<PanelBody
+			title={ __( 'Products', 'gslider-blocks' ) }
+			opened={ isOpen }
+			onToggle={ onToggle }
+		>
+			<SelectControls
+				label={ __( 'Show', 'gslider-blocks' ) }
+				options={ PRODUCT_SOURCE_OPTIONS }
+				value={ source }
+				onChange={ ( value ) =>
+					setAttributes( { productSource: value } )
+				}
+			/>
+			<p className="components-base-control__help">
+				{ SOURCE_HELP[ source ] }
+			</p>
+
+			{ source === 'category' && (
+				<Select2Control
+					label={ __( 'Categories', 'gslider-blocks' ) }
+					options={ categoryOptions }
+					value={ productCategories || [] }
+					onChange={ ( ids ) =>
+						setAttributes( { productCategories: ids } )
+					}
+					isMulti
+					isClearable
+					placeholder={ __( 'Choose categories…', 'gslider-blocks' ) }
+				/>
+			) }
+
+			{ source === 'tag' && (
+				<Select2Control
+					label={ __( 'Tags', 'gslider-blocks' ) }
+					options={ tagOptions }
+					value={ productTags || [] }
+					onChange={ ( ids ) =>
+						setAttributes( { productTags: ids } )
+					}
+					isMulti
+					isClearable
+					placeholder={ __( 'Choose tags…', 'gslider-blocks' ) }
+				/>
+			) }
+
+			{ isPicked && (
+				<PickedProducts
+					value={ includeProducts }
+					setAttributes={ setAttributes }
+				/>
+			) }
+
+			{ ! isPicked && (
+				<>
+					<ResponsiveRangeControl
+						label={ __( 'Number of Products', 'gslider-blocks' ) }
+						rangeValue={ productsPerPage }
+						onChangeValue={ ( value ) =>
+							setAttributes( {
+								productsPerPage: syncAllDevices(
+									productsPerPage,
+									value,
+									deviceType
+								),
+							} )
+						}
+						deviceType={ deviceType }
+						min={ 1 }
+						max={ MAX_PRODUCTS }
+						step={ 1 }
+						resetFallbackValue="6"
+						isRangeUnit={ false }
+					/>
+					<ResponsiveRangeControl
+						label={ __( 'Offset', 'gslider-blocks' ) }
+						rangeValue={ offset }
+						onChangeValue={ ( value ) =>
+							setAttributes( {
+								offset: syncAllDevices(
+									offset,
+									value,
+									deviceType
+								),
+							} )
+						}
+						deviceType={ deviceType }
+						min={ 0 }
+						max={ 100 }
+						step={ 1 }
+						resetFallbackValue="0"
+						isRangeUnit={ false }
+					/>
+					<SelectControls
+						label={ __( 'Order By', 'gslider-blocks' ) }
+						options={ PRODUCT_ORDER_BY_OPTIONS }
+						value={ orderBy }
+						onChange={ ( value ) =>
+							setAttributes( { orderBy: value } )
+						}
+					/>
+					{ orderBy === 'rand' ? (
+						<p className="components-base-control__help">
+							{ __(
+								'The order is chosen when the page is rendered; on a cached page it changes only when the cache is rebuilt. The editor shows the newest products.',
+								'gslider-blocks'
+							) }
+						</p>
+					) : (
+						<SelectControls
+							label={ __( 'Sort Order', 'gslider-blocks' ) }
+							options={ PRODUCT_ORDER_OPTIONS }
+							value={ order }
+							onChange={ ( value ) =>
+								setAttributes( { order: value } )
+							}
+						/>
+					) }
+				</>
+			) }
+
+			<SwitcherControl
+				label={ __( 'Out-of-Stock Products', 'gslider-blocks' ) }
+				options={ OUT_OF_STOCK_OPTIONS }
+				value={ Boolean( hideOutOfStock ) }
+				onChange={ ( value ) =>
+					setAttributes( { hideOutOfStock: value } )
+				}
+				help={
+					hideOutOfStock
+						? __(
+								'Sold-out products do not show in this carousel.',
+								'gslider-blocks'
+						  )
+						: __(
+								'Sold-out products show, unless the shop hides them (WooCommerce › Settings › Products › Inventory).',
+								'gslider-blocks'
+						  )
+				}
+			/>
+		</PanelBody>
+	);
+};
+
+export default ProductsPanel;
