@@ -40,6 +40,7 @@ const TOGGLED_PARTS = [
 	[ 'showQuantity', '.gslider-product-carousel-quantity' ],
 	[ 'showVariations', '.gslider-product-carousel-variations' ],
 	[ 'showBuyNow', '.gslider-product-carousel-buy-now' ],
+	[ 'showSaleCountdown', '.gslider-product-carousel-countdown' ],
 	[ 'showProductDescription', '.gslider-product-carousel-description' ],
 	[
 		'showOutOfStockBadge',
@@ -213,6 +214,14 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 		rule(
 			`${ wrapper } .gslider-product-carousel-meta dt`,
 			declare( 'color', attributes.productMetaLabelColor )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-countdown`,
+			declare( 'color', attributes.saleCountdownColor )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-countdown.is-boxed .gslider-product-carousel-countdown-part`,
+			declare( 'background-color', attributes.saleCountdownBoxColor )
 		),
 		rule( nameLink, declare( 'color', attributes.productNameColor ) ),
 		rule(
@@ -392,6 +401,10 @@ export const buildCardDeviceStyles = ( attributes, device, wrapper ) =>
 		rule(
 			`${ wrapper } .gslider-product-carousel-terms`,
 			buildTypographyCss( attributes, 'termLabel', device )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-countdown`,
+			buildTypographyCss( attributes, 'saleCountdown', device )
 		),
 		rule(
 			`${ wrapper } .gslider-product-carousel-meta`,

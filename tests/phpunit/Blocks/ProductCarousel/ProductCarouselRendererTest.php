@@ -582,6 +582,8 @@ class ProductCarouselRendererTest {
 				'custom_field_label'      => '',
 				'card_classes'            => array(),
 				'show_variations'         => false,
+				'show_countdown'          => false,
+				'countdown_style'         => 'inline',
 				'show_buy_now'            => false,
 				'buy_now_text'            => '',
 				'show_quantity'           => false,

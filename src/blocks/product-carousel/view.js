@@ -7,6 +7,7 @@
 import initCarousels from '@Carousel/view';
 import { bindAddToCart } from './cart';
 import { bindVariations } from './variations';
+import { bindCountdowns } from './countdown';
 
 const WRAPPER_SELECTOR = '.gslider-product-carousel-wrapper';
 
@@ -245,6 +246,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		bindEntrance( wrapper );
 		bindShare( wrapper );
 		bindVariations( wrapper );
+		bindCountdowns( wrapper );
 		bindAddToCart( wrapper );
 	} );
 } );

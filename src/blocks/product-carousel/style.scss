@@ -590,6 +590,53 @@ $pagination: ".swiper-pagination-product-carousel";
 		}
 	}
 
+	/* Sale countdown under the price: inline text or four boxes. */
+	.gslider-product-carousel-countdown {
+		margin: 4px 0 8px;
+		font-size: 0.875em;
+
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	.gslider-product-carousel-countdown-timer {
+		font-variant-numeric: tabular-nums;
+
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	.gslider-product-carousel-countdown.is-boxed .gslider-product-carousel-countdown-timer {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	.gslider-product-carousel-countdown-part {
+		display: inline-flex;
+		flex-direction: column;
+		align-items: center;
+		min-width: 3em;
+		padding: 4px 6px;
+		border-radius: 4px;
+		background-color: rgba(0, 0, 0, 0.06);
+		line-height: 1.2;
+
+		b {
+			font-size: 1.25em;
+		}
+
+		small {
+			font-size: 0.75em;
+		}
+	}
+
 	/* Description under the name; "lines" clamps it with the block styles. */
 	.gslider-product-carousel-description {
 		margin: 0 0 8px;

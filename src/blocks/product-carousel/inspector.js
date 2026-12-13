@@ -34,6 +34,7 @@ import { BadgesPanel, BadgesStylePanel } from './inspector/BadgePanels';
 import { TermsPanel, TermsStylePanel } from './inspector/TermPanels';
 import NamePanel from './inspector/NamePanel';
 import SharePanel from './inspector/SharePanel';
+import CountdownStylePanel from './inspector/CountdownPanels';
 import ImagePanel from './inspector/ImagePanel';
 import { MetaPanel, MetaStylePanel } from './inspector/MetaPanels';
 import ImageStylePanel from './inspector/ImageStylePanel';
@@ -258,6 +259,13 @@ const Inspector = ( { attributes, setAttributes } ) => {
 						deviceType={ deviceType }
 						isOpen={ openPanel === 'price-style' }
 						onToggle={ () => togglePanel( 'price-style' ) }
+					/>
+					<CountdownStylePanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						deviceType={ deviceType }
+						isOpen={ openPanel === 'countdown-style' }
+						onToggle={ () => togglePanel( 'countdown-style' ) }
 					/>
 					<RatingStylePanel
 						attributes={ attributes }

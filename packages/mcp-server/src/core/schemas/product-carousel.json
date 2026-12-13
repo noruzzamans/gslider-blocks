@@ -26,7 +26,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 655,
+  "totalAttributes": 672,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -214,6 +214,10 @@
       "square",
       "circle",
       "ribbon"
+    ],
+    "saleCountdownStyle": [
+      "inline",
+      "boxed"
     ],
     "thumbStripSize": [
       "small",
@@ -1579,6 +1583,14 @@
         "Mobile": false
       }
     },
+    "showSaleCountdown": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
+      }
+    },
     "productImageSize": {
       "type": "string",
       "default": "woocommerce_thumbnail"
@@ -2570,6 +2582,102 @@
     "shareNetworks": {
       "type": "array",
       "default": []
+    },
+    "saleCountdownStyle": {
+      "type": "string",
+      "default": "inline"
+    },
+    "saleCountdownFontFamily": {
+      "type": "string",
+      "default": ""
+    },
+    "saleCountdownFontSize": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "saleCountdownFontSizeUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "saleCountdownFontWeight": {
+      "type": "string",
+      "default": ""
+    },
+    "saleCountdownFontStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "saleCountdownTextTransform": {
+      "type": "string",
+      "default": ""
+    },
+    "saleCountdownTextDecoration": {
+      "type": "string",
+      "default": ""
+    },
+    "saleCountdownLineHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "saleCountdownLineHeightUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "saleCountdownLetterSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "saleCountdownLetterSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "saleCountdownWordSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "saleCountdownWordSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "saleCountdownColor": {
+      "type": "string",
+      "default": ""
+    },
+    "saleCountdownBoxColor": {
+      "type": "string",
+      "default": ""
     },
     "buyNowText": {
       "type": "string",

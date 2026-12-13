@@ -66,6 +66,7 @@ const elementAttributes = {
 	showQuantity: responsive( false ),
 	showVariations: responsive( false ),
 	showBuyNow: responsive( false ),
+	showSaleCountdown: responsive( false ),
 
 	/**
 	 * Image: a registered size, an aspect ratio with cover or contain (and a
@@ -158,6 +159,12 @@ const elementAttributes = {
 	/** Share: the browser's share sheet or a copied link, and plain network links */
 	shareButtonText: { type: 'string', default: '' },
 	shareNetworks: { type: 'array', default: [] },
+
+	/** Sale countdown: inline text or boxed days, hours, minutes and seconds */
+	saleCountdownStyle: { type: 'string', default: 'inline' },
+	...typographyAttributes( 'saleCountdown' ),
+	saleCountdownColor: { type: 'string', default: '' },
+	saleCountdownBoxColor: { type: 'string', default: '' },
 
 	/** "Buy now": adds and opens the checkout; empty keeps "Buy now" */
 	buyNowText: { type: 'string', default: '' },

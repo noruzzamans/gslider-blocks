@@ -128,6 +128,8 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          * - `image_size`: image size, default `woocommerce_thumbnail`.
          * - `show_variations`: a variation chooser before a variable product's
          *   button (at most two attributes and 30 variations).
+         * - `show_countdown`: a countdown to the end of the sale under the price,
+         *   `countdown_style` `inline` (default) or `boxed`.
          * - `show_buy_now`: a "Buy now" button (`buy_now_text`) after a button the
          *   cart module handles, going to the checkout.
          * - `show_quantity`: a quantity field before a button the cart module
@@ -286,6 +288,10 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             if ( '' !== $price ) {
                 $parts['price'] = '            <div class="gslider-product-carousel-price"><span class="price">' . $price . '</span></div>' . "\n"; // Filtered WooCommerce price HTML.
             }
+            $countdown = ! empty( $context['show_countdown'] ) ? self::render_countdown( $product, (string) ( $context['countdown_style'] ?? 'inline' ) ) : '';
+            if ( '' !== $countdown ) {
+                $parts['price'] = ( $parts['price'] ?? '' ) . '            ' . $countdown . "\n"; // Escaped date and labels.
+            }
             $meta = self::render_meta( $product, $context );
             if ( '' !== $meta ) {
                 $parts['meta'] = '            ' . $meta . "\n"; // Escaped labels and values.
@@ -315,6 +321,47 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             $html .= '</div>' . "\n";
 
             return $html;
+        }
+
+        /**
+         * The sale countdown: the end of the sale as an absolute time, so a
+         * cached page still counts right, and as text ("Sale ends …") for
+         * screen readers and visitors without JavaScript. The block's script
+         * shows the ticking timer (hidden from screen readers, so nothing is
+         * read every second) and hides everything when the sale is over.
+         *
+         * @param \WC_Product $product Product.
+         * @param string      $style   `inline` or `boxed`.
+         * @return string Escaped HTML, or an empty string without a future sale end.
+         */
+        private static function render_countdown( \WC_Product $product, string $style ): string {
+            if ( ! $product->is_on_sale() ) {
+                return '';
+            }
+            $to  = $product->get_date_on_sale_to();
+            $end = $to instanceof \DateTimeInterface ? $to->getTimestamp() : ( is_numeric( $to ) ? (int) $to : 0 );
+            if ( $end <= time() ) {
+                return '';
+            }
+            $format = trim( get_option( 'date_format', 'F j, Y' ) . ' ' . get_option( 'time_format', 'g:i a' ) );
+            $date   = function_exists( 'wp_date' ) ? (string) wp_date( $format, $end ) : gmdate( $format, $end );
+            $style  = 'boxed' === $style ? 'boxed' : 'inline';
+
+            return '<div class="gslider-product-carousel-countdown is-' . $style . '"'
+                . ' data-sale-end="' . esc_attr( gmdate( 'c', $end ) ) . '"'
+                . ' data-units="' . esc_attr(
+                    (string) wp_json_encode(
+                        array(
+                            'd' => __( 'days', 'gslider-blocks' ),
+                            'h' => __( 'hours', 'gslider-blocks' ),
+                            'm' => __( 'minutes', 'gslider-blocks' ),
+                            's' => __( 'seconds', 'gslider-blocks' ),
+                        )
+                    )
+                ) . '"'
+                /* translators: %s: date and time the sale ends. */
+                . '><span class="gslider-product-carousel-countdown-text">' . esc_html( sprintf( __( 'Sale ends %s', 'gslider-blocks' ), $date ) ) . '</span>'
+                . '<span class="gslider-product-carousel-countdown-timer" aria-hidden="true" hidden></span></div>';
         }
 
         /**

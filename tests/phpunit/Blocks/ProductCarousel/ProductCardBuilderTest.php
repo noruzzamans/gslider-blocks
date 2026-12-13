@@ -29,6 +29,7 @@
  * 24. A hidden quantity field with labelled buttons and the product's limits comes before a module button; sold-individually products and other buttons get none.
  * 25. A variable product's chooser comes before its "Select options" link, which gets the cart module's data but still opens the product page.
  * 26. "Buy now" is a checkout link that adds the product without JavaScript; hidden for a variable product until a variation is chosen; none for other buttons.
+ * 27. A sale with a future end date gets a countdown under the price: the absolute end time, the end as text, and a timer hidden from screen readers; no end, a past end or no sale give none.
  * 22. The body parts print in the chosen order; a bad order is completed in the default order, and the default order is today's.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
@@ -174,6 +175,7 @@ class ProductCardBuilderTest {
 		$this->test_quantity();
 		$this->test_variation_chooser();
 		$this->test_buy_now();
+		$this->test_countdown();
 		$this->test_element_order();
 		fwrite( STDOUT, "\nAll ProductCardBuilder tests passed.\n" );
 	}
@@ -1309,6 +1311,49 @@ class ProductCardBuilderTest {
 		$this->assert_contains( 'data-gslider-buy-now="true" hidden', $html, 'A variable product\'s button waits for a variation' );
 		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $variable, array( 'show_buy_now' => true ) ), 'gslider-product-carousel-buy-now' ), 'No chooser, no Buy now for a variable product' );
 		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $sold_out, array( 'show_buy_now' => true ) ), 'gslider-product-carousel-buy-now' ), 'A product that cannot be bought gets none' );
+	}
+
+	/**
+	 * Test 27: sale countdown.
+	 *
+	 * @return void
+	 */
+	public function test_countdown(): void {
+		$this->reset();
+		$end     = time() + 3 * DAY_IN_SECONDS;
+		$ending  = gslider_wc_stub_add_product(
+			array(
+				'regular_price'   => '20',
+				'sale_price'      => '15',
+				'date_on_sale_to' => $end,
+			)
+		);
+		$endless = gslider_wc_stub_add_product(
+			array(
+				'regular_price' => '20',
+				'sale_price'    => '15',
+			)
+		);
+		$full    = gslider_wc_stub_add_product(
+			array(
+				'regular_price'   => '20',
+				'date_on_sale_to' => $end,
+			)
+		);
+		$on      = array( 'show_countdown' => true );
+
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $ending ), 'gslider-product-carousel-countdown' ), 'No countdown by default' );
+
+		$html = ProductCardBuilder::render_card( $ending, $on );
+		$this->assert_contains( '<div class="gslider-product-carousel-countdown is-inline" data-sale-end="' . gmdate( 'c', $end ) . '"', $html, 'The countdown carries the absolute end time' );
+		$this->assert_contains( '<span class="gslider-product-carousel-countdown-text">Sale ends ', $html, 'The end is there as text' );
+		$this->assert_contains( '<span class="gslider-product-carousel-countdown-timer" aria-hidden="true" hidden></span>', $html, 'The ticking timer is hidden from screen readers and waits for the script' );
+		$this->assert_contains( '&quot;d&quot;:&quot;days&quot;', $html, 'The unit names come with it' );
+		$this->assert_true( strpos( $html, 'gslider-product-carousel-price' ) < strpos( $html, 'gslider-product-carousel-countdown' ), 'It sits under the price' );
+		$this->assert_contains( 'gslider-product-carousel-countdown is-boxed', ProductCardBuilder::render_card( $ending, array( 'show_countdown' => true, 'countdown_style' => 'boxed' ) ), 'The boxed look is a class' );
+
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $endless, $on ), 'gslider-product-carousel-countdown' ), 'A sale without an end date has no countdown' );
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $full, $on ), 'gslider-product-carousel-countdown' ), 'A product not on sale has no countdown' );
 	}
 }
 
