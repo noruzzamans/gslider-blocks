@@ -38,6 +38,10 @@ const PREVIEW_NOTES = {
 		'The editor shows the latest products. On the page, this shows the cross-sells of the product, in the order set on it, or on the cart page those of the products in the cart.',
 		'gslider-blocks'
 	),
+	recently_viewed: __(
+		'The editor shows the fallback products, or the latest. On the page, each visitor sees the products they viewed, most recent first; without any, the fallback shows, or nothing.',
+		'gslider-blocks'
+	),
 };
 
 /** Most placeholder cards shown while the products load. */

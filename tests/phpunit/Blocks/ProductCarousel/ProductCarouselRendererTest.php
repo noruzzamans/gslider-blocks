@@ -162,6 +162,23 @@ require_once ABSPATH . 'includes/Blocks/PostCarousel/SchemaBuilder.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductSchemaBuilder.php';
 require_once ABSPATH . 'includes/Blocks/PostCarousel/PostCarouselRenderer.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductCarouselRenderer.php';
+require_once ABSPATH . 'includes/Interfaces/Registrable.php';
+require_once ABSPATH . 'includes/Traits/SingletonTrait.php';
+require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductQuickView.php';
+require_once ABSPATH . 'includes/Blocks/ProductCarousel/RecentlyViewed.php';
+
+if ( ! function_exists( 'wp_hash' ) ) {
+	/**
+	 * Stub for WordPress wp_hash(): an HMAC with a test salt.
+	 *
+	 * @param string $data   Data.
+	 * @param string $scheme Salt scheme.
+	 * @return string
+	 */
+	function wp_hash( $data, $scheme = 'auth' ) {
+		return hash_hmac( 'md5', (string) $data, 'test-salt-' . $scheme );
+	}
+}
 
 use GSlider\Blocks\ProductCarousel\ProductCardBuilder;
 use GSlider\Blocks\ProductCarousel\ProductCarouselRenderer;
@@ -646,6 +663,22 @@ class ProductCarouselRendererTest {
 		$this->assert_not_contains( 'is-theme-card', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'cardSource' => 'other' ) ) ), 'An unknown card value keeps the GSlider card' );
 		$this->assert_contains( 'has-arrows-on-hover', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'navigationArrowVisibility' => 'hover' ) ) ), 'Arrows on hover are a wrapper class' );
 		$this->assert_not_contains( 'has-arrows-on-hover', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'navigationArrowVisibility' => 'sometimes' ) ) ), 'An unknown visibility keeps the arrows always visible' );
+
+		// Recently viewed (#1087): an empty, hidden carousel the browser fills, or the fallback.
+		$recent = ProductCarouselRenderer::render( array( 'productSource' => 'recently_viewed', 'productsPerPage' => array( 'Desktop' => 4 ) ) );
+		$this->assert_contains( 'data-recently-viewed="', $recent, 'The carousel carries what the browser needs' );
+		$this->assert_contains( ' hidden>', $recent, 'With no fallback it is hidden until it is filled' );
+		$this->assert_not_contains( 'gslider-product-carousel-card', $recent, 'No product is rendered for the visitor on the server' );
+		preg_match( '/data-recently-viewed="([^"]*)"/', $recent, $m );
+		$data = json_decode( html_entity_decode( $m[1] ?? '', ENT_QUOTES ), true );
+		$this->assert_same( 'http://example.org/wp-json/gslider/v1/product-cards', $data['url'] ?? '', 'The browser asks the cards route' );
+		$this->assert_same( 4, $data['limit'] ?? 0, 'Up to the block\'s number of products' );
+		$this->assert_same( wp_hash( $data['settings'], 'nonce' ), $data['signature'] ?? '', 'The card settings are signed' );
+		$this->assert_not_contains( 'application/ld+json', $recent, 'No product list for search engines' );
+		$fallback = ProductCarouselRenderer::render( array( 'productSource' => 'recently_viewed', 'relatedFallback' => 'latest' ) );
+		$this->assert_contains( 'gslider-product-carousel-card', $fallback, 'The fallback source renders on the server' );
+		$this->assert_not_contains( ' hidden>', $fallback, 'With fallback products it shows at once' );
+		$this->assert_contains( 'data-recently-viewed="', $fallback, 'And the browser can still fill it' );
 
 		// Accessibility (#1116): the region name, the arrow names and no title on image links.
 		$this->assert_same( 'On sale products', ProductCarouselRenderer::region_label( array( 'productSource' => 'on_sale' ) ), 'The region is named by the source' );

@@ -108,7 +108,8 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             }
 
             // Badge data is read once per block, before the products.
-            $card_context           = self::build_card_context( $attributes );
+            $card_settings          = self::build_card_context( $attributes );
+            $card_context           = $card_settings;
             $card_context['badges'] = ProductBadges::load( $card_context['badges'] );
 
             $query_options = ProductQueryBuilder::resolve_product_source( ProductQueryBuilder::parse_query_options( $attributes ), self::current_post_id( $block ) );
@@ -142,10 +143,19 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
                 }
             }
 
-            $context = self::build_render_context( $attributes, count( $slides ) );
+            // Recently viewed: an empty carousel, or the fallback, that the visitor's browser fills in.
+            $recent  = ! empty( $query_options['recently_viewed'] );
+            $context = self::build_render_context( $attributes, $recent ? max( count( $slides ), (int) $query_options['count'] ) : count( $slides ) );
 
-            if ( empty( $slides ) ) {
+            if ( empty( $slides ) && ! $recent ) {
                 return self::render_empty( $attributes, $context );
+            }
+            if ( $recent ) {
+                // The cards change per visitor, so no thumbnail strip and no product list for search engines.
+                $context['show_thumb_strip'] = false;
+                if ( RequestContext::is_frontend_request() ) {
+                    RecentlyViewed::mark_in_use();
+                }
             }
 
             foreach ( self::feature_script_handles( $attributes, self::FEATURE_SCRIPTS ) as $handle ) {
@@ -160,6 +170,10 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             );
             $layout   = array_merge( false !== ( $attributes['equalHeight'] ?? true ) ? array( 'has-equal-height' ) : array(), ! empty( $attributes['wholeCardLink'] ) ? array( 'has-card-link' ) : array(), 'theme' === ( $attributes['cardSource'] ?? '' ) ? array( 'is-theme-card' ) : array(), self::badge_classes( $attributes ), self::image_classes( $attributes ), self::visibility_classes( $attributes ) );
             $wrapper  = WrapperBuilder::build( $context, $settings, self::WRAPPER_CLASS, array( 'woocommerce', 'is-preset-' . $context['preset_style'] ), $layout );
+            if ( $recent ) {
+                $page_id  = self::current_post_id( $block );
+                $wrapper .= self::recently_viewed_attributes( $attributes, $card_settings, $query_options, $page_id > 0 && 'product' === get_post_type( $page_id ) ? $page_id : 0, empty( $slides ) );
+            }
 
             // The marquee never stops on a product, so it has no arrows or pagination.
             $is_marquee         = 'marquee' === $context['carousel_mode'];
@@ -186,11 +200,38 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $html .= '' !== $pagination_outside ? $pagination_outside . "\n" : '';
             $html .= '</div>' . "\n";
 
-            if ( ProductSchemaBuilder::is_enabled( $attributes ) && RequestContext::is_frontend_request() ) {
+            if ( ! $recent && ProductSchemaBuilder::is_enabled( $attributes ) && RequestContext::is_frontend_request() ) {
                 $html .= ProductSchemaBuilder::build( $shown, $attributes );
             }
 
             return $html;
+        }
+
+        /**
+         * The wrapper attributes of a recently viewed carousel: where the
+         * browser asks for the cards, the signed card settings, how many to
+         * show and the product of the page, which never shows. With no
+         * fallback products the carousel stays hidden until it is filled.
+         *
+         * @since 1.2.4
+         *
+         * @param array $attributes    Block attributes.
+         * @param array $card_settings Card options before the badges load.
+         * @param array $query_options Resolved query options.
+         * @param int   $current_id    Product of the page, 0 elsewhere.
+         * @param bool  $empty         Whether no fallback product printed.
+         * @return string Escaped attributes, each with a leading space.
+         */
+        private static function recently_viewed_attributes( array $attributes, array $card_settings, array $query_options, int $current_id, bool $empty ): string {
+            $signed = RecentlyViewed::sign( $card_settings, (string) ( $attributes['cardSource'] ?? '' ), (int) $query_options['count'], ! empty( $query_options['hide_out_of_stock'] ) );
+            $data   = array(
+                'url'       => rest_url( ProductQuickView::ROUTE_NAMESPACE . '/' . RecentlyViewed::ROUTE_BASE ),
+                'settings'  => $signed['settings'],
+                'signature' => $signed['signature'],
+                'limit'     => (int) $query_options['count'],
+                'exclude'   => $current_id,
+            );
+            return ' data-recently-viewed="' . esc_attr( (string) wp_json_encode( $data ) ) . '"' . ( $empty ? ' hidden' : '' );
         }
 
         /**

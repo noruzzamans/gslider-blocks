@@ -10,6 +10,7 @@ import { bindVariations } from './variations';
 import { initEmbedVideos, syncEmbedVideos } from '@Carousel/embedVideo';
 import { bindCountdowns } from './countdown';
 import { bindQuickView } from './quickView';
+import { loadRecentlyViewed } from './recentlyViewed';
 
 const WRAPPER_SELECTOR = '.gslider-product-carousel-wrapper';
 
@@ -311,18 +312,41 @@ export const bindVideos = ( wrapper ) => {
 	swiper.on( 'resize', syncEmbedVideos );
 };
 
+/**
+ * Bind every part of one started carousel.
+ *
+ * @param {Element} wrapper Carousel wrapper.
+ */
+const bindParts = ( wrapper ) => {
+	bindProductEvents( wrapper );
+	bindCardLink( wrapper );
+	bindEntrance( wrapper );
+	bindShare( wrapper );
+	bindLightbox( wrapper );
+	bindVideos( wrapper );
+	bindVariations( wrapper );
+	bindCountdowns( wrapper );
+	bindAddToCart( wrapper );
+	bindQuickView( wrapper );
+};
+
+/** Recently viewed carousels start once the browser filled them. */
+const RECENT = '[data-recently-viewed]';
+
 document.addEventListener( 'DOMContentLoaded', () => {
-	initCarousels( WRAPPER_SELECTOR );
-	document.querySelectorAll( WRAPPER_SELECTOR ).forEach( ( wrapper ) => {
-		bindProductEvents( wrapper );
-		bindCardLink( wrapper );
-		bindEntrance( wrapper );
-		bindShare( wrapper );
-		bindLightbox( wrapper );
-		bindVideos( wrapper );
-		bindVariations( wrapper );
-		bindCountdowns( wrapper );
-		bindAddToCart( wrapper );
-		bindQuickView( wrapper );
-	} );
+	initCarousels( `${ WRAPPER_SELECTOR }:not(${ RECENT })` );
+	document
+		.querySelectorAll( `${ WRAPPER_SELECTOR }:not(${ RECENT })` )
+		.forEach( bindParts );
+	document
+		.querySelectorAll( `${ WRAPPER_SELECTOR }${ RECENT }` )
+		.forEach( ( wrapper ) =>
+			loadRecentlyViewed( wrapper, ( filled ) => {
+				filled.dataset.recentlyViewedReady = 'true';
+				initCarousels(
+					`${ WRAPPER_SELECTOR }[data-recently-viewed-ready]`
+				);
+				bindParts( filled );
+			} )
+		);
 } );

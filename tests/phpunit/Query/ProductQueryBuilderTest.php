@@ -223,12 +223,20 @@ class ProductQueryBuilderTest {
 				'productTaxonomy'      => 'collection',
 				'productTaxonomyTerms' => array( 4 ),
 			),
-			'picked'       => array( 'includeProducts' => '12,13' ),
+			'picked'          => array( 'includeProducts' => '12,13' ),
+			'recently_viewed' => array( 'relatedFallback' => 'latest' ),
 		);
 		foreach ( ProductQueryBuilder::SOURCES as $source ) {
 			$args = $this->args( array_merge( array( 'productSource' => $source ), $attributes[ $source ] ) );
 			$this->assert_same( array( 'exclude-from-catalog' ), $this->excluded_visibility_terms( $args ), "The {$source} source excludes catalog-hidden products" );
 		}
+
+		// Recently viewed: the browser fills it; the page renders the fallback source, or no product.
+		$none = ProductQueryBuilder::resolve_product_source( ProductQueryBuilder::parse_query_options( array( 'productSource' => 'recently_viewed' ) ), 0 );
+		$this->assert_same( true, $none['recently_viewed'] && 'picked' === $none['source'] && array() === $none['include_products'], 'Recently viewed without a fallback renders no product' );
+		$this->assert_same( array( 0 ), ProductQueryBuilder::build_query_args( $none )['post__in'] ?? null, 'Its query matches nothing' );
+		$latest = ProductQueryBuilder::resolve_product_source( ProductQueryBuilder::parse_query_options( array( 'productSource' => 'recently_viewed', 'relatedFallback' => 'on_sale' ) ), 0 );
+		$this->assert_same( 'on_sale', $latest['source'], 'Recently viewed renders its fallback source on the page' );
 	}
 
 	/**

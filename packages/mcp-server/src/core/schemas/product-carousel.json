@@ -200,7 +200,8 @@
       "tag",
       "brand",
       "taxonomy",
-      "picked"
+      "picked",
+      "recently_viewed"
     ],
     "productTextAlign": [
       "left",
