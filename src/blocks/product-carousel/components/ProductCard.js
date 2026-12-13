@@ -103,6 +103,39 @@ const ProductImage = ( { product, lazyLoad } ) => {
 };
 
 /**
+ * The sale badge text, as ProductCardBuilder::sale_badge_text() builds it:
+ * "Sale!", the discount ("-25%") or both. The Store API gives one regular
+ * and one sale price, so for variable and grouped products the editor
+ * shows that pair's discount as "Up to"; the page uses the largest
+ * discount of all variations or children.
+ *
+ * @param {Object} product Store API product.
+ * @param {string} content `text`, `percentage` or `both`.
+ * @return {string} Badge text.
+ */
+export const saleBadgeText = ( product, content = 'text' ) => {
+	const sale = __( 'Sale!', 'gslider-blocks' );
+	if ( content !== 'percentage' && content !== 'both' ) {
+		return sale;
+	}
+	const regular = parseFloat( product.prices?.regular_price ) || 0;
+	const price = parseFloat( product.prices?.sale_price ) || 0;
+	const percent =
+		regular > 0 && price < regular
+			? Math.round( ( ( regular - price ) / regular ) * 100 )
+			: 0;
+	if ( percent <= 0 ) {
+		return sale;
+	}
+	const text = [ 'variable', 'grouped' ].includes( product.type )
+		? /* translators: %d: discount in percent. */
+		  sprintf( __( 'Up to -%d%%', 'gslider-blocks' ), percent )
+		: /* translators: %d: discount in percent. */
+		  sprintf( __( '-%d%%', 'gslider-blocks' ), percent );
+	return content === 'both' ? `${ sale } ${ text }` : text;
+};
+
+/**
  * Whether the store shows star ratings (reviews and ratings both on), as
  * WooCommerce tells its blocks; assumed on when the setting is missing.
  *
@@ -279,6 +312,7 @@ const AddToCartButton = ( { product, buttonText } ) => {
  * @param {boolean} props.showEmptyRating Whether unrated products show empty stars.
  * @param {boolean} props.showStock       Whether the stock text shows.
  * @param {boolean} props.showStockBar    Whether the stock bar shows.
+ * @param {string}  props.badgeContent    `text`, `percentage` or `both` on the sale badge.
  * @param {boolean} props.lazyLoad        Whether the image loads lazily.
  * @param {string}  props.slideClass      Class of the outer element.
  * @return {Element} Slide.
@@ -297,6 +331,7 @@ const ProductCard = ( {
 	showEmptyRating = false,
 	showStock = false,
 	showStockBar = false,
+	badgeContent = 'text',
 	lazyLoad = true,
 	slideClass = 'swiper-slide',
 } ) => {
@@ -329,7 +364,7 @@ const ProductCard = ( {
 						</a>
 						{ showBadge && product.on_sale && (
 							<span className="onsale">
-								{ __( 'Sale!', 'gslider-blocks' ) }
+								{ saleBadgeText( product, badgeContent ) }
 							</span>
 						) }
 					</div>

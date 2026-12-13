@@ -876,6 +876,24 @@ if ( ! class_exists( 'WC_Product_Variable' ) ) {
 		}
 
 		/**
+		 * Prices of the visible variations, keyed by variation ID, from the
+		 * meta key `_gslider_stub_variation_prices` (`regular_price` and
+		 * `sale_price` maps), as WC_Product_Variable::get_variation_prices() returns them.
+		 *
+		 * @param bool $for_display Unused.
+		 * @return array
+		 */
+		public function get_variation_prices( $for_display = false ) {
+			unset( $for_display );
+			$prices = (array) $this->get_meta( '_gslider_stub_variation_prices' );
+			return array(
+				'price'         => (array) ( $prices['sale_price'] ?? array() ),
+				'regular_price' => (array) ( $prices['regular_price'] ?? array() ),
+				'sale_price'    => (array) ( $prices['sale_price'] ?? array() ),
+			);
+		}
+
+		/**
 		 * Add-to-cart text.
 		 *
 		 * @return string
