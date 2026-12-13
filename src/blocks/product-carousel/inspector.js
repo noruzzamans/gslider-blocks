@@ -22,6 +22,7 @@ import PaginationStylePanel from '@Carousel/inspector/PaginationStylePanel';
 import ResponsiveToggleControl from '@Components/responsive-toggle-control';
 import ShowHidePanel from './inspector/ShowHidePanel';
 import EmptyResultPanel from './inspector/EmptyResultPanel';
+import SeoPanel from './inspector/SeoPanel';
 
 /**
  * Product Carousel inspector.
@@ -94,6 +95,12 @@ const Inspector = ( { attributes, setAttributes } ) => {
 						setAttributes={ setAttributes }
 						isOpen={ openPanel === 'empty-result' }
 						onToggle={ () => togglePanel( 'empty-result' ) }
+					/>
+					<SeoPanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						isOpen={ openPanel === 'seo' }
+						onToggle={ () => togglePanel( 'seo' ) }
 					/>
 				</>
 			}

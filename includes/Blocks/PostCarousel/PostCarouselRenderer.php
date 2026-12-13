@@ -13,6 +13,7 @@
 namespace GSlider\Blocks\PostCarousel;
 
 use GSlider\Carousel\AttributeSanitizer;
+use GSlider\Carousel\RequestContext;
 use GSlider\Carousel\SwiperSettingsBuilder;
 use GSlider\Carousel\WrapperBuilder;
 use GSlider\Classes\SupportSVG;
@@ -196,7 +197,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                 : __( 'Post Carousel', 'gslider-blocks' );
 
             $schema_markup = '';
-            if ( ! empty( $context['enable_schema_markup'] ) && self::is_frontend_request() ) {
+            if ( ! empty( $context['enable_schema_markup'] ) && RequestContext::is_frontend_request() ) {
                 $rendered_posts = is_array( $posts_query->posts ) ? $posts_query->posts : array();
                 $schema_markup  = SchemaBuilder::build( $rendered_posts, $attributes, $posts_query );
             }
@@ -268,35 +269,6 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
             }
 
             return $pages_html;
-        }
-
-        /**
-         * Determines whether the current execution context is a public frontend page render.
-         *
-         * Excludes admin screens, Gutenberg REST block previews, and syndication feeds.
-         *
-         * @since 1.2.3
-         *
-         * @return bool True on frontend page requests.
-         */
-        private static function is_frontend_request(): bool {
-            if ( is_admin() ) {
-                return false;
-            }
-
-            if ( function_exists( 'wp_is_serving_rest_request' ) && wp_is_serving_rest_request() ) {
-                return false;
-            }
-
-            if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
-                return false;
-            }
-
-            if ( function_exists( 'is_feed' ) && is_feed() ) {
-                return false;
-            }
-
-            return true;
         }
 
         /**

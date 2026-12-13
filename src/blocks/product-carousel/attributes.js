@@ -4,7 +4,7 @@ import sharedGlobalAttributes from '@Carousel/attributes/globalAttributes';
 import queryAttributes from './attributes/queryAttributes';
 import carouselLayoutAttributes from './attributes/carouselLayoutAttributes';
 
-// The schema markup switch belongs to the Post Carousel.
+// Post Carousel's schema switch is on by default; the products' ItemList is off by default.
 const { enableSchemaMarkup, ...globalAttributes } = sharedGlobalAttributes;
 
 const attributes = {
@@ -17,6 +17,9 @@ const attributes = {
 	...carouselAttributes,
 	...carouselLayoutAttributes,
 	...globalAttributes,
+
+	/** Optional ItemList of the product URLs (JSON-LD). */
+	enableSchemaMarkup: { type: 'boolean', default: false },
 };
 
 export default attributes;

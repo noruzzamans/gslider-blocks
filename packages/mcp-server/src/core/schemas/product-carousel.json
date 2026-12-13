@@ -12,7 +12,7 @@
       "slide"
     ]
   },
-  "totalAttributes": 272,
+  "totalAttributes": 273,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -1647,6 +1647,10 @@
     "globalCustomCSS": {
       "type": "string",
       "default": ""
+    },
+    "enableSchemaMarkup": {
+      "type": "boolean",
+      "default": false
     }
   }
 }
