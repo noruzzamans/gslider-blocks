@@ -183,15 +183,31 @@ export const parseProductQueryOptions = ( attributes = {} ) => {
  *   and are the brand and taxonomy sources; those sources with nothing
  *   chosen return `null`.
  *
- * @param {Object} attributes       Block attributes.
- * @param {number} currentProductId ID of the product being edited, 0 when it is not a product.
+ * @param {Object}      attributes       Block attributes.
+ * @param {number}      currentProductId ID of the product being edited, 0 when it is not a product.
+ * @param {Object|null} taxonomies       The store's taxonomies from useProductTaxonomies(), once known:
+ *                                       brands and another taxonomy count only when the store has them,
+ *                                       as ProductQueryBuilder reads them.
  * @return {Object|null} Query arguments, or null when no product can match.
  */
 export const getProductQueryArgs = (
 	attributes = {},
-	currentProductId = 0
+	currentProductId = 0,
+	taxonomies = null
 ) => {
 	const options = parseProductQueryOptions( attributes );
+	if ( taxonomies ) {
+		if ( ! taxonomies.hasBrands ) {
+			options.brands = [];
+		}
+		if (
+			! taxonomies.others.some(
+				( item ) => item.slug === options.taxonomy
+			)
+		) {
+			options.taxonomy = '';
+		}
+	}
 	const args = {
 		catalog_visibility: 'catalog',
 		per_page: options.count,
@@ -231,10 +247,14 @@ export const getProductQueryArgs = (
 			if ( ! product ) {
 				return options.relatedFallback === 'none'
 					? null
-					: getProductQueryArgs( {
-							...attributes,
-							productSource: options.relatedFallback,
-					  } );
+					: getProductQueryArgs(
+							{
+								...attributes,
+								productSource: options.relatedFallback,
+							},
+							0,
+							taxonomies
+					  );
 			}
 			// The Store API relates products as wc_get_related_products() does, up to per_page.
 			args.related = product;

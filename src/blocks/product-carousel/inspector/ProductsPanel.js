@@ -26,6 +26,7 @@ import {
 	STORE_PRODUCTS_PATH,
 	parseProductQueryOptions,
 } from '@Utils/getProductQueryArgs';
+import { useProductTaxonomies } from '@Utils/hooks/useProductTaxonomies';
 
 const PRODUCT_SOURCE_OPTIONS = [
 	{ value: 'latest', label: __( 'Latest', 'gslider-blocks' ) },
@@ -76,36 +77,6 @@ const ATTRIBUTE_MATCH_OPTIONS = [
 	{ value: 'any', label: __( 'Any Chosen Term', 'gslider-blocks' ) },
 	{ value: 'all', label: __( 'All Chosen Terms', 'gslider-blocks' ) },
 ];
-
-/** Product taxonomies with their own control, never offered as another taxonomy. */
-const OWN_TAXONOMIES = [ 'product_cat', 'product_tag', 'product_brand' ];
-
-/**
- * The store's brand taxonomy and its other public product taxonomies, as
- * ProductQueryBuilder::other_taxonomies() lists them: categories, tags,
- * brands and attributes (`pa_*`) have their own controls.
- *
- * @return {{hasBrands: boolean, others: Array<{slug: string, name: string}>}} Taxonomies.
- */
-const useProductTaxonomies = () => {
-	const taxonomies = useSelect(
-		( select ) =>
-			select( 'core' ).getTaxonomies( { type: 'product', per_page: -1 } ),
-		[]
-	);
-	return useMemo( () => {
-		const list = taxonomies || [];
-		return {
-			hasBrands: list.some( ( item ) => item.slug === 'product_brand' ),
-			others: list.filter(
-				( item ) =>
-					item.visibility?.public &&
-					! OWN_TAXONOMIES.includes( item.slug ) &&
-					! item.slug.startsWith( 'pa_' )
-			),
-		};
-	}, [ taxonomies ] );
-};
 
 /**
  * Brand picker, rendered only when the store has the brand taxonomy.

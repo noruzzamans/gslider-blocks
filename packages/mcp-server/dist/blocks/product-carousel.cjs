@@ -1613,7 +1613,7 @@ var globalAttributes_default = globalAttributes;
 
 // ../../src/blocks/product-carousel/attributes/queryAttributes.js
 var queryAttributes = {
-  /** latest, featured, on_sale, best_selling, top_rated, related, upsells, cross_sells, category, tag or picked. */
+  /** latest, featured, on_sale, best_selling, top_rated, related, upsells, cross_sells, category, tag, brand, taxonomy or picked. */
   productSource: {
     type: "string",
     default: "latest"
@@ -1684,6 +1684,21 @@ var queryAttributes = {
   productAttributeMatch: {
     type: "string",
     default: "any"
+  },
+  /** product_brand term IDs: the brand source, or a filter on any source. */
+  productBrands: {
+    type: "array",
+    default: []
+  },
+  /** Another public product taxonomy, registered by a plugin or the theme; empty for none. */
+  productTaxonomy: {
+    type: "string",
+    default: ""
+  },
+  /** Term IDs of that taxonomy: the taxonomy source, or a filter on any source. */
+  productTaxonomyTerms: {
+    type: "array",
+    default: []
   }
 };
 var queryAttributes_default = queryAttributes;

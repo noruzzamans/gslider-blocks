@@ -377,4 +377,24 @@ describe( 'getProductQueryArgs', () => {
 			} )
 		);
 	} );
+
+	it( 'drops brands and taxonomies the store does not have', () => {
+		const attributes = {
+			productBrands: [ 89 ],
+			productTaxonomy: 'internal_flag',
+			productTaxonomyTerms: [ 3 ],
+		};
+		const args = getProductQueryArgs( attributes, 0, {
+			hasBrands: false,
+			others: [ { slug: 'collection', name: 'Collection' } ],
+		} );
+		expect( args ).not.toHaveProperty( 'brand' );
+		expect( args ).not.toHaveProperty( '_unstable_tax_internal_flag' );
+		expect(
+			getProductQueryArgs( { ...attributes, productSource: 'brand' }, 0, {
+				hasBrands: false,
+				others: [],
+			} )
+		).toBe( null );
+	} );
 } );

@@ -9,6 +9,7 @@ import { Button } from '@wordpress/components';
  * Internal dependencies
  */
 import { useProductQuery } from '@Utils/hooks/useProductQuery';
+import { useProductTaxonomies } from '@Utils/hooks/useProductTaxonomies';
 import {
 	getProductQueryArgs,
 	parseProductQueryOptions,
@@ -262,9 +263,13 @@ export const cardParts = ( attributes ) => ( {
  * @return {Element} Preview.
  */
 const ProductPreview = ( { attributes, setAttributes, currentProductId } ) => {
+	const productTaxonomies = useProductTaxonomies();
+	// Brands and another taxonomy count once the store's taxonomies are known.
+	const taxonomies = productTaxonomies.isResolved ? productTaxonomies : null;
 	const { products, isLoading, error } = useProductQuery(
 		attributes,
-		currentProductId
+		currentProductId,
+		taxonomies
 	);
 	const badgeSettings = parseBadges( attributes );
 	const badgeData = useBadgeData( badgeSettings, products );
@@ -312,7 +317,8 @@ const ProductPreview = ( { attributes, setAttributes, currentProductId } ) => {
 	} else if ( ! products.length ) {
 		const message = emptyMessage(
 			source,
-			getProductQueryArgs( attributes, currentProductId ) === null
+			getProductQueryArgs( attributes, currentProductId, taxonomies ) ===
+				null
 		);
 		announcement = message.title;
 		content = (

@@ -63,10 +63,19 @@ const initialState = ( path ) => {
  *
  * @param {Object} attributes       Block attributes.
  * @param {number} currentProductId ID of the product being edited, 0 when it is not a product.
+ * @param {Object} taxonomies       The store's taxonomies, from useProductTaxonomies().
  * @return {{products: Array, isLoading: boolean, error: (Error|null)}} Products, loading state and the request error.
  */
-export const useProductQuery = ( attributes = {}, currentProductId = 0 ) => {
-	const args = getProductQueryArgs( attributes, currentProductId );
+export const useProductQuery = (
+	attributes = {},
+	currentProductId = 0,
+	taxonomies = null
+) => {
+	const args = getProductQueryArgs(
+		attributes,
+		currentProductId,
+		taxonomies
+	);
 	const path = args ? addQueryArgs( STORE_PRODUCTS_PATH, args ) : null;
 	// The state remembers the request it belongs to: after a query change it
 	// is not shown for the new query, which starts loading at once.
