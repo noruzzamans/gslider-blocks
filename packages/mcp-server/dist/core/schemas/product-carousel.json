@@ -28,7 +28,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 700,
+  "totalAttributes": 710,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -83,6 +83,11 @@
     "filterRelation": [
       "all",
       "any"
+    ],
+    "freeProducts": [
+      "include",
+      "only",
+      "exclude"
     ],
     "imageColorMode": [
       "normal",
@@ -159,6 +164,10 @@
     "productAttributeMatch": [
       "any",
       "all"
+    ],
+    "productAuthorFilter": [
+      "include",
+      "exclude"
     ],
     "productDescriptionLimitType": [
       "words",
@@ -259,6 +268,11 @@
       "on_sale",
       "not_on_sale"
     ],
+    "stockStatuses": [
+      "instock",
+      "onbackorder",
+      "outofstock"
+    ],
     "thumbStripSize": [
       "small",
       "fill"
@@ -338,6 +352,26 @@
       "type": "string",
       "default": "all"
     },
+    "priceMin": {
+      "type": "string",
+      "default": ""
+    },
+    "priceMax": {
+      "type": "string",
+      "default": ""
+    },
+    "freeProducts": {
+      "type": "string",
+      "default": "include"
+    },
+    "stockStatuses": {
+      "type": "array",
+      "default": []
+    },
+    "lowStockOnly": {
+      "type": "boolean",
+      "default": false
+    },
     "onlyWithImage": {
       "type": "boolean",
       "default": false
@@ -361,6 +395,26 @@
     "publishedLastDays": {
       "type": "number",
       "default": 30
+    },
+    "productAuthors": {
+      "type": "array",
+      "default": []
+    },
+    "productAuthorFilter": {
+      "type": "string",
+      "default": "include"
+    },
+    "productMetaKey": {
+      "type": "string",
+      "default": ""
+    },
+    "productMetaValue": {
+      "type": "string",
+      "default": ""
+    },
+    "productMetaCompare": {
+      "type": "string",
+      "default": "="
     },
     "saleFilter": {
       "type": "string",

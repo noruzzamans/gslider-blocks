@@ -35,6 +35,8 @@ The attributes that decide which products show and how the carousel behaves:
 | `filterRelation` | string | `all` | `any`: a product matches any of the chosen categories, tags, brands, attribute or taxonomy terms instead of all of them. Visibility, stock, featured and exclusion rules always apply. The editor preview matches all of them. |
 | `priceMin`, `priceMax` | string | `''` | A price range in the store currency, from WooCommerce's price lookup: a variable product matches when its price range meets it. With prices shown including tax but stored without, the range loses the tax first, as WooCommerce's price filter does. |
 | `freeProducts` | string | `include` | `only` (free products only) or `exclude` (no free products). |
+| `stockStatuses` | array | `[]` | `instock`, `outofstock`, `onbackorder`: only these statuses; empty shows every status. With sold-out products hidden (by the block or the store), out of stock never shows. Picks stay as picked. |
+| `lowStockOnly` | boolean | `false` | Only products whose managed stock is above zero and at or under the store's low stock threshold. |
 | `onlyWithImage` | boolean | `false` | Only products with a featured image, so no placeholder card shows; the query fills up from the others. Picked products stay as picked. |
 | `saleFilter` | string | `all` | `all`, `on_sale` (on sale only) or `not_on_sale`, which also leaves out a variable product with a variation on sale. Narrows every source but On Sale. |
 | `productKeyword` | string | `''` | Products whose name, short or long description or SKU has this text, as WooCommerce's product search finds them. The editor preview matches names and SKUs. Picked products stay as picked. |
@@ -42,6 +44,11 @@ The attributes that decide which products show and how the carousel behaves:
 | `publishedAfter` | string | `''` | First day, `Y-m-d`, in the site's timezone; empty for an open start. |
 | `publishedBefore` | string | `''` | Last day, `Y-m-d`, in the site's timezone; empty for an open end. |
 | `publishedLastDays` | number | `30` | Days back from now, 1 to 3650, with the `last_days` range. |
+| `productAuthors` | number[] | `[]` | User IDs: products these users created. Picked products stay as picked. |
+| `productAuthorFilter` | string | `include` | `include` (only these authors) or `exclude` (all but these authors). |
+| `productMetaKey` | string | `''` | Custom field key. A protected key (starting with `_`, such as WooCommerce's own product data) is not read. Shown and previewed only for users who can edit posts. |
+| `productMetaValue` | string | `''` | Value the custom field is compared with; not used with `EXISTS` / `NOT EXISTS`. |
+| `productMetaCompare` | string | `=` | `=`, `!=`, `>`, `>=`, `<`, `<=`, `LIKE`, `NOT LIKE`, `EXISTS` or `NOT EXISTS`. With a range comparison, a number compares as a number. |
 | `relatedProduct`, `relatedFallback` | number, string | `0`, `none` | The product of related, upsells and cross-sells (0 is the page's product), and what shows without one. For recently viewed and in the cart, what shows with no history or an empty cart. |
 | `variationCards` | string | `off` | `variations` or `both`: variable products show one card per variation (category, tag, brand, taxonomy, picked and on-sale sources). |
 | `cardSource` | string | `gslider` | `theme` prints the theme's own shop card (`content-product.php`). |

@@ -27,7 +27,9 @@ import {
 	parseProductQueryOptions,
 	countTermFilters,
 	readDate,
+	readMetaFilter,
 } from '@Utils/getProductQueryArgs';
+import { META_COMPARE_OPTIONS } from '@Constants/query-constants';
 import { useProductTaxonomies } from '@Utils/hooks/useProductTaxonomies';
 import { VARIATION_CARD_SOURCES } from '../components/variationCards';
 import ContentOrderControl from '@Components/content-order-control';
@@ -154,6 +156,17 @@ const FREE_PRODUCT_OPTIONS = [
 	{ value: 'exclude', label: __( 'Leave Out', 'gslider-blocks' ) },
 ];
 
+const STOCK_STATUS_OPTIONS = [
+	{ value: 'instock', label: __( 'In Stock', 'gslider-blocks' ) },
+	{ value: 'onbackorder', label: __( 'On Backorder', 'gslider-blocks' ) },
+	{ value: 'outofstock', label: __( 'Out of Stock', 'gslider-blocks' ) },
+];
+
+const LOW_STOCK_OPTIONS = [
+	{ value: false, label: __( 'No', 'gslider-blocks' ) },
+	{ value: true, label: __( 'Yes', 'gslider-blocks' ) },
+];
+
 const FILTER_RELATION_OPTIONS = [
 	{ value: 'all', label: __( 'All Filters', 'gslider-blocks' ) },
 	{ value: 'any', label: __( 'Any Filter', 'gslider-blocks' ) },
@@ -181,6 +194,130 @@ const OUT_OF_STOCK_OPTIONS = [
 	{ value: false, label: __( 'Show', 'gslider-blocks' ) },
 	{ value: true, label: __( 'Hide', 'gslider-blocks' ) },
 ];
+
+const AUTHOR_FILTER_OPTIONS = [
+	{ value: 'include', label: __( 'Only These Authors', 'gslider-blocks' ) },
+	{
+		value: 'exclude',
+		label: __( 'All but These Authors', 'gslider-blocks' ),
+	},
+];
+
+/**
+ * Authors and the custom field: products created by chosen users, and a
+ * custom field comparison. The custom field shows only to users who can edit
+ * posts, as GSlider's REST rules read it only for them.
+ *
+ * @param {Object}   props               Component props.
+ * @param {Object}   props.attributes    Block attributes.
+ * @param {Function} props.setAttributes Attribute setter.
+ * @return {Element} Controls.
+ */
+const AuthorAndFieldFilters = ( { attributes, setAttributes } ) => {
+	const { users, canEditPosts } = useSelect( ( select ) => {
+		const core = select( 'core' );
+		return {
+			users:
+				core.getUsers( {
+					who: 'authors',
+					per_page: 100,
+					_fields: 'id,name',
+				} ) || [],
+			canEditPosts: Boolean( core.canUser( 'create', 'posts' ) ),
+		};
+	}, [] );
+	const authorOptions = useMemo(
+		() =>
+			users.map( ( user ) => ( {
+				value: user.id,
+				label: decodeEntities( user.name || `#${ user.id }` ),
+			} ) ),
+		[ users ]
+	);
+	const meta = readMetaFilter( attributes );
+	const typedKey = ( attributes.productMetaKey || '' ).trim();
+	const compare = meta.compare;
+
+	return (
+		<>
+			<Select2Control
+				label={ __( 'Authors', 'gslider-blocks' ) }
+				options={ authorOptions }
+				value={ attributes.productAuthors || [] }
+				onChange={ ( ids ) => setAttributes( { productAuthors: ids } ) }
+				isMulti
+				isClearable
+				placeholder={ __( 'All authors', 'gslider-blocks' ) }
+			/>
+			{ ( attributes.productAuthors || [] ).length > 0 && (
+				<SelectControls
+					label={ __( 'Chosen Authors', 'gslider-blocks' ) }
+					options={ AUTHOR_FILTER_OPTIONS }
+					value={ attributes.productAuthorFilter || 'include' }
+					onChange={ ( value ) =>
+						setAttributes( { productAuthorFilter: value } )
+					}
+				/>
+			) }
+			{ canEditPosts && (
+				<>
+					<InputControls
+						label={ __( 'Custom Field Key', 'gslider-blocks' ) }
+						value={ attributes.productMetaKey || '' }
+						onChangeValue={ ( value ) =>
+							setAttributes( { productMetaKey: value ?? '' } )
+						}
+						helpText={
+							typedKey && ! meta.key
+								? __(
+										'A key that starts with an underscore is WooCommerce’s or WordPress’s own data and is not read.',
+										'gslider-blocks'
+								  )
+								: __(
+										'Products with this custom field; leave it empty for no filter.',
+										'gslider-blocks'
+								  )
+						}
+					/>
+					{ meta.key && (
+						<>
+							<SelectControls
+								label={ __( 'Comparison', 'gslider-blocks' ) }
+								options={ META_COMPARE_OPTIONS }
+								value={ compare }
+								onChange={ ( value ) =>
+									setAttributes( {
+										productMetaCompare: value,
+									} )
+								}
+							/>
+							{ ! [ 'EXISTS', 'NOT EXISTS' ].includes(
+								compare
+							) && (
+								<InputControls
+									label={ __(
+										'Custom Field Value',
+										'gslider-blocks'
+									) }
+									value={ attributes.productMetaValue || '' }
+									onChangeValue={ ( value ) =>
+										setAttributes( {
+											productMetaValue: value ?? '',
+										} )
+									}
+									helpText={ __(
+										'With greater or less than, a number compares as a number.',
+										'gslider-blocks'
+									) }
+								/>
+							) }
+						</>
+					) }
+				</>
+			) }
+		</>
+	);
+};
 
 const PUBLISHED_OPTIONS = [
 	{ value: 'any', label: __( 'Any Time', 'gslider-blocks' ) },
@@ -1084,6 +1221,38 @@ const ProductsPanel = ( {
 			) }
 
 			{ ! isPicked && (
+				<>
+					<Select2Control
+						label={ __( 'Stock Status', 'gslider-blocks' ) }
+						options={ STOCK_STATUS_OPTIONS }
+						value={ attributes.stockStatuses || [] }
+						onChange={ ( value ) =>
+							setAttributes( {
+								stockStatuses: Array.isArray( value )
+									? value
+									: [],
+							} )
+						}
+						isMulti
+						isClearable
+						placeholder={ __( 'Every status', 'gslider-blocks' ) }
+					/>
+					<SwitcherControl
+						label={ __( 'Low Stock Only', 'gslider-blocks' ) }
+						options={ LOW_STOCK_OPTIONS }
+						value={ Boolean( attributes.lowStockOnly ) }
+						onChange={ ( value ) =>
+							setAttributes( { lowStockOnly: value } )
+						}
+						help={ __(
+							'Products whose managed stock is above zero and at or under the store’s low stock threshold (WooCommerce › Settings › Products › Inventory).',
+							'gslider-blocks'
+						) }
+					/>
+				</>
+			) }
+
+			{ ! isPicked && (
 				<SwitcherControl
 					label={ __(
 						'Products Without an Image',
@@ -1120,6 +1289,10 @@ const ProductsPanel = ( {
 							'Products whose name, description or SKU has this text. The editor preview matches names and SKUs.',
 							'gslider-blocks'
 						) }
+					/>
+					<AuthorAndFieldFilters
+						attributes={ attributes }
+						setAttributes={ setAttributes }
 					/>
 					<SelectControls
 						label={ __( 'Published', 'gslider-blocks' ) }

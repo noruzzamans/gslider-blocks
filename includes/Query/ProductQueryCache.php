@@ -93,6 +93,10 @@ if ( ! class_exists( '\GSlider\Query\ProductQueryCache', false ) ) {
             if ( 'rand' === ( $options['orderby'] ?? '' ) || isset( $options['cart_cross_sells'] ) ) {
                 return false;
             }
+            // "Published in the last days" moves with the clock, so its arguments differ on every request.
+            if ( 'last_days' === ( $options['published']['range'] ?? '' ) ) {
+                return false;
+            }
             /**
              * Filters whether Product Carousel keeps its product queries in a transient.
              *

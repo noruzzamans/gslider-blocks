@@ -1693,6 +1693,30 @@ var queryAttributes = {
     type: "string",
     default: "all"
   },
+  /** Lowest and highest price in the store currency; empty for no limit. */
+  priceMin: {
+    type: "string",
+    default: ""
+  },
+  priceMax: {
+    type: "string",
+    default: ""
+  },
+  /** include, only (free products only) or exclude (no free products). */
+  freeProducts: {
+    type: "string",
+    default: "include"
+  },
+  /** Stock statuses to show: instock, outofstock, onbackorder; empty shows every status. */
+  stockStatuses: {
+    type: "array",
+    default: []
+  },
+  /** Only products with low stock, at or under the store's threshold. */
+  lowStockOnly: {
+    type: "boolean",
+    default: false
+  },
   /** Only products with an image; picked products stay as picked. */
   onlyWithImage: {
     type: "boolean",
@@ -1721,6 +1745,30 @@ var queryAttributes = {
   publishedLastDays: {
     type: "number",
     default: 30
+  },
+  /** User IDs; products created by them, or all but theirs. Picks stay as picked. */
+  productAuthors: {
+    type: "array",
+    default: []
+  },
+  /** include or exclude the chosen authors. */
+  productAuthorFilter: {
+    type: "string",
+    default: "include"
+  },
+  /** Custom field key; a protected key (starting with _) is not read. */
+  productMetaKey: {
+    type: "string",
+    default: ""
+  },
+  productMetaValue: {
+    type: "string",
+    default: ""
+  },
+  /** =, !=, >, >=, <, <=, LIKE, NOT LIKE, EXISTS or NOT EXISTS; numbers compare as numbers. */
+  productMetaCompare: {
+    type: "string",
+    default: "="
   },
   /** all, on_sale (on sale only) or not_on_sale; narrows every source but On Sale. */
   saleFilter: {

@@ -300,6 +300,12 @@ export const parseProductQueryOptions = ( attributes = {} ) => {
 		includeProducts: parsePostIds( attributes.includeProducts ?? '' ),
 		hideOutOfStock: notEmpty( attributes.hideOutOfStock ),
 		onlyWithImage: notEmpty( attributes.onlyWithImage ),
+		stockStatuses: [ 'instock', 'outofstock', 'onbackorder' ].filter(
+			( status ) =>
+				Array.isArray( attributes.stockStatuses ) &&
+				attributes.stockStatuses.includes( status )
+		),
+		lowStockOnly: notEmpty( attributes.lowStockOnly ),
 		saleFilter: SALE_FILTERS.includes( saleFilter ) ? saleFilter : 'all',
 		keyword: readKeyword( attributes.productKeyword ),
 		priceMin: readPrice( attributes.priceMin ),
@@ -540,8 +546,23 @@ export const getProductQueryArgs = (
 		args.featured = options.featuredFilter === 'only';
 	}
 
-	// The Store API cannot filter by image: ask for more, and the preview keeps those with one.
-	if ( options.onlyWithImage && options.source !== 'picked' ) {
+	// Chosen stock statuses; with sold-out products hidden too, both must hold.
+	if ( options.stockStatuses.length && options.source !== 'picked' ) {
+		args.stock_status = args.stock_status
+			? options.stockStatuses.filter( ( status ) =>
+					args.stock_status.includes( status )
+			  )
+			: options.stockStatuses;
+		if ( ! args.stock_status.length ) {
+			return null;
+		}
+	}
+
+	// The Store API cannot filter by image or low stock: ask for more, and the preview keeps the matching ones.
+	if (
+		( options.onlyWithImage || options.lowStockOnly ) &&
+		options.source !== 'picked'
+	) {
 		args.per_page = Math.min( 100, options.count + 20 );
 	}
 
@@ -567,11 +588,110 @@ export const getProductQueryArgs = (
 	return args;
 };
 
+/** Core REST route of products, which can filter by author and custom field. */
+export const CORE_PRODUCTS_PATH = '/wp/v2/product';
+
+/** Comparisons a custom field filter allows (Helper::META_COMPARE_OPERATORS). */
+export const META_COMPARE_OPERATORS = [
+	'=',
+	'!=',
+	'>',
+	'>=',
+	'<',
+	'<=',
+	'LIKE',
+	'NOT LIKE',
+	'EXISTS',
+	'NOT EXISTS',
+];
+
+/**
+ * The custom field filter as the page reads it: a protected key (starting
+ * with an underscore) is not read.
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {{key: string, value: string, compare: string}} Filter; an empty key when off.
+ */
+export const readMetaFilter = ( attributes = {} ) => {
+	const raw =
+		typeof attributes.productMetaKey === 'string'
+			? attributes.productMetaKey.trim()
+			: '';
+	const compare = String( attributes.productMetaCompare ?? '=' )
+		.trim()
+		.toUpperCase();
+	return {
+		key: raw && ! raw.startsWith( '_' ) && raw.length <= 255 ? raw : '',
+		value:
+			typeof attributes.productMetaValue === 'string' ||
+			typeof attributes.productMetaValue === 'number'
+				? String( attributes.productMetaValue )
+				: '',
+		compare: META_COMPARE_OPERATORS.includes( compare ) ? compare : '=',
+	};
+};
+
+/**
+ * Arguments of the core REST request that lists the products of the chosen
+ * authors or with the custom field, which the Store API cannot filter by.
+ * The editor preview then asks the Store API for those products. Null when
+ * neither filter applies; picked products stay as picked.
+ *
+ * GSlider's QueryManager reads the custom field only for users who can edit
+ * posts, and never a protected key.
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {Object|null} Request arguments.
+ */
+export const getProductIdArgs = ( attributes = {} ) => {
+	const { source } = parseProductQueryOptions( attributes );
+	if ( source === 'picked' ) {
+		return null;
+	}
+	const authors = readTermIds( attributes.productAuthors );
+	const meta = readMetaFilter( attributes );
+	if ( ! authors.length && ! meta.key ) {
+		return null;
+	}
+	const args = { per_page: 100, _fields: 'id' };
+	if ( authors.length ) {
+		args[
+			attributes.productAuthorFilter === 'exclude'
+				? 'author_exclude'
+				: 'author'
+		] = authors;
+	}
+	if ( meta.key ) {
+		args.meta_key = meta.key;
+		args.meta_compare = meta.compare;
+		if ( ! [ 'EXISTS', 'NOT EXISTS' ].includes( meta.compare ) ) {
+			args.meta_value = meta.value;
+		}
+	}
+	return args;
+};
+
+/**
+ * Narrow Store API arguments to the products found by getProductIdArgs(): a
+ * list of IDs already asked for keeps its order. Null when none is left.
+ *
+ * @param {Object}   args Store API arguments.
+ * @param {number[]} ids  Products found.
+ * @return {Object|null} Store API arguments.
+ */
+export const narrowToIds = ( args, ids ) => {
+	const found = ids.map( Number ).filter( ( id ) => id > 0 );
+	const kept = Array.isArray( args.include )
+		? args.include.filter( ( id ) => found.includes( Number( id ) ) )
+		: found;
+	return kept.length ? { ...args, include: kept } : null;
+};
+
 export default getProductQueryArgs;
 
 /**
- * The preview's products with an image, as the page's query keeps them;
- * picked products stay as picked.
+ * The preview's products with an image and with low stock, when those are
+ * chosen, as the page's query keeps them; picked products stay as picked.
  *
  * @param {Array}  products   Store API products.
  * @param {Object} attributes Block attributes.
@@ -579,11 +699,23 @@ export default getProductQueryArgs;
  */
 export const keepWithImage = ( products, attributes = {} ) => {
 	const options = parseProductQueryOptions( attributes );
-	if ( ! options.onlyWithImage || options.source === 'picked' ) {
+	if (
+		( ! options.onlyWithImage && ! options.lowStockOnly ) ||
+		options.source === 'picked'
+	) {
 		return products;
 	}
 	return products
-		.filter( ( product ) => ( product.images || [] ).length > 0 )
+		.filter(
+			( product ) =>
+				! options.onlyWithImage || ( product.images || [] ).length > 0
+		)
+		.filter(
+			// The Store API names the low stock it shows, 0 included; the page wants stock above zero.
+			( product ) =>
+				! options.lowStockOnly ||
+				Number( product.low_stock_remaining ) > 0
+		)
 		.slice( 0, options.count );
 };
 

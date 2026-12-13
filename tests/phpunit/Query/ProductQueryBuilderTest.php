@@ -172,6 +172,7 @@ class ProductQueryBuilderTest {
 		$this->test_sale_filter();
 		$this->test_keyword_and_dates();
 		$this->test_price_range();
+		$this->test_authors_and_custom_field();
 		$this->test_brand_and_other_taxonomies();
 		fwrite( STDOUT, "\nAll ProductQueryBuilder tests passed.\n" );
 	}
@@ -295,6 +296,15 @@ class ProductQueryBuilderTest {
 		$this->assert_same( true, $featured_terms( $this->args( array( 'productSource' => 'on_sale', 'featuredFilter' => 'exclude' ) ), 'NOT IN' ), 'Not featured narrows the sale products' );
 		$this->assert_same( false, $featured_terms( $this->args( array( 'productSource' => 'picked', 'includeProducts' => '12', 'featuredFilter' => 'only' ) ), 'IN' ), 'Picks stay as picked' );
 		$this->assert_same( false, $featured_terms( $this->args( array( 'productSource' => 'latest', 'featuredFilter' => 'sometimes' ) ), 'IN' ) || $featured_terms( $this->args( array( 'productSource' => 'latest', 'featuredFilter' => 'sometimes' ) ), 'NOT IN' ), 'An unknown value does not filter' );
+
+		// Stock status and low stock (#1072): meta clauses on every source but picks.
+		$stock = $this->args( array( 'productSource' => 'latest', 'stockStatuses' => array( 'onbackorder', 'bogus' ), 'lowStockOnly' => true ) );
+		$this->assert_same( array( 'key' => '_stock_status', 'value' => array( 'onbackorder' ), 'compare' => 'IN' ), $stock['meta_query'][0] ?? null, 'Only the chosen, known stock statuses' );
+		$this->assert_same( '_manage_stock', $stock['meta_query'][1][0]['key'] ?? '', 'Low stock needs managed stock' );
+		$this->assert_same( 'BETWEEN', $stock['meta_query'][1][1]['compare'] ?? '', 'Low stock is between one and the store threshold' );
+		$this->assert_same( 1, $stock['meta_query'][1][1]['value'][0] ?? 0, 'Above zero' );
+		$this->assert_same( false, isset( $this->args( array( 'productSource' => 'picked', 'includeProducts' => '12', 'stockStatuses' => array( 'instock' ) ) )['meta_query'] ), 'Picks stay as picked' );
+		$this->assert_same( false, isset( $this->args( array( 'productSource' => 'latest', 'stockStatuses' => array( 'sold' ) ) )['meta_query'] ), 'Unknown statuses do not filter' );
 
 		// Only products with an image (#1120): a meta clause on the featured image, never for picks.
 		$image = $this->args( array( 'productSource' => 'category', 'productCategories' => array( 15 ), 'onlyWithImage' => true ) );
@@ -884,6 +894,45 @@ class ProductQueryBuilderTest {
 		$this->assert_same( array( false, false ), array( isset( $none['post__in'] ), (bool) preg_grep( '/wc_product_meta_lookup/', $wpdb->query_log ) ), 'No price filter by default' );
 		$this->assert_same( false, isset( $this->args( array( 'productSource' => 'picked', 'includeProducts' => '7', 'priceMax' => '1' ) )['date_query'] ), 'Picks stay as picked' );
 		$wpdb->return_col = array();
+	}
+
+	/**
+	 * Authors and a custom field: narrow every source but picked products.
+	 *
+	 * @return void
+	 */
+	public function test_authors_and_custom_field(): void {
+		$this->reset();
+		$plain = $this->args( array() );
+		$this->assert_same( false, isset( $plain['author__in'] ) || isset( $plain['author__not_in'] ) || isset( $plain['meta_query'] ), 'The default query has no author or custom field clause' );
+
+		$this->assert_same( array( 3, 7 ), $this->args( array( 'productAuthors' => array( 3, '7', -2, 'x' ) ) )['author__in'], 'Chosen authors limit the products to theirs' );
+		$this->assert_same( array( 3 ), $this->args( array( 'productAuthors' => array( 3 ), 'productAuthorFilter' => 'exclude' ) )['author__not_in'], 'or leave theirs out' );
+
+		$number = $this->args( array( 'productMetaKey' => 'rating_points', 'productMetaCompare' => '>=', 'productMetaValue' => '4.5' ) )['meta_query'][0];
+		$this->assert_same(
+			array(
+				'key'     => 'rating_points',
+				'compare' => '>=',
+				'value'   => '4.5',
+				'type'    => 'DECIMAL(20,6)',
+			),
+			$number,
+			'A number compares as a number'
+		);
+		$text = $this->args( array( 'productMetaKey' => 'origin', 'productMetaValue' => 'Italy' ) )['meta_query'][0];
+		$this->assert_same( array( 'origin', '=', 'Italy' ), array( $text['key'], $text['compare'], $text['value'] ), 'Text compares as text' );
+		$this->assert_same( false, isset( $this->args( array( 'productMetaKey' => 'origin', 'productMetaCompare' => 'EXISTS', 'productMetaValue' => 'x' ) )['meta_query'][0]['value'] ), 'Exists needs no value' );
+		$this->assert_same( '=', ProductQueryBuilder::parse_query_options( array( 'productMetaCompare' => 'DROP' ) )['meta']['compare'], 'An unknown comparison is equals' );
+
+		$this->assert_same( false, isset( $this->args( array( 'productMetaKey' => '_price', 'productMetaCompare' => '<', 'productMetaValue' => '10' ) )['meta_query'] ), 'A protected key is not read' );
+		$this->assert_same( '', ProductQueryBuilder::parse_query_options( array( 'productMetaKey' => str_repeat( 'k', 300 ) ) )['meta']['key'], 'Nor is a key longer than 255 characters' );
+
+		$both = $this->args( array( 'productMetaKey' => 'origin', 'productMetaValue' => 'Italy', 'onlyWithImage' => true ) )['meta_query'];
+		$this->assert_same( array( 'origin', '_thumbnail_id' ), array( $both[0]['key'], $both[1]['key'] ), 'The custom field and the image rule both apply' );
+
+		$picked = $this->args( array( 'productSource' => 'picked', 'includeProducts' => '5,6', 'productAuthors' => array( 3 ), 'productMetaKey' => 'origin' ) );
+		$this->assert_same( false, isset( $picked['author__in'] ) || isset( $picked['meta_query'] ), 'Picked products stay as picked' );
 	}
 }
 

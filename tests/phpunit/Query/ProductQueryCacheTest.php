@@ -114,9 +114,12 @@ class ProductQueryCacheTest {
 		ProductQueryCache::ids( array( 'cart_cross_sells' => array( 4 ) ), $args, $run );
 		ProductQueryCache::ids( array( 'cart_cross_sells' => array( 4 ) ), $args, $run );
 		$this->assert_same( 7, $runs, 'The visitor\'s cart cross-sells are never cached' );
+		ProductQueryCache::ids( array( 'published' => array( 'range' => 'last_days' ) ), $args, $run );
+		ProductQueryCache::ids( array( 'published' => array( 'range' => 'last_days' ) ), $args, $run );
+		$this->assert_same( 9, $runs, 'The last days, which move with the clock, are never cached' );
 		add_filter( 'gslider_product_carousel_query_cache', static function () { return false; } );
 		ProductQueryCache::ids( $options, $args, $run );
-		$this->assert_same( 8, $runs, 'The filter turns the cache off' );
+		$this->assert_same( 10, $runs, 'The filter turns the cache off' );
 		$GLOBALS['wp_filters']['gslider_product_carousel_query_cache'] = array();
 
 		// 4.
