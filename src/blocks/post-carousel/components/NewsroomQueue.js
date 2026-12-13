@@ -6,6 +6,7 @@ import {
 	decodeHtmlEntities,
 	calculateReadingTime,
 } from '@Utils/postHelpers';
+import ThumbnailStrip from '@Carousel/ThumbnailStrip';
 
 /**
  * Calculates estimated reading time for a post in minutes.
@@ -55,96 +56,33 @@ export default function NewsroomQueue( {
 		return null;
 	}
 
+	const items = posts.map( ( post ) => ( {
+		key: `queue-${ post.id }`,
+		image: getFeaturedImageUrl( post ),
+		label:
+			decodeHtmlEntities( post?.title?.rendered ) ||
+			__( '(Untitled)', 'gslider-blocks' ),
+		meta: showReadingTime
+			? getReadingTime( post )
+			: getSiteFormattedDate( post ) || '',
+	} ) );
+
 	return (
-		<aside
+		<ThumbnailStrip
+			items={ items }
 			className={
 				variant === 'thumbs'
 					? 'gslider-post-thumbs swiper'
 					: 'gslider-newsroom-queue swiper'
 			}
-			ref={ queueRef }
-			aria-label={
+			label={
 				variant === 'thumbs'
 					? __( 'Post thumbnails', 'gslider-blocks' )
 					: __( 'Story Playlist', 'gslider-blocks' )
 			}
-		>
-			<div className="swiper-wrapper">
-				{ posts.map( ( post, index ) => {
-					const title =
-						decodeHtmlEntities( post?.title?.rendered ) ||
-						__( '(Untitled)', 'gslider-blocks' );
-					const thumbUrl = getFeaturedImageUrl( post );
-					const meta = showReadingTime
-						? getReadingTime( post )
-						: getSiteFormattedDate( post ) || '';
-					const isActive = activeIndex === index;
-
-					return (
-						<div
-							key={ `queue-${ post.id }` }
-							className={ `swiper-slide gslider-newsroom-queue-item${
-								isActive ? ' swiper-slide-thumb-active' : ''
-							}` }
-							role="button"
-							tabIndex={ 0 }
-							onClick={ () => onSelectIndex?.( index ) }
-							onKeyDown={ ( e ) => {
-								if ( e.key === 'Enter' || e.key === ' ' ) {
-									e.preventDefault();
-									onSelectIndex?.( index );
-								}
-							} }
-						>
-							<div
-								className="gslider-queue-active-indicator"
-								aria-hidden="true"
-							/>
-							<div className="gslider-queue-thumb">
-								{ thumbUrl ? (
-									// Decorative: the title below names the item.
-									<img
-										src={ thumbUrl }
-										alt=""
-										loading="lazy"
-									/>
-								) : (
-									<svg
-										className="gslider-queue-placeholder-svg"
-										viewBox="0 0 64 48"
-										width="64"
-										height="48"
-										aria-hidden="true"
-										focusable="false"
-									>
-										<rect
-											width="64"
-											height="48"
-											fill="#e2e8f0"
-										/>
-										<circle
-											cx="32"
-											cy="24"
-											r="8"
-											fill="#94a3b8"
-										/>
-									</svg>
-								) }
-							</div>
-							<div className="gslider-queue-content">
-								<h4 className="gslider-queue-title">
-									{ title }
-								</h4>
-								{ meta && (
-									<span className="gslider-queue-meta">
-										{ meta }
-									</span>
-								) }
-							</div>
-						</div>
-					);
-				} ) }
-			</div>
-		</aside>
+			stripRef={ queueRef }
+			activeIndex={ activeIndex }
+			onSelectIndex={ onSelectIndex }
+		/>
 	);
 }

@@ -136,6 +136,7 @@ set_error_handler(
 );
 
 require_once ABSPATH . 'includes/Utils/Helper.php';
+require_once ABSPATH . 'includes/Carousel/ThumbStripBuilder.php';
 require_once ABSPATH . 'includes/Blocks/PostCarousel/NewsroomBuilder.php';
 
 use GSlider\Blocks\PostCarousel\NewsroomBuilder;

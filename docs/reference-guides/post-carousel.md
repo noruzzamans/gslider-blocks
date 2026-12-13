@@ -28,6 +28,7 @@ The Post Carousel shows posts (or any public post type) in a Swiper slider. The 
 | `src/carousel/fitColumns.js` | `createFittedSwiper()`: caps the column count by the container width and turns loop off where there are too few slides. Used by `view.js` and `edit.js` (see §4.1) |
 | `gridPages.js` | `GridSwiperWrapper` and `groupGridPages()`: group the editor's cards into Overlay Grid pages of five, like `PostCarouselRenderer::render_grid_pages()` |
 | `src/carousel/carouselEffect.js` | `resolveCarouselEffect()`: the transition effect the editor's Swiper runs with; fade, cube, flip and cards only where one post shows at a time (see §4.2) |
+| `src/carousel/ThumbnailStrip.js`, `src/carousel/_thumb-strip.scss` | The editor's thumbnail strip from items `{ key, image, label, meta }` (`components/NewsroomQueue.js` maps posts to items), and the strip styles as the `thumb-strip` mixin, included under `.gslider-post-carousel-wrapper.has-thumb-strip` |
 | `styling.js` + `styling/*` | Builds the `blockStyle` CSS string (Desktop + Tablet ≤1024px + Mobile ≤767px) |
 | `inspector.js` + `inspector/*` | Sidebar: General / Styles / Advanced tabs |
 | `preset.js` + `presets/*` | 9 presets (attribute override objects + selector metadata) |
@@ -58,10 +59,10 @@ The Post Carousel shows posts (or any public post type) in a Swiper slider. The 
 | `PostCarouselRenderer` | Entry point. `render()`, `build_render_context()`, the effect and direction rules, and the layout allowlists. The query comes from `GSlider\Query\PostQueryBuilder`; the Swiper settings, the wrapper and the attribute sanitizers come from the shared classes below |
 | `CardMarkupBuilder` | `render_card()` builds each slide: thumbnail, taxonomy badges, title, excerpt, meta, read-more, timeline node, clickable card overlay link. `build_excerpt()` is public and reused by REST |
 | `NavigationBuilder` | Prev/next arrow buttons (icon / custom SVG / image) and pagination containers, inside or outside |
-| `NewsroomBuilder` | Headline queue (thumbs list) for the newsroom layout, reading time |
+| `NewsroomBuilder` | Turns posts into strip items (`build_queue_item()`: image, title, meta) for the newsroom headline queue and the thumbnail strip, which `ThumbStripBuilder` prints; reading time |
 | `SchemaBuilder` | JSON-LD `ItemList` of `BlogPosting` items |
 
-The carousel pieces any server-rendered carousel block can use live in `includes/Carousel/` (namespace `GSlider\Carousel`): `SwiperSettingsBuilder::build()` (standard, marquee and phones-only settings; the pagination class is an argument), `WrapperBuilder::build()` and `attributes()` (wrapper classes and data attributes; the wrapper class is an argument) and `AttributeSanitizer` (responsive values, toggles, custom classes, colours, wrapper tags). The Post Carousel class names are the defaults. News Ticker uses `WrapperBuilder::attributes()` and `AttributeSanitizer`.
+The carousel pieces any server-rendered carousel block can use live in `includes/Carousel/` (namespace `GSlider\Carousel`): `SwiperSettingsBuilder::build()` (standard, marquee and phones-only settings; the pagination class is an argument), `WrapperBuilder::build()` and `attributes()` (wrapper classes and data attributes; the wrapper class is an argument) `AttributeSanitizer` (responsive values, toggles, custom classes, colours, wrapper tags) and `ThumbStripBuilder` (a thumbnail strip from items with an image, a label and an optional meta line; the strip class and label are arguments). The Post Carousel class names are the defaults. News Ticker uses `WrapperBuilder::attributes()` and `AttributeSanitizer`.
 
 The post query is shared with other post blocks: `includes/Query/PostQueryBuilder.php` (namespace `GSlider\Query`) has `parse_query_options()` and `build_query_args()` (standard, hand-picked or related). `PostCarouselRenderer::render()` and `BlockParser::normalize_post_carousel()` both call it.
 
