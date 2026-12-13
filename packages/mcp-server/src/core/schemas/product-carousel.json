@@ -12,7 +12,8 @@
     "responsive-grid",
     "center-spotlight",
     "marquee-row",
-    "overlay"
+    "overlay",
+    "horizontal-split"
   ],
   "allowedEffects": {
     "carouselEffect": [

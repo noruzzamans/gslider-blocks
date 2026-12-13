@@ -10,6 +10,9 @@ import presetCenterSpotlight, {
 } from './presets/presetCenterSpotlight';
 import presetMarqueeRow, { marqueeRowStyles } from './presets/presetMarqueeRow';
 import presetOverlay, { overlayStyles } from './presets/presetOverlay';
+import presetHorizontalSplit, {
+	horizontalSplitStyles,
+} from './presets/presetHorizontalSplit';
 
 /** Preset a new block starts with. */
 export const DEFAULT_PRESET = 'classic-card';
@@ -27,6 +30,7 @@ export const presetStyles = {
 	'center-spotlight': centerSpotlightStyles,
 	'marquee-row': marqueeRowStyles,
 	overlay: overlayStyles,
+	'horizontal-split': horizontalSplitStyles,
 };
 
 /**
@@ -40,4 +44,5 @@ export const PRODUCT_CAROUSEL_PRESETS = [
 	presetCenterSpotlight,
 	presetMarqueeRow,
 	presetOverlay,
+	presetHorizontalSplit,
 ];
