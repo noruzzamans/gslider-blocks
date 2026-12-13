@@ -1,0 +1,360 @@
+<?php
+/**
+ * Unit tests for GSlider\Blocks\ProductCarousel\ProductCardBuilder.
+ *
+ * Verifies that:
+ * 1. A simple product card has the image, name, price and WooCommerce's product classes, with one focusable link.
+ * 2. A sale product shows WooCommerce's sale badge and both prices, and a `woocommerce_sale_flash` filter can replace the badge.
+ * 3. Variable, grouped and external products each render a correct card; a product without an image shows the placeholder.
+ * 4. A product name with markup is printed as escaped text.
+ * 5. The global post and product are the card's product while it renders, and are restored afterwards.
+ * 6. The `woocommerce_loop_product_link` filter changes both links; the name tag and the hidden name are handled.
+ * 7. A missing product renders nothing.
+ *
+ * @package GSlider\Tests\Blocks\ProductCarousel
+ */
+
+if ( ! function_exists( 'sanitize_html_class' ) ) {
+	/**
+	 * Stub for WordPress sanitize_html_class().
+	 *
+	 * @param string $classname Class name.
+	 * @return string
+	 */
+	function sanitize_html_class( $classname ) {
+		return preg_replace( '|%[a-fA-F0-9][a-fA-F0-9]|', '', preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $classname ) );
+	}
+}
+
+require_once dirname( __DIR__, 2 ) . '/stubs/wp-kses-escaping.php';
+require_once dirname( __DIR__, 2 ) . '/stubs/woocommerce.php';
+require_once dirname( __DIR__, 2 ) . '/bootstrap.php';
+require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductCardBuilder.php';
+
+use GSlider\Blocks\ProductCarousel\ProductCardBuilder;
+
+/**
+ * Test class for GSlider\Blocks\ProductCarousel\ProductCardBuilder.
+ */
+class ProductCardBuilderTest {
+
+	/**
+	 * Assert a condition is true.
+	 *
+	 * @param bool   $condition Condition.
+	 * @param string $message   Message.
+	 * @return void
+	 */
+	private function assert_true( bool $condition, string $message ): void {
+		if ( ! $condition ) {
+			fwrite( STDERR, "FAIL: {$message}\n" );
+			exit( 1 );
+		}
+		fwrite( STDOUT, "OK: {$message}\n" );
+	}
+
+	/**
+	 * Assert two values are identical.
+	 *
+	 * @param mixed  $expected Expected value.
+	 * @param mixed  $actual   Actual value.
+	 * @param string $message  Message.
+	 * @return void
+	 */
+	private function assert_same( $expected, $actual, string $message ): void {
+		if ( $expected !== $actual ) {
+			fwrite( STDERR, "FAIL: {$message} (Expected: " . var_export( $expected, true ) . ', Got: ' . var_export( $actual, true ) . ")\n" );
+			exit( 1 );
+		}
+		fwrite( STDOUT, "OK: {$message}\n" );
+	}
+
+	/**
+	 * Assert a string contains a part.
+	 *
+	 * @param string $needle   Expected part.
+	 * @param string $haystack Actual string.
+	 * @param string $message  Message.
+	 * @return void
+	 */
+	private function assert_contains( string $needle, string $haystack, string $message ): void {
+		if ( false === strpos( $haystack, $needle ) ) {
+			fwrite( STDERR, "FAIL: {$message} (Missing: {$needle}, Got: {$haystack})\n" );
+			exit( 1 );
+		}
+		fwrite( STDOUT, "OK: {$message}\n" );
+	}
+
+	/**
+	 * Clears products, globals and filters between tests.
+	 *
+	 * @return void
+	 */
+	private function reset(): void {
+		global $wp_filters;
+		gslider_wc_stub_reset();
+		$wp_filters = array();
+	}
+
+	/**
+	 * Returns the links of a card that a keyboard reaches.
+	 *
+	 * @param string $html Card HTML.
+	 * @return string[] Opening tags of the focusable links.
+	 */
+	private function focusable_links( string $html ): array {
+		preg_match_all( '/<a\b[^>]*>/', $html, $matches );
+		return array_values(
+			array_filter(
+				$matches[0],
+				static function ( $tag ) {
+					return false === strpos( $tag, 'tabindex="-1"' );
+				}
+			)
+		);
+	}
+
+	/**
+	 * Runs every test.
+	 *
+	 * @return void
+	 */
+	public function run_all_tests(): void {
+		$this->test_simple_product_card();
+		$this->test_sale_badge_and_filter();
+		$this->test_each_product_type();
+		$this->test_name_with_markup_is_escaped();
+		$this->test_globals_are_set_and_restored();
+		$this->test_link_filter_name_tag_and_hidden_name();
+		$this->test_missing_product_renders_nothing();
+		fwrite( STDOUT, "\nAll ProductCardBuilder tests passed.\n" );
+	}
+
+	/**
+	 * Test 1: a simple product card has the image, name, price and product classes, with one focusable link.
+	 *
+	 * @return void
+	 */
+	public function test_simple_product_card(): void {
+		$this->reset();
+		$product = gslider_wc_stub_add_product(
+			array(
+				'name'          => 'T-Shirt',
+				'slug'          => 't-shirt',
+				'regular_price' => '18',
+				'image_id'      => 501,
+			)
+		);
+		$html    = ProductCardBuilder::render_card( $product->get_id() );
+
+		$this->assert_contains( '<div class="swiper-slide">', $html, 'The card is a Swiper slide' );
+		$this->assert_contains( 'class="gslider-product-carousel-card product type-product post-' . $product->get_id() . ' status-publish instock product-type-simple has-post-thumbnail"', $html, 'The card carries WooCommerce\'s product classes' );
+		$this->assert_contains( 'src="https://example.org/wp-content/uploads/image-501-woocommerce_thumbnail.jpg"', $html, 'The image uses the WooCommerce thumbnail size' );
+		$this->assert_contains( 'alt="T-Shirt"', $html, 'The image is described by the product name' );
+		$this->assert_contains( 'loading="lazy"', $html, 'The image loads lazily by default' );
+		$this->assert_contains( '<h3 class="gslider-product-carousel-name"><a class="gslider-product-carousel-name-link" href="https://example.org/product/t-shirt/">T-Shirt</a></h3>', $html, 'The name links to the product page' );
+		$this->assert_contains( '<span class="price"><span class="woocommerce-Price-amount amount">', $html, 'The price is WooCommerce\'s price HTML' );
+		$this->assert_true( false === strpos( $html, 'onsale' ), 'A product without a sale has no badge' );
+		$this->assert_true( false === strpos( $html, ' title=' ), 'No link carries a title attribute' );
+
+		$links = $this->focusable_links( $html );
+		$this->assert_same( 1, count( $links ), 'The card has one link for keyboard users' );
+		$this->assert_contains( 'tabindex="-1" aria-hidden="true"', $html, 'The image link is hidden from keyboard and screen reader users' );
+
+		add_filter(
+			'woocommerce_post_class',
+			static function ( $classes ) {
+				return array_merge( $classes, array( 'first', 'my-plugin-class' ) );
+			}
+		);
+		$filtered = ProductCardBuilder::render_card( $product );
+		$this->assert_contains( ' my-plugin-class', $filtered, 'Classes other plugins add to products reach the card' );
+		$this->assert_true( 1 !== preg_match( '/class="[^"]*\bfirst\b/', $filtered ), 'The shop grid column class is left out' );
+
+		$eager = ProductCardBuilder::render_card( $product, array( 'lazy_load' => false, 'image_size' => 'large' ) );
+		$this->assert_contains( 'loading="eager"', $eager, 'Lazy loading can be turned off' );
+		$this->assert_contains( 'image-501-large.jpg', $eager, 'Another image size can be chosen' );
+	}
+
+	/**
+	 * Test 2: a sale product shows WooCommerce's sale badge and both prices; a filter can replace the badge.
+	 *
+	 * @return void
+	 */
+	public function test_sale_badge_and_filter(): void {
+		$this->reset();
+		$product = gslider_wc_stub_add_product(
+			array(
+				'name'          => 'Hoodie',
+				'regular_price' => '45',
+				'sale_price'    => '42',
+			)
+		);
+		$html    = ProductCardBuilder::render_card( $product );
+
+		$this->assert_contains( '<span class="onsale">Sale!</span>', $html, 'A sale product shows WooCommerce\'s sale badge' );
+		$this->assert_contains( '<del aria-hidden="true">', $html, 'The regular price is struck through' );
+		$this->assert_contains( '<ins aria-hidden="true">', $html, 'The sale price is shown' );
+		$this->assert_contains( ' sale', $html, 'The card has WooCommerce\'s sale class' );
+
+		add_filter(
+			'woocommerce_sale_flash',
+			static function ( $badge, $post, $filtered_product ) use ( $product ) {
+				return $filtered_product === $product && $post instanceof WP_Post ? '<span class="onsale my-badge">-7%</span>' : $badge;
+			},
+			10,
+			3
+		);
+		$html = ProductCardBuilder::render_card( $product );
+		$this->assert_contains( '<span class="onsale my-badge">-7%</span>', $html, 'A woocommerce_sale_flash filter replaces the badge' );
+		$this->assert_true( false === strpos( $html, 'Sale!' ), 'The replaced badge is not printed as well' );
+	}
+
+	/**
+	 * Test 3: variable, grouped and external products each render a correct card; the placeholder fills a missing image.
+	 *
+	 * @return void
+	 */
+	public function test_each_product_type(): void {
+		$this->reset();
+
+		$variable = gslider_wc_stub_add_product(
+			array(
+				'name'          => 'Sweater',
+				'regular_price' => '20',
+				'meta'          => array( '_gslider_stub_price_max' => '45' ),
+				'image_id'      => 7,
+			),
+			'variable'
+		);
+		$html     = ProductCardBuilder::render_card( $variable );
+		$this->assert_contains( '&ndash;', $html, 'A variable product shows its price range' );
+		$this->assert_contains( 'product-type-variable', $html, 'A variable product has its type class' );
+
+		$grouped = gslider_wc_stub_add_product( array( 'name' => 'Winter Bundle' ), 'grouped' );
+		$html    = ProductCardBuilder::render_card( $grouped );
+		$this->assert_contains( '>Winter Bundle</a>', $html, 'A grouped product shows its name' );
+		$this->assert_true( false === strpos( $html, 'gslider-product-carousel-price' ), 'A product without a price prints no empty price element' );
+		$this->assert_contains( 'class="woocommerce-placeholder wp-post-image"', $html, 'A product without an image shows the WooCommerce placeholder' );
+
+		$external = gslider_wc_stub_add_product(
+			array(
+				'name'          => 'Partner Store Backpack',
+				'slug'          => 'partner-store-backpack',
+				'regular_price' => '79',
+				'meta'          => array( 'product_url' => 'https://partner.example/backpack' ),
+			),
+			'external'
+		);
+		$html     = ProductCardBuilder::render_card( $external );
+		$this->assert_contains( 'href="https://example.org/product/partner-store-backpack/"', $html, 'An external product card links to its product page' );
+		$this->assert_true( false === strpos( $html, 'partner.example' ), 'An external product card does not link to the other site' );
+		$this->assert_contains( '79.00', $html, 'An external product shows its price' );
+	}
+
+	/**
+	 * Test 4: a product name with markup is printed as escaped text.
+	 *
+	 * @return void
+	 */
+	public function test_name_with_markup_is_escaped(): void {
+		$this->reset();
+		$product = gslider_wc_stub_add_product(
+			array(
+				'name'          => 'Rock & Roll <em>Polo</em> <script>alert(1)</script>"Bold" <img src=x onerror=alert(2)>',
+				'regular_price' => '30',
+				'image_id'      => 9,
+			)
+		);
+		$html    = ProductCardBuilder::render_card( $product );
+
+		$this->assert_true( false === strpos( $html, '<script' ) && false === strpos( $html, '<img src=x' ) && false === strpos( $html, '<em>' ), 'No markup from the product name reaches the card' );
+		$this->assert_contains( '>Rock &amp; Roll Polo &quot;Bold&quot;</a>', $html, 'The name keeps its text without tags, escaped' );
+		$this->assert_contains( 'alt="Rock &amp; Roll &lt;em&gt;Polo', $html, 'WooCommerce\'s image alt text is escaped as an attribute' );
+
+		$hidden_name = ProductCardBuilder::render_card( $product, array( 'show_name' => false ) );
+		$this->assert_contains( 'aria-label="Rock &amp; Roll Polo &quot;Bold&quot;"', $hidden_name, 'The image link label is escaped plain text' );
+	}
+
+	/**
+	 * Test 5: the global post and product are the card's product while it renders, and are restored afterwards.
+	 *
+	 * @return void
+	 */
+	public function test_globals_are_set_and_restored(): void {
+		$this->reset();
+		$host    = gslider_wc_stub_add_product( array( 'name' => 'Host product' ) );
+		$product = gslider_wc_stub_add_product(
+			array(
+				'name'          => 'Beanie',
+				'regular_price' => '20',
+			)
+		);
+
+		$seen = array();
+		add_filter(
+			'woocommerce_get_price_html',
+			static function ( $price ) use ( &$seen ) {
+				$seen[] = array( $GLOBALS['product'] ?? null, $GLOBALS['post']->ID ?? 0 );
+				return $price;
+			}
+		);
+
+		setup_postdata( get_post( $host->get_id() ) );
+		ProductCardBuilder::render_card( $product );
+		$this->assert_true( $product === $seen[0][0], 'WooCommerce filters see the card\'s product as the global product' );
+		$this->assert_same( $product->get_id(), $seen[0][1], 'WooCommerce filters see the card\'s post as the global post' );
+		$this->assert_same( $host->get_id(), $GLOBALS['post']->ID, 'The caller\'s global post is restored' );
+		$this->assert_true( $host === $GLOBALS['product'], 'The caller\'s global product is restored' );
+		wp_reset_postdata();
+
+		unset( $GLOBALS['post'], $GLOBALS['product'] );
+		ProductCardBuilder::render_card( $product );
+		$this->assert_true( ! isset( $GLOBALS['post'] ) && ! isset( $GLOBALS['product'] ), 'Without a caller post, no global post or product is left behind' );
+	}
+
+	/**
+	 * Test 6: the link filter changes both links; the name tag and the hidden name are handled.
+	 *
+	 * @return void
+	 */
+	public function test_link_filter_name_tag_and_hidden_name(): void {
+		$this->reset();
+		$product = gslider_wc_stub_add_product(
+			array(
+				'name'          => 'Cap',
+				'regular_price' => '16',
+			)
+		);
+
+		add_filter(
+			'woocommerce_loop_product_link',
+			static function ( $link ) {
+				return $link . '?ref=carousel';
+			}
+		);
+		$html = ProductCardBuilder::render_card( $product );
+		$this->assert_same( 2, substr_count( $html, '?ref=carousel' ), 'The woocommerce_loop_product_link filter changes the image and name links' );
+
+		$this->assert_contains( '<h2 class="gslider-product-carousel-name">', ProductCardBuilder::render_card( $product, array( 'name_tag' => 'H2' ) ), 'The name tag can be changed' );
+		$this->assert_contains( '<h3 class="gslider-product-carousel-name">', ProductCardBuilder::render_card( $product, array( 'name_tag' => 'script' ) ), 'An unknown name tag falls back to h3' );
+
+		$hidden = ProductCardBuilder::render_card( $product, array( 'show_name' => false ) );
+		$this->assert_true( false === strpos( $hidden, 'gslider-product-carousel-name' ), 'A hidden name is not printed' );
+		$this->assert_contains( 'aria-label="Cap"', $hidden, 'With the name hidden, the image link is named by the product name' );
+		$this->assert_same( 1, count( $this->focusable_links( $hidden ) ), 'With the name hidden, the image link is the one focusable link' );
+	}
+
+	/**
+	 * Test 7: a missing product renders nothing.
+	 *
+	 * @return void
+	 */
+	public function test_missing_product_renders_nothing(): void {
+		$this->reset();
+		$this->assert_same( '', ProductCardBuilder::render_card( 123456 ), 'An unknown product ID renders nothing' );
+		$this->assert_same( '', ProductCardBuilder::render_card( 0 ), 'Product ID 0 renders nothing' );
+	}
+}
+
+( new ProductCardBuilderTest() )->run_all_tests();
