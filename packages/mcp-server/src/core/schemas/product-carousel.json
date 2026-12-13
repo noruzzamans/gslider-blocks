@@ -19,7 +19,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 441,
+  "totalAttributes": 457,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -117,6 +117,20 @@
       "text",
       "percentage",
       "both"
+    ],
+    "saleBadgePosition": [
+      "",
+      "top-left",
+      "top-right",
+      "bottom-left",
+      "bottom-right"
+    ],
+    "saleBadgeShape": [
+      "",
+      "pill",
+      "square",
+      "circle",
+      "ribbon"
     ],
     "thumbStripSize": [
       "small",
@@ -2207,6 +2221,102 @@
     "saleBadgeContent": {
       "type": "string",
       "default": "text"
+    },
+    "saleBadgeText": {
+      "type": "string",
+      "default": ""
+    },
+    "saleBadgePosition": {
+      "type": "string",
+      "default": ""
+    },
+    "saleBadgeShape": {
+      "type": "string",
+      "default": ""
+    },
+    "saleBadgeFontFamily": {
+      "type": "string",
+      "default": ""
+    },
+    "saleBadgeFontSize": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "saleBadgeFontSizeUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "saleBadgeFontWeight": {
+      "type": "string",
+      "default": ""
+    },
+    "saleBadgeFontStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "saleBadgeTextTransform": {
+      "type": "string",
+      "default": ""
+    },
+    "saleBadgeTextDecoration": {
+      "type": "string",
+      "default": ""
+    },
+    "saleBadgeLineHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "saleBadgeLineHeightUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "saleBadgeLetterSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "saleBadgeLetterSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "saleBadgeWordSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "saleBadgeWordSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
     },
     "saleBadgeColor": {
       "type": "string",

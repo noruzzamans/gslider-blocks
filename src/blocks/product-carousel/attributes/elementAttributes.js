@@ -71,6 +71,11 @@ const elementAttributes = {
 
 	/** Sale badge: "Sale!", the discount ("-25%") or both */
 	saleBadgeContent: { type: 'string', default: 'text' },
+	/** Empty keeps "Sale!"; position and shape empty keep the theme's badge. */
+	saleBadgeText: { type: 'string', default: '' },
+	saleBadgePosition: { type: 'string', default: '' },
+	saleBadgeShape: { type: 'string', default: '' },
+	...typographyAttributes( 'saleBadge' ),
 	saleBadgeColor: { type: 'string', default: '#ffffff' },
 	saleBadgeBackgroundColor: { type: 'string', default: '#b32d2e' },
 	...spacingAttributes( 'saleBadge', 'BorderRadius' ),

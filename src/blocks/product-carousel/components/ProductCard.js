@@ -111,10 +111,14 @@ const ProductImage = ( { product, lazyLoad } ) => {
  *
  * @param {Object} product Store API product.
  * @param {string} content `text`, `percentage` or `both`.
+ * @param {string} custom  Custom text for "Sale!", or empty.
  * @return {string} Badge text.
  */
-export const saleBadgeText = ( product, content = 'text' ) => {
-	const sale = __( 'Sale!', 'gslider-blocks' );
+export const saleBadgeText = ( product, content = 'text', custom = '' ) => {
+	const sale =
+		String( custom || '' )
+			.replace( /<[^>]*>/g, '' )
+			.trim() || __( 'Sale!', 'gslider-blocks' );
 	if ( content !== 'percentage' && content !== 'both' ) {
 		return sale;
 	}
@@ -313,6 +317,7 @@ const AddToCartButton = ( { product, buttonText } ) => {
  * @param {boolean} props.showStock       Whether the stock text shows.
  * @param {boolean} props.showStockBar    Whether the stock bar shows.
  * @param {string}  props.badgeContent    `text`, `percentage` or `both` on the sale badge.
+ * @param {string}  props.badgeText       Custom sale badge text, or empty.
  * @param {boolean} props.lazyLoad        Whether the image loads lazily.
  * @param {string}  props.slideClass      Class of the outer element.
  * @return {Element} Slide.
@@ -332,6 +337,7 @@ const ProductCard = ( {
 	showStock = false,
 	showStockBar = false,
 	badgeContent = 'text',
+	badgeText = '',
 	lazyLoad = true,
 	slideClass = 'swiper-slide',
 } ) => {
@@ -364,7 +370,11 @@ const ProductCard = ( {
 						</a>
 						{ showBadge && product.on_sale && (
 							<span className="onsale">
-								{ saleBadgeText( product, badgeContent ) }
+								{ saleBadgeText(
+									product,
+									badgeContent,
+									badgeText
+								) }
 							</span>
 						) }
 					</div>

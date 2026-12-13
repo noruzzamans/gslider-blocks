@@ -39,6 +39,27 @@ const isSameValue = ( a, b ) => {
 	return normalize( a ) === normalize( b );
 };
 
+/**
+ * Wrapper classes for the sale badge's position and shape, as
+ * ProductCarouselRenderer::badge_classes() prints them on the page.
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {string[]} Classes.
+ */
+export const badgeClasses = ( attributes ) =>
+	[
+		[ 'top-left', 'top-right', 'bottom-left', 'bottom-right' ].includes(
+			attributes.saleBadgePosition
+		)
+			? `has-badge-${ attributes.saleBadgePosition }`
+			: '',
+		[ 'pill', 'square', 'circle', 'ribbon' ].includes(
+			attributes.saleBadgeShape
+		)
+			? `has-badge-${ attributes.saleBadgeShape }`
+			: '',
+	].filter( Boolean );
+
 /** Editor-only attributes that must not make useBlockIdGenerator issue a new ID. */
 const BLOCK_ID_EXCLUDE_KEYS = [ 'deviceType' ];
 
@@ -165,6 +186,7 @@ export default function Edit( {
 			status.supported && attributes.equalHeight !== false
 				? 'has-equal-height'
 				: '',
+			...badgeClasses( attributes ),
 			( globalClass || '' ).trim(),
 		]
 			.filter( Boolean )

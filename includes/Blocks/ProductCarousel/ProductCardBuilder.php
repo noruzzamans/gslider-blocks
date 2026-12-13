@@ -72,6 +72,7 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          * - `show_stock`, `show_stock_bar`: whether WooCommerce's stock text and a
          *   sold / available bar print, default false.
          * - `badge_content`: `text` (default), `percentage` or `both` on the sale badge.
+         * - `badge_text`: text for the sale badge; empty keeps "Sale!".
          * - `image_size`: image size, default `woocommerce_thumbnail`.
          * - `lazy_load`: whether the image loads lazily, default true.
          * - `fetch_priority`: `high` to ask the browser for the image first;
@@ -148,7 +149,7 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
 
             $badge = '';
             if ( self::shows( $context, 'show_badge' ) && $product->is_on_sale() ) {
-                $badge_text = self::sale_badge_text( $product, (string) ( $context['badge_content'] ?? 'text' ) );
+                $badge_text = self::sale_badge_text( $product, (string) ( $context['badge_content'] ?? 'text' ), (string) ( $context['badge_text'] ?? '' ) );
                 $badge      = (string) apply_filters( 'woocommerce_sale_flash', '<span class="onsale">' . esc_html( $badge_text ) . '</span>', $post, $product );
             }
 
@@ -210,10 +211,12 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          *
          * @param \WC_Product $product Product on sale.
          * @param string      $content `text`, `percentage` or `both`.
+         * @param string      $text    Custom text for "Sale!", or empty.
          * @return string Badge text.
          */
-        private static function sale_badge_text( \WC_Product $product, string $content ): string {
-            $sale = __( 'Sale!', 'gslider-blocks' );
+        private static function sale_badge_text( \WC_Product $product, string $content, string $text = '' ): string {
+            $text = trim( wp_strip_all_tags( $text ) );
+            $sale = '' !== $text ? $text : __( 'Sale!', 'gslider-blocks' );
             if ( ! in_array( $content, array( 'percentage', 'both' ), true ) ) {
                 return $sale;
             }
