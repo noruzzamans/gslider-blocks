@@ -17,7 +17,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 419,
+  "totalAttributes": 420,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -1290,6 +1290,10 @@
         "Tablet": false,
         "Mobile": false
       }
+    },
+    "aboveTheFold": {
+      "type": "boolean",
+      "default": false
     },
     "noProductsMessage": {
       "type": "string",

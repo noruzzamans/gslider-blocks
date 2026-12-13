@@ -576,6 +576,7 @@ return [
 		'Tablet' => false,
 		'Mobile' => false,
 	],
+	'aboveTheFold' => false,
 	'noProductsMessage' => '',
 	'showProductImage' => [
 		'Desktop' => true,

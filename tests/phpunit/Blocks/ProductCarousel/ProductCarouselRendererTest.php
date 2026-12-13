@@ -18,6 +18,8 @@
  * 11. Effects and direction follow Post Carousel's rules for card layouts.
  * 12. The thumbnail strip lists the products by name, in slide order, and only where it can run.
  * 13. Centred slides and free scroll are off by default and follow their settings.
+ * 14. Images load lazily; above the fold, the first view loads at once with a high
+ *     priority; optional feature scripts load only for the features that are on.
  *
  * Case 1 needs a site without WooCommerce, so this file runs itself again in
  * a child process without the WooCommerce stubs for that case.
@@ -248,6 +250,7 @@ class ProductCarouselRendererTest {
 		$this->test_effects_and_direction();
 		$this->test_thumbnail_strip();
 		$this->test_centered_and_free_scroll();
+		$this->test_image_loading_and_feature_scripts();
 		fwrite( STDOUT, "\nAll ProductCarouselRenderer tests passed.\n" );
 	}
 
@@ -669,6 +672,44 @@ class ProductCarouselRendererTest {
 			$settings['freeMode'] ?? null,
 			'The carousel can scroll freely'
 		);
+	}
+
+	/**
+	 * Case 14: images load lazily; above the fold the first view loads at once.
+	 *
+	 * @return void
+	 */
+	public function test_image_loading_and_feature_scripts(): void {
+		$this->add_products( 6 );
+		$calls  = array();
+		$record = static function ( $image, $product, $size, $attr ) use ( &$calls ) {
+			$calls[] = (array) $attr;
+			return $image;
+		};
+		add_filter( 'woocommerce_product_get_image', $record, 10, 4 );
+
+		ProductCarouselRenderer::render( array() );
+		$this->assert_same( array_fill( 0, 6, 'lazy' ), array_column( $calls, 'loading' ), 'Every image loads lazily by default' );
+		$this->assert_same( array(), array_filter( array_column( $calls, 'fetchpriority' ) ), 'No image asks for a high priority by default' );
+
+		$calls = array();
+		ProductCarouselRenderer::render( array( 'aboveTheFold' => true ) );
+		$this->assert_same( array( 'eager', 'eager', 'eager', 'lazy', 'lazy', 'lazy' ), array_column( $calls, 'loading' ), 'Above the fold, the three cards of the first view load at once' );
+		$this->assert_same( array( 'high', 'high', 'high' ), array_values( array_filter( array_column( $calls, 'fetchpriority' ) ) ), 'and ask for a high priority' );
+
+		remove_filter( 'woocommerce_product_get_image', $record, 10 );
+
+		$this->assert_same( 3, ProductCarouselRenderer::first_view_count( array() ), 'The first view is the most columns on any device' );
+		$this->assert_same( 4, ProductCarouselRenderer::first_view_count( array( 'peekNextProduct' => array( 'Desktop' => true ) ) ), 'A peeking card counts' );
+		$this->assert_same( 5, ProductCarouselRenderer::first_view_count( array( 'carouselPerColumn' => array( 'Desktop' => 2, 'Tablet' => 5, 'Mobile' => 1 ) ) ), 'whichever device has the most columns' );
+
+		$features = array(
+			'enableLightbox'  => 'gslider-test-lightbox',
+			'enableCountdown' => 'gslider-test-countdown',
+		);
+		$this->assert_same( array(), ProductCarouselRenderer::feature_script_handles( array(), $features ), 'No feature script loads with every feature off' );
+		$this->assert_same( array( 'gslider-test-countdown' ), ProductCarouselRenderer::feature_script_handles( array( 'enableCountdown' => true, 'enableLightbox' => false ), $features ), 'A feature script loads only when its feature is on' );
+		$this->assert_same( array(), ProductCarouselRenderer::FEATURE_SCRIPTS, 'No optional feature script exists yet' );
 	}
 }
 
