@@ -52,7 +52,7 @@ The audit does not cover:
 
 ## 3. Setup
 
-Requirements: a local WordPress site with the plugin active, WP-CLI, and one **published page that holds one block of the type under audit** (the frame page: its theme chrome is reused, its block is replaced).
+Requirements: a local WordPress site with the plugin active, WP-CLI, and one **published page that holds one block of the type under audit** (the frame page: its theme chrome is reused, its block is replaced, and the block's stylesheet, linked or printed inline by WordPress, is swapped for the source tree's).
 
 ```bash
 export GSLIDER_AUDIT_FRAME_URL='http://<site>/?page_id=<id>'   # required
