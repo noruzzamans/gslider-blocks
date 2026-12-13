@@ -131,3 +131,22 @@ The block's script sends the product IDs with the signed settings to `POST /wp-j
 - returns only products anyone may see; sold-out products are left out when the block hides them.
 
 The script then puts the cards in, shows the carousel and starts it. Without products, or when a request fails, the fallback stays, or the block stays hidden.
+
+## Variations as cards
+
+**Variable Products** (`variationCards`) shows a variable product as one card per variation (`variations`), or as its own card followed by its variations (`both`). It applies to the category, tag, brand, taxonomy, picked and on-sale sources; ranked sources and a product's own lists keep one card per product.
+
+**Store rules:**
+- disabled variations and variations without a price never show (`variation_is_visible()`);
+- sold-out variations stay out when the block or the store hides sold-out products;
+- the on-sale source shows only variations on sale.
+
+**The number of products counts cards.** Picked products show every pick, up to 30 cards.
+
+**What each variation card has:**
+- its own image, price and link (with its attributes);
+- a name such as "Hoodie - Red". A variation that WooCommerce names only by the product gets its values after a dash;
+- an add to cart button that adds the variation through the cart module. A variation with an attribute left open ("any") keeps WooCommerce's link instead;
+- a quick view that opens the product.
+
+**Editor preview:** it loads the variations from the Store API and shows them in the product's order, with the same names.

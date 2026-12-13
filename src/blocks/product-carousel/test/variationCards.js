@@ -7,7 +7,12 @@ import {
 	variationMode,
 } from '../components/variationCards';
 
-const tee = { id: 1, type: 'variable', name: 'Tee' };
+const tee = {
+	id: 1,
+	type: 'variable',
+	name: 'Tee',
+	variations: [ { id: 11 }, { id: 12 } ],
+};
 const mug = { id: 2, type: 'simple', name: 'Mug' };
 const variations = [
 	{ id: 11, parent: 1, variation: 'Red', on_sale: true, is_in_stock: true },
@@ -62,6 +67,19 @@ describe( 'Product Carousel variations as cards (preview)', () => {
 		expect(
 			names( expandVariations( [ mug, tee ], variations, attributes, 2 ) )
 		).toBe( 'Mug,Tee – Red' );
+	} );
+
+	it( 'keeps a name WooCommerce gave the variation', () => {
+		expect(
+			names(
+				expandVariations(
+					[ tee ],
+					[ { id: 11, parent: 1, name: 'Tee - Red, Large' } ],
+					{ variationCards: 'variations', productSource: 'tag' },
+					10
+				)
+			)
+		).toBe( 'Tee - Red, Large' );
 	} );
 
 	it( 'follows the on-sale source, the sold-out setting and keeps a product without variations', () => {

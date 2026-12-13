@@ -36,6 +36,26 @@ export const showsVariationCards = ( attributes ) =>
 	VARIATION_CARD_SOURCES.includes( attributes?.productSource || 'latest' );
 
 /**
+ * A variation's name as the page shows it: WooCommerce's own title
+ * ("Hoodie - Red, No"), or the product's name and the values after a dash.
+ *
+ * @param {Object} product Parent product.
+ * @param {Object} item    Store API variation.
+ * @return {string} Name.
+ */
+export const variationName = ( product, item ) => {
+	if ( String( item.name || '' ).includes( ' - ' ) ) {
+		return item.name;
+	}
+	const values = String( item.variation || '' )
+		.split( ', ' )
+		.map( ( part ) => part.split( ': ' ).pop() )
+		.filter( Boolean )
+		.join( ', ' );
+	return values ? `${ product.name } – ${ values }` : item.name;
+};
+
+/**
  * The cards for the products, with their variations from the Store API.
  * A variation is named "Product – Blue"; a variable product without a
  * variation to show keeps its own card.
@@ -56,15 +76,20 @@ export const expandVariations = ( products, variations, attributes, limit ) => {
 			cards.push( product );
 			return;
 		}
+		// In the product's own order, as WooCommerce lists its variations.
+		const order = ( product.variations || [] ).map( ( item ) => item.id );
 		const own = variations
 			.filter( ( item ) => item.parent === product.id )
 			.filter( ( item ) => ! onSale || item.on_sale )
 			.filter( ( item ) => ! hideSoldOut || item.is_in_stock )
+			.sort(
+				( a, b ) =>
+					( order.includes( a.id ) ? order.indexOf( a.id ) : 999 ) -
+					( order.includes( b.id ) ? order.indexOf( b.id ) : 999 )
+			)
 			.map( ( item ) => ( {
 				...item,
-				name: item.variation
-					? `${ product.name } – ${ item.variation }`
-					: item.name,
+				name: variationName( product, item ),
 			} ) );
 		if ( mode === 'both' || ! own.length ) {
 			cards.push( product );
