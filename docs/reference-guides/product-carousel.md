@@ -384,9 +384,16 @@ The block and its ten presets are in the audit tools: `scripts/audit/preview.js 
 - the star rating is read as "Rated 4.50 out of 5", and sale prices as the original and current price;
 - the buttons name their product ("Add to cart: “Cap”", "Quick view: Cap"), and each card has a status region for the add to cart message.
 
+**Multisite** (2026-12-14: test.local turned into a subdirectory network for the check, with a second site, `/shop2/`, running WooCommerce 11.3.2 and GSlider, 3 products):
+- each site shows its own products: the main site its 30, the second site its 3;
+- each site keeps its own query cache, in its own options table (`wp_options`, `wp_2_options`);
+- the REST URLs on the page follow the site: the In the cart and Recently viewed cards ask `…/shop2/wp-json/gslider/v1/product-cards`, and the cart is the second site's;
+- on the second site the slider runs, the quick view opens, and add to cart puts the product in that site's cart;
+- the editor's two requests answer on the second site: the Store API with its products, and the slider route with 200 for an editor and 401 for a visitor.
+
 **Not checked yet:**
-- a multisite;
-- a real screen reader (VoiceOver, NVDA), and browsers other than Chromium.
+- a real screen reader (VoiceOver, NVDA), and browsers other than Chromium;
+- the block editor on a second site in the browser (it needs a login there); its requests were checked through WP-CLI.
 
 ## Transforms
 
