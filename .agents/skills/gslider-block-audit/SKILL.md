@@ -106,7 +106,7 @@ gsliderAudit.measure( 'post-carousel' );
 await gsliderAudit.scan( { pages: [ 'base-classic-card', 'base-classic-card-narrow' ] } );
 ```
 
-`scan()` loads each page in a hidden iframe at each width and returns the column count, the first card's width, and a list of flags: page overflow, overlaps, content outside its card, contrast below 4.5:1, separators left alone at a row edge. An empty list means the script found nothing, not that the page is right.
+`scan()` loads each page in a hidden iframe at each width and returns the column count, the first card's width, and a list of flags: page overflow, overlaps, content outside its card, contrast below 4.5:1, separators left alone at a row edge. An empty list means the script found nothing, not that the page is right. Cards in slides turned in 3D (the side slides of coverflow, cube or flip) carry `turned: true`, and the overlap and outside-card flags skip them, because the boxes of a turned slide are its projection; check those slides by eye.
 
 Rules for measuring:
 
