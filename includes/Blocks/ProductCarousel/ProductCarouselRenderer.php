@@ -76,6 +76,15 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
         public const FEATURE_SCRIPTS = array();
 
         /**
+         * Preset a block without a `presetStyle` attribute uses.
+         *
+         * @since 1.2.4
+         *
+         * @var string
+         */
+        public const DEFAULT_PRESET = 'classic-card';
+
+        /**
          * Renders the block.
          *
          * Without a supported WooCommerce nothing is printed, so a page keeps
@@ -134,7 +143,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
 
             $settings = SwiperSettingsBuilder::build( self::swiper_attributes( $attributes ), $context, self::PAGINATION_CLASS );
             $layout   = false !== ( $attributes['equalHeight'] ?? true ) ? array( 'has-equal-height' ) : array();
-            $wrapper  = WrapperBuilder::build( $context, $settings, self::WRAPPER_CLASS, array( 'woocommerce' ), $layout );
+            $wrapper  = WrapperBuilder::build( $context, $settings, self::WRAPPER_CLASS, array( 'woocommerce', 'is-preset-' . $context['preset_style'] ), $layout );
 
             // The marquee never stops on a product, so it has no arrows or pagination.
             $is_marquee         = 'marquee' === $context['carousel_mode'];
@@ -238,6 +247,8 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
                 'block_id'                 => isset( $attributes['blockId'] ) ? sanitize_html_class( (string) $attributes['blockId'] ) : '',
                 'global_id'                => isset( $attributes['globalID'] ) ? sanitize_html_class( (string) $attributes['globalID'] ) : '',
                 'global_class'             => AttributeSanitizer::sanitize_global_classes( $attributes['globalClass'] ?? '' ),
+                // The preset the look started from; a missing or empty slug is the default preset.
+                'preset_style'             => isset( $attributes['presetStyle'] ) && '' !== sanitize_html_class( (string) $attributes['presetStyle'] ) ? sanitize_html_class( (string) $attributes['presetStyle'] ) : self::DEFAULT_PRESET,
                 'carousel_mode'            => $carousel_mode,
                 'carousel_effect'          => PostCarouselRenderer::resolve_carousel_effect( $attributes ),
                 'carousel_direction'       => PostCarouselRenderer::resolve_carousel_direction( $attributes ),

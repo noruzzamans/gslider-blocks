@@ -6,7 +6,9 @@
   "category": "gslider-blocks",
   "isDynamic": true,
   "slideField": "",
-  "presets": [],
+  "presets": [
+    "classic-card"
+  ],
   "allowedEffects": {
     "carouselEffect": [
       "slide",
@@ -17,7 +19,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 420,
+  "totalAttributes": 421,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -2135,6 +2137,10 @@
     "saleBadgeBorderRadiusLink": {
       "type": "boolean",
       "default": true
+    },
+    "presetStyle": {
+      "type": "string",
+      "default": "classic-card"
     },
     "globalMarginUnits": {
       "type": "object",

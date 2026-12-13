@@ -14,10 +14,30 @@ import { Placeholder } from '@wordpress/components';
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import { useDeviceType } from '@Utils/displayType';
 import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
+import buildPresetUpdates from '@Carousel/inspector/buildPresetUpdates';
+import blockAttributes from './attributes';
+import { DEFAULT_PRESET, PRODUCT_CAROUSEL_PRESETS } from './preset';
 import Inspector from './inspector';
 import generateProductCarouselStyle from './styling';
 import Icon from './icon';
 import ProductPreview from './components/ProductPreview';
+
+/**
+ * Order-insensitive comparison of two attribute values, as in Post Carousel.
+ *
+ * @param {*} a First value.
+ * @param {*} b Second value.
+ * @return {boolean} True when both hold the same data.
+ */
+const isSameValue = ( a, b ) => {
+	const normalize = ( value ) =>
+		JSON.stringify(
+			value && typeof value === 'object' && ! Array.isArray( value )
+				? Object.fromEntries( Object.entries( value ).sort() )
+				: value
+		);
+	return normalize( a ) === normalize( b );
+};
 
 /** Editor-only attributes that must not make useBlockIdGenerator issue a new ID. */
 const BLOCK_ID_EXCLUDE_KEYS = [ 'deviceType' ];
@@ -77,7 +97,7 @@ export default function Edit( {
 	clientId,
 	isSelected,
 } ) {
-	const { blockId, globalID, globalClass } = attributes;
+	const { blockId, globalID, globalClass, presetStyle } = attributes;
 
 	useBlockIdGenerator( {
 		clientId,
@@ -93,6 +113,34 @@ export default function Edit( {
 		attributes,
 		setAttributes
 	);
+	// A block that has no ID yet was just created. Give it the look of its
+	// preset once, as Post Carousel does: keys already changed by a
+	// transform or a pattern are kept.
+	useEffect( () => {
+		if ( blockId ) {
+			return;
+		}
+		const updates = buildPresetUpdates(
+			presetStyle || DEFAULT_PRESET,
+			attributes,
+			PRODUCT_CAROUSEL_PRESETS
+		);
+		if ( ! updates ) {
+			return;
+		}
+		setDerivedAttributes(
+			Object.fromEntries(
+				Object.entries( updates ).filter( ( [ key ] ) =>
+					isSameValue(
+						attributes[ key ],
+						blockAttributes[ key ]?.default
+					)
+				)
+			)
+		);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [] );
+
 	const deviceType = useDeviceType();
 	useEffect( () => {
 		setDerivedAttributes( { deviceType } );
@@ -113,6 +161,7 @@ export default function Edit( {
 			blockId,
 			// As on the front end: WooCommerce styles stars, badges and prices inside `.woocommerce`.
 			status.supported ? 'woocommerce' : '',
+			`is-preset-${ presetStyle || DEFAULT_PRESET }`,
 			status.supported && attributes.equalHeight !== false
 				? 'has-equal-height'
 				: '',
