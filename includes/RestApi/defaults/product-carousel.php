@@ -52,6 +52,9 @@ return [
 	'productAttribute' => '',
 	'productAttributeTerms' => [],
 	'productAttributeMatch' => 'any',
+	'productBrands' => [],
+	'productTaxonomy' => '',
+	'productTaxonomyTerms' => [],
 	'carouselPerColumn' => [
 		'Desktop' => 3,
 		'Tablet' => 2,
