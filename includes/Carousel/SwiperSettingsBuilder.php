@@ -1,0 +1,256 @@
+<?php
+/**
+ * Shared carousel Swiper settings builder.
+ *
+ * Compiles the responsive Swiper configuration a server-rendered carousel
+ * prints on its wrapper, for the standard carousel, the marquee and the
+ * phones-only carousel modes.
+ *
+ * @package GSlider\Carousel
+ * @since   1.2.4
+ */
+
+namespace GSlider\Carousel;
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+if ( ! class_exists( SwiperSettingsBuilder::class, false ) ) {
+
+    /**
+     * Builds the Swiper settings of a carousel block.
+     *
+     * @since 1.2.4
+     */
+    class SwiperSettingsBuilder {
+
+        /**
+         * Pagination class the settings select when the caller names none.
+         *
+         * @since 1.2.4
+         *
+         * @var string
+         */
+        public const DEFAULT_PAGINATION_CLASS = 'swiper-pagination-post-carousel';
+
+        /**
+         * Above this many slides the bullets switch to dynamic bullets, so a
+         * long carousel shows a short row of dots instead of one per slide.
+         *
+         * @since 1.2.4
+         *
+         * @var int
+         */
+        private const MANY_SLIDES = 8;
+
+        /**
+         * Slides per view of one breakpoint of the standard carousel.
+         *
+         * A whole number stays an integer. A decimal, such as 1.2 to show part of
+         * the next card, is kept to two places; the spotlight always uses one. A
+         * missing or non-numeric value falls back, and the count is at least one.
+         *
+         * @since 1.2.4
+         *
+         * @param mixed $value        Stored column count for the breakpoint.
+         * @param int   $fallback     Count used when the value is missing.
+         * @param bool  $is_spotlight Whether the centred spotlight is on.
+         * @return int|float Slides per view for Swiper.
+         */
+        public static function slides_per_view( $value, int $fallback, bool $is_spotlight ) {
+            $count = is_numeric( $value ) ? max( 1.0, (float) $value ) : (float) $fallback;
+            if ( $is_spotlight ) {
+                return round( $count, 2 );
+            }
+            return floor( $count ) === $count ? (int) $count : round( $count, 2 );
+        }
+
+        /**
+         * Compiles responsive Swiper configuration payload from block attributes and render context.
+         *
+         * The context carries the resolved values: `carousel_mode`,
+         * `carousel_effect`, `carousel_direction`, `slide_count`, `block_id`,
+         * the per-device navigation and pagination maps, and the spotlight,
+         * tilt and hover options. The pagination class names the element the
+         * pagination is drawn into inside the block.
+         *
+         * @since 1.2.4
+         *
+         * @param array  $attributes       Raw block attributes.
+         * @param array  $context          Compiled block rendering context.
+         * @param string $pagination_class Class of the pagination element.
+         * @return array<string, mixed> Swiper configuration array.
+         */
+        public static function build( array $attributes, array $context, string $pagination_class = self::DEFAULT_PAGINATION_CLASS ): array {
+            $carousel_mode = $context['carousel_mode'] ?? 'carousel';
+            if ( 'marquee' === $carousel_mode ) {
+                $marquee_speed           = isset( $context['marquee_speed'] ) ? (int) $context['marquee_speed'] : 6000;
+                $marquee_pause           = ! empty( $context['marquee_pause_on_hover'] );
+                $carousel_per_column     = isset( $attributes['carouselPerColumn'] ) && is_array( $attributes['carouselPerColumn'] )
+                    ? $attributes['carouselPerColumn']
+                    : array( 'Desktop' => 3, 'Tablet' => 2, 'Mobile' => 1 );
+                $carousel_per_column_gap = isset( $attributes['carouselPerColumnGap'] ) && is_array( $attributes['carouselPerColumnGap'] )
+                    ? $attributes['carouselPerColumnGap']
+                    : array( 'Desktop' => 10, 'Tablet' => 10, 'Mobile' => 10 );
+
+                return array(
+                    'effect'         => 'slide',
+                    'freeMode'       => array(
+                        'enabled'  => true,
+                        'momentum' => false,
+                    ),
+                    'loop'           => true,
+                    'allowTouchMove' => false,
+                    'speed'          => $marquee_speed,
+                    'autoplay'       => array(
+                        'delay'                => 0,
+                        'disableOnInteraction' => false,
+                        'pauseOnMouseEnter'    => $marquee_pause,
+                    ),
+                    'breakpoints'    => array(
+                        0    => array(
+                            'slidesPerView' => isset( $carousel_per_column['Mobile'] ) ? (int) $carousel_per_column['Mobile'] : 1,
+                            'spaceBetween'  => isset( $carousel_per_column_gap['Mobile'] ) ? (int) $carousel_per_column_gap['Mobile'] : 0,
+                            'speed'         => $marquee_speed,
+                            'autoplay'      => array( 'delay' => 0 ),
+                            'navigation'    => array( 'enabled' => false ),
+                            'pagination'    => array( 'enabled' => false ),
+                        ),
+                        768  => array(
+                            'slidesPerView' => isset( $carousel_per_column['Tablet'] ) ? (int) $carousel_per_column['Tablet'] : 2,
+                            'spaceBetween'  => isset( $carousel_per_column_gap['Tablet'] ) ? (int) $carousel_per_column_gap['Tablet'] : 20,
+                            'speed'         => $marquee_speed,
+                            'autoplay'      => array( 'delay' => 0 ),
+                            'navigation'    => array( 'enabled' => false ),
+                            'pagination'    => array( 'enabled' => false ),
+                        ),
+                        1025 => array(
+                            'slidesPerView' => isset( $carousel_per_column['Desktop'] ) ? (int) $carousel_per_column['Desktop'] : 3,
+                            'spaceBetween'  => isset( $carousel_per_column_gap['Desktop'] ) ? (int) $carousel_per_column_gap['Desktop'] : 20,
+                            'speed'         => $marquee_speed,
+                            'autoplay'      => array( 'delay' => 0 ),
+                            'navigation'    => array( 'enabled' => false ),
+                            'pagination'    => array( 'enabled' => false ),
+                        ),
+                    ),
+                    'navigation'     => array( 'enabled' => false ),
+                    'pagination'     => array( 'enabled' => false ),
+                );
+            }
+
+            $carousel_per_column     = isset( $attributes['carouselPerColumn'] ) && is_array( $attributes['carouselPerColumn'] )
+                ? $attributes['carouselPerColumn']
+                : array( 'Desktop' => 3, 'Tablet' => 2, 'Mobile' => 1 );
+            $carousel_per_column_gap = isset( $attributes['carouselPerColumnGap'] ) && is_array( $attributes['carouselPerColumnGap'] )
+                ? $attributes['carouselPerColumnGap']
+                : array( 'Desktop' => 10, 'Tablet' => 10, 'Mobile' => 10 );
+            $speed                   = isset( $attributes['speed'] ) && is_array( $attributes['speed'] )
+                ? $attributes['speed']
+                : array( 'Desktop' => 800, 'Tablet' => 800, 'Mobile' => 800 );
+            $autoplay                = ! empty( $attributes['autoplay'] );
+            $autoplay_delay          = isset( $attributes['autoplayDelay'] ) && is_array( $attributes['autoplayDelay'] )
+                ? $attributes['autoplayDelay']
+                : array( 'Desktop' => 5000, 'Tablet' => 5000, 'Mobile' => 5000 );
+            $infinite_loop           = isset( $attributes['infiniteLoop'] ) ? (bool) $attributes['infiniteLoop'] : true;
+            $allow_touch_move        = isset( $attributes['allowTouchMove'] ) ? (bool) $attributes['allowTouchMove'] : true;
+            // Gutenberg omits attributes left at their default (on), so a missing value means on.
+            $pause_on_hover          = ! isset( $attributes['pauseOnHover'] ) || ! empty( $attributes['pauseOnHover'] );
+            $stop_on_last_slide      = ! empty( $attributes['stopOnLastSlide'] );
+            $reverse_direction       = ! empty( $attributes['reverseDirection'] );
+            $carousel_effect         = $context['carousel_effect'] ?? 'slide';
+            $mousewheel_control      = ! empty( $attributes['mousewheelControl'] );
+            $keyboard_navigation     = ! empty( $attributes['keyboardNavigation'] );
+            $pagination_type         = isset( $attributes['paginationType'] ) ? sanitize_text_field( (string) $attributes['paginationType'] ) : 'bullets';
+            // Dynamic bullets follow the slide direction; a vertical carousel keeps its bullets in a row.
+            // A long carousel gets them even when the setting is off: one dot per slide would wrap.
+            $dynamic_bullets         = ( ! empty( $attributes['dynamicBullets'] ) || ( $context['slide_count'] ?? 0 ) > self::MANY_SLIDES )
+                && 'vertical' !== ( $context['carousel_direction'] ?? 'horizontal' );
+
+            $nav_enabled_data        = $context['navigation_enabled_data'];
+            $pagination_enabled_data = $context['pagination_enabled_data'];
+            $block_id                = $context['block_id'];
+            $is_spotlight            = ! empty( $context['enable_spotlight'] );
+
+            $swiper_config = array(
+                'effect'         => $carousel_effect,
+                'breakpoints'    => array(
+                    0    => array(
+                        'slidesPerView' => self::slides_per_view( $carousel_per_column['Mobile'] ?? null, 1, $is_spotlight ),
+                        'spaceBetween'  => isset( $carousel_per_column_gap['Mobile'] ) ? (int) $carousel_per_column_gap['Mobile'] : 0,
+                        'speed'         => isset( $speed['Mobile'] ) ? (int) $speed['Mobile'] : 800,
+                        'autoplay'      => $autoplay ? array( 'delay' => isset( $autoplay_delay['Mobile'] ) ? (int) $autoplay_delay['Mobile'] : 5000 ) : false,
+                        'navigation'    => array( 'enabled' => $nav_enabled_data['Mobile'] ),
+                        'pagination'    => array( 'enabled' => $pagination_enabled_data['Mobile'] ),
+                    ),
+                    768  => array(
+                        'slidesPerView' => self::slides_per_view( $carousel_per_column['Tablet'] ?? null, 2, $is_spotlight ),
+                        'spaceBetween'  => isset( $carousel_per_column_gap['Tablet'] ) ? (int) $carousel_per_column_gap['Tablet'] : 20,
+                        'speed'         => isset( $speed['Tablet'] ) ? (int) $speed['Tablet'] : 800,
+                        'autoplay'      => $autoplay ? array( 'delay' => isset( $autoplay_delay['Tablet'] ) ? (int) $autoplay_delay['Tablet'] : 5000 ) : false,
+                        'navigation'    => array( 'enabled' => $nav_enabled_data['Tablet'] ),
+                        'pagination'    => array( 'enabled' => $pagination_enabled_data['Tablet'] ),
+                    ),
+                    1025 => array(
+                        'slidesPerView' => self::slides_per_view( $carousel_per_column['Desktop'] ?? null, 3, $is_spotlight ),
+                        'spaceBetween'  => isset( $carousel_per_column_gap['Desktop'] ) ? (int) $carousel_per_column_gap['Desktop'] : 20,
+                        'speed'         => isset( $speed['Desktop'] ) ? (int) $speed['Desktop'] : 800,
+                        'autoplay'      => $autoplay ? array( 'delay' => isset( $autoplay_delay['Desktop'] ) ? (int) $autoplay_delay['Desktop'] : 5000 ) : false,
+                        'navigation'    => array( 'enabled' => $nav_enabled_data['Desktop'] ),
+                        'pagination'    => array( 'enabled' => $pagination_enabled_data['Desktop'] ),
+                    ),
+                ),
+                'loop'           => $infinite_loop,
+                'autoplay'       => $autoplay ? array(
+                    'pauseOnMouseEnter'    => $pause_on_hover || ! empty( $context['enable_tilt'] ) || 'none' !== ( $context['card_hover_animation'] ?? 'none' ),
+                    'disableOnInteraction' => false,
+                    'stopOnLastSlide'      => $stop_on_last_slide,
+                    'reverseDirection'     => $reverse_direction,
+                ) : false,
+                'allowTouchMove' => $allow_touch_move,
+                'mousewheel'     => $mousewheel_control,
+                'keyboard'       => $keyboard_navigation ? array(
+                    'enabled'        => true,
+                    'onlyInViewport' => true,
+                    'pageUpDown'     => false,
+                ) : false,
+                'navigation'     => array(
+                    'enabled' => $context['any_navigation_enabled'],
+                    'nextEl'  => '.' . $block_id . ' .swiper-button-next',
+                    'prevEl'  => '.' . $block_id . ' .swiper-button-prev',
+                ),
+                'pagination'     => array(
+                    'enabled'        => $context['any_pagination_enabled'],
+                    'el'             => '.' . $block_id . ' .' . $pagination_class,
+                    'type'           => $pagination_type,
+                    'dynamicBullets' => 'bullets' === $pagination_type ? $dynamic_bullets : false,
+                    'clickable'      => true,
+                ),
+            );
+
+            if ( $is_spotlight ) {
+                $swiper_config['centeredSlides'] = true;
+            }
+
+            if ( 'vertical' === ( $context['carousel_direction'] ?? 'horizontal' ) ) {
+                $swiper_config['direction'] = 'vertical';
+                // The progress bar stays a horizontal bar, as in a horizontal carousel.
+                $swiper_config['pagination']['progressbarOpposite'] = true;
+            }
+
+            // Cross-fade hides the outgoing slide, which would show through a transparent card.
+            if ( 'fade' === $carousel_effect ) {
+                $swiper_config['fadeEffect'] = array( 'crossFade' => true );
+            }
+
+            if ( 'mobile-only' === $carousel_mode ) {
+                $swiper_config['breakpoints'][1025] = array(
+                    'enabled'       => false,
+                    'slidesPerView' => isset( $carousel_per_column['Desktop'] ) ? (int) $carousel_per_column['Desktop'] : 3,
+                );
+            }
+
+            return $swiper_config;
+        }
+    }
+}

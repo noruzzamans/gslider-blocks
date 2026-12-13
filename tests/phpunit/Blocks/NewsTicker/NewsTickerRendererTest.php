@@ -206,6 +206,8 @@ set_error_handler(
 
 require_once ABSPATH . 'includes/Utils/Helper.php';
 require_once ABSPATH . 'includes/Query/PostQueryBuilder.php';
+require_once ABSPATH . 'includes/Carousel/AttributeSanitizer.php';
+require_once ABSPATH . 'includes/Carousel/WrapperBuilder.php';
 require_once ABSPATH . 'includes/Blocks/NewsTicker/NewsTickerRenderer.php';
 
 use GSlider\Blocks\NewsTicker\NewsTickerRenderer;

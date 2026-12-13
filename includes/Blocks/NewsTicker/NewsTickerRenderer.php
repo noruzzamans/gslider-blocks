@@ -12,6 +12,8 @@
 
 namespace GSlider\Blocks\NewsTicker;
 
+use GSlider\Carousel\AttributeSanitizer;
+use GSlider\Carousel\WrapperBuilder;
 use GSlider\Query\PostQueryBuilder;
 use WP_Query;
 
@@ -157,23 +159,23 @@ if ( ! class_exists( NewsTickerRenderer::class, false ) ) {
 
             if ( 'typewriter' === $style ) {
                 return array(
-                    'typeSpeed'    => self::responsive_int( $attributes['typeSpeed'] ?? null, 50, 10, 300 ),
-                    'delay'        => self::responsive_int( $attributes['autoplayDelay'] ?? null, 4000, 1000, 30000 ),
+                    'typeSpeed'    => AttributeSanitizer::get_clamped_responsive_int( $attributes['typeSpeed'] ?? null, 50, 10, 300 ),
+                    'delay'        => AttributeSanitizer::get_clamped_responsive_int( $attributes['autoplayDelay'] ?? null, 4000, 1000, 30000 ),
                     'pauseOnHover' => $pause_on_hover,
                 );
             }
 
             if ( 'marquee' === $style ) {
                 return array(
-                    'marqueeSpeed' => self::responsive_int( $attributes['marqueeSpeed'] ?? null, 60, 10, 400 ),
+                    'marqueeSpeed' => AttributeSanitizer::get_clamped_responsive_int( $attributes['marqueeSpeed'] ?? null, 60, 10, 400 ),
                     'pauseOnHover' => $pause_on_hover,
                 );
             }
 
             $effect   = 'vertical' === $style ? 'slide' : self::resolve_effect( $attributes );
             $autoplay = ( ! isset( $attributes['autoplay'] ) || ! empty( $attributes['autoplay'] ) ) && $post_count > 1;
-            $delay    = self::responsive_int( $attributes['autoplayDelay'] ?? null, 4000, 1000, 30000 );
-            $speed    = self::responsive_int( $attributes['speed'] ?? null, 600, 0, 5000 );
+            $delay    = AttributeSanitizer::get_clamped_responsive_int( $attributes['autoplayDelay'] ?? null, 4000, 1000, 30000 );
+            $speed    = AttributeSanitizer::get_clamped_responsive_int( $attributes['speed'] ?? null, 600, 0, 5000 );
 
             $breakpoints = array();
             foreach ( array( 0 => 'Mobile', 768 => 'Tablet', 1025 => 'Desktop' ) as $width => $device ) {
@@ -208,24 +210,6 @@ if ( ! class_exists( NewsTickerRenderer::class, false ) ) {
             }
 
             return $settings;
-        }
-
-        /**
-         * Reads a responsive integer attribute, clamped, with a default for each device.
-         *
-         * @param mixed $value    Attribute value.
-         * @param int   $fallback Value for a missing or invalid device.
-         * @param int   $min      Smallest allowed value.
-         * @param int   $max      Largest allowed value.
-         * @return array<string, int> Values keyed by device.
-         */
-        private static function responsive_int( $value, int $fallback, int $min, int $max ): array {
-            $values = array();
-            foreach ( array( 'Desktop', 'Tablet', 'Mobile' ) as $device ) {
-                $raw                = is_array( $value ) && isset( $value[ $device ] ) && is_numeric( $value[ $device ] ) ? (int) $value[ $device ] : $fallback;
-                $values[ $device ] = max( $min, min( $max, $raw ) );
-            }
-            return $values;
         }
 
         /**
@@ -316,24 +300,12 @@ if ( ! class_exists( NewsTickerRenderer::class, false ) ) {
                 isset( $attributes['blockId'] ) ? sanitize_html_class( (string) $attributes['blockId'] ) : '',
                 'is-effect-' . self::resolve_effect( $attributes ),
                 'is-style-' . self::resolve_style( $attributes ),
-            );
-
-            $global_class = isset( $attributes['globalClass'] ) && is_string( $attributes['globalClass'] ) ? preg_split( '/\s+/', trim( $attributes['globalClass'] ) ) : array();
-            foreach ( (array) $global_class as $class ) {
-                $classes[] = sanitize_html_class( (string) $class );
-            }
-
-            $wrapper = array(
-                'class'                => implode( ' ', array_filter( $classes ) ),
-                'data-ticker-settings' => wp_json_encode( $settings ),
+                AttributeSanitizer::sanitize_global_classes( $attributes['globalClass'] ?? '' ),
             );
 
             $global_id = isset( $attributes['globalID'] ) ? sanitize_html_class( (string) $attributes['globalID'] ) : '';
-            if ( '' !== $global_id ) {
-                $wrapper['id'] = $global_id;
-            }
 
-            return get_block_wrapper_attributes( $wrapper );
+            return WrapperBuilder::attributes( $classes, array( 'data-ticker-settings' => wp_json_encode( $settings ) ), $global_id );
         }
     }
 }

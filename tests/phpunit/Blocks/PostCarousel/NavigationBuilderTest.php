@@ -26,6 +26,7 @@ set_error_handler(
 require_once ABSPATH . 'includes/Interfaces/Registrable.php';
 require_once ABSPATH . 'includes/Traits/SingletonTrait.php';
 require_once ABSPATH . 'includes/Classes/SupportSVG.php';
+require_once ABSPATH . 'includes/Carousel/SwiperSettingsBuilder.php';
 require_once ABSPATH . 'includes/Blocks/PostCarousel/NavigationBuilder.php';
 
 use GSlider\Blocks\PostCarousel\NavigationBuilder;
@@ -242,6 +243,12 @@ class NavigationBuilderTest {
 			'<div class="swiper-pagination swiper-pagination-post-carousel swiper-pagination-gslider-xyz" aria-label="Carousel pagination"></div>',
 			$outside_pag,
 			'render_pagination() appends scoped blockId class for outside slot'
+		);
+
+		$this->assert_same(
+			'<div class="swiper-pagination swiper-pagination-product-carousel swiper-pagination-gslider-xyz" aria-label="Carousel pagination"></div>',
+			NavigationBuilder::render_pagination( 'outside', 'gslider-xyz', true, 'outside', 'swiper-pagination-product-carousel' ),
+			'render_pagination() prints the pagination class the caller passes in place of the Post Carousel one'
 		);
 	}
 }

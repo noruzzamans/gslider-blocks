@@ -55,11 +55,13 @@ The Post Carousel shows posts (or any public post type) in a Swiper slider. The 
 
 | Class | Responsibility |
 | :--- | :--- |
-| `PostCarouselRenderer` | Entry point. `render()`, `build_swiper_settings()`, `build_wrapper_attributes()`, `build_render_context()`, sanitizers and allowlists. The query comes from `GSlider\Query\PostQueryBuilder` |
+| `PostCarouselRenderer` | Entry point. `render()`, `build_render_context()`, the effect and direction rules, and the layout allowlists. The query comes from `GSlider\Query\PostQueryBuilder`; the Swiper settings, the wrapper and the attribute sanitizers come from the shared classes below |
 | `CardMarkupBuilder` | `render_card()` builds each slide: thumbnail, taxonomy badges, title, excerpt, meta, read-more, timeline node, clickable card overlay link. `build_excerpt()` is public and reused by REST |
 | `NavigationBuilder` | Prev/next arrow buttons (icon / custom SVG / image) and pagination containers, inside or outside |
 | `NewsroomBuilder` | Headline queue (thumbs list) for the newsroom layout, reading time |
 | `SchemaBuilder` | JSON-LD `ItemList` of `BlogPosting` items |
+
+The carousel pieces any server-rendered carousel block can use live in `includes/Carousel/` (namespace `GSlider\Carousel`): `SwiperSettingsBuilder::build()` (standard, marquee and phones-only settings; the pagination class is an argument), `WrapperBuilder::build()` and `attributes()` (wrapper classes and data attributes; the wrapper class is an argument) and `AttributeSanitizer` (responsive values, toggles, custom classes, colours, wrapper tags). The Post Carousel class names are the defaults. News Ticker uses `WrapperBuilder::attributes()` and `AttributeSanitizer`.
 
 The post query is shared with other post blocks: `includes/Query/PostQueryBuilder.php` (namespace `GSlider\Query`) has `parse_query_options()` and `build_query_args()` (standard, hand-picked or related). `PostCarouselRenderer::render()` and `BlockParser::normalize_post_carousel()` both call it.
 

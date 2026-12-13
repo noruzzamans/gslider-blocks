@@ -11,6 +11,7 @@
 
 namespace GSlider\Blocks\PostCarousel;
 
+use GSlider\Carousel\SwiperSettingsBuilder;
 use GSlider\Classes\SupportSVG;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -75,14 +76,15 @@ if ( ! class_exists( NavigationBuilder::class, false ) ) {
          * @param string $block_id                 Sanitized unique block identifier.
          * @param bool   $enabled                  Whether pagination is enabled on any breakpoint.
          * @param string $pagination_position_type Configured pagination placement ('inside' or 'outside').
+         * @param string $pagination_class         Class the block's Swiper settings select the pagination by.
          * @return string Rendered HTML markup, or empty string when disabled/not matched.
          */
-        public static function render_pagination( string $position, string $block_id, bool $enabled, string $pagination_position_type ): string {
+        public static function render_pagination( string $position, string $block_id, bool $enabled, string $pagination_position_type, string $pagination_class = SwiperSettingsBuilder::DEFAULT_PAGINATION_CLASS ): string {
             if ( ! $enabled || $pagination_position_type !== $position ) {
                 return '';
             }
 
-            $class = 'swiper-pagination swiper-pagination-post-carousel';
+            $class = 'swiper-pagination ' . $pagination_class;
             if ( 'outside' === $position ) {
                 $class .= ' swiper-pagination-' . $block_id;
             }

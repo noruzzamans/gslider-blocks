@@ -1,0 +1,255 @@
+<?php
+/**
+ * Unit tests for GSlider\Carousel\SwiperSettingsBuilder.
+ *
+ * Verifies the standard, marquee and phones-only carousel settings, the
+ * pagination selector argument, effects, direction, spotlight, dynamic
+ * bullets and slides per view across PHP 7.4 through 8.5.
+ *
+ * @package GSlider\Tests\Carousel
+ */
+
+require_once dirname( __DIR__ ) . '/bootstrap.php';
+
+set_error_handler(
+	static function ( $severity, $message, $file, $line ) {
+		if ( ! ( error_reporting() & $severity ) ) {
+			return false;
+		}
+		fwrite( STDERR, "FAIL: PHP warning {$message} in {$file}:{$line}\n" );
+		exit( 1 );
+	}
+);
+
+require_once ABSPATH . 'includes/Carousel/SwiperSettingsBuilder.php';
+
+use GSlider\Carousel\SwiperSettingsBuilder;
+
+/**
+ * Test class for GSlider\Carousel\SwiperSettingsBuilder.
+ *
+ * @package GSlider\Tests\Carousel
+ */
+class SwiperSettingsBuilderTest {
+
+	/**
+	 * Asserts strict identity (`===`) between expected and actual values.
+	 *
+	 * @param mixed  $expected Expected value.
+	 * @param mixed  $actual   Actual value.
+	 * @param string $message  Assertion description.
+	 * @return void
+	 */
+	public function assert_same( $expected, $actual, string $message ): void {
+		if ( $expected !== $actual ) {
+			fwrite( STDERR, "FAIL: {$message}\nExpected: " . var_export( $expected, true ) . "\nActual: " . var_export( $actual, true ) . "\n" );
+			exit( 1 );
+		}
+		fwrite( STDOUT, "OK: {$message}\n" );
+	}
+
+	/**
+	 * Builds a rendering context with the keys the builder reads.
+	 *
+	 * @param array $overrides Context values to change.
+	 * @return array Rendering context.
+	 */
+	private function context( array $overrides = array() ): array {
+		return array_merge(
+			array(
+				'block_id'                => 'gslider-test1234',
+				'carousel_mode'           => 'carousel',
+				'carousel_effect'         => 'slide',
+				'carousel_direction'      => 'horizontal',
+				'slide_count'             => 3,
+				'marquee_speed'           => 6000,
+				'marquee_pause_on_hover'  => true,
+				'enable_spotlight'        => false,
+				'enable_tilt'             => false,
+				'card_hover_animation'    => 'none',
+				'any_navigation_enabled'  => true,
+				'any_pagination_enabled'  => true,
+				'navigation_enabled_data' => array(
+					'Mobile'  => false,
+					'Tablet'  => true,
+					'Desktop' => true,
+				),
+				'pagination_enabled_data' => array(
+					'Mobile'  => true,
+					'Tablet'  => true,
+					'Desktop' => true,
+				),
+			),
+			$overrides
+		);
+	}
+
+	/**
+	 * Runs all unit test cases for SwiperSettingsBuilder.
+	 *
+	 * @return void
+	 */
+	public function run_all_tests(): void {
+		fwrite( STDOUT, "=== GSlider Carousel SwiperSettingsBuilder Unit Tests ===\n\n" );
+		$this->test_build_standard_carousel_defaults();
+		$this->test_build_uses_the_pagination_class_argument();
+		$this->test_build_effect_direction_and_spotlight();
+		$this->test_build_autoplay_and_dynamic_bullets();
+		$this->test_build_marquee_settings();
+		$this->test_build_mobile_only_turns_off_desktop();
+		$this->test_slides_per_view_rounding();
+		fwrite( STDOUT, "\nAll SwiperSettingsBuilder unit tests passed successfully!\n" );
+	}
+
+	/**
+	 * Missing attributes take the carousel defaults; selectors are scoped to the block.
+	 *
+	 * @return void
+	 */
+	public function test_build_standard_carousel_defaults(): void {
+		$settings = SwiperSettingsBuilder::build( array(), $this->context() );
+
+		$this->assert_same( 'slide', $settings['effect'], 'The effect comes from the context' );
+		$this->assert_same( true, $settings['loop'], 'A missing infiniteLoop loops' );
+		$this->assert_same( true, $settings['allowTouchMove'], 'A missing allowTouchMove allows dragging' );
+		$this->assert_same( false, $settings['autoplay'], 'Autoplay is off unless turned on' );
+		$this->assert_same( false, $settings['keyboard'], 'Keyboard control is off unless turned on' );
+		$this->assert_same( 1, $settings['breakpoints'][0]['slidesPerView'], 'Phones show one slide' );
+		$this->assert_same( 2, $settings['breakpoints'][768]['slidesPerView'], 'Tablets show two slides' );
+		$this->assert_same( 3, $settings['breakpoints'][1025]['slidesPerView'], 'Desktops show three slides' );
+		$this->assert_same( 10, $settings['breakpoints'][1025]['spaceBetween'], 'The default gap is 10' );
+		$this->assert_same( 800, $settings['breakpoints'][0]['speed'], 'The default speed is 800' );
+		$this->assert_same( false, $settings['breakpoints'][0]['navigation']['enabled'], 'Arrows follow the per-device map on phones' );
+		$this->assert_same( '.gslider-test1234 .swiper-button-next', $settings['navigation']['nextEl'], 'The next arrow is selected inside the block' );
+		$this->assert_same( '.gslider-test1234 .swiper-pagination-post-carousel', $settings['pagination']['el'], 'The pagination defaults to the Post Carousel class' );
+		$this->assert_same( false, isset( $settings['direction'] ) || isset( $settings['centeredSlides'] ) || isset( $settings['fadeEffect'] ), 'A plain carousel sets no direction, centring or fade' );
+	}
+
+	/**
+	 * The pagination class argument changes only the pagination selector.
+	 *
+	 * @return void
+	 */
+	public function test_build_uses_the_pagination_class_argument(): void {
+		$default  = SwiperSettingsBuilder::build( array(), $this->context() );
+		$settings = SwiperSettingsBuilder::build( array(), $this->context(), 'swiper-pagination-product-carousel' );
+
+		$this->assert_same( '.gslider-test1234 .swiper-pagination-product-carousel', $settings['pagination']['el'], 'The pagination selector uses the class passed in' );
+		$default['pagination']['el'] = $settings['pagination']['el'];
+		$this->assert_same( $default, $settings, 'Nothing else changes with the pagination class' );
+	}
+
+	/**
+	 * Fade cross-fades, vertical keeps a horizontal progress bar, spotlight centres slides.
+	 *
+	 * @return void
+	 */
+	public function test_build_effect_direction_and_spotlight(): void {
+		$fade = SwiperSettingsBuilder::build( array(), $this->context( array( 'carousel_effect' => 'fade' ) ) );
+		$this->assert_same( array( 'crossFade' => true ), $fade['fadeEffect'] ?? null, 'Fade cross-fades' );
+
+		$vertical = SwiperSettingsBuilder::build( array( 'dynamicBullets' => true ), $this->context( array( 'carousel_direction' => 'vertical' ) ) );
+		$this->assert_same( 'vertical', $vertical['direction'] ?? null, 'A vertical carousel sets the direction' );
+		$this->assert_same( true, $vertical['pagination']['progressbarOpposite'] ?? null, 'A vertical carousel keeps the progress bar horizontal' );
+		$this->assert_same( false, $vertical['pagination']['dynamicBullets'], 'A vertical carousel keeps its bullets in a row' );
+
+		$spotlight = SwiperSettingsBuilder::build(
+			array( 'carouselPerColumn' => array( 'Desktop' => 3, 'Tablet' => 2, 'Mobile' => 1 ) ),
+			$this->context( array( 'enable_spotlight' => true ) )
+		);
+		$this->assert_same( true, $spotlight['centeredSlides'] ?? null, 'The spotlight centres the active slide' );
+		$this->assert_same( 3.0, $spotlight['breakpoints'][1025]['slidesPerView'], 'The spotlight keeps slides per view as a float' );
+	}
+
+	/**
+	 * Autoplay delays per device, hover pausing, and dynamic bullets for long carousels.
+	 *
+	 * @return void
+	 */
+	public function test_build_autoplay_and_dynamic_bullets(): void {
+		$settings = SwiperSettingsBuilder::build(
+			array(
+				'autoplay'      => true,
+				'pauseOnHover'  => false,
+				'autoplayDelay' => array( 'Desktop' => 3000, 'Tablet' => 4000, 'Mobile' => 2000 ),
+			),
+			$this->context( array( 'enable_tilt' => true ) )
+		);
+		$this->assert_same( array( 'delay' => 2000 ), $settings['breakpoints'][0]['autoplay'], 'Phones use their own delay' );
+		$this->assert_same( true, $settings['autoplay']['pauseOnMouseEnter'], 'Tilting cards pause autoplay on hover even when hover pausing is off' );
+
+		$no_pause = SwiperSettingsBuilder::build( array( 'autoplay' => true, 'pauseOnHover' => false ), $this->context() );
+		$this->assert_same( false, $no_pause['autoplay']['pauseOnMouseEnter'], 'Hover pausing can be turned off' );
+
+		$long = SwiperSettingsBuilder::build( array(), $this->context( array( 'slide_count' => 9 ) ) );
+		$this->assert_same( true, $long['pagination']['dynamicBullets'], 'More than eight slides switch to dynamic bullets' );
+
+		$fraction = SwiperSettingsBuilder::build( array( 'paginationType' => 'fraction', 'dynamicBullets' => true ), $this->context() );
+		$this->assert_same( false, $fraction['pagination']['dynamicBullets'], 'Dynamic bullets apply to bullets only' );
+	}
+
+	/**
+	 * The marquee runs continuously without arrows, dots or dragging.
+	 *
+	 * @return void
+	 */
+	public function test_build_marquee_settings(): void {
+		$settings = SwiperSettingsBuilder::build(
+			array( 'carouselPerColumn' => array( 'Desktop' => 5, 'Tablet' => 3, 'Mobile' => 2 ) ),
+			$this->context(
+				array(
+					'carousel_mode'          => 'marquee',
+					'marquee_speed'          => 9000,
+					'marquee_pause_on_hover' => false,
+				)
+			),
+			'swiper-pagination-product-carousel'
+		);
+
+		$this->assert_same( 'slide', $settings['effect'], 'The marquee always slides' );
+		$this->assert_same( 9000, $settings['speed'], 'The marquee speed comes from the context' );
+		$this->assert_same( false, $settings['allowTouchMove'], 'The marquee cannot be dragged' );
+		$this->assert_same( false, $settings['autoplay']['pauseOnMouseEnter'], 'Hover pausing follows the context' );
+		$this->assert_same( 5, $settings['breakpoints'][1025]['slidesPerView'], 'Desktop columns are kept' );
+		$this->assert_same( array( 'enabled' => false ), $settings['pagination'], 'The marquee has no pagination selector at all' );
+	}
+
+	/**
+	 * The phones-only mode turns Swiper off on desktop.
+	 *
+	 * @return void
+	 */
+	public function test_build_mobile_only_turns_off_desktop(): void {
+		$settings = SwiperSettingsBuilder::build( array(), $this->context( array( 'carousel_mode' => 'mobile-only' ) ) );
+
+		$this->assert_same(
+			array(
+				'enabled'       => false,
+				'slidesPerView' => 3,
+			),
+			$settings['breakpoints'][1025],
+			'Desktop is a grid, not a carousel'
+		);
+	}
+
+	/**
+	 * Whole counts stay integers, decimals keep two places, and the count is at least one.
+	 *
+	 * @return void
+	 */
+	public function test_slides_per_view_rounding(): void {
+		$this->assert_same( 3, SwiperSettingsBuilder::slides_per_view( '3', 1, false ), 'A whole number stays an integer' );
+		$this->assert_same( 1.25, SwiperSettingsBuilder::slides_per_view( 1.2468, 1, false ), 'A decimal keeps two places' );
+		$this->assert_same( 1, SwiperSettingsBuilder::slides_per_view( 0, 2, false ), 'The count is at least one' );
+		$this->assert_same( 2, SwiperSettingsBuilder::slides_per_view( 'many', 2, false ), 'A non-numeric value falls back' );
+		$this->assert_same( 2.0, SwiperSettingsBuilder::slides_per_view( 2, 1, true ), 'The spotlight always uses a float' );
+	}
+}
+
+try {
+	( new SwiperSettingsBuilderTest() )->run_all_tests();
+	exit( 0 );
+} catch ( \Throwable $e ) {
+	fwrite( STDERR, 'FAIL: Uncaught exception: ' . $e->getMessage() . "\n" );
+	exit( 1 );
+}

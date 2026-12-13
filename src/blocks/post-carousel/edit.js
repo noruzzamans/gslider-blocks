@@ -73,7 +73,7 @@ import {
 
 /**
  * Above this many slides the bullets switch to dynamic bullets; mirrors
- * PostCarouselRenderer::MANY_SLIDES.
+ * SwiperSettingsBuilder::MANY_SLIDES.
  */
 const MANY_SLIDES = 8;
 
