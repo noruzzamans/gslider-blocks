@@ -57,6 +57,9 @@ const elementAttributes = {
 	showTagLabel: responsive( false ),
 	showProductDescription: responsive( false ),
 
+	/** The first gallery image on hover and keyboard focus: none, fade, slide, zoom or flip */
+	imageHoverEffect: { type: 'string', default: 'none' },
+
 	/** Card layout */
 	equalHeight: { type: 'boolean', default: true },
 	productTextAlign: responsive( '' ),

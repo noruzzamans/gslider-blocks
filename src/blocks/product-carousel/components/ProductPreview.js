@@ -173,6 +173,7 @@ export const cardParts = ( attributes ) => ( {
 	tagMax: attributes.tagLabelMax?.Desktop ?? 2,
 	termLinks: attributes.termLabelLink !== false,
 	nameTag: attributes.productNameTag || 'h3',
+	hoverEffect: attributes.imageHoverEffect || 'none',
 	nameLimitType: attributes.productNameLimitType || 'none',
 	nameLimit: attributes.productNameLimit?.Desktop ?? 2,
 	showDescription: onAnyDevice( attributes.showProductDescription, false ),

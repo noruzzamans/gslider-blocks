@@ -23,7 +23,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 569,
+  "totalAttributes": 570,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -65,6 +65,13 @@
       "left",
       "right",
       "over"
+    ],
+    "imageHoverEffect": [
+      "none",
+      "fade",
+      "slide",
+      "zoom",
+      "flip"
     ],
     "navigationArrowDirection": [
       "row",
@@ -1471,6 +1478,10 @@
         "Tablet": false,
         "Mobile": false
       }
+    },
+    "imageHoverEffect": {
+      "type": "string",
+      "default": "none"
     },
     "equalHeight": {
       "type": "boolean",
