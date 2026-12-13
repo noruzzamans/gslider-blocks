@@ -218,7 +218,7 @@ The plugin does not track usage or send any data about the site.
 == Changelog ==
 
 = 1.2.4 – Unreleased =
-* New Block: Product Carousel shows WooCommerce products in a carousel, with 14 product sources, 10 presets, quick view, variation choice, and add to cart on cached pages.
+* New Block: Product Carousel shows WooCommerce products in a carousel, with 15 product sources, 10 presets, quick view, variation choice, and add to cart on cached pages.
 
 = 1.2.3 – December 13, 2026 =
 * New Block: Post Carousel shows posts, pages, or custom post types in a carousel, grid, or ticker, with 13 ready-made presets.
