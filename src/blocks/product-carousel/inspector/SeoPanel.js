@@ -2,8 +2,8 @@ import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl } from '@wordpress/components';
 
 /**
- * Inspector panel for the optional ItemList structured data, built like
- * Post Carousel's Performance & SEO panel.
+ * Inspector panel for image loading and the optional ItemList structured
+ * data, built like Post Carousel's Performance & SEO panel.
  *
  * @param {Object}   props               Component properties.
  * @param {Object}   props.attributes    Current block attributes.
@@ -14,11 +14,21 @@ import { PanelBody, ToggleControl } from '@wordpress/components';
  */
 const SeoPanel = ( { attributes, setAttributes, isOpen, onToggle } ) => (
 	<PanelBody
-		title={ __( 'SEO', 'gslider-blocks' ) }
+		title={ __( 'Performance & SEO', 'gslider-blocks' ) }
 		opened={ isOpen }
 		onToggle={ onToggle }
 		initialOpen={ false }
 	>
+		<ToggleControl
+			__nextHasNoMarginBottom
+			label={ __( 'Above the Fold', 'gslider-blocks' ) }
+			help={ __(
+				'Turn on when the carousel is in the first screen of the page: the images of its first view load at once. Otherwise they load as they come into view.',
+				'gslider-blocks'
+			) }
+			checked={ attributes.aboveTheFold === true }
+			onChange={ ( value ) => setAttributes( { aboveTheFold: value } ) }
+		/>
 		<ToggleControl
 			__nextHasNoMarginBottom
 			label={ __(

@@ -63,6 +63,19 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
         public const PEEK = 0.25;
 
         /**
+         * Scripts of optional features, loaded only on pages where a block has
+         * the feature on: the attribute that turns the feature on, mapped to
+         * the handle of its registered script. The carousel itself needs only
+         * the block's view script. A feature issue (lightbox, quick view,
+         * countdown, variations) registers its script and adds it here.
+         *
+         * @since 1.2.4
+         *
+         * @var array<string, string>
+         */
+        public const FEATURE_SCRIPTS = array();
+
+        /**
          * Preset a block without a `presetStyle` attribute uses.
          *
          * @since 1.2.4
@@ -100,11 +113,21 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $products      = new WP_Query( ProductQueryBuilder::build_query_args( $query_options ) );
             $posts         = is_array( $products->posts ) ? array_slice( $products->posts, 0, ProductQueryBuilder::MAX_PRODUCTS ) : array();
 
+            $eager_cards  = ! empty( $attributes['aboveTheFold'] ) ? self::first_view_count( $attributes ) : 0;
             $slides       = array();
             $shown        = array();
             foreach ( $posts as $post ) {
                 $product = wc_get_product( (int) ( is_object( $post ) ? $post->ID : $post ) );
-                $card    = $product ? ProductCardBuilder::render_card( $product, $card_context ) : '';
+                $options = count( $slides ) < $eager_cards
+                    ? array_merge(
+                        $card_context,
+                        array(
+                            'lazy_load'      => false,
+                            'fetch_priority' => 'high',
+                        )
+                    )
+                    : $card_context;
+                $card    = $product ? ProductCardBuilder::render_card( $product, $options ) : '';
                 if ( '' !== $card ) {
                     $slides[] = $card;
                     $shown[]  = $product;
@@ -115,6 +138,10 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
 
             if ( empty( $slides ) ) {
                 return self::render_empty( $attributes, $context );
+            }
+
+            foreach ( self::feature_script_handles( $attributes, self::FEATURE_SCRIPTS ) as $handle ) {
+                wp_enqueue_script( $handle );
             }
 
             $settings = SwiperSettingsBuilder::build( self::swiper_attributes( $attributes ), $context, self::PAGINATION_CLASS );
@@ -331,6 +358,50 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             }
 
             return ThumbStripBuilder::render( $items, 'gslider-post-thumbs gslider-product-thumbs swiper', __( 'Product thumbnails', 'gslider-blocks' ) );
+        }
+
+        /**
+         * Number of cards in the carousel's first view: the most columns it
+         * shows on any device, peek included, rounded up. With the block
+         * above the fold, their images load at once with a high priority.
+         *
+         * @since 1.2.4
+         *
+         * @param array $attributes Block attributes.
+         * @return int Cards.
+         */
+        public static function first_view_count( array $attributes ): int {
+            $columns = self::swiper_attributes( $attributes )['carouselPerColumn'] ?? array();
+            $most    = 1.0;
+            foreach ( array(
+                'Desktop' => 3,
+                'Tablet'  => 2,
+                'Mobile'  => 1,
+            ) as $device => $fallback ) {
+                $count = is_array( $columns ) && isset( $columns[ $device ] ) && is_numeric( $columns[ $device ] ) ? (float) $columns[ $device ] : (float) $fallback;
+                $most  = max( $most, $count );
+            }
+            return (int) ceil( $most );
+        }
+
+        /**
+         * Handles of the optional feature scripts a block needs: one per
+         * feature that is on.
+         *
+         * @since 1.2.4
+         *
+         * @param array                 $attributes Block attributes.
+         * @param array<string, string> $features   Feature attribute => script handle.
+         * @return string[] Script handles.
+         */
+        public static function feature_script_handles( array $attributes, array $features ): array {
+            $handles = array();
+            foreach ( $features as $attribute => $handle ) {
+                if ( ! empty( $attributes[ $attribute ] ) && is_string( $handle ) && '' !== $handle ) {
+                    $handles[] = $handle;
+                }
+            }
+            return array_values( array_unique( $handles ) );
         }
 
         /**

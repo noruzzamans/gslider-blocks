@@ -407,6 +407,56 @@ $pagination: ".swiper-pagination-product-carousel";
 	/* Outside arrows where navigation is off or locked (shared). */
 	@include navigation-pagination.unavailable-arrows;
 
+	/*
+	 * Before the carousel script runs, and without JavaScript, the slides
+	 * already take the width Swiper gives them (styling/buildStartStyles.js
+	 * sets the columns, gap and narrowest card per device), so nothing moves
+	 * when the carousel starts. `.swiper` is a size container only until
+	 * then: `--gslider-start-count` is the column count fitColumns.js keeps
+	 * in a container that narrow. The row scrolls sideways, so every product
+	 * can be reached without JavaScript.
+	 */
+	&:not(.is-direction-vertical) > .swiper:not(.swiper-initialized, .gslider-post-thumbs) {
+		container-type: inline-size;
+
+		> .swiper-wrapper {
+			overflow-x: auto;
+			scroll-snap-type: x mandatory;
+			scrollbar-width: none;
+
+			> .swiper-slide {
+				--gslider-start-count: min(var(--gslider-start-columns, 1), max(1, round(down, tan(atan2(100cqw + var(--gslider-start-gap, 0px), var(--gslider-start-min-card, 0px) + var(--gslider-start-gap, 0px))) + 0.00001, 1)));
+				width: calc((100% - (var(--gslider-start-count) - 1) * var(--gslider-start-gap, 0px)) / var(--gslider-start-count));
+				margin-inline-end: var(--gslider-start-gap, 0);
+				scroll-snap-align: start;
+			}
+		}
+	}
+
+	/* The room the pagination will take, kept from the start. */
+	&:has(> .swiper:not(.swiper-initialized)):has(> .swiper-pagination) {
+		margin-bottom: calc(var(--gslider-start-pagination, 0) * var(--gslider-product-pagination-room));
+	}
+
+	> .swiper:not(.swiper-initialized):has(> .swiper-pagination) {
+		padding-bottom: calc(var(--gslider-start-pagination, 0) * var(--gslider-product-pagination-inside-room));
+	}
+
+	/* Without JavaScript the arrows, bullets and pause button cannot work. */
+	@media (scripting: none) {
+
+		> .swiper:not(.swiper-initialized) > .swiper-wrapper {
+			scrollbar-width: auto;
+		}
+
+		.gslider-navigation-default-icon-wrapper,
+		.gslider-navigation-custom-icon-wrapper,
+		.swiper-pagination,
+		.gslider-play-pause {
+			display: none;
+		}
+	}
+
 	.gslider-product-carousel-empty {
 		margin: 0;
 	}

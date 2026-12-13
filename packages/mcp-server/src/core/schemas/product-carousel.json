@@ -7,7 +7,8 @@
   "isDynamic": true,
   "slideField": "",
   "presets": [
-    "classic-card"
+    "classic-card",
+    "minimal"
   ],
   "allowedEffects": {
     "carouselEffect": [
@@ -19,7 +20,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 505,
+  "totalAttributes": 506,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -1311,6 +1312,10 @@
         "Tablet": false,
         "Mobile": false
       }
+    },
+    "aboveTheFold": {
+      "type": "boolean",
+      "default": false
     },
     "noProductsMessage": {
       "type": "string",

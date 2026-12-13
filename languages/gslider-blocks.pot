@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T15:54:25+00:00\n"
+"POT-Creation-Date: 2026-12-13T15:58:11+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -100,7 +100,7 @@ msgid "News Ticker"
 msgstr ""
 
 #: includes/Admin/DashboardController.php:544
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:132
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:159
 #: admin/src/tabs/BlocksTab.js:93
 #: src/blocks/product-carousel/edit.js:222
 msgid "Product Carousel"
@@ -387,35 +387,35 @@ msgstr ""
 msgid "Top rated"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:157
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:163
 #: src/blocks/product-carousel/components/ProductCard.js:370
 msgid "Out of stock"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:247
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:253
 #: src/blocks/product-carousel/components/ProductCard.js:121
 msgid "Sale!"
 msgstr ""
 
 #. translators: %d: discount in percent.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:259
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:265
 #: src/blocks/product-carousel/components/ProductCard.js:136
 msgid "Up to -%d%%"
 msgstr ""
 
 #. translators: %d: discount in percent.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:261
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:267
 #: src/blocks/product-carousel/components/ProductCard.js:138
 msgid "-%d%%"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:342
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:348
 #: src/blocks/product-carousel/components/ProductCard.js:175
 msgid "Not yet rated"
 msgstr ""
 
 #. translators: %s: number of customer reviews.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:355
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:361
 #: src/blocks/product-carousel/components/ProductCard.js:188
 msgid "%s customer review"
 msgid_plural "%s customer reviews"
@@ -423,24 +423,24 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of items sold, 2: number of items left.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:390
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:396
 msgid "%1$s sold, %2$s left"
 msgstr ""
 
 #. translators: 1: button text, 2: product name.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:431
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:437
 msgid "%1$s: &ldquo;%2$s&rdquo;"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:301
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:328
 msgid "Left Arrow"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:302
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:329
 msgid "Right Arrow"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:333
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:360
 msgid "Product thumbnails"
 msgstr ""
 
@@ -3437,11 +3437,12 @@ msgid "Meta Separator"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/PerformanceSeoPanel.js:22
+#: src/blocks/product-carousel/inspector/SeoPanel.js:17
 msgid "Performance & SEO"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/PerformanceSeoPanel.js:38
-#: src/blocks/product-carousel/inspector/SeoPanel.js:24
+#: src/blocks/product-carousel/inspector/SeoPanel.js:34
 msgid "Output ItemList Structured Data (JSON-LD)"
 msgstr ""
 
@@ -3933,7 +3934,7 @@ msgid "One story at a time across the full width, with the headline over the pho
 msgstr ""
 
 #: src/blocks/post-carousel/presets/presetClassicCard.js:211
-#: src/blocks/product-carousel/presets/presetClassicCard.js:164
+#: src/blocks/product-carousel/presets/presetClassicCard.js:202
 msgid "Classic Card"
 msgstr ""
 
@@ -4385,11 +4386,15 @@ msgstr ""
 msgid "Star Size (px)"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/SeoPanel.js:17
-msgid "SEO"
+#: src/blocks/product-carousel/inspector/SeoPanel.js:24
+msgid "Above the Fold"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/SeoPanel.js:28
+#: src/blocks/product-carousel/inspector/SeoPanel.js:25
+msgid "Turn on when the carousel is in the first screen of the page: the images of its first view load at once. Otherwise they load as they come into view."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/SeoPanel.js:38
 msgid "Lists the URLs of the products in the carousel for search engines. Product details stay on the product pages, where WooCommerce prints them."
 msgstr ""
 
@@ -4527,8 +4532,16 @@ msgstr ""
 msgid "Dim Out of Stock Images"
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetClassicCard.js:165
+#: src/blocks/product-carousel/presets/presetClassicCard.js:203
 msgid "A white card with a soft border: the image with the sale badge on it, then the name, the price, the stars and the add to cart button."
+msgstr ""
+
+#: src/blocks/product-carousel/presets/presetMinimal.js:189
+msgid "Minimal"
+msgstr ""
+
+#: src/blocks/product-carousel/presets/presetMinimal.js:190
+msgid "Only the image, the name and the price, on the page itself: no card, badge, stars or button. The name links to the product."
 msgstr ""
 
 #: src/blocks/testimonial/edit.js:1113

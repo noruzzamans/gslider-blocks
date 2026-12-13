@@ -37,6 +37,14 @@ const carouselLayoutAttributes = {
 			Mobile: false,
 		},
 	},
+	/**
+	 * The block is in the first screen of the page: the images of its first
+	 * view load at once with a high priority. Off: they load lazily.
+	 */
+	aboveTheFold: {
+		type: 'boolean',
+		default: false,
+	},
 	/** Printed when no product matches. Empty: nothing prints. */
 	noProductsMessage: {
 		type: 'string',

@@ -18,6 +18,7 @@ import {
 	buildCardStyles,
 	buildCardDeviceStyles,
 } from './styling/buildCardStyles';
+import buildStartStyles from './styling/buildStartStyles';
 
 /** Class of the block wrapper, as ProductCarouselRenderer prints it. */
 const WRAPPER_CLASS = 'gslider-product-carousel-wrapper';
@@ -123,6 +124,7 @@ const generateProductCarouselStyle = ( attributes ) => {
         }
         ${ buildCardStyles( attributes, wrapper ) }
         ${ deviceRules( attributes, 'Desktop', wrapper ) }
+        ${ buildStartStyles( attributes, 'Desktop', wrapper ) }
         ${ buildCardDeviceStyles( attributes, 'Desktop', wrapper ) }
         ${ buildNavigationStyles( attributes, 'Desktop', WRAPPER_CLASS ) }
         ${ buildPaginationStyles( attributes, 'Desktop', WRAPPER_CLASS ) }
@@ -130,6 +132,10 @@ const generateProductCarouselStyle = ( attributes ) => {
 			.map(
 				( [ device, maxWidth ] ) =>
 					`@media only screen and (max-width: ${ maxWidth }) { ${ deviceRules(
+						attributes,
+						device,
+						wrapper
+					) } ${ buildStartStyles(
 						attributes,
 						device,
 						wrapper
