@@ -9,6 +9,7 @@ import { Button } from '@wordpress/components';
  * Internal dependencies
  */
 import { useProductQuery } from '@Utils/hooks/useProductQuery';
+import { useProductTaxonomies } from '@Utils/hooks/useProductTaxonomies';
 import {
 	getProductQueryArgs,
 	parseProductQueryOptions,
@@ -64,6 +65,22 @@ const emptyMessage = ( source, nothingChosen ) => {
 				title: __( 'No product tag chosen', 'gslider-blocks' ),
 				description: __(
 					'Choose at least one product tag, or show other products.',
+					'gslider-blocks'
+				),
+			};
+		case 'brand':
+			return {
+				title: __( 'No brand chosen', 'gslider-blocks' ),
+				description: __(
+					'Choose at least one brand, or show other products.',
+					'gslider-blocks'
+				),
+			};
+		case 'taxonomy':
+			return {
+				title: __( 'No term chosen', 'gslider-blocks' ),
+				description: __(
+					'Choose a taxonomy and at least one of its terms, or show other products.',
 					'gslider-blocks'
 				),
 			};
@@ -246,9 +263,13 @@ export const cardParts = ( attributes ) => ( {
  * @return {Element} Preview.
  */
 const ProductPreview = ( { attributes, setAttributes, currentProductId } ) => {
+	const productTaxonomies = useProductTaxonomies();
+	// Brands and another taxonomy count once the store's taxonomies are known.
+	const taxonomies = productTaxonomies.isResolved ? productTaxonomies : null;
 	const { products, isLoading, error } = useProductQuery(
 		attributes,
-		currentProductId
+		currentProductId,
+		taxonomies
 	);
 	const badgeSettings = parseBadges( attributes );
 	const badgeData = useBadgeData( badgeSettings, products );
@@ -296,7 +317,8 @@ const ProductPreview = ( { attributes, setAttributes, currentProductId } ) => {
 	} else if ( ! products.length ) {
 		const message = emptyMessage(
 			source,
-			getProductQueryArgs( attributes, currentProductId ) === null
+			getProductQueryArgs( attributes, currentProductId, taxonomies ) ===
+				null
 		);
 		announcement = message.title;
 		content = (

@@ -1355,14 +1355,39 @@ if ( ! function_exists( 'wc_get_attribute_taxonomy_names' ) ) {
 
 if ( ! function_exists( 'taxonomy_exists' ) ) {
 	/**
-	 * Stub for taxonomy_exists(): no attribute taxonomies in the tests.
+	 * Stub for taxonomy_exists(): only the product taxonomies a test registers
+	 * in `$GLOBALS['gslider_wc_stub_product_taxonomies']`; no attribute taxonomies.
 	 *
 	 * @param string $taxonomy Taxonomy.
 	 * @return bool
 	 */
 	function taxonomy_exists( $taxonomy ) {
-		unset( $taxonomy );
-		return false;
+		return isset( $GLOBALS['gslider_wc_stub_product_taxonomies'][ $taxonomy ] );
+	}
+}
+
+if ( ! function_exists( 'get_object_taxonomies' ) ) {
+	/**
+	 * Stub for get_object_taxonomies(): the product taxonomies a test registers
+	 * in `$GLOBALS['gslider_wc_stub_product_taxonomies']`, name => whether public.
+	 *
+	 * @param string $object_type Object type.
+	 * @param string $output      names or objects.
+	 * @return array
+	 */
+	function get_object_taxonomies( $object_type, $output = 'names' ) {
+		$taxonomies = 'product' === $object_type ? ( $GLOBALS['gslider_wc_stub_product_taxonomies'] ?? [] ) : [];
+		if ( 'objects' !== $output ) {
+			return array_keys( $taxonomies );
+		}
+		$objects = [];
+		foreach ( $taxonomies as $name => $public ) {
+			$objects[ $name ] = (object) [
+				'name'   => $name,
+				'public' => (bool) $public,
+			];
+		}
+		return $objects;
 	}
 }
 

@@ -339,4 +339,62 @@ describe( 'getProductQueryArgs', () => {
 			getProductQueryArgs( { productAttribute: 'pa_color' } )
 		).not.toHaveProperty( 'attributes' );
 	} );
+
+	it( 'shows or narrows by brands and another taxonomy', () => {
+		expect(
+			getProductQueryArgs( {
+				productSource: 'brand',
+				productBrands: [ 89, '94', 89 ],
+			} )
+		).toEqual( {
+			catalog_visibility: 'catalog',
+			per_page: 6,
+			orderby: 'date',
+			order: 'desc',
+			brand: '89,94',
+			brand_operator: 'in',
+		} );
+		expect( getProductQueryArgs( { productSource: 'brand' } ) ).toBe(
+			null
+		);
+		expect(
+			getProductQueryArgs( {
+				productSource: 'taxonomy',
+				productTaxonomy: 'collection',
+			} )
+		).toBe( null );
+		expect(
+			getProductQueryArgs( {
+				productSource: 'on_sale',
+				productTaxonomy: 'collection',
+				productTaxonomyTerms: [ 7, 8 ],
+			} )
+		).toEqual(
+			expect.objectContaining( {
+				on_sale: true,
+				_unstable_tax_collection: '7,8',
+				_unstable_tax_collection_operator: 'in',
+			} )
+		);
+	} );
+
+	it( 'drops brands and taxonomies the store does not have', () => {
+		const attributes = {
+			productBrands: [ 89 ],
+			productTaxonomy: 'internal_flag',
+			productTaxonomyTerms: [ 3 ],
+		};
+		const args = getProductQueryArgs( attributes, 0, {
+			hasBrands: false,
+			others: [ { slug: 'collection', name: 'Collection' } ],
+		} );
+		expect( args ).not.toHaveProperty( 'brand' );
+		expect( args ).not.toHaveProperty( '_unstable_tax_internal_flag' );
+		expect(
+			getProductQueryArgs( { ...attributes, productSource: 'brand' }, 0, {
+				hasBrands: false,
+				others: [],
+			} )
+		).toBe( null );
+	} );
 } );
