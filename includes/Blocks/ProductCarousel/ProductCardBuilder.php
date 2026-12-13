@@ -69,6 +69,8 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          * - `show_rating`: whether the star rating prints, default true.
          * - `show_review_count`: whether the review count follows the stars, default false.
          * - `show_empty_rating`: whether a product without reviews shows empty stars, default false.
+         * - `show_stock`, `show_stock_bar`: whether WooCommerce's stock text and a
+         *   sold / available bar print, default false.
          * - `image_size`: image size, default `woocommerce_thumbnail`.
          * - `lazy_load`: whether the image loads lazily, default true.
          * - `fetch_priority`: `high` to ask the browser for the image first;
@@ -180,6 +182,10 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             if ( '' !== $price ) {
                 $html .= '            <div class="gslider-product-carousel-price"><span class="price">' . $price . '</span></div>' . "\n"; // Filtered WooCommerce price HTML.
             }
+            $stock = self::render_stock( $product, $context );
+            if ( '' !== $stock ) {
+                $html .= '            <div class="gslider-product-carousel-stock">' . $stock . '</div>' . "\n"; // WooCommerce's filtered stock HTML and an escaped bar.
+            }
             $button = self::shows( $context, 'show_button' ) ? self::render_button( $product, (string) ( $context['button_text'] ?? '' ) ) : '';
             if ( '' !== $button ) {
                 $html .= '            <div class="gslider-product-carousel-actions">' . $button . '</div>' . "\n"; // WooCommerce's filtered loop button.
@@ -235,6 +241,42 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             }
 
             return $stars;
+        }
+
+        /**
+         * WooCommerce's stock text, and a bar of sold versus available stock.
+         *
+         * The text is `wc_get_stock_html()`, so it reads as on the product
+         * page ("3 in stock", "Out of stock", "Available on backorder") and
+         * follows the store's stock display format and WooCommerce's filters.
+         * WooCommerce prints no text for an in-stock product that does not
+         * track stock. The bar only prints for products that track stock and
+         * have a quantity; its text alternative says how many were sold and
+         * how many are left.
+         *
+         * @since 1.2.4
+         *
+         * @param \WC_Product $product Product.
+         * @param array       $context Rendering context.
+         * @return string Stock HTML, or an empty string.
+         */
+        private static function render_stock( \WC_Product $product, array $context ): string {
+            $html = '';
+
+            if ( ! empty( $context['show_stock'] ) && function_exists( 'wc_get_stock_html' ) ) {
+                $html .= (string) wc_get_stock_html( $product );
+            }
+
+            $quantity = $product->managing_stock() ? (int) $product->get_stock_quantity() : 0;
+            if ( ! empty( $context['show_stock_bar'] ) && $quantity > 0 ) {
+                $sold  = max( 0, (int) $product->get_total_sales() );
+                $share = round( $sold / ( $sold + $quantity ) * 100, 1 );
+                /* translators: 1: number of items sold, 2: number of items left. */
+                $label = sprintf( __( '%1$s sold, %2$s left', 'gslider-blocks' ), number_format_i18n( $sold ), number_format_i18n( $quantity ) );
+                $html .= '<div class="gslider-product-carousel-stock-bar" role="img" aria-label="' . esc_attr( $label ) . '"><span class="gslider-product-carousel-stock-bar-fill" style="width:' . esc_attr( (string) $share ) . '%"></span></div>';
+            }
+
+            return $html;
         }
 
         /**

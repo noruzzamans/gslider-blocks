@@ -206,6 +206,8 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $context['show_rating']       = ! isset( $attributes['showProductRating'] ) || ! is_array( $attributes['showProductRating'] ) || AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showProductRating'] );
             $context['show_review_count'] = ! empty( $attributes['showReviewCount'] );
             $context['show_empty_rating'] = ! empty( $attributes['showEmptyRating'] );
+            $context['show_stock']        = isset( $attributes['showStockLabel'] ) && is_array( $attributes['showStockLabel'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showStockLabel'] );
+            $context['show_stock_bar']    = isset( $attributes['showStockBar'] ) && is_array( $attributes['showStockBar'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showStockBar'] );
             return $context;
         }
 

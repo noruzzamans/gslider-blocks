@@ -164,6 +164,55 @@ const ProductRating = ( { product, showReviewCount, showEmptyRating } ) => {
 };
 
 /**
+ * The stock text and bar the PHP card prints. The text is the Store API's
+ * `stock_availability`, the same text wc_get_stock_html() prints. The
+ * Store API has no stock or sales count, so the editor bar is a sample
+ * (half full) for in-stock products that show a stock text, which with
+ * WooCommerce's default stock format are the products that track stock;
+ * the page shows the real bar.
+ *
+ * @param {Object}  props           Component props.
+ * @param {Object}  props.product   Store API product.
+ * @param {boolean} props.showLabel Whether the stock text shows.
+ * @param {boolean} props.showBar   Whether the stock bar shows.
+ * @return {Element|null} Stock.
+ */
+const ProductStock = ( { product, showLabel, showBar } ) => {
+	const availability = product.stock_availability || {};
+	const label = showLabel && availability.text ? availability.text : '';
+	const bar =
+		showBar && availability.class === 'in-stock' && !! availability.text;
+	if ( ! label && ! bar ) {
+		return null;
+	}
+
+	return (
+		<div className="gslider-product-carousel-stock">
+			{ label && (
+				<p className={ `stock ${ availability.class || '' }`.trim() }>
+					{ decodeEntities( label ) }
+				</p>
+			) }
+			{ bar && (
+				<div
+					className="gslider-product-carousel-stock-bar is-sample"
+					role="img"
+					aria-label={ __(
+						'Stock bar: the page shows how many were sold and how many are left.',
+						'gslider-blocks'
+					) }
+				>
+					<span
+						className="gslider-product-carousel-stock-bar-fill"
+						style={ { width: '50%' } }
+					/>
+				</div>
+			) }
+		</div>
+	);
+};
+
+/**
  * The add to cart button WooCommerce prints in the shop loop
  * (`woocommerce_template_loop_add_to_cart()`), from the Store API's
  * `add_to_cart` text and description. A custom text replaces the visible
@@ -228,6 +277,8 @@ const AddToCartButton = ( { product, buttonText } ) => {
  * @param {boolean} props.showRating      Whether the star rating shows.
  * @param {boolean} props.showReviewCount Whether the review count shows.
  * @param {boolean} props.showEmptyRating Whether unrated products show empty stars.
+ * @param {boolean} props.showStock       Whether the stock text shows.
+ * @param {boolean} props.showStockBar    Whether the stock bar shows.
  * @param {boolean} props.lazyLoad        Whether the image loads lazily.
  * @param {string}  props.slideClass      Class of the outer element.
  * @return {Element} Slide.
@@ -244,6 +295,8 @@ const ProductCard = ( {
 	showRating = true,
 	showReviewCount = false,
 	showEmptyRating = false,
+	showStock = false,
+	showStockBar = false,
 	lazyLoad = true,
 	slideClass = 'swiper-slide',
 } ) => {
@@ -310,6 +363,11 @@ const ProductCard = ( {
 							/>
 						</div>
 					) : null }
+					<ProductStock
+						product={ product }
+						showLabel={ showStock }
+						showBar={ showStockBar }
+					/>
 					{ showButton && (
 						<AddToCartButton
 							product={ product }

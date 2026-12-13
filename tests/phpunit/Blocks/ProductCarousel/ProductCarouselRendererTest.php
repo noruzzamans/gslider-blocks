@@ -522,6 +522,8 @@ class ProductCarouselRendererTest {
 				'show_rating'       => true,
 				'show_review_count' => false,
 				'show_empty_rating' => false,
+				'show_stock'        => false,
+				'show_stock_bar'    => false,
 			),
 			ProductCarouselRenderer::build_card_context( array() ),
 			'Missing toggles mean every card part prints'

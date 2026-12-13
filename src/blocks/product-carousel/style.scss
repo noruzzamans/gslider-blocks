@@ -125,6 +125,27 @@ $pagination: ".swiper-pagination-product-carousel";
 		}
 	}
 
+	.gslider-product-carousel-stock {
+		margin: 6px 0 0;
+
+		.stock {
+			margin: 0 0 4px;
+		}
+	}
+
+	.gslider-product-carousel-stock-bar {
+		height: 6px;
+		overflow: hidden;
+		border-radius: 3px;
+		background-color: #dcdcde;
+	}
+
+	.gslider-product-carousel-stock-bar-fill {
+		display: block;
+		height: 100%;
+		background-color: #b32d2e;
+	}
+
 	.gslider-product-carousel-review-count {
 		margin-inline-start: 6px;
 		font-size: 0.875em;

@@ -19,6 +19,8 @@ const TOGGLED_PARTS = [
 	[ 'showSaleBadge', '.gslider-product-carousel-image .onsale' ],
 	[ 'showAddToCart', '.gslider-product-carousel-actions' ],
 	[ 'showProductRating', '.gslider-product-carousel-rating' ],
+	[ 'showStockLabel', '.gslider-product-carousel-stock .stock' ],
+	[ 'showStockBar', '.gslider-product-carousel-stock-bar' ],
 ];
 
 /**
@@ -138,6 +140,18 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 			].join( ' ' )
 		),
 		rule(
+			`${ wrapper } .gslider-product-carousel-stock .stock`,
+			declare( 'color', attributes.productStockColor )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-stock-bar`,
+			declare( 'background-color', attributes.stockBarTrackColor )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-stock-bar-fill`,
+			declare( 'background-color', attributes.stockBarColor )
+		),
+		rule(
 			`${ wrapper } .gslider-product-carousel-rating .star-rating span::before`,
 			declare( 'color', attributes.ratingStarColor )
 		),
@@ -220,6 +234,16 @@ export const buildCardDeviceStyles = ( attributes, device, wrapper ) =>
 			`${ wrapper } .gslider-product-carousel-rating .star-rating`,
 			attributes.ratingStarSize?.[ device ]
 				? `font-size: ${ attributes.ratingStarSize[ device ] }px;`
+				: ''
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-stock .stock`,
+			buildTypographyCss( attributes, 'productStock', device )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-stock-bar`,
+			attributes.stockBarHeight?.[ device ]
+				? `height: ${ attributes.stockBarHeight[ device ] }px;`
 				: ''
 		),
 		rule(
