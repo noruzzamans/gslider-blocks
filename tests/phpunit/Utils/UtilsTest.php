@@ -70,11 +70,7 @@ class UtilsTest {
 	 * @return void
 	 */
 	public function assert_true( bool $condition, string $message ): void {
-		if ( ! $condition ) {
-			fwrite( STDERR, "FAIL: {$message}\n" );
-			exit( 1 );
-		}
-		echo "PASS: {$message}\n";
+		$this->assert_same( true, $condition, $message );
 	}
 
 	/**
