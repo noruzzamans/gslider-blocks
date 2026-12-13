@@ -69,9 +69,11 @@ $wrapper: ".gslider-product-carousel-wrapper";
 		margin-top: auto;
 		padding-top: 12px;
 
+		/* A dark ring with a white gap shows on light and dark backgrounds alike. */
 		.button:focus-visible {
-			outline: 2px solid currentcolor;
+			outline: 2px solid #1e1e1e;
 			outline-offset: 2px;
+			box-shadow: 0 0 0 2px #fff;
 		}
 	}
 
