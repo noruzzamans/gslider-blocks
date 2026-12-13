@@ -269,7 +269,7 @@ const presetResponsiveGrid = {
 	value: 'responsive-grid',
 	label: __( 'Responsive Grid', 'gslider-blocks' ),
 	description: __(
-		'All posts in a card grid on desktop that turns into a swipeable carousel on tablets and phones.',
+		'Your latest posts in a card grid on desktop that turns into a swipeable carousel on tablets and phones.',
 		'gslider-blocks'
 	),
 	preview: <ResponsiveGridPreview />,

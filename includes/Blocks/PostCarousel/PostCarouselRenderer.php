@@ -48,6 +48,16 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
         private const ALLOWED_LAYOUT_MODES = array( 'classic', 'overlay', 'horizontal', 'hero', 'minimal', 'newsroom', 'timeline', 'grid' );
 
         /**
+         * Above this many slides the bullets switch to dynamic bullets, so a
+         * long carousel shows a short row of dots instead of one per slide.
+         *
+         * @since 1.2.3
+         *
+         * @var int
+         */
+        private const MANY_SLIDES = 8;
+
+        /**
          * Overlay Grid page shapes and the posts each page holds: one large tile
          * with four, three or two small ones, or two large tiles.
          *
@@ -155,6 +165,12 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                 wp_reset_postdata();
                 return '';
             }
+
+            // Grid slides are pages of several posts.
+            $post_total             = count( $posts_query->posts );
+            $context['slide_count'] = 'grid' === $context['post_layout_mode']
+                ? (int) ceil( $post_total / self::GRID_PAGE_SIZES[ $context['grid_page_shape'] ] )
+                : $post_total;
 
             $swiper_settings    = self::build_swiper_settings( $attributes, $context );
             $wrapper_attributes = self::build_wrapper_attributes( $context, $swiper_settings );
@@ -693,7 +709,9 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
             $keyboard_navigation     = ! empty( $attributes['keyboardNavigation'] );
             $pagination_type         = isset( $attributes['paginationType'] ) ? sanitize_text_field( (string) $attributes['paginationType'] ) : 'bullets';
             // Dynamic bullets follow the slide direction; a vertical carousel keeps its bullets in a row.
-            $dynamic_bullets         = ! empty( $attributes['dynamicBullets'] ) && 'vertical' !== ( $context['carousel_direction'] ?? 'horizontal' );
+            // A long carousel gets them even when the setting is off: one dot per slide would wrap.
+            $dynamic_bullets         = ( ! empty( $attributes['dynamicBullets'] ) || ( $context['slide_count'] ?? 0 ) > self::MANY_SLIDES )
+                && 'vertical' !== ( $context['carousel_direction'] ?? 'horizontal' );
 
             $nav_enabled_data        = $context['navigation_enabled_data'];
             $pagination_enabled_data = $context['pagination_enabled_data'];

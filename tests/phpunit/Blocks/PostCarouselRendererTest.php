@@ -2761,6 +2761,39 @@ class PostCarouselRendererTest {
 		$settings = $read_settings( PostCarouselRenderer::render( array( 'dynamicBullets' => true ) ) );
 		$this->assert_true( true === ( $settings['pagination']['dynamicBullets'] ?? null ), 'A horizontal carousel keeps dynamic bullets' );
 
+		// A long carousel gets dynamic bullets even with the setting off.
+		$seed_posts = static function ( int $total ): void {
+			$posts = array();
+			for ( $i = 0; $i < $total; $i++ ) {
+				$post               = new WP_Post();
+				$post->ID           = 600 + $i;
+				$post->post_author  = 7;
+				$post->post_title   = 'Long carousel post ' . $i;
+				$post->post_content = 'Body text of a post in a long carousel.';
+				$posts[]            = $post;
+			}
+			$GLOBALS['gslider_test_render_posts'] = $posts;
+		};
+		$per_page = static function ( int $count ): array {
+			return array( 'postsPerPage' => array( 'Desktop' => $count, 'Tablet' => $count, 'Mobile' => $count ) );
+		};
+		$this->reset_state();
+		$seed_posts( 8 );
+		$settings = $read_settings( PostCarouselRenderer::render( $per_page( 8 ) ) );
+		$this->assert_true( false === ( $settings['pagination']['dynamicBullets'] ?? null ), 'Eight slides keep one bullet each' );
+		$this->reset_state();
+		$seed_posts( 9 );
+		$settings = $read_settings( PostCarouselRenderer::render( $per_page( 9 ) ) );
+		$this->assert_true( true === ( $settings['pagination']['dynamicBullets'] ?? null ), 'Nine slides switch to dynamic bullets' );
+		$this->reset_state();
+		$seed_posts( 9 );
+		$settings = $read_settings( PostCarouselRenderer::render( $vertical + $per_page( 9 ) ) );
+		$this->assert_true( false === ( $settings['pagination']['dynamicBullets'] ?? null ), 'A long vertical carousel keeps its bullets in a row' );
+		$this->reset_state();
+		$seed_posts( 10 );
+		$settings = $read_settings( PostCarouselRenderer::render( array( 'postLayoutMode' => 'grid' ) + $per_page( 10 ) ) );
+		$this->assert_true( false === ( $settings['pagination']['dynamicBullets'] ?? null ), 'An Overlay Grid counts its pages, not its posts' );
+
 		$this->reset_state();
 		$html     = PostCarouselRenderer::render( array() );
 		$settings = $read_settings( $html );

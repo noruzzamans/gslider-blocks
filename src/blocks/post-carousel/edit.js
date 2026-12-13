@@ -72,6 +72,12 @@ import {
 } from '@Utils/animation-utils';
 
 /**
+ * Above this many slides the bullets switch to dynamic bullets; mirrors
+ * PostCarouselRenderer::MANY_SLIDES.
+ */
+const MANY_SLIDES = 8;
+
+/**
  * Render the content of one custom navigation arrow.
  *
  * Mirrors NavigationBuilder::render_arrow_button(): each arrow resolves its
@@ -777,10 +783,19 @@ export default function Edit( {
 									? paginationOutsideRef.current
 									: paginationInsideRef.current,
 							type: paginationType,
+							// A long carousel gets dynamic bullets even with the setting off.
 							dynamicBullets:
 								paginationType === 'bullets' &&
 								activeCarouselDirection !== 'vertical'
-									? dynamicBullets
+									? Boolean( dynamicBullets ) ||
+									  ( isGridLayout
+											? Math.ceil(
+													( posts?.length || 0 ) /
+														gridPageSize(
+															gridPageShape
+														)
+											  )
+											: posts?.length || 0 ) > MANY_SLIDES
 									: false,
 							// The progress bar of a vertical carousel stays horizontal.
 							progressbarOpposite:
