@@ -153,6 +153,11 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             }
 
             $settings = SwiperSettingsBuilder::build( self::swiper_attributes( $attributes ), $context, self::PAGINATION_CLASS );
+            // Swiper's accessibility module renames the arrows when it starts: give it the same names.
+            $settings['a11y'] = array(
+                'prevSlideMessage' => self::arrow_labels()['prev'],
+                'nextSlideMessage' => self::arrow_labels()['next'],
+            );
             $layout   = array_merge( false !== ( $attributes['equalHeight'] ?? true ) ? array( 'has-equal-height' ) : array(), ! empty( $attributes['wholeCardLink'] ) ? array( 'has-card-link' ) : array(), 'theme' === ( $attributes['cardSource'] ?? '' ) ? array( 'is-theme-card' ) : array(), self::badge_classes( $attributes ), self::image_classes( $attributes ), self::visibility_classes( $attributes ) );
             $wrapper  = WrapperBuilder::build( $context, $settings, self::WRAPPER_CLASS, array( 'woocommerce', 'is-preset-' . $context['preset_style'] ), $layout );
 
@@ -164,7 +169,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $pagination_outside = $is_marquee ? '' : NavigationBuilder::render_pagination( 'outside', $context['block_id'], $context['any_pagination_enabled'], $context['pagination_position_type'], self::PAGINATION_CLASS );
 
             $html  = '<div ' . $wrapper . '>' . "\n";
-            $html .= '    <div class="swiper" role="region" aria-label="' . esc_attr__( 'Product Carousel', 'gslider-blocks' ) . '">' . "\n";
+            $html .= '    <div class="swiper" role="region" aria-label="' . esc_attr( self::region_label( $attributes ) ) . '">' . "\n";
             if ( $context['show_play_pause'] ) {
                 $html .= '        ' . NavigationBuilder::render_play_pause() . "\n";
             }
@@ -252,6 +257,75 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
         private static function desktop_number( $raw, int $fallback ): int {
             $value = is_array( $raw ) ? ( $raw['Desktop'] ?? null ) : $raw;
             return is_numeric( $value ) ? min( 10, max( 1, (int) $value ) ) : $fallback;
+        }
+
+        /**
+         * The carousel region's name for screen readers: the block's own label,
+         * or what the chosen source shows ("On sale products"). It never
+         * says "carousel": the region role already tells what it is.
+         *
+         * @since 1.2.4
+         *
+         * @param array $attributes Block attributes.
+         * @return string Plain text.
+         */
+        public static function region_label( array $attributes ): string {
+            $custom = isset( $attributes['carouselLabel'] ) && is_string( $attributes['carouselLabel'] ) ? trim( wp_strip_all_tags( $attributes['carouselLabel'] ) ) : '';
+            if ( '' !== $custom ) {
+                return $custom;
+            }
+            $source = isset( $attributes['productSource'] ) ? sanitize_key( (string) $attributes['productSource'] ) : 'latest';
+            $labels = array(
+                'latest'       => __( 'Latest products', 'gslider-blocks' ),
+                'featured'     => __( 'Featured products', 'gslider-blocks' ),
+                'on_sale'      => __( 'On sale products', 'gslider-blocks' ),
+                'best_selling' => __( 'Best-selling products', 'gslider-blocks' ),
+                'top_rated'    => __( 'Top rated products', 'gslider-blocks' ),
+                'related'      => __( 'Related products', 'gslider-blocks' ),
+                'upsells'      => __( 'You may also like', 'gslider-blocks' ),
+                'cross_sells'  => __( 'You may be interested in', 'gslider-blocks' ),
+                'picked'       => __( 'Selected products', 'gslider-blocks' ),
+            );
+            return $labels[ $source ] ?? __( 'Products', 'gslider-blocks' );
+        }
+
+        /**
+         * Arrow names by what they move, for the markup and for Swiper's
+         * accessibility messages.
+         *
+         * @since 1.2.4
+         *
+         * @return array{prev: string, next: string}
+         */
+        public static function arrow_labels(): array {
+            return array(
+                'prev' => __( 'Previous products', 'gslider-blocks' ),
+                'next' => __( 'Next products', 'gslider-blocks' ),
+            );
+        }
+
+        /**
+         * A way to move that is not a drag is never taken away by the screen
+         * width alone (WCAG 2.5.7): on a device where both the arrows and the
+         * pagination are off while another device has one of them, the
+         * pagination stays. Turned off on every device, they stay off.
+         *
+         * @since 1.2.4
+         *
+         * @param array $show_navigation Arrows per device.
+         * @param array $show_pagination Pagination per device.
+         * @return array Pagination per device.
+         */
+        public static function keep_a_way_to_move( array $show_navigation, array $show_pagination ): array {
+            if ( ! AttributeSanitizer::is_any_breakpoint_enabled( $show_navigation ) && ! AttributeSanitizer::is_any_breakpoint_enabled( $show_pagination ) ) {
+                return $show_pagination;
+            }
+            foreach ( array( 'Desktop', 'Tablet', 'Mobile' ) as $device ) {
+                if ( empty( $show_navigation[ $device ] ) && empty( $show_pagination[ $device ] ) ) {
+                    $show_pagination[ $device ] = true;
+                }
+            }
+            return $show_pagination;
         }
 
         /**
@@ -442,6 +516,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
                 'Tablet'  => true,
                 'Mobile'  => true,
             );
+            $show_pagination = self::keep_a_way_to_move( $show_navigation, $show_pagination );
             $any_navigation  = AttributeSanitizer::is_any_breakpoint_enabled( $show_navigation );
             $raw_mode        = isset( $attributes['carouselMode'] ) ? sanitize_key( (string) $attributes['carouselMode'] ) : 'carousel';
             $carousel_mode   = in_array( $raw_mode, array( 'carousel', 'marquee', 'mobile-only' ), true ) ? $raw_mode : 'carousel';
@@ -486,6 +561,8 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
                     'position_type'    => isset( $attributes['navigationArrowPositionType'] ) ? sanitize_html_class( (string) $attributes['navigationArrowPositionType'] ) : 'outside',
                     'arrow_position'   => isset( $attributes['navigationArrowPosition'] ) ? sanitize_html_class( (string) $attributes['navigationArrowPosition'] ) : 'center',
                     'visibility'       => 'hover' === ( $attributes['navigationArrowVisibility'] ?? '' ) ? 'hover' : 'always',
+                    'prev_label'       => self::arrow_labels()['prev'],
+                    'next_label'       => self::arrow_labels()['next'],
                     'use_custom_icons' => ! empty( $attributes['navigationArrowsIconSwitcher'] ),
                     'left'             => self::arrow_config( $attributes, 'Left', __( 'Left Arrow', 'gslider-blocks' ) ),
                     'right'            => self::arrow_config( $attributes, 'Right', __( 'Right Arrow', 'gslider-blocks' ) ),

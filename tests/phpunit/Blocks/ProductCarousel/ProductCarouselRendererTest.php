@@ -338,7 +338,8 @@ class ProductCarouselRendererTest {
 		$this->assert_contains( 'is-preset-minimal', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'presetStyle' => 'minimal' ) ) ), 'The preset slug is printed on the wrapper' );
 		$this->assert_contains( 'is-preset-x-y ', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'presetStyle' => 'x"-y' ) ) ) . ' ', 'An unsafe preset slug is sanitized' );
 		$this->assert_contains( 'is-preset-classic-card', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'presetStyle' => '"<>' ) ) ), 'A slug with nothing usable falls back to the default preset' );
-		$this->assert_contains( '<div class="swiper" role="region" aria-label="Product Carousel">', $html, 'The slider is a labelled region' );
+		$this->assert_contains( '<div class="swiper" role="region" aria-label="Latest products">', $html, 'The slider is a region named by its source' );
+		$this->assert_not_contains( 'aria-label="Product Carousel"', $html, 'The region name does not say "carousel"' );
 		$this->assert_same( 4, substr_count( $html, '<div class="swiper-slide">' ), 'Every product is a slide' );
 		$this->assert_contains( 'Product 4', $html, 'The product cards are printed' );
 		$this->assert_same( 'slide', $settings['effect'] ?? null, 'The carousel slides' );
@@ -645,6 +646,28 @@ class ProductCarouselRendererTest {
 		$this->assert_not_contains( 'is-theme-card', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'cardSource' => 'other' ) ) ), 'An unknown card value keeps the GSlider card' );
 		$this->assert_contains( 'has-arrows-on-hover', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'navigationArrowVisibility' => 'hover' ) ) ), 'Arrows on hover are a wrapper class' );
 		$this->assert_not_contains( 'has-arrows-on-hover', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'navigationArrowVisibility' => 'sometimes' ) ) ), 'An unknown visibility keeps the arrows always visible' );
+
+		// Accessibility (#1116): the region name, the arrow names and no title on image links.
+		$this->assert_same( 'On sale products', ProductCarouselRenderer::region_label( array( 'productSource' => 'on_sale' ) ), 'The region is named by the source' );
+		$this->assert_same( 'Products', ProductCarouselRenderer::region_label( array( 'productSource' => 'category' ) ), 'Other sources get a plain name' );
+		$this->assert_same( 'Winter picks', ProductCarouselRenderer::region_label( array( 'carouselLabel' => ' <b>Winter</b> picks ' ) ), 'A custom name is plain text' );
+		$this->assert_same( 'Latest products', ProductCarouselRenderer::region_label( array( 'carouselLabel' => '   ' ) ), 'A blank custom name keeps the source name' );
+		$a11y = ProductCarouselRenderer::render( array( 'productSource' => 'featured', 'carouselLabel' => 'Staff "picks"', 'navigationArrowPositionType' => 'outside' ) );
+		$this->assert_contains( 'role="region" aria-label="Staff &quot;picks&quot;"', $a11y, 'The custom name is escaped' );
+		$this->assert_contains( 'class="swiper-button-prev" role="button" tabindex="0" aria-label="Previous products"', $a11y, 'The previous arrow says what it does' );
+		$this->assert_contains( 'class="swiper-button-next" role="button" tabindex="0" aria-label="Next products"', $a11y, 'The next arrow says what it does' );
+		$this->assert_same( array( 'prevSlideMessage' => 'Previous products', 'nextSlideMessage' => 'Next products' ), $this->settings_of( $a11y )['a11y'] ?? null, 'Swiper keeps the arrow names when it starts' );
+		$this->assert_same( true, 0 === preg_match( '/<a class="gslider-product-carousel-image-link"[^>]*\stitle=/', $a11y ) && 0 === preg_match( '/<a class="gslider-product-carousel-image-link"[^>]*>(?:(?!<\/a>).)*\stitle=/s', $a11y ), 'Image links and their images have no title' );
+		$this->assert_same(
+			array( 'Desktop' => true, 'Tablet' => false, 'Mobile' => true ),
+			ProductCarouselRenderer::keep_a_way_to_move( array( 'Desktop' => true, 'Tablet' => true, 'Mobile' => false ), array( 'Desktop' => true, 'Tablet' => false, 'Mobile' => false ) ),
+			'With arrows and pagination both off on a device, the pagination stays there'
+		);
+		$this->assert_same(
+			array( 'Desktop' => false, 'Tablet' => false, 'Mobile' => false ),
+			ProductCarouselRenderer::keep_a_way_to_move( array( 'Desktop' => false, 'Tablet' => false, 'Mobile' => false ), array( 'Desktop' => false, 'Tablet' => false, 'Mobile' => false ) ),
+			'Turned off on every device, they stay off'
+		);
 
 		$this->assert_same( array(), ProductCarouselRenderer::visibility_classes( array() ), 'The block shows on every device by default' );
 		$this->assert_same( array( 'is-hidden-desktop', 'is-hidden-mobile' ), ProductCarouselRenderer::visibility_classes( array( 'hideOnDevice' => array( 'Desktop' => true, 'Tablet' => false, 'Mobile' => true ) ) ), 'Each hidden device is a wrapper class' );

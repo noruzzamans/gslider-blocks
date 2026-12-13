@@ -65,3 +65,22 @@ GET /wp-json/gslider/v1/product-quick-view/<id>
 **The page behind:** the carousel's autoplay holds while the dialog is open. Nothing locks the page's scrolling or changes its size, so nothing behind it moves.
 
 **When there is no dialog:** without JavaScript, or in a browser without native dialogs, the button stays hidden and the cards keep their links.
+
+## Accessibility
+
+Product cards carry links and buttons in every slide, so the block meets these requirements on top of the shared carousel behaviour (pause on focus, off-screen slides out of the tab order).
+
+**Names:**
+- **The region:** the slider is a `region`, named by the block's **Name for Screen Readers** (Products panel). Left empty, it is named by the source: "Latest products", "On sale products", "Related products", "You may also like" and so on. The name never says "carousel": the region role already does.
+- **The arrows:** they are named by what they do, "Previous products" and "Next products". The same names are passed to Swiper's accessibility module (`a11y.prevSlideMessage`, `a11y.nextSlideMessage`), so Swiper does not rename them when it starts.
+
+**Moving without dragging (WCAG 2.5.7):** on a device where the arrows and the pagination are both off while another device has one of them, the page keeps the pagination there. Phones then always have tappable bullets, also at 400% zoom (a 320px viewport). Turned off on every device, they stay off. The inspector says so under Show / Hide Elements.
+
+**Focus rings (WCAG 2.4.11):** the slider clips its slides 6px further above and below, and sideways by half the card gap (at least 4px while a control has keyboard focus). The ring of a link or button in the first or last card in view is therefore not cut off. The wrapper clips sideways, so slides out of view never widen the page.
+
+**Target size (WCAG 2.5.8):**
+- each pagination bullet has an invisible 24 by 24 CSS pixel tap area, with 24px between the dots' centres, so their look and colours stay;
+- the arrows are at least 24 by 24 CSS pixels;
+- the pause button is 36 by 36.
+
+**Order and markup:** the pause button comes before the slides. Product images and image links carry no `title` attribute.

@@ -28,6 +28,11 @@ const carouselLayoutAttributes = {
 		type: 'string',
 		default: 'outside',
 	},
+	/** Name of the carousel region for screen readers; empty: named by the source. */
+	carouselLabel: {
+		type: 'string',
+		default: '',
+	},
 	/** Show a quarter of the next product, per device. Off: whole cards show. */
 	peekNextProduct: {
 		type: 'object',

@@ -1188,6 +1188,33 @@ $pagination: ".swiper-pagination-product-carousel";
 }
 
 /*
+ * Room for focus rings (WCAG 2.4.11): the slider clips its slides, so the
+ * ring of a link or button at the edge of the first or last card in view
+ * would be cut off. The slider clips 6px further above and below, and
+ * sideways by at most half the card gap, so a neighbouring card never shows.
+ * While a control has keyboard focus, at least 4px show sideways. The hover
+ * animation rule below gives more room and wins when both apply.
+ */
+#{$wrapper}.is-mode-carousel:not(.is-direction-vertical) > .swiper {
+	overflow: visible;
+	clip-path: inset(-6px calc(-1 * var(--gslider-hover-room-x, 0px)));
+}
+
+/*
+ * The clip path only hides what is painted: the slides out of view still
+ * widen the page. The wrapper clips them sideways, a few pixels out for the
+ * focus rings, and keeps the pagination below it visible.
+ */
+#{$wrapper}.is-mode-carousel:not(.is-direction-vertical) {
+	overflow-x: clip;
+	overflow-clip-margin: 4px;
+}
+
+#{$wrapper}.is-mode-carousel:not(.is-direction-vertical) > .swiper:has(:focus-visible) {
+	clip-path: inset(-6px calc(-1 * max(4px, var(--gslider-hover-room-x, 0px))));
+}
+
+/*
  * Room for a card's hover animation in a sliding carousel: the slider clips
  * its slides, so a lifted or scaled card would lose its top edge, shadow or
  * sides. The slider keeps clipping sideways at the edge plus at most half the
@@ -1285,5 +1312,36 @@ $pagination: ".swiper-pagination-product-carousel";
 @media (max-width: 767px) {
 	#{$wrapper}.is-hidden-mobile {
 		display: none;
+	}
+}
+
+/*
+ * Pagination bullets are at least 24 by 24 CSS pixels to tap (WCAG 2.5.8):
+ * an invisible area around each dot, which keeps its look and colours, and
+ * 24px between the dots' centres, so the areas never overlap.
+ */
+#{$wrapper} {
+	--swiper-pagination-bullet-horizontal-gap: 8px;
+	--swiper-pagination-bullet-vertical-gap: 8px;
+
+	.swiper-pagination-bullet {
+		position: relative;
+
+		&::after {
+			content: "";
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			width: 24px;
+			height: 24px;
+			transform: translate(-50%, -50%);
+		}
+	}
+
+	/* Arrows stay at least 24 by 24 CSS pixels, whatever size is chosen. */
+	.swiper-button-prev,
+	.swiper-button-next {
+		min-width: 24px;
+		min-height: 24px;
 	}
 }

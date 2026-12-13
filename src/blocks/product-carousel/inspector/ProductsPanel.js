@@ -737,6 +737,17 @@ const ProductsPanel = ( {
 						  )
 				}
 			/>
+			<InputControls
+				label={ __( 'Name for Screen Readers', 'gslider-blocks' ) }
+				value={ attributes.carouselLabel || '' }
+				onChangeValue={ ( value ) =>
+					setAttributes( { carouselLabel: value } )
+				}
+				helpText={ __(
+					'Screen readers announce the products as a region with this name. Leave empty to name it by the source, such as “On sale products”. No need to add “carousel”.',
+					'gslider-blocks'
+				) }
+			/>
 		</PanelBody>
 	);
 };

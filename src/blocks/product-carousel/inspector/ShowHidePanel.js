@@ -4,6 +4,7 @@ import { PanelBody } from '@wordpress/components';
 import ResponsiveToggleControl from '@Components/responsive-toggle-control';
 import ContentOrderControl from '@Components/content-order-control';
 import { normalizeElementOrder } from '../content-order';
+import { keepsPagination } from '../components/wayToMove';
 
 /** Parts of the card body, for the order control. */
 const ORDER_ITEMS = [
@@ -144,6 +145,15 @@ const ShowHidePanel = ( {
 				setAttributes={ setAttributes }
 			/>
 		) ) }
+
+		{ keepsPagination( attributes, deviceType ) && (
+			<p className="components-base-control__help">
+				{ __(
+					'With the navigation and the pagination both off on this device, the page keeps the pagination here, so visitors can move without dragging.',
+					'gslider-blocks'
+				) }
+			</p>
+		) }
 
 		<ContentOrderControl
 			label={ __( 'Card Elements Order', 'gslider-blocks' ) }

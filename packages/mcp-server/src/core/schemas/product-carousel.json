@@ -27,7 +27,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 682,
+  "totalAttributes": 683,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -1427,6 +1427,10 @@
     "paginationPositionType": {
       "type": "string",
       "default": "outside"
+    },
+    "carouselLabel": {
+      "type": "string",
+      "default": ""
     },
     "peekNextProduct": {
       "type": "object",

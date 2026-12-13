@@ -577,6 +577,7 @@ return [
 		'Mobile' => true,
 	],
 	'paginationPositionType' => 'outside',
+	'carouselLabel' => '',
 	'peekNextProduct' => [
 		'Desktop' => false,
 		'Tablet' => false,

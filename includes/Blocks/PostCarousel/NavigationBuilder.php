@@ -48,15 +48,18 @@ if ( ! class_exists( NavigationBuilder::class, false ) ) {
             $arrow_position      = isset( $config['arrow_position'] ) ? (string) $config['arrow_position'] : 'center';
             $container_class     = $nav_container_class . ' ' . $position . ' ' . $arrow_position;
 
+            // A block may name the arrows by what they move, such as "Previous products".
+            $prev_label  = isset( $config['prev_label'] ) && '' !== (string) $config['prev_label'] ? (string) $config['prev_label'] : __( 'Previous slide', 'gslider-blocks' );
+            $next_label  = isset( $config['next_label'] ) && '' !== (string) $config['next_label'] ? (string) $config['next_label'] : __( 'Next slide', 'gslider-blocks' );
             $prev_markup = self::render_arrow_button(
                 'swiper-button-prev',
-                __( 'Previous slide', 'gslider-blocks' ),
+                $prev_label,
                 isset( $config['left'] ) && is_array( $config['left'] ) ? $config['left'] : array(),
                 $use_custom_icons
             );
             $next_markup = self::render_arrow_button(
                 'swiper-button-next',
-                __( 'Next slide', 'gslider-blocks' ),
+                $next_label,
                 isset( $config['right'] ) && is_array( $config['right'] ) ? $config['right'] : array(),
                 $use_custom_icons
             );
