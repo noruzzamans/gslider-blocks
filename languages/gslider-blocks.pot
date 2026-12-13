@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T08:49:02+00:00\n"
+"POT-Creation-Date: 2026-12-13T12:51:51+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -357,6 +357,10 @@ msgstr ""
 #: includes/Blocks/PostCarousel/PostCarouselRenderer.php:1055
 #: src/blocks/post-carousel/edit.js:2168
 msgid "Read More"
+msgstr ""
+
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:125
+msgid "Sale!"
 msgstr ""
 
 #. translators: 1: Rating, for example 4.5. 2: Highest possible rating.
@@ -4528,7 +4532,7 @@ msgstr ""
 msgid "Blur"
 msgstr ""
 
-#: src/components/box-shadow-control/index.js:134
+#: src/components/box-shadow-control/index.js:135
 msgid "Spread"
 msgstr ""
 

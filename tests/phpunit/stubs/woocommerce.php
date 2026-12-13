@@ -618,6 +618,7 @@ if ( ! class_exists( 'WC_Product' ) ) {
 		 */
 		public function get_image( $size = 'woocommerce_thumbnail', $attr = [] ) {
 			if ( $this->get_image_id() ) {
+				$attr  = array_merge( array( 'alt' => $this->get_name() ), (array) $attr );
 				$image = wp_get_attachment_image( $this->get_image_id(), $size, false, $attr );
 			} else {
 				$image = '<img src="' . esc_url( wc_placeholder_img_src( $size ) ) . '" alt="' . esc_attr__( 'Placeholder', 'woocommerce' ) . '" class="woocommerce-placeholder wp-post-image" />';
@@ -1196,6 +1197,45 @@ if ( ! function_exists( 'wc_setup_product_data' ) ) {
 		$GLOBALS['product'] = wc_get_product( $post );
 
 		return $GLOBALS['product'];
+	}
+}
+
+if ( ! function_exists( 'wc_get_product_class' ) ) {
+	/**
+	 * Product classes, like the ones WooCommerce adds to shop loop items.
+	 *
+	 * @param string|string[] $class   Extra classes.
+	 * @param WC_Product|int  $product Product or ID; the global product when null.
+	 * @return string[]
+	 */
+	function wc_get_product_class( $class = '', $product = null ) {
+		$product = null === $product ? ( $GLOBALS['product'] ?? null ) : wc_get_product( $product );
+		$classes = is_array( $class ) ? $class : array_filter( explode( ' ', (string) $class ) );
+
+		if ( $product instanceof WC_Product ) {
+			$classes = array_merge(
+				$classes,
+				array(
+					'product',
+					'type-product',
+					'post-' . $product->get_id(),
+					'status-' . $product->get_status(),
+					$product->get_stock_status(),
+					'product-type-' . $product->get_type(),
+				)
+			);
+			if ( $product->is_on_sale() ) {
+				$classes[] = 'sale';
+			}
+			if ( $product->is_featured() ) {
+				$classes[] = 'featured';
+			}
+			if ( $product->get_image_id() ) {
+				$classes[] = 'has-post-thumbnail';
+			}
+		}
+
+		return array_values( array_unique( apply_filters( 'woocommerce_post_class', $classes, $product ) ) );
 	}
 }
 
