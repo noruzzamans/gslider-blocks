@@ -24,7 +24,7 @@ The Post Carousel shows posts (or any public post type) in a Swiper slider. The 
 | `edit.js` | Editor component: post fetching, Swiper lifecycle, toolbar, skeleton/empty states, card preview markup |
 | `save.js` | Returns `null` (dynamic block) |
 | `render.php` | Thin bootstrap → `PostCarouselRenderer::render()` |
-| `view.js` | Frontend entry: calls `initCarousels()` from `src/carousel/view.js` (Swiper init, newsroom thumbs sync, autoplay progress line, animations, reduced motion) |
+| `view.js` | Frontend entry: calls `initCarousels()` from `src/carousel/view.js` (Swiper init, newsroom thumbs sync, autoplay progress line, animations, reduced motion, keyboard focus, see §4.4) |
 | `src/carousel/fitColumns.js` | `createFittedSwiper()`: caps the column count by the container width and turns loop off where there are too few slides. Used by `view.js` and `edit.js` (see §4.1) |
 | `gridPages.js` | `GridSwiperWrapper` and `groupGridPages()`: group the editor's cards into Overlay Grid pages of five, like `PostCarouselRenderer::render_grid_pages()` |
 | `src/carousel/carouselEffect.js` | `resolveCarouselEffect()`: the transition effect the editor's Swiper runs with; fade, cube, flip and cards only where one post shows at a time (see §4.2) |
@@ -233,6 +233,18 @@ The option list is `POST_CAROUSEL_EFFECT_OPTIONS` in `src/constants/index.js`. T
 - **Posts in view:** `carouselPerColumn` counts rows, and the width-based column cap of §4.1 is skipped.
 - **Height:** with `carouselVerticalHeight` empty, `fitColumns.js` measures every slide at its natural height and sizes the container for `slidesPerView` of the tallest, so no card is cut. A height set per device reaches the stylesheet as `--gslider-vertical-height`; a stacked image then shrinks to fit (down to 64px), and the height is raised only when the text of the cards would not fit. The height is fitted again on resize and after web fonts load.
 - **Controls:** the arrows turn to point up and down. With the `center` arrow position, the previous arrow sits above the slides and the next arrow below them, both centred across the carousel, so a tall carousel never pushes them out of view; `outside` keeps room above and below the slides (`navigationArrowPositionOutsidePadding`) instead of at the sides, and the image-centre offset of `arrowPosition.js` does not apply. Bullets stay in a row under the slides, dynamic bullets are off, and the progress bar stays horizontal (`progressbarOpposite`), so the pagination settings mean the same as in a horizontal carousel. With keyboard navigation on, the up and down keys move the carousel.
+
+
+### 4.4 Keyboard and screen readers
+
+These rules live in the shared front-end code in `src/carousel/`, so every block that starts its carousels with `initCarousels()` gets them. News Ticker has its own runtime (`ticker.js`), which already holds on focus and lets only the headline in view take focus.
+
+- **Pause on focus:** autoplay, and the marquee, stop while keyboard focus is inside the block (`focusHold.js`). They start again when focus leaves, unless the visitor pressed the pause button. Pressing play starts them at once, even while focus stays on the button. Only focus the browser shows as keyboard focus (`:focus-visible`) holds them, so a mouse click on an arrow does not. The marquee stops where it is instead of finishing its current slide. The play/pause button and the focus hold share one control per carousel (`motionControl.js`), so neither restarts motion the other still holds. Under reduced motion nothing moves, so nothing is held.
+- **Tab order:** the play/pause button comes before the slides. Links and buttons in slides that are less than half in view get `tabindex="-1"`. Their own value is kept in `data-gslider-tabindex` and put back when the slide comes into view: after each transition, on resize, and when keyboard focus stops a marquee. With the `fade`, `cube`, `flip` and `cards` effects, only the active slide counts as in view. Slides are not made `inert`, so a card that peeks in at the edge stays clickable with the mouse and readable by a screen reader, and nothing shifts. An element the markup already keeps out of the tab order, such as the image link next to a linked title, stays out.
+- **What Swiper adds at run time** (Swiper 11.2.6, checked in Chrome on the front end):
+  - each slide gets `role="group"` and `aria-label="1 / 6"` (position / count);
+  - the slide wrapper gets `aria-live="off"` while autoplay runs, and `aria-live="polite"` otherwise, so a screen reader announces slides changed by the arrows or pagination but not those changed by autoplay;
+  - no `aria-roledescription` is set.
 
 ---
 
