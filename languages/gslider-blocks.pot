@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T15:34:50+00:00\n"
+"POT-Creation-Date: 2026-12-13T15:42:22+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -102,7 +102,7 @@ msgstr ""
 #: includes/Admin/DashboardController.php:544
 #: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:129
 #: admin/src/tabs/BlocksTab.js:93
-#: src/blocks/product-carousel/edit.js:215
+#: src/blocks/product-carousel/edit.js:222
 msgid "Product Carousel"
 msgstr ""
 
@@ -366,30 +366,35 @@ msgstr ""
 msgid "Read More"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:213
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:151
+#: src/blocks/product-carousel/components/ProductCard.js:380
+msgid "Out of stock"
+msgstr ""
+
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:220
 #: src/blocks/product-carousel/components/ProductCard.js:121
 msgid "Sale!"
 msgstr ""
 
 #. translators: %d: discount in percent.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:225
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:232
 #: src/blocks/product-carousel/components/ProductCard.js:136
 msgid "Up to -%d%%"
 msgstr ""
 
 #. translators: %d: discount in percent.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:227
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:234
 #: src/blocks/product-carousel/components/ProductCard.js:138
 msgid "-%d%%"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:308
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:315
 #: src/blocks/product-carousel/components/ProductCard.js:175
 msgid "Not yet rated"
 msgstr ""
 
 #. translators: %s: number of customer reviews.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:321
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:328
 #: src/blocks/product-carousel/components/ProductCard.js:188
 msgid "%s customer review"
 msgid_plural "%s customer reviews"
@@ -397,24 +402,24 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of items sold, 2: number of items left.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:356
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:363
 msgid "%1$s sold, %2$s left"
 msgstr ""
 
 #. translators: 1: button text, 2: product name.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:397
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:404
 msgid "%1$s: &ldquo;%2$s&rdquo;"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:284
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:295
 msgid "Left Arrow"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:285
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:296
 msgid "Right Arrow"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:316
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:327
 msgid "Product thumbnails"
 msgstr ""
 
@@ -970,7 +975,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector.js:722
 #: src/blocks/logo-carousel/inspector.js:731
 #: src/blocks/post-carousel/inspector/general/ShowHidePanel.js:42
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:46
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:50
 #: src/blocks/testimonial/inspector.js:1089
 msgid "Show / Hide Elements"
 msgstr ""
@@ -1328,7 +1333,8 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:1650
 #: src/blocks/logo-carousel/inspector.js:3162
 #: src/blocks/logo-carousel/inspector.js:3185
-#: src/blocks/product-carousel/inspector/TextStylePanels.js:170
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:173
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:255
 #: src/blocks/testimonial/inspector.js:1850
 #: src/blocks/testimonial/inspector.js:2258
 #: src/blocks/testimonial/inspector.js:4543
@@ -1568,7 +1574,7 @@ msgstr ""
 #: src/blocks/post-carousel/inspector/styles/PostDateStylePanel.js:58
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:142
 #: src/blocks/post-carousel/inspector/styles/TitleStylePanel.js:284
-#: src/blocks/product-carousel/inspector/TextStylePanels.js:69
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:72
 #: src/blocks/testimonial/inspector.js:2726
 #: src/blocks/testimonial/inspector.js:2935
 #: src/blocks/testimonial/inspector.js:3166
@@ -1789,7 +1795,8 @@ msgstr ""
 #: src/blocks/post-carousel/inspector/styles/TaxonomyStylePanel.js:74
 #: src/blocks/product-carousel/inspector/ButtonPanels.js:88
 #: src/blocks/product-carousel/inspector/CardStylePanel.js:69
-#: src/blocks/product-carousel/inspector/TextStylePanels.js:198
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:201
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:277
 #: src/blocks/testimonial/inspector.js:4100
 #: src/blocks/testimonial/inspector.js:4790
 #: src/blocks/testimonial/inspector.js:5995
@@ -1915,7 +1922,7 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:3531
 #: src/blocks/logo-carousel/inspector.js:3841
 #: src/blocks/logo-carousel/inspector.js:4498
-#: src/blocks/product-carousel/inspector/TextStylePanels.js:206
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:209
 #: src/blocks/testimonial/inspector.js:2516
 #: src/blocks/testimonial/inspector.js:4280
 #: src/blocks/testimonial/inspector.js:4972
@@ -2389,7 +2396,7 @@ msgstr ""
 
 #: src/blocks/flexi-content/inspector.js:3227
 #: src/blocks/flexi-content/inspector.js:3406
-#: src/blocks/product-carousel/inspector/TextStylePanels.js:145
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:148
 msgid "Text"
 msgstr ""
 
@@ -2740,7 +2747,8 @@ msgstr ""
 #: src/blocks/news-ticker/inspector.js:343
 #: src/blocks/post-carousel/inspector/styles/TaxonomyStylePanel.js:64
 #: src/blocks/product-carousel/inspector/ButtonPanels.js:79
-#: src/blocks/product-carousel/inspector/TextStylePanels.js:190
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:193
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:269
 msgid "Text Color"
 msgstr ""
 
@@ -4024,44 +4032,44 @@ msgstr ""
 msgid "No published product that is visible in the shop matches these settings. Change them, or show other products."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:159
+#: src/blocks/product-carousel/components/ProductPreview.js:161
 msgid "Loading products…"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:164
+#: src/blocks/product-carousel/components/ProductPreview.js:166
 msgid "The products could not be loaded"
 msgstr ""
 
 #. translators: %s: error message from the WooCommerce Store API.
-#: src/blocks/product-carousel/components/ProductPreview.js:176
+#: src/blocks/product-carousel/components/ProductPreview.js:178
 msgid "WooCommerce answered: %s"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:179
+#: src/blocks/product-carousel/components/ProductPreview.js:181
 msgid "unknown error"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:209
+#: src/blocks/product-carousel/components/ProductPreview.js:211
 msgid "Show the latest products"
 msgstr ""
 
 #. translators: %d: number of products in the preview.
-#: src/blocks/product-carousel/components/ProductPreview.js:217
+#: src/blocks/product-carousel/components/ProductPreview.js:219
 msgid "%d product shown."
 msgid_plural "%d products shown."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/blocks/product-carousel/edit.js:89
+#: src/blocks/product-carousel/edit.js:96
 msgid "Product Carousel shows products from WooCommerce. Install and activate WooCommerce to use it. Until then, nothing shows on the page."
 msgstr ""
 
 #. translators: 1: required WooCommerce version, 2: installed WooCommerce version.
-#: src/blocks/product-carousel/edit.js:96
+#: src/blocks/product-carousel/edit.js:103
 msgid "Product Carousel needs WooCommerce %1$s or newer. This site runs WooCommerce %2$s. Update WooCommerce to use it. Until then, nothing shows on the page."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector.js:87
+#: src/blocks/product-carousel/inspector.js:88
 msgid "Show Part of the Next Product"
 msgstr ""
 
@@ -4306,6 +4314,10 @@ msgid "Show Stock Bar"
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/ShowHidePanel.js:21
+msgid "Show Out of Stock Badge"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:25
 msgid "Show Add to Cart Button"
 msgstr ""
 
@@ -4330,72 +4342,85 @@ msgid "Bar Height (px)"
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/TextStylePanels.js:17
-#: src/blocks/product-carousel/inspector/TextStylePanels.js:26
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:29
 msgid "Theme Default"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/TextStylePanels.js:27
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:30
 msgid "Pill"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/TextStylePanels.js:28
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:31
 msgid "Square"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/TextStylePanels.js:29
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:32
 msgid "Circle"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/TextStylePanels.js:30
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:33
 msgid "Ribbon"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/TextStylePanels.js:58
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:61
 msgid "Product Name"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/TextStylePanels.js:95
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:98
 msgid "Price"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/TextStylePanels.js:106
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:109
 msgid "Price Color"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/TextStylePanels.js:114
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:117
 msgid "Regular Price Color (On Sale)"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/TextStylePanels.js:138
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:141
 msgid "Sale Badge"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/TextStylePanels.js:143
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:146
 msgid "Badge Shows"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/TextStylePanels.js:147
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:150
 msgid "Discount"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/TextStylePanels.js:150
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:153
 msgid "Both"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/TextStylePanels.js:156
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:159
 msgid "The discount is worked out from the regular and sale price. Variable and grouped products show their largest discount, as \"Up to -25%\"."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/TextStylePanels.js:162
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:165
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:244
 msgid "Badge Text"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/TextStylePanels.js:167
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:170
 msgid "Leave empty to keep “Sale!”."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/TextStylePanels.js:178
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:181
 msgid "Shape"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:239
+msgid "Out of Stock Badge"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:249
+msgid "Leave empty to keep “Out of stock”. Turn the badge on in Show / Hide Elements."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:286
+msgid "Dim Out of Stock Images"
 msgstr ""
 
 #: src/blocks/product-carousel/presets/presetClassicCard.js:165

@@ -17,6 +17,10 @@ const TOGGLE_ITEMS = [
 	},
 	{ key: 'showStockBar', label: __( 'Show Stock Bar', 'gslider-blocks' ) },
 	{
+		key: 'showOutOfStockBadge',
+		label: __( 'Show Out of Stock Badge', 'gslider-blocks' ),
+	},
+	{
 		key: 'showAddToCart',
 		label: __( 'Show Add to Cart Button', 'gslider-blocks' ),
 	},

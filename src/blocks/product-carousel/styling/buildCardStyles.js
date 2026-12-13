@@ -21,6 +21,10 @@ const TOGGLED_PARTS = [
 	[ 'showProductRating', '.gslider-product-carousel-rating' ],
 	[ 'showStockLabel', '.gslider-product-carousel-stock .stock' ],
 	[ 'showStockBar', '.gslider-product-carousel-stock-bar' ],
+	[
+		'showOutOfStockBadge',
+		'.gslider-product-carousel-image .gslider-product-carousel-out-of-stock',
+	],
 ];
 
 /**
@@ -165,6 +169,16 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 				),
 			].join( ' ' )
 		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-out-of-stock`,
+			[
+				declare( 'color', attributes.outOfStockBadgeColor ),
+				declare(
+					'background-color',
+					attributes.outOfStockBadgeBackgroundColor
+				),
+			].join( ' ' )
+		),
 	]
 		.filter( Boolean )
 		.join( ' ' );
@@ -232,6 +246,10 @@ export const buildCardDeviceStyles = ( attributes, device, wrapper ) =>
 				),
 				buildTypographyCss( attributes, 'saleBadge', device ),
 			].join( ' ' )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-out-of-stock`,
+			buildTypographyCss( attributes, 'outOfStockBadge', device )
 		),
 		rule(
 			`${ wrapper } .gslider-product-carousel-rating .star-rating`,

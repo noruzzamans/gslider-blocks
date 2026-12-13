@@ -33,6 +33,7 @@ import {
 	NameStylePanel,
 	PriceStylePanel,
 	SaleBadgeStylePanel,
+	OutOfStockBadgeStylePanel,
 } from './inspector/TextStylePanels';
 
 /**
@@ -182,6 +183,13 @@ const Inspector = ( { attributes, setAttributes } ) => {
 						deviceType={ deviceType }
 						isOpen={ openPanel === 'badge-style' }
 						onToggle={ () => togglePanel( 'badge-style' ) }
+					/>
+					<OutOfStockBadgeStylePanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						deviceType={ deviceType }
+						isOpen={ openPanel === 'out-of-stock-style' }
+						onToggle={ () => togglePanel( 'out-of-stock-style' ) }
 					/>
 					<ButtonStylePanel
 						attributes={ attributes }

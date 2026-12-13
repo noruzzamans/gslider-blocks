@@ -73,6 +73,9 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          *   sold / available bar print, default false.
          * - `badge_content`: `text` (default), `percentage` or `both` on the sale badge.
          * - `badge_text`: text for the sale badge; empty keeps "Sale!".
+         * - `show_out_of_stock_badge`: an "Out of stock" badge on sold-out products,
+         *   in place of the sale badge (default off).
+         * - `out_of_stock_text`: text for that badge; empty keeps "Out of stock".
          * - `image_size`: image size, default `woocommerce_thumbnail`.
          * - `lazy_load`: whether the image loads lazily, default true.
          *
@@ -142,7 +145,11 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             $image      = self::shows( $context, 'show_image' ) ? $product->get_image( $image_size, array( 'loading' => $lazy_load ? 'lazy' : 'eager' ) ) : '';
 
             $badge = '';
-            if ( self::shows( $context, 'show_badge' ) && $product->is_on_sale() ) {
+            if ( ! empty( $context['show_out_of_stock_badge'] ) && ! $product->is_in_stock() ) {
+                // Shown instead of the sale badge: a sold-out product cannot be bought at any price.
+                $text  = trim( wp_strip_all_tags( (string) ( $context['out_of_stock_text'] ?? '' ) ) );
+                $badge = '<span class="gslider-product-carousel-out-of-stock">' . esc_html( '' !== $text ? $text : __( 'Out of stock', 'gslider-blocks' ) ) . '</span>';
+            } elseif ( self::shows( $context, 'show_badge' ) && $product->is_on_sale() ) {
                 $badge_text = self::sale_badge_text( $product, (string) ( $context['badge_content'] ?? 'text' ), (string) ( $context['badge_text'] ?? '' ) );
                 $badge      = (string) apply_filters( 'woocommerce_sale_flash', '<span class="onsale">' . esc_html( $badge_text ) . '</span>', $post, $product );
             }
@@ -163,7 +170,7 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
                 $html .= '        <div class="gslider-product-carousel-image">' . "\n";
                 $html .= '            <a class="gslider-product-carousel-image-link" href="' . esc_url( $link ) . '"' . $image_link_attributes . '>' . $image . '</a>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Filtered WooCommerce image HTML.
                 if ( '' !== $badge ) {
-                    $html .= '            ' . $badge . "\n"; // Filtered WooCommerce badge HTML, printed as WooCommerce prints it.
+                    $html .= '            ' . $badge . "\n"; // Filtered WooCommerce sale badge HTML, or the escaped out-of-stock badge.
                 }
                 $html .= '        </div>' . "\n";
             }

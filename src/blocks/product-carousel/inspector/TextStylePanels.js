@@ -1,6 +1,6 @@
 /* eslint-disable import/no-unresolved */
 import { __ } from '@wordpress/i18n';
-import { PanelBody } from '@wordpress/components';
+import { PanelBody, ToggleControl } from '@wordpress/components';
 import ColorControl from '@Components/color-control';
 import SwitcherControl from '@Components/switcher-control';
 import InputControls from '@Components/input-control';
@@ -20,6 +20,9 @@ const BADGE_POSITIONS = [
 	{ label: __( 'Bottom Left', 'gslider-blocks' ), value: 'bottom-left' },
 	{ label: __( 'Bottom Right', 'gslider-blocks' ), value: 'bottom-right' },
 ];
+
+/** Out-of-stock badge corners; it always has a place of its own. */
+const STOCK_BADGE_POSITIONS = BADGE_POSITIONS.filter( ( { value } ) => value );
 
 /** Sale badge shapes. */
 const BADGE_SHAPES = [
@@ -208,6 +211,83 @@ export const SaleBadgeStylePanel = ( {
 			attributes={ attributes }
 			setAttributes={ setAttributes }
 			keys={ spacingKeys( 'saleBadge', 'BorderRadius', true ) }
+		/>
+	</PanelBody>
+);
+
+/**
+ * Style panel for the out-of-stock badge: text, position, type, colours and
+ * dimmed images. The badge shows instead of the sale badge on sold-out
+ * products when "Show Out of Stock Badge" is on.
+ *
+ * @param {Object}   props               Component properties.
+ * @param {Object}   props.attributes    Current block attributes.
+ * @param {Function} props.setAttributes Block attribute setter callback.
+ * @param {string}   props.deviceType    Active responsive viewport.
+ * @param {boolean}  props.isOpen        Whether panel is expanded.
+ * @param {Function} props.onToggle      Panel toggle callback.
+ * @return {Element} Out-of-stock badge style panel element.
+ */
+export const OutOfStockBadgeStylePanel = ( {
+	attributes,
+	setAttributes,
+	deviceType,
+	isOpen,
+	onToggle,
+} ) => (
+	<PanelBody
+		title={ __( 'Out of Stock Badge', 'gslider-blocks' ) }
+		opened={ isOpen }
+		onToggle={ onToggle }
+	>
+		<InputControls
+			label={ __( 'Badge Text', 'gslider-blocks' ) }
+			value={ attributes.outOfStockBadgeText || '' }
+			onChangeValue={ ( value ) =>
+				setAttributes( { outOfStockBadgeText: value } )
+			}
+			helpText={ __(
+				'Leave empty to keep “Out of stock”. Turn the badge on in Show / Hide Elements.',
+				'gslider-blocks'
+			) }
+		/>
+		<Select2Control
+			label={ __( 'Position', 'gslider-blocks' ) }
+			options={ STOCK_BADGE_POSITIONS }
+			value={ attributes.outOfStockBadgePosition || 'top-left' }
+			onChange={ ( value ) =>
+				setAttributes( { outOfStockBadgePosition: value } )
+			}
+		/>
+		<BoundTypographyControl
+			prefix="outOfStockBadge"
+			deviceType={ deviceType }
+			attributes={ attributes }
+			setAttributes={ setAttributes }
+		/>
+		<ColorControl
+			label={ __( 'Text Color', 'gslider-blocks' ) }
+			color={ attributes.outOfStockBadgeColor }
+			onChangeColor={ ( value ) =>
+				setAttributes( { outOfStockBadgeColor: value } )
+			}
+			defaultColor="#ffffff"
+		/>
+		<ColorControl
+			label={ __( 'Background Color', 'gslider-blocks' ) }
+			color={ attributes.outOfStockBadgeBackgroundColor }
+			onChangeColor={ ( value ) =>
+				setAttributes( { outOfStockBadgeBackgroundColor: value } )
+			}
+			defaultColor="#1e1e1e"
+		/>
+		<ToggleControl
+			__nextHasNoMarginBottom
+			label={ __( 'Dim Out of Stock Images', 'gslider-blocks' ) }
+			checked={ !! attributes.dimOutOfStockImage }
+			onChange={ ( value ) =>
+				setAttributes( { dimOutOfStockImage: value } )
+			}
 		/>
 	</PanelBody>
 );

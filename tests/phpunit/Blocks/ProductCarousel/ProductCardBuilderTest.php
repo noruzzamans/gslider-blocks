@@ -15,6 +15,7 @@
  * 10. The star rating prints with its text alternative, an optional review count and optional empty stars, and never with ratings off.
  * 11. The stock text is WooCommerce's, and the sold / left bar prints only for products that track stock.
  * 12. The sale badge can show the discount, rounded, with "Up to" for variable and grouped products, through WooCommerce's filter.
+ * 13. The out-of-stock badge shows on sold-out products only, in place of the sale badge, with plain custom text.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
  */
@@ -139,6 +140,7 @@ class ProductCardBuilderTest {
 		$this->test_star_rating();
 		$this->test_stock_text_and_bar();
 		$this->test_discount_badge();
+		$this->test_out_of_stock_badge();
 		fwrite( STDOUT, "\nAll ProductCardBuilder tests passed.\n" );
 	}
 
@@ -650,6 +652,55 @@ class ProductCardBuilderTest {
 		$this->assert_contains( '<span class="onsale my-badge">Deal -25%</span>', ProductCardBuilder::render_card( $simple, array( 'badge_content' => 'both', 'badge_text' => 'Deal<b></b>' ) ), 'A custom badge text replaces Sale!, without tags, next to the discount' );
 		$this->assert_contains( '>Deal</span>', ProductCardBuilder::render_card( $simple, array( 'badge_text' => '  Deal  ' ) ), 'A custom badge text is trimmed' );
 		$this->assert_contains( '>Sale!</span>', ProductCardBuilder::render_card( $simple, array( 'badge_text' => '<i></i>' ) ), 'A custom text with no words keeps Sale!' );
+	}
+
+	/**
+	 * Test 13: the out-of-stock badge.
+	 *
+	 * @return void
+	 */
+	public function test_out_of_stock_badge(): void {
+		$this->reset();
+
+		$sold_out  = gslider_wc_stub_add_product(
+			array(
+				'name'          => 'Cap',
+				'regular_price' => '20',
+				'sale_price'    => '15',
+				'stock_status'  => 'outofstock',
+			)
+		);
+		$in_stock  = gslider_wc_stub_add_product(
+			array(
+				'name'          => 'Belt',
+				'regular_price' => '20',
+				'sale_price'    => '15',
+			)
+		);
+		$backorder = gslider_wc_stub_add_product(
+			array(
+				'name'          => 'Scarf',
+				'regular_price' => '20',
+				'stock_status'  => 'onbackorder',
+			)
+		);
+		$on        = array( 'show_out_of_stock_badge' => true );
+
+		$html = ProductCardBuilder::render_card( $sold_out, $on );
+		$this->assert_contains( '<span class="gslider-product-carousel-out-of-stock">Out of stock</span>', $html, 'A sold-out product shows the out-of-stock badge' );
+		$this->assert_true( false === strpos( $html, 'onsale' ), 'The out-of-stock badge replaces the sale badge' );
+		$this->assert_true( 1 === substr_count( $html, 'gslider-product-carousel-out-of-stock' ), 'The badge prints once' );
+		$this->assert_contains( '<span class="onsale">Sale!</span>', ProductCardBuilder::render_card( $sold_out ), 'With the badge off, a sold-out sale product keeps its sale badge' );
+
+		$html = ProductCardBuilder::render_card( $in_stock, $on );
+		$this->assert_true( false === strpos( $html, 'gslider-product-carousel-out-of-stock' ), 'An in-stock product shows no out-of-stock badge' );
+		$this->assert_contains( '<span class="onsale">Sale!</span>', $html, 'An in-stock product keeps its sale badge' );
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $backorder, $on ), 'gslider-product-carousel-out-of-stock' ), 'A backorder product can be bought, so it shows no out-of-stock badge' );
+
+		$this->assert_contains( '>Sold out</span>', ProductCardBuilder::render_card( $sold_out, array_merge( $on, array( 'out_of_stock_text' => ' <b>Sold</b> out ' ) ) ), 'A custom text replaces "Out of stock", without tags' );
+		$this->assert_contains( '>Out of stock</span>', ProductCardBuilder::render_card( $sold_out, array_merge( $on, array( 'out_of_stock_text' => '<i></i>' ) ) ), 'A custom text with no words keeps "Out of stock"' );
+		$this->assert_contains( '>5 &gt; 3 &amp; more</span>', ProductCardBuilder::render_card( $sold_out, array_merge( $on, array( 'out_of_stock_text' => '5 > 3 & more' ) ) ), 'The text is escaped' );
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $sold_out, array_merge( $on, array( 'show_image' => false ) ) ), 'gslider-product-carousel-out-of-stock' ), 'Without the image there is no place for the badge' );
 	}
 }
 

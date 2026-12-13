@@ -617,6 +617,11 @@ return [
 		'Tablet' => false,
 		'Mobile' => false,
 	],
+	'showOutOfStockBadge' => [
+		'Desktop' => false,
+		'Tablet' => false,
+		'Mobile' => false,
+	],
 	'equalHeight' => true,
 	'productTextAlign' => [
 		'Desktop' => '',
@@ -1094,6 +1099,56 @@ return [
 	],
 	'saleBadgeBorderRadiusMobileCssStyle' => '',
 	'saleBadgeBorderRadiusLink' => true,
+	'outOfStockBadgeText' => '',
+	'outOfStockBadgePosition' => 'top-left',
+	'dimOutOfStockImage' => false,
+	'outOfStockBadgeFontFamily' => '',
+	'outOfStockBadgeFontSize' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'outOfStockBadgeFontSizeUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'outOfStockBadgeFontWeight' => '',
+	'outOfStockBadgeFontStyle' => '',
+	'outOfStockBadgeTextTransform' => '',
+	'outOfStockBadgeTextDecoration' => '',
+	'outOfStockBadgeLineHeight' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'outOfStockBadgeLineHeightUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'outOfStockBadgeLetterSpacing' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'outOfStockBadgeLetterSpacingUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'outOfStockBadgeWordSpacing' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'outOfStockBadgeWordSpacingUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'outOfStockBadgeColor' => '#ffffff',
+	'outOfStockBadgeBackgroundColor' => '#1e1e1e',
 	'presetStyle' => 'classic-card',
 	'globalMarginUnits' => [
 		'Desktop' => 'px',

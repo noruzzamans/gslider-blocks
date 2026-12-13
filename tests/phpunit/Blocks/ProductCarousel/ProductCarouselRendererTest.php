@@ -509,20 +509,22 @@ class ProductCarouselRendererTest {
 	public function test_card_parts_and_equal_height(): void {
 		$this->assert_same(
 			array(
-				'lazy_load'         => true,
-				'show_image'        => true,
-				'show_name'         => true,
-				'show_price'        => true,
-				'show_badge'        => true,
-				'show_button'       => true,
-				'button_text'       => '',
-				'show_rating'       => true,
-				'show_review_count' => false,
-				'show_empty_rating' => false,
-				'show_stock'        => false,
-				'badge_content'     => 'text',
-				'badge_text'        => '',
-				'show_stock_bar'    => false,
+				'lazy_load'               => true,
+				'show_image'              => true,
+				'show_name'               => true,
+				'show_price'              => true,
+				'show_badge'              => true,
+				'show_button'             => true,
+				'button_text'             => '',
+				'show_rating'             => true,
+				'show_review_count'       => false,
+				'show_empty_rating'       => false,
+				'show_stock'              => false,
+				'badge_content'           => 'text',
+				'badge_text'              => '',
+				'show_out_of_stock_badge' => false,
+				'out_of_stock_text'       => '',
+				'show_stock_bar'          => false,
 			),
 			ProductCarouselRenderer::build_card_context( array() ),
 			'Missing toggles mean every card part prints'
@@ -543,6 +545,13 @@ class ProductCarouselRendererTest {
 		$this->assert_same( array(), ProductCarouselRenderer::badge_classes( array() ), 'No badge class by default, so the theme\'s badge stays' );
 		$this->assert_same( array( 'has-badge-bottom-right', 'has-badge-ribbon' ), ProductCarouselRenderer::badge_classes( array( 'saleBadgePosition' => 'bottom-right', 'saleBadgeShape' => 'ribbon' ) ), 'Position and shape become wrapper classes' );
 		$this->assert_same( array(), ProductCarouselRenderer::badge_classes( array( 'saleBadgePosition' => 'middle" onload="x', 'saleBadgeShape' => 'star' ) ), 'Unknown positions and shapes add nothing' );
+		$this->assert_same( array( 'has-stock-badge-bottom-right', 'has-dimmed-out-of-stock' ), ProductCarouselRenderer::badge_classes( array( 'outOfStockBadgePosition' => 'bottom-right', 'dimOutOfStockImage' => true ) ), 'The out-of-stock badge position and dimmed images become wrapper classes' );
+		$this->assert_same( array(), ProductCarouselRenderer::badge_classes( array( 'outOfStockBadgePosition' => 'top-left', 'dimOutOfStockImage' => false ) ), 'The default out-of-stock position and undimmed images add no class' );
+		$this->assert_same( array(), ProductCarouselRenderer::badge_classes( array( 'outOfStockBadgePosition' => 'x" onclick="y' ) ), 'An unknown out-of-stock position adds nothing' );
+		$parts = ProductCarouselRenderer::build_card_context( array( 'showOutOfStockBadge' => array( 'Desktop' => false, 'Tablet' => false, 'Mobile' => true ), 'outOfStockBadgeText' => 'Gone' ) );
+		$this->assert_same( array( true, 'Gone' ), array( $parts['show_out_of_stock_badge'], $parts['out_of_stock_text'] ), 'The out-of-stock badge prints when it shows on any device' );
+		$parts = ProductCarouselRenderer::build_card_context( array( 'showOutOfStockBadge' => true, 'outOfStockBadgeText' => array( 'x' ) ) );
+		$this->assert_same( array( false, '' ), array( $parts['show_out_of_stock_badge'], $parts['out_of_stock_text'] ), 'Malformed out-of-stock attributes fall back to off and empty' );
 		$this->assert_contains( 'has-badge-top-left has-badge-pill', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'saleBadgePosition' => 'top-left', 'saleBadgeShape' => 'pill' ) ) ), 'The wrapper carries the badge classes' );
 	}
 

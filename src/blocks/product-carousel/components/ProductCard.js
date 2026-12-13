@@ -302,24 +302,26 @@ const AddToCartButton = ( { product, buttonText } ) => {
  * filters only change the front end, so for those the preview is an
  * approximation.
  *
- * @param {Object}  props                 Component props.
- * @param {Object}  props.product         Store API product.
- * @param {string}  props.nameTag         Tag of the product name.
- * @param {boolean} props.showImage       Whether the image (and the sale badge on it) shows.
- * @param {boolean} props.showName        Whether the name shows.
- * @param {boolean} props.showPrice       Whether the price shows.
- * @param {boolean} props.showBadge       Whether the sale badge shows.
- * @param {boolean} props.showButton      Whether the add to cart button shows.
- * @param {string}  props.buttonText      Custom button text, or empty.
- * @param {boolean} props.showRating      Whether the star rating shows.
- * @param {boolean} props.showReviewCount Whether the review count shows.
- * @param {boolean} props.showEmptyRating Whether unrated products show empty stars.
- * @param {boolean} props.showStock       Whether the stock text shows.
- * @param {boolean} props.showStockBar    Whether the stock bar shows.
- * @param {string}  props.badgeContent    `text`, `percentage` or `both` on the sale badge.
- * @param {string}  props.badgeText       Custom sale badge text, or empty.
- * @param {boolean} props.lazyLoad        Whether the image loads lazily.
- * @param {string}  props.slideClass      Class of the outer element.
+ * @param {Object}  props                     Component props.
+ * @param {Object}  props.product             Store API product.
+ * @param {string}  props.nameTag             Tag of the product name.
+ * @param {boolean} props.showImage           Whether the image (and the sale badge on it) shows.
+ * @param {boolean} props.showName            Whether the name shows.
+ * @param {boolean} props.showPrice           Whether the price shows.
+ * @param {boolean} props.showBadge           Whether the sale badge shows.
+ * @param {boolean} props.showButton          Whether the add to cart button shows.
+ * @param {string}  props.buttonText          Custom button text, or empty.
+ * @param {boolean} props.showRating          Whether the star rating shows.
+ * @param {boolean} props.showReviewCount     Whether the review count shows.
+ * @param {boolean} props.showEmptyRating     Whether unrated products show empty stars.
+ * @param {boolean} props.showStock           Whether the stock text shows.
+ * @param {boolean} props.showStockBar        Whether the stock bar shows.
+ * @param {string}  props.badgeContent        `text`, `percentage` or `both` on the sale badge.
+ * @param {string}  props.badgeText           Custom sale badge text, or empty.
+ * @param {boolean} props.showOutOfStockBadge Whether sold-out products show the out-of-stock badge.
+ * @param {string}  props.outOfStockText      Custom out-of-stock badge text, or empty.
+ * @param {boolean} props.lazyLoad            Whether the image loads lazily.
+ * @param {string}  props.slideClass          Class of the outer element.
  * @return {Element} Slide.
  */
 const ProductCard = ( {
@@ -338,6 +340,8 @@ const ProductCard = ( {
 	showStockBar = false,
 	badgeContent = 'text',
 	badgeText = '',
+	showOutOfStockBadge = false,
+	outOfStockText = '',
 	lazyLoad = true,
 	slideClass = 'swiper-slide',
 } ) => {
@@ -368,14 +372,24 @@ const ProductCard = ( {
 								lazyLoad={ lazyLoad }
 							/>
 						</a>
-						{ showBadge && product.on_sale && (
-							<span className="onsale">
-								{ saleBadgeText(
-									product,
-									badgeContent,
-									badgeText
-								) }
+						{ showOutOfStockBadge && ! product.is_in_stock ? (
+							<span className="gslider-product-carousel-out-of-stock">
+								{ String( outOfStockText || '' )
+									.replace( /<[^>]*>/g, '' )
+									.trim() ||
+									__( 'Out of stock', 'gslider-blocks' ) }
 							</span>
+						) : (
+							showBadge &&
+							product.on_sale && (
+								<span className="onsale">
+									{ saleBadgeText(
+										product,
+										badgeContent,
+										badgeText
+									) }
+								</span>
+							)
 						) }
 					</div>
 				) }
