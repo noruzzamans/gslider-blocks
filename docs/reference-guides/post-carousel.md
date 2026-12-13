@@ -242,9 +242,9 @@ These rules live in the shared front-end code in `src/carousel/`, so every block
 - **Pause on focus:** autoplay, and the marquee, stop while keyboard focus is inside the block (`focusHold.js`). They start again when focus leaves, unless the visitor pressed the pause button. Pressing play starts them at once, even while focus stays on the button. Only focus the browser shows as keyboard focus (`:focus-visible`) holds them, so a mouse click on an arrow does not. The marquee stops where it is instead of finishing its current slide. The play/pause button and the focus hold share one control per carousel (`motionControl.js`), so neither restarts motion the other still holds. Under reduced motion nothing moves, so nothing is held.
 - **Tab order:** the play/pause button comes before the slides. Links and buttons in slides that are less than half in view get `tabindex="-1"`. Their own value is kept in `data-gslider-tabindex` and put back when the slide comes into view: after each transition, on resize, and when keyboard focus stops a marquee. With the `fade`, `cube`, `flip` and `cards` effects, only the active slide counts as in view. Slides are not made `inert`, so a card that peeks in at the edge stays clickable with the mouse and readable by a screen reader, and nothing shifts. An element the markup already keeps out of the tab order, such as the image link next to a linked title, stays out.
 - **What Swiper adds at run time** (Swiper 11.2.6, checked in Chrome on the front end):
-  - each slide gets `role="group"` and `aria-label="1 / 6"` (position / count);
-  - the slide wrapper gets `aria-live="off"` while autoplay runs, and `aria-live="polite"` otherwise, so a screen reader announces slides changed by the arrows or pagination but not those changed by autoplay;
-  - no `aria-roledescription` is set.
+    - each slide gets `role="group"` and `aria-label="1 / 6"` (position / count);
+    - the slide wrapper gets `aria-live="off"` while autoplay runs, and `aria-live="polite"` otherwise, so a screen reader announces slides changed by the arrows or pagination but not those changed by autoplay;
+    - no `aria-roledescription` is set.
 
 ---
 
