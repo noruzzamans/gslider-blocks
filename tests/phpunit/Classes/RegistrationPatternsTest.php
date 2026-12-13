@@ -180,7 +180,7 @@ class RegistrationPatternsTest {
 			],
 			'gslider-blocks/product-showcase-carousel'    => [
 				'slug'  => 'image-slider',
-				'title' => 'E-commerce Product Showcase Carousel',
+				'title' => 'Image Showcase Carousel',
 				'cat'   => 'gallery',
 			],
 			'gslider-blocks/social-proof-testimonial-cards' => [
