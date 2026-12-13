@@ -10,8 +10,20 @@ describe( 'Shared carousel: pagination styles', () => {
 		} );
 		expect( settings.pagination.renderNumbers ).toBeUndefined();
 		expect(
-			settings.pagination.renderBullet( 2, 'swiper-pagination-bullet' )
-		).toBe( '<span class="swiper-pagination-bullet">3</span>' );
+			settings.pagination.renderBullet.call(
+				{
+					params: {
+						a11y: {
+							paginationBulletMessage: 'Go to slide {{index}}',
+						},
+					},
+				},
+				2,
+				'swiper-pagination-bullet'
+			)
+		).toBe(
+			'<span class="swiper-pagination-bullet" role="button" aria-label="Go to slide 3">3</span>'
+		);
 	} );
 
 	it( 'leaves other settings alone', () => {

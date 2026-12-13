@@ -5,9 +5,26 @@
  */
 
 /**
+ * A numbered bullet. Swiper's a11y module names bullets only when it draws
+ * them itself, so a numbered bullet carries the role and the name it would
+ * get ("Go to slide N", from the a11y message) and the number it shows.
+ *
+ * @param {number} index     Bullet index, from zero.
+ * @param {string} className Swiper's bullet class.
+ * @param {string} message   Swiper's `a11y.paginationBulletMessage`.
+ * @return {string} Bullet HTML.
+ */
+export const numberedBullet = ( index, className, message ) => {
+	const number = index + 1;
+	const label = String( message || 'Go to slide {{index}}' )
+		.replace( '{{index}}', String( number ) )
+		.replace( /[&<>"]/g, ( char ) => `&#${ char.charCodeAt( 0 ) };` );
+	return `<span class="${ className }" role="button" aria-label="${ label }">${ number }</span>`;
+};
+
+/**
  * Numbered bullets: the settings carry `pagination.renderNumbers`, which
- * becomes Swiper's `renderBullet`. Swiper's a11y module keeps each bullet a
- * labelled, focusable button ("Go to slide N").
+ * becomes Swiper's `renderBullet`.
  *
  * @param {Object} settings Swiper settings, changed in place.
  * @return {Object} The settings.
@@ -15,8 +32,14 @@
 export const applyPaginationStyle = ( settings ) => {
 	if ( settings?.pagination?.renderNumbers ) {
 		delete settings.pagination.renderNumbers;
-		settings.pagination.renderBullet = ( index, className ) =>
-			`<span class="${ className }">${ index + 1 }</span>`;
+		// Swiper calls it with the instance as `this`.
+		settings.pagination.renderBullet = function ( index, className ) {
+			return numberedBullet(
+				index,
+				className,
+				this?.params?.a11y?.paginationBulletMessage
+			);
+		};
 	}
 	return settings;
 };

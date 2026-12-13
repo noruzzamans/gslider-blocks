@@ -29,6 +29,7 @@ import { normalizeContentOrder } from './content-order';
 import blockAttributes from './attributes';
 import createFittedSwiper from '@Carousel/fitColumns';
 import { stepsOf, slidesPerGroup } from '@Carousel/slidesPerStep';
+import { numberedBullet } from '@Carousel/paginationStyles';
 import holdWhileEditing from '@Carousel/editorHold';
 import GridSwiperWrapper, {
 	gridPostCountUpdates,
@@ -417,8 +418,11 @@ export default function Edit( {
 	)
 		? paginationType
 		: '';
+	// Swiper takes the slot of the chosen position; the other stays an empty pagination.
 	const paginationClassName = ( position ) =>
-		paginationStyle === 'scrollbar'
+		paginationStyle === 'scrollbar' &&
+		position ===
+			( paginationPositionType === 'outside' ? 'outside' : 'inside' )
 			? `swiper-scrollbar gslider-carousel-scrollbar is-${ position }`
 			: `swiper-pagination ${ PAGINATION_CLASS }${
 					paginationStyle ? ` is-${ paginationStyle }` : ''
@@ -838,9 +842,10 @@ export default function Edit( {
 												index,
 												className
 											) =>
-												`<span class="${ className }">${
-													index + 1
-												}</span>`,
+												numberedBullet(
+													index,
+													className
+												),
 									  }
 									: {} ),
 								el:

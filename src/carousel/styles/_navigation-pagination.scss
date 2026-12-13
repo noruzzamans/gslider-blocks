@@ -112,6 +112,7 @@
 
 	/* Scrollbar: a slider the arrow keys move (paginationStyles.js). */
 	.gslider-carousel-scrollbar {
+		--swiper-scrollbar-size: 6px;
 		height: 6px;
 		border-radius: 3px;
 		cursor: pointer;
@@ -127,7 +128,9 @@
 			cursor: grab;
 		}
 
-		&.is-outside {
+		/* Below the slides: over Swiper's absolute placement of its scrollbar. */
+		&.is-outside,
+		&.is-outside.swiper-scrollbar-horizontal {
 			position: relative;
 			inset: auto;
 			width: 100%;
