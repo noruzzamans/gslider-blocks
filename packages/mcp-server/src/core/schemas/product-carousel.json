@@ -19,7 +19,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 457,
+  "totalAttributes": 476,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -1384,6 +1384,14 @@
         "Mobile": false
       }
     },
+    "showOutOfStockBadge": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
+      }
+    },
     "equalHeight": {
       "type": "boolean",
       "default": true
@@ -2376,6 +2384,110 @@
     "saleBadgeBorderRadiusLink": {
       "type": "boolean",
       "default": true
+    },
+    "outOfStockBadgeText": {
+      "type": "string",
+      "default": ""
+    },
+    "outOfStockBadgePosition": {
+      "type": "string",
+      "default": "top-left"
+    },
+    "dimOutOfStockImage": {
+      "type": "boolean",
+      "default": false
+    },
+    "outOfStockBadgeFontFamily": {
+      "type": "string",
+      "default": ""
+    },
+    "outOfStockBadgeFontSize": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "outOfStockBadgeFontSizeUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "outOfStockBadgeFontWeight": {
+      "type": "string",
+      "default": ""
+    },
+    "outOfStockBadgeFontStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "outOfStockBadgeTextTransform": {
+      "type": "string",
+      "default": ""
+    },
+    "outOfStockBadgeTextDecoration": {
+      "type": "string",
+      "default": ""
+    },
+    "outOfStockBadgeLineHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "outOfStockBadgeLineHeightUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "outOfStockBadgeLetterSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "outOfStockBadgeLetterSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "outOfStockBadgeWordSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "outOfStockBadgeWordSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "outOfStockBadgeColor": {
+      "type": "string",
+      "default": "#ffffff"
+    },
+    "outOfStockBadgeBackgroundColor": {
+      "type": "string",
+      "default": "#1e1e1e"
     },
     "presetStyle": {
       "type": "string",

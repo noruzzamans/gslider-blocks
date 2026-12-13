@@ -28,6 +28,7 @@ const elementAttributes = {
 	showProductRating: responsive( true ),
 	showStockLabel: responsive( false ),
 	showStockBar: responsive( false ),
+	showOutOfStockBadge: responsive( false ),
 
 	/** Card layout */
 	equalHeight: { type: 'boolean', default: true },
@@ -79,6 +80,14 @@ const elementAttributes = {
 	saleBadgeColor: { type: 'string', default: '#ffffff' },
 	saleBadgeBackgroundColor: { type: 'string', default: '#b32d2e' },
 	...spacingAttributes( 'saleBadge', 'BorderRadius' ),
+
+	/** Out-of-stock badge: shown instead of the sale badge on sold-out products */
+	outOfStockBadgeText: { type: 'string', default: '' },
+	outOfStockBadgePosition: { type: 'string', default: 'top-left' },
+	dimOutOfStockImage: { type: 'boolean', default: false },
+	...typographyAttributes( 'outOfStockBadge' ),
+	outOfStockBadgeColor: { type: 'string', default: '#ffffff' },
+	outOfStockBadgeBackgroundColor: { type: 'string', default: '#1e1e1e' },
 };
 
 export default elementAttributes;

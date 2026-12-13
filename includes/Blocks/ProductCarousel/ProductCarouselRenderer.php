@@ -178,9 +178,11 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
         }
 
         /**
-         * Wrapper classes for the sale badge's position and shape.
+         * Wrapper classes for the badges: the sale badge's position and shape,
+         * the out-of-stock badge's position, and dimmed sold-out images.
          *
-         * An empty or unknown value adds no class, so the theme's badge stays.
+         * An empty or unknown value adds no class, so the theme's sale badge stays
+         * and the out-of-stock badge sits at the top start corner.
          *
          * @since 1.2.4
          *
@@ -196,6 +198,13 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             }
             if ( in_array( $shape, array( 'pill', 'square', 'circle', 'ribbon' ), true ) ) {
                 $classes[] = 'has-badge-' . $shape;
+            }
+            $stock_position = (string) ( $attributes['outOfStockBadgePosition'] ?? '' );
+            if ( in_array( $stock_position, array( 'top-right', 'bottom-left', 'bottom-right' ), true ) ) {
+                $classes[] = 'has-stock-badge-' . $stock_position;
+            }
+            if ( ! empty( $attributes['dimOutOfStockImage'] ) ) {
+                $classes[] = 'has-dimmed-out-of-stock';
             }
             return $classes;
         }
@@ -225,14 +234,16 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
                     ? AttributeSanitizer::is_any_breakpoint_enabled( $attributes[ $attribute ] )
                     : true;
             }
-            $context['button_text']       = isset( $attributes['addToCartText'] ) && is_string( $attributes['addToCartText'] ) ? $attributes['addToCartText'] : '';
-            $context['show_rating']       = ! isset( $attributes['showProductRating'] ) || ! is_array( $attributes['showProductRating'] ) || AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showProductRating'] );
-            $context['show_review_count'] = ! empty( $attributes['showReviewCount'] );
-            $context['show_empty_rating'] = ! empty( $attributes['showEmptyRating'] );
-            $context['show_stock']        = isset( $attributes['showStockLabel'] ) && is_array( $attributes['showStockLabel'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showStockLabel'] );
-            $context['badge_content']     = isset( $attributes['saleBadgeContent'] ) && in_array( $attributes['saleBadgeContent'], array( 'text', 'percentage', 'both' ), true ) ? $attributes['saleBadgeContent'] : 'text';
-            $context['badge_text']        = isset( $attributes['saleBadgeText'] ) && is_string( $attributes['saleBadgeText'] ) ? $attributes['saleBadgeText'] : '';
-            $context['show_stock_bar']    = isset( $attributes['showStockBar'] ) && is_array( $attributes['showStockBar'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showStockBar'] );
+            $context['button_text']             = isset( $attributes['addToCartText'] ) && is_string( $attributes['addToCartText'] ) ? $attributes['addToCartText'] : '';
+            $context['show_rating']             = ! isset( $attributes['showProductRating'] ) || ! is_array( $attributes['showProductRating'] ) || AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showProductRating'] );
+            $context['show_review_count']       = ! empty( $attributes['showReviewCount'] );
+            $context['show_empty_rating']       = ! empty( $attributes['showEmptyRating'] );
+            $context['show_stock']              = isset( $attributes['showStockLabel'] ) && is_array( $attributes['showStockLabel'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showStockLabel'] );
+            $context['badge_content']           = isset( $attributes['saleBadgeContent'] ) && in_array( $attributes['saleBadgeContent'], array( 'text', 'percentage', 'both' ), true ) ? $attributes['saleBadgeContent'] : 'text';
+            $context['badge_text']              = isset( $attributes['saleBadgeText'] ) && is_string( $attributes['saleBadgeText'] ) ? $attributes['saleBadgeText'] : '';
+            $context['show_out_of_stock_badge'] = isset( $attributes['showOutOfStockBadge'] ) && is_array( $attributes['showOutOfStockBadge'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showOutOfStockBadge'] );
+            $context['out_of_stock_text']       = isset( $attributes['outOfStockBadgeText'] ) && is_string( $attributes['outOfStockBadgeText'] ) ? $attributes['outOfStockBadgeText'] : '';
+            $context['show_stock_bar']          = isset( $attributes['showStockBar'] ) && is_array( $attributes['showStockBar'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showStockBar'] );
             return $context;
         }
 

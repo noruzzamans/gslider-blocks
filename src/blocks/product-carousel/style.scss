@@ -239,6 +239,44 @@ $pagination: ".swiper-pagination-product-carousel";
 		clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0.7em 50%);
 	}
 
+	/*
+	 * Out-of-stock badge: top start corner unless a position class moves it.
+	 * The colours are the attribute defaults (16:1 contrast), so the badge
+	 * stays readable before the block's own styles are saved.
+	 */
+	.gslider-product-carousel-image .gslider-product-carousel-out-of-stock {
+		position: absolute;
+		color: #fff;
+		background-color: #1e1e1e;
+		z-index: 1;
+		top: 8px;
+		inset-inline-start: 8px;
+		padding: 0.25em 0.75em;
+		border-radius: 3px;
+		font-size: 0.8125em;
+		font-weight: 600;
+		line-height: 1.4;
+	}
+
+	&.has-stock-badge-top-right .gslider-product-carousel-out-of-stock {
+		inset-inline: auto 8px;
+	}
+
+	&.has-stock-badge-bottom-left .gslider-product-carousel-out-of-stock {
+		top: auto;
+		bottom: 8px;
+	}
+
+	&.has-stock-badge-bottom-right .gslider-product-carousel-out-of-stock {
+		top: auto;
+		bottom: 8px;
+		inset-inline: auto 8px;
+	}
+
+	&.has-dimmed-out-of-stock .outofstock .gslider-product-carousel-image img {
+		opacity: 0.5;
+	}
+
 	.gslider-product-carousel-name {
 		margin: 12px 0 4px;
 		overflow-wrap: anywhere;

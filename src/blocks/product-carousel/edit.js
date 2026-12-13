@@ -40,7 +40,8 @@ const isSameValue = ( a, b ) => {
 };
 
 /**
- * Wrapper classes for the sale badge's position and shape, as
+ * Wrapper classes for the badges' position and shape and dimmed sold-out
+ * images, as
  * ProductCarouselRenderer::badge_classes() prints them on the page.
  *
  * @param {Object} attributes Block attributes.
@@ -58,6 +59,12 @@ export const badgeClasses = ( attributes ) =>
 		)
 			? `has-badge-${ attributes.saleBadgeShape }`
 			: '',
+		[ 'top-right', 'bottom-left', 'bottom-right' ].includes(
+			attributes.outOfStockBadgePosition
+		)
+			? `has-stock-badge-${ attributes.outOfStockBadgePosition }`
+			: '',
+		attributes.dimOutOfStockImage ? 'has-dimmed-out-of-stock' : '',
 	].filter( Boolean );
 
 /** Editor-only attributes that must not make useBlockIdGenerator issue a new ID. */
