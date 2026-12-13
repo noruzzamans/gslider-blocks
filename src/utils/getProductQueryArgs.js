@@ -685,7 +685,8 @@ export const getProductQueryArgs = (
 	// and the SKU; it reads any product taxonomy under its `_unstable_tax_` prefix.
 	if ( options.source !== 'picked' ) {
 		if ( options.hiddenTypes.length ) {
-			args._unstable_tax_product_type = options.hiddenTypes;
+			// A comma-separated list: the Store API refuses an array here.
+			args._unstable_tax_product_type = options.hiddenTypes.join( ',' );
 			args._unstable_tax_product_type_operator = 'not_in';
 		}
 		if ( options.keyword ) {

@@ -769,7 +769,7 @@ describe( 'Price range and free products', () => {
 				hiddenProductTypes: [ 'external', 'grouped', 'external' ],
 			} )
 		).toMatchObject( {
-			_unstable_tax_product_type: [ 'external', 'grouped' ],
+			_unstable_tax_product_type: 'external,grouped',
 			_unstable_tax_product_type_operator: 'not_in',
 		} );
 		expect(
