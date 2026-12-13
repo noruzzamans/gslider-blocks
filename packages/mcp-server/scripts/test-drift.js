@@ -302,12 +302,17 @@ export function allowedValuesProblems( slug, block ) {
 			);
 			continue;
 		}
-		const defaults =
+		// An array attribute holds a list of allowed values: each item must be allowed.
+		let defaults = [ attr.default ];
+		if ( attr.type === 'array' && Array.isArray( attr.default ) ) {
+			defaults = attr.default;
+		} else if (
 			attr.type === 'object' &&
 			attr.default &&
 			typeof attr.default === 'object'
-				? Object.values( attr.default )
-				: [ attr.default ];
+		) {
+			defaults = Object.values( attr.default );
+		}
 		for ( const value of defaults ) {
 			if ( value !== undefined && ! isAllowed( values, value ) ) {
 				problems.push(
