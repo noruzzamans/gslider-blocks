@@ -4,6 +4,7 @@
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { decodeEntities } from '@wordpress/html-entities';
 import { Fragment } from '@wordpress/element';
+import { descriptionText, cutDescription } from './productDescription';
 
 /** Tags the product name may use, as ProductCardBuilder::NAME_TAGS. */
 const NAME_TAGS = [ 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div', 'span' ];
@@ -138,6 +139,65 @@ export const saleBadgeText = ( product, content = 'text', custom = '' ) => {
 		: /* translators: %d: discount in percent. */
 		  sprintf( __( '-%d%%', 'gslider-blocks' ), percent );
 	return content === 'both' ? `${ sale } ${ text }` : text;
+};
+
+/**
+ * The description and "Read more" link, as
+ * ProductCardBuilder::render_description() prints them.
+ *
+ * @param {Object}   props              Component properties.
+ * @param {Object}   props.product      Store API product.
+ * @param {string}   props.source       `short` or `full`.
+ * @param {string}   props.limitType    `words`, `characters` or `lines`.
+ * @param {number}   props.limit        Most words or characters.
+ * @param {boolean}  props.showReadMore Whether the link shows.
+ * @param {string}   props.readMoreText Custom link text, or empty.
+ * @param {string}   props.link         Product URL.
+ * @param {string}   props.name         Plain product name.
+ * @param {Function} props.onClick      Link click handler.
+ * @return {Element|null} Description.
+ */
+const ProductDescription = ( {
+	product,
+	source,
+	limitType,
+	limit,
+	showReadMore,
+	readMoreText,
+	link,
+	name,
+	onClick,
+} ) => {
+	const text = descriptionText( product, source );
+	if ( ! text ) {
+		return null;
+	}
+	const label =
+		String( readMoreText || '' )
+			.replace( /<(script|style)[^>]*?>[\s\S]*?<\/\1>/gi, '' )
+			.replace( /<[^>]*>/g, '' )
+			.trim() || __( 'Read more', 'gslider-blocks' );
+	return (
+		<div className="gslider-product-carousel-description">
+			<p
+				className={ `gslider-product-carousel-description-text${
+					limitType === 'lines' ? ' is-clamped' : ''
+				}` }
+			>
+				{ cutDescription( text, limitType, limit ) }
+			</p>
+			{ showReadMore && (
+				<a
+					className="gslider-product-carousel-read-more"
+					href={ link }
+					onClick={ onClick }
+				>
+					{ label }
+					<span className="screen-reader-text">: { name }</span>
+				</a>
+			) }
+		</div>
+	);
 };
 
 /**
@@ -410,34 +470,40 @@ const AddToCartButton = ( { product, buttonText } ) => {
  * filters only change the front end, so for those the preview is an
  * approximation.
  *
- * @param {Object}  props                     Component props.
- * @param {Object}  props.product             Store API product.
- * @param {string}  props.nameTag             Tag of the product name.
- * @param {boolean} props.showImage           Whether the image (and the sale badge on it) shows.
- * @param {boolean} props.showName            Whether the name shows.
- * @param {boolean} props.showPrice           Whether the price shows.
- * @param {boolean} props.showBadge           Whether the sale badge shows.
- * @param {boolean} props.showButton          Whether the add to cart button shows.
- * @param {string}  props.buttonText          Custom button text, or empty.
- * @param {boolean} props.showRating          Whether the star rating shows.
- * @param {boolean} props.showReviewCount     Whether the review count shows.
- * @param {boolean} props.showEmptyRating     Whether unrated products show empty stars.
- * @param {boolean} props.showStock           Whether the stock text shows.
- * @param {boolean} props.showStockBar        Whether the stock bar shows.
- * @param {string}  props.badgeContent        `text`, `percentage` or `both` on the sale badge.
- * @param {string}  props.badgeText           Custom sale badge text, or empty.
- * @param {boolean} props.showOutOfStockBadge Whether sold-out products show the out-of-stock badge.
- * @param {string}  props.outOfStockText      Custom out-of-stock badge text, or empty.
- * @param {string}  props.salePosition        Corner of the sale badge.
- * @param {string}  props.outOfStockPosition  Corner of the out-of-stock badge.
- * @param {Array}   props.badges              Other badges the product earns, from badgesFor().
- * @param {boolean} props.showCategories      Whether the category label shows.
- * @param {boolean} props.showTags            Whether the tag label shows.
- * @param {number}  props.categoryMax         Most categories shown.
- * @param {number}  props.tagMax              Most tags shown.
- * @param {boolean} props.termLinks           Whether terms link to their archives.
- * @param {boolean} props.lazyLoad            Whether the image loads lazily.
- * @param {string}  props.slideClass          Class of the outer element.
+ * @param {Object}  props                      Component props.
+ * @param {Object}  props.product              Store API product.
+ * @param {string}  props.nameTag              Tag of the product name.
+ * @param {boolean} props.showImage            Whether the image (and the sale badge on it) shows.
+ * @param {boolean} props.showName             Whether the name shows.
+ * @param {boolean} props.showPrice            Whether the price shows.
+ * @param {boolean} props.showBadge            Whether the sale badge shows.
+ * @param {boolean} props.showButton           Whether the add to cart button shows.
+ * @param {string}  props.buttonText           Custom button text, or empty.
+ * @param {boolean} props.showRating           Whether the star rating shows.
+ * @param {boolean} props.showReviewCount      Whether the review count shows.
+ * @param {boolean} props.showEmptyRating      Whether unrated products show empty stars.
+ * @param {boolean} props.showStock            Whether the stock text shows.
+ * @param {boolean} props.showStockBar         Whether the stock bar shows.
+ * @param {string}  props.badgeContent         `text`, `percentage` or `both` on the sale badge.
+ * @param {string}  props.badgeText            Custom sale badge text, or empty.
+ * @param {boolean} props.showOutOfStockBadge  Whether sold-out products show the out-of-stock badge.
+ * @param {string}  props.outOfStockText       Custom out-of-stock badge text, or empty.
+ * @param {string}  props.salePosition         Corner of the sale badge.
+ * @param {string}  props.outOfStockPosition   Corner of the out-of-stock badge.
+ * @param {Array}   props.badges               Other badges the product earns, from badgesFor().
+ * @param {boolean} props.showCategories       Whether the category label shows.
+ * @param {boolean} props.showTags             Whether the tag label shows.
+ * @param {number}  props.categoryMax          Most categories shown.
+ * @param {number}  props.tagMax               Most tags shown.
+ * @param {boolean} props.termLinks            Whether terms link to their archives.
+ * @param {boolean} props.lazyLoad             Whether the image loads lazily.
+ * @param {string}  props.slideClass           Class of the outer element.
+ * @param {boolean} props.showDescription      Whether the description shows.
+ * @param {string}  props.descriptionSource    `short` or `full`.
+ * @param {string}  props.descriptionLimitType `words`, `characters` or `lines`.
+ * @param {number}  props.descriptionLimit     Most words or characters.
+ * @param {boolean} props.showReadMore         Whether the "Read more" link shows.
+ * @param {string}  props.readMoreText         Custom link text, or empty.
  * @return {Element} Slide.
  */
 const ProductCard = ( {
@@ -466,6 +532,12 @@ const ProductCard = ( {
 	categoryMax = 2,
 	tagMax = 2,
 	termLinks = true,
+	showDescription = false,
+	descriptionSource = 'short',
+	descriptionLimitType = 'words',
+	descriptionLimit = 20,
+	showReadMore = false,
+	readMoreText = '',
 	lazyLoad = true,
 	slideClass = 'swiper-slide',
 } ) => {
@@ -573,6 +645,19 @@ const ProductCard = ( {
 								{ name }
 							</a>
 						</NameTag>
+					) }
+					{ showDescription && (
+						<ProductDescription
+							product={ product }
+							source={ descriptionSource }
+							limitType={ descriptionLimitType }
+							limit={ descriptionLimit }
+							showReadMore={ showReadMore }
+							readMoreText={ readMoreText }
+							link={ link }
+							name={ name }
+							onClick={ stay }
+						/>
 					) }
 					{ showRating && (
 						<ProductRating

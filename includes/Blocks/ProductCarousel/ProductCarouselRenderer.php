@@ -180,6 +180,27 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
         }
 
         /**
+         * The description limit from the Desktop key, within the range of its
+         * type: 1 to 200 words, 1 to 1000 characters or 1 to 10 lines.
+         *
+         * @since 1.2.4
+         *
+         * @param array  $attributes Block attributes.
+         * @param string $type       Limit type.
+         * @return int
+         */
+        private static function description_limit( array $attributes, string $type ): int {
+            $raw   = $attributes['productDescriptionLimit'] ?? null;
+            $value = is_array( $raw ) ? ( $raw['Desktop'] ?? null ) : $raw;
+            $max   = array(
+                'words'      => 200,
+                'characters' => 1000,
+                'lines'      => 10,
+            );
+            return is_numeric( $value ) ? min( $max[ $type ], max( 1, (int) $value ) ) : ( 'lines' === $type ? 2 : 20 );
+        }
+
+        /**
          * A whole number from the Desktop key, which the editor syncs to every
          * device, kept between 1 and 10.
          *
@@ -268,6 +289,12 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $context['category_max']            = self::desktop_number( $attributes['categoryLabelMax'] ?? null, 2 );
             $context['tag_max']                 = self::desktop_number( $attributes['tagLabelMax'] ?? null, 2 );
             $context['term_links']              = false !== ( $attributes['termLabelLink'] ?? true );
+            $context['show_description']        = isset( $attributes['showProductDescription'] ) && is_array( $attributes['showProductDescription'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showProductDescription'] );
+            $context['description_source']      = 'full' === ( $attributes['productDescriptionSource'] ?? 'short' ) ? 'full' : 'short';
+            $context['description_limit_type']  = isset( $attributes['productDescriptionLimitType'] ) && in_array( $attributes['productDescriptionLimitType'], array( 'words', 'characters', 'lines' ), true ) ? $attributes['productDescriptionLimitType'] : 'words';
+            $context['description_limit']       = self::description_limit( $attributes, $context['description_limit_type'] );
+            $context['show_read_more']          = ! empty( $attributes['showReadMore'] );
+            $context['read_more_text']          = isset( $attributes['readMoreText'] ) && is_string( $attributes['readMoreText'] ) ? $attributes['readMoreText'] : '';
             $context['show_stock_bar']          = isset( $attributes['showStockBar'] ) && is_array( $attributes['showStockBar'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showStockBar'] );
             return $context;
         }

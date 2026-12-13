@@ -14,6 +14,10 @@ const TOGGLE_ITEMS = [
 	},
 	{ key: 'showTagLabel', label: __( 'Show Tags', 'gslider-blocks' ) },
 	{ key: 'showProductName', label: __( 'Show Name', 'gslider-blocks' ) },
+	{
+		key: 'showProductDescription',
+		label: __( 'Show Description', 'gslider-blocks' ),
+	},
 	{ key: 'showProductRating', label: __( 'Show Rating', 'gslider-blocks' ) },
 	{ key: 'showProductPrice', label: __( 'Show Price', 'gslider-blocks' ) },
 	{

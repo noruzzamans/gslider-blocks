@@ -24,6 +24,7 @@ const TOGGLED_PARTS = [
 	[ 'showStockBar', '.gslider-product-carousel-stock-bar' ],
 	[ 'showCategoryLabel', '.gslider-product-carousel-categories' ],
 	[ 'showTagLabel', '.gslider-product-carousel-tags' ],
+	[ 'showProductDescription', '.gslider-product-carousel-description' ],
 	[
 		'showOutOfStockBadge',
 		'.gslider-product-carousel-image .gslider-product-carousel-out-of-stock',
@@ -116,6 +117,18 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 		rule(
 			`${ wrapper } .gslider-product-carousel-terms a:hover, ${ wrapper } .gslider-product-carousel-terms a:focus-visible`,
 			declare( 'color', attributes.termLabelColorHover )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-description-text`,
+			declare( 'color', attributes.productDescriptionColor )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-read-more`,
+			declare( 'color', attributes.readMoreColor )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-read-more:hover, ${ wrapper } .gslider-product-carousel-read-more:focus-visible`,
+			declare( 'color', attributes.readMoreColorHover )
 		),
 		rule( nameLink, declare( 'color', attributes.productNameColor ) ),
 		rule(
@@ -266,6 +279,31 @@ export const buildCardDeviceStyles = ( attributes, device, wrapper ) =>
 		rule(
 			`${ wrapper } .gslider-product-carousel-terms`,
 			buildTypographyCss( attributes, 'termLabel', device )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-description-text`,
+			[
+				buildTypographyCss( attributes, 'productDescription', device ),
+				attributes.productDescriptionLimitType === 'lines' &&
+				attributes.productDescriptionLimit?.[ device ]
+					? `-webkit-line-clamp: ${ Math.min(
+							10,
+							Math.max(
+								1,
+								parseInt(
+									attributes.productDescriptionLimit[
+										device
+									],
+									10
+								) || 2
+							)
+					  ) };`
+					: '',
+			].join( ' ' )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-read-more`,
+			buildTypographyCss( attributes, 'readMore', device )
 		),
 		rule(
 			`${ wrapper } .gslider-product-carousel-price .price`,

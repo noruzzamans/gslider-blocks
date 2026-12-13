@@ -21,7 +21,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 527,
+  "totalAttributes": 563,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -101,6 +101,15 @@
       "bullets",
       "fraction",
       "progressbar"
+    ],
+    "productDescriptionLimitType": [
+      "words",
+      "characters",
+      "lines"
+    ],
+    "productDescriptionSource": [
+      "short",
+      "full"
     ],
     "productSource": [
       "latest",
@@ -1412,6 +1421,14 @@
         "Mobile": false
       }
     },
+    "showProductDescription": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
+      }
+    },
     "equalHeight": {
       "type": "boolean",
       "default": true
@@ -1862,6 +1879,214 @@
       "default": ""
     },
     "productNameColorHover": {
+      "type": "string",
+      "default": ""
+    },
+    "productDescriptionSource": {
+      "type": "string",
+      "default": "short"
+    },
+    "productDescriptionLimitType": {
+      "type": "string",
+      "default": "words"
+    },
+    "productDescriptionLimit": {
+      "type": "object",
+      "default": {
+        "Desktop": 20,
+        "Tablet": 20,
+        "Mobile": 20
+      }
+    },
+    "productDescriptionFontFamily": {
+      "type": "string",
+      "default": ""
+    },
+    "productDescriptionFontSize": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "productDescriptionFontSizeUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "productDescriptionFontWeight": {
+      "type": "string",
+      "default": ""
+    },
+    "productDescriptionFontStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "productDescriptionTextTransform": {
+      "type": "string",
+      "default": ""
+    },
+    "productDescriptionTextDecoration": {
+      "type": "string",
+      "default": ""
+    },
+    "productDescriptionLineHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "productDescriptionLineHeightUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "productDescriptionLetterSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "productDescriptionLetterSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "productDescriptionWordSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "productDescriptionWordSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "productDescriptionColor": {
+      "type": "string",
+      "default": ""
+    },
+    "showReadMore": {
+      "type": "boolean",
+      "default": false
+    },
+    "readMoreText": {
+      "type": "string",
+      "default": ""
+    },
+    "readMoreFontFamily": {
+      "type": "string",
+      "default": ""
+    },
+    "readMoreFontSize": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "readMoreFontSizeUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "readMoreFontWeight": {
+      "type": "string",
+      "default": ""
+    },
+    "readMoreFontStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "readMoreTextTransform": {
+      "type": "string",
+      "default": ""
+    },
+    "readMoreTextDecoration": {
+      "type": "string",
+      "default": ""
+    },
+    "readMoreLineHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "readMoreLineHeightUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "readMoreLetterSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "readMoreLetterSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "readMoreWordSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "readMoreWordSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "readMoreColorSwitcher": {
+      "type": "string",
+      "default": "normal"
+    },
+    "readMoreColor": {
+      "type": "string",
+      "default": ""
+    },
+    "readMoreColorHover": {
       "type": "string",
       "default": ""
     },

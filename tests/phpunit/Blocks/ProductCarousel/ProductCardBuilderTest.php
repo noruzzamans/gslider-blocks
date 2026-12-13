@@ -18,6 +18,7 @@
  * 13. The out-of-stock badge shows on sold-out products only, in place of the sale badge, with plain custom text.
  * 14. Other badges stack in their corner; the sale or out-of-stock badge in the same corner is the first of the stack, never covered.
  * 15. Category and tag labels show up to their limit, linked or plain, with the number left out; names are escaped.
+ * 16. The description shows under the name, cut or clamped, escaped, with an optional "Read more" link that names the product.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
  */
@@ -41,6 +42,7 @@ require_once ABSPATH . 'includes/Carousel/AttributeSanitizer.php';
 require_once ABSPATH . 'includes/Query/PostQueryBuilder.php';
 require_once ABSPATH . 'includes/Query/ProductQueryBuilder.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductBadges.php';
+require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductDescription.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductCardBuilder.php';
 
 use GSlider\Blocks\ProductCarousel\ProductCardBuilder;
@@ -149,6 +151,7 @@ class ProductCardBuilderTest {
 		$this->test_out_of_stock_badge();
 		$this->test_badge_stacks();
 		$this->test_term_labels();
+		$this->test_description();
 		fwrite( STDOUT, "\nAll ProductCardBuilder tests passed.\n" );
 	}
 
@@ -828,6 +831,41 @@ class ProductCardBuilderTest {
 		$this->assert_contains( '+2</span><span class="screen-reader-text">2 more categories</span>', $html, 'A limit below one shows one term' );
 
 		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $bare, array( 'show_categories' => true, 'show_tags' => true ) ), 'gslider-product-carousel-terms' ), 'A product without terms prints no label box' );
+	}
+
+	/**
+	 * Test 16: description and "Read more".
+	 *
+	 * @return void
+	 */
+	public function test_description(): void {
+		$this->reset();
+		$product = gslider_wc_stub_add_product(
+			array(
+				'name'              => 'Warm Hoodie',
+				'short_description' => '<p>Soft <b>cotton</b> &amp; fleece, made to last <script>x</script></p>',
+			)
+		);
+		$bare    = gslider_wc_stub_add_product( array( 'name' => 'Plain' ) );
+
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $product ), 'gslider-product-carousel-description' ), 'No description by default' );
+
+		$html = ProductCardBuilder::render_card( $product, array( 'show_description' => true ) );
+		$this->assert_contains( '<div class="gslider-product-carousel-description"><p class="gslider-product-carousel-description-text">Soft cotton &amp; fleece, made to last</p></div>', $html, 'The plain, escaped description, uncut within 20 words' );
+		$this->assert_true( strpos( $html, 'gslider-product-carousel-name' ) < strpos( $html, 'gslider-product-carousel-description' ), 'The description sits under the name' );
+
+		$html = ProductCardBuilder::render_card( $product, array( 'show_description' => true, 'description_limit_type' => 'words', 'description_limit' => 3 ) );
+		$this->assert_contains( '>Soft cotton &amp;…</p>', $html, 'Three words with an ellipsis' );
+
+		$html = ProductCardBuilder::render_card( $product, array( 'show_description' => true, 'description_limit_type' => 'lines', 'description_limit' => 2 ) );
+		$this->assert_contains( '<p class="gslider-product-carousel-description-text is-clamped">Soft cotton &amp; fleece, made to last</p>', $html, 'Lines keep the whole text and are clamped by the styles' );
+
+		$html = ProductCardBuilder::render_card( $product, array( 'show_description' => true, 'show_read_more' => true ) );
+		$this->assert_contains( '<a class="gslider-product-carousel-read-more" href="https://example.org/product/product-' . $product->get_id() . '/">Read more<span class="screen-reader-text">: Warm Hoodie</span></a>', $html, '"Read more" links the product and names it for screen readers' );
+		$html = ProductCardBuilder::render_card( $product, array( 'show_description' => true, 'show_read_more' => true, 'read_more_text' => ' <i>See</i> more ' ) );
+		$this->assert_contains( '>See more<span class="screen-reader-text">', $html, 'A custom link text is plain and trimmed' );
+
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $bare, array( 'show_description' => true, 'show_read_more' => true ) ), 'gslider-product-carousel-description' ), 'A product without a description prints nothing, not even the link' );
 	}
 }
 

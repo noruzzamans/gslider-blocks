@@ -32,6 +32,11 @@ import StockStylePanel from './inspector/StockStylePanel';
 import { BadgesPanel, BadgesStylePanel } from './inspector/BadgePanels';
 import { TermsPanel, TermsStylePanel } from './inspector/TermPanels';
 import {
+	DescriptionPanel,
+	DescriptionStylePanel,
+	ReadMoreStylePanel,
+} from './inspector/DescriptionPanels';
+import {
 	NameStylePanel,
 	PriceStylePanel,
 	SaleBadgeStylePanel,
@@ -123,6 +128,13 @@ const Inspector = ( { attributes, setAttributes } ) => {
 						isOpen={ openPanel === 'terms' }
 						onToggle={ () => togglePanel( 'terms' ) }
 					/>
+					<DescriptionPanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						deviceType={ deviceType }
+						isOpen={ openPanel === 'description' }
+						onToggle={ () => togglePanel( 'description' ) }
+					/>
 					<RatingPanel
 						attributes={ attributes }
 						setAttributes={ setAttributes }
@@ -179,6 +191,22 @@ const Inspector = ( { attributes, setAttributes } ) => {
 						isOpen={ openPanel === 'name-style' }
 						onToggle={ () => togglePanel( 'name-style' ) }
 					/>
+					<DescriptionStylePanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						deviceType={ deviceType }
+						isOpen={ openPanel === 'description-style' }
+						onToggle={ () => togglePanel( 'description-style' ) }
+					/>
+					{ attributes.showReadMore && (
+						<ReadMoreStylePanel
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							deviceType={ deviceType }
+							isOpen={ openPanel === 'read-more-style' }
+							onToggle={ () => togglePanel( 'read-more-style' ) }
+						/>
+					) }
 					<PriceStylePanel
 						attributes={ attributes }
 						setAttributes={ setAttributes }

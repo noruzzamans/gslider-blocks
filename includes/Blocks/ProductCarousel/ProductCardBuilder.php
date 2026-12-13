@@ -78,6 +78,11 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          * - `out_of_stock_text`: text for that badge; empty keeps "Out of stock".
          * - `sale_position`, `out_of_stock_position`: the corners of those badges,
          *   so other badges in the same corner stack under them.
+         * - `show_description`: the description under the name (default off), from
+         *   `description_source` (`short` or `full`), cut to `description_limit`
+         *   `words` or `characters`, or clamped to that many `lines` by the styles
+         *   (`description_limit_type`); `show_read_more` adds a link with
+         *   `read_more_text` (empty keeps "Read more").
          * - `show_categories`, `show_tags`: category and tag labels above the name
          *   (default off), at most `category_max` / `tag_max` terms each (1 to 10,
          *   default 2), linked to their archives unless `term_links` is false.
@@ -203,6 +208,10 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             if ( $show_name ) {
                 $html .= '            <' . $name_tag . ' class="gslider-product-carousel-name"><a class="gslider-product-carousel-name-link" href="' . esc_url( $link ) . '">' . esc_html( $name ) . '</a></' . $name_tag . '>' . "\n";
             }
+            $description = self::render_description( $product, $context, $link, $name );
+            if ( '' !== $description ) {
+                $html .= '            ' . $description . "\n"; // Escaped text and link.
+            }
             $rating = self::shows( $context, 'show_rating' ) ? self::render_rating( $product, $context ) : '';
             if ( '' !== $rating ) {
                 $html .= '            <div class="gslider-product-carousel-rating">' . $rating . '</div>' . "\n"; // WooCommerce's filtered rating HTML.
@@ -224,6 +233,40 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             $html .= '</div>' . "\n";
 
             return $html;
+        }
+
+        /**
+         * The description under the name and an optional "Read more" link.
+         *
+         * Words and characters are cut here; lines are clamped by the block
+         * styles, so the paragraph keeps the whole text.
+         *
+         * @param \WC_Product $product Product.
+         * @param array       $context Card context.
+         * @param string      $link    Product URL.
+         * @param string      $name    Plain product name.
+         * @return string Escaped HTML, or an empty string.
+         */
+        private static function render_description( \WC_Product $product, array $context, string $link, string $name ): string {
+            if ( empty( $context['show_description'] ) ) {
+                return '';
+            }
+            $text = ProductDescription::text( $product, (string) ( $context['description_source'] ?? 'short' ) );
+            if ( '' === $text ) {
+                return '';
+            }
+
+            $type  = (string) ( $context['description_limit_type'] ?? 'words' );
+            $text  = ProductDescription::cut( $text, $type, (int) ( $context['description_limit'] ?? 20 ) );
+            $html  = '<div class="gslider-product-carousel-description">';
+            $html .= '<p class="gslider-product-carousel-description-text' . ( 'lines' === $type ? ' is-clamped' : '' ) . '">' . esc_html( $text ) . '</p>';
+            if ( ! empty( $context['show_read_more'] ) ) {
+                $label = trim( wp_strip_all_tags( (string) ( $context['read_more_text'] ?? '' ) ) );
+                $label = '' !== $label ? $label : __( 'Read more', 'gslider-blocks' );
+                // The product name tells screen readers which product the link is for.
+                $html .= '<a class="gslider-product-carousel-read-more" href="' . esc_url( $link ) . '">' . esc_html( $label ) . '<span class="screen-reader-text">: ' . esc_html( $name ) . '</span></a>';
+            }
+            return $html . '</div>';
         }
 
         /**

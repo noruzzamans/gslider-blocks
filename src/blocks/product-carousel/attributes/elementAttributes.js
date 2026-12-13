@@ -55,6 +55,7 @@ const elementAttributes = {
 	showOutOfStockBadge: responsive( false ),
 	showCategoryLabel: responsive( false ),
 	showTagLabel: responsive( false ),
+	showProductDescription: responsive( false ),
 
 	/** Card layout */
 	equalHeight: { type: 'boolean', default: true },
@@ -76,6 +77,21 @@ const elementAttributes = {
 	/** Name */
 	...typographyAttributes( 'productName' ),
 	...colorAttributes( 'productName' ),
+
+	/**
+	 * Description under the name: the short description (or the start of the
+	 * full one) or the full description, cut to words or characters on the
+	 * server, or clamped to lines by the styles. "Read more" links the product.
+	 */
+	productDescriptionSource: { type: 'string', default: 'short' },
+	productDescriptionLimitType: { type: 'string', default: 'words' },
+	productDescriptionLimit: responsive( 20 ),
+	...typographyAttributes( 'productDescription' ),
+	productDescriptionColor: { type: 'string', default: '' },
+	showReadMore: { type: 'boolean', default: false },
+	readMoreText: { type: 'string', default: '' },
+	...typographyAttributes( 'readMore' ),
+	...colorAttributes( 'readMore' ),
 
 	/** Price */
 	...typographyAttributes( 'productPrice' ),

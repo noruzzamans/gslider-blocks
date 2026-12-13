@@ -127,6 +127,7 @@ require_once ABSPATH . 'includes/Query/PostQueryBuilder.php';
 require_once ABSPATH . 'includes/Query/ProductQueryBuilder.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/WooCommerceSupport.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductBadges.php';
+require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductDescription.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductCardBuilder.php';
 require_once ABSPATH . 'includes/Blocks/PostCarousel/SchemaBuilder.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductSchemaBuilder.php';
@@ -541,6 +542,12 @@ class ProductCarouselRendererTest {
 				'category_max'            => 2,
 				'tag_max'                 => 2,
 				'term_links'              => true,
+				'show_description'        => false,
+				'description_source'      => 'short',
+				'description_limit_type'  => 'words',
+				'description_limit'       => 20,
+				'show_read_more'          => false,
+				'read_more_text'          => '',
 				'show_stock_bar'          => false,
 			),
 			ProductCarouselRenderer::build_card_context( array() ),
@@ -578,6 +585,12 @@ class ProductCarouselRendererTest {
 			)
 		);
 		$this->assert_same( array( true, false, 3, 2, false ), array( $parts['show_categories'], $parts['show_tags'], $parts['category_max'], $parts['tag_max'], $parts['term_links'] ), 'Term labels: on for any device, Desktop limits, fallbacks and the link switch' );
+		$parts = ProductCarouselRenderer::build_card_context( array( 'productDescriptionLimitType' => 'lines', 'productDescriptionLimit' => array( 'Desktop' => 40 ), 'productDescriptionSource' => 'full' ) );
+		$this->assert_same( array( 'full', 'lines', 10 ), array( $parts['description_source'], $parts['description_limit_type'], $parts['description_limit'] ), 'Lines are capped at 10' );
+		$parts = ProductCarouselRenderer::build_card_context( array( 'productDescriptionLimitType' => 'pages', 'productDescriptionLimit' => array( 'Desktop' => 999 ), 'productDescriptionSource' => 'x' ) );
+		$this->assert_same( array( 'short', 'words', 200 ), array( $parts['description_source'], $parts['description_limit_type'], $parts['description_limit'] ), 'Unknown values fall back; words are capped at 200' );
+		$parts = ProductCarouselRenderer::build_card_context( array( 'productDescriptionLimitType' => 'characters', 'productDescriptionLimit' => array( 'Desktop' => 5000 ) ) );
+		$this->assert_same( 1000, $parts['description_limit'], 'Characters are capped at 1000' );
 		$this->assert_contains( 'has-badge-top-left has-badge-pill', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'saleBadgePosition' => 'top-left', 'saleBadgeShape' => 'pill' ) ) ), 'The wrapper carries the badge classes' );
 	}
 

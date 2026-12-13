@@ -347,6 +347,28 @@ $pagination: ".swiper-pagination-product-carousel";
 		overflow-wrap: anywhere;
 	}
 
+	/* Description under the name; "lines" clamps it with the block styles. */
+	.gslider-product-carousel-description {
+		margin: 0 0 8px;
+		overflow-wrap: anywhere;
+	}
+
+	.gslider-product-carousel-description-text {
+		margin: 0;
+
+		&.is-clamped {
+			display: -webkit-box;
+			overflow: hidden;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: 2;
+		}
+	}
+
+	.gslider-product-carousel-read-more {
+		display: inline-block;
+		margin-top: 4px;
+	}
+
 	/* Category and tag labels above the name. */
 	.gslider-product-carousel-terms {
 		display: flex;
