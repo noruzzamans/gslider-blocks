@@ -48,6 +48,7 @@ return [
 	'productCategories' => [],
 	'productTags' => [],
 	'includeProducts' => '',
+	'productSkus' => '',
 	'hideOutOfStock' => false,
 	'featuredFilter' => 'all',
 	'filterRelation' => 'all',

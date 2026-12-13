@@ -28,7 +28,7 @@ if ( ! class_exists( '\GSlider\Blocks\ProductCarousel\ProductVariationCards', fa
         public const MODES = array( 'off', 'variations', 'both' );
 
         /** Sources whose products can show as variations. */
-        public const SOURCES = array( 'category', 'tag', 'brand', 'taxonomy', 'picked', 'on_sale' );
+        public const SOURCES = array( 'category', 'tag', 'brand', 'taxonomy', 'picked', 'sku', 'on_sale' );
 
         /**
          * The chosen mode, or `off`.

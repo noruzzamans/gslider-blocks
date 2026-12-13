@@ -48,7 +48,7 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
          *
          * @var string[]
          */
-        public const SOURCES = array( 'latest', 'featured', 'on_sale', 'best_selling', 'top_rated', 'related', 'upsells', 'cross_sells', 'category', 'tag', 'brand', 'taxonomy', 'picked', 'recently_viewed', 'in_cart' );
+        public const SOURCES = array( 'latest', 'featured', 'on_sale', 'best_selling', 'top_rated', 'related', 'upsells', 'cross_sells', 'category', 'tag', 'brand', 'taxonomy', 'picked', 'sku', 'recently_viewed', 'in_cart' );
 
         /**
          * Sources the visitor's browser fills in after the page loads: the
@@ -59,6 +59,17 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
          * @var string[]
          */
         public const CLIENT_SOURCES = array( 'recently_viewed', 'in_cart' );
+
+        /**
+         * Sources of products chosen one by one, hand-picked or by SKU: they
+         * show every product found in the order given, and the filters
+         * leave them as chosen.
+         *
+         * @since 1.2.4
+         *
+         * @var string[]
+         */
+        public const CHOSEN_SOURCES = array( 'picked', 'sku' );
 
         /**
          * Product taxonomies with their own controls, never offered as another
@@ -243,6 +254,7 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 'categories'        => self::read_term_ids( $attributes['productCategories'] ?? array() ),
                 'tags'              => self::read_term_ids( $attributes['productTags'] ?? array() ),
                 'include_products'  => PostQueryBuilder::parse_post_ids( $attributes['includeProducts'] ?? '' ),
+                'skus'              => self::read_skus( $attributes['productSkus'] ?? '' ),
                 'hide_out_of_stock' => ! empty( $attributes['hideOutOfStock'] ),
                 'with_image_only'   => ! empty( $attributes['onlyWithImage'] ),
                 'stock_statuses'    => array_values( array_intersect( array( 'instock', 'outofstock', 'onbackorder' ), array_map( 'strval', (array) ( $attributes['stockStatuses'] ?? array() ) ) ) ),
@@ -405,6 +417,7 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
             }
 
             $source    = (string) $options['source'];
+            $is_chosen = in_array( $source, self::CHOSEN_SOURCES, true );
             $tax_query = array();
 
             switch ( $source ) {
@@ -481,7 +494,9 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                     break;
 
                 case 'picked':
-                    $ids                    = self::ids_or_none( $options['include_products'] );
+                case 'sku':
+                    // In the order given; a variation's SKU shows its product, an unknown SKU nothing.
+                    $ids                    = self::ids_or_none( 'sku' === $source ? self::product_ids_by_sku( $options['skus'] ) : $options['include_products'] );
                     $args['post__in']       = $ids;
                     $args['posts_per_page'] = count( $ids );
                     $args['orderby']        = 'post__in';
@@ -490,7 +505,7 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
             }
 
             // Hand-picked products and a product's own lists are set lists; an offset does not apply.
-            if ( 'picked' !== $source && ! in_array( $source, self::PRODUCT_SOURCES, true ) && $options['offset'] > 0 ) {
+            if ( ! $is_chosen && ! in_array( $source, self::PRODUCT_SOURCES, true ) && $options['offset'] > 0 ) {
                 $args['offset'] = (int) $options['offset'];
             }
 
@@ -501,7 +516,7 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
             }
 
             // A keyword and a publish date range narrow every source; picks stay as picked.
-            if ( 'picked' !== $source ) {
+            if ( ! $is_chosen ) {
                 if ( '' !== (string) ( $options['keyword'] ?? '' ) ) {
                     $args = self::narrow_to_ids( $args, self::search_ids( (string) $options['keyword'] ) );
                 }
@@ -545,7 +560,7 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
 
             // Featured only, or not featured, with any source but the featured one and a set of picks.
             $featured = (string) ( $options['featured_filter'] ?? 'all' );
-            if ( 'all' !== $featured && ! in_array( $source, array( 'featured', 'picked' ), true ) ) {
+            if ( 'all' !== $featured && 'featured' !== $source && ! $is_chosen ) {
                 $tax_query[] = array(
                     'taxonomy' => 'product_visibility',
                     'field'    => 'name',
@@ -570,7 +585,7 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
             }
 
             // Unchecked product types are left out; other plugins' types stay unless left out too.
-            if ( 'picked' !== $source && ! empty( $options['hidden_types'] ) ) {
+            if ( ! $is_chosen && ! empty( $options['hidden_types'] ) ) {
                 $tax_query[] = array(
                     'taxonomy' => 'product_type',
                     'field'    => 'slug',
@@ -595,7 +610,7 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
             $args['tax_query'] = WC()->query->get_tax_query( $tax_query ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
 
             // Authors and a custom field narrow every source; picks stay as picked.
-            if ( 'picked' !== $source ) {
+            if ( ! $is_chosen ) {
                 $args = array_merge( $args, Helper::build_author_query( (array) ( $options['authors'] ?? array() ), (string) ( $options['author_filter'] ?? 'include' ) ) );
                 $meta = (array) ( $options['meta'] ?? array() );
                 if ( '' !== (string) ( $meta['key'] ?? '' ) ) {
@@ -607,7 +622,7 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
             }
 
             // Only products with an image: the query skips the others, so the carousel still fills. Picks stay as picked.
-            if ( ! empty( $options['with_image_only'] ) && 'picked' !== $source ) {
+            if ( ! empty( $options['with_image_only'] ) && ! $is_chosen ) {
                 // Added to any other meta clause, which all must match.
                 $args['meta_query']   = isset( $args['meta_query'] ) && is_array( $args['meta_query'] ) ? $args['meta_query'] : array(); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
                 $args['meta_query'][] = array(
@@ -619,7 +634,7 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
             }
 
             // Stock status and low stock narrow every source but a set of picks.
-            if ( 'picked' !== $source && ( ! empty( $options['stock_statuses'] ) || ! empty( $options['low_stock_only'] ) ) ) {
+            if ( ! $is_chosen && ( ! empty( $options['stock_statuses'] ) || ! empty( $options['low_stock_only'] ) ) ) {
                 $args['meta_query'] = isset( $args['meta_query'] ) && is_array( $args['meta_query'] ) ? $args['meta_query'] : array(); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
                 if ( ! empty( $options['stock_statuses'] ) ) {
                     $args['meta_query'][] = array(
@@ -652,7 +667,7 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
             }
 
             // Product types, downloadable and virtual narrow every source; picks stay as picked.
-            if ( 'picked' !== $source ) {
+            if ( ! $is_chosen ) {
                 foreach ( array(
                     'downloadable' => '_downloadable',
                     'virtual'      => '_virtual',
@@ -1272,6 +1287,61 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
             }
 
             return in_array( $taxonomy, wc_get_attribute_taxonomy_names(), true ) ? $taxonomy : '';
+        }
+
+        /**
+         * Reads a comma-separated list of SKUs: trimmed, without empty or
+         * repeated entries, at most MAX_PRODUCTS.
+         *
+         * @since 1.2.4
+         *
+         * @param mixed $raw Attribute value.
+         * @return string[] SKUs in the order given.
+         */
+        private static function read_skus( $raw ): array {
+            if ( ! is_string( $raw ) || '' === trim( $raw ) ) {
+                return array();
+            }
+
+            $skus = array();
+            foreach ( explode( ',', $raw ) as $sku ) {
+                $sku = trim( sanitize_text_field( $sku ) );
+                if ( '' !== $sku && ! in_array( $sku, $skus, true ) ) {
+                    $skus[] = $sku;
+                }
+            }
+
+            return array_slice( $skus, 0, self::MAX_PRODUCTS );
+        }
+
+        /**
+         * Product IDs of SKUs, in their order. A variation's SKU gives its
+         * parent product; an unknown SKU gives nothing; a product found
+         * twice shows once.
+         *
+         * @since 1.2.4
+         *
+         * @param string[] $skus SKUs.
+         * @return int[] Product IDs.
+         */
+        public static function product_ids_by_sku( array $skus ): array {
+            $ids = array();
+            if ( ! function_exists( 'wc_get_product_id_by_sku' ) ) {
+                return $ids;
+            }
+
+            foreach ( $skus as $sku ) {
+                $id      = (int) wc_get_product_id_by_sku( (string) $sku );
+                $product = $id > 0 ? wc_get_product( $id ) : null;
+                if ( $product && $product->is_type( 'variation' ) ) {
+                    $id = (int) $product->get_parent_id();
+                }
+                if ( $id > 0 && ! in_array( $id, $ids, true ) ) {
+                    $ids[] = $id;
+                }
+            }
+
+            return $ids;
         }
 
         /**

@@ -6,7 +6,7 @@
  * follow Post Carousel; only the desktop value is used.
  */
 const queryAttributes = {
-	/** latest, featured, on_sale, best_selling, top_rated, related, upsells, cross_sells, category, tag, brand, taxonomy or picked. */
+	/** latest, featured, on_sale, best_selling, top_rated, related, upsells, cross_sells, category, tag, brand, taxonomy, picked, sku or recently_viewed. */
 	productSource: {
 		type: 'string',
 		default: 'latest',
@@ -56,6 +56,11 @@ const queryAttributes = {
 	},
 	/** Comma-separated product IDs, shown in this order. */
 	includeProducts: {
+		type: 'string',
+		default: '',
+	},
+	/** Comma-separated SKUs of the sku source, shown in this order. */
+	productSkus: {
 		type: 'string',
 		default: '',
 	},

@@ -166,17 +166,20 @@ const initialState = ( path ) => {
  * @param {Object} attributes       Block attributes.
  * @param {number} currentProductId ID of the product being edited, 0 when it is not a product.
  * @param {Object} taxonomies       The store's taxonomies, from useProductTaxonomies().
+ * @param {Array}  skuProductIds    Products of the SKUs, from useSkuLookup().
  * @return {{products: Array, isLoading: boolean, error: (Error|null)}} Products, loading state and the request error.
  */
 export const useProductQuery = (
 	attributes = {},
 	currentProductId = 0,
-	taxonomies = null
+	taxonomies = null,
+	skuProductIds = []
 ) => {
 	const args = getProductQueryArgs(
 		attributes,
 		currentProductId,
-		taxonomies
+		taxonomies,
+		skuProductIds
 	);
 	const excludeArgs = args ? getProductExcludeIdArgs( attributes ) : null;
 	const excludePath = excludeArgs

@@ -11,6 +11,7 @@ export const VARIATION_CARD_SOURCES = [
 	'brand',
 	'taxonomy',
 	'picked',
+	'sku',
 	'on_sale',
 ];
 

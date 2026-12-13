@@ -1594,6 +1594,23 @@ if ( ! function_exists( 'get_term_link' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wc_get_product_id_by_sku' ) ) {
+	/**
+	 * ID of the stub product or variation with this SKU, 0 when none.
+	 *
+	 * @param string $sku SKU.
+	 * @return int
+	 */
+	function wc_get_product_id_by_sku( $sku ) {
+		foreach ( $GLOBALS['gslider_wc_stub_products'] as $id => $product ) {
+			if ( '' !== $product->get_sku() && strtolower( $product->get_sku() ) === strtolower( (string) $sku ) ) {
+				return (int) $id;
+			}
+		}
+		return 0;
+	}
+}
+
 if ( ! function_exists( 'wc_get_product' ) ) {
 	/**
 	 * Returns a stub product by ID, post or product, or false.

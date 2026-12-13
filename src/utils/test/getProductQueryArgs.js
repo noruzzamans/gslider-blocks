@@ -6,6 +6,7 @@ import {
 	countTermFilters,
 	keepWithImage,
 	getProductQueryArgs,
+	matchSkus,
 	parseProductQueryOptions,
 	publishedArgs,
 	getProductIdArgs,
@@ -840,5 +841,51 @@ describe( 'Price range and free products', () => {
 		} );
 		expect( excludeIds( { include: [ 3 ] }, [ 3 ] ) ).toBeNull();
 		expect( excludeIds( { per_page: 6 }, [] ) ).toEqual( { per_page: 6 } );
+	} );
+
+	it( 'shows the products of SKUs in their order', () => {
+		expect(
+			parseProductQueryOptions( {
+				productSkus:
+					' woo-hoodie-red , ,<b>woo-tshirt</b>,woo-hoodie-red',
+			} ).skus
+		).toEqual( [ 'woo-hoodie-red', 'woo-tshirt' ] );
+		expect(
+			getProductQueryArgs(
+				{
+					productSource: 'sku',
+					productSkus: 'a,b',
+					offset: 2,
+					orderBy: 'title',
+				},
+				0,
+				null,
+				[ 462, 464 ]
+			)
+		).toEqual( {
+			catalog_visibility: 'catalog',
+			per_page: 2,
+			orderby: 'include',
+			include: [ 462, 464 ],
+		} );
+		expect(
+			getProductQueryArgs( { productSource: 'sku', productSkus: 'x' } )
+		).toBe( null );
+	} );
+} );
+
+describe( 'matchSkus', () => {
+	it( 'gives each SKU its product, a variation its parent, in order', () => {
+		const found = [
+			{ id: 464, parent: 0, sku: 'woo-tshirt' },
+			{ id: 478, parent: 462, sku: 'woo-hoodie-red' },
+			{ id: 479, parent: 462, sku: 'woo-hoodie-green' },
+		];
+		expect(
+			matchSkus(
+				[ 'WOO-HOODIE-RED', 'nope', 'woo-tshirt', 'woo-hoodie-green' ],
+				found
+			)
+		).toEqual( { ids: [ 462, 464 ], unknown: [ 'nope' ] } );
 	} );
 } );

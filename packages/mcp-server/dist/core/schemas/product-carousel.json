@@ -28,7 +28,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 718,
+  "totalAttributes": 719,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -233,6 +233,7 @@
       "brand",
       "taxonomy",
       "picked",
+      "sku",
       "recently_viewed",
       "in_cart"
     ],
@@ -364,6 +365,10 @@
       "default": []
     },
     "includeProducts": {
+      "type": "string",
+      "default": ""
+    },
+    "productSkus": {
       "type": "string",
       "default": ""
     },

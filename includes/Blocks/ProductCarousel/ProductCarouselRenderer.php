@@ -128,7 +128,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             // Variations as cards: the cap counts cards, as many as the block asks for.
             $variation_mode = ProductVariationCards::mode( $attributes );
             if ( ProductVariationCards::applies( $variation_mode, (string) ( $query_options['source'] ?? '' ) ) ) {
-                $queried = ProductVariationCards::expand( $queried, $variation_mode, (string) $query_options['source'], ! empty( $query_options['hide_out_of_stock'] ), 'picked' === $query_options['source'] ? ProductQueryBuilder::MAX_PRODUCTS : (int) $query_options['count'] );
+                $queried = ProductVariationCards::expand( $queried, $variation_mode, (string) $query_options['source'], ! empty( $query_options['hide_out_of_stock'] ), in_array( $query_options['source'], ProductQueryBuilder::CHOSEN_SOURCES, true ) ? ProductQueryBuilder::MAX_PRODUCTS : (int) $query_options['count'] );
             }
 
             $eager_cards  = ! empty( $attributes['aboveTheFold'] ) ? self::first_view_count( $attributes ) : 0;
@@ -344,6 +344,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
                 'upsells'      => __( 'You may also like', 'gslider-blocks' ),
                 'cross_sells'  => __( 'You may be interested in', 'gslider-blocks' ),
                 'picked'       => __( 'Selected products', 'gslider-blocks' ),
+                'sku'          => __( 'Selected products', 'gslider-blocks' ),
             );
             return $labels[ $source ] ?? __( 'Products', 'gslider-blocks' );
         }

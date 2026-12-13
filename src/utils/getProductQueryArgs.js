@@ -23,9 +23,17 @@ export const PRODUCT_SOURCES = [
 	'brand',
 	'taxonomy',
 	'picked',
+	'sku',
 	'recently_viewed',
 	'in_cart',
 ];
+
+/**
+ * Sources of products chosen one by one, as ProductQueryBuilder::CHOSEN_SOURCES:
+ * every product found shows, in the order given, and the filters leave them
+ * as chosen.
+ */
+export const CHOSEN_SOURCES = [ 'picked', 'sku' ];
 
 /** Sources that show products of one product, as ProductQueryBuilder::PRODUCT_SOURCES. */
 export const PRODUCT_LIST_SOURCES = [ 'related', 'upsells', 'cross_sells' ];
@@ -92,7 +100,8 @@ const priceRange = ( options ) => {
  * @return {boolean} True for a highest price of zero.
  */
 const isZeroMaxPrice = ( options ) =>
-	options.source !== 'picked' && priceRange( options )[ 1 ] === 0;
+	! CHOSEN_SOURCES.includes( options.source ) &&
+	priceRange( options )[ 1 ] === 0;
 
 const priceArgs = ( options ) => {
 	const unit =
@@ -255,6 +264,7 @@ export const PRODUCT_ORDER_BY = [
 /** Sources whose order is their own: a set list, or WooCommerce's ranking. */
 export const OWN_ORDER_SOURCES = [
 	'picked',
+	'sku',
 	'upsells',
 	'cross_sells',
 	'best_selling',
@@ -346,6 +356,54 @@ const readTermIds = ( raw ) => {
 };
 
 /**
+ * Read a comma-separated list of SKUs as ProductQueryBuilder::read_skus()
+ * does: markup stripped, trimmed, without empty or repeated entries, at
+ * most MAX_PRODUCTS.
+ *
+ * @param {*} raw Attribute value.
+ * @return {string[]} SKUs in the order given.
+ */
+export const readSkus = ( raw ) => {
+	if ( typeof raw !== 'string' ) {
+		return [];
+	}
+	const skus = [];
+	raw.split( ',' ).forEach( ( part ) => {
+		const sku = part.replace( /<[^>]*>/g, '' ).trim();
+		if ( sku && ! skus.includes( sku ) ) {
+			skus.push( sku );
+		}
+	} );
+	return skus.slice( 0, MAX_PRODUCTS );
+};
+
+/**
+ * Read the products and variations the Store API found for the SKUs: each
+ * SKU gives its product, a variation its parent, in the order given.
+ *
+ * @param {string[]} skus  SKUs.
+ * @param {Array}    found Store API products and variations.
+ * @return {{ids: number[], unknown: string[]}} Product IDs and SKUs not found.
+ */
+export const matchSkus = ( skus, found ) => {
+	const ids = [];
+	const unknown = [];
+	skus.forEach( ( sku ) => {
+		const item = found.find(
+			( product ) =>
+				String( product.sku || '' ).toLowerCase() === sku.toLowerCase()
+		);
+		const id = item ? Number( item.parent ) || Number( item.id ) : 0;
+		if ( ! id ) {
+			unknown.push( sku );
+		} else if ( ! ids.includes( id ) ) {
+			ids.push( id );
+		}
+	} );
+	return { ids, unknown };
+};
+
+/**
  * Parse the query attributes; a missing attribute means its default.
  * Mirrors ProductQueryBuilder::parse_query_options().
  *
@@ -399,6 +457,7 @@ export const parseProductQueryOptions = ( attributes = {} ) => {
 		categories: readTermIds( attributes.productCategories ),
 		tags: readTermIds( attributes.productTags ),
 		includeProducts: parsePostIds( attributes.includeProducts ?? '' ),
+		skus: readSkus( attributes.productSkus ),
 		hideOutOfStock: notEmpty( attributes.hideOutOfStock ),
 		onlyWithImage: notEmpty( attributes.onlyWithImage ),
 		stockStatuses: [ 'instock', 'outofstock', 'onbackorder' ].filter(
@@ -483,12 +542,14 @@ export const parseProductQueryOptions = ( attributes = {} ) => {
  * @param {Object|null} taxonomies       The store's taxonomies from useProductTaxonomies(), once known:
  *                                       brands and another taxonomy count only when the store has them,
  *                                       as ProductQueryBuilder reads them.
+ * @param {number[]}    skuProductIds    Products of the SKUs, from useSkuLookup(), in their order.
  * @return {Object|null} Query arguments, or null when no product can match.
  */
 export const getProductQueryArgs = (
 	attributes = {},
 	currentProductId = 0,
-	taxonomies = null
+	taxonomies = null,
+	skuProductIds = []
 ) => {
 	const options = parseProductQueryOptions( attributes );
 	if ( taxonomies ) {
@@ -612,6 +673,16 @@ export const getProductQueryArgs = (
 			args.orderby = 'include';
 			delete args.order;
 			break;
+		case 'sku':
+			// The SKUs' products, as ProductQueryBuilder::product_ids_by_sku() finds them.
+			if ( ! skuProductIds.length ) {
+				return null;
+			}
+			args.include = skuProductIds;
+			args.per_page = skuProductIds.length;
+			args.orderby = 'include';
+			delete args.order;
+			break;
 	}
 
 	if ( options.brands.length ) {
@@ -637,7 +708,7 @@ export const getProductQueryArgs = (
 
 	// Hand-picked products and a product's own lists are set lists; an offset does not apply.
 	if (
-		options.source !== 'picked' &&
+		! CHOSEN_SOURCES.includes( options.source ) &&
 		! PRODUCT_LIST_SOURCES.includes( options.source ) &&
 		options.offset > 0
 	) {
@@ -651,13 +722,17 @@ export const getProductQueryArgs = (
 	// Featured only, or not featured, as on the page.
 	if (
 		options.featuredFilter !== 'all' &&
-		! [ 'featured', 'picked' ].includes( options.source )
+		options.source !== 'featured' &&
+		! CHOSEN_SOURCES.includes( options.source )
 	) {
 		args.featured = options.featuredFilter === 'only';
 	}
 
 	// Chosen stock statuses; with sold-out products hidden too, both must hold.
-	if ( options.stockStatuses.length && options.source !== 'picked' ) {
+	if (
+		options.stockStatuses.length &&
+		! CHOSEN_SOURCES.includes( options.source )
+	) {
 		args.stock_status = args.stock_status
 			? options.stockStatuses.filter( ( status ) =>
 					args.stock_status.includes( status )
@@ -673,20 +748,20 @@ export const getProductQueryArgs = (
 		( options.onlyWithImage ||
 			options.lowStockOnly ||
 			isZeroMaxPrice( options ) ) &&
-		options.source !== 'picked'
+		! CHOSEN_SOURCES.includes( options.source )
 	) {
 		args.per_page = Math.min( 100, options.count + 20 );
 	}
 
 	// A price range or free products narrow every source; the Store API takes minor units.
-	if ( options.source !== 'picked' ) {
+	if ( ! CHOSEN_SOURCES.includes( options.source ) ) {
 		Object.assign( args, priceArgs( options ) );
 	}
 
 	// A keyword, a publish date range and the product types narrow every
 	// source; picks stay as picked. The Store API's search matches the name
 	// and the SKU; it reads any product taxonomy under its `_unstable_tax_` prefix.
-	if ( options.source !== 'picked' ) {
+	if ( ! CHOSEN_SOURCES.includes( options.source ) ) {
 		if ( options.hiddenTypes.length ) {
 			// A comma-separated list: the Store API refuses an array here.
 			args._unstable_tax_product_type = options.hiddenTypes.join( ',' );
@@ -778,7 +853,7 @@ export const readMetaFilter = ( attributes = {} ) => {
  */
 export const getProductIdArgs = ( attributes = {} ) => {
 	const { source } = parseProductQueryOptions( attributes );
-	if ( source === 'picked' ) {
+	if ( CHOSEN_SOURCES.includes( source ) ) {
 		return null;
 	}
 	const authors = readTermIds( attributes.productAuthors );
@@ -985,7 +1060,7 @@ export const keepWithImage = ( products, attributes = {} ) => {
 	const freeOnly = isZeroMaxPrice( options );
 	if (
 		( ! options.onlyWithImage && ! options.lowStockOnly && ! freeOnly ) ||
-		options.source === 'picked'
+		CHOSEN_SOURCES.includes( options.source )
 	) {
 		return products;
 	}

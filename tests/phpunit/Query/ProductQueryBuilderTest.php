@@ -21,6 +21,8 @@
  *     of them; an attribute without terms, or one the store does not have, does not filter.
  * 13. Brands and another public product taxonomy are sources and narrow every source;
  *     without brands, or for a taxonomy that is not public, nothing is offered or filtered.
+ * 14. Products picked by SKU keep the order given; a variation's SKU gives its product,
+ *     unknown and repeated SKUs give nothing more, and the offset does not apply.
  *
  * @package GSlider\Tests\Query
  */
@@ -245,6 +247,7 @@ class ProductQueryBuilderTest {
 		$this->test_product_types();
 		$this->test_exclusions();
 		$this->test_brand_and_other_taxonomies();
+		$this->test_products_by_sku();
 		fwrite( STDOUT, "\nAll ProductQueryBuilder tests passed.\n" );
 	}
 
@@ -327,6 +330,7 @@ class ProductQueryBuilderTest {
 				'productTaxonomyTerms' => array( 4 ),
 			),
 			'picked'          => array( 'includeProducts' => '12,13' ),
+			'sku'             => array( 'productSkus' => 'A-1' ),
 			'recently_viewed' => array( 'relatedFallback' => 'latest' ),
 			'in_cart'         => array( 'relatedFallback' => 'latest' ),
 		);
@@ -1127,6 +1131,61 @@ class ProductQueryBuilderTest {
 		$this->assert_same( array( 2 ), $excluded_clause( $picked, 'product_cat' )['terms'] ?? null, 'and the excluded categories' );
 		$this->assert_same( array( 0 ), $this->args( array( 'productSource' => 'picked', 'includeProducts' => '7', 'excludeProducts' => '7' ) )['post__in'], 'A list left empty matches nothing' );
 		$this->assert_same( array(), ProductQueryBuilder::parse_query_options( array( 'excludeCategories' => 'all' ) )['exclude_cats'], 'Malformed exclusions are ignored' );
+	}
+
+	/**
+	 * Test 14: products picked by SKU.
+	 *
+	 * @return void
+	 */
+	public function test_products_by_sku(): void {
+		$this->reset();
+		$cap    = gslider_wc_stub_add_product( array( 'sku' => 'CAP-1' ) );
+		$hoodie = gslider_wc_stub_add_product( array( 'sku' => 'HOOD' ), 'variable' );
+		gslider_wc_stub_add_product(
+			array(
+				'sku'       => 'HOOD-RED',
+				'parent_id' => $hoodie->get_id(),
+			),
+			'variation'
+		);
+		gslider_wc_stub_add_product(
+			array(
+				'sku'       => 'HOOD-BLUE',
+				'parent_id' => $hoodie->get_id(),
+			),
+			'variation'
+		);
+
+		$args = $this->args(
+			array(
+				'productSource' => 'sku',
+				'productSkus'   => ' hood-red , CAP-1,NOPE,, HOOD-BLUE,CAP-1 ',
+				'offset'        => 3,
+				'orderBy'       => 'title',
+			)
+		);
+		$this->assert_same( array( $hoodie->get_id(), $cap->get_id() ), $args['post__in'], 'SKUs show their products in the order given; a variation\'s SKU shows its product once' );
+		$this->assert_same( array( 2, 'post__in', false ), array( $args['posts_per_page'], $args['orderby'], isset( $args['offset'] ) ), 'Every found product shows, in that order, without an offset' );
+		$this->assert_same( array( 'exclude-from-catalog' ), $this->excluded_visibility_terms( $args ), 'Catalog-hidden products stay out' );
+
+		$this->assert_same( array( 0 ), $this->args( array( 'productSource' => 'sku', 'productSkus' => 'NOPE, ,' ) )['post__in'], 'Only unknown SKUs match nothing' );
+		$this->assert_same( array( 0 ), $this->args( array( 'productSource' => 'sku' ) )['post__in'], 'No SKU matches nothing, never every product' );
+
+		$many = implode( ',', array_map( static function ( $n ) { return 'S' . $n; }, range( 1, 40 ) ) );
+		$this->assert_same( 30, count( ProductQueryBuilder::parse_query_options( array( 'productSkus' => $many ) )['skus'] ), 'At most 30 SKUs are read' );
+		$this->assert_same( array( 'x' ), ProductQueryBuilder::parse_query_options( array( 'productSkus' => '<b>x</b>' ) )['skus'], 'Markup is stripped from SKUs' );
+
+		$filtered = $this->args(
+			array(
+				'productSource'      => 'sku',
+				'productSkus'        => 'CAP-1',
+				'featuredFilter'     => 'only',
+				'onlyWithImage'      => true,
+				'hiddenProductTypes' => array( 'simple' ),
+			)
+		);
+		$this->assert_same( array( array( $cap->get_id() ), null, null ), array( $filtered['post__in'], $this->clause_of( $filtered, 'product_type' ), $filtered['meta_query'] ?? null ), 'Like hand-picked products, products chosen by SKU stay as chosen' );
 	}
 }
 

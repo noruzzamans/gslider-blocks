@@ -34,6 +34,7 @@ import { META_COMPARE_OPTIONS } from '@Constants/query-constants';
 import { useProductTaxonomies } from '@Utils/hooks/useProductTaxonomies';
 import { VARIATION_CARD_SOURCES } from '../components/variationCards';
 import ContentOrderControl from '@Components/content-order-control';
+import { useSkuLookup } from '@Utils/hooks/useSkuLookup';
 
 const PRODUCT_SOURCE_OPTIONS = [
 	{ value: 'latest', label: __( 'Latest', 'gslider-blocks' ) },
@@ -49,6 +50,7 @@ const PRODUCT_SOURCE_OPTIONS = [
 	{ value: 'brand', label: __( 'Brand', 'gslider-blocks' ) },
 	{ value: 'taxonomy', label: __( 'Other Taxonomy', 'gslider-blocks' ) },
 	{ value: 'picked', label: __( 'Hand-picked', 'gslider-blocks' ) },
+	{ value: 'sku', label: __( 'By SKU', 'gslider-blocks' ) },
 	{
 		value: 'recently_viewed',
 		label: __( 'Recently Viewed', 'gslider-blocks' ),
@@ -542,6 +544,10 @@ const SOURCE_HELP = {
 		'The products in each visitor’s cart, in cart order; a chosen variation shows as its product. The browser reads the cart after the page loads and follows it as it changes, so cached pages keep working.',
 		'gslider-blocks'
 	),
+	sku: __(
+		"The products with these SKUs, in the order you enter them. A variation's SKU shows its product.",
+		'gslider-blocks'
+	),
 	recently_viewed: __(
 		'The products each visitor viewed in this browser, most recent first, never the product of the page. The browser remembers them; no cookie is set and cached pages keep working.',
 		'gslider-blocks'
@@ -908,6 +914,52 @@ const AttributeFilter = ( { attribute, terms, match, setAttributes } ) => {
 };
 
 /**
+ * SKU list: products in the order their SKUs are entered, with the SKUs the
+ * shop does not show listed under the field.
+ *
+ * @param {Object}   props               Component props.
+ * @param {string}   props.value         SKUs, comma separated.
+ * @param {string[]} props.skus          The SKUs as the block reads them.
+ * @param {Function} props.setAttributes Attribute setter.
+ * @return {Element} Controls.
+ */
+const SkuField = ( { value, skus, setAttributes } ) => {
+	const { unknown, isLoading } = useSkuLookup( skus );
+	return (
+		<>
+			<InputControls
+				label={ sprintf(
+					/* translators: 1: number of SKUs read, 2: most SKUs read. */
+					__( 'SKUs (%1$d of %2$d)', 'gslider-blocks' ),
+					skus.length,
+					MAX_PRODUCTS
+				) }
+				value={ value || '' }
+				onChangeValue={ ( next ) =>
+					setAttributes( { productSkus: next } )
+				}
+				helpText={ __(
+					'Separate SKUs with commas, such as woo-tshirt, woo-hoodie-red.',
+					'gslider-blocks'
+				) }
+			/>
+			{ ! isLoading && unknown.length > 0 && (
+				<p className="components-base-control__help">
+					{ sprintf(
+						/* translators: %s: SKUs, comma separated. */
+						__(
+							'Not found in the shop, so not shown: %s',
+							'gslider-blocks'
+						),
+						unknown.join( ', ' )
+					) }
+				</p>
+			) }
+		</>
+	);
+};
+
+/**
  * Products panel: which products the carousel shows. The settings are read
  * on the server by GSlider\Query\ProductQueryBuilder and in the editor
  * preview by getProductQueryArgs(), so both show the same products.
@@ -953,6 +1005,7 @@ const ProductsPanel = ( {
 		brands,
 		taxonomy,
 		taxonomyTerms,
+		skus,
 	} = parseProductQueryOptions( attributes );
 	const { hasBrands, others } = useProductTaxonomies();
 	const taxonomyOptions = [
@@ -978,6 +1031,8 @@ const ProductsPanel = ( {
 	const categoryOptions = useTermOptions( 'product_cat' );
 	const tagOptions = useTermOptions( 'product_tag' );
 	const isPicked = source === 'picked';
+	// Hand-picked and SKU lists show every product they find, in their order.
+	const isSetList = isPicked || source === 'sku';
 	// Best selling and top rated keep WooCommerce's order; categories and tags only narrow them.
 	const isRanked = source === 'best_selling' || source === 'top_rated';
 	// Related products, upsells and cross-sells are lists of one product.
@@ -1139,7 +1194,15 @@ const ProductsPanel = ( {
 				</>
 			) }
 
-			{ ! isPicked && (
+			{ source === 'sku' && (
+				<SkuField
+					value={ attributes.productSkus }
+					skus={ skus }
+					setAttributes={ setAttributes }
+				/>
+			) }
+
+			{ ! isSetList && (
 				<>
 					<ResponsiveRangeControl
 						label={ __( 'Number of Products', 'gslider-blocks' ) }

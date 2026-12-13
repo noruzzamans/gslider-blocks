@@ -10,6 +10,7 @@ import { Button } from '@wordpress/components';
  */
 import { useProductQuery } from '@Utils/hooks/useProductQuery';
 import { useProductTaxonomies } from '@Utils/hooks/useProductTaxonomies';
+import { useSkuLookup } from '@Utils/hooks/useSkuLookup';
 import {
 	getProductQueryArgs,
 	parseProductQueryOptions,
@@ -76,6 +77,14 @@ const emptyMessage = ( source, nothingChosen ) => {
 				title: __( 'No product tag chosen', 'gslider-blocks' ),
 				description: __(
 					'Choose at least one product tag, or show other products.',
+					'gslider-blocks'
+				),
+			};
+		case 'sku':
+			return {
+				title: __( 'No product with these SKUs', 'gslider-blocks' ),
+				description: __(
+					'Enter the SKUs of published products, separated by commas, or show other products.',
 					'gslider-blocks'
 				),
 			};
@@ -277,17 +286,21 @@ const ProductPreview = ( { attributes, setAttributes, currentProductId } ) => {
 	const productTaxonomies = useProductTaxonomies();
 	// Brands and another taxonomy count once the store's taxonomies are known.
 	const taxonomies = productTaxonomies.isResolved ? productTaxonomies : null;
-	const {
-		products: queried,
-		isLoading,
-		error,
-	} = useProductQuery( attributes, currentProductId, taxonomies );
-	const queryOptions = parseProductQueryOptions( attributes );
-	// The cap counts cards; picked products show every pick.
-	const products = useVariationCards(
-		keepWithImage( queried, attributes ),
+	const { source, count, skus } = parseProductQueryOptions( attributes );
+	const skuLookup = useSkuLookup( source === 'sku' ? skus : [] );
+	const query = useProductQuery(
 		attributes,
-		queryOptions.source === 'picked' ? MAX_PRODUCTS : queryOptions.count
+		currentProductId,
+		taxonomies,
+		skuLookup.ids
+	);
+	const { error } = query;
+	const isLoading = skuLookup.isLoading || query.isLoading;
+	// The cap counts cards; picked and SKU lists show every product they find.
+	const products = useVariationCards(
+		keepWithImage( query.products, attributes ),
+		attributes,
+		source === 'picked' || source === 'sku' ? MAX_PRODUCTS : count
 	);
 	const badgeSettings = parseBadges( attributes );
 	const badgeData = useBadgeData( badgeSettings, products );
@@ -301,8 +314,6 @@ const ProductPreview = ( { attributes, setAttributes, currentProductId } ) => {
 		products,
 		Boolean( String( attributes.productVideoKey || '' ).trim() )
 	);
-	const { source, count } = parseProductQueryOptions( attributes );
-
 	let content;
 	let announcement;
 
@@ -335,8 +346,12 @@ const ProductPreview = ( { attributes, setAttributes, currentProductId } ) => {
 	} else if ( ! products.length ) {
 		const message = emptyMessage(
 			source,
-			getProductQueryArgs( attributes, currentProductId, taxonomies ) ===
-				null
+			getProductQueryArgs(
+				attributes,
+				currentProductId,
+				taxonomies,
+				skuLookup.ids
+			) === null
 		);
 		announcement = message.title;
 		content = (
