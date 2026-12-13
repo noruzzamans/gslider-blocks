@@ -147,6 +147,11 @@ export const parseProductQueryOptions = ( attributes = {} ) => {
 		includeProducts: parsePostIds( attributes.includeProducts ?? '' ),
 		hideOutOfStock: notEmpty( attributes.hideOutOfStock ),
 		onlyWithImage: notEmpty( attributes.onlyWithImage ),
+		featuredFilter: [ 'only', 'exclude' ].includes(
+			attributes.featuredFilter
+		)
+			? attributes.featuredFilter
+			: 'all',
 		relatedProduct: Math.max(
 			0,
 			readDesktopInt( attributes, 'relatedProduct', 0 )
@@ -351,6 +356,14 @@ export const getProductQueryArgs = (
 
 	if ( options.hideOutOfStock ) {
 		args.stock_status = [ 'instock', 'onbackorder' ];
+	}
+
+	// Featured only, or not featured, as on the page.
+	if (
+		options.featuredFilter !== 'all' &&
+		! [ 'featured', 'picked' ].includes( options.source )
+	) {
+		args.featured = options.featuredFilter === 'only';
 	}
 
 	// The Store API cannot filter by image: ask for more, and the preview keeps those with one.

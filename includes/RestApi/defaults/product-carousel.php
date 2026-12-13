@@ -47,6 +47,7 @@ return [
 	'productTags' => [],
 	'includeProducts' => '',
 	'hideOutOfStock' => false,
+	'featuredFilter' => 'all',
 	'onlyWithImage' => false,
 	'variationCards' => 'off',
 	'relatedProduct' => 0,
