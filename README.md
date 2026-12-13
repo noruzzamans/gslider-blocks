@@ -314,7 +314,6 @@ Contributions of any kind are welcome! See our [Contributing Guide](CONTRIBUTING
 - [Swiper.js](https://swiperjs.com/) — The modern mobile touch slider library.
 - [WordPress Gutenberg](https://github.com/WordPress/gutenberg) — Block editor framework.
 - [React](https://reactjs.org/) — Declarative UI component engine.
-- [Appsero](https://appsero.com/) — Telemetry and analytics.
 
 ---
 

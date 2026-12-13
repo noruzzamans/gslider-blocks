@@ -22,7 +22,7 @@ gslider-blocks/
 │   ├── Classes/               # Service classes (RegistrationBlocks, StyleGenerator, FontLoader, SupportSVG, RegistrationPatterns)
 │   ├── RestApi/               # Headless REST API services & compiled attribute defaults
 │   ├── Traits/                # Reusable traits (SingletonTrait)
-│   └── Utils/                 # Utility services (Telemetry/Appsero)
+│   └── Utils/                 # Utility services (Helper, CssSanitizer, legacy tracking cleanup)
 ├── src/                       # Gutenberg React Frontend Source
 │   ├── blocks/                # Block modules (base, flexi-content, image-slider, logo-carousel, testimonial)
 │   ├── components/            # 23+ Reusable UI controls (Responsive controls, color, typography, etc.)

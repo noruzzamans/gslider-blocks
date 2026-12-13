@@ -168,9 +168,6 @@ This plugin bundles and uses the following open-source third-party libraries:
 * **Font Awesome Free SVG Icons** (v6.x)
   - Source: https://fontawesome.com/
   - License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-* **Appsero Client** (v2.0.7)
-  - Source: https://github.com/Appsero/client
-  - License: MIT License (https://github.com/Appsero/client/blob/develop/composer.json)
 
 == External Services ==
 
@@ -184,18 +181,14 @@ This plugin may connect to or load resources from external third-party services 
      - Terms of Service: https://developers.google.com/fonts/terms
      - Privacy Policy: https://policies.google.com/privacy
 
-2. **Appsero Telemetry & Diagnostics (Opt-in)**
-   - **Service URL:** `https://api.appsero.com`
-   - **Purpose:** Used for plugin diagnostics, crash analytics, and feature usage to help improve the plugin.
-   - **Consent:** Telemetry is strictly opt-in and requires explicit user consent upon activation. Users can decline or deactivate tracking at any time.
-   - **Terms & Privacy:**
-     - Terms & Privacy Policy: https://appsero.com/privacy-policy/
+The plugin does not track usage or send any data about the site.
 
 == Screenshots ==
 
 == Changelog ==
 
 = 1.2.3 – November 10, 2026 =
+* Privacy: Removed the Appsero usage-tracking client and its opt-in notice. The plugin no longer sends any usage data, and the weekly tracking event and stored opt-in options are cleared on the next admin visit.
 * Testimonial & Flexi Content: Added Left/Right alignment switcher for vertical slider pagination with responsive offset positioning (upgrades Flexi vertical outside pagination to side placement matching Testimonial).
 * Blocks Manager: Fixed concurrent toggles losing each other's changes. Updates now run behind a database lock (where the database supports it) and re-read the stored value first.
 * Blocks Manager: Toggle errors now show the real failure reason for each block.
