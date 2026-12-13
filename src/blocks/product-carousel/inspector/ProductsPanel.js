@@ -145,6 +145,12 @@ const TaxonomyTermPicker = ( { taxonomy, value, setAttributes } ) => {
 /** Store API route of the global product attributes. */
 const STORE_ATTRIBUTES_PATH = '/wc/store/v1/products/attributes';
 
+const FEATURED_FILTER_OPTIONS = [
+	{ value: 'all', label: __( 'All Products', 'gslider-blocks' ) },
+	{ value: 'only', label: __( 'Featured Only', 'gslider-blocks' ) },
+	{ value: 'exclude', label: __( 'Not Featured', 'gslider-blocks' ) },
+];
+
 const VARIATION_CARD_OPTIONS = [
 	{ value: 'off', label: __( 'One Card per Product', 'gslider-blocks' ) },
 	{
@@ -918,6 +924,17 @@ const ProductsPanel = ( {
 						) }
 					</p>
 				) }
+
+			{ ! isPicked && source !== 'featured' && (
+				<SelectControls
+					label={ __( 'Featured Products', 'gslider-blocks' ) }
+					options={ FEATURED_FILTER_OPTIONS }
+					value={ attributes.featuredFilter || 'all' }
+					onChange={ ( value ) =>
+						setAttributes( { featuredFilter: value } )
+					}
+				/>
+			) }
 
 			{ ! isPicked && (
 				<SwitcherControl

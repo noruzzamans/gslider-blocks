@@ -445,3 +445,30 @@ describe( 'Only products with an image', () => {
 		expect( keepWithImage( products, {} ) ).toHaveLength( 4 );
 	} );
 } );
+
+describe( 'Featured filter', () => {
+	it( 'sends featured true or false with any source but featured and picks', () => {
+		expect(
+			getProductQueryArgs( {
+				productSource: 'on_sale',
+				featuredFilter: 'only',
+			} ).featured
+		).toBe( true );
+		expect(
+			getProductQueryArgs( {
+				productSource: 'latest',
+				featuredFilter: 'exclude',
+			} ).featured
+		).toBe( false );
+		expect(
+			getProductQueryArgs( {
+				productSource: 'picked',
+				includeProducts: '3',
+				featuredFilter: 'only',
+			} ).featured
+		).toBeUndefined();
+		expect(
+			getProductQueryArgs( { featuredFilter: 'maybe' } ).featured
+		).toBeUndefined();
+	} );
+} );

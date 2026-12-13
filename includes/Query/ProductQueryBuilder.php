@@ -175,6 +175,7 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 'hide_out_of_stock' => ! empty( $attributes['hideOutOfStock'] ),
                 'with_image_only'   => ! empty( $attributes['onlyWithImage'] ),
                 'sale_filter'       => $sale_filter,
+                'featured_filter'   => in_array( $attributes['featuredFilter'] ?? 'all', array( 'only', 'exclude' ), true ) ? (string) $attributes['featuredFilter'] : 'all',
                 'related_product'   => max( 0, self::read_desktop_int( $attributes, 'relatedProduct', 0 ) ),
                 'related_fallback'  => $related_fallback,
                 'attribute'         => self::read_attribute_taxonomy( $attributes['productAttribute'] ?? '' ),
@@ -434,6 +435,17 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                     'field'    => 'term_id',
                     'terms'    => $options['attribute_terms'],
                     'operator' => 'all' === $options['attribute_match'] ? 'AND' : 'IN',
+                );
+            }
+
+            // Featured only, or not featured, with any source but the featured one and a set of picks.
+            $featured = (string) ( $options['featured_filter'] ?? 'all' );
+            if ( 'all' !== $featured && ! in_array( $source, array( 'featured', 'picked' ), true ) ) {
+                $tax_query[] = array(
+                    'taxonomy' => 'product_visibility',
+                    'field'    => 'name',
+                    'terms'    => 'featured',
+                    'operator' => 'only' === $featured ? 'IN' : 'NOT IN',
                 );
             }
 

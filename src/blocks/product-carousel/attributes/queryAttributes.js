@@ -53,6 +53,11 @@ const queryAttributes = {
 		type: 'boolean',
 		default: false,
 	},
+	/** all, only (featured only) or exclude (not featured); not for the featured source or picks. */
+	featuredFilter: {
+		type: 'string',
+		default: 'all',
+	},
 	/** Only products with an image; picked products stay as picked. */
 	onlyWithImage: {
 		type: 'boolean',

@@ -233,6 +233,21 @@ class ProductQueryBuilderTest {
 			$this->assert_same( array( 'exclude-from-catalog' ), $this->excluded_visibility_terms( $args ), "The {$source} source excludes catalog-hidden products" );
 		}
 
+		// Featured filter (#1121): with any source, combined with the others; not for featured or picks.
+		$featured_terms = static function ( array $args, string $operator ): bool {
+			foreach ( $args['tax_query'] ?? array() as $clause ) {
+				if ( is_array( $clause ) && 'product_visibility' === ( $clause['taxonomy'] ?? '' ) && 'featured' === ( $clause['terms'] ?? '' ) && $operator === ( $clause['operator'] ?? '' ) ) {
+					return true;
+				}
+			}
+			return false;
+		};
+		$only = $this->args( array( 'productSource' => 'category', 'productCategories' => array( 15 ), 'featuredFilter' => 'only', 'hideOutOfStock' => true ) );
+		$this->assert_same( true, $featured_terms( $only, 'IN' ), 'Featured only narrows a category' );
+		$this->assert_same( true, $featured_terms( $this->args( array( 'productSource' => 'on_sale', 'featuredFilter' => 'exclude' ) ), 'NOT IN' ), 'Not featured narrows the sale products' );
+		$this->assert_same( false, $featured_terms( $this->args( array( 'productSource' => 'picked', 'includeProducts' => '12', 'featuredFilter' => 'only' ) ), 'IN' ), 'Picks stay as picked' );
+		$this->assert_same( false, $featured_terms( $this->args( array( 'productSource' => 'latest', 'featuredFilter' => 'sometimes' ) ), 'IN' ) || $featured_terms( $this->args( array( 'productSource' => 'latest', 'featuredFilter' => 'sometimes' ) ), 'NOT IN' ), 'An unknown value does not filter' );
+
 		// Only products with an image (#1120): a meta clause on the featured image, never for picks.
 		$image = $this->args( array( 'productSource' => 'category', 'productCategories' => array( 15 ), 'onlyWithImage' => true ) );
 		$this->assert_same( array( array( 'key' => '_thumbnail_id', 'value' => 0, 'compare' => '>', 'type' => 'NUMERIC' ) ), $image['meta_query'] ?? null, 'Only products with an image are queried' );
