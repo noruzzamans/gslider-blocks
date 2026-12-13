@@ -126,6 +126,21 @@ const queryAttributes = {
 		type: 'number',
 		default: 30,
 	},
+	/** Category IDs left out of every source; exclusions win over inclusions. */
+	excludeCategories: {
+		type: 'array',
+		default: [],
+	},
+	/** Tag IDs left out of every source. */
+	excludeTags: {
+		type: 'array',
+		default: [],
+	},
+	/** Comma-separated product IDs that never show, in any source. */
+	excludeProducts: {
+		type: 'string',
+		default: '',
+	},
 	/** Product type slugs left out (unchecked); other plugins' types stay unless listed. Picks stay as picked. */
 	hiddenProductTypes: {
 		type: 'array',

@@ -259,6 +259,9 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 'author_filter'     => 'exclude' === ( $attributes['productAuthorFilter'] ?? 'include' ) ? 'exclude' : 'include',
                 'meta'              => self::read_meta( $attributes ),
                 'hidden_types'      => self::read_slugs( $attributes['hiddenProductTypes'] ?? array() ),
+                'exclude_cats'      => self::read_term_ids( $attributes['excludeCategories'] ?? array() ),
+                'exclude_tags'      => self::read_term_ids( $attributes['excludeTags'] ?? array() ),
+                'exclude_ids'       => PostQueryBuilder::parse_post_ids( $attributes['excludeProducts'] ?? '' ),
                 'downloadable'      => self::read_flag_filter( $attributes['downloadableFilter'] ?? 'all' ),
                 'virtual'           => self::read_flag_filter( $attributes['virtualFilter'] ?? 'all' ),
                 'published'         => self::read_published( $attributes ),
@@ -551,6 +554,21 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 );
             }
 
+            // Excluded categories and tags win over every inclusion, in every source.
+            foreach ( array(
+                'product_cat' => 'exclude_cats',
+                'product_tag' => 'exclude_tags',
+            ) as $taxonomy => $key ) {
+                if ( ! empty( $options[ $key ] ) ) {
+                    $tax_query[] = array(
+                        'taxonomy' => $taxonomy,
+                        'field'    => 'term_id',
+                        'terms'    => $options[ $key ],
+                        'operator' => 'NOT IN',
+                    );
+                }
+            }
+
             // Unchecked product types are left out; other plugins' types stay unless left out too.
             if ( 'picked' !== $source && ! empty( $options['hidden_types'] ) ) {
                 $tax_query[] = array(
@@ -644,6 +662,16 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                         $args['meta_query']   = isset( $args['meta_query'] ) && is_array( $args['meta_query'] ) ? $args['meta_query'] : array(); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
                         $args['meta_query'][] = $clause;
                     }
+                }
+            }
+
+            // An excluded product never shows, in any source: a set list loses it, others leave it out.
+            if ( ! empty( $options['exclude_ids'] ) ) {
+                $excluded = array_map( 'intval', $options['exclude_ids'] );
+                if ( isset( $args['post__in'] ) ) {
+                    $args['post__in'] = self::ids_or_none( array_values( array_diff( array_map( 'intval', (array) $args['post__in'] ), $excluded ) ) );
+                } else {
+                    $args['post__not_in'] = array_values( array_unique( array_merge( array_map( 'intval', (array) ( $args['post__not_in'] ?? array() ) ), $excluded ) ) );
                 }
             }
 

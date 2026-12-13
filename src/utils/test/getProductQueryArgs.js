@@ -13,6 +13,8 @@ import {
 	getProductOrderIdArgs,
 	orderByIds,
 	showsFeaturedFirst,
+	getProductExcludeIdArgs,
+	excludeIds,
 } from '../getProductQueryArgs';
 
 describe( 'getProductQueryArgs', () => {
@@ -793,5 +795,50 @@ describe( 'Price range and free products', () => {
 		expect(
 			getProductIdArgs( { downloadableFilter: 'maybe' } )
 		).toBeNull();
+	} );
+
+	it( 'never shows an excluded product', () => {
+		expect( getProductQueryArgs( {} ) ).not.toHaveProperty( 'exclude' );
+		expect(
+			getProductQueryArgs( { excludeProducts: '7, 8,x' } ).exclude
+		).toEqual( [ 7, 8 ] );
+		expect(
+			getProductQueryArgs( {
+				productSource: 'picked',
+				includeProducts: '7,9,8',
+				excludeProducts: '8,7',
+			} )
+		).toMatchObject( { include: [ 9 ], per_page: 1 } );
+		expect(
+			getProductQueryArgs( {
+				productSource: 'picked',
+				includeProducts: '7',
+				excludeProducts: '7',
+			} )
+		).toBeNull();
+	} );
+
+	it( 'finds the products of excluded categories and tags to leave out', () => {
+		expect( getProductExcludeIdArgs( {} ) ).toBeNull();
+		expect(
+			getProductExcludeIdArgs( {
+				excludeCategories: [ 5 ],
+				excludeTags: [ '9' ],
+			} )
+		).toEqual( {
+			per_page: 100,
+			_fields: 'id',
+			product_cat: [ 5 ],
+			product_tag: [ 9 ],
+			tax_relation: 'OR',
+		} );
+		expect( excludeIds( { exclude: [ 7 ] }, [ 7, 3 ] ).exclude ).toEqual( [
+			7, 3,
+		] );
+		expect( excludeIds( { include: [ 3, 4 ] }, [ 3 ] ) ).toEqual( {
+			include: [ 4 ],
+		} );
+		expect( excludeIds( { include: [ 3 ] }, [ 3 ] ) ).toBeNull();
+		expect( excludeIds( { per_page: 6 }, [] ) ).toEqual( { per_page: 6 } );
 	} );
 } );

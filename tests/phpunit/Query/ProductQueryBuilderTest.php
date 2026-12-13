@@ -243,6 +243,7 @@ class ProductQueryBuilderTest {
 		$this->test_authors_and_custom_field();
 		$this->test_more_orders();
 		$this->test_product_types();
+		$this->test_exclusions();
 		$this->test_brand_and_other_taxonomies();
 		fwrite( STDOUT, "\nAll ProductQueryBuilder tests passed.\n" );
 	}
@@ -1093,6 +1094,39 @@ class ProductQueryBuilderTest {
 
 		$picked = $this->args( array( 'productSource' => 'picked', 'includeProducts' => '5', 'hiddenProductTypes' => array( 'simple' ), 'downloadableFilter' => 'only' ) );
 		$this->assert_same( array( null, false ), array( $type_clause( $picked ), isset( $picked['meta_query'] ) ), 'Picked products stay as picked' );
+	}
+
+	/**
+	 * Exclusions: categories, tags and products, in every source, over every inclusion.
+	 *
+	 * @return void
+	 */
+	public function test_exclusions(): void {
+		$this->reset();
+		$excluded_clause = static function ( array $args, string $taxonomy ) {
+			foreach ( $args['tax_query'] ?? array() as $clause ) {
+				if ( is_array( $clause ) && $taxonomy === ( $clause['taxonomy'] ?? '' ) && 'NOT IN' === ( $clause['operator'] ?? '' ) ) {
+					return $clause;
+				}
+			}
+			return null;
+		};
+		$plain = $this->args( array() );
+		$this->assert_same( array( null, null, false ), array( $excluded_clause( $plain, 'product_cat' ), $excluded_clause( $plain, 'product_tag' ), isset( $plain['post__not_in'] ) ), 'Nothing is excluded by default' );
+
+		$category = $this->args( array( 'productSource' => 'category', 'productCategories' => array( 5 ), 'excludeCategories' => array( 5, 6 ), 'excludeTags' => array( 9 ) ) );
+		$this->assert_same( array( 5, 6 ), $excluded_clause( $category, 'product_cat' )['terms'] ?? null, 'Excluded categories win over the chosen ones' );
+		$this->assert_same( array( 9 ), $excluded_clause( $category, 'product_tag' )['terms'] ?? null, 'Excluded tags are left out' );
+		$any = $this->args( array( 'filterRelation' => 'any', 'productCategories' => array( 3 ), 'productTags' => array( 4 ), 'excludeCategories' => array( 6 ) ) );
+		$this->assert_same( array( 6 ), $excluded_clause( $any, 'product_cat' )['terms'] ?? null, 'and stay out when any filter may match' );
+
+		$latest = $this->args( array( 'excludeProducts' => '7, 8,x', 'saleFilter' => 'not_on_sale' ) );
+		$this->assert_same( array( 7, 8 ), array_values( array_intersect( $latest['post__not_in'], array( 7, 8 ) ) ), 'Excluded products are left out' );
+		$picked = $this->args( array( 'productSource' => 'picked', 'includeProducts' => '7,9,8', 'excludeProducts' => '8,7', 'excludeCategories' => array( 2 ) ) );
+		$this->assert_same( array( 9 ), $picked['post__in'], 'Picked products lose the excluded ones, keeping their order' );
+		$this->assert_same( array( 2 ), $excluded_clause( $picked, 'product_cat' )['terms'] ?? null, 'and the excluded categories' );
+		$this->assert_same( array( 0 ), $this->args( array( 'productSource' => 'picked', 'includeProducts' => '7', 'excludeProducts' => '7' ) )['post__in'], 'A list left empty matches nothing' );
+		$this->assert_same( array(), ProductQueryBuilder::parse_query_options( array( 'excludeCategories' => 'all' ) )['exclude_cats'], 'Malformed exclusions are ignored' );
 	}
 }
 

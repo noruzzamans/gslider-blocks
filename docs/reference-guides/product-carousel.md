@@ -46,6 +46,9 @@ The attributes that decide which products show and how the carousel behaves:
 | `publishedAfter` | string | `''` | First day, `Y-m-d`, in the site's timezone; empty for an open start. |
 | `publishedBefore` | string | `''` | Last day, `Y-m-d`, in the site's timezone; empty for an open end. |
 | `publishedLastDays` | number | `30` | Days back from now, 1 to 3650, with the `last_days` range. |
+| `excludeCategories` | number[] | `[]` | Category IDs left out of every source, picked products included; an exclusion wins over any inclusion. |
+| `excludeTags` | number[] | `[]` | Tag IDs left out of every source, as `excludeCategories`. |
+| `excludeProducts` | string | `''` | Comma-separated product IDs that never show, in any source, Recently Viewed and In the Cart included. |
 | `hiddenProductTypes` | string[] | `[]` | Product type slugs left out (`simple`, `variable`, `grouped`, `external`, or another plugin's type). Every type shows by default. Picked products stay as picked. |
 | `downloadableFilter` | string | `all` | `all`, `only` or `exclude` downloadable products, by each product's own setting; a variable product sets it per variation, so it counts as not downloadable. |
 | `virtualFilter` | string | `all` | `all`, `only` or `exclude` virtual products, read like `downloadableFilter`. |

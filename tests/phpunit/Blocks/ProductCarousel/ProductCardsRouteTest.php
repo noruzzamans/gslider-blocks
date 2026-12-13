@@ -208,6 +208,12 @@ class ProductCardsRouteTest {
 		$this->assert_true( array( $sale->get_id() ) === $this->ids_in( $route->get_cards( $this->request( ProductCardsRoute::sign( array(), 'gslider', 6, false, 'on_sale' ), $with_sale ) )->get_data()['html'] ), 'On sale only keeps the products on sale' );
 		$this->assert_true( array( $a->get_id() ) === $this->ids_in( $route->get_cards( $this->request( ProductCardsRoute::sign( array(), 'gslider', 6, false, 'not_on_sale' ), $with_sale ) )->get_data()['html'] ), 'Not on sale leaves them out' );
 
+		$this->assert_true( ProductCardsRoute::sign( array(), 'gslider', 6 ) === ProductCardsRoute::sign( array(), 'gslider', 6, false, 'all', array( 'products' => array(), 'tags' => array( 0 ) ) ), 'No exclusion signs the settings as before' );
+		$tagged = gslider_wc_stub_add_product( array( 'name' => 'Tagged', 'regular_price' => '1', 'tag_ids' => array( 41 ) ) );
+		$filed  = gslider_wc_stub_add_product( array( 'name' => 'Filed', 'regular_price' => '1', 'category_ids' => array( 31 ) ) );
+		$signed = ProductCardsRoute::sign( array(), 'gslider', 6, false, 'all', array( 'products' => array( $b->get_id() ), 'categories' => array( 31 ), 'tags' => array( 41 ) ) );
+		$this->assert_true( array( $a->get_id() ) === $this->ids_in( $route->get_cards( $this->request( $signed, array( $b->get_id(), $tagged->get_id(), $filed->get_id(), $a->get_id() ) ) )->get_data()['html'] ), 'Excluded products, categories and tags never show here either' );
+
 		$theme = $route->get_cards( $this->request( ProductCardsRoute::sign( array(), 'theme', 6 ), array( $a->get_id() ) ) )->get_data();
 		$this->assert_true( false !== strpos( $theme['html'], 'gslider-product-carousel-theme-card' ), 'The theme card is used when the block uses it' );
 	}

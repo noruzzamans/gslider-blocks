@@ -410,6 +410,9 @@ export const parseProductQueryOptions = ( attributes = {} ) => {
 		saleFilter: SALE_FILTERS.includes( saleFilter ) ? saleFilter : 'all',
 		keyword: readKeyword( attributes.productKeyword ),
 		hiddenTypes: readSlugs( attributes.hiddenProductTypes ),
+		excludeCategories: readTermIds( attributes.excludeCategories ),
+		excludeTags: readTermIds( attributes.excludeTags ),
+		excludeProducts: parsePostIds( attributes.excludeProducts ?? '' ),
 		downloadable: readFlagFilter( attributes.downloadableFilter ),
 		virtual: readFlagFilter( attributes.virtualFilter ),
 		priceMin: readPrice( attributes.priceMin ),
@@ -695,6 +698,21 @@ export const getProductQueryArgs = (
 		Object.assign( args, publishedArgs( options.published ) );
 	}
 
+	// An excluded product never shows, in any source; a set list loses it.
+	if ( options.excludeProducts.length ) {
+		if ( Array.isArray( args.include ) ) {
+			args.include = args.include.filter(
+				( id ) => ! options.excludeProducts.includes( Number( id ) )
+			);
+			if ( ! args.include.length ) {
+				return null;
+			}
+			args.per_page = args.include.length;
+		} else {
+			args.exclude = options.excludeProducts;
+		}
+	}
+
 	// On sale only, or not on sale: narrows every source but On Sale itself.
 	if ( options.saleFilter !== 'all' && options.source !== 'on_sale' ) {
 		args.on_sale = options.saleFilter === 'on_sale';
@@ -901,6 +919,55 @@ export const showsFeaturedFirst = ( attributes, args ) => {
 		! OWN_ORDER_SOURCES.includes( previewSource( options ) ) &&
 		args.featured === undefined
 	);
+};
+
+/**
+ * Arguments of the core REST request that lists the products in excluded
+ * categories or tags. The Store API reads `product_cat` only as its
+ * `category` filter, which the inclusions use, so the preview leaves these
+ * products out by ID (up to 100). Null without excluded terms.
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {Object|null} Request arguments.
+ */
+export const getProductExcludeIdArgs = ( attributes = {} ) => {
+	const categories = readTermIds( attributes.excludeCategories );
+	const tags = readTermIds( attributes.excludeTags );
+	if ( ! categories.length && ! tags.length ) {
+		return null;
+	}
+	return {
+		per_page: 100,
+		_fields: 'id',
+		...( categories.length ? { product_cat: categories } : {} ),
+		...( tags.length ? { product_tag: tags } : {} ),
+		tax_relation: 'OR',
+	};
+};
+
+/**
+ * Leave products out of Store API arguments: a list of IDs loses them,
+ * otherwise they join `exclude`. Null when the list is left empty.
+ *
+ * @param {Object}   args Store API arguments.
+ * @param {number[]} ids  Products to leave out.
+ * @return {Object|null} Store API arguments.
+ */
+export const excludeIds = ( args, ids ) => {
+	const out = ids.map( Number ).filter( ( id ) => id > 0 );
+	if ( ! out.length ) {
+		return args;
+	}
+	if ( Array.isArray( args.include ) ) {
+		const include = args.include.filter(
+			( id ) => ! out.includes( Number( id ) )
+		);
+		return include.length ? { ...args, include } : null;
+	}
+	return {
+		...args,
+		exclude: [ ...new Set( [ ...( args.exclude || [] ), ...out ] ) ],
+	};
 };
 
 export default getProductQueryArgs;

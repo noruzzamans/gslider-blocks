@@ -971,6 +971,10 @@ const ProductsPanel = ( {
 		() => parsePostIds( includeProducts ),
 		[ includeProducts ]
 	);
+	const excludedIds = useMemo(
+		() => parsePostIds( attributes.excludeProducts || '' ),
+		[ attributes.excludeProducts ]
+	);
 	const categoryOptions = useTermOptions( 'product_cat' );
 	const tagOptions = useTermOptions( 'product_tag' );
 	const isPicked = source === 'picked';
@@ -1516,6 +1520,41 @@ const ProductsPanel = ( {
 					) }
 				</>
 			) }
+			<Select2Control
+				label={ __( 'Exclude Categories', 'gslider-blocks' ) }
+				options={ categoryOptions }
+				value={ attributes.excludeCategories || [] }
+				onChange={ ( ids ) =>
+					setAttributes( { excludeCategories: ids } )
+				}
+				isMulti
+				isClearable
+				placeholder={ __( 'None', 'gslider-blocks' ) }
+			/>
+			<Select2Control
+				label={ __( 'Exclude Tags', 'gslider-blocks' ) }
+				options={ tagOptions }
+				value={ attributes.excludeTags || [] }
+				onChange={ ( ids ) => setAttributes( { excludeTags: ids } ) }
+				isMulti
+				isClearable
+				placeholder={ __( 'None', 'gslider-blocks' ) }
+			/>
+			<ProductPicker
+				pickedIds={ excludedIds }
+				onChange={ ( ids ) =>
+					setAttributes( { excludeProducts: ids.join( ',' ) } )
+				}
+				label={ __( 'Exclude Products', 'gslider-blocks' ) }
+				placeholder={ __( 'None', 'gslider-blocks' ) }
+			/>
+			<p className="components-base-control__help">
+				{ __(
+					'Excluded categories, tags and products never show, whatever the source or the other filters, picked products included.',
+					'gslider-blocks'
+				) }
+			</p>
+
 			{ source !== 'on_sale' && (
 				<>
 					<SelectControls

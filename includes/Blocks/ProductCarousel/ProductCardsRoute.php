@@ -96,9 +96,10 @@ if ( ! class_exists( '\GSlider\Blocks\ProductCarousel\ProductCardsRoute', false 
          * @param int    $limit        Most products to show.
          * @param bool   $hide_out_of_stock Whether sold-out products are left out.
          * @param string $sale_filter  `all`, `on_sale` or `not_on_sale`.
+         * @param array  $exclude      Excluded `products`, `categories` and `tags` (IDs).
          * @return array{settings: string, signature: string}
          */
-        public static function sign( array $card_context, string $card_source, int $limit, bool $hide_out_of_stock = false, string $sale_filter = 'all' ): array {
+        public static function sign( array $card_context, string $card_source, int $limit, bool $hide_out_of_stock = false, string $sale_filter = 'all', array $exclude = array() ): array {
             $data = array(
                 'context'           => $card_context,
                 'card'              => 'theme' === $card_source ? 'theme' : 'gslider',
@@ -108,6 +109,17 @@ if ( ! class_exists( '\GSlider\Blocks\ProductCarousel\ProductCardsRoute', false 
             // Only when set, so the settings of every other block stay as they were.
             if ( in_array( $sale_filter, array( 'on_sale', 'not_on_sale' ), true ) ) {
                 $data['sale_filter'] = $sale_filter;
+            }
+            // Exclusions likewise only when set: an excluded product never shows, here either.
+            $exclude = array_filter(
+                array(
+                    'products'   => array_values( array_filter( array_map( 'intval', (array) ( $exclude['products'] ?? array() ) ) ) ),
+                    'categories' => array_values( array_filter( array_map( 'intval', (array) ( $exclude['categories'] ?? array() ) ) ) ),
+                    'tags'       => array_values( array_filter( array_map( 'intval', (array) ( $exclude['tags'] ?? array() ) ) ) ),
+                )
+            );
+            if ( $exclude ) {
+                $data['exclude'] = $exclude;
             }
             $settings = (string) wp_json_encode( $data );
             return array(
@@ -161,6 +173,9 @@ if ( ! class_exists( '\GSlider\Blocks\ProductCarousel\ProductCardsRoute', false 
                 if ( ! empty( $data['hide_out_of_stock'] ) && ! $product->is_in_stock() ) {
                     continue;
                 }
+                if ( self::is_excluded( $product, (array) ( $data['exclude'] ?? array() ) ) ) {
+                    continue;
+                }
                 // WooCommerce's list of products on sale, as the query and the Store API read it:
                 // a variable product is on it when one of its variations is.
                 if ( null !== $on_sale ) {
@@ -182,6 +197,24 @@ if ( ! class_exists( '\GSlider\Blocks\ProductCarousel\ProductCardsRoute', false 
                     'count' => $count,
                 )
             );
+        }
+
+        /**
+         * Whether the block leaves a product out: by its ID, or by one of its
+         * categories or tags.
+         *
+         * @since 1.2.4
+         *
+         * @param \WC_Product $product Product.
+         * @param array       $exclude Excluded `products`, `categories` and `tags`.
+         * @return bool
+         */
+        private static function is_excluded( \WC_Product $product, array $exclude ): bool {
+            if ( in_array( $product->get_id(), (array) ( $exclude['products'] ?? array() ), true ) ) {
+                return true;
+            }
+            return (bool) array_intersect( array_map( 'intval', $product->get_category_ids() ), (array) ( $exclude['categories'] ?? array() ) )
+                || (bool) array_intersect( array_map( 'intval', $product->get_tag_ids() ), (array) ( $exclude['tags'] ?? array() ) );
         }
 
         /**

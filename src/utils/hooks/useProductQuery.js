@@ -10,6 +10,8 @@ import { addQueryArgs } from '@wordpress/url';
  */
 import {
 	CORE_PRODUCTS_PATH,
+	excludeIds,
+	getProductExcludeIdArgs,
 	getProductIdArgs,
 	getProductOrderIdArgs,
 	getProductQueryArgs,
@@ -65,7 +67,10 @@ const fetchFeaturedFirst = async ( args, signal ) => {
  * custom field, then puts them in the order of a numeric custom field; the
  * Store API can do neither. Featured products come first when asked.
  *
+ * Products in excluded categories or tags are found first and left out.
+ *
  * @param {Object}      args          Store API arguments.
+ * @param {string|null} excludePath   Core REST request of the excluded categories and tags.
  * @param {string|null} idPath        Core REST request of the author and custom field filters.
  * @param {string|null} orderPath     Core REST request of the custom field order.
  * @param {boolean}     featuredFirst Whether featured products come first.
@@ -74,13 +79,20 @@ const fetchFeaturedFirst = async ( args, signal ) => {
  */
 const fetchProducts = async (
 	args,
+	excludePath,
 	idPath,
 	orderPath,
 	featuredFirst,
 	signal
 ) => {
 	let next = args;
-	if ( idPath ) {
+	if ( excludePath ) {
+		next = excludeIds(
+			next,
+			idsOf( await apiFetch( { path: excludePath, signal } ) )
+		);
+	}
+	if ( next && idPath ) {
 		next = narrowToIds(
 			next,
 			idsOf( await apiFetch( { path: idPath, signal } ) )
@@ -166,6 +178,10 @@ export const useProductQuery = (
 		currentProductId,
 		taxonomies
 	);
+	const excludeArgs = args ? getProductExcludeIdArgs( attributes ) : null;
+	const excludePath = excludeArgs
+		? addQueryArgs( CORE_PRODUCTS_PATH, excludeArgs )
+		: null;
 	const idArgs = args ? getProductIdArgs( attributes ) : null;
 	const idPath = idArgs ? addQueryArgs( CORE_PRODUCTS_PATH, idArgs ) : null;
 	const orderArgs = args ? getProductOrderIdArgs( attributes ) : null;
@@ -176,6 +192,7 @@ export const useProductQuery = (
 	// One key for every request, so the cache and the state follow any of them.
 	const path = args
 		? [
+				excludePath,
 				idPath,
 				orderPath,
 				addQueryArgs( STORE_PRODUCTS_PATH, args ),
@@ -206,6 +223,7 @@ export const useProductQuery = (
 
 		fetchProducts(
 			args,
+			excludePath,
 			idPath,
 			orderPath,
 			featuredFirst,

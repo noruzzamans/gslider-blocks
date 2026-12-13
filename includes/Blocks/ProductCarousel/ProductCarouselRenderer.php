@@ -233,7 +233,13 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
          * @return string Escaped attributes, each with a leading space.
          */
         private static function client_products_attributes( string $source, array $attributes, array $card_settings, array $query_options, int $current_id, bool $empty ): string {
-            $signed = ProductCardsRoute::sign( $card_settings, (string) ( $attributes['cardSource'] ?? '' ), (int) $query_options['count'], ! empty( $query_options['hide_out_of_stock'] ), (string) ( $query_options['sale_filter'] ?? 'all' ) );
+            $signed = ProductCardsRoute::sign( $card_settings, (string) ( $attributes['cardSource'] ?? '' ), (int) $query_options['count'], ! empty( $query_options['hide_out_of_stock'] ), (string) ( $query_options['sale_filter'] ?? 'all' ),
+                array(
+                    'products'   => $query_options['exclude_ids'] ?? array(),
+                    'categories' => $query_options['exclude_cats'] ?? array(),
+                    'tags'       => $query_options['exclude_tags'] ?? array(),
+                )
+            );
             $data   = array(
                 'source'    => $source,
                 'url'       => rest_url( ProductQuickView::ROUTE_NAMESPACE . '/' . ProductCardsRoute::ROUTE_BASE ),

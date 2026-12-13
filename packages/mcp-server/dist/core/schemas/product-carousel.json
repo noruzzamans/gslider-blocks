@@ -28,7 +28,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 715,
+  "totalAttributes": 718,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -422,6 +422,18 @@
     "publishedLastDays": {
       "type": "number",
       "default": 30
+    },
+    "excludeCategories": {
+      "type": "array",
+      "default": []
+    },
+    "excludeTags": {
+      "type": "array",
+      "default": []
+    },
+    "excludeProducts": {
+      "type": "string",
+      "default": ""
     },
     "hiddenProductTypes": {
       "type": "array",
