@@ -10,6 +10,7 @@
  * 5. The global post and product are the card's product while it renders, and are restored afterwards.
  * 6. The `woocommerce_loop_product_link` filter changes both links; the name tag and the hidden name are handled.
  * 7. A missing product renders nothing.
+ * 8. The image, sale badge and price can each be left out; the badge goes with the image.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
  */
@@ -127,6 +128,7 @@ class ProductCardBuilderTest {
 		$this->test_globals_are_set_and_restored();
 		$this->test_link_filter_name_tag_and_hidden_name();
 		$this->test_missing_product_renders_nothing();
+		$this->test_parts_can_be_left_out();
 		fwrite( STDOUT, "\nAll ProductCardBuilder tests passed.\n" );
 	}
 
@@ -354,6 +356,36 @@ class ProductCardBuilderTest {
 		$this->reset();
 		$this->assert_same( '', ProductCardBuilder::render_card( 123456 ), 'An unknown product ID renders nothing' );
 		$this->assert_same( '', ProductCardBuilder::render_card( 0 ), 'Product ID 0 renders nothing' );
+	}
+
+	/**
+	 * Test 8: the image, sale badge and price can each be left out.
+	 *
+	 * @return void
+	 */
+	public function test_parts_can_be_left_out(): void {
+		$this->reset();
+		$product = gslider_wc_stub_add_product(
+			array(
+				'name'          => 'Hoodie',
+				'regular_price' => '45',
+				'sale_price'    => '42',
+				'image_id'      => 12,
+			)
+		);
+
+		$no_badge = ProductCardBuilder::render_card( $product, array( 'show_badge' => false ) );
+		$this->assert_true( false === strpos( $no_badge, 'onsale' ) && false !== strpos( $no_badge, 'image-12' ), 'Without the badge, the image stays' );
+
+		$no_image = ProductCardBuilder::render_card( $product, array( 'show_image' => false ) );
+		$this->assert_true( false === strpos( $no_image, 'gslider-product-carousel-image' ) && false === strpos( $no_image, 'onsale' ), 'Without the image, its link and the badge on it are left out' );
+		$this->assert_same( 1, count( $this->focusable_links( $no_image ) ), 'Without the image, the name link is the one link' );
+
+		$no_price = ProductCardBuilder::render_card( $product, array( 'show_price' => false ) );
+		$this->assert_true( false === strpos( $no_price, 'gslider-product-carousel-price' ), 'Without the price, no price element prints' );
+
+		$defaults = ProductCardBuilder::render_card( $product, array() );
+		$this->assert_true( false !== strpos( $defaults, 'onsale' ) && false !== strpos( $defaults, 'gslider-product-carousel-price' ) && false !== strpos( $defaults, 'image-12' ), 'A missing context key means the part shows' );
 	}
 }
 

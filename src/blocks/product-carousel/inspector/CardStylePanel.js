@@ -1,0 +1,97 @@
+/* eslint-disable import/no-unresolved */
+import { __ } from '@wordpress/i18n';
+import { PanelBody, ToggleControl } from '@wordpress/components';
+import { TEXT_ALIGN } from '@Constants';
+import ResponsiveAlignmentControl from '@Components/responsive-alignment-control';
+import {
+	spacingKeys,
+	BoundSpacingControl,
+	BoundBackgroundControl,
+	BoundBorderGroup,
+	BoundBoxShadowControl,
+} from '@Carousel/inspector/sharedControls';
+
+/**
+ * Style panel for the product card: equal heights, text alignment, padding,
+ * background, border and shadow. Built like Post Carousel's card panel.
+ *
+ * @param {Object}   props               Component properties.
+ * @param {Object}   props.attributes    Current block attributes.
+ * @param {Function} props.setAttributes Block attribute setter callback.
+ * @param {string}   props.deviceType    Active responsive viewport.
+ * @param {boolean}  props.isOpen        Whether panel is expanded.
+ * @param {Function} props.onToggle      Panel toggle callback.
+ * @return {Element} Card style panel element.
+ */
+const CardStylePanel = ( {
+	attributes,
+	setAttributes,
+	deviceType,
+	isOpen,
+	onToggle,
+} ) => (
+	<PanelBody
+		title={ __( 'Product Card', 'gslider-blocks' ) }
+		opened={ isOpen }
+		onToggle={ onToggle }
+	>
+		<ToggleControl
+			__nextHasNoMarginBottom
+			label={ __( 'Equal Height Cards', 'gslider-blocks' ) }
+			help={ __(
+				'Cards in a row get the height of the tallest one.',
+				'gslider-blocks'
+			) }
+			checked={ attributes.equalHeight !== false }
+			onChange={ ( value ) => setAttributes( { equalHeight: value } ) }
+		/>
+
+		<ResponsiveAlignmentControl
+			label={ __( 'Text Alignment', 'gslider-blocks' ) }
+			options={ TEXT_ALIGN }
+			alignmentValue={ attributes.productTextAlign }
+			setAlignmentValue={ ( value ) =>
+				setAttributes( { productTextAlign: value } )
+			}
+			deviceType={ deviceType }
+			setAttributes={ setAttributes }
+		/>
+
+		<BoundSpacingControl
+			label={ __( 'Padding', 'gslider-blocks' ) }
+			deviceType={ deviceType }
+			attributes={ attributes }
+			setAttributes={ setAttributes }
+			keys={ spacingKeys( 'productCard', 'Padding', true ) }
+		/>
+
+		<BoundBackgroundControl
+			label={ __( 'Background Color', 'gslider-blocks' ) }
+			prefix="productCard"
+			attributes={ attributes }
+			setAttributes={ setAttributes }
+			deviceType={ deviceType }
+		/>
+
+		<BoundBorderGroup
+			prefix="productCard"
+			deviceType={ deviceType }
+			attributes={ attributes }
+			setAttributes={ setAttributes }
+			borderWidthKeys={ spacingKeys( 'productCard', 'Border', true ) }
+			borderRadiusKeys={ spacingKeys(
+				'productCard',
+				'BorderRadius',
+				true
+			) }
+		/>
+
+		<BoundBoxShadowControl
+			prefix="productCard"
+			attributes={ attributes }
+			setAttributes={ setAttributes }
+		/>
+	</PanelBody>
+);
+
+export default CardStylePanel;

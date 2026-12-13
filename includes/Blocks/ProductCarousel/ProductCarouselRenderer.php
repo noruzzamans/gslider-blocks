@@ -85,7 +85,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $products      = new WP_Query( ProductQueryBuilder::build_query_args( $query_options ) );
             $posts         = is_array( $products->posts ) ? array_slice( $products->posts, 0, ProductQueryBuilder::MAX_PRODUCTS ) : array();
 
-            $card_context = array( 'lazy_load' => true );
+            $card_context = self::build_card_context( $attributes );
             $slides       = array();
             $shown        = array();
             foreach ( $posts as $post ) {
@@ -104,7 +104,8 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             }
 
             $settings = SwiperSettingsBuilder::build( self::swiper_attributes( $attributes ), $context, self::PAGINATION_CLASS );
-            $wrapper  = WrapperBuilder::build( $context, $settings, self::WRAPPER_CLASS, array( 'woocommerce' ) );
+            $layout   = false !== ( $attributes['equalHeight'] ?? true ) ? array( 'has-equal-height' ) : array();
+            $wrapper  = WrapperBuilder::build( $context, $settings, self::WRAPPER_CLASS, array( 'woocommerce' ), $layout );
 
             $nav_inside         = NavigationBuilder::render_navigation( 'inside', $context['navigation'] );
             $nav_outside        = NavigationBuilder::render_navigation( 'outside', $context['navigation'] );
@@ -131,6 +132,33 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             }
 
             return $html;
+        }
+
+        /**
+         * The context the card builder reads: which card parts print.
+         *
+         * A part prints when it shows on at least one device; styling.js
+         * hides it on the devices where it is off, as in Post Carousel. A
+         * missing toggle means the part shows.
+         *
+         * @since 1.2.4
+         *
+         * @param array $attributes Block attributes.
+         * @return array<string, bool> Card context.
+         */
+        public static function build_card_context( array $attributes ): array {
+            $context = array( 'lazy_load' => true );
+            foreach ( array(
+                'show_image' => 'showProductImage',
+                'show_name'  => 'showProductName',
+                'show_price' => 'showProductPrice',
+                'show_badge' => 'showSaleBadge',
+            ) as $key => $attribute ) {
+                $context[ $key ] = isset( $attributes[ $attribute ] ) && is_array( $attributes[ $attribute ] )
+                    ? AttributeSanitizer::is_any_breakpoint_enabled( $attributes[ $attribute ] )
+                    : true;
+            }
+            return $context;
         }
 
         /**

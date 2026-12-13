@@ -115,7 +115,10 @@ const ProductImage = ( { product, lazyLoad } ) => {
  * @param {Object}  props            Component props.
  * @param {Object}  props.product    Store API product.
  * @param {string}  props.nameTag    Tag of the product name.
+ * @param {boolean} props.showImage  Whether the image (and the sale badge on it) shows.
  * @param {boolean} props.showName   Whether the name shows.
+ * @param {boolean} props.showPrice  Whether the price shows.
+ * @param {boolean} props.showBadge  Whether the sale badge shows.
  * @param {boolean} props.lazyLoad   Whether the image loads lazily.
  * @param {string}  props.slideClass Class of the outer element.
  * @return {Element} Slide.
@@ -123,7 +126,10 @@ const ProductImage = ( { product, lazyLoad } ) => {
 const ProductCard = ( {
 	product,
 	nameTag = 'h3',
+	showImage = true,
 	showName = true,
+	showPrice = true,
+	showBadge = true,
 	lazyLoad = true,
 	slideClass = 'swiper-slide',
 } ) => {
@@ -141,24 +147,26 @@ const ProductCard = ( {
 	return (
 		<div className={ slideClass }>
 			<article className={ productClasses( product ).join( ' ' ) }>
-				<div className="gslider-product-carousel-image">
-					<a
-						className="gslider-product-carousel-image-link"
-						href={ link }
-						onClick={ stay }
-						{ ...imageLinkProps }
-					>
-						<ProductImage
-							product={ product }
-							lazyLoad={ lazyLoad }
-						/>
-					</a>
-					{ product.on_sale && (
-						<span className="onsale">
-							{ __( 'Sale!', 'gslider-blocks' ) }
-						</span>
-					) }
-				</div>
+				{ showImage && (
+					<div className="gslider-product-carousel-image">
+						<a
+							className="gslider-product-carousel-image-link"
+							href={ link }
+							onClick={ stay }
+							{ ...imageLinkProps }
+						>
+							<ProductImage
+								product={ product }
+								lazyLoad={ lazyLoad }
+							/>
+						</a>
+						{ showBadge && product.on_sale && (
+							<span className="onsale">
+								{ __( 'Sale!', 'gslider-blocks' ) }
+							</span>
+						) }
+					</div>
+				) }
 				<div className="gslider-product-carousel-body">
 					{ showName && (
 						<NameTag className="gslider-product-carousel-name">
@@ -171,7 +179,7 @@ const ProductCard = ( {
 							</a>
 						</NameTag>
 					) }
-					{ product.price_html ? (
+					{ showPrice && product.price_html ? (
 						<div className="gslider-product-carousel-price">
 							<span
 								className="price"

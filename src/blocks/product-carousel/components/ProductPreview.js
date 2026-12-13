@@ -101,6 +101,32 @@ const LoadingCards = ( { count } ) => (
 );
 
 /**
+ * Whether a per-device toggle shows on at least one device, as
+ * ProductCarouselRenderer::build_card_context() decides for the front end.
+ * A missing toggle means the part shows.
+ *
+ * @param {Object} toggle Per-device map.
+ * @return {boolean} True when the part prints.
+ */
+const onAnyDevice = ( toggle ) =>
+	! toggle ||
+	typeof toggle !== 'object' ||
+	[ 'Desktop', 'Tablet', 'Mobile' ].some( ( device ) => !! toggle[ device ] );
+
+/**
+ * The card parts that print; styling.js hides them per device.
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {Object} ProductCard props.
+ */
+export const cardParts = ( attributes ) => ( {
+	showImage: onAnyDevice( attributes.showProductImage ),
+	showName: onAnyDevice( attributes.showProductName ),
+	showPrice: onAnyDevice( attributes.showProductPrice ),
+	showBadge: onAnyDevice( attributes.showSaleBadge ),
+} );
+
+/**
  * Editor preview of the products the block shows, read from the Store API
  * with the block's query attributes. The front end renders the same
  * products in PHP.
@@ -187,7 +213,11 @@ const ProductPreview = ( { attributes, setAttributes } ) => {
 		content = (
 			<div className="gslider-product-carousel-preview">
 				{ products.map( ( product ) => (
-					<ProductCard key={ product.id } product={ product } />
+					<ProductCard
+						key={ product.id }
+						product={ product }
+						{ ...cardParts( attributes ) }
+					/>
 				) ) }
 			</div>
 		);

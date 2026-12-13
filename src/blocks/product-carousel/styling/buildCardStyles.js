@@ -1,0 +1,185 @@
+/**
+ * Product Carousel card styles: which card parts show on each device, the
+ * card box, the name, the price and the sale badge. Every value comes from
+ * the block attributes (`attributes/elementAttributes.js`); a value left
+ * empty adds no rule, so the theme decides.
+ */
+
+/* eslint-disable import/no-unresolved */
+import {
+	buildBackgroundStyles,
+	buildTypographyCss,
+} from '@Carousel/styling/styleHelpers';
+
+/** Card parts that can be hidden per device, with the display they show with. */
+const TOGGLED_PARTS = [
+	[ 'showProductImage', '.gslider-product-carousel-image' ],
+	[ 'showProductName', '.gslider-product-carousel-name' ],
+	[ 'showProductPrice', '.gslider-product-carousel-price' ],
+	[ 'showSaleBadge', '.gslider-product-carousel-image .onsale' ],
+];
+
+/**
+ * A declaration when the value is set.
+ *
+ * @param {string} property CSS property.
+ * @param {*}      value    Value, skipped when empty.
+ * @return {string} Declaration or an empty string.
+ */
+const declare = ( property, value ) =>
+	value !== undefined && value !== null && value !== ''
+		? `${ property }: ${ value };`
+		: '';
+
+/**
+ * A rule, or nothing when it has no declarations.
+ *
+ * @param {string} selector     Selector list.
+ * @param {string} declarations Declarations.
+ * @return {string} CSS rule or an empty string.
+ */
+const rule = ( selector, declarations ) =>
+	declarations.trim() ? `${ selector } { ${ declarations.trim() } }` : '';
+
+/**
+ * Whether a per-device toggle is on; a missing value means on.
+ *
+ * @param {Object} attributes Block attributes.
+ * @param {string} key        Toggle attribute.
+ * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
+ * @return {boolean} True when the part shows.
+ */
+const isShown = ( attributes, key, device ) =>
+	attributes[ key ]?.[ device ] !== false;
+
+/**
+ * Card rules that do not change per device: colours, backgrounds, borders
+ * and shadows, normal and hover.
+ *
+ * @param {Object} attributes Block attributes.
+ * @param {string} wrapper    Wrapper selector.
+ * @return {string} CSS rules.
+ */
+export const buildCardStyles = ( attributes, wrapper ) => {
+	const card = `${ wrapper } .gslider-product-carousel-card`;
+	const border = attributes.productCardBorder;
+	const nameLink = `${ wrapper } .gslider-product-carousel-name-link`;
+
+	return [
+		rule(
+			card,
+			[
+				buildBackgroundStyles( attributes, 'productCard', 'Normal' ),
+				border && border !== 'none' ? `border-style: ${ border };` : '',
+				declare( 'border-color', attributes.productCardBorderColor ),
+				declare(
+					'box-shadow',
+					attributes.productCardBoxShadowCssValue
+				),
+			].join( ' ' )
+		),
+		rule(
+			`${ card }:hover`,
+			[
+				buildBackgroundStyles( attributes, 'productCard', 'Hover' ),
+				declare(
+					'border-color',
+					attributes.productCardBorderHoverColor
+				),
+				declare(
+					'box-shadow',
+					attributes.productCardBoxShadowHoverCssValue
+				),
+			].join( ' ' )
+		),
+		rule( nameLink, declare( 'color', attributes.productNameColor ) ),
+		rule(
+			`${ nameLink }:hover, ${ nameLink }:focus-visible`,
+			declare( 'color', attributes.productNameColorHover )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-price .price`,
+			declare( 'color', attributes.productPriceColor )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-price del`,
+			declare( 'color', attributes.productRegularPriceColor )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-image .onsale`,
+			[
+				declare( 'color', attributes.saleBadgeColor ),
+				declare(
+					'background-color',
+					attributes.saleBadgeBackgroundColor
+				),
+			].join( ' ' )
+		),
+	]
+		.filter( Boolean )
+		.join( ' ' );
+};
+
+/**
+ * Card rules for one device: shown parts, alignment, spacing, radius and type.
+ *
+ * A part shown on every device gets no display rule, so the layout decides.
+ *
+ * @param {Object} attributes Block attributes.
+ * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
+ * @param {string} wrapper    Wrapper selector.
+ * @return {string} CSS rules.
+ */
+export const buildCardDeviceStyles = ( attributes, device, wrapper ) =>
+	[
+		...TOGGLED_PARTS.filter( ( [ key ] ) =>
+			[ 'Desktop', 'Tablet', 'Mobile' ].some(
+				( each ) => ! isShown( attributes, key, each )
+			)
+		).map( ( [ key, selector ] ) =>
+			rule(
+				`${ wrapper } ${ selector }`,
+				`display: ${
+					isShown( attributes, key, device ) ? 'block' : 'none'
+				};`
+			)
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-card`,
+			[
+				declare(
+					'text-align',
+					attributes.productTextAlign?.[ device ]
+				),
+				declare(
+					'padding',
+					attributes[ `productCardPadding${ device }CssStyle` ]
+				),
+				declare(
+					'border-width',
+					attributes[ `productCardBorder${ device }CssStyle` ]
+				),
+				declare(
+					'border-radius',
+					attributes[ `productCardBorderRadius${ device }CssStyle` ]
+				),
+			].join( ' ' )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-name`,
+			buildTypographyCss( attributes, 'productName', device )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-price .price`,
+			buildTypographyCss( attributes, 'productPrice', device )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-image .onsale`,
+			declare(
+				'border-radius',
+				attributes[ `saleBadgeBorderRadius${ device }CssStyle` ]
+			)
+		),
+	]
+		.filter( Boolean )
+		.join( ' ' );

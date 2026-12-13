@@ -111,6 +111,11 @@ export default function Edit( {
 		className: [
 			'gslider-product-carousel-wrapper',
 			blockId,
+			// As on the front end: WooCommerce styles stars, badges and prices inside `.woocommerce`.
+			status.supported ? 'woocommerce' : '',
+			status.supported && attributes.equalHeight !== false
+				? 'has-equal-height'
+				: '',
 			( globalClass || '' ).trim(),
 		]
 			.filter( Boolean )
@@ -126,6 +131,7 @@ export default function Edit( {
 					setAttributes={ setAttributes }
 				/>
 			) }
+			<style>{ attributes.blockStyle }</style>
 			<div { ...blockProps }>
 				{ status.supported ? (
 					<ProductPreview

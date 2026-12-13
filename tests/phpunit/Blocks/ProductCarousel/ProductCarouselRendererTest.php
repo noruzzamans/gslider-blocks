@@ -13,6 +13,7 @@
  * 7. The query follows the block and never prints more than 30 products,
  *    and the global post is left as it was.
  * 8. The ItemList structured data prints after the carousel only when switched on.
+ * 9. Card parts print when they show on any device; equal heights are on unless switched off.
  *
  * Case 1 needs a site without WooCommerce, so this file runs itself again in
  * a child process without the WooCommerce stubs for that case.
@@ -236,6 +237,7 @@ class ProductCarouselRendererTest {
 		$this->test_inside_controls_and_two_blocks();
 		$this->test_query_cap_and_globals();
 		$this->test_item_list_only_when_switched_on();
+		$this->test_card_parts_and_equal_height();
 		fwrite( STDOUT, "\nAll ProductCarouselRenderer tests passed.\n" );
 	}
 
@@ -284,7 +286,7 @@ class ProductCarouselRendererTest {
 		$html     = ProductCarouselRenderer::render( array( 'blockId' => 'gslider-product-carousel-aaaa1111' ) );
 		$settings = $this->settings_of( $html );
 
-		$this->assert_same( 'gslider-product-carousel-wrapper gslider-product-carousel-aaaa1111 woocommerce is-mode-carousel outside center has-pagination', $this->wrapper_class_of( $html ), 'The wrapper carries the block, WooCommerce and carousel classes' );
+		$this->assert_same( 'gslider-product-carousel-wrapper gslider-product-carousel-aaaa1111 woocommerce is-mode-carousel outside center has-equal-height has-pagination', $this->wrapper_class_of( $html ), 'The wrapper carries the block, WooCommerce and carousel classes' );
 		$this->assert_contains( '<div class="swiper" role="region" aria-label="Product Carousel">', $html, 'The slider is a labelled region' );
 		$this->assert_same( 4, substr_count( $html, '<div class="swiper-slide">' ), 'Every product is a slide' );
 		$this->assert_contains( 'Product 4', $html, 'The product cards are printed' );
@@ -484,6 +486,37 @@ class ProductCarouselRendererTest {
 		preg_match( '#<script type="application/ld\+json">(.*)</script>#', $html, $json );
 		$urls = array_column( (array) ( json_decode( $json[1] ?? '', true )['itemListElement'] ?? array() ), 'url' );
 		$this->assert_same( array( 'https://example.org/product/product-1/', 'https://example.org/product/product-2/', 'https://example.org/product/product-3/' ), $urls, 'It lists every product shown, in order' );
+	}
+
+	/**
+	 * Test 9: card parts and equal heights.
+	 *
+	 * @return void
+	 */
+	public function test_card_parts_and_equal_height(): void {
+		$this->assert_same(
+			array(
+				'lazy_load'  => true,
+				'show_image' => true,
+				'show_name'  => true,
+				'show_price' => true,
+				'show_badge' => true,
+			),
+			ProductCarouselRenderer::build_card_context( array() ),
+			'Missing toggles mean every card part prints'
+		);
+		$parts = ProductCarouselRenderer::build_card_context(
+			array(
+				'showProductPrice' => array( 'Desktop' => false, 'Tablet' => false, 'Mobile' => true ),
+				'showSaleBadge'    => array( 'Desktop' => false, 'Tablet' => false, 'Mobile' => false ),
+			)
+		);
+		$this->assert_same( array( true, false ), array( $parts['show_price'], $parts['show_badge'] ), 'A part shown on one device prints; a part off everywhere does not' );
+
+		$this->add_products( 2 );
+		$this->assert_contains( 'has-equal-height', $this->wrapper_class_of( ProductCarouselRenderer::render( array() ) ), 'Equal heights are on by default' );
+		$this->assert_not_contains( 'has-equal-height', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'equalHeight' => false ) ) ), 'Equal heights can be switched off' );
+		$this->assert_not_contains( 'gslider-product-carousel-price', ProductCarouselRenderer::render( array( 'showProductPrice' => array( 'Desktop' => false, 'Tablet' => false, 'Mobile' => false ) ) ), 'A price hidden on every device is not printed' );
 	}
 }
 

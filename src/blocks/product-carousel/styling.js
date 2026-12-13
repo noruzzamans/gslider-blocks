@@ -4,8 +4,7 @@
  *
  * The wrapper rules (Advanced tab) follow News Ticker's `styling.js`. The
  * arrow and pagination rules come from the shared carousel style builders,
- * as in Post Carousel. The card rules are added by the issues that add
- * those settings.
+ * as in Post Carousel. The card rules come from `styling/buildCardStyles.js`.
  */
 
 /* eslint-disable import/no-unresolved */
@@ -14,6 +13,10 @@ import {
 	buildNavigationStyles,
 	buildPaginationStyles,
 } from '@Carousel/styling/buildNavPaginationStyles';
+import {
+	buildCardStyles,
+	buildCardDeviceStyles,
+} from './styling/buildCardStyles';
 
 /** Class of the block wrapper, as ProductCarouselRenderer prints it. */
 const WRAPPER_CLASS = 'gslider-product-carousel-wrapper';
@@ -112,13 +115,19 @@ const generateProductCarouselStyle = ( attributes ) => {
             ${ declare( 'border-color', globalBorderHoverColor ) }
             ${ declare( 'box-shadow', globalBoxShadowHoverCssValue ) }
         }
+        ${ buildCardStyles( attributes, wrapper ) }
         ${ deviceRules( attributes, 'Desktop', wrapper ) }
+        ${ buildCardDeviceStyles( attributes, 'Desktop', wrapper ) }
         ${ buildNavigationStyles( attributes, 'Desktop', WRAPPER_CLASS ) }
         ${ buildPaginationStyles( attributes, 'Desktop', WRAPPER_CLASS ) }
         ${ Object.entries( DEVICES )
 			.map(
 				( [ device, maxWidth ] ) =>
 					`@media only screen and (max-width: ${ maxWidth }) { ${ deviceRules(
+						attributes,
+						device,
+						wrapper
+					) } ${ buildCardDeviceStyles(
 						attributes,
 						device,
 						wrapper
