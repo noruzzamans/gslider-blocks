@@ -2,7 +2,7 @@
 /**
  * WordPress dependencies
  */
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { Button } from '@wordpress/components';
 
 /**
@@ -13,6 +13,7 @@ import {
 	getProductQueryArgs,
 	parseProductQueryOptions,
 } from '@Utils/getProductQueryArgs';
+import { toAllDevices } from '@Carousel/inspector/deviceIndependent';
 import ProductCard from './ProductCard';
 
 /** Most placeholder cards shown while the products load. */
@@ -85,9 +86,6 @@ const LoadingCards = ( { count } ) => (
 		className="gslider-product-carousel-preview is-loading"
 		aria-busy="true"
 	>
-		<span className="screen-reader-text">
-			{ __( 'Loading products…', 'gslider-blocks' ) }
-		</span>
 		{ Array.from( { length: count } ).map( ( _, index ) => (
 			<div
 				key={ index }
@@ -116,18 +114,23 @@ const ProductPreview = ( { attributes, setAttributes } ) => {
 	const { products, isLoading, error } = useProductQuery( attributes );
 	const { source, count } = parseProductQueryOptions( attributes );
 
-	if ( isLoading ) {
-		return <LoadingCards count={ Math.min( count, MAX_PLACEHOLDERS ) } />;
-	}
+	let content;
+	let announcement;
 
-	if ( error ) {
-		return (
-			<div className="gslider-product-carousel-message" role="status">
+	if ( isLoading ) {
+		announcement = __( 'Loading products…', 'gslider-blocks' );
+		content = (
+			<LoadingCards count={ Math.min( count, MAX_PLACEHOLDERS ) } />
+		);
+	} else if ( error ) {
+		announcement = __(
+			'The products could not be loaded',
+			'gslider-blocks'
+		);
+		content = (
+			<div className="gslider-product-carousel-message">
 				<p className="gslider-product-carousel-message-title">
-					{ __(
-						'The products could not be loaded',
-						'gslider-blocks'
-					) }
+					{ announcement }
 				</p>
 				<p className="gslider-product-carousel-message-description">
 					{ sprintf(
@@ -140,15 +143,14 @@ const ProductPreview = ( { attributes, setAttributes } ) => {
 				</p>
 			</div>
 		);
-	}
-
-	if ( ! products.length ) {
+	} else if ( ! products.length ) {
 		const message = emptyMessage(
 			source,
 			getProductQueryArgs( attributes ) === null
 		);
-		return (
-			<div className="gslider-product-carousel-message" role="status">
+		announcement = message.title;
+		content = (
+			<div className="gslider-product-carousel-message">
 				<p className="gslider-product-carousel-message-title">
 					{ message.title }
 				</p>
@@ -159,7 +161,11 @@ const ProductPreview = ( { attributes, setAttributes } ) => {
 					<Button
 						variant="secondary"
 						onClick={ () =>
-							setAttributes( { productSource: 'latest' } )
+							setAttributes( {
+								productSource: 'latest',
+								// The picked source ignored the offset; the latest source would apply it.
+								offset: toAllDevices( 0 ),
+							} )
 						}
 					>
 						{ __( 'Show the latest products', 'gslider-blocks' ) }
@@ -167,14 +173,38 @@ const ProductPreview = ( { attributes, setAttributes } ) => {
 				) }
 			</div>
 		);
+	} else {
+		announcement = sprintf(
+			/* translators: %d: number of products in the preview. */
+			_n(
+				'%d product shown.',
+				'%d products shown.',
+				products.length,
+				'gslider-blocks'
+			),
+			products.length
+		);
+		content = (
+			<div className="gslider-product-carousel-preview">
+				{ products.map( ( product ) => (
+					<ProductCard key={ product.id } product={ product } />
+				) ) }
+			</div>
+		);
 	}
 
+	// One region stays mounted, so screen readers hear each change once.
 	return (
-		<div className="gslider-product-carousel-preview">
-			{ products.map( ( product ) => (
-				<ProductCard key={ product.id } product={ product } />
-			) ) }
-		</div>
+		<>
+			<div
+				className="screen-reader-text"
+				role="status"
+				aria-live="polite"
+			>
+				{ announcement }
+			</div>
+			{ content }
+		</>
 	);
 };
 

@@ -146,8 +146,9 @@ export const getProductQueryArgs = ( attributes = {} ) => {
 	const args = {
 		catalog_visibility: 'catalog',
 		per_page: options.count,
+		// Random order is previewed newest first.
 		orderby: options.orderBy === 'rand' ? 'date' : options.orderBy,
-		order: options.order,
+		order: options.orderBy === 'rand' ? 'desc' : options.order,
 	};
 
 	switch ( options.source ) {

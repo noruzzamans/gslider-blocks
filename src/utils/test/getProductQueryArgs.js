@@ -179,6 +179,11 @@ describe( 'getProductQueryArgs', () => {
 		expect( parseProductQueryOptions( { orderBy: 'rand' } ).orderBy ).toBe(
 			'rand'
 		);
+		expect(
+			getProductQueryArgs( { orderBy: 'rand', order: 'asc' } )
+		).toEqual(
+			expect.objectContaining( { orderby: 'date', order: 'desc' } )
+		);
 	} );
 
 	it( 'hides out-of-stock products only when asked', () => {

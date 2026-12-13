@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T14:04:26+00:00\n"
+"POT-Creation-Date: 2026-12-13T14:17:29+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -3898,66 +3898,73 @@ msgstr ""
 msgid "Placeholder"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:32
+#: src/blocks/product-carousel/components/ProductPreview.js:33
 msgid "No product category chosen"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:33
+#: src/blocks/product-carousel/components/ProductPreview.js:34
 msgid "Choose at least one product category, or show other products."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:40
+#: src/blocks/product-carousel/components/ProductPreview.js:41
 msgid "No product tag chosen"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:41
+#: src/blocks/product-carousel/components/ProductPreview.js:42
 msgid "Choose at least one product tag, or show other products."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:48
+#: src/blocks/product-carousel/components/ProductPreview.js:49
 msgid "No product picked"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:49
+#: src/blocks/product-carousel/components/ProductPreview.js:50
 msgid "Pick the products to show, or show other products."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:56
+#: src/blocks/product-carousel/components/ProductPreview.js:57
 msgid "No products to show yet"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:57
+#: src/blocks/product-carousel/components/ProductPreview.js:58
 msgid "Publish products in WooCommerce and make sure they are visible in the shop."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:64
+#: src/blocks/product-carousel/components/ProductPreview.js:65
 msgid "No products match these settings"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:68
+#: src/blocks/product-carousel/components/ProductPreview.js:69
 msgid "No published product that is visible in the shop matches these settings. Change them, or show other products."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:89
+#: src/blocks/product-carousel/components/ProductPreview.js:121
 msgid "Loading products…"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:127
+#: src/blocks/product-carousel/components/ProductPreview.js:126
 msgid "The products could not be loaded"
 msgstr ""
 
 #. translators: %s: error message from the WooCommerce Store API.
-#: src/blocks/product-carousel/components/ProductPreview.js:135
+#: src/blocks/product-carousel/components/ProductPreview.js:138
 msgid "WooCommerce answered: %s"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:138
+#: src/blocks/product-carousel/components/ProductPreview.js:141
 msgid "unknown error"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:165
+#: src/blocks/product-carousel/components/ProductPreview.js:171
 msgid "Show the latest products"
 msgstr ""
+
+#. translators: %d: number of products in the preview.
+#: src/blocks/product-carousel/components/ProductPreview.js:179
+msgid "%d product shown."
+msgid_plural "%d products shown."
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/blocks/product-carousel/edit.js:48
 msgid "Product Carousel shows products from WooCommerce. Install and activate WooCommerce to use it. Until then, nothing shows on the page."
