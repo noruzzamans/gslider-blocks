@@ -1039,6 +1039,8 @@ class ProductQueryBuilderTest {
 		$query = ProductQueryBuilder::query( ProductQueryBuilder::parse_query_options( array( 'orderBy' => 'price', 'order' => 'desc' ) ) );
 		$this->assert_same( array( 'price', 'DESC' ), array( $query->query_vars['orderby'], $query->query_vars['order'] ), 'Price goes through WooCommerce\'s catalog order' );
 		$this->assert_same( '', WC()->query->active_ordering, 'and WooCommerce\'s order is removed after the query' );
+		$query = ProductQueryBuilder::query( ProductQueryBuilder::parse_query_options( array( 'orderBy' => 'comment_count' ) ) );
+		$this->assert_same( array( 'comment_count' => 'DESC', 'ID' => 'DESC' ), $query->query_vars['orderby'], 'Most reviews first, the product ID breaking a tie as in the preview' );
 
 		$wpdb_before     = $GLOBALS['wpdb'];
 		$GLOBALS['wpdb'] = new class() extends MockWPDB {

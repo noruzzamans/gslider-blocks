@@ -624,6 +624,14 @@ describe( 'Term filter count', () => {
 
 	it( 'orders by a numeric custom field through the core route', () => {
 		expect( getProductOrderIdArgs( { orderBy: 'price' } ) ).toBeNull();
+		expect( getProductOrderIdArgs( { orderBy: 'comment_count' } ) ).toEqual(
+			{
+				per_page: 100,
+				_fields: 'id',
+				orderby: 'comment_count',
+				order: 'desc',
+			}
+		);
 		expect(
 			getProductOrderIdArgs( {
 				orderBy: 'meta_value_num',

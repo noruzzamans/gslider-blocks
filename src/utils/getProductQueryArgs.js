@@ -772,10 +772,11 @@ const previewSource = ( options ) => {
 
 /**
  * Arguments of the core REST request that lists the products in the order of
- * a numeric custom field, which the Store API cannot order by; the preview
- * then asks the Store API for them in that order. As on the page, a product
- * without the field does not show. Null for any other order and for sources
- * with their own order.
+ * a numeric custom field, which the Store API cannot order by, or by number
+ * of reviews with ties broken by product ID as on the page; the preview then
+ * asks the Store API for them in that order. As on the page, a product
+ * without the custom field does not show. Null for any other order and for
+ * sources with their own order.
  *
  * @param {Object} attributes Block attributes.
  * @return {Object|null} Request arguments.
@@ -783,7 +784,7 @@ const previewSource = ( options ) => {
 export const getProductOrderIdArgs = ( attributes = {} ) => {
 	const options = parseProductQueryOptions( attributes );
 	if (
-		options.orderBy !== 'meta_value_num' ||
+		! [ 'meta_value_num', 'comment_count' ].includes( options.orderBy ) ||
 		OWN_ORDER_SOURCES.includes( previewSource( options ) )
 	) {
 		return null;
@@ -791,8 +792,10 @@ export const getProductOrderIdArgs = ( attributes = {} ) => {
 	return {
 		per_page: 100,
 		_fields: 'id',
-		orderby: 'meta_value_num',
-		meta_key: options.orderMetaKey,
+		orderby: options.orderBy,
+		...( options.orderBy === 'meta_value_num'
+			? { meta_key: options.orderMetaKey }
+			: {} ),
 		order: options.order,
 	};
 };

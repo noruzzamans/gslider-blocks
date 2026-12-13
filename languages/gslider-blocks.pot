@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T21:11:56+00:00\n"
+"POT-Creation-Date: 2026-12-13T21:12:39+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -380,11 +380,11 @@ msgstr ""
 msgid "Read More"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductAuthorQuery.php:61
+#: includes/Blocks/ProductCarousel/ProductAuthorQuery.php:66
 msgid "Limit result set to products created by specific users."
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductAuthorQuery.php:62
+#: includes/Blocks/ProductCarousel/ProductAuthorQuery.php:67
 msgid "Ensure result set excludes products created by specific users."
 msgstr ""
 

@@ -966,6 +966,10 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 $ordering_args   = WC()->query->get_catalog_ordering_args( $ordering, (string) ( $args['order'] ?? 'DESC' ) );
                 $args['orderby'] = 'slug' === $ordering ? 'name' : $ordering_args['orderby'];
                 $args['order']   = $ordering_args['order'];
+                // Many products share a review count: the product ID breaks the tie, as in the preview.
+                if ( 'comment_count' === $ordering ) {
+                    $args['orderby'] = self::reviews_order( $args['order'] );
+                }
                 if ( ! empty( $ordering_args['meta_key'] ) ) {
                     $args['meta_key'] = $ordering_args['meta_key']; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
                 }
@@ -985,6 +989,24 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                     WC()->query->remove_ordering_args();
                 }
             }
+        }
+
+        /**
+         * The number of reviews order, with the product ID breaking a tie in
+         * the same direction, so the page and the editor preview (through
+         * ProductAuthorQuery) list tied products alike.
+         *
+         * @since 1.2.4
+         *
+         * @param string $order `ASC` or `DESC`.
+         * @return array<string,string> WP_Query orderby.
+         */
+        public static function reviews_order( string $order ): array {
+            $order = 'ASC' === strtoupper( $order ) ? 'ASC' : 'DESC';
+            return array(
+                'comment_count' => $order,
+                'ID'            => $order,
+            );
         }
 
         /**
