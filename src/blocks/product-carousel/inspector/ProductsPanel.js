@@ -28,6 +28,7 @@ import {
 } from '@Utils/getProductQueryArgs';
 import { useProductTaxonomies } from '@Utils/hooks/useProductTaxonomies';
 import { VARIATION_CARD_SOURCES } from '../components/variationCards';
+import ContentOrderControl from '@Components/content-order-control';
 
 const PRODUCT_SOURCE_OPTIONS = [
 	{ value: 'latest', label: __( 'Latest', 'gslider-blocks' ) },
@@ -414,6 +415,29 @@ const ProductPicker = ( {
 				isClearable
 				placeholder={ placeholder }
 			/>
+			{ isMulti && pickedIds.length > 1 && (
+				<ContentOrderControl
+					label={ __(
+						'Order of the Picked Products',
+						'gslider-blocks'
+					) }
+					help={ __(
+						'Drag a product to change where it shows; the page shows them in this order.',
+						'gslider-blocks'
+					) }
+					items={ options
+						.filter( ( option ) =>
+							pickedIds.includes( option.value )
+						)
+						.map( ( option ) => ( {
+							key: String( option.value ),
+							label: option.label,
+							icon: 'products',
+						} ) ) }
+					order={ pickedIds.map( String ) }
+					onChange={ ( order ) => onChange( order.map( Number ) ) }
+				/>
+			) }
 		</>
 	);
 };
