@@ -3,3 +3,80 @@
 .gslider-product-carousel-wrapper .components-placeholder {
 	min-height: 160px;
 }
+
+/*
+ * Product preview. The carousel itself (columns, arrows, pagination) comes
+ * with the front-end renderer; until then the canvas lists the cards in a
+ * grid so every product of the query can be checked.
+ */
+.gslider-product-carousel-preview {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+	gap: 20px;
+
+	.gslider-product-carousel-image img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+}
+
+.gslider-product-carousel-placeholder {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.gslider-product-carousel-placeholder-image,
+.gslider-product-carousel-placeholder-line {
+	border-radius: 4px;
+	background-color: #e8eaed;
+	animation: gslider-product-carousel-pulse 1.5s ease-in-out infinite;
+}
+
+.gslider-product-carousel-placeholder-image {
+	aspect-ratio: 1;
+}
+
+.gslider-product-carousel-placeholder-line {
+	height: 14px;
+
+	&.is-short {
+		width: 50%;
+	}
+}
+
+@keyframes gslider-product-carousel-pulse {
+
+	50% {
+		opacity: 0.5;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.gslider-product-carousel-placeholder-image,
+	.gslider-product-carousel-placeholder-line {
+		animation: none;
+	}
+}
+
+.gslider-product-carousel-message {
+	padding: 24px;
+	border: 1px dashed #c3c4c7;
+	border-radius: 4px;
+	text-align: center;
+
+	.gslider-product-carousel-message-title {
+		margin: 0 0 8px;
+		font-weight: 600;
+	}
+
+	.gslider-product-carousel-message-description {
+		margin: 0 0 16px;
+	}
+
+	.gslider-product-carousel-message-description:last-child {
+		margin-bottom: 0;
+	}
+}

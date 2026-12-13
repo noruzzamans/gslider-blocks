@@ -3,8 +3,8 @@
  * Product Carousel Block - Edit Component
  *
  * Without a supported WooCommerce the block explains what it needs; the
- * front end then prints nothing. The product preview is drawn by the
- * editor preview issue (#1040).
+ * front end then prints nothing. Otherwise the canvas shows the products
+ * the block's query finds, read from the WooCommerce Store API.
  */
 
 import { __, sprintf } from '@wordpress/i18n';
@@ -17,6 +17,7 @@ import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
 import Inspector from './inspector';
 import generateProductCarouselStyle from './styling';
 import Icon from './icon';
+import ProductPreview from './components/ProductPreview';
 
 /** Editor-only attributes that must not make useBlockIdGenerator issue a new ID. */
 const BLOCK_ID_EXCLUDE_KEYS = [ 'deviceType' ];
@@ -126,18 +127,18 @@ export default function Edit( {
 				/>
 			) }
 			<div { ...blockProps }>
-				<Placeholder
-					icon={ <Icon /> }
-					label={ __( 'Product Carousel', 'gslider-blocks' ) }
-					instructions={
-						status.supported
-							? __(
-									'Your products will show here as a carousel.',
-									'gslider-blocks'
-							  )
-							: getWooCommerceNotice( status )
-					}
-				/>
+				{ status.supported ? (
+					<ProductPreview
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					/>
+				) : (
+					<Placeholder
+						icon={ <Icon /> }
+						label={ __( 'Product Carousel', 'gslider-blocks' ) }
+						instructions={ getWooCommerceNotice( status ) }
+					/>
+				) }
 			</div>
 		</>
 	);
