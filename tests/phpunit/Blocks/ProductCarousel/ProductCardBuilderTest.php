@@ -25,6 +25,7 @@
  * 20. SKU, brand, weight and dimensions print with their labels in the store's units; empty values and hidden details print nothing.
  * 21. One public custom field prints as text with an optional label; protected fields, WooCommerce's own data, filtered keys and non-text values never print.
  * 22. The share area has a hidden share button named with the product, a status for "Link copied", and plain links to the chosen networks only.
+ * 23. WooCommerce's AJAX add to cart button goes to the block's cart module with no nonce in the page; other buttons and the AJAX setting off keep WooCommerce's behaviour.
  * 22. The body parts print in the chosen order; a bad order is completed in the default order, and the default order is today's.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
@@ -165,6 +166,7 @@ class ProductCardBuilderTest {
 		$this->test_meta();
 		$this->test_custom_field();
 		$this->test_share();
+		$this->test_cart_module();
 		$this->test_element_order();
 		fwrite( STDOUT, "\nAll ProductCardBuilder tests passed.\n" );
 	}
@@ -468,7 +470,7 @@ class ProductCardBuilderTest {
 
 		$html = ProductCardBuilder::render_card( $simple );
 		$this->assert_contains( '<div class="gslider-product-carousel-actions"><a href="?add-to-cart=' . $simple->get_id() . '"', $html, 'A simple product links to its add-to-cart URL inside the actions area' );
-		$this->assert_contains( 'class="button product_type_simple add_to_cart_button ajax_add_to_cart"', $html, 'A buyable simple product gets WooCommerce\'s AJAX classes' );
+		$this->assert_contains( 'class="button product_type_simple add_to_cart_button"', $html, 'A buyable simple product keeps WooCommerce\'s classes; the block\'s cart module replaces ajax_add_to_cart (test 23)' );
 		$this->assert_contains( '>Add to cart</a>', $html, 'A simple product says Add to cart' );
 
 		$this->assert_contains( '>Select options</a>', ProductCardBuilder::render_card( $variable ), 'A variable product says Select options' );
@@ -1141,6 +1143,46 @@ class ProductCardBuilderTest {
 		$this->assert_true( strpos( $html, 'is-facebook' ) < strpos( $html, 'is-pinterest' ) && strpos( $html, 'is-pinterest' ) < strpos( $html, 'is-email' ), 'Links follow a fixed order' );
 		$this->assert_true( false === strpos( $html, 'myspace' ), 'Unknown networks are ignored' );
 		$this->assert_true( false === strpos( $html, '<script' ), 'No script is added' );
+	}
+
+	/**
+	 * Test 23: the cart module takes over the AJAX button.
+	 *
+	 * @return void
+	 */
+	public function test_cart_module(): void {
+		$this->reset();
+		$simple   = gslider_wc_stub_add_product(
+			array(
+				'name'          => 'Cap',
+				'regular_price' => '15',
+			)
+		);
+		$variable = gslider_wc_stub_add_product( array( 'name' => 'Hoodie' ), 'variable' );
+
+		$html = ProductCardBuilder::render_card( $simple );
+		$this->assert_contains( 'data-gslider-add-to-cart="true"', $html, 'The simple product button goes to the cart module' );
+		$this->assert_true( false === strpos( $html, 'ajax_add_to_cart' ), 'WooCommerce\'s AJAX handler no longer takes the click' );
+		$this->assert_contains( 'href="?add-to-cart=' . $simple->get_id() . '"', $html, 'Without JavaScript the link still adds the product' );
+		$this->assert_contains( 'data-store-api="http://example.org/wp-json/wc/store/v1/"', $html, 'The module gets the Store API address' );
+		$this->assert_contains( 'data-cart-url="https://example.org/cart/"', $html, 'The module gets the cart address' );
+		$this->assert_contains( 'data-added-text="Added to cart"', $html, 'The module gets its messages' );
+		$this->assert_contains( '</a><span class="gslider-product-carousel-cart-message" role="status"></span>', $html, 'A status follows the button' );
+		$this->assert_true( 1 !== preg_match( '/nonce/i', $html ), 'No nonce is in the page' );
+		$this->assert_true( false === strpos( $html, 'data-cart-redirect' ), 'No redirect unless the store asks for it' );
+
+		update_option( 'woocommerce_cart_redirect_after_add', 'yes' );
+		$this->assert_contains( 'data-cart-redirect="true"', ProductCardBuilder::render_card( $simple ), 'The store\'s redirect to the cart is followed' );
+		update_option( 'woocommerce_cart_redirect_after_add', 'no' );
+
+		$html = ProductCardBuilder::render_card( $variable );
+		$this->assert_true( false === strpos( $html, 'data-gslider-add-to-cart' ), 'A variable product keeps its Select options link' );
+		$this->assert_true( false === strpos( $html, 'gslider-product-carousel-cart-message' ), 'and gets no status' );
+
+		update_option( 'woocommerce_enable_ajax_add_to_cart', 'no' );
+		$html = ProductCardBuilder::render_card( $simple );
+		$this->assert_true( false === strpos( $html, 'data-gslider-add-to-cart' ), 'With AJAX add to cart off in WooCommerce, the button follows its link' );
+		update_option( 'woocommerce_enable_ajax_add_to_cart', 'yes' );
 	}
 }
 

@@ -304,6 +304,45 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
         }
 
         /**
+         * Hands WooCommerce's AJAX add to cart button to the block's cart module
+         * (`cart.js`), which adds through the Store API with a nonce it fetches
+         * at click time, so it works on a cached page. The page carries no nonce
+         * and nothing about the visitor: only the Store API address, the cart
+         * address, the store's redirect setting and the button's messages.
+         *
+         * Buttons WooCommerce would not add by AJAX (variable products, the
+         * AJAX setting off, products that cannot be bought) stay as they are,
+         * and without JavaScript the button's link adds the product as before.
+         *
+         * @param array $args Loop button arguments.
+         * @return array
+         */
+        private static function cart_module_args( array $args ): array {
+            $classes = preg_split( '/\s+/', (string) ( $args['class'] ?? '' ), -1, PREG_SPLIT_NO_EMPTY );
+            if ( ! is_array( $classes ) || ! in_array( 'ajax_add_to_cart', $classes, true ) || 'yes' !== get_option( 'woocommerce_enable_ajax_add_to_cart', 'yes' ) ) {
+                return $args;
+            }
+            $args['class']      = implode( ' ', array_diff( $classes, array( 'ajax_add_to_cart' ) ) );
+            $cart_url           = function_exists( 'wc_get_cart_url' ) ? (string) wc_get_cart_url() : '';
+            $args['attributes'] = array_merge(
+                (array) ( $args['attributes'] ?? array() ),
+                array(
+                    'data-gslider-add-to-cart' => 'true',
+                    'data-store-api'           => esc_url_raw( rest_url( 'wc/store/v1/' ) ),
+                    'data-cart-url'            => esc_url_raw( $cart_url ),
+                    'data-adding-text'         => __( 'Adding to cart…', 'gslider-blocks' ),
+                    'data-added-text'          => __( 'Added to cart', 'gslider-blocks' ),
+                    'data-view-cart-text'      => __( 'View cart', 'gslider-blocks' ),
+                    'data-error-text'          => __( 'The product could not be added to the cart.', 'gslider-blocks' ),
+                )
+            );
+            if ( 'yes' === get_option( 'woocommerce_cart_redirect_after_add' ) && '' !== $cart_url ) {
+                $args['attributes']['data-cart-redirect'] = 'true';
+            }
+            return $args;
+        }
+
+        /**
          * The share area: a button for the browser's share sheet (or a copy of
          * the link) that the block's script reveals, and plain links to the
          * chosen networks. Nothing loads from another site until a link is
@@ -835,10 +874,16 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
                 add_filter( 'woocommerce_product_add_to_cart_description', $name_filter, PHP_INT_MAX, 2 );
             }
 
+            $cart_filter = static function ( $args, $filtered ) use ( $product ) {
+                return $filtered instanceof \WC_Product && $filtered->get_id() === $product->get_id() ? self::cart_module_args( (array) $args ) : $args;
+            };
+            add_filter( 'woocommerce_loop_add_to_cart_args', $cart_filter, PHP_INT_MAX, 2 );
+
             ob_start();
             woocommerce_template_loop_add_to_cart();
             $html = trim( (string) ob_get_clean() );
 
+            remove_filter( 'woocommerce_loop_add_to_cart_args', $cart_filter, PHP_INT_MAX );
             if ( null !== $text_filter ) {
                 remove_filter( 'woocommerce_product_add_to_cart_text', $text_filter, PHP_INT_MAX );
                 remove_filter( 'woocommerce_product_add_to_cart_description', $name_filter, PHP_INT_MAX );
@@ -846,6 +891,10 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
 
             if ( '' === $html ) {
                 return '';
+            }
+            if ( false !== strpos( $html, 'data-gslider-add-to-cart' ) ) {
+                // Where the block's cart module adds the product, it says how it went here.
+                $html .= '<span class="gslider-product-carousel-cart-message" role="status"></span>';
             }
 
             ++self::$button_count;

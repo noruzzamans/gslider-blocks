@@ -428,6 +428,26 @@ $pagination: ".swiper-pagination-product-carousel";
 		transform: translateX(-100%);
 	}
 
+	/* What the cart module says after an add: "Added to cart" or an error. */
+	.gslider-product-carousel-cart-message {
+		display: block;
+		margin-top: 4px;
+		font-size: 0.8125em;
+
+		&:empty {
+			display: none;
+		}
+
+		&.is-error {
+			color: #b32d2e;
+		}
+	}
+
+	.gslider-product-carousel-actions .added_to_cart {
+		display: inline-block;
+		margin-inline-start: 8px;
+	}
+
 	/* Share: the share button, then the network links, in one wrapping row. */
 	.gslider-product-carousel-share {
 		display: flex;

@@ -1264,6 +1264,17 @@ if ( ! function_exists( 'gslider_wc_stub_add_term' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wc_get_cart_url' ) ) {
+	/**
+	 * Stub for wc_get_cart_url().
+	 *
+	 * @return string
+	 */
+	function wc_get_cart_url() {
+		return 'https://example.org/cart/';
+	}
+}
+
 if ( ! function_exists( 'wp_get_attachment_image_url' ) ) {
 	/**
 	 * Stub for WordPress wp_get_attachment_image_url().

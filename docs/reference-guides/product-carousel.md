@@ -28,3 +28,15 @@ document.addEventListener( 'wc-blocks_viewed_product', ( event ) => {
 	}
 } );
 ```
+
+## Adding to the cart
+
+The card's add to cart button for products WooCommerce would add by AJAX (a buyable simple product, with **Enable AJAX add to cart buttons on archives** on) is handled by the block's cart module, `src/blocks/product-carousel/cart.js`, instead of WooCommerce's `add-to-cart.js`.
+
+- **Cached pages:** the module adds through the Store API (`POST /wc/store/v1/cart/add-item`). It fetches a nonce from `GET /wc/store/v1/cart` at the first click, reuses the nonce each response returns, and fetches a fresh one once when the Store API rejects it. The page HTML carries no nonce and nothing about the visitor, so a page from a full-page cache works.
+- **After an add:** it dispatches WooCommerce's documented `wc-blocks_added_to_cart` event on `document.body`, so Mini-Cart and Cart blocks refresh. When jQuery is on the page, it also triggers `wc_fragment_refresh`, so classic cart widgets refresh.
+- **Button states:** `loading` while adding, `added` afterwards with a **View cart** link, and the Store API's error message on failure. Each state is written in the `role="status"` element after the button, and focus stays on the button.
+- **Store settings:** with **Redirect to the cart page after successful addition** on, the module opens the cart after an add. With AJAX add to cart off, the button keeps WooCommerce's normal link.
+- **Without JavaScript:** the button is still WooCommerce's `?add-to-cart=` link.
+
+Other buttons (variable, grouped and external products, and products that cannot be bought) keep WooCommerce's own behaviour.
