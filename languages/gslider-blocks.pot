@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T19:09:26+00:00\n"
+"POT-Creation-Date: 2026-12-13T19:17:03+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -90,7 +90,7 @@ msgstr ""
 #: includes/Admin/DashboardController.php:534
 #: includes/Blocks/PostCarousel/PostCarouselRenderer.php:197
 #: admin/src/tabs/BlocksTab.js:75
-#: src/blocks/post-carousel/edit.js:1333
+#: src/blocks/post-carousel/edit.js:1374
 msgid "Post Carousel"
 msgstr ""
 
@@ -232,7 +232,7 @@ msgstr ""
 #. translators: %d: number of categories not shown.
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:214
 #: includes/Blocks/ProductCarousel/ProductCardBuilder.php:954
-#: src/blocks/post-carousel/edit.js:1513
+#: src/blocks/post-carousel/edit.js:1554
 #: src/blocks/product-carousel/components/ProductCard.js:384
 msgid "%d more category"
 msgid_plural "%d more categories"
@@ -243,7 +243,7 @@ msgstr[1] ""
 #. translators: %d: number of tags not shown.
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:232
 #: includes/Blocks/ProductCarousel/ProductCardBuilder.php:956
-#: src/blocks/post-carousel/edit.js:1551
+#: src/blocks/post-carousel/edit.js:1592
 #: src/blocks/product-carousel/components/ProductCard.js:400
 msgid "%d more tag"
 msgid_plural "%d more tags"
@@ -259,7 +259,7 @@ msgstr ""
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:522
 #: includes/Blocks/PostCarousel/NewsroomBuilder.php:48
 #: src/blocks/post-carousel/components/NewsroomQueue.js:27
-#: src/blocks/post-carousel/edit.js:2060
+#: src/blocks/post-carousel/edit.js:2101
 msgid "%d min read"
 msgid_plural "%d min read"
 msgstr[0] ""
@@ -289,10 +289,10 @@ msgstr[1] ""
 #: src/blocks/logo-carousel/edit.js:860
 #: src/blocks/logo-carousel/edit.js:932
 #: src/blocks/logo-carousel/edit.js:962
-#: src/blocks/post-carousel/edit.js:2484
-#: src/blocks/post-carousel/edit.js:2514
-#: src/blocks/post-carousel/edit.js:2613
-#: src/blocks/post-carousel/edit.js:2643
+#: src/blocks/post-carousel/edit.js:2525
+#: src/blocks/post-carousel/edit.js:2555
+#: src/blocks/post-carousel/edit.js:2654
+#: src/blocks/post-carousel/edit.js:2684
 #: src/blocks/testimonial/edit.js:1152
 #: src/blocks/testimonial/edit.js:1180
 #: src/blocks/testimonial/edit.js:1253
@@ -317,10 +317,10 @@ msgstr ""
 #: src/blocks/logo-carousel/edit.js:887
 #: src/blocks/logo-carousel/edit.js:942
 #: src/blocks/logo-carousel/edit.js:982
-#: src/blocks/post-carousel/edit.js:2494
-#: src/blocks/post-carousel/edit.js:2531
-#: src/blocks/post-carousel/edit.js:2623
-#: src/blocks/post-carousel/edit.js:2660
+#: src/blocks/post-carousel/edit.js:2535
+#: src/blocks/post-carousel/edit.js:2572
+#: src/blocks/post-carousel/edit.js:2664
+#: src/blocks/post-carousel/edit.js:2701
 #: src/blocks/testimonial/edit.js:1161
 #: src/blocks/testimonial/edit.js:1207
 #: src/blocks/testimonial/edit.js:1262
@@ -328,26 +328,35 @@ msgstr ""
 msgid "Next slide"
 msgstr ""
 
+#: includes/Blocks/PostCarousel/NavigationBuilder.php:93
+msgid "Carousel position"
+msgstr ""
+
+#. translators: 1: current slide number, 2: number of slides.
 #: includes/Blocks/PostCarousel/NavigationBuilder.php:95
+msgid "Slide %1$s of %2$s"
+msgstr ""
+
+#: includes/Blocks/PostCarousel/NavigationBuilder.php:106
 #: src/blocks/base/edit.js:908
 #: src/blocks/logo-carousel/edit.js:1008
-#: src/blocks/post-carousel/edit.js:2680
+#: src/blocks/post-carousel/edit.js:2721
 msgid "Carousel pagination"
 msgstr ""
 
-#: includes/Blocks/PostCarousel/NavigationBuilder.php:108
-#: src/blocks/post-carousel/edit.js:1347
+#: includes/Blocks/PostCarousel/NavigationBuilder.php:119
+#: src/blocks/post-carousel/edit.js:1388
 msgid "Pause carousel"
 msgstr ""
 
-#: includes/Blocks/PostCarousel/NavigationBuilder.php:109
-#: src/blocks/post-carousel/edit.js:1343
+#: includes/Blocks/PostCarousel/NavigationBuilder.php:120
+#: src/blocks/post-carousel/edit.js:1384
 msgid "Play carousel"
 msgstr ""
 
 #: includes/Blocks/PostCarousel/NewsroomBuilder.php:65
 #: src/blocks/post-carousel/components/NewsroomQueue.js:64
-#: src/blocks/post-carousel/edit.js:1427
+#: src/blocks/post-carousel/edit.js:1468
 msgid "(Untitled)"
 msgstr ""
 
@@ -362,12 +371,12 @@ msgid "Story Playlist"
 msgstr ""
 
 #: includes/Blocks/PostCarousel/PostCarouselRenderer.php:196
-#: src/blocks/post-carousel/edit.js:1332
+#: src/blocks/post-carousel/edit.js:1373
 msgid "Featured Story"
 msgstr ""
 
 #: includes/Blocks/PostCarousel/PostCarouselRenderer.php:600
-#: src/blocks/post-carousel/edit.js:2203
+#: src/blocks/post-carousel/edit.js:2244
 msgid "Read More"
 msgstr ""
 
@@ -1603,7 +1612,7 @@ msgstr ""
 #: src/blocks/testimonial/inspector.js:5088
 #: src/blocks/testimonial/inspector.js:5111
 #: src/carousel/inspector/NavigationSettingsPanel.js:295
-#: src/carousel/inspector/PaginationSettingsPanel.js:34
+#: src/carousel/inspector/PaginationSettingsPanel.js:47
 #: src/carousel/inspector/PaginationStylePanel.js:91
 #: src/carousel/inspector/PaginationStylePanel.js:108
 msgid "Position"
@@ -1772,7 +1781,7 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:3155
 #: src/blocks/testimonial/inspector.js:2253
 #: src/blocks/testimonial/inspector.js:5081
-#: src/carousel/inspector/PaginationSettingsPanel.js:29
+#: src/carousel/inspector/PaginationSettingsPanel.js:42
 #: src/carousel/inspector/PaginationStylePanel.js:84
 msgid "Pagination"
 msgstr ""
@@ -1783,7 +1792,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector.js:1661
 #: src/blocks/logo-carousel/inspector.js:1659
 #: src/blocks/testimonial/inspector.js:2284
-#: src/carousel/inspector/PaginationSettingsPanel.js:43
+#: src/carousel/inspector/PaginationSettingsPanel.js:56
 msgid "Type"
 msgstr ""
 
@@ -1792,7 +1801,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector.js:1671
 #: src/blocks/logo-carousel/inspector.js:1669
 #: src/blocks/testimonial/inspector.js:2294
-#: src/carousel/inspector/PaginationSettingsPanel.js:53
+#: src/carousel/inspector/PaginationSettingsPanel.js:66
 msgid "Dynamic Bullets"
 msgstr ""
 
@@ -3252,31 +3261,31 @@ msgstr ""
 msgid "Buttons"
 msgstr ""
 
-#: src/blocks/post-carousel/edit.js:1255
+#: src/blocks/post-carousel/edit.js:1296
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:446
 #: src/blocks/product-carousel/inspector/PresetPanel.js:65
 msgid "Card Preset"
 msgstr ""
 
-#: src/blocks/post-carousel/edit.js:1266
+#: src/blocks/post-carousel/edit.js:1307
 msgid "Decrease Posts Count"
 msgstr ""
 
 #. translators: %d: number of posts per page
-#: src/blocks/post-carousel/edit.js:1278
+#: src/blocks/post-carousel/edit.js:1319
 msgid "Posts count: %d"
 msgstr ""
 
-#: src/blocks/post-carousel/edit.js:1281
+#: src/blocks/post-carousel/edit.js:1322
 msgid "Posts per page"
 msgstr ""
 
-#: src/blocks/post-carousel/edit.js:1287
+#: src/blocks/post-carousel/edit.js:1328
 msgid "Increase Posts Count"
 msgstr ""
 
 #. translators: %d: Number of comments.
-#: src/blocks/post-carousel/edit.js:2092
+#: src/blocks/post-carousel/edit.js:2133
 msgid "%d comment"
 msgid_plural "%d comments"
 msgstr[0] ""
@@ -4646,6 +4655,7 @@ msgstr ""
 
 #: src/blocks/product-carousel/inspector/DescriptionPanels.js:24
 #: src/blocks/product-carousel/inspector/NamePanel.js:23
+#: src/carousel/inspector/PaginationSettingsPanel.js:17
 msgid "Lines"
 msgstr ""
 
@@ -5935,6 +5945,29 @@ msgstr ""
 msgid "The arrows show when the pointer is over the carousel or a control in it has keyboard focus. On touch screens they always show."
 msgstr ""
 
+#: src/carousel/inspector/PaginationSettingsPanel.js:13
+#: src/constants/index.js:216
+msgid "Bullets"
+msgstr ""
+
+#: src/carousel/inspector/PaginationSettingsPanel.js:14
+#: src/constants/index.js:217
+msgid "Fraction"
+msgstr ""
+
+#: src/carousel/inspector/PaginationSettingsPanel.js:15
+#: src/constants/index.js:218
+msgid "Progress Bar"
+msgstr ""
+
+#: src/carousel/inspector/PaginationSettingsPanel.js:16
+msgid "Numbers"
+msgstr ""
+
+#: src/carousel/inspector/PaginationSettingsPanel.js:18
+msgid "Scrollbar"
+msgstr ""
+
 #: src/components/animation-control/index.js:17
 msgid "── Fade ──"
 msgstr ""
@@ -6722,18 +6755,6 @@ msgstr ""
 
 #: src/constants/index.js:211
 msgid "Horizontal"
-msgstr ""
-
-#: src/constants/index.js:216
-msgid "Bullets"
-msgstr ""
-
-#: src/constants/index.js:217
-msgid "Fraction"
-msgstr ""
-
-#: src/constants/index.js:218
-msgid "Progress Bar"
 msgstr ""
 
 #: src/constants/index.js:222

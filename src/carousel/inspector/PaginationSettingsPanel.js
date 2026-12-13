@@ -1,9 +1,22 @@
 /* eslint-disable import/no-unresolved */
 import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl } from '@wordpress/components';
-import { PAGINATION_POSITION_TYPE, PAGINATION_TYPE } from '@Constants';
+import { PAGINATION_POSITION_TYPE } from '@Constants';
 import SwitcherControl from '@Components/switcher-control';
 import Select2Control from '@Components/select2-control';
+
+/**
+ * Swiper's types, then the styles drawn on top of them (paginationStyles.js).
+ * Listed in full: the MCP schema reads the allowed values from this list.
+ */
+const CAROUSEL_PAGINATION_TYPE = [
+	{ label: __( 'Bullets', 'gslider-blocks' ), value: 'bullets' },
+	{ label: __( 'Fraction', 'gslider-blocks' ), value: 'fraction' },
+	{ label: __( 'Progress Bar', 'gslider-blocks' ), value: 'progressbar' },
+	{ label: __( 'Numbers', 'gslider-blocks' ), value: 'numbers' },
+	{ label: __( 'Lines', 'gslider-blocks' ), value: 'lines' },
+	{ label: __( 'Scrollbar', 'gslider-blocks' ), value: 'scrollbar' },
+];
 
 /**
  * General inspector panel for pagination placement, type, and dynamic bullets.
@@ -41,7 +54,7 @@ const PaginationSettingsPanel = ( {
 
 			<Select2Control
 				label={ __( 'Type', 'gslider-blocks' ) }
-				options={ PAGINATION_TYPE }
+				options={ CAROUSEL_PAGINATION_TYPE }
 				value={ paginationType }
 				onChange={ ( value ) =>
 					setAttributes( { paginationType: value } )

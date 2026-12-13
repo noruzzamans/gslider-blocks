@@ -45,6 +45,15 @@ if ( ! class_exists( SwiperSettingsBuilder::class, false ) ) {
         private const MANY_SLIDES = 8;
 
         /**
+         * Class of the scrollbar element the pagination style `scrollbar` prints.
+         *
+         * @since 1.2.4
+         *
+         * @var string
+         */
+        public const SCROLLBAR_CLASS = 'gslider-carousel-scrollbar';
+
+        /**
          * Slides per view of one breakpoint of the standard carousel.
          *
          * A whole number stays an integer. A decimal, such as 1.2 to show part of
@@ -231,6 +240,30 @@ if ( ! class_exists( SwiperSettingsBuilder::class, false ) ) {
                 ),
             );
 
+            // Numbers and lines are bullets drawn differently; the scrollbar replaces the pagination.
+            $pagination_style = self::pagination_style( $pagination_type );
+            if ( 'numbers' === $pagination_style || 'lines' === $pagination_style ) {
+                $swiper_config['pagination']['type']           = 'bullets';
+                $swiper_config['pagination']['dynamicBullets'] = false;
+                if ( 'numbers' === $pagination_style ) {
+                    // view.js turns this into a renderBullet that prints the slide number.
+                    $swiper_config['pagination']['renderNumbers'] = true;
+                }
+            } elseif ( 'scrollbar' === $pagination_style ) {
+                $swiper_config['pagination']['enabled'] = false;
+                $swiper_config['scrollbar']             = array(
+                    'enabled'       => $context['any_pagination_enabled'],
+                    'el'            => '.' . $block_id . ' .' . self::SCROLLBAR_CLASS,
+                    'draggable'     => true,
+                    'hide'          => false,
+                    'snapOnRelease' => true,
+                );
+                foreach ( array( 0 => 'Mobile', 768 => 'Tablet', 1025 => 'Desktop' ) as $breakpoint => $device ) {
+                    $swiper_config['breakpoints'][ $breakpoint ]['scrollbar']  = array( 'enabled' => $pagination_enabled_data[ $device ] );
+                    $swiper_config['breakpoints'][ $breakpoint ]['pagination'] = array( 'enabled' => false );
+                }
+            }
+
             if ( $is_spotlight || ! empty( $attributes['centeredSlides'] ) ) {
                 $swiper_config['centeredSlides'] = true;
             }
@@ -272,6 +305,21 @@ if ( ! class_exists( SwiperSettingsBuilder::class, false ) ) {
             }
 
             return $swiper_config;
+        }
+
+        /**
+         * The pagination styles drawn on top of Swiper's own types: numbered
+         * bullets, short lines, and a draggable scrollbar. Any other value is
+         * one of Swiper's types (bullets, fraction, progress bar) and gives an
+         * empty string, so existing carousels keep their pagination.
+         *
+         * @since 1.2.4
+         *
+         * @param mixed $type Stored `paginationType`.
+         * @return string `numbers`, `lines`, `scrollbar` or an empty string.
+         */
+        public static function pagination_style( $type ): string {
+            return is_string( $type ) && in_array( $type, array( 'numbers', 'lines', 'scrollbar' ), true ) ? $type : '';
         }
 
         /**

@@ -100,6 +100,7 @@ class SwiperSettingsBuilderTest {
 		$this->test_slides_per_view_rounding();
 		$this->test_build_centered_slides_and_free_mode();
 		$this->test_slides_per_step();
+		$this->test_pagination_styles();
 		fwrite( STDOUT, "\nAll SwiperSettingsBuilder unit tests passed successfully!\n" );
 	}
 
@@ -315,6 +316,32 @@ class SwiperSettingsBuilderTest {
 		$this->assert_same( 3, SwiperSettingsBuilder::slides_per_group( 0, 3.6 ), 'A full page of 3.6 columns is 3' );
 		$this->assert_same( 1, SwiperSettingsBuilder::slides_per_group( -2, 3 ), 'A group is never below one' );
 		$this->assert_same( null, SwiperSettingsBuilder::steps( 'page' ), 'A value that is not a map moves one slide' );
+	}
+
+	/**
+	 * Pagination styles: numbers and lines are bullets, the scrollbar replaces the pagination.
+	 *
+	 * @return void
+	 */
+	public function test_pagination_styles(): void {
+		foreach ( array( 'bullets', 'fraction', 'progressbar' ) as $type ) {
+			$settings = SwiperSettingsBuilder::build( array( 'paginationType' => $type ), $this->context() );
+			$this->assert_same( array( $type, false, false ), array( $settings['pagination']['type'], isset( $settings['pagination']['renderNumbers'] ), isset( $settings['scrollbar'] ) ), 'Swiper type ' . $type . ' is unchanged' );
+		}
+
+		$numbers = SwiperSettingsBuilder::build( array( 'paginationType' => 'numbers', 'dynamicBullets' => true ), $this->context() );
+		$this->assert_same( array( 'bullets', true, false ), array( $numbers['pagination']['type'], $numbers['pagination']['renderNumbers'] ?? null, $numbers['pagination']['dynamicBullets'] ), 'Numbers are bullets with numbers, never dynamic' );
+
+		$lines = SwiperSettingsBuilder::build( array( 'paginationType' => 'lines' ), $this->context() );
+		$this->assert_same( array( 'bullets', false ), array( $lines['pagination']['type'], isset( $lines['pagination']['renderNumbers'] ) ), 'Lines are plain bullets' );
+
+		$scrollbar = SwiperSettingsBuilder::build( array( 'paginationType' => 'scrollbar' ), $this->context() );
+		$this->assert_same( false, $scrollbar['pagination']['enabled'], 'The scrollbar turns the pagination off' );
+		$this->assert_same( '.gslider-test1234 .gslider-carousel-scrollbar', $scrollbar['scrollbar']['el'] ?? null, 'The scrollbar is selected inside the block' );
+		$this->assert_same( true, $scrollbar['scrollbar']['draggable'] ?? null, 'The scrollbar can be dragged' );
+		$this->assert_same( array( 'enabled' => false ), $scrollbar['breakpoints'][1025]['pagination'], 'No breakpoint turns the pagination back on' );
+		$this->assert_same( true, array_key_exists( 'enabled', $scrollbar['breakpoints'][0]['scrollbar'] ), 'Each breakpoint shows or hides the scrollbar like the pagination' );
+		$this->assert_same( '', SwiperSettingsBuilder::pagination_style( array( 'numbers' ) ), 'A malformed type is not a style' );
 	}
 }
 

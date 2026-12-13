@@ -142,7 +142,10 @@
     "paginationType": [
       "bullets",
       "fraction",
-      "progressbar"
+      "progressbar",
+      "numbers",
+      "lines",
+      "scrollbar"
     ],
     "productAttributeMatch": [
       "any",

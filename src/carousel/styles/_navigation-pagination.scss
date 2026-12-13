@@ -85,6 +85,56 @@
 		}
 	}
 
+	/* Numbered bullets (paginationStyles.js): numbers in 24px circles. */
+	.swiper-pagination.is-numbers .swiper-pagination-bullet {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 24px;
+		height: 24px;
+		font-size: 12px;
+		font-weight: 600;
+		line-height: 1;
+		transform: none;
+	}
+
+	/* Lines: short strokes, the current one longer. */
+	.swiper-pagination.is-lines .swiper-pagination-bullet {
+		width: 24px;
+		height: 4px;
+		border-radius: 2px;
+		transform: none;
+	}
+
+	.swiper-pagination.is-lines .swiper-pagination-bullet-active {
+		width: 36px;
+	}
+
+	/* Scrollbar: a slider the arrow keys move (paginationStyles.js). */
+	.gslider-carousel-scrollbar {
+		height: 6px;
+		border-radius: 3px;
+		cursor: pointer;
+		touch-action: none;
+
+		&:focus-visible {
+			outline: 2px solid #007cba;
+			outline-offset: 3px;
+		}
+
+		.swiper-scrollbar-drag {
+			border-radius: 3px;
+			cursor: grab;
+		}
+
+		&.is-outside {
+			position: relative;
+			inset: auto;
+			width: 100%;
+			margin-top: 16px;
+		}
+	}
+
 	/* A 24px hit area per bullet on touch screens, without changing its size. */
 	@media (pointer: coarse) {
 		--swiper-pagination-bullet-horizontal-gap: 8px;

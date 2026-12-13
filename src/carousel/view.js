@@ -9,6 +9,7 @@ import {
 	onReducedMotionChange,
 } from '@Utils/animation-utils';
 import createFittedSwiper from './fitColumns';
+import { applyPaginationStyle, bindScrollbar } from './paginationStyles';
 import { bindThumbStrip } from './thumbStrip';
 import { ARROW_OFFSET_PROPERTY, watchArrowOffset } from './arrowPosition';
 import initPlayPause from './playPause';
@@ -48,6 +49,7 @@ const initCarousels = ( wrapperSelector = DEFAULT_WRAPPER_SELECTOR ) => {
 					// Disable autoplay and slide transition speed when reduced motion is requested,
 					// and sync live preference changes for active instances.
 					applyReducedMotionSwiperSettings( settings );
+					applyPaginationStyle( settings );
 
 					if (
 						sliderContainer.classList.contains(
@@ -180,6 +182,7 @@ const initCarousels = ( wrapperSelector = DEFAULT_WRAPPER_SELECTOR ) => {
 									: options
 							);
 							bindThumbStrip( fitted, thumbsSwiper );
+							bindScrollbar( fitted );
 							return fitted;
 						};
 						registerReducedMotionSwiper(

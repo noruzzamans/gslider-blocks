@@ -172,7 +172,10 @@
     "paginationType": [
       "bullets",
       "fraction",
-      "progressbar"
+      "progressbar",
+      "numbers",
+      "lines",
+      "scrollbar"
     ],
     "postExcerptAlign": [
       "left",
