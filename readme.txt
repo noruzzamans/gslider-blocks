@@ -2,7 +2,7 @@
 Contributors: noruzzaman
 Tags: slider, carousel, post carousel, logo carousel, gutenberg
 Requires at least: 6.3
-Tested up to: 7.1
+Tested up to: 7.2
 Stable tag: 1.2.3
 Requires PHP: 7.4
 License: GPLv2 or later
@@ -207,30 +207,25 @@ The plugin does not track usage or send any data about the site.
 == Changelog ==
 
 = 1.2.3 – December 13, 2026 =
-* New Block: Post Carousel shows posts, pages, or custom post types from a query or a hand-picked list, with 13 presets from Classic Card to Changelog Timeline.
-* Post Carousel: Query by post type, taxonomy terms, authors, custom fields, order, offset, and exclusions, or show related posts; a block shows at most 30 posts.
-* Post Carousel: Featured image with fallback, category badges, author, absolute or relative date, reading time, comment count, excerpt, Read More button, and an optional link on the whole card.
-* Post Carousel: Slide, Fade, Coverflow, Cube, Cards, and Flip transitions, vertical direction, marquee mode, thumbnail strip, autoplay progress line, and a play/pause button.
-* Post Carousel: Responsive Grid mode shows a grid on desktop and a carousel on phones; long carousels get short pagination rows.
-* Post Carousel: Google carousel structured data (ItemList and BlogPosting JSON-LD), right-to-left layout, reduced-motion support, and one link per card for keyboard and screen reader users.
-* Post Carousel: Converts from and to the core Latest Posts block, and from the core Query Loop.
-* New Block: News Ticker shows the latest headlines on one line in Step, Marquee, Vertical, or Typewriter style, with a label, optional date, previous/next buttons, and a play/pause button.
+* New Block: Post Carousel shows posts, pages, or custom post types in a carousel, grid, or ticker, with 13 ready-made presets.
+* New Block: News Ticker shows the latest headlines on one line, like a breaking-news bar.
 * Base Slider: Added URL hash navigation so each slide can have its own link.
-* Image Slider: Added YouTube and Vimeo video slides that load the video only after a click.
 * Flexi Content: Added a centered slides option.
-* Testimonial: Added a review date, vertical orientation, and transforms from the core Quote and Pullquote blocks.
-* Testimonial: The star rating now has a text alternative for screen readers, and empty text fields show on the editor canvas.
+* Image Slider: Added privacy-friendly YouTube and Vimeo video slides that load the video only after a click.
+* Testimonial: Added a review date, a vertical slider orientation, and transforms from the core Quote and Pullquote blocks.
 * Testimonial & Flexi Content: Added Left/Right alignment for vertical slider pagination.
-* Logo Carousel: Each logo keeps its link and tooltip when the gallery is edited.
-* Editor: Fixed new slides going out of order with Infinite Loop on, slide edits falling out of sync with the settings panel and undo, an editor crash while loading Google Fonts, and saved block IDs being replaced.
-* Styling: Fixed a fallback value that dropped the next CSS declaration, and captions showing on devices where they are turned off.
-* Security: SVG uploads now keep only known elements and attributes and drop external references and unsafe DOCTYPE content; administrators can check SVG files uploaded before this release.
-* Security: The REST API checks status and read access before expanding synced patterns, limits custom field queries to users who can edit posts, and sanitizes block attributes like slides.
+* Testimonial: Added a screen reader text alternative for the star rating and showed empty text fields on the editor canvas.
+* Logo Carousel: Fixed each logo losing its link and tooltip when the gallery was edited.
+* Slider Fixes: Kept new slides in order with Infinite Loop on, and kept slide edits in sync between the canvas, the settings panel, and undo.
+* Block Fixes: Kept a saved blockId when a post is edited, matched attribute defaults to their declared types, and fixed an editor crash while loading Google Fonts.
+* Style Engine: Fixed a fallback value that dropped the next CSS declaration, and hid captions on devices where Show Caption is off.
+* Editor: Kept responsive control labels as they are written and named the gradient presets.
+* Security: Hardened SVG upload validation to keep only known elements and attributes, drop external references, and reject unsafe DOCTYPE content, and let administrators check SVG files uploaded before this release.
+* Security: The REST API now checks status and read access before expanding synced patterns, limits custom field queries to users who can edit posts, and sanitizes block attributes like slides.
 * Privacy: Removed the Appsero usage-tracking client and its opt-in notice. The plugin no longer sends any usage data, and the weekly tracking event and stored opt-in options are cleared on the next admin visit.
-* Blocks Manager: Fixed concurrent toggles losing each other's changes. Updates now run behind a database lock (where the database supports it) and re-read the stored value first.
-* Blocks Manager: Toggle errors now show the real failure reason for each block, and a failed dashboard load shows an error with a retry button instead of showing every block as enabled.
-* Blocks Manager: Third-party blocks that only load JavaScript stay visible when GSlider blocks are disabled.
-* Props: @faisalahammad, @harryhawwy69, @rue-eru, @noruzzaman.
+* Admin Dashboard: Blocks Manager toggles no longer lose each other's changes, show the real failure reason for each block, offer a retry when the dashboard fails to load, and keep JavaScript-only third-party blocks visible when GSlider blocks are disabled.
+* MCP Server: Released @gslider/mcp-server 1.1.0 with support for the new blocks, validation of the whole slide tree, and clearer errors for unknown slide keys.
+* Props: Heartfelt thanks to all community contributors who helped shape this release: @faisalahammad, @harryhawwy69, @rue-eru, @kotlalokeshwari098.
 
 = 1.2.2 – November 9, 2026 =
 * Flexi Content: Added continuous smooth marquee ticker mode with per-device toggle, configurable scroll speed, pause-on-hover behavior, and reduced-motion support.
