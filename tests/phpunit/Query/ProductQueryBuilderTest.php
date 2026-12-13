@@ -171,6 +171,7 @@ class ProductQueryBuilderTest {
 		$this->test_attribute_filter();
 		$this->test_sale_filter();
 		$this->test_keyword_and_dates();
+		$this->test_authors_and_custom_field();
 		$this->test_brand_and_other_taxonomies();
 		fwrite( STDOUT, "\nAll ProductQueryBuilder tests passed.\n" );
 	}
@@ -852,6 +853,45 @@ class ProductQueryBuilderTest {
 		$this->assert_same( gmdate( 'Y-m-d', time() - 7 * DAY_IN_SECONDS ), substr( $last['after'], 0, 10 ), 'The last 7 days reach back 7 days from now' );
 		$this->assert_same( 3650, ProductQueryBuilder::parse_query_options( array( 'publishedLastDays' => 99999 ) )['published']['days'], 'The last days stop at ten years' );
 		$this->assert_same( 1, ProductQueryBuilder::parse_query_options( array( 'publishedLastDays' => -4 ) )['published']['days'], 'and start at one day' );
+	}
+
+	/**
+	 * Authors and a custom field: narrow every source but picked products.
+	 *
+	 * @return void
+	 */
+	public function test_authors_and_custom_field(): void {
+		$this->reset();
+		$plain = $this->args( array() );
+		$this->assert_same( false, isset( $plain['author__in'] ) || isset( $plain['author__not_in'] ) || isset( $plain['meta_query'] ), 'The default query has no author or custom field clause' );
+
+		$this->assert_same( array( 3, 7 ), $this->args( array( 'productAuthors' => array( 3, '7', -2, 'x' ) ) )['author__in'], 'Chosen authors limit the products to theirs' );
+		$this->assert_same( array( 3 ), $this->args( array( 'productAuthors' => array( 3 ), 'productAuthorFilter' => 'exclude' ) )['author__not_in'], 'or leave theirs out' );
+
+		$number = $this->args( array( 'productMetaKey' => 'rating_points', 'productMetaCompare' => '>=', 'productMetaValue' => '4.5' ) )['meta_query'][0];
+		$this->assert_same(
+			array(
+				'key'     => 'rating_points',
+				'compare' => '>=',
+				'value'   => '4.5',
+				'type'    => 'DECIMAL(20,6)',
+			),
+			$number,
+			'A number compares as a number'
+		);
+		$text = $this->args( array( 'productMetaKey' => 'origin', 'productMetaValue' => 'Italy' ) )['meta_query'][0];
+		$this->assert_same( array( 'origin', '=', 'Italy' ), array( $text['key'], $text['compare'], $text['value'] ), 'Text compares as text' );
+		$this->assert_same( false, isset( $this->args( array( 'productMetaKey' => 'origin', 'productMetaCompare' => 'EXISTS', 'productMetaValue' => 'x' ) )['meta_query'][0]['value'] ), 'Exists needs no value' );
+		$this->assert_same( '=', ProductQueryBuilder::parse_query_options( array( 'productMetaCompare' => 'DROP' ) )['meta']['compare'], 'An unknown comparison is equals' );
+
+		$this->assert_same( false, isset( $this->args( array( 'productMetaKey' => '_price', 'productMetaCompare' => '<', 'productMetaValue' => '10' ) )['meta_query'] ), 'A protected key is not read' );
+		$this->assert_same( '', ProductQueryBuilder::parse_query_options( array( 'productMetaKey' => str_repeat( 'k', 300 ) ) )['meta']['key'], 'Nor is a key longer than 255 characters' );
+
+		$both = $this->args( array( 'productMetaKey' => 'origin', 'productMetaValue' => 'Italy', 'onlyWithImage' => true ) )['meta_query'];
+		$this->assert_same( array( 'origin', '_thumbnail_id' ), array( $both[0]['key'], $both[1]['key'] ), 'The custom field and the image rule both apply' );
+
+		$picked = $this->args( array( 'productSource' => 'picked', 'includeProducts' => '5,6', 'productAuthors' => array( 3 ), 'productMetaKey' => 'origin' ) );
+		$this->assert_same( false, isset( $picked['author__in'] ) || isset( $picked['meta_query'] ), 'Picked products stay as picked' );
 	}
 }
 

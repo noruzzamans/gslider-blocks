@@ -9,9 +9,42 @@ import { addQueryArgs } from '@wordpress/url';
  * Internal dependencies
  */
 import {
+	CORE_PRODUCTS_PATH,
+	getProductIdArgs,
 	getProductQueryArgs,
+	narrowToIds,
 	STORE_PRODUCTS_PATH,
 } from '../getProductQueryArgs';
+
+/**
+ * Fetch the preview's products: from the Store API, after the core REST
+ * route has found the products of the chosen authors or with the custom
+ * field when either filter is set.
+ *
+ * @param {Object}      args   Store API arguments.
+ * @param {string|null} idPath Core REST request of the author and custom field filters.
+ * @param {AbortSignal} signal Abort signal.
+ * @return {Promise<Array>} Store API products.
+ */
+const fetchProducts = async ( args, idPath, signal ) => {
+	if ( ! idPath ) {
+		return apiFetch( {
+			path: addQueryArgs( STORE_PRODUCTS_PATH, args ),
+			signal,
+		} );
+	}
+	const rows = await apiFetch( { path: idPath, signal } );
+	const next = narrowToIds(
+		args,
+		( Array.isArray( rows ) ? rows : [] ).map( ( row ) => row?.id )
+	);
+	return next
+		? apiFetch( {
+				path: addQueryArgs( STORE_PRODUCTS_PATH, next ),
+				signal,
+		  } )
+		: [];
+};
 
 /** Responses kept for the editor session, so a repeated query is instant. */
 const cache = new Map();
@@ -76,7 +109,14 @@ export const useProductQuery = (
 		currentProductId,
 		taxonomies
 	);
-	const path = args ? addQueryArgs( STORE_PRODUCTS_PATH, args ) : null;
+	const idArgs = args ? getProductIdArgs( attributes ) : null;
+	const idPath = idArgs ? addQueryArgs( CORE_PRODUCTS_PATH, idArgs ) : null;
+	// One key for both requests, so the cache and the state follow either.
+	const path = args
+		? [ idPath, addQueryArgs( STORE_PRODUCTS_PATH, args ) ]
+				.filter( Boolean )
+				.join( ' then ' )
+		: null;
 	// The state remembers the request it belongs to: after a query change it
 	// is not shown for the new query, which starts loading at once.
 	const [ state, setState ] = useState( () => ( {
@@ -97,7 +137,7 @@ export const useProductQuery = (
 				? null
 				: new AbortController();
 
-		apiFetch( { path, signal: controller?.signal } )
+		fetchProducts( args, idPath, controller?.signal )
 			.then( ( products ) => {
 				const list = Array.isArray( products ) ? products : [];
 				remember( path, list );
@@ -120,6 +160,8 @@ export const useProductQuery = (
 			active = false;
 			controller?.abort();
 		};
+		// `path` is built from `args` and `idPath`, so it changes whenever they do.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [ path ] );
 
 	if ( state.path !== path ) {

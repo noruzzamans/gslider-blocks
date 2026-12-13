@@ -28,7 +28,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 702,
+  "totalAttributes": 707,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -159,6 +159,10 @@
     "productAttributeMatch": [
       "any",
       "all"
+    ],
+    "productAuthorFilter": [
+      "include",
+      "exclude"
     ],
     "productDescriptionLimitType": [
       "words",
@@ -374,6 +378,26 @@
     "publishedLastDays": {
       "type": "number",
       "default": 30
+    },
+    "productAuthors": {
+      "type": "array",
+      "default": []
+    },
+    "productAuthorFilter": {
+      "type": "string",
+      "default": "include"
+    },
+    "productMetaKey": {
+      "type": "string",
+      "default": ""
+    },
+    "productMetaValue": {
+      "type": "string",
+      "default": ""
+    },
+    "productMetaCompare": {
+      "type": "string",
+      "default": "="
     },
     "saleFilter": {
       "type": "string",
