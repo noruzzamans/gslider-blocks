@@ -27,6 +27,7 @@ import SeoPanel from './inspector/SeoPanel';
 import CardStylePanel from './inspector/CardStylePanel';
 import { ButtonPanel, ButtonStylePanel } from './inspector/ButtonPanels';
 import { RatingPanel, RatingStylePanel } from './inspector/RatingPanels';
+import StockStylePanel from './inspector/StockStylePanel';
 import {
 	NameStylePanel,
 	PriceStylePanel,
@@ -160,6 +161,13 @@ const Inspector = ( { attributes, setAttributes } ) => {
 						deviceType={ deviceType }
 						isOpen={ openPanel === 'rating-style' }
 						onToggle={ () => togglePanel( 'rating-style' ) }
+					/>
+					<StockStylePanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						deviceType={ deviceType }
+						isOpen={ openPanel === 'stock-style' }
+						onToggle={ () => togglePanel( 'stock-style' ) }
 					/>
 					<SaleBadgeStylePanel
 						attributes={ attributes }

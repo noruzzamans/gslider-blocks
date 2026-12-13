@@ -13,6 +13,7 @@
  * 8. The image, sale badge and price can each be left out; the badge goes with the image.
  * 9. WooCommerce's loop button prints for each product type, with a custom text and unique description IDs.
  * 10. The star rating prints with its text alternative, an optional review count and optional empty stars, and never with ratings off.
+ * 11. The stock text is WooCommerce's, and the sold / left bar prints only for products that track stock.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
  */
@@ -135,6 +136,7 @@ class ProductCardBuilderTest {
 		$this->test_parts_can_be_left_out();
 		$this->test_add_to_cart_button();
 		$this->test_star_rating();
+		$this->test_stock_text_and_bar();
 		fwrite( STDOUT, "\nAll ProductCardBuilder tests passed.\n" );
 	}
 
@@ -511,6 +513,67 @@ class ProductCardBuilderTest {
 		$wp_options['woocommerce_enable_reviews']       = 'no';
 		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $rated ), 'star-rating' ), 'With reviews off in WooCommerce, no rating prints' );
 		$wp_options = array();
+	}
+
+	/**
+	 * Test 11: the stock text and bar.
+	 *
+	 * @return void
+	 */
+	public function test_stock_text_and_bar(): void {
+		$this->reset();
+
+		$managed   = gslider_wc_stub_add_product(
+			array(
+				'name'           => 'Zip Hoodie',
+				'regular_price'  => '60',
+				'manage_stock'   => true,
+				'stock_quantity' => 3,
+				'total_sales'    => 47,
+			)
+		);
+		$unmanaged = gslider_wc_stub_add_product(
+			array(
+				'name'          => 'Cap',
+				'regular_price' => '16',
+			)
+		);
+		$sold_out  = gslider_wc_stub_add_product(
+			array(
+				'name'          => 'Belt',
+				'regular_price' => '65',
+				'stock_status'  => 'outofstock',
+			)
+		);
+
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $managed ), 'gslider-product-carousel-stock' ), 'Stock is off by default' );
+
+		$both = ProductCardBuilder::render_card(
+			$managed,
+			array(
+				'show_stock'     => true,
+				'show_stock_bar' => true,
+			)
+		);
+		$this->assert_contains( '<div class="gslider-product-carousel-stock"><p class="stock in-stock">3 in stock</p>', $both, 'The stock text is WooCommerce\'s' );
+		$this->assert_contains( '<div class="gslider-product-carousel-stock-bar" role="img" aria-label="47 sold, 3 left"><span class="gslider-product-carousel-stock-bar-fill" style="width:94%"></span></div>', $both, 'The bar shows the sold share and tells screen readers the numbers' );
+
+		$unmanaged_html = ProductCardBuilder::render_card(
+			$unmanaged,
+			array(
+				'show_stock'     => true,
+				'show_stock_bar' => true,
+			)
+		);
+		$this->assert_true( false === strpos( $unmanaged_html, 'stock-bar' ), 'A product that does not track stock gets no bar' );
+		$this->assert_true( false === strpos( $unmanaged_html, 'gslider-product-carousel-stock' ), 'WooCommerce prints no text for an in-stock product that does not track stock, so nothing prints' );
+
+		$sold_out_html = ProductCardBuilder::render_card( $sold_out, array( 'show_stock' => true, 'show_stock_bar' => true ) );
+		$this->assert_contains( '<p class="stock out-of-stock">Out of stock</p>', $sold_out_html, 'A sold-out product says so, without a bar' );
+		$this->assert_true( false === strpos( $sold_out_html, 'stock-bar' ), 'No bar for a product without stock to show' );
+
+		$bar_only = ProductCardBuilder::render_card( $managed, array( 'show_stock_bar' => true ) );
+		$this->assert_true( false !== strpos( $bar_only, 'stock-bar' ) && false === strpos( $bar_only, 'in stock</p>' ), 'The bar can show without the text' );
 	}
 }
 

@@ -26,6 +26,8 @@ const elementAttributes = {
 	showSaleBadge: responsive( true ),
 	showAddToCart: responsive( true ),
 	showProductRating: responsive( true ),
+	showStockLabel: responsive( false ),
+	showStockBar: responsive( false ),
 
 	/** Card layout */
 	equalHeight: { type: 'boolean', default: true },
@@ -59,6 +61,13 @@ const elementAttributes = {
 	showEmptyRating: { type: 'boolean', default: false },
 	ratingStarColor: { type: 'string', default: '' },
 	ratingStarSize: responsive( '' ),
+
+	/** Stock: WooCommerce's stock text and a sold / left bar */
+	...typographyAttributes( 'productStock' ),
+	productStockColor: { type: 'string', default: '' },
+	stockBarColor: { type: 'string', default: '#b32d2e' },
+	stockBarTrackColor: { type: 'string', default: '#dcdcde' },
+	stockBarHeight: responsive( '' ),
 
 	/** Sale badge */
 	saleBadgeColor: { type: 'string', default: '#ffffff' },

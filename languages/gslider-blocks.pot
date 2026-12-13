@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T15:07:33+00:00\n"
+"POT-Creation-Date: 2026-12-13T15:13:40+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -366,38 +366,43 @@ msgstr ""
 msgid "Read More"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:142
-#: src/blocks/product-carousel/components/ProductCard.js:279
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:144
+#: src/blocks/product-carousel/components/ProductCard.js:329
 msgid "Sale!"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:215
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:221
 #: src/blocks/product-carousel/components/ProductCard.js:138
 msgid "Not yet rated"
 msgstr ""
 
 #. translators: %s: number of customer reviews.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:228
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:234
 #: src/blocks/product-carousel/components/ProductCard.js:151
 msgid "%s customer review"
 msgid_plural "%s customer reviews"
 msgstr[0] ""
 msgstr[1] ""
 
+#. translators: 1: number of items sold, 2: number of items left.
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:269
+msgid "%1$s sold, %2$s left"
+msgstr ""
+
 #. translators: 1: button text, 2: product name.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:268
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:310
 msgid "%1$s: &ldquo;%2$s&rdquo;"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:246
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:248
 msgid "Left Arrow"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:247
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:249
 msgid "Right Arrow"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:278
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:280
 msgid "Product thumbnails"
 msgstr ""
 
@@ -953,7 +958,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector.js:722
 #: src/blocks/logo-carousel/inspector.js:731
 #: src/blocks/post-carousel/inspector/general/ShowHidePanel.js:42
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:41
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:46
 #: src/blocks/testimonial/inspector.js:1089
 msgid "Show / Hide Elements"
 msgstr ""
@@ -3955,6 +3960,10 @@ msgstr ""
 msgid "Rated %s out of 5"
 msgstr ""
 
+#: src/blocks/product-carousel/components/ProductCard.js:197
+msgid "Stock bar: the page shows how many were sold and how many are left."
+msgstr ""
+
 #: src/blocks/product-carousel/components/ProductPreview.js:33
 msgid "No product category chosen"
 msgstr ""
@@ -3995,29 +4004,29 @@ msgstr ""
 msgid "No published product that is visible in the shop matches these settings. Change them, or show other products."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:152
+#: src/blocks/product-carousel/components/ProductPreview.js:157
 msgid "Loading products…"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:157
+#: src/blocks/product-carousel/components/ProductPreview.js:162
 msgid "The products could not be loaded"
 msgstr ""
 
 #. translators: %s: error message from the WooCommerce Store API.
-#: src/blocks/product-carousel/components/ProductPreview.js:169
+#: src/blocks/product-carousel/components/ProductPreview.js:174
 msgid "WooCommerce answered: %s"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:172
+#: src/blocks/product-carousel/components/ProductPreview.js:177
 msgid "unknown error"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:202
+#: src/blocks/product-carousel/components/ProductPreview.js:207
 msgid "Show the latest products"
 msgstr ""
 
 #. translators: %d: number of products in the preview.
-#: src/blocks/product-carousel/components/ProductPreview.js:210
+#: src/blocks/product-carousel/components/ProductPreview.js:215
 msgid "%d product shown."
 msgid_plural "%d products shown."
 msgstr[0] ""
@@ -4032,7 +4041,7 @@ msgstr ""
 msgid "Product Carousel needs WooCommerce %1$s or newer. This site runs WooCommerce %2$s. Update WooCommerce to use it. Until then, nothing shows on the page."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector.js:79
+#: src/blocks/product-carousel/inspector.js:80
 msgid "Show Part of the Next Product"
 msgstr ""
 
@@ -4265,7 +4274,35 @@ msgid "Show Price"
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/ShowHidePanel.js:16
+msgid "Show Stock Status"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:18
+msgid "Show Stock Bar"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:21
 msgid "Show Add to Cart Button"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/StockStylePanel.js:27
+msgid "Stock"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/StockStylePanel.js:38
+msgid "Status Text Color"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/StockStylePanel.js:46
+msgid "Bar Color (Sold)"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/StockStylePanel.js:54
+msgid "Bar Track Color"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/StockStylePanel.js:64
+msgid "Bar Height (px)"
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/TextStylePanels.js:37

@@ -12,6 +12,11 @@ const TOGGLE_ITEMS = [
 	{ key: 'showProductRating', label: __( 'Show Rating', 'gslider-blocks' ) },
 	{ key: 'showProductPrice', label: __( 'Show Price', 'gslider-blocks' ) },
 	{
+		key: 'showStockLabel',
+		label: __( 'Show Stock Status', 'gslider-blocks' ),
+	},
+	{ key: 'showStockBar', label: __( 'Show Stock Bar', 'gslider-blocks' ) },
+	{
 		key: 'showAddToCart',
 		label: __( 'Show Add to Cart Button', 'gslider-blocks' ),
 	},

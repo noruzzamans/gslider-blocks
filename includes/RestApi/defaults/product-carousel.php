@@ -607,6 +607,16 @@ return [
 		'Tablet' => true,
 		'Mobile' => true,
 	],
+	'showStockLabel' => [
+		'Desktop' => false,
+		'Tablet' => false,
+		'Mobile' => false,
+	],
+	'showStockBar' => [
+		'Desktop' => false,
+		'Tablet' => false,
+		'Mobile' => false,
+	],
 	'equalHeight' => true,
 	'productTextAlign' => [
 		'Desktop' => '',
@@ -949,6 +959,59 @@ return [
 	'showEmptyRating' => false,
 	'ratingStarColor' => '',
 	'ratingStarSize' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'productStockFontFamily' => '',
+	'productStockFontSize' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'productStockFontSizeUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'productStockFontWeight' => '',
+	'productStockFontStyle' => '',
+	'productStockTextTransform' => '',
+	'productStockTextDecoration' => '',
+	'productStockLineHeight' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'productStockLineHeightUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'productStockLetterSpacing' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'productStockLetterSpacingUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'productStockWordSpacing' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'productStockWordSpacingUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'productStockColor' => '',
+	'stockBarColor' => '#b32d2e',
+	'stockBarTrackColor' => '#dcdcde',
+	'stockBarHeight' => [
 		'Desktop' => '',
 		'Tablet' => '',
 		'Mobile' => '',

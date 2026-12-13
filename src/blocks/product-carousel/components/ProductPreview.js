@@ -103,15 +103,18 @@ const LoadingCards = ( { count } ) => (
 /**
  * Whether a per-device toggle shows on at least one device, as
  * ProductCarouselRenderer::build_card_context() decides for the front end.
- * A missing toggle means the part shows.
+ * A missing toggle means its default: shown, unless `missing` says otherwise.
  *
- * @param {Object} toggle Per-device map.
+ * @param {Object}  toggle  Per-device map.
+ * @param {boolean} missing Value of a missing toggle.
  * @return {boolean} True when the part prints.
  */
-const onAnyDevice = ( toggle ) =>
-	! toggle ||
-	typeof toggle !== 'object' ||
-	[ 'Desktop', 'Tablet', 'Mobile' ].some( ( device ) => !! toggle[ device ] );
+const onAnyDevice = ( toggle, missing = true ) =>
+	! toggle || typeof toggle !== 'object'
+		? missing
+		: [ 'Desktop', 'Tablet', 'Mobile' ].some(
+				( device ) => !! toggle[ device ]
+		  );
 
 /**
  * The card parts that print; styling.js hides them per device.
@@ -129,6 +132,8 @@ export const cardParts = ( attributes ) => ( {
 	showRating: onAnyDevice( attributes.showProductRating ),
 	showReviewCount: !! attributes.showReviewCount,
 	showEmptyRating: !! attributes.showEmptyRating,
+	showStock: onAnyDevice( attributes.showStockLabel, false ),
+	showStockBar: onAnyDevice( attributes.showStockBar, false ),
 } );
 
 /**
