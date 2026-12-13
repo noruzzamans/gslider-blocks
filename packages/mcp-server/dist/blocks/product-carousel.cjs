@@ -86,6 +86,11 @@ var carouselAttributes = {
       Mobile: 10
     }
   },
+  /* The carousel follows the height of the slides in view (Swiper's autoHeight). */
+  adaptiveHeight: {
+    type: "boolean",
+    default: false
+  },
   /* Slides one arrow press moves per device; 0 moves a full page. */
   slidesPerStep: {
     type: "object",
@@ -1668,6 +1673,11 @@ var queryAttributes = {
   hideOutOfStock: {
     type: "boolean",
     default: false
+  },
+  /** off, variations (a card per variation) or both (the product, then its variations). */
+  variationCards: {
+    type: "string",
+    default: "off"
   },
   /** Product whose related products, upsells or cross-sells show; 0 is the product of the page. */
   relatedProduct: {

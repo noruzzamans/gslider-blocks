@@ -31,6 +31,11 @@ const STEP_NOTE = __(
 	'gslider-blocks'
 );
 
+const ADAPTIVE_HEIGHT_HELP = __(
+	'The carousel takes the height of the slides in view, which suits one slide per view. It turns Equal Heights off; with reduced motion the height stays the same.',
+	'gslider-blocks'
+);
+
 const FADE_NOTE = __(
 	'Fade, Cube, Flip and Cards show one post at a time. They need the Standard Carousel mode, one column on every device and Highlight Center Slide turned off; until then the carousel slides.',
 	'gslider-blocks'
@@ -107,6 +112,7 @@ const CarouselSettingsPanel = ( {
 		carouselPerColumn,
 		carouselPerColumnGap,
 		slidesPerStep,
+		adaptiveHeight,
 		speed,
 		autoplay,
 		autoplayDelay,
@@ -186,6 +192,24 @@ const CarouselSettingsPanel = ( {
 						{ STEP_NOTE }
 					</p>
 				</>
+			) }
+
+			{ activeMode !== 'marquee' && ! isVertical && (
+				<ToggleControl
+					label={ __( 'Adaptive Height', 'gslider-blocks' ) }
+					help={ ADAPTIVE_HEIGHT_HELP }
+					checked={
+						Boolean( adaptiveHeight ) &&
+						attributes.equalHeight === false
+					}
+					onChange={ ( value ) =>
+						setAttributes(
+							value
+								? { adaptiveHeight: true, equalHeight: false }
+								: { adaptiveHeight: false }
+						)
+					}
+				/>
 			) }
 
 			{ activeMode !== 'marquee' &&

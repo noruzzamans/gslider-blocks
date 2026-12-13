@@ -1230,6 +1230,62 @@ if ( ! class_exists( 'WC_Product_External' ) ) {
 	}
 }
 
+if ( ! class_exists( 'WC_Product_Variation' ) ) {
+	/**
+	 * Stub variation: a product of type `variation` with a parent product
+	 * (data key `parent_id`).
+	 */
+	class WC_Product_Variation extends WC_Product {
+
+		/**
+		 * Product type.
+		 *
+		 * @return string
+		 */
+		public function get_type() {
+			return 'variation';
+		}
+
+		/**
+		 * Builds a variation; `parent_id` names its product.
+		 *
+		 * @param array $props Product data.
+		 */
+		public function __construct( array $props = [] ) {
+			$this->data['parent_id'] = 0;
+			parent::__construct( $props );
+		}
+
+		/**
+		 * Whether WooCommerce shows the variation: published, with a price.
+		 *
+		 * @return bool
+		 */
+		public function variation_is_visible() {
+			return 'publish' === $this->get_status() && '' !== (string) $this->get_price();
+		}
+
+		/**
+		 * The variation's attributes, `attribute_*` => value, from the
+		 * `_gslider_stub_attributes` meta.
+		 *
+		 * @return array
+		 */
+		public function get_variation_attributes() {
+			return (array) $this->get_meta( '_gslider_stub_attributes' );
+		}
+
+		/**
+		 * Parent product ID.
+		 *
+		 * @return int
+		 */
+		public function get_parent_id() {
+			return (int) $this->data['parent_id'];
+		}
+	}
+}
+
 if ( ! function_exists( 'gslider_wc_stub_add_product' ) ) {
 	/**
 	 * Registers a stub product and its `product` post.
@@ -1249,7 +1305,8 @@ if ( ! function_exists( 'gslider_wc_stub_add_product' ) ) {
 			'simple'   => 'WC_Product_Simple',
 			'variable' => 'WC_Product_Variable',
 			'grouped'  => 'WC_Product_Grouped',
-			'external' => 'WC_Product_External',
+			'external'  => 'WC_Product_External',
+			'variation' => 'WC_Product_Variation',
 		];
 		$class   = $classes[ $type ] ?? 'WC_Product_Simple';
 		$product = new $class( $props );

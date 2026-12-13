@@ -11,6 +11,8 @@ import { initEmbedVideos, syncEmbedVideos } from '@Carousel/embedVideo';
 import { bindCountdowns } from './countdown';
 import { bindQuickView } from './quickView';
 import { loadRecentlyViewed } from './recentlyViewed';
+import { loadInCart } from './inCart';
+import { clientSettings } from './clientProducts';
 
 const WRAPPER_SELECTOR = '.gslider-product-carousel-wrapper';
 
@@ -330,23 +332,37 @@ const bindParts = ( wrapper ) => {
 	bindQuickView( wrapper );
 };
 
-/** Recently viewed carousels start once the browser filled them. */
-const RECENT = '[data-recently-viewed]';
+/** Carousels the browser fills in start once they are filled. */
+const CLIENT = '[data-client-products]';
+
+/** How each source the browser fills in is loaded. */
+const CLIENT_LOADERS = {
+	recently_viewed: loadRecentlyViewed,
+	in_cart: loadInCart,
+};
+
+/**
+ * Start a filled carousel and bind its parts.
+ *
+ * @param {Element} filled Carousel wrapper.
+ */
+const startFilled = ( filled ) => {
+	filled.dataset.clientProductsReady = 'true';
+	initCarousels( `${ WRAPPER_SELECTOR }[data-client-products-ready]` );
+	bindParts( filled );
+};
 
 document.addEventListener( 'DOMContentLoaded', () => {
-	initCarousels( `${ WRAPPER_SELECTOR }:not(${ RECENT })` );
+	initCarousels( `${ WRAPPER_SELECTOR }:not(${ CLIENT })` );
 	document
-		.querySelectorAll( `${ WRAPPER_SELECTOR }:not(${ RECENT })` )
+		.querySelectorAll( `${ WRAPPER_SELECTOR }:not(${ CLIENT })` )
 		.forEach( bindParts );
 	document
-		.querySelectorAll( `${ WRAPPER_SELECTOR }${ RECENT }` )
-		.forEach( ( wrapper ) =>
-			loadRecentlyViewed( wrapper, ( filled ) => {
-				filled.dataset.recentlyViewedReady = 'true';
-				initCarousels(
-					`${ WRAPPER_SELECTOR }[data-recently-viewed-ready]`
-				);
-				bindParts( filled );
-			} )
-		);
+		.querySelectorAll( `${ WRAPPER_SELECTOR }${ CLIENT }` )
+		.forEach( ( wrapper ) => {
+			const load = CLIENT_LOADERS[ clientSettings( wrapper ).source ];
+			if ( load ) {
+				load( wrapper, startFilled );
+			}
+		} );
 } );

@@ -47,6 +47,7 @@ return [
 	'productTags' => [],
 	'includeProducts' => '',
 	'hideOutOfStock' => false,
+	'variationCards' => 'off',
 	'relatedProduct' => 0,
 	'relatedFallback' => 'none',
 	'productAttribute' => '',
@@ -65,6 +66,7 @@ return [
 		'Tablet' => 10,
 		'Mobile' => 10,
 	],
+	'adaptiveHeight' => false,
 	'slidesPerStep' => [
 		'Desktop' => 1,
 		'Tablet' => 1,

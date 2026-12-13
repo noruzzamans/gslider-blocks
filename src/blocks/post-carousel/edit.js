@@ -30,6 +30,7 @@ import blockAttributes from './attributes';
 import createFittedSwiper from '@Carousel/fitColumns';
 import { stepsOf, slidesPerGroup } from '@Carousel/slidesPerStep';
 import { numberedBullet } from '@Carousel/paginationStyles';
+import { usesAdaptiveHeight } from '@Carousel/adaptiveHeight';
 import holdWhileEditing from '@Carousel/editorHold';
 import GridSwiperWrapper, {
 	gridPostCountUpdates,
@@ -191,6 +192,7 @@ export default function Edit( {
 		freeMode,
 		mousewheelControl,
 		keyboardNavigation,
+		adaptiveHeight,
 		paginationType,
 		dynamicBullets,
 		carouselMode,
@@ -805,6 +807,15 @@ export default function Edit( {
 						  }
 						: false,
 				speed: reduceMotion ? 0 : speed?.[ deviceType ] || 800,
+				// Adaptive height (adaptiveHeight.js); one height with reduced motion.
+				...( ! reduceMotion &&
+				usesAdaptiveHeight(
+					{ adaptiveHeight, equalHeight: isEqualHeight },
+					activeCarouselDirection,
+					activeCarouselMode
+				)
+					? { autoHeight: true }
+					: {} ),
 				allowTouchMove,
 				mousewheel: mousewheelControl,
 				keyboard: keyboardNavigation
@@ -1132,6 +1143,8 @@ export default function Edit( {
 		carouselPerColumn,
 		carouselPerColumnGap,
 		attributes.slidesPerStep,
+		adaptiveHeight,
+		isEqualHeight,
 		infiniteLoop,
 		autoplay,
 		autoplayDelay,

@@ -27,6 +27,7 @@ import {
 	parseProductQueryOptions,
 } from '@Utils/getProductQueryArgs';
 import { useProductTaxonomies } from '@Utils/hooks/useProductTaxonomies';
+import { VARIATION_CARD_SOURCES } from '../components/variationCards';
 
 const PRODUCT_SOURCE_OPTIONS = [
 	{ value: 'latest', label: __( 'Latest', 'gslider-blocks' ) },
@@ -46,6 +47,7 @@ const PRODUCT_SOURCE_OPTIONS = [
 		value: 'recently_viewed',
 		label: __( 'Recently Viewed', 'gslider-blocks' ),
 	},
+	{ value: 'in_cart', label: __( 'In the Cart', 'gslider-blocks' ) },
 ];
 
 const PRODUCT_ORDER_BY_OPTIONS = [
@@ -143,6 +145,18 @@ const TaxonomyTermPicker = ( { taxonomy, value, setAttributes } ) => {
 /** Store API route of the global product attributes. */
 const STORE_ATTRIBUTES_PATH = '/wc/store/v1/products/attributes';
 
+const VARIATION_CARD_OPTIONS = [
+	{ value: 'off', label: __( 'One Card per Product', 'gslider-blocks' ) },
+	{
+		value: 'variations',
+		label: __( 'A Card per Variation', 'gslider-blocks' ),
+	},
+	{
+		value: 'both',
+		label: __( 'The Product and Its Variations', 'gslider-blocks' ),
+	},
+];
+
 const OUT_OF_STOCK_OPTIONS = [
 	{ value: false, label: __( 'Show', 'gslider-blocks' ) },
 	{ value: true, label: __( 'Hide', 'gslider-blocks' ) },
@@ -188,6 +202,10 @@ const SOURCE_HELP = {
 	),
 	picked: __(
 		'The products you pick, in the order you pick them.',
+		'gslider-blocks'
+	),
+	in_cart: __(
+		'The products in each visitor’s cart, in cart order; a chosen variation shows as its product. The browser reads the cart after the page loads and follows it as it changes, so cached pages keep working.',
 		'gslider-blocks'
 	),
 	recently_viewed: __(
@@ -601,8 +619,10 @@ const ProductsPanel = ( {
 	const isSetOrder =
 		source === 'upsells' ||
 		source === 'cross_sells' ||
-		source === 'recently_viewed';
-	const isRecent = source === 'recently_viewed';
+		source === 'recently_viewed' ||
+		source === 'in_cart';
+	// Sources each visitor's browser fills in.
+	const isRecent = source === 'recently_viewed' || source === 'in_cart';
 
 	return (
 		<PanelBody
@@ -696,7 +716,11 @@ const ProductsPanel = ( {
 
 			{ isRecent && (
 				<SelectControls
-					label={ __( 'With No History, Show', 'gslider-blocks' ) }
+					label={
+						source === 'in_cart'
+							? __( 'With an Empty Cart, Show', 'gslider-blocks' )
+							: __( 'With No History, Show', 'gslider-blocks' )
+					}
 					options={ RELATED_FALLBACK_OPTIONS }
 					value={ relatedFallback }
 					onChange={ ( value ) =>
@@ -707,7 +731,7 @@ const ProductsPanel = ( {
 			{ isRecent && (
 				<p className="components-base-control__help">
 					{ __(
-						'What a visitor who has not viewed a product yet sees. With nothing, the block does not show for them.',
+						'What a visitor who has not viewed a product yet, or whose cart is empty, sees. With nothing, the block does not show for them.',
 						'gslider-blocks'
 					) }
 				</p>
@@ -867,6 +891,26 @@ const ProductsPanel = ( {
 				match={ attributeMatch }
 				setAttributes={ setAttributes }
 			/>
+
+			{ VARIATION_CARD_SOURCES.includes( source ) && (
+				<SelectControls
+					label={ __( 'Variable Products', 'gslider-blocks' ) }
+					options={ VARIATION_CARD_OPTIONS }
+					value={ attributes.variationCards || 'off' }
+					onChange={ ( value ) =>
+						setAttributes( { variationCards: value } )
+					}
+				/>
+			) }
+			{ VARIATION_CARD_SOURCES.includes( source ) &&
+				( attributes.variationCards || 'off' ) !== 'off' && (
+					<p className="components-base-control__help">
+						{ __(
+							'Each variation gets its own card with its image, price and add to cart button. Disabled variations and variations without a price never show; sold-out ones follow the setting below and the shop’s. The number of products counts cards.',
+							'gslider-blocks'
+						) }
+					</p>
+				) }
 
 			<SwitcherControl
 				label={ __( 'Out-of-Stock Products', 'gslider-blocks' ) }
