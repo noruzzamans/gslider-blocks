@@ -7,6 +7,8 @@ import {
 	getProductQueryArgs,
 	parseProductQueryOptions,
 	publishedArgs,
+	getProductIdArgs,
+	narrowToIds,
 } from '../getProductQueryArgs';
 
 describe( 'getProductQueryArgs', () => {
@@ -538,5 +540,55 @@ describe( 'Term filter count', () => {
 				productAttributeTerms: [ 3 ],
 			} )
 		).toBe( 1 );
+	} );
+
+	it( 'finds the products of authors and with a custom field first', () => {
+		expect( getProductIdArgs( {} ) ).toBeNull();
+		expect(
+			getProductIdArgs( { productAuthors: [ 3, '7', 'x' ] } )
+		).toEqual( { per_page: 100, _fields: 'id', author: [ 3, 7 ] } );
+		expect(
+			getProductIdArgs( {
+				productAuthors: [ 3 ],
+				productAuthorFilter: 'exclude',
+			} ).author_exclude
+		).toEqual( [ 3 ] );
+		expect(
+			getProductIdArgs( {
+				productMetaKey: ' origin ',
+				productMetaCompare: 'like',
+				productMetaValue: 'Ital',
+			} )
+		).toMatchObject( {
+			meta_key: 'origin',
+			meta_compare: 'LIKE',
+			meta_value: 'Ital',
+		} );
+		expect(
+			getProductIdArgs( {
+				productMetaKey: 'origin',
+				productMetaCompare: 'EXISTS',
+				productMetaValue: 'x',
+			} )
+		).not.toHaveProperty( 'meta_value' );
+		expect( getProductIdArgs( { productMetaKey: '_price' } ) ).toBeNull();
+		expect(
+			getProductIdArgs( {
+				productSource: 'picked',
+				includeProducts: '4',
+				productAuthors: [ 3 ],
+			} )
+		).toBeNull();
+	} );
+
+	it( 'asks the Store API for the products found', () => {
+		expect( narrowToIds( { per_page: 6 }, [ 5, 9 ] ) ).toEqual( {
+			per_page: 6,
+			include: [ 5, 9 ],
+		} );
+		expect( narrowToIds( { include: [ 9, 4, 5 ] }, [ 5, 9 ] ) ).toEqual( {
+			include: [ 9, 5 ],
+		} );
+		expect( narrowToIds( { per_page: 6 }, [] ) ).toBeNull();
 	} );
 } );

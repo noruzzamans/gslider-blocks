@@ -204,6 +204,9 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 'filter_relation'   => 'any' === ( $attributes['filterRelation'] ?? 'all' ) ? 'any' : 'all',
                 'sale_filter'       => $sale_filter,
                 'keyword'           => self::read_keyword( $attributes['productKeyword'] ?? '' ),
+                'authors'           => self::read_term_ids( $attributes['productAuthors'] ?? array() ),
+                'author_filter'     => 'exclude' === ( $attributes['productAuthorFilter'] ?? 'include' ) ? 'exclude' : 'include',
+                'meta'              => self::read_meta( $attributes ),
                 'published'         => self::read_published( $attributes ),
                 'featured_filter'   => in_array( $attributes['featuredFilter'] ?? 'all', array( 'only', 'exclude' ), true ) ? (string) $attributes['featuredFilter'] : 'all',
                 'related_product'   => max( 0, self::read_desktop_int( $attributes, 'relatedProduct', 0 ) ),
@@ -505,6 +508,18 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
 
             $args['tax_query'] = WC()->query->get_tax_query( $tax_query ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
 
+            // Authors and a custom field narrow every source; picks stay as picked.
+            if ( 'picked' !== $source ) {
+                $args = array_merge( $args, Helper::build_author_query( (array) ( $options['authors'] ?? array() ), (string) ( $options['author_filter'] ?? 'include' ) ) );
+                $meta = (array) ( $options['meta'] ?? array() );
+                if ( '' !== (string) ( $meta['key'] ?? '' ) ) {
+                    $args['meta_query'] = array_merge( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+                        isset( $args['meta_query'] ) && is_array( $args['meta_query'] ) ? $args['meta_query'] : array(),
+                        Helper::build_meta_query( (string) $meta['key'], (string) $meta['value'], (string) $meta['compare'] )
+                    );
+                }
+            }
+
             // Only products with an image: the query skips the others, so the carousel still fills. Picks stay as picked.
             if ( ! empty( $options['with_image_only'] ) && 'picked' !== $source ) {
                 // Added to any other meta clause, which all must match.
@@ -646,6 +661,31 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
             }
             $ids = \WC_Data_Store::load( 'product' )->search_products( $keyword, '', true, false );
             return array_values( array_filter( array_map( 'intval', (array) $ids ) ) );
+        }
+
+        /**
+         * The custom field filter: `key`, `value` and `compare`. A protected
+         * key (one starting with an underscore, such as WooCommerce's own
+         * product data) is not read, as the editor preview and the custom
+         * field display do not read it either; the key is empty then.
+         *
+         * @since 1.2.4
+         *
+         * @param array $attributes Raw block attributes.
+         * @return array{key: string, value: string, compare: string}
+         */
+        private static function read_meta( array $attributes ): array {
+            $key = is_scalar( $attributes['productMetaKey'] ?? '' ) ? trim( sanitize_text_field( (string) ( $attributes['productMetaKey'] ?? '' ) ) ) : '';
+            if ( '' !== $key && ( strlen( $key ) > 255 || is_protected_meta( $key, 'post' ) ) ) {
+                $key = '';
+            }
+            $value = is_scalar( $attributes['productMetaValue'] ?? '' ) ? sanitize_text_field( (string) ( $attributes['productMetaValue'] ?? '' ) ) : '';
+
+            return array(
+                'key'     => $key,
+                'value'   => $value,
+                'compare' => Helper::sanitize_meta_compare( $attributes['productMetaCompare'] ?? '=' ),
+            );
         }
 
         /**

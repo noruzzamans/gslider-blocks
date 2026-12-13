@@ -40,6 +40,11 @@ The attributes that decide which products show and how the carousel behaves:
 | `publishedAfter` | string | `''` | First day, `Y-m-d`, in the site's timezone; empty for an open start. |
 | `publishedBefore` | string | `''` | Last day, `Y-m-d`, in the site's timezone; empty for an open end. |
 | `publishedLastDays` | number | `30` | Days back from now, 1 to 3650, with the `last_days` range. |
+| `productAuthors` | number[] | `[]` | User IDs: products these users created. Picked products stay as picked. |
+| `productAuthorFilter` | string | `include` | `include` (only these authors) or `exclude` (all but these authors). |
+| `productMetaKey` | string | `''` | Custom field key. A protected key (starting with `_`, such as WooCommerce's own product data) is not read. Shown and previewed only for users who can edit posts. |
+| `productMetaValue` | string | `''` | Value the custom field is compared with; not used with `EXISTS` / `NOT EXISTS`. |
+| `productMetaCompare` | string | `=` | `=`, `!=`, `>`, `>=`, `<`, `<=`, `LIKE`, `NOT LIKE`, `EXISTS` or `NOT EXISTS`. With a range comparison, a number compares as a number. |
 | `relatedProduct`, `relatedFallback` | number, string | `0`, `none` | The product of related, upsells and cross-sells (0 is the page's product), and what shows without one. For recently viewed and in the cart, what shows with no history or an empty cart. |
 | `variationCards` | string | `off` | `variations` or `both`: variable products show one card per variation (category, tag, brand, taxonomy, picked and on-sale sources). |
 | `cardSource` | string | `gslider` | `theme` prints the theme's own shop card (`content-product.php`). |
