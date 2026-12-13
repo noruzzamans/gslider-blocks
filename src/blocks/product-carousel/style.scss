@@ -55,14 +55,6 @@ $wrapper: ".gslider-product-carousel-wrapper";
 	/* Navigation arrows and pagination (shared). */
 	@include navigation-pagination.base;
 
-	/* Without loop, the arrow at the first or last product cannot be used. */
-	.swiper-button-prev.swiper-button-disabled,
-	.swiper-button-next.swiper-button-disabled {
-		opacity: 0.35;
-		cursor: default;
-		pointer-events: none;
-	}
-
 	/* Outside arrows where navigation is off or locked (shared). */
 	@include navigation-pagination.unavailable-arrows;
 
