@@ -10,6 +10,7 @@ import {
 	buildBackgroundStyles,
 	buildTypographyCss,
 } from '@Carousel/styling/styleHelpers';
+import BADGES, { badgePrefix } from '../attributes/badgeKeys';
 
 /** Card parts that can be hidden per device, with the display they show with. */
 const TOGGLED_PARTS = [
@@ -25,6 +26,10 @@ const TOGGLED_PARTS = [
 		'showOutOfStockBadge',
 		'.gslider-product-carousel-image .gslider-product-carousel-out-of-stock',
 	],
+	...BADGES.map( ( { name, className } ) => [
+		`show${ name }`,
+		`.gslider-product-carousel-badge.is-${ className }`,
+	] ),
 ];
 
 /**
@@ -168,6 +173,21 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 					attributes.saleBadgeBackgroundColor
 				),
 			].join( ' ' )
+		),
+		...BADGES.map( ( { name, className } ) =>
+			rule(
+				`${ wrapper } .gslider-product-carousel-badge.is-${ className }`,
+				[
+					declare(
+						'color',
+						attributes[ `${ badgePrefix( name ) }Color` ]
+					),
+					declare(
+						'background-color',
+						attributes[ `${ badgePrefix( name ) }BackgroundColor` ]
+					),
+				].join( ' ' )
+			)
 		),
 		rule(
 			`${ wrapper } .gslider-product-carousel-out-of-stock`,

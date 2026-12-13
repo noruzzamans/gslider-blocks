@@ -19,7 +19,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 475,
+  "totalAttributes": 505,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -2484,6 +2484,158 @@
     "outOfStockBadgeBackgroundColor": {
       "type": "string",
       "default": "#1e1e1e"
+    },
+    "showNewBadge": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
+      }
+    },
+    "newBadgeText": {
+      "type": "string",
+      "default": ""
+    },
+    "newBadgePosition": {
+      "type": "string",
+      "default": "top-right"
+    },
+    "newBadgeColor": {
+      "type": "string",
+      "default": "#ffffff"
+    },
+    "newBadgeBackgroundColor": {
+      "type": "string",
+      "default": "#00703c"
+    },
+    "showFeaturedBadge": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
+      }
+    },
+    "featuredBadgeText": {
+      "type": "string",
+      "default": ""
+    },
+    "featuredBadgePosition": {
+      "type": "string",
+      "default": "top-right"
+    },
+    "featuredBadgeColor": {
+      "type": "string",
+      "default": "#ffffff"
+    },
+    "featuredBadgeBackgroundColor": {
+      "type": "string",
+      "default": "#5b2a86"
+    },
+    "showBestSellerBadge": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
+      }
+    },
+    "bestSellerBadgeText": {
+      "type": "string",
+      "default": ""
+    },
+    "bestSellerBadgePosition": {
+      "type": "string",
+      "default": "top-right"
+    },
+    "bestSellerBadgeColor": {
+      "type": "string",
+      "default": "#ffffff"
+    },
+    "bestSellerBadgeBackgroundColor": {
+      "type": "string",
+      "default": "#a04000"
+    },
+    "showTopRatedBadge": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
+      }
+    },
+    "topRatedBadgeText": {
+      "type": "string",
+      "default": ""
+    },
+    "topRatedBadgePosition": {
+      "type": "string",
+      "default": "top-right"
+    },
+    "topRatedBadgeColor": {
+      "type": "string",
+      "default": "#ffffff"
+    },
+    "topRatedBadgeBackgroundColor": {
+      "type": "string",
+      "default": "#005a9c"
+    },
+    "showCustomBadge": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
+      }
+    },
+    "customBadgeText": {
+      "type": "string",
+      "default": ""
+    },
+    "customBadgePosition": {
+      "type": "string",
+      "default": "top-right"
+    },
+    "customBadgeColor": {
+      "type": "string",
+      "default": "#ffffff"
+    },
+    "customBadgeBackgroundColor": {
+      "type": "string",
+      "default": "#1e1e1e"
+    },
+    "newBadgeDays": {
+      "type": "object",
+      "default": {
+        "Desktop": 30,
+        "Tablet": 30,
+        "Mobile": 30
+      }
+    },
+    "bestSellerBadgeCount": {
+      "type": "object",
+      "default": {
+        "Desktop": 10,
+        "Tablet": 10,
+        "Mobile": 10
+      }
+    },
+    "topRatedBadgeMin": {
+      "type": "object",
+      "default": {
+        "Desktop": 4,
+        "Tablet": 4,
+        "Mobile": 4
+      }
+    },
+    "customBadgeCategories": {
+      "type": "array",
+      "default": []
+    },
+    "customBadgeTags": {
+      "type": "array",
+      "default": []
     },
     "presetStyle": {
       "type": "string",

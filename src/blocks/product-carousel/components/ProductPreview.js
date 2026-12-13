@@ -15,6 +15,12 @@ import {
 } from '@Utils/getProductQueryArgs';
 import { toAllDevices } from '@Carousel/inspector/deviceIndependent';
 import ProductCard from './ProductCard';
+import {
+	BADGE_POSITIONS,
+	parseBadges,
+	useBadgeData,
+	badgesFor,
+} from './productBadges';
 
 /** Most placeholder cards shown while the products load. */
 const MAX_PLACEHOLDERS = 4;
@@ -138,6 +144,14 @@ export const cardParts = ( attributes ) => ( {
 	badgeText: attributes.saleBadgeText || '',
 	showOutOfStockBadge: onAnyDevice( attributes.showOutOfStockBadge, false ),
 	outOfStockText: attributes.outOfStockBadgeText || '',
+	salePosition: BADGE_POSITIONS.includes( attributes.saleBadgePosition )
+		? attributes.saleBadgePosition
+		: 'top-left',
+	outOfStockPosition: BADGE_POSITIONS.includes(
+		attributes.outOfStockBadgePosition
+	)
+		? attributes.outOfStockBadgePosition
+		: 'top-left',
 } );
 
 /**
@@ -152,6 +166,8 @@ export const cardParts = ( attributes ) => ( {
  */
 const ProductPreview = ( { attributes, setAttributes } ) => {
 	const { products, isLoading, error } = useProductQuery( attributes );
+	const badgeSettings = parseBadges( attributes );
+	const badgeData = useBadgeData( badgeSettings, products );
 	const { source, count } = parseProductQueryOptions( attributes );
 
 	let content;
@@ -231,6 +247,11 @@ const ProductPreview = ( { attributes, setAttributes } ) => {
 						key={ product.id }
 						product={ product }
 						{ ...cardParts( attributes ) }
+						badges={ badgesFor(
+							product,
+							badgeSettings,
+							badgeData
+						) }
 					/>
 				) ) }
 			</div>

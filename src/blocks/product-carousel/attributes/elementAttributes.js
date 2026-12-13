@@ -8,6 +8,30 @@ import {
 	borderAttributes,
 	boxShadowAttributes,
 } from '@Carousel/attributes/attributeSets';
+import BADGE_KEYS, { badgePrefix } from './badgeKeys';
+
+/**
+ * One more badge: per-device toggle, text, corner and colours. Its colours
+ * give the text at least 4.5:1 contrast.
+ *
+ * @param {Object} badge            Badge from badgeKeys.js.
+ * @param {string} badge.name       Badge name, such as `NewBadge`.
+ * @param {string} badge.background Default background colour.
+ * @return {Object} Attributes.
+ */
+const badgeAttributes = ( { name, background } ) => {
+	const prefix = badgePrefix( name );
+	return {
+		[ `show${ name }` ]: responsive( false ),
+		[ `${ prefix }Text` ]: { type: 'string', default: '' },
+		[ `${ prefix }Position` ]: { type: 'string', default: 'top-right' },
+		[ `${ prefix }Color` ]: { type: 'string', default: '#ffffff' },
+		[ `${ prefix }BackgroundColor` ]: {
+			type: 'string',
+			default: background,
+		},
+	};
+};
 
 /**
  * Card element attributes of the Product Carousel: which parts of the card
@@ -88,6 +112,18 @@ const elementAttributes = {
 	...typographyAttributes( 'outOfStockBadge' ),
 	outOfStockBadgeColor: { type: 'string', default: '#ffffff' },
 	outOfStockBadgeBackgroundColor: { type: 'string', default: '#1e1e1e' },
+
+	/**
+	 * More badges, off by default: New (published in the last N days),
+	 * Featured, Best seller (top N by sales), Top rated (average rating at or
+	 * above a minimum) and a custom text on chosen categories or tags.
+	 */
+	...Object.assign( {}, ...BADGE_KEYS.map( badgeAttributes ) ),
+	newBadgeDays: responsive( 30 ),
+	bestSellerBadgeCount: responsive( 10 ),
+	topRatedBadgeMin: responsive( 4 ),
+	customBadgeCategories: { type: 'array', default: [] },
+	customBadgeTags: { type: 'array', default: [] },
 };
 
 export default elementAttributes;

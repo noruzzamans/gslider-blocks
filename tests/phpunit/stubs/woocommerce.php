@@ -31,6 +31,10 @@ if ( ! defined( 'WC_VERSION' ) ) {
 	define( 'WC_VERSION', '11.3.2' );
 }
 
+if ( ! defined( 'DAY_IN_SECONDS' ) ) {
+	define( 'DAY_IN_SECONDS', 86400 );
+}
+
 /**
  * Products registered by gslider_wc_stub_add_product(), keyed by ID.
  *
@@ -175,6 +179,7 @@ if ( ! class_exists( 'WC_Product' ) ) {
 			'status'             => 'publish',
 			'catalog_visibility' => 'visible',
 			'featured'           => false,
+			'date_created'       => null,
 			'sku'                => '',
 			'regular_price'      => '',
 			'sale_price'         => '',
@@ -625,6 +630,15 @@ if ( ! class_exists( 'WC_Product' ) ) {
 			}
 
 			return apply_filters( 'woocommerce_product_get_image', $image, $this, $size, $attr, true, $image );
+		}
+
+		/**
+		 * Creation date: a timestamp in the data, a WC_DateTime-like object out.
+		 *
+		 * @return DateTime|null
+		 */
+		public function get_date_created() {
+			return null === $this->data['date_created'] ? null : new DateTime( '@' . (int) $this->data['date_created'] );
 		}
 
 		/**

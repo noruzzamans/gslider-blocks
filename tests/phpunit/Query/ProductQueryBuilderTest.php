@@ -10,6 +10,7 @@
  * 5. An empty on-sale, category, tag or hand-picked list matches no product, never every product.
  * 6. Hand-picked products keep their order, ignore the count and offset, and reject bad IDs.
  * 7. Without WooCommerce the query matches nothing.
+ * 8. The best-seller query asks for published products with sales, most sold first, as IDs, 1 to 100.
  *
  * @package GSlider\Tests\Query
  */
@@ -125,6 +126,7 @@ class ProductQueryBuilderTest {
 		$this->test_empty_lists_match_nothing();
 		$this->test_picked_products_keep_their_order();
 		$this->test_without_woocommerce_matches_nothing();
+		$this->test_best_seller_query();
 		fwrite( STDOUT, "\nAll ProductQueryBuilder tests passed.\n" );
 	}
 
@@ -350,6 +352,24 @@ class ProductQueryBuilderTest {
 		unlink( $file );
 
 		$this->assert_same( '[false,[0],false]', trim( (string) $output ), 'Without WooCommerce the query matches no product' );
+	}
+
+	/**
+	 * Test 8: the best-seller query.
+	 *
+	 * @return void
+	 */
+	public function test_best_seller_query(): void {
+		$args = ProductQueryBuilder::best_seller_query_args( 10 );
+		$this->assert_same( 'product', $args['post_type'], 'Best sellers are products' );
+		$this->assert_same( 'publish', $args['post_status'], 'Only published products count' );
+		$this->assert_same( 'ids', $args['fields'], 'Only IDs are read' );
+		$this->assert_same( 10, $args['posts_per_page'], 'The chosen number is asked' );
+		$this->assert_same( 'total_sales', $args['meta_key'], 'Products are ranked by sales' );
+		$this->assert_same( array( 'meta_value_num' => 'DESC', 'ID' => 'DESC' ), $args['orderby'], 'Most sold first, newest first on a tie' );
+		$this->assert_same( '>', $args['meta_query'][0]['compare'], 'Products without sales are left out' );
+		$this->assert_same( 1, ProductQueryBuilder::best_seller_query_args( 0 )['posts_per_page'], 'At least one product' );
+		$this->assert_same( 100, ProductQueryBuilder::best_seller_query_args( 500 )['posts_per_page'], 'At most 100 products' );
 	}
 }
 
