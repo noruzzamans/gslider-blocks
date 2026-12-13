@@ -1246,6 +1246,21 @@ if ( ! function_exists( 'gslider_wc_stub_add_term' ) ) {
 	}
 }
 
+if ( ! function_exists( 'is_protected_meta' ) ) {
+	/**
+	 * Stub for WordPress is_protected_meta(): keys that start with "_", or
+	 * that the `is_protected_meta` filter protects.
+	 *
+	 * @param string $meta_key  Meta key.
+	 * @param string $meta_type Object type.
+	 * @return bool
+	 */
+	function is_protected_meta( $meta_key, $meta_type = '' ) {
+		$protected = '' !== (string) $meta_key && '_' === ( (string) $meta_key )[0];
+		return (bool) apply_filters( 'is_protected_meta', $protected, $meta_key, $meta_type );
+	}
+}
+
 if ( ! function_exists( 'wc_format_weight' ) ) {
 	/**
 	 * Stub for wc_format_weight(): the weight with the store unit (kg).

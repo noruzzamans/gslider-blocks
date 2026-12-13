@@ -60,6 +60,7 @@ const elementAttributes = {
 	showProductBrand: responsive( false ),
 	showProductWeight: responsive( false ),
 	showProductDimensions: responsive( false ),
+	showCustomField: responsive( false ),
 
 	/**
 	 * Image: a registered size, an aspect ratio with cover or contain (and a
@@ -135,6 +136,9 @@ const elementAttributes = {
 	brandLabel: { type: 'string', default: '' },
 	weightLabel: { type: 'string', default: '' },
 	dimensionsLabel: { type: 'string', default: '' },
+	/** One public custom field (no key that starts with "_"), with an optional label */
+	customFieldKey: { type: 'string', default: '' },
+	customFieldLabel: { type: 'string', default: '' },
 	...typographyAttributes( 'productMeta' ),
 	productMetaColor: { type: 'string', default: '' },
 	productMetaLabelColor: { type: 'string', default: '' },

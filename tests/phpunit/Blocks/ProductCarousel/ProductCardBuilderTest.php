@@ -23,6 +23,7 @@
  * 18. The first gallery image is added for the hover effect: lazy, with an empty alt, hidden from screen readers; products without a gallery are unchanged.
  * 19. The chosen image size reaches WooCommerce's image, and a chosen placeholder replaces the store's only for products without an image.
  * 20. SKU, brand, weight and dimensions print with their labels in the store's units; empty values and hidden details print nothing.
+ * 21. One public custom field prints as text with an optional label; protected fields, filtered keys and non-text values never print.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
  */
@@ -160,6 +161,7 @@ class ProductCardBuilderTest {
 		$this->test_hover_image();
 		$this->test_image_size_and_placeholder();
 		$this->test_meta();
+		$this->test_custom_field();
 		fwrite( STDOUT, "\nAll ProductCardBuilder tests passed.\n" );
 	}
 
@@ -1000,6 +1002,54 @@ class ProductCardBuilderTest {
 		$this->assert_contains( '<dl class="gslider-product-carousel-meta"><div class="gslider-product-carousel-meta-item is-weight"><dt>Mass</dt> <dd>0.7 kg</dd></div></dl>', $html, 'One detail alone, with a plain custom label' );
 
 		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $empty, $all ), 'gslider-product-carousel-meta' ), 'A product without values prints no details box' );
+	}
+
+	/**
+	 * Test 21: custom field.
+	 *
+	 * @return void
+	 */
+	public function test_custom_field(): void {
+		$this->reset();
+		$product = gslider_wc_stub_add_product(
+			array(
+				'meta' => array(
+					'material'      => ' Organic <b>cotton</b> & wool ',
+					'_cost'         => '12.50',
+					'secret_note'   => 'Supplier price 9',
+					'size_chart'    => array( 'S', 'M' ),
+					'limited'       => true,
+					'warehouse_qty' => 42,
+				),
+			)
+		);
+		$on      = array( 'show_custom_field' => true );
+
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $product, array( 'custom_field_key' => 'material' ) ), 'is-custom-field' ), 'Nothing unless the line is on' );
+
+		$html = ProductCardBuilder::render_card( $product, array_merge( $on, array( 'custom_field_key' => 'material', 'custom_field_label' => 'Material:' ) ) );
+		$this->assert_contains( '<div class="gslider-product-carousel-meta-item is-custom-field"><dt>Material:</dt> <dd>Organic cotton &amp; wool</dd></div>', $html, 'The value prints as escaped plain text with its label' );
+
+		$html = ProductCardBuilder::render_card( $product, array_merge( $on, array( 'custom_field_key' => 'warehouse_qty' ) ) );
+		$this->assert_contains( '<dl class="gslider-product-carousel-meta"><div class="gslider-product-carousel-meta-item is-custom-field"><dd>42</dd></div></dl>', $html, 'A number prints; without a label there is no term' );
+
+		$this->assert_same( '', ProductCardBuilder::custom_field_value( $product, '_cost' ), 'A field that starts with an underscore never prints' );
+		$this->assert_same( '', ProductCardBuilder::custom_field_value( $product, ' _cost ' ), 'Spaces do not get around the rule' );
+		$this->assert_same( '', ProductCardBuilder::custom_field_value( $product, 'size_chart' ), 'An array never prints' );
+		$this->assert_same( '', ProductCardBuilder::custom_field_value( $product, 'limited' ), 'A true or false value never prints' );
+		$this->assert_same( '', ProductCardBuilder::custom_field_value( $product, 'missing' ), 'A missing field prints nothing' );
+		$this->assert_same( '', ProductCardBuilder::custom_field_value( $product, '' ), 'No key, no value' );
+
+		add_filter(
+			'is_protected_meta',
+			static function ( $protected, $key ) {
+				return 'secret_note' === $key ? true : $protected;
+			},
+			10,
+			2
+		);
+		$this->assert_same( '', ProductCardBuilder::custom_field_value( $product, 'secret_note' ), 'A field the is_protected_meta filter protects never prints' );
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $product, array_merge( $on, array( 'custom_field_key' => 'secret_note' ) ) ), 'gslider-product-carousel-meta' ), 'A protected field leaves no empty line' );
 	}
 }
 

@@ -31,6 +31,10 @@ const TOGGLE_ITEMS = [
 		label: __( 'Show Dimensions', 'gslider-blocks' ),
 	},
 	{
+		key: 'showCustomField',
+		label: __( 'Show Custom Field', 'gslider-blocks' ),
+	},
+	{
 		key: 'showStockLabel',
 		label: __( 'Show Stock Status', 'gslider-blocks' ),
 	},

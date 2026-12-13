@@ -348,6 +348,9 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
                 $context[ 'show_' . $key ]   = isset( $attributes[ $toggle ] ) && is_array( $attributes[ $toggle ] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes[ $toggle ] );
                 $context[ $key . '_label' ] = isset( $attributes[ $label ] ) && is_string( $attributes[ $label ] ) ? $attributes[ $label ] : '';
             }
+            $context['show_custom_field']       = isset( $attributes['showCustomField'] ) && is_array( $attributes['showCustomField'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showCustomField'] );
+            $context['custom_field_key']        = isset( $attributes['customFieldKey'] ) && is_string( $attributes['customFieldKey'] ) ? $attributes['customFieldKey'] : '';
+            $context['custom_field_label']      = isset( $attributes['customFieldLabel'] ) && is_string( $attributes['customFieldLabel'] ) ? $attributes['customFieldLabel'] : '';
             $context['show_categories']         = isset( $attributes['showCategoryLabel'] ) && is_array( $attributes['showCategoryLabel'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showCategoryLabel'] );
             $context['show_tags']               = isset( $attributes['showTagLabel'] ) && is_array( $attributes['showTagLabel'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showTagLabel'] );
             $context['category_max']            = self::desktop_number( $attributes['categoryLabelMax'] ?? null, 2 );

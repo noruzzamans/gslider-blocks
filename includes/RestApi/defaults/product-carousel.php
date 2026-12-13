@@ -660,6 +660,11 @@ return [
 		'Tablet' => false,
 		'Mobile' => false,
 	],
+	'showCustomField' => [
+		'Desktop' => false,
+		'Tablet' => false,
+		'Mobile' => false,
+	],
 	'productImageSize' => 'woocommerce_thumbnail',
 	'productImageRatio' => 'original',
 	'productImageFit' => 'cover',
@@ -1065,6 +1070,8 @@ return [
 	'brandLabel' => '',
 	'weightLabel' => '',
 	'dimensionsLabel' => '',
+	'customFieldKey' => '',
+	'customFieldLabel' => '',
 	'productMetaFontFamily' => '',
 	'productMetaFontSize' => [
 		'Desktop' => '',

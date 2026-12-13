@@ -48,6 +48,28 @@ export const MetaPanel = ( {
 				) }
 			/>
 		) ) }
+		<InputControls
+			label={ __( 'Custom Field Key', 'gslider-blocks' ) }
+			value={ attributes.customFieldKey || '' }
+			onChangeValue={ ( value ) =>
+				setAttributes( { customFieldKey: value } )
+			}
+			helpText={ __(
+				'The name of a public custom field, such as "material". Fields that start with "_" are private and never show.',
+				'gslider-blocks'
+			) }
+		/>
+		<InputControls
+			label={ __( 'Custom Field Label', 'gslider-blocks' ) }
+			value={ attributes.customFieldLabel || '' }
+			onChangeValue={ ( value ) =>
+				setAttributes( { customFieldLabel: value } )
+			}
+			helpText={ __(
+				'Optional, such as "Material:".',
+				'gslider-blocks'
+			) }
+		/>
 	</PanelBody>
 );
 

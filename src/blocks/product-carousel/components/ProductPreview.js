@@ -15,6 +15,7 @@ import {
 } from '@Utils/getProductQueryArgs';
 import { toAllDevices } from '@Carousel/inspector/deviceIndependent';
 import ProductCard from './ProductCard';
+import { useCustomField } from './useCustomField';
 import {
 	BADGE_POSITIONS,
 	parseBadges,
@@ -227,6 +228,11 @@ const ProductPreview = ( { attributes, setAttributes, currentProductId } ) => {
 	);
 	const badgeSettings = parseBadges( attributes );
 	const badgeData = useBadgeData( badgeSettings, products );
+	const customFieldValues = useCustomField(
+		attributes.customFieldKey,
+		products,
+		onAnyDevice( attributes.showCustomField, false )
+	);
 	const { source, count } = parseProductQueryOptions( attributes );
 
 	let content;
@@ -311,6 +317,15 @@ const ProductPreview = ( { attributes, setAttributes, currentProductId } ) => {
 							badgeSettings,
 							badgeData
 						) }
+						customField={
+							customFieldValues[ product.id ]
+								? {
+										label:
+											attributes.customFieldLabel || '',
+										value: customFieldValues[ product.id ],
+								  }
+								: null
+						}
 					/>
 				) ) }
 			</div>

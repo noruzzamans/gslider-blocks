@@ -292,37 +292,55 @@ const metaValue = ( product, key ) => {
  * SKU, brand, weight and dimensions, as ProductCardBuilder::render_meta()
  * prints them.
  *
- * @param {Object} props         Component properties.
- * @param {Object} props.product Store API product.
- * @param {Object} props.shown   Which details show, by key.
- * @param {Object} props.labels  Custom labels, by key.
+ * @param {Object} props             Component properties.
+ * @param {Object} props.product     Store API product.
+ * @param {Object} props.shown       Which details show, by key.
+ * @param {Object} props.labels      Custom labels, by key.
+ * @param {Object} props.customField The custom field line: `{ label, value }`, or null.
  * @return {Element|null} Details.
  */
-const ProductMeta = ( { product, shown, labels } ) => {
+const ProductMeta = ( { product, shown, labels, customField } ) => {
 	const items = META_FIELDS.filter( ( { key } ) => shown[ key ] )
 		.map( ( field ) => ( {
 			...field,
 			value: metaValue( product, field.key ),
 		} ) )
 		.filter( ( { value } ) => value );
+	if ( customField?.value ) {
+		items.push( {
+			key: 'custom-field',
+			label: '',
+			custom: customField.label,
+			value: customField.value,
+		} );
+	}
 	if ( ! items.length ) {
 		return null;
 	}
 	return (
 		<dl className="gslider-product-carousel-meta">
-			{ items.map( ( { key, label, value } ) => (
-				<div
-					key={ key }
-					className={ `gslider-product-carousel-meta-item is-${ key }` }
-				>
-					<dt>
-						{ String( labels[ key ] || '' )
-							.replace( /<[^>]*>/g, '' )
-							.trim() || label }
-					</dt>{ ' ' }
-					<dd>{ value }</dd>
-				</div>
-			) ) }
+			{ items.map( ( { key, label, value, custom } ) => {
+				const text =
+					String(
+						( key === 'custom-field' ? custom : labels[ key ] ) ||
+							''
+					)
+						.replace( /<[^>]*>/g, '' )
+						.trim() || label;
+				return (
+					<div
+						key={ key }
+						className={ `gslider-product-carousel-meta-item is-${ key }` }
+					>
+						{ text && (
+							<>
+								<dt>{ text }</dt>{ ' ' }
+							</>
+						) }
+						<dd>{ value }</dd>
+					</div>
+				);
+			} ) }
 		</dl>
 	);
 };
@@ -617,6 +635,7 @@ const AddToCartButton = ( { product, buttonText } ) => {
  * @param {boolean} props.showStock            Whether the stock text shows.
  * @param {Object}  props.metaShown            Which details show: `{ sku, brand, weight, dimensions }`.
  * @param {Object}  props.metaLabels           Custom labels of the details, by key.
+ * @param {Object}  props.customField          The custom field line, `{ label, value }`, or null.
  * @param {boolean} props.showStockBar         Whether the stock bar shows.
  * @param {string}  props.badgeContent         `text`, `percentage` or `both` on the sale badge.
  * @param {string}  props.badgeText            Custom sale badge text, or empty.
@@ -660,6 +679,7 @@ const ProductCard = ( {
 	showStock = false,
 	metaShown = {},
 	metaLabels = {},
+	customField = null,
 	showStockBar = false,
 	badgeContent = 'text',
 	badgeText = '',
@@ -853,6 +873,7 @@ const ProductCard = ( {
 						product={ product }
 						shown={ metaShown }
 						labels={ metaLabels }
+						customField={ customField }
 					/>
 					<ProductStock
 						product={ product }
