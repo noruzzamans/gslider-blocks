@@ -1,15 +1,15 @@
 === GSlider Blocks ===
 Contributors: noruzzaman
-Tags: slider, carousel, logo carousel, slideshow, gutenberg
+Tags: slider, carousel, post carousel, logo carousel, gutenberg
 Requires at least: 6.3
 Tested up to: 7.1
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://github.com/noruzzamans/gslider-blocks
 
-Logo Carousel, Image Slider & Testimonial blocks for Gutenberg. 5 transition effects, responsive design & full customization!
+Post Carousel, News Ticker, Logo Carousel, Image Slider & Testimonial blocks for Gutenberg. Responsive, accessible & fully customizable.
 
 == Description ==
 
@@ -75,6 +75,25 @@ Showcase customer testimonials, reviews, and feedback in a beautiful, interactiv
 * Per-slide Background: Individual background color, gradient, and image with overlay and opacity controls
 * Responsive Design: Fully customizable columns and spacing for Desktop, Tablet, and Mobile
 * Transitions: Slide, Fade, Coverflow, Flip, and Creative in slider mode; Slide and Coverflow in carousel mode
+
+**6. Post Carousel Block**
+Show posts, pages or any custom post type in a carousel, grid or ticker, straight from a query.
+
+* 13 presets: Classic Card, Modern Overlay, Editorial Split, Cinematic Hero, Split Hero, Minimal Typographic, Centered Spotlight, Coverflow, Overlay Grid, Newsroom Stage, Marquee Row, Responsive Grid, and Changelog Timeline
+* Query by post type, taxonomy terms, authors, custom fields, order, and offset, or hand-pick posts and show related posts
+* Card details: featured image with fallback, category badges, author, absolute or relative date, reading time, comment count, excerpt, and Read More button
+* Transitions: Slide, Fade, Coverflow, Cube, Cards, and Flip, plus vertical direction, continuous marquee, and a desktop grid that turns into a carousel on phones
+* Thumbnail strip, autoplay progress line, and play/pause button
+* Google carousel structured data (ItemList and BlogPosting JSON-LD)
+* Converts from and to the core Latest Posts block, and from the core Query Loop
+* Right-to-left, reduced-motion, keyboard, and screen reader support
+
+**7. News Ticker Block**
+Show the latest headlines on one line, like a breaking-news bar.
+
+* Step, Marquee, Vertical, and Typewriter styles, with a Slide or Fade change between headlines
+* Label, optional date, previous/next buttons, and a play/pause button
+* Uses the same post query options as the Post Carousel
 
 == Key Features ==
 
@@ -187,13 +206,31 @@ The plugin does not track usage or send any data about the site.
 
 == Changelog ==
 
-= 1.2.3 – November 10, 2026 =
+= 1.2.3 – December 13, 2026 =
+* New Block: Post Carousel shows posts, pages, or custom post types from a query or a hand-picked list, with 13 presets from Classic Card to Changelog Timeline.
+* Post Carousel: Query by post type, taxonomy terms, authors, custom fields, order, offset, and exclusions, or show related posts; a block shows at most 30 posts.
+* Post Carousel: Featured image with fallback, category badges, author, absolute or relative date, reading time, comment count, excerpt, Read More button, and an optional link on the whole card.
+* Post Carousel: Slide, Fade, Coverflow, Cube, Cards, and Flip transitions, vertical direction, marquee mode, thumbnail strip, autoplay progress line, and a play/pause button.
+* Post Carousel: Responsive Grid mode shows a grid on desktop and a carousel on phones; long carousels get short pagination rows.
+* Post Carousel: Google carousel structured data (ItemList and BlogPosting JSON-LD), right-to-left layout, reduced-motion support, and one link per card for keyboard and screen reader users.
+* Post Carousel: Converts from and to the core Latest Posts block, and from the core Query Loop.
+* New Block: News Ticker shows the latest headlines on one line in Step, Marquee, Vertical, or Typewriter style, with a label, optional date, previous/next buttons, and a play/pause button.
+* Base Slider: Added URL hash navigation so each slide can have its own link.
+* Image Slider: Added YouTube and Vimeo video slides that load the video only after a click.
+* Flexi Content: Added a centered slides option.
+* Testimonial: Added a review date, vertical orientation, and transforms from the core Quote and Pullquote blocks.
+* Testimonial: The star rating now has a text alternative for screen readers, and empty text fields show on the editor canvas.
+* Testimonial & Flexi Content: Added Left/Right alignment for vertical slider pagination.
+* Logo Carousel: Each logo keeps its link and tooltip when the gallery is edited.
+* Editor: Fixed new slides going out of order with Infinite Loop on, slide edits falling out of sync with the settings panel and undo, an editor crash while loading Google Fonts, and saved block IDs being replaced.
+* Styling: Fixed a fallback value that dropped the next CSS declaration, and captions showing on devices where they are turned off.
+* Security: SVG uploads now keep only known elements and attributes and drop external references and unsafe DOCTYPE content; administrators can check SVG files uploaded before this release.
+* Security: The REST API checks status and read access before expanding synced patterns, limits custom field queries to users who can edit posts, and sanitizes block attributes like slides.
 * Privacy: Removed the Appsero usage-tracking client and its opt-in notice. The plugin no longer sends any usage data, and the weekly tracking event and stored opt-in options are cleared on the next admin visit.
-* Testimonial & Flexi Content: Added Left/Right alignment switcher for vertical slider pagination with responsive offset positioning (upgrades Flexi vertical outside pagination to side placement matching Testimonial).
 * Blocks Manager: Fixed concurrent toggles losing each other's changes. Updates now run behind a database lock (where the database supports it) and re-read the stored value first.
-* Blocks Manager: Toggle errors now show the real failure reason for each block.
-* Blocks Manager: A failed dashboard load now shows an error with a retry button instead of showing every block as enabled.
-* Props: @faisalahammad, @noruzzaman.
+* Blocks Manager: Toggle errors now show the real failure reason for each block, and a failed dashboard load shows an error with a retry button instead of showing every block as enabled.
+* Blocks Manager: Third-party blocks that only load JavaScript stay visible when GSlider blocks are disabled.
+* Props: @faisalahammad, @harryhawwy69, @rue-eru, @noruzzaman.
 
 = 1.2.2 – November 9, 2026 =
 * Flexi Content: Added continuous smooth marquee ticker mode with per-device toggle, configurable scroll speed, pause-on-hover behavior, and reduced-motion support.
