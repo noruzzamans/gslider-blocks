@@ -1,17 +1,14 @@
-import POST_CAROUSEL_PRESETS from '../preset';
-
 /**
  * Build the attribute updates that apply a preset: its values plus the
  * `*CssStyle` strings derived from its spacing boxes.
  *
  * @param {string} presetSlug Preset to apply.
  * @param {Object} attributes Current block attributes (source of the units).
+ * @param {Array}  presets    The block's presets: `{ value, styles }` objects.
  * @return {Object|null} Attribute updates, or null for an unknown preset.
  */
-const buildPresetUpdates = ( presetSlug, attributes ) => {
-	const preset = POST_CAROUSEL_PRESETS.find(
-		( p ) => p.value === presetSlug
-	);
+const buildPresetUpdates = ( presetSlug, attributes, presets ) => {
+	const preset = presets.find( ( p ) => p.value === presetSlug );
 	if ( ! preset ) {
 		return null;
 	}

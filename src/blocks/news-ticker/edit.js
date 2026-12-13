@@ -19,8 +19,8 @@ import { decodeHtmlEntities, getSiteFormattedDate } from '@Utils/postHelpers';
 import LoadGoogleFont from '@Utils/loadGoogleFont';
 import { useDeviceType } from '@Utils/displayType';
 import SwitchToBlockSettings from '@Utils/switchToBlockSettings';
-import EmptyPostsState from '../post-carousel/components/EmptyPostsState';
-import useDerivedAttributes from '../post-carousel/inspector/useDerivedAttributes';
+import EmptyPostsState from './components/EmptyPostsState';
+import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
 import Inspector from './inspector';
 import generateNewsTickerStyle from './styling';
 import buildTickerSettings, {

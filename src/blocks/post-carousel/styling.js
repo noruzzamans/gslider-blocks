@@ -20,7 +20,8 @@ import {
 import {
 	buildNavigationStyles,
 	buildPaginationStyles,
-} from './styling/buildNavPaginationStyles';
+} from '@Carousel/styling/buildNavPaginationStyles';
+import { WRAPPER_CLASS } from './classNames';
 import {
 	buildExcerptStyles,
 	buildTitleStyles,
@@ -47,8 +48,8 @@ const buildResponsiveBreakpoint = ( attributes, device, maxWidth ) => `
         ${ buildGlobalResponsive( attributes, device ) }
         ${ buildCardResponsive( attributes, device ) }
         ${ buildContentWrapperStyles( attributes, device ) }
-        ${ buildNavigationStyles( attributes, device ) }
-        ${ buildPaginationStyles( attributes, device ) }
+        ${ buildNavigationStyles( attributes, device, WRAPPER_CLASS ) }
+        ${ buildPaginationStyles( attributes, device, WRAPPER_CLASS ) }
         ${ buildTitleStyles( attributes, device ) }
         ${ buildExcerptStyles( attributes, device ) }
         ${ buildBadgeOverlayResponsive( attributes, device ) }
@@ -85,8 +86,8 @@ const generatePostCarouselStyle = ( attributes ) => {
         ${ buildGlobalDesktop( attributes ) }
         ${ buildCardDesktop( attributes ) }
         ${ buildContentWrapperStyles( attributes, 'Desktop' ) }
-        ${ buildNavigationStyles( attributes, 'Desktop' ) }
-        ${ buildPaginationStyles( attributes, 'Desktop' ) }
+        ${ buildNavigationStyles( attributes, 'Desktop', WRAPPER_CLASS ) }
+        ${ buildPaginationStyles( attributes, 'Desktop', WRAPPER_CLASS ) }
         ${ buildTitleStyles( attributes, 'Desktop' ) }
         ${ buildExcerptStyles( attributes, 'Desktop' ) }
         ${ buildImageWrapperDesktop( attributes ) }

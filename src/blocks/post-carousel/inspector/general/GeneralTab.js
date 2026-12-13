@@ -7,12 +7,12 @@ import ShowHidePanel from './ShowHidePanel';
 import LayoutContentPanel from './LayoutContentPanel';
 import ContentOrderPanel from './ContentOrderPanel';
 import MetaSettingsPanel from './MetaSettingsPanel';
-import CarouselSettingsPanel from './CarouselSettingsPanel';
+import CarouselSettingsPanel from '@Carousel/inspector/CarouselSettingsPanel';
 import ReadMoreSettingsPanel from './ReadMoreSettingsPanel';
-import NavigationSettingsPanel from './NavigationSettingsPanel';
-import PaginationSettingsPanel from './PaginationSettingsPanel';
+import NavigationSettingsPanel from '@Carousel/inspector/NavigationSettingsPanel';
+import PaginationSettingsPanel from '@Carousel/inspector/PaginationSettingsPanel';
 import PerformanceSeoPanel from './PerformanceSeoPanel';
-import { syncAllDevices } from '../deviceIndependent';
+import { syncAllDevices } from '@Carousel/inspector/deviceIndependent';
 
 const DEVICE_INDEPENDENT_QUERY_KEYS = [ 'postsPerPage', 'offset' ];
 

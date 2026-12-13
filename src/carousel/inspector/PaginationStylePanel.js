@@ -11,7 +11,7 @@ import {
 	BoundColorSwitcherControl,
 	BoundBorderGroup,
 	BoundSpacingControl,
-} from '../sharedControls';
+} from './sharedControls';
 
 const DOTS_SIZE_FALLBACKS = {
 	px: '8',

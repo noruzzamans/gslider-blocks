@@ -1,5 +1,6 @@
 /**
- * Navigation Arrows and Pagination CSS builders for the Post Carousel block.
+ * Navigation arrows and pagination CSS builders shared by the carousel blocks.
+ * Each builder takes the class of the block wrapper.
  */
 
 import {
@@ -10,6 +11,9 @@ import {
 import { resolveCarouselDirection } from '@Carousel/carouselEffect';
 
 const DEVICES = [ 'Desktop', 'Tablet', 'Mobile' ];
+
+/** Wrapper class the builders use when a block passes none. */
+export const DEFAULT_WRAPPER_CLASS = 'gslider-post-carousel-wrapper';
 
 /**
  * Exact viewport range of each device, so a rule emitted for one device
@@ -53,11 +57,12 @@ const scopeToDevice = ( device, rule ) => `
 /**
  * Resolve outside-navigation padding rule for the block wrapper on one device.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     Target device breakpoint.
+ * @param {Object} attributes   Block attributes.
+ * @param {string} device       Target device breakpoint.
+ * @param {string} wrapperClass Class of the block wrapper.
  * @return {string} CSS rule string.
  */
-const buildOutsideWrapperPaddingRule = ( attributes, device ) => {
+const buildOutsideWrapperPaddingRule = ( attributes, device, wrapperClass ) => {
 	const {
 		blockId,
 		navigationArrowPosition,
@@ -89,7 +94,7 @@ const buildOutsideWrapperPaddingRule = ( attributes, device ) => {
 	}
 
 	return `
-        .${ blockId }.gslider-post-carousel-wrapper.outside {
+        .${ blockId }.${ wrapperClass }.outside {
             ${ paddingRule }
         }
 	`;
@@ -98,17 +103,22 @@ const buildOutsideWrapperPaddingRule = ( attributes, device ) => {
 /**
  * Reserve room for outside arrows only on the devices that render them.
  *
- * @param {Object} attributes Block attributes.
+ * @param {Object} attributes   Block attributes.
+ * @param {string} wrapperClass Class of the block wrapper.
  * @return {string} Device-scoped CSS blocks.
  */
-const buildOutsideWrapperPadding = ( attributes ) =>
+const buildOutsideWrapperPadding = ( attributes, wrapperClass ) =>
 	DEVICES.filter( ( device ) =>
 		rendersControl( attributes, attributes.showNavigation, device )
 	)
 		.map( ( device ) =>
 			scopeToDevice(
 				device,
-				buildOutsideWrapperPaddingRule( attributes, device )
+				buildOutsideWrapperPaddingRule(
+					attributes,
+					device,
+					wrapperClass
+				)
 			)
 		)
 		.join( '' );
@@ -170,11 +180,16 @@ const buildNavigationOffsets = ( attributes, device ) => {
 /**
  * Build Navigation CSS rules for Desktop or Tablet/Mobile breakpoints.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     Target device breakpoint.
+ * @param {Object} attributes   Block attributes.
+ * @param {string} device       Target device breakpoint.
+ * @param {string} wrapperClass Class of the block wrapper.
  * @return {string} CSS string.
  */
-export const buildNavigationStyles = ( attributes, device ) => {
+export const buildNavigationStyles = (
+	attributes,
+	device,
+	wrapperClass = DEFAULT_WRAPPER_CLASS
+) => {
 	const {
 		blockId,
 		navigationArrowPositionType,
@@ -274,7 +289,7 @@ export const buildNavigationStyles = ( attributes, device ) => {
 	);
 
 	return `
-        ${ buildOutsideWrapperPadding( attributes ) }
+        ${ buildOutsideWrapperPadding( attributes, wrapperClass ) }
 
         ${ wrapperSelector } {
             z-index: 100 !important;
@@ -436,11 +451,16 @@ const buildPaginationPositionRule = ( attributes, device ) => {
 /**
  * Build Pagination CSS rules for Desktop or Tablet/Mobile breakpoints.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     Target device breakpoint.
+ * @param {Object} attributes   Block attributes.
+ * @param {string} device       Target device breakpoint.
+ * @param {string} wrapperClass Class of the block wrapper.
  * @return {string} CSS string.
  */
-export const buildPaginationStyles = ( attributes, device ) => {
+export const buildPaginationStyles = (
+	attributes,
+	device,
+	wrapperClass = DEFAULT_WRAPPER_CLASS
+) => {
 	const {
 		blockId,
 		paginationPositionType,
@@ -483,11 +503,11 @@ export const buildPaginationStyles = ( attributes, device ) => {
 		: '30px';
 
 	const outsideBulletsRule = `
-        .${ blockId }.gslider-post-carousel-wrapper .swiper-horizontal>.swiper-pagination-bullets,
-        .${ blockId }.gslider-post-carousel-wrapper .swiper-pagination-bullets.swiper-pagination-horizontal,
-        .${ blockId }.gslider-post-carousel-wrapper.is-direction-vertical .swiper-pagination-bullets.swiper-pagination-vertical,
-        .${ blockId }.gslider-post-carousel-wrapper .swiper-pagination-custom,
-        .${ blockId }.gslider-post-carousel-wrapper .swiper-pagination-fraction {
+        .${ blockId }.${ wrapperClass } .swiper-horizontal>.swiper-pagination-bullets,
+        .${ blockId }.${ wrapperClass } .swiper-pagination-bullets.swiper-pagination-horizontal,
+        .${ blockId }.${ wrapperClass }.is-direction-vertical .swiper-pagination-bullets.swiper-pagination-vertical,
+        .${ blockId }.${ wrapperClass } .swiper-pagination-custom,
+        .${ blockId }.${ wrapperClass } .swiper-pagination-fraction {
             bottom: -${ outsideOffset } !important;
         }
 	`;
@@ -506,7 +526,7 @@ export const buildPaginationStyles = ( attributes, device ) => {
 					.map( ( target ) =>
 						scopeToDevice(
 							target,
-							`.${ blockId }.gslider-post-carousel-wrapper.has-pagination {
+							`.${ blockId }.${ wrapperClass }.has-pagination {
                                 margin-bottom: ${
 									paginationOutsideOffset[ target ]
 										? `${ paginationOutsideOffset[ target ] }${ paginationOutsideOffsetUnits[ target ] }`

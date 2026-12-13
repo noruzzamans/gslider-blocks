@@ -6,7 +6,7 @@ import {
 	buildBackgroundStyles,
 	buildBadgeOverlayPositionStyles,
 	buildPostCardBackgroundStyles,
-} from './styleHelpers';
+} from '@Carousel/styling/styleHelpers';
 
 /**
  * Check whether the active layout renders the featured image as a full-bleed

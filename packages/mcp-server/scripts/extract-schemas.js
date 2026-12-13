@@ -273,7 +273,57 @@ function collectInspectorFiles( slug ) {
 		};
 		walk( inspectorDir );
 	}
-	return files;
+	return [ ...files, ...collectSharedInspectorFiles( files ) ];
+}
+
+/**
+ * Shared carousel modules (`src/carousel/`) that a block's inspector files
+ * import, directly or through other shared modules, so the options of a
+ * shared panel count for every block that shows it.
+ *
+ * @param {Array<{rel: string, abs: string}>} blockFiles The block's own inspector files.
+ * @return {Array<{rel: string, abs: string}>} Shared files, sorted by path.
+ */
+function collectSharedInspectorFiles( blockFiles ) {
+	const sharedDir = aliases[ '@Carousel' ];
+	const resolveShared = ( specifier, fromFile ) => {
+		let target;
+		if ( specifier.startsWith( '@Carousel/' ) ) {
+			target = path.join( sharedDir, specifier.slice( 10 ) );
+		} else if ( specifier.startsWith( '.' ) ) {
+			target = path.resolve( path.dirname( fromFile ), specifier );
+		} else {
+			return null;
+		}
+		if ( ! target.endsWith( '.js' ) ) {
+			target += '.js';
+		}
+		return target.startsWith( sharedDir + path.sep ) &&
+			fs.existsSync( target )
+			? target
+			: null;
+	};
+
+	const found = new Set();
+	const queue = blockFiles.map( ( file ) => file.abs );
+	while ( queue.length ) {
+		const file = queue.shift();
+		const source = fs.readFileSync( file, 'utf8' );
+		for ( const [ , specifier ] of source.matchAll(
+			/\bfrom\s+['"]([^'"]+)['"]/g
+		) ) {
+			const target = resolveShared( specifier, file );
+			if ( target && ! found.has( target ) ) {
+				found.add( target );
+				queue.push( target );
+			}
+		}
+	}
+
+	return [ ...found ].sort().map( ( abs ) => ( {
+		rel: path.relative( rootDir, abs ),
+		abs,
+	} ) );
 }
 
 function resolveOptions( expression, constants, localOptions = {} ) {
@@ -297,7 +347,8 @@ function resolveOptions( expression, constants, localOptions = {} ) {
 }
 
 /**
- * Reads every `options={...}` control in the block's inspector.js (and split inspector/ modules)
+ * Reads every `options={...}` control in the block's inspector.js (and split inspector/ modules,
+ * and the shared carousel modules they import)
  * and maps the attribute it writes through setAttributes to the option values it offers.
  *
  * @param {string} slug      - Block directory slug.

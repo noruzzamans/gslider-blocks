@@ -165,7 +165,7 @@ var queryAttributes = {
   }
 };
 
-// ../../src/blocks/post-carousel/attributes/globalAttributes.js
+// ../../src/carousel/attributes/globalAttributes.js
 var globalAttributes = {
   /** Start Global Margin */
   globalMarginUnits: {
@@ -647,7 +647,7 @@ function save() {
   return null;
 }
 
-// ../../src/blocks/post-carousel/styling/styleHelpers.js
+// ../../src/carousel/styling/styleHelpers.js
 var styleObjectToString = (styleObj) => Object.entries(styleObj).map(([key, value]) => `${key}: ${value};`).join(" ");
 var buildBackgroundStyles = (attributes2, prefix, state = "Normal", { device = "Desktop", withImage = false } = {}) => {
   const bgType = attributes2[`${prefix}${state}BackgroundType`];

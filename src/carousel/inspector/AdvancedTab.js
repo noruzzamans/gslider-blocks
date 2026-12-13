@@ -9,7 +9,7 @@ import {
 	BoundBackgroundControl,
 	BoundBorderGroup,
 	BoundBoxShadowControl,
-} from '../sharedControls';
+} from './sharedControls';
 
 /**
  * Renders the Advanced inspector tab for wrapper layout, background, border, and box shadow.

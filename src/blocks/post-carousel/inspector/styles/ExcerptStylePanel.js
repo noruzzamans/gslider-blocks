@@ -13,8 +13,8 @@ import {
 	BoundTypographyControl,
 	BoundColorSwitcherControl,
 	BoundSpacingControl,
-} from '../sharedControls';
-import { syncAllDevices } from '../deviceIndependent';
+} from '@Carousel/inspector/sharedControls';
+import { syncAllDevices } from '@Carousel/inspector/deviceIndependent';
 
 const EXCERPT_SOURCE_OPTIONS = [
 	{ label: __( 'Auto Fallback', 'gslider-blocks' ), value: 'auto' },

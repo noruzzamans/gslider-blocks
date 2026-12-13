@@ -10,9 +10,9 @@ import ColorControl from '@Components/color-control';
 import InputControls from '@Components/input-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import { POST_CAROUSEL_PRESETS } from '../../preset';
-import buildPresetUpdates from '../buildPresetUpdates';
+import buildPresetUpdates from '@Carousel/inspector/buildPresetUpdates';
 import { gridPostCountUpdates } from '../../gridPages';
-import useDerivedAttributes from '../useDerivedAttributes';
+import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
 
 const LAYOUT_MODE_OPTIONS = [
 	{ label: __( 'Classic', 'gslider-blocks' ), value: 'classic' },
@@ -426,7 +426,11 @@ const LayoutModePanel = ( {
 			PHOTO_SURFACE_LAYOUTS.includes( postLayoutMode );
 		return (
 			( changesSurface &&
-				buildPresetUpdates( LAYOUT_PRESETS[ value ], attributes ) ) ||
+				buildPresetUpdates(
+					LAYOUT_PRESETS[ value ],
+					attributes,
+					POST_CAROUSEL_PRESETS
+				) ) ||
 			{}
 		);
 	};

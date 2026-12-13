@@ -22,6 +22,7 @@ import NewsroomQueue from './components/NewsroomQueue';
 import SkeletonLoader from './components/SkeletonLoader';
 import EmptyPostsState from './components/EmptyPostsState';
 import POST_CAROUSEL_PRESETS from './preset';
+import { WRAPPER_CLASS, PAGINATION_CLASS } from './classNames';
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import generatePostCarouselStyle from './styling';
 import { normalizeContentOrder } from './content-order';
@@ -45,9 +46,9 @@ import {
 	getArrowOffset,
 	watchArrowOffset,
 } from '@Carousel/arrowPosition';
-import { toAllDevices } from './inspector/deviceIndependent';
-import buildPresetUpdates from './inspector/buildPresetUpdates';
-import useDerivedAttributes from './inspector/useDerivedAttributes';
+import { toAllDevices } from '@Carousel/inspector/deviceIndependent';
+import buildPresetUpdates from '@Carousel/inspector/buildPresetUpdates';
+import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
 import usePostQuery from '@Utils/hooks/usePostQuery';
 import {
 	getFeaturedImageUrl,
@@ -346,7 +347,8 @@ export default function Edit( {
 		}
 		const updates = buildPresetUpdates(
 			presetStyle || 'classic-card',
-			attributes
+			attributes,
+			POST_CAROUSEL_PRESETS
 		);
 		if ( ! updates ) {
 			return;
@@ -437,7 +439,7 @@ export default function Edit( {
 
 	/** Block props for container */
 	const blockProps = useBlockProps( {
-		className: `gslider-post-carousel-wrapper ${ blockId } is-layout-${ activeLayoutMode } is-preset-${ activePresetStyle } is-mode-${ activeCarouselMode }${
+		className: `${ WRAPPER_CLASS } ${ blockId } is-layout-${ activeLayoutMode } is-preset-${ activePresetStyle } is-mode-${ activeCarouselMode }${
 			isMobileOnlyDesktop ? ' editor-device-desktop' : ''
 		}${ canShowAutoplayProgress ? ' has-autoplay-progress' : '' }${
 			showsPlayPause && isHeld ? ' is-paused' : ''
@@ -1134,7 +1136,11 @@ export default function Edit( {
 	);
 
 	const handleSelectPreset = ( presetSlug ) => {
-		const updates = buildPresetUpdates( presetSlug, attributes );
+		const updates = buildPresetUpdates(
+			presetSlug,
+			attributes,
+			POST_CAROUSEL_PRESETS
+		);
 		if ( updates ) {
 			setAttributes( {
 				...updates,
@@ -2511,7 +2517,7 @@ export default function Edit( {
 						{ /* Pagination inside swiper container */ }
 						{ canShowPagination && (
 							<div
-								className="swiper-pagination swiper-pagination-post-carousel"
+								className={ `swiper-pagination ${ PAGINATION_CLASS }` }
 								ref={ paginationInsideRef }
 							></div>
 						) }
@@ -2640,7 +2646,7 @@ export default function Edit( {
 				{ /* Pagination outside swiper container */ }
 				{ canShowPagination && (
 					<div
-						className="swiper-pagination swiper-pagination-post-carousel"
+						className={ `swiper-pagination ${ PAGINATION_CLASS }` }
 						ref={ paginationOutsideRef }
 						aria-label={ __(
 							'Carousel pagination',

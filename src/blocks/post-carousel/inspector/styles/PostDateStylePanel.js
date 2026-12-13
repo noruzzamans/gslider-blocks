@@ -7,7 +7,7 @@ import {
 	BoundTypographyControl,
 	BoundColorSwitcherControl,
 	BoundSpacingControl,
-} from '../sharedControls';
+} from '@Carousel/inspector/sharedControls';
 
 /**
  * Style inspector panel for post publish date visibility, typography, colors, and spacing.

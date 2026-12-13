@@ -2,7 +2,7 @@
  * Global wrapper and content-wrapper CSS builders for the Post Carousel block.
  */
 
-import { buildBackgroundStyles } from './styleHelpers';
+import { buildBackgroundStyles } from '@Carousel/styling/styleHelpers';
 import { resolveCarouselDirection } from '@Carousel/carouselEffect';
 
 /**

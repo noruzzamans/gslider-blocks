@@ -7,7 +7,7 @@ import {
 	BoundTypographyControl,
 	BoundColorSwitcherControl,
 	BoundSpacingControl,
-} from '../sharedControls';
+} from '@Carousel/inspector/sharedControls';
 
 /**
  * Style inspector panel for post author name visibility, typography, colors, and spacing.

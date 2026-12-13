@@ -10,6 +10,18 @@
 @use "styles/card-newsroom";
 @use "styles/card-timeline";
 @use "styles/card-grid";
-@use "styles/play-pause";
-@use "styles/thumb-strip";
-@use "styles/vertical";
+@use "styles/vertical-cards";
+@use "../../carousel/styles/play-pause";
+@use "../../carousel/styles/thumb-strip";
+@use "../../carousel/styles/vertical";
+
+/* Shared carousel parts, for this block's wrapper. */
+$wrapper: ".gslider-post-carousel-wrapper";
+
+@include play-pause.styles($wrapper);
+@include thumb-strip.styles($wrapper);
+
+@include vertical.styles($wrapper) {
+
+	@include vertical-cards.rules;
+}

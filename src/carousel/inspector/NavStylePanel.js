@@ -8,7 +8,7 @@ import {
 	BoundBackgroundControl,
 	BoundBorderGroup,
 	BoundBoxShadowControl,
-} from '../sharedControls';
+} from './sharedControls';
 
 const SIZE_FALLBACKS = {
 	px: '16',

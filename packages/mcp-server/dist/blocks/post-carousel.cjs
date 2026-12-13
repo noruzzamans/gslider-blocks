@@ -639,7 +639,7 @@ var layoutAttributes = {
 };
 var layoutAttributes_default = layoutAttributes;
 
-// ../../src/blocks/post-carousel/attributes/carouselAttributes.js
+// ../../src/carousel/attributes/carouselAttributes.js
 var carouselAttributes = {
   /** Start Carousel Settings */
   carouselPerColumn: {
@@ -5477,7 +5477,7 @@ var elementAttributes = {
 };
 var elementAttributes_default = elementAttributes;
 
-// ../../src/blocks/post-carousel/attributes/globalAttributes.js
+// ../../src/carousel/attributes/globalAttributes.js
 var globalAttributes = {
   /** Start Global Margin */
   globalMarginUnits: {
@@ -5894,7 +5894,7 @@ function save() {
   return null;
 }
 
-// ../../src/blocks/post-carousel/styling/styleHelpers.js
+// ../../src/carousel/styling/styleHelpers.js
 var styleObjectToString = (styleObj) => Object.entries(styleObj).map(([key, value]) => `${key}: ${value};`).join(" ");
 var buildBackgroundStyles = (attributes2, prefix, state = "Normal", { device = "Desktop", withImage = false } = {}) => {
   const bgType = attributes2[`${prefix}${state}BackgroundType`];
@@ -6813,8 +6813,9 @@ var buildImageTagResponsive = (attributes2, device) => {
 	`;
 };
 
-// ../../src/blocks/post-carousel/styling/buildNavPaginationStyles.js
+// ../../src/carousel/styling/buildNavPaginationStyles.js
 var DEVICES = ["Desktop", "Tablet", "Mobile"];
+var DEFAULT_WRAPPER_CLASS = "gslider-post-carousel-wrapper";
 var DEVICE_MEDIA = {
   Desktop: "(min-width: 1025px)",
   Tablet: "(min-width: 768px) and (max-width: 1024px)",
@@ -6826,7 +6827,7 @@ var scopeToDevice = (device, rule) => `
         ${rule}
     }
 `;
-var buildOutsideWrapperPaddingRule = (attributes2, device) => {
+var buildOutsideWrapperPaddingRule = (attributes2, device, wrapperClass) => {
   const {
     blockId,
     navigationArrowPosition,
@@ -6843,17 +6844,21 @@ var buildOutsideWrapperPaddingRule = (attributes2, device) => {
     paddingRule = resolveCarouselDirection(attributes2) === "vertical" ? `padding: ${offsetVal} 0;` : `padding: 0 ${offsetVal};`;
   }
   return `
-        .${blockId}.gslider-post-carousel-wrapper.outside {
+        .${blockId}.${wrapperClass}.outside {
             ${paddingRule}
         }
 	`;
 };
-var buildOutsideWrapperPadding = (attributes2) => DEVICES.filter(
+var buildOutsideWrapperPadding = (attributes2, wrapperClass) => DEVICES.filter(
   (device) => rendersControl(attributes2, attributes2.showNavigation, device)
 ).map(
   (device) => scopeToDevice(
     device,
-    buildOutsideWrapperPaddingRule(attributes2, device)
+    buildOutsideWrapperPaddingRule(
+      attributes2,
+      device,
+      wrapperClass
+    )
   )
 ).join("");
 var buildNavigationOffsets = (attributes2, device) => {
@@ -6890,7 +6895,7 @@ var buildNavigationOffsets = (attributes2, device) => {
       return "";
   }
 };
-var buildNavigationStyles = (attributes2, device) => {
+var buildNavigationStyles = (attributes2, device, wrapperClass = DEFAULT_WRAPPER_CLASS) => {
   const {
     blockId,
     navigationArrowPositionType,
@@ -6968,7 +6973,7 @@ var buildNavigationStyles = (attributes2, device) => {
     "Hover"
   );
   return `
-        ${buildOutsideWrapperPadding(attributes2)}
+        ${buildOutsideWrapperPadding(attributes2, wrapperClass)}
 
         ${wrapperSelector} {
             z-index: 100 !important;
@@ -7080,7 +7085,7 @@ var buildPaginationPositionRule = (attributes2, device) => {
   }
   return paginationDotsPosition[device] ? `bottom: ${paginationDotsPosition[device]}${paginationDotsPositionUnits[device]} !important;` : "";
 };
-var buildPaginationStyles = (attributes2, device) => {
+var buildPaginationStyles = (attributes2, device, wrapperClass = DEFAULT_WRAPPER_CLASS) => {
   const {
     blockId,
     paginationPositionType,
@@ -7115,11 +7120,11 @@ var buildPaginationStyles = (attributes2, device) => {
   const activeBorderRadius = attributes2[`paginationActiveDots${device}BorderRadiusCssStyle`];
   const outsideOffset = paginationOutsideOffset[device] ? `${paginationOutsideOffset[device]}${paginationOutsideOffsetUnits[device]}` : "30px";
   const outsideBulletsRule = `
-        .${blockId}.gslider-post-carousel-wrapper .swiper-horizontal>.swiper-pagination-bullets,
-        .${blockId}.gslider-post-carousel-wrapper .swiper-pagination-bullets.swiper-pagination-horizontal,
-        .${blockId}.gslider-post-carousel-wrapper.is-direction-vertical .swiper-pagination-bullets.swiper-pagination-vertical,
-        .${blockId}.gslider-post-carousel-wrapper .swiper-pagination-custom,
-        .${blockId}.gslider-post-carousel-wrapper .swiper-pagination-fraction {
+        .${blockId}.${wrapperClass} .swiper-horizontal>.swiper-pagination-bullets,
+        .${blockId}.${wrapperClass} .swiper-pagination-bullets.swiper-pagination-horizontal,
+        .${blockId}.${wrapperClass}.is-direction-vertical .swiper-pagination-bullets.swiper-pagination-vertical,
+        .${blockId}.${wrapperClass} .swiper-pagination-custom,
+        .${blockId}.${wrapperClass} .swiper-pagination-fraction {
             bottom: -${outsideOffset} !important;
         }
 	`;
@@ -7132,7 +7137,7 @@ var buildPaginationStyles = (attributes2, device) => {
   ).map(
     (target) => scopeToDevice(
       target,
-      `.${blockId}.gslider-post-carousel-wrapper.has-pagination {
+      `.${blockId}.${wrapperClass}.has-pagination {
                                 margin-bottom: ${paginationOutsideOffset[target] ? `${paginationOutsideOffset[target]}${paginationOutsideOffsetUnits[target]}` : "30px"};
                             }`
     )
@@ -7227,6 +7232,9 @@ var buildPaginationStyles = (attributes2, device) => {
         ${hasPaginationRule}
 	`;
 };
+
+// ../../src/blocks/post-carousel/classNames.js
+var WRAPPER_CLASS = "gslider-post-carousel-wrapper";
 
 // ../../src/blocks/post-carousel/styling/buildTypographyStyles.js
 var getDividerMarginRight = (align) => {
@@ -7864,8 +7872,8 @@ var buildResponsiveBreakpoint = (attributes2, device, maxWidth) => `
         ${buildGlobalResponsive(attributes2, device)}
         ${buildCardResponsive(attributes2, device)}
         ${buildContentWrapperStyles(attributes2, device)}
-        ${buildNavigationStyles(attributes2, device)}
-        ${buildPaginationStyles(attributes2, device)}
+        ${buildNavigationStyles(attributes2, device, WRAPPER_CLASS)}
+        ${buildPaginationStyles(attributes2, device, WRAPPER_CLASS)}
         ${buildTitleStyles(attributes2, device)}
         ${buildExcerptStyles(attributes2, device)}
         ${buildBadgeOverlayResponsive(attributes2, device)}
@@ -7895,8 +7903,8 @@ var generatePostCarouselStyle = (attributes2) => {
         ${buildGlobalDesktop(attributes2)}
         ${buildCardDesktop(attributes2)}
         ${buildContentWrapperStyles(attributes2, "Desktop")}
-        ${buildNavigationStyles(attributes2, "Desktop")}
-        ${buildPaginationStyles(attributes2, "Desktop")}
+        ${buildNavigationStyles(attributes2, "Desktop", WRAPPER_CLASS)}
+        ${buildPaginationStyles(attributes2, "Desktop", WRAPPER_CLASS)}
         ${buildTitleStyles(attributes2, "Desktop")}
         ${buildExcerptStyles(attributes2, "Desktop")}
         ${buildImageWrapperDesktop(attributes2)}

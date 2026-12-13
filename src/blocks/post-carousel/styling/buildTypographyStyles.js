@@ -6,7 +6,7 @@ import {
 	buildTitleColorStyles,
 	buildTypographyCss,
 	toTextAlign,
-} from './styleHelpers';
+} from '@Carousel/styling/styleHelpers';
 
 /**
  * Resolve the inline-end margin of the Post Title divider from alignment.

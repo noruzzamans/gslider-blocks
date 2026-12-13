@@ -18,9 +18,9 @@ The Post Carousel shows posts (or any public post type) in a Swiper slider. The 
 | `index.js` | `registerBlockType` with `attributes`, `edit`, `save`, `icon`, `transforms`, `deprecated` |
 | `attributes.js` | Merges `layoutAttributes`, `carouselAttributes`, `elementAttributes`, `globalAttributes`, the shared `queryAttributes` and `animationAttributes` |
 | `attributes/layoutAttributes.js` | Layout mode, preset, hero/newsroom/horizontal/overlay/timeline/spotlight settings |
-| `attributes/carouselAttributes.js` | Swiper settings, carousel mode, marquee, autoplay progress, navigation and pagination styling |
+| `src/carousel/attributes/carouselAttributes.js` (shared) | Swiper settings, carousel mode, marquee, autoplay progress, navigation and pagination styling |
 | `attributes/elementAttributes.js` | Card, image, title, excerpt, taxonomy, author, date, read-more styling (the largest of the four) |
-| `attributes/globalAttributes.js` | Mandatory defaults (`blockId`, `deviceType`, `blockStyle`, `globalID`, `globalClass`, `globalCustomCSS`, z-index, wrapper spacing/background/border) |
+| `src/carousel/attributes/globalAttributes.js` (shared) | Mandatory defaults (`blockId`, `deviceType`, `blockStyle`, `globalID`, `globalClass`, `globalCustomCSS`, z-index, wrapper spacing/background/border) |
 | `edit.js` | Editor component: post fetching, Swiper lifecycle, toolbar, skeleton/empty states, card preview markup |
 | `save.js` | Returns `null` (dynamic block) |
 | `render.php` | Thin bootstrap → `PostCarouselRenderer::render()` |
@@ -34,20 +34,23 @@ The Post Carousel shows posts (or any public post type) in a Swiper slider. The 
 | `content-order.js` | Default card element order + `normalizeContentOrder()` |
 | `transforms.js` | Transforms to/from `core/latest-posts` and from `core/query` |
 | `components/` | `SkeletonLoader`, `EmptyPostsState`, `NewsroomQueue` (editor only) |
-| `style.scss` + `styles/*` | Frontend styles per layout (`_card-base`, `_card-defaults`, `_card-classic`, `_card-overlay`, `_card-horizontal`, `_card-hero`, `_card-minimal`, `_spotlight`, `_card-newsroom`, `_card-timeline`, `_card-grid`) |
+| `style.scss` + `styles/*` | Frontend styles per layout (`_card-base`, `_card-defaults`, `_card-classic`, `_card-overlay`, `_card-horizontal`, `_card-hero`, `_card-minimal`, `_spotlight`, `_card-newsroom`, `_card-timeline`, `_card-grid`, `_vertical-cards`). The shared partials in `src/carousel/styles/` (`_navigation-pagination`, `_play-pause`, `_thumb-strip`, `_vertical`) are mixins included with this block's wrapper |
+| `classNames.js` | `WRAPPER_CLASS` and `PAGINATION_CLASS`, passed to the shared style builders and used in the editor markup |
 | `editor.scss` | Editor-only styles |
 | `icon.js` | Block icon |
 | `deprecated.js` | Empty list. The block is rendered in PHP, so only a renamed, removed or reshaped attribute of a released version needs an entry |
 
 ### 1.2 Inspector panels — `inspector/`
 
+Panels and helpers that any carousel block can use live in `src/carousel/inspector/` (alias `@Carousel/inspector/…`): `CarouselSettingsPanel`, `NavigationSettingsPanel`, `PaginationSettingsPanel`, `NavStylePanel`, `PaginationStylePanel`, `AdvancedTab`, `sharedControls`, `useDerivedAttributes`, `buildPresetUpdates` and `deviceIndependent`. The tabs below import them from there; the order of the panels is unchanged.
+
 - **General tab** (`inspector/general/GeneralTab.js`), panels in display order: **Presets & Layout** (`LayoutModePanel`: preset picker, Card Layout select, layout-specific options), **Query Settings** (shared `@Components/query-settings-panel`), **Show / Hide Elements** (`ShowHidePanel`), **Content Order** (`ContentOrderPanel`), **Post Meta** (`MetaSettingsPanel`), **Card Settings** (`LayoutContentPanel`: height, vertical alignment, title tag, equal height, clickable card), **Read More Button** (`ReadMoreSettingsPanel`), **Carousel Settings** (`CarouselSettingsPanel`: mode, effect, columns, gap, loop, autoplay), **Navigation** (`NavigationSettingsPanel`), **Pagination** (`PaginationSettingsPanel`), **Performance & SEO** (`PerformanceSeoPanel`).
 - **Styles tab** (`inspector/styles/StylesTab.js`): `CardStylePanel`, `ImageStylePanel`, `TitleStylePanel`, `ExcerptStylePanel`, `TaxonomyStylePanel` (categories + tags), `AuthorImageStylePanel`, `AuthorNameStylePanel`, `PostDateStylePanel`, `ReadMoreStylePanel`, `NavStylePanel`, `PaginationStylePanel`.
-- **Advanced tab** (`inspector/advanced/AdvancedTab.js`): three panels, **Layout** (margin, padding, z-index, CSS ID, CSS classes), **Background**, **Border and Shadow**. There is no custom CSS control.
+- **Advanced tab** (shared `AdvancedTab.js`): three panels, **Layout** (margin, padding, z-index, CSS ID, CSS classes), **Background**, **Border and Shadow**. There is no custom CSS control.
 - `sharedControls.js`: reusable control groups used across panels.
 - `useInspectorEffects.js`: loads Google Fonts, generates SVG icons, and keeps the `*CssStyle` spacing strings in sync with their box values for 20 spacing specs.
 - `useDerivedAttributes.js`: setter for attributes computed from others (`blockStyle`, `*CssStyle`, icon markup, `deviceType`). It skips unchanged values and marks the write as non-persistent, so it adds no undo level and does not mark the post as edited.
-- `buildPresetUpdates.js`: the attribute updates that apply a preset, shared by the editor and the Card Layout select.
+- `buildPresetUpdates.js`: the attribute updates that apply a preset, shared by the editor and the Card Layout select. It takes the block's presets as its third argument.
 - `deviceIndependent.js`: `toAllDevices()` / `syncAllDevices()` for values the server reads once per request (see §5).
 - Default open panels: General → `layout-presets`, Styles → `post-card`, Advanced → `layout`.
 
@@ -122,14 +125,14 @@ Shared helpers used: `GSlider\Utils\Helper::build_tax_query()`, `build_author_qu
 
 ### 2.4 Styles (`styling.js`)
 
-`generatePostCarouselStyle()` combines builders from `styling/`:
+`generatePostCarouselStyle()` combines builders from `styling/` and the shared `src/carousel/styling/`:
 
 - `buildGlobalStyles.js`: wrapper, content wrapper, desktop grid
 - `buildCardMediaStyles.js`: card, image wrapper, image tag, badge overlay, card hover animation
-- `buildNavPaginationStyles.js`: arrows, bullets, fraction, progress bar
+- `buildNavPaginationStyles.js` (shared): arrows, bullets, fraction, progress bar; takes the wrapper class (`WRAPPER_CLASS`)
 - `buildTypographyStyles.js`: title, excerpt
 - `buildMetaReadmoreStyles.js`: taxonomy, author image and name, date, read-more, per-device visibility
-- `styleHelpers.js`: shared helpers
+- `styleHelpers.js` (shared): helpers also used by News Ticker
 
 Output is Desktop rules + `@media (max-width:1024px)` Tablet + `@media (max-width:767px)` Mobile, minified into `blockStyle` and printed by `StyleGenerator.php`.
 

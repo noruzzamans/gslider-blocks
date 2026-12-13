@@ -1,6 +1,6 @@
 /* eslint-disable import/no-unresolved */
 import { queryAttributes } from '@Components/query-settings-panel/query-attributes';
-import postCarouselGlobalAttributes from '../post-carousel/attributes/globalAttributes';
+import postCarouselGlobalAttributes from '@Carousel/attributes/globalAttributes';
 
 /**
  * A responsive map with the same value on every device.

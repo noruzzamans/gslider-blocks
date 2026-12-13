@@ -13,8 +13,8 @@ import {
 	BoundTypographyControl,
 	BoundBackgroundControl,
 	BoundSpacingControl,
-} from '../sharedControls';
-import { syncAllDevices } from '../deviceIndependent';
+} from '@Carousel/inspector/sharedControls';
+import { syncAllDevices } from '@Carousel/inspector/deviceIndependent';
 
 const LIMIT_TYPE_OPTIONS = [
 	{ label: __( 'Words', 'gslider-blocks' ), value: 'words' },

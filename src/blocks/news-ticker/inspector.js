@@ -18,9 +18,9 @@ import {
 	BoundTypographyControl,
 	BoundColorSwitcherControl,
 	BoundSpacingControl,
-} from '../post-carousel/inspector/sharedControls';
-import { syncAllDevices } from '../post-carousel/inspector/deviceIndependent';
-import AdvancedTab from '../post-carousel/inspector/advanced/AdvancedTab';
+} from '@Carousel/inspector/sharedControls';
+import { syncAllDevices } from '@Carousel/inspector/deviceIndependent';
+import AdvancedTab from '@Carousel/inspector/AdvancedTab';
 
 const STYLE_OPTIONS = [
 	{ label: __( 'Step', 'gslider-blocks' ), value: 'step' },

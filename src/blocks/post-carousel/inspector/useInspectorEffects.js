@@ -3,7 +3,7 @@ import { useEffect } from '@wordpress/element';
 import LoadGoogleFont from '@Utils/loadGoogleFont';
 import generateSvgIcon from '@Utils/generateSvgIcon';
 import { useDeviceType } from '@Utils/displayType';
-import useDerivedAttributes from './useDerivedAttributes';
+import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
 
 /**
  * Formats responsive spacing object and unit into a CSS shorthand string.

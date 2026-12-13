@@ -1,7 +1,7 @@
 import { Children } from '@wordpress/element';
 
 import { parsePostIds } from '@Utils/getPostQueryArgs';
-import { toAllDevices } from './inspector/deviceIndependent';
+import { toAllDevices } from '@Carousel/inspector/deviceIndependent';
 
 /**
  * Overlay Grid pages for the editor canvas.

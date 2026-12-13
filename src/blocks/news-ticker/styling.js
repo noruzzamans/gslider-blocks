@@ -7,7 +7,7 @@
 import {
 	buildBackgroundStyles,
 	buildTypographyCss,
-} from '../post-carousel/styling/styleHelpers';
+} from '@Carousel/styling/styleHelpers';
 
 const DEVICES = {
 	Tablet: '1024px',

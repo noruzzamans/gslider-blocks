@@ -6,7 +6,7 @@ import {
 	BoundBackgroundControl,
 	BoundBorderGroup,
 	BoundBoxShadowControl,
-} from '../sharedControls';
+} from '@Carousel/inspector/sharedControls';
 
 /**
  * Style inspector panel for the post card container spacing, background, border, and shadow.

@@ -9,7 +9,7 @@ import {
 	buildReadMoreIconHoverTransform,
 	buildTypographyCss,
 	toTextAlign,
-} from './styleHelpers';
+} from '@Carousel/styling/styleHelpers';
 
 /**
  * Build responsive show/hide display rules for card elements.

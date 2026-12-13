@@ -7,7 +7,7 @@ import {
 	spacingKeys,
 	BoundBorderGroup,
 	BoundSpacingControl,
-} from '../sharedControls';
+} from '@Carousel/inspector/sharedControls';
 
 const PX_SIZE_FALLBACKS = { Desktop: '80', Tablet: '64', Mobile: '56' };
 const REL_SIZE_FALLBACKS = { Desktop: '5', Tablet: '4', Mobile: '3.5' };
