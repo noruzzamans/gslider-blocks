@@ -2,6 +2,7 @@
 import carouselAttributes from '@Carousel/attributes/carouselAttributes';
 import sharedGlobalAttributes from '@Carousel/attributes/globalAttributes';
 import queryAttributes from './attributes/queryAttributes';
+import carouselLayoutAttributes from './attributes/carouselLayoutAttributes';
 
 // The schema markup switch belongs to the Post Carousel.
 const { enableSchemaMarkup, ...globalAttributes } = sharedGlobalAttributes;
@@ -14,6 +15,7 @@ const attributes = {
 
 	...queryAttributes,
 	...carouselAttributes,
+	...carouselLayoutAttributes,
 	...globalAttributes,
 };
 

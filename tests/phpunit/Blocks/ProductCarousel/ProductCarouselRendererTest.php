@@ -4,25 +4,131 @@
  *
  * Verifies that:
  * 1. On a site without WooCommerce the block prints nothing, whatever its attributes.
+ * 2. A block with only defaults prints the queried products as a carousel with
+ *    the shared wrapper, Swiper settings, arrows and pagination.
+ * 3. No matching product prints nothing, or the block's escaped message.
+ * 4. Arrows, pagination, loop, autoplay and the pause button each follow their setting.
+ * 5. Peek shows part of the next product only on the devices where it is on.
+ * 6. Inside arrows and pagination go inside the slider; two blocks keep their own selectors.
+ * 7. The query follows the block and never prints more than 30 products,
+ *    and the global post is left as it was.
  *
- * The carousel output is tested with the issue that prints it (#1039).
+ * Case 1 needs a site without WooCommerce, so this file runs itself again in
+ * a child process without the WooCommerce stubs for that case.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
  */
 
+$gslider_without_wc = '1' === getenv( 'GSLIDER_TEST_WITHOUT_WC' );
+
+if ( ! function_exists( 'sanitize_html_class' ) ) {
+	/**
+	 * Stub for WordPress sanitize_html_class().
+	 *
+	 * @param string $classname Class name.
+	 * @return string
+	 */
+	function sanitize_html_class( $classname ) {
+		return preg_replace( '|%[a-fA-F0-9][a-fA-F0-9]|', '', preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $classname ) );
+	}
+}
+
+if ( ! function_exists( 'get_block_wrapper_attributes' ) ) {
+	/**
+	 * Stub for WordPress get_block_wrapper_attributes() that keeps the attribute order.
+	 *
+	 * @param array $extra_attributes Wrapper attributes.
+	 * @return string Attribute string.
+	 */
+	function get_block_wrapper_attributes( $extra_attributes = array() ) {
+		$attrs = array();
+		foreach ( $extra_attributes as $key => $value ) {
+			$attrs[] = $key . '="' . esc_attr( (string) $value ) . '"';
+		}
+		return implode( ' ', $attrs );
+	}
+}
+
+if ( ! function_exists( 'wp_json_encode' ) ) {
+	/**
+	 * Stub for WordPress wp_json_encode().
+	 *
+	 * @param mixed $data Data to encode.
+	 * @return string|false JSON.
+	 */
+	function wp_json_encode( $data ) {
+		return json_encode( $data );
+	}
+}
+
+require_once dirname( __DIR__, 2 ) . '/stubs/wp-kses-escaping.php';
+if ( ! $gslider_without_wc ) {
+	require_once dirname( __DIR__, 2 ) . '/stubs/woocommerce.php';
+}
 require_once dirname( __DIR__, 2 ) . '/bootstrap.php';
+
+$GLOBALS['gslider_test_query_args'] = array();
+
+if ( ! class_exists( 'WP_Query' ) ) {
+	/**
+	 * WP_Query stand-in that returns the registered stub products.
+	 *
+	 * It honours `post__in` (an ID of 0 matches nothing, as in WordPress) and
+	 * `posts_per_page`, except when a test asks it to ignore the limit.
+	 */
+	class WP_Query {
+
+		/**
+		 * Matching posts.
+		 *
+		 * @var WP_Post[]
+		 */
+		public $posts = array();
+
+		/**
+		 * Records the arguments and finds the posts.
+		 *
+		 * @param array $args Query arguments.
+		 */
+		public function __construct( $args = array() ) {
+			$GLOBALS['gslider_test_query_args'] = $args;
+
+			$ids = array_keys( $GLOBALS['gslider_wc_stub_products'] ?? array() );
+			if ( isset( $args['post__in'] ) ) {
+				$ids = array_values( array_intersect( array_map( 'intval', $args['post__in'] ), $ids ) );
+			}
+			if ( empty( $GLOBALS['gslider_test_ignore_limit'] ) && isset( $args['posts_per_page'] ) ) {
+				$ids = array_slice( $ids, 0, (int) $args['posts_per_page'] );
+			}
+
+			$this->posts = array_map( 'get_post', $ids );
+		}
+	}
+}
+
+require_once ABSPATH . 'includes/Carousel/AttributeSanitizer.php';
+require_once ABSPATH . 'includes/Carousel/SwiperSettingsBuilder.php';
+require_once ABSPATH . 'includes/Carousel/WrapperBuilder.php';
+require_once ABSPATH . 'includes/Classes/SupportSVG.php';
+require_once ABSPATH . 'includes/Blocks/PostCarousel/NavigationBuilder.php';
+require_once ABSPATH . 'includes/Utils/Helper.php';
+require_once ABSPATH . 'includes/Query/PostQueryBuilder.php';
+require_once ABSPATH . 'includes/Query/ProductQueryBuilder.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/WooCommerceSupport.php';
+require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductCardBuilder.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductCarouselRenderer.php';
 
 use GSlider\Blocks\ProductCarousel\ProductCarouselRenderer;
 
 /**
  * Test class for GSlider\Blocks\ProductCarousel\ProductCarouselRenderer.
+ *
+ * @package GSlider\Tests\Blocks\ProductCarousel
  */
 class ProductCarouselRendererTest {
 
 	/**
-	 * Assert two values are identical.
+	 * Asserts two values are identical.
 	 *
 	 * @param mixed  $expected Expected value.
 	 * @param mixed  $actual   Actual value.
@@ -38,13 +144,106 @@ class ProductCarouselRendererTest {
 	}
 
 	/**
+	 * Asserts that a string contains another.
+	 *
+	 * @param string $needle   Expected part.
+	 * @param string $haystack Text searched.
+	 * @param string $message  Message.
+	 * @return void
+	 */
+	private function assert_contains( string $needle, string $haystack, string $message ): void {
+		$this->assert_same( true, false !== strpos( $haystack, $needle ), $message );
+	}
+
+	/**
+	 * Asserts that a string does not contain another.
+	 *
+	 * @param string $needle   Unexpected part.
+	 * @param string $haystack Text searched.
+	 * @param string $message  Message.
+	 * @return void
+	 */
+	private function assert_not_contains( string $needle, string $haystack, string $message ): void {
+		$this->assert_same( false, strpos( $haystack, $needle ), $message );
+	}
+
+	/**
+	 * Registers products named Product 1 to Product $count.
+	 *
+	 * @param int $count Number of products.
+	 * @return void
+	 */
+	private function add_products( int $count ): void {
+		gslider_wc_stub_reset();
+		for ( $i = 1; $i <= $count; $i++ ) {
+			gslider_wc_stub_add_product(
+				array(
+					'name'          => 'Product ' . $i,
+					'slug'          => 'product-' . $i,
+					'regular_price' => (string) ( 10 + $i ),
+				)
+			);
+		}
+	}
+
+	/**
+	 * Reads the Swiper settings from rendered markup.
+	 *
+	 * @param string $html Rendered block.
+	 * @return array Settings.
+	 */
+	private function settings_of( string $html ): array {
+		if ( ! preg_match( '/data-swiper-settings="([^"]*)"/', $html, $match ) ) {
+			return array();
+		}
+		return (array) json_decode( html_entity_decode( $match[1], ENT_QUOTES ), true );
+	}
+
+	/**
+	 * Reads the wrapper classes from rendered markup.
+	 *
+	 * @param string $html Rendered block.
+	 * @return string Class attribute.
+	 */
+	private function wrapper_class_of( string $html ): string {
+		return preg_match( '/^<div class="([^"]*)"/', $html, $match ) ? $match[1] : '';
+	}
+
+	/**
+	 * Runs case 1 only, in a child process without WooCommerce.
+	 *
+	 * @return void
+	 */
+	public function run_without_woocommerce(): void {
+		$this->test_renders_nothing_without_woocommerce();
+	}
+
+	/**
 	 * Runs every test.
 	 *
 	 * @return void
 	 */
 	public function run_all_tests(): void {
-		$this->test_renders_nothing_without_woocommerce();
+		$this->run_child_without_woocommerce();
+		$this->test_defaults_print_a_carousel();
+		$this->test_empty_result();
+		$this->test_settings_turn_parts_off();
+		$this->test_peek_per_device();
+		$this->test_inside_controls_and_two_blocks();
+		$this->test_query_cap_and_globals();
 		fwrite( STDOUT, "\nAll ProductCarouselRenderer tests passed.\n" );
+	}
+
+	/**
+	 * Runs this file again without the WooCommerce stubs for case 1.
+	 *
+	 * @return void
+	 */
+	private function run_child_without_woocommerce(): void {
+		$command = 'GSLIDER_TEST_WITHOUT_WC=1 ' . escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __FILE__ ) . ' 2>&1';
+		exec( $command, $output, $status ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_exec -- Test harness only.
+		fwrite( STDOUT, implode( "\n", $output ) . "\n" );
+		$this->assert_same( 0, $status, 'The run without WooCommerce passed' );
 	}
 
 	/**
@@ -59,15 +258,209 @@ class ProductCarouselRendererTest {
 			'',
 			ProductCarouselRenderer::render(
 				array(
-					'blockId'         => 'gslider-product-carousel-1a2b3c4d',
-					'productSource'   => 'featured',
-					'productsPerPage' => array( 'Desktop' => 12 ),
+					'blockId'           => 'gslider-product-carousel-1a2b3c4d',
+					'productSource'     => 'featured',
+					'productsPerPage'   => array( 'Desktop' => 12 ),
+					'noProductsMessage' => 'Nothing here',
 				),
 				'<p>content</p>'
 			),
-			'A configured block prints nothing either'
+			'A configured block prints nothing either, not even its message'
 		);
 	}
+
+	/**
+	 * Test 2: missing attributes fall back to their defaults.
+	 *
+	 * @return void
+	 */
+	public function test_defaults_print_a_carousel(): void {
+		$this->add_products( 4 );
+		$html     = ProductCarouselRenderer::render( array( 'blockId' => 'gslider-product-carousel-aaaa1111' ) );
+		$settings = $this->settings_of( $html );
+
+		$this->assert_same( 'gslider-product-carousel-wrapper gslider-product-carousel-aaaa1111 woocommerce is-mode-carousel outside center has-pagination', $this->wrapper_class_of( $html ), 'The wrapper carries the block, WooCommerce and carousel classes' );
+		$this->assert_contains( '<div class="swiper" role="region" aria-label="Product Carousel">', $html, 'The slider is a labelled region' );
+		$this->assert_same( 4, substr_count( $html, '<div class="swiper-slide">' ), 'Every product is a slide' );
+		$this->assert_contains( 'Product 4', $html, 'The product cards are printed' );
+		$this->assert_same( 'slide', $settings['effect'] ?? null, 'The carousel slides' );
+		$this->assert_same( array( 3, 2, 1 ), array( $settings['breakpoints']['1025']['slidesPerView'] ?? null, $settings['breakpoints']['768']['slidesPerView'] ?? null, $settings['breakpoints']['0']['slidesPerView'] ?? null ), 'Three, two and one columns by default' );
+		$this->assert_same( true, $settings['loop'] ?? null, 'Loop is on by default' );
+		$this->assert_same( false, $settings['autoplay'] ?? null, 'Autoplay is off by default' );
+		$this->assert_same( false, $settings['breakpoints']['0']['navigation']['enabled'] ?? null, 'Arrows are off on phones by default' );
+		$this->assert_same( true, $settings['breakpoints']['1025']['navigation']['enabled'] ?? null, 'Arrows are on on desktops by default' );
+		$this->assert_same( '.gslider-product-carousel-aaaa1111 .swiper-pagination-product-carousel', $settings['pagination']['el'] ?? null, 'The pagination is selected inside this block' );
+		$this->assert_contains( '<div class="gslider-navigation-default-icon-wrapper outside center">', $html, 'The arrows sit outside the slider' );
+		$this->assert_contains( '<div class="swiper-pagination swiper-pagination-product-carousel swiper-pagination-gslider-product-carousel-aaaa1111" aria-label="Carousel pagination"></div>', $html, 'The pagination sits outside the slider' );
+		$this->assert_not_contains( 'gslider-play-pause', $html, 'No pause button without autoplay' );
+		$this->assert_same( '', ProductCarouselRenderer::build_render_context( array() )['global_class'], 'No custom class by default' );
+	}
+
+	/**
+	 * Test 3: no product prints nothing, or the escaped message.
+	 *
+	 * @return void
+	 */
+	public function test_empty_result(): void {
+		gslider_wc_stub_reset();
+		$this->assert_same( '', ProductCarouselRenderer::render( array( 'blockId' => 'gslider-product-carousel-empty' ) ), 'No product and no message prints nothing' );
+		$this->assert_same( '', ProductCarouselRenderer::render( array( 'noProductsMessage' => "   \n" ) ), 'A blank message prints nothing' );
+
+		$html = ProductCarouselRenderer::render(
+			array(
+				'blockId'           => 'gslider-product-carousel-empty',
+				'globalID'          => 'shop-row',
+				'noProductsMessage' => 'No <b>products</b> "yet" <script>alert(1)</script>',
+			)
+		);
+		$this->assert_same( '<div class="gslider-product-carousel-wrapper gslider-product-carousel-empty is-empty woocommerce" id="shop-row"><p class="gslider-product-carousel-empty">No products &quot;yet&quot;</p></div>' . "\n", $html, 'The message prints as plain text inside the block wrapper, without tags or script content' );
+		$this->assert_not_contains( 'data-swiper-settings', $html, 'The message is not a carousel' );
+
+		$this->add_products( 3 );
+		$this->assert_same( '', ProductCarouselRenderer::render( array( 'productSource' => 'picked', 'includeProducts' => '99999' ) ), 'Hand-picked products that do not exist print nothing' );
+	}
+
+	/**
+	 * Test 4: arrows, pagination, loop, autoplay and the pause button follow their settings.
+	 *
+	 * @return void
+	 */
+	public function test_settings_turn_parts_off(): void {
+		$this->add_products( 5 );
+		$off  = array(
+			'Desktop' => false,
+			'Tablet'  => false,
+			'Mobile'  => false,
+		);
+		$html = ProductCarouselRenderer::render(
+			array(
+				'blockId'        => 'gslider-product-carousel-off',
+				'showNavigation' => $off,
+				'showPagination' => $off,
+				'infiniteLoop'   => false,
+			)
+		);
+		$settings = $this->settings_of( $html );
+
+		$this->assert_not_contains( '<div class="swiper-button-next"', $html, 'No arrows when they are off on every device' );
+		$this->assert_not_contains( '<div class="swiper-pagination', $html, 'No pagination element when it is off on every device' );
+		$this->assert_same( false, $settings['navigation']['enabled'] ?? null, 'Navigation is off in the settings' );
+		$this->assert_same( false, $settings['loop'] ?? null, 'Loop can be turned off' );
+		$this->assert_not_contains( 'has-pagination', $this->wrapper_class_of( $html ), 'No pagination class on the wrapper' );
+
+		$html     = ProductCarouselRenderer::render(
+			array(
+				'blockId'            => 'gslider-product-carousel-auto',
+				'autoplay'           => true,
+				'autoplayDelay'      => array( 'Desktop' => 3000, 'Tablet' => 4000, 'Mobile' => 6000 ),
+				'pauseOnHover'       => false,
+				'keyboardNavigation' => true,
+				'speed'              => array( 'Desktop' => 500, 'Tablet' => 500, 'Mobile' => 500 ),
+			)
+		);
+		$settings = $this->settings_of( $html );
+
+		$this->assert_contains( '<button type="button" class="gslider-play-pause" aria-label="Pause carousel"', $html, 'Autoplay prints the pause button' );
+		$this->assert_same( array( 'delay' => 6000 ), $settings['breakpoints']['0']['autoplay'] ?? null, 'Each device has its own delay' );
+		$this->assert_same( false, $settings['autoplay']['pauseOnMouseEnter'] ?? null, 'Pause on hover can be turned off' );
+		$this->assert_same( true, $settings['keyboard']['enabled'] ?? null, 'Keyboard arrow keys can be turned on' );
+		$this->assert_same( 500, $settings['breakpoints']['1025']['speed'] ?? null, 'The speed is used' );
+
+		$html = ProductCarouselRenderer::render(
+			array(
+				'autoplay'      => true,
+				'showPlayPause' => false,
+			)
+		);
+		$this->assert_not_contains( 'gslider-play-pause', $html, 'The pause button can be turned off' );
+	}
+
+	/**
+	 * Test 5: peek adds part of a column only where it is on.
+	 *
+	 * @return void
+	 */
+	public function test_peek_per_device(): void {
+		$this->add_products( 6 );
+		$settings = $this->settings_of(
+			ProductCarouselRenderer::render(
+				array(
+					'peekNextProduct'   => array(
+						'Desktop' => false,
+						'Tablet'  => true,
+						'Mobile'  => true,
+					),
+					'carouselPerColumn' => array(
+						'Desktop' => 4,
+						'Tablet'  => 2,
+					),
+				)
+			)
+		);
+
+		$this->assert_same( 4, $settings['breakpoints']['1025']['slidesPerView'] ?? null, 'Desktop shows whole cards' );
+		$this->assert_same( 2.25, $settings['breakpoints']['768']['slidesPerView'] ?? null, 'Tablets show a quarter of the next product' );
+		$this->assert_same( 1.25, $settings['breakpoints']['0']['slidesPerView'] ?? null, 'A missing column count uses its default before the peek is added' );
+		$this->assert_same( array( 'blockId' => 'x' ), ProductCarouselRenderer::swiper_attributes( array( 'blockId' => 'x' ) ), 'Without peek the attributes are left as they are' );
+	}
+
+	/**
+	 * Test 6: inside controls and two blocks on one page.
+	 *
+	 * @return void
+	 */
+	public function test_inside_controls_and_two_blocks(): void {
+		$this->add_products( 4 );
+		$html = ProductCarouselRenderer::render(
+			array(
+				'blockId'                     => 'gslider-product-carousel-in',
+				'navigationArrowPositionType' => 'inside',
+				'paginationPositionType'      => 'inside',
+				'globalClass'                 => 'shop-row "><x',
+			)
+		);
+		$slider_end = strpos( $html, "\n    </div>\n" );
+
+		$this->assert_same( true, strpos( $html, 'gslider-navigation-default-icon-wrapper inside center' ) < $slider_end, 'Inside arrows sit in the slider' );
+		$this->assert_same( true, strpos( $html, '<div class="swiper-pagination swiper-pagination-product-carousel" aria-label' ) < $slider_end, 'Inside pagination sits in the slider' );
+		$this->assert_contains( 'is-mode-carousel inside center shop-row x', $this->wrapper_class_of( $html ), 'Custom classes are sanitized' );
+
+		$first  = $this->settings_of( ProductCarouselRenderer::render( array( 'blockId' => 'gslider-product-carousel-one' ) ) );
+		$second = $this->settings_of( ProductCarouselRenderer::render( array( 'blockId' => 'gslider-product-carousel-two' ) ) );
+		$this->assert_same( '.gslider-product-carousel-one .swiper-button-next', $first['navigation']['nextEl'] ?? null, 'The first block selects its own arrows' );
+		$this->assert_same( '.gslider-product-carousel-two .swiper-button-next', $second['navigation']['nextEl'] ?? null, 'The second block selects its own arrows' );
+	}
+
+	/**
+	 * Test 7: the query, the 30-product cap and the global post.
+	 *
+	 * @return void
+	 */
+	public function test_query_cap_and_globals(): void {
+		$this->add_products( 35 );
+		ProductCarouselRenderer::render( array( 'productsPerPage' => array( 'Desktop' => 8 ) ) );
+		$this->assert_same( 8, $GLOBALS['gslider_test_query_args']['posts_per_page'] ?? null, 'The product count reaches the query' );
+		$this->assert_same( 'product', $GLOBALS['gslider_test_query_args']['post_type'] ?? null, 'The query is for products' );
+
+		$GLOBALS['gslider_test_ignore_limit'] = true;
+		$html                                 = ProductCarouselRenderer::render( array( 'productsPerPage' => array( 'Desktop' => 30 ) ) );
+		$GLOBALS['gslider_test_ignore_limit'] = false;
+		$this->assert_same( 30, substr_count( $html, '<div class="swiper-slide">' ), 'Never more than 30 products, whatever the query returns' );
+		$this->assert_same( true, ( $this->settings_of( $html )['pagination']['dynamicBullets'] ?? null ), 'A long carousel gets dynamic bullets' );
+
+		$page            = new WP_Post();
+		$page->ID        = 368;
+		$page->post_type = 'page';
+		$GLOBALS['post'] = $page;
+		ProductCarouselRenderer::render( array() );
+		$this->assert_same( 368, $GLOBALS['post']->ID ?? null, 'The page\'s global post is restored after the cards' );
+		$this->assert_same( false, isset( $GLOBALS['product'] ), 'No global product is left behind' );
+	}
+}
+
+if ( $gslider_without_wc ) {
+	( new ProductCarouselRendererTest() )->run_without_woocommerce();
+	exit( 0 );
 }
 
 ( new ProductCarouselRendererTest() )->run_all_tests();

@@ -2,14 +2,26 @@
 /**
  * Product Carousel Block - Inspector
  *
- * The Advanced tab (wrapper spacing, background, border, shadow, ID and
- * class) comes from the shared carousel inspector. The query, carousel and
- * card panels are added by the issues that add those settings.
+ * The carousel, navigation and pagination panels and the Advanced tab
+ * (wrapper spacing, background, border, shadow, ID and class) come from the
+ * shared carousel inspector. The block is a Standard Carousel for now, so
+ * the carousel modes, effects, direction, progress line and thumbnail strip
+ * are left out. The query and card panels are added by the issues that add
+ * those settings.
  */
 
+import { __ } from '@wordpress/i18n';
 import { useState, useCallback, memo } from '@wordpress/element';
 import InspectorControl from '@Components/inspector-controls';
 import AdvancedTab from '@Carousel/inspector/AdvancedTab';
+import CarouselSettingsPanel from '@Carousel/inspector/CarouselSettingsPanel';
+import NavigationSettingsPanel from '@Carousel/inspector/NavigationSettingsPanel';
+import PaginationSettingsPanel from '@Carousel/inspector/PaginationSettingsPanel';
+import NavStylePanel from '@Carousel/inspector/NavStylePanel';
+import PaginationStylePanel from '@Carousel/inspector/PaginationStylePanel';
+import ResponsiveToggleControl from '@Components/responsive-toggle-control';
+import ShowHidePanel from './inspector/ShowHidePanel';
+import EmptyResultPanel from './inspector/EmptyResultPanel';
 
 /**
  * Product Carousel inspector.
@@ -20,7 +32,7 @@ import AdvancedTab from '@Carousel/inspector/AdvancedTab';
  * @return {Element} Inspector tabs.
  */
 const Inspector = ( { attributes, setAttributes } ) => {
-	const { deviceType } = attributes;
+	const { deviceType, showNavigation, showPagination } = attributes;
 	const [ openPanel, setOpenPanel ] = useState( null );
 	const togglePanel = useCallback(
 		( key ) => setOpenPanel( ( prev ) => ( prev === key ? null : key ) ),
@@ -29,6 +41,84 @@ const Inspector = ( { attributes, setAttributes } ) => {
 
 	return (
 		<InspectorControl
+			generalControls={
+				<>
+					<ShowHidePanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						deviceType={ deviceType }
+						isOpen={ openPanel === 'show-hide' }
+						onToggle={ () => togglePanel( 'show-hide' ) }
+					/>
+					<CarouselSettingsPanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						deviceType={ deviceType }
+						isOpen={ openPanel === 'carousel-settings' }
+						onToggle={ () => togglePanel( 'carousel-settings' ) }
+						standardOnly
+					>
+						<ResponsiveToggleControl
+							label={ __(
+								'Show Part of the Next Product',
+								'gslider-blocks'
+							) }
+							toggleValue={ attributes.peekNextProduct }
+							setToggleValue={ ( value ) =>
+								setAttributes( { peekNextProduct: value } )
+							}
+							deviceType={ deviceType }
+							setAttributes={ setAttributes }
+						/>
+					</CarouselSettingsPanel>
+					{ showNavigation?.[ deviceType ] && (
+						<NavigationSettingsPanel
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							deviceType={ deviceType }
+							isOpen={ openPanel === 'navigation' }
+							onToggle={ () => togglePanel( 'navigation' ) }
+							thumbStrip={ false }
+						/>
+					) }
+					{ showPagination?.[ deviceType ] && (
+						<PaginationSettingsPanel
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							isOpen={ openPanel === 'pagination' }
+							onToggle={ () => togglePanel( 'pagination' ) }
+						/>
+					) }
+					<EmptyResultPanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						isOpen={ openPanel === 'empty-result' }
+						onToggle={ () => togglePanel( 'empty-result' ) }
+					/>
+				</>
+			}
+			styleControls={
+				<>
+					{ showNavigation?.[ deviceType ] && (
+						<NavStylePanel
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							deviceType={ deviceType }
+							isOpen={ openPanel === 'navigation-style' }
+							onToggle={ () => togglePanel( 'navigation-style' ) }
+						/>
+					) }
+					{ showPagination?.[ deviceType ] && (
+						<PaginationStylePanel
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							deviceType={ deviceType }
+							isOpen={ openPanel === 'pagination-style' }
+							onToggle={ () => togglePanel( 'pagination-style' ) }
+						/>
+					) }
+				</>
+			}
 			advancedControls={
 				<AdvancedTab
 					attributes={ attributes }

@@ -9,11 +9,10 @@
   "presets": [],
   "allowedEffects": {
     "carouselEffect": [
-      "slide",
-      "coverflow"
+      "slide"
     ]
   },
-  "totalAttributes": 267,
+  "totalAttributes": 272,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -27,7 +26,61 @@
       "image"
     ]
   },
-  "allowedValues": {},
+  "allowedValues": {
+    "autoplayProgressPosition": [
+      "top",
+      "bottom"
+    ],
+    "carouselDirection": [
+      "horizontal"
+    ],
+    "carouselEffect": [
+      "slide"
+    ],
+    "carouselMode": [
+      "carousel"
+    ],
+    "navigationArrowDirection": [
+      "row",
+      "column",
+      "row-reverse",
+      "column-reverse"
+    ],
+    "navigationArrowPosition": [
+      "center",
+      "top-left",
+      "top-center",
+      "top-right",
+      "bottom-left",
+      "bottom-center",
+      "bottom-right"
+    ],
+    "navigationArrowPositionType": [
+      "inside",
+      "outside"
+    ],
+    "paginationDotsSwitcher": [
+      "normal",
+      "active"
+    ],
+    "paginationPositionType": [
+      "inside",
+      "outside"
+    ],
+    "paginationProgressbarBGColorSwitcher": [
+      "normal",
+      "active"
+    ],
+    "paginationType": [
+      "bullets",
+      "fraction",
+      "progressbar"
+    ],
+    "thumbStripSize": [
+      "small",
+      "fill"
+    ]
+  },
   "attributes": {
     "blockId": {
       "type": "string",
@@ -1166,6 +1219,38 @@
         "Tablet": "px",
         "Mobile": "px"
       }
+    },
+    "showNavigation": {
+      "type": "object",
+      "default": {
+        "Desktop": true,
+        "Tablet": true,
+        "Mobile": false
+      }
+    },
+    "showPagination": {
+      "type": "object",
+      "default": {
+        "Desktop": true,
+        "Tablet": true,
+        "Mobile": true
+      }
+    },
+    "paginationPositionType": {
+      "type": "string",
+      "default": "outside"
+    },
+    "peekNextProduct": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
+      }
+    },
+    "noProductsMessage": {
+      "type": "string",
+      "default": ""
     },
     "globalMarginUnits": {
       "type": "object",

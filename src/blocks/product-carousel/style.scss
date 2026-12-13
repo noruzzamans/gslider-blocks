@@ -1,10 +1,72 @@
 /**
  * Product Carousel - front end and editor.
  *
- * The carousel and card rules are added by the issues that print them.
+ * The arrows, pagination and pause button come from the shared carousel
+ * styles, as in Post Carousel. The card styles are added by the issues
+ * that add the card settings; the rules here only lay the cards out as
+ * equal-height slides.
  */
 
-.gslider-product-carousel-wrapper {
+@use "../../carousel/styles/navigation-pagination";
+@use "../../carousel/styles/play-pause";
+
+$wrapper: ".gslider-product-carousel-wrapper";
+
+@include play-pause.styles($wrapper);
+
+#{$wrapper} {
 	position: relative;
 	box-sizing: border-box;
+
+	/* Equal-height slides: every card fills its slide. */
+	.swiper-wrapper {
+		align-items: stretch;
+	}
+
+	.swiper-slide {
+		height: auto;
+		display: flex;
+		box-sizing: border-box;
+	}
+
+	.gslider-product-carousel-card {
+		display: flex;
+		flex-direction: column;
+		width: 100%;
+		min-width: 0;
+		margin: 0;
+	}
+
+	.gslider-product-carousel-image {
+		position: relative;
+
+		img {
+			display: block;
+			width: 100%;
+			height: auto;
+		}
+	}
+
+	.gslider-product-carousel-name {
+		margin: 12px 0 4px;
+		overflow-wrap: anywhere;
+	}
+
+	/* Navigation arrows and pagination (shared). */
+	@include navigation-pagination.base;
+
+	/* Without loop, the arrow at the first or last product cannot be used. */
+	.swiper-button-prev.swiper-button-disabled,
+	.swiper-button-next.swiper-button-disabled {
+		opacity: 0.35;
+		cursor: default;
+		pointer-events: none;
+	}
+
+	/* Outside arrows where navigation is off or locked (shared). */
+	@include navigation-pagination.unavailable-arrows;
+
+	.gslider-product-carousel-empty {
+		margin: 0;
+	}
 }

@@ -558,6 +558,23 @@ return [
 		'Tablet' => 'px',
 		'Mobile' => 'px',
 	],
+	'showNavigation' => [
+		'Desktop' => true,
+		'Tablet' => true,
+		'Mobile' => false,
+	],
+	'showPagination' => [
+		'Desktop' => true,
+		'Tablet' => true,
+		'Mobile' => true,
+	],
+	'paginationPositionType' => 'outside',
+	'peekNextProduct' => [
+		'Desktop' => false,
+		'Tablet' => false,
+		'Mobile' => false,
+	],
+	'noProductsMessage' => '',
 	'globalMarginUnits' => [
 		'Desktop' => 'px',
 		'Tablet' => 'px',

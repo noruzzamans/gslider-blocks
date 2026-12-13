@@ -162,6 +162,7 @@ const ArrowMediaControl = ( {
  * @param {string}   props.deviceType    Active responsive viewport.
  * @param {boolean}  props.isOpen        Whether panel is expanded.
  * @param {Function} props.onToggle      Panel toggle callback.
+ * @param {boolean}  props.thumbStrip    Whether the block offers the thumbnail strip.
  * @return {Element} Navigation settings panel element.
  */
 const NavigationSettingsPanel = ( {
@@ -170,6 +171,7 @@ const NavigationSettingsPanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
+	thumbStrip = true,
 } ) => {
 	const {
 		showThumbsNav,
@@ -192,23 +194,27 @@ const NavigationSettingsPanel = ( {
 			opened={ isOpen }
 			onToggle={ onToggle }
 		>
-			<ToggleControl
-				label={ __( 'Thumbnail Strip', 'gslider-blocks' ) }
-				help={ __(
-					'A row of post images under the slider; click one to show its post.',
-					'gslider-blocks'
-				) }
-				checked={ Boolean( showThumbsNav ) }
-				onChange={ ( value ) =>
-					setAttributes( { showThumbsNav: value } )
-				}
-			/>
-			{ showThumbsNav && ! showsThumbStrip( attributes ) && (
-				<p className="components-base-control__help">
-					{ THUMB_STRIP_NOTE }
-				</p>
+			{ thumbStrip && (
+				<ToggleControl
+					label={ __( 'Thumbnail Strip', 'gslider-blocks' ) }
+					help={ __(
+						'A row of post images under the slider; click one to show its post.',
+						'gslider-blocks'
+					) }
+					checked={ Boolean( showThumbsNav ) }
+					onChange={ ( value ) =>
+						setAttributes( { showThumbsNav: value } )
+					}
+				/>
 			) }
-			{ showsThumbStrip( attributes ) && (
+			{ thumbStrip &&
+				showThumbsNav &&
+				! showsThumbStrip( attributes ) && (
+					<p className="components-base-control__help">
+						{ THUMB_STRIP_NOTE }
+					</p>
+				) }
+			{ thumbStrip && showsThumbStrip( attributes ) && (
 				<SwitcherControl
 					label={ __( 'Thumbnail Size', 'gslider-blocks' ) }
 					options={ THUMB_SIZE_OPTIONS }
