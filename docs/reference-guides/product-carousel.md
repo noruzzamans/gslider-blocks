@@ -2,7 +2,7 @@
 
 > Block name: `gslider-blocks/product-carousel` · since plugin `1.2.4` · needs WooCommerce 9.8 or newer
 
-Product Carousel shows WooCommerce products as a carousel of product cards: the latest, featured, on sale, best sellers, top rated, related products, upsells, cross-sells, products of a category, tag, brand or other taxonomy, hand-picked products, recently viewed products and the products in the cart. It is a dynamic block: the server renders the cards, so prices, stock and sale badges come from the store when the page is built.
+Product Carousel shows WooCommerce products as a carousel of product cards: the latest, featured, on sale, best sellers, top rated, related products, upsells, cross-sells, products of a category, tag, brand or other taxonomy, hand-picked products, products by SKU, recently viewed products and the products in the cart. It is a dynamic block: the server renders the cards, so prices, stock and sale badges come from the store when the page is built.
 
 ## Requirements and behaviour without WooCommerce
 
@@ -32,6 +32,7 @@ The attributes that decide which products show and how the carousel behaves:
 | `productTaxonomy`, `productTaxonomyTerms` | string, array | `''`, `[]` | Another product taxonomy and its terms. |
 | `productAttribute`, `productAttributeTerms`, `productAttributeMatch` | string, array, string | `''`, `[]`, `any` | A global attribute (such as `pa_color`) that narrows every source, matching any or all terms. |
 | `includeProducts` | string | `''` | Comma-separated IDs of the picked source, shown in this order. |
+| `productSkus` | string | `''` | Comma-separated SKUs of the `sku` source, shown in this order; a variation's SKU shows its product, unknown SKUs are skipped. At most 30. Like picked products, the filters leave them as chosen. |
 | `hideOutOfStock` | boolean | `false` | Leaves sold-out products out; the store's own setting applies as well. |
 | `featuredFilter` | string | `all` | `only` (featured only) or `exclude` (not featured), combined with the source and every other filter; not for the featured source or picked products. |
 | `filterRelation` | string | `all` | `any`: a product matches any of the chosen categories, tags, brands, attribute or taxonomy terms instead of all of them. Visibility, stock, featured and exclusion rules always apply. The editor preview matches all of them. |
@@ -81,6 +82,7 @@ The attributes that decide which products show and how the carousel behaves:
 | `upsells`, `cross_sells` | The product's own lists, in their order. On the cart page, cross-sells come from the cart, and that page is kept out of page caches. |
 | `category`, `tag`, `brand`, `taxonomy` | Products with any of the chosen terms. |
 | `picked` | The chosen products, in the chosen order. |
+| `sku` | The products with the entered SKUs, in that order; a variation's SKU shows its product. |
 | `recently_viewed` | What the visitor viewed in this browser; filled in by the browser (see below). |
 | `in_cart` | The products in the visitor's cart; filled in by the browser (see below). |
 
