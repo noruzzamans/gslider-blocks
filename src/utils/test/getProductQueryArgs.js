@@ -566,6 +566,7 @@ describe( 'Stock status and low stock', () => {
 			{ id: 1, low_stock_remaining: 2 },
 			{ id: 2, low_stock_remaining: null },
 			{ id: 3 },
+			{ id: 4, low_stock_remaining: 0 },
 		];
 		expect(
 			keepWithImage( products, { lowStockOnly: true } ).map(

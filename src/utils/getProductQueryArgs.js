@@ -553,11 +553,10 @@ export const keepWithImage = ( products, attributes = {} ) => {
 				! options.onlyWithImage || ( product.images || [] ).length > 0
 		)
 		.filter(
-			// The Store API names the low stock it shows; null otherwise.
+			// The Store API names the low stock it shows, 0 included; the page wants stock above zero.
 			( product ) =>
 				! options.lowStockOnly ||
-				( product.low_stock_remaining !== null &&
-					product.low_stock_remaining !== undefined )
+				Number( product.low_stock_remaining ) > 0
 		)
 		.slice( 0, options.count );
 };
