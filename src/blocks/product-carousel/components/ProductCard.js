@@ -833,6 +833,8 @@ const ShareArea = ( { name, link, text, networks, onClick } ) => {
  * @param {boolean} props.showVariations       Whether the variation choice shows.
  * @param {boolean} props.showBuyNow           Whether the Buy now button shows.
  * @param {string}  props.buyNowText           Custom Buy now text, or empty.
+ * @param {boolean} props.showQuickView        Whether the quick view button shows.
+ * @param {string}  props.quickViewText        Custom quick view text, or empty.
  * @param {string}  props.shareText            Custom share button text, or empty.
  * @param {Array}   props.shareNetworks        Chosen share network links.
  * @param {Object}  props.metaShown            Which details show: `{ sku, brand, weight, dimensions }`.
@@ -886,6 +888,8 @@ const ProductCard = ( {
 	showVariations = false,
 	showBuyNow = false,
 	buyNowText = '',
+	showQuickView = false,
+	quickViewText = '',
 	shareText = '',
 	shareNetworks = [],
 	metaShown = {},
@@ -1062,7 +1066,7 @@ const ProductCard = ( {
 				showBar={ showStockBar }
 			/>
 		),
-		button: ( showButton || showShare ) && (
+		button: ( showButton || showQuickView || showShare ) && (
 			<div className="gslider-product-carousel-actions">
 				{ showButton && showVariations && (
 					<VariationChooser product={ product } />
@@ -1096,6 +1100,17 @@ const ProductCard = ( {
 								.trim() || __( 'Buy now', 'gslider-blocks' ) }
 						</a>
 					) }
+				{ showQuickView && (
+					<button
+						type="button"
+						className="gslider-product-carousel-quick-view-button"
+						onClick={ stay }
+					>
+						{ String( quickViewText || '' )
+							.replace( /<[^>]*>/g, '' )
+							.trim() || __( 'Quick view', 'gslider-blocks' ) }
+					</button>
+				) }
 				{ showShare && (
 					<ShareArea
 						name={ name }

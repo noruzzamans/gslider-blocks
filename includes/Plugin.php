@@ -28,6 +28,7 @@ use GSlider\Admin\Dashboard;
 use GSlider\Admin\DashboardController;
 use GSlider\Admin\SvgUploadScanner;
 use GSlider\Blocks\Testimonial\RatingLabel;
+use GSlider\Blocks\ProductCarousel\ProductQuickView;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -69,6 +70,7 @@ if ( ! class_exists( Plugin::class, false ) ) {
 			DashboardController::class,
 			SvgUploadScanner::class,
 			RatingLabel::class,
+			ProductQuickView::class,
 		];
 
 		/**

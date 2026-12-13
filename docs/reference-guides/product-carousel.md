@@ -40,3 +40,28 @@ The card's add to cart button for products WooCommerce would add by AJAX (a buya
 - **Without JavaScript:** the button is still WooCommerce's `?add-to-cart=` link.
 
 Other buttons (variable, grouped and external products, and products that cannot be bought) keep WooCommerce's own behaviour.
+
+## Quick view
+
+With **Show Quick View Button** on, each card gets a **Quick view** button. It opens the product in a native modal `<dialog>`: the gallery, name, rating, price, short description, the variation chooser, the quantity field, the add to cart button and a link to the product page.
+
+**Loading:** the content loads only when a visitor opens the dialog, from a read-only route:
+
+```
+GET /wp-json/gslider/v1/product-quick-view/<id>
+```
+
+**Response:** `{ "html": "…" }`, built by `ProductQuickView::render()`.
+
+**Who can read it:** the route returns only what the shop page shows anyone: published products that are visible in the catalog, are not variations and have no password. Any other product gives a `404` (`gslider_quick_view_not_found`). The route reads nothing about the visitor, so its answers can be cached.
+
+**Shared code:** the dialog uses the card's code for buying, `ProductCardBuilder::purchase_html()`, so the variation chooser, quantity field and cart module behave the same as on the card.
+
+**Keyboard and screen readers:**
+- the dialog is named with the product;
+- focus moves in and stays inside, Escape closes it, and focus returns to the button on close;
+- clicking the backdrop also closes it.
+
+**The page behind:** the carousel's autoplay holds while the dialog is open. Nothing locks the page's scrolling or changes its size, so nothing behind it moves.
+
+**When there is no dialog:** without JavaScript, or in a browser without native dialogs, the button stays hidden and the cards keep their links.

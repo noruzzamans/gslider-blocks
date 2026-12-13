@@ -77,7 +77,10 @@ export const bindVariations = ( wrapper ) => {
 	wrapper
 		.querySelectorAll( '.gslider-product-carousel-variations[hidden]' )
 		.forEach( ( chooser ) => {
-			const card = chooser.closest( '.gslider-product-carousel-card' );
+			// A card, or the quick view, which has the same parts.
+			const card = chooser.closest(
+				'.gslider-product-carousel-card, .gslider-product-carousel-quick-view-product'
+			);
 			const button = card?.querySelector( '[data-gslider-variable]' );
 			if ( ! card || ! button ) {
 				return;
@@ -94,7 +97,7 @@ export const bindVariations = ( wrapper ) => {
 				'.gslider-product-carousel-price .price'
 			);
 			const image = card.querySelector(
-				'.gslider-product-carousel-image-link > img'
+				'.gslider-product-carousel-image-link > img, .gslider-product-carousel-quick-view-image'
 			);
 			const original = {
 				price: price?.innerHTML,

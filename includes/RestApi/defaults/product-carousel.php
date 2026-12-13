@@ -685,6 +685,11 @@ return [
 		'Tablet' => false,
 		'Mobile' => false,
 	],
+	'showQuickView' => [
+		'Desktop' => false,
+		'Tablet' => false,
+		'Mobile' => false,
+	],
 	'showSaleCountdown' => [
 		'Desktop' => false,
 		'Tablet' => false,
@@ -1208,6 +1213,7 @@ return [
 	'saleCountdownColor' => '',
 	'saleCountdownBoxColor' => '',
 	'buyNowText' => '',
+	'quickViewText' => '',
 	'productPriceFontFamily' => '',
 	'productPriceFontSize' => [
 		'Desktop' => '',

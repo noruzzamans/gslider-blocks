@@ -66,6 +66,7 @@ const elementAttributes = {
 	showQuantity: responsive( false ),
 	showVariations: responsive( false ),
 	showBuyNow: responsive( false ),
+	showQuickView: responsive( false ),
 	showSaleCountdown: responsive( false ),
 
 	/**
@@ -173,6 +174,7 @@ const elementAttributes = {
 
 	/** "Buy now": adds and opens the checkout; empty keeps "Buy now" */
 	buyNowText: { type: 'string', default: '' },
+	quickViewText: { type: 'string', default: '' },
 
 	/** Price */
 	...typographyAttributes( 'productPrice' ),

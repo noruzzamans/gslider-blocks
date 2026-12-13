@@ -53,6 +53,17 @@ export const ButtonPanel = ( {
 				'gslider-blocks'
 			) }
 		/>
+		<InputControls
+			label={ __( 'Quick View Text', 'gslider-blocks' ) }
+			value={ attributes.quickViewText || '' }
+			onChangeValue={ ( value ) =>
+				setAttributes( { quickViewText: value } )
+			}
+			helpText={ __(
+				'Turn the quick view button on in Show / Hide Elements. It opens the product’s images, price, description and add to cart in a dialog; leave empty to keep “Quick view”.',
+				'gslider-blocks'
+			) }
+		/>
 	</PanelBody>
 );
 

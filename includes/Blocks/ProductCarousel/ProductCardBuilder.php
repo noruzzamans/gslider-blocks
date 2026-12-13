@@ -201,7 +201,7 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          * @param callable    $callback Receives the product's post; returns HTML.
          * @return string HTML, or an empty string without a post.
          */
-        private static function with_product( \WC_Product $product, callable $callback ): string {
+        public static function with_product( \WC_Product $product, callable $callback ): string {
             $post = get_post( $product->get_id() );
             if ( ! $post instanceof \WP_Post ) {
                 return '';
@@ -354,18 +354,11 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             if ( '' !== $stock ) {
                 $parts['stock'] = '            <div class="gslider-product-carousel-stock">' . $stock . '</div>' . "\n"; // WooCommerce's filtered stock HTML and an escaped bar.
             }
-            $chooser = self::shows( $context, 'show_button' ) && ! empty( $context['show_variations'] ) ? ProductVariations::render( $product, $image_size ) : '';
-            $button  = self::shows( $context, 'show_button' ) ? self::render_button( $product, (string) ( $context['button_text'] ?? '' ), '' !== $chooser ) : '';
-            if ( ! empty( $context['show_buy_now'] ) ) {
-                $button .= self::render_buy_now( $product, $button, (string) ( $context['buy_now_text'] ?? '' ), $name );
-            }
-            $button  = $chooser . $button;
-            if ( ! empty( $context['show_quantity'] ) && false !== strpos( $button, 'data-gslider-add-to-cart' ) && ! $product->is_sold_individually() ) {
-                $button = self::render_quantity( $product, $name ) . $button;
-            }
+            $button = self::shows( $context, 'show_button' ) ? self::purchase_html( $product, $name, $context, $image_size ) : '';
+            $quick  = ! empty( $context['show_quick_view'] ) ? self::render_quick_view_button( $product, (string) ( $context['quick_view_text'] ?? '' ), $name ) : '';
             $share  = ! empty( $context['show_share'] ) ? self::render_share( $product, $context, $link, $name ) : '';
-            if ( '' !== $button || '' !== $share ) {
-                $parts['button'] = '            <div class="gslider-product-carousel-actions">' . $button . $share . '</div>' . "\n"; // WooCommerce's filtered loop button and the escaped share area.
+            if ( '' !== $button || '' !== $quick || '' !== $share ) {
+                $parts['button'] = '            <div class="gslider-product-carousel-actions">' . $button . $quick . $share . '</div>' . "\n"; // WooCommerce's filtered loop button, the escaped quick view button and the escaped share area.
             }
             foreach ( self::element_order( $context['element_order'] ?? null ) as $part ) {
                 $html .= $parts[ $part ] ?? ''; // Built and escaped above.
@@ -375,6 +368,63 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             $html .= '</div>' . "\n";
 
             return $html;
+        }
+
+        /**
+         * What buys the product: the variation chooser, the quantity field,
+         * WooCommerce's loop button handed to the cart module, and "Buy now",
+         * as the context turns them on. The card and the quick view share it.
+         *
+         * @since 1.2.4
+         *
+         * @param \WC_Product $product    Product, set up as the global product.
+         * @param string      $name       Plain product name.
+         * @param array       $context    `show_variations`, `show_quantity`, `show_buy_now`, `button_text`, `buy_now_text`.
+         * @param string      $image_size Image size of the variation images.
+         * @return string HTML.
+         */
+        public static function purchase_html( \WC_Product $product, string $name, array $context, string $image_size = 'woocommerce_thumbnail' ): string {
+            $chooser = ! empty( $context['show_variations'] ) ? ProductVariations::render( $product, $image_size ) : '';
+            $button  = self::render_button( $product, (string) ( $context['button_text'] ?? '' ), '' !== $chooser );
+            if ( ! empty( $context['show_buy_now'] ) ) {
+                $button .= self::render_buy_now( $product, $button, (string) ( $context['buy_now_text'] ?? '' ), $name );
+            }
+            $button = $chooser . $button;
+            if ( ! empty( $context['show_quantity'] ) && false !== strpos( $button, 'data-gslider-add-to-cart' ) && ! $product->is_sold_individually() ) {
+                $button = self::render_quantity( $product, $name ) . $button;
+            }
+            return $button;
+        }
+
+        /**
+         * The quick view button. It opens a dialog the block's script fills
+         * from the quick view route, so it is hidden until the script shows
+         * it: without JavaScript the card's links still open the product.
+         *
+         * @param \WC_Product $product Product.
+         * @param string      $text    Custom button text, or empty.
+         * @param string      $name    Plain product name.
+         * @return string Escaped HTML, or an empty string without a REST address.
+         */
+        private static function render_quick_view_button( \WC_Product $product, string $text, string $name ): string {
+            if ( ! function_exists( 'rest_url' ) ) {
+                return '';
+            }
+            $label = trim( wp_strip_all_tags( $text ) );
+            $label = '' !== $label ? $label : __( 'Quick view', 'gslider-blocks' );
+            return '<button type="button" class="gslider-product-carousel-quick-view-button" hidden'
+                . ' data-gslider-quick-view="' . esc_attr( (string) $product->get_id() ) . '"'
+                . ' data-quick-view-url="' . esc_url( rest_url( ProductQuickView::ROUTE_NAMESPACE . '/' . ProductQuickView::ROUTE_BASE . '/' . $product->get_id() ) ) . '"'
+                . ' data-product-name="' . esc_attr( $name ) . '"'
+                . ' data-product-url="' . esc_url( $product->get_permalink() ) . '"'
+                . ' data-close-text="' . esc_attr__( 'Close', 'gslider-blocks' ) . '"'
+                . ' data-loading-text="' . esc_attr__( 'Loading…', 'gslider-blocks' ) . '"'
+                . ' data-error-text="' . esc_attr__( 'The product could not be loaded.', 'gslider-blocks' ) . '"'
+                . ' data-open-text="' . esc_attr__( 'Open the product page', 'gslider-blocks' ) . '"'
+                . ' aria-haspopup="dialog"'
+                /* translators: 1: button text, such as "Quick view", 2: product name. */
+                . ' aria-label="' . esc_attr( sprintf( __( '%1$s: %2$s', 'gslider-blocks' ), $label, $name ) ) . '">'
+                . esc_html( $label ) . '</button>';
         }
 
         /**
