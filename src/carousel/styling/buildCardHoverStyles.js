@@ -5,7 +5,8 @@
  *
  * The same presets as Post Carousel's, with two differences for new blocks:
  * a card also shows its hover state while a link or button inside it has
- * keyboard focus, and nothing moves for people who ask for reduced motion.
+ * focus (`:focus-within`; StyleGenerator drops `:has()` from block styles),
+ * and nothing moves for people who ask for reduced motion.
  * Post Carousel keeps its own builder (`buildCardMediaStyles.js`) for now.
  */
 
@@ -88,7 +89,7 @@ export const buildCardHoverStyles = ( attributes, card ) => {
 			${ card } {
 				transition: transform ${ duration }ms ease-out, box-shadow ${ duration }ms ease-out, border-color ${ duration }ms ease-out;
 			}
-			${ card }:has(:focus-visible) { ${ active } }
+			${ card }:focus-within { ${ active } }
 		}
 		@media (prefers-reduced-motion: no-preference) and (hover: hover) {
 			${ card }:hover { ${ active } }

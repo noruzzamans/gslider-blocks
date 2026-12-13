@@ -143,10 +143,57 @@ export const bindCardLink = ( wrapper ) => {
 	} );
 };
 
+/**
+ * Entrance animation of the cards (`gslider-entrance-{name}`): each card
+ * gets the animation classes once it enters the viewport and loses them
+ * when the animation ends, so a hover transform works afterwards. The shared
+ * script hides the cards until then and sets the duration, delay and stagger;
+ * with reduced motion it does nothing, and neither does this.
+ *
+ * @param {Element} wrapper Carousel wrapper.
+ */
+export const bindEntrance = ( wrapper ) => {
+	const view = wrapper.ownerDocument.defaultView;
+	const cards = [
+		...wrapper.querySelectorAll(
+			'.gslider-product-carousel-card.gslider-has-entrance-anim'
+		),
+	];
+	if (
+		! cards.length ||
+		! view?.IntersectionObserver ||
+		view.matchMedia?.( '(prefers-reduced-motion: reduce)' ).matches
+	) {
+		return;
+	}
+	const observer = new view.IntersectionObserver(
+		( entries ) => {
+			entries.forEach( ( { isIntersecting, target } ) => {
+				const name = ( /(?:^|\s)gslider-entrance-([\w-]+)/.exec(
+					target.className
+				) || [] )[ 1 ];
+				if ( ! isIntersecting || ! name ) {
+					return;
+				}
+				observer.unobserve( target );
+				target.addEventListener(
+					'animationend',
+					() => target.classList.remove( 'animated', name ),
+					{ once: true }
+				);
+				target.classList.add( 'animated', name );
+			} );
+		},
+		{ threshold: 0.15 }
+	);
+	cards.forEach( ( card ) => observer.observe( card ) );
+};
+
 document.addEventListener( 'DOMContentLoaded', () => {
 	initCarousels( WRAPPER_SELECTOR );
 	document.querySelectorAll( WRAPPER_SELECTOR ).forEach( ( wrapper ) => {
 		bindProductEvents( wrapper );
 		bindCardLink( wrapper );
+		bindEntrance( wrapper );
 	} );
 } );

@@ -61,7 +61,11 @@ if ( ! class_exists( '\GSlider\Carousel\AnimationContext', false ) ) {
         }
 
         /**
-         * Classes of one card for the shared front-end script.
+         * Classes of one card for the front-end scripts.
+         *
+         * The entrance animation is only named (`gslider-entrance-{name}`):
+         * the block's script starts it when the card enters the viewport. So
+         * without JavaScript, and for crawlers, every card is simply there.
          *
          * @param array $context Animation context from build().
          * @return string[]
@@ -69,9 +73,8 @@ if ( ! class_exists( '\GSlider\Carousel\AnimationContext', false ) ) {
         public static function card_classes( array $context ): array {
             $classes = array();
             if ( ! empty( $context['has_entrance_animation'] ) ) {
-                $classes[] = 'animated';
-                $classes[] = (string) $context['card_entrance_animation'];
                 $classes[] = 'gslider-has-entrance-anim';
+                $classes[] = 'gslider-entrance-' . (string) $context['card_entrance_animation'];
             }
             if ( ! empty( $context['enable_tilt'] ) ) {
                 $classes[] = 'gslider-has-tilt';

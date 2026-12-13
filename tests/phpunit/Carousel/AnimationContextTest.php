@@ -5,7 +5,7 @@
  * Verifies that:
  * 1. No animation is on by default, with Post Carousel's defaults for the timings.
  * 2. Entrance, stagger, hover and tilt settings are read, and unknown hover animations and easings fall back.
- * 3. Cards get the entrance and tilt classes the shared script reads.
+ * 3. Cards name the entrance animation without starting it, and get the tilt class.
  *
  * @package GSlider\Tests\Carousel
  */
@@ -77,7 +77,7 @@ class AnimationContextTest {
 			)
 		);
 		$this->assert_same( array( 'zoomIn', true, 900, 'linear', true, 'lift-zoom', true ), array( $context['card_entrance_animation'], $context['has_entrance_animation'], $context['animation_duration']['Desktop'], $context['animation_easing'], $context['enable_stagger'], $context['card_hover_animation'], $context['enable_tilt'] ), 'The settings are read' );
-		$this->assert_same( array( 'animated', 'zoomIn', 'gslider-has-entrance-anim', 'gslider-has-tilt' ), AnimationContext::card_classes( $context ), 'Cards get the entrance and tilt classes' );
+		$this->assert_same( array( 'gslider-has-entrance-anim', 'gslider-entrance-zoomIn', 'gslider-has-tilt' ), AnimationContext::card_classes( $context ), 'Cards name the entrance (started by the script) and get the tilt class' );
 
 		$odd = AnimationContext::build(
 			array(

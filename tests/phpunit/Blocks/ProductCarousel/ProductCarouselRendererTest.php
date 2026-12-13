@@ -628,7 +628,8 @@ class ProductCarouselRendererTest {
 		$this->assert_contains( 'data-animation-settings=', $html, 'The entrance settings reach the shared script' );
 		$this->assert_contains( 'data-stagger-enabled="1"', $html, 'The stagger reaches the shared script' );
 		$this->assert_contains( 'data-tilt-max=', $html, 'The tilt reaches the shared script' );
-		$this->assert_contains( 'animated fadeInUp gslider-has-entrance-anim gslider-has-tilt', $html, 'Every card carries the entrance and tilt classes' );
+		$this->assert_contains( 'gslider-has-entrance-anim gslider-entrance-fadeInUp gslider-has-tilt', $html, 'Every card names its entrance and carries the tilt class' );
+		$this->assert_not_contains( ' animated ', $html, 'No card starts animating from the markup, so it shows without JavaScript' );
 		$html = ProductCarouselRenderer::render( array() );
 		$this->assert_not_contains( 'gslider-has-entrance-anim', $html, 'No animation by default' );
 		$this->assert_not_contains( 'data-animation-settings', $html, 'No animation settings by default' );
