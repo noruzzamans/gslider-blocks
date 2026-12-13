@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T16:19:35+00:00\n"
+"POT-Creation-Date: 2026-12-13T16:23:05+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -232,9 +232,9 @@ msgstr ""
 #. translators: %d: Number of remaining categories.
 #. translators: %d: number of categories not shown.
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:214
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:310
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:335
 #: src/blocks/post-carousel/edit.js:1493
-#: src/blocks/product-carousel/components/ProductCard.js:234
+#: src/blocks/product-carousel/components/ProductCard.js:260
 msgid "%d more category"
 msgid_plural "%d more categories"
 msgstr[0] ""
@@ -243,9 +243,9 @@ msgstr[1] ""
 #. translators: %d: Number of remaining tags.
 #. translators: %d: number of tags not shown.
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:232
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:312
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:337
 #: src/blocks/post-carousel/edit.js:1531
-#: src/blocks/product-carousel/components/ProductCard.js:250
+#: src/blocks/product-carousel/components/ProductCard.js:276
 msgid "%d more tag"
 msgid_plural "%d more tags"
 msgstr[0] ""
@@ -394,65 +394,65 @@ msgstr ""
 msgid "Top rated"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:171
-#: src/blocks/product-carousel/components/ProductCard.js:560
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:173
+#: src/blocks/product-carousel/components/ProductCard.js:590
 msgid "Out of stock"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:265
-#: src/blocks/product-carousel/components/ProductCard.js:179
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:290
+#: src/blocks/product-carousel/components/ProductCard.js:205
 msgid "Read more"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:352
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:377
 #: src/blocks/product-carousel/components/ProductCard.js:123
 msgid "Sale!"
 msgstr ""
 
 #. translators: %d: discount in percent.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:364
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:389
 #: src/blocks/product-carousel/components/ProductCard.js:138
 msgid "Up to -%d%%"
 msgstr ""
 
 #. translators: %d: discount in percent.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:366
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:391
 #: src/blocks/product-carousel/components/ProductCard.js:140
 msgid "-%d%%"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:447
-#: src/blocks/product-carousel/components/ProductCard.js:343
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:472
+#: src/blocks/product-carousel/components/ProductCard.js:369
 msgid "Not yet rated"
 msgstr ""
 
 #. translators: %s: number of customer reviews.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:460
-#: src/blocks/product-carousel/components/ProductCard.js:356
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:485
+#: src/blocks/product-carousel/components/ProductCard.js:382
 msgid "%s customer review"
 msgid_plural "%s customer reviews"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of items sold, 2: number of items left.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:495
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:520
 msgid "%1$s sold, %2$s left"
 msgstr ""
 
 #. translators: 1: button text, 2: product name.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:536
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:561
 msgid "%1$s: &ldquo;%2$s&rdquo;"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:374
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:391
 msgid "Left Arrow"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:375
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:392
 msgid "Right Arrow"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:406
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:423
 msgid "Product thumbnails"
 msgstr ""
 
@@ -2666,6 +2666,7 @@ msgstr ""
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:35
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:20
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:33
+#: src/blocks/product-carousel/inspector/NamePanel.js:22
 #: src/components/animation-control/index.js:15
 #: src/components/animation-control/index.js:75
 #: src/components/image-control/index.js:159
@@ -3593,12 +3594,14 @@ msgstr ""
 #: src/blocks/post-carousel/inspector/styles/ExcerptStylePanel.js:29
 #: src/blocks/post-carousel/inspector/styles/TitleStylePanel.js:20
 #: src/blocks/product-carousel/inspector/DescriptionPanels.js:22
+#: src/blocks/product-carousel/inspector/NamePanel.js:24
 msgid "Words"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/styles/ExcerptStylePanel.js:30
 #: src/blocks/post-carousel/inspector/styles/TitleStylePanel.js:21
 #: src/blocks/product-carousel/inspector/DescriptionPanels.js:23
+#: src/blocks/product-carousel/inspector/NamePanel.js:25
 msgid "Characters"
 msgstr ""
 
@@ -4037,11 +4040,11 @@ msgid "Placeholder"
 msgstr ""
 
 #. translators: %s: rating.
-#: src/blocks/product-carousel/components/ProductCard.js:342
+#: src/blocks/product-carousel/components/ProductCard.js:368
 msgid "Rated %s out of 5"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductCard.js:405
+#: src/blocks/product-carousel/components/ProductCard.js:431
 msgid "Stock bar: the page shows how many were sold and how many are left."
 msgstr ""
 
@@ -4093,29 +4096,29 @@ msgstr ""
 msgid "No published product that is visible in the shop matches these settings. Change them, or show other products."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:200
+#: src/blocks/product-carousel/components/ProductPreview.js:203
 msgid "Loading products…"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:205
+#: src/blocks/product-carousel/components/ProductPreview.js:208
 msgid "The products could not be loaded"
 msgstr ""
 
 #. translators: %s: error message from the WooCommerce Store API.
-#: src/blocks/product-carousel/components/ProductPreview.js:217
+#: src/blocks/product-carousel/components/ProductPreview.js:220
 msgid "WooCommerce answered: %s"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:220
+#: src/blocks/product-carousel/components/ProductPreview.js:223
 msgid "unknown error"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:250
+#: src/blocks/product-carousel/components/ProductPreview.js:253
 msgid "Show the latest products"
 msgstr ""
 
 #. translators: %d: number of products in the preview.
-#: src/blocks/product-carousel/components/ProductPreview.js:258
+#: src/blocks/product-carousel/components/ProductPreview.js:261
 msgid "%d product shown."
 msgid_plural "%d products shown."
 msgstr[0] ""
@@ -4130,7 +4133,7 @@ msgstr ""
 msgid "Product Carousel needs WooCommerce %1$s or newer. This site runs WooCommerce %2$s. Update WooCommerce to use it. Until then, nothing shows on the page."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector.js:95
+#: src/blocks/product-carousel/inspector.js:96
 msgid "Show Part of the Next Product"
 msgstr ""
 
@@ -4245,18 +4248,22 @@ msgid "Full"
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/DescriptionPanels.js:24
+#: src/blocks/product-carousel/inspector/NamePanel.js:23
 msgid "Lines"
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/DescriptionPanels.js:30
+#: src/blocks/product-carousel/inspector/NamePanel.js:36
 msgid "Most Words"
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/DescriptionPanels.js:35
+#: src/blocks/product-carousel/inspector/NamePanel.js:41
 msgid "Most Characters"
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/DescriptionPanels.js:40
+#: src/blocks/product-carousel/inspector/NamePanel.js:31
 msgid "Most Lines"
 msgstr ""
 
@@ -4290,6 +4297,57 @@ msgstr ""
 
 #: src/blocks/product-carousel/inspector/EmptyResultPanel.js:33
 msgid "Shown on the page when no product matches. Leave it empty to show nothing."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/NamePanel.js:11
+#: src/constants/index.js:164
+msgid "H2"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/NamePanel.js:12
+#: src/constants/index.js:165
+msgid "H3"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/NamePanel.js:13
+#: src/constants/index.js:166
+msgid "H4"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/NamePanel.js:14
+#: src/constants/index.js:167
+msgid "H5"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/NamePanel.js:15
+#: src/constants/index.js:168
+msgid "H6"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/NamePanel.js:16
+#: src/constants/index.js:169
+msgid "P"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/NamePanel.js:17
+msgid "Div"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/NamePanel.js:72
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:61
+msgid "Product Name"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/NamePanel.js:77
+msgid "Name Tag"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/NamePanel.js:85
+msgid "Limit Long Names"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/NamePanel.js:102
+msgid "Lines keep the whole name and show the first lines. Words and characters cut it; screen readers still hear the full name."
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/PresetPanel.js:58
@@ -4645,10 +4703,6 @@ msgstr ""
 
 #: src/blocks/product-carousel/inspector/TextStylePanels.js:33
 msgid "Ribbon"
-msgstr ""
-
-#: src/blocks/product-carousel/inspector/TextStylePanels.js:61
-msgid "Product Name"
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/TextStylePanels.js:98
@@ -5798,30 +5852,6 @@ msgstr ""
 
 #: src/constants/index.js:163
 msgid "H1"
-msgstr ""
-
-#: src/constants/index.js:164
-msgid "H2"
-msgstr ""
-
-#: src/constants/index.js:165
-msgid "H3"
-msgstr ""
-
-#: src/constants/index.js:166
-msgid "H4"
-msgstr ""
-
-#: src/constants/index.js:167
-msgid "H5"
-msgstr ""
-
-#: src/constants/index.js:168
-msgid "H6"
-msgstr ""
-
-#: src/constants/index.js:169
-msgid "P"
 msgstr ""
 
 #: src/constants/index.js:170

@@ -31,6 +31,7 @@ import { RatingPanel, RatingStylePanel } from './inspector/RatingPanels';
 import StockStylePanel from './inspector/StockStylePanel';
 import { BadgesPanel, BadgesStylePanel } from './inspector/BadgePanels';
 import { TermsPanel, TermsStylePanel } from './inspector/TermPanels';
+import NamePanel from './inspector/NamePanel';
 import {
 	DescriptionPanel,
 	DescriptionStylePanel,
@@ -121,6 +122,13 @@ const Inspector = ( { attributes, setAttributes } ) => {
 							onToggle={ () => togglePanel( 'pagination' ) }
 						/>
 					) }
+					<NamePanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						deviceType={ deviceType }
+						isOpen={ openPanel === 'name' }
+						onToggle={ () => togglePanel( 'name' ) }
+					/>
 					<TermsPanel
 						attributes={ attributes }
 						setAttributes={ setAttributes }

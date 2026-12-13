@@ -62,6 +62,8 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          *
          * Context keys, each optional:
          * - `name_tag`: tag of the product name, default `h3`.
+         * - `name_limit_type`: `none` (default), `lines` (clamped by the styles),
+         *   `words` or `characters`, with `name_limit` as the most of them.
          * - `show_image`, `show_name`, `show_price`, `show_badge`, `show_button`:
          *   whether the image, the name, the price, the sale badge and the
          *   add to cart button print, default true.
@@ -206,7 +208,9 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
                 $html .= '            ' . $terms . "\n"; // Escaped term names and links.
             }
             if ( $show_name ) {
-                $html .= '            <' . $name_tag . ' class="gslider-product-carousel-name"><a class="gslider-product-carousel-name-link" href="' . esc_url( $link ) . '">' . esc_html( $name ) . '</a></' . $name_tag . '>' . "\n";
+                $name_limit = (string) ( $context['name_limit_type'] ?? 'none' );
+                $name_class = 'gslider-product-carousel-name' . ( 'lines' === $name_limit ? ' is-clamped' : '' );
+                $html      .= '            <' . $name_tag . ' class="' . $name_class . '"><a class="gslider-product-carousel-name-link" href="' . esc_url( $link ) . '">' . self::name_html( $name, $name_limit, (int) ( $context['name_limit'] ?? 2 ) ) . '</a></' . $name_tag . '>' . "\n";
             }
             $description = self::render_description( $product, $context, $link, $name );
             if ( '' !== $description ) {
@@ -233,6 +237,27 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             $html .= '</div>' . "\n";
 
             return $html;
+        }
+
+        /**
+         * The name inside its link: cut to words or characters when asked, with
+         * the full name kept for screen readers.
+         *
+         * @param string $name  Plain product name, as get_the_title() gives it.
+         * @param string $type  Limit type.
+         * @param int    $limit Most words or characters.
+         * @return string Escaped HTML.
+         */
+        private static function name_html( string $name, string $type, int $limit ): string {
+            if ( 'words' !== $type && 'characters' !== $type ) {
+                return esc_html( $name );
+            }
+            $plain = html_entity_decode( $name, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+            $cut   = ProductDescription::cut( $plain, $type, $limit );
+            if ( $cut === $plain ) {
+                return esc_html( $name );
+            }
+            return '<span aria-hidden="true">' . esc_html( $cut ) . '</span><span class="screen-reader-text">' . esc_html( $name ) . '</span>';
         }
 
         /**

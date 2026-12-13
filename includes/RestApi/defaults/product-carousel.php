@@ -805,6 +805,13 @@ return [
 	'termLabelColorSwitcher' => 'normal',
 	'termLabelColor' => '',
 	'termLabelColorHover' => '',
+	'productNameTag' => 'h3',
+	'productNameLimitType' => 'none',
+	'productNameLimit' => [
+		'Desktop' => 2,
+		'Tablet' => 2,
+		'Mobile' => 2,
+	],
 	'productNameFontFamily' => '',
 	'productNameFontSize' => [
 		'Desktop' => '',

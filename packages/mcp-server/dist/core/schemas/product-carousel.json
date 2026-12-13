@@ -23,7 +23,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 565,
+  "totalAttributes": 568,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -112,6 +112,21 @@
     "productDescriptionSource": [
       "short",
       "full"
+    ],
+    "productNameLimitType": [
+      "none",
+      "lines",
+      "words",
+      "characters"
+    ],
+    "productNameTag": [
+      "h2",
+      "h3",
+      "h4",
+      "h5",
+      "h6",
+      "p",
+      "div"
     ],
     "productSource": [
       "latest",
@@ -1804,6 +1819,22 @@
     "termLabelColorHover": {
       "type": "string",
       "default": ""
+    },
+    "productNameTag": {
+      "type": "string",
+      "default": "h3"
+    },
+    "productNameLimitType": {
+      "type": "string",
+      "default": "none"
+    },
+    "productNameLimit": {
+      "type": "object",
+      "default": {
+        "Desktop": 2,
+        "Tablet": 2,
+        "Mobile": 2
+      }
     },
     "productNameFontFamily": {
       "type": "string",

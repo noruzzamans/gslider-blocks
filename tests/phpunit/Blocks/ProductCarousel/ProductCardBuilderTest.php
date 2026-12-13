@@ -19,6 +19,7 @@
  * 14. Other badges stack in their corner; the sale or out-of-stock badge in the same corner is the first of the stack, never covered.
  * 15. Category and tag labels show up to their limit, linked or plain, with the number left out; names are escaped.
  * 16. The description shows under the name, cut or clamped, escaped, with an optional "Read more" link that names the product.
+ * 17. A long name can be clamped to lines or cut to words or characters, keeping the full name for screen readers.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
  */
@@ -152,6 +153,7 @@ class ProductCardBuilderTest {
 		$this->test_badge_stacks();
 		$this->test_term_labels();
 		$this->test_description();
+		$this->test_name_limit();
 		fwrite( STDOUT, "\nAll ProductCardBuilder tests passed.\n" );
 	}
 
@@ -866,6 +868,32 @@ class ProductCardBuilderTest {
 		$this->assert_contains( '>See more<span class="screen-reader-text">', $html, 'A custom link text is plain and trimmed' );
 
 		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $bare, array( 'show_description' => true, 'show_read_more' => true ) ), 'gslider-product-carousel-description' ), 'A product without a description prints nothing, not even the link' );
+	}
+
+	/**
+	 * Test 17: name limit.
+	 *
+	 * @return void
+	 */
+	public function test_name_limit(): void {
+		$this->reset();
+		$product = gslider_wc_stub_add_product( array( 'name' => 'Organic Cotton Zip Hoodie & Beanie Set' ) );
+		$short   = gslider_wc_stub_add_product( array( 'name' => 'Cap' ) );
+
+		$html = ProductCardBuilder::render_card( $product, array( 'name_limit_type' => 'lines', 'name_limit' => 2 ) );
+		$this->assert_contains( '<h3 class="gslider-product-carousel-name is-clamped"><a class="gslider-product-carousel-name-link" href="https://example.org/product/product-' . $product->get_id() . '/">Organic Cotton Zip Hoodie &amp; Beanie Set</a></h3>', $html, 'Lines keep the whole name and add the clamp class' );
+
+		$html = ProductCardBuilder::render_card( $product, array( 'name_limit_type' => 'words', 'name_limit' => 3 ) );
+		$this->assert_contains( '<span aria-hidden="true">Organic Cotton Zip…</span><span class="screen-reader-text">Organic Cotton Zip Hoodie &amp; Beanie Set</span>', $html, 'Three words are shown; screen readers hear the full name' );
+
+		$html = ProductCardBuilder::render_card( $product, array( 'name_limit_type' => 'characters', 'name_limit' => 28 ) );
+		$this->assert_contains( '<span aria-hidden="true">Organic Cotton Zip Hoodie &amp;…</span>', $html, 'Characters cut at a word boundary; the "&" stays whole' );
+
+		$html = ProductCardBuilder::render_card( $short, array( 'name_limit_type' => 'words', 'name_limit' => 3 ) );
+		$this->assert_contains( 'gslider-product-carousel-name-link" href="https://example.org/product/product-' . $short->get_id() . '/">Cap</a>', $html, 'A name within the limit is printed as it is' );
+
+		$this->assert_contains( '<div class="gslider-product-carousel-name"><a', ProductCardBuilder::render_card( $short, array( 'name_tag' => 'div' ) ), 'The name can be a div' );
+		$this->assert_contains( '<h3 class="gslider-product-carousel-name"><a', ProductCardBuilder::render_card( $short, array( 'name_tag' => 'script' ) ), 'An unknown tag falls back to h3' );
 	}
 }
 

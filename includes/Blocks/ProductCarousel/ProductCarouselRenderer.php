@@ -190,14 +190,28 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
          * @return int
          */
         private static function description_limit( array $attributes, string $type ): int {
-            $raw   = $attributes['productDescriptionLimit'] ?? null;
+            return self::limit_for( $attributes['productDescriptionLimit'] ?? null, $type, 'lines' === $type ? 2 : 20 );
+        }
+
+        /**
+         * A text limit from the Desktop key, within the range of its type:
+         * 1 to 200 words, 1 to 1000 characters or 1 to 10 lines.
+         *
+         * @since 1.2.4
+         *
+         * @param mixed  $raw      Responsive map or number.
+         * @param string $type     `words`, `characters` or `lines`.
+         * @param int    $fallback Default.
+         * @return int
+         */
+        private static function limit_for( $raw, string $type, int $fallback ): int {
             $value = is_array( $raw ) ? ( $raw['Desktop'] ?? null ) : $raw;
             $max   = array(
                 'words'      => 200,
                 'characters' => 1000,
                 'lines'      => 10,
             );
-            return is_numeric( $value ) ? min( $max[ $type ], max( 1, (int) $value ) ) : ( 'lines' === $type ? 2 : 20 );
+            return is_numeric( $value ) ? min( $max[ $type ] ?? 10, max( 1, (int) $value ) ) : $fallback;
         }
 
         /**
@@ -289,6 +303,9 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $context['category_max']            = self::desktop_number( $attributes['categoryLabelMax'] ?? null, 2 );
             $context['tag_max']                 = self::desktop_number( $attributes['tagLabelMax'] ?? null, 2 );
             $context['term_links']              = false !== ( $attributes['termLabelLink'] ?? true );
+            $context['name_tag']                = isset( $attributes['productNameTag'] ) && is_string( $attributes['productNameTag'] ) ? $attributes['productNameTag'] : 'h3';
+            $context['name_limit_type']         = isset( $attributes['productNameLimitType'] ) && in_array( $attributes['productNameLimitType'], array( 'none', 'lines', 'words', 'characters' ), true ) ? $attributes['productNameLimitType'] : 'none';
+            $context['name_limit']              = 'none' === $context['name_limit_type'] ? 2 : self::limit_for( $attributes['productNameLimit'] ?? null, $context['name_limit_type'], 2 );
             $context['show_description']        = isset( $attributes['showProductDescription'] ) && is_array( $attributes['showProductDescription'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showProductDescription'] );
             $context['description_source']      = 'full' === ( $attributes['productDescriptionSource'] ?? 'short' ) ? 'full' : 'short';
             $context['description_limit_type']  = isset( $attributes['productDescriptionLimitType'] ) && in_array( $attributes['productDescriptionLimitType'], array( 'words', 'characters', 'lines' ), true ) ? $attributes['productDescriptionLimitType'] : 'words';

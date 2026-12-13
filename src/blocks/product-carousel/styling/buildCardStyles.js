@@ -36,6 +36,21 @@ const TOGGLED_PARTS = [
 ];
 
 /**
+ * A line clamp of 1 to 10 lines, when the limit type is `lines`.
+ *
+ * @param {string} type  Limit type.
+ * @param {*}      lines Lines for the device.
+ * @return {string} Declaration or an empty string.
+ */
+const lineClamp = ( type, lines ) =>
+	type === 'lines' && lines
+		? `-webkit-line-clamp: ${ Math.min(
+				10,
+				Math.max( 1, parseInt( lines, 10 ) || 2 )
+		  ) };`
+		: '';
+
+/**
  * A declaration when the value is set.
  *
  * @param {string} property CSS property.
@@ -281,24 +296,20 @@ export const buildCardDeviceStyles = ( attributes, device, wrapper ) =>
 			buildTypographyCss( attributes, 'termLabel', device )
 		),
 		rule(
+			`${ wrapper } .gslider-product-carousel-name.is-clamped`,
+			lineClamp(
+				attributes.productNameLimitType,
+				attributes.productNameLimit?.[ device ]
+			)
+		),
+		rule(
 			`${ wrapper } .gslider-product-carousel-description-text`,
 			[
 				buildTypographyCss( attributes, 'productDescription', device ),
-				attributes.productDescriptionLimitType === 'lines' &&
-				attributes.productDescriptionLimit?.[ device ]
-					? `-webkit-line-clamp: ${ Math.min(
-							10,
-							Math.max(
-								1,
-								parseInt(
-									attributes.productDescriptionLimit[
-										device
-									],
-									10
-								) || 2
-							)
-					  ) };`
-					: '',
+				lineClamp(
+					attributes.productDescriptionLimitType,
+					attributes.productDescriptionLimit?.[ device ]
+				),
 			].join( ' ' )
 		),
 		rule(

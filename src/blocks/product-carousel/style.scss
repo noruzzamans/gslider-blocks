@@ -345,6 +345,14 @@ $pagination: ".swiper-pagination-product-carousel";
 	.gslider-product-carousel-name {
 		margin: 12px 0 4px;
 		overflow-wrap: anywhere;
+
+		/* The whole name stays in the page; the styles show the first lines. */
+		&.is-clamped {
+			display: -webkit-box;
+			overflow: hidden;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: 2;
+		}
 	}
 
 	/* Description under the name; "lines" clamps it with the block styles. */

@@ -558,6 +558,9 @@ class ProductCarouselRendererTest {
 				'category_max'            => 2,
 				'tag_max'                 => 2,
 				'term_links'              => true,
+				'name_tag'                => 'h3',
+				'name_limit_type'         => 'none',
+				'name_limit'              => 2,
 				'show_description'        => false,
 				'description_source'      => 'short',
 				'description_limit_type'  => 'words',
@@ -607,6 +610,10 @@ class ProductCarouselRendererTest {
 		$this->assert_same( array( 'short', 'words', 200 ), array( $parts['description_source'], $parts['description_limit_type'], $parts['description_limit'] ), 'Unknown values fall back; words are capped at 200' );
 		$parts = ProductCarouselRenderer::build_card_context( array( 'productDescriptionLimitType' => 'characters', 'productDescriptionLimit' => array( 'Desktop' => 5000 ) ) );
 		$this->assert_same( 1000, $parts['description_limit'], 'Characters are capped at 1000' );
+		$parts = ProductCarouselRenderer::build_card_context( array( 'productNameTag' => 'h5', 'productNameLimitType' => 'words', 'productNameLimit' => array( 'Desktop' => 4, 'Tablet' => 9 ) ) );
+		$this->assert_same( array( 'h5', 'words', 4 ), array( $parts['name_tag'], $parts['name_limit_type'], $parts['name_limit'] ), 'The name tag and the Desktop word limit reach the cards' );
+		$parts = ProductCarouselRenderer::build_card_context( array( 'productNameTag' => array( 'h1' ), 'productNameLimitType' => 'pages' ) );
+		$this->assert_same( array( 'h3', 'none' ), array( $parts['name_tag'], $parts['name_limit_type'] ), 'A malformed tag and an unknown limit fall back' );
 		$this->assert_contains( 'has-badge-top-left has-badge-pill', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'saleBadgePosition' => 'top-left', 'saleBadgeShape' => 'pill' ) ) ), 'The wrapper carries the badge classes' );
 	}
 

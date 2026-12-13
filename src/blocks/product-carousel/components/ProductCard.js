@@ -142,6 +142,32 @@ export const saleBadgeText = ( product, content = 'text', custom = '' ) => {
 };
 
 /**
+ * The product name, cut to words or characters when asked, with the full
+ * name kept for screen readers, as ProductCardBuilder::name_html() prints it.
+ *
+ * @param {Object} props       Component properties.
+ * @param {string} props.name  Plain name.
+ * @param {string} props.type  Limit type.
+ * @param {number} props.limit Most words or characters.
+ * @return {Element|string} Name.
+ */
+const NameText = ( { name, type, limit } ) => {
+	if ( type !== 'words' && type !== 'characters' ) {
+		return name;
+	}
+	const cut = cutDescription( name, type, limit );
+	if ( cut === name ) {
+		return name;
+	}
+	return (
+		<>
+			<span aria-hidden="true">{ cut }</span>
+			<span className="screen-reader-text">{ name }</span>
+		</>
+	);
+};
+
+/**
  * The description and "Read more" link, as
  * ProductCardBuilder::render_description() prints them.
  *
@@ -473,6 +499,8 @@ const AddToCartButton = ( { product, buttonText } ) => {
  * @param {Object}  props                      Component props.
  * @param {Object}  props.product              Store API product.
  * @param {string}  props.nameTag              Tag of the product name.
+ * @param {string}  props.nameLimitType        `none`, `lines`, `words` or `characters`.
+ * @param {number}  props.nameLimit            Most lines, words or characters.
  * @param {boolean} props.showImage            Whether the image (and the sale badge on it) shows.
  * @param {boolean} props.showName             Whether the name shows.
  * @param {boolean} props.showPrice            Whether the price shows.
@@ -509,6 +537,8 @@ const AddToCartButton = ( { product, buttonText } ) => {
 const ProductCard = ( {
 	product,
 	nameTag = 'h3',
+	nameLimitType = 'none',
+	nameLimit = 2,
 	showImage = true,
 	showName = true,
 	showPrice = true,
@@ -636,13 +666,21 @@ const ProductCard = ( {
 						onClick={ stay }
 					/>
 					{ showName && (
-						<NameTag className="gslider-product-carousel-name">
+						<NameTag
+							className={ `gslider-product-carousel-name${
+								nameLimitType === 'lines' ? ' is-clamped' : ''
+							}` }
+						>
 							<a
 								className="gslider-product-carousel-name-link"
 								href={ link }
 								onClick={ stay }
 							>
-								{ name }
+								<NameText
+									name={ name }
+									type={ nameLimitType }
+									limit={ nameLimit }
+								/>
 							</a>
 						</NameTag>
 					) }
