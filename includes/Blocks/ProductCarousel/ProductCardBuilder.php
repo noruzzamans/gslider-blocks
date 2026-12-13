@@ -46,6 +46,32 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
         public const HOVER_EFFECTS = array( 'fade', 'slide', 'zoom', 'flip' );
 
         /**
+         * Parts of the card body in their default order. The `cardElementOrder`
+         * attribute changes it; content-order.js holds the same list.
+         *
+         * @since 1.2.4
+         *
+         * @var string[]
+         */
+        public const ELEMENT_ORDER = array( 'terms', 'name', 'description', 'rating', 'price', 'meta', 'stock', 'button' );
+
+        /**
+         * A complete order of the card parts: unknown and repeated keys are
+         * dropped and missing ones are added at the end, in their default
+         * order. Mirrors normalizeElementOrder() in content-order.js.
+         *
+         * @since 1.2.4
+         *
+         * @param mixed $raw_order Stored `cardElementOrder`.
+         * @return string[] Every card part, once.
+         */
+        public static function element_order( $raw_order ): array {
+            $order = is_array( $raw_order ) ? array_values( array_unique( array_intersect( $raw_order, self::ELEMENT_ORDER ) ) ) : array();
+
+            return array_merge( $order, array_values( array_diff( self::ELEMENT_ORDER, $order ) ) );
+        }
+
+        /**
          * Cards printed with a button so far in this request, so the IDs
          * WooCommerce gives a button's description stay unique when one
          * product shows in two carousels.
@@ -229,38 +255,42 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
                 $html .= '        </div>' . "\n";
             }
             $html .= '        <div class="gslider-product-carousel-body">' . "\n";
+            $parts = array();
             $terms = self::render_terms( $product, $context );
             if ( '' !== $terms ) {
-                $html .= '            ' . $terms . "\n"; // Escaped term names and links.
+                $parts['terms'] = '            ' . $terms . "\n"; // Escaped term names and links.
             }
             if ( $show_name ) {
-                $name_limit = (string) ( $context['name_limit_type'] ?? 'none' );
-                $name_class = 'gslider-product-carousel-name' . ( 'lines' === $name_limit ? ' is-clamped' : '' );
-                $html      .= '            <' . $name_tag . ' class="' . $name_class . '"><a class="gslider-product-carousel-name-link" href="' . esc_url( $link ) . '">' . self::name_html( $name, $name_limit, (int) ( $context['name_limit'] ?? 2 ) ) . '</a></' . $name_tag . '>' . "\n";
+                $name_limit    = (string) ( $context['name_limit_type'] ?? 'none' );
+                $name_class    = 'gslider-product-carousel-name' . ( 'lines' === $name_limit ? ' is-clamped' : '' );
+                $parts['name'] = '            <' . $name_tag . ' class="' . $name_class . '"><a class="gslider-product-carousel-name-link" href="' . esc_url( $link ) . '">' . self::name_html( $name, $name_limit, (int) ( $context['name_limit'] ?? 2 ) ) . '</a></' . $name_tag . '>' . "\n";
             }
             $description = self::render_description( $product, $context, $link, $name );
             if ( '' !== $description ) {
-                $html .= '            ' . $description . "\n"; // Escaped text and link.
+                $parts['description'] = '            ' . $description . "\n"; // Escaped text and link.
             }
             $rating = self::shows( $context, 'show_rating' ) ? self::render_rating( $product, $context ) : '';
             if ( '' !== $rating ) {
-                $html .= '            <div class="gslider-product-carousel-rating">' . $rating . '</div>' . "\n"; // WooCommerce's filtered rating HTML.
+                $parts['rating'] = '            <div class="gslider-product-carousel-rating">' . $rating . '</div>' . "\n"; // WooCommerce's filtered rating HTML.
             }
             $price = self::shows( $context, 'show_price' ) ? (string) $product->get_price_html() : '';
             if ( '' !== $price ) {
-                $html .= '            <div class="gslider-product-carousel-price"><span class="price">' . $price . '</span></div>' . "\n"; // Filtered WooCommerce price HTML.
+                $parts['price'] = '            <div class="gslider-product-carousel-price"><span class="price">' . $price . '</span></div>' . "\n"; // Filtered WooCommerce price HTML.
             }
             $meta = self::render_meta( $product, $context );
             if ( '' !== $meta ) {
-                $html .= '            ' . $meta . "\n"; // Escaped labels and values.
+                $parts['meta'] = '            ' . $meta . "\n"; // Escaped labels and values.
             }
             $stock = self::render_stock( $product, $context );
             if ( '' !== $stock ) {
-                $html .= '            <div class="gslider-product-carousel-stock">' . $stock . '</div>' . "\n"; // WooCommerce's filtered stock HTML and an escaped bar.
+                $parts['stock'] = '            <div class="gslider-product-carousel-stock">' . $stock . '</div>' . "\n"; // WooCommerce's filtered stock HTML and an escaped bar.
             }
             $button = self::shows( $context, 'show_button' ) ? self::render_button( $product, (string) ( $context['button_text'] ?? '' ) ) : '';
             if ( '' !== $button ) {
-                $html .= '            <div class="gslider-product-carousel-actions">' . $button . '</div>' . "\n"; // WooCommerce's filtered loop button.
+                $parts['button'] = '            <div class="gslider-product-carousel-actions">' . $button . '</div>' . "\n"; // WooCommerce's filtered loop button.
+            }
+            foreach ( self::element_order( $context['element_order'] ?? null ) as $part ) {
+                $html .= $parts[ $part ] ?? ''; // Built and escaped above.
             }
             $html .= '        </div>' . "\n";
             $html .= '    </article>' . "\n";

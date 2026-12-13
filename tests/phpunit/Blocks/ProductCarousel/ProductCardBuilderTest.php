@@ -24,6 +24,7 @@
  * 19. The chosen image size reaches WooCommerce's image, and a chosen placeholder replaces the store's only for products without an image.
  * 20. SKU, brand, weight and dimensions print with their labels in the store's units; empty values and hidden details print nothing.
  * 21. One public custom field prints as text with an optional label; protected fields, WooCommerce's own data, filtered keys and non-text values never print.
+ * 22. The body parts print in the chosen order; a bad order is completed in the default order, and the default order is today's.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
  */
@@ -162,6 +163,7 @@ class ProductCardBuilderTest {
 		$this->test_image_size_and_placeholder();
 		$this->test_meta();
 		$this->test_custom_field();
+		$this->test_element_order();
 		fwrite( STDOUT, "\nAll ProductCardBuilder tests passed.\n" );
 	}
 
@@ -1054,6 +1056,55 @@ class ProductCardBuilderTest {
 		);
 		$this->assert_same( '', ProductCardBuilder::custom_field_value( $product, 'secret_note' ), 'A field the is_protected_meta filter protects never prints' );
 		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $product, array_merge( $on, array( 'custom_field_key' => 'secret_note' ) ) ), 'gslider-product-carousel-meta' ), 'A protected field leaves no empty line' );
+	}
+
+	/**
+	 * Test 22: element order.
+	 *
+	 * @return void
+	 */
+	public function test_element_order(): void {
+		$this->reset();
+		$product = gslider_wc_stub_add_product(
+			array(
+				'name'              => 'Ordered Tee',
+				'regular_price'     => '18',
+				'sku'               => 'OT-1',
+				'short_description' => 'A soft tee.',
+				'average_rating'    => 4,
+				'rating_count'      => 2,
+			)
+		);
+		$classes = array(
+			'name'        => 'gslider-product-carousel-name"',
+			'description' => 'gslider-product-carousel-description"',
+			'rating'      => 'gslider-product-carousel-rating"',
+			'price'       => 'gslider-product-carousel-price"',
+			'meta'        => 'gslider-product-carousel-meta"',
+			'button'      => 'gslider-product-carousel-actions"',
+		);
+		$positions = static function ( string $html ) use ( $classes ): array {
+			$found = array();
+			foreach ( $classes as $part => $class ) {
+				$found[ $part ] = strpos( $html, $class );
+			}
+			asort( $found );
+			return array_keys( $found );
+		};
+		$context = array( 'show_description' => true, 'show_sku' => true );
+		$this->assert_true( ! in_array( false, array_map( static function ( $class ) use ( $product, $context ) { return strpos( ProductCardBuilder::render_card( $product, $context ), $class ); }, $classes ), true ), 'Every compared part is on the card' );
+
+		$this->assert_same( ProductCardBuilder::ELEMENT_ORDER, ProductCardBuilder::element_order( null ), 'No order gives the default one' );
+		$this->assert_same( array( 'button', 'price', 'terms', 'name', 'description', 'rating', 'meta', 'stock' ), ProductCardBuilder::element_order( array( 'button', 'price', 'button', 'nope', 7 ) ), 'Unknown and repeated keys are dropped, missing ones added in order' );
+		$this->assert_same( ProductCardBuilder::ELEMENT_ORDER, ProductCardBuilder::element_order( 'name,price' ), 'A string is not an order' );
+
+		$default = ProductCardBuilder::render_card( $product, $context );
+		$this->assert_same( array( 'name', 'description', 'rating', 'price', 'meta', 'button' ), $positions( $default ), 'The default order is name, description, rating, price, details, button' );
+		$this->assert_same( $default, ProductCardBuilder::render_card( $product, $context + array( 'element_order' => ProductCardBuilder::ELEMENT_ORDER ) ), 'The default order prints the same card' );
+
+		$html = ProductCardBuilder::render_card( $product, $context + array( 'element_order' => array( 'price', 'name', 'button', 'rating', 'description' ) ) );
+		$this->assert_same( array( 'price', 'name', 'button', 'rating', 'description', 'meta' ), $positions( $html ), 'The parts print in the chosen order; the details, left out of it, come after' );
+		$this->assert_same( substr_count( $default, '<' ), substr_count( $html, '<' ), 'Reordering adds and drops nothing' );
 	}
 }
 

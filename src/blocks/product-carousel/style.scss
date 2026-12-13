@@ -112,6 +112,12 @@ $pagination: ".swiper-pagination-product-carousel";
 		}
 	}
 
+	/* The button goes to the bottom only as the last part: moved up by the
+	   card element order, it stays with the parts around it. */
+	.gslider-product-carousel-actions:not(:last-child) {
+		margin-top: 0;
+	}
+
 	/* WooCommerce floats its stars; in a card they follow the text alignment. */
 	.gslider-product-carousel-rating {
 		margin: 4px 0;

@@ -2,6 +2,40 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody } from '@wordpress/components';
 import ResponsiveToggleControl from '@Components/responsive-toggle-control';
+import ContentOrderControl from '@Components/content-order-control';
+import { normalizeElementOrder } from '../content-order';
+
+/** Parts of the card body, for the order control. */
+const ORDER_ITEMS = [
+	{
+		key: 'terms',
+		label: __( 'Categories and Tags', 'gslider-blocks' ),
+		icon: 'category',
+	},
+	{ key: 'name', label: __( 'Name', 'gslider-blocks' ), icon: 'heading' },
+	{
+		key: 'description',
+		label: __( 'Description', 'gslider-blocks' ),
+		icon: 'editor-alignleft',
+	},
+	{
+		key: 'rating',
+		label: __( 'Rating', 'gslider-blocks' ),
+		icon: 'star-filled',
+	},
+	{ key: 'price', label: __( 'Price', 'gslider-blocks' ), icon: 'tag' },
+	{
+		key: 'meta',
+		label: __( 'Product Details', 'gslider-blocks' ),
+		icon: 'list-view',
+	},
+	{
+		key: 'stock',
+		label: __( 'Stock', 'gslider-blocks' ),
+		icon: 'archive',
+	},
+	{ key: 'button', label: __( 'Button', 'gslider-blocks' ), icon: 'cart' },
+];
 
 const TOGGLE_ITEMS = [
 	{ key: 'showNavigation', label: __( 'Show Navigation', 'gslider-blocks' ) },
@@ -86,6 +120,19 @@ const ShowHidePanel = ( {
 				setAttributes={ setAttributes }
 			/>
 		) ) }
+
+		<ContentOrderControl
+			label={ __( 'Card Elements Order', 'gslider-blocks' ) }
+			items={ ORDER_ITEMS }
+			order={ normalizeElementOrder( attributes.cardElementOrder ) }
+			onChange={ ( order ) =>
+				setAttributes( { cardElementOrder: order } )
+			}
+			help={ __(
+				'Drag the parts to change their order in the card, under or beside the image.',
+				'gslider-blocks'
+			) }
+		/>
 	</PanelBody>
 );
 
