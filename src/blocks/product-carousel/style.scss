@@ -572,14 +572,15 @@ $pagination: ".swiper-pagination-product-carousel";
 		line-height: 1.4;
 		cursor: pointer;
 
-		&[hidden] {
-			display: none;
-		}
-
 		&:focus-visible {
 			outline: 2px solid #1e1e1e;
 			outline-offset: 2px;
 		}
+	}
+
+	/* Stays hidden until the script shows it, over the per-device display rule. */
+	.gslider-product-carousel-actions .gslider-product-carousel-quick-view-button[hidden] {
+		display: none;
 	}
 
 	.gslider-product-carousel-actions > .gslider-product-carousel-quick-view-button:first-child {

@@ -609,6 +609,27 @@ const AddToCartButton = ( { product, buttonText } ) => {
 };
 
 /**
+ * Whether a product gets the variation chooser, as on the page: a buyable
+ * variable product with one or two attributes and at most 30 variations.
+ *
+ * @param {Object} product Store API product.
+ * @return {boolean} True when the chooser shows.
+ */
+const hasVariationChooser = ( product ) => {
+	const attributes = ( product.attributes || [] ).filter(
+		( attribute ) => attribute.has_variations
+	);
+	return (
+		product.type === 'variable' &&
+		!! product.is_purchasable &&
+		!! product.is_in_stock &&
+		attributes.length >= 1 &&
+		attributes.length <= 2 &&
+		( product.variations || [] ).length <= 30
+	);
+};
+
+/**
  * The variation choice, as ProductVariations::render() prints it, from the
  * Store API's attributes: buttons per attribute, a select past six values.
  * The editor shows it without choosing.
@@ -618,19 +639,12 @@ const AddToCartButton = ( { product, buttonText } ) => {
  * @return {Element|null} Choice.
  */
 const VariationChooser = ( { product } ) => {
+	if ( ! hasVariationChooser( product ) ) {
+		return null;
+	}
 	const attributes = ( product.attributes || [] ).filter(
 		( attribute ) => attribute.has_variations
 	);
-	if (
-		product.type !== 'variable' ||
-		! product.is_purchasable ||
-		! product.is_in_stock ||
-		attributes.length < 1 ||
-		attributes.length > 2 ||
-		( product.variations || [] ).length > 30
-	) {
-		return null;
-	}
 	return (
 		<div className="gslider-product-carousel-variations">
 			{ attributes.map( ( attribute ) => {
@@ -1073,7 +1087,9 @@ const ProductCard = ( {
 				) }
 				{ showButton &&
 					showQuantity &&
-					product.type === 'simple' &&
+					( product.type === 'simple' ||
+						( showVariations &&
+							hasVariationChooser( product ) ) ) &&
 					product.is_purchasable &&
 					product.is_in_stock &&
 					! product.sold_individually && (

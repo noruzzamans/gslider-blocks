@@ -13,7 +13,7 @@ import {
 import BADGES, { badgePrefix } from '../attributes/badgeKeys';
 import { buildContentPositionStyles } from './buildContentPositionStyles';
 
-/** Card parts that can be hidden per device, with the display they show with. */
+/** Card parts that can be hidden per device, with the display they show with (`block` unless given). */
 const TOGGLED_PARTS = [
 	[ 'showProductImage', '.gslider-product-carousel-image' ],
 	[ 'showProductName', '.gslider-product-carousel-name' ],
@@ -40,7 +40,11 @@ const TOGGLED_PARTS = [
 	[ 'showQuantity', '.gslider-product-carousel-quantity' ],
 	[ 'showVariations', '.gslider-product-carousel-variations' ],
 	[ 'showBuyNow', '.gslider-product-carousel-buy-now' ],
-	[ 'showQuickView', '.gslider-product-carousel-quick-view-button' ],
+	[
+		'showQuickView',
+		'.gslider-product-carousel-quick-view-button',
+		'inline-block',
+	],
 	[ 'showSaleCountdown', '.gslider-product-carousel-countdown' ],
 	[ 'showProductDescription', '.gslider-product-carousel-description' ],
 	[
@@ -338,11 +342,11 @@ export const buildCardDeviceStyles = ( attributes, device, wrapper ) =>
 			[ 'Desktop', 'Tablet', 'Mobile' ].some(
 				( each ) => ! isShown( attributes, key, each )
 			)
-		).map( ( [ key, selector ] ) =>
+		).map( ( [ key, selector, display = 'block' ] ) =>
 			rule(
 				`${ wrapper } ${ selector }`,
 				`display: ${
-					isShown( attributes, key, device ) ? 'block' : 'none'
+					isShown( attributes, key, device ) ? display : 'none'
 				};`
 			)
 		),

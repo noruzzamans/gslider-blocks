@@ -389,11 +389,9 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             if ( ! empty( $context['show_buy_now'] ) ) {
                 $button .= self::render_buy_now( $product, $button, (string) ( $context['buy_now_text'] ?? '' ), $name );
             }
-            $button = $chooser . $button;
-            if ( ! empty( $context['show_quantity'] ) && false !== strpos( $button, 'data-gslider-add-to-cart' ) && ! $product->is_sold_individually() ) {
-                $button = self::render_quantity( $product, $name ) . $button;
-            }
-            return $button;
+            // A variable product's button adds once a variation is chosen, with the quantity.
+            $quantity = ! empty( $context['show_quantity'] ) && ( false !== strpos( $button, 'data-gslider-add-to-cart' ) || '' !== $chooser ) && ! $product->is_sold_individually() ? self::render_quantity( $product, $name ) : '';
+            return $chooser . $quantity . $button;
         }
 
         /**

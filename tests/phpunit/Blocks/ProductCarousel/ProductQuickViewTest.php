@@ -6,7 +6,7 @@
  * 1. The route is a public GET with a numeric ID, registered only with WooCommerce.
  * 2. Only published, visible products without a password that are not variations are shown; others give a 404.
  * 3. The quick view has the gallery with thumbnail buttons, the name, price, short description, the purchase part and a link to the product.
- * 4. A variable product gets the chooser with single-size images, the quantity field shows for a simple product, and the caller's product is restored.
+ * 4. A variable product gets the chooser with single-size images and then the quantity field, a simple product gets the quantity field, and the caller's product is restored.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
  */
@@ -197,6 +197,7 @@ class ProductQuickViewTest {
 		$html               = ProductQuickView::render( $variable );
 		$this->assert_contains( '<div class="gslider-product-carousel-actions"><div class="gslider-product-carousel-variations" hidden', $html, 'A variable product gets the chooser' );
 		$this->assert_contains( 'data-gslider-variable="true"', $html, 'Its button waits for a variation' );
+		$this->assert_true( strpos( $html, 'gslider-product-carousel-variations' ) < strpos( $html, 'gslider-product-carousel-quantity' ) && strpos( $html, 'gslider-product-carousel-quantity' ) < strpos( $html, 'data-gslider-variable' ), 'The chooser, then the quantity, then the button' );
 		$this->assert_contains( 'red-600.jpg', $html, 'Variation images are the quick view size' );
 		$this->assert_true( 'caller-product' === $GLOBALS['product'], 'The caller\'s product is restored' );
 		unset( $GLOBALS['product'] );
