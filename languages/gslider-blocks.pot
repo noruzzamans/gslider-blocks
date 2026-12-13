@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T17:04:24+00:00\n"
+"POT-Creation-Date: 2026-12-13T17:07:30+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -102,7 +102,7 @@ msgstr ""
 #: includes/Admin/DashboardController.php:544
 #: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:161
 #: admin/src/tabs/BlocksTab.js:93
-#: src/blocks/product-carousel/edit.js:249
+#: src/blocks/product-carousel/edit.js:250
 msgid "Product Carousel"
 msgstr ""
 
@@ -1132,7 +1132,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1162
 #: src/blocks/flexi-content/inspector.js:803
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:59
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:70
 #: src/blocks/testimonial/inspector.js:1367
 msgid "Text Alignment"
 msgstr ""
@@ -1545,7 +1545,7 @@ msgstr ""
 #: src/blocks/post-carousel/inspector/styles/TaxonomyStylePanel.js:127
 #: src/blocks/post-carousel/inspector/styles/TitleStylePanel.js:297
 #: src/blocks/product-carousel/inspector/ButtonPanels.js:97
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:82
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:93
 #: src/blocks/testimonial/inspector.js:2219
 #: src/blocks/testimonial/inspector.js:2317
 #: src/blocks/testimonial/inspector.js:2612
@@ -1860,7 +1860,7 @@ msgstr ""
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:343
 #: src/blocks/post-carousel/inspector/styles/TaxonomyStylePanel.js:74
 #: src/blocks/product-carousel/inspector/ButtonPanels.js:88
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:90
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:101
 #: src/blocks/product-carousel/inspector/ImageStylePanel.js:76
 #: src/blocks/product-carousel/inspector/TextStylePanels.js:201
 #: src/blocks/product-carousel/inspector/TextStylePanels.js:277
@@ -4297,7 +4297,15 @@ msgstr ""
 msgid "Cards in a row get the height of the tallest one."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:70
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:60
+msgid "Link the Whole Card"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:61
+msgid "A click anywhere on the card opens the product. The button and other links keep working, and keyboard and screen reader users still meet one product link."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:81
 msgid "Content Position"
 msgstr ""
 

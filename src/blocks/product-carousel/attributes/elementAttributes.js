@@ -89,6 +89,8 @@ const elementAttributes = {
 
 	/** Card layout */
 	equalHeight: { type: 'boolean', default: true },
+	/** A click anywhere on the card opens the product; the button stays its own control */
+	wholeCardLink: { type: 'boolean', default: false },
 	productTextAlign: responsive( '' ),
 	/* Where the name, price and button sit: below, above, left of, right of
 	   or over the image. */

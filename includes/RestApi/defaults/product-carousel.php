@@ -739,6 +739,7 @@ return [
 	'imageTintColor' => 'rgba(0, 0, 0, 0.3)',
 	'imageHoverEffect' => 'none',
 	'equalHeight' => true,
+	'wholeCardLink' => false,
 	'productTextAlign' => [
 		'Desktop' => '',
 		'Tablet' => '',

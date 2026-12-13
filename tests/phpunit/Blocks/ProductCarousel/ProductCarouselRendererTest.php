@@ -614,6 +614,11 @@ class ProductCarouselRendererTest {
 
 		$this->assert_same( array(), ProductCarouselRenderer::badge_classes( array() ), 'No badge class by default, so the theme\'s badge stays' );
 		$this->assert_same( array(), ProductCarouselRenderer::image_classes( array() ), 'No image effect class by default' );
+		$this->assert_not_contains( 'has-card-link', $this->wrapper_class_of( ProductCarouselRenderer::render( array() ) ), 'The card is not one link by default' );
+		$on  = ProductCarouselRenderer::render( array( 'wholeCardLink' => true ) );
+		$off = ProductCarouselRenderer::render( array() );
+		$this->assert_contains( 'has-card-link', $this->wrapper_class_of( $on ), 'The whole-card link is a wrapper class' );
+		$this->assert_same( preg_match_all( '/<(a|button)\\b/', $off ), preg_match_all( '/<(a|button)\\b/', $on ), 'The option adds no link or button, so the tab order and the link list stay the same' );
 		$this->assert_same( array( 'has-image-zoom-out', 'has-image-grayscale-hover' ), ProductCarouselRenderer::image_classes( array( 'imageHoverZoom' => 'zoom-out', 'imageColorMode' => 'grayscale-hover' ) ), 'The hover effect and colour mode become wrapper classes' );
 		$this->assert_same( array(), ProductCarouselRenderer::image_classes( array( 'imageHoverZoom' => 'spin" onload="x', 'imageColorMode' => 'normal' ) ), 'Unknown effects and the normal colour add nothing' );
 		$this->assert_contains( 'has-image-fade has-image-tint', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'imageHoverZoom' => 'fade', 'imageColorMode' => 'tint' ) ) ), 'The wrapper carries the image effect classes' );

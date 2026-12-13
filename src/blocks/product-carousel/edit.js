@@ -214,6 +214,7 @@ export default function Edit( {
 			status.supported && attributes.equalHeight !== false
 				? 'has-equal-height'
 				: '',
+			attributes.wholeCardLink ? 'has-card-link' : '',
 			...badgeClasses( attributes ),
 			...imageClasses( attributes ),
 			( globalClass || '' ).trim(),

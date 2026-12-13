@@ -764,3 +764,30 @@ $pagination: ".swiper-pagination-product-carousel";
 
 	@include image-zoom-on(":hover");
 }
+
+/*
+ * Whole-card link: the product link's area covers the card (the name link,
+ * or the image link when the name is hidden). No element is added, so the
+ * tab order and the link list stay the same. Other links and buttons sit
+ * above it and keep their own action.
+ */
+#{$wrapper}.has-card-link .gslider-product-carousel-card {
+	position: relative;
+	cursor: pointer;
+}
+
+#{$wrapper}.has-card-link .gslider-product-carousel-name-link::after,
+#{$wrapper}.has-card-link .gslider-product-carousel-card:not(:has(.gslider-product-carousel-name-link)) .gslider-product-carousel-image-link::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+}
+
+#{$wrapper}.has-card-link .gslider-product-carousel-card a:not(.gslider-product-carousel-name-link):not(.gslider-product-carousel-image-link),
+#{$wrapper}.has-card-link .gslider-product-carousel-card button,
+#{$wrapper}.has-card-link .gslider-product-carousel-card input,
+#{$wrapper}.has-card-link .gslider-product-carousel-card select {
+	position: relative;
+	z-index: 3;
+}

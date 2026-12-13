@@ -55,6 +55,17 @@ const CardStylePanel = ( {
 			onChange={ ( value ) => setAttributes( { equalHeight: value } ) }
 		/>
 
+		<ToggleControl
+			__nextHasNoMarginBottom
+			label={ __( 'Link the Whole Card', 'gslider-blocks' ) }
+			help={ __(
+				'A click anywhere on the card opens the product. The button and other links keep working, and keyboard and screen reader users still meet one product link.',
+				'gslider-blocks'
+			) }
+			checked={ !! attributes.wholeCardLink }
+			onChange={ ( value ) => setAttributes( { wholeCardLink: value } ) }
+		/>
+
 		<ResponsiveAlignmentControl
 			label={ __( 'Text Alignment', 'gslider-blocks' ) }
 			options={ TEXT_ALIGN }
