@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T17:18:32+00:00\n"
+"POT-Creation-Date: 2026-12-13T17:23:20+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -3049,7 +3049,7 @@ msgstr ""
 
 #: src/blocks/post-carousel/edit.js:1235
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:446
-#: src/blocks/product-carousel/inspector/PresetPanel.js:64
+#: src/blocks/product-carousel/inspector/PresetPanel.js:65
 msgid "Card Preset"
 msgstr ""
 
@@ -3226,7 +3226,7 @@ msgid "Classic"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:19
-#: src/blocks/product-carousel/presets/presetOverlay.js:114
+#: src/blocks/product-carousel/presets/presetOverlay.js:122
 msgid "Overlay"
 msgstr ""
 
@@ -4002,7 +4002,7 @@ msgid "One story at a time across the full width, with the headline over the pho
 msgstr ""
 
 #: src/blocks/post-carousel/presets/presetClassicCard.js:211
-#: src/blocks/product-carousel/presets/presetClassicCard.js:216
+#: src/blocks/product-carousel/presets/presetClassicCard.js:225
 msgid "Classic Card"
 msgstr ""
 
@@ -4551,8 +4551,16 @@ msgstr ""
 msgid "Lines keep the whole name and show the first lines. Words and characters cut it; screen readers still hear the full name."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/PresetPanel.js:58
+#: src/blocks/product-carousel/inspector/PresetPanel.js:59
 msgid "Presets"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/PresetPanel.js:77
+msgid "Colour Scheme"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/PresetPanel.js:78
+msgid "Sets the card, text, button, star and badge colours in one click, over any preset. Single colours can still be changed in the Style tab."
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/ProductsPanel.js:31
@@ -5022,6 +5030,54 @@ msgstr ""
 msgid "Dim Out of Stock Images"
 msgstr ""
 
+#: src/blocks/product-carousel/presets/colorSchemes.js:262
+msgid "Light"
+msgstr ""
+
+#: src/blocks/product-carousel/presets/colorSchemes.js:263
+msgid "White cards with dark text and a dark button."
+msgstr ""
+
+#: src/blocks/product-carousel/presets/colorSchemes.js:266
+msgid "Dark"
+msgstr ""
+
+#: src/blocks/product-carousel/presets/colorSchemes.js:267
+msgid "Dark navy cards with light text and a light button."
+msgstr ""
+
+#: src/blocks/product-carousel/presets/colorSchemes.js:273
+msgid "Warm"
+msgstr ""
+
+#: src/blocks/product-carousel/presets/colorSchemes.js:274
+msgid "Cream cards with brown text and a rust button."
+msgstr ""
+
+#: src/blocks/product-carousel/presets/colorSchemes.js:280
+msgid "Cool"
+msgstr ""
+
+#: src/blocks/product-carousel/presets/colorSchemes.js:281
+msgid "Pale blue cards with navy text and a blue button."
+msgstr ""
+
+#: src/blocks/product-carousel/presets/colorSchemes.js:287
+msgid "High Contrast"
+msgstr ""
+
+#: src/blocks/product-carousel/presets/colorSchemes.js:288
+msgid "Black on white with black borders, for the strongest contrast."
+msgstr ""
+
+#: src/blocks/product-carousel/presets/colorSchemes.js:294
+msgid "Theme Palette"
+msgstr ""
+
+#: src/blocks/product-carousel/presets/colorSchemes.js:295
+msgid "The theme's base and contrast colours, so the cards follow the theme and its style variations."
+msgstr ""
+
 #: src/blocks/product-carousel/presets/presetCenterSpotlight.js:67
 msgid "Center Spotlight"
 msgstr ""
@@ -5030,7 +5086,7 @@ msgstr ""
 msgid "Classic cards in a centred coverflow: the product in the middle faces you at full size and the ones beside it turn away and step back."
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetClassicCard.js:217
+#: src/blocks/product-carousel/presets/presetClassicCard.js:226
 msgid "A white card with a soft border: the image with the sale badge on it, then the name, the price, the stars and the add to cart button."
 msgstr ""
 
@@ -5046,15 +5102,15 @@ msgstr ""
 msgid "Compact cards with the image, the name and the price in a continuous moving row, with a pause button."
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetMinimal.js:203
+#: src/blocks/product-carousel/presets/presetMinimal.js:209
 msgid "Minimal"
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetMinimal.js:204
+#: src/blocks/product-carousel/presets/presetMinimal.js:210
 msgid "Only the image, the name and the price, on the page itself: no card, badge, stars or button. The name links to the product."
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetOverlay.js:115
+#: src/blocks/product-carousel/presets/presetOverlay.js:123
 msgid "The image fills the card and the name and the price sit over its bottom on a dark panel that fades in from the image."
 msgstr ""
 

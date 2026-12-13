@@ -5,6 +5,7 @@ import { PanelBody } from '@wordpress/components';
 import PresetSelector from '@Components/preset-selector';
 import useDerivedAttributes from '@Carousel/inspector/useDerivedAttributes';
 import { DEFAULT_PRESET, PRODUCT_CAROUSEL_PRESETS } from '../preset';
+import { COLOR_SCHEMES, currentColorScheme } from '../presets/colorSchemes';
 
 /**
  * Preset picker of the Product Carousel, as in Post Carousel: thumbnails,
@@ -69,6 +70,21 @@ const PresetPanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
 					currentAttributes={ attributes }
 					columns={ 2 }
 					defaultPresetValue={ DEFAULT_PRESET }
+				/>
+			</div>
+			<div className="gslider-product-carousel-color-schemes">
+				<PresetSelector
+					label={ __( 'Colour Scheme', 'gslider-blocks' ) }
+					help={ __(
+						'Sets the card, text, button, star and badge colours in one click, over any preset. Single colours can still be changed in the Style tab.',
+						'gslider-blocks'
+					) }
+					presets={ COLOR_SCHEMES }
+					value={ currentColorScheme( attributes ) }
+					setAttributes={ setAttributes }
+					currentAttributes={ attributes }
+					columns={ 3 }
+					defaultPresetValue="light"
 				/>
 			</div>
 		</PanelBody>
