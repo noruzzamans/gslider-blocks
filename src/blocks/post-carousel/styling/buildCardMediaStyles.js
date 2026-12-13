@@ -119,6 +119,36 @@ const buildCardHoverPreset = ( attributes ) => {
 };
 
 /**
+ * Keeps the autoplay progress line clear of the cards' rounded corners. The
+ * line spans the carousel from edge to edge, so on a rounded card it would
+ * run straight over the curve; it starts and ends one corner radius in,
+ * using the two corners of the edge it sits on.
+ *
+ * @param {string} blockId Block ID class.
+ * @param {string} radius  Card border radius, "top-left top-right bottom-right bottom-left".
+ * @return {string} CSS rules, or an empty string without a four-value radius.
+ */
+const buildProgressInset = ( blockId, radius ) => {
+	const corners = String( radius || '' )
+		.trim()
+		.split( /\s+/ );
+	if ( corners.length !== 4 ) {
+		return '';
+	}
+	const [ topLeft, topRight, bottomRight, bottomLeft ] = corners;
+	return `
+        .${ blockId } .gslider-autoplay-progress.position-top {
+            left: ${ topLeft };
+            right: ${ topRight };
+        }
+        .${ blockId } .gslider-autoplay-progress.position-bottom {
+            left: ${ bottomLeft };
+            right: ${ bottomRight };
+        }
+	`;
+};
+
+/**
  * Build Desktop Post Card CSS rules.
  *
  * @param {Object} attributes Block attributes.
@@ -254,6 +284,7 @@ export const buildCardDesktop = ( attributes ) => {
 	const duration = cardHoverAnimationDuration?.Desktop || 300;
 
 	return `
+        ${ buildProgressInset( blockId, postCardBorderRadiusDesktopCssStyle ) }
         .${ blockId }.gslider-post-carousel-wrapper {
             --gslider-hero-height-desktop: ${ safeHeroHeightDesktop }px;
             --gslider-hero-height-tablet: ${ safeHeroHeightTablet }px;
@@ -383,6 +414,7 @@ export const buildCardResponsive = ( attributes, device ) => {
             --card-hover-glow-size: ${ cardHoverGlowSize?.[ device ] ?? 15 }px;
             transition: transform ${ duration }ms ease-out, box-shadow ${ duration }ms ease-out, border-color ${ duration }ms ease-out;
         }
+        ${ buildProgressInset( blockId, borderRadius ) }
 	`;
 };
 

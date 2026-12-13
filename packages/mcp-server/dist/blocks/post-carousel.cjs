@@ -6331,6 +6331,23 @@ var buildCardHoverPreset = (attributes2) => {
       return "";
   }
 };
+var buildProgressInset = (blockId, radius) => {
+  const corners = String(radius || "").trim().split(/\s+/);
+  if (corners.length !== 4) {
+    return "";
+  }
+  const [topLeft, topRight, bottomRight, bottomLeft] = corners;
+  return `
+        .${blockId} .gslider-autoplay-progress.position-top {
+            left: ${topLeft};
+            right: ${topRight};
+        }
+        .${blockId} .gslider-autoplay-progress.position-bottom {
+            left: ${bottomLeft};
+            right: ${bottomRight};
+        }
+	`;
+};
 var buildCardDesktop = (attributes2) => {
   const {
     blockId,
@@ -6447,6 +6464,7 @@ var buildCardDesktop = (attributes2) => {
   const hoverBg = buildPostCardBackgroundStyles(attributes2, "Hover");
   const duration = cardHoverAnimationDuration?.Desktop || 300;
   return `
+        ${buildProgressInset(blockId, postCardBorderRadiusDesktopCssStyle)}
         .${blockId}.gslider-post-carousel-wrapper {
             --gslider-hero-height-desktop: ${safeHeroHeightDesktop}px;
             --gslider-hero-height-tablet: ${safeHeroHeightTablet}px;
@@ -6525,6 +6543,7 @@ var buildCardResponsive = (attributes2, device) => {
             --card-hover-glow-size: ${cardHoverGlowSize?.[device] ?? 15}px;
             transition: transform ${duration}ms ease-out, box-shadow ${duration}ms ease-out, border-color ${duration}ms ease-out;
         }
+        ${buildProgressInset(blockId, borderRadius)}
 	`;
 };
 var buildImageWrapperDesktop = (attributes2) => {
