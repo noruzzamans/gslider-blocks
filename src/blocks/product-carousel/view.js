@@ -89,7 +89,64 @@ export const bindProductEvents = ( wrapper ) => {
 	} );
 };
 
+/** Elements of a card that keep their own click. */
+const OWN_CLICK_SELECTOR =
+	'a, button, input, select, textarea, label, summary, [role="button"]';
+
+/**
+ * Whole-card link (`has-card-link`): a click on card space that no link or
+ * button covers opens the product through the card's product link. The
+ * styles already stretch the name link over the card; this covers what they
+ * cannot, such as a card without a name, whose image link is held inside
+ * the image box. No element or tab stop is added.
+ *
+ * @param {Element} wrapper Carousel wrapper.
+ */
+export const bindCardLink = ( wrapper ) => {
+	if (
+		! wrapper.classList.contains( 'has-card-link' ) ||
+		wrapper.dataset.gsliderCardLink === 'true'
+	) {
+		return;
+	}
+	wrapper.dataset.gsliderCardLink = 'true';
+
+	wrapper.addEventListener( 'click', ( event ) => {
+		const card = event.target.closest?.( '.gslider-product-carousel-card' );
+		if (
+			! card ||
+			! wrapper.contains( card ) ||
+			event.defaultPrevented ||
+			event.button !== 0 ||
+			event.target.closest( OWN_CLICK_SELECTOR ) ||
+			// Selecting text is not a click on the card.
+			String( card.ownerDocument.defaultView?.getSelection?.() || '' ) !==
+				''
+		) {
+			return;
+		}
+		const link =
+			card.querySelector( '.gslider-product-carousel-name-link' ) ||
+			card.querySelector( '.gslider-product-carousel-image-link' );
+		if ( ! link ) {
+			return;
+		}
+		if ( event.ctrlKey || event.metaKey || event.shiftKey ) {
+			card.ownerDocument.defaultView?.open(
+				link.href,
+				'_blank',
+				'noopener'
+			);
+			return;
+		}
+		link.click();
+	} );
+};
+
 document.addEventListener( 'DOMContentLoaded', () => {
 	initCarousels( WRAPPER_SELECTOR );
-	document.querySelectorAll( WRAPPER_SELECTOR ).forEach( bindProductEvents );
+	document.querySelectorAll( WRAPPER_SELECTOR ).forEach( ( wrapper ) => {
+		bindProductEvents( wrapper );
+		bindCardLink( wrapper );
+	} );
 } );

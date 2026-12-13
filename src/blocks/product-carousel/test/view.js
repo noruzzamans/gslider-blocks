@@ -1,7 +1,7 @@
 /**
  * Internal dependencies
  */
-import { bindProductEvents, COLLECTION } from '../view';
+import { bindProductEvents, bindCardLink, COLLECTION } from '../view';
 
 jest.mock( '@Carousel/view', () => jest.fn(), { virtual: true } );
 
@@ -108,5 +108,62 @@ describe( 'Product Carousel WooCommerce events', () => {
 
 		expect( viewed.events ).toHaveLength( 0 );
 		viewed.stop();
+	} );
+} );
+
+describe( 'Product Carousel whole-card link', () => {
+	afterEach( () => {
+		document.body.innerHTML = '';
+	} );
+
+	const setup = ( withName = true, withClass = true ) => {
+		const wrapper = carousel(
+			card( 529 ).replace( withName ? '' : /<h3[\s\S]*?<\/h3>/, '' ) +
+				'<button class="extra">x</button>'
+		);
+		if ( withClass ) {
+			wrapper.classList.add( 'has-card-link' );
+		}
+		const price = wrapper.querySelector(
+			'.gslider-product-carousel-price'
+		);
+		const clicks = [];
+		wrapper.querySelectorAll( 'a' ).forEach( ( link ) =>
+			link.addEventListener( 'click', ( event ) => {
+				event.preventDefault();
+				clicks.push( link.className );
+			} )
+		);
+		bindCardLink( wrapper );
+		return { wrapper, price, clicks };
+	};
+
+	it( 'opens the product through the name link from empty card space', () => {
+		const { price, clicks } = setup();
+		price.click();
+		expect( clicks ).toEqual( [ 'gslider-product-carousel-name-link' ] );
+	} );
+
+	it( 'uses the image link when the card has no name', () => {
+		const { price, clicks } = setup( false );
+		price.click();
+		expect( clicks ).toEqual( [ 'gslider-product-carousel-image-link' ] );
+	} );
+
+	it( 'leaves links and buttons their own click', () => {
+		const { wrapper, clicks } = setup();
+		wrapper.querySelector( '.gslider-product-carousel-name-link' ).click();
+		expect( clicks ).toEqual( [ 'gslider-product-carousel-name-link' ] );
+	} );
+
+	it( 'does nothing without the option, and binds once', () => {
+		const { price, clicks } = setup( true, false );
+		price.click();
+		expect( clicks ).toEqual( [] );
+
+		const on = setup();
+		bindCardLink( on.wrapper );
+		on.price.click();
+		expect( on.clicks ).toHaveLength( 1 );
 	} );
 } );
