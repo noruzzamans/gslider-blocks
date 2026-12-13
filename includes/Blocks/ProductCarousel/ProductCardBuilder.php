@@ -397,8 +397,8 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          * The value of a public custom field as plain text.
          *
          * Protected fields (a key that starts with an underscore, or one the
-         * `is_protected_meta` filter protects) and values that are not plain
-         * text never print.
+         * `is_protected_meta` filter protects), WooCommerce's own product data
+         * and `wp_` keys, and values that are not plain text never print.
          *
          * @param \WC_Product $product Product.
          * @param string      $key     Meta key.
@@ -406,7 +406,7 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          */
         public static function custom_field_value( \WC_Product $product, string $key ): string {
             $key = trim( $key );
-            if ( '' === $key || strlen( $key ) > 255 || is_protected_meta( $key, 'post' ) ) {
+            if ( '' === $key || strlen( $key ) > 255 || is_protected_meta( $key, 'post' ) || 0 === stripos( $key, 'wp_' ) || self::is_internal_key( $product, $key ) ) {
                 return '';
             }
             $value = $product->get_meta( $key, true );
@@ -414,6 +414,21 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
                 return '';
             }
             return trim( wp_strip_all_tags( (string) $value ) );
+        }
+
+        /**
+         * Whether a key holds WooCommerce's own product data (such as
+         * `total_sales`), which is not a custom field: WC_Data::get_meta()
+         * would return it through its getter.
+         *
+         * @param \WC_Product $product Product.
+         * @param string      $key     Meta key.
+         * @return bool
+         */
+        private static function is_internal_key( \WC_Product $product, string $key ): bool {
+            $store = is_callable( array( $product, 'get_data_store' ) ) ? $product->get_data_store() : null;
+            return is_object( $store ) && is_callable( array( $store, 'get_internal_meta_keys' ) )
+                && in_array( $key, (array) $store->get_internal_meta_keys(), true );
         }
 
         /**

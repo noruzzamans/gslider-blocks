@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T17:01:19+00:00\n"
+"POT-Creation-Date: 2026-12-13T17:04:24+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -232,7 +232,7 @@ msgstr ""
 #. translators: %d: Number of remaining categories.
 #. translators: %d: number of categories not shown.
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:214
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:487
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:502
 #: src/blocks/post-carousel/edit.js:1493
 #: src/blocks/product-carousel/components/ProductCard.js:379
 msgid "%d more category"
@@ -243,7 +243,7 @@ msgstr[1] ""
 #. translators: %d: Number of remaining tags.
 #. translators: %d: number of tags not shown.
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:232
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:489
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:504
 #: src/blocks/post-carousel/edit.js:1531
 #: src/blocks/product-carousel/components/ProductCard.js:395
 msgid "%d more tag"
@@ -430,30 +430,30 @@ msgstr ""
 msgid "Dimensions:"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:529
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:544
 #: src/blocks/product-carousel/components/ProductCard.js:153
 msgid "Sale!"
 msgstr ""
 
 #. translators: %d: discount in percent.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:541
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:556
 #: src/blocks/product-carousel/components/ProductCard.js:168
 msgid "Up to -%d%%"
 msgstr ""
 
 #. translators: %d: discount in percent.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:543
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:558
 #: src/blocks/product-carousel/components/ProductCard.js:170
 msgid "-%d%%"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:624
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:639
 #: src/blocks/product-carousel/components/ProductCard.js:488
 msgid "Not yet rated"
 msgstr ""
 
 #. translators: %s: number of customer reviews.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:637
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:652
 #: src/blocks/product-carousel/components/ProductCard.js:501
 msgid "%s customer review"
 msgid_plural "%s customer reviews"
@@ -461,12 +461,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of items sold, 2: number of items left.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:672
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:687
 msgid "%1$s sold, %2$s left"
 msgstr ""
 
 #. translators: 1: button text, 2: product name.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:713
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:728
 msgid "%1$s: &ldquo;%2$s&rdquo;"
 msgstr ""
 

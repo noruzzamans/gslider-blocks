@@ -23,7 +23,7 @@
  * 18. The first gallery image is added for the hover effect: lazy, with an empty alt, hidden from screen readers; products without a gallery are unchanged.
  * 19. The chosen image size reaches WooCommerce's image, and a chosen placeholder replaces the store's only for products without an image.
  * 20. SKU, brand, weight and dimensions print with their labels in the store's units; empty values and hidden details print nothing.
- * 21. One public custom field prints as text with an optional label; protected fields, filtered keys and non-text values never print.
+ * 21. One public custom field prints as text with an optional label; protected fields, WooCommerce's own data, filtered keys and non-text values never print.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
  */
@@ -1020,6 +1020,8 @@ class ProductCardBuilderTest {
 					'size_chart'    => array( 'S', 'M' ),
 					'limited'       => true,
 					'warehouse_qty' => 42,
+					'total_sales'   => 410,
+					'wp_old_slug'   => 'old',
 				),
 			)
 		);
@@ -1035,6 +1037,8 @@ class ProductCardBuilderTest {
 
 		$this->assert_same( '', ProductCardBuilder::custom_field_value( $product, '_cost' ), 'A field that starts with an underscore never prints' );
 		$this->assert_same( '', ProductCardBuilder::custom_field_value( $product, ' _cost ' ), 'Spaces do not get around the rule' );
+		$this->assert_same( '', ProductCardBuilder::custom_field_value( $product, 'total_sales' ), 'WooCommerce\'s own product data (total_sales) never prints' );
+		$this->assert_same( '', ProductCardBuilder::custom_field_value( $product, 'wp_old_slug' ), 'wp_ keys never print' );
 		$this->assert_same( '', ProductCardBuilder::custom_field_value( $product, 'size_chart' ), 'An array never prints' );
 		$this->assert_same( '', ProductCardBuilder::custom_field_value( $product, 'limited' ), 'A true or false value never prints' );
 		$this->assert_same( '', ProductCardBuilder::custom_field_value( $product, 'missing' ), 'A missing field prints nothing' );

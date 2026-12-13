@@ -24,7 +24,10 @@ const cache = new Map();
 export const isPublicKey = ( key ) => {
 	const trimmed = String( key || '' ).trim();
 	return (
-		trimmed !== '' && trimmed.length <= 255 && ! trimmed.startsWith( '_' )
+		trimmed !== '' &&
+		trimmed.length <= 255 &&
+		! trimmed.startsWith( '_' ) &&
+		! trimmed.toLowerCase().startsWith( 'wp_' )
 	);
 };
 

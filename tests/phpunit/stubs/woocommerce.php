@@ -819,6 +819,24 @@ if ( ! class_exists( 'WC_Product' ) ) {
 		}
 
 		/**
+		 * Data store stand-in: lists the internal meta keys.
+		 *
+		 * @return object
+		 */
+		public function get_data_store() {
+			return new class() {
+				/**
+				 * Internal meta keys.
+				 *
+				 * @return string[]
+				 */
+				public function get_internal_meta_keys() {
+					return [ '_sku', '_price', '_regular_price', '_sale_price', 'total_sales', '_stock', '_stock_status' ];
+				}
+			};
+		}
+
+		/**
 		 * A meta value.
 		 *
 		 * @param string $key    Meta key.
