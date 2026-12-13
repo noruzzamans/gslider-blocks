@@ -2,7 +2,7 @@
 /**
  * WordPress dependencies
  */
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { PanelBody } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
 import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
@@ -26,6 +26,7 @@ import {
 	STORE_PRODUCTS_PATH,
 	parseProductQueryOptions,
 	countTermFilters,
+	readDate,
 } from '@Utils/getProductQueryArgs';
 import { useProductTaxonomies } from '@Utils/hooks/useProductTaxonomies';
 import { VARIATION_CARD_SOURCES } from '../components/variationCards';
@@ -174,6 +175,47 @@ const OUT_OF_STOCK_OPTIONS = [
 	{ value: false, label: __( 'Show', 'gslider-blocks' ) },
 	{ value: true, label: __( 'Hide', 'gslider-blocks' ) },
 ];
+
+const PUBLISHED_OPTIONS = [
+	{ value: 'any', label: __( 'Any Time', 'gslider-blocks' ) },
+	{ value: 'dates', label: __( 'Between Dates', 'gslider-blocks' ) },
+	{ value: 'last_days', label: __( 'In the Last Days', 'gslider-blocks' ) },
+];
+
+/** Day counts offered for "in the last days"; a saved count not listed is added. */
+const LAST_DAYS = [ 7, 14, 30, 60, 90, 180, 365 ];
+
+/**
+ * Options of the last days control.
+ *
+ * @param {number} days Saved count.
+ * @return {Array} Options.
+ */
+const lastDaysOptions = ( days ) =>
+	[ ...new Set( [ ...LAST_DAYS, days ] ) ]
+		.sort( ( a, b ) => a - b )
+		.map( ( count ) => ( {
+			value: String( count ),
+			label: sprintf(
+				/* translators: %d: number of days. */
+				_n( '%d day', '%d days', count, 'gslider-blocks' ),
+				count
+			),
+		} ) );
+
+/**
+ * Help under a date field: the format, or that the date is not read.
+ *
+ * @param {string} value Typed date.
+ * @return {string} Help text.
+ */
+const dateHelp = ( value ) =>
+	value && ! readDate( value )
+		? __(
+				'Not a date, so it does not filter. Use the year, month and day, such as 2026–12–31.',
+				'gslider-blocks'
+		  )
+		: __( 'Year–month–day, such as 2026–12–31.', 'gslider-blocks' );
 
 const SALE_FILTER_OPTIONS = [
 	{ value: 'all', label: __( 'All Products', 'gslider-blocks' ) },
@@ -620,6 +662,11 @@ const ProductsPanel = ( {
 		includeProducts,
 		hideOutOfStock,
 		saleFilter,
+		productKeyword,
+		publishedRange,
+		publishedAfter,
+		publishedBefore,
+		publishedLastDays,
 	} = attributes;
 	const {
 		source,
@@ -1017,6 +1064,75 @@ const ProductsPanel = ( {
 				/>
 			) }
 
+			{ ! isPicked && (
+				<>
+					<InputControls
+						label={ __( 'Keyword', 'gslider-blocks' ) }
+						value={ productKeyword || '' }
+						onChangeValue={ ( value ) =>
+							setAttributes( { productKeyword: value ?? '' } )
+						}
+						helpText={ __(
+							'Products whose name, description or SKU has this text. The editor preview matches names and SKUs.',
+							'gslider-blocks'
+						) }
+					/>
+					<SelectControls
+						label={ __( 'Published', 'gslider-blocks' ) }
+						options={ PUBLISHED_OPTIONS }
+						value={ publishedRange || 'any' }
+						onChange={ ( value ) =>
+							setAttributes( { publishedRange: value } )
+						}
+					/>
+					{ publishedRange === 'dates' && (
+						<>
+							<InputControls
+								label={ __( 'From', 'gslider-blocks' ) }
+								value={ publishedAfter || '' }
+								onChangeValue={ ( value ) =>
+									setAttributes( {
+										publishedAfter: ( value ?? '' ).trim(),
+									} )
+								}
+								helpText={ dateHelp( publishedAfter ) }
+							/>
+							<InputControls
+								label={ __( 'To', 'gslider-blocks' ) }
+								value={ publishedBefore || '' }
+								onChangeValue={ ( value ) =>
+									setAttributes( {
+										publishedBefore: ( value ?? '' ).trim(),
+									} )
+								}
+								helpText={ dateHelp( publishedBefore ) }
+							/>
+							<p className="components-base-control__help">
+								{ __(
+									'Whole days in the site timezone; leave one empty for an open range.',
+									'gslider-blocks'
+								) }
+							</p>
+						</>
+					) }
+					{ publishedRange === 'last_days' && (
+						<SelectControls
+							label={ __( 'Days', 'gslider-blocks' ) }
+							options={ lastDaysOptions(
+								Number( publishedLastDays ) || 30
+							) }
+							value={ String(
+								Number( publishedLastDays ) || 30
+							) }
+							onChange={ ( value ) =>
+								setAttributes( {
+									publishedLastDays: parseInt( value, 10 ),
+								} )
+							}
+						/>
+					) }
+				</>
+			) }
 			{ source !== 'on_sale' && (
 				<>
 					<SelectControls

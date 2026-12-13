@@ -6,6 +6,7 @@ import {
 	keepWithImage,
 	getProductQueryArgs,
 	parseProductQueryOptions,
+	publishedArgs,
 } from '../getProductQueryArgs';
 
 describe( 'getProductQueryArgs', () => {
@@ -471,6 +472,51 @@ describe( 'Featured filter', () => {
 		expect(
 			getProductQueryArgs( { featuredFilter: 'maybe' } ).featured
 		).toBeUndefined();
+	} );
+
+	it( 'searches by keyword, but not among picked products', () => {
+		expect( getProductQueryArgs( {} ) ).not.toHaveProperty( 'search' );
+		expect(
+			getProductQueryArgs( { productKeyword: ' <b>wool</b>  hat ' } )
+				.search
+		).toBe( 'wool hat' );
+		expect(
+			getProductQueryArgs( { productKeyword: 'x'.repeat( 300 ) } ).search
+		).toHaveLength( 100 );
+		expect(
+			getProductQueryArgs( {
+				productSource: 'picked',
+				includeProducts: '3,4',
+				productKeyword: 'wool',
+			} )
+		).not.toHaveProperty( 'search' );
+	} );
+
+	it( 'covers whole days of a date range', () => {
+		const args = getProductQueryArgs( {
+			publishedRange: 'dates',
+			publishedAfter: '2026-12-31',
+			publishedBefore: '2026-12-01',
+		} );
+		expect( args.after ).toBe( '2026-11-30T23:59:59' );
+		expect( args.before ).toBe( '2027-01-01T00:00:00' );
+		expect(
+			getProductQueryArgs( {
+				publishedRange: 'dates',
+				publishedAfter: '2026-02-30',
+			} )
+		).not.toHaveProperty( 'after' );
+		expect(
+			getProductQueryArgs( { publishedAfter: '2026-12-01' } )
+		).not.toHaveProperty( 'after' );
+	} );
+
+	it( 'reaches back the last days in the site timezone', () => {
+		const now = Date.UTC( 2026, 11, 14, 12, 0, 0 );
+		expect(
+			publishedArgs( { range: 'last_days', days: 7 }, now ).after
+		).toBe( '2026-12-07T12:00:00' );
+		expect( publishedArgs( { range: 'any' }, now ) ).toEqual( {} );
 	} );
 } );
 

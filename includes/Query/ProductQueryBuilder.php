@@ -90,6 +90,33 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
         public const SALE_FILTERS = array( 'all', 'on_sale', 'not_on_sale' );
 
         /**
+         * Publish date ranges: any time, between two dates, or the last days.
+         *
+         * @since 1.2.4
+         *
+         * @var string[]
+         */
+        public const PUBLISHED_RANGES = array( 'any', 'dates', 'last_days' );
+
+        /**
+         * Longest keyword read, in characters.
+         *
+         * @since 1.2.4
+         *
+         * @var int
+         */
+        public const MAX_KEYWORD_LENGTH = 100;
+
+        /**
+         * Most days "published in the last days" reaches back.
+         *
+         * @since 1.2.4
+         *
+         * @var int
+         */
+        public const MAX_LAST_DAYS = 3650;
+
+        /**
          * What the related, upsell and cross-sell sources show when there is
          * no product: nothing, or one of the sources that need no choice.
          *
@@ -176,6 +203,8 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 'with_image_only'   => ! empty( $attributes['onlyWithImage'] ),
                 'filter_relation'   => 'any' === ( $attributes['filterRelation'] ?? 'all' ) ? 'any' : 'all',
                 'sale_filter'       => $sale_filter,
+                'keyword'           => self::read_keyword( $attributes['productKeyword'] ?? '' ),
+                'published'         => self::read_published( $attributes ),
                 'featured_filter'   => in_array( $attributes['featuredFilter'] ?? 'all', array( 'only', 'exclude' ), true ) ? (string) $attributes['featuredFilter'] : 'all',
                 'related_product'   => max( 0, self::read_desktop_int( $attributes, 'relatedProduct', 0 ) ),
                 'related_fallback'  => $related_fallback,
@@ -411,6 +440,17 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 $args = self::filter_by_sale( $args, $sale_filter );
             }
 
+            // A keyword and a publish date range narrow every source; picks stay as picked.
+            if ( 'picked' !== $source ) {
+                if ( '' !== (string) ( $options['keyword'] ?? '' ) ) {
+                    $args = self::narrow_to_ids( $args, self::search_ids( (string) $options['keyword'] ) );
+                }
+                $date_query = self::date_query( (array) ( $options['published'] ?? array() ) );
+                if ( $date_query ) {
+                    $args['date_query'] = array( $date_query );
+                }
+            }
+
             // Brands and another taxonomy narrow every source, and are the brand and taxonomy sources.
             if ( ! empty( $options['brands'] ) ) {
                 $tax_query[] = array(
@@ -495,12 +535,12 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
          */
         private static function filter_by_sale( array $args, string $sale_filter ): array {
             $on_sale = array_map( 'intval', wc_get_product_ids_on_sale() );
+            if ( 'on_sale' === $sale_filter ) {
+                return self::narrow_to_ids( $args, $on_sale );
+            }
             if ( isset( $args['post__in'] ) ) {
                 $ids              = array_map( 'intval', (array) $args['post__in'] );
-                $kept             = 'on_sale' === $sale_filter ? array_intersect( $ids, $on_sale ) : array_diff( $ids, $on_sale );
-                $args['post__in'] = self::ids_or_none( array_values( $kept ) );
-            } elseif ( 'on_sale' === $sale_filter ) {
-                $args['post__in'] = self::ids_or_none( $on_sale );
+                $args['post__in'] = self::ids_or_none( array_values( array_diff( $ids, $on_sale ) ) );
             } elseif ( ! empty( $on_sale ) ) {
                 $args['post__not_in'] = $on_sale;
             }
@@ -540,6 +580,7 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
         }
 
         /**
+<<<<<<< HEAD
          * The product IDs for the options, from the query cache when it
          * holds them (see ProductQueryCache), else from the query, with
          * their posts, meta and terms loaded in a few queries.
@@ -568,6 +609,135 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 _prime_post_caches( $ids, true, true );
             }
             return $ids;
+=======
+         * Keeps only the given products: a set list of IDs is narrowed in its
+         * own order; otherwise the IDs become the list.
+         *
+         * @since 1.2.4
+         *
+         * @param array $args Query arguments.
+         * @param int[] $ids  Products to keep.
+         * @return array Query arguments.
+         */
+        private static function narrow_to_ids( array $args, array $ids ): array {
+            $ids = array_map( 'intval', $ids );
+            if ( isset( $args['post__in'] ) ) {
+                $ids = array_values( array_intersect( array_map( 'intval', (array) $args['post__in'] ), $ids ) );
+            }
+            $args['post__in'] = self::ids_or_none( $ids );
+            return $args;
+        }
+
+        /**
+         * Products that match a keyword as WooCommerce's product search finds
+         * them: in the name, the short or long description, or the SKU, and a
+         * variable product whose variation has the SKU.
+         *
+         * @since 1.2.4
+         *
+         * @param string $keyword Keyword from read_keyword().
+         * @return int[] Product IDs.
+         */
+        private static function search_ids( string $keyword ): array {
+            if ( ! class_exists( '\WC_Data_Store' ) ) {
+                return array();
+            }
+            $ids = \WC_Data_Store::load( 'product' )->search_products( $keyword, '', true, false );
+            return array_values( array_filter( array_map( 'intval', (array) $ids ) ) );
+        }
+
+        /**
+         * The keyword, as plain text, at most MAX_KEYWORD_LENGTH characters.
+         *
+         * @since 1.2.4
+         *
+         * @param mixed $raw Raw attribute.
+         * @return string Keyword, or an empty string.
+         */
+        private static function read_keyword( $raw ): string {
+            if ( ! is_scalar( $raw ) ) {
+                return '';
+            }
+            $keyword = trim( sanitize_text_field( (string) $raw ) );
+            return function_exists( 'mb_substr' ) ? mb_substr( $keyword, 0, self::MAX_KEYWORD_LENGTH ) : substr( $keyword, 0, self::MAX_KEYWORD_LENGTH );
+        }
+
+        /**
+         * The publish date range: `range` (`any`, `dates` or `last_days`),
+         * `after` and `before` (valid `Y-m-d` dates or empty), and `days`.
+         *
+         * @since 1.2.4
+         *
+         * @param array $attributes Raw block attributes.
+         * @return array{range: string, after: string, before: string, days: int}
+         */
+        private static function read_published( array $attributes ): array {
+            $range = isset( $attributes['publishedRange'] ) ? sanitize_key( (string) $attributes['publishedRange'] ) : 'any';
+            if ( ! in_array( $range, self::PUBLISHED_RANGES, true ) ) {
+                $range = 'any';
+            }
+            $after  = self::read_date( $attributes['publishedAfter'] ?? '' );
+            $before = self::read_date( $attributes['publishedBefore'] ?? '' );
+            // Dates typed the wrong way round still make a range.
+            if ( '' !== $after && '' !== $before && $after > $before ) {
+                list( $after, $before ) = array( $before, $after );
+            }
+            $days = isset( $attributes['publishedLastDays'] ) && is_numeric( $attributes['publishedLastDays'] ) ? (int) $attributes['publishedLastDays'] : 30;
+
+            return array(
+                'range'  => $range,
+                'after'  => $after,
+                'before' => $before,
+                'days'   => max( 1, min( self::MAX_LAST_DAYS, $days ) ),
+            );
+        }
+
+        /**
+         * A valid `Y-m-d` date, or an empty string.
+         *
+         * @since 1.2.4
+         *
+         * @param mixed $raw Raw date.
+         * @return string
+         */
+        private static function read_date( $raw ): string {
+            $date = is_scalar( $raw ) ? trim( (string) $raw ) : '';
+            if ( ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $date, $parts ) || ! checkdate( (int) $parts[2], (int) $parts[3], (int) $parts[1] ) ) {
+                return '';
+            }
+            return $date;
+        }
+
+        /**
+         * The date clause of a publish date range, in the site's timezone as
+         * the publish date is stored: whole days from the start of the first
+         * to the end of the last, or from this moment back the chosen days.
+         *
+         * @since 1.2.4
+         *
+         * @param array $published Range from read_published().
+         * @return array Date clause, or an empty array for any time.
+         */
+        private static function date_query( array $published ): array {
+            $clause = array(
+                'column'    => 'post_date',
+                'inclusive' => true,
+            );
+            if ( 'last_days' === ( $published['range'] ?? '' ) ) {
+                $clause['after'] = wp_date( 'Y-m-d H:i:s', time() - (int) $published['days'] * DAY_IN_SECONDS );
+                return $clause;
+            }
+            if ( 'dates' !== ( $published['range'] ?? '' ) ) {
+                return array();
+            }
+            if ( '' !== (string) ( $published['after'] ?? '' ) ) {
+                $clause['after'] = $published['after'] . ' 00:00:00';
+            }
+            if ( '' !== (string) ( $published['before'] ?? '' ) ) {
+                $clause['before'] = $published['before'] . ' 23:59:59';
+            }
+            return isset( $clause['after'] ) || isset( $clause['before'] ) ? $clause : array();
+>>>>>>> origin/main
         }
 
         /**

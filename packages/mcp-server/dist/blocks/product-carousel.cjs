@@ -1698,6 +1698,30 @@ var queryAttributes = {
     type: "boolean",
     default: false
   },
+  /** Products whose name, description or SKU has this text; picks stay as picked. */
+  productKeyword: {
+    type: "string",
+    default: ""
+  },
+  /** any, dates (publishedAfter to publishedBefore) or last_days (publishedLastDays). */
+  publishedRange: {
+    type: "string",
+    default: "any"
+  },
+  /** Y-m-d, in the site's timezone; empty for no start. */
+  publishedAfter: {
+    type: "string",
+    default: ""
+  },
+  /** Y-m-d, in the site's timezone; empty for no end. */
+  publishedBefore: {
+    type: "string",
+    default: ""
+  },
+  publishedLastDays: {
+    type: "number",
+    default: 30
+  },
   /** all, on_sale (on sale only) or not_on_sale; narrows every source but On Sale. */
   saleFilter: {
     type: "string",
