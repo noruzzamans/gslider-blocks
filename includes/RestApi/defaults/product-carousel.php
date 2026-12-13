@@ -47,6 +47,8 @@ return [
 	'productTags' => [],
 	'includeProducts' => '',
 	'hideOutOfStock' => false,
+	'relatedProduct' => 0,
+	'relatedFallback' => 'none',
 	'carouselPerColumn' => [
 		'Desktop' => 3,
 		'Tablet' => 2,

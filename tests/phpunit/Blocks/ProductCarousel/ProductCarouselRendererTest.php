@@ -20,6 +20,7 @@
  * 13. Centred slides and free scroll are off by default and follow their settings.
  * 14. Images load lazily; above the fold, the first view loads at once with a high
  *     priority; optional feature scripts load only for the features that are on.
+ * 15. Related products relate to the product of the block's `postId` context.
  *
  * Case 1 needs a site without WooCommerce, so this file runs itself again in
  * a child process without the WooCommerce stubs for that case.
@@ -54,6 +55,20 @@ if ( ! function_exists( 'get_block_wrapper_attributes' ) ) {
 			$attrs[] = $key . '="' . esc_attr( (string) $value ) . '"';
 		}
 		return implode( ' ', $attrs );
+	}
+}
+
+if ( ! class_exists( 'WP_Block' ) ) {
+	/**
+	 * WP_Block stand-in: only the context the renderer reads.
+	 */
+	class WP_Block {
+		/**
+		 * Block context.
+		 *
+		 * @var array
+		 */
+		public $context = array();
 	}
 }
 
@@ -253,6 +268,7 @@ class ProductCarouselRendererTest {
 		$this->test_thumbnail_strip();
 		$this->test_centered_and_free_scroll();
 		$this->test_image_loading_and_feature_scripts();
+		$this->test_related_products_follow_the_page();
 		fwrite( STDOUT, "\nAll ProductCarouselRenderer tests passed.\n" );
 	}
 
@@ -763,6 +779,35 @@ class ProductCarouselRendererTest {
 		$this->assert_same( array(), ProductCarouselRenderer::feature_script_handles( array(), $features ), 'No feature script loads with every feature off' );
 		$this->assert_same( array( 'gslider-test-countdown' ), ProductCarouselRenderer::feature_script_handles( array( 'enableCountdown' => true, 'enableLightbox' => false ), $features ), 'A feature script loads only when its feature is on' );
 		$this->assert_same( array(), ProductCarouselRenderer::FEATURE_SCRIPTS, 'No optional feature script exists yet' );
+	}
+
+	/**
+	 * Case 15: related products relate to the product of the block's context.
+	 *
+	 * @return void
+	 */
+	public function test_related_products_follow_the_page(): void {
+		gslider_wc_stub_reset();
+		$shirt  = gslider_wc_stub_add_product( array( 'name' => 'Shirt', 'category_ids' => array( 15 ) ) );
+		$hoodie = gslider_wc_stub_add_product( array( 'name' => 'Hoodie', 'category_ids' => array( 15 ) ) );
+		gslider_wc_stub_add_product( array( 'name' => 'Mug', 'category_ids' => array( 20 ) ) );
+
+		$block                    = new WP_Block();
+		$block->context['postId'] = $shirt->get_id();
+		$html                     = ProductCarouselRenderer::render( array( 'productSource' => 'related' ), '', $block );
+		$this->assert_same( array( $hoodie->get_id() ), $GLOBALS['gslider_test_query_args']['post__in'] ?? null, 'The product of the page relates to its category, without itself' );
+		$this->assert_contains( 'Hoodie', $html, 'The related product prints' );
+		$this->assert_same( false, strpos( $html, 'Shirt' ), 'The product itself does not print' );
+
+		$this->assert_same( '', ProductCarouselRenderer::render( array( 'productSource' => 'related' ) ), 'Without a product to relate to, nothing prints' );
+
+		$html = ProductCarouselRenderer::render(
+			array(
+				'productSource'   => 'related',
+				'relatedFallback' => 'latest',
+			)
+		);
+		$this->assert_contains( 'Mug', $html, 'The fallback source prints without a product' );
 	}
 }
 

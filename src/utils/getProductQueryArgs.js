@@ -14,9 +14,20 @@ export const PRODUCT_SOURCES = [
 	'on_sale',
 	'best_selling',
 	'top_rated',
+	'related',
 	'category',
 	'tag',
 	'picked',
+];
+
+/** Related source fallbacks, as ProductQueryBuilder::RELATED_FALLBACKS. */
+export const RELATED_FALLBACKS = [
+	'none',
+	'latest',
+	'featured',
+	'on_sale',
+	'best_selling',
+	'top_rated',
 ];
 
 /** Orders, as ProductQueryBuilder::ORDERBY. */
@@ -105,6 +116,7 @@ export const parseProductQueryOptions = ( attributes = {} ) => {
 	const source = sanitizeKey( attributes.productSource ?? 'latest' );
 	const orderBy = sanitizeKey( attributes.orderBy ?? 'date' );
 	const order = sanitizeKey( attributes.order ?? 'desc' );
+	const relatedFallback = sanitizeKey( attributes.relatedFallback ?? 'none' );
 
 	return {
 		source: PRODUCT_SOURCES.includes( source ) ? source : 'latest',
@@ -125,6 +137,13 @@ export const parseProductQueryOptions = ( attributes = {} ) => {
 		tags: readTermIds( attributes.productTags ),
 		includeProducts: parsePostIds( attributes.includeProducts ?? '' ),
 		hideOutOfStock: notEmpty( attributes.hideOutOfStock ),
+		relatedProduct: Math.max(
+			0,
+			readDesktopInt( attributes, 'relatedProduct', 0 )
+		),
+		relatedFallback: RELATED_FALLBACKS.includes( relatedFallback )
+			? relatedFallback
+			: 'none',
 	};
 };
 
@@ -139,11 +158,18 @@ export const parseProductQueryOptions = ( attributes = {} ) => {
  *   the block shows no product, never every product.
  * - Random order has no Store API equivalent; the preview shows the newest
  *   products, the front end picks at random when the page is rendered.
+ * - The related source relates to the product chosen in the block, or else
+ *   to the product being edited. With neither, the fallback source shows,
+ *   or nothing, as ProductQueryBuilder::resolve_related() does.
  *
- * @param {Object} attributes Block attributes.
+ * @param {Object} attributes       Block attributes.
+ * @param {number} currentProductId ID of the product being edited, 0 when it is not a product.
  * @return {Object|null} Query arguments, or null when no product can match.
  */
-export const getProductQueryArgs = ( attributes = {} ) => {
+export const getProductQueryArgs = (
+	attributes = {},
+	currentProductId = 0
+) => {
 	const options = parseProductQueryOptions( attributes );
 	const args = {
 		catalog_visibility: 'catalog',
@@ -179,6 +205,20 @@ export const getProductQueryArgs = ( attributes = {} ) => {
 			}
 			break;
 
+		case 'related': {
+			const product = options.relatedProduct || currentProductId;
+			if ( ! product ) {
+				return options.relatedFallback === 'none'
+					? null
+					: getProductQueryArgs( {
+							...attributes,
+							productSource: options.relatedFallback,
+					  } );
+			}
+			// The Store API relates products as wc_get_related_products() does, up to per_page.
+			args.related = product;
+			break;
+		}
 		case 'category':
 			if ( ! options.categories.length ) {
 				return null;
@@ -206,7 +246,11 @@ export const getProductQueryArgs = ( attributes = {} ) => {
 			break;
 	}
 
-	if ( options.source !== 'picked' && options.offset > 0 ) {
+	// Hand-picked and related products are a set list; an offset does not apply.
+	if (
+		! [ 'picked', 'related' ].includes( options.source ) &&
+		options.offset > 0
+	) {
 		args.offset = options.offset;
 	}
 

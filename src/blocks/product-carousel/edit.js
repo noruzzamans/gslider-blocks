@@ -117,6 +117,7 @@ export const getWooCommerceNotice = ( status ) => {
  * @param {Function} props.setAttributes Attribute setter.
  * @param {string}   props.clientId      Block client ID.
  * @param {boolean}  props.isSelected    Whether the block is selected.
+ * @param {Object}   props.context       Block context: the post being edited.
  * @return {Element} Editor markup.
  */
 export default function Edit( {
@@ -124,6 +125,7 @@ export default function Edit( {
 	setAttributes,
 	clientId,
 	isSelected,
+	context,
 } ) {
 	const { blockId, globalID, globalClass, presetStyle } = attributes;
 
@@ -215,6 +217,11 @@ export default function Edit( {
 					<ProductPreview
 						attributes={ attributes }
 						setAttributes={ setAttributes }
+						currentProductId={
+							context?.postType === 'product'
+								? Number( context.postId ) || 0
+								: 0
+						}
 					/>
 				) : (
 					<Placeholder

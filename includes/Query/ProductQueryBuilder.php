@@ -48,7 +48,17 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
          *
          * @var string[]
          */
-        public const SOURCES = array( 'latest', 'featured', 'on_sale', 'best_selling', 'top_rated', 'category', 'tag', 'picked' );
+        public const SOURCES = array( 'latest', 'featured', 'on_sale', 'best_selling', 'top_rated', 'related', 'category', 'tag', 'picked' );
+
+        /**
+         * What the related source shows when there is no product to relate
+         * to: nothing, or one of the sources that need no choice.
+         *
+         * @since 1.2.4
+         *
+         * @var string[]
+         */
+        public const RELATED_FALLBACKS = array( 'none', 'latest', 'featured', 'on_sale', 'best_selling', 'top_rated' );
 
         /**
          * Allowlisted order by keys.
@@ -104,6 +114,11 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 $order = 'DESC';
             }
 
+            $related_fallback = isset( $attributes['relatedFallback'] ) ? sanitize_key( (string) $attributes['relatedFallback'] ) : 'none';
+            if ( ! in_array( $related_fallback, self::RELATED_FALLBACKS, true ) ) {
+                $related_fallback = 'none';
+            }
+
             return array(
                 'source'            => $source,
                 'count'             => $count,
@@ -114,7 +129,48 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 'tags'              => self::read_term_ids( $attributes['productTags'] ?? array() ),
                 'include_products'  => PostQueryBuilder::parse_post_ids( $attributes['includeProducts'] ?? '' ),
                 'hide_out_of_stock' => ! empty( $attributes['hideOutOfStock'] ),
+                'related_product'   => max( 0, self::read_desktop_int( $attributes, 'relatedProduct', 0 ) ),
+                'related_fallback'  => $related_fallback,
             );
+        }
+
+        /**
+         * Picks the product the related source relates to.
+         *
+         * The product chosen in the block wins; otherwise the product of the
+         * page, such as in a single product template. A product that does
+         * not exist or is hidden from the shop does not count. With no
+         * product, the fallback source applies, or nothing shows.
+         *
+         * @since 1.2.4
+         *
+         * @param array $options         Options from parse_query_options().
+         * @param int   $current_post_id ID of the post the block shows on, 0 when unknown.
+         * @return array Options; for the related source, with `related_product` set or the fallback source.
+         */
+        public static function resolve_related( array $options, int $current_post_id ): array {
+            if ( 'related' !== ( $options['source'] ?? '' ) ) {
+                return $options;
+            }
+
+            $product_id = (int) ( $options['related_product'] ?? 0 );
+            if ( $product_id <= 0 ) {
+                $product_id = $current_post_id;
+            }
+
+            $product = $product_id > 0 && function_exists( 'wc_get_product' ) ? wc_get_product( $product_id ) : null;
+            if ( $product && $product->is_visible() ) {
+                $options['related_product'] = (int) $product->get_id();
+                return $options;
+            }
+
+            $options['related_product'] = 0;
+            $fallback                   = (string) ( $options['related_fallback'] ?? 'none' );
+            if ( 'none' !== $fallback && in_array( $fallback, self::RELATED_FALLBACKS, true ) ) {
+                $options['source'] = $fallback;
+            }
+
+            return $options;
         }
 
         /**
@@ -214,6 +270,14 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                     );
                     break;
 
+                case 'related':
+                    // Products in the same category or with the same tag, as WooCommerce relates them;
+                    // resolve_related() picked the product, which never shows in its own list.
+                    $product_id       = (int) $options['related_product'];
+                    $related          = $product_id > 0 ? wc_get_related_products( $product_id, (int) $options['count'] ) : array();
+                    $args['post__in'] = self::ids_or_none( array_diff( array_map( 'intval', $related ), array( $product_id ) ) );
+                    break;
+
                 case 'category':
                 case 'tag':
                     $taxonomy = 'category' === $source ? 'product_cat' : 'product_tag';
@@ -234,7 +298,8 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                     break;
             }
 
-            if ( 'picked' !== $source && $options['offset'] > 0 ) {
+            // Hand-picked and related products are a set list; an offset does not apply.
+            if ( ! in_array( $source, array( 'picked', 'related' ), true ) && $options['offset'] > 0 ) {
                 $args['offset'] = (int) $options['offset'];
             }
 

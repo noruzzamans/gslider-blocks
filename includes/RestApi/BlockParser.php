@@ -322,7 +322,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 					break;
 
 				case 'gslider-blocks/product-carousel':
-					$slides = self::normalize_product_carousel( $attrs );
+					$slides = self::normalize_product_carousel( $attrs, $host_post_id );
 					break;
 
 				default:
@@ -1236,15 +1236,16 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 		 *
 		 * @since 1.2.4
 		 *
-		 * @param array $attrs Block attributes merged with defaults.
+		 * @param array $attrs        Block attributes merged with defaults.
+		 * @param int   $host_post_id ID of the post holding the block; a product is the one the related source relates to.
 		 * @return array List of product objects.
 		 */
-		public static function normalize_product_carousel( array $attrs ): array {
+		public static function normalize_product_carousel( array $attrs, int $host_post_id = 0 ): array {
 			if ( ! WooCommerceSupport::is_supported() || ! class_exists( '\WP_Query' ) ) {
 				return [];
 			}
 
-			$query_options = ProductQueryBuilder::parse_query_options( $attrs );
+			$query_options = ProductQueryBuilder::resolve_related( ProductQueryBuilder::parse_query_options( $attrs ), $host_post_id );
 			$posts_query   = ProductQueryBuilder::query( $query_options );
 			$posts         = is_array( $posts_query->posts ) ? $posts_query->posts : [];
 

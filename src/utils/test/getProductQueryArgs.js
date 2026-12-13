@@ -231,4 +231,61 @@ describe( 'getProductQueryArgs', () => {
 			} )
 		);
 	} );
+
+	it( 'relates to the chosen product, or else to the product being edited', () => {
+		expect(
+			getProductQueryArgs(
+				{
+					productSource: 'related',
+					productsPerPage: { Desktop: 4 },
+					offset: { Desktop: 3 },
+					orderBy: 'title',
+					order: 'asc',
+				},
+				51
+			)
+		).toEqual( {
+			catalog_visibility: 'catalog',
+			per_page: 4,
+			orderby: 'title',
+			order: 'asc',
+			related: 51,
+		} );
+		expect(
+			getProductQueryArgs(
+				{ productSource: 'related', relatedProduct: 70 },
+				51
+			)
+		).toEqual( expect.objectContaining( { related: 70 } ) );
+	} );
+
+	it( 'shows the fallback, or nothing, without a product to relate to', () => {
+		expect( getProductQueryArgs( { productSource: 'related' } ) ).toBe(
+			null
+		);
+		expect(
+			getProductQueryArgs( {
+				productSource: 'related',
+				relatedFallback: 'best_selling',
+				offset: 2,
+			} )
+		).toEqual( {
+			catalog_visibility: 'catalog',
+			per_page: 6,
+			orderby: 'popularity',
+			order: 'desc',
+			offset: 2,
+		} );
+		expect(
+			parseProductQueryOptions( {
+				relatedFallback: 'picked',
+				relatedProduct: -5,
+			} )
+		).toEqual(
+			expect.objectContaining( {
+				relatedFallback: 'none',
+				relatedProduct: 0,
+			} )
+		);
+	} );
 } );

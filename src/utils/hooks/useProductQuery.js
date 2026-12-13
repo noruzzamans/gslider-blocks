@@ -61,11 +61,12 @@ const initialState = ( path ) => {
  * returns no products. Only the query attributes count, so a style change
  * does not fetch again.
  *
- * @param {Object} attributes Block attributes.
+ * @param {Object} attributes       Block attributes.
+ * @param {number} currentProductId ID of the product being edited, 0 when it is not a product.
  * @return {{products: Array, isLoading: boolean, error: (Error|null)}} Products, loading state and the request error.
  */
-export const useProductQuery = ( attributes = {} ) => {
-	const args = getProductQueryArgs( attributes );
+export const useProductQuery = ( attributes = {}, currentProductId = 0 ) => {
+	const args = getProductQueryArgs( attributes, currentProductId );
 	const path = args ? addQueryArgs( STORE_PRODUCTS_PATH, args ) : null;
 	// The state remembers the request it belongs to: after a query change it
 	// is not shown for the new query, which starts loading at once.
