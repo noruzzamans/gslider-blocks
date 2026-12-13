@@ -9,7 +9,10 @@ import { Button } from '@wordpress/components';
  * Internal dependencies
  */
 import { useProductQuery } from '@Utils/hooks/useProductQuery';
-import { parseProductQueryOptions } from '@Utils/getProductQueryArgs';
+import {
+	getProductQueryArgs,
+	parseProductQueryOptions,
+} from '@Utils/getProductQueryArgs';
 import ProductCard from './ProductCard';
 
 /** Most placeholder cards shown while the products load. */
@@ -18,11 +21,12 @@ const MAX_PLACEHOLDERS = 4;
 /**
  * What to tell the author when the query shows no product.
  *
- * @param {string} source Product source.
+ * @param {string}  source        Product source.
+ * @param {boolean} nothingChosen Whether the source has no category, tag or product chosen.
  * @return {{title: string, description: string}} Message.
  */
-const emptyMessage = ( source ) => {
-	switch ( source ) {
+const emptyMessage = ( source, nothingChosen ) => {
+	switch ( nothingChosen || source === 'latest' ? source : '' ) {
 		case 'category':
 			return {
 				title: __( 'No product category chosen', 'gslider-blocks' ),
@@ -139,7 +143,10 @@ const ProductPreview = ( { attributes, setAttributes } ) => {
 	}
 
 	if ( ! products.length ) {
-		const message = emptyMessage( source );
+		const message = emptyMessage(
+			source,
+			getProductQueryArgs( attributes ) === null
+		);
 		return (
 			<div className="gslider-product-carousel-message" role="status">
 				<p className="gslider-product-carousel-message-title">
