@@ -541,7 +541,8 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
 
         /**
          * The product IDs for the options, from the query cache when it
-         * holds them (see ProductQueryCache), else from the query.
+         * holds them (see ProductQueryCache), else from the query, with
+         * their posts, meta and terms loaded in a few queries.
          *
          * @since 1.2.4
          *
@@ -549,7 +550,7 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
          * @return int[] Product IDs, in order.
          */
         public static function product_ids( array $options ): array {
-            return ProductQueryCache::ids(
+            $ids = ProductQueryCache::ids(
                 $options,
                 self::build_query_args( $options ),
                 static function () use ( $options ) {
@@ -562,6 +563,11 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                     );
                 }
             );
+            // Kept IDs skip WP_Query, which loads the posts and their meta in one go: do that here.
+            if ( $ids && function_exists( '_prime_post_caches' ) ) {
+                _prime_post_caches( $ids, true, true );
+            }
+            return $ids;
         }
 
         /**
