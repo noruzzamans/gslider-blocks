@@ -1,3 +1,5 @@
+@use "../../components/animation-control/animate";
+
 /**
  * Product Carousel - front end and editor.
  *
@@ -804,4 +806,17 @@ $pagination: ".swiper-pagination-product-carousel";
 #{$wrapper}.has-card-link .gslider-product-carousel-card select {
 	position: relative;
 	z-index: 3;
+}
+
+/*
+ * Room for a card's hover animation in a sliding carousel: the slider clips
+ * its slides, so a lifted or scaled card would lose its top edge, shadow or
+ * sides. The slider keeps clipping sideways at the edge plus at most half the
+ * card gap (set per device by the block styles), so a neighbouring card never
+ * shows, and gives room above and below.
+ */
+#{$wrapper}.is-mode-carousel:not(.is-direction-vertical)[class*="gslider-card-hover-"] > .swiper,
+#{$wrapper}.is-mode-carousel:not(.is-direction-vertical):has(.gslider-has-tilt) > .swiper {
+	overflow: visible;
+	clip-path: inset(-32px calc(-1 * var(--gslider-hover-room-x, 0px)));
 }

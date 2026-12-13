@@ -1566,6 +1566,78 @@ return [
 	'customBadgeCategories' => [],
 	'customBadgeTags' => [],
 	'presetStyle' => 'classic-card',
+	'cardEntranceAnimation' => 'none',
+	'cardEntranceAnimationDuration' => [
+		'Desktop' => '600',
+		'Tablet' => '600',
+		'Mobile' => '600',
+	],
+	'cardEntranceAnimationDelay' => [
+		'Desktop' => '0',
+		'Tablet' => '0',
+		'Mobile' => '0',
+	],
+	'cardEntranceAnimationOffset' => [
+		'Desktop' => '15',
+		'Tablet' => '15',
+		'Mobile' => '15',
+	],
+	'cardEntranceAnimationEasing' => 'ease-out',
+	'enableStaggerAnimation' => false,
+	'cardStaggerDelay' => [
+		'Desktop' => '100',
+		'Tablet' => '100',
+		'Mobile' => '100',
+	],
+	'cardHoverAnimation' => 'none',
+	'cardHoverAnimationDuration' => [
+		'Desktop' => '300',
+		'Tablet' => '300',
+		'Mobile' => '300',
+	],
+	'cardHoverLift' => [
+		'Desktop' => '8',
+		'Tablet' => '8',
+		'Mobile' => '8',
+	],
+	'cardHoverScale' => [
+		'Desktop' => '1.03',
+		'Tablet' => '1.03',
+		'Mobile' => '1.03',
+	],
+	'cardHoverPopScale' => [
+		'Desktop' => '1.06',
+		'Tablet' => '1.06',
+		'Mobile' => '1.06',
+	],
+	'cardHoverShadowColor' => 'rgba(0, 0, 0, 0.25)',
+	'cardHoverGlowColor' => 'rgba(0, 122, 255, 0.5)',
+	'cardHoverGlowSize' => [
+		'Desktop' => '15',
+		'Tablet' => '15',
+		'Mobile' => '15',
+	],
+	'enableCardTilt' => false,
+	'cardTiltMaxAngle' => [
+		'Desktop' => '12',
+		'Tablet' => '12',
+		'Mobile' => '12',
+	],
+	'cardTiltPerspective' => [
+		'Desktop' => '800',
+		'Tablet' => '800',
+		'Mobile' => '800',
+	],
+	'cardTiltHoverScale' => [
+		'Desktop' => '1.02',
+		'Tablet' => '1.02',
+		'Mobile' => '1.02',
+	],
+	'cardTiltTransitionSpeed' => [
+		'Desktop' => '400',
+		'Tablet' => '400',
+		'Mobile' => '400',
+	],
 	'globalMarginUnits' => [
 		'Desktop' => 'px',
 		'Tablet' => 'px',

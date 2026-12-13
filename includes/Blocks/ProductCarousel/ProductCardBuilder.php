@@ -126,6 +126,7 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          * - `badges`: New, Featured, Best seller, Top rated and custom badge
          *   settings from ProductBadges::parse() and ProductBadges::load().
          * - `image_size`: image size, default `woocommerce_thumbnail`.
+         * - `card_classes`: extra card classes, such as the entrance animation.
          * - `placeholder_id`: attachment shown for products without an image;
          *   0 (default) keeps the store's placeholder.
          * - `hover_image`: `none` (default), `fade`, `slide`, `zoom` or `flip`: the
@@ -232,7 +233,7 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
 
             // `first` and `last` mark the columns of WooCommerce's shop grid, which a carousel does not have.
             $classes = array_diff( (array) wc_get_product_class( '', $product ), array( 'first', 'last' ) );
-            $classes = array_merge( array( 'gslider-product-carousel-card' ), $classes );
+            $classes = array_merge( array( 'gslider-product-carousel-card' ), $classes, array_map( 'strval', (array) ( $context['card_classes'] ?? array() ) ) );
             $classes = array_filter( array_map( 'sanitize_html_class', $classes ) );
 
             $html  = '<div class="' . esc_attr( $slide_class ) . '">' . "\n";

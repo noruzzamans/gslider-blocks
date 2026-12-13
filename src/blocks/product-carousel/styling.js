@@ -19,6 +19,10 @@ import {
 	buildCardDeviceStyles,
 } from './styling/buildCardStyles';
 import buildStartStyles from './styling/buildStartStyles';
+import buildCardHoverStyles from '@Carousel/styling/buildCardHoverStyles';
+
+/** Default space between cards per device, as SwiperSettingsBuilder reads it. */
+const DEFAULT_GAP = { Desktop: 20, Tablet: 20, Mobile: 0 };
 
 /** Class of the block wrapper, as ProductCarouselRenderer prints it. */
 const WRAPPER_CLASS = 'gslider-product-carousel-wrapper';
@@ -76,6 +80,16 @@ const deviceRules = ( attributes, device, wrapper ) => `
 				attributes[ `globalBorderRadius${ device }CssStyle` ]
 			) }
             ${ declare( 'z-index', attributes.globalZIndex?.[ device ] ) }
+            --gslider-hover-room-x: ${ Math.min(
+				8,
+				Math.max(
+					0,
+					parseFloat(
+						attributes.carouselPerColumnGap?.[ device ] ??
+							DEFAULT_GAP[ device ]
+					) / 2 || 0
+				)
+			) }px;
         }
 	`;
 
@@ -123,6 +137,10 @@ const generateProductCarouselStyle = ( attributes ) => {
             ${ declare( 'box-shadow', globalBoxShadowHoverCssValue ) }
         }
         ${ buildCardStyles( attributes, wrapper ) }
+        ${ buildCardHoverStyles(
+			attributes,
+			`${ wrapper } .gslider-product-carousel-card`
+		) }
         ${ deviceRules( attributes, 'Desktop', wrapper ) }
         ${ buildStartStyles( attributes, 'Desktop', wrapper ) }
         ${ buildCardDeviceStyles( attributes, 'Desktop', wrapper ) }

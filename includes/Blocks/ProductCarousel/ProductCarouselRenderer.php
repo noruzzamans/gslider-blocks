@@ -14,6 +14,7 @@ namespace GSlider\Blocks\ProductCarousel;
 
 use GSlider\Blocks\PostCarousel\NavigationBuilder;
 use GSlider\Blocks\PostCarousel\PostCarouselRenderer;
+use GSlider\Carousel\AnimationContext;
 use GSlider\Carousel\AttributeSanitizer;
 use GSlider\Carousel\RequestContext;
 use GSlider\Carousel\SwiperSettingsBuilder;
@@ -351,6 +352,8 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $context['show_custom_field']       = isset( $attributes['showCustomField'] ) && is_array( $attributes['showCustomField'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showCustomField'] );
             $context['custom_field_key']        = isset( $attributes['customFieldKey'] ) && is_string( $attributes['customFieldKey'] ) ? $attributes['customFieldKey'] : '';
             $context['custom_field_label']      = isset( $attributes['customFieldLabel'] ) && is_string( $attributes['customFieldLabel'] ) ? $attributes['customFieldLabel'] : '';
+            // Entrance and tilt classes for the shared front-end animation script.
+            $context['card_classes']            = AnimationContext::card_classes( AnimationContext::build( $attributes ) );
             $context['show_categories']         = isset( $attributes['showCategoryLabel'] ) && is_array( $attributes['showCategoryLabel'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showCategoryLabel'] );
             $context['show_tags']               = isset( $attributes['showTagLabel'] ) && is_array( $attributes['showTagLabel'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showTagLabel'] );
             $context['category_max']            = self::desktop_number( $attributes['categoryLabelMax'] ?? null, 2 );
@@ -407,7 +410,9 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $show_play_pause = ( 'marquee' === $carousel_mode || ! empty( $attributes['autoplay'] ) )
                 && ( ! isset( $attributes['showPlayPause'] ) || ! empty( $attributes['showPlayPause'] ) );
 
-            return array(
+            $animation = AnimationContext::build( $attributes );
+
+            return array_merge( $animation, array(
                 'block_id'                 => isset( $attributes['blockId'] ) ? sanitize_html_class( (string) $attributes['blockId'] ) : '',
                 'global_id'                => isset( $attributes['globalID'] ) ? sanitize_html_class( (string) $attributes['globalID'] ) : '',
                 'global_class'             => AttributeSanitizer::sanitize_global_classes( $attributes['globalClass'] ?? '' ),
@@ -423,9 +428,6 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
                 'thumb_strip_size'         => isset( $attributes['thumbStripSize'] ) && 'fill' === $attributes['thumbStripSize'] ? 'fill' : 'small',
                 'slide_count'              => $slide_count,
                 'enable_spotlight'         => false,
-                'enable_tilt'              => false,
-                'card_hover_animation'     => 'none',
-                'has_entrance_animation'   => false,
                 'show_play_pause'          => $show_play_pause,
                 'any_navigation_enabled'   => $any_navigation,
                 'any_pagination_enabled'   => AttributeSanitizer::is_any_breakpoint_enabled( $show_pagination ),
@@ -448,7 +450,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
                     'left'             => self::arrow_config( $attributes, 'Left', __( 'Left Arrow', 'gslider-blocks' ) ),
                     'right'            => self::arrow_config( $attributes, 'Right', __( 'Right Arrow', 'gslider-blocks' ) ),
                 ),
-            );
+            ) );
         }
 
         /**

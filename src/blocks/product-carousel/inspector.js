@@ -25,6 +25,7 @@ import ShowHidePanel from './inspector/ShowHidePanel';
 import PresetPanel from './inspector/PresetPanel';
 import EmptyResultPanel from './inspector/EmptyResultPanel';
 import SeoPanel from './inspector/SeoPanel';
+import AnimationControl from '@Components/animation-control';
 import CardStylePanel from './inspector/CardStylePanel';
 import { ButtonPanel, ButtonStylePanel } from './inspector/ButtonPanels';
 import { RatingPanel, RatingStylePanel } from './inspector/RatingPanels';
@@ -182,6 +183,13 @@ const Inspector = ( { attributes, setAttributes } ) => {
 						setAttributes={ setAttributes }
 						isOpen={ openPanel === 'empty-result' }
 						onToggle={ () => togglePanel( 'empty-result' ) }
+					/>
+					<AnimationControl
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						deviceType={ deviceType }
+						opened={ openPanel === 'animation-settings' }
+						onToggle={ () => togglePanel( 'animation-settings' ) }
 					/>
 					<SeoPanel
 						attributes={ attributes }

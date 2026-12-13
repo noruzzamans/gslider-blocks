@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T17:10:40+00:00\n"
+"POT-Creation-Date: 2026-12-13T17:18:32+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -100,7 +100,7 @@ msgid "News Ticker"
 msgstr ""
 
 #: includes/Admin/DashboardController.php:544
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:161
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:162
 #: admin/src/tabs/BlocksTab.js:93
 #: src/blocks/product-carousel/edit.js:250
 msgid "Product Carousel"
@@ -232,7 +232,7 @@ msgstr ""
 #. translators: %d: Number of remaining categories.
 #. translators: %d: number of categories not shown.
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:214
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:532
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:533
 #: src/blocks/post-carousel/edit.js:1493
 #: src/blocks/product-carousel/components/ProductCard.js:383
 msgid "%d more category"
@@ -243,7 +243,7 @@ msgstr[1] ""
 #. translators: %d: Number of remaining tags.
 #. translators: %d: number of tags not shown.
 #: includes/Blocks/PostCarousel/CardMarkupBuilder.php:232
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:534
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:535
 #: src/blocks/post-carousel/edit.js:1531
 #: src/blocks/product-carousel/components/ProductCard.js:399
 msgid "%d more tag"
@@ -394,66 +394,66 @@ msgstr ""
 msgid "Top rated"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:209
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:210
 #: src/blocks/product-carousel/components/ProductCard.js:119
 #: src/blocks/product-carousel/components/ProductCard.js:134
 msgid "Placeholder"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:222
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:223
 #: src/blocks/product-carousel/components/ProductCard.js:731
 msgid "Out of stock"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:382
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:383
 #: src/blocks/product-carousel/components/ProductCard.js:239
 msgid "Read more"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:400
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:401
 #: src/blocks/product-carousel/components/metaFields.js:9
 msgid "SKU:"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:401
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:402
 #: src/blocks/product-carousel/components/metaFields.js:10
 msgid "Brand:"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:402
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:403
 #: src/blocks/product-carousel/components/metaFields.js:11
 msgid "Weight:"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:403
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:404
 #: src/blocks/product-carousel/components/metaFields.js:12
 msgid "Dimensions:"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:574
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:575
 #: src/blocks/product-carousel/components/ProductCard.js:157
 msgid "Sale!"
 msgstr ""
 
 #. translators: %d: discount in percent.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:586
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:587
 #: src/blocks/product-carousel/components/ProductCard.js:172
 msgid "Up to -%d%%"
 msgstr ""
 
 #. translators: %d: discount in percent.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:588
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:589
 #: src/blocks/product-carousel/components/ProductCard.js:174
 msgid "-%d%%"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:669
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:670
 #: src/blocks/product-carousel/components/ProductCard.js:492
 msgid "Not yet rated"
 msgstr ""
 
 #. translators: %s: number of customer reviews.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:682
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:683
 #: src/blocks/product-carousel/components/ProductCard.js:505
 msgid "%s customer review"
 msgid_plural "%s customer reviews"
@@ -461,24 +461,24 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of items sold, 2: number of items left.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:717
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:718
 msgid "%1$s sold, %2$s left"
 msgstr ""
 
 #. translators: 1: button text, 2: product name.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:758
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:759
 msgid "%1$s: &ldquo;%2$s&rdquo;"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:448
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:450
 msgid "Left Arrow"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:449
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:451
 msgid "Right Arrow"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:480
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:482
 msgid "Product thumbnails"
 msgstr ""
 
@@ -4180,7 +4180,7 @@ msgstr ""
 msgid "Product Carousel needs WooCommerce %1$s or newer. This site runs WooCommerce %2$s. Update WooCommerce to use it. Until then, nothing shows on the page."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector.js:99
+#: src/blocks/product-carousel/inspector.js:100
 msgid "Show Part of the Next Product"
 msgstr ""
 

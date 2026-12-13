@@ -143,6 +143,7 @@ if ( ! function_exists( 'get_intermediate_image_sizes' ) ) {
 }
 
 require_once ABSPATH . 'includes/Carousel/AttributeSanitizer.php';
+require_once ABSPATH . 'includes/Carousel/AnimationContext.php';
 require_once ABSPATH . 'includes/Carousel/SwiperSettingsBuilder.php';
 require_once ABSPATH . 'includes/Carousel/WrapperBuilder.php';
 require_once ABSPATH . 'includes/Carousel/ThumbStripBuilder.php';
@@ -578,6 +579,7 @@ class ProductCarouselRendererTest {
 				'show_custom_field'       => false,
 				'custom_field_key'        => '',
 				'custom_field_label'      => '',
+				'card_classes'            => array(),
 				'show_categories'         => false,
 				'show_tags'               => false,
 				'category_max'            => 2,
@@ -620,6 +622,17 @@ class ProductCarouselRendererTest {
 		$on  = ProductCarouselRenderer::render( array( 'wholeCardLink' => true ) );
 		$off = ProductCarouselRenderer::render( array() );
 		$this->assert_contains( 'has-card-link', $this->wrapper_class_of( $on ), 'The whole-card link is a wrapper class' );
+
+		$html = ProductCarouselRenderer::render( array( 'cardEntranceAnimation' => 'fadeInUp', 'enableStaggerAnimation' => true, 'cardHoverAnimation' => 'lift', 'enableCardTilt' => true ) );
+		$this->assert_contains( 'gslider-card-hover-lift', $this->wrapper_class_of( $html ), 'The hover animation is a wrapper class' );
+		$this->assert_contains( 'data-animation-settings=', $html, 'The entrance settings reach the shared script' );
+		$this->assert_contains( 'data-stagger-enabled="1"', $html, 'The stagger reaches the shared script' );
+		$this->assert_contains( 'data-tilt-max=', $html, 'The tilt reaches the shared script' );
+		$this->assert_contains( 'animated fadeInUp gslider-has-entrance-anim gslider-has-tilt', $html, 'Every card carries the entrance and tilt classes' );
+		$html = ProductCarouselRenderer::render( array() );
+		$this->assert_not_contains( 'gslider-has-entrance-anim', $html, 'No animation by default' );
+		$this->assert_not_contains( 'data-animation-settings', $html, 'No animation settings by default' );
+		$this->assert_not_contains( 'gslider-card-hover-', $html, 'No hover class by default' );
 		$this->assert_same( preg_match_all( '/<(a|button)\\b/', $off ), preg_match_all( '/<(a|button)\\b/', $on ), 'The option adds no link or button, so the tab order and the link list stay the same' );
 		$this->assert_same( array( 'has-image-zoom-out', 'has-image-grayscale-hover' ), ProductCarouselRenderer::image_classes( array( 'imageHoverZoom' => 'zoom-out', 'imageColorMode' => 'grayscale-hover' ) ), 'The hover effect and colour mode become wrapper classes' );
 		$this->assert_same( array(), ProductCarouselRenderer::image_classes( array( 'imageHoverZoom' => 'spin" onload="x', 'imageColorMode' => 'normal' ) ), 'Unknown effects and the normal colour add nothing' );
