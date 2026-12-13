@@ -33,6 +33,8 @@ import { __ } from '@wordpress/i18n';
  * @param {string} c.soldOutText     Out-of-stock badge text.
  * @param {string} c.bar             Stock bar.
  * @param {string} c.track           Stock bar track.
+ * @param {string} c.countdown       Sale countdown text.
+ * @param {string} c.countdownBox    Sale countdown boxes.
  * @return {Object} Attribute values.
  */
 const scheme = ( c ) => ( {
@@ -65,6 +67,8 @@ const scheme = ( c ) => ( {
 	outOfStockBadgeBackgroundColor: c.soldOut,
 	stockBarColor: c.bar,
 	stockBarTrackColor: c.track,
+	saleCountdownColor: c.countdown,
+	saleCountdownBoxColor: c.countdownBox,
 } );
 
 /** The theme's palette, with fallbacks for themes without one. */
@@ -91,6 +95,8 @@ export const COLOR_SCHEME_STYLES = {
 		soldOutText: '#ffffff',
 		bar: '#b32d2e',
 		track: '#dcdcde',
+		countdown: '#b32d2e',
+		countdownBox: '#fdf2f2',
 	} ),
 	dark: scheme( {
 		card: '#111c2d',
@@ -111,6 +117,8 @@ export const COLOR_SCHEME_STYLES = {
 		soldOutText: '#111c2d',
 		bar: '#f87171',
 		track: '#2b3a52',
+		countdown: '#fca5a5',
+		countdownBox: '#1f2d44',
 	} ),
 	warm: scheme( {
 		card: '#fffaf3',
@@ -131,6 +139,8 @@ export const COLOR_SCHEME_STYLES = {
 		soldOutText: '#ffffff',
 		bar: '#b91c1c',
 		track: '#f1dfc6',
+		countdown: '#9a3412',
+		countdownBox: '#fbe9d7',
 	} ),
 	cool: scheme( {
 		card: '#f5f9ff',
@@ -151,6 +161,8 @@ export const COLOR_SCHEME_STYLES = {
 		soldOutText: '#ffffff',
 		bar: '#1d4ed8',
 		track: '#d6e4f5',
+		countdown: '#1e3a8a',
+		countdownBox: '#e3edfb',
 	} ),
 	'high-contrast': scheme( {
 		card: '#ffffff',
@@ -171,6 +183,8 @@ export const COLOR_SCHEME_STYLES = {
 		soldOutText: '#ffffff',
 		bar: '#000000',
 		track: '#767676',
+		countdown: '#000000',
+		countdownBox: '#ffffff',
 	} ),
 	theme: scheme( {
 		card: base,
@@ -191,6 +205,8 @@ export const COLOR_SCHEME_STYLES = {
 		soldOutText: base,
 		bar: contrast,
 		track: '#dcdcde',
+		countdown: contrast,
+		countdownBox: '',
 	} ),
 };
 

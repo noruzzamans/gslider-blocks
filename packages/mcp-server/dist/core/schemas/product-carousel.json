@@ -14,7 +14,8 @@
     "marquee-row",
     "overlay",
     "horizontal-split",
-    "product-hero"
+    "product-hero",
+    "deal-countdown"
   ],
   "allowedEffects": {
     "carouselEffect": [

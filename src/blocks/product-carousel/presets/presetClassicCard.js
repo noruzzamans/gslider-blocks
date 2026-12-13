@@ -57,7 +57,8 @@ export const classicCardStyles = {
 
 	/* Card parts per device. The shop's own texts and behaviour choices
 	   (button text, badge texts, review count, dimmed sold-out images) are
-	   not part of a preset. */
+	   not part of a preset; what the sale badge shows (text or discount) is,
+	   so the Deal Countdown preset can show the discount. */
 	showProductImage: allDevices( true ),
 	showProductName: allDevices( true ),
 	showProductPrice: allDevices( true ),
@@ -68,6 +69,7 @@ export const classicCardStyles = {
 	showStockBar: allDevices( false ),
 	showOutOfStockBadge: allDevices( false ),
 	showProductDescription: allDevices( false ),
+	showSaleCountdown: allDevices( false ),
 
 	/* Card */
 	equalHeight: true,
@@ -166,6 +168,17 @@ export const classicCardStyles = {
 	saleBadgeFontWeight: '',
 	saleBadgeTextTransform: '',
 	saleBadgeLineHeight: allDevices( '' ),
+	saleBadgeContent: 'text',
+
+	/* Sale countdown (shown when the shop or a preset turns it on): #b32d2e
+	   is 6.3:1 on white and 5.7:1 on its #fdf2f2 boxes. */
+	saleCountdownStyle: 'inline',
+	saleCountdownFontSize: allDevices( '' ),
+	saleCountdownFontWeight: '',
+	saleCountdownTextTransform: '',
+	saleCountdownLineHeight: allDevices( '' ),
+	saleCountdownColor: '#b32d2e',
+	saleCountdownBoxColor: '#fdf2f2',
 
 	/* Stock label and bar (shown when the shop turns them on). */
 	productStockFontSize: allDevices( '' ),

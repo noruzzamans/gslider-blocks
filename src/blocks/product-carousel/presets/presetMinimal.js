@@ -67,6 +67,7 @@ export const minimalStyles = {
 	showStockBar: allDevices( false ),
 	showOutOfStockBadge: allDevices( false ),
 	showProductDescription: allDevices( false ),
+	showSaleCountdown: allDevices( false ),
 
 	/* Card: no surface, border, padding or shadow. */
 	equalHeight: true,
@@ -157,6 +158,14 @@ export const minimalStyles = {
 	saleBadgeFontWeight: '',
 	saleBadgeTextTransform: '',
 	saleBadgeLineHeight: allDevices( '' ),
+	saleBadgeContent: 'text',
+	saleCountdownStyle: 'inline',
+	saleCountdownFontSize: allDevices( '' ),
+	saleCountdownFontWeight: '',
+	saleCountdownTextTransform: '',
+	saleCountdownLineHeight: allDevices( '' ),
+	saleCountdownColor: '',
+	saleCountdownBoxColor: '',
 
 	/* Stock label and bar (shown when the shop turns them on). */
 	productStockFontSize: allDevices( '' ),
