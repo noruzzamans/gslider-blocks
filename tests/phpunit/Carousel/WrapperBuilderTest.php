@@ -129,6 +129,7 @@ class WrapperBuilderTest {
 		$this->test_build_default_wrapper_class_and_settings();
 		$this->test_build_uses_the_wrapper_class_argument();
 		$this->test_build_class_order_with_every_state();
+		$this->test_classes_match_build();
 		$this->test_build_marquee_hides_the_progress_class();
 		$this->test_build_arrows_on_hover();
 		$this->test_build_animation_stagger_and_tilt_data();
@@ -159,6 +160,28 @@ class WrapperBuilderTest {
 			'gslider-product-carousel-wrapper gslider-test1234 is-mode-carousel outside center',
 			$this->class_of( WrapperBuilder::build( $this->context(), array(), 'gslider-product-carousel-wrapper' ) ),
 			'The wrapper class passed in names the wrapper'
+		);
+	}
+
+	/**
+	 * classes() lists what build() prints, for the editor preview.
+	 *
+	 * @return void
+	 */
+	public function test_classes_match_build(): void {
+		$context = $this->context(
+			array(
+				'global_class'           => 'extra one',
+				'show_autoplay_progress' => true,
+				'enable_spotlight'       => true,
+				'any_pagination_enabled' => true,
+				'equal_height'           => true,
+			)
+		);
+		$this->assert_same(
+			$this->class_of( WrapperBuilder::build( $context, array(), 'gslider-product-carousel-wrapper', array( 'woocommerce' ), array( 'has-card-link' ) ) ),
+			implode( ' ', array_filter( WrapperBuilder::classes( $context, 'gslider-product-carousel-wrapper', array( 'woocommerce' ), array( 'has-card-link' ) ) ) ),
+			'classes() gives the classes build() prints, in the same order'
 		);
 	}
 

@@ -171,12 +171,8 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
                 wp_enqueue_script( $handle );
             }
 
-            $settings = SwiperSettingsBuilder::build( self::swiper_attributes( $attributes ), $context, self::PAGINATION_CLASS );
-            // Swiper's accessibility module renames the arrows when it starts: give it the same names.
-            $settings['a11y'] = array(
-                'prevSlideMessage' => self::arrow_labels()['prev'],
-                'nextSlideMessage' => self::arrow_labels()['next'],
-            );
+            $parts    = self::slider_parts( $attributes, $context );
+            $settings = $parts['settings'];
             $layout   = array_merge( false !== ( $attributes['equalHeight'] ?? true ) ? array( 'has-equal-height' ) : array(), ! empty( $attributes['wholeCardLink'] ) ? array( 'has-card-link' ) : array(), 'theme' === ( $attributes['cardSource'] ?? '' ) ? array( 'is-theme-card' ) : array(), self::badge_classes( $attributes ), self::image_classes( $attributes ), self::visibility_classes( $attributes ) );
             $wrapper  = WrapperBuilder::build( $context, $settings, self::WRAPPER_CLASS, array( 'woocommerce', 'is-preset-' . $context['preset_style'] ), $layout );
             if ( $recent ) {
@@ -184,17 +180,15 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
                 $wrapper .= self::client_products_attributes( $client, $attributes, $card_settings, $query_options, $page_id > 0 && 'product' === get_post_type( $page_id ) ? $page_id : 0, empty( $slides ) );
             }
 
-            // The marquee never stops on a product, so it has no arrows or pagination.
-            $is_marquee         = 'marquee' === $context['carousel_mode'];
-            $nav_inside         = $is_marquee ? '' : NavigationBuilder::render_navigation( 'inside', $context['navigation'] );
-            $nav_outside        = $is_marquee ? '' : NavigationBuilder::render_navigation( 'outside', $context['navigation'] );
-            $pagination_inside  = $is_marquee ? '' : NavigationBuilder::render_pagination( 'inside', $context['block_id'], $context['any_pagination_enabled'], $context['pagination_position_type'], self::PAGINATION_CLASS, SwiperSettingsBuilder::pagination_style( $attributes['paginationType'] ?? '' ) );
-            $pagination_outside = $is_marquee ? '' : NavigationBuilder::render_pagination( 'outside', $context['block_id'], $context['any_pagination_enabled'], $context['pagination_position_type'], self::PAGINATION_CLASS, SwiperSettingsBuilder::pagination_style( $attributes['paginationType'] ?? '' ) );
+            $nav_inside         = $parts['nav_inside'];
+            $nav_outside        = $parts['nav_outside'];
+            $pagination_inside  = $parts['pagination_inside'];
+            $pagination_outside = $parts['pagination_outside'];
 
             $html  = '<div ' . $wrapper . '>' . "\n";
             $html .= '    <div class="swiper" role="region" aria-label="' . esc_attr( self::region_label( $attributes ) ) . '">' . "\n";
-            if ( $context['show_play_pause'] ) {
-                $html .= '        ' . NavigationBuilder::render_play_pause() . "\n";
+            if ( '' !== $parts['play_pause'] ) {
+                $html .= '        ' . $parts['play_pause'] . "\n";
             }
             $html .= '        <div class="swiper-wrapper">' . "\n";
             $html .= implode( '', $slides );
@@ -214,6 +208,37 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             }
 
             return $html;
+        }
+
+        /**
+         * The slider around the cards: the Swiper settings, the arrows, the
+         * pagination and the play/pause button, for the page and for the
+         * editor preview (ProductSliderPreview), so both build them the same.
+         *
+         * @since 1.2.4
+         *
+         * @param array $attributes Block attributes.
+         * @param array $context    Context from build_render_context().
+         * @return array{settings: array, nav_inside: string, nav_outside: string, pagination_inside: string, pagination_outside: string, play_pause: string}
+         */
+        public static function slider_parts( array $attributes, array $context ): array {
+            $settings = SwiperSettingsBuilder::build( self::swiper_attributes( $attributes ), $context, self::PAGINATION_CLASS );
+            // Swiper's accessibility module renames the arrows when it starts: give it the same names.
+            $settings['a11y'] = array(
+                'prevSlideMessage' => self::arrow_labels()['prev'],
+                'nextSlideMessage' => self::arrow_labels()['next'],
+            );
+            // The marquee never stops on a product, so it has no arrows or pagination.
+            $is_marquee = 'marquee' === $context['carousel_mode'];
+            $style      = SwiperSettingsBuilder::pagination_style( $attributes['paginationType'] ?? '' );
+            return array(
+                'settings'           => $settings,
+                'nav_inside'         => $is_marquee ? '' : NavigationBuilder::render_navigation( 'inside', $context['navigation'] ),
+                'nav_outside'        => $is_marquee ? '' : NavigationBuilder::render_navigation( 'outside', $context['navigation'] ),
+                'pagination_inside'  => $is_marquee ? '' : NavigationBuilder::render_pagination( 'inside', $context['block_id'], $context['any_pagination_enabled'], $context['pagination_position_type'], self::PAGINATION_CLASS, $style ),
+                'pagination_outside' => $is_marquee ? '' : NavigationBuilder::render_pagination( 'outside', $context['block_id'], $context['any_pagination_enabled'], $context['pagination_position_type'], self::PAGINATION_CLASS, $style ),
+                'play_pause'         => ! empty( $context['show_play_pause'] ) ? NavigationBuilder::render_play_pause() : '',
+            );
         }
 
         /**

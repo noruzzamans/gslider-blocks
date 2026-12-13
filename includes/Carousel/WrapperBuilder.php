@@ -53,6 +53,57 @@ if ( ! class_exists( WrapperBuilder::class, false ) ) {
          * @return string Escaped wrapper attribute string.
          */
         public static function build( array $context, array $swiper_settings, string $wrapper_class = self::DEFAULT_WRAPPER_CLASS, array $lead_classes = array(), array $layout_classes = array() ): string {
+            $wrapper_classes = self::classes( $context, $wrapper_class, $lead_classes, $layout_classes );
+
+            $wrapper_data = array(
+                'data-swiper-settings' => wp_json_encode( $swiper_settings ),
+            );
+
+            $global_id = $context['global_id'] ?? '';
+            if ( '' !== $global_id ) {
+                $wrapper_data['id'] = $global_id;
+            }
+
+            $has_entrance_animation = ! empty( $context['has_entrance_animation'] );
+            if ( $has_entrance_animation ) {
+                $wrapper_data['data-animation-settings'] = wp_json_encode(
+                    array(
+                        'duration' => $context['animation_duration'],
+                        'delay'    => $context['animation_delay'],
+                        'offset'   => $context['animation_offset'],
+                        'easing'   => $context['animation_easing'],
+                    )
+                );
+            }
+
+            if ( ! empty( $context['enable_stagger'] ) && $has_entrance_animation ) {
+                $wrapper_data['data-stagger-enabled'] = '1';
+                $wrapper_data['data-stagger-delay']   = wp_json_encode( $context['stagger_delay'] );
+            }
+
+            if ( ! empty( $context['enable_tilt'] ) ) {
+                $wrapper_data['data-tilt-max']         = wp_json_encode( $context['tilt_max_angle'] );
+                $wrapper_data['data-tilt-perspective'] = wp_json_encode( $context['tilt_perspective'] );
+                $wrapper_data['data-tilt-scale']       = wp_json_encode( $context['tilt_scale'] );
+                $wrapper_data['data-tilt-speed']       = wp_json_encode( $context['tilt_speed'] );
+            }
+
+            return self::attributes( $wrapper_classes, $wrapper_data );
+        }
+
+        /**
+         * The wrapper classes of a carousel, in the order build() prints
+         * them. The block editor adds the same ones to its preview.
+         *
+         * @since 1.2.4
+         *
+         * @param array    $context        Compiled block rendering context.
+         * @param string   $wrapper_class  Class that names the block's wrapper.
+         * @param string[] $lead_classes   Classes printed right after the block ID.
+         * @param string[] $layout_classes Classes printed after the thumbnail strip states.
+         * @return string[] Classes; empty ones are dropped when printed.
+         */
+        public static function classes( array $context, string $wrapper_class = self::DEFAULT_WRAPPER_CLASS, array $lead_classes = array(), array $layout_classes = array() ): array {
             $carousel_mode   = $context['carousel_mode'] ?? 'carousel';
             $navigation      = isset( $context['navigation'] ) && is_array( $context['navigation'] ) ? $context['navigation'] : array();
             $wrapper_classes = array_merge(
@@ -105,40 +156,7 @@ if ( ! class_exists( WrapperBuilder::class, false ) ) {
                 $wrapper_classes[] = 'has-equal-height';
             }
 
-            $wrapper_data = array(
-                'data-swiper-settings' => wp_json_encode( $swiper_settings ),
-            );
-
-            $global_id = $context['global_id'] ?? '';
-            if ( '' !== $global_id ) {
-                $wrapper_data['id'] = $global_id;
-            }
-
-            $has_entrance_animation = ! empty( $context['has_entrance_animation'] );
-            if ( $has_entrance_animation ) {
-                $wrapper_data['data-animation-settings'] = wp_json_encode(
-                    array(
-                        'duration' => $context['animation_duration'],
-                        'delay'    => $context['animation_delay'],
-                        'offset'   => $context['animation_offset'],
-                        'easing'   => $context['animation_easing'],
-                    )
-                );
-            }
-
-            if ( ! empty( $context['enable_stagger'] ) && $has_entrance_animation ) {
-                $wrapper_data['data-stagger-enabled'] = '1';
-                $wrapper_data['data-stagger-delay']   = wp_json_encode( $context['stagger_delay'] );
-            }
-
-            if ( ! empty( $context['enable_tilt'] ) ) {
-                $wrapper_data['data-tilt-max']         = wp_json_encode( $context['tilt_max_angle'] );
-                $wrapper_data['data-tilt-perspective'] = wp_json_encode( $context['tilt_perspective'] );
-                $wrapper_data['data-tilt-scale']       = wp_json_encode( $context['tilt_scale'] );
-                $wrapper_data['data-tilt-speed']       = wp_json_encode( $context['tilt_speed'] );
-            }
-
-            return self::attributes( $wrapper_classes, $wrapper_data );
+            return $wrapper_classes;
         }
 
         /**

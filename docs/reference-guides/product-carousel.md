@@ -265,6 +265,22 @@ Product cards carry links and buttons in every slide, so the block meets these r
 
 **Order and markup:** the pause button comes before the slides. Product images and image links carry no `title` attribute.
 
+## Editor preview
+
+The editor shows the products from the Store API (`getProductQueryArgs.js`), in the slider the page builds:
+
+- **The slider:** `POST gslider/v1/product-carousel-slider` (`ProductSliderPreview`, for users who can edit posts). The editor sends the block's attributes and the number of cards, and gets back:
+  - the Swiper settings;
+  - the wrapper classes;
+  - the arrows, the pagination and the play/pause button.
+  
+  All of it comes from `ProductCarouselRenderer::slider_parts()` and `WrapperBuilder::classes()`, the same code that prints the page.
+- **Start:** `useEditorSlider.js` starts Swiper on the cards with the page's helpers (`createFittedSwiper`, the pagination styles, adaptive height, reduced motion).
+- **Devices:** Swiper reads its breakpoints from the editor's window, not the canvas, so every breakpoint gets the values of the device the editor previews.
+- **Rebuilds:** a change to the products, the settings or the previewed device rebuilds the slider on a new element.
+- **Autoplay:** it holds while the block is selected and runs when it is not, as in the Post Carousel editor.
+- **Not in the editor:** the thumbnail strip. Until the slider loads, the cards sit in a row.
+
 ## Assets and weight
 
 Measured on the build of 1.2.4. Sizes are minified, then compressed with gzip level 9.

@@ -4,6 +4,7 @@
  */
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { Button } from '@wordpress/components';
+import { useEffect, useRef } from '@wordpress/element';
 
 /**
  * Internal dependencies
@@ -19,6 +20,7 @@ import {
 } from '@Utils/getProductQueryArgs';
 import { toAllDevices } from '@Carousel/inspector/deviceIndependent';
 import ProductCard from './ProductCard';
+import { useSliderShell, useEditorSwiper } from './useEditorSlider';
 import { useVariationCards } from './useVariationCards';
 import { useCustomField } from './useCustomField';
 import { parseVideo } from '@Carousel/embedVideo';
@@ -280,9 +282,19 @@ export const cardParts = ( attributes ) => ( {
  * @param {Object}   props.attributes       Block attributes.
  * @param {Function} props.setAttributes    Attribute setter.
  * @param {number}   props.currentProductId ID of the product being edited, 0 when it is not a product.
+ * @param {boolean}  props.isSelected       Whether the block is selected; its autoplay holds.
+ * @param {string}   props.deviceType       Device the editor previews.
+ * @param {Function} props.onSliderClasses  Receives the wrapper classes of the page's slider.
  * @return {Element} Preview.
  */
-const ProductPreview = ( { attributes, setAttributes, currentProductId } ) => {
+const ProductPreview = ( {
+	attributes,
+	setAttributes,
+	currentProductId,
+	isSelected = false,
+	deviceType = 'Desktop',
+	onSliderClasses,
+} ) => {
 	const productTaxonomies = useProductTaxonomies();
 	// Brands and another taxonomy count once the store's taxonomies are known.
 	const taxonomies = productTaxonomies.isResolved ? productTaxonomies : null;
@@ -314,6 +326,24 @@ const ProductPreview = ( { attributes, setAttributes, currentProductId } ) => {
 		products,
 		Boolean( String( attributes.productVideoKey || '' ).trim() )
 	);
+	// The page's slider around the cards: settings, arrows and pagination.
+	const hasCards = ! isLoading && ! error && products.length > 0;
+	const shell = useSliderShell( attributes, hasCards ? products.length : 0 );
+	const sliderShell = hasCards ? shell : null;
+	const swiperRef = useRef( null );
+	const rebuildKey = products.map( ( product ) => product.id ).join( ',' );
+	useEditorSwiper( {
+		swiperRef,
+		shell: sliderShell,
+		deviceType,
+		isHeld: isSelected,
+		rebuildKey,
+	} );
+	const sliderClasses = sliderShell?.classes?.join( ' ' ) || '';
+	useEffect( () => {
+		onSliderClasses?.( sliderClasses );
+	}, [ sliderClasses, onSliderClasses ] );
+
 	let content;
 	let announcement;
 
@@ -389,31 +419,38 @@ const ProductPreview = ( { attributes, setAttributes, currentProductId } ) => {
 			),
 			products.length
 		);
-		content = (
-			<div className="gslider-product-carousel-preview">
-				{ products.map( ( product ) => (
-					<ProductCard
-						key={ product.id }
-						product={ product }
-						{ ...cardParts( attributes ) }
-						badges={ badgesFor(
-							product,
-							badgeSettings,
-							badgeData
-						) }
-						video={ editorVideo( videoValues[ product.id ] ) }
-						customField={
-							customFieldValues[ product.id ]
-								? {
-										label:
-											attributes.customFieldLabel || '',
-										value: customFieldValues[ product.id ],
-								  }
-								: null
-						}
-					/>
-				) ) }
+		const cards = products.map( ( product ) => (
+			<ProductCard
+				key={ product.id }
+				product={ product }
+				{ ...cardParts( attributes ) }
+				badges={ badgesFor( product, badgeSettings, badgeData ) }
+				video={ editorVideo( videoValues[ product.id ] ) }
+				customField={
+					customFieldValues[ product.id ]
+						? {
+								label: attributes.customFieldLabel || '',
+								value: customFieldValues[ product.id ],
+						  }
+						: null
+				}
+			/>
+		) );
+		// The page's slider once it loads; until then the cards sit in a row.
+		// A new element for each slider: Swiper keeps state classes, such as
+		// a disabled navigation of the phone preview, on the element it leaves.
+		content = sliderShell ? (
+			<div
+				key={ `${ rebuildKey }|${ deviceType }|${ sliderShell.version }` }
+				ref={ swiperRef }
+				className="swiper"
+				role="region"
+				aria-label={ sliderShell.regionLabel || undefined }
+			>
+				<div className="swiper-wrapper">{ cards }</div>
 			</div>
+		) : (
+			<div className="gslider-product-carousel-preview">{ cards }</div>
 		);
 	}
 

@@ -32,6 +32,7 @@ use GSlider\Blocks\ProductCarousel\ProductQuickView;
 use GSlider\Blocks\ProductCarousel\RecentlyViewed;
 use GSlider\Query\ProductQueryCache;
 use GSlider\Blocks\ProductCarousel\ProductCardsRoute;
+use GSlider\Blocks\ProductCarousel\ProductSliderPreview;
 use GSlider\Blocks\ProductCarousel\ProductRestQuery;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -78,6 +79,7 @@ if ( ! class_exists( Plugin::class, false ) ) {
 			RecentlyViewed::class,
 			ProductQueryCache::class,
 			ProductCardsRoute::class,
+			ProductSliderPreview::class,
 			ProductRestQuery::class,
 		];
 

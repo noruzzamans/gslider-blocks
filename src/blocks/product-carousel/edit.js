@@ -9,7 +9,7 @@
 
 import { __, sprintf } from '@wordpress/i18n';
 import { useBlockProps } from '@wordpress/block-editor';
-import { useEffect } from '@wordpress/element';
+import { useEffect, useState } from '@wordpress/element';
 import { Placeholder } from '@wordpress/components';
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import { useDeviceType } from '@Utils/displayType';
@@ -204,6 +204,8 @@ export default function Edit( {
 	}, [ attributes, blockId, setDerivedAttributes ] );
 
 	const status = getWooCommerceStatus();
+	// Classes the page's slider puts on the wrapper (mode, arrows, pagination), from the preview.
+	const [ sliderClasses, setSliderClasses ] = useState( '' );
 
 	const blockProps = useBlockProps( {
 		className: [
@@ -219,8 +221,10 @@ export default function Edit( {
 			...badgeClasses( attributes ),
 			...imageClasses( attributes ),
 			( globalClass || '' ).trim(),
+			...( status.supported ? sliderClasses.split( ' ' ) : [] ),
 		]
 			.filter( Boolean )
+			.filter( ( name, index, all ) => all.indexOf( name ) === index )
 			.join( ' ' ),
 		...( globalID ? { id: globalID } : {} ),
 	} );
@@ -249,6 +253,9 @@ export default function Edit( {
 								? Number( context.postId ) || 0
 								: 0
 						}
+						isSelected={ isSelected }
+						deviceType={ deviceType }
+						onSliderClasses={ setSliderClasses }
 					/>
 				) : (
 					<Placeholder

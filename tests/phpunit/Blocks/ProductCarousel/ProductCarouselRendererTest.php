@@ -173,6 +173,7 @@ require_once ABSPATH . 'includes/Traits/SingletonTrait.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductQuickView.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/RecentlyViewed.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductCardsRoute.php';
+require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductSliderPreview.php';
 
 if ( ! function_exists( 'wp_hash' ) ) {
 	/**
@@ -289,6 +290,45 @@ class ProductCarouselRendererTest {
 	}
 
 	/**
+	 * The editor preview gets the slider the page prints: the same Swiper
+	 * settings, arrows and pagination, and the wrapper classes; only users
+	 * who edit posts may ask for it.
+	 *
+	 * @return void
+	 */
+	public function test_editor_slider_matches_the_page(): void {
+		global $current_caps;
+		$attributes = array(
+			'blockId'        => 'gslider-product-carousel-slide1',
+			'autoplay'       => true,
+			'showPlayPause'  => true,
+			'paginationType' => 'fraction',
+		);
+		$context    = ProductCarouselRenderer::build_render_context( $attributes, 6 );
+		$parts      = ProductCarouselRenderer::slider_parts( $attributes, $context );
+		$route      = \GSlider\Blocks\ProductCarousel\ProductSliderPreview::getInstance();
+
+		$current_caps = array();
+		$this->assert_same( false, $route->can_edit(), 'A visitor may not ask for the editor slider' );
+		$current_caps = array( 'edit_posts' => true );
+		$this->assert_same( true, $route->can_edit(), 'An editor may' );
+
+		$data = $route->get_slider( new WP_REST_Request( array( 'attributes' => $attributes, 'count' => 6 ) ) )->get_data();
+		$this->assert_same( $parts['settings'], $data['settings'], 'The editor gets the page\'s Swiper settings' );
+		$this->assert_same( 'Previous products', $data['settings']['a11y']['prevSlideMessage'] ?? '', 'with the arrow names' );
+		$this->assert_same( array( $parts['nav_inside'], $parts['nav_outside'], $parts['pagination_inside'], $parts['pagination_outside'], $parts['play_pause'] ), array( $data['navInside'], $data['navOutside'], $data['paginationInside'], $data['paginationOutside'], $data['playPause'] ), 'and the page\'s arrows, pagination and play/pause button' );
+		$this->assert_same( true, '' !== $data['playPause'] && in_array( 'is-mode-carousel', $data['classes'], true ) && in_array( 'has-pagination', $data['classes'], true ), 'The wrapper classes name the mode and the pagination' );
+		$this->assert_same( false, in_array( 'has-thumb-strip', $data['classes'], true ), 'The editor shows no thumbnail strip' );
+
+		$html = ProductCarouselRenderer::render( $attributes );
+		$this->assert_same( true, false !== strpos( $html, $parts['nav_inside'] ) || '' === $parts['nav_inside'], 'The page prints the same arrows' );
+
+		$huge = $route->get_slider( new WP_REST_Request( array( 'attributes' => 'not an object', 'count' => 999 ) ) )->get_data();
+		$this->assert_same( true, is_array( $huge['settings'] ), 'Attributes that are not an object give the default slider' );
+		$current_caps = array();
+	}
+
+	/**
 	 * Runs every test.
 	 *
 	 * @return void
@@ -296,6 +336,7 @@ class ProductCarouselRendererTest {
 	public function run_all_tests(): void {
 		$this->run_child_without_woocommerce();
 		$this->test_defaults_print_a_carousel();
+		$this->test_editor_slider_matches_the_page();
 		$this->test_empty_result();
 		$this->test_settings_turn_parts_off();
 		$this->test_peek_per_device();
