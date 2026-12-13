@@ -29,6 +29,8 @@ import { normalizeContentOrder } from './content-order';
 import blockAttributes from './attributes';
 import createFittedSwiper from '@Carousel/fitColumns';
 import { stepsOf, slidesPerGroup } from '@Carousel/slidesPerStep';
+import { numberedBullet } from '@Carousel/paginationStyles';
+import { usesAdaptiveHeight } from '@Carousel/adaptiveHeight';
 import holdWhileEditing from '@Carousel/editorHold';
 import GridSwiperWrapper, {
 	gridPostCountUpdates,
@@ -190,6 +192,7 @@ export default function Edit( {
 		freeMode,
 		mousewheelControl,
 		keyboardNavigation,
+		adaptiveHeight,
 		paginationType,
 		dynamicBullets,
 		carouselMode,
@@ -411,6 +414,21 @@ export default function Edit( {
 		activeCarouselMode !== 'marquee' &&
 		! isMobileOnlyDesktop &&
 		Boolean( showPagination?.[ deviceType ] );
+	// Numbers, lines or the scrollbar (paginationStyles.js); empty for Swiper's own types.
+	const paginationStyle = [ 'numbers', 'lines', 'scrollbar' ].includes(
+		paginationType
+	)
+		? paginationType
+		: '';
+	// Swiper takes the slot of the chosen position; the other stays an empty pagination.
+	const paginationClassName = ( position ) =>
+		paginationStyle === 'scrollbar' &&
+		position ===
+			( paginationPositionType === 'outside' ? 'outside' : 'inside' )
+			? `swiper-scrollbar gslider-carousel-scrollbar is-${ position }`
+			: `swiper-pagination ${ PAGINATION_CLASS }${
+					paginationStyle ? ` is-${ paginationStyle }` : ''
+			  }`;
 	// The front end shows a play/pause button whenever the carousel moves on its own.
 	const showsPlayPause =
 		( Boolean( autoplay ) || activeCarouselMode === 'marquee' ) &&
@@ -789,6 +807,15 @@ export default function Edit( {
 						  }
 						: false,
 				speed: reduceMotion ? 0 : speed?.[ deviceType ] || 800,
+				// Adaptive height (adaptiveHeight.js); one height with reduced motion.
+				...( ! reduceMotion &&
+				usesAdaptiveHeight(
+					{ adaptiveHeight, equalHeight: isEqualHeight },
+					activeCarouselDirection,
+					activeCarouselMode
+				)
+					? { autoHeight: true }
+					: {} ),
 				allowTouchMove,
 				mousewheel: mousewheelControl,
 				keyboard: keyboardNavigation
@@ -804,33 +831,63 @@ export default function Edit( {
 							nextEl: nextRef.current,
 					  }
 					: false,
-				pagination: canShowPagination
+				// Pagination styles drawn on top of Swiper's types (paginationStyles.js).
+				...( canShowPagination && paginationStyle === 'scrollbar'
 					? {
-							el:
-								paginationPositionType === 'outside'
-									? paginationOutsideRef.current
-									: paginationInsideRef.current,
-							type: paginationType,
-							// A long carousel gets dynamic bullets even with the setting off.
-							dynamicBullets:
-								paginationType === 'bullets' &&
-								activeCarouselDirection !== 'vertical'
-									? Boolean( dynamicBullets ) ||
-									  ( isGridLayout
-											? Math.ceil(
-													( posts?.length || 0 ) /
-														gridPageSize(
-															gridPageShape
-														)
-											  )
-											: posts?.length || 0 ) > MANY_SLIDES
-									: false,
-							// The progress bar of a vertical carousel stays horizontal.
-							progressbarOpposite:
-								activeCarouselDirection === 'vertical',
-							clickable: true,
+							scrollbar: {
+								el:
+									paginationPositionType === 'outside'
+										? paginationOutsideRef.current
+										: paginationInsideRef.current,
+								draggable: true,
+								hide: false,
+							},
 					  }
-					: false,
+					: {} ),
+				pagination:
+					canShowPagination && paginationStyle !== 'scrollbar'
+						? {
+								...( paginationStyle === 'numbers'
+									? {
+											renderBullet: (
+												index,
+												className
+											) =>
+												numberedBullet(
+													index,
+													className
+												),
+									  }
+									: {} ),
+								el:
+									paginationPositionType === 'outside'
+										? paginationOutsideRef.current
+										: paginationInsideRef.current,
+								type: paginationStyle
+									? 'bullets'
+									: paginationType,
+								// A long carousel gets dynamic bullets even with the setting off.
+								dynamicBullets:
+									! paginationStyle &&
+									paginationType === 'bullets' &&
+									activeCarouselDirection !== 'vertical'
+										? Boolean( dynamicBullets ) ||
+										  ( isGridLayout
+												? Math.ceil(
+														( posts?.length || 0 ) /
+															gridPageSize(
+																gridPageShape
+															)
+												  )
+												: posts?.length || 0 ) >
+												MANY_SLIDES
+										: false,
+								// The progress bar of a vertical carousel stays horizontal.
+								progressbarOpposite:
+									activeCarouselDirection === 'vertical',
+								clickable: true,
+						  }
+						: false,
 			};
 		};
 
@@ -1086,6 +1143,8 @@ export default function Edit( {
 		carouselPerColumn,
 		carouselPerColumnGap,
 		attributes.slidesPerStep,
+		adaptiveHeight,
+		isEqualHeight,
 		infiniteLoop,
 		autoplay,
 		autoplayDelay,
@@ -2546,7 +2605,7 @@ export default function Edit( {
 						{ /* Pagination inside swiper container */ }
 						{ canShowPagination && (
 							<div
-								className={ `swiper-pagination ${ PAGINATION_CLASS }` }
+								className={ paginationClassName( 'inside' ) }
 								ref={ paginationInsideRef }
 							></div>
 						) }
@@ -2675,7 +2734,7 @@ export default function Edit( {
 				{ /* Pagination outside swiper container */ }
 				{ canShowPagination && (
 					<div
-						className={ `swiper-pagination ${ PAGINATION_CLASS }` }
+						className={ paginationClassName( 'outside' ) }
 						ref={ paginationOutsideRef }
 						aria-label={ __(
 							'Carousel pagination',

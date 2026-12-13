@@ -65,6 +65,7 @@ return [
 		'Tablet' => 10,
 		'Mobile' => 10,
 	],
+	'adaptiveHeight' => false,
 	'slidesPerStep' => [
 		'Desktop' => 1,
 		'Tablet' => 1,

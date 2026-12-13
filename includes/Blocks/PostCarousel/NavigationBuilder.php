@@ -82,14 +82,25 @@ if ( ! class_exists( NavigationBuilder::class, false ) ) {
          * @param string $pagination_class         Class the block's Swiper settings select the pagination by.
          * @return string Rendered HTML markup, or empty string when disabled/not matched.
          */
-        public static function render_pagination( string $position, string $block_id, bool $enabled, string $pagination_position_type, string $pagination_class = SwiperSettingsBuilder::DEFAULT_PAGINATION_CLASS ): string {
+        public static function render_pagination( string $position, string $block_id, bool $enabled, string $pagination_position_type, string $pagination_class = SwiperSettingsBuilder::DEFAULT_PAGINATION_CLASS, string $style = '' ): string {
             if ( ! $enabled || $pagination_position_type !== $position ) {
                 return '';
+            }
+
+            // The scrollbar: view.js makes it a labelled slider that the arrow keys move.
+            if ( 'scrollbar' === $style ) {
+                return '<div class="' . esc_attr( 'swiper-scrollbar ' . SwiperSettingsBuilder::SCROLLBAR_CLASS . ' is-' . $position ) . '"'
+                    . ' data-label="' . esc_attr( __( 'Carousel position', 'gslider-blocks' ) ) . '"'
+                    /* translators: 1: current slide number, 2: number of slides. */
+                    . ' data-value-text="' . esc_attr( __( 'Slide %1$s of %2$s', 'gslider-blocks' ) ) . '"></div>';
             }
 
             $class = 'swiper-pagination ' . $pagination_class;
             if ( 'outside' === $position ) {
                 $class .= ' swiper-pagination-' . $block_id;
+            }
+            if ( 'numbers' === $style || 'lines' === $style ) {
+                $class .= ' is-' . $style;
             }
 
             return '<div class="' . esc_attr( $class ) . '" aria-label="' . esc_attr( __( 'Carousel pagination', 'gslider-blocks' ) ) . '"></div>';

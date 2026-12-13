@@ -735,5 +735,57 @@ export const buildPaginationStyles = (
         ${ paginationPositionType === 'outside' ? outsideBulletsRule : '' }
 
         ${ hasPaginationRule }
+
+        ${ buildPaginationStyleColors( attributes ) }
 	`;
+};
+
+/**
+ * Colours of the pagination styles drawn on top of Swiper's types, from the
+ * same colour settings as the bullets. Nothing for Swiper's own types, so
+ * existing carousels keep their styles.
+ *
+ * Numbers: an outlined number in the bullet colour (#333333 by default, 12.6:1
+ * on white); the current one filled in the active colour with white text
+ * (#1e1e1e by default, 16:1). Scrollbar: a track in the bullet colour at 20%,
+ * and a handle in the active colour, or the bullet colour.
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {string} CSS rules.
+ */
+export const buildPaginationStyleColors = ( attributes ) => {
+	const {
+		blockId,
+		paginationType,
+		paginationNormalDotsBgColor,
+		paginationActiveDotsBgColor,
+	} = attributes;
+	const normal = paginationNormalDotsBgColor || '#333333';
+	if ( paginationType === 'numbers' ) {
+		return `
+        .${ blockId } .swiper-pagination.is-numbers .swiper-pagination-bullet {
+            background-color: transparent;
+            color: ${ normal };
+            box-shadow: inset 0 0 0 1px ${ normal };
+        }
+
+        .${ blockId } .swiper-pagination.is-numbers .swiper-pagination-bullet-active {
+            background-color: ${ paginationActiveDotsBgColor || '#1e1e1e' };
+            color: #ffffff;
+            box-shadow: none;
+        }
+		`;
+	}
+	if ( paginationType === 'scrollbar' ) {
+		return `
+        .${ blockId } .gslider-carousel-scrollbar {
+            background-color: color-mix(in srgb, ${ normal } 20%, transparent);
+        }
+
+        .${ blockId } .gslider-carousel-scrollbar .swiper-scrollbar-drag {
+            background-color: ${ paginationActiveDotsBgColor || normal };
+        }
+		`;
+	}
+	return '';
 };

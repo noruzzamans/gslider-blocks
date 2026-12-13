@@ -180,8 +180,8 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $is_marquee         = 'marquee' === $context['carousel_mode'];
             $nav_inside         = $is_marquee ? '' : NavigationBuilder::render_navigation( 'inside', $context['navigation'] );
             $nav_outside        = $is_marquee ? '' : NavigationBuilder::render_navigation( 'outside', $context['navigation'] );
-            $pagination_inside  = $is_marquee ? '' : NavigationBuilder::render_pagination( 'inside', $context['block_id'], $context['any_pagination_enabled'], $context['pagination_position_type'], self::PAGINATION_CLASS );
-            $pagination_outside = $is_marquee ? '' : NavigationBuilder::render_pagination( 'outside', $context['block_id'], $context['any_pagination_enabled'], $context['pagination_position_type'], self::PAGINATION_CLASS );
+            $pagination_inside  = $is_marquee ? '' : NavigationBuilder::render_pagination( 'inside', $context['block_id'], $context['any_pagination_enabled'], $context['pagination_position_type'], self::PAGINATION_CLASS, SwiperSettingsBuilder::pagination_style( $attributes['paginationType'] ?? '' ) );
+            $pagination_outside = $is_marquee ? '' : NavigationBuilder::render_pagination( 'outside', $context['block_id'], $context['any_pagination_enabled'], $context['pagination_position_type'], self::PAGINATION_CLASS, SwiperSettingsBuilder::pagination_style( $attributes['paginationType'] ?? '' ) );
 
             $html  = '<div ' . $wrapper . '>' . "\n";
             $html .= '    <div class="swiper" role="region" aria-label="' . esc_attr( self::region_label( $attributes ) ) . '">' . "\n";

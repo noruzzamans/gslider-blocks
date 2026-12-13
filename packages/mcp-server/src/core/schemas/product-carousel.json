@@ -28,7 +28,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 688,
+  "totalAttributes": 689,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -142,7 +142,10 @@
     "paginationType": [
       "bullets",
       "fraction",
-      "progressbar"
+      "progressbar",
+      "numbers",
+      "lines",
+      "scrollbar"
     ],
     "productAttributeMatch": [
       "any",
@@ -350,6 +353,10 @@
         "Tablet": 10,
         "Mobile": 10
       }
+    },
+    "adaptiveHeight": {
+      "type": "boolean",
+      "default": false
     },
     "slidesPerStep": {
       "type": "object",
