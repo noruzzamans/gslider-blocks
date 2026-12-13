@@ -59,6 +59,15 @@
       "inside",
       "outside"
     ],
+    "order": [
+      "desc",
+      "asc"
+    ],
+    "orderBy": [
+      "date",
+      "title",
+      "rand"
+    ],
     "paginationDotsSwitcher": [
       "normal",
       "active"
@@ -75,6 +84,14 @@
       "bullets",
       "fraction",
       "progressbar"
+    ],
+    "productSource": [
+      "latest",
+      "featured",
+      "on_sale",
+      "category",
+      "tag",
+      "picked"
     ],
     "productTextAlign": [
       "left",
