@@ -1,0 +1,47 @@
+/**
+ * Carousel layout attributes of the Product Carousel.
+ *
+ * Arrows and pagination per device and the pagination placement have the
+ * same keys and defaults as Post Carousel's. Read on the server by
+ * `GSlider\Blocks\ProductCarousel\ProductCarouselRenderer`, where a missing
+ * value means its default.
+ */
+const carouselLayoutAttributes = {
+	// Phones swipe and use the bullets, so arrows are off there by default.
+	showNavigation: {
+		type: 'object',
+		default: {
+			Desktop: true,
+			Tablet: true,
+			Mobile: false,
+		},
+	},
+	showPagination: {
+		type: 'object',
+		default: {
+			Desktop: true,
+			Tablet: true,
+			Mobile: true,
+		},
+	},
+	paginationPositionType: {
+		type: 'string',
+		default: 'outside',
+	},
+	/** Show a quarter of the next product, per device. Off: whole cards show. */
+	peekNextProduct: {
+		type: 'object',
+		default: {
+			Desktop: false,
+			Tablet: false,
+			Mobile: false,
+		},
+	},
+	/** Printed when no product matches. Empty: nothing prints. */
+	noProductsMessage: {
+		type: 'string',
+		default: '',
+	},
+};
+
+export default carouselLayoutAttributes;

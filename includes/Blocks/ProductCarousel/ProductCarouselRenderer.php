@@ -2,11 +2,22 @@
 /**
  * Product Carousel Server-Side Renderer.
  *
+ * Runs the product query, prints each product as a slide with the product
+ * card, and wraps the slides in the shared carousel wrapper, Swiper settings
+ * and navigation.
+ *
  * @package GSlider\Blocks\ProductCarousel
  * @since   1.2.4
  */
 
 namespace GSlider\Blocks\ProductCarousel;
+
+use GSlider\Blocks\PostCarousel\NavigationBuilder;
+use GSlider\Carousel\AttributeSanitizer;
+use GSlider\Carousel\SwiperSettingsBuilder;
+use GSlider\Carousel\WrapperBuilder;
+use GSlider\Query\ProductQueryBuilder;
+use WP_Query;
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
@@ -22,11 +33,38 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
     class ProductCarouselRenderer {
 
         /**
+         * Class of the block's outer element.
+         *
+         * @since 1.2.4
+         *
+         * @var string
+         */
+        public const WRAPPER_CLASS = 'gslider-product-carousel-wrapper';
+
+        /**
+         * Class of the pagination element, selected by the Swiper settings.
+         *
+         * @since 1.2.4
+         *
+         * @var string
+         */
+        public const PAGINATION_CLASS = 'swiper-pagination-product-carousel';
+
+        /**
+         * How much of the next product shows on a device with peek on, in columns.
+         *
+         * @since 1.2.4
+         *
+         * @var float
+         */
+        public const PEEK = 0.25;
+
+        /**
          * Renders the block.
          *
          * Without a supported WooCommerce nothing is printed, so a page keeps
-         * working when WooCommerce is switched off. The carousel itself is
-         * printed from the shared carousel builders (issue #1039).
+         * working when WooCommerce is switched off. With no matching product
+         * nothing is printed either, unless the block has a message for that.
          *
          * @since 1.2.4
          *
@@ -36,13 +74,202 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
          * @return string Rendered HTML, or an empty string.
          */
         public static function render( array $attributes, string $content = '', $block = null ): string {
-            unset( $attributes, $content, $block );
+            unset( $content, $block );
 
             if ( ! WooCommerceSupport::is_supported() ) {
                 return '';
             }
 
-            return '';
+            $query_options = ProductQueryBuilder::parse_query_options( $attributes );
+            $products      = new WP_Query( ProductQueryBuilder::build_query_args( $query_options ) );
+            $posts         = is_array( $products->posts ) ? array_slice( $products->posts, 0, ProductQueryBuilder::MAX_PRODUCTS ) : array();
+
+            $card_context = array( 'lazy_load' => true );
+            $slides       = array();
+            foreach ( $posts as $post ) {
+                $card = ProductCardBuilder::render_card( (int) ( is_object( $post ) ? $post->ID : $post ), $card_context );
+                if ( '' !== $card ) {
+                    $slides[] = $card;
+                }
+            }
+
+            $context = self::build_render_context( $attributes, count( $slides ) );
+
+            if ( empty( $slides ) ) {
+                return self::render_empty( $attributes, $context );
+            }
+
+            $settings = SwiperSettingsBuilder::build( self::swiper_attributes( $attributes ), $context, self::PAGINATION_CLASS );
+            $wrapper  = WrapperBuilder::build( $context, $settings, self::WRAPPER_CLASS, array( 'woocommerce' ) );
+
+            $nav_inside         = NavigationBuilder::render_navigation( 'inside', $context['navigation'] );
+            $nav_outside        = NavigationBuilder::render_navigation( 'outside', $context['navigation'] );
+            $pagination_inside  = NavigationBuilder::render_pagination( 'inside', $context['block_id'], $context['any_pagination_enabled'], $context['pagination_position_type'], self::PAGINATION_CLASS );
+            $pagination_outside = NavigationBuilder::render_pagination( 'outside', $context['block_id'], $context['any_pagination_enabled'], $context['pagination_position_type'], self::PAGINATION_CLASS );
+
+            $html  = '<div ' . $wrapper . '>' . "\n";
+            $html .= '    <div class="swiper" role="region" aria-label="' . esc_attr__( 'Product Carousel', 'gslider-blocks' ) . '">' . "\n";
+            if ( $context['show_play_pause'] ) {
+                $html .= '        ' . NavigationBuilder::render_play_pause() . "\n";
+            }
+            $html .= '        <div class="swiper-wrapper">' . "\n";
+            $html .= implode( '', $slides );
+            $html .= '        </div>' . "\n";
+            $html .= '' !== $nav_inside ? $nav_inside . "\n" : '';
+            $html .= '' !== $pagination_inside ? $pagination_inside . "\n" : '';
+            $html .= '    </div>' . "\n";
+            $html .= '' !== $nav_outside ? $nav_outside . "\n" : '';
+            $html .= '' !== $pagination_outside ? $pagination_outside . "\n" : '';
+            $html .= '</div>' . "\n";
+
+            return $html;
+        }
+
+        /**
+         * Compiles the context the shared carousel builders read.
+         *
+         * A missing attribute means its default, because Gutenberg leaves
+         * defaults out of the block comment. The block is a standard
+         * horizontal carousel that slides; the other carousel modes and
+         * effects come with issue #1043.
+         *
+         * @since 1.2.4
+         *
+         * @param array $attributes  Block attributes.
+         * @param int   $slide_count Number of products printed.
+         * @return array<string, mixed> Rendering context.
+         */
+        public static function build_render_context( array $attributes, int $slide_count = 0 ): array {
+            // Phones swipe and use the bullets, so arrows are off there by default, as in Post Carousel.
+            $show_navigation = isset( $attributes['showNavigation'] ) && is_array( $attributes['showNavigation'] ) ? $attributes['showNavigation'] : array(
+                'Desktop' => true,
+                'Tablet'  => true,
+                'Mobile'  => false,
+            );
+            $show_pagination = isset( $attributes['showPagination'] ) && is_array( $attributes['showPagination'] ) ? $attributes['showPagination'] : array(
+                'Desktop' => true,
+                'Tablet'  => true,
+                'Mobile'  => true,
+            );
+            $any_navigation  = AttributeSanitizer::is_any_breakpoint_enabled( $show_navigation );
+            // A carousel that moves on its own needs a way to pause it (WCAG 2.2.2); the button is on by default.
+            $show_play_pause = ! empty( $attributes['autoplay'] ) && ( ! isset( $attributes['showPlayPause'] ) || ! empty( $attributes['showPlayPause'] ) );
+
+            return array(
+                'block_id'                 => isset( $attributes['blockId'] ) ? sanitize_html_class( (string) $attributes['blockId'] ) : '',
+                'global_id'                => isset( $attributes['globalID'] ) ? sanitize_html_class( (string) $attributes['globalID'] ) : '',
+                'global_class'             => AttributeSanitizer::sanitize_global_classes( $attributes['globalClass'] ?? '' ),
+                'carousel_mode'            => 'carousel',
+                'carousel_effect'          => 'slide',
+                'carousel_direction'       => 'horizontal',
+                'slide_count'              => $slide_count,
+                'enable_spotlight'         => false,
+                'enable_tilt'              => false,
+                'card_hover_animation'     => 'none',
+                'has_entrance_animation'   => false,
+                'show_play_pause'          => $show_play_pause,
+                'any_navigation_enabled'   => $any_navigation,
+                'any_pagination_enabled'   => AttributeSanitizer::is_any_breakpoint_enabled( $show_pagination ),
+                'pagination_position_type' => isset( $attributes['paginationPositionType'] ) && 'inside' === $attributes['paginationPositionType'] ? 'inside' : 'outside',
+                'navigation_enabled_data'  => array(
+                    'Mobile'  => ! empty( $show_navigation['Mobile'] ),
+                    'Tablet'  => ! empty( $show_navigation['Tablet'] ),
+                    'Desktop' => ! empty( $show_navigation['Desktop'] ),
+                ),
+                'pagination_enabled_data'  => array(
+                    'Mobile'  => ! empty( $show_pagination['Mobile'] ),
+                    'Tablet'  => ! empty( $show_pagination['Tablet'] ),
+                    'Desktop' => ! empty( $show_pagination['Desktop'] ),
+                ),
+                'navigation'               => array(
+                    'enabled'          => $any_navigation,
+                    'position_type'    => isset( $attributes['navigationArrowPositionType'] ) ? sanitize_html_class( (string) $attributes['navigationArrowPositionType'] ) : 'outside',
+                    'arrow_position'   => isset( $attributes['navigationArrowPosition'] ) ? sanitize_html_class( (string) $attributes['navigationArrowPosition'] ) : 'center',
+                    'use_custom_icons' => ! empty( $attributes['navigationArrowsIconSwitcher'] ),
+                    'left'             => self::arrow_config( $attributes, 'Left', __( 'Left Arrow', 'gslider-blocks' ) ),
+                    'right'            => self::arrow_config( $attributes, 'Right', __( 'Right Arrow', 'gslider-blocks' ) ),
+                ),
+            );
+        }
+
+        /**
+         * The attributes the Swiper settings are built from, with peek applied.
+         *
+         * Peek adds a quarter of a column on the devices where it is on, so
+         * part of the next product shows. Whole cards show by default.
+         *
+         * @since 1.2.4
+         *
+         * @param array $attributes Block attributes.
+         * @return array Attributes for SwiperSettingsBuilder.
+         */
+        public static function swiper_attributes( array $attributes ): array {
+            $peek = isset( $attributes['peekNextProduct'] ) && is_array( $attributes['peekNextProduct'] ) ? $attributes['peekNextProduct'] : array();
+            if ( empty( array_filter( $peek ) ) ) {
+                return $attributes;
+            }
+
+            $columns = isset( $attributes['carouselPerColumn'] ) && is_array( $attributes['carouselPerColumn'] ) ? $attributes['carouselPerColumn'] : array();
+            $default = array(
+                'Desktop' => 3,
+                'Tablet'  => 2,
+                'Mobile'  => 1,
+            );
+            foreach ( $default as $device => $fallback ) {
+                $count = isset( $columns[ $device ] ) && is_numeric( $columns[ $device ] ) ? max( 1.0, (float) $columns[ $device ] ) : (float) $fallback;
+                if ( ! empty( $peek[ $device ] ) ) {
+                    $count += self::PEEK;
+                }
+                $columns[ $device ] = $count;
+            }
+            $attributes['carouselPerColumn'] = $columns;
+
+            return $attributes;
+        }
+
+        /**
+         * Custom icon settings of one arrow, as NavigationBuilder reads them.
+         *
+         * @since 1.2.4
+         *
+         * @param array  $attributes  Block attributes.
+         * @param string $side        `Left` or `Right`.
+         * @param string $default_alt Alt text when none is set.
+         * @return array<string, string> Arrow settings.
+         */
+        private static function arrow_config( array $attributes, string $side, string $default_alt ): array {
+            $prefix = 'navigationArrowsIcon' . $side;
+
+            return array(
+                'align'     => isset( $attributes[ $prefix . 'Align' ] ) ? sanitize_text_field( (string) $attributes[ $prefix . 'Align' ] ) : 'icon',
+                'html'      => isset( $attributes[ $prefix . 'Html' ] ) ? (string) $attributes[ $prefix . 'Html' ] : '',
+                'image_url' => isset( $attributes[ $prefix . 'ImageUrl' ] ) ? esc_url_raw( (string) $attributes[ $prefix . 'ImageUrl' ] ) : '',
+                'image_alt' => isset( $attributes[ $prefix . 'ImageAlt' ] ) ? sanitize_text_field( (string) $attributes[ $prefix . 'ImageAlt' ] ) : $default_alt,
+            );
+        }
+
+        /**
+         * What prints when no product matches: nothing, or the block's message.
+         *
+         * @since 1.2.4
+         *
+         * @param array $attributes Block attributes.
+         * @param array $context    Rendering context.
+         * @return string Message HTML, or an empty string.
+         */
+        private static function render_empty( array $attributes, array $context ): string {
+            $message = isset( $attributes['noProductsMessage'] ) && is_string( $attributes['noProductsMessage'] ) ? trim( wp_strip_all_tags( $attributes['noProductsMessage'] ) ) : '';
+            if ( '' === $message ) {
+                return '';
+            }
+
+            $attributes_html = WrapperBuilder::attributes(
+                array( self::WRAPPER_CLASS, $context['block_id'], 'is-empty', 'woocommerce', $context['global_class'] ),
+                array(),
+                $context['global_id']
+            );
+
+            return '<div ' . $attributes_html . '><p class="gslider-product-carousel-empty">' . esc_html( $message ) . '</p></div>' . "\n";
         }
     }
 }

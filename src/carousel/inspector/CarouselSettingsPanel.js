@@ -83,6 +83,11 @@ const AUTOPLAY_PROGRESS_POSITION_OPTIONS = [
  * @param {string}   props.deviceType    Active responsive viewport.
  * @param {boolean}  props.isOpen        Whether panel is expanded.
  * @param {Function} props.onToggle      Panel toggle callback.
+ * @param {boolean}  props.standardOnly  Show only the Standard Carousel settings: no
+ *                                       carousel mode, transition effect, slide
+ *                                       direction or autoplay progress line.
+ * @param {Element}  props.children      Extra controls for the Standard Carousel,
+ *                                       printed after the transition speed.
  * @return {Element} Carousel settings panel element.
  */
 const CarouselSettingsPanel = ( {
@@ -91,6 +96,8 @@ const CarouselSettingsPanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
+	standardOnly = false,
+	children = null,
 } ) => {
 	const {
 		carouselMode,
@@ -121,8 +128,10 @@ const CarouselSettingsPanel = ( {
 	} = attributes;
 
 	const isGridLayout = attributes.postLayoutMode === 'grid';
-	const activeMode = isGridLayout ? 'carousel' : carouselMode || 'carousel';
-	const isVertical = resolveCarouselDirection( attributes ) === 'vertical';
+	const activeMode =
+		isGridLayout || standardOnly ? 'carousel' : carouselMode || 'carousel';
+	const isVertical =
+		! standardOnly && resolveCarouselDirection( attributes ) === 'vertical';
 
 	return (
 		<PanelBody
@@ -130,20 +139,23 @@ const CarouselSettingsPanel = ( {
 			opened={ isOpen }
 			onToggle={ onToggle }
 		>
-			{ isGridLayout ? (
-				<p className="components-base-control__help">{ GRID_NOTE }</p>
-			) : (
-				<SelectControls
-					label={ __( 'Carousel Mode', 'gslider-blocks' ) }
-					options={ CAROUSEL_MODE_OPTIONS }
-					value={ activeMode }
-					onChange={ ( value ) =>
-						setAttributes( { carouselMode: value } )
-					}
-				/>
-			) }
+			{ ! standardOnly &&
+				( isGridLayout ? (
+					<p className="components-base-control__help">
+						{ GRID_NOTE }
+					</p>
+				) : (
+					<SelectControls
+						label={ __( 'Carousel Mode', 'gslider-blocks' ) }
+						options={ CAROUSEL_MODE_OPTIONS }
+						value={ activeMode }
+						onChange={ ( value ) =>
+							setAttributes( { carouselMode: value } )
+						}
+					/>
+				) ) }
 
-			{ activeMode !== 'marquee' && (
+			{ ! standardOnly && activeMode !== 'marquee' && (
 				<Select2Control
 					label={ __( 'Transition Effect', 'gslider-blocks' ) }
 					options={ POST_CAROUSEL_EFFECT_OPTIONS }
@@ -154,7 +166,8 @@ const CarouselSettingsPanel = ( {
 				/>
 			) }
 
-			{ activeMode !== 'marquee' &&
+			{ ! standardOnly &&
+				activeMode !== 'marquee' &&
 				SINGLE_POST_EFFECTS.includes( carouselEffect ) &&
 				! canFade( attributes ) && (
 					<p className="components-base-control__help">
@@ -302,20 +315,23 @@ const CarouselSettingsPanel = ( {
 				<>
 					{ ! isGridLayout && (
 						<>
-							<SwitcherControl
-								label={ __(
-									'Slide Direction',
-									'gslider-blocks'
-								) }
-								options={ SLIDER_DIRECTION }
-								value={ carouselDirection || 'horizontal' }
-								onChange={ ( value ) =>
-									setAttributes( {
-										carouselDirection: value,
-									} )
-								}
-							/>
-							{ carouselDirection === 'vertical' &&
+							{ ! standardOnly && (
+								<SwitcherControl
+									label={ __(
+										'Slide Direction',
+										'gslider-blocks'
+									) }
+									options={ SLIDER_DIRECTION }
+									value={ carouselDirection || 'horizontal' }
+									onChange={ ( value ) =>
+										setAttributes( {
+											carouselDirection: value,
+										} )
+									}
+								/>
+							) }
+							{ ! standardOnly &&
+								carouselDirection === 'vertical' &&
 								! isVertical && (
 									<p className="components-base-control__help">
 										{ VERTICAL_NOTE }
@@ -496,19 +512,21 @@ const CarouselSettingsPanel = ( {
 									setAttributes( { showPlayPause: value } )
 								}
 							/>
-							<ToggleControl
-								label={ __(
-									'Show Autoplay Progress Line',
-									'gslider-blocks'
-								) }
-								checked={ showAutoplayProgress }
-								onChange={ ( value ) =>
-									setAttributes( {
-										showAutoplayProgress: value,
-									} )
-								}
-							/>
-							{ showAutoplayProgress && (
+							{ ! standardOnly && (
+								<ToggleControl
+									label={ __(
+										'Show Autoplay Progress Line',
+										'gslider-blocks'
+									) }
+									checked={ showAutoplayProgress }
+									onChange={ ( value ) =>
+										setAttributes( {
+											showAutoplayProgress: value,
+										} )
+									}
+								/>
+							) }
+							{ ! standardOnly && showAutoplayProgress && (
 								<>
 									<SelectControls
 										label={ __(
@@ -577,6 +595,7 @@ const CarouselSettingsPanel = ( {
 						resetFallbackValue={ '800' }
 						isRangeUnit={ false }
 					/>
+					{ children }
 				</>
 			) }
 		</PanelBody>

@@ -3,11 +3,20 @@
  * Builds the block CSS for Desktop, Tablet and Mobile from its attributes.
  *
  * The wrapper rules (Advanced tab) follow News Ticker's `styling.js`. The
- * carousel and card rules are added by the issues that add those settings.
+ * arrow and pagination rules come from the shared carousel style builders,
+ * as in Post Carousel. The card rules are added by the issues that add
+ * those settings.
  */
 
 /* eslint-disable import/no-unresolved */
 import { buildBackgroundStyles } from '@Carousel/styling/styleHelpers';
+import {
+	buildNavigationStyles,
+	buildPaginationStyles,
+} from '@Carousel/styling/buildNavPaginationStyles';
+
+/** Class of the block wrapper, as ProductCarouselRenderer prints it. */
+const WRAPPER_CLASS = 'gslider-product-carousel-wrapper';
 
 const DEVICES = {
 	Tablet: '1024px',
@@ -79,7 +88,7 @@ const generateProductCarouselStyle = ( attributes ) => {
 		globalBoxShadowCssValue,
 		globalBoxShadowHoverCssValue,
 	} = attributes;
-	const wrapper = `.${ blockId }.gslider-product-carousel-wrapper`;
+	const wrapper = `.${ blockId }.${ WRAPPER_CLASS }`;
 
 	const css = `
         ${ wrapper } {
@@ -104,6 +113,8 @@ const generateProductCarouselStyle = ( attributes ) => {
             ${ declare( 'box-shadow', globalBoxShadowHoverCssValue ) }
         }
         ${ deviceRules( attributes, 'Desktop', wrapper ) }
+        ${ buildNavigationStyles( attributes, 'Desktop', WRAPPER_CLASS ) }
+        ${ buildPaginationStyles( attributes, 'Desktop', WRAPPER_CLASS ) }
         ${ Object.entries( DEVICES )
 			.map(
 				( [ device, maxWidth ] ) =>
@@ -111,6 +122,14 @@ const generateProductCarouselStyle = ( attributes ) => {
 						attributes,
 						device,
 						wrapper
+					) } ${ buildNavigationStyles(
+						attributes,
+						device,
+						WRAPPER_CLASS
+					) } ${ buildPaginationStyles(
+						attributes,
+						device,
+						WRAPPER_CLASS
 					) } }`
 			)
 			.join( '' ) }
