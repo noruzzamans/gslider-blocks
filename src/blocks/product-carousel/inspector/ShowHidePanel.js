@@ -6,11 +6,16 @@ import ResponsiveToggleControl from '@Components/responsive-toggle-control';
 const TOGGLE_ITEMS = [
 	{ key: 'showNavigation', label: __( 'Show Navigation', 'gslider-blocks' ) },
 	{ key: 'showPagination', label: __( 'Show Pagination', 'gslider-blocks' ) },
+	{ key: 'showProductImage', label: __( 'Show Image', 'gslider-blocks' ) },
+	{ key: 'showSaleBadge', label: __( 'Show Sale Badge', 'gslider-blocks' ) },
+	{ key: 'showProductName', label: __( 'Show Name', 'gslider-blocks' ) },
+	{ key: 'showProductPrice', label: __( 'Show Price', 'gslider-blocks' ) },
 ];
 
 /**
- * Inspector panel for showing the carousel's arrows and pagination per device,
- * as in Post Carousel.
+ * Inspector panel for showing the carousel's arrows and pagination and the
+ * card's image, sale badge, name and price per device, as in Post Carousel.
+ * The sale badge sits on the image, so it shows only where the image does.
  *
  * @param {Object}   props               Component properties.
  * @param {Object}   props.attributes    Current block attributes.

@@ -23,6 +23,12 @@ import ResponsiveToggleControl from '@Components/responsive-toggle-control';
 import ShowHidePanel from './inspector/ShowHidePanel';
 import EmptyResultPanel from './inspector/EmptyResultPanel';
 import SeoPanel from './inspector/SeoPanel';
+import CardStylePanel from './inspector/CardStylePanel';
+import {
+	NameStylePanel,
+	PriceStylePanel,
+	SaleBadgeStylePanel,
+} from './inspector/TextStylePanels';
 
 /**
  * Product Carousel inspector.
@@ -106,6 +112,34 @@ const Inspector = ( { attributes, setAttributes } ) => {
 			}
 			styleControls={
 				<>
+					<CardStylePanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						deviceType={ deviceType }
+						isOpen={ openPanel === 'card-style' }
+						onToggle={ () => togglePanel( 'card-style' ) }
+					/>
+					<NameStylePanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						deviceType={ deviceType }
+						isOpen={ openPanel === 'name-style' }
+						onToggle={ () => togglePanel( 'name-style' ) }
+					/>
+					<PriceStylePanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						deviceType={ deviceType }
+						isOpen={ openPanel === 'price-style' }
+						onToggle={ () => togglePanel( 'price-style' ) }
+					/>
+					<SaleBadgeStylePanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						deviceType={ deviceType }
+						isOpen={ openPanel === 'badge-style' }
+						onToggle={ () => togglePanel( 'badge-style' ) }
+					/>
 					{ showNavigation?.[ deviceType ] && (
 						<NavStylePanel
 							attributes={ attributes }

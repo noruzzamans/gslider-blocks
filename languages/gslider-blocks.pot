@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T14:28:10+00:00\n"
+"POT-Creation-Date: 2026-12-13T14:34:26+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -100,9 +100,9 @@ msgid "News Ticker"
 msgstr ""
 
 #: includes/Admin/DashboardController.php:544
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:115
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:116
 #: admin/src/tabs/BlocksTab.js:93
-#: src/blocks/product-carousel/edit.js:138
+#: src/blocks/product-carousel/edit.js:143
 msgid "Product Carousel"
 msgstr ""
 
@@ -366,16 +366,16 @@ msgstr ""
 msgid "Read More"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:125
-#: src/blocks/product-carousel/components/ProductCard.js:158
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:126
+#: src/blocks/product-carousel/components/ProductCard.js:165
 msgid "Sale!"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:197
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:225
 msgid "Left Arrow"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:198
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:226
 msgid "Right Arrow"
 msgstr ""
 
@@ -931,7 +931,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector.js:722
 #: src/blocks/logo-carousel/inspector.js:731
 #: src/blocks/post-carousel/inspector/general/ShowHidePanel.js:42
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:31
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:36
 #: src/blocks/testimonial/inspector.js:1089
 msgid "Show / Hide Elements"
 msgstr ""
@@ -1028,6 +1028,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1162
 #: src/blocks/flexi-content/inspector.js:803
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:50
 #: src/blocks/testimonial/inspector.js:1367
 msgid "Text Alignment"
 msgstr ""
@@ -1436,6 +1437,7 @@ msgstr ""
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:194
 #: src/blocks/post-carousel/inspector/styles/TaxonomyStylePanel.js:127
 #: src/blocks/post-carousel/inspector/styles/TitleStylePanel.js:297
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:61
 #: src/blocks/testimonial/inspector.js:2219
 #: src/blocks/testimonial/inspector.js:2317
 #: src/blocks/testimonial/inspector.js:2612
@@ -1525,6 +1527,7 @@ msgstr ""
 #: src/blocks/post-carousel/inspector/styles/PostDateStylePanel.js:58
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:142
 #: src/blocks/post-carousel/inspector/styles/TitleStylePanel.js:284
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:48
 #: src/blocks/testimonial/inspector.js:2726
 #: src/blocks/testimonial/inspector.js:2935
 #: src/blocks/testimonial/inspector.js:3166
@@ -1743,6 +1746,8 @@ msgstr ""
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:152
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:343
 #: src/blocks/post-carousel/inspector/styles/TaxonomyStylePanel.js:74
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:69
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:130
 #: src/blocks/testimonial/inspector.js:4100
 #: src/blocks/testimonial/inspector.js:4790
 #: src/blocks/testimonial/inspector.js:5995
@@ -1868,6 +1873,7 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:3531
 #: src/blocks/logo-carousel/inspector.js:3841
 #: src/blocks/logo-carousel/inspector.js:4498
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:138
 #: src/blocks/testimonial/inspector.js:2516
 #: src/blocks/testimonial/inspector.js:4280
 #: src/blocks/testimonial/inspector.js:4972
@@ -2689,6 +2695,7 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:2527
 #: src/blocks/news-ticker/inspector.js:343
 #: src/blocks/post-carousel/inspector/styles/TaxonomyStylePanel.js:64
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:122
 msgid "Text Color"
 msgstr ""
 
@@ -3050,6 +3057,7 @@ msgid "Card Settings"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/LayoutContentPanel.js:85
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:40
 msgid "Equal Height Cards"
 msgstr ""
 
@@ -3951,29 +3959,29 @@ msgstr ""
 msgid "No published product that is visible in the shop matches these settings. Change them, or show other products."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:121
+#: src/blocks/product-carousel/components/ProductPreview.js:147
 msgid "Loading products…"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:126
+#: src/blocks/product-carousel/components/ProductPreview.js:152
 msgid "The products could not be loaded"
 msgstr ""
 
 #. translators: %s: error message from the WooCommerce Store API.
-#: src/blocks/product-carousel/components/ProductPreview.js:138
+#: src/blocks/product-carousel/components/ProductPreview.js:164
 msgid "WooCommerce answered: %s"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:141
+#: src/blocks/product-carousel/components/ProductPreview.js:167
 msgid "unknown error"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:171
+#: src/blocks/product-carousel/components/ProductPreview.js:197
 msgid "Show the latest products"
 msgstr ""
 
 #. translators: %d: number of products in the preview.
-#: src/blocks/product-carousel/components/ProductPreview.js:179
+#: src/blocks/product-carousel/components/ProductPreview.js:205
 msgid "%d product shown."
 msgid_plural "%d products shown."
 msgstr[0] ""
@@ -3988,8 +3996,16 @@ msgstr ""
 msgid "Product Carousel needs WooCommerce %1$s or newer. This site runs WooCommerce %2$s. Update WooCommerce to use it. Until then, nothing shows on the page."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector.js:63
+#: src/blocks/product-carousel/inspector.js:69
 msgid "Show Part of the Next Product"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:34
+msgid "Product Card"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:41
+msgid "Cards in a row get the height of the tallest one."
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/EmptyResultPanel.js:23
@@ -4010,6 +4026,42 @@ msgstr ""
 
 #: src/blocks/product-carousel/inspector/SeoPanel.js:28
 msgid "Lists the URLs of the products in the carousel for search engines. Product details stay on the product pages, where WooCommerce prints them."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:9
+msgid "Show Image"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:10
+msgid "Show Sale Badge"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:11
+msgid "Show Name"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:12
+msgid "Show Price"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:37
+msgid "Product Name"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:74
+msgid "Price"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:85
+msgid "Price Color"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:93
+msgid "Regular Price Color (On Sale)"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:117
+msgid "Sale Badge"
 msgstr ""
 
 #: src/blocks/testimonial/edit.js:1113

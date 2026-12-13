@@ -12,7 +12,7 @@
       "slide"
     ]
   },
-  "totalAttributes": 273,
+  "totalAttributes": 363,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -75,6 +75,11 @@
       "bullets",
       "fraction",
       "progressbar"
+    ],
+    "productTextAlign": [
+      "left",
+      "center",
+      "right"
     ],
     "thumbStripSize": [
       "small",
@@ -1251,6 +1256,526 @@
     "noProductsMessage": {
       "type": "string",
       "default": ""
+    },
+    "showProductImage": {
+      "type": "object",
+      "default": {
+        "Desktop": true,
+        "Tablet": true,
+        "Mobile": true
+      }
+    },
+    "showProductName": {
+      "type": "object",
+      "default": {
+        "Desktop": true,
+        "Tablet": true,
+        "Mobile": true
+      }
+    },
+    "showProductPrice": {
+      "type": "object",
+      "default": {
+        "Desktop": true,
+        "Tablet": true,
+        "Mobile": true
+      }
+    },
+    "showSaleBadge": {
+      "type": "object",
+      "default": {
+        "Desktop": true,
+        "Tablet": true,
+        "Mobile": true
+      }
+    },
+    "equalHeight": {
+      "type": "boolean",
+      "default": true
+    },
+    "productTextAlign": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "productCardPaddingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "productCardPaddingDesktop": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "productCardPaddingDesktopCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "productCardPaddingTablet": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "productCardPaddingTabletCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "productCardPaddingMobile": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "productCardPaddingMobileCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "productCardPaddingLink": {
+      "type": "boolean",
+      "default": true
+    },
+    "productCardNormalBackgroundType": {
+      "type": "string",
+      "default": "classic"
+    },
+    "productCardNormalClassicColor": {
+      "type": "string",
+      "default": ""
+    },
+    "productCardNormalGradientColor": {
+      "type": "string",
+      "default": ""
+    },
+    "productCardNormalCustomGradientSwitcher": {
+      "type": "boolean",
+      "default": false
+    },
+    "productCardNormalCustomGradientInputValue": {
+      "type": "string",
+      "default": ""
+    },
+    "productCardHoverBackgroundType": {
+      "type": "string",
+      "default": "classic"
+    },
+    "productCardHoverClassicColor": {
+      "type": "string",
+      "default": ""
+    },
+    "productCardHoverGradientColor": {
+      "type": "string",
+      "default": ""
+    },
+    "productCardHoverCustomGradientSwitcher": {
+      "type": "boolean",
+      "default": false
+    },
+    "productCardHoverCustomGradientInputValue": {
+      "type": "string",
+      "default": ""
+    },
+    "productCardBorder": {
+      "type": "string",
+      "default": "none"
+    },
+    "productCardBorderColorSwitcher": {
+      "type": "string",
+      "default": "normal"
+    },
+    "productCardBorderColor": {
+      "type": "string",
+      "default": ""
+    },
+    "productCardBorderHoverColor": {
+      "type": "string",
+      "default": ""
+    },
+    "productCardBorderUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "productCardBorderDesktop": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "productCardBorderDesktopCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "productCardBorderTablet": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "productCardBorderTabletCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "productCardBorderMobile": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "productCardBorderMobileCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "productCardBorderLink": {
+      "type": "boolean",
+      "default": true
+    },
+    "productCardBorderRadiusUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "productCardBorderRadiusDesktop": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "productCardBorderRadiusDesktopCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "productCardBorderRadiusTablet": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "productCardBorderRadiusTabletCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "productCardBorderRadiusMobile": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "productCardBorderRadiusMobileCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "productCardBorderRadiusLink": {
+      "type": "boolean",
+      "default": true
+    },
+    "productCardBoxShadowValuesSwitcher": {
+      "type": "string",
+      "default": "normal"
+    },
+    "productCardBoxShadowValues": {
+      "type": "array",
+      "default": []
+    },
+    "productCardBoxShadowCssValue": {
+      "type": "string",
+      "default": ""
+    },
+    "productCardBoxShadowHoverValues": {
+      "type": "array",
+      "default": []
+    },
+    "productCardBoxShadowHoverCssValue": {
+      "type": "string",
+      "default": ""
+    },
+    "productNameFontFamily": {
+      "type": "string",
+      "default": ""
+    },
+    "productNameFontSize": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "productNameFontSizeUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "productNameFontWeight": {
+      "type": "string",
+      "default": ""
+    },
+    "productNameFontStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "productNameTextTransform": {
+      "type": "string",
+      "default": ""
+    },
+    "productNameTextDecoration": {
+      "type": "string",
+      "default": ""
+    },
+    "productNameLineHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "productNameLineHeightUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "productNameLetterSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "productNameLetterSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "productNameWordSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "productNameWordSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "productNameColorSwitcher": {
+      "type": "string",
+      "default": "normal"
+    },
+    "productNameColor": {
+      "type": "string",
+      "default": ""
+    },
+    "productNameColorHover": {
+      "type": "string",
+      "default": ""
+    },
+    "productPriceFontFamily": {
+      "type": "string",
+      "default": ""
+    },
+    "productPriceFontSize": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "productPriceFontSizeUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "productPriceFontWeight": {
+      "type": "string",
+      "default": ""
+    },
+    "productPriceFontStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "productPriceTextTransform": {
+      "type": "string",
+      "default": ""
+    },
+    "productPriceTextDecoration": {
+      "type": "string",
+      "default": ""
+    },
+    "productPriceLineHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "productPriceLineHeightUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "productPriceLetterSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "productPriceLetterSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "productPriceWordSpacing": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "productPriceWordSpacingUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "productPriceColor": {
+      "type": "string",
+      "default": ""
+    },
+    "productRegularPriceColor": {
+      "type": "string",
+      "default": ""
+    },
+    "saleBadgeColor": {
+      "type": "string",
+      "default": "#ffffff"
+    },
+    "saleBadgeBackgroundColor": {
+      "type": "string",
+      "default": "#b32d2e"
+    },
+    "saleBadgeBorderRadiusUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "saleBadgeBorderRadiusDesktop": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "saleBadgeBorderRadiusDesktopCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "saleBadgeBorderRadiusTablet": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "saleBadgeBorderRadiusTabletCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "saleBadgeBorderRadiusMobile": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "saleBadgeBorderRadiusMobileCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "saleBadgeBorderRadiusLink": {
+      "type": "boolean",
+      "default": true
     },
     "globalMarginUnits": {
       "type": "object",
