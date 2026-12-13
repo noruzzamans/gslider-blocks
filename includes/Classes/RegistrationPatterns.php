@@ -360,8 +360,8 @@ if ( ! class_exists( RegistrationPatterns::class, false ) ) {
 					],
 				],
 				'gslider-blocks/product-showcase-carousel' => [
-					'title'       => __( 'E-commerce Product Showcase Carousel', 'gslider-blocks' ),
-					'description' => __( 'Responsive 3-column card carousel with space between items and navigation controls.', 'gslider-blocks' ),
+					'title'       => __( 'Image Showcase Carousel', 'gslider-blocks' ),
+					'description' => __( 'Responsive 3-column carousel of images you choose, with space between items and navigation controls. For WooCommerce products, use the WooCommerce patterns.', 'gslider-blocks' ),
 					'keywords'    => [
 						__( 'product', 'gslider-blocks' ),
 						__( 'ecommerce', 'gslider-blocks' ),

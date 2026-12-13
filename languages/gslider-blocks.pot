@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T21:37:32+00:00\n"
+"POT-Creation-Date: 2026-12-13T21:39:08+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -755,11 +755,11 @@ msgid "image"
 msgstr ""
 
 #: includes/Classes/RegistrationPatterns.php:363
-msgid "E-commerce Product Showcase Carousel"
+msgid "Image Showcase Carousel"
 msgstr ""
 
 #: includes/Classes/RegistrationPatterns.php:364
-msgid "Responsive 3-column card carousel with space between items and navigation controls."
+msgid "Responsive 3-column carousel of images you choose, with space between items and navigation controls. For WooCommerce products, use the WooCommerce patterns."
 msgstr ""
 
 #: includes/Classes/RegistrationPatterns.php:366
