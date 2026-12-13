@@ -66,12 +66,13 @@ export const readPrice = ( raw ) => {
  * @param {Object} options Parsed options.
  * @return {Object} `min_price` and `max_price` when set.
  */
-const priceArgs = ( options ) => {
-	const unit =
-		10 **
-		( window?.wcSettings?.currency?.minorUnit ??
-			window?.wc?.wcSettings?.CURRENCY?.minorUnit ??
-			2 );
+/**
+ * The price range the options ask for, as ProductQueryBuilder::price_ids() reads it.
+ *
+ * @param {Object} options Parsed options.
+ * @return {Array} Lowest and highest price, each a number or null.
+ */
+const priceRange = ( options ) => {
 	let { priceMin: min, priceMax: max } = options;
 	if ( options.freeProducts === 'only' ) {
 		min = 0;
@@ -80,6 +81,26 @@ const priceArgs = ( options ) => {
 	if ( min !== null && max !== null && min > max ) {
 		[ min, max ] = [ max, min ];
 	}
+	return [ min, max ];
+};
+
+/**
+ * Whether the highest price is zero. The Store API skips a zero price
+ * filter, so the preview asks for one minor unit and keeps the free ones.
+ *
+ * @param {Object} options Parsed options.
+ * @return {boolean} True for a highest price of zero.
+ */
+const isZeroMaxPrice = ( options ) =>
+	options.source !== 'picked' && priceRange( options )[ 1 ] === 0;
+
+const priceArgs = ( options ) => {
+	const unit =
+		10 **
+		( window?.wcSettings?.currency?.minorUnit ??
+			window?.wc?.wcSettings?.CURRENCY?.minorUnit ??
+			2 );
+	let [ min, max ] = priceRange( options );
 	const args = {};
 	if ( options.freeProducts === 'exclude' && ( min === null || min <= 0 ) ) {
 		min = 1 / unit;
@@ -88,7 +109,7 @@ const priceArgs = ( options ) => {
 		args.min_price = Math.round( min * unit );
 	}
 	if ( max !== null ) {
-		args.max_price = Math.round( max * unit );
+		args.max_price = Math.max( 1, Math.round( max * unit ) );
 	}
 	return args;
 };
@@ -558,9 +579,11 @@ export const getProductQueryArgs = (
 		}
 	}
 
-	// The Store API cannot filter by image or low stock: ask for more, and the preview keeps the matching ones.
+	// The Store API cannot filter by image, low stock or a zero price: ask for more, and the preview keeps the matching ones.
 	if (
-		( options.onlyWithImage || options.lowStockOnly ) &&
+		( options.onlyWithImage ||
+			options.lowStockOnly ||
+			isZeroMaxPrice( options ) ) &&
 		options.source !== 'picked'
 	) {
 		args.per_page = Math.min( 100, options.count + 20 );
@@ -690,8 +713,8 @@ export const narrowToIds = ( args, ids ) => {
 export default getProductQueryArgs;
 
 /**
- * The preview's products with an image and with low stock, when those are
- * chosen, as the page's query keeps them; picked products stay as picked.
+ * The preview's products with an image, with low stock and free, when those
+ * are chosen, as the page's query keeps them; picked products stay as picked.
  *
  * @param {Array}  products   Store API products.
  * @param {Object} attributes Block attributes.
@@ -699,8 +722,9 @@ export default getProductQueryArgs;
  */
 export const keepWithImage = ( products, attributes = {} ) => {
 	const options = parseProductQueryOptions( attributes );
+	const freeOnly = isZeroMaxPrice( options );
 	if (
-		( ! options.onlyWithImage && ! options.lowStockOnly ) ||
+		( ! options.onlyWithImage && ! options.lowStockOnly && ! freeOnly ) ||
 		options.source === 'picked'
 	) {
 		return products;
@@ -715,6 +739,15 @@ export const keepWithImage = ( products, attributes = {} ) => {
 			( product ) =>
 				! options.lowStockOnly ||
 				Number( product.low_stock_remaining ) > 0
+		)
+		.filter(
+			// A highest price of zero: the lowest price, a variation's included, is zero.
+			( product ) =>
+				! freeOnly ||
+				Number(
+					product.prices?.price_range?.min_amount ??
+						product.prices?.price
+				) === 0
 		)
 		.slice( 0, options.count );
 };

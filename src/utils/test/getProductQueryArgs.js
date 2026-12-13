@@ -639,8 +639,27 @@ describe( 'Price range and free products', () => {
 		expect( readPrice( 'x' ) ).toBeNull();
 		const args = getProductQueryArgs( { priceMin: '20', priceMax: '10' } );
 		expect( [ args.min_price, args.max_price ] ).toEqual( [ 1000, 2000 ] );
+		// The Store API skips a zero filter: one minor unit, and the preview keeps the free ones.
 		const free = getProductQueryArgs( { freeProducts: 'only' } );
-		expect( [ free.min_price, free.max_price ] ).toEqual( [ 0, 0 ] );
+		expect( [ free.min_price, free.max_price, free.per_page ] ).toEqual( [
+			0, 1, 26,
+		] );
+		expect(
+			keepWithImage(
+				[
+					{ id: 1, prices: { price: '0' } },
+					{ id: 2, prices: { price: '1' } },
+					{
+						id: 3,
+						prices: {
+							price: '500',
+							price_range: { min_amount: '0' },
+						},
+					},
+				],
+				{ freeProducts: 'only' }
+			).map( ( p ) => p.id )
+		).toEqual( [ 1, 3 ] );
 		expect(
 			getProductQueryArgs( { freeProducts: 'exclude' } ).min_price
 		).toBe( 1 );
