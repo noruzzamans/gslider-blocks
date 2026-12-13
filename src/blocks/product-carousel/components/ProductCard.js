@@ -69,23 +69,49 @@ export const productClasses = ( product ) => {
 
 /**
  * The product image the PHP card prints with WC_Product::get_image(): the
- * `woocommerce_thumbnail` size, or WooCommerce's placeholder.
+ * chosen size, the chosen placeholder, or WooCommerce's placeholder.
  *
- * @param {Object}  props          Component props.
- * @param {Object}  props.product  Store API product.
- * @param {boolean} props.lazyLoad Whether the image loads lazily.
+ * @param {Object}  props                Component props.
+ * @param {Object}  props.product        Store API product.
+ * @param {boolean} props.lazyLoad       Whether the image loads lazily.
+ * @param {string}  props.size           Image size slug.
+ * @param {string}  props.placeholderUrl Chosen placeholder, or empty.
  * @return {Element|null} Image.
  */
-const ProductImage = ( { product, lazyLoad } ) => {
+const ProductImage = ( { product, lazyLoad, size, placeholderUrl } ) => {
 	const image = product.images?.[ 0 ];
 	if ( image ) {
+		// The Store API gives the thumbnail and the full image; other sizes use
+		// the full image's srcset, so the browser picks a fitting file.
+		const thumbnail = ! size || size === 'woocommerce_thumbnail';
 		return (
 			<img
-				src={ image.thumbnail || image.src }
-				srcSet={ image.thumbnail_srcset || image.srcset || undefined }
-				sizes={ image.thumbnail_sizes || image.sizes || undefined }
-				className="attachment-woocommerce_thumbnail size-woocommerce_thumbnail"
+				src={ ( thumbnail && image.thumbnail ) || image.src }
+				srcSet={
+					( thumbnail && image.thumbnail_srcset ) ||
+					image.srcset ||
+					undefined
+				}
+				sizes={
+					( thumbnail && image.thumbnail_sizes ) ||
+					image.sizes ||
+					undefined
+				}
+				className={ `attachment-${
+					size || 'woocommerce_thumbnail'
+				} size-${ size || 'woocommerce_thumbnail' }` }
 				alt={ image.alt || '' }
+				loading={ lazyLoad ? 'lazy' : 'eager' }
+				decoding="async"
+			/>
+		);
+	}
+	if ( placeholderUrl ) {
+		return (
+			<img
+				src={ placeholderUrl }
+				className="woocommerce-placeholder wp-post-image"
+				alt={ __( 'Placeholder', 'gslider-blocks' ) }
 				loading={ lazyLoad ? 'lazy' : 'eager' }
 				decoding="async"
 			/>
@@ -503,6 +529,8 @@ const AddToCartButton = ( { product, buttonText } ) => {
  * @param {Object}  props.product              Store API product.
  * @param {string}  props.nameTag              Tag of the product name.
  * @param {string}  props.hoverEffect          `none`, `fade`, `slide`, `zoom` or `flip`.
+ * @param {string}  props.imageSize            Image size slug.
+ * @param {string}  props.placeholderUrl       Chosen placeholder, or empty for the store's.
  * @param {string}  props.nameLimitType        `none`, `lines`, `words` or `characters`.
  * @param {number}  props.nameLimit            Most lines, words or characters.
  * @param {boolean} props.showImage            Whether the image (and the sale badge on it) shows.
@@ -542,6 +570,8 @@ const ProductCard = ( {
 	product,
 	nameTag = 'h3',
 	hoverEffect = 'none',
+	imageSize = 'woocommerce_thumbnail',
+	placeholderUrl = '',
 	nameLimitType = 'none',
 	nameLimit = 2,
 	showImage = true,
@@ -644,6 +674,8 @@ const ProductCard = ( {
 							<ProductImage
 								product={ product }
 								lazyLoad={ lazyLoad }
+								size={ imageSize }
+								placeholderUrl={ placeholderUrl }
 							/>
 							{ hoverImage && (
 								<img

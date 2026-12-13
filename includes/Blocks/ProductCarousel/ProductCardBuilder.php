@@ -94,6 +94,8 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          * - `badges`: New, Featured, Best seller, Top rated and custom badge
          *   settings from ProductBadges::parse() and ProductBadges::load().
          * - `image_size`: image size, default `woocommerce_thumbnail`.
+         * - `placeholder_id`: attachment shown for products without an image;
+         *   0 (default) keeps the store's placeholder.
          * - `hover_image`: `none` (default), `fade`, `slide`, `zoom` or `flip`: the
          *   first gallery image shows on hover and keyboard focus.
          * - `lazy_load`: whether the image loads lazily, default true.
@@ -167,7 +169,17 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             if ( isset( $context['fetch_priority'] ) && 'high' === $context['fetch_priority'] ) {
                 $image_attr['fetchpriority'] = 'high';
             }
-            $image = self::shows( $context, 'show_image' ) ? $product->get_image( $image_size, $image_attr ) : '';
+            $image = '';
+            if ( self::shows( $context, 'show_image' ) ) {
+                $placeholder = (int) ( $context['placeholder_id'] ?? 0 );
+                // A chosen placeholder replaces the store's for products without an image.
+                $image = $placeholder > 0 && ! $product->get_image_id()
+                    ? (string) wp_get_attachment_image( $placeholder, $image_size, false, array_merge( $image_attr, array( 'class' => 'woocommerce-placeholder wp-post-image', 'alt' => __( 'Placeholder', 'gslider-blocks' ) ) ) )
+                    : '';
+                if ( '' === $image ) {
+                    $image = $product->get_image( $image_size, $image_attr );
+                }
+            }
 
             $badge        = '';
             $badge_corner = (string) ( $context['sale_position'] ?? 'top-left' );

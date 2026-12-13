@@ -57,6 +57,20 @@ const elementAttributes = {
 	showTagLabel: responsive( false ),
 	showProductDescription: responsive( false ),
 
+	/**
+	 * Image: a registered size, an aspect ratio with cover or contain (and a
+	 * background behind contained images), a height, radius and border per
+	 * device, and a placeholder for products without an image.
+	 */
+	productImageSize: { type: 'string', default: 'woocommerce_thumbnail' },
+	productImageRatio: { type: 'string', default: 'original' },
+	productImageFit: { type: 'string', default: 'cover' },
+	productImageBackground: { type: 'string', default: '' },
+	productImageHeight: responsive( '' ),
+	...borderAttributes( 'productImage' ),
+	productPlaceholderId: { type: 'number', default: 0 },
+	productPlaceholderUrl: { type: 'string', default: '' },
+
 	/** The first gallery image on hover and keyboard focus: none, fade, slide, zoom or flip */
 	imageHoverEffect: { type: 'string', default: 'none' },
 

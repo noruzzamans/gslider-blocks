@@ -183,6 +183,22 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
         }
 
         /**
+         * A registered image size, or `woocommerce_thumbnail`.
+         *
+         * @since 1.2.4
+         *
+         * @param mixed $size Chosen size.
+         * @return string
+         */
+        private static function image_size( $size ): string {
+            $size = is_string( $size ) ? $size : '';
+            if ( 'full' === $size || ( '' !== $size && function_exists( 'get_intermediate_image_sizes' ) && in_array( $size, get_intermediate_image_sizes(), true ) ) ) {
+                return $size;
+            }
+            return 'woocommerce_thumbnail';
+        }
+
+        /**
          * The description limit from the Desktop key, within the range of its
          * type: 1 to 200 words, 1 to 1000 characters or 1 to 10 lines.
          *
@@ -306,6 +322,8 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $context['category_max']            = self::desktop_number( $attributes['categoryLabelMax'] ?? null, 2 );
             $context['tag_max']                 = self::desktop_number( $attributes['tagLabelMax'] ?? null, 2 );
             $context['term_links']              = false !== ( $attributes['termLabelLink'] ?? true );
+            $context['image_size']              = self::image_size( $attributes['productImageSize'] ?? '' );
+            $context['placeholder_id']          = isset( $attributes['productPlaceholderId'] ) && is_numeric( $attributes['productPlaceholderId'] ) ? max( 0, (int) $attributes['productPlaceholderId'] ) : 0;
             $context['hover_image']             = isset( $attributes['imageHoverEffect'] ) && in_array( $attributes['imageHoverEffect'], ProductCardBuilder::HOVER_EFFECTS, true ) ? $attributes['imageHoverEffect'] : 'none';
             $context['name_tag']                = isset( $attributes['productNameTag'] ) && is_string( $attributes['productNameTag'] ) ? $attributes['productNameTag'] : 'h3';
             $context['name_limit_type']         = isset( $attributes['productNameLimitType'] ) && in_array( $attributes['productNameLimitType'], array( 'none', 'lines', 'words', 'characters' ), true ) ? $attributes['productNameLimitType'] : 'none';

@@ -174,6 +174,11 @@ export const cardParts = ( attributes ) => ( {
 	termLinks: attributes.termLabelLink !== false,
 	nameTag: attributes.productNameTag || 'h3',
 	hoverEffect: attributes.imageHoverEffect || 'none',
+	imageSize: attributes.productImageSize || 'woocommerce_thumbnail',
+	placeholderUrl:
+		attributes.productPlaceholderId > 0
+			? attributes.productPlaceholderUrl || ''
+			: '',
 	nameLimitType: attributes.productNameLimitType || 'none',
 	nameLimit: attributes.productNameLimit?.Desktop ?? 2,
 	showDescription: onAnyDevice( attributes.showProductDescription, false ),

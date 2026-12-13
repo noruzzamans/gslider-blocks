@@ -131,6 +131,17 @@ if ( ! class_exists( 'WP_Query' ) ) {
 	}
 }
 
+if ( ! function_exists( 'get_intermediate_image_sizes' ) ) {
+	/**
+	 * Stub for WordPress get_intermediate_image_sizes().
+	 *
+	 * @return string[]
+	 */
+	function get_intermediate_image_sizes() {
+		return array( 'thumbnail', 'medium', 'large', 'woocommerce_thumbnail', 'woocommerce_single' );
+	}
+}
+
 require_once ABSPATH . 'includes/Carousel/AttributeSanitizer.php';
 require_once ABSPATH . 'includes/Carousel/SwiperSettingsBuilder.php';
 require_once ABSPATH . 'includes/Carousel/WrapperBuilder.php';
@@ -560,6 +571,8 @@ class ProductCarouselRendererTest {
 				'category_max'            => 2,
 				'tag_max'                 => 2,
 				'term_links'              => true,
+				'image_size'              => 'woocommerce_thumbnail',
+				'placeholder_id'          => 0,
 				'hover_image'             => 'none',
 				'name_tag'                => 'h3',
 				'name_limit_type'         => 'none',
@@ -618,6 +631,10 @@ class ProductCarouselRendererTest {
 		$parts = ProductCarouselRenderer::build_card_context( array( 'productNameTag' => array( 'h1' ), 'productNameLimitType' => 'pages' ) );
 		$this->assert_same( array( 'h3', 'none' ), array( $parts['name_tag'], $parts['name_limit_type'] ), 'A malformed tag and an unknown limit fall back' );
 		$this->assert_same( 'zoom', ProductCarouselRenderer::build_card_context( array( 'imageHoverEffect' => 'zoom' ) )['hover_image'], 'The hover effect reaches the cards' );
+		$this->assert_same( 'medium', ProductCarouselRenderer::build_card_context( array( 'productImageSize' => 'medium' ) )['image_size'], 'A registered image size reaches the cards' );
+		$this->assert_same( 'full', ProductCarouselRenderer::build_card_context( array( 'productImageSize' => 'full' ) )['image_size'], 'The full size is allowed' );
+		$this->assert_same( 'woocommerce_thumbnail', ProductCarouselRenderer::build_card_context( array( 'productImageSize' => 'huge' ) )['image_size'], 'An unregistered size falls back to the WooCommerce thumbnail' );
+		$this->assert_same( array( 12, 0 ), array( ProductCarouselRenderer::build_card_context( array( 'productPlaceholderId' => '12' ) )['placeholder_id'], ProductCarouselRenderer::build_card_context( array( 'productPlaceholderId' => -4 ) )['placeholder_id'] ), 'The placeholder ID is a whole number, never negative' );
 		$this->assert_same( 'none', ProductCarouselRenderer::build_card_context( array( 'imageHoverEffect' => 'spin' ) )['hover_image'], 'An unknown hover effect is none' );
 		$this->assert_contains( 'has-badge-top-left has-badge-pill', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'saleBadgePosition' => 'top-left', 'saleBadgeShape' => 'pill' ) ) ), 'The wrapper carries the badge classes' );
 	}

@@ -33,6 +33,7 @@ import { BadgesPanel, BadgesStylePanel } from './inspector/BadgePanels';
 import { TermsPanel, TermsStylePanel } from './inspector/TermPanels';
 import NamePanel from './inspector/NamePanel';
 import ImagePanel from './inspector/ImagePanel';
+import ImageStylePanel from './inspector/ImageStylePanel';
 import {
 	DescriptionPanel,
 	DescriptionStylePanel,
@@ -191,6 +192,13 @@ const Inspector = ( { attributes, setAttributes } ) => {
 						deviceType={ deviceType }
 						isOpen={ openPanel === 'card-style' }
 						onToggle={ () => togglePanel( 'card-style' ) }
+					/>
+					<ImageStylePanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						deviceType={ deviceType }
+						isOpen={ openPanel === 'image-style' }
+						onToggle={ () => togglePanel( 'image-style' ) }
 					/>
 					<TermsStylePanel
 						attributes={ attributes }

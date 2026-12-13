@@ -24,7 +24,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 570,
+  "totalAttributes": 597,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -127,6 +127,18 @@
     "productDescriptionSource": [
       "short",
       "full"
+    ],
+    "productImageFit": [
+      "cover",
+      "contain"
+    ],
+    "productImageRatio": [
+      "original",
+      "1/1",
+      "4/5",
+      "3/4",
+      "4/3",
+      "16/9"
     ],
     "productNameLimitType": [
       "none",
@@ -1479,6 +1491,156 @@
         "Tablet": false,
         "Mobile": false
       }
+    },
+    "productImageSize": {
+      "type": "string",
+      "default": "woocommerce_thumbnail"
+    },
+    "productImageRatio": {
+      "type": "string",
+      "default": "original"
+    },
+    "productImageFit": {
+      "type": "string",
+      "default": "cover"
+    },
+    "productImageBackground": {
+      "type": "string",
+      "default": ""
+    },
+    "productImageHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "productImageBorder": {
+      "type": "string",
+      "default": "none"
+    },
+    "productImageBorderColorSwitcher": {
+      "type": "string",
+      "default": "normal"
+    },
+    "productImageBorderColor": {
+      "type": "string",
+      "default": ""
+    },
+    "productImageBorderHoverColor": {
+      "type": "string",
+      "default": ""
+    },
+    "productImageBorderUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "productImageBorderDesktop": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "productImageBorderDesktopCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "productImageBorderTablet": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "productImageBorderTabletCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "productImageBorderMobile": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "productImageBorderMobileCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "productImageBorderLink": {
+      "type": "boolean",
+      "default": true
+    },
+    "productImageBorderRadiusUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
+    },
+    "productImageBorderRadiusDesktop": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "productImageBorderRadiusDesktopCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "productImageBorderRadiusTablet": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "productImageBorderRadiusTabletCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "productImageBorderRadiusMobile": {
+      "type": "object",
+      "default": {
+        "top": "",
+        "right": "",
+        "bottom": "",
+        "left": ""
+      }
+    },
+    "productImageBorderRadiusMobileCssStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "productImageBorderRadiusLink": {
+      "type": "boolean",
+      "default": true
+    },
+    "productPlaceholderId": {
+      "type": "number",
+      "default": 0
+    },
+    "productPlaceholderUrl": {
+      "type": "string",
+      "default": ""
     },
     "imageHoverEffect": {
       "type": "string",

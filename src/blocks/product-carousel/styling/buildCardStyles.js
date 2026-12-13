@@ -36,6 +36,15 @@ const TOGGLED_PARTS = [
 	] ),
 ];
 
+/** Aspect ratios of the image; `original` keeps each photo's own shape. */
+const IMAGE_RATIOS = {
+	'1/1': '1 / 1',
+	'4/5': '4 / 5',
+	'3/4': '3 / 4',
+	'4/3': '4 / 3',
+	'16/9': '16 / 9',
+};
+
 /**
  * A line clamp of 1 to 10 lines, when the limit type is `lines`.
  *
@@ -98,8 +107,38 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 	const nameLink = `${ wrapper } .gslider-product-carousel-name-link`;
 	const button = `${ wrapper } .gslider-product-carousel-actions .button`;
 	const buttonBorder = attributes.productButtonBorder;
+	const imageBorder = attributes.productImageBorder;
+	const ratio = IMAGE_RATIOS[ attributes.productImageRatio ];
+	const fit = attributes.productImageFit === 'contain' ? 'contain' : 'cover';
 
 	return [
+		rule(
+			`${ wrapper } .gslider-product-carousel-image img`,
+			// A ratio crops (cover) or fits (contain) every image to one shape.
+			ratio ? `aspect-ratio: ${ ratio }; object-fit: ${ fit };` : ''
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-image-link`,
+			fit === 'contain'
+				? declare(
+						'background-color',
+						attributes.productImageBackground
+				  )
+				: ''
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-image`,
+			[
+				imageBorder && imageBorder !== 'none'
+					? `border-style: ${ imageBorder };`
+					: '',
+				declare( 'border-color', attributes.productImageBorderColor ),
+			].join( ' ' )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-card:hover .gslider-product-carousel-image`,
+			declare( 'border-color', attributes.productImageBorderHoverColor )
+		),
 		rule(
 			card,
 			[
@@ -288,6 +327,34 @@ export const buildCardDeviceStyles = ( attributes, device, wrapper ) =>
 					attributes[ `productCardBorderRadius${ device }CssStyle` ]
 				),
 			].join( ' ' )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-image`,
+			[
+				declare(
+					'border-width',
+					attributes[ `productImageBorder${ device }CssStyle` ]
+				),
+				attributes[ `productImageBorderRadius${ device }CssStyle` ]
+					? `border-radius: ${
+							attributes[
+								`productImageBorderRadius${ device }CssStyle`
+							]
+					  }; overflow: hidden;`
+					: '',
+			].join( ' ' )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-image img`,
+			attributes.productImageHeight?.[ device ]
+				? `height: ${ parseFloat(
+						attributes.productImageHeight[ device ]
+				  ) }px; object-fit: ${
+						attributes.productImageFit === 'contain'
+							? 'contain'
+							: 'cover'
+				  };`
+				: ''
 		),
 		rule(
 			`${ wrapper } .gslider-product-carousel-name`,

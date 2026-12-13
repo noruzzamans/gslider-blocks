@@ -21,6 +21,7 @@
  * 16. The description shows under the name, cut or clamped, escaped, with an optional "Read more" link that names the product.
  * 17. A long name can be clamped to lines or cut to words or characters, keeping the full name for screen readers.
  * 18. The first gallery image is added for the hover effect: lazy, with an empty alt, hidden from screen readers; products without a gallery are unchanged.
+ * 19. The chosen image size reaches WooCommerce's image, and a chosen placeholder replaces the store's only for products without an image.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
  */
@@ -156,6 +157,7 @@ class ProductCardBuilderTest {
 		$this->test_description();
 		$this->test_name_limit();
 		$this->test_hover_image();
+		$this->test_image_size_and_placeholder();
 		fwrite( STDOUT, "\nAll ProductCardBuilder tests passed.\n" );
 	}
 
@@ -931,6 +933,29 @@ class ProductCardBuilderTest {
 		$html = ProductCardBuilder::render_card( $plain, array( 'hover_image' => 'fade' ) );
 		$this->assert_contains( '<div class="gslider-product-carousel-image">', $html, 'A product without a gallery is unchanged' );
 		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $gallery, array( 'hover_image' => 'spin' ) ), 'hover-image' ), 'An unknown effect adds nothing' );
+	}
+
+	/**
+	 * Test 19: image size and placeholder.
+	 *
+	 * @return void
+	 */
+	public function test_image_size_and_placeholder(): void {
+		$this->reset();
+		$with    = gslider_wc_stub_add_product( array( 'image_id' => 90 ) );
+		$without = gslider_wc_stub_add_product( array( 'name' => 'No Photo' ) );
+
+		$this->assert_contains( 'image-90-medium.jpg', ProductCardBuilder::render_card( $with, array( 'image_size' => 'medium' ) ), 'The chosen size reaches the product image' );
+
+		$html = ProductCardBuilder::render_card( $without, array( 'placeholder_id' => 95, 'image_size' => 'medium' ) );
+		$this->assert_contains( 'image-95-medium.jpg', $html, 'A chosen placeholder shows for a product without an image, at the chosen size' );
+		$this->assert_contains( 'class="woocommerce-placeholder wp-post-image"', $html, 'The placeholder keeps WooCommerce\'s classes' );
+		$this->assert_contains( 'alt="Placeholder"', $html, 'The placeholder keeps WooCommerce\'s text alternative' );
+		$this->assert_true( false === strpos( $html, 'woocommerce-placeholder.png' ), 'The store placeholder is replaced' );
+
+		$this->assert_contains( 'image-90-woocommerce_thumbnail.jpg', ProductCardBuilder::render_card( $with, array( 'placeholder_id' => 95 ) ), 'A product with an image keeps it' );
+		$this->assert_contains( 'woocommerce-placeholder.png', ProductCardBuilder::render_card( $without ), 'Without a chosen placeholder the store\'s shows' );
+		$this->assert_contains( 'woocommerce-placeholder.png', ProductCardBuilder::render_card( $without, array( 'placeholder_id' => -3 ) ), 'A bad placeholder ID keeps the store\'s' );
 	}
 }
 
