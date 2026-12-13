@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T16:17:32+00:00\n"
+"POT-Creation-Date: 2026-12-13T16:19:35+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -3956,7 +3956,7 @@ msgid "One story at a time across the full width, with the headline over the pho
 msgstr ""
 
 #: src/blocks/post-carousel/presets/presetClassicCard.js:211
-#: src/blocks/product-carousel/presets/presetClassicCard.js:206
+#: src/blocks/product-carousel/presets/presetClassicCard.js:207
 msgid "Classic Card"
 msgstr ""
 
@@ -3979,6 +3979,7 @@ msgid "Side-by-side 2-column horizontal split with hairline border and automatic
 msgstr ""
 
 #: src/blocks/post-carousel/presets/presetMarqueeRow.js:257
+#: src/blocks/product-carousel/presets/presetMarqueeRow.js:99
 msgid "Marquee Row"
 msgstr ""
 
@@ -4710,15 +4711,19 @@ msgstr ""
 msgid "Classic cards in a centred coverflow: the product in the middle faces you at full size and the ones beside it turn away and step back."
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetClassicCard.js:207
+#: src/blocks/product-carousel/presets/presetClassicCard.js:208
 msgid "A white card with a soft border: the image with the sale badge on it, then the name, the price, the stars and the add to cart button."
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetMinimal.js:193
-msgid "Minimal"
+#: src/blocks/product-carousel/presets/presetMarqueeRow.js:100
+msgid "Compact cards with the image, the name and the price in a continuous moving row, with a pause button."
 msgstr ""
 
 #: src/blocks/product-carousel/presets/presetMinimal.js:194
+msgid "Minimal"
+msgstr ""
+
+#: src/blocks/product-carousel/presets/presetMinimal.js:195
 msgid "Only the image, the name and the price, on the page itself: no card, badge, stars or button. The name links to the product."
 msgstr ""
 

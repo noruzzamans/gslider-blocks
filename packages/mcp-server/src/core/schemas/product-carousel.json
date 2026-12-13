@@ -10,7 +10,8 @@
     "classic-card",
     "minimal",
     "responsive-grid",
-    "center-spotlight"
+    "center-spotlight",
+    "marquee-row"
   ],
   "allowedEffects": {
     "carouselEffect": [
