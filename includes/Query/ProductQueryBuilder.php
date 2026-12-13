@@ -580,7 +580,6 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
         }
 
         /**
-<<<<<<< HEAD
          * The product IDs for the options, from the query cache when it
          * holds them (see ProductQueryCache), else from the query, with
          * their posts, meta and terms loaded in a few queries.
@@ -591,11 +590,12 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
          * @return int[] Product IDs, in order.
          */
         public static function product_ids( array $options ): array {
-            $ids = ProductQueryCache::ids(
+            $args = self::build_query_args( $options );
+            $ids  = ProductQueryCache::ids(
                 $options,
-                self::build_query_args( $options ),
-                static function () use ( $options ) {
-                    $posts = self::query( $options )->posts;
+                $args,
+                static function () use ( $options, $args ) {
+                    $posts = self::query( $options, $args )->posts;
                     return array_map(
                         static function ( $post ) {
                             return (int) ( is_object( $post ) ? $post->ID : $post );
@@ -609,7 +609,9 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 _prime_post_caches( $ids, true, true );
             }
             return $ids;
-=======
+        }
+
+        /**
          * Keeps only the given products: a set list of IDs is narrowed in its
          * own order; otherwise the IDs become the list.
          *
@@ -737,7 +739,6 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 $clause['before'] = $published['before'] . ' 23:59:59';
             }
             return isset( $clause['after'] ) || isset( $clause['before'] ) ? $clause : array();
->>>>>>> origin/main
         }
 
         /**
@@ -752,11 +753,12 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
          *
          * @since 1.2.4
          *
-         * @param array $options Options from parse_query_options().
+         * @param array      $options Options from parse_query_options().
+         * @param array|null $args    Arguments already built from the options, or null to build them.
          * @return \WP_Query Query with its posts.
          */
-        public static function query( array $options ): \WP_Query {
-            $args     = self::build_query_args( $options );
+        public static function query( array $options, ?array $args = null ): \WP_Query {
+            $args     = null !== $args ? $args : self::build_query_args( $options );
             $ordering = isset( $args['orderby'] ) && in_array( $args['orderby'], array( 'popularity', 'rating' ), true ) ? $args['orderby'] : '';
 
             if ( '' === $ordering || ! function_exists( 'WC' ) || ! isset( WC()->query ) ) {
