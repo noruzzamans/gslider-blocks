@@ -91,7 +91,7 @@ Six shop sections in the **GSlider Blocks** pattern category. They register only
 | Best Sellers | `best_selling` | Classic Card |
 | Featured Product Hero | `featured` | Product Hero: one product per slide |
 | Related Products | `related`; with no product, best sellers | Classic Card. Offered for the single product template (`Template Types: single-product`). |
-| Shop by Price | `latest`, at most 25 in the store currency | Classic Card |
+| Shop by Price | `latest`, at most 25 in the store currency, cheapest first | Classic Card |
 
 The patterns name their preset (`presetStyle`) and have no `blockId`. On insert, the editor gives the block a new ID and its preset's look, as for a new block. The few attributes the pattern sets are kept.
 

@@ -427,7 +427,7 @@ if ( ! class_exists( RegistrationPatterns::class, false ) ) {
 				],
 				'gslider-blocks/woocommerce-shop-by-price-carousel' => [
 					'title'       => __( 'WooCommerce Shop by Price Carousel', 'gslider-blocks' ),
-					'description' => __( 'Products priced at 25 or less in your store currency, for gift guides and budget picks. Change the price range in the Products panel. Shows only while WooCommerce is active.', 'gslider-blocks' ),
+					'description' => __( 'Products priced at 25 or less in your store currency, cheapest first, for gift guides and budget picks. Change the price range in the Products panel. Shows only while WooCommerce is active.', 'gslider-blocks' ),
 					'keywords'    => [
 						__( 'woocommerce', 'gslider-blocks' ),
 						__( 'products', 'gslider-blocks' ),
