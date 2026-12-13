@@ -22,6 +22,7 @@ __export(post_carousel_entry_exports, {
   attributes: () => attributes_default,
   deprecated: () => deprecated_default,
   meta: () => block_default,
+  presets: () => presets,
   save: () => save,
   styling: () => styling_default
 });
@@ -7954,11 +7955,15 @@ var styling_default = generatePostCarouselStyle;
 // ../../src/blocks/post-carousel/deprecated.js
 var deprecated = [];
 var deprecated_default = deprecated;
+
+// ../../src/blocks/post-carousel/post-carousel-entry.js
+var presets = [];
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   attributes,
   deprecated,
   meta,
+  presets,
   save,
   styling
 });

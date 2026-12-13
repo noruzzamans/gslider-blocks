@@ -22,6 +22,7 @@ __export(flexi_content_item_entry_exports, {
   attributes: () => attributes_default,
   deprecated: () => deprecated,
   meta: () => block_default,
+  presets: () => presets,
   save: () => Save,
   styling: () => styling_default
 });
@@ -363,11 +364,13 @@ var styling_default = generateFlexiContentItemStyle;
 
 // ../../src/blocks/flexi-content-item/flexi-content-item-entry.js
 var deprecated = [];
+var presets = [];
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   attributes,
   deprecated,
   meta,
+  presets,
   save,
   styling
 });

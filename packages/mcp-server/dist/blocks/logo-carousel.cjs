@@ -22,6 +22,7 @@ __export(logo_carousel_entry_exports, {
   attributes: () => attributes_default,
   deprecated: () => deprecated_default,
   meta: () => block_default,
+  presets: () => presets,
   save: () => Save,
   styling: () => styling_default
 });
@@ -6780,11 +6781,15 @@ var v1_2_1_globalid = {
   }
 };
 var deprecated_default = [v1_2_1_globalid, v1_2_1, v1_2_0, v1_1_7, v1_1_6, v1_1_5];
+
+// ../../src/blocks/logo-carousel/logo-carousel-entry.js
+var presets = [];
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   attributes,
   deprecated,
   meta,
+  presets,
   save,
   styling
 });

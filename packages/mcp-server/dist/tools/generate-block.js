@@ -11,6 +11,7 @@ export const GENERATABLE_SLUGS = [
     'flexi-content',
     'post-carousel',
     'news-ticker',
+    'product-carousel',
 ];
 const SLIDE_FIELDS = {
     base: [
@@ -39,9 +40,16 @@ const SLIDE_FIELDS = {
     'flexi-content': ['blocks'],
     'post-carousel': [],
     'news-ticker': [],
+    'product-carousel': [],
 };
 /** Dynamic blocks: the server renders posts from a query, so they take no slides. */
-const DYNAMIC_SLUGS = ['post-carousel', 'news-ticker'];
+const DYNAMIC_SLUGS = [
+    'post-carousel',
+    'news-ticker',
+    'product-carousel',
+];
+/** Blocks that take a preset and a product source. */
+const PRODUCT_SLUGS = ['product-carousel'];
 /**
  * The layout fields a News Ticker has. It shows one line of headlines, so it
  * has no slider mode, columns, gap, loop setting or pagination, and its
@@ -141,15 +149,29 @@ export const generateBlockInputZod = z
         .strict()
         .optional(),
     attributes: z.record(z.string(), z.unknown()).optional(),
+    preset: z.string().optional(),
+    source: z.string().optional(),
 })
     .strict()
     .superRefine((data, ctx) => {
+    for (const key of ['preset', 'source']) {
+        if (data[key] !== undefined &&
+            !PRODUCT_SLUGS.includes(data.blockSlug)) {
+            ctx.addIssue({
+                code: 'custom',
+                path: [key],
+                message: `${key} applies to product-carousel only.`,
+            });
+        }
+    }
     if (DYNAMIC_SLUGS.includes(data.blockSlug)) {
         if (data.slides !== undefined) {
             ctx.addIssue({
                 code: 'custom',
                 path: ['slides'],
-                message: `${data.blockSlug} queries posts dynamically via WP_Query; omit slides and configure query and playback options via layout and attributes.`,
+                message: `${data.blockSlug} queries ${data.blockSlug === 'product-carousel'
+                    ? 'products'
+                    : 'posts'} dynamically via WP_Query; omit slides and configure query and playback options via layout and attributes.`,
             });
         }
         return;
@@ -166,19 +188,19 @@ export class GeneratorInputError extends Error {
 }
 export const generateBlockToolDefinition = {
     name: 'gslider_generate_block',
-    description: "Generates paste-ready Gutenberg markup for a GSlider block. The markup is produced by the block's own save function and checked with validateBlock before it is returned. Flexi Content slides are child flexi-content-item blocks; Post Carousel and News Ticker are dynamic server-rendered blocks (save returns null) configured without slides.",
+    description: "Generates paste-ready Gutenberg markup for a GSlider block. The markup is produced by the block's own save function and checked with validateBlock before it is returned. Flexi Content slides are child flexi-content-item blocks; Post Carousel, News Ticker and Product Carousel are dynamic server-rendered blocks (save returns null) configured without slides. Product Carousel also takes a preset and a product source.",
     inputSchema: {
         type: 'object',
         properties: {
             blockSlug: {
                 type: 'string',
                 enum: GENERATABLE_SLUGS,
-                description: 'Block to generate: base, testimonial, image-slider, logo-carousel, flexi-content, post-carousel, or news-ticker.',
+                description: 'Block to generate: base, testimonial, image-slider, logo-carousel, flexi-content, post-carousel, news-ticker, or product-carousel.',
             },
             slides: {
                 type: 'array',
                 minItems: 1,
-                description: 'One object per slide for static blocks (required for base, testimonial, image-slider, logo-carousel, flexi-content; omit for the dynamic post-carousel and news-ticker). Fields must belong to the chosen block.',
+                description: 'One object per slide for static blocks (required for base, testimonial, image-slider, logo-carousel, flexi-content; omit for the dynamic post-carousel, news-ticker and product-carousel). Fields must belong to the chosen block.',
                 items: { type: 'object' },
             },
             layout: {
@@ -187,7 +209,15 @@ export const generateBlockToolDefinition = {
             },
             attributes: {
                 type: 'object',
-                description: 'Raw attribute overrides by their real attribute names. These win over layout; the slide array is not overridable. Unknown names are rejected.',
+                description: 'Raw attribute overrides by their real attribute names. These win over layout, the preset and the source; the slide array is not overridable. Unknown names are rejected.',
+            },
+            preset: {
+                type: 'string',
+                description: 'product-carousel only: a card preset slug (classic-card, minimal, responsive-grid, center-spotlight, marquee-row, overlay, horizontal-split, product-hero, deal-countdown, hover-actions). Applied as the editor applies it.',
+            },
+            source: {
+                type: 'string',
+                description: 'product-carousel only: the product source (latest, featured, on_sale, best_selling, top_rated, related, upsells, cross_sells, category, tag, picked). Shorthand for attributes.productSource.',
             },
         },
         required: ['blockSlug'],
@@ -337,6 +367,55 @@ function coreBlock(blocksApi, inner) {
         }),
     ]);
 }
+/**
+ * A preset's attribute values as the editor's preset picker writes them:
+ * the values, the preset slug, and the `*CssStyle` string of each spacing
+ * box the preset sets, so the block's styles see the preset's spacing.
+ *
+ * @param slug     Block slug.
+ * @param bundled  Bundled block code.
+ * @param preset   Preset slug.
+ * @param defaults Attribute defaults.
+ * @return Attribute updates.
+ */
+function presetUpdates(slug, bundled, preset, defaults) {
+    const presets = bundled.presets ?? [];
+    const found = presets.find((item) => item?.value === preset);
+    if (!found) {
+        throw new GeneratorInputError(`Unknown preset "${preset}" for ${slug}. Presets: ${presets
+            .map((item) => item?.value)
+            .filter(Boolean)
+            .join(', ')}.`);
+    }
+    const updates = {};
+    for (const item of found.attributes ?? []) {
+        if (item?.label) {
+            updates[item.label] = item.value;
+        }
+    }
+    const merged = { ...defaults, ...updates };
+    for (const key of Object.keys(updates)) {
+        const value = updates[key];
+        const device = key.match(/(Desktop|Tablet|Mobile)/)?.[1];
+        if (!device ||
+            !value ||
+            typeof value !== 'object' ||
+            Array.isArray(value) ||
+            !['top', 'right', 'bottom', 'left'].every((side) => side in value)) {
+            continue;
+        }
+        const units = merged[`${key.replace(device, '')}Units`]?.[device] || 'px';
+        const side = (part) => part === '' || part === undefined || part === null
+            ? '0'
+            : `${part}${units}`;
+        const anySet = Object.values(value).some((part) => part !== '' && part !== undefined && part !== null);
+        updates[`${key}CssStyle`] = anySet
+            ? `${side(value.top)} ${side(value.right)} ${side(value.bottom)} ${side(value.left)}`
+            : '';
+    }
+    updates.presetStyle = preset;
+    return updates;
+}
 function generate(input) {
     const slug = input.blockSlug;
     const { blocks, bundled, schema } = prepareBlock(slug);
@@ -345,7 +424,8 @@ function generate(input) {
     const isTicker = slug === 'news-ticker';
     const carouselOnly = slug === 'image-slider' ||
         slug === 'logo-carousel' ||
-        slug === 'post-carousel';
+        slug === 'post-carousel' ||
+        slug === 'product-carousel';
     const layout = input.layout ?? {};
     const overrides = input.attributes ?? {};
     if (isTicker) {
@@ -425,6 +505,16 @@ function generate(input) {
     };
     if (!isFlexi && !isDynamic && schema.slideField) {
         changed[schema.slideField] = slides;
+    }
+    if (input.preset !== undefined) {
+        Object.assign(changed, presetUpdates(slug, bundled, input.preset, defaults));
+    }
+    if (input.source !== undefined) {
+        const allowed = schema.allowedValues?.productSource ?? [];
+        if (!allowed.includes(input.source)) {
+            throw new GeneratorInputError(`source must be one of: ${allowed.join(', ')}.`);
+        }
+        changed.productSource = input.source;
     }
     if (layout.mode) {
         changed.sliderType = layout.mode;

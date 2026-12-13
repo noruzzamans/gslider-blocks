@@ -787,6 +787,150 @@ if ( ! postBadEffect.content[ 0 ].text.includes( 'creative' ) ) {
 	);
 }
 
+// Product Carousel (dynamic SSR block with presets and product sources).
+await rejects(
+	{
+		blockSlug: 'product-carousel',
+		slides: [ { title: 'Static slide not allowed' } ],
+	},
+	'queries products'
+);
+await rejects(
+	{ blockSlug: 'product-carousel', layout: { mode: 'slider' } },
+	'no slider mode'
+);
+await rejects(
+	{ blockSlug: 'product-carousel', preset: 'neon' },
+	'Unknown preset "neon" for product-carousel. Presets: classic-card, minimal'
+);
+await rejects(
+	{ blockSlug: 'product-carousel', source: 'everything' },
+	'source must be one of: latest, featured, on_sale'
+);
+await rejects(
+	{ blockSlug: 'product-carousel', attributes: { productSourceX: 'latest' } },
+	'Unknown attribute "productSourceX" for product-carousel.'
+);
+await rejects(
+	{ blockSlug: 'product-carousel', attributes: { productSource: 'all' } },
+	'Attribute "productSource" must be one of'
+);
+await rejects(
+	{ blockSlug: 'base', slides: [ slideFor( 'base' ) ], preset: 'minimal' },
+	'preset applies to product-carousel only'
+);
+await rejects(
+	{ blockSlug: 'post-carousel', source: 'on_sale' },
+	'source applies to product-carousel only'
+);
+
+const productCarousel = await generate( {
+	blockSlug: 'product-carousel',
+	preset: 'minimal',
+	source: 'on_sale',
+	layout: {
+		columns: { Desktop: 4, Tablet: 2, Mobile: 1 },
+		autoplay: true,
+		pagination: { Mobile: true },
+	},
+	attributes: {
+		productsPerPage: { Desktop: 8, Tablet: 8, Mobile: 8 },
+	},
+} );
+if (
+	! productCarousel.markup.startsWith(
+		'<!-- wp:gslider-blocks/product-carousel '
+	) ||
+	! productCarousel.markup.endsWith( '/-->' )
+) {
+	fail( `product-carousel markup: ${ productCarousel.markup }` );
+}
+if (
+	! /^gslider-product-carousel-[a-f0-9]{8}$/.test( productCarousel.blockId )
+) {
+	fail( `product-carousel blockId ${ productCarousel.blockId }` );
+}
+if (
+	productCarousel.attributes.presetStyle !== 'minimal' ||
+	productCarousel.attributes.productSource !== 'on_sale' ||
+	productCarousel.attributes.autoplay !== true ||
+	productCarousel.attributes.carouselPerColumn?.Desktop !== 4
+) {
+	fail(
+		`product-carousel preset, source or layout missing: ${ JSON.stringify(
+			productCarousel.attributes
+		) }`
+	);
+}
+const productBundled = loadBundledBlock( 'product-carousel' );
+const productDefaults = attributeDefaults( productBundled.attributes );
+if (
+	productCarousel.attributes.blockStyle !==
+	productBundled.styling( {
+		...productDefaults,
+		...productCarousel.attributes,
+	} )
+) {
+	fail( 'product-carousel blockStyle does not match styling()' );
+}
+const productValid = await handleValidateBlock( {
+	markup: productCarousel.markup,
+} );
+const productValidReport = JSON.parse( productValid.content[ 0 ].text );
+if (
+	productValid.isError ||
+	! productValidReport.isValid ||
+	productValidReport.warnings.length !== 0
+) {
+	fail(
+		`product-carousel markup did not validate cleanly: ${ productValid.content[ 0 ].text }`
+	);
+}
+const productBadKey = await handleValidateBlock( {
+	blockSlug: 'product-carousel',
+	attributes: {
+		blockId: 'gslider-product-carousel-abcd1234',
+		productSorce: 'latest',
+	},
+} );
+if (
+	! JSON.parse( productBadKey.content[ 0 ].text ).errors.includes(
+		'Unknown attribute "productSorce".'
+	)
+) {
+	fail(
+		`product-carousel validate did not name the unknown key: ${ productBadKey.content[ 0 ].text }`
+	);
+}
+
+// Every preset generates and validates; a preset's spacing reaches the styles.
+for ( const preset of productBundled.presets.map( ( item ) => item.value ) ) {
+	const result = await generate( { blockSlug: 'product-carousel', preset } );
+	// Values equal to the defaults are left out of the comment, as the editor does.
+	const saved = { ...productDefaults, ...result.attributes };
+	if ( saved.presetStyle !== preset || ! result.validation.isValid ) {
+		fail( `product-carousel preset ${ preset }` );
+	}
+	const presetItem = productBundled.presets.find(
+		( item ) => item.value === preset
+	);
+	for ( const { label, value } of presetItem.attributes ) {
+		if (
+			value &&
+			typeof value === 'object' &&
+			'top' in value &&
+			/(Desktop|Tablet|Mobile)/.test( label ) &&
+			typeof saved[ `${ label }CssStyle` ] !== 'string'
+		) {
+			fail(
+				`product-carousel preset ${ preset } did not set ${ label }CssStyle`
+			);
+		}
+	}
+}
+console.log( 'ok product-carousel presets' );
+console.log( 'ok product-carousel' );
+
 // News Ticker (dynamic SSR block: one line of headlines, its own layout fields).
 await rejects(
 	{

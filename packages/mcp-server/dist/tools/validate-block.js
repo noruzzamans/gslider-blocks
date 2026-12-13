@@ -57,7 +57,8 @@ function checkAttributes(slug, raw) {
     const errors = [];
     const carouselOnly = slug === 'image-slider' ||
         slug === 'logo-carousel' ||
-        slug === 'post-carousel';
+        slug === 'post-carousel' ||
+        slug === 'product-carousel';
     for (const [key, value] of Object.entries(raw)) {
         const definition = schema.attributes[key];
         if (!definition) {

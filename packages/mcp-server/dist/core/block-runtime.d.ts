@@ -14,6 +14,14 @@ export interface BundledBlock {
     }) => unknown;
     styling: (attributes: Record<string, unknown>) => string;
     deprecated: unknown[];
+    /** Presets the block's picker offers: `{ value, attributes: [ { label, value } ] }`. */
+    presets?: Array<{
+        value?: string;
+        attributes?: Array<{
+            label?: string;
+            value?: unknown;
+        }>;
+    }>;
 }
 interface BlocksApi {
     registerBlockType: (name: string, settings: Record<string, unknown>) => unknown;

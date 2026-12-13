@@ -22,6 +22,7 @@ __export(base_entry_exports, {
   attributes: () => attributes_default,
   deprecated: () => deprecated_default,
   meta: () => block_default,
+  presets: () => presets,
   save: () => Save,
   styling: () => styling_default
 });
@@ -10717,11 +10718,15 @@ var deprecated_default = [
   v1_1_2,
   v1_1_5
 ];
+
+// ../../src/blocks/base/base-entry.js
+var presets = [];
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   attributes,
   deprecated,
   meta,
+  presets,
   save,
   styling
 });

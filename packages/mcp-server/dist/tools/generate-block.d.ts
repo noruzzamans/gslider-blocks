@@ -1,5 +1,5 @@
 import { z } from 'zod';
-export declare const GENERATABLE_SLUGS: readonly ['base', 'testimonial', 'image-slider', 'logo-carousel', 'flexi-content', 'post-carousel', 'news-ticker'];
+export declare const GENERATABLE_SLUGS: readonly ['base', 'testimonial', 'image-slider', 'logo-carousel', 'flexi-content', 'post-carousel', 'news-ticker', 'product-carousel'];
 export type GeneratableSlug = (typeof GENERATABLE_SLUGS)[number];
 export declare const generateBlockInputZod: z.ZodObject<{
     blockSlug: z.ZodEnum<{
@@ -9,6 +9,7 @@ export declare const generateBlockInputZod: z.ZodObject<{
         "logo-carousel": "logo-carousel";
         "news-ticker": "news-ticker";
         "post-carousel": "post-carousel";
+        "product-carousel": "product-carousel";
         testimonial: "testimonial";
     }>;
     slides: z.ZodOptional<z.ZodArray<z.ZodObject<{
@@ -81,6 +82,8 @@ export declare const generateBlockInputZod: z.ZodObject<{
         paginationType: z.ZodOptional<z.ZodString>;
     }, z.core.$strict>>;
     attributes: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>;
+    preset: z.ZodOptional<z.ZodString>;
+    source: z.ZodOptional<z.ZodString>;
 }, z.core.$strict>;
 export declare class GeneratorInputError extends Error {
 }
@@ -92,7 +95,7 @@ export declare const generateBlockToolDefinition: {
         properties: {
             blockSlug: {
                 type: string;
-                enum: readonly ["base", "testimonial", "image-slider", "logo-carousel", "flexi-content", "post-carousel", "news-ticker"];
+                enum: readonly ["base", "testimonial", "image-slider", "logo-carousel", "flexi-content", "post-carousel", "news-ticker", "product-carousel"];
                 description: string;
             };
             slides: {
@@ -108,6 +111,14 @@ export declare const generateBlockToolDefinition: {
                 description: string;
             };
             attributes: {
+                type: string;
+                description: string;
+            };
+            preset: {
+                type: string;
+                description: string;
+            };
+            source: {
                 type: string;
                 description: string;
             };

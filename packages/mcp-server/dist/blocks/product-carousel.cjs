@@ -1,0 +1,4668 @@
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+var __copyProps = (to, from, except, desc) => {
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (let key of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key) && key !== except)
+        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+  }
+  return to;
+};
+var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+// ../../src/blocks/product-carousel/product-carousel-entry.js
+var product_carousel_entry_exports = {};
+__export(product_carousel_entry_exports, {
+  attributes: () => attributes_default,
+  deprecated: () => deprecated_default,
+  meta: () => block_default,
+  presets: () => PRODUCT_CAROUSEL_PRESETS,
+  save: () => save,
+  styling: () => styling_default
+});
+module.exports = __toCommonJS(product_carousel_entry_exports);
+
+// ../../src/blocks/product-carousel/block.json
+var block_default = {
+  $schema: "https://schemas.wp.org/trunk/block.json",
+  apiVersion: 3,
+  name: "gslider-blocks/product-carousel",
+  version: "1.2.4",
+  title: "Product Carousel",
+  category: "gslider-blocks",
+  description: "Show WooCommerce products in a carousel: the latest, featured, on sale, from a category or tag, or picked by hand.",
+  keywords: [
+    "product",
+    "products",
+    "woocommerce",
+    "shop",
+    "carousel",
+    "slider",
+    "product carousel"
+  ],
+  example: {
+    attributes: {
+      preview: true
+    },
+    viewportWidth: 800
+  },
+  supports: {
+    html: false,
+    anchor: false,
+    customClassName: false,
+    align: ["wide", "full"]
+  },
+  usesContext: ["postId", "postType"],
+  textdomain: "gslider-blocks",
+  editorScript: ["file:./index.js", "gslider-blocks-swiper-script"],
+  editorStyle: ["file:./index.css", "gslider-blocks-swiper-style"],
+  style: ["file:./style-index.css", "gslider-blocks-swiper-style"],
+  viewScript: ["file:./view.js", "gslider-blocks-swiper-script"],
+  render: "file:./render.php"
+};
+
+// ../../src/carousel/attributes/carouselAttributes.js
+var carouselAttributes = {
+  /** Start Carousel Settings */
+  carouselPerColumn: {
+    type: "object",
+    default: {
+      Desktop: 3,
+      Tablet: 2,
+      Mobile: 1
+    }
+  },
+  carouselPerColumnGap: {
+    type: "object",
+    default: {
+      Desktop: 10,
+      Tablet: 10,
+      Mobile: 10
+    }
+  },
+  speed: {
+    type: "object",
+    default: {
+      Desktop: 800,
+      Tablet: 800,
+      Mobile: 800
+    }
+  },
+  autoplay: {
+    type: "boolean",
+    default: false
+  },
+  enableLazyLoad: {
+    type: "boolean",
+    default: false
+  },
+  autoplayDelay: {
+    type: "object",
+    default: {
+      Desktop: 5e3,
+      Tablet: 5e3,
+      Mobile: 5e3
+    }
+  },
+  infiniteLoop: {
+    type: "boolean",
+    default: true
+  },
+  allowTouchMove: {
+    type: "boolean",
+    default: true
+  },
+  pauseOnHover: {
+    type: "boolean",
+    default: true
+  },
+  stopOnLastSlide: {
+    type: "boolean",
+    default: false
+  },
+  reverseDirection: {
+    type: "boolean",
+    default: false
+  },
+  /** Keep the active slide in the middle of the view. */
+  centeredSlides: {
+    type: "boolean",
+    default: false
+  },
+  /** Scroll freely instead of snapping to a slide. */
+  freeMode: {
+    type: "boolean",
+    default: false
+  },
+  carouselEffect: {
+    type: "string",
+    default: "slide"
+  },
+  carouselDirection: {
+    type: "string",
+    default: "horizontal"
+  },
+  carouselVerticalHeight: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  mousewheelControl: {
+    type: "boolean",
+    default: false
+  },
+  keyboardNavigation: {
+    type: "boolean",
+    default: false
+  },
+  paginationType: {
+    type: "string",
+    default: "bullets"
+  },
+  dynamicBullets: {
+    type: "boolean",
+    default: false
+  },
+  carouselMode: {
+    type: "string",
+    default: "carousel"
+  },
+  marqueeSpeed: {
+    type: "number",
+    default: 6e3
+  },
+  marqueePauseOnHover: {
+    type: "boolean",
+    default: true
+  },
+  showAutoplayProgress: {
+    type: "boolean",
+    default: false
+  },
+  showPlayPause: {
+    type: "boolean",
+    default: true
+  },
+  showThumbsNav: {
+    type: "boolean",
+    default: false
+  },
+  thumbStripSize: {
+    type: "string",
+    default: "small"
+  },
+  autoplayProgressPosition: {
+    type: "string",
+    default: "top"
+  },
+  autoplayProgressColor: {
+    type: "string",
+    default: "#007cba"
+  },
+  autoplayProgressHeight: {
+    type: "number",
+    default: 4
+  },
+  desktopGridColumns: {
+    type: "number",
+    default: 3
+  },
+  desktopGridGap: {
+    type: "number",
+    default: 24
+  },
+  /** End Carousel Settings */
+  /** Start Navigation Custom Arrows */
+  navigationArrowsIconSwitcher: {
+    type: "boolean",
+    default: false
+  },
+  navigationArrowsIconLeftAlign: {
+    type: "string",
+    default: "icon"
+  },
+  navigationArrowsIconLeft: {
+    type: "string",
+    default: "arrow-left"
+  },
+  navigationArrowsIconLeftHtml: {
+    type: "string",
+    default: ""
+  },
+  navigationArrowsIconLeftImageUrl: {
+    type: "string",
+    default: ""
+  },
+  navigationArrowsIconLeftImageAlt: {
+    type: "string",
+    default: "Left Arrow"
+  },
+  navigationArrowsIconLeftImageID: {
+    type: "string",
+    default: ""
+  },
+  navigationArrowsIconRightAlign: {
+    type: "string",
+    default: "icon"
+  },
+  navigationArrowsIconRight: {
+    type: "string",
+    default: "arrow-right"
+  },
+  navigationArrowsIconRightHtml: {
+    type: "string",
+    default: ""
+  },
+  navigationArrowsIconRightImageUrl: {
+    type: "string",
+    default: ""
+  },
+  navigationArrowsIconRightImageAlt: {
+    type: "string",
+    default: "Right Arrow"
+  },
+  navigationArrowsIconRightImageID: {
+    type: "string",
+    default: ""
+  },
+  /** End Navigation Custom Arrows */
+  /** Start Navigation Arrow Size */
+  navigationArrowSize: {
+    type: "object",
+    default: {
+      Desktop: "16",
+      Tablet: "16",
+      Mobile: "14"
+    }
+  },
+  navigationArrowSizeUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  /** End Navigation Arrow Size */
+  /** Start Navigation Arrow Color */
+  navigationArrowColorSwitcher: {
+    type: "string",
+    default: "normal"
+  },
+  navigationArrowColor: {
+    type: "string",
+    default: "#333333"
+  },
+  navigationArrowColorHover: {
+    type: "string",
+    default: ""
+  },
+  /** End Navigation Arrow Color */
+  /** Start Navigation Arrow Background */
+  navigationArrowNormalBackgroundType: {
+    type: "string",
+    default: "classic"
+  },
+  navigationArrowNormalClassicColor: {
+    type: "string",
+    default: "#d2d2d2c7"
+  },
+  navigationArrowNormalGradientColor: {
+    type: "string",
+    default: ""
+  },
+  navigationArrowNormalCustomGradientSwitcher: {
+    type: "boolean",
+    default: false
+  },
+  navigationArrowNormalCustomGradientInputValue: {
+    type: "string",
+    default: ""
+  },
+  navigationArrowHoverBackgroundType: {
+    type: "string",
+    default: "classic"
+  },
+  navigationArrowHoverClassicColor: {
+    type: "string",
+    default: "#787878b8"
+  },
+  navigationArrowHoverGradientColor: {
+    type: "string",
+    default: ""
+  },
+  navigationArrowHoverCustomGradientSwitcher: {
+    type: "boolean",
+    default: false
+  },
+  navigationArrowHoverCustomGradientInputValue: {
+    type: "string",
+    default: ""
+  },
+  /** End Navigation Arrow Background */
+  /** Start Navigation Arrow Width & Height */
+  navigationArrowWidth: {
+    type: "object",
+    default: {
+      Desktop: "46",
+      Tablet: "46",
+      Mobile: "32"
+    }
+  },
+  navigationArrowWidthUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  navigationArrowHeight: {
+    type: "object",
+    default: {
+      Desktop: "46",
+      Tablet: "46",
+      Mobile: "32"
+    }
+  },
+  navigationArrowHeightUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  /** End Navigation Arrow Width & Height */
+  /** Start Navigation Arrow Border */
+  navigationArrowBorder: {
+    type: "string",
+    default: "none"
+  },
+  navigationArrowBorderColorSwitcher: {
+    type: "string",
+    default: "normal"
+  },
+  navigationArrowBorderColor: {
+    type: "string",
+    default: ""
+  },
+  navigationArrowBorderHoverColor: {
+    type: "string",
+    default: ""
+  },
+  navigationArrowBorderUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  navigationArrowDesktopBorder: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  navigationArrowDesktopBorderCssStyle: {
+    type: "string",
+    default: ""
+  },
+  navigationArrowTabletBorder: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  navigationArrowTabletBorderCssStyle: {
+    type: "string",
+    default: ""
+  },
+  navigationArrowMobileBorder: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  navigationArrowMobileBorderCssStyle: {
+    type: "string",
+    default: ""
+  },
+  navigationArrowBorderLink: {
+    type: "boolean",
+    default: true
+  },
+  /** End Navigation Arrow Border */
+  /** Start Navigation Arrow Border Radius */
+  navigationArrowBorderRadiusUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  navigationArrowDesktopBorderRadius: {
+    type: "object",
+    default: {
+      top: "50",
+      bottom: "50",
+      left: "50",
+      right: "50"
+    }
+  },
+  navigationArrowDesktopBorderRadiusCssStyle: {
+    type: "string",
+    default: "50px 50px 50px 50px"
+  },
+  navigationArrowTabletBorderRadius: {
+    type: "object",
+    default: {
+      top: "50",
+      bottom: "50",
+      left: "50",
+      right: "50"
+    }
+  },
+  navigationArrowTabletBorderRadiusCssStyle: {
+    type: "string",
+    default: "50px 50px 50px 50px"
+  },
+  navigationArrowMobileBorderRadius: {
+    type: "object",
+    default: {
+      top: "50",
+      bottom: "50",
+      left: "50",
+      right: "50"
+    }
+  },
+  navigationArrowMobileBorderRadiusCssStyle: {
+    type: "string",
+    default: "50px 50px 50px 50px"
+  },
+  navigationArrowBorderRadiusLink: {
+    type: "boolean",
+    default: true
+  },
+  /** End Navigation Arrow Border Radius */
+  /** Start Navigation Arrow Box Shadow */
+  navigationArrowBoxShadowValuesSwitcher: {
+    type: "string",
+    default: "normal"
+  },
+  navigationArrowBoxShadowValues: {
+    type: "array",
+    default: []
+  },
+  navigationArrowBoxShadowCssValue: {
+    type: "string",
+    default: ""
+  },
+  navigationArrowBoxShadowHoverValues: {
+    type: "array",
+    default: []
+  },
+  navigationArrowBoxShadowHoverCssValue: {
+    type: "string",
+    default: ""
+  },
+  /** End Navigation Arrow Box Shadow */
+  /** Start Navigation Arrow Position */
+  navigationArrowPositionType: {
+    type: "string",
+    default: "outside"
+  },
+  /** `always`, or `hover`: the arrows show on hover and keyboard focus. */
+  navigationArrowVisibility: {
+    type: "string",
+    default: "always"
+  },
+  navigationArrowPosition: {
+    type: "string",
+    default: "center"
+  },
+  navigationArrowDirection: {
+    type: "string",
+    default: "row"
+  },
+  navigationArrowPositionTopOffset: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  navigationArrowPositionTopOffsetUnits: {
+    type: "object",
+    default: {
+      Desktop: "%",
+      Tablet: "%",
+      Mobile: "%"
+    }
+  },
+  navigationArrowPositionLeftOffset: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  navigationArrowPositionLeftOffsetUnits: {
+    type: "object",
+    default: {
+      Desktop: "%",
+      Tablet: "%",
+      Mobile: "%"
+    }
+  },
+  navigationArrowPositionRightOffset: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  navigationArrowPositionRightOffsetUnits: {
+    type: "object",
+    default: {
+      Desktop: "%",
+      Tablet: "%",
+      Mobile: "%"
+    }
+  },
+  navigationArrowPositionBottomOffset: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  navigationArrowPositionBottomOffsetUnits: {
+    type: "object",
+    default: {
+      Desktop: "%",
+      Tablet: "%",
+      Mobile: "%"
+    }
+  },
+  navigationArrowGap: {
+    type: "object",
+    default: {
+      Desktop: "10",
+      Tablet: "10",
+      Mobile: "10"
+    }
+  },
+  navigationArrowGapUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  // Arrow width plus a gap, so outside arrows never sit on the cards.
+  navigationArrowPositionOutsidePadding: {
+    type: "object",
+    default: {
+      Desktop: "56",
+      Tablet: "56",
+      Mobile: "40"
+    }
+  },
+  navigationArrowPositionOutsidePaddingUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  /** End Navigation Arrow Position */
+  /** Start Pagination Dots Margin */
+  paginationDotsMarginUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  paginationDotsDesktopMargin: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  paginationDotsDesktopMarginCssStyle: {
+    type: "string",
+    default: ""
+  },
+  paginationDotsTabletMargin: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  paginationDotsTabletMarginCssStyle: {
+    type: "string",
+    default: ""
+  },
+  paginationDotsMobileMargin: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  paginationDotsMobileMarginCssStyle: {
+    type: "string",
+    default: ""
+  },
+  paginationDotsMarginLink: {
+    type: "boolean",
+    default: true
+  },
+  /** End Pagination Dots Margin */
+  /** Start Pagination Dots Position */
+  paginationDotsPosition: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  paginationDotsPositionUnits: {
+    type: "object",
+    default: {
+      Desktop: "%",
+      Tablet: "%",
+      Mobile: "%"
+    }
+  },
+  paginationProgressbarPosition: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  paginationProgressbarPositionUnits: {
+    type: "object",
+    default: {
+      Desktop: "%",
+      Tablet: "%",
+      Mobile: "%"
+    }
+  },
+  /** End Pagination Dots Position */
+  /** Start Pagination Outside Offset */
+  paginationOutsideOffset: {
+    type: "object",
+    default: {
+      Desktop: "30",
+      Tablet: "30",
+      Mobile: "30"
+    }
+  },
+  paginationOutsideOffsetUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  /** End Pagination Outside Offset */
+  /** Start Pagination Dots Style */
+  paginationDotsSwitcher: {
+    type: "string",
+    default: "normal"
+  },
+  paginationNormalDotsBgColor: {
+    type: "string",
+    default: "#333333"
+  },
+  paginationActiveDotsBgColor: {
+    type: "string",
+    default: ""
+  },
+  paginationNormalDotsWidth: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  paginationNormalDotsWidthUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  paginationNormalDotsHeight: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  paginationNormalDotsHeightUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  /** End Pagination Dots Style */
+  /** Start Pagination Dots Border */
+  paginationNormalDotsBorder: {
+    type: "string",
+    default: "none"
+  },
+  paginationNormalDotsBorderColorSwitcher: {
+    type: "string",
+    default: "normal"
+  },
+  paginationNormalDotsBorderColor: {
+    type: "string",
+    default: ""
+  },
+  paginationNormalDotsBorderHoverColor: {
+    type: "string"
+  },
+  paginationNormalDotsBorderUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  paginationNormalDotsDesktopBorder: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  paginationNormalDotsDesktopBorderCssStyle: {
+    type: "string",
+    default: ""
+  },
+  paginationNormalDotsTabletBorder: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  paginationNormalDotsTabletBorderCssStyle: {
+    type: "string",
+    default: ""
+  },
+  paginationNormalDotsMobileBorder: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  paginationNormalDotsMobileBorderCssStyle: {
+    type: "string",
+    default: ""
+  },
+  paginationNormalDotsBorderLink: {
+    type: "boolean",
+    default: true
+  },
+  /** End Pagination Dots Border */
+  /** Start Pagination Dots Border Radius */
+  paginationNormalDotsBorderRadius: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  paginationNormalDotsBorderRadiusUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  paginationNormalDotsDesktopBorderRadius: {
+    type: "object",
+    default: {
+      top: "50",
+      bottom: "50",
+      left: "50",
+      right: "50"
+    }
+  },
+  paginationNormalDotsDesktopBorderRadiusCssStyle: {
+    type: "string",
+    default: "50px 50px 50px 50px"
+  },
+  paginationNormalDotsTabletBorderRadius: {
+    type: "object",
+    default: {
+      top: "50",
+      bottom: "50",
+      left: "50",
+      right: "50"
+    }
+  },
+  paginationNormalDotsTabletBorderRadiusCssStyle: {
+    type: "string",
+    default: "50px 50px 50px 50px"
+  },
+  paginationNormalDotsMobileBorderRadius: {
+    type: "object",
+    default: {
+      top: "50",
+      bottom: "50",
+      left: "50",
+      right: "50"
+    }
+  },
+  paginationNormalDotsMobileBorderRadiusCssStyle: {
+    type: "string",
+    default: "50px 50px 50px 50px"
+  },
+  paginationNormalDotsBorderRadiusLink: {
+    type: "boolean",
+    default: true
+  },
+  /** End Pagination Dots Border Radius */
+  /** Start Active Pagination Dots Width & Height */
+  paginationActiveDotsWidth: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  paginationActiveDotsWidthUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  paginationActiveDotsHeight: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  paginationActiveDotsHeightUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  /** End Active Pagination Dots Width & Height */
+  /** Start Active Pagination Dots Border */
+  paginationActiveDotsBorder: {
+    type: "string",
+    default: "none"
+  },
+  paginationActiveDotsBorderColorSwitcher: {
+    type: "string",
+    default: "normal"
+  },
+  paginationActiveDotsBorderColor: {
+    type: "string",
+    default: ""
+  },
+  paginationActiveDotsBorderHoverColor: {
+    type: "string"
+  },
+  paginationActiveDotsBorderUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  paginationActiveDotsDesktopBorder: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  paginationActiveDotsDesktopBorderCssStyle: {
+    type: "string",
+    default: ""
+  },
+  paginationActiveDotsTabletBorder: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  paginationActiveDotsTabletBorderCssStyle: {
+    type: "string",
+    default: ""
+  },
+  paginationActiveDotsMobileBorder: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  paginationActiveDotsMobileBorderCssStyle: {
+    type: "string",
+    default: ""
+  },
+  paginationActiveDotsBorderLink: {
+    type: "boolean",
+    default: true
+  },
+  /** End Active Pagination Dots Border */
+  /** Start Active Pagination Dots Border Radius */
+  paginationActiveDotsBorderRadiusUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  paginationActiveDotsDesktopBorderRadius: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  paginationActiveDotsDesktopBorderRadiusCssStyle: {
+    type: "string",
+    default: ""
+  },
+  paginationActiveDotsTabletBorderRadius: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  paginationActiveDotsTabletBorderRadiusCssStyle: {
+    type: "string",
+    default: ""
+  },
+  paginationActiveDotsMobileBorderRadius: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  paginationActiveDotsMobileBorderRadiusCssStyle: {
+    type: "string",
+    default: ""
+  },
+  paginationActiveDotsBorderRadiusLink: {
+    type: "boolean",
+    default: true
+  },
+  /** End Active Pagination Dots Border Radius */
+  /** Start Fraction Typography */
+  paginationFractionFontFamily: {
+    type: "string",
+    default: ""
+  },
+  paginationFractionFontSize: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  paginationFractionFontSizeUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  paginationFractionFontWeight: {
+    type: "string",
+    default: ""
+  },
+  paginationFractionFontStyle: {
+    type: "string",
+    default: ""
+  },
+  paginationFractionTextTransform: {
+    type: "string",
+    default: ""
+  },
+  paginationFractionTextDecoration: {
+    type: "string",
+    default: ""
+  },
+  paginationFractionLineHeight: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  paginationFractionLineHeightUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  paginationFractionLetterSpacing: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  paginationFractionLetterSpacingUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  paginationFractionWordSpacing: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  paginationFractionWordSpacingUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  /** End Fraction Typography */
+  /** Start Fraction Color */
+  paginationFractionColorSwitcher: {
+    type: "string",
+    default: "normal"
+  },
+  paginationFractionColor: {
+    type: "string",
+    default: ""
+  },
+  paginationFractionColorHover: {
+    type: "string",
+    default: ""
+  },
+  /** End Fraction Color */
+  /** Start Progressbar */
+  paginationProgressbarBGColorSwitcher: {
+    type: "string",
+    default: "normal"
+  },
+  paginationProgressbarBGColor: {
+    type: "string",
+    default: ""
+  },
+  paginationProgressbarBGActiveColor: {
+    type: "string"
+  },
+  paginationProgressbarHeight: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  paginationProgressbarHeightUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  }
+  /** End Progressbar */
+};
+var carouselAttributes_default = carouselAttributes;
+
+// ../../src/carousel/attributes/globalAttributes.js
+var globalAttributes = {
+  /** Start Global Margin */
+  globalMarginUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  globalMarginDesktop: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  globalMarginDesktopCssStyle: {
+    type: "string",
+    default: ""
+  },
+  globalMarginTablet: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  globalMarginTabletCssStyle: {
+    type: "string",
+    default: ""
+  },
+  globalMarginMobile: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  globalMarginMobileCssStyle: {
+    type: "string",
+    default: ""
+  },
+  globalMarginLink: {
+    type: "boolean",
+    default: true
+  },
+  /** End Global Margin */
+  /** Start Global Padding */
+  globalPaddingUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  globalPaddingDesktop: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  globalPaddingDesktopCssStyle: {
+    type: "string",
+    default: ""
+  },
+  globalPaddingTablet: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  globalPaddingTabletCssStyle: {
+    type: "string",
+    default: ""
+  },
+  globalPaddingMobile: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  globalPaddingMobileCssStyle: {
+    type: "string",
+    default: ""
+  },
+  globalPaddingLink: {
+    type: "boolean",
+    default: true
+  },
+  /** End Global Padding */
+  /** Start Global Z-Index */
+  globalZIndex: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  globalID: {
+    type: "string",
+    default: ""
+  },
+  globalClass: {
+    type: "string",
+    default: ""
+  },
+  /** End Global Z-Index */
+  /** Start Global Background */
+  globalNormalBackgroundType: {
+    type: "string",
+    default: "classic"
+  },
+  globalNormalClassicColor: {
+    type: "string",
+    default: ""
+  },
+  globalNormalGradientColor: {
+    type: "string",
+    default: ""
+  },
+  globalNormalCustomGradientSwitcher: {
+    type: "boolean",
+    default: false
+  },
+  globalNormalCustomGradientInputValue: {
+    type: "string",
+    default: ""
+  },
+  globalNormalBackgroundImageUrl: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  globalNormalBackgroundImagePosition: {
+    type: "object",
+    default: {
+      Desktop: { x: 0.5, y: 0.5 },
+      Tablet: { x: 0.5, y: 0.5 },
+      Mobile: { x: 0.5, y: 0.5 }
+    }
+  },
+  globalNormalBackgroundImageAttachment: {
+    type: "object",
+    default: {
+      Desktop: "scroll",
+      Tablet: "scroll",
+      Mobile: "scroll"
+    }
+  },
+  globalNormalBackgroundImageRepeat: {
+    type: "object",
+    default: {
+      Desktop: "no-repeat",
+      Tablet: "no-repeat",
+      Mobile: "no-repeat"
+    }
+  },
+  globalNormalBackgroundImageSize: {
+    type: "object",
+    default: {
+      Desktop: "cover",
+      Tablet: "cover",
+      Mobile: "cover"
+    }
+  },
+  globalHoverBackgroundType: {
+    type: "string",
+    default: "classic"
+  },
+  globalHoverClassicColor: {
+    type: "string",
+    default: ""
+  },
+  globalHoverGradientColor: {
+    type: "string",
+    default: ""
+  },
+  globalHoverCustomGradientSwitcher: {
+    type: "boolean",
+    default: false
+  },
+  globalHoverCustomGradientInputValue: {
+    type: "string",
+    default: ""
+  },
+  globalHoverBackgroundImageUrl: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  globalHoverBackgroundImagePosition: {
+    type: "object",
+    default: {
+      Desktop: { x: 0.5, y: 0.5 },
+      Tablet: { x: 0.5, y: 0.5 },
+      Mobile: { x: 0.5, y: 0.5 }
+    }
+  },
+  globalHoverBackgroundImageAttachment: {
+    type: "object",
+    default: {
+      Desktop: "scroll",
+      Tablet: "scroll",
+      Mobile: "scroll"
+    }
+  },
+  globalHoverBackgroundImageRepeat: {
+    type: "object",
+    default: {
+      Desktop: "no-repeat",
+      Tablet: "no-repeat",
+      Mobile: "no-repeat"
+    }
+  },
+  globalHoverBackgroundImageSize: {
+    type: "object",
+    default: {
+      Desktop: "cover",
+      Tablet: "cover",
+      Mobile: "cover"
+    }
+  },
+  /** End Global Background */
+  /** Start Global Border */
+  globalBorder: {
+    type: "string",
+    default: "none"
+  },
+  globalBorderColorSwitcher: {
+    type: "string",
+    default: "normal"
+  },
+  globalBorderColor: {
+    type: "string"
+  },
+  globalBorderHoverColor: {
+    type: "string"
+  },
+  globalBorderUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  globalBorderDesktop: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  globalBorderDesktopCssStyle: {
+    type: "string",
+    default: ""
+  },
+  globalBorderTablet: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  globalBorderTabletCssStyle: {
+    type: "string",
+    default: ""
+  },
+  globalBorderMobile: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  globalBorderMobileCssStyle: {
+    type: "string",
+    default: ""
+  },
+  globalBorderLink: {
+    type: "boolean",
+    default: true
+  },
+  globalBorderRadiusUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  globalBorderRadiusDesktop: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  globalBorderRadiusDesktopCssStyle: {
+    type: "string",
+    default: ""
+  },
+  globalBorderRadiusTablet: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  globalBorderRadiusTabletCssStyle: {
+    type: "string",
+    default: ""
+  },
+  globalBorderRadiusMobile: {
+    type: "object",
+    default: {
+      top: "",
+      bottom: "",
+      left: "",
+      right: ""
+    }
+  },
+  globalBorderRadiusMobileCssStyle: {
+    type: "string",
+    default: ""
+  },
+  globalBorderRadiusLink: {
+    type: "boolean",
+    default: true
+  },
+  globalBoxShadowValuesSwitcher: {
+    type: "string",
+    default: "normal"
+  },
+  globalBoxShadowValues: {
+    type: "array",
+    default: []
+  },
+  globalBoxShadowCssValue: {
+    type: "string",
+    default: ""
+  },
+  globalBoxShadowHoverValues: {
+    type: "array",
+    default: []
+  },
+  globalBoxShadowHoverCssValue: {
+    type: "string",
+    default: ""
+  },
+  /** End Global Border */
+  /** Start Global Custom CSS */
+  globalCustomCSS: {
+    type: "string",
+    default: ""
+  },
+  /** End Global Custom CSS */
+  /** Start SEO & Structured Data */
+  enableSchemaMarkup: {
+    type: "boolean",
+    default: true
+  }
+  /** End SEO & Structured Data */
+};
+var globalAttributes_default = globalAttributes;
+
+// ../../src/blocks/product-carousel/attributes/queryAttributes.js
+var queryAttributes = {
+  /** latest, featured, on_sale, best_selling, top_rated, related, upsells, cross_sells, category, tag or picked. */
+  productSource: {
+    type: "string",
+    default: "latest"
+  },
+  productsPerPage: {
+    type: "object",
+    default: {
+      Desktop: 6,
+      Tablet: 6,
+      Mobile: 6
+    }
+  },
+  offset: {
+    type: "object",
+    default: {
+      Desktop: 0,
+      Tablet: 0,
+      Mobile: 0
+    }
+  },
+  /** date, title or rand. */
+  orderBy: {
+    type: "string",
+    default: "date"
+  },
+  order: {
+    type: "string",
+    default: "desc"
+  },
+  productCategories: {
+    type: "array",
+    default: []
+  },
+  productTags: {
+    type: "array",
+    default: []
+  },
+  /** Comma-separated product IDs, shown in this order. */
+  includeProducts: {
+    type: "string",
+    default: ""
+  },
+  hideOutOfStock: {
+    type: "boolean",
+    default: false
+  },
+  /** Product whose related products, upsells or cross-sells show; 0 is the product of the page. */
+  relatedProduct: {
+    type: "number",
+    default: 0
+  },
+  /** What those sources show without a product: none or a source that needs no choice. */
+  relatedFallback: {
+    type: "string",
+    default: "none"
+  },
+  /** Global product attribute taxonomy that narrows the products, such as pa_color; empty for none. */
+  productAttribute: {
+    type: "string",
+    default: ""
+  },
+  /** Term IDs of that attribute; with none chosen the attribute does not filter. */
+  productAttributeTerms: {
+    type: "array",
+    default: []
+  },
+  /** any or all of the chosen terms. */
+  productAttributeMatch: {
+    type: "string",
+    default: "any"
+  }
+};
+var queryAttributes_default = queryAttributes;
+
+// ../../src/blocks/product-carousel/attributes/carouselLayoutAttributes.js
+var carouselLayoutAttributes = {
+  // Phones swipe and use the bullets, so arrows are off there by default.
+  showNavigation: {
+    type: "object",
+    default: {
+      Desktop: true,
+      Tablet: true,
+      Mobile: false
+    }
+  },
+  showPagination: {
+    type: "object",
+    default: {
+      Desktop: true,
+      Tablet: true,
+      Mobile: true
+    }
+  },
+  paginationPositionType: {
+    type: "string",
+    default: "outside"
+  },
+  /** Name of the carousel region for screen readers; empty: named by the source. */
+  carouselLabel: {
+    type: "string",
+    default: ""
+  },
+  /** Show a quarter of the next product, per device. Off: whole cards show. */
+  peekNextProduct: {
+    type: "object",
+    default: {
+      Desktop: false,
+      Tablet: false,
+      Mobile: false
+    }
+  },
+  /**
+   * The block is in the first screen of the page: the images of its first
+   * view load at once with a high priority. Off: they load lazily.
+   */
+  aboveTheFold: {
+    type: "boolean",
+    default: false
+  },
+  /** Printed when no product matches. Empty: nothing prints. */
+  noProductsMessage: {
+    type: "string",
+    default: ""
+  }
+};
+var carouselLayoutAttributes_default = carouselLayoutAttributes;
+
+// ../../src/carousel/attributes/attributeSets.js
+var SIDES = { top: "", right: "", bottom: "", left: "" };
+var responsive = (value) => ({
+  type: "object",
+  default: { Desktop: value, Tablet: value, Mobile: value }
+});
+var typographyAttributes = (prefix) => ({
+  [`${prefix}FontFamily`]: { type: "string", default: "" },
+  [`${prefix}FontSize`]: responsive(""),
+  [`${prefix}FontSizeUnits`]: responsive("px"),
+  [`${prefix}FontWeight`]: { type: "string", default: "" },
+  [`${prefix}FontStyle`]: { type: "string", default: "" },
+  [`${prefix}TextTransform`]: { type: "string", default: "" },
+  [`${prefix}TextDecoration`]: { type: "string", default: "" },
+  [`${prefix}LineHeight`]: responsive(""),
+  [`${prefix}LineHeightUnits`]: responsive("px"),
+  [`${prefix}LetterSpacing`]: responsive(""),
+  [`${prefix}LetterSpacingUnits`]: responsive("px"),
+  [`${prefix}WordSpacing`]: responsive(""),
+  [`${prefix}WordSpacingUnits`]: responsive("px")
+});
+var spacingAttributes = (prefix, suffix) => ({
+  [`${prefix}${suffix}Units`]: responsive("px"),
+  [`${prefix}${suffix}Desktop`]: {
+    type: "object",
+    default: { ...SIDES }
+  },
+  [`${prefix}${suffix}DesktopCssStyle`]: {
+    type: "string",
+    default: ""
+  },
+  [`${prefix}${suffix}Tablet`]: {
+    type: "object",
+    default: { ...SIDES }
+  },
+  [`${prefix}${suffix}TabletCssStyle`]: { type: "string", default: "" },
+  [`${prefix}${suffix}Mobile`]: {
+    type: "object",
+    default: { ...SIDES }
+  },
+  [`${prefix}${suffix}MobileCssStyle`]: { type: "string", default: "" },
+  [`${prefix}${suffix}Link`]: { type: "boolean", default: true }
+});
+var colorAttributes = (prefix) => ({
+  [`${prefix}ColorSwitcher`]: { type: "string", default: "normal" },
+  [`${prefix}Color`]: { type: "string", default: "" },
+  [`${prefix}ColorHover`]: { type: "string", default: "" }
+});
+var backgroundAttributes = (prefix) => ["Normal", "Hover"].reduce(
+  (set, state) => ({
+    ...set,
+    [`${prefix}${state}BackgroundType`]: {
+      type: "string",
+      default: "classic"
+    },
+    [`${prefix}${state}ClassicColor`]: {
+      type: "string",
+      default: ""
+    },
+    [`${prefix}${state}GradientColor`]: {
+      type: "string",
+      default: ""
+    },
+    [`${prefix}${state}CustomGradientSwitcher`]: {
+      type: "boolean",
+      default: false
+    },
+    [`${prefix}${state}CustomGradientInputValue`]: {
+      type: "string",
+      default: ""
+    }
+  }),
+  {}
+);
+var borderAttributes = (prefix) => ({
+  [`${prefix}Border`]: { type: "string", default: "none" },
+  [`${prefix}BorderColorSwitcher`]: { type: "string", default: "normal" },
+  [`${prefix}BorderColor`]: { type: "string", default: "" },
+  [`${prefix}BorderHoverColor`]: { type: "string", default: "" },
+  ...spacingAttributes(prefix, "Border"),
+  ...spacingAttributes(prefix, "BorderRadius")
+});
+var boxShadowAttributes = (prefix) => ({
+  [`${prefix}BoxShadowValuesSwitcher`]: {
+    type: "string",
+    default: "normal"
+  },
+  [`${prefix}BoxShadowValues`]: { type: "array", default: [] },
+  [`${prefix}BoxShadowCssValue`]: { type: "string", default: "" },
+  [`${prefix}BoxShadowHoverValues`]: { type: "array", default: [] },
+  [`${prefix}BoxShadowHoverCssValue`]: { type: "string", default: "" }
+});
+
+// ../../src/blocks/product-carousel/attributes/badgeKeys.js
+var BADGE_KEYS = [
+  { key: "new", name: "NewBadge", className: "new", background: "#00703c" },
+  {
+    key: "featured",
+    name: "FeaturedBadge",
+    className: "featured",
+    background: "#5b2a86"
+  },
+  {
+    key: "best_seller",
+    name: "BestSellerBadge",
+    className: "best-seller",
+    background: "#a04000"
+  },
+  {
+    key: "top_rated",
+    name: "TopRatedBadge",
+    className: "top-rated",
+    background: "#005a9c"
+  },
+  {
+    key: "custom",
+    name: "CustomBadge",
+    className: "custom",
+    background: "#1e1e1e"
+  }
+];
+var badgePrefix = (name) => name.charAt(0).toLowerCase() + name.slice(1);
+var badgeKeys_default = BADGE_KEYS;
+
+// ../../src/blocks/product-carousel/content-order.js
+var DEFAULT_PRODUCT_ELEMENT_ORDER = [
+  "terms",
+  "name",
+  "description",
+  "rating",
+  "price",
+  "meta",
+  "stock",
+  "button"
+];
+
+// ../../src/blocks/product-carousel/attributes/elementAttributes.js
+var badgeAttributes = ({ name, background }) => {
+  const prefix = badgePrefix(name);
+  return {
+    [`show${name}`]: responsive(false),
+    [`${prefix}Text`]: { type: "string", default: "" },
+    [`${prefix}Position`]: { type: "string", default: "top-right" },
+    [`${prefix}Color`]: { type: "string", default: "#ffffff" },
+    [`${prefix}BackgroundColor`]: {
+      type: "string",
+      default: background
+    }
+  };
+};
+var elementAttributes = {
+  /** Show / hide per device */
+  showProductImage: responsive(true),
+  showProductName: responsive(true),
+  showProductPrice: responsive(true),
+  showSaleBadge: responsive(true),
+  showAddToCart: responsive(true),
+  showProductRating: responsive(true),
+  showStockLabel: responsive(false),
+  showStockBar: responsive(false),
+  showOutOfStockBadge: responsive(false),
+  showCategoryLabel: responsive(false),
+  showTagLabel: responsive(false),
+  showProductDescription: responsive(false),
+  showProductSku: responsive(false),
+  showProductBrand: responsive(false),
+  showProductWeight: responsive(false),
+  showProductDimensions: responsive(false),
+  showCustomField: responsive(false),
+  showShareButton: responsive(false),
+  showQuantity: responsive(false),
+  showVariations: responsive(false),
+  showBuyNow: responsive(false),
+  showQuickView: responsive(false),
+  showSaleCountdown: responsive(false),
+  /**
+   * Image: a registered size, an aspect ratio with cover or contain (and a
+   * background behind contained images), a height, radius and border per
+   * device, and a placeholder for products without an image.
+   */
+  productImageSize: { type: "string", default: "woocommerce_thumbnail" },
+  productImageRatio: { type: "string", default: "original" },
+  productImageFit: { type: "string", default: "cover" },
+  productImageBackground: { type: "string", default: "" },
+  productImageHeight: responsive(""),
+  ...borderAttributes("productImage"),
+  productPlaceholderId: { type: "number", default: 0 },
+  productPlaceholderUrl: { type: "string", default: "" },
+  /**
+   * Image hover effect (none, zoom in, zoom out, fade) and colour mode
+   * (normal, grayscale, grayscale until hover, colour until hover, tint).
+   */
+  imageHoverZoom: { type: "string", default: "none" },
+  /* The image opens the product image and its gallery in a lightbox. */
+  imageLightbox: { type: "boolean", default: false },
+  /* Product custom field with a YouTube or Vimeo link or a media library
+     video (its ID or URL); a play button over the image loads it on click. */
+  productVideoKey: { type: "string", default: "" },
+  imageColorMode: { type: "string", default: "normal" },
+  imageTintColor: { type: "string", default: "rgba(0, 0, 0, 0.3)" },
+  /** The first gallery image on hover and keyboard focus: none, fade, slide, zoom or flip */
+  imageHoverEffect: { type: "string", default: "none" },
+  /** Card: the block's own card, or the theme's shop card (WooCommerce's loop template) */
+  cardSource: { type: "string", default: "gslider" },
+  /** Card layout */
+  equalHeight: { type: "boolean", default: true },
+  /** A click anywhere on the card opens the product; the button stays its own control */
+  wholeCardLink: { type: "boolean", default: false },
+  /** Devices the whole block is hidden on, with CSS at the plugin breakpoints */
+  hideOnDevice: {
+    type: "object",
+    default: { Desktop: false, Tablet: false, Mobile: false }
+  },
+  productTextAlign: responsive(""),
+  /* Where the name, price and button sit: below, above, left of, right of
+     or over the image. */
+  contentPosition: responsive("below"),
+  /* The buttons sit over the bottom of the image and show on hover and
+     keyboard focus (always on touch screens); content below the image only. */
+  actionsOverImage: responsive(false),
+  /* Order of the parts of the card body (content-order.js). */
+  cardElementOrder: {
+    type: "array",
+    default: [...DEFAULT_PRODUCT_ELEMENT_ORDER]
+  },
+  /** Card */
+  ...spacingAttributes("productCard", "Padding"),
+  ...backgroundAttributes("productCard"),
+  ...borderAttributes("productCard"),
+  ...boxShadowAttributes("productCard"),
+  /** Category and tag labels above the name */
+  categoryLabelMax: responsive(2),
+  tagLabelMax: responsive(2),
+  termLabelLink: { type: "boolean", default: true },
+  ...typographyAttributes("termLabel"),
+  ...colorAttributes("termLabel"),
+  /** Name: its tag, and a limit by lines (clamped), words or characters */
+  productNameTag: { type: "string", default: "h3" },
+  productNameLimitType: { type: "string", default: "none" },
+  productNameLimit: responsive(2),
+  /** Name */
+  ...typographyAttributes("productName"),
+  ...colorAttributes("productName"),
+  /**
+   * Description under the name: the short description (or the start of the
+   * full one) or the full description, cut to words or characters on the
+   * server, or clamped to lines by the styles. "Read more" links the product.
+   */
+  productDescriptionSource: { type: "string", default: "short" },
+  productDescriptionLimitType: { type: "string", default: "words" },
+  productDescriptionLimit: responsive(20),
+  ...typographyAttributes("productDescription"),
+  productDescriptionColor: { type: "string", default: "" },
+  showReadMore: { type: "boolean", default: false },
+  readMoreText: { type: "string", default: "" },
+  ...typographyAttributes("readMore"),
+  ...colorAttributes("readMore"),
+  /** Details under the price: an empty label keeps "SKU:", "Brand:" and so on */
+  skuLabel: { type: "string", default: "" },
+  brandLabel: { type: "string", default: "" },
+  weightLabel: { type: "string", default: "" },
+  dimensionsLabel: { type: "string", default: "" },
+  /** One public custom field (no key that starts with "_"), with an optional label */
+  customFieldKey: { type: "string", default: "" },
+  customFieldLabel: { type: "string", default: "" },
+  ...typographyAttributes("productMeta"),
+  productMetaColor: { type: "string", default: "" },
+  productMetaLabelColor: { type: "string", default: "" },
+  /** Share: the browser's share sheet or a copied link, and plain network links */
+  shareButtonText: { type: "string", default: "" },
+  shareNetworks: { type: "array", default: [] },
+  /** Sale countdown: inline text or boxed days, hours, minutes and seconds */
+  saleCountdownStyle: { type: "string", default: "inline" },
+  ...typographyAttributes("saleCountdown"),
+  saleCountdownColor: { type: "string", default: "" },
+  saleCountdownBoxColor: { type: "string", default: "" },
+  /** "Buy now": adds and opens the checkout; empty keeps "Buy now" */
+  buyNowText: { type: "string", default: "" },
+  quickViewText: { type: "string", default: "" },
+  /** Price */
+  ...typographyAttributes("productPrice"),
+  productPriceColor: { type: "string", default: "" },
+  productRegularPriceColor: { type: "string", default: "" },
+  /** Add to cart button: WooCommerce's loop button. An empty text keeps WooCommerce's. */
+  addToCartText: { type: "string", default: "" },
+  ...typographyAttributes("productButton"),
+  ...colorAttributes("productButton"),
+  ...colorAttributes("productButtonBackground"),
+  ...spacingAttributes("productButton", "Padding"),
+  ...borderAttributes("productButton"),
+  /** Rating: WooCommerce's stars, shown when the store has ratings on */
+  showReviewCount: { type: "boolean", default: false },
+  showEmptyRating: { type: "boolean", default: false },
+  ratingStarColor: { type: "string", default: "" },
+  ratingStarSize: responsive(""),
+  /** Stock: WooCommerce's stock text and a sold / left bar */
+  ...typographyAttributes("productStock"),
+  productStockColor: { type: "string", default: "" },
+  stockBarColor: { type: "string", default: "#b32d2e" },
+  stockBarTrackColor: { type: "string", default: "#dcdcde" },
+  stockBarHeight: responsive(""),
+  /** Sale badge: "Sale!", the discount ("-25%") or both */
+  saleBadgeContent: { type: "string", default: "text" },
+  /** Empty keeps "Sale!"; position and shape empty keep the theme's badge. */
+  saleBadgeText: { type: "string", default: "" },
+  saleBadgePosition: { type: "string", default: "" },
+  saleBadgeShape: { type: "string", default: "" },
+  ...typographyAttributes("saleBadge"),
+  saleBadgeColor: { type: "string", default: "#ffffff" },
+  saleBadgeBackgroundColor: { type: "string", default: "#b32d2e" },
+  ...spacingAttributes("saleBadge", "BorderRadius"),
+  /** Out-of-stock badge: shown instead of the sale badge on sold-out products */
+  outOfStockBadgeText: { type: "string", default: "" },
+  outOfStockBadgePosition: { type: "string", default: "top-left" },
+  dimOutOfStockImage: { type: "boolean", default: false },
+  ...typographyAttributes("outOfStockBadge"),
+  outOfStockBadgeColor: { type: "string", default: "#ffffff" },
+  outOfStockBadgeBackgroundColor: { type: "string", default: "#1e1e1e" },
+  /**
+   * More badges, off by default: New (published in the last N days),
+   * Featured, Best seller (top N by sales), Top rated (average rating at or
+   * above a minimum) and a custom text on chosen categories or tags.
+   */
+  ...Object.assign({}, ...badgeKeys_default.map(badgeAttributes)),
+  newBadgeDays: responsive(30),
+  bestSellerBadgeCount: responsive(10),
+  topRatedBadgeMin: responsive(4),
+  customBadgeCategories: { type: "array", default: [] },
+  customBadgeTags: { type: "array", default: [] }
+};
+var elementAttributes_default = elementAttributes;
+
+// ../../src/blocks/product-carousel/attributes/presetAttributes.js
+var presetAttributes = {
+  presetStyle: {
+    type: "string",
+    default: "classic-card"
+  }
+};
+var presetAttributes_default = presetAttributes;
+
+// ../../src/components/animation-control/animation-attributes.js
+var animationAttributes = {
+  /** Entrance Animation */
+  cardEntranceAnimation: {
+    type: "string",
+    default: "none"
+  },
+  cardEntranceAnimationDuration: {
+    type: "object",
+    default: {
+      Desktop: "600",
+      Tablet: "600",
+      Mobile: "600"
+    }
+  },
+  cardEntranceAnimationDelay: {
+    type: "object",
+    default: {
+      Desktop: "0",
+      Tablet: "0",
+      Mobile: "0"
+    }
+  },
+  cardEntranceAnimationOffset: {
+    type: "object",
+    default: {
+      Desktop: "15",
+      Tablet: "15",
+      Mobile: "15"
+    }
+  },
+  cardEntranceAnimationEasing: {
+    type: "string",
+    default: "ease-out"
+  },
+  /** Stagger Animation */
+  enableStaggerAnimation: {
+    type: "boolean",
+    default: false
+  },
+  cardStaggerDelay: {
+    type: "object",
+    default: {
+      Desktop: "100",
+      Tablet: "100",
+      Mobile: "100"
+    }
+  },
+  /** Card Hover Animation */
+  cardHoverAnimation: {
+    type: "string",
+    default: "none"
+  },
+  cardHoverAnimationDuration: {
+    type: "object",
+    default: {
+      Desktop: "300",
+      Tablet: "300",
+      Mobile: "300"
+    }
+  },
+  cardHoverLift: {
+    type: "object",
+    default: {
+      Desktop: "8",
+      Tablet: "8",
+      Mobile: "8"
+    }
+  },
+  cardHoverScale: {
+    type: "object",
+    default: {
+      Desktop: "1.03",
+      Tablet: "1.03",
+      Mobile: "1.03"
+    }
+  },
+  cardHoverPopScale: {
+    type: "object",
+    default: {
+      Desktop: "1.06",
+      Tablet: "1.06",
+      Mobile: "1.06"
+    }
+  },
+  cardHoverShadowColor: {
+    type: "string",
+    default: "rgba(0, 0, 0, 0.25)"
+  },
+  cardHoverGlowColor: {
+    type: "string",
+    default: "rgba(0, 122, 255, 0.5)"
+  },
+  cardHoverGlowSize: {
+    type: "object",
+    default: {
+      Desktop: "15",
+      Tablet: "15",
+      Mobile: "15"
+    }
+  },
+  /** 3D Tilt Effect */
+  enableCardTilt: {
+    type: "boolean",
+    default: false
+  },
+  cardTiltMaxAngle: {
+    type: "object",
+    default: {
+      Desktop: "12",
+      Tablet: "12",
+      Mobile: "12"
+    }
+  },
+  cardTiltPerspective: {
+    type: "object",
+    default: {
+      Desktop: "800",
+      Tablet: "800",
+      Mobile: "800"
+    }
+  },
+  cardTiltHoverScale: {
+    type: "object",
+    default: {
+      Desktop: "1.02",
+      Tablet: "1.02",
+      Mobile: "1.02"
+    }
+  },
+  cardTiltTransitionSpeed: {
+    type: "object",
+    default: {
+      Desktop: "400",
+      Tablet: "400",
+      Mobile: "400"
+    }
+  }
+};
+
+// ../../src/blocks/product-carousel/attributes.js
+var { enableSchemaMarkup, ...globalAttributes2 } = globalAttributes_default;
+var attributes = {
+  blockId: { type: "string", default: "" },
+  deviceType: { type: "string", default: "Desktop" },
+  blockStyle: { type: "string", default: "" },
+  preview: { type: "boolean", default: false },
+  ...queryAttributes_default,
+  ...carouselAttributes_default,
+  ...carouselLayoutAttributes_default,
+  ...elementAttributes_default,
+  ...presetAttributes_default,
+  ...animationAttributes,
+  ...globalAttributes2,
+  /** Optional ItemList of the product URLs (JSON-LD). */
+  enableSchemaMarkup: { type: "boolean", default: false }
+};
+var attributes_default = attributes;
+
+// ../../src/blocks/product-carousel/save.js
+function save() {
+  return null;
+}
+
+// ../../src/carousel/styling/styleHelpers.js
+var styleObjectToString = (styleObj) => Object.entries(styleObj).map(([key, value]) => `${key}: ${value};`).join(" ");
+var buildBackgroundStyles = (attributes2, prefix, state = "Normal", { device = "Desktop", withImage = false } = {}) => {
+  const bgType = attributes2[`${prefix}${state}BackgroundType`];
+  const bgColor = attributes2[`${prefix}${state}ClassicColor`];
+  const bgGradient = attributes2[`${prefix}${state}GradientColor`];
+  const customGradient = attributes2[`${prefix}${state}CustomGradientInputValue`];
+  const customGradientEnabled = attributes2[`${prefix}${state}CustomGradientSwitcher`];
+  if (bgType === "gradient") {
+    if (customGradientEnabled && customGradient) {
+      return styleObjectToString({ background: customGradient });
+    }
+    if (bgGradient) {
+      return styleObjectToString({ background: bgGradient });
+    }
+    if (bgColor) {
+      return styleObjectToString({ background: bgColor });
+    }
+    return "";
+  }
+  let styles = bgColor ? { background: bgColor } : {};
+  if (withImage) {
+    const bgImageUrl = attributes2[`${prefix}${state}BackgroundImageUrl`]?.[device];
+    const bgImagePosition = attributes2[`${prefix}${state}BackgroundImagePosition`]?.[device];
+    const bgAttachment = attributes2[`${prefix}${state}BackgroundImageAttachment`]?.[device];
+    const bgRepeat = attributes2[`${prefix}${state}BackgroundImageRepeat`]?.[device];
+    const bgSize = attributes2[`${prefix}${state}BackgroundImageSize`]?.[device];
+    if (bgImageUrl) {
+      styles = {
+        ...styles,
+        "background-image": `url(${bgImageUrl})`,
+        "background-position": bgImagePosition ? `${bgImagePosition.x * 100}% ${bgImagePosition.y * 100}%` : "50% 50%",
+        "background-attachment": bgAttachment || void 0,
+        "background-repeat": bgRepeat || void 0,
+        "background-size": bgSize || void 0
+      };
+    }
+  }
+  return styleObjectToString(styles);
+};
+var buildGradientOrClassicBackground = (attributes2, prefix, state = "Normal") => {
+  const bgType = attributes2[`${prefix}${state}BackgroundType`];
+  const bgColor = attributes2[`${prefix}${state}ClassicColor`];
+  const bgGradient = attributes2[`${prefix}${state}GradientColor`];
+  const customGradient = attributes2[`${prefix}${state}CustomGradientInputValue`];
+  const customGradientEnabled = attributes2[`${prefix}${state}CustomGradientSwitcher`];
+  if (bgType === "gradient") {
+    let resolved = bgColor;
+    if (customGradientEnabled && customGradient) {
+      resolved = customGradient;
+    } else if (bgGradient) {
+      resolved = bgGradient;
+    }
+    return `background: ${resolved};`;
+  }
+  return bgColor ? `background: ${bgColor};` : "";
+};
+var buildTypographyCss = (attributes2, prefix, device = "Desktop", textDecorationImportant = false) => {
+  const fontFamily = attributes2[`${prefix}FontFamily`];
+  const fontSize = attributes2[`${prefix}FontSize`]?.[device];
+  const fontSizeUnit = attributes2[`${prefix}FontSizeUnits`]?.[device];
+  const fontWeight = attributes2[`${prefix}FontWeight`];
+  const fontStyle = attributes2[`${prefix}FontStyle`];
+  const textTransform = attributes2[`${prefix}TextTransform`];
+  const textDecoration = attributes2[`${prefix}TextDecoration`];
+  const lineHeight = attributes2[`${prefix}LineHeight`]?.[device];
+  const lineHeightUnit = attributes2[`${prefix}LineHeightUnits`]?.[device];
+  const letterSpacing = attributes2[`${prefix}LetterSpacing`]?.[device];
+  const letterSpacingUnit = attributes2[`${prefix}LetterSpacingUnits`]?.[device];
+  const wordSpacing = attributes2[`${prefix}WordSpacing`]?.[device];
+  const wordSpacingUnit = attributes2[`${prefix}WordSpacingUnits`]?.[device];
+  if (device !== "Desktop") {
+    return `
+			${fontSize && fontSizeUnit ? `font-size: ${fontSize}${fontSizeUnit};` : ""}
+			${lineHeight && lineHeightUnit ? `line-height: ${lineHeight}${lineHeightUnit};` : ""}
+			${letterSpacing && letterSpacingUnit ? `letter-spacing: ${letterSpacing}${letterSpacingUnit};` : ""}
+			${wordSpacing && wordSpacingUnit ? `word-spacing: ${wordSpacing}${wordSpacingUnit};` : ""}
+		`;
+  }
+  const textDecorationSuffix = textDecorationImportant ? " !important" : "";
+  return `
+		${fontFamily ? `font-family: ${fontFamily};` : ""}
+		${fontSize && fontSizeUnit ? `font-size: ${fontSize}${fontSizeUnit};` : ""}
+		${fontWeight ? `font-weight: ${fontWeight};` : ""}
+		${fontStyle ? `font-style: ${fontStyle};` : ""}
+		${textTransform ? `text-transform: ${textTransform};` : ""}
+		${textDecoration ? `text-decoration: ${textDecoration}${textDecorationSuffix};` : ""}
+		${lineHeight && lineHeightUnit ? `line-height: ${lineHeight}${lineHeightUnit};` : ""}
+		${letterSpacing && letterSpacingUnit ? `letter-spacing: ${letterSpacing}${letterSpacingUnit};` : ""}
+		${wordSpacing && wordSpacingUnit ? `word-spacing: ${wordSpacing}${wordSpacingUnit};` : ""}
+	`;
+};
+var buildNavArrowBorderRadius = (attributes2, device) => {
+  const cssStyle = attributes2[`navigationArrow${device}BorderRadiusCssStyle`];
+  if (cssStyle) {
+    return `border-radius: ${cssStyle};`;
+  }
+  const obj = attributes2[`navigationArrow${device}BorderRadius`];
+  if (obj) {
+    return `border-radius: ${obj.top}px ${obj.right}px ${obj.bottom}px ${obj.left}px;`;
+  }
+  return "border-radius: 50px 50px 50px 50px;";
+};
+
+// ../../src/carousel/carouselEffect.js
+var EFFECTS = ["slide", "coverflow", "fade", "cube", "flip", "cards"];
+var SINGLE_POST_EFFECTS = ["fade", "cube", "flip", "cards"];
+var DEFAULT_COLUMNS = { Desktop: 3, Tablet: 2, Mobile: 1 };
+var showsOnePost = (perColumn) => Object.keys(DEFAULT_COLUMNS).every(
+  (device) => parseInt(
+    perColumn?.[device] ?? DEFAULT_COLUMNS[device],
+    10
+  ) === 1
+);
+var canFade = (attributes2 = {}) => {
+  const { carouselMode, postLayoutMode, enableSpotlight, carouselPerColumn } = attributes2;
+  if (postLayoutMode === "grid") {
+    return true;
+  }
+  if (["marquee", "mobile-only"].includes(carouselMode) || enableSpotlight) {
+    return false;
+  }
+  return postLayoutMode === "newsroom" || showsOnePost(carouselPerColumn);
+};
+var resolveCarouselEffect = (attributes2 = {}) => {
+  const effect = EFFECTS.includes(attributes2.carouselEffect) ? attributes2.carouselEffect : "slide";
+  return SINGLE_POST_EFFECTS.includes(effect) && !canFade(attributes2) ? "slide" : effect;
+};
+var HORIZONTAL_ONLY_EFFECTS = ["coverflow", "cube", "flip", "cards"];
+var resolveCarouselDirection = (attributes2 = {}) => {
+  const { carouselDirection, carouselMode, postLayoutMode, enableSpotlight } = attributes2;
+  if (carouselDirection !== "vertical" || (carouselMode || "carousel") !== "carousel" || enableSpotlight || ["newsroom", "grid"].includes(postLayoutMode) || HORIZONTAL_ONLY_EFFECTS.includes(resolveCarouselEffect(attributes2))) {
+    return "horizontal";
+  }
+  return "vertical";
+};
+
+// ../../src/carousel/styling/buildNavPaginationStyles.js
+var DEVICES = ["Desktop", "Tablet", "Mobile"];
+var DEFAULT_WRAPPER_CLASS = "gslider-post-carousel-wrapper";
+var DEVICE_MEDIA = {
+  Desktop: "(min-width: 1025px)",
+  Tablet: "(min-width: 768px) and (max-width: 1024px)",
+  Mobile: "(max-width: 767px)"
+};
+var rendersControl = (attributes2, toggle, device) => attributes2.carouselMode !== "marquee" && !(attributes2.carouselMode === "mobile-only" && device === "Desktop") && Boolean(toggle?.[device]);
+var scopeToDevice = (device, rule3) => `
+    @media only screen and ${DEVICE_MEDIA[device]} {
+        ${rule3}
+    }
+`;
+var buildOutsideWrapperPaddingRule = (attributes2, device, wrapperClass) => {
+  const {
+    blockId,
+    navigationArrowPosition,
+    navigationArrowPositionOutsidePadding,
+    navigationArrowPositionOutsidePaddingUnits
+  } = attributes2;
+  const offsetVal = `${navigationArrowPositionOutsidePadding[device]}${navigationArrowPositionOutsidePaddingUnits[device]}`;
+  let paddingRule = "";
+  if (navigationArrowPosition === "top-left" || navigationArrowPosition === "top-center" || navigationArrowPosition === "top-right") {
+    paddingRule = `padding: ${offsetVal} 0 0;`;
+  } else if (navigationArrowPosition === "bottom-left" || navigationArrowPosition === "bottom-center" || navigationArrowPosition === "bottom-right") {
+    paddingRule = `padding: 0 0 ${offsetVal};`;
+  } else if (navigationArrowPosition === "center") {
+    paddingRule = resolveCarouselDirection(attributes2) === "vertical" ? `padding: ${offsetVal} 0;` : `padding: 0 ${offsetVal};`;
+  }
+  return `
+        .${blockId}.${wrapperClass}.outside {
+            ${paddingRule}
+        }
+	`;
+};
+var buildOutsideWrapperPadding = (attributes2, wrapperClass) => DEVICES.filter(
+  (device) => rendersControl(attributes2, attributes2.showNavigation, device)
+).map(
+  (device) => scopeToDevice(
+    device,
+    buildOutsideWrapperPaddingRule(
+      attributes2,
+      device,
+      wrapperClass
+    )
+  )
+).join("");
+var buildNavigationOffsets = (attributes2, device) => {
+  const {
+    navigationArrowPosition,
+    navigationArrowPositionTopOffset,
+    navigationArrowPositionTopOffsetUnits,
+    navigationArrowPositionLeftOffset,
+    navigationArrowPositionLeftOffsetUnits,
+    navigationArrowPositionRightOffset,
+    navigationArrowPositionRightOffsetUnits,
+    navigationArrowPositionBottomOffset,
+    navigationArrowPositionBottomOffsetUnits
+  } = attributes2;
+  const topVal = navigationArrowPositionTopOffset[device] ? `${navigationArrowPositionTopOffset[device]}${navigationArrowPositionTopOffsetUnits[device]}` : "0";
+  const leftVal = navigationArrowPositionLeftOffset[device] ? `${navigationArrowPositionLeftOffset[device]}${navigationArrowPositionLeftOffsetUnits[device]}` : "0";
+  const leftCenterVal = navigationArrowPositionLeftOffset[device] ? `${navigationArrowPositionLeftOffset[device]}${navigationArrowPositionLeftOffsetUnits[device]}` : "50%";
+  const rightVal = navigationArrowPositionRightOffset[device] ? `${navigationArrowPositionRightOffset[device]}${navigationArrowPositionRightOffsetUnits[device]}` : "0";
+  const bottomVal = navigationArrowPositionBottomOffset[device] ? `${navigationArrowPositionBottomOffset[device]}${navigationArrowPositionBottomOffsetUnits[device]}` : "0";
+  switch (navigationArrowPosition) {
+    case "top-left":
+      return `top: ${topVal}; inset-inline-start: ${leftVal};`;
+    case "top-center":
+      return `top: ${topVal}; left: ${leftCenterVal}; transform: translateX(-50%);`;
+    case "top-right":
+      return `top: ${topVal}; inset-inline-end: ${rightVal};`;
+    case "bottom-left":
+      return `bottom: ${bottomVal}; inset-inline-start: ${leftVal};`;
+    case "bottom-center":
+      return `bottom: ${bottomVal}; left: ${leftCenterVal}; transform: translateX(-50%);`;
+    case "bottom-right":
+      return `bottom: ${bottomVal}; inset-inline-end: ${rightVal};`;
+    default:
+      return "";
+  }
+};
+var buildNavigationStyles = (attributes2, device, wrapperClass = DEFAULT_WRAPPER_CLASS) => {
+  const {
+    blockId,
+    navigationArrowPositionType,
+    navigationArrowPosition,
+    navigationArrowDirection,
+    navigationArrowGap,
+    navigationArrowGapUnits,
+    navigationArrowColor,
+    navigationArrowColorHover,
+    navigationArrowBorder,
+    navigationArrowBorderColor,
+    navigationArrowBorderHoverColor,
+    navigationArrowBoxShadowCssValue,
+    navigationArrowBoxShadowHoverCssValue,
+    navigationArrowWidth,
+    navigationArrowWidthUnits,
+    navigationArrowHeight,
+    navigationArrowHeightUnits,
+    navigationArrowSize,
+    navigationArrowSizeUnits
+  } = attributes2;
+  const isDesktop = device === "Desktop";
+  const wrapperSelector = `.${blockId} .gslider-navigation-default-icon-wrapper.${navigationArrowPositionType}.${navigationArrowPosition}, .${blockId} .gslider-navigation-custom-icon-wrapper.${navigationArrowPositionType}.${navigationArrowPosition}`;
+  const borderWidth = attributes2[`navigationArrow${device}BorderCssStyle`];
+  const borderRadiusRule = buildNavArrowBorderRadius(attributes2, device);
+  const gapVal = navigationArrowGap[device] ? `${navigationArrowGap[device]}${navigationArrowGapUnits[device]}` : "10px";
+  const arrowWidth = navigationArrowWidth[device] ? `width: ${navigationArrowWidth[device]}${navigationArrowWidthUnits[device]};` : "";
+  const arrowHeight = navigationArrowHeight[device] ? `height: ${navigationArrowHeight[device]}${navigationArrowHeightUnits[device]};` : "";
+  const iconWidth = navigationArrowSize[device] ? `width: ${navigationArrowSize[device]}${navigationArrowSizeUnits[device]};` : "";
+  const iconHeight = navigationArrowSize[device] ? `height: ${navigationArrowSize[device]}${navigationArrowSizeUnits[device]};` : "";
+  const iconFontSize = navigationArrowSize[device] ? `font-size: ${navigationArrowSize[device]}${navigationArrowSizeUnits[device]};` : "";
+  if (!isDesktop) {
+    return `
+            ${navigationArrowPosition && navigationArrowPosition !== "center" ? `
+                ${wrapperSelector} {
+                    gap: ${gapVal};
+                    ${buildNavigationOffsets(attributes2, device)}
+                }
+            ` : ""}
+
+            .${blockId} .swiper-button-prev,
+            .${blockId} .swiper-button-next {
+                ${borderWidth ? `border-width: ${borderWidth};` : ""}
+                ${borderRadiusRule}
+                ${arrowWidth}
+                ${arrowHeight}
+            }
+
+            .${blockId} .gslider-navigation-custom-icon-wrapper .swiper-button-prev svg,
+            .${blockId} .gslider-navigation-custom-icon-wrapper .swiper-button-next svg {
+                ${iconWidth}
+                ${iconHeight}
+            }
+
+            .${blockId} .gslider-navigation-custom-icon-wrapper .swiper-button-prev img,
+            .${blockId} .gslider-navigation-custom-icon-wrapper .swiper-button-next img {
+                ${iconWidth}
+                ${iconHeight}
+            }
+
+            .${blockId} .swiper-button-prev:after,
+            .${blockId} .swiper-button-next:after {
+                ${iconFontSize}
+            }
+		`;
+  }
+  const bgNormal = buildGradientOrClassicBackground(
+    attributes2,
+    "navigationArrow",
+    "Normal"
+  );
+  const bgHover = buildGradientOrClassicBackground(
+    attributes2,
+    "navigationArrow",
+    "Hover"
+  );
+  return `
+        ${buildOutsideWrapperPadding(attributes2, wrapperClass)}
+
+        ${wrapperSelector} {
+            z-index: 100 !important;
+        }
+
+        ${navigationArrowPosition && navigationArrowPosition !== "center" ? `
+            ${wrapperSelector} {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-direction: ${navigationArrowDirection};
+                gap: ${gapVal};
+                position: absolute;
+                z-index: 100;
+                ${buildNavigationOffsets(attributes2, "Desktop")}
+            }
+
+            .${blockId} .gslider-navigation-default-icon-wrapper.${navigationArrowPositionType}.${navigationArrowPosition} .swiper-button-prev,
+            .${blockId} .gslider-navigation-default-icon-wrapper.${navigationArrowPositionType}.${navigationArrowPosition} .swiper-button-next,
+            .${blockId} .gslider-navigation-custom-icon-wrapper.${navigationArrowPositionType}.${navigationArrowPosition} .swiper-button-prev,
+            .${blockId} .gslider-navigation-custom-icon-wrapper.${navigationArrowPositionType}.${navigationArrowPosition} .swiper-button-next {
+                position: relative;
+                top: auto;
+                right: auto;
+                bottom: auto;
+                left: auto;
+                margin: 0 !important;
+            }
+        ` : ""}
+
+        .${blockId} .gslider-navigation-custom-icon-wrapper .swiper-button-prev:after,
+        .${blockId} .gslider-navigation-custom-icon-wrapper .swiper-button-next:after {
+            display: none !important;
+        }
+
+        .${blockId} .swiper-button-prev,
+        .${blockId} .swiper-button-next {
+            ${navigationArrowColor ? `color: ${navigationArrowColor};` : ""}
+            ${bgNormal}
+            ${navigationArrowBorder ? `border: ${navigationArrowBorder};` : ""}
+            ${borderWidth ? `border-width: ${borderWidth};` : ""}
+            ${borderRadiusRule}
+            ${navigationArrowBorderColor ? `border-color: ${navigationArrowBorderColor};` : ""}
+            ${navigationArrowBoxShadowCssValue ? `box-shadow: ${navigationArrowBoxShadowCssValue};` : ""}
+            ${arrowWidth}
+            ${arrowHeight}
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            line-height: 1;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            transition: all .3s ease-in-out;
+        }
+        .${blockId} .swiper-button-prev:focus-visible,
+        .${blockId} .swiper-button-next:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: 2px;
+        }
+        .${blockId} .swiper-button-prev.swiper-button-disabled,
+        .${blockId} .swiper-button-next.swiper-button-disabled {
+            cursor: default;
+            opacity: 0.45;
+        }
+        .${blockId} .swiper-button-prev:hover,
+        .${blockId} .swiper-button-next:hover {
+            ${navigationArrowColorHover ? `color: ${navigationArrowColorHover};` : ""}
+            ${bgHover}
+            ${navigationArrowBorderHoverColor ? `border-color: ${navigationArrowBorderHoverColor};` : ""}
+            ${navigationArrowBoxShadowHoverCssValue ? `box-shadow: ${navigationArrowBoxShadowHoverCssValue};` : ""}
+        }
+
+        .${blockId} .gslider-navigation-custom-icon-wrapper .swiper-button-prev svg,
+        .${blockId} .gslider-navigation-custom-icon-wrapper .swiper-button-next svg {
+            ${navigationArrowColor ? `fill: ${navigationArrowColor};` : ""}
+            ${iconWidth}
+            ${iconHeight}
+        }
+
+        .${blockId} .gslider-navigation-custom-icon-wrapper .swiper-button-prev img,
+        .${blockId} .gslider-navigation-custom-icon-wrapper .swiper-button-next img {
+            ${iconWidth}
+            ${iconHeight}
+        }
+
+        .${blockId} .gslider-navigation-custom-icon-wrapper .swiper-button-prev:hover svg,
+        .${blockId} .gslider-navigation-custom-icon-wrapper .swiper-button-next:hover svg {
+            ${navigationArrowColorHover ? `fill: ${navigationArrowColorHover};` : ""}
+        }
+
+        .${blockId} .swiper-button-prev:after,
+        .${blockId} .swiper-button-next:after {
+            ${iconFontSize}
+        }
+	`;
+};
+var buildPaginationPositionRule = (attributes2, device) => {
+  const {
+    paginationType,
+    paginationProgressbarPosition,
+    paginationProgressbarPositionUnits,
+    paginationDotsPosition,
+    paginationDotsPositionUnits
+  } = attributes2;
+  if (paginationType === "progressbar") {
+    return paginationProgressbarPosition[device] ? `top: ${paginationProgressbarPosition[device]}${paginationProgressbarPositionUnits[device]} !important;` : "";
+  }
+  return paginationDotsPosition[device] ? `bottom: ${paginationDotsPosition[device]}${paginationDotsPositionUnits[device]} !important;` : "";
+};
+var buildPaginationStyles = (attributes2, device, wrapperClass = DEFAULT_WRAPPER_CLASS) => {
+  const {
+    blockId,
+    paginationPositionType,
+    paginationOutsideOffset,
+    paginationOutsideOffsetUnits,
+    paginationNormalDotsBgColor,
+    paginationNormalDotsBorder,
+    paginationNormalDotsBorderColor,
+    paginationNormalDotsWidth,
+    paginationNormalDotsWidthUnits,
+    paginationNormalDotsHeight,
+    paginationNormalDotsHeightUnits,
+    paginationActiveDotsBgColor,
+    paginationActiveDotsBorder,
+    paginationActiveDotsBorderColor,
+    paginationActiveDotsWidth,
+    paginationActiveDotsWidthUnits,
+    paginationActiveDotsHeight,
+    paginationActiveDotsHeightUnits,
+    paginationFractionColor,
+    paginationFractionColorHover,
+    paginationProgressbarBGColor,
+    paginationProgressbarBGActiveColor,
+    paginationProgressbarHeight,
+    paginationProgressbarHeightUnits
+  } = attributes2;
+  const isDesktop = device === "Desktop";
+  const dotsMargin = attributes2[`paginationDots${device}MarginCssStyle`];
+  const normalBorderWidth = attributes2[`paginationNormalDots${device}BorderCssStyle`];
+  const normalBorderRadius = attributes2[`paginationNormalDots${device}BorderRadiusCssStyle`];
+  const activeBorderWidth = attributes2[`paginationActiveDots${device}BorderCssStyle`];
+  const activeBorderRadius = attributes2[`paginationActiveDots${device}BorderRadiusCssStyle`];
+  const outsideOffset = paginationOutsideOffset[device] ? `${paginationOutsideOffset[device]}${paginationOutsideOffsetUnits[device]}` : "30px";
+  const outsideBulletsRule = `
+        .${blockId}.${wrapperClass} .swiper-horizontal>.swiper-pagination-bullets,
+        .${blockId}.${wrapperClass} .swiper-pagination-bullets.swiper-pagination-horizontal,
+        .${blockId}.${wrapperClass}.is-direction-vertical .swiper-pagination-bullets.swiper-pagination-vertical,
+        .${blockId}.${wrapperClass} .swiper-pagination-custom,
+        .${blockId}.${wrapperClass} .swiper-pagination-fraction {
+            bottom: -${outsideOffset} !important;
+        }
+	`;
+  const hasPaginationRule = paginationPositionType === "outside" ? DEVICES.filter(
+    (target) => rendersControl(
+      attributes2,
+      attributes2.showPagination,
+      target
+    )
+  ).map(
+    (target) => scopeToDevice(
+      target,
+      `.${blockId}.${wrapperClass}.has-pagination {
+                                margin-bottom: ${paginationOutsideOffset[target] ? `${paginationOutsideOffset[target]}${paginationOutsideOffsetUnits[target]}` : "30px"};
+                            }`
+    )
+  ).join("") : "";
+  if (!isDesktop) {
+    return `
+            .${blockId} .swiper-pagination {
+                ${buildPaginationPositionRule(attributes2, device)}
+                ${dotsMargin ? `margin: ${dotsMargin};` : ""}
+            }
+
+            .${blockId} .swiper-pagination-bullet {
+                ${normalBorderWidth ? `border-width: ${normalBorderWidth};` : ""}
+                ${normalBorderRadius ? `border-radius: ${normalBorderRadius};` : ""}
+                ${paginationNormalDotsWidth[device] ? `width: ${paginationNormalDotsWidth[device]}${paginationNormalDotsWidthUnits[device]};` : ""}
+                ${paginationNormalDotsHeight[device] ? `height: ${paginationNormalDotsHeight[device]}${paginationNormalDotsHeightUnits[device]};` : ""}
+            }
+
+            .${blockId} .swiper-pagination-bullet-active {
+                ${activeBorderWidth ? `border-width: ${activeBorderWidth};` : ""}
+                ${activeBorderRadius ? `border-radius: ${activeBorderRadius};` : ""}
+                ${paginationActiveDotsWidth[device] ? `width: ${paginationActiveDotsWidth[device]}${paginationActiveDotsWidthUnits[device]};` : ""}
+                ${paginationActiveDotsHeight[device] ? `height: ${paginationActiveDotsHeight[device]}${paginationActiveDotsHeightUnits[device]};` : ""}
+            }
+
+            .${blockId} .swiper-pagination-fraction {
+                ${buildTypographyCss(
+      attributes2,
+      "paginationFraction",
+      device
+    )}
+            }
+
+            .${blockId} .swiper-pagination-progressbar {
+                ${paginationProgressbarHeight[device] ? `height: ${paginationProgressbarHeight[device]}${paginationProgressbarHeightUnits[device]};` : ""}
+            }
+
+            ${paginationPositionType === "outside" ? outsideBulletsRule : ""}
+		`;
+  }
+  return `
+        .${blockId} .swiper-pagination {
+            ${buildPaginationPositionRule(attributes2, "Desktop")}
+            ${dotsMargin ? `margin: ${dotsMargin};` : ""}
+        }
+
+        .${blockId} .swiper-pagination-bullet {
+            ${paginationNormalDotsBgColor ? `background-color: ${paginationNormalDotsBgColor};` : ""}
+            ${paginationNormalDotsBorder ? `border: ${paginationNormalDotsBorder};` : ""}
+            ${normalBorderWidth ? `border-width: ${normalBorderWidth};` : ""}
+            ${normalBorderRadius ? `border-radius: ${normalBorderRadius};` : ""}
+            ${paginationNormalDotsBorderColor ? `border-color: ${paginationNormalDotsBorderColor};` : ""}
+            ${paginationNormalDotsWidth.Desktop ? `width: ${paginationNormalDotsWidth.Desktop}${paginationNormalDotsWidthUnits.Desktop};` : ""}
+            ${paginationNormalDotsHeight.Desktop ? `height: ${paginationNormalDotsHeight.Desktop}${paginationNormalDotsHeightUnits.Desktop};` : ""}
+        }
+
+        .${blockId} .swiper-pagination-bullet-active {
+            ${paginationActiveDotsBgColor ? `background-color: ${paginationActiveDotsBgColor};` : ""}
+            ${paginationActiveDotsBorder ? `border: ${paginationActiveDotsBorder};` : ""}
+            ${activeBorderWidth ? `border-width: ${activeBorderWidth};` : ""}
+            ${activeBorderRadius ? `border-radius: ${activeBorderRadius};` : ""}
+            ${paginationActiveDotsBorderColor ? `border-color: ${paginationActiveDotsBorderColor};` : ""}
+            ${paginationActiveDotsWidth.Desktop ? `width: ${paginationActiveDotsWidth.Desktop}${paginationActiveDotsWidthUnits.Desktop};` : ""}
+            ${paginationActiveDotsHeight.Desktop ? `height: ${paginationActiveDotsHeight.Desktop}${paginationActiveDotsHeightUnits.Desktop};` : ""}
+        }
+
+        .${blockId} .swiper-pagination-fraction {
+            ${buildTypographyCss(
+    attributes2,
+    "paginationFraction",
+    "Desktop"
+  )}
+            ${paginationFractionColor ? `color: ${paginationFractionColor};` : ""}
+            transition: all .3s ease-in-out;
+        }
+
+        .${blockId} .swiper-pagination-fraction:hover {
+            ${paginationFractionColorHover ? `color: ${paginationFractionColorHover};` : ""}
+        }
+
+        .${blockId} .swiper-pagination-progressbar {
+            ${paginationProgressbarBGColor ? `background-color: ${paginationProgressbarBGColor};` : ""}
+            ${paginationProgressbarHeight.Desktop ? `height: ${paginationProgressbarHeight.Desktop}${paginationProgressbarHeightUnits.Desktop};` : ""}
+        }
+
+        .${blockId} .swiper-pagination-progressbar .swiper-pagination-progressbar-fill {
+            ${paginationProgressbarBGActiveColor ? `background-color: ${paginationProgressbarBGActiveColor};` : ""}
+        }
+
+        ${paginationPositionType === "outside" ? outsideBulletsRule : ""}
+
+        ${hasPaginationRule}
+	`;
+};
+
+// ../../src/carousel/styling/verticalHeight.js
+var verticalHeightProperty = (attributes2, device) => {
+  const height = parseInt(
+    attributes2.carouselVerticalHeight?.[device],
+    10
+  );
+  return resolveCarouselDirection(attributes2) === "vertical" && height > 0 ? `--gslider-vertical-height: ${height}px;` : "";
+};
+var verticalHeight_default = verticalHeightProperty;
+
+// ../../src/blocks/product-carousel/styling/buildContentPositionStyles.js
+var rule = (selector, declarations) => declarations.trim() ? `${selector} { ${declarations.trim()} }` : "";
+var CONTENT_DIRECTIONS = {
+  below: "column",
+  above: "column-reverse",
+  left: "row-reverse",
+  right: "row",
+  over: "column"
+};
+var showsPlayPause = (attributes2) => (attributes2.carouselMode === "marquee" || Boolean(attributes2.autoplay)) && attributes2.showPlayPause !== false;
+var UNDER_PLAY_PAUSE = ["right", "above"];
+var contentPanelColor = (attributes2) => (attributes2.productCardNormalBackgroundType || "classic") === "classic" && attributes2.productCardNormalClassicColor ? attributes2.productCardNormalClassicColor : "var(--wp--preset--color--base, #ffffff)";
+var buildContentPositionStyles = (attributes2, device, wrapper) => {
+  const positionOf = (each) => CONTENT_DIRECTIONS[attributes2.contentPosition?.[each]] ? attributes2.contentPosition[each] : "below";
+  const actionsOverOn = (each) => attributes2.actionsOverImage?.[each] === true && positionOf(each) === "below" && attributes2.showProductImage?.[each] !== false;
+  if (["Desktop", "Tablet", "Mobile"].every(
+    (each) => positionOf(each) === "below" && !actionsOverOn(each)
+  )) {
+    return "";
+  }
+  const position = positionOf(device);
+  const isSide = position === "left" || position === "right";
+  const isOver = position === "over" && attributes2.showProductImage?.[device] !== false;
+  const actionsOver = actionsOverOn(device);
+  const isGrid = isOver || actionsOver;
+  const card = `${wrapper} .gslider-product-carousel-card`;
+  const image = `${card} > .gslider-product-carousel-image`;
+  const body = `${card} > .gslider-product-carousel-body`;
+  const actions = `${body} > .gslider-product-carousel-actions`;
+  const panel = contentPanelColor(attributes2);
+  const keepClear = (each) => showsPlayPause(attributes2) && UNDER_PLAY_PAUSE.includes(positionOf(each));
+  const fade = (height) => `background: ${panel}; background: linear-gradient(to bottom, color-mix(in srgb, ${panel} 0%, transparent) 0, color-mix(in srgb, ${panel} 92%, transparent) ${height});`;
+  let gridTemplate = "none";
+  if (isOver) {
+    gridTemplate = "1fr / minmax(0, 1fr)";
+  } else if (actionsOver) {
+    gridTemplate = "none / minmax(0, 1fr)";
+  }
+  return [
+    rule(
+      card,
+      [
+        `display: ${isGrid ? "grid" : "flex"};`,
+        `grid-template: ${gridTemplate};`,
+        `flex-direction: ${CONTENT_DIRECTIONS[position]};`,
+        `column-gap: ${isSide ? "16px" : "normal"};`,
+        `overflow: ${isOver ? "hidden" : "visible"};`
+      ].join(" ")
+    ),
+    rule(
+      image,
+      [
+        `grid-area: ${isGrid ? "1 / 1" : "auto"};`,
+        isSide ? "flex: 0 0 40%; width: 40%;" : "flex: 0 1 auto; width: auto;"
+      ].join(" ")
+    ),
+    rule(
+      body,
+      isOver ? [
+        "display: flex;",
+        "grid-area: 1 / 1;",
+        "align-self: end;",
+        "position: relative;",
+        "z-index: 1;",
+        "padding: 40px 16px 16px;",
+        fade("40px")
+      ].join(" ") : `display: ${actionsOver ? "contents" : "flex"}; grid-area: auto; align-self: auto; position: static; z-index: auto; padding: 0; background: none;`
+    ),
+    /* Buttons over the image: they share the image's grid cell at its
+       bottom edge, on a panel in the card colour so they keep the contrast
+       they have on the card, and show on hover and keyboard focus (always
+       on touch screens, by the stylesheet). The body's other parts follow
+       the image as before. */
+    ["Desktop", "Tablet", "Mobile"].some(actionsOverOn) ? [
+      rule(
+        actions,
+        actionsOver ? [
+          "grid-area: 1 / 1;",
+          "align-self: end;",
+          "position: relative;",
+          "z-index: 2;",
+          "display: flex;",
+          "flex-wrap: wrap;",
+          "justify-content: center;",
+          "gap: 8px;",
+          "padding: 28px 12px 12px;",
+          fade("24px"),
+          "opacity: 0;",
+          "transition: opacity 0.2s ease;"
+        ].join(" ") : "grid-area: auto; align-self: auto; position: static; z-index: auto; display: block; flex-wrap: nowrap; justify-content: normal; gap: normal; padding: 12px 0 0; background: none; opacity: 1; transition: none;"
+      ),
+      rule(
+        `${card}:hover > .gslider-product-carousel-body > .gslider-product-carousel-actions, ${card}:focus-within > .gslider-product-carousel-body > .gslider-product-carousel-actions`,
+        "opacity: 1;"
+      )
+    ].join(" ") : "",
+    /* The play/pause button sits in the top inline-end corner: keep the
+       name clear of it where the content starts there. */
+    ["Desktop", "Tablet", "Mobile"].some(keepClear) ? rule(
+      `${card} .gslider-product-carousel-name`,
+      `padding-inline-end: ${keepClear(device) ? "40px" : "0"};`
+    ) : ""
+  ].join(" ");
+};
+
+// ../../src/blocks/product-carousel/styling/buildCardStyles.js
+var TOGGLED_PARTS = [
+  ["showProductImage", ".gslider-product-carousel-image"],
+  ["showProductName", ".gslider-product-carousel-name"],
+  ["showProductPrice", ".gslider-product-carousel-price"],
+  ["showSaleBadge", ".gslider-product-carousel-image .onsale"],
+  ["showAddToCart", ".gslider-product-carousel-actions"],
+  ["showProductRating", ".gslider-product-carousel-rating"],
+  ["showStockLabel", ".gslider-product-carousel-stock .stock"],
+  ["showStockBar", ".gslider-product-carousel-stock-bar"],
+  ["showCategoryLabel", ".gslider-product-carousel-categories"],
+  ["showTagLabel", ".gslider-product-carousel-tags"],
+  ["showProductSku", ".gslider-product-carousel-meta-item.is-sku"],
+  ["showProductBrand", ".gslider-product-carousel-meta-item.is-brand"],
+  ["showProductWeight", ".gslider-product-carousel-meta-item.is-weight"],
+  [
+    "showProductDimensions",
+    ".gslider-product-carousel-meta-item.is-dimensions"
+  ],
+  [
+    "showCustomField",
+    ".gslider-product-carousel-meta-item.is-custom-field"
+  ],
+  ["showShareButton", ".gslider-product-carousel-share"],
+  ["showQuantity", ".gslider-product-carousel-quantity"],
+  ["showVariations", ".gslider-product-carousel-variations"],
+  ["showBuyNow", ".gslider-product-carousel-buy-now"],
+  [
+    "showQuickView",
+    ".gslider-product-carousel-quick-view-button",
+    "inline-block"
+  ],
+  ["showSaleCountdown", ".gslider-product-carousel-countdown"],
+  ["showProductDescription", ".gslider-product-carousel-description"],
+  [
+    "showOutOfStockBadge",
+    ".gslider-product-carousel-image .gslider-product-carousel-out-of-stock"
+  ],
+  ...badgeKeys_default.map(({ name, className }) => [
+    `show${name}`,
+    `.gslider-product-carousel-badge.is-${className}`
+  ])
+];
+var IMAGE_RATIOS = {
+  "1/1": "1 / 1",
+  "4/5": "4 / 5",
+  "3/4": "3 / 4",
+  "4/3": "4 / 3",
+  "16/9": "16 / 9"
+};
+var lineClamp = (type, lines) => type === "lines" && lines ? `-webkit-line-clamp: ${Math.min(
+  10,
+  Math.max(1, parseInt(lines, 10) || 2)
+)};` : "";
+var declare = (property, value) => value !== void 0 && value !== null && value !== "" ? `${property}: ${value};` : "";
+var rule2 = (selector, declarations) => declarations.trim() ? `${selector} { ${declarations.trim()} }` : "";
+var isShown = (attributes2, key, device) => attributes2[key]?.[device] !== false;
+var buildCardStyles = (attributes2, wrapper) => {
+  const card = `${wrapper} .gslider-product-carousel-card`;
+  const border = attributes2.productCardBorder;
+  const nameLink = `${wrapper} .gslider-product-carousel-name-link`;
+  const button = `${wrapper} .gslider-product-carousel-actions .button`;
+  const buttonBorder = attributes2.productButtonBorder;
+  const imageBorder = attributes2.productImageBorder;
+  const ratio = IMAGE_RATIOS[attributes2.productImageRatio];
+  const fit = attributes2.productImageFit === "contain" ? "contain" : "cover";
+  return [
+    rule2(
+      `${wrapper} .gslider-product-carousel-image img`,
+      // A ratio crops (cover) or fits (contain) every image to one shape.
+      ratio ? `aspect-ratio: ${ratio}; object-fit: ${fit};` : ""
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-image::after`,
+      attributes2.imageColorMode === "tint" ? declare("background-color", attributes2.imageTintColor) : ""
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-image-link`,
+      fit === "contain" ? declare(
+        "background-color",
+        attributes2.productImageBackground
+      ) : ""
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-image`,
+      [
+        imageBorder && imageBorder !== "none" ? `border-style: ${imageBorder};` : "",
+        declare("border-color", attributes2.productImageBorderColor)
+      ].join(" ")
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-card:hover .gslider-product-carousel-image`,
+      declare("border-color", attributes2.productImageBorderHoverColor)
+    ),
+    rule2(
+      card,
+      [
+        buildBackgroundStyles(attributes2, "productCard", "Normal"),
+        border && border !== "none" ? `border-style: ${border};` : "",
+        declare("border-color", attributes2.productCardBorderColor),
+        declare(
+          "box-shadow",
+          attributes2.productCardBoxShadowCssValue
+        )
+      ].join(" ")
+    ),
+    rule2(
+      `${card}:hover`,
+      [
+        buildBackgroundStyles(attributes2, "productCard", "Hover"),
+        declare(
+          "border-color",
+          attributes2.productCardBorderHoverColor
+        ),
+        declare(
+          "box-shadow",
+          attributes2.productCardBoxShadowHoverCssValue
+        )
+      ].join(" ")
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-terms, ${wrapper} .gslider-product-carousel-terms a`,
+      declare("color", attributes2.termLabelColor)
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-terms a:hover, ${wrapper} .gslider-product-carousel-terms a:focus-visible`,
+      declare("color", attributes2.termLabelColorHover)
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-description-text`,
+      declare("color", attributes2.productDescriptionColor)
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-read-more`,
+      declare("color", attributes2.readMoreColor)
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-read-more:hover, ${wrapper} .gslider-product-carousel-read-more:focus-visible`,
+      declare("color", attributes2.readMoreColorHover)
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-meta dd`,
+      declare("color", attributes2.productMetaColor)
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-meta dt`,
+      declare("color", attributes2.productMetaLabelColor)
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-countdown`,
+      declare("color", attributes2.saleCountdownColor)
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-countdown.is-boxed .gslider-product-carousel-countdown-part`,
+      declare("background-color", attributes2.saleCountdownBoxColor)
+    ),
+    rule2(nameLink, declare("color", attributes2.productNameColor)),
+    rule2(
+      `${nameLink}:hover, ${nameLink}:focus-visible`,
+      declare("color", attributes2.productNameColorHover)
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-price .price`,
+      declare("color", attributes2.productPriceColor)
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-price del`,
+      declare("color", attributes2.productRegularPriceColor)
+    ),
+    rule2(
+      button,
+      [
+        declare("color", attributes2.productButtonColor),
+        declare(
+          "background-color",
+          attributes2.productButtonBackgroundColor
+        ),
+        buttonBorder && buttonBorder !== "none" ? `border-style: ${buttonBorder};` : "",
+        declare("border-color", attributes2.productButtonBorderColor)
+      ].join(" ")
+    ),
+    rule2(
+      `${button}:hover, ${button}:focus-visible`,
+      [
+        declare("color", attributes2.productButtonColorHover),
+        declare(
+          "background-color",
+          attributes2.productButtonBackgroundColorHover
+        ),
+        declare(
+          "border-color",
+          attributes2.productButtonBorderHoverColor
+        )
+      ].join(" ")
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-stock .stock`,
+      declare("color", attributes2.productStockColor)
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-stock-bar`,
+      declare("background-color", attributes2.stockBarTrackColor)
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-stock-bar-fill`,
+      declare("background-color", attributes2.stockBarColor)
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-rating .star-rating span::before`,
+      declare("color", attributes2.ratingStarColor)
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-image .onsale`,
+      [
+        declare("color", attributes2.saleBadgeColor),
+        declare(
+          "background-color",
+          attributes2.saleBadgeBackgroundColor
+        )
+      ].join(" ")
+    ),
+    ...badgeKeys_default.map(
+      ({ name, className }) => rule2(
+        `${wrapper} .gslider-product-carousel-badge.is-${className}`,
+        [
+          declare(
+            "color",
+            attributes2[`${badgePrefix(name)}Color`]
+          ),
+          declare(
+            "background-color",
+            attributes2[`${badgePrefix(name)}BackgroundColor`]
+          )
+        ].join(" ")
+      )
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-out-of-stock`,
+      [
+        declare("color", attributes2.outOfStockBadgeColor),
+        declare(
+          "background-color",
+          attributes2.outOfStockBadgeBackgroundColor
+        )
+      ].join(" ")
+    )
+  ].filter(Boolean).join(" ");
+};
+var buildCardDeviceStyles = (attributes2, device, wrapper) => [
+  buildContentPositionStyles(attributes2, device, wrapper),
+  ...TOGGLED_PARTS.filter(
+    ([key]) => ["Desktop", "Tablet", "Mobile"].some(
+      (each) => !isShown(attributes2, key, each)
+    )
+  ).map(
+    ([key, selector, display = "block"]) => rule2(
+      `${wrapper} ${selector}`,
+      `display: ${isShown(attributes2, key, device) ? display : "none"};`
+    )
+  ),
+  rule2(
+    `${wrapper} .gslider-product-carousel-card`,
+    [
+      declare(
+        "text-align",
+        attributes2.productTextAlign?.[device]
+      ),
+      declare(
+        "padding",
+        attributes2[`productCardPadding${device}CssStyle`]
+      ),
+      declare(
+        "border-width",
+        attributes2[`productCardBorder${device}CssStyle`]
+      ),
+      declare(
+        "border-radius",
+        attributes2[`productCardBorderRadius${device}CssStyle`]
+      )
+    ].join(" ")
+  ),
+  rule2(
+    `${wrapper} .gslider-product-carousel-image`,
+    [
+      declare(
+        "border-width",
+        attributes2[`productImageBorder${device}CssStyle`]
+      ),
+      attributes2[`productImageBorderRadius${device}CssStyle`] ? `border-radius: ${attributes2[`productImageBorderRadius${device}CssStyle`]}; overflow: hidden;` : ""
+    ].join(" ")
+  ),
+  rule2(
+    `${wrapper} .gslider-product-carousel-image img`,
+    attributes2.productImageHeight?.[device] ? `height: ${parseFloat(
+      attributes2.productImageHeight[device]
+    )}px; object-fit: ${attributes2.productImageFit === "contain" ? "contain" : "cover"};` : ""
+  ),
+  rule2(
+    `${wrapper} .gslider-product-carousel-name`,
+    buildTypographyCss(attributes2, "productName", device)
+  ),
+  rule2(
+    `${wrapper} .gslider-product-carousel-terms`,
+    buildTypographyCss(attributes2, "termLabel", device)
+  ),
+  rule2(
+    `${wrapper} .gslider-product-carousel-countdown`,
+    buildTypographyCss(attributes2, "saleCountdown", device)
+  ),
+  rule2(
+    `${wrapper} .gslider-product-carousel-meta`,
+    buildTypographyCss(attributes2, "productMeta", device)
+  ),
+  rule2(
+    `${wrapper} .gslider-product-carousel-name.is-clamped`,
+    lineClamp(
+      attributes2.productNameLimitType,
+      attributes2.productNameLimit?.[device]
+    )
+  ),
+  rule2(
+    `${wrapper} .gslider-product-carousel-description-text`,
+    [
+      buildTypographyCss(attributes2, "productDescription", device),
+      lineClamp(
+        attributes2.productDescriptionLimitType,
+        attributes2.productDescriptionLimit?.[device]
+      )
+    ].join(" ")
+  ),
+  rule2(
+    `${wrapper} .gslider-product-carousel-read-more`,
+    buildTypographyCss(attributes2, "readMore", device)
+  ),
+  rule2(
+    `${wrapper} .gslider-product-carousel-price .price`,
+    buildTypographyCss(attributes2, "productPrice", device)
+  ),
+  rule2(
+    `${wrapper} .gslider-product-carousel-image .onsale`,
+    [
+      declare(
+        "border-radius",
+        attributes2[`saleBadgeBorderRadius${device}CssStyle`]
+      ),
+      buildTypographyCss(attributes2, "saleBadge", device)
+    ].join(" ")
+  ),
+  rule2(
+    `${wrapper} .gslider-product-carousel-out-of-stock`,
+    buildTypographyCss(attributes2, "outOfStockBadge", device)
+  ),
+  rule2(
+    `${wrapper} .gslider-product-carousel-rating .star-rating`,
+    attributes2.ratingStarSize?.[device] ? `font-size: ${attributes2.ratingStarSize[device]}px;` : ""
+  ),
+  rule2(
+    `${wrapper} .gslider-product-carousel-stock .stock`,
+    buildTypographyCss(attributes2, "productStock", device)
+  ),
+  rule2(
+    `${wrapper} .gslider-product-carousel-stock-bar`,
+    attributes2.stockBarHeight?.[device] ? `height: ${attributes2.stockBarHeight[device]}px;` : ""
+  ),
+  rule2(
+    `${wrapper} .gslider-product-carousel-actions .button`,
+    [
+      buildTypographyCss(attributes2, "productButton", device),
+      declare(
+        "padding",
+        attributes2[`productButtonPadding${device}CssStyle`]
+      ),
+      declare(
+        "border-width",
+        attributes2[`productButtonBorder${device}CssStyle`]
+      ),
+      declare(
+        "border-radius",
+        attributes2[`productButtonBorderRadius${device}CssStyle`]
+      )
+    ].join(" ")
+  )
+].filter(Boolean).join(" ");
+
+// ../../src/blocks/product-carousel/styling/buildStartStyles.js
+var MIN_CARD_WIDTH = 200;
+var PEEK = 0.25;
+var DEFAULT_COLUMNS2 = { Desktop: 3, Tablet: 2, Mobile: 1 };
+var DEFAULT_GAP = 10;
+var startColumns = (attributes2, device) => {
+  const raw = parseFloat(attributes2.carouselPerColumn?.[device]);
+  let columns = Number.isFinite(raw) ? Math.max(1, raw) : DEFAULT_COLUMNS2[device];
+  if (attributes2.peekNextProduct?.[device]) {
+    columns += PEEK;
+  }
+  return Math.round(columns * 100) / 100;
+};
+var startGap = (attributes2, device) => {
+  const raw = parseInt(attributes2.carouselPerColumnGap?.[device], 10);
+  return Number.isFinite(raw) ? raw : DEFAULT_GAP;
+};
+var startPagination = (attributes2, device) => {
+  const mode = attributes2.carouselMode || "carousel";
+  if (mode === "marquee" || mode === "mobile-only" && device === "Desktop" || attributes2.paginationType === "progressbar") {
+    return 0;
+  }
+  const shown = attributes2.showPagination?.[device];
+  return shown === void 0 || shown ? 1 : 0;
+};
+var buildStartStyles = (attributes2, device, wrapper) => `
+        ${wrapper} {
+            --gslider-start-pagination: ${startPagination(
+  attributes2,
+  device
+)};
+        }
+        ${wrapper} > .swiper {
+            --gslider-start-columns: ${startColumns(attributes2, device)};
+            --gslider-start-gap: ${startGap(attributes2, device)}px;
+            --gslider-start-min-card: ${device === "Mobile" ? 0 : MIN_CARD_WIDTH}px;
+        }
+	`;
+var buildStartStyles_default = buildStartStyles;
+
+// ../../src/carousel/styling/buildCardHoverStyles.js
+var CARD_HOVER_ANIMATIONS = [
+  "lift",
+  "zoom",
+  "lift-zoom",
+  "pop",
+  "shadow-depth",
+  "border-glow"
+];
+var SHADOW = "box-shadow: 0 20px 40px rgba(0,0,0,0.12), 0 8px 16px rgba(0,0,0,0.08);";
+var activeDeclarations = (animation, duration) => {
+  switch (animation) {
+    case "lift":
+      return `transform: translateY(var(--card-hover-lift)); ${SHADOW}`;
+    case "zoom":
+      return "transform: scale(var(--card-hover-scale));";
+    case "lift-zoom":
+      return `transform: translateY(var(--card-hover-lift)) scale(var(--card-hover-scale)); ${SHADOW}`;
+    case "pop":
+      return `animation: gsliderPop ${duration}ms ease-in-out;`;
+    case "shadow-depth":
+      return "transform: translateY(var(--card-hover-lift)); box-shadow: 0 20px 25px -5px var(--card-hover-shadow-color), 0 10px 10px -5px var(--card-hover-shadow-color);";
+    case "border-glow":
+      return "border-color: var(--card-hover-glow-color); box-shadow: 0 0 var(--card-hover-glow-size) var(--card-hover-glow-color);";
+  }
+  return "";
+};
+var buildCardHoverStyles = (attributes2, card) => {
+  const animation = attributes2.cardHoverAnimation;
+  if (!CARD_HOVER_ANIMATIONS.includes(animation)) {
+    return "";
+  }
+  const duration = parseInt(attributes2.cardHoverAnimationDuration?.Desktop, 10) || 300;
+  const active = activeDeclarations(animation, duration);
+  return `
+		${card} {
+			--card-hover-lift: -${parseFloat(attributes2.cardHoverLift?.Desktop ?? 8) || 0}px;
+			--card-hover-scale: ${parseFloat(attributes2.cardHoverScale?.Desktop ?? 1.03) || 1};
+			--card-hover-pop-scale: ${parseFloat(attributes2.cardHoverPopScale?.Desktop ?? 1.06) || 1};
+			--card-hover-shadow-color: ${attributes2.cardHoverShadowColor || "rgba(0, 0, 0, 0.25)"};
+			--card-hover-glow-color: ${attributes2.cardHoverGlowColor || "rgba(0, 122, 255, 0.5)"};
+			--card-hover-glow-size: ${parseFloat(attributes2.cardHoverGlowSize?.Desktop ?? 15) || 0}px;
+		}
+		@media (prefers-reduced-motion: no-preference) {
+			${card} {
+				transition: transform ${duration}ms ease-out, box-shadow ${duration}ms ease-out, border-color ${duration}ms ease-out;
+			}
+			${card}:focus-within { ${active} }
+		}
+		@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+			${card}:hover { ${active} }
+		}
+	`;
+};
+var buildCardHoverStyles_default = buildCardHoverStyles;
+
+// ../../src/blocks/product-carousel/styling.js
+var DEFAULT_GAP2 = { Desktop: 20, Tablet: 20, Mobile: 0 };
+var WRAPPER_CLASS = "gslider-product-carousel-wrapper";
+var DEVICES2 = {
+  Tablet: "1024px",
+  Mobile: "767px"
+};
+var declare2 = (property, value) => value !== void 0 && value !== null && value !== "" ? `${property}: ${value};` : "";
+var deviceRules = (attributes2, device, wrapper) => `
+        ${wrapper} {
+            ${verticalHeight_default(attributes2, device)}
+            ${device === "Desktop" ? "" : buildBackgroundStyles(attributes2, "global", "Normal", {
+  device,
+  withImage: true
+})}
+            ${declare2(
+  "margin",
+  attributes2[`globalMargin${device}CssStyle`]
+)}
+            ${declare2(
+  "padding",
+  attributes2[`globalPadding${device}CssStyle`]
+)}
+            ${declare2(
+  "border-width",
+  attributes2[`globalBorder${device}CssStyle`]
+)}
+            ${declare2(
+  "border-radius",
+  attributes2[`globalBorderRadius${device}CssStyle`]
+)}
+            ${declare2("z-index", attributes2.globalZIndex?.[device])}
+            --gslider-hover-room-x: ${Math.min(
+  8,
+  Math.max(
+    0,
+    parseFloat(
+      attributes2.carouselPerColumnGap?.[device] ?? DEFAULT_GAP2[device]
+    ) / 2 || 0
+  )
+)}px;
+        }
+	`;
+var generateProductCarouselStyle = (attributes2) => {
+  const {
+    blockId,
+    globalBorder,
+    globalBorderColor,
+    globalBorderHoverColor,
+    globalBoxShadowCssValue,
+    globalBoxShadowHoverCssValue
+  } = attributes2;
+  const wrapper = `.${blockId}.${WRAPPER_CLASS}`;
+  const css = `
+        ${wrapper} {
+            --gslider-desktop-grid-columns: ${attributes2.desktopGridColumns ?? 3};
+            --gslider-desktop-grid-gap: ${attributes2.desktopGridGap ?? 24}px;
+            ${buildBackgroundStyles(attributes2, "global", "Normal", {
+    device: "Desktop",
+    withImage: true
+  })}
+            ${globalBorder && globalBorder !== "none" ? `border-style: ${globalBorder};` : ""}
+            ${declare2("border-color", globalBorderColor)}
+            ${declare2("box-shadow", globalBoxShadowCssValue)}
+        }
+        ${wrapper}:hover {
+            ${buildBackgroundStyles(attributes2, "global", "Hover", {
+    device: "Desktop",
+    withImage: true
+  })}
+            ${declare2("border-color", globalBorderHoverColor)}
+            ${declare2("box-shadow", globalBoxShadowHoverCssValue)}
+        }
+        ${buildCardStyles(attributes2, wrapper)}
+        ${buildCardHoverStyles_default(
+    attributes2,
+    `${wrapper} .gslider-product-carousel-card`
+  )}
+        ${deviceRules(attributes2, "Desktop", wrapper)}
+        ${buildStartStyles_default(attributes2, "Desktop", wrapper)}
+        ${buildCardDeviceStyles(attributes2, "Desktop", wrapper)}
+        ${buildNavigationStyles(attributes2, "Desktop", WRAPPER_CLASS)}
+        ${buildPaginationStyles(attributes2, "Desktop", WRAPPER_CLASS)}
+        ${Object.entries(DEVICES2).map(
+    ([device, maxWidth]) => `@media only screen and (max-width: ${maxWidth}) { ${deviceRules(
+      attributes2,
+      device,
+      wrapper
+    )} ${buildStartStyles_default(
+      attributes2,
+      device,
+      wrapper
+    )} ${buildCardDeviceStyles(
+      attributes2,
+      device,
+      wrapper
+    )} ${buildNavigationStyles(
+      attributes2,
+      device,
+      WRAPPER_CLASS
+    )} ${buildPaginationStyles(
+      attributes2,
+      device,
+      WRAPPER_CLASS
+    )} }`
+  ).join("")}
+	`;
+  return css.replace(/\s+/g, " ").trim();
+};
+var styling_default = generateProductCarouselStyle;
+
+// ../../src/blocks/product-carousel/deprecated.js
+var deprecated = [];
+var deprecated_default = deprecated;
+
+// ../../src/blocks/product-carousel/presets/presetClassicCard.js
+var import_i18n = require("@wordpress/i18n");
+var import_jsx_runtime = require("react/jsx-runtime");
+var allDevices = (value) => ({
+  Desktop: value,
+  Tablet: value,
+  Mobile: value
+});
+var box = (value) => ({
+  top: value,
+  right: value,
+  bottom: value,
+  left: value
+});
+var emptyBox = box("");
+var classicCardStyles = {
+  presetStyle: "classic-card",
+  /* Carousel */
+  carouselMode: "carousel",
+  carouselEffect: "slide",
+  carouselDirection: "horizontal",
+  carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+  carouselPerColumnGap: { Desktop: 24, Tablet: 20, Mobile: 16 },
+  centeredSlides: false,
+  peekNextProduct: allDevices(false),
+  showThumbsNav: false,
+  showNavigation: { Desktop: true, Tablet: true, Mobile: false },
+  showPagination: allDevices(true),
+  desktopGridColumns: 3,
+  desktopGridGap: 24,
+  marqueeSpeed: 6e3,
+  /* Card parts per device. The shop's own texts and behaviour choices
+     (button text, badge texts, review count, dimmed sold-out images) are
+     not part of a preset; what the sale badge shows (text or discount) is,
+     so the Deal Countdown preset can show the discount. */
+  showProductImage: allDevices(true),
+  showProductName: allDevices(true),
+  showProductPrice: allDevices(true),
+  showSaleBadge: allDevices(true),
+  showAddToCart: allDevices(true),
+  showProductRating: allDevices(true),
+  showStockLabel: allDevices(false),
+  showStockBar: allDevices(false),
+  showOutOfStockBadge: allDevices(false),
+  showProductDescription: allDevices(false),
+  showSaleCountdown: allDevices(false),
+  showQuickView: allDevices(false),
+  /* Card */
+  equalHeight: true,
+  productTextAlign: allDevices(""),
+  contentPosition: allDevices("below"),
+  actionsOverImage: allDevices(false),
+  cardElementOrder: [...DEFAULT_PRODUCT_ELEMENT_ORDER],
+  imageHoverEffect: "none",
+  productCardNormalBackgroundType: "classic",
+  productCardNormalClassicColor: "#ffffff",
+  productCardHoverBackgroundType: "classic",
+  productCardHoverClassicColor: "",
+  productCardPaddingDesktop: box("16"),
+  productCardPaddingTablet: emptyBox,
+  productCardPaddingMobile: box("12"),
+  productCardBorder: "solid",
+  productCardBorderColor: "#e2e8f0",
+  productCardBorderHoverColor: "#cbd5e1",
+  productCardBorderDesktop: box("1"),
+  productCardBorderTablet: emptyBox,
+  productCardBorderMobile: emptyBox,
+  productCardBorderRadiusDesktop: box("12"),
+  productCardBorderRadiusTablet: emptyBox,
+  productCardBorderRadiusMobile: emptyBox,
+  productCardBoxShadowCssValue: "",
+  productCardBoxShadowHoverCssValue: "0 8px 24px rgba(15, 23, 42, 0.08)",
+  /* Name: #111c2d on white is 17:1, the hover #0a4b78 is 8.6:1. */
+  productNameFontSize: allDevices("16"),
+  productNameFontWeight: "600",
+  productNameTextTransform: "",
+  productNameLineHeight: allDevices(""),
+  productNameColor: "#111c2d",
+  productNameColorHover: "#0a4b78",
+  /* Price: the crossed-out price #50575e is 7.4:1. */
+  productPriceFontSize: allDevices("15"),
+  productPriceFontWeight: "600",
+  productPriceTextTransform: "",
+  productPriceLineHeight: allDevices(""),
+  productPriceColor: "#111c2d",
+  productRegularPriceColor: "#50575e",
+  /* Short description (shown when the shop or a preset turns it on). */
+  productDescriptionFontSize: allDevices(""),
+  productDescriptionLineHeight: allDevices(""),
+  productDescriptionColor: "#50575e",
+  /* Category and tag labels, "Read more" and product details (shown when
+     the shop turns them on): #50575e is 7.4:1, #0a4b78 8.6:1 on white. */
+  termLabelColor: "#50575e",
+  termLabelColorHover: "#0a4b78",
+  readMoreColor: "#0a4b78",
+  readMoreColorHover: "#0a4b78",
+  productMetaColor: "#111c2d",
+  productMetaLabelColor: "#50575e",
+  /* Add to cart: white on #111c2d is 17:1, on the hover #0a4b78 8.6:1. */
+  productButtonFontSize: allDevices("14"),
+  productButtonFontWeight: "600",
+  productButtonTextTransform: "",
+  productButtonLineHeight: allDevices(""),
+  productButtonColor: "#ffffff",
+  productButtonColorHover: "#ffffff",
+  productButtonBackgroundColor: "#111c2d",
+  productButtonBackgroundColorHover: "#0a4b78",
+  productButtonPaddingDesktop: {
+    top: "10",
+    right: "16",
+    bottom: "10",
+    left: "16"
+  },
+  productButtonPaddingTablet: emptyBox,
+  productButtonPaddingMobile: emptyBox,
+  productButtonBorder: "none",
+  productButtonBorderColor: "",
+  productButtonBorderHoverColor: "",
+  productButtonBorderDesktop: emptyBox,
+  productButtonBorderTablet: emptyBox,
+  productButtonBorderMobile: emptyBox,
+  productButtonBorderRadiusDesktop: box("8"),
+  productButtonBorderRadiusTablet: emptyBox,
+  productButtonBorderRadiusMobile: emptyBox,
+  /* Rating: the amber stars #b45309 are 5:1 on white. */
+  ratingStarColor: "#b45309",
+  ratingStarSize: allDevices(""),
+  /* Sale badge on the image: white on #b32d2e is 6.1:1. */
+  saleBadgeColor: "#ffffff",
+  saleBadgeBackgroundColor: "#b32d2e",
+  saleBadgeBorderRadiusDesktop: box("4"),
+  saleBadgeBorderRadiusTablet: emptyBox,
+  saleBadgeBorderRadiusMobile: emptyBox,
+  saleBadgePosition: "",
+  saleBadgeShape: "",
+  saleBadgeFontSize: allDevices(""),
+  saleBadgeFontWeight: "",
+  saleBadgeTextTransform: "",
+  saleBadgeLineHeight: allDevices(""),
+  saleBadgeContent: "text",
+  /* Sale countdown (shown when the shop or a preset turns it on): #b32d2e
+     is 6.3:1 on white and 5.7:1 on its #fdf2f2 boxes. */
+  saleCountdownStyle: "inline",
+  saleCountdownFontSize: allDevices(""),
+  saleCountdownFontWeight: "",
+  saleCountdownTextTransform: "",
+  saleCountdownLineHeight: allDevices(""),
+  saleCountdownColor: "#b32d2e",
+  saleCountdownBoxColor: "#fdf2f2",
+  /* Stock label and bar (shown when the shop turns them on). */
+  productStockFontSize: allDevices(""),
+  productStockFontWeight: "",
+  productStockTextTransform: "",
+  productStockLineHeight: allDevices(""),
+  productStockColor: "#50575e",
+  stockBarColor: "#b32d2e",
+  stockBarTrackColor: "#dcdcde",
+  stockBarHeight: allDevices(""),
+  /* Out-of-stock badge: white on #1e1e1e is 16:1. */
+  outOfStockBadgePosition: "top-left",
+  outOfStockBadgeFontSize: allDevices(""),
+  outOfStockBadgeFontWeight: "",
+  outOfStockBadgeTextTransform: "",
+  outOfStockBadgeLineHeight: allDevices(""),
+  outOfStockBadgeColor: "#ffffff",
+  outOfStockBadgeBackgroundColor: "#1e1e1e"
+};
+var ClassicCardPreview = () => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+  "svg",
+  {
+    viewBox: "0 0 120 90",
+    width: "120",
+    height: "90",
+    fill: "none",
+    "aria-hidden": "true",
+    children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+        "rect",
+        {
+          x: "30",
+          y: "3",
+          width: "60",
+          height: "84",
+          rx: "5",
+          fill: "#ffffff",
+          stroke: "#cbd5e1",
+          strokeWidth: "1.5"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "35", y: "8", width: "50", height: "38", rx: "3", fill: "#e2e8f0" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "38", y: "11", width: "14", height: "6", rx: "1.5", fill: "#b32d2e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "35", y: "51", width: "40", height: "5", rx: "2.5", fill: "#111c2d" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "35", y: "59", width: "22", height: "4", rx: "2", fill: "#50575e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "35", y: "66", width: "24", height: "3", rx: "1.5", fill: "#b45309" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "35", y: "73", width: "50", height: "9", rx: "3", fill: "#111c2d" })
+    ]
+  }
+);
+var presetClassicCard = {
+  value: "classic-card",
+  label: (0, import_i18n.__)("Classic Card", "gslider-blocks"),
+  description: (0, import_i18n.__)(
+    "A white card with a soft border: the image with the sale badge on it, then the name, the price, the stars and the add to cart button.",
+    "gslider-blocks"
+  ),
+  isDefault: true,
+  preview: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClassicCardPreview, {}),
+  styles: classicCardStyles,
+  attributes: Object.entries(classicCardStyles).map(
+    ([label, value]) => ({ label, value })
+  )
+};
+var presetClassicCard_default = presetClassicCard;
+
+// ../../src/blocks/product-carousel/presets/presetMinimal.js
+var import_i18n2 = require("@wordpress/i18n");
+var import_jsx_runtime2 = require("react/jsx-runtime");
+var allDevices2 = (value) => ({
+  Desktop: value,
+  Tablet: value,
+  Mobile: value
+});
+var box2 = (value) => ({
+  top: value,
+  right: value,
+  bottom: value,
+  left: value
+});
+var emptyBox2 = box2("");
+var minimalStyles = {
+  presetStyle: "minimal",
+  /* Carousel: more, smaller products per row. */
+  carouselMode: "carousel",
+  carouselEffect: "slide",
+  carouselDirection: "horizontal",
+  carouselPerColumn: { Desktop: 4, Tablet: 3, Mobile: 2 },
+  carouselPerColumnGap: { Desktop: 24, Tablet: 20, Mobile: 12 },
+  centeredSlides: false,
+  peekNextProduct: allDevices2(false),
+  showThumbsNav: false,
+  showNavigation: { Desktop: true, Tablet: true, Mobile: false },
+  showPagination: allDevices2(true),
+  desktopGridColumns: 3,
+  desktopGridGap: 24,
+  marqueeSpeed: 6e3,
+  /* Card parts: image, name and price only. */
+  showProductImage: allDevices2(true),
+  showProductName: allDevices2(true),
+  showProductPrice: allDevices2(true),
+  showSaleBadge: allDevices2(false),
+  showAddToCart: allDevices2(false),
+  showProductRating: allDevices2(false),
+  showStockLabel: allDevices2(false),
+  showStockBar: allDevices2(false),
+  showOutOfStockBadge: allDevices2(false),
+  showProductDescription: allDevices2(false),
+  showSaleCountdown: allDevices2(false),
+  showQuickView: allDevices2(false),
+  /* Card: no surface, border, padding or shadow. */
+  equalHeight: true,
+  productTextAlign: allDevices2(""),
+  contentPosition: allDevices2("below"),
+  actionsOverImage: allDevices2(false),
+  cardElementOrder: [...DEFAULT_PRODUCT_ELEMENT_ORDER],
+  imageHoverEffect: "none",
+  productCardNormalBackgroundType: "classic",
+  productCardNormalClassicColor: "",
+  productCardHoverBackgroundType: "classic",
+  productCardHoverClassicColor: "",
+  productCardPaddingDesktop: emptyBox2,
+  productCardPaddingTablet: emptyBox2,
+  productCardPaddingMobile: emptyBox2,
+  productCardBorder: "none",
+  productCardBorderColor: "",
+  productCardBorderHoverColor: "",
+  productCardBorderDesktop: emptyBox2,
+  productCardBorderTablet: emptyBox2,
+  productCardBorderMobile: emptyBox2,
+  productCardBorderRadiusDesktop: emptyBox2,
+  productCardBorderRadiusTablet: emptyBox2,
+  productCardBorderRadiusMobile: emptyBox2,
+  productCardBoxShadowCssValue: "",
+  productCardBoxShadowHoverCssValue: "",
+  /* Name: the link, in the theme's text and link colours. */
+  productNameFontSize: { Desktop: "15", Tablet: "15", Mobile: "14" },
+  productNameFontWeight: "500",
+  productNameTextTransform: "",
+  productNameLineHeight: allDevices2(""),
+  productNameColor: "",
+  productNameColorHover: "",
+  /* Price, in the theme's text colour. */
+  productPriceFontSize: { Desktop: "14", Tablet: "14", Mobile: "13" },
+  productPriceFontWeight: "400",
+  productPriceTextTransform: "",
+  productPriceLineHeight: allDevices2(""),
+  productPriceColor: "",
+  productRegularPriceColor: "",
+  /* Short description (shown when the shop or a preset turns it on). */
+  productDescriptionFontSize: allDevices2(""),
+  productDescriptionLineHeight: allDevices2(""),
+  productDescriptionColor: "",
+  termLabelColor: "",
+  termLabelColorHover: "",
+  readMoreColor: "",
+  readMoreColorHover: "",
+  productMetaColor: "",
+  productMetaLabelColor: "",
+  /* Add to cart: hidden; WooCommerce's button look if it is turned on. */
+  productButtonFontSize: allDevices2(""),
+  productButtonFontWeight: "",
+  productButtonTextTransform: "",
+  productButtonLineHeight: allDevices2(""),
+  productButtonColor: "",
+  productButtonColorHover: "",
+  productButtonBackgroundColor: "",
+  productButtonBackgroundColorHover: "",
+  productButtonPaddingDesktop: emptyBox2,
+  productButtonPaddingTablet: emptyBox2,
+  productButtonPaddingMobile: emptyBox2,
+  productButtonBorder: "none",
+  productButtonBorderColor: "",
+  productButtonBorderHoverColor: "",
+  productButtonBorderDesktop: emptyBox2,
+  productButtonBorderTablet: emptyBox2,
+  productButtonBorderMobile: emptyBox2,
+  productButtonBorderRadiusDesktop: emptyBox2,
+  productButtonBorderRadiusTablet: emptyBox2,
+  productButtonBorderRadiusMobile: emptyBox2,
+  /* Rating: hidden; WooCommerce's star colour if it is turned on. */
+  ratingStarColor: "",
+  ratingStarSize: allDevices2(""),
+  /* Sale badge: hidden; the default colours (6.1:1) if it is turned on. */
+  saleBadgeColor: "#ffffff",
+  saleBadgeBackgroundColor: "#b32d2e",
+  saleBadgeBorderRadiusDesktop: box2("4"),
+  saleBadgeBorderRadiusTablet: emptyBox2,
+  saleBadgeBorderRadiusMobile: emptyBox2,
+  saleBadgePosition: "",
+  saleBadgeShape: "",
+  saleBadgeFontSize: allDevices2(""),
+  saleBadgeFontWeight: "",
+  saleBadgeTextTransform: "",
+  saleBadgeLineHeight: allDevices2(""),
+  saleBadgeContent: "text",
+  saleCountdownStyle: "inline",
+  saleCountdownFontSize: allDevices2(""),
+  saleCountdownFontWeight: "",
+  saleCountdownTextTransform: "",
+  saleCountdownLineHeight: allDevices2(""),
+  saleCountdownColor: "",
+  saleCountdownBoxColor: "",
+  /* Stock label and bar (shown when the shop turns them on). */
+  productStockFontSize: allDevices2(""),
+  productStockFontWeight: "",
+  productStockTextTransform: "",
+  productStockLineHeight: allDevices2(""),
+  productStockColor: "",
+  stockBarColor: "#b32d2e",
+  stockBarTrackColor: "#dcdcde",
+  stockBarHeight: allDevices2(""),
+  /* Out-of-stock badge: hidden; white on #1e1e1e (16:1) if it is turned on. */
+  outOfStockBadgePosition: "top-left",
+  outOfStockBadgeFontSize: allDevices2(""),
+  outOfStockBadgeFontWeight: "",
+  outOfStockBadgeTextTransform: "",
+  outOfStockBadgeLineHeight: allDevices2(""),
+  outOfStockBadgeColor: "#ffffff",
+  outOfStockBadgeBackgroundColor: "#1e1e1e"
+};
+var MinimalPreview = () => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+  "svg",
+  {
+    viewBox: "0 0 120 90",
+    width: "120",
+    height: "90",
+    fill: "none",
+    "aria-hidden": "true",
+    children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "6", y: "14", width: "32", height: "40", rx: "2", fill: "#e2e8f0" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "6", y: "60", width: "26", height: "4", rx: "2", fill: "#1e1e1e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "6", y: "68", width: "14", height: "3", rx: "1.5", fill: "#757575" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "44", y: "14", width: "32", height: "40", rx: "2", fill: "#e2e8f0" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "44", y: "60", width: "22", height: "4", rx: "2", fill: "#1e1e1e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "44", y: "68", width: "14", height: "3", rx: "1.5", fill: "#757575" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "82", y: "14", width: "32", height: "40", rx: "2", fill: "#e2e8f0" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "82", y: "60", width: "28", height: "4", rx: "2", fill: "#1e1e1e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "82", y: "68", width: "14", height: "3", rx: "1.5", fill: "#757575" })
+    ]
+  }
+);
+var presetMinimal = {
+  value: "minimal",
+  label: (0, import_i18n2.__)("Minimal", "gslider-blocks"),
+  description: (0, import_i18n2.__)(
+    "Only the image, the name and the price, on the page itself: no card, badge, stars or button. The name links to the product.",
+    "gslider-blocks"
+  ),
+  preview: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(MinimalPreview, {}),
+  styles: minimalStyles,
+  attributes: Object.entries(minimalStyles).map(([label, value]) => ({
+    label,
+    value
+  }))
+};
+var presetMinimal_default = presetMinimal;
+
+// ../../src/blocks/product-carousel/presets/presetResponsiveGrid.js
+var import_i18n3 = require("@wordpress/i18n");
+var import_jsx_runtime3 = require("react/jsx-runtime");
+var responsiveGridStyles = {
+  ...classicCardStyles,
+  presetStyle: "responsive-grid",
+  carouselMode: "mobile-only",
+  desktopGridColumns: 4,
+  desktopGridGap: 24,
+  carouselPerColumn: { Desktop: 4, Tablet: 2, Mobile: 1 },
+  carouselPerColumnGap: { Desktop: 24, Tablet: 20, Mobile: 16 },
+  peekNextProduct: { Desktop: false, Tablet: false, Mobile: true },
+  showNavigation: { Desktop: false, Tablet: false, Mobile: false },
+  showPagination: { Desktop: true, Tablet: true, Mobile: true }
+};
+var ResponsiveGridPreview = () => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+  "svg",
+  {
+    viewBox: "0 0 120 90",
+    width: "120",
+    height: "90",
+    fill: "none",
+    "aria-hidden": "true",
+    children: [
+      [6, 34, 62, 90].map((x) => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("g", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+          "rect",
+          {
+            x,
+            y: "6",
+            width: "24",
+            height: "40",
+            rx: "3",
+            fill: "#ffffff",
+            stroke: "#cbd5e1"
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+          "rect",
+          {
+            x: x + 3,
+            y: "9",
+            width: "18",
+            height: "18",
+            rx: "2",
+            fill: "#e2e8f0"
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+          "rect",
+          {
+            x: x + 3,
+            y: "31",
+            width: "14",
+            height: "3",
+            rx: "1.5",
+            fill: "#111c2d"
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+          "rect",
+          {
+            x: x + 3,
+            y: "38",
+            width: "18",
+            height: "4",
+            rx: "2",
+            fill: "#111c2d"
+          }
+        )
+      ] }, x)),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+        "rect",
+        {
+          x: "36",
+          y: "52",
+          width: "40",
+          height: "30",
+          rx: "3",
+          fill: "#ffffff",
+          stroke: "#cbd5e1"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+        "rect",
+        {
+          x: "80",
+          y: "52",
+          width: "10",
+          height: "30",
+          rx: "3",
+          fill: "#ffffff",
+          stroke: "#cbd5e1"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("circle", { cx: "52", cy: "86", r: "1.5", fill: "#111c2d" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("circle", { cx: "57", cy: "86", r: "1.5", fill: "#94a3b8" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("circle", { cx: "62", cy: "86", r: "1.5", fill: "#94a3b8" })
+    ]
+  }
+);
+var presetResponsiveGrid = {
+  value: "responsive-grid",
+  label: (0, import_i18n3.__)("Responsive Grid", "gslider-blocks"),
+  description: (0, import_i18n3.__)(
+    "Classic cards in a grid on desktops that becomes a swipeable carousel with bullets on tablets and phones.",
+    "gslider-blocks"
+  ),
+  preview: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(ResponsiveGridPreview, {}),
+  styles: responsiveGridStyles,
+  attributes: Object.entries(responsiveGridStyles).map(
+    ([label, value]) => ({ label, value })
+  )
+};
+var presetResponsiveGrid_default = presetResponsiveGrid;
+
+// ../../src/blocks/product-carousel/presets/presetCenterSpotlight.js
+var import_i18n4 = require("@wordpress/i18n");
+var import_jsx_runtime4 = require("react/jsx-runtime");
+var centerSpotlightStyles = {
+  ...classicCardStyles,
+  presetStyle: "center-spotlight",
+  carouselEffect: "coverflow",
+  centeredSlides: true,
+  carouselPerColumn: { Desktop: 3, Tablet: 3, Mobile: 1 },
+  carouselPerColumnGap: { Desktop: 24, Tablet: 20, Mobile: 16 }
+};
+var CenterSpotlightPreview = () => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+  "svg",
+  {
+    viewBox: "0 0 120 90",
+    width: "120",
+    height: "90",
+    fill: "none",
+    "aria-hidden": "true",
+    children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("path", { d: "M6 22 L30 16 L30 70 L6 64 Z", fill: "#ffffff", stroke: "#cbd5e1" }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("path", { d: "M10 26 L26 22 L26 40 L10 42 Z", fill: "#e2e8f0" }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+        "path",
+        {
+          d: "M114 22 L90 16 L90 70 L114 64 Z",
+          fill: "#ffffff",
+          stroke: "#cbd5e1"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("path", { d: "M110 26 L94 22 L94 40 L110 42 Z", fill: "#e2e8f0" }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+        "rect",
+        {
+          x: "36",
+          y: "8",
+          width: "48",
+          height: "70",
+          rx: "4",
+          fill: "#ffffff",
+          stroke: "#94a3b8"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("rect", { x: "40", y: "12", width: "40", height: "34", rx: "2", fill: "#e2e8f0" }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("rect", { x: "40", y: "50", width: "30", height: "4", rx: "2", fill: "#111c2d" }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("rect", { x: "40", y: "58", width: "16", height: "3", rx: "1.5", fill: "#50575e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("rect", { x: "40", y: "66", width: "24", height: "7", rx: "3", fill: "#111c2d" }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("circle", { cx: "55", cy: "85", r: "1.5", fill: "#111c2d" }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("circle", { cx: "60", cy: "85", r: "1.5", fill: "#94a3b8" }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("circle", { cx: "65", cy: "85", r: "1.5", fill: "#94a3b8" })
+    ]
+  }
+);
+var presetCenterSpotlight = {
+  value: "center-spotlight",
+  label: (0, import_i18n4.__)("Center Spotlight", "gslider-blocks"),
+  description: (0, import_i18n4.__)(
+    "Classic cards in a centred coverflow: the product in the middle faces you at full size and the ones beside it turn away and step back.",
+    "gslider-blocks"
+  ),
+  preview: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(CenterSpotlightPreview, {}),
+  styles: centerSpotlightStyles,
+  attributes: Object.entries(centerSpotlightStyles).map(
+    ([label, value]) => ({ label, value })
+  )
+};
+var presetCenterSpotlight_default = presetCenterSpotlight;
+
+// ../../src/blocks/product-carousel/presets/presetMarqueeRow.js
+var import_i18n5 = require("@wordpress/i18n");
+var import_jsx_runtime5 = require("react/jsx-runtime");
+var marqueeRowStyles = {
+  ...classicCardStyles,
+  presetStyle: "marquee-row",
+  carouselMode: "marquee",
+  marqueeSpeed: 7e3,
+  carouselPerColumn: { Desktop: 5, Tablet: 3, Mobile: 2 },
+  carouselPerColumnGap: { Desktop: 16, Tablet: 12, Mobile: 12 },
+  showSaleBadge: allDevices(false),
+  showAddToCart: allDevices(false),
+  showProductRating: allDevices(false),
+  productCardPaddingDesktop: box("10"),
+  productCardPaddingTablet: emptyBox,
+  productCardPaddingMobile: box("8"),
+  productCardBorderRadiusDesktop: box("8"),
+  productCardBoxShadowHoverCssValue: "",
+  productNameFontSize: { Desktop: "14", Tablet: "14", Mobile: "13" },
+  productPriceFontSize: { Desktop: "14", Tablet: "14", Mobile: "13" }
+};
+var MarqueeRowPreview = () => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(
+  "svg",
+  {
+    viewBox: "0 0 120 90",
+    width: "120",
+    height: "90",
+    fill: "none",
+    "aria-hidden": "true",
+    children: [
+      [-10, 16, 42, 68, 94].map((x) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("g", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+          "rect",
+          {
+            x,
+            y: "18",
+            width: "22",
+            height: "40",
+            rx: "3",
+            fill: "#ffffff",
+            stroke: "#cbd5e1"
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+          "rect",
+          {
+            x: x + 3,
+            y: "21",
+            width: "16",
+            height: "20",
+            rx: "2",
+            fill: "#e2e8f0"
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+          "rect",
+          {
+            x: x + 3,
+            y: "45",
+            width: "14",
+            height: "3",
+            rx: "1.5",
+            fill: "#111c2d"
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+          "rect",
+          {
+            x: x + 3,
+            y: "51",
+            width: "9",
+            height: "3",
+            rx: "1.5",
+            fill: "#50575e"
+          }
+        )
+      ] }, x)),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("circle", { cx: "60", cy: "72", r: "6", fill: "#111c2d" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "57.5", y: "69", width: "1.8", height: "6", fill: "#ffffff" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "60.7", y: "69", width: "1.8", height: "6", fill: "#ffffff" })
+    ]
+  }
+);
+var presetMarqueeRow = {
+  value: "marquee-row",
+  label: (0, import_i18n5.__)("Marquee Row", "gslider-blocks"),
+  description: (0, import_i18n5.__)(
+    "Compact cards with the image, the name and the price in a continuous moving row, with a pause button.",
+    "gslider-blocks"
+  ),
+  preview: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(MarqueeRowPreview, {}),
+  styles: marqueeRowStyles,
+  attributes: Object.entries(marqueeRowStyles).map(
+    ([label, value]) => ({ label, value })
+  )
+};
+var presetMarqueeRow_default = presetMarqueeRow;
+
+// ../../src/blocks/product-carousel/presets/presetOverlay.js
+var import_i18n6 = require("@wordpress/i18n");
+var import_jsx_runtime6 = require("react/jsx-runtime");
+var overlayStyles = {
+  ...classicCardStyles,
+  presetStyle: "overlay",
+  contentPosition: allDevices("over"),
+  showAddToCart: allDevices(false),
+  showProductRating: allDevices(false),
+  productCardNormalClassicColor: "#111c2d",
+  productCardPaddingDesktop: box("0"),
+  productCardPaddingTablet: emptyBox,
+  productCardPaddingMobile: emptyBox,
+  productCardBorder: "none",
+  productCardBorderColor: "",
+  productCardBorderHoverColor: "",
+  productCardBorderDesktop: emptyBox,
+  productCardBoxShadowHoverCssValue: "0 8px 24px rgba(15, 23, 42, 0.18)",
+  productNameColor: "#ffffff",
+  productNameColorHover: "#e2e8f0",
+  productPriceColor: "#ffffff",
+  productRegularPriceColor: "#cbd5e1",
+  productButtonColor: "#111c2d",
+  productButtonColorHover: "#111c2d",
+  productButtonBackgroundColor: "#ffffff",
+  productButtonBackgroundColorHover: "#e2e8f0",
+  ratingStarColor: "#fbbf24",
+  productStockColor: "#e2e8f0",
+  productDescriptionColor: "#cbd5e1",
+  termLabelColor: "#cbd5e1",
+  termLabelColorHover: "#ffffff",
+  readMoreColor: "#ffffff",
+  readMoreColorHover: "#e2e8f0",
+  productMetaColor: "#ffffff",
+  productMetaLabelColor: "#cbd5e1",
+  saleCountdownColor: "#fecaca",
+  saleCountdownBoxColor: "#1f2d44"
+};
+var OverlayPreview = () => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
+  "svg",
+  {
+    viewBox: "0 0 120 90",
+    width: "120",
+    height: "90",
+    fill: "none",
+    "aria-hidden": "true",
+    children: [
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("defs", { children: /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
+        "linearGradient",
+        {
+          id: "gslider-pc-overlay-fade",
+          x1: "0",
+          y1: "0",
+          x2: "0",
+          y2: "1",
+          children: [
+            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("stop", { offset: "0", stopColor: "#111c2d", stopOpacity: "0" }),
+            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("stop", { offset: "0.35", stopColor: "#111c2d", stopOpacity: "0.92" })
+          ]
+        }
+      ) }),
+      [6, 44, 82].map((x) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("g", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+          "rect",
+          {
+            x,
+            y: "10",
+            width: "32",
+            height: "70",
+            rx: "4",
+            fill: "#cbd5e1"
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("circle", { cx: x + 16, cy: "30", r: "9", fill: "#e2e8f0" }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+          "path",
+          {
+            d: `M${x} 50 h32 v26 a4 4 0 0 1 -4 4 h-24 a4 4 0 0 1 -4 -4 z`,
+            fill: "url(#gslider-pc-overlay-fade)"
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+          "rect",
+          {
+            x: x + 4,
+            y: "64",
+            width: "20",
+            height: "3",
+            rx: "1.5",
+            fill: "#ffffff"
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+          "rect",
+          {
+            x: x + 4,
+            y: "71",
+            width: "12",
+            height: "3",
+            rx: "1.5",
+            fill: "#cbd5e1"
+          }
+        )
+      ] }, x))
+    ]
+  }
+);
+var presetOverlay = {
+  value: "overlay",
+  label: (0, import_i18n6.__)("Overlay", "gslider-blocks"),
+  description: (0, import_i18n6.__)(
+    "The image fills the card and the name and the price sit over its bottom on a dark panel that fades in from the image.",
+    "gslider-blocks"
+  ),
+  preview: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(OverlayPreview, {}),
+  styles: overlayStyles,
+  attributes: Object.entries(overlayStyles).map(([label, value]) => ({
+    label,
+    value
+  }))
+};
+var presetOverlay_default = presetOverlay;
+
+// ../../src/blocks/product-carousel/presets/presetHorizontalSplit.js
+var import_i18n7 = require("@wordpress/i18n");
+var import_jsx_runtime7 = require("react/jsx-runtime");
+var horizontalSplitStyles = {
+  ...classicCardStyles,
+  presetStyle: "horizontal-split",
+  contentPosition: { Desktop: "right", Tablet: "right", Mobile: "below" },
+  carouselPerColumn: allDevices(1),
+  carouselPerColumnGap: { Desktop: 24, Tablet: 20, Mobile: 16 },
+  showProductDescription: allDevices(true),
+  productDescriptionFontSize: allDevices("14"),
+  productDescriptionLineHeight: allDevices("21"),
+  productDescriptionColor: "#50575e"
+};
+var HorizontalSplitPreview = () => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
+  "svg",
+  {
+    viewBox: "0 0 120 90",
+    width: "120",
+    height: "90",
+    fill: "none",
+    "aria-hidden": "true",
+    children: [
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+        "rect",
+        {
+          x: "6",
+          y: "14",
+          width: "108",
+          height: "62",
+          rx: "4",
+          fill: "#ffffff",
+          stroke: "#cbd5e1"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "11", y: "19", width: "40", height: "52", rx: "2", fill: "#e2e8f0" }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "57", y: "22", width: "44", height: "4", rx: "2", fill: "#111c2d" }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "57", y: "30", width: "20", height: "3", rx: "1.5", fill: "#b45309" }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "57", y: "37", width: "18", height: "3", rx: "1.5", fill: "#111c2d" }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "57", y: "44", width: "50", height: "2", rx: "1", fill: "#50575e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "57", y: "49", width: "42", height: "2", rx: "1", fill: "#50575e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "57", y: "60", width: "26", height: "8", rx: "3", fill: "#111c2d" })
+    ]
+  }
+);
+var presetHorizontalSplit = {
+  value: "horizontal-split",
+  label: (0, import_i18n7.__)("Horizontal Split", "gslider-blocks"),
+  description: (0, import_i18n7.__)(
+    "Wide cards with the image on one side and the name, rating, price, short description and button on the other; on phones the text sits below the image.",
+    "gslider-blocks"
+  ),
+  preview: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(HorizontalSplitPreview, {}),
+  styles: horizontalSplitStyles,
+  attributes: Object.entries(horizontalSplitStyles).map(
+    ([label, value]) => ({ label, value })
+  )
+};
+var presetHorizontalSplit_default = presetHorizontalSplit;
+
+// ../../src/blocks/product-carousel/presets/presetProductHero.js
+var import_i18n8 = require("@wordpress/i18n");
+var import_jsx_runtime8 = require("react/jsx-runtime");
+var productHeroStyles = {
+  ...classicCardStyles,
+  presetStyle: "product-hero",
+  carouselEffect: "fade",
+  carouselPerColumn: allDevices(1),
+  carouselPerColumnGap: allDevices(24),
+  contentPosition: { Desktop: "right", Tablet: "right", Mobile: "below" },
+  showProductDescription: allDevices(true),
+  productCardPaddingDesktop: box("24"),
+  productCardPaddingTablet: box("20"),
+  productCardPaddingMobile: box("16"),
+  productNameFontSize: { Desktop: "28", Tablet: "24", Mobile: "20" },
+  productNameFontWeight: "700",
+  productNameLineHeight: { Desktop: "36", Tablet: "32", Mobile: "28" },
+  productPriceFontSize: { Desktop: "20", Tablet: "20", Mobile: "18" },
+  productDescriptionFontSize: { Desktop: "16", Tablet: "16", Mobile: "15" },
+  productDescriptionLineHeight: { Desktop: "24", Tablet: "24", Mobile: "22" },
+  productDescriptionColor: "#50575e",
+  productButtonFontSize: allDevices("16"),
+  productButtonPaddingDesktop: {
+    top: "14",
+    right: "28",
+    bottom: "14",
+    left: "28"
+  }
+};
+var ProductHeroPreview = () => /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(
+  "svg",
+  {
+    viewBox: "0 0 120 90",
+    width: "120",
+    height: "90",
+    fill: "none",
+    "aria-hidden": "true",
+    children: [
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+        "rect",
+        {
+          x: "4",
+          y: "6",
+          width: "112",
+          height: "70",
+          rx: "4",
+          fill: "#ffffff",
+          stroke: "#cbd5e1"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "9", y: "11", width: "46", height: "60", rx: "2", fill: "#e2e8f0" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "61", y: "14", width: "48", height: "6", rx: "3", fill: "#111c2d" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "61", y: "25", width: "22", height: "4", rx: "2", fill: "#111c2d" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "61", y: "34", width: "48", height: "2.5", rx: "1.25", fill: "#50575e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "61", y: "40", width: "40", height: "2.5", rx: "1.25", fill: "#50575e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "61", y: "54", width: "36", height: "11", rx: "3", fill: "#111c2d" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("circle", { cx: "55", cy: "84", r: "1.5", fill: "#111c2d" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("circle", { cx: "60", cy: "84", r: "1.5", fill: "#94a3b8" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("circle", { cx: "65", cy: "84", r: "1.5", fill: "#94a3b8" })
+    ]
+  }
+);
+var presetProductHero = {
+  value: "product-hero",
+  label: (0, import_i18n8.__)("Product Hero", "gslider-blocks"),
+  description: (0, import_i18n8.__)(
+    "One product per slide with a fade: a large image beside the name, price, short description and a large buy button. Autoplay is ready to switch on.",
+    "gslider-blocks"
+  ),
+  preview: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(ProductHeroPreview, {}),
+  styles: productHeroStyles,
+  attributes: Object.entries(productHeroStyles).map(
+    ([label, value]) => ({ label, value })
+  )
+};
+var presetProductHero_default = presetProductHero;
+
+// ../../src/blocks/product-carousel/presets/presetDealCountdown.js
+var import_i18n9 = require("@wordpress/i18n");
+var import_jsx_runtime9 = require("react/jsx-runtime");
+var dealCountdownStyles = {
+  ...classicCardStyles,
+  presetStyle: "deal-countdown",
+  saleBadgeContent: "percentage",
+  showSaleCountdown: allDevices(true),
+  saleCountdownStyle: "boxed",
+  /* 13px keeps the four boxes on one line in a three-column card. */
+  saleCountdownFontSize: allDevices("13"),
+  saleCountdownFontWeight: "600",
+  showStockBar: allDevices(true)
+};
+var DealCountdownPreview = () => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
+  "svg",
+  {
+    viewBox: "0 0 120 90",
+    width: "120",
+    height: "90",
+    fill: "none",
+    "aria-hidden": "true",
+    children: [
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
+        "rect",
+        {
+          x: "28",
+          y: "4",
+          width: "64",
+          height: "82",
+          rx: "4",
+          fill: "#ffffff",
+          stroke: "#cbd5e1"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "32", y: "8", width: "56", height: "30", rx: "2", fill: "#e2e8f0" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "34", y: "10", width: "16", height: "7", rx: "2", fill: "#b32d2e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "32", y: "42", width: "40", height: "4", rx: "2", fill: "#111c2d" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "32", y: "49", width: "22", height: "4", rx: "2", fill: "#b32d2e" }),
+      [32, 46, 60, 74].map((x) => /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
+        "rect",
+        {
+          x,
+          y: "57",
+          width: "12",
+          height: "10",
+          rx: "2",
+          fill: "#fdf2f2",
+          stroke: "#b32d2e",
+          strokeWidth: "0.5"
+        },
+        x
+      )),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "32", y: "72", width: "56", height: "3", rx: "1.5", fill: "#dcdcde" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "32", y: "72", width: "20", height: "3", rx: "1.5", fill: "#b32d2e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "32", y: "78", width: "24", height: "5", rx: "2", fill: "#111c2d" })
+    ]
+  }
+);
+var presetDealCountdown = {
+  value: "deal-countdown",
+  label: (0, import_i18n9.__)("Deal Countdown", "gslider-blocks"),
+  description: (0, import_i18n9.__)(
+    'Cards for deals: the discount in the badge, a countdown to the end of the sale and a bar of the stock left. Choose "On sale" products to show only deals.',
+    "gslider-blocks"
+  ),
+  preview: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(DealCountdownPreview, {}),
+  styles: dealCountdownStyles,
+  attributes: Object.entries(dealCountdownStyles).map(
+    ([label, value]) => ({ label, value })
+  )
+};
+var presetDealCountdown_default = presetDealCountdown;
+
+// ../../src/blocks/product-carousel/presets/presetHoverActions.js
+var import_i18n10 = require("@wordpress/i18n");
+var import_jsx_runtime10 = require("react/jsx-runtime");
+var hoverActionsStyles = {
+  ...classicCardStyles,
+  presetStyle: "hover-actions",
+  actionsOverImage: allDevices(true),
+  imageHoverEffect: "fade",
+  showQuickView: allDevices(true)
+};
+var HoverActionsPreview = () => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
+  "svg",
+  {
+    viewBox: "0 0 120 90",
+    width: "120",
+    height: "90",
+    fill: "none",
+    "aria-hidden": "true",
+    children: [
+      [8, 64].map((x, index) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("g", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+          "rect",
+          {
+            x,
+            y: "6",
+            width: "48",
+            height: "78",
+            rx: "4",
+            fill: "#ffffff",
+            stroke: index ? "#cbd5e1" : "#94a3b8"
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+          "rect",
+          {
+            x: x + 4,
+            y: "10",
+            width: "40",
+            height: "44",
+            rx: "2",
+            fill: index ? "#e2e8f0" : "#cbd5e1"
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+          "rect",
+          {
+            x: x + 4,
+            y: "60",
+            width: "32",
+            height: "4",
+            rx: "2",
+            fill: "#111c2d"
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+          "rect",
+          {
+            x: x + 4,
+            y: "68",
+            width: "18",
+            height: "3",
+            rx: "1.5",
+            fill: "#50575e"
+          }
+        )
+      ] }, x)),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+        "rect",
+        {
+          x: "12",
+          y: "42",
+          width: "40",
+          height: "12",
+          fill: "#ffffff",
+          opacity: "0.92"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "14", y: "44", width: "18", height: "8", rx: "2", fill: "#111c2d" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+        "rect",
+        {
+          x: "34",
+          y: "44",
+          width: "16",
+          height: "8",
+          rx: "2",
+          fill: "#ffffff",
+          stroke: "#111c2d",
+          strokeWidth: "0.8"
+        }
+      )
+    ]
+  }
+);
+var presetHoverActions = {
+  value: "hover-actions",
+  label: (0, import_i18n10.__)("Hover Actions", "gslider-blocks"),
+  description: (0, import_i18n10.__)(
+    "On hover or keyboard focus the image swaps to the second gallery image and the add to cart and quick view buttons appear over it; touch screens always show them.",
+    "gslider-blocks"
+  ),
+  preview: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(HoverActionsPreview, {}),
+  styles: hoverActionsStyles,
+  attributes: Object.entries(hoverActionsStyles).map(
+    ([label, value]) => ({ label, value })
+  )
+};
+var presetHoverActions_default = presetHoverActions;
+
+// ../../src/blocks/product-carousel/preset.js
+var PRODUCT_CAROUSEL_PRESETS = [
+  presetClassicCard_default,
+  presetMinimal_default,
+  presetResponsiveGrid_default,
+  presetCenterSpotlight_default,
+  presetMarqueeRow_default,
+  presetOverlay_default,
+  presetHorizontalSplit_default,
+  presetProductHero_default,
+  presetDealCountdown_default,
+  presetHoverActions_default
+];
+// Annotate the CommonJS export names for ESM import in node:
+0 && (module.exports = {
+  attributes,
+  deprecated,
+  meta,
+  presets,
+  save,
+  styling
+});
