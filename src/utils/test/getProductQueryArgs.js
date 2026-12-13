@@ -2,6 +2,7 @@
  * Internal dependencies
  */
 import {
+	readPrice,
 	countTermFilters,
 	keepWithImage,
 	getProductQueryArgs,
@@ -538,5 +539,27 @@ describe( 'Term filter count', () => {
 				productAttributeTerms: [ 3 ],
 			} )
 		).toBe( 1 );
+	} );
+} );
+
+describe( 'Price range and free products', () => {
+	it( 'reads prices and sends minor units to the Store API', () => {
+		expect( readPrice( '12,5' ) ).toBe( 12.5 );
+		expect( readPrice( '' ) ).toBeNull();
+		expect( readPrice( 'x' ) ).toBeNull();
+		const args = getProductQueryArgs( { priceMin: '20', priceMax: '10' } );
+		expect( [ args.min_price, args.max_price ] ).toEqual( [ 1000, 2000 ] );
+		const free = getProductQueryArgs( { freeProducts: 'only' } );
+		expect( [ free.min_price, free.max_price ] ).toEqual( [ 0, 0 ] );
+		expect(
+			getProductQueryArgs( { freeProducts: 'exclude' } ).min_price
+		).toBe( 1 );
+		expect(
+			getProductQueryArgs( {
+				productSource: 'picked',
+				includeProducts: '3',
+				priceMax: '5',
+			} ).max_price
+		).toBeUndefined();
 	} );
 } );

@@ -204,6 +204,9 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 'filter_relation'   => 'any' === ( $attributes['filterRelation'] ?? 'all' ) ? 'any' : 'all',
                 'sale_filter'       => $sale_filter,
                 'keyword'           => self::read_keyword( $attributes['productKeyword'] ?? '' ),
+                'price_min'         => self::read_price( $attributes['priceMin'] ?? '' ),
+                'price_max'         => self::read_price( $attributes['priceMax'] ?? '' ),
+                'free_products'     => in_array( $attributes['freeProducts'] ?? 'include', array( 'only', 'exclude' ), true ) ? (string) $attributes['freeProducts'] : 'include',
                 'published'         => self::read_published( $attributes ),
                 'featured_filter'   => in_array( $attributes['featuredFilter'] ?? 'all', array( 'only', 'exclude' ), true ) ? (string) $attributes['featuredFilter'] : 'all',
                 'related_product'   => max( 0, self::read_desktop_int( $attributes, 'relatedProduct', 0 ) ),
@@ -445,6 +448,10 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 if ( '' !== (string) ( $options['keyword'] ?? '' ) ) {
                     $args = self::narrow_to_ids( $args, self::search_ids( (string) $options['keyword'] ) );
                 }
+                $price_ids = self::price_ids( $options['price_min'] ?? null, $options['price_max'] ?? null, (string) ( $options['free_products'] ?? 'include' ) );
+                if ( null !== $price_ids ) {
+                    $args = self::narrow_to_ids( $args, $price_ids );
+                }
                 $date_query = self::date_query( (array) ( $options['published'] ?? array() ) );
                 if ( $date_query ) {
                     $args['date_query'] = array( $date_query );
@@ -609,6 +616,75 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 _prime_post_caches( $ids, true, true );
             }
             return $ids;
+        }
+
+        /**
+         * A price from a field: a number zero or above, or null when empty.
+         *
+         * @since 1.2.4
+         *
+         * @param mixed $raw Field value.
+         * @return float|null
+         */
+        public static function read_price( $raw ): ?float {
+            $raw = is_string( $raw ) || is_numeric( $raw ) ? trim( str_replace( ',', '.', (string) $raw ) ) : '';
+            if ( '' === $raw || ! is_numeric( $raw ) ) {
+                return null;
+            }
+            return max( 0.0, (float) $raw );
+        }
+
+        /**
+         * Products whose price matches, as WooCommerce's price filter finds
+         * them: from the product price lookup, so a variable product matches
+         * when its price range meets the chosen range. Prices are in the
+         * store currency; when the shop shows prices with tax but stores them
+         * without, the chosen prices lose the tax first, as WooCommerce does.
+         *
+         * @since 1.2.4
+         *
+         * @param float|null $min  Lowest price, or null.
+         * @param float|null $max  Highest price, or null.
+         * @param string     $free `include`, `only` (free products only) or `exclude`.
+         * @return int[]|null Product IDs, or null when no price filter is set.
+         */
+        private static function price_ids( ?float $min, ?float $max, string $free ): ?array {
+            if ( 'only' === $free ) {
+                $min = 0.0;
+                $max = 0.0;
+            } elseif ( null === $min && null === $max && 'exclude' !== $free ) {
+                return null;
+            }
+            if ( null !== $min && null !== $max && $min > $max ) {
+                list( $min, $max ) = array( $max, $min );
+            }
+
+            if ( 'only' !== $free && function_exists( 'wc_tax_enabled' ) && wc_tax_enabled() && 'incl' === get_option( 'woocommerce_tax_display_shop' ) && function_exists( 'wc_prices_include_tax' ) && ! wc_prices_include_tax() && class_exists( '\WC_Tax' ) ) {
+                $rates = \WC_Tax::get_rates( (string) apply_filters( 'woocommerce_price_filter_widget_tax_class', '' ) );
+                if ( $rates ) {
+                    $min = null !== $min ? $min - \WC_Tax::get_tax_total( \WC_Tax::calc_inclusive_tax( $min, $rates ) ) : null;
+                    $max = null !== $max ? $max - \WC_Tax::get_tax_total( \WC_Tax::calc_inclusive_tax( $max, $rates ) ) : null;
+                }
+            }
+
+            global $wpdb;
+            $where  = array( '1=1' );
+            $values = array();
+            if ( null !== $min ) {
+                $where[]  = 'max_price >= %f';
+                $values[] = $min;
+            }
+            if ( null !== $max ) {
+                $where[]  = 'min_price <= %f';
+                $values[] = $max;
+            }
+            if ( 'exclude' === $free ) {
+                $where[] = 'max_price > 0';
+            }
+            $sql = "SELECT product_id FROM {$wpdb->wc_product_meta_lookup} WHERE " . implode( ' AND ', $where );
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- The lookup table has no API; values are prepared.
+            $ids = $values ? $wpdb->get_col( $wpdb->prepare( $sql, $values ) ) : $wpdb->get_col( $sql );
+            return array_map( 'intval', (array) $ids );
         }
 
         /**

@@ -44,6 +44,55 @@ export const RELATED_FALLBACKS = [
 /** Any time, between two dates, or the last days. */
 export const PUBLISHED_RANGES = [ 'any', 'dates', 'last_days' ];
 
+/**
+ * A price from a field, as ProductQueryBuilder::read_price() reads it.
+ *
+ * @param {*} raw Field value.
+ * @return {number|null} Zero or above, or null when empty.
+ */
+export const readPrice = ( raw ) => {
+	const text = String( raw ?? '' )
+		.trim()
+		.replace( ',', '.' );
+	if ( text === '' || ! NUMERIC.test( text ) ) {
+		return null;
+	}
+	return Math.max( 0, Number( text ) );
+};
+
+/**
+ * The Store API price arguments, in the currency's minor units.
+ *
+ * @param {Object} options Parsed options.
+ * @return {Object} `min_price` and `max_price` when set.
+ */
+const priceArgs = ( options ) => {
+	const unit =
+		10 **
+		( window?.wcSettings?.currency?.minorUnit ??
+			window?.wc?.wcSettings?.CURRENCY?.minorUnit ??
+			2 );
+	let { priceMin: min, priceMax: max } = options;
+	if ( options.freeProducts === 'only' ) {
+		min = 0;
+		max = 0;
+	}
+	if ( min !== null && max !== null && min > max ) {
+		[ min, max ] = [ max, min ];
+	}
+	const args = {};
+	if ( options.freeProducts === 'exclude' && ( min === null || min <= 0 ) ) {
+		min = 1 / unit;
+	}
+	if ( min !== null ) {
+		args.min_price = Math.round( min * unit );
+	}
+	if ( max !== null ) {
+		args.max_price = Math.round( max * unit );
+	}
+	return args;
+};
+
 /** Longest keyword read, in characters. */
 export const MAX_KEYWORD_LENGTH = 100;
 
@@ -253,6 +302,11 @@ export const parseProductQueryOptions = ( attributes = {} ) => {
 		onlyWithImage: notEmpty( attributes.onlyWithImage ),
 		saleFilter: SALE_FILTERS.includes( saleFilter ) ? saleFilter : 'all',
 		keyword: readKeyword( attributes.productKeyword ),
+		priceMin: readPrice( attributes.priceMin ),
+		priceMax: readPrice( attributes.priceMax ),
+		freeProducts: [ 'only', 'exclude' ].includes( attributes.freeProducts )
+			? attributes.freeProducts
+			: 'include',
 		published: {
 			range: PUBLISHED_RANGES.includes( publishedRange )
 				? publishedRange
@@ -489,6 +543,11 @@ export const getProductQueryArgs = (
 	// The Store API cannot filter by image: ask for more, and the preview keeps those with one.
 	if ( options.onlyWithImage && options.source !== 'picked' ) {
 		args.per_page = Math.min( 100, options.count + 20 );
+	}
+
+	// A price range or free products narrow every source; the Store API takes minor units.
+	if ( options.source !== 'picked' ) {
+		Object.assign( args, priceArgs( options ) );
 	}
 
 	// A keyword and a publish date range narrow every source; picks stay as picked.

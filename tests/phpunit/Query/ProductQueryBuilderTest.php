@@ -171,6 +171,7 @@ class ProductQueryBuilderTest {
 		$this->test_attribute_filter();
 		$this->test_sale_filter();
 		$this->test_keyword_and_dates();
+		$this->test_price_range();
 		$this->test_brand_and_other_taxonomies();
 		fwrite( STDOUT, "\nAll ProductQueryBuilder tests passed.\n" );
 	}
@@ -843,6 +844,46 @@ class ProductQueryBuilderTest {
 		$this->assert_same( gmdate( 'Y-m-d', time() - 7 * DAY_IN_SECONDS ), substr( $last['after'], 0, 10 ), 'The last 7 days reach back 7 days from now' );
 		$this->assert_same( 3650, ProductQueryBuilder::parse_query_options( array( 'publishedLastDays' => 99999 ) )['published']['days'], 'The last days stop at ten years' );
 		$this->assert_same( 1, ProductQueryBuilder::parse_query_options( array( 'publishedLastDays' => -4 ) )['published']['days'], 'and start at one day' );
+	}
+
+	/**
+	 * Price range and free products (#1071): the product price lookup, as WooCommerce's price filter.
+	 *
+	 * @return void
+	 */
+	public function test_price_range(): void {
+		global $wpdb;
+		$this->assert_same( null, ProductQueryBuilder::read_price( '' ), 'An empty price is no limit' );
+		$this->assert_same( 12.5, ProductQueryBuilder::read_price( '12,5' ), 'A comma decimal is read' );
+		$this->assert_same( 0.0, ProductQueryBuilder::read_price( '-3' ), 'A price is never below zero' );
+		$this->assert_same( null, ProductQueryBuilder::read_price( 'cheap' ), 'Text is no limit' );
+
+		$wpdb->query_log  = array();
+		$wpdb->return_col = array( '12', '15' );
+		$args             = $this->args( array( 'productSource' => 'latest', 'priceMin' => '10', 'priceMax' => '20' ) );
+		$sql              = (string) end( $wpdb->query_log );
+		$this->assert_same( true, false !== strpos( $sql, 'FROM wp_wc_product_meta_lookup' ) && false !== strpos( $sql, 'max_price >= 10' ) && false !== strpos( $sql, 'min_price <= 20' ), 'A range meets the product price range' );
+		$this->assert_same( array( 12, 15 ), $args['post__in'] ?? null, 'The matching products are kept' );
+
+		$wpdb->query_log = array();
+		$this->args( array( 'productSource' => 'latest', 'priceMin' => '20', 'priceMax' => '10' ) );
+		$sql = (string) end( $wpdb->query_log );
+		$this->assert_same( true, false !== strpos( $sql, 'max_price >= 10' ) && false !== strpos( $sql, 'min_price <= 20' ), 'Swapped limits are put in order' );
+
+		$wpdb->query_log = array();
+		$this->args( array( 'productSource' => 'latest', 'freeProducts' => 'only', 'priceMin' => '5' ) );
+		$sql = (string) end( $wpdb->query_log );
+		$this->assert_same( true, false !== strpos( $sql, 'max_price >= 0' ) && false !== strpos( $sql, 'min_price <= 0' ), 'Free only looks for a zero price' );
+
+		$wpdb->query_log = array();
+		$this->args( array( 'productSource' => 'latest', 'freeProducts' => 'exclude' ) );
+		$this->assert_same( true, false !== strpos( (string) end( $wpdb->query_log ), 'max_price > 0' ), 'Leaving free products out needs a price above zero' );
+
+		$wpdb->query_log = array();
+		$none            = $this->args( array( 'productSource' => 'latest' ) );
+		$this->assert_same( array( false, false ), array( isset( $none['post__in'] ), (bool) preg_grep( '/wc_product_meta_lookup/', $wpdb->query_log ) ), 'No price filter by default' );
+		$this->assert_same( false, isset( $this->args( array( 'productSource' => 'picked', 'includeProducts' => '7', 'priceMax' => '1' ) )['date_query'] ), 'Picks stay as picked' );
+		$wpdb->return_col = array();
 	}
 }
 

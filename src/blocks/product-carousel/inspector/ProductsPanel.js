@@ -148,6 +148,12 @@ const TaxonomyTermPicker = ( { taxonomy, value, setAttributes } ) => {
 /** Store API route of the global product attributes. */
 const STORE_ATTRIBUTES_PATH = '/wc/store/v1/products/attributes';
 
+const FREE_PRODUCT_OPTIONS = [
+	{ value: 'include', label: __( 'Show', 'gslider-blocks' ) },
+	{ value: 'only', label: __( 'Only Free Products', 'gslider-blocks' ) },
+	{ value: 'exclude', label: __( 'Leave Out', 'gslider-blocks' ) },
+];
+
 const FILTER_RELATION_OPTIONS = [
 	{ value: 'all', label: __( 'All Filters', 'gslider-blocks' ) },
 	{ value: 'any', label: __( 'Any Filter', 'gslider-blocks' ) },
@@ -1037,6 +1043,44 @@ const ProductsPanel = ( {
 						setAttributes( { featuredFilter: value } )
 					}
 				/>
+			) }
+
+			{ ! isPicked && (
+				<>
+					<SelectControls
+						label={ __( 'Free Products', 'gslider-blocks' ) }
+						options={ FREE_PRODUCT_OPTIONS }
+						value={ attributes.freeProducts || 'include' }
+						onChange={ ( value ) =>
+							setAttributes( { freeProducts: value } )
+						}
+					/>
+					{ ( attributes.freeProducts || 'include' ) !== 'only' && (
+						<>
+							<InputControls
+								label={ __( 'Lowest Price', 'gslider-blocks' ) }
+								value={ attributes.priceMin || '' }
+								onChangeValue={ ( value ) =>
+									setAttributes( { priceMin: value } )
+								}
+							/>
+							<InputControls
+								label={ __(
+									'Highest Price',
+									'gslider-blocks'
+								) }
+								value={ attributes.priceMax || '' }
+								onChangeValue={ ( value ) =>
+									setAttributes( { priceMax: value } )
+								}
+								helpText={ __(
+									'In the store currency; leave empty for no limit. A variable product shows when its price range meets these prices. Prices follow the shop’s tax display, as in WooCommerce’s price filter.',
+									'gslider-blocks'
+								) }
+							/>
+						</>
+					) }
+				</>
 			) }
 
 			{ ! isPicked && (

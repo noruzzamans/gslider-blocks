@@ -63,6 +63,20 @@ const queryAttributes = {
 		type: 'string',
 		default: 'all',
 	},
+	/** Lowest and highest price in the store currency; empty for no limit. */
+	priceMin: {
+		type: 'string',
+		default: '',
+	},
+	priceMax: {
+		type: 'string',
+		default: '',
+	},
+	/** include, only (free products only) or exclude (no free products). */
+	freeProducts: {
+		type: 'string',
+		default: 'include',
+	},
 	/** Only products with an image; picked products stay as picked. */
 	onlyWithImage: {
 		type: 'boolean',

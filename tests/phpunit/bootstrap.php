@@ -488,6 +488,7 @@ if ( ! class_exists( 'MockWPDB' ) ) {
 	class MockWPDB {
 		public $posts      = 'wp_posts';
 		public $options    = 'wp_options';
+		public $wc_product_meta_lookup = 'wp_wc_product_meta_lookup';
 		public $last_query = '';
 		public $return_col = [];
 		public $query_log  = [];
