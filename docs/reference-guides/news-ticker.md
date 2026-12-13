@@ -44,7 +44,7 @@ No matching post renders nothing. One headline does not move: no autoplay, no lo
 - **Autoplay:** on by default, 4 s delay (1–30 s per device), speed 600 ms (0–5 s per device), pauses on hover unless `pauseOnHover` is off.
 - **Pausing (WCAG 2.2.2):** the play/pause button stops the ticker until it is pressed again. Keyboard focus on a headline holds it while the focus stays. Under `prefers-reduced-motion` the ticker starts paused and changes without animation.
 - **Keyboard:** only the headline in view can take focus; the buttons are native buttons.
-- **Narrow tickers:** below 480px the headline moves to a row of its own under the label and buttons; a headline row under 360px drops the date.
+- **Narrow tickers:** below 480px the headline moves to a row of its own under the label and buttons. A headline area under 480px wide (a ticker in a normal content column, or any phone) drops the date, so the headline keeps the room. Every headline link carries the full title as `title`, shown on hover when the line cuts it short.
 - **Right-to-left pages:** the label stays at the start and the button chevrons point the other way.
 
 ## 4. REST

@@ -250,7 +250,8 @@ if ( ! class_exists( NewsTickerRenderer::class, false ) ) {
             if ( $typewriter ) {
                 $text = '<span class="gslider-news-ticker-typed" aria-hidden="true"></span><span class="gslider-news-ticker-full">' . $text . '</span>';
             }
-            $html .= '<a class="gslider-news-ticker-link" href="' . esc_url( (string) get_permalink( $post_id ) ) . '">' . $text . '</a>';
+            // The title attribute shows the whole headline when the line cuts it short.
+            $html .= '<a class="gslider-news-ticker-link" href="' . esc_url( (string) get_permalink( $post_id ) ) . '" title="' . esc_attr( wp_strip_all_tags( $title ) ) . '">' . $text . '</a>';
             if ( $show_date ) {
                 $html .= ' <time class="gslider-news-ticker-date" datetime="' . esc_attr( (string) get_the_date( 'c', $post_id ) ) . '">' . esc_html( (string) get_the_date( '', $post_id ) ) . '</time>';
             }

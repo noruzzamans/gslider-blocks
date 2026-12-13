@@ -288,6 +288,7 @@ export default function Edit( {
 									<a
 										className="gslider-news-ticker-link"
 										href={ post.link || '#' }
+										title={ title }
 										onClick={ ( event ) =>
 											event.preventDefault()
 										}

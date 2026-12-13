@@ -307,7 +307,7 @@ class NewsTickerRendererTest {
 		$this->seed( array( 'First <em>story</em>', 'Second & third', 'Third' ) );
 		$html = NewsTickerRenderer::render( array( 'blockId' => 'gslider-news-ticker-aaaa1111' ) );
 		$this->assert_same( 3, substr_count( $html, 'class="swiper-slide gslider-news-ticker-item"' ), 'Each post is one headline' );
-		$this->assert_true( false !== strpos( $html, '<a class="gslider-news-ticker-link" href="https://example.org/post-900/">First story</a>' ), 'A headline links to its post and drops markup from the title' );
+		$this->assert_true( false !== strpos( $html, '<a class="gslider-news-ticker-link" href="https://example.org/post-900/" title="First story">First story</a>' ), 'A headline links to its post, drops markup from the title and repeats the title as a tooltip' );
 		$this->assert_true( false !== strpos( $html, 'Second &amp; third' ), 'A headline is escaped' );
 		$this->assert_same( 3, substr_count( $html, '<time class="gslider-news-ticker-date" datetime="2026-12-10T08:00:00+00:00">December 10, 2026</time>' ), 'Each headline shows its date with a machine-readable datetime' );
 		$this->assert_same( 6, $GLOBALS['gslider_test_last_query_args']['posts_per_page'] ?? null, 'The shared query runs with the default count' );
@@ -499,7 +499,7 @@ class NewsTickerRendererTest {
 		);
 		$settings = $this->settings_of( $html );
 		$this->assert_true( false !== strpos( $html, 'is-style-typewriter' ), 'The typewriter has its style class' );
-		$this->assert_true( false !== strpos( $html, '<a class="gslider-news-ticker-link" href="https://example.org/post-900/"><span class="gslider-news-ticker-typed" aria-hidden="true"></span><span class="gslider-news-ticker-full">Fast &amp; &quot;live&quot;</span></a>' ), 'The letters are typed into a hidden span while the escaped full title names the link' );
+		$this->assert_true( false !== strpos( $html, '<a class="gslider-news-ticker-link" href="https://example.org/post-900/" title="Fast &amp; &quot;live&quot;"><span class="gslider-news-ticker-typed" aria-hidden="true"></span><span class="gslider-news-ticker-full">Fast &amp; &quot;live&quot;</span></a>' ), 'The letters are typed into a hidden span while the escaped full title names the link' );
 		$this->assert_same( array( 'Desktop' => 10, 'Tablet' => 80, 'Mobile' => 300 ), $settings['typeSpeed'] ?? null, 'The typing speed is clamped to 10-300 ms a letter' );
 		$this->assert_same( array( 'Desktop' => 6000, 'Tablet' => 4000, 'Mobile' => 4000 ), $settings['delay'] ?? null, 'A typed headline is held for the delay' );
 		$this->assert_same( true, $settings['pauseOnHover'] ?? null, 'Hovering pauses the typewriter by default' );

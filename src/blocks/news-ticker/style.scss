@@ -77,8 +77,12 @@
 		font-size: 0.8125em;
 	}
 
-	/* A narrow ticker keeps the room for the headline and drops the date. */
-	@container (max-width: 359px) {
+	/*
+	 * A narrow headline area keeps its room for the headline and drops the
+	 * date. In a content column the label and buttons leave about 450px, so
+	 * the date would otherwise cut titles to a few words.
+	 */
+	@container (max-width: 479px) {
 
 		.gslider-news-ticker-date {
 			display: none;
