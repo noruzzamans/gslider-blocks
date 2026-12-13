@@ -30,13 +30,9 @@
  * 25. A variable product's chooser comes before its "Select options" link, which gets the cart module's data but still opens the product page.
  * 26. "Buy now" is a checkout link that adds the product without JavaScript; hidden for a variable product until a variation is chosen; none for other buttons.
  * 27. A sale with a future end date gets a countdown under the price: the absolute end time, the end as text, and a timer hidden from screen readers; no end, a past end or no sale give none.
-<<<<<<< HEAD
- * 28. The theme card prints WooCommerce's loop template in a slide, inside a list, with the product as the global product, and restores the caller's globals.
- * 22. The body parts print in the chosen order; a bad order is completed in the default order, and the default order is today's.
-=======
  * 28. The body parts print in the chosen order; a bad order is completed in the default order, and the default order is today's.
  * 29. With the lightbox on, the image links to its full size with the product and gallery images, reachable by keyboard; without an image or the option it keeps linking to the product.
->>>>>>> origin/main
+ * 30. The theme card prints WooCommerce's loop template in a slide, inside a list, with the product as the global product, and restores the caller's globals.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
  */
@@ -1365,8 +1361,7 @@ class ProductCardBuilderTest {
 	}
 
 	/**
-<<<<<<< HEAD
-	 * Test 28: theme card.
+	 * Test 30: theme card.
 	 *
 	 * @return void
 	 */
@@ -1386,7 +1381,9 @@ class ProductCardBuilderTest {
 		$this->assert_same( 'caller-product', $GLOBALS['product'], 'The caller\'s product is restored' );
 		$this->assert_same( '', ProductCardBuilder::render_theme_card( $hidden ), 'A product the template leaves out gives no slide' );
 		unset( $GLOBALS['product'] );
-=======
+	}
+
+	/**
 	 * Test 29: image lightbox.
 	 *
 	 * @return void
@@ -1422,7 +1419,6 @@ class ProductCardBuilderTest {
 		$html = ProductCardBuilder::render_card( $bare, array( 'image_lightbox' => true ) );
 		$this->assert_true( false === strpos( $html, 'data-gslider-lightbox' ), 'A product without an image keeps the product link' );
 		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $product, array( 'image_lightbox' => true, 'show_image' => false ) ), 'data-gslider-lightbox' ), 'A hidden image prints no lightbox' );
->>>>>>> origin/main
 	}
 }
 
