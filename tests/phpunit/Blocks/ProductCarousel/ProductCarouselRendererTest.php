@@ -296,7 +296,10 @@ class ProductCarouselRendererTest {
 		$html     = ProductCarouselRenderer::render( array( 'blockId' => 'gslider-product-carousel-aaaa1111' ) );
 		$settings = $this->settings_of( $html );
 
-		$this->assert_same( 'gslider-product-carousel-wrapper gslider-product-carousel-aaaa1111 woocommerce is-mode-carousel outside center has-equal-height has-pagination', $this->wrapper_class_of( $html ), 'The wrapper carries the block, WooCommerce and carousel classes' );
+		$this->assert_same( 'gslider-product-carousel-wrapper gslider-product-carousel-aaaa1111 woocommerce is-preset-classic-card is-mode-carousel outside center has-equal-height has-pagination', $this->wrapper_class_of( $html ), 'The wrapper carries the block, WooCommerce, default preset and carousel classes' );
+		$this->assert_contains( 'is-preset-minimal', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'presetStyle' => 'minimal' ) ) ), 'The preset slug is printed on the wrapper' );
+		$this->assert_contains( 'is-preset-x-y ', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'presetStyle' => 'x"-y' ) ) ) . ' ', 'An unsafe preset slug is sanitized' );
+		$this->assert_contains( 'is-preset-classic-card', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'presetStyle' => '"<>' ) ) ), 'A slug with nothing usable falls back to the default preset' );
 		$this->assert_contains( '<div class="swiper" role="region" aria-label="Product Carousel">', $html, 'The slider is a labelled region' );
 		$this->assert_same( 4, substr_count( $html, '<div class="swiper-slide">' ), 'Every product is a slide' );
 		$this->assert_contains( 'Product 4', $html, 'The product cards are printed' );
