@@ -140,6 +140,8 @@ if ( ! class_exists( '\GSlider\Blocks\ProductCarousel\ProductCardsRoute', false 
             $limit = max( 1, min( ProductQueryBuilder::MAX_PRODUCTS, (int) ( $data['limit'] ?? 6 ) ) );
             $theme = 'theme' === ( $data['card'] ?? '' );
 
+            $on_sale = in_array( $data['sale_filter'] ?? '', array( 'on_sale', 'not_on_sale' ), true ) ? array_map( 'intval', wc_get_product_ids_on_sale() ) : null;
+
             $html  = '';
             $count = 0;
             $shown = array();
@@ -159,10 +161,13 @@ if ( ! class_exists( '\GSlider\Blocks\ProductCarousel\ProductCardsRoute', false 
                 if ( ! empty( $data['hide_out_of_stock'] ) && ! $product->is_in_stock() ) {
                     continue;
                 }
-                // A variable product is on sale when one of its variations is.
-                $sale_filter = (string) ( $data['sale_filter'] ?? 'all' );
-                if ( ( 'on_sale' === $sale_filter && ! $product->is_on_sale() ) || ( 'not_on_sale' === $sale_filter && $product->is_on_sale() ) ) {
-                    continue;
+                // WooCommerce's list of products on sale, as the query and the Store API read it:
+                // a variable product is on it when one of its variations is.
+                if ( null !== $on_sale ) {
+                    $is_on_sale = in_array( $product->get_id(), $on_sale, true );
+                    if ( ( 'on_sale' === $data['sale_filter'] ) !== $is_on_sale ) {
+                        continue;
+                    }
                 }
                 $card = $theme ? ProductCardBuilder::render_theme_card( $product ) : ProductCardBuilder::render_card( $product, $context );
                 if ( '' !== $card ) {
