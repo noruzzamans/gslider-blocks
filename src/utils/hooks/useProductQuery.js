@@ -67,11 +67,16 @@ const initialState = ( path ) => {
 export const useProductQuery = ( attributes = {} ) => {
 	const args = getProductQueryArgs( attributes );
 	const path = args ? addQueryArgs( STORE_PRODUCTS_PATH, args ) : null;
-	const [ state, setState ] = useState( () => initialState( path ) );
+	// The state remembers the request it belongs to: after a query change it
+	// is not shown for the new query, which starts loading at once.
+	const [ state, setState ] = useState( () => ( {
+		path,
+		...initialState( path ),
+	} ) );
 
 	useEffect( () => {
 		const start = initialState( path );
-		setState( start );
+		setState( { path, ...start } );
 		if ( ! start.isLoading ) {
 			return;
 		}
@@ -88,6 +93,7 @@ export const useProductQuery = ( attributes = {} ) => {
 				remember( path, list );
 				if ( active ) {
 					setState( {
+						path,
 						products: list,
 						isLoading: false,
 						error: null,
@@ -96,7 +102,7 @@ export const useProductQuery = ( attributes = {} ) => {
 			} )
 			.catch( ( error ) => {
 				if ( active && error?.name !== 'AbortError' ) {
-					setState( { products: [], isLoading: false, error } );
+					setState( { path, products: [], isLoading: false, error } );
 				}
 			} );
 
@@ -106,7 +112,11 @@ export const useProductQuery = ( attributes = {} ) => {
 		};
 	}, [ path ] );
 
-	return state;
+	if ( state.path !== path ) {
+		return initialState( path );
+	}
+	const { products, isLoading, error } = state;
+	return { products, isLoading, error };
 };
 
 export default useProductQuery;
