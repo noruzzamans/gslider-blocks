@@ -12,6 +12,7 @@
 
 namespace GSlider\RestApi;
 
+use GSlider\Query\PostQueryBuilder;
 use GSlider\Interfaces\Registrable;
 use GSlider\Traits\SingletonTrait;
 use GSlider\Utils\Helper;
@@ -106,6 +107,11 @@ if ( ! class_exists( QueryManager::class, false ) ) {
          * @return array Modified WP_Query arguments.
          */
         public function apply_custom_query_params( $args, $request ) {
+            // The Post Carousel and News Ticker previews ask for the products the shop lists, as their pages show.
+            if ( is_array( $args ) && $request->get_param( 'gslider_catalog' ) ) {
+                $args = PostQueryBuilder::with_product_visibility( $args );
+            }
+
             $orderby         = $request->get_param( 'orderby' );
             $raw_meta_key    = $request->get_param( 'meta_key' );
             $meta_key        = is_scalar( $raw_meta_key ) ? sanitize_text_field( (string) $raw_meta_key ) : '';

@@ -8,10 +8,12 @@
  * 3. Related posts build a category and tag OR query, exclude the current post and match nothing without terms.
  * 4. Hand-picked posts (`includePosts`) replace the filters, keep their order, honour "Exclude Current Post" and reject bad IDs.
  * 5. Every custom field comparison operator, including `<` and `<=`, reaches the meta query.
+ * 6. A query of WooCommerce products keeps to the products the shop lists (#1127).
  *
  * @package GSlider\Tests\Query
  */
 
+require_once dirname( __DIR__ ) . '/stubs/woocommerce.php';
 require_once dirname( __DIR__ ) . '/bootstrap.php';
 
 // Test state read by the stubs below.
@@ -203,6 +205,7 @@ class PostQueryBuilderTest {
 		$this->test_query_bounds_and_sticky_post_modes();
 		$this->test_allowlists_for_post_types_orderby_and_meta();
 		$this->test_related_posts_query();
+		$this->test_products_keep_to_the_catalog();
 		$this->test_hand_picked_posts_query();
 		$this->test_meta_compare_operators_reach_query();
 
@@ -451,6 +454,44 @@ class PostQueryBuilderTest {
 		foreach ( array( '&lt;', '<script>', 'REGEXP', array( '<' ) ) as $invalid ) {
 			$this->assert_same( '=', PostQueryBuilder::parse_query_options( array( 'metaCompare' => $invalid ) )['meta_compare'], 'Operator ' . wp_json_encode( $invalid ) . ' falls back to =' );
 		}
+	}
+
+	/**
+	 * A query of products gets WooCommerce's catalog rules; other post types
+	 * are left alone, and the block's own tax query keeps its relation in a
+	 * group of its own.
+	 *
+	 * @return void
+	 */
+	public function test_products_keep_to_the_catalog(): void {
+		global $wp_options;
+		$this->reset_state();
+
+		$plain = PostQueryBuilder::with_product_visibility( array( 'post_type' => 'product' ) );
+		$this->assert_same( 'product_visibility', $plain['tax_query'][0]['taxonomy'] ?? null, 'Products leave out the ones hidden from the catalog' );
+		$this->assert_same( 'NOT IN', $plain['tax_query'][0]['operator'] ?? null, 'with a NOT IN rule' );
+		$this->assert_same( true, in_array( 'exclude-from-catalog', (array) ( $plain['tax_query'][0]['terms'] ?? array() ), true ), 'of the exclude-from-catalog term' );
+
+		$wp_options['woocommerce_hide_out_of_stock_items'] = 'yes';
+		$hidden = PostQueryBuilder::with_product_visibility( array( 'post_type' => 'product' ) );
+		$this->assert_same( true, in_array( 'outofstock', (array) ( $hidden['tax_query'][0]['terms'] ?? array() ), true ), 'and sold-out products when the store hides them' );
+		unset( $wp_options['woocommerce_hide_out_of_stock_items'] );
+
+		$related = array(
+			'post_type' => 'product',
+			'tax_query' => array(
+				array( 'taxonomy' => 'product_cat', 'terms' => array( 3 ) ),
+				array( 'taxonomy' => 'product_tag', 'terms' => array( 4 ) ),
+				'relation' => 'OR',
+			),
+		);
+		$grouped = PostQueryBuilder::with_product_visibility( $related )['tax_query'];
+		$this->assert_same( 'AND', $grouped['relation'] ?? null, 'The block\'s filters and the catalog rule must both hold' );
+		$this->assert_same( $related['tax_query'], $grouped[0] ?? null, 'The block\'s OR group is kept whole' );
+		$this->assert_same( 'product_visibility', $grouped[1]['taxonomy'] ?? null, 'The catalog rule sits beside it' );
+
+		$post = array( 'post_type' => 'post', 'tax_query' => array( array( 'taxonomy' => 'category' ) ) );
+		$this->assert_same( $post, PostQueryBuilder::with_product_visibility( $post ), 'Other post types are left alone' );
 	}
 }
 

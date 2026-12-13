@@ -34,6 +34,8 @@ export const usePostQuery = ( queryArgs = {}, postType = 'post' ) => {
 			const query = {
 				_embed: true, // Always embed author and media entities
 				...sanitizedQueryArgs,
+				// Only the products the shop lists, as on the page (PostQueryBuilder::with_product_visibility()).
+				...( postType === 'product' ? { gslider_catalog: 1 } : {} ),
 			};
 
 			// Format taxonomy and author filter arrays to integer arrays as expected by core store API

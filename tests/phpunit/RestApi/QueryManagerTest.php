@@ -62,6 +62,7 @@ set_error_handler(
 require_once ABSPATH . 'includes/Interfaces/Registrable.php';
 require_once ABSPATH . 'includes/Traits/SingletonTrait.php';
 require_once ABSPATH . 'includes/Utils/Helper.php';
+require_once ABSPATH . 'includes/Query/PostQueryBuilder.php';
 require_once ABSPATH . 'includes/RestApi/QueryManager.php';
 
 use GSlider\Interfaces\Registrable;
@@ -131,6 +132,7 @@ class QueryManagerTest {
 		$this->test_authorized_caller_appends_meta_query_preserving_existing();
 		$this->test_protected_meta_keys_rejected_even_when_authorized();
 		$this->test_meta_compare_normalization_and_meta_value_edge_cases();
+		$this->test_catalog_param_without_woocommerce();
 
 		echo "\nAll QueryManager unit tests passed successfully!\n";
 	}
@@ -588,6 +590,21 @@ class QueryManagerTest {
 			$null_value_result['meta_query'] ?? null,
 			'Unset meta_value omits value key cleanly'
 		);
+	}
+
+	/**
+	 * The `gslider_catalog` parameter keeps a product query to the catalog
+	 * through PostQueryBuilder; without WooCommerce it changes nothing.
+	 *
+	 * @return void
+	 */
+	public function test_catalog_param_without_woocommerce(): void {
+		$this->reset_state();
+		$manager = QueryManager::getInstance();
+		$args    = [ 'post_type' => 'product', 'orderby' => 'date' ];
+		$result  = $manager->apply_custom_query_params( $args, new WP_REST_Request( [ 'gslider_catalog' => '1' ] ) );
+		$this->assert_same( function_exists( 'WC' ) ? true : false, isset( $result['tax_query'] ), 'gslider_catalog adds the catalog rule only where WooCommerce runs' );
+		$this->assert_same( 'date', $result['orderby'] ?? null, 'The rest of the query is kept' );
 	}
 }
 
