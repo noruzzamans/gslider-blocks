@@ -91,7 +91,8 @@
 }
 
 /* Preset names wrap instead of being cut off in the two-column picker. */
-.gslider-product-carousel-preset-picker .gslider-preset-selector-control .gslider-preset-selector-grid .gslider-preset-card-wrapper .gslider-preset-selector-card .gslider-preset-selector-label {
+.gslider-product-carousel-preset-picker .gslider-preset-selector-control .gslider-preset-selector-grid .gslider-preset-card-wrapper .gslider-preset-selector-card .gslider-preset-selector-label,
+.gslider-product-carousel-color-schemes .gslider-preset-selector-control .gslider-preset-selector-grid .gslider-preset-card-wrapper .gslider-preset-selector-card .gslider-preset-selector-label {
 	white-space: normal;
 	overflow: visible;
 	text-overflow: clip;

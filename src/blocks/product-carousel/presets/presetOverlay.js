@@ -14,8 +14,9 @@ import {
  * preset key set. The content position is "over", and the panel takes the
  * card's background colour, #111c2d: 92% opaque behind the text, so white
  * text is at least 12:1 on any photo and the crossed-out price #cbd5e1 at
- * least 8:1. Colours for the parts a shop may turn back on (button, stars,
- * stock) are set for the dark panel too.
+ * least 8:1. Colours for the parts a shop may turn on (button, stars, stock,
+ * description, labels, "Read more" and details) are set for the dark panel
+ * too.
  */
 export const overlayStyles = {
 	...classicCardStyles,
@@ -46,6 +47,13 @@ export const overlayStyles = {
 	productButtonBackgroundColorHover: '#e2e8f0',
 	ratingStarColor: '#fbbf24',
 	productStockColor: '#e2e8f0',
+	productDescriptionColor: '#cbd5e1',
+	termLabelColor: '#cbd5e1',
+	termLabelColorHover: '#ffffff',
+	readMoreColor: '#ffffff',
+	readMoreColorHover: '#e2e8f0',
+	productMetaColor: '#ffffff',
+	productMetaLabelColor: '#cbd5e1',
 };
 
 /**

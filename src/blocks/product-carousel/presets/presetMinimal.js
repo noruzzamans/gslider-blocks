@@ -112,6 +112,12 @@ export const minimalStyles = {
 	productDescriptionFontSize: allDevices( '' ),
 	productDescriptionLineHeight: allDevices( '' ),
 	productDescriptionColor: '',
+	termLabelColor: '',
+	termLabelColorHover: '',
+	readMoreColor: '',
+	readMoreColorHover: '',
+	productMetaColor: '',
+	productMetaLabelColor: '',
 
 	/* Add to cart: hidden; WooCommerce's button look if it is turned on. */
 	productButtonFontSize: allDevices( '' ),

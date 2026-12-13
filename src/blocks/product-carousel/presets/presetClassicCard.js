@@ -112,7 +112,16 @@ export const classicCardStyles = {
 	/* Short description (shown when the shop or a preset turns it on). */
 	productDescriptionFontSize: allDevices( '' ),
 	productDescriptionLineHeight: allDevices( '' ),
-	productDescriptionColor: '',
+	productDescriptionColor: '#50575e',
+
+	/* Category and tag labels, "Read more" and product details (shown when
+	   the shop turns them on): #50575e is 7.4:1, #0a4b78 8.6:1 on white. */
+	termLabelColor: '#50575e',
+	termLabelColorHover: '#0a4b78',
+	readMoreColor: '#0a4b78',
+	readMoreColorHover: '#0a4b78',
+	productMetaColor: '#111c2d',
+	productMetaLabelColor: '#50575e',
 
 	/* Add to cart: white on #111c2d is 17:1, on the hover #0a4b78 8.6:1. */
 	productButtonFontSize: allDevices( '14' ),
@@ -163,7 +172,7 @@ export const classicCardStyles = {
 	productStockFontWeight: '',
 	productStockTextTransform: '',
 	productStockLineHeight: allDevices( '' ),
-	productStockColor: '',
+	productStockColor: '#50575e',
 	stockBarColor: '#b32d2e',
 	stockBarTrackColor: '#dcdcde',
 	stockBarHeight: allDevices( '' ),
