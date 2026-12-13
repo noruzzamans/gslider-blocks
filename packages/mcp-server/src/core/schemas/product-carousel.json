@@ -13,7 +13,8 @@
     "center-spotlight",
     "marquee-row",
     "overlay",
-    "horizontal-split"
+    "horizontal-split",
+    "product-hero"
   ],
   "allowedEffects": {
     "carouselEffect": [

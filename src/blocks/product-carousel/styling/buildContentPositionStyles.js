@@ -25,6 +25,22 @@ const CONTENT_DIRECTIONS = {
 };
 
 /**
+ * Whether the carousel prints the play/pause button: it moves on its own (a
+ * marquee or autoplay) and the button is not turned off. Mirrors the
+ * renderer's `show_play_pause`.
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {boolean} True when the button shows.
+ */
+export const showsPlayPause = ( attributes ) =>
+	( attributes.carouselMode === 'marquee' ||
+		Boolean( attributes.autoplay ) ) &&
+	attributes.showPlayPause !== false;
+
+/** Positions that put the name in the top inline-end corner of the card. */
+const UNDER_PLAY_PAUSE = [ 'right', 'above' ];
+
+/**
  * Colour of the panel the content sits on over the image: the card's own
  * background colour, so the text colours chosen for the card stay readable.
  * Without one it is the theme's base colour, or white.
@@ -76,6 +92,9 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 	const card = `${ wrapper } .gslider-product-carousel-card`;
 	const image = `${ card } > .gslider-product-carousel-image`;
 	const panel = contentPanelColor( attributes );
+	const keepClear = ( each ) =>
+		showsPlayPause( attributes ) &&
+		UNDER_PLAY_PAUSE.includes( positionOf( each ) );
 
 	return [
 		rule(
@@ -111,5 +130,15 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 				  ].join( ' ' )
 				: 'grid-area: auto; align-self: auto; position: static; z-index: auto; padding: 0; background: none;'
 		),
+		/* The play/pause button sits in the top inline-end corner: keep the
+		   name clear of it where the content starts there. */
+		[ 'Desktop', 'Tablet', 'Mobile' ].some( keepClear )
+			? rule(
+					`${ card } .gslider-product-carousel-name`,
+					`padding-inline-end: ${
+						keepClear( device ) ? '40px' : '0'
+					};`
+			  )
+			: '',
 	].join( ' ' );
 };

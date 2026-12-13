@@ -13,6 +13,9 @@ import presetOverlay, { overlayStyles } from './presets/presetOverlay';
 import presetHorizontalSplit, {
 	horizontalSplitStyles,
 } from './presets/presetHorizontalSplit';
+import presetProductHero, {
+	productHeroStyles,
+} from './presets/presetProductHero';
 
 /** Preset a new block starts with. */
 export const DEFAULT_PRESET = 'classic-card';
@@ -31,6 +34,7 @@ export const presetStyles = {
 	'marquee-row': marqueeRowStyles,
 	overlay: overlayStyles,
 	'horizontal-split': horizontalSplitStyles,
+	'product-hero': productHeroStyles,
 };
 
 /**
@@ -45,4 +49,5 @@ export const PRODUCT_CAROUSEL_PRESETS = [
 	presetMarqueeRow,
 	presetOverlay,
 	presetHorizontalSplit,
+	presetProductHero,
 ];

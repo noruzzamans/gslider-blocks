@@ -4,6 +4,7 @@
 import {
 	buildContentPositionStyles,
 	contentPanelColor,
+	showsPlayPause,
 } from '../styling/buildContentPositionStyles';
 
 const WRAPPER = '.gslider-test.gslider-product-carousel-wrapper';
@@ -115,6 +116,40 @@ describe( 'Product Carousel content position', () => {
 					.join( ' ' )
 			).not.toMatch( /[+~]/ )
 		);
+	} );
+
+	it( 'keeps the name clear of the play/pause button', () => {
+		const autoplay = {
+			...at( 'right', 'right', 'below' ),
+			autoplay: true,
+		};
+
+		expect(
+			buildContentPositionStyles( autoplay, 'Desktop', WRAPPER )
+		).toContain(
+			`${ CARD } .gslider-product-carousel-name { padding-inline-end: 40px; }`
+		);
+		expect(
+			buildContentPositionStyles( autoplay, 'Mobile', WRAPPER )
+		).toContain( 'padding-inline-end: 0;' );
+		expect(
+			buildContentPositionStyles( at( 'right' ), 'Desktop', WRAPPER )
+		).not.toContain( 'padding-inline-end' );
+		expect(
+			buildContentPositionStyles(
+				{
+					...at( 'above' ),
+					carouselMode: 'marquee',
+					showPlayPause: false,
+				},
+				'Desktop',
+				WRAPPER
+			)
+		).not.toContain( 'padding-inline-end' );
+		expect(
+			showsPlayPause( { carouselMode: 'marquee' } ) &&
+				! showsPlayPause( {} )
+		).toBe( true );
 	} );
 
 	it( 'falls back to the theme colour without a card colour', () => {
