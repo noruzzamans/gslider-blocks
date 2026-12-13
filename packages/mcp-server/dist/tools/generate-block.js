@@ -10,6 +10,7 @@ export const GENERATABLE_SLUGS = [
     'logo-carousel',
     'flexi-content',
     'post-carousel',
+    'news-ticker',
 ];
 const SLIDE_FIELDS = {
     base: [
@@ -37,7 +38,23 @@ const SLIDE_FIELDS = {
     'logo-carousel': ['url', 'alt', 'link', 'caption', 'tooltipText'],
     'flexi-content': ['blocks'],
     'post-carousel': [],
+    'news-ticker': [],
 };
+/** Dynamic blocks: the server renders posts from a query, so they take no slides. */
+const DYNAMIC_SLUGS = ['post-carousel', 'news-ticker'];
+/**
+ * The layout fields a News Ticker has. It shows one line of headlines, so it
+ * has no slider mode, columns, gap, loop setting or pagination, and its
+ * arrows are on or off for every device.
+ */
+const TICKER_LAYOUT_FIELDS = [
+    'effect',
+    'speed',
+    'autoplay',
+    'autoplayDelay',
+    'pauseOnHover',
+    'navigation',
+];
 const RESERVED_ATTRIBUTES = ['blockId', 'blockStyle', 'deviceType'];
 const deviceNumber = z.union([
     z.number(),
@@ -127,12 +144,12 @@ export const generateBlockInputZod = z
 })
     .strict()
     .superRefine((data, ctx) => {
-    if (data.blockSlug === 'post-carousel') {
+    if (DYNAMIC_SLUGS.includes(data.blockSlug)) {
         if (data.slides !== undefined) {
             ctx.addIssue({
                 code: 'custom',
                 path: ['slides'],
-                message: 'post-carousel queries posts dynamically via WP_Query; omit slides and configure query/carousel options via layout and attributes.',
+                message: `${data.blockSlug} queries posts dynamically via WP_Query; omit slides and configure query and playback options via layout and attributes.`,
             });
         }
         return;
@@ -149,24 +166,24 @@ export class GeneratorInputError extends Error {
 }
 export const generateBlockToolDefinition = {
     name: 'gslider_generate_block',
-    description: "Generates paste-ready Gutenberg markup for a GSlider block. The markup is produced by the block's own save function and checked with validateBlock before it is returned. Flexi Content slides are child flexi-content-item blocks; Post Carousel is a dynamic server-rendered block (save returns null) configured without slides.",
+    description: "Generates paste-ready Gutenberg markup for a GSlider block. The markup is produced by the block's own save function and checked with validateBlock before it is returned. Flexi Content slides are child flexi-content-item blocks; Post Carousel and News Ticker are dynamic server-rendered blocks (save returns null) configured without slides.",
     inputSchema: {
         type: 'object',
         properties: {
             blockSlug: {
                 type: 'string',
                 enum: GENERATABLE_SLUGS,
-                description: 'Block to generate: base, testimonial, image-slider, logo-carousel, flexi-content, or post-carousel.',
+                description: 'Block to generate: base, testimonial, image-slider, logo-carousel, flexi-content, post-carousel, or news-ticker.',
             },
             slides: {
                 type: 'array',
                 minItems: 1,
-                description: 'One object per slide for static blocks (required for base, testimonial, image-slider, logo-carousel, flexi-content; omit for dynamic post-carousel). Fields must belong to the chosen block.',
+                description: 'One object per slide for static blocks (required for base, testimonial, image-slider, logo-carousel, flexi-content; omit for the dynamic post-carousel and news-ticker). Fields must belong to the chosen block.',
                 items: { type: 'object' },
             },
             layout: {
                 type: 'object',
-                description: 'High-level layout: mode, effect, columns, gap, speed, autoplay, loop, navigation, pagination.',
+                description: 'High-level layout: mode, effect, columns, gap, speed, autoplay, loop, navigation, pagination. news-ticker takes only effect, speed, autoplay, autoplayDelay, pauseOnHover and navigation (one boolean).',
             },
             attributes: {
                 type: 'object',
@@ -324,12 +341,23 @@ function generate(input) {
     const slug = input.blockSlug;
     const { blocks, bundled, schema } = prepareBlock(slug);
     const defaults = attributeDefaults(bundled.attributes);
-    const isDynamic = slug === 'post-carousel';
+    const isDynamic = DYNAMIC_SLUGS.includes(slug);
+    const isTicker = slug === 'news-ticker';
     const carouselOnly = slug === 'image-slider' ||
         slug === 'logo-carousel' ||
         slug === 'post-carousel';
     const layout = input.layout ?? {};
     const overrides = input.attributes ?? {};
+    if (isTicker) {
+        const foreign = Object.keys(layout).filter((key) => !TICKER_LAYOUT_FIELDS.includes(key));
+        if (foreign.length > 0) {
+            throw new GeneratorInputError(`layout.${foreign[0]} does not apply to news-ticker. It takes ${TICKER_LAYOUT_FIELDS.join(', ')}.`);
+        }
+        if (layout.navigation !== undefined &&
+            typeof layout.navigation !== 'boolean') {
+            throw new GeneratorInputError('news-ticker shows its arrows on every device or none; layout.navigation must be true or false.');
+        }
+    }
     if (layout.mode && carouselOnly) {
         throw new GeneratorInputError(`${slug} is always a carousel and has no slider mode.`);
     }
@@ -422,7 +450,10 @@ function generate(input) {
     if (layout.pauseOnHover !== undefined) {
         changed.pauseOnHover = layout.pauseOnHover;
     }
-    if (layout.navigation !== undefined) {
+    if (layout.navigation !== undefined && isTicker) {
+        changed.showNavigation = layout.navigation;
+    }
+    else if (layout.navigation !== undefined) {
         changed.showNavigation = deviceObject(layout.navigation, defaults.showNavigation);
     }
     if (layout.pagination !== undefined) {
@@ -444,10 +475,16 @@ function generate(input) {
             : undefined) ??
         (carouselOnly ? 'carousel' : 'slider');
     if (layout.effect !== undefined) {
-        const effectKey = sliderType === 'carousel' ? 'carouselEffect' : 'slideEffect';
+        let effectKey = 'slideEffect';
+        if (isTicker) {
+            effectKey = 'tickerEffect';
+        }
+        else if (sliderType === 'carousel') {
+            effectKey = 'carouselEffect';
+        }
         const allowed = schema.allowedEffects[effectKey] ?? [];
         if (!allowed.includes(layout.effect)) {
-            throw new GeneratorInputError(`Effect "${layout.effect}" is not allowed for ${slug} in ${sliderType} mode. Allowed: ${allowed.join(', ')}.`);
+            throw new GeneratorInputError(`Effect "${layout.effect}" is not allowed for ${slug}${isTicker ? '' : ` in ${sliderType} mode`}. Allowed: ${allowed.join(', ')}.`);
         }
         changed[effectKey] = layout.effect;
     }

@@ -787,6 +787,85 @@ if ( ! postBadEffect.content[ 0 ].text.includes( 'creative' ) ) {
 	);
 }
 
+// News Ticker (dynamic SSR block: one line of headlines, its own layout fields).
+await rejects(
+	{
+		blockSlug: 'news-ticker',
+		slides: [ { title: 'Static slide not allowed' } ],
+	},
+	'WP_Query'
+);
+await rejects(
+	{ blockSlug: 'news-ticker', layout: { columns: 2 } },
+	'does not apply to news-ticker'
+);
+await rejects(
+	{
+		blockSlug: 'news-ticker',
+		layout: { navigation: { Desktop: true, Mobile: false } },
+	},
+	'true or false'
+);
+await rejects(
+	{ blockSlug: 'news-ticker', layout: { effect: 'cube' } },
+	'cube'
+);
+await rejects(
+	{ blockSlug: 'news-ticker', attributes: { tickerStyle: 'scroll' } },
+	'tickerStyle'
+);
+
+const ticker = await generate( {
+	blockSlug: 'news-ticker',
+	layout: {
+		effect: 'fade',
+		autoplayDelay: 5000,
+		navigation: false,
+	},
+	attributes: { tickerStyle: 'typewriter' },
+} );
+if ( ! ticker.markup.startsWith( '<!-- wp:gslider-blocks/news-ticker ' ) ) {
+	fail( `news-ticker comment mismatch: ${ ticker.markup }` );
+}
+if ( ! ticker.markup.endsWith( '/-->' ) ) {
+	fail(
+		`dynamic news-ticker save() => null should serialize as self-closing block delimiter: ${ ticker.markup }`
+	);
+}
+if ( ! /^gslider-news-ticker-[a-f0-9]{8}$/.test( ticker.blockId ) ) {
+	fail( `news-ticker blockId ${ ticker.blockId }` );
+}
+if (
+	ticker.attributes.tickerEffect !== 'fade' ||
+	ticker.attributes.showNavigation !== false ||
+	ticker.attributes.tickerStyle !== 'typewriter' ||
+	ticker.attributes.autoplayDelay?.Desktop !== 5000
+) {
+	fail( `news-ticker attributes ${ JSON.stringify( ticker.attributes ) }` );
+}
+const tickerBundled = loadBundledBlock( 'news-ticker' );
+if (
+	ticker.attributes.blockStyle !==
+	tickerBundled.styling( {
+		...attributeDefaults( tickerBundled.attributes ),
+		...ticker.attributes,
+	} )
+) {
+	fail( 'news-ticker blockStyle does not match styling()' );
+}
+const tickerValid = await handleValidateBlock( { markup: ticker.markup } );
+const tickerValidReport = JSON.parse( tickerValid.content[ 0 ].text );
+if (
+	tickerValid.isError ||
+	! tickerValidReport.isValid ||
+	tickerValidReport.warnings.length !== 0
+) {
+	fail(
+		`news-ticker markup did not validate cleanly: ${ tickerValid.content[ 0 ].text }`
+	);
+}
+console.log( 'ok news-ticker' );
+
 const postTemplates = listTemplates().filter(
 	( tpl ) => tpl.blockSlug === 'post-carousel'
 );

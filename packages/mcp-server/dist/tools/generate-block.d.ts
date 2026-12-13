@@ -1,5 +1,5 @@
 import { z } from 'zod';
-export declare const GENERATABLE_SLUGS: readonly ['base', 'testimonial', 'image-slider', 'logo-carousel', 'flexi-content', 'post-carousel'];
+export declare const GENERATABLE_SLUGS: readonly ['base', 'testimonial', 'image-slider', 'logo-carousel', 'flexi-content', 'post-carousel', 'news-ticker'];
 export type GeneratableSlug = (typeof GENERATABLE_SLUGS)[number];
 export declare const generateBlockInputZod: z.ZodObject<{
     blockSlug: z.ZodEnum<{
@@ -7,6 +7,7 @@ export declare const generateBlockInputZod: z.ZodObject<{
         "flexi-content": "flexi-content";
         "image-slider": "image-slider";
         "logo-carousel": "logo-carousel";
+        "news-ticker": "news-ticker";
         "post-carousel": "post-carousel";
         testimonial: "testimonial";
     }>;
@@ -91,7 +92,7 @@ export declare const generateBlockToolDefinition: {
         properties: {
             blockSlug: {
                 type: string;
-                enum: readonly ["base", "testimonial", "image-slider", "logo-carousel", "flexi-content", "post-carousel"];
+                enum: readonly ["base", "testimonial", "image-slider", "logo-carousel", "flexi-content", "post-carousel", "news-ticker"];
                 description: string;
             };
             slides: {
