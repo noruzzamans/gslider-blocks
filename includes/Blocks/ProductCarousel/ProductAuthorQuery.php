@@ -1,0 +1,93 @@
+<?php
+/**
+ * Product Carousel author filter in the core REST route of products.
+ *
+ * @package GSlider
+ * @since 1.2.4
+ */
+
+namespace GSlider\Blocks\ProductCarousel;
+
+use GSlider\Interfaces\Registrable;
+use GSlider\Traits\SingletonTrait;
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+if ( ! class_exists( '\GSlider\Blocks\ProductCarousel\ProductAuthorQuery', false ) ) {
+
+    /**
+     * WooCommerce registers products without author support, so the core
+     * route `/wp/v2/product` has no `author` filter. The Product Carousel
+     * editor preview finds the products of the chosen authors there, as the
+     * page does with ProductQueryBuilder; this adds `author` and
+     * `author_exclude`, the parameters the posts route has. Who created a
+     * product is no more private than who wrote a post.
+     */
+    final class ProductAuthorQuery implements Registrable {
+
+        use SingletonTrait;
+
+        /**
+         * Registers the route filters.
+         *
+         * @since 1.2.4
+         *
+         * @return void
+         */
+        public function register(): void {
+            add_filter( 'rest_product_collection_params', array( $this, 'add_params' ) );
+            add_filter( 'rest_product_query', array( $this, 'apply_params' ), 10, 2 );
+        }
+
+        /**
+         * Adds `author` and `author_exclude`, unless the route has them.
+         *
+         * @since 1.2.4
+         *
+         * @param array $params Collection parameters.
+         * @return array Parameters.
+         */
+        public function add_params( $params ) {
+            if ( ! is_array( $params ) || isset( $params['author'] ) ) {
+                return $params;
+            }
+            $ids                      = array(
+                'type'    => 'array',
+                'items'   => array( 'type' => 'integer' ),
+                'default' => array(),
+            );
+            $params['author']         = array( 'description' => __( 'Limit result set to products created by specific users.', 'gslider-blocks' ) ) + $ids;
+            $params['author_exclude'] = array( 'description' => __( 'Ensure result set excludes products created by specific users.', 'gslider-blocks' ) ) + $ids;
+            return $params;
+        }
+
+        /**
+         * Narrows the query to, or away from, the products of the users given.
+         * Products with author support already get this from WordPress.
+         *
+         * @since 1.2.4
+         *
+         * @param array            $args    Query arguments.
+         * @param \WP_REST_Request $request Request.
+         * @return array Query arguments.
+         */
+        public function apply_params( $args, $request ) {
+            if ( ! is_array( $args ) || post_type_supports( 'product', 'author' ) ) {
+                return $args;
+            }
+            $authors = wp_parse_id_list( (array) $request->get_param( 'author' ) );
+            $exclude = wp_parse_id_list( (array) $request->get_param( 'author_exclude' ) );
+            $authors = array_values( array_filter( $authors ) );
+            $exclude = array_values( array_filter( $exclude ) );
+            if ( $authors ) {
+                $args['author__in'] = $authors;
+            }
+            if ( $exclude ) {
+                $args['author__not_in'] = $exclude;
+            }
+            return $args;
+        }
+    }
+}
