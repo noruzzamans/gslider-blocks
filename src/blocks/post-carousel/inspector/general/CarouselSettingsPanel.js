@@ -406,40 +406,6 @@ const CarouselSettingsPanel = ( {
 						}
 					/>
 					<ToggleControl
-						label={ __( 'Pause on Hover', 'gslider-blocks' ) }
-						checked={ pauseOnHover }
-						onChange={ ( value ) =>
-							setAttributes( { pauseOnHover: value } )
-						}
-					/>
-					<ToggleControl
-						label={ __(
-							'Stop Autoplay at Last Slide',
-							'gslider-blocks'
-						) }
-						checked={ stopOnLastSlide }
-						onChange={ ( value ) => {
-							setAttributes( { stopOnLastSlide: value } );
-							if ( value ) {
-								setAttributes( { infiniteLoop: false } );
-								setAttributes( { autoplay: true } );
-							}
-						} }
-					/>
-					<ToggleControl
-						label={ __(
-							'Reverse Autoplay Direction',
-							'gslider-blocks'
-						) }
-						checked={ reverseDirection }
-						onChange={ ( value ) => {
-							setAttributes( { reverseDirection: value } );
-							if ( value ) {
-								setAttributes( { autoplay: true } );
-							}
-						} }
-					/>
-					<ToggleControl
 						label={ __(
 							'Mousewheel Navigation',
 							'gslider-blocks'
@@ -480,6 +446,44 @@ const CarouselSettingsPanel = ( {
 								step={ 100 }
 								resetFallbackValue={ '5000' }
 								isRangeUnit={ false }
+							/>
+							<ToggleControl
+								label={ __(
+									'Pause on Hover',
+									'gslider-blocks'
+								) }
+								checked={ pauseOnHover }
+								onChange={ ( value ) =>
+									setAttributes( { pauseOnHover: value } )
+								}
+							/>
+							<ToggleControl
+								label={ __(
+									'Stop Autoplay at Last Slide',
+									'gslider-blocks'
+								) }
+								checked={ stopOnLastSlide }
+								onChange={ ( value ) => {
+									setAttributes( { stopOnLastSlide: value } );
+									// Stopping at the last slide needs a carousel that ends.
+									if ( value ) {
+										setAttributes( {
+											infiniteLoop: false,
+										} );
+									}
+								} }
+							/>
+							<ToggleControl
+								label={ __(
+									'Reverse Autoplay Direction',
+									'gslider-blocks'
+								) }
+								checked={ reverseDirection }
+								onChange={ ( value ) =>
+									setAttributes( {
+										reverseDirection: value,
+									} )
+								}
 							/>
 							<ToggleControl
 								label={ __(
