@@ -12,6 +12,7 @@ import createFittedSwiper from './fitColumns';
 import { bindThumbStrip } from './thumbStrip';
 import { ARROW_OFFSET_PROPERTY, watchArrowOffset } from './arrowPosition';
 import initPlayPause from './playPause';
+import initFocusHold from './focusHold';
 
 /** Wrapper of the block whose carousels are initialized by default. */
 export const DEFAULT_WRAPPER_SELECTOR = '.gslider-post-carousel-wrapper';
@@ -275,6 +276,19 @@ const initCarousels = ( wrapperSelector = DEFAULT_WRAPPER_SELECTOR ) => {
 			} );
 
 			initPlayPause( sliderContainer );
+			initFocusHold(
+				sliderContainer,
+				sliderContainer
+					.querySelector( '.gslider-play-pause' )
+					?.closest( '.swiper' ) ||
+					sliderContainer.querySelector(
+						sliderContainer.classList.contains(
+							'is-layout-newsroom'
+						)
+							? '.gslider-newsroom-main'
+							: '.swiper'
+					)
+			);
 
 			// Initialize animations (stagger BEFORE entrance so delays stack)
 			applyStaggerDelays( sliderContainer );
