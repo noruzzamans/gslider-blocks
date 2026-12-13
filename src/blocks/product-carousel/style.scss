@@ -724,14 +724,18 @@ $pagination: ".swiper-pagination-product-carousel";
 		transition: transform 0.4s ease, opacity 0.4s ease, filter 0.4s ease;
 	}
 
-	#{$wrapper}.has-image-zoom-out .gslider-product-carousel-image-link {
-		transform: scale(1.08);
-	}
-
 	@include image-zoom-on(":has(:focus-visible)");
 }
 
+/*
+ * "Zoom out" starts zoomed only where hover can undo it; touch screens keep
+ * the plain image.
+ */
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+
+	#{$wrapper}.has-image-zoom-out .gslider-product-carousel-image-link {
+		transform: scale(1.08);
+	}
 
 	@include image-zoom-on(":hover");
 }
