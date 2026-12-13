@@ -35,6 +35,11 @@ const THUMB_STRIP_NOTE = __(
 	'gslider-blocks'
 );
 
+const ARROW_VISIBILITY = [
+	{ label: __( 'Always', 'gslider-blocks' ), value: 'always' },
+	{ label: __( 'On Hover', 'gslider-blocks' ), value: 'hover' },
+];
+
 const OFFSET_BY_POSITION = {
 	'top-left': {
 		verticalKey: 'navigationArrowPositionTopOffset',
@@ -255,6 +260,27 @@ const NavigationSettingsPanel = ( {
 					/>
 				</>
 			) }
+
+			<SwitcherControl
+				label={ __( 'Arrow Visibility', 'gslider-blocks' ) }
+				options={ ARROW_VISIBILITY }
+				value={
+					attributes.navigationArrowVisibility === 'hover'
+						? 'hover'
+						: 'always'
+				}
+				onChange={ ( value ) =>
+					setAttributes( { navigationArrowVisibility: value } )
+				}
+				help={
+					attributes.navigationArrowVisibility === 'hover'
+						? __(
+								'The arrows show when the pointer is over the carousel or a control in it has keyboard focus. On touch screens they always show.',
+								'gslider-blocks'
+						  )
+						: ''
+				}
+			/>
 
 			<SwitcherControl
 				label={ __( 'Positioning', 'gslider-blocks' ) }

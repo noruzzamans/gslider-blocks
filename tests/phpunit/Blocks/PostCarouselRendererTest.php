@@ -1197,6 +1197,11 @@ class PostCarouselRendererTest {
 		);
 
 		$this->assert_true( false === stripos( $html_inside, 'javascript:' ), 'javascript: URI in Read More custom link is stripped by esc_url()' );
+		$this->assert_true( false === strpos( $html_inside, 'has-arrows-on-hover' ), 'Arrows stay always visible by default' );
+		$this->reset_state();
+		$hover = PostCarouselRenderer::render( array( 'blockId' => 'gslider-arrows-hover', 'navigationArrowVisibility' => 'hover' ) );
+		$this->assert_true( false !== strpos( $hover, 'has-arrows-on-hover' ), 'Arrows on hover are a wrapper class' );
+		$this->reset_state();
 		$this->assert_true( false === stripos( $html_inside, '<script' ), 'Script tags in custom arrow SVG are stripped cleanly' );
 		$this->assert_true( false === stripos( $html_inside, 'onclick' ), 'onclick handler in custom arrow SVG is stripped cleanly' );
 		$this->assert_true( false === stripos( $html_inside, 'onload' ), 'onload handler in Read More SVG is stripped cleanly' );

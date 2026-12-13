@@ -641,6 +641,8 @@ class ProductCarouselRendererTest {
 		$this->assert_contains( 'gslider-product-carousel-theme-card', $theme, 'Every slide holds the theme\'s loop item' );
 		$this->assert_not_contains( 'gslider-product-carousel-card', $theme, 'The GSlider card is not printed' );
 		$this->assert_not_contains( 'is-theme-card', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'cardSource' => 'other' ) ) ), 'An unknown card value keeps the GSlider card' );
+		$this->assert_contains( 'has-arrows-on-hover', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'navigationArrowVisibility' => 'hover' ) ) ), 'Arrows on hover are a wrapper class' );
+		$this->assert_not_contains( 'has-arrows-on-hover', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'navigationArrowVisibility' => 'sometimes' ) ) ), 'An unknown visibility keeps the arrows always visible' );
 
 		$html = ProductCarouselRenderer::render( array( 'cardEntranceAnimation' => 'fadeInUp', 'enableStaggerAnimation' => true, 'cardHoverAnimation' => 'lift', 'enableCardTilt' => true ) );
 		$this->assert_contains( 'gslider-card-hover-lift', $this->wrapper_class_of( $html ), 'The hover animation is a wrapper class' );

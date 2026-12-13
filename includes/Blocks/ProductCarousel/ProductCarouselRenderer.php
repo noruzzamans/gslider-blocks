@@ -464,6 +464,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
                     'enabled'          => $any_navigation,
                     'position_type'    => isset( $attributes['navigationArrowPositionType'] ) ? sanitize_html_class( (string) $attributes['navigationArrowPositionType'] ) : 'outside',
                     'arrow_position'   => isset( $attributes['navigationArrowPosition'] ) ? sanitize_html_class( (string) $attributes['navigationArrowPosition'] ) : 'center',
+                    'visibility'       => 'hover' === ( $attributes['navigationArrowVisibility'] ?? '' ) ? 'hover' : 'always',
                     'use_custom_icons' => ! empty( $attributes['navigationArrowsIconSwitcher'] ),
                     'left'             => self::arrow_config( $attributes, 'Left', __( 'Left Arrow', 'gslider-blocks' ) ),
                     'right'            => self::arrow_config( $attributes, 'Right', __( 'Right Arrow', 'gslider-blocks' ) ),

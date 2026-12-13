@@ -31,7 +31,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 974,
+  "totalAttributes": 975,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WP_Query",
@@ -148,6 +148,10 @@
     "navigationArrowPositionType": [
       "inside",
       "outside"
+    ],
+    "navigationArrowVisibility": [
+      "always",
+      "hover"
     ],
     "newsroomQueuePosition": [
       "right",
@@ -1062,6 +1066,10 @@
     "navigationArrowPositionType": {
       "type": "string",
       "default": "outside"
+    },
+    "navigationArrowVisibility": {
+      "type": "string",
+      "default": "always"
     },
     "navigationArrowPosition": {
       "type": "string",

@@ -663,6 +663,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                     'enabled'          => $any_navigation_enabled,
                     'position_type'    => $nav_position_type,
                     'arrow_position'   => $nav_arrow_position,
+                    'visibility'       => 'hover' === ( $attributes['navigationArrowVisibility'] ?? '' ) ? 'hover' : 'always',
                     'use_custom_icons' => isset( $attributes['navigationArrowsIconSwitcher'] ) ? (bool) $attributes['navigationArrowsIconSwitcher'] : false,
                     'left'             => array(
                         'align'     => isset( $attributes['navigationArrowsIconLeftAlign'] ) ? sanitize_text_field( (string) $attributes['navigationArrowsIconLeftAlign'] ) : 'icon',

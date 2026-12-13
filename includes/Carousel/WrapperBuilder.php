@@ -70,6 +70,11 @@ if ( ! class_exists( WrapperBuilder::class, false ) ) {
                 $wrapper_classes[] = 'has-autoplay-progress';
             }
 
+            // Arrows that show on hover and keyboard focus only; never in the marquee, which has none.
+            if ( ! empty( $navigation['enabled'] ) && 'hover' === ( $navigation['visibility'] ?? 'always' ) && 'marquee' !== $carousel_mode ) {
+                $wrapper_classes[] = 'has-arrows-on-hover';
+            }
+
             if ( 'vertical' === ( $context['carousel_direction'] ?? 'horizontal' ) ) {
                 $wrapper_classes[] = 'is-direction-vertical';
             }

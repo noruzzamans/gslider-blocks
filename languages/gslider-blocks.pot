@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T18:31:14+00:00\n"
+"POT-Creation-Date: 2026-12-13T18:36:13+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -605,15 +605,15 @@ msgstr ""
 msgid "%1$s: &ldquo;%2$s&rdquo;"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:468
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:469
 msgid "Left Arrow"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:469
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:470
 msgid "Right Arrow"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:500
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:501
 msgid "Product thumbnails"
 msgstr ""
 
@@ -1487,7 +1487,7 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:2750
 #: src/blocks/testimonial/inspector.js:1701
 #: src/blocks/testimonial/inspector.js:4676
-#: src/carousel/inspector/NavigationSettingsPanel.js:191
+#: src/carousel/inspector/NavigationSettingsPanel.js:196
 #: src/carousel/inspector/NavStylePanel.js:62
 msgid "Navigation"
 msgstr ""
@@ -1497,7 +1497,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector.js:1100
 #: src/blocks/logo-carousel/inspector.js:1098
 #: src/blocks/testimonial/inspector.js:1706
-#: src/carousel/inspector/NavigationSettingsPanel.js:227
+#: src/carousel/inspector/NavigationSettingsPanel.js:232
 msgid "Custom Icon"
 msgstr ""
 
@@ -1507,7 +1507,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector.js:1113
 #: src/blocks/logo-carousel/inspector.js:1111
 #: src/blocks/testimonial/inspector.js:1719
-#: src/carousel/inspector/NavigationSettingsPanel.js:237
+#: src/carousel/inspector/NavigationSettingsPanel.js:242
 msgid "Left Icon"
 msgstr ""
 
@@ -1517,7 +1517,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector.js:1172
 #: src/blocks/logo-carousel/inspector.js:1170
 #: src/blocks/testimonial/inspector.js:1778
-#: src/carousel/inspector/NavigationSettingsPanel.js:247
+#: src/carousel/inspector/NavigationSettingsPanel.js:252
 msgid "Right Icon"
 msgstr ""
 
@@ -1526,7 +1526,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector.js:1233
 #: src/blocks/logo-carousel/inspector.js:1231
 #: src/blocks/testimonial/inspector.js:1839
-#: src/carousel/inspector/NavigationSettingsPanel.js:260
+#: src/carousel/inspector/NavigationSettingsPanel.js:286
 msgid "Positioning"
 msgstr ""
 
@@ -1554,7 +1554,7 @@ msgstr ""
 #: src/blocks/testimonial/inspector.js:4543
 #: src/blocks/testimonial/inspector.js:5088
 #: src/blocks/testimonial/inspector.js:5111
-#: src/carousel/inspector/NavigationSettingsPanel.js:269
+#: src/carousel/inspector/NavigationSettingsPanel.js:295
 #: src/carousel/inspector/PaginationSettingsPanel.js:34
 #: src/carousel/inspector/PaginationStylePanel.js:91
 #: src/carousel/inspector/PaginationStylePanel.js:108
@@ -1566,7 +1566,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector.js:1254
 #: src/blocks/logo-carousel/inspector.js:1252
 #: src/blocks/testimonial/inspector.js:1860
-#: src/carousel/inspector/NavigationSettingsPanel.js:279
+#: src/carousel/inspector/NavigationSettingsPanel.js:305
 msgid "Arrow Direction"
 msgstr ""
 
@@ -1585,11 +1585,11 @@ msgstr ""
 #: src/blocks/testimonial/inspector.js:1874
 #: src/blocks/testimonial/inspector.js:1921
 #: src/blocks/testimonial/inspector.js:1969
-#: src/carousel/inspector/NavigationSettingsPanel.js:42
-#: src/carousel/inspector/NavigationSettingsPanel.js:50
-#: src/carousel/inspector/NavigationSettingsPanel.js:58
-#: src/carousel/inspector/NavigationSettingsPanel.js:74
-#: src/carousel/inspector/NavigationSettingsPanel.js:82
+#: src/carousel/inspector/NavigationSettingsPanel.js:47
+#: src/carousel/inspector/NavigationSettingsPanel.js:55
+#: src/carousel/inspector/NavigationSettingsPanel.js:63
+#: src/carousel/inspector/NavigationSettingsPanel.js:79
+#: src/carousel/inspector/NavigationSettingsPanel.js:87
 msgid "Top Offset"
 msgstr ""
 
@@ -1613,10 +1613,10 @@ msgstr ""
 #: src/blocks/testimonial/inspector.js:1942
 #: src/blocks/testimonial/inspector.js:2050
 #: src/blocks/testimonial/inspector.js:2105
-#: src/carousel/inspector/NavigationSettingsPanel.js:45
-#: src/carousel/inspector/NavigationSettingsPanel.js:53
-#: src/carousel/inspector/NavigationSettingsPanel.js:69
-#: src/carousel/inspector/NavigationSettingsPanel.js:77
+#: src/carousel/inspector/NavigationSettingsPanel.js:50
+#: src/carousel/inspector/NavigationSettingsPanel.js:58
+#: src/carousel/inspector/NavigationSettingsPanel.js:74
+#: src/carousel/inspector/NavigationSettingsPanel.js:82
 msgid "Left Offset"
 msgstr ""
 
@@ -1630,8 +1630,8 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:1553
 #: src/blocks/testimonial/inspector.js:1990
 #: src/blocks/testimonial/inspector.js:2161
-#: src/carousel/inspector/NavigationSettingsPanel.js:61
-#: src/carousel/inspector/NavigationSettingsPanel.js:85
+#: src/carousel/inspector/NavigationSettingsPanel.js:66
+#: src/carousel/inspector/NavigationSettingsPanel.js:90
 msgid "Right Offset"
 msgstr ""
 
@@ -1650,7 +1650,7 @@ msgstr ""
 #: src/blocks/testimonial/inspector.js:2021
 #: src/blocks/testimonial/inspector.js:2076
 #: src/blocks/testimonial/inspector.js:2132
-#: src/carousel/inspector/NavigationSettingsPanel.js:66
+#: src/carousel/inspector/NavigationSettingsPanel.js:71
 msgid "Bottom Offset"
 msgstr ""
 
@@ -1662,7 +1662,7 @@ msgstr ""
 #: src/blocks/post-carousel/inspector/styles/TaxonomyStylePanel.js:101
 #: src/blocks/testimonial/inspector.js:2191
 #: src/blocks/testimonial/inspector.js:3871
-#: src/carousel/inspector/NavigationSettingsPanel.js:335
+#: src/carousel/inspector/NavigationSettingsPanel.js:361
 msgid "Gap"
 msgstr ""
 
@@ -1710,7 +1710,7 @@ msgstr ""
 #: src/blocks/testimonial/inspector.js:4500
 #: src/blocks/testimonial/inspector.js:6126
 #: src/carousel/inspector/AdvancedTab.js:50
-#: src/carousel/inspector/NavigationSettingsPanel.js:361
+#: src/carousel/inspector/NavigationSettingsPanel.js:387
 msgid "Padding"
 msgstr ""
 
@@ -3304,10 +3304,12 @@ msgid "Bottom Right"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/ContentOrderPanel.js:65
+#: src/carousel/inspector/NavigationSettingsPanel.js:39
 msgid "Always"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/ContentOrderPanel.js:66
+#: src/carousel/inspector/NavigationSettingsPanel.js:40
 msgid "On Hover"
 msgstr ""
 
@@ -5703,16 +5705,24 @@ msgstr ""
 msgid "The strip shows under the Standard Carousel mode. The marquee and the desktop grid do not use it, and Newsroom Stage and Overlay Grid have their own navigation."
 msgstr ""
 
-#: src/carousel/inspector/NavigationSettingsPanel.js:196
+#: src/carousel/inspector/NavigationSettingsPanel.js:201
 msgid "Thumbnail Strip"
 msgstr ""
 
-#: src/carousel/inspector/NavigationSettingsPanel.js:197
+#: src/carousel/inspector/NavigationSettingsPanel.js:202
 msgid "A row of post images under the slider; click one to show its post."
 msgstr ""
 
-#: src/carousel/inspector/NavigationSettingsPanel.js:213
+#: src/carousel/inspector/NavigationSettingsPanel.js:218
 msgid "Thumbnail Size"
+msgstr ""
+
+#: src/carousel/inspector/NavigationSettingsPanel.js:265
+msgid "Arrow Visibility"
+msgstr ""
+
+#: src/carousel/inspector/NavigationSettingsPanel.js:277
+msgid "The arrows show when the pointer is over the carousel or a control in it has keyboard focus. On touch screens they always show."
 msgstr ""
 
 #: src/components/animation-control/index.js:17

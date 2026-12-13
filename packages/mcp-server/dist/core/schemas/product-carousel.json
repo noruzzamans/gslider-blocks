@@ -27,7 +27,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 677,
+  "totalAttributes": 678,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -112,6 +112,10 @@
     "navigationArrowPositionType": [
       "inside",
       "outside"
+    ],
+    "navigationArrowVisibility": [
+      "always",
+      "hover"
     ],
     "order": [
       "desc",
@@ -739,6 +743,10 @@
     "navigationArrowPositionType": {
       "type": "string",
       "default": "outside"
+    },
+    "navigationArrowVisibility": {
+      "type": "string",
+      "default": "always"
     },
     "navigationArrowPosition": {
       "type": "string",

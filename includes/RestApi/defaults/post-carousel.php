@@ -339,6 +339,7 @@ return [
 	'navigationArrowBoxShadowHoverValues' => [],
 	'navigationArrowBoxShadowHoverCssValue' => '',
 	'navigationArrowPositionType' => 'outside',
+	'navigationArrowVisibility' => 'always',
 	'navigationArrowPosition' => 'center',
 	'navigationArrowDirection' => 'row',
 	'navigationArrowPositionTopOffset' => [

@@ -130,6 +130,7 @@ class WrapperBuilderTest {
 		$this->test_build_uses_the_wrapper_class_argument();
 		$this->test_build_class_order_with_every_state();
 		$this->test_build_marquee_hides_the_progress_class();
+		$this->test_build_arrows_on_hover();
 		$this->test_build_animation_stagger_and_tilt_data();
 		$this->test_attributes_drops_empty_classes_and_adds_the_id_last();
 		fwrite( STDOUT, "\nAll WrapperBuilder unit tests passed successfully!\n" );
@@ -220,6 +221,38 @@ class WrapperBuilderTest {
 				)
 			),
 			'The marquee has no progress class'
+		);
+	}
+
+	/**
+	 * Arrows on hover add a class only with the option on, the arrows enabled
+	 * and a mode that has arrows.
+	 *
+	 * @return void
+	 */
+	public function test_build_arrows_on_hover(): void {
+		$navigation = static function ( array $extra ) {
+			return array( 'navigation' => array_merge( array( 'position_type' => 'outside', 'arrow_position' => 'center', 'enabled' => true ), $extra ) );
+		};
+		$this->assert_same(
+			'gslider-post-carousel-wrapper gslider-test1234 is-mode-carousel outside center has-arrows-on-hover',
+			$this->class_of( WrapperBuilder::build( $this->context( $navigation( array( 'visibility' => 'hover' ) ) ), array() ) ),
+			'Arrows on hover add one class after the position classes'
+		);
+		$this->assert_same(
+			'gslider-post-carousel-wrapper gslider-test1234 is-mode-carousel outside center',
+			$this->class_of( WrapperBuilder::build( $this->context( $navigation( array( 'visibility' => 'always' ) ) ), array() ) ),
+			'Always-visible arrows add nothing, so existing output is unchanged'
+		);
+		$this->assert_same(
+			false,
+			strpos( $this->class_of( WrapperBuilder::build( $this->context( $navigation( array( 'visibility' => 'hover', 'enabled' => false ) ) ), array() ) ), 'has-arrows-on-hover' ),
+			'No class without arrows'
+		);
+		$this->assert_same(
+			false,
+			strpos( $this->class_of( WrapperBuilder::build( $this->context( array_merge( $navigation( array( 'visibility' => 'hover' ) ), array( 'carousel_mode' => 'marquee' ) ) ), array() ) ), 'has-arrows-on-hover' ),
+			'No class in the marquee, which has no arrows'
 		);
 	}
 

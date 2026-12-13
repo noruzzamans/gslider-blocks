@@ -105,6 +105,21 @@
 @mixin unavailable-arrows {
 
 	/*
+	 * Arrows on hover (`has-arrows-on-hover`): hidden until the pointer is over
+	 * the carousel or a control in it has focus. They stay in the tab order,
+	 * so focusing one shows it. Screens without hover keep them visible. The
+	 * arrows' own transition (the block style's `transition: all`) fades them.
+	 */
+	@media (hover: hover) {
+
+		&.has-arrows-on-hover:not(:hover):not(:focus-within) .swiper-button-prev,
+		&.has-arrows-on-hover:not(:hover):not(:focus-within) .swiper-button-next {
+			opacity: 0;
+		}
+	}
+
+
+	/*
 	 * Outside arrows are siblings of .swiper, so Swiper's own
 	 * "navigation disabled" rule cannot reach them on a breakpoint where
 	 * navigation is off.

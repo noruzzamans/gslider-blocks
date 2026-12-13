@@ -479,6 +479,11 @@ const carouselAttributes = {
 		type: 'string',
 		default: 'outside',
 	},
+	/** `always`, or `hover`: the arrows show on hover and keyboard focus. */
+	navigationArrowVisibility: {
+		type: 'string',
+		default: 'always',
+	},
 
 	navigationArrowPosition: {
 		type: 'string',
