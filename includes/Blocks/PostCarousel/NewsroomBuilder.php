@@ -67,7 +67,8 @@ if ( ! class_exists( NewsroomBuilder::class, false ) ) {
 
             $active_class = 0 === $index ? ' swiper-slide-thumb-active' : '';
 
-            // Thumbnail markup
+            // Thumbnail markup. The image is decorative: the title below already names the item,
+            // so an alt text would make screen readers read the title twice.
             $thumb_html = '';
             if ( has_post_thumbnail( $post_id ) ) {
                 $thumb_id   = (int) get_post_thumbnail_id( $post_id );
@@ -76,15 +77,14 @@ if ( ! class_exists( NewsroomBuilder::class, false ) ) {
                     'thumbnail',
                     false,
                     array(
-                        'alt'     => the_title_attribute( array( 'echo' => false, 'post' => $post_id ) ),
+                        'alt'     => '',
                         'loading' => 'lazy',
                     )
                 );
             } elseif ( ! empty( $context['fallback_thumbnail_url'] ) ) {
                 $thumb_html = sprintf(
-                    '<img class="gslider-queue-fallback-img" src="%s" alt="%s" loading="lazy" />',
-                    esc_url( $context['fallback_thumbnail_url'] ),
-                    the_title_attribute( array( 'echo' => false, 'post' => $post_id ) )
+                    '<img class="gslider-queue-fallback-img" src="%s" alt="" loading="lazy" />',
+                    esc_url( $context['fallback_thumbnail_url'] )
                 );
             }
 

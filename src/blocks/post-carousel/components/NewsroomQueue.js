@@ -102,9 +102,10 @@ export default function NewsroomQueue( {
 							/>
 							<div className="gslider-queue-thumb">
 								{ thumbUrl ? (
+									// Decorative: the title below names the item.
 									<img
 										src={ thumbUrl }
-										alt={ title }
+										alt=""
 										loading="lazy"
 									/>
 								) : (
