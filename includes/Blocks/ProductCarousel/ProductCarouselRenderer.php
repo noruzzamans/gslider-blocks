@@ -171,7 +171,8 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $layout   = array_merge( false !== ( $attributes['equalHeight'] ?? true ) ? array( 'has-equal-height' ) : array(), ! empty( $attributes['wholeCardLink'] ) ? array( 'has-card-link' ) : array(), 'theme' === ( $attributes['cardSource'] ?? '' ) ? array( 'is-theme-card' ) : array(), self::badge_classes( $attributes ), self::image_classes( $attributes ), self::visibility_classes( $attributes ) );
             $wrapper  = WrapperBuilder::build( $context, $settings, self::WRAPPER_CLASS, array( 'woocommerce', 'is-preset-' . $context['preset_style'] ), $layout );
             if ( $recent ) {
-                $wrapper .= self::recently_viewed_attributes( $attributes, $card_settings, $query_options, self::current_post_id( $block ), empty( $slides ) );
+                $page_id  = self::current_post_id( $block );
+                $wrapper .= self::recently_viewed_attributes( $attributes, $card_settings, $query_options, $page_id > 0 && 'product' === get_post_type( $page_id ) ? $page_id : 0, empty( $slides ) );
             }
 
             // The marquee never stops on a product, so it has no arrows or pagination.
