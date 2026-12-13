@@ -166,8 +166,10 @@ const ProductRating = ( { product, showReviewCount, showEmptyRating } ) => {
 /**
  * The stock text and bar the PHP card prints. The text is the Store API's
  * `stock_availability`, the same text wc_get_stock_html() prints. The
- * Store API has no sales count, so the editor bar is a sample (half full)
- * for products with a low-stock count; the page shows the real one.
+ * Store API has no stock or sales count, so the editor bar is a sample
+ * (half full) for in-stock products that show a stock text, which with
+ * WooCommerce's default stock format are the products that track stock;
+ * the page shows the real bar.
  *
  * @param {Object}  props           Component props.
  * @param {Object}  props.product   Store API product.
@@ -178,7 +180,8 @@ const ProductRating = ( { product, showReviewCount, showEmptyRating } ) => {
 const ProductStock = ( { product, showLabel, showBar } ) => {
 	const availability = product.stock_availability || {};
 	const label = showLabel && availability.text ? availability.text : '';
-	const bar = showBar && Number.isFinite( product.low_stock_remaining );
+	const bar =
+		showBar && availability.class === 'in-stock' && !! availability.text;
 	if ( ! label && ! bar ) {
 		return null;
 	}
