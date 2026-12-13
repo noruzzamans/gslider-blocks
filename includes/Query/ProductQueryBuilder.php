@@ -118,6 +118,41 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
         }
 
         /**
+         * WP_Query arguments for the shop's best sellers: published products
+         * with at least one sale, most sold first, as IDs.
+         *
+         * Used by the Best seller badge, which reads this ranking once per block.
+         *
+         * @since 1.2.4
+         *
+         * @param int $count How many products, 1 to 100.
+         * @return array
+         */
+        public static function best_seller_query_args( int $count ): array {
+            return array(
+                'post_type'           => 'product',
+                'post_status'         => 'publish',
+                'posts_per_page'      => max( 1, min( 100, $count ) ),
+                'fields'              => 'ids',
+                'no_found_rows'       => true,
+                'ignore_sticky_posts' => true,
+                'meta_key'            => 'total_sales', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- One ranked query per block, as WooCommerce's own popularity sort.
+                'orderby'             => array(
+                    'meta_value_num' => 'DESC',
+                    'ID'             => 'DESC',
+                ),
+                'meta_query'          => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- See above.
+                    array(
+                        'key'     => 'total_sales',
+                        'value'   => 0,
+                        'compare' => '>',
+                        'type'    => 'NUMERIC',
+                    ),
+                ),
+            );
+        }
+
+        /**
          * Builds the WP_Query arguments for the parsed options.
          *
          * A source with nothing to show (no sale, no featured product, no

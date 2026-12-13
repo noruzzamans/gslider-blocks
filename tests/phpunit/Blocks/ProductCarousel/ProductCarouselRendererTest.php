@@ -126,6 +126,7 @@ require_once ABSPATH . 'includes/Utils/Helper.php';
 require_once ABSPATH . 'includes/Query/PostQueryBuilder.php';
 require_once ABSPATH . 'includes/Query/ProductQueryBuilder.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/WooCommerceSupport.php';
+require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductBadges.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductCardBuilder.php';
 require_once ABSPATH . 'includes/Blocks/PostCarousel/SchemaBuilder.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductSchemaBuilder.php';
@@ -466,6 +467,10 @@ class ProductCarouselRendererTest {
 		$this->assert_same( 8, $GLOBALS['gslider_test_query_args']['posts_per_page'] ?? null, 'The product count reaches the query' );
 		$this->assert_same( 'product', $GLOBALS['gslider_test_query_args']['post_type'] ?? null, 'The query is for products' );
 
+		$html = ProductCarouselRenderer::render( array( 'productsPerPage' => array( 'Desktop' => 8 ), 'showBestSellerBadge' => array( 'Desktop' => true ) ) );
+		$this->assert_same( 8, $GLOBALS['gslider_test_query_args']['posts_per_page'] ?? null, 'The best-seller ranking is read before the products, once per block' );
+		$this->assert_contains( 'gslider-product-carousel-badge is-best-seller', $html, 'Best sellers get the badge on the page' );
+
 		$GLOBALS['gslider_test_ignore_limit'] = true;
 		$html                                 = ProductCarouselRenderer::render( array( 'productsPerPage' => array( 'Desktop' => 30 ) ) );
 		$GLOBALS['gslider_test_ignore_limit'] = false;
@@ -528,6 +533,9 @@ class ProductCarouselRendererTest {
 				'badge_text'              => '',
 				'show_out_of_stock_badge' => false,
 				'out_of_stock_text'       => '',
+				'sale_position'           => 'top-left',
+				'out_of_stock_position'   => 'top-left',
+				'badges'                  => array(),
 				'show_stock_bar'          => false,
 			),
 			ProductCarouselRenderer::build_card_context( array() ),

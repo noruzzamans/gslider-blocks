@@ -89,7 +89,7 @@ const SEARCH_DELAY = 300;
  * @param {string} taxonomy Taxonomy slug.
  * @return {Array<{value: number, label: string}>} Term options.
  */
-const useTermOptions = ( taxonomy ) => {
+export const useTermOptions = ( taxonomy ) => {
 	const terms = useSelect(
 		( select ) =>
 			select( 'core' ).getEntityRecords( 'taxonomy', taxonomy, {

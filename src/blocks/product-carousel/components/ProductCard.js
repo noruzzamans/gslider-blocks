@@ -320,6 +320,9 @@ const AddToCartButton = ( { product, buttonText } ) => {
  * @param {string}  props.badgeText           Custom sale badge text, or empty.
  * @param {boolean} props.showOutOfStockBadge Whether sold-out products show the out-of-stock badge.
  * @param {string}  props.outOfStockText      Custom out-of-stock badge text, or empty.
+ * @param {string}  props.salePosition        Corner of the sale badge.
+ * @param {string}  props.outOfStockPosition  Corner of the out-of-stock badge.
+ * @param {Array}   props.badges              Other badges the product earns, from badgesFor().
  * @param {boolean} props.lazyLoad            Whether the image loads lazily.
  * @param {string}  props.slideClass          Class of the outer element.
  * @return {Element} Slide.
@@ -342,6 +345,9 @@ const ProductCard = ( {
 	badgeText = '',
 	showOutOfStockBadge = false,
 	outOfStockText = '',
+	salePosition = 'top-left',
+	outOfStockPosition = 'top-left',
+	badges = [],
 	lazyLoad = true,
 	slideClass = 'swiper-slide',
 } ) => {
@@ -352,6 +358,39 @@ const ProductCard = ( {
 		: 'h3';
 
 	// One link per card: with the name linked, the image link is a pointer-only duplicate.
+	// The sale or out-of-stock badge; other badges in its corner stack under it.
+	let primary = null;
+	if ( showOutOfStockBadge && ! product.is_in_stock ) {
+		primary = {
+			corner: outOfStockPosition,
+			element: (
+				<span className="gslider-product-carousel-out-of-stock">
+					{ String( outOfStockText || '' )
+						.replace( /<[^>]*>/g, '' )
+						.trim() || __( 'Out of stock', 'gslider-blocks' ) }
+				</span>
+			),
+		};
+	} else if ( showBadge && product.on_sale ) {
+		primary = {
+			corner: salePosition,
+			element: (
+				<span className="onsale">
+					{ saleBadgeText( product, badgeContent, badgeText ) }
+				</span>
+			),
+		};
+	}
+	const stacks = {};
+	badges
+		.filter( ( item ) => item.key !== 'top_rated' || ratingsEnabled() )
+		.forEach( ( item ) => {
+			stacks[ item.position ] = [
+				...( stacks[ item.position ] || [] ),
+				item,
+			];
+		} );
+
 	const imageLinkProps = showName
 		? { tabIndex: -1, 'aria-hidden': true }
 		: { 'aria-label': name };
@@ -372,23 +411,26 @@ const ProductCard = ( {
 								lazyLoad={ lazyLoad }
 							/>
 						</a>
-						{ showOutOfStockBadge && ! product.is_in_stock ? (
-							<span className="gslider-product-carousel-out-of-stock">
-								{ String( outOfStockText || '' )
-									.replace( /<[^>]*>/g, '' )
-									.trim() ||
-									__( 'Out of stock', 'gslider-blocks' ) }
-							</span>
-						) : (
-							showBadge &&
-							product.on_sale && (
-								<span className="onsale">
-									{ saleBadgeText(
-										product,
-										badgeContent,
-										badgeText
-									) }
-								</span>
+						{ primary &&
+							! stacks[ primary.corner ] &&
+							primary.element }
+						{ Object.entries( stacks ).map(
+							( [ corner, items ] ) => (
+								<div
+									key={ corner }
+									className={ `gslider-product-carousel-badges is-${ corner }` }
+								>
+									{ primary?.corner === corner &&
+										primary.element }
+									{ items.map( ( item ) => (
+										<span
+											key={ item.key }
+											className={ `gslider-product-carousel-badge is-${ item.className }` }
+										>
+											{ item.text }
+										</span>
+									) ) }
+								</div>
 							)
 						) }
 					</div>

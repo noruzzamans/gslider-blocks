@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T15:59:59+00:00\n"
+"POT-Creation-Date: 2026-12-13T16:00:55+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -100,7 +100,7 @@ msgid "News Ticker"
 msgstr ""
 
 #: includes/Admin/DashboardController.php:544
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:155
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:158
 #: admin/src/tabs/BlocksTab.js:93
 #: src/blocks/product-carousel/edit.js:222
 msgid "Product Carousel"
@@ -366,35 +366,56 @@ msgstr ""
 msgid "Read More"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:157
-#: src/blocks/product-carousel/components/ProductCard.js:380
+#: includes/Blocks/ProductCarousel/ProductBadges.php:188
+#: src/blocks/product-carousel/components/productBadges.js:34
+msgid "New"
+msgstr ""
+
+#: includes/Blocks/ProductCarousel/ProductBadges.php:190
+#: src/blocks/product-carousel/components/productBadges.js:35
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:31
+msgid "Featured"
+msgstr ""
+
+#: includes/Blocks/ProductCarousel/ProductBadges.php:192
+#: src/blocks/product-carousel/components/productBadges.js:36
+msgid "Best seller"
+msgstr ""
+
+#: includes/Blocks/ProductCarousel/ProductBadges.php:194
+#: src/blocks/product-carousel/components/productBadges.js:37
+msgid "Top rated"
+msgstr ""
+
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:163
+#: src/blocks/product-carousel/components/ProductCard.js:370
 msgid "Out of stock"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:226
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:253
 #: src/blocks/product-carousel/components/ProductCard.js:121
 msgid "Sale!"
 msgstr ""
 
 #. translators: %d: discount in percent.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:238
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:265
 #: src/blocks/product-carousel/components/ProductCard.js:136
 msgid "Up to -%d%%"
 msgstr ""
 
 #. translators: %d: discount in percent.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:240
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:267
 #: src/blocks/product-carousel/components/ProductCard.js:138
 msgid "-%d%%"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:321
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:348
 #: src/blocks/product-carousel/components/ProductCard.js:175
 msgid "Not yet rated"
 msgstr ""
 
 #. translators: %s: number of customer reviews.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:334
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:361
 #: src/blocks/product-carousel/components/ProductCard.js:188
 msgid "%s customer review"
 msgid_plural "%s customer reviews"
@@ -402,24 +423,24 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of items sold, 2: number of items left.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:369
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:396
 msgid "%1$s sold, %2$s left"
 msgstr ""
 
 #. translators: 1: button text, 2: product name.
-#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:410
+#: includes/Blocks/ProductCarousel/ProductCardBuilder.php:437
 msgid "%1$s: &ldquo;%2$s&rdquo;"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:321
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:327
 msgid "Left Arrow"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:322
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:328
 msgid "Right Arrow"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:353
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:359
 msgid "Product thumbnails"
 msgstr ""
 
@@ -1333,6 +1354,7 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:1650
 #: src/blocks/logo-carousel/inspector.js:3162
 #: src/blocks/logo-carousel/inspector.js:3185
+#: src/blocks/product-carousel/inspector/BadgePanels.js:236
 #: src/blocks/product-carousel/inspector/TextStylePanels.js:173
 #: src/blocks/product-carousel/inspector/TextStylePanels.js:255
 #: src/blocks/testimonial/inspector.js:1850
@@ -3005,6 +3027,7 @@ msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/ContentOrderPanel.js:17
 #: src/blocks/post-carousel/inspector/styles/StylesTab.js:68
+#: src/blocks/product-carousel/inspector/BadgePanels.js:148
 #: src/blocks/product-carousel/inspector/ProductsPanel.js:345
 #: src/components/query-settings-panel/index.js:1403
 #: src/components/query-settings-panel/index.js:1408
@@ -3040,12 +3063,14 @@ msgid "Both (Category & Tag)"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/ContentOrderPanel.js:58
+#: src/blocks/product-carousel/inspector/BadgePanels.js:16
 #: src/blocks/product-carousel/inspector/TextStylePanels.js:18
 #: src/constants/index.js:236
 msgid "Top Left"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/ContentOrderPanel.js:59
+#: src/blocks/product-carousel/inspector/BadgePanels.js:17
 #: src/blocks/product-carousel/inspector/TextStylePanels.js:19
 #: src/constants/index.js:238
 msgid "Top Right"
@@ -3053,12 +3078,14 @@ msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/ContentOrderPanel.js:60
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:88
+#: src/blocks/product-carousel/inspector/BadgePanels.js:18
 #: src/blocks/product-carousel/inspector/TextStylePanels.js:20
 #: src/constants/index.js:239
 msgid "Bottom Left"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/ContentOrderPanel.js:61
+#: src/blocks/product-carousel/inspector/BadgePanels.js:19
 #: src/blocks/product-carousel/inspector/TextStylePanels.js:21
 #: src/constants/index.js:241
 msgid "Bottom Right"
@@ -3798,6 +3825,7 @@ msgid "Icon Hover Rotation (deg)"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/styles/StylesTab.js:82
+#: src/blocks/product-carousel/inspector/BadgePanels.js:158
 #: src/blocks/product-carousel/inspector/ProductsPanel.js:367
 #: src/components/query-settings-panel/index.js:1404
 #: src/components/query-settings-panel/index.js:1409
@@ -3993,69 +4021,69 @@ msgstr ""
 msgid "Stock bar: the page shows how many were sold and how many are left."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:33
+#: src/blocks/product-carousel/components/ProductPreview.js:39
 msgid "No product category chosen"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:34
+#: src/blocks/product-carousel/components/ProductPreview.js:40
 msgid "Choose at least one product category, or show other products."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:41
+#: src/blocks/product-carousel/components/ProductPreview.js:47
 msgid "No product tag chosen"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:42
+#: src/blocks/product-carousel/components/ProductPreview.js:48
 msgid "Choose at least one product tag, or show other products."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:49
+#: src/blocks/product-carousel/components/ProductPreview.js:55
 msgid "No product picked"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:50
+#: src/blocks/product-carousel/components/ProductPreview.js:56
 msgid "Pick the products to show, or show other products."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:57
+#: src/blocks/product-carousel/components/ProductPreview.js:63
 msgid "No products to show yet"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:58
+#: src/blocks/product-carousel/components/ProductPreview.js:64
 msgid "Publish products in WooCommerce and make sure they are visible in the shop."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:65
+#: src/blocks/product-carousel/components/ProductPreview.js:71
 msgid "No products match these settings"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:69
+#: src/blocks/product-carousel/components/ProductPreview.js:75
 msgid "No published product that is visible in the shop matches these settings. Change them, or show other products."
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:161
+#: src/blocks/product-carousel/components/ProductPreview.js:177
 msgid "Loading products…"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:166
+#: src/blocks/product-carousel/components/ProductPreview.js:182
 msgid "The products could not be loaded"
 msgstr ""
 
 #. translators: %s: error message from the WooCommerce Store API.
-#: src/blocks/product-carousel/components/ProductPreview.js:178
+#: src/blocks/product-carousel/components/ProductPreview.js:194
 msgid "WooCommerce answered: %s"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:181
+#: src/blocks/product-carousel/components/ProductPreview.js:197
 msgid "unknown error"
 msgstr ""
 
-#: src/blocks/product-carousel/components/ProductPreview.js:211
+#: src/blocks/product-carousel/components/ProductPreview.js:227
 msgid "Show the latest products"
 msgstr ""
 
 #. translators: %d: number of products in the preview.
-#: src/blocks/product-carousel/components/ProductPreview.js:219
+#: src/blocks/product-carousel/components/ProductPreview.js:235
 msgid "%d product shown."
 msgid_plural "%d products shown."
 msgstr[0] ""
@@ -4070,8 +4098,93 @@ msgstr ""
 msgid "Product Carousel needs WooCommerce %1$s or newer. This site runs WooCommerce %2$s. Update WooCommerce to use it. Until then, nothing shows on the page."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector.js:88
+#: src/blocks/product-carousel/inspector.js:89
 msgid "Show Part of the Next Product"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/BadgePanels.js:25
+msgid "New Badge"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/BadgePanels.js:26
+msgid "Shown on products published in the last days set below."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/BadgePanels.js:32
+msgid "Featured Badge"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/BadgePanels.js:33
+msgid "Shown on products marked as featured in WooCommerce."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/BadgePanels.js:39
+msgid "Best Seller Badge"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/BadgePanels.js:40
+msgid "Shown on the shop’s most sold products that have at least one sale."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/BadgePanels.js:46
+msgid "Top Rated Badge"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/BadgePanels.js:47
+msgid "Shown on reviewed products rated at or above the minimum, when star ratings are on in WooCommerce."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/BadgePanels.js:53
+msgid "Custom Badge"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/BadgePanels.js:54
+msgid "Your text, shown on products in any of the chosen categories or tags."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/BadgePanels.js:85
+msgid "Published in the Last (days)"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/BadgePanels.js:93
+msgid "Top Sellers Counted"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/BadgePanels.js:101
+msgid "Minimum Rating"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/BadgePanels.js:192
+#: src/blocks/product-carousel/inspector/BadgePanels.js:289
+msgid "Product Badges"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/BadgePanels.js:216
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:165
+#: src/blocks/product-carousel/inspector/TextStylePanels.js:244
+msgid "Badge Text"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/BadgePanels.js:225
+msgid "The badge shows only with a text."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/BadgePanels.js:229
+msgid "Leave empty to keep the default text."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/BadgePanels.js:295
+msgid "Turn a badge on in the Product Badges settings to style it."
+msgstr ""
+
+#. translators: %s: badge name, such as "New Badge".
+#: src/blocks/product-carousel/inspector/BadgePanels.js:308
+msgid "%s: Text Color"
+msgstr ""
+
+#. translators: %s: badge name, such as "New Badge".
+#: src/blocks/product-carousel/inspector/BadgePanels.js:322
+msgid "%s: Background Color"
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/ButtonPanels.js:30
@@ -4109,10 +4222,6 @@ msgstr ""
 
 #: src/blocks/product-carousel/inspector/ProductsPanel.js:30
 msgid "Latest"
-msgstr ""
-
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:31
-msgid "Featured"
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/ProductsPanel.js:32
@@ -4433,11 +4542,6 @@ msgstr ""
 
 #: src/blocks/product-carousel/inspector/TextStylePanels.js:159
 msgid "The discount is worked out from the regular and sale price. Variable and grouped products show their largest discount, as \"Up to -25%\"."
-msgstr ""
-
-#: src/blocks/product-carousel/inspector/TextStylePanels.js:165
-#: src/blocks/product-carousel/inspector/TextStylePanels.js:244
-msgid "Badge Text"
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/TextStylePanels.js:170

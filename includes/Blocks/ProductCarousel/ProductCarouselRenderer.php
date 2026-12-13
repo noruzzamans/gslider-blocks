@@ -104,11 +104,14 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
                 return '';
             }
 
+            // Badge data is read once per block, before the products.
+            $card_context           = self::build_card_context( $attributes );
+            $card_context['badges'] = ProductBadges::load( $card_context['badges'] );
+
             $query_options = ProductQueryBuilder::parse_query_options( $attributes );
             $products      = ProductQueryBuilder::query( $query_options );
             $posts         = is_array( $products->posts ) ? array_slice( $products->posts, 0, ProductQueryBuilder::MAX_PRODUCTS ) : array();
 
-            $card_context = self::build_card_context( $attributes );
             $eager_cards  = ! empty( $attributes['aboveTheFold'] ) ? self::first_view_count( $attributes ) : 0;
             $slides       = array();
             $shown        = array();
@@ -242,6 +245,9 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $context['badge_text']              = isset( $attributes['saleBadgeText'] ) && is_string( $attributes['saleBadgeText'] ) ? $attributes['saleBadgeText'] : '';
             $context['show_out_of_stock_badge'] = isset( $attributes['showOutOfStockBadge'] ) && is_array( $attributes['showOutOfStockBadge'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showOutOfStockBadge'] );
             $context['out_of_stock_text']       = isset( $attributes['outOfStockBadgeText'] ) && is_string( $attributes['outOfStockBadgeText'] ) ? $attributes['outOfStockBadgeText'] : '';
+            $context['sale_position']           = isset( $attributes['saleBadgePosition'] ) && in_array( $attributes['saleBadgePosition'], ProductBadges::POSITIONS, true ) ? $attributes['saleBadgePosition'] : 'top-left';
+            $context['out_of_stock_position']   = isset( $attributes['outOfStockBadgePosition'] ) && in_array( $attributes['outOfStockBadgePosition'], ProductBadges::POSITIONS, true ) ? $attributes['outOfStockBadgePosition'] : 'top-left';
+            $context['badges']                  = ProductBadges::parse( $attributes );
             $context['show_stock_bar']          = isset( $attributes['showStockBar'] ) && is_array( $attributes['showStockBar'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showStockBar'] );
             return $context;
         }

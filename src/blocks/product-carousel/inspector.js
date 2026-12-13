@@ -29,6 +29,7 @@ import CardStylePanel from './inspector/CardStylePanel';
 import { ButtonPanel, ButtonStylePanel } from './inspector/ButtonPanels';
 import { RatingPanel, RatingStylePanel } from './inspector/RatingPanels';
 import StockStylePanel from './inspector/StockStylePanel';
+import { BadgesPanel, BadgesStylePanel } from './inspector/BadgePanels';
 import {
 	NameStylePanel,
 	PriceStylePanel,
@@ -120,6 +121,13 @@ const Inspector = ( { attributes, setAttributes } ) => {
 						isOpen={ openPanel === 'rating' }
 						onToggle={ () => togglePanel( 'rating' ) }
 					/>
+					<BadgesPanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						deviceType={ deviceType }
+						isOpen={ openPanel === 'badges' }
+						onToggle={ () => togglePanel( 'badges' ) }
+					/>
 					<ButtonPanel
 						attributes={ attributes }
 						setAttributes={ setAttributes }
@@ -190,6 +198,12 @@ const Inspector = ( { attributes, setAttributes } ) => {
 						deviceType={ deviceType }
 						isOpen={ openPanel === 'out-of-stock-style' }
 						onToggle={ () => togglePanel( 'out-of-stock-style' ) }
+					/>
+					<BadgesStylePanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						isOpen={ openPanel === 'badges-style' }
+						onToggle={ () => togglePanel( 'badges-style' ) }
 					/>
 					<ButtonStylePanel
 						attributes={ attributes }

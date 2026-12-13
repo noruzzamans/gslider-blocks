@@ -76,6 +76,10 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          * - `show_out_of_stock_badge`: an "Out of stock" badge on sold-out products,
          *   in place of the sale badge (default off).
          * - `out_of_stock_text`: text for that badge; empty keeps "Out of stock".
+         * - `sale_position`, `out_of_stock_position`: the corners of those badges,
+         *   so other badges in the same corner stack under them.
+         * - `badges`: New, Featured, Best seller, Top rated and custom badge
+         *   settings from ProductBadges::parse() and ProductBadges::load().
          * - `image_size`: image size, default `woocommerce_thumbnail`.
          * - `lazy_load`: whether the image loads lazily, default true.
          * - `fetch_priority`: `high` to ask the browser for the image first;
@@ -150,8 +154,10 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             }
             $image = self::shows( $context, 'show_image' ) ? $product->get_image( $image_size, $image_attr ) : '';
 
-            $badge = '';
+            $badge        = '';
+            $badge_corner = (string) ( $context['sale_position'] ?? 'top-left' );
             if ( ! empty( $context['show_out_of_stock_badge'] ) && ! $product->is_in_stock() ) {
+                $badge_corner = (string) ( $context['out_of_stock_position'] ?? 'top-left' );
                 // Shown instead of the sale badge: a sold-out product cannot be bought at any price.
                 $text  = trim( wp_strip_all_tags( (string) ( $context['out_of_stock_text'] ?? '' ) ) );
                 $badge = '<span class="gslider-product-carousel-out-of-stock">' . esc_html( '' !== $text ? $text : __( 'Out of stock', 'gslider-blocks' ) ) . '</span>';
@@ -175,8 +181,14 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             if ( '' !== $image ) {
                 $html .= '        <div class="gslider-product-carousel-image">' . "\n";
                 $html .= '            <a class="gslider-product-carousel-image-link" href="' . esc_url( $link ) . '"' . $image_link_attributes . '>' . $image . '</a>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Filtered WooCommerce image HTML.
-                if ( '' !== $badge ) {
+                $stacks = self::badge_stacks( $product, $context );
+                if ( '' !== $badge && ! isset( $stacks[ $badge_corner ] ) ) {
                     $html .= '            ' . $badge . "\n"; // Filtered WooCommerce sale badge HTML, or the escaped out-of-stock badge.
+                }
+                foreach ( $stacks as $corner => $items ) {
+                    // A badge in the sale badge's corner stacks under it instead of covering it.
+                    $first = $corner === $badge_corner ? $badge : '';
+                    $html .= '            <div class="gslider-product-carousel-badges is-' . esc_attr( $corner ) . '">' . $first . implode( '', $items ) . '</div>' . "\n"; // $first is the badge HTML above; $items are escaped.
                 }
                 $html .= '        </div>' . "\n";
             }
@@ -205,6 +217,21 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             $html .= '</div>' . "\n";
 
             return $html;
+        }
+
+        /**
+         * The badges a product earns, as escaped HTML grouped by corner.
+         *
+         * @param \WC_Product $product Product.
+         * @param array       $context Card context.
+         * @return array<string, string[]> Badge HTML by corner.
+         */
+        private static function badge_stacks( \WC_Product $product, array $context ): array {
+            $stacks = array();
+            foreach ( ProductBadges::for_product( $product, (array) ( $context['badges'] ?? array() ) ) as $item ) {
+                $stacks[ $item['position'] ][] = '<span class="gslider-product-carousel-badge is-' . esc_attr( $item['class'] ) . '">' . esc_html( $item['text'] ) . '</span>';
+            }
+            return $stacks;
         }
 
         /**
