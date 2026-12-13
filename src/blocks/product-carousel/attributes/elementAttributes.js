@@ -1,0 +1,53 @@
+/* eslint-disable import/no-unresolved */
+import {
+	responsive,
+	typographyAttributes,
+	spacingAttributes,
+	colorAttributes,
+	backgroundAttributes,
+	borderAttributes,
+	boxShadowAttributes,
+} from '@Carousel/attributes/attributeSets';
+
+/**
+ * Card element attributes of the Product Carousel: which parts of the card
+ * show on each device, the card layout, and the styles of the card, the
+ * name, the price and the sale badge.
+ *
+ * Read by `styling.js` (styles) and by the PHP renderer (which parts print).
+ * Colours left empty follow the theme; the sale badge has its own colours,
+ * so its text meets 4.5:1 contrast (white on #b32d2e is 6.1:1).
+ */
+const elementAttributes = {
+	/** Show / hide per device */
+	showProductImage: responsive( true ),
+	showProductName: responsive( true ),
+	showProductPrice: responsive( true ),
+	showSaleBadge: responsive( true ),
+
+	/** Card layout */
+	equalHeight: { type: 'boolean', default: true },
+	productTextAlign: responsive( '' ),
+
+	/** Card */
+	...spacingAttributes( 'productCard', 'Padding' ),
+	...backgroundAttributes( 'productCard' ),
+	...borderAttributes( 'productCard' ),
+	...boxShadowAttributes( 'productCard' ),
+
+	/** Name */
+	...typographyAttributes( 'productName' ),
+	...colorAttributes( 'productName' ),
+
+	/** Price */
+	...typographyAttributes( 'productPrice' ),
+	productPriceColor: { type: 'string', default: '' },
+	productRegularPriceColor: { type: 'string', default: '' },
+
+	/** Sale badge */
+	saleBadgeColor: { type: 'string', default: '#ffffff' },
+	saleBadgeBackgroundColor: { type: 'string', default: '#b32d2e' },
+	...spacingAttributes( 'saleBadge', 'BorderRadius' ),
+};
+
+export default elementAttributes;
