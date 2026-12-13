@@ -199,14 +199,12 @@ const tallestSlide = ( element, classNames ) => {
  * @param {Object}      settings Settings of the breakpoint that applies.
  */
 const fitVerticalHeight = ( element, settings ) => {
-	const wrapper = element.closest( '.gslider-post-carousel-wrapper' );
 	const view = element.ownerDocument.defaultView;
-	const hasSetHeight =
-		wrapper &&
-		view
-			.getComputedStyle( wrapper )
-			.getPropertyValue( '--gslider-vertical-height' )
-			.trim();
+	// The block wrapper sets the property; the container inherits it.
+	const hasSetHeight = view
+		.getComputedStyle( element )
+		.getPropertyValue( '--gslider-vertical-height' )
+		.trim();
 	const needed = ( classNames ) => {
 		const tallest = tallestSlide( element, classNames );
 		return tallest > 0

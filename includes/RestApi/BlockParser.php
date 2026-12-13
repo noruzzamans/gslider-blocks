@@ -70,6 +70,8 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			'enableCardTilt',
 			'cardHoverAnimation',
 			'enableSpotlight',
+			'centeredSlides',
+			'freeMode',
 		];
 
 		/**
@@ -599,9 +601,9 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				$effect      = $carousel_effect;
 			}
 
-			// Post Carousel keeps fade, cube, flip and cards only where it shows one post per view, as on the front end.
-			$is_post_carousel = 'gslider-blocks/post-carousel' === $block_name && class_exists( PostCarouselRenderer::class );
-			if ( $is_post_carousel ) {
+			// Post and Product Carousel keep fade, cube, flip and cards only where they show one item per view, as on the front end.
+			$is_query_carousel = in_array( $block_name, [ 'gslider-blocks/post-carousel', 'gslider-blocks/product-carousel' ], true ) && class_exists( PostCarouselRenderer::class );
+			if ( $is_query_carousel ) {
 				$effect = PostCarouselRenderer::resolve_carousel_effect( $attrs );
 			}
 
@@ -709,15 +711,15 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			}
 
 			// Post Carousel slides vertically only where the front end does, and keeps its bullets in a row there.
-			$is_vertical = $is_post_carousel
+			$is_vertical = $is_query_carousel
 				? 'vertical' === PostCarouselRenderer::resolve_carousel_direction( $attrs )
 				: 'vertical' === ( $attrs['direction'] ?? 'horizontal' );
-			if ( $is_post_carousel && $is_vertical ) {
+			if ( $is_query_carousel && $is_vertical ) {
 				$config['pagination']['dynamicBullets']      = false;
 				$config['pagination']['progressbarOpposite'] = true;
 			}
 
-			if ( $is_post_carousel && 'fade' === $effect ) {
+			if ( $is_query_carousel && 'fade' === $effect ) {
 				$config['fadeEffect'] = [ 'crossFade' => true ];
 			}
 
@@ -756,8 +758,15 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				$config['centeredSlides'] = true;
 			}
 
-			if ( 'gslider-blocks/flexi-content' === $block_name && ! empty( $attrs['centeredSlides'] ) ) {
+			if ( in_array( $block_name, [ 'gslider-blocks/flexi-content', 'gslider-blocks/post-carousel', 'gslider-blocks/product-carousel' ], true ) && ! empty( $attrs['centeredSlides'] ) ) {
 				$config['centeredSlides'] = true;
+			}
+
+			if ( $is_query_carousel && ! empty( $attrs['freeMode'] ) ) {
+				$config['freeMode'] = [
+					'enabled'  => true,
+					'momentum' => true,
+				];
 			}
 
 			return $config;

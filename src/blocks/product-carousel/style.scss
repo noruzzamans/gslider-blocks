@@ -1,17 +1,52 @@
 /**
  * Product Carousel - front end and editor.
  *
- * The arrows, pagination and pause button come from the shared carousel
- * styles, as in Post Carousel. Card colours, type and spacing come from
- * styling.js; the rules here only lay the cards out.
+ * The arrows, pagination, pause button, carousel modes, vertical direction
+ * and thumbnail strip come from the shared carousel styles, as in Post
+ * Carousel. Card colours, type and spacing come from styling.js; the rules
+ * here only lay the cards out.
  */
 
+@use "../../carousel/styles/modes";
 @use "../../carousel/styles/navigation-pagination";
 @use "../../carousel/styles/play-pause";
+@use "../../carousel/styles/thumb-strip" as strip;
+@use "../../carousel/styles/vertical";
 
 $wrapper: ".gslider-product-carousel-wrapper";
+$pagination: ".swiper-pagination-product-carousel";
 
 @include play-pause.styles($wrapper);
+
+#{$wrapper}.has-thumb-strip {
+
+	@include strip.thumb-strip;
+}
+
+@include vertical.styles($wrapper) {
+
+	/* The least height of the name and price, so a set height never cuts them. */
+	> .swiper.is-measuring-text .gslider-product-carousel-image {
+		height: var(--gslider-vertical-image-min);
+		overflow: hidden;
+	}
+
+	/*
+	 * A slide shorter than its card (a set height) shrinks the image, not
+	 * the name and price, down to the image's least height.
+	 */
+	> .swiper:not(.is-measuring) .gslider-product-carousel-image {
+		flex: 1 1 0;
+		min-height: var(--gslider-vertical-image-min);
+		overflow: hidden;
+
+		a,
+		img {
+			height: 100%;
+			object-fit: contain;
+		}
+	}
+}
 
 #{$wrapper} {
 	position: relative;
@@ -88,6 +123,37 @@ $wrapper: ".gslider-product-carousel-wrapper";
 
 	/* Navigation arrows and pagination (shared). */
 	@include navigation-pagination.base;
+
+	/* Marquee and desktop grid / mobile carousel modes (shared). */
+	@include modes.marquee($pagination);
+	@include modes.mobile-only($pagination);
+
+	/*
+	 * Fade stacks the slides and shows the active one, as in Post Carousel:
+	 * the others are hidden from the keyboard and assistive technology too.
+	 */
+	.swiper-fade > .swiper-wrapper > .swiper-slide {
+		visibility: hidden;
+		transition-property: opacity, visibility;
+
+		&.swiper-slide-active {
+			visibility: visible;
+		}
+	}
+
+	/* The 3D effects turn or stack whole slides, so the cards need a face. */
+	:is(.swiper-cube, .swiper-flip, .swiper-cards) > .swiper-wrapper > .swiper-slide {
+		background-color: var(--wp--preset--color--base, #fff);
+	}
+
+	/*
+	 * Swiper lets the 3D effects overflow their container, so a turning
+	 * cube face would widen a phone page. Clip sideways only: the shadow
+	 * and the pagination below stay visible.
+	 */
+	&:has(> :is(.swiper-cube, .swiper-flip, .swiper-cards)) {
+		overflow-x: clip;
+	}
 
 	/* Outside arrows where navigation is off or locked (shared). */
 	@include navigation-pagination.unavailable-arrows;

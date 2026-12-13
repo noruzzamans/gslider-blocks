@@ -13,9 +13,11 @@
 namespace GSlider\Blocks\ProductCarousel;
 
 use GSlider\Blocks\PostCarousel\NavigationBuilder;
+use GSlider\Blocks\PostCarousel\PostCarouselRenderer;
 use GSlider\Carousel\AttributeSanitizer;
 use GSlider\Carousel\RequestContext;
 use GSlider\Carousel\SwiperSettingsBuilder;
+use GSlider\Carousel\ThumbStripBuilder;
 use GSlider\Carousel\WrapperBuilder;
 use GSlider\Query\ProductQueryBuilder;
 use WP_Query;
@@ -107,10 +109,12 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $layout   = false !== ( $attributes['equalHeight'] ?? true ) ? array( 'has-equal-height' ) : array();
             $wrapper  = WrapperBuilder::build( $context, $settings, self::WRAPPER_CLASS, array( 'woocommerce' ), $layout );
 
-            $nav_inside         = NavigationBuilder::render_navigation( 'inside', $context['navigation'] );
-            $nav_outside        = NavigationBuilder::render_navigation( 'outside', $context['navigation'] );
-            $pagination_inside  = NavigationBuilder::render_pagination( 'inside', $context['block_id'], $context['any_pagination_enabled'], $context['pagination_position_type'], self::PAGINATION_CLASS );
-            $pagination_outside = NavigationBuilder::render_pagination( 'outside', $context['block_id'], $context['any_pagination_enabled'], $context['pagination_position_type'], self::PAGINATION_CLASS );
+            // The marquee never stops on a product, so it has no arrows or pagination.
+            $is_marquee         = 'marquee' === $context['carousel_mode'];
+            $nav_inside         = $is_marquee ? '' : NavigationBuilder::render_navigation( 'inside', $context['navigation'] );
+            $nav_outside        = $is_marquee ? '' : NavigationBuilder::render_navigation( 'outside', $context['navigation'] );
+            $pagination_inside  = $is_marquee ? '' : NavigationBuilder::render_pagination( 'inside', $context['block_id'], $context['any_pagination_enabled'], $context['pagination_position_type'], self::PAGINATION_CLASS );
+            $pagination_outside = $is_marquee ? '' : NavigationBuilder::render_pagination( 'outside', $context['block_id'], $context['any_pagination_enabled'], $context['pagination_position_type'], self::PAGINATION_CLASS );
 
             $html  = '<div ' . $wrapper . '>' . "\n";
             $html .= '    <div class="swiper" role="region" aria-label="' . esc_attr__( 'Product Carousel', 'gslider-blocks' ) . '">' . "\n";
@@ -123,6 +127,9 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $html .= '' !== $nav_inside ? $nav_inside . "\n" : '';
             $html .= '' !== $pagination_inside ? $pagination_inside . "\n" : '';
             $html .= '    </div>' . "\n";
+            if ( $context['show_thumb_strip'] ) {
+                $html .= self::render_thumb_strip( $shown );
+            }
             $html .= '' !== $nav_outside ? $nav_outside . "\n" : '';
             $html .= '' !== $pagination_outside ? $pagination_outside . "\n" : '';
             $html .= '</div>' . "\n";
@@ -165,9 +172,10 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
          * Compiles the context the shared carousel builders read.
          *
          * A missing attribute means its default, because Gutenberg leaves
-         * defaults out of the block comment. The block is a standard
-         * horizontal carousel that slides; the other carousel modes and
-         * effects come with issue #1043.
+         * defaults out of the block comment. The mode, effect, direction and
+         * thumbnail strip follow Post Carousel's rules for a card layout,
+         * so a combination the carousel cannot run falls back the same way
+         * in both blocks.
          *
          * @since 1.2.4
          *
@@ -188,16 +196,24 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
                 'Mobile'  => true,
             );
             $any_navigation  = AttributeSanitizer::is_any_breakpoint_enabled( $show_navigation );
+            $raw_mode        = isset( $attributes['carouselMode'] ) ? sanitize_key( (string) $attributes['carouselMode'] ) : 'carousel';
+            $carousel_mode   = in_array( $raw_mode, array( 'carousel', 'marquee', 'mobile-only' ), true ) ? $raw_mode : 'carousel';
             // A carousel that moves on its own needs a way to pause it (WCAG 2.2.2); the button is on by default.
-            $show_play_pause = ! empty( $attributes['autoplay'] ) && ( ! isset( $attributes['showPlayPause'] ) || ! empty( $attributes['showPlayPause'] ) );
+            $show_play_pause = ( 'marquee' === $carousel_mode || ! empty( $attributes['autoplay'] ) )
+                && ( ! isset( $attributes['showPlayPause'] ) || ! empty( $attributes['showPlayPause'] ) );
 
             return array(
                 'block_id'                 => isset( $attributes['blockId'] ) ? sanitize_html_class( (string) $attributes['blockId'] ) : '',
                 'global_id'                => isset( $attributes['globalID'] ) ? sanitize_html_class( (string) $attributes['globalID'] ) : '',
                 'global_class'             => AttributeSanitizer::sanitize_global_classes( $attributes['globalClass'] ?? '' ),
-                'carousel_mode'            => 'carousel',
-                'carousel_effect'          => 'slide',
-                'carousel_direction'       => 'horizontal',
+                'carousel_mode'            => $carousel_mode,
+                'carousel_effect'          => PostCarouselRenderer::resolve_carousel_effect( $attributes ),
+                'carousel_direction'       => PostCarouselRenderer::resolve_carousel_direction( $attributes ),
+                'marquee_speed'            => isset( $attributes['marqueeSpeed'] ) ? max( 500, min( 30000, intval( $attributes['marqueeSpeed'] ) ) ) : 6000,
+                'marquee_pause_on_hover'   => ! isset( $attributes['marqueePauseOnHover'] ) || ! empty( $attributes['marqueePauseOnHover'] ),
+                'show_thumb_strip'         => PostCarouselRenderer::shows_thumb_strip( $attributes ),
+                // Small thumbnails, or as many equal thumbnails as fill the width; anything else is small.
+                'thumb_strip_size'         => isset( $attributes['thumbStripSize'] ) && 'fill' === $attributes['thumbStripSize'] ? 'fill' : 'small',
                 'slide_count'              => $slide_count,
                 'enable_spotlight'         => false,
                 'enable_tilt'              => false,
@@ -226,6 +242,35 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
                     'right'            => self::arrow_config( $attributes, 'Right', __( 'Right Arrow', 'gslider-blocks' ) ),
                 ),
             );
+        }
+
+        /**
+         * Thumbnail strip under the carousel, one thumbnail per product.
+         *
+         * Each thumbnail is the product's gallery thumbnail (or WooCommerce's
+         * placeholder), decorative, with the product name as its label.
+         *
+         * @since 1.2.4
+         *
+         * @param \WC_Product[] $products Products in slide order.
+         * @return string Strip HTML.
+         */
+        private static function render_thumb_strip( array $products ): string {
+            $items = array();
+            foreach ( array_values( $products ) as $index => $product ) {
+                $items[ $index ] = array(
+                    'image' => (string) $product->get_image(
+                        'woocommerce_gallery_thumbnail',
+                        array(
+                            'alt'     => '',
+                            'loading' => 'lazy',
+                        )
+                    ),
+                    'label' => trim( wp_strip_all_tags( (string) $product->get_name() ) ),
+                );
+            }
+
+            return ThumbStripBuilder::render( $items, 'gslider-post-thumbs gslider-product-thumbs swiper', __( 'Product thumbnails', 'gslider-blocks' ) );
         }
 
         /**

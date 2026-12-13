@@ -9,10 +9,15 @@
   "presets": [],
   "allowedEffects": {
     "carouselEffect": [
-      "slide"
+      "slide",
+      "coverflow",
+      "fade",
+      "cube",
+      "flip",
+      "cards"
     ]
   },
-  "totalAttributes": 363,
+  "totalAttributes": 365,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -32,13 +37,21 @@
       "bottom"
     ],
     "carouselDirection": [
-      "horizontal"
+      "horizontal",
+      "vertical"
     ],
     "carouselEffect": [
-      "slide"
+      "slide",
+      "coverflow",
+      "fade",
+      "cube",
+      "flip",
+      "cards"
     ],
     "carouselMode": [
-      "carousel"
+      "carousel",
+      "marquee",
+      "mobile-only"
     ],
     "navigationArrowDirection": [
       "row",
@@ -204,6 +217,14 @@
       "default": false
     },
     "reverseDirection": {
+      "type": "boolean",
+      "default": false
+    },
+    "centeredSlides": {
+      "type": "boolean",
+      "default": false
+    },
+    "freeMode": {
       "type": "boolean",
       "default": false
     },

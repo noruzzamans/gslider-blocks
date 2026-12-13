@@ -185,6 +185,8 @@ export default function Edit( {
 		pauseOnHover,
 		stopOnLastSlide,
 		reverseDirection,
+		centeredSlides,
+		freeMode,
 		mousewheelControl,
 		keyboardNavigation,
 		paginationType,
@@ -722,7 +724,12 @@ export default function Edit( {
 
 			return {
 				...effectSettings( activeCarouselEffect ),
-				...( isSpotlightActive ? { centeredSlides: true } : {} ),
+				...( isSpotlightActive || centeredSlides
+					? { centeredSlides: true }
+					: {} ),
+				...( freeMode
+					? { freeMode: { enabled: true, momentum: true } }
+					: {} ),
 				...( activeCarouselDirection === 'vertical'
 					? { direction: 'vertical' }
 					: {} ),
@@ -1065,6 +1072,8 @@ export default function Edit( {
 		pauseOnHover,
 		stopOnLastSlide,
 		reverseDirection,
+		centeredSlides,
+		freeMode,
 		speed,
 		allowTouchMove,
 		mousewheelControl,

@@ -60,6 +60,16 @@ const carouselAttributes = {
 		type: 'boolean',
 		default: false,
 	},
+	/** Keep the active slide in the middle of the view. */
+	centeredSlides: {
+		type: 'boolean',
+		default: false,
+	},
+	/** Scroll freely instead of snapping to a slide. */
+	freeMode: {
+		type: 'boolean',
+		default: false,
+	},
 	carouselEffect: {
 		type: 'string',
 		default: 'slide',
