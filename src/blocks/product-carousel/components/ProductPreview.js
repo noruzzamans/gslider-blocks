@@ -16,6 +16,7 @@ import {
 import { toAllDevices } from '@Carousel/inspector/deviceIndependent';
 import ProductCard from './ProductCard';
 import { useCustomField } from './useCustomField';
+import { parseVideo } from '@Carousel/embedVideo';
 import {
 	BADGE_POSITIONS,
 	parseBadges,
@@ -152,6 +153,18 @@ const onAnyDevice = ( toggle, missing = true ) =>
  * @param {Object} attributes Block attributes.
  * @return {Object} ProductCard props.
  */
+/**
+ * The video of a product in the preview: a link read like the server reads
+ * it, or a media library ID, which the preview shows as a file video.
+ *
+ * @param {string} value Value of the video field.
+ * @return {Object|null} `{ type, id }` or null.
+ */
+const editorVideo = ( value ) =>
+	/^\d+$/.test( String( value || '' ) )
+		? { type: 'file', id: String( value ) }
+		: parseVideo( value );
+
 export const cardParts = ( attributes ) => ( {
 	showImage: onAnyDevice( attributes.showProductImage ),
 	showName: onAnyDevice( attributes.showProductName ),
@@ -242,6 +255,11 @@ const ProductPreview = ( { attributes, setAttributes, currentProductId } ) => {
 		products,
 		onAnyDevice( attributes.showCustomField, false )
 	);
+	const videoValues = useCustomField(
+		attributes.productVideoKey,
+		products,
+		Boolean( String( attributes.productVideoKey || '' ).trim() )
+	);
 	const { source, count } = parseProductQueryOptions( attributes );
 
 	let content;
@@ -326,6 +344,7 @@ const ProductPreview = ( { attributes, setAttributes, currentProductId } ) => {
 							badgeSettings,
 							badgeData
 						) }
+						video={ editorVideo( videoValues[ product.id ] ) }
 						customField={
 							customFieldValues[ product.id ]
 								? {

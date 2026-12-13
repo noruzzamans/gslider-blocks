@@ -861,6 +861,7 @@ const ShareArea = ( { name, link, text, networks, onClick } ) => {
  * @param {string}  props.readMoreText         Custom link text, or empty.
  * @param {Array}   props.elementOrder         Order of the body parts (content-order.js).
  * @param {boolean} props.imageLightbox        Whether the image opens a lightbox.
+ * @param {Object}  props.video                The product video, `{ type, id }`, or null.
  * @return {Element} Slide.
  */
 const ProductCard = ( {
@@ -912,6 +913,7 @@ const ProductCard = ( {
 	readMoreText = '',
 	elementOrder = DEFAULT_PRODUCT_ELEMENT_ORDER,
 	imageLightbox = false,
+	video = null,
 	lazyLoad = true,
 	slideClass = 'swiper-slide',
 } ) => {
@@ -1118,7 +1120,7 @@ const ProductCard = ( {
 							hoverImage
 								? ` has-hover-image is-hover-${ hoverEffect }`
 								: ''
-						}` }
+						}${ video ? ' has-video' : '' }` }
 					>
 						<a
 							className="gslider-product-carousel-image-link"
@@ -1145,6 +1147,27 @@ const ProductCard = ( {
 								/>
 							) }
 						</a>
+						{ video && (
+							<div
+								className="gslider-embed-video gslider-product-carousel-video gslider-embed-video-editor"
+								data-embed-type={ video.type }
+								data-embed-id={ video.id }
+							>
+								<button
+									type="button"
+									className="gslider-embed-video-play"
+									aria-label={ sprintf(
+										/* translators: %s: product name. */
+										__(
+											'Play video: %s',
+											'gslider-blocks'
+										),
+										name
+									) }
+									tabIndex={ -1 }
+								></button>
+							</div>
+						) }
 						{ primary &&
 							! stacks[ primary.corner ] &&
 							primary.element }

@@ -7,6 +7,7 @@
 import initCarousels from '@Carousel/view';
 import { bindAddToCart } from './cart';
 import { bindVariations } from './variations';
+import { initEmbedVideos, syncEmbedVideos } from '@Carousel/embedVideo';
 import { bindCountdowns } from './countdown';
 
 const WRAPPER_SELECTOR = '.gslider-product-carousel-wrapper';
@@ -287,6 +288,28 @@ export const bindLightbox = ( wrapper ) => {
 	} );
 };
 
+/**
+ * Product videos: the shared facade loads a player only on a play click; a
+ * player on a slide that left the view is paused, and the carousel's
+ * autoplay stops while a video plays.
+ *
+ * @param {Element} wrapper Carousel wrapper.
+ */
+export const bindVideos = ( wrapper ) => {
+	const swiper = wrapper.querySelector( '.swiper' )?.swiper;
+	if (
+		! swiper ||
+		! wrapper.querySelector( '.gslider-embed-video' ) ||
+		wrapper.dataset.gsliderVideos === 'true'
+	) {
+		return;
+	}
+	wrapper.dataset.gsliderVideos = 'true';
+	initEmbedVideos( WRAPPER_SELECTOR );
+	swiper.on( 'slideChange', syncEmbedVideos );
+	swiper.on( 'resize', syncEmbedVideos );
+};
+
 document.addEventListener( 'DOMContentLoaded', () => {
 	initCarousels( WRAPPER_SELECTOR );
 	document.querySelectorAll( WRAPPER_SELECTOR ).forEach( ( wrapper ) => {
@@ -295,6 +318,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		bindEntrance( wrapper );
 		bindShare( wrapper );
 		bindLightbox( wrapper );
+		bindVideos( wrapper );
 		bindVariations( wrapper );
 		bindCountdowns( wrapper );
 		bindAddToCart( wrapper );

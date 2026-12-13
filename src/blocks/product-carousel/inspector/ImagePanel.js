@@ -3,6 +3,7 @@ import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
 import Select2Control from '@Components/select2-control';
+import InputControls from '@Components/input-control';
 import ColorControl from '@Components/color-control';
 
 /** Image movement on hover and keyboard focus. */
@@ -135,6 +136,17 @@ const ImagePanel = ( { attributes, setAttributes, isOpen, onToggle } ) => {
 				onChange={ ( value ) =>
 					setAttributes( { imageLightbox: value } )
 				}
+			/>
+			<InputControls
+				label={ __( 'Video Field', 'gslider-blocks' ) }
+				value={ attributes.productVideoKey || '' }
+				onChangeValue={ ( value ) =>
+					setAttributes( { productVideoKey: value } )
+				}
+				helpText={ __(
+					'Name of a product custom field that holds a YouTube or Vimeo link or a media library video (its ID or URL). A play button over the image loads the video only when pressed. Leave empty for no videos.',
+					'gslider-blocks'
+				) }
 			/>
 			<Select2Control
 				label={ __( 'Second Image on Hover', 'gslider-blocks' ) }

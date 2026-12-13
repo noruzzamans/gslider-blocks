@@ -14,6 +14,7 @@
 @use "../../carousel/styles/play-pause";
 @use "../../carousel/styles/thumb-strip" as strip;
 @use "../../carousel/styles/vertical";
+@use "../../carousel/styles/embed-video";
 
 $wrapper: ".gslider-product-carousel-wrapper";
 $pagination: ".swiper-pagination-product-carousel";
@@ -1054,4 +1055,44 @@ $pagination: ".swiper-pagination-product-carousel";
 
 #{$wrapper}.is-theme-card.has-equal-height .swiper-slide {
 	height: auto;
+}
+
+/*
+ * Product video (src/carousel/embedVideo.js): the click-to-load facade lies
+ * over the card image, which is its poster. Until a video plays, only the
+ * play button takes clicks, so the rest of the image still opens the product
+ * or the lightbox; the player then fills the image box, above the whole-card
+ * link.
+ */
+#{$wrapper} {
+
+	@include embed-video.styles;
+
+	.gslider-product-carousel-image .gslider-product-carousel-video {
+		position: absolute;
+		inset: 0;
+		z-index: 3;
+		height: auto;
+		background-color: transparent;
+		pointer-events: none;
+
+		.gslider-embed-video-play,
+		iframe,
+		video {
+			pointer-events: auto;
+		}
+
+		&:has(iframe, video) {
+			background-color: #000;
+			pointer-events: auto;
+		}
+
+		video {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			background-color: #000;
+		}
+	}
 }

@@ -761,6 +761,7 @@ return [
 	'productPlaceholderUrl' => '',
 	'imageHoverZoom' => 'none',
 	'imageLightbox' => false,
+	'productVideoKey' => '',
 	'imageColorMode' => 'normal',
 	'imageTintColor' => 'rgba(0, 0, 0, 0.3)',
 	'imageHoverEffect' => 'none',
