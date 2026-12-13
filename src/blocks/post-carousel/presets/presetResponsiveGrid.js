@@ -80,7 +80,7 @@ export const responsiveGridStyles = {
 		bottom: '1',
 		left: '1',
 	},
-	postCardBorderColor: '#dcfce7',
+	postCardBorderColor: '#e2e8f0',
 	postCardBorderRadiusDesktop: {
 		top: '16',
 		right: '16',
@@ -107,8 +107,8 @@ export const responsiveGridStyles = {
 		Mobile: 'px',
 	},
 	postTitleNormalBackgroundType: 'classic',
-	postTitleNormalClassicColor: '#14532d',
-	postTitleHoverClassicColor: '#15803d',
+	postTitleNormalClassicColor: '#0f172a',
+	postTitleHoverClassicColor: '#6d28d9',
 	postTitleDesktopMargin: {
 		top: '',
 		right: '',
@@ -137,10 +137,10 @@ export const responsiveGridStyles = {
 		bottom: '',
 		left: '',
 	},
-	authorNameColor: '#14532d',
+	authorNameColor: '#0f172a',
 	postDateColor: '#45464d',
-	postCategoryColor: '#15803d',
-	postCategoryColorHover: '#166534',
+	postCategoryColor: '#6d28d9',
+	postCategoryColorHover: '#5b21b6',
 	postCategoryFontSize: {
 		Desktop: '13',
 		Tablet: '13',
@@ -159,9 +159,9 @@ export const responsiveGridStyles = {
 	readMoreButtonIconColor: '#ffffff',
 	readMoreButtonIconColorHover: '#ffffff',
 	readMoreButtonNormalBackgroundType: 'classic',
-	readMoreButtonNormalClassicColor: '#15803d',
+	readMoreButtonNormalClassicColor: '#6d28d9',
 	readMoreButtonHoverBackgroundType: 'classic',
-	readMoreButtonHoverClassicColor: '#166534',
+	readMoreButtonHoverClassicColor: '#5b21b6',
 	readMoreButtonTextDecoration: 'none',
 	readMoreButtonDesktopPadding: {
 		top: '',
@@ -197,7 +197,7 @@ const ResponsiveGridPreview = () => (
 					height="34"
 					rx="4"
 					fill="#ffffff"
-					stroke="#bbf7d0"
+					stroke="#e2e8f0"
 				/>
 				<rect
 					x={ x + 3 }
@@ -205,7 +205,7 @@ const ResponsiveGridPreview = () => (
 					width="26"
 					height="14"
 					rx="2"
-					fill="#dcfce7"
+					fill="#ede9fe"
 				/>
 				<rect
 					x={ x + 3 }
@@ -213,7 +213,7 @@ const ResponsiveGridPreview = () => (
 					width="22"
 					height="3.5"
 					rx="1.75"
-					fill="#14532d"
+					fill="#0f172a"
 				/>
 				<rect
 					x={ x + 3 }
@@ -221,7 +221,7 @@ const ResponsiveGridPreview = () => (
 					width="12"
 					height="3.5"
 					rx="1.75"
-					fill="#15803d"
+					fill="#6d28d9"
 				/>
 			</g>
 		) ) }
@@ -234,7 +234,7 @@ const ResponsiveGridPreview = () => (
 					height="34"
 					rx="4"
 					fill="#ffffff"
-					stroke="#bbf7d0"
+					stroke="#e2e8f0"
 				/>
 				<rect
 					x={ x + 3 }
@@ -242,7 +242,7 @@ const ResponsiveGridPreview = () => (
 					width="26"
 					height="14"
 					rx="2"
-					fill="#bbf7d0"
+					fill="#ddd6fe"
 				/>
 				<rect
 					x={ x + 3 }
@@ -250,7 +250,7 @@ const ResponsiveGridPreview = () => (
 					width="22"
 					height="3.5"
 					rx="1.75"
-					fill="#14532d"
+					fill="#0f172a"
 				/>
 				<rect
 					x={ x + 3 }
@@ -258,7 +258,7 @@ const ResponsiveGridPreview = () => (
 					width="12"
 					height="3.5"
 					rx="1.75"
-					fill="#15803d"
+					fill="#6d28d9"
 				/>
 			</g>
 		) ) }
