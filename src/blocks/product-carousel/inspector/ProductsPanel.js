@@ -30,6 +30,8 @@ const PRODUCT_SOURCE_OPTIONS = [
 	{ value: 'latest', label: __( 'Latest', 'gslider-blocks' ) },
 	{ value: 'featured', label: __( 'Featured', 'gslider-blocks' ) },
 	{ value: 'on_sale', label: __( 'On Sale', 'gslider-blocks' ) },
+	{ value: 'best_selling', label: __( 'Best Selling', 'gslider-blocks' ) },
+	{ value: 'top_rated', label: __( 'Top Rated', 'gslider-blocks' ) },
 	{ value: 'category', label: __( 'Category', 'gslider-blocks' ) },
 	{ value: 'tag', label: __( 'Tag', 'gslider-blocks' ) },
 	{ value: 'picked', label: __( 'Hand-picked', 'gslider-blocks' ) },
@@ -59,6 +61,14 @@ const SOURCE_HELP = {
 		'gslider-blocks'
 	),
 	on_sale: __( 'Products with a sale price right now.', 'gslider-blocks' ),
+	best_selling: __(
+		'The products sold most often first. Products not sold yet come last.',
+		'gslider-blocks'
+	),
+	top_rated: __(
+		'The best rated products first; with the same rating, the one with more reviews. Products without a rating come last.',
+		'gslider-blocks'
+	),
 	category: __(
 		'Products in any of the chosen categories.',
 		'gslider-blocks'
@@ -303,6 +313,8 @@ const ProductsPanel = ( {
 	const categoryOptions = useTermOptions( 'product_cat' );
 	const tagOptions = useTermOptions( 'product_tag' );
 	const isPicked = source === 'picked';
+	// Best selling and top rated keep WooCommerce's order; categories and tags only narrow them.
+	const isRanked = source === 'best_selling' || source === 'top_rated';
 
 	return (
 		<PanelBody
@@ -322,9 +334,16 @@ const ProductsPanel = ( {
 				{ SOURCE_HELP[ source ] }
 			</p>
 
-			{ source === 'category' && (
+			{ ( source === 'category' || isRanked ) && (
 				<Select2Control
-					label={ __( 'Categories', 'gslider-blocks' ) }
+					label={
+						isRanked
+							? __(
+									'Only From These Categories',
+									'gslider-blocks'
+							  )
+							: __( 'Categories', 'gslider-blocks' )
+					}
 					options={ categoryOptions }
 					value={ productCategories || [] }
 					onChange={ ( ids ) =>
@@ -332,13 +351,21 @@ const ProductsPanel = ( {
 					}
 					isMulti
 					isClearable
-					placeholder={ __( 'Choose categories…', 'gslider-blocks' ) }
+					placeholder={
+						isRanked
+							? __( 'All categories', 'gslider-blocks' )
+							: __( 'Choose categories…', 'gslider-blocks' )
+					}
 				/>
 			) }
 
-			{ source === 'tag' && (
+			{ ( source === 'tag' || isRanked ) && (
 				<Select2Control
-					label={ __( 'Tags', 'gslider-blocks' ) }
+					label={
+						isRanked
+							? __( 'Only With These Tags', 'gslider-blocks' )
+							: __( 'Tags', 'gslider-blocks' )
+					}
 					options={ tagOptions }
 					value={ productTags || [] }
 					onChange={ ( ids ) =>
@@ -346,7 +373,11 @@ const ProductsPanel = ( {
 					}
 					isMulti
 					isClearable
-					placeholder={ __( 'Choose tags…', 'gslider-blocks' ) }
+					placeholder={
+						isRanked
+							? __( 'All tags', 'gslider-blocks' )
+							: __( 'Choose tags…', 'gslider-blocks' )
+					}
 				/>
 			) }
 
@@ -397,30 +428,37 @@ const ProductsPanel = ( {
 						resetFallbackValue="0"
 						isRangeUnit={ false }
 					/>
-					<SelectControls
-						label={ __( 'Order By', 'gslider-blocks' ) }
-						options={ PRODUCT_ORDER_BY_OPTIONS }
-						value={ orderBy }
-						onChange={ ( value ) =>
-							setAttributes( { orderBy: value } )
-						}
-					/>
-					{ orderBy === 'rand' ? (
-						<p className="components-base-control__help">
-							{ __(
-								'The order is chosen when the page is rendered; on a cached page it changes only when the cache is rebuilt. The editor shows the newest products.',
-								'gslider-blocks'
+					{ ! isRanked && (
+						<>
+							<SelectControls
+								label={ __( 'Order By', 'gslider-blocks' ) }
+								options={ PRODUCT_ORDER_BY_OPTIONS }
+								value={ orderBy }
+								onChange={ ( value ) =>
+									setAttributes( { orderBy: value } )
+								}
+							/>
+							{ orderBy === 'rand' ? (
+								<p className="components-base-control__help">
+									{ __(
+										'The order is chosen when the page is rendered; on a cached page it changes only when the cache is rebuilt. The editor shows the newest products.',
+										'gslider-blocks'
+									) }
+								</p>
+							) : (
+								<SelectControls
+									label={ __(
+										'Sort Order',
+										'gslider-blocks'
+									) }
+									options={ PRODUCT_ORDER_OPTIONS }
+									value={ order }
+									onChange={ ( value ) =>
+										setAttributes( { order: value } )
+									}
+								/>
 							) }
-						</p>
-					) : (
-						<SelectControls
-							label={ __( 'Sort Order', 'gslider-blocks' ) }
-							options={ PRODUCT_ORDER_OPTIONS }
-							value={ order }
-							onChange={ ( value ) =>
-								setAttributes( { order: value } )
-							}
-						/>
+						</>
 					) }
 				</>
 			) }

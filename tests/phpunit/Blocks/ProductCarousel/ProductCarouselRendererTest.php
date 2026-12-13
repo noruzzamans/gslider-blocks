@@ -99,7 +99,8 @@ if ( ! class_exists( 'WP_Query' ) ) {
 		 * @param array $args Query arguments.
 		 */
 		public function __construct( $args = array() ) {
-			$GLOBALS['gslider_test_query_args'] = $args;
+			$GLOBALS['gslider_test_query_args']     = $args;
+			$GLOBALS['gslider_test_query_ordering'] = function_exists( 'WC' ) && isset( WC()->query->active_ordering ) ? WC()->query->active_ordering : '';
 
 			$ids = array_keys( $GLOBALS['gslider_wc_stub_products'] ?? array() );
 			if ( isset( $args['post__in'] ) ) {
@@ -708,6 +709,15 @@ class ProductCarouselRendererTest {
 			return $image;
 		};
 		add_filter( 'woocommerce_product_get_image', $record, 10, 4 );
+
+		ProductCarouselRenderer::render( array( 'productSource' => 'best_selling' ) );
+		$this->assert_same( 'popularity', $GLOBALS['gslider_test_query_ordering'] ?? null, 'Best selling runs with WooCommerce\'s popularity order' );
+		$this->assert_same( '', WC()->query->active_ordering, 'and the order is removed after the query' );
+		ProductCarouselRenderer::render( array( 'productSource' => 'top_rated' ) );
+		$this->assert_same( 'rating', $GLOBALS['gslider_test_query_ordering'] ?? null, 'Top rated runs with WooCommerce\'s rating order' );
+		ProductCarouselRenderer::render( array() );
+		$this->assert_same( '', $GLOBALS['gslider_test_query_ordering'] ?? null, 'Other sources keep their own order' );
+		$calls = array();
 
 		ProductCarouselRenderer::render( array() );
 		$this->assert_same( array_fill( 0, 6, 'lazy' ), array_column( $calls, 'loading' ), 'Every image loads lazily by default' );

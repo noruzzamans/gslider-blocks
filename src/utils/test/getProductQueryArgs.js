@@ -50,7 +50,7 @@ describe( 'getProductQueryArgs', () => {
 	it( 'falls back to the latest source and the default order', () => {
 		expect(
 			getProductQueryArgs( {
-				productSource: 'best_selling',
+				productSource: 'most_viewed',
 				orderBy: 'price',
 				order: 'sideways',
 			} )
@@ -197,5 +197,38 @@ describe( 'getProductQueryArgs', () => {
 		expect(
 			getProductQueryArgs( { hideOutOfStock: '0' } )
 		).not.toHaveProperty( 'stock_status' );
+	} );
+
+	it( 'orders best selling and top rated products as WooCommerce does', () => {
+		expect(
+			getProductQueryArgs( {
+				productSource: 'best_selling',
+				orderBy: 'title',
+				order: 'asc',
+				offset: 2,
+			} )
+		).toEqual( {
+			catalog_visibility: 'catalog',
+			per_page: 6,
+			orderby: 'popularity',
+			order: 'desc',
+			offset: 2,
+		} );
+		expect(
+			getProductQueryArgs( {
+				productSource: 'top_rated',
+				productCategories: [ 15, 16 ],
+				productTags: [ 9 ],
+			} )
+		).toEqual(
+			expect.objectContaining( {
+				orderby: 'rating',
+				order: 'desc',
+				category: '15,16',
+				category_operator: 'in',
+				tag: '9',
+				tag_operator: 'in',
+			} )
+		);
 	} );
 } );

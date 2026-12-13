@@ -104,6 +104,8 @@
       "latest",
       "featured",
       "on_sale",
+      "best_selling",
+      "top_rated",
       "category",
       "tag",
       "picked"

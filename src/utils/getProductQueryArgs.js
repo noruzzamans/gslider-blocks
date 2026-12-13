@@ -12,6 +12,8 @@ export const PRODUCT_SOURCES = [
 	'latest',
 	'featured',
 	'on_sale',
+	'best_selling',
+	'top_rated',
 	'category',
 	'tag',
 	'picked',
@@ -158,6 +160,23 @@ export const getProductQueryArgs = ( attributes = {} ) => {
 
 		case 'on_sale':
 			args.on_sale = true;
+			break;
+
+		case 'best_selling':
+		case 'top_rated':
+			// WooCommerce's catalog orders, as on the front end: most sales, or
+			// highest rating and then most reviews.
+			args.orderby =
+				options.source === 'best_selling' ? 'popularity' : 'rating';
+			args.order = 'desc';
+			if ( options.categories.length ) {
+				args.category = options.categories.join( ',' );
+				args.category_operator = 'in';
+			}
+			if ( options.tags.length ) {
+				args.tag = options.tags.join( ',' );
+				args.tag_operator = 'in';
+			}
 			break;
 
 		case 'category':
