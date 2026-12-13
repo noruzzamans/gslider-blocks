@@ -13,6 +13,7 @@ import {
 	buildNavigationStyles,
 	buildPaginationStyles,
 } from '@Carousel/styling/buildNavPaginationStyles';
+import verticalHeightProperty from '@Carousel/styling/verticalHeight';
 import {
 	buildCardStyles,
 	buildCardDeviceStyles,
@@ -48,6 +49,7 @@ const declare = ( property, value ) =>
  */
 const deviceRules = ( attributes, device, wrapper ) => `
         ${ wrapper } {
+            ${ verticalHeightProperty( attributes, device ) }
             ${
 				device === 'Desktop'
 					? ''
@@ -95,6 +97,10 @@ const generateProductCarouselStyle = ( attributes ) => {
 
 	const css = `
         ${ wrapper } {
+            --gslider-desktop-grid-columns: ${
+				attributes.desktopGridColumns ?? 3
+			};
+            --gslider-desktop-grid-gap: ${ attributes.desktopGridGap ?? 24 }px;
             ${ buildBackgroundStyles( attributes, 'global', 'Normal', {
 				device: 'Desktop',
 				withImage: true,

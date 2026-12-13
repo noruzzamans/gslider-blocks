@@ -69,6 +69,9 @@ if ( ! class_exists( SwiperSettingsBuilder::class, false ) ) {
         /**
          * Compiles responsive Swiper configuration payload from block attributes and render context.
          *
+         * The `centeredSlides` and `freeMode` attributes turn on centred
+         * slides and free scrolling in the standard carousel.
+         *
          * The context carries the resolved values: `carousel_mode`,
          * `carousel_effect`, `carousel_direction`, `slide_count`, `block_id`,
          * the per-device navigation and pagination maps, and the spotlight,
@@ -228,8 +231,16 @@ if ( ! class_exists( SwiperSettingsBuilder::class, false ) ) {
                 ),
             );
 
-            if ( $is_spotlight ) {
+            if ( $is_spotlight || ! empty( $attributes['centeredSlides'] ) ) {
                 $swiper_config['centeredSlides'] = true;
+            }
+
+            // Free scroll: the carousel glides with the swipe and stops anywhere.
+            if ( ! empty( $attributes['freeMode'] ) ) {
+                $swiper_config['freeMode'] = array(
+                    'enabled'  => true,
+                    'momentum' => true,
+                );
             }
 
             if ( 'vertical' === ( $context['carousel_direction'] ?? 'horizontal' ) ) {

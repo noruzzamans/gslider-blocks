@@ -357,23 +357,6 @@ function resolveOptions( expression, constants, localOptions = {} ) {
  * @param {Object} constants - Shared block constants map.
  * @return {Object} Allowed values map keyed by attribute name.
  */
-/**
- * Values a block supports for attributes it reads from a shared carousel
- * panel, where it shows that panel with fewer choices than the panel's own
- * option lists. The Product Carousel shows the shared carousel panel as a
- * Standard Carousel only (issue #1039); the other modes, effects and the
- * vertical direction come with issue #1043.
- *
- * @type {Object<string, Object<string, string[]>>}
- */
-const SUPPORTED_VALUES = {
-	'product-carousel': {
-		carouselDirection: [ 'horizontal' ],
-		carouselEffect: [ 'slide' ],
-		carouselMode: [ 'carousel' ],
-	},
-};
-
 function extractAllowedValues( slug, rawAttrs, constants ) {
 	const files = collectInspectorFiles( slug );
 	if ( files.length === 0 ) {
@@ -440,8 +423,6 @@ function extractAllowedValues( slug, rawAttrs, constants ) {
 			) }`
 		);
 	}
-
-	Object.assign( allowed, SUPPORTED_VALUES[ slug ] || {} );
 
 	return Object.fromEntries(
 		Object.keys( allowed )
@@ -585,10 +566,9 @@ async function generate() {
 			allowedEffects.tickerEffect = [ 'slide', 'fade' ];
 		} else if ( slug !== 'flexi-content-item' ) {
 			allowedEffects.carouselEffect =
-				SUPPORTED_VALUES[ slug ]?.carouselEffect ||
-				( slug === 'post-carousel'
+				slug === 'post-carousel' || slug === 'product-carousel'
 					? constants.postCarouselEffects
-					: constants.carouselEffects );
+					: constants.carouselEffects;
 		}
 		if (
 			slug !== 'flexi-content-item' &&

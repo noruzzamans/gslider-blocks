@@ -98,6 +98,7 @@ class SwiperSettingsBuilderTest {
 		$this->test_build_marquee_settings();
 		$this->test_build_mobile_only_turns_off_desktop();
 		$this->test_slides_per_view_rounding();
+		$this->test_build_centered_slides_and_free_mode();
 		fwrite( STDOUT, "\nAll SwiperSettingsBuilder unit tests passed successfully!\n" );
 	}
 
@@ -243,6 +244,40 @@ class SwiperSettingsBuilderTest {
 		$this->assert_same( 1, SwiperSettingsBuilder::slides_per_view( 0, 2, false ), 'The count is at least one' );
 		$this->assert_same( 2, SwiperSettingsBuilder::slides_per_view( 'many', 2, false ), 'A non-numeric value falls back' );
 		$this->assert_same( 2.0, SwiperSettingsBuilder::slides_per_view( 2, 1, true ), 'The spotlight always uses a float' );
+	}
+
+	/**
+	 * The centeredSlides and freeMode attributes turn on centred slides and free scrolling.
+	 *
+	 * @return void
+	 */
+	public function test_build_centered_slides_and_free_mode(): void {
+		$settings = SwiperSettingsBuilder::build(
+			array(
+				'centeredSlides' => true,
+				'freeMode'       => true,
+			),
+			$this->context()
+		);
+
+		$this->assert_same( true, $settings['centeredSlides'] ?? null, 'centeredSlides centres the active slide' );
+		$this->assert_same(
+			array(
+				'enabled'  => true,
+				'momentum' => true,
+			),
+			$settings['freeMode'] ?? null,
+			'freeMode scrolls freely with momentum'
+		);
+
+		$off = SwiperSettingsBuilder::build(
+			array(
+				'centeredSlides' => false,
+				'freeMode'       => false,
+			),
+			$this->context()
+		);
+		$this->assert_same( false, isset( $off['centeredSlides'] ) || isset( $off['freeMode'] ), 'Both stay out of the settings when off' );
 	}
 }
 
