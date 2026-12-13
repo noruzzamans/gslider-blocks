@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T20:43:24+00:00\n"
+"POT-Creation-Date: 2026-12-13T20:46:54+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -387,8 +387,8 @@ msgstr ""
 
 #: includes/Blocks/ProductCarousel/ProductBadges.php:190
 #: src/blocks/product-carousel/components/productBadges.js:35
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:36
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:77
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:37
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:78
 msgid "Featured"
 msgstr ""
 
@@ -655,7 +655,7 @@ msgid "Selected products"
 msgstr ""
 
 #: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:343
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:672
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:719
 msgid "Products"
 msgstr ""
 
@@ -2938,8 +2938,8 @@ msgstr ""
 #: src/blocks/product-carousel/inspector/ImagePanel.js:11
 #: src/blocks/product-carousel/inspector/ImagePanel.js:34
 #: src/blocks/product-carousel/inspector/NamePanel.js:22
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:517
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:639
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:559
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:686
 #: src/components/animation-control/index.js:15
 #: src/components/animation-control/index.js:75
 #: src/components/image-control/index.js:159
@@ -3279,7 +3279,7 @@ msgid "Headline"
 msgstr ""
 
 #: src/blocks/news-ticker/inspector.js:396
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:56
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:57
 #: src/constants/query-constants.js:14
 msgid "Date"
 msgstr ""
@@ -3325,7 +3325,7 @@ msgstr ""
 #: src/blocks/post-carousel/inspector/general/ContentOrderPanel.js:17
 #: src/blocks/post-carousel/inspector/styles/StylesTab.js:68
 #: src/blocks/product-carousel/inspector/BadgePanels.js:148
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:698
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:745
 #: src/components/query-settings-panel/index.js:1403
 #: src/components/query-settings-panel/index.js:1408
 #: src/components/query-settings-panel/index.js:1411
@@ -3347,12 +3347,12 @@ msgid "Read More Link"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/ContentOrderPanel.js:43
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:43
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:44
 msgid "Category"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/ContentOrderPanel.js:44
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:44
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:45
 msgid "Tag"
 msgstr ""
 
@@ -4137,7 +4137,7 @@ msgstr ""
 
 #: src/blocks/post-carousel/inspector/styles/StylesTab.js:82
 #: src/blocks/product-carousel/inspector/BadgePanels.js:158
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:720
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:767
 #: src/components/query-settings-panel/index.js:1404
 #: src/components/query-settings-panel/index.js:1409
 msgid "Tags"
@@ -4950,434 +4950,490 @@ msgstr ""
 msgid "Sets the card, text, button, star and badge colours in one click, over any preset. Single colours can still be changed in the Style tab."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:35
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:76
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:36
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:77
 msgid "Latest"
-msgstr ""
-
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:37
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:78
-msgid "On Sale"
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/ProductsPanel.js:38
 #: src/blocks/product-carousel/inspector/ProductsPanel.js:79
-msgid "Best Selling"
+msgid "On Sale"
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/ProductsPanel.js:39
 #: src/blocks/product-carousel/inspector/ProductsPanel.js:80
-msgid "Top Rated"
+msgid "Best Selling"
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/ProductsPanel.js:40
-msgid "Related"
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:81
+msgid "Top Rated"
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/ProductsPanel.js:41
-msgid "Upsells"
+msgid "Related"
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/ProductsPanel.js:42
+msgid "Upsells"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:43
 msgid "Cross-sells"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:45
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:46
 msgid "Brand"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:46
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:47
 msgid "Other Taxonomy"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:47
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:48
 msgid "Hand-picked"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:50
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:51
 msgid "Recently Viewed"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:52
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:53
 msgid "In the Cart"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:57
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:58
 #: src/blocks/product-carousel/inspector/ShowHidePanel.js:16
 msgid "Name"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:58
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:59
 #: src/constants/query-constants.js:21
 msgid "Random"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:62
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:63
 #: src/constants/query-constants.js:48
 msgid "DESC"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:63
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:64
 #: src/constants/query-constants.js:49
 msgid "ASC"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:68
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:69
 msgid "Related To"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:69
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:70
 msgid "Upsells Of"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:70
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:71
 msgid "Cross-sells Of"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:75
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:76
 msgid "Nothing"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:85
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:86
 msgid "Any Chosen Term"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:86
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:87
 msgid "All Chosen Terms"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:104
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:105
 #: src/components/icon-picker/index.js:26
 msgid "Brands"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:105
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:106
 msgid "Only From These Brands"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:114
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:115
 msgid "Choose brands…"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:115
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:116
 msgid "All brands"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:134
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:135
 msgid "Terms"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:142
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:569
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:143
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:611
 msgid "Choose terms…"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:151
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:152
 msgid "All Filters"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:152
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:153
 msgid "Any Filter"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:156
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:179
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:157
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:221
 msgid "All Products"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:157
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:158
 msgid "Featured Only"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:158
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:159
 msgid "Not Featured"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:162
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:163
 msgid "One Card per Product"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:165
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:166
 msgid "A Card per Variation"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:169
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:170
 msgid "The Product and Its Variations"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:174
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:677
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:175
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:724
 msgid "Show"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:175
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:176
 msgid "Hide"
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/ProductsPanel.js:180
-msgid "On Sale Only"
+#: src/constants/query-constants.js:59
+msgid "Any Time"
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/ProductsPanel.js:181
-msgid "Not on Sale"
+msgid "Between Dates"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:186
-msgid "The newest products of the shop."
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:182
+msgid "In the Last Days"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:187
-msgid "Products marked as featured in WooCommerce."
-msgstr ""
+#. translators: %d: number of days.
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:201
+msgid "%d day"
+msgid_plural "%d days"
+msgstr[0] ""
+msgstr[1] ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:191
-msgid "Products with a sale price right now."
-msgstr ""
-
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:192
-msgid "The products sold most often first. Products not sold yet come last."
-msgstr ""
-
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:196
-msgid "The best rated products first; with the same rating, the one with more reviews. Products without a rating come last."
-msgstr ""
-
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:200
-msgid "Products in the same category or with the same tag as the product, never the product itself. When it has more related products than shown, WooCommerce picks them at random."
-msgstr ""
-
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:204
-msgid "The upsells set on the product, in their order. Products hidden from the shop do not show."
-msgstr ""
-
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:208
-msgid "The cross-sells set on the product, in their order. On the cart page, the cross-sells of the products in the cart; that page is not cached."
-msgstr ""
-
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:212
-msgid "Products in any of the chosen categories."
-msgstr ""
-
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:216
-msgid "Products with any of the chosen tags."
-msgstr ""
-
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:217
-msgid "Products of any of the chosen brands."
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:214
+msgid "Not a date, so it does not filter. Use the year, month and day, such as 2026–12–31."
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/ProductsPanel.js:218
-msgid "Products with any of the chosen terms of a taxonomy that a plugin or the theme adds to products."
+msgid "Year–month–day, such as 2026–12–31."
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/ProductsPanel.js:222
+msgid "On Sale Only"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:223
+msgid "Not on Sale"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:228
+msgid "The newest products of the shop."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:229
+msgid "Products marked as featured in WooCommerce."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:233
+msgid "Products with a sale price right now."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:234
+msgid "The products sold most often first. Products not sold yet come last."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:238
+msgid "The best rated products first; with the same rating, the one with more reviews. Products without a rating come last."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:242
+msgid "Products in the same category or with the same tag as the product, never the product itself. When it has more related products than shown, WooCommerce picks them at random."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:246
+msgid "The upsells set on the product, in their order. Products hidden from the shop do not show."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:250
+msgid "The cross-sells set on the product, in their order. On the cart page, the cross-sells of the products in the cart; that page is not cached."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:254
+msgid "Products in any of the chosen categories."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:258
+msgid "Products with any of the chosen tags."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:259
+msgid "Products of any of the chosen brands."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:260
+msgid "Products with any of the chosen terms of a taxonomy that a plugin or the theme adds to products."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:264
 msgid "The products you pick, in the order you pick them."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:226
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:268
 msgid "The products in each visitor’s cart, in cart order; a chosen variation shows as its product. The browser reads the cart after the page loads and follows it as it changes, so cached pages keep working."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:230
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:272
 msgid "The products each visitor viewed in this browser, most recent first, never the product of the page. The browser remembers them; no cookie is set and cached pages keep working."
 msgstr ""
 
 #. translators: 1: term name, 2: number of products.
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:268
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:536
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:310
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:578
 msgid "%1$s (%2$d)"
 msgstr ""
 
 #. translators: %d: product ID.
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:372
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:414
 msgid "#%d (not shown in the shop)"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:413
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:455
 msgid "Find Products"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:416
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:458
 msgid "Type part of a product name; the matches appear in the list below."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:438
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:480
 msgid "Order of the Picked Products"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:442
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:484
 msgid "Drag a product to change where it shows; the page shows them in this order."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:547
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:589
 msgid "Filter by Attribute"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:561
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:603
 msgid "Attribute Terms"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:573
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:615
 msgid "Products Need"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:584
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:626
 msgid "A variable product matches through the attributes of its variations."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:694
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:741
 msgid "Only From These Categories"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:709
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:756
 msgid "All categories"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:710
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:757
 msgid "Choose categories…"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:719
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:766
 msgid "Only With These Tags"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:731
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:778
 msgid "All tags"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:732
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:779
 msgid "Choose tags…"
 msgstr ""
 
 #. translators: 1: number of picked products, 2: most products that can be picked.
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:749
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:796
 msgid "Picked Products (%1$d of %2$d)"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:756
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:803
 msgid "Pick products…"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:764
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:811
 msgid "With an Empty Cart, Show"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:765
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:812
 msgid "With No History, Show"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:776
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:823
 msgid "What a visitor who has not viewed a product yet, or whose cart is empty, sees. With nothing, the block does not show for them."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:790
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:837
 msgid "The product of the page"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:797
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:844
 msgid "Leave empty to use the product of the page, as in the single product template."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:804
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:851
 msgid "On Other Pages, Show"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:821
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:868
 msgid "Number of Products"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:841
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:888
 #: src/components/query-settings-panel/index.js:1613
 msgid "Offset"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:863
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:910
 #: src/components/query-settings-panel/index.js:1563
 msgid "Order By"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:872
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:919
 msgid "The order is chosen when the page is rendered; on a cached page it changes only when the cache is rebuilt. The editor shows the newest products."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:879
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:926
 #: src/components/query-settings-panel/index.js:1580
 msgid "Sort Order"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:908
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:955
 msgid "Taxonomy"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:909
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:956
 msgid "Filter by Taxonomy"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:940
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:987
 msgid "Variable Products"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:951
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:998
 msgid "Each variation gets its own card with its image, price and add to cart button. Disabled variations and variations without a price never show; sold-out ones follow the setting below and the shop’s. The number of products counts cards."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:961
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:1008
 msgid "Match"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:972
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:1019
 msgid "A product shows when it matches any of the chosen categories, tags, brands or terms. Stock, visibility, featured and exclusion rules still apply to all. The editor preview shows the products that match all of them."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:976
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:1023
 msgid "A product shows when it matches all the chosen categories, tags, brands and terms."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:986
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:1033
 msgid "Featured Products"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:997
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:1044
 msgid "Products Without an Image"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:1008
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:1055
 msgid "Only products with an image show, so no placeholder card appears; the carousel fills up from the others."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:1012
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:1059
 msgid "Products without an image show WooCommerce’s placeholder."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:1023
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:1070
+msgid "Keyword"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:1075
+msgid "Products whose name, description or SKU has this text. The editor preview matches names and SKUs."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:1081
+msgid "Published"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:1091
+msgid "From"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:1101
+msgid "To"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:1111
+msgid "Whole days in the site timezone; leave one empty for an open range."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:1120
+msgid "Days"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:1139
 msgid "Sale Products"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:1032
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:1148
 msgid "Products on sale do not show, including a variable product with a variation on sale."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:1036
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:1152
 msgid "Narrows the products of the source to those on sale, or leaves them out."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:1044
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:1160
 msgid "Out-of-Stock Products"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:1052
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:1168
 msgid "Sold-out products do not show in this carousel."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:1056
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:1172
 msgid "Sold-out products show, unless the shop hides them (WooCommerce › Settings › Products › Inventory)."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:1063
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:1179
 msgid "Name for Screen Readers"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:1068
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:1184
 msgid "Screen readers announce the products as a region with this name. Leave empty to name it by the source, such as “On sale products”. No need to add “carousel”."
 msgstr ""
 
@@ -7097,10 +7153,6 @@ msgstr ""
 
 #: src/constants/query-constants.js:55
 msgid "Show Only Sticky Posts"
-msgstr ""
-
-#: src/constants/query-constants.js:59
-msgid "Any Time"
 msgstr ""
 
 #: src/constants/query-constants.js:60

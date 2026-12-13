@@ -5,6 +5,7 @@
  * end: the same sources, limits and fallbacks, so the preview shows the
  * products the page will show.
  */
+import { date as siteDate } from '@wordpress/date';
 import { parsePostIds } from './getPostQueryArgs';
 
 /** Product sources, as ProductQueryBuilder::SOURCES. */
@@ -40,6 +41,90 @@ export const RELATED_FALLBACKS = [
 ];
 
 /** Orders, as ProductQueryBuilder::ORDERBY. */
+/** Any time, between two dates, or the last days. */
+export const PUBLISHED_RANGES = [ 'any', 'dates', 'last_days' ];
+
+/** Longest keyword read, in characters. */
+export const MAX_KEYWORD_LENGTH = 100;
+
+/** Most days "published in the last days" reaches back. */
+export const MAX_LAST_DAYS = 3650;
+
+/**
+ * The keyword as plain text, at most MAX_KEYWORD_LENGTH characters.
+ *
+ * @param {*} value Raw attribute.
+ * @return {string} Keyword, or an empty string.
+ */
+export const readKeyword = ( value ) =>
+	typeof value === 'string' || typeof value === 'number'
+		? String( value )
+				.replace( /<[^>]*>/g, '' )
+				.replace( /\s+/g, ' ' )
+				.trim()
+				.slice( 0, MAX_KEYWORD_LENGTH )
+		: '';
+
+/**
+ * A valid `Y-m-d` date, or an empty string.
+ *
+ * @param {*} value Raw date.
+ * @return {string} Date.
+ */
+export const readDate = ( value ) => {
+	const text = typeof value === 'string' ? value.trim() : '';
+	if ( ! /^\d{4}-\d{2}-\d{2}$/.test( text ) ) {
+		return '';
+	}
+	const parsed = new Date( `${ text }T00:00:00Z` );
+	return ! Number.isNaN( parsed.getTime() ) &&
+		parsed.toISOString().slice( 0, 10 ) === text
+		? text
+		: '';
+};
+
+/**
+ * A `Y-m-dTH:i:s` time a number of seconds from a date-time, by the
+ * calendar alone, so no timezone moves it.
+ *
+ * @param {string} dateTime `Y-m-dTH:i:s`.
+ * @param {number} seconds  Seconds to add.
+ * @return {string} `Y-m-dTH:i:s`.
+ */
+const shiftTime = ( dateTime, seconds ) =>
+	new Date( new Date( `${ dateTime }Z` ).getTime() + seconds * 1000 )
+		.toISOString()
+		.slice( 0, 19 );
+
+/**
+ * The Store API's `after` and `before` for a publish date range. The Store
+ * API compares them with the publish date strictly, so whole days run from
+ * the second before the first day to midnight after the last; the last days
+ * reach back from now in the site's timezone, as the publish date is stored.
+ *
+ * @param {Object} published Range from parseProductQueryOptions().
+ * @param {number} now       Current time in milliseconds.
+ * @return {Object} `after` and `before`, as they apply.
+ */
+export const publishedArgs = ( published, now = Date.now() ) => {
+	if ( published.range === 'last_days' ) {
+		return {
+			after: siteDate( 'Y-m-d\\TH:i:s', now - published.days * 86400000 ),
+		};
+	}
+	if ( published.range !== 'dates' ) {
+		return {};
+	}
+	const args = {};
+	if ( published.after ) {
+		args.after = shiftTime( `${ published.after }T00:00:00`, -1 );
+	}
+	if ( published.before ) {
+		args.before = shiftTime( `${ published.before }T23:59:59`, 1 );
+	}
+	return args;
+};
+
 /** Every product, products on sale only, or products not on sale. */
 export const SALE_FILTERS = [ 'all', 'on_sale', 'not_on_sale' ];
 
@@ -130,6 +215,21 @@ export const parseProductQueryOptions = ( attributes = {} ) => {
 	const order = sanitizeKey( attributes.order ?? 'desc' );
 	const relatedFallback = sanitizeKey( attributes.relatedFallback ?? 'none' );
 	const saleFilter = sanitizeKey( attributes.saleFilter ?? 'all' );
+	const publishedRange = sanitizeKey( attributes.publishedRange ?? 'any' );
+	let publishedAfter = readDate( attributes.publishedAfter );
+	let publishedBefore = readDate( attributes.publishedBefore );
+	// Dates typed the wrong way round still make a range.
+	if (
+		publishedAfter &&
+		publishedBefore &&
+		publishedAfter > publishedBefore
+	) {
+		[ publishedAfter, publishedBefore ] = [
+			publishedBefore,
+			publishedAfter,
+		];
+	}
+	const lastDays = parseInt( attributes.publishedLastDays ?? 30, 10 );
 
 	return {
 		source: PRODUCT_SOURCES.includes( source ) ? source : 'latest',
@@ -152,6 +252,21 @@ export const parseProductQueryOptions = ( attributes = {} ) => {
 		hideOutOfStock: notEmpty( attributes.hideOutOfStock ),
 		onlyWithImage: notEmpty( attributes.onlyWithImage ),
 		saleFilter: SALE_FILTERS.includes( saleFilter ) ? saleFilter : 'all',
+		keyword: readKeyword( attributes.productKeyword ),
+		published: {
+			range: PUBLISHED_RANGES.includes( publishedRange )
+				? publishedRange
+				: 'any',
+			after: publishedAfter,
+			before: publishedBefore,
+			days: Math.max(
+				1,
+				Math.min(
+					MAX_LAST_DAYS,
+					Number.isNaN( lastDays ) ? 30 : lastDays
+				)
+			),
+		},
 		featuredFilter: [ 'only', 'exclude' ].includes(
 			attributes.featuredFilter
 		)
@@ -374,6 +489,15 @@ export const getProductQueryArgs = (
 	// The Store API cannot filter by image: ask for more, and the preview keeps those with one.
 	if ( options.onlyWithImage && options.source !== 'picked' ) {
 		args.per_page = Math.min( 100, options.count + 20 );
+	}
+
+	// A keyword and a publish date range narrow every source; picks stay as picked.
+	// The Store API's search matches the name and the SKU.
+	if ( options.source !== 'picked' ) {
+		if ( options.keyword ) {
+			args.search = options.keyword;
+		}
+		Object.assign( args, publishedArgs( options.published ) );
 	}
 
 	// On sale only, or not on sale: narrows every source but On Sale itself.

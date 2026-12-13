@@ -1741,6 +1741,47 @@ if ( ! function_exists( 'wc_get_product_class' ) ) {
 	}
 }
 
+if ( ! class_exists( 'WC_Data_Store' ) ) {
+	/**
+	 * Data store stub: the product store's search, over the stub products.
+	 */
+	class WC_Data_Store {
+		/**
+		 * The store of an object type.
+		 *
+		 * @param string $type Object type.
+		 * @return WC_Data_Store
+		 */
+		public static function load( $type ) {
+			return new self();
+		}
+
+		/**
+		 * Products whose name, short or long description or SKU has the
+		 * term, with the parent of a matching variation, as WooCommerce
+		 * searches them.
+		 *
+		 * @param string $term               Search term.
+		 * @param string $type               Product type, unused.
+		 * @param bool   $include_variations Whether variations match.
+		 * @return int[]
+		 */
+		public function search_products( $term, $type = '', $include_variations = false ) {
+			$ids = array();
+			foreach ( $GLOBALS['gslider_wc_stub_products'] as $id => $product ) {
+				$text = $product->get_name() . ' ' . $product->get_short_description() . ' ' . $product->get_description() . ' ' . $product->get_sku();
+				if ( '' !== $term && false !== stripos( $text, $term ) ) {
+					$ids[] = (int) $id;
+					if ( $include_variations && method_exists( $product, 'get_parent_id' ) && $product->get_parent_id() ) {
+						$ids[] = (int) $product->get_parent_id();
+					}
+				}
+			}
+			return array_values( array_unique( $ids ) );
+		}
+	}
+}
+
 if ( ! function_exists( 'wc_get_product_ids_on_sale' ) ) {
 	/**
 	 * IDs of the products on sale now.

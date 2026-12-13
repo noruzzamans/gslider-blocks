@@ -35,6 +35,11 @@ The attributes that decide which products show and how the carousel behaves:
 | `filterRelation` | string | `all` | `any`: a product matches any of the chosen categories, tags, brands, attribute or taxonomy terms instead of all of them. Visibility, stock, featured and exclusion rules always apply. The editor preview matches all of them. |
 | `onlyWithImage` | boolean | `false` | Only products with a featured image, so no placeholder card shows; the query fills up from the others. Picked products stay as picked. |
 | `saleFilter` | string | `all` | `all`, `on_sale` (on sale only) or `not_on_sale`, which also leaves out a variable product with a variation on sale. Narrows every source but On Sale. |
+| `productKeyword` | string | `''` | Products whose name, short or long description or SKU has this text, as WooCommerce's product search finds them. The editor preview matches names and SKUs. Picked products stay as picked. |
+| `publishedRange` | string | `any` | `any`, `dates` (from `publishedAfter` to `publishedBefore`) or `last_days` (`publishedLastDays`). Picked products stay as picked. |
+| `publishedAfter` | string | `''` | First day, `Y-m-d`, in the site's timezone; empty for an open start. |
+| `publishedBefore` | string | `''` | Last day, `Y-m-d`, in the site's timezone; empty for an open end. |
+| `publishedLastDays` | number | `30` | Days back from now, 1 to 3650, with the `last_days` range. |
 | `relatedProduct`, `relatedFallback` | number, string | `0`, `none` | The product of related, upsells and cross-sells (0 is the page's product), and what shows without one. For recently viewed and in the cart, what shows with no history or an empty cart. |
 | `variationCards` | string | `off` | `variations` or `both`: variable products show one card per variation (category, tag, brand, taxonomy, picked and on-sale sources). |
 | `cardSource` | string | `gslider` | `theme` prints the theme's own shop card (`content-product.php`). |

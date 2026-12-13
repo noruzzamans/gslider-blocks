@@ -26,6 +26,19 @@
  */
 
 require_once dirname( __DIR__ ) . '/stubs/woocommerce.php';
+
+if ( ! function_exists( 'wp_date' ) ) {
+	/**
+	 * Stub for wp_date(): the site's timezone is UTC here.
+	 *
+	 * @param string   $format    Date format.
+	 * @param int|null $timestamp Unix timestamp.
+	 * @return string
+	 */
+	function wp_date( $format, $timestamp = null ) {
+		return gmdate( $format, null === $timestamp ? time() : (int) $timestamp );
+	}
+}
 require_once dirname( __DIR__ ) . '/bootstrap.php';
 require_once ABSPATH . 'includes/Utils/Helper.php';
 require_once ABSPATH . 'includes/Query/PostQueryBuilder.php';
@@ -157,6 +170,7 @@ class ProductQueryBuilderTest {
 		$this->test_upsells_and_cross_sells();
 		$this->test_attribute_filter();
 		$this->test_sale_filter();
+		$this->test_keyword_and_dates();
 		$this->test_brand_and_other_taxonomies();
 		fwrite( STDOUT, "\nAll ProductQueryBuilder tests passed.\n" );
 	}
@@ -778,6 +792,57 @@ class ProductQueryBuilderTest {
 		$this->assert_same( array( 0 ), $this->args( array( 'productSource' => 'picked', 'includeProducts' => (string) $other->get_id(), 'saleFilter' => 'on_sale' ) )['post__in'], 'A list with nothing on sale matches nothing' );
 
 		$this->assert_same( $this->args( array( 'productSource' => 'on_sale' ) ), $this->args( array( 'productSource' => 'on_sale', 'saleFilter' => 'not_on_sale' ) ), 'The On Sale source ignores the filter' );
+	}
+
+	/**
+	 * Keyword and publish date range: narrow every source but picked products.
+	 *
+	 * @return void
+	 */
+	public function test_keyword_and_dates(): void {
+		$this->reset();
+		$wool   = gslider_wc_stub_add_product( array( 'name' => 'Wool Beanie', 'regular_price' => '20' ) );
+		$scarf  = gslider_wc_stub_add_product( array( 'name' => 'Scarf', 'description' => 'Soft merino wool.', 'regular_price' => '30' ) );
+		$sku    = gslider_wc_stub_add_product( array( 'name' => 'Gloves', 'sku' => 'WOOL-GL', 'regular_price' => '25' ) );
+		$cotton = gslider_wc_stub_add_product( array( 'name' => 'Cotton Tee', 'regular_price' => '15' ) );
+
+		$default = ProductQueryBuilder::parse_query_options( array() );
+		$this->assert_same( array( '', 'any' ), array( $default['keyword'], $default['published']['range'] ), 'No keyword and any time by default' );
+		$plain = $this->args( array() );
+		$this->assert_same( false, isset( $plain['post__in'] ) || isset( $plain['date_query'] ), 'The default query has no list of IDs and no date clause' );
+
+		$this->assert_same( array( $wool->get_id(), $scarf->get_id(), $sku->get_id() ), $this->args( array( 'productKeyword' => 'wool' ) )['post__in'], 'A keyword matches the name, the description and the SKU' );
+		$this->assert_same( array( 0 ), $this->args( array( 'productKeyword' => 'silk' ) )['post__in'], 'A keyword nothing has matches nothing' );
+		$this->assert_same( 'wool', ProductQueryBuilder::parse_query_options( array( 'productKeyword' => '  <b>wool</b> ' ) )['keyword'], 'The keyword is plain text' );
+		$this->assert_same( 100, strlen( ProductQueryBuilder::parse_query_options( array( 'productKeyword' => str_repeat( 'a', 300 ) ) )['keyword'] ), 'The keyword is cut at 100 characters' );
+		$this->assert_same( '', ProductQueryBuilder::parse_query_options( array( 'productKeyword' => array( 'wool' ) ) )['keyword'], 'A keyword that is not text is ignored' );
+
+		$picked = $this->args( array( 'productSource' => 'picked', 'includeProducts' => $cotton->get_id() . ',' . $wool->get_id(), 'productKeyword' => 'wool', 'publishedRange' => 'last_days' ) );
+		$this->assert_same( array( $cotton->get_id(), $wool->get_id() ), $picked['post__in'], 'Picked products stay as picked' );
+		$this->assert_same( false, isset( $picked['date_query'] ), 'and keep no date clause' );
+
+		$dates = $this->args( array( 'publishedRange' => 'dates', 'publishedAfter' => '2026-12-01', 'publishedBefore' => '2026-12-31' ) );
+		$this->assert_same(
+			array(
+				'column'    => 'post_date',
+				'inclusive' => true,
+				'after'     => '2026-12-01 00:00:00',
+				'before'    => '2026-12-31 23:59:59',
+			),
+			$dates['date_query'][0],
+			'Dates cover whole days in the site timezone'
+		);
+		$swapped = $this->args( array( 'publishedRange' => 'dates', 'publishedAfter' => '2026-12-31', 'publishedBefore' => '2026-12-01' ) );
+		$this->assert_same( '2026-12-01 00:00:00', $swapped['date_query'][0]['after'], 'Dates the wrong way round still make a range' );
+		$this->assert_same( false, isset( $this->args( array( 'publishedRange' => 'dates', 'publishedAfter' => '2026-02-30', 'publishedBefore' => 'soon' ) )['date_query'] ), 'Invalid dates do not filter' );
+		$this->assert_same( false, isset( $this->args( array( 'publishedAfter' => '2026-12-01' ) )['date_query'] ), 'Dates apply only with the dates range' );
+		$only_after = $this->args( array( 'publishedRange' => 'dates', 'publishedAfter' => '2026-12-01' ) )['date_query'][0];
+		$this->assert_same( false, isset( $only_after['before'] ), 'A range may have only a start' );
+
+		$last = $this->args( array( 'publishedRange' => 'last_days', 'publishedLastDays' => 7 ) )['date_query'][0];
+		$this->assert_same( gmdate( 'Y-m-d', time() - 7 * DAY_IN_SECONDS ), substr( $last['after'], 0, 10 ), 'The last 7 days reach back 7 days from now' );
+		$this->assert_same( 3650, ProductQueryBuilder::parse_query_options( array( 'publishedLastDays' => 99999 ) )['published']['days'], 'The last days stop at ten years' );
+		$this->assert_same( 1, ProductQueryBuilder::parse_query_options( array( 'publishedLastDays' => -4 ) )['published']['days'], 'and start at one day' );
 	}
 }
 
