@@ -32,6 +32,16 @@ const declare = ( property, value ) =>
 		: '';
 
 /**
+ * A rule, or nothing when it has no declarations.
+ *
+ * @param {string} selector     Selector list.
+ * @param {string} declarations Declarations.
+ * @return {string} CSS rule or an empty string.
+ */
+const rule = ( selector, declarations ) =>
+	declarations.trim() ? `${ selector } { ${ declarations.trim() } }` : '';
+
+/**
  * Whether a per-device toggle is on; a missing value means on.
  *
  * @param {Object} attributes Block attributes.
@@ -53,94 +63,123 @@ const isShown = ( attributes, key, device ) =>
 export const buildCardStyles = ( attributes, wrapper ) => {
 	const card = `${ wrapper } .gslider-product-carousel-card`;
 	const border = attributes.productCardBorder;
+	const nameLink = `${ wrapper } .gslider-product-carousel-name-link`;
 
-	return `
-        ${ card } {
-            ${ buildBackgroundStyles( attributes, 'productCard', 'Normal' ) }
-            ${ border && border !== 'none' ? `border-style: ${ border };` : '' }
-            ${ declare( 'border-color', attributes.productCardBorderColor ) }
-            ${ declare(
-				'box-shadow',
-				attributes.productCardBoxShadowCssValue
-			) }
-        }
-        ${ card }:hover {
-            ${ buildBackgroundStyles( attributes, 'productCard', 'Hover' ) }
-            ${ declare(
-				'border-color',
-				attributes.productCardBorderHoverColor
-			) }
-            ${ declare(
-				'box-shadow',
-				attributes.productCardBoxShadowHoverCssValue
-			) }
-        }
-        ${ wrapper } .gslider-product-carousel-name-link {
-            ${ declare( 'color', attributes.productNameColor ) }
-        }
-        ${ wrapper } .gslider-product-carousel-name-link:hover,
-        ${ wrapper } .gslider-product-carousel-name-link:focus-visible {
-            ${ declare( 'color', attributes.productNameColorHover ) }
-        }
-        ${ wrapper } .gslider-product-carousel-price .price {
-            ${ declare( 'color', attributes.productPriceColor ) }
-        }
-        ${ wrapper } .gslider-product-carousel-price del {
-            ${ declare( 'color', attributes.productRegularPriceColor ) }
-        }
-        ${ wrapper } .gslider-product-carousel-image .onsale {
-            ${ declare( 'color', attributes.saleBadgeColor ) }
-            ${ declare(
-				'background-color',
-				attributes.saleBadgeBackgroundColor
-			) }
-        }
-	`;
+	return [
+		rule(
+			card,
+			[
+				buildBackgroundStyles( attributes, 'productCard', 'Normal' ),
+				border && border !== 'none' ? `border-style: ${ border };` : '',
+				declare( 'border-color', attributes.productCardBorderColor ),
+				declare(
+					'box-shadow',
+					attributes.productCardBoxShadowCssValue
+				),
+			].join( ' ' )
+		),
+		rule(
+			`${ card }:hover`,
+			[
+				buildBackgroundStyles( attributes, 'productCard', 'Hover' ),
+				declare(
+					'border-color',
+					attributes.productCardBorderHoverColor
+				),
+				declare(
+					'box-shadow',
+					attributes.productCardBoxShadowHoverCssValue
+				),
+			].join( ' ' )
+		),
+		rule( nameLink, declare( 'color', attributes.productNameColor ) ),
+		rule(
+			`${ nameLink }:hover, ${ nameLink }:focus-visible`,
+			declare( 'color', attributes.productNameColorHover )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-price .price`,
+			declare( 'color', attributes.productPriceColor )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-price del`,
+			declare( 'color', attributes.productRegularPriceColor )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-image .onsale`,
+			[
+				declare( 'color', attributes.saleBadgeColor ),
+				declare(
+					'background-color',
+					attributes.saleBadgeBackgroundColor
+				),
+			].join( ' ' )
+		),
+	]
+		.filter( Boolean )
+		.join( ' ' );
 };
 
 /**
  * Card rules for one device: shown parts, alignment, spacing, radius and type.
+ *
+ * A part shown on every device gets no display rule, so the layout decides.
  *
  * @param {Object} attributes Block attributes.
  * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
  * @param {string} wrapper    Wrapper selector.
  * @return {string} CSS rules.
  */
-export const buildCardDeviceStyles = ( attributes, device, wrapper ) => `
-        ${ TOGGLED_PARTS.map(
-			( [ key, selector ] ) =>
-				`${ wrapper } ${ selector } { display: ${
+export const buildCardDeviceStyles = ( attributes, device, wrapper ) =>
+	[
+		...TOGGLED_PARTS.filter( ( [ key ] ) =>
+			[ 'Desktop', 'Tablet', 'Mobile' ].some(
+				( each ) => ! isShown( attributes, key, each )
+			)
+		).map( ( [ key, selector ] ) =>
+			rule(
+				`${ wrapper } ${ selector }`,
+				`display: ${
 					isShown( attributes, key, device ) ? 'block' : 'none'
-				}; }`
-		).join( ' ' ) }
-        ${ wrapper } .gslider-product-carousel-card {
-            ${ declare(
-				'text-align',
-				attributes.productTextAlign?.[ device ]
-			) }
-            ${ declare(
-				'padding',
-				attributes[ `productCardPadding${ device }CssStyle` ]
-			) }
-            ${ declare(
-				'border-width',
-				attributes[ `productCardBorder${ device }CssStyle` ]
-			) }
-            ${ declare(
-				'border-radius',
-				attributes[ `productCardBorderRadius${ device }CssStyle` ]
-			) }
-        }
-        ${ wrapper } .gslider-product-carousel-name {
-            ${ buildTypographyCss( attributes, 'productName', device ) }
-        }
-        ${ wrapper } .gslider-product-carousel-price .price {
-            ${ buildTypographyCss( attributes, 'productPrice', device ) }
-        }
-        ${ wrapper } .gslider-product-carousel-image .onsale {
-            ${ declare(
+				};`
+			)
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-card`,
+			[
+				declare(
+					'text-align',
+					attributes.productTextAlign?.[ device ]
+				),
+				declare(
+					'padding',
+					attributes[ `productCardPadding${ device }CssStyle` ]
+				),
+				declare(
+					'border-width',
+					attributes[ `productCardBorder${ device }CssStyle` ]
+				),
+				declare(
+					'border-radius',
+					attributes[ `productCardBorderRadius${ device }CssStyle` ]
+				),
+			].join( ' ' )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-name`,
+			buildTypographyCss( attributes, 'productName', device )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-price .price`,
+			buildTypographyCss( attributes, 'productPrice', device )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-image .onsale`,
+			declare(
 				'border-radius',
 				attributes[ `saleBadgeBorderRadius${ device }CssStyle` ]
-			) }
-        }
-	`;
+			)
+		),
+	]
+		.filter( Boolean )
+		.join( ' ' );

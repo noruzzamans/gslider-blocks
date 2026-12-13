@@ -131,6 +131,7 @@ export default function Edit( {
 					setAttributes={ setAttributes }
 				/>
 			) }
+			<style>{ attributes.blockStyle }</style>
 			<div { ...blockProps }>
 				{ status.supported ? (
 					<ProductPreview
