@@ -27,6 +27,7 @@
  * 22. The share area has a hidden share button named with the product, a status for "Link copied", and plain links to the chosen networks only.
  * 23. WooCommerce's AJAX add to cart button goes to the block's cart module with no nonce in the page; other buttons and the AJAX setting off keep WooCommerce's behaviour.
  * 24. A hidden quantity field with labelled buttons and the product's limits comes before a module button; sold-individually products and other buttons get none.
+ * 25. A variable product's chooser comes before its "Select options" link, which gets the cart module's data but still opens the product page.
  * 22. The body parts print in the chosen order; a bad order is completed in the default order, and the default order is today's.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
@@ -52,6 +53,7 @@ require_once ABSPATH . 'includes/Query/PostQueryBuilder.php';
 require_once ABSPATH . 'includes/Query/ProductQueryBuilder.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductBadges.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductDescription.php';
+require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductVariations.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductCardBuilder.php';
 
 use GSlider\Blocks\ProductCarousel\ProductCardBuilder;
@@ -169,6 +171,7 @@ class ProductCardBuilderTest {
 		$this->test_share();
 		$this->test_cart_module();
 		$this->test_quantity();
+		$this->test_variation_chooser();
 		$this->test_element_order();
 		fwrite( STDOUT, "\nAll ProductCardBuilder tests passed.\n" );
 	}
@@ -1226,6 +1229,38 @@ class ProductCardBuilderTest {
 
 		$unlimited = gslider_wc_stub_add_product( array( 'name' => 'Pen', 'regular_price' => '2' ) );
 		$this->assert_contains( 'value="1" min="1" step="1"', ProductCardBuilder::render_card( $unlimited, $on ), 'No maximum when stock is not limited' );
+	}
+
+	/**
+	 * Test 25: variation chooser.
+	 *
+	 * @return void
+	 */
+	public function test_variation_chooser(): void {
+		$this->reset();
+		$variable = gslider_wc_stub_add_product(
+			array(
+				'name'          => 'Hoodie',
+				'regular_price' => '45',
+				'children'      => array( 11 ),
+				'meta'          => array(
+					'_gslider_stub_variation_attributes'  => array( 'Color' => array( 'Red' ) ),
+					'_gslider_stub_available_variations' => array( array( 'variation_id' => 11, 'attributes' => array( 'attribute_color' => 'Red' ), 'is_in_stock' => true, 'is_purchasable' => true ) ),
+				),
+			),
+			'variable'
+		);
+
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $variable ), 'gslider-product-carousel-variations' ), 'No chooser by default' );
+
+		$html = ProductCardBuilder::render_card( $variable, array( 'show_variations' => true ) );
+		$this->assert_contains( '<div class="gslider-product-carousel-actions"><div class="gslider-product-carousel-variations" hidden', $html, 'The chooser comes first in the actions area' );
+		$this->assert_contains( 'data-gslider-variable="true"', $html, 'The Select options link is ready for the cart module' );
+		$this->assert_contains( 'data-add-text="Add to cart"', $html, 'It knows the text it takes once a variation is chosen' );
+		$this->assert_true( false === strpos( $html, 'data-gslider-add-to-cart' ), 'Until a variation is chosen it opens the product page' );
+		$this->assert_contains( '>Select options</a>', $html, 'It keeps its text' );
+		$this->assert_true( strpos( $html, '>Select options</a>' ) < strpos( $html, '<span class="gslider-product-carousel-cart-message" role="status"></span>' ), 'and gets a status after it' );
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $variable, array( 'show_variations' => true, 'show_button' => false ) ), 'gslider-product-carousel-variations' ), 'Without the button there is no chooser' );
 	}
 }
 

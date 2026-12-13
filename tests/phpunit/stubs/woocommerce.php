@@ -1032,6 +1032,24 @@ if ( ! class_exists( 'WC_Product_Variable' ) ) {
 		}
 
 		/**
+		 * Variation attributes: name => values, from the stub meta.
+		 *
+		 * @return array
+		 */
+		public function get_variation_attributes() {
+			return (array) $this->get_meta( '_gslider_stub_variation_attributes' );
+		}
+
+		/**
+		 * Available variations, as WooCommerce lists them, from the stub meta.
+		 *
+		 * @return array
+		 */
+		public function get_available_variations() {
+			return (array) $this->get_meta( '_gslider_stub_available_variations' );
+		}
+
+		/**
 		 * Prices of the visible variations, keyed by variation ID, from the
 		 * meta key `_gslider_stub_variation_prices` (`regular_price` and
 		 * `sale_price` maps), as WC_Product_Variable::get_variation_prices() returns them.
@@ -1282,6 +1300,71 @@ if ( ! function_exists( 'gslider_wc_stub_add_term' ) ) {
 			'slug'     => 'term-' . (int) $id,
 			'taxonomy' => (string) $taxonomy,
 		];
+	}
+}
+
+if ( ! function_exists( 'wp_json_encode' ) ) {
+	/**
+	 * Stub for WordPress wp_json_encode().
+	 *
+	 * @param mixed $data    Data.
+	 * @param int   $options JSON options.
+	 * @return string|false
+	 */
+	function wp_json_encode( $data, $options = 0 ) {
+		return json_encode( $data, $options );
+	}
+}
+
+if ( ! function_exists( 'sanitize_title' ) ) {
+	/**
+	 * Stub for WordPress sanitize_title(): lower case, dashes for spaces.
+	 *
+	 * @param string $title Title.
+	 * @return string
+	 */
+	function sanitize_title( $title ) {
+		return trim( preg_replace( '/[^a-z0-9_-]+/', '-', strtolower( (string) $title ) ), '-' );
+	}
+}
+
+if ( ! function_exists( 'wc_attribute_label' ) ) {
+	/**
+	 * Stub for wc_attribute_label(): "pa_color" reads "Color".
+	 *
+	 * @param string $name    Attribute name.
+	 * @param mixed  $product Unused.
+	 * @return string
+	 */
+	function wc_attribute_label( $name, $product = '' ) {
+		unset( $product );
+		return ucfirst( preg_replace( '/^pa_/', '', (string) $name ) );
+	}
+}
+
+if ( ! function_exists( 'taxonomy_exists' ) ) {
+	/**
+	 * Stub for taxonomy_exists(): no attribute taxonomies in the tests.
+	 *
+	 * @param string $taxonomy Taxonomy.
+	 * @return bool
+	 */
+	function taxonomy_exists( $taxonomy ) {
+		unset( $taxonomy );
+		return false;
+	}
+}
+
+if ( ! function_exists( 'wp_get_attachment_image_srcset' ) ) {
+	/**
+	 * Stub for wp_get_attachment_image_srcset().
+	 *
+	 * @param int    $attachment_id Attachment ID.
+	 * @param string $size          Size.
+	 * @return string
+	 */
+	function wp_get_attachment_image_srcset( $attachment_id, $size = 'medium' ) {
+		return 'https://example.org/image-' . (int) $attachment_id . '-' . $size . '.jpg 300w';
 	}
 }
 

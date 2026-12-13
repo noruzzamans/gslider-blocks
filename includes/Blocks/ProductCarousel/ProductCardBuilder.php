@@ -126,6 +126,8 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          * - `badges`: New, Featured, Best seller, Top rated and custom badge
          *   settings from ProductBadges::parse() and ProductBadges::load().
          * - `image_size`: image size, default `woocommerce_thumbnail`.
+         * - `show_variations`: a variation chooser before a variable product's
+         *   button (at most two attributes and 30 variations).
          * - `show_quantity`: a quantity field before a button the cart module
          *   handles, for products that are not sold one at a time.
          * - `show_share`: a share button (and `share_networks` links) after the
@@ -290,7 +292,9 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             if ( '' !== $stock ) {
                 $parts['stock'] = '            <div class="gslider-product-carousel-stock">' . $stock . '</div>' . "\n"; // WooCommerce's filtered stock HTML and an escaped bar.
             }
-            $button = self::shows( $context, 'show_button' ) ? self::render_button( $product, (string) ( $context['button_text'] ?? '' ) ) : '';
+            $chooser = self::shows( $context, 'show_button' ) && ! empty( $context['show_variations'] ) ? ProductVariations::render( $product, $image_size ) : '';
+            $button  = self::shows( $context, 'show_button' ) ? self::render_button( $product, (string) ( $context['button_text'] ?? '' ), '' !== $chooser ) : '';
+            $button  = $chooser . $button;
             if ( ! empty( $context['show_quantity'] ) && false !== strpos( $button, 'data-gslider-add-to-cart' ) && ! $product->is_sold_individually() ) {
                 $button = self::render_quantity( $product, $name ) . $button;
             }
@@ -353,23 +357,52 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
                 return $args;
             }
             $args['class']      = implode( ' ', array_diff( $classes, array( 'ajax_add_to_cart' ) ) );
-            $cart_url           = function_exists( 'wc_get_cart_url' ) ? (string) wc_get_cart_url() : '';
+            $args['attributes'] = array_merge( (array) ( $args['attributes'] ?? array() ), array( 'data-gslider-add-to-cart' => 'true' ), self::module_attributes() );
+            return $args;
+        }
+
+        /**
+         * Gets a variable product's "Select options" link ready for the cart
+         * module: the variation chooser's script turns it into an add to cart
+         * button once a variation is chosen. Until then, and without
+         * JavaScript, it still opens the product page.
+         *
+         * @param array $args Loop button arguments.
+         * @return array
+         */
+        private static function variable_module_args( array $args ): array {
             $args['attributes'] = array_merge(
                 (array) ( $args['attributes'] ?? array() ),
                 array(
-                    'data-gslider-add-to-cart' => 'true',
-                    'data-store-api'           => esc_url_raw( rest_url( 'wc/store/v1/' ) ),
-                    'data-cart-url'            => esc_url_raw( $cart_url ),
-                    'data-adding-text'         => __( 'Adding to cart…', 'gslider-blocks' ),
-                    'data-added-text'          => __( 'Added to cart', 'gslider-blocks' ),
-                    'data-view-cart-text'      => __( 'View cart', 'gslider-blocks' ),
-                    'data-error-text'          => __( 'The product could not be added to the cart.', 'gslider-blocks' ),
-                )
+                    'data-gslider-variable' => 'true',
+                    'data-add-text'         => __( 'Add to cart', 'gslider-blocks' ),
+                ),
+                self::module_attributes()
+            );
+            return $args;
+        }
+
+        /**
+         * What the cart module reads from a button: the Store API and cart
+         * addresses, the store's redirect setting and the messages. Nothing
+         * about the visitor.
+         *
+         * @return array<string, string>
+         */
+        private static function module_attributes(): array {
+            $cart_url   = function_exists( 'wc_get_cart_url' ) ? (string) wc_get_cart_url() : '';
+            $attributes = array(
+                'data-store-api'      => esc_url_raw( rest_url( 'wc/store/v1/' ) ),
+                'data-cart-url'       => esc_url_raw( $cart_url ),
+                'data-adding-text'    => __( 'Adding to cart…', 'gslider-blocks' ),
+                'data-added-text'     => __( 'Added to cart', 'gslider-blocks' ),
+                'data-view-cart-text' => __( 'View cart', 'gslider-blocks' ),
+                'data-error-text'     => __( 'The product could not be added to the cart.', 'gslider-blocks' ),
             );
             if ( 'yes' === get_option( 'woocommerce_cart_redirect_after_add' ) && '' !== $cart_url ) {
-                $args['attributes']['data-cart-redirect'] = 'true';
+                $attributes['data-cart-redirect'] = 'true';
             }
-            return $args;
+            return $attributes;
         }
 
         /**
@@ -882,7 +915,7 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          * @param string      $button_text Custom text, or empty.
          * @return string Button HTML.
          */
-        private static function render_button( \WC_Product $product, string $button_text ): string {
+        private static function render_button( \WC_Product $product, string $button_text, bool $variable = false ): string {
             if ( ! function_exists( 'woocommerce_template_loop_add_to_cart' ) ) {
                 return '';
             }
@@ -904,8 +937,11 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
                 add_filter( 'woocommerce_product_add_to_cart_description', $name_filter, PHP_INT_MAX, 2 );
             }
 
-            $cart_filter = static function ( $args, $filtered ) use ( $product ) {
-                return $filtered instanceof \WC_Product && $filtered->get_id() === $product->get_id() ? self::cart_module_args( (array) $args ) : $args;
+            $cart_filter = static function ( $args, $filtered ) use ( $product, $variable ) {
+                if ( ! $filtered instanceof \WC_Product || $filtered->get_id() !== $product->get_id() ) {
+                    return $args;
+                }
+                return $variable ? self::variable_module_args( (array) $args ) : self::cart_module_args( (array) $args );
             };
             add_filter( 'woocommerce_loop_add_to_cart_args', $cart_filter, PHP_INT_MAX, 2 );
 
@@ -922,7 +958,7 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             if ( '' === $html ) {
                 return '';
             }
-            if ( false !== strpos( $html, 'data-gslider-add-to-cart' ) ) {
+            if ( false !== strpos( $html, 'data-gslider-add-to-cart' ) || false !== strpos( $html, 'data-gslider-variable' ) ) {
                 // Where the block's cart module adds the product, it says how it went here.
                 $html .= '<span class="gslider-product-carousel-cart-message" role="status"></span>';
             }

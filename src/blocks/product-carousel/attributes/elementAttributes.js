@@ -64,6 +64,7 @@ const elementAttributes = {
 	showCustomField: responsive( false ),
 	showShareButton: responsive( false ),
 	showQuantity: responsive( false ),
+	showVariations: responsive( false ),
 
 	/**
 	 * Image: a registered size, an aspect ratio with cover or contain (and a

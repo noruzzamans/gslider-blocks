@@ -233,6 +233,9 @@ export const bindAddToCart = ( wrapper ) => {
 				quantity: input
 					? quantityOf( input, parseInt( input.value, 10 ) )
 					: parseInt( button.dataset.quantity, 10 ) || 1,
+				variation: button.dataset.variation
+					? JSON.parse( button.dataset.variation )
+					: undefined,
 			} );
 			button.classList.add( 'added' );
 			say( button.dataset.addedText );

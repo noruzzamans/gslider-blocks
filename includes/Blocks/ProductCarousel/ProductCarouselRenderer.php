@@ -354,6 +354,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $context['custom_field_label']      = isset( $attributes['customFieldLabel'] ) && is_string( $attributes['customFieldLabel'] ) ? $attributes['customFieldLabel'] : '';
             // Entrance and tilt classes for the shared front-end animation script.
             $context['card_classes']            = AnimationContext::card_classes( AnimationContext::build( $attributes ) );
+            $context['show_variations']         = isset( $attributes['showVariations'] ) && is_array( $attributes['showVariations'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showVariations'] );
             $context['show_quantity']           = isset( $attributes['showQuantity'] ) && is_array( $attributes['showQuantity'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showQuantity'] );
             $context['show_share']              = isset( $attributes['showShareButton'] ) && is_array( $attributes['showShareButton'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showShareButton'] );
             $context['share_text']              = isset( $attributes['shareButtonText'] ) && is_string( $attributes['shareButtonText'] ) ? $attributes['shareButtonText'] : '';

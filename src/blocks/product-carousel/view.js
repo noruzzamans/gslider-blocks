@@ -6,6 +6,7 @@
 
 import initCarousels from '@Carousel/view';
 import { bindAddToCart } from './cart';
+import { bindVariations } from './variations';
 
 const WRAPPER_SELECTOR = '.gslider-product-carousel-wrapper';
 
@@ -243,6 +244,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		bindCardLink( wrapper );
 		bindEntrance( wrapper );
 		bindShare( wrapper );
+		bindVariations( wrapper );
 		bindAddToCart( wrapper );
 	} );
 } );

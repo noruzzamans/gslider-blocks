@@ -156,6 +156,7 @@ require_once ABSPATH . 'includes/Query/ProductQueryBuilder.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/WooCommerceSupport.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductBadges.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductDescription.php';
+require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductVariations.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductCardBuilder.php';
 require_once ABSPATH . 'includes/Blocks/PostCarousel/SchemaBuilder.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductSchemaBuilder.php';
@@ -580,6 +581,7 @@ class ProductCarouselRendererTest {
 				'custom_field_key'        => '',
 				'custom_field_label'      => '',
 				'card_classes'            => array(),
+				'show_variations'         => false,
 				'show_quantity'           => false,
 				'show_share'              => false,
 				'share_text'              => '',

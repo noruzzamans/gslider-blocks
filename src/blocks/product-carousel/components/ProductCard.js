@@ -609,6 +609,85 @@ const AddToCartButton = ( { product, buttonText } ) => {
 };
 
 /**
+ * The variation choice, as ProductVariations::render() prints it, from the
+ * Store API's attributes: buttons per attribute, a select past six values.
+ * The editor shows it without choosing.
+ *
+ * @param {Object} props         Component properties.
+ * @param {Object} props.product Store API product.
+ * @return {Element|null} Choice.
+ */
+const VariationChooser = ( { product } ) => {
+	const attributes = ( product.attributes || [] ).filter(
+		( attribute ) => attribute.has_variations
+	);
+	if (
+		product.type !== 'variable' ||
+		! product.is_purchasable ||
+		! product.is_in_stock ||
+		attributes.length < 1 ||
+		attributes.length > 2 ||
+		( product.variations || [] ).length > 30
+	) {
+		return null;
+	}
+	return (
+		<div className="gslider-product-carousel-variations">
+			{ attributes.map( ( attribute ) => {
+				const terms = attribute.terms || [];
+				return terms.length > 6 ? (
+					<div
+						key={ attribute.id || attribute.name }
+						className="gslider-product-carousel-variation"
+					>
+						<span className="gslider-product-carousel-variation-label">
+							{ decodeEntities( attribute.name ) }
+						</span>
+						<select
+							className="gslider-product-carousel-variation-select"
+							aria-label={ decodeEntities( attribute.name ) }
+						>
+							<option value="">
+								{ __( 'Choose an option', 'gslider-blocks' ) }
+							</option>
+							{ terms.map( ( term ) => (
+								<option key={ term.slug } value={ term.slug }>
+									{ decodeEntities( term.name ) }
+								</option>
+							) ) }
+						</select>
+					</div>
+				) : (
+					<div
+						key={ attribute.id || attribute.name }
+						className="gslider-product-carousel-variation"
+						role="group"
+						aria-label={ decodeEntities( attribute.name ) }
+					>
+						<span
+							className="gslider-product-carousel-variation-label"
+							aria-hidden="true"
+						>
+							{ decodeEntities( attribute.name ) }
+						</span>
+						{ terms.map( ( term ) => (
+							<button
+								key={ term.slug }
+								type="button"
+								className="gslider-product-carousel-swatch"
+								aria-pressed="false"
+							>
+								{ decodeEntities( term.name ) }
+							</button>
+						) ) }
+					</div>
+				);
+			} ) }
+		</div>
+	);
+};
+
+/**
  * The quantity field, as ProductCardBuilder::render_quantity() prints it,
  * with the Store API's minimum, maximum and step.
  *
@@ -751,6 +830,7 @@ const ShareArea = ( { name, link, text, networks, onClick } ) => {
  * @param {boolean} props.showStock            Whether the stock text shows.
  * @param {boolean} props.showShare            Whether the share area shows.
  * @param {boolean} props.showQuantity         Whether the quantity field shows.
+ * @param {boolean} props.showVariations       Whether the variation choice shows.
  * @param {string}  props.shareText            Custom share button text, or empty.
  * @param {Array}   props.shareNetworks        Chosen share network links.
  * @param {Object}  props.metaShown            Which details show: `{ sku, brand, weight, dimensions }`.
@@ -800,6 +880,7 @@ const ProductCard = ( {
 	showStock = false,
 	showShare = false,
 	showQuantity = false,
+	showVariations = false,
 	shareText = '',
 	shareNetworks = [],
 	metaShown = {},
@@ -956,6 +1037,9 @@ const ProductCard = ( {
 		),
 		button: ( showButton || showShare ) && (
 			<div className="gslider-product-carousel-actions">
+				{ showButton && showVariations && (
+					<VariationChooser product={ product } />
+				) }
 				{ showButton &&
 					showQuantity &&
 					product.type === 'simple' &&

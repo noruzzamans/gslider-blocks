@@ -428,6 +428,58 @@ $pagination: ".swiper-pagination-product-carousel";
 		transform: translateX(-100%);
 	}
 
+	/* Variation choice: one row of buttons (or a select) per attribute. */
+	.gslider-product-carousel-variations {
+		margin-bottom: 8px;
+
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	.gslider-product-carousel-variation {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px;
+		margin-bottom: 6px;
+		font-size: 0.875em;
+	}
+
+	.gslider-product-carousel-variation-label,
+	.gslider-product-carousel-variation label {
+		width: 100%;
+		font-weight: 600;
+	}
+
+	.gslider-product-carousel-swatch {
+		min-width: 32px;
+		min-height: 32px;
+		padding: 2px 8px;
+		border: 1px solid currentcolor;
+		border-radius: 4px;
+		background: none;
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
+
+		&[aria-pressed="true"] {
+			border-width: 2px;
+			font-weight: 700;
+		}
+
+		&:disabled {
+			opacity: 0.4;
+			text-decoration: line-through;
+			cursor: not-allowed;
+		}
+
+		&:focus-visible {
+			outline: 2px solid #1e1e1e;
+			outline-offset: 2px;
+		}
+	}
+
 	/* Quantity before the add to cart button: minus, the number, plus. */
 	.gslider-product-carousel-quantity {
 		display: inline-flex;
