@@ -776,4 +776,5 @@ return [
 	'globalBoxShadowHoverValues' => [],
 	'globalBoxShadowHoverCssValue' => '',
 	'globalCustomCSS' => '',
+	'enableSchemaMarkup' => false,
 ];

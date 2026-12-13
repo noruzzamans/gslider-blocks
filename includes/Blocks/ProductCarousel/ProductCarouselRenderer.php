@@ -14,6 +14,7 @@ namespace GSlider\Blocks\ProductCarousel;
 
 use GSlider\Blocks\PostCarousel\NavigationBuilder;
 use GSlider\Carousel\AttributeSanitizer;
+use GSlider\Carousel\RequestContext;
 use GSlider\Carousel\SwiperSettingsBuilder;
 use GSlider\Carousel\WrapperBuilder;
 use GSlider\Query\ProductQueryBuilder;
@@ -86,10 +87,13 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
 
             $card_context = array( 'lazy_load' => true );
             $slides       = array();
+            $shown        = array();
             foreach ( $posts as $post ) {
-                $card = ProductCardBuilder::render_card( (int) ( is_object( $post ) ? $post->ID : $post ), $card_context );
+                $product = wc_get_product( (int) ( is_object( $post ) ? $post->ID : $post ) );
+                $card    = $product ? ProductCardBuilder::render_card( $product, $card_context ) : '';
                 if ( '' !== $card ) {
                     $slides[] = $card;
+                    $shown[]  = $product;
                 }
             }
 
@@ -121,6 +125,10 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $html .= '' !== $nav_outside ? $nav_outside . "\n" : '';
             $html .= '' !== $pagination_outside ? $pagination_outside . "\n" : '';
             $html .= '</div>' . "\n";
+
+            if ( ProductSchemaBuilder::is_enabled( $attributes ) && RequestContext::is_frontend_request() ) {
+                $html .= ProductSchemaBuilder::build( $shown, $attributes );
+            }
 
             return $html;
         }
