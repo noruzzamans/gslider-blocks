@@ -702,6 +702,16 @@ var carouselAttributes = {
     type: "boolean",
     default: false
   },
+  /** Keep the active slide in the middle of the view. */
+  centeredSlides: {
+    type: "boolean",
+    default: false
+  },
+  /** Scroll freely instead of snapping to a slide. */
+  freeMode: {
+    type: "boolean",
+    default: false
+  },
   carouselEffect: {
     type: "string",
     default: "slide"
@@ -6141,7 +6151,7 @@ var resolveCarouselDirection = (attributes2 = {}) => {
   return "vertical";
 };
 
-// ../../src/blocks/post-carousel/styling/buildGlobalStyles.js
+// ../../src/carousel/styling/verticalHeight.js
 var verticalHeightProperty = (attributes2, device) => {
   const height = parseInt(
     attributes2.carouselVerticalHeight?.[device],
@@ -6149,6 +6159,9 @@ var verticalHeightProperty = (attributes2, device) => {
   );
   return resolveCarouselDirection(attributes2) === "vertical" && height > 0 ? `--gslider-vertical-height: ${height}px;` : "";
 };
+var verticalHeight_default = verticalHeightProperty;
+
+// ../../src/blocks/post-carousel/styling/buildGlobalStyles.js
 var buildGlobalDesktop = (attributes2) => {
   const {
     blockId,
@@ -6178,7 +6191,7 @@ var buildGlobalDesktop = (attributes2) => {
             --gslider-autoplay-progress-height: ${attributes2.autoplayProgressHeight || 4}px;
             --gslider-desktop-grid-columns: ${attributes2.desktopGridColumns ?? 3};
             --gslider-desktop-grid-gap: ${attributes2.desktopGridGap ?? 24}px;
-            ${verticalHeightProperty(attributes2, "Desktop")}
+            ${verticalHeight_default(attributes2, "Desktop")}
             ${bgNormal}
             ${globalMarginDesktopCssStyle ? `margin: ${globalMarginDesktopCssStyle};` : ""}
             ${globalPaddingDesktopCssStyle ? `padding: ${globalPaddingDesktopCssStyle};` : ""}
@@ -6223,7 +6236,7 @@ var buildGlobalResponsive = (attributes2, device) => {
   return `
         .${blockId}.gslider-post-carousel-wrapper {
             ${bgNormal}
-            ${verticalHeightProperty(attributes2, device)}
+            ${verticalHeight_default(attributes2, device)}
             ${margin ? `margin: ${margin};` : ""}
             ${padding ? `padding: ${padding};` : ""}
             ${borderWidth ? `border-width: ${borderWidth};` : ""}

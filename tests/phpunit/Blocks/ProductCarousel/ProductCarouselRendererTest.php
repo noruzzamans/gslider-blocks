@@ -14,6 +14,10 @@
  *    and the global post is left as it was.
  * 8. The ItemList structured data prints after the carousel only when switched on.
  * 9. Card parts print when they show on any device; equal heights are on unless switched off.
+ * 10. The marquee and the desktop grid / mobile carousel modes; an unknown mode is the standard carousel.
+ * 11. Effects and direction follow Post Carousel's rules for card layouts.
+ * 12. The thumbnail strip lists the products by name, in slide order, and only where it can run.
+ * 13. Centred slides and free scroll are off by default and follow their settings.
  *
  * Case 1 needs a site without WooCommerce, so this file runs itself again in
  * a child process without the WooCommerce stubs for that case.
@@ -111,6 +115,7 @@ if ( ! class_exists( 'WP_Query' ) ) {
 require_once ABSPATH . 'includes/Carousel/AttributeSanitizer.php';
 require_once ABSPATH . 'includes/Carousel/SwiperSettingsBuilder.php';
 require_once ABSPATH . 'includes/Carousel/WrapperBuilder.php';
+require_once ABSPATH . 'includes/Carousel/ThumbStripBuilder.php';
 require_once ABSPATH . 'includes/Carousel/RequestContext.php';
 require_once ABSPATH . 'includes/Classes/SupportSVG.php';
 require_once ABSPATH . 'includes/Blocks/PostCarousel/NavigationBuilder.php';
@@ -121,6 +126,7 @@ require_once ABSPATH . 'includes/Blocks/ProductCarousel/WooCommerceSupport.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductCardBuilder.php';
 require_once ABSPATH . 'includes/Blocks/PostCarousel/SchemaBuilder.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductSchemaBuilder.php';
+require_once ABSPATH . 'includes/Blocks/PostCarousel/PostCarouselRenderer.php';
 require_once ABSPATH . 'includes/Blocks/ProductCarousel/ProductCarouselRenderer.php';
 
 use GSlider\Blocks\ProductCarousel\ProductCarouselRenderer;
@@ -238,6 +244,10 @@ class ProductCarouselRendererTest {
 		$this->test_query_cap_and_globals();
 		$this->test_item_list_only_when_switched_on();
 		$this->test_card_parts_and_equal_height();
+		$this->test_carousel_modes();
+		$this->test_effects_and_direction();
+		$this->test_thumbnail_strip();
+		$this->test_centered_and_free_scroll();
 		fwrite( STDOUT, "\nAll ProductCarouselRenderer tests passed.\n" );
 	}
 
@@ -519,6 +529,143 @@ class ProductCarouselRendererTest {
 		$this->assert_contains( 'has-equal-height', $this->wrapper_class_of( ProductCarouselRenderer::render( array() ) ), 'Equal heights are on by default' );
 		$this->assert_not_contains( 'has-equal-height', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'equalHeight' => false ) ) ), 'Equal heights can be switched off' );
 		$this->assert_not_contains( 'gslider-product-carousel-price', ProductCarouselRenderer::render( array( 'showProductPrice' => array( 'Desktop' => false, 'Tablet' => false, 'Mobile' => false ) ) ), 'A price hidden on every device is not printed' );
+	}
+
+	/**
+	 * Test 10: the marquee and the desktop grid / mobile carousel modes.
+	 *
+	 * @return void
+	 */
+	public function test_carousel_modes(): void {
+		$this->add_products( 6 );
+		$html     = ProductCarouselRenderer::render(
+			array(
+				'blockId'      => 'gslider-product-carousel-marquee',
+				'carouselMode' => 'marquee',
+				'marqueeSpeed' => 9000,
+			)
+		);
+		$settings = $this->settings_of( $html );
+
+		$this->assert_contains( 'is-mode-marquee', $this->wrapper_class_of( $html ), 'The wrapper names the marquee mode' );
+		$this->assert_same( true, $settings['freeMode']['enabled'] ?? null, 'The marquee scrolls freely' );
+		$this->assert_same( 9000, $settings['speed'] ?? null, 'The marquee speed is used' );
+		$this->assert_not_contains( '<div class="swiper-button-next"', $html, 'The marquee has no arrows' );
+		$this->assert_not_contains( '<div class="swiper-pagination', $html, 'The marquee has no pagination' );
+		$this->assert_contains( 'class="gslider-play-pause"', $html, 'The marquee moves on its own, so it has a pause button' );
+		$this->assert_not_contains(
+			'gslider-play-pause',
+			ProductCarouselRenderer::render(
+				array(
+					'carouselMode'  => 'marquee',
+					'showPlayPause' => false,
+				)
+			),
+			'The marquee pause button can be turned off'
+		);
+
+		$settings = $this->settings_of( ProductCarouselRenderer::render( array( 'carouselMode' => 'mobile-only' ) ) );
+		$this->assert_same( false, $settings['breakpoints']['1025']['enabled'] ?? null, 'Desktops show a grid, not a carousel' );
+		$this->assert_same( 'carousel', ProductCarouselRenderer::build_render_context( array( 'carouselMode' => 'ticker' ) )['carousel_mode'], 'An unknown mode is the standard carousel' );
+	}
+
+	/**
+	 * Test 11: effects and direction follow Post Carousel's rules for card layouts.
+	 *
+	 * @return void
+	 */
+	public function test_effects_and_direction(): void {
+		$this->add_products( 4 );
+		$one = array(
+			'Desktop' => 1,
+			'Tablet'  => 1,
+			'Mobile'  => 1,
+		);
+
+		$settings = $this->settings_of(
+			ProductCarouselRenderer::render(
+				array(
+					'carouselEffect'    => 'fade',
+					'carouselPerColumn' => $one,
+				)
+			)
+		);
+		$this->assert_same( 'fade', $settings['effect'] ?? null, 'Fade runs with one product per view' );
+		$this->assert_same( array( 'crossFade' => true ), $settings['fadeEffect'] ?? null, 'Fade cross-fades' );
+		$this->assert_same( 'slide', $this->settings_of( ProductCarouselRenderer::render( array( 'carouselEffect' => 'cube' ) ) )['effect'] ?? null, 'Cube with several columns slides instead' );
+		$this->assert_same( 'coverflow', $this->settings_of( ProductCarouselRenderer::render( array( 'carouselEffect' => 'coverflow' ) ) )['effect'] ?? null, 'Coverflow runs with several columns' );
+		$this->assert_same( 'slide', $this->settings_of( ProductCarouselRenderer::render( array( 'carouselEffect' => 'ripple' ) ) )['effect'] ?? null, 'An unknown effect slides' );
+
+		$html = ProductCarouselRenderer::render( array( 'carouselDirection' => 'vertical' ) );
+		$this->assert_contains( 'is-direction-vertical', $this->wrapper_class_of( $html ), 'The wrapper names the vertical direction' );
+		$this->assert_same( 'vertical', $this->settings_of( $html )['direction'] ?? null, 'The carousel moves up and down' );
+		$this->assert_same(
+			'horizontal',
+			ProductCarouselRenderer::build_render_context(
+				array(
+					'carouselDirection' => 'vertical',
+					'carouselEffect'    => 'cube',
+					'carouselPerColumn' => $one,
+				)
+			)['carousel_direction'],
+			'A 3D effect keeps the carousel horizontal'
+		);
+		$this->assert_same( 'horizontal', ProductCarouselRenderer::build_render_context( array( 'carouselDirection' => 'vertical', 'carouselMode' => 'marquee' ) )['carousel_direction'], 'The marquee stays horizontal' );
+	}
+
+	/**
+	 * Test 12: the thumbnail strip lists the products, in slide order, by name.
+	 *
+	 * @return void
+	 */
+	public function test_thumbnail_strip(): void {
+		$this->add_products( 3 );
+		$html = ProductCarouselRenderer::render(
+			array(
+				'blockId'       => 'gslider-product-carousel-thumbs',
+				'showThumbsNav' => true,
+			)
+		);
+
+		$this->assert_contains( 'has-thumb-strip', $this->wrapper_class_of( $html ), 'The wrapper names the strip' );
+		$this->assert_contains( '<aside class="gslider-post-thumbs gslider-product-thumbs swiper" aria-label="Product thumbnails">', $html, 'The strip is labelled and uses the shared strip class' );
+		$this->assert_same( 3, substr_count( $html, 'gslider-newsroom-queue-item' ), 'One thumbnail per product' );
+		$this->assert_contains( 'data-slide-index="2"><', str_replace( "\n", '', preg_replace( '/>\s+</', '><', $html ) ), 'The last thumbnail moves to slide 2' );
+		$this->assert_contains( '<h4 class="gslider-queue-title">Product 2</h4>', $html, 'Each thumbnail is named by its product' );
+		$this->assert_not_contains( 'gslider-queue-meta', $html, 'Product thumbnails have no meta line' );
+		$this->assert_same( true, strpos( $html, '<aside class="gslider-post-thumbs' ) > strpos( $html, "\n    </div>\n" ), 'The strip follows the slider' );
+		$this->assert_contains( 'is-thumbs-fill', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'showThumbsNav' => true, 'thumbStripSize' => 'fill' ) ) ), 'The fill size is named on the wrapper' );
+		$this->assert_not_contains( 'gslider-post-thumbs', ProductCarouselRenderer::render( array( 'showThumbsNav' => true, 'carouselMode' => 'marquee' ) ), 'The marquee has no strip' );
+		$this->assert_not_contains( 'gslider-post-thumbs', ProductCarouselRenderer::render( array() ), 'No strip by default' );
+	}
+
+	/**
+	 * Test 13: centred slides and free scroll are off by default and follow their settings.
+	 *
+	 * @return void
+	 */
+	public function test_centered_and_free_scroll(): void {
+		$this->add_products( 5 );
+		$default = $this->settings_of( ProductCarouselRenderer::render( array() ) );
+		$this->assert_same( false, isset( $default['centeredSlides'] ) || isset( $default['freeMode'] ), 'Neither is on by default' );
+
+		$settings = $this->settings_of(
+			ProductCarouselRenderer::render(
+				array(
+					'centeredSlides' => true,
+					'freeMode'       => true,
+				)
+			)
+		);
+		$this->assert_same( true, $settings['centeredSlides'] ?? null, 'The active product can be centred' );
+		$this->assert_same(
+			array(
+				'enabled'  => true,
+				'momentum' => true,
+			),
+			$settings['freeMode'] ?? null,
+			'The carousel can scroll freely'
+		);
 	}
 }
 

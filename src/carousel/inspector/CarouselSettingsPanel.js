@@ -83,9 +83,7 @@ const AUTOPLAY_PROGRESS_POSITION_OPTIONS = [
  * @param {string}   props.deviceType    Active responsive viewport.
  * @param {boolean}  props.isOpen        Whether panel is expanded.
  * @param {Function} props.onToggle      Panel toggle callback.
- * @param {boolean}  props.standardOnly  Show only the Standard Carousel settings: no
- *                                       carousel mode, transition effect, slide
- *                                       direction or autoplay progress line.
+ * @param {boolean}  props.progressLine  Whether the block offers the autoplay progress line.
  * @param {Element}  props.children      Extra controls for the Standard Carousel,
  *                                       printed after the transition speed.
  * @return {Element} Carousel settings panel element.
@@ -96,7 +94,7 @@ const CarouselSettingsPanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
-	standardOnly = false,
+	progressLine = true,
 	children = null,
 } ) => {
 	const {
@@ -111,6 +109,8 @@ const CarouselSettingsPanel = ( {
 		pauseOnHover,
 		stopOnLastSlide,
 		reverseDirection,
+		centeredSlides,
+		freeMode,
 		mousewheelControl,
 		keyboardNavigation,
 		marqueeSpeed,
@@ -128,10 +128,8 @@ const CarouselSettingsPanel = ( {
 	} = attributes;
 
 	const isGridLayout = attributes.postLayoutMode === 'grid';
-	const activeMode =
-		isGridLayout || standardOnly ? 'carousel' : carouselMode || 'carousel';
-	const isVertical =
-		! standardOnly && resolveCarouselDirection( attributes ) === 'vertical';
+	const activeMode = isGridLayout ? 'carousel' : carouselMode || 'carousel';
+	const isVertical = resolveCarouselDirection( attributes ) === 'vertical';
 
 	return (
 		<PanelBody
@@ -139,23 +137,20 @@ const CarouselSettingsPanel = ( {
 			opened={ isOpen }
 			onToggle={ onToggle }
 		>
-			{ ! standardOnly &&
-				( isGridLayout ? (
-					<p className="components-base-control__help">
-						{ GRID_NOTE }
-					</p>
-				) : (
-					<SelectControls
-						label={ __( 'Carousel Mode', 'gslider-blocks' ) }
-						options={ CAROUSEL_MODE_OPTIONS }
-						value={ activeMode }
-						onChange={ ( value ) =>
-							setAttributes( { carouselMode: value } )
-						}
-					/>
-				) ) }
+			{ isGridLayout ? (
+				<p className="components-base-control__help">{ GRID_NOTE }</p>
+			) : (
+				<SelectControls
+					label={ __( 'Carousel Mode', 'gslider-blocks' ) }
+					options={ CAROUSEL_MODE_OPTIONS }
+					value={ activeMode }
+					onChange={ ( value ) =>
+						setAttributes( { carouselMode: value } )
+					}
+				/>
+			) }
 
-			{ ! standardOnly && activeMode !== 'marquee' && (
+			{ activeMode !== 'marquee' && (
 				<Select2Control
 					label={ __( 'Transition Effect', 'gslider-blocks' ) }
 					options={ POST_CAROUSEL_EFFECT_OPTIONS }
@@ -166,8 +161,7 @@ const CarouselSettingsPanel = ( {
 				/>
 			) }
 
-			{ ! standardOnly &&
-				activeMode !== 'marquee' &&
+			{ activeMode !== 'marquee' &&
 				SINGLE_POST_EFFECTS.includes( carouselEffect ) &&
 				! canFade( attributes ) && (
 					<p className="components-base-control__help">
@@ -315,23 +309,20 @@ const CarouselSettingsPanel = ( {
 				<>
 					{ ! isGridLayout && (
 						<>
-							{ ! standardOnly && (
-								<SwitcherControl
-									label={ __(
-										'Slide Direction',
-										'gslider-blocks'
-									) }
-									options={ SLIDER_DIRECTION }
-									value={ carouselDirection || 'horizontal' }
-									onChange={ ( value ) =>
-										setAttributes( {
-											carouselDirection: value,
-										} )
-									}
-								/>
-							) }
-							{ ! standardOnly &&
-								carouselDirection === 'vertical' &&
+							<SwitcherControl
+								label={ __(
+									'Slide Direction',
+									'gslider-blocks'
+								) }
+								options={ SLIDER_DIRECTION }
+								value={ carouselDirection || 'horizontal' }
+								onChange={ ( value ) =>
+									setAttributes( {
+										carouselDirection: value,
+									} )
+								}
+							/>
+							{ carouselDirection === 'vertical' &&
 								! isVertical && (
 									<p className="components-base-control__help">
 										{ VERTICAL_NOTE }
@@ -438,6 +429,35 @@ const CarouselSettingsPanel = ( {
 							setAttributes( { keyboardNavigation: value } )
 						}
 					/>
+					{ ! isGridLayout && ! attributes.enableSpotlight && (
+						<ToggleControl
+							label={ __(
+								'Center the Active Slide',
+								'gslider-blocks'
+							) }
+							help={ __(
+								'Keeps the active slide in the middle, with part of the slides on each side in view.',
+								'gslider-blocks'
+							) }
+							checked={ Boolean( centeredSlides ) }
+							onChange={ ( value ) =>
+								setAttributes( { centeredSlides: value } )
+							}
+						/>
+					) }
+					{ ! isGridLayout && (
+						<ToggleControl
+							label={ __( 'Free Scroll', 'gslider-blocks' ) }
+							help={ __(
+								'Swiping glides the slides and stops anywhere, instead of snapping to the next slide.',
+								'gslider-blocks'
+							) }
+							checked={ Boolean( freeMode ) }
+							onChange={ ( value ) =>
+								setAttributes( { freeMode: value } )
+							}
+						/>
+					) }
 					<ToggleControl
 						label={ __( 'Autoplay', 'gslider-blocks' ) }
 						checked={ autoplay }
@@ -512,7 +532,7 @@ const CarouselSettingsPanel = ( {
 									setAttributes( { showPlayPause: value } )
 								}
 							/>
-							{ ! standardOnly && (
+							{ progressLine && (
 								<ToggleControl
 									label={ __(
 										'Show Autoplay Progress Line',
@@ -526,7 +546,7 @@ const CarouselSettingsPanel = ( {
 									}
 								/>
 							) }
-							{ ! standardOnly && showAutoplayProgress && (
+							{ progressLine && showAutoplayProgress && (
 								<>
 									<SelectControls
 										label={ __(

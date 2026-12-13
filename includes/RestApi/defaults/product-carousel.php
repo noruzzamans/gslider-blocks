@@ -74,6 +74,8 @@ return [
 	'pauseOnHover' => true,
 	'stopOnLastSlide' => false,
 	'reverseDirection' => false,
+	'centeredSlides' => false,
+	'freeMode' => false,
 	'carouselEffect' => 'slide',
 	'carouselDirection' => 'horizontal',
 	'carouselVerticalHeight' => [
