@@ -1009,6 +1009,7 @@ $pagination: ".swiper-pagination-product-carousel";
 	z-index: 2;
 }
 
+#{$wrapper}.has-card-link .gslider-product-carousel-image-link[data-gslider-lightbox],
 #{$wrapper}.has-card-link .gslider-product-carousel-card a:not(.gslider-product-carousel-name-link):not(.gslider-product-carousel-image-link),
 #{$wrapper}.has-card-link .gslider-product-carousel-card button,
 #{$wrapper}.has-card-link .gslider-product-carousel-card input,

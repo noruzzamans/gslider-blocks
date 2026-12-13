@@ -87,6 +87,8 @@ const elementAttributes = {
 	 * (normal, grayscale, grayscale until hover, colour until hover, tint).
 	 */
 	imageHoverZoom: { type: 'string', default: 'none' },
+	/* The image opens the product image and its gallery in a lightbox. */
+	imageLightbox: { type: 'boolean', default: false },
 	imageColorMode: { type: 'string', default: 'normal' },
 	imageTintColor: { type: 'string', default: 'rgba(0, 0, 0, 0.3)' },
 

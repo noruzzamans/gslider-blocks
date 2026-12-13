@@ -760,6 +760,7 @@ return [
 	'productPlaceholderId' => 0,
 	'productPlaceholderUrl' => '',
 	'imageHoverZoom' => 'none',
+	'imageLightbox' => false,
 	'imageColorMode' => 'normal',
 	'imageTintColor' => 'rgba(0, 0, 0, 0.3)',
 	'imageHoverEffect' => 'none',
