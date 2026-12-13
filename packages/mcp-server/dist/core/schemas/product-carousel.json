@@ -27,7 +27,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 678,
+  "totalAttributes": 682,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -142,6 +142,10 @@
       "bullets",
       "fraction",
       "progressbar"
+    ],
+    "productAttributeMatch": [
+      "any",
+      "all"
     ],
     "productDescriptionLimitType": [
       "words",
@@ -301,6 +305,18 @@
     "relatedFallback": {
       "type": "string",
       "default": "none"
+    },
+    "productAttribute": {
+      "type": "string",
+      "default": ""
+    },
+    "productAttributeTerms": {
+      "type": "array",
+      "default": []
+    },
+    "productAttributeMatch": {
+      "type": "string",
+      "default": "any"
     },
     "carouselPerColumn": {
       "type": "object",
@@ -1797,6 +1813,14 @@
     "wholeCardLink": {
       "type": "boolean",
       "default": false
+    },
+    "hideOnDevice": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
+      }
     },
     "productTextAlign": {
       "type": "object",

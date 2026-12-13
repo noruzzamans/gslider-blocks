@@ -49,6 +49,9 @@ return [
 	'hideOutOfStock' => false,
 	'relatedProduct' => 0,
 	'relatedFallback' => 'none',
+	'productAttribute' => '',
+	'productAttributeTerms' => [],
+	'productAttributeMatch' => 'any',
 	'carouselPerColumn' => [
 		'Desktop' => 3,
 		'Tablet' => 2,
@@ -774,6 +777,11 @@ return [
 	'cardSource' => 'gslider',
 	'equalHeight' => true,
 	'wholeCardLink' => false,
+	'hideOnDevice' => [
+		'Desktop' => false,
+		'Tablet' => false,
+		'Mobile' => false,
+	],
 	'productTextAlign' => [
 		'Desktop' => '',
 		'Tablet' => '',

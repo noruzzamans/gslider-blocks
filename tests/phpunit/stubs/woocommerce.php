@@ -1342,6 +1342,17 @@ if ( ! function_exists( 'wc_attribute_label' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wc_get_attribute_taxonomy_names' ) ) {
+	/**
+	 * Global product attribute taxonomies of the stub store.
+	 *
+	 * @return string[]
+	 */
+	function wc_get_attribute_taxonomy_names() {
+		return [ 'pa_color', 'pa_size' ];
+	}
+}
+
 if ( ! function_exists( 'taxonomy_exists' ) ) {
 	/**
 	 * Stub for taxonomy_exists(): no attribute taxonomies in the tests.

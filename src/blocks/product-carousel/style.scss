@@ -1264,3 +1264,26 @@ $pagination: ".swiper-pagination-product-carousel";
 		}
 	}
 }
+
+/*
+ * Hide on device: the whole block, at the plugin breakpoints. `display: none`
+ * takes it out of the layout and the accessibility tree, so screen readers
+ * skip it too, and its lazy images do not load.
+ */
+@media (min-width: 1025px) {
+	#{$wrapper}.is-hidden-desktop {
+		display: none;
+	}
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+	#{$wrapper}.is-hidden-tablet {
+		display: none;
+	}
+}
+
+@media (max-width: 767px) {
+	#{$wrapper}.is-hidden-mobile {
+		display: none;
+	}
+}

@@ -69,6 +69,15 @@ const RELATED_FALLBACK_OPTIONS = [
 	{ value: 'top_rated', label: __( 'Top Rated', 'gslider-blocks' ) },
 ];
 
+/** Whether a product needs any or all of the chosen attribute terms. */
+const ATTRIBUTE_MATCH_OPTIONS = [
+	{ value: 'any', label: __( 'Any Chosen Term', 'gslider-blocks' ) },
+	{ value: 'all', label: __( 'All Chosen Terms', 'gslider-blocks' ) },
+];
+
+/** Store API route of the global product attributes. */
+const STORE_ATTRIBUTES_PATH = '/wc/store/v1/products/attributes';
+
 const OUT_OF_STOCK_OPTIONS = [
 	{ value: false, label: __( 'Show', 'gslider-blocks' ) },
 	{ value: true, label: __( 'Hide', 'gslider-blocks' ) },
@@ -318,6 +327,138 @@ const ProductPicker = ( {
 };
 
 /**
+ * Attribute filter: a global product attribute, its terms, and whether a
+ * product needs any or all of them. Read from the Store API, which lists
+ * the attributes and terms without a WooCommerce capability.
+ *
+ * @param {Object}   props               Component props.
+ * @param {string}   props.attribute     Attribute taxonomy, such as pa_color; empty for none.
+ * @param {number[]} props.terms         Chosen term IDs.
+ * @param {string}   props.match         any or all.
+ * @param {Function} props.setAttributes Attribute setter.
+ * @return {Element} Controls.
+ */
+const AttributeFilter = ( { attribute, terms, match, setAttributes } ) => {
+	const [ attributeList, setAttributeList ] = useState( [] );
+	const [ termList, setTermList ] = useState( [] );
+	const current = attributeList.find(
+		( item ) => item.taxonomy === attribute
+	);
+	const currentId = current?.id;
+
+	useEffect( () => {
+		let active = true;
+		apiFetch( { path: STORE_ATTRIBUTES_PATH } )
+			.then( ( list ) => {
+				if ( active && Array.isArray( list ) ) {
+					setAttributeList( list );
+				}
+			} )
+			.catch( () => {} );
+		return () => {
+			active = false;
+		};
+	}, [] );
+
+	useEffect( () => {
+		setTermList( [] );
+		if ( ! currentId ) {
+			return;
+		}
+		let active = true;
+		apiFetch( { path: `${ STORE_ATTRIBUTES_PATH }/${ currentId }/terms` } )
+			.then( ( list ) => {
+				if ( active && Array.isArray( list ) ) {
+					setTermList( list );
+				}
+			} )
+			.catch( () => {} );
+		return () => {
+			active = false;
+		};
+	}, [ currentId ] );
+
+	const attributeOptions = useMemo( () => {
+		const options = [
+			{ value: '', label: __( 'None', 'gslider-blocks' ) },
+			...attributeList.map( ( item ) => ( {
+				value: item.taxonomy,
+				label: decodeEntities( item.name ),
+			} ) ),
+		];
+		// A saved attribute that the shop no longer has stays visible.
+		if ( attribute && ! current ) {
+			options.push( { value: attribute, label: attribute } );
+		}
+		return options;
+	}, [ attributeList, attribute, current ] );
+
+	const termOptions = useMemo(
+		() =>
+			termList.map( ( term ) => ( {
+				value: term.id,
+				label: sprintf(
+					/* translators: 1: term name, 2: number of products. */
+					__( '%1$s (%2$d)', 'gslider-blocks' ),
+					decodeEntities( term.name ),
+					term.count
+				),
+			} ) ),
+		[ termList ]
+	);
+
+	return (
+		<>
+			<SelectControls
+				label={ __( 'Filter by Attribute', 'gslider-blocks' ) }
+				options={ attributeOptions }
+				value={ attribute }
+				onChange={ ( value ) =>
+					setAttributes( {
+						productAttribute: value,
+						// Terms belong to one attribute.
+						productAttributeTerms: [],
+					} )
+				}
+			/>
+			{ attribute && (
+				<>
+					<Select2Control
+						label={ __( 'Attribute Terms', 'gslider-blocks' ) }
+						options={ termOptions }
+						value={ terms }
+						onChange={ ( ids ) =>
+							setAttributes( { productAttributeTerms: ids } )
+						}
+						isMulti
+						isClearable
+						placeholder={ __( 'Choose terms…', 'gslider-blocks' ) }
+					/>
+					{ terms.length > 1 && (
+						<SelectControls
+							label={ __( 'Products Need', 'gslider-blocks' ) }
+							options={ ATTRIBUTE_MATCH_OPTIONS }
+							value={ match }
+							onChange={ ( value ) =>
+								setAttributes( {
+									productAttributeMatch: value,
+								} )
+							}
+						/>
+					) }
+					<p className="components-base-control__help">
+						{ __(
+							'A variable product matches through the attributes of its variations.',
+							'gslider-blocks'
+						) }
+					</p>
+				</>
+			) }
+		</>
+	);
+};
+
+/**
  * Products panel: which products the carousel shows. The settings are read
  * on the server by GSlider\Query\ProductQueryBuilder and in the editor
  * preview by getProductQueryArgs(), so both show the same products.
@@ -345,8 +486,16 @@ const ProductsPanel = ( {
 		includeProducts,
 		hideOutOfStock,
 	} = attributes;
-	const { source, orderBy, order, relatedProduct, relatedFallback } =
-		parseProductQueryOptions( attributes );
+	const {
+		source,
+		orderBy,
+		order,
+		relatedProduct,
+		relatedFallback,
+		attribute,
+		attributeTerms,
+		attributeMatch,
+	} = parseProductQueryOptions( attributes );
 	const pickedIds = useMemo(
 		() => parsePostIds( includeProducts ),
 		[ includeProducts ]
@@ -561,6 +710,13 @@ const ProductsPanel = ( {
 					) }
 				</>
 			) }
+
+			<AttributeFilter
+				attribute={ attribute }
+				terms={ attributeTerms }
+				match={ attributeMatch }
+				setAttributes={ setAttributes }
+			/>
 
 			<SwitcherControl
 				label={ __( 'Out-of-Stock Products', 'gslider-blocks' ) }

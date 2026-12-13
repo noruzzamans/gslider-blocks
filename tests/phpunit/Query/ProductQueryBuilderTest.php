@@ -17,6 +17,8 @@
  *     and fall back to the chosen source, or to nothing, without a visible product.
  * 11. Upsells and cross-sells keep the order set on the product; on the cart page,
  *     cross-sells come from the cart; empty lists match nothing.
+ * 12. A product attribute with chosen terms narrows every source, matching any or all
+ *     of them; an attribute without terms, or one the store does not have, does not filter.
  *
  * @package GSlider\Tests\Query
  */
@@ -136,6 +138,7 @@ class ProductQueryBuilderTest {
 		$this->test_best_seller_query();
 		$this->test_related_products();
 		$this->test_upsells_and_cross_sells();
+		$this->test_attribute_filter();
 		fwrite( STDOUT, "\nAll ProductQueryBuilder tests passed.\n" );
 	}
 
@@ -545,6 +548,76 @@ class ProductQueryBuilderTest {
 		$GLOBALS['gslider_wc_stub_is_cart'] = false;
 		WC()->cart                          = null;
 		$this->assert_same( array( 0 ), $args['post__in'], 'An empty cart shows nothing' );
+	}
+
+	/**
+	 * Returns the clause of a taxonomy in the query arguments.
+	 *
+	 * @param array  $args     Query arguments.
+	 * @param string $taxonomy Taxonomy.
+	 * @return array|null
+	 */
+	private function clause_of( array $args, string $taxonomy ): ?array {
+		foreach ( $args['tax_query'] ?? array() as $clause ) {
+			if ( is_array( $clause ) && ( $clause['taxonomy'] ?? '' ) === $taxonomy ) {
+				return $clause;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Test 12: the attribute filter.
+	 *
+	 * @return void
+	 */
+	public function test_attribute_filter(): void {
+		$this->reset();
+
+		$any = $this->args(
+			array(
+				'productAttribute'      => 'pa_color',
+				'productAttributeTerms' => array( 66, '64', 66, -3 ),
+			)
+		);
+		$this->assert_same(
+			array(
+				'taxonomy' => 'pa_color',
+				'field'    => 'term_id',
+				'terms'    => array( 66, 64 ),
+				'operator' => 'IN',
+			),
+			$this->clause_of( $any, 'pa_color' ),
+			'Products with any of the chosen terms match'
+		);
+		$this->assert_same( array( 'exclude-from-catalog' ), $this->excluded_visibility_terms( $any ), 'Catalog-hidden products stay out' );
+
+		$all = $this->args(
+			array(
+				'productSource'         => 'category',
+				'productCategories'     => array( 15 ),
+				'productAttribute'      => 'pa_size',
+				'productAttributeTerms' => array( 67, 68 ),
+				'productAttributeMatch' => 'all',
+			)
+		);
+		$this->assert_same( 'AND', $this->clause_of( $all, 'pa_size' )['operator'] ?? null, 'All the chosen terms can be required' );
+		$this->assert_same( array( 15 ), $this->included_clause( $all, 'product_cat' )['terms'] ?? null, 'The filter combines with the source' );
+
+		$picked = $this->args(
+			array(
+				'productSource'         => 'picked',
+				'includeProducts'       => '12,13',
+				'productAttribute'      => 'pa_color',
+				'productAttributeTerms' => array( 66 ),
+			)
+		);
+		$this->assert_same( array( array( 12, 13 ), 'IN' ), array( $picked['post__in'], $this->clause_of( $picked, 'pa_color' )['operator'] ?? null ), 'It narrows hand-picked products too' );
+
+		$this->assert_same( null, $this->clause_of( $this->args( array( 'productAttribute' => 'pa_color' ) ), 'pa_color' ), 'An attribute without terms does not filter' );
+		$this->assert_same( null, $this->clause_of( $this->args( array( 'productAttribute' => 'pa_weight', 'productAttributeTerms' => array( 5 ) ) ), 'pa_weight' ), 'An attribute the store does not have does not filter' );
+		$this->assert_same( '', ProductQueryBuilder::parse_query_options( array( 'productAttribute' => 'product_cat' ) )['attribute'], 'Only product attributes are read' );
+		$this->assert_same( 'any', ProductQueryBuilder::parse_query_options( array( 'productAttributeMatch' => 'some' ) )['attribute_match'], 'An unknown match means any' );
 	}
 }
 

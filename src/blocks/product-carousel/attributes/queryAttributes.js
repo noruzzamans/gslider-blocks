@@ -63,6 +63,21 @@ const queryAttributes = {
 		type: 'string',
 		default: 'none',
 	},
+	/** Global product attribute taxonomy that narrows the products, such as pa_color; empty for none. */
+	productAttribute: {
+		type: 'string',
+		default: '',
+	},
+	/** Term IDs of that attribute; with none chosen the attribute does not filter. */
+	productAttributeTerms: {
+		type: 'array',
+		default: [],
+	},
+	/** any or all of the chosen terms. */
+	productAttributeMatch: {
+		type: 'string',
+		default: 'any',
+	},
 };
 
 export default queryAttributes;

@@ -35,6 +35,7 @@ import { TermsPanel, TermsStylePanel } from './inspector/TermPanels';
 import NamePanel from './inspector/NamePanel';
 import SharePanel from './inspector/SharePanel';
 import CardSourcePanel from './inspector/CardSourcePanel';
+import VisibilityPanel from './inspector/VisibilityPanel';
 import CountdownStylePanel from './inspector/CountdownPanels';
 import ImagePanel from './inspector/ImagePanel';
 import { MetaPanel, MetaStylePanel } from './inspector/MetaPanels';
@@ -364,13 +365,21 @@ const Inspector = ( { attributes, setAttributes } ) => {
 				</>
 			}
 			advancedControls={
-				<AdvancedTab
-					attributes={ attributes }
-					setAttributes={ setAttributes }
-					deviceType={ deviceType }
-					openPanel={ openPanel }
-					onTogglePanel={ togglePanel }
-				/>
+				<>
+					<VisibilityPanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						isOpen={ openPanel === 'visibility' }
+						onToggle={ () => togglePanel( 'visibility' ) }
+					/>
+					<AdvancedTab
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						deviceType={ deviceType }
+						openPanel={ openPanel }
+						onTogglePanel={ togglePanel }
+					/>
+				</>
 			}
 		/>
 	);
