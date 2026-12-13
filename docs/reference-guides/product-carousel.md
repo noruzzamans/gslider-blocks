@@ -112,6 +112,28 @@ The attributes that decide which products show and how the carousel behaves:
 - the cart module adds through `POST /wc/store/v1/cart/add-item` (see below);
 - the In the Cart source reads `GET /wc/store/v1/cart`.
 
+## Query cache
+
+Ordering by sales or rating reads meta for the whole catalog, so each block keeps the product IDs of its query in a transient (`gslider_pq_*`) for 15 minutes.
+
+**How it is cleared:** the transient name holds a catalog version (option `gslider_product_query_version`). The version moves on when any of these changes:
+- a product or variation is created, saved, trashed or deleted;
+- stock or stock status changes, or visibility changes;
+- a scheduled sale starts or ends;
+- an order records sales;
+- reviews change;
+- a product's terms change, or a product term is edited or deleted.
+
+The next render then queries again, and old entries expire on their own.
+
+**Loading:** kept IDs load their posts and meta in one go (`_prime_post_caches()`), so a cached render runs fewer queries than an uncached one.
+
+**Never cached:** random order, the cross-sells of the visitor's cart, and the products the browser fills in.
+
+**Filters:**
+- `gslider_product_carousel_query_cache` (`bool`, with the query options) turns the cache off;
+- `gslider_product_carousel_query_cache_ttl` changes the lifetime in seconds.
+
 ## Page caches
 
 The cards are part of the page, so a page cache keeps them as they were when the page was cached:
