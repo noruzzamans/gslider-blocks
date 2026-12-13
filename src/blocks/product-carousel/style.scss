@@ -241,9 +241,13 @@ $pagination: ".swiper-pagination-product-carousel";
 
 	/*
 	 * Out-of-stock badge: top start corner unless a position class moves it.
+	 * The colours are the attribute defaults (16:1 contrast), so the badge
+	 * stays readable before the block's own styles are saved.
 	 */
 	.gslider-product-carousel-image .gslider-product-carousel-out-of-stock {
 		position: absolute;
+		color: #fff;
+		background-color: #1e1e1e;
 		z-index: 1;
 		top: 8px;
 		inset-inline-start: 8px;
