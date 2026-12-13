@@ -1,0 +1,201 @@
+/**
+ * Internal dependencies
+ */
+import {
+	getProductQueryArgs,
+	parseProductQueryOptions,
+} from '../getProductQueryArgs';
+
+describe( 'getProductQueryArgs', () => {
+	it( 'builds the latest products with the PHP defaults', () => {
+		expect( getProductQueryArgs( {} ) ).toEqual( {
+			catalog_visibility: 'catalog',
+			per_page: 6,
+			orderby: 'date',
+			order: 'desc',
+		} );
+	} );
+
+	it( 'always hides catalog-hidden products', () => {
+		[
+			{},
+			{ productSource: 'featured' },
+			{ productSource: 'on_sale' },
+			{ productSource: 'category', productCategories: [ 4 ] },
+			{ productSource: 'tag', productTags: [ 9 ] },
+			{ productSource: 'picked', includeProducts: '5' },
+		].forEach( ( attributes ) => {
+			expect( getProductQueryArgs( attributes ).catalog_visibility ).toBe(
+				'catalog'
+			);
+		} );
+	} );
+
+	it( 'reads the count like the PHP builder', () => {
+		const count = ( productsPerPage ) =>
+			getProductQueryArgs( { productsPerPage } ).per_page;
+
+		expect( count( 4 ) ).toBe( 4 );
+		expect( count( '8' ) ).toBe( 8 );
+		expect( count( 7.9 ) ).toBe( 7 );
+		expect( count( { Desktop: 3, Tablet: 2, Mobile: 1 } ) ).toBe( 3 );
+		expect( count( { Tablet: 2 } ) ).toBe( 6 );
+		expect( count( 'many' ) ).toBe( 6 );
+		expect( count( 0 ) ).toBe( 1 );
+		expect( count( -5 ) ).toBe( 1 );
+		expect( count( 50 ) ).toBe( 30 );
+		expect( count( undefined ) ).toBe( 6 );
+	} );
+
+	it( 'falls back to the latest source and the default order', () => {
+		expect(
+			getProductQueryArgs( {
+				productSource: 'best_selling',
+				orderBy: 'price',
+				order: 'sideways',
+			} )
+		).toEqual( getProductQueryArgs( {} ) );
+	} );
+
+	it( 'sanitizes keys like sanitize_key()', () => {
+		const args = getProductQueryArgs( {
+			productSource: 'On_Sale',
+			orderBy: ' Title ',
+			order: 'ASC',
+		} );
+		expect( args.on_sale ).toBe( true );
+		expect( args.orderby ).toBe( 'title' );
+		expect( args.order ).toBe( 'asc' );
+	} );
+
+	it( 'filters featured and on-sale products', () => {
+		expect( getProductQueryArgs( { productSource: 'featured' } ) ).toEqual(
+			expect.objectContaining( { featured: true } )
+		);
+		expect( getProductQueryArgs( { productSource: 'on_sale' } ) ).toEqual(
+			expect.objectContaining( { on_sale: true } )
+		);
+	} );
+
+	it( 'filters by category and tag term IDs', () => {
+		expect(
+			getProductQueryArgs( {
+				productSource: 'category',
+				productCategories: [ 3, '5', 3, -1, 0, 'x' ],
+			} )
+		).toEqual(
+			expect.objectContaining( {
+				category: '3,5',
+				category_operator: 'in',
+			} )
+		);
+		expect(
+			getProductQueryArgs( {
+				productSource: 'tag',
+				productTags: [ 12 ],
+				productCategories: [ 3 ],
+			} )
+		).toEqual(
+			expect.not.objectContaining( { category: expect.anything() } )
+		);
+		expect(
+			getProductQueryArgs( { productSource: 'tag', productTags: [ 12 ] } )
+		).toEqual(
+			expect.objectContaining( { tag: '12', tag_operator: 'in' } )
+		);
+	} );
+
+	it( 'returns no request when the chosen source has nothing to show', () => {
+		expect(
+			getProductQueryArgs( { productSource: 'category' } )
+		).toBeNull();
+		expect(
+			getProductQueryArgs( {
+				productSource: 'category',
+				productCategories: [ 0, -2, 'none' ],
+			} )
+		).toBeNull();
+		expect(
+			getProductQueryArgs( { productSource: 'tag', productTags: [] } )
+		).toBeNull();
+		expect(
+			getProductQueryArgs( {
+				productSource: 'picked',
+				includeProducts: ' , abc',
+			} )
+		).toBeNull();
+	} );
+
+	it( 'keeps hand-picked products in the order they were picked', () => {
+		expect(
+			getProductQueryArgs( {
+				productSource: 'picked',
+				includeProducts: '12, 7,12,abc, 3',
+				productsPerPage: 1,
+				offset: 4,
+				order: 'asc',
+			} )
+		).toEqual( {
+			catalog_visibility: 'catalog',
+			include: [ 12, 7, 3 ],
+			per_page: 3,
+			orderby: 'include',
+		} );
+		expect(
+			getProductQueryArgs( {
+				productSource: 'picked',
+				includeProducts: [ 8, '2' ],
+			} ).include
+		).toEqual( [ 8, 2 ] );
+	} );
+
+	it( 'picks at most 30 products', () => {
+		const ids = Array.from( { length: 35 }, ( _, i ) => i + 1 ).join( ',' );
+		const args = getProductQueryArgs( {
+			productSource: 'picked',
+			includeProducts: ids,
+		} );
+		expect( args.include ).toHaveLength( 30 );
+		expect( args.per_page ).toBe( 30 );
+	} );
+
+	it( 'applies the offset outside the picked source, at most 100', () => {
+		expect( getProductQueryArgs( { offset: 2 } ).offset ).toBe( 2 );
+		expect(
+			getProductQueryArgs( { offset: { Desktop: 250 } } ).offset
+		).toBe( 100 );
+		expect( getProductQueryArgs( { offset: 0 } ) ).not.toHaveProperty(
+			'offset'
+		);
+		expect( getProductQueryArgs( { offset: -3 } ) ).not.toHaveProperty(
+			'offset'
+		);
+	} );
+
+	it( 'shows random order as the newest products in the editor', () => {
+		expect( getProductQueryArgs( { orderBy: 'rand' } ).orderby ).toBe(
+			'date'
+		);
+		expect( parseProductQueryOptions( { orderBy: 'rand' } ).orderBy ).toBe(
+			'rand'
+		);
+		expect(
+			getProductQueryArgs( { orderBy: 'rand', order: 'asc' } )
+		).toEqual(
+			expect.objectContaining( { orderby: 'date', order: 'desc' } )
+		);
+	} );
+
+	it( 'hides out-of-stock products only when asked', () => {
+		expect( getProductQueryArgs( {} ) ).not.toHaveProperty(
+			'stock_status'
+		);
+		expect(
+			getProductQueryArgs( { hideOutOfStock: true } ).stock_status
+		).toEqual( [ 'instock', 'onbackorder' ] );
+		// PHP's empty() reads the string "0" as empty.
+		expect(
+			getProductQueryArgs( { hideOutOfStock: '0' } )
+		).not.toHaveProperty( 'stock_status' );
+	} );
+} );

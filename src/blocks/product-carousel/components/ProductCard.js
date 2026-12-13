@@ -1,0 +1,190 @@
+/**
+ * WordPress dependencies
+ */
+import { __ } from '@wordpress/i18n';
+import { decodeEntities } from '@wordpress/html-entities';
+
+/** Tags the product name may use, as ProductCardBuilder::NAME_TAGS. */
+const NAME_TAGS = [ 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div', 'span' ];
+
+/**
+ * Links in the canvas select the block instead of leaving the editor.
+ *
+ * @param {Event} event Click event.
+ */
+const stay = ( event ) => event.preventDefault();
+
+/**
+ * Plain text of a Store API name: entities decoded, tags removed, as the
+ * PHP card prints the name through wp_strip_all_tags().
+ *
+ * @param {string} name Store API product name.
+ * @return {string} Name text.
+ */
+const nameText = ( name = '' ) =>
+	decodeEntities( String( name ).replace( /<[^>]*>/g, '' ) ).trim();
+
+/**
+ * The classes WooCommerce's wc_get_product_class() gives the product, as far
+ * as the Store API tells them: post, status, stock, terms, thumbnail, sale,
+ * purchasable and type. `featured`, `shipping-taxable`, `downloadable` and
+ * `virtual` are not in the Store API response; `first` and `last` are left
+ * out on the front end too.
+ *
+ * @param {Object} product Store API product.
+ * @return {string[]} Class names.
+ */
+export const productClasses = ( product ) => {
+	let stock = 'outofstock';
+	if ( product.is_on_backorder ) {
+		stock = 'onbackorder';
+	} else if ( product.is_in_stock ) {
+		stock = 'instock';
+	}
+
+	return [
+		'gslider-product-carousel-card',
+		'product',
+		'type-product',
+		`post-${ product.id }`,
+		'status-publish',
+		stock,
+		...( product.categories || [] ).map(
+			( term ) => `product_cat-${ term.slug }`
+		),
+		...( product.tags || [] ).map(
+			( term ) => `product_tag-${ term.slug }`
+		),
+		product.images?.length ? 'has-post-thumbnail' : '',
+		product.on_sale ? 'sale' : '',
+		product.is_purchasable ? 'purchasable' : '',
+		product.type ? `product-type-${ product.type }` : '',
+	].filter( Boolean );
+};
+
+/**
+ * The product image the PHP card prints with WC_Product::get_image(): the
+ * `woocommerce_thumbnail` size, or WooCommerce's placeholder.
+ *
+ * @param {Object}  props          Component props.
+ * @param {Object}  props.product  Store API product.
+ * @param {boolean} props.lazyLoad Whether the image loads lazily.
+ * @return {Element|null} Image.
+ */
+const ProductImage = ( { product, lazyLoad } ) => {
+	const image = product.images?.[ 0 ];
+	if ( image ) {
+		return (
+			<img
+				src={ image.thumbnail || image.src }
+				srcSet={ image.thumbnail_srcset || image.srcset || undefined }
+				sizes={ image.thumbnail_sizes || image.sizes || undefined }
+				className="attachment-woocommerce_thumbnail size-woocommerce_thumbnail"
+				alt={ image.alt || '' }
+				loading={ lazyLoad ? 'lazy' : 'eager' }
+				decoding="async"
+			/>
+		);
+	}
+
+	const placeholder =
+		typeof window !== 'undefined'
+			? window.wcSettings?.placeholderImgSrc
+			: '';
+	return placeholder ? (
+		<img
+			src={ placeholder }
+			className="woocommerce-placeholder wp-post-image"
+			alt={ __( 'Placeholder', 'gslider-blocks' ) }
+			loading={ lazyLoad ? 'lazy' : 'eager' }
+			decoding="async"
+		/>
+	) : null;
+};
+
+/**
+ * Editor card of a Product Carousel slide: the markup of
+ * GSlider\Blocks\ProductCarousel\ProductCardBuilder (PHP) drawn from a Store
+ * API product. The price is WooCommerce's `price_html`, printed as the
+ * Store API returns it; it matches get_price_html() on the front end.
+ *
+ * Plugins that change the sale badge or other card markup through PHP
+ * filters only change the front end, so for those the preview is an
+ * approximation.
+ *
+ * @param {Object}  props            Component props.
+ * @param {Object}  props.product    Store API product.
+ * @param {string}  props.nameTag    Tag of the product name.
+ * @param {boolean} props.showName   Whether the name shows.
+ * @param {boolean} props.lazyLoad   Whether the image loads lazily.
+ * @param {string}  props.slideClass Class of the outer element.
+ * @return {Element} Slide.
+ */
+const ProductCard = ( {
+	product,
+	nameTag = 'h3',
+	showName = true,
+	lazyLoad = true,
+	slideClass = 'swiper-slide',
+} ) => {
+	const name = nameText( product.name );
+	const link = product.permalink || '#';
+	const NameTag = NAME_TAGS.includes( String( nameTag ).toLowerCase() )
+		? String( nameTag ).toLowerCase()
+		: 'h3';
+
+	// One link per card: with the name linked, the image link is a pointer-only duplicate.
+	const imageLinkProps = showName
+		? { tabIndex: -1, 'aria-hidden': true }
+		: { 'aria-label': name };
+
+	return (
+		<div className={ slideClass }>
+			<article className={ productClasses( product ).join( ' ' ) }>
+				<div className="gslider-product-carousel-image">
+					<a
+						className="gslider-product-carousel-image-link"
+						href={ link }
+						onClick={ stay }
+						{ ...imageLinkProps }
+					>
+						<ProductImage
+							product={ product }
+							lazyLoad={ lazyLoad }
+						/>
+					</a>
+					{ product.on_sale && (
+						<span className="onsale">
+							{ __( 'Sale!', 'gslider-blocks' ) }
+						</span>
+					) }
+				</div>
+				<div className="gslider-product-carousel-body">
+					{ showName && (
+						<NameTag className="gslider-product-carousel-name">
+							<a
+								className="gslider-product-carousel-name-link"
+								href={ link }
+								onClick={ stay }
+							>
+								{ name }
+							</a>
+						</NameTag>
+					) }
+					{ product.price_html ? (
+						<div className="gslider-product-carousel-price">
+							<span
+								className="price"
+								dangerouslySetInnerHTML={ {
+									__html: product.price_html,
+								} }
+							/>
+						</div>
+					) : null }
+				</div>
+			</article>
+		</div>
+	);
+};
+
+export default ProductCard;
