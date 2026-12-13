@@ -4,6 +4,57 @@
 
 Product Carousel shows WooCommerce products as a carousel of product cards: the latest, featured, on sale, best sellers, top rated, related products, upsells, cross-sells, products of a category, tag, brand or other taxonomy, hand-picked products, products by SKU, recently viewed products and the products in the cart. It is a dynamic block: the server renders the cards, so prices, stock and sale badges come from the store when the page is built.
 
+## Features
+
+Every feature is free. They are listed by area.
+
+- **Products (16 sources):**
+  - Latest, Featured, On sale, Best selling, Top rated;
+  - Related products, Upsells, Cross-sells;
+  - a category, a tag, a brand or another product taxonomy;
+  - hand-picked products (drag to reorder) or a list of SKUs;
+  - Recently viewed products and the products In the cart.
+- **Filters on any source** (hand-picked and SKU lists stay as chosen):
+  - categories, tags, attributes and brands, combined with all or any;
+  - exclusions: categories, tags and products;
+  - product type, featured only or not featured;
+  - on sale only, or not on sale;
+  - price range, free products only or no free products;
+  - stock status and low stock only;
+  - keyword, publish date range, custom field and author;
+  - only products with an image, and hiding sold-out products.
+- **Order:** date, title, random, price, popularity, rating, number of reviews, menu order, last modified, slug, ID or a numeric custom field, with featured products first.
+- **The card:**
+  - image: size, aspect ratio, fit, a second image on hover, zoom on hover, grayscale, a lightbox with the gallery, and a product video;
+  - name: length limit and heading tag;
+  - price, star rating and review count;
+  - short description with a length limit and a Read more link;
+  - category and tag labels; SKU, brand, weight and dimensions; a custom field value;
+  - stock status, stock quantity and a low-stock bar;
+  - badges: sale (text or discount percentage, colours, shape and position), out of stock, New, Featured, Best seller and Top rated;
+  - a sale countdown;
+  - buying: Add to cart, Buy now, a quantity field, variation swatches or a select, variations as their own cards, quick view, and a share button;
+  - layout: drag to reorder the card parts, content position (below, above, left, right or over the image), the whole card as a link, hover effects, or the theme's own product card.
+- **The carousel:**
+  - the shared carousel modes, including marquee;
+  - centered slides, free scroll, slides per step, multiple rows and adaptive height;
+  - arrows (always, or on hover and focus);
+  - bullet, number, line, fraction, progress and scrollbar pagination;
+  - autoplay with a play/pause button and a progress line;
+  - entrance and hover animations;
+  - hiding the block on chosen devices.
+- **Look:** 10 presets (Classic Card, Minimal, Responsive Grid, Center Spotlight, Marquee Row, Overlay, Horizontal Split, Product Hero, Deal Countdown, Hover Actions) and ready-made colour schemes.
+- **Store and site:**
+  - add to cart through the Store API, safe on cached pages, which refreshes the Mini-Cart and Cart blocks;
+  - WooCommerce's product list and product view events;
+  - optional ItemList structured data;
+  - a query cache that is cleared when products change;
+  - lazy images and scripts loaded only for the features that are used.
+- **Editor:**
+  - a live preview from the Store API, in the page's slider;
+  - transforms from WooCommerce's product blocks and from Post Carousel;
+  - six shop section patterns.
+
 ## Requirements and behaviour without WooCommerce
 
 - **Requirements:** WooCommerce 9.8 or newer (`WooCommerceSupport::MIN_VERSION`). WordPress and PHP follow the plugin's own requirements.
@@ -326,9 +377,16 @@ The block and its ten presets are in the audit tools: `scripts/audit/preview.js 
   - the query cache keeps each language apart. Before this, a result cached for one language was shown in the other;
   - the editor preview lists products of every language, because the Store API does not narrow by language. The page shows the page's language.
 
+**Accessibility tree** (Chromium, On sale source, autoplay with play/pause, quick view):
+- the slider is a region named by its source ("On sale products"), and the pause button ("Pause carousel") comes first;
+- each slide is a group named by its place ("1 / 6");
+- each card has the product name as a heading and a named image link;
+- the star rating is read as "Rated 4.50 out of 5", and sale prices as the original and current price;
+- the buttons name their product ("Add to cart: “Cap”", "Quick view: Cap"), and each card has a status region for the add to cart message.
+
 **Not checked yet:**
 - a multisite;
-- a screen reader, and browsers other than Chromium.
+- a real screen reader (VoiceOver, NVDA), and browsers other than Chromium.
 
 ## Transforms
 

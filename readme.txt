@@ -218,7 +218,11 @@ The plugin does not track usage or send any data about the site.
 == Changelog ==
 
 = 1.2.4 – Unreleased =
-* New Block: Product Carousel shows WooCommerce products in a carousel, with 15 product sources, 10 presets, 6 shop section patterns, quick view, variation choice, and add to cart on cached pages.
+* New Block: Product Carousel shows WooCommerce products in a carousel. Every feature is free.
+* Product Carousel sources: 16 product sources, including best sellers, top rated, related products, upsells, cross-sells, brands, SKUs, recently viewed products, and the products in the cart.
+* Product Carousel filters: categories, tags, attributes, brands, exclusions, product type, price range, stock status, keyword, date, custom field, and author, with any or all matching.
+* Product Carousel cards: Add to cart, Buy now, quantity, variation swatches, quick view, lightbox, a second image on hover, video, badges, a sale countdown, a stock bar, and drag-to-reorder card parts.
+* Product Carousel looks: 10 presets, ready-made colour schemes, 6 shop section patterns, multi-row carousels, adaptive height, and a live editor preview that slides like the page.
 * Product Carousel weight: one 11 KB script and a 7 KB stylesheet (gzip) beside the shared Swiper library. The image lightbox, quick view, recently viewed products, and the cart load only when used.
 * Post Carousel: With the Products post type, hidden products and products shown only in search results no longer appear, as in the shop.
 
