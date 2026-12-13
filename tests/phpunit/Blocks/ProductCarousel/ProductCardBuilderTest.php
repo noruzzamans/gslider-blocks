@@ -14,6 +14,7 @@
  * 9. WooCommerce's loop button prints for each product type, with a custom text and unique description IDs.
  * 10. The star rating prints with its text alternative, an optional review count and optional empty stars, and never with ratings off.
  * 11. The stock text is WooCommerce's, and the sold / left bar prints only for products that track stock.
+ * 12. The sale badge can show the discount, rounded, with "Up to" for variable and grouped products, through WooCommerce's filter.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
  */
@@ -137,6 +138,7 @@ class ProductCardBuilderTest {
 		$this->test_add_to_cart_button();
 		$this->test_star_rating();
 		$this->test_stock_text_and_bar();
+		$this->test_discount_badge();
 		fwrite( STDOUT, "\nAll ProductCardBuilder tests passed.\n" );
 	}
 
@@ -574,6 +576,76 @@ class ProductCardBuilderTest {
 
 		$bar_only = ProductCardBuilder::render_card( $managed, array( 'show_stock_bar' => true ) );
 		$this->assert_true( false !== strpos( $bar_only, 'stock-bar' ) && false === strpos( $bar_only, 'in stock</p>' ), 'The bar can show without the text' );
+	}
+
+	/**
+	 * Test 12: the discount on the sale badge.
+	 *
+	 * @return void
+	 */
+	public function test_discount_badge(): void {
+		$this->reset();
+
+		$simple   = gslider_wc_stub_add_product(
+			array(
+				'name'          => 'Zip Hoodie',
+				'regular_price' => '60',
+				'sale_price'    => '45',
+			)
+		);
+		$odd      = gslider_wc_stub_add_product(
+			array(
+				'name'          => 'Hoodie',
+				'regular_price' => '45',
+				'sale_price'    => '42',
+			)
+		);
+		$variable = gslider_wc_stub_add_product(
+			array(
+				'name'          => 'Sweater',
+				'regular_price' => '20',
+				'sale_price'    => '18',
+				'meta'          => array(
+					'_gslider_stub_variation_prices' => array(
+						'regular_price' => array( 11 => '20', 12 => '40', 13 => '40' ),
+						'sale_price'    => array( 11 => '18', 12 => '30', 13 => '40' ),
+					),
+				),
+			),
+			'variable'
+		);
+		$child    = gslider_wc_stub_add_product(
+			array(
+				'regular_price' => '50',
+				'sale_price'    => '35',
+			)
+		);
+		$grouped  = gslider_wc_stub_add_product(
+			array(
+				'name'          => 'Bundle',
+				'regular_price' => '10',
+				'sale_price'    => '9',
+				'children'      => array( $child->get_id() ),
+			),
+			'grouped'
+		);
+		$full     = gslider_wc_stub_add_product( array( 'regular_price' => '30' ) );
+
+		$this->assert_contains( '<span class="onsale">Sale!</span>', ProductCardBuilder::render_card( $simple ), 'The badge says Sale! by default' );
+		$this->assert_contains( '<span class="onsale">-25%</span>', ProductCardBuilder::render_card( $simple, array( 'badge_content' => 'percentage' ) ), 'The discount of a simple product is shown' );
+		$this->assert_contains( '<span class="onsale">Sale! -25%</span>', ProductCardBuilder::render_card( $simple, array( 'badge_content' => 'both' ) ), 'Text and discount can show together' );
+		$this->assert_contains( '<span class="onsale">-7%</span>', ProductCardBuilder::render_card( $odd, array( 'badge_content' => 'percentage' ) ), 'The discount is rounded to a whole number (6.67% to 7%)' );
+		$this->assert_contains( '<span class="onsale">Up to -25%</span>', ProductCardBuilder::render_card( $variable, array( 'badge_content' => 'percentage' ) ), 'A variable product shows the largest discount of its variations' );
+		$this->assert_contains( '<span class="onsale">Up to -30%</span>', ProductCardBuilder::render_card( $grouped, array( 'badge_content' => 'percentage' ) ), 'A grouped product shows the largest discount of its children' );
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $full, array( 'badge_content' => 'percentage' ) ), 'onsale' ), 'A product not on sale shows no badge' );
+
+		add_filter(
+			'woocommerce_sale_flash',
+			static function ( $badge ) {
+				return str_replace( 'class="onsale"', 'class="onsale my-badge"', $badge );
+			}
+		);
+		$this->assert_contains( '<span class="onsale my-badge">-25%</span>', ProductCardBuilder::render_card( $simple, array( 'badge_content' => 'percentage' ) ), 'The discount badge still passes through woocommerce_sale_flash' );
 	}
 }
 

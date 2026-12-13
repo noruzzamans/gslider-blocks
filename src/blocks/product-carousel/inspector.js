@@ -22,6 +22,7 @@ import PaginationStylePanel from '@Carousel/inspector/PaginationStylePanel';
 import ResponsiveToggleControl from '@Components/responsive-toggle-control';
 import ProductsPanel from './inspector/ProductsPanel';
 import ShowHidePanel from './inspector/ShowHidePanel';
+import PresetPanel from './inspector/PresetPanel';
 import EmptyResultPanel from './inspector/EmptyResultPanel';
 import SeoPanel from './inspector/SeoPanel';
 import CardStylePanel from './inspector/CardStylePanel';
@@ -54,6 +55,12 @@ const Inspector = ( { attributes, setAttributes } ) => {
 		<InspectorControl
 			generalControls={
 				<>
+					<PresetPanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						isOpen={ openPanel === 'presets' }
+						onToggle={ () => togglePanel( 'presets' ) }
+					/>
 					<ProductsPanel
 						attributes={ attributes }
 						setAttributes={ setAttributes }

@@ -69,7 +69,8 @@ const elementAttributes = {
 	stockBarTrackColor: { type: 'string', default: '#dcdcde' },
 	stockBarHeight: responsive( '' ),
 
-	/** Sale badge */
+	/** Sale badge: "Sale!", the discount ("-25%") or both */
+	saleBadgeContent: { type: 'string', default: 'text' },
 	saleBadgeColor: { type: 'string', default: '#ffffff' },
 	saleBadgeBackgroundColor: { type: 'string', default: '#b32d2e' },
 	...spacingAttributes( 'saleBadge', 'BorderRadius' ),

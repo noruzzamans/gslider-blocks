@@ -19,7 +19,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 440,
+  "totalAttributes": 441,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -112,6 +112,11 @@
       "left",
       "center",
       "right"
+    ],
+    "saleBadgeContent": [
+      "text",
+      "percentage",
+      "both"
     ],
     "thumbStripSize": [
       "small",
@@ -2198,6 +2203,10 @@
         "Tablet": "",
         "Mobile": ""
       }
+    },
+    "saleBadgeContent": {
+      "type": "string",
+      "default": "text"
     },
     "saleBadgeColor": {
       "type": "string",

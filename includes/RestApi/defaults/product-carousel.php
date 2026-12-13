@@ -1017,6 +1017,7 @@ return [
 		'Tablet' => '',
 		'Mobile' => '',
 	],
+	'saleBadgeContent' => 'text',
 	'saleBadgeColor' => '#ffffff',
 	'saleBadgeBackgroundColor' => '#b32d2e',
 	'saleBadgeBorderRadiusUnits' => [

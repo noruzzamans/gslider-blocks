@@ -71,6 +71,7 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          * - `show_empty_rating`: whether a product without reviews shows empty stars, default false.
          * - `show_stock`, `show_stock_bar`: whether WooCommerce's stock text and a
          *   sold / available bar print, default false.
+         * - `badge_content`: `text` (default), `percentage` or `both` on the sale badge.
          * - `image_size`: image size, default `woocommerce_thumbnail`.
          * - `lazy_load`: whether the image loads lazily, default true.
          * - `fetch_priority`: `high` to ask the browser for the image first;
@@ -147,7 +148,8 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
 
             $badge = '';
             if ( self::shows( $context, 'show_badge' ) && $product->is_on_sale() ) {
-                $badge = (string) apply_filters( 'woocommerce_sale_flash', '<span class="onsale">' . esc_html__( 'Sale!', 'gslider-blocks' ) . '</span>', $post, $product );
+                $badge_text = self::sale_badge_text( $product, (string) ( $context['badge_content'] ?? 'text' ) );
+                $badge      = (string) apply_filters( 'woocommerce_sale_flash', '<span class="onsale">' . esc_html( $badge_text ) . '</span>', $post, $product );
             }
 
             // One link per card: with the name linked, the image link is a pointer-only duplicate.
@@ -195,6 +197,88 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             $html .= '</div>' . "\n";
 
             return $html;
+        }
+
+        /**
+         * The text of the sale badge: "Sale!", the discount ("-25%") or both.
+         *
+         * For a variable or grouped product the largest discount of its
+         * variations or children is used and the badge says "Up to -25%".
+         * Without a discount to show (no regular price), the text is "Sale!".
+         *
+         * @since 1.2.4
+         *
+         * @param \WC_Product $product Product on sale.
+         * @param string      $content `text`, `percentage` or `both`.
+         * @return string Badge text.
+         */
+        private static function sale_badge_text( \WC_Product $product, string $content ): string {
+            $sale = __( 'Sale!', 'gslider-blocks' );
+            if ( ! in_array( $content, array( 'percentage', 'both' ), true ) ) {
+                return $sale;
+            }
+
+            $discount = self::discount( $product );
+            if ( $discount['percent'] <= 0 ) {
+                return $sale;
+            }
+
+            $percent = $discount['up_to']
+                /* translators: %d: discount in percent. */
+                ? sprintf( __( 'Up to -%d%%', 'gslider-blocks' ), $discount['percent'] )
+                /* translators: %d: discount in percent. */
+                : sprintf( __( '-%d%%', 'gslider-blocks' ), $discount['percent'] );
+
+            return 'both' === $content ? $sale . ' ' . $percent : $percent;
+        }
+
+        /**
+         * The discount of a product in whole percent, from its regular and sale price.
+         *
+         * Variable products compare each variation's prices
+         * (WC_Product_Variable::get_variation_prices()), grouped products each
+         * child's; the largest discount wins and `up_to` is true.
+         *
+         * @since 1.2.4
+         *
+         * @param \WC_Product $product Product.
+         * @return array{percent: int, up_to: bool}
+         */
+        private static function discount( \WC_Product $product ): array {
+            $pairs = array();
+            $up_to = false;
+
+            if ( $product->is_type( 'variable' ) && method_exists( $product, 'get_variation_prices' ) ) {
+                $prices = $product->get_variation_prices( true );
+                foreach ( (array) ( $prices['regular_price'] ?? array() ) as $id => $regular ) {
+                    $pairs[] = array( $regular, $prices['sale_price'][ $id ] ?? $regular );
+                }
+                $up_to = true;
+            } elseif ( $product->is_type( 'grouped' ) ) {
+                foreach ( $product->get_children() as $child_id ) {
+                    $child = wc_get_product( $child_id );
+                    if ( $child && $child->is_on_sale() ) {
+                        $pairs[] = array( $child->get_regular_price(), $child->get_sale_price() );
+                    }
+                }
+                $up_to = true;
+            } else {
+                $pairs[] = array( $product->get_regular_price(), $product->get_sale_price() );
+            }
+
+            $best = 0;
+            foreach ( $pairs as $pair ) {
+                $regular = (float) $pair[0];
+                $sale    = (float) $pair[1];
+                if ( $regular > 0 && $sale >= 0 && $sale < $regular ) {
+                    $best = max( $best, (int) round( ( $regular - $sale ) / $regular * 100 ) );
+                }
+            }
+
+            return array(
+                'percent' => $best,
+                'up_to'   => $up_to,
+            );
         }
 
         /**

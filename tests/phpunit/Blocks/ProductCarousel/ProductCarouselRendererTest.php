@@ -523,6 +523,7 @@ class ProductCarouselRendererTest {
 				'show_review_count' => false,
 				'show_empty_rating' => false,
 				'show_stock'        => false,
+				'badge_content'     => 'text',
 				'show_stock_bar'    => false,
 			),
 			ProductCarouselRenderer::build_card_context( array() ),

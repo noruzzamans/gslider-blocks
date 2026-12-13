@@ -207,6 +207,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $context['show_review_count'] = ! empty( $attributes['showReviewCount'] );
             $context['show_empty_rating'] = ! empty( $attributes['showEmptyRating'] );
             $context['show_stock']        = isset( $attributes['showStockLabel'] ) && is_array( $attributes['showStockLabel'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showStockLabel'] );
+            $context['badge_content']     = isset( $attributes['saleBadgeContent'] ) && in_array( $attributes['saleBadgeContent'], array( 'text', 'percentage', 'both' ), true ) ? $attributes['saleBadgeContent'] : 'text';
             $context['show_stock_bar']    = isset( $attributes['showStockBar'] ) && is_array( $attributes['showStockBar'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showStockBar'] );
             return $context;
         }

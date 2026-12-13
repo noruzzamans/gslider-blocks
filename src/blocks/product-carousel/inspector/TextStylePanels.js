@@ -2,6 +2,7 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody } from '@wordpress/components';
 import ColorControl from '@Components/color-control';
+import SwitcherControl from '@Components/switcher-control';
 import {
 	spacingKeys,
 	BoundSpacingControl,
@@ -118,6 +119,25 @@ export const SaleBadgeStylePanel = ( {
 		opened={ isOpen }
 		onToggle={ onToggle }
 	>
+		<SwitcherControl
+			label={ __( 'Badge Shows', 'gslider-blocks' ) }
+			options={ [
+				{ label: __( 'Text', 'gslider-blocks' ), value: 'text' },
+				{
+					label: __( 'Discount', 'gslider-blocks' ),
+					value: 'percentage',
+				},
+				{ label: __( 'Both', 'gslider-blocks' ), value: 'both' },
+			] }
+			value={ attributes.saleBadgeContent || 'text' }
+			onChange={ ( value ) =>
+				setAttributes( { saleBadgeContent: value } )
+			}
+			help={ __(
+				'The discount is worked out from the regular and sale price. Variable and grouped products show their largest discount, as "Up to -25%".',
+				'gslider-blocks'
+			) }
+		/>
 		<ColorControl
 			label={ __( 'Text Color', 'gslider-blocks' ) }
 			color={ attributes.saleBadgeColor }
