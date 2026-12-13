@@ -1688,6 +1688,11 @@ var queryAttributes = {
     type: "boolean",
     default: false
   },
+  /** all, on_sale (on sale only) or not_on_sale; narrows every source but On Sale. */
+  saleFilter: {
+    type: "string",
+    default: "all"
+  },
   /** off, variations (a card per variation) or both (the product, then its variations). */
   variationCards: {
     type: "string",

@@ -95,17 +95,21 @@ if ( ! class_exists( '\GSlider\Blocks\ProductCarousel\ProductCardsRoute', false 
          * @param string $card_source  `gslider` or `theme`.
          * @param int    $limit        Most products to show.
          * @param bool   $hide_out_of_stock Whether sold-out products are left out.
+         * @param string $sale_filter  `all`, `on_sale` or `not_on_sale`.
          * @return array{settings: string, signature: string}
          */
-        public static function sign( array $card_context, string $card_source, int $limit, bool $hide_out_of_stock = false ): array {
-            $settings = (string) wp_json_encode(
-                array(
-                    'context'           => $card_context,
-                    'card'              => 'theme' === $card_source ? 'theme' : 'gslider',
-                    'limit'             => max( 1, min( ProductQueryBuilder::MAX_PRODUCTS, $limit ) ),
-                    'hide_out_of_stock' => $hide_out_of_stock,
-                )
+        public static function sign( array $card_context, string $card_source, int $limit, bool $hide_out_of_stock = false, string $sale_filter = 'all' ): array {
+            $data = array(
+                'context'           => $card_context,
+                'card'              => 'theme' === $card_source ? 'theme' : 'gslider',
+                'limit'             => max( 1, min( ProductQueryBuilder::MAX_PRODUCTS, $limit ) ),
+                'hide_out_of_stock' => $hide_out_of_stock,
             );
+            // Only when set, so the settings of every other block stay as they were.
+            if ( in_array( $sale_filter, array( 'on_sale', 'not_on_sale' ), true ) ) {
+                $data['sale_filter'] = $sale_filter;
+            }
+            $settings = (string) wp_json_encode( $data );
             return array(
                 'settings'  => $settings,
                 'signature' => wp_hash( $settings, 'nonce' ),
@@ -153,6 +157,11 @@ if ( ! class_exists( '\GSlider\Blocks\ProductCarousel\ProductCardsRoute', false 
                 }
                 $shown[] = $product->get_id();
                 if ( ! empty( $data['hide_out_of_stock'] ) && ! $product->is_in_stock() ) {
+                    continue;
+                }
+                // A variable product is on sale when one of its variations is.
+                $sale_filter = (string) ( $data['sale_filter'] ?? 'all' );
+                if ( ( 'on_sale' === $sale_filter && ! $product->is_on_sale() ) || ( 'not_on_sale' === $sale_filter && $product->is_on_sale() ) ) {
                     continue;
                 }
                 $card = $theme ? ProductCardBuilder::render_theme_card( $product ) : ProductCardBuilder::render_card( $product, $context );

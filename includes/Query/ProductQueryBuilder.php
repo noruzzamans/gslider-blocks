@@ -81,6 +81,15 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
         public const PRODUCT_SOURCES = array( 'related', 'upsells', 'cross_sells' );
 
         /**
+         * Sale filters: every product, products on sale only, or products not on sale.
+         *
+         * @since 1.2.4
+         *
+         * @var string[]
+         */
+        public const SALE_FILTERS = array( 'all', 'on_sale', 'not_on_sale' );
+
+        /**
          * What the related, upsell and cross-sell sources show when there is
          * no product: nothing, or one of the sources that need no choice.
          *
@@ -149,6 +158,11 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 $related_fallback = 'none';
             }
 
+            $sale_filter = isset( $attributes['saleFilter'] ) ? sanitize_key( (string) $attributes['saleFilter'] ) : 'all';
+            if ( ! in_array( $sale_filter, self::SALE_FILTERS, true ) ) {
+                $sale_filter = 'all';
+            }
+
             return array(
                 'source'            => $source,
                 'count'             => $count,
@@ -160,6 +174,7 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 'include_products'  => PostQueryBuilder::parse_post_ids( $attributes['includeProducts'] ?? '' ),
                 'hide_out_of_stock' => ! empty( $attributes['hideOutOfStock'] ),
                 'with_image_only'   => ! empty( $attributes['onlyWithImage'] ),
+                'sale_filter'       => $sale_filter,
                 'related_product'   => max( 0, self::read_desktop_int( $attributes, 'relatedProduct', 0 ) ),
                 'related_fallback'  => $related_fallback,
                 'attribute'         => self::read_attribute_taxonomy( $attributes['productAttribute'] ?? '' ),
@@ -388,6 +403,12 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 $args['offset'] = (int) $options['offset'];
             }
 
+            // On sale only, or not on sale: narrows every source but On Sale itself.
+            $sale_filter = (string) ( $options['sale_filter'] ?? 'all' );
+            if ( 'on_sale' !== $source && 'all' !== $sale_filter ) {
+                $args = self::filter_by_sale( $args, $sale_filter );
+            }
+
             // Brands and another taxonomy narrow every source, and are the brand and taxonomy sources.
             if ( ! empty( $options['brands'] ) ) {
                 $tax_query[] = array(
@@ -439,6 +460,33 @@ if ( ! class_exists( ProductQueryBuilder::class, false ) ) {
                 );
             }
 
+            return $args;
+        }
+
+        /**
+         * Keeps only the products on sale, or leaves them out. WooCommerce's
+         * list of products on sale holds the variations on sale and their
+         * variable products, so "not on sale" also leaves out a variable
+         * product with a variation on sale. A set list of IDs is narrowed in
+         * its own order.
+         *
+         * @since 1.2.4
+         *
+         * @param array  $args        Query arguments.
+         * @param string $sale_filter `on_sale` or `not_on_sale`.
+         * @return array Query arguments.
+         */
+        private static function filter_by_sale( array $args, string $sale_filter ): array {
+            $on_sale = array_map( 'intval', wc_get_product_ids_on_sale() );
+            if ( isset( $args['post__in'] ) ) {
+                $ids              = array_map( 'intval', (array) $args['post__in'] );
+                $kept             = 'on_sale' === $sale_filter ? array_intersect( $ids, $on_sale ) : array_diff( $ids, $on_sale );
+                $args['post__in'] = self::ids_or_none( array_values( $kept ) );
+            } elseif ( 'on_sale' === $sale_filter ) {
+                $args['post__in'] = self::ids_or_none( $on_sale );
+            } elseif ( ! empty( $on_sale ) ) {
+                $args['post__not_in'] = $on_sale;
+            }
             return $args;
         }
 

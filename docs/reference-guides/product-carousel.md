@@ -32,6 +32,7 @@ The attributes that decide which products show and how the carousel behaves:
 | `includeProducts` | string | `''` | Comma-separated IDs of the picked source, shown in this order. |
 | `hideOutOfStock` | boolean | `false` | Leaves sold-out products out; the store's own setting applies as well. |
 | `onlyWithImage` | boolean | `false` | Only products with a featured image, so no placeholder card shows; the query fills up from the others. Picked products stay as picked. |
+| `saleFilter` | string | `all` | `all`, `on_sale` (on sale only) or `not_on_sale`, which also leaves out a variable product with a variation on sale. Narrows every source but On Sale. |
 | `relatedProduct`, `relatedFallback` | number, string | `0`, `none` | The product of related, upsells and cross-sells (0 is the page's product), and what shows without one. For recently viewed and in the cart, what shows with no history or an empty cart. |
 | `variationCards` | string | `off` | `variations` or `both`: variable products show one card per variation (category, tag, brand, taxonomy, picked and on-sale sources). |
 | `cardSource` | string | `gslider` | `theme` prints the theme's own shop card (`content-product.php`). |

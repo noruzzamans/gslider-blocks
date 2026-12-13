@@ -141,6 +141,7 @@ class ProductQueryBuilderTest {
 		$this->test_related_products();
 		$this->test_upsells_and_cross_sells();
 		$this->test_attribute_filter();
+		$this->test_sale_filter();
 		$this->test_brand_and_other_taxonomies();
 		fwrite( STDOUT, "\nAll ProductQueryBuilder tests passed.\n" );
 	}
@@ -702,6 +703,33 @@ class ProductQueryBuilderTest {
 		$this->assert_same( array( 0 ), $this->args( array( 'productSource' => 'brand', 'productBrands' => array( 89 ) ) )['post__in'] ?? null, 'and the brand source shows nothing' );
 
 		unset( $GLOBALS['gslider_wc_stub_product_taxonomies'] );
+	}
+
+	/**
+	 * Sale filter: on sale only or not on sale, for every source but On Sale.
+	 *
+	 * @return void
+	 */
+	public function test_sale_filter(): void {
+		$this->reset();
+		$sale  = gslider_wc_stub_add_product( array( 'regular_price' => '45', 'sale_price' => '42' ) );
+		$other = gslider_wc_stub_add_product( array( 'regular_price' => '18' ) );
+		$third = gslider_wc_stub_add_product( array( 'regular_price' => '20' ) );
+
+		$this->assert_same( 'all', ProductQueryBuilder::parse_query_options( array() )['sale_filter'], 'Every product shows by default' );
+		$this->assert_same( 'all', ProductQueryBuilder::parse_query_options( array( 'saleFilter' => 'cheap' ) )['sale_filter'], 'An unknown filter shows every product' );
+		$this->assert_same( $this->args( array() ), $this->args( array( 'saleFilter' => 'all' ) ), 'All products leave the query as it was' );
+		$default = $this->args( array() );
+		$this->assert_same( false, isset( $default['post__in'] ) || isset( $default['post__not_in'] ), 'The default query has no list of IDs' );
+
+		$this->assert_same( array( $sale->get_id() ), $this->args( array( 'saleFilter' => 'on_sale' ) )['post__in'], 'On sale only keeps the products on sale' );
+		$this->assert_same( array( $sale->get_id() ), $this->args( array( 'saleFilter' => 'not_on_sale' ) )['post__not_in'], 'Not on sale leaves them out' );
+
+		$picked = $this->args( array( 'productSource' => 'picked', 'includeProducts' => $third->get_id() . ',' . $sale->get_id() . ',' . $other->get_id(), 'saleFilter' => 'not_on_sale' ) );
+		$this->assert_same( array( $third->get_id(), $other->get_id() ), $picked['post__in'], 'A set list is narrowed in its own order' );
+		$this->assert_same( array( 0 ), $this->args( array( 'productSource' => 'picked', 'includeProducts' => (string) $other->get_id(), 'saleFilter' => 'on_sale' ) )['post__in'], 'A list with nothing on sale matches nothing' );
+
+		$this->assert_same( $this->args( array( 'productSource' => 'on_sale' ) ), $this->args( array( 'productSource' => 'on_sale', 'saleFilter' => 'not_on_sale' ) ), 'The On Sale source ignores the filter' );
 	}
 }
 

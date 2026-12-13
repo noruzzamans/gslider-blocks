@@ -162,6 +162,12 @@ const OUT_OF_STOCK_OPTIONS = [
 	{ value: true, label: __( 'Hide', 'gslider-blocks' ) },
 ];
 
+const SALE_FILTER_OPTIONS = [
+	{ value: 'all', label: __( 'All Products', 'gslider-blocks' ) },
+	{ value: 'on_sale', label: __( 'On Sale Only', 'gslider-blocks' ) },
+	{ value: 'not_on_sale', label: __( 'Not on Sale', 'gslider-blocks' ) },
+];
+
 /** What each source shows, under the source control. */
 const SOURCE_HELP = {
 	latest: __( 'The newest products of the shop.', 'gslider-blocks' ),
@@ -577,6 +583,7 @@ const ProductsPanel = ( {
 		productTags,
 		includeProducts,
 		hideOutOfStock,
+		saleFilter,
 	} = attributes;
 	const {
 		source,
@@ -937,6 +944,29 @@ const ProductsPanel = ( {
 				/>
 			) }
 
+			{ source !== 'on_sale' && (
+				<>
+					<SelectControls
+						label={ __( 'Sale Products', 'gslider-blocks' ) }
+						options={ SALE_FILTER_OPTIONS }
+						value={ saleFilter || 'all' }
+						onChange={ ( value ) =>
+							setAttributes( { saleFilter: value } )
+						}
+					/>
+					<p className="components-base-control__help">
+						{ saleFilter === 'not_on_sale'
+							? __(
+									'Products on sale do not show, including a variable product with a variation on sale.',
+									'gslider-blocks'
+							  )
+							: __(
+									'Narrows the products of the source to those on sale, or leaves them out.',
+									'gslider-blocks'
+							  ) }
+					</p>
+				</>
+			) }
 			<SwitcherControl
 				label={ __( 'Out-of-Stock Products', 'gslider-blocks' ) }
 				options={ OUT_OF_STOCK_OPTIONS }
