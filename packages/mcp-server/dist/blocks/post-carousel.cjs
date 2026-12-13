@@ -6821,7 +6821,7 @@ var buildOutsideWrapperPaddingRule = (attributes2, device) => {
   } else if (navigationArrowPosition === "bottom-left" || navigationArrowPosition === "bottom-center" || navigationArrowPosition === "bottom-right") {
     paddingRule = `padding: 0 0 ${offsetVal};`;
   } else if (navigationArrowPosition === "center") {
-    paddingRule = `padding: 0 ${offsetVal};`;
+    paddingRule = resolveCarouselDirection(attributes2) === "vertical" ? `padding: ${offsetVal} 0;` : `padding: 0 ${offsetVal};`;
   }
   return `
         .${blockId}.gslider-post-carousel-wrapper.outside {
