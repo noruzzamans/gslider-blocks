@@ -163,7 +163,7 @@ Ordering by sales or rating reads meta for the whole catalog, so each block keep
 - reviews change;
 - a product's terms change, or a product term is edited or deleted.
 
-The name also holds the running GSlider and WooCommerce versions. Results cached before an update of either are never read after it, because an update can change what the same arguments return; WooCommerce orders by price, popularity and rating through its own clauses.
+The name also holds the language of the request (`wpml_current_language`, which WPML and Polylang answer, and the locale): a multilingual plugin narrows product queries to the current language after the arguments are built, so each language keeps its own results. The name also holds the running GSlider and WooCommerce versions. Results cached before an update of either are never read after it, because an update can change what the same arguments return; WooCommerce orders by price, popularity and rating through its own clauses.
 
 The next render then queries again, and old entries expire on their own.
 
@@ -304,10 +304,13 @@ The block and its ten presets are in the audit tools: `scripts/audit/preview.js 
   - add to cart puts the product in the cart in USD, and the card says "Added to cart";
   - the query cache holds product IDs only, so a cached result shows the right currency;
   - the price range filter (`priceMin`, `priceMax`) stays in the store currency, as WooCommerce's own price filter does.
-- **A multilingual plugin** (Polylang 3.9.3, English and French, products translatable): with products that have no language yet, the block renders on the English page and with `?lang=fr`, with no errors.
+- **A multilingual plugin** (Polylang 3.9.3, English and French, products translatable, 41 products in English and one French translation of product 481):
+  - on a page in English the block shows only English products, as WooCommerce's `[products]` shortcode does; in French it shows only the French product;
+  - a hand-picked product in the other language is left out, as Polylang narrows every product query;
+  - the query cache keeps each language apart. Before this, a result cached for one language was shown in the other;
+  - the editor preview lists products of every language, because the Store API does not narrow by language. The page shows the page's language.
 
 **Not checked yet:**
-- products assigned to languages, translated products and hand-picked products across languages, which needs product data changed on the test store;
 - a multisite;
 - a screen reader, and browsers other than Chromium.
 

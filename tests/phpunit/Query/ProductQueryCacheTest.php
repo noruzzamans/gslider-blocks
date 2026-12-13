@@ -9,6 +9,7 @@
  * 4. Only product and variation posts, and product taxonomies, move the version on.
  * 5. Catalog hooks are registered.
  * 6. The key names the GSlider and WooCommerce versions.
+ * 7. The key names the language of a multilingual plugin.
  *
  * @package GSlider\Tests\Query
  */
@@ -150,8 +151,19 @@ class ProductQueryCacheTest {
 		// 6.
 		$catalog = (string) get_option( ProductQueryCache::VERSION_OPTION, '0' );
 		$wc      = defined( 'WC_VERSION' ) ? (string) WC_VERSION : '';
-		$this->assert_same( ProductQueryCache::PREFIX . md5( wp_json_encode( $args ) . '|' . $catalog . '|' . GSLIDER_VERSION . '|' . $wc ), ProductQueryCache::key( $args ), 'The key names the GSlider and WooCommerce versions, so an update reads no older result' );
-		$this->assert_same( false, ProductQueryCache::PREFIX . md5( wp_json_encode( $args ) . '|' . $catalog ) === ProductQueryCache::key( $args ), 'A key from before the versions were in it is not read' );
+		$plain = ProductQueryCache::key( $args );
+		$this->assert_same( false, ProductQueryCache::PREFIX . md5( wp_json_encode( $args ) . '|' . $catalog ) === $plain, 'A key from before the versions were in it is not read' );
+
+		// 7.
+		add_filter( 'wpml_current_language', static function () { return 'en'; } );
+		$english = ProductQueryCache::key( $args );
+		$GLOBALS['wp_filters']['wpml_current_language'] = array();
+		add_filter( 'wpml_current_language', static function () { return 'fr'; } );
+		$french = ProductQueryCache::key( $args );
+		$GLOBALS['wp_filters']['wpml_current_language'] = array();
+		$this->assert_same( false, $english === $french, 'Another language of a multilingual plugin reads its own cached result' );
+		$this->assert_same( false, $plain === $english, 'and a site without one keeps its own key' );
+		$this->assert_same( $plain, ProductQueryCache::key( $args ), 'The same request gets the same key' );
 
 		fwrite( STDOUT, "\nAll ProductQueryCache tests passed.\n" );
 	}

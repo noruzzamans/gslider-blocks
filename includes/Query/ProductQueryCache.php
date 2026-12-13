@@ -110,7 +110,8 @@ if ( ! class_exists( '\GSlider\Query\ProductQueryCache', false ) ) {
 
         /**
          * The transient name for query arguments, in the current catalog
-         * version and the running GSlider and WooCommerce versions. An update
+         * version, the running GSlider and WooCommerce versions and the
+         * language of the request. An update
          * of either can change what the same arguments return (WooCommerce
          * orders by price, popularity and rating through its own clauses), so
          * results cached before it are not read after it.
@@ -122,7 +123,23 @@ if ( ! class_exists( '\GSlider\Query\ProductQueryCache', false ) ) {
          */
         public static function key( array $args ): string {
             $versions = ( defined( 'GSLIDER_VERSION' ) ? (string) GSLIDER_VERSION : '' ) . '|' . ( defined( 'WC_VERSION' ) ? (string) WC_VERSION : '' );
-            return self::PREFIX . md5( (string) wp_json_encode( $args ) . '|' . (string) get_option( self::VERSION_OPTION, '0' ) . '|' . $versions );
+            return self::PREFIX . md5( (string) wp_json_encode( $args ) . '|' . (string) get_option( self::VERSION_OPTION, '0' ) . '|' . $versions . '|' . self::language() );
+        }
+
+        /**
+         * The language of the request. A multilingual plugin narrows product
+         * queries to the current language after the arguments are built, so
+         * the same arguments return other products in another language. WPML
+         * and Polylang both answer `wpml_current_language`; the locale covers
+         * plugins that only switch it.
+         *
+         * @since 1.2.4
+         *
+         * @return string
+         */
+        private static function language(): string {
+            $language = apply_filters( 'wpml_current_language', null ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML's API filter, which Polylang also answers.
+            return ( is_scalar( $language ) ? (string) $language : '' ) . '|' . ( function_exists( 'get_locale' ) ? (string) get_locale() : '' );
         }
 
         /**
