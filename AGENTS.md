@@ -103,6 +103,7 @@ When developing or modifying code in this repository, reference the dedicated wo
 11. **Directory Architecture & Subsystem Conventions**:
     - `patterns/`: Houses curated, lightweight Gutenberg Block Pattern templates (`patterns/*.php`).
       - **Lifecycle Rule**: Bundled starter patterns register unconditionally on the WordPress `init` hook across all contexts (Admin, REST, Frontend/FSE).
+      - **Plugin Dependency Rule**: A pattern for another plugin's data (such as the WooCommerce Product Carousel pattern) declares `Requires Plugins: woocommerce` in its header; `RegistrationPatterns` registers it only while that plugin runs. Unknown plugin names never register.
       - **Remote Library Rule**: The future remote pattern library (500+ patterns) must NEVER download, fetch, or register on `init`. Remote patterns must be fetched on-demand strictly via REST API requests and cached with transients.
       - **Localization Rule**: All bundled pattern metadata must have an explicit entry in `RegistrationPatterns::get_pattern_translations()` with literal strings for `title`, `description`, and `keywords` for `make-pot` compatibility.
       - **Asset Rule**: Bundled patterns must never hotlink external third-party images (GDPR compliance); use local, lightweight vector SVGs in `assets/images/patterns/`.

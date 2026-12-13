@@ -54,6 +54,7 @@ class RegistrationPatternsTest {
 		$this->test_register_patterns_registers_category_and_patterns();
 		$this->test_curated_starter_patterns();
 		$this->test_directory_architecture_and_translations();
+		$this->test_woocommerce_pattern_needs_woocommerce();
 
 		echo "\nAll GSlider Block Patterns Registration tests passed successfully!\n";
 	}
@@ -296,6 +297,47 @@ class RegistrationPatternsTest {
 			}
 		}
 		echo "OK: All " . count( $pattern_files ) . " bundled pattern files have complete entries in get_pattern_translations()\n";
+	}
+
+	/**
+	 * The WooCommerce pattern registers only while WooCommerce runs; a
+	 * pattern that needs an unknown plugin never registers.
+	 *
+	 * @return void
+	 */
+	public function test_woocommerce_pattern_needs_woocommerce(): void {
+		$patterns = RegistrationPatterns::getInstance();
+		$file     = $patterns->get_patterns_dir() . '/woocommerce-best-sellers-carousel.php';
+
+		if ( null !== $patterns->parse_pattern_file( $file ) ) {
+			fwrite( STDERR, "FAIL: The WooCommerce pattern registered without WooCommerce\n" );
+			exit( 1 );
+		}
+		echo "OK: The WooCommerce pattern is absent without WooCommerce\n";
+
+		if ( ! class_exists( 'WooCommerce', false ) ) {
+			eval( 'class WooCommerce {}' ); // phpcs:ignore Squiz.PHP.Eval.Discouraged -- Stands in for the WooCommerce class in this test.
+		}
+		$pattern = $patterns->parse_pattern_file( $file );
+		if ( ! is_array( $pattern ) || 'gslider-blocks/woocommerce-best-sellers-carousel' !== $pattern['slug'] || 0 !== strpos( $pattern['content'], '<!-- wp:gslider-blocks/product-carousel ' ) || '/-->' !== substr( $pattern['content'], -4 ) ) {
+			fwrite( STDERR, "FAIL: The WooCommerce pattern is not one self-closing product-carousel block\n" );
+			exit( 1 );
+		}
+		if ( false === strpos( $pattern['content'], '"productSource":"best_selling"' ) ) {
+			fwrite( STDERR, "FAIL: The WooCommerce pattern does not show the best sellers\n" );
+			exit( 1 );
+		}
+		echo "OK: With WooCommerce it registers one product-carousel block of the best sellers\n";
+
+		$tmp = tempnam( sys_get_temp_dir(), 'gslider-pattern' ) . '.php';
+		file_put_contents( $tmp, "<?php\n/**\n * Title: Needs Another\n * Slug: gslider-blocks/needs-another\n * Requires Plugins: some-other-plugin\n */\n?>\n<!-- wp:paragraph --><p>x</p><!-- /wp:paragraph -->" );
+		$other = $patterns->parse_pattern_file( $tmp );
+		unlink( $tmp );
+		if ( null !== $other ) {
+			fwrite( STDERR, "FAIL: A pattern for an unknown plugin registered\n" );
+			exit( 1 );
+		}
+		echo "OK: A pattern for an unknown plugin stays out\n";
 	}
 }
 
