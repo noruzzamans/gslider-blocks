@@ -5,7 +5,8 @@
  * Autoplay and the marquee keep running in the editor so the preview shows
  * how the carousel behaves, but a slide that moves away while an editor
  * changes its settings is hard to follow. While the block is selected the
- * carousel stops where it is; when the block is deselected it runs again.
+ * carousel stops where it is, and its play/pause button shows play; pressing
+ * it runs the preview again. When the block is deselected it runs again.
  * The front end is not affected.
  */
 

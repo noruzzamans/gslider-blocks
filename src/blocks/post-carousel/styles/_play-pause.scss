@@ -55,11 +55,6 @@
 	}
 }
 
-/* The editor preview only shows where the button sits. */
-.gslider-post-carousel-wrapper .gslider-play-pause.is-preview {
-	pointer-events: none;
-}
-
 /* The desktop grid of the Mobile Only mode does not move. */
 @media (min-width: 1025px) {
 

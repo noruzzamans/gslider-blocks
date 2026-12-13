@@ -411,6 +411,14 @@ export default function Edit( {
 		activeCarouselMode !== 'marquee' &&
 		! isMobileOnlyDesktop;
 
+	// A selected carousel holds still while its settings change. Its
+	// play/pause button plays or pauses the preview until the selection
+	// changes ('play' or 'pause'; null follows the selection).
+	const [ previewChoice, setPreviewChoice ] = useState( null );
+	const isHeld =
+		previewChoice === 'pause' ||
+		( previewChoice !== 'play' && Boolean( isSelected ) );
+
 	// PHP adds has-pagination only when a breakpoint enables pagination.
 	const hasAnyPagination = Boolean(
 		showPagination?.Desktop ||
@@ -426,6 +434,8 @@ export default function Edit( {
 		className: `gslider-post-carousel-wrapper ${ blockId } is-layout-${ activeLayoutMode } is-preset-${ activePresetStyle } is-mode-${ activeCarouselMode }${
 			isMobileOnlyDesktop ? ' editor-device-desktop' : ''
 		}${ canShowAutoplayProgress ? ' has-autoplay-progress' : '' }${
+			showsPlayPause && isHeld ? ' is-paused' : ''
+		}${
 			activeCarouselDirection === 'vertical'
 				? ' is-direction-vertical'
 				: ''
@@ -566,14 +576,21 @@ export default function Edit( {
 	/** Refs for vanilla JS Swiper */
 	const swiperContainerRef = useRef( null );
 	const swiperInstanceRef = useRef( null );
-	// Read by the Swiper setup, which also runs when the block is selected.
-	const isSelectedRef = useRef( isSelected );
-	isSelectedRef.current = isSelected;
+	// Read by the Swiper setup, which also runs while the carousel is held.
+	const isHeldRef = useRef( isHeld );
+	isHeldRef.current = isHeld;
+	// The play/pause choice read when the button is pressed.
+	const pressedChoiceRef = useRef( null );
+
+	// Selecting or deselecting the block ends the button's choice.
+	useEffect( () => {
+		setPreviewChoice( null );
+	}, [ isSelected ] );
 
 	// Hold autoplay and the marquee while the block is selected.
 	useEffect( () => {
-		holdWhileEditing( swiperInstanceRef.current, isSelected );
-	}, [ isSelected ] );
+		holdWhileEditing( swiperInstanceRef.current, isHeld );
+	}, [ isHeld ] );
 	const autoplayProgressFillRef = useRef( null );
 	const queueContainerRef = useRef( null );
 	const thumbStripRef = useRef( null );
@@ -890,7 +907,7 @@ export default function Edit( {
 		swiperInstanceRef.current = initSwiperInstance(
 			prefersReducedMotion()
 		);
-		holdWhileEditing( swiperInstanceRef.current, isSelectedRef.current );
+		holdWhileEditing( swiperInstanceRef.current, isHeldRef.current );
 		if ( activeLayoutMode === 'newsroom' ) {
 			setActiveQueueIndex( 0 );
 		}
@@ -910,7 +927,7 @@ export default function Edit( {
 				resetSwiper();
 				const nextSwiper = initSwiperInstance( reduceMotion );
 				swiperInstanceRef.current = nextSwiper;
-				holdWhileEditing( nextSwiper, isSelectedRef.current );
+				holdWhileEditing( nextSwiper, isHeldRef.current );
 				if ( typeof activeIndex === 'number' && activeIndex > 0 ) {
 					if ( nextSwiper.params?.loop ) {
 						nextSwiper.slideToLoop( activeIndex, 0, false );
@@ -1268,13 +1285,45 @@ export default function Edit( {
 						key={ posts.map( ( p ) => p.id ).join( '-' ) }
 					>
 						{ showsPlayPause && (
-							<span
-								className="gslider-play-pause is-preview"
-								aria-hidden="true"
+							<button
+								type="button"
+								className="gslider-play-pause"
+								aria-label={
+									isHeld
+										? __(
+												'Play carousel',
+												'gslider-blocks'
+										  )
+										: __(
+												'Pause carousel',
+												'gslider-blocks'
+										  )
+								}
+								// The press may select the block, which holds it before the
+								// click lands, so the choice is the icon shown at the press.
+								onPointerDown={ ( event ) => {
+									event.stopPropagation();
+									pressedChoiceRef.current = isHeld
+										? 'play'
+										: 'pause';
+								} }
+								onMouseDown={ ( event ) => {
+									event.preventDefault();
+									event.stopPropagation();
+								} }
+								onClick={ ( event ) => {
+									event.stopPropagation();
+									setPreviewChoice(
+										pressedChoiceRef.current ??
+											( isHeld ? 'play' : 'pause' )
+									);
+									pressedChoiceRef.current = null;
+								} }
 							>
 								<svg
 									className="gslider-play-pause-icon is-pause"
 									viewBox="0 0 24 24"
+									aria-hidden="true"
 									focusable="false"
 								>
 									<rect
@@ -1292,7 +1341,15 @@ export default function Edit( {
 										rx="1"
 									/>
 								</svg>
-							</span>
+								<svg
+									className="gslider-play-pause-icon is-play"
+									viewBox="0 0 24 24"
+									aria-hidden="true"
+									focusable="false"
+								>
+									<path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
+								</svg>
+							</button>
 						) }
 						{ canShowAutoplayProgress &&
 							( autoplayProgressPosition === 'top' ||
