@@ -153,7 +153,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             }
 
             $settings = SwiperSettingsBuilder::build( self::swiper_attributes( $attributes ), $context, self::PAGINATION_CLASS );
-            $layout   = array_merge( false !== ( $attributes['equalHeight'] ?? true ) ? array( 'has-equal-height' ) : array(), ! empty( $attributes['wholeCardLink'] ) ? array( 'has-card-link' ) : array(), 'theme' === ( $attributes['cardSource'] ?? '' ) ? array( 'is-theme-card' ) : array(), self::badge_classes( $attributes ), self::image_classes( $attributes ) );
+            $layout   = array_merge( false !== ( $attributes['equalHeight'] ?? true ) ? array( 'has-equal-height' ) : array(), ! empty( $attributes['wholeCardLink'] ) ? array( 'has-card-link' ) : array(), 'theme' === ( $attributes['cardSource'] ?? '' ) ? array( 'is-theme-card' ) : array(), self::badge_classes( $attributes ), self::image_classes( $attributes ), self::visibility_classes( $attributes ) );
             $wrapper  = WrapperBuilder::build( $context, $settings, self::WRAPPER_CLASS, array( 'woocommerce', 'is-preset-' . $context['preset_style'] ), $layout );
 
             // The marquee never stops on a product, so it has no arrows or pagination.
@@ -252,6 +252,27 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
         private static function desktop_number( $raw, int $fallback ): int {
             $value = is_array( $raw ) ? ( $raw['Desktop'] ?? null ) : $raw;
             return is_numeric( $value ) ? min( 10, max( 1, (int) $value ) ) : $fallback;
+        }
+
+        /**
+         * Wrapper classes for the devices the block is hidden on. The block's
+         * stylesheet hides it at the plugin breakpoints, so every visitor gets
+         * the same page and nothing is decided per visitor on the server.
+         *
+         * @since 1.2.4
+         *
+         * @param array $attributes Block attributes.
+         * @return string[] Classes: `is-hidden-desktop`, `is-hidden-tablet`, `is-hidden-mobile`.
+         */
+        public static function visibility_classes( array $attributes ): array {
+            $hidden  = isset( $attributes['hideOnDevice'] ) && is_array( $attributes['hideOnDevice'] ) ? $attributes['hideOnDevice'] : array();
+            $classes = array();
+            foreach ( array( 'Desktop', 'Tablet', 'Mobile' ) as $device ) {
+                if ( true === ( $hidden[ $device ] ?? false ) ) {
+                    $classes[] = 'is-hidden-' . strtolower( $device );
+                }
+            }
+            return $classes;
         }
 
         /**
@@ -652,7 +673,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             }
 
             $attributes_html = WrapperBuilder::attributes(
-                array( self::WRAPPER_CLASS, $context['block_id'], 'is-empty', 'woocommerce', $context['global_class'] ),
+                array_merge( array( self::WRAPPER_CLASS, $context['block_id'], 'is-empty', 'woocommerce', $context['global_class'] ), self::visibility_classes( $attributes ) ),
                 array(),
                 $context['global_id']
             );

@@ -773,6 +773,11 @@ return [
 	'cardSource' => 'gslider',
 	'equalHeight' => true,
 	'wholeCardLink' => false,
+	'hideOnDevice' => [
+		'Desktop' => false,
+		'Tablet' => false,
+		'Mobile' => false,
+	],
 	'productTextAlign' => [
 		'Desktop' => '',
 		'Tablet' => '',

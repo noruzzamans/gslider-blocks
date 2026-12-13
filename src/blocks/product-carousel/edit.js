@@ -21,6 +21,7 @@ import Inspector from './inspector';
 import generateProductCarouselStyle from './styling';
 import Icon from './icon';
 import ProductPreview from './components/ProductPreview';
+import { hiddenNote } from './components/deviceVisibility';
 
 /**
  * Order-insensitive comparison of two attribute values, as in Post Carousel.
@@ -234,6 +235,11 @@ export default function Edit( {
 			) }
 			<style>{ attributes.blockStyle }</style>
 			<div { ...blockProps }>
+				{ hiddenNote( attributes, deviceType ) && (
+					<p className="gslider-product-carousel-preview-note is-hidden-note">
+						{ hiddenNote( attributes, deviceType ) }
+					</p>
+				) }
 				{ status.supported ? (
 					<ProductPreview
 						attributes={ attributes }

@@ -373,6 +373,8 @@ class ProductCarouselRendererTest {
 		);
 		$this->assert_same( '<div class="gslider-product-carousel-wrapper gslider-product-carousel-empty is-empty woocommerce" id="shop-row"><p class="gslider-product-carousel-empty">No products &quot;yet&quot;</p></div>' . "\n", $html, 'The message prints as plain text inside the block wrapper, without tags or script content' );
 		$this->assert_not_contains( 'data-swiper-settings', $html, 'The message is not a carousel' );
+		$html = ProductCarouselRenderer::render( array( 'noProductsMessage' => 'None', 'hideOnDevice' => array( 'Mobile' => true ) ) );
+		$this->assert_contains( 'is-empty woocommerce is-hidden-mobile', $html, 'The message hides on the same devices as the carousel' );
 
 		$this->add_products( 3 );
 		$this->assert_same( '', ProductCarouselRenderer::render( array( 'productSource' => 'picked', 'includeProducts' => '99999' ) ), 'Hand-picked products that do not exist print nothing' );
@@ -641,6 +643,12 @@ class ProductCarouselRendererTest {
 		$this->assert_contains( 'gslider-product-carousel-theme-card', $theme, 'Every slide holds the theme\'s loop item' );
 		$this->assert_not_contains( 'gslider-product-carousel-card', $theme, 'The GSlider card is not printed' );
 		$this->assert_not_contains( 'is-theme-card', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'cardSource' => 'other' ) ) ), 'An unknown card value keeps the GSlider card' );
+
+		$this->assert_same( array(), ProductCarouselRenderer::visibility_classes( array() ), 'The block shows on every device by default' );
+		$this->assert_same( array( 'is-hidden-desktop', 'is-hidden-mobile' ), ProductCarouselRenderer::visibility_classes( array( 'hideOnDevice' => array( 'Desktop' => true, 'Tablet' => false, 'Mobile' => true ) ) ), 'Each hidden device is a wrapper class' );
+		$this->assert_same( array(), ProductCarouselRenderer::visibility_classes( array( 'hideOnDevice' => array( 'Desktop' => 'true', 'Tablet' => 1, 'Watch' => true ) ) ), 'Only a true value for a known device hides the block' );
+		$this->assert_same( array(), ProductCarouselRenderer::visibility_classes( array( 'hideOnDevice' => 'Desktop' ) ), 'A value that is not an object hides nothing' );
+		$this->assert_contains( 'is-hidden-tablet', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'hideOnDevice' => array( 'Tablet' => true ) ) ) ), 'The carousel wrapper carries the class' );
 
 		$html = ProductCarouselRenderer::render( array( 'cardEntranceAnimation' => 'fadeInUp', 'enableStaggerAnimation' => true, 'cardHoverAnimation' => 'lift', 'enableCardTilt' => true ) );
 		$this->assert_contains( 'gslider-card-hover-lift', $this->wrapper_class_of( $html ), 'The hover animation is a wrapper class' );

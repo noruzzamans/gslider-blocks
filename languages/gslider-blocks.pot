@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T18:28:40+00:00\n"
+"POT-Creation-Date: 2026-12-13T18:33:20+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -102,7 +102,7 @@ msgstr ""
 #: includes/Admin/DashboardController.php:544
 #: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:167
 #: admin/src/tabs/BlocksTab.js:93
-#: src/blocks/product-carousel/edit.js:250
+#: src/blocks/product-carousel/edit.js:256
 msgid "Product Carousel"
 msgstr ""
 
@@ -605,15 +605,15 @@ msgstr ""
 msgid "%1$s: &ldquo;%2$s&rdquo;"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:468
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:489
 msgid "Left Arrow"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:469
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:490
 msgid "Right Arrow"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:500
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:521
 msgid "Product thumbnails"
 msgstr ""
 
@@ -4233,6 +4233,35 @@ msgstr ""
 msgid "One post in focus at full size with a soft shadow, and the posts on either side shown smaller and dimmed."
 msgstr ""
 
+#: src/blocks/product-carousel/components/deviceVisibility.js:10
+msgid "Hide on Desktop"
+msgstr ""
+
+#: src/blocks/product-carousel/components/deviceVisibility.js:11
+msgid "Hide on Tablet"
+msgstr ""
+
+#: src/blocks/product-carousel/components/deviceVisibility.js:12
+msgid "Hide on Mobile"
+msgstr ""
+
+#: src/blocks/product-carousel/components/deviceVisibility.js:17
+msgid "desktop"
+msgstr ""
+
+#: src/blocks/product-carousel/components/deviceVisibility.js:18
+msgid "tablet"
+msgstr ""
+
+#: src/blocks/product-carousel/components/deviceVisibility.js:19
+msgid "mobile"
+msgstr ""
+
+#. translators: %s: device name, such as "mobile".
+#: src/blocks/product-carousel/components/deviceVisibility.js:33
+msgid "Hidden on %s: visitors on this device do not see this carousel."
+msgstr ""
+
 #. translators: %s: rating.
 #: src/blocks/product-carousel/components/ProductCard.js:492
 msgid "Rated %s out of 5"
@@ -4330,16 +4359,16 @@ msgstr[1] ""
 msgid "The page shows your theme’s product card. The theme renders it only on the page, so the editor shows the GSlider card here."
 msgstr ""
 
-#: src/blocks/product-carousel/edit.js:115
+#: src/blocks/product-carousel/edit.js:116
 msgid "Product Carousel shows products from WooCommerce. Install and activate WooCommerce to use it. Until then, nothing shows on the page."
 msgstr ""
 
 #. translators: 1: required WooCommerce version, 2: installed WooCommerce version.
-#: src/blocks/product-carousel/edit.js:122
+#: src/blocks/product-carousel/edit.js:123
 msgid "Product Carousel needs WooCommerce %1$s or newer. This site runs WooCommerce %2$s. Update WooCommerce to use it. Until then, nothing shows on the page."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector.js:114
+#: src/blocks/product-carousel/inspector.js:115
 msgid "Show Part of the Next Product"
 msgstr ""
 
@@ -5301,6 +5330,14 @@ msgstr ""
 
 #: src/blocks/product-carousel/inspector/TextStylePanels.js:286
 msgid "Dim Out of Stock Images"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/VisibilityPanel.js:22
+msgid "Visibility"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/VisibilityPanel.js:40
+msgid "Hidden on a device means the page leaves it out there, for screen readers too. Desktop is wider than 1024px, tablet 768–1024px and mobile up to 767px."
 msgstr ""
 
 #: src/blocks/product-carousel/presets/colorSchemes.js:262
