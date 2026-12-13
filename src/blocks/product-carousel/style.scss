@@ -104,6 +104,14 @@ $pagination: ".swiper-pagination-product-carousel";
 		margin-top: auto;
 		padding-top: 12px;
 
+		/*
+		 * As WooCommerce's loop button: an inline button's vertical padding
+		 * would spill below the card, where the carousel clips it.
+		 */
+		.button {
+			display: inline-block;
+		}
+
 		/* A dark ring with a white gap shows on light and dark backgrounds alike. */
 		.button:focus-visible {
 			outline: 2px solid #1e1e1e;
