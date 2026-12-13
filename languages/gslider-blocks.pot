@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-13T16:22:57+00:00\n"
+"POT-Creation-Date: 2026-12-13T16:28:19+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -1106,7 +1106,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1162
 #: src/blocks/flexi-content/inspector.js:803
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:50
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:59
 #: src/blocks/testimonial/inspector.js:1367
 msgid "Text Alignment"
 msgstr ""
@@ -1519,7 +1519,7 @@ msgstr ""
 #: src/blocks/post-carousel/inspector/styles/TaxonomyStylePanel.js:127
 #: src/blocks/post-carousel/inspector/styles/TitleStylePanel.js:297
 #: src/blocks/product-carousel/inspector/ButtonPanels.js:97
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:61
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:82
 #: src/blocks/testimonial/inspector.js:2219
 #: src/blocks/testimonial/inspector.js:2317
 #: src/blocks/testimonial/inspector.js:2612
@@ -1833,7 +1833,7 @@ msgstr ""
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:343
 #: src/blocks/post-carousel/inspector/styles/TaxonomyStylePanel.js:74
 #: src/blocks/product-carousel/inspector/ButtonPanels.js:88
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:69
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:90
 #: src/blocks/product-carousel/inspector/TextStylePanels.js:201
 #: src/blocks/product-carousel/inspector/TextStylePanels.js:277
 #: src/blocks/testimonial/inspector.js:4100
@@ -3166,7 +3166,7 @@ msgid "Card Settings"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/LayoutContentPanel.js:85
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:40
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:49
 msgid "Equal Height Cards"
 msgstr ""
 
@@ -3249,6 +3249,7 @@ msgstr ""
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:83
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:95
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:27
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:19
 #: src/blocks/testimonial/inspector.js:4642
 #: src/components/responsive-spacing-control/index.js:253
 #: src/constants/index.js:43
@@ -3259,6 +3260,7 @@ msgstr ""
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:84
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:94
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:26
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:18
 #: src/blocks/testimonial/inspector.js:4613
 #: src/components/responsive-spacing-control/index.js:279
 #: src/constants/index.js:42
@@ -3956,7 +3958,7 @@ msgid "One story at a time across the full width, with the headline over the pho
 msgstr ""
 
 #: src/blocks/post-carousel/presets/presetClassicCard.js:211
-#: src/blocks/product-carousel/presets/presetClassicCard.js:207
+#: src/blocks/product-carousel/presets/presetClassicCard.js:208
 msgid "Classic Card"
 msgstr ""
 
@@ -4236,12 +4238,28 @@ msgstr ""
 msgid "Leave empty to keep WooCommerce’s text for each product: Add to cart, Select options, View products or the external product’s own text."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:34
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:16
+msgid "Below"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:17
+msgid "Above"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:20
+msgid "Over"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:43
 msgid "Product Card"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:41
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:50
 msgid "Cards in a row get the height of the tallest one."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:70
+msgid "Content Position"
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/DescriptionPanels.js:16
@@ -4743,7 +4761,7 @@ msgstr ""
 msgid "Classic cards in a centred coverflow: the product in the middle faces you at full size and the ones beside it turn away and step back."
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetClassicCard.js:208
+#: src/blocks/product-carousel/presets/presetClassicCard.js:209
 msgid "A white card with a soft border: the image with the sale badge on it, then the name, the price, the stars and the add to cart button."
 msgstr ""
 
@@ -4751,11 +4769,11 @@ msgstr ""
 msgid "Compact cards with the image, the name and the price in a continuous moving row, with a pause button."
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetMinimal.js:194
+#: src/blocks/product-carousel/presets/presetMinimal.js:195
 msgid "Minimal"
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetMinimal.js:195
+#: src/blocks/product-carousel/presets/presetMinimal.js:196
 msgid "Only the image, the name and the price, on the page itself: no card, badge, stars or button. The name links to the product."
 msgstr ""
 

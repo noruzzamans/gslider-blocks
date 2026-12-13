@@ -60,6 +60,9 @@ const elementAttributes = {
 	/** Card layout */
 	equalHeight: { type: 'boolean', default: true },
 	productTextAlign: responsive( '' ),
+	/* Where the name, price and button sit: below, above, left of, right of
+	   or over the image. */
+	contentPosition: responsive( 'below' ),
 
 	/** Card */
 	...spacingAttributes( 'productCard', 'Padding' ),

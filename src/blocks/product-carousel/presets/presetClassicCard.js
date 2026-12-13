@@ -70,6 +70,7 @@ export const classicCardStyles = {
 	/* Card */
 	equalHeight: true,
 	productTextAlign: allDevices( '' ),
+	contentPosition: allDevices( 'below' ),
 	productCardNormalBackgroundType: 'classic',
 	productCardNormalClassicColor: '#ffffff',
 	productCardHoverBackgroundType: 'classic',

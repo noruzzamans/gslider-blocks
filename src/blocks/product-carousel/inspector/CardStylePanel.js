@@ -11,6 +11,15 @@ import {
 	BoundBoxShadowControl,
 } from '@Carousel/inspector/sharedControls';
 
+/** Where the name, price and button sit, relative to the image. */
+const CONTENT_POSITIONS = [
+	{ value: 'below', label: __( 'Below', 'gslider-blocks' ) },
+	{ value: 'above', label: __( 'Above', 'gslider-blocks' ) },
+	{ value: 'left', label: __( 'Left', 'gslider-blocks' ) },
+	{ value: 'right', label: __( 'Right', 'gslider-blocks' ) },
+	{ value: 'over', label: __( 'Over', 'gslider-blocks' ) },
+];
+
 /**
  * Style panel for the product card: equal heights, text alignment, padding,
  * background, border and shadow. Built like Post Carousel's card panel.
@@ -55,6 +64,18 @@ const CardStylePanel = ( {
 			}
 			deviceType={ deviceType }
 			setAttributes={ setAttributes }
+		/>
+
+		<ResponsiveAlignmentControl
+			label={ __( 'Content Position', 'gslider-blocks' ) }
+			options={ CONTENT_POSITIONS }
+			alignmentValue={ attributes.contentPosition || {} }
+			setAlignmentValue={ ( value ) =>
+				setAttributes( { contentPosition: value } )
+			}
+			deviceType={ deviceType }
+			setAttributes={ setAttributes }
+			className="gslider-product-carousel-content-position"
 		/>
 
 		<BoundSpacingControl
