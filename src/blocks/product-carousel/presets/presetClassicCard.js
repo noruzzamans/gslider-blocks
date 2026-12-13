@@ -48,6 +48,10 @@ export const classicCardStyles = {
 	centeredSlides: false,
 	peekNextProduct: allDevices( false ),
 	showThumbsNav: false,
+	showNavigation: { Desktop: true, Tablet: true, Mobile: false },
+	showPagination: allDevices( true ),
+	desktopGridColumns: 3,
+	desktopGridGap: 24,
 
 	/* Card parts per device. The shop's own texts and behaviour choices
 	   (button text, badge texts, review count, dimmed sold-out images) are

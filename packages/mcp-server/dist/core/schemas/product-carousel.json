@@ -8,7 +8,8 @@
   "slideField": "",
   "presets": [
     "classic-card",
-    "minimal"
+    "minimal",
+    "responsive-grid"
   ],
   "allowedEffects": {
     "carouselEffect": [
