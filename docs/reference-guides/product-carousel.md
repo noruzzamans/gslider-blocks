@@ -231,7 +231,7 @@ GET /wp-json/gslider/v1/product-quick-view/<id>
 
 **Response:** `{ "html": "…" }`, built by `ProductQuickView::render()`.
 
-**Who can read it:** the route returns only what the shop page shows anyone: published products that are visible in the catalog, are not variations and have no password. Any other product gives a `404` (`gslider_quick_view_not_found`). The route reads nothing about the visitor, so its answers can be cached.
+**Who can read it:** the route returns only what the shop page shows anyone: published products that are visible in the catalog, are not variations and have no password. Any other product gives a `404` (`gslider_quick_view_not_found`). The route reads nothing about the visitor, so its answers can be cached, with one exception: a plugin that changes prices per visitor, such as a currency switcher, also changes the prices in the answer. Its cookie then decides the answer, so a cache in front of the REST API has to vary on that cookie, as it must for the pages.
 
 **Shared code:** the dialog uses the card's code for buying, `ProductCardBuilder::purchase_html()`, so the variation chooser, quantity field and cart module behave the same as on the card.
 
@@ -296,9 +296,18 @@ The block and its ten presets are in the audit tools: `scripts/audit/preview.js 
   - the turned side cards of Center Spotlight pass under the arrows, as coverflow does in Post Carousel.
 - **Keyboard (Classic Card, 1440px):** Tab reaches the links and button of the cards in view, then the arrows and the pagination; cards out of view are skipped. Every control shows a focus ring: links dotted 2px, buttons solid 2px, arrows solid 3px, bullets solid 2px #007cba.
 
+**With other plugins** (2026-12-14, WooCommerce 11.3.2):
+- **A currency switcher** (CURCY – Multi Currency for WooCommerce 2.2.24, USD at a rate of 0.01 beside the store's BDT):
+  - card prices, sale prices and the quick view show the visitor's currency (18.00৳ becomes $0.18);
+  - add to cart puts the product in the cart in USD, and the card says "Added to cart";
+  - the query cache holds product IDs only, so a cached result shows the right currency;
+  - the price range filter (`priceMin`, `priceMax`) stays in the store currency, as WooCommerce's own price filter does.
+- **A multilingual plugin** (Polylang 3.9.3, English and French, products translatable): with products that have no language yet, the block renders on the English page and with `?lang=fr`, with no errors.
+
 **Not checked yet:**
-- a screen reader and other browsers;
-- a multilingual plugin, a multisite and a plugin that changes prices: each needs a plugin installed on the test store.
+- products assigned to languages, translated products and hand-picked products across languages, which needs product data changed on the test store;
+- a multisite;
+- a screen reader, and browsers other than Chromium.
 
 ## Transforms
 
