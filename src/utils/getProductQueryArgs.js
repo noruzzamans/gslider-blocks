@@ -1,0 +1,200 @@
+/**
+ * Builds the Store API request of the Product Carousel editor preview.
+ *
+ * Mirrors GSlider\Query\ProductQueryBuilder (PHP), which renders the front
+ * end: the same sources, limits and fallbacks, so the preview shows the
+ * products the page will show.
+ */
+import { parsePostIds } from './getPostQueryArgs';
+
+/** Product sources, as ProductQueryBuilder::SOURCES. */
+export const PRODUCT_SOURCES = [
+	'latest',
+	'featured',
+	'on_sale',
+	'category',
+	'tag',
+	'picked',
+];
+
+/** Orders, as ProductQueryBuilder::ORDERBY. */
+export const PRODUCT_ORDER_BY = [ 'date', 'title', 'rand' ];
+
+/** Most products one block shows, as ProductQueryBuilder::MAX_PRODUCTS. */
+export const MAX_PRODUCTS = 30;
+
+/** Largest offset, as ProductQueryBuilder::MAX_OFFSET. */
+const MAX_OFFSET = 100;
+
+/** Store API route of the product list. */
+export const STORE_PRODUCTS_PATH = '/wc/store/v1/products';
+
+/** A decimal number, as PHP's is_numeric() reads a string. */
+const NUMERIC = /^\s*[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?\s*$/;
+
+/**
+ * Lower-case a value and keep `a-z`, `0-9`, `_` and `-`, as WordPress's
+ * sanitize_key() does.
+ *
+ * @param {*} value Raw value.
+ * @return {string} Key.
+ */
+const sanitizeKey = ( value ) =>
+	String( value ?? '' )
+		.toLowerCase()
+		.replace( /[^a-z0-9_\-]/g, '' );
+
+/**
+ * Whether a value is set and not empty, as PHP's `! empty()` reads it: the
+ * string "0" counts as empty.
+ *
+ * @param {*} value Raw value.
+ * @return {boolean} True when the value is not empty.
+ */
+const notEmpty = ( value ) => Boolean( value ) && value !== '0';
+
+/**
+ * Read a whole number that may be stored per device; the desktop value
+ * applies, as ProductQueryBuilder::read_desktop_int().
+ *
+ * @param {Object} attributes Block attributes.
+ * @param {string} key        Attribute name.
+ * @param {number} fallback   Value when the attribute is missing or not a number.
+ * @return {number} Whole number.
+ */
+const readDesktopInt = ( attributes, key, fallback ) => {
+	let value = attributes[ key ];
+	if ( value === undefined || value === null ) {
+		return fallback;
+	}
+	if ( typeof value === 'object' && ! Array.isArray( value ) ) {
+		value = value.Desktop ?? fallback;
+	}
+	const numeric =
+		( typeof value === 'number' && Number.isFinite( value ) ) ||
+		( typeof value === 'string' && NUMERIC.test( value ) );
+	return numeric ? Math.trunc( Number( value ) ) : fallback;
+};
+
+/**
+ * Read positive term IDs, as ProductQueryBuilder::read_term_ids().
+ *
+ * @param {*} raw Attribute value.
+ * @return {number[]} Term IDs without duplicates.
+ */
+const readTermIds = ( raw ) => {
+	if ( ! Array.isArray( raw ) ) {
+		return [];
+	}
+	const ids = raw
+		.map( ( value ) => parseInt( value, 10 ) )
+		.filter( ( id ) => id > 0 );
+	return [ ...new Set( ids ) ];
+};
+
+/**
+ * Parse the query attributes; a missing attribute means its default.
+ * Mirrors ProductQueryBuilder::parse_query_options().
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {Object} Sanitized query options.
+ */
+export const parseProductQueryOptions = ( attributes = {} ) => {
+	const source = sanitizeKey( attributes.productSource ?? 'latest' );
+	const orderBy = sanitizeKey( attributes.orderBy ?? 'date' );
+	const order = sanitizeKey( attributes.order ?? 'desc' );
+
+	return {
+		source: PRODUCT_SOURCES.includes( source ) ? source : 'latest',
+		count: Math.max(
+			1,
+			Math.min(
+				MAX_PRODUCTS,
+				readDesktopInt( attributes, 'productsPerPage', 6 )
+			)
+		),
+		offset: Math.max(
+			0,
+			Math.min( MAX_OFFSET, readDesktopInt( attributes, 'offset', 0 ) )
+		),
+		orderBy: PRODUCT_ORDER_BY.includes( orderBy ) ? orderBy : 'date',
+		order: [ 'asc', 'desc' ].includes( order ) ? order : 'desc',
+		categories: readTermIds( attributes.productCategories ),
+		tags: readTermIds( attributes.productTags ),
+		includeProducts: parsePostIds( attributes.includeProducts ?? '' ),
+		hideOutOfStock: notEmpty( attributes.hideOutOfStock ),
+	};
+};
+
+/**
+ * Build the query arguments of `GET /wc/store/v1/products` for the block's
+ * query attributes.
+ *
+ * - Catalog-hidden and search-only products never show:
+ *   `catalog_visibility=catalog` is always sent, because the Store API
+ *   returns them otherwise.
+ * - A category, tag or picked source with nothing chosen returns `null`:
+ *   the block shows no product, never every product.
+ * - Random order has no Store API equivalent; the preview shows the newest
+ *   products, the front end picks at random when the page is rendered.
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {Object|null} Query arguments, or null when no product can match.
+ */
+export const getProductQueryArgs = ( attributes = {} ) => {
+	const options = parseProductQueryOptions( attributes );
+	const args = {
+		catalog_visibility: 'catalog',
+		per_page: options.count,
+		orderby: options.orderBy === 'rand' ? 'date' : options.orderBy,
+		order: options.order,
+	};
+
+	switch ( options.source ) {
+		case 'featured':
+			args.featured = true;
+			break;
+
+		case 'on_sale':
+			args.on_sale = true;
+			break;
+
+		case 'category':
+			if ( ! options.categories.length ) {
+				return null;
+			}
+			args.category = options.categories.join( ',' );
+			args.category_operator = 'in';
+			break;
+
+		case 'tag':
+			if ( ! options.tags.length ) {
+				return null;
+			}
+			args.tag = options.tags.join( ',' );
+			args.tag_operator = 'in';
+			break;
+
+		case 'picked':
+			if ( ! options.includeProducts.length ) {
+				return null;
+			}
+			args.include = options.includeProducts;
+			args.per_page = options.includeProducts.length;
+			args.orderby = 'include';
+			delete args.order;
+			break;
+	}
+
+	if ( options.source !== 'picked' && options.offset > 0 ) {
+		args.offset = options.offset;
+	}
+
+	if ( options.hideOutOfStock ) {
+		args.stock_status = [ 'instock', 'onbackorder' ];
+	}
+
+	return args;
+};
+
+export default getProductQueryArgs;
