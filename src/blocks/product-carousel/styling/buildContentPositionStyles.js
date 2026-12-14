@@ -157,8 +157,10 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 		   bottom edge, on a panel in the card colour so they keep the contrast
 		   they have on the card, and show on hover and keyboard focus (always
 		   on touch screens, by the stylesheet). The body's other parts follow
-		   the image as before. Full width, the buttons fill the bottom edge
-		   as one bar on their own colours. Sliding, they move up from the
+		   the image as before. Full width, each button fills the bottom edge
+		   as a bar on its own colours; what follows an added product (the
+		   View cart link and the message) takes a row of its own on the card
+		   colour, so it stays readable over the photo. Sliding, they move up from the
 		   bottom of the image and are clipped to their own box on the way, so
 		   they never cover the text under the image. */
 		[ 'Desktop', 'Tablet', 'Mobile' ].some( actionsOverOn )
@@ -176,7 +178,7 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 									'justify-content: center;',
 									fullWidth ? 'gap: 0;' : 'gap: 8px;',
 									fullWidth
-										? 'padding: 0; background: none;'
+										? `padding: 0; background: ${ panel };`
 										: [
 												'padding: 28px 12px 12px;',
 												fade( '24px' ),
@@ -202,7 +204,7 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 						? rule(
 								`${ actions } > *`,
 								actionsOver
-									? 'flex: 1 1 0; text-align: center;'
+									? 'flex: 1 1 100%; text-align: center;'
 									: 'flex: 0 1 auto; text-align: inherit;'
 						  )
 						: '',

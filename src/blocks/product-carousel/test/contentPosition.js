@@ -277,7 +277,9 @@ describe( 'Product Carousel content position', () => {
 		);
 		const ACTIONS = `${ CARD } > .gslider-product-carousel-body > .gslider-product-carousel-actions`;
 
-		expect( desktop ).toContain( 'gap: 0; padding: 0; background: none;' );
+		expect( desktop ).toContain(
+			'gap: 0; padding: 0; background: var(--wp--preset--color--base, #ffffff);'
+		);
 		expect( desktop ).toContain(
 			'transform: translateY(100%); clip-path: inset(0 0 100% 0);'
 		);
@@ -286,7 +288,7 @@ describe( 'Product Carousel content position', () => {
 			`${ CARD }:focus-within > .gslider-product-carousel-body > .gslider-product-carousel-actions { opacity: 1; transform: none; clip-path: inset(0); }`
 		);
 		expect( desktop ).toContain(
-			`${ ACTIONS } > * { flex: 1 1 0; text-align: center; }`
+			`${ ACTIONS } > * { flex: 1 1 100%; text-align: center; }`
 		);
 		// A device without buttons over the image gets them back in the card.
 		expect( mobile ).toContain( 'transform: none; clip-path: none;' );
