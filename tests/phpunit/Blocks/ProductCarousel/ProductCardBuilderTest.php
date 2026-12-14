@@ -37,6 +37,7 @@
  * 32. The quick view button is hidden until the script shows it, opens a dialog, carries the route address and its messages, and prints only when turned on, with or without the add to cart button.
  * 33. A variation's card adds it with its attributes through the cart module, and its quick view opens its product.
  * 34. An automatic image carries no `loading` attribute, so WordPress decides; a lazy card stays lazy and an eager card keeps its high priority, for the product image and a chosen placeholder.
+ * 35. A product on backorder gets WooCommerce's note when WooCommerce has one, escaped, in its own element; backorders without a notice, in-stock and sold-out products get none, and with the stock text on the note prints once.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
  */
@@ -218,6 +219,7 @@ class ProductCardBuilderTest {
 		$this->test_quick_view_button();
 		$this->test_variation_card();
 		$this->test_image_loading();
+		$this->test_backorder_note();
 		fwrite( STDOUT, "\nAll ProductCardBuilder tests passed.\n" );
 	}
 
@@ -1574,6 +1576,44 @@ class ProductCardBuilderTest {
 		$eager = $image( ProductCardBuilder::render_card( $with, array( 'lazy_load' => false, 'fetch_priority' => 'high' ) ) );
 		$this->assert_contains( 'loading="eager"', $eager, 'An above-the-fold card loads at once' );
 		$this->assert_contains( 'fetchpriority="high"', $eager, 'with a high priority' );
+	}
+
+	/**
+	 * Test 35: the backorder note.
+	 *
+	 * @return void
+	 */
+	public function test_backorder_note(): void {
+		$this->reset();
+		$notify   = gslider_wc_stub_add_product( array( 'name' => 'Rain Jacket', 'regular_price' => '90', 'stock_status' => 'onbackorder' ) );
+		$silent   = gslider_wc_stub_add_product( array( 'name' => 'Wool Scarf', 'regular_price' => '25', 'stock_status' => 'onbackorder' ) );
+		$in_stock = gslider_wc_stub_add_product( array( 'name' => 'Cap', 'regular_price' => '16', 'manage_stock' => true, 'stock_quantity' => 4 ) );
+		$sold_out = gslider_wc_stub_add_product( array( 'name' => 'Belt', 'regular_price' => '65', 'stock_status' => 'outofstock' ) );
+		// Backorders allowed without a notice: WooCommerce's availability text is empty.
+		$allow = static function ( $availability, $product ) use ( $silent ) {
+			return $product->get_id() === $silent->get_id() ? array( 'availability' => '', 'class' => 'available-on-backorder' ) : $availability;
+		};
+		add_filter( 'woocommerce_get_availability', $allow, 10, 2 );
+
+		$html = ProductCardBuilder::render_card( $notify );
+		$this->assert_contains( '<div class="gslider-product-carousel-stock"><p class="gslider-product-carousel-backorder">Available on backorder</p></div>', $html, 'A backorder product with a notice shows WooCommerce\'s note by default, in its own element' );
+		$this->assert_true( false === strpos( $html, 'class="stock' ), 'outside the stock text the per-device rule hides' );
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $silent ), 'gslider-product-carousel-stock' ), 'Backorders allowed without a notice show nothing, as in the shop' );
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $in_stock ), 'gslider-product-carousel-stock' ), 'An in-stock product shows nothing' );
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $sold_out ), 'gslider-product-carousel-backorder' ), 'A sold-out product gets no backorder note' );
+
+		$with_label = ProductCardBuilder::render_card( $notify, array( 'show_stock' => true ) );
+		$this->assert_contains( '<p class="stock available-on-backorder">Available on backorder</p>', $with_label, 'With the stock text on, WooCommerce\'s stock text says it' );
+		$this->assert_same( 1, substr_count( $with_label, 'Available on backorder' ), 'and the note prints once' );
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $silent, array( 'show_stock' => true ) ), 'gslider-product-carousel-backorder' ), 'With the stock text on, a silent backorder still gets no note' );
+
+		remove_filter( 'woocommerce_get_availability', $allow, 10 );
+		$markup = static function () {
+			return array( 'availability' => 'Ships in <strong>2 weeks</strong> & more', 'class' => 'available-on-backorder' );
+		};
+		add_filter( 'woocommerce_get_availability', $markup );
+		$this->assert_contains( '<p class="gslider-product-carousel-backorder">Ships in 2 weeks &amp; more</p>', ProductCardBuilder::render_card( $notify ), 'A filtered note prints as plain, escaped text' );
+		remove_filter( 'woocommerce_get_availability', $markup );
 	}
 }
 

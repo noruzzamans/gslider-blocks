@@ -1161,6 +1161,12 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          * have a quantity; its text alternative says how many were sold and
          * how many are left.
          *
+         * Without the stock text, a product on backorder still gets
+         * WooCommerce's note when WooCommerce has one ("Allow, but notify
+         * customer", or "On backorder" set by hand), in an element of its own
+         * so the per-device stock text rule does not hide it. Backorders
+         * allowed without a notice print nothing, as in the shop.
+         *
          * @since 1.2.4
          *
          * @param \WC_Product $product Product.
@@ -1172,6 +1178,12 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
 
             if ( ! empty( $context['show_stock'] ) && function_exists( 'wc_get_stock_html' ) ) {
                 $html .= (string) wc_get_stock_html( $product );
+            } elseif ( $product->is_on_backorder( 1 ) ) {
+                $availability = $product->get_availability();
+                $note         = trim( wp_strip_all_tags( (string) ( $availability['availability'] ?? '' ) ) );
+                if ( '' !== $note ) {
+                    $html .= '<p class="gslider-product-carousel-backorder">' . esc_html( $note ) . '</p>';
+                }
             }
 
             $quantity = $product->managing_stock() ? (int) $product->get_stock_quantity() : 0;

@@ -549,6 +549,10 @@ const ProductRating = ( {
  * WooCommerce's default stock format are the products that track stock;
  * the page shows the real bar.
  *
+ * Without the stock text, a product on backorder still shows WooCommerce's
+ * note when WooCommerce has one (its `stock_availability` text is empty for
+ * backorders allowed without a notice), as the PHP card does.
+ *
  * @param {Object}  props           Component props.
  * @param {Object}  props.product   Store API product.
  * @param {boolean} props.showLabel Whether the stock text shows.
@@ -558,14 +562,25 @@ const ProductRating = ( {
 const ProductStock = ( { product, showLabel, showBar } ) => {
 	const availability = product.stock_availability || {};
 	const label = showLabel && availability.text ? availability.text : '';
+	const backorder =
+		! showLabel && product.is_on_backorder && availability.text
+			? availability.text
+			: '';
 	const bar =
 		showBar && availability.class === 'in-stock' && !! availability.text;
-	if ( ! label && ! bar ) {
+	if ( ! label && ! backorder && ! bar ) {
 		return null;
 	}
 
 	return (
 		<div className="gslider-product-carousel-stock">
+			{ backorder && (
+				<p className="gslider-product-carousel-backorder">
+					{ decodeEntities(
+						backorder.replace( /<[^>]*>/g, '' )
+					).trim() }
+				</p>
+			) }
 			{ label && (
 				<p className={ `stock ${ availability.class || '' }`.trim() }>
 					{ decodeEntities( label ) }

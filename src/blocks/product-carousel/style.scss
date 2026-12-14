@@ -196,6 +196,12 @@ $pagination: ".swiper-pagination-product-carousel";
 		.stock {
 			margin: 0 0 4px;
 		}
+
+		// WooCommerce's backorder note, printed without the stock text.
+		.gslider-product-carousel-backorder {
+			margin: 0 0 4px;
+			font-size: 0.875em;
+		}
 	}
 
 	.gslider-product-carousel-stock-bar {
