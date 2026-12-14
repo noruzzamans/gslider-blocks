@@ -22,6 +22,16 @@ $wrapper: ".gslider-post-carousel-wrapper";
 @include play-pause.styles($wrapper);
 @include rows.styles($wrapper);
 
+/*
+ * Swiper lets the 3D effects overflow their container, so a turning cube
+ * face or a stacked card would widen the page, most on a full-width block
+ * on a phone. Clip sideways only: the shadow and the pagination below stay
+ * visible.
+ */
+#{$wrapper}:has(> :is(.swiper-cube, .swiper-flip, .swiper-cards)) {
+	overflow-x: clip;
+}
+
 #{$wrapper}.has-thumb-strip {
 
 	@include strip.thumb-strip;
