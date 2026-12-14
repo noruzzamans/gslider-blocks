@@ -1,4 +1,4 @@
-/* eslint-disable no-unused-vars, jsdoc/require-param, jsdoc/check-tag-names */
+/* eslint-disable no-unused-vars, jsdoc/require-param */
 /**
  * Base Slider Block - Style Generation
  * Returns Dynamic Generated CSS
@@ -7,7 +7,7 @@
 /**
  * Generate block styles from attributes
  * @param {Object} attributes - Block attributes
- * @returns {string} CSS string
+ * @return {string} CSS string
  */
 const generateBaseSliderStyle = ( attributes ) => {
 	const {
