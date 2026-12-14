@@ -38,6 +38,9 @@ const ORDER_ITEMS = [
 	{ key: 'button', label: __( 'Button', 'gslider-blocks' ), icon: 'cart' },
 ];
 
+/** Toggles that still apply when the theme's own card prints each product. */
+const CAROUSEL_TOGGLES = [ 'showNavigation', 'showPagination' ];
+
 const TOGGLE_ITEMS = [
 	{ key: 'showNavigation', label: __( 'Show Navigation', 'gslider-blocks' ) },
 	{ key: 'showPagination', label: __( 'Show Pagination', 'gslider-blocks' ) },
@@ -117,6 +120,7 @@ const TOGGLE_ITEMS = [
  * @param {Object}   props.attributes    Current block attributes.
  * @param {Function} props.setAttributes Block attribute setter callback.
  * @param {string}   props.deviceType    Active responsive viewport.
+ * @param {boolean}  props.themeCard     Whether the theme's card prints each product.
  * @param {boolean}  props.isOpen        Whether panel is expanded.
  * @param {Function} props.onToggle      Panel toggle callback.
  * @return {Element} Show/Hide panel element.
@@ -125,6 +129,7 @@ const ShowHidePanel = ( {
 	attributes,
 	setAttributes,
 	deviceType,
+	themeCard = false,
 	isOpen,
 	onToggle,
 } ) => (
@@ -133,7 +138,12 @@ const ShowHidePanel = ( {
 		opened={ isOpen }
 		onToggle={ onToggle }
 	>
-		{ TOGGLE_ITEMS.map( ( { key, label } ) => (
+		{ ( themeCard
+			? TOGGLE_ITEMS.filter( ( { key } ) =>
+					CAROUSEL_TOGGLES.includes( key )
+			  )
+			: TOGGLE_ITEMS
+		).map( ( { key, label } ) => (
 			<ResponsiveToggleControl
 				key={ key }
 				label={ label }
@@ -155,18 +165,29 @@ const ShowHidePanel = ( {
 			</p>
 		) }
 
-		<ContentOrderControl
-			label={ __( 'Card Elements Order', 'gslider-blocks' ) }
-			items={ ORDER_ITEMS }
-			order={ normalizeElementOrder( attributes.cardElementOrder ) }
-			onChange={ ( order ) =>
-				setAttributes( { cardElementOrder: order } )
-			}
-			help={ __(
-				'Drag the parts to change their order in the card, under or beside the image.',
-				'gslider-blocks'
-			) }
-		/>
+		{ themeCard && (
+			<p className="components-base-control__help">
+				{ __(
+					'The theme’s card decides which parts it shows and in what order (Card Source).',
+					'gslider-blocks'
+				) }
+			</p>
+		) }
+
+		{ ! themeCard && (
+			<ContentOrderControl
+				label={ __( 'Card Elements Order', 'gslider-blocks' ) }
+				items={ ORDER_ITEMS }
+				order={ normalizeElementOrder( attributes.cardElementOrder ) }
+				onChange={ ( order ) =>
+					setAttributes( { cardElementOrder: order } )
+				}
+				help={ __(
+					'Drag the parts to change their order in the card, under or beside the image.',
+					'gslider-blocks'
+				) }
+			/>
+		) }
 	</PanelBody>
 );
 

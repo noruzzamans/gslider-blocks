@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-14T12:07:25+00:00\n"
+"POT-Creation-Date: 2026-12-14T12:40:54+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -1386,7 +1386,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector.js:722
 #: src/blocks/logo-carousel/inspector.js:731
 #: src/blocks/post-carousel/inspector/general/ShowHidePanel.js:42
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:132
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:137
 #: src/blocks/testimonial/inspector.js:1089
 msgid "Show / Hide Elements"
 msgstr ""
@@ -1400,7 +1400,7 @@ msgid "Show Title"
 msgstr ""
 
 #: src/blocks/base/inspector.js:997
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:54
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:57
 msgid "Show Description"
 msgstr ""
 
@@ -1413,7 +1413,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector.js:738
 #: src/blocks/logo-carousel/inspector.js:747
 #: src/blocks/post-carousel/inspector/general/ShowHidePanel.js:7
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:42
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:45
 #: src/blocks/testimonial/inspector.js:1152
 msgid "Show Navigation"
 msgstr ""
@@ -1423,7 +1423,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector.js:747
 #: src/blocks/logo-carousel/inspector.js:756
 #: src/blocks/post-carousel/inspector/general/ShowHidePanel.js:8
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:43
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:46
 #: src/blocks/testimonial/inspector.js:1161
 msgid "Show Pagination"
 msgstr ""
@@ -4606,7 +4606,7 @@ msgstr ""
 msgid "Product Carousel needs WooCommerce %1$s or newer. This site runs WooCommerce %2$s. Update WooCommerce to use it. Until then, nothing shows on the page."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector.js:115
+#: src/blocks/product-carousel/inspector.js:110
 msgid "Show Part of the Next Product"
 msgstr ""
 
@@ -4729,6 +4729,9 @@ msgid "Theme Card"
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/CardSourcePanel.js:25
+msgid "Card Source"
+msgstr ""
+
 #: src/blocks/product-carousel/inspector/CardSourcePanel.js:30
 msgid "Card"
 msgstr ""
@@ -5929,104 +5932,108 @@ msgstr ""
 msgid "Button"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:44
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:47
 msgid "Show Image"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:45
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:48
 msgid "Show Sale Badge"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:48
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:51
 msgid "Show Categories"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:50
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:53
 msgid "Show Tags"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:51
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:54
 msgid "Show Name"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:56
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:59
 #: src/blocks/testimonial/inspector.js:1138
 msgid "Show Rating"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:57
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:60
 msgid "Show Price"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:58
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:61
 msgid "Show SKU"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:59
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:62
 msgid "Show Brand"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:62
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:65
 msgid "Show Weight"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:66
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:69
 msgid "Show Dimensions"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:70
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:73
 msgid "Show Custom Field"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:74
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:77
 msgid "Show Stock Status"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:76
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:79
 msgid "Show Stock Bar"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:79
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:82
 msgid "Show Out of Stock Badge"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:83
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:86
 msgid "Show Variation Choice"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:87
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:90
 msgid "Show Sale Countdown"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:91
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:94
 msgid "Show Buy Now Button"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:95
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:98
 msgid "Show Quick View Button"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:99
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:102
 msgid "Show Quantity"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:103
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:106
 msgid "Show Share Button"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:107
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:110
 msgid "Show Add to Cart Button"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:151
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:161
 msgid "With the navigation and the pagination both off on this device, the page keeps the pagination here, so visitors can move without dragging."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:159
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:170
+msgid "The theme’s card decides which parts it shows and in what order (Card Source)."
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:179
 msgid "Card Elements Order"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ShowHidePanel.js:165
+#: src/blocks/product-carousel/inspector/ShowHidePanel.js:185
 msgid "Drag the parts to change their order in the card, under or beside the image."
 msgstr ""
 
@@ -7101,11 +7108,11 @@ msgstr ""
 msgid "Reset to default preset"
 msgstr ""
 
-#: src/components/preset-selector/index.js:294
+#: src/components/preset-selector/index.js:291
 msgid "Pro"
 msgstr ""
 
-#: src/components/preset-selector/index.js:304
+#: src/components/preset-selector/index.js:301
 #: src/components/responsive-background-image-control/index.js:220
 #: src/components/responsive-background-image-control/index.js:259
 #: src/components/responsive-background-image-control/index.js:310
@@ -7117,7 +7124,7 @@ msgstr ""
 msgid "Default"
 msgstr ""
 
-#: src/components/preset-selector/index.js:346
+#: src/components/preset-selector/index.js:343
 msgid "(default)"
 msgstr ""
 

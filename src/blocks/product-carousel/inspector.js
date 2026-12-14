@@ -75,12 +75,6 @@ const Inspector = ( { attributes, setAttributes } ) => {
 		<InspectorControl
 			generalControls={
 				<>
-					<CardSourcePanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						isOpen={ openPanel === 'card-source' }
-						onToggle={ () => togglePanel( 'card-source' ) }
-					/>
 					{ ! themeCard && (
 						<PresetPanel
 							attributes={ attributes }
@@ -100,6 +94,7 @@ const Inspector = ( { attributes, setAttributes } ) => {
 						attributes={ attributes }
 						setAttributes={ setAttributes }
 						deviceType={ deviceType }
+						themeCard={ themeCard }
 						isOpen={ openPanel === 'show-hide' }
 						onToggle={ () => togglePanel( 'show-hide' ) }
 					/>
@@ -203,6 +198,13 @@ const Inspector = ( { attributes, setAttributes } ) => {
 							/>
 						</>
 					) }
+					{ /* Few stores change the card, so it sits below the card's own panels. */ }
+					<CardSourcePanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						isOpen={ openPanel === 'card-source' }
+						onToggle={ () => togglePanel( 'card-source' ) }
+					/>
 					<EmptyResultPanel
 						attributes={ attributes }
 						setAttributes={ setAttributes }

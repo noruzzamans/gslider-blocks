@@ -22,7 +22,7 @@ const SOURCES = [
  */
 const CardSourcePanel = ( { attributes, setAttributes, isOpen, onToggle } ) => (
 	<PanelBody
-		title={ __( 'Card', 'gslider-blocks' ) }
+		title={ __( 'Card Source', 'gslider-blocks' ) }
 		opened={ isOpen }
 		onToggle={ onToggle }
 	>
