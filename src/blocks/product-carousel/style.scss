@@ -603,9 +603,28 @@ $pagination: ".swiper-pagination-product-carousel";
 		}
 	}
 
+	/*
+	 * The View cart link cart.js adds after a product is added: the card's
+	 * small text, not the theme's body link, still underlined so it reads as
+	 * a link. Inline, it sits on the button's text line (baseline to
+	 * baseline) without making the row taller; WooCommerce makes it an
+	 * inline block with top padding, which pushed it down and grew the card.
+	 */
 	.gslider-product-carousel-actions .added_to_cart {
-		display: inline-block;
+		display: inline;
 		margin-inline-start: 8px;
+		padding-top: 0;
+		color: inherit;
+		font-size: 0.875rem;
+		line-height: 1.4;
+		text-decoration: underline;
+		white-space: nowrap;
+
+		&:focus-visible {
+			outline: 2px solid #1e1e1e;
+			outline-offset: 2px;
+			box-shadow: 0 0 0 2px #fff;
+		}
 	}
 
 	/* Quick view button: a quiet outline button beside the add to cart button. */
