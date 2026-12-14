@@ -735,12 +735,24 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
          * part of the next product shows. By default it is on for phones
          * only; a block without the attribute takes that default.
          *
+         * The speed is a shared carousel attribute (800ms by default). The
+         * Product Carousel declares its own default, 500ms, so a block
+         * without it gets that here.
+         *
          * @since 1.2.4
          *
          * @param array $attributes Block attributes.
          * @return array Attributes for SwiperSettingsBuilder.
          */
         public static function swiper_attributes( array $attributes ): array {
+            if ( ! isset( $attributes['speed'] ) || ! is_array( $attributes['speed'] ) ) {
+                $attributes['speed'] = array(
+                    'Desktop' => 500,
+                    'Tablet'  => 500,
+                    'Mobile'  => 500,
+                );
+            }
+
             $peek = isset( $attributes['peekNextProduct'] ) && is_array( $attributes['peekNextProduct'] ) ? $attributes['peekNextProduct'] : array( 'Mobile' => true );
             if ( empty( array_filter( $peek ) ) ) {
                 return $attributes;

@@ -22,6 +22,7 @@
  *     priority; optional feature scripts load only for the features that are on.
  * 15. Related products relate to the product of the block's `postId` context.
  * 16. Cross-sells on the cart page come from the cart and keep the page out of page caches.
+ * 17. The slides move in 500ms unless the block sets its own speed; one card per arrow press.
  *
  * Case 1 needs a site without WooCommerce, so this file runs itself again in
  * a child process without the WooCommerce stubs for that case.
@@ -351,6 +352,7 @@ class ProductCarouselRendererTest {
 		$this->test_image_loading_and_feature_scripts();
 		$this->test_related_products_follow_the_page();
 		$this->test_cart_cross_sells_skip_page_cache();
+		$this->test_speed_default();
 		fwrite( STDOUT, "\nAll ProductCarouselRenderer tests passed.\n" );
 	}
 
@@ -529,13 +531,18 @@ class ProductCarouselRendererTest {
 		$this->assert_same( 1.25, $settings['breakpoints']['0']['slidesPerView'] ?? null, 'A missing column count uses its default before the peek is added' );
 		$off = array(
 			'blockId'         => 'x',
+			'speed'           => array(
+				'Desktop' => 800,
+				'Tablet'  => 800,
+				'Mobile'  => 800,
+			),
 			'peekNextProduct' => array(
 				'Desktop' => false,
 				'Tablet'  => false,
 				'Mobile'  => false,
 			),
 		);
-		$this->assert_same( $off, ProductCarouselRenderer::swiper_attributes( $off ), 'With peek off on every device the attributes are left as they are' );
+		$this->assert_same( $off, ProductCarouselRenderer::swiper_attributes( $off ), 'With peek off on every device and the speed set, the attributes are left as they are' );
 
 		$settings = $this->settings_of( ProductCarouselRenderer::render( array() ) );
 		$this->assert_same( 1.25, $settings['breakpoints']['0']['slidesPerView'] ?? null, 'A block without the attribute shows a quarter of the next product on phones' );
@@ -1094,6 +1101,37 @@ class ProductCarouselRendererTest {
 		$this->assert_contains( 'Cap', $html, 'The cart page shows the cross-sells of the cart' );
 		$this->assert_same( false, strpos( $html, 'Bag' ), 'and only those' );
 		$this->assert_same( 1, $GLOBALS['gslider_wc_stub_nocache'], 'A list read from the cart keeps the page out of page caches' );
+	}
+
+	/**
+	 * Case 17: the slides move in 500ms by default, one card per press.
+	 *
+	 * @return void
+	 */
+	public function test_speed_default(): void {
+		$this->add_products( 12 );
+		$page = function ( array $settings ): array {
+			$out = array();
+			foreach ( array( '1025', '768', '0' ) as $breakpoint ) {
+				$out[] = array(
+					$settings['breakpoints'][ $breakpoint ]['speed'] ?? null,
+					$settings['breakpoints'][ $breakpoint ]['slidesPerGroup'] ?? null,
+				);
+			}
+			return $out;
+		};
+
+		$this->assert_same(
+			array( array( 500, null ), array( 500, null ), array( 500, null ) ),
+			$page( $this->settings_of( ProductCarouselRenderer::render( array() ) ) ),
+			'A block without the speed moves in 500ms, one card per press, on every device'
+		);
+		$this->assert_same(
+			array( array( 300, null ), array( 900, null ), array( 1200, null ) ),
+			$page( $this->settings_of( ProductCarouselRenderer::render( array( 'speed' => array( 'Desktop' => 300, 'Tablet' => 900, 'Mobile' => 1200 ) ) ) ) ),
+			'An explicit speed is kept'
+		);
+		$this->assert_same( array( 500, 500, 500 ), array_values( ProductCarouselRenderer::swiper_attributes( array( 'speed' => 'x' ) )['speed'] ), 'A malformed speed falls back to the default' );
 	}
 }
 
