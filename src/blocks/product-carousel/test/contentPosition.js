@@ -53,7 +53,7 @@ describe( 'Product Carousel content position', () => {
 		expect( css ).toContain( 'column-gap: 16px;' );
 	} );
 
-	it( 'stacks the content over the image on a panel in the card colour', () => {
+	it( 'floats the content over the image on a caption in the card colour', () => {
 		const css = buildContentPositionStyles(
 			{
 				...at( 'over' ),
@@ -72,8 +72,13 @@ describe( 'Product Carousel content position', () => {
 			`${ CARD } > .gslider-product-carousel-body { display: flex; grid-area: 1 / 1; align-self: end;`
 		);
 		expect( css ).toContain(
-			'color-mix(in srgb, #111c2d 92%, transparent) 40px'
+			'margin: 44px 10px 10px; padding: 12px 14px; border-radius: 12px;'
 		);
+		expect( css ).toContain(
+			'background: #111c2d; background: color-mix(in srgb, #111c2d 88%, transparent);'
+		);
+		expect( css ).toContain( 'backdrop-filter: blur(12px) saturate(1.4);' );
+		expect( css ).toContain( '--gslider-pc-body-start: 0;' );
 	} );
 
 	it( 'resets every rule on a device that keeps the content below', () => {
@@ -87,7 +92,7 @@ describe( 'Product Carousel content position', () => {
 			`${ CARD } { display: flex; grid-template: none; flex-direction: column; column-gap: normal; overflow: visible; }`
 		);
 		expect( css ).toContain(
-			'grid-area: auto; align-self: auto; position: static; z-index: auto; padding: 0; background: none;'
+			'grid-area: auto; align-self: auto; position: static; z-index: auto; margin: 0; padding: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; --gslider-pc-body-start: initial;'
 		);
 	} );
 

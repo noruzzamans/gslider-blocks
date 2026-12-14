@@ -34,7 +34,7 @@ Every feature is free. They are listed by area.
   - badges: sale (text or discount percentage, colours, shape and position), out of stock, New, Featured, Best seller and Top rated;
   - a sale countdown;
   - buying: Add to cart, Buy now, a quantity field, variation swatches or a select, variations as their own cards, quick view, and a share button;
-  - layout: drag to reorder the card parts, content position (below, above, left, right or over the image), buttons over the image (fading in or sliding up, as buttons or one full-width bar), full-width buttons per device (on phones by default: each button takes a line across the card), the rating in place of the price on hover, the whole card as a link, hover effects, or the theme's own product card.
+  - layout: drag to reorder the card parts, content position (below, above, left, right or over the image, where the content sits on a floating caption in the card's colour that lets the image show around it), buttons over the image (fading in or sliding up, as buttons or one full-width bar), full-width buttons per device (on phones by default: each button takes a line across the card), the rating in place of the price on hover, the whole card as a link, hover effects, or the theme's own product card.
 - **The carousel:**
   - the shared carousel modes, including marquee;
   - centered slides, free scroll, slides per step, multiple rows and adaptive height;
@@ -388,7 +388,7 @@ The block and its ten presets are in the audit tools: `scripts/audit/preview.js 
 - **Scan, at 1440, 820 and 390px:** every preset, wide and content column, shows no flag: no page overflow, no overlapping parts, no content outside its card, and no text below 4.5:1 against a flat background. The scan counts columns per carousel row, so for the Responsive Grid preset, which is a grid on desktop, its column number is not meaningful.
 - **By eye:**
   - the long title "Rock & Roll Polo — “Special” Edition bold" fits the Overlay card at 390px;
-  - the Overlay text on its dark gradient is readable;
+  - the Overlay text on its floating caption is readable;
   - the turned side cards of Center Spotlight pass under the arrows, as coverflow does in Post Carousel.
 - **Keyboard (Classic Card, 1440px):** Tab reaches the links and button of the cards in view, then the arrows and the pagination; cards out of view are skipped. Every control shows a focus ring: links dotted 2px, buttons solid 2px, arrows solid 3px, bullets solid 2px #007cba.
 

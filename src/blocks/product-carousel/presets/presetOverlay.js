@@ -8,15 +8,16 @@ import {
 
 /**
  * Overlay: the image fills the card and the name and the price sit over its
- * bottom on a dark panel that fades in from the image.
+ * bottom on a floating caption, a small rounded white panel with a margin on
+ * every side, so the product shows around it.
  *
  * It starts from the Classic Card values, so it sets every key of the shared
- * preset key set. The content position is "over", and the panel takes the
- * card's background colour, #111c2d: 92% opaque behind the text, so white
- * text is at least 12:1 on any photo and the crossed-out price #cbd5e1 at
- * least 8:1. Colours for the parts a shop may turn on (button, stars, stock,
- * description, labels, "Read more" and details) are set for the dark panel
- * too.
+ * preset key set and keeps the Classic Card colours for the text and for the
+ * parts a shop may turn on (button, stars, stock, description). The content
+ * position is "over", and the caption takes the card's background colour,
+ * white: 88% opaque with a blur behind it, so the name #111c2d is at least
+ * 11:1 and the crossed-out price #50575e at least 5:1 on any photo. The
+ * sale badge is a small pill, and the image zooms in on hover.
  */
 export const overlayStyles = {
 	...classicCardStyles,
@@ -25,8 +26,8 @@ export const overlayStyles = {
 
 	showAddToCart: allDevices( false ),
 	showProductRating: allDevices( false ),
+	imageHoverEffect: 'zoom-in',
 
-	productCardNormalClassicColor: '#111c2d',
 	productCardPaddingDesktop: box( '0' ),
 	productCardPaddingTablet: emptyBox,
 	productCardPaddingMobile: emptyBox,
@@ -34,32 +35,20 @@ export const overlayStyles = {
 	productCardBorderColor: '',
 	productCardBorderHoverColor: '',
 	productCardBorderDesktop: emptyBox,
-	productCardBoxShadowHoverCssValue: '0 8px 24px rgba(15, 23, 42, 0.18)',
+	productCardBorderRadiusDesktop: box( '16' ),
+	productCardBoxShadowHoverCssValue: '0 12px 28px rgba(15, 23, 42, 0.14)',
 
-	productNameColor: '#ffffff',
-	productNameColorHover: '#e2e8f0',
-	productPriceColor: '#ffffff',
-	productRegularPriceColor: '#cbd5e1',
+	productNameFontSize: allDevices( '15' ),
 
-	productButtonColor: '#111c2d',
-	productButtonColorHover: '#111c2d',
-	productButtonBackgroundColor: '#ffffff',
-	productButtonBackgroundColorHover: '#e2e8f0',
-	ratingStarColor: '#fbbf24',
-	productStockColor: '#e2e8f0',
-	productDescriptionColor: '#cbd5e1',
-	termLabelColor: '#cbd5e1',
-	termLabelColorHover: '#ffffff',
-	readMoreColor: '#ffffff',
-	readMoreColorHover: '#e2e8f0',
-	productMetaColor: '#ffffff',
-	productMetaLabelColor: '#cbd5e1',
-	saleCountdownColor: '#fecaca',
-	saleCountdownBoxColor: '#1f2d44',
+	saleBadgePosition: 'top-left',
+	saleBadgeShape: 'pill',
+	saleBadgeFontSize: allDevices( '12' ),
+	saleBadgeFontWeight: '600',
 };
 
 /**
- * Picker thumbnail: three photo cards with a dark panel at the bottom.
+ * Picker thumbnail: three photo cards, each with a small white caption
+ * floating at the bottom.
  *
  * @return {Element} SVG.
  */
@@ -71,18 +60,6 @@ const OverlayPreview = () => (
 		fill="none"
 		aria-hidden="true"
 	>
-		<defs>
-			<linearGradient
-				id="gslider-pc-overlay-fade"
-				x1="0"
-				y1="0"
-				x2="0"
-				y2="1"
-			>
-				<stop offset="0" stopColor="#111c2d" stopOpacity="0" />
-				<stop offset="0.35" stopColor="#111c2d" stopOpacity="0.92" />
-			</linearGradient>
-		</defs>
 		{ [ 6, 44, 82 ].map( ( x ) => (
 			<g key={ x }>
 				<rect
@@ -90,29 +67,33 @@ const OverlayPreview = () => (
 					y="10"
 					width="32"
 					height="70"
-					rx="4"
+					rx="5"
 					fill="#cbd5e1"
 				/>
-				<circle cx={ x + 16 } cy="30" r="9" fill="#e2e8f0" />
-				<path
-					d={ `M${ x } 50 h32 v26 a4 4 0 0 1 -4 4 h-24 a4 4 0 0 1 -4 -4 z` }
-					fill="url(#gslider-pc-overlay-fade)"
-				/>
+				<circle cx={ x + 16 } cy="32" r="9" fill="#e2e8f0" />
 				<rect
-					x={ x + 4 }
-					y="64"
-					width="20"
-					height="3"
-					rx="1.5"
+					x={ x + 3 }
+					y="58"
+					width="26"
+					height="19"
+					rx="3"
 					fill="#ffffff"
 				/>
 				<rect
-					x={ x + 4 }
-					y="71"
-					width="12"
+					x={ x + 6 }
+					y="63"
+					width="18"
 					height="3"
 					rx="1.5"
-					fill="#cbd5e1"
+					fill="#111c2d"
+				/>
+				<rect
+					x={ x + 6 }
+					y="70"
+					width="11"
+					height="3"
+					rx="1.5"
+					fill="#64748b"
 				/>
 			</g>
 		) ) }
@@ -123,7 +104,7 @@ const presetOverlay = {
 	value: 'overlay',
 	label: __( 'Overlay', 'gslider-blocks' ),
 	description: __(
-		'The image fills the card and the name and the price sit over its bottom on a dark panel that fades in from the image.',
+		'The image fills the card and the name and the price sit over its bottom on a small floating caption, so the product shows around it.',
 		'gslider-blocks'
 	),
 	preview: <OverlayPreview />,

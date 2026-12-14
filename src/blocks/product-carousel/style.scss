@@ -420,8 +420,9 @@ $pagination: ".swiper-pagination-product-carousel";
 		}
 	}
 
+	/* The space above the first part of the body: none on a floating caption. */
 	.gslider-product-carousel-name {
-		margin: 12px 0 4px;
+		margin: var(--gslider-pc-body-start, 12px) 0 4px;
 		overflow-wrap: anywhere;
 
 		/* The whole name stays in the page; the styles show the first lines. */
@@ -938,7 +939,7 @@ $pagination: ".swiper-pagination-product-carousel";
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0 0.75em;
-		margin: 12px 0 0;
+		margin: var(--gslider-pc-body-start, 12px) 0 0;
 		font-size: 0.8125em;
 		line-height: 1.5;
 		overflow-wrap: anywhere;

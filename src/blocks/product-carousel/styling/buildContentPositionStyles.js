@@ -62,8 +62,11 @@ export const contentPanelColor = ( attributes ) =>
  * directions, which mirror on right-to-left sites. Over the image, the
  * image and the content share one grid cell, so the card grows to the taller
  * of the two and never cuts the content; the content sits at the bottom on a
- * panel that fades in from the image. On a device that hides the image it
- * stays in the card's flow. The selectors use child combinators only: the
+ * floating caption: a rounded panel in the card's colour with a margin on
+ * every side, so the image shows around it. The panel is 88% opaque and
+ * blurs what is behind it, which keeps the text at its contrast on any
+ * photo, and the first part of the content loses the space it keeps above it
+ * under an image. On a device that hides the image it stays in the card's flow. The selectors use child combinators only: the
  * style generator drops sibling ones.
  *
  * @param {Object} attributes Block attributes.
@@ -170,12 +173,19 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 							'align-self: end;',
 							'position: relative;',
 							'z-index: 1;',
-							'padding: 40px 16px 16px;',
-							fade( '40px' ),
+							/* Room above for the badges on the image, where the
+							   content is taller than the image. */
+							'margin: 44px 10px 10px;',
+							'padding: 12px 14px;',
+							'border-radius: 12px;',
+							`background: ${ panel }; background: color-mix(in srgb, ${ panel } 88%, transparent);`,
+							'-webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);',
+							'box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);',
+							'--gslider-pc-body-start: 0;',
 					  ].join( ' ' )
 					: `display: ${
 							actionsOver ? 'contents' : 'flex'
-					  }; grid-area: auto; align-self: auto; position: static; z-index: auto; padding: 0; background: none;`
+					  }; grid-area: auto; align-self: auto; position: static; z-index: auto; margin: 0; padding: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; --gslider-pc-body-start: initial;`
 			),
 		];
 	}
