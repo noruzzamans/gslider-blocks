@@ -669,9 +669,9 @@ return [
 		'Mobile' => false,
 	],
 	'showOutOfStockBadge' => [
-		'Desktop' => false,
-		'Tablet' => false,
-		'Mobile' => false,
+		'Desktop' => true,
+		'Tablet' => true,
+		'Mobile' => true,
 	],
 	'showCategoryLabel' => [
 		'Desktop' => false,

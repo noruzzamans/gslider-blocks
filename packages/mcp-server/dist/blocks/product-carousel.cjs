@@ -2081,7 +2081,7 @@ var elementAttributes = {
   showProductRating: responsive(true),
   showStockLabel: responsive(false),
   showStockBar: responsive(false),
-  showOutOfStockBadge: responsive(false),
+  showOutOfStockBadge: responsive(true),
   showCategoryLabel: responsive(false),
   showTagLabel: responsive(false),
   showProductDescription: responsive(false),
@@ -3113,8 +3113,10 @@ var buildContentPositionStyles = (attributes2, device, wrapper) => {
        bottom edge, on a panel in the card colour so they keep the contrast
        they have on the card, and show on hover and keyboard focus (always
        on touch screens, by the stylesheet). The body's other parts follow
-       the image as before. Full width, the buttons fill the bottom edge
-       as one bar on their own colours. Sliding, they move up from the
+       the image as before. Full width, each button fills the bottom edge
+       as a bar on its own colours; what follows an added product (the
+       View cart link and the message) takes a row of its own on the card
+       colour, so it stays readable over the photo. Sliding, they move up from the
        bottom of the image and are clipped to their own box on the way, so
        they never cover the text under the image. */
     ["Desktop", "Tablet", "Mobile"].some(actionsOverOn) ? [
@@ -3129,7 +3131,7 @@ var buildContentPositionStyles = (attributes2, device, wrapper) => {
           "flex-wrap: wrap;",
           "justify-content: center;",
           fullWidth ? "gap: 0;" : "gap: 8px;",
-          fullWidth ? "padding: 0; background: none;" : [
+          fullWidth ? `padding: 0; background: ${panel};` : [
             "padding: 28px 12px 12px;",
             fade("24px")
           ].join(" "),
@@ -3145,7 +3147,7 @@ var buildContentPositionStyles = (attributes2, device, wrapper) => {
       ),
       fullWidth ? rule(
         `${actions} > *`,
-        actionsOver ? "flex: 1 1 0; text-align: center;" : "flex: 0 1 auto; text-align: inherit;"
+        actionsOver ? "flex: 1 1 100%; text-align: center;" : "flex: 0 1 auto; text-align: inherit;"
       ) : ""
     ].join(" ") : "",
     /* The play/pause button sits in the top inline-end corner: keep the
@@ -3795,7 +3797,7 @@ var classicCardStyles = {
   showProductRating: allDevices(true),
   showStockLabel: allDevices(false),
   showStockBar: allDevices(false),
-  showOutOfStockBadge: allDevices(false),
+  showOutOfStockBadge: allDevices(true),
   showProductDescription: allDevices(false),
   showSaleCountdown: allDevices(false),
   showQuickView: allDevices(false),
@@ -4009,7 +4011,7 @@ var minimalStyles = {
   showProductRating: allDevices2(false),
   showStockLabel: allDevices2(false),
   showStockBar: allDevices2(false),
-  showOutOfStockBadge: allDevices2(false),
+  showOutOfStockBadge: allDevices2(true),
   showProductDescription: allDevices2(false),
   showSaleCountdown: allDevices2(false),
   showQuickView: allDevices2(false),
@@ -4985,9 +4987,10 @@ var presetCartBar = {
   ),
   preview: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(CartBarPreview, {}),
   styles: cartBarStyles,
-  attributes: Object.entries(cartBarStyles).map(
-    ([label, value]) => ({ label, value })
-  )
+  attributes: Object.entries(cartBarStyles).map(([label, value]) => ({
+    label,
+    value
+  }))
 };
 var presetCartBar_default = presetCartBar;
 

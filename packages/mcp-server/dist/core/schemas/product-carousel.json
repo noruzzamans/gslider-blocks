@@ -1734,9 +1734,9 @@
     "showOutOfStockBadge": {
       "type": "object",
       "default": {
-        "Desktop": false,
-        "Tablet": false,
-        "Mobile": false
+        "Desktop": true,
+        "Tablet": true,
+        "Mobile": true
       }
     },
     "showCategoryLabel": {
