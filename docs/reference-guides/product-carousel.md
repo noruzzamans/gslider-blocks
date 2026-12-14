@@ -332,6 +332,16 @@ The editor shows the products from the Store API (`getProductQueryArgs.js`), in 
 - **Autoplay:** it holds while the block is selected and runs when it is not, as in the Post Carousel editor.
 - **Not in the editor:** the thumbnail strip. Until the slider loads, the cards sit in a row.
 
+### Where the preview differs from the page
+
+The page prints each card with WooCommerce's PHP functions; the editor draws it from the Store API. The result is the same card, with these known differences:
+
+- **Random order** is previewed newest first (`getProductQueryArgs.js`). The page picks at random each time it is rendered, and random order is never cached.
+- **PHP filters** that change the card, such as `woocommerce_sale_flash` for the sale badge or `woocommerce_product_get_image`, change only the page. The editor shows WooCommerce's default output.
+- **Price markup:** the Store API's `price_html` has no `<bdi>` wrapper and no `translate="no"` on the currency symbol; `get_price_html()` on the page has both. The price, the currency and the screen-reader text are the same.
+- **Card classes:** `wc_get_product_class()` on the page adds `featured`, `shipping-taxable`, `downloadable` and `virtual` where they apply. The Store API does not return these, so the editor's card lacks them (`ProductCard.js`). Theme styles that target them show only on the page.
+- **Images:** the page's `<img>` has `width` and `height`, and WooCommerce's placeholder has a `srcset`. The Store API returns neither, so the editor's images have no size attributes and the placeholder has a single file.
+
 ## Assets and weight
 
 Measured on the build of 1.2.4. Sizes are minified, then compressed with gzip level 9.
