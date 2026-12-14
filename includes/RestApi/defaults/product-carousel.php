@@ -1013,7 +1013,7 @@ return [
 	'termLabelColor' => '',
 	'termLabelColorHover' => '',
 	'productNameTag' => 'h3',
-	'productNameLimitType' => 'none',
+	'productNameLimitType' => 'lines',
 	'productNameLimit' => [
 		'Desktop' => 2,
 		'Tablet' => 2,

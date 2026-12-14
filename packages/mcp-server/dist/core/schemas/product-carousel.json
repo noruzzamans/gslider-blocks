@@ -2441,7 +2441,7 @@
     },
     "productNameLimitType": {
       "type": "string",
-      "default": "none"
+      "default": "lines"
     },
     "productNameLimit": {
       "type": "object",
