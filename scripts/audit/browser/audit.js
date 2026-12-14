@@ -59,8 +59,6 @@
 			prev: '.swiper-button-prev',
 			next: '.swiper-button-next',
 			bullet: '.swiper-pagination-bullet',
-			// The Overlay preset sets the card's text on the product photo.
-			photoSurface: '.is-preset-overlay',
 			body: '.gslider-product-carousel-body',
 		},
 	};

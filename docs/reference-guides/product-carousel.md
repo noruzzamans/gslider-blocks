@@ -43,7 +43,7 @@ Every feature is free. They are listed by area.
   - autoplay with a play/pause button and a progress line;
   - entrance and hover animations;
   - hiding the block on chosen devices.
-- **Look:** 11 presets (Classic Card, Minimal, Responsive Grid, Center Spotlight, Marquee Row, Overlay, Horizontal Split, Product Hero, Deal Countdown, Hover Actions, Cart Bar) and ready-made colour schemes.
+- **Look:** 10 presets (Classic Card, Minimal, Responsive Grid, Center Spotlight, Marquee Row, Horizontal Split, Product Hero, Deal Countdown, Hover Actions, Cart Bar) and ready-made colour schemes.
 - **Store and site:**
   - add to cart through the Store API, safe on cached pages, which refreshes the Mini-Cart and Cart blocks;
   - WooCommerce's product list and product view events;
@@ -112,7 +112,7 @@ The attributes that decide which products show and how the carousel behaves:
 | `relatedProduct`, `relatedFallback` | number, string | `0`, `none` | The product of related, upsells and cross-sells (0 is the page's product), and what shows without one. For recently viewed and in the cart, what shows with no history or an empty cart. |
 | `variationCards` | string | `off` | `variations` or `both`: variable products show one card per variation (category, tag, brand, taxonomy, picked and on-sale sources). |
 | `cardSource` | string | `gslider` | `theme` prints the theme's own shop card (`content-product.php`). |
-| `presetStyle` | string | `classic-card` | One of eleven presets: `classic-card`, `minimal`, `responsive-grid`, `center-spotlight`, `marquee-row`, `overlay`, `horizontal-split`, `product-hero`, `deal-countdown`, `hover-actions` or `cart-bar`. |
+| `presetStyle` | string | `classic-card` | One of ten presets: `classic-card`, `minimal`, `responsive-grid`, `center-spotlight`, `marquee-row`, `horizontal-split`, `product-hero`, `deal-countdown`, `hover-actions` or `cart-bar`. |
 | `carouselMode` | string | `carousel` | `carousel`, `marquee`, or `mobile-only` (a grid on desktops). |
 | `carouselLabel` | string | `''` | The region's name for screen readers; empty: named by the source. |
 | `hideOnDevice` | object | all `false` | Hides the whole block on chosen devices with CSS. |
@@ -387,8 +387,7 @@ The block and its ten presets are in the audit tools: `scripts/audit/preview.js 
 
 - **Scan, at 1440, 820 and 390px:** every preset, wide and content column, shows no flag: no page overflow, no overlapping parts, no content outside its card, and no text below 4.5:1 against a flat background. The scan counts columns per carousel row, so for the Responsive Grid preset, which is a grid on desktop, its column number is not meaningful.
 - **By eye:**
-  - the long title "Rock & Roll Polo — “Special” Edition bold" fits the Overlay card at 390px;
-  - the Overlay text on its floating caption is readable;
+  - the long title "Rock & Roll Polo — “Special” Edition bold" fits the Overlay card at 390px (the Overlay preset was removed later, in #1285);
   - the turned side cards of Center Spotlight pass under the arrows, as coverflow does in Post Carousel.
 - **Keyboard (Classic Card, 1440px):** Tab reaches the links and button of the cards in view, then the arrows and the pagination; cards out of view are skipped. Every control shows a focus ring: links dotted 2px, buttons solid 2px, arrows solid 3px, bullets solid 2px #007cba.
 

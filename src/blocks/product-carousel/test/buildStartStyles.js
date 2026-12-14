@@ -78,7 +78,6 @@ describe( 'Product Carousel start layout', () => {
 			'responsive-grid': 1.25,
 			'center-spotlight': 1,
 			'marquee-row': 2,
-			overlay: 1.25,
 			'horizontal-split': 1,
 			'product-hero': 1,
 			'deal-countdown': 1.25,

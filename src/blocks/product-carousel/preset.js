@@ -9,7 +9,6 @@ import presetCenterSpotlight, {
 	centerSpotlightStyles,
 } from './presets/presetCenterSpotlight';
 import presetMarqueeRow, { marqueeRowStyles } from './presets/presetMarqueeRow';
-import presetOverlay, { overlayStyles } from './presets/presetOverlay';
 import presetHorizontalSplit, {
 	horizontalSplitStyles,
 } from './presets/presetHorizontalSplit';
@@ -39,7 +38,6 @@ export const presetStyles = {
 	'responsive-grid': responsiveGridStyles,
 	'center-spotlight': centerSpotlightStyles,
 	'marquee-row': marqueeRowStyles,
-	overlay: overlayStyles,
 	'horizontal-split': horizontalSplitStyles,
 	'product-hero': productHeroStyles,
 	'deal-countdown': dealCountdownStyles,
@@ -57,7 +55,6 @@ export const PRODUCT_CAROUSEL_PRESETS = [
 	presetResponsiveGrid,
 	presetCenterSpotlight,
 	presetMarqueeRow,
-	presetOverlay,
 	presetHorizontalSplit,
 	presetProductHero,
 	presetDealCountdown,
