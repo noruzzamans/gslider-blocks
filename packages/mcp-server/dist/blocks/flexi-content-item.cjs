@@ -195,6 +195,18 @@ var attributes = {
       Tablet: "cover",
       Mobile: "cover"
     }
+  },
+  sliderItemOverlaySwitcher: {
+    type: "boolean",
+    default: false
+  },
+  sliderItemOverlayClassicColor: {
+    type: "string",
+    default: "rgba(0, 0, 0, 0.5)"
+  },
+  sliderItemOverlayOpacity: {
+    type: "number",
+    default: 0.5
   }
   /** End slider Item Background */
 };
@@ -235,8 +247,11 @@ var generateFlexiContentItemStyle = (attributes2) => {
     sliderItemHoverBackgroundImagePosition,
     sliderItemHoverBackgroundImageAttachment,
     sliderItemHoverBackgroundImageRepeat,
-    sliderItemHoverBackgroundImageSize
+    sliderItemHoverBackgroundImageSize,
     /** End slider Item Background */
+    sliderItemOverlaySwitcher,
+    sliderItemOverlayClassicColor,
+    sliderItemOverlayOpacity
   } = attributes2;
   const getSliderItemBackgroundNormalStyles = (device) => {
     const bgType = sliderItemNormalBackgroundType;
@@ -358,7 +373,22 @@ var generateFlexiContentItemStyle = (attributes2) => {
             }
         }
     `;
-  return `${flexiContentItemCSS}`.replace(/\s+/g, " ").trim();
+  const sliderItemOverlayCSS = sliderItemOverlaySwitcher ? `
+        .${blockId}.flexi-content-item::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-color: ${sliderItemOverlayClassicColor};
+            opacity: ${sliderItemOverlayOpacity};
+            z-index: 1;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .${blockId}.flexi-content-item > * {
+            position: relative;
+            z-index: 2;
+        }` : "";
+  return `${flexiContentItemCSS}${sliderItemOverlayCSS}`.replace(/\s+/g, " ").trim();
 };
 var styling_default = generateFlexiContentItemStyle;
 
