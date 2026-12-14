@@ -216,7 +216,7 @@ const PresetSelector = ( {
 	const defaultValue = resolveDefaultPresetValue();
 	const showReset = selectedPreset && selectedPreset !== defaultValue;
 
-	// The tooltip needs a mouse, so the chosen preset's description also shows below the grid.
+	// The tooltip names the preset; the chosen preset's description shows below the grid.
 	const selectedDescription = presets.find(
 		( p ) => p?.value === selectedPreset
 	)?.description;
@@ -283,10 +283,7 @@ const PresetSelector = ( {
 						.join( ' ' );
 
 					return (
-						<Tooltip
-							key={ preset.value }
-							text={ preset.description || preset.label }
-						>
+						<Tooltip key={ preset.value } text={ preset.label }>
 							<div className={ wrapperClass }>
 								{ /* Pro Badge — outside button, on wrapper */ }
 								{ isLocked && (
