@@ -11,6 +11,7 @@
 
 namespace GSlider\Blocks\PostCarousel;
 
+use GSlider\Carousel\AnimationContext;
 use GSlider\Utils\Helper;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -69,11 +70,9 @@ if ( ! class_exists( CardMarkupBuilder::class, false ) ) {
             if ( ! empty( $context['enable_card_clickable_link'] ) ) {
                 $article_class .= ' is-clickable';
             }
-            if ( ! empty( $context['has_entrance_animation'] ) ) {
-                $article_class .= ' animated ' . esc_attr( (string) $context['card_entrance_animation'] ) . ' gslider-has-entrance-anim';
-            }
-            if ( ! empty( $context['enable_tilt'] ) ) {
-                $article_class .= ' gslider-has-tilt';
+            // The entrance animation is only named; view.js starts it when the card enters the viewport.
+            foreach ( AnimationContext::card_classes( $context ) as $animation_class ) {
+                $article_class .= ' ' . esc_attr( $animation_class );
             }
 
             $thumbnail_html             = self::render_thumbnail( $post_id, $taxonomy_markup, $context );

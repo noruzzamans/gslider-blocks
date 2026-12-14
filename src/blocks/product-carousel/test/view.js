@@ -9,6 +9,7 @@ import {
 } from '../view';
 
 jest.mock( '@Carousel/view', () => jest.fn(), { virtual: true } );
+jest.mock( '@Carousel/entrance', () => jest.fn(), { virtual: true } );
 jest.mock(
 	'@Carousel/embedVideo',
 	() => ( { initEmbedVideos: jest.fn(), syncEmbedVideos: jest.fn() } ),
