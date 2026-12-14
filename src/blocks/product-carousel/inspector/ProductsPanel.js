@@ -22,7 +22,6 @@ import { syncAllDevices } from '@Carousel/inspector/deviceIndependent';
 import { parsePostIds } from '@Utils/getPostQueryArgs';
 import {
 	MAX_PRODUCTS,
-	PRODUCT_LIST_SOURCES,
 	STORE_PRODUCTS_PATH,
 	parseProductQueryOptions,
 	countTermFilters,
@@ -35,6 +34,8 @@ import { useProductTaxonomies } from '@Utils/hooks/useProductTaxonomies';
 import { VARIATION_CARD_SOURCES } from '../components/variationCards';
 import ContentOrderControl from '@Components/content-order-control';
 import { useSkuLookup } from '@Utils/hooks/useSkuLookup';
+import FilterGroup from './FilterGroup';
+import { countActiveSettings, readSourceKind } from './activeFilters';
 
 /** Shared fallback so the user list stays the same array until it loads. */
 const NO_USERS = [];
@@ -1033,21 +1034,50 @@ const ProductsPanel = ( {
 	);
 	const categoryOptions = useTermOptions( 'product_cat' );
 	const tagOptions = useTermOptions( 'product_tag' );
-	const isPicked = source === 'picked';
-	// Hand-picked and SKU lists show every product they find, in their order.
-	const isSetList = isPicked || source === 'sku';
-	// Best selling and top rated keep WooCommerce's order; categories and tags only narrow them.
-	const isRanked = source === 'best_selling' || source === 'top_rated';
-	// Related products, upsells and cross-sells are lists of one product.
-	const isProductList = PRODUCT_LIST_SOURCES.includes( source );
-	// Upsells, cross-sells and recently viewed products keep their own order.
-	const isSetOrder =
-		source === 'upsells' ||
-		source === 'cross_sells' ||
-		source === 'recently_viewed' ||
-		source === 'in_cart';
-	// Sources each visitor's browser fills in.
-	const isRecent = source === 'recently_viewed' || source === 'in_cart';
+	const {
+		isPicked,
+		isSetList,
+		isRanked,
+		isProductList,
+		isSetOrder,
+		isRecent,
+	} = readSourceKind( source );
+	const activeSettings = countActiveSettings( attributes );
+	// Brands and another taxonomy are the source's own pickers, or filters.
+	const brandControl = ( hasBrands || brands.length > 0 ) && (
+		<BrandPicker
+			value={ brands }
+			isSource={ source === 'brand' }
+			setAttributes={ setAttributes }
+		/>
+	);
+	const taxonomyControl = ( others.length > 0 || taxonomy ) && (
+		<>
+			<SelectControls
+				label={
+					source === 'taxonomy'
+						? __( 'Taxonomy', 'gslider-blocks' )
+						: __( 'Filter by Taxonomy', 'gslider-blocks' )
+				}
+				options={ taxonomyOptions }
+				value={ taxonomy }
+				onChange={ ( value ) =>
+					setAttributes( {
+						productTaxonomy: value,
+						// Terms belong to one taxonomy.
+						productTaxonomyTerms: [],
+					} )
+				}
+			/>
+			{ taxonomy && (
+				<TaxonomyTermPicker
+					taxonomy={ taxonomy }
+					value={ taxonomyTerms }
+					setAttributes={ setAttributes }
+				/>
+			) }
+		</>
+	);
 
 	return (
 		<PanelBody
@@ -1205,475 +1235,463 @@ const ProductsPanel = ( {
 				/>
 			) }
 
+			{ source === 'brand' && brandControl }
+			{ source === 'taxonomy' && taxonomyControl }
+
 			{ ! isSetList && (
+				<ResponsiveRangeControl
+					label={ __( 'Number of Products', 'gslider-blocks' ) }
+					rangeValue={ productsPerPage }
+					onChangeValue={ ( value ) =>
+						setAttributes( {
+							productsPerPage: syncAllDevices(
+								productsPerPage,
+								value,
+								deviceType
+							),
+						} )
+					}
+					deviceType={ deviceType }
+					min={ 1 }
+					max={ MAX_PRODUCTS }
+					step={ 1 }
+					resetFallbackValue="6"
+					isRangeUnit={ false }
+				/>
+			) }
+			{ ! isSetList && ! isRanked && ! isSetOrder && (
 				<>
+					<SelectControls
+						label={ __( 'Order By', 'gslider-blocks' ) }
+						options={ PRODUCT_ORDER_BY_OPTIONS }
+						value={ orderBy }
+						onChange={ ( value ) =>
+							setAttributes( { orderBy: value } )
+						}
+					/>
+					{ orderBy === 'meta_value_num' && (
+						<InputControls
+							label={ __( 'Custom Field Key', 'gslider-blocks' ) }
+							value={ attributes.orderMetaKey || '' }
+							onChangeValue={ ( value ) =>
+								setAttributes( {
+									orderMetaKey: value ?? '',
+								} )
+							}
+						/>
+					) }
+					{ ORDER_HELP[ orderBy ] && (
+						<p className="components-base-control__help">
+							{ ORDER_HELP[ orderBy ] }
+						</p>
+					) }
+					{ orderBy !== 'rand' &&
+						! MOST_FIRST_ORDERS.includes( orderBy ) && (
+							<SelectControls
+								label={ __( 'Sort Order', 'gslider-blocks' ) }
+								options={ PRODUCT_ORDER_OPTIONS }
+								value={ order }
+								onChange={ ( value ) =>
+									setAttributes( { order: value } )
+								}
+							/>
+						) }
+				</>
+			) }
+
+			<FilterGroup
+				title={ __( 'Filters', 'gslider-blocks' ) }
+				count={ activeSettings.filters }
+			>
+				{ source !== 'brand' && brandControl }
+				{ source !== 'taxonomy' && taxonomyControl }
+				<AttributeFilter
+					attribute={ attribute }
+					terms={ attributeTerms }
+					match={ attributeMatch }
+					setAttributes={ setAttributes }
+				/>
+				{ VARIATION_CARD_SOURCES.includes( source ) && (
+					<SelectControls
+						label={ __( 'Variable Products', 'gslider-blocks' ) }
+						options={ VARIATION_CARD_OPTIONS }
+						value={ attributes.variationCards || 'off' }
+						onChange={ ( value ) =>
+							setAttributes( { variationCards: value } )
+						}
+					/>
+				) }
+				{ VARIATION_CARD_SOURCES.includes( source ) &&
+					( attributes.variationCards || 'off' ) !== 'off' && (
+						<p className="components-base-control__help">
+							{ __(
+								'Each variation gets its own card with its image, price and add to cart button. Disabled variations and variations without a price never show; sold-out ones follow the setting below and the shop’s. The number of products counts cards.',
+								'gslider-blocks'
+							) }
+						</p>
+					) }
+				{ countTermFilters( attributes ) >= 2 && (
+					<>
+						<SelectControls
+							label={ __( 'Match', 'gslider-blocks' ) }
+							options={ FILTER_RELATION_OPTIONS }
+							value={
+								attributes.filterRelation === 'any'
+									? 'any'
+									: 'all'
+							}
+							onChange={ ( value ) =>
+								setAttributes( { filterRelation: value } )
+							}
+						/>
+						<p className="components-base-control__help">
+							{ attributes.filterRelation === 'any'
+								? __(
+										'A product shows when it matches any of the chosen categories, tags, brands or terms. Stock, visibility, featured and exclusion rules still apply to all. The editor preview shows the products that match all of them.',
+										'gslider-blocks'
+								  )
+								: __(
+										'A product shows when it matches all the chosen categories, tags, brands and terms.',
+										'gslider-blocks'
+								  ) }
+						</p>
+					</>
+				) }
+				{ ! isPicked && source !== 'featured' && (
+					<SelectControls
+						label={ __( 'Featured Products', 'gslider-blocks' ) }
+						options={ FEATURED_FILTER_OPTIONS }
+						value={ attributes.featuredFilter || 'all' }
+						onChange={ ( value ) =>
+							setAttributes( { featuredFilter: value } )
+						}
+					/>
+				) }
+				{ ! isPicked && (
+					<>
+						<SelectControls
+							label={ __( 'Free Products', 'gslider-blocks' ) }
+							options={ FREE_PRODUCT_OPTIONS }
+							value={ attributes.freeProducts || 'include' }
+							onChange={ ( value ) =>
+								setAttributes( { freeProducts: value } )
+							}
+						/>
+						{ ( attributes.freeProducts || 'include' ) !==
+							'only' && (
+							<>
+								<InputControls
+									label={ __(
+										'Lowest Price',
+										'gslider-blocks'
+									) }
+									value={ attributes.priceMin || '' }
+									onChangeValue={ ( value ) =>
+										setAttributes( { priceMin: value } )
+									}
+								/>
+								<InputControls
+									label={ __(
+										'Highest Price',
+										'gslider-blocks'
+									) }
+									value={ attributes.priceMax || '' }
+									onChangeValue={ ( value ) =>
+										setAttributes( { priceMax: value } )
+									}
+									helpText={ __(
+										'In the store currency; leave empty for no limit. A variable product shows when its price range meets these prices. Prices follow the shop’s tax display, as in WooCommerce’s price filter.',
+										'gslider-blocks'
+									) }
+								/>
+							</>
+						) }
+					</>
+				) }
+				{ ! isPicked && (
+					<>
+						<Select2Control
+							label={ __( 'Stock Status', 'gslider-blocks' ) }
+							options={ STOCK_STATUS_OPTIONS }
+							value={ attributes.stockStatuses || [] }
+							onChange={ ( value ) =>
+								setAttributes( {
+									stockStatuses: Array.isArray( value )
+										? value
+										: [],
+								} )
+							}
+							isMulti
+							isClearable
+							placeholder={ __(
+								'Every status',
+								'gslider-blocks'
+							) }
+						/>
+						<SwitcherControl
+							label={ __( 'Low Stock Only', 'gslider-blocks' ) }
+							options={ LOW_STOCK_OPTIONS }
+							value={ Boolean( attributes.lowStockOnly ) }
+							onChange={ ( value ) =>
+								setAttributes( { lowStockOnly: value } )
+							}
+							help={ __(
+								'Products whose managed stock is above zero and at or under the store’s low stock threshold (WooCommerce › Settings › Products › Inventory).',
+								'gslider-blocks'
+							) }
+						/>
+					</>
+				) }
+				{ ! isPicked && (
+					<SwitcherControl
+						label={ __(
+							'Products Without an Image',
+							'gslider-blocks'
+						) }
+						options={ OUT_OF_STOCK_OPTIONS }
+						value={ Boolean( attributes.onlyWithImage ) }
+						onChange={ ( value ) =>
+							setAttributes( { onlyWithImage: value } )
+						}
+						help={
+							attributes.onlyWithImage
+								? __(
+										'Only products with an image show, so no placeholder card appears; the carousel fills up from the others.',
+										'gslider-blocks'
+								  )
+								: __(
+										'Products without an image show WooCommerce’s placeholder.',
+										'gslider-blocks'
+								  )
+						}
+					/>
+				) }
+				{ ! isPicked && (
+					<>
+						<InputControls
+							label={ __( 'Keyword', 'gslider-blocks' ) }
+							value={ productKeyword || '' }
+							onChangeValue={ ( value ) =>
+								setAttributes( { productKeyword: value ?? '' } )
+							}
+							helpText={ __(
+								'Products whose name, description or SKU has this text. The editor preview matches names and SKUs.',
+								'gslider-blocks'
+							) }
+						/>
+						<AuthorAndFieldFilters
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+						/>
+						<ProductTypeFilters
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+						/>
+						<SelectControls
+							label={ __( 'Published', 'gslider-blocks' ) }
+							options={ PUBLISHED_OPTIONS }
+							value={ publishedRange || 'any' }
+							onChange={ ( value ) =>
+								setAttributes( { publishedRange: value } )
+							}
+						/>
+						{ publishedRange === 'dates' && (
+							<>
+								<InputControls
+									label={ __( 'From', 'gslider-blocks' ) }
+									value={ publishedAfter || '' }
+									onChangeValue={ ( value ) =>
+										setAttributes( {
+											publishedAfter: (
+												value ?? ''
+											).trim(),
+										} )
+									}
+									helpText={ dateHelp( publishedAfter ) }
+								/>
+								<InputControls
+									label={ __( 'To', 'gslider-blocks' ) }
+									value={ publishedBefore || '' }
+									onChangeValue={ ( value ) =>
+										setAttributes( {
+											publishedBefore: (
+												value ?? ''
+											).trim(),
+										} )
+									}
+									helpText={ dateHelp( publishedBefore ) }
+								/>
+								<p className="components-base-control__help">
+									{ __(
+										'Whole days in the site timezone; leave one empty for an open range.',
+										'gslider-blocks'
+									) }
+								</p>
+							</>
+						) }
+						{ publishedRange === 'last_days' && (
+							<SelectControls
+								label={ __( 'Days', 'gslider-blocks' ) }
+								options={ lastDaysOptions(
+									Number( publishedLastDays ) || 30
+								) }
+								value={ String(
+									Number( publishedLastDays ) || 30
+								) }
+								onChange={ ( value ) =>
+									setAttributes( {
+										publishedLastDays: parseInt(
+											value,
+											10
+										),
+									} )
+								}
+							/>
+						) }
+					</>
+				) }
+				{ source !== 'on_sale' && (
+					<>
+						<SelectControls
+							label={ __( 'Sale Products', 'gslider-blocks' ) }
+							options={ SALE_FILTER_OPTIONS }
+							value={ saleFilter || 'all' }
+							onChange={ ( value ) =>
+								setAttributes( { saleFilter: value } )
+							}
+						/>
+						<p className="components-base-control__help">
+							{ saleFilter === 'not_on_sale'
+								? __(
+										'Products on sale do not show, including a variable product with a variation on sale.',
+										'gslider-blocks'
+								  )
+								: __(
+										'Narrows the products of the source to those on sale, or leaves them out.',
+										'gslider-blocks'
+								  ) }
+						</p>
+					</>
+				) }
+			</FilterGroup>
+
+			<FilterGroup
+				title={ __( 'Exclude', 'gslider-blocks' ) }
+				count={ activeSettings.exclude }
+			>
+				<Select2Control
+					label={ __( 'Exclude Categories', 'gslider-blocks' ) }
+					options={ categoryOptions }
+					value={ attributes.excludeCategories || [] }
+					onChange={ ( ids ) =>
+						setAttributes( { excludeCategories: ids } )
+					}
+					isMulti
+					isClearable
+					placeholder={ __( 'None', 'gslider-blocks' ) }
+				/>
+				<Select2Control
+					label={ __( 'Exclude Tags', 'gslider-blocks' ) }
+					options={ tagOptions }
+					value={ attributes.excludeTags || [] }
+					onChange={ ( ids ) =>
+						setAttributes( { excludeTags: ids } )
+					}
+					isMulti
+					isClearable
+					placeholder={ __( 'None', 'gslider-blocks' ) }
+				/>
+				<ProductPicker
+					pickedIds={ excludedIds }
+					onChange={ ( ids ) =>
+						setAttributes( { excludeProducts: ids.join( ',' ) } )
+					}
+					label={ __( 'Exclude Products', 'gslider-blocks' ) }
+					placeholder={ __( 'None', 'gslider-blocks' ) }
+				/>
+				<p className="components-base-control__help">
+					{ __(
+						'Excluded categories, tags and products never show, whatever the source or the other filters, picked products included.',
+						'gslider-blocks'
+					) }
+				</p>
+				<SwitcherControl
+					label={ __( 'Out-of-Stock Products', 'gslider-blocks' ) }
+					options={ OUT_OF_STOCK_OPTIONS }
+					value={ Boolean( hideOutOfStock ) }
+					onChange={ ( value ) =>
+						setAttributes( { hideOutOfStock: value } )
+					}
+					help={
+						hideOutOfStock
+							? __(
+									'Sold-out products do not show in this carousel.',
+									'gslider-blocks'
+							  )
+							: __(
+									'Sold-out products show, unless the shop hides them (WooCommerce › Settings › Products › Inventory).',
+									'gslider-blocks'
+							  )
+					}
+				/>
+			</FilterGroup>
+
+			<FilterGroup
+				title={ __( 'More', 'gslider-blocks' ) }
+				count={ activeSettings.more }
+			>
+				{ ! isSetList && ! isProductList && ! isRecent && (
 					<ResponsiveRangeControl
-						label={ __( 'Number of Products', 'gslider-blocks' ) }
-						rangeValue={ productsPerPage }
+						label={ __( 'Offset', 'gslider-blocks' ) }
+						rangeValue={ offset }
 						onChangeValue={ ( value ) =>
 							setAttributes( {
-								productsPerPage: syncAllDevices(
-									productsPerPage,
+								offset: syncAllDevices(
+									offset,
 									value,
 									deviceType
 								),
 							} )
 						}
 						deviceType={ deviceType }
-						min={ 1 }
-						max={ MAX_PRODUCTS }
+						min={ 0 }
+						max={ 100 }
 						step={ 1 }
-						resetFallbackValue="6"
+						resetFallbackValue="0"
 						isRangeUnit={ false }
 					/>
-					{ ! isProductList && ! isRecent && (
-						<ResponsiveRangeControl
-							label={ __( 'Offset', 'gslider-blocks' ) }
-							rangeValue={ offset }
-							onChangeValue={ ( value ) =>
-								setAttributes( {
-									offset: syncAllDevices(
-										offset,
-										value,
-										deviceType
-									),
-								} )
-							}
-							deviceType={ deviceType }
-							min={ 0 }
-							max={ 100 }
-							step={ 1 }
-							resetFallbackValue="0"
-							isRangeUnit={ false }
-						/>
-					) }
-					{ ! isRanked && ! isSetOrder && (
-						<>
-							<SelectControls
-								label={ __( 'Order By', 'gslider-blocks' ) }
-								options={ PRODUCT_ORDER_BY_OPTIONS }
-								value={ orderBy }
-								onChange={ ( value ) =>
-									setAttributes( { orderBy: value } )
-								}
-							/>
-							{ orderBy === 'meta_value_num' && (
-								<InputControls
-									label={ __(
-										'Custom Field Key',
-										'gslider-blocks'
-									) }
-									value={ attributes.orderMetaKey || '' }
-									onChangeValue={ ( value ) =>
-										setAttributes( {
-											orderMetaKey: value ?? '',
-										} )
-									}
-								/>
-							) }
-							{ ORDER_HELP[ orderBy ] && (
-								<p className="components-base-control__help">
-									{ ORDER_HELP[ orderBy ] }
-								</p>
-							) }
-							{ orderBy !== 'rand' &&
-								! MOST_FIRST_ORDERS.includes( orderBy ) && (
-									<SelectControls
-										label={ __(
-											'Sort Order',
-											'gslider-blocks'
-										) }
-										options={ PRODUCT_ORDER_OPTIONS }
-										value={ order }
-										onChange={ ( value ) =>
-											setAttributes( { order: value } )
-										}
-									/>
-								) }
-							{ source !== 'featured' &&
-								( attributes.featuredFilter || 'all' ) ===
-									'all' && (
-									<SwitcherControl
-										label={ __(
-											'Featured Products First',
-											'gslider-blocks'
-										) }
-										options={ FEATURED_FIRST_OPTIONS }
-										value={ Boolean(
-											attributes.featuredFirst
-										) }
-										onChange={ ( value ) =>
-											setAttributes( {
-												featuredFirst: value,
-											} )
-										}
-									/>
-								) }
-						</>
-					) }
-				</>
-			) }
-
-			{ ( hasBrands || brands.length > 0 ) && (
-				<BrandPicker
-					value={ brands }
-					isSource={ source === 'brand' }
-					setAttributes={ setAttributes }
-				/>
-			) }
-
-			{ ( others.length > 0 || taxonomy ) && (
-				<>
-					<SelectControls
-						label={
-							source === 'taxonomy'
-								? __( 'Taxonomy', 'gslider-blocks' )
-								: __( 'Filter by Taxonomy', 'gslider-blocks' )
-						}
-						options={ taxonomyOptions }
-						value={ taxonomy }
-						onChange={ ( value ) =>
-							setAttributes( {
-								productTaxonomy: value,
-								// Terms belong to one taxonomy.
-								productTaxonomyTerms: [],
-							} )
-						}
-					/>
-					{ taxonomy && (
-						<TaxonomyTermPicker
-							taxonomy={ taxonomy }
-							value={ taxonomyTerms }
-							setAttributes={ setAttributes }
-						/>
-					) }
-				</>
-			) }
-
-			<AttributeFilter
-				attribute={ attribute }
-				terms={ attributeTerms }
-				match={ attributeMatch }
-				setAttributes={ setAttributes }
-			/>
-
-			{ VARIATION_CARD_SOURCES.includes( source ) && (
-				<SelectControls
-					label={ __( 'Variable Products', 'gslider-blocks' ) }
-					options={ VARIATION_CARD_OPTIONS }
-					value={ attributes.variationCards || 'off' }
-					onChange={ ( value ) =>
-						setAttributes( { variationCards: value } )
-					}
-				/>
-			) }
-			{ VARIATION_CARD_SOURCES.includes( source ) &&
-				( attributes.variationCards || 'off' ) !== 'off' && (
-					<p className="components-base-control__help">
-						{ __(
-							'Each variation gets its own card with its image, price and add to cart button. Disabled variations and variations without a price never show; sold-out ones follow the setting below and the shop’s. The number of products counts cards.',
-							'gslider-blocks'
-						) }
-					</p>
 				) }
-
-			{ countTermFilters( attributes ) >= 2 && (
-				<>
-					<SelectControls
-						label={ __( 'Match', 'gslider-blocks' ) }
-						options={ FILTER_RELATION_OPTIONS }
-						value={
-							attributes.filterRelation === 'any' ? 'any' : 'all'
-						}
-						onChange={ ( value ) =>
-							setAttributes( { filterRelation: value } )
-						}
-					/>
-					<p className="components-base-control__help">
-						{ attributes.filterRelation === 'any'
-							? __(
-									'A product shows when it matches any of the chosen categories, tags, brands or terms. Stock, visibility, featured and exclusion rules still apply to all. The editor preview shows the products that match all of them.',
-									'gslider-blocks'
-							  )
-							: __(
-									'A product shows when it matches all the chosen categories, tags, brands and terms.',
-									'gslider-blocks'
-							  ) }
-					</p>
-				</>
-			) }
-
-			{ ! isPicked && source !== 'featured' && (
-				<SelectControls
-					label={ __( 'Featured Products', 'gslider-blocks' ) }
-					options={ FEATURED_FILTER_OPTIONS }
-					value={ attributes.featuredFilter || 'all' }
-					onChange={ ( value ) =>
-						setAttributes( { featuredFilter: value } )
-					}
-				/>
-			) }
-
-			{ ! isPicked && (
-				<>
-					<SelectControls
-						label={ __( 'Free Products', 'gslider-blocks' ) }
-						options={ FREE_PRODUCT_OPTIONS }
-						value={ attributes.freeProducts || 'include' }
-						onChange={ ( value ) =>
-							setAttributes( { freeProducts: value } )
-						}
-					/>
-					{ ( attributes.freeProducts || 'include' ) !== 'only' && (
-						<>
-							<InputControls
-								label={ __( 'Lowest Price', 'gslider-blocks' ) }
-								value={ attributes.priceMin || '' }
-								onChangeValue={ ( value ) =>
-									setAttributes( { priceMin: value } )
-								}
-							/>
-							<InputControls
-								label={ __(
-									'Highest Price',
-									'gslider-blocks'
-								) }
-								value={ attributes.priceMax || '' }
-								onChangeValue={ ( value ) =>
-									setAttributes( { priceMax: value } )
-								}
-								helpText={ __(
-									'In the store currency; leave empty for no limit. A variable product shows when its price range meets these prices. Prices follow the shop’s tax display, as in WooCommerce’s price filter.',
-									'gslider-blocks'
-								) }
-							/>
-						</>
-					) }
-				</>
-			) }
-
-			{ ! isPicked && (
-				<>
-					<Select2Control
-						label={ __( 'Stock Status', 'gslider-blocks' ) }
-						options={ STOCK_STATUS_OPTIONS }
-						value={ attributes.stockStatuses || [] }
-						onChange={ ( value ) =>
-							setAttributes( {
-								stockStatuses: Array.isArray( value )
-									? value
-									: [],
-							} )
-						}
-						isMulti
-						isClearable
-						placeholder={ __( 'Every status', 'gslider-blocks' ) }
-					/>
-					<SwitcherControl
-						label={ __( 'Low Stock Only', 'gslider-blocks' ) }
-						options={ LOW_STOCK_OPTIONS }
-						value={ Boolean( attributes.lowStockOnly ) }
-						onChange={ ( value ) =>
-							setAttributes( { lowStockOnly: value } )
-						}
-						help={ __(
-							'Products whose managed stock is above zero and at or under the store’s low stock threshold (WooCommerce › Settings › Products › Inventory).',
-							'gslider-blocks'
-						) }
-					/>
-				</>
-			) }
-
-			{ ! isPicked && (
-				<SwitcherControl
-					label={ __(
-						'Products Without an Image',
-						'gslider-blocks'
-					) }
-					options={ OUT_OF_STOCK_OPTIONS }
-					value={ Boolean( attributes.onlyWithImage ) }
-					onChange={ ( value ) =>
-						setAttributes( { onlyWithImage: value } )
-					}
-					help={
-						attributes.onlyWithImage
-							? __(
-									'Only products with an image show, so no placeholder card appears; the carousel fills up from the others.',
-									'gslider-blocks'
-							  )
-							: __(
-									'Products without an image show WooCommerce’s placeholder.',
-									'gslider-blocks'
-							  )
-					}
-				/>
-			) }
-
-			{ ! isPicked && (
-				<>
-					<InputControls
-						label={ __( 'Keyword', 'gslider-blocks' ) }
-						value={ productKeyword || '' }
-						onChangeValue={ ( value ) =>
-							setAttributes( { productKeyword: value ?? '' } )
-						}
-						helpText={ __(
-							'Products whose name, description or SKU has this text. The editor preview matches names and SKUs.',
-							'gslider-blocks'
-						) }
-					/>
-					<AuthorAndFieldFilters
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-					/>
-					<ProductTypeFilters
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-					/>
-					<SelectControls
-						label={ __( 'Published', 'gslider-blocks' ) }
-						options={ PUBLISHED_OPTIONS }
-						value={ publishedRange || 'any' }
-						onChange={ ( value ) =>
-							setAttributes( { publishedRange: value } )
-						}
-					/>
-					{ publishedRange === 'dates' && (
-						<>
-							<InputControls
-								label={ __( 'From', 'gslider-blocks' ) }
-								value={ publishedAfter || '' }
-								onChangeValue={ ( value ) =>
-									setAttributes( {
-										publishedAfter: ( value ?? '' ).trim(),
-									} )
-								}
-								helpText={ dateHelp( publishedAfter ) }
-							/>
-							<InputControls
-								label={ __( 'To', 'gslider-blocks' ) }
-								value={ publishedBefore || '' }
-								onChangeValue={ ( value ) =>
-									setAttributes( {
-										publishedBefore: ( value ?? '' ).trim(),
-									} )
-								}
-								helpText={ dateHelp( publishedBefore ) }
-							/>
-							<p className="components-base-control__help">
-								{ __(
-									'Whole days in the site timezone; leave one empty for an open range.',
-									'gslider-blocks'
-								) }
-							</p>
-						</>
-					) }
-					{ publishedRange === 'last_days' && (
-						<SelectControls
-							label={ __( 'Days', 'gslider-blocks' ) }
-							options={ lastDaysOptions(
-								Number( publishedLastDays ) || 30
+				{ ! isSetList &&
+					! isRanked &&
+					! isSetOrder &&
+					source !== 'featured' &&
+					( attributes.featuredFilter || 'all' ) === 'all' && (
+						<SwitcherControl
+							label={ __(
+								'Featured Products First',
+								'gslider-blocks'
 							) }
-							value={ String(
-								Number( publishedLastDays ) || 30
-							) }
+							options={ FEATURED_FIRST_OPTIONS }
+							value={ Boolean( attributes.featuredFirst ) }
 							onChange={ ( value ) =>
 								setAttributes( {
-									publishedLastDays: parseInt( value, 10 ),
+									featuredFirst: value,
 								} )
 							}
 						/>
 					) }
-				</>
-			) }
-			<Select2Control
-				label={ __( 'Exclude Categories', 'gslider-blocks' ) }
-				options={ categoryOptions }
-				value={ attributes.excludeCategories || [] }
-				onChange={ ( ids ) =>
-					setAttributes( { excludeCategories: ids } )
-				}
-				isMulti
-				isClearable
-				placeholder={ __( 'None', 'gslider-blocks' ) }
-			/>
-			<Select2Control
-				label={ __( 'Exclude Tags', 'gslider-blocks' ) }
-				options={ tagOptions }
-				value={ attributes.excludeTags || [] }
-				onChange={ ( ids ) => setAttributes( { excludeTags: ids } ) }
-				isMulti
-				isClearable
-				placeholder={ __( 'None', 'gslider-blocks' ) }
-			/>
-			<ProductPicker
-				pickedIds={ excludedIds }
-				onChange={ ( ids ) =>
-					setAttributes( { excludeProducts: ids.join( ',' ) } )
-				}
-				label={ __( 'Exclude Products', 'gslider-blocks' ) }
-				placeholder={ __( 'None', 'gslider-blocks' ) }
-			/>
-			<p className="components-base-control__help">
-				{ __(
-					'Excluded categories, tags and products never show, whatever the source or the other filters, picked products included.',
-					'gslider-blocks'
-				) }
-			</p>
-
-			{ source !== 'on_sale' && (
-				<>
-					<SelectControls
-						label={ __( 'Sale Products', 'gslider-blocks' ) }
-						options={ SALE_FILTER_OPTIONS }
-						value={ saleFilter || 'all' }
-						onChange={ ( value ) =>
-							setAttributes( { saleFilter: value } )
-						}
-					/>
-					<p className="components-base-control__help">
-						{ saleFilter === 'not_on_sale'
-							? __(
-									'Products on sale do not show, including a variable product with a variation on sale.',
-									'gslider-blocks'
-							  )
-							: __(
-									'Narrows the products of the source to those on sale, or leaves them out.',
-									'gslider-blocks'
-							  ) }
-					</p>
-				</>
-			) }
-			<SwitcherControl
-				label={ __( 'Out-of-Stock Products', 'gslider-blocks' ) }
-				options={ OUT_OF_STOCK_OPTIONS }
-				value={ Boolean( hideOutOfStock ) }
-				onChange={ ( value ) =>
-					setAttributes( { hideOutOfStock: value } )
-				}
-				help={
-					hideOutOfStock
-						? __(
-								'Sold-out products do not show in this carousel.',
-								'gslider-blocks'
-						  )
-						: __(
-								'Sold-out products show, unless the shop hides them (WooCommerce › Settings › Products › Inventory).',
-								'gslider-blocks'
-						  )
-				}
-			/>
-			<InputControls
-				label={ __( 'Name for Screen Readers', 'gslider-blocks' ) }
-				value={ attributes.carouselLabel || '' }
-				onChangeValue={ ( value ) =>
-					setAttributes( { carouselLabel: value } )
-				}
-				helpText={ __(
-					'Screen readers announce the products as a region with this name. Leave empty to name it by the source, such as “On sale products”. No need to add “carousel”.',
-					'gslider-blocks'
-				) }
-			/>
+				<InputControls
+					label={ __( 'Name for Screen Readers', 'gslider-blocks' ) }
+					value={ attributes.carouselLabel || '' }
+					onChangeValue={ ( value ) =>
+						setAttributes( { carouselLabel: value } )
+					}
+					helpText={ __(
+						'Screen readers announce the products as a region with this name. Leave empty to name it by the source, such as “On sale products”. No need to add “carousel”.',
+						'gslider-blocks'
+					) }
+				/>
+			</FilterGroup>
 		</PanelBody>
 	);
 };

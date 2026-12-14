@@ -98,3 +98,47 @@
 	text-overflow: clip;
 	line-height: 1.3;
 }
+
+/* Products panel: groups of settings that start closed unless one is in use. */
+.gslider-product-carousel-group {
+	border-top: 1px solid #e0e0e0;
+}
+
+.gslider-product-carousel-group-toggle {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	width: 100%;
+	padding: 12px 0;
+	border: 0;
+	border-radius: 2px;
+	background: none;
+	color: #1e1e1e;
+	font-size: 13px;
+	font-weight: 500;
+	text-align: start;
+	cursor: pointer;
+
+	&:hover {
+		color: var(--wp-admin-theme-color, #3858e9);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--wp-admin-theme-color, #3858e9);
+		outline-offset: 2px;
+	}
+}
+
+.gslider-product-carousel-group-icon {
+	flex: none;
+	fill: currentcolor;
+}
+
+.gslider-product-carousel-group.is-open .gslider-product-carousel-group-icon {
+	transform: rotate(180deg);
+}
+
+.gslider-product-carousel-group-settings {
+	padding-bottom: 8px;
+}
