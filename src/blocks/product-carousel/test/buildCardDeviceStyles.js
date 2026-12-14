@@ -1,7 +1,12 @@
 /**
  * Internal dependencies
  */
-import { buildCardDeviceStyles } from '../styling/buildCardStyles';
+import {
+	buildCardDeviceStyles,
+	buildCardStyles,
+} from '../styling/buildCardStyles';
+import { presetStyles } from '../preset';
+import { COLOR_SCHEME_STYLES } from '../presets/colorSchemes';
 
 jest.mock(
 	'@Carousel/styling/styleHelpers',
@@ -41,5 +46,22 @@ describe( 'Product Carousel per-device card parts', () => {
 			W
 		);
 		expect( css ).not.toContain( 'quick-view-button' );
+	} );
+
+	it( 'gives the buttons row the colour of the card text in every colour scheme', () => {
+		const ACTIONS = `${ W } .gslider-product-carousel-card .gslider-product-carousel-actions`;
+		Object.values( COLOR_SCHEME_STYLES ).forEach( ( scheme ) => {
+			const attributes = {
+				...presetStyles[ 'classic-card' ],
+				...scheme,
+			};
+			expect( buildCardStyles( attributes, W ) ).toContain(
+				`${ ACTIONS } { color: ${ scheme.productMetaColor }; }`
+			);
+		} );
+		// No colour set: no rule, so the theme decides.
+		expect( buildCardStyles( { productMetaColor: '' }, W ) ).not.toContain(
+			ACTIONS
+		);
 	} );
 } );
