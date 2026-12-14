@@ -624,7 +624,7 @@ return [
 	'peekNextProduct' => [
 		'Desktop' => false,
 		'Tablet' => false,
-		'Mobile' => false,
+		'Mobile' => true,
 	],
 	'aboveTheFold' => false,
 	'noProductsMessage' => '',

@@ -1896,13 +1896,13 @@ var carouselLayoutAttributes = {
     type: "string",
     default: ""
   },
-  /** Show a quarter of the next product, per device. Off: whole cards show. */
+  /** Show a quarter of the next product, per device. Off: whole cards show. On phones by default, so the row reads as a row. */
   peekNextProduct: {
     type: "object",
     default: {
       Desktop: false,
       Tablet: false,
-      Mobile: false
+      Mobile: true
     }
   },
   /**
@@ -3778,7 +3778,7 @@ var classicCardStyles = {
   carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
   carouselPerColumnGap: { Desktop: 24, Tablet: 20, Mobile: 16 },
   centeredSlides: false,
-  peekNextProduct: allDevices(false),
+  peekNextProduct: { Desktop: false, Tablet: false, Mobile: true },
   showThumbsNav: false,
   showNavigation: { Desktop: true, Tablet: true, Mobile: false },
   showPagination: allDevices(true),
@@ -4291,6 +4291,7 @@ var centerSpotlightStyles = {
   carouselEffect: "coverflow",
   centeredSlides: true,
   carouselPerColumn: { Desktop: 3, Tablet: 3, Mobile: 1 },
+  peekNextProduct: allDevices(false),
   carouselPerColumnGap: { Desktop: 24, Tablet: 20, Mobile: 16 }
 };
 var CenterSpotlightPreview = () => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
@@ -4359,6 +4360,7 @@ var marqueeRowStyles = {
   carouselMode: "marquee",
   marqueeSpeed: 7e3,
   carouselPerColumn: { Desktop: 5, Tablet: 3, Mobile: 2 },
+  peekNextProduct: allDevices(false),
   carouselPerColumnGap: { Desktop: 16, Tablet: 12, Mobile: 12 },
   showSaleBadge: allDevices(false),
   showAddToCart: allDevices(false),
@@ -4579,6 +4581,7 @@ var horizontalSplitStyles = {
   presetStyle: "horizontal-split",
   contentPosition: { Desktop: "right", Tablet: "right", Mobile: "below" },
   carouselPerColumn: allDevices(1),
+  peekNextProduct: allDevices(false),
   carouselPerColumnGap: { Desktop: 24, Tablet: 20, Mobile: 16 },
   showProductDescription: allDevices(true),
   productDescriptionFontSize: allDevices("14"),
@@ -4639,6 +4642,7 @@ var productHeroStyles = {
   presetStyle: "product-hero",
   carouselEffect: "fade",
   carouselPerColumn: allDevices(1),
+  peekNextProduct: allDevices(false),
   carouselPerColumnGap: allDevices(24),
   contentPosition: { Desktop: "right", Tablet: "right", Mobile: "below" },
   showProductDescription: allDevices(true),
