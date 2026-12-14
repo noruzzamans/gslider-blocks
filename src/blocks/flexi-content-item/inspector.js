@@ -2,6 +2,9 @@
 import { __ } from '@wordpress/i18n';
 import { useEffect, memo } from '@wordpress/element';
 import { PanelBody } from '@wordpress/components';
+import ColorControl from '@Components/color-control';
+import ResponsiveRangeControl from '@Components/responsive-range-control';
+import ResponsiveToggleControl from '@Components/responsive-toggle-control';
 import InspectorControl from '@Components/inspector-controls';
 import BackgroundControl from '@Components/background-control';
 import { useDeviceType } from '@Utils/displayType';
@@ -36,6 +39,9 @@ const Inspector = ( { attributes, setAttributes } ) => {
 		sliderItemHoverBackgroundImageRepeat,
 		sliderItemHoverBackgroundImageSize,
 		/** End slider Item Background */
+		sliderItemOverlaySwitcher,
+		sliderItemOverlayClassicColor,
+		sliderItemOverlayOpacity,
 	} = attributes;
 
 	/** Get Current Device Type */
@@ -215,6 +221,43 @@ const Inspector = ( { attributes, setAttributes } ) => {
 					}
 					setAttributes={ setAttributes }
 				/>
+				<ResponsiveToggleControl
+					label={ __( 'Background Overlay', 'gslider-blocks' ) }
+					toggleValue={ sliderItemOverlaySwitcher }
+					setToggleValue={ ( value ) =>
+						setAttributes( { sliderItemOverlaySwitcher: value } )
+					}
+					deviceType={ deviceType }
+					setAttributes={ setAttributes }
+				/>
+				{ sliderItemOverlaySwitcher && (
+					<>
+						<ColorControl
+							label={ __( 'Overlay Color', 'gslider-blocks' ) }
+							color={ sliderItemOverlayClassicColor }
+							onChangeColor={ ( value ) =>
+								setAttributes( {
+									sliderItemOverlayClassicColor: value,
+								} )
+							}
+							defaultColor="rgba(0, 0, 0, 0.5)"
+						/>
+						<ResponsiveRangeControl
+							min={ 0 }
+							max={ 1 }
+							step={ 0.05 }
+							label={ __( 'Overlay Opacity', 'gslider-blocks' ) }
+							rangeValue={ sliderItemOverlayOpacity }
+							onChangeValue={ ( value ) =>
+								setAttributes( {
+									sliderItemOverlayOpacity: value,
+								} )
+							}
+							deviceType={ deviceType }
+							setAttributes={ setAttributes }
+						/>
+					</>
+				) }
 			</PanelBody>
 		</>
 	);

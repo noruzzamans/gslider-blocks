@@ -134,6 +134,18 @@ const attributes = {
 			Mobile: 'cover',
 		},
 	},
+	sliderItemOverlaySwitcher: {
+		type: 'boolean',
+		default: false,
+	},
+	sliderItemOverlayClassicColor: {
+		type: 'string',
+		default: 'rgba(0, 0, 0, 0.5)',
+	},
+	sliderItemOverlayOpacity: {
+		type: 'number',
+		default: 0.5,
+	},
 	/** End slider Item Background */
 };
 

@@ -36,6 +36,10 @@ const generateFlexiContentItemStyle = ( attributes ) => {
 		sliderItemHoverBackgroundImageRepeat,
 		sliderItemHoverBackgroundImageSize,
 		/** End slider Item Background */
+
+		sliderItemOverlaySwitcher,
+		sliderItemOverlayClassicColor,
+		sliderItemOverlayOpacity,
 	} = attributes;
 
 	/**
@@ -207,9 +211,30 @@ const generateFlexiContentItemStyle = ( attributes ) => {
             }
         }
     `;
+	/** Background overlay (pseudo-element, only emitted when enabled) */
+	const sliderItemOverlayCSS = sliderItemOverlaySwitcher
+		? `
+        .${ blockId }.flexi-content-item::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-color: ${ sliderItemOverlayClassicColor };
+            opacity: ${ sliderItemOverlayOpacity };
+            z-index: 1;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .${ blockId }.flexi-content-item > * {
+            position: relative;
+            z-index: 2;
+        }`
+		: '';
+
 	/** End All Block Style */
 
-	return `${ flexiContentItemCSS }`.replace( /\s+/g, ' ' ).trim();
+	return `${ flexiContentItemCSS }${ sliderItemOverlayCSS }`
+		.replace( /\s+/g, ' ' )
+		.trim();
 };
 
 export default generateFlexiContentItemStyle;
