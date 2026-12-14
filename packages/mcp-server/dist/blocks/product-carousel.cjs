@@ -3091,8 +3091,6 @@ var buildContentPositionStyles = (attributes2, device, wrapper) => {
   const actions = `${body} > .gslider-product-carousel-actions`;
   const panel = contentPanelColor(attributes2);
   const slide = attributes2.actionsOverImageMotion === "slide";
-  const fullWidth = fullWidthOn(device);
-  const fullBelow = fullBelowOn(device);
   const keepClear = (each) => showsPlayPause(attributes2) && UNDER_PLAY_PAUSE.includes(positionOf(each));
   const fade = (height) => `background: ${panel}; background: linear-gradient(to bottom, color-mix(in srgb, ${panel} 0%, transparent) 0, color-mix(in srgb, ${panel} 92%, transparent) ${height});`;
   let gridTemplate = "none";
@@ -3145,6 +3143,8 @@ var buildContentPositionStyles = (attributes2, device, wrapper) => {
     ];
   }
   function buildActionsRules() {
+    const fullWidth = fullWidthOn(device);
+    const fullBelow = fullBelowOn(device);
     const stretch = rule(
       `${actions} > *`,
       actionsOver && fullWidth || fullBelow ? "flex: 1 1 100%; text-align: center;" : "flex: 0 1 auto; text-align: inherit;"
@@ -3348,6 +3348,15 @@ var buildCardStyles = (attributes2, wrapper) => {
     rule2(
       `${wrapper} .gslider-product-carousel-meta dt`,
       declare("color", attributes2.productMetaLabelColor)
+    ),
+    /* The parts of the buttons row without a colour of their own (the
+       View cart link, the "Added to cart" message and the quick view
+       outline button) take the colour of the card's small text, so they
+       follow the colour scheme. Cards only: the quick view dialog keeps
+       its own colours. */
+    rule2(
+      `${wrapper} .gslider-product-carousel-card .gslider-product-carousel-actions`,
+      declare("color", attributes2.productMetaColor)
     ),
     rule2(
       `${wrapper} .gslider-product-carousel-countdown`,
