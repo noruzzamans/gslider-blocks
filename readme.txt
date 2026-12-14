@@ -226,6 +226,7 @@ The plugin does not track usage or send any data about the site.
 * Product Carousel weight: one 11 KB script and a 7 KB stylesheet (gzip) beside the shared Swiper library. The image lightbox, quick view, recently viewed products, and the cart load only when used.
 * Post Carousel: With the Products post type, hidden products and products shown only in search results no longer appear, as in the shop.
 * Post Carousel: The Cube and Cards effects no longer make the page scroll sideways on phones and with full-width blocks.
+* Post Carousel: The card entrance animation now plays when the cards come into view, and the hover lift or zoom works after it.
 
 = 1.2.3 – December 13, 2026 =
 * New Block: Post Carousel shows posts, pages, or custom post types in a carousel, grid, or ticker, with 13 ready-made presets.
