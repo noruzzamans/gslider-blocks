@@ -562,7 +562,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $context['hover_image']             = isset( $attributes['imageHoverEffect'] ) && in_array( $attributes['imageHoverEffect'], ProductCardBuilder::HOVER_EFFECTS, true ) ? $attributes['imageHoverEffect'] : 'none';
             $context['element_order']           = ProductCardBuilder::element_order( $attributes['cardElementOrder'] ?? null );
             $context['name_tag']                = isset( $attributes['productNameTag'] ) && is_string( $attributes['productNameTag'] ) ? $attributes['productNameTag'] : 'h3';
-            $context['name_limit_type']         = isset( $attributes['productNameLimitType'] ) && in_array( $attributes['productNameLimitType'], array( 'none', 'lines', 'words', 'characters' ), true ) ? $attributes['productNameLimitType'] : 'none';
+            $context['name_limit_type']         = isset( $attributes['productNameLimitType'] ) && in_array( $attributes['productNameLimitType'], array( 'none', 'lines', 'words', 'characters' ), true ) ? $attributes['productNameLimitType'] : 'lines';
             $context['name_limit']              = 'none' === $context['name_limit_type'] ? 2 : self::limit_for( $attributes['productNameLimit'] ?? null, $context['name_limit_type'], 2 );
             $context['show_description']        = isset( $attributes['showProductDescription'] ) && is_array( $attributes['showProductDescription'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showProductDescription'] );
             $context['description_source']      = 'full' === ( $attributes['productDescriptionSource'] ?? 'short' ) ? 'full' : 'short';

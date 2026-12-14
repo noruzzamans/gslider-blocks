@@ -145,7 +145,7 @@ const elementAttributes = {
 
 	/** Name: its tag, and a limit by lines (clamped), words or characters */
 	productNameTag: { type: 'string', default: 'h3' },
-	productNameLimitType: { type: 'string', default: 'none' },
+	productNameLimitType: { type: 'string', default: 'lines' },
 	productNameLimit: responsive( 2 ),
 
 	/** Name */

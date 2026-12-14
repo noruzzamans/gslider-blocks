@@ -234,7 +234,7 @@ export const cardParts = ( attributes ) => ( {
 		attributes.productPlaceholderId > 0
 			? attributes.productPlaceholderUrl || ''
 			: '',
-	nameLimitType: attributes.productNameLimitType || 'none',
+	nameLimitType: attributes.productNameLimitType || 'lines',
 	nameLimit: attributes.productNameLimit?.Desktop ?? 2,
 	showDescription: onAnyDevice( attributes.showProductDescription, false ),
 	showShare: onAnyDevice( attributes.showShareButton, false ),

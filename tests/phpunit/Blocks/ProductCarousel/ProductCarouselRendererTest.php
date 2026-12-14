@@ -673,7 +673,7 @@ class ProductCarouselRendererTest {
 				'hover_image'             => 'none',
 				'element_order'           => ProductCardBuilder::ELEMENT_ORDER,
 				'name_tag'                => 'h3',
-				'name_limit_type'         => 'none',
+				'name_limit_type'         => 'lines',
 				'name_limit'              => 2,
 				'show_description'        => false,
 				'description_source'      => 'short',
@@ -823,7 +823,9 @@ class ProductCarouselRendererTest {
 		$parts = ProductCarouselRenderer::build_card_context( array( 'productNameTag' => 'h5', 'productNameLimitType' => 'words', 'productNameLimit' => array( 'Desktop' => 4, 'Tablet' => 9 ) ) );
 		$this->assert_same( array( 'h5', 'words', 4 ), array( $parts['name_tag'], $parts['name_limit_type'], $parts['name_limit'] ), 'The name tag and the Desktop word limit reach the cards' );
 		$parts = ProductCarouselRenderer::build_card_context( array( 'productNameTag' => array( 'h1' ), 'productNameLimitType' => 'pages' ) );
-		$this->assert_same( array( 'h3', 'none' ), array( $parts['name_tag'], $parts['name_limit_type'] ), 'A malformed tag and an unknown limit fall back' );
+		$this->assert_same( array( 'h3', 'lines' ), array( $parts['name_tag'], $parts['name_limit_type'] ), 'A malformed tag and an unknown limit fall back to the defaults' );
+		$parts = ProductCarouselRenderer::build_card_context( array( 'productNameLimitType' => 'none', 'productNameLimit' => array( 'Desktop' => 5 ) ) );
+		$this->assert_same( array( 'none', 2 ), array( $parts['name_limit_type'], $parts['name_limit'] ), 'An explicit None keeps the whole name' );
 		$this->assert_same( 'zoom', ProductCarouselRenderer::build_card_context( array( 'imageHoverEffect' => 'zoom' ) )['hover_image'], 'The hover effect reaches the cards' );
 		$parts = ProductCarouselRenderer::build_card_context( array( 'showProductBrand' => array( 'Desktop' => false, 'Tablet' => false, 'Mobile' => true ), 'brandLabel' => 'Maker:', 'skuLabel' => array( 'x' ) ) );
 		$this->assert_same( array( true, 'Maker:', false, '' ), array( $parts['show_brand'], $parts['brand_label'], $parts['show_sku'], $parts['sku_label'] ), 'Details: on for any device, custom labels, malformed labels empty' );
