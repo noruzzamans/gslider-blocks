@@ -841,6 +841,8 @@ return [
 		'Tablet' => false,
 		'Mobile' => false,
 	],
+	'actionsOverImageMotion' => 'fade',
+	'actionsFullWidth' => false,
 	'cardElementOrder' => [
 		'terms',
 		'name',
@@ -1459,6 +1461,7 @@ return [
 	'productButtonBorderRadiusLink' => true,
 	'showReviewCount' => false,
 	'showEmptyRating' => false,
+	'swapPriceWithRating' => false,
 	'ratingStarColor' => '',
 	'ratingStarSize' => [
 		'Desktop' => '',

@@ -240,6 +240,61 @@ describe( 'Product Carousel content position', () => {
 		).toBe( '' );
 	} );
 
+	it( 'leaves the styles as they were with the default motion and width', () => {
+		const attributes = {
+			actionsOverImage: { Desktop: true, Tablet: true, Mobile: false },
+		};
+		[ 'Desktop', 'Tablet', 'Mobile' ].forEach( ( device ) =>
+			expect(
+				buildContentPositionStyles(
+					{
+						...attributes,
+						actionsOverImageMotion: 'fade',
+						actionsFullWidth: false,
+					},
+					device,
+					WRAPPER
+				)
+			).toBe( buildContentPositionStyles( attributes, device, WRAPPER ) )
+		);
+	} );
+
+	it( 'slides the buttons up as one full-width bar when asked', () => {
+		const attributes = {
+			actionsOverImage: { Desktop: true, Tablet: true, Mobile: false },
+			actionsOverImageMotion: 'slide',
+			actionsFullWidth: true,
+		};
+		const desktop = buildContentPositionStyles(
+			attributes,
+			'Desktop',
+			WRAPPER
+		);
+		const mobile = buildContentPositionStyles(
+			attributes,
+			'Mobile',
+			WRAPPER
+		);
+		const ACTIONS = `${ CARD } > .gslider-product-carousel-body > .gslider-product-carousel-actions`;
+
+		expect( desktop ).toContain( 'gap: 0; padding: 0; background: none;' );
+		expect( desktop ).toContain(
+			'transform: translateY(100%); clip-path: inset(0 0 100% 0);'
+		);
+		expect( desktop ).not.toContain( 'opacity: 0;' );
+		expect( desktop ).toContain(
+			`${ CARD }:focus-within > .gslider-product-carousel-body > .gslider-product-carousel-actions { opacity: 1; transform: none; clip-path: inset(0); }`
+		);
+		expect( desktop ).toContain(
+			`${ ACTIONS } > * { flex: 1 1 0; text-align: center; }`
+		);
+		// A device without buttons over the image gets them back in the card.
+		expect( mobile ).toContain( 'transform: none; clip-path: none;' );
+		expect( mobile ).toContain(
+			`${ ACTIONS } > * { flex: 0 1 auto; text-align: inherit; }`
+		);
+	} );
+
 	it( 'falls back to the theme colour without a card colour', () => {
 		expect( contentPanelColor( {} ) ).toBe(
 			'var(--wp--preset--color--base, #ffffff)'

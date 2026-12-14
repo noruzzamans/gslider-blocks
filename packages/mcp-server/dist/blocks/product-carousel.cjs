@@ -2141,6 +2141,11 @@ var elementAttributes = {
   /* The buttons sit over the bottom of the image and show on hover and
      keyboard focus (always on touch screens); content below the image only. */
   actionsOverImage: responsive(false),
+  /* How the buttons over the image appear: `fade` in, or `slide` up from
+     the bottom of the image. */
+  actionsOverImageMotion: { type: "string", default: "fade" },
+  /* The buttons over the image fill its bottom edge as one bar. */
+  actionsFullWidth: { type: "boolean", default: false },
   /* Order of the parts of the card body (content-order.js). */
   cardElementOrder: {
     type: "array",
@@ -2214,6 +2219,9 @@ var elementAttributes = {
   /** Rating: WooCommerce's stars, shown when the store has ratings on */
   showReviewCount: { type: "boolean", default: false },
   showEmptyRating: { type: "boolean", default: false },
+  /* On hover and keyboard focus the rating takes the place of the price;
+     products without a rating keep their price. */
+  swapPriceWithRating: { type: "boolean", default: false },
   ratingStarColor: { type: "string", default: "" },
   ratingStarSize: responsive(""),
   /** Stock: WooCommerce's stock text and a sold / left bar */
@@ -3061,6 +3069,8 @@ var buildContentPositionStyles = (attributes2, device, wrapper) => {
   const body = `${card} > .gslider-product-carousel-body`;
   const actions = `${body} > .gslider-product-carousel-actions`;
   const panel = contentPanelColor(attributes2);
+  const slide = attributes2.actionsOverImageMotion === "slide";
+  const fullWidth = attributes2.actionsFullWidth === true;
   const keepClear = (each) => showsPlayPause(attributes2) && UNDER_PLAY_PAUSE.includes(positionOf(each));
   const fade = (height) => `background: ${panel}; background: linear-gradient(to bottom, color-mix(in srgb, ${panel} 0%, transparent) 0, color-mix(in srgb, ${panel} 92%, transparent) ${height});`;
   let gridTemplate = "none";
@@ -3103,7 +3113,10 @@ var buildContentPositionStyles = (attributes2, device, wrapper) => {
        bottom edge, on a panel in the card colour so they keep the contrast
        they have on the card, and show on hover and keyboard focus (always
        on touch screens, by the stylesheet). The body's other parts follow
-       the image as before. */
+       the image as before. Full width, the buttons fill the bottom edge
+       as one bar on their own colours. Sliding, they move up from the
+       bottom of the image and are clipped to their own box on the way, so
+       they never cover the text under the image. */
     ["Desktop", "Tablet", "Mobile"].some(actionsOverOn) ? [
       rule(
         actions,
@@ -3115,17 +3128,25 @@ var buildContentPositionStyles = (attributes2, device, wrapper) => {
           "display: flex;",
           "flex-wrap: wrap;",
           "justify-content: center;",
-          "gap: 8px;",
-          "padding: 28px 12px 12px;",
-          fade("24px"),
-          "opacity: 0;",
-          "transition: opacity 0.2s ease;"
-        ].join(" ") : "grid-area: auto; align-self: auto; position: static; z-index: auto; display: block; flex-wrap: nowrap; justify-content: normal; gap: normal; padding: 12px 0 0; background: none; opacity: 1; transition: none;"
+          fullWidth ? "gap: 0;" : "gap: 8px;",
+          fullWidth ? "padding: 0; background: none;" : [
+            "padding: 28px 12px 12px;",
+            fade("24px")
+          ].join(" "),
+          slide ? "opacity: 1; transform: translateY(100%); clip-path: inset(0 0 100% 0); transition: transform 0.25s ease, clip-path 0.25s ease;" : "opacity: 0; transition: opacity 0.2s ease;"
+        ].join(" ") : [
+          "grid-area: auto; align-self: auto; position: static; z-index: auto; display: block; flex-wrap: nowrap; justify-content: normal; gap: normal; padding: 12px 0 0; background: none; opacity: 1; transition: none;",
+          slide ? "transform: none; clip-path: none;" : ""
+        ].join(" ")
       ),
       rule(
         `${card}:hover > .gslider-product-carousel-body > .gslider-product-carousel-actions, ${card}:focus-within > .gslider-product-carousel-body > .gslider-product-carousel-actions`,
-        "opacity: 1;"
-      )
+        slide ? "opacity: 1; transform: none; clip-path: inset(0);" : "opacity: 1;"
+      ),
+      fullWidth ? rule(
+        `${actions} > *`,
+        actionsOver ? "flex: 1 1 0; text-align: center;" : "flex: 0 1 auto; text-align: inherit;"
+      ) : ""
     ].join(" ") : "",
     /* The play/pause button sits in the top inline-end corner: keep the
        name clear of it where the content starts there. */
@@ -3783,6 +3804,9 @@ var classicCardStyles = {
   productTextAlign: allDevices(""),
   contentPosition: allDevices("below"),
   actionsOverImage: allDevices(false),
+  actionsOverImageMotion: "fade",
+  actionsFullWidth: false,
+  swapPriceWithRating: false,
   cardElementOrder: [...DEFAULT_PRODUCT_ELEMENT_ORDER],
   imageHoverEffect: "none",
   productCardNormalBackgroundType: "classic",
@@ -3994,6 +4018,9 @@ var minimalStyles = {
   productTextAlign: allDevices2(""),
   contentPosition: allDevices2("below"),
   actionsOverImage: allDevices2(false),
+  actionsOverImageMotion: "fade",
+  actionsFullWidth: false,
+  swapPriceWithRating: false,
   cardElementOrder: [...DEFAULT_PRODUCT_ELEMENT_ORDER],
   imageHoverEffect: "none",
   productCardNormalBackgroundType: "classic",
@@ -4862,6 +4889,108 @@ var presetHoverActions = {
 };
 var presetHoverActions_default = presetHoverActions;
 
+// ../../src/blocks/product-carousel/presets/presetCartBar.js
+var import_i18n11 = require("@wordpress/i18n");
+var import_jsx_runtime11 = require("react/jsx-runtime");
+var cartBarStyles = {
+  ...classicCardStyles,
+  presetStyle: "cart-bar",
+  actionsOverImage: allDevices(true),
+  actionsOverImageMotion: "slide",
+  actionsFullWidth: true,
+  swapPriceWithRating: true,
+  /* A borderless card on a soft shadow. */
+  productCardBorder: "none",
+  productCardBorderDesktop: box(""),
+  productCardBorderRadiusDesktop: box("16"),
+  productCardPaddingDesktop: box("12"),
+  productCardBoxShadowCssValue: "0 1px 2px rgba(15, 23, 42, 0.06), 0 12px 28px -18px rgba(15, 23, 42, 0.35)",
+  productCardBoxShadowHoverCssValue: "0 1px 2px rgba(15, 23, 42, 0.06), 0 18px 36px -18px rgba(15, 23, 42, 0.45)",
+  /* The bar: square, with room to tap. */
+  productButtonPaddingDesktop: {
+    top: "12",
+    right: "16",
+    bottom: "12",
+    left: "16"
+  },
+  productButtonBorderRadiusDesktop: box("0")
+};
+var CartBarPreview = () => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
+  "svg",
+  {
+    viewBox: "0 0 120 90",
+    width: "120",
+    height: "90",
+    fill: "none",
+    "aria-hidden": "true",
+    children: [
+      [8, 64].map((x, index) => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)("g", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+          "rect",
+          {
+            x,
+            y: "8",
+            width: "48",
+            height: "74",
+            rx: "6",
+            fill: "#ffffff",
+            stroke: "#e2e8f0"
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+          "rect",
+          {
+            x: x + 4,
+            y: "12",
+            width: "40",
+            height: "44",
+            rx: "2",
+            fill: "#e2e8f0"
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+          "rect",
+          {
+            x: x + 4,
+            y: "61",
+            width: "30",
+            height: "4",
+            rx: "2",
+            fill: "#111c2d"
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+          "rect",
+          {
+            x: x + 4,
+            y: "70",
+            width: index ? 16 : 22,
+            height: "4",
+            rx: "2",
+            fill: index ? "#111c2d" : "#b45309"
+          }
+        )
+      ] }, x)),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "12", y: "46", width: "40", height: "10", fill: "#111c2d" }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "24", y: "50", width: "16", height: "2", rx: "1", fill: "#ffffff" })
+    ]
+  }
+);
+var presetCartBar = {
+  value: "cart-bar",
+  label: (0, import_i18n11.__)("Cart Bar", "gslider-blocks"),
+  description: (0, import_i18n11.__)(
+    "Clean cards with the image, the name and the price. On hover or keyboard focus a full-width add to cart bar slides up over the image and the stars take the place of the price; touch screens always show the bar, the price and the stars.",
+    "gslider-blocks"
+  ),
+  preview: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(CartBarPreview, {}),
+  styles: cartBarStyles,
+  attributes: Object.entries(cartBarStyles).map(
+    ([label, value]) => ({ label, value })
+  )
+};
+var presetCartBar_default = presetCartBar;
+
 // ../../src/blocks/product-carousel/preset.js
 var PRODUCT_CAROUSEL_PRESETS = [
   presetClassicCard_default,
@@ -4873,7 +5002,8 @@ var PRODUCT_CAROUSEL_PRESETS = [
   presetHorizontalSplit_default,
   presetProductHero_default,
   presetDealCountdown_default,
-  presetHoverActions_default
+  presetHoverActions_default,
+  presetCartBar_default
 ];
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {

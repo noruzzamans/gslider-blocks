@@ -247,7 +247,7 @@ export const generateBlockToolDefinition = {
 			preset: {
 				type: 'string',
 				description:
-					'product-carousel only: a card preset slug (classic-card, minimal, responsive-grid, center-spotlight, marquee-row, overlay, horizontal-split, product-hero, deal-countdown, hover-actions). Applied as the editor applies it.',
+					'product-carousel only: a card preset slug (classic-card, minimal, responsive-grid, center-spotlight, marquee-row, overlay, horizontal-split, product-hero, deal-countdown, hover-actions, cart-bar). Applied as the editor applies it.',
 			},
 			source: {
 				type: 'string',

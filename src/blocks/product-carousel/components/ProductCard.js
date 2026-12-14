@@ -468,6 +468,19 @@ const ratingsEnabled = () =>
 	window.wcSettings?.reviewRatingsEnabled !== false;
 
 /**
+ * Whether the card prints a star rating for the product, as the PHP card's
+ * render_rating(): the store has ratings on, and the product has a rating or
+ * unrated products show empty stars.
+ *
+ * @param {Object}  product         Store API product.
+ * @param {boolean} showEmptyRating Whether unrated products show empty stars.
+ * @return {boolean} True when the rating prints.
+ */
+const ratingPrints = ( product, showEmptyRating ) =>
+	ratingsEnabled() &&
+	( ( parseFloat( product.average_rating ) || 0 ) > 0 || showEmptyRating );
+
+/**
  * The star rating the PHP card prints with wc_get_rating_html(): the stars
  * with WooCommerce's text alternative, an optional review count, or empty
  * stars for a product without reviews when asked.
@@ -476,12 +489,18 @@ const ratingsEnabled = () =>
  * @param {Object}  props.product         Store API product.
  * @param {boolean} props.showReviewCount Whether the review count shows.
  * @param {boolean} props.showEmptyRating Whether unrated products show empty stars.
+ * @param {boolean} props.shownOnHover    Whether it waits for hover, in the price's place.
  * @return {Element|null} Rating.
  */
-const ProductRating = ( { product, showReviewCount, showEmptyRating } ) => {
+const ProductRating = ( {
+	product,
+	showReviewCount,
+	showEmptyRating,
+	shownOnHover = false,
+} ) => {
 	const average = parseFloat( product.average_rating ) || 0;
 	const count = parseInt( product.review_count, 10 ) || 0;
-	if ( ! ratingsEnabled() || ( average <= 0 && ! showEmptyRating ) ) {
+	if ( ! ratingPrints( product, showEmptyRating ) ) {
 		return null;
 	}
 
@@ -493,7 +512,11 @@ const ProductRating = ( { product, showReviewCount, showEmptyRating } ) => {
 			: __( 'Not yet rated', 'gslider-blocks' );
 
 	return (
-		<div className="gslider-product-carousel-rating">
+		<div
+			className={ `gslider-product-carousel-rating${
+				shownOnHover ? ' is-shown-on-hover' : ''
+			}` }
+		>
 			<div className="star-rating" role="img" aria-label={ label }>
 				<span style={ { width: `${ ( average / 5 ) * 100 }%` } } />
 			</div>
@@ -841,6 +864,7 @@ const ShareArea = ( { name, link, text, networks, onClick } ) => {
  * @param {boolean} props.showRating           Whether the star rating shows.
  * @param {boolean} props.showReviewCount      Whether the review count shows.
  * @param {boolean} props.showEmptyRating      Whether unrated products show empty stars.
+ * @param {boolean} props.swapPriceWithRating  Whether the rating takes the price's place on hover.
  * @param {boolean} props.showStock            Whether the stock text shows.
  * @param {boolean} props.showShare            Whether the share area shows.
  * @param {boolean} props.showQuantity         Whether the quantity field shows.
@@ -897,6 +921,7 @@ const ProductCard = ( {
 	showRating = true,
 	showReviewCount = false,
 	showEmptyRating = false,
+	swapPriceWithRating = false,
 	showStock = false,
 	showShare = false,
 	showQuantity = false,
@@ -1004,6 +1029,14 @@ const ProductCard = ( {
 		};
 	}
 
+	// The rating takes the price's place on hover only when the product shows both.
+	const swapPrice =
+		swapPriceWithRating &&
+		showRating &&
+		showPrice &&
+		Boolean( product.price_html ) &&
+		ratingPrints( product, showEmptyRating );
+
 	// The parts of the body, printed in the order the block sets.
 	const parts = {
 		terms: (
@@ -1054,11 +1087,16 @@ const ProductCard = ( {
 				product={ product }
 				showReviewCount={ showReviewCount }
 				showEmptyRating={ showEmptyRating }
+				shownOnHover={ swapPrice }
 			/>
 		),
 		price:
 			showPrice && product.price_html ? (
-				<div className="gslider-product-carousel-price">
+				<div
+					className={ `gslider-product-carousel-price${
+						swapPrice ? ' is-hidden-on-hover' : ''
+					}` }
+				>
 					<span
 						className="price"
 						dangerouslySetInnerHTML={ {

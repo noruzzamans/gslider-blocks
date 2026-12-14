@@ -119,6 +119,11 @@ const elementAttributes = {
 	/* The buttons sit over the bottom of the image and show on hover and
 	   keyboard focus (always on touch screens); content below the image only. */
 	actionsOverImage: responsive( false ),
+	/* How the buttons over the image appear: `fade` in, or `slide` up from
+	   the bottom of the image. */
+	actionsOverImageMotion: { type: 'string', default: 'fade' },
+	/* The buttons over the image fill its bottom edge as one bar. */
+	actionsFullWidth: { type: 'boolean', default: false },
 	/* Order of the parts of the card body (content-order.js). */
 	cardElementOrder: {
 		type: 'array',
@@ -204,6 +209,9 @@ const elementAttributes = {
 	/** Rating: WooCommerce's stars, shown when the store has ratings on */
 	showReviewCount: { type: 'boolean', default: false },
 	showEmptyRating: { type: 'boolean', default: false },
+	/* On hover and keyboard focus the rating takes the place of the price;
+	   products without a rating keep their price. */
+	swapPriceWithRating: { type: 'boolean', default: false },
 	ratingStarColor: { type: 'string', default: '' },
 	ratingStarSize: responsive( '' ),
 

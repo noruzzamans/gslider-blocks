@@ -517,6 +517,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $context['show_rating']             = ! isset( $attributes['showProductRating'] ) || ! is_array( $attributes['showProductRating'] ) || AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showProductRating'] );
             $context['show_review_count']       = ! empty( $attributes['showReviewCount'] );
             $context['show_empty_rating']       = ! empty( $attributes['showEmptyRating'] );
+            $context['swap_price_rating']       = ! empty( $attributes['swapPriceWithRating'] );
             $context['show_stock']              = isset( $attributes['showStockLabel'] ) && is_array( $attributes['showStockLabel'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showStockLabel'] );
             $context['badge_content']           = isset( $attributes['saleBadgeContent'] ) && in_array( $attributes['saleBadgeContent'], array( 'text', 'percentage', 'both' ), true ) ? $attributes['saleBadgeContent'] : 'text';
             $context['badge_text']              = isset( $attributes['saleBadgeText'] ) && is_string( $attributes['saleBadgeText'] ) ? $attributes['saleBadgeText'] : '';

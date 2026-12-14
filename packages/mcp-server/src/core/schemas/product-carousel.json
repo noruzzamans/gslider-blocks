@@ -16,7 +16,8 @@
     "horizontal-split",
     "product-hero",
     "deal-countdown",
-    "hover-actions"
+    "hover-actions",
+    "cart-bar"
   ],
   "allowedEffects": {
     "carouselEffect": [
@@ -28,7 +29,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 719,
+  "totalAttributes": 722,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -43,6 +44,10 @@
     ]
   },
   "allowedValues": {
+    "actionsOverImageMotion": [
+      "fade",
+      "slide"
+    ],
     "autoplayProgressPosition": [
       "top",
       "bottom"
@@ -2064,6 +2069,14 @@
         "Mobile": false
       }
     },
+    "actionsOverImageMotion": {
+      "type": "string",
+      "default": "fade"
+    },
+    "actionsFullWidth": {
+      "type": "boolean",
+      "default": false
+    },
     "cardElementOrder": {
       "type": "array",
       "default": [
@@ -3348,6 +3361,10 @@
       "default": false
     },
     "showEmptyRating": {
+      "type": "boolean",
+      "default": false
+    },
+    "swapPriceWithRating": {
       "type": "boolean",
       "default": false
     },

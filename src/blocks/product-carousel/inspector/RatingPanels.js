@@ -45,6 +45,21 @@ export const RatingPanel = ( {
 				setAttributes( { showEmptyRating: value } )
 			}
 		/>
+		<ToggleControl
+			__nextHasNoMarginBottom
+			label={ __(
+				'Show in Place of the Price on Hover',
+				'gslider-blocks'
+			) }
+			help={ __(
+				'The rating takes the place of the price when the pointer is on the card or the keyboard reaches it. Products without a rating keep their price; touch screens show both.',
+				'gslider-blocks'
+			) }
+			checked={ !! attributes.swapPriceWithRating }
+			onChange={ ( value ) =>
+				setAttributes( { swapPriceWithRating: value } )
+			}
+		/>
 	</PanelBody>
 );
 

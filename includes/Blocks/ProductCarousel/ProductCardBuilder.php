@@ -102,6 +102,8 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          * - `show_rating`: whether the star rating prints, default true.
          * - `show_review_count`: whether the review count follows the stars, default false.
          * - `show_empty_rating`: whether a product without reviews shows empty stars, default false.
+         * - `swap_price_rating`: whether the rating takes the place of the price on
+         *   hover and keyboard focus, for products that show both, default false.
          * - `show_stock`, `show_stock_bar`: whether WooCommerce's stock text and a
          *   sold / available bar print, default false.
          * - `badge_content`: `text` (default), `percentage` or `both` on the sale badge.
@@ -341,12 +343,14 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
                 $parts['description'] = '            ' . $description . "\n"; // Escaped text and link.
             }
             $rating = self::shows( $context, 'show_rating' ) ? self::render_rating( $product, $context ) : '';
+            $price  = self::shows( $context, 'show_price' ) ? (string) $product->get_price_html() : '';
+            // The rating takes the price's place on hover only when the product shows both.
+            $swap = ! empty( $context['swap_price_rating'] ) && '' !== $rating && '' !== $price;
             if ( '' !== $rating ) {
-                $parts['rating'] = '            <div class="gslider-product-carousel-rating">' . $rating . '</div>' . "\n"; // WooCommerce's filtered rating HTML.
+                $parts['rating'] = '            <div class="gslider-product-carousel-rating' . ( $swap ? ' is-shown-on-hover' : '' ) . '">' . $rating . '</div>' . "\n"; // WooCommerce's filtered rating HTML.
             }
-            $price = self::shows( $context, 'show_price' ) ? (string) $product->get_price_html() : '';
             if ( '' !== $price ) {
-                $parts['price'] = '            <div class="gslider-product-carousel-price"><span class="price">' . $price . '</span></div>' . "\n"; // Filtered WooCommerce price HTML.
+                $parts['price'] = '            <div class="gslider-product-carousel-price' . ( $swap ? ' is-hidden-on-hover' : '' ) . '"><span class="price">' . $price . '</span></div>' . "\n"; // Filtered WooCommerce price HTML.
             }
             $countdown = ! empty( $context['show_countdown'] ) ? self::render_countdown( $product, (string) ( $context['countdown_style'] ?? 'inline' ) ) : '';
             if ( '' !== $countdown ) {

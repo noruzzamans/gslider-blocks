@@ -214,6 +214,7 @@ export const cardParts = ( attributes ) => ( {
 	showRating: onAnyDevice( attributes.showProductRating ),
 	showReviewCount: !! attributes.showReviewCount,
 	showEmptyRating: !! attributes.showEmptyRating,
+	swapPriceWithRating: !! attributes.swapPriceWithRating,
 	showStock: onAnyDevice( attributes.showStockLabel, false ),
 	showStockBar: onAnyDevice( attributes.showStockBar, false ),
 	badgeContent: attributes.saleBadgeContent || 'text',

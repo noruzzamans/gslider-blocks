@@ -1352,12 +1352,14 @@ $pagination: ".swiper-pagination-product-carousel";
 /*
  * Buttons over the image (buildContentPositionStyles): they show on hover
  * and keyboard focus. Touch screens have no hover, so they always show
- * there; with reduced motion they appear without fading.
+ * there; with reduced motion they appear without fading or sliding.
  */
 @media (hover: none) {
 
 	#{$wrapper} .gslider-product-carousel-actions {
 		opacity: 1 !important;
+		transform: none !important;
+		clip-path: none !important;
 	}
 }
 
@@ -1365,6 +1367,29 @@ $pagination: ".swiper-pagination-product-carousel";
 
 	#{$wrapper} .gslider-product-carousel-actions {
 		transition: none !important;
+	}
+}
+
+/*
+ * Rating in place of the price on hover (`swapPriceWithRating`): the card
+ * builder marks the two only when the product has both. The rating waits
+ * until the card is hovered or holds the keyboard focus, then the price
+ * makes way. Either one stays readable by screen readers while it is out of
+ * sight. Touch screens have no hover, so they show both.
+ */
+@media (hover: hover) {
+
+	#{$wrapper} .gslider-product-carousel-card:not(:hover):not(:focus-within) .gslider-product-carousel-rating.is-shown-on-hover,
+	#{$wrapper} .gslider-product-carousel-card:hover .gslider-product-carousel-price.is-hidden-on-hover,
+	#{$wrapper} .gslider-product-carousel-card:focus-within .gslider-product-carousel-price.is-hidden-on-hover {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 }
 

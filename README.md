@@ -118,7 +118,7 @@ GSlider Blocks features an enterprise **23-component design system** modeled dir
 | 8 | 📊 **Stats Carousel** | Animated milestone metric counters and achievement sliders | 📋 Roadmap |
 | 9 | 🏆 **Awards Carousel** | Certification badges, client honors & industry recognition sliders | 📋 Roadmap |
 | 10 | 📰 **Post Carousel** | Dynamic query slider for WordPress blog posts and Custom Post Types | 📋 Roadmap |
-| 11 | 🛒 **Product Carousel** | WooCommerce products as a carousel of product cards: 16 sources, many filters, 10 presets, 6 shop patterns, quick view and add to cart, every feature free | 🧪 Next release (1.2.4) |
+| 11 | 🛒 **Product Carousel** | WooCommerce products as a carousel of product cards: 16 sources, many filters, 11 presets, 6 shop patterns, quick view and add to cart, every feature free | 🧪 Next release (1.2.4) |
 
 > [!TIP]
 > ### ⭐ Love GSlider Blocks? Give it a Star on GitHub!

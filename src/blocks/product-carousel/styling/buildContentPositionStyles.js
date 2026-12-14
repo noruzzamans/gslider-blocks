@@ -102,6 +102,8 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 	const body = `${ card } > .gslider-product-carousel-body`;
 	const actions = `${ body } > .gslider-product-carousel-actions`;
 	const panel = contentPanelColor( attributes );
+	const slide = attributes.actionsOverImageMotion === 'slide';
+	const fullWidth = attributes.actionsFullWidth === true;
 	const keepClear = ( each ) =>
 		showsPlayPause( attributes ) &&
 		UNDER_PLAY_PAUSE.includes( positionOf( each ) );
@@ -155,7 +157,10 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 		   bottom edge, on a panel in the card colour so they keep the contrast
 		   they have on the card, and show on hover and keyboard focus (always
 		   on touch screens, by the stylesheet). The body's other parts follow
-		   the image as before. */
+		   the image as before. Full width, the buttons fill the bottom edge
+		   as one bar on their own colours. Sliding, they move up from the
+		   bottom of the image and are clipped to their own box on the way, so
+		   they never cover the text under the image. */
 		[ 'Desktop', 'Tablet', 'Mobile' ].some( actionsOverOn )
 			? [
 					rule(
@@ -169,18 +174,38 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 									'display: flex;',
 									'flex-wrap: wrap;',
 									'justify-content: center;',
-									'gap: 8px;',
-									'padding: 28px 12px 12px;',
-									fade( '24px' ),
-									'opacity: 0;',
-									'transition: opacity 0.2s ease;',
+									fullWidth ? 'gap: 0;' : 'gap: 8px;',
+									fullWidth
+										? 'padding: 0; background: none;'
+										: [
+												'padding: 28px 12px 12px;',
+												fade( '24px' ),
+										  ].join( ' ' ),
+									slide
+										? 'opacity: 1; transform: translateY(100%); clip-path: inset(0 0 100% 0); transition: transform 0.25s ease, clip-path 0.25s ease;'
+										: 'opacity: 0; transition: opacity 0.2s ease;',
 							  ].join( ' ' )
-							: 'grid-area: auto; align-self: auto; position: static; z-index: auto; display: block; flex-wrap: nowrap; justify-content: normal; gap: normal; padding: 12px 0 0; background: none; opacity: 1; transition: none;'
+							: [
+									'grid-area: auto; align-self: auto; position: static; z-index: auto; display: block; flex-wrap: nowrap; justify-content: normal; gap: normal; padding: 12px 0 0; background: none; opacity: 1; transition: none;',
+									slide
+										? 'transform: none; clip-path: none;'
+										: '',
+							  ].join( ' ' )
 					),
 					rule(
 						`${ card }:hover > .gslider-product-carousel-body > .gslider-product-carousel-actions, ${ card }:focus-within > .gslider-product-carousel-body > .gslider-product-carousel-actions`,
-						'opacity: 1;'
+						slide
+							? 'opacity: 1; transform: none; clip-path: inset(0);'
+							: 'opacity: 1;'
 					),
+					fullWidth
+						? rule(
+								`${ actions } > *`,
+								actionsOver
+									? 'flex: 1 1 0; text-align: center;'
+									: 'flex: 0 1 auto; text-align: inherit;'
+						  )
+						: '',
 			  ].join( ' ' )
 			: '',
 		/* The play/pause button sits in the top inline-end corner: keep the

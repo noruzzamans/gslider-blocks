@@ -34,7 +34,7 @@ Every feature is free. They are listed by area.
   - badges: sale (text or discount percentage, colours, shape and position), out of stock, New, Featured, Best seller and Top rated;
   - a sale countdown;
   - buying: Add to cart, Buy now, a quantity field, variation swatches or a select, variations as their own cards, quick view, and a share button;
-  - layout: drag to reorder the card parts, content position (below, above, left, right or over the image), the whole card as a link, hover effects, or the theme's own product card.
+  - layout: drag to reorder the card parts, content position (below, above, left, right or over the image), buttons over the image (fading in or sliding up, as buttons or one full-width bar), the rating in place of the price on hover, the whole card as a link, hover effects, or the theme's own product card.
 - **The carousel:**
   - the shared carousel modes, including marquee;
   - centered slides, free scroll, slides per step, multiple rows and adaptive height;
@@ -43,7 +43,7 @@ Every feature is free. They are listed by area.
   - autoplay with a play/pause button and a progress line;
   - entrance and hover animations;
   - hiding the block on chosen devices.
-- **Look:** 10 presets (Classic Card, Minimal, Responsive Grid, Center Spotlight, Marquee Row, Overlay, Horizontal Split, Product Hero, Deal Countdown, Hover Actions) and ready-made colour schemes.
+- **Look:** 11 presets (Classic Card, Minimal, Responsive Grid, Center Spotlight, Marquee Row, Overlay, Horizontal Split, Product Hero, Deal Countdown, Hover Actions, Cart Bar) and ready-made colour schemes.
 - **Store and site:**
   - add to cart through the Store API, safe on cached pages, which refreshes the Mini-Cart and Cart blocks;
   - WooCommerce's product list and product view events;
@@ -112,7 +112,7 @@ The attributes that decide which products show and how the carousel behaves:
 | `relatedProduct`, `relatedFallback` | number, string | `0`, `none` | The product of related, upsells and cross-sells (0 is the page's product), and what shows without one. For recently viewed and in the cart, what shows with no history or an empty cart. |
 | `variationCards` | string | `off` | `variations` or `both`: variable products show one card per variation (category, tag, brand, taxonomy, picked and on-sale sources). |
 | `cardSource` | string | `gslider` | `theme` prints the theme's own shop card (`content-product.php`). |
-| `presetStyle` | string | `classic-card` | One of ten presets: `classic-card`, `minimal`, `responsive-grid`, `center-spotlight`, `marquee-row`, `overlay`, `horizontal-split`, `product-hero`, `deal-countdown` or `hover-actions`. |
+| `presetStyle` | string | `classic-card` | One of eleven presets: `classic-card`, `minimal`, `responsive-grid`, `center-spotlight`, `marquee-row`, `overlay`, `horizontal-split`, `product-hero`, `deal-countdown`, `hover-actions` or `cart-bar`. |
 | `carouselMode` | string | `carousel` | `carousel`, `marquee`, or `mobile-only` (a grid on desktops). |
 | `carouselLabel` | string | `''` | The region's name for screen readers; empty: named by the source. |
 | `hideOnDevice` | object | all `false` | Hides the whole block on chosen devices with CSS. |
@@ -179,6 +179,7 @@ The patterns name their preset (`presetStyle`) and have no `blockId`. On insert,
 
 - **Card classes:** each card carries WooCommerce's product classes (`wc_get_product_class()`), so `.woocommerce` styles for stars, prices and sale badges apply.
 - **Part order:** the card parts follow `cardElementOrder`.
+- **Rating in place of the price:** with `swapPriceWithRating`, a card that shows both marks the rating `is-shown-on-hover` and the price `is-hidden-on-hover`. Devices with hover show the rating instead of the price while the card is hovered or holds the keyboard focus; the one out of sight stays readable by screen readers. Touch screens show both.
 - **Wrapper state classes:** `has-equal-height`, `has-card-link`, `is-theme-card`, `has-arrows-on-hover`, badge and image effect classes, and `is-hidden-desktop|tablet|mobile`.
 
 ## WooCommerce functions used

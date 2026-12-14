@@ -12,7 +12,7 @@
  * 7. A missing product renders nothing.
  * 8. The image, sale badge and price can each be left out; the badge goes with the image.
  * 9. WooCommerce's loop button prints for each product type, with a custom text and unique description IDs.
- * 10. The star rating prints with its text alternative, an optional review count and optional empty stars, and never with ratings off.
+ * 10. The star rating prints with its text alternative, an optional review count and optional empty stars, and never with ratings off; it can take the price's place on hover.
  * 11. The stock text is WooCommerce's, and the sold / left bar prints only for products that track stock.
  * 12. The sale badge can show the discount, rounded, with "Up to" for variable and grouped products, through WooCommerce's filter.
  * 13. The out-of-stock badge shows on sold-out products only, in place of the sale badge, with plain custom text.
@@ -585,6 +585,13 @@ class ProductCardBuilderTest {
 		$this->assert_true( false === strpos( $empty, 'review-count' ), 'No review count prints for a product without reviews' );
 
 		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $rated, array( 'show_rating' => false ) ), 'star-rating' ), 'The rating can be left out' );
+
+		$swap = ProductCardBuilder::render_card( $rated, array( 'swap_price_rating' => true ) );
+		$this->assert_contains( '<div class="gslider-product-carousel-rating is-shown-on-hover">', $swap, 'With the swap, the rating waits for hover' );
+		$this->assert_contains( '<div class="gslider-product-carousel-price is-hidden-on-hover">', $swap, 'With the swap, the price makes way on hover' );
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $unrated, array( 'swap_price_rating' => true ) ), 'on-hover' ), 'A product without a rating keeps its price' );
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $rated, array( 'swap_price_rating' => true, 'show_price' => false ) ), 'on-hover' ), 'Without a price, the rating shows as usual' );
+		$this->assert_true( false === strpos( $html, 'on-hover' ), 'The swap is off by default' );
 
 		$wp_options['woocommerce_enable_review_rating'] = 'no';
 		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $rated, array( 'show_empty_rating' => true ) ), 'star-rating' ), 'With star ratings off in WooCommerce, no rating prints' );

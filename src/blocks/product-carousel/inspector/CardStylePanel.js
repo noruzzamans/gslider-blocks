@@ -4,6 +4,7 @@ import { PanelBody, ToggleControl } from '@wordpress/components';
 import { TEXT_ALIGN } from '@Constants';
 import ResponsiveAlignmentControl from '@Components/responsive-alignment-control';
 import ResponsiveToggleControl from '@Components/responsive-toggle-control';
+import Select2Control from '@Components/select2-control';
 import {
 	spacingKeys,
 	BoundSpacingControl,
@@ -19,6 +20,12 @@ const CONTENT_POSITIONS = [
 	{ value: 'left', label: __( 'Left', 'gslider-blocks' ) },
 	{ value: 'right', label: __( 'Right', 'gslider-blocks' ) },
 	{ value: 'over', label: __( 'Over', 'gslider-blocks' ) },
+];
+
+/** How the buttons over the image appear on hover and keyboard focus. */
+const ACTIONS_MOTIONS = [
+	{ value: 'fade', label: __( 'Fade In', 'gslider-blocks' ) },
+	{ value: 'slide', label: __( 'Slide Up', 'gslider-blocks' ) },
 ];
 
 /**
@@ -105,6 +112,33 @@ const CardStylePanel = ( {
 				'gslider-blocks'
 			) }
 		</p>
+
+		{ Object.values( attributes.actionsOverImage || {} ).includes(
+			true
+		) && (
+			<>
+				<Select2Control
+					label={ __( 'Button Animation', 'gslider-blocks' ) }
+					options={ ACTIONS_MOTIONS }
+					value={ attributes.actionsOverImageMotion || 'fade' }
+					onChange={ ( value ) =>
+						setAttributes( { actionsOverImageMotion: value } )
+					}
+				/>
+				<ToggleControl
+					__nextHasNoMarginBottom
+					label={ __( 'Full-Width Buttons', 'gslider-blocks' ) }
+					help={ __(
+						'The buttons fill the bottom of the image as one bar.',
+						'gslider-blocks'
+					) }
+					checked={ !! attributes.actionsFullWidth }
+					onChange={ ( value ) =>
+						setAttributes( { actionsFullWidth: value } )
+					}
+				/>
+			</>
+		) }
 
 		<BoundSpacingControl
 			label={ __( 'Padding', 'gslider-blocks' ) }

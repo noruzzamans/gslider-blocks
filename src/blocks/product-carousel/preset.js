@@ -22,6 +22,7 @@ import presetDealCountdown, {
 import presetHoverActions, {
 	hoverActionsStyles,
 } from './presets/presetHoverActions';
+import presetCartBar, { cartBarStyles } from './presets/presetCartBar';
 
 /** Preset a new block starts with. */
 export const DEFAULT_PRESET = 'classic-card';
@@ -43,6 +44,7 @@ export const presetStyles = {
 	'product-hero': productHeroStyles,
 	'deal-countdown': dealCountdownStyles,
 	'hover-actions': hoverActionsStyles,
+	'cart-bar': cartBarStyles,
 };
 
 /**
@@ -60,4 +62,5 @@ export const PRODUCT_CAROUSEL_PRESETS = [
 	presetProductHero,
 	presetDealCountdown,
 	presetHoverActions,
+	presetCartBar,
 ];
