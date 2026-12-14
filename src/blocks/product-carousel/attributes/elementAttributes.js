@@ -53,7 +53,7 @@ const elementAttributes = {
 	showProductRating: responsive( true ),
 	showStockLabel: responsive( false ),
 	showStockBar: responsive( false ),
-	showOutOfStockBadge: responsive( false ),
+	showOutOfStockBadge: responsive( true ),
 	showCategoryLabel: responsive( false ),
 	showTagLabel: responsive( false ),
 	showProductDescription: responsive( false ),

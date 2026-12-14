@@ -633,7 +633,7 @@ class ProductCarouselRendererTest {
 				'show_stock'              => false,
 				'badge_content'           => 'text',
 				'badge_text'              => '',
-				'show_out_of_stock_badge' => false,
+				'show_out_of_stock_badge' => true,
 				'out_of_stock_text'       => '',
 				'sale_position'           => 'top-left',
 				'out_of_stock_position'   => 'top-left',
@@ -802,7 +802,9 @@ class ProductCarouselRendererTest {
 		$parts = ProductCarouselRenderer::build_card_context( array( 'showOutOfStockBadge' => array( 'Desktop' => false, 'Tablet' => false, 'Mobile' => true ), 'outOfStockBadgeText' => 'Gone' ) );
 		$this->assert_same( array( true, 'Gone' ), array( $parts['show_out_of_stock_badge'], $parts['out_of_stock_text'] ), 'The out-of-stock badge prints when it shows on any device' );
 		$parts = ProductCarouselRenderer::build_card_context( array( 'showOutOfStockBadge' => true, 'outOfStockBadgeText' => array( 'x' ) ) );
-		$this->assert_same( array( false, '' ), array( $parts['show_out_of_stock_badge'], $parts['out_of_stock_text'] ), 'Malformed out-of-stock attributes fall back to off and empty' );
+		$this->assert_same( array( true, '' ), array( $parts['show_out_of_stock_badge'], $parts['out_of_stock_text'] ), 'Malformed out-of-stock attributes fall back to the defaults: shown, with the store text' );
+		$parts = ProductCarouselRenderer::build_card_context( array( 'showOutOfStockBadge' => array( 'Desktop' => false, 'Tablet' => false, 'Mobile' => false ) ) );
+		$this->assert_same( false, $parts['show_out_of_stock_badge'], 'The out-of-stock badge turned off on every device does not print' );
 		$parts = ProductCarouselRenderer::build_card_context(
 			array(
 				'showCategoryLabel' => array( 'Desktop' => false, 'Tablet' => true, 'Mobile' => false ),

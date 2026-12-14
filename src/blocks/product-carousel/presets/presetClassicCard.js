@@ -67,7 +67,7 @@ export const classicCardStyles = {
 	showProductRating: allDevices( true ),
 	showStockLabel: allDevices( false ),
 	showStockBar: allDevices( false ),
-	showOutOfStockBadge: allDevices( false ),
+	showOutOfStockBadge: allDevices( true ),
 	showProductDescription: allDevices( false ),
 	showSaleCountdown: allDevices( false ),
 	showQuickView: allDevices( false ),

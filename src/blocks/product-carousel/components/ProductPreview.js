@@ -219,7 +219,7 @@ export const cardParts = ( attributes ) => ( {
 	showStockBar: onAnyDevice( attributes.showStockBar, false ),
 	badgeContent: attributes.saleBadgeContent || 'text',
 	badgeText: attributes.saleBadgeText || '',
-	showOutOfStockBadge: onAnyDevice( attributes.showOutOfStockBadge, false ),
+	showOutOfStockBadge: onAnyDevice( attributes.showOutOfStockBadge ),
 	outOfStockText: attributes.outOfStockBadgeText || '',
 	showCategories: onAnyDevice( attributes.showCategoryLabel, false ),
 	showTags: onAnyDevice( attributes.showTagLabel, false ),
