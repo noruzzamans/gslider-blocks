@@ -121,3 +121,99 @@ export const bindScrollbar = ( swiper ) => {
 		}
 	} );
 };
+
+/** Live carousel of each pagination element, for its one keydown listener. */
+const bulletCarousels = new WeakMap();
+
+/**
+ * The bullets as one tab stop. Swiper's a11y module makes every clickable
+ * bullet focusable on each update, so a long carousel put a stop per slide
+ * into the tab order, most of them clipped by dynamic bullets. Here only the
+ * current bullet keeps `tabindex="0"`; the arrow keys move the carousel
+ * (Up and Down when it is vertical, mirrored right to left) and focus follows
+ * the current bullet, Home and End go to the first and the last. Enter and
+ * Space stay Swiper's own.
+ *
+ * Swiper's modules register their handlers when the carousel is created, so
+ * these run after the a11y module's on every render and update.
+ *
+ * @param {Object} swiper Swiper instance.
+ */
+export const bindBulletFocus = ( swiper ) => {
+	const params = swiper?.params?.pagination;
+	const element = swiper?.pagination?.el;
+	const container = Array.isArray( element ) ? element[ 0 ] : element;
+	if (
+		! container ||
+		! params?.clickable ||
+		( params.type && params.type !== 'bullets' )
+	) {
+		return;
+	}
+	// One tab stop on the current bullet. A focused bullet that is no
+	// longer current hands focus on, so the stop and the focus stay together.
+	const update = () => {
+		const bullets = swiper.pagination?.bullets || [];
+		const current =
+			bullets.find( ( bullet ) =>
+				bullet.classList.contains( params.bulletActiveClass )
+			) || bullets[ 0 ];
+		bullets.forEach( ( bullet ) =>
+			bullet.setAttribute( 'tabindex', bullet === current ? '0' : '-1' )
+		);
+		const focused = container.ownerDocument.activeElement;
+		if ( current && focused !== current && bullets.includes( focused ) ) {
+			current.focus();
+		}
+	};
+	update();
+	swiper.on( 'paginationRender', update );
+	swiper.on( 'paginationUpdate', update );
+
+	const known = bulletCarousels.has( container );
+	bulletCarousels.set( container, { swiper, update } );
+	if ( known ) {
+		return;
+	}
+	container.addEventListener( 'keydown', ( event ) => {
+		const live = bulletCarousels.get( container );
+		const carousel = live.swiper;
+		if (
+			carousel.destroyed ||
+			! event.target.classList?.contains(
+				carousel.params.pagination.bulletClass
+			) ||
+			event.altKey ||
+			event.ctrlKey ||
+			event.metaKey ||
+			event.shiftKey
+		) {
+			return;
+		}
+		const vertical = carousel.params.direction === 'vertical';
+		const rtl = ! vertical && !! carousel.rtlTranslate;
+		const goTo = ( index ) =>
+			carousel.params.loop
+				? carousel.slideToLoop( index )
+				: carousel.slideTo( index );
+		const next = () => carousel.slideNext();
+		const previous = () => carousel.slidePrev();
+		const actions = vertical
+			? { ArrowDown: next, ArrowUp: previous }
+			: {
+					ArrowRight: rtl ? previous : next,
+					ArrowLeft: rtl ? next : previous,
+			  };
+		actions.Home = () => goTo( 0 );
+		actions.End = () => goTo( carousel.slides.length - 1 );
+		if ( ! actions[ event.key ] ) {
+			return;
+		}
+		// Swiper's keyboard module listens on the document and would move
+		// the carousel a second time.
+		event.preventDefault();
+		event.stopPropagation();
+		actions[ event.key ]();
+		live.update();
+	} );
+};

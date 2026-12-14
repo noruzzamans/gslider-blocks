@@ -10,7 +10,11 @@ import {
 	prefersReducedMotion,
 } from '@Utils/animation-utils';
 import createFittedSwiper from './fitColumns';
-import { applyPaginationStyle, bindScrollbar } from './paginationStyles';
+import {
+	applyPaginationStyle,
+	bindBulletFocus,
+	bindScrollbar,
+} from './paginationStyles';
 import { applyAdaptiveHeight, keepOneHeight } from './adaptiveHeight';
 import { bindThumbStrip } from './thumbStrip';
 import { ARROW_OFFSET_PROPERTY, watchArrowOffset } from './arrowPosition';
@@ -102,6 +106,7 @@ const initCarousels = ( wrapperSelector = DEFAULT_WRAPPER_SELECTOR ) => {
 								mainSliderElement,
 								newsroomSettings
 							);
+							bindBulletFocus( mainSwiper );
 
 							// Bind Autoplay Countdown Progress Line for Newsroom layout
 							const newsroomProgressFill =
@@ -186,6 +191,7 @@ const initCarousels = ( wrapperSelector = DEFAULT_WRAPPER_SELECTOR ) => {
 							);
 							bindThumbStrip( fitted, thumbsSwiper );
 							bindScrollbar( fitted );
+							bindBulletFocus( fitted );
 							return fitted;
 						};
 						registerReducedMotionSwiper(

@@ -20,6 +20,42 @@
 		}
 	}
 
+	/*
+	 * Dynamic bullets: Swiper scales the bullets beside the current ones down
+	 * and clips the row to the bullets' height. The row clips sideways only,
+	 * so a bullet's hit area and focus ring are not cut (`overflow-x: clip`
+	 * would still cut both in Chrome), and the hit area is divided by the
+	 * bullet's scale so it stays 24px on screen.
+	 */
+	@supports (clip-path: inset(-12px 0)) {
+
+		.swiper-pagination-horizontal.swiper-pagination-bullets-dynamic {
+			overflow: visible;
+			clip-path: inset(-12px 0);
+		}
+	}
+
+	.swiper-pagination-bullets-dynamic .swiper-pagination-bullet {
+		--gslider-bullet-scale: 0.33;
+
+		&::after {
+			width: calc(24px / var(--gslider-bullet-scale));
+			height: calc(24px / var(--gslider-bullet-scale));
+		}
+	}
+
+	.swiper-pagination-bullets-dynamic :is(.swiper-pagination-bullet-active, .swiper-pagination-bullet-active-main) {
+		--gslider-bullet-scale: 1;
+	}
+
+	.swiper-pagination-bullets-dynamic :is(.swiper-pagination-bullet-active-prev, .swiper-pagination-bullet-active-next) {
+		--gslider-bullet-scale: 0.66;
+	}
+
+	.swiper-pagination-bullets-dynamic :is(.swiper-pagination-bullet-active-prev-prev, .swiper-pagination-bullet-active-next-next) {
+		--gslider-bullet-scale: 0.33;
+	}
+
 	.swiper-button-prev:focus-visible,
 	.swiper-button-next:focus-visible,
 	.swiper-pagination-bullet:focus-visible {
@@ -138,7 +174,10 @@
 		}
 	}
 
-	/* A 24px hit area per bullet on touch screens, without changing its size. */
+	/*
+	 * A hit area per bullet on touch screens, without changing its size: 8px
+	 * around the bullet, and at least 24px (a line is only 4px high).
+	 */
 	@media (pointer: coarse) {
 		--swiper-pagination-bullet-horizontal-gap: 8px;
 
@@ -148,7 +187,13 @@
 			&::after {
 				content: "";
 				position: absolute;
-				inset: -8px;
+				top: 50%;
+				left: 50%;
+				width: calc(100% + 16px);
+				height: calc(100% + 16px);
+				min-width: 24px;
+				min-height: 24px;
+				transform: translate(-50%, -50%);
 			}
 		}
 	}
