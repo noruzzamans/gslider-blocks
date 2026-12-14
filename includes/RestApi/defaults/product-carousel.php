@@ -842,7 +842,11 @@ return [
 		'Mobile' => false,
 	],
 	'actionsOverImageMotion' => 'fade',
-	'actionsFullWidth' => false,
+	'actionsFullWidth' => [
+		'Desktop' => false,
+		'Tablet' => false,
+		'Mobile' => true,
+	],
 	'cardElementOrder' => [
 		'terms',
 		'name',

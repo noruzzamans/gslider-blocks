@@ -2156,8 +2156,13 @@ var elementAttributes = {
   /* How the buttons over the image appear: `fade` in, or `slide` up from
      the bottom of the image. */
   actionsOverImageMotion: { type: "string", default: "fade" },
-  /* The buttons over the image fill its bottom edge as one bar. */
-  actionsFullWidth: { type: "boolean", default: false },
+  /* Full-width buttons, per device: in the card each part of the buttons
+     row takes a line across the card; over the image the buttons fill its
+     bottom edge as one bar. On phones by default, for the thumb. */
+  actionsFullWidth: {
+    type: "object",
+    default: { Desktop: false, Tablet: false, Mobile: true }
+  },
   /* Order of the parts of the card body (content-order.js). */
   cardElementOrder: {
     type: "array",
@@ -3066,9 +3071,13 @@ var contentPanelColor = (attributes2) => (attributes2.productCardNormalBackgroun
 var buildContentPositionStyles = (attributes2, device, wrapper) => {
   const positionOf = (each) => CONTENT_DIRECTIONS[attributes2.contentPosition?.[each]] ? attributes2.contentPosition[each] : "below";
   const actionsOverOn = (each) => attributes2.actionsOverImage?.[each] === true && positionOf(each) === "below" && attributes2.showProductImage?.[each] !== false;
-  if (["Desktop", "Tablet", "Mobile"].every(
-    (each) => positionOf(each) === "below" && !actionsOverOn(each)
-  )) {
+  const fullWidthOn = (each) => attributes2.actionsFullWidth?.[each] === true;
+  const fullBelowOn = (each) => fullWidthOn(each) && !actionsOverOn(each);
+  const devices = ["Desktop", "Tablet", "Mobile"];
+  const layoutChanged = devices.some(
+    (each) => positionOf(each) !== "below" || actionsOverOn(each)
+  );
+  if (!layoutChanged && !devices.some(fullBelowOn)) {
     return "";
   }
   const position = positionOf(device);
@@ -3082,7 +3091,8 @@ var buildContentPositionStyles = (attributes2, device, wrapper) => {
   const actions = `${body} > .gslider-product-carousel-actions`;
   const panel = contentPanelColor(attributes2);
   const slide = attributes2.actionsOverImageMotion === "slide";
-  const fullWidth = attributes2.actionsFullWidth === true;
+  const fullWidth = fullWidthOn(device);
+  const fullBelow = fullBelowOn(device);
   const keepClear = (each) => showsPlayPause(attributes2) && UNDER_PLAY_PAUSE.includes(positionOf(each));
   const fade = (height) => `background: ${panel}; background: linear-gradient(to bottom, color-mix(in srgb, ${panel} 0%, transparent) 0, color-mix(in srgb, ${panel} 92%, transparent) ${height});`;
   let gridTemplate = "none";
@@ -3092,46 +3102,74 @@ var buildContentPositionStyles = (attributes2, device, wrapper) => {
     gridTemplate = "none / minmax(0, 1fr)";
   }
   return [
-    rule(
-      card,
-      [
-        `display: ${isGrid ? "grid" : "flex"};`,
-        `grid-template: ${gridTemplate};`,
-        `flex-direction: ${CONTENT_DIRECTIONS[position]};`,
-        `column-gap: ${isSide ? "16px" : "normal"};`,
-        `overflow: ${isOver ? "hidden" : "visible"};`
-      ].join(" ")
-    ),
-    rule(
-      image,
-      [
-        `grid-area: ${isGrid ? "1 / 1" : "auto"};`,
-        isSide ? "flex: 0 0 40%; width: 40%;" : "flex: 0 1 auto; width: auto;"
-      ].join(" ")
-    ),
-    rule(
-      body,
-      isOver ? [
-        "display: flex;",
-        "grid-area: 1 / 1;",
-        "align-self: end;",
-        "position: relative;",
-        "z-index: 1;",
-        "padding: 40px 16px 16px;",
-        fade("40px")
-      ].join(" ") : `display: ${actionsOver ? "contents" : "flex"}; grid-area: auto; align-self: auto; position: static; z-index: auto; padding: 0; background: none;`
-    ),
-    /* Buttons over the image: they share the image's grid cell at its
-       bottom edge, on a panel in the card colour so they keep the contrast
-       they have on the card, and show on hover and keyboard focus (always
-       on touch screens, by the stylesheet). The body's other parts follow
-       the image as before. Full width, each button fills the bottom edge
-       as a bar on its own colours; what follows an added product (the
-       View cart link and the message) takes a row of its own on the card
-       colour, so it stays readable over the photo. Sliding, they move up from the
-       bottom of the image and are clipped to their own box on the way, so
-       they never cover the text under the image. */
-    ["Desktop", "Tablet", "Mobile"].some(actionsOverOn) ? [
+    ...layoutChanged ? buildLayoutRules() : [],
+    buildActionsRules(),
+    /* The play/pause button sits in the top inline-end corner: keep the
+       name clear of it where the content starts there. */
+    devices.some(keepClear) ? rule(
+      `${card} .gslider-product-carousel-name`,
+      `padding-inline-end: ${keepClear(device) ? "40px" : "0"};`
+    ) : ""
+  ].join(" ");
+  function buildLayoutRules() {
+    return [
+      rule(
+        card,
+        [
+          `display: ${isGrid ? "grid" : "flex"};`,
+          `grid-template: ${gridTemplate};`,
+          `flex-direction: ${CONTENT_DIRECTIONS[position]};`,
+          `column-gap: ${isSide ? "16px" : "normal"};`,
+          `overflow: ${isOver ? "hidden" : "visible"};`
+        ].join(" ")
+      ),
+      rule(
+        image,
+        [
+          `grid-area: ${isGrid ? "1 / 1" : "auto"};`,
+          isSide ? "flex: 0 0 40%; width: 40%;" : "flex: 0 1 auto; width: auto;"
+        ].join(" ")
+      ),
+      rule(
+        body,
+        isOver ? [
+          "display: flex;",
+          "grid-area: 1 / 1;",
+          "align-self: end;",
+          "position: relative;",
+          "z-index: 1;",
+          "padding: 40px 16px 16px;",
+          fade("40px")
+        ].join(" ") : `display: ${actionsOver ? "contents" : "flex"}; grid-area: auto; align-self: auto; position: static; z-index: auto; padding: 0; background: none;`
+      )
+    ];
+  }
+  function buildActionsRules() {
+    const stretch = rule(
+      `${actions} > *`,
+      actionsOver && fullWidth || fullBelow ? "flex: 1 1 100%; text-align: center;" : "flex: 0 1 auto; text-align: inherit;"
+    );
+    const margins = devices.some(fullBelowOn) ? [
+      rule(
+        `${actions} > .gslider-product-carousel-buy-now, ${actions} > .gslider-product-carousel-quick-view-button, ${actions} > .added_to_cart`,
+        `margin-inline-start: ${fullBelow ? "0" : "8px"};`
+      ),
+      rule(
+        `${actions} > .gslider-product-carousel-quick-view-button:first-child`,
+        "margin-inline-start: 0;"
+      )
+    ].join(" ") : "";
+    if (!devices.some(actionsOverOn)) {
+      return margins ? [
+        rule(
+          actions,
+          fullBelow ? "display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 0 0;" : "display: block; flex-wrap: nowrap; gap: normal; padding: 12px 0 0;"
+        ),
+        stretch,
+        margins
+      ].join(" ") : "";
+    }
+    const over = [
       rule(
         actions,
         actionsOver ? [
@@ -3149,7 +3187,7 @@ var buildContentPositionStyles = (attributes2, device, wrapper) => {
           ].join(" "),
           slide ? "opacity: 1; transform: translateY(100%); clip-path: inset(0 0 100% 0); transition: transform 0.25s ease, clip-path 0.25s ease;" : "opacity: 0; transition: opacity 0.2s ease;"
         ].join(" ") : [
-          "grid-area: auto; align-self: auto; position: static; z-index: auto; display: block; flex-wrap: nowrap; justify-content: normal; gap: normal; padding: 12px 0 0; background: none; opacity: 1; transition: none;",
+          fullBelow ? "grid-area: auto; align-self: auto; position: static; z-index: auto; display: flex; flex-wrap: wrap; justify-content: normal; gap: 8px; padding: 12px 0 0; background: none; opacity: 1; transition: none;" : "grid-area: auto; align-self: auto; position: static; z-index: auto; display: block; flex-wrap: nowrap; justify-content: normal; gap: normal; padding: 12px 0 0; background: none; opacity: 1; transition: none;",
           slide ? "transform: none; clip-path: none;" : ""
         ].join(" ")
       ),
@@ -3157,18 +3195,10 @@ var buildContentPositionStyles = (attributes2, device, wrapper) => {
         `${card}:hover > .gslider-product-carousel-body > .gslider-product-carousel-actions, ${card}:focus-within > .gslider-product-carousel-body > .gslider-product-carousel-actions`,
         slide ? "opacity: 1; transform: none; clip-path: inset(0);" : "opacity: 1;"
       ),
-      fullWidth ? rule(
-        `${actions} > *`,
-        actionsOver ? "flex: 1 1 100%; text-align: center;" : "flex: 0 1 auto; text-align: inherit;"
-      ) : ""
-    ].join(" ") : "",
-    /* The play/pause button sits in the top inline-end corner: keep the
-       name clear of it where the content starts there. */
-    ["Desktop", "Tablet", "Mobile"].some(keepClear) ? rule(
-      `${card} .gslider-product-carousel-name`,
-      `padding-inline-end: ${keepClear(device) ? "40px" : "0"};`
-    ) : ""
-  ].join(" ");
+      devices.some(fullWidthOn) ? stretch : ""
+    ].join(" ");
+    return margins ? `${over} ${margins}` : over;
+  }
 };
 
 // ../../src/blocks/product-carousel/styling/buildCardStyles.js
@@ -3819,7 +3849,7 @@ var classicCardStyles = {
   contentPosition: allDevices("below"),
   actionsOverImage: allDevices(false),
   actionsOverImageMotion: "fade",
-  actionsFullWidth: false,
+  actionsFullWidth: { Desktop: false, Tablet: false, Mobile: true },
   swapPriceWithRating: false,
   cardElementOrder: [...DEFAULT_PRODUCT_ELEMENT_ORDER],
   imageHoverEffect: "none",
@@ -4033,7 +4063,7 @@ var minimalStyles = {
   contentPosition: allDevices2("below"),
   actionsOverImage: allDevices2(false),
   actionsOverImageMotion: "fade",
-  actionsFullWidth: false,
+  actionsFullWidth: { Desktop: false, Tablet: false, Mobile: true },
   swapPriceWithRating: false,
   cardElementOrder: [...DEFAULT_PRODUCT_ELEMENT_ORDER],
   imageHoverEffect: "none",
@@ -4805,6 +4835,7 @@ var hoverActionsStyles = {
   ...classicCardStyles,
   presetStyle: "hover-actions",
   actionsOverImage: allDevices(true),
+  actionsFullWidth: allDevices(false),
   imageHoverEffect: "fade",
   showQuickView: allDevices(true)
 };
@@ -4915,7 +4946,7 @@ var cartBarStyles = {
   presetStyle: "cart-bar",
   actionsOverImage: allDevices(true),
   actionsOverImageMotion: "slide",
-  actionsFullWidth: true,
+  actionsFullWidth: allDevices(true),
   swapPriceWithRating: true,
   /* A borderless card on a soft shadow. */
   productCardBorder: "none",

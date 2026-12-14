@@ -2074,8 +2074,12 @@
       "default": "fade"
     },
     "actionsFullWidth": {
-      "type": "boolean",
-      "default": false
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": true
+      }
     },
     "cardElementOrder": {
       "type": "array",
