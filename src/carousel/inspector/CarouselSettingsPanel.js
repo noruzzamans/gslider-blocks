@@ -100,6 +100,10 @@ const AUTOPLAY_PROGRESS_POSITION_OPTIONS = [
  * @param {boolean}  props.isOpen        Whether panel is expanded.
  * @param {Function} props.onToggle      Panel toggle callback.
  * @param {boolean}  props.progressLine  Whether the block offers the autoplay progress line.
+ * @param {boolean}  props.isGridLayout  Whether the block shows one fixed grid per slide
+ *                                       (Post Carousel's Overlay Grid), which has no
+ *                                       carousel mode, columns, step or rows.
+ * @param {boolean}  props.allowRows     Whether the block's layout can show more than one row.
  * @param {Element}  props.children      Extra controls for the Standard Carousel,
  *                                       printed after the transition speed.
  * @return {Element} Carousel settings panel element.
@@ -111,6 +115,8 @@ const CarouselSettingsPanel = ( {
 	isOpen,
 	onToggle,
 	progressLine = true,
+	isGridLayout = false,
+	allowRows = true,
 	children = null,
 } ) => {
 	const {
@@ -146,7 +152,6 @@ const CarouselSettingsPanel = ( {
 		carouselVerticalHeight,
 	} = attributes;
 
-	const isGridLayout = attributes.postLayoutMode === 'grid';
 	const activeMode = isGridLayout ? 'carousel' : carouselMode || 'carousel';
 	const isVertical = resolveCarouselDirection( attributes ) === 'vertical';
 
@@ -204,7 +209,7 @@ const CarouselSettingsPanel = ( {
 			{ activeMode !== 'marquee' &&
 				! isVertical &&
 				! isGridLayout &&
-				attributes.postLayoutMode !== 'newsroom' &&
+				allowRows &&
 				! attributes.enableSpotlight &&
 				! centeredSlides && (
 					<>

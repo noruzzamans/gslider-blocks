@@ -125,6 +125,8 @@ const GeneralTab = ( {
 				deviceType={ deviceType }
 				isOpen={ openPanel === 'carousel-settings' }
 				onToggle={ () => onTogglePanel( 'carousel-settings' ) }
+				isGridLayout={ attributes.postLayoutMode === 'grid' }
+				allowRows={ attributes.postLayoutMode !== 'newsroom' }
 			/>
 
 			{ showNavigation?.[ deviceType ] && (
