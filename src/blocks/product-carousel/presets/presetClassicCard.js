@@ -78,7 +78,7 @@ export const classicCardStyles = {
 	contentPosition: allDevices( 'below' ),
 	actionsOverImage: allDevices( false ),
 	actionsOverImageMotion: 'fade',
-	actionsFullWidth: false,
+	actionsFullWidth: { Desktop: false, Tablet: false, Mobile: true },
 	swapPriceWithRating: false,
 	cardElementOrder: [ ...DEFAULT_PRODUCT_ELEMENT_ORDER ],
 	imageHoverEffect: 'none',

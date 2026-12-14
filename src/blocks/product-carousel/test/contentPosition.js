@@ -6,6 +6,7 @@ import {
 	contentPanelColor,
 	showsPlayPause,
 } from '../styling/buildContentPositionStyles';
+import { presetStyles } from '../preset';
 
 const WRAPPER = '.gslider-test.gslider-product-carousel-wrapper';
 const CARD = `${ WRAPPER } .gslider-product-carousel-card`;
@@ -250,7 +251,11 @@ describe( 'Product Carousel content position', () => {
 					{
 						...attributes,
 						actionsOverImageMotion: 'fade',
-						actionsFullWidth: false,
+						actionsFullWidth: {
+							Desktop: false,
+							Tablet: false,
+							Mobile: false,
+						},
 					},
 					device,
 					WRAPPER
@@ -263,7 +268,7 @@ describe( 'Product Carousel content position', () => {
 		const attributes = {
 			actionsOverImage: { Desktop: true, Tablet: true, Mobile: false },
 			actionsOverImageMotion: 'slide',
-			actionsFullWidth: true,
+			actionsFullWidth: { Desktop: true, Tablet: true, Mobile: false },
 		};
 		const desktop = buildContentPositionStyles(
 			attributes,
@@ -295,6 +300,125 @@ describe( 'Product Carousel content position', () => {
 		expect( mobile ).toContain(
 			`${ ACTIONS } > * { flex: 0 1 auto; text-align: inherit; }`
 		);
+	} );
+
+	it( 'makes the buttons full width in the card on the devices that ask for it', () => {
+		const attributes = {
+			actionsFullWidth: { Desktop: false, Tablet: false, Mobile: true },
+		};
+		const ACTIONS = `${ CARD } > .gslider-product-carousel-body > .gslider-product-carousel-actions`;
+		const MOVED = `${ ACTIONS } > .gslider-product-carousel-buy-now, ${ ACTIONS } > .gslider-product-carousel-quick-view-button, ${ ACTIONS } > .added_to_cart`;
+		const mobile = buildContentPositionStyles(
+			attributes,
+			'Mobile',
+			WRAPPER
+		);
+		const desktop = buildContentPositionStyles(
+			attributes,
+			'Desktop',
+			WRAPPER
+		);
+
+		expect( mobile ).toBe(
+			[
+				`${ ACTIONS } { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 0 0; }`,
+				`${ ACTIONS } > * { flex: 1 1 100%; text-align: center; }`,
+				`${ MOVED } { margin-inline-start: 0; }`,
+				`${ ACTIONS } > .gslider-product-carousel-quick-view-button:first-child { margin-inline-start: 0; }`,
+				'',
+			].join( ' ' )
+		);
+		// The other devices get every declaration back, as the stylesheet has them.
+		expect( desktop ).toBe(
+			[
+				`${ ACTIONS } { display: block; flex-wrap: nowrap; gap: normal; padding: 12px 0 0; }`,
+				`${ ACTIONS } > * { flex: 0 1 auto; text-align: inherit; }`,
+				`${ MOVED } { margin-inline-start: 8px; }`,
+				`${ ACTIONS } > .gslider-product-carousel-quick-view-button:first-child { margin-inline-start: 0; }`,
+				'',
+			].join( ' ' )
+		);
+		// The card's layout is left to the stylesheet.
+		expect( mobile ).not.toContain( `${ CARD } {` );
+		expect(
+			buildContentPositionStyles(
+				{
+					actionsFullWidth: {
+						Desktop: false,
+						Tablet: false,
+						Mobile: false,
+					},
+				},
+				'Mobile',
+				WRAPPER
+			)
+		).toBe( '' );
+	} );
+
+	it( 'keeps full width in the card beside buttons over the image', () => {
+		const attributes = {
+			actionsOverImage: { Desktop: true, Tablet: false, Mobile: false },
+			actionsFullWidth: { Desktop: false, Tablet: false, Mobile: true },
+		};
+		const ACTIONS = `${ CARD } > .gslider-product-carousel-body > .gslider-product-carousel-actions`;
+		const mobile = buildContentPositionStyles(
+			attributes,
+			'Mobile',
+			WRAPPER
+		);
+		const tablet = buildContentPositionStyles(
+			attributes,
+			'Tablet',
+			WRAPPER
+		);
+		const desktop = buildContentPositionStyles(
+			attributes,
+			'Desktop',
+			WRAPPER
+		);
+
+		expect( mobile ).toContain(
+			'display: flex; flex-wrap: wrap; justify-content: normal; gap: 8px; padding: 12px 0 0;'
+		);
+		expect( mobile ).toContain(
+			`${ ACTIONS } > * { flex: 1 1 100%; text-align: center; }`
+		);
+		expect( tablet ).toContain(
+			'display: block; flex-wrap: nowrap; justify-content: normal; gap: normal; padding: 12px 0 0;'
+		);
+		// Over the image without full width: buttons side by side, as before.
+		expect( desktop ).toContain( 'gap: 8px; padding: 28px 12px 12px;' );
+		expect( desktop ).toContain(
+			`${ ACTIONS } > * { flex: 0 1 auto; text-align: inherit; }`
+		);
+	} );
+
+	it( 'leaves Cart Bar and Hover Actions as they were', () => {
+		const ACTIONS = `${ CARD } > .gslider-product-carousel-body > .gslider-product-carousel-actions`;
+		[ 'Desktop', 'Tablet', 'Mobile' ].forEach( ( device ) => {
+			const cartBar = buildContentPositionStyles(
+				presetStyles[ 'cart-bar' ],
+				device,
+				WRAPPER
+			);
+			const hoverActions = buildContentPositionStyles(
+				presetStyles[ 'hover-actions' ],
+				device,
+				WRAPPER
+			);
+			expect( cartBar ).toContain(
+				'gap: 0; padding: 0; background: #ffffff;'
+			);
+			expect( cartBar ).toContain(
+				`${ ACTIONS } > * { flex: 1 1 100%; text-align: center; }`
+			);
+			expect( hoverActions ).toContain(
+				'gap: 8px; padding: 28px 12px 12px;'
+			);
+			[ cartBar, hoverActions ].forEach( ( css ) =>
+				expect( css ).not.toContain( 'margin-inline-start' )
+			);
+		} );
 	} );
 
 	it( 'falls back to the theme colour without a card colour', () => {

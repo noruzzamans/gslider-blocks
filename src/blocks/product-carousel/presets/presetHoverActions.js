@@ -15,6 +15,7 @@ export const hoverActionsStyles = {
 	...classicCardStyles,
 	presetStyle: 'hover-actions',
 	actionsOverImage: allDevices( true ),
+	actionsFullWidth: allDevices( false ),
 	imageHoverEffect: 'fade',
 	showQuickView: allDevices( true ),
 };

@@ -16,7 +16,7 @@ export const cartBarStyles = {
 	presetStyle: 'cart-bar',
 	actionsOverImage: allDevices( true ),
 	actionsOverImageMotion: 'slide',
-	actionsFullWidth: true,
+	actionsFullWidth: allDevices( true ),
 	swapPriceWithRating: true,
 
 	/* A borderless card on a soft shadow. */

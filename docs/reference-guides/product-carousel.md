@@ -34,7 +34,7 @@ Every feature is free. They are listed by area.
   - badges: sale (text or discount percentage, colours, shape and position), out of stock, New, Featured, Best seller and Top rated;
   - a sale countdown;
   - buying: Add to cart, Buy now, a quantity field, variation swatches or a select, variations as their own cards, quick view, and a share button;
-  - layout: drag to reorder the card parts, content position (below, above, left, right or over the image), buttons over the image (fading in or sliding up, as buttons or one full-width bar), the rating in place of the price on hover, the whole card as a link, hover effects, or the theme's own product card.
+  - layout: drag to reorder the card parts, content position (below, above, left, right or over the image), buttons over the image (fading in or sliding up, as buttons or one full-width bar), full-width buttons per device (on phones by default: each button takes a line across the card), the rating in place of the price on hover, the whole card as a link, hover effects, or the theme's own product card.
 - **The carousel:**
   - the shared carousel modes, including marquee;
   - centered slides, free scroll, slides per step, multiple rows and adaptive height;

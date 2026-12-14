@@ -122,8 +122,13 @@ const elementAttributes = {
 	/* How the buttons over the image appear: `fade` in, or `slide` up from
 	   the bottom of the image. */
 	actionsOverImageMotion: { type: 'string', default: 'fade' },
-	/* The buttons over the image fill its bottom edge as one bar. */
-	actionsFullWidth: { type: 'boolean', default: false },
+	/* Full-width buttons, per device: in the card each part of the buttons
+	   row takes a line across the card; over the image the buttons fill its
+	   bottom edge as one bar. On phones by default, for the thumb. */
+	actionsFullWidth: {
+		type: 'object',
+		default: { Desktop: false, Tablet: false, Mobile: true },
+	},
 	/* Order of the parts of the card body (content-order.js). */
 	cardElementOrder: {
 		type: 'array',

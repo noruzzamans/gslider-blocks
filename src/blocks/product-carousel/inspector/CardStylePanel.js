@@ -116,29 +116,31 @@ const CardStylePanel = ( {
 		{ Object.values( attributes.actionsOverImage || {} ).includes(
 			true
 		) && (
-			<>
-				<Select2Control
-					label={ __( 'Button Animation', 'gslider-blocks' ) }
-					options={ ACTIONS_MOTIONS }
-					value={ attributes.actionsOverImageMotion || 'fade' }
-					onChange={ ( value ) =>
-						setAttributes( { actionsOverImageMotion: value } )
-					}
-				/>
-				<ToggleControl
-					__nextHasNoMarginBottom
-					label={ __( 'Full-Width Buttons', 'gslider-blocks' ) }
-					help={ __(
-						'The buttons fill the bottom of the image as one bar.',
-						'gslider-blocks'
-					) }
-					checked={ !! attributes.actionsFullWidth }
-					onChange={ ( value ) =>
-						setAttributes( { actionsFullWidth: value } )
-					}
-				/>
-			</>
+			<Select2Control
+				label={ __( 'Button Animation', 'gslider-blocks' ) }
+				options={ ACTIONS_MOTIONS }
+				value={ attributes.actionsOverImageMotion || 'fade' }
+				onChange={ ( value ) =>
+					setAttributes( { actionsOverImageMotion: value } )
+				}
+			/>
 		) }
+
+		<ResponsiveToggleControl
+			label={ __( 'Full-Width Buttons', 'gslider-blocks' ) }
+			toggleValue={ attributes.actionsFullWidth }
+			setToggleValue={ ( value ) =>
+				setAttributes( { actionsFullWidth: value } )
+			}
+			deviceType={ deviceType }
+			setAttributes={ setAttributes }
+		/>
+		<p className="components-base-control__help">
+			{ __(
+				'Each button takes a line across the card, which is easier to tap. Over the image, the buttons fill its bottom edge as one bar.',
+				'gslider-blocks'
+			) }
+		</p>
 
 		<BoundSpacingControl
 			label={ __( 'Padding', 'gslider-blocks' ) }
