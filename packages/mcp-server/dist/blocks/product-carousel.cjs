@@ -1896,6 +1896,18 @@ var carouselLayoutAttributes = {
     type: "string",
     default: ""
   },
+  /**
+   * Transition time in ms, per device. Declared here, after the shared
+   * carousel attributes, so the Product Carousel has its own default.
+   */
+  speed: {
+    type: "object",
+    default: {
+      Desktop: 500,
+      Tablet: 500,
+      Mobile: 500
+    }
+  },
   /** Show a quarter of the next product, per device. Off: whole cards show. On phones by default, so the row reads as a row. */
   peekNextProduct: {
     type: "object",

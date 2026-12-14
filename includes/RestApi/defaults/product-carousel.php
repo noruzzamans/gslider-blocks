@@ -106,9 +106,9 @@ return [
 		'Mobile' => 1,
 	],
 	'speed' => [
-		'Desktop' => 800,
-		'Tablet' => 800,
-		'Mobile' => 800,
+		'Desktop' => 500,
+		'Tablet' => 500,
+		'Mobile' => 500,
 	],
 	'autoplay' => false,
 	'enableLazyLoad' => false,

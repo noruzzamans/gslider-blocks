@@ -556,9 +556,9 @@
     "speed": {
       "type": "object",
       "default": {
-        "Desktop": 800,
-        "Tablet": 800,
-        "Mobile": 800
+        "Desktop": 500,
+        "Tablet": 500,
+        "Mobile": 500
       }
     },
     "autoplay": {
