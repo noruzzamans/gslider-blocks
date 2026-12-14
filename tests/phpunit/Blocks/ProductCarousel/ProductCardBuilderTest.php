@@ -4,7 +4,7 @@
  *
  * Verifies that:
  * 1. A simple product card has the image, name, price and WooCommerce's product classes, with one focusable link.
- * 2. A sale product shows WooCommerce's sale badge and both prices, and a `woocommerce_sale_flash` filter can replace the badge.
+ * 2. A sale product shows WooCommerce's sale badge and both prices, and a `woocommerce_sale_flash` filter can replace the badge; an emptied filter keeps the block's own.
  * 3. Variable, grouped and external products each render a correct card; a product without an image shows the placeholder.
  * 4. A product name with markup is printed as escaped text.
  * 5. The global post and product are the card's product while it renders, and are restored afterwards.
@@ -301,6 +301,16 @@ class ProductCardBuilderTest {
 		$html = ProductCardBuilder::render_card( $product );
 		$this->assert_contains( '<span class="onsale my-badge">-7%</span>', $html, 'A woocommerce_sale_flash filter replaces the badge' );
 		$this->assert_true( false === strpos( $html, 'Sale!' ), 'The replaced badge is not printed as well' );
+
+		// A theme that prints its own badge in its shop loop empties the filter (Astra's modern shop style).
+		$empty = static function () {
+			return '';
+		};
+		add_filter( 'woocommerce_sale_flash', $empty, 20 );
+		$html = ProductCardBuilder::render_card( $product );
+		remove_filter( 'woocommerce_sale_flash', $empty, 20 );
+		$this->assert_contains( '<span class="onsale">Sale!</span>', $html, 'An emptied woocommerce_sale_flash filter leaves the block\'s own badge' );
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $product, array( 'show_badge' => false ) ), 'onsale' ), 'The Show Sale Badge toggle still turns the badge off' );
 	}
 
 	/**

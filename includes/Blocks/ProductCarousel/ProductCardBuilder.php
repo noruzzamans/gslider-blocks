@@ -24,7 +24,8 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
      *
      * Every commerce element comes from WooCommerce: the image from
      * WC_Product::get_image(), the price from WC_Product::get_price_html()
-     * and the badge from the `woocommerce_sale_flash` filter, the link
+     * and the badge from the `woocommerce_sale_flash` filter (the block's
+     * own badge when a theme empties it), the link
      * through the `woocommerce_loop_product_link` filter. The block never
      * computes a price, so currency, tax display and plugins that filter
      * prices keep working. That HTML is printed as WooCommerce returns it,
@@ -284,7 +285,14 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
                 $badge = '<span class="gslider-product-carousel-out-of-stock">' . esc_html( '' !== $text ? $text : __( 'Out of stock', 'gslider-blocks' ) ) . '</span>';
             } elseif ( self::shows( $context, 'show_badge' ) && $product->is_on_sale() ) {
                 $badge_text = self::sale_badge_text( $product, (string) ( $context['badge_content'] ?? 'text' ), (string) ( $context['badge_text'] ?? '' ) );
-                $badge      = (string) apply_filters( 'woocommerce_sale_flash', '<span class="onsale">' . esc_html( $badge_text ) . '</span>', $post, $product );
+                $own_badge  = '<span class="onsale">' . esc_html( $badge_text ) . '</span>';
+                $badge      = (string) apply_filters( 'woocommerce_sale_flash', $own_badge, $post, $product );
+                // Some themes empty the filter because their own shop loop prints the badge
+                // (Astra's modern shop style); the carousel runs no such loop, so it keeps its own.
+                // The Show Sale Badge toggle is what turns the badge off.
+                if ( '' === trim( $badge ) ) {
+                    $badge = $own_badge;
+                }
             }
 
             // One link per card: with the name linked, the image link is a pointer-only duplicate.

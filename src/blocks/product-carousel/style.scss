@@ -188,6 +188,13 @@ $pagination: ".swiper-pagination-product-carousel";
 			margin: 0;
 			vertical-align: middle;
 		}
+
+		/* Empty stars: a faint version of the card's text colour, whatever
+		   colour the theme gives them, so the filled ones stand out on any
+		   card and colour scheme. */
+		.star-rating::before {
+			color: color-mix(in srgb, currentcolor 25%, transparent);
+		}
 	}
 
 	.gslider-product-carousel-stock {
