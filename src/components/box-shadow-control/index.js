@@ -1,6 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import React, { useState, useEffect } from 'react';
 import Control from './control';
+import { buildShadowStyle, fillShadowValues } from './shadowValue';
 import { Dashicon, BaseControl, Button, Dropdown } from '@wordpress/components';
 
 export default function BoxShadowSettingsControl( {
@@ -18,26 +19,14 @@ export default function BoxShadowSettingsControl( {
 	}, [ boxShadow, onBoxShadowChange ] );
 
 	useEffect( () => {
-		const boxShadowStyle = boxShadow
-			.map( ( value, index ) => {
-				if ( index === 4 ) {
-					return value;
-				}
-				if ( index === 5 ) {
-					return value;
-				}
-				return `${ value }px`;
-			} )
-			.join( ' ' );
-
 		if ( onBoxShadowStyleChange ) {
-			onBoxShadowStyleChange( boxShadowStyle );
+			onBoxShadowStyleChange( buildShadowStyle( boxShadow ) );
 		}
 	}, [ boxShadow, onBoxShadowStyleChange ] );
 
 	function onChangeHandler( value, index ) {
 		setBoxShadow( ( prevBoxShadow ) => {
-			const newBoxShadow = [ ...prevBoxShadow ];
+			const newBoxShadow = fillShadowValues( prevBoxShadow, index );
 			switch ( index ) {
 				case 5:
 					newBoxShadow[ index ] = value;
