@@ -33,13 +33,13 @@ const carouselLayoutAttributes = {
 		type: 'string',
 		default: '',
 	},
-	/** Show a quarter of the next product, per device. Off: whole cards show. */
+	/** Show a quarter of the next product, per device. Off: whole cards show. On phones by default, so the row reads as a row. */
 	peekNextProduct: {
 		type: 'object',
 		default: {
 			Desktop: false,
 			Tablet: false,
-			Mobile: false,
+			Mobile: true,
 		},
 	},
 	/**

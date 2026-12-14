@@ -408,7 +408,7 @@ class ProductCarouselRendererTest {
 		$this->assert_same( 4, substr_count( $html, '<div class="swiper-slide">' ), 'Every product is a slide' );
 		$this->assert_contains( 'Product 4', $html, 'The product cards are printed' );
 		$this->assert_same( 'slide', $settings['effect'] ?? null, 'The carousel slides' );
-		$this->assert_same( array( 3, 2, 1 ), array( $settings['breakpoints']['1025']['slidesPerView'] ?? null, $settings['breakpoints']['768']['slidesPerView'] ?? null, $settings['breakpoints']['0']['slidesPerView'] ?? null ), 'Three, two and one columns by default' );
+		$this->assert_same( array( 3, 2, 1.25 ), array( $settings['breakpoints']['1025']['slidesPerView'] ?? null, $settings['breakpoints']['768']['slidesPerView'] ?? null, $settings['breakpoints']['0']['slidesPerView'] ?? null ), 'Three, two and one columns by default, with a quarter of the next product on phones' );
 		$this->assert_same( true, $settings['loop'] ?? null, 'Loop is on by default' );
 		$this->assert_same( false, $settings['autoplay'] ?? null, 'Autoplay is off by default' );
 		$this->assert_same( false, $settings['breakpoints']['0']['navigation']['enabled'] ?? null, 'Arrows are off on phones by default' );
@@ -527,7 +527,22 @@ class ProductCarouselRendererTest {
 		$this->assert_same( 4, $settings['breakpoints']['1025']['slidesPerView'] ?? null, 'Desktop shows whole cards' );
 		$this->assert_same( 2.25, $settings['breakpoints']['768']['slidesPerView'] ?? null, 'Tablets show a quarter of the next product' );
 		$this->assert_same( 1.25, $settings['breakpoints']['0']['slidesPerView'] ?? null, 'A missing column count uses its default before the peek is added' );
-		$this->assert_same( array( 'blockId' => 'x' ), ProductCarouselRenderer::swiper_attributes( array( 'blockId' => 'x' ) ), 'Without peek the attributes are left as they are' );
+		$off = array(
+			'blockId'         => 'x',
+			'peekNextProduct' => array(
+				'Desktop' => false,
+				'Tablet'  => false,
+				'Mobile'  => false,
+			),
+		);
+		$this->assert_same( $off, ProductCarouselRenderer::swiper_attributes( $off ), 'With peek off on every device the attributes are left as they are' );
+
+		$settings = $this->settings_of( ProductCarouselRenderer::render( array() ) );
+		$this->assert_same( 1.25, $settings['breakpoints']['0']['slidesPerView'] ?? null, 'A block without the attribute shows a quarter of the next product on phones' );
+		$this->assert_same( 2, $settings['breakpoints']['768']['slidesPerView'] ?? null, 'and whole cards on tablets' );
+		$this->assert_same( 3, $settings['breakpoints']['1025']['slidesPerView'] ?? null, 'and on desktops' );
+		$settings = $this->settings_of( ProductCarouselRenderer::render( array( 'peekNextProduct' => $off['peekNextProduct'] ) ) );
+		$this->assert_same( 1, $settings['breakpoints']['0']['slidesPerView'] ?? null, 'Peek turned off shows one whole card on phones' );
 	}
 
 	/**

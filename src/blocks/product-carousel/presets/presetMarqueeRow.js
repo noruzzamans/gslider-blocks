@@ -21,6 +21,7 @@ export const marqueeRowStyles = {
 	carouselMode: 'marquee',
 	marqueeSpeed: 7000,
 	carouselPerColumn: { Desktop: 5, Tablet: 3, Mobile: 2 },
+	peekNextProduct: allDevices( false ),
 	carouselPerColumnGap: { Desktop: 16, Tablet: 12, Mobile: 12 },
 
 	showSaleBadge: allDevices( false ),

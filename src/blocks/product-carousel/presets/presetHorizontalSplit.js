@@ -19,6 +19,7 @@ export const horizontalSplitStyles = {
 	presetStyle: 'horizontal-split',
 	contentPosition: { Desktop: 'right', Tablet: 'right', Mobile: 'below' },
 	carouselPerColumn: allDevices( 1 ),
+	peekNextProduct: allDevices( false ),
 	carouselPerColumnGap: { Desktop: 24, Tablet: 20, Mobile: 16 },
 
 	showProductDescription: allDevices( true ),

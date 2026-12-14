@@ -732,7 +732,8 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
          * The attributes the Swiper settings are built from, with peek applied.
          *
          * Peek adds a quarter of a column on the devices where it is on, so
-         * part of the next product shows. Whole cards show by default.
+         * part of the next product shows. By default it is on for phones
+         * only; a block without the attribute takes that default.
          *
          * @since 1.2.4
          *
@@ -740,7 +741,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
          * @return array Attributes for SwiperSettingsBuilder.
          */
         public static function swiper_attributes( array $attributes ): array {
-            $peek = isset( $attributes['peekNextProduct'] ) && is_array( $attributes['peekNextProduct'] ) ? $attributes['peekNextProduct'] : array();
+            $peek = isset( $attributes['peekNextProduct'] ) && is_array( $attributes['peekNextProduct'] ) ? $attributes['peekNextProduct'] : array( 'Mobile' => true );
             if ( empty( array_filter( $peek ) ) ) {
                 return $attributes;
             }

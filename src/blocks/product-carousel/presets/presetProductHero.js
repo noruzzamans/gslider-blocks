@@ -18,6 +18,7 @@ export const productHeroStyles = {
 	presetStyle: 'product-hero',
 	carouselEffect: 'fade',
 	carouselPerColumn: allDevices( 1 ),
+	peekNextProduct: allDevices( false ),
 	carouselPerColumnGap: allDevices( 24 ),
 	contentPosition: { Desktop: 'right', Tablet: 'right', Mobile: 'below' },
 

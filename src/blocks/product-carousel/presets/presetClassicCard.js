@@ -47,7 +47,7 @@ export const classicCardStyles = {
 	carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
 	carouselPerColumnGap: { Desktop: 24, Tablet: 20, Mobile: 16 },
 	centeredSlides: false,
-	peekNextProduct: allDevices( false ),
+	peekNextProduct: { Desktop: false, Tablet: false, Mobile: true },
 	showThumbsNav: false,
 	showNavigation: { Desktop: true, Tablet: true, Mobile: false },
 	showPagination: allDevices( true ),

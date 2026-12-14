@@ -1,5 +1,5 @@
 import { __ } from '@wordpress/i18n';
-import { classicCardStyles } from './presetClassicCard';
+import { classicCardStyles, allDevices } from './presetClassicCard';
 
 /**
  * Center Spotlight: the Classic Card look in a centred coverflow. The
@@ -18,6 +18,7 @@ export const centerSpotlightStyles = {
 	carouselEffect: 'coverflow',
 	centeredSlides: true,
 	carouselPerColumn: { Desktop: 3, Tablet: 3, Mobile: 1 },
+	peekNextProduct: allDevices( false ),
 	carouselPerColumnGap: { Desktop: 24, Tablet: 20, Mobile: 16 },
 };
 
