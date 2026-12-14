@@ -145,7 +145,9 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          *   0 (default) keeps the store's placeholder.
          * - `hover_image`: `none` (default), `fade`, `slide`, `zoom` or `flip`: the
          *   first gallery image shows on hover and keyboard focus.
-         * - `lazy_load`: whether the image loads lazily, default true.
+         * - `lazy_load`: whether the image loads lazily, default true; `'auto'`
+         *   leaves the choice to WordPress, which loads the first images of a
+         *   page at once and the later ones lazily.
          * - `fetch_priority`: `high` to ask the browser for the image first;
          *   anything else leaves WordPress's choice.
          *
@@ -255,8 +257,9 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             }
 
             $image_size = isset( $context['image_size'] ) && '' !== (string) $context['image_size'] ? (string) $context['image_size'] : 'woocommerce_thumbnail';
-            $lazy_load  = ! isset( $context['lazy_load'] ) || ! empty( $context['lazy_load'] );
-            $image_attr = array( 'loading' => $lazy_load ? 'lazy' : 'eager' );
+            $lazy_load  = $context['lazy_load'] ?? true;
+            // Automatic: no `loading` attribute, so WordPress decides as for the other images early in the page.
+            $image_attr = 'auto' === $lazy_load ? array() : array( 'loading' => $lazy_load ? 'lazy' : 'eager' );
             if ( isset( $context['fetch_priority'] ) && 'high' === $context['fetch_priority'] ) {
                 $image_attr['fetchpriority'] = 'high';
             }

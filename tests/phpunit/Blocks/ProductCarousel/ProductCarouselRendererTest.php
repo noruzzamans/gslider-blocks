@@ -997,7 +997,8 @@ class ProductCarouselRendererTest {
 		$calls = array();
 
 		ProductCarouselRenderer::render( array() );
-		$this->assert_same( array_fill( 0, 6, 'lazy' ), array_column( $calls, 'loading' ), 'Every image loads lazily by default' );
+		$this->assert_same( array(), array_column( array_slice( $calls, 0, 3 ), 'loading' ), 'By default WordPress decides for the three cards of the first view' );
+		$this->assert_same( array( 'lazy', 'lazy', 'lazy' ), array_column( array_slice( $calls, 3 ), 'loading' ), 'and the later cards load lazily' );
 		$this->assert_same( array(), array_filter( array_column( $calls, 'fetchpriority' ) ), 'No image asks for a high priority by default' );
 
 		$calls = array();

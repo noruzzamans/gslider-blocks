@@ -36,6 +36,7 @@
  * 31. A product video from a custom field (YouTube, Vimeo, or a media library video by ID or URL) adds a click-to-load facade over the image, named with the product; other values and protected fields add none.
  * 32. The quick view button is hidden until the script shows it, opens a dialog, carries the route address and its messages, and prints only when turned on, with or without the add to cart button.
  * 33. A variation's card adds it with its attributes through the cart module, and its quick view opens its product.
+ * 34. An automatic image carries no `loading` attribute, so WordPress decides; a lazy card stays lazy and an eager card keeps its high priority, for the product image and a chosen placeholder.
  *
  * @package GSlider\Tests\Blocks\ProductCarousel
  */
@@ -216,6 +217,7 @@ class ProductCardBuilderTest {
 		$this->test_video();
 		$this->test_quick_view_button();
 		$this->test_variation_card();
+		$this->test_image_loading();
 		fwrite( STDOUT, "\nAll ProductCardBuilder tests passed.\n" );
 	}
 
@@ -1540,6 +1542,38 @@ class ProductCardBuilderTest {
 
 		$open = gslider_wc_stub_add_product( array( 'name' => 'Polo - Any', 'regular_price' => '20', 'parent_id' => $parent->get_id(), 'meta' => array( '_gslider_stub_attributes' => array( 'attribute_pa_color' => '' ) ) ), 'variation' );
 		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $open ), 'data-gslider-add-to-cart' ), 'A variation with an open attribute keeps WooCommerce\'s link' );
+	}
+
+	/**
+	 * Test 34: how the card image loads.
+	 *
+	 * @return void
+	 */
+	public function test_image_loading(): void {
+		$this->reset();
+		$with    = gslider_wc_stub_add_product( array( 'name' => 'Lamp', 'image_id' => 610, 'gallery_image_ids' => array( 611 ) ) );
+		$without = gslider_wc_stub_add_product( array( 'name' => 'No Photo' ) );
+		$image   = static function ( string $html ): string {
+			return preg_match( '/<img[^>]*class="[^"]*(?:wp-post-image|attachment-woocommerce_thumbnail)[^"]*"[^>]*>/', $html, $match ) ? $match[0] : '';
+		};
+
+		$card = ProductCardBuilder::render_card( $with, array( 'lazy_load' => 'auto', 'hover_image' => 'fade' ) );
+		$auto = $image( $card );
+		$this->assert_contains( 'image-610-woocommerce_thumbnail.jpg', $auto, 'The automatic card shows the product image' );
+		$this->assert_true( false === strpos( $auto, 'loading=' ), 'An automatic image has no loading attribute, so WordPress decides' );
+		$this->assert_true( false === strpos( $auto, 'fetchpriority=' ), 'and no forced priority' );
+		$this->assert_contains( 'loading="lazy"', substr( $card, (int) strpos( $card, 'gslider-product-carousel-hover-image"' ) - 300 ), 'The hover image still loads lazily' );
+
+		$placeholder = $image( ProductCardBuilder::render_card( $without, array( 'lazy_load' => 'auto', 'placeholder_id' => 95 ) ) );
+		$this->assert_contains( 'image-95-woocommerce_thumbnail.jpg', $placeholder, 'The automatic card shows a chosen placeholder' );
+		$this->assert_true( false === strpos( $placeholder, 'loading=' ), 'also without a loading attribute' );
+
+		$this->assert_contains( 'loading="lazy"', $image( ProductCardBuilder::render_card( $with, array( 'lazy_load' => true ) ) ), 'A later card stays lazy' );
+		$this->assert_contains( 'loading="lazy"', $image( ProductCardBuilder::render_card( $without, array( 'placeholder_id' => 95 ) ) ), 'and so does a chosen placeholder' );
+
+		$eager = $image( ProductCardBuilder::render_card( $with, array( 'lazy_load' => false, 'fetch_priority' => 'high' ) ) );
+		$this->assert_contains( 'loading="eager"', $eager, 'An above-the-fold card loads at once' );
+		$this->assert_contains( 'fetchpriority="high"', $eager, 'with a high priority' );
 	}
 }
 

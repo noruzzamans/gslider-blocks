@@ -131,19 +131,18 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
                 $queried = ProductVariationCards::expand( $queried, $variation_mode, (string) $query_options['source'], ! empty( $query_options['hide_out_of_stock'] ), in_array( $query_options['source'], ProductQueryBuilder::CHOSEN_SOURCES, true ) ? ProductQueryBuilder::MAX_PRODUCTS : (int) $query_options['count'] );
             }
 
-            $eager_cards  = ! empty( $attributes['aboveTheFold'] ) ? self::first_view_count( $attributes ) : 0;
+            // The first view's images load at once with the block above the fold; otherwise WordPress decides for them.
+            $first_view   = self::first_view_count( $attributes );
+            $first_images = ! empty( $attributes['aboveTheFold'] )
+                ? array(
+                    'lazy_load'      => false,
+                    'fetch_priority' => 'high',
+                )
+                : array( 'lazy_load' => 'auto' );
             $slides       = array();
             $shown        = array();
             foreach ( $queried as $product ) {
-                $options = count( $slides ) < $eager_cards
-                    ? array_merge(
-                        $card_context,
-                        array(
-                            'lazy_load'      => false,
-                            'fetch_priority' => 'high',
-                        )
-                    )
-                    : $card_context;
+                $options = count( $slides ) < $first_view ? array_merge( $card_context, $first_images ) : $card_context;
                 $card = 'theme' === ( $attributes['cardSource'] ?? '' ) ? ProductCardBuilder::render_theme_card( $product ) : ProductCardBuilder::render_card( $product, $options );
                 if ( '' !== $card ) {
                     $slides[] = $card;
