@@ -32,6 +32,12 @@ import initNewsTicker from './ticker';
 /** Editor-only attributes that must not make useBlockIdGenerator issue a new ID. */
 const BLOCK_ID_EXCLUDE_KEYS = [ 'deviceType' ];
 
+/**
+ * Fallback for missing editor data. One shared array keeps the useSelect
+ * result stable; a new [] on every call makes it re-render and warn.
+ */
+const NO_ITEMS = [];
+
 /** Headlines shown in the inserter preview. */
 const PREVIEW_POSTS = [
 	{
@@ -146,10 +152,10 @@ export default function Edit( {
 			const editor = select( 'core/editor' ) || {};
 			return {
 				currentPostId: editor.getCurrentPostId?.() ?? null,
-				taxonomies: select( 'core' ).getTaxonomies?.() || [],
+				taxonomies: select( 'core' ).getTaxonomies?.() || NO_ITEMS,
 				postCategories:
-					editor.getEditedPostAttribute?.( 'categories' ) || [],
-				postTags: editor.getEditedPostAttribute?.( 'tags' ) || [],
+					editor.getEditedPostAttribute?.( 'categories' ) || NO_ITEMS,
+				postTags: editor.getEditedPostAttribute?.( 'tags' ) || NO_ITEMS,
 				currentType: editor.getCurrentPostType?.() ?? null,
 			};
 		}, [] );

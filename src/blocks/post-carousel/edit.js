@@ -83,6 +83,12 @@ import {
 const MANY_SLIDES = 8;
 
 /**
+ * Fallback for missing editor data. One shared array keeps the useSelect
+ * result stable; a new [] on every call makes it re-render and warn.
+ */
+const NO_ITEMS = [];
+
+/**
  * Render the content of one custom navigation arrow.
  *
  * Mirrors NavigationBuilder::render_arrow_button(): each arrow resolves its
@@ -575,13 +581,13 @@ export default function Edit( {
 		const { getTaxonomies } = select( 'core' );
 		return {
 			currentPostId: getCurrentPostId ? getCurrentPostId() : null,
-			taxonomies: getTaxonomies ? getTaxonomies() || [] : [],
+			taxonomies: getTaxonomies ? getTaxonomies() || NO_ITEMS : NO_ITEMS,
 			currentPostCategories: getEditedPostAttribute
-				? getEditedPostAttribute( 'categories' ) || []
-				: [],
+				? getEditedPostAttribute( 'categories' ) || NO_ITEMS
+				: NO_ITEMS,
 			currentPostTags: getEditedPostAttribute
-				? getEditedPostAttribute( 'tags' ) || []
-				: [],
+				? getEditedPostAttribute( 'tags' ) || NO_ITEMS
+				: NO_ITEMS,
 			currentPostType: getCurrentPostType ? getCurrentPostType() : null,
 		};
 	}, [] );

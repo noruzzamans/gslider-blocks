@@ -36,6 +36,9 @@ import { VARIATION_CARD_SOURCES } from '../components/variationCards';
 import ContentOrderControl from '@Components/content-order-control';
 import { useSkuLookup } from '@Utils/hooks/useSkuLookup';
 
+/** Shared fallback so the user list stays the same array until it loads. */
+const NO_USERS = [];
+
 const PRODUCT_SOURCE_OPTIONS = [
 	{ value: 'latest', label: __( 'Latest', 'gslider-blocks' ) },
 	{ value: 'featured', label: __( 'Featured', 'gslider-blocks' ) },
@@ -279,7 +282,7 @@ const AuthorAndFieldFilters = ( { attributes, setAttributes } ) => {
 					who: 'authors',
 					per_page: 100,
 					_fields: 'id,name',
-				} ) || [],
+				} ) || NO_USERS,
 			canEditPosts: Boolean( core.canUser( 'create', 'posts' ) ),
 		};
 	}, [] );
