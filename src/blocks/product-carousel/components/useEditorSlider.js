@@ -60,6 +60,20 @@ export const previewSettings = ( settings, deviceType ) => {
 };
 
 /**
+ * Whether the editor shows the desktop grid of the "Desktop Grid / Mobile
+ * Carousel" mode. The page draws the grid with a 1025px media query, which
+ * in the editor tests the canvas, usually narrower than that; the Desktop
+ * preview gets the grid from the `editor-device-desktop` class instead, and
+ * no Swiper runs, as in the Post Carousel editor.
+ *
+ * @param {Object} attributes Block attributes.
+ * @param {string} deviceType Previewed device.
+ * @return {boolean} True for the grid.
+ */
+export const showsEditorDesktopGrid = ( attributes, deviceType ) =>
+	attributes?.carouselMode === 'mobile-only' && deviceType === 'Desktop';
+
+/**
  * Swiper finds a selector in its own document, the editor's, not the
  * canvas: give it the elements of the block instead.
  *

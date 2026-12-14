@@ -20,7 +20,11 @@ import {
 } from '@Utils/getProductQueryArgs';
 import { toAllDevices } from '@Carousel/inspector/deviceIndependent';
 import ProductCard from './ProductCard';
-import { useSliderShell, useEditorSwiper } from './useEditorSlider';
+import {
+	useSliderShell,
+	useEditorSwiper,
+	showsEditorDesktopGrid,
+} from './useEditorSlider';
 import { useVariationCards } from './useVariationCards';
 import { useCustomField } from './useCustomField';
 import { parseVideo } from '@Carousel/embedVideo';
@@ -333,14 +337,21 @@ const ProductPreview = ( {
 	const sliderShell = hasCards ? shell : null;
 	const swiperRef = useRef( null );
 	const rebuildKey = products.map( ( product ) => product.id ).join( ',' );
+	// The desktop grid of the "Desktop Grid / Mobile Carousel" mode: no Swiper.
+	const desktopGrid = showsEditorDesktopGrid( attributes, deviceType );
 	useEditorSwiper( {
 		swiperRef,
-		shell: sliderShell,
+		shell: desktopGrid ? null : sliderShell,
 		deviceType,
 		isHeld: isSelected,
 		rebuildKey,
 	} );
-	const sliderClasses = sliderShell?.classes?.join( ' ' ) || '';
+	const sliderClasses = sliderShell
+		? [
+				...( sliderShell.classes || [] ),
+				...( desktopGrid ? [ 'editor-device-desktop' ] : [] ),
+		  ].join( ' ' )
+		: '';
 	useEffect( () => {
 		onSliderClasses?.( sliderClasses );
 	}, [ sliderClasses, onSliderClasses ] );

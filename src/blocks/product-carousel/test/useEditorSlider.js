@@ -23,7 +23,10 @@ jest.mock(
 	{ virtual: true }
 );
 
-import { previewSettings } from '../components/useEditorSlider';
+import {
+	previewSettings,
+	showsEditorDesktopGrid,
+} from '../components/useEditorSlider';
 
 const settings = {
 	loop: true,
@@ -59,5 +62,23 @@ describe( 'previewSettings', () => {
 		expect( previewSettings( { speed: 300 }, 'Tablet' ) ).toEqual( {
 			speed: 300,
 		} );
+	} );
+} );
+
+describe( 'showsEditorDesktopGrid', () => {
+	it( 'shows the grid only for the mobile-only mode in the Desktop preview', () => {
+		const grid = { carouselMode: 'mobile-only' };
+		expect( showsEditorDesktopGrid( grid, 'Desktop' ) ).toBe( true );
+		expect( showsEditorDesktopGrid( grid, 'Tablet' ) ).toBe( false );
+		expect( showsEditorDesktopGrid( grid, 'Mobile' ) ).toBe( false );
+	} );
+
+	it( 'keeps the carousel for the other modes', () => {
+		[ 'carousel', 'marquee', undefined ].forEach( ( carouselMode ) =>
+			expect(
+				showsEditorDesktopGrid( { carouselMode }, 'Desktop' )
+			).toBe( false )
+		);
+		expect( showsEditorDesktopGrid( undefined, 'Desktop' ) ).toBe( false );
 	} );
 } );
