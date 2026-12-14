@@ -3,8 +3,9 @@ import { classicCardStyles } from './presetClassicCard';
 
 /**
  * Responsive Grid: the Classic Card look in a four-column grid on desktops,
- * which becomes a swipeable carousel with bullets and no arrows on tablets
- * and phones, with part of the next product in view on phones.
+ * which becomes a swipeable carousel with bullets on tablets and phones,
+ * arrows on tablets as in Post Carousel's Responsive Grid, and part of the
+ * next product in view on phones.
  *
  * It starts from the Classic Card values, so it sets every key of the shared
  * preset key set, and changes only the layout keys. The grid is the shared
@@ -19,7 +20,7 @@ export const responsiveGridStyles = {
 	carouselPerColumn: { Desktop: 4, Tablet: 2, Mobile: 1 },
 	carouselPerColumnGap: { Desktop: 24, Tablet: 20, Mobile: 16 },
 	peekNextProduct: { Desktop: false, Tablet: false, Mobile: true },
-	showNavigation: { Desktop: false, Tablet: false, Mobile: false },
+	showNavigation: { Desktop: true, Tablet: true, Mobile: false },
 	showPagination: { Desktop: true, Tablet: true, Mobile: true },
 };
 
@@ -102,7 +103,7 @@ const presetResponsiveGrid = {
 	value: 'responsive-grid',
 	label: __( 'Responsive Grid', 'gslider-blocks' ),
 	description: __(
-		'Classic cards in a grid on desktops that becomes a swipeable carousel with bullets on tablets and phones.',
+		'Classic cards in a grid on desktops that becomes a swipeable carousel with bullets on tablets and phones, and arrows on tablets.',
 		'gslider-blocks'
 	),
 	preview: <ResponsiveGridPreview />,

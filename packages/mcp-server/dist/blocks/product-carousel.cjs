@@ -4229,7 +4229,7 @@ var responsiveGridStyles = {
   carouselPerColumn: { Desktop: 4, Tablet: 2, Mobile: 1 },
   carouselPerColumnGap: { Desktop: 24, Tablet: 20, Mobile: 16 },
   peekNextProduct: { Desktop: false, Tablet: false, Mobile: true },
-  showNavigation: { Desktop: false, Tablet: false, Mobile: false },
+  showNavigation: { Desktop: true, Tablet: true, Mobile: false },
   showPagination: { Desktop: true, Tablet: true, Mobile: true }
 };
 var ResponsiveGridPreview = () => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
@@ -4322,7 +4322,7 @@ var presetResponsiveGrid = {
   value: "responsive-grid",
   label: (0, import_i18n3.__)("Responsive Grid", "gslider-blocks"),
   description: (0, import_i18n3.__)(
-    "Classic cards in a grid on desktops that becomes a swipeable carousel with bullets on tablets and phones.",
+    "Classic cards in a grid on desktops that becomes a swipeable carousel with bullets on tablets and phones, and arrows on tablets.",
     "gslider-blocks"
   ),
   preview: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(ResponsiveGridPreview, {}),
