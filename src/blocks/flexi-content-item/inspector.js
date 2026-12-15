@@ -230,7 +230,7 @@ const Inspector = ( { attributes, setAttributes } ) => {
 					deviceType={ deviceType }
 					setAttributes={ setAttributes }
 				/>
-				{ sliderItemOverlaySwitcher && (
+				{ sliderItemOverlaySwitcher?.[ deviceType ] && (
 					<>
 						<ColorControl
 							label={ __( 'Overlay Color', 'gslider-blocks' ) }
@@ -240,7 +240,7 @@ const Inspector = ( { attributes, setAttributes } ) => {
 									sliderItemOverlayClassicColor: value,
 								} )
 							}
-							defaultColor="rgba(0, 0, 0, 0.5)"
+							defaultColor="#000000"
 						/>
 						<ResponsiveRangeControl
 							min={ 0 }
@@ -254,7 +254,8 @@ const Inspector = ( { attributes, setAttributes } ) => {
 								} )
 							}
 							deviceType={ deviceType }
-							setAttributes={ setAttributes }
+							resetFallbackValue={ '0.5' }
+							isRangeUnit={ false }
 						/>
 					</>
 				) }

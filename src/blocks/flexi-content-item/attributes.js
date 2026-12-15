@@ -135,16 +135,24 @@ const attributes = {
 		},
 	},
 	sliderItemOverlaySwitcher: {
-		type: 'boolean',
-		default: false,
+		type: 'object',
+		default: {
+			Desktop: false,
+			Tablet: false,
+			Mobile: false,
+		},
 	},
 	sliderItemOverlayClassicColor: {
 		type: 'string',
-		default: 'rgba(0, 0, 0, 0.5)',
+		default: '#000000',
 	},
 	sliderItemOverlayOpacity: {
-		type: 'number',
-		default: 0.5,
+		type: 'object',
+		default: {
+			Desktop: 0.5,
+			Tablet: 0.5,
+			Mobile: 0.5,
+		},
 	},
 	/** End slider Item Background */
 };

@@ -211,22 +211,49 @@ const generateFlexiContentItemStyle = ( attributes ) => {
             }
         }
     `;
-	/** Background overlay (pseudo-element, only emitted when enabled) */
-	const sliderItemOverlayCSS = sliderItemOverlaySwitcher
+	/**
+	 * Background overlay (a ::before layer under the content).
+	 * The toggle and the opacity hold one value per device; no CSS is
+	 * emitted while the overlay is off on every device.
+	 */
+	const overlayOn = ( device ) =>
+		sliderItemOverlaySwitcher?.[ device ] === true;
+	const overlayOpacity = ( device ) => {
+		const value = parseFloat( sliderItemOverlayOpacity?.[ device ] );
+		return Number.isFinite( value )
+			? Math.min( Math.max( value, 0 ), 1 )
+			: 0.5;
+	};
+	const overlayDeviceCSS = ( device ) => `
+            display: ${ overlayOn( device ) ? 'block' : 'none' };
+            opacity: ${ overlayOpacity( device ) };`;
+
+	const sliderItemOverlayCSS = [ 'Desktop', 'Tablet', 'Mobile' ].some(
+		overlayOn
+	)
 		? `
         .${ blockId }.flexi-content-item::before {
             content: '';
             position: absolute;
             inset: 0;
-            background-color: ${ sliderItemOverlayClassicColor };
-            opacity: ${ sliderItemOverlayOpacity };
+            background-color: ${ sliderItemOverlayClassicColor || '#000000' };
             z-index: 1;
             pointer-events: none;
-            transition: opacity 0.3s ease;
+            ${ overlayDeviceCSS( 'Desktop' ) }
         }
         .${ blockId }.flexi-content-item > * {
             position: relative;
             z-index: 2;
+        }
+        @media only screen and (max-width: 1024px) {
+            .${ blockId }.flexi-content-item::before {
+                ${ overlayDeviceCSS( 'Tablet' ) }
+            }
+        }
+        @media only screen and (max-width: 767px) {
+            .${ blockId }.flexi-content-item::before {
+                ${ overlayDeviceCSS( 'Mobile' ) }
+            }
         }`
 		: '';
 
