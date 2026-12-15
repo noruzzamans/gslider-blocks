@@ -135,24 +135,32 @@ const attributes = {
 		},
 	},
 	sliderItemOverlaySwitcher: {
-		type: 'object',
-		default: {
-			Desktop: false,
-			Tablet: false,
-			Mobile: false,
-		},
+		type: 'boolean',
+		default: false,
+	},
+	sliderItemOverlayType: {
+		type: 'string',
+		default: 'classic',
 	},
 	sliderItemOverlayClassicColor: {
 		type: 'string',
 		default: '#000000',
 	},
+	sliderItemOverlayGradientColor: {
+		type: 'string',
+		default: '',
+	},
+	sliderItemOverlayCustomGradientSwitcher: {
+		type: 'boolean',
+		default: false,
+	},
+	sliderItemOverlayCustomGradientInputValue: {
+		type: 'string',
+		default: '',
+	},
 	sliderItemOverlayOpacity: {
-		type: 'object',
-		default: {
-			Desktop: 0.5,
-			Tablet: 0.5,
-			Mobile: 0.5,
-		},
+		type: 'number',
+		default: 0.5,
 	},
 	/** End slider Item Background */
 };

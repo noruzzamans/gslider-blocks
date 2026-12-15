@@ -38,7 +38,11 @@ const generateFlexiContentItemStyle = ( attributes ) => {
 		/** End slider Item Background */
 
 		sliderItemOverlaySwitcher,
+		sliderItemOverlayType,
 		sliderItemOverlayClassicColor,
+		sliderItemOverlayGradientColor,
+		sliderItemOverlayCustomGradientSwitcher,
+		sliderItemOverlayCustomGradientInputValue,
 		sliderItemOverlayOpacity,
 	} = attributes;
 
@@ -212,50 +216,37 @@ const generateFlexiContentItemStyle = ( attributes ) => {
         }
     `;
 	/**
-	 * Background overlay (a ::before layer under the content).
-	 * The toggle and the opacity hold one value per device; no CSS is
-	 * emitted while the overlay is off on every device.
+	 * Background overlay: a ::before layer between the slide background and
+	 * its content, built the same way as the Image Slider item overlay.
 	 */
-	const overlayOn = ( device ) =>
-		sliderItemOverlaySwitcher?.[ device ] === true;
-	const overlayOpacity = ( device ) => {
-		const value = parseFloat( sliderItemOverlayOpacity?.[ device ] );
-		return Number.isFinite( value )
-			? Math.min( Math.max( value, 0 ), 1 )
-			: 0.5;
-	};
-	const overlayDeviceCSS = ( device ) => `
-            display: ${ overlayOn( device ) ? 'block' : 'none' };
-            opacity: ${ overlayOpacity( device ) };`;
+	let sliderItemOverlayCSS = '';
+	if ( sliderItemOverlaySwitcher ) {
+		const overlayColor =
+			sliderItemOverlayType === 'gradient'
+				? sliderItemOverlayGradientColor
+				: sliderItemOverlayClassicColor;
+		const overlayBackground =
+			sliderItemOverlayType === 'gradient' &&
+			sliderItemOverlayCustomGradientSwitcher &&
+			sliderItemOverlayCustomGradientInputValue
+				? sliderItemOverlayCustomGradientInputValue
+				: overlayColor;
 
-	const sliderItemOverlayCSS = [ 'Desktop', 'Tablet', 'Mobile' ].some(
-		overlayOn
-	)
-		? `
+		sliderItemOverlayCSS = `
         .${ blockId }.flexi-content-item::before {
             content: '';
             position: absolute;
             inset: 0;
-            background-color: ${ sliderItemOverlayClassicColor || '#000000' };
+            background: ${ overlayBackground || 'transparent' };
+            opacity: ${ sliderItemOverlayOpacity ?? 0.5 };
             z-index: 1;
             pointer-events: none;
-            ${ overlayDeviceCSS( 'Desktop' ) }
         }
         .${ blockId }.flexi-content-item > * {
             position: relative;
             z-index: 2;
-        }
-        @media only screen and (max-width: 1024px) {
-            .${ blockId }.flexi-content-item::before {
-                ${ overlayDeviceCSS( 'Tablet' ) }
-            }
-        }
-        @media only screen and (max-width: 767px) {
-            .${ blockId }.flexi-content-item::before {
-                ${ overlayDeviceCSS( 'Mobile' ) }
-            }
-        }`
-		: '';
+        }`;
+	}
 
 	/** End All Block Style */
 

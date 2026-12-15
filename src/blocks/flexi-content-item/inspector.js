@@ -1,10 +1,7 @@
 /* eslint-disable no-unused-vars, jsdoc/require-param, jsdoc/check-line-alignment, jsdoc/check-alignment, react-hooks/exhaustive-deps */
 import { __ } from '@wordpress/i18n';
 import { useEffect, memo } from '@wordpress/element';
-import { PanelBody } from '@wordpress/components';
-import ColorControl from '@Components/color-control';
-import ResponsiveRangeControl from '@Components/responsive-range-control';
-import ResponsiveToggleControl from '@Components/responsive-toggle-control';
+import { PanelBody, ToggleControl, RangeControl } from '@wordpress/components';
 import InspectorControl from '@Components/inspector-controls';
 import BackgroundControl from '@Components/background-control';
 import { useDeviceType } from '@Utils/displayType';
@@ -40,7 +37,11 @@ const Inspector = ( { attributes, setAttributes } ) => {
 		sliderItemHoverBackgroundImageSize,
 		/** End slider Item Background */
 		sliderItemOverlaySwitcher,
+		sliderItemOverlayType,
 		sliderItemOverlayClassicColor,
+		sliderItemOverlayGradientColor,
+		sliderItemOverlayCustomGradientSwitcher,
+		sliderItemOverlayCustomGradientInputValue,
 		sliderItemOverlayOpacity,
 	} = attributes;
 
@@ -221,41 +222,70 @@ const Inspector = ( { attributes, setAttributes } ) => {
 					}
 					setAttributes={ setAttributes }
 				/>
-				<ResponsiveToggleControl
-					label={ __( 'Background Overlay', 'gslider-blocks' ) }
-					toggleValue={ sliderItemOverlaySwitcher }
-					setToggleValue={ ( value ) =>
+				<ToggleControl
+					label={ __( 'Enable Overlay', 'gslider-blocks' ) }
+					checked={ sliderItemOverlaySwitcher }
+					onChange={ ( value ) =>
 						setAttributes( { sliderItemOverlaySwitcher: value } )
 					}
-					deviceType={ deviceType }
-					setAttributes={ setAttributes }
 				/>
-				{ sliderItemOverlaySwitcher?.[ deviceType ] && (
+				{ sliderItemOverlaySwitcher && (
 					<>
-						<ColorControl
-							label={ __( 'Overlay Color', 'gslider-blocks' ) }
-							color={ sliderItemOverlayClassicColor }
-							onChangeColor={ ( value ) =>
+						<BackgroundControl
+							deviceType={ deviceType }
+							normalBackgroundType={ sliderItemOverlayType }
+							setNormalBackgroundType={ ( value ) =>
+								setAttributes( {
+									sliderItemOverlayType: value,
+								} )
+							}
+							normalClassicColor={ sliderItemOverlayClassicColor }
+							setNormalClassicColor={ ( value ) =>
 								setAttributes( {
 									sliderItemOverlayClassicColor: value,
 								} )
 							}
-							defaultColor="#000000"
+							normalGradientColor={
+								sliderItemOverlayGradientColor
+							}
+							setNormalGradientColor={ ( value ) =>
+								setAttributes( {
+									sliderItemOverlayGradientColor: value,
+								} )
+							}
+							normalCustomGradientSwitcher={
+								sliderItemOverlayCustomGradientSwitcher
+							}
+							setNormalCustomGradientSwitcher={ ( value ) =>
+								setAttributes( {
+									sliderItemOverlayCustomGradientSwitcher:
+										value,
+								} )
+							}
+							normalCustomGradientInputValue={
+								sliderItemOverlayCustomGradientInputValue
+							}
+							setNormalCustomGradientInputValue={ ( value ) =>
+								setAttributes( {
+									sliderItemOverlayCustomGradientInputValue:
+										value,
+								} )
+							}
+							setAttributes={ setAttributes }
+							isBackgroundImage={ false }
+							isHover={ false }
 						/>
-						<ResponsiveRangeControl
-							min={ 0 }
-							max={ 1 }
-							step={ 0.05 }
-							label={ __( 'Overlay Opacity', 'gslider-blocks' ) }
-							rangeValue={ sliderItemOverlayOpacity }
-							onChangeValue={ ( value ) =>
+						<RangeControl
+							label={ __( 'Opacity', 'gslider-blocks' ) }
+							value={ sliderItemOverlayOpacity }
+							onChange={ ( value ) =>
 								setAttributes( {
 									sliderItemOverlayOpacity: value,
 								} )
 							}
-							deviceType={ deviceType }
-							resetFallbackValue={ '0.5' }
-							isRangeUnit={ false }
+							min={ 0 }
+							max={ 1 }
+							step={ 0.1 }
 						/>
 					</>
 				) }
