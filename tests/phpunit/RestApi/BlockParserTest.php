@@ -168,7 +168,7 @@ require_once ABSPATH . 'includes/Classes/StyleGenerator.php';
 require_once ABSPATH . 'includes/Carousel/AttributeSanitizer.php';
 require_once ABSPATH . 'includes/Carousel/SwiperSettingsBuilder.php';
 require_once ABSPATH . 'includes/Carousel/WrapperBuilder.php';
-require_once ABSPATH . 'includes/Blocks/PostCarousel/NavigationBuilder.php';
+require_once ABSPATH . 'includes/Carousel/NavigationBuilder.php';
 require_once ABSPATH . 'includes/Blocks/PostCarousel/CardMarkupBuilder.php';
 require_once ABSPATH . 'includes/Query/PostQueryBuilder.php';
 require_once ABSPATH . 'includes/Query/ProductQueryBuilder.php';

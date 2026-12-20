@@ -25,15 +25,6 @@ if ( ! class_exists( WrapperBuilder::class, false ) ) {
     class WrapperBuilder {
 
         /**
-         * Wrapper class used when the caller names none.
-         *
-         * @since 1.2.4
-         *
-         * @var string
-         */
-        public const DEFAULT_WRAPPER_CLASS = 'gslider-post-carousel-wrapper';
-
-        /**
          * Builds the serialized wrapper attribute string of a carousel.
          *
          * The classes follow this order: the wrapper class, the block ID, the
@@ -52,7 +43,7 @@ if ( ! class_exists( WrapperBuilder::class, false ) ) {
          * @param string[] $layout_classes  Classes printed after the thumbnail strip states.
          * @return string Escaped wrapper attribute string.
          */
-        public static function build( array $context, array $swiper_settings, string $wrapper_class = self::DEFAULT_WRAPPER_CLASS, array $lead_classes = array(), array $layout_classes = array() ): string {
+        public static function build( array $context, array $swiper_settings, string $wrapper_class, array $lead_classes = array(), array $layout_classes = array() ): string {
             $wrapper_classes = self::classes( $context, $wrapper_class, $lead_classes, $layout_classes );
 
             $wrapper_data = array(
@@ -103,7 +94,7 @@ if ( ! class_exists( WrapperBuilder::class, false ) ) {
          * @param string[] $layout_classes Classes printed after the thumbnail strip states.
          * @return string[] Classes; empty ones are dropped when printed.
          */
-        public static function classes( array $context, string $wrapper_class = self::DEFAULT_WRAPPER_CLASS, array $lead_classes = array(), array $layout_classes = array() ): array {
+        public static function classes( array $context, string $wrapper_class, array $lead_classes = array(), array $layout_classes = array() ): array {
             $carousel_mode   = $context['carousel_mode'] ?? 'carousel';
             $navigation      = isset( $context['navigation'] ) && is_array( $context['navigation'] ) ? $context['navigation'] : array();
             $wrapper_classes = array_merge(

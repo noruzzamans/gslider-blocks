@@ -26,15 +26,6 @@ if ( ! class_exists( SwiperSettingsBuilder::class, false ) ) {
     class SwiperSettingsBuilder {
 
         /**
-         * Pagination class the settings select when the caller names none.
-         *
-         * @since 1.2.4
-         *
-         * @var string
-         */
-        public const DEFAULT_PAGINATION_CLASS = 'swiper-pagination-post-carousel';
-
-        /**
          * Above this many slides the bullets switch to dynamic bullets, so a
          * long carousel shows a short row of dots instead of one per slide.
          *
@@ -94,7 +85,7 @@ if ( ! class_exists( SwiperSettingsBuilder::class, false ) ) {
          * @param string $pagination_class Class of the pagination element.
          * @return array<string, mixed> Swiper configuration array.
          */
-        public static function build( array $attributes, array $context, string $pagination_class = self::DEFAULT_PAGINATION_CLASS ): array {
+        public static function build( array $attributes, array $context, string $pagination_class ): array {
             $carousel_mode = $context['carousel_mode'] ?? 'carousel';
             if ( 'marquee' === $carousel_mode ) {
                 $marquee_speed           = isset( $context['marquee_speed'] ) ? (int) $context['marquee_speed'] : 6000;

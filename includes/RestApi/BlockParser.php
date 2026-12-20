@@ -15,6 +15,7 @@ use GSlider\Blocks\NewsTicker\NewsTickerRenderer;
 use GSlider\Blocks\PostCarousel\CardMarkupBuilder;
 use GSlider\Blocks\PostCarousel\PostCarouselRenderer;
 use GSlider\Blocks\ProductCarousel\WooCommerceSupport;
+use GSlider\Carousel\CarouselEffect;
 use GSlider\Classes\StyleGenerator;
 use GSlider\Classes\SupportSVG;
 use GSlider\Query\PostQueryBuilder;
@@ -602,9 +603,10 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			}
 
 			// Post and Product Carousel keep fade, cube, flip and cards only where they show one item per view, as on the front end.
-			$is_query_carousel = in_array( $block_name, [ 'gslider-blocks/post-carousel', 'gslider-blocks/product-carousel' ], true ) && class_exists( PostCarouselRenderer::class );
+			$is_post_carousel  = 'gslider-blocks/post-carousel' === $block_name && class_exists( PostCarouselRenderer::class );
+			$is_query_carousel = $is_post_carousel || ( 'gslider-blocks/product-carousel' === $block_name && class_exists( CarouselEffect::class ) );
 			if ( $is_query_carousel ) {
-				$effect = PostCarouselRenderer::resolve_carousel_effect( $attrs );
+				$effect = $is_post_carousel ? PostCarouselRenderer::resolve_carousel_effect( $attrs ) : CarouselEffect::resolve_effect( $attrs );
 			}
 
 			$per_column     = is_array( $attrs['carouselPerColumn'] ?? null ) ? $attrs['carouselPerColumn'] : [];
@@ -711,9 +713,11 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			}
 
 			// Post Carousel slides vertically only where the front end does, and keeps its bullets in a row there.
-			$is_vertical = $is_query_carousel
-				? 'vertical' === PostCarouselRenderer::resolve_carousel_direction( $attrs )
-				: 'vertical' === ( $attrs['direction'] ?? 'horizontal' );
+			if ( $is_query_carousel ) {
+				$is_vertical = 'vertical' === ( $is_post_carousel ? PostCarouselRenderer::resolve_carousel_direction( $attrs ) : CarouselEffect::resolve_direction( $attrs ) );
+			} else {
+				$is_vertical = 'vertical' === ( $attrs['direction'] ?? 'horizontal' );
+			}
 			if ( $is_query_carousel && $is_vertical ) {
 				$config['pagination']['dynamicBullets']      = false;
 				$config['pagination']['progressbarOpposite'] = true;

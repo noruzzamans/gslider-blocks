@@ -14,13 +14,8 @@ const path = require( 'path' );
 const ROOT = path.resolve( __dirname, '../..' );
 
 const KNOWN_DEBT = {
-	'another block': [
-		'includes/Blocks/ProductCarousel/ProductCarouselRenderer.php',
-		'includes/Blocks/ProductCarousel/ProductSchemaBuilder.php',
-	],
+	'another block': [],
 	'a block name': [
-		'includes/Carousel/SwiperSettingsBuilder.php',
-		'includes/Carousel/WrapperBuilder.php',
 		'src/carousel/arrowPosition.js',
 		'src/carousel/carouselEffect.js',
 		'src/carousel/inspector/CarouselSettingsPanel.js',

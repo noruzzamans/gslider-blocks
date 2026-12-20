@@ -100,6 +100,7 @@ class HelperTest {
 		$this->test_meta_compare_type();
 		$this->test_build_excluded_posts();
 		$this->test_calculate_reading_time();
+		$this->test_sanitize_http_url();
 
 		echo "\nAll Helper unit tests passed successfully!\n";
 	}
@@ -362,6 +363,22 @@ class HelperTest {
 			Helper::build_meta_query( 'sku', '007', '=' ),
 			'build_meta_query() keeps = exact, so 007 does not match 7'
 		);
+	}
+
+	/**
+	 * Tests Helper::sanitize_http_url(): web addresses pass, anything else is dropped.
+	 *
+	 * @return void
+	 */
+	public function test_sanitize_http_url(): void {
+		$this->assert_same( 'https://example.org/a?b=1', Helper::sanitize_http_url( '  https://example.org/a?b=1 ' ), 'sanitize_http_url() keeps and trims an https URL' );
+		$this->assert_same( 'http://example.org/', Helper::sanitize_http_url( 'http://example.org/' ), 'sanitize_http_url() keeps an http URL' );
+		$this->assert_same( 'HTTPS://example.org/', Helper::sanitize_http_url( 'HTTPS://example.org/' ), 'sanitize_http_url() accepts an upper-case scheme' );
+		$this->assert_same( '', Helper::sanitize_http_url( '' ), 'sanitize_http_url() returns an empty string for an empty one' );
+		$this->assert_same( '', Helper::sanitize_http_url( '   ' ), 'sanitize_http_url() returns an empty string for spaces' );
+		$this->assert_same( '', Helper::sanitize_http_url( 'ftp://example.org/file' ), 'sanitize_http_url() drops another scheme' );
+		$this->assert_same( '', Helper::sanitize_http_url( 'javascript:alert(1)' ), 'sanitize_http_url() drops a script URL' );
+		$this->assert_same( '', Helper::sanitize_http_url( '/relative/path' ), 'sanitize_http_url() drops a URL without a scheme' );
 	}
 
 	/**

@@ -12,11 +12,11 @@
 
 namespace GSlider\Blocks\ProductCarousel;
 
-use GSlider\Blocks\PostCarousel\NavigationBuilder;
-use GSlider\Blocks\PostCarousel\PostCarouselRenderer;
 use GSlider\Carousel\AnimationContext;
 use GSlider\Carousel\AttributeSanitizer;
+use GSlider\Carousel\CarouselEffect;
 use GSlider\Carousel\IconMarkup;
+use GSlider\Carousel\NavigationBuilder;
 use GSlider\Carousel\RequestContext;
 use GSlider\Carousel\SwiperSettingsBuilder;
 use GSlider\Carousel\ThumbStripBuilder;
@@ -619,11 +619,11 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
                 // The preset the look started from; a missing or empty slug is the default preset.
                 'preset_style'             => isset( $attributes['presetStyle'] ) && '' !== sanitize_html_class( (string) $attributes['presetStyle'] ) ? sanitize_html_class( (string) $attributes['presetStyle'] ) : self::DEFAULT_PRESET,
                 'carousel_mode'            => $carousel_mode,
-                'carousel_effect'          => PostCarouselRenderer::resolve_carousel_effect( $attributes ),
-                'carousel_direction'       => PostCarouselRenderer::resolve_carousel_direction( $attributes ),
+                'carousel_effect'          => CarouselEffect::resolve_effect( $attributes ),
+                'carousel_direction'       => CarouselEffect::resolve_direction( $attributes ),
                 'marquee_speed'            => isset( $attributes['marqueeSpeed'] ) ? max( 500, min( 30000, intval( $attributes['marqueeSpeed'] ) ) ) : 6000,
                 'marquee_pause_on_hover'   => ! isset( $attributes['marqueePauseOnHover'] ) || ! empty( $attributes['marqueePauseOnHover'] ),
-                'show_thumb_strip'         => PostCarouselRenderer::shows_thumb_strip( $attributes ),
+                'show_thumb_strip'         => CarouselEffect::shows_thumb_strip( $attributes ),
                 // Small thumbnails, or as many equal thumbnails as fill the width; anything else is small.
                 'thumb_strip_size'         => isset( $attributes['thumbStripSize'] ) && 'fill' === $attributes['thumbStripSize'] ? 'fill' : 'small',
                 'slide_count'              => $slide_count,

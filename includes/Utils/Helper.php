@@ -273,6 +273,29 @@ if ( ! class_exists( Helper::class, false ) ) {
         }
 
         /**
+         * Keeps a URL only when it is a web address.
+         *
+         * @since 1.2.4
+         *
+         * @param string $url Raw URL.
+         * @return string The escaped URL, or an empty string when it is empty or not `http` or `https`.
+         */
+        public static function sanitize_http_url( string $url ): string {
+            $trimmed = trim( $url );
+            if ( '' === $trimmed ) {
+                return '';
+            }
+
+            $clean  = esc_url_raw( $trimmed, array( 'http', 'https' ) );
+            $scheme = wp_parse_url( $clean, PHP_URL_SCHEME );
+            if ( ! is_string( $scheme ) || ! in_array( strtolower( $scheme ), array( 'http', 'https' ), true ) ) {
+                return '';
+            }
+
+            return $clean;
+        }
+
+        /**
          * Calculates multilingual estimated reading time in minutes.
          *
          * Strips shortcodes and tags, and applies multi-byte character counting

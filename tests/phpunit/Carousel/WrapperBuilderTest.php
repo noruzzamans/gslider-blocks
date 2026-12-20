@@ -77,6 +77,20 @@ class WrapperBuilderTest {
 	}
 
 	/**
+	 * Builds the wrapper attributes with a wrapper class, as a block does.
+	 *
+	 * @param array    $context         Rendering context.
+	 * @param array    $swiper_settings Swiper settings.
+	 * @param string   $wrapper_class   Class that names the wrapper.
+	 * @param string[] $lead_classes    Classes after the block ID.
+	 * @param string[] $layout_classes  Classes after the thumbnail strip states.
+	 * @return string Wrapper attribute string.
+	 */
+	private function build( array $context, array $swiper_settings, string $wrapper_class = 'gslider-post-carousel-wrapper', array $lead_classes = array(), array $layout_classes = array() ): string {
+		return WrapperBuilder::build( $context, $swiper_settings, $wrapper_class, $lead_classes, $layout_classes );
+	}
+
+	/**
 	 * Builds a rendering context with the keys the builder reads.
 	 *
 	 * @param array $overrides Context values to change.
@@ -145,7 +159,7 @@ class WrapperBuilderTest {
 	public function test_build_default_wrapper_class_and_settings(): void {
 		$this->assert_same(
 			'class="gslider-post-carousel-wrapper gslider-test1234 is-mode-carousel outside center" data-swiper-settings="{&quot;loop&quot;:true}"',
-			WrapperBuilder::build( $this->context(), array( 'loop' => true ) ),
+			$this->build( $this->context(), array( 'loop' => true ) ),
 			'The default wrapper prints the Post Carousel class and the escaped settings'
 		);
 	}
@@ -158,7 +172,7 @@ class WrapperBuilderTest {
 	public function test_build_uses_the_wrapper_class_argument(): void {
 		$this->assert_same(
 			'gslider-product-carousel-wrapper gslider-test1234 is-mode-carousel outside center',
-			$this->class_of( WrapperBuilder::build( $this->context(), array(), 'gslider-product-carousel-wrapper' ) ),
+			$this->class_of( $this->build( $this->context(), array(), 'gslider-product-carousel-wrapper' ) ),
 			'The wrapper class passed in names the wrapper'
 		);
 	}
@@ -179,7 +193,7 @@ class WrapperBuilderTest {
 			)
 		);
 		$this->assert_same(
-			$this->class_of( WrapperBuilder::build( $context, array(), 'gslider-product-carousel-wrapper', array( 'woocommerce' ), array( 'has-card-link' ) ) ),
+			$this->class_of( $this->build( $context, array(), 'gslider-product-carousel-wrapper', array( 'woocommerce' ), array( 'has-card-link' ) ) ),
 			implode( ' ', array_filter( WrapperBuilder::classes( $context, 'gslider-product-carousel-wrapper', array( 'woocommerce' ), array( 'has-card-link' ) ) ) ),
 			'classes() gives the classes build() prints, in the same order'
 		);
@@ -191,7 +205,7 @@ class WrapperBuilderTest {
 	 * @return void
 	 */
 	public function test_build_class_order_with_every_state(): void {
-		$html = WrapperBuilder::build(
+		$html = $this->build(
 			$this->context(
 				array(
 					'global_id'              => 'my-carousel',
@@ -233,7 +247,7 @@ class WrapperBuilderTest {
 		$this->assert_same(
 			'gslider-post-carousel-wrapper gslider-test1234 is-mode-marquee outside center',
 			$this->class_of(
-				WrapperBuilder::build(
+				$this->build(
 					$this->context(
 						array(
 							'carousel_mode'          => 'marquee',
@@ -259,22 +273,22 @@ class WrapperBuilderTest {
 		};
 		$this->assert_same(
 			'gslider-post-carousel-wrapper gslider-test1234 is-mode-carousel outside center has-arrows-on-hover',
-			$this->class_of( WrapperBuilder::build( $this->context( $navigation( array( 'visibility' => 'hover' ) ) ), array() ) ),
+			$this->class_of( $this->build( $this->context( $navigation( array( 'visibility' => 'hover' ) ) ), array() ) ),
 			'Arrows on hover add one class after the position classes'
 		);
 		$this->assert_same(
 			'gslider-post-carousel-wrapper gslider-test1234 is-mode-carousel outside center',
-			$this->class_of( WrapperBuilder::build( $this->context( $navigation( array( 'visibility' => 'always' ) ) ), array() ) ),
+			$this->class_of( $this->build( $this->context( $navigation( array( 'visibility' => 'always' ) ) ), array() ) ),
 			'Always-visible arrows add nothing, so existing output is unchanged'
 		);
 		$this->assert_same(
 			false,
-			strpos( $this->class_of( WrapperBuilder::build( $this->context( $navigation( array( 'visibility' => 'hover', 'enabled' => false ) ) ), array() ) ), 'has-arrows-on-hover' ),
+			strpos( $this->class_of( $this->build( $this->context( $navigation( array( 'visibility' => 'hover', 'enabled' => false ) ) ), array() ) ), 'has-arrows-on-hover' ),
 			'No class without arrows'
 		);
 		$this->assert_same(
 			false,
-			strpos( $this->class_of( WrapperBuilder::build( $this->context( array_merge( $navigation( array( 'visibility' => 'hover' ) ), array( 'carousel_mode' => 'marquee' ) ) ), array() ) ), 'has-arrows-on-hover' ),
+			strpos( $this->class_of( $this->build( $this->context( array_merge( $navigation( array( 'visibility' => 'hover' ) ), array( 'carousel_mode' => 'marquee' ) ) ), array() ) ), 'has-arrows-on-hover' ),
 			'No class in the marquee, which has no arrows'
 		);
 	}
@@ -290,7 +304,7 @@ class WrapperBuilderTest {
 			'Tablet'  => 2,
 			'Mobile'  => 3,
 		);
-		$html       = WrapperBuilder::build(
+		$html       = $this->build(
 			$this->context(
 				array(
 					'has_entrance_animation' => true,
@@ -317,7 +331,7 @@ class WrapperBuilderTest {
 			'Data attributes are printed in a fixed order'
 		);
 
-		$stagger_only = WrapperBuilder::build(
+		$stagger_only = $this->build(
 			$this->context(
 				array(
 					'enable_stagger' => true,

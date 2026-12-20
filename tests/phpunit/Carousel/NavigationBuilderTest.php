@@ -1,17 +1,17 @@
 <?php
 /**
- * Unit tests for GSlider\Blocks\PostCarousel\NavigationBuilder.
+ * Unit tests for GSlider\Carousel\NavigationBuilder.
  *
  * Verifies inside/outside navigation & pagination slot rendering, accessibility
  * attributes, SupportSVG::sanitize_inline_svg() allowlist & regex hardening
  * (exercised via the lightweight DOMDocument wp_kses() stub), and safe custom
  * image icon escaping across PHP 7.4 through 8.5.
  *
- * @package GSlider\Tests\Blocks\PostCarousel
+ * @package GSlider\Tests\Carousel
  */
 
-require_once dirname( __DIR__, 2 ) . '/stubs/wp-kses-escaping.php';
-require_once dirname( __DIR__, 2 ) . '/bootstrap.php';
+require_once dirname( __DIR__ ) . '/stubs/wp-kses-escaping.php';
+require_once dirname( __DIR__ ) . '/bootstrap.php';
 
 set_error_handler(
 	static function ( $severity, $message, $file, $line ) {
@@ -27,14 +27,14 @@ require_once ABSPATH . 'includes/Interfaces/Registrable.php';
 require_once ABSPATH . 'includes/Traits/SingletonTrait.php';
 require_once ABSPATH . 'includes/Classes/SupportSVG.php';
 require_once ABSPATH . 'includes/Carousel/SwiperSettingsBuilder.php';
-require_once ABSPATH . 'includes/Blocks/PostCarousel/NavigationBuilder.php';
+require_once ABSPATH . 'includes/Carousel/NavigationBuilder.php';
 
-use GSlider\Blocks\PostCarousel\NavigationBuilder;
+use GSlider\Carousel\NavigationBuilder;
 
 /**
- * Test class for GSlider\Blocks\PostCarousel\NavigationBuilder.
+ * Test class for GSlider\Carousel\NavigationBuilder.
  *
- * @package GSlider\Tests\Blocks\PostCarousel
+ * @package GSlider\Tests\Carousel
  */
 class NavigationBuilderTest {
 
@@ -75,7 +75,7 @@ class NavigationBuilderTest {
 	 * @return void
 	 */
 	public function run_all_tests(): void {
-		fwrite( STDOUT, "=== GSlider PostCarousel NavigationBuilder Unit Tests ===\n\n" );
+		fwrite( STDOUT, "=== GSlider Carousel NavigationBuilder Unit Tests ===\n\n" );
 
 		$this->test_class_exists();
 		$this->test_render_navigation_guards_and_default_icons();
@@ -222,23 +222,23 @@ class NavigationBuilderTest {
 	public function test_render_pagination_slots_and_block_id_scoping(): void {
 		$this->assert_same(
 			'',
-			NavigationBuilder::render_pagination( 'inside', 'gslider-abc', false, 'inside' ),
+			NavigationBuilder::render_pagination( 'inside', 'gslider-abc', false, 'inside', 'swiper-pagination-post-carousel' ),
 			'render_pagination() returns empty string when disabled'
 		);
 		$this->assert_same(
 			'',
-			NavigationBuilder::render_pagination( 'inside', 'gslider-abc', true, 'outside' ),
+			NavigationBuilder::render_pagination( 'inside', 'gslider-abc', true, 'outside', 'swiper-pagination-post-carousel' ),
 			'render_pagination() returns empty string when slot position does not match'
 		);
 
-		$inside_pag = NavigationBuilder::render_pagination( 'inside', 'gslider-abc', true, 'inside' );
+		$inside_pag = NavigationBuilder::render_pagination( 'inside', 'gslider-abc', true, 'inside', 'swiper-pagination-post-carousel' );
 		$this->assert_same(
 			'<div class="swiper-pagination swiper-pagination-post-carousel" aria-label="Carousel pagination"></div>',
 			$inside_pag,
 			'render_pagination() renders unscoped pagination inside container slot'
 		);
 
-		$outside_pag = NavigationBuilder::render_pagination( 'outside', 'gslider-xyz', true, 'outside' );
+		$outside_pag = NavigationBuilder::render_pagination( 'outside', 'gslider-xyz', true, 'outside', 'swiper-pagination-post-carousel' );
 		$this->assert_same(
 			'<div class="swiper-pagination swiper-pagination-post-carousel swiper-pagination-gslider-xyz" aria-label="Carousel pagination"></div>',
 			$outside_pag,
@@ -248,11 +248,11 @@ class NavigationBuilderTest {
 		$this->assert_same(
 			'<div class="swiper-pagination swiper-pagination-product-carousel swiper-pagination-gslider-xyz" aria-label="Carousel pagination"></div>',
 			NavigationBuilder::render_pagination( 'outside', 'gslider-xyz', true, 'outside', 'swiper-pagination-product-carousel' ),
-			'render_pagination() prints the pagination class the caller passes in place of the Post Carousel one'
+			'render_pagination() prints the pagination class the caller passes'
 		);
 
 		$this->assert_same(
-			NavigationBuilder::render_pagination( 'inside', 'gslider-abc', true, 'inside' ),
+			NavigationBuilder::render_pagination( 'inside', 'gslider-abc', true, 'inside', 'swiper-pagination-post-carousel' ),
 			NavigationBuilder::render_pagination( 'inside', 'gslider-abc', true, 'inside', 'swiper-pagination-post-carousel', '' ),
 			'Without a style the pagination is unchanged'
 		);

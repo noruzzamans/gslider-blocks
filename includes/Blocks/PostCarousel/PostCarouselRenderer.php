@@ -13,7 +13,9 @@
 namespace GSlider\Blocks\PostCarousel;
 
 use GSlider\Carousel\AttributeSanitizer;
+use GSlider\Carousel\CarouselEffect;
 use GSlider\Carousel\IconMarkup;
+use GSlider\Carousel\NavigationBuilder;
 use GSlider\Carousel\RequestContext;
 use GSlider\Carousel\SwiperSettingsBuilder;
 use GSlider\Carousel\WrapperBuilder;
@@ -86,31 +88,22 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
         private const ALLOWED_MEDIA_POSITIONS = array( 'left', 'right' );
 
         /**
-         * Transition effects the carousel accepts.
+         * Class that names the block's wrapper.
          *
-         * @since 1.2.3
+         * @since 1.2.4
          *
-         * @var string[]
+         * @var string
          */
-        private const ALLOWED_CAROUSEL_EFFECTS = array( 'slide', 'coverflow', 'fade', 'cube', 'flip', 'cards' );
+        public const WRAPPER_CLASS = 'gslider-post-carousel-wrapper';
 
         /**
-         * Effects that stack the slides and show one post at a time.
+         * Class the Swiper settings select the pagination by.
          *
-         * @since 1.2.3
+         * @since 1.2.4
          *
-         * @var string[]
+         * @var string
          */
-        private const SINGLE_POST_EFFECTS = array( 'fade', 'cube', 'flip', 'cards' );
-
-        /**
-         * Effects that turn or stack the slides in 3D and cannot run vertically.
-         *
-         * @since 1.2.3
-         *
-         * @var string[]
-         */
-        private const HORIZONTAL_ONLY_EFFECTS = array( 'coverflow', 'cube', 'flip', 'cards' );
+        public const PAGINATION_CLASS = 'swiper-pagination-post-carousel';
 
         /**
          * Default ordered list of card content elements.
@@ -162,11 +155,11 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
             $carousel_attributes = 'grid' === $context['post_layout_mode']
                 ? array( 'carouselPerColumn' => array( 'Desktop' => 1, 'Tablet' => 1, 'Mobile' => 1 ) ) + $attributes
                 : $attributes;
-            $swiper_settings     = SwiperSettingsBuilder::build( $carousel_attributes, $context );
+            $swiper_settings     = SwiperSettingsBuilder::build( $carousel_attributes, $context, self::PAGINATION_CLASS );
             $wrapper_attributes  = WrapperBuilder::build(
                 $context,
                 $swiper_settings,
-                WrapperBuilder::DEFAULT_WRAPPER_CLASS,
+                self::WRAPPER_CLASS,
                 array( 'is-layout-' . $context['post_layout_mode'], 'is-preset-' . $context['preset_style'] ),
                 self::layout_classes( $context )
             );
@@ -187,9 +180,9 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
 
             $is_marquee         = 'marquee' === ( $context['carousel_mode'] ?? 'carousel' );
             $nav_inside         = ! $is_marquee ? NavigationBuilder::render_navigation( 'inside', $context['navigation'] ) : '';
-            $pagination_inside  = ! $is_marquee ? NavigationBuilder::render_pagination( 'inside', $context['block_id'], $context['any_pagination_enabled'], $context['pagination_position_type'], SwiperSettingsBuilder::DEFAULT_PAGINATION_CLASS, SwiperSettingsBuilder::pagination_style( $attributes['paginationType'] ?? '' ) ) : '';
+            $pagination_inside  = ! $is_marquee ? NavigationBuilder::render_pagination( 'inside', $context['block_id'], $context['any_pagination_enabled'], $context['pagination_position_type'], self::PAGINATION_CLASS, SwiperSettingsBuilder::pagination_style( $attributes['paginationType'] ?? '' ) ) : '';
             $nav_outside        = ! $is_marquee ? NavigationBuilder::render_navigation( 'outside', $context['navigation'] ) : '';
-            $pagination_outside = ! $is_marquee ? NavigationBuilder::render_pagination( 'outside', $context['block_id'], $context['any_pagination_enabled'], $context['pagination_position_type'], SwiperSettingsBuilder::DEFAULT_PAGINATION_CLASS, SwiperSettingsBuilder::pagination_style( $attributes['paginationType'] ?? '' ) ) : '';
+            $pagination_outside = ! $is_marquee ? NavigationBuilder::render_pagination( 'outside', $context['block_id'], $context['any_pagination_enabled'], $context['pagination_position_type'], self::PAGINATION_CLASS, SwiperSettingsBuilder::pagination_style( $attributes['paginationType'] ?? '' ) ) : '';
 
             $is_newsroom_layout = 'newsroom' === $context['post_layout_mode'];
             $main_swiper_class  = $is_newsroom_layout ? 'gslider-newsroom-main swiper' : 'swiper';
@@ -294,6 +287,26 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
         }
 
         /**
+         * What the card layout fixes about the slides, as CarouselEffect reads it.
+         *
+         * The Overlay Grid shows a page of posts per slide in any carousel
+         * mode, and the Newsroom Stage shows one post at a time.
+         *
+         * @since 1.2.4
+         *
+         * @param array $attributes Block attributes.
+         * @return array<string, bool> `paged` and `stage`.
+         */
+        private static function slide_layout( array $attributes ): array {
+            $layout_mode = isset( $attributes['postLayoutMode'] ) && is_string( $attributes['postLayoutMode'] ) ? sanitize_key( $attributes['postLayoutMode'] ) : 'classic';
+
+            return array(
+                'paged' => 'grid' === $layout_mode,
+                'stage' => 'newsroom' === $layout_mode,
+            );
+        }
+
+        /**
          * Resolves the Swiper transition effect for a set of block attributes.
          *
          * An unknown value falls back to `slide`. Swiper's fade, cube, flip and
@@ -308,16 +321,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
          * @return string `slide`, `coverflow`, `fade`, `cube`, `flip` or `cards`.
          */
         public static function resolve_carousel_effect( array $attributes ): string {
-            $effect = isset( $attributes['carouselEffect'] ) && is_string( $attributes['carouselEffect'] ) ? $attributes['carouselEffect'] : 'slide';
-            if ( ! in_array( $effect, self::ALLOWED_CAROUSEL_EFFECTS, true ) ) {
-                return 'slide';
-            }
-
-            if ( in_array( $effect, self::SINGLE_POST_EFFECTS, true ) && ! self::shows_one_post_per_view( $attributes ) ) {
-                return 'slide';
-            }
-
-            return $effect;
+            return CarouselEffect::resolve_effect( $attributes, self::slide_layout( $attributes ) );
         }
 
         /**
@@ -333,35 +337,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
          * @return bool Whether one post shows per view.
          */
         public static function shows_one_post_per_view( array $attributes ): bool {
-            $layout_mode = isset( $attributes['postLayoutMode'] ) && is_string( $attributes['postLayoutMode'] ) ? sanitize_key( $attributes['postLayoutMode'] ) : 'classic';
-            if ( 'grid' === $layout_mode ) {
-                // The Overlay Grid always shows one page and ignores the carousel mode and spotlight.
-                return true;
-            }
-
-            $carousel_mode = isset( $attributes['carouselMode'] ) && is_string( $attributes['carouselMode'] ) ? sanitize_key( $attributes['carouselMode'] ) : 'carousel';
-            if ( in_array( $carousel_mode, array( 'marquee', 'mobile-only' ), true ) || ! empty( $attributes['enableSpotlight'] ) ) {
-                return false;
-            }
-
-            if ( 'newsroom' === $layout_mode ) {
-                return true;
-            }
-
-            $per_column = isset( $attributes['carouselPerColumn'] ) && is_array( $attributes['carouselPerColumn'] ) ? $attributes['carouselPerColumn'] : array();
-            $defaults   = array(
-                'Desktop' => 3,
-                'Tablet'  => 2,
-                'Mobile'  => 1,
-            );
-            foreach ( $defaults as $device => $default ) {
-                $columns = isset( $per_column[ $device ] ) && is_scalar( $per_column[ $device ] ) ? (int) $per_column[ $device ] : $default;
-                if ( 1 !== $columns ) {
-                    return false;
-                }
-            }
-
-            return true;
+            return CarouselEffect::shows_one_per_view( $attributes, self::slide_layout( $attributes ) );
         }
 
         /**
@@ -379,15 +355,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
          * @return bool Whether to render the strip.
          */
         public static function shows_thumb_strip( array $attributes ): bool {
-            if ( empty( $attributes['showThumbsNav'] ) ) {
-                return false;
-            }
-            $layout_mode = isset( $attributes['postLayoutMode'] ) && is_string( $attributes['postLayoutMode'] ) ? sanitize_key( $attributes['postLayoutMode'] ) : 'classic';
-            if ( in_array( $layout_mode, array( 'newsroom', 'grid' ), true ) ) {
-                return false;
-            }
-            $carousel_mode = isset( $attributes['carouselMode'] ) && is_string( $attributes['carouselMode'] ) ? sanitize_key( $attributes['carouselMode'] ) : 'carousel';
-            return 'carousel' === $carousel_mode;
+            return CarouselEffect::shows_thumb_strip( $attributes, self::slide_layout( $attributes ) );
         }
 
         /**
@@ -405,21 +373,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
          * @return string `horizontal` or `vertical`.
          */
         public static function resolve_carousel_direction( array $attributes ): string {
-            if ( ! isset( $attributes['carouselDirection'] ) || 'vertical' !== $attributes['carouselDirection'] ) {
-                return 'horizontal';
-            }
-
-            $carousel_mode = isset( $attributes['carouselMode'] ) && is_string( $attributes['carouselMode'] ) ? sanitize_key( $attributes['carouselMode'] ) : 'carousel';
-            $layout_mode   = isset( $attributes['postLayoutMode'] ) && is_string( $attributes['postLayoutMode'] ) ? sanitize_key( $attributes['postLayoutMode'] ) : 'classic';
-            if ( 'carousel' !== $carousel_mode || ! empty( $attributes['enableSpotlight'] ) || in_array( $layout_mode, array( 'newsroom', 'grid' ), true ) ) {
-                return 'horizontal';
-            }
-
-            if ( in_array( self::resolve_carousel_effect( $attributes ), self::HORIZONTAL_ONLY_EFFECTS, true ) ) {
-                return 'horizontal';
-            }
-
-            return 'vertical';
+            return CarouselEffect::resolve_direction( $attributes, self::slide_layout( $attributes ) );
         }
 
         /**

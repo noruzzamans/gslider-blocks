@@ -49,6 +49,18 @@ class SwiperSettingsBuilderTest {
 	}
 
 	/**
+	 * Builds the settings with a pagination class, as a block does.
+	 *
+	 * @param array  $attributes       Raw block attributes.
+	 * @param array  $context          Rendering context.
+	 * @param string $pagination_class Class of the pagination element.
+	 * @return array Swiper settings.
+	 */
+	private function build( array $attributes, array $context, string $pagination_class = 'swiper-pagination-post-carousel' ): array {
+		return SwiperSettingsBuilder::build( $attributes, $context, $pagination_class );
+	}
+
+	/**
 	 * Builds a rendering context with the keys the builder reads.
 	 *
 	 * @param array $overrides Context values to change.
@@ -112,7 +124,7 @@ class SwiperSettingsBuilderTest {
 	 * @return void
 	 */
 	public function test_build_standard_carousel_defaults(): void {
-		$settings = SwiperSettingsBuilder::build( array(), $this->context() );
+		$settings = $this->build( array(), $this->context() );
 
 		$this->assert_same( 'slide', $settings['effect'], 'The effect comes from the context' );
 		$this->assert_same( true, $settings['loop'], 'A missing infiniteLoop loops' );
@@ -126,7 +138,7 @@ class SwiperSettingsBuilderTest {
 		$this->assert_same( 800, $settings['breakpoints'][0]['speed'], 'The default speed is 800' );
 		$this->assert_same( false, $settings['breakpoints'][0]['navigation']['enabled'], 'Arrows follow the per-device map on phones' );
 		$this->assert_same( '.gslider-test1234 .swiper-button-next', $settings['navigation']['nextEl'], 'The next arrow is selected inside the block' );
-		$this->assert_same( '.gslider-test1234 .swiper-pagination-post-carousel', $settings['pagination']['el'], 'The pagination defaults to the Post Carousel class' );
+		$this->assert_same( '.gslider-test1234 .swiper-pagination-post-carousel', $settings['pagination']['el'], 'The pagination is selected by the class the block passes' );
 		$this->assert_same( false, isset( $settings['direction'] ) || isset( $settings['centeredSlides'] ) || isset( $settings['fadeEffect'] ), 'A plain carousel sets no direction, centring or fade' );
 	}
 
@@ -136,8 +148,8 @@ class SwiperSettingsBuilderTest {
 	 * @return void
 	 */
 	public function test_build_uses_the_pagination_class_argument(): void {
-		$default  = SwiperSettingsBuilder::build( array(), $this->context() );
-		$settings = SwiperSettingsBuilder::build( array(), $this->context(), 'swiper-pagination-product-carousel' );
+		$default  = $this->build( array(), $this->context() );
+		$settings = $this->build( array(), $this->context(), 'swiper-pagination-product-carousel' );
 
 		$this->assert_same( '.gslider-test1234 .swiper-pagination-product-carousel', $settings['pagination']['el'], 'The pagination selector uses the class passed in' );
 		$default['pagination']['el'] = $settings['pagination']['el'];
@@ -150,15 +162,15 @@ class SwiperSettingsBuilderTest {
 	 * @return void
 	 */
 	public function test_build_effect_direction_and_spotlight(): void {
-		$fade = SwiperSettingsBuilder::build( array(), $this->context( array( 'carousel_effect' => 'fade' ) ) );
+		$fade = $this->build( array(), $this->context( array( 'carousel_effect' => 'fade' ) ) );
 		$this->assert_same( array( 'crossFade' => true ), $fade['fadeEffect'] ?? null, 'Fade cross-fades' );
 
-		$vertical = SwiperSettingsBuilder::build( array( 'dynamicBullets' => true ), $this->context( array( 'carousel_direction' => 'vertical' ) ) );
+		$vertical = $this->build( array( 'dynamicBullets' => true ), $this->context( array( 'carousel_direction' => 'vertical' ) ) );
 		$this->assert_same( 'vertical', $vertical['direction'] ?? null, 'A vertical carousel sets the direction' );
 		$this->assert_same( true, $vertical['pagination']['progressbarOpposite'] ?? null, 'A vertical carousel keeps the progress bar horizontal' );
 		$this->assert_same( false, $vertical['pagination']['dynamicBullets'], 'A vertical carousel keeps its bullets in a row' );
 
-		$spotlight = SwiperSettingsBuilder::build(
+		$spotlight = $this->build(
 			array( 'carouselPerColumn' => array( 'Desktop' => 3, 'Tablet' => 2, 'Mobile' => 1 ) ),
 			$this->context( array( 'enable_spotlight' => true ) )
 		);
@@ -172,7 +184,7 @@ class SwiperSettingsBuilderTest {
 	 * @return void
 	 */
 	public function test_build_autoplay_and_dynamic_bullets(): void {
-		$settings = SwiperSettingsBuilder::build(
+		$settings = $this->build(
 			array(
 				'autoplay'      => true,
 				'pauseOnHover'  => false,
@@ -183,13 +195,13 @@ class SwiperSettingsBuilderTest {
 		$this->assert_same( array( 'delay' => 2000 ), $settings['breakpoints'][0]['autoplay'], 'Phones use their own delay' );
 		$this->assert_same( true, $settings['autoplay']['pauseOnMouseEnter'], 'Tilting cards pause autoplay on hover even when hover pausing is off' );
 
-		$no_pause = SwiperSettingsBuilder::build( array( 'autoplay' => true, 'pauseOnHover' => false ), $this->context() );
+		$no_pause = $this->build( array( 'autoplay' => true, 'pauseOnHover' => false ), $this->context() );
 		$this->assert_same( false, $no_pause['autoplay']['pauseOnMouseEnter'], 'Hover pausing can be turned off' );
 
-		$long = SwiperSettingsBuilder::build( array(), $this->context( array( 'slide_count' => 9 ) ) );
+		$long = $this->build( array(), $this->context( array( 'slide_count' => 9 ) ) );
 		$this->assert_same( true, $long['pagination']['dynamicBullets'], 'More than eight slides switch to dynamic bullets' );
 
-		$fraction = SwiperSettingsBuilder::build( array( 'paginationType' => 'fraction', 'dynamicBullets' => true ), $this->context() );
+		$fraction = $this->build( array( 'paginationType' => 'fraction', 'dynamicBullets' => true ), $this->context() );
 		$this->assert_same( false, $fraction['pagination']['dynamicBullets'], 'Dynamic bullets apply to bullets only' );
 	}
 
@@ -199,7 +211,7 @@ class SwiperSettingsBuilderTest {
 	 * @return void
 	 */
 	public function test_build_marquee_settings(): void {
-		$settings = SwiperSettingsBuilder::build(
+		$settings = $this->build(
 			array( 'carouselPerColumn' => array( 'Desktop' => 5, 'Tablet' => 3, 'Mobile' => 2 ) ),
 			$this->context(
 				array(
@@ -225,7 +237,7 @@ class SwiperSettingsBuilderTest {
 	 * @return void
 	 */
 	public function test_build_mobile_only_turns_off_desktop(): void {
-		$settings = SwiperSettingsBuilder::build( array(), $this->context( array( 'carousel_mode' => 'mobile-only' ) ) );
+		$settings = $this->build( array(), $this->context( array( 'carousel_mode' => 'mobile-only' ) ) );
 
 		$this->assert_same(
 			array(
@@ -256,7 +268,7 @@ class SwiperSettingsBuilderTest {
 	 * @return void
 	 */
 	public function test_build_centered_slides_and_free_mode(): void {
-		$settings = SwiperSettingsBuilder::build(
+		$settings = $this->build(
 			array(
 				'centeredSlides' => true,
 				'freeMode'       => true,
@@ -274,7 +286,7 @@ class SwiperSettingsBuilderTest {
 			'freeMode scrolls freely with momentum'
 		);
 
-		$off = SwiperSettingsBuilder::build(
+		$off = $this->build(
 			array(
 				'centeredSlides' => false,
 				'freeMode'       => false,
@@ -299,22 +311,22 @@ class SwiperSettingsBuilderTest {
 			);
 		};
 
-		$this->assert_same( array( 0 => null, 768 => null, 1025 => null ), $groups( SwiperSettingsBuilder::build( array(), $this->context() ) ), 'No step by default: the settings stay as they were' );
-		$this->assert_same( array( 0 => null, 768 => null, 1025 => null ), $groups( SwiperSettingsBuilder::build( array( 'slidesPerStep' => array( 'Desktop' => 1, 'Tablet' => '1', 'Mobile' => 1 ) ), $this->context() ) ), 'One slide on every device adds nothing either' );
+		$this->assert_same( array( 0 => null, 768 => null, 1025 => null ), $groups( $this->build( array(), $this->context() ) ), 'No step by default: the settings stay as they were' );
+		$this->assert_same( array( 0 => null, 768 => null, 1025 => null ), $groups( $this->build( array( 'slidesPerStep' => array( 'Desktop' => 1, 'Tablet' => '1', 'Mobile' => 1 ) ), $this->context() ) ), 'One slide on every device adds nothing either' );
 
 		$four = array(
 			'carouselPerColumn' => array( 'Desktop' => 4, 'Tablet' => 2, 'Mobile' => 1.25 ),
 			'slidesPerStep'     => array( 'Desktop' => 0, 'Tablet' => 0, 'Mobile' => 0 ),
 		);
-		$this->assert_same( array( 0 => 1, 768 => 2, 1025 => 4 ), $groups( SwiperSettingsBuilder::build( $four, $this->context() ) ), 'A full page moves every whole slide in view: four with four columns' );
+		$this->assert_same( array( 0 => 1, 768 => 2, 1025 => 4 ), $groups( $this->build( $four, $this->context() ) ), 'A full page moves every whole slide in view: four with four columns' );
 
 		$numbers = array(
 			'carouselPerColumn' => array( 'Desktop' => 3, 'Tablet' => 2, 'Mobile' => 1 ),
 			'slidesPerStep'     => array( 'Desktop' => 2, 'Tablet' => 5, 'Mobile' => 'x' ),
 		);
-		$this->assert_same( array( 0 => 1, 768 => 2, 1025 => 2 ), $groups( SwiperSettingsBuilder::build( $numbers, $this->context() ) ), 'A number moves that many, never more than in view; a malformed value moves one' );
+		$this->assert_same( array( 0 => 1, 768 => 2, 1025 => 2 ), $groups( $this->build( $numbers, $this->context() ) ), 'A number moves that many, never more than in view; a malformed value moves one' );
 
-		$this->assert_same( array( 0 => null, 768 => null, 1025 => null ), $groups( SwiperSettingsBuilder::build( $numbers + array( 'centeredSlides' => true ), $this->context() ) ), 'A centred carousel moves one slide' );
+		$this->assert_same( array( 0 => null, 768 => null, 1025 => null ), $groups( $this->build( $numbers + array( 'centeredSlides' => true ), $this->context() ) ), 'A centred carousel moves one slide' );
 		$this->assert_same( 3, SwiperSettingsBuilder::slides_per_group( 0, 3.6 ), 'A full page of 3.6 columns is 3' );
 		$this->assert_same( 1, SwiperSettingsBuilder::slides_per_group( -2, 3 ), 'A group is never below one' );
 		$this->assert_same( null, SwiperSettingsBuilder::steps( 'page' ), 'A value that is not a map moves one slide' );
@@ -327,17 +339,17 @@ class SwiperSettingsBuilderTest {
 	 */
 	public function test_pagination_styles(): void {
 		foreach ( array( 'bullets', 'fraction', 'progressbar' ) as $type ) {
-			$settings = SwiperSettingsBuilder::build( array( 'paginationType' => $type ), $this->context() );
+			$settings = $this->build( array( 'paginationType' => $type ), $this->context() );
 			$this->assert_same( array( $type, false, false ), array( $settings['pagination']['type'], isset( $settings['pagination']['renderNumbers'] ), isset( $settings['scrollbar'] ) ), 'Swiper type ' . $type . ' is unchanged' );
 		}
 
-		$numbers = SwiperSettingsBuilder::build( array( 'paginationType' => 'numbers', 'dynamicBullets' => true ), $this->context() );
+		$numbers = $this->build( array( 'paginationType' => 'numbers', 'dynamicBullets' => true ), $this->context() );
 		$this->assert_same( array( 'bullets', true, false ), array( $numbers['pagination']['type'], $numbers['pagination']['renderNumbers'] ?? null, $numbers['pagination']['dynamicBullets'] ), 'Numbers are bullets with numbers, never dynamic' );
 
-		$lines = SwiperSettingsBuilder::build( array( 'paginationType' => 'lines' ), $this->context() );
+		$lines = $this->build( array( 'paginationType' => 'lines' ), $this->context() );
 		$this->assert_same( array( 'bullets', false ), array( $lines['pagination']['type'], isset( $lines['pagination']['renderNumbers'] ) ), 'Lines are plain bullets' );
 
-		$scrollbar = SwiperSettingsBuilder::build( array( 'paginationType' => 'scrollbar' ), $this->context() );
+		$scrollbar = $this->build( array( 'paginationType' => 'scrollbar' ), $this->context() );
 		$this->assert_same( false, $scrollbar['pagination']['enabled'], 'The scrollbar turns the pagination off' );
 		$this->assert_same( '.gslider-test1234 .gslider-carousel-scrollbar', $scrollbar['scrollbar']['el'] ?? null, 'The scrollbar is selected inside the block' );
 		$this->assert_same( true, $scrollbar['scrollbar']['draggable'] ?? null, 'The scrollbar can be dragged' );
@@ -352,14 +364,14 @@ class SwiperSettingsBuilderTest {
 	 * @return void
 	 */
 	public function test_adaptive_height(): void {
-		$this->assert_same( false, isset( SwiperSettingsBuilder::build( array(), $this->context() )['autoHeight'] ), 'A carousel at the default has no autoHeight' );
+		$this->assert_same( false, isset( $this->build( array(), $this->context() )['autoHeight'] ), 'A carousel at the default has no autoHeight' );
 
 		$on = array( 'adaptiveHeight' => true, 'equalHeight' => false );
-		$this->assert_same( true, SwiperSettingsBuilder::build( $on, $this->context() )['autoHeight'] ?? null, 'Adaptive height turns autoHeight on' );
-		$this->assert_same( false, isset( SwiperSettingsBuilder::build( array( 'adaptiveHeight' => true ), $this->context() )['autoHeight'] ), 'Equal Heights at its default keeps one height' );
-		$this->assert_same( false, isset( SwiperSettingsBuilder::build( array( 'adaptiveHeight' => true, 'equalHeight' => true ), $this->context() )['autoHeight'] ), 'Equal Heights keeps one height' );
-		$this->assert_same( false, isset( SwiperSettingsBuilder::build( $on, $this->context( array( 'carousel_direction' => 'vertical' ) ) )['autoHeight'] ), 'A vertical carousel keeps its height' );
-		$this->assert_same( false, isset( SwiperSettingsBuilder::build( $on, $this->context( array( 'carousel_mode' => 'marquee' ) ) )['autoHeight'] ), 'A marquee keeps its height' );
+		$this->assert_same( true, $this->build( $on, $this->context() )['autoHeight'] ?? null, 'Adaptive height turns autoHeight on' );
+		$this->assert_same( false, isset( $this->build( array( 'adaptiveHeight' => true ), $this->context() )['autoHeight'] ), 'Equal Heights at its default keeps one height' );
+		$this->assert_same( false, isset( $this->build( array( 'adaptiveHeight' => true, 'equalHeight' => true ), $this->context() )['autoHeight'] ), 'Equal Heights keeps one height' );
+		$this->assert_same( false, isset( $this->build( $on, $this->context( array( 'carousel_direction' => 'vertical' ) ) )['autoHeight'] ), 'A vertical carousel keeps its height' );
+		$this->assert_same( false, isset( $this->build( $on, $this->context( array( 'carousel_mode' => 'marquee' ) ) )['autoHeight'] ), 'A marquee keeps its height' );
 	}
 
 	/**
@@ -368,11 +380,11 @@ class SwiperSettingsBuilderTest {
 	 * @return void
 	 */
 	public function test_rows(): void {
-		$default = SwiperSettingsBuilder::build( array( 'infiniteLoop' => true ), $this->context() );
+		$default = $this->build( array( 'infiniteLoop' => true ), $this->context() );
 		$this->assert_same( false, isset( $default['breakpoints'][1025]['grid'] ) || isset( $default['breakpoints'][0]['grid'] ), 'A carousel at the default has no grid' );
-		$this->assert_same( $default, SwiperSettingsBuilder::build( array( 'infiniteLoop' => true, 'carouselRows' => array( 'Desktop' => 1, 'Tablet' => 1, 'Mobile' => 1 ) ), $this->context() ), 'One row on every device keeps the settings' );
+		$this->assert_same( $default, $this->build( array( 'infiniteLoop' => true, 'carouselRows' => array( 'Desktop' => 1, 'Tablet' => 1, 'Mobile' => 1 ) ), $this->context() ), 'One row on every device keeps the settings' );
 
-		$rows = SwiperSettingsBuilder::build(
+		$rows = $this->build(
 			array(
 				'infiniteLoop'   => true,
 				'adaptiveHeight' => true,
@@ -396,10 +408,10 @@ class SwiperSettingsBuilderTest {
 				'marquee'   => $this->context( array( 'carousel_mode' => 'marquee' ) ),
 			) as $name => $context
 		) {
-			$settings = SwiperSettingsBuilder::build( $on, $context );
+			$settings = $this->build( $on, $context );
 			$this->assert_same( false, isset( $settings['breakpoints'][1025]['grid'] ), 'A ' . $name . ' carousel keeps one row' );
 		}
-		$this->assert_same( false, isset( SwiperSettingsBuilder::build( $on + array( 'centeredSlides' => true ), $this->context() )['breakpoints'][1025]['grid'] ), 'A centred carousel keeps one row' );
+		$this->assert_same( false, isset( $this->build( $on + array( 'centeredSlides' => true ), $this->context() )['breakpoints'][1025]['grid'] ), 'A centred carousel keeps one row' );
 	}
 }
 

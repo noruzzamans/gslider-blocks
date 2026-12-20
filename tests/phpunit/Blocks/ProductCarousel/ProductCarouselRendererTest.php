@@ -151,7 +151,7 @@ require_once ABSPATH . 'includes/Carousel/WrapperBuilder.php';
 require_once ABSPATH . 'includes/Carousel/ThumbStripBuilder.php';
 require_once ABSPATH . 'includes/Carousel/RequestContext.php';
 require_once ABSPATH . 'includes/Classes/SupportSVG.php';
-require_once ABSPATH . 'includes/Blocks/PostCarousel/NavigationBuilder.php';
+require_once ABSPATH . 'includes/Carousel/NavigationBuilder.php';
 require_once ABSPATH . 'includes/Utils/Helper.php';
 require_once ABSPATH . 'includes/Query/PostQueryBuilder.php';
 require_once ABSPATH . 'includes/Query/ProductQueryBuilder.php';

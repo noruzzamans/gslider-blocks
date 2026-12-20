@@ -1,17 +1,16 @@
 <?php
 /**
- * Post Carousel Navigation & Pagination Builder.
+ * Navigation and pagination builder of the server-rendered carousels.
  *
  * Renders accessible Swiper navigation arrows and pagination containers
  * for both inside and outside carousel placements.
  *
- * @package GSlider\Blocks\PostCarousel
+ * @package GSlider\Carousel
  * @since   1.2.3
  */
 
-namespace GSlider\Blocks\PostCarousel;
+namespace GSlider\Carousel;
 
-use GSlider\Carousel\SwiperSettingsBuilder;
 use GSlider\Classes\SupportSVG;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -21,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( NavigationBuilder::class, false ) ) {
 
     /**
-     * Builds navigation arrows and pagination markup for Post Carousel blocks.
+     * Builds navigation arrows and pagination markup for the server-rendered carousel blocks.
      *
      * @since 1.2.3
      */
@@ -82,7 +81,7 @@ if ( ! class_exists( NavigationBuilder::class, false ) ) {
          * @param string $pagination_class         Class the block's Swiper settings select the pagination by.
          * @return string Rendered HTML markup, or empty string when disabled/not matched.
          */
-        public static function render_pagination( string $position, string $block_id, bool $enabled, string $pagination_position_type, string $pagination_class = SwiperSettingsBuilder::DEFAULT_PAGINATION_CLASS, string $style = '' ): string {
+        public static function render_pagination( string $position, string $block_id, bool $enabled, string $pagination_position_type, string $pagination_class, string $style = '' ): string {
             if ( ! $enabled || $pagination_position_type !== $position ) {
                 return '';
             }

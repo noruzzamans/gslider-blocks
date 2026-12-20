@@ -8,7 +8,7 @@
 
 namespace GSlider\Blocks\ProductCarousel;
 
-use GSlider\Blocks\PostCarousel\SchemaBuilder;
+use GSlider\Utils\Helper;
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
@@ -64,7 +64,7 @@ if ( ! class_exists( ProductSchemaBuilder::class, false ) ) {
                 if ( ! $product instanceof \WC_Product ) {
                     continue;
                 }
-                $url = SchemaBuilder::sanitize_schema_url( (string) $product->get_permalink() );
+                $url = Helper::sanitize_http_url( (string) $product->get_permalink() );
                 if ( '' === $url ) {
                     continue;
                 }
