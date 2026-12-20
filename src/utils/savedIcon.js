@@ -9,7 +9,7 @@
  * library before. save() and the deprecated versions print their icons through
  * this module instead. The markup is the same as renderSVG() prints.
  */
-import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
+import fetchSvgIcons from '@Components/icon-picker/components/fetchSvgicons';
 import parseSVG from '@Components/icon-picker/components/icon-picker/controls/parseIcon';
 
 const STORAGE_KEY = 'iconData';
@@ -68,7 +68,8 @@ const readStoredLibrary = () => {
  * has no stored library. The library is then stored for the next time.
  *
  * Only the WordPress editor knows where the file is. Outside it, as in the MCP
- * server, nothing is requested.
+ * server, nothing is requested. Where a site does not allow the synchronous
+ * request, the library is fetched in the background for the next page.
  *
  * @return {Object|null} Icon library, or null when it cannot be loaded.
  */
@@ -88,17 +89,16 @@ const requestLibrary = () => {
 			loaded = JSON.parse( request.responseText );
 		}
 	} catch ( error ) {
+		loaded = null;
+	}
+	if ( ! loaded ) {
+		fetchSvgIcons().catch( () => {} );
 		return null;
 	}
-	if ( loaded ) {
-		try {
-			window.localStorage.setItem(
-				STORAGE_KEY,
-				JSON.stringify( loaded )
-			);
-		} catch ( error ) {
-			// Storage is full or blocked: this page keeps the copy in memory.
-		}
+	try {
+		window.localStorage.setItem( STORAGE_KEY, JSON.stringify( loaded ) );
+	} catch ( error ) {
+		// Storage is full or blocked: this page keeps the copy in memory.
 	}
 	return loaded;
 };
@@ -118,7 +118,7 @@ const getLibrary = () => {
  * Prints an icon in saved markup.
  *
  * @param {string} icon Icon slug.
- * @return {Element|null|undefined} The same element as renderSVG().
+ * @return {Element|null} The same element as renderSVG(), or null without one.
  */
 const renderSavedIcon = ( icon ) => {
 	if ( ! printsIcons ) {
@@ -129,7 +129,7 @@ const renderSavedIcon = ( icon ) => {
 	const shape = svg?.brands || svg?.solid;
 
 	if ( ! shape?.path ) {
-		return renderSVG( icon );
+		return null;
 	}
 
 	if ( ALIGN_SHAPES[ name ] ) {

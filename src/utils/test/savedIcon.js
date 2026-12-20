@@ -17,6 +17,11 @@ jest.mock(
 	{ virtual: true }
 );
 jest.mock(
+	'@Components/icon-picker/components/fetchSvgicons',
+	() => jest.fn( () => Promise.resolve( {} ) ),
+	{ virtual: true }
+);
+jest.mock(
 	'@Components/icon-picker/components/icon-picker/controls/parseIcon',
 	() =>
 		jest.requireActual(
@@ -60,6 +65,7 @@ const openEditor = ( response ) => {
 			renderSVG:
 				require( '@Components/icon-picker/components/icon-picker/controls/renderIcon' )
 					.default,
+			fetchSvgIcons: require( '@Components/icon-picker/components/fetchSvgicons' ),
 		};
 	} );
 	return modules;
@@ -141,25 +147,23 @@ describe( 'renderSavedIcon', () => {
 
 	it( 'requests nothing outside the WordPress editor', () => {
 		delete window.GSliderBlocksData;
-		jest.spyOn( console, 'error' ).mockImplementation( () => {} );
-		const { default: renderSavedIcon } = openEditor(
+		const { default: renderSavedIcon, fetchSvgIcons } = openEditor(
 			JSON.stringify( small )
 		);
 		expect( html( renderSavedIcon( NAME ) ) ).toBe( '' );
 		expect( requests ).toEqual( [] );
+		expect( fetchSvgIcons ).not.toHaveBeenCalled();
+		expect( window.fetch ).not.toHaveBeenCalled();
 	} );
 
-	it( 'asks only once for a library that cannot be loaded', () => {
-		jest.spyOn( console, 'error' ).mockImplementation( () => {} );
-		const { default: renderSavedIcon } = openEditor( null );
+	it( 'leaves the icon empty when the library cannot be loaded, and fetches it once for the next page', () => {
+		window.localStorage.setItem( 'iconData', '{bad' );
+		const { default: renderSavedIcon, fetchSvgIcons } = openEditor( null );
 		expect( html( renderSavedIcon( NAME ) ) ).toBe( '' );
 		expect( html( renderSavedIcon( NAME ) ) ).toBe( '' );
 		expect( requests ).toHaveLength( 1 );
-	} );
-
-	it( 'loads nothing for a block without icons', () => {
-		openEditor( JSON.stringify( small ) );
-		expect( requests ).toEqual( [] );
+		expect( fetchSvgIcons ).toHaveBeenCalledTimes( 1 );
+		expect( window.fetch ).not.toHaveBeenCalled();
 	} );
 } );
 

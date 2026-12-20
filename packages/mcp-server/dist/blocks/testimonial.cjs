@@ -4080,8 +4080,51 @@ var attributes_default = attributes;
 // ../../src/blocks/testimonial/save.js
 var import_block_editor = require("@wordpress/block-editor");
 
-// ../../src/components/icon-picker/components/icon-picker/controls/renderIcon.js
+// ../../src/components/icon-picker/components/fetchSvgicons.js
 var import_i18n = require("@wordpress/i18n");
+var getIconsUrl = () => {
+  if (typeof window !== "undefined" && window.GSliderBlocksData) {
+    if (window.GSliderBlocksData.iconsUrl) {
+      return window.GSliderBlocksData.iconsUrl;
+    }
+    if (window.GSliderBlocksData.pluginUrl) {
+      return window.GSliderBlocksData.pluginUrl + "assets/icon-library/font-awesome.json";
+    }
+  }
+  return "/wp-content/plugins/gslider-blocks/assets/icon-library/font-awesome.json";
+};
+var fetchSvgIcons = async () => {
+  const getDataFromLocalStorage = () => {
+    let data2 = localStorage.getItem("iconData");
+    data2 = data2 ? JSON.parse(data2) : null;
+    return data2;
+  };
+  const fetchFromJson = async () => {
+    try {
+      const iconsUrl = getIconsUrl();
+      const response = await fetch(iconsUrl);
+      if (!response.ok) {
+        throw new Error("Network response was not ok");
+      }
+      const data2 = await response.json();
+      localStorage.setItem("iconData", JSON.stringify(data2));
+      return data2;
+    } catch (error) {
+      console.error(
+        (0, import_i18n.__)("Error fetching icon data:", "gslider-blocks"),
+        error
+      );
+      return null;
+    }
+  };
+  let data = getDataFromLocalStorage();
+  if (!data) {
+    data = await fetchFromJson();
+    data = { ...data };
+  }
+  return data;
+};
+var fetchSvgicons_default = fetchSvgIcons;
 
 // ../../src/components/icon-picker/components/icon-picker/controls/parseIcon.js
 function parseSVG(svg) {
@@ -4094,152 +4137,8 @@ function parseSVG(svg) {
 }
 var parseIcon_default = parseSVG;
 
-// ../../src/components/icon-picker/components/icon-picker/controls/renderIcon.js
-var import_jsx_runtime = require("react/jsx-runtime");
-var getIconsUrl = () => {
-  if (typeof window !== "undefined" && window.GSliderBlocksData) {
-    if (window.GSliderBlocksData.iconsUrl) {
-      return window.GSliderBlocksData.iconsUrl;
-    }
-    if (window.GSliderBlocksData.pluginUrl) {
-      return window.GSliderBlocksData.pluginUrl + "assets/icon-library/font-awesome.json";
-    }
-  }
-  return "/wp-content/plugins/gslider-blocks/assets/icon-library/font-awesome.json";
-};
-var getDataFromLocalStorage = () => {
-  let data = localStorage.getItem("iconData");
-  data = data ? JSON.parse(data) : null;
-  return data;
-};
-var fetchFromJson = async () => {
-  try {
-    const iconsUrl = getIconsUrl();
-    const response = await fetch(iconsUrl);
-    if (!response.ok) {
-      throw new Error("Network response was not ok");
-    }
-    const data = await response.json();
-    localStorage.setItem("iconData", JSON.stringify(data));
-    return data;
-  } catch (error) {
-    console.error(
-      (0, import_i18n.__)("Error fetching icon data:", "gslider-blocks"),
-      error
-    );
-    return null;
-  }
-};
-function generateSvg(svgArgData) {
-  const svgData = svgArgData.svg.solid;
-  const width = svgData.width;
-  const height = svgData.height;
-  const viewBox = svgData.viewBox;
-  const elements = svgData.elements;
-  let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${viewBox}">
-`;
-  elements.forEach((element) => {
-    const type = element.type;
-    const attributes2 = element.attributes;
-    svg += `<${type}`;
-    for (const attr in attributes2) {
-      if (attributes2.hasOwnProperty(attr)) {
-        svg += ` ${attr}="${attributes2[attr]}"`;
-      }
-    }
-    svg += " />\n";
-  });
-  svg += "</svg>";
-  return svg;
-}
-function renderSVG(svg, setAttributes = false, extraProps = {}) {
-  svg = parseIcon_default(svg);
-  let data = getDataFromLocalStorage();
-  if (!data) {
-    fetchFromJson().then((fetchedData) => {
-      data = fetchedData;
-    });
-  }
-  const svgIcon = data;
-  if (!svgIcon) {
-    return;
-  }
-  let fontAwesome;
-  fontAwesome = svgIcon[svg];
-  if (!fontAwesome) {
-    return null;
-  }
-  const fontAwesomeSvg = fontAwesome.svg?.brands ? fontAwesome.svg.brands : fontAwesome.svg.solid;
-  const viewBox = `0 0 ${fontAwesomeSvg.width} ${fontAwesomeSvg.height}`;
-  const path = fontAwesomeSvg.path;
-  let align = null;
-  if (fontAwesome.hasOwnProperty("custom_icons") && fontAwesome.custom_icons) {
-    return generateSvg(fontAwesome);
-  }
-  switch (svg) {
-    case "align-center":
-      align = {
-        fillRule: "evenodd",
-        clipRule: "evenodd",
-        d: "M4 2H14V0H4V2ZM0 7H18V5H0V7ZM4 12H14V10H4V12Z"
-      };
-      break;
-    case "align-left":
-      align = {
-        fillRule: "evenodd",
-        clipRule: "evenodd",
-        d: "M10 2H0V0H10V2ZM18 7H0V5H18V7ZM10 12H0V10H10V12Z"
-      };
-      break;
-    case "align-right":
-      align = {
-        fillRule: "evenodd",
-        clipRule: "evenodd",
-        d: "M8 2H18V0H8V2ZM0 7H18V5H0V7ZM8 12H18V10H8V12Z"
-      };
-      break;
-    case "align-justify":
-      align = {
-        d: "M0 0H18V2H0V0ZM0 5.00001H18V7.00001H0V5.00001ZM0 10H18V12H0V10Z"
-      };
-      break;
-  }
-  if (align) {
-    return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-      "svg",
-      {
-        width: "18",
-        height: "12",
-        viewBox: "0 0 18 12",
-        xmlns: "http://www.w3.org/2000/svg",
-        children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { ...align })
-      }
-    );
-  }
-  return !setAttributes || "not_set" === setAttributes ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-    "svg",
-    {
-      xmlns: "https://www.w3.org/2000/svg",
-      viewBox,
-      ...extraProps,
-      children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: path })
-    }
-  ) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-    "svg",
-    {
-      width: "20",
-      height: "20",
-      xmlns: "https://www.w3.org/2000/svg",
-      viewBox,
-      ...extraProps,
-      children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: path })
-    }
-  );
-}
-var renderIcon_default = renderSVG;
-
 // ../../src/utils/savedIcon.js
-var import_jsx_runtime2 = require("react/jsx-runtime");
+var import_jsx_runtime = require("react/jsx-runtime");
 var STORAGE_KEY = "iconData";
 var ALIGN_SHAPES = {
   "align-center": {
@@ -4292,16 +4191,16 @@ var requestLibrary = () => {
       loaded = JSON.parse(request.responseText);
     }
   } catch (error) {
+    loaded = null;
+  }
+  if (!loaded) {
+    fetchSvgicons_default().catch(() => {
+    });
     return null;
   }
-  if (loaded) {
-    try {
-      window.localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(loaded)
-      );
-    } catch (error) {
-    }
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded));
+  } catch (error) {
   }
   return loaded;
 };
@@ -4323,26 +4222,26 @@ var renderSavedIcon = (icon) => {
   const svg = name && getLibrary()?.[name]?.svg;
   const shape = svg?.brands || svg?.solid;
   if (!shape?.path) {
-    return renderIcon_default(icon);
+    return null;
   }
   if (ALIGN_SHAPES[name]) {
-    return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
       "svg",
       {
         width: "18",
         height: "12",
         viewBox: "0 0 18 12",
         xmlns: "http://www.w3.org/2000/svg",
-        children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("path", { ...ALIGN_SHAPES[name] })
+        children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { ...ALIGN_SHAPES[name] })
       }
     );
   }
-  return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
     "svg",
     {
       xmlns: "https://www.w3.org/2000/svg",
       viewBox: `0 0 ${shape.width} ${shape.height}`,
-      children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("path", { d: shape.path })
+      children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: shape.path })
     }
   );
 };
@@ -4364,7 +4263,7 @@ var withIconlessVersions = (deprecated, current) => [
 var savedIcon_default = renderSavedIcon;
 
 // ../../src/blocks/testimonial/save.js
-var import_jsx_runtime3 = require("react/jsx-runtime");
+var import_jsx_runtime2 = require("react/jsx-runtime");
 function Save({ attributes: attributes2 }) {
   const {
     blockId,
@@ -4539,7 +4438,7 @@ function Save({ attributes: attributes2 }) {
       const icons = [];
       for (let i = 0; i < fullCount; i++) {
         icons.push(
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-rating-icon", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("img", { src: ratingImageUrl, alt: ratingImageAlt }) }, i)
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-testimonial-rating-icon", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("img", { src: ratingImageUrl, alt: ratingImageAlt }) }, i)
         );
       }
       return icons;
@@ -4553,17 +4452,17 @@ function Save({ attributes: attributes2 }) {
       const stars = [];
       for (let i = 0; i < fullStars; i++) {
         stars.push(
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
             "div",
             {
               className: "gslider-testimonial-rating-icon",
-              children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                 "svg",
                 {
                   xmlns: "http://www.w3.org/2000/svg",
                   viewBox: "0 0 49.23 48.44",
                   className: "gslider-testimonial-rating-star-svg",
-                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                     "path",
                     {
                       d: fullStarPath,
@@ -4579,18 +4478,18 @@ function Save({ attributes: attributes2 }) {
       }
       if (fraction > 0) {
         stars.push(
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
             "div",
             {
               className: "gslider-testimonial-rating-icon gslider-testimonial-star-partial-wrap",
-              children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "gslider-testimonial-star-partial-container", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "gslider-testimonial-star-partial-container", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                   "svg",
                   {
                     xmlns: "http://www.w3.org/2000/svg",
                     viewBox: "0 0 49.23 48.44",
                     className: "gslider-testimonial-rating-star-svg",
-                    children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                    children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                       "path",
                       {
                         d: emptyStarPath,
@@ -4599,18 +4498,18 @@ function Save({ attributes: attributes2 }) {
                     )
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                   "div",
                   {
                     className: "gslider-testimonial-star-partial-fill",
                     style: { width: `${fraction * 100}%` },
-                    children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                    children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                       "svg",
                       {
                         xmlns: "http://www.w3.org/2000/svg",
                         viewBox: "0 0 49.23 48.44",
                         className: "gslider-testimonial-rating-star-svg",
-                        children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                        children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                           "path",
                           {
                             d: fullStarPath,
@@ -4629,17 +4528,17 @@ function Save({ attributes: attributes2 }) {
       }
       for (let i = 0; i < emptyStars; i++) {
         stars.push(
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
             "div",
             {
               className: "gslider-testimonial-rating-icon empty",
-              children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                 "svg",
                 {
                   xmlns: "http://www.w3.org/2000/svg",
                   viewBox: "0 0 49.23 48.44",
                   className: "gslider-testimonial-rating-star-svg",
-                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                     "path",
                     {
                       d: emptyStarPath,
@@ -4657,17 +4556,17 @@ function Save({ attributes: attributes2 }) {
     }
     return null;
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { ...blockProps, "data-swiper-settings": swiperSettings, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "swiper", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-wrapper", children: sliderItems.map((item) => {
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { ...blockProps, "data-swiper-settings": swiperSettings, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "swiper", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "swiper-wrapper", children: sliderItems.map((item) => {
         const renderGroupMap = {
-          quote: showQuoteIcon && quoteIconAlign !== "none" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+          quote: showQuoteIcon && quoteIconAlign !== "none" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
             "div",
             {
               className: "gslider-testimonial-quote-icon-wrapper",
               children: [
                 quoteIconAlign === "icon" && savedIcon_default(quoteIcon),
-                quoteIconAlign === "image" && quoteImageUrl && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                quoteIconAlign === "image" && quoteImageUrl && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                   "img",
                   {
                     src: quoteImageUrl,
@@ -4678,12 +4577,12 @@ function Save({ attributes: attributes2 }) {
             },
             "quote"
           ) : null,
-          content: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+          content: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
             "div",
             {
               className: "gslider-testimonial-content-group",
               children: [
-                showTestimonialTitle && item.testimonialTitle && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-title-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                showTestimonialTitle && item.testimonialTitle && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-testimonial-title-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                   import_block_editor.RichText.Content,
                   {
                     tagName: testimonialTitleHtmlTag,
@@ -4691,7 +4590,7 @@ function Save({ attributes: attributes2 }) {
                     value: item.testimonialTitle
                   }
                 ) }),
-                showTestimonialText && item.testimonialText && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-text-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                showTestimonialText && item.testimonialText && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-testimonial-text-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                   import_block_editor.RichText.Content,
                   {
                     tagName: testimonialTextHtmlTag,
@@ -4703,13 +4602,13 @@ function Save({ attributes: attributes2 }) {
             },
             "content"
           ),
-          rating: showRating ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+          rating: showRating ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
             "div",
             {
               className: "gslider-testimonial-rating-wrapper",
-              children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "gslider-testimonial-rating-inner", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-rating-wrap", children: renderRatingIcons(item) }),
-                showRatingNumber && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "gslider-testimonial-rating-number", children: [
+              children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "gslider-testimonial-rating-inner", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-testimonial-rating-wrap", children: renderRatingIcons(item) }),
+                showRatingNumber && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "gslider-testimonial-rating-number", children: [
                   "(",
                   Math.max(
                     0,
@@ -4726,12 +4625,12 @@ function Save({ attributes: attributes2 }) {
             },
             "rating"
           ) : null,
-          author: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+          author: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
             "div",
             {
               className: "gslider-author-info-group",
               children: [
-                showAuthorImage && (item.authorImage?.url || authorImagePlaceholder) && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-author-image-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                showAuthorImage && (item.authorImage?.url || authorImagePlaceholder) && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-testimonial-author-image-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                   "img",
                   {
                     src: item.authorImage?.url || authorImagePlaceholder,
@@ -4739,8 +4638,8 @@ function Save({ attributes: attributes2 }) {
                     className: "gslider-testimonial-author-image"
                   }
                 ) }),
-                /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "gslider-author-meta", children: [
-                  showAuthorName && item.authorName && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-author-name-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "gslider-author-meta", children: [
+                  showAuthorName && item.authorName && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-testimonial-author-name-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                     import_block_editor.RichText.Content,
                     {
                       tagName: authorNameHtmlTag,
@@ -4748,7 +4647,7 @@ function Save({ attributes: attributes2 }) {
                       value: item.authorName
                     }
                   ) }),
-                  showAuthorDesignation && item.authorDesignation && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-author-designation-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                  showAuthorDesignation && item.authorDesignation && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-testimonial-author-designation-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                     import_block_editor.RichText.Content,
                     {
                       tagName: authorDesignationHtmlTag,
@@ -4756,7 +4655,7 @@ function Save({ attributes: attributes2 }) {
                       value: item.authorDesignation
                     }
                   ) }),
-                  showReviewDate && item.reviewDate && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-review-date-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                  showReviewDate && item.reviewDate && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-testimonial-review-date-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                     import_block_editor.RichText.Content,
                     {
                       tagName: reviewDateHtmlTag,
@@ -4770,15 +4669,15 @@ function Save({ attributes: attributes2 }) {
             "author"
           )
         };
-        return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+        return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
           "div",
           {
             className: `swiper-slide ${sliderType === "slider" ? "slide-mode" : ""}`,
-            children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
               "div",
               {
                 className: `gslider-content-wrapper ${item.id}`,
-                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-content-inner-wrapper", children: normalizedContentOrder.map(
+                children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-content-inner-wrapper", children: normalizedContentOrder.map(
                   (groupKey) => renderGroupMap[groupKey] || null
                 ) })
               }
@@ -4787,12 +4686,12 @@ function Save({ attributes: attributes2 }) {
           item.id
         );
       }) }),
-      anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+      anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
         "div",
         {
           className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
               "button",
               {
                 type: "button",
@@ -4800,7 +4699,7 @@ function Save({ attributes: attributes2 }) {
                 "aria-label": "Previous slide"
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
               "button",
               {
                 type: "button",
@@ -4811,43 +4710,43 @@ function Save({ attributes: attributes2 }) {
           ]
         }
       ) }),
-      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
         "div",
         {
           className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
               "button",
               {
                 type: "button",
                 className: "swiper-button-prev",
                 "aria-label": "Previous slide",
-                children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                   "img",
                   {
                     src: navigationArrowsIconLeftImageUrl,
                     alt: "",
                     "aria-hidden": "true"
                   }
-                ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
+                ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                   navigationArrowsIconLeft
                 ) })
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
               "button",
               {
                 type: "button",
                 className: "swiper-button-next",
                 "aria-label": "Next slide",
-                children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                   "img",
                   {
                     src: navigationArrowsIconRightImageUrl,
                     alt: "",
                     "aria-hidden": "true"
                   }
-                ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
+                ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                   navigationArrowsIconRight
                 ) })
               }
@@ -4855,7 +4754,7 @@ function Save({ attributes: attributes2 }) {
           ]
         }
       ),
-      anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+      anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
         "div",
         {
           className: "swiper-pagination swiper-pagination-testimonial-slider",
@@ -4863,12 +4762,12 @@ function Save({ attributes: attributes2 }) {
         }
       ) })
     ] }),
-    anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+    anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
       "div",
       {
         className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
             "button",
             {
               type: "button",
@@ -4876,7 +4775,7 @@ function Save({ attributes: attributes2 }) {
               "aria-label": "Previous slide"
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
             "button",
             {
               type: "button",
@@ -4887,47 +4786,47 @@ function Save({ attributes: attributes2 }) {
         ]
       }
     ) }),
-    anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+    anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
       "div",
       {
         className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
             "button",
             {
               type: "button",
               className: "swiper-button-prev",
               "aria-label": "Previous slide",
-              children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                 "img",
                 {
                   src: navigationArrowsIconLeftImageUrl,
                   alt: "",
                   "aria-hidden": "true"
                 }
-              ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(navigationArrowsIconLeft) })
+              ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(navigationArrowsIconLeft) })
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
             "button",
             {
               type: "button",
               className: "swiper-button-next",
               "aria-label": "Next slide",
-              children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                 "img",
                 {
                   src: navigationArrowsIconRightImageUrl,
                   alt: "",
                   "aria-hidden": "true"
                 }
-              ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(navigationArrowsIconRight) })
+              ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(navigationArrowsIconRight) })
             }
           )
         ]
       }
     ),
-    anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+    anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
       "div",
       {
         className: `swiper-pagination swiper-pagination-testimonial-slider${blockId ? ` swiper-pagination-${blockId}` : ""}`,
@@ -6953,7 +6852,7 @@ var styling_default = generateBaseSliderStyle;
 
 // ../../src/blocks/testimonial/deprecated.js
 var import_block_editor2 = require("@wordpress/block-editor");
-var import_jsx_runtime4 = require("react/jsx-runtime");
+var import_jsx_runtime3 = require("react/jsx-runtime");
 var v1_1_6 = {
   attributes: attributes_default,
   supports: {
@@ -7129,11 +7028,11 @@ var v1_1_6 = {
         const icons = [];
         for (let i = 0; i < fullCount; i++) {
           icons.push(
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "div",
               {
                 className: "gslider-testimonial-rating-icon",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "img",
                   {
                     src: ratingImageUrl,
@@ -7156,17 +7055,17 @@ var v1_1_6 = {
         const stars = [];
         for (let i = 0; i < fullStars; i++) {
           stars.push(
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "div",
               {
                 className: "gslider-testimonial-rating-icon",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "svg",
                   {
                     xmlns: "http://www.w3.org/2000/svg",
                     viewBox: "0 0 49.23 48.44",
                     className: "gslider-testimonial-rating-star-svg",
-                    children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                    children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                       "path",
                       {
                         d: fullStarPath,
@@ -7182,18 +7081,18 @@ var v1_1_6 = {
         }
         if (fraction > 0) {
           stars.push(
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "div",
               {
                 className: "gslider-testimonial-rating-icon gslider-testimonial-star-partial-wrap",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "gslider-testimonial-star-partial-container", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "gslider-testimonial-star-partial-container", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "svg",
                     {
                       xmlns: "http://www.w3.org/2000/svg",
                       viewBox: "0 0 49.23 48.44",
                       className: "gslider-testimonial-rating-star-svg",
-                      children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                      children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                         "path",
                         {
                           d: emptyStarPath,
@@ -7202,18 +7101,18 @@ var v1_1_6 = {
                       )
                     }
                   ),
-                  /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "div",
                     {
                       className: "gslider-testimonial-star-partial-fill",
                       style: { width: `${fraction * 100}%` },
-                      children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                      children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                         "svg",
                         {
                           xmlns: "http://www.w3.org/2000/svg",
                           viewBox: "0 0 49.23 48.44",
                           className: "gslider-testimonial-rating-star-svg",
-                          children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                          children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                             "path",
                             {
                               d: fullStarPath,
@@ -7232,17 +7131,17 @@ var v1_1_6 = {
         }
         for (let i = 0; i < emptyStars; i++) {
           stars.push(
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "div",
               {
                 className: "gslider-testimonial-rating-icon empty",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "svg",
                   {
                     xmlns: "http://www.w3.org/2000/svg",
                     viewBox: "0 0 49.23 48.44",
                     className: "gslider-testimonial-rating-star-svg",
-                    children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                    children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                       "path",
                       {
                         d: emptyStarPath,
@@ -7260,17 +7159,17 @@ var v1_1_6 = {
       }
       return null;
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { ...blockProps, "data-swiper-settings": swiperSettings, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "swiper", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "swiper-wrapper", children: sliderItems.map((item) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { ...blockProps, "data-swiper-settings": swiperSettings, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "swiper", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-wrapper", children: sliderItems.map((item) => {
           const renderGroupMap = {
-            quote: showQuoteIcon && quoteIconAlign !== "none" ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+            quote: showQuoteIcon && quoteIconAlign !== "none" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
               "div",
               {
                 className: "gslider-testimonial-quote-icon-wrapper",
                 children: [
                   quoteIconAlign === "icon" && savedIcon_default(quoteIcon),
-                  quoteIconAlign === "image" && quoteImageUrl && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  quoteIconAlign === "image" && quoteImageUrl && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "img",
                     {
                       src: quoteImageUrl,
@@ -7281,12 +7180,12 @@ var v1_1_6 = {
               },
               "quote"
             ) : null,
-            content: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+            content: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
               "div",
               {
                 className: "gslider-testimonial-content-group",
                 children: [
-                  showTestimonialTitle && item.testimonialTitle && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-title-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  showTestimonialTitle && item.testimonialTitle && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-title-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     import_block_editor2.RichText.Content,
                     {
                       tagName: testimonialTitleHtmlTag,
@@ -7294,7 +7193,7 @@ var v1_1_6 = {
                       value: item.testimonialTitle
                     }
                   ) }),
-                  showTestimonialText && item.testimonialText && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-text-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  showTestimonialText && item.testimonialText && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-text-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     import_block_editor2.RichText.Content,
                     {
                       tagName: testimonialTextHtmlTag,
@@ -7306,13 +7205,13 @@ var v1_1_6 = {
               },
               "content"
             ),
-            rating: showRating ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            rating: showRating ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "div",
               {
                 className: "gslider-testimonial-rating-wrapper",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "gslider-testimonial-rating-inner", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-rating-wrap", children: renderRatingIcons(item) }),
-                  showRatingNumber && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "gslider-testimonial-rating-number", children: [
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "gslider-testimonial-rating-inner", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-rating-wrap", children: renderRatingIcons(item) }),
+                  showRatingNumber && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "gslider-testimonial-rating-number", children: [
                     "(",
                     Math.max(
                       0,
@@ -7329,12 +7228,12 @@ var v1_1_6 = {
               },
               "rating"
             ) : null,
-            author: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+            author: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
               "div",
               {
                 className: "gslider-author-info-group",
                 children: [
-                  showAuthorImage && (item.authorImage?.url || authorImagePlaceholder) && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-author-image-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  showAuthorImage && (item.authorImage?.url || authorImagePlaceholder) && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-author-image-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "img",
                     {
                       src: item.authorImage?.url || authorImagePlaceholder,
@@ -7342,8 +7241,8 @@ var v1_1_6 = {
                       className: "gslider-testimonial-author-image"
                     }
                   ) }),
-                  /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "gslider-author-meta", children: [
-                    showAuthorName && item.authorName && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-author-name-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "gslider-author-meta", children: [
+                    showAuthorName && item.authorName && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-author-name-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                       import_block_editor2.RichText.Content,
                       {
                         tagName: authorNameHtmlTag,
@@ -7351,7 +7250,7 @@ var v1_1_6 = {
                         value: item.authorName
                       }
                     ) }),
-                    showAuthorDesignation && item.authorDesignation && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-author-designation-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                    showAuthorDesignation && item.authorDesignation && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-author-designation-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                       import_block_editor2.RichText.Content,
                       {
                         tagName: authorDesignationHtmlTag,
@@ -7365,16 +7264,16 @@ var v1_1_6 = {
               "author"
             )
           };
-          return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+          return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
             "div",
             {
               className: `swiper-slide ${sliderType === "slider" ? "slide-mode" : ""}`,
-              children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "div",
                 {
                   className: `gslider-content-wrapper ${item.id} ${globalClass}`,
                   ...globalID && { id: globalID },
-                  children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-content-inner-wrapper", children: normalizedContentOrder.map(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-content-inner-wrapper", children: normalizedContentOrder.map(
                     (groupKey) => renderGroupMap[groupKey] || null
                   ) })
                 }
@@ -7383,12 +7282,12 @@ var v1_1_6 = {
             item.id
           );
         }) }),
-        anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+        anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
           "div",
           {
             className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "button",
                 {
                   type: "button",
@@ -7396,7 +7295,7 @@ var v1_1_6 = {
                   "aria-label": "Previous slide"
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "button",
                 {
                   type: "button",
@@ -7407,29 +7306,29 @@ var v1_1_6 = {
             ]
           }
         ) }),
-        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && (navigationArrowsIconLeftAlign === "icon" || navigationArrowsIconRightAlign === "icon") && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && (navigationArrowsIconLeftAlign === "icon" || navigationArrowsIconRightAlign === "icon") && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
           "div",
           {
             className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "button",
                 {
                   type: "button",
                   className: "swiper-button-prev",
                   "aria-label": "Previous slide",
-                  children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                     navigationArrowsIconLeft
                   ) })
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "button",
                 {
                   type: "button",
                   className: "swiper-button-next",
                   "aria-label": "Next slide",
-                  children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                     navigationArrowsIconRight
                   ) })
                 }
@@ -7437,18 +7336,18 @@ var v1_1_6 = {
             ]
           }
         ),
-        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && (navigationArrowsIconLeftAlign === "image" || navigationArrowsIconRightAlign === "image") && (navigationArrowsIconLeftImageUrl || navigationArrowsIconRightImageUrl) && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && (navigationArrowsIconLeftAlign === "image" || navigationArrowsIconRightAlign === "image") && (navigationArrowsIconLeftImageUrl || navigationArrowsIconRightImageUrl) && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
           "div",
           {
             className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "button",
                 {
                   type: "button",
                   className: "swiper-button-prev",
                   "aria-label": "Previous slide",
-                  children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "img",
                     {
                       src: navigationArrowsIconLeftImageUrl,
@@ -7458,13 +7357,13 @@ var v1_1_6 = {
                   )
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "button",
                 {
                   type: "button",
                   className: "swiper-button-next",
                   "aria-label": "Next slide",
-                  children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "img",
                     {
                       src: navigationArrowsIconRightImageUrl,
@@ -7477,7 +7376,7 @@ var v1_1_6 = {
             ]
           }
         ),
-        anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+        anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
           "div",
           {
             className: "swiper-pagination swiper-pagination-testimonial-slider",
@@ -7485,12 +7384,12 @@ var v1_1_6 = {
           }
         ) })
       ] }),
-      anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+      anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
         "div",
         {
           className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "button",
               {
                 type: "button",
@@ -7498,7 +7397,7 @@ var v1_1_6 = {
                 "aria-label": "Previous slide"
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "button",
               {
                 type: "button",
@@ -7509,44 +7408,44 @@ var v1_1_6 = {
           ]
         }
       ) }),
-      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && (navigationArrowsIconLeftAlign === "icon" || navigationArrowsIconRightAlign === "icon") && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && (navigationArrowsIconLeftAlign === "icon" || navigationArrowsIconRightAlign === "icon") && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
         "div",
         {
           className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "button",
               {
                 type: "button",
                 className: "swiper-button-prev",
                 "aria-label": "Previous slide",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(navigationArrowsIconLeft) })
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(navigationArrowsIconLeft) })
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "button",
               {
                 type: "button",
                 className: "swiper-button-next",
                 "aria-label": "Next slide",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(navigationArrowsIconRight) })
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(navigationArrowsIconRight) })
               }
             )
           ]
         }
       ),
-      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && (navigationArrowsIconLeftAlign === "image" || navigationArrowsIconRightAlign === "image") && (navigationArrowsIconLeftImageUrl || navigationArrowsIconRightImageUrl) && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && (navigationArrowsIconLeftAlign === "image" || navigationArrowsIconRightAlign === "image") && (navigationArrowsIconLeftImageUrl || navigationArrowsIconRightImageUrl) && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
         "div",
         {
           className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "button",
               {
                 type: "button",
                 className: "swiper-button-prev",
                 "aria-label": "Previous slide",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "img",
                   {
                     src: navigationArrowsIconLeftImageUrl,
@@ -7556,13 +7455,13 @@ var v1_1_6 = {
                 )
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "button",
               {
                 type: "button",
                 className: "swiper-button-next",
                 "aria-label": "Next slide",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "img",
                   {
                     src: navigationArrowsIconRightImageUrl,
@@ -7575,7 +7474,7 @@ var v1_1_6 = {
           ]
         }
       ),
-      anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+      anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
         "div",
         {
           className: `swiper-pagination swiper-pagination-testimonial-slider swiper-pagination-${blockId}`,
@@ -7760,11 +7659,11 @@ var v1_1_7 = {
         const icons = [];
         for (let i = 0; i < fullCount; i++) {
           icons.push(
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "div",
               {
                 className: "gslider-testimonial-rating-icon",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "img",
                   {
                     src: ratingImageUrl,
@@ -7787,17 +7686,17 @@ var v1_1_7 = {
         const stars = [];
         for (let i = 0; i < fullStars; i++) {
           stars.push(
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "div",
               {
                 className: "gslider-testimonial-rating-icon",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "svg",
                   {
                     xmlns: "http://www.w3.org/2000/svg",
                     viewBox: "0 0 49.23 48.44",
                     className: "gslider-testimonial-rating-star-svg",
-                    children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                    children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                       "path",
                       {
                         d: fullStarPath,
@@ -7813,18 +7712,18 @@ var v1_1_7 = {
         }
         if (fraction > 0) {
           stars.push(
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "div",
               {
                 className: "gslider-testimonial-rating-icon gslider-testimonial-star-partial-wrap",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "gslider-testimonial-star-partial-container", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "gslider-testimonial-star-partial-container", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "svg",
                     {
                       xmlns: "http://www.w3.org/2000/svg",
                       viewBox: "0 0 49.23 48.44",
                       className: "gslider-testimonial-rating-star-svg",
-                      children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                      children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                         "path",
                         {
                           d: emptyStarPath,
@@ -7833,18 +7732,18 @@ var v1_1_7 = {
                       )
                     }
                   ),
-                  /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "div",
                     {
                       className: "gslider-testimonial-star-partial-fill",
                       style: { width: `${fraction * 100}%` },
-                      children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                      children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                         "svg",
                         {
                           xmlns: "http://www.w3.org/2000/svg",
                           viewBox: "0 0 49.23 48.44",
                           className: "gslider-testimonial-rating-star-svg",
-                          children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                          children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                             "path",
                             {
                               d: fullStarPath,
@@ -7863,17 +7762,17 @@ var v1_1_7 = {
         }
         for (let i = 0; i < emptyStars; i++) {
           stars.push(
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "div",
               {
                 className: "gslider-testimonial-rating-icon empty",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "svg",
                   {
                     xmlns: "http://www.w3.org/2000/svg",
                     viewBox: "0 0 49.23 48.44",
                     className: "gslider-testimonial-rating-star-svg",
-                    children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                    children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                       "path",
                       {
                         d: emptyStarPath,
@@ -7891,17 +7790,17 @@ var v1_1_7 = {
       }
       return null;
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { ...blockProps, "data-swiper-settings": swiperSettings, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "swiper", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "swiper-wrapper", children: sliderItems.map((item) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { ...blockProps, "data-swiper-settings": swiperSettings, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "swiper", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-wrapper", children: sliderItems.map((item) => {
           const renderGroupMap = {
-            quote: showQuoteIcon && quoteIconAlign !== "none" ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+            quote: showQuoteIcon && quoteIconAlign !== "none" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
               "div",
               {
                 className: "gslider-testimonial-quote-icon-wrapper",
                 children: [
                   quoteIconAlign === "icon" && savedIcon_default(quoteIcon),
-                  quoteIconAlign === "image" && quoteImageUrl && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  quoteIconAlign === "image" && quoteImageUrl && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "img",
                     {
                       src: quoteImageUrl,
@@ -7912,12 +7811,12 @@ var v1_1_7 = {
               },
               "quote"
             ) : null,
-            content: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+            content: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
               "div",
               {
                 className: "gslider-testimonial-content-group",
                 children: [
-                  showTestimonialTitle && item.testimonialTitle && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-title-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  showTestimonialTitle && item.testimonialTitle && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-title-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     import_block_editor2.RichText.Content,
                     {
                       tagName: testimonialTitleHtmlTag,
@@ -7925,7 +7824,7 @@ var v1_1_7 = {
                       value: item.testimonialTitle
                     }
                   ) }),
-                  showTestimonialText && item.testimonialText && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-text-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  showTestimonialText && item.testimonialText && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-text-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     import_block_editor2.RichText.Content,
                     {
                       tagName: testimonialTextHtmlTag,
@@ -7937,13 +7836,13 @@ var v1_1_7 = {
               },
               "content"
             ),
-            rating: showRating ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            rating: showRating ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "div",
               {
                 className: "gslider-testimonial-rating-wrapper",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "gslider-testimonial-rating-inner", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-rating-wrap", children: renderRatingIcons(item) }),
-                  showRatingNumber && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "gslider-testimonial-rating-number", children: [
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "gslider-testimonial-rating-inner", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-rating-wrap", children: renderRatingIcons(item) }),
+                  showRatingNumber && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "gslider-testimonial-rating-number", children: [
                     "(",
                     Math.max(
                       0,
@@ -7960,12 +7859,12 @@ var v1_1_7 = {
               },
               "rating"
             ) : null,
-            author: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+            author: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
               "div",
               {
                 className: "gslider-author-info-group",
                 children: [
-                  showAuthorImage && (item.authorImage?.url || authorImagePlaceholder) && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-author-image-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  showAuthorImage && (item.authorImage?.url || authorImagePlaceholder) && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-author-image-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "img",
                     {
                       src: item.authorImage?.url || authorImagePlaceholder,
@@ -7973,8 +7872,8 @@ var v1_1_7 = {
                       className: "gslider-testimonial-author-image"
                     }
                   ) }),
-                  /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "gslider-author-meta", children: [
-                    showAuthorName && item.authorName && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-author-name-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "gslider-author-meta", children: [
+                    showAuthorName && item.authorName && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-author-name-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                       import_block_editor2.RichText.Content,
                       {
                         tagName: authorNameHtmlTag,
@@ -7982,7 +7881,7 @@ var v1_1_7 = {
                         value: item.authorName
                       }
                     ) }),
-                    showAuthorDesignation && item.authorDesignation && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-author-designation-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                    showAuthorDesignation && item.authorDesignation && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-author-designation-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                       import_block_editor2.RichText.Content,
                       {
                         tagName: authorDesignationHtmlTag,
@@ -7996,16 +7895,16 @@ var v1_1_7 = {
               "author"
             )
           };
-          return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+          return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
             "div",
             {
               className: `swiper-slide ${sliderType === "slider" ? "slide-mode" : ""}`,
-              children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "div",
                 {
                   className: `gslider-content-wrapper ${item.id} ${globalClass}`,
                   ...globalID && { id: globalID },
-                  children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-content-inner-wrapper", children: normalizedContentOrder.map(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-content-inner-wrapper", children: normalizedContentOrder.map(
                     (groupKey) => renderGroupMap[groupKey] || null
                   ) })
                 }
@@ -8014,12 +7913,12 @@ var v1_1_7 = {
             item.id
           );
         }) }),
-        anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+        anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
           "div",
           {
             className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "button",
                 {
                   type: "button",
@@ -8027,7 +7926,7 @@ var v1_1_7 = {
                   "aria-label": "Previous slide"
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "button",
                 {
                   type: "button",
@@ -8038,29 +7937,29 @@ var v1_1_7 = {
             ]
           }
         ) }),
-        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && (navigationArrowsIconLeftAlign === "icon" || navigationArrowsIconRightAlign === "icon") && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && (navigationArrowsIconLeftAlign === "icon" || navigationArrowsIconRightAlign === "icon") && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
           "div",
           {
             className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "button",
                 {
                   type: "button",
                   className: "swiper-button-prev",
                   "aria-label": "Previous slide",
-                  children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                     navigationArrowsIconLeft
                   ) })
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "button",
                 {
                   type: "button",
                   className: "swiper-button-next",
                   "aria-label": "Next slide",
-                  children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                     navigationArrowsIconRight
                   ) })
                 }
@@ -8068,18 +7967,18 @@ var v1_1_7 = {
             ]
           }
         ),
-        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && (navigationArrowsIconLeftAlign === "image" || navigationArrowsIconRightAlign === "image") && (navigationArrowsIconLeftImageUrl || navigationArrowsIconRightImageUrl) && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && (navigationArrowsIconLeftAlign === "image" || navigationArrowsIconRightAlign === "image") && (navigationArrowsIconLeftImageUrl || navigationArrowsIconRightImageUrl) && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
           "div",
           {
             className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "button",
                 {
                   type: "button",
                   className: "swiper-button-prev",
                   "aria-label": "Previous slide",
-                  children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "img",
                     {
                       src: navigationArrowsIconLeftImageUrl,
@@ -8089,13 +7988,13 @@ var v1_1_7 = {
                   )
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "button",
                 {
                   type: "button",
                   className: "swiper-button-next",
                   "aria-label": "Next slide",
-                  children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "img",
                     {
                       src: navigationArrowsIconRightImageUrl,
@@ -8108,7 +8007,7 @@ var v1_1_7 = {
             ]
           }
         ),
-        anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+        anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
           "div",
           {
             className: "swiper-pagination swiper-pagination-testimonial-slider",
@@ -8116,12 +8015,12 @@ var v1_1_7 = {
           }
         ) })
       ] }),
-      anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+      anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
         "div",
         {
           className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "button",
               {
                 type: "button",
@@ -8129,7 +8028,7 @@ var v1_1_7 = {
                 "aria-label": "Previous slide"
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "button",
               {
                 type: "button",
@@ -8140,44 +8039,44 @@ var v1_1_7 = {
           ]
         }
       ) }),
-      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && (navigationArrowsIconLeftAlign === "icon" || navigationArrowsIconRightAlign === "icon") && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && (navigationArrowsIconLeftAlign === "icon" || navigationArrowsIconRightAlign === "icon") && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
         "div",
         {
           className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "button",
               {
                 type: "button",
                 className: "swiper-button-prev",
                 "aria-label": "Previous slide",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(navigationArrowsIconLeft) })
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(navigationArrowsIconLeft) })
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "button",
               {
                 type: "button",
                 className: "swiper-button-next",
                 "aria-label": "Next slide",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(navigationArrowsIconRight) })
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(navigationArrowsIconRight) })
               }
             )
           ]
         }
       ),
-      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && (navigationArrowsIconLeftAlign === "image" || navigationArrowsIconRightAlign === "image") && (navigationArrowsIconLeftImageUrl || navigationArrowsIconRightImageUrl) && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && (navigationArrowsIconLeftAlign === "image" || navigationArrowsIconRightAlign === "image") && (navigationArrowsIconLeftImageUrl || navigationArrowsIconRightImageUrl) && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
         "div",
         {
           className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "button",
               {
                 type: "button",
                 className: "swiper-button-prev",
                 "aria-label": "Previous slide",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "img",
                   {
                     src: navigationArrowsIconLeftImageUrl,
@@ -8187,13 +8086,13 @@ var v1_1_7 = {
                 )
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "button",
               {
                 type: "button",
                 className: "swiper-button-next",
                 "aria-label": "Next slide",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "img",
                   {
                     src: navigationArrowsIconRightImageUrl,
@@ -8206,7 +8105,7 @@ var v1_1_7 = {
           ]
         }
       ),
-      anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+      anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
         "div",
         {
           className: `swiper-pagination swiper-pagination-testimonial-slider swiper-pagination-${blockId}`,
@@ -8391,11 +8290,11 @@ var v1_2_0 = {
         const icons = [];
         for (let i = 0; i < fullCount; i++) {
           icons.push(
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "div",
               {
                 className: "gslider-testimonial-rating-icon",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "img",
                   {
                     src: ratingImageUrl,
@@ -8418,17 +8317,17 @@ var v1_2_0 = {
         const stars = [];
         for (let i = 0; i < fullStars; i++) {
           stars.push(
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "div",
               {
                 className: "gslider-testimonial-rating-icon",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "svg",
                   {
                     xmlns: "http://www.w3.org/2000/svg",
                     viewBox: "0 0 49.23 48.44",
                     className: "gslider-testimonial-rating-star-svg",
-                    children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                    children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                       "path",
                       {
                         d: fullStarPath,
@@ -8444,18 +8343,18 @@ var v1_2_0 = {
         }
         if (fraction > 0) {
           stars.push(
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "div",
               {
                 className: "gslider-testimonial-rating-icon gslider-testimonial-star-partial-wrap",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "gslider-testimonial-star-partial-container", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "gslider-testimonial-star-partial-container", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "svg",
                     {
                       xmlns: "http://www.w3.org/2000/svg",
                       viewBox: "0 0 49.23 48.44",
                       className: "gslider-testimonial-rating-star-svg",
-                      children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                      children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                         "path",
                         {
                           d: emptyStarPath,
@@ -8464,18 +8363,18 @@ var v1_2_0 = {
                       )
                     }
                   ),
-                  /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "div",
                     {
                       className: "gslider-testimonial-star-partial-fill",
                       style: { width: `${fraction * 100}%` },
-                      children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                      children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                         "svg",
                         {
                           xmlns: "http://www.w3.org/2000/svg",
                           viewBox: "0 0 49.23 48.44",
                           className: "gslider-testimonial-rating-star-svg",
-                          children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                          children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                             "path",
                             {
                               d: fullStarPath,
@@ -8494,17 +8393,17 @@ var v1_2_0 = {
         }
         for (let i = 0; i < emptyStars; i++) {
           stars.push(
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "div",
               {
                 className: "gslider-testimonial-rating-icon empty",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "svg",
                   {
                     xmlns: "http://www.w3.org/2000/svg",
                     viewBox: "0 0 49.23 48.44",
                     className: "gslider-testimonial-rating-star-svg",
-                    children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                    children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                       "path",
                       {
                         d: emptyStarPath,
@@ -8522,17 +8421,17 @@ var v1_2_0 = {
       }
       return null;
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { ...blockProps, "data-swiper-settings": swiperSettings, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "swiper", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "swiper-wrapper", children: sliderItems.map((item) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { ...blockProps, "data-swiper-settings": swiperSettings, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "swiper", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-wrapper", children: sliderItems.map((item) => {
           const renderGroupMap = {
-            quote: showQuoteIcon && quoteIconAlign !== "none" ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+            quote: showQuoteIcon && quoteIconAlign !== "none" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
               "div",
               {
                 className: "gslider-testimonial-quote-icon-wrapper",
                 children: [
                   quoteIconAlign === "icon" && savedIcon_default(quoteIcon),
-                  quoteIconAlign === "image" && quoteImageUrl && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  quoteIconAlign === "image" && quoteImageUrl && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "img",
                     {
                       src: quoteImageUrl,
@@ -8543,12 +8442,12 @@ var v1_2_0 = {
               },
               "quote"
             ) : null,
-            content: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+            content: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
               "div",
               {
                 className: "gslider-testimonial-content-group",
                 children: [
-                  showTestimonialTitle && item.testimonialTitle && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-title-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  showTestimonialTitle && item.testimonialTitle && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-title-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     import_block_editor2.RichText.Content,
                     {
                       tagName: testimonialTitleHtmlTag,
@@ -8556,7 +8455,7 @@ var v1_2_0 = {
                       value: item.testimonialTitle
                     }
                   ) }),
-                  showTestimonialText && item.testimonialText && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-text-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  showTestimonialText && item.testimonialText && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-text-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     import_block_editor2.RichText.Content,
                     {
                       tagName: testimonialTextHtmlTag,
@@ -8568,13 +8467,13 @@ var v1_2_0 = {
               },
               "content"
             ),
-            rating: showRating ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            rating: showRating ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "div",
               {
                 className: "gslider-testimonial-rating-wrapper",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "gslider-testimonial-rating-inner", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-rating-wrap", children: renderRatingIcons(item) }),
-                  showRatingNumber && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "gslider-testimonial-rating-number", children: [
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "gslider-testimonial-rating-inner", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-rating-wrap", children: renderRatingIcons(item) }),
+                  showRatingNumber && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "gslider-testimonial-rating-number", children: [
                     "(",
                     Math.max(
                       0,
@@ -8591,12 +8490,12 @@ var v1_2_0 = {
               },
               "rating"
             ) : null,
-            author: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+            author: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
               "div",
               {
                 className: "gslider-author-info-group",
                 children: [
-                  showAuthorImage && (item.authorImage?.url || authorImagePlaceholder) && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-author-image-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  showAuthorImage && (item.authorImage?.url || authorImagePlaceholder) && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-author-image-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "img",
                     {
                       src: item.authorImage?.url || authorImagePlaceholder,
@@ -8604,8 +8503,8 @@ var v1_2_0 = {
                       className: "gslider-testimonial-author-image"
                     }
                   ) }),
-                  /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "gslider-author-meta", children: [
-                    showAuthorName && item.authorName && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-author-name-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "gslider-author-meta", children: [
+                    showAuthorName && item.authorName && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-author-name-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                       import_block_editor2.RichText.Content,
                       {
                         tagName: authorNameHtmlTag,
@@ -8613,7 +8512,7 @@ var v1_2_0 = {
                         value: item.authorName
                       }
                     ) }),
-                    showAuthorDesignation && item.authorDesignation && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-author-designation-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                    showAuthorDesignation && item.authorDesignation && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-author-designation-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                       import_block_editor2.RichText.Content,
                       {
                         tagName: authorDesignationHtmlTag,
@@ -8627,16 +8526,16 @@ var v1_2_0 = {
               "author"
             )
           };
-          return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+          return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
             "div",
             {
               className: `swiper-slide ${sliderType === "slider" ? "slide-mode" : ""}`,
-              children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "div",
                 {
                   className: `gslider-content-wrapper ${item.id} ${globalClass}`,
                   ...globalID && { id: globalID },
-                  children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-content-inner-wrapper", children: normalizedContentOrder.map(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-content-inner-wrapper", children: normalizedContentOrder.map(
                     (groupKey) => renderGroupMap[groupKey] || null
                   ) })
                 }
@@ -8645,12 +8544,12 @@ var v1_2_0 = {
             item.id
           );
         }) }),
-        anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+        anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
           "div",
           {
             className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "button",
                 {
                   type: "button",
@@ -8658,7 +8557,7 @@ var v1_2_0 = {
                   "aria-label": "Previous slide"
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "button",
                 {
                   type: "button",
@@ -8669,29 +8568,29 @@ var v1_2_0 = {
             ]
           }
         ) }),
-        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && (navigationArrowsIconLeftAlign === "icon" || navigationArrowsIconRightAlign === "icon") && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && (navigationArrowsIconLeftAlign === "icon" || navigationArrowsIconRightAlign === "icon") && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
           "div",
           {
             className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "button",
                 {
                   type: "button",
                   className: "swiper-button-prev",
                   "aria-label": "Previous slide",
-                  children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                     navigationArrowsIconLeft
                   ) })
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "button",
                 {
                   type: "button",
                   className: "swiper-button-next",
                   "aria-label": "Next slide",
-                  children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                     navigationArrowsIconRight
                   ) })
                 }
@@ -8699,18 +8598,18 @@ var v1_2_0 = {
             ]
           }
         ),
-        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && (navigationArrowsIconLeftAlign === "image" || navigationArrowsIconRightAlign === "image") && (navigationArrowsIconLeftImageUrl || navigationArrowsIconRightImageUrl) && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && (navigationArrowsIconLeftAlign === "image" || navigationArrowsIconRightAlign === "image") && (navigationArrowsIconLeftImageUrl || navigationArrowsIconRightImageUrl) && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
           "div",
           {
             className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "button",
                 {
                   type: "button",
                   className: "swiper-button-prev",
                   "aria-label": "Previous slide",
-                  children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "img",
                     {
                       src: navigationArrowsIconLeftImageUrl,
@@ -8720,13 +8619,13 @@ var v1_2_0 = {
                   )
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "button",
                 {
                   type: "button",
                   className: "swiper-button-next",
                   "aria-label": "Next slide",
-                  children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "img",
                     {
                       src: navigationArrowsIconRightImageUrl,
@@ -8739,7 +8638,7 @@ var v1_2_0 = {
             ]
           }
         ),
-        anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+        anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
           "div",
           {
             className: "swiper-pagination swiper-pagination-testimonial-slider",
@@ -8747,12 +8646,12 @@ var v1_2_0 = {
           }
         ) })
       ] }),
-      anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+      anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
         "div",
         {
           className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "button",
               {
                 type: "button",
@@ -8760,7 +8659,7 @@ var v1_2_0 = {
                 "aria-label": "Previous slide"
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "button",
               {
                 type: "button",
@@ -8771,44 +8670,44 @@ var v1_2_0 = {
           ]
         }
       ) }),
-      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && (navigationArrowsIconLeftAlign === "icon" || navigationArrowsIconRightAlign === "icon") && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && (navigationArrowsIconLeftAlign === "icon" || navigationArrowsIconRightAlign === "icon") && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
         "div",
         {
           className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "button",
               {
                 type: "button",
                 className: "swiper-button-prev",
                 "aria-label": "Previous slide",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(navigationArrowsIconLeft) })
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(navigationArrowsIconLeft) })
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "button",
               {
                 type: "button",
                 className: "swiper-button-next",
                 "aria-label": "Next slide",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(navigationArrowsIconRight) })
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(navigationArrowsIconRight) })
               }
             )
           ]
         }
       ),
-      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && (navigationArrowsIconLeftAlign === "image" || navigationArrowsIconRightAlign === "image") && (navigationArrowsIconLeftImageUrl || navigationArrowsIconRightImageUrl) && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && (navigationArrowsIconLeftAlign === "image" || navigationArrowsIconRightAlign === "image") && (navigationArrowsIconLeftImageUrl || navigationArrowsIconRightImageUrl) && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
         "div",
         {
           className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "button",
               {
                 type: "button",
                 className: "swiper-button-prev",
                 "aria-label": "Previous slide",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "img",
                   {
                     src: navigationArrowsIconLeftImageUrl,
@@ -8818,13 +8717,13 @@ var v1_2_0 = {
                 )
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "button",
               {
                 type: "button",
                 className: "swiper-button-next",
                 "aria-label": "Next slide",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "img",
                   {
                     src: navigationArrowsIconRightImageUrl,
@@ -8837,7 +8736,7 @@ var v1_2_0 = {
           ]
         }
       ),
-      anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+      anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
         "div",
         {
           className: `swiper-pagination swiper-pagination-testimonial-slider swiper-pagination-${blockId}`,
@@ -9018,11 +8917,11 @@ var v1_2_1 = {
         const icons = [];
         for (let i = 0; i < fullCount; i++) {
           icons.push(
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "div",
               {
                 className: "gslider-testimonial-rating-icon",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "img",
                   {
                     src: ratingImageUrl,
@@ -9045,17 +8944,17 @@ var v1_2_1 = {
         const stars = [];
         for (let i = 0; i < fullStars; i++) {
           stars.push(
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "div",
               {
                 className: "gslider-testimonial-rating-icon",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "svg",
                   {
                     xmlns: "http://www.w3.org/2000/svg",
                     viewBox: "0 0 49.23 48.44",
                     className: "gslider-testimonial-rating-star-svg",
-                    children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                    children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                       "path",
                       {
                         d: fullStarPath,
@@ -9071,18 +8970,18 @@ var v1_2_1 = {
         }
         if (fraction > 0) {
           stars.push(
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "div",
               {
                 className: "gslider-testimonial-rating-icon gslider-testimonial-star-partial-wrap",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "gslider-testimonial-star-partial-container", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "gslider-testimonial-star-partial-container", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "svg",
                     {
                       xmlns: "http://www.w3.org/2000/svg",
                       viewBox: "0 0 49.23 48.44",
                       className: "gslider-testimonial-rating-star-svg",
-                      children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                      children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                         "path",
                         {
                           d: emptyStarPath,
@@ -9091,18 +8990,18 @@ var v1_2_1 = {
                       )
                     }
                   ),
-                  /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "div",
                     {
                       className: "gslider-testimonial-star-partial-fill",
                       style: { width: `${fraction * 100}%` },
-                      children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                      children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                         "svg",
                         {
                           xmlns: "http://www.w3.org/2000/svg",
                           viewBox: "0 0 49.23 48.44",
                           className: "gslider-testimonial-rating-star-svg",
-                          children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                          children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                             "path",
                             {
                               d: fullStarPath,
@@ -9121,17 +9020,17 @@ var v1_2_1 = {
         }
         for (let i = 0; i < emptyStars; i++) {
           stars.push(
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "div",
               {
                 className: "gslider-testimonial-rating-icon empty",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "svg",
                   {
                     xmlns: "http://www.w3.org/2000/svg",
                     viewBox: "0 0 49.23 48.44",
                     className: "gslider-testimonial-rating-star-svg",
-                    children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                    children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                       "path",
                       {
                         d: emptyStarPath,
@@ -9149,17 +9048,17 @@ var v1_2_1 = {
       }
       return null;
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { ...blockProps, "data-swiper-settings": swiperSettings, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "swiper", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "swiper-wrapper", children: sliderItems.map((item) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { ...blockProps, "data-swiper-settings": swiperSettings, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "swiper", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-wrapper", children: sliderItems.map((item) => {
           const renderGroupMap = {
-            quote: showQuoteIcon && quoteIconAlign !== "none" ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+            quote: showQuoteIcon && quoteIconAlign !== "none" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
               "div",
               {
                 className: "gslider-testimonial-quote-icon-wrapper",
                 children: [
                   quoteIconAlign === "icon" && savedIcon_default(quoteIcon),
-                  quoteIconAlign === "image" && quoteImageUrl && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  quoteIconAlign === "image" && quoteImageUrl && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "img",
                     {
                       src: quoteImageUrl,
@@ -9170,12 +9069,12 @@ var v1_2_1 = {
               },
               "quote"
             ) : null,
-            content: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+            content: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
               "div",
               {
                 className: "gslider-testimonial-content-group",
                 children: [
-                  showTestimonialTitle && item.testimonialTitle && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-title-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  showTestimonialTitle && item.testimonialTitle && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-title-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     import_block_editor2.RichText.Content,
                     {
                       tagName: testimonialTitleHtmlTag,
@@ -9183,7 +9082,7 @@ var v1_2_1 = {
                       value: item.testimonialTitle
                     }
                   ) }),
-                  showTestimonialText && item.testimonialText && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-text-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  showTestimonialText && item.testimonialText && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-text-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     import_block_editor2.RichText.Content,
                     {
                       tagName: testimonialTextHtmlTag,
@@ -9195,13 +9094,13 @@ var v1_2_1 = {
               },
               "content"
             ),
-            rating: showRating ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            rating: showRating ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "div",
               {
                 className: "gslider-testimonial-rating-wrapper",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "gslider-testimonial-rating-inner", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-rating-wrap", children: renderRatingIcons(item) }),
-                  showRatingNumber && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "gslider-testimonial-rating-number", children: [
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "gslider-testimonial-rating-inner", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-rating-wrap", children: renderRatingIcons(item) }),
+                  showRatingNumber && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "gslider-testimonial-rating-number", children: [
                     "(",
                     Math.max(
                       0,
@@ -9218,12 +9117,12 @@ var v1_2_1 = {
               },
               "rating"
             ) : null,
-            author: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+            author: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
               "div",
               {
                 className: "gslider-author-info-group",
                 children: [
-                  showAuthorImage && (item.authorImage?.url || authorImagePlaceholder) && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-author-image-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  showAuthorImage && (item.authorImage?.url || authorImagePlaceholder) && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-author-image-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "img",
                     {
                       src: item.authorImage?.url || authorImagePlaceholder,
@@ -9231,8 +9130,8 @@ var v1_2_1 = {
                       className: "gslider-testimonial-author-image"
                     }
                   ) }),
-                  /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "gslider-author-meta", children: [
-                    showAuthorName && item.authorName && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-author-name-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "gslider-author-meta", children: [
+                    showAuthorName && item.authorName && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-author-name-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                       import_block_editor2.RichText.Content,
                       {
                         tagName: authorNameHtmlTag,
@@ -9240,7 +9139,7 @@ var v1_2_1 = {
                         value: item.authorName
                       }
                     ) }),
-                    showAuthorDesignation && item.authorDesignation && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-author-designation-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                    showAuthorDesignation && item.authorDesignation && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-author-designation-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                       import_block_editor2.RichText.Content,
                       {
                         tagName: authorDesignationHtmlTag,
@@ -9254,16 +9153,16 @@ var v1_2_1 = {
               "author"
             )
           };
-          return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+          return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
             "div",
             {
               className: `swiper-slide ${sliderType === "slider" ? "slide-mode" : ""}`,
-              children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "div",
                 {
                   className: `gslider-content-wrapper ${item.id} ${globalClass}`,
                   ...globalID && { id: globalID },
-                  children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-content-inner-wrapper", children: normalizedContentOrder.map(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-content-inner-wrapper", children: normalizedContentOrder.map(
                     (groupKey) => renderGroupMap[groupKey] || null
                   ) })
                 }
@@ -9272,12 +9171,12 @@ var v1_2_1 = {
             item.id
           );
         }) }),
-        anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+        anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
           "div",
           {
             className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "button",
                 {
                   type: "button",
@@ -9285,7 +9184,7 @@ var v1_2_1 = {
                   "aria-label": "Previous slide"
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "button",
                 {
                   type: "button",
@@ -9296,43 +9195,43 @@ var v1_2_1 = {
             ]
           }
         ) }),
-        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
           "div",
           {
             className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "button",
                 {
                   type: "button",
                   className: "swiper-button-prev",
                   "aria-label": "Previous slide",
-                  children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "img",
                     {
                       src: navigationArrowsIconLeftImageUrl,
                       alt: "",
                       "aria-hidden": "true"
                     }
-                  ) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
+                  ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                     navigationArrowsIconLeft
                   ) })
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "button",
                 {
                   type: "button",
                   className: "swiper-button-next",
                   "aria-label": "Next slide",
-                  children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "img",
                     {
                       src: navigationArrowsIconRightImageUrl,
                       alt: "",
                       "aria-hidden": "true"
                     }
-                  ) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
+                  ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                     navigationArrowsIconRight
                   ) })
                 }
@@ -9340,7 +9239,7 @@ var v1_2_1 = {
             ]
           }
         ),
-        anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+        anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
           "div",
           {
             className: "swiper-pagination swiper-pagination-testimonial-slider",
@@ -9348,12 +9247,12 @@ var v1_2_1 = {
           }
         ) })
       ] }),
-      anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+      anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
         "div",
         {
           className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "button",
               {
                 type: "button",
@@ -9361,7 +9260,7 @@ var v1_2_1 = {
                 "aria-label": "Previous slide"
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "button",
               {
                 type: "button",
@@ -9372,43 +9271,43 @@ var v1_2_1 = {
           ]
         }
       ) }),
-      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
         "div",
         {
           className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "button",
               {
                 type: "button",
                 className: "swiper-button-prev",
                 "aria-label": "Previous slide",
-                children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "img",
                   {
                     src: navigationArrowsIconLeftImageUrl,
                     alt: "",
                     "aria-hidden": "true"
                   }
-                ) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
+                ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                   navigationArrowsIconLeft
                 ) })
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "button",
               {
                 type: "button",
                 className: "swiper-button-next",
                 "aria-label": "Next slide",
-                children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "img",
                   {
                     src: navigationArrowsIconRightImageUrl,
                     alt: "",
                     "aria-hidden": "true"
                   }
-                ) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
+                ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                   navigationArrowsIconRight
                 ) })
               }
@@ -9416,7 +9315,7 @@ var v1_2_1 = {
           ]
         }
       ),
-      anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+      anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
         "div",
         {
           className: `swiper-pagination swiper-pagination-testimonial-slider swiper-pagination-${blockId}`,
@@ -9598,11 +9497,11 @@ var v1_2_1_globalid = {
         const icons = [];
         for (let i = 0; i < fullCount; i++) {
           icons.push(
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "div",
               {
                 className: "gslider-testimonial-rating-icon",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "img",
                   {
                     src: ratingImageUrl,
@@ -9625,17 +9524,17 @@ var v1_2_1_globalid = {
         const stars = [];
         for (let i = 0; i < fullStars; i++) {
           stars.push(
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "div",
               {
                 className: "gslider-testimonial-rating-icon",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "svg",
                   {
                     xmlns: "http://www.w3.org/2000/svg",
                     viewBox: "0 0 49.23 48.44",
                     className: "gslider-testimonial-rating-star-svg",
-                    children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                    children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                       "path",
                       {
                         d: fullStarPath,
@@ -9651,18 +9550,18 @@ var v1_2_1_globalid = {
         }
         if (fraction > 0) {
           stars.push(
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "div",
               {
                 className: "gslider-testimonial-rating-icon gslider-testimonial-star-partial-wrap",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "gslider-testimonial-star-partial-container", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "gslider-testimonial-star-partial-container", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "svg",
                     {
                       xmlns: "http://www.w3.org/2000/svg",
                       viewBox: "0 0 49.23 48.44",
                       className: "gslider-testimonial-rating-star-svg",
-                      children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                      children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                         "path",
                         {
                           d: emptyStarPath,
@@ -9671,18 +9570,18 @@ var v1_2_1_globalid = {
                       )
                     }
                   ),
-                  /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "div",
                     {
                       className: "gslider-testimonial-star-partial-fill",
                       style: { width: `${fraction * 100}%` },
-                      children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                      children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                         "svg",
                         {
                           xmlns: "http://www.w3.org/2000/svg",
                           viewBox: "0 0 49.23 48.44",
                           className: "gslider-testimonial-rating-star-svg",
-                          children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                          children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                             "path",
                             {
                               d: fullStarPath,
@@ -9701,17 +9600,17 @@ var v1_2_1_globalid = {
         }
         for (let i = 0; i < emptyStars; i++) {
           stars.push(
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "div",
               {
                 className: "gslider-testimonial-rating-icon empty",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "svg",
                   {
                     xmlns: "http://www.w3.org/2000/svg",
                     viewBox: "0 0 49.23 48.44",
                     className: "gslider-testimonial-rating-star-svg",
-                    children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                    children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                       "path",
                       {
                         d: emptyStarPath,
@@ -9729,17 +9628,17 @@ var v1_2_1_globalid = {
       }
       return null;
     };
-    return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { ...blockProps, "data-swiper-settings": swiperSettings, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "swiper", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "swiper-wrapper", children: sliderItems.map((item) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { ...blockProps, "data-swiper-settings": swiperSettings, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "swiper", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-wrapper", children: sliderItems.map((item) => {
           const renderGroupMap = {
-            quote: showQuoteIcon && quoteIconAlign !== "none" ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+            quote: showQuoteIcon && quoteIconAlign !== "none" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
               "div",
               {
                 className: "gslider-testimonial-quote-icon-wrapper",
                 children: [
                   quoteIconAlign === "icon" && savedIcon_default(quoteIcon),
-                  quoteIconAlign === "image" && quoteImageUrl && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  quoteIconAlign === "image" && quoteImageUrl && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "img",
                     {
                       src: quoteImageUrl,
@@ -9750,12 +9649,12 @@ var v1_2_1_globalid = {
               },
               "quote"
             ) : null,
-            content: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+            content: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
               "div",
               {
                 className: "gslider-testimonial-content-group",
                 children: [
-                  showTestimonialTitle && item.testimonialTitle && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-title-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  showTestimonialTitle && item.testimonialTitle && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-title-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     import_block_editor2.RichText.Content,
                     {
                       tagName: testimonialTitleHtmlTag,
@@ -9763,7 +9662,7 @@ var v1_2_1_globalid = {
                       value: item.testimonialTitle
                     }
                   ) }),
-                  showTestimonialText && item.testimonialText && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-text-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  showTestimonialText && item.testimonialText && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-text-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     import_block_editor2.RichText.Content,
                     {
                       tagName: testimonialTextHtmlTag,
@@ -9775,13 +9674,13 @@ var v1_2_1_globalid = {
               },
               "content"
             ),
-            rating: showRating ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            rating: showRating ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "div",
               {
                 className: "gslider-testimonial-rating-wrapper",
-                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "gslider-testimonial-rating-inner", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-rating-wrap", children: renderRatingIcons(item) }),
-                  showRatingNumber && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "gslider-testimonial-rating-number", children: [
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "gslider-testimonial-rating-inner", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-rating-wrap", children: renderRatingIcons(item) }),
+                  showRatingNumber && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "gslider-testimonial-rating-number", children: [
                     "(",
                     Math.max(
                       0,
@@ -9798,12 +9697,12 @@ var v1_2_1_globalid = {
               },
               "rating"
             ) : null,
-            author: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+            author: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
               "div",
               {
                 className: "gslider-author-info-group",
                 children: [
-                  showAuthorImage && (item.authorImage?.url || authorImagePlaceholder) && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-author-image-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  showAuthorImage && (item.authorImage?.url || authorImagePlaceholder) && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-author-image-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "img",
                     {
                       src: item.authorImage?.url || authorImagePlaceholder,
@@ -9811,8 +9710,8 @@ var v1_2_1_globalid = {
                       className: "gslider-testimonial-author-image"
                     }
                   ) }),
-                  /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "gslider-author-meta", children: [
-                    showAuthorName && item.authorName && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-author-name-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "gslider-author-meta", children: [
+                    showAuthorName && item.authorName && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-author-name-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                       import_block_editor2.RichText.Content,
                       {
                         tagName: authorNameHtmlTag,
@@ -9820,7 +9719,7 @@ var v1_2_1_globalid = {
                         value: item.authorName
                       }
                     ) }),
-                    showAuthorDesignation && item.authorDesignation && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-testimonial-author-designation-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                    showAuthorDesignation && item.authorDesignation && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-testimonial-author-designation-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                       import_block_editor2.RichText.Content,
                       {
                         tagName: authorDesignationHtmlTag,
@@ -9834,16 +9733,16 @@ var v1_2_1_globalid = {
               "author"
             )
           };
-          return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+          return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
             "div",
             {
               className: `swiper-slide ${sliderType === "slider" ? "slide-mode" : ""}`,
-              children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "div",
                 {
                   className: `gslider-content-wrapper ${item.id} ${globalClass}`,
                   ...globalID && { id: globalID },
-                  children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-content-inner-wrapper", children: normalizedContentOrder.map(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-content-inner-wrapper", children: normalizedContentOrder.map(
                     (groupKey) => renderGroupMap[groupKey] || null
                   ) })
                 }
@@ -9852,12 +9751,12 @@ var v1_2_1_globalid = {
             item.id
           );
         }) }),
-        anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+        anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
           "div",
           {
             className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "button",
                 {
                   type: "button",
@@ -9865,7 +9764,7 @@ var v1_2_1_globalid = {
                   "aria-label": "Previous slide"
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "button",
                 {
                   type: "button",
@@ -9876,43 +9775,43 @@ var v1_2_1_globalid = {
             ]
           }
         ) }),
-        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
           "div",
           {
             className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "button",
                 {
                   type: "button",
                   className: "swiper-button-prev",
                   "aria-label": "Previous slide",
-                  children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "img",
                     {
                       src: navigationArrowsIconLeftImageUrl,
                       alt: "",
                       "aria-hidden": "true"
                     }
-                  ) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
+                  ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                     navigationArrowsIconLeft
                   ) })
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "button",
                 {
                   type: "button",
                   className: "swiper-button-next",
                   "aria-label": "Next slide",
-                  children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "img",
                     {
                       src: navigationArrowsIconRightImageUrl,
                       alt: "",
                       "aria-hidden": "true"
                     }
-                  ) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
+                  ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                     navigationArrowsIconRight
                   ) })
                 }
@@ -9920,7 +9819,7 @@ var v1_2_1_globalid = {
             ]
           }
         ),
-        anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+        anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
           "div",
           {
             className: "swiper-pagination swiper-pagination-testimonial-slider",
@@ -9928,12 +9827,12 @@ var v1_2_1_globalid = {
           }
         ) })
       ] }),
-      anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+      anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
         "div",
         {
           className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "button",
               {
                 type: "button",
@@ -9941,7 +9840,7 @@ var v1_2_1_globalid = {
                 "aria-label": "Previous slide"
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "button",
               {
                 type: "button",
@@ -9952,43 +9851,43 @@ var v1_2_1_globalid = {
           ]
         }
       ) }),
-      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
         "div",
         {
           className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "button",
               {
                 type: "button",
                 className: "swiper-button-prev",
                 "aria-label": "Previous slide",
-                children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "img",
                   {
                     src: navigationArrowsIconLeftImageUrl,
                     alt: "",
                     "aria-hidden": "true"
                   }
-                ) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
+                ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                   navigationArrowsIconLeft
                 ) })
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "button",
               {
                 type: "button",
                 className: "swiper-button-next",
                 "aria-label": "Next slide",
-                children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "img",
                   {
                     src: navigationArrowsIconRightImageUrl,
                     alt: "",
                     "aria-hidden": "true"
                   }
-                ) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
+                ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                   navigationArrowsIconRight
                 ) })
               }
@@ -9996,7 +9895,7 @@ var v1_2_1_globalid = {
           ]
         }
       ),
-      anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+      anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
         "div",
         {
           className: `swiper-pagination swiper-pagination-testimonial-slider${blockId ? ` swiper-pagination-${blockId}` : ""}`,
