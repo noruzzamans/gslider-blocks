@@ -19,12 +19,16 @@ gslider-blocks/
 ├── includes/                  # PHP Backend Services (PSR-4, Singleton Pattern)
 │   ├── Plugin.php             # Core bootstrap on `plugins_loaded`
 │   ├── Assets/                # Asset managers (FrontendAssets, AdminAssets)
+│   ├── Blocks/                # Server renderers, one folder per dynamic block (PostCarousel, NewsTicker, ProductCarousel, Testimonial)
+│   ├── Carousel/              # Shared PHP for every server-rendered slider (Swiper settings, wrapper, thumbnail strip, icon markup)
 │   ├── Classes/               # Service classes (RegistrationBlocks, StyleGenerator, FontLoader, SupportSVG, RegistrationPatterns)
+│   ├── Query/                 # Post and product query builders
 │   ├── RestApi/               # Headless REST API services & compiled attribute defaults
 │   ├── Traits/                # Reusable traits (SingletonTrait)
 │   └── Utils/                 # Utility services (Helper, CssSanitizer, legacy tracking cleanup)
 ├── src/                       # Gutenberg React Frontend Source
-│   ├── blocks/                # Block modules (base, flexi-content, image-slider, logo-carousel, testimonial)
+│   ├── blocks/                # Block modules (base, flexi-content, image-slider, logo-carousel, testimonial, post-carousel, news-ticker, product-carousel)
+│   ├── carousel/              # Shared slider code (alias `@Carousel`): front-end runtime, inspector panels, attribute sets, style builders
 │   ├── components/            # 23+ Reusable UI controls (Responsive controls, color, typography, etc.)
 │   ├── constants/             # Global options, bounds, alignment definitions, font lists
 │   ├── store/                 # Redux store for deviceType and editor state
@@ -127,5 +131,9 @@ When developing or modifying code in this repository, reference the dedicated wo
     - Feature, bugfix, and chore branches MUST NEVER be deleted after PR merge (neither locally nor remotely).
     - NEVER run `git branch -d`, `git branch -D`, `git push origin --delete`, or use `--delete-branch` flags in `gh pr merge`.
     - All merged branches must be permanently preserved to maintain historical integrity and traceability.
-
-
+13. **Block Independence & Shared Slider Code**:
+    - A block never uses another block's files: no import from `src/blocks/<other>/` in JS or SCSS, and no `GSlider\Blocks\<Other>\` class in PHP. Changing one block must not be able to break another.
+    - Code that a second block needs moves to a shared folder instead of being copied or imported across blocks: slider code to `src/carousel/` (JS, SCSS) and `includes/Carousel/` (PHP), query code to `includes/Query/` and `src/utils/`.
+    - Shared code never uses a block's files and never names a block. What differs per block (a wrapper class, a selector, a layout mode) is passed in as an argument or a prop.
+    - `src/carousel/` and `includes/Carousel/` are used by several blocks at once: a change there must show that every block using the code still gives the same markup and `blockStyle`.
+    - `src/test/codeBoundaries.js` checks these rules on every PR. Its `KNOWN_DEBT` list names the places that still break them; entries are only ever removed.
