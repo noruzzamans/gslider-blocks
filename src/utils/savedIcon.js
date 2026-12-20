@@ -56,6 +56,12 @@ const readStoredLibrary = () => {
 	try {
 		return JSON.parse( window.localStorage.getItem( STORAGE_KEY ) );
 	} catch ( error ) {
+		try {
+			// A damaged copy would also stop fetchSvgIcons() from replacing it.
+			window.localStorage.removeItem( STORAGE_KEY );
+		} catch ( storageError ) {
+			// Storage is blocked: there is no copy to remove.
+		}
 		return null;
 	}
 };

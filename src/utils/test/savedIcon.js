@@ -18,7 +18,12 @@ jest.mock(
 );
 jest.mock(
 	'@Components/icon-picker/components/fetchSvgicons',
-	() => jest.fn( () => Promise.resolve( {} ) ),
+	() =>
+		jest.fn(
+			jest.requireActual(
+				'../../components/icon-picker/components/fetchSvgicons'
+			).default
+		),
 	{ virtual: true }
 );
 jest.mock(
@@ -156,14 +161,23 @@ describe( 'renderSavedIcon', () => {
 		expect( window.fetch ).not.toHaveBeenCalled();
 	} );
 
-	it( 'leaves the icon empty when the library cannot be loaded, and fetches it once for the next page', () => {
+	it( 'leaves the icon empty when the library cannot be loaded, and fetches it once for the next page', async () => {
 		window.localStorage.setItem( 'iconData', '{bad' );
+		window.fetch.mockResolvedValue( {
+			ok: true,
+			json: () => Promise.resolve( small ),
+		} );
 		const { default: renderSavedIcon, fetchSvgIcons } = openEditor( null );
 		expect( html( renderSavedIcon( NAME ) ) ).toBe( '' );
 		expect( html( renderSavedIcon( NAME ) ) ).toBe( '' );
 		expect( requests ).toHaveLength( 1 );
 		expect( fetchSvgIcons ).toHaveBeenCalledTimes( 1 );
-		expect( window.fetch ).not.toHaveBeenCalled();
+		expect( window.fetch ).toHaveBeenCalledTimes( 1 );
+
+		await fetchSvgIcons.mock.results[ 0 ].value;
+		expect(
+			JSON.parse( window.localStorage.getItem( 'iconData' ) )
+		).toEqual( small );
 	} );
 } );
 

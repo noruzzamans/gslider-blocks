@@ -4172,6 +4172,10 @@ var readStoredLibrary = () => {
   try {
     return JSON.parse(window.localStorage.getItem(STORAGE_KEY));
   } catch (error) {
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch (storageError) {
+    }
     return null;
   }
 };
