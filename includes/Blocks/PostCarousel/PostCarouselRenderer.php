@@ -13,6 +13,7 @@
 namespace GSlider\Blocks\PostCarousel;
 
 use GSlider\Carousel\AttributeSanitizer;
+use GSlider\Carousel\IconMarkup;
 use GSlider\Carousel\RequestContext;
 use GSlider\Carousel\SwiperSettingsBuilder;
 use GSlider\Carousel\WrapperBuilder;
@@ -481,7 +482,7 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
 
             $read_more_icon_switcher = isset( $attributes['readMoreButtonIconSwitcher'] ) ? (bool) $attributes['readMoreButtonIconSwitcher'] : true;
             $read_more_icon_type     = isset( $attributes['readMoreButtonIconType'] ) ? sanitize_text_field( (string) $attributes['readMoreButtonIconType'] ) : 'icon';
-            $read_more_icon_html_raw = isset( $attributes['readMoreButtonIconHtml'] ) ? $attributes['readMoreButtonIconHtml'] : '';
+            $read_more_icon_html_raw = IconMarkup::resolve( $attributes, 'readMoreButtonIcon', 'arrow-right' );
             $read_more_icon_img_url  = isset( $attributes['readMoreButtonIconImageUrl'] ) ? esc_url_raw( (string) $attributes['readMoreButtonIconImageUrl'] ) : '';
             $read_more_svg_icon_html = ( $read_more_icon_switcher && 'icon' === $read_more_icon_type )
                 ? SupportSVG::sanitize_inline_svg( $read_more_icon_html_raw )
@@ -667,13 +668,13 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                     'use_custom_icons' => isset( $attributes['navigationArrowsIconSwitcher'] ) ? (bool) $attributes['navigationArrowsIconSwitcher'] : false,
                     'left'             => array(
                         'align'     => isset( $attributes['navigationArrowsIconLeftAlign'] ) ? sanitize_text_field( (string) $attributes['navigationArrowsIconLeftAlign'] ) : 'icon',
-                        'html'      => isset( $attributes['navigationArrowsIconLeftHtml'] ) ? (string) $attributes['navigationArrowsIconLeftHtml'] : '',
+                        'html'      => IconMarkup::resolve( $attributes, 'navigationArrowsIconLeft', 'arrow-left' ),
                         'image_url' => isset( $attributes['navigationArrowsIconLeftImageUrl'] ) ? esc_url_raw( (string) $attributes['navigationArrowsIconLeftImageUrl'] ) : '',
                         'image_alt' => isset( $attributes['navigationArrowsIconLeftImageAlt'] ) ? sanitize_text_field( (string) $attributes['navigationArrowsIconLeftImageAlt'] ) : 'Left Arrow',
                     ),
                     'right'            => array(
                         'align'     => isset( $attributes['navigationArrowsIconRightAlign'] ) ? sanitize_text_field( (string) $attributes['navigationArrowsIconRightAlign'] ) : 'icon',
-                        'html'      => isset( $attributes['navigationArrowsIconRightHtml'] ) ? (string) $attributes['navigationArrowsIconRightHtml'] : '',
+                        'html'      => IconMarkup::resolve( $attributes, 'navigationArrowsIconRight', 'arrow-right' ),
                         'image_url' => isset( $attributes['navigationArrowsIconRightImageUrl'] ) ? esc_url_raw( (string) $attributes['navigationArrowsIconRightImageUrl'] ) : '',
                         'image_alt' => isset( $attributes['navigationArrowsIconRightImageAlt'] ) ? sanitize_text_field( (string) $attributes['navigationArrowsIconRightImageAlt'] ) : 'Right Arrow',
                     ),

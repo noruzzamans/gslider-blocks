@@ -19,6 +19,7 @@ import NavigationSettingsPanel from '@Carousel/inspector/NavigationSettingsPanel
 import PaginationSettingsPanel from '@Carousel/inspector/PaginationSettingsPanel';
 import NavStylePanel from '@Carousel/inspector/NavStylePanel';
 import PaginationStylePanel from '@Carousel/inspector/PaginationStylePanel';
+import useIconMarkup from '@Carousel/inspector/useIconMarkup';
 import ResponsiveToggleControl from '@Components/responsive-toggle-control';
 import ProductsPanel from './inspector/ProductsPanel';
 import ShowHidePanel from './inspector/ShowHidePanel';
@@ -52,6 +53,8 @@ import {
 	OutOfStockBadgeStylePanel,
 } from './inspector/TextStylePanels';
 
+const ICON_KEYS = [ 'navigationArrowsIconLeft', 'navigationArrowsIconRight' ];
+
 /**
  * Product Carousel inspector.
  *
@@ -62,6 +65,7 @@ import {
  */
 const Inspector = ( { attributes, setAttributes } ) => {
 	const { deviceType, showNavigation, showPagination } = attributes;
+	useIconMarkup( attributes, setAttributes, ICON_KEYS );
 	const [ openPanel, setOpenPanel ] = useState( 'products' );
 	const togglePanel = useCallback(
 		( key ) => setOpenPanel( ( prev ) => ( prev === key ? null : key ) ),

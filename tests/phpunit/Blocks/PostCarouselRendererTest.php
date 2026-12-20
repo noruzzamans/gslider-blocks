@@ -853,6 +853,7 @@ require_once ABSPATH . 'includes/Classes/SupportSVG.php';
 require_once ABSPATH . 'includes/Utils/Helper.php';
 require_once ABSPATH . 'includes/Query/PostQueryBuilder.php';
 require_once ABSPATH . 'includes/Carousel/AttributeSanitizer.php';
+require_once ABSPATH . 'includes/Carousel/IconMarkup.php';
 require_once ABSPATH . 'includes/Carousel/SwiperSettingsBuilder.php';
 require_once ABSPATH . 'includes/Carousel/WrapperBuilder.php';
 require_once ABSPATH . 'includes/Blocks/PostCarousel/NavigationBuilder.php';
@@ -994,6 +995,7 @@ class PostCarouselRendererTest {
 		$this->test_overlay_grid_page_shapes();
 		$this->test_thumb_strip();
 		$this->test_vertical_direction();
+		$this->test_icons_without_saved_markup();
 		$this->test_slides_per_step();
 
 		echo "\nAll PostCarouselRenderer unit tests passed successfully!\n";
@@ -2814,6 +2816,27 @@ class PostCarouselRendererTest {
 		$this->reset_state();
 		$html = PostCarouselRenderer::render( $vertical + array( 'enableSpotlight' => true ) );
 		$this->assert_true( ! isset( $read_settings( $html )['direction'] ) && false === strpos( $html, 'is-direction-vertical' ), 'A spotlight carousel stays horizontal' );
+	}
+
+	/**
+	 * Icons: a block saved without icon markup shows its default icons, and
+	 * saved markup is printed as before.
+	 *
+	 * @return void
+	 */
+	public function test_icons_without_saved_markup(): void {
+		$wrap = 'class="gslider-readmore-icon-wrap';
+		$this->reset_state();
+		$html = PostCarouselRenderer::render( array( 'readMoreButtonIconHtml' => '' ) );
+		$this->assert_true( false !== strpos( $html, $wrap . ' is-directional"><svg' ) && false !== strpos( $html, 'M438.6 278.6' ), 'A Read More icon without saved markup shows the default arrow' );
+		$this->reset_state();
+		$this->assert_true( false === strpos( PostCarouselRenderer::render( array( 'readMoreButtonIconSwitcher' => false ) ), $wrap ), 'A Read More icon that is turned off stays off' );
+		$this->reset_state();
+		$saved = PostCarouselRenderer::render( array( 'readMoreButtonIconHtml' => '<svg viewBox="0 0 16 16"><path d="M1 8h14"></path></svg>' ) );
+		$this->assert_true( false !== strpos( $saved, 'M1 8h14' ) && false === strpos( $saved, 'M438.6 278.6' ), 'Saved Read More markup wins over the default icon' );
+
+		$arrows = PostCarouselRenderer::build_render_context( array( 'navigationArrowsIconSwitcher' => true ) )['navigation'];
+		$this->assert_true( false !== strpos( $arrows['left']['html'], 'M447.1 256C' ) && false !== strpos( $arrows['right']['html'], 'M438.6 278.6' ), 'Custom arrows without saved markup use the default icons' );
 	}
 
 	/**

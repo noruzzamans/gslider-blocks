@@ -145,6 +145,7 @@ if ( ! function_exists( 'get_intermediate_image_sizes' ) ) {
 
 require_once ABSPATH . 'includes/Carousel/AttributeSanitizer.php';
 require_once ABSPATH . 'includes/Carousel/AnimationContext.php';
+require_once ABSPATH . 'includes/Carousel/IconMarkup.php';
 require_once ABSPATH . 'includes/Carousel/SwiperSettingsBuilder.php';
 require_once ABSPATH . 'includes/Carousel/WrapperBuilder.php';
 require_once ABSPATH . 'includes/Carousel/ThumbStripBuilder.php';
@@ -577,6 +578,10 @@ class ProductCarouselRendererTest {
 		$second = $this->settings_of( ProductCarouselRenderer::render( array( 'blockId' => 'gslider-product-carousel-two' ) ) );
 		$this->assert_same( '.gslider-product-carousel-one .swiper-button-next', $first['navigation']['nextEl'] ?? null, 'The first block selects its own arrows' );
 		$this->assert_same( '.gslider-product-carousel-two .swiper-button-next', $second['navigation']['nextEl'] ?? null, 'The second block selects its own arrows' );
+
+		$custom = ProductCarouselRenderer::render( array( 'navigationArrowsIconSwitcher' => true ) );
+		$this->assert_contains( 'M447.1 256C', $custom, 'A custom previous arrow without saved markup shows the default icon' );
+		$this->assert_contains( 'M438.6 278.6', $custom, 'A custom next arrow without saved markup shows the default icon' );
 	}
 
 	/**

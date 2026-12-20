@@ -16,6 +16,7 @@ use GSlider\Blocks\PostCarousel\NavigationBuilder;
 use GSlider\Blocks\PostCarousel\PostCarouselRenderer;
 use GSlider\Carousel\AnimationContext;
 use GSlider\Carousel\AttributeSanitizer;
+use GSlider\Carousel\IconMarkup;
 use GSlider\Carousel\RequestContext;
 use GSlider\Carousel\SwiperSettingsBuilder;
 use GSlider\Carousel\ThumbStripBuilder;
@@ -791,7 +792,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
 
             return array(
                 'align'     => isset( $attributes[ $prefix . 'Align' ] ) ? sanitize_text_field( (string) $attributes[ $prefix . 'Align' ] ) : 'icon',
-                'html'      => isset( $attributes[ $prefix . 'Html' ] ) ? (string) $attributes[ $prefix . 'Html' ] : '',
+                'html'      => IconMarkup::resolve( $attributes, $prefix, 'arrow-' . strtolower( $side ) ),
                 'image_url' => isset( $attributes[ $prefix . 'ImageUrl' ] ) ? esc_url_raw( (string) $attributes[ $prefix . 'ImageUrl' ] ) : '',
                 'image_alt' => isset( $attributes[ $prefix . 'ImageAlt' ] ) ? sanitize_text_field( (string) $attributes[ $prefix . 'ImageAlt' ] ) : $default_alt,
             );
