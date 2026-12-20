@@ -26,7 +26,10 @@ jest.mock(
 );
 
 const NAME = 'arrow-left';
-const small = { [ NAME ]: iconLibrary[ NAME ] };
+const small = {
+	[ NAME ]: iconLibrary[ NAME ],
+	'align-right': iconLibrary[ 'align-right' ],
+};
 const original = window.XMLHttpRequest;
 let requests;
 
@@ -66,6 +69,7 @@ const html = ( element ) => renderToString( element ?? null );
 
 beforeEach( () => {
 	window.localStorage.clear();
+	delete window.gsliderSavedIcons;
 	window.GSliderBlocksData = { iconsUrl: '/icons.json' };
 	window.fetch = jest.fn( () => Promise.reject( new Error( 'offline' ) ) );
 } );
@@ -118,19 +122,31 @@ describe( 'renderSavedIcon', () => {
 		expect( html( renderSavedIcon( NAME ) ) ).toContain( '<svg' );
 	} );
 
-	it( 'prints icons when the storage is full', () => {
+	it( 'shares one request between the block bundles when the storage is full', () => {
 		jest.spyOn(
 			Object.getPrototypeOf( window.localStorage ),
 			'setItem'
 		).mockImplementation( () => {
 			throw new Error( 'QuotaExceededError' );
 		} );
+		const { default: first } = openEditor( JSON.stringify( small ) );
+		expect( html( first( NAME ) ) ).toContain( '<svg' );
+		expect( html( first( 'align-right' ) ) ).toContain( 'd="M8 2H18' );
+		expect( requests ).toHaveLength( 1 );
+
+		const { default: second } = openEditor( JSON.stringify( small ) );
+		expect( html( second( NAME ) ) ).toContain( '<svg' );
+		expect( requests ).toEqual( [] );
+	} );
+
+	it( 'requests nothing outside the WordPress editor', () => {
+		delete window.GSliderBlocksData;
+		jest.spyOn( console, 'error' ).mockImplementation( () => {} );
 		const { default: renderSavedIcon } = openEditor(
 			JSON.stringify( small )
 		);
-		expect( html( renderSavedIcon( NAME ) ) ).toContain( '<svg' );
-		expect( html( renderSavedIcon( NAME ) ) ).toContain( '<svg' );
-		expect( requests ).toHaveLength( 1 );
+		expect( html( renderSavedIcon( NAME ) ) ).toBe( '' );
+		expect( requests ).toEqual( [] );
 	} );
 
 	it( 'asks only once for a library that cannot be loaded', () => {

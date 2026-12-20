@@ -2709,10 +2709,34 @@ var renderIcon_default = renderSVG;
 // ../../src/utils/savedIcon.js
 var import_jsx_runtime2 = require("react/jsx-runtime");
 var STORAGE_KEY = "iconData";
-var library = null;
-var hasRequested = false;
+var ALIGN_SHAPES = {
+  "align-center": {
+    fillRule: "evenodd",
+    clipRule: "evenodd",
+    d: "M4 2H14V0H4V2ZM0 7H18V5H0V7ZM4 12H14V10H4V12Z"
+  },
+  "align-left": {
+    fillRule: "evenodd",
+    clipRule: "evenodd",
+    d: "M10 2H0V0H10V2ZM18 7H0V5H18V7ZM10 12H0V10H10V12Z"
+  },
+  "align-right": {
+    fillRule: "evenodd",
+    clipRule: "evenodd",
+    d: "M8 2H18V0H8V2ZM0 7H18V5H0V7ZM8 12H18V10H8V12Z"
+  },
+  "align-justify": {
+    d: "M0 0H18V2H0V0ZM0 5.00001H18V7.00001H0V5.00001ZM0 10H18V12H0V10Z"
+  }
+};
 var printsIcons = true;
-var getLibraryUrl = () => window.GSliderBlocksData?.iconsUrl || "/wp-content/plugins/gslider-blocks/assets/icon-library/font-awesome.json";
+var getPageState = () => {
+  window.gsliderSavedIcons = window.gsliderSavedIcons || {
+    library: null,
+    hasRequested: false
+  };
+  return window.gsliderSavedIcons;
+};
 var readStoredLibrary = () => {
   try {
     return JSON.parse(window.localStorage.getItem(STORAGE_KEY));
@@ -2721,14 +2745,16 @@ var readStoredLibrary = () => {
   }
 };
 var requestLibrary = () => {
-  if (hasRequested || typeof window.XMLHttpRequest !== "function") {
+  const state = getPageState();
+  const url = window.GSliderBlocksData?.iconsUrl;
+  if (state.hasRequested || !url) {
     return null;
   }
-  hasRequested = true;
+  state.hasRequested = true;
   let loaded = null;
   try {
     const request = new window.XMLHttpRequest();
-    request.open("GET", getLibraryUrl(), false);
+    request.open("GET", url, false);
     request.send();
     if (request.status === 200) {
       loaded = JSON.parse(request.responseText);
@@ -2748,10 +2774,14 @@ var requestLibrary = () => {
   return loaded;
 };
 var getLibrary = () => {
-  if (!library && typeof window !== "undefined") {
-    library = readStoredLibrary() || requestLibrary();
+  if (typeof window === "undefined") {
+    return null;
   }
-  return library;
+  const state = getPageState();
+  if (!state.library) {
+    state.library = readStoredLibrary() || requestLibrary();
+  }
+  return state.library;
 };
 var renderSavedIcon = (icon) => {
   if (!printsIcons) {
@@ -2760,8 +2790,20 @@ var renderSavedIcon = (icon) => {
   const name = typeof icon === "string" ? parseIcon_default(icon) : "";
   const svg = name && getLibrary()?.[name]?.svg;
   const shape = svg?.brands || svg?.solid;
-  if (!shape?.path || name.startsWith("align-")) {
+  if (!shape?.path) {
     return renderIcon_default(icon);
+  }
+  if (ALIGN_SHAPES[name]) {
+    return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+      "svg",
+      {
+        width: "18",
+        height: "12",
+        viewBox: "0 0 18 12",
+        xmlns: "http://www.w3.org/2000/svg",
+        children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("path", { ...ALIGN_SHAPES[name] })
+      }
+    );
   }
   return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
     "svg",

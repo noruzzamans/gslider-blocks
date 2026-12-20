@@ -14,13 +14,43 @@ import parseSVG from '@Components/icon-picker/components/icon-picker/controls/pa
 
 const STORAGE_KEY = 'iconData';
 
-let library = null;
-let hasRequested = false;
+// The drawings renderSVG() has for these icons in place of the library's.
+const ALIGN_SHAPES = {
+	'align-center': {
+		fillRule: 'evenodd',
+		clipRule: 'evenodd',
+		d: 'M4 2H14V0H4V2ZM0 7H18V5H0V7ZM4 12H14V10H4V12Z',
+	},
+	'align-left': {
+		fillRule: 'evenodd',
+		clipRule: 'evenodd',
+		d: 'M10 2H0V0H10V2ZM18 7H0V5H18V7ZM10 12H0V10H10V12Z',
+	},
+	'align-right': {
+		fillRule: 'evenodd',
+		clipRule: 'evenodd',
+		d: 'M8 2H18V0H8V2ZM0 7H18V5H0V7ZM8 12H18V10H8V12Z',
+	},
+	'align-justify': {
+		d: 'M0 0H18V2H0V0ZM0 5.00001H18V7.00001H0V5.00001ZM0 10H18V12H0V10Z',
+	},
+};
+
 let printsIcons = true;
 
-const getLibraryUrl = () =>
-	window.GSliderBlocksData?.iconsUrl ||
-	'/wp-content/plugins/gslider-blocks/assets/icon-library/font-awesome.json';
+/**
+ * The library of this page. Every block bundle has its own copy of this
+ * module, so it is kept on the window for all of them.
+ *
+ * @return {{library: Object|null, hasRequested: boolean}} Shared state.
+ */
+const getPageState = () => {
+	window.gsliderSavedIcons = window.gsliderSavedIcons || {
+		library: null,
+		hasRequested: false,
+	};
+	return window.gsliderSavedIcons;
+};
 
 const readStoredLibrary = () => {
 	try {
@@ -37,17 +67,22 @@ const readStoredLibrary = () => {
  * per page, only when a block with icons is saved or checked in a browser that
  * has no stored library. The library is then stored for the next time.
  *
+ * Only the WordPress editor knows where the file is. Outside it, as in the MCP
+ * server, nothing is requested.
+ *
  * @return {Object|null} Icon library, or null when it cannot be loaded.
  */
 const requestLibrary = () => {
-	if ( hasRequested || typeof window.XMLHttpRequest !== 'function' ) {
+	const state = getPageState();
+	const url = window.GSliderBlocksData?.iconsUrl;
+	if ( state.hasRequested || ! url ) {
 		return null;
 	}
-	hasRequested = true;
+	state.hasRequested = true;
 	let loaded = null;
 	try {
 		const request = new window.XMLHttpRequest();
-		request.open( 'GET', getLibraryUrl(), false );
+		request.open( 'GET', url, false );
 		request.send();
 		if ( request.status === 200 ) {
 			loaded = JSON.parse( request.responseText );
@@ -69,10 +104,14 @@ const requestLibrary = () => {
 };
 
 const getLibrary = () => {
-	if ( ! library && typeof window !== 'undefined' ) {
-		library = readStoredLibrary() || requestLibrary();
+	if ( typeof window === 'undefined' ) {
+		return null;
 	}
-	return library;
+	const state = getPageState();
+	if ( ! state.library ) {
+		state.library = readStoredLibrary() || requestLibrary();
+	}
+	return state.library;
 };
 
 /**
@@ -89,9 +128,21 @@ const renderSavedIcon = ( icon ) => {
 	const svg = name && getLibrary()?.[ name ]?.svg;
 	const shape = svg?.brands || svg?.solid;
 
-	// renderSVG() has its own drawings for the align icons.
-	if ( ! shape?.path || name.startsWith( 'align-' ) ) {
+	if ( ! shape?.path ) {
 		return renderSVG( icon );
+	}
+
+	if ( ALIGN_SHAPES[ name ] ) {
+		return (
+			<svg
+				width="18"
+				height="12"
+				viewBox="0 0 18 12"
+				xmlns="http://www.w3.org/2000/svg"
+			>
+				<path { ...ALIGN_SHAPES[ name ] } />
+			</svg>
+		);
 	}
 
 	return (
