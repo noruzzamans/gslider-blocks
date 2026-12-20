@@ -29,8 +29,25 @@ const KNOWN_DEBT = {
 	],
 };
 
-const BLOCK_NAME =
-	/(post|product)[-_]?carousel|news[-_]?ticker|postLayoutMode/i;
+/**
+ * Matches the name of any block, as its folder is called, in a class name,
+ * a selector, an attribute or a constant. `base` is an everyday word, so it
+ * counts only as `gslider-base`.
+ */
+const BLOCK_NAME = new RegExp(
+	[
+		...fs
+			.readdirSync( path.join( ROOT, 'src/blocks' ) )
+			.filter( ( name ) => name !== 'test' )
+			.map( ( name ) =>
+				name === 'base'
+					? 'gslider[-_]base'
+					: name.replace( /-/g, '[-_]?' )
+			),
+		'postLayoutMode',
+	].join( '|' ),
+	'i'
+);
 
 /**
  * Lists the source files under a folder, tests left out.
@@ -71,8 +88,10 @@ const codeLines = ( file ) =>
  */
 const sourcesOf = ( file ) => {
 	const found = [];
-	const pattern = /(?:from|import|@use|@import|@forward)\s+['"]([^'"]+)['"]/g;
-	for ( const [ , target ] of read( file ).matchAll( pattern ) ) {
+	const pattern =
+		/(?:\bfrom|\bimport|\brequire|@use|@import|@forward)\s*\(?\s*['"]([^'"]+)['"]/g;
+	const code = codeLines( file ).join( '\n' );
+	for ( const [ , target ] of code.matchAll( pattern ) ) {
 		const alias = target.match( /^@(Blocks|Carousel|Components)\/(.*)/ );
 		let resolved = null;
 		if ( alias ) {
@@ -95,19 +114,34 @@ const sourcesOf = ( file ) => {
 };
 
 /**
- * The blocks whose PHP classes a PHP file names.
+ * The blocks whose PHP classes a PHP file names, also through a grouped
+ * `use` or an alias of the whole `Blocks` namespace.
  *
  * @param {string} file File path.
  * @return {string[]} Block namespaces, such as `PostCarousel`.
  */
-const phpBlocksOf = ( file ) => [
-	...new Set(
-		codeLines( file )
-			.join( '\n' )
-			.match( /GSlider\\+Blocks\\+[A-Za-z]+/g )
-			?.map( ( name ) => name.split( '\\' ).pop() ) ?? []
-	),
-];
+const phpBlocksOf = ( file ) => {
+	const code = codeLines( file ).join( '\n' );
+	const found = [];
+	for ( const [ , name ] of code.matchAll(
+		/GSlider\\+Blocks\\+([A-Za-z]+)/g
+	) ) {
+		found.push( name );
+	}
+	for ( const [ , group ] of code.matchAll(
+		/GSlider\\+Blocks\\+\{([^}]*)\}/g
+	) ) {
+		group
+			.split( ',' )
+			.forEach( ( item ) =>
+				found.push( item.trim().split( '\\' )[ 0 ] )
+			);
+	}
+	if ( /use\s+\\?GSlider\\+Blocks\s*(?:as\s+\w+\s*)?;/.test( code ) ) {
+		found.push( 'the whole Blocks namespace' );
+	}
+	return [ ...new Set( found ) ];
+};
 
 const without = ( files, debt ) =>
 	files.filter( ( file ) => ! KNOWN_DEBT[ debt ].includes( file ) );
