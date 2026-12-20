@@ -2706,8 +2706,91 @@ function renderSVG(svg, setAttributes = false, extraProps = {}) {
 }
 var renderIcon_default = renderSVG;
 
-// ../../src/blocks/image-slider/save.js
+// ../../src/utils/savedIcon.js
 var import_jsx_runtime2 = require("react/jsx-runtime");
+var STORAGE_KEY = "iconData";
+var library = null;
+var hasRequested = false;
+var printsIcons = true;
+var getLibraryUrl = () => window.GSliderBlocksData?.iconsUrl || "/wp-content/plugins/gslider-blocks/assets/icon-library/font-awesome.json";
+var readStoredLibrary = () => {
+  try {
+    return JSON.parse(window.localStorage.getItem(STORAGE_KEY));
+  } catch (error) {
+    return null;
+  }
+};
+var requestLibrary = () => {
+  if (hasRequested || typeof window.XMLHttpRequest !== "function") {
+    return null;
+  }
+  hasRequested = true;
+  let loaded = null;
+  try {
+    const request = new window.XMLHttpRequest();
+    request.open("GET", getLibraryUrl(), false);
+    request.send();
+    if (request.status === 200) {
+      loaded = JSON.parse(request.responseText);
+    }
+  } catch (error) {
+    return null;
+  }
+  if (loaded) {
+    try {
+      window.localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(loaded)
+      );
+    } catch (error) {
+    }
+  }
+  return loaded;
+};
+var getLibrary = () => {
+  if (!library && typeof window !== "undefined") {
+    library = readStoredLibrary() || requestLibrary();
+  }
+  return library;
+};
+var renderSavedIcon = (icon) => {
+  if (!printsIcons) {
+    return null;
+  }
+  const name = typeof icon === "string" ? parseIcon_default(icon) : "";
+  const svg = name && getLibrary()?.[name]?.svg;
+  const shape = svg?.brands || svg?.solid;
+  if (!shape?.path || name.startsWith("align-")) {
+    return renderIcon_default(icon);
+  }
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+    "svg",
+    {
+      xmlns: "https://www.w3.org/2000/svg",
+      viewBox: `0 0 ${shape.width} ${shape.height}`,
+      children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("path", { d: shape.path })
+    }
+  );
+};
+var saveWithoutIcons = (save) => (props) => {
+  printsIcons = false;
+  try {
+    return save(props);
+  } finally {
+    printsIcons = true;
+  }
+};
+var withIconlessVersions = (deprecated, current) => [
+  ...deprecated,
+  ...[current, ...deprecated].map((version) => ({
+    ...version,
+    save: saveWithoutIcons(version.save)
+  }))
+];
+var savedIcon_default = renderSavedIcon;
+
+// ../../src/blocks/image-slider/save.js
+var import_jsx_runtime3 = require("react/jsx-runtime");
 var VIDEO_ID_PATTERNS = {
   youtube: /^[\w-]{11}$/,
   vimeo: /^\d+(\/[\da-f]+)?$/
@@ -2848,14 +2931,14 @@ function Save({ attributes: attributes2 }) {
   });
   const renderItemMedia = (item) => {
     if (isExternalVideo(item)) {
-      return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+      return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
         "div",
         {
           className: "gslider-embed-video",
           "data-embed-type": item.videoSource,
           "data-embed-id": item.videoExternalId,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "img",
               {
                 className: "gslider-embed-video-poster",
@@ -2864,7 +2947,7 @@ function Save({ attributes: attributes2 }) {
                 loading: enableLazyLoad ? "lazy" : void 0
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "button",
               {
                 type: "button",
@@ -2877,7 +2960,7 @@ function Save({ attributes: attributes2 }) {
       );
     }
     if (lightboxDevices) {
-      return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+      return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
         "a",
         {
           href: item.url,
@@ -2889,7 +2972,7 @@ function Save({ attributes: attributes2 }) {
             "data-image-link-target": imageLinkTarget,
             "data-image-link-rel": imageLinkRel
           },
-          children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+          children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
             "img",
             {
               src: item.url,
@@ -2900,14 +2983,14 @@ function Save({ attributes: attributes2 }) {
         }
       );
     }
-    return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: enableimageLinks && item.link ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+    return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: enableimageLinks && item.link ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
       "a",
       {
         href: item.link,
         target: imageLinkTarget,
         rel: imageLinkRel,
         className: "gslider-image-link",
-        children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+        children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
           "img",
           {
             src: item.url,
@@ -2916,7 +2999,7 @@ function Save({ attributes: attributes2 }) {
           }
         )
       }
-    ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+    ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
       "img",
       {
         src: item.url,
@@ -2925,7 +3008,7 @@ function Save({ attributes: attributes2 }) {
       }
     ) });
   };
-  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
     "div",
     {
       ...blockProps,
@@ -2934,20 +3017,20 @@ function Save({ attributes: attributes2 }) {
         "data-slide-lightbox": lightboxDevices
       },
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "swiper", role: "region", "aria-label": "Image Slider", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "swiper-wrapper", children: images.map((item) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: `swiper-slide`, children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "gslider-image-slider-content-wrapper", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "swiper", role: "region", "aria-label": "Image Slider", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-wrapper", children: images.map((item) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: `swiper-slide`, children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "gslider-image-slider-content-wrapper", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
               "div",
               {
                 className: "gslider-image-item",
                 "data-hover-effect": imageLinkHoverEffect,
                 children: [
                   renderItemMedia(item),
-                  showTooltip && item.tooltipText && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-image-tooltip", children: item.tooltipText })
+                  showTooltip && item.tooltipText && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-image-tooltip", children: item.tooltipText })
                 ]
               }
             ),
-            anyCaptionEnabled && item.caption ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+            anyCaptionEnabled && item.caption ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
               "div",
               {
                 className: "gslider-image-slider-caption",
@@ -2956,12 +3039,12 @@ function Save({ attributes: attributes2 }) {
               }
             ) : null
           ] }) }, item.id)) }),
-          anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+          anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
             "div",
             {
               className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "div",
                   {
                     className: "swiper-button-prev",
@@ -2970,7 +3053,7 @@ function Save({ attributes: attributes2 }) {
                     "aria-label": "Previous slide"
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "div",
                   {
                     className: "swiper-button-next",
@@ -2982,47 +3065,47 @@ function Save({ attributes: attributes2 }) {
               ]
             }
           ) }),
-          anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+          anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
             "div",
             {
               className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "div",
                   {
                     className: "swiper-button-prev",
                     role: "button",
                     tabIndex: 0,
                     "aria-label": "Previous slide",
-                    children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                    children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                       "img",
                       {
                         src: navigationArrowsIconLeftImageUrl,
                         alt: navigationArrowsIconLeftImageAlt
                       }
-                    ) : renderIcon_default(navigationArrowsIconLeft)
+                    ) : savedIcon_default(navigationArrowsIconLeft)
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "div",
                   {
                     className: "swiper-button-next",
                     role: "button",
                     tabIndex: 0,
                     "aria-label": "Next slide",
-                    children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                    children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                       "img",
                       {
                         src: navigationArrowsIconRightImageUrl,
                         alt: navigationArrowsIconRightImageAlt
                       }
-                    ) : renderIcon_default(navigationArrowsIconRight)
+                    ) : savedIcon_default(navigationArrowsIconRight)
                   }
                 )
               ]
             }
           ),
-          anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+          anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
             "div",
             {
               className: "swiper-pagination swiper-pagination-image-slider",
@@ -3030,12 +3113,12 @@ function Save({ attributes: attributes2 }) {
             }
           ) })
         ] }),
-        anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+        anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
           "div",
           {
             className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "div",
                 {
                   className: "swiper-button-prev",
@@ -3044,7 +3127,7 @@ function Save({ attributes: attributes2 }) {
                   "aria-label": "Previous slide"
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "div",
                 {
                   className: "swiper-button-next",
@@ -3056,47 +3139,47 @@ function Save({ attributes: attributes2 }) {
             ]
           }
         ) }),
-        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
           "div",
           {
             className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "div",
                 {
                   className: "swiper-button-prev",
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Previous slide",
-                  children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                  children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "img",
                     {
                       src: navigationArrowsIconLeftImageUrl,
                       alt: navigationArrowsIconLeftImageAlt
                     }
-                  ) : renderIcon_default(navigationArrowsIconLeft)
+                  ) : savedIcon_default(navigationArrowsIconLeft)
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                 "div",
                 {
                   className: "swiper-button-next",
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Next slide",
-                  children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                  children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "img",
                     {
                       src: navigationArrowsIconRightImageUrl,
                       alt: navigationArrowsIconRightImageAlt
                     }
-                  ) : renderIcon_default(navigationArrowsIconRight)
+                  ) : savedIcon_default(navigationArrowsIconRight)
                 }
               )
             ]
           }
         ),
-        anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+        anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
           "div",
           {
             className: `swiper-pagination swiper-pagination-image-slider${blockId ? ` swiper-pagination-${blockId}` : ""}`,
@@ -4558,7 +4641,7 @@ var styling_default = generateImageSliderStyle;
 
 // ../../src/blocks/image-slider/deprecated.js
 var import_block_editor2 = require("@wordpress/block-editor");
-var import_jsx_runtime3 = require("react/jsx-runtime");
+var import_jsx_runtime4 = require("react/jsx-runtime");
 var legacyAttributes = {
   ...attributes_default,
   enableLightbox: {
@@ -4700,28 +4783,28 @@ var v1_1_5 = {
         clickable: true
       }
     });
-    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { ...blockProps, "data-swiper-settings": swiperSettings, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "swiper", role: "region", "aria-label": "Image Slider", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-wrapper", children: images.map((item) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: `swiper-slide`, children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { ...blockProps, "data-swiper-settings": swiperSettings, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "swiper", role: "region", "aria-label": "Image Slider", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "swiper-wrapper", children: images.map((item) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: `swiper-slide`, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
           "div",
           {
             className: `gslider-image-slider-content-wrapper ${globalClass}`,
             ...globalID && { id: globalID },
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
                 "div",
                 {
                   className: "gslider-image-item",
                   "data-hover-effect": imageLinkHoverEffect,
                   children: [
-                    enableLightbox ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                    enableLightbox ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                       "a",
                       {
                         href: item.url,
                         "data-fslightbox": blockId,
                         "data-caption": item.caption,
                         className: "gslider-image-link",
-                        children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                        children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                           "img",
                           {
                             src: item.url,
@@ -4732,14 +4815,14 @@ var v1_1_5 = {
                           }
                         )
                       }
-                    ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: enableimageLinks && item.link ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                    ) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: enableimageLinks && item.link ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                       "a",
                       {
                         href: item.link,
                         target: imageLinkTarget,
                         rel: imageLinkRel,
                         className: "gslider-image-link",
-                        children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                        children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                           "img",
                           {
                             src: item.url,
@@ -4750,7 +4833,7 @@ var v1_1_5 = {
                           }
                         )
                       }
-                    ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                    ) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                       "img",
                       {
                         src: item.url,
@@ -4760,11 +4843,11 @@ var v1_1_5 = {
                         loading: enableLazyLoad ? "lazy" : void 0
                       }
                     ) }),
-                    showTooltip && item.tooltipText && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-image-tooltip", children: item.tooltipText })
+                    showTooltip && item.tooltipText && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-image-tooltip", children: item.tooltipText })
                   ]
                 }
               ),
-              anyCaptionEnabled && item.caption ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              anyCaptionEnabled && item.caption ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "div",
                 {
                   className: "gslider-image-slider-caption",
@@ -4775,12 +4858,12 @@ var v1_1_5 = {
             ]
           }
         ) }, item.id)) }),
-        anyNavigationEnabled && navigationArrowPositionType === "inside" && !navigationArrowsIconSwitcher && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+        anyNavigationEnabled && navigationArrowPositionType === "inside" && !navigationArrowsIconSwitcher && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
           "div",
           {
             className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "div",
                 {
                   className: "swiper-button-prev",
@@ -4789,7 +4872,7 @@ var v1_1_5 = {
                   "aria-label": "Previous slide"
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "div",
                 {
                   className: "swiper-button-next",
@@ -4801,7 +4884,7 @@ var v1_1_5 = {
             ]
           }
         ),
-        anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+        anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
           "div",
           {
             className: "swiper-pagination swiper-pagination-image-slider",
@@ -4809,12 +4892,12 @@ var v1_1_5 = {
           }
         )
       ] }),
-      anyNavigationEnabled && navigationArrowPositionType === "outside" && !navigationArrowsIconSwitcher && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+      anyNavigationEnabled && navigationArrowPositionType === "outside" && !navigationArrowsIconSwitcher && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
         "div",
         {
           className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "div",
               {
                 className: "swiper-button-prev",
@@ -4823,7 +4906,7 @@ var v1_1_5 = {
                 "aria-label": "Previous slide"
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "div",
               {
                 className: "swiper-button-next",
@@ -4835,7 +4918,7 @@ var v1_1_5 = {
           ]
         }
       ),
-      anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+      anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
         "div",
         {
           className: "swiper-pagination swiper-pagination-image-slider",
@@ -4985,28 +5068,28 @@ var v1_1_6 = {
         clickable: true
       }
     });
-    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { ...blockProps, "data-swiper-settings": swiperSettings, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "swiper", role: "region", "aria-label": "Image Slider", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-wrapper", children: images.map((item) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: `swiper-slide`, children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { ...blockProps, "data-swiper-settings": swiperSettings, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "swiper", role: "region", "aria-label": "Image Slider", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "swiper-wrapper", children: images.map((item) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: `swiper-slide`, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
           "div",
           {
             className: `gslider-image-slider-content-wrapper ${globalClass}`,
             ...globalID && { id: globalID },
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
                 "div",
                 {
                   className: "gslider-image-item",
                   "data-hover-effect": imageLinkHoverEffect,
                   children: [
-                    enableLightbox ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                    enableLightbox ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                       "a",
                       {
                         href: item.url,
                         "data-fslightbox": blockId,
                         "data-caption": item.caption,
                         className: "gslider-image-link",
-                        children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                        children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                           "img",
                           {
                             src: item.url,
@@ -5017,14 +5100,14 @@ var v1_1_6 = {
                           }
                         )
                       }
-                    ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: enableimageLinks && item.link ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                    ) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: enableimageLinks && item.link ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                       "a",
                       {
                         href: item.link,
                         target: imageLinkTarget,
                         rel: imageLinkRel,
                         className: "gslider-image-link",
-                        children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                        children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                           "img",
                           {
                             src: item.url,
@@ -5035,7 +5118,7 @@ var v1_1_6 = {
                           }
                         )
                       }
-                    ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                    ) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                       "img",
                       {
                         src: item.url,
@@ -5045,11 +5128,11 @@ var v1_1_6 = {
                         loading: enableLazyLoad ? "lazy" : void 0
                       }
                     ) }),
-                    showTooltip && item.tooltipText && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-image-tooltip", children: item.tooltipText })
+                    showTooltip && item.tooltipText && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-image-tooltip", children: item.tooltipText })
                   ]
                 }
               ),
-              anyCaptionEnabled && item.caption ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              anyCaptionEnabled && item.caption ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "div",
                 {
                   className: "gslider-image-slider-caption",
@@ -5060,12 +5143,12 @@ var v1_1_6 = {
             ]
           }
         ) }, item.id)) }),
-        anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+        anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
           "div",
           {
             className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "div",
                 {
                   className: "swiper-button-prev",
@@ -5074,7 +5157,7 @@ var v1_1_6 = {
                   "aria-label": "Previous slide"
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "div",
                 {
                   className: "swiper-button-next",
@@ -5086,47 +5169,47 @@ var v1_1_6 = {
             ]
           }
         ) }),
-        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && (navigationArrowsIconLeftAlign === "icon" || navigationArrowsIconRightAlign === "icon") && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && (navigationArrowsIconLeftAlign === "icon" || navigationArrowsIconRightAlign === "icon") && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
           "div",
           {
             className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "div",
                 {
                   className: "swiper-button-prev",
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Previous slide",
-                  children: renderIcon_default(navigationArrowsIconLeft)
+                  children: savedIcon_default(navigationArrowsIconLeft)
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "div",
                 {
                   className: "swiper-button-next",
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Next slide",
-                  children: renderIcon_default(navigationArrowsIconRight)
+                  children: savedIcon_default(navigationArrowsIconRight)
                 }
               )
             ]
           }
         ),
-        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && (navigationArrowsIconLeftAlign === "image" || navigationArrowsIconRightAlign === "image") && (navigationArrowsIconLeftImageUrl || navigationArrowsIconRightImageUrl) && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && (navigationArrowsIconLeftAlign === "image" || navigationArrowsIconRightAlign === "image") && (navigationArrowsIconLeftImageUrl || navigationArrowsIconRightImageUrl) && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
           "div",
           {
             className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "div",
                 {
                   className: "swiper-button-prev",
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Previous slide",
-                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                     "img",
                     {
                       src: navigationArrowsIconLeftImageUrl,
@@ -5135,14 +5218,14 @@ var v1_1_6 = {
                   )
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "div",
                 {
                   className: "swiper-button-next",
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Next slide",
-                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                     "img",
                     {
                       src: navigationArrowsIconRightImageUrl,
@@ -5154,7 +5237,7 @@ var v1_1_6 = {
             ]
           }
         ),
-        anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+        anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
           "div",
           {
             className: "swiper-pagination swiper-pagination-image-slider",
@@ -5162,12 +5245,12 @@ var v1_1_6 = {
           }
         ) })
       ] }),
-      anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+      anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
         "div",
         {
           className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "div",
               {
                 className: "swiper-button-prev",
@@ -5176,7 +5259,7 @@ var v1_1_6 = {
                 "aria-label": "Previous slide"
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "div",
               {
                 className: "swiper-button-next",
@@ -5188,47 +5271,47 @@ var v1_1_6 = {
           ]
         }
       ) }),
-      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && (navigationArrowsIconLeftAlign === "icon" || navigationArrowsIconRightAlign === "icon") && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && (navigationArrowsIconLeftAlign === "icon" || navigationArrowsIconRightAlign === "icon") && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
         "div",
         {
           className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "div",
               {
                 className: "swiper-button-prev",
                 role: "button",
                 tabIndex: 0,
                 "aria-label": "Previous slide",
-                children: renderIcon_default(navigationArrowsIconLeft)
+                children: savedIcon_default(navigationArrowsIconLeft)
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "div",
               {
                 className: "swiper-button-next",
                 role: "button",
                 tabIndex: 0,
                 "aria-label": "Next slide",
-                children: renderIcon_default(navigationArrowsIconRight)
+                children: savedIcon_default(navigationArrowsIconRight)
               }
             )
           ]
         }
       ),
-      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && (navigationArrowsIconLeftAlign === "image" || navigationArrowsIconRightAlign === "image") && (navigationArrowsIconLeftImageUrl || navigationArrowsIconRightImageUrl) && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && (navigationArrowsIconLeftAlign === "image" || navigationArrowsIconRightAlign === "image") && (navigationArrowsIconLeftImageUrl || navigationArrowsIconRightImageUrl) && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
         "div",
         {
           className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "div",
               {
                 className: "swiper-button-prev",
                 role: "button",
                 tabIndex: 0,
                 "aria-label": "Previous slide",
-                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                   "img",
                   {
                     src: navigationArrowsIconLeftImageUrl,
@@ -5237,14 +5320,14 @@ var v1_1_6 = {
                 )
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "div",
               {
                 className: "swiper-button-next",
                 role: "button",
                 tabIndex: 0,
                 "aria-label": "Next slide",
-                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                   "img",
                   {
                     src: navigationArrowsIconRightImageUrl,
@@ -5256,7 +5339,7 @@ var v1_1_6 = {
           ]
         }
       ),
-      anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+      anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
         "div",
         {
           className: `swiper-pagination swiper-pagination-image-slider swiper-pagination-${blockId}`,
@@ -5406,28 +5489,28 @@ var v1_1_7 = {
         clickable: true
       }
     });
-    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { ...blockProps, "data-swiper-settings": swiperSettings, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "swiper", role: "region", "aria-label": "Image Slider", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-wrapper", children: images.map((item) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: `swiper-slide`, children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { ...blockProps, "data-swiper-settings": swiperSettings, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "swiper", role: "region", "aria-label": "Image Slider", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "swiper-wrapper", children: images.map((item) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: `swiper-slide`, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
           "div",
           {
             className: `gslider-image-slider-content-wrapper ${globalClass}`,
             ...globalID && { id: globalID },
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
                 "div",
                 {
                   className: "gslider-image-item",
                   "data-hover-effect": imageLinkHoverEffect,
                   children: [
-                    enableLightbox ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                    enableLightbox ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                       "a",
                       {
                         href: item.url,
                         "data-fslightbox": blockId,
                         "data-caption": item.caption,
                         className: "gslider-image-link",
-                        children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                        children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                           "img",
                           {
                             src: item.url,
@@ -5438,14 +5521,14 @@ var v1_1_7 = {
                           }
                         )
                       }
-                    ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: enableimageLinks && item.link ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                    ) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: enableimageLinks && item.link ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                       "a",
                       {
                         href: item.link,
                         target: imageLinkTarget,
                         rel: imageLinkRel,
                         className: "gslider-image-link",
-                        children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                        children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                           "img",
                           {
                             src: item.url,
@@ -5456,7 +5539,7 @@ var v1_1_7 = {
                           }
                         )
                       }
-                    ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                    ) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                       "img",
                       {
                         src: item.url,
@@ -5466,11 +5549,11 @@ var v1_1_7 = {
                         loading: enableLazyLoad ? "lazy" : void 0
                       }
                     ) }),
-                    showTooltip && item.tooltipText && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-image-tooltip", children: item.tooltipText })
+                    showTooltip && item.tooltipText && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-image-tooltip", children: item.tooltipText })
                   ]
                 }
               ),
-              anyCaptionEnabled && item.caption ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              anyCaptionEnabled && item.caption ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "div",
                 {
                   className: "gslider-image-slider-caption",
@@ -5481,12 +5564,12 @@ var v1_1_7 = {
             ]
           }
         ) }, item.id)) }),
-        anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+        anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
           "div",
           {
             className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "div",
                 {
                   className: "swiper-button-prev",
@@ -5495,7 +5578,7 @@ var v1_1_7 = {
                   "aria-label": "Previous slide"
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "div",
                 {
                   className: "swiper-button-next",
@@ -5507,47 +5590,47 @@ var v1_1_7 = {
             ]
           }
         ) }),
-        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && (navigationArrowsIconLeftAlign === "icon" || navigationArrowsIconRightAlign === "icon") && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && (navigationArrowsIconLeftAlign === "icon" || navigationArrowsIconRightAlign === "icon") && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
           "div",
           {
             className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "div",
                 {
                   className: "swiper-button-prev",
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Previous slide",
-                  children: renderIcon_default(navigationArrowsIconLeft)
+                  children: savedIcon_default(navigationArrowsIconLeft)
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "div",
                 {
                   className: "swiper-button-next",
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Next slide",
-                  children: renderIcon_default(navigationArrowsIconRight)
+                  children: savedIcon_default(navigationArrowsIconRight)
                 }
               )
             ]
           }
         ),
-        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && (navigationArrowsIconLeftAlign === "image" || navigationArrowsIconRightAlign === "image") && (navigationArrowsIconLeftImageUrl || navigationArrowsIconRightImageUrl) && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && (navigationArrowsIconLeftAlign === "image" || navigationArrowsIconRightAlign === "image") && (navigationArrowsIconLeftImageUrl || navigationArrowsIconRightImageUrl) && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
           "div",
           {
             className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "div",
                 {
                   className: "swiper-button-prev",
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Previous slide",
-                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                     "img",
                     {
                       src: navigationArrowsIconLeftImageUrl,
@@ -5556,14 +5639,14 @@ var v1_1_7 = {
                   )
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "div",
                 {
                   className: "swiper-button-next",
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Next slide",
-                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                     "img",
                     {
                       src: navigationArrowsIconRightImageUrl,
@@ -5575,7 +5658,7 @@ var v1_1_7 = {
             ]
           }
         ),
-        anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+        anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
           "div",
           {
             className: "swiper-pagination swiper-pagination-image-slider",
@@ -5583,12 +5666,12 @@ var v1_1_7 = {
           }
         ) })
       ] }),
-      anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+      anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
         "div",
         {
           className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "div",
               {
                 className: "swiper-button-prev",
@@ -5597,7 +5680,7 @@ var v1_1_7 = {
                 "aria-label": "Previous slide"
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "div",
               {
                 className: "swiper-button-next",
@@ -5609,47 +5692,47 @@ var v1_1_7 = {
           ]
         }
       ) }),
-      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && (navigationArrowsIconLeftAlign === "icon" || navigationArrowsIconRightAlign === "icon") && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && (navigationArrowsIconLeftAlign === "icon" || navigationArrowsIconRightAlign === "icon") && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
         "div",
         {
           className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "div",
               {
                 className: "swiper-button-prev",
                 role: "button",
                 tabIndex: 0,
                 "aria-label": "Previous slide",
-                children: renderIcon_default(navigationArrowsIconLeft)
+                children: savedIcon_default(navigationArrowsIconLeft)
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "div",
               {
                 className: "swiper-button-next",
                 role: "button",
                 tabIndex: 0,
                 "aria-label": "Next slide",
-                children: renderIcon_default(navigationArrowsIconRight)
+                children: savedIcon_default(navigationArrowsIconRight)
               }
             )
           ]
         }
       ),
-      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && (navigationArrowsIconLeftAlign === "image" || navigationArrowsIconRightAlign === "image") && (navigationArrowsIconLeftImageUrl || navigationArrowsIconRightImageUrl) && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && (navigationArrowsIconLeftAlign === "image" || navigationArrowsIconRightAlign === "image") && (navigationArrowsIconLeftImageUrl || navigationArrowsIconRightImageUrl) && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
         "div",
         {
           className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "div",
               {
                 className: "swiper-button-prev",
                 role: "button",
                 tabIndex: 0,
                 "aria-label": "Previous slide",
-                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                   "img",
                   {
                     src: navigationArrowsIconLeftImageUrl,
@@ -5658,14 +5741,14 @@ var v1_1_7 = {
                 )
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "div",
               {
                 className: "swiper-button-next",
                 role: "button",
                 tabIndex: 0,
                 "aria-label": "Next slide",
-                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                   "img",
                   {
                     src: navigationArrowsIconRightImageUrl,
@@ -5677,7 +5760,7 @@ var v1_1_7 = {
           ]
         }
       ),
-      anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+      anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
         "div",
         {
           className: `swiper-pagination swiper-pagination-image-slider swiper-pagination-${blockId}`,
@@ -5827,28 +5910,28 @@ var v1_2_0 = {
         clickable: true
       }
     });
-    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { ...blockProps, "data-swiper-settings": swiperSettings, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "swiper", role: "region", "aria-label": "Image Slider", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-wrapper", children: images.map((item) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: `swiper-slide`, children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { ...blockProps, "data-swiper-settings": swiperSettings, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "swiper", role: "region", "aria-label": "Image Slider", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "swiper-wrapper", children: images.map((item) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: `swiper-slide`, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
           "div",
           {
             className: `gslider-image-slider-content-wrapper ${globalClass}`,
             ...globalID && { id: globalID },
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
                 "div",
                 {
                   className: "gslider-image-item",
                   "data-hover-effect": imageLinkHoverEffect,
                   children: [
-                    enableLightbox ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                    enableLightbox ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                       "a",
                       {
                         href: item.url,
                         "data-fslightbox": blockId,
                         "data-caption": item.caption,
                         className: "gslider-image-link",
-                        children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                        children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                           "img",
                           {
                             src: item.url,
@@ -5859,14 +5942,14 @@ var v1_2_0 = {
                           }
                         )
                       }
-                    ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: enableimageLinks && item.link ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                    ) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: enableimageLinks && item.link ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                       "a",
                       {
                         href: item.link,
                         target: imageLinkTarget,
                         rel: imageLinkRel,
                         className: "gslider-image-link",
-                        children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                        children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                           "img",
                           {
                             src: item.url,
@@ -5877,7 +5960,7 @@ var v1_2_0 = {
                           }
                         )
                       }
-                    ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                    ) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                       "img",
                       {
                         src: item.url,
@@ -5887,11 +5970,11 @@ var v1_2_0 = {
                         loading: enableLazyLoad ? "lazy" : void 0
                       }
                     ) }),
-                    showTooltip && item.tooltipText && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-image-tooltip", children: item.tooltipText })
+                    showTooltip && item.tooltipText && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-image-tooltip", children: item.tooltipText })
                   ]
                 }
               ),
-              anyCaptionEnabled && item.caption ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              anyCaptionEnabled && item.caption ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "div",
                 {
                   className: "gslider-image-slider-caption",
@@ -5902,12 +5985,12 @@ var v1_2_0 = {
             ]
           }
         ) }, item.id)) }),
-        anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+        anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
           "div",
           {
             className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "div",
                 {
                   className: "swiper-button-prev",
@@ -5916,7 +5999,7 @@ var v1_2_0 = {
                   "aria-label": "Previous slide"
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "div",
                 {
                   className: "swiper-button-next",
@@ -5928,47 +6011,47 @@ var v1_2_0 = {
             ]
           }
         ) }),
-        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && (navigationArrowsIconLeftAlign === "icon" || navigationArrowsIconRightAlign === "icon") && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && (navigationArrowsIconLeftAlign === "icon" || navigationArrowsIconRightAlign === "icon") && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
           "div",
           {
             className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "div",
                 {
                   className: "swiper-button-prev",
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Previous slide",
-                  children: renderIcon_default(navigationArrowsIconLeft)
+                  children: savedIcon_default(navigationArrowsIconLeft)
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "div",
                 {
                   className: "swiper-button-next",
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Next slide",
-                  children: renderIcon_default(navigationArrowsIconRight)
+                  children: savedIcon_default(navigationArrowsIconRight)
                 }
               )
             ]
           }
         ),
-        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && (navigationArrowsIconLeftAlign === "image" || navigationArrowsIconRightAlign === "image") && (navigationArrowsIconLeftImageUrl || navigationArrowsIconRightImageUrl) && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && (navigationArrowsIconLeftAlign === "image" || navigationArrowsIconRightAlign === "image") && (navigationArrowsIconLeftImageUrl || navigationArrowsIconRightImageUrl) && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
           "div",
           {
             className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "div",
                 {
                   className: "swiper-button-prev",
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Previous slide",
-                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                     "img",
                     {
                       src: navigationArrowsIconLeftImageUrl,
@@ -5977,14 +6060,14 @@ var v1_2_0 = {
                   )
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "div",
                 {
                   className: "swiper-button-next",
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Next slide",
-                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                     "img",
                     {
                       src: navigationArrowsIconRightImageUrl,
@@ -5996,7 +6079,7 @@ var v1_2_0 = {
             ]
           }
         ),
-        anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+        anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
           "div",
           {
             className: "swiper-pagination swiper-pagination-image-slider",
@@ -6004,12 +6087,12 @@ var v1_2_0 = {
           }
         ) })
       ] }),
-      anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+      anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
         "div",
         {
           className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "div",
               {
                 className: "swiper-button-prev",
@@ -6018,7 +6101,7 @@ var v1_2_0 = {
                 "aria-label": "Previous slide"
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "div",
               {
                 className: "swiper-button-next",
@@ -6030,47 +6113,47 @@ var v1_2_0 = {
           ]
         }
       ) }),
-      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && (navigationArrowsIconLeftAlign === "icon" || navigationArrowsIconRightAlign === "icon") && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && (navigationArrowsIconLeftAlign === "icon" || navigationArrowsIconRightAlign === "icon") && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
         "div",
         {
           className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "div",
               {
                 className: "swiper-button-prev",
                 role: "button",
                 tabIndex: 0,
                 "aria-label": "Previous slide",
-                children: renderIcon_default(navigationArrowsIconLeft)
+                children: savedIcon_default(navigationArrowsIconLeft)
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "div",
               {
                 className: "swiper-button-next",
                 role: "button",
                 tabIndex: 0,
                 "aria-label": "Next slide",
-                children: renderIcon_default(navigationArrowsIconRight)
+                children: savedIcon_default(navigationArrowsIconRight)
               }
             )
           ]
         }
       ),
-      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && (navigationArrowsIconLeftAlign === "image" || navigationArrowsIconRightAlign === "image") && (navigationArrowsIconLeftImageUrl || navigationArrowsIconRightImageUrl) && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && (navigationArrowsIconLeftAlign === "image" || navigationArrowsIconRightAlign === "image") && (navigationArrowsIconLeftImageUrl || navigationArrowsIconRightImageUrl) && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
         "div",
         {
           className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "div",
               {
                 className: "swiper-button-prev",
                 role: "button",
                 tabIndex: 0,
                 "aria-label": "Previous slide",
-                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                   "img",
                   {
                     src: navigationArrowsIconLeftImageUrl,
@@ -6079,14 +6162,14 @@ var v1_2_0 = {
                 )
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "div",
               {
                 className: "swiper-button-next",
                 role: "button",
                 tabIndex: 0,
                 "aria-label": "Next slide",
-                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                   "img",
                   {
                     src: navigationArrowsIconRightImageUrl,
@@ -6098,7 +6181,7 @@ var v1_2_0 = {
           ]
         }
       ),
-      anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+      anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
         "div",
         {
           className: `swiper-pagination swiper-pagination-image-slider swiper-pagination-${blockId}`,
@@ -6246,28 +6329,28 @@ var v1_2_1 = {
         clickable: true
       }
     });
-    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { ...blockProps, "data-swiper-settings": swiperSettings, children: [
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "swiper", role: "region", "aria-label": "Image Slider", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-wrapper", children: images.map((item) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: `swiper-slide`, children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { ...blockProps, "data-swiper-settings": swiperSettings, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "swiper", role: "region", "aria-label": "Image Slider", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "swiper-wrapper", children: images.map((item) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: `swiper-slide`, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
           "div",
           {
             className: `gslider-image-slider-content-wrapper ${globalClass}`,
             ...globalID && { id: globalID },
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
                 "div",
                 {
                   className: "gslider-image-item",
                   "data-hover-effect": imageLinkHoverEffect,
                   children: [
-                    enableLightbox ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                    enableLightbox ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                       "a",
                       {
                         href: item.url,
                         "data-fslightbox": blockId,
                         "data-caption": item.caption,
                         className: "gslider-image-link",
-                        children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                        children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                           "img",
                           {
                             src: item.url,
@@ -6278,14 +6361,14 @@ var v1_2_1 = {
                           }
                         )
                       }
-                    ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: enableimageLinks && item.link ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                    ) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: enableimageLinks && item.link ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                       "a",
                       {
                         href: item.link,
                         target: imageLinkTarget,
                         rel: imageLinkRel,
                         className: "gslider-image-link",
-                        children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                        children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                           "img",
                           {
                             src: item.url,
@@ -6296,7 +6379,7 @@ var v1_2_1 = {
                           }
                         )
                       }
-                    ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                    ) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                       "img",
                       {
                         src: item.url,
@@ -6306,11 +6389,11 @@ var v1_2_1 = {
                         loading: enableLazyLoad ? "lazy" : void 0
                       }
                     ) }),
-                    showTooltip && item.tooltipText && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-image-tooltip", children: item.tooltipText })
+                    showTooltip && item.tooltipText && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-image-tooltip", children: item.tooltipText })
                   ]
                 }
               ),
-              anyCaptionEnabled && item.caption ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              anyCaptionEnabled && item.caption ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "div",
                 {
                   className: "gslider-image-slider-caption",
@@ -6321,12 +6404,12 @@ var v1_2_1 = {
             ]
           }
         ) }, item.id)) }),
-        anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+        anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
           "div",
           {
             className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "div",
                 {
                   className: "swiper-button-prev",
@@ -6335,7 +6418,7 @@ var v1_2_1 = {
                   "aria-label": "Previous slide"
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "div",
                 {
                   className: "swiper-button-next",
@@ -6347,47 +6430,47 @@ var v1_2_1 = {
             ]
           }
         ) }),
-        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+        anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
           "div",
           {
             className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "div",
                 {
                   className: "swiper-button-prev",
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Previous slide",
-                  children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                  children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                     "img",
                     {
                       src: navigationArrowsIconLeftImageUrl,
                       alt: navigationArrowsIconLeftImageAlt
                     }
-                  ) : renderIcon_default(navigationArrowsIconLeft)
+                  ) : savedIcon_default(navigationArrowsIconLeft)
                 }
               ),
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                 "div",
                 {
                   className: "swiper-button-next",
                   role: "button",
                   tabIndex: 0,
                   "aria-label": "Next slide",
-                  children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                  children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                     "img",
                     {
                       src: navigationArrowsIconRightImageUrl,
                       alt: navigationArrowsIconRightImageAlt
                     }
-                  ) : renderIcon_default(navigationArrowsIconRight)
+                  ) : savedIcon_default(navigationArrowsIconRight)
                 }
               )
             ]
           }
         ),
-        anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+        anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
           "div",
           {
             className: "swiper-pagination swiper-pagination-image-slider",
@@ -6395,12 +6478,12 @@ var v1_2_1 = {
           }
         ) })
       ] }),
-      anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+      anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
         "div",
         {
           className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "div",
               {
                 className: "swiper-button-prev",
@@ -6409,7 +6492,7 @@ var v1_2_1 = {
                 "aria-label": "Previous slide"
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "div",
               {
                 className: "swiper-button-next",
@@ -6421,47 +6504,47 @@ var v1_2_1 = {
           ]
         }
       ) }),
-      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+      anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
         "div",
         {
           className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
           children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "div",
               {
                 className: "swiper-button-prev",
                 role: "button",
                 tabIndex: 0,
                 "aria-label": "Previous slide",
-                children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                   "img",
                   {
                     src: navigationArrowsIconLeftImageUrl,
                     alt: navigationArrowsIconLeftImageAlt
                   }
-                ) : renderIcon_default(navigationArrowsIconLeft)
+                ) : savedIcon_default(navigationArrowsIconLeft)
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "div",
               {
                 className: "swiper-button-next",
                 role: "button",
                 tabIndex: 0,
                 "aria-label": "Next slide",
-                children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                   "img",
                   {
                     src: navigationArrowsIconRightImageUrl,
                     alt: navigationArrowsIconRightImageAlt
                   }
-                ) : renderIcon_default(navigationArrowsIconRight)
+                ) : savedIcon_default(navigationArrowsIconRight)
               }
             )
           ]
         }
       ),
-      anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+      anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
         "div",
         {
           className: `swiper-pagination swiper-pagination-image-slider swiper-pagination-${blockId}`,
@@ -6609,7 +6692,7 @@ var v1_2_1_globalid = {
         clickable: true
       }
     });
-    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+    return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
       "div",
       {
         ...blockProps,
@@ -6618,20 +6701,20 @@ var v1_2_1_globalid = {
           "data-slide-lightbox": lightboxDevices
         },
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "swiper", role: "region", "aria-label": "Image Slider", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-wrapper", children: images.map((item) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: `swiper-slide`, children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "swiper", role: "region", "aria-label": "Image Slider", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "swiper-wrapper", children: images.map((item) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: `swiper-slide`, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
               "div",
               {
                 className: `gslider-image-slider-content-wrapper ${globalClass}`,
                 ...globalID && { id: globalID },
                 children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+                  /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
                     "div",
                     {
                       className: "gslider-image-item",
                       "data-hover-effect": imageLinkHoverEffect,
                       children: [
-                        lightboxDevices ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                        lightboxDevices ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                           "a",
                           {
                             href: item.url,
@@ -6643,7 +6726,7 @@ var v1_2_1_globalid = {
                               "data-image-link-target": imageLinkTarget,
                               "data-image-link-rel": imageLinkRel
                             },
-                            children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                            children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                               "img",
                               {
                                 src: item.url,
@@ -6654,14 +6737,14 @@ var v1_2_1_globalid = {
                               }
                             )
                           }
-                        ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: enableimageLinks && item.link ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                        ) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: enableimageLinks && item.link ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                           "a",
                           {
                             href: item.link,
                             target: imageLinkTarget,
                             rel: imageLinkRel,
                             className: "gslider-image-link",
-                            children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                            children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                               "img",
                               {
                                 src: item.url,
@@ -6672,7 +6755,7 @@ var v1_2_1_globalid = {
                               }
                             )
                           }
-                        ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                        ) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                           "img",
                           {
                             src: item.url,
@@ -6682,11 +6765,11 @@ var v1_2_1_globalid = {
                             loading: enableLazyLoad ? "lazy" : void 0
                           }
                         ) }),
-                        showTooltip && item.tooltipText && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "gslider-image-tooltip", children: item.tooltipText })
+                        showTooltip && item.tooltipText && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-image-tooltip", children: item.tooltipText })
                       ]
                     }
                   ),
-                  anyCaptionEnabled && item.caption ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                  anyCaptionEnabled && item.caption ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                     "div",
                     {
                       className: "gslider-image-slider-caption",
@@ -6697,12 +6780,12 @@ var v1_2_1_globalid = {
                 ]
               }
             ) }, item.id)) }),
-            anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+            anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
               "div",
               {
                 className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
                 children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                  /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                     "div",
                     {
                       className: "swiper-button-prev",
@@ -6711,7 +6794,7 @@ var v1_2_1_globalid = {
                       "aria-label": "Previous slide"
                     }
                   ),
-                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                  /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                     "div",
                     {
                       className: "swiper-button-next",
@@ -6723,47 +6806,47 @@ var v1_2_1_globalid = {
                 ]
               }
             ) }),
-            anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+            anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
               "div",
               {
                 className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
                 children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                  /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                     "div",
                     {
                       className: "swiper-button-prev",
                       role: "button",
                       tabIndex: 0,
                       "aria-label": "Previous slide",
-                      children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                      children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                         "img",
                         {
                           src: navigationArrowsIconLeftImageUrl,
                           alt: navigationArrowsIconLeftImageAlt
                         }
-                      ) : renderIcon_default(navigationArrowsIconLeft)
+                      ) : savedIcon_default(navigationArrowsIconLeft)
                     }
                   ),
-                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                  /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                     "div",
                     {
                       className: "swiper-button-next",
                       role: "button",
                       tabIndex: 0,
                       "aria-label": "Next slide",
-                      children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                      children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                         "img",
                         {
                           src: navigationArrowsIconRightImageUrl,
                           alt: navigationArrowsIconRightImageAlt
                         }
-                      ) : renderIcon_default(navigationArrowsIconRight)
+                      ) : savedIcon_default(navigationArrowsIconRight)
                     }
                   )
                 ]
               }
             ),
-            anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            anyPaginationEnabled && paginationPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "div",
               {
                 className: "swiper-pagination swiper-pagination-image-slider",
@@ -6771,12 +6854,12 @@ var v1_2_1_globalid = {
               }
             ) })
           ] }),
-          anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+          anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
             "div",
             {
               className: `gslider-navigation-default-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                   "div",
                   {
                     className: "swiper-button-prev",
@@ -6785,7 +6868,7 @@ var v1_2_1_globalid = {
                     "aria-label": "Previous slide"
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                   "div",
                   {
                     className: "swiper-button-next",
@@ -6797,47 +6880,47 @@ var v1_2_1_globalid = {
               ]
             }
           ) }),
-          anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+          anyNavigationEnabled && navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
             "div",
             {
               className: `gslider-navigation-custom-icon-wrapper ${navigationArrowPositionType} ${navigationArrowPosition}`,
               children: [
-                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                   "div",
                   {
                     className: "swiper-button-prev",
                     role: "button",
                     tabIndex: 0,
                     "aria-label": "Previous slide",
-                    children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                    children: navigationArrowsIconLeftAlign === "image" && navigationArrowsIconLeftImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                       "img",
                       {
                         src: navigationArrowsIconLeftImageUrl,
                         alt: navigationArrowsIconLeftImageAlt
                       }
-                    ) : renderIcon_default(navigationArrowsIconLeft)
+                    ) : savedIcon_default(navigationArrowsIconLeft)
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                   "div",
                   {
                     className: "swiper-button-next",
                     role: "button",
                     tabIndex: 0,
                     "aria-label": "Next slide",
-                    children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                    children: navigationArrowsIconRightAlign === "image" && navigationArrowsIconRightImageUrl ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
                       "img",
                       {
                         src: navigationArrowsIconRightImageUrl,
                         alt: navigationArrowsIconRightImageAlt
                       }
-                    ) : renderIcon_default(navigationArrowsIconRight)
+                    ) : savedIcon_default(navigationArrowsIconRight)
                   }
                 )
               ]
             }
           ),
-          anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+          anyPaginationEnabled && paginationPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
             "div",
             {
               className: `swiper-pagination swiper-pagination-image-slider${blockId ? ` swiper-pagination-${blockId}` : ""}`,
@@ -6849,7 +6932,13 @@ var v1_2_1_globalid = {
     );
   }
 };
-var deprecated_default = [v1_2_1_globalid, v1_2_1, v1_2_0, v1_1_7, v1_1_6, v1_1_5];
+var versions = [v1_2_1_globalid, v1_2_1, v1_2_0, v1_1_7, v1_1_6, v1_1_5];
+var deprecated_default = withIconlessVersions(versions, {
+  apiVersion: block_default.apiVersion,
+  supports: block_default.supports,
+  attributes: attributes_default,
+  save: Save
+});
 
 // ../../src/blocks/image-slider/image-slider-entry.js
 var presets = [];
