@@ -77,7 +77,6 @@ class AdminAssets implements Registrable {
         $localize_array = [
             'site_url'    => site_url(),
             'ajax_url'    => admin_url( 'admin-ajax.php' ),
-            'nonce'       => wp_create_nonce( 'gslider_nonce' ),
             'pluginUrl'   => GSLIDER_PLUGIN_URL,
             'iconsUrl'    => GSLIDER_PLUGIN_URL . 'assets/icon-library/font-awesome.json',
             // Read by the Product Carousel to explain what it needs without WooCommerce.
