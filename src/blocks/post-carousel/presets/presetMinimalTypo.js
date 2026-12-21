@@ -153,7 +153,7 @@ export const minimalTypoStyles = {
 		Tablet: '1.4',
 		Mobile: '1.4',
 	},
-	readMoreButtonWidth: 'auto',
+	readMoreButtonWidth: 'inline',
 	readMoreButtonColor: '#111c2d',
 	readMoreButtonColorHover: '#007cba',
 	readMoreButtonIconColor: '#111c2d',

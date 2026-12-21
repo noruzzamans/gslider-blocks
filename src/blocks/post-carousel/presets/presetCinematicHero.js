@@ -153,7 +153,7 @@ export const cinematicHeroStyles = {
 		Tablet: '',
 		Mobile: '',
 	},
-	readMoreButtonWidth: 'auto',
+	readMoreButtonWidth: 'inline',
 	readMoreButtonColor: '#ffffff',
 	readMoreButtonColorHover: '#ffffff',
 	readMoreButtonIconColor: '#ffffff',

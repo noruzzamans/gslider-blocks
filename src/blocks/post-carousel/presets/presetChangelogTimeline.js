@@ -153,7 +153,7 @@ export const changelogTimelineStyles = {
 		Tablet: '',
 		Mobile: '',
 	},
-	readMoreButtonWidth: 'auto',
+	readMoreButtonWidth: 'inline',
 	readMoreButtonColor: '#007cba',
 	readMoreButtonColorHover: '#005a87',
 	readMoreButtonIconColor: '#007cba',

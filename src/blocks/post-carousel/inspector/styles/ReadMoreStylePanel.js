@@ -170,7 +170,9 @@ const ReadMoreStylePanel = ( {
 				<SwitcherControl
 					label={ __( 'Button Width', 'gslider-blocks' ) }
 					options={ WIDTH_MODE }
-					value={ readMoreButtonWidth }
+					// Four presets stored `auto` up to 1.2.3; the style code
+					// treats every value but `full` as inline, so the switch does too.
+					value={ readMoreButtonWidth === 'full' ? 'full' : 'inline' }
 					onChange={ ( value ) =>
 						setAttributes( { readMoreButtonWidth: value } )
 					}
