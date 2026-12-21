@@ -568,43 +568,6 @@ var globalAttributes = {
 var globalAttributes_default = globalAttributes;
 
 // ../../src/blocks/news-ticker/attributes.js
-var responsive = (value) => ({
-  type: "object",
-  default: { Desktop: value, Tablet: value, Mobile: value }
-});
-var typography = (prefix, { fontSize = "", fontWeight = "" } = {}) => ({
-  [`${prefix}FontFamily`]: { type: "string", default: "" },
-  [`${prefix}FontSize`]: responsive(fontSize),
-  [`${prefix}FontSizeUnits`]: responsive("px"),
-  [`${prefix}FontWeight`]: { type: "string", default: fontWeight },
-  [`${prefix}FontStyle`]: { type: "string", default: "" },
-  [`${prefix}TextTransform`]: { type: "string", default: "" },
-  [`${prefix}TextDecoration`]: { type: "string", default: "" },
-  [`${prefix}LineHeight`]: responsive(""),
-  [`${prefix}LineHeightUnits`]: responsive("px"),
-  [`${prefix}LetterSpacing`]: responsive(""),
-  [`${prefix}LetterSpacingUnits`]: responsive("px"),
-  [`${prefix}WordSpacing`]: responsive(""),
-  [`${prefix}WordSpacingUnits`]: responsive("px")
-});
-var spacing = (prefix) => {
-  const sides = { top: "", right: "", bottom: "", left: "" };
-  return {
-    [`${prefix}Units`]: responsive("px"),
-    [`${prefix}Desktop`]: { type: "object", default: { ...sides } },
-    [`${prefix}DesktopCssStyle`]: { type: "string", default: "" },
-    [`${prefix}Tablet`]: { type: "object", default: { ...sides } },
-    [`${prefix}TabletCssStyle`]: { type: "string", default: "" },
-    [`${prefix}Mobile`]: { type: "object", default: { ...sides } },
-    [`${prefix}MobileCssStyle`]: { type: "string", default: "" },
-    [`${prefix}Link`]: { type: "boolean", default: true }
-  };
-};
-var colors = (prefix) => ({
-  [`${prefix}ColorSwitcher`]: { type: "string", default: "normal" },
-  [`${prefix}Color`]: { type: "string", default: "" },
-  [`${prefix}ColorHover`]: { type: "string", default: "" }
-});
 var { enableSchemaMarkup, ...globalAttributes2 } = globalAttributes_default;
 var attributes = {
   blockId: { type: "string", default: "" },
@@ -616,28 +579,173 @@ var attributes = {
   labelText: { type: "string", default: "" },
   labelColor: { type: "string", default: "" },
   labelBackgroundColor: { type: "string", default: "" },
-  ...typography("label", { fontWeight: "700" }),
-  ...spacing("labelPadding"),
+  labelFontFamily: { type: "string", default: "" },
+  labelFontSize: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  labelFontSizeUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  labelFontWeight: { type: "string", default: "700" },
+  labelFontStyle: { type: "string", default: "" },
+  labelTextTransform: { type: "string", default: "" },
+  labelTextDecoration: { type: "string", default: "" },
+  labelLineHeight: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  labelLineHeightUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  labelLetterSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  labelLetterSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  labelWordSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  labelWordSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  labelPaddingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  labelPaddingDesktop: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  labelPaddingDesktopCssStyle: { type: "string", default: "" },
+  labelPaddingTablet: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  labelPaddingTabletCssStyle: { type: "string", default: "" },
+  labelPaddingMobile: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  labelPaddingMobileCssStyle: { type: "string", default: "" },
+  labelPaddingLink: { type: "boolean", default: true },
   /** Headline */
-  ...typography("headline"),
-  ...colors("headline"),
+  headlineFontFamily: { type: "string", default: "" },
+  headlineFontSize: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  headlineFontSizeUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  headlineFontWeight: { type: "string", default: "" },
+  headlineFontStyle: { type: "string", default: "" },
+  headlineTextTransform: { type: "string", default: "" },
+  headlineTextDecoration: { type: "string", default: "" },
+  headlineLineHeight: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  headlineLineHeightUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  headlineLetterSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  headlineLetterSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  headlineWordSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  headlineWordSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  headlineColorSwitcher: { type: "string", default: "normal" },
+  headlineColor: { type: "string", default: "" },
+  headlineColorHover: { type: "string", default: "" },
   /** Date */
   showDate: { type: "boolean", default: true },
-  ...typography("date"),
-  ...colors("date"),
+  dateFontFamily: { type: "string", default: "" },
+  dateFontSize: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  dateFontSizeUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  dateFontWeight: { type: "string", default: "" },
+  dateFontStyle: { type: "string", default: "" },
+  dateTextTransform: { type: "string", default: "" },
+  dateTextDecoration: { type: "string", default: "" },
+  dateLineHeight: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  dateLineHeightUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  dateLetterSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  dateLetterSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  dateWordSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  dateWordSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  dateColorSwitcher: { type: "string", default: "normal" },
+  dateColor: { type: "string", default: "" },
+  dateColorHover: { type: "string", default: "" },
   /** Playback */
   tickerStyle: { type: "string", default: "step" },
   tickerEffect: { type: "string", default: "slide" },
-  marqueeSpeed: responsive(60),
-  typeSpeed: responsive(50),
+  marqueeSpeed: {
+    type: "object",
+    default: { Desktop: 60, Tablet: 60, Mobile: 60 }
+  },
+  typeSpeed: {
+    type: "object",
+    default: { Desktop: 50, Tablet: 50, Mobile: 50 }
+  },
   autoplay: { type: "boolean", default: true },
-  autoplayDelay: responsive(4e3),
-  speed: responsive(600),
+  autoplayDelay: {
+    type: "object",
+    default: { Desktop: 4e3, Tablet: 4e3, Mobile: 4e3 }
+  },
+  speed: {
+    type: "object",
+    default: { Desktop: 600, Tablet: 600, Mobile: 600 }
+  },
   pauseOnHover: { type: "boolean", default: true },
   showPlayPause: { type: "boolean", default: true },
   showNavigation: { type: "boolean", default: true },
   allowTouchMove: { type: "boolean", default: true },
-  ...colors("controls"),
+  controlsColorSwitcher: { type: "string", default: "normal" },
+  controlsColor: { type: "string", default: "" },
+  controlsColorHover: { type: "string", default: "" },
   ...globalAttributes2,
   ...queryAttributes
 };

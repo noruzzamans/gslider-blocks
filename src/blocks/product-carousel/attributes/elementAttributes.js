@@ -1,38 +1,5 @@
 /* eslint-disable import/no-unresolved */
-import {
-	responsive,
-	typographyAttributes,
-	spacingAttributes,
-	colorAttributes,
-	backgroundAttributes,
-	borderAttributes,
-	boxShadowAttributes,
-} from '@Components/attribute-sets';
-import BADGE_KEYS, { badgePrefix } from './badgeKeys';
 import { DEFAULT_PRODUCT_ELEMENT_ORDER } from '../content-order';
-
-/**
- * One more badge: per-device toggle, text, corner and colours. Its colours
- * give the text at least 4.5:1 contrast.
- *
- * @param {Object} badge            Badge from badgeKeys.js.
- * @param {string} badge.name       Badge name, such as `NewBadge`.
- * @param {string} badge.background Default background colour.
- * @return {Object} Attributes.
- */
-const badgeAttributes = ( { name, background } ) => {
-	const prefix = badgePrefix( name );
-	return {
-		[ `show${ name }` ]: responsive( false ),
-		[ `${ prefix }Text` ]: { type: 'string', default: '' },
-		[ `${ prefix }Position` ]: { type: 'string', default: 'top-right' },
-		[ `${ prefix }Color` ]: { type: 'string', default: '#ffffff' },
-		[ `${ prefix }BackgroundColor` ]: {
-			type: 'string',
-			default: background,
-		},
-	};
-};
 
 /**
  * Card element attributes of the Product Carousel: which parts of the card
@@ -45,29 +12,98 @@ const badgeAttributes = ( { name, background } ) => {
  */
 const elementAttributes = {
 	/** Show / hide per device */
-	showProductImage: responsive( true ),
-	showProductName: responsive( true ),
-	showProductPrice: responsive( true ),
-	showSaleBadge: responsive( true ),
-	showAddToCart: responsive( true ),
-	showProductRating: responsive( true ),
-	showStockLabel: responsive( false ),
-	showStockBar: responsive( false ),
-	showOutOfStockBadge: responsive( true ),
-	showCategoryLabel: responsive( false ),
-	showTagLabel: responsive( false ),
-	showProductDescription: responsive( false ),
-	showProductSku: responsive( false ),
-	showProductBrand: responsive( false ),
-	showProductWeight: responsive( false ),
-	showProductDimensions: responsive( false ),
-	showCustomField: responsive( false ),
-	showShareButton: responsive( false ),
-	showQuantity: responsive( false ),
-	showVariations: responsive( false ),
-	showBuyNow: responsive( false ),
-	showQuickView: responsive( false ),
-	showSaleCountdown: responsive( false ),
+	showProductImage: {
+		type: 'object',
+		default: { Desktop: true, Tablet: true, Mobile: true },
+	},
+	showProductName: {
+		type: 'object',
+		default: { Desktop: true, Tablet: true, Mobile: true },
+	},
+	showProductPrice: {
+		type: 'object',
+		default: { Desktop: true, Tablet: true, Mobile: true },
+	},
+	showSaleBadge: {
+		type: 'object',
+		default: { Desktop: true, Tablet: true, Mobile: true },
+	},
+	showAddToCart: {
+		type: 'object',
+		default: { Desktop: true, Tablet: true, Mobile: true },
+	},
+	showProductRating: {
+		type: 'object',
+		default: { Desktop: true, Tablet: true, Mobile: true },
+	},
+	showStockLabel: {
+		type: 'object',
+		default: { Desktop: false, Tablet: false, Mobile: false },
+	},
+	showStockBar: {
+		type: 'object',
+		default: { Desktop: false, Tablet: false, Mobile: false },
+	},
+	showOutOfStockBadge: {
+		type: 'object',
+		default: { Desktop: true, Tablet: true, Mobile: true },
+	},
+	showCategoryLabel: {
+		type: 'object',
+		default: { Desktop: false, Tablet: false, Mobile: false },
+	},
+	showTagLabel: {
+		type: 'object',
+		default: { Desktop: false, Tablet: false, Mobile: false },
+	},
+	showProductDescription: {
+		type: 'object',
+		default: { Desktop: false, Tablet: false, Mobile: false },
+	},
+	showProductSku: {
+		type: 'object',
+		default: { Desktop: false, Tablet: false, Mobile: false },
+	},
+	showProductBrand: {
+		type: 'object',
+		default: { Desktop: false, Tablet: false, Mobile: false },
+	},
+	showProductWeight: {
+		type: 'object',
+		default: { Desktop: false, Tablet: false, Mobile: false },
+	},
+	showProductDimensions: {
+		type: 'object',
+		default: { Desktop: false, Tablet: false, Mobile: false },
+	},
+	showCustomField: {
+		type: 'object',
+		default: { Desktop: false, Tablet: false, Mobile: false },
+	},
+	showShareButton: {
+		type: 'object',
+		default: { Desktop: false, Tablet: false, Mobile: false },
+	},
+	showQuantity: {
+		type: 'object',
+		default: { Desktop: false, Tablet: false, Mobile: false },
+	},
+	showVariations: {
+		type: 'object',
+		default: { Desktop: false, Tablet: false, Mobile: false },
+	},
+	showBuyNow: {
+		type: 'object',
+		default: { Desktop: false, Tablet: false, Mobile: false },
+	},
+	showQuickView: {
+		type: 'object',
+		default: { Desktop: false, Tablet: false, Mobile: false },
+	},
+	showSaleCountdown: {
+		type: 'object',
+		default: { Desktop: false, Tablet: false, Mobile: false },
+	},
 
 	/**
 	 * Image: a registered size, an aspect ratio with cover or contain (and a
@@ -78,8 +114,54 @@ const elementAttributes = {
 	productImageRatio: { type: 'string', default: 'original' },
 	productImageFit: { type: 'string', default: 'cover' },
 	productImageBackground: { type: 'string', default: '' },
-	productImageHeight: responsive( '' ),
-	...borderAttributes( 'productImage' ),
+	productImageHeight: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	productImageBorder: { type: 'string', default: 'none' },
+	productImageBorderColorSwitcher: { type: 'string', default: 'normal' },
+	productImageBorderColor: { type: 'string', default: '' },
+	productImageBorderHoverColor: { type: 'string', default: '' },
+	productImageBorderUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	productImageBorderDesktop: {
+		type: 'object',
+		default: { top: '', right: '', bottom: '', left: '' },
+	},
+	productImageBorderDesktopCssStyle: { type: 'string', default: '' },
+	productImageBorderTablet: {
+		type: 'object',
+		default: { top: '', right: '', bottom: '', left: '' },
+	},
+	productImageBorderTabletCssStyle: { type: 'string', default: '' },
+	productImageBorderMobile: {
+		type: 'object',
+		default: { top: '', right: '', bottom: '', left: '' },
+	},
+	productImageBorderMobileCssStyle: { type: 'string', default: '' },
+	productImageBorderLink: { type: 'boolean', default: true },
+	productImageBorderRadiusUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	productImageBorderRadiusDesktop: {
+		type: 'object',
+		default: { top: '', right: '', bottom: '', left: '' },
+	},
+	productImageBorderRadiusDesktopCssStyle: { type: 'string', default: '' },
+	productImageBorderRadiusTablet: {
+		type: 'object',
+		default: { top: '', right: '', bottom: '', left: '' },
+	},
+	productImageBorderRadiusTabletCssStyle: { type: 'string', default: '' },
+	productImageBorderRadiusMobile: {
+		type: 'object',
+		default: { top: '', right: '', bottom: '', left: '' },
+	},
+	productImageBorderRadiusMobileCssStyle: { type: 'string', default: '' },
+	productImageBorderRadiusLink: { type: 'boolean', default: true },
 	productPlaceholderId: { type: 'number', default: 0 },
 	productPlaceholderUrl: { type: 'string', default: '' },
 
@@ -112,13 +194,22 @@ const elementAttributes = {
 		type: 'object',
 		default: { Desktop: false, Tablet: false, Mobile: false },
 	},
-	productTextAlign: responsive( '' ),
+	productTextAlign: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
 	/* Where the name, price and button sit: below, above, left of, right of
 	   or over the image. */
-	contentPosition: responsive( 'below' ),
+	contentPosition: {
+		type: 'object',
+		default: { Desktop: 'below', Tablet: 'below', Mobile: 'below' },
+	},
 	/* The buttons sit over the bottom of the image and show on hover and
 	   keyboard focus (always on touch screens); content below the image only. */
-	actionsOverImage: responsive( false ),
+	actionsOverImage: {
+		type: 'object',
+		default: { Desktop: false, Tablet: false, Mobile: false },
+	},
 	/* How the buttons over the image appear: `fade` in, or `slide` up from
 	   the bottom of the image. */
 	actionsOverImageMotion: { type: 'string', default: 'fade' },
@@ -136,26 +227,189 @@ const elementAttributes = {
 	},
 
 	/** Card */
-	...spacingAttributes( 'productCard', 'Padding' ),
-	...backgroundAttributes( 'productCard' ),
-	...borderAttributes( 'productCard' ),
-	...boxShadowAttributes( 'productCard' ),
+	productCardPaddingUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	productCardPaddingDesktop: {
+		type: 'object',
+		default: { top: '', right: '', bottom: '', left: '' },
+	},
+	productCardPaddingDesktopCssStyle: { type: 'string', default: '' },
+	productCardPaddingTablet: {
+		type: 'object',
+		default: { top: '', right: '', bottom: '', left: '' },
+	},
+	productCardPaddingTabletCssStyle: { type: 'string', default: '' },
+	productCardPaddingMobile: {
+		type: 'object',
+		default: { top: '', right: '', bottom: '', left: '' },
+	},
+	productCardPaddingMobileCssStyle: { type: 'string', default: '' },
+	productCardPaddingLink: { type: 'boolean', default: true },
+	productCardNormalBackgroundType: { type: 'string', default: 'classic' },
+	productCardNormalClassicColor: { type: 'string', default: '' },
+	productCardNormalGradientColor: { type: 'string', default: '' },
+	productCardNormalCustomGradientSwitcher: {
+		type: 'boolean',
+		default: false,
+	},
+	productCardNormalCustomGradientInputValue: { type: 'string', default: '' },
+	productCardHoverBackgroundType: { type: 'string', default: 'classic' },
+	productCardHoverClassicColor: { type: 'string', default: '' },
+	productCardHoverGradientColor: { type: 'string', default: '' },
+	productCardHoverCustomGradientSwitcher: { type: 'boolean', default: false },
+	productCardHoverCustomGradientInputValue: { type: 'string', default: '' },
+	productCardBorder: { type: 'string', default: 'none' },
+	productCardBorderColorSwitcher: { type: 'string', default: 'normal' },
+	productCardBorderColor: { type: 'string', default: '' },
+	productCardBorderHoverColor: { type: 'string', default: '' },
+	productCardBorderUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	productCardBorderDesktop: {
+		type: 'object',
+		default: { top: '', right: '', bottom: '', left: '' },
+	},
+	productCardBorderDesktopCssStyle: { type: 'string', default: '' },
+	productCardBorderTablet: {
+		type: 'object',
+		default: { top: '', right: '', bottom: '', left: '' },
+	},
+	productCardBorderTabletCssStyle: { type: 'string', default: '' },
+	productCardBorderMobile: {
+		type: 'object',
+		default: { top: '', right: '', bottom: '', left: '' },
+	},
+	productCardBorderMobileCssStyle: { type: 'string', default: '' },
+	productCardBorderLink: { type: 'boolean', default: true },
+	productCardBorderRadiusUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	productCardBorderRadiusDesktop: {
+		type: 'object',
+		default: { top: '', right: '', bottom: '', left: '' },
+	},
+	productCardBorderRadiusDesktopCssStyle: { type: 'string', default: '' },
+	productCardBorderRadiusTablet: {
+		type: 'object',
+		default: { top: '', right: '', bottom: '', left: '' },
+	},
+	productCardBorderRadiusTabletCssStyle: { type: 'string', default: '' },
+	productCardBorderRadiusMobile: {
+		type: 'object',
+		default: { top: '', right: '', bottom: '', left: '' },
+	},
+	productCardBorderRadiusMobileCssStyle: { type: 'string', default: '' },
+	productCardBorderRadiusLink: { type: 'boolean', default: true },
+	productCardBoxShadowValuesSwitcher: { type: 'string', default: 'normal' },
+	productCardBoxShadowValues: { type: 'array', default: [] },
+	productCardBoxShadowCssValue: { type: 'string', default: '' },
+	productCardBoxShadowHoverValues: { type: 'array', default: [] },
+	productCardBoxShadowHoverCssValue: { type: 'string', default: '' },
 
 	/** Category and tag labels above the name */
-	categoryLabelMax: responsive( 2 ),
-	tagLabelMax: responsive( 2 ),
+	categoryLabelMax: {
+		type: 'object',
+		default: { Desktop: 2, Tablet: 2, Mobile: 2 },
+	},
+	tagLabelMax: {
+		type: 'object',
+		default: { Desktop: 2, Tablet: 2, Mobile: 2 },
+	},
 	termLabelLink: { type: 'boolean', default: true },
-	...typographyAttributes( 'termLabel' ),
-	...colorAttributes( 'termLabel' ),
+	termLabelFontFamily: { type: 'string', default: '' },
+	termLabelFontSize: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	termLabelFontSizeUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	termLabelFontWeight: { type: 'string', default: '' },
+	termLabelFontStyle: { type: 'string', default: '' },
+	termLabelTextTransform: { type: 'string', default: '' },
+	termLabelTextDecoration: { type: 'string', default: '' },
+	termLabelLineHeight: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	termLabelLineHeightUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	termLabelLetterSpacing: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	termLabelLetterSpacingUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	termLabelWordSpacing: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	termLabelWordSpacingUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	termLabelColorSwitcher: { type: 'string', default: 'normal' },
+	termLabelColor: { type: 'string', default: '' },
+	termLabelColorHover: { type: 'string', default: '' },
 
 	/** Name: its tag, and a limit by lines (clamped), words or characters */
 	productNameTag: { type: 'string', default: 'h3' },
 	productNameLimitType: { type: 'string', default: 'lines' },
-	productNameLimit: responsive( 2 ),
+	productNameLimit: {
+		type: 'object',
+		default: { Desktop: 2, Tablet: 2, Mobile: 2 },
+	},
 
 	/** Name */
-	...typographyAttributes( 'productName' ),
-	...colorAttributes( 'productName' ),
+	productNameFontFamily: { type: 'string', default: '' },
+	productNameFontSize: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	productNameFontSizeUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	productNameFontWeight: { type: 'string', default: '' },
+	productNameFontStyle: { type: 'string', default: '' },
+	productNameTextTransform: { type: 'string', default: '' },
+	productNameTextDecoration: { type: 'string', default: '' },
+	productNameLineHeight: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	productNameLineHeightUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	productNameLetterSpacing: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	productNameLetterSpacingUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	productNameWordSpacing: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	productNameWordSpacingUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	productNameColorSwitcher: { type: 'string', default: 'normal' },
+	productNameColor: { type: 'string', default: '' },
+	productNameColorHover: { type: 'string', default: '' },
 
 	/**
 	 * Description under the name: the short description (or the start of the
@@ -164,13 +418,90 @@ const elementAttributes = {
 	 */
 	productDescriptionSource: { type: 'string', default: 'short' },
 	productDescriptionLimitType: { type: 'string', default: 'words' },
-	productDescriptionLimit: responsive( 20 ),
-	...typographyAttributes( 'productDescription' ),
+	productDescriptionLimit: {
+		type: 'object',
+		default: { Desktop: 20, Tablet: 20, Mobile: 20 },
+	},
+	productDescriptionFontFamily: { type: 'string', default: '' },
+	productDescriptionFontSize: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	productDescriptionFontSizeUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	productDescriptionFontWeight: { type: 'string', default: '' },
+	productDescriptionFontStyle: { type: 'string', default: '' },
+	productDescriptionTextTransform: { type: 'string', default: '' },
+	productDescriptionTextDecoration: { type: 'string', default: '' },
+	productDescriptionLineHeight: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	productDescriptionLineHeightUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	productDescriptionLetterSpacing: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	productDescriptionLetterSpacingUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	productDescriptionWordSpacing: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	productDescriptionWordSpacingUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
 	productDescriptionColor: { type: 'string', default: '' },
 	showReadMore: { type: 'boolean', default: false },
 	readMoreText: { type: 'string', default: '' },
-	...typographyAttributes( 'readMore' ),
-	...colorAttributes( 'readMore' ),
+	readMoreFontFamily: { type: 'string', default: '' },
+	readMoreFontSize: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	readMoreFontSizeUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	readMoreFontWeight: { type: 'string', default: '' },
+	readMoreFontStyle: { type: 'string', default: '' },
+	readMoreTextTransform: { type: 'string', default: '' },
+	readMoreTextDecoration: { type: 'string', default: '' },
+	readMoreLineHeight: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	readMoreLineHeightUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	readMoreLetterSpacing: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	readMoreLetterSpacingUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	readMoreWordSpacing: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	readMoreWordSpacingUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	readMoreColorSwitcher: { type: 'string', default: 'normal' },
+	readMoreColor: { type: 'string', default: '' },
+	readMoreColorHover: { type: 'string', default: '' },
 
 	/** Details under the price: an empty label keeps "SKU:", "Brand:" and so on */
 	skuLabel: { type: 'string', default: '' },
@@ -180,7 +511,43 @@ const elementAttributes = {
 	/** One public custom field (no key that starts with "_"), with an optional label */
 	customFieldKey: { type: 'string', default: '' },
 	customFieldLabel: { type: 'string', default: '' },
-	...typographyAttributes( 'productMeta' ),
+	productMetaFontFamily: { type: 'string', default: '' },
+	productMetaFontSize: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	productMetaFontSizeUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	productMetaFontWeight: { type: 'string', default: '' },
+	productMetaFontStyle: { type: 'string', default: '' },
+	productMetaTextTransform: { type: 'string', default: '' },
+	productMetaTextDecoration: { type: 'string', default: '' },
+	productMetaLineHeight: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	productMetaLineHeightUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	productMetaLetterSpacing: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	productMetaLetterSpacingUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	productMetaWordSpacing: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	productMetaWordSpacingUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
 	productMetaColor: { type: 'string', default: '' },
 	productMetaLabelColor: { type: 'string', default: '' },
 
@@ -190,7 +557,43 @@ const elementAttributes = {
 
 	/** Sale countdown: inline text or boxed days, hours, minutes and seconds */
 	saleCountdownStyle: { type: 'string', default: 'inline' },
-	...typographyAttributes( 'saleCountdown' ),
+	saleCountdownFontFamily: { type: 'string', default: '' },
+	saleCountdownFontSize: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	saleCountdownFontSizeUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	saleCountdownFontWeight: { type: 'string', default: '' },
+	saleCountdownFontStyle: { type: 'string', default: '' },
+	saleCountdownTextTransform: { type: 'string', default: '' },
+	saleCountdownTextDecoration: { type: 'string', default: '' },
+	saleCountdownLineHeight: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	saleCountdownLineHeightUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	saleCountdownLetterSpacing: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	saleCountdownLetterSpacingUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	saleCountdownWordSpacing: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	saleCountdownWordSpacingUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
 	saleCountdownColor: { type: 'string', default: '' },
 	saleCountdownBoxColor: { type: 'string', default: '' },
 
@@ -199,17 +602,155 @@ const elementAttributes = {
 	quickViewText: { type: 'string', default: '' },
 
 	/** Price */
-	...typographyAttributes( 'productPrice' ),
+	productPriceFontFamily: { type: 'string', default: '' },
+	productPriceFontSize: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	productPriceFontSizeUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	productPriceFontWeight: { type: 'string', default: '' },
+	productPriceFontStyle: { type: 'string', default: '' },
+	productPriceTextTransform: { type: 'string', default: '' },
+	productPriceTextDecoration: { type: 'string', default: '' },
+	productPriceLineHeight: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	productPriceLineHeightUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	productPriceLetterSpacing: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	productPriceLetterSpacingUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	productPriceWordSpacing: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	productPriceWordSpacingUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
 	productPriceColor: { type: 'string', default: '' },
 	productRegularPriceColor: { type: 'string', default: '' },
 
 	/** Add to cart button: WooCommerce's loop button. An empty text keeps WooCommerce's. */
 	addToCartText: { type: 'string', default: '' },
-	...typographyAttributes( 'productButton' ),
-	...colorAttributes( 'productButton' ),
-	...colorAttributes( 'productButtonBackground' ),
-	...spacingAttributes( 'productButton', 'Padding' ),
-	...borderAttributes( 'productButton' ),
+	productButtonFontFamily: { type: 'string', default: '' },
+	productButtonFontSize: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	productButtonFontSizeUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	productButtonFontWeight: { type: 'string', default: '' },
+	productButtonFontStyle: { type: 'string', default: '' },
+	productButtonTextTransform: { type: 'string', default: '' },
+	productButtonTextDecoration: { type: 'string', default: '' },
+	productButtonLineHeight: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	productButtonLineHeightUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	productButtonLetterSpacing: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	productButtonLetterSpacingUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	productButtonWordSpacing: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	productButtonWordSpacingUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	productButtonColorSwitcher: { type: 'string', default: 'normal' },
+	productButtonColor: { type: 'string', default: '' },
+	productButtonColorHover: { type: 'string', default: '' },
+	productButtonBackgroundColorSwitcher: { type: 'string', default: 'normal' },
+	productButtonBackgroundColor: { type: 'string', default: '' },
+	productButtonBackgroundColorHover: { type: 'string', default: '' },
+	productButtonPaddingUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	productButtonPaddingDesktop: {
+		type: 'object',
+		default: { top: '', right: '', bottom: '', left: '' },
+	},
+	productButtonPaddingDesktopCssStyle: { type: 'string', default: '' },
+	productButtonPaddingTablet: {
+		type: 'object',
+		default: { top: '', right: '', bottom: '', left: '' },
+	},
+	productButtonPaddingTabletCssStyle: { type: 'string', default: '' },
+	productButtonPaddingMobile: {
+		type: 'object',
+		default: { top: '', right: '', bottom: '', left: '' },
+	},
+	productButtonPaddingMobileCssStyle: { type: 'string', default: '' },
+	productButtonPaddingLink: { type: 'boolean', default: true },
+	productButtonBorder: { type: 'string', default: 'none' },
+	productButtonBorderColorSwitcher: { type: 'string', default: 'normal' },
+	productButtonBorderColor: { type: 'string', default: '' },
+	productButtonBorderHoverColor: { type: 'string', default: '' },
+	productButtonBorderUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	productButtonBorderDesktop: {
+		type: 'object',
+		default: { top: '', right: '', bottom: '', left: '' },
+	},
+	productButtonBorderDesktopCssStyle: { type: 'string', default: '' },
+	productButtonBorderTablet: {
+		type: 'object',
+		default: { top: '', right: '', bottom: '', left: '' },
+	},
+	productButtonBorderTabletCssStyle: { type: 'string', default: '' },
+	productButtonBorderMobile: {
+		type: 'object',
+		default: { top: '', right: '', bottom: '', left: '' },
+	},
+	productButtonBorderMobileCssStyle: { type: 'string', default: '' },
+	productButtonBorderLink: { type: 'boolean', default: true },
+	productButtonBorderRadiusUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	productButtonBorderRadiusDesktop: {
+		type: 'object',
+		default: { top: '', right: '', bottom: '', left: '' },
+	},
+	productButtonBorderRadiusDesktopCssStyle: { type: 'string', default: '' },
+	productButtonBorderRadiusTablet: {
+		type: 'object',
+		default: { top: '', right: '', bottom: '', left: '' },
+	},
+	productButtonBorderRadiusTabletCssStyle: { type: 'string', default: '' },
+	productButtonBorderRadiusMobile: {
+		type: 'object',
+		default: { top: '', right: '', bottom: '', left: '' },
+	},
+	productButtonBorderRadiusMobileCssStyle: { type: 'string', default: '' },
+	productButtonBorderRadiusLink: { type: 'boolean', default: true },
 
 	/** Rating: WooCommerce's stars, shown when the store has ratings on */
 	showReviewCount: { type: 'boolean', default: false },
@@ -218,14 +759,56 @@ const elementAttributes = {
 	   products without a rating keep their price. */
 	swapPriceWithRating: { type: 'boolean', default: false },
 	ratingStarColor: { type: 'string', default: '' },
-	ratingStarSize: responsive( '' ),
+	ratingStarSize: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
 
 	/** Stock: WooCommerce's stock text and a sold / left bar */
-	...typographyAttributes( 'productStock' ),
+	productStockFontFamily: { type: 'string', default: '' },
+	productStockFontSize: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	productStockFontSizeUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	productStockFontWeight: { type: 'string', default: '' },
+	productStockFontStyle: { type: 'string', default: '' },
+	productStockTextTransform: { type: 'string', default: '' },
+	productStockTextDecoration: { type: 'string', default: '' },
+	productStockLineHeight: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	productStockLineHeightUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	productStockLetterSpacing: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	productStockLetterSpacingUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	productStockWordSpacing: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	productStockWordSpacingUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
 	productStockColor: { type: 'string', default: '' },
 	stockBarColor: { type: 'string', default: '#b32d2e' },
 	stockBarTrackColor: { type: 'string', default: '#dcdcde' },
-	stockBarHeight: responsive( '' ),
+	stockBarHeight: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
 
 	/** Sale badge: "Sale!", the discount ("-25%") or both */
 	saleBadgeContent: { type: 'string', default: 'text' },
@@ -233,16 +816,107 @@ const elementAttributes = {
 	saleBadgeText: { type: 'string', default: '' },
 	saleBadgePosition: { type: 'string', default: '' },
 	saleBadgeShape: { type: 'string', default: '' },
-	...typographyAttributes( 'saleBadge' ),
+	saleBadgeFontFamily: { type: 'string', default: '' },
+	saleBadgeFontSize: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	saleBadgeFontSizeUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	saleBadgeFontWeight: { type: 'string', default: '' },
+	saleBadgeFontStyle: { type: 'string', default: '' },
+	saleBadgeTextTransform: { type: 'string', default: '' },
+	saleBadgeTextDecoration: { type: 'string', default: '' },
+	saleBadgeLineHeight: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	saleBadgeLineHeightUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	saleBadgeLetterSpacing: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	saleBadgeLetterSpacingUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	saleBadgeWordSpacing: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	saleBadgeWordSpacingUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
 	saleBadgeColor: { type: 'string', default: '#ffffff' },
 	saleBadgeBackgroundColor: { type: 'string', default: '#b32d2e' },
-	...spacingAttributes( 'saleBadge', 'BorderRadius' ),
+	saleBadgeBorderRadiusUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	saleBadgeBorderRadiusDesktop: {
+		type: 'object',
+		default: { top: '', right: '', bottom: '', left: '' },
+	},
+	saleBadgeBorderRadiusDesktopCssStyle: { type: 'string', default: '' },
+	saleBadgeBorderRadiusTablet: {
+		type: 'object',
+		default: { top: '', right: '', bottom: '', left: '' },
+	},
+	saleBadgeBorderRadiusTabletCssStyle: { type: 'string', default: '' },
+	saleBadgeBorderRadiusMobile: {
+		type: 'object',
+		default: { top: '', right: '', bottom: '', left: '' },
+	},
+	saleBadgeBorderRadiusMobileCssStyle: { type: 'string', default: '' },
+	saleBadgeBorderRadiusLink: { type: 'boolean', default: true },
 
 	/** Out-of-stock badge: shown instead of the sale badge on sold-out products */
 	outOfStockBadgeText: { type: 'string', default: '' },
 	outOfStockBadgePosition: { type: 'string', default: 'top-left' },
 	dimOutOfStockImage: { type: 'boolean', default: false },
-	...typographyAttributes( 'outOfStockBadge' ),
+	outOfStockBadgeFontFamily: { type: 'string', default: '' },
+	outOfStockBadgeFontSize: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	outOfStockBadgeFontSizeUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	outOfStockBadgeFontWeight: { type: 'string', default: '' },
+	outOfStockBadgeFontStyle: { type: 'string', default: '' },
+	outOfStockBadgeTextTransform: { type: 'string', default: '' },
+	outOfStockBadgeTextDecoration: { type: 'string', default: '' },
+	outOfStockBadgeLineHeight: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	outOfStockBadgeLineHeightUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	outOfStockBadgeLetterSpacing: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	outOfStockBadgeLetterSpacingUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
+	outOfStockBadgeWordSpacing: {
+		type: 'object',
+		default: { Desktop: '', Tablet: '', Mobile: '' },
+	},
+	outOfStockBadgeWordSpacingUnits: {
+		type: 'object',
+		default: { Desktop: 'px', Tablet: 'px', Mobile: 'px' },
+	},
 	outOfStockBadgeColor: { type: 'string', default: '#ffffff' },
 	outOfStockBadgeBackgroundColor: { type: 'string', default: '#1e1e1e' },
 
@@ -251,10 +925,58 @@ const elementAttributes = {
 	 * Featured, Best seller (top N by sales), Top rated (average rating at or
 	 * above a minimum) and a custom text on chosen categories or tags.
 	 */
-	...Object.assign( {}, ...BADGE_KEYS.map( badgeAttributes ) ),
-	newBadgeDays: responsive( 30 ),
-	bestSellerBadgeCount: responsive( 10 ),
-	topRatedBadgeMin: responsive( 4 ),
+	showNewBadge: {
+		type: 'object',
+		default: { Desktop: false, Tablet: false, Mobile: false },
+	},
+	newBadgeText: { type: 'string', default: '' },
+	newBadgePosition: { type: 'string', default: 'top-right' },
+	newBadgeColor: { type: 'string', default: '#ffffff' },
+	newBadgeBackgroundColor: { type: 'string', default: '#00703c' },
+	showFeaturedBadge: {
+		type: 'object',
+		default: { Desktop: false, Tablet: false, Mobile: false },
+	},
+	featuredBadgeText: { type: 'string', default: '' },
+	featuredBadgePosition: { type: 'string', default: 'top-right' },
+	featuredBadgeColor: { type: 'string', default: '#ffffff' },
+	featuredBadgeBackgroundColor: { type: 'string', default: '#5b2a86' },
+	showBestSellerBadge: {
+		type: 'object',
+		default: { Desktop: false, Tablet: false, Mobile: false },
+	},
+	bestSellerBadgeText: { type: 'string', default: '' },
+	bestSellerBadgePosition: { type: 'string', default: 'top-right' },
+	bestSellerBadgeColor: { type: 'string', default: '#ffffff' },
+	bestSellerBadgeBackgroundColor: { type: 'string', default: '#a04000' },
+	showTopRatedBadge: {
+		type: 'object',
+		default: { Desktop: false, Tablet: false, Mobile: false },
+	},
+	topRatedBadgeText: { type: 'string', default: '' },
+	topRatedBadgePosition: { type: 'string', default: 'top-right' },
+	topRatedBadgeColor: { type: 'string', default: '#ffffff' },
+	topRatedBadgeBackgroundColor: { type: 'string', default: '#005a9c' },
+	showCustomBadge: {
+		type: 'object',
+		default: { Desktop: false, Tablet: false, Mobile: false },
+	},
+	customBadgeText: { type: 'string', default: '' },
+	customBadgePosition: { type: 'string', default: 'top-right' },
+	customBadgeColor: { type: 'string', default: '#ffffff' },
+	customBadgeBackgroundColor: { type: 'string', default: '#1e1e1e' },
+	newBadgeDays: {
+		type: 'object',
+		default: { Desktop: 30, Tablet: 30, Mobile: 30 },
+	},
+	bestSellerBadgeCount: {
+		type: 'object',
+		default: { Desktop: 10, Tablet: 10, Mobile: 10 },
+	},
+	topRatedBadgeMin: {
+		type: 'object',
+		default: { Desktop: 4, Tablet: 4, Mobile: 4 },
+	},
 	customBadgeCategories: { type: 'array', default: [] },
 	customBadgeTags: { type: 'array', default: [] },
 };
