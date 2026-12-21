@@ -6,11 +6,6 @@
  */
 
 /* eslint-disable import/no-unresolved */
-import {
-	buildBackgroundStyles,
-	buildTypographyCss,
-} from '@Carousel/styling/styleHelpers';
-import BADGES, { badgePrefix } from '../attributes/badgeKeys';
 import { buildContentPositionStyles } from './buildContentPositionStyles';
 
 /** Card parts that can be hidden per device, with the display they show with (`block` unless given). */
@@ -51,10 +46,11 @@ const TOGGLED_PARTS = [
 		'showOutOfStockBadge',
 		'.gslider-product-carousel-image .gslider-product-carousel-out-of-stock',
 	],
-	...BADGES.map( ( { name, className } ) => [
-		`show${ name }`,
-		`.gslider-product-carousel-badge.is-${ className }`,
-	] ),
+	[ 'showNewBadge', '.gslider-product-carousel-badge.is-new' ],
+	[ 'showFeaturedBadge', '.gslider-product-carousel-badge.is-featured' ],
+	[ 'showBestSellerBadge', '.gslider-product-carousel-badge.is-best-seller' ],
+	[ 'showTopRatedBadge', '.gslider-product-carousel-badge.is-top-rated' ],
+	[ 'showCustomBadge', '.gslider-product-carousel-badge.is-custom' ],
 ];
 
 /** Aspect ratios of the image; `original` keeps each photo's own shape. */
@@ -132,6 +128,62 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 	const ratio = IMAGE_RATIOS[ attributes.productImageRatio ];
 	const fit = attributes.productImageFit === 'contain' ? 'contain' : 'cover';
 
+	/**
+	 * Get product card background normal styles
+	 *
+	 * @return {string} Declaration or an empty string.
+	 */
+	const getProductCardBackgroundNormalStyles = () => {
+		const bgType = attributes.productCardNormalBackgroundType;
+		const bgColor = attributes.productCardNormalClassicColor;
+		const bgGradient = attributes.productCardNormalGradientColor;
+		const customGradient =
+			attributes.productCardNormalCustomGradientInputValue;
+		const customGradientEnabled =
+			attributes.productCardNormalCustomGradientSwitcher;
+
+		if ( bgType === 'gradient' ) {
+			if ( customGradientEnabled && customGradient ) {
+				return `background: ${ customGradient };`;
+			} else if ( bgGradient ) {
+				return `background: ${ bgGradient };`;
+			} else if ( bgColor ) {
+				return `background: ${ bgColor };`;
+			}
+			return '';
+		}
+
+		return bgColor ? `background: ${ bgColor };` : '';
+	};
+
+	/**
+	 * Get product card background hover styles
+	 *
+	 * @return {string} Declaration or an empty string.
+	 */
+	const getProductCardBackgroundHoverStyles = () => {
+		const bgType = attributes.productCardHoverBackgroundType;
+		const bgColor = attributes.productCardHoverClassicColor;
+		const bgGradient = attributes.productCardHoverGradientColor;
+		const customGradient =
+			attributes.productCardHoverCustomGradientInputValue;
+		const customGradientEnabled =
+			attributes.productCardHoverCustomGradientSwitcher;
+
+		if ( bgType === 'gradient' ) {
+			if ( customGradientEnabled && customGradient ) {
+				return `background: ${ customGradient };`;
+			} else if ( bgGradient ) {
+				return `background: ${ bgGradient };`;
+			} else if ( bgColor ) {
+				return `background: ${ bgColor };`;
+			}
+			return '';
+		}
+
+		return bgColor ? `background: ${ bgColor };` : '';
+	};
+
 	return [
 		rule(
 			`${ wrapper } .gslider-product-carousel-image img`,
@@ -169,7 +221,7 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 		rule(
 			card,
 			[
-				buildBackgroundStyles( attributes, 'productCard', 'Normal' ),
+				getProductCardBackgroundNormalStyles(),
 				border && border !== 'none' ? `border-style: ${ border };` : '',
 				declare( 'border-color', attributes.productCardBorderColor ),
 				declare(
@@ -181,7 +233,7 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 		rule(
 			`${ card }:hover`,
 			[
-				buildBackgroundStyles( attributes, 'productCard', 'Hover' ),
+				getProductCardBackgroundHoverStyles(),
 				declare(
 					'border-color',
 					attributes.productCardBorderHoverColor
@@ -304,20 +356,55 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 				),
 			].join( ' ' )
 		),
-		...BADGES.map( ( { name, className } ) =>
-			rule(
-				`${ wrapper } .gslider-product-carousel-badge.is-${ className }`,
-				[
-					declare(
-						'color',
-						attributes[ `${ badgePrefix( name ) }Color` ]
-					),
-					declare(
-						'background-color',
-						attributes[ `${ badgePrefix( name ) }BackgroundColor` ]
-					),
-				].join( ' ' )
-			)
+		rule(
+			`${ wrapper } .gslider-product-carousel-badge.is-new`,
+			[
+				declare( 'color', attributes.newBadgeColor ),
+				declare(
+					'background-color',
+					attributes.newBadgeBackgroundColor
+				),
+			].join( ' ' )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-badge.is-featured`,
+			[
+				declare( 'color', attributes.featuredBadgeColor ),
+				declare(
+					'background-color',
+					attributes.featuredBadgeBackgroundColor
+				),
+			].join( ' ' )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-badge.is-best-seller`,
+			[
+				declare( 'color', attributes.bestSellerBadgeColor ),
+				declare(
+					'background-color',
+					attributes.bestSellerBadgeBackgroundColor
+				),
+			].join( ' ' )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-badge.is-top-rated`,
+			[
+				declare( 'color', attributes.topRatedBadgeColor ),
+				declare(
+					'background-color',
+					attributes.topRatedBadgeBackgroundColor
+				),
+			].join( ' ' )
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-badge.is-custom`,
+			[
+				declare( 'color', attributes.customBadgeColor ),
+				declare(
+					'background-color',
+					attributes.customBadgeBackgroundColor
+				),
+			].join( ' ' )
 		),
 		rule(
 			`${ wrapper } .gslider-product-carousel-out-of-stock`,
@@ -344,8 +431,623 @@ export const buildCardStyles = ( attributes, wrapper ) => {
  * @param {string} wrapper    Wrapper selector.
  * @return {string} CSS rules.
  */
-export const buildCardDeviceStyles = ( attributes, device, wrapper ) =>
-	[
+export const buildCardDeviceStyles = ( attributes, device, wrapper ) => {
+	/* Family, weight, style, transform and decoration are set once, on Desktop; sizes and spacing per device. */
+	const isDesktop = device === 'Desktop';
+
+	/** Start Spacing, Border & Radius */
+	const productCardPaddingCssStyle = {
+		Desktop: attributes.productCardPaddingDesktopCssStyle,
+		Tablet: attributes.productCardPaddingTabletCssStyle,
+		Mobile: attributes.productCardPaddingMobileCssStyle,
+	}[ device ];
+	const productCardBorderCssStyle = {
+		Desktop: attributes.productCardBorderDesktopCssStyle,
+		Tablet: attributes.productCardBorderTabletCssStyle,
+		Mobile: attributes.productCardBorderMobileCssStyle,
+	}[ device ];
+	const productCardBorderRadiusCssStyle = {
+		Desktop: attributes.productCardBorderRadiusDesktopCssStyle,
+		Tablet: attributes.productCardBorderRadiusTabletCssStyle,
+		Mobile: attributes.productCardBorderRadiusMobileCssStyle,
+	}[ device ];
+	const productImageBorderCssStyle = {
+		Desktop: attributes.productImageBorderDesktopCssStyle,
+		Tablet: attributes.productImageBorderTabletCssStyle,
+		Mobile: attributes.productImageBorderMobileCssStyle,
+	}[ device ];
+	const productImageBorderRadiusCssStyle = {
+		Desktop: attributes.productImageBorderRadiusDesktopCssStyle,
+		Tablet: attributes.productImageBorderRadiusTabletCssStyle,
+		Mobile: attributes.productImageBorderRadiusMobileCssStyle,
+	}[ device ];
+	const saleBadgeBorderRadiusCssStyle = {
+		Desktop: attributes.saleBadgeBorderRadiusDesktopCssStyle,
+		Tablet: attributes.saleBadgeBorderRadiusTabletCssStyle,
+		Mobile: attributes.saleBadgeBorderRadiusMobileCssStyle,
+	}[ device ];
+	const productButtonPaddingCssStyle = {
+		Desktop: attributes.productButtonPaddingDesktopCssStyle,
+		Tablet: attributes.productButtonPaddingTabletCssStyle,
+		Mobile: attributes.productButtonPaddingMobileCssStyle,
+	}[ device ];
+	const productButtonBorderCssStyle = {
+		Desktop: attributes.productButtonBorderDesktopCssStyle,
+		Tablet: attributes.productButtonBorderTabletCssStyle,
+		Mobile: attributes.productButtonBorderMobileCssStyle,
+	}[ device ];
+	const productButtonBorderRadiusCssStyle = {
+		Desktop: attributes.productButtonBorderRadiusDesktopCssStyle,
+		Tablet: attributes.productButtonBorderRadiusTabletCssStyle,
+		Mobile: attributes.productButtonBorderRadiusMobileCssStyle,
+	}[ device ];
+	/** End Spacing, Border & Radius */
+
+	/** Start Typography */
+	const productNameTypography = `
+		${
+			isDesktop && attributes.productNameFontFamily
+				? `font-family: ${ attributes.productNameFontFamily };`
+				: ''
+		}
+		${
+			attributes.productNameFontSize?.[ device ] &&
+			attributes.productNameFontSizeUnits?.[ device ]
+				? `font-size: ${ attributes.productNameFontSize[ device ] }${ attributes.productNameFontSizeUnits[ device ] };`
+				: ''
+		}
+		${
+			isDesktop && attributes.productNameFontWeight
+				? `font-weight: ${ attributes.productNameFontWeight };`
+				: ''
+		}
+		${
+			isDesktop && attributes.productNameFontStyle
+				? `font-style: ${ attributes.productNameFontStyle };`
+				: ''
+		}
+		${
+			isDesktop && attributes.productNameTextTransform
+				? `text-transform: ${ attributes.productNameTextTransform };`
+				: ''
+		}
+		${
+			isDesktop && attributes.productNameTextDecoration
+				? `text-decoration: ${ attributes.productNameTextDecoration };`
+				: ''
+		}
+		${
+			attributes.productNameLineHeight?.[ device ] &&
+			attributes.productNameLineHeightUnits?.[ device ]
+				? `line-height: ${ attributes.productNameLineHeight[ device ] }${ attributes.productNameLineHeightUnits[ device ] };`
+				: ''
+		}
+		${
+			attributes.productNameLetterSpacing?.[ device ] &&
+			attributes.productNameLetterSpacingUnits?.[ device ]
+				? `letter-spacing: ${ attributes.productNameLetterSpacing[ device ] }${ attributes.productNameLetterSpacingUnits[ device ] };`
+				: ''
+		}
+		${
+			attributes.productNameWordSpacing?.[ device ] &&
+			attributes.productNameWordSpacingUnits?.[ device ]
+				? `word-spacing: ${ attributes.productNameWordSpacing[ device ] }${ attributes.productNameWordSpacingUnits[ device ] };`
+				: ''
+		}
+	`;
+	const termLabelTypography = `
+		${
+			isDesktop && attributes.termLabelFontFamily
+				? `font-family: ${ attributes.termLabelFontFamily };`
+				: ''
+		}
+		${
+			attributes.termLabelFontSize?.[ device ] &&
+			attributes.termLabelFontSizeUnits?.[ device ]
+				? `font-size: ${ attributes.termLabelFontSize[ device ] }${ attributes.termLabelFontSizeUnits[ device ] };`
+				: ''
+		}
+		${
+			isDesktop && attributes.termLabelFontWeight
+				? `font-weight: ${ attributes.termLabelFontWeight };`
+				: ''
+		}
+		${
+			isDesktop && attributes.termLabelFontStyle
+				? `font-style: ${ attributes.termLabelFontStyle };`
+				: ''
+		}
+		${
+			isDesktop && attributes.termLabelTextTransform
+				? `text-transform: ${ attributes.termLabelTextTransform };`
+				: ''
+		}
+		${
+			isDesktop && attributes.termLabelTextDecoration
+				? `text-decoration: ${ attributes.termLabelTextDecoration };`
+				: ''
+		}
+		${
+			attributes.termLabelLineHeight?.[ device ] &&
+			attributes.termLabelLineHeightUnits?.[ device ]
+				? `line-height: ${ attributes.termLabelLineHeight[ device ] }${ attributes.termLabelLineHeightUnits[ device ] };`
+				: ''
+		}
+		${
+			attributes.termLabelLetterSpacing?.[ device ] &&
+			attributes.termLabelLetterSpacingUnits?.[ device ]
+				? `letter-spacing: ${ attributes.termLabelLetterSpacing[ device ] }${ attributes.termLabelLetterSpacingUnits[ device ] };`
+				: ''
+		}
+		${
+			attributes.termLabelWordSpacing?.[ device ] &&
+			attributes.termLabelWordSpacingUnits?.[ device ]
+				? `word-spacing: ${ attributes.termLabelWordSpacing[ device ] }${ attributes.termLabelWordSpacingUnits[ device ] };`
+				: ''
+		}
+	`;
+	const saleCountdownTypography = `
+		${
+			isDesktop && attributes.saleCountdownFontFamily
+				? `font-family: ${ attributes.saleCountdownFontFamily };`
+				: ''
+		}
+		${
+			attributes.saleCountdownFontSize?.[ device ] &&
+			attributes.saleCountdownFontSizeUnits?.[ device ]
+				? `font-size: ${ attributes.saleCountdownFontSize[ device ] }${ attributes.saleCountdownFontSizeUnits[ device ] };`
+				: ''
+		}
+		${
+			isDesktop && attributes.saleCountdownFontWeight
+				? `font-weight: ${ attributes.saleCountdownFontWeight };`
+				: ''
+		}
+		${
+			isDesktop && attributes.saleCountdownFontStyle
+				? `font-style: ${ attributes.saleCountdownFontStyle };`
+				: ''
+		}
+		${
+			isDesktop && attributes.saleCountdownTextTransform
+				? `text-transform: ${ attributes.saleCountdownTextTransform };`
+				: ''
+		}
+		${
+			isDesktop && attributes.saleCountdownTextDecoration
+				? `text-decoration: ${ attributes.saleCountdownTextDecoration };`
+				: ''
+		}
+		${
+			attributes.saleCountdownLineHeight?.[ device ] &&
+			attributes.saleCountdownLineHeightUnits?.[ device ]
+				? `line-height: ${ attributes.saleCountdownLineHeight[ device ] }${ attributes.saleCountdownLineHeightUnits[ device ] };`
+				: ''
+		}
+		${
+			attributes.saleCountdownLetterSpacing?.[ device ] &&
+			attributes.saleCountdownLetterSpacingUnits?.[ device ]
+				? `letter-spacing: ${ attributes.saleCountdownLetterSpacing[ device ] }${ attributes.saleCountdownLetterSpacingUnits[ device ] };`
+				: ''
+		}
+		${
+			attributes.saleCountdownWordSpacing?.[ device ] &&
+			attributes.saleCountdownWordSpacingUnits?.[ device ]
+				? `word-spacing: ${ attributes.saleCountdownWordSpacing[ device ] }${ attributes.saleCountdownWordSpacingUnits[ device ] };`
+				: ''
+		}
+	`;
+	const productMetaTypography = `
+		${
+			isDesktop && attributes.productMetaFontFamily
+				? `font-family: ${ attributes.productMetaFontFamily };`
+				: ''
+		}
+		${
+			attributes.productMetaFontSize?.[ device ] &&
+			attributes.productMetaFontSizeUnits?.[ device ]
+				? `font-size: ${ attributes.productMetaFontSize[ device ] }${ attributes.productMetaFontSizeUnits[ device ] };`
+				: ''
+		}
+		${
+			isDesktop && attributes.productMetaFontWeight
+				? `font-weight: ${ attributes.productMetaFontWeight };`
+				: ''
+		}
+		${
+			isDesktop && attributes.productMetaFontStyle
+				? `font-style: ${ attributes.productMetaFontStyle };`
+				: ''
+		}
+		${
+			isDesktop && attributes.productMetaTextTransform
+				? `text-transform: ${ attributes.productMetaTextTransform };`
+				: ''
+		}
+		${
+			isDesktop && attributes.productMetaTextDecoration
+				? `text-decoration: ${ attributes.productMetaTextDecoration };`
+				: ''
+		}
+		${
+			attributes.productMetaLineHeight?.[ device ] &&
+			attributes.productMetaLineHeightUnits?.[ device ]
+				? `line-height: ${ attributes.productMetaLineHeight[ device ] }${ attributes.productMetaLineHeightUnits[ device ] };`
+				: ''
+		}
+		${
+			attributes.productMetaLetterSpacing?.[ device ] &&
+			attributes.productMetaLetterSpacingUnits?.[ device ]
+				? `letter-spacing: ${ attributes.productMetaLetterSpacing[ device ] }${ attributes.productMetaLetterSpacingUnits[ device ] };`
+				: ''
+		}
+		${
+			attributes.productMetaWordSpacing?.[ device ] &&
+			attributes.productMetaWordSpacingUnits?.[ device ]
+				? `word-spacing: ${ attributes.productMetaWordSpacing[ device ] }${ attributes.productMetaWordSpacingUnits[ device ] };`
+				: ''
+		}
+	`;
+	const productDescriptionTypography = `
+		${
+			isDesktop && attributes.productDescriptionFontFamily
+				? `font-family: ${ attributes.productDescriptionFontFamily };`
+				: ''
+		}
+		${
+			attributes.productDescriptionFontSize?.[ device ] &&
+			attributes.productDescriptionFontSizeUnits?.[ device ]
+				? `font-size: ${ attributes.productDescriptionFontSize[ device ] }${ attributes.productDescriptionFontSizeUnits[ device ] };`
+				: ''
+		}
+		${
+			isDesktop && attributes.productDescriptionFontWeight
+				? `font-weight: ${ attributes.productDescriptionFontWeight };`
+				: ''
+		}
+		${
+			isDesktop && attributes.productDescriptionFontStyle
+				? `font-style: ${ attributes.productDescriptionFontStyle };`
+				: ''
+		}
+		${
+			isDesktop && attributes.productDescriptionTextTransform
+				? `text-transform: ${ attributes.productDescriptionTextTransform };`
+				: ''
+		}
+		${
+			isDesktop && attributes.productDescriptionTextDecoration
+				? `text-decoration: ${ attributes.productDescriptionTextDecoration };`
+				: ''
+		}
+		${
+			attributes.productDescriptionLineHeight?.[ device ] &&
+			attributes.productDescriptionLineHeightUnits?.[ device ]
+				? `line-height: ${ attributes.productDescriptionLineHeight[ device ] }${ attributes.productDescriptionLineHeightUnits[ device ] };`
+				: ''
+		}
+		${
+			attributes.productDescriptionLetterSpacing?.[ device ] &&
+			attributes.productDescriptionLetterSpacingUnits?.[ device ]
+				? `letter-spacing: ${ attributes.productDescriptionLetterSpacing[ device ] }${ attributes.productDescriptionLetterSpacingUnits[ device ] };`
+				: ''
+		}
+		${
+			attributes.productDescriptionWordSpacing?.[ device ] &&
+			attributes.productDescriptionWordSpacingUnits?.[ device ]
+				? `word-spacing: ${ attributes.productDescriptionWordSpacing[ device ] }${ attributes.productDescriptionWordSpacingUnits[ device ] };`
+				: ''
+		}
+	`;
+	const readMoreTypography = `
+		${
+			isDesktop && attributes.readMoreFontFamily
+				? `font-family: ${ attributes.readMoreFontFamily };`
+				: ''
+		}
+		${
+			attributes.readMoreFontSize?.[ device ] &&
+			attributes.readMoreFontSizeUnits?.[ device ]
+				? `font-size: ${ attributes.readMoreFontSize[ device ] }${ attributes.readMoreFontSizeUnits[ device ] };`
+				: ''
+		}
+		${
+			isDesktop && attributes.readMoreFontWeight
+				? `font-weight: ${ attributes.readMoreFontWeight };`
+				: ''
+		}
+		${
+			isDesktop && attributes.readMoreFontStyle
+				? `font-style: ${ attributes.readMoreFontStyle };`
+				: ''
+		}
+		${
+			isDesktop && attributes.readMoreTextTransform
+				? `text-transform: ${ attributes.readMoreTextTransform };`
+				: ''
+		}
+		${
+			isDesktop && attributes.readMoreTextDecoration
+				? `text-decoration: ${ attributes.readMoreTextDecoration };`
+				: ''
+		}
+		${
+			attributes.readMoreLineHeight?.[ device ] &&
+			attributes.readMoreLineHeightUnits?.[ device ]
+				? `line-height: ${ attributes.readMoreLineHeight[ device ] }${ attributes.readMoreLineHeightUnits[ device ] };`
+				: ''
+		}
+		${
+			attributes.readMoreLetterSpacing?.[ device ] &&
+			attributes.readMoreLetterSpacingUnits?.[ device ]
+				? `letter-spacing: ${ attributes.readMoreLetterSpacing[ device ] }${ attributes.readMoreLetterSpacingUnits[ device ] };`
+				: ''
+		}
+		${
+			attributes.readMoreWordSpacing?.[ device ] &&
+			attributes.readMoreWordSpacingUnits?.[ device ]
+				? `word-spacing: ${ attributes.readMoreWordSpacing[ device ] }${ attributes.readMoreWordSpacingUnits[ device ] };`
+				: ''
+		}
+	`;
+	const productPriceTypography = `
+		${
+			isDesktop && attributes.productPriceFontFamily
+				? `font-family: ${ attributes.productPriceFontFamily };`
+				: ''
+		}
+		${
+			attributes.productPriceFontSize?.[ device ] &&
+			attributes.productPriceFontSizeUnits?.[ device ]
+				? `font-size: ${ attributes.productPriceFontSize[ device ] }${ attributes.productPriceFontSizeUnits[ device ] };`
+				: ''
+		}
+		${
+			isDesktop && attributes.productPriceFontWeight
+				? `font-weight: ${ attributes.productPriceFontWeight };`
+				: ''
+		}
+		${
+			isDesktop && attributes.productPriceFontStyle
+				? `font-style: ${ attributes.productPriceFontStyle };`
+				: ''
+		}
+		${
+			isDesktop && attributes.productPriceTextTransform
+				? `text-transform: ${ attributes.productPriceTextTransform };`
+				: ''
+		}
+		${
+			isDesktop && attributes.productPriceTextDecoration
+				? `text-decoration: ${ attributes.productPriceTextDecoration };`
+				: ''
+		}
+		${
+			attributes.productPriceLineHeight?.[ device ] &&
+			attributes.productPriceLineHeightUnits?.[ device ]
+				? `line-height: ${ attributes.productPriceLineHeight[ device ] }${ attributes.productPriceLineHeightUnits[ device ] };`
+				: ''
+		}
+		${
+			attributes.productPriceLetterSpacing?.[ device ] &&
+			attributes.productPriceLetterSpacingUnits?.[ device ]
+				? `letter-spacing: ${ attributes.productPriceLetterSpacing[ device ] }${ attributes.productPriceLetterSpacingUnits[ device ] };`
+				: ''
+		}
+		${
+			attributes.productPriceWordSpacing?.[ device ] &&
+			attributes.productPriceWordSpacingUnits?.[ device ]
+				? `word-spacing: ${ attributes.productPriceWordSpacing[ device ] }${ attributes.productPriceWordSpacingUnits[ device ] };`
+				: ''
+		}
+	`;
+	const saleBadgeTypography = `
+		${
+			isDesktop && attributes.saleBadgeFontFamily
+				? `font-family: ${ attributes.saleBadgeFontFamily };`
+				: ''
+		}
+		${
+			attributes.saleBadgeFontSize?.[ device ] &&
+			attributes.saleBadgeFontSizeUnits?.[ device ]
+				? `font-size: ${ attributes.saleBadgeFontSize[ device ] }${ attributes.saleBadgeFontSizeUnits[ device ] };`
+				: ''
+		}
+		${
+			isDesktop && attributes.saleBadgeFontWeight
+				? `font-weight: ${ attributes.saleBadgeFontWeight };`
+				: ''
+		}
+		${
+			isDesktop && attributes.saleBadgeFontStyle
+				? `font-style: ${ attributes.saleBadgeFontStyle };`
+				: ''
+		}
+		${
+			isDesktop && attributes.saleBadgeTextTransform
+				? `text-transform: ${ attributes.saleBadgeTextTransform };`
+				: ''
+		}
+		${
+			isDesktop && attributes.saleBadgeTextDecoration
+				? `text-decoration: ${ attributes.saleBadgeTextDecoration };`
+				: ''
+		}
+		${
+			attributes.saleBadgeLineHeight?.[ device ] &&
+			attributes.saleBadgeLineHeightUnits?.[ device ]
+				? `line-height: ${ attributes.saleBadgeLineHeight[ device ] }${ attributes.saleBadgeLineHeightUnits[ device ] };`
+				: ''
+		}
+		${
+			attributes.saleBadgeLetterSpacing?.[ device ] &&
+			attributes.saleBadgeLetterSpacingUnits?.[ device ]
+				? `letter-spacing: ${ attributes.saleBadgeLetterSpacing[ device ] }${ attributes.saleBadgeLetterSpacingUnits[ device ] };`
+				: ''
+		}
+		${
+			attributes.saleBadgeWordSpacing?.[ device ] &&
+			attributes.saleBadgeWordSpacingUnits?.[ device ]
+				? `word-spacing: ${ attributes.saleBadgeWordSpacing[ device ] }${ attributes.saleBadgeWordSpacingUnits[ device ] };`
+				: ''
+		}
+	`;
+	const outOfStockBadgeTypography = `
+		${
+			isDesktop && attributes.outOfStockBadgeFontFamily
+				? `font-family: ${ attributes.outOfStockBadgeFontFamily };`
+				: ''
+		}
+		${
+			attributes.outOfStockBadgeFontSize?.[ device ] &&
+			attributes.outOfStockBadgeFontSizeUnits?.[ device ]
+				? `font-size: ${ attributes.outOfStockBadgeFontSize[ device ] }${ attributes.outOfStockBadgeFontSizeUnits[ device ] };`
+				: ''
+		}
+		${
+			isDesktop && attributes.outOfStockBadgeFontWeight
+				? `font-weight: ${ attributes.outOfStockBadgeFontWeight };`
+				: ''
+		}
+		${
+			isDesktop && attributes.outOfStockBadgeFontStyle
+				? `font-style: ${ attributes.outOfStockBadgeFontStyle };`
+				: ''
+		}
+		${
+			isDesktop && attributes.outOfStockBadgeTextTransform
+				? `text-transform: ${ attributes.outOfStockBadgeTextTransform };`
+				: ''
+		}
+		${
+			isDesktop && attributes.outOfStockBadgeTextDecoration
+				? `text-decoration: ${ attributes.outOfStockBadgeTextDecoration };`
+				: ''
+		}
+		${
+			attributes.outOfStockBadgeLineHeight?.[ device ] &&
+			attributes.outOfStockBadgeLineHeightUnits?.[ device ]
+				? `line-height: ${ attributes.outOfStockBadgeLineHeight[ device ] }${ attributes.outOfStockBadgeLineHeightUnits[ device ] };`
+				: ''
+		}
+		${
+			attributes.outOfStockBadgeLetterSpacing?.[ device ] &&
+			attributes.outOfStockBadgeLetterSpacingUnits?.[ device ]
+				? `letter-spacing: ${ attributes.outOfStockBadgeLetterSpacing[ device ] }${ attributes.outOfStockBadgeLetterSpacingUnits[ device ] };`
+				: ''
+		}
+		${
+			attributes.outOfStockBadgeWordSpacing?.[ device ] &&
+			attributes.outOfStockBadgeWordSpacingUnits?.[ device ]
+				? `word-spacing: ${ attributes.outOfStockBadgeWordSpacing[ device ] }${ attributes.outOfStockBadgeWordSpacingUnits[ device ] };`
+				: ''
+		}
+	`;
+	const productStockTypography = `
+		${
+			isDesktop && attributes.productStockFontFamily
+				? `font-family: ${ attributes.productStockFontFamily };`
+				: ''
+		}
+		${
+			attributes.productStockFontSize?.[ device ] &&
+			attributes.productStockFontSizeUnits?.[ device ]
+				? `font-size: ${ attributes.productStockFontSize[ device ] }${ attributes.productStockFontSizeUnits[ device ] };`
+				: ''
+		}
+		${
+			isDesktop && attributes.productStockFontWeight
+				? `font-weight: ${ attributes.productStockFontWeight };`
+				: ''
+		}
+		${
+			isDesktop && attributes.productStockFontStyle
+				? `font-style: ${ attributes.productStockFontStyle };`
+				: ''
+		}
+		${
+			isDesktop && attributes.productStockTextTransform
+				? `text-transform: ${ attributes.productStockTextTransform };`
+				: ''
+		}
+		${
+			isDesktop && attributes.productStockTextDecoration
+				? `text-decoration: ${ attributes.productStockTextDecoration };`
+				: ''
+		}
+		${
+			attributes.productStockLineHeight?.[ device ] &&
+			attributes.productStockLineHeightUnits?.[ device ]
+				? `line-height: ${ attributes.productStockLineHeight[ device ] }${ attributes.productStockLineHeightUnits[ device ] };`
+				: ''
+		}
+		${
+			attributes.productStockLetterSpacing?.[ device ] &&
+			attributes.productStockLetterSpacingUnits?.[ device ]
+				? `letter-spacing: ${ attributes.productStockLetterSpacing[ device ] }${ attributes.productStockLetterSpacingUnits[ device ] };`
+				: ''
+		}
+		${
+			attributes.productStockWordSpacing?.[ device ] &&
+			attributes.productStockWordSpacingUnits?.[ device ]
+				? `word-spacing: ${ attributes.productStockWordSpacing[ device ] }${ attributes.productStockWordSpacingUnits[ device ] };`
+				: ''
+		}
+	`;
+	const productButtonTypography = `
+		${
+			isDesktop && attributes.productButtonFontFamily
+				? `font-family: ${ attributes.productButtonFontFamily };`
+				: ''
+		}
+		${
+			attributes.productButtonFontSize?.[ device ] &&
+			attributes.productButtonFontSizeUnits?.[ device ]
+				? `font-size: ${ attributes.productButtonFontSize[ device ] }${ attributes.productButtonFontSizeUnits[ device ] };`
+				: ''
+		}
+		${
+			isDesktop && attributes.productButtonFontWeight
+				? `font-weight: ${ attributes.productButtonFontWeight };`
+				: ''
+		}
+		${
+			isDesktop && attributes.productButtonFontStyle
+				? `font-style: ${ attributes.productButtonFontStyle };`
+				: ''
+		}
+		${
+			isDesktop && attributes.productButtonTextTransform
+				? `text-transform: ${ attributes.productButtonTextTransform };`
+				: ''
+		}
+		${
+			isDesktop && attributes.productButtonTextDecoration
+				? `text-decoration: ${ attributes.productButtonTextDecoration };`
+				: ''
+		}
+		${
+			attributes.productButtonLineHeight?.[ device ] &&
+			attributes.productButtonLineHeightUnits?.[ device ]
+				? `line-height: ${ attributes.productButtonLineHeight[ device ] }${ attributes.productButtonLineHeightUnits[ device ] };`
+				: ''
+		}
+		${
+			attributes.productButtonLetterSpacing?.[ device ] &&
+			attributes.productButtonLetterSpacingUnits?.[ device ]
+				? `letter-spacing: ${ attributes.productButtonLetterSpacing[ device ] }${ attributes.productButtonLetterSpacingUnits[ device ] };`
+				: ''
+		}
+		${
+			attributes.productButtonWordSpacing?.[ device ] &&
+			attributes.productButtonWordSpacingUnits?.[ device ]
+				? `word-spacing: ${ attributes.productButtonWordSpacing[ device ] }${ attributes.productButtonWordSpacingUnits[ device ] };`
+				: ''
+		}
+	`;
+	/** End Typography */
+
+	return [
 		buildContentPositionStyles( attributes, device, wrapper ),
 		...TOGGLED_PARTS.filter( ( [ key ] ) =>
 			[ 'Desktop', 'Tablet', 'Mobile' ].some(
@@ -366,33 +1068,17 @@ export const buildCardDeviceStyles = ( attributes, device, wrapper ) =>
 					'text-align',
 					attributes.productTextAlign?.[ device ]
 				),
-				declare(
-					'padding',
-					attributes[ `productCardPadding${ device }CssStyle` ]
-				),
-				declare(
-					'border-width',
-					attributes[ `productCardBorder${ device }CssStyle` ]
-				),
-				declare(
-					'border-radius',
-					attributes[ `productCardBorderRadius${ device }CssStyle` ]
-				),
+				declare( 'padding', productCardPaddingCssStyle ),
+				declare( 'border-width', productCardBorderCssStyle ),
+				declare( 'border-radius', productCardBorderRadiusCssStyle ),
 			].join( ' ' )
 		),
 		rule(
 			`${ wrapper } .gslider-product-carousel-image`,
 			[
-				declare(
-					'border-width',
-					attributes[ `productImageBorder${ device }CssStyle` ]
-				),
-				attributes[ `productImageBorderRadius${ device }CssStyle` ]
-					? `border-radius: ${
-							attributes[
-								`productImageBorderRadius${ device }CssStyle`
-							]
-					  }; overflow: hidden;`
+				declare( 'border-width', productImageBorderCssStyle ),
+				productImageBorderRadiusCssStyle
+					? `border-radius: ${ productImageBorderRadiusCssStyle }; overflow: hidden;`
 					: '',
 			].join( ' ' )
 		),
@@ -410,19 +1096,19 @@ export const buildCardDeviceStyles = ( attributes, device, wrapper ) =>
 		),
 		rule(
 			`${ wrapper } .gslider-product-carousel-name`,
-			buildTypographyCss( attributes, 'productName', device )
+			productNameTypography
 		),
 		rule(
 			`${ wrapper } .gslider-product-carousel-terms`,
-			buildTypographyCss( attributes, 'termLabel', device )
+			termLabelTypography
 		),
 		rule(
 			`${ wrapper } .gslider-product-carousel-countdown`,
-			buildTypographyCss( attributes, 'saleCountdown', device )
+			saleCountdownTypography
 		),
 		rule(
 			`${ wrapper } .gslider-product-carousel-meta`,
-			buildTypographyCss( attributes, 'productMeta', device )
+			productMetaTypography
 		),
 		rule(
 			`${ wrapper } .gslider-product-carousel-name.is-clamped`,
@@ -434,7 +1120,7 @@ export const buildCardDeviceStyles = ( attributes, device, wrapper ) =>
 		rule(
 			`${ wrapper } .gslider-product-carousel-description-text`,
 			[
-				buildTypographyCss( attributes, 'productDescription', device ),
+				productDescriptionTypography,
 				lineClamp(
 					attributes.productDescriptionLimitType,
 					attributes.productDescriptionLimit?.[ device ]
@@ -443,25 +1129,22 @@ export const buildCardDeviceStyles = ( attributes, device, wrapper ) =>
 		),
 		rule(
 			`${ wrapper } .gslider-product-carousel-read-more`,
-			buildTypographyCss( attributes, 'readMore', device )
+			readMoreTypography
 		),
 		rule(
 			`${ wrapper } .gslider-product-carousel-price .price`,
-			buildTypographyCss( attributes, 'productPrice', device )
+			productPriceTypography
 		),
 		rule(
 			`${ wrapper } .gslider-product-carousel-image .onsale`,
 			[
-				declare(
-					'border-radius',
-					attributes[ `saleBadgeBorderRadius${ device }CssStyle` ]
-				),
-				buildTypographyCss( attributes, 'saleBadge', device ),
+				declare( 'border-radius', saleBadgeBorderRadiusCssStyle ),
+				saleBadgeTypography,
 			].join( ' ' )
 		),
 		rule(
 			`${ wrapper } .gslider-product-carousel-out-of-stock`,
-			buildTypographyCss( attributes, 'outOfStockBadge', device )
+			outOfStockBadgeTypography
 		),
 		rule(
 			`${ wrapper } .gslider-product-carousel-rating .star-rating`,
@@ -471,7 +1154,7 @@ export const buildCardDeviceStyles = ( attributes, device, wrapper ) =>
 		),
 		rule(
 			`${ wrapper } .gslider-product-carousel-stock .stock`,
-			buildTypographyCss( attributes, 'productStock', device )
+			productStockTypography
 		),
 		rule(
 			`${ wrapper } .gslider-product-carousel-stock-bar`,
@@ -482,21 +1165,13 @@ export const buildCardDeviceStyles = ( attributes, device, wrapper ) =>
 		rule(
 			`${ wrapper } .gslider-product-carousel-actions .button`,
 			[
-				buildTypographyCss( attributes, 'productButton', device ),
-				declare(
-					'padding',
-					attributes[ `productButtonPadding${ device }CssStyle` ]
-				),
-				declare(
-					'border-width',
-					attributes[ `productButtonBorder${ device }CssStyle` ]
-				),
-				declare(
-					'border-radius',
-					attributes[ `productButtonBorderRadius${ device }CssStyle` ]
-				),
+				productButtonTypography,
+				declare( 'padding', productButtonPaddingCssStyle ),
+				declare( 'border-width', productButtonBorderCssStyle ),
+				declare( 'border-radius', productButtonBorderRadiusCssStyle ),
 			].join( ' ' )
 		),
 	]
 		.filter( Boolean )
 		.join( ' ' );
+};
