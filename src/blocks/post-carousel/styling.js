@@ -33,7 +33,8 @@ import {
 	buildElementVisibilityStyles,
 	buildPostDateStyles,
 	buildReadMoreStyles,
-	buildTaxonomyStyles,
+	buildCategoryStyles,
+	buildTagStyles,
 } from './styling/buildMetaReadmoreStyles';
 
 /**
@@ -61,18 +62,8 @@ const buildResponsiveBreakpoint = ( attributes, device, maxWidth ) => `
         ${ buildBadgeOverlayResponsive( attributes, device ) }
         ${ buildImageWrapperResponsive( attributes, device ) }
         ${ buildElementVisibilityStyles( attributes, device ) }
-        ${ buildTaxonomyStyles(
-			attributes,
-			'postCategory',
-			'gslider-post-carousel-categories',
-			device
-		) }
-        ${ buildTaxonomyStyles(
-			attributes,
-			'postTag',
-			'gslider-post-carousel-tags',
-			device
-		) }
+        ${ buildCategoryStyles( attributes, device ) }
+        ${ buildTagStyles( attributes, device ) }
         ${ buildImageTagResponsive( attributes, device ) }
         ${ buildAuthorImageStyles( attributes, device ) }
         ${ buildAuthorNameStyles( attributes, device ) }
@@ -103,18 +94,8 @@ const generatePostCarouselStyle = ( attributes ) => {
         ${ buildExcerptStyles( attributes, 'Desktop' ) }
         ${ buildImageWrapperDesktop( attributes ) }
         ${ buildElementVisibilityStyles( attributes, 'Desktop' ) }
-        ${ buildTaxonomyStyles(
-			attributes,
-			'postCategory',
-			'gslider-post-carousel-categories',
-			'Desktop'
-		) }
-        ${ buildTaxonomyStyles(
-			attributes,
-			'postTag',
-			'gslider-post-carousel-tags',
-			'Desktop'
-		) }
+        ${ buildCategoryStyles( attributes, 'Desktop' ) }
+        ${ buildTagStyles( attributes, 'Desktop' ) }
         ${ buildImageTagDesktop( attributes ) }
         ${ buildAuthorImageStyles( attributes, 'Desktop' ) }
         ${ buildAuthorNameStyles( attributes, 'Desktop' ) }

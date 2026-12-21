@@ -2,9 +2,114 @@
  * Global wrapper and content-wrapper CSS builders for the Post Carousel block.
  */
 
-import { buildBackgroundStyles } from '@Carousel/styling/styleHelpers';
 import verticalHeightProperty from '@Carousel/styling/verticalHeight';
 import slideLayout from '../slideLayout';
+
+/**
+ * Get global background normal styles
+ *
+ * @param {Object} attributes Block attributes.
+ * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
+ * @return {string} Declarations.
+ */
+const getGlobalBackgroundNormalStyles = ( attributes, device ) => {
+	const bgType = attributes.globalNormalBackgroundType;
+	const bgColor = attributes.globalNormalClassicColor;
+	const bgGradient = attributes.globalNormalGradientColor;
+	const customGradient = attributes.globalNormalCustomGradientInputValue;
+	const customGradientEnabled = attributes.globalNormalCustomGradientSwitcher;
+
+	const bgImageUrl = attributes.globalNormalBackgroundImageUrl?.[ device ];
+	const bgImagePosition =
+		attributes.globalNormalBackgroundImagePosition?.[ device ];
+	const bgAttachment =
+		attributes.globalNormalBackgroundImageAttachment?.[ device ];
+	const bgRepeat = attributes.globalNormalBackgroundImageRepeat?.[ device ];
+	const bgSize = attributes.globalNormalBackgroundImageSize?.[ device ];
+
+	if ( bgType === 'gradient' ) {
+		if ( customGradientEnabled && customGradient ) {
+			return `background: ${ customGradient };`;
+		} else if ( bgGradient ) {
+			return `background: ${ bgGradient };`;
+		} else if ( bgColor ) {
+			return `background: ${ bgColor };`;
+		}
+		return '';
+	}
+
+	let styles = bgColor ? { background: bgColor } : {};
+
+	if ( bgImageUrl ) {
+		styles = {
+			...styles,
+			'background-image': `url(${ bgImageUrl })`,
+			'background-position': bgImagePosition
+				? `${ bgImagePosition.x * 100 }% ${ bgImagePosition.y * 100 }%`
+				: '50% 50%',
+			'background-attachment': bgAttachment || undefined,
+			'background-repeat': bgRepeat || undefined,
+			'background-size': bgSize || undefined,
+		};
+	}
+
+	return Object.entries( styles )
+		.map( ( [ key, value ] ) => `${ key }: ${ value };` )
+		.join( ' ' );
+};
+
+/**
+ * Get global background hover styles
+ *
+ * @param {Object} attributes Block attributes.
+ * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
+ * @return {string} Declarations.
+ */
+const getGlobalBackgroundHoverStyles = ( attributes, device ) => {
+	const bgType = attributes.globalHoverBackgroundType;
+	const bgColor = attributes.globalHoverClassicColor;
+	const bgGradient = attributes.globalHoverGradientColor;
+	const customGradient = attributes.globalHoverCustomGradientInputValue;
+	const customGradientEnabled = attributes.globalHoverCustomGradientSwitcher;
+
+	const bgImageUrl = attributes.globalHoverBackgroundImageUrl?.[ device ];
+	const bgImagePosition =
+		attributes.globalHoverBackgroundImagePosition?.[ device ];
+	const bgAttachment =
+		attributes.globalHoverBackgroundImageAttachment?.[ device ];
+	const bgRepeat = attributes.globalHoverBackgroundImageRepeat?.[ device ];
+	const bgSize = attributes.globalHoverBackgroundImageSize?.[ device ];
+
+	if ( bgType === 'gradient' ) {
+		if ( customGradientEnabled && customGradient ) {
+			return `background: ${ customGradient };`;
+		} else if ( bgGradient ) {
+			return `background: ${ bgGradient };`;
+		} else if ( bgColor ) {
+			return `background: ${ bgColor };`;
+		}
+		return '';
+	}
+
+	let styles = bgColor ? { background: bgColor } : {};
+
+	if ( bgImageUrl ) {
+		styles = {
+			...styles,
+			'background-image': `url(${ bgImageUrl })`,
+			'background-position': bgImagePosition
+				? `${ bgImagePosition.x * 100 }% ${ bgImagePosition.y * 100 }%`
+				: '50% 50%',
+			'background-attachment': bgAttachment || undefined,
+			'background-repeat': bgRepeat || undefined,
+			'background-size': bgSize || undefined,
+		};
+	}
+
+	return Object.entries( styles )
+		.map( ( [ key, value ] ) => `${ key }: ${ value };` )
+		.join( ' ' );
+};
 
 /**
  * Build desktop wrapper, wrapper:hover, and .swiper-slide CSS rules.
@@ -27,14 +132,8 @@ export const buildGlobalDesktop = ( attributes ) => {
 		globalZIndex,
 	} = attributes;
 
-	const bgNormal = buildBackgroundStyles( attributes, 'global', 'Normal', {
-		device: 'Desktop',
-		withImage: true,
-	} );
-	const bgHover = buildBackgroundStyles( attributes, 'global', 'Hover', {
-		device: 'Desktop',
-		withImage: true,
-	} );
+	const bgNormal = getGlobalBackgroundNormalStyles( attributes, 'Desktop' );
+	const bgHover = getGlobalBackgroundHoverStyles( attributes, 'Desktop' );
 
 	const isEqualHeight = attributes.equalHeight ?? true;
 
@@ -126,19 +225,29 @@ export const buildGlobalDesktop = ( attributes ) => {
  */
 export const buildGlobalResponsive = ( attributes, device ) => {
 	const { blockId, globalZIndex } = attributes;
-	const margin = attributes[ `globalMargin${ device }CssStyle` ];
-	const padding = attributes[ `globalPadding${ device }CssStyle` ];
-	const borderWidth = attributes[ `globalBorder${ device }CssStyle` ];
-	const borderRadius = attributes[ `globalBorderRadius${ device }CssStyle` ];
+	const margin = {
+		Desktop: attributes.globalMarginDesktopCssStyle,
+		Tablet: attributes.globalMarginTabletCssStyle,
+		Mobile: attributes.globalMarginMobileCssStyle,
+	}[ device ];
+	const padding = {
+		Desktop: attributes.globalPaddingDesktopCssStyle,
+		Tablet: attributes.globalPaddingTabletCssStyle,
+		Mobile: attributes.globalPaddingMobileCssStyle,
+	}[ device ];
+	const borderWidth = {
+		Desktop: attributes.globalBorderDesktopCssStyle,
+		Tablet: attributes.globalBorderTabletCssStyle,
+		Mobile: attributes.globalBorderMobileCssStyle,
+	}[ device ];
+	const borderRadius = {
+		Desktop: attributes.globalBorderRadiusDesktopCssStyle,
+		Tablet: attributes.globalBorderRadiusTabletCssStyle,
+		Mobile: attributes.globalBorderRadiusMobileCssStyle,
+	}[ device ];
 
-	const bgNormal = buildBackgroundStyles( attributes, 'global', 'Normal', {
-		device,
-		withImage: true,
-	} );
-	const bgHover = buildBackgroundStyles( attributes, 'global', 'Hover', {
-		device,
-		withImage: true,
-	} );
+	const bgNormal = getGlobalBackgroundNormalStyles( attributes, device );
+	const bgHover = getGlobalBackgroundHoverStyles( attributes, device );
 
 	return `
         .${ blockId }.gslider-post-carousel-wrapper {
