@@ -58,12 +58,28 @@ const initCarousels = ( wrapperSelector, { imageSelector } = {} ) => {
 					applyPaginationStyle( settings );
 					applyAdaptiveHeight( settings, prefersReducedMotion() );
 
-					// Swiper 14 injects its own arrow icon. Our stylesheet
-					// draws the default arrow, sized by the saved CSS.
 					if (
 						settings.navigation &&
 						typeof settings.navigation === 'object'
 					) {
+						// Resolve the arrows inside this wrapper. Content
+						// saved with an empty blockId holds an unscoped
+						// selector, which would also bind the arrows of
+						// other carousels on the page.
+						const nextEl = sliderContainer.querySelector(
+							'.swiper-button-next'
+						);
+						const prevEl = sliderContainer.querySelector(
+							'.swiper-button-prev'
+						);
+						if ( nextEl ) {
+							settings.navigation.nextEl = nextEl;
+						}
+						if ( prevEl ) {
+							settings.navigation.prevEl = prevEl;
+						}
+						// Swiper 14 injects its own arrow icon. Our stylesheet
+						// draws the default arrow, sized by the saved CSS.
 						settings.navigation.addIcons = false;
 					}
 
