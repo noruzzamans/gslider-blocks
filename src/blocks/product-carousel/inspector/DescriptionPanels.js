@@ -6,10 +6,8 @@ import InputControls from '@Components/input-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import SwitcherControl from '@Components/switcher-control';
 import { syncAllDevices } from '@Carousel/inspector/deviceIndependent';
-import {
-	BoundTypographyControl,
-	BoundColorSwitcherControl,
-} from '@Components/bound-controls';
+import ResponsiveTypographyControl from '@Components/responsive-typography-control';
+import { NORMAL_HOVER } from '@Constants';
 
 /** Where the text comes from. */
 const SOURCES = [
@@ -167,11 +165,62 @@ export const DescriptionStylePanel = ( {
 		opened={ isOpen }
 		onToggle={ onToggle }
 	>
-		<BoundTypographyControl
-			prefix="productDescription"
+		<ResponsiveTypographyControl
+			fontFamily={ attributes.productDescriptionFontFamily }
+			onChangeFontFamily={ ( value ) =>
+				setAttributes( { productDescriptionFontFamily: value } )
+			}
+			fontSize={ attributes.productDescriptionFontSize }
+			onChangeFontSize={ ( value ) =>
+				setAttributes( { productDescriptionFontSize: value } )
+			}
+			fontSizeUnits={ attributes.productDescriptionFontSizeUnits }
+			onChangeFontSizeUnit={ ( value ) =>
+				setAttributes( { productDescriptionFontSizeUnits: value } )
+			}
+			fontWeight={ attributes.productDescriptionFontWeight }
+			onChangeFontWeight={ ( value ) =>
+				setAttributes( { productDescriptionFontWeight: value } )
+			}
+			fontStyle={ attributes.productDescriptionFontStyle }
+			onChangeFontStyle={ ( value ) =>
+				setAttributes( { productDescriptionFontStyle: value } )
+			}
+			textTransform={ attributes.productDescriptionTextTransform }
+			onChangeTextTransform={ ( value ) =>
+				setAttributes( { productDescriptionTextTransform: value } )
+			}
+			textDecoration={ attributes.productDescriptionTextDecoration }
+			onChangeTextDecoration={ ( value ) =>
+				setAttributes( { productDescriptionTextDecoration: value } )
+			}
+			lineHeight={ attributes.productDescriptionLineHeight }
+			onChangeLineHeight={ ( value ) =>
+				setAttributes( { productDescriptionLineHeight: value } )
+			}
+			lineHeightUnits={ attributes.productDescriptionLineHeightUnits }
+			onChangeLineHeightUnit={ ( value ) =>
+				setAttributes( { productDescriptionLineHeightUnits: value } )
+			}
+			letterSpacing={ attributes.productDescriptionLetterSpacing }
+			onChangeLetterSpacing={ ( value ) =>
+				setAttributes( { productDescriptionLetterSpacing: value } )
+			}
+			letterSpacingUnits={
+				attributes.productDescriptionLetterSpacingUnits
+			}
+			onChangeLetterSpacingUnit={ ( value ) =>
+				setAttributes( { productDescriptionLetterSpacingUnits: value } )
+			}
+			wordSpacing={ attributes.productDescriptionWordSpacing }
+			onChangeWordSpacing={ ( value ) =>
+				setAttributes( { productDescriptionWordSpacing: value } )
+			}
+			wordSpacingUnits={ attributes.productDescriptionWordSpacingUnits }
+			onChangeWordSpacingUnit={ ( value ) =>
+				setAttributes( { productDescriptionWordSpacingUnits: value } )
+			}
 			deviceType={ deviceType }
-			attributes={ attributes }
-			setAttributes={ setAttributes }
 		/>
 		<ColorControl
 			label={ __( 'Text Color', 'gslider-blocks' ) }
@@ -207,20 +256,90 @@ export const ReadMoreStylePanel = ( {
 		opened={ isOpen }
 		onToggle={ onToggle }
 	>
-		<BoundTypographyControl
-			prefix="readMore"
+		<ResponsiveTypographyControl
+			fontFamily={ attributes.readMoreFontFamily }
+			onChangeFontFamily={ ( value ) =>
+				setAttributes( { readMoreFontFamily: value } )
+			}
+			fontSize={ attributes.readMoreFontSize }
+			onChangeFontSize={ ( value ) =>
+				setAttributes( { readMoreFontSize: value } )
+			}
+			fontSizeUnits={ attributes.readMoreFontSizeUnits }
+			onChangeFontSizeUnit={ ( value ) =>
+				setAttributes( { readMoreFontSizeUnits: value } )
+			}
+			fontWeight={ attributes.readMoreFontWeight }
+			onChangeFontWeight={ ( value ) =>
+				setAttributes( { readMoreFontWeight: value } )
+			}
+			fontStyle={ attributes.readMoreFontStyle }
+			onChangeFontStyle={ ( value ) =>
+				setAttributes( { readMoreFontStyle: value } )
+			}
+			textTransform={ attributes.readMoreTextTransform }
+			onChangeTextTransform={ ( value ) =>
+				setAttributes( { readMoreTextTransform: value } )
+			}
+			textDecoration={ attributes.readMoreTextDecoration }
+			onChangeTextDecoration={ ( value ) =>
+				setAttributes( { readMoreTextDecoration: value } )
+			}
+			lineHeight={ attributes.readMoreLineHeight }
+			onChangeLineHeight={ ( value ) =>
+				setAttributes( { readMoreLineHeight: value } )
+			}
+			lineHeightUnits={ attributes.readMoreLineHeightUnits }
+			onChangeLineHeightUnit={ ( value ) =>
+				setAttributes( { readMoreLineHeightUnits: value } )
+			}
+			letterSpacing={ attributes.readMoreLetterSpacing }
+			onChangeLetterSpacing={ ( value ) =>
+				setAttributes( { readMoreLetterSpacing: value } )
+			}
+			letterSpacingUnits={ attributes.readMoreLetterSpacingUnits }
+			onChangeLetterSpacingUnit={ ( value ) =>
+				setAttributes( { readMoreLetterSpacingUnits: value } )
+			}
+			wordSpacing={ attributes.readMoreWordSpacing }
+			onChangeWordSpacing={ ( value ) =>
+				setAttributes( { readMoreWordSpacing: value } )
+			}
+			wordSpacingUnits={ attributes.readMoreWordSpacingUnits }
+			onChangeWordSpacingUnit={ ( value ) =>
+				setAttributes( { readMoreWordSpacingUnits: value } )
+			}
 			deviceType={ deviceType }
-			attributes={ attributes }
-			setAttributes={ setAttributes }
 		/>
-		<BoundColorSwitcherControl
-			label={ __( 'Color', 'gslider-blocks' ) }
-			attributes={ attributes }
-			setAttributes={ setAttributes }
-			switcherKey="readMoreColorSwitcher"
-			normalKey="readMoreColor"
-			hoverKey="readMoreColorHover"
-			defaultColor=""
-		/>
+		<>
+			<SwitcherControl
+				label={ __( 'Color', 'gslider-blocks' ) }
+				options={ NORMAL_HOVER }
+				value={ attributes.readMoreColorSwitcher }
+				onChange={ ( value ) =>
+					setAttributes( { readMoreColorSwitcher: value } )
+				}
+			/>
+			{ attributes.readMoreColorSwitcher === 'normal' && (
+				<ColorControl
+					label={ __( 'Normal Color', 'gslider-blocks' ) }
+					color={ attributes.readMoreColor }
+					onChangeColor={ ( value ) =>
+						setAttributes( { readMoreColor: value } )
+					}
+					defaultColor=""
+				/>
+			) }
+			{ attributes.readMoreColorSwitcher === 'hover' && (
+				<ColorControl
+					label={ __( 'Hover Color', 'gslider-blocks' ) }
+					color={ attributes.readMoreColorHover }
+					onChangeColor={ ( value ) =>
+						setAttributes( { readMoreColorHover: value } )
+					}
+					defaultColor=""
+				/>
+			) }
+		</>
 	</PanelBody>
 );

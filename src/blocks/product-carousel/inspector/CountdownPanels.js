@@ -3,7 +3,7 @@ import { __ } from '@wordpress/i18n';
 import { PanelBody } from '@wordpress/components';
 import ColorControl from '@Components/color-control';
 import SwitcherControl from '@Components/switcher-control';
-import { BoundTypographyControl } from '@Components/bound-controls';
+import ResponsiveTypographyControl from '@Components/responsive-typography-control';
 
 /** Countdown looks. */
 const STYLES = [
@@ -48,11 +48,60 @@ const CountdownStylePanel = ( {
 				'gslider-blocks'
 			) }
 		/>
-		<BoundTypographyControl
-			prefix="saleCountdown"
+		<ResponsiveTypographyControl
+			fontFamily={ attributes.saleCountdownFontFamily }
+			onChangeFontFamily={ ( value ) =>
+				setAttributes( { saleCountdownFontFamily: value } )
+			}
+			fontSize={ attributes.saleCountdownFontSize }
+			onChangeFontSize={ ( value ) =>
+				setAttributes( { saleCountdownFontSize: value } )
+			}
+			fontSizeUnits={ attributes.saleCountdownFontSizeUnits }
+			onChangeFontSizeUnit={ ( value ) =>
+				setAttributes( { saleCountdownFontSizeUnits: value } )
+			}
+			fontWeight={ attributes.saleCountdownFontWeight }
+			onChangeFontWeight={ ( value ) =>
+				setAttributes( { saleCountdownFontWeight: value } )
+			}
+			fontStyle={ attributes.saleCountdownFontStyle }
+			onChangeFontStyle={ ( value ) =>
+				setAttributes( { saleCountdownFontStyle: value } )
+			}
+			textTransform={ attributes.saleCountdownTextTransform }
+			onChangeTextTransform={ ( value ) =>
+				setAttributes( { saleCountdownTextTransform: value } )
+			}
+			textDecoration={ attributes.saleCountdownTextDecoration }
+			onChangeTextDecoration={ ( value ) =>
+				setAttributes( { saleCountdownTextDecoration: value } )
+			}
+			lineHeight={ attributes.saleCountdownLineHeight }
+			onChangeLineHeight={ ( value ) =>
+				setAttributes( { saleCountdownLineHeight: value } )
+			}
+			lineHeightUnits={ attributes.saleCountdownLineHeightUnits }
+			onChangeLineHeightUnit={ ( value ) =>
+				setAttributes( { saleCountdownLineHeightUnits: value } )
+			}
+			letterSpacing={ attributes.saleCountdownLetterSpacing }
+			onChangeLetterSpacing={ ( value ) =>
+				setAttributes( { saleCountdownLetterSpacing: value } )
+			}
+			letterSpacingUnits={ attributes.saleCountdownLetterSpacingUnits }
+			onChangeLetterSpacingUnit={ ( value ) =>
+				setAttributes( { saleCountdownLetterSpacingUnits: value } )
+			}
+			wordSpacing={ attributes.saleCountdownWordSpacing }
+			onChangeWordSpacing={ ( value ) =>
+				setAttributes( { saleCountdownWordSpacing: value } )
+			}
+			wordSpacingUnits={ attributes.saleCountdownWordSpacingUnits }
+			onChangeWordSpacingUnit={ ( value ) =>
+				setAttributes( { saleCountdownWordSpacingUnits: value } )
+			}
 			deviceType={ deviceType }
-			attributes={ attributes }
-			setAttributes={ setAttributes }
 		/>
 		<ColorControl
 			label={ __( 'Text Color', 'gslider-blocks' ) }

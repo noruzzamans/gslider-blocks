@@ -2,8 +2,8 @@
  * Builders for the standard attribute key sets of one element (AGENTS.md):
  * typography, spacing, a normal / hover colour, a background, a border and
  * a box shadow. The keys and defaults match the ones Post Carousel writes out
- * by hand, so the shared inspector controls (`@Components/bound-controls`)
- * and style helpers (`@Carousel/styling/styleHelpers`) read them by prefix.
+ * by hand, so the inspector controls and the style helpers
+ * (`@Carousel/styling/styleHelpers`) read them by the same names.
  */
 
 const SIDES = { top: '', right: '', bottom: '', left: '' };
@@ -84,7 +84,7 @@ export const colorAttributes = ( prefix ) => ( {
 } );
 
 /**
- * A normal and a hover background (colour or gradient), for BoundBackgroundControl.
+ * A normal and a hover background (colour or gradient), for BackgroundControl.
  *
  * @param {string} prefix Attribute prefix.
  * @return {Object} Attribute definitions.
@@ -118,7 +118,7 @@ export const backgroundAttributes = ( prefix ) =>
 	);
 
 /**
- * Border style, colours, widths and radius, for BoundBorderGroup.
+ * Border style, colours, widths and radius.
  *
  * @param {string} prefix Attribute prefix.
  * @return {Object} Attribute definitions.
@@ -133,7 +133,7 @@ export const borderAttributes = ( prefix ) => ( {
 } );
 
 /**
- * A normal and a hover box shadow, for BoundBoxShadowControl.
+ * A normal and a hover box shadow, for BoxShadowSettingsControl.
  *
  * @param {string} prefix Attribute prefix.
  * @return {Object} Attribute definitions.

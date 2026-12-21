@@ -49,6 +49,24 @@
     ]
   },
   "allowedValues": {
+    "authorImageBorder": [
+      "none",
+      "solid",
+      "dashed",
+      "dotted",
+      "double",
+      "groove",
+      "outset",
+      "ridge"
+    ],
+    "authorImageBorderColorSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "authorNameColorSwitcher": [
+      "normal",
+      "hover"
+    ],
     "autoplayProgressPosition": [
       "top",
       "bottom"
@@ -74,6 +92,24 @@
       "default",
       "relative"
     ],
+    "globalBorder": [
+      "none",
+      "solid",
+      "dashed",
+      "dotted",
+      "double",
+      "groove",
+      "outset",
+      "ridge"
+    ],
+    "globalBorderColorSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "globalBoxShadowValuesSwitcher": [
+      "normal",
+      "hover"
+    ],
     "gridPageShape": [
       "1-4",
       "1-3",
@@ -88,6 +124,24 @@
     "horizontalMediaPosition": [
       "left",
       "right"
+    ],
+    "imageBorder": [
+      "none",
+      "solid",
+      "dashed",
+      "dotted",
+      "double",
+      "groove",
+      "outset",
+      "ridge"
+    ],
+    "imageBorderColorSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "imageBoxShadowValuesSwitcher": [
+      "normal",
+      "hover"
     ],
     "imageHoverEffect": [
       "none",
@@ -130,6 +184,28 @@
       "dash",
       "none"
     ],
+    "navigationArrowBorder": [
+      "none",
+      "solid",
+      "dashed",
+      "dotted",
+      "double",
+      "groove",
+      "outset",
+      "ridge"
+    ],
+    "navigationArrowBorderColorSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "navigationArrowBoxShadowValuesSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "navigationArrowColorSwitcher": [
+      "normal",
+      "hover"
+    ],
     "navigationArrowDirection": [
       "row",
       "column",
@@ -157,9 +233,41 @@
       "right",
       "left"
     ],
+    "paginationActiveDotsBorder": [
+      "none",
+      "solid",
+      "dashed",
+      "dotted",
+      "double",
+      "groove",
+      "outset",
+      "ridge"
+    ],
+    "paginationActiveDotsBorderColorSwitcher": [
+      "normal",
+      "hover"
+    ],
     "paginationDotsSwitcher": [
       "normal",
       "active"
+    ],
+    "paginationFractionColorSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "paginationNormalDotsBorder": [
+      "none",
+      "solid",
+      "dashed",
+      "dotted",
+      "double",
+      "groove",
+      "outset",
+      "ridge"
+    ],
+    "paginationNormalDotsBorderColorSwitcher": [
+      "normal",
+      "hover"
     ],
     "paginationPositionType": [
       "inside",
@@ -177,10 +285,36 @@
       "lines",
       "scrollbar"
     ],
+    "postCardBorder": [
+      "none",
+      "solid",
+      "dashed",
+      "dotted",
+      "double",
+      "groove",
+      "outset",
+      "ridge"
+    ],
+    "postCardBorderColorSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "postCardBoxShadowValuesSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "postDateColorSwitcher": [
+      "normal",
+      "hover"
+    ],
     "postExcerptAlign": [
       "left",
       "center",
       "right"
+    ],
+    "postExcerptColorSwitcher": [
+      "normal",
+      "hover"
     ],
     "postExcerptHtmlTag": [
       "h1",
@@ -252,6 +386,28 @@
       "center",
       "right"
     ],
+    "readMoreButtonBorder": [
+      "none",
+      "solid",
+      "dashed",
+      "dotted",
+      "double",
+      "groove",
+      "outset",
+      "ridge"
+    ],
+    "readMoreButtonBorderColorSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "readMoreButtonBoxShadowValuesSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "readMoreButtonColorSwitcher": [
+      "normal",
+      "hover"
+    ],
     "readMoreButtonHoverAnimation": [
       "none",
       "grow",
@@ -260,6 +416,28 @@
       "shift-right",
       "shimmer",
       "pulse"
+    ],
+    "readMoreButtonIconBorder": [
+      "none",
+      "solid",
+      "dashed",
+      "dotted",
+      "double",
+      "groove",
+      "outset",
+      "ridge"
+    ],
+    "readMoreButtonIconBorderColorSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "readMoreButtonIconBoxShadowValuesSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "readMoreButtonIconColorSwitcher": [
+      "normal",
+      "hover"
     ],
     "readMoreButtonIconHoverAnimation": [
       "none",

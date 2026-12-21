@@ -5,12 +5,9 @@ import ColorControl from '@Components/color-control';
 import SwitcherControl from '@Components/switcher-control';
 import InputControls from '@Components/input-control';
 import Select2Control from '@Components/select2-control';
-import {
-	spacingKeys,
-	BoundSpacingControl,
-	BoundTypographyControl,
-	BoundColorSwitcherControl,
-} from '@Components/bound-controls';
+import ResponsiveTypographyControl from '@Components/responsive-typography-control';
+import ResponsiveSpacingControl from '@Components/responsive-spacing-control';
+import { NORMAL_HOVER } from '@Constants';
 
 /** Sale badge corners; left and right mirror on right-to-left sites. */
 const BADGE_POSITIONS = [
@@ -62,21 +59,91 @@ export const NameStylePanel = ( {
 		opened={ isOpen }
 		onToggle={ onToggle }
 	>
-		<BoundTypographyControl
-			prefix="productName"
+		<ResponsiveTypographyControl
+			fontFamily={ attributes.productNameFontFamily }
+			onChangeFontFamily={ ( value ) =>
+				setAttributes( { productNameFontFamily: value } )
+			}
+			fontSize={ attributes.productNameFontSize }
+			onChangeFontSize={ ( value ) =>
+				setAttributes( { productNameFontSize: value } )
+			}
+			fontSizeUnits={ attributes.productNameFontSizeUnits }
+			onChangeFontSizeUnit={ ( value ) =>
+				setAttributes( { productNameFontSizeUnits: value } )
+			}
+			fontWeight={ attributes.productNameFontWeight }
+			onChangeFontWeight={ ( value ) =>
+				setAttributes( { productNameFontWeight: value } )
+			}
+			fontStyle={ attributes.productNameFontStyle }
+			onChangeFontStyle={ ( value ) =>
+				setAttributes( { productNameFontStyle: value } )
+			}
+			textTransform={ attributes.productNameTextTransform }
+			onChangeTextTransform={ ( value ) =>
+				setAttributes( { productNameTextTransform: value } )
+			}
+			textDecoration={ attributes.productNameTextDecoration }
+			onChangeTextDecoration={ ( value ) =>
+				setAttributes( { productNameTextDecoration: value } )
+			}
+			lineHeight={ attributes.productNameLineHeight }
+			onChangeLineHeight={ ( value ) =>
+				setAttributes( { productNameLineHeight: value } )
+			}
+			lineHeightUnits={ attributes.productNameLineHeightUnits }
+			onChangeLineHeightUnit={ ( value ) =>
+				setAttributes( { productNameLineHeightUnits: value } )
+			}
+			letterSpacing={ attributes.productNameLetterSpacing }
+			onChangeLetterSpacing={ ( value ) =>
+				setAttributes( { productNameLetterSpacing: value } )
+			}
+			letterSpacingUnits={ attributes.productNameLetterSpacingUnits }
+			onChangeLetterSpacingUnit={ ( value ) =>
+				setAttributes( { productNameLetterSpacingUnits: value } )
+			}
+			wordSpacing={ attributes.productNameWordSpacing }
+			onChangeWordSpacing={ ( value ) =>
+				setAttributes( { productNameWordSpacing: value } )
+			}
+			wordSpacingUnits={ attributes.productNameWordSpacingUnits }
+			onChangeWordSpacingUnit={ ( value ) =>
+				setAttributes( { productNameWordSpacingUnits: value } )
+			}
 			deviceType={ deviceType }
-			attributes={ attributes }
-			setAttributes={ setAttributes }
 		/>
-		<BoundColorSwitcherControl
-			label={ __( 'Color', 'gslider-blocks' ) }
-			attributes={ attributes }
-			setAttributes={ setAttributes }
-			switcherKey="productNameColorSwitcher"
-			normalKey="productNameColor"
-			hoverKey="productNameColorHover"
-			defaultColor=""
-		/>
+		<>
+			<SwitcherControl
+				label={ __( 'Color', 'gslider-blocks' ) }
+				options={ NORMAL_HOVER }
+				value={ attributes.productNameColorSwitcher }
+				onChange={ ( value ) =>
+					setAttributes( { productNameColorSwitcher: value } )
+				}
+			/>
+			{ attributes.productNameColorSwitcher === 'normal' && (
+				<ColorControl
+					label={ __( 'Normal Color', 'gslider-blocks' ) }
+					color={ attributes.productNameColor }
+					onChangeColor={ ( value ) =>
+						setAttributes( { productNameColor: value } )
+					}
+					defaultColor=""
+				/>
+			) }
+			{ attributes.productNameColorSwitcher === 'hover' && (
+				<ColorControl
+					label={ __( 'Hover Color', 'gslider-blocks' ) }
+					color={ attributes.productNameColorHover }
+					onChangeColor={ ( value ) =>
+						setAttributes( { productNameColorHover: value } )
+					}
+					defaultColor=""
+				/>
+			) }
+		</>
 	</PanelBody>
 );
 
@@ -99,11 +166,60 @@ export const PriceStylePanel = ( {
 		opened={ isOpen }
 		onToggle={ onToggle }
 	>
-		<BoundTypographyControl
-			prefix="productPrice"
+		<ResponsiveTypographyControl
+			fontFamily={ attributes.productPriceFontFamily }
+			onChangeFontFamily={ ( value ) =>
+				setAttributes( { productPriceFontFamily: value } )
+			}
+			fontSize={ attributes.productPriceFontSize }
+			onChangeFontSize={ ( value ) =>
+				setAttributes( { productPriceFontSize: value } )
+			}
+			fontSizeUnits={ attributes.productPriceFontSizeUnits }
+			onChangeFontSizeUnit={ ( value ) =>
+				setAttributes( { productPriceFontSizeUnits: value } )
+			}
+			fontWeight={ attributes.productPriceFontWeight }
+			onChangeFontWeight={ ( value ) =>
+				setAttributes( { productPriceFontWeight: value } )
+			}
+			fontStyle={ attributes.productPriceFontStyle }
+			onChangeFontStyle={ ( value ) =>
+				setAttributes( { productPriceFontStyle: value } )
+			}
+			textTransform={ attributes.productPriceTextTransform }
+			onChangeTextTransform={ ( value ) =>
+				setAttributes( { productPriceTextTransform: value } )
+			}
+			textDecoration={ attributes.productPriceTextDecoration }
+			onChangeTextDecoration={ ( value ) =>
+				setAttributes( { productPriceTextDecoration: value } )
+			}
+			lineHeight={ attributes.productPriceLineHeight }
+			onChangeLineHeight={ ( value ) =>
+				setAttributes( { productPriceLineHeight: value } )
+			}
+			lineHeightUnits={ attributes.productPriceLineHeightUnits }
+			onChangeLineHeightUnit={ ( value ) =>
+				setAttributes( { productPriceLineHeightUnits: value } )
+			}
+			letterSpacing={ attributes.productPriceLetterSpacing }
+			onChangeLetterSpacing={ ( value ) =>
+				setAttributes( { productPriceLetterSpacing: value } )
+			}
+			letterSpacingUnits={ attributes.productPriceLetterSpacingUnits }
+			onChangeLetterSpacingUnit={ ( value ) =>
+				setAttributes( { productPriceLetterSpacingUnits: value } )
+			}
+			wordSpacing={ attributes.productPriceWordSpacing }
+			onChangeWordSpacing={ ( value ) =>
+				setAttributes( { productPriceWordSpacing: value } )
+			}
+			wordSpacingUnits={ attributes.productPriceWordSpacingUnits }
+			onChangeWordSpacingUnit={ ( value ) =>
+				setAttributes( { productPriceWordSpacingUnits: value } )
+			}
 			deviceType={ deviceType }
-			attributes={ attributes }
-			setAttributes={ setAttributes }
 		/>
 		<ColorControl
 			label={ __( 'Price Color', 'gslider-blocks' ) }
@@ -183,11 +299,60 @@ export const SaleBadgeStylePanel = ( {
 			value={ attributes.saleBadgeShape || '' }
 			onChange={ ( value ) => setAttributes( { saleBadgeShape: value } ) }
 		/>
-		<BoundTypographyControl
-			prefix="saleBadge"
+		<ResponsiveTypographyControl
+			fontFamily={ attributes.saleBadgeFontFamily }
+			onChangeFontFamily={ ( value ) =>
+				setAttributes( { saleBadgeFontFamily: value } )
+			}
+			fontSize={ attributes.saleBadgeFontSize }
+			onChangeFontSize={ ( value ) =>
+				setAttributes( { saleBadgeFontSize: value } )
+			}
+			fontSizeUnits={ attributes.saleBadgeFontSizeUnits }
+			onChangeFontSizeUnit={ ( value ) =>
+				setAttributes( { saleBadgeFontSizeUnits: value } )
+			}
+			fontWeight={ attributes.saleBadgeFontWeight }
+			onChangeFontWeight={ ( value ) =>
+				setAttributes( { saleBadgeFontWeight: value } )
+			}
+			fontStyle={ attributes.saleBadgeFontStyle }
+			onChangeFontStyle={ ( value ) =>
+				setAttributes( { saleBadgeFontStyle: value } )
+			}
+			textTransform={ attributes.saleBadgeTextTransform }
+			onChangeTextTransform={ ( value ) =>
+				setAttributes( { saleBadgeTextTransform: value } )
+			}
+			textDecoration={ attributes.saleBadgeTextDecoration }
+			onChangeTextDecoration={ ( value ) =>
+				setAttributes( { saleBadgeTextDecoration: value } )
+			}
+			lineHeight={ attributes.saleBadgeLineHeight }
+			onChangeLineHeight={ ( value ) =>
+				setAttributes( { saleBadgeLineHeight: value } )
+			}
+			lineHeightUnits={ attributes.saleBadgeLineHeightUnits }
+			onChangeLineHeightUnit={ ( value ) =>
+				setAttributes( { saleBadgeLineHeightUnits: value } )
+			}
+			letterSpacing={ attributes.saleBadgeLetterSpacing }
+			onChangeLetterSpacing={ ( value ) =>
+				setAttributes( { saleBadgeLetterSpacing: value } )
+			}
+			letterSpacingUnits={ attributes.saleBadgeLetterSpacingUnits }
+			onChangeLetterSpacingUnit={ ( value ) =>
+				setAttributes( { saleBadgeLetterSpacingUnits: value } )
+			}
+			wordSpacing={ attributes.saleBadgeWordSpacing }
+			onChangeWordSpacing={ ( value ) =>
+				setAttributes( { saleBadgeWordSpacing: value } )
+			}
+			wordSpacingUnits={ attributes.saleBadgeWordSpacingUnits }
+			onChangeWordSpacingUnit={ ( value ) =>
+				setAttributes( { saleBadgeWordSpacingUnits: value } )
+			}
 			deviceType={ deviceType }
-			attributes={ attributes }
-			setAttributes={ setAttributes }
 		/>
 		<ColorControl
 			label={ __( 'Text Color', 'gslider-blocks' ) }
@@ -205,12 +370,41 @@ export const SaleBadgeStylePanel = ( {
 			}
 			defaultColor="#b32d2e"
 		/>
-		<BoundSpacingControl
+		<ResponsiveSpacingControl
 			label={ __( 'Border Radius', 'gslider-blocks' ) }
 			deviceType={ deviceType }
-			attributes={ attributes }
-			setAttributes={ setAttributes }
-			keys={ spacingKeys( 'saleBadge', 'BorderRadius', true ) }
+			onChangeDeviceType={ ( value ) =>
+				setAttributes( { deviceType: value } )
+			}
+			units={ attributes.saleBadgeBorderRadiusUnits }
+			onChangeUnits={ ( value ) =>
+				setAttributes( { saleBadgeBorderRadiusUnits: value } )
+			}
+			desktopSpacing={ attributes.saleBadgeBorderRadiusDesktop }
+			onChangeDesktopSpacing={ ( value ) =>
+				setAttributes( { saleBadgeBorderRadiusDesktop: value } )
+			}
+			desktopSpacingStyle={ ( value ) =>
+				setAttributes( { saleBadgeBorderRadiusDesktopCssStyle: value } )
+			}
+			tabletSpacing={ attributes.saleBadgeBorderRadiusTablet }
+			onChangeTabletSpacing={ ( value ) =>
+				setAttributes( { saleBadgeBorderRadiusTablet: value } )
+			}
+			tabletSpacingStyle={ ( value ) =>
+				setAttributes( { saleBadgeBorderRadiusTabletCssStyle: value } )
+			}
+			mobileSpacing={ attributes.saleBadgeBorderRadiusMobile }
+			onChangeMobileSpacing={ ( value ) =>
+				setAttributes( { saleBadgeBorderRadiusMobile: value } )
+			}
+			mobileSpacingStyle={ ( value ) =>
+				setAttributes( { saleBadgeBorderRadiusMobileCssStyle: value } )
+			}
+			isLinked={ attributes.saleBadgeBorderRadiusLink }
+			onChangeLink={ ( value ) =>
+				setAttributes( { saleBadgeBorderRadiusLink: value } )
+			}
 		/>
 	</PanelBody>
 );
@@ -259,11 +453,60 @@ export const OutOfStockBadgeStylePanel = ( {
 				setAttributes( { outOfStockBadgePosition: value } )
 			}
 		/>
-		<BoundTypographyControl
-			prefix="outOfStockBadge"
+		<ResponsiveTypographyControl
+			fontFamily={ attributes.outOfStockBadgeFontFamily }
+			onChangeFontFamily={ ( value ) =>
+				setAttributes( { outOfStockBadgeFontFamily: value } )
+			}
+			fontSize={ attributes.outOfStockBadgeFontSize }
+			onChangeFontSize={ ( value ) =>
+				setAttributes( { outOfStockBadgeFontSize: value } )
+			}
+			fontSizeUnits={ attributes.outOfStockBadgeFontSizeUnits }
+			onChangeFontSizeUnit={ ( value ) =>
+				setAttributes( { outOfStockBadgeFontSizeUnits: value } )
+			}
+			fontWeight={ attributes.outOfStockBadgeFontWeight }
+			onChangeFontWeight={ ( value ) =>
+				setAttributes( { outOfStockBadgeFontWeight: value } )
+			}
+			fontStyle={ attributes.outOfStockBadgeFontStyle }
+			onChangeFontStyle={ ( value ) =>
+				setAttributes( { outOfStockBadgeFontStyle: value } )
+			}
+			textTransform={ attributes.outOfStockBadgeTextTransform }
+			onChangeTextTransform={ ( value ) =>
+				setAttributes( { outOfStockBadgeTextTransform: value } )
+			}
+			textDecoration={ attributes.outOfStockBadgeTextDecoration }
+			onChangeTextDecoration={ ( value ) =>
+				setAttributes( { outOfStockBadgeTextDecoration: value } )
+			}
+			lineHeight={ attributes.outOfStockBadgeLineHeight }
+			onChangeLineHeight={ ( value ) =>
+				setAttributes( { outOfStockBadgeLineHeight: value } )
+			}
+			lineHeightUnits={ attributes.outOfStockBadgeLineHeightUnits }
+			onChangeLineHeightUnit={ ( value ) =>
+				setAttributes( { outOfStockBadgeLineHeightUnits: value } )
+			}
+			letterSpacing={ attributes.outOfStockBadgeLetterSpacing }
+			onChangeLetterSpacing={ ( value ) =>
+				setAttributes( { outOfStockBadgeLetterSpacing: value } )
+			}
+			letterSpacingUnits={ attributes.outOfStockBadgeLetterSpacingUnits }
+			onChangeLetterSpacingUnit={ ( value ) =>
+				setAttributes( { outOfStockBadgeLetterSpacingUnits: value } )
+			}
+			wordSpacing={ attributes.outOfStockBadgeWordSpacing }
+			onChangeWordSpacing={ ( value ) =>
+				setAttributes( { outOfStockBadgeWordSpacing: value } )
+			}
+			wordSpacingUnits={ attributes.outOfStockBadgeWordSpacingUnits }
+			onChangeWordSpacingUnit={ ( value ) =>
+				setAttributes( { outOfStockBadgeWordSpacingUnits: value } )
+			}
 			deviceType={ deviceType }
-			attributes={ attributes }
-			setAttributes={ setAttributes }
 		/>
 		<ColorControl
 			label={ __( 'Text Color', 'gslider-blocks' ) }
