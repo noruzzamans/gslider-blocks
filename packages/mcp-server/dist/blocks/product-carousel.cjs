@@ -2565,24 +2565,26 @@ var showsOnePost = (perColumn) => Object.keys(DEFAULT_COLUMNS).every(
     10
   ) === 1
 );
-var canFade = (attributes2 = {}) => {
-  const { carouselMode, postLayoutMode, enableSpotlight, carouselPerColumn } = attributes2;
-  if (postLayoutMode === "grid") {
+var canFade = (attributes2 = {}, layout = {}) => {
+  const { carouselMode, enableSpotlight, carouselPerColumn } = attributes2;
+  if (layout.paged) {
     return true;
   }
   if (["marquee", "mobile-only"].includes(carouselMode) || enableSpotlight) {
     return false;
   }
-  return postLayoutMode === "newsroom" || showsOnePost(carouselPerColumn);
+  return Boolean(layout.stage) || showsOnePost(carouselPerColumn);
 };
-var resolveCarouselEffect = (attributes2 = {}) => {
+var resolveCarouselEffect = (attributes2 = {}, layout = {}) => {
   const effect = EFFECTS.includes(attributes2.carouselEffect) ? attributes2.carouselEffect : "slide";
-  return SINGLE_POST_EFFECTS.includes(effect) && !canFade(attributes2) ? "slide" : effect;
+  return SINGLE_POST_EFFECTS.includes(effect) && !canFade(attributes2, layout) ? "slide" : effect;
 };
 var HORIZONTAL_ONLY_EFFECTS = ["coverflow", "cube", "flip", "cards"];
-var resolveCarouselDirection = (attributes2 = {}) => {
-  const { carouselDirection, carouselMode, postLayoutMode, enableSpotlight } = attributes2;
-  if (carouselDirection !== "vertical" || (carouselMode || "carousel") !== "carousel" || enableSpotlight || ["newsroom", "grid"].includes(postLayoutMode) || HORIZONTAL_ONLY_EFFECTS.includes(resolveCarouselEffect(attributes2))) {
+var resolveCarouselDirection = (attributes2 = {}, layout = {}) => {
+  const { carouselDirection, carouselMode, enableSpotlight } = attributes2;
+  if (carouselDirection !== "vertical" || (carouselMode || "carousel") !== "carousel" || enableSpotlight || layout.paged || layout.stage || HORIZONTAL_ONLY_EFFECTS.includes(
+    resolveCarouselEffect(attributes2, layout)
+  )) {
     return "horizontal";
   }
   return "vertical";
@@ -2590,7 +2592,6 @@ var resolveCarouselDirection = (attributes2 = {}) => {
 
 // ../../src/carousel/styling/buildNavPaginationStyles.js
 var DEVICES = ["Desktop", "Tablet", "Mobile"];
-var DEFAULT_WRAPPER_CLASS = "gslider-post-carousel-wrapper";
 var DEVICE_MEDIA = {
   Desktop: "(min-width: 1025px)",
   Tablet: "(min-width: 768px) and (max-width: 1024px)",
@@ -2602,7 +2603,7 @@ var scopeToDevice = (device, rule3) => `
         ${rule3}
     }
 `;
-var buildOutsideWrapperPaddingRule = (attributes2, device, wrapperClass) => {
+var buildOutsideWrapperPaddingRule = (attributes2, device, wrapperClass, layout) => {
   const {
     blockId,
     navigationArrowPosition,
@@ -2616,7 +2617,7 @@ var buildOutsideWrapperPaddingRule = (attributes2, device, wrapperClass) => {
   } else if (navigationArrowPosition === "bottom-left" || navigationArrowPosition === "bottom-center" || navigationArrowPosition === "bottom-right") {
     paddingRule = `padding: 0 0 ${offsetVal};`;
   } else if (navigationArrowPosition === "center") {
-    paddingRule = resolveCarouselDirection(attributes2) === "vertical" ? `padding: ${offsetVal} 0;` : `padding: 0 ${offsetVal};`;
+    paddingRule = resolveCarouselDirection(attributes2, layout) === "vertical" ? `padding: ${offsetVal} 0;` : `padding: 0 ${offsetVal};`;
   }
   return `
         .${blockId}.${wrapperClass}.outside {
@@ -2624,7 +2625,7 @@ var buildOutsideWrapperPaddingRule = (attributes2, device, wrapperClass) => {
         }
 	`;
 };
-var buildOutsideWrapperPadding = (attributes2, wrapperClass) => DEVICES.filter(
+var buildOutsideWrapperPadding = (attributes2, wrapperClass, layout) => DEVICES.filter(
   (device) => rendersControl(attributes2, attributes2.showNavigation, device)
 ).map(
   (device) => scopeToDevice(
@@ -2632,7 +2633,8 @@ var buildOutsideWrapperPadding = (attributes2, wrapperClass) => DEVICES.filter(
     buildOutsideWrapperPaddingRule(
       attributes2,
       device,
-      wrapperClass
+      wrapperClass,
+      layout
     )
   )
 ).join("");
@@ -2670,7 +2672,7 @@ var buildNavigationOffsets = (attributes2, device) => {
       return "";
   }
 };
-var buildNavigationStyles = (attributes2, device, wrapperClass = DEFAULT_WRAPPER_CLASS) => {
+var buildNavigationStyles = (attributes2, device, wrapperClass, layout = {}) => {
   const {
     blockId,
     navigationArrowPositionType,
@@ -2748,7 +2750,7 @@ var buildNavigationStyles = (attributes2, device, wrapperClass = DEFAULT_WRAPPER
     "Hover"
   );
   return `
-        ${buildOutsideWrapperPadding(attributes2, wrapperClass)}
+        ${buildOutsideWrapperPadding(attributes2, wrapperClass, layout)}
 
         ${wrapperSelector} {
             z-index: 100 !important;
@@ -2860,7 +2862,7 @@ var buildPaginationPositionRule = (attributes2, device) => {
   }
   return paginationDotsPosition[device] ? `bottom: ${paginationDotsPosition[device]}${paginationDotsPositionUnits[device]} !important;` : "";
 };
-var buildPaginationStyles = (attributes2, device, wrapperClass = DEFAULT_WRAPPER_CLASS) => {
+var buildPaginationStyles = (attributes2, device, wrapperClass) => {
   const {
     blockId,
     paginationPositionType,
@@ -3047,12 +3049,12 @@ var buildPaginationStyleColors = (attributes2) => {
 };
 
 // ../../src/carousel/styling/verticalHeight.js
-var verticalHeightProperty = (attributes2, device) => {
+var verticalHeightProperty = (attributes2, device, layout = {}) => {
   const height = parseInt(
     attributes2.carouselVerticalHeight?.[device],
     10
   );
-  return resolveCarouselDirection(attributes2) === "vertical" && height > 0 ? `--gslider-vertical-height: ${height}px;` : "";
+  return resolveCarouselDirection(attributes2, layout) === "vertical" && height > 0 ? `--gslider-vertical-height: ${height}px;` : "";
 };
 var verticalHeight_default = verticalHeightProperty;
 

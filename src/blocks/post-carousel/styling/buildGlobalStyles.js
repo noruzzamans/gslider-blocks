@@ -4,6 +4,7 @@
 
 import { buildBackgroundStyles } from '@Carousel/styling/styleHelpers';
 import verticalHeightProperty from '@Carousel/styling/verticalHeight';
+import slideLayout from '../slideLayout';
 
 /**
  * Build desktop wrapper, wrapper:hover, and .swiper-slide CSS rules.
@@ -49,7 +50,11 @@ export const buildGlobalDesktop = ( attributes ) => {
 				attributes.desktopGridColumns ?? 3
 			};
             --gslider-desktop-grid-gap: ${ attributes.desktopGridGap ?? 24 }px;
-            ${ verticalHeightProperty( attributes, 'Desktop' ) }
+            ${ verticalHeightProperty(
+				attributes,
+				'Desktop',
+				slideLayout( attributes )
+			) }
             ${ bgNormal }
             ${
 				globalMarginDesktopCssStyle
@@ -138,7 +143,11 @@ export const buildGlobalResponsive = ( attributes, device ) => {
 	return `
         .${ blockId }.gslider-post-carousel-wrapper {
             ${ bgNormal }
-            ${ verticalHeightProperty( attributes, device ) }
+            ${ verticalHeightProperty(
+				attributes,
+				device,
+				slideLayout( attributes )
+			) }
             ${ margin ? `margin: ${ margin };` : '' }
             ${ padding ? `padding: ${ padding };` : '' }
             ${ borderWidth ? `border-width: ${ borderWidth };` : '' }

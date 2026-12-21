@@ -22,7 +22,8 @@ import NewsroomQueue from './components/NewsroomQueue';
 import SkeletonLoader from './components/SkeletonLoader';
 import EmptyPostsState from './components/EmptyPostsState';
 import POST_CAROUSEL_PRESETS from './preset';
-import { WRAPPER_CLASS, PAGINATION_CLASS } from './classNames';
+import { WRAPPER_CLASS, PAGINATION_CLASS, IMAGE_SELECTOR } from './classNames';
+import slideLayout from './slideLayout';
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import generatePostCarouselStyle from './styling';
 import { normalizeContentOrder } from './content-order';
@@ -408,9 +409,13 @@ export default function Edit( {
 	const activeCarouselMode = isGridLayout
 		? 'carousel'
 		: carouselMode || 'carousel';
-	const activeCarouselEffect = resolveCarouselEffect( attributes );
-	const activeCarouselDirection = resolveCarouselDirection( attributes );
-	const hasThumbStrip = showsThumbStrip( attributes );
+	const layout = slideLayout( attributes );
+	const activeCarouselEffect = resolveCarouselEffect( attributes, layout );
+	const activeCarouselDirection = resolveCarouselDirection(
+		attributes,
+		layout
+	);
+	const hasThumbStrip = showsThumbStrip( attributes, layout );
 	const isMobileOnlyDesktop =
 		activeCarouselMode === 'mobile-only' && deviceType === 'Desktop';
 	const canShowNavigation =
@@ -1119,6 +1124,7 @@ export default function Edit( {
 			swiperContainerRef.current?.closest(
 				'.gslider-post-carousel-wrapper'
 			),
+			IMAGE_SELECTOR,
 			setArrowOffset
 		);
 
@@ -1234,7 +1240,7 @@ export default function Edit( {
 			'.gslider-post-carousel-wrapper'
 		);
 		if ( wrapper ) {
-			setArrowOffset( getArrowOffset( wrapper ) );
+			setArrowOffset( getArrowOffset( wrapper, IMAGE_SELECTOR ) );
 		}
 	}, [ attributes ] );
 

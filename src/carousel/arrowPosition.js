@@ -15,9 +15,6 @@ export const ARROW_OFFSET_PROPERTY = '--swiper-navigation-top-offset';
 const IMAGE_ON_TOP_LAYOUTS =
 	'.is-layout-minimal, .is-layout-timeline, .is-layout-newsroom';
 
-/** Card image the arrows are centred on by default. */
-export const DEFAULT_IMAGE_SELECTOR = '.gslider-post-carousel-image';
-
 /**
  * Distance from the top of `ancestor` to the top of `element`, read from the
  * layout tree so a transform on a card (hover lift, entrance animation) does
@@ -46,17 +43,16 @@ const offsetTopWithin = ( element, ancestor ) => {
  * The `top` value that puts centred arrows level with the card image.
  *
  * @param {HTMLElement} wrapper       The block wrapper.
- * @param {string}      imageSelector Selector of the card image.
+ * @param {string}      imageSelector Selector of the card image. Without one
+ *                                    the arrows keep Swiper's 50%.
  * @return {string} A pixel length, or an empty string to keep Swiper's 50%.
  */
-export const getArrowOffset = (
-	wrapper,
-	imageSelector = DEFAULT_IMAGE_SELECTOR
-) => {
+export const getArrowOffset = ( wrapper, imageSelector ) => {
 	// Images share one height only in equal-height cards, and only centred
 	// arrows are positioned by this offset.
 	// A vertical carousel puts its centred arrows above and below the slides.
 	if (
+		! imageSelector ||
 		! wrapper?.matches( IMAGE_ON_TOP_LAYOUTS ) ||
 		wrapper.classList.contains( 'is-direction-vertical' ) ||
 		! wrapper.classList.contains( 'center' ) ||
@@ -107,18 +103,15 @@ export const getArrowOffset = (
  * height, arrow position and layout are classes).
  *
  * @param {HTMLElement} wrapper       The block wrapper.
+ * @param {string}      imageSelector Selector of the card image. Without one
+ *                                    nothing is watched or reported.
  * @param {Function}    onChange      Called with the current offset; it may repeat.
- * @param {string}      imageSelector Selector of the card image.
  * @return {Function} Stops watching.
  */
-export const watchArrowOffset = (
-	wrapper,
-	onChange,
-	imageSelector = DEFAULT_IMAGE_SELECTOR
-) => {
+export const watchArrowOffset = ( wrapper, imageSelector, onChange ) => {
 	// The wrapper can live in the editor's canvas iframe, so use its window.
 	const view = wrapper?.ownerDocument.defaultView;
-	if ( ! view?.ResizeObserver ) {
+	if ( ! imageSelector || ! view?.ResizeObserver ) {
 		return () => {};
 	}
 	// No cache here: the editor also sets the offset from its own effect, and

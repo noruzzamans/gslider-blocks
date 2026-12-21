@@ -12,9 +12,6 @@ import { resolveCarouselDirection } from '@Carousel/carouselEffect';
 
 const DEVICES = [ 'Desktop', 'Tablet', 'Mobile' ];
 
-/** Wrapper class the builders use when a block passes none. */
-export const DEFAULT_WRAPPER_CLASS = 'gslider-post-carousel-wrapper';
-
 /**
  * Exact viewport range of each device, so a rule emitted for one device
  * never cascades into another.
@@ -60,9 +57,15 @@ const scopeToDevice = ( device, rule ) => `
  * @param {Object} attributes   Block attributes.
  * @param {string} device       Target device breakpoint.
  * @param {string} wrapperClass Class of the block wrapper.
+ * @param {Object} layout       What the block's layout fixes (see carouselEffect.js).
  * @return {string} CSS rule string.
  */
-const buildOutsideWrapperPaddingRule = ( attributes, device, wrapperClass ) => {
+const buildOutsideWrapperPaddingRule = (
+	attributes,
+	device,
+	wrapperClass,
+	layout
+) => {
 	const {
 		blockId,
 		navigationArrowPosition,
@@ -88,7 +91,7 @@ const buildOutsideWrapperPaddingRule = ( attributes, device, wrapperClass ) => {
 	} else if ( navigationArrowPosition === 'center' ) {
 		// A vertical carousel has its centred arrows above and below the slides.
 		paddingRule =
-			resolveCarouselDirection( attributes ) === 'vertical'
+			resolveCarouselDirection( attributes, layout ) === 'vertical'
 				? `padding: ${ offsetVal } 0;`
 				: `padding: 0 ${ offsetVal };`;
 	}
@@ -105,9 +108,10 @@ const buildOutsideWrapperPaddingRule = ( attributes, device, wrapperClass ) => {
  *
  * @param {Object} attributes   Block attributes.
  * @param {string} wrapperClass Class of the block wrapper.
+ * @param {Object} layout       What the block's layout fixes (see carouselEffect.js).
  * @return {string} Device-scoped CSS blocks.
  */
-const buildOutsideWrapperPadding = ( attributes, wrapperClass ) =>
+const buildOutsideWrapperPadding = ( attributes, wrapperClass, layout ) =>
 	DEVICES.filter( ( device ) =>
 		rendersControl( attributes, attributes.showNavigation, device )
 	)
@@ -117,7 +121,8 @@ const buildOutsideWrapperPadding = ( attributes, wrapperClass ) =>
 				buildOutsideWrapperPaddingRule(
 					attributes,
 					device,
-					wrapperClass
+					wrapperClass,
+					layout
 				)
 			)
 		)
@@ -183,12 +188,14 @@ const buildNavigationOffsets = ( attributes, device ) => {
  * @param {Object} attributes   Block attributes.
  * @param {string} device       Target device breakpoint.
  * @param {string} wrapperClass Class of the block wrapper.
+ * @param {Object} layout       What the block's layout fixes (see carouselEffect.js).
  * @return {string} CSS string.
  */
 export const buildNavigationStyles = (
 	attributes,
 	device,
-	wrapperClass = DEFAULT_WRAPPER_CLASS
+	wrapperClass,
+	layout = {}
 ) => {
 	const {
 		blockId,
@@ -289,7 +296,7 @@ export const buildNavigationStyles = (
 	);
 
 	return `
-        ${ buildOutsideWrapperPadding( attributes, wrapperClass ) }
+        ${ buildOutsideWrapperPadding( attributes, wrapperClass, layout ) }
 
         ${ wrapperSelector } {
             z-index: 100 !important;
@@ -456,11 +463,7 @@ const buildPaginationPositionRule = ( attributes, device ) => {
  * @param {string} wrapperClass Class of the block wrapper.
  * @return {string} CSS string.
  */
-export const buildPaginationStyles = (
-	attributes,
-	device,
-	wrapperClass = DEFAULT_WRAPPER_CLASS
-) => {
+export const buildPaginationStyles = ( attributes, device, wrapperClass ) => {
 	const {
 		blockId,
 		paginationPositionType,

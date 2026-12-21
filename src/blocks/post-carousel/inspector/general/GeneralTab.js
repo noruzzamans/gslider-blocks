@@ -13,6 +13,7 @@ import NavigationSettingsPanel from '@Carousel/inspector/NavigationSettingsPanel
 import PaginationSettingsPanel from '@Carousel/inspector/PaginationSettingsPanel';
 import PerformanceSeoPanel from './PerformanceSeoPanel';
 import { syncAllDevices } from '@Carousel/inspector/deviceIndependent';
+import slideLayout from '../../slideLayout';
 
 const DEVICE_INDEPENDENT_QUERY_KEYS = [ 'postsPerPage', 'offset' ];
 
@@ -37,6 +38,7 @@ const GeneralTab = ( {
 	onTogglePanel,
 } ) => {
 	const { showReadMoreButton, showNavigation, showPagination } = attributes;
+	const layout = slideLayout( attributes );
 
 	/**
 	 * Store the post count and offset on every breakpoint: the server runs
@@ -125,8 +127,8 @@ const GeneralTab = ( {
 				deviceType={ deviceType }
 				isOpen={ openPanel === 'carousel-settings' }
 				onToggle={ () => onTogglePanel( 'carousel-settings' ) }
-				isGridLayout={ attributes.postLayoutMode === 'grid' }
-				allowRows={ attributes.postLayoutMode !== 'newsroom' }
+				layout={ layout }
+				allowRows={ ! layout.stage }
 			/>
 
 			{ showNavigation?.[ deviceType ] && (
@@ -136,6 +138,7 @@ const GeneralTab = ( {
 					deviceType={ deviceType }
 					isOpen={ openPanel === 'navigation' }
 					onToggle={ () => onTogglePanel( 'navigation' ) }
+					layout={ layout }
 				/>
 			) }
 

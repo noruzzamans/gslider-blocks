@@ -15,13 +15,7 @@ const ROOT = path.resolve( __dirname, '../..' );
 
 const KNOWN_DEBT = {
 	'another block': [],
-	'a block name': [
-		'src/carousel/arrowPosition.js',
-		'src/carousel/carouselEffect.js',
-		'src/carousel/inspector/CarouselSettingsPanel.js',
-		'src/carousel/styling/buildNavPaginationStyles.js',
-		'src/carousel/view.js',
-	],
+	'a block name': [],
 };
 
 /**

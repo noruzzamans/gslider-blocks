@@ -22,6 +22,7 @@ import {
 	buildPaginationStyles,
 } from '@Carousel/styling/buildNavPaginationStyles';
 import { WRAPPER_CLASS } from './classNames';
+import slideLayout from './slideLayout';
 import {
 	buildExcerptStyles,
 	buildTitleStyles,
@@ -48,7 +49,12 @@ const buildResponsiveBreakpoint = ( attributes, device, maxWidth ) => `
         ${ buildGlobalResponsive( attributes, device ) }
         ${ buildCardResponsive( attributes, device ) }
         ${ buildContentWrapperStyles( attributes, device ) }
-        ${ buildNavigationStyles( attributes, device, WRAPPER_CLASS ) }
+        ${ buildNavigationStyles(
+			attributes,
+			device,
+			WRAPPER_CLASS,
+			slideLayout( attributes )
+		) }
         ${ buildPaginationStyles( attributes, device, WRAPPER_CLASS ) }
         ${ buildTitleStyles( attributes, device ) }
         ${ buildExcerptStyles( attributes, device ) }
@@ -86,7 +92,12 @@ const generatePostCarouselStyle = ( attributes ) => {
         ${ buildGlobalDesktop( attributes ) }
         ${ buildCardDesktop( attributes ) }
         ${ buildContentWrapperStyles( attributes, 'Desktop' ) }
-        ${ buildNavigationStyles( attributes, 'Desktop', WRAPPER_CLASS ) }
+        ${ buildNavigationStyles(
+			attributes,
+			'Desktop',
+			WRAPPER_CLASS,
+			slideLayout( attributes )
+		) }
         ${ buildPaginationStyles( attributes, 'Desktop', WRAPPER_CLASS ) }
         ${ buildTitleStyles( attributes, 'Desktop' ) }
         ${ buildExcerptStyles( attributes, 'Desktop' ) }

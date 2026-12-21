@@ -21,22 +21,22 @@ import { ARROW_OFFSET_PROPERTY, watchArrowOffset } from './arrowPosition';
 import initPlayPause from './playPause';
 import initFocusHold from './focusHold';
 
-/** Wrapper of the block whose carousels are initialized by default. */
-export const DEFAULT_WRAPPER_SELECTOR = '.gslider-post-carousel-wrapper';
-
 /**
  * Initialize the carousels of one dynamic block on the page. Call it once the
  * document has loaded.
  *
- * @param {string} wrapperSelector Selector of the block wrapper that holds the
- *                                 Swiper settings in `data-swiper-settings`.
+ * @param {string} wrapperSelector       Selector of the block wrapper that holds the
+ *                                       Swiper settings in `data-swiper-settings`.
+ * @param {Object} options               What differs per block.
+ * @param {string} options.imageSelector Selector of the card image that centred
+ *                                       arrows line up with (see arrowPosition.js).
  */
-const initCarousels = ( wrapperSelector = DEFAULT_WRAPPER_SELECTOR ) => {
+const initCarousels = ( wrapperSelector, { imageSelector } = {} ) => {
 	/**
-	 * Initialize every Post Carousel instance on the page idempotently.
+	 * Initialize every carousel of the block on the page idempotently.
 	 */
 	const initializeSliders = () => {
-		// Select all post carousel containers
+		// Select all carousel containers of the block
 		const sliders = document.querySelectorAll( wrapperSelector );
 
 		sliders.forEach( ( sliderContainer ) => {
@@ -261,15 +261,12 @@ const initCarousels = ( wrapperSelector = DEFAULT_WRAPPER_SELECTOR ) => {
 				}
 			} catch ( error ) {
 				delete sliderContainer.dataset.swiperInitialized;
-				console.error(
-					'Error initializing post carousel slider:',
-					error
-				);
+				console.error( 'Error initializing carousel:', error );
 			}
 
 			// Keep centred arrows level with the card image. The arrows carry
 			// a transition, which is skipped so they do not slide into place.
-			watchArrowOffset( sliderContainer, ( offset ) => {
+			watchArrowOffset( sliderContainer, imageSelector, ( offset ) => {
 				if (
 					sliderContainer.style.getPropertyValue(
 						ARROW_OFFSET_PROPERTY

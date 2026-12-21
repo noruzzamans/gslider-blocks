@@ -542,8 +542,8 @@ async function generate() {
 		carouselEffects: optionValues(
 			constantsModule.CAROUSEL_EFFECT_OPTIONS
 		),
-		postCarouselEffects: optionValues(
-			constantsModule.POST_CAROUSEL_EFFECT_OPTIONS
+		cardCarouselEffects: optionValues(
+			constantsModule.CARD_CAROUSEL_EFFECT_OPTIONS
 		),
 		sliderTypes: optionValues( constantsModule.SLIDER_TYPE ),
 	};
@@ -573,7 +573,7 @@ async function generate() {
 		} else if ( slug !== 'flexi-content-item' ) {
 			allowedEffects.carouselEffect =
 				slug === 'post-carousel' || slug === 'product-carousel'
-					? constants.postCarouselEffects
+					? constants.cardCarouselEffects
 					: constants.carouselEffects;
 		}
 		if (

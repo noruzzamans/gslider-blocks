@@ -167,6 +167,7 @@ const ArrowMediaControl = ( {
  * @param {string}   props.deviceType    Active responsive viewport.
  * @param {boolean}  props.isOpen        Whether panel is expanded.
  * @param {Function} props.onToggle      Panel toggle callback.
+ * @param {Object}   props.layout        What the block's layout fixes (see carouselEffect.js).
  * @return {Element} Navigation settings panel element.
  */
 const NavigationSettingsPanel = ( {
@@ -175,6 +176,7 @@ const NavigationSettingsPanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
+	layout = {},
 } ) => {
 	const {
 		showThumbsNav,
@@ -208,12 +210,12 @@ const NavigationSettingsPanel = ( {
 					setAttributes( { showThumbsNav: value } )
 				}
 			/>
-			{ showThumbsNav && ! showsThumbStrip( attributes ) && (
+			{ showThumbsNav && ! showsThumbStrip( attributes, layout ) && (
 				<p className="components-base-control__help">
 					{ THUMB_STRIP_NOTE }
 				</p>
 			) }
-			{ showsThumbStrip( attributes ) && (
+			{ showsThumbStrip( attributes, layout ) && (
 				<SwitcherControl
 					label={ __( 'Thumbnail Size', 'gslider-blocks' ) }
 					options={ THUMB_SIZE_OPTIONS }

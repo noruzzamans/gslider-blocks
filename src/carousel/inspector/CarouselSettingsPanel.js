@@ -1,7 +1,7 @@
 /* eslint-disable import/no-unresolved */
 import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl, RangeControl } from '@wordpress/components';
-import { POST_CAROUSEL_EFFECT_OPTIONS, SLIDER_DIRECTION } from '@Constants';
+import { CARD_CAROUSEL_EFFECT_OPTIONS, SLIDER_DIRECTION } from '@Constants';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import SelectControls from '@Components/select-controls';
 import Select2Control from '@Components/select2-control';
@@ -100,9 +100,9 @@ const AUTOPLAY_PROGRESS_POSITION_OPTIONS = [
  * @param {boolean}  props.isOpen        Whether panel is expanded.
  * @param {Function} props.onToggle      Panel toggle callback.
  * @param {boolean}  props.progressLine  Whether the block offers the autoplay progress line.
- * @param {boolean}  props.isGridLayout  Whether the block shows one fixed grid per slide
- *                                       (Post Carousel's Overlay Grid), which has no
- *                                       carousel mode, columns, step or rows.
+ * @param {Object}   props.layout        What the block's layout fixes (see carouselEffect.js).
+ *                                       A `paged` layout shows one fixed grid per slide and
+ *                                       has no carousel mode, columns, step or rows.
  * @param {boolean}  props.allowRows     Whether the block's layout can show more than one row.
  * @param {Element}  props.children      Extra controls for the Standard Carousel,
  *                                       printed after the transition speed.
@@ -115,7 +115,7 @@ const CarouselSettingsPanel = ( {
 	isOpen,
 	onToggle,
 	progressLine = true,
-	isGridLayout = false,
+	layout = {},
 	allowRows = true,
 	children = null,
 } ) => {
@@ -152,8 +152,10 @@ const CarouselSettingsPanel = ( {
 		carouselVerticalHeight,
 	} = attributes;
 
+	const isGridLayout = Boolean( layout.paged );
 	const activeMode = isGridLayout ? 'carousel' : carouselMode || 'carousel';
-	const isVertical = resolveCarouselDirection( attributes ) === 'vertical';
+	const isVertical =
+		resolveCarouselDirection( attributes, layout ) === 'vertical';
 
 	return (
 		<PanelBody
@@ -177,7 +179,7 @@ const CarouselSettingsPanel = ( {
 			{ activeMode !== 'marquee' && (
 				<Select2Control
 					label={ __( 'Transition Effect', 'gslider-blocks' ) }
-					options={ POST_CAROUSEL_EFFECT_OPTIONS }
+					options={ CARD_CAROUSEL_EFFECT_OPTIONS }
 					value={ carouselEffect }
 					onChange={ ( value ) =>
 						setAttributes( { carouselEffect: value } )
@@ -257,7 +259,7 @@ const CarouselSettingsPanel = ( {
 
 			{ activeMode !== 'marquee' &&
 				SINGLE_POST_EFFECTS.includes( carouselEffect ) &&
-				! canFade( attributes ) && (
+				! canFade( attributes, layout ) && (
 					<p className="components-base-control__help">
 						{ FADE_NOTE }
 					</p>
