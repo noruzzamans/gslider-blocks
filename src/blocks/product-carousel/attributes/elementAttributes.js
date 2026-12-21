@@ -7,7 +7,7 @@ import {
 	backgroundAttributes,
 	borderAttributes,
 	boxShadowAttributes,
-} from '@Carousel/attributes/attributeSets';
+} from '@Components/attribute-sets';
 import BADGE_KEYS, { badgePrefix } from './badgeKeys';
 import { DEFAULT_PRODUCT_ELEMENT_ORDER } from '../content-order';
 

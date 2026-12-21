@@ -6,10 +6,7 @@ import ImageControl from '@Components/image-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import Select2Control from '@Components/select2-control';
 import SwitcherControl from '@Components/switcher-control';
-import {
-	spacingKeys,
-	BoundBorderGroup,
-} from '@Carousel/inspector/sharedControls';
+import { spacingKeys, BoundBorderGroup } from '@Components/bound-controls';
 
 /** Aspect ratios of the image. */
 const RATIOS = [

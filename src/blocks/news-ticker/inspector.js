@@ -18,7 +18,7 @@ import {
 	BoundTypographyControl,
 	BoundColorSwitcherControl,
 	BoundSpacingControl,
-} from '@Carousel/inspector/sharedControls';
+} from '@Components/bound-controls';
 import { syncAllDevices } from '@Carousel/inspector/deviceIndependent';
 import AdvancedTab from '@Carousel/inspector/AdvancedTab';
 

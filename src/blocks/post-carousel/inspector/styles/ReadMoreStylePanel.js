@@ -14,7 +14,7 @@ import {
 	BoundBorderGroup,
 	BoundBoxShadowControl,
 	BoundSpacingControl,
-} from '@Carousel/inspector/sharedControls';
+} from '@Components/bound-controls';
 
 const BUTTON_HOVER_ANIMATIONS = [
 	{ label: __( 'None', 'gslider-blocks' ), value: 'none' },

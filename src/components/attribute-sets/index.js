@@ -2,7 +2,7 @@
  * Builders for the standard attribute key sets of one element (AGENTS.md):
  * typography, spacing, a normal / hover colour, a background, a border and
  * a box shadow. The keys and defaults match the ones Post Carousel writes out
- * by hand, so the shared inspector controls (`@Carousel/inspector/sharedControls`)
+ * by hand, so the shared inspector controls (`@Components/bound-controls`)
  * and style helpers (`@Carousel/styling/styleHelpers`) read them by prefix.
  */
 

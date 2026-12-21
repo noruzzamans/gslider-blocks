@@ -10,7 +10,7 @@ import {
 	BoundSpacingControl,
 	BoundTypographyControl,
 	BoundColorSwitcherControl,
-} from '@Carousel/inspector/sharedControls';
+} from '@Components/bound-controls';
 
 /** Sale badge corners; left and right mirror on right-to-left sites. */
 const BADGE_POSITIONS = [

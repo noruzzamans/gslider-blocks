@@ -13,7 +13,7 @@ import {
 	BoundTypographyControl,
 	BoundBackgroundControl,
 	BoundSpacingControl,
-} from '@Carousel/inspector/sharedControls';
+} from '@Components/bound-controls';
 import { syncAllDevices } from '@Carousel/inspector/deviceIndependent';
 
 const LIMIT_TYPE_OPTIONS = [

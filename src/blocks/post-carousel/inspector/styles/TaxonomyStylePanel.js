@@ -12,7 +12,7 @@ import {
 	BoundBorderGroup,
 	BoundBoxShadowControl,
 	BoundSpacingControl,
-} from '@Carousel/inspector/sharedControls';
+} from '@Components/bound-controls';
 
 /**
  * Shared style inspector panel for post categories and tags taxonomy badges.

@@ -6,7 +6,7 @@ import { syncAllDevices } from '@Carousel/inspector/deviceIndependent';
 import {
 	BoundTypographyControl,
 	BoundColorSwitcherControl,
-} from '@Carousel/inspector/sharedControls';
+} from '@Components/bound-controls';
 
 /**
  * General panel for the category and tag labels: how many terms show and

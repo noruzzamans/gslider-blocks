@@ -9,7 +9,7 @@ import { syncAllDevices } from '@Carousel/inspector/deviceIndependent';
 import {
 	BoundTypographyControl,
 	BoundColorSwitcherControl,
-} from '@Carousel/inspector/sharedControls';
+} from '@Components/bound-controls';
 
 /** Where the text comes from. */
 const SOURCES = [

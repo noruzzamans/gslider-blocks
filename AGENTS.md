@@ -135,5 +135,6 @@ When developing or modifying code in this repository, reference the dedicated wo
     - A block never uses another block's files: no import from `src/blocks/<other>/` in JS or SCSS, and no `GSlider\Blocks\<Other>\` class in PHP. Changing one block must not be able to break another.
     - Code that a second block needs moves to a shared folder instead of being copied or imported across blocks: slider code to `src/carousel/` (JS, SCSS) and `includes/Carousel/` (PHP), query code to `includes/Query/` and `src/utils/`.
     - Shared code never uses a block's files and never names a block. What differs per block (a wrapper class, a selector, a layout mode) is passed in as an argument or a prop.
+    - Controls that know nothing about any block or about sliders live in `src/components/`: `bound-controls` (the existing controls bound to an attribute prefix) and `attribute-sets` (builders for the standard attribute keys). `src/components/` uses neither blocks nor `src/carousel/`.
     - `src/carousel/` and `includes/Carousel/` are used by several blocks at once: a change there must show that every block using the code still gives the same markup and `blockStyle`.
     - `src/test/codeBoundaries.js` checks these rules on every PR. Its `KNOWN_DEBT` list names the places that still break them; entries are only ever removed.

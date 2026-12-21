@@ -8,7 +8,7 @@ import {
 	BoundTypographyControl,
 	BoundColorSwitcherControl,
 	BoundBorderGroup,
-} from '@Carousel/inspector/sharedControls';
+} from '@Components/bound-controls';
 
 /**
  * General panel for the add to cart button: its text.

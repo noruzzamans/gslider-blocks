@@ -1933,7 +1933,7 @@ var carouselLayoutAttributes = {
 };
 var carouselLayoutAttributes_default = carouselLayoutAttributes;
 
-// ../../src/carousel/attributes/attributeSets.js
+// ../../src/components/attribute-sets/index.js
 var SIDES = { top: "", right: "", bottom: "", left: "" };
 var responsive = (value) => ({
   type: "object",

@@ -11,7 +11,7 @@ import {
 	BoundBackgroundControl,
 	BoundBorderGroup,
 	BoundBoxShadowControl,
-} from '@Carousel/inspector/sharedControls';
+} from '@Components/bound-controls';
 
 /** Where the name, price and button sit, relative to the image. */
 const CONTENT_POSITIONS = [

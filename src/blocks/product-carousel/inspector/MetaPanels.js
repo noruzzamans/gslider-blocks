@@ -3,7 +3,7 @@ import { __ } from '@wordpress/i18n';
 import { PanelBody } from '@wordpress/components';
 import ColorControl from '@Components/color-control';
 import InputControls from '@Components/input-control';
-import { BoundTypographyControl } from '@Carousel/inspector/sharedControls';
+import { BoundTypographyControl } from '@Components/bound-controls';
 import { META_FIELDS } from '../components/metaFields';
 
 /**

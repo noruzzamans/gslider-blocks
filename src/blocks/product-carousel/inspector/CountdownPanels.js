@@ -3,7 +3,7 @@ import { __ } from '@wordpress/i18n';
 import { PanelBody } from '@wordpress/components';
 import ColorControl from '@Components/color-control';
 import SwitcherControl from '@Components/switcher-control';
-import { BoundTypographyControl } from '@Carousel/inspector/sharedControls';
+import { BoundTypographyControl } from '@Components/bound-controls';
 
 /** Countdown looks. */
 const STYLES = [

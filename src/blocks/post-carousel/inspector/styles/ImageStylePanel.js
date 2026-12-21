@@ -10,7 +10,7 @@ import {
 	BoundBackgroundControl,
 	BoundBorderGroup,
 	BoundBoxShadowControl,
-} from '@Carousel/inspector/sharedControls';
+} from '@Components/bound-controls';
 
 const OBJECT_FIT_OPTIONS = [
 	{ label: __( 'Cover', 'gslider-blocks' ), value: 'cover' },
