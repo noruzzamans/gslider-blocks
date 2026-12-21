@@ -217,10 +217,18 @@ if ( ! class_exists( SwiperSettingsBuilder::class, false ) ) {
                     'onlyInViewport' => true,
                     'pageUpDown'     => false,
                 ) : false,
+                // Swiper 14 injects its own arrow icon unless `addIcons` is off.
+                // Our stylesheet draws the default arrow, sized by the saved
+                // `font-size` on `::after`, so the injected icon stays off.
+                // An empty block ID (patterns, old posts) must not leave a
+                // ". .swiper-button-…" selector: Swiper drops it and the
+                // arrows never bind. Scope to the wrapper instead, as
+                // view.js does for the static blocks.
                 'navigation'     => array(
-                    'enabled' => $context['any_navigation_enabled'],
-                    'nextEl'  => '.' . $block_id . ' .swiper-button-next',
-                    'prevEl'  => '.' . $block_id . ' .swiper-button-prev',
+                    'enabled'  => $context['any_navigation_enabled'],
+                    'nextEl'   => '' !== $block_id ? '.' . $block_id . ' .swiper-button-next' : '.swiper-button-next',
+                    'prevEl'   => '' !== $block_id ? '.' . $block_id . ' .swiper-button-prev' : '.swiper-button-prev',
+                    'addIcons' => false,
                 ),
                 'pagination'     => array(
                     'enabled'        => $context['any_pagination_enabled'],

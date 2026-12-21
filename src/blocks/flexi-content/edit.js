@@ -296,6 +296,8 @@ export default function Edit( {
 				? {
 						prevEl: prevRef.current,
 						nextEl: nextRef.current,
+						// Our stylesheet draws the default arrow.
+						addIcons: false,
 				  }
 				: false,
 			pagination: showPagination?.[ deviceType ]

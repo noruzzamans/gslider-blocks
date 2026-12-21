@@ -91,6 +91,40 @@
 	}
 
 	/*
+	 * Swiper 14 draws the default arrow as an injected SVG and has no
+	 * `::after` glyph. Draw the chevron here instead, sized in `em`, so the
+	 * saved `font-size` on `::after` (the Arrow Size setting) keeps working
+	 * on blocks saved before this change. The width restores the Swiper 11
+	 * button box (27px at the 44px default size). The same rules ship in
+	 * the vendored Swiper stylesheet for blocks that never load this mixin.
+	 */
+	.gslider-navigation-default-icon-wrapper {
+
+		.swiper-button-prev,
+		.swiper-button-next {
+			width: calc(var(--swiper-navigation-size, 44px) / 44 * 27);
+
+			&::after {
+				content: "";
+				display: block;
+				width: 0.55em;
+				height: 1em;
+				background-color: currentcolor;
+				mask: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200.28%2011%2020%27%3E%3Cpath%20d=%27M10.434%209.552.65%2019.094a.8.8%200%201%201-1.13-1.13L8.35%209.13.52%201.297A.8.8%200%200%201%201.65.166L10.434%208.95a.8.8%200%200%201%200%201.132Z%27%20fill=%27black%27/%3E%3C/svg%3E) center / contain no-repeat;
+			}
+		}
+
+		.swiper-button-prev::after {
+			transform: rotate(180deg);
+		}
+
+		/* Safety net for settings saved before `addIcons: false` was set. */
+		.swiper-navigation-icon {
+			display: none;
+		}
+	}
+
+	/*
 	 * A centred arrow hangs on its `top` by its own middle. Swiper's negative
 	 * margin does that only for its default arrow height.
 	 */
@@ -108,11 +142,11 @@
 	[dir="rtl"] & > .gslider-navigation-default-icon-wrapper {
 
 		.swiper-button-prev::after {
-			content: "next";
+			transform: rotate(0deg);
 		}
 
 		.swiper-button-next::after {
-			content: "prev";
+			transform: rotate(180deg);
 		}
 	}
 

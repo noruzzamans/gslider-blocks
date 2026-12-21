@@ -115,6 +115,7 @@ class SwiperSettingsBuilderTest {
 		$this->test_pagination_styles();
 		$this->test_adaptive_height();
 		$this->test_rows();
+		$this->test_empty_block_id_keeps_arrow_selectors_valid();
 		fwrite( STDOUT, "\nAll SwiperSettingsBuilder unit tests passed successfully!\n" );
 	}
 
@@ -138,6 +139,7 @@ class SwiperSettingsBuilderTest {
 		$this->assert_same( 800, $settings['breakpoints'][0]['speed'], 'The default speed is 800' );
 		$this->assert_same( false, $settings['breakpoints'][0]['navigation']['enabled'], 'Arrows follow the per-device map on phones' );
 		$this->assert_same( '.gslider-test1234 .swiper-button-next', $settings['navigation']['nextEl'], 'The next arrow is selected inside the block' );
+		$this->assert_same( false, $settings['navigation']['addIcons'], 'Swiper does not inject its own arrow icon' );
 		$this->assert_same( '.gslider-test1234 .swiper-pagination-post-carousel', $settings['pagination']['el'], 'The pagination is selected by the class the block passes' );
 		$this->assert_same( false, isset( $settings['direction'] ) || isset( $settings['centeredSlides'] ) || isset( $settings['fadeEffect'] ), 'A plain carousel sets no direction, centring or fade' );
 	}
@@ -412,6 +414,21 @@ class SwiperSettingsBuilderTest {
 			$this->assert_same( false, isset( $settings['breakpoints'][1025]['grid'] ), 'A ' . $name . ' carousel keeps one row' );
 		}
 		$this->assert_same( false, isset( $this->build( $on + array( 'centeredSlides' => true ), $this->context() )['breakpoints'][1025]['grid'] ), 'A centred carousel keeps one row' );
+	}
+
+	/**
+	 * Patterns and old posts can carry no block ID. The arrow selectors must
+	 * stay valid class selectors, never ". .swiper-button-…", which Swiper
+	 * drops so the arrows never bind.
+	 *
+	 * @return void
+	 */
+	public function test_empty_block_id_keeps_arrow_selectors_valid(): void {
+		$settings = $this->build( array(), $this->context( array( 'block_id' => '' ) ) );
+
+		$this->assert_same( '.swiper-button-next', $settings['navigation']['nextEl'], 'A missing block ID leaves a plain next selector' );
+		$this->assert_same( '.swiper-button-prev', $settings['navigation']['prevEl'], 'A missing block ID leaves a plain prev selector' );
+		$this->assert_same( false, $settings['navigation']['addIcons'], 'Swiper does not inject its own arrow icon' );
 	}
 }
 

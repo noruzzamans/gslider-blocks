@@ -334,7 +334,9 @@ const initNewsTicker = ( SwiperClass, wrapper, settings ) => {
 
 	const swiper = new SwiperClass( track, {
 		...settings,
-		navigation: prevEl || nextEl ? { prevEl, nextEl } : false,
+		// The buttons carry their own chevron svg, so no injected icon.
+		navigation:
+			prevEl || nextEl ? { prevEl, nextEl, addIcons: false } : false,
 		// Swiper's a11y module labels the buttons; keep the translated labels.
 		a11y: {
 			prevSlideMessage: prevEl?.getAttribute( 'aria-label' ) || '',

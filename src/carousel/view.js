@@ -58,6 +58,15 @@ const initCarousels = ( wrapperSelector, { imageSelector } = {} ) => {
 					applyPaginationStyle( settings );
 					applyAdaptiveHeight( settings, prefersReducedMotion() );
 
+					// Swiper 14 injects its own arrow icon. Our stylesheet
+					// draws the default arrow, sized by the saved CSS.
+					if (
+						settings.navigation &&
+						typeof settings.navigation === 'object'
+					) {
+						settings.navigation.addIcons = false;
+					}
+
 					if (
 						sliderContainer.classList.contains(
 							'is-layout-newsroom'
