@@ -661,7 +661,8 @@ if ( ! class_exists( StyleGenerator::class, false ) ) {
          *
          * Only the preludes the editor emits are accepted: optional
          * `only`/`not` plus a media type, joined `and` conditions with px
-         * width/height features, orientation, and reduced-motion. The
+         * width/height features, orientation, reduced-motion, hover, and
+         * pointer features. The
          * validated prelude is rebuilt from the matched parts, so stray
          * braces or selector text in the header never reach the output.
          * Anything else returns an empty string and the block is dropped.
@@ -684,10 +685,12 @@ if ( ! class_exists( StyleGenerator::class, false ) ) {
 
             $condition = '(?:\\(\\s*(?:min|max)?-?(?:width|height)\\s*:\\s*\\d+(?:\\.\\d+)?px\\s*\\)'
                 . '|\\(\\s*orientation\\s*:\\s*(?:portrait|landscape)\\s*\\)'
-                . '|\\(\\s*prefers-reduced-motion\\s*:\\s*(?:reduce|no-preference)\\s*\\))';
+                . '|\\(\\s*prefers-reduced-motion\\s*:\\s*(?:reduce|no-preference)\\s*\\)'
+                . '|\\(\\s*hover\\s*:\\s*(?:hover|none)\\s*\\)'
+                . '|\\(\\s*pointer\\s*:\\s*(?:fine|coarse|none)\\s*\\))';
             $query     = '(?:(?:only|not)\\s+)?(?:screen|print|all)(?:\\s+and\\s+' . $condition . ')*'
                 . '|' . $condition . '(?:\\s+and\\s+' . $condition . ')*';
-            $pattern   = '/^' . $query . '(?:\\s*,\\s*' . $query . ')*$/i';
+            $pattern   = '/^(?:' . $query . ')(?:\\s*,\\s*(?:' . $query . '))*$/i';
 
             if ( 1 !== preg_match( $pattern, $rest ) ) {
                 return '';
