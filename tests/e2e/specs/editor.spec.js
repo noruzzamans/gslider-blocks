@@ -103,6 +103,49 @@ for ( const block of BLOCKS ) {
 	} );
 }
 
+test( 'a new testimonial has the spacing its settings show, a saved one keeps its own', async ( {
+	page,
+} ) => {
+	// Wide enough for the canvas to use the desktop spacing.
+	await page.setViewportSize( { width: 1800, height: 900 } );
+	await openEditor( page, '/wp-admin/post-new.php?post_type=page' );
+
+	// A testimonial from before: it was saved without the default spacing.
+	await page.evaluate( async () => {
+		const [ saved ] = await window.wp.apiFetch( {
+			path: '/wp/v2/pages?slug=testimonial&context=edit&_fields=content',
+		} );
+		const { createBlock, parse } = window.wp.blocks;
+		window.wp.data
+			.dispatch( 'core/block-editor' )
+			.insertBlocks( [
+				...parse( saved.content.raw ),
+				createBlock( 'gslider-blocks/testimonial' ),
+			] );
+	} );
+
+	const testimonials = page
+		.frameLocator( 'iframe[name="editor-canvas"]' )
+		.locator( '[data-type="gslider-blocks/testimonial"]' );
+	await expect( testimonials ).toHaveCount( 2 );
+	const content = ( index ) =>
+		testimonials
+			.nth( index )
+			.locator( '.gslider-content-inner-wrapper' )
+			.first();
+	const title = ( index ) =>
+		testimonials
+			.nth( index )
+			.locator( '.gslider-testimonial-title' )
+			.first();
+
+	await expect( content( 1 ) ).toHaveCSS( 'padding', '30px' );
+	await expect( title( 1 ) ).toHaveCSS( 'margin-bottom', '12px' );
+
+	await expect( content( 0 ) ).toHaveCSS( 'padding', '0px' );
+	await expect( title( 0 ) ).not.toHaveCSS( 'margin-bottom', '12px' );
+} );
+
 test( 'saved sliders and patterns are still valid', async ( { page } ) => {
 	await openEditor( page, '/wp-admin/post-new.php?post_type=page' );
 

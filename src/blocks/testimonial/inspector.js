@@ -1043,6 +1043,43 @@ const Inspector = ( {
 	] );
 	/** end if have default padding then set the css style */
 
+	/**
+	 * The default content padding and title margin, for a new block only. A
+	 * block that already has its style keeps the look it was published with.
+	 */
+	useEffect( () => {
+		if ( blockStyle ) {
+			return;
+		}
+		setAttributes( {
+			contentPaddingDesktopCssStyle: spacingFormat(
+				contentPaddingDesktop,
+				contentPaddingUnits.Desktop
+			),
+			contentPaddingTabletCssStyle: spacingFormat(
+				contentPaddingTablet,
+				contentPaddingUnits.Tablet
+			),
+			contentPaddingMobileCssStyle: spacingFormat(
+				contentPaddingMobile,
+				contentPaddingUnits.Mobile
+			),
+
+			testimonialTitleDesktopMarginCssStyle: spacingFormat(
+				testimonialTitleDesktopMargin,
+				testimonialTitleMarginUnits.Desktop
+			),
+			testimonialTitleTabletMarginCssStyle: spacingFormat(
+				testimonialTitleTabletMargin,
+				testimonialTitleMarginUnits.Tablet
+			),
+			testimonialTitleMobileMarginCssStyle: spacingFormat(
+				testimonialTitleMobileMargin,
+				testimonialTitleMarginUnits.Mobile
+			),
+		} );
+	}, [] );
+
 	/** Load Google Font */
 	LoadGoogleFont( authorNameFontFamily );
 	LoadGoogleFont( authorDesignationFontFamily );
