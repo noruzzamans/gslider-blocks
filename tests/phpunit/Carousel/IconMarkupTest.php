@@ -2,13 +2,14 @@
 /**
  * Unit tests for GSlider\Carousel\IconMarkup.
  *
- * Verifies that saved markup is returned as it is, that a default icon without
+ * Verifies that saved markup is sanitized, that a default icon without
  * saved markup gets its own, and that the bundled paths match the icon library
  * across PHP 7.4 through 8.5.
  *
  * @package GSlider\Tests\Carousel
  */
 
+require_once dirname( __DIR__ ) . '/stubs/wp-kses-escaping.php';
 require_once dirname( __DIR__ ) . '/bootstrap.php';
 
 set_error_handler(
@@ -61,7 +62,7 @@ class IconMarkupTest {
 	}
 
 	/**
-	 * Saved markup is returned unchanged.
+	 * Saved markup is sanitized before it is returned.
 	 *
 	 * @return void
 	 */
@@ -70,7 +71,32 @@ class IconMarkupTest {
 			'anyIcon'     => 'star',
 			'anyIconHtml' => '<svg><path d="M0 0"></path></svg>',
 		);
-		$this->assert_same( $attributes['anyIconHtml'], IconMarkup::resolve( $attributes, 'anyIcon', 'arrow-right' ), 'Saved markup is returned as it is' );
+		$this->assert_same( $attributes['anyIconHtml'], IconMarkup::resolve( $attributes, 'anyIcon', 'arrow-right' ), 'Clean saved markup is returned unchanged' );
+
+		$dirty = array(
+			'anyIcon'     => 'star',
+			'anyIconHtml' => '<svg onclick="alert(1)"><script>alert(2)</script><path d="M0 0"/></svg>',
+		);
+		$clean = IconMarkup::resolve( $dirty, 'anyIcon', 'arrow-right' );
+		$this->assert_same( false, strpos( $clean, 'script' ), 'Script subtree is stripped from saved markup' );
+		$this->assert_same( false, strpos( $clean, 'onclick' ), 'Event handlers are stripped with the script case too' );
+		$this->assert_same( true, false !== strpos( $clean, '<path' ), 'The drawing is kept after stripping the script' );
+
+		$only_script = array(
+			'anyIcon'     => 'star',
+			'anyIconHtml' => '<svg><script>alert(1)</script></svg>',
+		);
+		$only_clean = IconMarkup::resolve( $only_script, 'anyIcon', 'arrow-right' );
+		$this->assert_same( false, strpos( $only_clean, 'script' ), 'Saved markup with only a script keeps no script content' );
+		$this->assert_same( false, strpos( $only_clean, 'alert' ), 'Saved markup with only a script keeps no script text' );
+
+		$kept = array(
+			'anyIcon'     => 'star',
+			'anyIconHtml' => '<svg><path d="M0 0" onclick="alert(1)"/></svg>',
+		);
+		$clean_kept = IconMarkup::resolve( $kept, 'anyIcon', 'arrow-right' );
+		$this->assert_same( false, strpos( $clean_kept, 'onclick' ), 'Event handlers are stripped from saved markup' );
+		$this->assert_same( true, false !== strpos( $clean_kept, '<path' ), 'The drawing is kept after stripping' );
 	}
 
 	/**

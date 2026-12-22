@@ -6,10 +6,8 @@ import ImageControl from '@Components/image-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import Select2Control from '@Components/select2-control';
 import SwitcherControl from '@Components/switcher-control';
-import {
-	spacingKeys,
-	BoundBorderGroup,
-} from '@Carousel/inspector/sharedControls';
+import ResponsiveSpacingControl from '@Components/responsive-spacing-control';
+import { BORDER_STYLES, NORMAL_HOVER } from '@Constants';
 
 /** Aspect ratios of the image. */
 const RATIOS = [
@@ -94,18 +92,122 @@ const ImageStylePanel = ( {
 			resetFallbackValue=""
 			isRangeUnit={ false }
 		/>
-		<BoundBorderGroup
-			prefix="productImage"
-			deviceType={ deviceType }
-			attributes={ attributes }
-			setAttributes={ setAttributes }
-			borderWidthKeys={ spacingKeys( 'productImage', 'Border', true ) }
-			borderRadiusKeys={ spacingKeys(
-				'productImage',
-				'BorderRadius',
-				true
+		<>
+			<Select2Control
+				label={ __( 'Border Style', 'gslider-blocks' ) }
+				options={ BORDER_STYLES }
+				value={ attributes.productImageBorder }
+				onChange={ ( value ) =>
+					setAttributes( { productImageBorder: value } )
+				}
+			/>
+			<SwitcherControl
+				label={ __( 'Border Color', 'gslider-blocks' ) }
+				options={ NORMAL_HOVER }
+				value={ attributes.productImageBorderColorSwitcher }
+				onChange={ ( value ) =>
+					setAttributes( { productImageBorderColorSwitcher: value } )
+				}
+			/>
+			{ attributes.productImageBorderColorSwitcher === 'normal' && (
+				<ColorControl
+					label={ __( 'Normal Color', 'gslider-blocks' ) }
+					color={ attributes.productImageBorderColor }
+					onChangeColor={ ( value ) =>
+						setAttributes( { productImageBorderColor: value } )
+					}
+				/>
 			) }
-		/>
+			{ attributes.productImageBorderColorSwitcher === 'hover' && (
+				<ColorControl
+					label={ __( 'Hover Color', 'gslider-blocks' ) }
+					color={ attributes.productImageBorderHoverColor }
+					onChangeColor={ ( value ) =>
+						setAttributes( { productImageBorderHoverColor: value } )
+					}
+				/>
+			) }
+			<ResponsiveSpacingControl
+				label={ __( 'Border Width', 'gslider-blocks' ) }
+				deviceType={ deviceType }
+				onChangeDeviceType={ ( value ) =>
+					setAttributes( { deviceType: value } )
+				}
+				units={ attributes.productImageBorderUnits }
+				onChangeUnits={ ( value ) =>
+					setAttributes( { productImageBorderUnits: value } )
+				}
+				desktopSpacing={ attributes.productImageBorderDesktop }
+				onChangeDesktopSpacing={ ( value ) =>
+					setAttributes( { productImageBorderDesktop: value } )
+				}
+				desktopSpacingStyle={ ( value ) =>
+					setAttributes( {
+						productImageBorderDesktopCssStyle: value,
+					} )
+				}
+				tabletSpacing={ attributes.productImageBorderTablet }
+				onChangeTabletSpacing={ ( value ) =>
+					setAttributes( { productImageBorderTablet: value } )
+				}
+				tabletSpacingStyle={ ( value ) =>
+					setAttributes( { productImageBorderTabletCssStyle: value } )
+				}
+				mobileSpacing={ attributes.productImageBorderMobile }
+				onChangeMobileSpacing={ ( value ) =>
+					setAttributes( { productImageBorderMobile: value } )
+				}
+				mobileSpacingStyle={ ( value ) =>
+					setAttributes( { productImageBorderMobileCssStyle: value } )
+				}
+				isLinked={ attributes.productImageBorderLink }
+				onChangeLink={ ( value ) =>
+					setAttributes( { productImageBorderLink: value } )
+				}
+			/>
+			<ResponsiveSpacingControl
+				label={ __( 'Border Radius', 'gslider-blocks' ) }
+				deviceType={ deviceType }
+				onChangeDeviceType={ ( value ) =>
+					setAttributes( { deviceType: value } )
+				}
+				units={ attributes.productImageBorderRadiusUnits }
+				onChangeUnits={ ( value ) =>
+					setAttributes( { productImageBorderRadiusUnits: value } )
+				}
+				desktopSpacing={ attributes.productImageBorderRadiusDesktop }
+				onChangeDesktopSpacing={ ( value ) =>
+					setAttributes( { productImageBorderRadiusDesktop: value } )
+				}
+				desktopSpacingStyle={ ( value ) =>
+					setAttributes( {
+						productImageBorderRadiusDesktopCssStyle: value,
+					} )
+				}
+				tabletSpacing={ attributes.productImageBorderRadiusTablet }
+				onChangeTabletSpacing={ ( value ) =>
+					setAttributes( { productImageBorderRadiusTablet: value } )
+				}
+				tabletSpacingStyle={ ( value ) =>
+					setAttributes( {
+						productImageBorderRadiusTabletCssStyle: value,
+					} )
+				}
+				mobileSpacing={ attributes.productImageBorderRadiusMobile }
+				onChangeMobileSpacing={ ( value ) =>
+					setAttributes( { productImageBorderRadiusMobile: value } )
+				}
+				mobileSpacingStyle={ ( value ) =>
+					setAttributes( {
+						productImageBorderRadiusMobileCssStyle: value,
+					} )
+				}
+				isLinked={ attributes.productImageBorderRadiusLink }
+				onChangeLink={ ( value ) =>
+					setAttributes( { productImageBorderRadiusLink: value } )
+				}
+			/>
+		</>
 		<ImageControl
 			label={ __( 'Placeholder Image', 'gslider-blocks' ) }
 			imageUrl={ attributes.productPlaceholderUrl }

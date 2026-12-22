@@ -1,17 +1,13 @@
 /* eslint-disable import/no-unresolved */
 import { __ } from '@wordpress/i18n';
 import { PanelBody } from '@wordpress/components';
-import { NORMAL_ACTIVE } from '@Constants';
+import { NORMAL_ACTIVE, BORDER_STYLES, NORMAL_HOVER } from '@Constants';
 import SwitcherControl from '@Components/switcher-control';
 import ColorControl from '@Components/color-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
-import {
-	spacingKeys,
-	BoundTypographyControl,
-	BoundColorSwitcherControl,
-	BoundBorderGroup,
-	BoundSpacingControl,
-} from './sharedControls';
+import ResponsiveSpacingControl from '@Components/responsive-spacing-control';
+import Select2Control from '@Components/select2-control';
+import ResponsiveTypographyControl from '@Components/responsive-typography-control';
 
 const DOTS_SIZE_FALLBACKS = {
 	px: '8',
@@ -141,12 +137,47 @@ const PaginationStylePanel = ( {
 				/>
 			) }
 
-			<BoundSpacingControl
+			<ResponsiveSpacingControl
 				label={ __( 'Margin', 'gslider-blocks' ) }
 				deviceType={ deviceType }
-				attributes={ attributes }
-				setAttributes={ setAttributes }
-				keys={ spacingKeys( 'paginationDots', 'Margin', false ) }
+				onChangeDeviceType={ ( value ) =>
+					setAttributes( { deviceType: value } )
+				}
+				units={ attributes.paginationDotsMarginUnits }
+				onChangeUnits={ ( value ) =>
+					setAttributes( { paginationDotsMarginUnits: value } )
+				}
+				desktopSpacing={ attributes.paginationDotsDesktopMargin }
+				onChangeDesktopSpacing={ ( value ) =>
+					setAttributes( { paginationDotsDesktopMargin: value } )
+				}
+				desktopSpacingStyle={ ( value ) =>
+					setAttributes( {
+						paginationDotsDesktopMarginCssStyle: value,
+					} )
+				}
+				tabletSpacing={ attributes.paginationDotsTabletMargin }
+				onChangeTabletSpacing={ ( value ) =>
+					setAttributes( { paginationDotsTabletMargin: value } )
+				}
+				tabletSpacingStyle={ ( value ) =>
+					setAttributes( {
+						paginationDotsTabletMarginCssStyle: value,
+					} )
+				}
+				mobileSpacing={ attributes.paginationDotsMobileMargin }
+				onChangeMobileSpacing={ ( value ) =>
+					setAttributes( { paginationDotsMobileMargin: value } )
+				}
+				mobileSpacingStyle={ ( value ) =>
+					setAttributes( {
+						paginationDotsMobileMarginCssStyle: value,
+					} )
+				}
+				isLinked={ attributes.paginationDotsMarginLink }
+				onChangeLink={ ( value ) =>
+					setAttributes( { paginationDotsMarginLink: value } )
+				}
 			/>
 
 			{ paginationType === 'bullets' && (
@@ -211,22 +242,221 @@ const PaginationStylePanel = ( {
 								defaultColor="#333333"
 							/>
 
-							<BoundBorderGroup
-								prefix="paginationNormalDots"
-								deviceType={ deviceType }
-								attributes={ attributes }
-								setAttributes={ setAttributes }
-								borderWidthKeys={ spacingKeys(
-									'paginationNormalDots',
-									'Border',
-									false
+							<>
+								<Select2Control
+									label={ __(
+										'Border Style',
+										'gslider-blocks'
+									) }
+									options={ BORDER_STYLES }
+									value={
+										attributes.paginationNormalDotsBorder
+									}
+									onChange={ ( value ) =>
+										setAttributes( {
+											paginationNormalDotsBorder: value,
+										} )
+									}
+								/>
+								<SwitcherControl
+									label={ __(
+										'Border Color',
+										'gslider-blocks'
+									) }
+									options={ NORMAL_HOVER }
+									value={
+										attributes.paginationNormalDotsBorderColorSwitcher
+									}
+									onChange={ ( value ) =>
+										setAttributes( {
+											paginationNormalDotsBorderColorSwitcher:
+												value,
+										} )
+									}
+								/>
+								{ attributes.paginationNormalDotsBorderColorSwitcher ===
+									'normal' && (
+									<ColorControl
+										label={ __(
+											'Normal Color',
+											'gslider-blocks'
+										) }
+										color={
+											attributes.paginationNormalDotsBorderColor
+										}
+										onChangeColor={ ( value ) =>
+											setAttributes( {
+												paginationNormalDotsBorderColor:
+													value,
+											} )
+										}
+									/>
 								) }
-								borderRadiusKeys={ spacingKeys(
-									'paginationNormalDots',
-									'BorderRadius',
-									false
+								{ attributes.paginationNormalDotsBorderColorSwitcher ===
+									'hover' && (
+									<ColorControl
+										label={ __(
+											'Hover Color',
+											'gslider-blocks'
+										) }
+										color={
+											attributes.paginationNormalDotsBorderHoverColor
+										}
+										onChangeColor={ ( value ) =>
+											setAttributes( {
+												paginationNormalDotsBorderHoverColor:
+													value,
+											} )
+										}
+									/>
 								) }
-							/>
+								<ResponsiveSpacingControl
+									label={ __(
+										'Border Width',
+										'gslider-blocks'
+									) }
+									deviceType={ deviceType }
+									onChangeDeviceType={ ( value ) =>
+										setAttributes( { deviceType: value } )
+									}
+									units={
+										attributes.paginationNormalDotsBorderUnits
+									}
+									onChangeUnits={ ( value ) =>
+										setAttributes( {
+											paginationNormalDotsBorderUnits:
+												value,
+										} )
+									}
+									desktopSpacing={
+										attributes.paginationNormalDotsDesktopBorder
+									}
+									onChangeDesktopSpacing={ ( value ) =>
+										setAttributes( {
+											paginationNormalDotsDesktopBorder:
+												value,
+										} )
+									}
+									desktopSpacingStyle={ ( value ) =>
+										setAttributes( {
+											paginationNormalDotsDesktopBorderCssStyle:
+												value,
+										} )
+									}
+									tabletSpacing={
+										attributes.paginationNormalDotsTabletBorder
+									}
+									onChangeTabletSpacing={ ( value ) =>
+										setAttributes( {
+											paginationNormalDotsTabletBorder:
+												value,
+										} )
+									}
+									tabletSpacingStyle={ ( value ) =>
+										setAttributes( {
+											paginationNormalDotsTabletBorderCssStyle:
+												value,
+										} )
+									}
+									mobileSpacing={
+										attributes.paginationNormalDotsMobileBorder
+									}
+									onChangeMobileSpacing={ ( value ) =>
+										setAttributes( {
+											paginationNormalDotsMobileBorder:
+												value,
+										} )
+									}
+									mobileSpacingStyle={ ( value ) =>
+										setAttributes( {
+											paginationNormalDotsMobileBorderCssStyle:
+												value,
+										} )
+									}
+									isLinked={
+										attributes.paginationNormalDotsBorderLink
+									}
+									onChangeLink={ ( value ) =>
+										setAttributes( {
+											paginationNormalDotsBorderLink:
+												value,
+										} )
+									}
+								/>
+								<ResponsiveSpacingControl
+									label={ __(
+										'Border Radius',
+										'gslider-blocks'
+									) }
+									deviceType={ deviceType }
+									onChangeDeviceType={ ( value ) =>
+										setAttributes( { deviceType: value } )
+									}
+									units={
+										attributes.paginationNormalDotsBorderRadiusUnits
+									}
+									onChangeUnits={ ( value ) =>
+										setAttributes( {
+											paginationNormalDotsBorderRadiusUnits:
+												value,
+										} )
+									}
+									desktopSpacing={
+										attributes.paginationNormalDotsDesktopBorderRadius
+									}
+									onChangeDesktopSpacing={ ( value ) =>
+										setAttributes( {
+											paginationNormalDotsDesktopBorderRadius:
+												value,
+										} )
+									}
+									desktopSpacingStyle={ ( value ) =>
+										setAttributes( {
+											paginationNormalDotsDesktopBorderRadiusCssStyle:
+												value,
+										} )
+									}
+									tabletSpacing={
+										attributes.paginationNormalDotsTabletBorderRadius
+									}
+									onChangeTabletSpacing={ ( value ) =>
+										setAttributes( {
+											paginationNormalDotsTabletBorderRadius:
+												value,
+										} )
+									}
+									tabletSpacingStyle={ ( value ) =>
+										setAttributes( {
+											paginationNormalDotsTabletBorderRadiusCssStyle:
+												value,
+										} )
+									}
+									mobileSpacing={
+										attributes.paginationNormalDotsMobileBorderRadius
+									}
+									onChangeMobileSpacing={ ( value ) =>
+										setAttributes( {
+											paginationNormalDotsMobileBorderRadius:
+												value,
+										} )
+									}
+									mobileSpacingStyle={ ( value ) =>
+										setAttributes( {
+											paginationNormalDotsMobileBorderRadiusCssStyle:
+												value,
+										} )
+									}
+									isLinked={
+										attributes.paginationNormalDotsBorderRadiusLink
+									}
+									onChangeLink={ ( value ) =>
+										setAttributes( {
+											paginationNormalDotsBorderRadiusLink:
+												value,
+										} )
+									}
+								/>
+							</>
 						</>
 					) }
 
@@ -280,22 +510,221 @@ const PaginationStylePanel = ( {
 								}
 							/>
 
-							<BoundBorderGroup
-								prefix="paginationActiveDots"
-								deviceType={ deviceType }
-								attributes={ attributes }
-								setAttributes={ setAttributes }
-								borderWidthKeys={ spacingKeys(
-									'paginationActiveDots',
-									'Border',
-									false
+							<>
+								<Select2Control
+									label={ __(
+										'Border Style',
+										'gslider-blocks'
+									) }
+									options={ BORDER_STYLES }
+									value={
+										attributes.paginationActiveDotsBorder
+									}
+									onChange={ ( value ) =>
+										setAttributes( {
+											paginationActiveDotsBorder: value,
+										} )
+									}
+								/>
+								<SwitcherControl
+									label={ __(
+										'Border Color',
+										'gslider-blocks'
+									) }
+									options={ NORMAL_HOVER }
+									value={
+										attributes.paginationActiveDotsBorderColorSwitcher
+									}
+									onChange={ ( value ) =>
+										setAttributes( {
+											paginationActiveDotsBorderColorSwitcher:
+												value,
+										} )
+									}
+								/>
+								{ attributes.paginationActiveDotsBorderColorSwitcher ===
+									'normal' && (
+									<ColorControl
+										label={ __(
+											'Normal Color',
+											'gslider-blocks'
+										) }
+										color={
+											attributes.paginationActiveDotsBorderColor
+										}
+										onChangeColor={ ( value ) =>
+											setAttributes( {
+												paginationActiveDotsBorderColor:
+													value,
+											} )
+										}
+									/>
 								) }
-								borderRadiusKeys={ spacingKeys(
-									'paginationActiveDots',
-									'BorderRadius',
-									false
+								{ attributes.paginationActiveDotsBorderColorSwitcher ===
+									'hover' && (
+									<ColorControl
+										label={ __(
+											'Hover Color',
+											'gslider-blocks'
+										) }
+										color={
+											attributes.paginationActiveDotsBorderHoverColor
+										}
+										onChangeColor={ ( value ) =>
+											setAttributes( {
+												paginationActiveDotsBorderHoverColor:
+													value,
+											} )
+										}
+									/>
 								) }
-							/>
+								<ResponsiveSpacingControl
+									label={ __(
+										'Border Width',
+										'gslider-blocks'
+									) }
+									deviceType={ deviceType }
+									onChangeDeviceType={ ( value ) =>
+										setAttributes( { deviceType: value } )
+									}
+									units={
+										attributes.paginationActiveDotsBorderUnits
+									}
+									onChangeUnits={ ( value ) =>
+										setAttributes( {
+											paginationActiveDotsBorderUnits:
+												value,
+										} )
+									}
+									desktopSpacing={
+										attributes.paginationActiveDotsDesktopBorder
+									}
+									onChangeDesktopSpacing={ ( value ) =>
+										setAttributes( {
+											paginationActiveDotsDesktopBorder:
+												value,
+										} )
+									}
+									desktopSpacingStyle={ ( value ) =>
+										setAttributes( {
+											paginationActiveDotsDesktopBorderCssStyle:
+												value,
+										} )
+									}
+									tabletSpacing={
+										attributes.paginationActiveDotsTabletBorder
+									}
+									onChangeTabletSpacing={ ( value ) =>
+										setAttributes( {
+											paginationActiveDotsTabletBorder:
+												value,
+										} )
+									}
+									tabletSpacingStyle={ ( value ) =>
+										setAttributes( {
+											paginationActiveDotsTabletBorderCssStyle:
+												value,
+										} )
+									}
+									mobileSpacing={
+										attributes.paginationActiveDotsMobileBorder
+									}
+									onChangeMobileSpacing={ ( value ) =>
+										setAttributes( {
+											paginationActiveDotsMobileBorder:
+												value,
+										} )
+									}
+									mobileSpacingStyle={ ( value ) =>
+										setAttributes( {
+											paginationActiveDotsMobileBorderCssStyle:
+												value,
+										} )
+									}
+									isLinked={
+										attributes.paginationActiveDotsBorderLink
+									}
+									onChangeLink={ ( value ) =>
+										setAttributes( {
+											paginationActiveDotsBorderLink:
+												value,
+										} )
+									}
+								/>
+								<ResponsiveSpacingControl
+									label={ __(
+										'Border Radius',
+										'gslider-blocks'
+									) }
+									deviceType={ deviceType }
+									onChangeDeviceType={ ( value ) =>
+										setAttributes( { deviceType: value } )
+									}
+									units={
+										attributes.paginationActiveDotsBorderRadiusUnits
+									}
+									onChangeUnits={ ( value ) =>
+										setAttributes( {
+											paginationActiveDotsBorderRadiusUnits:
+												value,
+										} )
+									}
+									desktopSpacing={
+										attributes.paginationActiveDotsDesktopBorderRadius
+									}
+									onChangeDesktopSpacing={ ( value ) =>
+										setAttributes( {
+											paginationActiveDotsDesktopBorderRadius:
+												value,
+										} )
+									}
+									desktopSpacingStyle={ ( value ) =>
+										setAttributes( {
+											paginationActiveDotsDesktopBorderRadiusCssStyle:
+												value,
+										} )
+									}
+									tabletSpacing={
+										attributes.paginationActiveDotsTabletBorderRadius
+									}
+									onChangeTabletSpacing={ ( value ) =>
+										setAttributes( {
+											paginationActiveDotsTabletBorderRadius:
+												value,
+										} )
+									}
+									tabletSpacingStyle={ ( value ) =>
+										setAttributes( {
+											paginationActiveDotsTabletBorderRadiusCssStyle:
+												value,
+										} )
+									}
+									mobileSpacing={
+										attributes.paginationActiveDotsMobileBorderRadius
+									}
+									onChangeMobileSpacing={ ( value ) =>
+										setAttributes( {
+											paginationActiveDotsMobileBorderRadius:
+												value,
+										} )
+									}
+									mobileSpacingStyle={ ( value ) =>
+										setAttributes( {
+											paginationActiveDotsMobileBorderRadiusCssStyle:
+												value,
+										} )
+									}
+									isLinked={
+										attributes.paginationActiveDotsBorderRadiusLink
+									}
+									onChangeLink={ ( value ) =>
+										setAttributes( {
+											paginationActiveDotsBorderRadiusLink:
+												value,
+										} )
+									}
+								/>
+							</>
 						</>
 					) }
 				</>
@@ -303,22 +732,142 @@ const PaginationStylePanel = ( {
 
 			{ paginationType === 'fraction' && (
 				<>
-					<BoundTypographyControl
-						prefix="paginationFraction"
+					<ResponsiveTypographyControl
+						fontFamily={ attributes.paginationFractionFontFamily }
+						onChangeFontFamily={ ( value ) =>
+							setAttributes( {
+								paginationFractionFontFamily: value,
+							} )
+						}
+						fontSize={ attributes.paginationFractionFontSize }
+						onChangeFontSize={ ( value ) =>
+							setAttributes( {
+								paginationFractionFontSize: value,
+							} )
+						}
+						fontSizeUnits={
+							attributes.paginationFractionFontSizeUnits
+						}
+						onChangeFontSizeUnit={ ( value ) =>
+							setAttributes( {
+								paginationFractionFontSizeUnits: value,
+							} )
+						}
+						fontWeight={ attributes.paginationFractionFontWeight }
+						onChangeFontWeight={ ( value ) =>
+							setAttributes( {
+								paginationFractionFontWeight: value,
+							} )
+						}
+						fontStyle={ attributes.paginationFractionFontStyle }
+						onChangeFontStyle={ ( value ) =>
+							setAttributes( {
+								paginationFractionFontStyle: value,
+							} )
+						}
+						textTransform={
+							attributes.paginationFractionTextTransform
+						}
+						onChangeTextTransform={ ( value ) =>
+							setAttributes( {
+								paginationFractionTextTransform: value,
+							} )
+						}
+						textDecoration={
+							attributes.paginationFractionTextDecoration
+						}
+						onChangeTextDecoration={ ( value ) =>
+							setAttributes( {
+								paginationFractionTextDecoration: value,
+							} )
+						}
+						lineHeight={ attributes.paginationFractionLineHeight }
+						onChangeLineHeight={ ( value ) =>
+							setAttributes( {
+								paginationFractionLineHeight: value,
+							} )
+						}
+						lineHeightUnits={
+							attributes.paginationFractionLineHeightUnits
+						}
+						onChangeLineHeightUnit={ ( value ) =>
+							setAttributes( {
+								paginationFractionLineHeightUnits: value,
+							} )
+						}
+						letterSpacing={
+							attributes.paginationFractionLetterSpacing
+						}
+						onChangeLetterSpacing={ ( value ) =>
+							setAttributes( {
+								paginationFractionLetterSpacing: value,
+							} )
+						}
+						letterSpacingUnits={
+							attributes.paginationFractionLetterSpacingUnits
+						}
+						onChangeLetterSpacingUnit={ ( value ) =>
+							setAttributes( {
+								paginationFractionLetterSpacingUnits: value,
+							} )
+						}
+						wordSpacing={ attributes.paginationFractionWordSpacing }
+						onChangeWordSpacing={ ( value ) =>
+							setAttributes( {
+								paginationFractionWordSpacing: value,
+							} )
+						}
+						wordSpacingUnits={
+							attributes.paginationFractionWordSpacingUnits
+						}
+						onChangeWordSpacingUnit={ ( value ) =>
+							setAttributes( {
+								paginationFractionWordSpacingUnits: value,
+							} )
+						}
 						deviceType={ deviceType }
-						attributes={ attributes }
-						setAttributes={ setAttributes }
 					/>
 
-					<BoundColorSwitcherControl
-						label={ __( 'Color', 'gslider-blocks' ) }
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						switcherKey="paginationFractionColorSwitcher"
-						normalKey="paginationFractionColor"
-						hoverKey="paginationFractionColorHover"
-						defaultColor=""
-					/>
+					<>
+						<SwitcherControl
+							label={ __( 'Color', 'gslider-blocks' ) }
+							options={ NORMAL_HOVER }
+							value={ attributes.paginationFractionColorSwitcher }
+							onChange={ ( value ) =>
+								setAttributes( {
+									paginationFractionColorSwitcher: value,
+								} )
+							}
+						/>
+						{ attributes.paginationFractionColorSwitcher ===
+							'normal' && (
+							<ColorControl
+								label={ __( 'Normal Color', 'gslider-blocks' ) }
+								color={ attributes.paginationFractionColor }
+								onChangeColor={ ( value ) =>
+									setAttributes( {
+										paginationFractionColor: value,
+									} )
+								}
+								defaultColor=""
+							/>
+						) }
+						{ attributes.paginationFractionColorSwitcher ===
+							'hover' && (
+							<ColorControl
+								label={ __( 'Hover Color', 'gslider-blocks' ) }
+								color={
+									attributes.paginationFractionColorHover
+								}
+								onChangeColor={ ( value ) =>
+									setAttributes( {
+										paginationFractionColorHover: value,
+									} )
+								}
+								defaultColor=""
+							/>
+						) }
+					</>
 				</>
 			) }
 

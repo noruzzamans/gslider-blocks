@@ -21,11 +21,13 @@ The Post Carousel shows posts (or any public post type) in a Swiper slider. The 
 | `src/carousel/attributes/carouselAttributes.js` (shared) | Swiper settings, carousel mode, marquee, autoplay progress, navigation and pagination styling |
 | `attributes/elementAttributes.js` | Card, image, title, excerpt, taxonomy, author, date, read-more styling (the largest of the four) |
 | `src/carousel/attributes/globalAttributes.js` (shared) | Mandatory defaults (`blockId`, `deviceType`, `blockStyle`, `globalID`, `globalClass`, `globalCustomCSS`, z-index, wrapper spacing/background/border) |
-| `edit.js` | Editor component: post fetching, Swiper lifecycle, toolbar, skeleton/empty states, card preview markup |
+| `edit.js` | Editor component: block ID, block style, post fetching, toolbar, wrapper classes, skeleton/empty states, arrows and pagination markup. Puts the card and the slider hook below together |
+| `components/PostCard.js` | The markup of one post card in the editor preview, as `CardMarkupBuilder::render_card()` prints it on the page |
+| `components/useEditorSlider.js` | The Swiper of the editor preview: its refs, the effect that builds and destroys it, the hold while the block is selected, the refit of a vertical carousel and the arrow offset |
 | `save.js` | Returns `null` (dynamic block) |
 | `render.php` | Thin bootstrap → `PostCarouselRenderer::render()` |
 | `view.js` | Frontend entry: calls `initCarousels()` from `src/carousel/view.js` (Swiper init, newsroom thumbs sync, autoplay progress line, animations, reduced motion, keyboard focus, see §4.4) |
-| `src/carousel/fitColumns.js` | `createFittedSwiper()`: caps the column count by the container width and turns loop off where there are too few slides. Used by `view.js` and `edit.js` (see §4.1) |
+| `src/carousel/fitColumns.js` | `createFittedSwiper()`: caps the column count by the container width and turns loop off where there are too few slides. Used by `view.js` and `components/useEditorSlider.js` (see §4.1) |
 | `gridPages.js` | `GridSwiperWrapper` and `groupGridPages()`: group the editor's cards into Overlay Grid pages of five, like `PostCarouselRenderer::render_grid_pages()` |
 | `src/carousel/carouselEffect.js` | `resolveCarouselEffect()`: the transition effect the editor's Swiper runs with; fade, cube, flip and cards only where one post shows at a time (see §4.2) |
 | `slideLayout.js` | `slideLayout()`: what the card layout fixes about a slide (`paged` for the Overlay Grid, `stage` for the Newsroom Stage). The block passes it to the shared rules in `carouselEffect.js`, the shared panels and the shared style builders, which never read `postLayoutMode` themselves. Mirrors `PostCarouselRenderer::slide_layout()` |
@@ -35,7 +37,7 @@ The Post Carousel shows posts (or any public post type) in a Swiper slider. The 
 | `preset.js` + `presets/*` | 9 presets (attribute override objects + selector metadata) |
 | `content-order.js` | Default card element order + `normalizeContentOrder()` |
 | `transforms.js` | Transforms to/from `core/latest-posts` and from `core/query` |
-| `components/` | `SkeletonLoader`, `EmptyPostsState`, `NewsroomQueue` (editor only) |
+| `components/` | `PostCard`, `useEditorSlider`, `SkeletonLoader`, `EmptyPostsState`, `NewsroomQueue` (editor only) |
 | `style.scss` + `styles/*` | Frontend styles per layout (`_card-base`, `_card-defaults`, `_card-classic`, `_card-overlay`, `_card-horizontal`, `_card-hero`, `_card-minimal`, `_spotlight`, `_card-newsroom`, `_card-timeline`, `_card-grid`, `_vertical-cards`). The shared partials in `src/carousel/styles/` (`_navigation-pagination`, `_play-pause`, `_thumb-strip`, `_vertical`) are mixins included with this block's wrapper |
 | `classNames.js` | `WRAPPER_CLASS` and `PAGINATION_CLASS`, passed to the shared style builders and used in the editor markup |
 | `editor.scss` | Editor-only styles |
@@ -44,12 +46,12 @@ The Post Carousel shows posts (or any public post type) in a Swiper slider. The 
 
 ### 1.2 Inspector panels — `inspector/`
 
-Panels and helpers that any carousel block can use live in `src/carousel/inspector/` (alias `@Carousel/inspector/…`): `CarouselSettingsPanel`, `NavigationSettingsPanel`, `PaginationSettingsPanel`, `NavStylePanel`, `PaginationStylePanel`, `AdvancedTab`, `sharedControls`, `useDerivedAttributes`, `buildPresetUpdates` and `deviceIndependent`. The tabs below import them from there; the order of the panels is unchanged.
+Panels and helpers that any carousel block can use live in `src/carousel/inspector/` (alias `@Carousel/inspector/…`): `CarouselSettingsPanel`, `NavigationSettingsPanel`, `PaginationSettingsPanel`, `NavStylePanel`, `PaginationStylePanel`, `AdvancedTab`, `useDerivedAttributes`, `buildPresetUpdates` and `deviceIndependent`. The tabs below import them from there; the order of the panels is unchanged.
 
 - **General tab** (`inspector/general/GeneralTab.js`), panels in display order: **Presets & Layout** (`LayoutModePanel`: preset picker, Card Layout select, layout-specific options), **Query Settings** (shared `@Components/query-settings-panel`), **Show / Hide Elements** (`ShowHidePanel`), **Content Order** (`ContentOrderPanel`), **Post Meta** (`MetaSettingsPanel`), **Card Settings** (`LayoutContentPanel`: height, vertical alignment, title tag, equal height, clickable card), **Read More Button** (`ReadMoreSettingsPanel`), **Carousel Settings** (`CarouselSettingsPanel`: mode, effect, columns, gap, loop, autoplay), **Navigation** (`NavigationSettingsPanel`), **Pagination** (`PaginationSettingsPanel`), **Performance & SEO** (`PerformanceSeoPanel`).
 - **Styles tab** (`inspector/styles/StylesTab.js`): `CardStylePanel`, `ImageStylePanel`, `TitleStylePanel`, `ExcerptStylePanel`, `TaxonomyStylePanel` (categories + tags), `AuthorImageStylePanel`, `AuthorNameStylePanel`, `PostDateStylePanel`, `ReadMoreStylePanel`, `NavStylePanel`, `PaginationStylePanel`.
 - **Advanced tab** (shared `AdvancedTab.js`): three panels, **Layout** (margin, padding, z-index, CSS ID, CSS classes), **Background**, **Border and Shadow**. There is no custom CSS control.
-- `sharedControls.js`: reusable control groups used across panels.
+- The style panels use the controls in `src/components/` directly (`ResponsiveTypographyControl`, `ResponsiveSpacingControl`, `ColorControl`, `BackgroundControl`, `BoxShadowSettingsControl`, `Select2Control`, `SwitcherControl`), with each attribute name written out, the same way as the older blocks.
 - `useInspectorEffects.js`: loads Google Fonts, generates SVG icons, and keeps the `*CssStyle` spacing strings in sync with their box values for 20 spacing specs.
 - `useDerivedAttributes.js`: setter for attributes computed from others (`blockStyle`, `*CssStyle`, icon markup, `deviceType`). It skips unchanged values and marks the write as non-persistent, so it adds no undo level and does not mark the post as edited.
 - `buildPresetUpdates.js`: the attribute updates that apply a preset, shared by the editor and the Card Layout select. It takes the block's presets as its third argument.
@@ -88,7 +90,7 @@ Shared helpers used: `GSlider\Utils\Helper::build_tax_query()`, `build_author_qu
 
 ## 2. Rendering pipeline
 
-### 2.1 Editor (`edit.js`)
+### 2.1 Editor (`edit.js`, `components/PostCard.js`, `components/useEditorSlider.js`)
 
 1. `useBlockIdGenerator` with `blockPrefix: 'gslider-post-carousel'` and `excludeKeys: [ 'deviceType' ]`, so switching the preview device does not issue a new ID.
 2. A block without a `blockId` was just inserted: the values of its preset are written once to every attribute that still holds its schema default. A new block therefore looks like its preset before any control is touched, and one Undo removes it.
@@ -98,8 +100,8 @@ Shared helpers used: `GSlider\Utils\Helper::build_tax_query()`, `build_author_qu
 6. States:
    - loading → `SkeletonLoader` (layout-aware shimmer)
    - zero posts → `EmptyPostsState` with a **Reset filters** action when filters are active
-   - posts → Swiper markup (`.gslider-newsroom-main swiper` for newsroom, otherwise `.swiper`)
-7. Swiper is created in a `useEffect` on a container ref, through `createFittedSwiper()` for every layout but newsroom, and destroyed with `destroy(true, true)` (also the thumbs instance for newsroom) before every re-init and on unmount.
+   - posts → Swiper markup (`.gslider-newsroom-main swiper` for newsroom, otherwise `.swiper`), one `PostCard` per post
+7. `useEditorSlider()` holds the refs of the slider and returns them to `edit.js`, which puts them on the markup. Swiper is created in a `useEffect` on the container ref, through `createFittedSwiper()` for every layout but newsroom, and destroyed with `destroy(true, true)` (also the thumbs instance for newsroom) before every re-init and on unmount.
 8. Block toolbar (`BlockControls group="other"`): **Card Preset** dropdown and a **− / count / +** posts-per-page stepper (1–30).
 
 ### 2.2 Frontend (`render.php` → `PostCarouselRenderer::render()`)

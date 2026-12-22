@@ -8,6 +8,8 @@
 
 namespace GSlider\Carousel;
 
+use GSlider\Classes\SupportSVG;
+
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
@@ -41,7 +43,9 @@ if ( ! class_exists( IconMarkup::class, false ) ) {
          * Returns the saved markup of an icon, or the markup of a default icon
          * when none was saved.
          *
-         * The saved markup is returned as it is: callers sanitize it.
+         * Saved markup goes through the inline SVG sanitizer here, so every
+         * caller gets safe markup without repeating the call. Markup that
+         * holds nothing safe left falls back to the default icon logic below.
          *
          * @since 1.2.4
          *
@@ -53,7 +57,10 @@ if ( ! class_exists( IconMarkup::class, false ) ) {
         public static function resolve( array $attributes, string $icon_key, string $default_icon ): string {
             $markup = $attributes[ $icon_key . 'Html' ] ?? '';
             if ( is_string( $markup ) && '' !== trim( $markup ) ) {
-                return $markup;
+                $sanitized = SupportSVG::sanitize_inline_svg( $markup );
+                if ( '' !== $sanitized ) {
+                    return $sanitized;
+                }
             }
 
             $icon = $attributes[ $icon_key ] ?? $default_icon;

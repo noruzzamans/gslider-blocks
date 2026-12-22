@@ -436,10 +436,10 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
 
             $read_more_icon_switcher = isset( $attributes['readMoreButtonIconSwitcher'] ) ? (bool) $attributes['readMoreButtonIconSwitcher'] : true;
             $read_more_icon_type     = isset( $attributes['readMoreButtonIconType'] ) ? sanitize_text_field( (string) $attributes['readMoreButtonIconType'] ) : 'icon';
-            $read_more_icon_html_raw = IconMarkup::resolve( $attributes, 'readMoreButtonIcon', 'arrow-right' );
             $read_more_icon_img_url  = isset( $attributes['readMoreButtonIconImageUrl'] ) ? esc_url_raw( (string) $attributes['readMoreButtonIconImageUrl'] ) : '';
+            // IconMarkup::resolve() already sanitizes saved markup.
             $read_more_svg_icon_html = ( $read_more_icon_switcher && 'icon' === $read_more_icon_type )
-                ? SupportSVG::sanitize_inline_svg( $read_more_icon_html_raw )
+                ? IconMarkup::resolve( $attributes, 'readMoreButtonIcon', 'arrow-right' )
                 : '';
 
             $any_navigation_enabled = AttributeSanitizer::is_any_breakpoint_enabled( $show_navigation );

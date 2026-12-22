@@ -1933,130 +1933,6 @@ var carouselLayoutAttributes = {
 };
 var carouselLayoutAttributes_default = carouselLayoutAttributes;
 
-// ../../src/carousel/attributes/attributeSets.js
-var SIDES = { top: "", right: "", bottom: "", left: "" };
-var responsive = (value) => ({
-  type: "object",
-  default: { Desktop: value, Tablet: value, Mobile: value }
-});
-var typographyAttributes = (prefix) => ({
-  [`${prefix}FontFamily`]: { type: "string", default: "" },
-  [`${prefix}FontSize`]: responsive(""),
-  [`${prefix}FontSizeUnits`]: responsive("px"),
-  [`${prefix}FontWeight`]: { type: "string", default: "" },
-  [`${prefix}FontStyle`]: { type: "string", default: "" },
-  [`${prefix}TextTransform`]: { type: "string", default: "" },
-  [`${prefix}TextDecoration`]: { type: "string", default: "" },
-  [`${prefix}LineHeight`]: responsive(""),
-  [`${prefix}LineHeightUnits`]: responsive("px"),
-  [`${prefix}LetterSpacing`]: responsive(""),
-  [`${prefix}LetterSpacingUnits`]: responsive("px"),
-  [`${prefix}WordSpacing`]: responsive(""),
-  [`${prefix}WordSpacingUnits`]: responsive("px")
-});
-var spacingAttributes = (prefix, suffix) => ({
-  [`${prefix}${suffix}Units`]: responsive("px"),
-  [`${prefix}${suffix}Desktop`]: {
-    type: "object",
-    default: { ...SIDES }
-  },
-  [`${prefix}${suffix}DesktopCssStyle`]: {
-    type: "string",
-    default: ""
-  },
-  [`${prefix}${suffix}Tablet`]: {
-    type: "object",
-    default: { ...SIDES }
-  },
-  [`${prefix}${suffix}TabletCssStyle`]: { type: "string", default: "" },
-  [`${prefix}${suffix}Mobile`]: {
-    type: "object",
-    default: { ...SIDES }
-  },
-  [`${prefix}${suffix}MobileCssStyle`]: { type: "string", default: "" },
-  [`${prefix}${suffix}Link`]: { type: "boolean", default: true }
-});
-var colorAttributes = (prefix) => ({
-  [`${prefix}ColorSwitcher`]: { type: "string", default: "normal" },
-  [`${prefix}Color`]: { type: "string", default: "" },
-  [`${prefix}ColorHover`]: { type: "string", default: "" }
-});
-var backgroundAttributes = (prefix) => ["Normal", "Hover"].reduce(
-  (set, state) => ({
-    ...set,
-    [`${prefix}${state}BackgroundType`]: {
-      type: "string",
-      default: "classic"
-    },
-    [`${prefix}${state}ClassicColor`]: {
-      type: "string",
-      default: ""
-    },
-    [`${prefix}${state}GradientColor`]: {
-      type: "string",
-      default: ""
-    },
-    [`${prefix}${state}CustomGradientSwitcher`]: {
-      type: "boolean",
-      default: false
-    },
-    [`${prefix}${state}CustomGradientInputValue`]: {
-      type: "string",
-      default: ""
-    }
-  }),
-  {}
-);
-var borderAttributes = (prefix) => ({
-  [`${prefix}Border`]: { type: "string", default: "none" },
-  [`${prefix}BorderColorSwitcher`]: { type: "string", default: "normal" },
-  [`${prefix}BorderColor`]: { type: "string", default: "" },
-  [`${prefix}BorderHoverColor`]: { type: "string", default: "" },
-  ...spacingAttributes(prefix, "Border"),
-  ...spacingAttributes(prefix, "BorderRadius")
-});
-var boxShadowAttributes = (prefix) => ({
-  [`${prefix}BoxShadowValuesSwitcher`]: {
-    type: "string",
-    default: "normal"
-  },
-  [`${prefix}BoxShadowValues`]: { type: "array", default: [] },
-  [`${prefix}BoxShadowCssValue`]: { type: "string", default: "" },
-  [`${prefix}BoxShadowHoverValues`]: { type: "array", default: [] },
-  [`${prefix}BoxShadowHoverCssValue`]: { type: "string", default: "" }
-});
-
-// ../../src/blocks/product-carousel/attributes/badgeKeys.js
-var BADGE_KEYS = [
-  { key: "new", name: "NewBadge", className: "new", background: "#00703c" },
-  {
-    key: "featured",
-    name: "FeaturedBadge",
-    className: "featured",
-    background: "#5b2a86"
-  },
-  {
-    key: "best_seller",
-    name: "BestSellerBadge",
-    className: "best-seller",
-    background: "#a04000"
-  },
-  {
-    key: "top_rated",
-    name: "TopRatedBadge",
-    className: "top-rated",
-    background: "#005a9c"
-  },
-  {
-    key: "custom",
-    name: "CustomBadge",
-    className: "custom",
-    background: "#1e1e1e"
-  }
-];
-var badgePrefix = (name) => name.charAt(0).toLowerCase() + name.slice(1);
-var badgeKeys_default = BADGE_KEYS;
-
 // ../../src/blocks/product-carousel/content-order.js
 var DEFAULT_PRODUCT_ELEMENT_ORDER = [
   "terms",
@@ -2070,44 +1946,100 @@ var DEFAULT_PRODUCT_ELEMENT_ORDER = [
 ];
 
 // ../../src/blocks/product-carousel/attributes/elementAttributes.js
-var badgeAttributes = ({ name, background }) => {
-  const prefix = badgePrefix(name);
-  return {
-    [`show${name}`]: responsive(false),
-    [`${prefix}Text`]: { type: "string", default: "" },
-    [`${prefix}Position`]: { type: "string", default: "top-right" },
-    [`${prefix}Color`]: { type: "string", default: "#ffffff" },
-    [`${prefix}BackgroundColor`]: {
-      type: "string",
-      default: background
-    }
-  };
-};
 var elementAttributes = {
   /** Show / hide per device */
-  showProductImage: responsive(true),
-  showProductName: responsive(true),
-  showProductPrice: responsive(true),
-  showSaleBadge: responsive(true),
-  showAddToCart: responsive(true),
-  showProductRating: responsive(true),
-  showStockLabel: responsive(false),
-  showStockBar: responsive(false),
-  showOutOfStockBadge: responsive(true),
-  showCategoryLabel: responsive(false),
-  showTagLabel: responsive(false),
-  showProductDescription: responsive(false),
-  showProductSku: responsive(false),
-  showProductBrand: responsive(false),
-  showProductWeight: responsive(false),
-  showProductDimensions: responsive(false),
-  showCustomField: responsive(false),
-  showShareButton: responsive(false),
-  showQuantity: responsive(false),
-  showVariations: responsive(false),
-  showBuyNow: responsive(false),
-  showQuickView: responsive(false),
-  showSaleCountdown: responsive(false),
+  showProductImage: {
+    type: "object",
+    default: { Desktop: true, Tablet: true, Mobile: true }
+  },
+  showProductName: {
+    type: "object",
+    default: { Desktop: true, Tablet: true, Mobile: true }
+  },
+  showProductPrice: {
+    type: "object",
+    default: { Desktop: true, Tablet: true, Mobile: true }
+  },
+  showSaleBadge: {
+    type: "object",
+    default: { Desktop: true, Tablet: true, Mobile: true }
+  },
+  showAddToCart: {
+    type: "object",
+    default: { Desktop: true, Tablet: true, Mobile: true }
+  },
+  showProductRating: {
+    type: "object",
+    default: { Desktop: true, Tablet: true, Mobile: true }
+  },
+  showStockLabel: {
+    type: "object",
+    default: { Desktop: false, Tablet: false, Mobile: false }
+  },
+  showStockBar: {
+    type: "object",
+    default: { Desktop: false, Tablet: false, Mobile: false }
+  },
+  showOutOfStockBadge: {
+    type: "object",
+    default: { Desktop: true, Tablet: true, Mobile: true }
+  },
+  showCategoryLabel: {
+    type: "object",
+    default: { Desktop: false, Tablet: false, Mobile: false }
+  },
+  showTagLabel: {
+    type: "object",
+    default: { Desktop: false, Tablet: false, Mobile: false }
+  },
+  showProductDescription: {
+    type: "object",
+    default: { Desktop: false, Tablet: false, Mobile: false }
+  },
+  showProductSku: {
+    type: "object",
+    default: { Desktop: false, Tablet: false, Mobile: false }
+  },
+  showProductBrand: {
+    type: "object",
+    default: { Desktop: false, Tablet: false, Mobile: false }
+  },
+  showProductWeight: {
+    type: "object",
+    default: { Desktop: false, Tablet: false, Mobile: false }
+  },
+  showProductDimensions: {
+    type: "object",
+    default: { Desktop: false, Tablet: false, Mobile: false }
+  },
+  showCustomField: {
+    type: "object",
+    default: { Desktop: false, Tablet: false, Mobile: false }
+  },
+  showShareButton: {
+    type: "object",
+    default: { Desktop: false, Tablet: false, Mobile: false }
+  },
+  showQuantity: {
+    type: "object",
+    default: { Desktop: false, Tablet: false, Mobile: false }
+  },
+  showVariations: {
+    type: "object",
+    default: { Desktop: false, Tablet: false, Mobile: false }
+  },
+  showBuyNow: {
+    type: "object",
+    default: { Desktop: false, Tablet: false, Mobile: false }
+  },
+  showQuickView: {
+    type: "object",
+    default: { Desktop: false, Tablet: false, Mobile: false }
+  },
+  showSaleCountdown: {
+    type: "object",
+    default: { Desktop: false, Tablet: false, Mobile: false }
+  },
   /**
    * Image: a registered size, an aspect ratio with cover or contain (and a
    * background behind contained images), a height, radius and border per
@@ -2117,8 +2049,54 @@ var elementAttributes = {
   productImageRatio: { type: "string", default: "original" },
   productImageFit: { type: "string", default: "cover" },
   productImageBackground: { type: "string", default: "" },
-  productImageHeight: responsive(""),
-  ...borderAttributes("productImage"),
+  productImageHeight: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  productImageBorder: { type: "string", default: "none" },
+  productImageBorderColorSwitcher: { type: "string", default: "normal" },
+  productImageBorderColor: { type: "string", default: "" },
+  productImageBorderHoverColor: { type: "string", default: "" },
+  productImageBorderUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  productImageBorderDesktop: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  productImageBorderDesktopCssStyle: { type: "string", default: "" },
+  productImageBorderTablet: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  productImageBorderTabletCssStyle: { type: "string", default: "" },
+  productImageBorderMobile: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  productImageBorderMobileCssStyle: { type: "string", default: "" },
+  productImageBorderLink: { type: "boolean", default: true },
+  productImageBorderRadiusUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  productImageBorderRadiusDesktop: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  productImageBorderRadiusDesktopCssStyle: { type: "string", default: "" },
+  productImageBorderRadiusTablet: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  productImageBorderRadiusTabletCssStyle: { type: "string", default: "" },
+  productImageBorderRadiusMobile: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  productImageBorderRadiusMobileCssStyle: { type: "string", default: "" },
+  productImageBorderRadiusLink: { type: "boolean", default: true },
   productPlaceholderId: { type: "number", default: 0 },
   productPlaceholderUrl: { type: "string", default: "" },
   /**
@@ -2146,13 +2124,22 @@ var elementAttributes = {
     type: "object",
     default: { Desktop: false, Tablet: false, Mobile: false }
   },
-  productTextAlign: responsive(""),
+  productTextAlign: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
   /* Where the name, price and button sit: below, above, left of, right of
      or over the image. */
-  contentPosition: responsive("below"),
+  contentPosition: {
+    type: "object",
+    default: { Desktop: "below", Tablet: "below", Mobile: "below" }
+  },
   /* The buttons sit over the bottom of the image and show on hover and
      keyboard focus (always on touch screens); content below the image only. */
-  actionsOverImage: responsive(false),
+  actionsOverImage: {
+    type: "object",
+    default: { Desktop: false, Tablet: false, Mobile: false }
+  },
   /* How the buttons over the image appear: `fade` in, or `slide` up from
      the bottom of the image. */
   actionsOverImageMotion: { type: "string", default: "fade" },
@@ -2169,23 +2156,186 @@ var elementAttributes = {
     default: [...DEFAULT_PRODUCT_ELEMENT_ORDER]
   },
   /** Card */
-  ...spacingAttributes("productCard", "Padding"),
-  ...backgroundAttributes("productCard"),
-  ...borderAttributes("productCard"),
-  ...boxShadowAttributes("productCard"),
+  productCardPaddingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  productCardPaddingDesktop: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  productCardPaddingDesktopCssStyle: { type: "string", default: "" },
+  productCardPaddingTablet: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  productCardPaddingTabletCssStyle: { type: "string", default: "" },
+  productCardPaddingMobile: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  productCardPaddingMobileCssStyle: { type: "string", default: "" },
+  productCardPaddingLink: { type: "boolean", default: true },
+  productCardNormalBackgroundType: { type: "string", default: "classic" },
+  productCardNormalClassicColor: { type: "string", default: "" },
+  productCardNormalGradientColor: { type: "string", default: "" },
+  productCardNormalCustomGradientSwitcher: {
+    type: "boolean",
+    default: false
+  },
+  productCardNormalCustomGradientInputValue: { type: "string", default: "" },
+  productCardHoverBackgroundType: { type: "string", default: "classic" },
+  productCardHoverClassicColor: { type: "string", default: "" },
+  productCardHoverGradientColor: { type: "string", default: "" },
+  productCardHoverCustomGradientSwitcher: { type: "boolean", default: false },
+  productCardHoverCustomGradientInputValue: { type: "string", default: "" },
+  productCardBorder: { type: "string", default: "none" },
+  productCardBorderColorSwitcher: { type: "string", default: "normal" },
+  productCardBorderColor: { type: "string", default: "" },
+  productCardBorderHoverColor: { type: "string", default: "" },
+  productCardBorderUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  productCardBorderDesktop: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  productCardBorderDesktopCssStyle: { type: "string", default: "" },
+  productCardBorderTablet: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  productCardBorderTabletCssStyle: { type: "string", default: "" },
+  productCardBorderMobile: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  productCardBorderMobileCssStyle: { type: "string", default: "" },
+  productCardBorderLink: { type: "boolean", default: true },
+  productCardBorderRadiusUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  productCardBorderRadiusDesktop: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  productCardBorderRadiusDesktopCssStyle: { type: "string", default: "" },
+  productCardBorderRadiusTablet: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  productCardBorderRadiusTabletCssStyle: { type: "string", default: "" },
+  productCardBorderRadiusMobile: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  productCardBorderRadiusMobileCssStyle: { type: "string", default: "" },
+  productCardBorderRadiusLink: { type: "boolean", default: true },
+  productCardBoxShadowValuesSwitcher: { type: "string", default: "normal" },
+  productCardBoxShadowValues: { type: "array", default: [] },
+  productCardBoxShadowCssValue: { type: "string", default: "" },
+  productCardBoxShadowHoverValues: { type: "array", default: [] },
+  productCardBoxShadowHoverCssValue: { type: "string", default: "" },
   /** Category and tag labels above the name */
-  categoryLabelMax: responsive(2),
-  tagLabelMax: responsive(2),
+  categoryLabelMax: {
+    type: "object",
+    default: { Desktop: 2, Tablet: 2, Mobile: 2 }
+  },
+  tagLabelMax: {
+    type: "object",
+    default: { Desktop: 2, Tablet: 2, Mobile: 2 }
+  },
   termLabelLink: { type: "boolean", default: true },
-  ...typographyAttributes("termLabel"),
-  ...colorAttributes("termLabel"),
+  termLabelFontFamily: { type: "string", default: "" },
+  termLabelFontSize: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  termLabelFontSizeUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  termLabelFontWeight: { type: "string", default: "" },
+  termLabelFontStyle: { type: "string", default: "" },
+  termLabelTextTransform: { type: "string", default: "" },
+  termLabelTextDecoration: { type: "string", default: "" },
+  termLabelLineHeight: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  termLabelLineHeightUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  termLabelLetterSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  termLabelLetterSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  termLabelWordSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  termLabelWordSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  termLabelColorSwitcher: { type: "string", default: "normal" },
+  termLabelColor: { type: "string", default: "" },
+  termLabelColorHover: { type: "string", default: "" },
   /** Name: its tag, and a limit by lines (clamped), words or characters */
   productNameTag: { type: "string", default: "h3" },
   productNameLimitType: { type: "string", default: "lines" },
-  productNameLimit: responsive(2),
+  productNameLimit: {
+    type: "object",
+    default: { Desktop: 2, Tablet: 2, Mobile: 2 }
+  },
   /** Name */
-  ...typographyAttributes("productName"),
-  ...colorAttributes("productName"),
+  productNameFontFamily: { type: "string", default: "" },
+  productNameFontSize: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  productNameFontSizeUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  productNameFontWeight: { type: "string", default: "" },
+  productNameFontStyle: { type: "string", default: "" },
+  productNameTextTransform: { type: "string", default: "" },
+  productNameTextDecoration: { type: "string", default: "" },
+  productNameLineHeight: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  productNameLineHeightUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  productNameLetterSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  productNameLetterSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  productNameWordSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  productNameWordSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  productNameColorSwitcher: { type: "string", default: "normal" },
+  productNameColor: { type: "string", default: "" },
+  productNameColorHover: { type: "string", default: "" },
   /**
    * Description under the name: the short description (or the start of the
    * full one) or the full description, cut to words or characters on the
@@ -2193,13 +2343,90 @@ var elementAttributes = {
    */
   productDescriptionSource: { type: "string", default: "short" },
   productDescriptionLimitType: { type: "string", default: "words" },
-  productDescriptionLimit: responsive(20),
-  ...typographyAttributes("productDescription"),
+  productDescriptionLimit: {
+    type: "object",
+    default: { Desktop: 20, Tablet: 20, Mobile: 20 }
+  },
+  productDescriptionFontFamily: { type: "string", default: "" },
+  productDescriptionFontSize: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  productDescriptionFontSizeUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  productDescriptionFontWeight: { type: "string", default: "" },
+  productDescriptionFontStyle: { type: "string", default: "" },
+  productDescriptionTextTransform: { type: "string", default: "" },
+  productDescriptionTextDecoration: { type: "string", default: "" },
+  productDescriptionLineHeight: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  productDescriptionLineHeightUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  productDescriptionLetterSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  productDescriptionLetterSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  productDescriptionWordSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  productDescriptionWordSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
   productDescriptionColor: { type: "string", default: "" },
   showReadMore: { type: "boolean", default: false },
   readMoreText: { type: "string", default: "" },
-  ...typographyAttributes("readMore"),
-  ...colorAttributes("readMore"),
+  readMoreFontFamily: { type: "string", default: "" },
+  readMoreFontSize: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  readMoreFontSizeUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  readMoreFontWeight: { type: "string", default: "" },
+  readMoreFontStyle: { type: "string", default: "" },
+  readMoreTextTransform: { type: "string", default: "" },
+  readMoreTextDecoration: { type: "string", default: "" },
+  readMoreLineHeight: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  readMoreLineHeightUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  readMoreLetterSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  readMoreLetterSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  readMoreWordSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  readMoreWordSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  readMoreColorSwitcher: { type: "string", default: "normal" },
+  readMoreColor: { type: "string", default: "" },
+  readMoreColorHover: { type: "string", default: "" },
   /** Details under the price: an empty label keeps "SKU:", "Brand:" and so on */
   skuLabel: { type: "string", default: "" },
   brandLabel: { type: "string", default: "" },
@@ -2208,7 +2435,43 @@ var elementAttributes = {
   /** One public custom field (no key that starts with "_"), with an optional label */
   customFieldKey: { type: "string", default: "" },
   customFieldLabel: { type: "string", default: "" },
-  ...typographyAttributes("productMeta"),
+  productMetaFontFamily: { type: "string", default: "" },
+  productMetaFontSize: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  productMetaFontSizeUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  productMetaFontWeight: { type: "string", default: "" },
+  productMetaFontStyle: { type: "string", default: "" },
+  productMetaTextTransform: { type: "string", default: "" },
+  productMetaTextDecoration: { type: "string", default: "" },
+  productMetaLineHeight: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  productMetaLineHeightUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  productMetaLetterSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  productMetaLetterSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  productMetaWordSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  productMetaWordSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
   productMetaColor: { type: "string", default: "" },
   productMetaLabelColor: { type: "string", default: "" },
   /** Share: the browser's share sheet or a copied link, and plain network links */
@@ -2216,23 +2479,197 @@ var elementAttributes = {
   shareNetworks: { type: "array", default: [] },
   /** Sale countdown: inline text or boxed days, hours, minutes and seconds */
   saleCountdownStyle: { type: "string", default: "inline" },
-  ...typographyAttributes("saleCountdown"),
+  saleCountdownFontFamily: { type: "string", default: "" },
+  saleCountdownFontSize: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  saleCountdownFontSizeUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  saleCountdownFontWeight: { type: "string", default: "" },
+  saleCountdownFontStyle: { type: "string", default: "" },
+  saleCountdownTextTransform: { type: "string", default: "" },
+  saleCountdownTextDecoration: { type: "string", default: "" },
+  saleCountdownLineHeight: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  saleCountdownLineHeightUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  saleCountdownLetterSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  saleCountdownLetterSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  saleCountdownWordSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  saleCountdownWordSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
   saleCountdownColor: { type: "string", default: "" },
   saleCountdownBoxColor: { type: "string", default: "" },
   /** "Buy now": adds and opens the checkout; empty keeps "Buy now" */
   buyNowText: { type: "string", default: "" },
   quickViewText: { type: "string", default: "" },
   /** Price */
-  ...typographyAttributes("productPrice"),
+  productPriceFontFamily: { type: "string", default: "" },
+  productPriceFontSize: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  productPriceFontSizeUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  productPriceFontWeight: { type: "string", default: "" },
+  productPriceFontStyle: { type: "string", default: "" },
+  productPriceTextTransform: { type: "string", default: "" },
+  productPriceTextDecoration: { type: "string", default: "" },
+  productPriceLineHeight: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  productPriceLineHeightUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  productPriceLetterSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  productPriceLetterSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  productPriceWordSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  productPriceWordSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
   productPriceColor: { type: "string", default: "" },
   productRegularPriceColor: { type: "string", default: "" },
   /** Add to cart button: WooCommerce's loop button. An empty text keeps WooCommerce's. */
   addToCartText: { type: "string", default: "" },
-  ...typographyAttributes("productButton"),
-  ...colorAttributes("productButton"),
-  ...colorAttributes("productButtonBackground"),
-  ...spacingAttributes("productButton", "Padding"),
-  ...borderAttributes("productButton"),
+  productButtonFontFamily: { type: "string", default: "" },
+  productButtonFontSize: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  productButtonFontSizeUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  productButtonFontWeight: { type: "string", default: "" },
+  productButtonFontStyle: { type: "string", default: "" },
+  productButtonTextTransform: { type: "string", default: "" },
+  productButtonTextDecoration: { type: "string", default: "" },
+  productButtonLineHeight: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  productButtonLineHeightUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  productButtonLetterSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  productButtonLetterSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  productButtonWordSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  productButtonWordSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  productButtonColorSwitcher: { type: "string", default: "normal" },
+  productButtonColor: { type: "string", default: "" },
+  productButtonColorHover: { type: "string", default: "" },
+  productButtonBackgroundColorSwitcher: { type: "string", default: "normal" },
+  productButtonBackgroundColor: { type: "string", default: "" },
+  productButtonBackgroundColorHover: { type: "string", default: "" },
+  productButtonPaddingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  productButtonPaddingDesktop: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  productButtonPaddingDesktopCssStyle: { type: "string", default: "" },
+  productButtonPaddingTablet: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  productButtonPaddingTabletCssStyle: { type: "string", default: "" },
+  productButtonPaddingMobile: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  productButtonPaddingMobileCssStyle: { type: "string", default: "" },
+  productButtonPaddingLink: { type: "boolean", default: true },
+  productButtonBorder: { type: "string", default: "none" },
+  productButtonBorderColorSwitcher: { type: "string", default: "normal" },
+  productButtonBorderColor: { type: "string", default: "" },
+  productButtonBorderHoverColor: { type: "string", default: "" },
+  productButtonBorderUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  productButtonBorderDesktop: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  productButtonBorderDesktopCssStyle: { type: "string", default: "" },
+  productButtonBorderTablet: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  productButtonBorderTabletCssStyle: { type: "string", default: "" },
+  productButtonBorderMobile: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  productButtonBorderMobileCssStyle: { type: "string", default: "" },
+  productButtonBorderLink: { type: "boolean", default: true },
+  productButtonBorderRadiusUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  productButtonBorderRadiusDesktop: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  productButtonBorderRadiusDesktopCssStyle: { type: "string", default: "" },
+  productButtonBorderRadiusTablet: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  productButtonBorderRadiusTabletCssStyle: { type: "string", default: "" },
+  productButtonBorderRadiusMobile: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  productButtonBorderRadiusMobileCssStyle: { type: "string", default: "" },
+  productButtonBorderRadiusLink: { type: "boolean", default: true },
   /** Rating: WooCommerce's stars, shown when the store has ratings on */
   showReviewCount: { type: "boolean", default: false },
   showEmptyRating: { type: "boolean", default: false },
@@ -2240,28 +2677,161 @@ var elementAttributes = {
      products without a rating keep their price. */
   swapPriceWithRating: { type: "boolean", default: false },
   ratingStarColor: { type: "string", default: "" },
-  ratingStarSize: responsive(""),
+  ratingStarSize: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
   /** Stock: WooCommerce's stock text and a sold / left bar */
-  ...typographyAttributes("productStock"),
+  productStockFontFamily: { type: "string", default: "" },
+  productStockFontSize: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  productStockFontSizeUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  productStockFontWeight: { type: "string", default: "" },
+  productStockFontStyle: { type: "string", default: "" },
+  productStockTextTransform: { type: "string", default: "" },
+  productStockTextDecoration: { type: "string", default: "" },
+  productStockLineHeight: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  productStockLineHeightUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  productStockLetterSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  productStockLetterSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  productStockWordSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  productStockWordSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
   productStockColor: { type: "string", default: "" },
   stockBarColor: { type: "string", default: "#b32d2e" },
   stockBarTrackColor: { type: "string", default: "#dcdcde" },
-  stockBarHeight: responsive(""),
+  stockBarHeight: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
   /** Sale badge: "Sale!", the discount ("-25%") or both */
   saleBadgeContent: { type: "string", default: "text" },
   /** Empty keeps "Sale!"; position and shape empty keep the theme's badge. */
   saleBadgeText: { type: "string", default: "" },
   saleBadgePosition: { type: "string", default: "" },
   saleBadgeShape: { type: "string", default: "" },
-  ...typographyAttributes("saleBadge"),
+  saleBadgeFontFamily: { type: "string", default: "" },
+  saleBadgeFontSize: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  saleBadgeFontSizeUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  saleBadgeFontWeight: { type: "string", default: "" },
+  saleBadgeFontStyle: { type: "string", default: "" },
+  saleBadgeTextTransform: { type: "string", default: "" },
+  saleBadgeTextDecoration: { type: "string", default: "" },
+  saleBadgeLineHeight: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  saleBadgeLineHeightUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  saleBadgeLetterSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  saleBadgeLetterSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  saleBadgeWordSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  saleBadgeWordSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
   saleBadgeColor: { type: "string", default: "#ffffff" },
   saleBadgeBackgroundColor: { type: "string", default: "#b32d2e" },
-  ...spacingAttributes("saleBadge", "BorderRadius"),
+  saleBadgeBorderRadiusUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  saleBadgeBorderRadiusDesktop: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  saleBadgeBorderRadiusDesktopCssStyle: { type: "string", default: "" },
+  saleBadgeBorderRadiusTablet: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  saleBadgeBorderRadiusTabletCssStyle: { type: "string", default: "" },
+  saleBadgeBorderRadiusMobile: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  saleBadgeBorderRadiusMobileCssStyle: { type: "string", default: "" },
+  saleBadgeBorderRadiusLink: { type: "boolean", default: true },
   /** Out-of-stock badge: shown instead of the sale badge on sold-out products */
   outOfStockBadgeText: { type: "string", default: "" },
   outOfStockBadgePosition: { type: "string", default: "top-left" },
   dimOutOfStockImage: { type: "boolean", default: false },
-  ...typographyAttributes("outOfStockBadge"),
+  outOfStockBadgeFontFamily: { type: "string", default: "" },
+  outOfStockBadgeFontSize: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  outOfStockBadgeFontSizeUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  outOfStockBadgeFontWeight: { type: "string", default: "" },
+  outOfStockBadgeFontStyle: { type: "string", default: "" },
+  outOfStockBadgeTextTransform: { type: "string", default: "" },
+  outOfStockBadgeTextDecoration: { type: "string", default: "" },
+  outOfStockBadgeLineHeight: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  outOfStockBadgeLineHeightUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  outOfStockBadgeLetterSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  outOfStockBadgeLetterSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  outOfStockBadgeWordSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  outOfStockBadgeWordSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
   outOfStockBadgeColor: { type: "string", default: "#ffffff" },
   outOfStockBadgeBackgroundColor: { type: "string", default: "#1e1e1e" },
   /**
@@ -2269,10 +2839,58 @@ var elementAttributes = {
    * Featured, Best seller (top N by sales), Top rated (average rating at or
    * above a minimum) and a custom text on chosen categories or tags.
    */
-  ...Object.assign({}, ...badgeKeys_default.map(badgeAttributes)),
-  newBadgeDays: responsive(30),
-  bestSellerBadgeCount: responsive(10),
-  topRatedBadgeMin: responsive(4),
+  showNewBadge: {
+    type: "object",
+    default: { Desktop: false, Tablet: false, Mobile: false }
+  },
+  newBadgeText: { type: "string", default: "" },
+  newBadgePosition: { type: "string", default: "top-right" },
+  newBadgeColor: { type: "string", default: "#ffffff" },
+  newBadgeBackgroundColor: { type: "string", default: "#00703c" },
+  showFeaturedBadge: {
+    type: "object",
+    default: { Desktop: false, Tablet: false, Mobile: false }
+  },
+  featuredBadgeText: { type: "string", default: "" },
+  featuredBadgePosition: { type: "string", default: "top-right" },
+  featuredBadgeColor: { type: "string", default: "#ffffff" },
+  featuredBadgeBackgroundColor: { type: "string", default: "#5b2a86" },
+  showBestSellerBadge: {
+    type: "object",
+    default: { Desktop: false, Tablet: false, Mobile: false }
+  },
+  bestSellerBadgeText: { type: "string", default: "" },
+  bestSellerBadgePosition: { type: "string", default: "top-right" },
+  bestSellerBadgeColor: { type: "string", default: "#ffffff" },
+  bestSellerBadgeBackgroundColor: { type: "string", default: "#a04000" },
+  showTopRatedBadge: {
+    type: "object",
+    default: { Desktop: false, Tablet: false, Mobile: false }
+  },
+  topRatedBadgeText: { type: "string", default: "" },
+  topRatedBadgePosition: { type: "string", default: "top-right" },
+  topRatedBadgeColor: { type: "string", default: "#ffffff" },
+  topRatedBadgeBackgroundColor: { type: "string", default: "#005a9c" },
+  showCustomBadge: {
+    type: "object",
+    default: { Desktop: false, Tablet: false, Mobile: false }
+  },
+  customBadgeText: { type: "string", default: "" },
+  customBadgePosition: { type: "string", default: "top-right" },
+  customBadgeColor: { type: "string", default: "#ffffff" },
+  customBadgeBackgroundColor: { type: "string", default: "#1e1e1e" },
+  newBadgeDays: {
+    type: "object",
+    default: { Desktop: 30, Tablet: 30, Mobile: 30 }
+  },
+  bestSellerBadgeCount: {
+    type: "object",
+    default: { Desktop: 10, Tablet: 10, Mobile: 10 }
+  },
+  topRatedBadgeMin: {
+    type: "object",
+    default: { Desktop: 4, Tablet: 4, Mobile: 4 }
+  },
   customBadgeCategories: { type: "array", default: [] },
   customBadgeTags: { type: "array", default: [] }
 };
@@ -2452,45 +3070,6 @@ function save() {
 }
 
 // ../../src/carousel/styling/styleHelpers.js
-var styleObjectToString = (styleObj) => Object.entries(styleObj).map(([key, value]) => `${key}: ${value};`).join(" ");
-var buildBackgroundStyles = (attributes2, prefix, state = "Normal", { device = "Desktop", withImage = false } = {}) => {
-  const bgType = attributes2[`${prefix}${state}BackgroundType`];
-  const bgColor = attributes2[`${prefix}${state}ClassicColor`];
-  const bgGradient = attributes2[`${prefix}${state}GradientColor`];
-  const customGradient = attributes2[`${prefix}${state}CustomGradientInputValue`];
-  const customGradientEnabled = attributes2[`${prefix}${state}CustomGradientSwitcher`];
-  if (bgType === "gradient") {
-    if (customGradientEnabled && customGradient) {
-      return styleObjectToString({ background: customGradient });
-    }
-    if (bgGradient) {
-      return styleObjectToString({ background: bgGradient });
-    }
-    if (bgColor) {
-      return styleObjectToString({ background: bgColor });
-    }
-    return "";
-  }
-  let styles = bgColor ? { background: bgColor } : {};
-  if (withImage) {
-    const bgImageUrl = attributes2[`${prefix}${state}BackgroundImageUrl`]?.[device];
-    const bgImagePosition = attributes2[`${prefix}${state}BackgroundImagePosition`]?.[device];
-    const bgAttachment = attributes2[`${prefix}${state}BackgroundImageAttachment`]?.[device];
-    const bgRepeat = attributes2[`${prefix}${state}BackgroundImageRepeat`]?.[device];
-    const bgSize = attributes2[`${prefix}${state}BackgroundImageSize`]?.[device];
-    if (bgImageUrl) {
-      styles = {
-        ...styles,
-        "background-image": `url(${bgImageUrl})`,
-        "background-position": bgImagePosition ? `${bgImagePosition.x * 100}% ${bgImagePosition.y * 100}%` : "50% 50%",
-        "background-attachment": bgAttachment || void 0,
-        "background-repeat": bgRepeat || void 0,
-        "background-size": bgSize || void 0
-      };
-    }
-  }
-  return styleObjectToString(styles);
-};
 var buildGradientOrClassicBackground = (attributes2, prefix, state = "Normal") => {
   const bgType = attributes2[`${prefix}${state}BackgroundType`];
   const bgColor = attributes2[`${prefix}${state}ClassicColor`];
@@ -3248,10 +3827,11 @@ var TOGGLED_PARTS = [
     "showOutOfStockBadge",
     ".gslider-product-carousel-image .gslider-product-carousel-out-of-stock"
   ],
-  ...badgeKeys_default.map(({ name, className }) => [
-    `show${name}`,
-    `.gslider-product-carousel-badge.is-${className}`
-  ])
+  ["showNewBadge", ".gslider-product-carousel-badge.is-new"],
+  ["showFeaturedBadge", ".gslider-product-carousel-badge.is-featured"],
+  ["showBestSellerBadge", ".gslider-product-carousel-badge.is-best-seller"],
+  ["showTopRatedBadge", ".gslider-product-carousel-badge.is-top-rated"],
+  ["showCustomBadge", ".gslider-product-carousel-badge.is-custom"]
 ];
 var IMAGE_RATIOS = {
   "1/1": "1 / 1",
@@ -3276,6 +3856,42 @@ var buildCardStyles = (attributes2, wrapper) => {
   const imageBorder = attributes2.productImageBorder;
   const ratio = IMAGE_RATIOS[attributes2.productImageRatio];
   const fit = attributes2.productImageFit === "contain" ? "contain" : "cover";
+  const getProductCardBackgroundNormalStyles = () => {
+    const bgType = attributes2.productCardNormalBackgroundType;
+    const bgColor = attributes2.productCardNormalClassicColor;
+    const bgGradient = attributes2.productCardNormalGradientColor;
+    const customGradient = attributes2.productCardNormalCustomGradientInputValue;
+    const customGradientEnabled = attributes2.productCardNormalCustomGradientSwitcher;
+    if (bgType === "gradient") {
+      if (customGradientEnabled && customGradient) {
+        return `background: ${customGradient};`;
+      } else if (bgGradient) {
+        return `background: ${bgGradient};`;
+      } else if (bgColor) {
+        return `background: ${bgColor};`;
+      }
+      return "";
+    }
+    return bgColor ? `background: ${bgColor};` : "";
+  };
+  const getProductCardBackgroundHoverStyles = () => {
+    const bgType = attributes2.productCardHoverBackgroundType;
+    const bgColor = attributes2.productCardHoverClassicColor;
+    const bgGradient = attributes2.productCardHoverGradientColor;
+    const customGradient = attributes2.productCardHoverCustomGradientInputValue;
+    const customGradientEnabled = attributes2.productCardHoverCustomGradientSwitcher;
+    if (bgType === "gradient") {
+      if (customGradientEnabled && customGradient) {
+        return `background: ${customGradient};`;
+      } else if (bgGradient) {
+        return `background: ${bgGradient};`;
+      } else if (bgColor) {
+        return `background: ${bgColor};`;
+      }
+      return "";
+    }
+    return bgColor ? `background: ${bgColor};` : "";
+  };
   return [
     rule2(
       `${wrapper} .gslider-product-carousel-image img`,
@@ -3307,7 +3923,7 @@ var buildCardStyles = (attributes2, wrapper) => {
     rule2(
       card,
       [
-        buildBackgroundStyles(attributes2, "productCard", "Normal"),
+        getProductCardBackgroundNormalStyles(),
         border && border !== "none" ? `border-style: ${border};` : "",
         declare("border-color", attributes2.productCardBorderColor),
         declare(
@@ -3319,7 +3935,7 @@ var buildCardStyles = (attributes2, wrapper) => {
     rule2(
       `${card}:hover`,
       [
-        buildBackgroundStyles(attributes2, "productCard", "Hover"),
+        getProductCardBackgroundHoverStyles(),
         declare(
           "border-color",
           attributes2.productCardBorderHoverColor
@@ -3440,20 +4056,55 @@ var buildCardStyles = (attributes2, wrapper) => {
         )
       ].join(" ")
     ),
-    ...badgeKeys_default.map(
-      ({ name, className }) => rule2(
-        `${wrapper} .gslider-product-carousel-badge.is-${className}`,
-        [
-          declare(
-            "color",
-            attributes2[`${badgePrefix(name)}Color`]
-          ),
-          declare(
-            "background-color",
-            attributes2[`${badgePrefix(name)}BackgroundColor`]
-          )
-        ].join(" ")
-      )
+    rule2(
+      `${wrapper} .gslider-product-carousel-badge.is-new`,
+      [
+        declare("color", attributes2.newBadgeColor),
+        declare(
+          "background-color",
+          attributes2.newBadgeBackgroundColor
+        )
+      ].join(" ")
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-badge.is-featured`,
+      [
+        declare("color", attributes2.featuredBadgeColor),
+        declare(
+          "background-color",
+          attributes2.featuredBadgeBackgroundColor
+        )
+      ].join(" ")
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-badge.is-best-seller`,
+      [
+        declare("color", attributes2.bestSellerBadgeColor),
+        declare(
+          "background-color",
+          attributes2.bestSellerBadgeBackgroundColor
+        )
+      ].join(" ")
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-badge.is-top-rated`,
+      [
+        declare("color", attributes2.topRatedBadgeColor),
+        declare(
+          "background-color",
+          attributes2.topRatedBadgeBackgroundColor
+        )
+      ].join(" ")
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-badge.is-custom`,
+      [
+        declare("color", attributes2.customBadgeColor),
+        declare(
+          "background-color",
+          attributes2.customBadgeBackgroundColor
+        )
+      ].join(" ")
     ),
     rule2(
       `${wrapper} .gslider-product-carousel-out-of-stock`,
@@ -3467,141 +4118,286 @@ var buildCardStyles = (attributes2, wrapper) => {
     )
   ].filter(Boolean).join(" ");
 };
-var buildCardDeviceStyles = (attributes2, device, wrapper) => [
-  buildContentPositionStyles(attributes2, device, wrapper),
-  ...TOGGLED_PARTS.filter(
-    ([key]) => ["Desktop", "Tablet", "Mobile"].some(
-      (each) => !isShown(attributes2, key, each)
-    )
-  ).map(
-    ([key, selector, display = "block"]) => rule2(
-      `${wrapper} ${selector}`,
-      `display: ${isShown(attributes2, key, device) ? display : "none"};`
-    )
-  ),
-  rule2(
-    `${wrapper} .gslider-product-carousel-card`,
-    [
-      declare(
-        "text-align",
-        attributes2.productTextAlign?.[device]
-      ),
-      declare(
-        "padding",
-        attributes2[`productCardPadding${device}CssStyle`]
-      ),
-      declare(
-        "border-width",
-        attributes2[`productCardBorder${device}CssStyle`]
-      ),
-      declare(
-        "border-radius",
-        attributes2[`productCardBorderRadius${device}CssStyle`]
+var buildCardDeviceStyles = (attributes2, device, wrapper) => {
+  const isDesktop = device === "Desktop";
+  const productCardPaddingCssStyle = {
+    Desktop: attributes2.productCardPaddingDesktopCssStyle,
+    Tablet: attributes2.productCardPaddingTabletCssStyle,
+    Mobile: attributes2.productCardPaddingMobileCssStyle
+  }[device];
+  const productCardBorderCssStyle = {
+    Desktop: attributes2.productCardBorderDesktopCssStyle,
+    Tablet: attributes2.productCardBorderTabletCssStyle,
+    Mobile: attributes2.productCardBorderMobileCssStyle
+  }[device];
+  const productCardBorderRadiusCssStyle = {
+    Desktop: attributes2.productCardBorderRadiusDesktopCssStyle,
+    Tablet: attributes2.productCardBorderRadiusTabletCssStyle,
+    Mobile: attributes2.productCardBorderRadiusMobileCssStyle
+  }[device];
+  const productImageBorderCssStyle = {
+    Desktop: attributes2.productImageBorderDesktopCssStyle,
+    Tablet: attributes2.productImageBorderTabletCssStyle,
+    Mobile: attributes2.productImageBorderMobileCssStyle
+  }[device];
+  const productImageBorderRadiusCssStyle = {
+    Desktop: attributes2.productImageBorderRadiusDesktopCssStyle,
+    Tablet: attributes2.productImageBorderRadiusTabletCssStyle,
+    Mobile: attributes2.productImageBorderRadiusMobileCssStyle
+  }[device];
+  const saleBadgeBorderRadiusCssStyle = {
+    Desktop: attributes2.saleBadgeBorderRadiusDesktopCssStyle,
+    Tablet: attributes2.saleBadgeBorderRadiusTabletCssStyle,
+    Mobile: attributes2.saleBadgeBorderRadiusMobileCssStyle
+  }[device];
+  const productButtonPaddingCssStyle = {
+    Desktop: attributes2.productButtonPaddingDesktopCssStyle,
+    Tablet: attributes2.productButtonPaddingTabletCssStyle,
+    Mobile: attributes2.productButtonPaddingMobileCssStyle
+  }[device];
+  const productButtonBorderCssStyle = {
+    Desktop: attributes2.productButtonBorderDesktopCssStyle,
+    Tablet: attributes2.productButtonBorderTabletCssStyle,
+    Mobile: attributes2.productButtonBorderMobileCssStyle
+  }[device];
+  const productButtonBorderRadiusCssStyle = {
+    Desktop: attributes2.productButtonBorderRadiusDesktopCssStyle,
+    Tablet: attributes2.productButtonBorderRadiusTabletCssStyle,
+    Mobile: attributes2.productButtonBorderRadiusMobileCssStyle
+  }[device];
+  const productNameTypography = `
+		${isDesktop && attributes2.productNameFontFamily ? `font-family: ${attributes2.productNameFontFamily};` : ""}
+		${attributes2.productNameFontSize?.[device] && attributes2.productNameFontSizeUnits?.[device] ? `font-size: ${attributes2.productNameFontSize[device]}${attributes2.productNameFontSizeUnits[device]};` : ""}
+		${isDesktop && attributes2.productNameFontWeight ? `font-weight: ${attributes2.productNameFontWeight};` : ""}
+		${isDesktop && attributes2.productNameFontStyle ? `font-style: ${attributes2.productNameFontStyle};` : ""}
+		${isDesktop && attributes2.productNameTextTransform ? `text-transform: ${attributes2.productNameTextTransform};` : ""}
+		${isDesktop && attributes2.productNameTextDecoration ? `text-decoration: ${attributes2.productNameTextDecoration};` : ""}
+		${attributes2.productNameLineHeight?.[device] && attributes2.productNameLineHeightUnits?.[device] ? `line-height: ${attributes2.productNameLineHeight[device]}${attributes2.productNameLineHeightUnits[device]};` : ""}
+		${attributes2.productNameLetterSpacing?.[device] && attributes2.productNameLetterSpacingUnits?.[device] ? `letter-spacing: ${attributes2.productNameLetterSpacing[device]}${attributes2.productNameLetterSpacingUnits[device]};` : ""}
+		${attributes2.productNameWordSpacing?.[device] && attributes2.productNameWordSpacingUnits?.[device] ? `word-spacing: ${attributes2.productNameWordSpacing[device]}${attributes2.productNameWordSpacingUnits[device]};` : ""}
+	`;
+  const termLabelTypography = `
+		${isDesktop && attributes2.termLabelFontFamily ? `font-family: ${attributes2.termLabelFontFamily};` : ""}
+		${attributes2.termLabelFontSize?.[device] && attributes2.termLabelFontSizeUnits?.[device] ? `font-size: ${attributes2.termLabelFontSize[device]}${attributes2.termLabelFontSizeUnits[device]};` : ""}
+		${isDesktop && attributes2.termLabelFontWeight ? `font-weight: ${attributes2.termLabelFontWeight};` : ""}
+		${isDesktop && attributes2.termLabelFontStyle ? `font-style: ${attributes2.termLabelFontStyle};` : ""}
+		${isDesktop && attributes2.termLabelTextTransform ? `text-transform: ${attributes2.termLabelTextTransform};` : ""}
+		${isDesktop && attributes2.termLabelTextDecoration ? `text-decoration: ${attributes2.termLabelTextDecoration};` : ""}
+		${attributes2.termLabelLineHeight?.[device] && attributes2.termLabelLineHeightUnits?.[device] ? `line-height: ${attributes2.termLabelLineHeight[device]}${attributes2.termLabelLineHeightUnits[device]};` : ""}
+		${attributes2.termLabelLetterSpacing?.[device] && attributes2.termLabelLetterSpacingUnits?.[device] ? `letter-spacing: ${attributes2.termLabelLetterSpacing[device]}${attributes2.termLabelLetterSpacingUnits[device]};` : ""}
+		${attributes2.termLabelWordSpacing?.[device] && attributes2.termLabelWordSpacingUnits?.[device] ? `word-spacing: ${attributes2.termLabelWordSpacing[device]}${attributes2.termLabelWordSpacingUnits[device]};` : ""}
+	`;
+  const saleCountdownTypography = `
+		${isDesktop && attributes2.saleCountdownFontFamily ? `font-family: ${attributes2.saleCountdownFontFamily};` : ""}
+		${attributes2.saleCountdownFontSize?.[device] && attributes2.saleCountdownFontSizeUnits?.[device] ? `font-size: ${attributes2.saleCountdownFontSize[device]}${attributes2.saleCountdownFontSizeUnits[device]};` : ""}
+		${isDesktop && attributes2.saleCountdownFontWeight ? `font-weight: ${attributes2.saleCountdownFontWeight};` : ""}
+		${isDesktop && attributes2.saleCountdownFontStyle ? `font-style: ${attributes2.saleCountdownFontStyle};` : ""}
+		${isDesktop && attributes2.saleCountdownTextTransform ? `text-transform: ${attributes2.saleCountdownTextTransform};` : ""}
+		${isDesktop && attributes2.saleCountdownTextDecoration ? `text-decoration: ${attributes2.saleCountdownTextDecoration};` : ""}
+		${attributes2.saleCountdownLineHeight?.[device] && attributes2.saleCountdownLineHeightUnits?.[device] ? `line-height: ${attributes2.saleCountdownLineHeight[device]}${attributes2.saleCountdownLineHeightUnits[device]};` : ""}
+		${attributes2.saleCountdownLetterSpacing?.[device] && attributes2.saleCountdownLetterSpacingUnits?.[device] ? `letter-spacing: ${attributes2.saleCountdownLetterSpacing[device]}${attributes2.saleCountdownLetterSpacingUnits[device]};` : ""}
+		${attributes2.saleCountdownWordSpacing?.[device] && attributes2.saleCountdownWordSpacingUnits?.[device] ? `word-spacing: ${attributes2.saleCountdownWordSpacing[device]}${attributes2.saleCountdownWordSpacingUnits[device]};` : ""}
+	`;
+  const productMetaTypography = `
+		${isDesktop && attributes2.productMetaFontFamily ? `font-family: ${attributes2.productMetaFontFamily};` : ""}
+		${attributes2.productMetaFontSize?.[device] && attributes2.productMetaFontSizeUnits?.[device] ? `font-size: ${attributes2.productMetaFontSize[device]}${attributes2.productMetaFontSizeUnits[device]};` : ""}
+		${isDesktop && attributes2.productMetaFontWeight ? `font-weight: ${attributes2.productMetaFontWeight};` : ""}
+		${isDesktop && attributes2.productMetaFontStyle ? `font-style: ${attributes2.productMetaFontStyle};` : ""}
+		${isDesktop && attributes2.productMetaTextTransform ? `text-transform: ${attributes2.productMetaTextTransform};` : ""}
+		${isDesktop && attributes2.productMetaTextDecoration ? `text-decoration: ${attributes2.productMetaTextDecoration};` : ""}
+		${attributes2.productMetaLineHeight?.[device] && attributes2.productMetaLineHeightUnits?.[device] ? `line-height: ${attributes2.productMetaLineHeight[device]}${attributes2.productMetaLineHeightUnits[device]};` : ""}
+		${attributes2.productMetaLetterSpacing?.[device] && attributes2.productMetaLetterSpacingUnits?.[device] ? `letter-spacing: ${attributes2.productMetaLetterSpacing[device]}${attributes2.productMetaLetterSpacingUnits[device]};` : ""}
+		${attributes2.productMetaWordSpacing?.[device] && attributes2.productMetaWordSpacingUnits?.[device] ? `word-spacing: ${attributes2.productMetaWordSpacing[device]}${attributes2.productMetaWordSpacingUnits[device]};` : ""}
+	`;
+  const productDescriptionTypography = `
+		${isDesktop && attributes2.productDescriptionFontFamily ? `font-family: ${attributes2.productDescriptionFontFamily};` : ""}
+		${attributes2.productDescriptionFontSize?.[device] && attributes2.productDescriptionFontSizeUnits?.[device] ? `font-size: ${attributes2.productDescriptionFontSize[device]}${attributes2.productDescriptionFontSizeUnits[device]};` : ""}
+		${isDesktop && attributes2.productDescriptionFontWeight ? `font-weight: ${attributes2.productDescriptionFontWeight};` : ""}
+		${isDesktop && attributes2.productDescriptionFontStyle ? `font-style: ${attributes2.productDescriptionFontStyle};` : ""}
+		${isDesktop && attributes2.productDescriptionTextTransform ? `text-transform: ${attributes2.productDescriptionTextTransform};` : ""}
+		${isDesktop && attributes2.productDescriptionTextDecoration ? `text-decoration: ${attributes2.productDescriptionTextDecoration};` : ""}
+		${attributes2.productDescriptionLineHeight?.[device] && attributes2.productDescriptionLineHeightUnits?.[device] ? `line-height: ${attributes2.productDescriptionLineHeight[device]}${attributes2.productDescriptionLineHeightUnits[device]};` : ""}
+		${attributes2.productDescriptionLetterSpacing?.[device] && attributes2.productDescriptionLetterSpacingUnits?.[device] ? `letter-spacing: ${attributes2.productDescriptionLetterSpacing[device]}${attributes2.productDescriptionLetterSpacingUnits[device]};` : ""}
+		${attributes2.productDescriptionWordSpacing?.[device] && attributes2.productDescriptionWordSpacingUnits?.[device] ? `word-spacing: ${attributes2.productDescriptionWordSpacing[device]}${attributes2.productDescriptionWordSpacingUnits[device]};` : ""}
+	`;
+  const readMoreTypography = `
+		${isDesktop && attributes2.readMoreFontFamily ? `font-family: ${attributes2.readMoreFontFamily};` : ""}
+		${attributes2.readMoreFontSize?.[device] && attributes2.readMoreFontSizeUnits?.[device] ? `font-size: ${attributes2.readMoreFontSize[device]}${attributes2.readMoreFontSizeUnits[device]};` : ""}
+		${isDesktop && attributes2.readMoreFontWeight ? `font-weight: ${attributes2.readMoreFontWeight};` : ""}
+		${isDesktop && attributes2.readMoreFontStyle ? `font-style: ${attributes2.readMoreFontStyle};` : ""}
+		${isDesktop && attributes2.readMoreTextTransform ? `text-transform: ${attributes2.readMoreTextTransform};` : ""}
+		${isDesktop && attributes2.readMoreTextDecoration ? `text-decoration: ${attributes2.readMoreTextDecoration};` : ""}
+		${attributes2.readMoreLineHeight?.[device] && attributes2.readMoreLineHeightUnits?.[device] ? `line-height: ${attributes2.readMoreLineHeight[device]}${attributes2.readMoreLineHeightUnits[device]};` : ""}
+		${attributes2.readMoreLetterSpacing?.[device] && attributes2.readMoreLetterSpacingUnits?.[device] ? `letter-spacing: ${attributes2.readMoreLetterSpacing[device]}${attributes2.readMoreLetterSpacingUnits[device]};` : ""}
+		${attributes2.readMoreWordSpacing?.[device] && attributes2.readMoreWordSpacingUnits?.[device] ? `word-spacing: ${attributes2.readMoreWordSpacing[device]}${attributes2.readMoreWordSpacingUnits[device]};` : ""}
+	`;
+  const productPriceTypography = `
+		${isDesktop && attributes2.productPriceFontFamily ? `font-family: ${attributes2.productPriceFontFamily};` : ""}
+		${attributes2.productPriceFontSize?.[device] && attributes2.productPriceFontSizeUnits?.[device] ? `font-size: ${attributes2.productPriceFontSize[device]}${attributes2.productPriceFontSizeUnits[device]};` : ""}
+		${isDesktop && attributes2.productPriceFontWeight ? `font-weight: ${attributes2.productPriceFontWeight};` : ""}
+		${isDesktop && attributes2.productPriceFontStyle ? `font-style: ${attributes2.productPriceFontStyle};` : ""}
+		${isDesktop && attributes2.productPriceTextTransform ? `text-transform: ${attributes2.productPriceTextTransform};` : ""}
+		${isDesktop && attributes2.productPriceTextDecoration ? `text-decoration: ${attributes2.productPriceTextDecoration};` : ""}
+		${attributes2.productPriceLineHeight?.[device] && attributes2.productPriceLineHeightUnits?.[device] ? `line-height: ${attributes2.productPriceLineHeight[device]}${attributes2.productPriceLineHeightUnits[device]};` : ""}
+		${attributes2.productPriceLetterSpacing?.[device] && attributes2.productPriceLetterSpacingUnits?.[device] ? `letter-spacing: ${attributes2.productPriceLetterSpacing[device]}${attributes2.productPriceLetterSpacingUnits[device]};` : ""}
+		${attributes2.productPriceWordSpacing?.[device] && attributes2.productPriceWordSpacingUnits?.[device] ? `word-spacing: ${attributes2.productPriceWordSpacing[device]}${attributes2.productPriceWordSpacingUnits[device]};` : ""}
+	`;
+  const saleBadgeTypography = `
+		${isDesktop && attributes2.saleBadgeFontFamily ? `font-family: ${attributes2.saleBadgeFontFamily};` : ""}
+		${attributes2.saleBadgeFontSize?.[device] && attributes2.saleBadgeFontSizeUnits?.[device] ? `font-size: ${attributes2.saleBadgeFontSize[device]}${attributes2.saleBadgeFontSizeUnits[device]};` : ""}
+		${isDesktop && attributes2.saleBadgeFontWeight ? `font-weight: ${attributes2.saleBadgeFontWeight};` : ""}
+		${isDesktop && attributes2.saleBadgeFontStyle ? `font-style: ${attributes2.saleBadgeFontStyle};` : ""}
+		${isDesktop && attributes2.saleBadgeTextTransform ? `text-transform: ${attributes2.saleBadgeTextTransform};` : ""}
+		${isDesktop && attributes2.saleBadgeTextDecoration ? `text-decoration: ${attributes2.saleBadgeTextDecoration};` : ""}
+		${attributes2.saleBadgeLineHeight?.[device] && attributes2.saleBadgeLineHeightUnits?.[device] ? `line-height: ${attributes2.saleBadgeLineHeight[device]}${attributes2.saleBadgeLineHeightUnits[device]};` : ""}
+		${attributes2.saleBadgeLetterSpacing?.[device] && attributes2.saleBadgeLetterSpacingUnits?.[device] ? `letter-spacing: ${attributes2.saleBadgeLetterSpacing[device]}${attributes2.saleBadgeLetterSpacingUnits[device]};` : ""}
+		${attributes2.saleBadgeWordSpacing?.[device] && attributes2.saleBadgeWordSpacingUnits?.[device] ? `word-spacing: ${attributes2.saleBadgeWordSpacing[device]}${attributes2.saleBadgeWordSpacingUnits[device]};` : ""}
+	`;
+  const outOfStockBadgeTypography = `
+		${isDesktop && attributes2.outOfStockBadgeFontFamily ? `font-family: ${attributes2.outOfStockBadgeFontFamily};` : ""}
+		${attributes2.outOfStockBadgeFontSize?.[device] && attributes2.outOfStockBadgeFontSizeUnits?.[device] ? `font-size: ${attributes2.outOfStockBadgeFontSize[device]}${attributes2.outOfStockBadgeFontSizeUnits[device]};` : ""}
+		${isDesktop && attributes2.outOfStockBadgeFontWeight ? `font-weight: ${attributes2.outOfStockBadgeFontWeight};` : ""}
+		${isDesktop && attributes2.outOfStockBadgeFontStyle ? `font-style: ${attributes2.outOfStockBadgeFontStyle};` : ""}
+		${isDesktop && attributes2.outOfStockBadgeTextTransform ? `text-transform: ${attributes2.outOfStockBadgeTextTransform};` : ""}
+		${isDesktop && attributes2.outOfStockBadgeTextDecoration ? `text-decoration: ${attributes2.outOfStockBadgeTextDecoration};` : ""}
+		${attributes2.outOfStockBadgeLineHeight?.[device] && attributes2.outOfStockBadgeLineHeightUnits?.[device] ? `line-height: ${attributes2.outOfStockBadgeLineHeight[device]}${attributes2.outOfStockBadgeLineHeightUnits[device]};` : ""}
+		${attributes2.outOfStockBadgeLetterSpacing?.[device] && attributes2.outOfStockBadgeLetterSpacingUnits?.[device] ? `letter-spacing: ${attributes2.outOfStockBadgeLetterSpacing[device]}${attributes2.outOfStockBadgeLetterSpacingUnits[device]};` : ""}
+		${attributes2.outOfStockBadgeWordSpacing?.[device] && attributes2.outOfStockBadgeWordSpacingUnits?.[device] ? `word-spacing: ${attributes2.outOfStockBadgeWordSpacing[device]}${attributes2.outOfStockBadgeWordSpacingUnits[device]};` : ""}
+	`;
+  const productStockTypography = `
+		${isDesktop && attributes2.productStockFontFamily ? `font-family: ${attributes2.productStockFontFamily};` : ""}
+		${attributes2.productStockFontSize?.[device] && attributes2.productStockFontSizeUnits?.[device] ? `font-size: ${attributes2.productStockFontSize[device]}${attributes2.productStockFontSizeUnits[device]};` : ""}
+		${isDesktop && attributes2.productStockFontWeight ? `font-weight: ${attributes2.productStockFontWeight};` : ""}
+		${isDesktop && attributes2.productStockFontStyle ? `font-style: ${attributes2.productStockFontStyle};` : ""}
+		${isDesktop && attributes2.productStockTextTransform ? `text-transform: ${attributes2.productStockTextTransform};` : ""}
+		${isDesktop && attributes2.productStockTextDecoration ? `text-decoration: ${attributes2.productStockTextDecoration};` : ""}
+		${attributes2.productStockLineHeight?.[device] && attributes2.productStockLineHeightUnits?.[device] ? `line-height: ${attributes2.productStockLineHeight[device]}${attributes2.productStockLineHeightUnits[device]};` : ""}
+		${attributes2.productStockLetterSpacing?.[device] && attributes2.productStockLetterSpacingUnits?.[device] ? `letter-spacing: ${attributes2.productStockLetterSpacing[device]}${attributes2.productStockLetterSpacingUnits[device]};` : ""}
+		${attributes2.productStockWordSpacing?.[device] && attributes2.productStockWordSpacingUnits?.[device] ? `word-spacing: ${attributes2.productStockWordSpacing[device]}${attributes2.productStockWordSpacingUnits[device]};` : ""}
+	`;
+  const productButtonTypography = `
+		${isDesktop && attributes2.productButtonFontFamily ? `font-family: ${attributes2.productButtonFontFamily};` : ""}
+		${attributes2.productButtonFontSize?.[device] && attributes2.productButtonFontSizeUnits?.[device] ? `font-size: ${attributes2.productButtonFontSize[device]}${attributes2.productButtonFontSizeUnits[device]};` : ""}
+		${isDesktop && attributes2.productButtonFontWeight ? `font-weight: ${attributes2.productButtonFontWeight};` : ""}
+		${isDesktop && attributes2.productButtonFontStyle ? `font-style: ${attributes2.productButtonFontStyle};` : ""}
+		${isDesktop && attributes2.productButtonTextTransform ? `text-transform: ${attributes2.productButtonTextTransform};` : ""}
+		${isDesktop && attributes2.productButtonTextDecoration ? `text-decoration: ${attributes2.productButtonTextDecoration};` : ""}
+		${attributes2.productButtonLineHeight?.[device] && attributes2.productButtonLineHeightUnits?.[device] ? `line-height: ${attributes2.productButtonLineHeight[device]}${attributes2.productButtonLineHeightUnits[device]};` : ""}
+		${attributes2.productButtonLetterSpacing?.[device] && attributes2.productButtonLetterSpacingUnits?.[device] ? `letter-spacing: ${attributes2.productButtonLetterSpacing[device]}${attributes2.productButtonLetterSpacingUnits[device]};` : ""}
+		${attributes2.productButtonWordSpacing?.[device] && attributes2.productButtonWordSpacingUnits?.[device] ? `word-spacing: ${attributes2.productButtonWordSpacing[device]}${attributes2.productButtonWordSpacingUnits[device]};` : ""}
+	`;
+  return [
+    buildContentPositionStyles(attributes2, device, wrapper),
+    ...TOGGLED_PARTS.filter(
+      ([key]) => ["Desktop", "Tablet", "Mobile"].some(
+        (each) => !isShown(attributes2, key, each)
       )
-    ].join(" ")
-  ),
-  rule2(
-    `${wrapper} .gslider-product-carousel-image`,
-    [
-      declare(
-        "border-width",
-        attributes2[`productImageBorder${device}CssStyle`]
-      ),
-      attributes2[`productImageBorderRadius${device}CssStyle`] ? `border-radius: ${attributes2[`productImageBorderRadius${device}CssStyle`]}; overflow: hidden;` : ""
-    ].join(" ")
-  ),
-  rule2(
-    `${wrapper} .gslider-product-carousel-image img`,
-    attributes2.productImageHeight?.[device] ? `height: ${parseFloat(
-      attributes2.productImageHeight[device]
-    )}px; object-fit: ${attributes2.productImageFit === "contain" ? "contain" : "cover"};` : ""
-  ),
-  rule2(
-    `${wrapper} .gslider-product-carousel-name`,
-    buildTypographyCss(attributes2, "productName", device)
-  ),
-  rule2(
-    `${wrapper} .gslider-product-carousel-terms`,
-    buildTypographyCss(attributes2, "termLabel", device)
-  ),
-  rule2(
-    `${wrapper} .gslider-product-carousel-countdown`,
-    buildTypographyCss(attributes2, "saleCountdown", device)
-  ),
-  rule2(
-    `${wrapper} .gslider-product-carousel-meta`,
-    buildTypographyCss(attributes2, "productMeta", device)
-  ),
-  rule2(
-    `${wrapper} .gslider-product-carousel-name.is-clamped`,
-    lineClamp(
-      attributes2.productNameLimitType,
-      attributes2.productNameLimit?.[device]
-    )
-  ),
-  rule2(
-    `${wrapper} .gslider-product-carousel-description-text`,
-    [
-      buildTypographyCss(attributes2, "productDescription", device),
+    ).map(
+      ([key, selector, display = "block"]) => rule2(
+        `${wrapper} ${selector}`,
+        `display: ${isShown(attributes2, key, device) ? display : "none"};`
+      )
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-card`,
+      [
+        declare(
+          "text-align",
+          attributes2.productTextAlign?.[device]
+        ),
+        declare("padding", productCardPaddingCssStyle),
+        declare("border-width", productCardBorderCssStyle),
+        declare("border-radius", productCardBorderRadiusCssStyle)
+      ].join(" ")
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-image`,
+      [
+        declare("border-width", productImageBorderCssStyle),
+        productImageBorderRadiusCssStyle ? `border-radius: ${productImageBorderRadiusCssStyle}; overflow: hidden;` : ""
+      ].join(" ")
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-image img`,
+      attributes2.productImageHeight?.[device] ? `height: ${parseFloat(
+        attributes2.productImageHeight[device]
+      )}px; object-fit: ${attributes2.productImageFit === "contain" ? "contain" : "cover"};` : ""
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-name`,
+      productNameTypography
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-terms`,
+      termLabelTypography
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-countdown`,
+      saleCountdownTypography
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-meta`,
+      productMetaTypography
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-name.is-clamped`,
       lineClamp(
-        attributes2.productDescriptionLimitType,
-        attributes2.productDescriptionLimit?.[device]
+        attributes2.productNameLimitType,
+        attributes2.productNameLimit?.[device]
       )
-    ].join(" ")
-  ),
-  rule2(
-    `${wrapper} .gslider-product-carousel-read-more`,
-    buildTypographyCss(attributes2, "readMore", device)
-  ),
-  rule2(
-    `${wrapper} .gslider-product-carousel-price .price`,
-    buildTypographyCss(attributes2, "productPrice", device)
-  ),
-  rule2(
-    `${wrapper} .gslider-product-carousel-image .onsale`,
-    [
-      declare(
-        "border-radius",
-        attributes2[`saleBadgeBorderRadius${device}CssStyle`]
-      ),
-      buildTypographyCss(attributes2, "saleBadge", device)
-    ].join(" ")
-  ),
-  rule2(
-    `${wrapper} .gslider-product-carousel-out-of-stock`,
-    buildTypographyCss(attributes2, "outOfStockBadge", device)
-  ),
-  rule2(
-    `${wrapper} .gslider-product-carousel-rating .star-rating`,
-    attributes2.ratingStarSize?.[device] ? `font-size: ${attributes2.ratingStarSize[device]}px;` : ""
-  ),
-  rule2(
-    `${wrapper} .gslider-product-carousel-stock .stock`,
-    buildTypographyCss(attributes2, "productStock", device)
-  ),
-  rule2(
-    `${wrapper} .gslider-product-carousel-stock-bar`,
-    attributes2.stockBarHeight?.[device] ? `height: ${attributes2.stockBarHeight[device]}px;` : ""
-  ),
-  rule2(
-    `${wrapper} .gslider-product-carousel-actions .button`,
-    [
-      buildTypographyCss(attributes2, "productButton", device),
-      declare(
-        "padding",
-        attributes2[`productButtonPadding${device}CssStyle`]
-      ),
-      declare(
-        "border-width",
-        attributes2[`productButtonBorder${device}CssStyle`]
-      ),
-      declare(
-        "border-radius",
-        attributes2[`productButtonBorderRadius${device}CssStyle`]
-      )
-    ].join(" ")
-  )
-].filter(Boolean).join(" ");
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-description-text`,
+      [
+        productDescriptionTypography,
+        lineClamp(
+          attributes2.productDescriptionLimitType,
+          attributes2.productDescriptionLimit?.[device]
+        )
+      ].join(" ")
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-read-more`,
+      readMoreTypography
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-price .price`,
+      productPriceTypography
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-image .onsale`,
+      [
+        declare("border-radius", saleBadgeBorderRadiusCssStyle),
+        saleBadgeTypography
+      ].join(" ")
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-out-of-stock`,
+      outOfStockBadgeTypography
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-rating .star-rating`,
+      attributes2.ratingStarSize?.[device] ? `font-size: ${attributes2.ratingStarSize[device]}px;` : ""
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-stock .stock`,
+      productStockTypography
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-stock-bar`,
+      attributes2.stockBarHeight?.[device] ? `height: ${attributes2.stockBarHeight[device]}px;` : ""
+    ),
+    rule2(
+      `${wrapper} .gslider-product-carousel-actions .button`,
+      [
+        productButtonTypography,
+        declare("padding", productButtonPaddingCssStyle),
+        declare("border-width", productButtonBorderCssStyle),
+        declare("border-radius", productButtonBorderRadiusCssStyle)
+      ].join(" ")
+    )
+  ].filter(Boolean).join(" ");
+};
 
 // ../../src/blocks/product-carousel/styling/buildStartStyles.js
 var MIN_CARD_WIDTH = 200;
@@ -3707,41 +4503,116 @@ var DEVICES2 = {
   Mobile: "767px"
 };
 var declare2 = (property, value) => value !== void 0 && value !== null && value !== "" ? `${property}: ${value};` : "";
-var deviceRules = (attributes2, device, wrapper) => `
+var getGlobalBackgroundNormalStyles = (attributes2, device) => {
+  const bgType = attributes2.globalNormalBackgroundType;
+  const bgColor = attributes2.globalNormalClassicColor;
+  const bgGradient = attributes2.globalNormalGradientColor;
+  const customGradient = attributes2.globalNormalCustomGradientInputValue;
+  const customGradientEnabled = attributes2.globalNormalCustomGradientSwitcher;
+  const bgImageUrl = attributes2.globalNormalBackgroundImageUrl?.[device];
+  const bgImagePosition = attributes2.globalNormalBackgroundImagePosition?.[device];
+  const bgAttachment = attributes2.globalNormalBackgroundImageAttachment?.[device];
+  const bgRepeat = attributes2.globalNormalBackgroundImageRepeat?.[device];
+  const bgSize = attributes2.globalNormalBackgroundImageSize?.[device];
+  if (bgType === "gradient") {
+    if (customGradientEnabled && customGradient) {
+      return `background: ${customGradient};`;
+    } else if (bgGradient) {
+      return `background: ${bgGradient};`;
+    } else if (bgColor) {
+      return `background: ${bgColor};`;
+    }
+    return "";
+  }
+  let styles = bgColor ? { background: bgColor } : {};
+  if (bgImageUrl) {
+    styles = {
+      ...styles,
+      "background-image": `url(${bgImageUrl})`,
+      "background-position": bgImagePosition ? `${bgImagePosition.x * 100}% ${bgImagePosition.y * 100}%` : "50% 50%",
+      "background-attachment": bgAttachment || void 0,
+      "background-repeat": bgRepeat || void 0,
+      "background-size": bgSize || void 0
+    };
+  }
+  return Object.entries(styles).map(([key, value]) => `${key}: ${value};`).join(" ");
+};
+var getGlobalBackgroundHoverStyles = (attributes2, device) => {
+  const bgType = attributes2.globalHoverBackgroundType;
+  const bgColor = attributes2.globalHoverClassicColor;
+  const bgGradient = attributes2.globalHoverGradientColor;
+  const customGradient = attributes2.globalHoverCustomGradientInputValue;
+  const customGradientEnabled = attributes2.globalHoverCustomGradientSwitcher;
+  const bgImageUrl = attributes2.globalHoverBackgroundImageUrl?.[device];
+  const bgImagePosition = attributes2.globalHoverBackgroundImagePosition?.[device];
+  const bgAttachment = attributes2.globalHoverBackgroundImageAttachment?.[device];
+  const bgRepeat = attributes2.globalHoverBackgroundImageRepeat?.[device];
+  const bgSize = attributes2.globalHoverBackgroundImageSize?.[device];
+  if (bgType === "gradient") {
+    if (customGradientEnabled && customGradient) {
+      return `background: ${customGradient};`;
+    } else if (bgGradient) {
+      return `background: ${bgGradient};`;
+    } else if (bgColor) {
+      return `background: ${bgColor};`;
+    }
+    return "";
+  }
+  let styles = bgColor ? { background: bgColor } : {};
+  if (bgImageUrl) {
+    styles = {
+      ...styles,
+      "background-image": `url(${bgImageUrl})`,
+      "background-position": bgImagePosition ? `${bgImagePosition.x * 100}% ${bgImagePosition.y * 100}%` : "50% 50%",
+      "background-attachment": bgAttachment || void 0,
+      "background-repeat": bgRepeat || void 0,
+      "background-size": bgSize || void 0
+    };
+  }
+  return Object.entries(styles).map(([key, value]) => `${key}: ${value};`).join(" ");
+};
+var deviceRules = (attributes2, device, wrapper) => {
+  const globalMarginCssStyle = {
+    Desktop: attributes2.globalMarginDesktopCssStyle,
+    Tablet: attributes2.globalMarginTabletCssStyle,
+    Mobile: attributes2.globalMarginMobileCssStyle
+  }[device];
+  const globalPaddingCssStyle = {
+    Desktop: attributes2.globalPaddingDesktopCssStyle,
+    Tablet: attributes2.globalPaddingTabletCssStyle,
+    Mobile: attributes2.globalPaddingMobileCssStyle
+  }[device];
+  const globalBorderCssStyle = {
+    Desktop: attributes2.globalBorderDesktopCssStyle,
+    Tablet: attributes2.globalBorderTabletCssStyle,
+    Mobile: attributes2.globalBorderMobileCssStyle
+  }[device];
+  const globalBorderRadiusCssStyle = {
+    Desktop: attributes2.globalBorderRadiusDesktopCssStyle,
+    Tablet: attributes2.globalBorderRadiusTabletCssStyle,
+    Mobile: attributes2.globalBorderRadiusMobileCssStyle
+  }[device];
+  return `
         ${wrapper} {
             ${verticalHeight_default(attributes2, device)}
-            ${device === "Desktop" ? "" : buildBackgroundStyles(attributes2, "global", "Normal", {
-  device,
-  withImage: true
-})}
-            ${declare2(
-  "margin",
-  attributes2[`globalMargin${device}CssStyle`]
-)}
-            ${declare2(
-  "padding",
-  attributes2[`globalPadding${device}CssStyle`]
-)}
-            ${declare2(
-  "border-width",
-  attributes2[`globalBorder${device}CssStyle`]
-)}
-            ${declare2(
-  "border-radius",
-  attributes2[`globalBorderRadius${device}CssStyle`]
-)}
+            ${device === "Desktop" ? "" : getGlobalBackgroundNormalStyles(attributes2, device)}
+            ${declare2("margin", globalMarginCssStyle)}
+            ${declare2("padding", globalPaddingCssStyle)}
+            ${declare2("border-width", globalBorderCssStyle)}
+            ${declare2("border-radius", globalBorderRadiusCssStyle)}
             ${declare2("z-index", attributes2.globalZIndex?.[device])}
             --gslider-hover-room-x: ${Math.min(
-  8,
-  Math.max(
-    0,
-    parseFloat(
-      attributes2.carouselPerColumnGap?.[device] ?? DEFAULT_GAP2[device]
-    ) / 2 || 0
-  )
-)}px;
+    8,
+    Math.max(
+      0,
+      parseFloat(
+        attributes2.carouselPerColumnGap?.[device] ?? DEFAULT_GAP2[device]
+      ) / 2 || 0
+    )
+  )}px;
         }
 	`;
+};
 var generateProductCarouselStyle = (attributes2) => {
   const {
     blockId,
@@ -3756,19 +4627,13 @@ var generateProductCarouselStyle = (attributes2) => {
         ${wrapper} {
             --gslider-desktop-grid-columns: ${attributes2.desktopGridColumns ?? 3};
             --gslider-desktop-grid-gap: ${attributes2.desktopGridGap ?? 24}px;
-            ${buildBackgroundStyles(attributes2, "global", "Normal", {
-    device: "Desktop",
-    withImage: true
-  })}
+            ${getGlobalBackgroundNormalStyles(attributes2, "Desktop")}
             ${globalBorder && globalBorder !== "none" ? `border-style: ${globalBorder};` : ""}
             ${declare2("border-color", globalBorderColor)}
             ${declare2("box-shadow", globalBoxShadowCssValue)}
         }
         ${wrapper}:hover {
-            ${buildBackgroundStyles(attributes2, "global", "Hover", {
-    device: "Desktop",
-    withImage: true
-  })}
+            ${getGlobalBackgroundHoverStyles(attributes2, "Desktop")}
             ${declare2("border-color", globalBorderHoverColor)}
             ${declare2("box-shadow", globalBoxShadowHoverCssValue)}
         }

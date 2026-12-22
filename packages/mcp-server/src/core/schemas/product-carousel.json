@@ -98,6 +98,24 @@
       "only",
       "exclude"
     ],
+    "globalBorder": [
+      "none",
+      "solid",
+      "dashed",
+      "dotted",
+      "double",
+      "groove",
+      "outset",
+      "ridge"
+    ],
+    "globalBorderColorSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "globalBoxShadowValuesSwitcher": [
+      "normal",
+      "hover"
+    ],
     "imageColorMode": [
       "normal",
       "grayscale",
@@ -117,6 +135,28 @@
       "zoom-in",
       "zoom-out",
       "fade"
+    ],
+    "navigationArrowBorder": [
+      "none",
+      "solid",
+      "dashed",
+      "dotted",
+      "double",
+      "groove",
+      "outset",
+      "ridge"
+    ],
+    "navigationArrowBorderColorSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "navigationArrowBoxShadowValuesSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "navigationArrowColorSwitcher": [
+      "normal",
+      "hover"
     ],
     "navigationArrowDirection": [
       "row",
@@ -159,9 +199,41 @@
       "id",
       "meta_value_num"
     ],
+    "paginationActiveDotsBorder": [
+      "none",
+      "solid",
+      "dashed",
+      "dotted",
+      "double",
+      "groove",
+      "outset",
+      "ridge"
+    ],
+    "paginationActiveDotsBorderColorSwitcher": [
+      "normal",
+      "hover"
+    ],
     "paginationDotsSwitcher": [
       "normal",
       "active"
+    ],
+    "paginationFractionColorSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "paginationNormalDotsBorder": [
+      "none",
+      "solid",
+      "dashed",
+      "dotted",
+      "double",
+      "groove",
+      "outset",
+      "ridge"
+    ],
+    "paginationNormalDotsBorderColorSwitcher": [
+      "normal",
+      "hover"
     ],
     "paginationPositionType": [
       "inside",
@@ -187,6 +259,46 @@
       "include",
       "exclude"
     ],
+    "productButtonBackgroundColorSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "productButtonBorder": [
+      "none",
+      "solid",
+      "dashed",
+      "dotted",
+      "double",
+      "groove",
+      "outset",
+      "ridge"
+    ],
+    "productButtonBorderColorSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "productButtonColorSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "productCardBorder": [
+      "none",
+      "solid",
+      "dashed",
+      "dotted",
+      "double",
+      "groove",
+      "outset",
+      "ridge"
+    ],
+    "productCardBorderColorSwitcher": [
+      "normal",
+      "hover"
+    ],
+    "productCardBoxShadowValuesSwitcher": [
+      "normal",
+      "hover"
+    ],
     "productDescriptionLimitType": [
       "words",
       "characters",
@@ -195,6 +307,20 @@
     "productDescriptionSource": [
       "short",
       "full"
+    ],
+    "productImageBorder": [
+      "none",
+      "solid",
+      "dashed",
+      "dotted",
+      "double",
+      "groove",
+      "outset",
+      "ridge"
+    ],
+    "productImageBorderColorSwitcher": [
+      "normal",
+      "hover"
     ],
     "productImageFit": [
       "cover",
@@ -207,6 +333,10 @@
       "3/4",
       "4/3",
       "16/9"
+    ],
+    "productNameColorSwitcher": [
+      "normal",
+      "hover"
     ],
     "productNameLimitType": [
       "none",
@@ -251,6 +381,10 @@
       "dates",
       "last_days"
     ],
+    "readMoreColorSwitcher": [
+      "normal",
+      "hover"
+    ],
     "relatedFallback": [
       "none",
       "latest",
@@ -291,6 +425,10 @@
       "instock",
       "onbackorder",
       "outofstock"
+    ],
+    "termLabelColorSwitcher": [
+      "normal",
+      "hover"
     ],
     "thumbStripSize": [
       "small",

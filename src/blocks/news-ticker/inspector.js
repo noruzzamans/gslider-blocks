@@ -13,14 +13,11 @@ import SwitcherControl from '@Components/switcher-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import InputControls from '@Components/input-control';
 import ColorControl from '@Components/color-control';
-import {
-	spacingKeys,
-	BoundTypographyControl,
-	BoundColorSwitcherControl,
-	BoundSpacingControl,
-} from '@Carousel/inspector/sharedControls';
 import { syncAllDevices } from '@Carousel/inspector/deviceIndependent';
 import AdvancedTab from '@Carousel/inspector/AdvancedTab';
+import ResponsiveTypographyControl from '@Components/responsive-typography-control';
+import ResponsiveSpacingControl from '@Components/responsive-spacing-control';
+import { NORMAL_HOVER } from '@Constants';
 
 const STYLE_OPTIONS = [
 	{ label: __( 'Step', 'gslider-blocks' ), value: 'step' },
@@ -355,18 +352,96 @@ const StylesTab = ( {
 				}
 				defaultColor=""
 			/>
-			<BoundTypographyControl
-				prefix="label"
+			<ResponsiveTypographyControl
+				fontFamily={ attributes.labelFontFamily }
+				onChangeFontFamily={ ( value ) =>
+					setAttributes( { labelFontFamily: value } )
+				}
+				fontSize={ attributes.labelFontSize }
+				onChangeFontSize={ ( value ) =>
+					setAttributes( { labelFontSize: value } )
+				}
+				fontSizeUnits={ attributes.labelFontSizeUnits }
+				onChangeFontSizeUnit={ ( value ) =>
+					setAttributes( { labelFontSizeUnits: value } )
+				}
+				fontWeight={ attributes.labelFontWeight }
+				onChangeFontWeight={ ( value ) =>
+					setAttributes( { labelFontWeight: value } )
+				}
+				fontStyle={ attributes.labelFontStyle }
+				onChangeFontStyle={ ( value ) =>
+					setAttributes( { labelFontStyle: value } )
+				}
+				textTransform={ attributes.labelTextTransform }
+				onChangeTextTransform={ ( value ) =>
+					setAttributes( { labelTextTransform: value } )
+				}
+				textDecoration={ attributes.labelTextDecoration }
+				onChangeTextDecoration={ ( value ) =>
+					setAttributes( { labelTextDecoration: value } )
+				}
+				lineHeight={ attributes.labelLineHeight }
+				onChangeLineHeight={ ( value ) =>
+					setAttributes( { labelLineHeight: value } )
+				}
+				lineHeightUnits={ attributes.labelLineHeightUnits }
+				onChangeLineHeightUnit={ ( value ) =>
+					setAttributes( { labelLineHeightUnits: value } )
+				}
+				letterSpacing={ attributes.labelLetterSpacing }
+				onChangeLetterSpacing={ ( value ) =>
+					setAttributes( { labelLetterSpacing: value } )
+				}
+				letterSpacingUnits={ attributes.labelLetterSpacingUnits }
+				onChangeLetterSpacingUnit={ ( value ) =>
+					setAttributes( { labelLetterSpacingUnits: value } )
+				}
+				wordSpacing={ attributes.labelWordSpacing }
+				onChangeWordSpacing={ ( value ) =>
+					setAttributes( { labelWordSpacing: value } )
+				}
+				wordSpacingUnits={ attributes.labelWordSpacingUnits }
+				onChangeWordSpacingUnit={ ( value ) =>
+					setAttributes( { labelWordSpacingUnits: value } )
+				}
 				deviceType={ deviceType }
-				attributes={ attributes }
-				setAttributes={ setAttributes }
 			/>
-			<BoundSpacingControl
+			<ResponsiveSpacingControl
 				label={ __( 'Padding', 'gslider-blocks' ) }
 				deviceType={ deviceType }
-				attributes={ attributes }
-				setAttributes={ setAttributes }
-				keys={ spacingKeys( 'label', 'Padding', true ) }
+				onChangeDeviceType={ ( value ) =>
+					setAttributes( { deviceType: value } )
+				}
+				units={ attributes.labelPaddingUnits }
+				onChangeUnits={ ( value ) =>
+					setAttributes( { labelPaddingUnits: value } )
+				}
+				desktopSpacing={ attributes.labelPaddingDesktop }
+				onChangeDesktopSpacing={ ( value ) =>
+					setAttributes( { labelPaddingDesktop: value } )
+				}
+				desktopSpacingStyle={ ( value ) =>
+					setAttributes( { labelPaddingDesktopCssStyle: value } )
+				}
+				tabletSpacing={ attributes.labelPaddingTablet }
+				onChangeTabletSpacing={ ( value ) =>
+					setAttributes( { labelPaddingTablet: value } )
+				}
+				tabletSpacingStyle={ ( value ) =>
+					setAttributes( { labelPaddingTabletCssStyle: value } )
+				}
+				mobileSpacing={ attributes.labelPaddingMobile }
+				onChangeMobileSpacing={ ( value ) =>
+					setAttributes( { labelPaddingMobile: value } )
+				}
+				mobileSpacingStyle={ ( value ) =>
+					setAttributes( { labelPaddingMobileCssStyle: value } )
+				}
+				isLinked={ attributes.labelPaddingLink }
+				onChangeLink={ ( value ) =>
+					setAttributes( { labelPaddingLink: value } )
+				}
 			/>
 		</PanelBody>
 
@@ -375,21 +450,91 @@ const StylesTab = ( {
 			opened={ openPanel === 'headline' }
 			onToggle={ () => onTogglePanel( 'headline' ) }
 		>
-			<BoundTypographyControl
-				prefix="headline"
+			<ResponsiveTypographyControl
+				fontFamily={ attributes.headlineFontFamily }
+				onChangeFontFamily={ ( value ) =>
+					setAttributes( { headlineFontFamily: value } )
+				}
+				fontSize={ attributes.headlineFontSize }
+				onChangeFontSize={ ( value ) =>
+					setAttributes( { headlineFontSize: value } )
+				}
+				fontSizeUnits={ attributes.headlineFontSizeUnits }
+				onChangeFontSizeUnit={ ( value ) =>
+					setAttributes( { headlineFontSizeUnits: value } )
+				}
+				fontWeight={ attributes.headlineFontWeight }
+				onChangeFontWeight={ ( value ) =>
+					setAttributes( { headlineFontWeight: value } )
+				}
+				fontStyle={ attributes.headlineFontStyle }
+				onChangeFontStyle={ ( value ) =>
+					setAttributes( { headlineFontStyle: value } )
+				}
+				textTransform={ attributes.headlineTextTransform }
+				onChangeTextTransform={ ( value ) =>
+					setAttributes( { headlineTextTransform: value } )
+				}
+				textDecoration={ attributes.headlineTextDecoration }
+				onChangeTextDecoration={ ( value ) =>
+					setAttributes( { headlineTextDecoration: value } )
+				}
+				lineHeight={ attributes.headlineLineHeight }
+				onChangeLineHeight={ ( value ) =>
+					setAttributes( { headlineLineHeight: value } )
+				}
+				lineHeightUnits={ attributes.headlineLineHeightUnits }
+				onChangeLineHeightUnit={ ( value ) =>
+					setAttributes( { headlineLineHeightUnits: value } )
+				}
+				letterSpacing={ attributes.headlineLetterSpacing }
+				onChangeLetterSpacing={ ( value ) =>
+					setAttributes( { headlineLetterSpacing: value } )
+				}
+				letterSpacingUnits={ attributes.headlineLetterSpacingUnits }
+				onChangeLetterSpacingUnit={ ( value ) =>
+					setAttributes( { headlineLetterSpacingUnits: value } )
+				}
+				wordSpacing={ attributes.headlineWordSpacing }
+				onChangeWordSpacing={ ( value ) =>
+					setAttributes( { headlineWordSpacing: value } )
+				}
+				wordSpacingUnits={ attributes.headlineWordSpacingUnits }
+				onChangeWordSpacingUnit={ ( value ) =>
+					setAttributes( { headlineWordSpacingUnits: value } )
+				}
 				deviceType={ deviceType }
-				attributes={ attributes }
-				setAttributes={ setAttributes }
 			/>
-			<BoundColorSwitcherControl
-				label={ __( 'Color', 'gslider-blocks' ) }
-				attributes={ attributes }
-				setAttributes={ setAttributes }
-				switcherKey="headlineColorSwitcher"
-				normalKey="headlineColor"
-				hoverKey="headlineColorHover"
-				defaultColor=""
-			/>
+			<>
+				<SwitcherControl
+					label={ __( 'Color', 'gslider-blocks' ) }
+					options={ NORMAL_HOVER }
+					value={ attributes.headlineColorSwitcher }
+					onChange={ ( value ) =>
+						setAttributes( { headlineColorSwitcher: value } )
+					}
+				/>
+				{ attributes.headlineColorSwitcher === 'normal' && (
+					<ColorControl
+						label={ __( 'Normal Color', 'gslider-blocks' ) }
+						color={ attributes.headlineColor }
+						onChangeColor={ ( value ) =>
+							setAttributes( { headlineColor: value } )
+						}
+						defaultColor=""
+					/>
+				) }
+				{ attributes.headlineColorSwitcher === 'hover' && (
+					<ColorControl
+						label={ __( 'Hover Color', 'gslider-blocks' ) }
+						color={ attributes.headlineColorHover }
+						onChangeColor={ ( value ) =>
+							setAttributes( { headlineColorHover: value } )
+						}
+						defaultColor=""
+					/>
+				) }
+			</>
 		</PanelBody>
 
 		<PanelBody
@@ -397,21 +542,91 @@ const StylesTab = ( {
 			opened={ openPanel === 'date' }
 			onToggle={ () => onTogglePanel( 'date' ) }
 		>
-			<BoundTypographyControl
-				prefix="date"
+			<ResponsiveTypographyControl
+				fontFamily={ attributes.dateFontFamily }
+				onChangeFontFamily={ ( value ) =>
+					setAttributes( { dateFontFamily: value } )
+				}
+				fontSize={ attributes.dateFontSize }
+				onChangeFontSize={ ( value ) =>
+					setAttributes( { dateFontSize: value } )
+				}
+				fontSizeUnits={ attributes.dateFontSizeUnits }
+				onChangeFontSizeUnit={ ( value ) =>
+					setAttributes( { dateFontSizeUnits: value } )
+				}
+				fontWeight={ attributes.dateFontWeight }
+				onChangeFontWeight={ ( value ) =>
+					setAttributes( { dateFontWeight: value } )
+				}
+				fontStyle={ attributes.dateFontStyle }
+				onChangeFontStyle={ ( value ) =>
+					setAttributes( { dateFontStyle: value } )
+				}
+				textTransform={ attributes.dateTextTransform }
+				onChangeTextTransform={ ( value ) =>
+					setAttributes( { dateTextTransform: value } )
+				}
+				textDecoration={ attributes.dateTextDecoration }
+				onChangeTextDecoration={ ( value ) =>
+					setAttributes( { dateTextDecoration: value } )
+				}
+				lineHeight={ attributes.dateLineHeight }
+				onChangeLineHeight={ ( value ) =>
+					setAttributes( { dateLineHeight: value } )
+				}
+				lineHeightUnits={ attributes.dateLineHeightUnits }
+				onChangeLineHeightUnit={ ( value ) =>
+					setAttributes( { dateLineHeightUnits: value } )
+				}
+				letterSpacing={ attributes.dateLetterSpacing }
+				onChangeLetterSpacing={ ( value ) =>
+					setAttributes( { dateLetterSpacing: value } )
+				}
+				letterSpacingUnits={ attributes.dateLetterSpacingUnits }
+				onChangeLetterSpacingUnit={ ( value ) =>
+					setAttributes( { dateLetterSpacingUnits: value } )
+				}
+				wordSpacing={ attributes.dateWordSpacing }
+				onChangeWordSpacing={ ( value ) =>
+					setAttributes( { dateWordSpacing: value } )
+				}
+				wordSpacingUnits={ attributes.dateWordSpacingUnits }
+				onChangeWordSpacingUnit={ ( value ) =>
+					setAttributes( { dateWordSpacingUnits: value } )
+				}
 				deviceType={ deviceType }
-				attributes={ attributes }
-				setAttributes={ setAttributes }
 			/>
-			<BoundColorSwitcherControl
-				label={ __( 'Color', 'gslider-blocks' ) }
-				attributes={ attributes }
-				setAttributes={ setAttributes }
-				switcherKey="dateColorSwitcher"
-				normalKey="dateColor"
-				hoverKey="dateColorHover"
-				defaultColor=""
-			/>
+			<>
+				<SwitcherControl
+					label={ __( 'Color', 'gslider-blocks' ) }
+					options={ NORMAL_HOVER }
+					value={ attributes.dateColorSwitcher }
+					onChange={ ( value ) =>
+						setAttributes( { dateColorSwitcher: value } )
+					}
+				/>
+				{ attributes.dateColorSwitcher === 'normal' && (
+					<ColorControl
+						label={ __( 'Normal Color', 'gslider-blocks' ) }
+						color={ attributes.dateColor }
+						onChangeColor={ ( value ) =>
+							setAttributes( { dateColor: value } )
+						}
+						defaultColor=""
+					/>
+				) }
+				{ attributes.dateColorSwitcher === 'hover' && (
+					<ColorControl
+						label={ __( 'Hover Color', 'gslider-blocks' ) }
+						color={ attributes.dateColorHover }
+						onChangeColor={ ( value ) =>
+							setAttributes( { dateColorHover: value } )
+						}
+						defaultColor=""
+					/>
+				) }
+			</>
 		</PanelBody>
 
 		<PanelBody
@@ -419,15 +634,36 @@ const StylesTab = ( {
 			opened={ openPanel === 'controls' }
 			onToggle={ () => onTogglePanel( 'controls' ) }
 		>
-			<BoundColorSwitcherControl
-				label={ __( 'Color', 'gslider-blocks' ) }
-				attributes={ attributes }
-				setAttributes={ setAttributes }
-				switcherKey="controlsColorSwitcher"
-				normalKey="controlsColor"
-				hoverKey="controlsColorHover"
-				defaultColor=""
-			/>
+			<>
+				<SwitcherControl
+					label={ __( 'Color', 'gslider-blocks' ) }
+					options={ NORMAL_HOVER }
+					value={ attributes.controlsColorSwitcher }
+					onChange={ ( value ) =>
+						setAttributes( { controlsColorSwitcher: value } )
+					}
+				/>
+				{ attributes.controlsColorSwitcher === 'normal' && (
+					<ColorControl
+						label={ __( 'Normal Color', 'gslider-blocks' ) }
+						color={ attributes.controlsColor }
+						onChangeColor={ ( value ) =>
+							setAttributes( { controlsColor: value } )
+						}
+						defaultColor=""
+					/>
+				) }
+				{ attributes.controlsColorSwitcher === 'hover' && (
+					<ColorControl
+						label={ __( 'Hover Color', 'gslider-blocks' ) }
+						color={ attributes.controlsColorHover }
+						onChangeColor={ ( value ) =>
+							setAttributes( { controlsColorHover: value } )
+						}
+						defaultColor=""
+					/>
+				) }
+			</>
 		</PanelBody>
 	</>
 );

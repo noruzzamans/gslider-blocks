@@ -1,17 +1,15 @@
 /* eslint-disable import/no-unresolved */
 import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl } from '@wordpress/components';
-import { TEXT_ALIGN } from '@Constants';
+import { TEXT_ALIGN, BORDER_STYLES, NORMAL_HOVER } from '@Constants';
 import ResponsiveAlignmentControl from '@Components/responsive-alignment-control';
 import ResponsiveToggleControl from '@Components/responsive-toggle-control';
 import Select2Control from '@Components/select2-control';
-import {
-	spacingKeys,
-	BoundSpacingControl,
-	BoundBackgroundControl,
-	BoundBorderGroup,
-	BoundBoxShadowControl,
-} from '@Carousel/inspector/sharedControls';
+import ResponsiveSpacingControl from '@Components/responsive-spacing-control';
+import BackgroundControl from '@Components/background-control';
+import SwitcherControl from '@Components/switcher-control';
+import ColorControl from '@Components/color-control';
+import BoxShadowSettingsControl from '@Components/box-shadow-control';
 
 /** Where the name, price and button sit, relative to the image. */
 const CONTENT_POSITIONS = [
@@ -142,40 +140,263 @@ const CardStylePanel = ( {
 			) }
 		</p>
 
-		<BoundSpacingControl
+		<ResponsiveSpacingControl
 			label={ __( 'Padding', 'gslider-blocks' ) }
 			deviceType={ deviceType }
-			attributes={ attributes }
-			setAttributes={ setAttributes }
-			keys={ spacingKeys( 'productCard', 'Padding', true ) }
+			onChangeDeviceType={ ( value ) =>
+				setAttributes( { deviceType: value } )
+			}
+			units={ attributes.productCardPaddingUnits }
+			onChangeUnits={ ( value ) =>
+				setAttributes( { productCardPaddingUnits: value } )
+			}
+			desktopSpacing={ attributes.productCardPaddingDesktop }
+			onChangeDesktopSpacing={ ( value ) =>
+				setAttributes( { productCardPaddingDesktop: value } )
+			}
+			desktopSpacingStyle={ ( value ) =>
+				setAttributes( { productCardPaddingDesktopCssStyle: value } )
+			}
+			tabletSpacing={ attributes.productCardPaddingTablet }
+			onChangeTabletSpacing={ ( value ) =>
+				setAttributes( { productCardPaddingTablet: value } )
+			}
+			tabletSpacingStyle={ ( value ) =>
+				setAttributes( { productCardPaddingTabletCssStyle: value } )
+			}
+			mobileSpacing={ attributes.productCardPaddingMobile }
+			onChangeMobileSpacing={ ( value ) =>
+				setAttributes( { productCardPaddingMobile: value } )
+			}
+			mobileSpacingStyle={ ( value ) =>
+				setAttributes( { productCardPaddingMobileCssStyle: value } )
+			}
+			isLinked={ attributes.productCardPaddingLink }
+			onChangeLink={ ( value ) =>
+				setAttributes( { productCardPaddingLink: value } )
+			}
 		/>
 
-		<BoundBackgroundControl
+		<BackgroundControl
 			label={ __( 'Background Color', 'gslider-blocks' ) }
-			prefix="productCard"
-			attributes={ attributes }
-			setAttributes={ setAttributes }
 			deviceType={ deviceType }
+			setAttributes={ setAttributes }
+			normalBackgroundType={ attributes.productCardNormalBackgroundType }
+			setNormalBackgroundType={ ( value ) =>
+				setAttributes( { productCardNormalBackgroundType: value } )
+			}
+			normalClassicColor={ attributes.productCardNormalClassicColor }
+			setNormalClassicColor={ ( value ) =>
+				setAttributes( { productCardNormalClassicColor: value } )
+			}
+			normalGradientColor={ attributes.productCardNormalGradientColor }
+			setNormalGradientColor={ ( value ) =>
+				setAttributes( { productCardNormalGradientColor: value } )
+			}
+			normalCustomGradientSwitcher={
+				attributes.productCardNormalCustomGradientSwitcher
+			}
+			setNormalCustomGradientSwitcher={ ( value ) =>
+				setAttributes( {
+					productCardNormalCustomGradientSwitcher: value,
+				} )
+			}
+			normalCustomGradientInputValue={
+				attributes.productCardNormalCustomGradientInputValue
+			}
+			setNormalCustomGradientInputValue={ ( value ) =>
+				setAttributes( {
+					productCardNormalCustomGradientInputValue: value,
+				} )
+			}
+			hoverBackgroundType={ attributes.productCardHoverBackgroundType }
+			setHoverBackgroundType={ ( value ) =>
+				setAttributes( { productCardHoverBackgroundType: value } )
+			}
+			hoverClassicColor={ attributes.productCardHoverClassicColor }
+			setHoverClassicColor={ ( value ) =>
+				setAttributes( { productCardHoverClassicColor: value } )
+			}
+			hoverGradientColor={ attributes.productCardHoverGradientColor }
+			setHoverGradientColor={ ( value ) =>
+				setAttributes( { productCardHoverGradientColor: value } )
+			}
+			hoverCustomGradientSwitcher={
+				attributes.productCardHoverCustomGradientSwitcher
+			}
+			setHoverCustomGradientSwitcher={ ( value ) =>
+				setAttributes( {
+					productCardHoverCustomGradientSwitcher: value,
+				} )
+			}
+			hoverCustomGradientInputValue={
+				attributes.productCardHoverCustomGradientInputValue
+			}
+			setHoverCustomGradientInputValue={ ( value ) =>
+				setAttributes( {
+					productCardHoverCustomGradientInputValue: value,
+				} )
+			}
+			isBackgroundImage={ false }
 		/>
 
-		<BoundBorderGroup
-			prefix="productCard"
-			deviceType={ deviceType }
-			attributes={ attributes }
-			setAttributes={ setAttributes }
-			borderWidthKeys={ spacingKeys( 'productCard', 'Border', true ) }
-			borderRadiusKeys={ spacingKeys(
-				'productCard',
-				'BorderRadius',
-				true
+		<>
+			<Select2Control
+				label={ __( 'Border Style', 'gslider-blocks' ) }
+				options={ BORDER_STYLES }
+				value={ attributes.productCardBorder }
+				onChange={ ( value ) =>
+					setAttributes( { productCardBorder: value } )
+				}
+			/>
+			<SwitcherControl
+				label={ __( 'Border Color', 'gslider-blocks' ) }
+				options={ NORMAL_HOVER }
+				value={ attributes.productCardBorderColorSwitcher }
+				onChange={ ( value ) =>
+					setAttributes( { productCardBorderColorSwitcher: value } )
+				}
+			/>
+			{ attributes.productCardBorderColorSwitcher === 'normal' && (
+				<ColorControl
+					label={ __( 'Normal Color', 'gslider-blocks' ) }
+					color={ attributes.productCardBorderColor }
+					onChangeColor={ ( value ) =>
+						setAttributes( { productCardBorderColor: value } )
+					}
+				/>
 			) }
-		/>
+			{ attributes.productCardBorderColorSwitcher === 'hover' && (
+				<ColorControl
+					label={ __( 'Hover Color', 'gslider-blocks' ) }
+					color={ attributes.productCardBorderHoverColor }
+					onChangeColor={ ( value ) =>
+						setAttributes( { productCardBorderHoverColor: value } )
+					}
+				/>
+			) }
+			<ResponsiveSpacingControl
+				label={ __( 'Border Width', 'gslider-blocks' ) }
+				deviceType={ deviceType }
+				onChangeDeviceType={ ( value ) =>
+					setAttributes( { deviceType: value } )
+				}
+				units={ attributes.productCardBorderUnits }
+				onChangeUnits={ ( value ) =>
+					setAttributes( { productCardBorderUnits: value } )
+				}
+				desktopSpacing={ attributes.productCardBorderDesktop }
+				onChangeDesktopSpacing={ ( value ) =>
+					setAttributes( { productCardBorderDesktop: value } )
+				}
+				desktopSpacingStyle={ ( value ) =>
+					setAttributes( { productCardBorderDesktopCssStyle: value } )
+				}
+				tabletSpacing={ attributes.productCardBorderTablet }
+				onChangeTabletSpacing={ ( value ) =>
+					setAttributes( { productCardBorderTablet: value } )
+				}
+				tabletSpacingStyle={ ( value ) =>
+					setAttributes( { productCardBorderTabletCssStyle: value } )
+				}
+				mobileSpacing={ attributes.productCardBorderMobile }
+				onChangeMobileSpacing={ ( value ) =>
+					setAttributes( { productCardBorderMobile: value } )
+				}
+				mobileSpacingStyle={ ( value ) =>
+					setAttributes( { productCardBorderMobileCssStyle: value } )
+				}
+				isLinked={ attributes.productCardBorderLink }
+				onChangeLink={ ( value ) =>
+					setAttributes( { productCardBorderLink: value } )
+				}
+			/>
+			<ResponsiveSpacingControl
+				label={ __( 'Border Radius', 'gslider-blocks' ) }
+				deviceType={ deviceType }
+				onChangeDeviceType={ ( value ) =>
+					setAttributes( { deviceType: value } )
+				}
+				units={ attributes.productCardBorderRadiusUnits }
+				onChangeUnits={ ( value ) =>
+					setAttributes( { productCardBorderRadiusUnits: value } )
+				}
+				desktopSpacing={ attributes.productCardBorderRadiusDesktop }
+				onChangeDesktopSpacing={ ( value ) =>
+					setAttributes( { productCardBorderRadiusDesktop: value } )
+				}
+				desktopSpacingStyle={ ( value ) =>
+					setAttributes( {
+						productCardBorderRadiusDesktopCssStyle: value,
+					} )
+				}
+				tabletSpacing={ attributes.productCardBorderRadiusTablet }
+				onChangeTabletSpacing={ ( value ) =>
+					setAttributes( { productCardBorderRadiusTablet: value } )
+				}
+				tabletSpacingStyle={ ( value ) =>
+					setAttributes( {
+						productCardBorderRadiusTabletCssStyle: value,
+					} )
+				}
+				mobileSpacing={ attributes.productCardBorderRadiusMobile }
+				onChangeMobileSpacing={ ( value ) =>
+					setAttributes( { productCardBorderRadiusMobile: value } )
+				}
+				mobileSpacingStyle={ ( value ) =>
+					setAttributes( {
+						productCardBorderRadiusMobileCssStyle: value,
+					} )
+				}
+				isLinked={ attributes.productCardBorderRadiusLink }
+				onChangeLink={ ( value ) =>
+					setAttributes( { productCardBorderRadiusLink: value } )
+				}
+			/>
+		</>
 
-		<BoundBoxShadowControl
-			prefix="productCard"
-			attributes={ attributes }
-			setAttributes={ setAttributes }
-		/>
+		<>
+			<SwitcherControl
+				label={ __( 'Box Shadow', 'gslider-blocks' ) }
+				options={ NORMAL_HOVER }
+				value={ attributes.productCardBoxShadowValuesSwitcher }
+				onChange={ ( value ) =>
+					setAttributes( {
+						productCardBoxShadowValuesSwitcher: value,
+					} )
+				}
+			/>
+			{ attributes.productCardBoxShadowValuesSwitcher === 'normal' && (
+				<BoxShadowSettingsControl
+					label={ __( 'Normal Shadow', 'gslider-blocks' ) }
+					onBoxShadowChange={ ( value ) =>
+						setAttributes( { productCardBoxShadowValues: value } )
+					}
+					initialShadowValue={ attributes.productCardBoxShadowValues }
+					onBoxShadowStyleChange={ ( value ) =>
+						setAttributes( { productCardBoxShadowCssValue: value } )
+					}
+				/>
+			) }
+			{ attributes.productCardBoxShadowValuesSwitcher === 'hover' && (
+				<BoxShadowSettingsControl
+					label={ __( 'Hover Shadow', 'gslider-blocks' ) }
+					onBoxShadowChange={ ( value ) =>
+						setAttributes( {
+							productCardBoxShadowHoverValues: value,
+						} )
+					}
+					initialShadowValue={
+						attributes.productCardBoxShadowHoverValues
+					}
+					onBoxShadowStyleChange={ ( value ) =>
+						setAttributes( {
+							productCardBoxShadowHoverCssValue: value,
+						} )
+					}
+				/>
+			) }
+		</>
 	</PanelBody>
 );
 

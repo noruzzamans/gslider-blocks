@@ -3,8 +3,8 @@ import { __ } from '@wordpress/i18n';
 import { PanelBody } from '@wordpress/components';
 import ColorControl from '@Components/color-control';
 import InputControls from '@Components/input-control';
-import { BoundTypographyControl } from '@Carousel/inspector/sharedControls';
 import { META_FIELDS } from '../components/metaFields';
+import ResponsiveTypographyControl from '@Components/responsive-typography-control';
 
 /**
  * General panel for the product details: the label of each line. The lines
@@ -96,11 +96,60 @@ export const MetaStylePanel = ( {
 		opened={ isOpen }
 		onToggle={ onToggle }
 	>
-		<BoundTypographyControl
-			prefix="productMeta"
+		<ResponsiveTypographyControl
+			fontFamily={ attributes.productMetaFontFamily }
+			onChangeFontFamily={ ( value ) =>
+				setAttributes( { productMetaFontFamily: value } )
+			}
+			fontSize={ attributes.productMetaFontSize }
+			onChangeFontSize={ ( value ) =>
+				setAttributes( { productMetaFontSize: value } )
+			}
+			fontSizeUnits={ attributes.productMetaFontSizeUnits }
+			onChangeFontSizeUnit={ ( value ) =>
+				setAttributes( { productMetaFontSizeUnits: value } )
+			}
+			fontWeight={ attributes.productMetaFontWeight }
+			onChangeFontWeight={ ( value ) =>
+				setAttributes( { productMetaFontWeight: value } )
+			}
+			fontStyle={ attributes.productMetaFontStyle }
+			onChangeFontStyle={ ( value ) =>
+				setAttributes( { productMetaFontStyle: value } )
+			}
+			textTransform={ attributes.productMetaTextTransform }
+			onChangeTextTransform={ ( value ) =>
+				setAttributes( { productMetaTextTransform: value } )
+			}
+			textDecoration={ attributes.productMetaTextDecoration }
+			onChangeTextDecoration={ ( value ) =>
+				setAttributes( { productMetaTextDecoration: value } )
+			}
+			lineHeight={ attributes.productMetaLineHeight }
+			onChangeLineHeight={ ( value ) =>
+				setAttributes( { productMetaLineHeight: value } )
+			}
+			lineHeightUnits={ attributes.productMetaLineHeightUnits }
+			onChangeLineHeightUnit={ ( value ) =>
+				setAttributes( { productMetaLineHeightUnits: value } )
+			}
+			letterSpacing={ attributes.productMetaLetterSpacing }
+			onChangeLetterSpacing={ ( value ) =>
+				setAttributes( { productMetaLetterSpacing: value } )
+			}
+			letterSpacingUnits={ attributes.productMetaLetterSpacingUnits }
+			onChangeLetterSpacingUnit={ ( value ) =>
+				setAttributes( { productMetaLetterSpacingUnits: value } )
+			}
+			wordSpacing={ attributes.productMetaWordSpacing }
+			onChangeWordSpacing={ ( value ) =>
+				setAttributes( { productMetaWordSpacing: value } )
+			}
+			wordSpacingUnits={ attributes.productMetaWordSpacingUnits }
+			onChangeWordSpacingUnit={ ( value ) =>
+				setAttributes( { productMetaWordSpacingUnits: value } )
+			}
 			deviceType={ deviceType }
-			attributes={ attributes }
-			setAttributes={ setAttributes }
 		/>
 		<ColorControl
 			label={ __( 'Label Color', 'gslider-blocks' ) }

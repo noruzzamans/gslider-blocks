@@ -8,7 +8,6 @@
  */
 
 /* eslint-disable import/no-unresolved */
-import { buildBackgroundStyles } from '@Carousel/styling/styleHelpers';
 import {
 	buildNavigationStyles,
 	buildPaginationStyles,
@@ -45,6 +44,112 @@ const declare = ( property, value ) =>
 		: '';
 
 /**
+ * Get global background normal styles
+ *
+ * @param {Object} attributes Block attributes.
+ * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
+ * @return {string} Declarations.
+ */
+const getGlobalBackgroundNormalStyles = ( attributes, device ) => {
+	const bgType = attributes.globalNormalBackgroundType;
+	const bgColor = attributes.globalNormalClassicColor;
+	const bgGradient = attributes.globalNormalGradientColor;
+	const customGradient = attributes.globalNormalCustomGradientInputValue;
+	const customGradientEnabled = attributes.globalNormalCustomGradientSwitcher;
+
+	const bgImageUrl = attributes.globalNormalBackgroundImageUrl?.[ device ];
+	const bgImagePosition =
+		attributes.globalNormalBackgroundImagePosition?.[ device ];
+	const bgAttachment =
+		attributes.globalNormalBackgroundImageAttachment?.[ device ];
+	const bgRepeat = attributes.globalNormalBackgroundImageRepeat?.[ device ];
+	const bgSize = attributes.globalNormalBackgroundImageSize?.[ device ];
+
+	if ( bgType === 'gradient' ) {
+		if ( customGradientEnabled && customGradient ) {
+			return `background: ${ customGradient };`;
+		} else if ( bgGradient ) {
+			return `background: ${ bgGradient };`;
+		} else if ( bgColor ) {
+			return `background: ${ bgColor };`;
+		}
+		return '';
+	}
+
+	let styles = bgColor ? { background: bgColor } : {};
+
+	if ( bgImageUrl ) {
+		styles = {
+			...styles,
+			'background-image': `url(${ bgImageUrl })`,
+			'background-position': bgImagePosition
+				? `${ bgImagePosition.x * 100 }% ${ bgImagePosition.y * 100 }%`
+				: '50% 50%',
+			'background-attachment': bgAttachment || undefined,
+			'background-repeat': bgRepeat || undefined,
+			'background-size': bgSize || undefined,
+		};
+	}
+
+	return Object.entries( styles )
+		.map( ( [ key, value ] ) => `${ key }: ${ value };` )
+		.join( ' ' );
+};
+
+/**
+ * Get global background hover styles
+ *
+ * @param {Object} attributes Block attributes.
+ * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
+ * @return {string} Declarations.
+ */
+const getGlobalBackgroundHoverStyles = ( attributes, device ) => {
+	const bgType = attributes.globalHoverBackgroundType;
+	const bgColor = attributes.globalHoverClassicColor;
+	const bgGradient = attributes.globalHoverGradientColor;
+	const customGradient = attributes.globalHoverCustomGradientInputValue;
+	const customGradientEnabled = attributes.globalHoverCustomGradientSwitcher;
+
+	const bgImageUrl = attributes.globalHoverBackgroundImageUrl?.[ device ];
+	const bgImagePosition =
+		attributes.globalHoverBackgroundImagePosition?.[ device ];
+	const bgAttachment =
+		attributes.globalHoverBackgroundImageAttachment?.[ device ];
+	const bgRepeat = attributes.globalHoverBackgroundImageRepeat?.[ device ];
+	const bgSize = attributes.globalHoverBackgroundImageSize?.[ device ];
+
+	if ( bgType === 'gradient' ) {
+		if ( customGradientEnabled && customGradient ) {
+			return `background: ${ customGradient };`;
+		} else if ( bgGradient ) {
+			return `background: ${ bgGradient };`;
+		} else if ( bgColor ) {
+			return `background: ${ bgColor };`;
+		}
+		return '';
+	}
+
+	let styles = bgColor ? { background: bgColor } : {};
+
+	if ( bgImageUrl ) {
+		styles = {
+			...styles,
+			'background-image': `url(${ bgImageUrl })`,
+			'background-position': bgImagePosition
+				? `${ bgImagePosition.x * 100 }% ${ bgImagePosition.y * 100 }%`
+				: '50% 50%',
+			'background-attachment': bgAttachment || undefined,
+			'background-repeat': bgRepeat || undefined,
+			'background-size': bgSize || undefined,
+		};
+	}
+
+	return Object.entries( styles )
+		.map( ( [ key, value ] ) => `${ key }: ${ value };` )
+		.join( ' ' );
+};
+
+/**
  * Wrapper rules that change per device.
  *
  * @param {Object} attributes Block attributes.
@@ -52,33 +157,40 @@ const declare = ( property, value ) =>
  * @param {string} wrapper    Wrapper selector.
  * @return {string} CSS rules.
  */
-const deviceRules = ( attributes, device, wrapper ) => `
+const deviceRules = ( attributes, device, wrapper ) => {
+	const globalMarginCssStyle = {
+		Desktop: attributes.globalMarginDesktopCssStyle,
+		Tablet: attributes.globalMarginTabletCssStyle,
+		Mobile: attributes.globalMarginMobileCssStyle,
+	}[ device ];
+	const globalPaddingCssStyle = {
+		Desktop: attributes.globalPaddingDesktopCssStyle,
+		Tablet: attributes.globalPaddingTabletCssStyle,
+		Mobile: attributes.globalPaddingMobileCssStyle,
+	}[ device ];
+	const globalBorderCssStyle = {
+		Desktop: attributes.globalBorderDesktopCssStyle,
+		Tablet: attributes.globalBorderTabletCssStyle,
+		Mobile: attributes.globalBorderMobileCssStyle,
+	}[ device ];
+	const globalBorderRadiusCssStyle = {
+		Desktop: attributes.globalBorderRadiusDesktopCssStyle,
+		Tablet: attributes.globalBorderRadiusTabletCssStyle,
+		Mobile: attributes.globalBorderRadiusMobileCssStyle,
+	}[ device ];
+
+	return `
         ${ wrapper } {
             ${ verticalHeightProperty( attributes, device ) }
             ${
 				device === 'Desktop'
 					? ''
-					: buildBackgroundStyles( attributes, 'global', 'Normal', {
-							device,
-							withImage: true,
-					  } )
+					: getGlobalBackgroundNormalStyles( attributes, device )
 			}
-            ${ declare(
-				'margin',
-				attributes[ `globalMargin${ device }CssStyle` ]
-			) }
-            ${ declare(
-				'padding',
-				attributes[ `globalPadding${ device }CssStyle` ]
-			) }
-            ${ declare(
-				'border-width',
-				attributes[ `globalBorder${ device }CssStyle` ]
-			) }
-            ${ declare(
-				'border-radius',
-				attributes[ `globalBorderRadius${ device }CssStyle` ]
-			) }
+            ${ declare( 'margin', globalMarginCssStyle ) }
+            ${ declare( 'padding', globalPaddingCssStyle ) }
+            ${ declare( 'border-width', globalBorderCssStyle ) }
+            ${ declare( 'border-radius', globalBorderRadiusCssStyle ) }
             ${ declare( 'z-index', attributes.globalZIndex?.[ device ] ) }
             --gslider-hover-room-x: ${ Math.min(
 				8,
@@ -92,6 +204,7 @@ const deviceRules = ( attributes, device, wrapper ) => `
 			) }px;
         }
 	`;
+};
 
 /**
  * Generate the block CSS.
@@ -116,10 +229,7 @@ const generateProductCarouselStyle = ( attributes ) => {
 				attributes.desktopGridColumns ?? 3
 			};
             --gslider-desktop-grid-gap: ${ attributes.desktopGridGap ?? 24 }px;
-            ${ buildBackgroundStyles( attributes, 'global', 'Normal', {
-				device: 'Desktop',
-				withImage: true,
-			} ) }
+            ${ getGlobalBackgroundNormalStyles( attributes, 'Desktop' ) }
             ${
 				globalBorder && globalBorder !== 'none'
 					? `border-style: ${ globalBorder };`
@@ -129,10 +239,7 @@ const generateProductCarouselStyle = ( attributes ) => {
             ${ declare( 'box-shadow', globalBoxShadowCssValue ) }
         }
         ${ wrapper }:hover {
-            ${ buildBackgroundStyles( attributes, 'global', 'Hover', {
-				device: 'Desktop',
-				withImage: true,
-			} ) }
+            ${ getGlobalBackgroundHoverStyles( attributes, 'Desktop' ) }
             ${ declare( 'border-color', globalBorderHoverColor ) }
             ${ declare( 'box-shadow', globalBoxShadowHoverCssValue ) }
         }

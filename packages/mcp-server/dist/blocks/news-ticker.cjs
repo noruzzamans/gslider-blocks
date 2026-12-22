@@ -568,43 +568,6 @@ var globalAttributes = {
 var globalAttributes_default = globalAttributes;
 
 // ../../src/blocks/news-ticker/attributes.js
-var responsive = (value) => ({
-  type: "object",
-  default: { Desktop: value, Tablet: value, Mobile: value }
-});
-var typography = (prefix, { fontSize = "", fontWeight = "" } = {}) => ({
-  [`${prefix}FontFamily`]: { type: "string", default: "" },
-  [`${prefix}FontSize`]: responsive(fontSize),
-  [`${prefix}FontSizeUnits`]: responsive("px"),
-  [`${prefix}FontWeight`]: { type: "string", default: fontWeight },
-  [`${prefix}FontStyle`]: { type: "string", default: "" },
-  [`${prefix}TextTransform`]: { type: "string", default: "" },
-  [`${prefix}TextDecoration`]: { type: "string", default: "" },
-  [`${prefix}LineHeight`]: responsive(""),
-  [`${prefix}LineHeightUnits`]: responsive("px"),
-  [`${prefix}LetterSpacing`]: responsive(""),
-  [`${prefix}LetterSpacingUnits`]: responsive("px"),
-  [`${prefix}WordSpacing`]: responsive(""),
-  [`${prefix}WordSpacingUnits`]: responsive("px")
-});
-var spacing = (prefix) => {
-  const sides = { top: "", right: "", bottom: "", left: "" };
-  return {
-    [`${prefix}Units`]: responsive("px"),
-    [`${prefix}Desktop`]: { type: "object", default: { ...sides } },
-    [`${prefix}DesktopCssStyle`]: { type: "string", default: "" },
-    [`${prefix}Tablet`]: { type: "object", default: { ...sides } },
-    [`${prefix}TabletCssStyle`]: { type: "string", default: "" },
-    [`${prefix}Mobile`]: { type: "object", default: { ...sides } },
-    [`${prefix}MobileCssStyle`]: { type: "string", default: "" },
-    [`${prefix}Link`]: { type: "boolean", default: true }
-  };
-};
-var colors = (prefix) => ({
-  [`${prefix}ColorSwitcher`]: { type: "string", default: "normal" },
-  [`${prefix}Color`]: { type: "string", default: "" },
-  [`${prefix}ColorHover`]: { type: "string", default: "" }
-});
 var { enableSchemaMarkup, ...globalAttributes2 } = globalAttributes_default;
 var attributes = {
   blockId: { type: "string", default: "" },
@@ -616,28 +579,173 @@ var attributes = {
   labelText: { type: "string", default: "" },
   labelColor: { type: "string", default: "" },
   labelBackgroundColor: { type: "string", default: "" },
-  ...typography("label", { fontWeight: "700" }),
-  ...spacing("labelPadding"),
+  labelFontFamily: { type: "string", default: "" },
+  labelFontSize: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  labelFontSizeUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  labelFontWeight: { type: "string", default: "700" },
+  labelFontStyle: { type: "string", default: "" },
+  labelTextTransform: { type: "string", default: "" },
+  labelTextDecoration: { type: "string", default: "" },
+  labelLineHeight: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  labelLineHeightUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  labelLetterSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  labelLetterSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  labelWordSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  labelWordSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  labelPaddingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  labelPaddingDesktop: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  labelPaddingDesktopCssStyle: { type: "string", default: "" },
+  labelPaddingTablet: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  labelPaddingTabletCssStyle: { type: "string", default: "" },
+  labelPaddingMobile: {
+    type: "object",
+    default: { top: "", right: "", bottom: "", left: "" }
+  },
+  labelPaddingMobileCssStyle: { type: "string", default: "" },
+  labelPaddingLink: { type: "boolean", default: true },
   /** Headline */
-  ...typography("headline"),
-  ...colors("headline"),
+  headlineFontFamily: { type: "string", default: "" },
+  headlineFontSize: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  headlineFontSizeUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  headlineFontWeight: { type: "string", default: "" },
+  headlineFontStyle: { type: "string", default: "" },
+  headlineTextTransform: { type: "string", default: "" },
+  headlineTextDecoration: { type: "string", default: "" },
+  headlineLineHeight: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  headlineLineHeightUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  headlineLetterSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  headlineLetterSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  headlineWordSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  headlineWordSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  headlineColorSwitcher: { type: "string", default: "normal" },
+  headlineColor: { type: "string", default: "" },
+  headlineColorHover: { type: "string", default: "" },
   /** Date */
   showDate: { type: "boolean", default: true },
-  ...typography("date"),
-  ...colors("date"),
+  dateFontFamily: { type: "string", default: "" },
+  dateFontSize: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  dateFontSizeUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  dateFontWeight: { type: "string", default: "" },
+  dateFontStyle: { type: "string", default: "" },
+  dateTextTransform: { type: "string", default: "" },
+  dateTextDecoration: { type: "string", default: "" },
+  dateLineHeight: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  dateLineHeightUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  dateLetterSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  dateLetterSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  dateWordSpacing: {
+    type: "object",
+    default: { Desktop: "", Tablet: "", Mobile: "" }
+  },
+  dateWordSpacingUnits: {
+    type: "object",
+    default: { Desktop: "px", Tablet: "px", Mobile: "px" }
+  },
+  dateColorSwitcher: { type: "string", default: "normal" },
+  dateColor: { type: "string", default: "" },
+  dateColorHover: { type: "string", default: "" },
   /** Playback */
   tickerStyle: { type: "string", default: "step" },
   tickerEffect: { type: "string", default: "slide" },
-  marqueeSpeed: responsive(60),
-  typeSpeed: responsive(50),
+  marqueeSpeed: {
+    type: "object",
+    default: { Desktop: 60, Tablet: 60, Mobile: 60 }
+  },
+  typeSpeed: {
+    type: "object",
+    default: { Desktop: 50, Tablet: 50, Mobile: 50 }
+  },
   autoplay: { type: "boolean", default: true },
-  autoplayDelay: responsive(4e3),
-  speed: responsive(600),
+  autoplayDelay: {
+    type: "object",
+    default: { Desktop: 4e3, Tablet: 4e3, Mobile: 4e3 }
+  },
+  speed: {
+    type: "object",
+    default: { Desktop: 600, Tablet: 600, Mobile: 600 }
+  },
   pauseOnHover: { type: "boolean", default: true },
   showPlayPause: { type: "boolean", default: true },
   showNavigation: { type: "boolean", default: true },
   allowTouchMove: { type: "boolean", default: true },
-  ...colors("controls"),
+  controlsColorSwitcher: { type: "string", default: "normal" },
+  controlsColor: { type: "string", default: "" },
+  controlsColorHover: { type: "string", default: "" },
   ...globalAttributes2,
   ...queryAttributes
 };
@@ -648,33 +756,134 @@ function save() {
   return null;
 }
 
-// ../../src/carousel/styling/styleHelpers.js
-var styleObjectToString = (styleObj) => Object.entries(styleObj).map(([key, value]) => `${key}: ${value};`).join(" ");
-var buildBackgroundStyles = (attributes2, prefix, state = "Normal", { device = "Desktop", withImage = false } = {}) => {
-  const bgType = attributes2[`${prefix}${state}BackgroundType`];
-  const bgColor = attributes2[`${prefix}${state}ClassicColor`];
-  const bgGradient = attributes2[`${prefix}${state}GradientColor`];
-  const customGradient = attributes2[`${prefix}${state}CustomGradientInputValue`];
-  const customGradientEnabled = attributes2[`${prefix}${state}CustomGradientSwitcher`];
-  if (bgType === "gradient") {
-    if (customGradientEnabled && customGradient) {
-      return styleObjectToString({ background: customGradient });
+// ../../src/blocks/news-ticker/styling.js
+var declare = (property, value) => value !== void 0 && value !== null && value !== "" ? `${property}: ${value};` : "";
+var generateNewsTickerStyle = (attributes2) => {
+  const {
+    blockId,
+    /** Start Label */
+    labelColor,
+    labelBackgroundColor,
+    labelFontFamily,
+    labelFontSize,
+    labelFontSizeUnits,
+    labelFontWeight,
+    labelFontStyle,
+    labelTextTransform,
+    labelTextDecoration,
+    labelLineHeight,
+    labelLineHeightUnits,
+    labelLetterSpacing,
+    labelLetterSpacingUnits,
+    labelWordSpacing,
+    labelWordSpacingUnits,
+    labelPaddingDesktopCssStyle,
+    labelPaddingTabletCssStyle,
+    labelPaddingMobileCssStyle,
+    /** End Label */
+    /** Start Headline */
+    headlineColor,
+    headlineColorHover,
+    headlineFontFamily,
+    headlineFontSize,
+    headlineFontSizeUnits,
+    headlineFontWeight,
+    headlineFontStyle,
+    headlineTextTransform,
+    headlineTextDecoration,
+    headlineLineHeight,
+    headlineLineHeightUnits,
+    headlineLetterSpacing,
+    headlineLetterSpacingUnits,
+    headlineWordSpacing,
+    headlineWordSpacingUnits,
+    /** End Headline */
+    /** Start Date */
+    dateColor,
+    dateColorHover,
+    dateFontFamily,
+    dateFontSize,
+    dateFontSizeUnits,
+    dateFontWeight,
+    dateFontStyle,
+    dateTextTransform,
+    dateTextDecoration,
+    dateLineHeight,
+    dateLineHeightUnits,
+    dateLetterSpacing,
+    dateLetterSpacingUnits,
+    dateWordSpacing,
+    dateWordSpacingUnits,
+    /** End Date */
+    /** Start Controls */
+    controlsColor,
+    controlsColorHover,
+    /** End Controls */
+    /** Start Global Background */
+    globalNormalBackgroundType,
+    globalNormalClassicColor,
+    globalNormalGradientColor,
+    globalNormalCustomGradientSwitcher,
+    globalNormalCustomGradientInputValue,
+    globalNormalBackgroundImageUrl,
+    globalNormalBackgroundImagePosition,
+    globalNormalBackgroundImageAttachment,
+    globalNormalBackgroundImageRepeat,
+    globalNormalBackgroundImageSize,
+    globalHoverBackgroundType,
+    globalHoverClassicColor,
+    globalHoverGradientColor,
+    globalHoverCustomGradientSwitcher,
+    globalHoverCustomGradientInputValue,
+    globalHoverBackgroundImageUrl,
+    globalHoverBackgroundImagePosition,
+    globalHoverBackgroundImageAttachment,
+    globalHoverBackgroundImageRepeat,
+    globalHoverBackgroundImageSize,
+    /** End Global Background */
+    /** Start Global Spacing, Border & Shadow */
+    globalMarginDesktopCssStyle,
+    globalMarginTabletCssStyle,
+    globalMarginMobileCssStyle,
+    globalPaddingDesktopCssStyle,
+    globalPaddingTabletCssStyle,
+    globalPaddingMobileCssStyle,
+    globalBorder,
+    globalBorderColor,
+    globalBorderHoverColor,
+    globalBorderDesktopCssStyle,
+    globalBorderTabletCssStyle,
+    globalBorderMobileCssStyle,
+    globalBorderRadiusDesktopCssStyle,
+    globalBorderRadiusTabletCssStyle,
+    globalBorderRadiusMobileCssStyle,
+    globalBoxShadowCssValue,
+    globalBoxShadowHoverCssValue,
+    globalZIndex
+    /** End Global Spacing, Border & Shadow */
+  } = attributes2;
+  const getGlobalBackgroundNormalStyles = (device) => {
+    const bgType = globalNormalBackgroundType;
+    const bgColor = globalNormalClassicColor;
+    const bgGradient = globalNormalGradientColor;
+    const customGradient = globalNormalCustomGradientInputValue;
+    const customGradientEnabled = globalNormalCustomGradientSwitcher;
+    const bgImageUrl = globalNormalBackgroundImageUrl?.[device];
+    const bgImagePosition = globalNormalBackgroundImagePosition?.[device];
+    const bgAttachment = globalNormalBackgroundImageAttachment?.[device];
+    const bgRepeat = globalNormalBackgroundImageRepeat?.[device];
+    const bgSize = globalNormalBackgroundImageSize?.[device];
+    if (bgType === "gradient") {
+      if (customGradientEnabled && customGradient) {
+        return { background: customGradient };
+      } else if (bgGradient) {
+        return { background: bgGradient };
+      } else if (bgColor) {
+        return { background: bgColor };
+      }
+      return {};
     }
-    if (bgGradient) {
-      return styleObjectToString({ background: bgGradient });
-    }
-    if (bgColor) {
-      return styleObjectToString({ background: bgColor });
-    }
-    return "";
-  }
-  let styles = bgColor ? { background: bgColor } : {};
-  if (withImage) {
-    const bgImageUrl = attributes2[`${prefix}${state}BackgroundImageUrl`]?.[device];
-    const bgImagePosition = attributes2[`${prefix}${state}BackgroundImagePosition`]?.[device];
-    const bgAttachment = attributes2[`${prefix}${state}BackgroundImageAttachment`]?.[device];
-    const bgRepeat = attributes2[`${prefix}${state}BackgroundImageRepeat`]?.[device];
-    const bgSize = attributes2[`${prefix}${state}BackgroundImageSize`]?.[device];
+    let styles = bgColor ? { background: bgColor } : {};
     if (bgImageUrl) {
       styles = {
         ...styles,
@@ -685,159 +894,202 @@ var buildBackgroundStyles = (attributes2, prefix, state = "Normal", { device = "
         "background-size": bgSize || void 0
       };
     }
-  }
-  return styleObjectToString(styles);
-};
-var buildTypographyCss = (attributes2, prefix, device = "Desktop", textDecorationImportant = false) => {
-  const fontFamily = attributes2[`${prefix}FontFamily`];
-  const fontSize = attributes2[`${prefix}FontSize`]?.[device];
-  const fontSizeUnit = attributes2[`${prefix}FontSizeUnits`]?.[device];
-  const fontWeight = attributes2[`${prefix}FontWeight`];
-  const fontStyle = attributes2[`${prefix}FontStyle`];
-  const textTransform = attributes2[`${prefix}TextTransform`];
-  const textDecoration = attributes2[`${prefix}TextDecoration`];
-  const lineHeight = attributes2[`${prefix}LineHeight`]?.[device];
-  const lineHeightUnit = attributes2[`${prefix}LineHeightUnits`]?.[device];
-  const letterSpacing = attributes2[`${prefix}LetterSpacing`]?.[device];
-  const letterSpacingUnit = attributes2[`${prefix}LetterSpacingUnits`]?.[device];
-  const wordSpacing = attributes2[`${prefix}WordSpacing`]?.[device];
-  const wordSpacingUnit = attributes2[`${prefix}WordSpacingUnits`]?.[device];
-  if (device !== "Desktop") {
-    return `
-			${fontSize && fontSizeUnit ? `font-size: ${fontSize}${fontSizeUnit};` : ""}
-			${lineHeight && lineHeightUnit ? `line-height: ${lineHeight}${lineHeightUnit};` : ""}
-			${letterSpacing && letterSpacingUnit ? `letter-spacing: ${letterSpacing}${letterSpacingUnit};` : ""}
-			${wordSpacing && wordSpacingUnit ? `word-spacing: ${wordSpacing}${wordSpacingUnit};` : ""}
-		`;
-  }
-  const textDecorationSuffix = textDecorationImportant ? " !important" : "";
-  return `
-		${fontFamily ? `font-family: ${fontFamily};` : ""}
-		${fontSize && fontSizeUnit ? `font-size: ${fontSize}${fontSizeUnit};` : ""}
-		${fontWeight ? `font-weight: ${fontWeight};` : ""}
-		${fontStyle ? `font-style: ${fontStyle};` : ""}
-		${textTransform ? `text-transform: ${textTransform};` : ""}
-		${textDecoration ? `text-decoration: ${textDecoration}${textDecorationSuffix};` : ""}
-		${lineHeight && lineHeightUnit ? `line-height: ${lineHeight}${lineHeightUnit};` : ""}
-		${letterSpacing && letterSpacingUnit ? `letter-spacing: ${letterSpacing}${letterSpacingUnit};` : ""}
-		${wordSpacing && wordSpacingUnit ? `word-spacing: ${wordSpacing}${wordSpacingUnit};` : ""}
-	`;
-};
-
-// ../../src/blocks/news-ticker/styling.js
-var DEVICES = {
-  Tablet: "1024px",
-  Mobile: "767px"
-};
-var declare = (property, value) => value !== void 0 && value !== null && value !== "" ? `${property}: ${value};` : "";
-var color = (attributes2, prefix, hover = false) => declare(
-  "color",
-  attributes2[hover ? `${prefix}ColorHover` : `${prefix}Color`]
-);
-var deviceRules = (attributes2, device) => {
-  const { blockId, globalZIndex } = attributes2;
+    return styles;
+  };
+  const getGlobalBackgroundHoverStyles = (device) => {
+    const bgType = globalHoverBackgroundType;
+    const bgColor = globalHoverClassicColor;
+    const bgGradient = globalHoverGradientColor;
+    const customGradient = globalHoverCustomGradientInputValue;
+    const customGradientEnabled = globalHoverCustomGradientSwitcher;
+    const bgImageUrl = globalHoverBackgroundImageUrl?.[device];
+    const bgImagePosition = globalHoverBackgroundImagePosition?.[device];
+    const bgAttachment = globalHoverBackgroundImageAttachment?.[device];
+    const bgRepeat = globalHoverBackgroundImageRepeat?.[device];
+    const bgSize = globalHoverBackgroundImageSize?.[device];
+    if (bgType === "gradient") {
+      if (customGradientEnabled && customGradient) {
+        return { background: customGradient };
+      } else if (bgGradient) {
+        return { background: bgGradient };
+      } else if (bgColor) {
+        return { background: bgColor };
+      }
+      return {};
+    }
+    let styles = bgColor ? { background: bgColor } : {};
+    if (bgImageUrl) {
+      styles = {
+        ...styles,
+        "background-image": `url(${bgImageUrl})`,
+        "background-position": bgImagePosition ? `${bgImagePosition.x * 100}% ${bgImagePosition.y * 100}%` : "50% 50%",
+        "background-attachment": bgAttachment || void 0,
+        "background-repeat": bgRepeat || void 0,
+        "background-size": bgSize || void 0
+      };
+    }
+    return styles;
+  };
+  const backgroundStyleObjectToString = (styleObj) => Object.entries(styleObj).map(([key, value]) => `${key}: ${value};`).join(" ");
+  const globalDesktopBackgroundNormalStyles = backgroundStyleObjectToString(
+    getGlobalBackgroundNormalStyles("Desktop")
+  );
+  const globalTabletBackgroundNormalStyles = backgroundStyleObjectToString(
+    getGlobalBackgroundNormalStyles("Tablet")
+  );
+  const globalMobileBackgroundNormalStyles = backgroundStyleObjectToString(
+    getGlobalBackgroundNormalStyles("Mobile")
+  );
+  const globalDesktopBackgroundHoverStyles = backgroundStyleObjectToString(
+    getGlobalBackgroundHoverStyles("Desktop")
+  );
   const wrapper = `.${blockId}.gslider-news-ticker-wrapper`;
-  const background = buildBackgroundStyles(attributes2, "global", "Normal", {
-    device,
-    withImage: true
-  });
-  return `
+  const newsTickerCSS = `
         ${wrapper} {
-            ${device === "Desktop" ? "" : background}
-            ${declare(
-    "margin",
-    attributes2[`globalMargin${device}CssStyle`]
-  )}
-            ${declare(
-    "padding",
-    attributes2[`globalPadding${device}CssStyle`]
-  )}
-            ${declare(
-    "border-width",
-    attributes2[`globalBorder${device}CssStyle`]
-  )}
-            ${declare(
-    "border-radius",
-    attributes2[`globalBorderRadius${device}CssStyle`]
-  )}
-            ${declare("z-index", globalZIndex?.[device])}
-        }
-        ${wrapper} .gslider-news-ticker-label {
-            ${declare(
-    "padding",
-    attributes2[`labelPadding${device}CssStyle`]
-  )}
-            ${buildTypographyCss(attributes2, "label", device)}
-        }
-        ${wrapper} .gslider-news-ticker-link {
-            ${buildTypographyCss(attributes2, "headline", device)}
-        }
-        ${wrapper} .gslider-news-ticker-date {
-            ${buildTypographyCss(attributes2, "date", device)}
-        }
-	`;
-};
-var generateNewsTickerStyle = (attributes2) => {
-  const {
-    blockId,
-    globalBorder,
-    globalBorderColor,
-    globalBorderHoverColor,
-    globalBoxShadowCssValue,
-    globalBoxShadowHoverCssValue
-  } = attributes2;
-  const wrapper = `.${blockId}.gslider-news-ticker-wrapper`;
-  const css = `
-        ${wrapper} {
-            ${buildBackgroundStyles(attributes2, "global", "Normal", {
-    device: "Desktop",
-    withImage: true
-  })}
+            ${globalDesktopBackgroundNormalStyles}
             ${globalBorder && globalBorder !== "none" ? `border-style: ${globalBorder};` : ""}
             ${declare("border-color", globalBorderColor)}
             ${declare("box-shadow", globalBoxShadowCssValue)}
         }
         ${wrapper}:hover {
-            ${buildBackgroundStyles(attributes2, "global", "Hover", {
-    device: "Desktop",
-    withImage: true
-  })}
+            ${globalDesktopBackgroundHoverStyles}
             ${declare("border-color", globalBorderHoverColor)}
             ${declare("box-shadow", globalBoxShadowHoverCssValue)}
         }
         ${wrapper} .gslider-news-ticker-label {
-            ${declare("color", attributes2.labelColor)}
-            ${declare("background-color", attributes2.labelBackgroundColor)}
+            ${declare("color", labelColor)}
+            ${declare("background-color", labelBackgroundColor)}
         }
         ${wrapper} .gslider-news-ticker-link {
-            ${color(attributes2, "headline")}
+            ${declare("color", headlineColor)}
         }
         ${wrapper} .gslider-news-ticker-link:hover,
         ${wrapper} .gslider-news-ticker-link:focus-visible {
-            ${color(attributes2, "headline", true)}
+            ${declare("color", headlineColorHover)}
         }
         ${wrapper} .gslider-news-ticker-date {
-            ${color(attributes2, "date")}
+            ${declare("color", dateColor)}
         }
         ${wrapper} .gslider-news-ticker-item:hover .gslider-news-ticker-date {
-            ${color(attributes2, "date", true)}
+            ${declare("color", dateColorHover)}
         }
         ${wrapper} .gslider-news-ticker-button {
-            ${color(attributes2, "controls")}
+            ${declare("color", controlsColor)}
         }
         ${wrapper} .gslider-news-ticker-button:hover,
         ${wrapper} .gslider-news-ticker-button:focus-visible {
-            ${color(attributes2, "controls", true)}
+            ${declare("color", controlsColorHover)}
         }
-        ${deviceRules(attributes2, "Desktop")}
-        ${Object.entries(DEVICES).map(
-    ([device, maxWidth]) => `@media only screen and (max-width: ${maxWidth}) { ${deviceRules(
-      attributes2,
-      device
-    )} }`
-  ).join("")}
-	`;
-  return css.replace(/\s+/g, " ").trim();
+
+        ${wrapper} {
+            ${declare("margin", globalMarginDesktopCssStyle)}
+            ${declare("padding", globalPaddingDesktopCssStyle)}
+            ${declare("border-width", globalBorderDesktopCssStyle)}
+            ${declare("border-radius", globalBorderRadiusDesktopCssStyle)}
+            ${declare("z-index", globalZIndex?.Desktop)}
+        }
+        ${wrapper} .gslider-news-ticker-label {
+            ${declare("padding", labelPaddingDesktopCssStyle)}
+            ${labelFontFamily ? `font-family: ${labelFontFamily};` : ""}
+            ${labelFontSize?.Desktop && labelFontSizeUnits?.Desktop ? `font-size: ${labelFontSize.Desktop}${labelFontSizeUnits.Desktop};` : ""}
+            ${labelFontWeight ? `font-weight: ${labelFontWeight};` : ""}
+            ${labelFontStyle ? `font-style: ${labelFontStyle};` : ""}
+            ${labelTextTransform ? `text-transform: ${labelTextTransform};` : ""}
+            ${labelTextDecoration ? `text-decoration: ${labelTextDecoration};` : ""}
+            ${labelLineHeight?.Desktop && labelLineHeightUnits?.Desktop ? `line-height: ${labelLineHeight.Desktop}${labelLineHeightUnits.Desktop};` : ""}
+            ${labelLetterSpacing?.Desktop && labelLetterSpacingUnits?.Desktop ? `letter-spacing: ${labelLetterSpacing.Desktop}${labelLetterSpacingUnits.Desktop};` : ""}
+            ${labelWordSpacing?.Desktop && labelWordSpacingUnits?.Desktop ? `word-spacing: ${labelWordSpacing.Desktop}${labelWordSpacingUnits.Desktop};` : ""}
+        }
+        ${wrapper} .gslider-news-ticker-link {
+            ${headlineFontFamily ? `font-family: ${headlineFontFamily};` : ""}
+            ${headlineFontSize?.Desktop && headlineFontSizeUnits?.Desktop ? `font-size: ${headlineFontSize.Desktop}${headlineFontSizeUnits.Desktop};` : ""}
+            ${headlineFontWeight ? `font-weight: ${headlineFontWeight};` : ""}
+            ${headlineFontStyle ? `font-style: ${headlineFontStyle};` : ""}
+            ${headlineTextTransform ? `text-transform: ${headlineTextTransform};` : ""}
+            ${headlineTextDecoration ? `text-decoration: ${headlineTextDecoration};` : ""}
+            ${headlineLineHeight?.Desktop && headlineLineHeightUnits?.Desktop ? `line-height: ${headlineLineHeight.Desktop}${headlineLineHeightUnits.Desktop};` : ""}
+            ${headlineLetterSpacing?.Desktop && headlineLetterSpacingUnits?.Desktop ? `letter-spacing: ${headlineLetterSpacing.Desktop}${headlineLetterSpacingUnits.Desktop};` : ""}
+            ${headlineWordSpacing?.Desktop && headlineWordSpacingUnits?.Desktop ? `word-spacing: ${headlineWordSpacing.Desktop}${headlineWordSpacingUnits.Desktop};` : ""}
+        }
+        ${wrapper} .gslider-news-ticker-date {
+            ${dateFontFamily ? `font-family: ${dateFontFamily};` : ""}
+            ${dateFontSize?.Desktop && dateFontSizeUnits?.Desktop ? `font-size: ${dateFontSize.Desktop}${dateFontSizeUnits.Desktop};` : ""}
+            ${dateFontWeight ? `font-weight: ${dateFontWeight};` : ""}
+            ${dateFontStyle ? `font-style: ${dateFontStyle};` : ""}
+            ${dateTextTransform ? `text-transform: ${dateTextTransform};` : ""}
+            ${dateTextDecoration ? `text-decoration: ${dateTextDecoration};` : ""}
+            ${dateLineHeight?.Desktop && dateLineHeightUnits?.Desktop ? `line-height: ${dateLineHeight.Desktop}${dateLineHeightUnits.Desktop};` : ""}
+            ${dateLetterSpacing?.Desktop && dateLetterSpacingUnits?.Desktop ? `letter-spacing: ${dateLetterSpacing.Desktop}${dateLetterSpacingUnits.Desktop};` : ""}
+            ${dateWordSpacing?.Desktop && dateWordSpacingUnits?.Desktop ? `word-spacing: ${dateWordSpacing.Desktop}${dateWordSpacingUnits.Desktop};` : ""}
+        }
+
+        @media only screen and (max-width: 1024px) {
+
+            ${wrapper} {
+                ${globalTabletBackgroundNormalStyles}
+                ${declare("margin", globalMarginTabletCssStyle)}
+                ${declare("padding", globalPaddingTabletCssStyle)}
+                ${declare("border-width", globalBorderTabletCssStyle)}
+                ${declare(
+    "border-radius",
+    globalBorderRadiusTabletCssStyle
+  )}
+                ${declare("z-index", globalZIndex?.Tablet)}
+            }
+            ${wrapper} .gslider-news-ticker-label {
+                ${declare("padding", labelPaddingTabletCssStyle)}
+                ${labelFontSize?.Tablet && labelFontSizeUnits?.Tablet ? `font-size: ${labelFontSize.Tablet}${labelFontSizeUnits.Tablet};` : ""}
+                ${labelLineHeight?.Tablet && labelLineHeightUnits?.Tablet ? `line-height: ${labelLineHeight.Tablet}${labelLineHeightUnits.Tablet};` : ""}
+                ${labelLetterSpacing?.Tablet && labelLetterSpacingUnits?.Tablet ? `letter-spacing: ${labelLetterSpacing.Tablet}${labelLetterSpacingUnits.Tablet};` : ""}
+                ${labelWordSpacing?.Tablet && labelWordSpacingUnits?.Tablet ? `word-spacing: ${labelWordSpacing.Tablet}${labelWordSpacingUnits.Tablet};` : ""}
+            }
+            ${wrapper} .gslider-news-ticker-link {
+                ${headlineFontSize?.Tablet && headlineFontSizeUnits?.Tablet ? `font-size: ${headlineFontSize.Tablet}${headlineFontSizeUnits.Tablet};` : ""}
+                ${headlineLineHeight?.Tablet && headlineLineHeightUnits?.Tablet ? `line-height: ${headlineLineHeight.Tablet}${headlineLineHeightUnits.Tablet};` : ""}
+                ${headlineLetterSpacing?.Tablet && headlineLetterSpacingUnits?.Tablet ? `letter-spacing: ${headlineLetterSpacing.Tablet}${headlineLetterSpacingUnits.Tablet};` : ""}
+                ${headlineWordSpacing?.Tablet && headlineWordSpacingUnits?.Tablet ? `word-spacing: ${headlineWordSpacing.Tablet}${headlineWordSpacingUnits.Tablet};` : ""}
+            }
+            ${wrapper} .gslider-news-ticker-date {
+                ${dateFontSize?.Tablet && dateFontSizeUnits?.Tablet ? `font-size: ${dateFontSize.Tablet}${dateFontSizeUnits.Tablet};` : ""}
+                ${dateLineHeight?.Tablet && dateLineHeightUnits?.Tablet ? `line-height: ${dateLineHeight.Tablet}${dateLineHeightUnits.Tablet};` : ""}
+                ${dateLetterSpacing?.Tablet && dateLetterSpacingUnits?.Tablet ? `letter-spacing: ${dateLetterSpacing.Tablet}${dateLetterSpacingUnits.Tablet};` : ""}
+                ${dateWordSpacing?.Tablet && dateWordSpacingUnits?.Tablet ? `word-spacing: ${dateWordSpacing.Tablet}${dateWordSpacingUnits.Tablet};` : ""}
+            }
+        }@media only screen and (max-width: 767px) {
+
+            ${wrapper} {
+                ${globalMobileBackgroundNormalStyles}
+                ${declare("margin", globalMarginMobileCssStyle)}
+                ${declare("padding", globalPaddingMobileCssStyle)}
+                ${declare("border-width", globalBorderMobileCssStyle)}
+                ${declare(
+    "border-radius",
+    globalBorderRadiusMobileCssStyle
+  )}
+                ${declare("z-index", globalZIndex?.Mobile)}
+            }
+            ${wrapper} .gslider-news-ticker-label {
+                ${declare("padding", labelPaddingMobileCssStyle)}
+                ${labelFontSize?.Mobile && labelFontSizeUnits?.Mobile ? `font-size: ${labelFontSize.Mobile}${labelFontSizeUnits.Mobile};` : ""}
+                ${labelLineHeight?.Mobile && labelLineHeightUnits?.Mobile ? `line-height: ${labelLineHeight.Mobile}${labelLineHeightUnits.Mobile};` : ""}
+                ${labelLetterSpacing?.Mobile && labelLetterSpacingUnits?.Mobile ? `letter-spacing: ${labelLetterSpacing.Mobile}${labelLetterSpacingUnits.Mobile};` : ""}
+                ${labelWordSpacing?.Mobile && labelWordSpacingUnits?.Mobile ? `word-spacing: ${labelWordSpacing.Mobile}${labelWordSpacingUnits.Mobile};` : ""}
+            }
+            ${wrapper} .gslider-news-ticker-link {
+                ${headlineFontSize?.Mobile && headlineFontSizeUnits?.Mobile ? `font-size: ${headlineFontSize.Mobile}${headlineFontSizeUnits.Mobile};` : ""}
+                ${headlineLineHeight?.Mobile && headlineLineHeightUnits?.Mobile ? `line-height: ${headlineLineHeight.Mobile}${headlineLineHeightUnits.Mobile};` : ""}
+                ${headlineLetterSpacing?.Mobile && headlineLetterSpacingUnits?.Mobile ? `letter-spacing: ${headlineLetterSpacing.Mobile}${headlineLetterSpacingUnits.Mobile};` : ""}
+                ${headlineWordSpacing?.Mobile && headlineWordSpacingUnits?.Mobile ? `word-spacing: ${headlineWordSpacing.Mobile}${headlineWordSpacingUnits.Mobile};` : ""}
+            }
+            ${wrapper} .gslider-news-ticker-date {
+                ${dateFontSize?.Mobile && dateFontSizeUnits?.Mobile ? `font-size: ${dateFontSize.Mobile}${dateFontSizeUnits.Mobile};` : ""}
+                ${dateLineHeight?.Mobile && dateLineHeightUnits?.Mobile ? `line-height: ${dateLineHeight.Mobile}${dateLineHeightUnits.Mobile};` : ""}
+                ${dateLetterSpacing?.Mobile && dateLetterSpacingUnits?.Mobile ? `letter-spacing: ${dateLetterSpacing.Mobile}${dateLetterSpacingUnits.Mobile};` : ""}
+                ${dateWordSpacing?.Mobile && dateWordSpacingUnits?.Mobile ? `word-spacing: ${dateWordSpacing.Mobile}${dateWordSpacingUnits.Mobile};` : ""}
+            }
+        }
+    `;
+  return newsTickerCSS.replace(/\s+/g, " ").trim();
 };
 var styling_default = generateNewsTickerStyle;
 
