@@ -94,7 +94,7 @@ class Slider {
 
 	/**
 	 * The slides a visitor sees, in reading order, each as its text and image
-	 * descriptions. An empty slot is an empty string.
+	 * descriptions. An empty slot and an invisible slide are empty strings.
 	 *
 	 * @return {Promise<string[]>} One entry per slide in view.
 	 */
@@ -142,7 +142,14 @@ class Slider {
 					box.bottom <= frame.bottom + 2
 				);
 			};
-			return slides.filter( inside ).map( name );
+			const isSeen = ( slide ) =>
+				slide.checkVisibility( {
+					opacityProperty: true,
+					visibilityProperty: true,
+				} );
+			return slides
+				.filter( inside )
+				.map( ( slide ) => ( isSeen( slide ) ? name( slide ) : '' ) );
 		} );
 	}
 
@@ -157,16 +164,28 @@ class Slider {
 			.count();
 	}
 
+	/**
+	 * What a visitor sees once the slides stand still: never nothing at all.
+	 *
+	 * @return {Promise<string[]>} One entry per slide in view.
+	 */
+	async view() {
+		await this.settle();
+		const view = await this.inView();
+		expect( view.length, 'slides in view' ).toBeGreaterThan( 0 );
+		return view;
+	}
+
 	async press( control ) {
 		await control.click();
-		await this.settle();
-		return this.inView();
+		return this.view();
 	}
 
 	/**
 	 * Drags the slider across most of its width, like a long swipe. The drag
 	 * keeps away from the arrows in the middle: Swiper reads the mouse on an
-	 * arrow as a press.
+	 * arrow as a press. On a touch screen it is a finger, where the browser
+	 * lets a test do that (Chromium).
 	 *
 	 * @param {boolean} isVertical Whether the slider moves up and down.
 	 */
@@ -176,27 +195,59 @@ class Slider {
 			isVertical
 				? [ box.x + box.width * across, box.y + box.height * along ]
 				: [ box.x + box.width * along, box.y + box.height * across ];
-		await this.page.mouse.move( ...point( 0.95 ) );
-		await this.page.mouse.down();
-		await this.page.mouse.move( ...point( 0.5 ), { steps: 6 } );
-		await this.page.mouse.move( ...point( 0.05 ), { steps: 6 } );
-		await this.page.mouse.up();
-		await this.settle();
-		return this.inView();
+		const path = [ 0.95, 0.8, 0.65, 0.5, 0.35, 0.2, 0.05 ].map( ( along ) =>
+			point( along )
+		);
+		if ( await this.hasFinger() ) {
+			await this.dragFinger( path );
+		} else {
+			await this.page.mouse.move( ...path[ 0 ] );
+			await this.page.mouse.down();
+			for ( const position of path ) {
+				await this.page.mouse.move( ...position );
+			}
+			await this.page.mouse.up();
+		}
+		return this.view();
+	}
+
+	async hasFinger() {
+		return (
+			this.page.context().browser().browserType().name() === 'chromium' &&
+			( await this.page.evaluate(
+				() => window.navigator.maxTouchPoints > 0
+			) )
+		);
+	}
+
+	async dragFinger( path ) {
+		const session = await this.page.context().newCDPSession( this.page );
+		const touch = ( type, touchPoints ) =>
+			session.send( 'Input.dispatchTouchEvent', { type, touchPoints } );
+		const [ start, ...rest ] = path.map( ( [ x, y ] ) => ( { x, y } ) );
+		await touch( 'touchStart', [ start ] );
+		for ( const position of rest ) {
+			await touch( 'touchMove', [ position ] );
+		}
+		await touch( 'touchEnd', [] );
+		await session.detach();
 	}
 
 	/**
-	 * Moves on until the first page is back, and collects every page.
+	 * Moves on until the first page is back, and collects every page. A slow
+	 * swipe on the last page stays there instead of going around: that is the
+	 * end as well.
 	 *
 	 * @param {Function} move Goes one step and returns the slides in view.
 	 * @return {Promise<Array<string[]>>} The slides of each page.
 	 */
 	async goAround( move ) {
-		const start = await this.inView();
+		const start = await this.view();
 		const pages = [ start ];
 		for ( let i = 0; i < 12; i++ ) {
 			const view = await move();
-			if ( view.join() === start.join() ) {
+			const last = pages[ pages.length - 1 ];
+			if ( [ start.join(), last.join() ].includes( view.join() ) ) {
 				return pages;
 			}
 			pages.push( view );

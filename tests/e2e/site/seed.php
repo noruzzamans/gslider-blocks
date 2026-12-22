@@ -21,7 +21,7 @@ require_once ABSPATH . 'wp-admin/includes/image.php';
  * @param int    $index Picks the colour.
  * @return int Attachment ID.
  */
-$gslider_e2e_image = static function ( $name, $index ) {
+$gslider_e2e_image = static function ( string $name, int $index ): int {
 	$image = imagecreatetruecolor( 800, 500 );
 	imagefill( $image, 0, 0, imagecolorallocate( $image, 30 * $index, 120, 255 - 30 * $index ) );
 	ob_start();

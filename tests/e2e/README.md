@@ -8,6 +8,7 @@ These tests open every slider in a real browser and use it as a visitor does: ar
 npm ci
 npm --prefix packages/mcp-server ci --ignore-scripts
 npm run build
+npm run mcp:build
 npx playwright install chromium
 npm run test:e2e
 ```

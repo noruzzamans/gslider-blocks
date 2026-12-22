@@ -57,7 +57,7 @@ for ( const [ slug, { block, shown, isVertical } ] of Object.entries(
 
 		test( 'pagination dots and a swipe move it', async ( { page } ) => {
 			const slider = await open( page, slug, block );
-			const first = await slider.inView();
+			const first = await slider.view();
 
 			const last = await slider.press( slider.dots.last() );
 			expect( last ).not.toEqual( first );
@@ -112,8 +112,8 @@ for ( const block of [ 'post', 'product' ] ) {
 test( 'an arrow moves only its own slider', async ( { page } ) => {
 	const posts = await open( page, 'two-sliders', 'post-carousel' );
 	const products = await new Slider( page, 'product-carousel' ).ready();
-	const firstPosts = await posts.inView();
-	const firstProducts = await products.inView();
+	const firstPosts = await posts.view();
+	const firstProducts = await products.view();
 
 	const movedPosts = await posts.press( posts.next );
 	expect( movedPosts ).not.toEqual( firstPosts );
@@ -153,7 +153,7 @@ test( 'autoplay rests for visitors who ask for less motion', async ( {
 } ) => {
 	await page.emulateMedia( { reducedMotion: 'reduce' } );
 	const slider = await open( page, 'post-autoplay', 'post-carousel' );
-	const first = await slider.inView();
+	const first = await slider.view();
 
 	// Three times the autoplay delay of the page.
 	await page.waitForTimeout( 3000 );
@@ -224,14 +224,14 @@ test( 'the news ticker can be paused, moved and played', async ( { page } ) => {
 } );
 
 test.describe( 'on a phone', () => {
-	test.use( { viewport: { width: 390, height: 844 } } );
+	test.use( { viewport: { width: 390, height: 844 }, hasTouch: true } );
 
 	for ( const [ slug, { block, isVertical } ] of Object.entries( SLIDERS ) ) {
 		test( `${ slug } fits the screen and can be swiped`, async ( {
 			page,
 		} ) => {
 			const slider = await open( page, slug, block );
-			const first = await slider.inView();
+			const first = await slider.view();
 			const overflow = await page.evaluate(
 				() =>
 					document.documentElement.scrollWidth -
@@ -240,7 +240,9 @@ test.describe( 'on a phone', () => {
 
 			expect( overflow, 'wider than the screen' ).toBe( 0 );
 			expect( first ).not.toContain( '' );
-			expect( await slider.swipe( isVertical ) ).not.toEqual( first );
+			const swiped = await slider.swipe( isVertical );
+			expect( swiped ).not.toEqual( first );
+			expect( swiped ).not.toContain( '' );
 		} );
 	}
 } );

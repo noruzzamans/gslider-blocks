@@ -16,15 +16,15 @@ for ( const pattern of patterns ) {
 		await page.emulateMedia( { reducedMotion: 'reduce' } );
 		await page.goto( `/pattern-${ pattern }/` );
 		const slider = await new Slider( page ).ready();
-		const first = await slider.inView();
+		const first = await slider.view();
 
-		expect( first.length ).toBeGreaterThan( 0 );
 		expect( first ).not.toContain( '' );
 		if ( ( await slider.count() ) > first.length ) {
 			const moved = ( await slider.next.isVisible() )
 				? await slider.press( slider.next )
 				: await slider.swipe();
 			expect( moved ).not.toEqual( first );
+			expect( moved ).not.toContain( '' );
 		}
 	} );
 }
