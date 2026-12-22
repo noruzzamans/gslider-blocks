@@ -2,7 +2,7 @@
  * Internal dependencies
  */
 import { stepsOf, slidesPerGroup } from '../slidesPerStep';
-import { canLoop, fitGroup, fitBreakpoints } from '../fitColumns';
+import { canLoop, fitGroup, fitBreakpoints, fitLoop } from '../fitColumns';
 
 /* The same cases as SwiperSettingsBuilderTest::test_slides_per_step(). */
 describe( 'Shared carousel: slides per step', () => {
@@ -49,5 +49,23 @@ describe( 'Shared carousel: slides per step', () => {
 		expect( canLoop( 4, 6, {} ) ).toBe( true );
 		expect( canLoop( 4, 6, { slidesPerGroup: 4 } ) ).toBe( false );
 		expect( canLoop( 4, 8, { slidesPerGroup: 4 } ) ).toBe( true );
+	} );
+
+	it( 'goes back to the start instead of looping when the last page is not full', () => {
+		expect( canLoop( 2, 7, { slidesPerGroup: 2 } ) ).toBe( false );
+		expect( canLoop( 2, 7, { slidesPerGroup: 1 } ) ).toBe( true );
+
+		const fitted = fitLoop(
+			{
+				0: { slidesPerView: 1 },
+				768: { slidesPerView: 2, slidesPerGroup: 2 },
+				1025: { slidesPerView: 3, slidesPerGroup: 3 },
+			},
+			{ loop: true },
+			9
+		);
+		expect( fitted[ 0 ] ).toMatchObject( { loop: true, rewind: false } );
+		expect( fitted[ 768 ] ).toMatchObject( { loop: false, rewind: true } );
+		expect( fitted[ 1025 ] ).toMatchObject( { loop: true, rewind: false } );
 	} );
 } );

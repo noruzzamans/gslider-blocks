@@ -102,6 +102,9 @@ export const fitBreakpoints = (
  * spare slides for the cards effect. With fewer it logs a warning on every
  * resize and reorders the slides it has.
  *
+ * The slides must also divide evenly by the step. Swiper fills an uneven last
+ * group with blank slides, which show as missing cards.
+ *
  * @param {*}       columns                 slidesPerView of the breakpoint.
  * @param {number}  slideCount              Number of slides in the carousel.
  * @param {Object}  settings                Swiper settings.
@@ -123,12 +126,13 @@ export const canLoop = (
 	if ( centeredSlides && shown % 2 === 0 ) {
 		shown += 1;
 	}
-	const spare = Math.max( effect === 'cards' ? 2 : 1, slidesPerGroup || 1 );
-	return slideCount >= shown + spare;
+	const step = slidesPerGroup || 1;
+	const spare = Math.max( effect === 'cards' ? 2 : 1, step );
+	return slideCount >= shown + spare && slideCount % step === 0;
 };
 
 /**
- * Turn loop off on the breakpoints that lack the slides for it. Rewind takes
+ * Turn loop off on the breakpoints whose slides do not allow it. Rewind takes
  * its place there, so a carousel that can still slide wraps around.
  *
  * @param {Object} breakpoints Swiper breakpoints keyed by min-width.
@@ -386,12 +390,14 @@ const createFittedSwiper = (
 			if ( ! current ) {
 				return;
 			}
-			[ 'slidesPerView', 'loop', 'rewind' ].forEach( ( param ) => {
-				if ( current[ param ] !== fitted[ key ][ param ] ) {
-					current[ param ] = fitted[ key ][ param ];
-					changed = true;
+			[ 'slidesPerView', 'slidesPerGroup', 'loop', 'rewind' ].forEach(
+				( param ) => {
+					if ( current[ param ] !== fitted[ key ][ param ] ) {
+						current[ param ] = fitted[ key ][ param ];
+						changed = true;
+					}
 				}
-			} );
+			);
 		} );
 		if ( changed ) {
 			swiper.currentBreakpoint = undefined;
