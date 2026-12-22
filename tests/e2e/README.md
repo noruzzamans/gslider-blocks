@@ -32,13 +32,13 @@ To keep the site running between runs, start it in another terminal with `node t
 
 ## On GitHub
 
-`.github/workflows/browser-tests.yml` runs them in Chrome on each pull request that changes a file a slider depends on. Three machines share the work, and they use the Chrome that GitHub installs, so there is nothing to download. A failed run keeps screenshots and traces for five days under "Artifacts". Before a release, start the workflow by hand from the Actions tab to run Firefox and WebKit as well.
+`.github/workflows/browser-tests.yml` runs them in Chrome on each pull request that changes a file a slider depends on. Four machines share the work, and they use the Chrome that GitHub installs, so there is nothing to download. A failed run keeps screenshots and traces for five days under "Artifacts". Before a release, start the workflow by hand from the Actions tab to run Firefox and WebKit as well.
 
 ## Files
 
 - `site/pages.mjs`: the pages, one per slider. The markup comes from the block generator in `packages/mcp-server`.
 - `site/seed.php`: posts, products and the page of each bundled pattern.
-- `site/server.mjs`, `site/blueprint.json`, `site/setup.js`: the test site.
+- `site/server.mjs`, `site/blueprint.json`, `site/wait.js`: the test site.
 - `slider.js`: what a visitor can do with a slider and what they see.
 - `specs/`: the tests.
 

@@ -2,9 +2,13 @@
  * The blocks in the block editor.
  */
 const { test, expect } = require( '../slider' );
-const { SESSION } = require( '../site/setup' );
 
-test.use( { storageState: SESSION } );
+// One after another: a site that serves two editors at once is slower than one
+// that serves them in turn. In CI the workflow sees to that, with one worker, so
+// that it can split the file over two machines.
+if ( ! process.env.CI ) {
+	test.describe.configure( { mode: 'default' } );
+}
 
 /** Name of every block a user can insert. */
 const BLOCKS = [
@@ -25,7 +29,13 @@ const openEditor = async ( page, path ) => {
 		/\/woocommerce\/assets\/client\/blocks\/.*\.css/,
 		( route ) => route.fulfill( { contentType: 'text/css', body: '' } )
 	);
-	await page.goto( path );
+	await page.goto(
+		`/wp-login.php?redirect_to=${ encodeURIComponent( path ) }`
+	);
+	// The user that tests/e2e/site/seed.php adds.
+	await page.locator( '#user_login' ).fill( 'e2e' );
+	await page.locator( '#user_pass' ).fill( 'e2e-local-only' );
+	await page.locator( '#wp-submit' ).click();
 	await editorReady( page );
 };
 

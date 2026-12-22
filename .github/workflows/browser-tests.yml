@@ -46,18 +46,22 @@ jobs:
     name: Browser Tests (${{ matrix.part }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # Three machines share the tests, each with about the same amount of work.
-    # The first takes every file but sliders.spec.js, so a new file runs too.
+    # Four machines share the tests, each with about the same amount of work.
+    # The editor keeps a machine busy by itself: two of its tests at once take
+    # longer than one after the other. The slider parts take every other file,
+    # so a new file runs too.
     strategy:
       fail-fast: false
       matrix:
         include:
-          - part: editor-and-patterns
-            tests: "'^(?!.*sliders[.]spec)'"
+          - part: editor-1
+            tests: "'/editor[.]spec[.]js$' --shard=1/2 --workers=1"
+          - part: editor-2
+            tests: "'/editor[.]spec[.]js$' --shard=2/2 --workers=1"
           - part: sliders-1
-            tests: sliders.spec --shard=1/2
+            tests: "'^(?!.*/editor[.]spec[.]js$)' --shard=1/2"
           - part: sliders-2
-            tests: sliders.spec --shard=2/2
+            tests: "'^(?!.*/editor[.]spec[.]js$)' --shard=2/2"
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
