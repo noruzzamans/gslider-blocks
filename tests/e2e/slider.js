@@ -188,15 +188,16 @@ class Slider {
 	 * lets a test do that (Chromium).
 	 *
 	 * @param {boolean} isVertical Whether the slider moves up and down.
+	 * @param {boolean} isBack     Whether to go to the previous slides.
 	 */
-	async swipe( isVertical = false ) {
+	async swipe( isVertical = false, isBack = false ) {
 		const box = await this.track.boundingBox();
 		const point = ( along, across = 0.25 ) =>
 			isVertical
 				? [ box.x + box.width * across, box.y + box.height * along ]
 				: [ box.x + box.width * along, box.y + box.height * across ];
 		const path = [ 0.95, 0.8, 0.65, 0.5, 0.35, 0.2, 0.05 ].map( ( along ) =>
-			point( along )
+			point( isBack ? 1 - along : along )
 		);
 		if ( await this.hasFinger() ) {
 			await this.dragFinger( path );

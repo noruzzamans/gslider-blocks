@@ -84,6 +84,31 @@ for ( const block of [ 'post', 'product' ] ) {
 		expect( pages.flat() ).not.toContain( '' );
 	} );
 
+	test( `${ slug }: a swipe leaves both arrows enabled`, async ( {
+		page,
+	} ) => {
+		const slider = await open( page, slug, `${ block }-carousel` );
+		const expectArrows = async () => {
+			for ( const arrow of [ slider.next, slider.prev ] ) {
+				await expect( arrow ).toBeEnabled();
+				await expect( arrow ).toHaveAttribute( 'tabindex', '0' );
+				await expect( arrow ).toHaveCSS( 'opacity', '1' );
+			}
+		};
+
+		// To the last page, around to the first, and back to the first again.
+		await slider.press( slider.dots.nth( -2 ) );
+		await slider.swipe();
+		await expectArrows();
+		await slider.press( slider.next );
+		await expectArrows();
+		await slider.press( slider.dots.nth( 1 ) );
+		await slider.swipe( false, true );
+		await expectArrows();
+		await slider.press( slider.next );
+		await expectArrows();
+	} );
+
 	test( `${ slug }: a resize keeps the order of the slides`, async ( {
 		page,
 	} ) => {
