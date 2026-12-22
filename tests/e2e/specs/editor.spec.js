@@ -169,6 +169,61 @@ test( 'an icon can be removed, and undo works for icons and shadows', async ( {
 	expect( await shadow() ).toEqual( changed );
 } );
 
+test( 'undo takes back a style change in every block', async ( { page } ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+
+	const kept = [];
+	for ( const block of [ ...BLOCKS, 'flexi-content-item' ] ) {
+		const id = await page.evaluate( ( name ) => {
+			const { createBlock } = window.wp.blocks;
+			const { dispatch } = window.wp.data;
+			const added = createBlock( `gslider-blocks/${ name }` );
+			dispatch( 'core/block-editor' ).resetBlocks( [] );
+			dispatch( 'core/block-editor' ).insertBlock(
+				name === 'flexi-content-item'
+					? createBlock( 'gslider-blocks/flexi-content', {}, [
+							added,
+					  ] )
+					: added
+			);
+			return added.clientId;
+		}, block );
+		const color =
+			block === 'flexi-content-item'
+				? 'sliderItemNormalClassicColor'
+				: 'globalNormalClassicColor';
+		const attributes = () =>
+			page.evaluate(
+				( clientId ) =>
+					window.wp.data
+						.select( 'core/block-editor' )
+						.getBlockAttributes( clientId ),
+				id
+			);
+		const style = async () => ( await attributes() ).blockStyle;
+		await expect.poll( style ).toBeTruthy();
+		const before = ( await attributes() )[ color ];
+
+		await page.evaluate(
+			( [ clientId, name ] ) =>
+				window.wp.data
+					.dispatch( 'core/block-editor' )
+					.updateBlockAttributes( clientId, { [ name ]: '#abcdef' } ),
+			[ id, color ]
+		);
+		await expect.poll( style ).toContain( '#abcdef' );
+		await page.evaluate( () =>
+			window.wp.data.dispatch( 'core/editor' ).undo()
+		);
+		if ( ( await attributes() )[ color ] !== before ) {
+			kept.push( block );
+			continue;
+		}
+		await expect.poll( style ).not.toContain( '#abcdef' );
+	}
+	expect( kept, 'blocks that keep the change' ).toEqual( [] );
+} );
+
 test( 'saved sliders and patterns are still valid', async ( { page } ) => {
 	await openEditor( page, '/wp-admin/post-new.php?post_type=page' );
 
