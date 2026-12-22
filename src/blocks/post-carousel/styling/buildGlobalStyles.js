@@ -20,6 +20,12 @@ const getGlobalBackgroundNormalStyles = ( attributes, device ) => {
 	const customGradientEnabled = attributes.globalNormalCustomGradientSwitcher;
 
 	const bgImageUrl = attributes.globalNormalBackgroundImageUrl?.[ device ];
+	// A smaller screen without an image of its own shows this one.
+	const largerImageUrl =
+		( device === 'Mobile' &&
+			attributes.globalNormalBackgroundImageUrl?.Tablet ) ||
+		( device !== 'Desktop' &&
+			attributes.globalNormalBackgroundImageUrl?.Desktop );
 	const bgImagePosition =
 		attributes.globalNormalBackgroundImagePosition?.[ device ];
 	const bgAttachment =
@@ -38,7 +44,10 @@ const getGlobalBackgroundNormalStyles = ( attributes, device ) => {
 		return '';
 	}
 
-	let styles = bgColor ? { background: bgColor } : {};
+	// The `background` shorthand would remove that image.
+	const colorProperty =
+		! bgImageUrl && largerImageUrl ? 'background-color' : 'background';
+	let styles = bgColor ? { [ colorProperty ]: bgColor } : {};
 
 	if ( bgImageUrl ) {
 		styles = {
@@ -73,6 +82,12 @@ const getGlobalBackgroundHoverStyles = ( attributes, device ) => {
 	const customGradientEnabled = attributes.globalHoverCustomGradientSwitcher;
 
 	const bgImageUrl = attributes.globalHoverBackgroundImageUrl?.[ device ];
+	// A smaller screen without an image of its own shows this one.
+	const largerImageUrl =
+		( device === 'Mobile' &&
+			attributes.globalHoverBackgroundImageUrl?.Tablet ) ||
+		( device !== 'Desktop' &&
+			attributes.globalHoverBackgroundImageUrl?.Desktop );
 	const bgImagePosition =
 		attributes.globalHoverBackgroundImagePosition?.[ device ];
 	const bgAttachment =
@@ -91,7 +106,10 @@ const getGlobalBackgroundHoverStyles = ( attributes, device ) => {
 		return '';
 	}
 
-	let styles = bgColor ? { background: bgColor } : {};
+	// The `background` shorthand would remove that image.
+	const colorProperty =
+		! bgImageUrl && largerImageUrl ? 'background-color' : 'background';
+	let styles = bgColor ? { [ colorProperty ]: bgColor } : {};
 
 	if ( bgImageUrl ) {
 		styles = {

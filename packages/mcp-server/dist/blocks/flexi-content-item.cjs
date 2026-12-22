@@ -280,6 +280,7 @@ var generateFlexiContentItemStyle = (attributes2) => {
     const customGradient = sliderItemNormalCustomGradientInputValue;
     const customGradientEnabled = sliderItemNormalCustomGradientSwitcher;
     const bgImageUrl = sliderItemNormalBackgroundImageUrl?.[device];
+    const largerImageUrl = device === "Mobile" && sliderItemNormalBackgroundImageUrl?.Tablet || device !== "Desktop" && sliderItemNormalBackgroundImageUrl?.Desktop;
     const bgImagePosition = sliderItemNormalBackgroundImagePosition?.[device];
     const bgAttachment = sliderItemNormalBackgroundImageAttachment?.[device];
     const bgRepeat = sliderItemNormalBackgroundImageRepeat?.[device];
@@ -294,7 +295,8 @@ var generateFlexiContentItemStyle = (attributes2) => {
       }
       return {};
     }
-    let styles = bgColor ? { background: bgColor } : {};
+    const colorProperty = !bgImageUrl && largerImageUrl ? "background-color" : "background";
+    let styles = bgColor ? { [colorProperty]: bgColor } : {};
     if (bgType !== "gradient" && bgImageUrl) {
       styles = {
         ...styles,
@@ -314,6 +316,7 @@ var generateFlexiContentItemStyle = (attributes2) => {
     const customGradient = sliderItemHoverCustomGradientInputValue;
     const customGradientEnabled = sliderItemHoverCustomGradientSwitcher;
     const bgImageUrl = sliderItemHoverBackgroundImageUrl?.[device];
+    const largerImageUrl = device === "Mobile" && sliderItemHoverBackgroundImageUrl?.Tablet || device !== "Desktop" && sliderItemHoverBackgroundImageUrl?.Desktop;
     const bgImagePosition = sliderItemHoverBackgroundImagePosition?.[device];
     const bgAttachment = sliderItemHoverBackgroundImageAttachment?.[device];
     const bgRepeat = sliderItemHoverBackgroundImageRepeat?.[device];
@@ -328,7 +331,8 @@ var generateFlexiContentItemStyle = (attributes2) => {
       }
       return {};
     }
-    let styles = bgColor ? { background: bgColor } : {};
+    const colorProperty = !bgImageUrl && largerImageUrl ? "background-color" : "background";
+    let styles = bgColor ? { [colorProperty]: bgColor } : {};
     if (bgType !== "gradient" && bgImageUrl) {
       styles = {
         ...styles,

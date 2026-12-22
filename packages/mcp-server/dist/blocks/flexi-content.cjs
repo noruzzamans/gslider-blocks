@@ -3176,6 +3176,7 @@ var generateFlexiContentStyle = (attributes2) => {
     const customGradient = globalNormalCustomGradientInputValue;
     const customGradientEnabled = globalNormalCustomGradientSwitcher;
     const bgImageUrl = globalNormalBackgroundImageUrl?.[device];
+    const largerImageUrl = device === "Mobile" && globalNormalBackgroundImageUrl?.Tablet || device !== "Desktop" && globalNormalBackgroundImageUrl?.Desktop;
     const bgImagePosition = globalNormalBackgroundImagePosition?.[device];
     const bgAttachment = globalNormalBackgroundImageAttachment?.[device];
     const bgRepeat = globalNormalBackgroundImageRepeat?.[device];
@@ -3190,7 +3191,8 @@ var generateFlexiContentStyle = (attributes2) => {
       }
       return {};
     }
-    let styles = bgColor ? { background: bgColor } : {};
+    const colorProperty = !bgImageUrl && largerImageUrl ? "background-color" : "background";
+    let styles = bgColor ? { [colorProperty]: bgColor } : {};
     if (bgType !== "gradient" && bgImageUrl) {
       styles = {
         ...styles,
@@ -3210,6 +3212,7 @@ var generateFlexiContentStyle = (attributes2) => {
     const customGradient = globalHoverCustomGradientInputValue;
     const customGradientEnabled = globalHoverCustomGradientSwitcher;
     const bgImageUrl = globalHoverBackgroundImageUrl?.[device];
+    const largerImageUrl = device === "Mobile" && globalHoverBackgroundImageUrl?.Tablet || device !== "Desktop" && globalHoverBackgroundImageUrl?.Desktop;
     const bgImagePosition = globalHoverBackgroundImagePosition?.[device];
     const bgAttachment = globalHoverBackgroundImageAttachment?.[device];
     const bgRepeat = globalHoverBackgroundImageRepeat?.[device];
@@ -3224,7 +3227,8 @@ var generateFlexiContentStyle = (attributes2) => {
       }
       return {};
     }
-    let styles = bgColor ? { background: bgColor } : {};
+    const colorProperty = !bgImageUrl && largerImageUrl ? "background-color" : "background";
+    let styles = bgColor ? { [colorProperty]: bgColor } : {};
     if (bgType !== "gradient" && bgImageUrl) {
       styles = {
         ...styles,

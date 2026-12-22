@@ -57,6 +57,12 @@ const generateFlexiContentItemStyle = ( attributes ) => {
 		const customGradientEnabled = sliderItemNormalCustomGradientSwitcher;
 
 		const bgImageUrl = sliderItemNormalBackgroundImageUrl?.[ device ];
+		// A smaller screen without an image of its own shows this one.
+		const largerImageUrl =
+			( device === 'Mobile' &&
+				sliderItemNormalBackgroundImageUrl?.Tablet ) ||
+			( device !== 'Desktop' &&
+				sliderItemNormalBackgroundImageUrl?.Desktop );
 		const bgImagePosition =
 			sliderItemNormalBackgroundImagePosition?.[ device ];
 		const bgAttachment =
@@ -75,7 +81,10 @@ const generateFlexiContentItemStyle = ( attributes ) => {
 			return {};
 		}
 
-		let styles = bgColor ? { background: bgColor } : {};
+		// The `background` shorthand would remove that image.
+		const colorProperty =
+			! bgImageUrl && largerImageUrl ? 'background-color' : 'background';
+		let styles = bgColor ? { [ colorProperty ]: bgColor } : {};
 
 		if ( bgType !== 'gradient' && bgImageUrl ) {
 			styles = {
@@ -106,6 +115,12 @@ const generateFlexiContentItemStyle = ( attributes ) => {
 		const customGradientEnabled = sliderItemHoverCustomGradientSwitcher;
 
 		const bgImageUrl = sliderItemHoverBackgroundImageUrl?.[ device ];
+		// A smaller screen without an image of its own shows this one.
+		const largerImageUrl =
+			( device === 'Mobile' &&
+				sliderItemHoverBackgroundImageUrl?.Tablet ) ||
+			( device !== 'Desktop' &&
+				sliderItemHoverBackgroundImageUrl?.Desktop );
 		const bgImagePosition =
 			sliderItemHoverBackgroundImagePosition?.[ device ];
 		const bgAttachment =
@@ -124,7 +139,10 @@ const generateFlexiContentItemStyle = ( attributes ) => {
 			return {};
 		}
 
-		let styles = bgColor ? { background: bgColor } : {};
+		// The `background` shorthand would remove that image.
+		const colorProperty =
+			! bgImageUrl && largerImageUrl ? 'background-color' : 'background';
+		let styles = bgColor ? { [ colorProperty ]: bgColor } : {};
 
 		if ( bgType !== 'gradient' && bgImageUrl ) {
 			styles = {

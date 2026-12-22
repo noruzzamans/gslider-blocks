@@ -146,6 +146,10 @@ const generateNewsTickerStyle = ( attributes ) => {
 		const customGradientEnabled = globalNormalCustomGradientSwitcher;
 
 		const bgImageUrl = globalNormalBackgroundImageUrl?.[ device ];
+		// A smaller screen without an image of its own shows this one.
+		const largerImageUrl =
+			( device === 'Mobile' && globalNormalBackgroundImageUrl?.Tablet ) ||
+			( device !== 'Desktop' && globalNormalBackgroundImageUrl?.Desktop );
 		const bgImagePosition = globalNormalBackgroundImagePosition?.[ device ];
 		const bgAttachment = globalNormalBackgroundImageAttachment?.[ device ];
 		const bgRepeat = globalNormalBackgroundImageRepeat?.[ device ];
@@ -162,7 +166,10 @@ const generateNewsTickerStyle = ( attributes ) => {
 			return {};
 		}
 
-		let styles = bgColor ? { background: bgColor } : {};
+		// The `background` shorthand would remove that image.
+		const colorProperty =
+			! bgImageUrl && largerImageUrl ? 'background-color' : 'background';
+		let styles = bgColor ? { [ colorProperty ]: bgColor } : {};
 
 		if ( bgImageUrl ) {
 			styles = {

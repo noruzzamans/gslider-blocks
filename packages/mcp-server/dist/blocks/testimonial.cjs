@@ -5445,8 +5445,8 @@ var generateBaseSliderStyle = (attributes2) => {
   sliderItems.forEach((item) => {
     const normalItemBackgroundType = item.normalItemBackgroundType;
     const normalItemGradientColor = item.normalItemGradientColor || item.normalItemClassicColor;
+    const gradientValue = item.normalItemCustomGradientSwitcher && item.normalItemCustomGradientInputValue ? item.normalItemCustomGradientInputValue : normalItemGradientColor;
     if (normalItemBackgroundType === "gradient") {
-      const gradientValue = item.normalItemCustomGradientSwitcher && item.normalItemCustomGradientInputValue ? item.normalItemCustomGradientInputValue : normalItemGradientColor;
       if (gradientValue) {
         const gradientStyle = `.${blockId} .gslider-content-wrapper.${item.id} {
                         background: ${gradientValue};
@@ -5510,9 +5510,9 @@ var generateBaseSliderStyle = (attributes2) => {
     sliderItemColorStyle += `
             @media only screen and (max-width: 1024px) {
                 .${blockId} .gslider-content-wrapper.${item.id} {`;
-    if (normalItemBackgroundType === "gradient" && item.normalItemGradientColor) {
+    if (normalItemBackgroundType === "gradient" && gradientValue) {
       sliderItemColorStyle += `
-                    background: ${item.normalItemGradientColor};`;
+                    background: ${gradientValue};`;
     } else if (item.normalBackgroundImageUrl.Tablet || item.normalBackgroundImageUrl.Desktop) {
       sliderItemColorStyle += `
                     background-image: url(${item.normalBackgroundImageUrl.Tablet || item.normalBackgroundImageUrl.Desktop});`;
@@ -5533,9 +5533,9 @@ var generateBaseSliderStyle = (attributes2) => {
     sliderItemColorStyle += `
             @media only screen and (max-width: 767px) {
                 .${blockId} .gslider-content-wrapper.${item.id} {`;
-    if (normalItemBackgroundType === "gradient" && item.normalItemGradientColor) {
+    if (normalItemBackgroundType === "gradient" && gradientValue) {
       sliderItemColorStyle += `
-                    background: ${item.normalItemGradientColor};`;
+                    background: ${gradientValue};`;
     } else if (item.normalBackgroundImageUrl.Mobile || item.normalBackgroundImageUrl.Tablet || item.normalBackgroundImageUrl.Desktop) {
       sliderItemColorStyle += `
                     background-image: url(${item.normalBackgroundImageUrl.Mobile || item.normalBackgroundImageUrl.Tablet || item.normalBackgroundImageUrl.Desktop});`;
@@ -5561,6 +5561,7 @@ var generateBaseSliderStyle = (attributes2) => {
     const customGradient = globalNormalCustomGradientInputValue;
     const customGradientEnabled = globalNormalCustomGradientSwitcher;
     const bgImageUrl = globalNormalBackgroundImageUrl?.[device];
+    const largerImageUrl = device === "Mobile" && globalNormalBackgroundImageUrl?.Tablet || device !== "Desktop" && globalNormalBackgroundImageUrl?.Desktop;
     const bgImagePosition = globalNormalBackgroundImagePosition?.[device];
     const bgAttachment = globalNormalBackgroundImageAttachment?.[device];
     const bgRepeat = globalNormalBackgroundImageRepeat?.[device];
@@ -5575,7 +5576,8 @@ var generateBaseSliderStyle = (attributes2) => {
       }
       return {};
     }
-    let styles = bgColor ? { background: bgColor } : {};
+    const colorProperty = !bgImageUrl && largerImageUrl ? "background-color" : "background";
+    let styles = bgColor ? { [colorProperty]: bgColor } : {};
     if (bgType !== "gradient" && bgImageUrl) {
       styles = {
         ...styles,
@@ -5595,6 +5597,7 @@ var generateBaseSliderStyle = (attributes2) => {
     const customGradient = globalHoverCustomGradientInputValue;
     const customGradientEnabled = globalHoverCustomGradientSwitcher;
     const bgImageUrl = globalHoverBackgroundImageUrl?.[device];
+    const largerImageUrl = device === "Mobile" && globalHoverBackgroundImageUrl?.Tablet || device !== "Desktop" && globalHoverBackgroundImageUrl?.Desktop;
     const bgImagePosition = globalHoverBackgroundImagePosition?.[device];
     const bgAttachment = globalHoverBackgroundImageAttachment?.[device];
     const bgRepeat = globalHoverBackgroundImageRepeat?.[device];
@@ -5609,7 +5612,8 @@ var generateBaseSliderStyle = (attributes2) => {
       }
       return {};
     }
-    let styles = bgColor ? { background: bgColor } : {};
+    const colorProperty = !bgImageUrl && largerImageUrl ? "background-color" : "background";
+    let styles = bgColor ? { [colorProperty]: bgColor } : {};
     if (bgType !== "gradient" && bgImageUrl) {
       styles = {
         ...styles,

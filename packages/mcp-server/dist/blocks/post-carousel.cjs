@@ -5993,6 +5993,7 @@ var getGlobalBackgroundNormalStyles = (attributes2, device) => {
   const customGradient = attributes2.globalNormalCustomGradientInputValue;
   const customGradientEnabled = attributes2.globalNormalCustomGradientSwitcher;
   const bgImageUrl = attributes2.globalNormalBackgroundImageUrl?.[device];
+  const largerImageUrl = device === "Mobile" && attributes2.globalNormalBackgroundImageUrl?.Tablet || device !== "Desktop" && attributes2.globalNormalBackgroundImageUrl?.Desktop;
   const bgImagePosition = attributes2.globalNormalBackgroundImagePosition?.[device];
   const bgAttachment = attributes2.globalNormalBackgroundImageAttachment?.[device];
   const bgRepeat = attributes2.globalNormalBackgroundImageRepeat?.[device];
@@ -6007,7 +6008,8 @@ var getGlobalBackgroundNormalStyles = (attributes2, device) => {
     }
     return "";
   }
-  let styles = bgColor ? { background: bgColor } : {};
+  const colorProperty = !bgImageUrl && largerImageUrl ? "background-color" : "background";
+  let styles = bgColor ? { [colorProperty]: bgColor } : {};
   if (bgImageUrl) {
     styles = {
       ...styles,
@@ -6027,6 +6029,7 @@ var getGlobalBackgroundHoverStyles = (attributes2, device) => {
   const customGradient = attributes2.globalHoverCustomGradientInputValue;
   const customGradientEnabled = attributes2.globalHoverCustomGradientSwitcher;
   const bgImageUrl = attributes2.globalHoverBackgroundImageUrl?.[device];
+  const largerImageUrl = device === "Mobile" && attributes2.globalHoverBackgroundImageUrl?.Tablet || device !== "Desktop" && attributes2.globalHoverBackgroundImageUrl?.Desktop;
   const bgImagePosition = attributes2.globalHoverBackgroundImagePosition?.[device];
   const bgAttachment = attributes2.globalHoverBackgroundImageAttachment?.[device];
   const bgRepeat = attributes2.globalHoverBackgroundImageRepeat?.[device];
@@ -6041,7 +6044,8 @@ var getGlobalBackgroundHoverStyles = (attributes2, device) => {
     }
     return "";
   }
-  let styles = bgColor ? { background: bgColor } : {};
+  const colorProperty = !bgImageUrl && largerImageUrl ? "background-color" : "background";
+  let styles = bgColor ? { [colorProperty]: bgColor } : {};
   if (bgImageUrl) {
     styles = {
       ...styles,

@@ -3684,6 +3684,7 @@ var generateLogoCarouselStyle = (attributes2) => {
     const customGradient = logoNormalCustomGradientInputValue;
     const customGradientEnabled = logoNormalCustomGradientSwitcher;
     const bgImageUrl = logoNormalBackgroundImageUrl?.[device];
+    const largerImageUrl = device === "Mobile" && logoNormalBackgroundImageUrl?.Tablet || device !== "Desktop" && logoNormalBackgroundImageUrl?.Desktop;
     const bgImagePosition = logoNormalBackgroundImagePosition?.[device];
     const bgAttachment = logoNormalBackgroundImageAttachment?.[device];
     const bgRepeat = logoNormalBackgroundImageRepeat?.[device];
@@ -3698,7 +3699,8 @@ var generateLogoCarouselStyle = (attributes2) => {
       }
       return {};
     }
-    let styles = bgColor ? { background: bgColor } : {};
+    const colorProperty = !bgImageUrl && largerImageUrl ? "background-color" : "background";
+    let styles = bgColor ? { [colorProperty]: bgColor } : {};
     if (bgType !== "gradient" && bgImageUrl) {
       styles = {
         ...styles,
@@ -3718,6 +3720,7 @@ var generateLogoCarouselStyle = (attributes2) => {
     const customGradient = logoHoverCustomGradientInputValue;
     const customGradientEnabled = logoHoverCustomGradientSwitcher;
     const bgImageUrl = logoHoverBackgroundImageUrl?.[device];
+    const largerImageUrl = device === "Mobile" && logoHoverBackgroundImageUrl?.Tablet || device !== "Desktop" && logoHoverBackgroundImageUrl?.Desktop;
     const bgImagePosition = logoHoverBackgroundImagePosition?.[device];
     const bgAttachment = logoHoverBackgroundImageAttachment?.[device];
     const bgRepeat = logoHoverBackgroundImageRepeat?.[device];
@@ -3732,7 +3735,8 @@ var generateLogoCarouselStyle = (attributes2) => {
       }
       return {};
     }
-    let styles = bgColor ? { background: bgColor } : {};
+    const colorProperty = !bgImageUrl && largerImageUrl ? "background-color" : "background";
+    let styles = bgColor ? { [colorProperty]: bgColor } : {};
     if (bgType !== "gradient" && bgImageUrl) {
       styles = {
         ...styles,
@@ -3771,6 +3775,7 @@ var generateLogoCarouselStyle = (attributes2) => {
     const customGradient = globalNormalCustomGradientInputValue;
     const customGradientEnabled = globalNormalCustomGradientSwitcher;
     const bgImageUrl = globalNormalBackgroundImageUrl?.[device];
+    const largerImageUrl = device === "Mobile" && globalNormalBackgroundImageUrl?.Tablet || device !== "Desktop" && globalNormalBackgroundImageUrl?.Desktop;
     const bgImagePosition = globalNormalBackgroundImagePosition?.[device];
     const bgAttachment = globalNormalBackgroundImageAttachment?.[device];
     const bgRepeat = globalNormalBackgroundImageRepeat?.[device];
@@ -3785,7 +3790,8 @@ var generateLogoCarouselStyle = (attributes2) => {
       }
       return {};
     }
-    let styles = bgColor ? { background: bgColor } : {};
+    const colorProperty = !bgImageUrl && largerImageUrl ? "background-color" : "background";
+    let styles = bgColor ? { [colorProperty]: bgColor } : {};
     if (bgType !== "gradient" && bgImageUrl) {
       styles = {
         ...styles,
@@ -3805,6 +3811,7 @@ var generateLogoCarouselStyle = (attributes2) => {
     const customGradient = globalHoverCustomGradientInputValue;
     const customGradientEnabled = globalHoverCustomGradientSwitcher;
     const bgImageUrl = globalHoverBackgroundImageUrl?.[device];
+    const largerImageUrl = device === "Mobile" && globalHoverBackgroundImageUrl?.Tablet || device !== "Desktop" && globalHoverBackgroundImageUrl?.Desktop;
     const bgImagePosition = globalHoverBackgroundImagePosition?.[device];
     const bgAttachment = globalHoverBackgroundImageAttachment?.[device];
     const bgRepeat = globalHoverBackgroundImageRepeat?.[device];
@@ -3819,7 +3826,8 @@ var generateLogoCarouselStyle = (attributes2) => {
       }
       return {};
     }
-    let styles = bgColor ? { background: bgColor } : {};
+    const colorProperty = !bgImageUrl && largerImageUrl ? "background-color" : "background";
+    let styles = bgColor ? { [colorProperty]: bgColor } : {};
     if (bgType !== "gradient" && bgImageUrl) {
       styles = {
         ...styles,
