@@ -115,7 +115,7 @@ class SwiperSettingsBuilderTest {
 		$this->test_pagination_styles();
 		$this->test_adaptive_height();
 		$this->test_rows();
-		$this->test_empty_block_id_keeps_arrow_selectors_valid();
+		$this->test_empty_block_id_keeps_selectors_valid();
 		fwrite( STDOUT, "\nAll SwiperSettingsBuilder unit tests passed successfully!\n" );
 	}
 
@@ -417,18 +417,21 @@ class SwiperSettingsBuilderTest {
 	}
 
 	/**
-	 * Patterns and old posts can carry no block ID. The arrow selectors must
-	 * stay valid class selectors, never ". .swiper-button-…", which Swiper
-	 * drops so the arrows never bind.
+	 * Patterns and old posts can carry no block ID. The selectors must
+	 * stay valid, never ". .swiper-button-…", which stops Swiper from starting.
 	 *
 	 * @return void
 	 */
-	public function test_empty_block_id_keeps_arrow_selectors_valid(): void {
+	public function test_empty_block_id_keeps_selectors_valid(): void {
 		$settings = $this->build( array(), $this->context( array( 'block_id' => '' ) ) );
 
 		$this->assert_same( '.swiper-button-next', $settings['navigation']['nextEl'], 'A missing block ID leaves a plain next selector' );
 		$this->assert_same( '.swiper-button-prev', $settings['navigation']['prevEl'], 'A missing block ID leaves a plain prev selector' );
 		$this->assert_same( false, $settings['navigation']['addIcons'], 'Swiper does not inject its own arrow icon' );
+		$this->assert_same( '.swiper-pagination-post-carousel', $settings['pagination']['el'], 'A missing block ID leaves a plain pagination selector' );
+
+		$scrollbar = $this->build( array( 'paginationType' => 'scrollbar' ), $this->context( array( 'block_id' => '' ) ) );
+		$this->assert_same( '.gslider-carousel-scrollbar', $scrollbar['scrollbar']['el'], 'A missing block ID leaves a plain scrollbar selector' );
 	}
 }
 

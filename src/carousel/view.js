@@ -20,6 +20,7 @@ import { bindThumbStrip } from './thumbStrip';
 import { ARROW_OFFSET_PROPERTY, watchArrowOffset } from './arrowPosition';
 import initPlayPause from './playPause';
 import initFocusHold from './focusHold';
+import resolveControls from './controls';
 
 /**
  * Initialize the carousels of one dynamic block on the page. Call it once the
@@ -58,30 +59,7 @@ const initCarousels = ( wrapperSelector, { imageSelector } = {} ) => {
 					applyPaginationStyle( settings );
 					applyAdaptiveHeight( settings, prefersReducedMotion() );
 
-					if (
-						settings.navigation &&
-						typeof settings.navigation === 'object'
-					) {
-						// Resolve the arrows inside this wrapper. Content
-						// saved with an empty blockId holds an unscoped
-						// selector, which would also bind the arrows of
-						// other carousels on the page.
-						const nextEl = sliderContainer.querySelector(
-							'.swiper-button-next'
-						);
-						const prevEl = sliderContainer.querySelector(
-							'.swiper-button-prev'
-						);
-						if ( nextEl ) {
-							settings.navigation.nextEl = nextEl;
-						}
-						if ( prevEl ) {
-							settings.navigation.prevEl = prevEl;
-						}
-						// Swiper 14 injects its own arrow icon. Our stylesheet
-						// draws the default arrow, sized by the saved CSS.
-						settings.navigation.addIcons = false;
-					}
+					resolveControls( settings, sliderContainer );
 
 					if (
 						sliderContainer.classList.contains(
@@ -204,6 +182,7 @@ const initCarousels = ( wrapperSelector, { imageSelector } = {} ) => {
 						// A constructor that fits the column count to the container,
 						// also used when reduced motion re-creates the carousel.
 						const FittedSwiper = function ( element, options ) {
+							resolveControls( options, sliderContainer );
 							const fitted = createFittedSwiper(
 								Swiper,
 								element,

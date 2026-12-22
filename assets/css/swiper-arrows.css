@@ -68,16 +68,13 @@
 	margin-left: 0;
 }
 
-/* The site's own icons: Swiper 14 fills every icon and no longer turns them on
-   a right-to-left page. */
-.gslider-navigation-custom-icon-wrapper :where(.swiper-button-prev, .swiper-button-next) svg:not([fill]) {
-	fill: inherit;
+/* The site's own icons keep their own fill: Swiper 14 fills every icon.
+   `revert-layer` leaves the icon's `fill` attribute in charge. */
+.gslider-navigation-custom-icon-wrapper :where(.swiper-button-prev, .swiper-button-next) svg {
+	fill: revert-layer;
 }
 
-.gslider-navigation-custom-icon-wrapper :where(.swiper-button-prev, .swiper-button-next) svg[fill="none"] {
-	fill: none;
-}
-
+/* Swiper 14 no longer turns icons on a right-to-left page. */
 .swiper-rtl :where(.gslider-navigation-custom-icon-wrapper) .swiper-button-prev svg,
 .swiper-rtl :where(.gslider-navigation-custom-icon-wrapper) .swiper-button-next svg {
 	transform: rotate(180deg);
