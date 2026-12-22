@@ -91,32 +91,15 @@
 			rotate: 90deg;
 		}
 
-		/*
-		 * The default arrow is a drawn chevron (`::after` in
-		 * _navigation-pagination.scss), so it turns with `transform`, which
-		 * stacks with the `rotate` above instead of replacing it. Prev
-		 * points up, next points down.
-		 */
-		.gslider-navigation-default-icon-wrapper {
-
-			.swiper-button-prev::after {
-				transform: rotate(180deg);
-			}
-
-			.swiper-button-next::after {
-				transform: rotate(0deg);
-			}
-		}
-
 		/* Up and down do not change on a right-to-left page. */
 		[dir="rtl"] & > .gslider-navigation-default-icon-wrapper {
 
 			.swiper-button-prev::after {
-				transform: rotate(180deg);
+				content: "prev";
 			}
 
 			.swiper-button-next::after {
-				transform: rotate(0deg);
+				content: "next";
 			}
 		}
 

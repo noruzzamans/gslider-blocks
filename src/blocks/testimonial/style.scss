@@ -97,16 +97,11 @@
 		}
 	}
 
-	// Vertical slider: arrow icons point up and down. The default
-	// arrow is one chevron for both buttons, so the buttons turn it
-	// apart: prev up, next down.
+	// Vertical slider: arrow icons point up and down.
 	> .swiper-vertical > .gslider-navigation-default-icon-wrapper,
 	> .swiper-vertical ~ .gslider-navigation-default-icon-wrapper {
 
-		> .swiper-button-prev::after {
-			transform: rotate(270deg);
-		}
-
+		> .swiper-button-prev::after,
 		> .swiper-button-next::after {
 			transform: rotate(90deg);
 		}

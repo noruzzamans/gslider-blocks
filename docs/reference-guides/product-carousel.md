@@ -367,7 +367,7 @@ Measured on the build of 1.2.4. Sizes are minified, then compressed with gzip le
 | --- | --- | --- | --- |
 | `build/blocks/product-carousel/view.js` | Pages with the block | 35.6 KB | 11.4 KB |
 | `build/blocks/product-carousel/style-index.css` | Pages with the block | 58.1 KB | 7.3 KB |
-| `assets/js/swiper-bundle.min.js`, `assets/css/swiper-bundle.min.css` | Pages with any GSlider slider, once per page | 154.0 KB, 18.5 KB | 42.8 KB, 4.8 KB |
+| `assets/js/swiper-bundle.min.js`, `assets/css/swiper-bundle.min.css`, `assets/css/swiper-arrows.css` | Pages with any GSlider slider, once per page | 155.5 KB, 14.6 KB, 6.3 KB | 44.9 KB, 3.0 KB, 2.7 KB |
 | `assets/js/fslightbox.min.js` | Only with **Image Lightbox** on | 31.4 KB | 10.0 KB |
 | Inline script that remembers the product | Only on product pages, and only once a Recently viewed block has rendered | about 0.3 KB | — |
 | `build/blocks/product-carousel/index.js` | The block editor only | 597.2 KB | 153.7 KB |
