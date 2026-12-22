@@ -103,6 +103,72 @@ for ( const block of BLOCKS ) {
 	} );
 }
 
+test( 'an icon can be removed, and undo works for icons and shadows', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const { createBlock } = window.wp.blocks;
+		const { dispatch } = window.wp.data;
+		dispatch( 'core/block-editor' ).insertBlock(
+			createBlock( 'gslider-blocks/testimonial', {
+				showQuoteIcon: true,
+			} )
+		);
+		dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
+	} );
+
+	const attribute = ( name ) =>
+		page.evaluate(
+			( key ) =>
+				window.wp.data.select( 'core/block-editor' ).getSelectedBlock()
+					?.attributes[ key ],
+			name
+		);
+	const history = ( step ) =>
+		page.evaluate(
+			( name ) => window.wp.data.dispatch( 'core/editor' )[ name ](),
+			step
+		);
+	const settings = page.locator( '.block-editor-block-inspector' );
+	const button = ( name ) =>
+		settings.getByRole( 'button', { name, exact: true } );
+	await expect
+		.poll( () => attribute( 'blockStyle' ), 'the block is ready' )
+		.toBeTruthy();
+
+	await button( 'Quote Icon' ).click();
+	const picker = settings.locator( '.gslider_icon_picker' );
+	await expect( picker.locator( '.remove' ) ).toBeVisible();
+	await picker.locator( '.remove' ).click();
+	await expect( page.getByText( 'Icon Library' ) ).toBeHidden();
+	await expect( picker.locator( '.remove' ) ).toBeHidden();
+	expect( await attribute( 'quoteIcon' ) ).toBe( '' );
+	await history( 'undo' );
+	await expect( picker.locator( '.remove' ) ).toBeVisible();
+	expect( await attribute( 'quoteIcon' ) ).toBe( 'quote-left' );
+
+	await settings.getByRole( 'tab', { name: 'Advanced' } ).click();
+	await button( 'Border and Shadow' ).click();
+	await settings
+		.locator( '.gslider-box-shadow-icon-dropdown .color-ball' )
+		.click();
+	const blur = page.getByRole( 'spinbutton', { name: 'Blur' } );
+	await blur.fill( '20' );
+	const shadow = async () => [
+		await attribute( 'globalBoxShadowValues' ),
+		await attribute( 'globalBoxShadowCssValue' ),
+	];
+	const changed = [ [ 0, 0, 20 ], '0px 0px 20px' ];
+	await expect.poll( shadow ).toEqual( changed );
+	await history( 'undo' );
+	await expect( blur ).not.toHaveValue( '20' );
+	expect( await shadow() ).toEqual( [ [], '' ] );
+	await history( 'redo' );
+	await expect( blur ).toHaveValue( '20' );
+	expect( await shadow() ).toEqual( changed );
+} );
+
 test( 'saved sliders and patterns are still valid', async ( { page } ) => {
 	await openEditor( page, '/wp-admin/post-new.php?post_type=page' );
 

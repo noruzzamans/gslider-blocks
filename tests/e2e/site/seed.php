@@ -44,13 +44,19 @@ $gslider_e2e_image = static function ( string $name, int $index ): int {
 delete_transient( '_wc_activation_redirect' );
 
 // Signs in for the editor tests. This site exists only while the tests run.
-wp_insert_user(
+$gslider_e2e_user = wp_insert_user(
 	array(
 		'user_login' => 'e2e',
 		'user_pass'  => 'e2e-local-only',
 		'user_email' => 'e2e@example.com',
 		'role'       => 'administrator',
 	)
+);
+// The welcome guide of the editor would cover the settings.
+update_user_meta(
+	$gslider_e2e_user,
+	$GLOBALS['wpdb']->get_blog_prefix() . 'persisted_preferences',
+	array( 'core/edit-post' => array( 'welcomeGuide' => false ) )
 );
 
 // Only the posts below, so every carousel shows seven known items.
