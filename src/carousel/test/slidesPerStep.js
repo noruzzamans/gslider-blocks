@@ -75,39 +75,35 @@ describe( 'Shared carousel: slides per step', () => {
 		expect( fitted[ 1025 ] ).toMatchObject( { loop: true, rewind: false } );
 	} );
 
-	it( 'goes around on a swipe only from the first and the last page', async () => {
+	it( 'goes around on a swipe only from the first and the last page', () => {
 		const handlers = {};
 		const swiper = {
-			params: { rewind: true },
 			on: ( name, handler ) => ( handlers[ name ] = handler ),
-		};
-		const swipe = async ( isBeginning, isEnd, swipeDirection ) => {
-			Object.assign( swiper, { isBeginning, isEnd } );
-			handlers.touchStart();
-			// The finger has dragged the carousel to its end or its start.
-			Object.assign( swiper, {
-				isBeginning: swipeDirection === 'prev',
-				isEnd: swipeDirection === 'next',
-				swipeDirection,
-			} );
-			handlers.touchEnd();
-			const atRelease = swiper.params.rewind;
-			await Promise.resolve();
-			expect( swiper.params.rewind ).toBe( true );
-			return atRelease;
 		};
 		keepSwipeInOrder( swiper );
 
-		expect( await swipe( false, false, 'next' ) ).toBe( false );
-		expect( await swipe( true, false, 'next' ) ).toBe( false );
-		expect( await swipe( false, true, 'next' ) ).toBe( true );
-		expect( await swipe( false, false, 'prev' ) ).toBe( false );
-		expect( await swipe( true, false, 'prev' ) ).toBe( true );
+		// Whether Swiper goes around after a drag to the end or the start.
+		const goesAround = ( isBeginning, isEnd, direction, rewind = true ) => {
+			Object.assign( swiper, { isBeginning, isEnd, params: { rewind } } );
+			handlers.touchStart();
+			Object.assign( swiper, {
+				isBeginning: direction === 'prev',
+				isEnd: direction === 'next',
+			} );
+			handlers.touchEnd();
+			// Switched off, it would leave the arrow of the last page disabled.
+			expect( swiper.params.rewind ).toBe( rewind );
+			return direction === 'next' ? swiper.isEnd : swiper.isBeginning;
+		};
 
-		// Loop goes around by itself.
-		swiper.params.rewind = false;
-		handlers.touchEnd();
-		await Promise.resolve();
-		expect( swiper.params.rewind ).toBe( false );
+		expect( goesAround( false, false, 'next' ) ).toBe( false );
+		expect( goesAround( true, false, 'next' ) ).toBe( false );
+		expect( goesAround( false, true, 'next' ) ).toBe( true );
+		expect( goesAround( false, false, 'prev' ) ).toBe( false );
+		expect( goesAround( false, true, 'prev' ) ).toBe( false );
+		expect( goesAround( true, false, 'prev' ) ).toBe( true );
+
+		// Without rewind, Swiper's own answer stays.
+		expect( goesAround( false, false, 'next', false ) ).toBe( true );
 	} );
 } );

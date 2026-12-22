@@ -160,23 +160,23 @@ export const fitLoop = ( breakpoints, settings, slideCount ) => {
  * the end when the finger lifts, so with rewind a long swipe towards the last
  * page reaches the end and jumps to the first page past it.
  *
+ * Rewind itself stays on: without it Swiper disables the arrow of the last
+ * page, and does not enable it again once rewind is back.
+ *
  * @param {Object} swiper The Swiper instance.
  */
 export const keepSwipeInOrder = ( swiper ) => {
-	let edges = {};
+	let started = {};
 	swiper.on( 'touchStart', () => {
-		edges = { next: swiper.isEnd, prev: swiper.isBeginning };
+		started = { atEnd: swiper.isEnd, atBeginning: swiper.isBeginning };
 	} );
-	// Swiper emits this before it picks the slide to go to.
+	// Swiper emits this before it picks the slide to go to, and works both out
+	// again on the way there.
 	swiper.on( 'touchEnd', () => {
-		const { params } = swiper;
-		if ( ! params.rewind || edges[ swiper.swipeDirection ] ) {
-			return;
+		if ( swiper.params.rewind ) {
+			swiper.isEnd = swiper.isEnd && started.atEnd;
+			swiper.isBeginning = swiper.isBeginning && started.atBeginning;
 		}
-		params.rewind = false;
-		Promise.resolve().then( () => {
-			params.rewind = true;
-		} );
 	} );
 };
 
