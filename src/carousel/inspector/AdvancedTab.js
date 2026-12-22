@@ -226,6 +226,8 @@ const AdvancedTab = ( {
 							globalNormalBackgroundImageUrl: value,
 						} )
 					}
+					setNormalBackgroundImageAlt={ () => {} }
+					setNormalBackgroundImageID={ () => {} }
 					normalBackgroundImagePosition={
 						attributes.globalNormalBackgroundImagePosition
 					}
@@ -266,6 +268,8 @@ const AdvancedTab = ( {
 							globalHoverBackgroundImageUrl: value,
 						} )
 					}
+					setHoverBackgroundImageAlt={ () => {} }
+					setHoverBackgroundImageID={ () => {} }
 					hoverBackgroundImagePosition={
 						attributes.globalHoverBackgroundImagePosition
 					}

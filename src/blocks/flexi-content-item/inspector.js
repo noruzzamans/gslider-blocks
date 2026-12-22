@@ -118,6 +118,8 @@ const Inspector = ( { attributes, setAttributes } ) => {
 							sliderItemNormalBackgroundImageUrl: value,
 						} )
 					}
+					setNormalBackgroundImageAlt={ () => {} }
+					setNormalBackgroundImageID={ () => {} }
 					normalBackgroundImagePosition={
 						sliderItemNormalBackgroundImagePosition
 					}
@@ -188,6 +190,8 @@ const Inspector = ( { attributes, setAttributes } ) => {
 							sliderItemHoverBackgroundImageUrl: value,
 						} )
 					}
+					setHoverBackgroundImageAlt={ () => {} }
+					setHoverBackgroundImageID={ () => {} }
 					hoverBackgroundImagePosition={
 						sliderItemHoverBackgroundImagePosition
 					}
