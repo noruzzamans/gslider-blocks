@@ -29,13 +29,15 @@ const openEditor = async ( page, path ) => {
 		/\/woocommerce\/assets\/client\/blocks\/.*\.css/,
 		( route ) => route.fulfill( { contentType: 'text/css', body: '' } )
 	);
-	await page.goto(
-		`/wp-login.php?redirect_to=${ encodeURIComponent( path ) }`
-	);
-	// The user that tests/e2e/site/seed.php adds.
-	await page.locator( '#user_login' ).fill( 'e2e' );
-	await page.locator( '#user_pass' ).fill( 'e2e-local-only' );
-	await page.locator( '#wp-submit' ).click();
+	// The user that tests/e2e/site/seed.php adds. Not through the form: it moves
+	// the focus to its first field after a moment, and a password typed just
+	// then ends up there.
+	const login = await page.request.post( '/wp-login.php', {
+		form: { log: 'e2e', pwd: 'e2e-local-only' },
+		maxRedirects: 0,
+	} );
+	expect( login.status(), 'signed in' ).toBe( 302 );
+	await page.goto( path );
 	await editorReady( page );
 };
 
