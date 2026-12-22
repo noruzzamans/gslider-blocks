@@ -25,7 +25,7 @@ const channel = process.env.E2E_CHANNEL;
 
 module.exports = defineConfig( {
 	testDir: './specs',
-	globalSetup: './site/wait.js',
+	globalSetup: './site/setup.js',
 	outputDir: './artifacts/results',
 	fullyParallel: true,
 	forbidOnly: isCI,

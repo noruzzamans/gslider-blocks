@@ -2,9 +2,9 @@
  * The blocks in the block editor.
  */
 const { test, expect } = require( '../slider' );
+const { SESSION } = require( '../site/setup' );
 
-// One after another: several editors at once slow the test site down too much.
-test.describe.configure( { mode: 'default' } );
+test.use( { storageState: SESSION } );
 
 /** Name of every block a user can insert. */
 const BLOCKS = [
@@ -25,13 +25,7 @@ const openEditor = async ( page, path ) => {
 		/\/woocommerce\/assets\/client\/blocks\/.*\.css/,
 		( route ) => route.fulfill( { contentType: 'text/css', body: '' } )
 	);
-	await page.goto(
-		`/wp-login.php?redirect_to=${ encodeURIComponent( path ) }`
-	);
-	// The user that tests/e2e/site/seed.php adds.
-	await page.locator( '#user_login' ).fill( 'e2e' );
-	await page.locator( '#user_pass' ).fill( 'e2e-local-only' );
-	await page.locator( '#wp-submit' ).click();
+	await page.goto( path );
 	await editorReady( page );
 };
 

@@ -38,17 +38,26 @@ concurrency:
 
 env:
   E2E_BROWSERS: ${{ inputs.browsers || 'chromium' }}
+  # Pull requests use the Chrome that GitHub's machines come with
+  E2E_CHANNEL: ${{ github.event_name == 'pull_request' && 'chrome' || '' }}
 
 jobs:
   sliders:
-    name: Sliders in a Browser (${{ matrix.part }}/3)
+    name: Browser Tests (${{ matrix.part }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # Three machines share the tests, to finish in a third of the time
+    # Three machines share the tests, each with about the same amount of work.
+    # The first takes every file but sliders.spec.js, so a new file runs too.
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3]
+        include:
+          - part: editor-and-patterns
+            tests: "'^(?!.*sliders[.]spec)'"
+          - part: sliders-1
+            tests: sliders.spec --shard=1/2
+          - part: sliders-2
+            tests: sliders.spec --shard=2/2
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
@@ -74,10 +83,11 @@ jobs:
         run: npm run mcp:build
 
       - name: Install Browsers
+        if: github.event_name != 'pull_request'
         run: npx playwright install --with-deps ${E2E_BROWSERS//,/ }
 
       - name: Run Browser Tests
-        run: npm run test:e2e -- --shard=${{ matrix.part }}/3
+        run: npm run test:e2e -- ${{ matrix.tests }}
 
       - name: Upload Screenshots and Traces of Failed Tests
         if: failure()
