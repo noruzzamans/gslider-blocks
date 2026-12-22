@@ -81,13 +81,24 @@ const load = ( block ) => {
 
 const count = ( css, text ) => css.split( text ).length - 1;
 
-describe.each( Object.entries( BLOCKS ) )(
-	'%s background on small screens',
-	( block, prefix ) => {
+/** These two write a hover background for desktop only. */
+const DESKTOP_HOVER = [ 'news-ticker', 'product-carousel' ];
+
+const cases = Object.entries( BLOCKS ).flatMap( ( [ block, prefix ] ) =>
+	[ 'Normal', 'Hover' ]
+		.filter(
+			( state ) => state === 'Normal' || ! DESKTOP_HOVER.includes( block )
+		)
+		.map( ( state ) => [ block, state, prefix ] )
+);
+
+describe.each( cases )(
+	'%s %s background on small screens',
+	( block, state, prefix ) => {
 		const css = load( block );
-		const color = { [ `${ prefix }NormalClassicColor` ]: '#abcdef' };
+		const color = { [ `${ prefix }${ state }ClassicColor` ]: '#abcdef' };
 		const images = ( value ) => ( {
-			[ `${ prefix }NormalBackgroundImageUrl` ]: {
+			[ `${ prefix }${ state }BackgroundImageUrl` ]: {
 				Desktop: '',
 				Tablet: '',
 				Mobile: '',
@@ -106,6 +117,17 @@ describe.each( Object.entries( BLOCKS ) )(
 			expect( count( result, 'background-color: #abcdef;' ) ).toBe(
 				colorOnly
 			);
+			for ( const url of Object.values( image ) ) {
+				expect(
+					count( result, `background-image: url(${ url });` )
+				).toBe( 1 );
+			}
+
+			// The image comes with the last color that resets the background.
+			const last = result.lastIndexOf( 'background: #abcdef;' );
+			expect(
+				result.slice( last ).includes( 'background-image: url(' )
+			).toBe( Object.keys( image ).length > 0 );
 		} );
 	}
 );
