@@ -195,6 +195,12 @@ $pagination: ".swiper-pagination-product-carousel";
 		.star-rating::before {
 			color: color-mix(in srgb, currentcolor 25%, transparent);
 		}
+
+		/* WooCommerce draws the stars on every span in the rating. The review
+		   count is one too, and its stars darken the first star. */
+		.star-rating .rating::before {
+			content: none;
+		}
 	}
 
 	.gslider-product-carousel-stock {
