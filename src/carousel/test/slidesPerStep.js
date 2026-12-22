@@ -2,7 +2,13 @@
  * Internal dependencies
  */
 import { stepsOf, slidesPerGroup } from '../slidesPerStep';
-import { canLoop, fitGroup, fitBreakpoints, fitLoop } from '../fitColumns';
+import {
+	canLoop,
+	fitGroup,
+	fitBreakpoints,
+	fitLoop,
+	keepSwipeInOrder,
+} from '../fitColumns';
 
 /* The same cases as SwiperSettingsBuilderTest::test_slides_per_step(). */
 describe( 'Shared carousel: slides per step', () => {
@@ -67,5 +73,41 @@ describe( 'Shared carousel: slides per step', () => {
 		expect( fitted[ 0 ] ).toMatchObject( { loop: true, rewind: false } );
 		expect( fitted[ 768 ] ).toMatchObject( { loop: false, rewind: true } );
 		expect( fitted[ 1025 ] ).toMatchObject( { loop: true, rewind: false } );
+	} );
+
+	it( 'goes around on a swipe only from the first and the last page', async () => {
+		const handlers = {};
+		const swiper = {
+			params: { rewind: true },
+			on: ( name, handler ) => ( handlers[ name ] = handler ),
+		};
+		const swipe = async ( isBeginning, isEnd, swipeDirection ) => {
+			Object.assign( swiper, { isBeginning, isEnd } );
+			handlers.touchStart();
+			// The finger has dragged the carousel to its end or its start.
+			Object.assign( swiper, {
+				isBeginning: swipeDirection === 'prev',
+				isEnd: swipeDirection === 'next',
+				swipeDirection,
+			} );
+			handlers.touchEnd();
+			const atRelease = swiper.params.rewind;
+			await Promise.resolve();
+			expect( swiper.params.rewind ).toBe( true );
+			return atRelease;
+		};
+		keepSwipeInOrder( swiper );
+
+		expect( await swipe( false, false, 'next' ) ).toBe( false );
+		expect( await swipe( true, false, 'next' ) ).toBe( false );
+		expect( await swipe( false, true, 'next' ) ).toBe( true );
+		expect( await swipe( false, false, 'prev' ) ).toBe( false );
+		expect( await swipe( true, false, 'prev' ) ).toBe( true );
+
+		// Loop goes around by itself.
+		swiper.params.rewind = false;
+		handlers.touchEnd();
+		await Promise.resolve();
+		expect( swiper.params.rewind ).toBe( false );
 	} );
 } );

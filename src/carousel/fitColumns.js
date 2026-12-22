@@ -156,6 +156,31 @@ export const fitLoop = ( breakpoints, settings, slideCount ) => {
 };
 
 /**
+ * Let a swipe go around only from the page it started on. Swiper checks for
+ * the end when the finger lifts, so with rewind a long swipe towards the last
+ * page reaches the end and jumps to the first page past it.
+ *
+ * @param {Object} swiper The Swiper instance.
+ */
+export const keepSwipeInOrder = ( swiper ) => {
+	let edges = {};
+	swiper.on( 'touchStart', () => {
+		edges = { next: swiper.isEnd, prev: swiper.isBeginning };
+	} );
+	// Swiper emits this before it picks the slide to go to.
+	swiper.on( 'touchEnd', () => {
+		const { params } = swiper;
+		if ( ! params.rewind || edges[ swiper.swipeDirection ] ) {
+			return;
+		}
+		params.rewind = false;
+		Promise.resolve().then( () => {
+			params.rewind = true;
+		} );
+	} );
+};
+
+/**
  * Breakpoint settings Swiper applies at a viewport width.
  *
  * @param {Object} breakpoints Swiper breakpoints keyed by min-width.
@@ -348,6 +373,8 @@ const createFittedSwiper = (
 		breakpoints: fit(),
 	} );
 
+	keepSwipeInOrder( swiper );
+
 	if ( isVertical ) {
 		// Web fonts can change the card heights after the first measure.
 		view.document.fonts?.ready.then( () => {
@@ -401,6 +428,15 @@ const createFittedSwiper = (
 		} );
 		if ( changed ) {
 			swiper.currentBreakpoint = undefined;
+		}
+		// Swiper turns loop off before it puts the slides back in order, and
+		// then leaves them as they are. Do it while loop is still on.
+		if (
+			swiper.params.loop &&
+			element.offsetWidth &&
+			activeBreakpoint( fitted, view.innerWidth ).loop === false
+		) {
+			swiper.loopDestroy();
 		}
 	} );
 
