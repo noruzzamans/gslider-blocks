@@ -27,10 +27,12 @@
 		"test": "npm run test:php",
 		"test:php": "composer test",
 		"test:js": "wp-scripts test-unit-js",
+		"test:e2e": "playwright test --config tests/e2e/playwright.config.js",
 		"storybook": "storybook dev -c storybook -p 6006 --disable-telemetry",
 		"storybook:build": "storybook build -c storybook -o storybook-static --disable-telemetry"
 	},
 	"devDependencies": {
+		"@playwright/test": "^1.64.1",
 		"@storybook/addon-a11y": "^8.6.19",
 		"@storybook/addon-essentials": "^8.6.19",
 		"@storybook/addon-interactions": "^8.6.19",

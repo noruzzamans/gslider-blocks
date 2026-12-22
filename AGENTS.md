@@ -39,7 +39,7 @@ gslider-blocks/
 ├── admin/                     # Admin SCSS stylesheets
 ├── assets/                    # Compiled assets, vector SVGs, vendor libraries (Swiper, fsLightbox)
 ├── build/                     # Compiled Gutenberg blocks output directory
-├── tests/                     # Zero-dependency PHP CLI test harness (PHP 7.4-8.5 matrix)
+├── tests/                     # Zero-dependency PHP CLI test harness (PHP 7.4-8.5 matrix) and browser tests (`e2e/`)
 └── scripts/                   # Developer automation and build codegen utilities
 ```
 
@@ -76,6 +76,7 @@ When developing or modifying code in this repository, reference the dedicated wo
 - `npm run zip` : Generate distributable plugin zip archive
 - `npm run mcp:build` : Build local MCP TypeScript server and schemas
 - `npm run mcp:test` : Run MCP schema drift test
+- `npm run test:e2e` : Use every slider in a real browser on a throwaway WordPress (see `tests/e2e/README.md`)
 - `npm run defaults:generate` : Regenerate REST PHP defaults from block schemas
 - `npm run makepot` : Regenerate `languages/gslider-blocks.pot` (requires WP-CLI 2.5+)
 
@@ -124,6 +125,7 @@ When developing or modifying code in this repository, reference the dedicated wo
     - `tests/`: Zero-dependency PHP CLI test harness.
       - Fast standalone unit tests executable via `for f in tests/*.php; do php "$f"; done`.
       - Tested on GitHub Actions across a PHP 7.4 through 8.5 matrix on every PR.
+    - `tests/e2e/`: Browser tests of every slider and of the block editor, run on each PR that can affect a slider. A new block or slider mode gets a page there.
     - `scripts/`: Internal developer automation utilities.
       - `scripts/generate-block-defaults.js`: Reads block schemas and compiles PHP attribute defaults for headless REST parsing.
       - `scripts/audit/`: Block audit tooling. `preview.js` builds read-only preview pages of a dynamic block from a source tree; `browser/audit.js` measures a page in the browser. See the `gslider-block-audit` skill.
