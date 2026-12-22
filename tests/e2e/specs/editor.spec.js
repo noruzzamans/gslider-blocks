@@ -103,6 +103,38 @@ for ( const block of BLOCKS ) {
 	} );
 }
 
+test( 'saved sliders and patterns are still valid', async ( { page } ) => {
+	await openEditor( page, '/wp-admin/post-new.php?post_type=page' );
+
+	const { checked, invalid } = await page.evaluate( async () => {
+		const pages = await window.wp.apiFetch( {
+			path: '/wp/v2/pages?per_page=100&context=edit&_fields=slug,content',
+		} );
+		const flatten = ( blocks ) =>
+			blocks.flatMap( ( block ) => [
+				block,
+				...flatten( block.innerBlocks ),
+			] );
+		const result = { checked: 0, invalid: [] };
+		for ( const { slug, content } of pages ) {
+			for ( const block of flatten(
+				window.wp.blocks.parse( content.raw )
+			) ) {
+				if ( block.name?.startsWith( 'gslider-blocks/' ) ) {
+					result.checked++;
+				}
+				if ( ! block.isValid ) {
+					result.invalid.push( `${ slug }: ${ block.name }` );
+				}
+			}
+		}
+		return result;
+	} );
+
+	expect( invalid ).toEqual( [] );
+	expect( checked ).toBeGreaterThan( 30 );
+} );
+
 test( 'an icon can be removed, and undo works for icons and shadows', async ( {
 	page,
 } ) => {
@@ -222,36 +254,4 @@ test( 'undo takes back a style change in every block', async ( { page } ) => {
 		await expect.poll( style ).not.toContain( '#abcdef' );
 	}
 	expect( kept, 'blocks that keep the change' ).toEqual( [] );
-} );
-
-test( 'saved sliders and patterns are still valid', async ( { page } ) => {
-	await openEditor( page, '/wp-admin/post-new.php?post_type=page' );
-
-	const { checked, invalid } = await page.evaluate( async () => {
-		const pages = await window.wp.apiFetch( {
-			path: '/wp/v2/pages?per_page=100&context=edit&_fields=slug,content',
-		} );
-		const flatten = ( blocks ) =>
-			blocks.flatMap( ( block ) => [
-				block,
-				...flatten( block.innerBlocks ),
-			] );
-		const result = { checked: 0, invalid: [] };
-		for ( const { slug, content } of pages ) {
-			for ( const block of flatten(
-				window.wp.blocks.parse( content.raw )
-			) ) {
-				if ( block.name?.startsWith( 'gslider-blocks/' ) ) {
-					result.checked++;
-				}
-				if ( ! block.isValid ) {
-					result.invalid.push( `${ slug }: ${ block.name }` );
-				}
-			}
-		}
-		return result;
-	} );
-
-	expect( invalid ).toEqual( [] );
-	expect( checked ).toBeGreaterThan( 30 );
 } );
