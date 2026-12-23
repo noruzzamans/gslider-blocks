@@ -195,6 +195,7 @@ export const minimalStyles = {
 	saleCountdownLineHeight: allDevices( '' ),
 	saleCountdownColor: '',
 	saleCountdownBoxColor: '',
+	saleCountdownBoxTextColor: '',
 
 	/* Stock label and bar (shown when the shop turns them on). */
 	productStockFontSize: allDevices( '' ),

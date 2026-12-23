@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T17:26:16+00:00\n"
+"POT-Creation-Date: 2026-12-23T17:36:05+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -4495,7 +4495,7 @@ msgid "One story at a time across the full width, with the headline over the pho
 msgstr ""
 
 #: src/blocks/post-carousel/presets/presetClassicCard.js:211
-#: src/blocks/product-carousel/presets/presetClassicCard.js:267
+#: src/blocks/product-carousel/presets/presetClassicCard.js:268
 msgid "Classic Card"
 msgstr ""
 
@@ -4978,8 +4978,12 @@ msgstr ""
 msgid "Shows on products whose sale has an end date. It counts down in the browser and hides when the sale is over."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/CountdownPanels.js:116
+#: src/blocks/product-carousel/inspector/CountdownPanels.js:117
 msgid "Box Color"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/CountdownPanels.js:125
+msgid "Box Text Color"
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/DescriptionPanels.js:14
@@ -6337,52 +6341,60 @@ msgstr ""
 msgid "Hidden on a device means the page leaves it out there, for screen readers too. Desktop is wider than 1024px, tablet 768–1024px and mobile up to 767px."
 msgstr ""
 
-#: src/blocks/product-carousel/presets/colorSchemes.js:280
+#: src/blocks/product-carousel/presets/colorSchemes.js:282
 msgid "Light"
 msgstr ""
 
-#: src/blocks/product-carousel/presets/colorSchemes.js:281
+#: src/blocks/product-carousel/presets/colorSchemes.js:283
 msgid "White cards with dark text and a dark button."
 msgstr ""
 
-#: src/blocks/product-carousel/presets/colorSchemes.js:284
+#: src/blocks/product-carousel/presets/colorSchemes.js:286
 msgid "Dark"
 msgstr ""
 
-#: src/blocks/product-carousel/presets/colorSchemes.js:285
+#: src/blocks/product-carousel/presets/colorSchemes.js:287
 msgid "Dark navy cards with light text and a light button."
 msgstr ""
 
-#: src/blocks/product-carousel/presets/colorSchemes.js:291
+#: src/blocks/product-carousel/presets/colorSchemes.js:293
 msgid "Warm"
 msgstr ""
 
-#: src/blocks/product-carousel/presets/colorSchemes.js:292
+#: src/blocks/product-carousel/presets/colorSchemes.js:294
 msgid "Cream cards with brown text and a rust button."
 msgstr ""
 
-#: src/blocks/product-carousel/presets/colorSchemes.js:298
+#: src/blocks/product-carousel/presets/colorSchemes.js:300
 msgid "Cool"
 msgstr ""
 
-#: src/blocks/product-carousel/presets/colorSchemes.js:299
+#: src/blocks/product-carousel/presets/colorSchemes.js:301
 msgid "Pale blue cards with navy text and a blue button."
 msgstr ""
 
-#: src/blocks/product-carousel/presets/colorSchemes.js:305
+#: src/blocks/product-carousel/presets/colorSchemes.js:307
 msgid "High Contrast"
 msgstr ""
 
-#: src/blocks/product-carousel/presets/colorSchemes.js:306
+#: src/blocks/product-carousel/presets/colorSchemes.js:308
 msgid "Black on white with black borders, for the strongest contrast."
 msgstr ""
 
-#: src/blocks/product-carousel/presets/colorSchemes.js:312
+#: src/blocks/product-carousel/presets/colorSchemes.js:314
 msgid "Theme Palette"
 msgstr ""
 
-#: src/blocks/product-carousel/presets/colorSchemes.js:313
+#: src/blocks/product-carousel/presets/colorSchemes.js:315
 msgid "The theme's base and contrast colours, so the cards follow the theme and its style variations."
+msgstr ""
+
+#: src/blocks/product-carousel/presets/presetBigSale.js:160
+msgid "Big Sale"
+msgstr ""
+
+#: src/blocks/product-carousel/presets/presetBigSale.js:161
+msgid "For campaigns: the discount is the largest thing on the card, with a large price, a countdown to the end of the sale, the stock left and a button that is always there. Choose \"On sale\" products to show only deals."
 msgstr ""
 
 #: src/blocks/product-carousel/presets/presetCartBar.js:91
@@ -6401,7 +6413,7 @@ msgstr ""
 msgid "Classic cards in a centred coverflow: the product in the middle faces you at full size and the ones beside it turn away and step back."
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetClassicCard.js:268
+#: src/blocks/product-carousel/presets/presetClassicCard.js:269
 msgid "A white card with a soft border: the image with the sale badge on it, then the name, the price, the stars and the add to cart button."
 msgstr ""
 
@@ -6433,11 +6445,11 @@ msgstr ""
 msgid "Compact cards with the image, the name and the price in a continuous moving row, with a pause button."
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetMinimal.js:247
+#: src/blocks/product-carousel/presets/presetMinimal.js:248
 msgid "Minimal"
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetMinimal.js:248
+#: src/blocks/product-carousel/presets/presetMinimal.js:249
 msgid "Only the image, the name and the price, on the page itself: no card, badge, stars or button. The name links to the product."
 msgstr ""
 

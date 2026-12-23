@@ -209,6 +209,7 @@ export const classicCardStyles = {
 	saleCountdownLineHeight: allDevices( '' ),
 	saleCountdownColor: '#b32d2e',
 	saleCountdownBoxColor: '#fdf2f2',
+	saleCountdownBoxTextColor: '',
 
 	/* Stock label and bar (shown when the shop turns them on). */
 	productStockFontSize: allDevices( '' ),

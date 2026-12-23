@@ -599,6 +599,8 @@ const elementAttributes = {
 	},
 	saleCountdownColor: { type: 'string', default: '' },
 	saleCountdownBoxColor: { type: 'string', default: '' },
+	/* Empty keeps the countdown's colour in the boxes. */
+	saleCountdownBoxTextColor: { type: 'string', default: '' },
 
 	/** "Buy now": adds and opens the checkout; empty keeps "Buy now" */
 	buyNowText: { type: 'string', default: '' },

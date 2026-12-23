@@ -1281,11 +1281,12 @@ $pagination: ".swiper-pagination-product-carousel";
 }
 
 /*
- * Presets without a card: the names and categories are plain text until they
- * are pointed at, whatever the theme does with links.
+ * The names and categories are plain text until they are pointed at, whatever
+ * the theme does with links.
  */
 #{$wrapper}.is-preset-studio,
-#{$wrapper}.is-preset-runway {
+#{$wrapper}.is-preset-runway,
+#{$wrapper}.is-preset-big-sale {
 
 	.gslider-product-carousel-name-link,
 	.gslider-product-carousel-terms a {
@@ -1367,6 +1368,83 @@ $pagination: ".swiper-pagination-product-carousel";
 
 [dir="rtl"] #{$wrapper}.is-preset-runway .gslider-product-carousel-actions > .button::before {
 	transform: scaleX(-1);
+}
+
+/*
+ * Big Sale preset: the photo, the discount and the button reach the edges of
+ * the card; everything between them keeps a margin.
+ */
+#{$wrapper}.is-preset-big-sale {
+
+	.gslider-product-carousel-body > :not(.gslider-product-carousel-actions) {
+		margin-inline: 16px;
+	}
+
+	/* Flush with the corner of the photo that the position setting picks. */
+	.gslider-product-carousel-image > .onsale {
+		--gslider-pc-image-inset: 0;
+
+		min-width: 0;
+		min-height: 0;
+		max-width: 100%;
+		padding: 0.25em 0.4em;
+		letter-spacing: -0.03em;
+		line-height: 1;
+	}
+
+	.gslider-product-carousel-price {
+		line-height: 1.2;
+
+		del {
+			font-size: 0.6em;
+		}
+	}
+
+	/* Four equal boxes in a row, or two rows of two in a narrow card. */
+	.gslider-product-carousel-countdown {
+		container-type: inline-size;
+		margin-block: 10px 4px;
+	}
+
+	.gslider-product-carousel-countdown.is-boxed .gslider-product-carousel-countdown-timer:not([hidden]) {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+
+	.gslider-product-carousel-countdown-part {
+		min-width: 0;
+		padding-inline: 2px;
+
+		/* A long translated word is cut, not printed over the next box. */
+		small {
+			max-width: 100%;
+			overflow: hidden;
+			font-size: 12px;
+			text-overflow: ellipsis;
+		}
+	}
+
+	@container (max-width: 219px) {
+
+		.gslider-product-carousel-countdown.is-boxed .gslider-product-carousel-countdown-timer:not([hidden]) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	.gslider-product-carousel-stock-bar {
+		border-radius: 999px;
+	}
+
+	.gslider-product-carousel-actions {
+		padding-top: 16px;
+	}
+
+	/* The ring stays inside the button, on the edge of the card. */
+	.gslider-product-carousel-actions > .button:focus-visible {
+		outline-color: currentcolor;
+		outline-offset: -5px;
+		box-shadow: none;
+	}
 }
 
 /*

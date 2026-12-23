@@ -71,6 +71,8 @@ const scheme = ( c ) => ( {
 	stockBarTrackColor: c.track,
 	saleCountdownColor: c.countdown,
 	saleCountdownBoxColor: c.countdownBox,
+	/* Empty: the text in the boxes keeps the countdown's colour. */
+	saleCountdownBoxTextColor: '',
 } );
 
 /** The theme's palette, with fallbacks for themes without one. */

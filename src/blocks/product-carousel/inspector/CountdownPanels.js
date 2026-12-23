@@ -112,14 +112,24 @@ const CountdownStylePanel = ( {
 			defaultColor=""
 		/>
 		{ attributes.saleCountdownStyle === 'boxed' && (
-			<ColorControl
-				label={ __( 'Box Color', 'gslider-blocks' ) }
-				color={ attributes.saleCountdownBoxColor }
-				onChangeColor={ ( value ) =>
-					setAttributes( { saleCountdownBoxColor: value } )
-				}
-				defaultColor=""
-			/>
+			<>
+				<ColorControl
+					label={ __( 'Box Color', 'gslider-blocks' ) }
+					color={ attributes.saleCountdownBoxColor }
+					onChangeColor={ ( value ) =>
+						setAttributes( { saleCountdownBoxColor: value } )
+					}
+					defaultColor=""
+				/>
+				<ColorControl
+					label={ __( 'Box Text Color', 'gslider-blocks' ) }
+					color={ attributes.saleCountdownBoxTextColor }
+					onChangeColor={ ( value ) =>
+						setAttributes( { saleCountdownBoxTextColor: value } )
+					}
+					defaultColor=""
+				/>
+			</>
 		) }
 	</PanelBody>
 );

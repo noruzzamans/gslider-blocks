@@ -288,7 +288,10 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 		),
 		rule(
 			`${ wrapper } .gslider-product-carousel-countdown.is-boxed .gslider-product-carousel-countdown-part`,
-			declare( 'background-color', attributes.saleCountdownBoxColor )
+			[
+				declare( 'color', attributes.saleCountdownBoxTextColor ),
+				declare( 'background-color', attributes.saleCountdownBoxColor ),
+			].join( ' ' )
 		),
 		rule( nameLink, declare( 'color', attributes.productNameColor ) ),
 		rule(

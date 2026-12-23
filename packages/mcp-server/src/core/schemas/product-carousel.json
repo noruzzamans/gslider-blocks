@@ -9,6 +9,7 @@
   "presets": [
     "studio",
     "runway",
+    "big-sale",
     "classic-card",
     "minimal",
     "responsive-grid",
@@ -30,7 +31,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 729,
+  "totalAttributes": 730,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -3132,6 +3133,10 @@
       "default": ""
     },
     "saleCountdownBoxColor": {
+      "type": "string",
+      "default": ""
+    },
+    "saleCountdownBoxTextColor": {
       "type": "string",
       "default": ""
     },
