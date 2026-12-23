@@ -70,7 +70,7 @@ describe( 'Product Carousel content position', () => {
 		} );
 		expect( build( 'Mobile' ) ).toContain( 'justify-content: normal;' );
 		expect( build( 'Mobile' ) ).toContain(
-			`${ actions } { margin-top: auto; }`
+			`${ actions }:last-child { margin-top: auto; }`
 		);
 		expect( build( 'Mobile' ) ).toContain(
 			`${ WRAPPER } .swiper-slide { container: none; }`

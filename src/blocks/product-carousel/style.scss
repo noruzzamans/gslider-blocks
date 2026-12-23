@@ -135,7 +135,7 @@ $pagination: ".swiper-pagination-product-carousel";
 			justify-content: normal !important;
 		}
 
-		.gslider-product-carousel-actions {
+		.gslider-product-carousel-actions:last-child {
 			margin-top: auto !important;
 		}
 	}

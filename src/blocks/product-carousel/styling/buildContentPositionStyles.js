@@ -201,8 +201,11 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 			),
 			/* Beside the image the content is one group in the middle of its
 			   height: a button at the bottom of the card would leave a hole
-			   between the price and itself. */
-			rule( actions, `margin-top: ${ isSide ? '0' : 'auto' };` ),
+			   between the price and itself. Elsewhere only a button that comes
+			   last goes to the bottom, as in the stylesheet. */
+			isSide
+				? rule( actions, 'margin-top: 0;' )
+				: rule( `${ actions }:last-child`, 'margin-top: auto;' ),
 		];
 	}
 
