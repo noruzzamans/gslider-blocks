@@ -6,99 +6,301 @@
  * without the editor ever seeing it. Both tools run these checks so the two
  * cannot drift.
  */
+/// <reference lib="dom" />
+/// <reference lib="dom.iterable" />
+import { ensureDom } from './block-runtime.js';
+import type { BlockDetail } from './registry.js';
 
-export const DEVICE_KEYS = [ 'Desktop', 'Tablet', 'Mobile' ] as const;
+type Attributes = Record< string, unknown >;
 
-const SAFE_URL = /^(?:https?:|mailto:|tel:|#|\/|\.\/|\.\.\/)/i;
-const URL_FIELDS = [
-	'buttonUrl',
-	'secondaryButtonUrl',
-	'primaryButtonLink',
-	'secondaryButtonLink',
-	'link',
-	'url',
-	'backgroundImageUrl',
-	'authorImageUrl',
-	'videoExternalUrl',
-];
+const DEVICES = [ 'Desktop', 'Tablet', 'Mobile' ];
+
+/** Attributes and slide fields that hold a URL. */
+const URL_KEY = /(?:^url|Url|^link|ButtonLink)$/;
+/** The URL fields a reader follows; the others load an image or a video. */
+const LINK_KEY = /(?:^link|ButtonLink)$/;
+/** Images written into the CSS as `url(…)`, without quotes. */
+const CSS_URL_KEY = /BackgroundImageUrl$/;
+
+/** What ends a declaration or a rule, or hides the rest of it. */
+const CSS_BREAKOUT = /[;{}<>`\\]|\/\*/;
+
+const COLOR =
+	/^(?:#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})|[a-z]+|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|light-dark|var)\([\w\s.,%#/()+*-]*\))$/i;
+const GRADIENT =
+	/^(?:repeating-)?(?:linear|radial|conic)-gradient\([\w\s.,%#/()+*-]*\)$/i;
+
+/** Elements no text field needs, each able to run code or restyle the page. */
+const UNSAFE_ELEMENTS =
+	'script, style, iframe, object, embed, link, meta, base, form';
 
 /**
- * Returns why a URL value is refused, or null where it is safe.
+ * Returns whether a value has the declared attribute type.
+ * @param type
  * @param value
  */
-export function urlFault( value: string ): string | null {
-	const trimmed = value.trim();
-	if ( trimmed === '' ) {
-		return null;
+export function typeMatches( type: string, value: unknown ): boolean {
+	if ( type === 'array' ) {
+		return Array.isArray( value );
 	}
-	if ( ! SAFE_URL.test( trimmed ) ) {
-		return 'must be an http(s), mailto:, tel:, hash or relative URL';
+	if ( type === 'object' ) {
+		return (
+			value !== null &&
+			typeof value === 'object' &&
+			! Array.isArray( value )
+		);
 	}
-	return null;
+	if ( type === 'boolean' ) {
+		return typeof value === 'boolean';
+	}
+	if ( type === 'string' ) {
+		return typeof value === 'string';
+	}
+	if ( type === 'number' ) {
+		return typeof value === 'number' && Number.isFinite( value );
+	}
+	return true;
 }
 
 /**
- * Returns why a colour value is refused, or null where it is safe.
+ * Returns why a URL is refused, or null where it is safe.
  *
- * Everything a declaration's value may hold is accepted; what no value may
- * hold is the punctuation that ends the declaration or the rule.
+ * A URL without a scheme is relative and safe. The scheme is read as a browser
+ * reads it: character references are decoded, because the block serializer keeps
+ * them, and control characters and spaces are dropped.
  * @param value
+ * @param isLink Whether a reader follows the URL, so `mailto:` and `tel:` fit.
  */
-export function colorFault( value: string ): string | null {
-	if ( /[;{}<>`\\]|\/\*/.test( value ) ) {
-		return 'must not contain a declaration or rule terminator';
+export function urlFault( value: string, isLink = true ): string | null {
+	ensureDom();
+	const decoder = document.createElement( 'textarea' );
+	decoder.innerHTML = value;
+	// eslint-disable-next-line no-control-regex
+	const url = decoder.value.replace( /[\u0000-\u0020\u007f-\u00a0]/g, '' );
+	const scheme = url.match( /^([a-z][a-z0-9+.-]*):/i )?.[ 1 ].toLowerCase();
+	const allowed = isLink
+		? [ 'http', 'https', 'mailto', 'tel' ]
+		: [ 'http', 'https' ];
+	if ( ! scheme || allowed.includes( scheme ) ) {
+		return null;
 	}
-	return null;
+	return isLink
+		? 'must be an http(s), mailto:, tel:, hash or relative URL'
+		: 'must be an http(s) or relative URL';
+}
+
+/**
+ * Returns why a colour is refused, or null where it is one.
+ * @param value
+ * @param isGradient Whether the field also takes a gradient.
+ */
+export function colorFault( value: string, isGradient = false ): string | null {
+	const color = value.trim();
+	const isBalanced = color.split( '(' ).length === color.split( ')' ).length;
+	if (
+		color === '' ||
+		( isBalanced &&
+			! CSS_BREAKOUT.test( color ) &&
+			! /url\(/i.test( color ) &&
+			( COLOR.test( color ) ||
+				( isGradient && GRADIENT.test( color ) ) ) )
+	) {
+		return null;
+	}
+	return isGradient
+		? 'must be a CSS gradient or colour'
+		: 'must be a CSS colour';
+}
+
+/**
+ * Returns the faults of the HTML in a text field or in saved markup: a link or
+ * source with an unsafe URL, an event handler, or an element that can run code
+ * or restyle the page.
+ * @param html
+ */
+export function htmlFaults( html: string ): string[] {
+	if ( ! html.includes( '<' ) ) {
+		return [];
+	}
+	ensureDom();
+	const template = document.createElement( 'template' );
+	template.innerHTML = html;
+	const faults: string[] = [];
+	for ( const element of template.content.querySelectorAll( '*' ) ) {
+		const tag = element.tagName.toLowerCase();
+		if ( element.matches( UNSAFE_ELEMENTS ) ) {
+			faults.push( `must not contain <${ tag }>` );
+		}
+		for ( const { name, value } of element.attributes ) {
+			if ( /^on/i.test( name ) ) {
+				faults.push( `must not contain ${ name } on <${ tag }>` );
+			}
+			if ( /^(?:href|xlink:href|src|poster|formaction)$/i.test( name ) ) {
+				const fault = urlFault( value, tag === 'a' );
+				if ( fault ) {
+					faults.push( `${ name } of <${ tag }> ${ fault }` );
+				}
+			}
+		}
+	}
+	return faults;
 }
 
 /**
  * Returns the faults of one per-device object, each naming its key.
  * @param key
  * @param value
- * @param scalarType
+ * @param fallback The attribute's default, which sets the type of each value.
  * @param allowed
  */
-export function deviceObjectFaults(
+function deviceFaults(
 	key: string,
-	value: Record< string, unknown >,
-	scalarType: string | undefined,
+	value: Attributes,
+	fallback: Attributes,
 	allowed: string[] | undefined
+): string[] {
+	const type = typeof fallback.Desktop;
+	const faults: string[] = [];
+	for ( const [ device, entry ] of Object.entries( value ) ) {
+		const name = `Attribute "${ key }.${ device }"`;
+		if ( ! DEVICES.includes( device ) ) {
+			faults.push( `${ name } is not one of ${ DEVICES.join( ', ' ) }.` );
+			continue;
+		}
+		// Range controls store a quantity as a number or as its text, whichever
+		// of the two the default uses
+		const isQuantity =
+			( type === 'number' || type === 'string' ) &&
+			( typeof entry === 'number' ||
+				( typeof entry === 'string' &&
+					Number.isFinite( Number( entry ) ) ) );
+		if ( ! typeMatches( type, entry ) && ! isQuantity ) {
+			faults.push( `${ name } must be a ${ type }.` );
+			continue;
+		}
+		if (
+			allowed &&
+			entry !== '' &&
+			type === 'string' &&
+			! allowed.includes( String( entry ) )
+		) {
+			faults.push(
+				`${ name } must be one of: ${ allowed.join( ', ' ) }.`
+			);
+		}
+	}
+	return faults;
+}
+
+/**
+ * Calls back for every string in an attribute map, at any depth.
+ *
+ * The key given is the name of the field: a per-device value goes by the name
+ * of its attribute, a slide's value by the name of the slide's field.
+ * @param value
+ * @param visit
+ * @param key
+ * @param path
+ */
+function eachString(
+	value: unknown,
+	visit: ( key: string, text: string, path: string[] ) => void,
+	key = '',
+	path: string[] = []
+): void {
+	if ( typeof value === 'string' ) {
+		visit( key, value, path );
+	} else if ( value && typeof value === 'object' ) {
+		for ( const [ child, entry ] of Object.entries( value ) ) {
+			eachString( entry, visit, DEVICES.includes( child ) ? key : child, [
+				...path,
+				child,
+			] );
+		}
+	}
+}
+
+/**
+ * Returns the faults of every value in one attribute map: per-device objects,
+ * URLs, colours, HTML in text, and text that would end its CSS declaration.
+ * @param schema
+ * @param attributes The attributes that are set, without the defaults.
+ * @param styling    Writes the block's CSS for these attributes.
+ */
+export function attributeValueFaults(
+	schema: BlockDetail,
+	attributes: Attributes,
+	styling: ( attributes: Attributes ) => string
 ): string[] {
 	const faults: string[] = [];
 
-	for ( const [ device, entry ] of Object.entries( value ) ) {
-		if ( ! ( DEVICE_KEYS as readonly string[] ).includes( device ) ) {
-			faults.push(
-				`Attribute "${ key }.${ device }" is not one of ${ DEVICE_KEYS.join(
-					', '
-				) }.`
-			);
-			continue;
-		}
-		if ( scalarType && ! matchesType( scalarType, entry ) ) {
-			// A number written as text and the number itself are the same
-			// quantity, and several attributes accept both
-			const numeric =
-				( scalarType === 'number' && typeof entry === 'string' ) ||
-				( scalarType === 'string' && typeof entry === 'number' );
-			if ( ! numeric ) {
-				faults.push(
-					`Attribute "${ key }.${ device }" must be a ${ scalarType }.`
-				);
-				continue;
-			}
-		}
+	for ( const [ key, value ] of Object.entries( attributes ) ) {
+		const fallback = schema.attributes[ key ]?.default;
 		if (
-			Array.isArray( allowed ) &&
-			typeof entry === 'string' &&
-			entry !== '' &&
-			! allowed.includes( entry )
+			typeMatches( 'object', value ) &&
+			typeMatches( 'object', fallback ) &&
+			DEVICES.every( ( device ) => device in ( fallback as Attributes ) )
 		) {
 			faults.push(
-				`Attribute "${ key }.${ device }" must be one of: ${ allowed.join(
-					', '
-				) }.`
+				...deviceFaults(
+					key,
+					value as Attributes,
+					fallback as Attributes,
+					schema.allowedValues?.[ key ]
+				)
 			);
+		}
+	}
+
+	const suspects: { name: string; path: string[] }[] = [];
+	eachString( attributes, ( key, text, path ) => {
+		// The block's own CSS has its own check, styleScopeFaults
+		if ( path[ 0 ] === 'blockStyle' ) {
+			return;
+		}
+		const name = `Attribute "${ path
+			.join( '.' )
+			.replace( /\.(\d+)(?=\.|$)/g, '[$1]' ) }"`;
+		const add = ( fault: string | null ) => {
+			if ( fault ) {
+				faults.push( `${ name } ${ fault }.` );
+			}
+		};
+		if ( URL_KEY.test( key ) ) {
+			add( urlFault( text, LINK_KEY.test( key ) ) );
+			if ( CSS_URL_KEY.test( key ) && /[\s'"()\\;{}<>]/.test( text ) ) {
+				add(
+					'must not contain spaces, quotes, brackets or semicolons; encode them'
+				);
+			}
+			return;
+		}
+		if ( /Color$/.test( key ) ) {
+			add( colorFault( text, /Gradient/.test( key ) ) );
+			return;
+		}
+		htmlFaults( text ).forEach( add );
+		// A custom gradient may be pasted with its closing semicolon
+		if ( CSS_BREAKOUT.test( text.replace( /;\s*$/, '' ) ) ) {
+			suspects.push( { name, path } );
+		}
+	} );
+
+	// Most text with such a character is content. It matters only where the
+	// block writes that field into its CSS, so ask the block's own styling.
+	if ( faults.length === 0 ) {
+		for ( const { name, path } of suspects ) {
+			const probe = structuredClone( attributes );
+			let parent = probe;
+			for ( const step of path.slice( 0, -1 ) ) {
+				parent = parent[ step ] as Attributes;
+			}
+			parent[ path[ path.length - 1 ] ] = 'gsliderprobe';
+			if ( styling( probe ).includes( 'gsliderprobe' ) ) {
+				faults.push(
+					`${ name } must not contain a declaration or rule terminator.`
+				);
+			}
 		}
 	}
 
@@ -106,8 +308,24 @@ export function deviceObjectFaults(
 }
 
 /**
- * Returns the faults of a block's generated CSS where a top-level rule escapes
- * the block's own scope.
+ * Whether a selector starts at the block and cannot reach out of it. The same
+ * rule as `StyleGenerator::is_scoped_selector()`, which drops the others when
+ * the page is rendered.
+ * @param selector
+ * @param blockId
+ */
+function isScopedSelector( selector: string, blockId: string ): boolean {
+	const root = `.${ blockId }`;
+	return (
+		selector.startsWith( root ) &&
+		! /^[\w-]/.test( selector.slice( root.length ) ) &&
+		! /:(?:has|not|is|where|host|root)\s*\(|[~+]|\\/i.test( selector )
+	);
+}
+
+/**
+ * Returns the faults of a block's CSS where a rule is not the block's own: a
+ * selector outside the block, or an at-rule other than `@media`.
  * @param blockStyle
  * @param blockId
  */
@@ -116,113 +334,53 @@ export function styleScopeFaults(
 	blockId: string
 ): string[] {
 	const faults: string[] = [];
-	const selectorPattern = /([^{}]+)\{/g;
-	let match = selectorPattern.exec( blockStyle );
-	while ( match ) {
-		const selector = match[ 1 ].trim();
-		if ( selector.startsWith( '@' ) || selector === '' ) {
-			match = selectorPattern.exec( blockStyle );
-			continue;
-		}
-		for ( const part of selector.split( ',' ) ) {
-			const current = part.trim();
-			if ( ! current.includes( `.${ blockId }` ) ) {
-				faults.push(
-					`blockStyle holds a rule outside .${ blockId }: ${ current.slice(
-						0,
-						60
-					) }`
-				);
+	const report = ( text: string ) =>
+		faults.push(
+			`blockStyle holds a rule outside .${ blockId }: ${ text
+				.trim()
+				.replace( /\s+/g, ' ' )
+				.slice( 0, 60 ) }`
+		);
+	const css = blockStyle
+		.replace( /\/\*[\s\S]*?\*\//g, '' )
+		.replace( /"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g, '_' );
+	if ( /\/\*|['"]/.test( css ) ) {
+		report( 'an unclosed comment or string' );
+	}
+
+	let inMedia = false;
+	let inRule = false;
+	for ( const [ , text, end ] of css.matchAll( /([^{};]*)([{};]|$)/g ) ) {
+		const prelude = text.trim();
+		if ( end === '}' ) {
+			if ( inRule ) {
+				inRule = false;
+			} else if ( inMedia ) {
+				inMedia = false;
+			} else {
+				report( `${ prelude }}` );
 			}
-		}
-		match = selectorPattern.exec( blockStyle );
-	}
-
-	return faults;
-}
-
-/**
- * Returns whether a value has the declared attribute type.
- * @param type
- * @param value
- */
-export function matchesType( type: string, value: unknown ): boolean {
-	if ( type === 'number' ) {
-		return typeof value === 'number' && Number.isFinite( value );
-	}
-	if ( type === 'boolean' ) {
-		return typeof value === 'boolean';
-	}
-	if ( type === 'string' ) {
-		return typeof value === 'string';
-	}
-	if ( type === 'array' ) {
-		return Array.isArray( value );
-	}
-	if ( type === 'object' ) {
-		return value !== null && typeof value === 'object';
-	}
-	return true;
-}
-
-/**
- * Returns the faults of every URL field and colour field in one attribute map.
- * @param attributes
- * @param slideFields
- */
-export function attributeValueFaults(
-	attributes: Record< string, unknown >,
-	slideFields: string[] = []
-): string[] {
-	const faults: string[] = [];
-
-	const checkUrlField = ( key: string, value: unknown ) => {
-		if ( typeof value !== 'string' ) {
-			return;
-		}
-		const fault = urlFault( value );
-		if ( fault ) {
-			faults.push( `Attribute "${ key }" ${ fault }.` );
-		}
-	};
-
-	for ( const [ key, value ] of Object.entries( attributes ) ) {
-		if ( URL_FIELDS.includes( key ) ) {
-			checkUrlField( key, value );
-		}
-		if ( /Color$/.test( key ) && typeof value === 'string' ) {
-			const fault = colorFault( value );
-			if ( fault ) {
-				faults.push( `Attribute "${ key }" ${ fault }.` );
+		} else if ( inRule ) {
+			if ( end === '{' ) {
+				report( prelude );
 			}
-		}
-		if ( slideFields.includes( key ) && Array.isArray( value ) ) {
-			value.forEach( ( item, index ) => {
-				if ( ! item || typeof item !== 'object' ) {
-					return;
-				}
-				for ( const [ itemKey, itemValue ] of Object.entries( item ) ) {
-					if ( URL_FIELDS.includes( itemKey ) ) {
-						checkUrlField(
-							`${ key }[${ index }].${ itemKey }`,
-							itemValue
-						);
-					}
-					if (
-						/Color$/.test( itemKey ) &&
-						typeof itemValue === 'string'
-					) {
-						const fault = colorFault( itemValue );
-						if ( fault ) {
-							faults.push(
-								`Attribute "${ key }[${ index }].${ itemKey }" ${ fault }.`
-							);
-						}
-					}
-				}
-			} );
+		} else if ( prelude.startsWith( '@' ) ) {
+			if ( end === '{' && ! inMedia && /^@media\b/i.test( prelude ) ) {
+				inMedia = true;
+			} else {
+				report( prelude );
+				inRule = end === '{';
+			}
+		} else if ( end === '{' ) {
+			inRule = true;
+			prelude
+				.split( ',' )
+				.map( ( selector ) => selector.trim() )
+				.filter(
+					( selector ) => ! isScopedSelector( selector, blockId )
+				)
+				.forEach( report );
 		}
 	}
-
 	return faults;
 }

@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { BLOCK_ID_PREFIX } from '../core/registry.js';
 import { attributeDefaults, prepareBlock, validationIssues, } from '../core/block-runtime.js';
 import { blockNameFromMarkup, commentAttributes } from '../core/markup.js';
-import { colorFault, deviceObjectFaults, styleScopeFaults, urlFault, } from '../core/attribute-checks.js';
+import { attributeValueFaults, htmlFaults, styleScopeFaults, typeMatches, } from '../core/attribute-checks.js';
 import { GENERATABLE_SLUGS } from './generate-block.js';
 const validateInputZod = z
     .object({
@@ -33,26 +33,6 @@ export const validateBlockToolDefinition = {
         },
     },
 };
-function typeMatches(type, value) {
-    if (type === 'array') {
-        return Array.isArray(value);
-    }
-    if (type === 'object') {
-        return (value !== null &&
-            typeof value === 'object' &&
-            !Array.isArray(value));
-    }
-    if (type === 'boolean') {
-        return typeof value === 'boolean';
-    }
-    if (type === 'string') {
-        return typeof value === 'string';
-    }
-    if (type === 'number') {
-        return typeof value === 'number' && Number.isFinite(value);
-    }
-    return true;
-}
 function checkAttributes(slug, raw) {
     const schema = prepareBlock(slug).schema;
     const errors = [];
@@ -86,33 +66,6 @@ function checkAttributes(slug, raw) {
             });
         }
         const allowed = schema.allowedValues?.[key];
-        if (definition.type === 'object' &&
-            value &&
-            typeof value === 'object') {
-            const defaultKeys = Object.keys((definition.default ?? {}));
-            const perDevice = ['Desktop', 'Tablet', 'Mobile'].every((device) => defaultKeys.includes(device));
-            if (perDevice) {
-                errors.push(...deviceObjectFaults(key, value, typeof definition.default.Desktop, allowed));
-            }
-        }
-        if (typeof value === 'string' && /Color$/.test(key)) {
-            const fault = colorFault(value);
-            if (fault) {
-                errors.push(`Attribute "${key}" ${fault}.`);
-            }
-        }
-        if (typeof value === 'string' &&
-            [
-                'buttonUrl',
-                'secondaryButtonUrl',
-                'backgroundImageUrl',
-                'authorImageUrl',
-            ].includes(key)) {
-            const fault = urlFault(value);
-            if (fault) {
-                errors.push(`Attribute "${key}" ${fault}.`);
-            }
-        }
         if (Array.isArray(allowed) &&
             typeof value === 'string' &&
             !allowed.includes(value)) {
@@ -148,14 +101,30 @@ function checkAttributes(slug, raw) {
         !new RegExp(`^${prefix}-[a-z0-9]{8}$`).test(blockId)) {
         errors.push(`blockId must be ${prefix}- followed by 8 characters.`);
     }
+    const { bundled } = prepareBlock(slug);
+    const defaults = attributeDefaults(bundled.attributes);
+    errors.push(...attributeValueFaults(schema, raw, (attributes) => bundled.styling({ ...defaults, ...attributes })));
+    if (typeof raw.blockStyle === 'string' && typeof blockId === 'string') {
+        errors.push(...styleScopeFaults(raw.blockStyle, blockId));
+    }
     return errors;
 }
-function styleWarning(slug, raw) {
+function styleWarning(slug, raw, errors) {
     const { bundled } = prepareBlock(slug);
-    const recomputed = bundled.styling({
-        ...attributeDefaults(bundled.attributes),
-        ...raw,
-    });
+    let recomputed;
+    try {
+        recomputed = bundled.styling({
+            ...attributeDefaults(bundled.attributes),
+            ...raw,
+        });
+    }
+    catch (error) {
+        // A faulty value can stop the styling; its own error says more
+        if (errors.length > 0) {
+            return null;
+        }
+        throw error;
+    }
     if (raw.blockStyle !== recomputed) {
         return 'blockStyle differs from what the editor would write, so opening the block rewrites it.';
     }
@@ -245,7 +214,8 @@ function validate(input) {
         if (blockSlug === 'flexi-content') {
             errors.push(...innerBlockErrors(parsed));
         }
-        const warning = styleWarning(blockSlug, raw);
+        errors.push(...htmlFaults(input.markup).map((fault) => `Markup: ${fault}.`));
+        const warning = styleWarning(blockSlug, raw, errors);
         return {
             isValid: errors.length === 0,
             errors,
@@ -257,11 +227,7 @@ function validate(input) {
         throw new Error('Pass markup, or blockSlug with attributes.');
     }
     const errors = checkAttributes(input.blockSlug, input.attributes);
-    if (typeof input.attributes.blockStyle === 'string' &&
-        typeof input.attributes.blockId === 'string') {
-        errors.push(...styleScopeFaults(input.attributes.blockStyle, input.attributes.blockId));
-    }
-    const warning = styleWarning(input.blockSlug, input.attributes);
+    const warning = styleWarning(input.blockSlug, input.attributes, errors);
     return {
         isValid: errors.length === 0,
         errors,

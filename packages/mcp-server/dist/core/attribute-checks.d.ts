@@ -1,50 +1,48 @@
-/**
- * Shared value checks for the generator and the validator.
- *
- * A generated block is pasted into a post as it is, so a value that escapes the
- * declaration it belongs to, or a URL with a script scheme, reaches the page
- * without the editor ever seeing it. Both tools run these checks so the two
- * cannot drift.
- */
-export declare const DEVICE_KEYS: readonly ['Desktop', 'Tablet', 'Mobile'];
-/**
- * Returns why a URL value is refused, or null where it is safe.
- * @param value
- */
-export declare function urlFault(value: string): string | null;
-/**
- * Returns why a colour value is refused, or null where it is safe.
- *
- * Everything a declaration's value may hold is accepted; what no value may
- * hold is the punctuation that ends the declaration or the rule.
- * @param value
- */
-export declare function colorFault(value: string): string | null;
-/**
- * Returns the faults of one per-device object, each naming its key.
- * @param key
- * @param value
- * @param scalarType
- * @param allowed
- */
-export declare function deviceObjectFaults(key: string, value: Record<string, unknown>, scalarType: string | undefined, allowed: string[] | undefined): string[];
-/**
- * Returns the faults of a block's generated CSS where a top-level rule escapes
- * the block's own scope.
- * @param blockStyle
- * @param blockId
- */
-export declare function styleScopeFaults(blockStyle: string, blockId: string): string[];
+import type { BlockDetail } from './registry.js';
+type Attributes = Record<string, unknown>;
 /**
  * Returns whether a value has the declared attribute type.
  * @param type
  * @param value
  */
-export declare function matchesType(type: string, value: unknown): boolean;
+export declare function typeMatches(type: string, value: unknown): boolean;
 /**
- * Returns the faults of every URL field and colour field in one attribute map.
- * @param attributes
- * @param slideFields
+ * Returns why a URL is refused, or null where it is safe.
+ *
+ * A URL without a scheme is relative and safe. The scheme is read as a browser
+ * reads it: character references are decoded, because the block serializer keeps
+ * them, and control characters and spaces are dropped.
+ * @param value
+ * @param isLink Whether a reader follows the URL, so `mailto:` and `tel:` fit.
  */
-export declare function attributeValueFaults(attributes: Record<string, unknown>, slideFields?: string[]): string[];
+export declare function urlFault(value: string, isLink?: boolean): string | null;
+/**
+ * Returns why a colour is refused, or null where it is one.
+ * @param value
+ * @param isGradient Whether the field also takes a gradient.
+ */
+export declare function colorFault(value: string, isGradient?: boolean): string | null;
+/**
+ * Returns the faults of the HTML in a text field or in saved markup: a link or
+ * source with an unsafe URL, an event handler, or an element that can run code
+ * or restyle the page.
+ * @param html
+ */
+export declare function htmlFaults(html: string): string[];
+/**
+ * Returns the faults of every value in one attribute map: per-device objects,
+ * URLs, colours, HTML in text, and text that would end its CSS declaration.
+ * @param schema
+ * @param attributes The attributes that are set, without the defaults.
+ * @param styling    Writes the block's CSS for these attributes.
+ */
+export declare function attributeValueFaults(schema: BlockDetail, attributes: Attributes, styling: (attributes: Attributes) => string): string[];
+/**
+ * Returns the faults of a block's CSS where a rule is not the block's own: a
+ * selector outside the block, or an at-rule other than `@media`.
+ * @param blockStyle
+ * @param blockId
+ */
+export declare function styleScopeFaults(blockStyle: string, blockId: string): string[];
+export {};
 //# sourceMappingURL=attribute-checks.d.ts.map

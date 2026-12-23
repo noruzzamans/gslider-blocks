@@ -230,6 +230,8 @@ All tools follow a uniform `gslider_<verb>_<noun>` namespace pattern for clean s
 
 `gslider_validate_block` takes either `markup` or `blockSlug` plus `attributes`. `blockStyle` that the editor would rewrite is reported as a warning.
 
+Both tools refuse values that could harm the page the block is pasted into: URLs with a scheme other than `http`, `https`, `mailto` or `tel`, scripts and event handlers in text, colours that are not CSS colours, and CSS that reaches outside the block.
+
 The dynamic `post-carousel`, `news-ticker` and `product-carousel` take no slides; they render posts or products from their query attributes. A News Ticker's `layout` takes only `effect`, `speed`, `autoplay`, `autoplayDelay`, `pauseOnHover` and `navigation` (one boolean); other layout fields are rejected.
 
 `product-carousel` also takes:

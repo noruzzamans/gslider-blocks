@@ -1254,6 +1254,164 @@ if (
 }
 console.log( 'ok an out-of-scope blockStyle is reported' );
 
+// Every field that takes a URL or HTML, in each block, refuses what could run
+// a script, and validate reports the same in finished markup
+const SCRIPT_URLS = [
+	'javascript:alert(1)',
+	' JavaScript:alert(1)',
+	'java\tscript:alert(1)',
+	'javascript&#58;alert(1)',
+	'data:text/html,x',
+];
+const urlSlides = ( url ) => [
+	[ 'base', { buttonText: 'x', buttonUrl: url } ],
+	[ 'base', { secondaryButtonText: 'x', secondaryButtonUrl: url } ],
+	[ 'base', { backgroundImageUrl: url } ],
+	[ 'testimonial', { testimonialText: 'x', authorImageUrl: url } ],
+	[ 'image-slider', { url } ],
+	[ 'image-slider', { url: 'https://example.com/a.jpg', link: url } ],
+	[ 'logo-carousel', { url: 'https://example.com/a.jpg', link: url } ],
+	[ 'flexi-content', { blocks: [ { type: 'button', text: 'x', url } ] } ],
+	[ 'flexi-content', { blocks: [ { type: 'image', url } ] } ],
+];
+for ( const url of SCRIPT_URLS ) {
+	for ( const [ blockSlug, slide ] of urlSlides( url ) ) {
+		await rejects( { blockSlug, slides: [ slide ] }, 'relative URL' );
+	}
+}
+for ( const [ html, expected ] of [
+	[ '<a href="javascript:alert(1)">x</a>', 'href of <a>' ],
+	[ '<img src="x" onerror="alert(1)">', 'onerror' ],
+	[ '<style>body{display:none}</style>', '<style>' ],
+] ) {
+	await rejects(
+		{ blockSlug: 'base', slides: [ { title: html } ] },
+		expected
+	);
+	await rejects(
+		{
+			blockSlug: 'flexi-content',
+			slides: [ { blocks: [ { type: 'paragraph', text: html } ] } ],
+		},
+		expected
+	);
+}
+console.log( 'ok script URLs and HTML are refused in every field' );
+
+const SAFE = 'https://example.com/safe';
+const reportOf = async ( input ) =>
+	( await handleValidateBlock( input ) ).content[ 0 ].text;
+for ( const [ blockSlug, slide ] of urlSlides( SAFE ) ) {
+	const { markup } = await generate( { blockSlug, slides: [ slide ] } );
+	if ( ! JSON.parse( await reportOf( { markup } ) ).isValid ) {
+		fail( `validate refused a safe URL in ${ blockSlug }` );
+	}
+	const report = await reportOf( {
+		markup: markup.replaceAll( SAFE, 'javascript:alert(1)' ),
+	} );
+	if ( ! report.includes( 'relative URL' ) ) {
+		fail( `validate missed a script URL in ${ blockSlug }: ${ report }` );
+	}
+}
+const styled = await generate( { blockSlug: 'base', slides: [ {} ] } );
+const styledReport = await reportOf( {
+	markup: styled.markup.replace(
+		'"blockStyle":"',
+		'"blockStyle":"body{display:none}'
+	),
+} );
+if ( ! styledReport.includes( 'blockStyle holds a rule outside' ) ) {
+	fail( `validate missed page-wide CSS in markup: ${ styledReport }` );
+}
+console.log( 'ok validate reports the same faults in markup' );
+
+const scope = '.gslider-abcd1234';
+for ( const blockStyle of [
+	`body:not(${ scope }){display:none}`,
+	`body:has(${ scope }){display:none}`,
+	`body/*${ scope }*/{display:none}`,
+	`${ scope }x{display:none}`,
+	`${ scope } ~ *{display:none}`,
+	`${ scope }{color:red}} body{display:none}`,
+	`${ scope }{color:red}/* body{display:none}`,
+	`@media screen{${ scope }{color:red}} body{display:none}`,
+	'@import url(https://example.com/a.css);',
+	'@supports (color:red){body{display:none}}',
+] ) {
+	const report = await reportOf( {
+		blockSlug: 'base',
+		attributes: { blockId: 'gslider-abcd1234', blockStyle },
+	} );
+	if ( ! report.includes( 'blockStyle holds a rule outside' ) ) {
+		fail( `an out-of-scope blockStyle was accepted: ${ blockStyle }` );
+	}
+}
+console.log( 'ok a selector that only mentions the block is out of scope' );
+
+for ( const [ attributes, expected ] of [
+	[ { contentAlignment: { Desktop: 'left', Watch: 'left' } }, 'Watch' ],
+	[ { carouselPerColumn: { Desktop: 'three' } }, 'must be a number' ],
+	[ { titleColor: 'not-a-colour' }, 'must be a CSS colour' ],
+	[ { titleFontFamily: 'Arial;position:fixed' }, 'terminator' ],
+	[ { contentPaddingDesktopCssStyle: '1px;position:fixed' }, 'terminator' ],
+] ) {
+	await rejects(
+		{ blockSlug: 'base', slides: [ { title: 'A' } ], attributes },
+		expected
+	);
+}
+console.log( 'ok values that leave their declaration are refused' );
+
+// The same fields still take every ordinary value
+for ( const buttonUrl of [
+	'https://example.com/a?b=1#c',
+	'mailto:a@example.com',
+	'tel:+123',
+	'#top',
+	'/about',
+	'about/team.html',
+	'?page=2',
+	'//example.com/a',
+] ) {
+	await generate( {
+		blockSlug: 'base',
+		slides: [ { buttonText: 'x', buttonUrl } ],
+	} );
+}
+for ( const titleColor of [
+	'#fff',
+	'#11223344',
+	'red',
+	'rgba(0, 0, 0, .5)',
+	'hsl(120deg 50% 50% / 40%)',
+	'var(--wp--preset--color--primary, #000)',
+	'color-mix(in srgb, red 20%, blue)',
+] ) {
+	await generate( {
+		blockSlug: 'base',
+		slides: [ { title: 'A' } ],
+		attributes: { titleColor },
+	} );
+}
+await generate( {
+	blockSlug: 'base',
+	slides: [
+		{
+			title: 'Salt &amp; pepper; {fresh}',
+			description: '<a href="/menu?a=1;b=2"><strong>Menu</strong></a>',
+			backgroundImageUrl: 'https://example.com/a.jpg?w=1&h=2',
+		},
+	],
+	attributes: {
+		titleFontFamily: 'Georgia, "Times New Roman", serif',
+		carouselPerColumn: { Desktop: '3', Tablet: 2, Mobile: 1 },
+		globalNormalBackgroundType: 'gradient',
+		globalNormalGradientColor:
+			'linear-gradient(135deg, #fff 0%, rgba(0, 0, 0, .5) 100%)',
+	},
+} );
+console.log( 'ok ordinary URLs, colours, gradients and text are accepted' );
+
 if ( failed ) {
 	process.exit( 1 );
 }

@@ -11,10 +11,9 @@ import {
 import { commentAttributes } from '../core/markup.js';
 import {
 	attributeValueFaults,
-	colorFault,
-	deviceObjectFaults,
+	htmlFaults,
 	styleScopeFaults,
-	urlFault,
+	typeMatches,
 } from '../core/attribute-checks.js';
 
 export const GENERATABLE_SLUGS = [
@@ -278,29 +277,6 @@ function deviceObject< T >(
 		return { ...( fallback ?? {} ), ...( value as Record< string, T > ) };
 	}
 	return { Desktop: value as T, Tablet: value as T, Mobile: value as T };
-}
-
-function typeMatches( type: string, value: unknown ): boolean {
-	if ( type === 'array' ) {
-		return Array.isArray( value );
-	}
-	if ( type === 'object' ) {
-		return (
-			value !== null &&
-			typeof value === 'object' &&
-			! Array.isArray( value )
-		);
-	}
-	if ( type === 'boolean' ) {
-		return typeof value === 'boolean';
-	}
-	if ( type === 'string' ) {
-		return typeof value === 'string';
-	}
-	if ( type === 'number' ) {
-		return typeof value === 'number' && Number.isFinite( value );
-	}
-	return true;
 }
 
 function buildSlide(
@@ -596,55 +572,6 @@ function generate( input: GenerateInput ) {
 				`Attribute "${ key }" must be a ${ definition.type }.`
 			);
 		}
-		if (
-			definition.type === 'object' &&
-			overrides[ key ] &&
-			typeof overrides[ key ] === 'object'
-		) {
-			const defaultKeys = Object.keys(
-				( definition.default ?? {} ) as Record< string, unknown >
-			);
-			const perDevice = [ 'Desktop', 'Tablet', 'Mobile' ].every(
-				( device ) => defaultKeys.includes( device )
-			);
-			if ( perDevice ) {
-				const fault = deviceObjectFaults(
-					key,
-					overrides[ key ] as Record< string, unknown >,
-					typeof ( definition.default as Record< string, unknown > )
-						.Desktop,
-					schema.allowedValues?.[ key ]
-				)[ 0 ];
-				if ( fault ) {
-					throw new GeneratorInputError( fault );
-				}
-			}
-		}
-		if ( typeof overrides[ key ] === 'string' ) {
-			if ( /Color$/.test( key ) ) {
-				const fault = colorFault( overrides[ key ] as string );
-				if ( fault ) {
-					throw new GeneratorInputError(
-						`Attribute "${ key }" ${ fault }.`
-					);
-				}
-			}
-			if (
-				[
-					'buttonUrl',
-					'secondaryButtonUrl',
-					'backgroundImageUrl',
-					'authorImageUrl',
-				].includes( key )
-			) {
-				const fault = urlFault( overrides[ key ] as string );
-				if ( fault ) {
-					throw new GeneratorInputError(
-						`Attribute "${ key }" ${ fault }.`
-					);
-				}
-			}
-		}
 		const allowed = schema.allowedValues?.[ key ];
 		if (
 			Array.isArray( allowed ) &&
@@ -838,16 +765,16 @@ function generate( input: GenerateInput ) {
 		);
 	}
 
-	const valueFault = attributeValueFaults( changed, [
-		schema.slideField,
-	] )[ 0 ];
+	const styling = ( attributes: Record< string, unknown > ) =>
+		bundled.styling( { ...defaults, ...attributes } );
+	const valueFault = attributeValueFaults( schema, changed, styling )[ 0 ];
 	if ( valueFault ) {
 		throw new GeneratorInputError( valueFault );
 	}
 
-	changed.blockStyle = bundled.styling( { ...defaults, ...changed } );
+	changed.blockStyle = styling( changed );
 	const scopeFault = styleScopeFaults(
-		String( changed.blockStyle ?? '' ),
+		String( changed.blockStyle ),
 		String( changed.blockId )
 	)[ 0 ];
 	if ( scopeFault ) {
@@ -859,6 +786,10 @@ function generate( input: GenerateInput ) {
 		isFlexi ? flexiItems : undefined
 	);
 	const markup = blocks.serialize( [ block ] );
+	const markupFault = htmlFaults( markup )[ 0 ];
+	if ( markupFault ) {
+		throw new GeneratorInputError( `Generated markup: ${ markupFault }.` );
+	}
 	const parsed = blocks.parse( markup )[ 0 ];
 	const issues = validationIssues( blocks, parsed );
 	if ( issues.length > 0 ) {
