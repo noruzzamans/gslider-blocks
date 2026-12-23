@@ -459,6 +459,47 @@ test( 'the font control shows the stored font, the color control the right label
 	await expect( labels ).toHaveText( [ 'Background Type', 'Color' ] );
 } );
 
+test.describe( 'on a touch screen', () => {
+	test.use( { hasTouch: true } );
+
+	test( 'the typography settings stay open after a font is chosen', async ( {
+		page,
+	} ) => {
+		await openEditor( page, '/wp-admin/post-new.php' );
+		await page.evaluate( () => {
+			const { createBlock } = window.wp.blocks;
+			const { dispatch } = window.wp.data;
+			dispatch( 'core/block-editor' ).insertBlock(
+				createBlock( 'gslider-blocks/post-carousel' )
+			);
+			dispatch( 'core/edit-post' ).openGeneralSidebar(
+				'edit-post/block'
+			);
+		} );
+		const settings = page.locator( '.block-editor-block-inspector' );
+		await settings.getByRole( 'tab', { name: 'Style' } ).click();
+		await settings
+			.getByRole( 'button', { name: 'Title', exact: true } )
+			.click();
+		await settings.locator( '.gslider-setting-typography button' ).click();
+
+		const popup = page.locator( '.gslider-setting-typography-popup' );
+		await popup.locator( 'input' ).first().fill( 'Roboto' );
+		await popup
+			.getByRole( 'option', { name: 'Roboto', exact: true } )
+			.click();
+		// Long enough for the popup to notice that the focus has left it
+		await page.waitForTimeout( 500 );
+		await expect(
+			popup.locator( '.gslider-setting-typography-family' )
+		).toContainText( 'Roboto' );
+
+		// Its button still closes it
+		await settings.locator( '.gslider-setting-typography button' ).click();
+		await expect( popup ).toHaveCount( 0 );
+	} );
+} );
+
 for ( const [ storage, method ] of [
 	[ 'full', 'setItem' ],
 	[ 'blocked', 'getItem' ],

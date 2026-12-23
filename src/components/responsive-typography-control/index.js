@@ -324,6 +324,9 @@ const ResponsiveTypographyControl = ( {
 									options={ fontFamilyOptions }
 									value={ selectedFontFamilyOption }
 									onChange={ handleFontFamilyChange }
+									// By default Safari and touch screens move the
+									// focus away here, which closes the popup.
+									blurInputOnSelect={ false }
 									className="gslider-select2-control"
 									classNamePrefix="react-select"
 									styles={ gsliderSelect2ControlStyles }
