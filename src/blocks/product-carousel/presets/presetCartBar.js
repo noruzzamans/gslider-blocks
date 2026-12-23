@@ -53,45 +53,36 @@ const CartBarPreview = () => (
 		fill="none"
 		aria-hidden="true"
 	>
-		{ [ 8, 64 ].map( ( x, index ) => (
-			<g key={ x }>
-				<rect
-					x={ x }
-					y="8"
-					width="48"
-					height="74"
-					rx="6"
-					fill="#ffffff"
-					stroke="#e2e8f0"
-				/>
-				<rect
-					x={ x + 4 }
-					y="12"
-					width="40"
-					height="44"
-					rx="2"
-					fill="#e2e8f0"
-				/>
-				<rect
-					x={ x + 4 }
-					y="61"
-					width="30"
-					height="4"
-					rx="2"
-					fill="#111c2d"
-				/>
-				<rect
-					x={ x + 4 }
-					y="70"
-					width={ index ? 16 : 22 }
-					height="4"
-					rx="2"
-					fill={ index ? '#111c2d' : '#b45309' }
-				/>
-			</g>
-		) ) }
-		<rect x="12" y="46" width="40" height="10" fill="#111c2d" />
-		<rect x="24" y="50" width="16" height="2" rx="1" fill="#ffffff" />
+		<rect
+			x="6"
+			y="5"
+			width="51"
+			height="80"
+			rx="6"
+			fill="#ffffff"
+			stroke="#b45309"
+			strokeWidth="1.5"
+		/>
+		<rect x="10" y="9" width="43" height="48" rx="4" fill="#fde68a" />
+		<path
+			d="M10 45 H53 V53 A4 4 0 0 1 49 57 H14 A4 4 0 0 1 10 53 Z"
+			fill="#b45309"
+		/>
+		<rect x="21" y="49.5" width="21" height="3" rx="1.5" fill="#ffffff" />
+		<rect x="10" y="63" width="34" height="5" rx="2.5" fill="#1c1917" />
+		<rect x="10" y="72" width="18" height="4" rx="2" fill="#b45309" />
+		<rect
+			x="63"
+			y="5"
+			width="51"
+			height="80"
+			rx="6"
+			fill="#ffffff"
+			stroke="#f1e5d1"
+		/>
+		<rect x="67" y="9" width="43" height="48" rx="4" fill="#fef3c7" />
+		<rect x="67" y="63" width="28" height="5" rx="2.5" fill="#1c1917" />
+		<rect x="67" y="72" width="18" height="4" rx="2" fill="#a8a29e" />
 	</svg>
 );
 

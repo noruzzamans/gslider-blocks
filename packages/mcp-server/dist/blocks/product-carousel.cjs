@@ -3692,13 +3692,19 @@ var buildContentPositionStyles = (attributes2, device, wrapper) => {
   ].join(" ");
   function buildLayoutRules() {
     return [
+      /* Names the slide as a container beside the image only: in a very
+         narrow card the stylesheet puts the content below the image. */
+      rule(
+        `${wrapper} .swiper-slide`,
+        isSide ? "container: gslider-pc-side / inline-size;" : "container: none;"
+      ),
       rule(
         card,
         [
           `display: ${isGrid ? "grid" : "flex"};`,
           `grid-template: ${gridTemplate};`,
           `flex-direction: ${CONTENT_DIRECTIONS[position]};`,
-          `column-gap: ${isSide ? "16px" : "normal"};`,
+          `column-gap: ${isSide ? "clamp(16px, 4%, 40px)" : "normal"};`,
           `overflow: ${isOver ? "hidden" : "visible"};`
         ].join(" ")
       ),
@@ -3706,7 +3712,7 @@ var buildContentPositionStyles = (attributes2, device, wrapper) => {
         image,
         [
           `grid-area: ${isGrid ? "1 / 1" : "auto"};`,
-          isSide ? "flex: 0 0 40%; width: 40%;" : "flex: 0 1 auto; width: auto;"
+          isSide ? "align-self: center; flex: 0 0 40%; width: 40%;" : "align-self: auto; flex: 0 1 auto; width: auto;"
         ].join(" ")
       ),
       rule(
@@ -3726,8 +3732,12 @@ var buildContentPositionStyles = (attributes2, device, wrapper) => {
           "-webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);",
           "box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);",
           "--gslider-pc-body-start: 0;"
-        ].join(" ") : `display: ${actionsOver ? "contents" : "flex"}; grid-area: auto; align-self: auto; position: static; z-index: auto; margin: 0; padding: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; --gslider-pc-body-start: initial;`
-      )
+        ].join(" ") : `display: ${actionsOver ? "contents" : "flex"}; justify-content: ${isSide ? "center" : "normal"}; grid-area: auto; align-self: auto; position: static; z-index: auto; margin: 0; padding: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; --gslider-pc-body-start: initial;`
+      ),
+      /* Beside the image the content is one group in the middle of its
+         height: a button at the bottom of the card would leave a hole
+         between the price and itself. */
+      rule(actions, `margin-top: ${isSide ? "0" : "auto"};`)
     ];
   }
   function buildActionsRules() {
@@ -4863,22 +4873,21 @@ var ClassicCardPreview = () => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
         "rect",
         {
-          x: "30",
-          y: "3",
-          width: "60",
-          height: "84",
-          rx: "5",
+          x: "26",
+          y: "4",
+          width: "68",
+          height: "82",
+          rx: "6",
           fill: "#ffffff",
           stroke: "#cbd5e1",
           strokeWidth: "1.5"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "35", y: "8", width: "50", height: "38", rx: "3", fill: "#e2e8f0" }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "38", y: "11", width: "14", height: "6", rx: "1.5", fill: "#b32d2e" }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "35", y: "51", width: "40", height: "5", rx: "2.5", fill: "#111c2d" }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "35", y: "59", width: "22", height: "4", rx: "2", fill: "#50575e" }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "35", y: "66", width: "24", height: "3", rx: "1.5", fill: "#b45309" }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "35", y: "73", width: "50", height: "9", rx: "3", fill: "#111c2d" })
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "31", y: "9", width: "58", height: "36", rx: "4", fill: "#dbeafe" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "68", y: "12", width: "18", height: "6", rx: "3", fill: "#dc2626" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "31", y: "50", width: "44", height: "5", rx: "2.5", fill: "#334155" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "31", y: "59", width: "24", height: "4", rx: "2", fill: "#007cba" }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { x: "31", y: "70", width: "58", height: "10", rx: "4", fill: "#007cba" })
     ]
   }
 );
@@ -5065,15 +5074,15 @@ var MinimalPreview = () => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
     fill: "none",
     "aria-hidden": "true",
     children: [
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "6", y: "14", width: "32", height: "40", rx: "2", fill: "#e2e8f0" }),
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "6", y: "60", width: "26", height: "4", rx: "2", fill: "#1e1e1e" }),
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "6", y: "68", width: "14", height: "3", rx: "1.5", fill: "#757575" }),
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "44", y: "14", width: "32", height: "40", rx: "2", fill: "#e2e8f0" }),
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "44", y: "60", width: "22", height: "4", rx: "2", fill: "#1e1e1e" }),
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "44", y: "68", width: "14", height: "3", rx: "1.5", fill: "#757575" }),
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "82", y: "14", width: "32", height: "40", rx: "2", fill: "#e2e8f0" }),
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "82", y: "60", width: "28", height: "4", rx: "2", fill: "#1e1e1e" }),
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "82", y: "68", width: "14", height: "3", rx: "1.5", fill: "#757575" })
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "5", y: "12", width: "34", height: "42", rx: "4", fill: "#e7e5e4" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "5", y: "60", width: "28", height: "5", rx: "2.5", fill: "#1c1917" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "5", y: "69", width: "15", height: "4", rx: "2", fill: "#a8a29e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "43", y: "12", width: "34", height: "42", rx: "4", fill: "#d6d3d1" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "43", y: "60", width: "24", height: "5", rx: "2.5", fill: "#1c1917" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "43", y: "69", width: "15", height: "4", rx: "2", fill: "#a8a29e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "81", y: "12", width: "34", height: "42", rx: "4", fill: "#e7e5e4" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "81", y: "60", width: "30", height: "5", rx: "2.5", fill: "#1c1917" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("rect", { x: "81", y: "69", width: "15", height: "4", rx: "2", fill: "#a8a29e" })
     ]
   }
 );
@@ -5117,80 +5126,96 @@ var ResponsiveGridPreview = () => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
     fill: "none",
     "aria-hidden": "true",
     children: [
-      [6, 34, 62, 90].map((x) => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("g", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
-          "rect",
-          {
-            x,
-            y: "6",
-            width: "24",
-            height: "40",
-            rx: "3",
-            fill: "#ffffff",
-            stroke: "#cbd5e1"
-          }
-        ),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
-          "rect",
-          {
-            x: x + 3,
-            y: "9",
-            width: "18",
-            height: "18",
-            rx: "2",
-            fill: "#e2e8f0"
-          }
-        ),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
-          "rect",
-          {
-            x: x + 3,
-            y: "31",
-            width: "14",
-            height: "3",
-            rx: "1.5",
-            fill: "#111c2d"
-          }
-        ),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
-          "rect",
-          {
-            x: x + 3,
-            y: "38",
-            width: "18",
-            height: "4",
-            rx: "2",
-            fill: "#111c2d"
-          }
-        )
-      ] }, x)),
       /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
         "rect",
         {
-          x: "36",
-          y: "52",
-          width: "40",
-          height: "30",
-          rx: "3",
+          x: "8",
+          y: "6",
+          width: "32",
+          height: "36",
+          rx: "4",
           fill: "#ffffff",
-          stroke: "#cbd5e1"
+          stroke: "#e2e8f0"
         }
       ),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("rect", { x: "11", y: "9", width: "26", height: "15", rx: "2", fill: "#ede9fe" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("rect", { x: "11", y: "27", width: "20", height: "3.5", rx: "1.75", fill: "#0f172a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("rect", { x: "11", y: "33.5", width: "26", height: "5", rx: "2", fill: "#6d28d9" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+        "rect",
+        {
+          x: "44",
+          y: "6",
+          width: "32",
+          height: "36",
+          rx: "4",
+          fill: "#ffffff",
+          stroke: "#e2e8f0"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("rect", { x: "47", y: "9", width: "26", height: "15", rx: "2", fill: "#ede9fe" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("rect", { x: "47", y: "27", width: "20", height: "3.5", rx: "1.75", fill: "#0f172a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("rect", { x: "47", y: "33.5", width: "26", height: "5", rx: "2", fill: "#6d28d9" }),
       /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
         "rect",
         {
           x: "80",
-          y: "52",
-          width: "10",
-          height: "30",
-          rx: "3",
+          y: "6",
+          width: "32",
+          height: "36",
+          rx: "4",
           fill: "#ffffff",
-          stroke: "#cbd5e1"
+          stroke: "#e2e8f0"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("circle", { cx: "52", cy: "86", r: "1.5", fill: "#111c2d" }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("circle", { cx: "57", cy: "86", r: "1.5", fill: "#94a3b8" }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("circle", { cx: "62", cy: "86", r: "1.5", fill: "#94a3b8" })
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("rect", { x: "83", y: "9", width: "26", height: "15", rx: "2", fill: "#ede9fe" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("rect", { x: "83", y: "27", width: "20", height: "3.5", rx: "1.75", fill: "#0f172a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("rect", { x: "83", y: "33.5", width: "26", height: "5", rx: "2", fill: "#6d28d9" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+        "rect",
+        {
+          x: "8",
+          y: "48",
+          width: "32",
+          height: "36",
+          rx: "4",
+          fill: "#ffffff",
+          stroke: "#e2e8f0"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("rect", { x: "11", y: "51", width: "26", height: "15", rx: "2", fill: "#ddd6fe" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("rect", { x: "11", y: "69", width: "20", height: "3.5", rx: "1.75", fill: "#0f172a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("rect", { x: "11", y: "75.5", width: "26", height: "5", rx: "2", fill: "#6d28d9" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+        "rect",
+        {
+          x: "44",
+          y: "48",
+          width: "32",
+          height: "36",
+          rx: "4",
+          fill: "#ffffff",
+          stroke: "#e2e8f0"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("rect", { x: "47", y: "51", width: "26", height: "15", rx: "2", fill: "#ddd6fe" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("rect", { x: "47", y: "69", width: "20", height: "3.5", rx: "1.75", fill: "#0f172a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("rect", { x: "47", y: "75.5", width: "26", height: "5", rx: "2", fill: "#6d28d9" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+        "rect",
+        {
+          x: "80",
+          y: "48",
+          width: "32",
+          height: "36",
+          rx: "4",
+          fill: "#ffffff",
+          stroke: "#e2e8f0"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("rect", { x: "83", y: "51", width: "26", height: "15", rx: "2", fill: "#ddd6fe" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("rect", { x: "83", y: "69", width: "20", height: "3.5", rx: "1.75", fill: "#0f172a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("rect", { x: "83", y: "75.5", width: "26", height: "5", rx: "2", fill: "#6d28d9" })
     ]
   }
 );
@@ -5230,36 +5255,37 @@ var CenterSpotlightPreview = () => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)
     fill: "none",
     "aria-hidden": "true",
     children: [
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("path", { d: "M6 22 L30 16 L30 70 L6 64 Z", fill: "#ffffff", stroke: "#cbd5e1" }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("path", { d: "M10 26 L26 22 L26 40 L10 42 Z", fill: "#e2e8f0" }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("path", { d: "M5 22 L29 16 L29 70 L5 64 Z", fill: "#f8faff", stroke: "#dbe4ff" }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("path", { d: "M9 26 L25 22 L25 40 L9 42 Z", fill: "#c7d2fe" }),
       /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
         "path",
         {
-          d: "M114 22 L90 16 L90 70 L114 64 Z",
-          fill: "#ffffff",
-          stroke: "#cbd5e1"
+          d: "M115 22 L91 16 L91 70 L115 64 Z",
+          fill: "#f8faff",
+          stroke: "#dbe4ff"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("path", { d: "M110 26 L94 22 L94 40 L110 42 Z", fill: "#e2e8f0" }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("path", { d: "M111 26 L95 22 L95 40 L111 42 Z", fill: "#c7d2fe" }),
       /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
         "rect",
         {
-          x: "36",
-          y: "8",
-          width: "48",
-          height: "70",
-          rx: "4",
+          x: "34",
+          y: "5",
+          width: "52",
+          height: "74",
+          rx: "6",
           fill: "#ffffff",
-          stroke: "#94a3b8"
+          stroke: "#4f46e5",
+          strokeWidth: "1.5"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("rect", { x: "40", y: "12", width: "40", height: "34", rx: "2", fill: "#e2e8f0" }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("rect", { x: "40", y: "50", width: "30", height: "4", rx: "2", fill: "#111c2d" }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("rect", { x: "40", y: "58", width: "16", height: "3", rx: "1.5", fill: "#50575e" }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("rect", { x: "40", y: "66", width: "24", height: "7", rx: "3", fill: "#111c2d" }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("circle", { cx: "55", cy: "85", r: "1.5", fill: "#111c2d" }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("circle", { cx: "60", cy: "85", r: "1.5", fill: "#94a3b8" }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("circle", { cx: "65", cy: "85", r: "1.5", fill: "#94a3b8" })
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("rect", { x: "39", y: "10", width: "42", height: "32", rx: "4", fill: "#c7d2fe" }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("rect", { x: "39", y: "47", width: "34", height: "5", rx: "2.5", fill: "#1e1b4b" }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("rect", { x: "39", y: "56", width: "18", height: "4", rx: "2", fill: "#4f46e5" }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("rect", { x: "39", y: "65", width: "42", height: "9", rx: "3", fill: "#4f46e5" }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("circle", { cx: "54", cy: "86", r: "1.75", fill: "#4f46e5" }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("circle", { cx: "60", cy: "86", r: "1.75", fill: "#cbd5e1" }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("circle", { cx: "66", cy: "86", r: "1.75", fill: "#cbd5e1" })
     ]
   }
 );
@@ -5309,56 +5335,69 @@ var MarqueeRowPreview = () => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(
     fill: "none",
     "aria-hidden": "true",
     children: [
-      [-10, 16, 42, 68, 94].map((x) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("g", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
-          "rect",
-          {
-            x,
-            y: "18",
-            width: "22",
-            height: "40",
-            rx: "3",
-            fill: "#ffffff",
-            stroke: "#cbd5e1"
-          }
-        ),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
-          "rect",
-          {
-            x: x + 3,
-            y: "21",
-            width: "16",
-            height: "20",
-            rx: "2",
-            fill: "#e2e8f0"
-          }
-        ),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
-          "rect",
-          {
-            x: x + 3,
-            y: "45",
-            width: "14",
-            height: "3",
-            rx: "1.5",
-            fill: "#111c2d"
-          }
-        ),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
-          "rect",
-          {
-            x: x + 3,
-            y: "51",
-            width: "9",
-            height: "3",
-            rx: "1.5",
-            fill: "#50575e"
-          }
-        )
-      ] }, x)),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("circle", { cx: "60", cy: "72", r: "6", fill: "#111c2d" }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "57.5", y: "69", width: "1.8", height: "6", fill: "#ffffff" }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "60.7", y: "69", width: "1.8", height: "6", fill: "#ffffff" })
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+        "rect",
+        {
+          x: "-14",
+          y: "12",
+          width: "30",
+          height: "50",
+          rx: "4",
+          fill: "#ffffff",
+          stroke: "#e2e8f0"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "-11", y: "15", width: "24", height: "26", rx: "3", fill: "#ccfbf1" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "-11", y: "46", width: "20", height: "4", rx: "2", fill: "#0f172a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "-11", y: "54", width: "13", height: "3.5", rx: "1.75", fill: "#0f766e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+        "rect",
+        {
+          x: "20",
+          y: "12",
+          width: "30",
+          height: "50",
+          rx: "4",
+          fill: "#ffffff",
+          stroke: "#e2e8f0"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "23", y: "15", width: "24", height: "26", rx: "3", fill: "#99f6e4" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "23", y: "46", width: "20", height: "4", rx: "2", fill: "#0f172a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "23", y: "54", width: "13", height: "3.5", rx: "1.75", fill: "#0f766e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+        "rect",
+        {
+          x: "54",
+          y: "12",
+          width: "30",
+          height: "50",
+          rx: "4",
+          fill: "#ffffff",
+          stroke: "#e2e8f0"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "57", y: "15", width: "24", height: "26", rx: "3", fill: "#ccfbf1" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "57", y: "46", width: "20", height: "4", rx: "2", fill: "#0f172a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "57", y: "54", width: "13", height: "3.5", rx: "1.75", fill: "#0f766e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+        "rect",
+        {
+          x: "88",
+          y: "12",
+          width: "30",
+          height: "50",
+          rx: "4",
+          fill: "#ffffff",
+          stroke: "#e2e8f0"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "91", y: "15", width: "24", height: "26", rx: "3", fill: "#99f6e4" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "91", y: "46", width: "20", height: "4", rx: "2", fill: "#0f172a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "91", y: "54", width: "13", height: "3.5", rx: "1.75", fill: "#0f766e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("circle", { cx: "60", cy: "76", r: "7", fill: "#0f766e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "57", y: "73", width: "2", height: "6", rx: "1", fill: "#ffffff" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "61", y: "73", width: "2", height: "6", rx: "1", fill: "#ffffff" })
     ]
   }
 );
@@ -5384,7 +5423,7 @@ var horizontalSplitStyles = {
   ...classicCardStyles,
   presetStyle: "horizontal-split",
   contentPosition: { Desktop: "right", Tablet: "right", Mobile: "below" },
-  carouselPerColumn: allDevices(1),
+  carouselPerColumn: { Desktop: 2, Tablet: 1, Mobile: 1 },
   peekNextProduct: allDevices(false),
   carouselPerColumnGap: { Desktop: 24, Tablet: 20, Mobile: 16 },
   showProductDescription: allDevices(true),
@@ -5404,22 +5443,41 @@ var HorizontalSplitPreview = () => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)
       /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
         "rect",
         {
-          x: "6",
-          y: "14",
-          width: "108",
-          height: "62",
-          rx: "4",
+          x: "4",
+          y: "16",
+          width: "54",
+          height: "58",
+          rx: "6",
           fill: "#ffffff",
-          stroke: "#cbd5e1"
+          stroke: "#f3d5dc",
+          strokeWidth: "1.5"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "11", y: "19", width: "40", height: "52", rx: "2", fill: "#e2e8f0" }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "57", y: "22", width: "44", height: "4", rx: "2", fill: "#111c2d" }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "57", y: "30", width: "20", height: "3", rx: "1.5", fill: "#b45309" }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "57", y: "37", width: "18", height: "3", rx: "1.5", fill: "#111c2d" }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "57", y: "44", width: "50", height: "2", rx: "1", fill: "#50575e" }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "57", y: "49", width: "42", height: "2", rx: "1", fill: "#50575e" }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "57", y: "60", width: "26", height: "8", rx: "3", fill: "#111c2d" })
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "8", y: "20", width: "20", height: "50", rx: "3", fill: "#fecdd3" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "32", y: "29", width: "21", height: "4.5", rx: "2.25", fill: "#1c1917" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "32", y: "37", width: "12", height: "3.5", rx: "1.75", fill: "#be123c" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "32", y: "44", width: "21", height: "2.5", rx: "1.25", fill: "#a8a29e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "32", y: "49", width: "16", height: "2.5", rx: "1.25", fill: "#a8a29e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "32", y: "56", width: "18", height: "7", rx: "3", fill: "#be123c" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+        "rect",
+        {
+          x: "62",
+          y: "16",
+          width: "54",
+          height: "58",
+          rx: "6",
+          fill: "#ffffff",
+          stroke: "#f3d5dc",
+          strokeWidth: "1.5"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "66", y: "20", width: "20", height: "50", rx: "3", fill: "#ffe4e6" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "90", y: "29", width: "21", height: "4.5", rx: "2.25", fill: "#1c1917" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "90", y: "37", width: "12", height: "3.5", rx: "1.75", fill: "#be123c" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "90", y: "44", width: "21", height: "2.5", rx: "1.25", fill: "#a8a29e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "90", y: "49", width: "16", height: "2.5", rx: "1.25", fill: "#a8a29e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "90", y: "56", width: "18", height: "7", rx: "3", fill: "#be123c" })
     ]
   }
 );
@@ -5481,23 +5539,24 @@ var ProductHeroPreview = () => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
         "rect",
         {
           x: "4",
-          y: "6",
+          y: "5",
           width: "112",
-          height: "70",
-          rx: "4",
+          height: "74",
+          rx: "8",
           fill: "#ffffff",
-          stroke: "#cbd5e1"
+          stroke: "#bfdbfe",
+          strokeWidth: "1.5"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "9", y: "11", width: "46", height: "60", rx: "2", fill: "#e2e8f0" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "61", y: "14", width: "48", height: "6", rx: "3", fill: "#111c2d" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "61", y: "25", width: "22", height: "4", rx: "2", fill: "#111c2d" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "61", y: "34", width: "48", height: "2.5", rx: "1.25", fill: "#50575e" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "61", y: "40", width: "40", height: "2.5", rx: "1.25", fill: "#50575e" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "61", y: "54", width: "36", height: "11", rx: "3", fill: "#111c2d" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("circle", { cx: "55", cy: "84", r: "1.5", fill: "#111c2d" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("circle", { cx: "60", cy: "84", r: "1.5", fill: "#94a3b8" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("circle", { cx: "65", cy: "84", r: "1.5", fill: "#94a3b8" })
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "9", y: "10", width: "47", height: "64", rx: "5", fill: "#bfdbfe" }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "63", y: "20", width: "46", height: "7", rx: "3", fill: "#0f172a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "63", y: "31", width: "20", height: "4", rx: "2", fill: "#1d4ed8" }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "63", y: "40", width: "46", height: "3.5", rx: "1.75", fill: "#94a3b8" }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "63", y: "46", width: "36", height: "3.5", rx: "1.75", fill: "#94a3b8" }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "63", y: "55", width: "34", height: "11", rx: "4", fill: "#1d4ed8" }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("circle", { cx: "54", cy: "86", r: "1.75", fill: "#1d4ed8" }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("circle", { cx: "60", cy: "86", r: "1.75", fill: "#cbd5e1" }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("circle", { cx: "66", cy: "86", r: "1.75", fill: "#cbd5e1" })
     ]
   }
 );
@@ -5542,36 +5601,75 @@ var DealCountdownPreview = () => /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(
       /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
         "rect",
         {
-          x: "28",
-          y: "4",
-          width: "64",
-          height: "82",
-          rx: "4",
+          x: "26",
+          y: "3",
+          width: "68",
+          height: "84",
+          rx: "6",
           fill: "#ffffff",
-          stroke: "#cbd5e1"
+          stroke: "#fecaca",
+          strokeWidth: "1.5"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "32", y: "8", width: "56", height: "30", rx: "2", fill: "#e2e8f0" }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "34", y: "10", width: "16", height: "7", rx: "2", fill: "#b32d2e" }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "32", y: "42", width: "40", height: "4", rx: "2", fill: "#111c2d" }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "32", y: "49", width: "22", height: "4", rx: "2", fill: "#b32d2e" }),
-      [32, 46, 60, 74].map((x) => /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "31", y: "8", width: "58", height: "27", rx: "4", fill: "#fee2e2" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "34", y: "11", width: "20", height: "7", rx: "3.5", fill: "#dc2626" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "31", y: "40", width: "42", height: "4.5", rx: "2.25", fill: "#1c1917" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "31", y: "48", width: "22", height: "4", rx: "2", fill: "#dc2626" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
         "rect",
         {
-          x,
-          y: "57",
-          width: "12",
+          x: "31",
+          y: "56",
+          width: "13",
           height: "10",
-          rx: "2",
-          fill: "#fdf2f2",
-          stroke: "#b32d2e",
-          strokeWidth: "0.5"
-        },
-        x
-      )),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "32", y: "72", width: "56", height: "3", rx: "1.5", fill: "#dcdcde" }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "32", y: "72", width: "20", height: "3", rx: "1.5", fill: "#b32d2e" }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "32", y: "78", width: "24", height: "5", rx: "2", fill: "#111c2d" })
+          rx: "2.5",
+          fill: "#fef2f2",
+          stroke: "#dc2626",
+          strokeWidth: "0.75"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+        "rect",
+        {
+          x: "46",
+          y: "56",
+          width: "13",
+          height: "10",
+          rx: "2.5",
+          fill: "#fef2f2",
+          stroke: "#dc2626",
+          strokeWidth: "0.75"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+        "rect",
+        {
+          x: "61",
+          y: "56",
+          width: "13",
+          height: "10",
+          rx: "2.5",
+          fill: "#fef2f2",
+          stroke: "#dc2626",
+          strokeWidth: "0.75"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+        "rect",
+        {
+          x: "76",
+          y: "56",
+          width: "13",
+          height: "10",
+          rx: "2.5",
+          fill: "#fef2f2",
+          stroke: "#dc2626",
+          strokeWidth: "0.75"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "31", y: "70", width: "58", height: "3", rx: "1.5", fill: "#fee2e2" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "31", y: "70", width: "22", height: "3", rx: "1.5", fill: "#dc2626" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "31", y: "76", width: "58", height: "7", rx: "3", fill: "#1c1917" })
     ]
   }
 );
@@ -5610,78 +5708,50 @@ var HoverActionsPreview = () => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
     fill: "none",
     "aria-hidden": "true",
     children: [
-      [8, 64].map((x, index) => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)("g", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
-          "rect",
-          {
-            x,
-            y: "6",
-            width: "48",
-            height: "78",
-            rx: "4",
-            fill: "#ffffff",
-            stroke: index ? "#cbd5e1" : "#94a3b8"
-          }
-        ),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
-          "rect",
-          {
-            x: x + 4,
-            y: "10",
-            width: "40",
-            height: "44",
-            rx: "2",
-            fill: index ? "#e2e8f0" : "#cbd5e1"
-          }
-        ),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
-          "rect",
-          {
-            x: x + 4,
-            y: "60",
-            width: "32",
-            height: "4",
-            rx: "2",
-            fill: "#111c2d"
-          }
-        ),
-        /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
-          "rect",
-          {
-            x: x + 4,
-            y: "68",
-            width: "18",
-            height: "3",
-            rx: "1.5",
-            fill: "#50575e"
-          }
-        )
-      ] }, x)),
       /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
         "rect",
         {
-          x: "12",
-          y: "42",
-          width: "40",
-          height: "12",
+          x: "6",
+          y: "5",
+          width: "51",
+          height: "80",
+          rx: "6",
           fill: "#ffffff",
-          opacity: "0.92"
+          stroke: "#047857",
+          strokeWidth: "1.5"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "14", y: "44", width: "18", height: "8", rx: "2", fill: "#111c2d" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "10", y: "9", width: "43", height: "48", rx: "4", fill: "#a7f3d0" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "13", y: "44", width: "23", height: "9", rx: "3", fill: "#047857" }),
       /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
         "rect",
         {
-          x: "34",
+          x: "39",
           y: "44",
-          width: "16",
-          height: "8",
-          rx: "2",
+          width: "11",
+          height: "9",
+          rx: "3",
           fill: "#ffffff",
-          stroke: "#111c2d",
-          strokeWidth: "0.8"
+          stroke: "#047857"
         }
-      )
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "10", y: "63", width: "34", height: "5", rx: "2.5", fill: "#0f172a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "10", y: "72", width: "18", height: "4", rx: "2", fill: "#047857" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
+        "rect",
+        {
+          x: "63",
+          y: "5",
+          width: "51",
+          height: "80",
+          rx: "6",
+          fill: "#ffffff",
+          stroke: "#e2e8f0"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "67", y: "9", width: "43", height: "48", rx: "4", fill: "#d1fae5" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "67", y: "63", width: "28", height: "5", rx: "2.5", fill: "#0f172a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "67", y: "72", width: "18", height: "4", rx: "2", fill: "#94a3b8" })
     ]
   }
 );
@@ -5735,55 +5805,45 @@ var CartBarPreview = () => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
     fill: "none",
     "aria-hidden": "true",
     children: [
-      [8, 64].map((x, index) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("g", { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
-          "rect",
-          {
-            x,
-            y: "8",
-            width: "48",
-            height: "74",
-            rx: "6",
-            fill: "#ffffff",
-            stroke: "#e2e8f0"
-          }
-        ),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
-          "rect",
-          {
-            x: x + 4,
-            y: "12",
-            width: "40",
-            height: "44",
-            rx: "2",
-            fill: "#e2e8f0"
-          }
-        ),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
-          "rect",
-          {
-            x: x + 4,
-            y: "61",
-            width: "30",
-            height: "4",
-            rx: "2",
-            fill: "#111c2d"
-          }
-        ),
-        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
-          "rect",
-          {
-            x: x + 4,
-            y: "70",
-            width: index ? 16 : 22,
-            height: "4",
-            rx: "2",
-            fill: index ? "#111c2d" : "#b45309"
-          }
-        )
-      ] }, x)),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "12", y: "46", width: "40", height: "10", fill: "#111c2d" }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "24", y: "50", width: "16", height: "2", rx: "1", fill: "#ffffff" })
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+        "rect",
+        {
+          x: "6",
+          y: "5",
+          width: "51",
+          height: "80",
+          rx: "6",
+          fill: "#ffffff",
+          stroke: "#b45309",
+          strokeWidth: "1.5"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "10", y: "9", width: "43", height: "48", rx: "4", fill: "#fde68a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+        "path",
+        {
+          d: "M10 45 H53 V53 A4 4 0 0 1 49 57 H14 A4 4 0 0 1 10 53 Z",
+          fill: "#b45309"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "21", y: "49.5", width: "21", height: "3", rx: "1.5", fill: "#ffffff" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "10", y: "63", width: "34", height: "5", rx: "2.5", fill: "#1c1917" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "10", y: "72", width: "18", height: "4", rx: "2", fill: "#b45309" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+        "rect",
+        {
+          x: "63",
+          y: "5",
+          width: "51",
+          height: "80",
+          rx: "6",
+          fill: "#ffffff",
+          stroke: "#f1e5d1"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "67", y: "9", width: "43", height: "48", rx: "4", fill: "#fef3c7" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "67", y: "63", width: "28", height: "5", rx: "2.5", fill: "#1c1917" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "67", y: "72", width: "18", height: "4", rx: "2", fill: "#a8a29e" })
     ]
   }
 );

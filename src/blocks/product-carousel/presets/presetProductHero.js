@@ -61,22 +61,23 @@ const ProductHeroPreview = () => (
 	>
 		<rect
 			x="4"
-			y="6"
+			y="5"
 			width="112"
-			height="70"
-			rx="4"
+			height="74"
+			rx="8"
 			fill="#ffffff"
-			stroke="#cbd5e1"
+			stroke="#bfdbfe"
+			strokeWidth="1.5"
 		/>
-		<rect x="9" y="11" width="46" height="60" rx="2" fill="#e2e8f0" />
-		<rect x="61" y="14" width="48" height="6" rx="3" fill="#111c2d" />
-		<rect x="61" y="25" width="22" height="4" rx="2" fill="#111c2d" />
-		<rect x="61" y="34" width="48" height="2.5" rx="1.25" fill="#50575e" />
-		<rect x="61" y="40" width="40" height="2.5" rx="1.25" fill="#50575e" />
-		<rect x="61" y="54" width="36" height="11" rx="3" fill="#111c2d" />
-		<circle cx="55" cy="84" r="1.5" fill="#111c2d" />
-		<circle cx="60" cy="84" r="1.5" fill="#94a3b8" />
-		<circle cx="65" cy="84" r="1.5" fill="#94a3b8" />
+		<rect x="9" y="10" width="47" height="64" rx="5" fill="#bfdbfe" />
+		<rect x="63" y="20" width="46" height="7" rx="3" fill="#0f172a" />
+		<rect x="63" y="31" width="20" height="4" rx="2" fill="#1d4ed8" />
+		<rect x="63" y="40" width="46" height="3.5" rx="1.75" fill="#94a3b8" />
+		<rect x="63" y="46" width="36" height="3.5" rx="1.75" fill="#94a3b8" />
+		<rect x="63" y="55" width="34" height="11" rx="4" fill="#1d4ed8" />
+		<circle cx="54" cy="86" r="1.75" fill="#1d4ed8" />
+		<circle cx="60" cy="86" r="1.75" fill="#cbd5e1" />
+		<circle cx="66" cy="86" r="1.75" fill="#cbd5e1" />
 	</svg>
 );
 

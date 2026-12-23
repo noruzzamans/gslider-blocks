@@ -145,13 +145,23 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 	 */
 	function buildLayoutRules() {
 		return [
+			/* Names the slide as a container beside the image only: in a very
+			   narrow card the stylesheet puts the content below the image. */
+			rule(
+				`${ wrapper } .swiper-slide`,
+				isSide
+					? 'container: gslider-pc-side / inline-size;'
+					: 'container: none;'
+			),
 			rule(
 				card,
 				[
 					`display: ${ isGrid ? 'grid' : 'flex' };`,
 					`grid-template: ${ gridTemplate };`,
 					`flex-direction: ${ CONTENT_DIRECTIONS[ position ] };`,
-					`column-gap: ${ isSide ? '16px' : 'normal' };`,
+					`column-gap: ${
+						isSide ? 'clamp(16px, 4%, 40px)' : 'normal'
+					};`,
 					`overflow: ${ isOver ? 'hidden' : 'visible' };`,
 				].join( ' ' )
 			),
@@ -160,8 +170,8 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 				[
 					`grid-area: ${ isGrid ? '1 / 1' : 'auto' };`,
 					isSide
-						? 'flex: 0 0 40%; width: 40%;'
-						: 'flex: 0 1 auto; width: auto;',
+						? 'align-self: center; flex: 0 0 40%; width: 40%;'
+						: 'align-self: auto; flex: 0 1 auto; width: auto;',
 				].join( ' ' )
 			),
 			rule(
@@ -185,8 +195,14 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 					  ].join( ' ' )
 					: `display: ${
 							actionsOver ? 'contents' : 'flex'
+					  }; justify-content: ${
+							isSide ? 'center' : 'normal'
 					  }; grid-area: auto; align-self: auto; position: static; z-index: auto; margin: 0; padding: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; --gslider-pc-body-start: initial;`
 			),
+			/* Beside the image the content is one group in the middle of its
+			   height: a button at the bottom of the card would leave a hole
+			   between the price and itself. */
+			rule( actions, `margin-top: ${ isSide ? '0' : 'auto' };` ),
 		];
 	}
 

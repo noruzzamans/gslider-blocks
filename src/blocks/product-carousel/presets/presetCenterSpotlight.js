@@ -36,30 +36,31 @@ const CenterSpotlightPreview = () => (
 		fill="none"
 		aria-hidden="true"
 	>
-		<path d="M6 22 L30 16 L30 70 L6 64 Z" fill="#ffffff" stroke="#cbd5e1" />
-		<path d="M10 26 L26 22 L26 40 L10 42 Z" fill="#e2e8f0" />
+		<path d="M5 22 L29 16 L29 70 L5 64 Z" fill="#f8faff" stroke="#dbe4ff" />
+		<path d="M9 26 L25 22 L25 40 L9 42 Z" fill="#c7d2fe" />
 		<path
-			d="M114 22 L90 16 L90 70 L114 64 Z"
-			fill="#ffffff"
-			stroke="#cbd5e1"
+			d="M115 22 L91 16 L91 70 L115 64 Z"
+			fill="#f8faff"
+			stroke="#dbe4ff"
 		/>
-		<path d="M110 26 L94 22 L94 40 L110 42 Z" fill="#e2e8f0" />
+		<path d="M111 26 L95 22 L95 40 L111 42 Z" fill="#c7d2fe" />
 		<rect
-			x="36"
-			y="8"
-			width="48"
-			height="70"
-			rx="4"
+			x="34"
+			y="5"
+			width="52"
+			height="74"
+			rx="6"
 			fill="#ffffff"
-			stroke="#94a3b8"
+			stroke="#4f46e5"
+			strokeWidth="1.5"
 		/>
-		<rect x="40" y="12" width="40" height="34" rx="2" fill="#e2e8f0" />
-		<rect x="40" y="50" width="30" height="4" rx="2" fill="#111c2d" />
-		<rect x="40" y="58" width="16" height="3" rx="1.5" fill="#50575e" />
-		<rect x="40" y="66" width="24" height="7" rx="3" fill="#111c2d" />
-		<circle cx="55" cy="85" r="1.5" fill="#111c2d" />
-		<circle cx="60" cy="85" r="1.5" fill="#94a3b8" />
-		<circle cx="65" cy="85" r="1.5" fill="#94a3b8" />
+		<rect x="39" y="10" width="42" height="32" rx="4" fill="#c7d2fe" />
+		<rect x="39" y="47" width="34" height="5" rx="2.5" fill="#1e1b4b" />
+		<rect x="39" y="56" width="18" height="4" rx="2" fill="#4f46e5" />
+		<rect x="39" y="65" width="42" height="9" rx="3" fill="#4f46e5" />
+		<circle cx="54" cy="86" r="1.75" fill="#4f46e5" />
+		<circle cx="60" cy="86" r="1.75" fill="#cbd5e1" />
+		<circle cx="66" cy="86" r="1.75" fill="#cbd5e1" />
 	</svg>
 );
 

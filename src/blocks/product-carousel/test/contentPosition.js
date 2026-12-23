@@ -48,9 +48,33 @@ describe( 'Product Carousel content position', () => {
 		);
 
 		expect( css ).toContain(
-			`${ CARD } > .gslider-product-carousel-image { grid-area: auto; flex: 0 0 40%; width: 40%; }`
+			`${ CARD } > .gslider-product-carousel-image { grid-area: auto; align-self: center; flex: 0 0 40%; width: 40%; }`
 		);
-		expect( css ).toContain( 'column-gap: 16px;' );
+		expect( css ).toContain( 'column-gap: clamp(16px, 4%, 40px);' );
+	} );
+
+	it( 'keeps the button with the text beside the image only', () => {
+		const attributes = at( 'right', 'left', 'below' );
+		const actions = `${ CARD } > .gslider-product-carousel-body > .gslider-product-carousel-actions`;
+		const build = ( device ) =>
+			buildContentPositionStyles( attributes, device, WRAPPER );
+
+		[ 'Desktop', 'Tablet' ].forEach( ( device ) => {
+			expect( build( device ) ).toContain( 'justify-content: center;' );
+			expect( build( device ) ).toContain(
+				`${ actions } { margin-top: 0; }`
+			);
+			expect( build( device ) ).toContain(
+				`${ WRAPPER } .swiper-slide { container: gslider-pc-side / inline-size; }`
+			);
+		} );
+		expect( build( 'Mobile' ) ).toContain( 'justify-content: normal;' );
+		expect( build( 'Mobile' ) ).toContain(
+			`${ actions } { margin-top: auto; }`
+		);
+		expect( build( 'Mobile' ) ).toContain(
+			`${ WRAPPER } .swiper-slide { container: none; }`
+		);
 	} );
 
 	it( 'floats the content over the image on a caption in the card colour', () => {

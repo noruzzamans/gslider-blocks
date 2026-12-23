@@ -221,21 +221,20 @@ const ClassicCardPreview = () => (
 		aria-hidden="true"
 	>
 		<rect
-			x="30"
-			y="3"
-			width="60"
-			height="84"
-			rx="5"
+			x="26"
+			y="4"
+			width="68"
+			height="82"
+			rx="6"
 			fill="#ffffff"
 			stroke="#cbd5e1"
 			strokeWidth="1.5"
 		/>
-		<rect x="35" y="8" width="50" height="38" rx="3" fill="#e2e8f0" />
-		<rect x="38" y="11" width="14" height="6" rx="1.5" fill="#b32d2e" />
-		<rect x="35" y="51" width="40" height="5" rx="2.5" fill="#111c2d" />
-		<rect x="35" y="59" width="22" height="4" rx="2" fill="#50575e" />
-		<rect x="35" y="66" width="24" height="3" rx="1.5" fill="#b45309" />
-		<rect x="35" y="73" width="50" height="9" rx="3" fill="#111c2d" />
+		<rect x="31" y="9" width="58" height="36" rx="4" fill="#dbeafe" />
+		<rect x="68" y="12" width="18" height="6" rx="3" fill="#dc2626" />
+		<rect x="31" y="50" width="44" height="5" rx="2.5" fill="#334155" />
+		<rect x="31" y="59" width="24" height="4" rx="2" fill="#007cba" />
+		<rect x="31" y="70" width="58" height="10" rx="4" fill="#007cba" />
 	</svg>
 );
 

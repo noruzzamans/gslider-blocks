@@ -52,46 +52,57 @@ const MarqueeRowPreview = () => (
 		fill="none"
 		aria-hidden="true"
 	>
-		{ [ -10, 16, 42, 68, 94 ].map( ( x ) => (
-			<g key={ x }>
-				<rect
-					x={ x }
-					y="18"
-					width="22"
-					height="40"
-					rx="3"
-					fill="#ffffff"
-					stroke="#cbd5e1"
-				/>
-				<rect
-					x={ x + 3 }
-					y="21"
-					width="16"
-					height="20"
-					rx="2"
-					fill="#e2e8f0"
-				/>
-				<rect
-					x={ x + 3 }
-					y="45"
-					width="14"
-					height="3"
-					rx="1.5"
-					fill="#111c2d"
-				/>
-				<rect
-					x={ x + 3 }
-					y="51"
-					width="9"
-					height="3"
-					rx="1.5"
-					fill="#50575e"
-				/>
-			</g>
-		) ) }
-		<circle cx="60" cy="72" r="6" fill="#111c2d" />
-		<rect x="57.5" y="69" width="1.8" height="6" fill="#ffffff" />
-		<rect x="60.7" y="69" width="1.8" height="6" fill="#ffffff" />
+		<rect
+			x="-14"
+			y="12"
+			width="30"
+			height="50"
+			rx="4"
+			fill="#ffffff"
+			stroke="#e2e8f0"
+		/>
+		<rect x="-11" y="15" width="24" height="26" rx="3" fill="#ccfbf1" />
+		<rect x="-11" y="46" width="20" height="4" rx="2" fill="#0f172a" />
+		<rect x="-11" y="54" width="13" height="3.5" rx="1.75" fill="#0f766e" />
+		<rect
+			x="20"
+			y="12"
+			width="30"
+			height="50"
+			rx="4"
+			fill="#ffffff"
+			stroke="#e2e8f0"
+		/>
+		<rect x="23" y="15" width="24" height="26" rx="3" fill="#99f6e4" />
+		<rect x="23" y="46" width="20" height="4" rx="2" fill="#0f172a" />
+		<rect x="23" y="54" width="13" height="3.5" rx="1.75" fill="#0f766e" />
+		<rect
+			x="54"
+			y="12"
+			width="30"
+			height="50"
+			rx="4"
+			fill="#ffffff"
+			stroke="#e2e8f0"
+		/>
+		<rect x="57" y="15" width="24" height="26" rx="3" fill="#ccfbf1" />
+		<rect x="57" y="46" width="20" height="4" rx="2" fill="#0f172a" />
+		<rect x="57" y="54" width="13" height="3.5" rx="1.75" fill="#0f766e" />
+		<rect
+			x="88"
+			y="12"
+			width="30"
+			height="50"
+			rx="4"
+			fill="#ffffff"
+			stroke="#e2e8f0"
+		/>
+		<rect x="91" y="15" width="24" height="26" rx="3" fill="#99f6e4" />
+		<rect x="91" y="46" width="20" height="4" rx="2" fill="#0f172a" />
+		<rect x="91" y="54" width="13" height="3.5" rx="1.75" fill="#0f766e" />
+		<circle cx="60" cy="76" r="7" fill="#0f766e" />
+		<rect x="57" y="73" width="2" height="6" rx="1" fill="#ffffff" />
+		<rect x="61" y="73" width="2" height="6" rx="1" fill="#ffffff" />
 	</svg>
 );
 

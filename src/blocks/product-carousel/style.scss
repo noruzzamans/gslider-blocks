@@ -113,6 +113,33 @@ $pagination: ".swiper-pagination-product-carousel";
 		flex-direction: column;
 	}
 
+	/*
+	 * Content beside the image needs room for both. In a card this narrow, such
+	 * as two cards in a theme's content column, it goes below the image. Only
+	 * a device with the content on a side names its slides this way
+	 * (buildContentPositionStyles.js), and those rules are more specific.
+	 */
+	@container gslider-pc-side (max-width: 280px) {
+
+		.gslider-product-carousel-card {
+			flex-direction: column !important;
+		}
+
+		.gslider-product-carousel-image {
+			align-self: auto !important;
+			flex: 0 1 auto !important;
+			width: auto !important;
+		}
+
+		.gslider-product-carousel-body {
+			justify-content: normal !important;
+		}
+
+		.gslider-product-carousel-actions {
+			margin-top: auto !important;
+		}
+	}
+
 	.gslider-product-carousel-actions {
 		margin-top: auto;
 		padding-top: 12px;

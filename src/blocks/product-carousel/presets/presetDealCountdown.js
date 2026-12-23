@@ -40,34 +40,62 @@ const DealCountdownPreview = () => (
 		aria-hidden="true"
 	>
 		<rect
-			x="28"
-			y="4"
-			width="64"
-			height="82"
-			rx="4"
+			x="26"
+			y="3"
+			width="68"
+			height="84"
+			rx="6"
 			fill="#ffffff"
-			stroke="#cbd5e1"
+			stroke="#fecaca"
+			strokeWidth="1.5"
 		/>
-		<rect x="32" y="8" width="56" height="30" rx="2" fill="#e2e8f0" />
-		<rect x="34" y="10" width="16" height="7" rx="2" fill="#b32d2e" />
-		<rect x="32" y="42" width="40" height="4" rx="2" fill="#111c2d" />
-		<rect x="32" y="49" width="22" height="4" rx="2" fill="#b32d2e" />
-		{ [ 32, 46, 60, 74 ].map( ( x ) => (
-			<rect
-				key={ x }
-				x={ x }
-				y="57"
-				width="12"
-				height="10"
-				rx="2"
-				fill="#fdf2f2"
-				stroke="#b32d2e"
-				strokeWidth="0.5"
-			/>
-		) ) }
-		<rect x="32" y="72" width="56" height="3" rx="1.5" fill="#dcdcde" />
-		<rect x="32" y="72" width="20" height="3" rx="1.5" fill="#b32d2e" />
-		<rect x="32" y="78" width="24" height="5" rx="2" fill="#111c2d" />
+		<rect x="31" y="8" width="58" height="27" rx="4" fill="#fee2e2" />
+		<rect x="34" y="11" width="20" height="7" rx="3.5" fill="#dc2626" />
+		<rect x="31" y="40" width="42" height="4.5" rx="2.25" fill="#1c1917" />
+		<rect x="31" y="48" width="22" height="4" rx="2" fill="#dc2626" />
+		<rect
+			x="31"
+			y="56"
+			width="13"
+			height="10"
+			rx="2.5"
+			fill="#fef2f2"
+			stroke="#dc2626"
+			strokeWidth="0.75"
+		/>
+		<rect
+			x="46"
+			y="56"
+			width="13"
+			height="10"
+			rx="2.5"
+			fill="#fef2f2"
+			stroke="#dc2626"
+			strokeWidth="0.75"
+		/>
+		<rect
+			x="61"
+			y="56"
+			width="13"
+			height="10"
+			rx="2.5"
+			fill="#fef2f2"
+			stroke="#dc2626"
+			strokeWidth="0.75"
+		/>
+		<rect
+			x="76"
+			y="56"
+			width="13"
+			height="10"
+			rx="2.5"
+			fill="#fef2f2"
+			stroke="#dc2626"
+			strokeWidth="0.75"
+		/>
+		<rect x="31" y="70" width="58" height="3" rx="1.5" fill="#fee2e2" />
+		<rect x="31" y="70" width="22" height="3" rx="1.5" fill="#dc2626" />
+		<rect x="31" y="76" width="58" height="7" rx="3" fill="#1c1917" />
 	</svg>
 );
 

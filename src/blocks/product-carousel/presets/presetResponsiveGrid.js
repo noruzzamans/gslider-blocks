@@ -38,64 +38,78 @@ const ResponsiveGridPreview = () => (
 		fill="none"
 		aria-hidden="true"
 	>
-		{ [ 6, 34, 62, 90 ].map( ( x ) => (
-			<g key={ x }>
-				<rect
-					x={ x }
-					y="6"
-					width="24"
-					height="40"
-					rx="3"
-					fill="#ffffff"
-					stroke="#cbd5e1"
-				/>
-				<rect
-					x={ x + 3 }
-					y="9"
-					width="18"
-					height="18"
-					rx="2"
-					fill="#e2e8f0"
-				/>
-				<rect
-					x={ x + 3 }
-					y="31"
-					width="14"
-					height="3"
-					rx="1.5"
-					fill="#111c2d"
-				/>
-				<rect
-					x={ x + 3 }
-					y="38"
-					width="18"
-					height="4"
-					rx="2"
-					fill="#111c2d"
-				/>
-			</g>
-		) ) }
 		<rect
-			x="36"
-			y="52"
-			width="40"
-			height="30"
-			rx="3"
+			x="8"
+			y="6"
+			width="32"
+			height="36"
+			rx="4"
 			fill="#ffffff"
-			stroke="#cbd5e1"
+			stroke="#e2e8f0"
 		/>
+		<rect x="11" y="9" width="26" height="15" rx="2" fill="#ede9fe" />
+		<rect x="11" y="27" width="20" height="3.5" rx="1.75" fill="#0f172a" />
+		<rect x="11" y="33.5" width="26" height="5" rx="2" fill="#6d28d9" />
+		<rect
+			x="44"
+			y="6"
+			width="32"
+			height="36"
+			rx="4"
+			fill="#ffffff"
+			stroke="#e2e8f0"
+		/>
+		<rect x="47" y="9" width="26" height="15" rx="2" fill="#ede9fe" />
+		<rect x="47" y="27" width="20" height="3.5" rx="1.75" fill="#0f172a" />
+		<rect x="47" y="33.5" width="26" height="5" rx="2" fill="#6d28d9" />
 		<rect
 			x="80"
-			y="52"
-			width="10"
-			height="30"
-			rx="3"
+			y="6"
+			width="32"
+			height="36"
+			rx="4"
 			fill="#ffffff"
-			stroke="#cbd5e1"
+			stroke="#e2e8f0"
 		/>
-		<circle cx="52" cy="86" r="1.5" fill="#111c2d" />
-		<circle cx="57" cy="86" r="1.5" fill="#94a3b8" />
-		<circle cx="62" cy="86" r="1.5" fill="#94a3b8" />
+		<rect x="83" y="9" width="26" height="15" rx="2" fill="#ede9fe" />
+		<rect x="83" y="27" width="20" height="3.5" rx="1.75" fill="#0f172a" />
+		<rect x="83" y="33.5" width="26" height="5" rx="2" fill="#6d28d9" />
+		<rect
+			x="8"
+			y="48"
+			width="32"
+			height="36"
+			rx="4"
+			fill="#ffffff"
+			stroke="#e2e8f0"
+		/>
+		<rect x="11" y="51" width="26" height="15" rx="2" fill="#ddd6fe" />
+		<rect x="11" y="69" width="20" height="3.5" rx="1.75" fill="#0f172a" />
+		<rect x="11" y="75.5" width="26" height="5" rx="2" fill="#6d28d9" />
+		<rect
+			x="44"
+			y="48"
+			width="32"
+			height="36"
+			rx="4"
+			fill="#ffffff"
+			stroke="#e2e8f0"
+		/>
+		<rect x="47" y="51" width="26" height="15" rx="2" fill="#ddd6fe" />
+		<rect x="47" y="69" width="20" height="3.5" rx="1.75" fill="#0f172a" />
+		<rect x="47" y="75.5" width="26" height="5" rx="2" fill="#6d28d9" />
+		<rect
+			x="80"
+			y="48"
+			width="32"
+			height="36"
+			rx="4"
+			fill="#ffffff"
+			stroke="#e2e8f0"
+		/>
+		<rect x="83" y="51" width="26" height="15" rx="2" fill="#ddd6fe" />
+		<rect x="83" y="69" width="20" height="3.5" rx="1.75" fill="#0f172a" />
+		<rect x="83" y="75.5" width="26" height="5" rx="2" fill="#6d28d9" />
 	</svg>
 );
 

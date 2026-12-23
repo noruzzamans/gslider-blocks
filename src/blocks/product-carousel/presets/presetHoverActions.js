@@ -34,62 +34,41 @@ const HoverActionsPreview = () => (
 		fill="none"
 		aria-hidden="true"
 	>
-		{ [ 8, 64 ].map( ( x, index ) => (
-			<g key={ x }>
-				<rect
-					x={ x }
-					y="6"
-					width="48"
-					height="78"
-					rx="4"
-					fill="#ffffff"
-					stroke={ index ? '#cbd5e1' : '#94a3b8' }
-				/>
-				<rect
-					x={ x + 4 }
-					y="10"
-					width="40"
-					height="44"
-					rx="2"
-					fill={ index ? '#e2e8f0' : '#cbd5e1' }
-				/>
-				<rect
-					x={ x + 4 }
-					y="60"
-					width="32"
-					height="4"
-					rx="2"
-					fill="#111c2d"
-				/>
-				<rect
-					x={ x + 4 }
-					y="68"
-					width="18"
-					height="3"
-					rx="1.5"
-					fill="#50575e"
-				/>
-			</g>
-		) ) }
 		<rect
-			x="12"
-			y="42"
-			width="40"
-			height="12"
+			x="6"
+			y="5"
+			width="51"
+			height="80"
+			rx="6"
 			fill="#ffffff"
-			opacity="0.92"
+			stroke="#047857"
+			strokeWidth="1.5"
 		/>
-		<rect x="14" y="44" width="18" height="8" rx="2" fill="#111c2d" />
+		<rect x="10" y="9" width="43" height="48" rx="4" fill="#a7f3d0" />
+		<rect x="13" y="44" width="23" height="9" rx="3" fill="#047857" />
 		<rect
-			x="34"
+			x="39"
 			y="44"
-			width="16"
-			height="8"
-			rx="2"
+			width="11"
+			height="9"
+			rx="3"
 			fill="#ffffff"
-			stroke="#111c2d"
-			strokeWidth="0.8"
+			stroke="#047857"
 		/>
+		<rect x="10" y="63" width="34" height="5" rx="2.5" fill="#0f172a" />
+		<rect x="10" y="72" width="18" height="4" rx="2" fill="#047857" />
+		<rect
+			x="63"
+			y="5"
+			width="51"
+			height="80"
+			rx="6"
+			fill="#ffffff"
+			stroke="#e2e8f0"
+		/>
+		<rect x="67" y="9" width="43" height="48" rx="4" fill="#d1fae5" />
+		<rect x="67" y="63" width="28" height="5" rx="2.5" fill="#0f172a" />
+		<rect x="67" y="72" width="18" height="4" rx="2" fill="#94a3b8" />
 	</svg>
 );
 

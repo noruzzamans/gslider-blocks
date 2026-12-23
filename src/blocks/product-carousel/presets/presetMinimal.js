@@ -207,15 +207,15 @@ const MinimalPreview = () => (
 		fill="none"
 		aria-hidden="true"
 	>
-		<rect x="6" y="14" width="32" height="40" rx="2" fill="#e2e8f0" />
-		<rect x="6" y="60" width="26" height="4" rx="2" fill="#1e1e1e" />
-		<rect x="6" y="68" width="14" height="3" rx="1.5" fill="#757575" />
-		<rect x="44" y="14" width="32" height="40" rx="2" fill="#e2e8f0" />
-		<rect x="44" y="60" width="22" height="4" rx="2" fill="#1e1e1e" />
-		<rect x="44" y="68" width="14" height="3" rx="1.5" fill="#757575" />
-		<rect x="82" y="14" width="32" height="40" rx="2" fill="#e2e8f0" />
-		<rect x="82" y="60" width="28" height="4" rx="2" fill="#1e1e1e" />
-		<rect x="82" y="68" width="14" height="3" rx="1.5" fill="#757575" />
+		<rect x="5" y="12" width="34" height="42" rx="4" fill="#e7e5e4" />
+		<rect x="5" y="60" width="28" height="5" rx="2.5" fill="#1c1917" />
+		<rect x="5" y="69" width="15" height="4" rx="2" fill="#a8a29e" />
+		<rect x="43" y="12" width="34" height="42" rx="4" fill="#d6d3d1" />
+		<rect x="43" y="60" width="24" height="5" rx="2.5" fill="#1c1917" />
+		<rect x="43" y="69" width="15" height="4" rx="2" fill="#a8a29e" />
+		<rect x="81" y="12" width="34" height="42" rx="4" fill="#e7e5e4" />
+		<rect x="81" y="60" width="30" height="5" rx="2.5" fill="#1c1917" />
+		<rect x="81" y="69" width="15" height="4" rx="2" fill="#a8a29e" />
 	</svg>
 );
 

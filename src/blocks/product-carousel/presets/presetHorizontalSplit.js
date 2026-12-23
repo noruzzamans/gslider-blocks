@@ -10,15 +10,15 @@ import { classicCardStyles, allDevices } from './presetClassicCard';
  * It starts from the Classic Card values, so it sets every key of the shared
  * preset key set. It uses the content position "right" on desktops and
  * tablets and turns the short description on: #50575e on white is 7.4:1.
- * One card per view: two side by side leave the image and the text too
- * narrow in a theme's content column; a shop with a wide layout can raise
- * the columns.
+ * Two cards per view on desktops: one leaves half of a wide card empty and
+ * three squeeze the text. In a theme's narrow content column the text goes
+ * below the image (style.scss).
  */
 export const horizontalSplitStyles = {
 	...classicCardStyles,
 	presetStyle: 'horizontal-split',
 	contentPosition: { Desktop: 'right', Tablet: 'right', Mobile: 'below' },
-	carouselPerColumn: allDevices( 1 ),
+	carouselPerColumn: { Desktop: 2, Tablet: 1, Mobile: 1 },
 	peekNextProduct: allDevices( false ),
 	carouselPerColumnGap: { Desktop: 24, Tablet: 20, Mobile: 16 },
 
@@ -43,21 +43,37 @@ const HorizontalSplitPreview = () => (
 		aria-hidden="true"
 	>
 		<rect
-			x="6"
-			y="14"
-			width="108"
-			height="62"
-			rx="4"
+			x="4"
+			y="16"
+			width="54"
+			height="58"
+			rx="6"
 			fill="#ffffff"
-			stroke="#cbd5e1"
+			stroke="#f3d5dc"
+			strokeWidth="1.5"
 		/>
-		<rect x="11" y="19" width="40" height="52" rx="2" fill="#e2e8f0" />
-		<rect x="57" y="22" width="44" height="4" rx="2" fill="#111c2d" />
-		<rect x="57" y="30" width="20" height="3" rx="1.5" fill="#b45309" />
-		<rect x="57" y="37" width="18" height="3" rx="1.5" fill="#111c2d" />
-		<rect x="57" y="44" width="50" height="2" rx="1" fill="#50575e" />
-		<rect x="57" y="49" width="42" height="2" rx="1" fill="#50575e" />
-		<rect x="57" y="60" width="26" height="8" rx="3" fill="#111c2d" />
+		<rect x="8" y="20" width="20" height="50" rx="3" fill="#fecdd3" />
+		<rect x="32" y="29" width="21" height="4.5" rx="2.25" fill="#1c1917" />
+		<rect x="32" y="37" width="12" height="3.5" rx="1.75" fill="#be123c" />
+		<rect x="32" y="44" width="21" height="2.5" rx="1.25" fill="#a8a29e" />
+		<rect x="32" y="49" width="16" height="2.5" rx="1.25" fill="#a8a29e" />
+		<rect x="32" y="56" width="18" height="7" rx="3" fill="#be123c" />
+		<rect
+			x="62"
+			y="16"
+			width="54"
+			height="58"
+			rx="6"
+			fill="#ffffff"
+			stroke="#f3d5dc"
+			strokeWidth="1.5"
+		/>
+		<rect x="66" y="20" width="20" height="50" rx="3" fill="#ffe4e6" />
+		<rect x="90" y="29" width="21" height="4.5" rx="2.25" fill="#1c1917" />
+		<rect x="90" y="37" width="12" height="3.5" rx="1.75" fill="#be123c" />
+		<rect x="90" y="44" width="21" height="2.5" rx="1.25" fill="#a8a29e" />
+		<rect x="90" y="49" width="16" height="2.5" rx="1.25" fill="#a8a29e" />
+		<rect x="90" y="56" width="18" height="7" rx="3" fill="#be123c" />
 	</svg>
 );
 
