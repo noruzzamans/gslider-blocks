@@ -35,6 +35,10 @@ jest.mock(
 	{ virtual: true }
 );
 
+jest.mock( '@Utils/iconLibrary', () => jest.requireActual( '../iconLibrary' ), {
+	virtual: true,
+} );
+
 const NAME = 'arrow-left';
 const small = {
 	[ NAME ]: iconLibrary[ NAME ],
@@ -178,6 +182,103 @@ describe( 'renderSavedIcon', () => {
 		expect(
 			JSON.parse( window.localStorage.getItem( 'iconData' ) )
 		).toEqual( small );
+	} );
+} );
+
+describe( 'the library of an older version of the plugin', () => {
+	const older = { [ NAME ]: small[ NAME ] };
+
+	beforeEach( () => {
+		window.GSliderBlocksData.iconsVersion = '1.2.4';
+		window.localStorage.setItem( 'iconData', JSON.stringify( older ) );
+	} );
+
+	it( 'is replaced once', () => {
+		const { default: renderSavedIcon } = openEditor(
+			JSON.stringify( small )
+		);
+		expect( html( renderSavedIcon( 'align-right' ) ) ).toContain( '<svg' );
+		expect( requests ).toHaveLength( 1 );
+
+		delete window.gsliderSavedIcons;
+		const { default: nextPage } = openEditor( null );
+		expect( html( nextPage( 'align-right' ) ) ).toContain( '<svg' );
+		expect( requests ).toEqual( [] );
+	} );
+
+	it( 'is used while the file cannot be loaded', async () => {
+		const logged = jest.spyOn( console, 'error' ).mockReturnValue();
+		const { default: renderSavedIcon, fetchSvgIcons } = openEditor( null );
+		expect( html( renderSavedIcon( NAME ) ) ).toContain( '<svg' );
+		await fetchSvgIcons.mock.results[ 0 ].value;
+		expect( html( renderSavedIcon( NAME ) ) ).toContain( '<svg' );
+		expect( logged ).toHaveBeenCalledTimes( 1 );
+	} );
+} );
+
+describe( 'renderSVG', () => {
+	const respond = () =>
+		window.fetch.mockResolvedValue( {
+			ok: true,
+			json: () => Promise.resolve( small ),
+		} );
+	const storage = Object.getPrototypeOf( window.localStorage );
+	const refuse = () => {
+		throw new Error( 'SecurityError' );
+	};
+
+	it.each( [
+		[ 'full', () => jest.spyOn( storage, 'setItem' ) ],
+		[ 'blocked', () => jest.spyOn( storage, 'getItem' ) ],
+	] )(
+		'draws icons after one request when the storage is %s',
+		async ( name, spy ) => {
+			spy().mockImplementation( refuse );
+			respond();
+			const { renderSVG, fetchSvgIcons } = openEditor( null );
+			expect( renderSVG( NAME ) ).toBeUndefined();
+			expect( renderSVG( NAME ) ).toBeUndefined();
+			expect( await fetchSvgIcons() ).toEqual( small );
+			expect( html( renderSVG( NAME ) ) ).toContain( '<svg' );
+			expect( window.fetch ).toHaveBeenCalledTimes( 1 );
+		}
+	);
+
+	it( 'replaces a damaged library', async () => {
+		window.localStorage.setItem( 'iconData', '{bad' );
+		respond();
+		const { renderSVG, fetchSvgIcons } = openEditor( null );
+		expect( renderSVG( NAME ) ).toBeUndefined();
+		await fetchSvgIcons();
+		expect( html( renderSVG( NAME ) ) ).toContain( '<svg' );
+		expect(
+			JSON.parse( window.localStorage.getItem( 'iconData' ) )
+		).toEqual( small );
+	} );
+
+	it( 'reads the stored library once', () => {
+		window.localStorage.setItem( 'iconData', JSON.stringify( small ) );
+		const parse = jest.spyOn( JSON, 'parse' );
+		const { renderSVG, default: renderSavedIcon } = openEditor( null );
+		renderSVG( NAME );
+		renderSVG( 'align-right' );
+		renderSavedIcon( NAME );
+		expect( parse ).toHaveBeenCalledTimes( 1 );
+		expect( window.fetch ).not.toHaveBeenCalled();
+	} );
+
+	it( 'asks once when the file cannot be loaded, and again when the picker opens', async () => {
+		const logged = jest.spyOn( console, 'error' ).mockReturnValue();
+		const { renderSVG, fetchSvgIcons } = openEditor( null );
+		renderSVG( NAME );
+		expect( await fetchSvgIcons() ).toBeNull();
+		renderSVG( NAME );
+		expect( window.fetch ).toHaveBeenCalledTimes( 1 );
+		expect( logged ).toHaveBeenCalledTimes( 1 );
+
+		respond();
+		await fetchSvgIcons();
+		expect( html( renderSVG( NAME ) ) ).toContain( '<svg' );
 	} );
 } );
 

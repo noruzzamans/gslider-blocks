@@ -1970,50 +1970,89 @@ var attributes_default = attributes;
 // ../../src/blocks/flexi-content/save.js
 var import_block_editor = require("@wordpress/block-editor");
 
-// ../../src/components/icon-picker/components/fetchSvgicons.js
+// ../../src/utils/iconLibrary.js
 var import_i18n = require("@wordpress/i18n");
+var STORAGE_KEY = "iconData";
+var VERSION_KEY = "iconDataVersion";
+var getPageState = () => {
+  window.gsliderSavedIcons = window.gsliderSavedIcons || {
+    library: null,
+    hasRequested: false,
+    request: null,
+    hasFailed: false
+  };
+  return window.gsliderSavedIcons;
+};
 var getIconsUrl = () => {
-  if (typeof window !== "undefined" && window.GSliderBlocksData) {
-    if (window.GSliderBlocksData.iconsUrl) {
-      return window.GSliderBlocksData.iconsUrl;
-    }
-    if (window.GSliderBlocksData.pluginUrl) {
-      return window.GSliderBlocksData.pluginUrl + "assets/icon-library/font-awesome.json";
+  const { iconsUrl, pluginUrl = "/wp-content/plugins/gslider-blocks/" } = window.GSliderBlocksData || {};
+  return iconsUrl || `${pluginUrl}assets/icon-library/font-awesome.json`;
+};
+var getVersion = () => window.GSliderBlocksData?.iconsVersion || "";
+var readStorage = () => {
+  try {
+    const stored = JSON.parse(window.localStorage.getItem(STORAGE_KEY));
+    return stored && typeof stored === "object" ? {
+      library: stored,
+      version: window.localStorage.getItem(VERSION_KEY) || ""
+    } : null;
+  } catch (error) {
+    return null;
+  }
+};
+var getLoadedLibrary = () => {
+  const state = getPageState();
+  if (!state.library && !state.hasFailed) {
+    const stored = readStorage();
+    if (stored?.version === getVersion()) {
+      state.library = stored.library;
     }
   }
-  return "/wp-content/plugins/gslider-blocks/assets/icon-library/font-awesome.json";
+  return state.library;
 };
-var fetchSvgIcons = async () => {
-  const getDataFromLocalStorage = () => {
-    let data2 = localStorage.getItem("iconData");
-    data2 = data2 ? JSON.parse(data2) : null;
-    return data2;
-  };
-  const fetchFromJson = async () => {
-    try {
-      const iconsUrl = getIconsUrl();
-      const response = await fetch(iconsUrl);
+var keepLibrary = (library) => {
+  const state = getPageState();
+  state.library = library;
+  state.hasFailed = false;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(library));
+    window.localStorage.setItem(VERSION_KEY, getVersion());
+  } catch (error) {
+  }
+  return library;
+};
+var fallBackToOlderLibrary = () => {
+  const state = getPageState();
+  state.hasFailed = true;
+  state.library = readStorage()?.library || null;
+  return state.library;
+};
+var fetchLibrary = () => {
+  const loaded = getLoadedLibrary();
+  if (loaded) {
+    return Promise.resolve(loaded);
+  }
+  const state = getPageState();
+  if (!state.request) {
+    state.request = window.fetch(getIconsUrl()).then((response) => {
       if (!response.ok) {
         throw new Error("Network response was not ok");
       }
-      const data2 = await response.json();
-      localStorage.setItem("iconData", JSON.stringify(data2));
-      return data2;
-    } catch (error) {
+      return response.json();
+    }).then(keepLibrary).catch((error) => {
       console.error(
         (0, import_i18n.__)("Error fetching icon data:", "gslider-blocks"),
         error
       );
-      return null;
-    }
-  };
-  let data = getDataFromLocalStorage();
-  if (!data) {
-    data = await fetchFromJson();
-    data = { ...data };
+      return fallBackToOlderLibrary();
+    }).finally(() => {
+      state.request = null;
+    });
   }
-  return data;
+  return state.request;
 };
+
+// ../../src/components/icon-picker/components/fetchSvgicons.js
+var fetchSvgIcons = () => fetchLibrary();
 var fetchSvgicons_default = fetchSvgIcons;
 
 // ../../src/components/icon-picker/components/icon-picker/controls/parseIcon.js
@@ -2029,7 +2068,6 @@ var parseIcon_default = parseSVG;
 
 // ../../src/utils/savedIcon.js
 var import_jsx_runtime = require("react/jsx-runtime");
-var STORAGE_KEY = "iconData";
 var ALIGN_SHAPES = {
   "align-center": {
     fillRule: "evenodd",
@@ -2051,24 +2089,6 @@ var ALIGN_SHAPES = {
   }
 };
 var printsIcons = true;
-var getPageState = () => {
-  window.gsliderSavedIcons = window.gsliderSavedIcons || {
-    library: null,
-    hasRequested: false
-  };
-  return window.gsliderSavedIcons;
-};
-var readStoredLibrary = () => {
-  try {
-    return JSON.parse(window.localStorage.getItem(STORAGE_KEY));
-  } catch (error) {
-    try {
-      window.localStorage.removeItem(STORAGE_KEY);
-    } catch (storageError) {
-    }
-    return null;
-  }
-};
 var requestLibrary = () => {
   const state = getPageState();
   const url = window.GSliderBlocksData?.iconsUrl;
@@ -2088,25 +2108,16 @@ var requestLibrary = () => {
     loaded = null;
   }
   if (!loaded) {
-    fetchSvgicons_default().catch(() => {
-    });
-    return null;
+    fetchSvgicons_default();
+    return fallBackToOlderLibrary();
   }
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded));
-  } catch (error) {
-  }
-  return loaded;
+  return keepLibrary(loaded);
 };
 var getLibrary = () => {
   if (typeof window === "undefined") {
     return null;
   }
-  const state = getPageState();
-  if (!state.library) {
-    state.library = readStoredLibrary() || requestLibrary();
-  }
-  return state.library;
+  return getLoadedLibrary() || requestLibrary();
 };
 var renderSavedIcon = (icon) => {
   if (!printsIcons) {

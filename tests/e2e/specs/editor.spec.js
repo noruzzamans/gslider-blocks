@@ -458,3 +458,59 @@ test( 'the font control shows the stored font, the color control the right label
 	await hover.click();
 	await expect( labels ).toHaveText( [ 'Background Type', 'Color' ] );
 } );
+
+for ( const [ storage, method ] of [
+	[ 'full', 'setItem' ],
+	[ 'blocked', 'getItem' ],
+] ) {
+	test( `icons show in a browser with ${ storage } storage`, async ( {
+		page,
+	} ) => {
+		let requests = 0;
+		page.on( 'request', ( request ) => {
+			requests += request.url().includes( 'font-awesome.json' ) ? 1 : 0;
+		} );
+		await page.addInitScript( ( name ) => {
+			const original = window.Storage.prototype[ name ];
+			window.Storage.prototype[ name ] = function ( key, ...rest ) {
+				if ( key.startsWith( 'iconData' ) ) {
+					throw new Error( 'No storage' );
+				}
+				return original.call( this, key, ...rest );
+			};
+		}, method );
+		await openEditor( page, '/wp-admin/post-new.php' );
+		await page.evaluate( () => {
+			const { createBlock } = window.wp.blocks;
+			const { dispatch } = window.wp.data;
+			dispatch( 'core/block-editor' ).insertBlock(
+				createBlock( 'gslider-blocks/testimonial', {
+					showQuoteIcon: true,
+					navigationArrowsIconSwitcher: true,
+				} )
+			);
+			dispatch( 'core/edit-post' ).openGeneralSidebar(
+				'edit-post/block'
+			);
+		} );
+
+		const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+		await expect(
+			canvas.locator( '.swiper-button-prev svg' )
+		).toBeVisible();
+		await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount(
+			0
+		);
+		const settings = page.locator( '.block-editor-block-inspector' );
+		await settings
+			.getByRole( 'button', { name: 'Quote Icon', exact: true } )
+			.click();
+		await settings.locator( '.gslider_icon_picker' ).click();
+		const library = page.locator( '.gslider_icon_picker_wrapper_modal' );
+		await library.getByText( 'Brands', { exact: true } ).click();
+		await expect(
+			library.locator( '.gslider_icon svg' ).first()
+		).toBeVisible();
+		expect( requests, 'requests for the icon file' ).toBeLessThan( 3 );
+	} );
+}

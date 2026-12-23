@@ -3,16 +3,19 @@
  * Icons printed by a block's save().
  *
  * The editor compares saved content with what save() prints the moment a page
- * opens. renderSVG() reads the icon library from localStorage and, when it is
- * not there yet, starts a request and prints nothing, so a saved block with
- * icons was reported as invalid in every browser that had not loaded the
- * library before. save() and the deprecated versions print their icons through
+ * opens. When the icon library is not loaded yet, renderSVG() starts a request
+ * and prints nothing, so a saved block with icons was reported as invalid in
+ * every browser that had not loaded the library before. save() and the deprecated versions print their icons through
  * this module instead. The markup is the same as renderSVG() prints.
  */
 import fetchSvgIcons from '@Components/icon-picker/components/fetchSvgicons';
 import parseSVG from '@Components/icon-picker/components/icon-picker/controls/parseIcon';
-
-const STORAGE_KEY = 'iconData';
+import {
+	fallBackToOlderLibrary,
+	getLoadedLibrary,
+	getPageState,
+	keepLibrary,
+} from './iconLibrary';
 
 // The drawings renderSVG() has for these icons in place of the library's.
 const ALIGN_SHAPES = {
@@ -39,34 +42,6 @@ const ALIGN_SHAPES = {
 let printsIcons = true;
 
 /**
- * The library of this page. Every block bundle has its own copy of this
- * module, so it is kept on the window for all of them.
- *
- * @return {{library: Object|null, hasRequested: boolean}} Shared state.
- */
-const getPageState = () => {
-	window.gsliderSavedIcons = window.gsliderSavedIcons || {
-		library: null,
-		hasRequested: false,
-	};
-	return window.gsliderSavedIcons;
-};
-
-const readStoredLibrary = () => {
-	try {
-		return JSON.parse( window.localStorage.getItem( STORAGE_KEY ) );
-	} catch ( error ) {
-		try {
-			// A damaged copy would also stop fetchSvgIcons() from replacing it.
-			window.localStorage.removeItem( STORAGE_KEY );
-		} catch ( storageError ) {
-			// Storage is blocked: there is no copy to remove.
-		}
-		return null;
-	}
-};
-
-/**
  * Loads the icon library before returning.
  *
  * save() cannot wait, so this is a synchronous request. It runs at most once
@@ -75,7 +50,8 @@ const readStoredLibrary = () => {
  *
  * Only the WordPress editor knows where the file is. Outside it, as in the MCP
  * server, nothing is requested. Where a site does not allow the synchronous
- * request, the library is fetched in the background for the next page.
+ * request, the library is fetched in the background for the next page, and a
+ * copy of an older version of the plugin is used until then.
  *
  * @return {Object|null} Icon library, or null when it cannot be loaded.
  */
@@ -98,26 +74,17 @@ const requestLibrary = () => {
 		loaded = null;
 	}
 	if ( ! loaded ) {
-		fetchSvgIcons().catch( () => {} );
-		return null;
+		fetchSvgIcons();
+		return fallBackToOlderLibrary();
 	}
-	try {
-		window.localStorage.setItem( STORAGE_KEY, JSON.stringify( loaded ) );
-	} catch ( error ) {
-		// Storage is full or blocked: this page keeps the copy in memory.
-	}
-	return loaded;
+	return keepLibrary( loaded );
 };
 
 const getLibrary = () => {
 	if ( typeof window === 'undefined' ) {
 		return null;
 	}
-	const state = getPageState();
-	if ( ! state.library ) {
-		state.library = readStoredLibrary() || requestLibrary();
-	}
-	return state.library;
+	return getLoadedLibrary() || requestLibrary();
 };
 
 /**
