@@ -1526,7 +1526,8 @@ $pagination: ".swiper-pagination-product-carousel";
 #{$wrapper}.is-preset-launch,
 #{$wrapper}.is-preset-stage,
 #{$wrapper}.is-preset-mosaic,
-#{$wrapper}.is-preset-journal {
+#{$wrapper}.is-preset-journal,
+#{$wrapper}.is-preset-ticker {
 
 	.gslider-product-carousel-name-link,
 	.gslider-product-carousel-terms a {
@@ -2267,6 +2268,93 @@ $pagination: ".swiper-pagination-product-carousel";
 
 		.gslider-product-carousel-image img {
 			aspect-ratio: 1;
+		}
+	}
+}
+
+/*
+ * Ticker preset: one slim line between two thin lines, with a line after
+ * every product. The wrapper class twice, so these rules win over the ones of
+ * the content position.
+ */
+#{$wrapper}.is-preset-ticker.is-preset-ticker {
+	--gslider-pc-image-inset: 0;
+
+	> .swiper {
+		border-block: 1px solid currentcolor;
+	}
+
+	/*
+	 * Another container name than the content position gives, so the text
+	 * stays beside the small photo however narrow the product is.
+	 */
+	.swiper-slide {
+		container: gslider-pc-ticker / inline-size;
+		box-sizing: border-box;
+		border-inline-end: 1px solid currentcolor;
+	}
+
+	.gslider-product-carousel-card {
+		column-gap: clamp(10px, 5cqi, 16px);
+
+		&:hover,
+		&:focus-within {
+			color: #fff;
+		}
+	}
+
+	.gslider-product-carousel-card > .gslider-product-carousel-image {
+		flex: 0 0 clamp(52px, 26cqi, 84px);
+		width: auto;
+	}
+
+	.gslider-product-carousel-card > .gslider-product-carousel-body {
+		--gslider-pc-body-start: 0;
+
+		flex: 1 1 0;
+	}
+
+	.gslider-product-carousel-name {
+		line-height: 1.3;
+	}
+
+	/* As wide as the photo at most: a longer text wraps. */
+	.gslider-product-carousel-image .onsale,
+	.gslider-product-carousel-image .gslider-product-carousel-out-of-stock {
+		min-width: 0;
+		max-width: 100%;
+		min-height: 0;
+		padding: 3px 6px;
+		border-radius: 0;
+		line-height: 1.25;
+		white-space: normal;
+	}
+
+	/* On a photo this small a badge would hide the product. */
+	@container gslider-pc-ticker (max-width: 260px) {
+
+		.gslider-product-carousel-image .onsale,
+		.gslider-product-carousel-image .gslider-product-carousel-out-of-stock {
+			display: none;
+		}
+	}
+
+	/* The end of the line, not a disc over the moving names. */
+	.gslider-play-pause {
+		inset-block: 0;
+		inset-inline-end: 0;
+		width: 48px;
+		height: 100%;
+		border-radius: 0;
+		background-color: #15171a;
+
+		&:hover {
+			background-color: #3a3f47;
+		}
+
+		&:focus-visible {
+			outline-offset: -6px;
+			box-shadow: none;
 		}
 	}
 }

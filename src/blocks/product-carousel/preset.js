@@ -8,11 +8,11 @@ import presetLaunch, { launchStyles } from './presets/presetLaunch';
 import presetStage, { stageStyles } from './presets/presetStage';
 import presetMosaic, { mosaicStyles } from './presets/presetMosaic';
 import presetJournal, { journalStyles } from './presets/presetJournal';
+import presetTicker, { tickerStyles } from './presets/presetTicker';
 import presetClassicCard, {
 	classicCardStyles,
 } from './presets/presetClassicCard';
 import presetMinimal, { minimalStyles } from './presets/presetMinimal';
-import presetMarqueeRow, { marqueeRowStyles } from './presets/presetMarqueeRow';
 import presetDealCountdown, {
 	dealCountdownStyles,
 } from './presets/presetDealCountdown';
@@ -41,9 +41,9 @@ export const presetStyles = {
 	stage: stageStyles,
 	mosaic: mosaicStyles,
 	journal: journalStyles,
+	ticker: tickerStyles,
 	'classic-card': classicCardStyles,
 	minimal: minimalStyles,
-	'marquee-row': marqueeRowStyles,
 	'deal-countdown': dealCountdownStyles,
 	'hover-actions': hoverActionsStyles,
 	'cart-bar': cartBarStyles,
@@ -64,9 +64,9 @@ export const PRODUCT_CAROUSEL_PRESETS = [
 	presetStage,
 	presetMosaic,
 	presetJournal,
+	presetTicker,
 	presetClassicCard,
 	presetMinimal,
-	presetMarqueeRow,
 	presetDealCountdown,
 	presetHoverActions,
 	presetCartBar,

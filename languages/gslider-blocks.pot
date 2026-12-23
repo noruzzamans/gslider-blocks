@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T19:06:19+00:00\n"
+"POT-Creation-Date: 2026-12-23T19:14:04+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -4521,7 +4521,6 @@ msgid "Side-by-side 2-column horizontal split with hairline border and automatic
 msgstr ""
 
 #: src/blocks/post-carousel/presets/presetMarqueeRow.js:257
-#: src/blocks/product-carousel/presets/presetMarqueeRow.js:111
 msgid "Marquee Row"
 msgstr ""
 
@@ -6519,10 +6518,6 @@ msgstr ""
 msgid "For a new arrival or a campaign: one product at a time, with a large photo beside a very large name, the short description, the price and the button. Autoplay is ready to switch on."
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetMarqueeRow.js:112
-msgid "Compact cards with the image, the name and the price in a continuous moving row, with a pause button."
-msgstr ""
-
 #: src/blocks/product-carousel/presets/presetMinimal.js:265
 msgid "Minimal"
 msgstr ""
@@ -6577,6 +6572,14 @@ msgstr ""
 
 #: src/blocks/product-carousel/presets/presetStudio.js:137
 msgid "Tall photos with no card around them. On hover the second photo shows with the add to cart and quick view buttons on it; touch screens always show the buttons."
+msgstr ""
+
+#: src/blocks/product-carousel/presets/presetTicker.js:115
+msgid "Ticker"
+msgstr ""
+
+#: src/blocks/product-carousel/presets/presetTicker.js:116
+msgid "One slim moving line of small photos with a name and a price, for the top of a shop or between two sections. It has a pause button."
 msgstr ""
 
 #: src/blocks/testimonial/edit.js:1115
