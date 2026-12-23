@@ -1384,7 +1384,8 @@ $pagination: ".swiper-pagination-product-carousel";
 #{$wrapper}.is-preset-big-sale,
 #{$wrapper}.is-preset-spec,
 #{$wrapper}.is-preset-noir,
-#{$wrapper}.is-preset-candy {
+#{$wrapper}.is-preset-candy,
+#{$wrapper}.is-preset-launch {
 
 	.gslider-product-carousel-name-link,
 	.gslider-product-carousel-terms a {
@@ -1729,6 +1730,118 @@ $pagination: ".swiper-pagination-product-carousel";
 
 		.gslider-product-carousel-actions > .button.product_type_simple.add_to_cart_button:not(.loading):hover {
 			rotate: 90deg;
+		}
+	}
+}
+
+/*
+ * Launch preset: the photo fills its side of the card, and the text is a
+ * group in the middle of the other side. The class is doubled to win over the
+ * generated content position rules, which leave the photo its own height.
+ */
+#{$wrapper}.is-preset-launch.is-preset-launch {
+	--gslider-pc-image-inset: 20px;
+	--gslider-pc-body-start: 0;
+
+	.gslider-product-carousel-card {
+		overflow: hidden;
+		column-gap: 0;
+	}
+
+	.gslider-product-carousel-card > .gslider-product-carousel-body {
+		padding: 24px 20px;
+	}
+
+	.gslider-product-carousel-rating {
+		margin: 0 0 10px;
+		font-size: 15px;
+	}
+
+	.gslider-product-carousel-name {
+		margin-bottom: 14px;
+		letter-spacing: -0.03em;
+		line-height: 1.05;
+		text-wrap: balance;
+	}
+
+	.gslider-product-carousel-description {
+		max-width: 38em;
+	}
+
+	.gslider-product-carousel-buy-line {
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: flex-start;
+		gap: 12px 24px;
+		padding-top: 18px;
+
+		> .gslider-product-carousel-price {
+			flex: 0 1 auto;
+		}
+
+		> .gslider-product-carousel-actions {
+			justify-content: flex-start;
+		}
+
+		/* Under the button and no wider, so an added product does not move it. */
+		.added_to_cart,
+		.gslider-product-carousel-cart-message:not(:empty) {
+			flex: none;
+			width: 0;
+			min-width: 100%;
+			margin: 0;
+			margin-inline-end: -8px; /* The gap before it. */
+		}
+	}
+
+	.gslider-product-carousel-price del {
+		font-size: 0.7em;
+	}
+
+	/* Beside the photo; the slide has this name only on such a device. */
+	@container gslider-pc-side (min-width: 600px) {
+
+		.gslider-product-carousel-card > .gslider-product-carousel-image {
+			align-self: stretch;
+			flex: 0 0 clamp(50%, 100cqi - 460px, 56%);
+			width: auto;
+		}
+
+		.gslider-product-carousel-image-link,
+		.gslider-product-carousel-image img {
+			display: block;
+			height: 100%;
+		}
+
+		.gslider-product-carousel-card > .gslider-product-carousel-body {
+			padding: 32px clamp(24px, 5cqi, 72px);
+		}
+
+		.gslider-product-carousel-buy-line {
+			margin-top: 0;
+
+			/* The new lines use the card's padding, so the text hardly moves. */
+			&:has(.added_to_cart) {
+				margin-bottom: -32px;
+			}
+		}
+	}
+
+	/* Too narrow for both: the photo above the text, as on phones. */
+	@container gslider-pc-side (max-width: 599px) {
+
+		.gslider-product-carousel-card {
+			flex-direction: column;
+		}
+
+		.gslider-product-carousel-card > .gslider-product-carousel-image {
+			align-self: auto;
+			flex: 0 1 auto;
+			width: auto;
+		}
+
+		.gslider-product-carousel-card > .gslider-product-carousel-body {
+			justify-content: normal;
 		}
 	}
 }

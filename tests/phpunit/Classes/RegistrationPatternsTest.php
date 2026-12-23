@@ -357,7 +357,7 @@ class RegistrationPatternsTest {
 			'woocommerce-new-arrivals-carousel'      => array( 'latest', 'classic-card' ),
 			'woocommerce-on-sale-countdown-carousel' => array( 'on_sale', 'deal-countdown' ),
 			'woocommerce-best-sellers-carousel'      => array( 'best_selling', 'classic-card' ),
-			'woocommerce-featured-product-hero'      => array( 'featured', 'product-hero' ),
+			'woocommerce-featured-product-hero'      => array( 'featured', 'launch' ),
 			'woocommerce-related-products-carousel'  => array( 'related', 'classic-card' ),
 			'woocommerce-shop-by-price-carousel'     => array( 'latest', 'classic-card' ),
 		);

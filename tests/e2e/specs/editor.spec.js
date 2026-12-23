@@ -596,9 +596,9 @@ test( 'a preset of the product carousel changes the cards and the slider at once
 		} );
 	} );
 	const settings = page.locator( '.block-editor-block-inspector' );
-	await settings.getByText( 'Product Hero', { exact: true } ).click();
+	await settings.getByText( 'Launch', { exact: true } ).click();
 	expect( await page.evaluate( () => window.gsliderPresetChange ) ).toEqual( {
-		preset: 'product-hero',
+		preset: 'launch',
 		newSlider: true,
 		started: true,
 	} );
