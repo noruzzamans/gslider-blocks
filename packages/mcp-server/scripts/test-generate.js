@@ -904,6 +904,21 @@ if (
 	);
 }
 
+// Without a preset the block gets the default one, as a new block in the editor.
+const productPlain = await generate( { blockSlug: 'product-carousel' } );
+const productDefaultPreset = productBundled.presets.find(
+	( item ) => item.isDefault
+);
+for ( const { label, value } of productDefaultPreset.attributes ) {
+	if (
+		JSON.stringify(
+			{ ...productDefaults, ...productPlain.attributes }[ label ]
+		) !== JSON.stringify( value )
+	) {
+		fail( `product-carousel without a preset misses ${ label }` );
+	}
+}
+
 // Every preset generates and validates; a preset's spacing reaches the styles.
 for ( const preset of productBundled.presets.map( ( item ) => item.value ) ) {
 	const result = await generate( { blockSlug: 'product-carousel', preset } );

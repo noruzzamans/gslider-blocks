@@ -258,6 +258,9 @@ export const cardParts = ( attributes ) => ( {
 	showQuickView: onAnyDevice( attributes.showQuickView, false ),
 	quickViewText: attributes.quickViewText || '',
 	quickViewStyle: attributes.quickViewStyle || 'text',
+	imageOnEveryDevice: [ 'Desktop', 'Tablet', 'Mobile' ].every(
+		( device ) => attributes.showProductImage?.[ device ] !== false
+	),
 	shareText: attributes.shareButtonText || '',
 	shareNetworks: attributes.shareNetworks || [],
 	metaShown: {

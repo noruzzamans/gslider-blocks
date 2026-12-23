@@ -297,7 +297,7 @@ export const generateBlockToolDefinition = {
 			preset: {
 				type: 'string',
 				description:
-					'product-carousel only: a card preset slug (studio, classic-card, minimal, responsive-grid, center-spotlight, marquee-row, overlay, horizontal-split, product-hero, deal-countdown, hover-actions, cart-bar). Applied as the editor applies it.',
+					'product-carousel only: a card preset slug (studio, classic-card, minimal, responsive-grid, center-spotlight, marquee-row, horizontal-split, product-hero, deal-countdown, hover-actions, cart-bar). Applied as the editor applies it; without one, the default preset is.',
 			},
 			source: {
 				type: 'string',
@@ -692,10 +692,17 @@ function generate( input: GenerateInput ) {
 		changed[ schema.slideField ] = slides;
 	}
 
-	if ( input.preset !== undefined ) {
+	// A block with an ID does not get its preset on insertion, so a product
+	// carousel without a preset gets the default one here.
+	const preset =
+		input.preset ??
+		( PRODUCT_SLUGS.includes( slug ) && overrides.presetStyle === undefined
+			? bundled.presets?.find( ( item ) => item?.isDefault )?.value
+			: undefined );
+	if ( preset !== undefined ) {
 		Object.assign(
 			changed,
-			presetUpdates( slug, bundled, input.preset, defaults )
+			presetUpdates( slug, bundled, preset, defaults )
 		);
 	}
 	if ( input.source !== undefined ) {

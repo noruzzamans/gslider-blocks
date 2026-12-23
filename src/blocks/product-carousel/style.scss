@@ -783,8 +783,8 @@ $pagination: ".swiper-pagination-product-carousel";
 		inset-inline-end: calc(var(--gslider-pc-image-inset, 8px) + 52px);
 	}
 
-	/* Stays hidden until the script shows it, over the per-device display rule. */
-	.gslider-product-carousel-actions .gslider-product-carousel-quick-view-button[hidden] {
+	/* Hidden until the script shows it, over the per-device display rules. */
+	.gslider-product-carousel-actions .gslider-product-carousel-quick-view-button.gslider-product-carousel-quick-view-button[hidden] {
 		display: none;
 	}
 

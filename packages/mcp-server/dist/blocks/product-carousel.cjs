@@ -3825,6 +3825,11 @@ var buildContentPositionStyles = (attributes2, device, wrapper) => {
       floating ? rule(
         `${actions} > .added_to_cart, ${actions} > .gslider-product-carousel-cart-message, ${actions} > .gslider-product-carousel-variations, ${actions} > .gslider-product-carousel-share`,
         actionsOver ? "padding: 6px 10px;" : "padding: 0;"
+      ) : "",
+      /* The rules above outweigh the stylesheet's colour of an error. */
+      floating && panelText ? rule(
+        `${actions} > .gslider-product-carousel-cart-message.is-error`,
+        "color: #b32d2e;"
       ) : ""
     ].join(" ");
     return margins ? `${over} ${margins}` : over;
@@ -4355,6 +4360,14 @@ var buildCardDeviceStyles = (attributes2, device, wrapper) => {
         `display: ${isShown(attributes2, key, device) ? display : "none"};`
       )
     ),
+    /* The quick view icon hides with the image it sits on. Where the
+       image is off, the text button in the actions row takes its place. */
+    attributes2.quickViewStyle === "icon" && ["Desktop", "Tablet", "Mobile"].some(
+      (each) => !isShown(attributes2, "showProductImage", each)
+    ) ? rule2(
+      `${wrapper} .gslider-product-carousel-actions > .gslider-product-carousel-quick-view-button`,
+      `display: ${!isShown(attributes2, "showProductImage", device) && isShown(attributes2, "showQuickView", device) ? "inline-block" : "none"};`
+    ) : "",
     rule2(
       `${wrapper} .gslider-product-carousel-card`,
       [

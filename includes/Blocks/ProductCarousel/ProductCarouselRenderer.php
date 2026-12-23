@@ -550,6 +550,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $context['show_quick_view']         = isset( $attributes['showQuickView'] ) && is_array( $attributes['showQuickView'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showQuickView'] );
             $context['quick_view_text']         = isset( $attributes['quickViewText'] ) && is_string( $attributes['quickViewText'] ) ? $attributes['quickViewText'] : '';
             $context['quick_view_style']        = isset( $attributes['quickViewStyle'] ) && 'icon' === $attributes['quickViewStyle'] ? 'icon' : 'text';
+            $context['image_on_every_device']   = ! isset( $attributes['showProductImage'] ) || ! is_array( $attributes['showProductImage'] ) || ! in_array( false, $attributes['showProductImage'], true );
             $context['show_quantity']           = isset( $attributes['showQuantity'] ) && is_array( $attributes['showQuantity'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showQuantity'] );
             $context['show_share']              = isset( $attributes['showShareButton'] ) && is_array( $attributes['showShareButton'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showShareButton'] );
             $context['share_text']              = isset( $attributes['shareButtonText'] ) && is_string( $attributes['shareButtonText'] ) ? $attributes['shareButtonText'] : '';

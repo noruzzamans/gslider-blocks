@@ -346,6 +346,13 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 						actionsOver ? 'padding: 6px 10px;' : 'padding: 0;'
 				  )
 				: '',
+			/* The rules above outweigh the stylesheet's colour of an error. */
+			floating && panelText
+				? rule(
+						`${ actions } > .gslider-product-carousel-cart-message.is-error`,
+						'color: #b32d2e;'
+				  )
+				: '',
 		].join( ' ' );
 		return margins ? `${ over } ${ margins }` : over;
 	}

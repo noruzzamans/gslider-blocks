@@ -113,7 +113,9 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          *   category and tag labels, default false.
          * - `show_quick_view`: the quick view button (`quick_view_text`), default
          *   off; `quick_view_style` `text` (default) or `icon`, a round button in
-         *   the top corner of the image.
+         *   the top corner of the image. With `image_on_every_device` false
+         *   (default true) the text button prints too, for the devices that hide
+         *   the image; styling.js shows one of the two.
          * - `show_stock`, `show_stock_bar`: whether WooCommerce's stock text and a
          *   sold / available bar print, default false.
          * - `badge_content`: `text` (default), `percentage` or `both` on the sale badge.
@@ -326,7 +328,8 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
 
             // The icon sits on the image; without an image the button keeps its text.
             $quick_on_image = '' !== $image && 'icon' === ( $context['quick_view_style'] ?? 'text' );
-            $quick          = ! empty( $context['show_quick_view'] ) ? self::render_quick_view_button( $product, (string) ( $context['quick_view_text'] ?? '' ), $name, $quick_on_image ) : '';
+            $quick_text     = (string) ( $context['quick_view_text'] ?? '' );
+            $quick          = ! empty( $context['show_quick_view'] ) ? self::render_quick_view_button( $product, $quick_text, $name, $quick_on_image ) : '';
             $quick_on_image = $quick_on_image && '' !== $quick;
 
             $html  = '<div class="' . esc_attr( $slide_class ) . '">' . "\n";
@@ -352,7 +355,8 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
                 }
                 if ( $quick_on_image ) {
                     $html .= '            ' . $quick . "\n"; // Escaped by render_quick_view_button().
-                    $quick = '';
+                    // A device that hides the image shows the text button; styling.js picks one.
+                    $quick = self::shows( $context, 'image_on_every_device' ) ? '' : self::render_quick_view_button( $product, $quick_text, $name );
                 }
                 $html .= '        </div>' . "\n";
             }

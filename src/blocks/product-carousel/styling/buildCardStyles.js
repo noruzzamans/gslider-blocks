@@ -1078,6 +1078,22 @@ export const buildCardDeviceStyles = ( attributes, device, wrapper ) => {
 				};`
 			)
 		),
+		/* The quick view icon hides with the image it sits on. Where the
+		   image is off, the text button in the actions row takes its place. */
+		attributes.quickViewStyle === 'icon' &&
+		[ 'Desktop', 'Tablet', 'Mobile' ].some(
+			( each ) => ! isShown( attributes, 'showProductImage', each )
+		)
+			? rule(
+					`${ wrapper } .gslider-product-carousel-actions > .gslider-product-carousel-quick-view-button`,
+					`display: ${
+						! isShown( attributes, 'showProductImage', device ) &&
+						isShown( attributes, 'showQuickView', device )
+							? 'inline-block'
+							: 'none'
+					};`
+			  )
+			: '',
 		rule(
 			`${ wrapper } .gslider-product-carousel-card`,
 			[

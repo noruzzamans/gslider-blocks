@@ -479,6 +479,12 @@ describe( 'Product Carousel content position', () => {
 		expect( css( 'Desktop' ) ).toContain(
 			`${ ACTIONS } > .added_to_cart { margin-inline-start: 0; }`
 		);
+		// A failed add keeps its error colour, over the photo and in the card.
+		for ( const device of [ 'Desktop', 'Mobile' ] ) {
+			expect( css( device ) ).toContain(
+				`${ ACTIONS } > .gslider-product-carousel-cart-message.is-error { color: #b32d2e; }`
+			);
+		}
 		// A device that keeps the buttons in the card takes it back.
 		expect( css( 'Mobile' ) ).toContain(
 			'background-color: transparent; color: inherit; }'

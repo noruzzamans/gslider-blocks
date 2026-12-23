@@ -958,6 +958,7 @@ const QuickViewButton = ( { text, name, isIcon, onClick } ) => {
  * @param {boolean} props.showQuickView        Whether the quick view button shows.
  * @param {string}  props.quickViewText        Custom quick view text, or empty.
  * @param {string}  props.quickViewStyle       `text`, or `icon` for a round button on the image.
+ * @param {boolean} props.imageOnEveryDevice   Whether no device hides the image.
  * @param {string}  props.shareText            Custom share button text, or empty.
  * @param {Array}   props.shareNetworks        Chosen share network links.
  * @param {Object}  props.metaShown            Which details show: `{ sku, brand, weight, dimensions }`.
@@ -1018,6 +1019,7 @@ const ProductCard = ( {
 	showQuickView = false,
 	quickViewText = '',
 	quickViewStyle = 'text',
+	imageOnEveryDevice = true,
 	shareText = '',
 	shareNetworks = [],
 	metaShown = {},
@@ -1152,14 +1154,9 @@ const ProductCard = ( {
 	// The icon sits on the image; without an image the button keeps its text.
 	const quickViewOnImage =
 		showQuickView && showImage && quickViewStyle === 'icon';
-	const quickView = showQuickView && (
-		<QuickViewButton
-			text={ quickViewText }
-			name={ name }
-			isIcon={ quickViewOnImage }
-			onClick={ stay }
-		/>
-	);
+	// A device that hides the image shows the text button; styling.js picks one.
+	const quickViewInRow =
+		showQuickView && ( ! quickViewOnImage || ! imageOnEveryDevice );
 
 	// The parts of the body, printed in the order the block sets.
 	const parts = {
@@ -1237,9 +1234,7 @@ const ProductCard = ( {
 				showBar={ showStockBar }
 			/>
 		),
-		button: ( showButton ||
-			( showQuickView && ! quickViewOnImage ) ||
-			showShare ) && (
+		button: ( showButton || quickViewInRow || showShare ) && (
 			<div className="gslider-product-carousel-actions">
 				{ showButton && showVariations && (
 					<VariationChooser product={ product } />
@@ -1275,7 +1270,14 @@ const ProductCard = ( {
 								.trim() || __( 'Buy now', 'gslider-blocks' ) }
 						</a>
 					) }
-				{ ! quickViewOnImage && quickView }
+				{ quickViewInRow && (
+					<QuickViewButton
+						text={ quickViewText }
+						name={ name }
+						isIcon={ false }
+						onClick={ stay }
+					/>
+				) }
 				{ showShare && (
 					<ShareArea
 						name={ name }
@@ -1368,7 +1370,14 @@ const ProductCard = ( {
 								</div>
 							)
 						) }
-						{ quickViewOnImage && quickView }
+						{ quickViewOnImage && (
+							<QuickViewButton
+								text={ quickViewText }
+								name={ name }
+								isIcon
+								onClick={ stay }
+							/>
+						) }
 					</div>
 				) }
 				<div className="gslider-product-carousel-body">

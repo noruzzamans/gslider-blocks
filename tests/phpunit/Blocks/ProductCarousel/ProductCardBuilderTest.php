@@ -1544,6 +1544,10 @@ class ProductCardBuilderTest {
 
 		$html = ProductCardBuilder::render_card( $product, array( 'show_quick_view' => true, 'quick_view_style' => 'icon', 'show_image' => false ) );
 		$this->assert_contains( 'aria-label="Quick view: Cap">Quick view</button>', $html, 'Without an image the button keeps its text' );
+
+		$html = ProductCardBuilder::render_card( $product, array( 'show_quick_view' => true, 'quick_view_style' => 'icon', 'image_on_every_device' => false ) );
+		$this->assert_same( 2, substr_count( $html, 'data-gslider-quick-view=' ), 'An image that some devices hide gets a text button beside the icon' );
+		$this->assert_true( strpos( $html, 'aria-label="Quick view: Cap">Quick view</button>' ) > strpos( $html, 'add_to_cart_button' ), 'The text button is in the actions row' );
 	}
 
 	/**

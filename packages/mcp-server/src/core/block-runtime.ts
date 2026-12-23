@@ -14,6 +14,7 @@ export interface BundledBlock {
 	deprecated: unknown[];
 	/** Presets the block's picker offers: `{ value, attributes: [ { label, value } ] }`. */
 	presets?: Array< {
+		isDefault?: boolean;
 		value?: string;
 		attributes?: Array< { label?: string; value?: unknown } >;
 	} >;
