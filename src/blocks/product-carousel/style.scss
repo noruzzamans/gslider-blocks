@@ -1182,16 +1182,26 @@ $pagination: ".swiper-pagination-product-carousel";
 	 */
 	.gslider-product-carousel-buy-line {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0 12px;
+		gap: 8px 12px;
 		margin-top: auto;
 		padding-top: 12px;
 
+		/* The View cart link wraps under the button, which stays in its place. */
+		&:has(.added_to_cart) {
+			flex-wrap: nowrap;
+		}
+
 		> .gslider-product-carousel-price {
 			flex: 1 1 0;
-			min-width: 30%;
+			min-width: min-content;
 			margin: 0;
+
+			.amount {
+				white-space: nowrap;
+			}
 		}
 
 		> .gslider-product-carousel-actions {
@@ -1206,6 +1216,11 @@ $pagination: ".swiper-pagination-product-carousel";
 
 			> * {
 				margin-inline: 0;
+			}
+
+			/* A long button goes under the price before its text breaks. */
+			> .button {
+				white-space: nowrap;
 			}
 		}
 
@@ -1658,7 +1673,7 @@ $pagination: ".swiper-pagination-product-carousel";
 	}
 }
 
-[dir="rtl"] #{$wrapper}.has-icon-button .gslider-product-carousel-actions > .button:not(.add_to_cart_button)::before {
+[dir="rtl"] #{$wrapper}.has-icon-button .gslider-product-carousel-actions > .button:not(.product_type_simple.add_to_cart_button)::before {
 	transform: scaleX(-1);
 }
 
