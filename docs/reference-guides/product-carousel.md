@@ -43,7 +43,7 @@ Every feature is free. They are listed by area.
   - autoplay with a play/pause button and a progress line;
   - entrance and hover animations;
   - hiding the block on chosen devices.
-- **Look:** 16 presets (Studio, the default, Runway, Big Sale, Spec, Noir, Candy, Launch, Stage, Classic Card, Minimal, Responsive Grid, Marquee Row, Horizontal Split, Deal Countdown, Hover Actions, Cart Bar) and ready-made colour schemes.
+- **Look:** 16 presets (Studio, the default, Runway, Big Sale, Spec, Noir, Candy, Launch, Stage, Mosaic, Classic Card, Minimal, Marquee Row, Horizontal Split, Deal Countdown, Hover Actions, Cart Bar) and ready-made colour schemes.
 - **Store and site:**
   - add to cart through the Store API, safe on cached pages, which refreshes the Mini-Cart and Cart blocks;
   - WooCommerce's product list and product view events;
@@ -112,7 +112,7 @@ The attributes that decide which products show and how the carousel behaves:
 | `relatedProduct`, `relatedFallback` | number, string | `0`, `none` | The product of related, upsells and cross-sells (0 is the page's product), and what shows without one. For recently viewed and in the cart, what shows with no history or an empty cart. |
 | `variationCards` | string | `off` | `variations` or `both`: variable products show one card per variation (category, tag, brand, taxonomy, picked and on-sale sources). |
 | `cardSource` | string | `gslider` | `theme` prints the theme's own shop card (`content-product.php`). |
-| `presetStyle` | string | `studio` | One of sixteen presets: `studio`, `runway`, `big-sale`, `spec`, `noir`, `candy`, `launch`, `stage`, `classic-card`, `minimal`, `responsive-grid`, `marquee-row`, `horizontal-split`, `deal-countdown`, `hover-actions` or `cart-bar`. |
+| `presetStyle` | string | `studio` | One of sixteen presets: `studio`, `runway`, `big-sale`, `spec`, `noir`, `candy`, `launch`, `stage`, `mosaic`, `classic-card`, `minimal`, `marquee-row`, `horizontal-split`, `deal-countdown`, `hover-actions` or `cart-bar`. |
 | `carouselMode` | string | `carousel` | `carousel`, `marquee`, or `mobile-only` (a grid on desktops). |
 | `carouselLabel` | string | `''` | The region's name for screen readers; empty: named by the source. |
 | `hideOnDevice` | object | all `false` | Hides the whole block on chosen devices with CSS. |
@@ -186,6 +186,7 @@ The patterns name their preset (`presetStyle`) and have no `blockId`. On insert,
 - **Content over the image:** `contentPosition` `over` puts the text on a rounded caption. With `contentOverStyle` `fade`, the card color fades into the photo instead; the photo's link stays clickable between the texts.
 - **A color for each card:** with `cardColors`, the cards take `cardColorOne` to `cardColorFour` in turn, through an `is-color-1` to `is-color-4` class on the card, so a looping carousel keeps them.
 - **Icon button:** with `addToCartStyle` `icon`, the wrapper has `has-icon-button` and the add to cart button shows a plus, or an arrow when it opens the product. The button's text stays in the markup for screen readers.
+- **Large first product:** `largeFirstProduct` adds `has-large-first` to the wrapper in the "Desktop Grid / Mobile Carousel" mode with two or more columns, and `is-grid-4` with four. The first product takes two columns and two rows; with four columns, and in a narrow space with two, the last cards widen so the grid has no empty space. The setting shows for the Mosaic preset, whose card has a large form.
 - **Sale price first:** `salePriceFirst` adds `has-sale-price-first` to the wrapper. Only the drawn order changes; screen readers still hear the original price first.
 - **Buttons on the photo:** with `actionsOverImageStyle` `floating`, the buttons over the image have no panel behind them, and the View cart link and the message get a background of their own. With `quickViewStyle` `icon`, quick view is a round button in the top corner of the image; a card without an image, or a device that hides it, shows the text button.
 - **Rating in place of the price:** with `swapPriceWithRating`, a card that shows both marks the rating `is-shown-on-hover` and the price `is-hidden-on-hover`. Devices with hover show the rating instead of the price while the card is hovered or holds the keyboard focus; the one out of sight stays readable by screen readers. Touch screens show both.

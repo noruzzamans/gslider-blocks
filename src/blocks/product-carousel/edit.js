@@ -92,6 +92,27 @@ export const imageClasses = ( attributes ) =>
 			: '',
 	].filter( Boolean );
 
+/**
+ * Wrapper classes for the desktop grid with a large first product, as
+ * ProductCarouselRenderer::grid_classes() prints them on the page.
+ *
+ * @param {Object} attributes Block attributes.
+ * @return {string[]} Classes.
+ */
+export const gridClasses = ( attributes ) => {
+	const columns = parseInt( attributes.desktopGridColumns ?? 3, 10 );
+	if (
+		! attributes.largeFirstProduct ||
+		attributes.carouselMode !== 'mobile-only' ||
+		! ( columns > 1 )
+	) {
+		return [];
+	}
+	return columns === 4
+		? [ 'has-large-first', 'is-grid-4' ]
+		: [ 'has-large-first' ];
+};
+
 /** Editor-only attributes that must not make useBlockIdGenerator issue a new ID. */
 const BLOCK_ID_EXCLUDE_KEYS = [ 'deviceType' ];
 
@@ -247,6 +268,7 @@ export default function Edit( {
 			( shown.carouselMode || 'carousel' ) === 'carousel'
 				? 'has-centered-slides'
 				: '',
+			...gridClasses( shown ),
 			...badgeClasses( shown ),
 			...imageClasses( shown ),
 			( shown.globalClass || '' ).trim(),

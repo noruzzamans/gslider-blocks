@@ -66,6 +66,7 @@ export const minimalStyles = {
 	paginationProgressbarHeight: allDevices( '' ),
 	desktopGridColumns: 3,
 	desktopGridGap: 24,
+	largeFirstProduct: false,
 	marqueeSpeed: 6000,
 
 	/* Card parts: image, name and price only. */

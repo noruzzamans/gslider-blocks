@@ -408,6 +408,10 @@ class ProductCarouselRendererTest {
 		$this->assert_contains( 'has-sale-price-first', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'salePriceFirst' => true ) ) ), 'The sale price first is a wrapper class' );
 		$this->assert_contains( 'has-centered-slides', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'centeredSlides' => true ) ) ), 'Centred slides are a wrapper class' );
 		$this->assert_not_contains( 'has-centered-slides', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'centeredSlides' => true, 'carouselMode' => 'marquee' ) ) ), 'A marquee has no middle slide' );
+		$this->assert_same( array( 'has-large-first', 'is-grid-4' ), ProductCarouselRenderer::grid_classes( array( 'largeFirstProduct' => true, 'carouselMode' => 'mobile-only', 'desktopGridColumns' => 4 ) ), 'A large first product in a grid of four columns' );
+		$this->assert_same( array( 'has-large-first' ), ProductCarouselRenderer::grid_classes( array( 'largeFirstProduct' => true, 'carouselMode' => 'mobile-only' ) ), 'The default grid has three columns' );
+		$this->assert_same( array(), ProductCarouselRenderer::grid_classes( array( 'largeFirstProduct' => true, 'carouselMode' => 'mobile-only', 'desktopGridColumns' => 1 ) ), 'One column has no large product' );
+		$this->assert_same( array(), ProductCarouselRenderer::grid_classes( array( 'largeFirstProduct' => true ) ), 'Only the desktop grid has a large first product' );
 		$this->assert_contains( 'is-preset-x-y ', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'presetStyle' => 'x"-y' ) ) ) . ' ', 'An unsafe preset slug is sanitized' );
 		$this->assert_contains( 'is-preset-studio', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'presetStyle' => '"<>' ) ) ), 'A slug with nothing usable falls back to the default preset' );
 		$this->assert_contains( '<div class="swiper" role="region" aria-label="Latest products">', $html, 'The slider is a region named by its source' );

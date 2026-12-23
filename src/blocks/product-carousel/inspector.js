@@ -12,6 +12,7 @@
 
 import { __ } from '@wordpress/i18n';
 import { useState, memo } from '@wordpress/element';
+import { ToggleControl } from '@wordpress/components';
 import InspectorControl from '@Components/inspector-controls';
 import AdvancedTab from '@Carousel/inspector/AdvancedTab';
 import CarouselSettingsPanel from '@Carousel/inspector/CarouselSettingsPanel';
@@ -231,6 +232,27 @@ const Inspector = ( { attributes, setAttributes } ) => {
 							deviceType={ deviceType }
 							setAttributes={ setAttributes }
 						/>
+						{ /* The card layouts of the other presets have no large form. */ }
+						{ attributes.presetStyle === 'mosaic' &&
+							attributes.carouselMode === 'mobile-only' && (
+								<ToggleControl
+									__nextHasNoMarginBottom
+									label={ __(
+										'Large First Product',
+										'gslider-blocks'
+									) }
+									help={ __(
+										'In the desktop grid, the first product takes the place of four.',
+										'gslider-blocks'
+									) }
+									checked={ !! attributes.largeFirstProduct }
+									onChange={ ( value ) =>
+										setAttributes( {
+											largeFirstProduct: value,
+										} )
+									}
+								/>
+							) }
 					</CarouselSettingsPanel>
 					{ showNavigation?.[ deviceType ] && (
 						<NavigationSettingsPanel

@@ -20,6 +20,116 @@
 $wrapper: ".gslider-product-carousel-wrapper";
 $pagination: ".swiper-pagination-product-carousel";
 
+/* A card taller than its photo's own shape: the photo fills the space. */
+@mixin photo-fills-card {
+
+	.gslider-product-carousel-image {
+		flex: 1 1 200px;
+	}
+
+	.gslider-product-carousel-image-link,
+	.gslider-product-carousel-image img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		aspect-ratio: auto;
+	}
+}
+
+/* A card two columns wide: the photo and the text have a column each. */
+@mixin wide-card {
+	--gslider-pc-small-actions: block;
+
+	@include photo-fills-card;
+
+	.gslider-product-carousel-card {
+		flex-direction: row;
+		align-items: stretch;
+	}
+
+	.gslider-product-carousel-image {
+		flex: 0 0 50%;
+		width: auto;
+		min-height: 200px;
+	}
+
+	.gslider-product-carousel-body {
+		flex: 1 1 0;
+		justify-content: center;
+		min-width: 0;
+	}
+
+	.gslider-product-carousel-actions:last-child {
+		margin-top: 0;
+	}
+}
+
+/*
+ * The desktop grid with a large first product: two columns wide and two rows
+ * high, in rows of one height. In a narrow space, such as a content column,
+ * the grid has two columns.
+ *
+ * Any number of products fills the grid where it has two or four columns:
+ * the last cards, and with one card too many the second one, get two columns.
+ */
+@mixin large-first-grid {
+
+	> .swiper {
+		container: gslider-pc-grid / inline-size;
+
+		> .swiper-wrapper {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			grid-auto-rows: 1fr;
+
+			@container gslider-pc-grid (min-width: 800px) {
+				grid-template-columns: repeat(var(--gslider-desktop-grid-columns, 3), minmax(0, 1fr));
+			}
+
+			> .swiper-slide {
+				display: flex;
+
+				&:first-child {
+					grid-area: span 2 / span 2;
+
+					@include photo-fills-card;
+				}
+
+				@container gslider-pc-grid (max-width: 799px) {
+
+					&:last-child:nth-child(even) {
+						grid-column: span 2;
+
+						@include wide-card;
+					}
+				}
+			}
+		}
+	}
+
+	&.is-grid-4 > .swiper > .swiper-wrapper > .swiper-slide {
+
+		@container gslider-pc-grid (min-width: 800px) {
+
+			&:nth-child(2):nth-last-child(4n + 1),
+			&:last-child:nth-child(4n + 2),
+			&:last-child:nth-child(4n + 3),
+			&:last-child:nth-child(4n + 4),
+			&:nth-last-child(2):nth-child(4n + 5),
+			&:nth-last-child(2):nth-child(4n + 2) {
+				grid-column: span 2;
+
+				@include wide-card;
+			}
+
+			/* Two products: the second is as large as the first. */
+			&:nth-child(2):last-child {
+				grid-row: span 2;
+			}
+		}
+	}
+}
+
 @keyframes gslider-product-carousel-spin {
 
 	to {
@@ -1271,6 +1381,20 @@ $pagination: ".swiper-pagination-product-carousel";
 	@include modes.marquee($pagination);
 	@include modes.mobile-only($pagination);
 
+	/* The desktop grid with a large first product. */
+	&.is-mode-mobile-only.has-large-first {
+
+		@media (min-width: 1025px) {
+
+			@include large-first-grid;
+		}
+
+		&.editor-device-desktop {
+
+			@include large-first-grid;
+		}
+	}
+
 	/*
 	 * Fade stacks the slides and shows the active one, as in Post Carousel:
 	 * the others are hidden from the keyboard and assistive technology too.
@@ -1386,7 +1510,8 @@ $pagination: ".swiper-pagination-product-carousel";
 #{$wrapper}.is-preset-noir,
 #{$wrapper}.is-preset-candy,
 #{$wrapper}.is-preset-launch,
-#{$wrapper}.is-preset-stage {
+#{$wrapper}.is-preset-stage,
+#{$wrapper}.is-preset-mosaic {
 
 	.gslider-product-carousel-name-link,
 	.gslider-product-carousel-terms a {
@@ -1908,6 +2033,116 @@ $pagination: ".swiper-pagination-product-carousel";
 			.gslider-product-carousel-body {
 				transition: none;
 			}
+		}
+	}
+}
+
+/*
+ * Mosaic preset: in the desktop grid the large first product has its text in
+ * a bar on the photo, and the small cards have no button. In the row on
+ * tablets and phones every card is the same.
+ */
+@mixin mosaic-grid {
+
+	> .swiper > .swiper-wrapper > .swiper-slide {
+
+		.gslider-product-carousel-actions {
+			display: var(--gslider-pc-small-actions, none);
+		}
+
+		&:first-child {
+
+			.gslider-product-carousel-card {
+				position: relative;
+				min-height: 360px;
+			}
+
+			.gslider-product-carousel-image {
+				position: absolute;
+				inset: 0;
+			}
+
+			.gslider-product-carousel-body {
+				position: absolute;
+				inset: auto 12px 12px;
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) auto;
+				align-items: center;
+				gap: 0 14px;
+				width: auto;
+				padding: 14px 14px 14px 18px;
+				border-radius: 14px;
+				background-color: inherit;
+
+				> * {
+					grid-column: 1;
+				}
+			}
+
+			.gslider-product-carousel-name {
+				font-size: 24px;
+				font-weight: 600;
+				letter-spacing: -0.015em;
+			}
+
+			.gslider-product-carousel-actions {
+				display: block;
+				grid-column: 2;
+				grid-row: 1 / span 9;
+				margin: 0;
+				padding: 0;
+				text-align: center;
+				white-space: nowrap;
+				min-height: 0; /* Or the rows beside it grow. */
+			}
+
+			.added_to_cart {
+				display: block;
+				margin: 6px 0 0;
+			}
+		}
+	}
+}
+
+#{$wrapper}.is-preset-mosaic.is-preset-mosaic {
+	--gslider-pc-image-inset: 14px;
+	--gslider-pc-body-start: 0;
+
+	.gslider-product-carousel-card {
+		overflow: hidden;
+	}
+
+	/* In a row of taller cards the photo grows, not the space under the text. */
+	.gslider-product-carousel-image,
+	.gslider-product-carousel-image-link {
+		display: grid;
+		flex: 1 1 auto;
+	}
+
+	.gslider-product-carousel-image img {
+		height: auto;
+		place-self: stretch;
+	}
+
+	.gslider-product-carousel-body {
+		flex: none;
+		padding: 14px 16px 16px;
+	}
+
+	.gslider-product-carousel-name {
+		line-height: 1.3;
+	}
+
+	&.has-large-first {
+
+		@media (min-width: 1025px) {
+
+			@include mosaic-grid;
+		}
+
+		&.editor-device-desktop {
+
+			@include mosaic-grid;
 		}
 	}
 }

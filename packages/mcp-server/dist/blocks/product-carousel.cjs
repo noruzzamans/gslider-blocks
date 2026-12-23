@@ -1917,6 +1917,11 @@ var carouselLayoutAttributes = {
       Mobile: true
     }
   },
+  /** In the desktop grid of the Mosaic preset, the first product takes two columns and two rows. */
+  largeFirstProduct: {
+    type: "boolean",
+    default: false
+  },
   /**
    * The block is in the first screen of the page: the images of its first
    * view load at once with a high priority. Off: they load lazily.
@@ -4878,6 +4883,7 @@ var classicCardStyles = {
   paginationProgressbarHeight: allDevices(""),
   desktopGridColumns: 3,
   desktopGridGap: 24,
+  largeFirstProduct: false,
   marqueeSpeed: 6e3,
   /* Card parts per device. The shop's own texts and behaviour choices
      (button text, badge texts, dimmed sold-out images) are not part of a
@@ -6160,9 +6166,157 @@ var presetStage = {
 };
 var presetStage_default = presetStage;
 
-// ../../src/blocks/product-carousel/presets/presetMinimal.js
+// ../../src/blocks/product-carousel/presets/presetMosaic.js
 var import_i18n10 = require("@wordpress/i18n");
 var import_jsx_runtime10 = require("react/jsx-runtime");
+var mosaicStyles = {
+  ...classicCardStyles,
+  presetStyle: "mosaic",
+  /* Layout: four columns, the first product two wide and two high. */
+  carouselMode: "mobile-only",
+  desktopGridColumns: 4,
+  desktopGridGap: 16,
+  largeFirstProduct: true,
+  carouselPerColumn: { Desktop: 4, Tablet: 2, Mobile: 1 },
+  carouselPerColumnGap: { Desktop: 16, Tablet: 16, Mobile: 12 },
+  peekNextProduct: { Desktop: false, Tablet: true, Mobile: true },
+  navigationArrowColor: "#2f4a2c",
+  navigationArrowColorHover: "#ffffff",
+  navigationArrowNormalClassicColor: "#eaeff3",
+  navigationArrowHoverClassicColor: "#2f4a2c",
+  /* Card: a quiet surface without a border, a shadow or padding. */
+  productCardNormalClassicColor: "#eaeff3",
+  productCardPaddingDesktop: emptyBox,
+  productCardPaddingMobile: emptyBox,
+  productCardBorder: "none",
+  productCardBorderColor: "",
+  productCardBorderHoverColor: "",
+  productCardBorderDesktop: emptyBox,
+  productCardBorderRadiusDesktop: box("20"),
+  productCardBoxShadowHoverCssValue: "",
+  /* Photo: from a size large enough for the first product. */
+  productImageSize: "large",
+  productImageRatio: "5/4",
+  productImageBorderRadiusDesktop: emptyBox,
+  /* Text */
+  showProductRating: allDevices(false),
+  productNameFontSize: allDevices("16"),
+  productNameFontWeight: "500",
+  productNameColor: "#16211a",
+  productNameColorHover: "#16211a",
+  productPriceFontSize: allDevices("15"),
+  productPriceFontWeight: "500",
+  productPriceColor: "#16211a",
+  productRegularPriceColor: "#4b5560",
+  salePriceFirst: true,
+  productDescriptionColor: "#4b5560",
+  termLabelColor: "#4b5560",
+  termLabelColorHover: "#16211a",
+  readMoreColor: "#16211a",
+  readMoreColorHover: "#2f4a2c",
+  productMetaColor: "#4b5560",
+  productMetaLabelColor: "#16211a",
+  productStockColor: "#4b5560",
+  ratingStarColor: "#9a5800",
+  /* The button */
+  actionsFullWidth: allDevices(false),
+  productButtonFontSize: allDevices("15"),
+  productButtonBackgroundColor: "#2f4a2c",
+  productButtonBackgroundColorHover: "#1c2f1a",
+  productButtonPaddingDesktop: {
+    top: "13",
+    right: "20",
+    bottom: "13",
+    left: "20"
+  },
+  productButtonBorderRadiusDesktop: box("10"),
+  /* Sale badge: the discount in a pill. */
+  saleBadgeContent: "percentage",
+  saleBadgePosition: "top-left",
+  saleBadgeShape: "pill",
+  saleBadgeBackgroundColor: "#c92420",
+  saleBadgeBorderRadiusDesktop: emptyBox,
+  saleBadgeFontSize: allDevices("13"),
+  saleBadgeFontWeight: "700"
+};
+var MosaicPreview = () => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
+  "svg",
+  {
+    viewBox: "0 0 120 90",
+    width: "120",
+    height: "90",
+    fill: "none",
+    "aria-hidden": "true",
+    children: [
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "4", y: "9", width: "54", height: "72", rx: "6", fill: "#a9bfa4" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("circle", { cx: "31", cy: "33", r: "13", fill: "#2f4a2c", fillOpacity: "0.7" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "8", y: "62", width: "46", height: "15", rx: "4", fill: "#ffffff" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "12", y: "66", width: "17", height: "3", rx: "1.5", fill: "#16211a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "12", y: "71", width: "10", height: "2.5", rx: "1.25", fill: "#4b5560" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "36", y: "65.5", width: "15", height: "8", rx: "2.5", fill: "#2f4a2c" }),
+      [
+        [62, 9],
+        [91, 9],
+        [62, 47],
+        [91, 47]
+      ].map(([x, y]) => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)("g", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+          "rect",
+          {
+            x,
+            y,
+            width: "25",
+            height: "34",
+            rx: "4",
+            fill: "#e2e9ee"
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("circle", { cx: x + 12.5, cy: y + 12, r: "6", fill: "#a9b8c2" }),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+          "rect",
+          {
+            x: x + 4,
+            y: y + 23,
+            width: "14",
+            height: "2.5",
+            rx: "1.25",
+            fill: "#16211a"
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+          "rect",
+          {
+            x: x + 4,
+            y: y + 28,
+            width: "8",
+            height: "2",
+            rx: "1",
+            fill: "#4b5560"
+          }
+        )
+      ] }, `${x}-${y}`))
+    ]
+  }
+);
+var presetMosaic = {
+  value: "mosaic",
+  label: (0, import_i18n10.__)("Mosaic", "gslider-blocks"),
+  description: (0, import_i18n10.__)(
+    "A desktop grid that leads with one large product and its button, and shows the others as small cards beside it. A row to swipe on tablets and phones.",
+    "gslider-blocks"
+  ),
+  preview: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(MosaicPreview, {}),
+  styles: mosaicStyles,
+  attributes: Object.entries(mosaicStyles).map(([label, value]) => ({
+    label,
+    value
+  }))
+};
+var presetMosaic_default = presetMosaic;
+
+// ../../src/blocks/product-carousel/presets/presetMinimal.js
+var import_i18n11 = require("@wordpress/i18n");
+var import_jsx_runtime11 = require("react/jsx-runtime");
 var allDevices2 = (value) => ({
   Desktop: value,
   Tablet: value,
@@ -6202,6 +6356,7 @@ var minimalStyles = {
   paginationProgressbarHeight: allDevices2(""),
   desktopGridColumns: 3,
   desktopGridGap: 24,
+  largeFirstProduct: false,
   marqueeSpeed: 6e3,
   /* Card parts: image, name and price only. */
   showProductImage: allDevices2(true),
@@ -6358,7 +6513,7 @@ var minimalStyles = {
   outOfStockBadgeColor: "#ffffff",
   outOfStockBadgeBackgroundColor: "#1e1e1e"
 };
-var MinimalPreview = () => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
+var MinimalPreview = () => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
   "svg",
   {
     viewBox: "0 0 120 90",
@@ -6367,26 +6522,26 @@ var MinimalPreview = () => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
     fill: "none",
     "aria-hidden": "true",
     children: [
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "5", y: "12", width: "34", height: "42", rx: "4", fill: "#e7e5e4" }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "5", y: "60", width: "28", height: "5", rx: "2.5", fill: "#1c1917" }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "5", y: "69", width: "15", height: "4", rx: "2", fill: "#a8a29e" }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "43", y: "12", width: "34", height: "42", rx: "4", fill: "#d6d3d1" }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "43", y: "60", width: "24", height: "5", rx: "2.5", fill: "#1c1917" }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "43", y: "69", width: "15", height: "4", rx: "2", fill: "#a8a29e" }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "81", y: "12", width: "34", height: "42", rx: "4", fill: "#e7e5e4" }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "81", y: "60", width: "30", height: "5", rx: "2.5", fill: "#1c1917" }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "81", y: "69", width: "15", height: "4", rx: "2", fill: "#a8a29e" })
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "5", y: "12", width: "34", height: "42", rx: "4", fill: "#e7e5e4" }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "5", y: "60", width: "28", height: "5", rx: "2.5", fill: "#1c1917" }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "5", y: "69", width: "15", height: "4", rx: "2", fill: "#a8a29e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "43", y: "12", width: "34", height: "42", rx: "4", fill: "#d6d3d1" }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "43", y: "60", width: "24", height: "5", rx: "2.5", fill: "#1c1917" }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "43", y: "69", width: "15", height: "4", rx: "2", fill: "#a8a29e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "81", y: "12", width: "34", height: "42", rx: "4", fill: "#e7e5e4" }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "81", y: "60", width: "30", height: "5", rx: "2.5", fill: "#1c1917" }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "81", y: "69", width: "15", height: "4", rx: "2", fill: "#a8a29e" })
     ]
   }
 );
 var presetMinimal = {
   value: "minimal",
-  label: (0, import_i18n10.__)("Minimal", "gslider-blocks"),
-  description: (0, import_i18n10.__)(
+  label: (0, import_i18n11.__)("Minimal", "gslider-blocks"),
+  description: (0, import_i18n11.__)(
     "Only the image, the name and the price, on the page itself: no card, badge, stars or button. The name links to the product.",
     "gslider-blocks"
   ),
-  preview: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(MinimalPreview, {}),
+  preview: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(MinimalPreview, {}),
   styles: minimalStyles,
   attributes: Object.entries(minimalStyles).map(([label, value]) => ({
     label,
@@ -6394,138 +6549,6 @@ var presetMinimal = {
   }))
 };
 var presetMinimal_default = presetMinimal;
-
-// ../../src/blocks/product-carousel/presets/presetResponsiveGrid.js
-var import_i18n11 = require("@wordpress/i18n");
-var import_jsx_runtime11 = require("react/jsx-runtime");
-var responsiveGridStyles = {
-  ...classicCardStyles,
-  presetStyle: "responsive-grid",
-  carouselMode: "mobile-only",
-  desktopGridColumns: 4,
-  desktopGridGap: 24,
-  carouselPerColumn: { Desktop: 4, Tablet: 2, Mobile: 1 },
-  carouselPerColumnGap: { Desktop: 24, Tablet: 20, Mobile: 16 },
-  peekNextProduct: { Desktop: false, Tablet: false, Mobile: true },
-  showNavigation: { Desktop: true, Tablet: true, Mobile: false },
-  showPagination: { Desktop: true, Tablet: true, Mobile: true }
-};
-var ResponsiveGridPreview = () => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
-  "svg",
-  {
-    viewBox: "0 0 120 90",
-    width: "120",
-    height: "90",
-    fill: "none",
-    "aria-hidden": "true",
-    children: [
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
-        "rect",
-        {
-          x: "8",
-          y: "6",
-          width: "32",
-          height: "36",
-          rx: "4",
-          fill: "#ffffff",
-          stroke: "#e2e8f0"
-        }
-      ),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "11", y: "9", width: "26", height: "15", rx: "2", fill: "#ede9fe" }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "11", y: "27", width: "20", height: "3.5", rx: "1.75", fill: "#0f172a" }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "11", y: "33.5", width: "26", height: "5", rx: "2", fill: "#6d28d9" }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
-        "rect",
-        {
-          x: "44",
-          y: "6",
-          width: "32",
-          height: "36",
-          rx: "4",
-          fill: "#ffffff",
-          stroke: "#e2e8f0"
-        }
-      ),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "47", y: "9", width: "26", height: "15", rx: "2", fill: "#ede9fe" }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "47", y: "27", width: "20", height: "3.5", rx: "1.75", fill: "#0f172a" }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "47", y: "33.5", width: "26", height: "5", rx: "2", fill: "#6d28d9" }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
-        "rect",
-        {
-          x: "80",
-          y: "6",
-          width: "32",
-          height: "36",
-          rx: "4",
-          fill: "#ffffff",
-          stroke: "#e2e8f0"
-        }
-      ),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "83", y: "9", width: "26", height: "15", rx: "2", fill: "#ede9fe" }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "83", y: "27", width: "20", height: "3.5", rx: "1.75", fill: "#0f172a" }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "83", y: "33.5", width: "26", height: "5", rx: "2", fill: "#6d28d9" }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
-        "rect",
-        {
-          x: "8",
-          y: "48",
-          width: "32",
-          height: "36",
-          rx: "4",
-          fill: "#ffffff",
-          stroke: "#e2e8f0"
-        }
-      ),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "11", y: "51", width: "26", height: "15", rx: "2", fill: "#ddd6fe" }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "11", y: "69", width: "20", height: "3.5", rx: "1.75", fill: "#0f172a" }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "11", y: "75.5", width: "26", height: "5", rx: "2", fill: "#6d28d9" }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
-        "rect",
-        {
-          x: "44",
-          y: "48",
-          width: "32",
-          height: "36",
-          rx: "4",
-          fill: "#ffffff",
-          stroke: "#e2e8f0"
-        }
-      ),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "47", y: "51", width: "26", height: "15", rx: "2", fill: "#ddd6fe" }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "47", y: "69", width: "20", height: "3.5", rx: "1.75", fill: "#0f172a" }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "47", y: "75.5", width: "26", height: "5", rx: "2", fill: "#6d28d9" }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
-        "rect",
-        {
-          x: "80",
-          y: "48",
-          width: "32",
-          height: "36",
-          rx: "4",
-          fill: "#ffffff",
-          stroke: "#e2e8f0"
-        }
-      ),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "83", y: "51", width: "26", height: "15", rx: "2", fill: "#ddd6fe" }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "83", y: "69", width: "20", height: "3.5", rx: "1.75", fill: "#0f172a" }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "83", y: "75.5", width: "26", height: "5", rx: "2", fill: "#6d28d9" })
-    ]
-  }
-);
-var presetResponsiveGrid = {
-  value: "responsive-grid",
-  label: (0, import_i18n11.__)("Responsive Grid", "gslider-blocks"),
-  description: (0, import_i18n11.__)(
-    "Classic cards in a grid on desktops that becomes a swipeable carousel with bullets on tablets and phones, and arrows on tablets.",
-    "gslider-blocks"
-  ),
-  preview: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(ResponsiveGridPreview, {}),
-  styles: responsiveGridStyles,
-  attributes: Object.entries(responsiveGridStyles).map(
-    ([label, value]) => ({ label, value })
-  )
-};
-var presetResponsiveGrid_default = presetResponsiveGrid;
 
 // ../../src/blocks/product-carousel/presets/presetMarqueeRow.js
 var import_i18n12 = require("@wordpress/i18n");
@@ -7017,9 +7040,9 @@ var PRODUCT_CAROUSEL_PRESETS = [
   presetCandy_default,
   presetLaunch_default,
   presetStage_default,
+  presetMosaic_default,
   presetClassicCard_default,
   presetMinimal_default,
-  presetResponsiveGrid_default,
   presetMarqueeRow_default,
   presetHorizontalSplit_default,
   presetDealCountdown_default,

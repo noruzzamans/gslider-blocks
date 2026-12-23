@@ -626,6 +626,7 @@ return [
 		'Tablet' => false,
 		'Mobile' => true,
 	],
+	'largeFirstProduct' => false,
 	'aboveTheFold' => false,
 	'noProductsMessage' => '',
 	'showProductImage' => [

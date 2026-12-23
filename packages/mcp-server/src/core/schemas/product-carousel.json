@@ -15,9 +15,9 @@
     "candy",
     "launch",
     "stage",
+    "mosaic",
     "classic-card",
     "minimal",
-    "responsive-grid",
     "marquee-row",
     "horizontal-split",
     "deal-countdown",
@@ -34,7 +34,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 739,
+  "totalAttributes": 740,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -1827,6 +1827,10 @@
         "Tablet": false,
         "Mobile": true
       }
+    },
+    "largeFirstProduct": {
+      "type": "boolean",
+      "default": false
     },
     "aboveTheFold": {
       "type": "boolean",

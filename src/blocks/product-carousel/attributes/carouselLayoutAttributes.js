@@ -54,6 +54,11 @@ const carouselLayoutAttributes = {
 			Mobile: true,
 		},
 	},
+	/** In the desktop grid of the Mosaic preset, the first product takes two columns and two rows. */
+	largeFirstProduct: {
+		type: 'boolean',
+		default: false,
+	},
 	/**
 	 * The block is in the first screen of the page: the images of its first
 	 * view load at once with a high priority. Off: they load lazily.

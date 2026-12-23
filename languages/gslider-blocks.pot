@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T18:43:11+00:00\n"
+"POT-Creation-Date: 2026-12-23T18:58:19+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -101,7 +101,7 @@ msgstr ""
 
 #: includes/Admin/DashboardController.php:544
 #: admin/src/tabs/BlocksTab.js:93
-#: src/blocks/product-carousel/edit.js:294
+#: src/blocks/product-carousel/edit.js:316
 msgid "Product Carousel"
 msgstr ""
 
@@ -594,15 +594,15 @@ msgstr ""
 msgid "Next products"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:663
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:680
 msgid "Left Arrow"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:664
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:681
 msgid "Right Arrow"
 msgstr ""
 
-#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:695
+#: includes/Blocks/ProductCarousel/ProductCarouselRenderer.php:712
 msgid "Product thumbnails"
 msgstr ""
 
@@ -4498,7 +4498,7 @@ msgid "One story at a time across the full width, with the headline over the pho
 msgstr ""
 
 #: src/blocks/post-carousel/presets/presetClassicCard.js:211
-#: src/blocks/product-carousel/presets/presetClassicCard.js:284
+#: src/blocks/product-carousel/presets/presetClassicCard.js:285
 msgid "Classic Card"
 msgstr ""
 
@@ -4550,7 +4550,6 @@ msgid "A front page that turns: pages of one large and four small photo tiles wi
 msgstr ""
 
 #: src/blocks/post-carousel/presets/presetResponsiveGrid.js:270
-#: src/blocks/product-carousel/presets/presetResponsiveGrid.js:118
 msgid "Responsive Grid"
 msgstr ""
 
@@ -4728,17 +4727,25 @@ msgstr[1] ""
 msgid "The page shows your theme’s product card. The theme renders it only on the page, so the editor shows the GSlider card here."
 msgstr ""
 
-#: src/blocks/product-carousel/edit.js:121
+#: src/blocks/product-carousel/edit.js:142
 msgid "Product Carousel shows products from WooCommerce. Install and activate WooCommerce to use it. Until then, nothing shows on the page."
 msgstr ""
 
 #. translators: 1: required WooCommerce version, 2: installed WooCommerce version.
-#: src/blocks/product-carousel/edit.js:128
+#: src/blocks/product-carousel/edit.js:149
 msgid "Product Carousel needs WooCommerce %1$s or newer. This site runs WooCommerce %2$s. Update WooCommerce to use it. Until then, nothing shows on the page."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector.js:223
+#: src/blocks/product-carousel/inspector.js:224
 msgid "Show Part of the Next Product"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector.js:240
+msgid "Large First Product"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector.js:244
+msgid "In the desktop grid, the first product takes the place of four."
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/BadgePanels.js:25
@@ -6476,7 +6483,7 @@ msgstr ""
 msgid "Clean cards with the image, the name and the price. On hover or keyboard focus a full-width add to cart bar slides up over the image and the stars take the place of the price; touch screens always show the bar, the price and the stars."
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetClassicCard.js:285
+#: src/blocks/product-carousel/presets/presetClassicCard.js:286
 msgid "A white card with a soft border: the image with the sale badge on it, then the name, the price, the stars and the add to cart button."
 msgstr ""
 
@@ -6516,12 +6523,20 @@ msgstr ""
 msgid "Compact cards with the image, the name and the price in a continuous moving row, with a pause button."
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetMinimal.js:264
+#: src/blocks/product-carousel/presets/presetMinimal.js:265
 msgid "Minimal"
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetMinimal.js:265
+#: src/blocks/product-carousel/presets/presetMinimal.js:266
 msgid "Only the image, the name and the price, on the page itself: no card, badge, stars or button. The name links to the product."
+msgstr ""
+
+#: src/blocks/product-carousel/presets/presetMosaic.js:157
+msgid "Mosaic"
+msgstr ""
+
+#: src/blocks/product-carousel/presets/presetMosaic.js:158
+msgid "A desktop grid that leads with one large product and its button, and shows the others as small cards beside it. A row to swipe on tablets and phones."
 msgstr ""
 
 #: src/blocks/product-carousel/presets/presetNoir.js:167
@@ -6530,10 +6545,6 @@ msgstr ""
 
 #: src/blocks/product-carousel/presets/presetNoir.js:168
 msgid "For premium shops: the photo is the whole card, with the category, a large light name, the price and an outlined button on a dark fade."
-msgstr ""
-
-#: src/blocks/product-carousel/presets/presetResponsiveGrid.js:119
-msgid "Classic cards in a grid on desktops that becomes a swipeable carousel with bullets on tablets and phones, and arrows on tablets."
 msgstr ""
 
 #: src/blocks/product-carousel/presets/presetRunway.js:108
