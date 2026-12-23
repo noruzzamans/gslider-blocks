@@ -23,7 +23,12 @@ function slideFor( slug ) {
 		return { title: 'Hello', description: 'World' };
 	}
 	if ( slug === 'testimonial' ) {
-		return { testimonialText: 'Great', authorName: 'Ada', rating: 5 };
+		return {
+			testimonialText: 'Great',
+			authorName: 'Ada',
+			reviewDate: 'March 2026',
+			rating: 5,
+		};
 	}
 	return { url: 'https://example.com/slide.jpg', alt: 'Slide' };
 }
@@ -217,6 +222,67 @@ if ( 'autoHeight' in verticalSettings ) {
 	fail( 'testimonial vertical markup must not include autoHeight' );
 }
 console.log( 'ok testimonial swiper settings direction handling' );
+
+// The generated payload also carries the block comment, whose attribute JSON
+// repeats the slide text and the class names, so these checks must run on the
+// saved HTML only.
+function savedHtml( markup ) {
+	const end = markup.indexOf( '-->' );
+	return ( end === -1 ? markup : markup.slice( end + 3 ) ).replace(
+		/\\"/g,
+		'"'
+	);
+}
+
+// The review date is off by default (issue #117): a slide date renders
+// nothing until showReviewDate is on.
+if (
+	savedHtml( testimonialHorizontal.markup ).includes(
+		'gslider-testimonial-review-date'
+	)
+) {
+	fail( 'testimonial saved HTML must omit the review date by default' );
+}
+const showDate = { showReviewDate: true };
+const withDate = await generate( {
+	blockSlug: 'testimonial',
+	slides: [ slideFor( 'testimonial' ) ],
+	attributes: showDate,
+} );
+if (
+	! /class="gslider-testimonial-review-date">March 2026</.test(
+		savedHtml( withDate.markup )
+	)
+) {
+	fail( 'testimonial saved HTML must render the slide review date' );
+}
+const noDate = await generate( {
+	blockSlug: 'testimonial',
+	slides: [ { ...slideFor( 'testimonial' ), reviewDate: '' } ],
+	attributes: showDate,
+} );
+if (
+	savedHtml( noDate.markup ).includes( 'gslider-testimonial-review-date' )
+) {
+	fail( 'testimonial saved HTML must omit an empty review date' );
+}
+// The review date is plain text, so markup characters are stored encoded
+// and render as text, matching the editor.
+const markupDate = await generate( {
+	blockSlug: 'testimonial',
+	slides: [
+		{ ...slideFor( 'testimonial' ), reviewDate: '<em>March</em> & co' },
+	],
+	attributes: showDate,
+} );
+if (
+	! savedHtml( markupDate.markup ).includes(
+		'class="gslider-testimonial-review-date">&lt;em&gt;March&lt;/em&gt; &amp; co<'
+	)
+) {
+	fail( 'testimonial review date must be stored HTML-encoded as plain text' );
+}
+console.log( 'ok testimonial review date rendering' );
 
 // Testimonial vertical styling must use the dedicated verticalHeight
 // defaults and never fall back to the horizontal layoutHeight attributes.
@@ -626,9 +692,9 @@ await rejects(
 await rejects(
 	{
 		blockSlug: 'post-carousel',
-		layout: { effect: 'fade' },
+		layout: { effect: 'creative' },
 	},
-	'fade'
+	'creative'
 );
 await rejects(
 	{
@@ -636,6 +702,18 @@ await rejects(
 	},
 	'slides'
 );
+
+// Fade is a Post Carousel effect. The block runs it where one post shows per view.
+const postCarouselFade = await generate( {
+	blockSlug: 'post-carousel',
+	layout: { effect: 'fade', columns: 1 },
+} );
+if ( postCarouselFade.attributes.carouselEffect !== 'fade' ) {
+	fail( 'post-carousel fade effect' );
+}
+if ( ! postCarouselFade.validation.isValid ) {
+	fail( 'post-carousel fade validation' );
+}
 
 const postCarousel = await generate( {
 	blockSlug: 'post-carousel',
@@ -700,14 +778,237 @@ const postBadEffect = await handleValidateBlock( {
 	blockSlug: 'post-carousel',
 	attributes: {
 		blockId: 'gslider-post-carousel-abcd1234',
-		carouselEffect: 'cube',
+		carouselEffect: 'creative',
 	},
 } );
-if ( ! postBadEffect.content[ 0 ].text.includes( 'cube' ) ) {
+if ( ! postBadEffect.content[ 0 ].text.includes( 'creative' ) ) {
 	fail(
-		`post-carousel validate did not report cube effect: ${ postBadEffect.content[ 0 ].text }`
+		`post-carousel validate did not report the unknown effect: ${ postBadEffect.content[ 0 ].text }`
 	);
 }
+
+// Product Carousel (dynamic SSR block with presets and product sources).
+await rejects(
+	{
+		blockSlug: 'product-carousel',
+		slides: [ { title: 'Static slide not allowed' } ],
+	},
+	'queries products'
+);
+await rejects(
+	{ blockSlug: 'product-carousel', layout: { mode: 'slider' } },
+	'no slider mode'
+);
+await rejects(
+	{ blockSlug: 'product-carousel', preset: 'neon' },
+	'Unknown preset "neon" for product-carousel. Presets: classic-card, minimal'
+);
+await rejects(
+	{ blockSlug: 'product-carousel', source: 'everything' },
+	'source must be one of: latest, featured, on_sale'
+);
+await rejects(
+	{ blockSlug: 'product-carousel', attributes: { productSourceX: 'latest' } },
+	'Unknown attribute "productSourceX" for product-carousel.'
+);
+await rejects(
+	{ blockSlug: 'product-carousel', attributes: { productSource: 'all' } },
+	'Attribute "productSource" must be one of'
+);
+await rejects(
+	{ blockSlug: 'base', slides: [ slideFor( 'base' ) ], preset: 'minimal' },
+	'preset applies to product-carousel only'
+);
+await rejects(
+	{ blockSlug: 'post-carousel', source: 'on_sale' },
+	'source applies to product-carousel only'
+);
+
+const productCarousel = await generate( {
+	blockSlug: 'product-carousel',
+	preset: 'minimal',
+	source: 'on_sale',
+	layout: {
+		columns: { Desktop: 4, Tablet: 2, Mobile: 1 },
+		autoplay: true,
+		pagination: { Mobile: true },
+	},
+	attributes: {
+		productsPerPage: { Desktop: 8, Tablet: 8, Mobile: 8 },
+	},
+} );
+if (
+	! productCarousel.markup.startsWith(
+		'<!-- wp:gslider-blocks/product-carousel '
+	) ||
+	! productCarousel.markup.endsWith( '/-->' )
+) {
+	fail( `product-carousel markup: ${ productCarousel.markup }` );
+}
+if (
+	! /^gslider-product-carousel-[a-f0-9]{8}$/.test( productCarousel.blockId )
+) {
+	fail( `product-carousel blockId ${ productCarousel.blockId }` );
+}
+if (
+	productCarousel.attributes.presetStyle !== 'minimal' ||
+	productCarousel.attributes.productSource !== 'on_sale' ||
+	productCarousel.attributes.autoplay !== true ||
+	productCarousel.attributes.carouselPerColumn?.Desktop !== 4
+) {
+	fail(
+		`product-carousel preset, source or layout missing: ${ JSON.stringify(
+			productCarousel.attributes
+		) }`
+	);
+}
+const productBundled = loadBundledBlock( 'product-carousel' );
+const productDefaults = attributeDefaults( productBundled.attributes );
+if (
+	productCarousel.attributes.blockStyle !==
+	productBundled.styling( {
+		...productDefaults,
+		...productCarousel.attributes,
+	} )
+) {
+	fail( 'product-carousel blockStyle does not match styling()' );
+}
+const productValid = await handleValidateBlock( {
+	markup: productCarousel.markup,
+} );
+const productValidReport = JSON.parse( productValid.content[ 0 ].text );
+if (
+	productValid.isError ||
+	! productValidReport.isValid ||
+	productValidReport.warnings.length !== 0
+) {
+	fail(
+		`product-carousel markup did not validate cleanly: ${ productValid.content[ 0 ].text }`
+	);
+}
+const productBadKey = await handleValidateBlock( {
+	blockSlug: 'product-carousel',
+	attributes: {
+		blockId: 'gslider-product-carousel-abcd1234',
+		productSorce: 'latest',
+	},
+} );
+if (
+	! JSON.parse( productBadKey.content[ 0 ].text ).errors.includes(
+		'Unknown attribute "productSorce".'
+	)
+) {
+	fail(
+		`product-carousel validate did not name the unknown key: ${ productBadKey.content[ 0 ].text }`
+	);
+}
+
+// Every preset generates and validates; a preset's spacing reaches the styles.
+for ( const preset of productBundled.presets.map( ( item ) => item.value ) ) {
+	const result = await generate( { blockSlug: 'product-carousel', preset } );
+	// Values equal to the defaults are left out of the comment, as the editor does.
+	const saved = { ...productDefaults, ...result.attributes };
+	if ( saved.presetStyle !== preset || ! result.validation.isValid ) {
+		fail( `product-carousel preset ${ preset }` );
+	}
+	const presetItem = productBundled.presets.find(
+		( item ) => item.value === preset
+	);
+	for ( const { label, value } of presetItem.attributes ) {
+		if (
+			value &&
+			typeof value === 'object' &&
+			'top' in value &&
+			/(Desktop|Tablet|Mobile)/.test( label ) &&
+			typeof saved[ `${ label }CssStyle` ] !== 'string'
+		) {
+			fail(
+				`product-carousel preset ${ preset } did not set ${ label }CssStyle`
+			);
+		}
+	}
+}
+console.log( 'ok product-carousel presets' );
+console.log( 'ok product-carousel' );
+
+// News Ticker (dynamic SSR block: one line of headlines, its own layout fields).
+await rejects(
+	{
+		blockSlug: 'news-ticker',
+		slides: [ { title: 'Static slide not allowed' } ],
+	},
+	'WP_Query'
+);
+await rejects(
+	{ blockSlug: 'news-ticker', layout: { columns: 2 } },
+	'does not apply to news-ticker'
+);
+await rejects(
+	{
+		blockSlug: 'news-ticker',
+		layout: { navigation: { Desktop: true, Mobile: false } },
+	},
+	'true or false'
+);
+await rejects(
+	{ blockSlug: 'news-ticker', layout: { effect: 'cube' } },
+	'cube'
+);
+await rejects(
+	{ blockSlug: 'news-ticker', attributes: { tickerStyle: 'scroll' } },
+	'tickerStyle'
+);
+
+const ticker = await generate( {
+	blockSlug: 'news-ticker',
+	layout: {
+		effect: 'fade',
+		autoplayDelay: 5000,
+		navigation: false,
+	},
+	attributes: { tickerStyle: 'typewriter' },
+} );
+if ( ! ticker.markup.startsWith( '<!-- wp:gslider-blocks/news-ticker ' ) ) {
+	fail( `news-ticker comment mismatch: ${ ticker.markup }` );
+}
+if ( ! ticker.markup.endsWith( '/-->' ) ) {
+	fail(
+		`dynamic news-ticker save() => null should serialize as self-closing block delimiter: ${ ticker.markup }`
+	);
+}
+if ( ! /^gslider-news-ticker-[a-f0-9]{8}$/.test( ticker.blockId ) ) {
+	fail( `news-ticker blockId ${ ticker.blockId }` );
+}
+if (
+	ticker.attributes.tickerEffect !== 'fade' ||
+	ticker.attributes.showNavigation !== false ||
+	ticker.attributes.tickerStyle !== 'typewriter' ||
+	ticker.attributes.autoplayDelay?.Desktop !== 5000
+) {
+	fail( `news-ticker attributes ${ JSON.stringify( ticker.attributes ) }` );
+}
+const tickerBundled = loadBundledBlock( 'news-ticker' );
+if (
+	ticker.attributes.blockStyle !==
+	tickerBundled.styling( {
+		...attributeDefaults( tickerBundled.attributes ),
+		...ticker.attributes,
+	} )
+) {
+	fail( 'news-ticker blockStyle does not match styling()' );
+}
+const tickerValid = await handleValidateBlock( { markup: ticker.markup } );
+const tickerValidReport = JSON.parse( tickerValid.content[ 0 ].text );
+if (
+	tickerValid.isError ||
+	! tickerValidReport.isValid ||
+	tickerValidReport.warnings.length !== 0
+) {
+	fail(
+		`news-ticker markup did not validate cleanly: ${ tickerValid.content[ 0 ].text }`
+	);
+}
+console.log( 'ok news-ticker' );
 
 const postTemplates = listTemplates().filter(
 	( tpl ) => tpl.blockSlug === 'post-carousel'

@@ -91,6 +91,9 @@ jobs:
       - name: Install Plugin Dependencies
         run: npm ci
 
+      - name: JavaScript Unit Tests
+        run: npm run test:js
+
       - name: Cache Linter Results
         uses: actions/cache@v6
         with:
@@ -104,14 +107,14 @@ jobs:
       - name: JavaScript Standards
         if: github.event_name == 'pull_request'
         run: |
-          echo "Checking only modified JavaScript files in PR..."
-          JS_FILES=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" | grep -E '\.(js|jsx)$' | grep -v -E '^(build|vendor|assets|node_modules|coverage|storybook|storybook-static|src/components|packages/[^/]+/dist)/' || true)
+          echo "Checking only modified JavaScript and TypeScript files in PR..."
+          JS_FILES=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" | grep -E '\.(js|jsx|ts|tsx)$' | grep -v -E '^(build|vendor|assets|node_modules|coverage|storybook|storybook-static|src/components|packages/[^/]+/dist)/' || true)
           if [ -n "$JS_FILES" ]; then
-            echo "Linting changed JS files:"
+            echo "Linting changed JS/TS files:"
             echo "$JS_FILES"
             npm run lint:js -- $JS_FILES
           else
-            echo "No JavaScript files changed in this PR. Skipping."
+            echo "No JavaScript or TypeScript files changed in this PR. Skipping."
           fi
 
       - name: JavaScript Standards (Push to main)

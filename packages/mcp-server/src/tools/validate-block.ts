@@ -3,7 +3,7 @@ import { BLOCK_ID_PREFIX, type SupportedBlockSlug } from '../core/registry.js';
 import {
 	attributeDefaults,
 	prepareBlock,
-	validationOf,
+	validationIssues,
 } from '../core/block-runtime.js';
 import { blockNameFromMarkup, commentAttributes } from '../core/markup.js';
 import {
@@ -13,7 +13,6 @@ import {
 	styleScopeFaults,
 	urlFault,
 } from '../core/attribute-checks.js';
-import { validationIssues } from '../core/block-runtime.js';
 import { GENERATABLE_SLUGS, type GeneratableSlug } from './generate-block.js';
 
 const validateInputZod = z
@@ -89,7 +88,8 @@ function checkAttributes(
 	const carouselOnly =
 		slug === 'image-slider' ||
 		slug === 'logo-carousel' ||
-		slug === 'post-carousel';
+		slug === 'post-carousel' ||
+		slug === 'product-carousel';
 
 	for ( const [ key, value ] of Object.entries( raw ) ) {
 		const definition = schema.attributes[ key ];
@@ -181,7 +181,11 @@ function checkAttributes(
 		}
 	}
 
-	for ( const effectKey of [ 'slideEffect', 'carouselEffect' ] as const ) {
+	for ( const effectKey of [
+		'slideEffect',
+		'carouselEffect',
+		'tickerEffect',
+	] as const ) {
 		const value = raw[ effectKey ];
 		if ( typeof value !== 'string' ) {
 			continue;
