@@ -120,50 +120,6 @@ const Inspector = ( { attributes, setAttributes } ) => {
 						isOpen={ openPanels.general === 'show-hide' }
 						onToggle={ () => togglePanel( 'general', 'show-hide' ) }
 					/>
-					<CarouselSettingsPanel
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						deviceType={ deviceType }
-						isOpen={ openPanels.general === 'carousel-settings' }
-						onToggle={ () =>
-							togglePanel( 'general', 'carousel-settings' )
-						}
-						progressLine={ false }
-					>
-						<ResponsiveToggleControl
-							label={ __(
-								'Show Part of the Next Product',
-								'gslider-blocks'
-							) }
-							toggleValue={ attributes.peekNextProduct }
-							setToggleValue={ ( value ) =>
-								setAttributes( { peekNextProduct: value } )
-							}
-							deviceType={ deviceType }
-							setAttributes={ setAttributes }
-						/>
-					</CarouselSettingsPanel>
-					{ showNavigation?.[ deviceType ] && (
-						<NavigationSettingsPanel
-							attributes={ attributes }
-							setAttributes={ setAttributes }
-							deviceType={ deviceType }
-							isOpen={ openPanels.general === 'navigation' }
-							onToggle={ () =>
-								togglePanel( 'general', 'navigation' )
-							}
-						/>
-					) }
-					{ showPagination?.[ deviceType ] && (
-						<PaginationSettingsPanel
-							attributes={ attributes }
-							setAttributes={ setAttributes }
-							isOpen={ openPanels.general === 'pagination' }
-							onToggle={ () =>
-								togglePanel( 'general', 'pagination' )
-							}
-						/>
-					) }
 					{ ! themeCard && (
 						<>
 							<ImagePanel
@@ -253,6 +209,50 @@ const Inspector = ( { attributes, setAttributes } ) => {
 							togglePanel( 'general', 'card-source' )
 						}
 					/>
+					<CarouselSettingsPanel
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						deviceType={ deviceType }
+						isOpen={ openPanels.general === 'carousel-settings' }
+						onToggle={ () =>
+							togglePanel( 'general', 'carousel-settings' )
+						}
+						progressLine={ false }
+					>
+						<ResponsiveToggleControl
+							label={ __(
+								'Show Part of the Next Product',
+								'gslider-blocks'
+							) }
+							toggleValue={ attributes.peekNextProduct }
+							setToggleValue={ ( value ) =>
+								setAttributes( { peekNextProduct: value } )
+							}
+							deviceType={ deviceType }
+							setAttributes={ setAttributes }
+						/>
+					</CarouselSettingsPanel>
+					{ showNavigation?.[ deviceType ] && (
+						<NavigationSettingsPanel
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							deviceType={ deviceType }
+							isOpen={ openPanels.general === 'navigation' }
+							onToggle={ () =>
+								togglePanel( 'general', 'navigation' )
+							}
+						/>
+					) }
+					{ showPagination?.[ deviceType ] && (
+						<PaginationSettingsPanel
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							isOpen={ openPanels.general === 'pagination' }
+							onToggle={ () =>
+								togglePanel( 'general', 'pagination' )
+							}
+						/>
+					) }
 					<EmptyResultPanel
 						attributes={ attributes }
 						setAttributes={ setAttributes }
