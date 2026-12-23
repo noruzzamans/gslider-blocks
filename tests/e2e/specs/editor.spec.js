@@ -151,7 +151,8 @@ test( 'a new base slider has the tablet padding its settings show, a saved one k
 } ) => {
 	// At this width the canvas uses the tablet spacing.
 	await page.setViewportSize( { width: 1280, height: 900 } );
-	await openEditor( page, '/wp-admin/post-new.php?post_type=page' );
+	// A post: a new page can open a list of patterns that covers the settings.
+	await openEditor( page, '/wp-admin/post-new.php' );
 
 	// A slider from before: it was saved without the default padding.
 	await page.evaluate( async () => {
