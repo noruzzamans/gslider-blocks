@@ -520,6 +520,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $context['swap_price_rating']       = ! empty( $attributes['swapPriceWithRating'] );
             $context['rating_style']            = isset( $attributes['ratingStyle'] ) && 'compact' === $attributes['ratingStyle'] ? 'compact' : 'stars';
             $context['rating_beside_labels']    = ! empty( $attributes['ratingBesideLabels'] );
+            $context['price_beside_name']       = ! empty( $attributes['priceBesideName'] );
             $context['show_stock']              = isset( $attributes['showStockLabel'] ) && is_array( $attributes['showStockLabel'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showStockLabel'] );
             $context['badge_content']           = isset( $attributes['saleBadgeContent'] ) && in_array( $attributes['saleBadgeContent'], array( 'text', 'percentage', 'both' ), true ) ? $attributes['saleBadgeContent'] : 'text';
             $context['badge_text']              = isset( $attributes['saleBadgeText'] ) && is_string( $attributes['saleBadgeText'] ) ? $attributes['saleBadgeText'] : '';

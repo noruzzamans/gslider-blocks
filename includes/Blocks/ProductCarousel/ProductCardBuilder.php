@@ -111,6 +111,8 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          * - `rating_style`: `stars` (default), or `compact`: one star and the number.
          * - `rating_beside_labels`: whether the rating shares the line of the
          *   category and tag labels, default false.
+         * - `price_beside_name`: whether the price stands at the end of the name's
+         *   line, default false.
          * - `show_quick_view`: the quick view button (`quick_view_text`), default
          *   off; `quick_view_style` `text` (default) or `icon`, a round button in
          *   the top corner of the image. With `image_on_every_device` false
@@ -379,7 +381,7 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             $price  = self::shows( $context, 'show_price' ) ? (string) $product->get_price_html() : '';
             $beside = ! empty( $context['rating_beside_labels'] );
             // The rating takes the price's place on hover only when the product shows both.
-            $swap = ! empty( $context['swap_price_rating'] ) && ! $beside && '' !== $rating && '' !== $price;
+            $swap = ! empty( $context['swap_price_rating'] ) && ! $beside && empty( $context['price_beside_name'] ) && '' !== $rating && '' !== $price;
             if ( '' !== $rating ) {
                 $rating_class = 'gslider-product-carousel-rating' . ( 'compact' === ( $context['rating_style'] ?? 'stars' ) ? ' is-compact' : '' ) . ( $swap ? ' is-shown-on-hover' : '' );
                 $rating       = '<div class="' . $rating_class . '">' . $rating . '</div>'; // WooCommerce's filtered rating HTML, or the escaped compact rating.
@@ -391,7 +393,9 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
                 // Beside the labels, the rating takes their place in the order. The line is the same on a card with only one of the two.
                 $parts['terms'] = '            <div class="gslider-product-carousel-top-line">' . $terms . $rating . '</div>' . "\n";
             }
-            if ( '' !== $price ) {
+            if ( '' !== $price && isset( $parts['name'] ) && ! empty( $context['price_beside_name'] ) ) {
+                $parts['name'] = '            <div class="gslider-product-carousel-name-line">' . trim( $parts['name'] ) . '<div class="gslider-product-carousel-price"><span class="price">' . $price . '</span></div></div>' . "\n"; // The escaped name above and filtered WooCommerce price HTML.
+            } elseif ( '' !== $price ) {
                 $parts['price'] = '            <div class="gslider-product-carousel-price' . ( $swap ? ' is-hidden-on-hover' : '' ) . '"><span class="price">' . $price . '</span></div>' . "\n"; // Filtered WooCommerce price HTML.
             }
             $countdown = ! empty( $context['show_countdown'] ) ? self::render_countdown( $product, (string) ( $context['countdown_style'] ?? 'inline' ) ) : '';

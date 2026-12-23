@@ -949,6 +949,7 @@ const QuickViewButton = ( { text, name, isIcon, onClick } ) => {
  * @param {boolean} props.swapPriceWithRating  Whether the rating takes the price's place on hover.
  * @param {string}  props.ratingStyle          `stars`, or `compact` for one star and the number.
  * @param {boolean} props.ratingBesideLabels   Whether the rating shares the line of the category and tag labels.
+ * @param {boolean} props.priceBesideName      Whether the price stands at the end of the name's line.
  * @param {boolean} props.showStock            Whether the stock text shows.
  * @param {boolean} props.showShare            Whether the share area shows.
  * @param {boolean} props.showQuantity         Whether the quantity field shows.
@@ -1010,6 +1011,7 @@ const ProductCard = ( {
 	swapPriceWithRating = false,
 	ratingStyle = 'stars',
 	ratingBesideLabels = false,
+	priceBesideName = false,
 	showStock = false,
 	showShare = false,
 	showQuantity = false,
@@ -1123,6 +1125,7 @@ const ProductCard = ( {
 	const swapPrice =
 		swapPriceWithRating &&
 		! ratingBesideLabels &&
+		! priceBesideName &&
 		showRating &&
 		showPrice &&
 		Boolean( product.price_html ) &&
@@ -1158,6 +1161,42 @@ const ProductCard = ( {
 	const quickViewInRow =
 		showQuickView && ( ! quickViewOnImage || ! imageOnEveryDevice );
 
+	const nameElement = showName && (
+		<NameTag
+			className={ `gslider-product-carousel-name${
+				nameLimitType === 'lines' ? ' is-clamped' : ''
+			}` }
+		>
+			<a
+				className="gslider-product-carousel-name-link"
+				href={ link }
+				onClick={ stay }
+			>
+				<NameText
+					name={ name }
+					type={ nameLimitType }
+					limit={ nameLimit }
+				/>
+			</a>
+		</NameTag>
+	);
+	const price =
+		showPrice && product.price_html ? (
+			<div
+				className={ `gslider-product-carousel-price${
+					swapPrice ? ' is-hidden-on-hover' : ''
+				}` }
+			>
+				<span
+					className="price"
+					dangerouslySetInnerHTML={ {
+						__html: product.price_html,
+					} }
+				/>
+			</div>
+		) : null;
+	const priceIsBesideName = priceBesideName && nameElement && price;
+
 	// The parts of the body, printed in the order the block sets.
 	const parts = {
 		// The rating beside the labels takes their place in the order. The
@@ -1171,24 +1210,14 @@ const ProductCard = ( {
 			) : (
 				terms
 			),
-		name: showName && (
-			<NameTag
-				className={ `gslider-product-carousel-name${
-					nameLimitType === 'lines' ? ' is-clamped' : ''
-				}` }
-			>
-				<a
-					className="gslider-product-carousel-name-link"
-					href={ link }
-					onClick={ stay }
-				>
-					<NameText
-						name={ name }
-						type={ nameLimitType }
-						limit={ nameLimit }
-					/>
-				</a>
-			</NameTag>
+		// The price beside the name shares its line.
+		name: priceIsBesideName ? (
+			<div className="gslider-product-carousel-name-line">
+				{ nameElement }
+				{ price }
+			</div>
+		) : (
+			nameElement
 		),
 		description: showDescription && (
 			<ProductDescription
@@ -1204,21 +1233,7 @@ const ProductCard = ( {
 			/>
 		),
 		rating: ! ratingBesideLabels && rating,
-		price:
-			showPrice && product.price_html ? (
-				<div
-					className={ `gslider-product-carousel-price${
-						swapPrice ? ' is-hidden-on-hover' : ''
-					}` }
-				>
-					<span
-						className="price"
-						dangerouslySetInnerHTML={ {
-							__html: product.price_html,
-						} }
-					/>
-				</div>
-			) : null,
+		price: ! priceIsBesideName && price,
 		meta: (
 			<ProductMeta
 				product={ product }

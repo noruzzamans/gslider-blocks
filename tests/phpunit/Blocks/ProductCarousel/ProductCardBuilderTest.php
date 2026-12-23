@@ -1576,6 +1576,13 @@ class ProductCardBuilderTest {
 		$this->assert_true( strpos( $html, 'gslider-product-carousel-top-line' ) < strpos( $html, 'gslider-product-carousel-name' ), 'The line comes where the labels do, before the name' );
 		$this->assert_true( false === strpos( $html, 'is-hidden-on-hover' ), 'It does not take the price\'s place on hover' );
 		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $unrated, array( 'rating_beside_labels' => true ) ), 'gslider-product-carousel-top-line' ), 'No empty line without labels and a rating' );
+
+		$html = ProductCardBuilder::render_card( $rated, array( 'price_beside_name' => true, 'swap_price_rating' => true ) );
+		$this->assert_true( 1 === preg_match( '#<div class="gslider-product-carousel-name-line"><h3 class="gslider-product-carousel-name[^>]*>.*Hoodie.*</h3><div class="gslider-product-carousel-price"><span class="price">.*</span></div></div>#', $html ), 'The price stands at the end of the name\'s line' );
+		$this->assert_same( 1, substr_count( $html, 'class="gslider-product-carousel-price' ), 'The price prints once' );
+		$this->assert_true( false === strpos( $html, 'is-hidden-on-hover' ), 'The rating does not take its place there' );
+		$html = ProductCardBuilder::render_card( $rated, array( 'price_beside_name' => true, 'show_name' => false ) );
+		$this->assert_true( false === strpos( $html, 'name-line' ) && 1 === substr_count( $html, 'class="gslider-product-carousel-price' ), 'Without a name the price keeps its own place' );
 	}
 
 	/**

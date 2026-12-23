@@ -1330,6 +1330,7 @@ return [
 	'productRegularPriceColor' => '',
 	'productSalePriceColor' => '',
 	'salePriceFirst' => false,
+	'priceBesideName' => false,
 	'addToCartText' => '',
 	'productButtonFontFamily' => '',
 	'productButtonFontSize' => [

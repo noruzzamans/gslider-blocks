@@ -1113,6 +1113,27 @@ $pagination: ".swiper-pagination-product-carousel";
 		}
 	}
 
+	/* The name and the price on one line; a long name wraps beside the price. */
+	.gslider-product-carousel-name-line {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0 12px;
+		margin: var(--gslider-pc-body-start, 12px) 0 4px;
+
+		> .gslider-product-carousel-name {
+			flex: 1 1 0;
+			min-width: 40%;
+			margin: 0;
+		}
+
+		> .gslider-product-carousel-price {
+			flex: 0 1 auto;
+			margin: 0;
+			text-align: end;
+		}
+	}
+
 	:where(.gslider-product-carousel-top-line) .gslider-product-carousel-terms {
 		min-width: 0;
 		margin: 0;
@@ -1260,12 +1281,11 @@ $pagination: ".swiper-pagination-product-carousel";
 }
 
 /*
- * Studio preset: badges and the quick view icon line up with the margin of
- * the floating button, and the names and categories are plain text until
- * they are pointed at, whatever the theme does with links.
+ * Presets without a card: the names and categories are plain text until they
+ * are pointed at, whatever the theme does with links.
  */
-#{$wrapper}.is-preset-studio {
-	--gslider-pc-image-inset: 12px;
+#{$wrapper}.is-preset-studio,
+#{$wrapper}.is-preset-runway {
 
 	.gslider-product-carousel-name-link,
 	.gslider-product-carousel-terms a {
@@ -1278,11 +1298,6 @@ $pagination: ".swiper-pagination-product-carousel";
 		}
 	}
 
-	.gslider-product-carousel-image .gslider-product-carousel-out-of-stock,
-	.gslider-product-carousel-badge {
-		border-radius: 999px;
-	}
-
 	/* The price now is marked by its place and colour, not by a line. */
 	.gslider-product-carousel-price ins {
 		text-decoration: none;
@@ -1291,6 +1306,67 @@ $pagination: ".swiper-pagination-product-carousel";
 	.gslider-product-carousel-price del {
 		font-weight: 400;
 	}
+}
+
+/*
+ * Studio preset: badges and the quick view icon line up with the margin of
+ * the floating button.
+ */
+#{$wrapper}.is-preset-studio {
+	--gslider-pc-image-inset: 12px;
+
+	.gslider-product-carousel-image .gslider-product-carousel-out-of-stock,
+	.gslider-product-carousel-badge {
+		border-radius: 999px;
+	}
+}
+
+/*
+ * Runway preset: photos edge to edge, so the text under them keeps a margin
+ * of its own, on the line of the badges and the bar's text.
+ */
+#{$wrapper}.is-preset-runway {
+	--gslider-pc-image-inset: 14px;
+
+	.gslider-product-carousel-body > :not(.gslider-product-carousel-actions) {
+		margin-inline: 14px;
+	}
+
+	.gslider-product-carousel-image .gslider-product-carousel-out-of-stock,
+	.gslider-product-carousel-badge {
+		border-radius: 0;
+	}
+
+	/*
+	 * A photo's edges often fall between two pixels, where a thin line of it
+	 * would show past the bar.
+	 */
+	.gslider-product-carousel-image ~ .gslider-product-carousel-body .gslider-product-carousel-actions {
+		margin: 0 0 -1px;
+		margin-inline-end: -1px;
+	}
+
+	/* The bar: its text at the start, an arrow at the end. */
+	.gslider-product-carousel-actions > .button {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+
+		&::before {
+			content: "";
+			order: 1;
+			flex: none;
+			width: 18px;
+			height: 18px;
+			background: currentcolor;
+			mask: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27%23000%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M4%2012h16M14%206l6%206-6%206%27/%3E%3C/svg%3E) center / contain no-repeat;
+		}
+	}
+}
+
+[dir="rtl"] #{$wrapper}.is-preset-runway .gslider-product-carousel-actions > .button::before {
+	transform: scaleX(-1);
 }
 
 /*

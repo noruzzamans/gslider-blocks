@@ -175,6 +175,19 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 					`overflow: ${ isOver ? 'hidden' : 'visible' };`,
 				].join( ' ' )
 			),
+			/* In a row of equally tall cards the spare height stays below the
+			   text: stretched, the image's row would grow and the buttons at
+			   its end slip off the photo. */
+			...( devices.some( actionsOverOn )
+				? [
+						rule(
+							card,
+							`align-content: ${
+								actionsOver ? 'start' : 'normal'
+							};`
+						),
+				  ]
+				: [] ),
 			rule(
 				image,
 				[
@@ -309,6 +322,8 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 							'flex-wrap: wrap;',
 							'justify-content: center;',
 							overSurface( fullWidth ),
+							// The panel's text; floating parts set their own below.
+							floating ? '' : panelText,
 							slide
 								? 'opacity: 1; transform: translateY(100%); clip-path: inset(0 0 100% 0); transition: transform 0.25s ease, clip-path 0.25s ease;'
 								: 'opacity: 0; transition: opacity 0.2s ease;',
@@ -318,6 +333,7 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 								? 'grid-area: auto; align-self: auto; position: static; z-index: auto; display: flex; flex-wrap: wrap; justify-content: normal; gap: 8px; padding: 12px 0 0; background: none; opacity: 1; transition: none;'
 								: 'grid-area: auto; align-self: auto; position: static; z-index: auto; display: block; flex-wrap: nowrap; justify-content: normal; gap: normal; padding: 12px 0 0; background: none; opacity: 1; transition: none;',
 							slide ? 'transform: none; clip-path: none;' : '',
+							! floating && panelText ? 'color: inherit;' : '',
 					  ].join( ' ' )
 			),
 			rule(

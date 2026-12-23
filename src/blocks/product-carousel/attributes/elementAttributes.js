@@ -651,6 +651,8 @@ const elementAttributes = {
 	productSalePriceColor: { type: 'string', default: '' },
 	/* The price now comes before the crossed-out price. */
 	salePriceFirst: { type: 'boolean', default: false },
+	/* The price at the end of the name's line. */
+	priceBesideName: { type: 'boolean', default: false },
 
 	/** Add to cart button: WooCommerce's loop button. An empty text keeps WooCommerce's. */
 	addToCartText: { type: 'string', default: '' },

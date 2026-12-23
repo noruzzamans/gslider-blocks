@@ -99,7 +99,7 @@ Show the latest headlines on one line, like a breaking-news bar.
 Show WooCommerce products as a carousel of product cards, with every feature free.
 
 * Sources: latest, featured, on sale, best sellers, top rated, related, upsells, cross-sells, category, tag, brand or any product taxonomy, hand-picked, recently viewed, and the products in the cart
-* 11 presets, the theme's own product card, or variations as their own cards
+* 12 presets, the theme's own product card, or variations as their own cards
 * Card parts: sale and stock badges, categories, description, rating, price with a sale countdown, SKU and details, quantity, variation choice, add to cart and Buy now, quick view, share, and an image lightbox or product video
 * Adds to the cart without a page reload, also on cached pages
 * Carousel, continuous marquee, or a desktop grid that turns into a carousel on phones; hide on chosen devices
@@ -232,7 +232,7 @@ The plugin does not track usage or send any data about the site.
 * Product Carousel sources: 16 product sources, including best sellers, top rated, related products, upsells, cross-sells, brands, SKUs, recently viewed products, and the products in the cart.
 * Product Carousel filters: categories, tags, attributes, brands, exclusions, product type, price range, stock status, keyword, date, custom field, and author, with any or all matching.
 * Product Carousel cards: Add to cart, Buy now, quantity, variation swatches, quick view, lightbox, a second image on hover, video, badges, a sale countdown, a stock bar, and drag-to-reorder card parts.
-* Product Carousel looks: 11 presets, ready-made colour schemes, 6 shop section patterns, multi-row carousels, adaptive height, and a live editor preview that slides like the page.
+* Product Carousel looks: 12 presets, ready-made colour schemes, 6 shop section patterns, multi-row carousels, adaptive height, and a live editor preview that slides like the page.
 * Product Carousel weight: one 11 KB script and a 7 KB stylesheet (gzip) beside the shared Swiper library. The image lightbox, quick view, recently viewed products, and the cart load only when used.
 * Post Carousel: With the Products post type, hidden products and products shown only in search results no longer appear, as in the shop.
 * Post Carousel: The Cube and Cards effects no longer make the page scroll sideways on phones and with full-width blocks.

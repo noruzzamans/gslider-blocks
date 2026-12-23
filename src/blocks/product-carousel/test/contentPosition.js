@@ -450,6 +450,41 @@ describe( 'Product Carousel content position', () => {
 		} );
 	} );
 
+	it( 'keeps the image row as tall as the image under equally tall cards', () => {
+		const css = ( device ) =>
+			buildContentPositionStyles(
+				{ actionsOverImage: { Desktop: true, Mobile: false } },
+				device,
+				WRAPPER
+			);
+		expect( css( 'Desktop' ) ).toContain(
+			`${ CARD } { align-content: start; }`
+		);
+		expect( css( 'Mobile' ) ).toContain(
+			`${ CARD } { align-content: normal; }`
+		);
+	} );
+
+	it( 'gives a panel in the theme colour the theme text colour', () => {
+		const attributes = {
+			actionsOverImage: { Desktop: true, Tablet: true, Mobile: false },
+		};
+		const css = ( device, extra = {} ) =>
+			buildContentPositionStyles(
+				{ ...attributes, ...extra },
+				device,
+				WRAPPER
+			);
+		const contrast = 'color: var(--wp--preset--color--contrast, #1e1e1e);';
+
+		expect( css( 'Desktop' ) ).toContain( contrast );
+		expect( css( 'Mobile' ) ).toContain( 'color: inherit;' );
+		// On a card colour the text keeps the card's own.
+		const card = { productCardNormalClassicColor: '#111c2d' };
+		expect( css( 'Desktop', card ) ).not.toContain( contrast );
+		expect( css( 'Mobile', card ) ).not.toContain( 'color: inherit;' );
+	} );
+
 	it( 'floats the buttons on the photo without a panel when asked', () => {
 		const attributes = {
 			actionsOverImage: { Desktop: true, Tablet: true, Mobile: false },

@@ -8,6 +8,7 @@
   "slideField": "",
   "presets": [
     "studio",
+    "runway",
     "classic-card",
     "minimal",
     "responsive-grid",
@@ -29,7 +30,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 728,
+  "totalAttributes": 729,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -336,6 +337,7 @@
       "1/1",
       "4/5",
       "3/4",
+      "2/3",
       "4/3",
       "16/9"
     ],
@@ -3242,6 +3244,10 @@
       "default": ""
     },
     "salePriceFirst": {
+      "type": "boolean",
+      "default": false
+    },
+    "priceBesideName": {
       "type": "boolean",
       "default": false
     },

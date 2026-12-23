@@ -228,6 +228,7 @@ export const cardParts = ( attributes ) => ( {
 	swapPriceWithRating: !! attributes.swapPriceWithRating,
 	ratingStyle: attributes.ratingStyle || 'stars',
 	ratingBesideLabels: !! attributes.ratingBesideLabels,
+	priceBesideName: !! attributes.priceBesideName,
 	showStock: onAnyDevice( attributes.showStockLabel, false ),
 	showStockBar: onAnyDevice( attributes.showStockBar, false ),
 	badgeContent: attributes.saleBadgeContent || 'text',
