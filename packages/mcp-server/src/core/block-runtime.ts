@@ -38,6 +38,23 @@ interface BlocksApi {
 	validateBlock: ( block: unknown ) => unknown;
 }
 
+interface IconShape {
+	width: number;
+	height: number;
+	path: string;
+}
+
+/**
+ * The editor's icon library, as `bundle-icons.js` writes it. It is read the
+ * first time a block prints an icon.
+ */
+export function iconLibrary(): Record< string, { svg: { solid: IconShape } } > {
+	return require( './icons.json' ) as Record<
+		string,
+		{ svg: { solid: IconShape } }
+	>;
+}
+
 let domReady = false;
 
 /**
@@ -98,6 +115,13 @@ export function ensureDom(): void {
 		setItem: ( key: string, value: string ) =>
 			store.set( key, String( value ) ),
 		removeItem: ( key: string ) => store.delete( key ),
+	};
+	// Where save() looks for the icon library (src/utils/savedIcon.js)
+	( target.window as Record< string, unknown > ).gsliderSavedIcons = {
+		get library() {
+			return iconLibrary();
+		},
+		hasRequested: true,
 	};
 	target.__ = ( text: unknown ) => text;
 	domReady = true;

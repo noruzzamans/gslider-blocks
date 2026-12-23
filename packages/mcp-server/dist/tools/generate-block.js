@@ -1,7 +1,7 @@
 import { randomBytes } from 'crypto';
 import { z } from 'zod';
 import { BLOCK_ID_PREFIX } from '../core/registry.js';
-import { attributeDefaults, loadBundledBlock, prepareBlock, registerCoreBlocksOnce, validationIssues, } from '../core/block-runtime.js';
+import { attributeDefaults, iconLibrary, loadBundledBlock, prepareBlock, registerCoreBlocksOnce, validationIssues, } from '../core/block-runtime.js';
 import { commentAttributes } from '../core/markup.js';
 import { attributeValueFaults, htmlFaults, styleScopeFaults, typeMatches, } from '../core/attribute-checks.js';
 export const GENERATABLE_SLUGS = [
@@ -186,6 +186,42 @@ export const generateBlockInputZod = z
     }
 });
 export class GeneratorInputError extends Error {
+}
+/** Attributes that hold the name of an icon. */
+const ICON_ATTRIBUTES = [
+    'navigationArrowsIconLeft',
+    'navigationArrowsIconRight',
+    'quoteIcon',
+    'readMoreButtonIcon',
+    'cursorFollowerLeftIcon',
+    'cursorFollowerRightIcon',
+];
+/**
+ * Checks the picked icons, and returns the markup the dynamic blocks store.
+ *
+ * A static block prints its icons in save(). A dynamic block keeps the markup
+ * of an icon in `<attribute>Html`, which the editor fills when an icon is
+ * picked and the server prints.
+ * @param changed  Attributes that differ from the defaults.
+ * @param defaults Default attributes of the block.
+ */
+function iconMarkup(changed, defaults) {
+    const markup = {};
+    for (const key of ICON_ATTRIBUTES) {
+        const name = changed[key];
+        if (typeof name !== 'string' || name === '') {
+            continue;
+        }
+        const library = iconLibrary();
+        if (!Object.hasOwn(library, name)) {
+            throw new GeneratorInputError(`${key}: "${name}" is not in the icon library. Use a Font Awesome name such as "arrow-left", "chevron-right" or "quote-left".`);
+        }
+        if (`${key}Html` in defaults) {
+            const { width, height, path } = library[name].svg.solid;
+            markup[`${key}Html`] = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" aria-hidden="true" focusable="false"><path d="${path}"></path></svg>`;
+        }
+    }
+    return markup;
 }
 export const generateBlockToolDefinition = {
     name: 'gslider_generate_block',
@@ -560,10 +596,7 @@ function generate(input) {
         changed[effectKey] = layout.effect;
     }
     Object.assign(changed, overrides);
-    if (changed.navigationArrowsIconSwitcher === true ||
-        changed.showQuoteIcon === true) {
-        throw new GeneratorInputError('Custom arrow icons and the quote icon need the editor icon set, which the generator does not load. Leave navigationArrowsIconSwitcher and showQuoteIcon off.');
-    }
+    Object.assign(changed, iconMarkup(changed, defaults));
     const styling = (attributes) => bundled.styling({ ...defaults, ...attributes });
     const valueFault = attributeValueFaults(schema, changed, styling)[0];
     if (valueFault) {

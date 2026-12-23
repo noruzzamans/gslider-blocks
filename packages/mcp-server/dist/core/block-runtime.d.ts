@@ -36,6 +36,20 @@ interface BlocksApi {
     }>;
     validateBlock: (block: unknown) => unknown;
 }
+interface IconShape {
+    width: number;
+    height: number;
+    path: string;
+}
+/**
+ * The editor's icon library, as `bundle-icons.js` writes it. It is read the
+ * first time a block prints an icon.
+ */
+export declare function iconLibrary(): Record<string, {
+    svg: {
+        solid: IconShape;
+    };
+}>;
 /**
  * @wordpress/block-editor reads `window` as soon as it loads. The block
  * bundles require it, so the window has to exist before the first require.
