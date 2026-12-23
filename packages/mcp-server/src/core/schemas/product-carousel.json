@@ -11,6 +11,7 @@
     "runway",
     "big-sale",
     "spec",
+    "noir",
     "classic-card",
     "minimal",
     "responsive-grid",
@@ -32,7 +33,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 732,
+  "totalAttributes": 733,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -79,6 +80,10 @@
       "carousel",
       "marquee",
       "mobile-only"
+    ],
+    "contentOverStyle": [
+      "caption",
+      "fade"
     ],
     "contentPosition": [
       "below",
@@ -2219,6 +2224,10 @@
         "Tablet": "below",
         "Mobile": "below"
       }
+    },
+    "contentOverStyle": {
+      "type": "string",
+      "default": "caption"
     },
     "actionsOverImage": {
       "type": "object",

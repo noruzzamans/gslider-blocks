@@ -43,7 +43,7 @@ Every feature is free. They are listed by area.
   - autoplay with a play/pause button and a progress line;
   - entrance and hover animations;
   - hiding the block on chosen devices.
-- **Look:** 14 presets (Studio, the default, Runway, Big Sale, Spec, Classic Card, Minimal, Responsive Grid, Center Spotlight, Marquee Row, Horizontal Split, Product Hero, Deal Countdown, Hover Actions, Cart Bar) and ready-made colour schemes.
+- **Look:** 15 presets (Studio, the default, Runway, Big Sale, Spec, Noir, Classic Card, Minimal, Responsive Grid, Center Spotlight, Marquee Row, Horizontal Split, Product Hero, Deal Countdown, Hover Actions, Cart Bar) and ready-made colour schemes.
 - **Store and site:**
   - add to cart through the Store API, safe on cached pages, which refreshes the Mini-Cart and Cart blocks;
   - WooCommerce's product list and product view events;
@@ -112,7 +112,7 @@ The attributes that decide which products show and how the carousel behaves:
 | `relatedProduct`, `relatedFallback` | number, string | `0`, `none` | The product of related, upsells and cross-sells (0 is the page's product), and what shows without one. For recently viewed and in the cart, what shows with no history or an empty cart. |
 | `variationCards` | string | `off` | `variations` or `both`: variable products show one card per variation (category, tag, brand, taxonomy, picked and on-sale sources). |
 | `cardSource` | string | `gslider` | `theme` prints the theme's own shop card (`content-product.php`). |
-| `presetStyle` | string | `studio` | One of fourteen presets: `studio`, `runway`, `big-sale`, `spec`, `classic-card`, `minimal`, `responsive-grid`, `center-spotlight`, `marquee-row`, `horizontal-split`, `product-hero`, `deal-countdown`, `hover-actions` or `cart-bar`. |
+| `presetStyle` | string | `studio` | One of fifteen presets: `studio`, `runway`, `big-sale`, `spec`, `noir`, `classic-card`, `minimal`, `responsive-grid`, `center-spotlight`, `marquee-row`, `horizontal-split`, `product-hero`, `deal-countdown`, `hover-actions` or `cart-bar`. |
 | `carouselMode` | string | `carousel` | `carousel`, `marquee`, or `mobile-only` (a grid on desktops). |
 | `carouselLabel` | string | `''` | The region's name for screen readers; empty: named by the source. |
 | `hideOnDevice` | object | all `false` | Hides the whole block on chosen devices with CSS. |
@@ -183,6 +183,7 @@ The patterns name their preset (`presetStyle`) and have no `blockId`. On insert,
 - **Price beside the name:** with `priceBesideName`, the name and the price share a `gslider-product-carousel-name-line`, and `swapPriceWithRating` has no effect. A card without a name keeps the price in its own place.
 - **Price beside the button:** with `priceBesideButton`, the price and the buttons share a `gslider-product-carousel-buy-line` in the place of the buttons. It has no effect with `priceBesideName`, or where the buttons lie over the image on any device.
 - **Details as a table:** with `productMetaStyle` `table`, the list gets `is-table`: one row per detail, the value at its end, and no colon after the block's own labels.
+- **Content over the image:** `contentPosition` `over` puts the text on a rounded caption. With `contentOverStyle` `fade`, the card color fades into the photo instead; the photo's link stays clickable between the texts.
 - **Sale price first:** `salePriceFirst` adds `has-sale-price-first` to the wrapper. Only the drawn order changes; screen readers still hear the original price first.
 - **Buttons on the photo:** with `actionsOverImageStyle` `floating`, the buttons over the image have no panel behind them, and the View cart link and the message get a background of their own. With `quickViewStyle` `icon`, quick view is a round button in the top corner of the image; a card without an image, or a device that hides it, shows the text button.
 - **Rating in place of the price:** with `swapPriceWithRating`, a card that shows both marks the rating `is-shown-on-hover` and the price `is-hidden-on-hover`. Devices with hover show the rating instead of the price while the card is hovered or holds the keyboard focus; the one out of sight stays readable by screen readers. Touch screens show both.
@@ -387,7 +388,7 @@ Nothing is loaded for a feature that is switched off.
 
 ## Audit
 
-The block and its fourteen presets are in the audit tools: `scripts/audit/preview.js --block product-carousel --preset <slug>` builds the previews, and `audit.js` has a `product-carousel` profile. See the `gslider-block-audit` skill.
+The block and its fifteen presets are in the audit tools: `scripts/audit/preview.js --block product-carousel --preset <slug>` builds the previews, and `audit.js` has a `product-carousel` profile. See the `gslider-block-audit` skill.
 
 **Last audit:** 2026-12-14, with 12 products, on the test store's block theme, whose content column is 640px wide. In that theme the wide previews render in the content column too.
 

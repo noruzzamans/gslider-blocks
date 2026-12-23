@@ -105,6 +105,27 @@ describe( 'Product Carousel content position', () => {
 		expect( css ).toContain( '--gslider-pc-body-start: 0;' );
 	} );
 
+	it( 'can fade the card colour into the photo behind the content', () => {
+		const fade = {
+			...at( 'over', 'over', 'below' ),
+			contentOverStyle: 'fade',
+			productCardNormalClassicColor: '#0e1b18',
+		};
+		const css = buildContentPositionStyles( fade, 'Desktop', WRAPPER );
+		expect( css ).toContain(
+			'color-mix(in srgb, #0e1b18 80%, transparent) 96px'
+		);
+		expect( css ).toContain( '-webkit-backdrop-filter: none;' );
+		expect( css ).not.toContain( 'blur(' );
+		// The photo's link stays clickable between the texts.
+		const body = `${ CARD } > .gslider-product-carousel-body`;
+		expect( css ).toContain( `${ body } { pointer-events: none; }` );
+		expect( css ).toContain( `${ body } > * { pointer-events: auto; }` );
+		expect(
+			buildContentPositionStyles( fade, 'Mobile', WRAPPER )
+		).toContain( `${ body } { pointer-events: auto; }` );
+	} );
+
 	it( 'resets every rule on a device that keeps the content below', () => {
 		const css = buildContentPositionStyles(
 			at( 'over', 'over', 'below' ),

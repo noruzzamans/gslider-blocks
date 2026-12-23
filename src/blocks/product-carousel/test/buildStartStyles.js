@@ -77,6 +77,7 @@ describe( 'Product Carousel start layout', () => {
 			runway: 1.25,
 			'big-sale': 1.25,
 			spec: 1.25,
+			noir: 1.25,
 			'classic-card': 1.25,
 			minimal: 2,
 			'responsive-grid': 1.25,

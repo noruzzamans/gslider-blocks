@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T17:44:36+00:00\n"
+"POT-Creation-Date: 2026-12-23T17:54:56+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -1493,7 +1493,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1162
 #: src/blocks/flexi-content/inspector.js:803
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:88
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:100
 #: src/blocks/testimonial/inspector.js:1404
 msgid "Text Alignment"
 msgstr ""
@@ -1906,7 +1906,7 @@ msgstr ""
 #: src/blocks/post-carousel/inspector/styles/TaxonomyStylePanel.js:526
 #: src/blocks/post-carousel/inspector/styles/TitleStylePanel.js:429
 #: src/blocks/product-carousel/inspector/ButtonPanels.js:225
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:166
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:190
 #: src/blocks/testimonial/inspector.js:2256
 #: src/blocks/testimonial/inspector.js:2354
 #: src/blocks/testimonial/inspector.js:2649
@@ -2077,7 +2077,7 @@ msgstr ""
 #: src/blocks/product-carousel/inspector/ButtonPanels.js:171
 #: src/blocks/product-carousel/inspector/ButtonPanels.js:203
 #: src/blocks/product-carousel/inspector/ButtonPanels.js:279
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:284
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:308
 #: src/blocks/product-carousel/inspector/DescriptionPanels.js:325
 #: src/blocks/product-carousel/inspector/ImageStylePanel.js:116
 #: src/blocks/product-carousel/inspector/TermPanels.js:170
@@ -2167,7 +2167,7 @@ msgstr ""
 #: src/blocks/product-carousel/inspector/ButtonPanels.js:181
 #: src/blocks/product-carousel/inspector/ButtonPanels.js:213
 #: src/blocks/product-carousel/inspector/ButtonPanels.js:288
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:293
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:317
 #: src/blocks/product-carousel/inspector/DescriptionPanels.js:335
 #: src/blocks/product-carousel/inspector/ImageStylePanel.js:125
 #: src/blocks/product-carousel/inspector/TermPanels.js:180
@@ -2277,7 +2277,7 @@ msgstr ""
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:789
 #: src/blocks/post-carousel/inspector/styles/TaxonomyStylePanel.js:152
 #: src/blocks/product-carousel/inspector/ButtonPanels.js:192
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:203
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:227
 #: src/blocks/product-carousel/inspector/ImageStylePanel.js:76
 #: src/blocks/product-carousel/inspector/TextStylePanels.js:402
 #: src/blocks/product-carousel/inspector/TextStylePanels.js:556
@@ -2320,7 +2320,7 @@ msgstr ""
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:881
 #: src/blocks/post-carousel/inspector/styles/TaxonomyStylePanel.js:240
 #: src/blocks/product-carousel/inspector/ButtonPanels.js:262
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:267
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:291
 #: src/blocks/product-carousel/inspector/ImageStylePanel.js:99
 #: src/blocks/testimonial/inspector.js:2441
 #: src/blocks/testimonial/inspector.js:4210
@@ -2367,7 +2367,7 @@ msgstr ""
 #: src/blocks/post-carousel/inspector/styles/TaxonomyStylePanel.js:250
 #: src/blocks/post-carousel/inspector/styles/TaxonomyStylePanel.js:264
 #: src/blocks/product-carousel/inspector/ButtonPanels.js:270
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:275
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:299
 #: src/blocks/product-carousel/inspector/ImageStylePanel.js:107
 #: src/blocks/testimonial/inspector.js:2452
 #: src/blocks/testimonial/inspector.js:4221
@@ -2403,7 +2403,7 @@ msgstr ""
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:927
 #: src/blocks/post-carousel/inspector/styles/TaxonomyStylePanel.js:289
 #: src/blocks/product-carousel/inspector/ButtonPanels.js:298
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:301
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:325
 #: src/blocks/product-carousel/inspector/ImageStylePanel.js:133
 #: src/blocks/testimonial/inspector.js:2495
 #: src/blocks/testimonial/inspector.js:4262
@@ -2447,7 +2447,7 @@ msgstr ""
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:985
 #: src/blocks/post-carousel/inspector/styles/TaxonomyStylePanel.js:352
 #: src/blocks/product-carousel/inspector/ButtonPanels.js:340
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:337
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:361
 #: src/blocks/product-carousel/inspector/ImageStylePanel.js:171
 #: src/blocks/product-carousel/inspector/TextStylePanels.js:410
 #: src/blocks/testimonial/inspector.js:2553
@@ -2480,7 +2480,7 @@ msgstr ""
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:483
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:1051
 #: src/blocks/post-carousel/inspector/styles/TaxonomyStylePanel.js:413
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:382
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:406
 #: src/blocks/testimonial/inspector.js:4370
 #: src/blocks/testimonial/inspector.js:5065
 #: src/blocks/testimonial/inspector.js:6508
@@ -2507,7 +2507,7 @@ msgstr ""
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:497
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:1066
 #: src/blocks/post-carousel/inspector/styles/TaxonomyStylePanel.js:425
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:393
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:417
 #: src/blocks/testimonial/inspector.js:4382
 #: src/blocks/testimonial/inspector.js:5077
 #: src/blocks/testimonial/inspector.js:6520
@@ -2533,7 +2533,7 @@ msgstr ""
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:516
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:1085
 #: src/blocks/post-carousel/inspector/styles/TaxonomyStylePanel.js:444
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:405
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:429
 #: src/blocks/testimonial/inspector.js:4399
 #: src/blocks/testimonial/inspector.js:5096
 #: src/blocks/testimonial/inspector.js:6533
@@ -3698,7 +3698,7 @@ msgid "Card Settings"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/LayoutContentPanel.js:85
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:67
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:79
 msgid "Equal Height Cards"
 msgstr ""
 
@@ -4496,7 +4496,7 @@ msgid "One story at a time across the full width, with the headline over the pho
 msgstr ""
 
 #: src/blocks/post-carousel/presets/presetClassicCard.js:211
-#: src/blocks/product-carousel/presets/presetClassicCard.js:273
+#: src/blocks/product-carousel/presets/presetClassicCard.js:278
 msgid "Classic Card"
 msgstr ""
 
@@ -4897,64 +4897,76 @@ msgstr ""
 msgid "Over"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:25
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:27
+msgid "Caption in the Card Color"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:31
+msgid "Fade in the Card Color"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:37
 #: src/components/animation-control/index.js:18
 msgid "Fade In"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:26
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:38
 msgid "Slide Up"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:33
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:45
 msgid "Panel in the Card Color"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:37
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:49
 msgid "Floating on the Photo"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:61
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:73
 msgid "Product Card"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:68
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:80
 msgid "Cards in a row get the height of the tallest one."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:78
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:90
 msgid "Link the Whole Card"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:79
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:91
 msgid "A click anywhere on the card opens the product. The button and other links keep working, and keyboard and screen reader users still meet one product link."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:99
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:111
 msgid "Content Position"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:111
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:125
+msgid "Content Background"
+msgstr ""
+
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:135
 msgid "Buttons Over the Image"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:120
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:144
 msgid "The add to cart and quick view buttons sit over the bottom of the image and show on hover and keyboard focus; touch screens always show them. Works with the content below the image."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:131
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:155
 msgid "Button Background"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:139
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:163
 msgid "Button Animation"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:150
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:174
 msgid "Full-Width Buttons"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/CardStylePanel.js:159
+#: src/blocks/product-carousel/inspector/CardStylePanel.js:183
 msgid "Each button takes a line across the card, which is easier to tap. Over the image, the buttons fill its bottom edge as one bar."
 msgstr ""
 
@@ -6430,7 +6442,7 @@ msgstr ""
 msgid "Classic cards in a centred coverflow: the product in the middle faces you at full size and the ones beside it turn away and step back."
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetClassicCard.js:274
+#: src/blocks/product-carousel/presets/presetClassicCard.js:279
 msgid "A white card with a soft border: the image with the sale badge on it, then the name, the price, the stars and the add to cart button."
 msgstr ""
 
@@ -6462,12 +6474,20 @@ msgstr ""
 msgid "Compact cards with the image, the name and the price in a continuous moving row, with a pause button."
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetMinimal.js:253
+#: src/blocks/product-carousel/presets/presetMinimal.js:258
 msgid "Minimal"
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetMinimal.js:254
+#: src/blocks/product-carousel/presets/presetMinimal.js:259
 msgid "Only the image, the name and the price, on the page itself: no card, badge, stars or button. The name links to the product."
+msgstr ""
+
+#: src/blocks/product-carousel/presets/presetNoir.js:167
+msgid "Noir"
+msgstr ""
+
+#: src/blocks/product-carousel/presets/presetNoir.js:168
+msgid "For premium shops: the photo is the whole card, with the category, a large light name, the price and an outlined button on a dark fade."
 msgstr ""
 
 #: src/blocks/product-carousel/presets/presetProductHero.js:86

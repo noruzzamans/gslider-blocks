@@ -204,6 +204,9 @@ const elementAttributes = {
 		type: 'object',
 		default: { Desktop: 'below', Tablet: 'below', Mobile: 'below' },
 	},
+	/* What the content sits on over the image: `caption`, a rounded panel, or
+	   `fade`, the card colour fading into the photo. */
+	contentOverStyle: { type: 'string', default: 'caption' },
 	/* The buttons sit over the bottom of the image and show on hover and
 	   keyboard focus (always on touch screens); content below the image only. */
 	actionsOverImage: {

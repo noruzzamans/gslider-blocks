@@ -2134,6 +2134,9 @@ var elementAttributes = {
     type: "object",
     default: { Desktop: "below", Tablet: "below", Mobile: "below" }
   },
+  /* What the content sits on over the image: `caption`, a rounded panel, or
+     `fade`, the card colour fading into the photo. */
+  contentOverStyle: { type: "string", default: "caption" },
   /* The buttons sit over the bottom of the image and show on hover and
      keyboard focus (always on touch screens); content below the image only. */
   actionsOverImage: {
@@ -3699,6 +3702,7 @@ var buildContentPositionStyles = (attributes2, device, wrapper) => {
   const floating = attributes2.actionsOverImageStyle === "floating";
   const keepClear = (each) => showsPlayPause(attributes2) && UNDER_PLAY_PAUSE.includes(positionOf(each));
   const fade = (height) => `background: ${panel}; background: linear-gradient(to bottom, color-mix(in srgb, ${panel} 0%, transparent) 0, color-mix(in srgb, ${panel} 92%, transparent) ${height});`;
+  const overFade = attributes2.contentOverStyle === "fade";
   let gridTemplate = "none";
   if (isOver) {
     gridTemplate = "1fr / minmax(0, 1fr)";
@@ -3757,22 +3761,49 @@ var buildContentPositionStyles = (attributes2, device, wrapper) => {
           "align-self: end;",
           "position: relative;",
           "z-index: 1;",
-          /* Room above for the badges on the image, where the
-             content is taller than the image. */
-          "margin: 44px 10px 10px;",
-          "padding: 12px 14px;",
-          "border-radius: 12px;",
-          `background: ${panel}; background: color-mix(in srgb, ${panel} 88%, transparent);`,
-          "-webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);",
-          "box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);",
+          ...overFade ? overFadeSurface() : [
+            /* Room above for the badges on the image, where
+               the content is taller than the image. */
+            "margin: 44px 10px 10px;",
+            "padding: 12px 14px;",
+            "border-radius: 12px;",
+            `background: ${panel}; background: color-mix(in srgb, ${panel} 88%, transparent);`,
+            "-webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);",
+            "box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);"
+          ],
           "--gslider-pc-body-start: 0;"
         ].join(" ") : `display: ${actionsOver ? "contents" : "flex"}; justify-content: ${isSide ? "center" : "normal"}; grid-area: auto; align-self: auto; position: static; z-index: auto; margin: 0; padding: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; --gslider-pc-body-start: initial;`
       ),
+      /* The fade covers much of the photo: a click between the texts
+         still reaches the image's link. */
+      ...overFade && devices.some((each) => positionOf(each) === "over") ? [
+        rule(
+          body,
+          `pointer-events: ${isOver ? "none" : "auto"};`
+        ),
+        rule(`${body} > *`, "pointer-events: auto;")
+      ] : [],
       /* Beside the image the content is one group in the middle of its
          height: a button at the bottom of the card would leave a hole
          between the price and itself. Elsewhere only a button that comes
          last goes to the bottom, as in the stylesheet. */
       isSide ? rule(actions, "margin-top: 0;") : rule(`${actions}:last-child`, "margin-top: auto;")
+    ];
+  }
+  function overFadeSurface() {
+    const mix = (opacity) => `color-mix(in srgb, ${panel} ${opacity}%, transparent)`;
+    return [
+      "margin: 0;",
+      "padding: 100px clamp(14px, 6%, 24px) clamp(14px, 6%, 24px);",
+      "border-radius: 0;",
+      /* Slow at first, so the fade has no edge on the photo. */
+      `background: ${panel}; background: linear-gradient(to bottom, ${mix(
+        0
+      )} 0, ${mix(14)} 28px, ${mix(48)} 62px, ${mix(
+        80
+      )} 96px, ${mix(96)} 100%);`,
+      "-webkit-backdrop-filter: none; backdrop-filter: none;",
+      "box-shadow: none;"
     ];
   }
   function overSurface(fullWidth) {
@@ -4819,6 +4850,10 @@ var classicCardStyles = {
   navigationArrowMobileBorderRadius: box("50"),
   showNavigation: { Desktop: true, Tablet: true, Mobile: false },
   showPagination: allDevices(true),
+  paginationType: "bullets",
+  paginationProgressbarBGColor: "",
+  paginationProgressbarBGActiveColor: "",
+  paginationProgressbarHeight: allDevices(""),
   desktopGridColumns: 3,
   desktopGridGap: 24,
   marqueeSpeed: 6e3,
@@ -4847,6 +4882,7 @@ var classicCardStyles = {
   equalHeight: true,
   productTextAlign: allDevices(""),
   contentPosition: allDevices("below"),
+  contentOverStyle: "caption",
   actionsOverImage: allDevices(false),
   actionsOverImageMotion: "fade",
   actionsOverImageStyle: "panel",
@@ -5558,9 +5594,171 @@ var presetSpec = {
 };
 var presetSpec_default = presetSpec;
 
-// ../../src/blocks/product-carousel/presets/presetMinimal.js
+// ../../src/blocks/product-carousel/presets/presetNoir.js
 var import_i18n6 = require("@wordpress/i18n");
 var import_jsx_runtime6 = require("react/jsx-runtime");
+var noirStyles = {
+  ...classicCardStyles,
+  presetStyle: "noir",
+  /* Carousel: three large photos, part of the next on small screens. The
+     bar and the arrows show on dark and light sections. */
+  carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+  carouselPerColumnGap: { Desktop: 20, Tablet: 16, Mobile: 12 },
+  peekNextProduct: { Desktop: false, Tablet: true, Mobile: true },
+  paginationType: "progressbar",
+  paginationProgressbarBGColor: "#8a8a7a59",
+  paginationProgressbarBGActiveColor: "#a88c4f",
+  paginationProgressbarHeight: allDevices("2"),
+  navigationArrowColor: "#f1ece0",
+  navigationArrowColorHover: "#0e1b18",
+  navigationArrowNormalClassicColor: "#1f332d",
+  navigationArrowHoverClassicColor: "#d9c9a3",
+  /* Card: nothing but the photo. */
+  productCardNormalClassicColor: "#0e1b18",
+  productCardPaddingDesktop: box("0"),
+  productCardPaddingMobile: emptyBox,
+  productCardBorder: "none",
+  productCardBorderColor: "",
+  productCardBorderHoverColor: "",
+  productCardBorderDesktop: emptyBox,
+  productCardBorderRadiusDesktop: box("4"),
+  productCardBoxShadowHoverCssValue: "",
+  /* Photo: 2:3, from a size large enough for it. */
+  productImageSize: "woocommerce_single",
+  productImageRatio: "2/3",
+  imageHoverZoom: "zoom-in",
+  /* Text on the fade. */
+  contentPosition: allDevices("over"),
+  contentOverStyle: "fade",
+  showCategoryLabel: allDevices(true),
+  showProductRating: allDevices(false),
+  termLabelColor: "#d9c9a3",
+  termLabelColorHover: "#f1ece0",
+  productNameFontSize: { Desktop: "24", Tablet: "22", Mobile: "22" },
+  productNameFontWeight: "400",
+  productNameColor: "#f1ece0",
+  productNameColorHover: "#d9c9a3",
+  productPriceFontSize: allDevices("16"),
+  productPriceFontWeight: "500",
+  productPriceColor: "#f1ece0",
+  productRegularPriceColor: "#c4beb0",
+  salePriceFirst: true,
+  productDescriptionColor: "#d8d3c7",
+  readMoreColor: "#d9c9a3",
+  readMoreColorHover: "#f1ece0",
+  productMetaColor: "#f1ece0",
+  productMetaLabelColor: "#c4beb0",
+  ratingStarColor: "#d9c9a3",
+  productStockColor: "#d8d3c7",
+  stockBarColor: "#d9c9a3",
+  stockBarTrackColor: "#46564f",
+  saleCountdownColor: "#d9c9a3",
+  saleCountdownBoxColor: "#1f332d",
+  /* The button: a gold outline that fills on hover. */
+  actionsFullWidth: allDevices(true),
+  productButtonFontSize: allDevices("15"),
+  productButtonFontWeight: "500",
+  productButtonColor: "#f1ece0",
+  productButtonColorHover: "#0e1b18",
+  productButtonBackgroundColor: "transparent",
+  productButtonBackgroundColorHover: "#d9c9a3",
+  productButtonPaddingDesktop: {
+    top: "11",
+    right: "16",
+    bottom: "11",
+    left: "16"
+  },
+  productButtonBorder: "solid",
+  productButtonBorderColor: "#d9c9a3",
+  productButtonBorderHoverColor: "#d9c9a3",
+  productButtonBorderDesktop: box("1"),
+  productButtonBorderRadiusDesktop: box("2"),
+  /* Badges: gold on the photo, dark when sold out. */
+  saleBadgeContent: "percentage",
+  saleBadgePosition: "top-left",
+  saleBadgeShape: "square",
+  saleBadgeColor: "#0e1b18",
+  saleBadgeBackgroundColor: "#d9c9a3",
+  saleBadgeBorderRadiusDesktop: emptyBox,
+  saleBadgeFontSize: allDevices("13"),
+  saleBadgeFontWeight: "600",
+  outOfStockBadgeColor: "#f1ece0",
+  outOfStockBadgeBackgroundColor: "#0e1b18"
+};
+var NoirPreview = () => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
+  "svg",
+  {
+    viewBox: "0 0 120 90",
+    width: "120",
+    height: "90",
+    fill: "none",
+    "aria-hidden": "true",
+    children: [
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { width: "120", height: "90", rx: "4", fill: "#0e1b18" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "8", y: "6", width: "50", height: "71", rx: "2", fill: "#8d8a8f" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "62", y: "6", width: "50", height: "71", rx: "2", fill: "#a3875f" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+        "path",
+        {
+          d: "M8 36h50v39a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2z",
+          fill: "#0e1b18",
+          fillOpacity: "0.35"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+        "path",
+        {
+          d: "M8 47h50v28a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2z",
+          fill: "#0e1b18",
+          fillOpacity: "0.75"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+        "path",
+        {
+          d: "M62 36h50v39a2 2 0 0 1-2 2H64a2 2 0 0 1-2-2z",
+          fill: "#0e1b18",
+          fillOpacity: "0.35"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(
+        "path",
+        {
+          d: "M62 47h50v28a2 2 0 0 1-2 2H64a2 2 0 0 1-2-2z",
+          fill: "#0e1b18",
+          fillOpacity: "0.75"
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "13", y: "50", width: "12", height: "2.5", rx: "1.25", fill: "#d9c9a3" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "13", y: "55", width: "28", height: "4.5", rx: "2.25", fill: "#f1ece0" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "13.5", y: "64.5", width: "39", height: "8", rx: "1", stroke: "#d9c9a3" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "67", y: "50", width: "12", height: "2.5", rx: "1.25", fill: "#d9c9a3" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "67", y: "55", width: "22", height: "4.5", rx: "2.25", fill: "#f1ece0" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "67", y: "64", width: "40", height: "9", rx: "1", fill: "#d9c9a3" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "8", y: "82", width: "104", height: "1.5", fill: "#46564f" }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "8", y: "82", width: "34", height: "1.5", fill: "#d9c9a3" })
+    ]
+  }
+);
+var presetNoir = {
+  value: "noir",
+  label: (0, import_i18n6.__)("Noir", "gslider-blocks"),
+  description: (0, import_i18n6.__)(
+    "For premium shops: the photo is the whole card, with the category, a large light name, the price and an outlined button on a dark fade.",
+    "gslider-blocks"
+  ),
+  preview: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(NoirPreview, {}),
+  styles: noirStyles,
+  attributes: Object.entries(noirStyles).map(([label, value]) => ({
+    label,
+    value
+  }))
+};
+var presetNoir_default = presetNoir;
+
+// ../../src/blocks/product-carousel/presets/presetMinimal.js
+var import_i18n7 = require("@wordpress/i18n");
+var import_jsx_runtime7 = require("react/jsx-runtime");
 var allDevices2 = (value) => ({
   Desktop: value,
   Tablet: value,
@@ -5594,6 +5792,10 @@ var minimalStyles = {
   navigationArrowMobileBorderRadius: box2("50"),
   showNavigation: { Desktop: true, Tablet: true, Mobile: false },
   showPagination: allDevices2(true),
+  paginationType: "bullets",
+  paginationProgressbarBGColor: "",
+  paginationProgressbarBGActiveColor: "",
+  paginationProgressbarHeight: allDevices2(""),
   desktopGridColumns: 3,
   desktopGridGap: 24,
   marqueeSpeed: 6e3,
@@ -5619,6 +5821,7 @@ var minimalStyles = {
   equalHeight: true,
   productTextAlign: allDevices2(""),
   contentPosition: allDevices2("below"),
+  contentOverStyle: "caption",
   actionsOverImage: allDevices2(false),
   actionsOverImageMotion: "fade",
   actionsOverImageStyle: "panel",
@@ -5745,7 +5948,7 @@ var minimalStyles = {
   outOfStockBadgeColor: "#ffffff",
   outOfStockBadgeBackgroundColor: "#1e1e1e"
 };
-var MinimalPreview = () => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
+var MinimalPreview = () => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
   "svg",
   {
     viewBox: "0 0 120 90",
@@ -5754,26 +5957,26 @@ var MinimalPreview = () => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(
     fill: "none",
     "aria-hidden": "true",
     children: [
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "5", y: "12", width: "34", height: "42", rx: "4", fill: "#e7e5e4" }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "5", y: "60", width: "28", height: "5", rx: "2.5", fill: "#1c1917" }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "5", y: "69", width: "15", height: "4", rx: "2", fill: "#a8a29e" }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "43", y: "12", width: "34", height: "42", rx: "4", fill: "#d6d3d1" }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "43", y: "60", width: "24", height: "5", rx: "2.5", fill: "#1c1917" }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "43", y: "69", width: "15", height: "4", rx: "2", fill: "#a8a29e" }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "81", y: "12", width: "34", height: "42", rx: "4", fill: "#e7e5e4" }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "81", y: "60", width: "30", height: "5", rx: "2.5", fill: "#1c1917" }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("rect", { x: "81", y: "69", width: "15", height: "4", rx: "2", fill: "#a8a29e" })
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "5", y: "12", width: "34", height: "42", rx: "4", fill: "#e7e5e4" }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "5", y: "60", width: "28", height: "5", rx: "2.5", fill: "#1c1917" }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "5", y: "69", width: "15", height: "4", rx: "2", fill: "#a8a29e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "43", y: "12", width: "34", height: "42", rx: "4", fill: "#d6d3d1" }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "43", y: "60", width: "24", height: "5", rx: "2.5", fill: "#1c1917" }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "43", y: "69", width: "15", height: "4", rx: "2", fill: "#a8a29e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "81", y: "12", width: "34", height: "42", rx: "4", fill: "#e7e5e4" }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "81", y: "60", width: "30", height: "5", rx: "2.5", fill: "#1c1917" }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "81", y: "69", width: "15", height: "4", rx: "2", fill: "#a8a29e" })
     ]
   }
 );
 var presetMinimal = {
   value: "minimal",
-  label: (0, import_i18n6.__)("Minimal", "gslider-blocks"),
-  description: (0, import_i18n6.__)(
+  label: (0, import_i18n7.__)("Minimal", "gslider-blocks"),
+  description: (0, import_i18n7.__)(
     "Only the image, the name and the price, on the page itself: no card, badge, stars or button. The name links to the product.",
     "gslider-blocks"
   ),
-  preview: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(MinimalPreview, {}),
+  preview: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(MinimalPreview, {}),
   styles: minimalStyles,
   attributes: Object.entries(minimalStyles).map(([label, value]) => ({
     label,
@@ -5783,8 +5986,8 @@ var presetMinimal = {
 var presetMinimal_default = presetMinimal;
 
 // ../../src/blocks/product-carousel/presets/presetResponsiveGrid.js
-var import_i18n7 = require("@wordpress/i18n");
-var import_jsx_runtime7 = require("react/jsx-runtime");
+var import_i18n8 = require("@wordpress/i18n");
+var import_jsx_runtime8 = require("react/jsx-runtime");
 var responsiveGridStyles = {
   ...classicCardStyles,
   presetStyle: "responsive-grid",
@@ -5797,7 +6000,7 @@ var responsiveGridStyles = {
   showNavigation: { Desktop: true, Tablet: true, Mobile: false },
   showPagination: { Desktop: true, Tablet: true, Mobile: true }
 };
-var ResponsiveGridPreview = () => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
+var ResponsiveGridPreview = () => /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(
   "svg",
   {
     viewBox: "0 0 120 90",
@@ -5806,7 +6009,7 @@ var ResponsiveGridPreview = () => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
     fill: "none",
     "aria-hidden": "true",
     children: [
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
         "rect",
         {
           x: "8",
@@ -5818,10 +6021,10 @@ var ResponsiveGridPreview = () => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
           stroke: "#e2e8f0"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "11", y: "9", width: "26", height: "15", rx: "2", fill: "#ede9fe" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "11", y: "27", width: "20", height: "3.5", rx: "1.75", fill: "#0f172a" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "11", y: "33.5", width: "26", height: "5", rx: "2", fill: "#6d28d9" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "11", y: "9", width: "26", height: "15", rx: "2", fill: "#ede9fe" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "11", y: "27", width: "20", height: "3.5", rx: "1.75", fill: "#0f172a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "11", y: "33.5", width: "26", height: "5", rx: "2", fill: "#6d28d9" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
         "rect",
         {
           x: "44",
@@ -5833,10 +6036,10 @@ var ResponsiveGridPreview = () => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
           stroke: "#e2e8f0"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "47", y: "9", width: "26", height: "15", rx: "2", fill: "#ede9fe" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "47", y: "27", width: "20", height: "3.5", rx: "1.75", fill: "#0f172a" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "47", y: "33.5", width: "26", height: "5", rx: "2", fill: "#6d28d9" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "47", y: "9", width: "26", height: "15", rx: "2", fill: "#ede9fe" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "47", y: "27", width: "20", height: "3.5", rx: "1.75", fill: "#0f172a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "47", y: "33.5", width: "26", height: "5", rx: "2", fill: "#6d28d9" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
         "rect",
         {
           x: "80",
@@ -5848,10 +6051,10 @@ var ResponsiveGridPreview = () => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
           stroke: "#e2e8f0"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "83", y: "9", width: "26", height: "15", rx: "2", fill: "#ede9fe" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "83", y: "27", width: "20", height: "3.5", rx: "1.75", fill: "#0f172a" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "83", y: "33.5", width: "26", height: "5", rx: "2", fill: "#6d28d9" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "83", y: "9", width: "26", height: "15", rx: "2", fill: "#ede9fe" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "83", y: "27", width: "20", height: "3.5", rx: "1.75", fill: "#0f172a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "83", y: "33.5", width: "26", height: "5", rx: "2", fill: "#6d28d9" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
         "rect",
         {
           x: "8",
@@ -5863,10 +6066,10 @@ var ResponsiveGridPreview = () => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
           stroke: "#e2e8f0"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "11", y: "51", width: "26", height: "15", rx: "2", fill: "#ddd6fe" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "11", y: "69", width: "20", height: "3.5", rx: "1.75", fill: "#0f172a" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "11", y: "75.5", width: "26", height: "5", rx: "2", fill: "#6d28d9" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "11", y: "51", width: "26", height: "15", rx: "2", fill: "#ddd6fe" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "11", y: "69", width: "20", height: "3.5", rx: "1.75", fill: "#0f172a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "11", y: "75.5", width: "26", height: "5", rx: "2", fill: "#6d28d9" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
         "rect",
         {
           x: "44",
@@ -5878,10 +6081,10 @@ var ResponsiveGridPreview = () => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
           stroke: "#e2e8f0"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "47", y: "51", width: "26", height: "15", rx: "2", fill: "#ddd6fe" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "47", y: "69", width: "20", height: "3.5", rx: "1.75", fill: "#0f172a" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "47", y: "75.5", width: "26", height: "5", rx: "2", fill: "#6d28d9" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "47", y: "51", width: "26", height: "15", rx: "2", fill: "#ddd6fe" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "47", y: "69", width: "20", height: "3.5", rx: "1.75", fill: "#0f172a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "47", y: "75.5", width: "26", height: "5", rx: "2", fill: "#6d28d9" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
         "rect",
         {
           x: "80",
@@ -5893,20 +6096,20 @@ var ResponsiveGridPreview = () => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(
           stroke: "#e2e8f0"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "83", y: "51", width: "26", height: "15", rx: "2", fill: "#ddd6fe" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "83", y: "69", width: "20", height: "3.5", rx: "1.75", fill: "#0f172a" }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("rect", { x: "83", y: "75.5", width: "26", height: "5", rx: "2", fill: "#6d28d9" })
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "83", y: "51", width: "26", height: "15", rx: "2", fill: "#ddd6fe" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "83", y: "69", width: "20", height: "3.5", rx: "1.75", fill: "#0f172a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "83", y: "75.5", width: "26", height: "5", rx: "2", fill: "#6d28d9" })
     ]
   }
 );
 var presetResponsiveGrid = {
   value: "responsive-grid",
-  label: (0, import_i18n7.__)("Responsive Grid", "gslider-blocks"),
-  description: (0, import_i18n7.__)(
+  label: (0, import_i18n8.__)("Responsive Grid", "gslider-blocks"),
+  description: (0, import_i18n8.__)(
     "Classic cards in a grid on desktops that becomes a swipeable carousel with bullets on tablets and phones, and arrows on tablets.",
     "gslider-blocks"
   ),
-  preview: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(ResponsiveGridPreview, {}),
+  preview: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(ResponsiveGridPreview, {}),
   styles: responsiveGridStyles,
   attributes: Object.entries(responsiveGridStyles).map(
     ([label, value]) => ({ label, value })
@@ -5915,8 +6118,8 @@ var presetResponsiveGrid = {
 var presetResponsiveGrid_default = presetResponsiveGrid;
 
 // ../../src/blocks/product-carousel/presets/presetCenterSpotlight.js
-var import_i18n8 = require("@wordpress/i18n");
-var import_jsx_runtime8 = require("react/jsx-runtime");
+var import_i18n9 = require("@wordpress/i18n");
+var import_jsx_runtime9 = require("react/jsx-runtime");
 var centerSpotlightStyles = {
   ...classicCardStyles,
   presetStyle: "center-spotlight",
@@ -5926,7 +6129,7 @@ var centerSpotlightStyles = {
   peekNextProduct: allDevices(false),
   carouselPerColumnGap: { Desktop: 24, Tablet: 20, Mobile: 16 }
 };
-var CenterSpotlightPreview = () => /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(
+var CenterSpotlightPreview = () => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
   "svg",
   {
     viewBox: "0 0 120 90",
@@ -5935,9 +6138,9 @@ var CenterSpotlightPreview = () => /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)
     fill: "none",
     "aria-hidden": "true",
     children: [
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("path", { d: "M5 22 L29 16 L29 70 L5 64 Z", fill: "#f8faff", stroke: "#dbe4ff" }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("path", { d: "M9 26 L25 22 L25 40 L9 42 Z", fill: "#c7d2fe" }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "M5 22 L29 16 L29 70 L5 64 Z", fill: "#f8faff", stroke: "#dbe4ff" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "M9 26 L25 22 L25 40 L9 42 Z", fill: "#c7d2fe" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
         "path",
         {
           d: "M115 22 L91 16 L91 70 L115 64 Z",
@@ -5945,8 +6148,8 @@ var CenterSpotlightPreview = () => /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)
           stroke: "#dbe4ff"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("path", { d: "M111 26 L95 22 L95 40 L111 42 Z", fill: "#c7d2fe" }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("path", { d: "M111 26 L95 22 L95 40 L111 42 Z", fill: "#c7d2fe" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
         "rect",
         {
           x: "34",
@@ -5959,24 +6162,24 @@ var CenterSpotlightPreview = () => /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)
           strokeWidth: "1.5"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "39", y: "10", width: "42", height: "32", rx: "4", fill: "#c7d2fe" }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "39", y: "47", width: "34", height: "5", rx: "2.5", fill: "#1e1b4b" }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "39", y: "56", width: "18", height: "4", rx: "2", fill: "#4f46e5" }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("rect", { x: "39", y: "65", width: "42", height: "9", rx: "3", fill: "#4f46e5" }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("circle", { cx: "54", cy: "86", r: "1.75", fill: "#4f46e5" }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("circle", { cx: "60", cy: "86", r: "1.75", fill: "#cbd5e1" }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("circle", { cx: "66", cy: "86", r: "1.75", fill: "#cbd5e1" })
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "39", y: "10", width: "42", height: "32", rx: "4", fill: "#c7d2fe" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "39", y: "47", width: "34", height: "5", rx: "2.5", fill: "#1e1b4b" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "39", y: "56", width: "18", height: "4", rx: "2", fill: "#4f46e5" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "39", y: "65", width: "42", height: "9", rx: "3", fill: "#4f46e5" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("circle", { cx: "54", cy: "86", r: "1.75", fill: "#4f46e5" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("circle", { cx: "60", cy: "86", r: "1.75", fill: "#cbd5e1" }),
+      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("circle", { cx: "66", cy: "86", r: "1.75", fill: "#cbd5e1" })
     ]
   }
 );
 var presetCenterSpotlight = {
   value: "center-spotlight",
-  label: (0, import_i18n8.__)("Center Spotlight", "gslider-blocks"),
-  description: (0, import_i18n8.__)(
+  label: (0, import_i18n9.__)("Center Spotlight", "gslider-blocks"),
+  description: (0, import_i18n9.__)(
     "Classic cards in a centred coverflow: the product in the middle faces you at full size and the ones beside it turn away and step back.",
     "gslider-blocks"
   ),
-  preview: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(CenterSpotlightPreview, {}),
+  preview: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(CenterSpotlightPreview, {}),
   styles: centerSpotlightStyles,
   attributes: Object.entries(centerSpotlightStyles).map(
     ([label, value]) => ({ label, value })
@@ -5985,8 +6188,8 @@ var presetCenterSpotlight = {
 var presetCenterSpotlight_default = presetCenterSpotlight;
 
 // ../../src/blocks/product-carousel/presets/presetMarqueeRow.js
-var import_i18n9 = require("@wordpress/i18n");
-var import_jsx_runtime9 = require("react/jsx-runtime");
+var import_i18n10 = require("@wordpress/i18n");
+var import_jsx_runtime10 = require("react/jsx-runtime");
 var marqueeRowStyles = {
   ...classicCardStyles,
   presetStyle: "marquee-row",
@@ -6006,7 +6209,7 @@ var marqueeRowStyles = {
   productNameFontSize: { Desktop: "14", Tablet: "14", Mobile: "13" },
   productPriceFontSize: { Desktop: "14", Tablet: "14", Mobile: "13" }
 };
-var MarqueeRowPreview = () => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
+var MarqueeRowPreview = () => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
   "svg",
   {
     viewBox: "0 0 120 90",
@@ -6015,7 +6218,7 @@ var MarqueeRowPreview = () => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
     fill: "none",
     "aria-hidden": "true",
     children: [
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
         "rect",
         {
           x: "-14",
@@ -6027,10 +6230,10 @@ var MarqueeRowPreview = () => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
           stroke: "#e2e8f0"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "-11", y: "15", width: "24", height: "26", rx: "3", fill: "#ccfbf1" }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "-11", y: "46", width: "20", height: "4", rx: "2", fill: "#0f172a" }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "-11", y: "54", width: "13", height: "3.5", rx: "1.75", fill: "#0f766e" }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "-11", y: "15", width: "24", height: "26", rx: "3", fill: "#ccfbf1" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "-11", y: "46", width: "20", height: "4", rx: "2", fill: "#0f172a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "-11", y: "54", width: "13", height: "3.5", rx: "1.75", fill: "#0f766e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
         "rect",
         {
           x: "20",
@@ -6042,10 +6245,10 @@ var MarqueeRowPreview = () => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
           stroke: "#e2e8f0"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "23", y: "15", width: "24", height: "26", rx: "3", fill: "#99f6e4" }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "23", y: "46", width: "20", height: "4", rx: "2", fill: "#0f172a" }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "23", y: "54", width: "13", height: "3.5", rx: "1.75", fill: "#0f766e" }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "23", y: "15", width: "24", height: "26", rx: "3", fill: "#99f6e4" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "23", y: "46", width: "20", height: "4", rx: "2", fill: "#0f172a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "23", y: "54", width: "13", height: "3.5", rx: "1.75", fill: "#0f766e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
         "rect",
         {
           x: "54",
@@ -6057,10 +6260,10 @@ var MarqueeRowPreview = () => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
           stroke: "#e2e8f0"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "57", y: "15", width: "24", height: "26", rx: "3", fill: "#ccfbf1" }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "57", y: "46", width: "20", height: "4", rx: "2", fill: "#0f172a" }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "57", y: "54", width: "13", height: "3.5", rx: "1.75", fill: "#0f766e" }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "57", y: "15", width: "24", height: "26", rx: "3", fill: "#ccfbf1" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "57", y: "46", width: "20", height: "4", rx: "2", fill: "#0f172a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "57", y: "54", width: "13", height: "3.5", rx: "1.75", fill: "#0f766e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
         "rect",
         {
           x: "88",
@@ -6072,23 +6275,23 @@ var MarqueeRowPreview = () => /* @__PURE__ */ (0, import_jsx_runtime9.jsxs)(
           stroke: "#e2e8f0"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "91", y: "15", width: "24", height: "26", rx: "3", fill: "#99f6e4" }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "91", y: "46", width: "20", height: "4", rx: "2", fill: "#0f172a" }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "91", y: "54", width: "13", height: "3.5", rx: "1.75", fill: "#0f766e" }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("circle", { cx: "60", cy: "76", r: "7", fill: "#0f766e" }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "57", y: "73", width: "2", height: "6", rx: "1", fill: "#ffffff" }),
-      /* @__PURE__ */ (0, import_jsx_runtime9.jsx)("rect", { x: "61", y: "73", width: "2", height: "6", rx: "1", fill: "#ffffff" })
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "91", y: "15", width: "24", height: "26", rx: "3", fill: "#99f6e4" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "91", y: "46", width: "20", height: "4", rx: "2", fill: "#0f172a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "91", y: "54", width: "13", height: "3.5", rx: "1.75", fill: "#0f766e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("circle", { cx: "60", cy: "76", r: "7", fill: "#0f766e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "57", y: "73", width: "2", height: "6", rx: "1", fill: "#ffffff" }),
+      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "61", y: "73", width: "2", height: "6", rx: "1", fill: "#ffffff" })
     ]
   }
 );
 var presetMarqueeRow = {
   value: "marquee-row",
-  label: (0, import_i18n9.__)("Marquee Row", "gslider-blocks"),
-  description: (0, import_i18n9.__)(
+  label: (0, import_i18n10.__)("Marquee Row", "gslider-blocks"),
+  description: (0, import_i18n10.__)(
     "Compact cards with the image, the name and the price in a continuous moving row, with a pause button.",
     "gslider-blocks"
   ),
-  preview: /* @__PURE__ */ (0, import_jsx_runtime9.jsx)(MarqueeRowPreview, {}),
+  preview: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(MarqueeRowPreview, {}),
   styles: marqueeRowStyles,
   attributes: Object.entries(marqueeRowStyles).map(
     ([label, value]) => ({ label, value })
@@ -6097,8 +6300,8 @@ var presetMarqueeRow = {
 var presetMarqueeRow_default = presetMarqueeRow;
 
 // ../../src/blocks/product-carousel/presets/presetHorizontalSplit.js
-var import_i18n10 = require("@wordpress/i18n");
-var import_jsx_runtime10 = require("react/jsx-runtime");
+var import_i18n11 = require("@wordpress/i18n");
+var import_jsx_runtime11 = require("react/jsx-runtime");
 var horizontalSplitStyles = {
   ...classicCardStyles,
   presetStyle: "horizontal-split",
@@ -6111,7 +6314,7 @@ var horizontalSplitStyles = {
   productDescriptionLineHeight: allDevices("21"),
   productDescriptionColor: "#50575e"
 };
-var HorizontalSplitPreview = () => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs)(
+var HorizontalSplitPreview = () => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
   "svg",
   {
     viewBox: "0 0 120 90",
@@ -6120,7 +6323,7 @@ var HorizontalSplitPreview = () => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs
     fill: "none",
     "aria-hidden": "true",
     children: [
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
         "rect",
         {
           x: "4",
@@ -6133,13 +6336,13 @@ var HorizontalSplitPreview = () => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs
           strokeWidth: "1.5"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "8", y: "20", width: "20", height: "50", rx: "3", fill: "#fecdd3" }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "32", y: "29", width: "21", height: "4.5", rx: "2.25", fill: "#1c1917" }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "32", y: "37", width: "12", height: "3.5", rx: "1.75", fill: "#be123c" }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "32", y: "44", width: "21", height: "2.5", rx: "1.25", fill: "#a8a29e" }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "32", y: "49", width: "16", height: "2.5", rx: "1.25", fill: "#a8a29e" }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "32", y: "56", width: "18", height: "7", rx: "3", fill: "#be123c" }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "8", y: "20", width: "20", height: "50", rx: "3", fill: "#fecdd3" }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "32", y: "29", width: "21", height: "4.5", rx: "2.25", fill: "#1c1917" }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "32", y: "37", width: "12", height: "3.5", rx: "1.75", fill: "#be123c" }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "32", y: "44", width: "21", height: "2.5", rx: "1.25", fill: "#a8a29e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "32", y: "49", width: "16", height: "2.5", rx: "1.25", fill: "#a8a29e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "32", y: "56", width: "18", height: "7", rx: "3", fill: "#be123c" }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
         "rect",
         {
           x: "62",
@@ -6152,23 +6355,23 @@ var HorizontalSplitPreview = () => /* @__PURE__ */ (0, import_jsx_runtime10.jsxs
           strokeWidth: "1.5"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "66", y: "20", width: "20", height: "50", rx: "3", fill: "#ffe4e6" }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "90", y: "29", width: "21", height: "4.5", rx: "2.25", fill: "#1c1917" }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "90", y: "37", width: "12", height: "3.5", rx: "1.75", fill: "#be123c" }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "90", y: "44", width: "21", height: "2.5", rx: "1.25", fill: "#a8a29e" }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "90", y: "49", width: "16", height: "2.5", rx: "1.25", fill: "#a8a29e" }),
-      /* @__PURE__ */ (0, import_jsx_runtime10.jsx)("rect", { x: "90", y: "56", width: "18", height: "7", rx: "3", fill: "#be123c" })
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "66", y: "20", width: "20", height: "50", rx: "3", fill: "#ffe4e6" }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "90", y: "29", width: "21", height: "4.5", rx: "2.25", fill: "#1c1917" }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "90", y: "37", width: "12", height: "3.5", rx: "1.75", fill: "#be123c" }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "90", y: "44", width: "21", height: "2.5", rx: "1.25", fill: "#a8a29e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "90", y: "49", width: "16", height: "2.5", rx: "1.25", fill: "#a8a29e" }),
+      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "90", y: "56", width: "18", height: "7", rx: "3", fill: "#be123c" })
     ]
   }
 );
 var presetHorizontalSplit = {
   value: "horizontal-split",
-  label: (0, import_i18n10.__)("Horizontal Split", "gslider-blocks"),
-  description: (0, import_i18n10.__)(
+  label: (0, import_i18n11.__)("Horizontal Split", "gslider-blocks"),
+  description: (0, import_i18n11.__)(
     "Wide cards with the image on one side and the name, rating, price, short description and button on the other; on phones the text sits below the image.",
     "gslider-blocks"
   ),
-  preview: /* @__PURE__ */ (0, import_jsx_runtime10.jsx)(HorizontalSplitPreview, {}),
+  preview: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(HorizontalSplitPreview, {}),
   styles: horizontalSplitStyles,
   attributes: Object.entries(horizontalSplitStyles).map(
     ([label, value]) => ({ label, value })
@@ -6177,8 +6380,8 @@ var presetHorizontalSplit = {
 var presetHorizontalSplit_default = presetHorizontalSplit;
 
 // ../../src/blocks/product-carousel/presets/presetProductHero.js
-var import_i18n11 = require("@wordpress/i18n");
-var import_jsx_runtime11 = require("react/jsx-runtime");
+var import_i18n12 = require("@wordpress/i18n");
+var import_jsx_runtime12 = require("react/jsx-runtime");
 var productHeroStyles = {
   ...classicCardStyles,
   presetStyle: "product-hero",
@@ -6206,7 +6409,7 @@ var productHeroStyles = {
     left: "28"
   }
 };
-var ProductHeroPreview = () => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
+var ProductHeroPreview = () => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
   "svg",
   {
     viewBox: "0 0 120 90",
@@ -6215,7 +6418,7 @@ var ProductHeroPreview = () => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
     fill: "none",
     "aria-hidden": "true",
     children: [
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
         "rect",
         {
           x: "4",
@@ -6228,26 +6431,26 @@ var ProductHeroPreview = () => /* @__PURE__ */ (0, import_jsx_runtime11.jsxs)(
           strokeWidth: "1.5"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "9", y: "10", width: "47", height: "64", rx: "5", fill: "#bfdbfe" }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "63", y: "20", width: "46", height: "7", rx: "3", fill: "#0f172a" }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "63", y: "31", width: "20", height: "4", rx: "2", fill: "#1d4ed8" }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "63", y: "40", width: "46", height: "3.5", rx: "1.75", fill: "#94a3b8" }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "63", y: "46", width: "36", height: "3.5", rx: "1.75", fill: "#94a3b8" }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("rect", { x: "63", y: "55", width: "34", height: "11", rx: "4", fill: "#1d4ed8" }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("circle", { cx: "54", cy: "86", r: "1.75", fill: "#1d4ed8" }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("circle", { cx: "60", cy: "86", r: "1.75", fill: "#cbd5e1" }),
-      /* @__PURE__ */ (0, import_jsx_runtime11.jsx)("circle", { cx: "66", cy: "86", r: "1.75", fill: "#cbd5e1" })
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("rect", { x: "9", y: "10", width: "47", height: "64", rx: "5", fill: "#bfdbfe" }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("rect", { x: "63", y: "20", width: "46", height: "7", rx: "3", fill: "#0f172a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("rect", { x: "63", y: "31", width: "20", height: "4", rx: "2", fill: "#1d4ed8" }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("rect", { x: "63", y: "40", width: "46", height: "3.5", rx: "1.75", fill: "#94a3b8" }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("rect", { x: "63", y: "46", width: "36", height: "3.5", rx: "1.75", fill: "#94a3b8" }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("rect", { x: "63", y: "55", width: "34", height: "11", rx: "4", fill: "#1d4ed8" }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("circle", { cx: "54", cy: "86", r: "1.75", fill: "#1d4ed8" }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("circle", { cx: "60", cy: "86", r: "1.75", fill: "#cbd5e1" }),
+      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("circle", { cx: "66", cy: "86", r: "1.75", fill: "#cbd5e1" })
     ]
   }
 );
 var presetProductHero = {
   value: "product-hero",
-  label: (0, import_i18n11.__)("Product Hero", "gslider-blocks"),
-  description: (0, import_i18n11.__)(
+  label: (0, import_i18n12.__)("Product Hero", "gslider-blocks"),
+  description: (0, import_i18n12.__)(
     "One product per slide with a fade: a large image beside the name, price, short description and a large buy button. Autoplay is ready to switch on.",
     "gslider-blocks"
   ),
-  preview: /* @__PURE__ */ (0, import_jsx_runtime11.jsx)(ProductHeroPreview, {}),
+  preview: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(ProductHeroPreview, {}),
   styles: productHeroStyles,
   attributes: Object.entries(productHeroStyles).map(
     ([label, value]) => ({ label, value })
@@ -6256,8 +6459,8 @@ var presetProductHero = {
 var presetProductHero_default = presetProductHero;
 
 // ../../src/blocks/product-carousel/presets/presetDealCountdown.js
-var import_i18n12 = require("@wordpress/i18n");
-var import_jsx_runtime12 = require("react/jsx-runtime");
+var import_i18n13 = require("@wordpress/i18n");
+var import_jsx_runtime13 = require("react/jsx-runtime");
 var dealCountdownStyles = {
   ...classicCardStyles,
   presetStyle: "deal-countdown",
@@ -6269,7 +6472,7 @@ var dealCountdownStyles = {
   saleCountdownFontWeight: "600",
   showStockBar: allDevices(true)
 };
-var DealCountdownPreview = () => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
+var DealCountdownPreview = () => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(
   "svg",
   {
     viewBox: "0 0 120 90",
@@ -6278,7 +6481,7 @@ var DealCountdownPreview = () => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
     fill: "none",
     "aria-hidden": "true",
     children: [
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
         "rect",
         {
           x: "26",
@@ -6291,11 +6494,11 @@ var DealCountdownPreview = () => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
           strokeWidth: "1.5"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("rect", { x: "31", y: "8", width: "58", height: "27", rx: "4", fill: "#fee2e2" }),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("rect", { x: "34", y: "11", width: "20", height: "7", rx: "3.5", fill: "#dc2626" }),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("rect", { x: "31", y: "40", width: "42", height: "4.5", rx: "2.25", fill: "#1c1917" }),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("rect", { x: "31", y: "48", width: "22", height: "4", rx: "2", fill: "#dc2626" }),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("rect", { x: "31", y: "8", width: "58", height: "27", rx: "4", fill: "#fee2e2" }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("rect", { x: "34", y: "11", width: "20", height: "7", rx: "3.5", fill: "#dc2626" }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("rect", { x: "31", y: "40", width: "42", height: "4.5", rx: "2.25", fill: "#1c1917" }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("rect", { x: "31", y: "48", width: "22", height: "4", rx: "2", fill: "#dc2626" }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
         "rect",
         {
           x: "31",
@@ -6308,7 +6511,7 @@ var DealCountdownPreview = () => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
           strokeWidth: "0.75"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
         "rect",
         {
           x: "46",
@@ -6321,7 +6524,7 @@ var DealCountdownPreview = () => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
           strokeWidth: "0.75"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
         "rect",
         {
           x: "61",
@@ -6334,7 +6537,7 @@ var DealCountdownPreview = () => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
           strokeWidth: "0.75"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
         "rect",
         {
           x: "76",
@@ -6347,20 +6550,20 @@ var DealCountdownPreview = () => /* @__PURE__ */ (0, import_jsx_runtime12.jsxs)(
           strokeWidth: "0.75"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("rect", { x: "31", y: "70", width: "58", height: "3", rx: "1.5", fill: "#fee2e2" }),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("rect", { x: "31", y: "70", width: "22", height: "3", rx: "1.5", fill: "#dc2626" }),
-      /* @__PURE__ */ (0, import_jsx_runtime12.jsx)("rect", { x: "31", y: "76", width: "58", height: "7", rx: "3", fill: "#1c1917" })
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("rect", { x: "31", y: "70", width: "58", height: "3", rx: "1.5", fill: "#fee2e2" }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("rect", { x: "31", y: "70", width: "22", height: "3", rx: "1.5", fill: "#dc2626" }),
+      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("rect", { x: "31", y: "76", width: "58", height: "7", rx: "3", fill: "#1c1917" })
     ]
   }
 );
 var presetDealCountdown = {
   value: "deal-countdown",
-  label: (0, import_i18n12.__)("Deal Countdown", "gslider-blocks"),
-  description: (0, import_i18n12.__)(
+  label: (0, import_i18n13.__)("Deal Countdown", "gslider-blocks"),
+  description: (0, import_i18n13.__)(
     'Cards for deals: the discount in the badge, a countdown to the end of the sale and a bar of the stock left. Choose "On sale" products to show only deals.',
     "gslider-blocks"
   ),
-  preview: /* @__PURE__ */ (0, import_jsx_runtime12.jsx)(DealCountdownPreview, {}),
+  preview: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(DealCountdownPreview, {}),
   styles: dealCountdownStyles,
   attributes: Object.entries(dealCountdownStyles).map(
     ([label, value]) => ({ label, value })
@@ -6369,8 +6572,8 @@ var presetDealCountdown = {
 var presetDealCountdown_default = presetDealCountdown;
 
 // ../../src/blocks/product-carousel/presets/presetHoverActions.js
-var import_i18n13 = require("@wordpress/i18n");
-var import_jsx_runtime13 = require("react/jsx-runtime");
+var import_i18n14 = require("@wordpress/i18n");
+var import_jsx_runtime14 = require("react/jsx-runtime");
 var hoverActionsStyles = {
   ...classicCardStyles,
   presetStyle: "hover-actions",
@@ -6379,7 +6582,7 @@ var hoverActionsStyles = {
   imageHoverEffect: "fade",
   showQuickView: allDevices(true)
 };
-var HoverActionsPreview = () => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(
+var HoverActionsPreview = () => /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(
   "svg",
   {
     viewBox: "0 0 120 90",
@@ -6388,7 +6591,7 @@ var HoverActionsPreview = () => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(
     fill: "none",
     "aria-hidden": "true",
     children: [
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
         "rect",
         {
           x: "6",
@@ -6401,9 +6604,9 @@ var HoverActionsPreview = () => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(
           strokeWidth: "1.5"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("rect", { x: "10", y: "9", width: "43", height: "48", rx: "4", fill: "#a7f3d0" }),
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("rect", { x: "13", y: "44", width: "23", height: "9", rx: "3", fill: "#047857" }),
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("rect", { x: "10", y: "9", width: "43", height: "48", rx: "4", fill: "#a7f3d0" }),
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("rect", { x: "13", y: "44", width: "23", height: "9", rx: "3", fill: "#047857" }),
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
         "rect",
         {
           x: "39",
@@ -6415,9 +6618,9 @@ var HoverActionsPreview = () => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(
           stroke: "#047857"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("rect", { x: "10", y: "63", width: "34", height: "5", rx: "2.5", fill: "#0f172a" }),
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("rect", { x: "10", y: "72", width: "18", height: "4", rx: "2", fill: "#047857" }),
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("rect", { x: "10", y: "63", width: "34", height: "5", rx: "2.5", fill: "#0f172a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("rect", { x: "10", y: "72", width: "18", height: "4", rx: "2", fill: "#047857" }),
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
         "rect",
         {
           x: "63",
@@ -6429,20 +6632,20 @@ var HoverActionsPreview = () => /* @__PURE__ */ (0, import_jsx_runtime13.jsxs)(
           stroke: "#e2e8f0"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("rect", { x: "67", y: "9", width: "43", height: "48", rx: "4", fill: "#d1fae5" }),
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("rect", { x: "67", y: "63", width: "28", height: "5", rx: "2.5", fill: "#0f172a" }),
-      /* @__PURE__ */ (0, import_jsx_runtime13.jsx)("rect", { x: "67", y: "72", width: "18", height: "4", rx: "2", fill: "#94a3b8" })
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("rect", { x: "67", y: "9", width: "43", height: "48", rx: "4", fill: "#d1fae5" }),
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("rect", { x: "67", y: "63", width: "28", height: "5", rx: "2.5", fill: "#0f172a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("rect", { x: "67", y: "72", width: "18", height: "4", rx: "2", fill: "#94a3b8" })
     ]
   }
 );
 var presetHoverActions = {
   value: "hover-actions",
-  label: (0, import_i18n13.__)("Hover Actions", "gslider-blocks"),
-  description: (0, import_i18n13.__)(
+  label: (0, import_i18n14.__)("Hover Actions", "gslider-blocks"),
+  description: (0, import_i18n14.__)(
     "On hover or keyboard focus the image swaps to the second gallery image and the add to cart and quick view buttons appear over it; touch screens always show them.",
     "gslider-blocks"
   ),
-  preview: /* @__PURE__ */ (0, import_jsx_runtime13.jsx)(HoverActionsPreview, {}),
+  preview: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(HoverActionsPreview, {}),
   styles: hoverActionsStyles,
   attributes: Object.entries(hoverActionsStyles).map(
     ([label, value]) => ({ label, value })
@@ -6451,8 +6654,8 @@ var presetHoverActions = {
 var presetHoverActions_default = presetHoverActions;
 
 // ../../src/blocks/product-carousel/presets/presetCartBar.js
-var import_i18n14 = require("@wordpress/i18n");
-var import_jsx_runtime14 = require("react/jsx-runtime");
+var import_i18n15 = require("@wordpress/i18n");
+var import_jsx_runtime15 = require("react/jsx-runtime");
 var cartBarStyles = {
   ...classicCardStyles,
   presetStyle: "cart-bar",
@@ -6476,7 +6679,7 @@ var cartBarStyles = {
   },
   productButtonBorderRadiusDesktop: box("0")
 };
-var CartBarPreview = () => /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(
+var CartBarPreview = () => /* @__PURE__ */ (0, import_jsx_runtime15.jsxs)(
   "svg",
   {
     viewBox: "0 0 120 90",
@@ -6485,7 +6688,7 @@ var CartBarPreview = () => /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(
     fill: "none",
     "aria-hidden": "true",
     children: [
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
         "rect",
         {
           x: "6",
@@ -6498,18 +6701,18 @@ var CartBarPreview = () => /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(
           strokeWidth: "1.5"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("rect", { x: "10", y: "9", width: "43", height: "48", rx: "4", fill: "#fde68a" }),
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("rect", { x: "10", y: "9", width: "43", height: "48", rx: "4", fill: "#fde68a" }),
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
         "path",
         {
           d: "M10 45 H53 V53 A4 4 0 0 1 49 57 H14 A4 4 0 0 1 10 53 Z",
           fill: "#b45309"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("rect", { x: "21", y: "49.5", width: "21", height: "3", rx: "1.5", fill: "#ffffff" }),
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("rect", { x: "10", y: "63", width: "34", height: "5", rx: "2.5", fill: "#1c1917" }),
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("rect", { x: "10", y: "72", width: "18", height: "4", rx: "2", fill: "#b45309" }),
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("rect", { x: "21", y: "49.5", width: "21", height: "3", rx: "1.5", fill: "#ffffff" }),
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("rect", { x: "10", y: "63", width: "34", height: "5", rx: "2.5", fill: "#1c1917" }),
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("rect", { x: "10", y: "72", width: "18", height: "4", rx: "2", fill: "#b45309" }),
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(
         "rect",
         {
           x: "63",
@@ -6521,20 +6724,20 @@ var CartBarPreview = () => /* @__PURE__ */ (0, import_jsx_runtime14.jsxs)(
           stroke: "#f1e5d1"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("rect", { x: "67", y: "9", width: "43", height: "48", rx: "4", fill: "#fef3c7" }),
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("rect", { x: "67", y: "63", width: "28", height: "5", rx: "2.5", fill: "#1c1917" }),
-      /* @__PURE__ */ (0, import_jsx_runtime14.jsx)("rect", { x: "67", y: "72", width: "18", height: "4", rx: "2", fill: "#a8a29e" })
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("rect", { x: "67", y: "9", width: "43", height: "48", rx: "4", fill: "#fef3c7" }),
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("rect", { x: "67", y: "63", width: "28", height: "5", rx: "2.5", fill: "#1c1917" }),
+      /* @__PURE__ */ (0, import_jsx_runtime15.jsx)("rect", { x: "67", y: "72", width: "18", height: "4", rx: "2", fill: "#a8a29e" })
     ]
   }
 );
 var presetCartBar = {
   value: "cart-bar",
-  label: (0, import_i18n14.__)("Cart Bar", "gslider-blocks"),
-  description: (0, import_i18n14.__)(
+  label: (0, import_i18n15.__)("Cart Bar", "gslider-blocks"),
+  description: (0, import_i18n15.__)(
     "Clean cards with the image, the name and the price. On hover or keyboard focus a full-width add to cart bar slides up over the image and the stars take the place of the price; touch screens always show the bar, the price and the stars.",
     "gslider-blocks"
   ),
-  preview: /* @__PURE__ */ (0, import_jsx_runtime14.jsx)(CartBarPreview, {}),
+  preview: /* @__PURE__ */ (0, import_jsx_runtime15.jsx)(CartBarPreview, {}),
   styles: cartBarStyles,
   attributes: Object.entries(cartBarStyles).map(([label, value]) => ({
     label,
@@ -6549,6 +6752,7 @@ var PRODUCT_CAROUSEL_PRESETS = [
   presetRunway_default,
   presetBigSale_default,
   presetSpec_default,
+  presetNoir_default,
   presetClassicCard_default,
   presetMinimal_default,
   presetResponsiveGrid_default,

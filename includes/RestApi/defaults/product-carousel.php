@@ -836,6 +836,7 @@ return [
 		'Tablet' => 'below',
 		'Mobile' => 'below',
 	],
+	'contentOverStyle' => 'caption',
 	'actionsOverImage' => [
 		'Desktop' => false,
 		'Tablet' => false,

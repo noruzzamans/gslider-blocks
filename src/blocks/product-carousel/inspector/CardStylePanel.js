@@ -20,6 +20,18 @@ const CONTENT_POSITIONS = [
 	{ value: 'over', label: __( 'Over', 'gslider-blocks' ) },
 ];
 
+/** What the content over the image sits on. */
+const CONTENT_OVER_STYLES = [
+	{
+		value: 'caption',
+		label: __( 'Caption in the Card Color', 'gslider-blocks' ),
+	},
+	{
+		value: 'fade',
+		label: __( 'Fade in the Card Color', 'gslider-blocks' ),
+	},
+];
+
 /** How the buttons over the image appear on hover and keyboard focus. */
 const ACTIONS_MOTIONS = [
 	{ value: 'fade', label: __( 'Fade In', 'gslider-blocks' ) },
@@ -106,6 +118,18 @@ const CardStylePanel = ( {
 			setAttributes={ setAttributes }
 			className="gslider-product-carousel-content-position"
 		/>
+		{ Object.values( attributes.contentPosition || {} ).includes(
+			'over'
+		) && (
+			<Select2Control
+				label={ __( 'Content Background', 'gslider-blocks' ) }
+				options={ CONTENT_OVER_STYLES }
+				value={ attributes.contentOverStyle || 'caption' }
+				onChange={ ( value ) =>
+					setAttributes( { contentOverStyle: value } )
+				}
+			/>
+		) }
 
 		<ResponsiveToggleControl
 			label={ __( 'Buttons Over the Image', 'gslider-blocks' ) }

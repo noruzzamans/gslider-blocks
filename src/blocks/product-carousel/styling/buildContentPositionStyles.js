@@ -126,6 +126,11 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 	const fade = ( height ) =>
 		`background: ${ panel }; background: linear-gradient(to bottom, color-mix(in srgb, ${ panel } 0%, transparent) 0, color-mix(in srgb, ${ panel } 92%, transparent) ${ height });`;
 
+	/* Over the image, the content can sit on a fade in the card's colour in
+	   place of the caption. It is 80% opaque where the text starts, so the
+	   text keeps its contrast on a white photo too. */
+	const overFade = attributes.contentOverStyle === 'fade';
+
 	let gridTemplate = 'none';
 	if ( isOver ) {
 		gridTemplate = '1fr / minmax(0, 1fr)';
@@ -206,14 +211,18 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 							'align-self: end;',
 							'position: relative;',
 							'z-index: 1;',
-							/* Room above for the badges on the image, where the
-							   content is taller than the image. */
-							'margin: 44px 10px 10px;',
-							'padding: 12px 14px;',
-							'border-radius: 12px;',
-							`background: ${ panel }; background: color-mix(in srgb, ${ panel } 88%, transparent);`,
-							'-webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);',
-							'box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);',
+							...( overFade
+								? overFadeSurface()
+								: [
+										/* Room above for the badges on the image, where
+										   the content is taller than the image. */
+										'margin: 44px 10px 10px;',
+										'padding: 12px 14px;',
+										'border-radius: 12px;',
+										`background: ${ panel }; background: color-mix(in srgb, ${ panel } 88%, transparent);`,
+										'-webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4);',
+										'box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);',
+								  ] ),
 							'--gslider-pc-body-start: 0;',
 					  ].join( ' ' )
 					: `display: ${
@@ -222,6 +231,18 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 							isSide ? 'center' : 'normal'
 					  }; grid-area: auto; align-self: auto; position: static; z-index: auto; margin: 0; padding: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; --gslider-pc-body-start: initial;`
 			),
+			/* The fade covers much of the photo: a click between the texts
+			   still reaches the image's link. */
+			...( overFade &&
+			devices.some( ( each ) => positionOf( each ) === 'over' )
+				? [
+						rule(
+							body,
+							`pointer-events: ${ isOver ? 'none' : 'auto' };`
+						),
+						rule( `${ body } > *`, 'pointer-events: auto;' ),
+				  ]
+				: [] ),
 			/* Beside the image the content is one group in the middle of its
 			   height: a button at the bottom of the card would leave a hole
 			   between the price and itself. Elsewhere only a button that comes
@@ -229,6 +250,30 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 			isSide
 				? rule( actions, 'margin-top: 0;' )
 				: rule( `${ actions }:last-child`, 'margin-top: auto;' ),
+		];
+	}
+
+	/**
+	 * The fade behind the content over the image, with room above the text for
+	 * the photo to darken in.
+	 *
+	 * @return {string[]} Declarations.
+	 */
+	function overFadeSurface() {
+		const mix = ( opacity ) =>
+			`color-mix(in srgb, ${ panel } ${ opacity }%, transparent)`;
+		return [
+			'margin: 0;',
+			'padding: 100px clamp(14px, 6%, 24px) clamp(14px, 6%, 24px);',
+			'border-radius: 0;',
+			/* Slow at first, so the fade has no edge on the photo. */
+			`background: ${ panel }; background: linear-gradient(to bottom, ${ mix(
+				0
+			) } 0, ${ mix( 14 ) } 28px, ${ mix( 48 ) } 62px, ${ mix(
+				80
+			) } 96px, ${ mix( 96 ) } 100%);`,
+			'-webkit-backdrop-filter: none; backdrop-filter: none;',
+			'box-shadow: none;',
 		];
 	}
 
