@@ -249,7 +249,7 @@ export const generateBlockToolDefinition = {
             },
             preset: {
                 type: 'string',
-                description: 'product-carousel only: a card preset slug (studio, runway, big-sale, spec, noir, candy, launch, stage, mosaic, classic-card, minimal, marquee-row, horizontal-split, deal-countdown, hover-actions, cart-bar). Applied as the editor applies it; without one, the default preset is.',
+                description: 'product-carousel only: a card preset slug (studio, runway, big-sale, spec, noir, candy, launch, stage, mosaic, journal, classic-card, minimal, marquee-row, deal-countdown, hover-actions, cart-bar). Applied as the editor applies it; without one, the default preset is.',
             },
             source: {
                 type: 'string',

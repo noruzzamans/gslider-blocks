@@ -7,14 +7,12 @@ import presetCandy, { candyStyles } from './presets/presetCandy';
 import presetLaunch, { launchStyles } from './presets/presetLaunch';
 import presetStage, { stageStyles } from './presets/presetStage';
 import presetMosaic, { mosaicStyles } from './presets/presetMosaic';
+import presetJournal, { journalStyles } from './presets/presetJournal';
 import presetClassicCard, {
 	classicCardStyles,
 } from './presets/presetClassicCard';
 import presetMinimal, { minimalStyles } from './presets/presetMinimal';
 import presetMarqueeRow, { marqueeRowStyles } from './presets/presetMarqueeRow';
-import presetHorizontalSplit, {
-	horizontalSplitStyles,
-} from './presets/presetHorizontalSplit';
 import presetDealCountdown, {
 	dealCountdownStyles,
 } from './presets/presetDealCountdown';
@@ -42,10 +40,10 @@ export const presetStyles = {
 	launch: launchStyles,
 	stage: stageStyles,
 	mosaic: mosaicStyles,
+	journal: journalStyles,
 	'classic-card': classicCardStyles,
 	minimal: minimalStyles,
 	'marquee-row': marqueeRowStyles,
-	'horizontal-split': horizontalSplitStyles,
 	'deal-countdown': dealCountdownStyles,
 	'hover-actions': hoverActionsStyles,
 	'cart-bar': cartBarStyles,
@@ -65,10 +63,10 @@ export const PRODUCT_CAROUSEL_PRESETS = [
 	presetLaunch,
 	presetStage,
 	presetMosaic,
+	presetJournal,
 	presetClassicCard,
 	presetMinimal,
 	presetMarqueeRow,
-	presetHorizontalSplit,
 	presetDealCountdown,
 	presetHoverActions,
 	presetCartBar,
