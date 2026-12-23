@@ -243,6 +243,10 @@ export default function Edit( {
 			shown.wholeCardLink ? 'has-card-link' : '',
 			shown.salePriceFirst ? 'has-sale-price-first' : '',
 			shown.addToCartStyle === 'icon' ? 'has-icon-button' : '',
+			shown.centeredSlides &&
+			( shown.carouselMode || 'carousel' ) === 'carousel'
+				? 'has-centered-slides'
+				: '',
 			...badgeClasses( shown ),
 			...imageClasses( shown ),
 			( shown.globalClass || '' ).trim(),

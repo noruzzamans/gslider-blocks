@@ -406,6 +406,8 @@ class ProductCarouselRendererTest {
 		$this->assert_contains( 'is-preset-minimal', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'presetStyle' => 'minimal' ) ) ), 'The preset slug is printed on the wrapper' );
 		$this->assert_same( false, ProductCarouselRenderer::build_card_context( array( 'showProductImage' => array( 'Desktop' => true, 'Tablet' => true, 'Mobile' => false ) ) )['image_on_every_device'], 'An image off on phones is known to the card' );
 		$this->assert_contains( 'has-sale-price-first', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'salePriceFirst' => true ) ) ), 'The sale price first is a wrapper class' );
+		$this->assert_contains( 'has-centered-slides', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'centeredSlides' => true ) ) ), 'Centred slides are a wrapper class' );
+		$this->assert_not_contains( 'has-centered-slides', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'centeredSlides' => true, 'carouselMode' => 'marquee' ) ) ), 'A marquee has no middle slide' );
 		$this->assert_contains( 'is-preset-x-y ', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'presetStyle' => 'x"-y' ) ) ) . ' ', 'An unsafe preset slug is sanitized' );
 		$this->assert_contains( 'is-preset-studio', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'presetStyle' => '"<>' ) ) ), 'A slug with nothing usable falls back to the default preset' );
 		$this->assert_contains( '<div class="swiper" role="region" aria-label="Latest products">', $html, 'The slider is a region named by its source' );

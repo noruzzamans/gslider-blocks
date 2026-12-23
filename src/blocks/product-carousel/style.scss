@@ -1385,7 +1385,8 @@ $pagination: ".swiper-pagination-product-carousel";
 #{$wrapper}.is-preset-spec,
 #{$wrapper}.is-preset-noir,
 #{$wrapper}.is-preset-candy,
-#{$wrapper}.is-preset-launch {
+#{$wrapper}.is-preset-launch,
+#{$wrapper}.is-preset-stage {
 
 	.gslider-product-carousel-name-link,
 	.gslider-product-carousel-terms a {
@@ -1842,6 +1843,71 @@ $pagination: ".swiper-pagination-product-carousel";
 
 		.gslider-product-carousel-card > .gslider-product-carousel-body {
 			justify-content: normal;
+		}
+	}
+}
+
+/*
+ * Stage preset: the products beside the middle one step back to a smaller,
+ * faded photo. Only in a running carousel with centred slides: without one
+ * every product keeps its text.
+ */
+#{$wrapper}.is-preset-stage {
+	--gslider-pc-image-inset: 14px;
+
+	.gslider-product-carousel-name {
+		margin-top: 18px;
+		letter-spacing: -0.02em;
+		line-height: 1.2;
+	}
+
+	/* One product shows its text, so nothing has to line up across a row. */
+	.gslider-product-carousel-actions:last-child {
+		margin-top: 0;
+		padding-block: 16px 10px;
+	}
+
+	/* On a line of its own, so an added product does not move the button. */
+	.gslider-product-carousel-actions .added_to_cart {
+		display: block;
+		width: fit-content;
+		margin: 8px auto 0;
+	}
+
+	&.has-centered-slides > .swiper-initialized > .swiper-wrapper > .swiper-slide {
+
+		.gslider-product-carousel-image,
+		.gslider-product-carousel-body {
+			transition: scale 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.4s ease, visibility 0.4s;
+		}
+
+		&:not(.swiper-slide-active) {
+
+			.gslider-product-carousel-image {
+				scale: 0.8;
+				opacity: 0.5;
+
+				/* Closer to full size, or the edge of the photo is out of view. */
+				@media (max-width: 767px) {
+					scale: 0.9;
+				}
+			}
+
+			/* Hidden from the keyboard and assistive technology too. */
+			.onsale,
+			[class*="-badge"],
+			.gslider-product-carousel-body {
+				visibility: hidden;
+				opacity: 0;
+			}
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+
+			.gslider-product-carousel-image,
+			.gslider-product-carousel-body {
+				transition: none;
+			}
 		}
 	}
 }

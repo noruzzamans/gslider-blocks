@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-23T18:31:55+00:00\n"
+"POT-Creation-Date: 2026-12-23T18:43:11+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -101,7 +101,7 @@ msgstr ""
 
 #: includes/Admin/DashboardController.php:544
 #: admin/src/tabs/BlocksTab.js:93
-#: src/blocks/product-carousel/edit.js:290
+#: src/blocks/product-carousel/edit.js:294
 msgid "Product Carousel"
 msgstr ""
 
@@ -6476,14 +6476,6 @@ msgstr ""
 msgid "Clean cards with the image, the name and the price. On hover or keyboard focus a full-width add to cart bar slides up over the image and the stars take the place of the price; touch screens always show the bar, the price and the stars."
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetCenterSpotlight.js:69
-msgid "Center Spotlight"
-msgstr ""
-
-#: src/blocks/product-carousel/presets/presetCenterSpotlight.js:70
-msgid "Classic cards in a centred coverflow: the product in the middle faces you at full size and the ones beside it turn away and step back."
-msgstr ""
-
 #: src/blocks/product-carousel/presets/presetClassicCard.js:285
 msgid "A white card with a soft border: the image with the sale badge on it, then the name, the price, the stars and the add to cart button."
 msgstr ""
@@ -6558,6 +6550,14 @@ msgstr ""
 
 #: src/blocks/product-carousel/presets/presetSpec.js:181
 msgid "For electronics, tools and parts: the rating, the stock status, a table of brand, weight and SKU, and the price beside a button that is always there, so products can be compared."
+msgstr ""
+
+#: src/blocks/product-carousel/presets/presetStage.js:126
+msgid "Stage"
+msgstr ""
+
+#: src/blocks/product-carousel/presets/presetStage.js:127
+msgid "One product in the middle with a tall photo, a large name and a button centered under it, between smaller, faded photos of the next ones."
 msgstr ""
 
 #: src/blocks/product-carousel/presets/presetStudio.js:136

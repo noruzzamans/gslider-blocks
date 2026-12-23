@@ -174,7 +174,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
 
             $parts    = self::slider_parts( $attributes, $context );
             $settings = $parts['settings'];
-            $layout   = array_merge( false !== ( $attributes['equalHeight'] ?? true ) ? array( 'has-equal-height' ) : array(), ! empty( $attributes['wholeCardLink'] ) ? array( 'has-card-link' ) : array(), ! empty( $attributes['salePriceFirst'] ) ? array( 'has-sale-price-first' ) : array(), 'icon' === ( $attributes['addToCartStyle'] ?? '' ) ? array( 'has-icon-button' ) : array(), 'theme' === ( $attributes['cardSource'] ?? '' ) ? array( 'is-theme-card' ) : array(), self::badge_classes( $attributes ), self::image_classes( $attributes ), self::visibility_classes( $attributes ) );
+            $layout   = array_merge( false !== ( $attributes['equalHeight'] ?? true ) ? array( 'has-equal-height' ) : array(), ! empty( $attributes['wholeCardLink'] ) ? array( 'has-card-link' ) : array(), ! empty( $attributes['salePriceFirst'] ) ? array( 'has-sale-price-first' ) : array(), 'icon' === ( $attributes['addToCartStyle'] ?? '' ) ? array( 'has-icon-button' ) : array(), ! empty( $attributes['centeredSlides'] ) && 'carousel' === $context['carousel_mode'] ? array( 'has-centered-slides' ) : array(), 'theme' === ( $attributes['cardSource'] ?? '' ) ? array( 'is-theme-card' ) : array(), self::badge_classes( $attributes ), self::image_classes( $attributes ), self::visibility_classes( $attributes ) );
             $wrapper  = WrapperBuilder::build( $context, $settings, self::WRAPPER_CLASS, array( 'woocommerce', 'is-preset-' . $context['preset_style'] ), $layout );
             if ( $recent ) {
                 $page_id  = self::current_post_id( $block );

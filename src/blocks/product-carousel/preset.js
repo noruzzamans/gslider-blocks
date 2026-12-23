@@ -5,6 +5,7 @@ import presetSpec, { specStyles } from './presets/presetSpec';
 import presetNoir, { noirStyles } from './presets/presetNoir';
 import presetCandy, { candyStyles } from './presets/presetCandy';
 import presetLaunch, { launchStyles } from './presets/presetLaunch';
+import presetStage, { stageStyles } from './presets/presetStage';
 import presetClassicCard, {
 	classicCardStyles,
 } from './presets/presetClassicCard';
@@ -12,9 +13,6 @@ import presetMinimal, { minimalStyles } from './presets/presetMinimal';
 import presetResponsiveGrid, {
 	responsiveGridStyles,
 } from './presets/presetResponsiveGrid';
-import presetCenterSpotlight, {
-	centerSpotlightStyles,
-} from './presets/presetCenterSpotlight';
 import presetMarqueeRow, { marqueeRowStyles } from './presets/presetMarqueeRow';
 import presetHorizontalSplit, {
 	horizontalSplitStyles,
@@ -44,10 +42,10 @@ export const presetStyles = {
 	noir: noirStyles,
 	candy: candyStyles,
 	launch: launchStyles,
+	stage: stageStyles,
 	'classic-card': classicCardStyles,
 	minimal: minimalStyles,
 	'responsive-grid': responsiveGridStyles,
-	'center-spotlight': centerSpotlightStyles,
 	'marquee-row': marqueeRowStyles,
 	'horizontal-split': horizontalSplitStyles,
 	'deal-countdown': dealCountdownStyles,
@@ -67,10 +65,10 @@ export const PRODUCT_CAROUSEL_PRESETS = [
 	presetNoir,
 	presetCandy,
 	presetLaunch,
+	presetStage,
 	presetClassicCard,
 	presetMinimal,
 	presetResponsiveGrid,
-	presetCenterSpotlight,
 	presetMarqueeRow,
 	presetHorizontalSplit,
 	presetDealCountdown,
