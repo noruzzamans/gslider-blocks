@@ -92,6 +92,42 @@ export default function Edit( {
 	/** Start Generate Block Style */
 	const { __unstableMarkNextChangeAsNotPersistent } =
 		useDispatch( blockEditorStore );
+
+	// The default content padding, for a new block only. A block that already
+	// has its style keeps the look it was published with.
+	useEffect( () => {
+		if ( blockStyle ) {
+			return;
+		}
+		const { contentPaddingUnits: units } = attributes;
+		const padding = ( { top, right, bottom, left }, unit ) => {
+			const sides = [ top, right, bottom, left ];
+			return sides.some( Boolean )
+				? sides
+						.map( ( side ) =>
+							side ? `${ side }${ unit }` : '0'
+						)
+						.join( ' ' )
+				: '';
+		};
+		__unstableMarkNextChangeAsNotPersistent();
+		setAttributes( {
+			contentPaddingDesktopCssStyle: padding(
+				attributes.contentPaddingDesktop,
+				units.Desktop
+			),
+			contentPaddingTabletCssStyle: padding(
+				attributes.contentPaddingTablet,
+				units.Tablet
+			),
+			contentPaddingMobileCssStyle: padding(
+				attributes.contentPaddingMobile,
+				units.Mobile
+			),
+		} );
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [] );
+
 	useEffect( () => {
 		if ( blockId ) {
 			const css = generateBaseSliderStyle( attributes );

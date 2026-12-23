@@ -161,9 +161,9 @@ test( 'a new base slider has the tablet padding its settings show, a saved one k
 		const { createBlock, parse } = window.wp.blocks;
 		const { insertBlocks, insertBlock } =
 			window.wp.data.dispatch( 'core/block-editor' );
-		insertBlocks( parse( saved.content.raw ) );
-		// Selects the block, as the inserter does.
-		insertBlock( createBlock( 'gslider-blocks/base' ) );
+		insertBlocks( parse( saved.content.raw ), 0, '', false );
+		// Not selected, so its settings are not loaded.
+		insertBlock( createBlock( 'gslider-blocks/base' ), 1, '', false );
 	} );
 
 	const sliders = page
@@ -177,6 +177,20 @@ test( 'a new base slider has the tablet padding its settings show, a saved one k
 			.first();
 
 	await expect( content( 1 ) ).toHaveCSS( 'padding', '20px' );
+	await expect( content( 0 ) ).toHaveCSS( 'padding', '30px' );
+
+	// Loading the settings of the saved one changes nothing.
+	await page.evaluate( () => {
+		const { select, dispatch } = window.wp.data;
+		const [ saved ] = select( 'core/block-editor' ).getBlocks();
+		dispatch( 'core/block-editor' ).selectBlock( saved.clientId );
+		dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
+	} );
+	await expect(
+		page
+			.locator( '.block-editor-block-inspector' )
+			.getByRole( 'button', { name: 'Slider Items', exact: true } )
+	).toBeVisible();
 	await expect( content( 0 ) ).toHaveCSS( 'padding', '30px' );
 } );
 
