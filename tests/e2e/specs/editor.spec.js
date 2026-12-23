@@ -146,6 +146,40 @@ test( 'a new testimonial has the spacing its settings show, a saved one keeps it
 	await expect( title( 0 ) ).not.toHaveCSS( 'margin-bottom', '12px' );
 } );
 
+test( 'a new base slider has the tablet padding its settings show, a saved one keeps its own', async ( {
+	page,
+} ) => {
+	// At this width the canvas uses the tablet spacing.
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	await openEditor( page, '/wp-admin/post-new.php?post_type=page' );
+
+	// A slider from before: it was saved without the default padding.
+	await page.evaluate( async () => {
+		const [ saved ] = await window.wp.apiFetch( {
+			path: '/wp/v2/pages?slug=base&context=edit&_fields=content',
+		} );
+		const { createBlock, parse } = window.wp.blocks;
+		const { insertBlocks, insertBlock } =
+			window.wp.data.dispatch( 'core/block-editor' );
+		insertBlocks( parse( saved.content.raw ) );
+		// Selects the block, as the inserter does.
+		insertBlock( createBlock( 'gslider-blocks/base' ) );
+	} );
+
+	const sliders = page
+		.frameLocator( 'iframe[name="editor-canvas"]' )
+		.locator( '[data-type="gslider-blocks/base"]' );
+	await expect( sliders ).toHaveCount( 2 );
+	const content = ( index ) =>
+		sliders
+			.nth( index )
+			.locator( '.gslider-content-inner-wrapper' )
+			.first();
+
+	await expect( content( 1 ) ).toHaveCSS( 'padding', '20px' );
+	await expect( content( 0 ) ).toHaveCSS( 'padding', '30px' );
+} );
+
 test( 'saved sliders and patterns are still valid', async ( { page } ) => {
 	await openEditor( page, '/wp-admin/post-new.php?post_type=page' );
 
