@@ -55,7 +55,7 @@ const PREVIEW_NOTES = {
 };
 
 /** Most placeholder cards shown while the products load. */
-const MAX_PLACEHOLDERS = 4;
+const MAX_PLACEHOLDERS = 6;
 
 /**
  * What to tell the author when the query shows no product.
@@ -145,7 +145,8 @@ const emptyMessage = ( source, nothingChosen ) => {
 };
 
 /**
- * Placeholder cards while the products load.
+ * Placeholder cards while the products and their slider load: one row with
+ * the columns of the slider, so little moves when it takes their place.
  *
  * @param {Object} props       Component props.
  * @param {number} props.count Number of cards.
@@ -154,6 +155,7 @@ const emptyMessage = ( source, nothingChosen ) => {
 const LoadingCards = ( { count } ) => (
 	<div
 		className="gslider-product-carousel-preview is-loading"
+		style={ { gridTemplateColumns: `repeat(${ count }, minmax(0, 1fr))` } }
 		aria-busy="true"
 	>
 		{ Array.from( { length: count } ).map( ( _, index ) => (
@@ -286,6 +288,7 @@ export const cardParts = ( attributes ) => ( {
  * @param {boolean}  props.isSelected       Whether the block is selected; its autoplay holds.
  * @param {string}   props.deviceType       Device the editor previews.
  * @param {Object}   props.shell            The page's slider around the cards, or null until it loads.
+ * @param {boolean}  props.isWaiting        Whether the first slider is still to come.
  * @param {Function} props.onCount          Receives the number of cards shown.
  * @return {Element} Preview.
  */
@@ -296,6 +299,7 @@ const ProductPreview = ( {
 	isSelected = false,
 	deviceType = 'Desktop',
 	shell,
+	isWaiting = false,
 	onCount,
 } ) => {
 	const productTaxonomies = useProductTaxonomies();
@@ -348,14 +352,30 @@ const ProductPreview = ( {
 		rebuildKey,
 	} );
 
+	const columns = desktopGrid
+		? attributes.desktopGridColumns
+		: attributes.carouselPerColumn?.[ deviceType ];
+
+	const loadingCards = (
+		<LoadingCards
+			count={ Math.max(
+				1,
+				Math.min(
+					count,
+					Math.ceil( Number( columns ) || 1 ),
+					MAX_PLACEHOLDERS
+				)
+			) }
+		/>
+	);
+
 	let content;
 	let announcement;
 
+	const isSliderAwaited = hasCards && isWaiting;
 	if ( isLoading ) {
 		announcement = __( 'Loading products…', 'gslider-blocks' );
-		content = (
-			<LoadingCards count={ Math.min( count, MAX_PLACEHOLDERS ) } />
-		);
+		content = loadingCards;
 	} else if ( error ) {
 		announcement = __(
 			'The products could not be loaded',
@@ -413,16 +433,18 @@ const ProductPreview = ( {
 			</div>
 		);
 	} else {
-		announcement = sprintf(
-			/* translators: %d: number of products in the preview. */
-			_n(
-				'%d product shown.',
-				'%d products shown.',
-				products.length,
-				'gslider-blocks'
-			),
-			products.length
-		);
+		announcement = isSliderAwaited
+			? __( 'Loading products…', 'gslider-blocks' )
+			: sprintf(
+					/* translators: %d: number of products in the preview. */
+					_n(
+						'%d product shown.',
+						'%d products shown.',
+						products.length,
+						'gslider-blocks'
+					),
+					products.length
+			  );
 		const cards = products.map( ( product ) => (
 			<ProductCard
 				key={ product.id }
@@ -440,22 +462,39 @@ const ProductPreview = ( {
 				}
 			/>
 		) );
-		// The page's slider once it loads; until then the cards sit in a row.
+		// The page's slider. Without one, after a failed request, the cards sit in a grid.
 		// A new element for each slider: Swiper keeps state classes, such as
 		// a disabled navigation of the phone preview, on the element it leaves.
-		content = sliderShell ? (
-			<div
-				key={ `${ rebuildKey }|${ deviceType }|${ sliderShell.version }` }
-				ref={ swiperRef }
-				className="swiper"
-				role="region"
-				aria-label={ sliderShell.regionLabel || undefined }
-			>
-				<div className="swiper-wrapper">{ cards }</div>
-			</div>
-		) : (
-			<div className="gslider-product-carousel-preview">{ cards }</div>
-		);
+		if ( isSliderAwaited ) {
+			// Out of sight, the cards load their images for the slider.
+			content = (
+				<>
+					{ loadingCards }
+					<div
+						className="gslider-product-carousel-preload"
+						aria-hidden="true"
+					>
+						{ cards }
+					</div>
+				</>
+			);
+		} else {
+			content = sliderShell ? (
+				<div
+					key={ `${ rebuildKey }|${ deviceType }|${ sliderShell.version }` }
+					ref={ swiperRef }
+					className="swiper"
+					role="region"
+					aria-label={ sliderShell.regionLabel || undefined }
+				>
+					<div className="swiper-wrapper">{ cards }</div>
+				</div>
+			) : (
+				<div className="gslider-product-carousel-preview">
+					{ cards }
+				</div>
+			);
+		}
 	}
 
 	// One region stays mounted, so screen readers hear each change once.

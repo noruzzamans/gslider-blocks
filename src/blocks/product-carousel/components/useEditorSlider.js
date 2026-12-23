@@ -31,8 +31,11 @@ export const SLIDER_PATH = '/gslider/v1/product-carousel-slider';
 /** Wait after the last change before asking for the slider, in ms. */
 const FETCH_DELAY = 300;
 
-/** The same after a preset is chosen: one click, written as two changes. */
-const PRESET_FETCH_DELAY = 30;
+/**
+ * The same for the first slider and after a preset is chosen: the author
+ * waits for it, and it only has to join changes made one after another.
+ */
+const SHORT_FETCH_DELAY = 30;
 
 /** Breakpoint of the page's Swiper settings for each editor device. */
 const DEVICE_BREAKPOINTS = { Desktop: '1025', Tablet: '768', Mobile: '0' };
@@ -141,10 +144,12 @@ const insert = ( parent, position, html ) => {
  *
  * @param {Object} attributes Block attributes.
  * @param {number} count      Number of cards shown.
- * @return {Object|null} Slider parts, or null until they load.
+ * @return {{shell: Object|null, isWaiting: boolean}} Slider parts, null
+ *   without any, and whether the first answer is still to come.
  */
 export const useSliderShell = ( attributes, count ) => {
-	const [ shell, setShell ] = useState( null );
+	// Undefined until the first answer, null after a failed request.
+	const [ shell, setShell ] = useState();
 	// The generated CSS and the editor device do not change the slider.
 	const { blockStyle, deviceType, ...rest } = attributes;
 	const key = JSON.stringify( rest ) + '|' + count;
@@ -156,8 +161,9 @@ export const useSliderShell = ( attributes, count ) => {
 		if ( ! rest.blockId || ! count ) {
 			return undefined;
 		}
-		const presetChanged =
-			shell && shell.presetStyle !== attributes.presetStyle;
+		const isAwaited =
+			shell === undefined ||
+			( shell && shell.presetStyle !== attributes.presetStyle );
 		const timer = setTimeout(
 			() => {
 				apiFetch( {
@@ -182,7 +188,7 @@ export const useSliderShell = ( attributes, count ) => {
 						}
 					} );
 			},
-			presetChanged ? PRESET_FETCH_DELAY : FETCH_DELAY
+			isAwaited ? SHORT_FETCH_DELAY : FETCH_DELAY
 		);
 		return () => {
 			cancelled = true;
@@ -191,7 +197,10 @@ export const useSliderShell = ( attributes, count ) => {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [ key ] );
 
-	return count ? shell : null;
+	return {
+		shell: ( count && shell ) || null,
+		isWaiting: shell === undefined,
+	};
 };
 
 /**

@@ -608,3 +608,46 @@ test( 'a preset of the product carousel changes the cards and the slider at once
 	await settings.getByText( 'Minimal', { exact: true } ).click();
 	await expect( block ).toHaveClass( /is-preset-minimal/ );
 } );
+
+test( 'a new product carousel goes from loading straight to its slider', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	// Twice: the second block finds its products already loaded.
+	for ( const round of [ 'first', 'second' ] ) {
+		const seen = await page.evaluate( async () => {
+			const { createBlock } = window.wp.blocks;
+			const { dispatch } = window.wp.data;
+			const canvas = document.querySelector(
+				'iframe[name="editor-canvas"]'
+			).contentDocument;
+			dispatch( 'core/block-editor' ).resetBlocks( [
+				createBlock( 'gslider-blocks/product-carousel' ),
+			] );
+			const looks = [];
+			const end = Date.now() + 30000;
+			while ( Date.now() < end && ! looks.includes( 'slider' ) ) {
+				await new Promise( window.requestAnimationFrame );
+				let look = '';
+				if ( canvas.querySelector( '.swiper-initialized' ) ) {
+					look = 'slider';
+				} else if (
+					canvas.querySelector(
+						'.gslider-product-carousel-placeholder'
+					)
+				) {
+					look = 'loading';
+				} else if (
+					canvas.querySelector( '.gslider-product-carousel-card' )
+				) {
+					look = 'cards without a slider';
+				}
+				if ( look && look !== looks[ looks.length - 1 ] ) {
+					looks.push( look );
+				}
+			}
+			return looks;
+		} );
+		expect( seen, `${ round } block` ).toEqual( [ 'loading', 'slider' ] );
+	}
+} );

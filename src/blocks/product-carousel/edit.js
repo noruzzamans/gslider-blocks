@@ -210,7 +210,7 @@ export default function Edit( {
 
 	const status = getWooCommerceStatus();
 	const [ cardCount, setCardCount ] = useState( 0 );
-	const shell = useSliderShell( attributes, cardCount );
+	const { shell, isWaiting } = useSliderShell( attributes, cardCount );
 	const shown = useShownAttributes( attributes, shell );
 	// Classes the page's slider puts on the wrapper (mode, arrows, pagination).
 	const sliderClasses =
@@ -272,6 +272,7 @@ export default function Edit( {
 						isSelected={ isSelected }
 						deviceType={ deviceType }
 						shell={ shell }
+						isWaiting={ isWaiting }
 						onCount={ setCardCount }
 					/>
 				) : (
