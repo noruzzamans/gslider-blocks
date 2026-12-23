@@ -26,6 +26,18 @@ const ACTIONS_MOTIONS = [
 	{ value: 'slide', label: __( 'Slide Up', 'gslider-blocks' ) },
 ];
 
+/** What the buttons over the image sit on. */
+const ACTIONS_STYLES = [
+	{
+		value: 'panel',
+		label: __( 'Panel in the Card Color', 'gslider-blocks' ),
+	},
+	{
+		value: 'floating',
+		label: __( 'Floating on the Photo', 'gslider-blocks' ),
+	},
+];
+
 /**
  * Style panel for the product card: equal heights, text alignment, padding,
  * background, border and shadow. Built like Post Carousel's card panel.
@@ -114,14 +126,24 @@ const CardStylePanel = ( {
 		{ Object.values( attributes.actionsOverImage || {} ).includes(
 			true
 		) && (
-			<Select2Control
-				label={ __( 'Button Animation', 'gslider-blocks' ) }
-				options={ ACTIONS_MOTIONS }
-				value={ attributes.actionsOverImageMotion || 'fade' }
-				onChange={ ( value ) =>
-					setAttributes( { actionsOverImageMotion: value } )
-				}
-			/>
+			<>
+				<Select2Control
+					label={ __( 'Button Background', 'gslider-blocks' ) }
+					options={ ACTIONS_STYLES }
+					value={ attributes.actionsOverImageStyle || 'panel' }
+					onChange={ ( value ) =>
+						setAttributes( { actionsOverImageStyle: value } )
+					}
+				/>
+				<Select2Control
+					label={ __( 'Button Animation', 'gslider-blocks' ) }
+					options={ ACTIONS_MOTIONS }
+					value={ attributes.actionsOverImageMotion || 'fade' }
+					onChange={ ( value ) =>
+						setAttributes( { actionsOverImageMotion: value } )
+					}
+				/>
+			</>
 		) }
 
 		<ResponsiveToggleControl

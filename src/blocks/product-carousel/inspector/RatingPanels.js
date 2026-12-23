@@ -2,10 +2,21 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl } from '@wordpress/components';
 import ColorControl from '@Components/color-control';
+import Select2Control from '@Components/select2-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 
+/** How the rating is drawn. */
+const RATING_STYLES = [
+	{ value: 'stars', label: __( 'Five Stars', 'gslider-blocks' ) },
+	{
+		value: 'compact',
+		label: __( 'One Star and the Number', 'gslider-blocks' ),
+	},
+];
+
 /**
- * General panel for the star rating: the review count and empty stars.
+ * General panel for the star rating: its style, the review count, empty
+ * stars and its place.
  *
  * @param {Object}   props               Component properties.
  * @param {Object}   props.attributes    Current block attributes.
@@ -25,6 +36,12 @@ export const RatingPanel = ( {
 		opened={ isOpen }
 		onToggle={ onToggle }
 	>
+		<Select2Control
+			label={ __( 'Rating Style', 'gslider-blocks' ) }
+			options={ RATING_STYLES }
+			value={ attributes.ratingStyle || 'stars' }
+			onChange={ ( value ) => setAttributes( { ratingStyle: value } ) }
+		/>
 		<ToggleControl
 			__nextHasNoMarginBottom
 			label={ __( 'Show Review Count', 'gslider-blocks' ) }
@@ -47,19 +64,33 @@ export const RatingPanel = ( {
 		/>
 		<ToggleControl
 			__nextHasNoMarginBottom
-			label={ __(
-				'Show in Place of the Price on Hover',
-				'gslider-blocks'
-			) }
+			label={ __( 'Show Beside the Category', 'gslider-blocks' ) }
 			help={ __(
-				'The rating takes the place of the price when the pointer is on the card or the keyboard reaches it. Products without a rating keep their price; touch screens show both.',
+				'The rating shares the line of the category and tag labels, so cards without a rating keep the same layout.',
 				'gslider-blocks'
 			) }
-			checked={ !! attributes.swapPriceWithRating }
+			checked={ !! attributes.ratingBesideLabels }
 			onChange={ ( value ) =>
-				setAttributes( { swapPriceWithRating: value } )
+				setAttributes( { ratingBesideLabels: value } )
 			}
 		/>
+		{ ! attributes.ratingBesideLabels && (
+			<ToggleControl
+				__nextHasNoMarginBottom
+				label={ __(
+					'Show in Place of the Price on Hover',
+					'gslider-blocks'
+				) }
+				help={ __(
+					'The rating takes the place of the price when the pointer is on the card or the keyboard reaches it. Products without a rating keep their price; touch screens show both.',
+					'gslider-blocks'
+				) }
+				checked={ !! attributes.swapPriceWithRating }
+				onChange={ ( value ) =>
+					setAttributes( { swapPriceWithRating: value } )
+				}
+			/>
+		) }
 	</PanelBody>
 );
 

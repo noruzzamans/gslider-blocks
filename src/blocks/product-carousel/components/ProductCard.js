@@ -490,6 +490,7 @@ const ratingPrints = ( product, showEmptyRating ) =>
  * @param {boolean} props.showReviewCount Whether the review count shows.
  * @param {boolean} props.showEmptyRating Whether unrated products show empty stars.
  * @param {boolean} props.shownOnHover    Whether it waits for hover, in the price's place.
+ * @param {boolean} props.isCompact       Whether one star and the number show in place of the stars.
  * @return {Element|null} Rating.
  */
 const ProductRating = ( {
@@ -497,6 +498,7 @@ const ProductRating = ( {
 	showReviewCount,
 	showEmptyRating,
 	shownOnHover = false,
+	isCompact = false,
 } ) => {
 	const average = parseFloat( product.average_rating ) || 0;
 	const count = parseInt( product.review_count, 10 ) || 0;
@@ -514,12 +516,27 @@ const ProductRating = ( {
 	return (
 		<div
 			className={ `gslider-product-carousel-rating${
-				shownOnHover ? ' is-shown-on-hover' : ''
-			}` }
+				isCompact ? ' is-compact' : ''
+			}${ shownOnHover ? ' is-shown-on-hover' : '' }` }
 		>
-			<div className="star-rating" role="img" aria-label={ label }>
-				<span style={ { width: `${ ( average / 5 ) * 100 }%` } } />
-			</div>
+			{ isCompact && average > 0 && (
+				<>
+					<span
+						className="gslider-product-carousel-rating-star"
+						aria-hidden="true"
+					>
+						★
+					</span>
+					<span aria-hidden="true">{ average.toFixed( 1 ) }</span>
+					<span className="screen-reader-text">{ label }</span>
+				</>
+			) }
+			{ isCompact && average <= 0 && label }
+			{ ! isCompact && (
+				<div className="star-rating" role="img" aria-label={ label }>
+					<span style={ { width: `${ ( average / 5 ) * 100 }%` } } />
+				</div>
+			) }
 			{ showReviewCount && count > 0 && (
 				<span className="gslider-product-carousel-review-count">
 					<span aria-hidden="true">({ count })</span>
@@ -853,6 +870,56 @@ const ShareArea = ( { name, link, text, networks, onClick } ) => {
 };
 
 /**
+ * The quick view button, as ProductCardBuilder::render_quick_view_button()
+ * prints it: a text button, or a round icon button in the image's corner.
+ *
+ * @param {Object}   props         Component properties.
+ * @param {string}   props.text    Custom button text, or empty.
+ * @param {string}   props.name    Plain product name.
+ * @param {boolean}  props.isIcon  Whether the button is the icon.
+ * @param {Function} props.onClick Click handler.
+ * @return {Element} Button.
+ */
+const QuickViewButton = ( { text, name, isIcon, onClick } ) => {
+	const label =
+		String( text || '' )
+			.replace( /<[^>]*>/g, '' )
+			.trim() || __( 'Quick view', 'gslider-blocks' );
+	return (
+		<button
+			type="button"
+			className={ `gslider-product-carousel-quick-view-button${
+				isIcon ? ' is-icon' : ''
+			}` }
+			aria-label={ sprintf(
+				/* translators: 1: button text, such as "Quick view", 2: product name. */
+				__( '%1$s: %2$s', 'gslider-blocks' ),
+				label,
+				name
+			) }
+			onClick={ onClick }
+		>
+			{ isIcon ? (
+				<svg
+					aria-hidden="true"
+					focusable="false"
+					width="20"
+					height="20"
+					viewBox="0 0 24 24"
+				>
+					<path
+						fill="currentColor"
+						d="M12 5c-5 0-8.6 3.6-10 7 1.4 3.4 5 7 10 7s8.6-3.6 10-7c-1.4-3.4-5-7-10-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"
+					/>
+				</svg>
+			) : (
+				label
+			) }
+		</button>
+	);
+};
+
+/**
  * Editor card of a Product Carousel slide: the markup of
  * GSlider\Blocks\ProductCarousel\ProductCardBuilder (PHP) drawn from a Store
  * API product. The price is WooCommerce's `price_html`, printed as the
@@ -880,6 +947,8 @@ const ShareArea = ( { name, link, text, networks, onClick } ) => {
  * @param {boolean} props.showReviewCount      Whether the review count shows.
  * @param {boolean} props.showEmptyRating      Whether unrated products show empty stars.
  * @param {boolean} props.swapPriceWithRating  Whether the rating takes the price's place on hover.
+ * @param {string}  props.ratingStyle          `stars`, or `compact` for one star and the number.
+ * @param {boolean} props.ratingBesideLabels   Whether the rating shares the line of the category and tag labels.
  * @param {boolean} props.showStock            Whether the stock text shows.
  * @param {boolean} props.showShare            Whether the share area shows.
  * @param {boolean} props.showQuantity         Whether the quantity field shows.
@@ -888,6 +957,7 @@ const ShareArea = ( { name, link, text, networks, onClick } ) => {
  * @param {string}  props.buyNowText           Custom Buy now text, or empty.
  * @param {boolean} props.showQuickView        Whether the quick view button shows.
  * @param {string}  props.quickViewText        Custom quick view text, or empty.
+ * @param {string}  props.quickViewStyle       `text`, or `icon` for a round button on the image.
  * @param {string}  props.shareText            Custom share button text, or empty.
  * @param {Array}   props.shareNetworks        Chosen share network links.
  * @param {Object}  props.metaShown            Which details show: `{ sku, brand, weight, dimensions }`.
@@ -937,6 +1007,8 @@ const ProductCard = ( {
 	showReviewCount = false,
 	showEmptyRating = false,
 	swapPriceWithRating = false,
+	ratingStyle = 'stars',
+	ratingBesideLabels = false,
 	showStock = false,
 	showShare = false,
 	showQuantity = false,
@@ -945,6 +1017,7 @@ const ProductCard = ( {
 	buyNowText = '',
 	showQuickView = false,
 	quickViewText = '',
+	quickViewStyle = 'text',
 	shareText = '',
 	shareNetworks = [],
 	metaShown = {},
@@ -1047,24 +1120,60 @@ const ProductCard = ( {
 	// The rating takes the price's place on hover only when the product shows both.
 	const swapPrice =
 		swapPriceWithRating &&
+		! ratingBesideLabels &&
 		showRating &&
 		showPrice &&
 		Boolean( product.price_html ) &&
 		ratingPrints( product, showEmptyRating );
 
+	const hasTerms =
+		( showCategories && product.categories?.length > 0 ) ||
+		( showTags && product.tags?.length > 0 );
+	const terms = (
+		<ProductTerms
+			product={ product }
+			showCategories={ showCategories }
+			showTags={ showTags }
+			categoryMax={ categoryMax }
+			tagMax={ tagMax }
+			linked={ termLinks }
+			onClick={ stay }
+		/>
+	);
+	const rating = showRating && ratingPrints( product, showEmptyRating ) && (
+		<ProductRating
+			product={ product }
+			showReviewCount={ showReviewCount }
+			showEmptyRating={ showEmptyRating }
+			shownOnHover={ swapPrice }
+			isCompact={ ratingStyle === 'compact' }
+		/>
+	);
+	// The icon sits on the image; without an image the button keeps its text.
+	const quickViewOnImage =
+		showQuickView && showImage && quickViewStyle === 'icon';
+	const quickView = showQuickView && (
+		<QuickViewButton
+			text={ quickViewText }
+			name={ name }
+			isIcon={ quickViewOnImage }
+			onClick={ stay }
+		/>
+	);
+
 	// The parts of the body, printed in the order the block sets.
 	const parts = {
-		terms: (
-			<ProductTerms
-				product={ product }
-				showCategories={ showCategories }
-				showTags={ showTags }
-				categoryMax={ categoryMax }
-				tagMax={ tagMax }
-				linked={ termLinks }
-				onClick={ stay }
-			/>
-		),
+		// The rating beside the labels takes their place in the order. The
+		// line is the same on a card with only one of the two.
+		terms:
+			ratingBesideLabels && ( rating || hasTerms ) ? (
+				<div className="gslider-product-carousel-top-line">
+					{ terms }
+					{ rating }
+				</div>
+			) : (
+				terms
+			),
 		name: showName && (
 			<NameTag
 				className={ `gslider-product-carousel-name${
@@ -1097,14 +1206,7 @@ const ProductCard = ( {
 				onClick={ stay }
 			/>
 		),
-		rating: showRating && (
-			<ProductRating
-				product={ product }
-				showReviewCount={ showReviewCount }
-				showEmptyRating={ showEmptyRating }
-				shownOnHover={ swapPrice }
-			/>
-		),
+		rating: ! ratingBesideLabels && rating,
 		price:
 			showPrice && product.price_html ? (
 				<div
@@ -1135,7 +1237,9 @@ const ProductCard = ( {
 				showBar={ showStockBar }
 			/>
 		),
-		button: ( showButton || showQuickView || showShare ) && (
+		button: ( showButton ||
+			( showQuickView && ! quickViewOnImage ) ||
+			showShare ) && (
 			<div className="gslider-product-carousel-actions">
 				{ showButton && showVariations && (
 					<VariationChooser product={ product } />
@@ -1171,17 +1275,7 @@ const ProductCard = ( {
 								.trim() || __( 'Buy now', 'gslider-blocks' ) }
 						</a>
 					) }
-				{ showQuickView && (
-					<button
-						type="button"
-						className="gslider-product-carousel-quick-view-button"
-						onClick={ stay }
-					>
-						{ String( quickViewText || '' )
-							.replace( /<[^>]*>/g, '' )
-							.trim() || __( 'Quick view', 'gslider-blocks' ) }
-					</button>
-				) }
+				{ ! quickViewOnImage && quickView }
 				{ showShare && (
 					<ShareArea
 						name={ name }
@@ -1274,6 +1368,7 @@ const ProductCard = ( {
 								</div>
 							)
 						) }
+						{ quickViewOnImage && quickView }
 					</div>
 				) }
 				<div className="gslider-product-carousel-body">

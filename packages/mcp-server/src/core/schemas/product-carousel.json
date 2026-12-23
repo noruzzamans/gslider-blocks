@@ -7,6 +7,7 @@
   "isDynamic": true,
   "slideField": "",
   "presets": [
+    "studio",
     "classic-card",
     "minimal",
     "responsive-grid",
@@ -28,7 +29,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 722,
+  "totalAttributes": 728,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -46,6 +47,10 @@
     "actionsOverImageMotion": [
       "fade",
       "slide"
+    ],
+    "actionsOverImageStyle": [
+      "panel",
+      "floating"
     ],
     "autoplayProgressPosition": [
       "top",
@@ -380,6 +385,14 @@
       "any",
       "dates",
       "last_days"
+    ],
+    "quickViewStyle": [
+      "text",
+      "icon"
+    ],
+    "ratingStyle": [
+      "stars",
+      "compact"
     ],
     "readMoreColorSwitcher": [
       "normal",
@@ -2210,6 +2223,10 @@
       "type": "string",
       "default": "fade"
     },
+    "actionsOverImageStyle": {
+      "type": "string",
+      "default": "panel"
+    },
     "actionsFullWidth": {
       "type": "object",
       "default": {
@@ -3124,6 +3141,10 @@
       "type": "string",
       "default": ""
     },
+    "quickViewStyle": {
+      "type": "string",
+      "default": "text"
+    },
     "productPriceFontFamily": {
       "type": "string",
       "default": ""
@@ -3215,6 +3236,14 @@
     "productRegularPriceColor": {
       "type": "string",
       "default": ""
+    },
+    "productSalePriceColor": {
+      "type": "string",
+      "default": ""
+    },
+    "salePriceFirst": {
+      "type": "boolean",
+      "default": false
     },
     "addToCartText": {
       "type": "string",
@@ -3506,6 +3535,14 @@
       "default": false
     },
     "swapPriceWithRating": {
+      "type": "boolean",
+      "default": false
+    },
+    "ratingStyle": {
+      "type": "string",
+      "default": "stars"
+    },
+    "ratingBesideLabels": {
       "type": "boolean",
       "default": false
     },
@@ -4042,7 +4079,7 @@
     },
     "presetStyle": {
       "type": "string",
-      "default": "classic-card"
+      "default": "studio"
     },
     "cardEntranceAnimation": {
       "type": "string",

@@ -69,6 +69,8 @@ export const minimalStyles = {
 	showProductDescription: allDevices( false ),
 	showSaleCountdown: allDevices( false ),
 	showQuickView: allDevices( false ),
+	quickViewStyle: 'text',
+	showCategoryLabel: allDevices( false ),
 
 	/* Card: no surface, border, padding or shadow. */
 	equalHeight: true,
@@ -76,10 +78,16 @@ export const minimalStyles = {
 	contentPosition: allDevices( 'below' ),
 	actionsOverImage: allDevices( false ),
 	actionsOverImageMotion: 'fade',
+	actionsOverImageStyle: 'panel',
 	actionsFullWidth: { Desktop: false, Tablet: false, Mobile: true },
 	swapPriceWithRating: false,
 	cardElementOrder: [ ...DEFAULT_PRODUCT_ELEMENT_ORDER ],
 	imageHoverEffect: 'none',
+	productImageSize: 'woocommerce_thumbnail',
+	productImageRatio: 'original',
+	productImageBorderRadiusDesktop: emptyBox,
+	productImageBorderRadiusTablet: emptyBox,
+	productImageBorderRadiusMobile: emptyBox,
 	productCardNormalBackgroundType: 'classic',
 	productCardNormalClassicColor: '',
 	productCardHoverBackgroundType: 'classic',
@@ -114,6 +122,8 @@ export const minimalStyles = {
 	productPriceLineHeight: allDevices( '' ),
 	productPriceColor: '',
 	productRegularPriceColor: '',
+	productSalePriceColor: '',
+	salePriceFirst: false,
 
 	/* Short description (shown when the shop or a preset turns it on). */
 	productDescriptionFontSize: allDevices( '' ),
@@ -150,6 +160,9 @@ export const minimalStyles = {
 
 	/* Rating: hidden; WooCommerce's star colour if it is turned on. */
 	ratingStarColor: '',
+	ratingStyle: 'stars',
+	ratingBesideLabels: false,
+	showReviewCount: false,
 	ratingStarSize: allDevices( '' ),
 
 	/* Sale badge: hidden; the default colours (6.1:1) if it is turned on. */

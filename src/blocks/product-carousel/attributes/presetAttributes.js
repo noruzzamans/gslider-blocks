@@ -6,7 +6,7 @@
 const presetAttributes = {
 	presetStyle: {
 		type: 'string',
-		default: 'classic-card',
+		default: 'studio',
 	},
 };
 

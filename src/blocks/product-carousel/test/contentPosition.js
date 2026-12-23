@@ -450,6 +450,48 @@ describe( 'Product Carousel content position', () => {
 		} );
 	} );
 
+	it( 'floats the buttons on the photo without a panel when asked', () => {
+		const attributes = {
+			actionsOverImage: { Desktop: true, Tablet: true, Mobile: false },
+			actionsFullWidth: { Desktop: true, Tablet: true, Mobile: true },
+			actionsOverImageStyle: 'floating',
+		};
+		const ACTIONS = `${ CARD } > .gslider-product-carousel-body > .gslider-product-carousel-actions`;
+		const css = ( device, extra = {} ) =>
+			buildContentPositionStyles(
+				{ ...attributes, ...extra },
+				device,
+				WRAPPER
+			);
+
+		expect( css( 'Desktop' ) ).toContain(
+			'gap: 8px; padding: 12px; background: none;'
+		);
+		expect( css( 'Desktop' ) ).not.toContain( 'linear-gradient' );
+		// What follows an added product has a surface of its own on the photo.
+		expect( css( 'Desktop' ) ).toMatch(
+			/> \.added_to_cart, .*background-color: var\(--wp--preset--color--base, #ffffff\); border-radius: 8px; color: var\(--wp--preset--color--contrast, #1e1e1e\);/
+		);
+		expect(
+			css( 'Desktop', { productCardNormalClassicColor: '#111c2d' } )
+		).toContain( 'background-color: #111c2d; border-radius: 8px; }' );
+		// The gap alone separates the parts, so a full-width one is centred.
+		expect( css( 'Desktop' ) ).toContain(
+			`${ ACTIONS } > .added_to_cart { margin-inline-start: 0; }`
+		);
+		// A device that keeps the buttons in the card takes it back.
+		expect( css( 'Mobile' ) ).toContain(
+			'background-color: transparent; color: inherit; }'
+		);
+		// The panel stays the default.
+		expect( css( 'Desktop', { actionsOverImageStyle: 'panel' } ) ).toBe(
+			css( 'Desktop', { actionsOverImageStyle: undefined } )
+		);
+		expect(
+			css( 'Desktop', { actionsOverImageStyle: 'panel' } )
+		).not.toContain( `${ ACTIONS } > .gslider-product-carousel-share` );
+	} );
+
 	it( 'falls back to the theme colour without a card colour', () => {
 		expect( contentPanelColor( {} ) ).toBe(
 			'var(--wp--preset--color--base, #ffffff)'

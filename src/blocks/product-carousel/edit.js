@@ -241,6 +241,7 @@ export default function Edit( {
 				? 'has-equal-height'
 				: '',
 			shown.wholeCardLink ? 'has-card-link' : '',
+			shown.salePriceFirst ? 'has-sale-price-first' : '',
 			...badgeClasses( shown ),
 			...imageClasses( shown ),
 			( shown.globalClass || '' ).trim(),

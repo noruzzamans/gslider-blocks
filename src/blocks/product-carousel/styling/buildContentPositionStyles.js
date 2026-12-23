@@ -40,6 +40,9 @@ export const showsPlayPause = ( attributes ) =>
 /** Positions that put the name in the top inline-end corner of the card. */
 const UNDER_PLAY_PAUSE = [ 'right', 'above' ];
 
+/** The theme's background colour, or white. */
+const THEME_BASE = 'var(--wp--preset--color--base, #ffffff)';
+
 /**
  * Colour of the panel the content sits on over the image: the card's own
  * background colour, so the text colours chosen for the card stay readable.
@@ -52,7 +55,7 @@ export const contentPanelColor = ( attributes ) =>
 	( attributes.productCardNormalBackgroundType || 'classic' ) === 'classic' &&
 	attributes.productCardNormalClassicColor
 		? attributes.productCardNormalClassicColor
-		: 'var(--wp--preset--color--base, #ffffff)';
+		: THEME_BASE;
 
 /**
  * Where the card content sits on one device. Nothing is added while every
@@ -109,7 +112,14 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 	const body = `${ card } > .gslider-product-carousel-body`;
 	const actions = `${ body } > .gslider-product-carousel-actions`;
 	const panel = contentPanelColor( attributes );
+	/* Without a card colour the panel is the theme's base colour, so its text
+	   is the theme's contrast colour, whatever section the block is in. */
+	const panelText =
+		panel === THEME_BASE
+			? ' color: var(--wp--preset--color--contrast, #1e1e1e);'
+			: '';
 	const slide = attributes.actionsOverImageMotion === 'slide';
+	const floating = attributes.actionsOverImageStyle === 'floating';
 	const keepClear = ( each ) =>
 		showsPlayPause( attributes ) &&
 		UNDER_PLAY_PAUSE.includes( positionOf( each ) );
@@ -210,6 +220,22 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 	}
 
 	/**
+	 * What the buttons over the image sit on: the photo itself when they
+	 * float, a full-width bar, or a panel that fades in from the photo.
+	 *
+	 * @param {boolean} fullWidth Whether each button takes a whole line.
+	 * @return {string} Declarations.
+	 */
+	function overSurface( fullWidth ) {
+		if ( floating ) {
+			return 'gap: 8px; padding: 12px; background: none;';
+		}
+		return fullWidth
+			? `gap: 0; padding: 0; background: ${ panel };`
+			: `gap: 8px; padding: 28px 12px 12px; ${ fade( '24px' ) }`;
+	}
+
+	/**
 	 * The buttons row: over the image, or full width in the card's flow.
 	 *
 	 * @return {string} CSS rules.
@@ -223,20 +249,24 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 				? 'flex: 1 1 100%; text-align: center;'
 				: 'flex: 0 1 auto; text-align: inherit;'
 		);
-		/* In the card's flow the parts stack, so the gap replaces the space
-		   the stylesheet puts before Buy now, quick view and View cart. */
-		const margins = devices.some( fullBelowOn )
-			? [
-					rule(
-						`${ actions } > .gslider-product-carousel-buy-now, ${ actions } > .gslider-product-carousel-quick-view-button, ${ actions } > .added_to_cart`,
-						`margin-inline-start: ${ fullBelow ? '0' : '8px' };`
-					),
-					rule(
-						`${ actions } > .gslider-product-carousel-quick-view-button:first-child`,
-						'margin-inline-start: 0;'
-					),
-			  ].join( ' ' )
-			: '';
+		/* In the card's flow the parts stack, and floating buttons have a gap
+		   too, so the gap replaces the space the stylesheet puts before Buy
+		   now, quick view and View cart. */
+		const gapOnly = fullBelow || ( floating && actionsOver );
+		const margins =
+			devices.some( fullBelowOn ) ||
+			( floating && devices.some( actionsOverOn ) )
+				? [
+						rule(
+							`${ actions } > .gslider-product-carousel-buy-now, ${ actions } > .gslider-product-carousel-quick-view-button, ${ actions } > .added_to_cart`,
+							`margin-inline-start: ${ gapOnly ? '0' : '8px' };`
+						),
+						rule(
+							`${ actions } > .gslider-product-carousel-quick-view-button:first-child`,
+							'margin-inline-start: 0;'
+						),
+				  ].join( ' ' )
+				: '';
 		if ( ! devices.some( actionsOverOn ) ) {
 			/* Full width in the card's flow: each part of the row (the
 			   button, Buy now, quick view, the quantity field, the View cart
@@ -278,13 +308,7 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 							'display: flex;',
 							'flex-wrap: wrap;',
 							'justify-content: center;',
-							fullWidth ? 'gap: 0;' : 'gap: 8px;',
-							fullWidth
-								? `padding: 0; background: ${ panel };`
-								: [
-										'padding: 28px 12px 12px;',
-										fade( '24px' ),
-								  ].join( ' ' ),
+							overSurface( fullWidth ),
 							slide
 								? 'opacity: 1; transform: translateY(100%); clip-path: inset(0 0 100% 0); transition: transform 0.25s ease, clip-path 0.25s ease;'
 								: 'opacity: 0; transition: opacity 0.2s ease;',
@@ -303,6 +327,25 @@ export const buildContentPositionStyles = ( attributes, device, wrapper ) => {
 					: 'opacity: 1;'
 			),
 			devices.some( fullWidthOn ) ? stretch : '',
+			/* Floating, what has no colour of its own (the View cart link
+			   and the message after an added product) gets the card colour,
+			   so it stays readable over the photo. */
+			floating
+				? rule(
+						`${ actions } > .added_to_cart, ${ actions } > .gslider-product-carousel-cart-message, ${ actions } > .gslider-product-carousel-quantity, ${ actions } > .gslider-product-carousel-variations, ${ actions } > .gslider-product-carousel-quick-view-button, ${ actions } > .gslider-product-carousel-share`,
+						actionsOver
+							? `background-color: ${ panel }; border-radius: 8px;${ panelText }`
+							: `background-color: transparent;${
+									panelText && ' color: inherit;'
+							  }`
+				  )
+				: '',
+			floating
+				? rule(
+						`${ actions } > .added_to_cart, ${ actions } > .gslider-product-carousel-cart-message, ${ actions } > .gslider-product-carousel-variations, ${ actions } > .gslider-product-carousel-share`,
+						actionsOver ? 'padding: 6px 10px;' : 'padding: 0;'
+				  )
+				: '',
 		].join( ' ' );
 		return margins ? `${ over } ${ margins }` : over;
 	}

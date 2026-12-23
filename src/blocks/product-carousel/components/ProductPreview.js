@@ -226,6 +226,8 @@ export const cardParts = ( attributes ) => ( {
 	showReviewCount: !! attributes.showReviewCount,
 	showEmptyRating: !! attributes.showEmptyRating,
 	swapPriceWithRating: !! attributes.swapPriceWithRating,
+	ratingStyle: attributes.ratingStyle || 'stars',
+	ratingBesideLabels: !! attributes.ratingBesideLabels,
 	showStock: onAnyDevice( attributes.showStockLabel, false ),
 	showStockBar: onAnyDevice( attributes.showStockBar, false ),
 	badgeContent: attributes.saleBadgeContent || 'text',
@@ -255,6 +257,7 @@ export const cardParts = ( attributes ) => ( {
 	buyNowText: attributes.buyNowText || '',
 	showQuickView: onAnyDevice( attributes.showQuickView, false ),
 	quickViewText: attributes.quickViewText || '',
+	quickViewStyle: attributes.quickViewStyle || 'text',
 	shareText: attributes.shareButtonText || '',
 	shareNetworks: attributes.shareNetworks || [],
 	metaShown: {

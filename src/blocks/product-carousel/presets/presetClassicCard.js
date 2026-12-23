@@ -30,7 +30,8 @@ export const box = ( value ) => ( {
 export const emptyBox = box( '' );
 
 /**
- * Classic Product Card: the block default and the first preset key set.
+ * Classic Product Card: the first preset key set, which other presets start
+ * from.
  *
  * Every preset sets exactly these keys (rule 10 of #1029, checked by
  * `npm run mcp:test`), so applying one preset after another leaves nothing
@@ -56,8 +57,8 @@ export const classicCardStyles = {
 	marqueeSpeed: 6000,
 
 	/* Card parts per device. The shop's own texts and behaviour choices
-	   (button text, badge texts, review count, dimmed sold-out images) are
-	   not part of a preset; what the sale badge shows (text or discount) is,
+	   (button text, badge texts, dimmed sold-out images) are not part of a
+	   preset; what the sale badge shows (text or discount) is,
 	   so the Deal Countdown preset can show the discount. */
 	showProductImage: allDevices( true ),
 	showProductName: allDevices( true ),
@@ -71,6 +72,8 @@ export const classicCardStyles = {
 	showProductDescription: allDevices( false ),
 	showSaleCountdown: allDevices( false ),
 	showQuickView: allDevices( false ),
+	quickViewStyle: 'text',
+	showCategoryLabel: allDevices( false ),
 
 	/* Card */
 	equalHeight: true,
@@ -78,10 +81,16 @@ export const classicCardStyles = {
 	contentPosition: allDevices( 'below' ),
 	actionsOverImage: allDevices( false ),
 	actionsOverImageMotion: 'fade',
+	actionsOverImageStyle: 'panel',
 	actionsFullWidth: { Desktop: false, Tablet: false, Mobile: true },
 	swapPriceWithRating: false,
 	cardElementOrder: [ ...DEFAULT_PRODUCT_ELEMENT_ORDER ],
 	imageHoverEffect: 'none',
+	productImageSize: 'woocommerce_thumbnail',
+	productImageRatio: 'original',
+	productImageBorderRadiusDesktop: emptyBox,
+	productImageBorderRadiusTablet: emptyBox,
+	productImageBorderRadiusMobile: emptyBox,
 	productCardNormalBackgroundType: 'classic',
 	productCardNormalClassicColor: '#ffffff',
 	productCardHoverBackgroundType: 'classic',
@@ -116,6 +125,8 @@ export const classicCardStyles = {
 	productPriceLineHeight: allDevices( '' ),
 	productPriceColor: '#111c2d',
 	productRegularPriceColor: '#50575e',
+	productSalePriceColor: '',
+	salePriceFirst: false,
 
 	/* Short description (shown when the shop or a preset turns it on). */
 	productDescriptionFontSize: allDevices( '' ),
@@ -160,6 +171,9 @@ export const classicCardStyles = {
 
 	/* Rating: the amber stars #b45309 are 5:1 on white. */
 	ratingStarColor: '#b45309',
+	ratingStyle: 'stars',
+	ratingBesideLabels: false,
+	showReviewCount: false,
 	ratingStarSize: allDevices( '' ),
 
 	/* Sale badge on the image: white on #b32d2e is 6.1:1. */
@@ -245,7 +259,6 @@ const presetClassicCard = {
 		'A white card with a soft border: the image with the sale badge on it, then the name, the price, the stars and the add to cart button.',
 		'gslider-blocks'
 	),
-	isDefault: true,
 	preview: <ClassicCardPreview />,
 	styles: classicCardStyles,
 	attributes: Object.entries( classicCardStyles ).map(

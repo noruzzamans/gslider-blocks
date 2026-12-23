@@ -9,6 +9,12 @@ import ResponsiveSpacingControl from '@Components/responsive-spacing-control';
 import Select2Control from '@Components/select2-control';
 import { BORDER_STYLES, NORMAL_HOVER } from '@Constants';
 
+/** How the quick view button is drawn. */
+const QUICK_VIEW_STYLES = [
+	{ value: 'text', label: __( 'Text Button', 'gslider-blocks' ) },
+	{ value: 'icon', label: __( 'Icon on the Image', 'gslider-blocks' ) },
+];
+
 /**
  * General panel for the add to cart button: its text.
  *
@@ -62,6 +68,12 @@ export const ButtonPanel = ( {
 				'Turn the quick view button on in Show / Hide Elements. It opens the product’s images, price, description and add to cart in a dialog; leave empty to keep “Quick view”.',
 				'gslider-blocks'
 			) }
+		/>
+		<Select2Control
+			label={ __( 'Quick View Style', 'gslider-blocks' ) }
+			options={ QUICK_VIEW_STYLES }
+			value={ attributes.quickViewStyle || 'text' }
+			onChange={ ( value ) => setAttributes( { quickViewStyle: value } ) }
 		/>
 	</PanelBody>
 );

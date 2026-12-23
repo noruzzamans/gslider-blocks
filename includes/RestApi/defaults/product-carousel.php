@@ -842,6 +842,7 @@ return [
 		'Mobile' => false,
 	],
 	'actionsOverImageMotion' => 'fade',
+	'actionsOverImageStyle' => 'panel',
 	'actionsFullWidth' => [
 		'Desktop' => false,
 		'Tablet' => false,
@@ -1279,6 +1280,7 @@ return [
 	'saleCountdownBoxColor' => '',
 	'buyNowText' => '',
 	'quickViewText' => '',
+	'quickViewStyle' => 'text',
 	'productPriceFontFamily' => '',
 	'productPriceFontSize' => [
 		'Desktop' => '',
@@ -1326,6 +1328,8 @@ return [
 	],
 	'productPriceColor' => '',
 	'productRegularPriceColor' => '',
+	'productSalePriceColor' => '',
+	'salePriceFirst' => false,
 	'addToCartText' => '',
 	'productButtonFontFamily' => '',
 	'productButtonFontSize' => [
@@ -1466,6 +1470,8 @@ return [
 	'showReviewCount' => false,
 	'showEmptyRating' => false,
 	'swapPriceWithRating' => false,
+	'ratingStyle' => 'stars',
+	'ratingBesideLabels' => false,
 	'ratingStarColor' => '',
 	'ratingStarSize' => [
 		'Desktop' => '',
@@ -1715,7 +1721,7 @@ return [
 	],
 	'customBadgeCategories' => [],
 	'customBadgeTags' => [],
-	'presetStyle' => 'classic-card',
+	'presetStyle' => 'studio',
 	'cardEntranceAnimation' => 'none',
 	'cardEntranceAnimationDuration' => [
 		'Desktop' => '600',

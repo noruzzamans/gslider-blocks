@@ -48,6 +48,8 @@ const scheme = ( c ) => ( {
 	productNameColorHover: c.textHover,
 	productPriceColor: c.text,
 	productRegularPriceColor: c.muted,
+	/* Empty: the price now keeps the price colour. */
+	productSalePriceColor: '',
 	productDescriptionColor: c.muted,
 	termLabelColor: c.muted,
 	termLabelColorHover: c.textHover,

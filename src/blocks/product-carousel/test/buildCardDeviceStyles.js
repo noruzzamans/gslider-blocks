@@ -64,4 +64,14 @@ describe( 'Product Carousel per-device card parts', () => {
 			ACTIONS
 		);
 	} );
+
+	it( 'gives the sale price its own colour only when asked', () => {
+		const css = buildCardStyles( { productSalePriceColor: '#c92420' }, W );
+		expect( css ).toContain(
+			`${ W } .gslider-product-carousel-price ins { color: #c92420; }`
+		);
+		expect(
+			buildCardStyles( { ...presetStyles[ 'classic-card' ] }, W )
+		).not.toContain( '-price ins' );
+	} );
 } );

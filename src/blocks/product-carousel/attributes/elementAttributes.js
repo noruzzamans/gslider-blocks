@@ -213,6 +213,9 @@ const elementAttributes = {
 	/* How the buttons over the image appear: `fade` in, or `slide` up from
 	   the bottom of the image. */
 	actionsOverImageMotion: { type: 'string', default: 'fade' },
+	/* What the buttons over the image sit on: a `panel` in the card colour,
+	   or `floating` on the photo itself, with a margin around them. */
+	actionsOverImageStyle: { type: 'string', default: 'panel' },
 	/* Full-width buttons, per device: in the card each part of the buttons
 	   row takes a line across the card; over the image the buttons fill its
 	   bottom edge as one bar. On phones by default, for the thumb. */
@@ -600,6 +603,9 @@ const elementAttributes = {
 	/** "Buy now": adds and opens the checkout; empty keeps "Buy now" */
 	buyNowText: { type: 'string', default: '' },
 	quickViewText: { type: 'string', default: '' },
+	/* `text`: a button with the add to cart button; `icon`: a round button
+	   in the top corner of the image. */
+	quickViewStyle: { type: 'string', default: 'text' },
 
 	/** Price */
 	productPriceFontFamily: { type: 'string', default: '' },
@@ -641,6 +647,10 @@ const elementAttributes = {
 	},
 	productPriceColor: { type: 'string', default: '' },
 	productRegularPriceColor: { type: 'string', default: '' },
+	/* The price now, on sale; empty keeps the price colour. */
+	productSalePriceColor: { type: 'string', default: '' },
+	/* The price now comes before the crossed-out price. */
+	salePriceFirst: { type: 'boolean', default: false },
 
 	/** Add to cart button: WooCommerce's loop button. An empty text keeps WooCommerce's. */
 	addToCartText: { type: 'string', default: '' },
@@ -758,6 +768,10 @@ const elementAttributes = {
 	/* On hover and keyboard focus the rating takes the place of the price;
 	   products without a rating keep their price. */
 	swapPriceWithRating: { type: 'boolean', default: false },
+	/* `stars`: WooCommerce's five stars; `compact`: one star and the number. */
+	ratingStyle: { type: 'string', default: 'stars' },
+	/* The rating shares the line of the category and tag labels. */
+	ratingBesideLabels: { type: 'boolean', default: false },
 	ratingStarColor: { type: 'string', default: '' },
 	ratingStarSize: {
 		type: 'object',

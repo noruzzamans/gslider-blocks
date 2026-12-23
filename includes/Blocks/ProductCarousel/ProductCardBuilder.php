@@ -45,6 +45,9 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          */
         private const NAME_TAGS = array( 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'div', 'span' );
 
+        /** Eye icon of the quick view button; ProductCard.js draws the same one. */
+        private const QUICK_VIEW_ICON = '<svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M12 5c-5 0-8.6 3.6-10 7 1.4 3.4 5 7 10 7s8.6-3.6 10-7c-1.4-3.4-5-7-10-7zm0 11.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-2.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>';
+
         /** Transitions of the hover image. */
         public const HOVER_EFFECTS = array( 'fade', 'slide', 'zoom', 'flip' );
 
@@ -105,6 +108,12 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          * - `show_empty_rating`: whether a product without reviews shows empty stars, default false.
          * - `swap_price_rating`: whether the rating takes the place of the price on
          *   hover and keyboard focus, for products that show both, default false.
+         * - `rating_style`: `stars` (default), or `compact`: one star and the number.
+         * - `rating_beside_labels`: whether the rating shares the line of the
+         *   category and tag labels, default false.
+         * - `show_quick_view`: the quick view button (`quick_view_text`), default
+         *   off; `quick_view_style` `text` (default) or `icon`, a round button in
+         *   the top corner of the image.
          * - `show_stock`, `show_stock_bar`: whether WooCommerce's stock text and a
          *   sold / available bar print, default false.
          * - `badge_content`: `text` (default), `percentage` or `both` on the sale badge.
@@ -315,6 +324,11 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             $classes = array_merge( array( 'gslider-product-carousel-card' ), $classes, array_map( 'strval', (array) ( $context['card_classes'] ?? array() ) ) );
             $classes = array_filter( array_map( 'sanitize_html_class', $classes ) );
 
+            // The icon sits on the image; without an image the button keeps its text.
+            $quick_on_image = '' !== $image && 'icon' === ( $context['quick_view_style'] ?? 'text' );
+            $quick          = ! empty( $context['show_quick_view'] ) ? self::render_quick_view_button( $product, (string) ( $context['quick_view_text'] ?? '' ), $name, $quick_on_image ) : '';
+            $quick_on_image = $quick_on_image && '' !== $quick;
+
             $html  = '<div class="' . esc_attr( $slide_class ) . '">' . "\n";
             $html .= '    <article class="' . esc_attr( implode( ' ', array_unique( $classes ) ) ) . '">' . "\n";
             if ( '' !== $image ) {
@@ -336,6 +350,10 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
                     $first = $corner === $badge_corner ? $badge : '';
                     $html .= '            <div class="gslider-product-carousel-badges is-' . esc_attr( $corner ) . '">' . $first . implode( '', $items ) . '</div>' . "\n"; // $first is the badge HTML above; $items are escaped.
                 }
+                if ( $quick_on_image ) {
+                    $html .= '            ' . $quick . "\n"; // Escaped by render_quick_view_button().
+                    $quick = '';
+                }
                 $html .= '        </div>' . "\n";
             }
             $html .= '        <div class="gslider-product-carousel-body">' . "\n";
@@ -355,10 +373,19 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             }
             $rating = self::shows( $context, 'show_rating' ) ? self::render_rating( $product, $context ) : '';
             $price  = self::shows( $context, 'show_price' ) ? (string) $product->get_price_html() : '';
+            $beside = ! empty( $context['rating_beside_labels'] );
             // The rating takes the price's place on hover only when the product shows both.
-            $swap = ! empty( $context['swap_price_rating'] ) && '' !== $rating && '' !== $price;
+            $swap = ! empty( $context['swap_price_rating'] ) && ! $beside && '' !== $rating && '' !== $price;
             if ( '' !== $rating ) {
-                $parts['rating'] = '            <div class="gslider-product-carousel-rating' . ( $swap ? ' is-shown-on-hover' : '' ) . '">' . $rating . '</div>' . "\n"; // WooCommerce's filtered rating HTML.
+                $rating_class = 'gslider-product-carousel-rating' . ( 'compact' === ( $context['rating_style'] ?? 'stars' ) ? ' is-compact' : '' ) . ( $swap ? ' is-shown-on-hover' : '' );
+                $rating       = '<div class="' . $rating_class . '">' . $rating . '</div>'; // WooCommerce's filtered rating HTML, or the escaped compact rating.
+                if ( ! $beside ) {
+                    $parts['rating'] = '            ' . $rating . "\n";
+                }
+            }
+            if ( $beside && ( '' !== $terms || '' !== $rating ) ) {
+                // Beside the labels, the rating takes their place in the order. The line is the same on a card with only one of the two.
+                $parts['terms'] = '            <div class="gslider-product-carousel-top-line">' . $terms . $rating . '</div>' . "\n";
             }
             if ( '' !== $price ) {
                 $parts['price'] = '            <div class="gslider-product-carousel-price' . ( $swap ? ' is-hidden-on-hover' : '' ) . '"><span class="price">' . $price . '</span></div>' . "\n"; // Filtered WooCommerce price HTML.
@@ -376,7 +403,6 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
                 $parts['stock'] = '            <div class="gslider-product-carousel-stock">' . $stock . '</div>' . "\n"; // WooCommerce's filtered stock HTML and an escaped bar.
             }
             $button = self::shows( $context, 'show_button' ) ? self::purchase_html( $product, $name, $context, $image_size ) : '';
-            $quick  = ! empty( $context['show_quick_view'] ) ? self::render_quick_view_button( $product, (string) ( $context['quick_view_text'] ?? '' ), $name ) : '';
             $share  = ! empty( $context['show_share'] ) ? self::render_share( $product, $context, $link, $name ) : '';
             if ( '' !== $button || '' !== $quick || '' !== $share ) {
                 $parts['button'] = '            <div class="gslider-product-carousel-actions">' . $button . $quick . $share . '</div>' . "\n"; // WooCommerce's filtered loop button, the escaped quick view button and the escaped share area.
@@ -423,9 +449,10 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          * @param \WC_Product $product Product.
          * @param string      $text    Custom button text, or empty.
          * @param string      $name    Plain product name.
+         * @param bool        $icon    Whether an icon shows in place of the text, which stays the accessible name.
          * @return string Escaped HTML, or an empty string without a REST address.
          */
-        private static function render_quick_view_button( \WC_Product $product, string $text, string $name ): string {
+        private static function render_quick_view_button( \WC_Product $product, string $text, string $name, bool $icon = false ): string {
             if ( ! function_exists( 'rest_url' ) ) {
                 return '';
             }
@@ -433,7 +460,7 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             $id    = $product->is_type( 'variation' ) ? (int) $product->get_parent_id() : (int) $product->get_id();
             $label = trim( wp_strip_all_tags( $text ) );
             $label = '' !== $label ? $label : __( 'Quick view', 'gslider-blocks' );
-            return '<button type="button" class="gslider-product-carousel-quick-view-button" hidden'
+            return '<button type="button" class="gslider-product-carousel-quick-view-button' . ( $icon ? ' is-icon' : '' ) . '" hidden'
                 . ' data-gslider-quick-view="' . esc_attr( (string) $id ) . '"'
                 . ' data-quick-view-url="' . esc_url( rest_url( ProductQuickView::ROUTE_NAMESPACE . '/' . ProductQuickView::ROUTE_BASE . '/' . $id ) ) . '"'
                 . ' data-product-name="' . esc_attr( $name ) . '"'
@@ -445,7 +472,7 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
                 . ' aria-haspopup="dialog"'
                 /* translators: 1: button text, such as "Quick view", 2: product name. */
                 . ' aria-label="' . esc_attr( sprintf( __( '%1$s: %2$s', 'gslider-blocks' ), $label, $name ) ) . '">'
-                . esc_html( $label ) . '</button>';
+                . ( $icon ? self::QUICK_VIEW_ICON : esc_html( $label ) ) . '</button>';
         }
 
         /**
@@ -1119,7 +1146,9 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          * A product without reviews prints nothing, or empty stars when the
          * block asks for them. The stars carry WooCommerce's text alternative
          * ("Rated 4.50 out of 5"); the optional count adds the number of
-         * reviews for screen readers too.
+         * reviews for screen readers too. The compact style prints one star and
+         * the average to one decimal in place of WooCommerce's stars, with the
+         * same text alternative.
          *
          * @since 1.2.4
          *
@@ -1135,8 +1164,15 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             // The stored average ("4.50") is passed as WooCommerce's loop passes it.
             $average = $product->get_average_rating();
             $count   = (int) $product->get_review_count();
+            $compact = 'compact' === ( $context['rating_style'] ?? 'stars' );
 
-            if ( (float) $average > 0 ) {
+            if ( $compact && (float) $average > 0 ) {
+                $stars = '<span class="gslider-product-carousel-rating-star" aria-hidden="true">★</span><span aria-hidden="true">' . esc_html( number_format_i18n( (float) $average, 1 ) ) . '</span>'
+                    /* translators: %s: rating. */
+                    . '<span class="screen-reader-text">' . esc_html( sprintf( __( 'Rated %s out of 5', 'gslider-blocks' ), $average ) ) . '</span>';
+            } elseif ( $compact && ! empty( $context['show_empty_rating'] ) ) {
+                $stars = esc_html__( 'Not yet rated', 'gslider-blocks' );
+            } elseif ( (float) $average > 0 ) {
                 $stars = (string) wc_get_rating_html( $average, $count );
             } elseif ( ! empty( $context['show_empty_rating'] ) ) {
                 $stars = '<div class="star-rating" role="img" aria-label="' . esc_attr__( 'Not yet rated', 'gslider-blocks' ) . '"><span style="width:0%"></span></div>';

@@ -85,7 +85,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
          *
          * @var string
          */
-        public const DEFAULT_PRESET = 'classic-card';
+        public const DEFAULT_PRESET = 'studio';
 
         /**
          * Renders the block.
@@ -173,7 +173,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
 
             $parts    = self::slider_parts( $attributes, $context );
             $settings = $parts['settings'];
-            $layout   = array_merge( false !== ( $attributes['equalHeight'] ?? true ) ? array( 'has-equal-height' ) : array(), ! empty( $attributes['wholeCardLink'] ) ? array( 'has-card-link' ) : array(), 'theme' === ( $attributes['cardSource'] ?? '' ) ? array( 'is-theme-card' ) : array(), self::badge_classes( $attributes ), self::image_classes( $attributes ), self::visibility_classes( $attributes ) );
+            $layout   = array_merge( false !== ( $attributes['equalHeight'] ?? true ) ? array( 'has-equal-height' ) : array(), ! empty( $attributes['wholeCardLink'] ) ? array( 'has-card-link' ) : array(), ! empty( $attributes['salePriceFirst'] ) ? array( 'has-sale-price-first' ) : array(), 'theme' === ( $attributes['cardSource'] ?? '' ) ? array( 'is-theme-card' ) : array(), self::badge_classes( $attributes ), self::image_classes( $attributes ), self::visibility_classes( $attributes ) );
             $wrapper  = WrapperBuilder::build( $context, $settings, self::WRAPPER_CLASS, array( 'woocommerce', 'is-preset-' . $context['preset_style'] ), $layout );
             if ( $recent ) {
                 $page_id  = self::current_post_id( $block );
@@ -518,6 +518,8 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $context['show_review_count']       = ! empty( $attributes['showReviewCount'] );
             $context['show_empty_rating']       = ! empty( $attributes['showEmptyRating'] );
             $context['swap_price_rating']       = ! empty( $attributes['swapPriceWithRating'] );
+            $context['rating_style']            = isset( $attributes['ratingStyle'] ) && 'compact' === $attributes['ratingStyle'] ? 'compact' : 'stars';
+            $context['rating_beside_labels']    = ! empty( $attributes['ratingBesideLabels'] );
             $context['show_stock']              = isset( $attributes['showStockLabel'] ) && is_array( $attributes['showStockLabel'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showStockLabel'] );
             $context['badge_content']           = isset( $attributes['saleBadgeContent'] ) && in_array( $attributes['saleBadgeContent'], array( 'text', 'percentage', 'both' ), true ) ? $attributes['saleBadgeContent'] : 'text';
             $context['badge_text']              = isset( $attributes['saleBadgeText'] ) && is_string( $attributes['saleBadgeText'] ) ? $attributes['saleBadgeText'] : '';
@@ -547,6 +549,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $context['buy_now_text']            = isset( $attributes['buyNowText'] ) && is_string( $attributes['buyNowText'] ) ? $attributes['buyNowText'] : '';
             $context['show_quick_view']         = isset( $attributes['showQuickView'] ) && is_array( $attributes['showQuickView'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showQuickView'] );
             $context['quick_view_text']         = isset( $attributes['quickViewText'] ) && is_string( $attributes['quickViewText'] ) ? $attributes['quickViewText'] : '';
+            $context['quick_view_style']        = isset( $attributes['quickViewStyle'] ) && 'icon' === $attributes['quickViewStyle'] ? 'icon' : 'text';
             $context['show_quantity']           = isset( $attributes['showQuantity'] ) && is_array( $attributes['showQuantity'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showQuantity'] );
             $context['show_share']              = isset( $attributes['showShareButton'] ) && is_array( $attributes['showShareButton'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showShareButton'] );
             $context['share_text']              = isset( $attributes['shareButtonText'] ) && is_string( $attributes['shareButtonText'] ) ? $attributes['shareButtonText'] : '';

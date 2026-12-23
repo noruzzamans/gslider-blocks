@@ -96,6 +96,21 @@ $pagination: ".swiper-pagination-product-carousel";
 		opacity: 1;
 	}
 
+	/*
+	 * The price now before the crossed-out one. Only the drawn order changes,
+	 * so screen readers still hear the original price first.
+	 */
+	&.has-sale-price-first .gslider-product-carousel-price .price:has(> del) {
+		display: inline-flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		column-gap: 0.45em;
+
+		> del {
+			order: 1;
+		}
+	}
+
 	.gslider-product-carousel-image {
 		position: relative;
 
@@ -285,23 +300,23 @@ $pagination: ".swiper-pagination-product-carousel";
 	}
 
 	&.has-badge-top-left.has-badge-top-left .gslider-product-carousel-image > .onsale {
-		top: 8px;
-		inset-inline-start: 8px;
+		top: var(--gslider-pc-image-inset, 8px);
+		inset-inline-start: var(--gslider-pc-image-inset, 8px);
 	}
 
 	&.has-badge-top-right.has-badge-top-right .gslider-product-carousel-image > .onsale {
-		top: 8px;
-		inset-inline-end: 8px;
+		top: var(--gslider-pc-image-inset, 8px);
+		inset-inline-end: var(--gslider-pc-image-inset, 8px);
 	}
 
 	&.has-badge-bottom-left.has-badge-bottom-left .gslider-product-carousel-image > .onsale {
-		bottom: 8px;
-		inset-inline-start: 8px;
+		bottom: var(--gslider-pc-image-inset, 8px);
+		inset-inline-start: var(--gslider-pc-image-inset, 8px);
 	}
 
 	&.has-badge-bottom-right.has-badge-bottom-right .gslider-product-carousel-image > .onsale {
-		bottom: 8px;
-		inset-inline-end: 8px;
+		bottom: var(--gslider-pc-image-inset, 8px);
+		inset-inline-end: var(--gslider-pc-image-inset, 8px);
 	}
 
 	&.has-badge-pill.has-badge-pill,
@@ -360,8 +375,8 @@ $pagination: ".swiper-pagination-product-carousel";
 		color: #fff;
 		background-color: #1e1e1e;
 		z-index: 1;
-		top: 8px;
-		inset-inline-start: 8px;
+		top: var(--gslider-pc-image-inset, 8px);
+		inset-inline-start: var(--gslider-pc-image-inset, 8px);
 		padding: 0.25em 0.75em;
 		border-radius: 3px;
 		font-size: 0.8125em;
@@ -370,18 +385,18 @@ $pagination: ".swiper-pagination-product-carousel";
 	}
 
 	&.has-stock-badge-top-right .gslider-product-carousel-image > .gslider-product-carousel-out-of-stock {
-		inset-inline: auto 8px;
+		inset-inline: auto var(--gslider-pc-image-inset, 8px);
 	}
 
 	&.has-stock-badge-bottom-left .gslider-product-carousel-image > .gslider-product-carousel-out-of-stock {
 		top: auto;
-		bottom: 8px;
+		bottom: var(--gslider-pc-image-inset, 8px);
 	}
 
 	&.has-stock-badge-bottom-right .gslider-product-carousel-image > .gslider-product-carousel-out-of-stock {
 		top: auto;
-		bottom: 8px;
-		inset-inline: auto 8px;
+		bottom: var(--gslider-pc-image-inset, 8px);
+		inset-inline: auto var(--gslider-pc-image-inset, 8px);
 	}
 
 	&.has-dimmed-out-of-stock .outofstock .gslider-product-carousel-image img {
@@ -400,26 +415,26 @@ $pagination: ".swiper-pagination-product-carousel";
 		flex-direction: column;
 		align-items: flex-start;
 		gap: 4px;
-		max-width: calc(100% - 16px);
+		max-width: calc(100% - 2 * var(--gslider-pc-image-inset, 8px));
 
 		&.is-top-left,
 		&.is-top-right {
-			top: 8px;
+			top: var(--gslider-pc-image-inset, 8px);
 		}
 
 		&.is-bottom-left,
 		&.is-bottom-right {
-			bottom: 8px;
+			bottom: var(--gslider-pc-image-inset, 8px);
 		}
 
 		&.is-top-left,
 		&.is-bottom-left {
-			inset-inline-start: 8px;
+			inset-inline-start: var(--gslider-pc-image-inset, 8px);
 		}
 
 		&.is-top-right,
 		&.is-bottom-right {
-			inset-inline-end: 8px;
+			inset-inline-end: var(--gslider-pc-image-inset, 8px);
 			align-items: flex-end;
 		}
 	}
@@ -691,6 +706,81 @@ $pagination: ".swiper-pagination-product-carousel";
 			outline: 2px solid #1e1e1e;
 			outline-offset: 2px;
 		}
+	}
+
+	/*
+	 * As an icon the quick view button is a round button in the top corner of
+	 * the image. Like the buttons over the image it shows on hover and
+	 * keyboard focus, and always on touch screens. Its own colours keep it
+	 * readable on any photo.
+	 */
+	.gslider-product-carousel-card .gslider-product-carousel-image > .gslider-product-carousel-quick-view-button.is-icon {
+		position: absolute;
+		top: var(--gslider-pc-image-inset, 8px);
+		inset-inline-end: var(--gslider-pc-image-inset, 8px);
+		z-index: 4;
+		box-sizing: border-box;
+		width: 44px;
+		height: 44px;
+		margin: 0;
+		padding: 12px;
+		border: 0;
+		border-radius: 50%;
+		background: #fff;
+		color: #15171a;
+		line-height: 1;
+		box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+		transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+
+		&:hover,
+		&:focus-visible {
+			background: #15171a;
+			color: #fff;
+		}
+
+		/* The dark ring with a white gap shows on any photo. */
+		&:focus-visible {
+			outline: 2px solid #15171a;
+			outline-offset: 2px;
+			box-shadow: 0 0 0 2px #fff;
+		}
+
+		&[hidden] {
+			display: none;
+		}
+
+		svg {
+			display: block;
+			width: 20px;
+			height: 20px;
+		}
+	}
+
+	@media (hover: hover) {
+
+		.gslider-product-carousel-card:not(:hover, :focus-within) .gslider-product-carousel-image > .gslider-product-carousel-quick-view-button.is-icon {
+			opacity: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+
+		.gslider-product-carousel-card .gslider-product-carousel-image > .gslider-product-carousel-quick-view-button.is-icon {
+			transition: none;
+		}
+	}
+
+	/* Badges in the icon's corner start beside it. */
+	.gslider-product-carousel-image:has(> .gslider-product-carousel-quick-view-button.is-icon) {
+
+		> .gslider-product-carousel-badges.is-top-right {
+			inset-inline-end: calc(var(--gslider-pc-image-inset, 8px) + 52px);
+		}
+	}
+
+	&.has-badge-top-right.has-badge-top-right .gslider-product-carousel-image:has(> .gslider-product-carousel-quick-view-button.is-icon) > .onsale,
+	&.has-stock-badge-top-right .gslider-product-carousel-image:has(> .gslider-product-carousel-quick-view-button.is-icon) > .gslider-product-carousel-out-of-stock {
+		inset-inline-end: calc(var(--gslider-pc-image-inset, 8px) + 52px);
 	}
 
 	/* Stays hidden until the script shows it, over the per-device display rule. */
@@ -983,6 +1073,59 @@ $pagination: ".swiper-pagination-product-carousel";
 	}
 
 	/*
+	 * The compact rating: one star, the average and the review count, as
+	 * small text in the card's colour.
+	 */
+	.gslider-product-carousel-rating:where(.is-compact) {
+		font-size: min(0.875em, 0.875rem);
+		line-height: 1.5;
+
+		.gslider-product-carousel-review-count {
+			margin-inline-start: 4px;
+			font-size: 1em;
+			vertical-align: baseline;
+		}
+	}
+
+	.gslider-product-carousel-rating-star {
+		margin-inline-end: 3px;
+	}
+
+	/*
+	 * The labels and the rating on one line above the name, quieter than the
+	 * name on any background. `:where()` keeps the rules as light as the
+	 * block's generated ones, so the type and colour settings still win.
+	 */
+	.gslider-product-carousel-top-line {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0 12px;
+		margin: var(--gslider-pc-body-start, 12px) 0 0;
+
+		/* Never larger than the name in a theme with large body text. */
+		font-size: min(0.875em, 0.875rem);
+		line-height: 1.5;
+		color: color-mix(in srgb, currentcolor 75%, transparent);
+
+		+ .gslider-product-carousel-name {
+			margin-top: 4px;
+		}
+	}
+
+	:where(.gslider-product-carousel-top-line) .gslider-product-carousel-terms {
+		min-width: 0;
+		margin: 0;
+		font-size: 1em;
+	}
+
+	:where(.gslider-product-carousel-top-line) .gslider-product-carousel-rating {
+		flex: none;
+		margin: 0;
+		font-size: 1em;
+	}
+
+	/*
 	 * Room for the bullets and the fraction, so they never cover a card.
 	 * Outside the slider they hang 30px below it, as in Post Carousel; the
 	 * block's generated styles move them by the Outside Offset setting.
@@ -1114,6 +1257,40 @@ $pagination: ".swiper-pagination-product-carousel";
 	font-size: 12px;
 	font-weight: 700;
 	line-height: 1.4;
+}
+
+/*
+ * Studio preset: badges and the quick view icon line up with the margin of
+ * the floating button, and the names and categories are plain text until
+ * they are pointed at, whatever the theme does with links.
+ */
+#{$wrapper}.is-preset-studio {
+	--gslider-pc-image-inset: 12px;
+
+	.gslider-product-carousel-name-link,
+	.gslider-product-carousel-terms a {
+		text-decoration: none;
+
+		&:hover,
+		&:focus-visible {
+			text-decoration: underline;
+			text-underline-offset: 0.2em;
+		}
+	}
+
+	.gslider-product-carousel-image .gslider-product-carousel-out-of-stock,
+	.gslider-product-carousel-badge {
+		border-radius: 999px;
+	}
+
+	/* The price now is marked by its place and colour, not by a line. */
+	.gslider-product-carousel-price ins {
+		text-decoration: none;
+	}
+
+	.gslider-product-carousel-price del {
+		font-weight: 400;
+	}
 }
 
 /*

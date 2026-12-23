@@ -1,3 +1,4 @@
+import presetStudio, { studioStyles } from './presets/presetStudio';
 import presetClassicCard, {
 	classicCardStyles,
 } from './presets/presetClassicCard';
@@ -24,7 +25,7 @@ import presetHoverActions, {
 import presetCartBar, { cartBarStyles } from './presets/presetCartBar';
 
 /** Preset a new block starts with. */
-export const DEFAULT_PRESET = 'classic-card';
+export const DEFAULT_PRESET = 'studio';
 
 /**
  * Product Carousel Block — Preset Styles Data Object
@@ -33,6 +34,7 @@ export const DEFAULT_PRESET = 'classic-card';
  * extraction and its key-set check). Slugs never change.
  */
 export const presetStyles = {
+	studio: studioStyles,
 	'classic-card': classicCardStyles,
 	minimal: minimalStyles,
 	'responsive-grid': responsiveGridStyles,
@@ -50,6 +52,7 @@ export const presetStyles = {
  * default comes first.
  */
 export const PRODUCT_CAROUSEL_PRESETS = [
+	presetStudio,
 	presetClassicCard,
 	presetMinimal,
 	presetResponsiveGrid,

@@ -303,6 +303,10 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 			declare( 'color', attributes.productRegularPriceColor )
 		),
 		rule(
+			`${ wrapper } .gslider-product-carousel-price ins`,
+			declare( 'color', attributes.productSalePriceColor )
+		),
+		rule(
 			button,
 			[
 				declare( 'color', attributes.productButtonColor ),
@@ -346,6 +350,19 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 			`${ wrapper } .gslider-product-carousel-rating .star-rating span::before`,
 			declare( 'color', attributes.ratingStarColor )
 		),
+		/* The compact rating is small text of the card, as the details are. */
+		...( attributes.ratingStyle === 'compact'
+			? [
+					rule(
+						`${ wrapper } .gslider-product-carousel-rating-star`,
+						declare( 'color', attributes.ratingStarColor )
+					),
+					rule(
+						`${ wrapper } .gslider-product-carousel-rating.is-compact`,
+						declare( 'color', attributes.productMetaColor )
+					),
+			  ]
+			: [] ),
 		rule(
 			`${ wrapper } .gslider-product-carousel-image .onsale`,
 			[
@@ -1149,6 +1166,13 @@ export const buildCardDeviceStyles = ( attributes, device, wrapper ) => {
 		rule(
 			`${ wrapper } .gslider-product-carousel-rating .star-rating`,
 			attributes.ratingStarSize?.[ device ]
+				? `font-size: ${ attributes.ratingStarSize[ device ] }px;`
+				: ''
+		),
+		rule(
+			`${ wrapper } .gslider-product-carousel-rating-star`,
+			attributes.ratingStyle === 'compact' &&
+				attributes.ratingStarSize?.[ device ]
 				? `font-size: ${ attributes.ratingStarSize[ device ] }px;`
 				: ''
 		),

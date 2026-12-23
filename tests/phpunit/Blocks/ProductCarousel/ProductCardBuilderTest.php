@@ -217,6 +217,7 @@ class ProductCardBuilderTest {
 		$this->test_image_lightbox();
 		$this->test_video();
 		$this->test_quick_view_button();
+		$this->test_compact_rating();
 		$this->test_variation_card();
 		$this->test_image_loading();
 		$this->test_backorder_note();
@@ -1534,6 +1535,43 @@ class ProductCardBuilderTest {
 		$this->assert_contains( '<div class="gslider-product-carousel-actions"><button type="button" class="gslider-product-carousel-quick-view-button"', $html, 'It shows without the add to cart button' );
 		$this->assert_contains( 'aria-label="Peek: Cap">Peek</button>', $html, 'Custom text is plain text' );
 		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $product ), 'quick-view' ), 'No button unless turned on' );
+
+		$html = ProductCardBuilder::render_card( $product, array( 'show_quick_view' => true, 'quick_view_style' => 'icon' ) );
+		$this->assert_same( 1, substr_count( $html, 'data-gslider-quick-view=' ), 'As an icon there is still one button' );
+		$this->assert_contains( 'class="gslider-product-carousel-quick-view-button is-icon" hidden', $html, 'The icon button is hidden until the script shows it' );
+		$this->assert_contains( 'aria-label="Quick view: Cap"><svg aria-hidden="true"', $html, 'The icon is decorative; the button keeps its name' );
+		$this->assert_true( strpos( $html, 'quick-view-button is-icon' ) < strpos( $html, 'gslider-product-carousel-body' ), 'The icon sits on the image, before the body' );
+
+		$html = ProductCardBuilder::render_card( $product, array( 'show_quick_view' => true, 'quick_view_style' => 'icon', 'show_image' => false ) );
+		$this->assert_contains( 'aria-label="Quick view: Cap">Quick view</button>', $html, 'Without an image the button keeps its text' );
+	}
+
+	/**
+	 * The compact rating, and the rating on the line of the category labels.
+	 *
+	 * @return void
+	 */
+	public function test_compact_rating(): void {
+		global $wp_options;
+		$this->reset();
+		$wp_options = array();
+
+		$rated   = gslider_wc_stub_add_product( array( 'name' => 'Hoodie', 'regular_price' => '45', 'average_rating' => 4.67, 'rating_count' => 3, 'review_count' => 3 ) );
+		$unrated = gslider_wc_stub_add_product( array( 'name' => 'Cap', 'regular_price' => '16' ) );
+
+		$html = ProductCardBuilder::render_card( $rated, array( 'rating_style' => 'compact', 'show_review_count' => true ) );
+		$this->assert_contains( '<div class="gslider-product-carousel-rating is-compact"><span class="gslider-product-carousel-rating-star" aria-hidden="true">★</span><span aria-hidden="true">4.7</span><span class="screen-reader-text">Rated 4.67 out of 5</span>', $html, 'One star and the average, with the full rating for screen readers' );
+		$this->assert_contains( '<span aria-hidden="true">(3)</span>', $html, 'The review count follows' );
+		$this->assert_true( false === strpos( $html, 'class="star-rating"' ), 'WooCommerce\'s stars do not print too' );
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $unrated, array( 'rating_style' => 'compact' ) ), 'gslider-product-carousel-rating' ), 'An unrated product prints nothing' );
+		$this->assert_contains( 'is-compact">Not yet rated</div>', ProductCardBuilder::render_card( $unrated, array( 'rating_style' => 'compact', 'show_empty_rating' => true ) ), 'Unless the block asks for it' );
+
+		$html = ProductCardBuilder::render_card( $rated, array( 'rating_beside_labels' => true, 'swap_price_rating' => true ) );
+		$this->assert_contains( '<div class="gslider-product-carousel-top-line"><div class="gslider-product-carousel-rating">', $html, 'The rating stands on the line of the labels' );
+		$this->assert_same( 1, substr_count( $html, 'gslider-product-carousel-rating"' ), 'It prints once' );
+		$this->assert_true( strpos( $html, 'gslider-product-carousel-top-line' ) < strpos( $html, 'gslider-product-carousel-name' ), 'The line comes where the labels do, before the name' );
+		$this->assert_true( false === strpos( $html, 'is-hidden-on-hover' ), 'It does not take the price\'s place on hover' );
+		$this->assert_true( false === strpos( ProductCardBuilder::render_card( $unrated, array( 'rating_beside_labels' => true ) ), 'gslider-product-carousel-top-line' ), 'No empty line without labels and a rating' );
 	}
 
 	/**

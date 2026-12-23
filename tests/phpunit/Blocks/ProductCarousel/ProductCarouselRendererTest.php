@@ -402,10 +402,11 @@ class ProductCarouselRendererTest {
 		$html     = ProductCarouselRenderer::render( array( 'blockId' => 'gslider-product-carousel-aaaa1111' ) );
 		$settings = $this->settings_of( $html );
 
-		$this->assert_same( 'gslider-product-carousel-wrapper gslider-product-carousel-aaaa1111 woocommerce is-preset-classic-card is-mode-carousel outside center has-equal-height has-pagination', $this->wrapper_class_of( $html ), 'The wrapper carries the block, WooCommerce, default preset and carousel classes' );
+		$this->assert_same( 'gslider-product-carousel-wrapper gslider-product-carousel-aaaa1111 woocommerce is-preset-studio is-mode-carousel outside center has-equal-height has-pagination', $this->wrapper_class_of( $html ), 'The wrapper carries the block, WooCommerce, default preset and carousel classes' );
 		$this->assert_contains( 'is-preset-minimal', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'presetStyle' => 'minimal' ) ) ), 'The preset slug is printed on the wrapper' );
+		$this->assert_contains( 'has-sale-price-first', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'salePriceFirst' => true ) ) ), 'The sale price first is a wrapper class' );
 		$this->assert_contains( 'is-preset-x-y ', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'presetStyle' => 'x"-y' ) ) ) . ' ', 'An unsafe preset slug is sanitized' );
-		$this->assert_contains( 'is-preset-classic-card', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'presetStyle' => '"<>' ) ) ), 'A slug with nothing usable falls back to the default preset' );
+		$this->assert_contains( 'is-preset-studio', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'presetStyle' => '"<>' ) ) ), 'A slug with nothing usable falls back to the default preset' );
 		$this->assert_contains( '<div class="swiper" role="region" aria-label="Latest products">', $html, 'The slider is a region named by its source' );
 		$this->assert_not_contains( 'aria-label="Product Carousel"', $html, 'The region name does not say "carousel"' );
 		$this->assert_same( 4, substr_count( $html, '<div class="swiper-slide">' ), 'Every product is a slide' );
@@ -657,6 +658,8 @@ class ProductCarouselRendererTest {
 				'show_review_count'       => false,
 				'show_empty_rating'       => false,
 				'swap_price_rating'       => false,
+				'rating_style'            => 'stars',
+				'rating_beside_labels'    => false,
 				'show_stock'              => false,
 				'badge_content'           => 'text',
 				'badge_text'              => '',
@@ -684,6 +687,7 @@ class ProductCarouselRendererTest {
 				'buy_now_text'            => '',
 				'show_quick_view'         => false,
 				'quick_view_text'         => '',
+				'quick_view_style'        => 'text',
 				'show_quantity'           => false,
 				'show_share'              => false,
 				'share_text'              => '',

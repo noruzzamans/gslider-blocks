@@ -230,6 +230,20 @@ export const PriceStylePanel = ( {
 			defaultColor=""
 		/>
 		<ColorControl
+			label={ __( 'Sale Price Color', 'gslider-blocks' ) }
+			color={ attributes.productSalePriceColor }
+			onChangeColor={ ( value ) =>
+				setAttributes( { productSalePriceColor: value } )
+			}
+			defaultColor=""
+		/>
+		<ToggleControl
+			__nextHasNoMarginBottom
+			label={ __( 'Sale Price First', 'gslider-blocks' ) }
+			checked={ !! attributes.salePriceFirst }
+			onChange={ ( value ) => setAttributes( { salePriceFirst: value } ) }
+		/>
+		<ColorControl
 			label={ __( 'Regular Price Color (On Sale)', 'gslider-blocks' ) }
 			color={ attributes.productRegularPriceColor }
 			onChangeColor={ ( value ) =>
