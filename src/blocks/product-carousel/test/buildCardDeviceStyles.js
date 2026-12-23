@@ -103,6 +103,30 @@ describe( 'Product Carousel per-device card parts', () => {
 		);
 	} );
 
+	it( 'gives the cards their own colours in turn only when asked', () => {
+		const colors = {
+			productCardNormalClassicColor: '#ffffff',
+			productCardHoverClassicColor: '#eeeeee',
+			cardColorOne: '#ffd9d2',
+			cardColorTwo: '',
+			cardColorThree: '#ffe9a8',
+		};
+		const card = `${ W } .gslider-product-carousel-card`;
+		const css = buildCardStyles( { ...colors, cardColors: true }, W );
+		expect( css ).toContain(
+			`${ card }.is-color-1 { background: #ffd9d2; }`
+		);
+		expect( css ).toContain(
+			`${ card }.is-color-3 { background: #ffe9a8; }`
+		);
+		expect( css ).not.toContain( 'is-color-2' );
+		// A hover background still wins.
+		expect( css.indexOf( 'is-color-3' ) ).toBeLessThan(
+			css.indexOf( '#eeeeee' )
+		);
+		expect( buildCardStyles( colors, W ) ).not.toContain( 'is-color' );
+	} );
+
 	it( 'gives the sale price its own colour only when asked', () => {
 		const css = buildCardStyles( { productSalePriceColor: '#c92420' }, W );
 		expect( css ).toContain(

@@ -12,6 +12,7 @@
     "big-sale",
     "spec",
     "noir",
+    "candy",
     "classic-card",
     "minimal",
     "responsive-grid",
@@ -33,7 +34,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 733,
+  "totalAttributes": 739,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -55,6 +56,10 @@
     "actionsOverImageStyle": [
       "panel",
       "floating"
+    ],
+    "addToCartStyle": [
+      "text",
+      "icon"
     ],
     "autoplayProgressPosition": [
       "top",
@@ -2217,6 +2222,26 @@
         "Mobile": ""
       }
     },
+    "cardColors": {
+      "type": "boolean",
+      "default": false
+    },
+    "cardColorOne": {
+      "type": "string",
+      "default": ""
+    },
+    "cardColorTwo": {
+      "type": "string",
+      "default": ""
+    },
+    "cardColorThree": {
+      "type": "string",
+      "default": ""
+    },
+    "cardColorFour": {
+      "type": "string",
+      "default": ""
+    },
     "contentPosition": {
       "type": "object",
       "default": {
@@ -3282,6 +3307,10 @@
     "addToCartText": {
       "type": "string",
       "default": ""
+    },
+    "addToCartStyle": {
+      "type": "string",
+      "default": "text"
     },
     "productButtonFontFamily": {
       "type": "string",

@@ -42,6 +42,8 @@ const scheme = ( c ) => ( {
 	productCardNormalClassicColor: c.card,
 	productCardHoverBackgroundType: 'classic',
 	productCardHoverClassicColor: '',
+	/* The scheme's one card colour, so its text colours keep their contrast. */
+	cardColors: false,
 	productCardBorderColor: c.border,
 	productCardBorderHoverColor: c.borderHover,
 	productNameColor: c.text,

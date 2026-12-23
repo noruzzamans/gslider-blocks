@@ -158,6 +158,8 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          * - `show_share`: a share button (and `share_networks` links) after the
          *   add to cart button, with `share_text` (empty keeps "Share").
          * - `card_classes`: extra card classes, such as the entrance animation.
+         * - `card_colors`: the cards take four background colours in turn, by
+         *   their place in the carousel (`card_index`, from 0), default false.
          * - `placeholder_id`: attachment shown for products without an image;
          *   0 (default) keeps the store's placeholder.
          * - `hover_image`: `none` (default), `fade`, `slide`, `zoom` or `flip`: the
@@ -329,6 +331,10 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             // `first` and `last` mark the columns of WooCommerce's shop grid, which a carousel does not have.
             $classes = array_diff( (array) wc_get_product_class( '', $product ), array( 'first', 'last' ) );
             $classes = array_merge( array( 'gslider-product-carousel-card' ), $classes, array_map( 'strval', (array) ( $context['card_classes'] ?? array() ) ) );
+            if ( ! empty( $context['card_colors'] ) ) {
+                // A class instead of `:nth-child()`: a looping carousel moves its slides around.
+                $classes[] = 'is-color-' . ( (int) ( $context['card_index'] ?? 0 ) % 4 + 1 );
+            }
             $classes = array_filter( array_map( 'sanitize_html_class', $classes ) );
 
             // The icon sits on the image; without an image the button keeps its text.

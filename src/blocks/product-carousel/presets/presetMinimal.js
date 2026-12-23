@@ -109,6 +109,11 @@ export const minimalStyles = {
 	productCardNormalClassicColor: '',
 	productCardHoverBackgroundType: 'classic',
 	productCardHoverClassicColor: '',
+	cardColors: false,
+	cardColorOne: '',
+	cardColorTwo: '',
+	cardColorThree: '',
+	cardColorFour: '',
 	productCardPaddingDesktop: emptyBox,
 	productCardPaddingTablet: emptyBox,
 	productCardPaddingMobile: emptyBox,
@@ -157,6 +162,7 @@ export const minimalStyles = {
 	productMetaLabelColor: '',
 
 	/* Add to cart: hidden; WooCommerce's button look if it is turned on. */
+	addToCartStyle: 'text',
 	productButtonFontSize: allDevices( '' ),
 	productButtonFontWeight: '',
 	productButtonTextTransform: '',

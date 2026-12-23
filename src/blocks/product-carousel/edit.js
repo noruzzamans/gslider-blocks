@@ -242,6 +242,7 @@ export default function Edit( {
 				: '',
 			shown.wholeCardLink ? 'has-card-link' : '',
 			shown.salePriceFirst ? 'has-sale-price-first' : '',
+			shown.addToCartStyle === 'icon' ? 'has-icon-button' : '',
 			...badgeClasses( shown ),
 			...imageClasses( shown ),
 			( shown.globalClass || '' ).trim(),

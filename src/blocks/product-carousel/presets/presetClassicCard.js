@@ -112,6 +112,11 @@ export const classicCardStyles = {
 	productCardNormalClassicColor: '#ffffff',
 	productCardHoverBackgroundType: 'classic',
 	productCardHoverClassicColor: '',
+	cardColors: false,
+	cardColorOne: '',
+	cardColorTwo: '',
+	cardColorThree: '',
+	cardColorFour: '',
 	productCardPaddingDesktop: box( '16' ),
 	productCardPaddingTablet: emptyBox,
 	productCardPaddingMobile: box( '12' ),
@@ -163,6 +168,7 @@ export const classicCardStyles = {
 	productMetaLabelColor: '#50575e',
 
 	/* Add to cart: white on #111c2d is 17:1, on the hover #0a4b78 8.6:1. */
+	addToCartStyle: 'text',
 	productButtonFontSize: allDevices( '14' ),
 	productButtonFontWeight: '600',
 	productButtonTextTransform: '',

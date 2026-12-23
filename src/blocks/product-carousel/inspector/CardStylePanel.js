@@ -286,6 +286,49 @@ const CardStylePanel = ( {
 			isBackgroundImage={ false }
 		/>
 
+		<ToggleControl
+			__nextHasNoMarginBottom
+			label={ __( 'A Color for Each Card', 'gslider-blocks' ) }
+			help={ __(
+				'The cards take four colors in turn.',
+				'gslider-blocks'
+			) }
+			checked={ !! attributes.cardColors }
+			onChange={ ( value ) => setAttributes( { cardColors: value } ) }
+		/>
+		{ attributes.cardColors && (
+			<>
+				<ColorControl
+					label={ __( 'First Card', 'gslider-blocks' ) }
+					color={ attributes.cardColorOne }
+					onChangeColor={ ( value ) =>
+						setAttributes( { cardColorOne: value } )
+					}
+				/>
+				<ColorControl
+					label={ __( 'Second Card', 'gslider-blocks' ) }
+					color={ attributes.cardColorTwo }
+					onChangeColor={ ( value ) =>
+						setAttributes( { cardColorTwo: value } )
+					}
+				/>
+				<ColorControl
+					label={ __( 'Third Card', 'gslider-blocks' ) }
+					color={ attributes.cardColorThree }
+					onChangeColor={ ( value ) =>
+						setAttributes( { cardColorThree: value } )
+					}
+				/>
+				<ColorControl
+					label={ __( 'Fourth Card', 'gslider-blocks' ) }
+					color={ attributes.cardColorFour }
+					onChangeColor={ ( value ) =>
+						setAttributes( { cardColorFour: value } )
+					}
+				/>
+			</>
+		) }
+
 		<>
 			<Select2Control
 				label={ __( 'Border Style', 'gslider-blocks' ) }

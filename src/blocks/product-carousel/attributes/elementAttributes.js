@@ -198,6 +198,13 @@ const elementAttributes = {
 		type: 'object',
 		default: { Desktop: '', Tablet: '', Mobile: '' },
 	},
+	/* The cards take these four background colours in turn; an empty one keeps
+	   the card's own background. */
+	cardColors: { type: 'boolean', default: false },
+	cardColorOne: { type: 'string', default: '' },
+	cardColorTwo: { type: 'string', default: '' },
+	cardColorThree: { type: 'string', default: '' },
+	cardColorFour: { type: 'string', default: '' },
 	/* Where the name, price and button sit: below, above, left of, right of
 	   or over the image. */
 	contentPosition: {
@@ -665,6 +672,9 @@ const elementAttributes = {
 
 	/** Add to cart button: WooCommerce's loop button. An empty text keeps WooCommerce's. */
 	addToCartText: { type: 'string', default: '' },
+	/* `text`, or `icon`: a small button with a plus, or an arrow when the
+	   button opens the product. */
+	addToCartStyle: { type: 'string', default: 'text' },
 	productButtonFontFamily: { type: 'string', default: '' },
 	productButtonFontSize: {
 		type: 'object',

@@ -831,6 +831,11 @@ return [
 		'Tablet' => '',
 		'Mobile' => '',
 	],
+	'cardColors' => false,
+	'cardColorOne' => '',
+	'cardColorTwo' => '',
+	'cardColorThree' => '',
+	'cardColorFour' => '',
 	'contentPosition' => [
 		'Desktop' => 'below',
 		'Tablet' => 'below',
@@ -1336,6 +1341,7 @@ return [
 	'priceBesideName' => false,
 	'priceBesideButton' => false,
 	'addToCartText' => '',
+	'addToCartStyle' => 'text',
 	'productButtonFontFamily' => '',
 	'productButtonFontSize' => [
 		'Desktop' => '',

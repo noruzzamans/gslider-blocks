@@ -184,7 +184,7 @@ if ( ! class_exists( '\GSlider\Blocks\ProductCarousel\ProductCardsRoute', false 
                         continue;
                     }
                 }
-                $card = $theme ? ProductCardBuilder::render_theme_card( $product ) : ProductCardBuilder::render_card( $product, $context );
+                $card = $theme ? ProductCardBuilder::render_theme_card( $product ) : ProductCardBuilder::render_card( $product, array_merge( $context, array( 'card_index' => $count ) ) );
                 if ( '' !== $card ) {
                     $html .= $card;
                     ++$count;

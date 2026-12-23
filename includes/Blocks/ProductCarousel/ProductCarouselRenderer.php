@@ -144,6 +144,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $shown        = array();
             foreach ( $queried as $product ) {
                 $options = count( $slides ) < $first_view ? array_merge( $card_context, $first_images ) : $card_context;
+                $options['card_index'] = count( $slides );
                 $card = 'theme' === ( $attributes['cardSource'] ?? '' ) ? ProductCardBuilder::render_theme_card( $product ) : ProductCardBuilder::render_card( $product, $options );
                 if ( '' !== $card ) {
                     $slides[] = $card;
@@ -173,7 +174,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
 
             $parts    = self::slider_parts( $attributes, $context );
             $settings = $parts['settings'];
-            $layout   = array_merge( false !== ( $attributes['equalHeight'] ?? true ) ? array( 'has-equal-height' ) : array(), ! empty( $attributes['wholeCardLink'] ) ? array( 'has-card-link' ) : array(), ! empty( $attributes['salePriceFirst'] ) ? array( 'has-sale-price-first' ) : array(), 'theme' === ( $attributes['cardSource'] ?? '' ) ? array( 'is-theme-card' ) : array(), self::badge_classes( $attributes ), self::image_classes( $attributes ), self::visibility_classes( $attributes ) );
+            $layout   = array_merge( false !== ( $attributes['equalHeight'] ?? true ) ? array( 'has-equal-height' ) : array(), ! empty( $attributes['wholeCardLink'] ) ? array( 'has-card-link' ) : array(), ! empty( $attributes['salePriceFirst'] ) ? array( 'has-sale-price-first' ) : array(), 'icon' === ( $attributes['addToCartStyle'] ?? '' ) ? array( 'has-icon-button' ) : array(), 'theme' === ( $attributes['cardSource'] ?? '' ) ? array( 'is-theme-card' ) : array(), self::badge_classes( $attributes ), self::image_classes( $attributes ), self::visibility_classes( $attributes ) );
             $wrapper  = WrapperBuilder::build( $context, $settings, self::WRAPPER_CLASS, array( 'woocommerce', 'is-preset-' . $context['preset_style'] ), $layout );
             if ( $recent ) {
                 $page_id  = self::current_post_id( $block );
@@ -546,6 +547,7 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $context['custom_field_label']      = isset( $attributes['customFieldLabel'] ) && is_string( $attributes['customFieldLabel'] ) ? $attributes['customFieldLabel'] : '';
             // Entrance and tilt classes for the shared front-end animation script.
             $context['card_classes']            = AnimationContext::card_classes( AnimationContext::build( $attributes ) );
+            $context['card_colors']             = ! empty( $attributes['cardColors'] );
             $context['show_variations']         = isset( $attributes['showVariations'] ) && is_array( $attributes['showVariations'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showVariations'] );
             $context['show_countdown']          = isset( $attributes['showSaleCountdown'] ) && is_array( $attributes['showSaleCountdown'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showSaleCountdown'] );
             $context['countdown_style']         = isset( $attributes['saleCountdownStyle'] ) && 'boxed' === $attributes['saleCountdownStyle'] ? 'boxed' : 'inline';

@@ -476,11 +476,12 @@ const ProductPreview = ( {
 					),
 					products.length
 			  );
-		const cards = products.map( ( product ) => (
+		const cards = products.map( ( product, index ) => (
 			<ProductCard
 				key={ product.id }
 				product={ product }
 				{ ...cardParts( attributes ) }
+				colorNumber={ attributes.cardColors ? ( index % 4 ) + 1 : 0 }
 				lazyLoad={ ! isSliderAwaited }
 				badges={ badgesFor( product, badgeSettings, badgeData ) }
 				video={ editorVideo( videoValues[ product.id ] ) }

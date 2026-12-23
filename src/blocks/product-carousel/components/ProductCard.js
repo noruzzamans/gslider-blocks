@@ -988,6 +988,7 @@ const QuickViewButton = ( { text, name, isIcon, onClick } ) => {
  * @param {number}  props.tagMax               Most tags shown.
  * @param {boolean} props.termLinks            Whether terms link to their archives.
  * @param {boolean} props.lazyLoad             Whether the image loads lazily.
+ * @param {number}  props.colorNumber          Which of the four card colours it takes, 0 for none.
  * @param {string}  props.slideClass           Class of the outer element.
  * @param {boolean} props.showDescription      Whether the description shows.
  * @param {string}  props.descriptionSource    `short` or `full`.
@@ -1061,6 +1062,7 @@ const ProductCard = ( {
 	imageLightbox = false,
 	video = null,
 	lazyLoad = true,
+	colorNumber = 0,
 	slideClass = 'swiper-slide',
 } ) => {
 	const name = nameText( product.name );
@@ -1331,7 +1333,14 @@ const ProductCard = ( {
 
 	return (
 		<div className={ slideClass }>
-			<article className={ productClasses( product ).join( ' ' ) }>
+			<article
+				className={ [
+					...productClasses( product ),
+					colorNumber ? `is-color-${ colorNumber }` : '',
+				]
+					.filter( Boolean )
+					.join( ' ' ) }
+			>
 				{ showImage && (
 					<div
 						className={ `gslider-product-carousel-image${

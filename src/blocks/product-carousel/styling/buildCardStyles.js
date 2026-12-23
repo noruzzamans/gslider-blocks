@@ -186,6 +186,21 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 		return bgColor ? `background: ${ bgColor };` : '';
 	};
 
+	/** The cards' own backgrounds, before the hover background. */
+	const cardColorRules = attributes.cardColors
+		? [
+				attributes.cardColorOne,
+				attributes.cardColorTwo,
+				attributes.cardColorThree,
+				attributes.cardColorFour,
+		  ].map( ( color, index ) =>
+				rule(
+					`${ card }.is-color-${ index + 1 }`,
+					declare( 'background', color )
+				)
+		  )
+		: [];
+
 	return [
 		rule(
 			`${ wrapper } .gslider-product-carousel-image img`,
@@ -232,6 +247,7 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 				),
 			].join( ' ' )
 		),
+		...cardColorRules,
 		rule(
 			`${ card }:hover`,
 			[

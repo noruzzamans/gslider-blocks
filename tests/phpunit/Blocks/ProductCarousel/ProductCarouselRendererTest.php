@@ -684,6 +684,7 @@ class ProductCarouselRendererTest {
 				'custom_field_key'        => '',
 				'custom_field_label'      => '',
 				'card_classes'            => array(),
+				'card_colors'             => false,
 				'show_variations'         => false,
 				'show_countdown'          => false,
 				'countdown_style'         => 'inline',
@@ -828,6 +829,14 @@ class ProductCarouselRendererTest {
 		$this->assert_not_contains( 'gslider-card-hover-', $html, 'No hover class by default' );
 		$this->assert_same( preg_match_all( '/<(a|button)\\b/', $off ), preg_match_all( '/<(a|button)\\b/', $on ), 'The option adds no link or button, so the tab order and the link list stay the same' );
 		$this->assert_same( array( 'has-image-zoom-out', 'has-image-grayscale-hover' ), ProductCarouselRenderer::image_classes( array( 'imageHoverZoom' => 'zoom-out', 'imageColorMode' => 'grayscale-hover' ) ), 'The hover effect and colour mode become wrapper classes' );
+		$html = ProductCarouselRenderer::render( array( 'cardColors' => true, 'addToCartStyle' => 'icon' ) );
+		preg_match_all( '/is-color-(\d)/', $html, $colors );
+		$this->assert_same( true, count( $colors[1] ) > 1, 'Every card takes a colour' );
+		foreach ( $colors[1] as $index => $number ) {
+			$this->assert_same( (string) ( $index % 4 + 1 ), $number, 'The colours follow the order of the cards' );
+		}
+		$this->assert_contains( 'has-icon-button', $this->wrapper_class_of( $html ), 'The wrapper carries the icon button class' );
+		$this->assert_not_contains( 'is-color-', ProductCarouselRenderer::render( array() ), 'No card colours by default' );
 		$this->assert_same( array(), ProductCarouselRenderer::image_classes( array( 'imageHoverZoom' => 'spin" onload="x', 'imageColorMode' => 'normal' ) ), 'Unknown effects and the normal colour add nothing' );
 		$this->assert_contains( 'has-image-fade has-image-tint', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'imageHoverZoom' => 'fade', 'imageColorMode' => 'tint' ) ) ), 'The wrapper carries the image effect classes' );
 		$this->assert_same( array( 'has-badge-bottom-right', 'has-badge-ribbon' ), ProductCarouselRenderer::badge_classes( array( 'saleBadgePosition' => 'bottom-right', 'saleBadgeShape' => 'ribbon' ) ), 'Position and shape become wrapper classes' );

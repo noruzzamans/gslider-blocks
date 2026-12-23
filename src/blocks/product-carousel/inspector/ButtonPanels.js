@@ -9,6 +9,12 @@ import ResponsiveSpacingControl from '@Components/responsive-spacing-control';
 import Select2Control from '@Components/select2-control';
 import { BORDER_STYLES, NORMAL_HOVER } from '@Constants';
 
+/** How the add to cart button is drawn. */
+const ADD_TO_CART_STYLES = [
+	{ value: 'text', label: __( 'Text', 'gslider-blocks' ) },
+	{ value: 'icon', label: __( 'Icon', 'gslider-blocks' ) },
+];
+
 /** How the quick view button is drawn. */
 const QUICK_VIEW_STYLES = [
 	{ value: 'text', label: __( 'Text Button', 'gslider-blocks' ) },
@@ -36,6 +42,20 @@ export const ButtonPanel = ( {
 		opened={ isOpen }
 		onToggle={ onToggle }
 	>
+		<Select2Control
+			label={ __( 'Button Style', 'gslider-blocks' ) }
+			options={ ADD_TO_CART_STYLES }
+			value={ attributes.addToCartStyle || 'text' }
+			onChange={ ( value ) => setAttributes( { addToCartStyle: value } ) }
+		/>
+		{ attributes.addToCartStyle === 'icon' && (
+			<p className="components-base-control__help">
+				{ __(
+					'A plus adds the product to the cart; an arrow opens it. Screen readers still read the button’s text.',
+					'gslider-blocks'
+				) }
+			</p>
+		) }
 		<InputControls
 			label={ __( 'Button Text', 'gslider-blocks' ) }
 			value={ attributes.addToCartText || '' }

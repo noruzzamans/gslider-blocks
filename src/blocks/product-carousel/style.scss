@@ -1368,7 +1368,8 @@ $pagination: ".swiper-pagination-product-carousel";
 #{$wrapper}.is-preset-runway,
 #{$wrapper}.is-preset-big-sale,
 #{$wrapper}.is-preset-spec,
-#{$wrapper}.is-preset-noir {
+#{$wrapper}.is-preset-noir,
+#{$wrapper}.is-preset-candy {
 
 	.gslider-product-carousel-name-link,
 	.gslider-product-carousel-terms a {
@@ -1606,6 +1607,114 @@ $pagination: ".swiper-pagination-product-carousel";
 		outline: 2px solid #f1ece0;
 		outline-offset: 2px;
 		box-shadow: none;
+	}
+}
+
+/*
+ * The add to cart button as an icon: a plus where it adds the product, an
+ * arrow where it opens the product. The text stays in the button, without a
+ * size, for screen readers.
+ */
+#{$wrapper}.has-icon-button .gslider-product-carousel-actions > .button:not(.gslider-product-carousel-buy-now) {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 52px;
+	min-width: 0;
+	height: 52px;
+	padding: 0;
+	font-size: 0;
+	letter-spacing: 0;
+
+	&::before {
+		content: "";
+		flex: none;
+		width: 22px;
+		height: 22px;
+		background: currentcolor;
+		mask: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27%23000%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M4%2012h16M14%206l6%206-6%206%27/%3E%3C/svg%3E) center / contain no-repeat;
+	}
+
+	&.product_type_simple.add_to_cart_button::before {
+		mask: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27%23000%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M12%205v14M5%2012h14%27/%3E%3C/svg%3E) center / contain no-repeat;
+	}
+
+	/* While it adds: the ring alone. */
+	&.loading {
+		font-size: 22px;
+		-webkit-text-fill-color: transparent;
+		text-indent: -999px;
+		overflow: hidden;
+
+		&::before {
+			display: none;
+		}
+	}
+
+	&.added::after {
+		display: none;
+	}
+}
+
+[dir="rtl"] #{$wrapper}.has-icon-button .gslider-product-carousel-actions > .button:not(.add_to_cart_button)::before {
+	transform: scaleX(-1);
+}
+
+/*
+ * Candy preset: the product stands straight on the card's colour, and the
+ * name stays with the price at the bottom of the card.
+ */
+#{$wrapper}.is-preset-candy {
+	--gslider-pc-image-inset: 10px;
+
+	.gslider-product-carousel-card {
+		isolation: isolate;
+	}
+
+	/* A little brighter, so a light grey backdrop turns white and disappears. */
+	.gslider-product-carousel-image-link {
+		filter: brightness(1.08) saturate(1.12);
+		mix-blend-mode: multiply;
+	}
+
+	.gslider-product-carousel-name {
+		line-height: 1.2;
+		letter-spacing: -0.015em;
+	}
+
+	.gslider-product-carousel-buy-line {
+		padding-top: 4px;
+	}
+
+	.gslider-product-carousel-price del {
+		font-size: 0.8em;
+	}
+
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+
+		/* Room for the lift: the slider cuts what leaves it. */
+		.swiper {
+			margin-top: -8px;
+			padding-top: 8px;
+		}
+
+		.gslider-product-carousel-card {
+			transition: translate 0.35s ease;
+
+			&:hover {
+				translate: 0 -8px;
+			}
+		}
+
+		.gslider-product-carousel-actions > .button {
+			transition: rotate 0.25s ease, background-color 0.25s ease;
+		}
+
+		.gslider-product-carousel-actions > .button.product_type_simple.add_to_cart_button:not(.loading):hover {
+			rotate: 90deg;
+		}
 	}
 }
 
