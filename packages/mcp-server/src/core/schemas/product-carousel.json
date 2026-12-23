@@ -10,6 +10,7 @@
     "studio",
     "runway",
     "big-sale",
+    "spec",
     "classic-card",
     "minimal",
     "responsive-grid",
@@ -31,7 +32,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 730,
+  "totalAttributes": 732,
   "slideItemSchema": {
     "type": "dynamicQuery",
     "source": "WooCommerce products",
@@ -336,11 +337,16 @@
     "productImageRatio": [
       "original",
       "1/1",
+      "5/4",
       "4/5",
       "3/4",
       "2/3",
       "4/3",
       "16/9"
+    ],
+    "productMetaStyle": [
+      "inline",
+      "table"
     ],
     "productNameColorSwitcher": [
       "normal",
@@ -2940,6 +2946,10 @@
       "type": "string",
       "default": ""
     },
+    "productMetaStyle": {
+      "type": "string",
+      "default": "inline"
+    },
     "productMetaFontFamily": {
       "type": "string",
       "default": ""
@@ -3253,6 +3263,10 @@
       "default": false
     },
     "priceBesideName": {
+      "type": "boolean",
+      "default": false
+    },
+    "priceBesideButton": {
       "type": "boolean",
       "default": false
     },

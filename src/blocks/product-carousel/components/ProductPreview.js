@@ -229,6 +229,9 @@ export const cardParts = ( attributes ) => ( {
 	ratingStyle: attributes.ratingStyle || 'stars',
 	ratingBesideLabels: !! attributes.ratingBesideLabels,
 	priceBesideName: !! attributes.priceBesideName,
+	priceBesideButton:
+		!! attributes.priceBesideButton &&
+		! onAnyDevice( attributes.actionsOverImage, false ),
 	showStock: onAnyDevice( attributes.showStockLabel, false ),
 	showStockBar: onAnyDevice( attributes.showStockBar, false ),
 	badgeContent: attributes.saleBadgeContent || 'text',
@@ -264,6 +267,7 @@ export const cardParts = ( attributes ) => ( {
 	),
 	shareText: attributes.shareButtonText || '',
 	shareNetworks: attributes.shareNetworks || [],
+	metaStyle: attributes.productMetaStyle || 'inline',
 	metaShown: {
 		sku: onAnyDevice( attributes.showProductSku, false ),
 		brand: onAnyDevice( attributes.showProductBrand, false ),

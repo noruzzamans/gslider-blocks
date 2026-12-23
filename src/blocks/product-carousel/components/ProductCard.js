@@ -297,14 +297,15 @@ const metaValue = ( product, key ) => {
  * SKU, brand, weight and dimensions, as ProductCardBuilder::render_meta()
  * prints them.
  *
- * @param {Object} props             Component properties.
- * @param {Object} props.product     Store API product.
- * @param {Object} props.shown       Which details show, by key.
- * @param {Object} props.labels      Custom labels, by key.
- * @param {Object} props.customField The custom field line: `{ label, value }`, or null.
+ * @param {Object}  props             Component properties.
+ * @param {Object}  props.product     Store API product.
+ * @param {Object}  props.shown       Which details show, by key.
+ * @param {Object}  props.labels      Custom labels, by key.
+ * @param {Object}  props.customField The custom field line: `{ label, value }`, or null.
+ * @param {boolean} props.isTable     Whether the details are the rows of a table.
  * @return {Element|null} Details.
  */
-const ProductMeta = ( { product, shown, labels, customField } ) => {
+const ProductMeta = ( { product, shown, labels, customField, isTable } ) => {
 	const items = META_FIELDS.filter( ( { key } ) => shown[ key ] )
 		.map( ( field ) => ( {
 			...field,
@@ -323,7 +324,11 @@ const ProductMeta = ( { product, shown, labels, customField } ) => {
 		return null;
 	}
 	return (
-		<dl className="gslider-product-carousel-meta">
+		<dl
+			className={ `gslider-product-carousel-meta${
+				isTable ? ' is-table' : ''
+			}` }
+		>
 			{ items.map( ( { key, label, value, custom } ) => {
 				const text =
 					String(
@@ -331,7 +336,9 @@ const ProductMeta = ( { product, shown, labels, customField } ) => {
 							''
 					)
 						.replace( /<[^>]*>/g, '' )
-						.trim() || label;
+						.trim() ||
+					// In a table the columns part label and value, not a colon.
+					( isTable ? label.replace( /\s*[:：]\s*$/, '' ) : label );
 				return (
 					<div
 						key={ key }
@@ -950,6 +957,8 @@ const QuickViewButton = ( { text, name, isIcon, onClick } ) => {
  * @param {string}  props.ratingStyle          `stars`, or `compact` for one star and the number.
  * @param {boolean} props.ratingBesideLabels   Whether the rating shares the line of the category and tag labels.
  * @param {boolean} props.priceBesideName      Whether the price stands at the end of the name's line.
+ * @param {boolean} props.priceBesideButton    Whether the price stands before the buttons, on their line.
+ * @param {string}  props.metaStyle            `inline` or `table`.
  * @param {boolean} props.showStock            Whether the stock text shows.
  * @param {boolean} props.showShare            Whether the share area shows.
  * @param {boolean} props.showQuantity         Whether the quantity field shows.
@@ -1012,6 +1021,7 @@ const ProductCard = ( {
 	ratingStyle = 'stars',
 	ratingBesideLabels = false,
 	priceBesideName = false,
+	priceBesideButton = false,
 	showStock = false,
 	showShare = false,
 	showQuantity = false,
@@ -1024,6 +1034,7 @@ const ProductCard = ( {
 	imageOnEveryDevice = true,
 	shareText = '',
 	shareNetworks = [],
+	metaStyle = 'inline',
 	metaShown = {},
 	metaLabels = {},
 	customField = null,
@@ -1126,6 +1137,7 @@ const ProductCard = ( {
 		swapPriceWithRating &&
 		! ratingBesideLabels &&
 		! priceBesideName &&
+		! priceBesideButton &&
 		showRating &&
 		showPrice &&
 		Boolean( product.price_html ) &&
@@ -1195,7 +1207,63 @@ const ProductCard = ( {
 				/>
 			</div>
 		) : null;
+	const actionsElement = ( showButton || quickViewInRow || showShare ) && (
+		<div className="gslider-product-carousel-actions">
+			{ showButton && showVariations && (
+				<VariationChooser product={ product } />
+			) }
+			{ showButton &&
+				showQuantity &&
+				( product.type === 'simple' ||
+					( showVariations && hasVariationChooser( product ) ) ) &&
+				product.is_purchasable &&
+				product.is_in_stock &&
+				! product.sold_individually && (
+					<QuantityField product={ product } name={ name } />
+				) }
+			{ showButton && (
+				<AddToCartButton
+					product={ product }
+					buttonText={ buttonText }
+				/>
+			) }
+			{ showButton &&
+				showBuyNow &&
+				product.type === 'simple' &&
+				product.is_purchasable &&
+				product.is_in_stock && (
+					<a
+						className="button gslider-product-carousel-buy-now"
+						href={ product.permalink || '#' }
+						onClick={ stay }
+					>
+						{ String( buyNowText || '' )
+							.replace( /<[^>]*>/g, '' )
+							.trim() || __( 'Buy now', 'gslider-blocks' ) }
+					</a>
+				) }
+			{ quickViewInRow && (
+				<QuickViewButton
+					text={ quickViewText }
+					name={ name }
+					isIcon={ false }
+					onClick={ stay }
+				/>
+			) }
+			{ showShare && (
+				<ShareArea
+					name={ name }
+					link={ link }
+					text={ shareText }
+					networks={ shareNetworks }
+					onClick={ stay }
+				/>
+			) }
+		</div>
+	);
 	const priceIsBesideName = priceBesideName && nameElement && price;
+	const priceIsBesideButton =
+		priceBesideButton && ! priceIsBesideName && actionsElement && price;
 
 	// The parts of the body, printed in the order the block sets.
 	const parts = {
@@ -1233,13 +1301,14 @@ const ProductCard = ( {
 			/>
 		),
 		rating: ! ratingBesideLabels && rating,
-		price: ! priceIsBesideName && price,
+		price: ! priceIsBesideName && ! priceIsBesideButton && price,
 		meta: (
 			<ProductMeta
 				product={ product }
 				shown={ metaShown }
 				labels={ metaLabels }
 				customField={ customField }
+				isTable={ metaStyle === 'table' }
 			/>
 		),
 		stock: (
@@ -1249,60 +1318,14 @@ const ProductCard = ( {
 				showBar={ showStockBar }
 			/>
 		),
-		button: ( showButton || quickViewInRow || showShare ) && (
-			<div className="gslider-product-carousel-actions">
-				{ showButton && showVariations && (
-					<VariationChooser product={ product } />
-				) }
-				{ showButton &&
-					showQuantity &&
-					( product.type === 'simple' ||
-						( showVariations &&
-							hasVariationChooser( product ) ) ) &&
-					product.is_purchasable &&
-					product.is_in_stock &&
-					! product.sold_individually && (
-						<QuantityField product={ product } name={ name } />
-					) }
-				{ showButton && (
-					<AddToCartButton
-						product={ product }
-						buttonText={ buttonText }
-					/>
-				) }
-				{ showButton &&
-					showBuyNow &&
-					product.type === 'simple' &&
-					product.is_purchasable &&
-					product.is_in_stock && (
-						<a
-							className="button gslider-product-carousel-buy-now"
-							href={ product.permalink || '#' }
-							onClick={ stay }
-						>
-							{ String( buyNowText || '' )
-								.replace( /<[^>]*>/g, '' )
-								.trim() || __( 'Buy now', 'gslider-blocks' ) }
-						</a>
-					) }
-				{ quickViewInRow && (
-					<QuickViewButton
-						text={ quickViewText }
-						name={ name }
-						isIcon={ false }
-						onClick={ stay }
-					/>
-				) }
-				{ showShare && (
-					<ShareArea
-						name={ name }
-						link={ link }
-						text={ shareText }
-						networks={ shareNetworks }
-						onClick={ stay }
-					/>
-				) }
+		// The price beside the buttons shares their line.
+		button: priceIsBesideButton ? (
+			<div className="gslider-product-carousel-buy-line">
+				{ price }
+				{ actionsElement }
 			</div>
+		) : (
+			actionsElement
 		),
 	};
 

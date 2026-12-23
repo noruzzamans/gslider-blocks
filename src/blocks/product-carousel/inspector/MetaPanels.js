@@ -3,8 +3,15 @@ import { __ } from '@wordpress/i18n';
 import { PanelBody } from '@wordpress/components';
 import ColorControl from '@Components/color-control';
 import InputControls from '@Components/input-control';
+import Select2Control from '@Components/select2-control';
 import { META_FIELDS } from '../components/metaFields';
 import ResponsiveTypographyControl from '@Components/responsive-typography-control';
+
+/** How the details are laid out. */
+const META_STYLES = [
+	{ label: __( 'Text Lines', 'gslider-blocks' ), value: 'inline' },
+	{ label: __( 'Table', 'gslider-blocks' ), value: 'table' },
+];
 
 /**
  * General panel for the product details: the label of each line. The lines
@@ -96,6 +103,14 @@ export const MetaStylePanel = ( {
 		opened={ isOpen }
 		onToggle={ onToggle }
 	>
+		<Select2Control
+			label={ __( 'Layout', 'gslider-blocks' ) }
+			options={ META_STYLES }
+			value={ attributes.productMetaStyle || 'inline' }
+			onChange={ ( value ) =>
+				setAttributes( { productMetaStyle: value } )
+			}
+		/>
 		<ResponsiveTypographyControl
 			fontFamily={ attributes.productMetaFontFamily }
 			onChangeFontFamily={ ( value ) =>

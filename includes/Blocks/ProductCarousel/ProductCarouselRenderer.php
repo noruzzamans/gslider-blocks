@@ -521,6 +521,9 @@ if ( ! class_exists( ProductCarouselRenderer::class, false ) ) {
             $context['rating_style']            = isset( $attributes['ratingStyle'] ) && 'compact' === $attributes['ratingStyle'] ? 'compact' : 'stars';
             $context['rating_beside_labels']    = ! empty( $attributes['ratingBesideLabels'] );
             $context['price_beside_name']       = ! empty( $attributes['priceBesideName'] );
+            // Buttons over the image leave the card's flow, so no line can hold them.
+            $context['price_beside_button']     = ! empty( $attributes['priceBesideButton'] ) && ! ( isset( $attributes['actionsOverImage'] ) && is_array( $attributes['actionsOverImage'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['actionsOverImage'] ) );
+            $context['meta_style']              = isset( $attributes['productMetaStyle'] ) && 'table' === $attributes['productMetaStyle'] ? 'table' : 'inline';
             $context['show_stock']              = isset( $attributes['showStockLabel'] ) && is_array( $attributes['showStockLabel'] ) && AttributeSanitizer::is_any_breakpoint_enabled( $attributes['showStockLabel'] );
             $context['badge_content']           = isset( $attributes['saleBadgeContent'] ) && in_array( $attributes['saleBadgeContent'], array( 'text', 'percentage', 'both' ), true ) ? $attributes['saleBadgeContent'] : 'text';
             $context['badge_text']              = isset( $attributes['saleBadgeText'] ) && is_string( $attributes['saleBadgeText'] ) ? $attributes['saleBadgeText'] : '';

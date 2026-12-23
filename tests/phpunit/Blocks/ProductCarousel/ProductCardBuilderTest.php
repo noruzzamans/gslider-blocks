@@ -1070,6 +1070,9 @@ class ProductCardBuilderTest {
 		$html = ProductCardBuilder::render_card( $full, $all );
 		$this->assert_contains( '<dl class="gslider-product-carousel-meta"><div class="gslider-product-carousel-meta-item is-sku"><dt>SKU:</dt> <dd>HD-&lt;01&gt;</dd></div>', $html, 'The SKU prints escaped, with its label, first' );
 		$this->assert_contains( '<dt>Brand:</dt> <dd>Black &amp; White, Aurora</dd>', $html, 'Every brand prints, once encoded' );
+		$table = ProductCardBuilder::render_card( $full, array( 'meta_style' => 'table' ) + $all );
+		$this->assert_contains( '<dl class="gslider-product-carousel-meta is-table">', $table, 'The details can be a table' );
+		$this->assert_contains( '<dt>Brand</dt> <dd>Black &amp; White, Aurora</dd>', $table, 'A table label has no colon' );
 		$this->assert_contains( '<dt>Weight:</dt> <dd>0.7 kg</dd>', $html, 'The weight uses the store unit' );
 		$this->assert_contains( "<dt>Dimensions:</dt> <dd>30 \u{00d7} 25 \u{00d7} 3 cm</dd>", $html, 'The dimensions use the store unit, with a real multiplication sign' );
 		$this->assert_true( strpos( $html, 'gslider-product-carousel-price' ) < strpos( $html, 'gslider-product-carousel-meta' ), 'The details sit under the price' );
@@ -1583,6 +1586,16 @@ class ProductCardBuilderTest {
 		$this->assert_true( false === strpos( $html, 'is-hidden-on-hover' ), 'The rating does not take its place there' );
 		$html = ProductCardBuilder::render_card( $rated, array( 'price_beside_name' => true, 'show_name' => false ) );
 		$this->assert_true( false === strpos( $html, 'name-line' ) && 1 === substr_count( $html, 'class="gslider-product-carousel-price' ), 'Without a name the price keeps its own place' );
+
+		$line = array( 'price_beside_button' => true, 'swap_price_rating' => true, 'element_order' => array( 'button', 'price', 'name' ) );
+		$html = ProductCardBuilder::render_card( $rated, $line );
+		$this->assert_true( 1 === preg_match( '#<div class="gslider-product-carousel-buy-line"><div class="gslider-product-carousel-price"><span class="price">.*</span></div><div class="gslider-product-carousel-actions">.*</div></div>#', $html ), 'The price stands before the buttons, on their line' );
+		$this->assert_same( 1, substr_count( $html, 'class="gslider-product-carousel-price' ), 'The price prints once beside the button' );
+		$this->assert_true( strpos( $html, 'buy-line' ) < strpos( $html, 'gslider-product-carousel-name' ), 'The line has the place of the buttons' );
+		$html = ProductCardBuilder::render_card( $rated, array( 'show_button' => false ) + $line );
+		$this->assert_true( false === strpos( $html, 'buy-line' ) && 1 === substr_count( $html, 'class="gslider-product-carousel-price' ), 'Without buttons the price keeps its own place' );
+		$html = ProductCardBuilder::render_card( $rated, array( 'price_beside_name' => true ) + $line );
+		$this->assert_true( false === strpos( $html, 'buy-line' ) && 1 === substr_count( $html, 'class="gslider-product-carousel-price' ), 'Beside the name comes first' );
 	}
 
 	/**

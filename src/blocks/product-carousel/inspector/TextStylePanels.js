@@ -251,6 +251,20 @@ export const PriceStylePanel = ( {
 				setAttributes( { priceBesideName: value } )
 			}
 		/>
+		{ ! attributes.priceBesideName && (
+			<ToggleControl
+				__nextHasNoMarginBottom
+				label={ __( 'Show Beside the Button', 'gslider-blocks' ) }
+				help={ __(
+					'Needs the buttons below the image, not over it.',
+					'gslider-blocks'
+				) }
+				checked={ !! attributes.priceBesideButton }
+				onChange={ ( value ) =>
+					setAttributes( { priceBesideButton: value } )
+				}
+			/>
+		) }
 		<ColorControl
 			label={ __( 'Regular Price Color (On Sale)', 'gslider-blocks' ) }
 			color={ attributes.productRegularPriceColor }

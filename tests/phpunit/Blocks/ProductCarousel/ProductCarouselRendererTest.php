@@ -662,6 +662,8 @@ class ProductCarouselRendererTest {
 				'rating_style'            => 'stars',
 				'rating_beside_labels'    => false,
 				'price_beside_name'       => false,
+				'price_beside_button'     => false,
+				'meta_style'              => 'inline',
 				'show_stock'              => false,
 				'badge_content'           => 'text',
 				'badge_text'              => '',

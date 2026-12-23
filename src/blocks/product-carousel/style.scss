@@ -1057,6 +1057,48 @@ $pagination: ".swiper-pagination-product-carousel";
 		display: block;
 	}
 
+	/* As a table: a line under each row, the value at its end. */
+	.gslider-product-carousel-meta:where(.is-table) {
+
+		/* Never larger than the name in a theme with large body text. */
+		font-size: min(0.875em, 0.875rem);
+	}
+
+	.gslider-product-carousel-meta.is-table {
+		border-top: 1px solid color-mix(in srgb, currentcolor 14%, transparent);
+
+		.gslider-product-carousel-meta-item {
+			border-bottom: 1px solid color-mix(in srgb, currentcolor 14%, transparent);
+
+			/* The show and hide settings make the row a block, so its value floats. */
+			&::after {
+				content: "";
+				display: block;
+				clear: both;
+			}
+		}
+
+		dt,
+		dd {
+			display: inline-block;
+			box-sizing: border-box;
+			padding-block: 6px;
+			vertical-align: top;
+		}
+
+		dt {
+			max-width: 50%;
+			font-weight: 400;
+		}
+
+		dd {
+			float: inline-end;
+			max-width: 65%;
+			font-weight: 500;
+			text-align: end;
+		}
+	}
+
 	/* Category and tag labels above the name. */
 	.gslider-product-carousel-terms {
 		display: flex;
@@ -1131,6 +1173,44 @@ $pagination: ".swiper-pagination-product-carousel";
 			flex: 0 1 auto;
 			margin: 0;
 			text-align: end;
+		}
+	}
+
+	/*
+	 * The price and the buttons on one line at the bottom of the card. A price
+	 * range wraps in its own column, so every button keeps its place.
+	 */
+	.gslider-product-carousel-buy-line {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0 12px;
+		margin-top: auto;
+		padding-top: 12px;
+
+		> .gslider-product-carousel-price {
+			flex: 1 1 0;
+			min-width: 30%;
+			margin: 0;
+		}
+
+		> .gslider-product-carousel-actions {
+			display: flex;
+			flex: 0 1 auto;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: flex-end;
+			gap: 6px 8px;
+			margin: 0;
+			padding: 0;
+
+			> * {
+				margin-inline: 0;
+			}
+		}
+
+		&:not(:last-child) {
+			margin-top: 0;
 		}
 	}
 
@@ -1286,7 +1366,8 @@ $pagination: ".swiper-pagination-product-carousel";
  */
 #{$wrapper}.is-preset-studio,
 #{$wrapper}.is-preset-runway,
-#{$wrapper}.is-preset-big-sale {
+#{$wrapper}.is-preset-big-sale,
+#{$wrapper}.is-preset-spec {
 
 	.gslider-product-carousel-name-link,
 	.gslider-product-carousel-terms a {
@@ -1444,6 +1525,56 @@ $pagination: ".swiper-pagination-product-carousel";
 		outline-color: currentcolor;
 		outline-offset: -5px;
 		box-shadow: none;
+	}
+}
+
+/*
+ * Spec preset: the old price stands under the price now, and only what can be
+ * bought is green.
+ */
+#{$wrapper}.is-preset-spec {
+	--gslider-pc-image-inset: 10px;
+
+	/* Two lines of price are no taller than the button beside them. */
+	.gslider-product-carousel-buy-line .gslider-product-carousel-price {
+		line-height: 1.2;
+
+		.price:has(> del) {
+			flex-direction: column;
+			line-height: 1.2;
+		}
+	}
+
+	.gslider-product-carousel-price del {
+		font-size: 0.7em;
+	}
+
+	.gslider-product-carousel-stock .stock.out-of-stock {
+		color: #5a616a;
+	}
+
+	/*
+	 * The tables stand at the bottom of the row's cards, so the same detail is
+	 * on the same line whether or not a card has a stock status.
+	 */
+	.gslider-product-carousel-name {
+		margin-bottom: 10px;
+	}
+
+	.gslider-product-carousel-stock {
+		margin-top: -4px;
+
+		.stock {
+			margin-bottom: 10px;
+		}
+	}
+
+	.gslider-product-carousel-meta {
+		margin-block: auto 0;
+
+		+ .gslider-product-carousel-buy-line {
+			margin-top: 0;
+		}
 	}
 }
 

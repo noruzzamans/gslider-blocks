@@ -113,6 +113,9 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          *   category and tag labels, default false.
          * - `price_beside_name`: whether the price stands at the end of the name's
          *   line, default false.
+         * - `price_beside_button`: whether the price stands before the buttons, on
+         *   their line, default false.
+         * - `meta_style`: `inline`, or `table` for rows with the value at the end.
          * - `show_quick_view`: the quick view button (`quick_view_text`), default
          *   off; `quick_view_style` `text` (default) or `icon`, a round button in
          *   the top corner of the image. With `image_on_every_device` false
@@ -381,7 +384,7 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             $price  = self::shows( $context, 'show_price' ) ? (string) $product->get_price_html() : '';
             $beside = ! empty( $context['rating_beside_labels'] );
             // The rating takes the price's place on hover only when the product shows both.
-            $swap = ! empty( $context['swap_price_rating'] ) && ! $beside && empty( $context['price_beside_name'] ) && '' !== $rating && '' !== $price;
+            $swap = ! empty( $context['swap_price_rating'] ) && ! $beside && empty( $context['price_beside_name'] ) && empty( $context['price_beside_button'] ) && '' !== $rating && '' !== $price;
             if ( '' !== $rating ) {
                 $rating_class = 'gslider-product-carousel-rating' . ( 'compact' === ( $context['rating_style'] ?? 'stars' ) ? ' is-compact' : '' ) . ( $swap ? ' is-shown-on-hover' : '' );
                 $rating       = '<div class="' . $rating_class . '">' . $rating . '</div>'; // WooCommerce's filtered rating HTML, or the escaped compact rating.
@@ -395,8 +398,18 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             }
             if ( '' !== $price && isset( $parts['name'] ) && ! empty( $context['price_beside_name'] ) ) {
                 $parts['name'] = '            <div class="gslider-product-carousel-name-line">' . trim( $parts['name'] ) . '<div class="gslider-product-carousel-price"><span class="price">' . $price . '</span></div></div>' . "\n"; // The escaped name above and filtered WooCommerce price HTML.
+                $price         = '';
             } elseif ( '' !== $price ) {
                 $parts['price'] = '            <div class="gslider-product-carousel-price' . ( $swap ? ' is-hidden-on-hover' : '' ) . '"><span class="price">' . $price . '</span></div>' . "\n"; // Filtered WooCommerce price HTML.
+            }
+            $button = self::shows( $context, 'show_button' ) ? self::purchase_html( $product, $name, $context, $image_size ) : '';
+            $share  = ! empty( $context['show_share'] ) ? self::render_share( $product, $context, $link, $name ) : '';
+            if ( '' !== $button || '' !== $quick || '' !== $share ) {
+                $parts['button'] = '            <div class="gslider-product-carousel-actions">' . $button . $quick . $share . '</div>' . "\n"; // WooCommerce's filtered loop button, the escaped quick view button and the escaped share area.
+                if ( '' !== $price && ! empty( $context['price_beside_button'] ) ) {
+                    $parts['button'] = '            <div class="gslider-product-carousel-buy-line">' . trim( $parts['price'] ) . trim( $parts['button'] ) . '</div>' . "\n"; // Both built above.
+                    unset( $parts['price'] );
+                }
             }
             $countdown = ! empty( $context['show_countdown'] ) ? self::render_countdown( $product, (string) ( $context['countdown_style'] ?? 'inline' ) ) : '';
             if ( '' !== $countdown ) {
@@ -409,11 +422,6 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
             $stock = self::render_stock( $product, $context );
             if ( '' !== $stock ) {
                 $parts['stock'] = '            <div class="gslider-product-carousel-stock">' . $stock . '</div>' . "\n"; // WooCommerce's filtered stock HTML and an escaped bar.
-            }
-            $button = self::shows( $context, 'show_button' ) ? self::purchase_html( $product, $name, $context, $image_size ) : '';
-            $share  = ! empty( $context['show_share'] ) ? self::render_share( $product, $context, $link, $name ) : '';
-            if ( '' !== $button || '' !== $quick || '' !== $share ) {
-                $parts['button'] = '            <div class="gslider-product-carousel-actions">' . $button . $quick . $share . '</div>' . "\n"; // WooCommerce's filtered loop button, the escaped quick view button and the escaped share area.
             }
             foreach ( self::element_order( $context['element_order'] ?? null ) as $part ) {
                 $html .= $parts[ $part ] ?? ''; // Built and escaped above.
@@ -904,6 +912,7 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
          */
         private static function render_meta( \WC_Product $product, array $context ): string {
             $items = array();
+            $table = 'table' === ( $context['meta_style'] ?? 'inline' );
             foreach ( array(
                 'sku'        => __( 'SKU:', 'gslider-blocks' ),
                 'brand'      => __( 'Brand:', 'gslider-blocks' ),
@@ -918,7 +927,9 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
                     continue;
                 }
                 $label   = trim( wp_strip_all_tags( (string) ( $context[ $key . '_label' ] ?? '' ) ) );
-                $label   = '' !== $label ? $label : $default_label;
+                // In a table the columns part label and value, not a colon.
+                $default = $table ? (string) preg_replace( '/\s*[:：]\s*$/u', '', $default_label ) : $default_label;
+                $label   = '' !== $label ? $label : $default;
                 $items[] = '<div class="gslider-product-carousel-meta-item is-' . $key . '"><dt>' . esc_html( $label ) . '</dt> <dd>' . esc_html( $value ) . '</dd></div>';
             }
 
@@ -928,7 +939,7 @@ if ( ! class_exists( ProductCardBuilder::class, false ) ) {
                 $label   = trim( wp_strip_all_tags( (string) ( $context['custom_field_label'] ?? '' ) ) );
                 $items[] = '<div class="gslider-product-carousel-meta-item is-custom-field">' . ( '' !== $label ? '<dt>' . esc_html( $label ) . '</dt> ' : '' ) . '<dd>' . esc_html( $field ) . '</dd></div>';
             }
-            return $items ? '<dl class="gslider-product-carousel-meta">' . implode( '', $items ) . '</dl>' : '';
+            return $items ? '<dl class="gslider-product-carousel-meta' . ( $table ? ' is-table' : '' ) . '">' . implode( '', $items ) . '</dl>' : '';
         }
 
         /**

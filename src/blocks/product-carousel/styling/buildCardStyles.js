@@ -56,6 +56,7 @@ const TOGGLED_PARTS = [
 /** Aspect ratios of the image; `original` keeps each photo's own shape. */
 const IMAGE_RATIOS = {
 	'1/1': '1 / 1',
+	'5/4': '5 / 4',
 	'4/5': '4 / 5',
 	'3/4': '3 / 4',
 	'2/3': '2 / 3',

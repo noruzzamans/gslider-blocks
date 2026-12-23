@@ -79,6 +79,9 @@ export const minimalStyles = {
 	showQuickView: allDevices( false ),
 	quickViewStyle: 'text',
 	showCategoryLabel: allDevices( false ),
+	showProductSku: allDevices( false ),
+	showProductBrand: allDevices( false ),
+	showProductWeight: allDevices( false ),
 
 	/* Card: no surface, border, padding or shadow. */
 	equalHeight: true,
@@ -134,6 +137,7 @@ export const minimalStyles = {
 	productSalePriceColor: '',
 	salePriceFirst: false,
 	priceBesideName: false,
+	priceBesideButton: false,
 
 	/* Short description (shown when the shop or a preset turns it on). */
 	productDescriptionFontSize: allDevices( '' ),
@@ -143,6 +147,7 @@ export const minimalStyles = {
 	termLabelColorHover: '',
 	readMoreColor: '',
 	readMoreColorHover: '',
+	productMetaStyle: 'inline',
 	productMetaColor: '',
 	productMetaLabelColor: '',
 

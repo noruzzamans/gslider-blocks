@@ -82,6 +82,9 @@ export const classicCardStyles = {
 	showQuickView: allDevices( false ),
 	quickViewStyle: 'text',
 	showCategoryLabel: allDevices( false ),
+	showProductSku: allDevices( false ),
+	showProductBrand: allDevices( false ),
+	showProductWeight: allDevices( false ),
 
 	/* Card */
 	equalHeight: true,
@@ -137,6 +140,7 @@ export const classicCardStyles = {
 	productSalePriceColor: '',
 	salePriceFirst: false,
 	priceBesideName: false,
+	priceBesideButton: false,
 
 	/* Short description (shown when the shop or a preset turns it on). */
 	productDescriptionFontSize: allDevices( '' ),
@@ -149,6 +153,7 @@ export const classicCardStyles = {
 	termLabelColorHover: '#0a4b78',
 	readMoreColor: '#0a4b78',
 	readMoreColorHover: '#0a4b78',
+	productMetaStyle: 'inline',
 	productMetaColor: '#111c2d',
 	productMetaLabelColor: '#50575e',
 

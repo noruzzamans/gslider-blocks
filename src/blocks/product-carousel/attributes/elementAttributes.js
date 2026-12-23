@@ -514,6 +514,8 @@ const elementAttributes = {
 	/** One public custom field (no key that starts with "_"), with an optional label */
 	customFieldKey: { type: 'string', default: '' },
 	customFieldLabel: { type: 'string', default: '' },
+	/* `inline`: "Label: value"; `table`: rows with the value at the end. */
+	productMetaStyle: { type: 'string', default: 'inline' },
 	productMetaFontFamily: { type: 'string', default: '' },
 	productMetaFontSize: {
 		type: 'object',
@@ -655,6 +657,8 @@ const elementAttributes = {
 	salePriceFirst: { type: 'boolean', default: false },
 	/* The price at the end of the name's line. */
 	priceBesideName: { type: 'boolean', default: false },
+	/* The price before the buttons, on their line. */
+	priceBesideButton: { type: 'boolean', default: false },
 
 	/** Add to cart button: WooCommerce's loop button. An empty text keeps WooCommerce's. */
 	addToCartText: { type: 'string', default: '' },

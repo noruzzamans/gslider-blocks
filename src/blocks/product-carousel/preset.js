@@ -1,6 +1,7 @@
 import presetStudio, { studioStyles } from './presets/presetStudio';
 import presetRunway, { runwayStyles } from './presets/presetRunway';
 import presetBigSale, { bigSaleStyles } from './presets/presetBigSale';
+import presetSpec, { specStyles } from './presets/presetSpec';
 import presetClassicCard, {
 	classicCardStyles,
 } from './presets/presetClassicCard';
@@ -39,6 +40,7 @@ export const presetStyles = {
 	studio: studioStyles,
 	runway: runwayStyles,
 	'big-sale': bigSaleStyles,
+	spec: specStyles,
 	'classic-card': classicCardStyles,
 	minimal: minimalStyles,
 	'responsive-grid': responsiveGridStyles,
@@ -59,6 +61,7 @@ export const PRODUCT_CAROUSEL_PRESETS = [
 	presetStudio,
 	presetRunway,
 	presetBigSale,
+	presetSpec,
 	presetClassicCard,
 	presetMinimal,
 	presetResponsiveGrid,

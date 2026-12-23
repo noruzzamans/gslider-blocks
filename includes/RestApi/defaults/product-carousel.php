@@ -1181,6 +1181,7 @@ return [
 	'dimensionsLabel' => '',
 	'customFieldKey' => '',
 	'customFieldLabel' => '',
+	'productMetaStyle' => 'inline',
 	'productMetaFontFamily' => '',
 	'productMetaFontSize' => [
 		'Desktop' => '',
@@ -1332,6 +1333,7 @@ return [
 	'productSalePriceColor' => '',
 	'salePriceFirst' => false,
 	'priceBesideName' => false,
+	'priceBesideButton' => false,
 	'addToCartText' => '',
 	'productButtonFontFamily' => '',
 	'productButtonFontSize' => [
