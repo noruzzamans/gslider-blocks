@@ -555,3 +555,56 @@ for ( const [ storage, method ] of [
 		expect( requests, 'requests for the icon file' ).toBeLessThan( 3 );
 	} );
 }
+
+test( 'a preset of the product carousel changes the cards and the slider at once', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const { createBlock } = window.wp.blocks;
+		const { dispatch } = window.wp.data;
+		dispatch( 'core/block-editor' ).insertBlock(
+			createBlock( 'gslider-blocks/product-carousel' )
+		);
+		dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
+	} );
+	const block = page
+		.frameLocator( 'iframe[name="editor-canvas"]' )
+		.locator( '[data-type="gslider-blocks/product-carousel"]' );
+	const slider = block.locator( '.swiper-initialized' );
+	await expect( slider ).toBeVisible();
+
+	// The preset of the wrapper each time it changes, and whether the slider is still the old one.
+	await block.evaluate( ( wrapper ) => {
+		const preset = () => wrapper.className.match( /is-preset-(\S+)/ )[ 1 ];
+		const old = wrapper.querySelector( '.swiper' );
+		const first = preset();
+		window.top.gsliderPresetChange = new Promise( ( resolve ) => {
+			const look = () => {
+				if ( preset() === first ) {
+					window.top.requestAnimationFrame( look );
+					return;
+				}
+				const now = wrapper.querySelector( '.swiper' );
+				resolve( {
+					preset: preset(),
+					newSlider: now !== old,
+					started: now.classList.contains( 'swiper-initialized' ),
+				} );
+			};
+			look();
+		} );
+	} );
+	const settings = page.locator( '.block-editor-block-inspector' );
+	await settings.getByText( 'Product Hero', { exact: true } ).click();
+	expect( await page.evaluate( () => window.gsliderPresetChange ) ).toEqual( {
+		preset: 'product-hero',
+		newSlider: true,
+		started: true,
+	} );
+
+	// Without an answer from the server the preset still shows.
+	await page.route( /product-carousel-slider/, ( route ) => route.abort() );
+	await settings.getByText( 'Minimal', { exact: true } ).click();
+	await expect( block ).toHaveClass( /is-preset-minimal/ );
+} );

@@ -3,7 +3,12 @@
  * WordPress dependencies
  */
 import apiFetch from '@wordpress/api-fetch';
-import { useEffect, useRef, useState } from '@wordpress/element';
+import {
+	useEffect,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from '@wordpress/element';
 
 /**
  * Internal dependencies
@@ -25,6 +30,9 @@ export const SLIDER_PATH = '/gslider/v1/product-carousel-slider';
 
 /** Wait after the last change before asking for the slider, in ms. */
 const FETCH_DELAY = 300;
+
+/** The same after a preset is chosen: one click, written as two changes. */
+const PRESET_FETCH_DELAY = 30;
 
 /** Breakpoint of the page's Swiper settings for each editor device. */
 const DEVICE_BREAKPOINTS = { Desktop: '1025', Tablet: '768', Mobile: '0' };
@@ -143,29 +151,39 @@ export const useSliderShell = ( attributes, count ) => {
 
 	useEffect( () => {
 		let cancelled = false;
-		// The selectors of the slider name the block ID: wait until the block has one.
-		if ( ! rest.blockId ) {
+		// The selectors of the slider name the block ID: wait until the block
+		// has one. Without cards there is no slider to ask for.
+		if ( ! rest.blockId || ! count ) {
 			return undefined;
 		}
-		const timer = setTimeout( () => {
-			apiFetch( {
-				path: SLIDER_PATH,
-				method: 'POST',
-				data: { attributes: rest, count },
-			} )
-				.then( ( response ) => {
-					if ( ! cancelled ) {
-						// A new version gives the slider a new element (see ProductPreview).
-						setShell( { ...response, version: Date.now() } );
-					}
+		const presetChanged =
+			shell && shell.presetStyle !== attributes.presetStyle;
+		const timer = setTimeout(
+			() => {
+				apiFetch( {
+					path: SLIDER_PATH,
+					method: 'POST',
+					data: { attributes: rest, count },
 				} )
-				.catch( () => {
-					// Without the slider the cards stay in a row, as before.
-					if ( ! cancelled ) {
-						setShell( null );
-					}
-				} );
-		}, FETCH_DELAY );
+					.then( ( response ) => {
+						if ( ! cancelled ) {
+							// A new version gives the slider a new element (see ProductPreview).
+							setShell( {
+								...response,
+								version: Date.now(),
+								presetStyle: attributes.presetStyle,
+							} );
+						}
+					} )
+					.catch( () => {
+						// Without the slider the cards stay in a row, as before.
+						if ( ! cancelled ) {
+							setShell( null );
+						}
+					} );
+			},
+			presetChanged ? PRESET_FETCH_DELAY : FETCH_DELAY
+		);
 		return () => {
 			cancelled = true;
 			clearTimeout( timer );
@@ -173,7 +191,26 @@ export const useSliderShell = ( attributes, count ) => {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [ key ] );
 
-	return shell;
+	return count ? shell : null;
+};
+
+/**
+ * The attributes the canvas shows. A preset changes the cards, their CSS
+ * and the slider together, but the slider comes from the server a moment
+ * later. Until it is there the canvas keeps the look it has, so it changes
+ * once instead of showing the new cards in the old slider first. Without a
+ * slider, before the first one or after a failed request, nothing waits.
+ *
+ * @param {Object}      attributes Block attributes.
+ * @param {Object|null} shell      Slider parts from useSliderShell().
+ * @return {Object} Attributes to show.
+ */
+export const useShownAttributes = ( attributes, shell ) => {
+	const shown = useRef( attributes );
+	if ( ! shell || shell.presetStyle === attributes.presetStyle ) {
+		shown.current = attributes;
+	}
+	return shown.current;
 };
 
 /**
@@ -203,7 +240,8 @@ export const useEditorSwiper = ( {
 		holdWhileEditing( swiperInstance.current, isHeld );
 	}, [ isHeld ] );
 
-	useEffect( () => {
+	// Before the browser paints, so the cards never show without their slider.
+	useLayoutEffect( () => {
 		const element = swiperRef.current;
 		const wrapper = element?.parentElement;
 		const view = element?.ownerDocument?.defaultView;

@@ -21,6 +21,11 @@ import Inspector from './inspector';
 import generateProductCarouselStyle from './styling';
 import Icon from './icon';
 import ProductPreview from './components/ProductPreview';
+import {
+	showsEditorDesktopGrid,
+	useShownAttributes,
+	useSliderShell,
+} from './components/useEditorSlider';
 import { hiddenNote } from './components/deviceVisibility';
 
 /**
@@ -147,7 +152,7 @@ export default function Edit( {
 	isSelected,
 	context,
 } ) {
-	const { blockId, globalID, globalClass, presetStyle } = attributes;
+	const { blockId, presetStyle } = attributes;
 
 	useBlockIdGenerator( {
 		clientId,
@@ -204,8 +209,19 @@ export default function Edit( {
 	}, [ attributes, blockId, setDerivedAttributes ] );
 
 	const status = getWooCommerceStatus();
-	// Classes the page's slider puts on the wrapper (mode, arrows, pagination), from the preview.
-	const [ sliderClasses, setSliderClasses ] = useState( '' );
+	const [ cardCount, setCardCount ] = useState( 0 );
+	const shell = useSliderShell( attributes, cardCount );
+	const shown = useShownAttributes( attributes, shell );
+	// Classes the page's slider puts on the wrapper (mode, arrows, pagination).
+	const sliderClasses =
+		status.supported && shell
+			? [
+					...( shell.classes || [] ),
+					showsEditorDesktopGrid( shown, deviceType )
+						? 'editor-device-desktop'
+						: '',
+			  ]
+			: [];
 
 	const blockProps = useBlockProps( {
 		className: [
@@ -213,20 +229,20 @@ export default function Edit( {
 			blockId,
 			// As on the front end: WooCommerce styles stars, badges and prices inside `.woocommerce`.
 			status.supported ? 'woocommerce' : '',
-			`is-preset-${ presetStyle || DEFAULT_PRESET }`,
-			status.supported && attributes.equalHeight !== false
+			`is-preset-${ shown.presetStyle || DEFAULT_PRESET }`,
+			status.supported && shown.equalHeight !== false
 				? 'has-equal-height'
 				: '',
-			attributes.wholeCardLink ? 'has-card-link' : '',
-			...badgeClasses( attributes ),
-			...imageClasses( attributes ),
-			( globalClass || '' ).trim(),
-			...( status.supported ? sliderClasses.split( ' ' ) : [] ),
+			shown.wholeCardLink ? 'has-card-link' : '',
+			...badgeClasses( shown ),
+			...imageClasses( shown ),
+			( shown.globalClass || '' ).trim(),
+			...sliderClasses,
 		]
 			.filter( Boolean )
 			.filter( ( name, index, all ) => all.indexOf( name ) === index )
 			.join( ' ' ),
-		...( globalID ? { id: globalID } : {} ),
+		...( shown.globalID ? { id: shown.globalID } : {} ),
 	} );
 
 	return (
@@ -237,16 +253,16 @@ export default function Edit( {
 					setAttributes={ setAttributes }
 				/>
 			) }
-			<style>{ attributes.blockStyle }</style>
+			<style>{ shown.blockStyle }</style>
 			<div { ...blockProps }>
-				{ hiddenNote( attributes, deviceType ) && (
+				{ hiddenNote( shown, deviceType ) && (
 					<p className="gslider-product-carousel-preview-note is-hidden-note">
-						{ hiddenNote( attributes, deviceType ) }
+						{ hiddenNote( shown, deviceType ) }
 					</p>
 				) }
 				{ status.supported ? (
 					<ProductPreview
-						attributes={ attributes }
+						attributes={ shown }
 						setAttributes={ setAttributes }
 						currentProductId={
 							context?.postType === 'product'
@@ -255,7 +271,8 @@ export default function Edit( {
 						}
 						isSelected={ isSelected }
 						deviceType={ deviceType }
-						onSliderClasses={ setSliderClasses }
+						shell={ shell }
+						onCount={ setCardCount }
 					/>
 				) : (
 					<Placeholder

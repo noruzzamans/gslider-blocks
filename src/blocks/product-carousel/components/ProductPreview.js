@@ -20,11 +20,7 @@ import {
 } from '@Utils/getProductQueryArgs';
 import { toAllDevices } from '@Carousel/inspector/deviceIndependent';
 import ProductCard from './ProductCard';
-import {
-	useSliderShell,
-	useEditorSwiper,
-	showsEditorDesktopGrid,
-} from './useEditorSlider';
+import { useEditorSwiper, showsEditorDesktopGrid } from './useEditorSlider';
 import { useVariationCards } from './useVariationCards';
 import { useCustomField } from './useCustomField';
 import { parseVideo } from '@Carousel/embedVideo';
@@ -289,7 +285,8 @@ export const cardParts = ( attributes ) => ( {
  * @param {number}   props.currentProductId ID of the product being edited, 0 when it is not a product.
  * @param {boolean}  props.isSelected       Whether the block is selected; its autoplay holds.
  * @param {string}   props.deviceType       Device the editor previews.
- * @param {Function} props.onSliderClasses  Receives the wrapper classes of the page's slider.
+ * @param {Object}   props.shell            The page's slider around the cards, or null until it loads.
+ * @param {Function} props.onCount          Receives the number of cards shown.
  * @return {Element} Preview.
  */
 const ProductPreview = ( {
@@ -298,7 +295,8 @@ const ProductPreview = ( {
 	currentProductId,
 	isSelected = false,
 	deviceType = 'Desktop',
-	onSliderClasses,
+	shell,
+	onCount,
 } ) => {
 	const productTaxonomies = useProductTaxonomies();
 	// Brands and another taxonomy count once the store's taxonomies are known.
@@ -333,7 +331,10 @@ const ProductPreview = ( {
 	);
 	// The page's slider around the cards: settings, arrows and pagination.
 	const hasCards = ! isLoading && ! error && products.length > 0;
-	const shell = useSliderShell( attributes, hasCards ? products.length : 0 );
+	const cardCount = hasCards ? products.length : 0;
+	useEffect( () => {
+		onCount?.( cardCount );
+	}, [ cardCount, onCount ] );
 	const sliderShell = hasCards ? shell : null;
 	const swiperRef = useRef( null );
 	const rebuildKey = products.map( ( product ) => product.id ).join( ',' );
@@ -346,15 +347,6 @@ const ProductPreview = ( {
 		isHeld: isSelected,
 		rebuildKey,
 	} );
-	const sliderClasses = sliderShell
-		? [
-				...( sliderShell.classes || [] ),
-				...( desktopGrid ? [ 'editor-device-desktop' ] : [] ),
-		  ].join( ' ' )
-		: '';
-	useEffect( () => {
-		onSliderClasses?.( sliderClasses );
-	}, [ sliderClasses, onSliderClasses ] );
 
 	let content;
 	let announcement;
