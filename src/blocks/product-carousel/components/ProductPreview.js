@@ -18,6 +18,7 @@ import {
 	MAX_PRODUCTS,
 	keepWithImage,
 } from '@Utils/getProductQueryArgs';
+import { MIN_CARD_WIDTH } from '@Carousel/fitColumns';
 import { toAllDevices } from '@Carousel/inspector/deviceIndependent';
 import ProductCard from './ProductCard';
 import { useEditorSwiper, showsEditorDesktopGrid } from './useEditorSlider';
@@ -146,16 +147,24 @@ const emptyMessage = ( source, nothingChosen ) => {
 
 /**
  * Placeholder cards while the products and their slider load: one row with
- * the columns of the slider, so little moves when it takes their place.
+ * the columns of the slider, so little moves when it takes their place. As
+ * many cards show as fit at their narrowest; the others wrap out of sight.
  *
- * @param {Object} props       Component props.
- * @param {number} props.count Number of cards.
+ * @param {Object} props          Component props.
+ * @param {number} props.count    Number of cards.
+ * @param {number} props.gap      Space between the cards in pixels.
+ * @param {number} props.minWidth Narrowest card in pixels, 0 to show them all.
  * @return {Element} Placeholder cards.
  */
-const LoadingCards = ( { count } ) => (
+const LoadingCards = ( { count, gap, minWidth } ) => (
 	<div
 		className="gslider-product-carousel-preview is-loading"
-		style={ { gridTemplateColumns: `repeat(${ count }, minmax(0, 1fr))` } }
+		style={ {
+			columnGap: gap,
+			gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, max(${ minWidth }px, (100% - ${
+				( count - 1 ) * gap
+			}px) / ${ count })), 1fr))`,
+		} }
 		aria-busy="true"
 	>
 		{ Array.from( { length: count } ).map( ( _, index ) => (
@@ -366,6 +375,17 @@ const ProductPreview = ( {
 					MAX_PLACEHOLDERS
 				)
 			) }
+			gap={
+				Number(
+					desktopGrid
+						? attributes.desktopGridGap
+						: attributes.carouselPerColumnGap?.[ deviceType ]
+				) || 0
+			}
+			// The slider fits its columns the same way, except on phones.
+			minWidth={
+				desktopGrid || deviceType === 'Mobile' ? 0 : MIN_CARD_WIDTH
+			}
 		/>
 	);
 
@@ -450,6 +470,7 @@ const ProductPreview = ( {
 				key={ product.id }
 				product={ product }
 				{ ...cardParts( attributes ) }
+				lazyLoad={ ! isSliderAwaited }
 				badges={ badgesFor( product, badgeSettings, badgeData ) }
 				video={ editorVideo( videoValues[ product.id ] ) }
 				customField={

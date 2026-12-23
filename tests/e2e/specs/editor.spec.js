@@ -629,8 +629,14 @@ test( 'a new product carousel goes from loading straight to its slider', async (
 			while ( Date.now() < end && ! looks.includes( 'slider' ) ) {
 				await new Promise( window.requestAnimationFrame );
 				let look = '';
-				if ( canvas.querySelector( '.swiper-initialized' ) ) {
-					look = 'slider';
+				const image = canvas.querySelector(
+					'.swiper-initialized .swiper-slide img'
+				);
+				if ( image ) {
+					look =
+						image.offsetHeight > 50
+							? 'slider'
+							: 'slider without images';
 				} else if (
 					canvas.querySelector(
 						'.gslider-product-carousel-placeholder'

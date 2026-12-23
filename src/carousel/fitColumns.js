@@ -8,7 +8,7 @@
  */
 
 /** Narrowest a card may get before a column is dropped, in pixels. */
-const MIN_CARD_WIDTH = 200;
+export const MIN_CARD_WIDTH = 200;
 
 /** The Horizontal layout puts the image beside the text and needs more. */
 const MIN_HORIZONTAL_CARD_WIDTH = 380;

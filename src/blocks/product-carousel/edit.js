@@ -221,7 +221,14 @@ export default function Edit( {
 						? 'editor-device-desktop'
 						: '',
 			  ]
-			: [];
+			: // The loading cards leave the same room for arrows outside.
+			  [
+					status.supported &&
+					isWaiting &&
+					shown.navigationArrowPositionType === 'outside'
+						? 'outside'
+						: '',
+			  ];
 
 	const blockProps = useBlockProps( {
 		className: [

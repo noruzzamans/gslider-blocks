@@ -21,6 +21,13 @@
 	}
 }
 
+.gslider-product-carousel-preview.is-loading {
+	grid-template-rows: auto;
+	grid-auto-rows: 0;
+	row-gap: 0;
+	overflow: hidden;
+}
+
 /* The cards while their slider loads: not shown, but their images load. */
 .gslider-product-carousel-preload {
 	position: absolute;
