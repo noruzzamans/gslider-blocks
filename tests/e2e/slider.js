@@ -13,7 +13,16 @@ const { expect } = base;
 const test = base.test.extend( {
 	page: async ( { page, baseURL }, use ) => {
 		const errors = [];
-		page.on( 'pageerror', ( error ) => errors.push( String( error ) ) );
+		page.on( 'pageerror', ( error ) => {
+			// WebKit's words for a request to the site itself that was cut off
+			// when the page was left.
+			if (
+				! /due to access control checks/.test( error.message ) ||
+				! error.message.includes( new URL( baseURL ).host )
+			) {
+				errors.push( String( error ) );
+			}
+		} );
 		page.on( 'response', ( response ) => {
 			if (
 				response.status() >= 400 &&
@@ -88,6 +97,13 @@ class Slider {
 				still = now === last ? still + 1 : 0;
 				last = now;
 				await new Promise( ( done ) => setTimeout( done, 50 ) );
+				// Styles change once per frame, and a slow computer needs longer
+				// for one than the pause above.
+				await new Promise( ( done ) =>
+					window.requestAnimationFrame( () =>
+						window.requestAnimationFrame( done )
+					)
+				);
 			}
 		} );
 	}
