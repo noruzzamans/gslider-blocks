@@ -30,9 +30,12 @@ const COLOR =
 const GRADIENT =
 	/^(?:repeating-)?(?:linear|radial|conic)-gradient\([\w\s.,%#/()+*-]*\)$/i;
 
-/** Elements no text field needs, each able to run code or restyle the page. */
+/**
+ * Elements no text field needs, each able to run code or restyle the page. The
+ * SVG animations are here because they can rewrite the link they sit in.
+ */
 const UNSAFE_ELEMENTS =
-	'script, style, iframe, object, embed, link, meta, base, form';
+	'script, style, iframe, object, embed, link, meta, base, form, animate, set';
 
 /**
  * Returns whether a value has the declared attribute type.
@@ -161,22 +164,35 @@ function deviceFaults(
 ): string[] {
 	const type = typeof fallback.Desktop;
 	const faults: string[] = [];
+	// Range controls store a quantity as a number or as its text, whichever of
+	// the two the default uses
+	const isQuantity = ( entry: unknown ) =>
+		typeof entry === 'number' ||
+		( typeof entry === 'string' && Number.isFinite( Number( entry ) ) );
 	for ( const [ device, entry ] of Object.entries( value ) ) {
 		const name = `Attribute "${ key }.${ device }"`;
 		if ( ! DEVICES.includes( device ) ) {
 			faults.push( `${ name } is not one of ${ DEVICES.join( ', ' ) }.` );
 			continue;
 		}
-		// Range controls store a quantity as a number or as its text, whichever
-		// of the two the default uses
-		const isQuantity =
-			( type === 'number' || type === 'string' ) &&
-			( typeof entry === 'number' ||
-				( typeof entry === 'string' &&
-					Number.isFinite( Number( entry ) ) ) );
-		if ( ! typeMatches( type, entry ) && ! isQuantity ) {
+		const fits =
+			typeMatches( type, entry ) ||
+			( type !== 'boolean' && type !== 'object' && isQuantity( entry ) );
+		if ( ! fits ) {
 			faults.push( `${ name } must be a ${ type }.` );
 			continue;
+		}
+		if ( type === 'object' ) {
+			// A focal point: each part goes into the CSS as a percentage
+			for ( const part of Object.keys(
+				fallback.Desktop as Attributes
+			) ) {
+				if ( ! isQuantity( ( entry as Attributes )[ part ] ) ) {
+					faults.push(
+						`Attribute "${ key }.${ device }.${ part }" must be a number.`
+					);
+				}
+			}
 		}
 		if (
 			allowed &&
@@ -234,22 +250,52 @@ export function attributeValueFaults(
 ): string[] {
 	const faults: string[] = [];
 
-	for ( const [ key, value ] of Object.entries( attributes ) ) {
-		const fallback = schema.attributes[ key ]?.default;
-		if (
-			typeMatches( 'object', value ) &&
-			typeMatches( 'object', fallback ) &&
-			DEVICES.every( ( device ) => device in ( fallback as Attributes ) )
-		) {
-			faults.push(
-				...deviceFaults(
-					key,
-					value as Attributes,
-					fallback as Attributes,
-					schema.allowedValues?.[ key ]
-				)
-			);
+	const checkDevices = (
+		values: Attributes,
+		defaults: Attributes,
+		prefix = ''
+	) => {
+		for ( const [ key, value ] of Object.entries( values ) ) {
+			const fallback = defaults[ key ];
+			if (
+				typeMatches( 'object', fallback ) &&
+				DEVICES.every( ( device ) => device in ( fallback as object ) )
+			) {
+				faults.push(
+					...( typeMatches( 'object', value )
+						? deviceFaults(
+								prefix + key,
+								value as Attributes,
+								fallback as Attributes,
+								schema.allowedValues?.[ key ]
+						  )
+						: [
+								`Attribute "${ prefix }${ key }" must be an object.`,
+						  ] )
+				);
+			}
 		}
+	};
+	checkDevices(
+		attributes,
+		Object.fromEntries(
+			Object.entries( schema.attributes ).map(
+				( [ key, { default: fallback } ] ) => [ key, fallback ]
+			)
+		)
+	);
+	const slides = attributes[ schema.slideField ];
+	const slideDefaults = schema.attributes[ schema.slideField ]?.default;
+	if ( Array.isArray( slides ) && Array.isArray( slideDefaults ) ) {
+		slides.forEach( ( slide, index ) => {
+			if ( typeMatches( 'object', slide ) ) {
+				checkDevices(
+					slide,
+					slideDefaults[ 0 ] ?? {},
+					`${ schema.slideField }[${ index }].`
+				);
+			}
+		} );
 	}
 
 	const suspects: { name: string; path: string[] }[] = [];
@@ -308,6 +354,14 @@ export function attributeValueFaults(
 }
 
 /**
+ * What a brace, a quote or a comment sign has no meaning in: a comment, a
+ * string or an unquoted `url(…)`. One left open runs on to where a browser ends
+ * it, so each character is read once.
+ */
+const CSS_TOKEN =
+	/\/\*[\s\S]*?(?:\*\/|$)|"(?:\\[\s\S]|[^"\\\n\r\f])*"?|'(?:\\[\s\S]|[^'\\\n\r\f])*'?|(?<![\w\u0080-\uffff-])url\(\s*(?!["'\s])(?:\\[\s\S]|[^)\\])*\)?/gi;
+
+/**
  * Whether a selector starts at the block and cannot reach out of it. The same
  * rule as `StyleGenerator::is_scoped_selector()`, which drops the others when
  * the page is rendered.
@@ -341,11 +395,22 @@ export function styleScopeFaults(
 				.replace( /\s+/g, ' ' )
 				.slice( 0, 60 ) }`
 		);
-	const css = blockStyle
-		.replace( /\/\*[\s\S]*?\*\//g, '' )
-		.replace( /"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g, '_' );
-	if ( /\/\*|['"]/.test( css ) ) {
-		report( 'an unclosed comment or string' );
+	if ( blockStyle.includes( '<' ) ) {
+		report( 'HTML' );
+	}
+	const css = blockStyle.replace( CSS_TOKEN, ( token ) => {
+		const isComment = token.startsWith( '/*' );
+		const isClosed = isComment
+			? /^\/\*[\s\S]*\*\/$/.test( token )
+			: token.length > 1 &&
+			  token.endsWith( /^["']/.test( token ) ? token[ 0 ] : ')' );
+		if ( ! isClosed ) {
+			report( 'an unclosed comment, string or url()' );
+		}
+		return isComment ? '' : '_';
+	} );
+	if ( css.includes( '\\' ) ) {
+		report( 'an escape outside a string' );
 	}
 
 	let inMedia = false;
@@ -381,6 +446,9 @@ export function styleScopeFaults(
 				)
 				.forEach( report );
 		}
+	}
+	if ( inRule || inMedia ) {
+		report( 'an unclosed rule or @media block' );
 	}
 	return faults;
 }

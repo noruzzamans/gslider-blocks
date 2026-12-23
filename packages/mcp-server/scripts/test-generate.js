@@ -1283,6 +1283,10 @@ for ( const [ html, expected ] of [
 	[ '<a href="javascript:alert(1)">x</a>', 'href of <a>' ],
 	[ '<img src="x" onerror="alert(1)">', 'onerror' ],
 	[ '<style>body{display:none}</style>', '<style>' ],
+	[
+		'<svg><a><set attributeName="href" to="javascript:alert(1)"></set></a></svg>',
+		'<set>',
+	],
 ] ) {
 	await rejects(
 		{ blockSlug: 'base', slides: [ { title: html } ] },
@@ -1337,6 +1341,12 @@ for ( const blockStyle of [
 	`@media screen{${ scope }{color:red}} body{display:none}`,
 	'@import url(https://example.com/a.css);',
 	'@supports (color:red){body{display:none}}',
+	`${ scope }{color:red`,
+	`@media screen{${ scope }{color:red}`,
+	`${ scope }{content:"/*"} body{display:none} ${ scope }{content:"*/"}`,
+	`${ scope }{color:\\"} body{display:none} ${ scope }{color:\\"}`,
+	`${ scope }{src:url(a')} body{display:none} ${ scope }{src:url('b)}`,
+	`${ scope }{content:"</style><script>alert(1)</script>"}`,
 ] ) {
 	const report = await reportOf( {
 		blockSlug: 'base',
@@ -1347,6 +1357,54 @@ for ( const blockStyle of [
 	}
 }
 console.log( 'ok a selector that only mentions the block is out of scope' );
+
+// CSS that never closes what it opens is read once, not once per opener
+const started = performance.now();
+for ( const opener of [ '/*a', '"a\\', 'url(a' ] ) {
+	await reportOf( {
+		blockSlug: 'base',
+		attributes: {
+			blockId: 'gslider-abcd1234',
+			blockStyle: opener.repeat( 100000 ),
+		},
+	} );
+}
+if ( performance.now() - started > 5000 ) {
+	fail( 'unclosed CSS takes too long to check' );
+}
+console.log( 'ok unclosed CSS is checked in linear time' );
+
+const slideAttributes = (
+	await generate( {
+		blockSlug: 'base',
+		slides: [ { title: 'A' } ],
+	} )
+).attributes;
+for ( const [ field, expected ] of [
+	[ { normalBackgroundImageSize: { Watch: 'cover' } }, 'Watch' ],
+	[ { normalBackgroundImagePosition: { Desktop: 'x' } }, 'be a object' ],
+	[ { normalBackgroundImagePosition: { Desktop: { x: 1 } } }, 'Desktop.y' ],
+	[ { normalBackgroundImagePosition: { Desktop: { x: 0, y: 1 } } }, '' ],
+] ) {
+	const [ slide ] = slideAttributes.sliderItems;
+	const report = await reportOf( {
+		blockSlug: 'base',
+		attributes: {
+			...slideAttributes,
+			sliderItems: [ { ...slide, ...field } ],
+		},
+	} );
+	if (
+		expected
+			? ! report.includes( expected )
+			: ! JSON.parse( report ).isValid
+	) {
+		fail(
+			`per-device slide value ${ JSON.stringify( field ) }: ${ report }`
+		);
+	}
+}
+console.log( 'ok per-device values inside a slide are checked' );
 
 for ( const [ attributes, expected ] of [
 	[ { contentAlignment: { Desktop: 'left', Watch: 'left' } }, 'Watch' ],

@@ -20,8 +20,11 @@ const CSS_URL_KEY = /BackgroundImageUrl$/;
 const CSS_BREAKOUT = /[;{}<>`\\]|\/\*/;
 const COLOR = /^(?:#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})|[a-z]+|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix|light-dark|var)\([\w\s.,%#/()+*-]*\))$/i;
 const GRADIENT = /^(?:repeating-)?(?:linear|radial|conic)-gradient\([\w\s.,%#/()+*-]*\)$/i;
-/** Elements no text field needs, each able to run code or restyle the page. */
-const UNSAFE_ELEMENTS = 'script, style, iframe, object, embed, link, meta, base, form';
+/**
+ * Elements no text field needs, each able to run code or restyle the page. The
+ * SVG animations are here because they can rewrite the link they sit in.
+ */
+const UNSAFE_ELEMENTS = 'script, style, iframe, object, embed, link, meta, base, form, animate, set';
 /**
  * Returns whether a value has the declared attribute type.
  * @param type
@@ -136,21 +139,29 @@ export function htmlFaults(html) {
 function deviceFaults(key, value, fallback, allowed) {
     const type = typeof fallback.Desktop;
     const faults = [];
+    // Range controls store a quantity as a number or as its text, whichever of
+    // the two the default uses
+    const isQuantity = (entry) => typeof entry === 'number' ||
+        (typeof entry === 'string' && Number.isFinite(Number(entry)));
     for (const [device, entry] of Object.entries(value)) {
         const name = `Attribute "${key}.${device}"`;
         if (!DEVICES.includes(device)) {
             faults.push(`${name} is not one of ${DEVICES.join(', ')}.`);
             continue;
         }
-        // Range controls store a quantity as a number or as its text, whichever
-        // of the two the default uses
-        const isQuantity = (type === 'number' || type === 'string') &&
-            (typeof entry === 'number' ||
-                (typeof entry === 'string' &&
-                    Number.isFinite(Number(entry))));
-        if (!typeMatches(type, entry) && !isQuantity) {
+        const fits = typeMatches(type, entry) ||
+            (type !== 'boolean' && type !== 'object' && isQuantity(entry));
+        if (!fits) {
             faults.push(`${name} must be a ${type}.`);
             continue;
+        }
+        if (type === 'object') {
+            // A focal point: each part goes into the CSS as a percentage
+            for (const part of Object.keys(fallback.Desktop)) {
+                if (!isQuantity(entry[part])) {
+                    faults.push(`Attribute "${key}.${device}.${part}" must be a number.`);
+                }
+            }
         }
         if (allowed &&
             entry !== '' &&
@@ -193,13 +204,28 @@ function eachString(value, visit, key = '', path = []) {
  */
 export function attributeValueFaults(schema, attributes, styling) {
     const faults = [];
-    for (const [key, value] of Object.entries(attributes)) {
-        const fallback = schema.attributes[key]?.default;
-        if (typeMatches('object', value) &&
-            typeMatches('object', fallback) &&
-            DEVICES.every((device) => device in fallback)) {
-            faults.push(...deviceFaults(key, value, fallback, schema.allowedValues?.[key]));
+    const checkDevices = (values, defaults, prefix = '') => {
+        for (const [key, value] of Object.entries(values)) {
+            const fallback = defaults[key];
+            if (typeMatches('object', fallback) &&
+                DEVICES.every((device) => device in fallback)) {
+                faults.push(...(typeMatches('object', value)
+                    ? deviceFaults(prefix + key, value, fallback, schema.allowedValues?.[key])
+                    : [
+                        `Attribute "${prefix}${key}" must be an object.`,
+                    ]));
+            }
         }
+    };
+    checkDevices(attributes, Object.fromEntries(Object.entries(schema.attributes).map(([key, { default: fallback }]) => [key, fallback])));
+    const slides = attributes[schema.slideField];
+    const slideDefaults = schema.attributes[schema.slideField]?.default;
+    if (Array.isArray(slides) && Array.isArray(slideDefaults)) {
+        slides.forEach((slide, index) => {
+            if (typeMatches('object', slide)) {
+                checkDevices(slide, slideDefaults[0] ?? {}, `${schema.slideField}[${index}].`);
+            }
+        });
     }
     const suspects = [];
     eachString(attributes, (key, text, path) => {
@@ -250,6 +276,12 @@ export function attributeValueFaults(schema, attributes, styling) {
     return faults;
 }
 /**
+ * What a brace, a quote or a comment sign has no meaning in: a comment, a
+ * string or an unquoted `url(…)`. One left open runs on to where a browser ends
+ * it, so each character is read once.
+ */
+const CSS_TOKEN = /\/\*[\s\S]*?(?:\*\/|$)|"(?:\\[\s\S]|[^"\\\n\r\f])*"?|'(?:\\[\s\S]|[^'\\\n\r\f])*'?|(?<![\w\u0080-\uffff-])url\(\s*(?!["'\s])(?:\\[\s\S]|[^)\\])*\)?/gi;
+/**
  * Whether a selector starts at the block and cannot reach out of it. The same
  * rule as `StyleGenerator::is_scoped_selector()`, which drops the others when
  * the page is rendered.
@@ -274,11 +306,22 @@ export function styleScopeFaults(blockStyle, blockId) {
         .trim()
         .replace(/\s+/g, ' ')
         .slice(0, 60)}`);
-    const css = blockStyle
-        .replace(/\/\*[\s\S]*?\*\//g, '')
-        .replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g, '_');
-    if (/\/\*|['"]/.test(css)) {
-        report('an unclosed comment or string');
+    if (blockStyle.includes('<')) {
+        report('HTML');
+    }
+    const css = blockStyle.replace(CSS_TOKEN, (token) => {
+        const isComment = token.startsWith('/*');
+        const isClosed = isComment
+            ? /^\/\*[\s\S]*\*\/$/.test(token)
+            : token.length > 1 &&
+                token.endsWith(/^["']/.test(token) ? token[0] : ')');
+        if (!isClosed) {
+            report('an unclosed comment, string or url()');
+        }
+        return isComment ? '' : '_';
+    });
+    if (css.includes('\\')) {
+        report('an escape outside a string');
     }
     let inMedia = false;
     let inRule = false;
@@ -317,6 +360,9 @@ export function styleScopeFaults(blockStyle, blockId) {
                 .filter((selector) => !isScopedSelector(selector, blockId))
                 .forEach(report);
         }
+    }
+    if (inRule || inMedia) {
+        report('an unclosed rule or @media block');
     }
     return faults;
 }
