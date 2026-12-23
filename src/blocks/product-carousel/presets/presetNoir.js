@@ -1,17 +1,12 @@
 import { __ } from '@wordpress/i18n';
-import {
-	classicCardStyles,
-	allDevices,
-	box,
-	emptyBox,
-} from './presetClassicCard';
+import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
 
 /**
  * Noir: for premium shops. The photo is the whole card; the category, a
  * large light name, the price and an outlined button stand on a dark fade at
  * its bottom.
  *
- * It starts from the Classic Card values, so it sets every key of the shared
+ * It starts from the shared base values, so it sets every key of the shared
  * preset key set. The fade is the card colour #0e1b18, 80% opaque where the
  * text starts: over a white photo the cream text #f1ece0 is 7.9:1 there,
  * the gold #d9c9a3 5.7:1 and the crossed-out price #c4beb0 5:1, and all are
@@ -20,7 +15,7 @@ import {
  * background, so it stands on a dark or a light section.
  */
 export const noirStyles = {
-	...classicCardStyles,
+	...baseStyles,
 	presetStyle: 'noir',
 
 	/* Carousel: three large photos, part of the next on small screens. The

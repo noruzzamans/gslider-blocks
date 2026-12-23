@@ -1,10 +1,5 @@
 import { __ } from '@wordpress/i18n';
-import {
-	classicCardStyles,
-	allDevices,
-	box,
-	emptyBox,
-} from './presetClassicCard';
+import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
 
 /**
  * Ticker: one slim line of products that keeps moving, for the top of a shop
@@ -13,13 +8,13 @@ import {
  * as every carousel that moves on its own does (WCAG 2.2.2). With the pointer
  * on it, it stops at the next product.
  *
- * It starts from the Classic Card values, so it sets every key of the shared
+ * It starts from the shared base values, so it sets every key of the shared
  * preset key set. The line has no surface: its text and thin lines take the
  * colour of the section the block is in. The product under the pointer turns
  * to white text on #15171a (17.9:1).
  */
 export const tickerStyles = {
-	...classicCardStyles,
+	...baseStyles,
 	presetStyle: 'ticker',
 
 	/* Carousel: a slow, endless line without gaps. */

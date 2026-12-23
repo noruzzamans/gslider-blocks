@@ -1,24 +1,19 @@
 import { __ } from '@wordpress/i18n';
-import {
-	classicCardStyles,
-	allDevices,
-	box,
-	emptyBox,
-} from './presetClassicCard';
+import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
 
 /**
  * Spec: for electronics, tools and parts, where buyers compare. Each card has
  * the category with the rating, the name, the stock status, a table of the
  * brand, weight and SKU, and the price beside a button that is always there.
  *
- * It starts from the Classic Card values, so it sets every key of the shared
+ * It starts from the shared base values, so it sets every key of the shared
  * preset key set. On the white card #15171a is 18:1, the grey labels #5a616a
  * 6.3:1 and the green #0c6b4a of the stock status and the button 6.5:1. The
  * card brings its own background, so it stands on a section of any colour.
  * A product without a brand, weight or SKU shows no row for it.
  */
 export const specStyles = {
-	...classicCardStyles,
+	...baseStyles,
 	presetStyle: 'spec',
 
 	/* Carousel: four cards to compare, part of the next on small screens. */

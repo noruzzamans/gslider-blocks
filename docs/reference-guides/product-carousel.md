@@ -43,7 +43,7 @@ Every feature is free. They are listed by area.
   - autoplay with a play/pause button and a progress line;
   - entrance and hover animations;
   - hiding the block on chosen devices.
-- **Look:** 16 presets (Studio, the default, Runway, Big Sale, Spec, Noir, Candy, Launch, Stage, Mosaic, Journal, Ticker, Classic Card, Minimal, Deal Countdown, Hover Actions, Cart Bar) and ready-made colour schemes.
+- **Look:** 11 presets (Studio, the default, Runway, Big Sale, Spec, Noir, Candy, Launch, Stage, Mosaic, Journal, Ticker) and ready-made colour schemes.
 - **Store and site:**
   - add to cart through the Store API, safe on cached pages, which refreshes the Mini-Cart and Cart blocks;
   - WooCommerce's product list and product view events;
@@ -112,7 +112,7 @@ The attributes that decide which products show and how the carousel behaves:
 | `relatedProduct`, `relatedFallback` | number, string | `0`, `none` | The product of related, upsells and cross-sells (0 is the page's product), and what shows without one. For recently viewed and in the cart, what shows with no history or an empty cart. |
 | `variationCards` | string | `off` | `variations` or `both`: variable products show one card per variation (category, tag, brand, taxonomy, picked and on-sale sources). |
 | `cardSource` | string | `gslider` | `theme` prints the theme's own shop card (`content-product.php`). |
-| `presetStyle` | string | `studio` | One of sixteen presets: `studio`, `runway`, `big-sale`, `spec`, `noir`, `candy`, `launch`, `stage`, `mosaic`, `journal`, `ticker`, `classic-card`, `minimal`, `deal-countdown`, `hover-actions` or `cart-bar`. |
+| `presetStyle` | string | `studio` | One of eleven presets: `studio`, `runway`, `big-sale`, `spec`, `noir`, `candy`, `launch`, `stage`, `mosaic`, `journal` or `ticker`. |
 | `carouselMode` | string | `carousel` | `carousel`, `marquee`, or `mobile-only` (a grid on desktops). |
 | `carouselLabel` | string | `''` | The region's name for screen readers; empty: named by the source. |
 | `hideOnDevice` | object | all `false` | Hides the whole block on chosen devices with CSS. |
@@ -145,12 +145,12 @@ Six shop sections in the **GSlider Blocks** pattern category. They register only
 
 | Pattern | Source | Preset |
 | --- | --- | --- |
-| New Arrivals | `latest` | Classic Card |
-| On Sale Now | `on_sale` | Deal Countdown: a countdown for sales with an end date |
-| Best Sellers | `best_selling` | Classic Card |
+| New Arrivals | `latest` | Studio |
+| On Sale Now | `on_sale` | Big Sale: a countdown for sales with an end date |
+| Best Sellers | `best_selling` | Studio |
 | Featured Product Hero | `featured` | Launch: one product per slide |
-| Related Products | `related`; with no product, best sellers | Classic Card. Offered for the single product template (`Template Types: single-product`). |
-| Shop by Price | `latest`, at most 25 in the store currency, cheapest first | Classic Card |
+| Related Products | `related`; with no product, best sellers | Studio. Offered for the single product template (`Template Types: single-product`). |
+| Shop by Price | `latest`, at most 25 in the store currency, cheapest first | Studio |
 
 The patterns name their preset (`presetStyle`) and have no `blockId`. On insert, the editor gives the block a new ID and its preset's look, as for a new block. The few attributes the pattern sets are kept.
 
@@ -375,12 +375,12 @@ Measured on the build of 1.2.4. Sizes are minified, then compressed with gzip le
 
 | File | When it loads | Size | gzip |
 | --- | --- | --- | --- |
-| `build/blocks/product-carousel/view.js` | Pages with the block | 35.6 KB | 11.4 KB |
-| `build/blocks/product-carousel/style-index.css` | Pages with the block | 58.1 KB | 7.3 KB |
+| `build/blocks/product-carousel/view.js` | Pages with the block | 37.4 KB | 12.0 KB |
+| `build/blocks/product-carousel/style-index.css` | Pages with the block | 127.3 KB | 12.9 KB |
 | `assets/js/swiper-bundle.min.js`, `assets/css/swiper-bundle.min.css`, `assets/css/swiper-arrows.css` | Pages with any GSlider slider, once per page | 155.5 KB, 14.6 KB, 6.3 KB | 44.9 KB, 3.0 KB, 2.7 KB |
 | `assets/js/fslightbox.min.js` | Only with **Image Lightbox** on | 31.4 KB | 10.0 KB |
 | Inline script that remembers the product | Only on product pages, and only once a Recently viewed block has rendered | about 0.3 KB | — |
-| `build/blocks/product-carousel/index.js` | The block editor only | 597.2 KB | 153.7 KB |
+| `build/blocks/product-carousel/index.js` | The block editor only | 720.6 KB | 172.9 KB |
 
 **Loaded only when used:**
 - the quick view's content comes from `GET gslider/v1/quick-view/<id>` when its button is clicked;
@@ -391,15 +391,15 @@ Nothing is loaded for a feature that is switched off.
 
 ## Audit
 
-The block and its sixteen presets are in the audit tools: `scripts/audit/preview.js --block product-carousel --preset <slug>` builds the previews, and `audit.js` has a `product-carousel` profile. See the `gslider-block-audit` skill.
+The block and its eleven presets are in the audit tools: `scripts/audit/preview.js --block product-carousel --preset <slug>` builds the previews, and `audit.js` has a `product-carousel` profile. See the `gslider-block-audit` skill.
 
-**Last audit:** 2026-12-14, with 12 products, on the test store's block theme, whose content column is 640px wide. In that theme the wide previews render in the content column too.
+**Last audit:** 2026-12-14, with 12 products, on the test store's block theme, before the presets were replaced (#1244), whose content column is 640px wide. In that theme the wide previews render in the content column too.
 
 - **Scan, at 1440, 820 and 390px:** every preset, wide and content column, shows no flag: no page overflow, no overlapping parts, no content outside its card, and no text below 4.5:1 against a flat background. The scan counts columns per carousel row, so for the Responsive Grid preset, which is a grid on desktop, its column number is not meaningful.
 - **By eye:**
   - the long title "Rock & Roll Polo — “Special” Edition bold" fits the Overlay card at 390px (the Overlay preset was removed later, in #1285);
   - the turned side cards of Center Spotlight pass under the arrows, as coverflow does in Post Carousel (the preset was replaced later by Stage).
-- **Keyboard (Classic Card, 1440px):** Tab reaches the links and button of the cards in view, then the arrows and the pagination; cards out of view are skipped. Every control shows a focus ring: links dotted 2px, buttons solid 2px, arrows solid 3px, bullets solid 2px #007cba.
+- **Keyboard (the Classic Card preset, removed later, 1440px):** Tab reaches the links and button of the cards in view, then the arrows and the pagination; cards out of view are skipped. Every control shows a focus ring: links dotted 2px, buttons solid 2px, arrows solid 3px, bullets solid 2px #007cba.
 
 **With other plugins** (2026-12-14, WooCommerce 11.3.2):
 - **A currency switcher** (CURCY – Multi Currency for WooCommerce 2.2.24, USD at a rate of 0.01 beside the store's BDT):

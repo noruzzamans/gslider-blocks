@@ -17,12 +17,7 @@
     "stage",
     "mosaic",
     "journal",
-    "ticker",
-    "classic-card",
-    "minimal",
-    "deal-countdown",
-    "hover-actions",
-    "cart-bar"
+    "ticker"
   ],
   "allowedEffects": {
     "carouselEffect": [

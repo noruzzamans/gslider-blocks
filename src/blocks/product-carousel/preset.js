@@ -9,17 +9,6 @@ import presetStage, { stageStyles } from './presets/presetStage';
 import presetMosaic, { mosaicStyles } from './presets/presetMosaic';
 import presetJournal, { journalStyles } from './presets/presetJournal';
 import presetTicker, { tickerStyles } from './presets/presetTicker';
-import presetClassicCard, {
-	classicCardStyles,
-} from './presets/presetClassicCard';
-import presetMinimal, { minimalStyles } from './presets/presetMinimal';
-import presetDealCountdown, {
-	dealCountdownStyles,
-} from './presets/presetDealCountdown';
-import presetHoverActions, {
-	hoverActionsStyles,
-} from './presets/presetHoverActions';
-import presetCartBar, { cartBarStyles } from './presets/presetCartBar';
 
 /** Preset a new block starts with. */
 export const DEFAULT_PRESET = 'studio';
@@ -42,11 +31,6 @@ export const presetStyles = {
 	mosaic: mosaicStyles,
 	journal: journalStyles,
 	ticker: tickerStyles,
-	'classic-card': classicCardStyles,
-	minimal: minimalStyles,
-	'deal-countdown': dealCountdownStyles,
-	'hover-actions': hoverActionsStyles,
-	'cart-bar': cartBarStyles,
 };
 
 /**
@@ -65,9 +49,4 @@ export const PRODUCT_CAROUSEL_PRESETS = [
 	presetMosaic,
 	presetJournal,
 	presetTicker,
-	presetClassicCard,
-	presetMinimal,
-	presetDealCountdown,
-	presetHoverActions,
-	presetCartBar,
 ];

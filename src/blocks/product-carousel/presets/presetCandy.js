@@ -1,24 +1,19 @@
 import { __ } from '@wordpress/i18n';
-import {
-	classicCardStyles,
-	allDevices,
-	box,
-	emptyBox,
-} from './presetClassicCard';
+import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
 
 /**
  * Candy: for gifts, kids and accessories. Every card has its own soft colour,
  * the product stands straight on it, and a round button at the end of the
  * price adds it to the cart.
  *
- * It starts from the Classic Card values, so it sets every key of the shared
+ * It starts from the shared base values, so it sets every key of the shared
  * preset key set. On the four card colours the text #15171a is at least 13:1
  * and the crossed-out price #4d535b at least 5.8:1. The product image is
  * multiplied with the card (see style.scss), so a white or light backdrop
  * takes the card's colour.
  */
 export const candyStyles = {
-	...classicCardStyles,
+	...baseStyles,
 	presetStyle: 'candy',
 
 	/* Carousel: four cards, part of the next on small screens. */

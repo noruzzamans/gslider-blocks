@@ -6,7 +6,7 @@ import {
 	contentPanelColor,
 	showsPlayPause,
 } from '../styling/buildContentPositionStyles';
-import { presetStyles } from '../preset';
+import { allDevices, baseStyles } from '../presets/baseStyles';
 
 const WRAPPER = '.gslider-test.gslider-product-carousel-wrapper';
 const CARD = `${ WRAPPER } .gslider-product-carousel-card`;
@@ -443,29 +443,37 @@ describe( 'Product Carousel content position', () => {
 		);
 	} );
 
-	it( 'leaves Cart Bar and Hover Actions as they were', () => {
+	it( 'lays out full-width and side-by-side buttons over the image', () => {
 		const ACTIONS = `${ CARD } > .gslider-product-carousel-body > .gslider-product-carousel-actions`;
 		[ 'Desktop', 'Tablet', 'Mobile' ].forEach( ( device ) => {
-			const cartBar = buildContentPositionStyles(
-				presetStyles[ 'cart-bar' ],
+			const fullWidth = buildContentPositionStyles(
+				{
+					...baseStyles,
+					actionsOverImage: allDevices( true ),
+					actionsFullWidth: allDevices( true ),
+				},
 				device,
 				WRAPPER
 			);
-			const hoverActions = buildContentPositionStyles(
-				presetStyles[ 'hover-actions' ],
+			const sideBySide = buildContentPositionStyles(
+				{
+					...baseStyles,
+					actionsOverImage: allDevices( true ),
+					actionsFullWidth: allDevices( false ),
+				},
 				device,
 				WRAPPER
 			);
-			expect( cartBar ).toContain(
+			expect( fullWidth ).toContain(
 				'gap: 0; padding: 0; background: #ffffff;'
 			);
-			expect( cartBar ).toContain(
+			expect( fullWidth ).toContain(
 				`${ ACTIONS } > * { flex: 1 1 100%; text-align: center; }`
 			);
-			expect( hoverActions ).toContain(
+			expect( sideBySide ).toContain(
 				'gap: 8px; padding: 28px 12px 12px;'
 			);
-			[ cartBar, hoverActions ].forEach( ( css ) =>
+			[ fullWidth, sideBySide ].forEach( ( css ) =>
 				expect( css ).not.toContain( 'margin-inline-start' )
 			);
 		} );

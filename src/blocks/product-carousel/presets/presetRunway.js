@@ -1,5 +1,5 @@
 import { __ } from '@wordpress/i18n';
-import { allDevices, emptyBox, box } from './presetClassicCard';
+import { allDevices, emptyBox, box } from './baseStyles';
 import { studioStyles } from './presetStudio';
 
 /**

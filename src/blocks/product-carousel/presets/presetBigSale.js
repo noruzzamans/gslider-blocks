@@ -1,10 +1,5 @@
 import { __ } from '@wordpress/i18n';
-import {
-	classicCardStyles,
-	allDevices,
-	box,
-	emptyBox,
-} from './presetClassicCard';
+import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
 
 /**
  * Big Sale: for campaigns. The discount is the largest thing on the card, in
@@ -13,7 +8,7 @@ import {
  * button that is always there. The shop picks which products show (the "On
  * sale" source suits it); a preset never changes the products.
  *
- * It starts from the Classic Card values, so it sets every key of the shared
+ * It starts from the shared base values, so it sets every key of the shared
  * preset key set. On the white card #15171a is 18:1, the red #d8131b 5.2:1
  * and the crossed-out price #5a5a5a 6.9:1; white on the red is 5.2:1 too. The
  * card brings its own background, so it stands on a section of any colour.
@@ -21,7 +16,7 @@ import {
  * that track their stock.
  */
 export const bigSaleStyles = {
-	...classicCardStyles,
+	...baseStyles,
 	presetStyle: 'big-sale',
 
 	/* Carousel: many deals at once, part of the next one on small screens. */

@@ -84,11 +84,6 @@ describe( 'Product Carousel start layout', () => {
 			mosaic: 1.25,
 			journal: 1.25,
 			ticker: 1,
-			'classic-card': 1.25,
-			minimal: 2,
-			'deal-countdown': 1.25,
-			'hover-actions': 1.25,
-			'cart-bar': 1.25,
 		} );
 	} );
 

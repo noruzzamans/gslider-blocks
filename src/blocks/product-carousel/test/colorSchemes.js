@@ -8,6 +8,7 @@ import {
 	currentColorScheme,
 } from '../presets/colorSchemes';
 import { presetStyles } from '../preset';
+import { baseStyles } from '../presets/baseStyles';
 
 /**
  * WCAG contrast ratio of two hex colours.
@@ -151,9 +152,7 @@ describe( 'Product Carousel colour schemes', () => {
 				productNameColor: '#123456',
 			} )
 		).toBe( '' );
-		expect( currentColorScheme( presetStyles[ 'classic-card' ] ) ).toBe(
-			'light'
-		);
+		expect( currentColorScheme( baseStyles ) ).toBe( 'light' );
 	} );
 
 	it( 'lists the picker schemes with Light first', () => {

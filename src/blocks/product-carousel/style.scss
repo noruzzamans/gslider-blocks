@@ -1495,25 +1495,6 @@ $pagination: ".swiper-pagination-product-carousel";
 }
 
 /*
- * Classic Card preset: the sale badge sits inside the image's top corner
- * (WooCommerce's own rule hangs it half outside the image). Its colours and
- * corner radius come from the block settings.
- */
-#{$wrapper}.is-preset-classic-card .gslider-product-carousel-image .onsale {
-	position: absolute;
-	top: 10px;
-	inset-inline: 10px auto;
-	z-index: 1;
-	margin: 0;
-	min-width: 0;
-	min-height: 0;
-	padding: 4px 10px;
-	font-size: 12px;
-	font-weight: 700;
-	line-height: 1.4;
-}
-
-/*
  * The names and categories are plain text until they are pointed at, whatever
  * the theme does with links.
  */

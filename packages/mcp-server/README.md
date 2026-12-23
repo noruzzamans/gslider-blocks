@@ -235,7 +235,7 @@ Both tools refuse values that could harm the page the block is pasted into: URLs
 The dynamic `post-carousel`, `news-ticker` and `product-carousel` take no slides; they render posts or products from their query attributes. A News Ticker's `layout` takes only `effect`, `speed`, `autoplay`, `autoplayDelay`, `pauseOnHover` and `navigation` (one boolean); other layout fields are rejected.
 
 `product-carousel` also takes:
-- **`preset`:** one of its card presets (`studio`, `runway`, `big-sale`, `spec`, `noir`, `candy`, `launch`, `stage`, `mosaic`, `journal`, `ticker`, `classic-card`, `minimal`, `deal-countdown`, `hover-actions`, `cart-bar`). It is applied as the editor's preset picker applies it, with the preset's spacing written as the `*CssStyle` values the styles read.
+- **`preset`:** one of its card presets (`studio`, `runway`, `big-sale`, `spec`, `noir`, `candy`, `launch`, `stage`, `mosaic`, `journal`, `ticker`). It is applied as the editor's preset picker applies it, with the preset's spacing written as the `*CssStyle` values the styles read.
 - **`source`:** the product source (`latest`, `featured`, `on_sale`, `best_selling`, `top_rated`, `related`, `upsells`, `cross_sells`, `category`, `tag`, `picked`).
 
 Raw `attributes` win over both.

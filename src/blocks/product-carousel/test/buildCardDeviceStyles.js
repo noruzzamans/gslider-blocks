@@ -5,7 +5,7 @@ import {
 	buildCardDeviceStyles,
 	buildCardStyles,
 } from '../styling/buildCardStyles';
-import { presetStyles } from '../preset';
+import { baseStyles } from '../presets/baseStyles';
 import { COLOR_SCHEME_STYLES } from '../presets/colorSchemes';
 
 jest.mock(
@@ -90,7 +90,7 @@ describe( 'Product Carousel per-device card parts', () => {
 		const ACTIONS = `${ W } .gslider-product-carousel-card .gslider-product-carousel-actions`;
 		Object.values( COLOR_SCHEME_STYLES ).forEach( ( scheme ) => {
 			const attributes = {
-				...presetStyles[ 'classic-card' ],
+				...baseStyles,
 				...scheme,
 			};
 			expect( buildCardStyles( attributes, W ) ).toContain(
@@ -132,8 +132,8 @@ describe( 'Product Carousel per-device card parts', () => {
 		expect( css ).toContain(
 			`${ W } .gslider-product-carousel-price ins { color: #c92420; }`
 		);
-		expect(
-			buildCardStyles( { ...presetStyles[ 'classic-card' ] }, W )
-		).not.toContain( '-price ins' );
+		expect( buildCardStyles( { ...baseStyles }, W ) ).not.toContain(
+			'-price ins'
+		);
 	} );
 } );

@@ -403,7 +403,7 @@ class ProductCarouselRendererTest {
 		$settings = $this->settings_of( $html );
 
 		$this->assert_same( 'gslider-product-carousel-wrapper gslider-product-carousel-aaaa1111 woocommerce is-preset-studio is-mode-carousel outside center has-equal-height has-pagination', $this->wrapper_class_of( $html ), 'The wrapper carries the block, WooCommerce, default preset and carousel classes' );
-		$this->assert_contains( 'is-preset-minimal', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'presetStyle' => 'minimal' ) ) ), 'The preset slug is printed on the wrapper' );
+		$this->assert_contains( 'is-preset-noir', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'presetStyle' => 'noir' ) ) ), 'The preset slug is printed on the wrapper' );
 		$this->assert_same( false, ProductCarouselRenderer::build_card_context( array( 'showProductImage' => array( 'Desktop' => true, 'Tablet' => true, 'Mobile' => false ) ) )['image_on_every_device'], 'An image off on phones is known to the card' );
 		$this->assert_contains( 'has-sale-price-first', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'salePriceFirst' => true ) ) ), 'The sale price first is a wrapper class' );
 		$this->assert_contains( 'has-centered-slides', $this->wrapper_class_of( ProductCarouselRenderer::render( array( 'centeredSlides' => true ) ) ), 'Centred slides are a wrapper class' );

@@ -15,4 +15,4 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 ?>
-<!-- wp:gslider-blocks/product-carousel {"productSource":"related","relatedFallback":"best_selling","presetStyle":"classic-card","productsPerPage":{"Desktop":8,"Tablet":8,"Mobile":8},"align":"wide"} /-->
+<!-- wp:gslider-blocks/product-carousel {"productSource":"related","relatedFallback":"best_selling","presetStyle":"studio","productsPerPage":{"Desktop":8,"Tablet":8,"Mobile":8},"align":"wide"} /-->

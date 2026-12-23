@@ -1,17 +1,12 @@
 import { __ } from '@wordpress/i18n';
-import {
-	classicCardStyles,
-	allDevices,
-	box,
-	emptyBox,
-} from './presetClassicCard';
+import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
 
 /**
  * Stage: the product in the middle stands alone, with a tall photo and its
  * large name, price and button centred under it. The products beside it are
  * smaller, faded photos without text, so there is one thing to look at.
  *
- * It starts from the Classic Card values, so it sets every key of the shared
+ * It starts from the shared base values, so it sets every key of the shared
  * preset key set. There is no card: the text takes the colour of the section
  * the block is in, and the crossed-out price is mixed from it, so both stay
  * readable on light and dark pages. The button is white on #1f3fd6 (7.7:1),
@@ -19,7 +14,7 @@ import {
  * centred slides, so with them off every product shows in full.
  */
 export const stageStyles = {
-	...classicCardStyles,
+	...baseStyles,
 	presetStyle: 'stage',
 
 	/* Carousel: the middle product and a part of its neighbours. */

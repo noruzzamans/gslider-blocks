@@ -1,24 +1,19 @@
 import { __ } from '@wordpress/i18n';
-import {
-	classicCardStyles,
-	allDevices,
-	box,
-	emptyBox,
-} from './presetClassicCard';
+import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
 
 /**
  * Journal: a page of a magazine. A tall photo fills one half of a warm card;
  * the other half has the category, a large light name and the description,
  * with the price and a link to buy at the bottom.
  *
- * It starts from the Classic Card values, so it sets every key of the shared
+ * It starts from the shared base values, so it sets every key of the shared
  * preset key set. On the card's #fffaf2 the text is 15.3:1, the description
  * 7.8:1, the category 6:1 and the link 6.8:1. The button has no surface,
  * only its underline and an arrow (style.scss). In a narrow card the text
  * goes below the photo, as on phones.
  */
 export const journalStyles = {
-	...classicCardStyles,
+	...baseStyles,
 	presetStyle: 'journal',
 
 	/* Carousel: two pages. */

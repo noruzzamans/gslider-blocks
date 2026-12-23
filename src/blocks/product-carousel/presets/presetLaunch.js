@@ -1,10 +1,5 @@
 import { __ } from '@wordpress/i18n';
-import {
-	classicCardStyles,
-	allDevices,
-	box,
-	emptyBox,
-} from './presetClassicCard';
+import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
 
 /**
  * Launch: for a new arrival or a campaign. One product at a time, changing
@@ -13,14 +8,14 @@ import {
  * and the button. On phones the text goes below the photo. Autoplay stays
  * off, ready to switch on in the carousel settings.
  *
- * It starts from the Classic Card values, so it sets every key of the shared
+ * It starts from the shared base values, so it sets every key of the shared
  * preset key set. The fade needs one product per view on every device (the
  * carousel keeps it to that case). On the card #dde7f1 the text #10233c is
  * 12.6:1, the description and the crossed-out price #3a4d66 6.9:1 and the
  * star 4.3:1; the button is white on #10233c, 15.8:1, on hover 8.9:1.
  */
 export const launchStyles = {
-	...classicCardStyles,
+	...baseStyles,
 	presetStyle: 'launch',
 
 	/* Carousel: one product, with its number under it. */

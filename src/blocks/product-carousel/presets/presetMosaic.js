@@ -1,10 +1,5 @@
 import { __ } from '@wordpress/i18n';
-import {
-	classicCardStyles,
-	allDevices,
-	box,
-	emptyBox,
-} from './presetClassicCard';
+import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
 
 /**
  * Mosaic: a grid on desktops in which the first product takes the place of
@@ -12,7 +7,7 @@ import {
  * bar on the photo. The other products are small cards with a name and a
  * price. On tablets and phones it is a row to swipe.
  *
- * It starts from the Classic Card values, so it sets every key of the shared
+ * It starts from the shared base values, so it sets every key of the shared
  * preset key set. The grid is the shared "Desktop Grid / Mobile Carousel"
  * mode with the large first product. On the card's #eaeff3 the text is
  * 14.3:1 and the crossed-out price 6.6:1; the button is white on #2f4a2c
@@ -20,7 +15,7 @@ import {
  * a colour scheme changes both.
  */
 export const mosaicStyles = {
-	...classicCardStyles,
+	...baseStyles,
 	presetStyle: 'mosaic',
 
 	/* Layout: four columns, the first product two wide and two high. */

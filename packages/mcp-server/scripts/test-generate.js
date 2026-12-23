@@ -817,7 +817,7 @@ await rejects(
 	'Attribute "productSource" must be one of'
 );
 await rejects(
-	{ blockSlug: 'base', slides: [ slideFor( 'base' ) ], preset: 'minimal' },
+	{ blockSlug: 'base', slides: [ slideFor( 'base' ) ], preset: 'noir' },
 	'preset applies to product-carousel only'
 );
 await rejects(
@@ -827,7 +827,7 @@ await rejects(
 
 const productCarousel = await generate( {
 	blockSlug: 'product-carousel',
-	preset: 'minimal',
+	preset: 'noir',
 	source: 'on_sale',
 	layout: {
 		columns: { Desktop: 4, Tablet: 2, Mobile: 1 },
@@ -852,7 +852,7 @@ if (
 	fail( `product-carousel blockId ${ productCarousel.blockId }` );
 }
 if (
-	productCarousel.attributes.presetStyle !== 'minimal' ||
+	productCarousel.attributes.presetStyle !== 'noir' ||
 	productCarousel.attributes.productSource !== 'on_sale' ||
 	productCarousel.attributes.autoplay !== true ||
 	productCarousel.attributes.carouselPerColumn?.Desktop !== 4

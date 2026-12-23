@@ -605,8 +605,8 @@ test( 'a preset of the product carousel changes the cards and the slider at once
 
 	// Without an answer from the server the preset still shows.
 	await page.route( /product-carousel-slider/, ( route ) => route.abort() );
-	await settings.getByText( 'Minimal', { exact: true } ).click();
-	await expect( block ).toHaveClass( /is-preset-minimal/ );
+	await settings.getByText( 'Noir', { exact: true } ).click();
+	await expect( block ).toHaveClass( /is-preset-noir/ );
 } );
 
 test( 'a new product carousel goes from loading straight to its slider', async ( {

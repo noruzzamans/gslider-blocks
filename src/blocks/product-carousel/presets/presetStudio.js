@@ -1,10 +1,5 @@
 import { __ } from '@wordpress/i18n';
-import {
-	classicCardStyles,
-	allDevices,
-	box,
-	emptyBox,
-} from './presetClassicCard';
+import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
 
 /**
  * Studio: the block default. No card around the product: a tall photo with
@@ -13,7 +8,7 @@ import {
  * swaps to the second gallery image and shows the add to cart button and a
  * round quick view button; touch screens always show both.
  *
- * It starts from the Classic Card values, so it sets every key of the shared
+ * It starts from the shared base values, so it sets every key of the shared
  * preset key set. The text takes the colour of the section the block is in
  * (`inherit`), and the sale and crossed-out prices are mixed from that
  * colour, so they stay readable on light and dark pages. What sits on the
@@ -21,7 +16,7 @@ import {
  * on hover on #c92420 (5.6:1), as is the sale badge.
  */
 export const studioStyles = {
-	...classicCardStyles,
+	...baseStyles,
 	presetStyle: 'studio',
 
 	/* Carousel: four photos per row, part of the next one on small screens. */

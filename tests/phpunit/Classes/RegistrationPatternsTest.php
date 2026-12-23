@@ -354,12 +354,12 @@ class RegistrationPatternsTest {
 	public function test_shop_section_patterns(): void {
 		$patterns = RegistrationPatterns::getInstance();
 		$expected = array(
-			'woocommerce-new-arrivals-carousel'      => array( 'latest', 'classic-card' ),
-			'woocommerce-on-sale-countdown-carousel' => array( 'on_sale', 'deal-countdown' ),
-			'woocommerce-best-sellers-carousel'      => array( 'best_selling', 'classic-card' ),
+			'woocommerce-new-arrivals-carousel'      => array( 'latest', 'studio' ),
+			'woocommerce-on-sale-countdown-carousel' => array( 'on_sale', 'big-sale' ),
+			'woocommerce-best-sellers-carousel'      => array( 'best_selling', 'studio' ),
 			'woocommerce-featured-product-hero'      => array( 'featured', 'launch' ),
-			'woocommerce-related-products-carousel'  => array( 'related', 'classic-card' ),
-			'woocommerce-shop-by-price-carousel'     => array( 'latest', 'classic-card' ),
+			'woocommerce-related-products-carousel'  => array( 'related', 'studio' ),
+			'woocommerce-shop-by-price-carousel'     => array( 'latest', 'studio' ),
 		);
 		$files = array_map(
 			static function ( $file ) {
