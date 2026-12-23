@@ -35,7 +35,7 @@ const PRESET_EXPORTS = {
 		"export { PRODUCT_CAROUSEL_PRESETS as presets } from './preset.js';",
 };
 
-const aliases = {
+export const aliases = {
 	'@Components': path.join( rootDir, 'src/components' ),
 	'@Utils': path.join( rootDir, 'src/utils' ),
 	'@Constants': path.join( rootDir, 'src/constants' ),

@@ -226,7 +226,7 @@ All tools follow a uniform `gslider_<verb>_<noun>` namespace pattern for clean s
 > [!NOTE]
 > For backwards compatibility, legacy aliases (`list_gslider_blocks`, `get_block_schema`) remain supported as fallback handlers.
 
-`gslider_generate_block` takes `blockSlug`, at least one slide, an optional `layout` (columns, gap, speed, autoplay, effect, navigation, pagination), and optional raw `attributes` that win over `layout` (the slide array itself is not one of them — pass `slides`). It returns the block comment, the generated `blockId`, and the stored attributes. Default attributes are left out of the comment. Custom arrows (`navigationArrowsIconSwitcher`) and the quote icon (`showQuoteIcon`) take the names of the editor's icon library, such as `chevron-left`; an unknown name is rejected.
+`gslider_generate_block` takes `blockSlug`, at least one slide, an optional `layout` (columns, gap, speed, autoplay, effect, navigation, pagination), and optional raw `attributes` that win over `layout` (the slide array itself is not one of them — pass `slides`). It returns the block comment, the generated `blockId`, and the stored attributes. Default attributes are left out of the comment. Custom arrows are turned on with `navigationArrowsIconSwitcher: true` and picked with `navigationArrowsIconLeft` and `navigationArrowsIconRight`; the quote icon with `showQuoteIcon: true` and `quoteIcon`. Icons are names of the editor's icon library, such as `chevron-left`; an unknown name is rejected.
 
 `gslider_validate_block` takes either `markup` or `blockSlug` plus `attributes`. `blockStyle` that the editor would rewrite is reported as a warning.
 

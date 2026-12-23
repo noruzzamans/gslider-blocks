@@ -1,7 +1,7 @@
 import { randomBytes } from 'crypto';
 import { z } from 'zod';
 import { BLOCK_ID_PREFIX } from '../core/registry.js';
-import { attributeDefaults, iconLibrary, loadBundledBlock, prepareBlock, registerCoreBlocksOnce, validationIssues, } from '../core/block-runtime.js';
+import { attributeDefaults, iconLibrary, loadBundledBlock, prepareBlock, registerCoreBlocksOnce, storedIconMarkup, validationIssues, } from '../core/block-runtime.js';
 import { commentAttributes } from '../core/markup.js';
 import { attributeValueFaults, htmlFaults, styleScopeFaults, typeMatches, } from '../core/attribute-checks.js';
 export const GENERATABLE_SLUGS = [
@@ -201,7 +201,7 @@ const ICON_ATTRIBUTES = [
  *
  * A static block prints its icons in save(). A dynamic block keeps the markup
  * of an icon in `<attribute>Html`, which the editor fills when an icon is
- * picked and the server prints.
+ * picked and the server prints. Markup that the caller passed is kept.
  * @param changed  Attributes that differ from the defaults.
  * @param defaults Default attributes of the block.
  */
@@ -212,13 +212,12 @@ function iconMarkup(changed, defaults) {
         if (typeof name !== 'string' || name === '') {
             continue;
         }
-        const library = iconLibrary();
-        if (!Object.hasOwn(library, name)) {
+        if (!Object.hasOwn(iconLibrary(), name)) {
             throw new GeneratorInputError(`${key}: "${name}" is not in the icon library. Use a Font Awesome name such as "arrow-left", "chevron-right" or "quote-left".`);
         }
-        if (`${key}Html` in defaults) {
-            const { width, height, path } = library[name].svg.solid;
-            markup[`${key}Html`] = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" aria-hidden="true" focusable="false"><path d="${path}"></path></svg>`;
+        const markupKey = `${key}Html`;
+        if (markupKey in defaults && !changed[markupKey]) {
+            markup[markupKey] = storedIconMarkup(name);
         }
     }
     return markup;

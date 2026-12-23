@@ -51,6 +51,12 @@ export declare function iconLibrary(): Record<string, {
     };
 }>;
 /**
+ * The markup a dynamic block stores for an icon, as the editor writes it
+ * (src/utils/generateSvgIcon.js).
+ * @param name Name of an icon in the library.
+ */
+export declare function storedIconMarkup(name: string): string;
+/**
  * @wordpress/block-editor reads `window` as soon as it loads. The block
  * bundles require it, so the window has to exist before the first require.
  */

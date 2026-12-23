@@ -11,6 +11,20 @@ const require = createRequire(import.meta.url);
 export function iconLibrary() {
     return require('./icons.json');
 }
+/**
+ * The markup a dynamic block stores for an icon, as the editor writes it
+ * (src/utils/generateSvgIcon.js).
+ * @param name Name of an icon in the library.
+ */
+export function storedIconMarkup(name) {
+    ensureDom();
+    const { renderSavedIcon, cloneElement, renderToString } = require('./saved-icon.cjs');
+    return renderToString(cloneElement(renderSavedIcon(name), {
+        xmlns: 'http://www.w3.org/2000/svg',
+        'aria-hidden': 'true',
+        focusable: 'false',
+    }));
+}
 let domReady = false;
 /**
  * @wordpress/block-editor reads `window` as soon as it loads. The block
