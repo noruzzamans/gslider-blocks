@@ -95,6 +95,27 @@ const PAGES = {
 	'post-marquee': [
 		[ 'post-carousel', { ...POSTS, carouselMode: 'marquee' } ],
 	],
+	// Every hover value differs from its default.
+	'image-hover': [
+		[
+			'image-slider',
+			{
+				imageLinkHoverEffect: 'both',
+				imageLinkHoverOpacity: { Desktop: 0.3, Tablet: 0.4, Mobile: 0.5 },
+				imageLinkHoverScale: { Desktop: 1.4, Tablet: 1.3, Mobile: 1.2 },
+			},
+		],
+	],
+	'logo-hover': [
+		[
+			'logo-carousel',
+			{
+				logoLinkHoverEffect: 'both',
+				logoLinkHoverOpacity: { Desktop: 0.3, Tablet: 0.4, Mobile: 0.5 },
+				logoLinkHoverScale: { Desktop: 1.4, Tablet: 1.3, Mobile: 1.2 },
+			},
+		],
+	],
 	'two-sliders': [
 		[ 'post-carousel', POSTS ],
 		[ 'product-carousel', PRODUCTS ],

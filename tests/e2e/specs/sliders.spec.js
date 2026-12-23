@@ -248,6 +248,37 @@ test( 'the news ticker can be paused, moved and played', async ( { page } ) => {
 	await expectHeadlines( slider, 2 );
 } );
 
+for ( const [ slug, block, item ] of [
+	[ 'image-hover', 'image-slider', '.gslider-image-item' ],
+	[ 'logo-hover', 'logo-carousel', '.gslider-logo-item' ],
+] ) {
+	test( `${ slug } uses the hover values of each device`, async ( {
+		page,
+	} ) => {
+		for ( const [ width, opacity, scale ] of [
+			[ 1280, '0.3', 1.4 ],
+			[ 900, '0.4', 1.3 ],
+			[ 390, '0.5', 1.2 ],
+		] ) {
+			await page.setViewportSize( { width, height: 900 } );
+			await open( page, slug, block );
+			const image = page.locator( `.swiper-slide-active ${ item }` );
+			await expect( image ).toHaveCSS( 'opacity', '1' );
+
+			await image.hover();
+			await expect( image ).toHaveCSS( 'opacity', opacity );
+			await expect( image ).toHaveCSS(
+				'transform',
+				`matrix(${ scale }, 0, 0, ${ scale }, 0, 0)`
+			);
+
+			await page.mouse.move( 0, 0 );
+			await expect( image ).toHaveCSS( 'opacity', '1' );
+			await expect( image ).toHaveCSS( 'transform', 'none' );
+		}
+	} );
+}
+
 test.describe( 'on a phone', () => {
 	test.use( { viewport: { width: 390, height: 844 }, hasTouch: true } );
 

@@ -1,5 +1,6 @@
 import { __ } from '@wordpress/i18n';
-import React, { useState, useEffect } from 'react';
+import React from 'react';
+import { useRegistry } from '@wordpress/data';
 import Control from './control';
 import { buildShadowStyle, fillShadowValues } from './shadowValue';
 import { Dashicon, BaseControl, Button, Dropdown } from '@wordpress/components';
@@ -10,44 +11,34 @@ export default function BoxShadowSettingsControl( {
 	initialShadowValue,
 	onBoxShadowStyleChange,
 } ) {
-	const [ boxShadow, setBoxShadow ] = useState(
-		initialShadowValue || [ 0, 0, 0, 0, '', '#00000000' ]
-	);
+	const registry = useRegistry();
+	const boxShadow = initialShadowValue || [ 0, 0, 0, 0, '', '#00000000' ];
 
-	useEffect( () => {
-		onBoxShadowChange( boxShadow );
-	}, [ boxShadow, onBoxShadowChange ] );
-
-	useEffect( () => {
-		if ( onBoxShadowStyleChange ) {
-			onBoxShadowStyleChange( buildShadowStyle( boxShadow ) );
-		}
-	}, [ boxShadow, onBoxShadowStyleChange ] );
-
-	function onChangeHandler( value, index ) {
-		setBoxShadow( ( prevBoxShadow ) => {
-			const newBoxShadow = fillShadowValues( prevBoxShadow, index );
-			switch ( index ) {
-				case 5:
-					newBoxShadow[ index ] = value;
-					break;
-				case 4:
-					newBoxShadow[ index ] = value ? 'inset' : '';
-					break;
-				default:
-					newBoxShadow[ index ] = +value;
-					break;
-			}
-			return newBoxShadow;
+	// Written only when the user changes something: writing on render would put
+	// an old shadow back after an undo. Together they are one undo step.
+	const updateShadow = ( newBoxShadow ) =>
+		registry.batch( () => {
+			onBoxShadowChange( newBoxShadow );
+			onBoxShadowStyleChange?.( buildShadowStyle( newBoxShadow ) );
 		} );
-	}
 
-	const resetColor = () => {
-		setBoxShadow( [ 0, 0, 0, 0, '', '' ] );
-		if ( onBoxShadowStyleChange ) {
-			onBoxShadowStyleChange( '0px 0px 0px 0px' );
+	const onChangeHandler = ( value, index ) => {
+		const newBoxShadow = fillShadowValues( boxShadow, index );
+		switch ( index ) {
+			case 5:
+				newBoxShadow[ index ] = value;
+				break;
+			case 4:
+				newBoxShadow[ index ] = value ? 'inset' : '';
+				break;
+			default:
+				newBoxShadow[ index ] = +value;
+				break;
 		}
+		updateShadow( newBoxShadow );
 	};
+
+	const resetColor = () => updateShadow( [ 0, 0, 0, 0, '', '' ] );
 
 	return (
 		<BaseControl
