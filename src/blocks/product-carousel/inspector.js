@@ -11,7 +11,7 @@
  */
 
 import { __ } from '@wordpress/i18n';
-import { useState, useCallback, memo } from '@wordpress/element';
+import { useState, memo } from '@wordpress/element';
 import InspectorControl from '@Components/inspector-controls';
 import AdvancedTab from '@Carousel/inspector/AdvancedTab';
 import CarouselSettingsPanel from '@Carousel/inspector/CarouselSettingsPanel';
@@ -70,18 +70,26 @@ const Inspector = ( { attributes, setAttributes } ) => {
 	// The theme's card has its own look: the card presets and styles step aside.
 	const themeCard = attributes.cardSource === 'theme';
 
-	// The first panel of each tab starts open, as in Post Carousel.
-	const [ openPanels, setOpenPanels ] = useState( {
+	// The first panel of each tab is open until another one is chosen, as in
+	// Post Carousel.
+	let firstStylePanel = 'card-style';
+	if ( themeCard ) {
+		firstStylePanel = showNavigation?.[ deviceType ]
+			? 'navigation-style'
+			: 'pagination-style';
+	}
+	const [ chosenPanels, setChosenPanels ] = useState( {} );
+	const openPanels = {
 		general: themeCard ? 'products' : 'presets',
-		styles: themeCard ? 'navigation-style' : 'card-style',
+		styles: firstStylePanel,
 		advanced: 'visibility',
-	} );
-	const togglePanel = useCallback( ( tabName, panelKey ) => {
-		setOpenPanels( ( prev ) => ( {
-			...prev,
-			[ tabName ]: prev[ tabName ] === panelKey ? null : panelKey,
-		} ) );
-	}, [] );
+		...chosenPanels,
+	};
+	const togglePanel = ( tabName, panelKey ) =>
+		setChosenPanels( {
+			...chosenPanels,
+			[ tabName ]: openPanels[ tabName ] === panelKey ? null : panelKey,
+		} );
 
 	return (
 		<InspectorControl
