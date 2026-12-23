@@ -66,14 +66,18 @@ const ICON_KEYS = [ 'navigationArrowsIconLeft', 'navigationArrowsIconRight' ];
 const Inspector = ( { attributes, setAttributes } ) => {
 	const { deviceType, showNavigation, showPagination } = attributes;
 	useIconMarkup( attributes, setAttributes, ICON_KEYS );
-	const [ openPanel, setOpenPanel ] = useState( 'products' );
+
+	// The theme's card has its own look: the card presets and styles step aside.
+	const themeCard = attributes.cardSource === 'theme';
+
+	// The first panel starts open, as in Post Carousel.
+	const [ openPanel, setOpenPanel ] = useState(
+		themeCard ? 'products' : 'presets'
+	);
 	const togglePanel = useCallback(
 		( key ) => setOpenPanel( ( prev ) => ( prev === key ? null : key ) ),
 		[]
 	);
-
-	// The theme's card has its own look: the card presets and styles step aside.
-	const themeCard = attributes.cardSource === 'theme';
 
 	return (
 		<InspectorControl
