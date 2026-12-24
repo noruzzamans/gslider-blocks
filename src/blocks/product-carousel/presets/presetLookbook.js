@@ -2,15 +2,16 @@ import { __ } from '@wordpress/i18n';
 import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
 
 /**
- * Lookbook: the photo is the whole card. The category, a large name and the
- * price stand on its lower part, on a fade in the card's colour, with a
- * round white button at the end of the price line. Nothing waits for a
- * hover, so phones show the same card.
+ * Lookbook: the photo is the whole card. The name and the price stand on a
+ * low white caption that floats on it, with a round dark button at its end.
+ * The caption lets a little of the photo through, blurred, so it suits light
+ * and dark photos alike. Nothing waits for a hover, so phones show the same
+ * card.
  *
  * It starts from the shared base values, so it sets every key of the shared
- * preset key set. The fade is #101216 and at least 80% opaque behind the
- * text, so on a white photo the white name is still 10:1. The button is
- * #101216 on white (18.7:1), on hover on #dfe3e8 (14.5:1).
+ * preset key set. The caption is 88% white (buildContentPositionStyles.js):
+ * on a black photo, the darkest case, the text #15171a is still 13.6:1 and
+ * the details #50575e 5.6:1. The button is white on #15171a (18:1).
  */
 export const lookbookStyles = {
 	...baseStyles,
@@ -21,13 +22,12 @@ export const lookbookStyles = {
 	carouselPerColumnGap: { Desktop: 16, Tablet: 14, Mobile: 12 },
 	peekNextProduct: { Desktop: false, Tablet: true, Mobile: true },
 	navigationArrowPositionType: 'inside',
-	navigationArrowColor: '#101216',
+	navigationArrowColor: '#15171a',
 	navigationArrowColorHover: '#ffffff',
 	navigationArrowNormalClassicColor: '#ffffff',
-	navigationArrowHoverClassicColor: '#101216',
+	navigationArrowHoverClassicColor: '#15171a',
 
 	/* Card: the photo to every edge. */
-	productCardNormalClassicColor: '#101216',
 	productCardPaddingDesktop: box( '0' ),
 	productCardPaddingMobile: emptyBox,
 	productCardBorder: 'none',
@@ -43,56 +43,44 @@ export const lookbookStyles = {
 	productImageRatio: '3/4',
 	imageHoverZoom: 'zoom-in',
 
-	/* Text on the photo. */
+	/* Text on the caption. */
 	contentPosition: allDevices( 'over' ),
-	contentOverStyle: 'fade',
-	showCategoryLabel: allDevices( true ),
+	contentOverStyle: 'caption',
 	showProductRating: allDevices( false ),
-	termLabelColor: '#d5d9df',
-	termLabelColorHover: '#ffffff',
-	productNameFontSize: { Desktop: '26', Tablet: '24', Mobile: '24' },
-	productNameFontWeight: '600',
-	productNameColor: '#ffffff',
-	productNameColorHover: '#ffffff',
-	productPriceFontSize: allDevices( '17' ),
+	productNameFontSize: { Desktop: '18', Tablet: '17', Mobile: '17' },
+	productNameColor: '#15171a',
+	productNameColorHover: '#15171a',
 	productPriceFontWeight: '500',
-	productPriceColor: '#ffffff',
-	productRegularPriceColor: '#d5d9df',
+	productPriceColor: '#15171a',
 	salePriceFirst: true,
-	priceBesideButton: true,
-	productDescriptionColor: '#d5d9df',
-	readMoreColor: '#ffffff',
-	readMoreColorHover: '#ffffff',
-	productMetaColor: '#ffffff',
-	productMetaLabelColor: '#d5d9df',
-	productStockColor: '#d5d9df',
-	ratingStarColor: '#ffc94d',
+	termLabelColorHover: '#15171a',
+	readMoreColor: '#15171a',
+	readMoreColorHover: '#15171a',
+	productMetaColor: '#15171a',
 
 	/* The round button. */
 	addToCartStyle: 'icon',
 	actionsFullWidth: allDevices( false ),
-	productButtonColor: '#101216',
-	productButtonColorHover: '#101216',
-	productButtonBackgroundColor: '#ffffff',
-	productButtonBackgroundColorHover: '#dfe3e8',
+	productButtonBackgroundColor: '#15171a',
+	productButtonBackgroundColorHover: '#3a3f45',
 	productButtonBorderRadiusDesktop: box( '26' ),
 
 	/* Sale badge: the discount, dark on white. */
 	saleBadgeContent: 'percentage',
 	saleBadgePosition: 'top-left',
 	saleBadgeShape: 'pill',
-	saleBadgeColor: '#101216',
+	saleBadgeColor: '#15171a',
 	saleBadgeBackgroundColor: '#ffffff',
 	saleBadgeBorderRadiusDesktop: emptyBox,
 	saleBadgeFontSize: allDevices( '13' ),
 	saleBadgeFontWeight: '600',
 	outOfStockBadgeFontSize: allDevices( '13' ),
-	outOfStockBadgeBackgroundColor: '#101216',
+	outOfStockBadgeBackgroundColor: '#15171a',
 };
 
 /**
- * Picker thumbnail: two photos that fill their cards, darker at the bottom,
- * with the name, the price and a round button on them.
+ * Picker thumbnail: two photos that fill their cards, each with a white
+ * caption that holds the name, the price and a round button.
  *
  * @return {Element} SVG.
  */
@@ -105,29 +93,29 @@ const LookbookPreview = () => (
 		aria-hidden="true"
 	>
 		<rect x="6" y="5" width="52" height="80" rx="8" fill="#b7c3cf" />
-		<circle cx="32" cy="26" r="8" fill="#f1e2d6" />
-		<path d="M14 62c0-16 6-27 18-27s18 11 18 27z" fill="#5f7d9c" />
-		<path d="M6 54h52v23a8 8 0 01-8 8H14a8 8 0 01-8-8z" fill="#101216" />
-		<rect x="12" y="61" width="28" height="5" rx="2.5" fill="#ffffff" />
-		<rect x="12" y="73" width="14" height="4" rx="2" fill="#d5d9df" />
-		<circle cx="48" cy="75" r="5.5" fill="#ffffff" />
+		<circle cx="32" cy="27" r="8.5" fill="#f1e2d6" />
+		<path d="M13 85V64c0-17 7-26 19-26s19 9 19 26v21z" fill="#5f7d9c" />
+		<rect x="10" y="62" width="44" height="19" rx="5" fill="#ffffff" />
+		<rect x="14" y="67" width="23" height="4" rx="2" fill="#15171a" />
+		<rect x="14" y="74" width="12" height="3" rx="1.5" fill="#6b727b" />
+		<circle cx="47" cy="71.5" r="5" fill="#15171a" />
 		<path
-			d="M48 72.5v5M45.5 75h5"
-			stroke="#101216"
-			strokeWidth="1.3"
+			d="M47 69.3v4.4M44.8 71.5h4.4"
+			stroke="#ffffff"
+			strokeWidth="1.2"
 			strokeLinecap="round"
 		/>
 		<rect x="62" y="5" width="52" height="80" rx="8" fill="#d8c8b8" />
-		<circle cx="88" cy="26" r="8" fill="#8a5a3c" />
-		<path d="M70 62c0-16 6-27 18-27s18 11 18 27z" fill="#f4efe8" />
-		<path d="M62 54h52v23a8 8 0 01-8 8H70a8 8 0 01-8-8z" fill="#101216" />
-		<rect x="68" y="61" width="23" height="5" rx="2.5" fill="#ffffff" />
-		<rect x="68" y="73" width="14" height="4" rx="2" fill="#d5d9df" />
-		<circle cx="104" cy="75" r="5.5" fill="#ffffff" />
+		<circle cx="88" cy="27" r="8.5" fill="#8a5a3c" />
+		<path d="M69 85V64c0-17 7-26 19-26s19 9 19 26v21z" fill="#f4efe8" />
+		<rect x="66" y="62" width="44" height="19" rx="5" fill="#ffffff" />
+		<rect x="70" y="67" width="18" height="4" rx="2" fill="#15171a" />
+		<rect x="70" y="74" width="12" height="3" rx="1.5" fill="#6b727b" />
+		<circle cx="103" cy="71.5" r="5" fill="#15171a" />
 		<path
-			d="M104 72.5v5M101.5 75h5"
-			stroke="#101216"
-			strokeWidth="1.3"
+			d="M103 69.3v4.4M100.8 71.5h4.4"
+			stroke="#ffffff"
+			strokeWidth="1.2"
 			strokeLinecap="round"
 		/>
 	</svg>
@@ -137,7 +125,7 @@ const presetLookbook = {
 	value: 'lookbook',
 	label: __( 'Lookbook', 'gslider-blocks' ),
 	description: __(
-		'The photo is the whole card: a large name and the price stand on its lower part, with a round button to add the product. For fashion, jewelry and other shops with strong photos.',
+		'The photo is the whole card: the name and the price stand on a white caption that floats on it, with a round button to add the product. For fashion, jewelry and other shops with strong photos.',
 		'gslider-blocks'
 	),
 	preview: <LookbookPreview />,

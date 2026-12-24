@@ -802,7 +802,7 @@ await rejects(
 );
 await rejects(
 	{ blockSlug: 'product-carousel', preset: 'neon' },
-	'Unknown preset "neon" for product-carousel. Presets: studio, runway, big-sale'
+	'Unknown preset "neon" for product-carousel. Presets: studio, runway, lookbook, big-sale'
 );
 await rejects(
 	{ blockSlug: 'product-carousel', source: 'everything' },

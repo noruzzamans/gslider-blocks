@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-24T06:53:15+00:00\n"
+"POT-Creation-Date: 2026-12-24T07:06:35+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -6433,12 +6433,12 @@ msgstr ""
 msgid "For a new arrival or a campaign: one product at a time, with a large photo beside a very large name, the short description, the price and the button. Autoplay is ready to switch on."
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetLookbook.js:138
+#: src/blocks/product-carousel/presets/presetLookbook.js:126
 msgid "Lookbook"
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetLookbook.js:139
-msgid "The photo is the whole card: a large name and the price stand on its lower part, with a round button to add the product. For fashion, jewelry and other shops with strong photos."
+#: src/blocks/product-carousel/presets/presetLookbook.js:127
+msgid "The photo is the whole card: the name and the price stand on a white caption that floats on it, with a round button to add the product. For fashion, jewelry and other shops with strong photos."
 msgstr ""
 
 #: src/blocks/product-carousel/presets/presetMarket.js:192
