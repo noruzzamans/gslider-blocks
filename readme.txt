@@ -3,7 +3,7 @@ Contributors: noruzzaman
 Tags: slider, carousel, post carousel, logo carousel, gutenberg
 Requires at least: 6.3
 Tested up to: 7.2
-Stable tag: 1.2.3
+Stable tag: 1.2.4
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -188,7 +188,7 @@ Developers and designers can inspect block schemas, generate validated slider ma
 == Third-Party Libraries ==
 
 This plugin bundles and uses the following open-source third-party libraries:
-* **Swiper.js** (v11.x)
+* **Swiper.js** (v14.x)
   - Source: https://swiperjs.com/
   - Repository: https://github.com/nolimits4web/swiper
   - License: MIT License (https://github.com/nolimits4web/swiper/blob/master/LICENSE)
@@ -227,13 +227,15 @@ The plugin does not track usage or send any data about the site.
 
 == Changelog ==
 
-= 1.2.4 – Unreleased =
+= 1.2.4 – December 24, 2026 =
 * New Block: Product Carousel shows WooCommerce products in a carousel. Every feature is free.
 * Product Carousel sources: 16 product sources, including best sellers, top rated, related products, upsells, cross-sells, brands, SKUs, recently viewed products, and the products in the cart.
 * Product Carousel filters: categories, tags, attributes, brands, exclusions, product type, price range, stock status, keyword, date, custom field, and author, with any or all matching.
 * Product Carousel cards: Add to cart, Buy now, quantity, variation swatches, quick view, lightbox, a second image on hover, video, badges, a sale countdown, a stock bar, and drag-to-reorder card parts.
 * Product Carousel looks: 11 presets, ready-made colour schemes, 6 shop section patterns, multi-row carousels, adaptive height, and a live editor preview that slides like the page.
 * Product Carousel weight: one 12 KB script and a 13 KB stylesheet (gzip) beside the shared Swiper library. The image lightbox, quick view, recently viewed products, and the cart load only when used.
+* Flexi Content: Added a background overlay with a colour, gradient, and opacity for each slide.
+* Post Carousel: Added multi-row carousels, slides per step, centered slides, free mode, adaptive height, arrows that show only on hover or keyboard focus, and numbers, lines, and scrollbar pagination.
 * Post Carousel: With the Products post type, hidden products and products shown only in search results no longer appear, as in the shop.
 * Post Carousel: The Cube and Cards effects no longer make the page scroll sideways on phones and with full-width blocks.
 * Post Carousel: The card entrance animation now plays when the cards come into view, and the hover lift or zoom works after it.
@@ -241,6 +243,18 @@ The plugin does not track usage or send any data about the site.
 * Post Carousel: The marquee now stops at once when the pointer is on it, instead of first moving on to the next card, and no longer gets stuck after a link in it had keyboard focus.
 * Post Carousel: The Read More arrow and custom arrow icons now always show on the page, also in blocks saved before the editor had loaded its icons.
 * Base Slider, Flexi Content, Image Slider, Logo Carousel & Testimonial: Blocks with custom arrow icons or a quote icon no longer show "unexpected or invalid content" when a page is opened in another browser.
+* Post Carousel: The arrows stay usable after a swipe to the first or last page, and the last page has no empty slot.
+* Slider Engine: Updated Swiper to version 14.5. Sliders now need Chrome or Edge 110, Firefox 110, or Safari 16.4 and newer.
+* Responsive Design: Background images and custom gradients now stay in place on tablets and phones.
+* Image Slider & Logo Carousel: The chosen hover values now apply on the live site.
+* Base Slider & Testimonial: New blocks now get their default content padding on every device.
+* Accessibility: Keyboard focus now pauses autoplay in the Post Carousel, slides out of view are skipped by the Tab key, and the pagination dots are one tab stop with a larger tap area.
+* Editor: Fixed an error when a background image is chosen or removed.
+* Icon Picker: Icons can be removed again, and they show when the browser's storage is full, blocked, or outdated.
+* Typography & Shadows: The font list shows the saved font, its popup stays open in Safari and on touch screens, and undo works for shadows.
+* Security: Stricter checks for SVG uploads, icons, and responsive styles, and for who can read post revisions through the REST API.
+* MCP Server: Released @gslider/mcp-server 1.2.0 with support for Product Carousel and custom icons, and stricter checks of CSS values and links.
+* Props: Heartfelt thanks to all community contributors who helped shape this release: @faisalahammad, @harryhawwy69, @jay23606, @flaviomartil, @arrafipd, @tu-lasizzzz, @khairatjabar64-netizen.
 
 = 1.2.3 – December 13, 2026 =
 * New Block: Post Carousel shows posts, pages, or custom post types in a carousel, grid, or ticker, with 13 ready-made presets.
