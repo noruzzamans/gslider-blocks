@@ -33,6 +33,7 @@ import {
 	buildElementVisibilityStyles,
 	buildPostDateStyles,
 	buildReadMoreStyles,
+	buildCardFooterStyles,
 	buildCategoryStyles,
 	buildTagStyles,
 } from './styling/buildMetaReadmoreStyles';
@@ -62,6 +63,7 @@ const buildResponsiveBreakpoint = ( attributes, device, maxWidth ) => `
         ${ buildBadgeOverlayResponsive( attributes, device ) }
         ${ buildImageWrapperResponsive( attributes, device ) }
         ${ buildElementVisibilityStyles( attributes, device ) }
+        ${ buildCardFooterStyles( attributes, device ) }
         ${ buildCategoryStyles( attributes, device ) }
         ${ buildTagStyles( attributes, device ) }
         ${ buildImageTagResponsive( attributes, device ) }
@@ -94,6 +96,7 @@ const generatePostCarouselStyle = ( attributes ) => {
         ${ buildExcerptStyles( attributes, 'Desktop' ) }
         ${ buildImageWrapperDesktop( attributes ) }
         ${ buildElementVisibilityStyles( attributes, 'Desktop' ) }
+        ${ buildCardFooterStyles( attributes, 'Desktop' ) }
         ${ buildCategoryStyles( attributes, 'Desktop' ) }
         ${ buildTagStyles( attributes, 'Desktop' ) }
         ${ buildImageTagDesktop( attributes ) }

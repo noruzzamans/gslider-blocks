@@ -600,6 +600,65 @@ export const buildElementVisibilityStyles = ( attributes, device ) => {
 };
 
 /**
+ * Pull the categories or tags out by the padding of their chips, so that the
+ * text lines up with the title below it. Only in the split and timeline cards,
+ * where a chip without a look of its own reads as a plain label. A chip with a
+ * background, border or shadow, or a margin the user set, stays where it is.
+ *
+ * @param {Object} attributes Block attributes.
+ * @param {string} prefix     `postCategory` or `postTag`.
+ * @param {string} device     Target device breakpoint.
+ * @return {string} CSS declarations.
+ */
+const buildLabelAlignment = ( attributes, prefix, device ) => {
+	const get = ( name ) => attributes[ `${ prefix }${ name }` ];
+	if (
+		! [ 'horizontal', 'timeline' ].includes( attributes.postLayoutMode ) ||
+		get( `${ device }MarginCssStyle` ) ||
+		get( 'NormalBackgroundType' ) === 'gradient' ||
+		get( 'NormalClassicColor' ) ||
+		( get( 'Border' ) && get( 'Border' ) !== 'none' ) ||
+		get( 'BoxShadowCssValue' )
+	) {
+		return '';
+	}
+	const [ , right, , left ] = (
+		get( `Item${ device }PaddingCssStyle` ) || ''
+	).split( ' ' );
+	return left && right
+		? `margin-left: calc(-1 * ${ left }); margin-right: calc(-1 * ${ right });`
+		: '';
+};
+
+/**
+ * Where the free space of an equal-height split card goes. With several cards
+ * side by side it goes above the meta row, so the rows line up across them
+ * (_card-base.scss). One card at a time has nothing to line up with: its text
+ * stays together in the middle beside the photo. On phones the text is under
+ * the photo and starts at the top.
+ *
+ * @param {Object} attributes Block attributes.
+ * @param {string} device     Target device breakpoint.
+ * @return {string} CSS string.
+ */
+export const buildCardFooterStyles = ( attributes, device ) => {
+	const { blockId, postLayoutMode, carouselPerColumn } = attributes;
+	const isSingle = ( each ) =>
+		each !== 'Mobile' && Number( carouselPerColumn?.[ each ] ) === 1;
+	if (
+		postLayoutMode !== 'horizontal' ||
+		! ( isSingle( 'Desktop' ) || isSingle( 'Tablet' ) )
+	) {
+		return '';
+	}
+	return `
+        .${ blockId } {
+            --gslider-post-footer-space: ${ isSingle( device ) ? '0' : 'auto' };
+        }
+	`;
+};
+
+/**
  * Build CSS rules for the categories container and its chips.
  *
  * @param {Object} attributes Block attributes.
@@ -645,6 +704,7 @@ export const buildCategoryStyles = ( attributes, device ) => {
                 ${ buildFlexJustify( align ) }
                 ${ gap ? `gap: ${ gap }${ gapUnit };` : '' }
                 ${ margin ? `margin: ${ margin };` : '' }
+                ${ buildLabelAlignment( attributes, 'postCategory', device ) }
                 ${ padding ? `padding: ${ padding };` : '' }
             }
 
@@ -678,6 +738,7 @@ export const buildCategoryStyles = ( attributes, device ) => {
             ${ buildFlexJustify( align ) }
             ${ gap ? `gap: ${ gap }${ gapUnit };` : '' }
             ${ margin ? `margin: ${ margin };` : '' }
+            ${ buildLabelAlignment( attributes, 'postCategory', device ) }
             ${ padding ? `padding: ${ padding };` : '' }
         }
 
@@ -769,6 +830,7 @@ export const buildTagStyles = ( attributes, device ) => {
                 ${ buildFlexJustify( align ) }
                 ${ gap ? `gap: ${ gap }${ gapUnit };` : '' }
                 ${ margin ? `margin: ${ margin };` : '' }
+                ${ buildLabelAlignment( attributes, 'postTag', device ) }
                 ${ padding ? `padding: ${ padding };` : '' }
             }
 
@@ -802,6 +864,7 @@ export const buildTagStyles = ( attributes, device ) => {
             ${ buildFlexJustify( align ) }
             ${ gap ? `gap: ${ gap }${ gapUnit };` : '' }
             ${ margin ? `margin: ${ margin };` : '' }
+            ${ buildLabelAlignment( attributes, 'postTag', device ) }
             ${ padding ? `padding: ${ padding };` : '' }
         }
 

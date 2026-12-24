@@ -237,6 +237,7 @@ The plugin does not track usage or send any data about the site.
 * Post Carousel: With the Products post type, hidden products and products shown only in search results no longer appear, as in the shop.
 * Post Carousel: The Cube and Cards effects no longer make the page scroll sideways on phones and with full-width blocks.
 * Post Carousel: The card entrance animation now plays when the cards come into view, and the hover lift or zoom works after it.
+* Post Carousel: Card details: category labels line up with the title in Editorial Split, Split Hero, and Changelog Timeline; Split Hero keeps its text together beside the photo; the marquee's pause button no longer covers the categories; and the turned cards of the Coverflow effect are no longer shaded grey.
 * Post Carousel: The marquee now stops at once when the pointer is on it, instead of first moving on to the next card, and no longer gets stuck after a link in it had keyboard focus.
 * Post Carousel: The Read More arrow and custom arrow icons now always show on the page, also in blocks saved before the editor had loaded its icons.
 * Base Slider, Flexi Content, Image Slider, Logo Carousel & Testimonial: Blocks with custom arrow icons or a quote icon no longer show "unexpected or invalid content" when a page is opened in another browser.
