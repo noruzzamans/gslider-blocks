@@ -51,6 +51,32 @@ $pagination: ".swiper-pagination-product-carousel";
 	}
 }
 
+/*
+ * A caption with the button beside the text: an error goes under both, across
+ * the caption. Its row makes way for its parts, so the button stays in place;
+ * anything else in the row gets a line under them too.
+ */
+@mixin error-under-text {
+
+	.gslider-product-carousel-card > .gslider-product-carousel-body > .gslider-product-carousel-actions:has(> .gslider-product-carousel-cart-message.is-error) {
+		display: contents;
+
+		> * {
+			grid-column: 1 / -1;
+		}
+
+		> .button:first-child {
+			grid-column: 2;
+			grid-row: 1 / span 9;
+			align-self: center;
+		}
+
+		> .gslider-product-carousel-cart-message {
+			margin-top: 10px;
+		}
+	}
+}
+
 /* A card two columns wide: the photo and the text have a column each. */
 @mixin wide-card {
 	--gslider-pc-small-actions: block;
@@ -804,8 +830,21 @@ $pagination: ".swiper-pagination-product-carousel";
 			display: none;
 		}
 
+		/* A note with a background of its own, so it is as clear on a dark
+		   card as on a white one. */
 		&.is-error {
-			color: #b32d2e;
+			box-sizing: border-box;
+			margin-top: 8px;
+			padding: 8px 10px;
+			border-radius: 8px;
+			background-color: #fdeceb;
+			color: #8f1d1b;
+			font-size: max(12px, 0.8125em);
+			line-height: 1.4;
+			text-align: start;
+			text-wrap: pretty;
+			white-space: normal;
+			overflow-wrap: anywhere;
 		}
 	}
 
@@ -1392,6 +1431,25 @@ $pagination: ".swiper-pagination-product-carousel";
 			> .button {
 				white-space: nowrap;
 			}
+
+			/* An error takes a line of its own across the card: its row
+			   makes way for its parts, so the button stays where it is. */
+			&:has(> .gslider-product-carousel-cart-message.is-error) {
+				display: contents;
+
+				> .gslider-product-carousel-cart-message {
+					flex: 0 0 100%;
+					order: 1;
+					margin: 0;
+				}
+
+				> .added_to_cart {
+					position: static;
+					flex: 0 0 100%;
+					order: 2;
+					text-align: end;
+				}
+			}
 		}
 
 		&:not(:last-child) {
@@ -1645,6 +1703,10 @@ $pagination: ".swiper-pagination-product-carousel";
 		padding-top: 8px;
 	}
 
+	.gslider-product-carousel-actions > .gslider-product-carousel-cart-message.is-error {
+		border-radius: 0;
+	}
+
 	--gslider-pc-image-inset: 14px;
 
 	.gslider-product-carousel-body > :not(.gslider-product-carousel-actions) {
@@ -1697,6 +1759,11 @@ $pagination: ".swiper-pagination-product-carousel";
 
 	.gslider-product-carousel-actions > .added_to_cart {
 		padding-bottom: 10px;
+	}
+
+	.gslider-product-carousel-actions > .gslider-product-carousel-cart-message.is-error {
+		flex: 1 1 calc(100% - 20px);
+		margin: 2px 10px 10px;
 	}
 
 	.gslider-product-carousel-body > :not(.gslider-product-carousel-actions) {
@@ -2036,10 +2103,7 @@ $pagination: ".swiper-pagination-product-carousel";
 		line-height: 1.3;
 	}
 
-	.gslider-product-carousel-actions > .gslider-product-carousel-cart-message.is-error {
-		max-width: 120px;
-		text-align: end;
-	}
+	@include error-under-text;
 
 	&.has-icon-button .gslider-product-carousel-actions > .button:not(.gslider-product-carousel-buy-now) {
 		width: 46px;
@@ -2104,13 +2168,18 @@ $pagination: ".swiper-pagination-product-carousel";
 		}
 
 		/* On a line of its own, partly in the card's padding. */
-		> .added_to_cart,
-		> .gslider-product-carousel-cart-message.is-error {
+		> .added_to_cart {
 			flex: 0 0 100%;
 			margin: 0;
 			padding: 0;
 			font-size: 13px;
 			text-align: center;
+		}
+
+		> .gslider-product-carousel-cart-message.is-error {
+			flex: 0 0 100%;
+			order: 1;
+			margin: 0;
 		}
 
 		&:has(> .added_to_cart) {
@@ -2278,14 +2347,6 @@ $pagination: ".swiper-pagination-product-carousel";
 			inset-inline: 0 auto;
 		}
 
-		/* Under the button and no wider, so an error does not move it. */
-		.gslider-product-carousel-cart-message.is-error {
-			flex: none;
-			width: 0;
-			min-width: 100%;
-			margin: 0;
-			margin-inline-end: -8px; /* The gap before it. */
-		}
 	}
 
 	.gslider-product-carousel-price del {
@@ -2471,6 +2532,8 @@ $pagination: ".swiper-pagination-product-carousel";
 				display: block;
 				margin: 6px 0 0;
 			}
+
+			@include error-under-text;
 		}
 	}
 }
