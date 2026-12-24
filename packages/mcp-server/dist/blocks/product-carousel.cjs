@@ -4122,6 +4122,12 @@ var buildCardStyles = (attributes2, wrapper) => {
       ].join(" ")
     ),
     rule2(nameLink, declare("color", attributes2.productNameColor)),
+    /* The dots of a shortened name take the colour of the name's element.
+       With `inherit` that is the theme's heading colour, as the link's. */
+    rule2(
+      `${wrapper} .gslider-product-carousel-name.is-clamped`,
+      attributes2.productNameColor === "inherit" ? "" : declare("color", attributes2.productNameColor)
+    ),
     rule2(
       `${nameLink}:hover, ${nameLink}:focus-visible`,
       declare("color", attributes2.productNameColorHover)
@@ -5600,7 +5606,7 @@ var noirStyles = {
   navigationArrowColorHover: "#0e1b18",
   navigationArrowNormalClassicColor: "#1f332d",
   navigationArrowHoverClassicColor: "#d9c9a3",
-  /* Card: nothing but the photo. */
+  /* Card: near black, with square corners; the photo reaches its edges. */
   productCardNormalClassicColor: "#0e1b18",
   productCardPaddingDesktop: box("0"),
   productCardPaddingMobile: emptyBox,
@@ -5608,58 +5614,53 @@ var noirStyles = {
   productCardBorderColor: "",
   productCardBorderHoverColor: "",
   productCardBorderDesktop: emptyBox,
-  productCardBorderRadiusDesktop: box("4"),
+  productCardBorderRadiusDesktop: emptyBox,
   productCardBoxShadowHoverCssValue: "",
-  /* Photo: 2:3, from a size large enough for it. */
+  /* Photo: 4:5, from a size large enough for it. */
   productImageSize: "woocommerce_single",
-  productImageRatio: "2/3",
+  productImageRatio: "4/5",
   imageHoverZoom: "zoom-in",
-  /* Text on the fade. */
-  contentPosition: allDevices("over"),
-  contentOverStyle: "fade",
+  /* Text on the panel under the photo. */
   showCategoryLabel: allDevices(true),
   showProductRating: allDevices(false),
   termLabelColor: "#d9c9a3",
   termLabelColorHover: "#f1ece0",
-  productNameFontSize: { Desktop: "24", Tablet: "22", Mobile: "22" },
+  productNameFontSize: { Desktop: "21", Tablet: "20", Mobile: "20" },
   productNameFontWeight: "400",
   productNameColor: "#f1ece0",
   productNameColorHover: "#d9c9a3",
-  productPriceFontSize: allDevices("16"),
+  priceBesideButton: true,
+  productPriceFontSize: allDevices("17"),
   productPriceFontWeight: "500",
   productPriceColor: "#f1ece0",
-  productRegularPriceColor: "#c4beb0",
+  productRegularPriceColor: "#b3ad9f",
   salePriceFirst: true,
   productDescriptionColor: "#d8d3c7",
   readMoreColor: "#d9c9a3",
   readMoreColorHover: "#f1ece0",
   productMetaColor: "#f1ece0",
-  productMetaLabelColor: "#c4beb0",
+  productMetaLabelColor: "#b3ad9f",
   ratingStarColor: "#d9c9a3",
   productStockColor: "#d8d3c7",
   stockBarColor: "#d9c9a3",
   stockBarTrackColor: "#46564f",
   saleCountdownColor: "#d9c9a3",
   saleCountdownBoxColor: "#1f332d",
-  /* The button: a gold outline that fills on hover. */
-  actionsFullWidth: allDevices(true),
-  productButtonFontSize: allDevices("15"),
-  productButtonFontWeight: "500",
-  productButtonColor: "#f1ece0",
+  /* The button: gold, light on hover. */
+  actionsFullWidth: allDevices(false),
+  productButtonFontSize: allDevices("14"),
+  productButtonFontWeight: "600",
+  productButtonColor: "#0e1b18",
   productButtonColorHover: "#0e1b18",
-  productButtonBackgroundColor: "transparent",
-  productButtonBackgroundColorHover: "#d9c9a3",
+  productButtonBackgroundColor: "#d9c9a3",
+  productButtonBackgroundColorHover: "#f1ece0",
   productButtonPaddingDesktop: {
     top: "11",
-    right: "16",
+    right: "18",
     bottom: "11",
-    left: "16"
+    left: "18"
   },
-  productButtonBorder: "solid",
-  productButtonBorderColor: "#d9c9a3",
-  productButtonBorderHoverColor: "#d9c9a3",
-  productButtonBorderDesktop: box("1"),
-  productButtonBorderRadiusDesktop: box("2"),
+  productButtonBorderRadiusDesktop: box("0"),
   /* Badges: gold on the photo, dark when sold out. */
   saleBadgeContent: "percentage",
   saleBadgePosition: "top-left",
@@ -5681,49 +5682,43 @@ var NoirPreview = () => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(
     fill: "none",
     "aria-hidden": "true",
     children: [
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { width: "120", height: "90", rx: "4", fill: "#0e1b18" }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "8", y: "6", width: "50", height: "71", rx: "2", fill: "#8d8a8f" }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "62", y: "6", width: "50", height: "71", rx: "2", fill: "#a3875f" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { width: "120", height: "90", rx: "4", fill: "#eceae4" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "8", y: "6", width: "50", height: "40", fill: "#b9b4ab" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "8", y: "46", width: "50", height: "32", fill: "#0e1b18" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "13", y: "51", width: "13", height: "2", rx: "1", fill: "#d9c9a3" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "13", y: "56", width: "30", height: "4", rx: "2", fill: "#f1ece0" }),
       /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
-        "path",
+        "rect",
         {
-          d: "M8 36h50v39a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2z",
-          fill: "#0e1b18",
-          fillOpacity: "0.35"
+          x: "13",
+          y: "64",
+          width: "40",
+          height: "0.75",
+          fill: "#d9c9a3",
+          fillOpacity: "0.4"
         }
       ),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "13", y: "69", width: "11", height: "3.5", rx: "1.75", fill: "#f1ece0" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "33", y: "67.5", width: "20", height: "6.5", fill: "#d9c9a3" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "62", y: "6", width: "50", height: "40", fill: "#a3875f" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "62", y: "46", width: "50", height: "32", fill: "#0e1b18" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "67", y: "51", width: "13", height: "2", rx: "1", fill: "#d9c9a3" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "67", y: "56", width: "24", height: "4", rx: "2", fill: "#f1ece0" }),
       /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
-        "path",
+        "rect",
         {
-          d: "M8 47h50v28a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2z",
-          fill: "#0e1b18",
-          fillOpacity: "0.75"
+          x: "67",
+          y: "64",
+          width: "40",
+          height: "0.75",
+          fill: "#d9c9a3",
+          fillOpacity: "0.4"
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
-        "path",
-        {
-          d: "M62 36h50v39a2 2 0 0 1-2 2H64a2 2 0 0 1-2-2z",
-          fill: "#0e1b18",
-          fillOpacity: "0.35"
-        }
-      ),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
-        "path",
-        {
-          d: "M62 47h50v28a2 2 0 0 1-2 2H64a2 2 0 0 1-2-2z",
-          fill: "#0e1b18",
-          fillOpacity: "0.75"
-        }
-      ),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "13", y: "50", width: "12", height: "2.5", rx: "1.25", fill: "#d9c9a3" }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "13", y: "55", width: "28", height: "4.5", rx: "2.25", fill: "#f1ece0" }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "13.5", y: "64.5", width: "39", height: "8", rx: "1", stroke: "#d9c9a3" }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "67", y: "50", width: "12", height: "2.5", rx: "1.25", fill: "#d9c9a3" }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "67", y: "55", width: "22", height: "4.5", rx: "2.25", fill: "#f1ece0" }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "67", y: "64", width: "40", height: "9", rx: "1", fill: "#d9c9a3" }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "8", y: "82", width: "104", height: "1.5", fill: "#46564f" }),
-      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "8", y: "82", width: "34", height: "1.5", fill: "#d9c9a3" })
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "67", y: "69", width: "11", height: "3.5", rx: "1.75", fill: "#f1ece0" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "87", y: "67.5", width: "20", height: "6.5", fill: "#d9c9a3" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "8", y: "83", width: "104", height: "1.5", fill: "#cfcabd" }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("rect", { x: "8", y: "83", width: "34", height: "1.5", fill: "#a88c4f" })
     ]
   }
 );
@@ -5731,7 +5726,7 @@ var presetNoir = {
   value: "noir",
   label: (0, import_i18n5.__)("Noir", "gslider-blocks"),
   description: (0, import_i18n5.__)(
-    "For premium shops: the photo is the whole card, with the category, a large light name, the price and an outlined button on a dark fade.",
+    "For premium shops: the whole photo over a near-black panel, with the category in small gold capitals, a light name, and the price beside a gold button.",
     "gslider-blocks"
   ),
   preview: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(NoirPreview, {}),

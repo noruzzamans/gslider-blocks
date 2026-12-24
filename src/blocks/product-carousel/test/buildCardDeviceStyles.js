@@ -99,6 +99,19 @@ describe( 'Product Carousel per-device card parts', () => {
 		);
 	} );
 
+	it( 'gives the dots of a shortened name the colour of the name', () => {
+		const NAME = `${ W } .gslider-product-carousel-name.is-clamped`;
+		expect(
+			buildCardStyles( { productNameColor: '#f1ece0' }, W )
+		).toContain( `${ NAME } { color: #f1ece0; }` );
+		// The theme's heading colour stays.
+		[ 'inherit', '' ].forEach( ( productNameColor ) =>
+			expect( buildCardStyles( { productNameColor }, W ) ).not.toContain(
+				NAME
+			)
+		);
+	} );
+
 	it( 'gives the cards their own colours in turn only when asked', () => {
 		const colors = {
 			productCardNormalClassicColor: '#ffffff',

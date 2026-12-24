@@ -289,6 +289,9 @@ $pagination: ".swiper-pagination-product-carousel";
 		 */
 		.button {
 			display: inline-block;
+
+			/* Some themes underline every link in the block editor. */
+			text-decoration: none;
 		}
 
 		/* A dark ring with a white gap shows on light and dark backgrounds alike. */
@@ -1713,11 +1716,16 @@ $pagination: ".swiper-pagination-product-carousel";
 }
 
 /*
- * Noir preset: a large light name, and a focus ring that shows on the dark
- * card.
+ * Noir preset: the photo reaches the edges of the card, and the text under it
+ * keeps a margin of its own. The focus ring shows on the dark card.
  */
 #{$wrapper}.is-preset-noir {
 	--gslider-pc-image-inset: 16px;
+
+	.gslider-product-carousel-image .gslider-product-carousel-out-of-stock,
+	.gslider-product-carousel-badge {
+		border-radius: 0;
+	}
 
 	/* The progress bar under the photos, not across their top. */
 	&:has(> .swiper-pagination-progressbar:not(.swiper-pagination-disabled, .swiper-pagination-lock)) {
@@ -1728,9 +1736,26 @@ $pagination: ".swiper-pagination-product-carousel";
 		top: calc(100% + 20px);
 	}
 
+	.gslider-product-carousel-body {
+		padding: 8px 20px 20px;
+	}
+
 	.gslider-product-carousel-name {
-		line-height: 1.2;
+		line-height: 1.3;
 		letter-spacing: -0.01em;
+	}
+
+	/* A thin line sets the price and the button apart from the name. */
+	.gslider-product-carousel-buy-line {
+		padding-top: 16px;
+
+		&::before {
+			content: "";
+			flex: 0 0 100%;
+			height: 1px;
+			margin-bottom: 8px;
+			background: #d9c9a340;
+		}
 	}
 
 	.gslider-product-carousel-name-link:focus-visible,
@@ -1740,6 +1765,14 @@ $pagination: ".swiper-pagination-product-carousel";
 		outline-offset: 2px;
 		box-shadow: none;
 	}
+}
+
+/* Weaker than the typography settings of the category, which still win. */
+#{$wrapper}:where(.is-preset-noir) .gslider-product-carousel-terms {
+	font-size: 0.6875em;
+	font-weight: 500;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
 }
 
 /*

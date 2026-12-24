@@ -311,6 +311,14 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 			].join( ' ' )
 		),
 		rule( nameLink, declare( 'color', attributes.productNameColor ) ),
+		/* The dots of a shortened name take the colour of the name's element.
+		   With `inherit` that is the theme's heading colour, as the link's. */
+		rule(
+			`${ wrapper } .gslider-product-carousel-name.is-clamped`,
+			attributes.productNameColor === 'inherit'
+				? ''
+				: declare( 'color', attributes.productNameColor )
+		),
 		rule(
 			`${ nameLink }:hover, ${ nameLink }:focus-visible`,
 			declare( 'color', attributes.productNameColorHover )

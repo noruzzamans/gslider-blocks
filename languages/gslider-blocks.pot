@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-24T04:20:14+00:00\n"
+"POT-Creation-Date: 2026-12-24T04:47:27+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -6441,12 +6441,12 @@ msgstr ""
 msgid "A desktop grid that leads with one large product and its button, and shows the others as small cards beside it. A row to swipe on tablets and phones."
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetNoir.js:162
+#: src/blocks/product-carousel/presets/presetNoir.js:155
 msgid "Noir"
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetNoir.js:163
-msgid "For premium shops: the photo is the whole card, with the category, a large light name, the price and an outlined button on a dark fade."
+#: src/blocks/product-carousel/presets/presetNoir.js:156
+msgid "For premium shops: the whole photo over a near-black panel, with the category in small gold capitals, a light name, and the price beside a gold button."
 msgstr ""
 
 #: src/blocks/product-carousel/presets/presetRunway.js:108
