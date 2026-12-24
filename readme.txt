@@ -9,7 +9,7 @@ License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://github.com/noruzzamans/gslider-blocks
 
-Post Carousel, WooCommerce Product Carousel, News Ticker, Logo, Image & Testimonial sliders for Gutenberg. Responsive, accessible & customizable.
+Post Carousel, Product Carousel for WooCommerce, News Ticker, Logo, Image & Testimonial sliders for Gutenberg. Responsive, accessible & customizable.
 
 == Description ==
 
@@ -84,7 +84,7 @@ Show posts, pages or any custom post type in a carousel, grid or ticker, straigh
 * Card details: featured image with fallback, category badges, author, absolute or relative date, reading time, comment count, excerpt, and Read More button
 * Transitions: Slide, Fade, Coverflow, Cube, Cards, and Flip, plus vertical direction, continuous marquee, and a desktop grid that turns into a carousel on phones
 * Thumbnail strip, autoplay progress line, and play/pause button
-* Google carousel structured data (ItemList and BlogPosting JSON-LD)
+* Structured data for search engines (ItemList and BlogPosting JSON-LD)
 * Converts from and to the core Latest Posts block, and from the core Query Loop
 * Right-to-left, reduced-motion, keyboard, and screen reader support
 
@@ -96,7 +96,7 @@ Show the latest headlines on one line, like a breaking-news bar.
 * Uses the same post query options as the Post Carousel
 
 **8. Product Carousel Block** (needs WooCommerce 9.8 or newer)
-Show WooCommerce products as a carousel of product cards, with every feature free.
+Show products from your WooCommerce store as a carousel of product cards, with every feature free.
 
 * 16 product sources: latest, featured, on sale, best sellers, top rated, related, upsells, cross-sells, category, tag, brand, any other product taxonomy, hand-picked, SKUs, recently viewed, and the products in the cart
 * Filters: categories, tags, attributes, brands, price range, stock status, product type, keyword, date, custom field, and author, plus exclusions
@@ -185,11 +185,11 @@ GSlider Blocks is 100% open-source software! We warmly welcome community contrib
 
 == AI Assistant & Developer Tooling ==
 
-GSlider Blocks provides an official, zero-cloud-cost Model Context Protocol (MCP) server for modern AI coding assistants (Claude Desktop, Cursor IDE, Antigravity, VS Code / Cline).
+GSlider Blocks has its own Model Context Protocol (MCP) server, which runs on your computer without cloud costs. It works with AI coding assistants that support MCP, such as Claude Desktop, Cursor, Antigravity, and Cline.
 
 Developers and designers can inspect block schemas, generate validated slider markup, and load starter design templates locally:
 
-* Official NPM Package: https://www.npmjs.com/package/@gslider/mcp-server
+* NPM Package: https://www.npmjs.com/package/@gslider/mcp-server
 * Instant NPX Runner: `npx -y @gslider/mcp-server`
 * MCP Developer Documentation: https://github.com/noruzzamans/gslider-blocks/tree/main/packages/mcp-server
 
@@ -206,6 +206,10 @@ This plugin bundles and uses the following open-source third-party libraries:
 * **Font Awesome Free SVG Icons** (v6.x)
   - Source: https://fontawesome.com/
   - License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+
+== Trademarks ==
+
+GSlider Blocks is an independent plugin. It is not affiliated with, endorsed by, or sponsored by Automattic, WooCommerce, Google, or any other company named on this page. WooCommerce is a trademark of Automattic Inc. All other product names and trademarks belong to their owners and are used here only to say what the plugin works with.
 
 == External Services ==
 
@@ -226,7 +230,7 @@ The plugin does not track usage or send any data about the site.
 1. All 8 blocks: Post Carousel, Product Carousel, Testimonial, Base Slider, Flexi Content, Image Slider, Logo Carousel, and News Ticker.
 2. Post Carousel: show posts, pages, or any custom post type, with 13 ready-made presets.
 3. Six of the 13 Post Carousel presets: Cinematic Hero, Overlay Grid, Editorial Split, Newsroom Stage, Coverflow, and Minimal Typographic.
-4. Product Carousel: show WooCommerce products with price, rating, sale badge, and Add to cart.
+4. Product Carousel: show products from your WooCommerce store with price, rating, sale badge, and Add to cart.
 5. Six of the 13 Product Carousel presets: Lookbook, Noir, Market, Candy, Big Sale, and Mosaic.
 6. Base Slider: a full-width hero slide with a title, text, and a button.
 7. Testimonial: customer reviews with star ratings and author photos.
@@ -238,7 +242,7 @@ The plugin does not track usage or send any data about the site.
 == Changelog ==
 
 = 1.2.4 – December 24, 2026 =
-* New Block: Product Carousel shows WooCommerce products in a carousel. Every feature is free.
+* New Block: Product Carousel shows the products of your WooCommerce store in a carousel. Every feature is free.
 * Product Carousel sources: 16 product sources, including best sellers, top rated, related products, upsells, cross-sells, brands, SKUs, recently viewed products, and the products in the cart.
 * Product Carousel filters: categories, tags, attributes, brands, exclusions, product type, price range, stock status, keyword, date, custom field, and author, with any or all matching.
 * Product Carousel cards: Add to cart, Buy now, quantity, variation swatches, quick view, lightbox, a second image on hover, video, badges, a sale countdown, a stock bar, and drag-to-reorder card parts.
