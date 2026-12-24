@@ -147,11 +147,17 @@ const buildHiddenPartsRule = ( attributes, device, wrapper ) => {
 		);
 	}
 
+	/* Big Sale's button ends its card, so without it the text needs a space
+	   there (style.scss reads this one). */
+	const noButton = isShown( attributes, 'showAddToCart', device )
+		? ''
+		: `${ card } { --gslider-pc-no-button: block; }`;
+
 	// Presets lay the parts out with stronger selectors, hence `!important`.
 	return hidden.length
 		? `@media only screen and ${ DEVICE_MEDIA[ device ] } { ${ hidden.join(
 				', '
-		  ) } { display: none !important; } }`
+		  ) } { display: none !important; } ${ noButton } }`
 		: '';
 };
 

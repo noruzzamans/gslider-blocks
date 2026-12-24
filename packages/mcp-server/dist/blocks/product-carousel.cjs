@@ -3975,9 +3975,10 @@ var buildHiddenPartsRule = (attributes2, device, wrapper) => {
       `${card} .gslider-product-carousel-actions > .gslider-product-carousel-quick-view-button`
     );
   }
+  const noButton = isShown(attributes2, "showAddToCart", device) ? "" : `${card} { --gslider-pc-no-button: block; }`;
   return hidden.length ? `@media only screen and ${DEVICE_MEDIA2[device]} { ${hidden.join(
     ", "
-  )} { display: none !important; } }` : "";
+  )} { display: none !important; } ${noButton} }` : "";
 };
 var buildCardStyles = (attributes2, wrapper) => {
   const card = `${wrapper} .gslider-product-carousel-card`;

@@ -31,10 +31,10 @@ describe( 'Product Carousel per-device card parts', () => {
 		);
 
 		expect( css ).toContain(
-			`@media only screen and (min-width: 1025px) { ${ CARD } .gslider-product-carousel-buy-now { display: none !important; } }`
+			`@media only screen and (min-width: 1025px) { ${ CARD } .gslider-product-carousel-buy-now { display: none !important; }  }`
 		);
 		expect( css ).toContain(
-			`@media only screen and (max-width: 767px) { ${ CARD } .gslider-product-carousel-actions, ${ CARD } .gslider-product-carousel-buy-now { display: none !important; } }`
+			`@media only screen and (max-width: 767px) { ${ CARD } .gslider-product-carousel-actions, ${ CARD } .gslider-product-carousel-buy-now { display: none !important; } ${ CARD } { --gslider-pc-no-button: block; } }`
 		);
 		expect( css ).not.toContain( '(min-width: 768px)' );
 		// No display where the part shows: the preset decides.

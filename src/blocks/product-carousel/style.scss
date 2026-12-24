@@ -1825,14 +1825,17 @@ $pagination: ".swiper-pagination-product-carousel";
 		border-radius: 999px;
 	}
 
-	/* The space over the button is the text's own, so a card without the
-	   button keeps it. */
-	.gslider-product-carousel-body > :not(.gslider-product-carousel-actions):is(:last-child, :has(+ .gslider-product-carousel-actions)) {
-		padding-bottom: 12px;
+	/* The button reaches the edge of the card. On a device that hides it
+	   (buildCardStyles), the text keeps a space of its own there. */
+	.gslider-product-carousel-body::after {
+		content: "";
+		display: var(--gslider-pc-no-button, none);
+		flex: none;
+		height: 12px;
 	}
 
-	&.is-preset-big-sale .gslider-product-carousel-card > .gslider-product-carousel-body > .gslider-product-carousel-actions {
-		padding-top: 0;
+	.gslider-product-carousel-actions {
+		padding-top: 16px;
 	}
 
 	/* The ring stays inside the button, on the edge of the card. */
