@@ -1,6 +1,6 @@
 <?php
 /**
- * Title: WooCommerce Featured Product Hero
+ * Title: Featured Product Hero
  * Slug: gslider-blocks/woocommerce-featured-product-hero
  * Categories: gslider-blocks, featured
  * Keywords: woocommerce, products, featured, hero, spotlight

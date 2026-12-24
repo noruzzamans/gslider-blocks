@@ -1,6 +1,6 @@
 <?php
 /**
- * Title: WooCommerce Best Sellers Carousel
+ * Title: Best Sellers Product Carousel
  * Slug: gslider-blocks/woocommerce-best-sellers-carousel
  * Categories: gslider-blocks, featured
  * Keywords: woocommerce, products, best sellers, shop, carousel

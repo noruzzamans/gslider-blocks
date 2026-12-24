@@ -1,6 +1,6 @@
 <?php
 /**
- * Title: WooCommerce On Sale Now Carousel
+ * Title: On Sale Now Product Carousel
  * Slug: gslider-blocks/woocommerce-on-sale-countdown-carousel
  * Categories: gslider-blocks, featured
  * Keywords: woocommerce, products, sale, deals, countdown

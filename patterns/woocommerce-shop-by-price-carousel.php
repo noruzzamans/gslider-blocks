@@ -1,6 +1,6 @@
 <?php
 /**
- * Title: WooCommerce Shop by Price Carousel
+ * Title: Shop by Price Product Carousel
  * Slug: gslider-blocks/woocommerce-shop-by-price-carousel
  * Categories: gslider-blocks, featured
  * Keywords: woocommerce, products, price, budget, gifts

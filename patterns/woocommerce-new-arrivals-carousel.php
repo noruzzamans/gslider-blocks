@@ -1,6 +1,6 @@
 <?php
 /**
- * Title: WooCommerce New Arrivals Carousel
+ * Title: New Arrivals Product Carousel
  * Slug: gslider-blocks/woocommerce-new-arrivals-carousel
  * Categories: gslider-blocks, featured
  * Keywords: woocommerce, products, new arrivals, latest, carousel

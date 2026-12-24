@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-24T07:54:06+00:00\n"
+"POT-Creation-Date: 2026-12-24T09:56:00+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -785,7 +785,7 @@ msgid "shop"
 msgstr ""
 
 #: includes/Classes/RegistrationPatterns.php:374
-msgid "WooCommerce Best Sellers Carousel"
+msgid "Best Sellers Product Carousel"
 msgstr ""
 
 #: includes/Classes/RegistrationPatterns.php:375
@@ -815,7 +815,7 @@ msgid "best sellers"
 msgstr ""
 
 #: includes/Classes/RegistrationPatterns.php:385
-msgid "WooCommerce New Arrivals Carousel"
+msgid "New Arrivals Product Carousel"
 msgstr ""
 
 #: includes/Classes/RegistrationPatterns.php:386
@@ -831,7 +831,7 @@ msgid "latest"
 msgstr ""
 
 #: includes/Classes/RegistrationPatterns.php:396
-msgid "WooCommerce On Sale Now Carousel"
+msgid "On Sale Now Product Carousel"
 msgstr ""
 
 #: includes/Classes/RegistrationPatterns.php:397
@@ -851,7 +851,7 @@ msgid "countdown"
 msgstr ""
 
 #: includes/Classes/RegistrationPatterns.php:407
-msgid "WooCommerce Featured Product Hero"
+msgid "Featured Product Hero"
 msgstr ""
 
 #: includes/Classes/RegistrationPatterns.php:408
@@ -867,7 +867,7 @@ msgid "spotlight"
 msgstr ""
 
 #: includes/Classes/RegistrationPatterns.php:418
-msgid "WooCommerce Related Products Carousel"
+msgid "Related Products Carousel"
 msgstr ""
 
 #: includes/Classes/RegistrationPatterns.php:419
@@ -883,7 +883,7 @@ msgid "single product"
 msgstr ""
 
 #: includes/Classes/RegistrationPatterns.php:429
-msgid "WooCommerce Shop by Price Carousel"
+msgid "Shop by Price Product Carousel"
 msgstr ""
 
 #: includes/Classes/RegistrationPatterns.php:430

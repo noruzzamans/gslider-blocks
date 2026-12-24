@@ -1,6 +1,6 @@
 <?php
 /**
- * Title: WooCommerce Related Products Carousel
+ * Title: Related Products Carousel
  * Slug: gslider-blocks/woocommerce-related-products-carousel
  * Categories: gslider-blocks, featured
  * Keywords: woocommerce, products, related, single product, carousel

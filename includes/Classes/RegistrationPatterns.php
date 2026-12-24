@@ -371,7 +371,7 @@ if ( ! class_exists( RegistrationPatterns::class, false ) ) {
 					],
 				],
 				'gslider-blocks/woocommerce-best-sellers-carousel' => [
-					'title'       => __( 'WooCommerce Best Sellers Carousel', 'gslider-blocks' ),
+					'title'       => __( 'Best Sellers Product Carousel', 'gslider-blocks' ),
 					'description' => __( 'Your store\'s best-selling products as a carousel of product cards with prices, ratings and add to cart buttons. Shows only while WooCommerce is active.', 'gslider-blocks' ),
 					'keywords'    => [
 						__( 'woocommerce', 'gslider-blocks' ),
@@ -382,7 +382,7 @@ if ( ! class_exists( RegistrationPatterns::class, false ) ) {
 					],
 				],
 				'gslider-blocks/woocommerce-new-arrivals-carousel' => [
-					'title'       => __( 'WooCommerce New Arrivals Carousel', 'gslider-blocks' ),
+					'title'       => __( 'New Arrivals Product Carousel', 'gslider-blocks' ),
 					'description' => __( 'Your newest products as a carousel of product cards with prices, ratings and add to cart buttons. Shows only while WooCommerce is active.', 'gslider-blocks' ),
 					'keywords'    => [
 						__( 'woocommerce', 'gslider-blocks' ),
@@ -393,7 +393,7 @@ if ( ! class_exists( RegistrationPatterns::class, false ) ) {
 					],
 				],
 				'gslider-blocks/woocommerce-on-sale-countdown-carousel' => [
-					'title'       => __( 'WooCommerce On Sale Now Carousel', 'gslider-blocks' ),
+					'title'       => __( 'On Sale Now Product Carousel', 'gslider-blocks' ),
 					'description' => __( 'Products on sale as deal cards: the discount in the badge, a countdown to the end of each sale and a bar of the stock left. Shows only while WooCommerce is active.', 'gslider-blocks' ),
 					'keywords'    => [
 						__( 'woocommerce', 'gslider-blocks' ),
@@ -404,7 +404,7 @@ if ( ! class_exists( RegistrationPatterns::class, false ) ) {
 					],
 				],
 				'gslider-blocks/woocommerce-featured-product-hero' => [
-					'title'       => __( 'WooCommerce Featured Product Hero', 'gslider-blocks' ),
+					'title'       => __( 'Featured Product Hero', 'gslider-blocks' ),
 					'description' => __( 'Your featured products one at a time: a large image beside the name, price, description and add to cart button, changing with a fade. Shows only while WooCommerce is active.', 'gslider-blocks' ),
 					'keywords'    => [
 						__( 'woocommerce', 'gslider-blocks' ),
@@ -415,7 +415,7 @@ if ( ! class_exists( RegistrationPatterns::class, false ) ) {
 					],
 				],
 				'gslider-blocks/woocommerce-related-products-carousel' => [
-					'title'       => __( 'WooCommerce Related Products Carousel', 'gslider-blocks' ),
+					'title'       => __( 'Related Products Carousel', 'gslider-blocks' ),
 					'description' => __( 'Products related to the product of the page, for the single product template. Without a product it shows best sellers. Shows only while WooCommerce is active.', 'gslider-blocks' ),
 					'keywords'    => [
 						__( 'woocommerce', 'gslider-blocks' ),
@@ -426,7 +426,7 @@ if ( ! class_exists( RegistrationPatterns::class, false ) ) {
 					],
 				],
 				'gslider-blocks/woocommerce-shop-by-price-carousel' => [
-					'title'       => __( 'WooCommerce Shop by Price Carousel', 'gslider-blocks' ),
+					'title'       => __( 'Shop by Price Product Carousel', 'gslider-blocks' ),
 					'description' => __( 'Products priced at 25 or less in your store currency, cheapest first, for gift guides and budget picks. Change the price range in the Products panel. Shows only while WooCommerce is active.', 'gslider-blocks' ),
 					'keywords'    => [
 						__( 'woocommerce', 'gslider-blocks' ),
