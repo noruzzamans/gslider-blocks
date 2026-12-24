@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-24T06:11:35+00:00\n"
+"POT-Creation-Date: 2026-12-24T06:53:15+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -6417,11 +6417,11 @@ msgstr ""
 msgid "For gifts, kids and accessories: every card has its own soft color, the product stands straight on it, and a round button adds it to the cart."
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetJournal.js:145
+#: src/blocks/product-carousel/presets/presetJournal.js:152
 msgid "Journal"
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetJournal.js:146
+#: src/blocks/product-carousel/presets/presetJournal.js:153
 msgid "Reads like a magazine page: a tall photo beside a large light name and a few lines about the product, with a link to buy at the bottom."
 msgstr ""
 
@@ -6433,19 +6433,35 @@ msgstr ""
 msgid "For a new arrival or a campaign: one product at a time, with a large photo beside a very large name, the short description, the price and the button. Autoplay is ready to switch on."
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetMosaic.js:152
+#: src/blocks/product-carousel/presets/presetLookbook.js:138
+msgid "Lookbook"
+msgstr ""
+
+#: src/blocks/product-carousel/presets/presetLookbook.js:139
+msgid "The photo is the whole card: a large name and the price stand on its lower part, with a round button to add the product. For fashion, jewelry and other shops with strong photos."
+msgstr ""
+
+#: src/blocks/product-carousel/presets/presetMarket.js:192
+msgid "Market"
+msgstr ""
+
+#: src/blocks/product-carousel/presets/presetMarket.js:193
+msgid "For groceries, pharmacies and food: small cards with the whole product, the price first, and a quantity field beside the basket button."
+msgstr ""
+
+#: src/blocks/product-carousel/presets/presetMosaic.js:159
 msgid "Mosaic"
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetMosaic.js:153
+#: src/blocks/product-carousel/presets/presetMosaic.js:160
 msgid "A desktop grid that leads with one large product and its button, and shows the others as small cards beside it. A row to swipe on tablets and phones."
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetNoir.js:155
+#: src/blocks/product-carousel/presets/presetNoir.js:162
 msgid "Noir"
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetNoir.js:156
+#: src/blocks/product-carousel/presets/presetNoir.js:163
 msgid "For premium shops: the whole photo over a near-black panel, with the category in small gold capitals, a light name, and the price beside a gold button."
 msgstr ""
 
@@ -6457,11 +6473,11 @@ msgstr ""
 msgid "For fashion: tall photos side by side with the name and the price on one line. On hover a bar with the add to cart text slides up; touch screens always show it. Made for full width."
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetSpec.js:175
+#: src/blocks/product-carousel/presets/presetSpec.js:182
 msgid "Spec"
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetSpec.js:176
+#: src/blocks/product-carousel/presets/presetSpec.js:183
 msgid "For electronics, tools and parts: the rating, the stock status, a table of brand, weight and SKU, and the price beside a button that is always there, so products can be compared."
 msgstr ""
 
@@ -6473,11 +6489,11 @@ msgstr ""
 msgid "One product in the middle with a tall photo, a large name and a button centered under it, between smaller, faded photos of the next ones."
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetStudio.js:139
+#: src/blocks/product-carousel/presets/presetStudio.js:146
 msgid "Studio"
 msgstr ""
 
-#: src/blocks/product-carousel/presets/presetStudio.js:140
+#: src/blocks/product-carousel/presets/presetStudio.js:147
 msgid "Tall photos with no card around them. On hover the second photo shows with the add to cart and quick view buttons on it; touch screens always show the buttons."
 msgstr ""
 

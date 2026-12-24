@@ -740,14 +740,17 @@ $pagination: ".swiper-pagination-product-carousel";
 			min-height: 32px;
 			padding: 0 6px;
 			border: 0;
+			border-radius: 0;
 			background: none;
+			box-shadow: none; /* Some themes give every button one. */
 			color: inherit;
 			font: inherit;
 			line-height: 1;
 			cursor: pointer;
 		}
 
-		input {
+		/* With its class, so it wins over a theme's shop styles for number fields. */
+		input.gslider-product-carousel-quantity-input {
 			width: 3.2em;
 			min-height: 32px;
 			padding: 0;
@@ -1507,8 +1510,10 @@ $pagination: ".swiper-pagination-product-carousel";
  */
 #{$wrapper}.is-preset-studio,
 #{$wrapper}.is-preset-runway,
+#{$wrapper}.is-preset-lookbook,
 #{$wrapper}.is-preset-big-sale,
 #{$wrapper}.is-preset-spec,
+#{$wrapper}.is-preset-market,
 #{$wrapper}.is-preset-noir,
 #{$wrapper}.is-preset-candy,
 #{$wrapper}.is-preset-launch,
@@ -1916,6 +1921,175 @@ $pagination: ".swiper-pagination-product-carousel";
 
 [dir="rtl"] #{$wrapper}.has-icon-button .gslider-product-carousel-actions > .button:not(.product_type_simple.add_to_cart_button)::before {
 	transform: scaleX(-1);
+}
+
+/*
+ * Lookbook preset: the text on the photo, close together at its foot. The
+ * focus ring shows on the dark part.
+ */
+#{$wrapper}.is-preset-lookbook {
+	--gslider-pc-image-inset: 14px;
+
+	.gslider-product-carousel-name {
+		letter-spacing: -0.02em;
+		line-height: 1.15;
+	}
+
+	.gslider-product-carousel-buy-line {
+		padding-top: 6px;
+	}
+
+	.gslider-product-carousel-price del {
+		font-size: 0.85em;
+	}
+
+	.gslider-product-carousel-name-link:focus-visible,
+	.gslider-product-carousel-terms a:focus-visible,
+	.gslider-product-carousel-actions .button:focus-visible,
+	.gslider-product-carousel-actions .added_to_cart:focus-visible {
+		outline: 2px solid #fff;
+		outline-offset: 2px;
+		box-shadow: none;
+	}
+}
+
+/*
+ * Market preset: the whole product on a pale tile. Photos on white blend into
+ * the tile, so no white box shows on it.
+ */
+#{$wrapper}.is-preset-market {
+	--gslider-pc-image-inset: 8px;
+
+	.gslider-product-carousel-image-link {
+		display: block;
+		border-radius: 10px;
+		background-color: #f4f3ee;
+	}
+
+	.gslider-product-carousel-image img {
+		mix-blend-mode: multiply;
+	}
+
+	.gslider-product-carousel-name {
+		margin: 2px 0;
+		line-height: 1.35;
+	}
+
+	/* The number and its unit say what it is; screen readers get the name. */
+	.gslider-product-carousel-meta-item.is-weight dt {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.gslider-product-carousel-price {
+		padding-top: 10px;
+		letter-spacing: -0.02em;
+		line-height: 1.25;
+
+		del {
+			font-size: 0.7em;
+			letter-spacing: 0;
+		}
+	}
+
+	/* The quantity and the button share a line, or have one each where a
+	   narrow card has no room for both. */
+	.gslider-product-carousel-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+
+		> .button {
+			flex: 1 0 44px;
+			margin: 0;
+			text-align: center;
+		}
+
+		/* A line under them: View cart, and that the product is in the cart. */
+		&:has(> .added_to_cart)::after,
+		&:has(> .gslider-product-carousel-cart-message:not(:empty))::after {
+			content: "";
+			flex: 0 0 100%;
+			order: 1;
+		}
+
+		> .added_to_cart,
+		> .gslider-product-carousel-cart-message {
+			order: 2;
+			flex: none;
+			margin: -8px 0 0;
+			padding: 0;
+			font-size: 13px;
+			line-height: 1.5;
+		}
+
+		> .gslider-product-carousel-cart-message {
+			order: 3;
+			flex: 1 1 0;
+		}
+
+		> .added_to_cart {
+			color: #1d1c17;
+			font-weight: 600;
+			text-decoration: underline;
+			text-underline-offset: 0.2em;
+		}
+
+		&:has(> .added_to_cart) > .gslider-product-carousel-cart-message {
+			text-align: end;
+		}
+	}
+
+	.gslider-product-carousel-quantity {
+		flex: 99 1 92px;
+		margin: 0;
+		border: 0;
+		border-radius: 12px;
+		background: #f1f0ea;
+		color: #1d1c17;
+
+		button {
+			flex: 1 0 30px;
+			min-width: 30px;
+			min-height: 44px;
+			padding: 0;
+			border-radius: 12px;
+			font-size: 18px;
+		}
+
+		input.gslider-product-carousel-quantity-input {
+			flex: 1 1 28px;
+			min-width: 0;
+			width: 28px;
+			min-height: 44px;
+			font-size: 15px;
+			font-weight: 600;
+		}
+	}
+
+	&.has-icon-button .gslider-product-carousel-actions > .button:not(.gslider-product-carousel-buy-now) {
+		flex: 1 0 44px;
+		width: auto;
+		height: 44px;
+
+		/* A basket: a plus would look like the one of the quantity. */
+		&.product_type_simple.add_to_cart_button::before {
+			mask: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27%23000%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M4%2010h16l-1.6%208.4a2%202%200%200%201-2%201.6H7.6a2%202%200%200%201-2-1.6L4%2010zM8%2010l3-6M16%2010l-3-6M10%2013.5v3M14%2013.5v3%27/%3E%3C/svg%3E) center / contain no-repeat;
+		}
+	}
+
+	/* Without a quantity beside it there is room for the button's text. */
+	&.has-icon-button .gslider-product-carousel-actions:not(:has(> .gslider-product-carousel-quantity)) > .button:not(.gslider-product-carousel-buy-now, .loading) {
+		font-size: 14px;
+
+		&::before {
+			display: none;
+		}
+	}
 }
 
 /*

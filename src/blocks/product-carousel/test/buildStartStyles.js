@@ -75,8 +75,10 @@ describe( 'Product Carousel start layout', () => {
 		expect( phoneColumns ).toEqual( {
 			studio: 1.25,
 			runway: 1.25,
+			lookbook: 1.25,
 			'big-sale': 1.25,
 			spec: 1.25,
+			market: 2,
 			noir: 1.25,
 			candy: 1.25,
 			launch: 1,

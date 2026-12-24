@@ -9,8 +9,10 @@
   "presets": [
     "studio",
     "runway",
+    "lookbook",
     "big-sale",
     "spec",
+    "market",
     "noir",
     "candy",
     "launch",

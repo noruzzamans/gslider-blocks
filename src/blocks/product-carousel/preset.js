@@ -1,7 +1,9 @@
 import presetStudio, { studioStyles } from './presets/presetStudio';
 import presetRunway, { runwayStyles } from './presets/presetRunway';
+import presetLookbook, { lookbookStyles } from './presets/presetLookbook';
 import presetBigSale, { bigSaleStyles } from './presets/presetBigSale';
 import presetSpec, { specStyles } from './presets/presetSpec';
+import presetMarket, { marketStyles } from './presets/presetMarket';
 import presetNoir, { noirStyles } from './presets/presetNoir';
 import presetCandy, { candyStyles } from './presets/presetCandy';
 import presetLaunch, { launchStyles } from './presets/presetLaunch';
@@ -22,8 +24,10 @@ export const DEFAULT_PRESET = 'studio';
 export const presetStyles = {
 	studio: studioStyles,
 	runway: runwayStyles,
+	lookbook: lookbookStyles,
 	'big-sale': bigSaleStyles,
 	spec: specStyles,
+	market: marketStyles,
 	noir: noirStyles,
 	candy: candyStyles,
 	launch: launchStyles,
@@ -40,8 +44,10 @@ export const presetStyles = {
 export const PRODUCT_CAROUSEL_PRESETS = [
 	presetStudio,
 	presetRunway,
+	presetLookbook,
 	presetBigSale,
 	presetSpec,
+	presetMarket,
 	presetNoir,
 	presetCandy,
 	presetLaunch,
