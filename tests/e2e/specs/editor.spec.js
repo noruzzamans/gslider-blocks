@@ -618,9 +618,6 @@ test( 'a new product carousel goes from loading straight to its slider', async (
 		const seen = await page.evaluate( async () => {
 			const { createBlock } = window.wp.blocks;
 			const { dispatch } = window.wp.data;
-			const canvas = document.querySelector(
-				'iframe[name="editor-canvas"]'
-			).contentDocument;
 			dispatch( 'core/block-editor' ).resetBlocks( [
 				createBlock( 'gslider-blocks/product-carousel' ),
 			] );
@@ -628,6 +625,13 @@ test( 'a new product carousel goes from loading straight to its slider', async (
 			const end = Date.now() + 30000;
 			while ( Date.now() < end && ! looks.includes( 'slider' ) ) {
 				await new Promise( window.requestAnimationFrame );
+				// WebKit can give the canvas a new document after it is ready.
+				const canvas = document.querySelector(
+					'iframe[name="editor-canvas"]'
+				)?.contentDocument;
+				if ( ! canvas ) {
+					continue;
+				}
 				let look = '';
 				const image = canvas.querySelector(
 					'.swiper-initialized .swiper-slide img'
