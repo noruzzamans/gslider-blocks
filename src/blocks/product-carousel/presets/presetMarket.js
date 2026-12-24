@@ -9,7 +9,7 @@ import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
  *
  * It starts from the shared base values, so it sets every key of the shared
  * preset key set. On white the text #1d1c17 is 17:1 and the details #5f5d52
- * 6.6:1; the button is #1d1c17 on #ffd12e (11.8:1), on hover on #f5bd00
+ * 6.6:1; the button is #1d1c17 on #ffd12e (11.7:1), on hover on #f5bd00
  * (9.9:1). A product without a quantity field, such as one with options,
  * shows its button's text across the card (style.scss).
  */

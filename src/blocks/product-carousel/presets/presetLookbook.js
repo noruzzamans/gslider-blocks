@@ -9,7 +9,7 @@ import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
  *
  * It starts from the shared base values, so it sets every key of the shared
  * preset key set. The fade is #101216 and at least 80% opaque behind the
- * text, so on a white photo the white name is still 11:1. The button is
+ * text, so on a white photo the white name is still 10:1. The button is
  * #101216 on white (18.7:1), on hover on #dfe3e8 (14.5:1).
  */
 export const lookbookStyles = {
