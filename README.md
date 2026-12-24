@@ -43,7 +43,7 @@
     <img src="https://img.shields.io/badge/License-GPLv2+-green.svg" alt="License">
   </a>
   <a href="https://swiperjs.com/">
-    <img src="https://img.shields.io/badge/Engine-Swiper%2011-red.svg" alt="Swiper 11">
+    <img src="https://img.shields.io/badge/Engine-Swiper%2014-red.svg" alt="Swiper 14">
   </a>
   <a href="https://noruzzamans.github.io/gslider-blocks/">
     <img src="https://img.shields.io/badge/Storybook-Live%20Explorer-ff4785.svg?logo=storybook" alt="Storybook Design System">
@@ -74,14 +74,14 @@
 
 ## 📖 About & Value Proposition
 
-**GSlider Blocks** is an enterprise-grade Gutenberg carousel library designed for production WordPress websites. Built with modern React, PSR-4 PHP architecture, and Swiper 11, it delivers fluid hardware-accelerated animations, zero block invalidations, and native Headless/AI support without any jQuery dependencies.
+**GSlider Blocks** is an enterprise-grade Gutenberg carousel library designed for production WordPress websites. Built with modern React, PSR-4 PHP architecture, and Swiper 14, it delivers fluid hardware-accelerated animations, zero block invalidations, and native Headless/AI support without any jQuery dependencies.
 
 ### Why GSlider Blocks?
 
 | Feature | GSlider Blocks | Typical Slider Plugins |
 | :--- | :---: | :---: |
 | **Gutenberg Native** | ✅ Direct block canvas editing | ❌ Shortcodes or detached builders |
-| **Performance & Weight** | ✅ Hardware-accelerated Swiper 11, Zero jQuery | ❌ Heavy jQuery, bloated CSS bundles |
+| **Performance & Weight** | ✅ Hardware-accelerated Swiper 14, Zero jQuery | ❌ Heavy jQuery, bloated CSS bundles |
 | **Dynamic CSS Pipeline** | ✅ Scoped, deduplicated CSS generated via dynamic style engine instead of `style=""` attributes | ❌ Polluted inline `style=""` attributes |
 | **Responsive Architecture** | ✅ Dedicated 3-device controls (Desktop, Tablet, Mobile) | ⚠️ Generic breakpoint guessing |
 | **Local AI Integration** | ✅ Model Context Protocol (MCP) server ($0 cloud cost) | ❌ No AI schema support |
@@ -111,14 +111,15 @@ GSlider Blocks features an enterprise **23-component design system** modeled dir
 | 1 | 🎯 **Base Slider** | High-impact homepage hero sliders with headings, CTAs & custom backgrounds | ✅ Production |
 | 2 | 📝 **Flexi Content** | Full creative freedom: nest any WordPress block inside responsive slides | ✅ Production |
 | 3 | 🏢 **Logo Carousel** | Client & partner brand showcases with grayscale hover animations and links | ✅ Production |
-| 4 | 🖼️ **Image Slider** | Photography & product carousels with built-in Lightbox and captions | ✅ Production |
+| 4 | 🖼️ **Image Slider** | Photography carousels with built-in Lightbox and captions | ✅ Production |
 | 5 | ⭐ **Testimonial Carousel** | Social proof reviews with fractional star ratings, avatars & quotes | ✅ Production |
-| 6 | 👥 **Team Carousel** | Staff & member profiles with bios, social links, and modal popups | 📋 Roadmap |
-| 7 | 🎥 **Video Carousel** | Responsive video sliders for YouTube, Vimeo & self-hosted MP4 videos | 📋 Roadmap |
-| 8 | 📊 **Stats Carousel** | Animated milestone metric counters and achievement sliders | 📋 Roadmap |
-| 9 | 🏆 **Awards Carousel** | Certification badges, client honors & industry recognition sliders | 📋 Roadmap |
-| 10 | 📰 **Post Carousel** | Dynamic query slider for WordPress blog posts and Custom Post Types | 📋 Roadmap |
-| 11 | 🛒 **Product Carousel** | WooCommerce products as a carousel of product cards: 16 sources, many filters, 13 presets, 6 shop patterns, quick view and add to cart, every feature free | 🧪 Next release (1.2.4) |
+| 6 | 📰 **Post Carousel** | Posts, pages or any custom post type from a query, as a carousel, grid or marquee, with 13 presets | ✅ Production |
+| 7 | 🗞️ **News Ticker** | The latest headlines on one line, with step, marquee, vertical and typewriter styles | ✅ Production |
+| 8 | 🛒 **Product Carousel** | WooCommerce products as a carousel of product cards: 16 sources, many filters, 13 presets, 6 shop sections, quick view, variation swatches and add to cart, every feature free (needs WooCommerce 9.8 or newer) | ✅ Production |
+| 9 | 👥 **Team Carousel** | Staff & member profiles with bios, social links, and modal popups | 📋 Roadmap |
+| 10 | 🎥 **Video Carousel** | Responsive video sliders for YouTube, Vimeo & self-hosted MP4 videos | 📋 Roadmap |
+| 11 | 📊 **Stats Carousel** | Animated milestone metric counters and achievement sliders | 📋 Roadmap |
+| 12 | 🏆 **Awards Carousel** | Certification badges, client honors & industry recognition sliders | 📋 Roadmap |
 
 > [!TIP]
 > ### ⭐ Love GSlider Blocks? Give it a Star on GitHub!
