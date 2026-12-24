@@ -612,9 +612,14 @@ export const buildElementVisibilityStyles = ( attributes, device ) => {
  */
 const buildLabelAlignment = ( attributes, prefix, device ) => {
 	const get = ( name ) => attributes[ `${ prefix }${ name }` ];
+	// A margin set for a wider screen also applies on this one.
+	const widths = [ 'Desktop', 'Tablet', 'Mobile' ];
+	const hasOwnMargin = widths
+		.slice( 0, widths.indexOf( device ) + 1 )
+		.some( ( each ) => get( `${ each }MarginCssStyle` ) );
 	if (
 		! [ 'horizontal', 'timeline' ].includes( attributes.postLayoutMode ) ||
-		get( `${ device }MarginCssStyle` ) ||
+		hasOwnMargin ||
 		get( 'NormalBackgroundType' ) === 'gradient' ||
 		get( 'NormalClassicColor' ) ||
 		( get( 'Border' ) && get( 'Border' ) !== 'none' ) ||
@@ -642,9 +647,20 @@ const buildLabelAlignment = ( attributes, prefix, device ) => {
  * @return {string} CSS string.
  */
 export const buildCardFooterStyles = ( attributes, device ) => {
-	const { blockId, postLayoutMode, carouselPerColumn } = attributes;
+	const {
+		blockId,
+		postLayoutMode,
+		carouselMode,
+		carouselPerColumn,
+		desktopGridColumns,
+	} = attributes;
+	// The desktop grid of the mobile-only mode has a column count of its own.
+	const columnsOn = ( each ) =>
+		carouselMode === 'mobile-only' && each === 'Desktop'
+			? desktopGridColumns ?? 3
+			: carouselPerColumn?.[ each ];
 	const isSingle = ( each ) =>
-		each !== 'Mobile' && Number( carouselPerColumn?.[ each ] ) === 1;
+		each !== 'Mobile' && Number( columnsOn( each ) ) === 1;
 	if (
 		postLayoutMode !== 'horizontal' ||
 		! ( isSingle( 'Desktop' ) || isSingle( 'Tablet' ) )

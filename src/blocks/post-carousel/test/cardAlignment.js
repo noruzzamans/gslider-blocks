@@ -55,6 +55,17 @@ describe( 'Post Carousel: category label', () => {
 				)
 			).not.toContain( 'margin-left' )
 		);
+		// A margin set for desktop also applies on a tablet.
+		expect(
+			buildCategoryStyles(
+				padded( {
+					postLayoutMode: 'horizontal',
+					postCategoryDesktopMarginCssStyle: '0px 20px 12px 20px',
+					postCategoryItemTabletPaddingCssStyle: '4px 8px 4px 8px',
+				} ),
+				'Tablet'
+			)
+		).not.toContain( 'margin-left' );
 	} );
 } );
 
@@ -74,6 +85,22 @@ describe( 'Post Carousel: free space in a split card', () => {
 		expect( space( one, 'Desktop' ) ).toBe( '0' );
 		expect( space( one, 'Tablet' ) ).toBe( '0' );
 		expect( space( one, 'Mobile' ) ).toBe( 'auto' );
+	} );
+
+	it( 'counts the columns of the desktop grid', () => {
+		const spaceInGrid = ( desktopGridColumns ) =>
+			buildCardFooterStyles(
+				{
+					blockId: 'gslider-x',
+					postLayoutMode: 'horizontal',
+					carouselMode: 'mobile-only',
+					carouselPerColumn: { Desktop: 1, Tablet: 1, Mobile: 1 },
+					desktopGridColumns,
+				},
+				'Desktop'
+			);
+		expect( spaceInGrid( 2 ) ).toContain( 'footer-space: auto' );
+		expect( spaceInGrid( 1 ) ).toContain( 'footer-space: 0' );
 	} );
 
 	it( 'lines the rows up where cards sit side by side', () => {

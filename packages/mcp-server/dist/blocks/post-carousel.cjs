@@ -7917,15 +7917,24 @@ var buildElementVisibilityStyles = (attributes2, device) => {
 };
 var buildLabelAlignment = (attributes2, prefix, device) => {
   const get = (name) => attributes2[`${prefix}${name}`];
-  if (!["horizontal", "timeline"].includes(attributes2.postLayoutMode) || get(`${device}MarginCssStyle`) || get("NormalBackgroundType") === "gradient" || get("NormalClassicColor") || get("Border") && get("Border") !== "none" || get("BoxShadowCssValue")) {
+  const widths = ["Desktop", "Tablet", "Mobile"];
+  const hasOwnMargin = widths.slice(0, widths.indexOf(device) + 1).some((each) => get(`${each}MarginCssStyle`));
+  if (!["horizontal", "timeline"].includes(attributes2.postLayoutMode) || hasOwnMargin || get("NormalBackgroundType") === "gradient" || get("NormalClassicColor") || get("Border") && get("Border") !== "none" || get("BoxShadowCssValue")) {
     return "";
   }
   const [, right, , left] = (get(`Item${device}PaddingCssStyle`) || "").split(" ");
   return left && right ? `margin-left: calc(-1 * ${left}); margin-right: calc(-1 * ${right});` : "";
 };
 var buildCardFooterStyles = (attributes2, device) => {
-  const { blockId, postLayoutMode, carouselPerColumn } = attributes2;
-  const isSingle = (each) => each !== "Mobile" && Number(carouselPerColumn?.[each]) === 1;
+  const {
+    blockId,
+    postLayoutMode,
+    carouselMode,
+    carouselPerColumn,
+    desktopGridColumns
+  } = attributes2;
+  const columnsOn = (each) => carouselMode === "mobile-only" && each === "Desktop" ? desktopGridColumns ?? 3 : carouselPerColumn?.[each];
+  const isSingle = (each) => each !== "Mobile" && Number(columnsOn(each)) === 1;
   if (postLayoutMode !== "horizontal" || !(isSingle("Desktop") || isSingle("Tablet"))) {
     return "";
   }
