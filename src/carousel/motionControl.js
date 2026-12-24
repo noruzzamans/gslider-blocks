@@ -4,10 +4,10 @@
  * of finishing first.
  *
  * Several things can hold the motion at once (the visitor's pause button,
- * keyboard focus inside the carousel). The motion stops when the first hold
- * starts and restarts when the last one ends, so one never restarts what
- * another still holds. Every caller of the same carousel gets the same
- * control.
+ * keyboard focus inside the carousel, the pointer on a marquee). The motion
+ * stops when the first hold starts and restarts when the last one ends, so
+ * one never restarts what another still holds. Every caller of the same
+ * carousel gets the same control.
  */
 
 const controls = new WeakMap();
@@ -41,7 +41,7 @@ const currentTranslate = ( swiper ) => {
  *
  * @param {HTMLElement} swiperEl  The `.swiper` element that moves.
  * @param {boolean}     isMarquee Whether the carousel runs as a marquee.
- * @return {Object} `{ getSwiper, hold, release, releaseAll, reset }`.
+ * @return {Object} `{ getSwiper, hasMotion, hold, release, releaseAll, reset }`.
  */
 const getMotionControl = ( swiperEl, isMarquee ) => {
 	if ( controls.has( swiperEl ) ) {
@@ -50,6 +50,7 @@ const getMotionControl = ( swiperEl, isMarquee ) => {
 
 	const holds = new Set();
 	let resumeTarget = null;
+	let heldAt = null;
 	let onResumeEnd = null;
 
 	// Reduced motion re-creates the Swiper, so always read the current one.
@@ -75,6 +76,7 @@ const getMotionControl = ( swiperEl, isMarquee ) => {
 			swiper.autoplay.stop();
 			swiper.setTransition( 0 );
 			swiper.setTranslate( current );
+			heldAt = swiper.translate;
 			// The stopped transition sends no transitionend.
 			swiper.animating = false;
 		} else {
@@ -92,6 +94,13 @@ const getMotionControl = ( swiperEl, isMarquee ) => {
 		if ( isMarquee && null !== resumeTarget ) {
 			const target = resumeTarget;
 			resumeTarget = null;
+			// Swiper went to another slide meanwhile, as it does for a link
+			// that gets keyboard focus: the old target no longer follows from
+			// where it is, and the marquee would stop for good on reaching it.
+			if ( Math.abs( swiper.translate - heldAt ) > 1 ) {
+				swiper.autoplay.start();
+				return;
+			}
 			const distance = Math.abs( target - currentTranslate( swiper ) );
 			const step =
 				Math.abs(
@@ -125,9 +134,23 @@ const getMotionControl = ( swiperEl, isMarquee ) => {
 		getSwiper,
 
 		/**
+		 * Whether the carousel moves on its own now, or would without the
+		 * holds on it. False under reduced motion.
+		 *
+		 * @return {boolean} True when there is motion to hold.
+		 */
+		hasMotion() {
+			return (
+				!! getSwiper()?.autoplay?.running ||
+				holds.size > 0 ||
+				null !== onResumeEnd
+			);
+		},
+
+		/**
 		 * Hold the motion for a reason; the first hold stops it.
 		 *
-		 * @param {string} reason Who holds it, such as `visitor` or `focus`.
+		 * @param {string} reason Who holds it, such as `visitor`, `focus` or `hover`.
 		 * @return {boolean} False when there is no Swiper to hold.
 		 */
 		hold( reason ) {

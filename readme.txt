@@ -237,6 +237,7 @@ The plugin does not track usage or send any data about the site.
 * Post Carousel: With the Products post type, hidden products and products shown only in search results no longer appear, as in the shop.
 * Post Carousel: The Cube and Cards effects no longer make the page scroll sideways on phones and with full-width blocks.
 * Post Carousel: The card entrance animation now plays when the cards come into view, and the hover lift or zoom works after it.
+* Post Carousel: The marquee now stops at once when the pointer is on it, instead of first moving on to the next card, and no longer gets stuck after a link in it had keyboard focus.
 * Post Carousel: The Read More arrow and custom arrow icons now always show on the page, also in blocks saved before the editor had loaded its icons.
 * Base Slider, Flexi Content, Image Slider, Logo Carousel & Testimonial: Blocks with custom arrow icons or a quote icon no longer show "unexpected or invalid content" when a page is opened in another browser.
 

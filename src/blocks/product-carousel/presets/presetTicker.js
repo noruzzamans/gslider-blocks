@@ -5,8 +5,8 @@ import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
  * Ticker: one slim line of products that keeps moving, for the top of a shop
  * or between two sections. Each product is a small photo beside its name and
  * price, with a thin line between them. The marquee prints its pause button,
- * as every carousel that moves on its own does (WCAG 2.2.2). With the pointer
- * on it, it stops at the next product.
+ * as every carousel that moves on its own does (WCAG 2.2.2), and stands
+ * still while the pointer is on it.
  *
  * It starts from the shared base values, so it sets every key of the shared
  * preset key set. The line has no surface: its text and thin lines take the

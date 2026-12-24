@@ -198,6 +198,26 @@ test( 'the marquee keeps moving', async ( { page } ) => {
 	}
 } );
 
+test( 'the marquee stops at once under the pointer and moves on after it', async ( {
+	page,
+} ) => {
+	await page.goto( '/post-marquee/' );
+	const slider = new Slider( page, 'post-carousel' );
+	const slide = slider.track.locator( '.swiper-slide' ).first();
+	const left = async () => ( await slide.boundingBox() ).x;
+
+	const start = await left();
+	await expect.poll( left ).not.toBe( start );
+
+	await slider.track.hover( { position: { x: 200, y: 60 }, force: true } );
+	const held = await left();
+	await page.waitForTimeout( 1000 );
+	expect( await left() ).toBe( held );
+
+	await page.mouse.move( 0, 0 );
+	await expect.poll( left ).not.toBe( held );
+} );
+
 /**
  * Waits until the ticker has shown a number of headlines on its own.
  *

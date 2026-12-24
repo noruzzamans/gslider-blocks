@@ -20,6 +20,7 @@ import { bindThumbStrip } from './thumbStrip';
 import { ARROW_OFFSET_PROPERTY, watchArrowOffset } from './arrowPosition';
 import initPlayPause from './playPause';
 import initFocusHold from './focusHold';
+import initHoverHold, { dropSwiperHoverPause } from './hoverHold';
 import resolveControls from './controls';
 
 /**
@@ -183,6 +184,7 @@ const initCarousels = ( wrapperSelector, { imageSelector } = {} ) => {
 						// also used when reduced motion re-creates the carousel.
 						const FittedSwiper = function ( element, options ) {
 							resolveControls( options, sliderContainer );
+							dropSwiperHoverPause( options, sliderContainer );
 							const fitted = createFittedSwiper(
 								Swiper,
 								element,
@@ -302,6 +304,7 @@ const initCarousels = ( wrapperSelector, { imageSelector } = {} ) => {
 			} );
 
 			initPlayPause( sliderContainer );
+			initHoverHold( sliderContainer );
 			initFocusHold(
 				sliderContainer,
 				sliderContainer

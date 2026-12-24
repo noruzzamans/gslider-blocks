@@ -133,11 +133,11 @@ const initFocusHold = ( sliderContainer, swiperEl ) => {
 
 	sliderContainer.addEventListener( 'focusin', ( event ) => {
 		const swiper = motion.getSwiper();
-		// Only motion that is running is held, so reduced motion stays still.
+		// Only a carousel that moves is held, so reduced motion stays still.
 		if (
 			! held &&
 			hasKeyboardFocus( event.target ) &&
-			swiper?.autoplay?.running
+			motion.hasMotion()
 		) {
 			held = motion.hold( 'focus' );
 			// A marquee stops between two slides; update what Tab reaches there.
