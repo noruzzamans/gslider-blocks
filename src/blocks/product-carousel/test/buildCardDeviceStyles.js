@@ -32,10 +32,35 @@ describe( 'Product Carousel per-device card parts', () => {
 			`${ W } .gslider-product-carousel-quick-view-button { display: inline-block; }`
 		);
 		expect( desktop ).toContain(
-			`${ W } .gslider-product-carousel-buy-now { display: block; }`
+			`${ W } .gslider-product-carousel-buy-now { display: inline-block; }`
 		);
 		expect( mobile ).toContain(
 			`${ W } .gslider-product-carousel-quick-view-button { display: none; }`
+		);
+	} );
+
+	it( 'keeps the quantity in one line, and gives a lone icon button its text', () => {
+		const attributes = {
+			addToCartStyle: 'icon',
+			showQuantity: { Desktop: true, Tablet: true, Mobile: false },
+		};
+		const desktop = buildCardDeviceStyles( attributes, 'Desktop', W );
+		const mobile = buildCardDeviceStyles( attributes, 'Mobile', W );
+		const quantity = `${ W } .gslider-product-carousel-quantity`;
+
+		expect( desktop ).toContain(
+			`${ quantity } { display: inline-flex; }`
+		);
+		expect( desktop ).toContain( '--gslider-pc-lone-text: initial;' );
+		expect( mobile ).toContain( `${ quantity } { display: none; }` );
+		expect( mobile ).toContain( '--gslider-pc-lone-text: 14px;' );
+
+		const always = {
+			...attributes,
+			showQuantity: { Desktop: true, Tablet: true, Mobile: true },
+		};
+		expect( buildCardDeviceStyles( always, 'Mobile', W ) ).not.toContain(
+			'--gslider-pc-lone'
 		);
 	} );
 

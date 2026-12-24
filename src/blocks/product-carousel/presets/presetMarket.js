@@ -4,7 +4,7 @@ import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
 /**
  * Market: for groceries, pharmacies and other shops where people buy several
  * of a thing. Small white cards, five in a row and two on phones, each with
- * the whole product on a pale tile. The price comes first; at the bottom a
+ * the product on a square tile. The price comes first; at the bottom a
  * quantity field stands beside a yellow basket button.
  *
  * It starts from the shared base values, so it sets every key of the shared
@@ -36,10 +36,10 @@ export const marketStyles = {
 	productCardBoxShadowHoverCssValue:
 		'0 10px 24px -8px rgba(29, 28, 23, 0.18)',
 
-	/* The whole product, not a part of it. */
+	/* Square photos fill the tile; tall ones are cut to it. A shop with tall
+	   pictures of bottles or boxes sets the image fit to Contain. */
 	productImageSize: 'woocommerce_single',
 	productImageRatio: '1/1',
-	productImageFit: 'contain',
 	productImageBorderRadiusDesktop: box( '10' ),
 
 	/* Text: the price first. */
@@ -191,7 +191,7 @@ const presetMarket = {
 	value: 'market',
 	label: __( 'Market', 'gslider-blocks' ),
 	description: __(
-		'For groceries, pharmacies and food: small cards with the whole product, the price first, and a quantity field beside the basket button.',
+		'For groceries, pharmacies and food: small cards, many in a row, with the price first and a quantity field beside the basket button.',
 		'gslider-blocks'
 	),
 	preview: <MarketPreview />,

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-24T07:06:35+00:00\n"
+"POT-Creation-Date: 2026-12-24T07:32:42+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -6446,7 +6446,7 @@ msgid "Market"
 msgstr ""
 
 #: src/blocks/product-carousel/presets/presetMarket.js:193
-msgid "For groceries, pharmacies and food: small cards with the whole product, the price first, and a quantity field beside the basket button."
+msgid "For groceries, pharmacies and food: small cards, many in a row, with the price first and a quantity field beside the basket button."
 msgstr ""
 
 #: src/blocks/product-carousel/presets/presetMosaic.js:159

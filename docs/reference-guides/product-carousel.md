@@ -293,7 +293,7 @@ The card's add to cart button for products WooCommerce would add by AJAX (a buya
 
 - **Cached pages:** the module adds through the Store API (`POST /wc/store/v1/cart/add-item`). It fetches a nonce from `GET /wc/store/v1/cart` at the first click, reuses the nonce each response returns, and fetches a fresh one once when the Store API rejects it. The page HTML carries no nonce and nothing about the visitor, so a page from a full-page cache works.
 - **After an add:** it dispatches WooCommerce's documented `wc-blocks_added_to_cart` event on `document.body`, so Mini-Cart and Cart blocks refresh. When jQuery is on the page, it also triggers `wc_fragment_refresh`, so classic cart widgets refresh.
-- **Button states:** `loading` while adding, `added` afterwards with a **View cart** link, and the Store API's error message on failure. Each state is written in the `role="status"` element after the button, and focus stays on the button.
+- **Button states:** `loading` while adding, `added` afterwards with a **View cart** link, and the Store API's error message on failure. Each state is written in the `role="status"` element after the button, and focus stays on the button. Only an error is visible there: "Added to cart" is for screen readers, and shoppers see a tick on the button and the View cart link.
 - **Store settings:** with **Redirect to the cart page after successful addition** on, the module opens the cart after an add. With AJAX add to cart off, the button keeps WooCommerce's normal link.
 - **Without JavaScript:** the button is still WooCommerce's `?add-to-cart=` link.
 
@@ -391,7 +391,7 @@ Nothing is loaded for a feature that is switched off.
 
 ## Audit
 
-The block and its 13 presets are in the audit tools: `scripts/audit/preview.js --block product-carousel --preset <slug>` builds the previews, and `audit.js` has a `product-carousel` profile. See the `gslider-block-audit` skill.
+The block and its 13 presets are in the audit tools: `scripts/audit/preview.js --block product-carousel --preset <slug> --name <name>` builds the previews (set `GSLIDER_AUDIT_FRAME_URL` first), and `audit.js` has a `product-carousel` profile. See the `gslider-block-audit` skill.
 
 **Last audit:** 2026-12-14, with 12 products, on the test store's block theme, before the presets were replaced (#1244), whose content column is 640px wide. In that theme the wide previews render in the content column too.
 
@@ -404,7 +404,7 @@ The block and its 13 presets are in the audit tools: `scripts/audit/preview.js -
 **With other plugins** (2026-12-14, WooCommerce 11.3.2):
 - **A currency switcher** (CURCY – Multi Currency for WooCommerce 2.2.24, USD at a rate of 0.01 beside the store's BDT):
   - card prices, sale prices and the quick view show the visitor's currency (18.00৳ becomes $0.18);
-  - add to cart puts the product in the cart in USD, and the card says "Added to cart";
+  - add to cart puts the product in the cart in USD, and the card announces "Added to cart";
   - the query cache holds product IDs only, so a cached result shows the right currency;
   - the price range filter (`priceMin`, `priceMax`) stays in the store currency, as WooCommerce's own price filter does.
 - **A multilingual plugin** (Polylang 3.9.3, English and French, products translatable, 41 products in English and one French translation of product 481):

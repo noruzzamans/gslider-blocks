@@ -8,7 +8,10 @@
 /* eslint-disable import/no-unresolved */
 import { buildContentPositionStyles } from './buildContentPositionStyles';
 
-/** Card parts that can be hidden per device, with the display they show with (`block` unless given). */
+/**
+ * Card parts that can be hidden per device, with the display they show with
+ * (`block` unless given).
+ */
 const TOGGLED_PARTS = [
 	[ 'showProductImage', '.gslider-product-carousel-image' ],
 	[ 'showProductName', '.gslider-product-carousel-name' ],
@@ -31,10 +34,10 @@ const TOGGLED_PARTS = [
 		'showCustomField',
 		'.gslider-product-carousel-meta-item.is-custom-field',
 	],
-	[ 'showShareButton', '.gslider-product-carousel-share' ],
-	[ 'showQuantity', '.gslider-product-carousel-quantity' ],
+	[ 'showShareButton', '.gslider-product-carousel-share', 'flex' ],
+	[ 'showQuantity', '.gslider-product-carousel-quantity', 'inline-flex' ],
 	[ 'showVariations', '.gslider-product-carousel-variations' ],
-	[ 'showBuyNow', '.gslider-product-carousel-buy-now' ],
+	[ 'showBuyNow', '.gslider-product-carousel-buy-now', 'inline-block' ],
 	[
 		'showQuickView',
 		'.gslider-product-carousel-quick-view-button',
@@ -292,12 +295,15 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 		),
 		/* The parts of the buttons row without a colour of their own (the
 		   View cart link, the "Added to cart" message and the quick view
-		   outline button) take the colour of the card's small text, so they
-		   follow the card's colours. Cards only: the quick view dialog keeps
+		   outline button) take the colour of the card's small text, or else of
+		   the product name, so they follow the card's colours. Cards only: the quick view dialog keeps
 		   its own colours. */
 		rule(
 			`${ wrapper } .gslider-product-carousel-card .gslider-product-carousel-actions`,
-			declare( 'color', attributes.productMetaColor )
+			declare(
+				'color',
+				attributes.productMetaColor || attributes.productNameColor
+			)
 		),
 		rule(
 			`${ wrapper } .gslider-product-carousel-countdown`,
@@ -1107,6 +1113,22 @@ export const buildCardDeviceStyles = ( attributes, device, wrapper ) => {
 				};`
 			)
 		),
+		/* Where the quantity is off, Market's button has room for its text
+		   (style.scss reads these two). */
+		attributes.addToCartStyle === 'icon' &&
+		[ 'Desktop', 'Tablet', 'Mobile' ].some( ( each ) =>
+			isShown( attributes, 'showQuantity', each )
+		) &&
+		[ 'Desktop', 'Tablet', 'Mobile' ].some(
+			( each ) => ! isShown( attributes, 'showQuantity', each )
+		)
+			? rule(
+					`${ wrapper } .gslider-product-carousel-actions`,
+					isShown( attributes, 'showQuantity', device )
+						? '--gslider-pc-lone-text: initial; --gslider-pc-lone-icon: initial;'
+						: '--gslider-pc-lone-text: 14px; --gslider-pc-lone-icon: none;'
+			  )
+			: '',
 		/* The quick view icon hides with the image it sits on. Where the
 		   image is off, the text button in the actions row takes its place. */
 		attributes.quickViewStyle === 'icon' &&

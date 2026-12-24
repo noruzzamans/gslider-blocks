@@ -775,11 +775,30 @@ $pagination: ".swiper-pagination-product-carousel";
 		}
 	}
 
-	/* What the cart module says after an add: "Added to cart" or an error. */
+	/* What a script hides stays hidden: the block's styles, which show a part
+	   on the devices that have it, are weaker. */
+	&.gslider-product-carousel-wrapper .gslider-product-carousel-card [hidden] {
+		display: none;
+	}
+
+	/*
+	 * What the cart module says. "Added to cart" is for screen readers only:
+	 * the tick on the button and the View cart link show it. An error shows.
+	 */
 	.gslider-product-carousel-cart-message {
 		display: block;
 		margin-top: 4px;
 		font-size: 0.8125em;
+
+		&:not(.is-error) {
+			position: absolute;
+			box-sizing: border-box;
+			max-width: 1px;
+			max-height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
 
 		&:empty {
 			display: none;
@@ -800,11 +819,12 @@ $pagination: ".swiper-pagination-product-carousel";
 	}
 
 	/*
-	 * The View cart link cart.js adds after a product is added: the card's
-	 * small text, not the theme's body link, still underlined so it reads as
-	 * a link. Inline, it sits on the button's text line (baseline to
-	 * baseline) without making the row taller; WooCommerce makes it an
-	 * inline block with top padding, which pushed it down and grew the card.
+	 * The View cart link cart.js adds after a product is added: in the colour
+	 * of the card's small text, not of the theme's body link, bold and
+	 * underlined so it reads as a link. Inline, it sits on the button's text
+	 * line (baseline to baseline) without making the row taller; WooCommerce
+	 * makes it an inline block with top padding, which pushed it down and
+	 * grew the card.
 	 */
 	.gslider-product-carousel-actions .added_to_cart {
 		display: inline;
@@ -812,8 +832,10 @@ $pagination: ".swiper-pagination-product-carousel";
 		padding-top: 0;
 		color: inherit;
 		font-size: 0.875rem;
+		font-weight: 600;
 		line-height: 1.4;
 		text-decoration: underline;
+		text-underline-offset: 0.2em;
 		white-space: nowrap;
 
 		&:focus-visible {
@@ -821,6 +843,11 @@ $pagination: ".swiper-pagination-product-carousel";
 			outline-offset: 2px;
 			box-shadow: 0 0 0 2px #fff;
 		}
+	}
+
+	/* Stronger, as some themes take the line off every link in a block. */
+	.gslider-product-carousel-actions > a.added_to_cart.wc-forward {
+		text-decoration: underline;
 	}
 
 	/* Quick view button: a quiet outline button beside the add to cart button. */
@@ -1323,9 +1350,10 @@ $pagination: ".swiper-pagination-product-carousel";
 		margin-top: auto;
 		padding-top: 12px;
 
-		/* The View cart link wraps under the button, which stays in its place. */
+		/* Room for the View cart link under the button. A preset takes off
+		   what the card's padding gives. */
 		&:has(.added_to_cart) {
-			flex-wrap: nowrap;
+			margin-bottom: var(--gslider-pc-cart-room, 24px);
 		}
 
 		> .gslider-product-carousel-price {
@@ -1345,11 +1373,19 @@ $pagination: ".swiper-pagination-product-carousel";
 			align-items: center;
 			justify-content: flex-end;
 			gap: 6px 8px;
+			position: relative;
 			margin: 0;
 			padding: 0;
 
 			> * {
 				margin-inline: 0;
+			}
+
+			/* Out of the line, so the price and the button do not move. */
+			> .added_to_cart {
+				position: absolute;
+				top: calc(100% + 4px);
+				inset-inline-end: 0;
 			}
 
 			/* A long button goes under the price before its text breaks. */
@@ -1604,6 +1640,11 @@ $pagination: ".swiper-pagination-product-carousel";
  * of its own, on the line of the badges and the bar's text.
  */
 #{$wrapper}.is-preset-runway {
+
+	.gslider-product-carousel-actions > .added_to_cart {
+		padding-top: 8px;
+	}
+
 	--gslider-pc-image-inset: 14px;
 
 	.gslider-product-carousel-body > :not(.gslider-product-carousel-actions) {
@@ -1653,6 +1694,10 @@ $pagination: ".swiper-pagination-product-carousel";
  * the card; everything between them keeps a margin.
  */
 #{$wrapper}.is-preset-big-sale {
+
+	.gslider-product-carousel-actions > .added_to_cart {
+		padding-bottom: 10px;
+	}
 
 	.gslider-product-carousel-body > :not(.gslider-product-carousel-actions) {
 		margin-inline: 16px;
@@ -1746,6 +1791,7 @@ $pagination: ".swiper-pagination-product-carousel";
  */
 #{$wrapper}.is-preset-spec {
 	--gslider-pc-image-inset: 10px;
+	--gslider-pc-cart-room: 16px;
 
 	/* Two lines of price are no taller than the button beside them. */
 	.gslider-product-carousel-buy-line .gslider-product-carousel-price {
@@ -1843,13 +1889,17 @@ $pagination: ".swiper-pagination-product-carousel";
 
 	/* A thin line sets the price and the button apart from the name. */
 	.gslider-product-carousel-buy-line {
-		padding-top: 16px;
+		--gslider-pc-cart-room: 12px;
+
+		position: relative;
+		padding-top: 33px;
 
 		&::before {
 			content: "";
-			flex: 0 0 100%;
+			position: absolute;
+			inset-block-start: 16px;
+			inset-inline: 0;
 			height: 1px;
-			margin-bottom: 8px;
 			background: #d9c9a340;
 		}
 	}
@@ -1900,6 +1950,11 @@ $pagination: ".swiper-pagination-product-carousel";
 
 	&.product_type_simple.add_to_cart_button::before {
 		mask: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27%23000%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M12%205v14M5%2012h14%27/%3E%3C/svg%3E) center / contain no-repeat;
+	}
+
+	/* In the cart: a tick. */
+	&.product_type_simple.add_to_cart_button.added::before {
+		mask: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27%23000%27%20stroke-width=%272%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M5%2012.5l4.5%204.5L19%207.5%27/%3E%3C/svg%3E) center / contain no-repeat;
 	}
 
 	/* While it adds: the ring alone. */
@@ -1975,25 +2030,10 @@ $pagination: ".swiper-pagination-product-carousel";
 		}
 	}
 
-	/* Under the button only View cart, which already says that the product was
-	   added; screen readers hear the message. An error shows. */
 	.gslider-product-carousel-actions > .added_to_cart {
 		padding: 0;
-		color: #15171a;
 		font-size: 12px;
-		font-weight: 600;
 		line-height: 1.3;
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
-	}
-
-	.gslider-product-carousel-actions > .gslider-product-carousel-cart-message:not(.is-error) {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
 	}
 
 	.gslider-product-carousel-actions > .gslider-product-carousel-cart-message.is-error {
@@ -2008,7 +2048,7 @@ $pagination: ".swiper-pagination-product-carousel";
 }
 
 /*
- * Market preset: the whole product on a pale tile. Photos on white blend into
+ * Market preset: the product on a pale square tile. Photos on white blend into
  * the tile, so no white box shows on it.
  */
 #{$wrapper}.is-preset-market {
@@ -2017,7 +2057,7 @@ $pagination: ".swiper-pagination-product-carousel";
 	.gslider-product-carousel-image-link {
 		display: block;
 		border-radius: 10px;
-		background-color: #f4f3ee;
+		background-color: #f7f7f5;
 	}
 
 	.gslider-product-carousel-image img {
@@ -2063,38 +2103,18 @@ $pagination: ".swiper-pagination-product-carousel";
 			text-align: center;
 		}
 
-		/* A line under them: View cart, and that the product is in the cart. */
-		&:has(> .added_to_cart)::after,
-		&:has(> .gslider-product-carousel-cart-message:not(:empty))::after {
-			content: "";
-			flex: 0 0 100%;
-			order: 1;
-		}
-
+		/* On a line of its own, partly in the card's padding. */
 		> .added_to_cart,
-		> .gslider-product-carousel-cart-message {
-			order: 2;
-			flex: none;
-			margin: -8px 0 0;
+		> .gslider-product-carousel-cart-message.is-error {
+			flex: 0 0 100%;
+			margin: 0;
 			padding: 0;
 			font-size: 13px;
-			line-height: 1.5;
+			text-align: center;
 		}
 
-		> .gslider-product-carousel-cart-message {
-			order: 3;
-			flex: 1 1 0;
-		}
-
-		> .added_to_cart {
-			color: #1d1c17;
-			font-weight: 600;
-			text-decoration: underline;
-			text-underline-offset: 0.2em;
-		}
-
-		&:has(> .added_to_cart) > .gslider-product-carousel-cart-message {
-			text-align: end;
+		&:has(> .added_to_cart) {
+			margin-bottom: -4px;
 		}
 	}
 
@@ -2131,17 +2151,23 @@ $pagination: ".swiper-pagination-product-carousel";
 		height: 44px;
 
 		/* A basket: a plus would look like the one of the quantity. */
-		&.product_type_simple.add_to_cart_button::before {
+		&.product_type_simple.add_to_cart_button:not(.added)::before {
 			mask: url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27%23000%27%20stroke-width=%271.8%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27M4%2010h16l-1.6%208.4a2%202%200%200%201-2%201.6H7.6a2%202%200%200%201-2-1.6L4%2010zM8%2010l3-6M16%2010l-3-6M10%2013.5v3M14%2013.5v3%27/%3E%3C/svg%3E) center / contain no-repeat;
 		}
 	}
 
-	/* Without a quantity beside it there is room for the button's text. */
-	&.has-icon-button .gslider-product-carousel-actions:not(:has(> .gslider-product-carousel-quantity)) > .button:not(.gslider-product-carousel-buy-now, .loading) {
-		font-size: 14px;
+	/* Without a quantity beside it there is room for the button's text: on a
+	   product that has none, and on a device that hides it (the card styles). */
+	.gslider-product-carousel-actions:not(:has(> .gslider-product-carousel-quantity)) {
+		--gslider-pc-lone-text: 14px;
+		--gslider-pc-lone-icon: none;
+	}
+
+	&.has-icon-button .gslider-product-carousel-actions > .button:not(.gslider-product-carousel-buy-now, .loading) {
+		font-size: var(--gslider-pc-lone-text, 0);
 
 		&::before {
-			display: none;
+			display: var(--gslider-pc-lone-icon, block);
 		}
 	}
 }
@@ -2159,6 +2185,8 @@ $pagination: ".swiper-pagination-product-carousel";
 	}
 
 	.gslider-product-carousel-buy-line {
+		--gslider-pc-cart-room: 14px;
+
 		padding-top: 4px;
 	}
 
@@ -2186,7 +2214,7 @@ $pagination: ".swiper-pagination-product-carousel";
 			transition: rotate 0.25s ease, background-color 0.25s ease;
 		}
 
-		.gslider-product-carousel-actions > .button.product_type_simple.add_to_cart_button:not(.loading):hover {
+		.gslider-product-carousel-actions > .button.product_type_simple.add_to_cart_button:not(.loading, .added):hover {
 			rotate: 90deg;
 		}
 	}
@@ -2207,7 +2235,7 @@ $pagination: ".swiper-pagination-product-carousel";
 	}
 
 	.gslider-product-carousel-card > .gslider-product-carousel-body {
-		padding: 24px 20px;
+		padding: 24px 20px 32px;
 	}
 
 	.gslider-product-carousel-rating {
@@ -2233,6 +2261,11 @@ $pagination: ".swiper-pagination-product-carousel";
 		gap: 12px 24px;
 		padding-top: 18px;
 
+		/* The View cart link uses the card's padding, so nothing moves. */
+		&:last-child {
+			--gslider-pc-cart-room: 0;
+		}
+
 		> .gslider-product-carousel-price {
 			flex: 0 1 auto;
 		}
@@ -2241,9 +2274,12 @@ $pagination: ".swiper-pagination-product-carousel";
 			justify-content: flex-start;
 		}
 
-		/* Under the button and no wider, so an added product does not move it. */
-		.added_to_cart,
-		.gslider-product-carousel-cart-message:not(:empty) {
+		> .gslider-product-carousel-actions > .added_to_cart {
+			inset-inline: 0 auto;
+		}
+
+		/* Under the button and no wider, so an error does not move it. */
+		.gslider-product-carousel-cart-message.is-error {
 			flex: none;
 			width: 0;
 			min-width: 100%;
@@ -2277,11 +2313,6 @@ $pagination: ".swiper-pagination-product-carousel";
 
 		.gslider-product-carousel-buy-line {
 			margin-top: 0;
-
-			/* The new lines use the card's padding, so the text hardly moves. */
-			&:has(.added_to_cart) {
-				margin-bottom: -32px;
-			}
 		}
 	}
 
@@ -2492,6 +2523,20 @@ $pagination: ".swiper-pagination-product-carousel";
  * twice, so these rules win over the ones of the content position.
  */
 #{$wrapper}.is-preset-journal.is-preset-journal {
+
+	/* Under the button, in the card's padding, so the card does not grow. */
+	.gslider-product-carousel-actions:last-child {
+		position: relative;
+
+		> .added_to_cart {
+			position: absolute;
+			top: calc(100% + 5px);
+			inset-inline-start: 0;
+			margin: 0;
+			font-size: 13px;
+		}
+	}
+
 	--gslider-pc-image-inset: 14px;
 
 	.gslider-product-carousel-card {
@@ -2504,7 +2549,7 @@ $pagination: ".swiper-pagination-product-carousel";
 
 		flex: 1 1 0;
 		justify-content: normal;
-		padding: 20px;
+		padding: 20px 20px 32px;
 	}
 
 	.gslider-product-carousel-name {
@@ -2574,11 +2619,7 @@ $pagination: ".swiper-pagination-product-carousel";
 
 		.gslider-product-carousel-card > .gslider-product-carousel-body {
 			padding: clamp(20px, 4.5cqi, 32px);
-		}
-
-		/* The message uses the card's padding, so the button hardly moves. */
-		.gslider-product-carousel-actions:has(.added_to_cart) {
-			margin-bottom: -24px;
+			padding-bottom: 32px;
 		}
 	}
 

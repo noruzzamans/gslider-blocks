@@ -103,7 +103,6 @@ export const baseStyles = {
 	imageHoverZoom: 'none',
 	productImageSize: 'woocommerce_thumbnail',
 	productImageRatio: 'original',
-	productImageFit: 'cover',
 	productImageBorderRadiusDesktop: emptyBox,
 	productImageBorderRadiusTablet: emptyBox,
 	productImageBorderRadiusMobile: emptyBox,

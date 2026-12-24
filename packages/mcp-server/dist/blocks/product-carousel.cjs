@@ -3925,10 +3925,10 @@ var TOGGLED_PARTS = [
     "showCustomField",
     ".gslider-product-carousel-meta-item.is-custom-field"
   ],
-  ["showShareButton", ".gslider-product-carousel-share"],
-  ["showQuantity", ".gslider-product-carousel-quantity"],
+  ["showShareButton", ".gslider-product-carousel-share", "flex"],
+  ["showQuantity", ".gslider-product-carousel-quantity", "inline-flex"],
   ["showVariations", ".gslider-product-carousel-variations"],
-  ["showBuyNow", ".gslider-product-carousel-buy-now"],
+  ["showBuyNow", ".gslider-product-carousel-buy-now", "inline-block"],
   [
     "showQuickView",
     ".gslider-product-carousel-quick-view-button",
@@ -4103,12 +4103,15 @@ var buildCardStyles = (attributes2, wrapper) => {
     ),
     /* The parts of the buttons row without a colour of their own (the
        View cart link, the "Added to cart" message and the quick view
-       outline button) take the colour of the card's small text, so they
-       follow the card's colours. Cards only: the quick view dialog keeps
+       outline button) take the colour of the card's small text, or else of
+       the product name, so they follow the card's colours. Cards only: the quick view dialog keeps
        its own colours. */
     rule2(
       `${wrapper} .gslider-product-carousel-card .gslider-product-carousel-actions`,
-      declare("color", attributes2.productMetaColor)
+      declare(
+        "color",
+        attributes2.productMetaColor || attributes2.productNameColor
+      )
     ),
     rule2(
       `${wrapper} .gslider-product-carousel-countdown`,
@@ -4449,6 +4452,16 @@ var buildCardDeviceStyles = (attributes2, device, wrapper) => {
         `display: ${isShown(attributes2, key, device) ? display : "none"};`
       )
     ),
+    /* Where the quantity is off, Market's button has room for its text
+       (style.scss reads these two). */
+    attributes2.addToCartStyle === "icon" && ["Desktop", "Tablet", "Mobile"].some(
+      (each) => isShown(attributes2, "showQuantity", each)
+    ) && ["Desktop", "Tablet", "Mobile"].some(
+      (each) => !isShown(attributes2, "showQuantity", each)
+    ) ? rule2(
+      `${wrapper} .gslider-product-carousel-actions`,
+      isShown(attributes2, "showQuantity", device) ? "--gslider-pc-lone-text: initial; --gslider-pc-lone-icon: initial;" : "--gslider-pc-lone-text: 14px; --gslider-pc-lone-icon: none;"
+    ) : "",
     /* The quick view icon hides with the image it sits on. Where the
        image is off, the text button in the actions row takes its place. */
     attributes2.quickViewStyle === "icon" && ["Desktop", "Tablet", "Mobile"].some(
@@ -4925,7 +4938,6 @@ var baseStyles = {
   imageHoverZoom: "none",
   productImageSize: "woocommerce_thumbnail",
   productImageRatio: "original",
-  productImageFit: "cover",
   productImageBorderRadiusDesktop: emptyBox,
   productImageBorderRadiusTablet: emptyBox,
   productImageBorderRadiusMobile: emptyBox,
@@ -5756,10 +5768,10 @@ var marketStyles = {
   productCardBorderRadiusDesktop: box("18"),
   productCardBorderRadiusMobile: box("16"),
   productCardBoxShadowHoverCssValue: "0 10px 24px -8px rgba(29, 28, 23, 0.18)",
-  /* The whole product, not a part of it. */
+  /* Square photos fill the tile; tall ones are cut to it. A shop with tall
+     pictures of bottles or boxes sets the image fit to Contain. */
   productImageSize: "woocommerce_single",
   productImageRatio: "1/1",
-  productImageFit: "contain",
   productImageBorderRadiusDesktop: box("10"),
   /* Text: the price first. */
   cardElementOrder: [
@@ -5916,7 +5928,7 @@ var presetMarket = {
   value: "market",
   label: (0, import_i18n6.__)("Market", "gslider-blocks"),
   description: (0, import_i18n6.__)(
-    "For groceries, pharmacies and food: small cards with the whole product, the price first, and a quantity field beside the basket button.",
+    "For groceries, pharmacies and food: small cards, many in a row, with the price first and a quantity field beside the basket button.",
     "gslider-blocks"
   ),
   preview: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(MarketPreview, {}),
