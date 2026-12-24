@@ -3925,15 +3925,11 @@ var TOGGLED_PARTS = [
     "showCustomField",
     ".gslider-product-carousel-meta-item.is-custom-field"
   ],
-  ["showShareButton", ".gslider-product-carousel-share", "flex"],
-  ["showQuantity", ".gslider-product-carousel-quantity", "inline-flex"],
+  ["showShareButton", ".gslider-product-carousel-share"],
+  ["showQuantity", ".gslider-product-carousel-quantity"],
   ["showVariations", ".gslider-product-carousel-variations"],
-  ["showBuyNow", ".gslider-product-carousel-buy-now", "inline-block"],
-  [
-    "showQuickView",
-    ".gslider-product-carousel-quick-view-button",
-    "inline-block"
-  ],
+  ["showBuyNow", ".gslider-product-carousel-buy-now"],
+  ["showQuickView", ".gslider-product-carousel-quick-view-button"],
   ["showSaleCountdown", ".gslider-product-carousel-countdown"],
   ["showProductDescription", ".gslider-product-carousel-description"],
   [
@@ -3946,6 +3942,11 @@ var TOGGLED_PARTS = [
   ["showTopRatedBadge", ".gslider-product-carousel-badge.is-top-rated"],
   ["showCustomBadge", ".gslider-product-carousel-badge.is-custom"]
 ];
+var DEVICE_MEDIA2 = {
+  Desktop: "(min-width: 1025px)",
+  Tablet: "(min-width: 768px) and (max-width: 1024px)",
+  Mobile: "(max-width: 767px)"
+};
 var IMAGE_RATIOS = {
   "1/1": "1 / 1",
   "5/4": "5 / 4",
@@ -3962,6 +3963,22 @@ var lineClamp = (type, lines) => type === "lines" && lines ? `-webkit-line-clamp
 var declare = (property, value) => value !== void 0 && value !== null && value !== "" ? `${property}: ${value};` : "";
 var rule2 = (selector, declarations) => declarations.trim() ? `${selector} { ${declarations.trim()} }` : "";
 var isShown = (attributes2, key, device) => attributes2[key]?.[device] !== false;
+var buildHiddenPartsRule = (attributes2, device, wrapper) => {
+  const card = `${wrapper} .gslider-product-carousel-card`;
+  const hidden = TOGGLED_PARTS.filter(
+    ([key]) => !isShown(attributes2, key, device)
+  ).map(([, selector]) => `${card} ${selector}`);
+  if (attributes2.quickViewStyle === "icon" && isShown(attributes2, "showProductImage", device) && Object.keys(DEVICE_MEDIA2).some(
+    (each) => !isShown(attributes2, "showProductImage", each)
+  )) {
+    hidden.push(
+      `${card} .gslider-product-carousel-actions > .gslider-product-carousel-quick-view-button`
+    );
+  }
+  return hidden.length ? `@media only screen and ${DEVICE_MEDIA2[device]} { ${hidden.join(
+    ", "
+  )} { display: none !important; } }` : "";
+};
 var buildCardStyles = (attributes2, wrapper) => {
   const card = `${wrapper} .gslider-product-carousel-card`;
   const border = attributes2.productCardBorder;
@@ -4269,6 +4286,9 @@ var buildCardStyles = (attributes2, wrapper) => {
           attributes2.outOfStockBadgeBackgroundColor
         )
       ].join(" ")
+    ),
+    ...Object.keys(DEVICE_MEDIA2).map(
+      (device) => buildHiddenPartsRule(attributes2, device, wrapper)
     )
   ].filter(Boolean).join(" ");
 };
@@ -4442,16 +4462,6 @@ var buildCardDeviceStyles = (attributes2, device, wrapper) => {
 	`;
   return [
     buildContentPositionStyles(attributes2, device, wrapper),
-    ...TOGGLED_PARTS.filter(
-      ([key]) => ["Desktop", "Tablet", "Mobile"].some(
-        (each) => !isShown(attributes2, key, each)
-      )
-    ).map(
-      ([key, selector, display = "block"]) => rule2(
-        `${wrapper} ${selector}`,
-        `display: ${isShown(attributes2, key, device) ? display : "none"};`
-      )
-    ),
     /* Where the quantity is off, Market's button has room for its text
        (style.scss reads these two). */
     attributes2.addToCartStyle === "icon" && ["Desktop", "Tablet", "Mobile"].some(
@@ -4461,14 +4471,6 @@ var buildCardDeviceStyles = (attributes2, device, wrapper) => {
     ) ? rule2(
       `${wrapper} .gslider-product-carousel-actions`,
       isShown(attributes2, "showQuantity", device) ? "--gslider-pc-lone-text: initial; --gslider-pc-lone-icon: initial;" : "--gslider-pc-lone-text: 14px; --gslider-pc-lone-icon: none;"
-    ) : "",
-    /* The quick view icon hides with the image it sits on. Where the
-       image is off, the text button in the actions row takes its place. */
-    attributes2.quickViewStyle === "icon" && ["Desktop", "Tablet", "Mobile"].some(
-      (each) => !isShown(attributes2, "showProductImage", each)
-    ) ? rule2(
-      `${wrapper} .gslider-product-carousel-actions > .gslider-product-carousel-quick-view-button`,
-      `display: ${!isShown(attributes2, "showProductImage", device) && isShown(attributes2, "showQuickView", device) ? "inline-block" : "none"};`
     ) : "",
     rule2(
       `${wrapper} .gslider-product-carousel-card`,

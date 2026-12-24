@@ -8,10 +8,7 @@
 /* eslint-disable import/no-unresolved */
 import { buildContentPositionStyles } from './buildContentPositionStyles';
 
-/**
- * Card parts that can be hidden per device, with the display they show with
- * (`block` unless given).
- */
+/** Card parts that can be hidden per device. */
 const TOGGLED_PARTS = [
 	[ 'showProductImage', '.gslider-product-carousel-image' ],
 	[ 'showProductName', '.gslider-product-carousel-name' ],
@@ -34,15 +31,11 @@ const TOGGLED_PARTS = [
 		'showCustomField',
 		'.gslider-product-carousel-meta-item.is-custom-field',
 	],
-	[ 'showShareButton', '.gslider-product-carousel-share', 'flex' ],
-	[ 'showQuantity', '.gslider-product-carousel-quantity', 'inline-flex' ],
+	[ 'showShareButton', '.gslider-product-carousel-share' ],
+	[ 'showQuantity', '.gslider-product-carousel-quantity' ],
 	[ 'showVariations', '.gslider-product-carousel-variations' ],
-	[ 'showBuyNow', '.gslider-product-carousel-buy-now', 'inline-block' ],
-	[
-		'showQuickView',
-		'.gslider-product-carousel-quick-view-button',
-		'inline-block',
-	],
+	[ 'showBuyNow', '.gslider-product-carousel-buy-now' ],
+	[ 'showQuickView', '.gslider-product-carousel-quick-view-button' ],
 	[ 'showSaleCountdown', '.gslider-product-carousel-countdown' ],
 	[ 'showProductDescription', '.gslider-product-carousel-description' ],
 	[
@@ -55,6 +48,13 @@ const TOGGLED_PARTS = [
 	[ 'showTopRatedBadge', '.gslider-product-carousel-badge.is-top-rated' ],
 	[ 'showCustomBadge', '.gslider-product-carousel-badge.is-custom' ],
 ];
+
+/** The exact screen range of each device, so a hidden part stays on the others. */
+const DEVICE_MEDIA = {
+	Desktop: '(min-width: 1025px)',
+	Tablet: '(min-width: 768px) and (max-width: 1024px)',
+	Mobile: '(max-width: 767px)',
+};
 
 /** Aspect ratios of the image; `original` keeps each photo's own shape. */
 const IMAGE_RATIOS = {
@@ -116,8 +116,48 @@ const isShown = ( attributes, key, device ) =>
 	attributes[ key ]?.[ device ] !== false;
 
 /**
+ * The rule that hides the parts turned off on one device.
+ *
+ * It holds only inside that device's screen range, and only for the cards: a
+ * part that shows gets no display rule, so the preset's layout decides, and
+ * the quick view dialog keeps its price and buttons.
+ *
+ * @param {Object} attributes Block attributes.
+ * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
+ * @param {string} wrapper    Wrapper selector.
+ * @return {string} CSS rule or an empty string.
+ */
+const buildHiddenPartsRule = ( attributes, device, wrapper ) => {
+	const card = `${ wrapper } .gslider-product-carousel-card`;
+	const hidden = TOGGLED_PARTS.filter(
+		( [ key ] ) => ! isShown( attributes, key, device )
+	).map( ( [ , selector ] ) => `${ card } ${ selector }` );
+
+	/* The quick view icon hides with the image it sits on. Where the image is
+	   off, the text button in the actions row takes its place. */
+	if (
+		attributes.quickViewStyle === 'icon' &&
+		isShown( attributes, 'showProductImage', device ) &&
+		Object.keys( DEVICE_MEDIA ).some(
+			( each ) => ! isShown( attributes, 'showProductImage', each )
+		)
+	) {
+		hidden.push(
+			`${ card } .gslider-product-carousel-actions > .gslider-product-carousel-quick-view-button`
+		);
+	}
+
+	// Presets lay the parts out with stronger selectors, hence `!important`.
+	return hidden.length
+		? `@media only screen and ${ DEVICE_MEDIA[ device ] } { ${ hidden.join(
+				', '
+		  ) } { display: none !important; } }`
+		: '';
+};
+
+/**
  * Card rules that do not change per device: colours, backgrounds, borders
- * and shadows, normal and hover.
+ * and shadows, normal and hover. Also which parts are hidden on which device.
  *
  * @param {Object} attributes Block attributes.
  * @param {string} wrapper    Wrapper selector.
@@ -468,6 +508,9 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 				),
 			].join( ' ' )
 		),
+		...Object.keys( DEVICE_MEDIA ).map( ( device ) =>
+			buildHiddenPartsRule( attributes, device, wrapper )
+		),
 	]
 		.filter( Boolean )
 		.join( ' ' );
@@ -475,8 +518,6 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 
 /**
  * Card rules for one device: shown parts, alignment, spacing, radius and type.
- *
- * A part shown on every device gets no display rule, so the layout decides.
  *
  * @param {Object} attributes Block attributes.
  * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
@@ -1101,18 +1142,6 @@ export const buildCardDeviceStyles = ( attributes, device, wrapper ) => {
 
 	return [
 		buildContentPositionStyles( attributes, device, wrapper ),
-		...TOGGLED_PARTS.filter( ( [ key ] ) =>
-			[ 'Desktop', 'Tablet', 'Mobile' ].some(
-				( each ) => ! isShown( attributes, key, each )
-			)
-		).map( ( [ key, selector, display = 'block' ] ) =>
-			rule(
-				`${ wrapper } ${ selector }`,
-				`display: ${
-					isShown( attributes, key, device ) ? display : 'none'
-				};`
-			)
-		),
 		/* Where the quantity is off, Market's button has room for its text
 		   (style.scss reads these two). */
 		attributes.addToCartStyle === 'icon' &&
@@ -1127,22 +1156,6 @@ export const buildCardDeviceStyles = ( attributes, device, wrapper ) => {
 					isShown( attributes, 'showQuantity', device )
 						? '--gslider-pc-lone-text: initial; --gslider-pc-lone-icon: initial;'
 						: '--gslider-pc-lone-text: 14px; --gslider-pc-lone-icon: none;'
-			  )
-			: '',
-		/* The quick view icon hides with the image it sits on. Where the
-		   image is off, the text button in the actions row takes its place. */
-		attributes.quickViewStyle === 'icon' &&
-		[ 'Desktop', 'Tablet', 'Mobile' ].some(
-			( each ) => ! isShown( attributes, 'showProductImage', each )
-		)
-			? rule(
-					`${ wrapper } .gslider-product-carousel-actions > .gslider-product-carousel-quick-view-button`,
-					`display: ${
-						! isShown( attributes, 'showProductImage', device ) &&
-						isShown( attributes, 'showQuickView', device )
-							? 'inline-block'
-							: 'none'
-					};`
 			  )
 			: '',
 		rule(

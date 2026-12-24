@@ -18,41 +18,50 @@ jest.mock(
 );
 
 const W = '.gslider-x.gslider-product-carousel-wrapper';
+const CARD = `${ W } .gslider-product-carousel-card`;
 
 describe( 'Product Carousel per-device card parts', () => {
-	it( 'shows a part with its own display and hides it on the devices that turn it off', () => {
-		const attributes = {
-			showQuickView: { Desktop: true, Tablet: true, Mobile: false },
-			showBuyNow: { Desktop: true, Tablet: true, Mobile: false },
-		};
-		const desktop = buildCardDeviceStyles( attributes, 'Desktop', W );
-		const mobile = buildCardDeviceStyles( attributes, 'Mobile', W );
+	it( 'hides a part only on the devices that turn it off, over the preset layout', () => {
+		const css = buildCardStyles(
+			{
+				showAddToCart: { Desktop: true, Tablet: true, Mobile: false },
+				showBuyNow: { Desktop: false, Tablet: true, Mobile: false },
+			},
+			W
+		);
 
-		expect( desktop ).toContain(
-			`${ W } .gslider-product-carousel-quick-view-button { display: inline-block; }`
+		expect( css ).toContain(
+			`@media only screen and (min-width: 1025px) { ${ CARD } .gslider-product-carousel-buy-now { display: none !important; } }`
 		);
-		expect( desktop ).toContain(
-			`${ W } .gslider-product-carousel-buy-now { display: inline-block; }`
+		expect( css ).toContain(
+			`@media only screen and (max-width: 767px) { ${ CARD } .gslider-product-carousel-actions, ${ CARD } .gslider-product-carousel-buy-now { display: none !important; } }`
 		);
-		expect( mobile ).toContain(
-			`${ W } .gslider-product-carousel-quick-view-button { display: none; }`
-		);
+		expect( css ).not.toContain( '(min-width: 768px)' );
+		// No display where the part shows: the preset decides.
+		expect( css.match( /display:/g ) ).toHaveLength( 2 );
 	} );
 
-	it( 'keeps the quantity in one line, and gives a lone icon button its text', () => {
+	it( 'hides parts in the cards only, so the quick view dialog keeps its buttons', () => {
+		const off = { Desktop: false, Tablet: false, Mobile: false };
+		const css = buildCardStyles(
+			{ showAddToCart: off, showProductPrice: off },
+			W
+		);
+		css.match( /[^{},]+(?=[,{][^{}]*display: none)/g ).forEach(
+			( selector ) => expect( selector ).toContain( CARD )
+		);
+		expect( css.match( /display: none/g ) ).toHaveLength( 3 );
+	} );
+
+	it( 'gives a lone icon button its text where the quantity is off', () => {
 		const attributes = {
 			addToCartStyle: 'icon',
 			showQuantity: { Desktop: true, Tablet: true, Mobile: false },
 		};
 		const desktop = buildCardDeviceStyles( attributes, 'Desktop', W );
 		const mobile = buildCardDeviceStyles( attributes, 'Mobile', W );
-		const quantity = `${ W } .gslider-product-carousel-quantity`;
 
-		expect( desktop ).toContain(
-			`${ quantity } { display: inline-flex; }`
-		);
 		expect( desktop ).toContain( '--gslider-pc-lone-text: initial;' );
-		expect( mobile ).toContain( `${ quantity } { display: none; }` );
 		expect( mobile ).toContain( '--gslider-pc-lone-text: 14px;' );
 
 		const always = {
@@ -67,48 +76,36 @@ describe( 'Product Carousel per-device card parts', () => {
 	it( 'shows the text quick view button where the image with the icon is off', () => {
 		const attributes = {
 			quickViewStyle: 'icon',
-			showQuickView: { Desktop: true, Tablet: true, Mobile: true },
 			showProductImage: { Desktop: true, Tablet: true, Mobile: false },
 		};
-		const display = ( value ) =>
-			`${ W } .gslider-product-carousel-actions > .gslider-product-carousel-quick-view-button { display: ${ value }; }`;
+		const TEXT_BUTTON =
+			'-actions > .gslider-product-carousel-quick-view-button';
+		const css = buildCardStyles( attributes, W );
+		const [ desktop, tablet, mobile ] = [
+			'(min-width: 1025px)',
+			'(min-width: 768px)',
+			'(max-width: 767px)',
+		].map( ( media ) => css.split( media )[ 1 ].split( '@media' )[ 0 ] );
 
-		expect( buildCardDeviceStyles( attributes, 'Desktop', W ) ).toContain(
-			display( 'none' )
-		);
-		expect( buildCardDeviceStyles( attributes, 'Mobile', W ) ).toContain(
-			display( 'inline-block' )
-		);
+		expect( desktop ).toContain( TEXT_BUTTON );
+		expect( tablet ).toContain( TEXT_BUTTON );
+		expect( mobile ).not.toContain( TEXT_BUTTON );
 		expect(
-			buildCardDeviceStyles(
-				{
-					...attributes,
-					showQuickView: {
-						Desktop: true,
-						Tablet: true,
-						Mobile: false,
-					},
-				},
-				'Mobile',
-				W
-			)
-		).toContain( display( 'none' ) );
+			buildCardStyles( { ...attributes, quickViewStyle: 'text' }, W )
+		).not.toContain( TEXT_BUTTON );
+		// With the image on everywhere no rule is needed.
 		expect(
-			buildCardDeviceStyles(
-				{ ...attributes, quickViewStyle: 'text' },
-				'Mobile',
-				W
-			)
-		).not.toContain( '-actions > .gslider-product-carousel-quick' );
+			buildCardStyles( { quickViewStyle: 'icon' }, W )
+		).not.toContain( TEXT_BUTTON );
 	} );
 
 	it( 'adds no rule for a part shown on every device', () => {
-		const css = buildCardDeviceStyles(
+		const css = buildCardStyles(
 			{ showQuickView: { Desktop: true, Tablet: true, Mobile: true } },
-			'Desktop',
 			W
 		);
 		expect( css ).not.toContain( 'quick-view-button' );
+		expect( css ).not.toContain( '@media' );
 	} );
 
 	it( 'gives the buttons row the colour of the card text in every preset', () => {
