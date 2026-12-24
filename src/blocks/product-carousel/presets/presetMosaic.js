@@ -12,7 +12,7 @@ import { baseStyles, allDevices, box, emptyBox } from './baseStyles';
  * mode with the large first product. On the card's #eaeff3 the text is
  * 14.3:1 and the crossed-out price 6.6:1; the button is white on #2f4a2c
  * (9.8:1), on hover on #1c2f1a (14.3:1). The bar takes the card's colour, so
- * a colour scheme changes both.
+ * changing the card's colour changes both.
  */
 export const mosaicStyles = {
 	...baseStyles,

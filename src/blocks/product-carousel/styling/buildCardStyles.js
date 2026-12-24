@@ -293,7 +293,7 @@ export const buildCardStyles = ( attributes, wrapper ) => {
 		/* The parts of the buttons row without a colour of their own (the
 		   View cart link, the "Added to cart" message and the quick view
 		   outline button) take the colour of the card's small text, so they
-		   follow the colour scheme. Cards only: the quick view dialog keeps
+		   follow the card's colours. Cards only: the quick view dialog keeps
 		   its own colours. */
 		rule(
 			`${ wrapper } .gslider-product-carousel-card .gslider-product-carousel-actions`,

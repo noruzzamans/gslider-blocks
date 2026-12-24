@@ -43,7 +43,7 @@ Every feature is free. They are listed by area.
   - autoplay with a play/pause button and a progress line;
   - entrance and hover animations;
   - hiding the block on chosen devices.
-- **Look:** 11 presets (Studio, the default, Runway, Big Sale, Spec, Noir, Candy, Launch, Stage, Mosaic, Journal, Ticker) and ready-made colour schemes.
+- **Look:** 11 presets (Studio, the default, Runway, Big Sale, Spec, Noir, Candy, Launch, Stage, Mosaic, Journal, Ticker).
 - **Store and site:**
   - add to cart through the Store API, safe on cached pages, which refreshes the Mini-Cart and Cart blocks;
   - WooCommerce's product list and product view events;

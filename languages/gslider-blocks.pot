@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-24T03:09:07+00:00\n"
+"POT-Creation-Date: 2026-12-24T04:20:14+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -3551,7 +3551,7 @@ msgstr[1] ""
 
 #: src/blocks/post-carousel/edit.js:607
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:446
-#: src/blocks/product-carousel/inspector/PresetPanel.js:65
+#: src/blocks/product-carousel/inspector/PresetPanel.js:64
 msgid "Card Preset"
 msgstr ""
 
@@ -5312,16 +5312,8 @@ msgstr ""
 msgid "Lines keep the whole name and show the first lines. Words and characters cut it; screen readers still hear the full name."
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/PresetPanel.js:59
+#: src/blocks/product-carousel/inspector/PresetPanel.js:58
 msgid "Presets"
-msgstr ""
-
-#: src/blocks/product-carousel/inspector/PresetPanel.js:77
-msgid "Colour Scheme"
-msgstr ""
-
-#: src/blocks/product-carousel/inspector/PresetPanel.js:78
-msgid "Sets the card, text, button, star and badge colours in one click, over any preset. Single colours can still be changed in the Style tab."
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/ProductsPanel.js:44
@@ -6407,54 +6399,6 @@ msgstr ""
 
 #: src/blocks/product-carousel/inspector/VisibilityPanel.js:40
 msgid "Hidden on a device means the page leaves it out there, for screen readers too. Desktop is wider than 1024px, tablet 768–1024px and mobile up to 767px."
-msgstr ""
-
-#: src/blocks/product-carousel/presets/colorSchemes.js:284
-msgid "Light"
-msgstr ""
-
-#: src/blocks/product-carousel/presets/colorSchemes.js:285
-msgid "White cards with dark text and a dark button."
-msgstr ""
-
-#: src/blocks/product-carousel/presets/colorSchemes.js:288
-msgid "Dark"
-msgstr ""
-
-#: src/blocks/product-carousel/presets/colorSchemes.js:289
-msgid "Dark navy cards with light text and a light button."
-msgstr ""
-
-#: src/blocks/product-carousel/presets/colorSchemes.js:295
-msgid "Warm"
-msgstr ""
-
-#: src/blocks/product-carousel/presets/colorSchemes.js:296
-msgid "Cream cards with brown text and a rust button."
-msgstr ""
-
-#: src/blocks/product-carousel/presets/colorSchemes.js:302
-msgid "Cool"
-msgstr ""
-
-#: src/blocks/product-carousel/presets/colorSchemes.js:303
-msgid "Pale blue cards with navy text and a blue button."
-msgstr ""
-
-#: src/blocks/product-carousel/presets/colorSchemes.js:309
-msgid "High Contrast"
-msgstr ""
-
-#: src/blocks/product-carousel/presets/colorSchemes.js:310
-msgid "Black on white with black borders, for the strongest contrast."
-msgstr ""
-
-#: src/blocks/product-carousel/presets/colorSchemes.js:316
-msgid "Theme Palette"
-msgstr ""
-
-#: src/blocks/product-carousel/presets/colorSchemes.js:317
-msgid "The theme's base and contrast colours, so the cards follow the theme and its style variations."
 msgstr ""
 
 #: src/blocks/product-carousel/presets/presetBigSale.js:155

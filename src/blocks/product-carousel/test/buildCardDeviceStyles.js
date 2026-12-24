@@ -6,7 +6,7 @@ import {
 	buildCardStyles,
 } from '../styling/buildCardStyles';
 import { baseStyles } from '../presets/baseStyles';
-import { COLOR_SCHEME_STYLES } from '../presets/colorSchemes';
+import { presetStyles } from '../preset';
 
 jest.mock(
 	'@Carousel/styling/styleHelpers',
@@ -86,15 +86,11 @@ describe( 'Product Carousel per-device card parts', () => {
 		expect( css ).not.toContain( 'quick-view-button' );
 	} );
 
-	it( 'gives the buttons row the colour of the card text in every colour scheme', () => {
+	it( 'gives the buttons row the colour of the card text in every preset', () => {
 		const ACTIONS = `${ W } .gslider-product-carousel-card .gslider-product-carousel-actions`;
-		Object.values( COLOR_SCHEME_STYLES ).forEach( ( scheme ) => {
-			const attributes = {
-				...baseStyles,
-				...scheme,
-			};
-			expect( buildCardStyles( attributes, W ) ).toContain(
-				`${ ACTIONS } { color: ${ scheme.productMetaColor }; }`
+		Object.values( presetStyles ).forEach( ( styles ) => {
+			expect( buildCardStyles( styles, W ) ).toContain(
+				`${ ACTIONS } { color: ${ styles.productMetaColor }; }`
 			);
 		} );
 		// No colour set: no rule, so the theme decides.
