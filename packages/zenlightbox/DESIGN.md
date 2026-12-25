@@ -1076,6 +1076,7 @@ What it sets (#1562 checks each against the documentation of the engine or its r
 | `loop` | from the mount options | |
 | `speed` | from `duration`; `0` under reduced motion | The engine does not look at that preference |
 | `runCallbacksOnInit` | `false` | No `change` for the first item |
+| `loopPreventsSliding` | `false` | With `true`, four of five quick `next()` calls in a loop were lost while a move ran |
 | `keyboard` | off | It listens on `document` and has no Escape, Home or End. The dialog has one key handler of its own |
 | `a11y` | off | Its live region would repeat every announcement |
 | `simulateTouch` | `true` | Drag with a mouse |
@@ -1090,10 +1091,14 @@ What it sets (#1562 checks each against the documentation of the engine or its r
 | :--- | :--- |
 | `realIndexChange` | `change`; `byUser` is false only while a call of the engine itself is pending |
 | `slideChangeTransitionEnd` | `settle` |
-| `tap` | `tap` |
-| `sliderFirstMove` | `dragstart` |
+| `tap` and the `click` after it | `tap`; none for the second press of a double click or with Ctrl |
+| `sliderFirstMove`, or the first `sliderMove` when that did not come | `dragstart` |
 | the `touchEnd` after it | `dragend` |
 
+- Its events reach the handlers when none of its code runs any more, in the same task: a handler may call `destroy()`, and the slider cannot bear that in the middle of its own event.
+- It ends a move in the `transitionend` of the track. When no transition runs, because a theme forbids them or a second move went back to the start, the engine sends that event itself in the next frame.
+- It leaves a `pointercancel` alone outside Safari. The engine ends the drag then.
+- Known limit: a drag that begins on a button with focus moves nothing until the pointer has left that button. The slider does this for every element it counts as a control.
 - A new list goes through `update( { slides } )`, which destroys the slider and creates it again at the index.
 - `capabilities`: `loop`, `rtl` and `mouseDrag` are true. `touchZoom` is false, and true on route A.
 - The direction is read from the stage at mount, so `dir` is on the dialog before. A change of direction needs a new open.
@@ -1502,7 +1507,7 @@ They stop a mistake, not somebody who hides a call on purpose. What neither can 
 | Messages and history | `postMessage`, `addEventListener( 'message', … )`, `onmessage`, `BroadcastChannel`, `history.pushState`, `history.replaceState`, `location.hash` |
 | Trusted Types | `trustedTypes`, `createPolicy` |
 | Imports | `swiper`, `@wordpress/…`, an import alias of the plugin |
-| Names | `gslider`, and the name of the vendored lightbox script |
+| Names | `gslider`, and the name of the vendored lightbox script. `swiper-` in `dist/index.js` and `dist/zenlightbox.min.js`, and any `swiper` in `dist/index.d.ts` |
 | Addresses | Any literal with `http://`, `https://`, `ws://`, `wss://` or `ftp://`, or that starts with `//host`, except `https://www.youtube-nocookie.com`, `https://player.vimeo.com` and `http://www.w3.org/2000/svg` |
 
 - Version 1 has no exception. A later issue that needs one names the exact files in both gates (a block in `eslint.config.mjs`, an entry in `EXCEPTIONS` of `scripts/check-build.mjs`) and records it here. A comment that switches a rule off has no effect in `src/`.
@@ -1658,6 +1663,9 @@ The icons are drawn for this project.
 | 2026-12-25 | `goTo()` compares with the item that is current now, not with the one on its way | One index has one meaning, and it moves with `change` | Comparing with the last call, which needs a second index | Decided, #1561 |
 | 2026-12-25 | `setItems( [] )` keeps the old list until the dialog is gone, and for good when a `beforeclose` listener cancels | The events carry the item that was shown, and an open lightbox always has an item | An empty list at once, with events without an item | Decided, #1561 |
 | 2026-12-25 | `setItems()` with a value that is no list counts as an empty one | `createLightbox()` reads a wrong `items` the same way | Ignoring the call | Decided, #1561 |
+| 2026-12-25 | The engine tells its events after the code of the slider has run, in the same task | A `change` listener may close the lightbox. The slider throws when it is destroyed in the middle of its own event | Destroying it in a later task, which leaves its listeners on the page for that time | Decided, #1562 |
+| 2026-12-25 | A `tap` waits for the `click` of the same press | Only the `click` tells a double click and Ctrl apart: the slider cancels the pointer down, so no `mousedown` follows | Counting presses by time | Decided, #1562 |
+| 2026-12-25 | Quick calls of `next()` in a loop are all followed | Four of five were lost with the default of the slider | Dropping them, which the engine contract allows | Decided, #1562 |
 
 An issue that settles an open entry adds a new line with its date and leaves the old one in place.
 
