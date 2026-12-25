@@ -223,6 +223,35 @@ This plugin may connect to or load resources from external third-party services 
      - Terms of Service: https://developers.google.com/fonts/terms
      - Privacy Policy: https://policies.google.com/privacy
 
+2. **YouTube (video player)**
+   - **Service URL:** `https://www.youtube-nocookie.com`
+   - **Purpose:** Plays a YouTube video that the site owner added to an Image Slider slide or to a product in the Product Carousel.
+   - **When:** Only after a visitor presses the play button of that video. Before that, the page holds a poster image from the site and a button, and requests nothing from YouTube.
+   - **Data Sent:** The visitor's browser loads the player from YouTube's `youtube-nocookie.com` address. The request holds the video ID, the site's address (as a parameter and, where the browser allows it, as referrer), the visitor's IP address, and browser details. The player then loads its own files and the video from YouTube and Google; what it sends or stores from then on is decided by YouTube.
+   - **Terms & Privacy:**
+     - Terms of Service: https://www.youtube.com/t/terms
+     - Privacy Policy: https://policies.google.com/privacy
+
+3. **Vimeo (video player)**
+   - **Service URL:** `https://player.vimeo.com`
+   - **Purpose:** Plays a Vimeo video that the site owner added to an Image Slider slide or to a product in the Product Carousel.
+   - **When:** Only after a visitor presses the play button of that video. Before that, the page holds a poster image from the site and a button, and requests nothing from Vimeo.
+   - **Data Sent:** The visitor's browser loads the player with Vimeo's do-not-track parameter (`dnt=1`). The request holds the video ID (with the privacy code of an unlisted video), the site's address as referrer where the browser allows it, the visitor's IP address, and browser details. The player then loads its own files and the video from Vimeo and the hosts it uses; what it sends or stores from then on, cookies included, is decided by Vimeo.
+   - **Terms & Privacy:**
+     - Terms of Service: https://vimeo.com/legal
+     - Privacy Policy: https://vimeo.com/legal/privacy/policy
+
+4. **Gravatar (author pictures)**
+   - **Service URL:** `https://secure.gravatar.com`
+   - **Purpose:** Shows the post author's picture in the Post Carousel. The plugin uses the avatar address that WordPress returns, which is on Gravatar unless the site has changed it.
+   - **When:** When a visitor views a Post Carousel that shows author pictures. They are on by default; to stop the request, turn off "Show Author Avatar" in the block for every device.
+   - **Data Sent:** The visitor's browser loads the picture. The request holds a hash of the author's email address (in the picture's address), the site's address as referrer where the browser allows it, the visitor's IP address, and browser details.
+   - **Terms & Privacy:**
+     - Terms of Service: https://automattic.com/tos/
+     - Privacy Policy: https://automattic.com/privacy/
+
+These requests come from the visitor's browser; the plugin itself sends nothing to these services and stores nothing about the visitor for them. An image or video file that the site owner links from another host is the owner's own content, not a service of the plugin.
+
 The plugin does not track usage or send any data about the site.
 
 == Screenshots ==
@@ -240,6 +269,9 @@ The plugin does not track usage or send any data about the site.
 11. Style settings: the typography of a slide title in the block editor.
 
 == Changelog ==
+
+= 1.2.5 – Unreleased =
+* Documentation: Listed the video hosts and the author picture service under External Services.
 
 = 1.2.4 – December 24, 2026 =
 * New Block: Product Carousel shows the products of your WooCommerce store in a carousel. Every feature is free.
