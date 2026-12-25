@@ -114,6 +114,10 @@ removed.addEventListener( 'click', () =>
 // The links of each part are read when one is clicked. Without a lightbox a link
 // opens its file.
 bindGallery( document.getElementById( 'links' ) );
+const gallery = bindGallery( document.getElementById( 'gallery' ) );
+document
+	.getElementById( 'close' )
+	.addEventListener( 'click', () => gallery.lightbox.close() );
 const slider = document.getElementById( 'slider' );
 new window.Swiper( slider, { keyboard: { enabled: true } } );
 bindGallery( slider );
