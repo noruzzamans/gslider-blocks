@@ -271,3 +271,17 @@ test( 'a quick run asks for few files and ends with the last', async ( {
 	await expect( page.locator( '.is-loaded' ) ).toHaveCount( 2 );
 	await expect( image( page ) ).toHaveAttribute( 'src', /\?39$/ );
 } );
+
+test( 'a mouse drag that starts on the image changes the item', async ( {
+	page,
+} ) => {
+	await open( page, { items: [ grid( 1 ), grid( 2 ) ] } );
+	const { x, y, width, height } = ( await image( page ).boundingBox() )!;
+	const from = x + width * 0.9;
+	const middle = y + height / 2;
+	await page.mouse.move( from, middle );
+	await page.mouse.down();
+	await page.mouse.move( from - width * 0.8, middle, { steps: 5 } );
+	await page.mouse.up();
+	await expect( image( page ) ).toHaveAttribute( 'src', grid( 2 ).src );
+} );
