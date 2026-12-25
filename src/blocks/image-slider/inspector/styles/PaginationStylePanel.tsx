@@ -8,23 +8,24 @@ import ColorControl from '@Components/color-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import ResponsiveTypographyControl from '@Components/responsive-typography-control';
 import SelectControls from '@Components/select-controls';
+import type { PanelProps } from '../../types';
 
 /**
  * Styles tab: the panel that styles the dots, the fraction and the progress bar.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Block attributes.
- * @param {Function} props.setAttributes Attribute setter.
- * @param {Object}   props.openPanels    The open panel of each tab.
- * @param {Function} props.togglePanel   Opens or closes a panel.
- * @return {Element} The panel.
+ * @param props               Component properties.
+ * @param props.attributes    Block attributes.
+ * @param props.setAttributes Attribute setter.
+ * @param props.openPanels    The open panel of each tab.
+ * @param props.togglePanel   Opens or closes a panel.
+ * @return The panel.
  */
 const PaginationStylePanel = ( {
 	attributes,
 	setAttributes,
 	openPanels,
 	togglePanel,
-} ) => {
+}: PanelProps ) => {
 	const {
 		deviceType,
 		paginationType,
