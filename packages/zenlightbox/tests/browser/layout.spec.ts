@@ -1,0 +1,366 @@
+/**
+ * The layout of the open dialog with every module on: small windows, large text,
+ * wide spacing and both directions. The same rules hold in every cell of the
+ * grid. A module that comes later is measured with no change here.
+ */
+import type { Page } from '@playwright/test';
+import { expect, test } from './helpers/base.js';
+import {
+	controlBoxes,
+	expectInsideViewport,
+	expectNoOverlap,
+	meet,
+	setTextSize,
+} from './helpers/layout.js';
+import {
+	type DialogState,
+	hasModule,
+	loadDemo,
+	openState,
+	tool,
+} from './helpers/states.js';
+
+const VIEWPORTS = [
+	[ 1280, 900 ],
+	[ 768, 1024 ],
+	[ 320, 480 ],
+	[ 568, 320 ],
+] as const;
+/** The first one also has the thumbnails, as soon as there are some. */
+const STATES = [
+	'image with a caption',
+	'long caption',
+	'zoomed',
+	'video file',
+	'YouTube before the press',
+	'error',
+] as const satisfies readonly DialogState[];
+/** The page from right to left has images only. */
+const IMAGE_STATES: readonly DialogState[] = STATES.slice( 0, 3 );
+
+/** The values of WCAG 1.4.12. */
+const SPACING =
+	'.zenlightbox * { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important }';
+const TARGET = 44;
+const MIN_STAGE_HEIGHT = 120;
+
+const dialog = ( page: Page ) => page.locator( 'dialog.zenlightbox' );
+const part = ( page: Page, name: string ) =>
+	dialog( page ).locator( `.zenlightbox-${ name }` );
+
+/** The size of the text of the counter and of the caption, where there is one. */
+const readTextSizes = ( page: Page ) =>
+	dialog( page )
+		.locator( '.zenlightbox-counter, .zenlightbox-caption' )
+		.evaluateAll( ( nodes ) =>
+			nodes.map( ( node ) =>
+				parseFloat( getComputedStyle( node ).fontSize )
+			)
+		);
+
+/** What the text and the stage have for themselves. */
+const readRoom = ( page: Page ) =>
+	dialog( page ).evaluate( ( node ) => {
+		const find = ( name: string ) =>
+			node.querySelector< HTMLElement >( `.zenlightbox-${ name }` );
+		const counter = find( 'counter' );
+		const caption = find( 'caption' );
+		const media = node
+			.querySelector(
+				'.is-current :is(.zenlightbox-video, .zenlightbox-embed)'
+			)
+			?.getBoundingClientRect()
+			.toJSON();
+		return {
+			counter: counter && counter.scrollWidth - counter.clientWidth,
+			caption: caption?.checkVisibility()
+				? {
+						isWide: caption.scrollWidth > caption.clientWidth + 1,
+						isLong: caption.scrollHeight > caption.clientHeight + 1,
+						overflow: getComputedStyle( caption ).overflowY,
+						tabIndex: caption.getAttribute( 'tabindex' ),
+						name: caption.getAttribute( 'aria-label' ),
+				  }
+				: null,
+			stage: find( 'stage' )!.getBoundingClientRect().height,
+			media: media as
+				| { x: number; y: number; width: number; height: number }
+				| undefined,
+		};
+	} );
+
+/** Every stop, reached with Tab, can be seen where its middle is. */
+async function expectFocusInSight( page: Page ) {
+	await dialog( page ).focus();
+	const hidden: string[] = [];
+	let count = 0;
+	for ( ; count < 40; count++ ) {
+		await page.keyboard.press( 'Tab' );
+		const stop = await page.evaluate( () => {
+			const node = document.activeElement!;
+			if ( ! node.matches( 'dialog *' ) ) {
+				return null;
+			}
+			const { x, y, width, height } = node.getBoundingClientRect();
+			const top = document.elementFromPoint(
+				x + width / 2,
+				y + height / 2
+			);
+			return {
+				name: node.getAttribute( 'aria-label' ) ?? node.localName,
+				isSeen: node.contains( top ),
+			};
+		} );
+		if ( ! stop ) {
+			break;
+		}
+		if ( ! stop.isSeen ) {
+			hidden.push( stop.name );
+		}
+	}
+	expect( count, 'stops' ).toBeGreaterThan( 1 );
+	expect( hidden, 'stops that something covers' ).toEqual( [] );
+}
+
+/** The rules of every cell. */
+async function checkLayout( page: Page ) {
+	const boxes = await controlBoxes( page );
+	const small = boxes.filter(
+		( { isButton, width, height } ) =>
+			isButton && Math.min( width, height ) < TARGET - 0.01
+	);
+	expect( small, 'targets that are too small' ).toEqual( [] );
+	expectNoOverlap( boxes );
+	await expectInsideViewport( page, boxes );
+
+	const room = await readRoom( page );
+	if ( room.counter !== null ) {
+		expect( room.counter, 'what the counter hides' ).toBeLessThanOrEqual(
+			0
+		);
+	}
+	if ( room.caption ) {
+		expect( room.caption.isWide, 'a caption that is cut off' ).toBe(
+			false
+		);
+		if ( room.caption.isLong ) {
+			expect( room.caption ).toMatchObject( {
+				overflow: expect.stringMatching( /auto|scroll/ ),
+				tabIndex: '0',
+				name: 'Caption',
+			} );
+		}
+	}
+	expect( room.stage, 'height of the stage' ).toBeGreaterThanOrEqual(
+		MIN_STAGE_HEIGHT
+	);
+	if ( room.media ) {
+		const media = { ...room.media, name: 'media', isButton: false };
+		// The play button belongs to the player.
+		const own = await dialog( page )
+			.locator( '.is-current button:visible' )
+			.evaluateAll( ( nodes ) =>
+				nodes.map( ( node ) => node.getAttribute( 'aria-label' ) )
+			);
+		expect(
+			boxes.filter(
+				( box ) => ! own.includes( box.name ) && meet( box, media )
+			),
+			'controls over the media'
+		).toEqual( [] );
+	}
+
+	const row = part( page, 'thumbnails' );
+	if ( await row.isVisible() ) {
+		const thumbnails = await row
+			.locator( 'button' )
+			.evaluateAll( ( nodes ) =>
+				nodes.map( ( node ) => {
+					const { width, height } = node.getBoundingClientRect();
+					return Math.min( width, height );
+				} )
+			);
+		expect( Math.min( ...thumbnails ) ).toBeGreaterThanOrEqual(
+			TARGET - 0.01
+		);
+		const place = ( await row.boundingBox() )!;
+		await expect
+			.poll( async () => {
+				const box = ( await row
+					.locator( '[aria-current="true"]' )
+					.boundingBox() )!;
+				return (
+					box.x >= place.x - 1 &&
+					box.y >= place.y - 1 &&
+					box.x + box.width <= place.x + place.width + 1 &&
+					box.y + box.height <= place.y + place.height + 1
+				);
+			} )
+			.toBe( true );
+	}
+	await expectFocusInSight( page );
+}
+
+interface Cell {
+	readonly viewport: ( typeof VIEWPORTS )[ number ];
+	readonly percent: 100 | 200;
+	readonly isSpaced: boolean;
+	readonly dir: 'ltr' | 'rtl';
+	readonly state: DialogState;
+	readonly path?: string;
+}
+
+function measure( cell: Cell ) {
+	const { viewport, percent, isSpaced, dir, state, path } = cell;
+	const title = [
+		viewport.join( 'x' ),
+		`${ percent }%`,
+		...( isSpaced ? [ 'spaced' ] : [] ),
+		dir,
+		state,
+	].join( ', ' );
+	test( title, async ( { page, baseURL } ) => {
+		const [ width, height ] = viewport;
+		await page.setViewportSize( { width, height } );
+		await loadDemo( page, baseURL!, path );
+		await setTextSize( page, percent );
+		if ( isSpaced ) {
+			await page.addStyleTag( { content: SPACING } );
+		}
+		const reason = await openState( page, state, { dir } );
+		test.skip( !! reason, reason );
+		await expect( dialog( page ) ).toHaveCSS( 'direction', dir );
+		if ( percent === 200 ) {
+			const large = await readTextSizes( page );
+			await setTextSize( page, 100 );
+			const normal = await readTextSizes( page );
+			await setTextSize( page, percent );
+			expect( normal.length ).toBeGreaterThan( 0 );
+			expect( large ).toEqual( normal.map( ( size ) => size * 2 ) );
+		}
+		await checkLayout( page );
+		// The row starts hidden in a low window.
+		if (
+			state === 'image with a caption' &&
+			( await hasModule( page, 'thumbnails' ) )
+		) {
+			const row = part( page, 'thumbnails' );
+			if ( ! ( await row.isVisible() ) ) {
+				expect( height ).toBeLessThan( 480 );
+				await tool( page, 'thumbnails' ).click();
+				await expect( row ).toBeVisible();
+				await checkLayout( page );
+			}
+		}
+	} );
+}
+
+const CONDITIONS = VIEWPORTS.flatMap( ( viewport ) =>
+	( [ 100, 200 ] as const ).flatMap( ( percent ) =>
+		[ false, true ].map( ( isSpaced ) => ( {
+			viewport,
+			percent,
+			isSpaced,
+		} ) )
+	)
+);
+
+test.describe( 'the layout holds:', () => {
+	for ( const condition of CONDITIONS ) {
+		for ( const dir of [ 'ltr', 'rtl' ] as const ) {
+			for ( const state of STATES ) {
+				measure( { ...condition, dir, state } );
+			}
+		}
+	}
+} );
+
+test.describe( 'the layout holds on a page from right to left:', () => {
+	for ( const condition of CONDITIONS ) {
+		for ( const state of IMAGE_STATES ) {
+			measure( {
+				...condition,
+				dir: 'rtl',
+				state,
+				path: '/demo/rtl.html',
+			} );
+		}
+	}
+} );
+
+test.describe( 'the helpers see', () => {
+	test.beforeEach( async ( { page, baseURL } ) => {
+		await loadDemo( page, baseURL! );
+		await openState( page, 'image with a caption' );
+	} );
+
+	test( 'a button that lies on another', async ( { page } ) => {
+		expectNoOverlap( await controlBoxes( page ) );
+		await page.addStyleTag( {
+			content:
+				'.zenlightbox .zenlightbox-close { position: fixed; inset: 16px auto auto 80px }',
+		} );
+		const boxes = await controlBoxes( page );
+		expect( () => expectNoOverlap( boxes ) ).toThrow( 'Close' );
+	} );
+
+	test( 'a control that leaves the window', async ( { page } ) => {
+		await expectInsideViewport( page, await controlBoxes( page ) );
+		await page.addStyleTag( {
+			content:
+				'.zenlightbox .zenlightbox-counter { flex: none; inline-size: 2000px; max-inline-size: none }',
+		} );
+		const boxes = await controlBoxes( page );
+		await expect( expectInsideViewport( page, boxes ) ).rejects.toThrow(
+			'outside the window'
+		);
+	} );
+} );
+
+test( 'a page cannot make a button smaller than 24 pixels', async ( {
+	page,
+	baseURL,
+} ) => {
+	await loadDemo( page, baseURL! );
+	await page.addStyleTag( {
+		content: '.zenlightbox { --zenlightbox-control-size: 10px }',
+	} );
+	for ( const state of [
+		'zoomed',
+		'YouTube before the press',
+		'error',
+	] as const ) {
+		await openState( page, state );
+		const buttons = ( await controlBoxes( page ) ).filter(
+			( { isButton } ) => isButton
+		);
+		expect(
+			buttons.filter(
+				( { width, height } ) => Math.min( width, height ) < 23.99
+			),
+			state
+		).toEqual( [] );
+		await page.keyboard.press( 'Escape' );
+		await expect( dialog( page ) ).toHaveCount( 0 );
+	}
+} );
+
+test( 'the toolbar wraps in a narrow window', async ( { page, baseURL } ) => {
+	await page.setViewportSize( { width: 320, height: 480 } );
+	await loadDemo( page, baseURL! );
+	await openState( page, 'image with a caption' );
+	const buttons = dialog( page ).locator(
+		'[data-zenlightbox-button]:visible'
+	);
+	const count = await buttons.count();
+	test.skip( count < 5, 'not all five default buttons are there yet' );
+	const tops = await dialog( page )
+		.locator( '.zenlightbox-toolbar > :visible' )
+		.evaluateAll( ( nodes ) =>
+			nodes.map( ( node ) => {
+				const { y, height } = node.getBoundingClientRect();
+				return Math.round( y + height / 2 );
+			} )
+		);
+	expect( new Set( tops ).size ).toBeGreaterThan( 1 );
+} );
