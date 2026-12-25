@@ -9,6 +9,8 @@
  * 4. fsLightbox script is registered with defer strategy and enqueued only in admin.
  * 5. Plugin services array contains FrontendAssets::class.
  * 6. fsLightbox is enqueued for Flexi Content only when the slide lightbox is on.
+ * 7. ZenLightbox is registered early, and loads only through enqueue_lightbox().
+ * 8. The filter gslider_load_lightbox has the last word on loading the lightbox.
  *
  * @package GSlider\Tests\Assets
  */
@@ -50,6 +52,10 @@ class FrontendAssetsTest {
 		$this->test_vendor_scripts_not_registered_twice();
 		$this->test_fslightbox_admin_enqueue();
 		$this->test_slide_lightbox_enqueue();
+		$this->test_zenlightbox_registered();
+		$this->test_zenlightbox_files_exist();
+		$this->test_zenlightbox_loads_on_demand();
+		$this->test_should_load_lightbox();
 
 		echo "\nAll FrontendAssets unit tests passed successfully!\n";
 	}
@@ -297,6 +303,137 @@ class FrontendAssetsTest {
 			exit( 1 );
 		}
 		echo "OK: fsLightbox is enqueued when the slide lightbox is on for any device\n";
+	}
+
+	/**
+	 * Exit unless a condition holds.
+	 *
+	 * @param bool   $condition Condition.
+	 * @param string $message   What is true when it holds.
+	 * @return void
+	 */
+	private function check( bool $condition, string $message ): void {
+		if ( ! $condition ) {
+			fwrite( STDERR, "FAIL: {$message}\n" );
+			exit( 1 );
+		}
+		echo "OK: {$message}\n";
+	}
+
+	/**
+	 * Test 7: Verify the ZenLightbox handles exist after register_vendor_scripts() alone, once.
+	 *
+	 * @return void
+	 */
+	public function test_zenlightbox_registered(): void {
+		global $wp_scripts, $wp_styles;
+
+		$assets = FrontendAssets::getInstance();
+		unset(
+			$wp_scripts['gslider-blocks-zenlightbox-script'],
+			wp_scripts()->registered['gslider-blocks-zenlightbox-script'],
+			$wp_styles['gslider-blocks-zenlightbox-style']
+		);
+		$assets->register_vendor_scripts();
+
+		$script = $wp_scripts['gslider-blocks-zenlightbox-script'] ?? [];
+		$this->check( GSLIDER_PLUGIN_URL . 'assets/js/zenlightbox.min.js' === ( $script['src'] ?? null ), 'The ZenLightbox script is registered with its file' );
+		$this->check( [ 'gslider-blocks-swiper-script' ] === $script['deps'], 'It loads after Swiper and nothing else' );
+		$this->check( [ 'in_footer' => true, 'strategy' => 'defer' ] === $script['args'], 'It is deferred and in the footer' );
+		$this->check( GSLIDER_VERSION === $script['ver'], 'It has the version of the plugin' );
+
+		$style = $wp_styles['gslider-blocks-zenlightbox-style'] ?? [];
+		$this->check( GSLIDER_PLUGIN_URL . 'assets/css/zenlightbox.min.css' === ( $style['src'] ?? null ), 'The ZenLightbox stylesheet is registered with its file' );
+		$this->check( [] === $style['deps'] && GSLIDER_VERSION === $style['ver'], 'It has no dependency and the version of the plugin' );
+		$this->check( [] === $wp_scripts['gslider-blocks-fslightbox-script']['deps'], 'The fsLightbox script still has no dependency' );
+
+		$wp_scripts['gslider-blocks-zenlightbox-script']['src'] = 'sentinel';
+		$wp_styles['gslider-blocks-zenlightbox-style']['src']   = 'sentinel';
+		$assets->register_vendor_scripts();
+		$assets->enqueue_assets();
+		$this->check(
+			'sentinel' === $wp_scripts['gslider-blocks-zenlightbox-script']['src'] && 'sentinel' === $wp_styles['gslider-blocks-zenlightbox-style']['src'],
+			'Neither handle is registered twice'
+		);
+	}
+
+	/**
+	 * Test 7: Verify the plugin ships both files.
+	 *
+	 * @return void
+	 */
+	public function test_zenlightbox_files_exist(): void {
+		foreach ( [ 'assets/js/zenlightbox.min.js', 'assets/css/zenlightbox.min.css' ] as $file ) {
+			$this->check( is_file( ABSPATH . $file ) && filesize( ABSPATH . $file ) > 0, "{$file} is there" );
+		}
+	}
+
+	/**
+	 * Test 7: Verify that only enqueue_lightbox() loads ZenLightbox.
+	 *
+	 * @return void
+	 */
+	public function test_zenlightbox_loads_on_demand(): void {
+		global $enqueued_scripts, $enqueued_styles, $is_admin_mock;
+
+		$enqueued_scripts = [];
+		$enqueued_styles  = [];
+		$assets           = FrontendAssets::getInstance();
+		$is_loaded        = static function () {
+			global $enqueued_scripts, $enqueued_styles;
+			return [
+				isset( $enqueued_scripts['gslider-blocks-zenlightbox-script'] ),
+				isset( $enqueued_styles['gslider-blocks-zenlightbox-style'] ),
+			];
+		};
+
+		$assets->enqueue_assets();
+		$is_admin_mock = true;
+		$assets->enqueue_assets();
+		$is_admin_mock = false;
+		$assets->enqueue_slide_lightbox( '<div>slider</div>', [ 'attrs' => [ 'enableSlideLightbox' => [ 'Desktop' => true ] ] ] );
+		$this->check( [ false, false ] === $is_loaded(), 'ZenLightbox loads neither on the front end, in the admin nor for Flexi Content' );
+
+		$assets->enqueue_lightbox();
+		$this->check( [ true, true ] === $is_loaded(), 'enqueue_lightbox() loads its script and its stylesheet' );
+	}
+
+	/**
+	 * Test 8: Verify should_load_lightbox() gives the answer of the block, or of the filter.
+	 *
+	 * @return void
+	 */
+	public function test_should_load_lightbox(): void {
+		global $enqueued_scripts, $enqueued_styles;
+
+		$enqueued_scripts = [];
+		$enqueued_styles  = [];
+		$assets           = FrontendAssets::getInstance();
+		$block            = [ 'blockName' => 'a/b', 'attrs' => [ 'c' => 1 ] ];
+
+		$this->check(
+			true === $assets->should_load_lightbox( true, '<a></a>', $block ) && false === $assets->should_load_lightbox( false, null, $block ),
+			'Without a filter the answer of the block counts'
+		);
+
+		$given  = [];
+		$answer = null;
+		add_filter(
+			'gslider_load_lightbox',
+			static function ( ...$args ) use ( &$given, &$answer ) {
+				$given = $args;
+				return $answer;
+			},
+			10,
+			3
+		);
+		foreach ( [ [ true, true ], [ false, false ], [ '1', true ], [ 0, false ], [ null, false ] ] as list( $answer, $expected ) ) {
+			$this->check( $expected === $assets->should_load_lightbox( ! $expected, '<a></a>', $block ), 'The filter has the last word: ' . var_export( $answer, true ) );
+		}
+		$this->check( [ true, '<a></a>', $block ] === $given, 'The filter gets the answer, the markup and the block' );
+		remove_all_filters( 'gslider_load_lightbox' );
+
+		$this->check( [] === $enqueued_scripts && [] === $enqueued_styles, 'Asking loads nothing' );
 	}
 }
 

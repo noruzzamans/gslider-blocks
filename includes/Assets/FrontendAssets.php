@@ -3,7 +3,7 @@
  * Frontend asset management for GSlider Blocks.
  *
  * Handles registration and enqueueing of frontend-specific
- * styles and scripts including Swiper and fsLightbox.
+ * styles and scripts including Swiper, fsLightbox and ZenLightbox.
  *
  * @package GSlider\Assets
  * @since   1.0.0
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Manages frontend asset loading.
  *
- * Registers Swiper CSS/JS and fsLightbox JS for use
+ * Registers Swiper CSS/JS, fsLightbox JS and ZenLightbox CSS/JS for use
  * by individual blocks on the frontend.
  *
  * @since 1.0.0
@@ -45,7 +45,8 @@ class FrontendAssets implements Registrable {
     }
 
     /**
-     * Registers the Swiper and fsLightbox scripts once, deferred and in the footer.
+     * Registers the Swiper, fsLightbox and ZenLightbox scripts once, deferred and in the footer,
+     * and the ZenLightbox stylesheet.
      *
      * Safe to call multiple times: already registered handles are left untouched.
      *
@@ -55,11 +56,12 @@ class FrontendAssets implements Registrable {
      */
     public function register_vendor_scripts(): void {
         $scripts = [
-            'gslider-blocks-swiper-script'     => 'assets/js/swiper-bundle.min.js',
-            'gslider-blocks-fslightbox-script' => 'assets/js/fslightbox.min.js',
+            'gslider-blocks-swiper-script'      => [ 'assets/js/swiper-bundle.min.js', [] ],
+            'gslider-blocks-fslightbox-script'  => [ 'assets/js/fslightbox.min.js', [] ],
+            'gslider-blocks-zenlightbox-script' => [ 'assets/js/zenlightbox.min.js', [ 'gslider-blocks-swiper-script' ] ],
         ];
 
-        foreach ( $scripts as $handle => $path ) {
+        foreach ( $scripts as $handle => list( $path, $dependencies ) ) {
             if ( wp_script_is( $handle, 'registered' ) ) {
                 continue;
             }
@@ -67,7 +69,7 @@ class FrontendAssets implements Registrable {
             wp_register_script(
                 $handle,
                 GSLIDER_PLUGIN_URL . $path,
-                [],
+                $dependencies,
                 GSLIDER_VERSION,
                 [
                     'in_footer' => true,
@@ -75,6 +77,51 @@ class FrontendAssets implements Registrable {
                 ]
             );
         }
+
+        // Here and not with the other styles: a theme may render its blocks before enqueue_block_assets.
+        if ( ! wp_style_is( 'gslider-blocks-zenlightbox-style', 'registered' ) ) {
+            wp_register_style(
+                'gslider-blocks-zenlightbox-style',
+                GSLIDER_PLUGIN_URL . 'assets/css/zenlightbox.min.css',
+                [],
+                GSLIDER_VERSION
+            );
+        }
+    }
+
+    /**
+     * Loads ZenLightbox on this page: its script, with Swiper before it, and its stylesheet.
+     *
+     * @since 1.2.5
+     *
+     * @return void
+     */
+    public function enqueue_lightbox(): void {
+        wp_enqueue_script( 'gslider-blocks-zenlightbox-script' );
+        wp_enqueue_style( 'gslider-blocks-zenlightbox-style' );
+    }
+
+    /**
+     * Asks the site whether to load the lightbox for a block. Enqueues nothing.
+     *
+     * @since 1.2.5
+     *
+     * @param bool        $load          The block's own answer: whether its markup has a lightbox link.
+     * @param string|null $block_content Rendered block HTML.
+     * @param array       $block         Parsed block.
+     * @return bool Whether to load the lightbox files.
+     */
+    public function should_load_lightbox( bool $load, ?string $block_content, array $block ): bool {
+        /**
+         * Filters whether the lightbox files load for a block.
+         *
+         * @since 1.2.5
+         *
+         * @param bool        $load          True loads the files for this block, false keeps them off.
+         * @param string|null $block_content Rendered block HTML.
+         * @param array       $block         Parsed block.
+         */
+        return (bool) apply_filters( 'gslider_load_lightbox', $load, $block_content, $block );
     }
 
     /**
