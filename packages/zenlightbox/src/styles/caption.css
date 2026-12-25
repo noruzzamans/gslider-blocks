@@ -5,8 +5,8 @@
  */
 :where(.zenlightbox) {
 	--zenlightbox-caption-color: var(--zenlightbox-color);
-	--zenlightbox-caption-background: rgb(0 0 0 / 0.8);
-	--zenlightbox-caption-max-width: 65ch;
+	--zenlightbox-caption-background: rgb(12 12 14 / 0.85);
+	--zenlightbox-caption-max-width: 60ch;
 	--zenlightbox-caption-max-height: 30vh;
 	--zenlightbox-caption-align: center;
 }
@@ -18,12 +18,13 @@
 	z-index: 1;
 	grid-area: caption;
 	display: none;
-	inline-size: auto;
+	/* As wide as its text, with the ground of the lightbox: no bar is seen. */
+	inline-size: fit-content;
 	min-inline-size: 0;
-	max-inline-size: none;
+	max-inline-size: 100%;
 	block-size: auto;
 	max-block-size: var(--zenlightbox-caption-max-height);
-	margin: 0;
+	margin: 0 auto;
 	/* Clear of a notch, on whichever side it is. */
 	padding-inline: max(
 		var(--zenlightbox-edge),
@@ -31,6 +32,7 @@
 		env(safe-area-inset-right)
 	);
 	border: 0;
+	border-radius: 10px 10px 0 0;
 	background: var(--zenlightbox-caption-background);
 	color: var(--zenlightbox-caption-color);
 	overflow-x: hidden;

@@ -21,9 +21,14 @@
 	transition: none;
 }
 
+/* The edge of a zoomed image is the edge of the stage. */
+.zenlightbox.is-zoomed .zenlightbox-image {
+	border-radius: 0;
+}
+
 /*
- * At the lower start corner, clear of the arrow in the middle of that side. The
- * group is as wide as three buttons: where it is empty a press goes through.
+ * One pad at the lower end corner, clear of the arrow in the middle of that side.
+ * Its ground can be seen on any picture.
  */
 .zenlightbox .zenlightbox-pan {
 	display: none;
@@ -35,11 +40,11 @@
 	display: grid;
 	grid-area: stage;
 	grid-template: auto auto / auto auto auto;
-	gap: 4px;
+	gap: 0;
 	place-items: stretch;
 	place-content: start;
 	align-self: end;
-	justify-self: start;
+	justify-self: end;
 	box-sizing: border-box;
 	inline-size: auto;
 	min-inline-size: 0;
@@ -53,10 +58,20 @@
 		env(safe-area-inset-left),
 		env(safe-area-inset-right)
 	);
-	padding: 0;
+	padding: 4px;
+	border-radius: 14px;
+	background: var(--zenlightbox-overlay-background);
 	/* Left is left on every page. */
 	direction: ltr;
-	pointer-events: none;
+}
+
+/* A finger needs the full size, a mouse does not. */
+@media not all and (any-pointer: coarse) {
+	.zenlightbox .zenlightbox-pan-button {
+		min-inline-size: max(24px, min(var(--zenlightbox-control-size), 32px));
+		min-block-size: max(24px, min(var(--zenlightbox-control-size), 32px));
+		padding: 0;
+	}
 }
 
 /*

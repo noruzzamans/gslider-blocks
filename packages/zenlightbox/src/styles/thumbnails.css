@@ -1,15 +1,15 @@
 :where(.zenlightbox) {
-	--zenlightbox-thumbnail-size: 64px;
+	--zenlightbox-thumbnail-size: 56px;
 	--zenlightbox-thumbnail-gap: 8px;
-	--zenlightbox-thumbnail-radius: 4px;
-	--zenlightbox-thumbnail-opacity: 0.6;
+	--zenlightbox-thumbnail-radius: 6px;
+	--zenlightbox-thumbnail-opacity: 0.5;
 	--zenlightbox-thumbnail-outline-color: #fff;
 }
 
 @property --zenlightbox-thumbnail-size {
 	syntax: "<length>";
 	inherits: true;
-	initial-value: 64px;
+	initial-value: 56px;
 }
 
 @property --zenlightbox-thumbnail-gap {
@@ -144,7 +144,7 @@
 	inline-size: 50%;
 	block-size: 50%;
 	border-radius: 50%;
-	background: var(--zenlightbox-control-background-hover);
+	background: rgb(0 0 0 / 0.8);
 }
 
 .zenlightbox .zenlightbox-thumbnail.is-video::after {
@@ -168,21 +168,23 @@
 }
 
 .zenlightbox .zenlightbox-thumbnail.is-current {
-	box-shadow: 0 0 0 2px var(--zenlightbox-thumbnail-outline-color);
+	/* A gap, so the edge is also seen around a white picture. */
+	box-shadow:
+		0 0 0 2px var(--zenlightbox-backdrop-color),
+		0 0 0 4px var(--zenlightbox-thumbnail-outline-color);
 }
 
 /* Its face is a picture, so the ring stands outside, on a dark band. */
 .zenlightbox .zenlightbox-thumbnail:focus-visible {
 	outline-offset: 3px;
 	box-shadow: 0 0 0 calc(var(--zenlightbox-focus-width) + 5px)
-		var(--zenlightbox-control-background-hover);
+		rgb(0 0 0 / 0.8);
 }
 
 .zenlightbox .zenlightbox-thumbnail.is-current:focus-visible {
 	box-shadow:
 		0 0 0 2px var(--zenlightbox-thumbnail-outline-color),
-		0 0 0 calc(var(--zenlightbox-focus-width) + 5px)
-			var(--zenlightbox-control-background-hover);
+		0 0 0 calc(var(--zenlightbox-focus-width) + 5px) rgb(0 0 0 / 0.8);
 }
 
 @media (prefers-reduced-motion: no-preference) {

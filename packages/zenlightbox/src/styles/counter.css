@@ -1,6 +1,6 @@
-/* The position in the list, at the start of the toolbar. */
+/* The position in the list, at the start of the bar. The buttons are at its end. */
 :where(.zenlightbox) {
-	--zenlightbox-counter-color: var(--zenlightbox-color);
+	--zenlightbox-counter-color: rgb(255 255 255 / 0.7);
 }
 
 /* As high as a button, so it stands level with the close button when alone. */
@@ -12,6 +12,7 @@
 	min-block-size: var(--zenlightbox-control-size);
 	max-inline-size: 100%;
 	margin: 0;
+	margin-inline-end: auto;
 	padding-block: 0;
 	padding-inline: 4px;
 	color: var(--zenlightbox-counter-color);

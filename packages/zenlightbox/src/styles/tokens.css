@@ -4,8 +4,8 @@
  * stylesheet stands.
  */
 :where(.zenlightbox) {
-	--zenlightbox-backdrop-color: #000;
-	--zenlightbox-backdrop-opacity: 0.95;
+	--zenlightbox-backdrop-color: #0c0c0e;
+	--zenlightbox-backdrop-opacity: 1;
 	--zenlightbox-color: #fff;
 	--zenlightbox-font-family: inherit;
 	/* The visitor's size, also where the theme makes the root size smaller. */
@@ -14,12 +14,15 @@
 	--zenlightbox-edge: 16px;
 	--zenlightbox-gap: 8px;
 	--zenlightbox-stage-padding: 16px;
-	--zenlightbox-media-radius: 0;
+	--zenlightbox-media-radius: 6px;
 	--zenlightbox-control-size: 44px;
 	--zenlightbox-icon-size: 24px;
 	--zenlightbox-control-color: var(--zenlightbox-color);
-	--zenlightbox-control-background: rgb(0 0 0 / 0.5);
-	--zenlightbox-control-background-hover: rgb(0 0 0 / 0.8);
+	--zenlightbox-control-background: transparent;
+	--zenlightbox-control-background-hover: rgb(255 255 255 / 0.14);
+	/* For a button that can lie over the item: seen on any picture. */
+	--zenlightbox-overlay-background: rgb(40 40 44 / 0.75);
+	--zenlightbox-overlay-background-hover: rgb(72 72 78 / 0.9);
 	--zenlightbox-control-radius: 50%;
 	--zenlightbox-focus-color: #fff;
 	--zenlightbox-focus-width: 2px;
@@ -30,7 +33,7 @@
 	--zenlightbox-error-color: var(--zenlightbox-color);
 	--zenlightbox-error-border-color: rgb(255 255 255 / 0.5);
 	--zenlightbox-idle-opacity: 0;
-	--zenlightbox-duration: 250ms;
+	--zenlightbox-duration: 200ms;
 	--zenlightbox-easing: ease;
 }
 
@@ -42,7 +45,7 @@
 @property --zenlightbox-backdrop-color {
 	syntax: "<color>";
 	inherits: true;
-	initial-value: #000;
+	initial-value: #0c0c0e;
 }
 
 @property --zenlightbox-color {
@@ -90,13 +93,25 @@
 @property --zenlightbox-control-background {
 	syntax: "<color>";
 	inherits: true;
-	initial-value: rgb(0 0 0 / 0.5);
+	initial-value: transparent;
 }
 
 @property --zenlightbox-control-background-hover {
 	syntax: "<color>";
 	inherits: true;
-	initial-value: rgb(0 0 0 / 0.8);
+	initial-value: rgb(255 255 255 / 0.14);
+}
+
+@property --zenlightbox-overlay-background {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: rgb(40 40 44 / 0.75);
+}
+
+@property --zenlightbox-overlay-background-hover {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: rgb(72 72 78 / 0.9);
 }
 
 @property --zenlightbox-focus-color {
