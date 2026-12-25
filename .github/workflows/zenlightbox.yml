@@ -1,12 +1,17 @@
 name: ZenLightbox
 
 on:
-  # Only when the package changes, this file, or the Node version it runs on
+  # Only when the package changes, its copies in assets/ or the script that
+  # writes them, this file, or the Node version it runs on
   push:
     branches:
       - main
     paths:
       - 'packages/zenlightbox/**'
+      - 'assets/js/zenlightbox.min.js'
+      - 'assets/css/zenlightbox.min.css'
+      - 'scripts/sync-zenlightbox.mjs'
+      - 'readme.txt'
       - '.github/workflows/zenlightbox.yml'
       - '.nvmrc'
   pull_request:
@@ -14,6 +19,10 @@ on:
       - main
     paths:
       - 'packages/zenlightbox/**'
+      - 'assets/js/zenlightbox.min.js'
+      - 'assets/css/zenlightbox.min.css'
+      - 'scripts/sync-zenlightbox.mjs'
+      - 'readme.txt'
       - '.github/workflows/zenlightbox.yml'
       - '.nvmrc'
   workflow_dispatch:
@@ -90,6 +99,13 @@ jobs:
             | select($now[.key] == null or $now[.key] > .value)
             | "::warning::The size limit of \(.key) went from \(.value) to \($now[.key] // "none"). The pull request needs the heading \"Size limit\" with both values, the measured size and the reason."
           ' packages/zenlightbox/package.json
+
+      - name: Verify the Copies the Plugin Ships
+        run: |
+          if ! node scripts/sync-zenlightbox.mjs --check; then
+            echo "::error::The plugin does not ship this build of ZenLightbox; the lines above say why. For the copies, run \"npm run zenlightbox:sync\" and commit assets/js/zenlightbox.min.js and assets/css/zenlightbox.min.css."
+            exit 1
+          fi
 
   browser:
     name: Browser Tests (${{ matrix.name }})
