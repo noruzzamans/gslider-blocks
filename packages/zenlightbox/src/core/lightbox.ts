@@ -18,15 +18,19 @@ import {
 	lockRoot,
 } from './scroll.js';
 import { afterAnimations, buildShell } from './shell.js';
+import { createStage, isIndex, moveDuration, type Stage } from './stage.js';
 import type {
+	ChangeCause,
 	CloseCause,
 	ZenLightboxInstance,
+	ZenLightboxItem,
 	ZenLightboxOptions,
 } from './types.js';
 
 /** What belongs to one open, from showModal() until the dialog is gone. */
 interface Session {
 	readonly dialog: HTMLDialogElement;
+	readonly stage: Stage;
 	/** The element given to open(). */
 	readonly opener: HTMLElement | null;
 	/** What had focus before. */
@@ -40,8 +44,11 @@ interface Session {
 	state: 'open' | 'asking' | 'closing' | 'ending';
 	/** Ends the wait for the running fade. */
 	stopWaiting: () => void;
+	/** Whether the list is empty from the end of this open on. */
+	isEmptied: boolean;
 }
 
+const MOVE_OPTIONS = { animate: { type: 'boolean', default: true } } as const;
 const OPEN_OPTIONS = { opener: { type: 'element', default: null } } as const;
 
 /**
@@ -65,11 +72,13 @@ export function createLightbox(
 	options?: ZenLightboxOptions
 ): ZenLightboxInstance {
 	const settings = readOptions( options, [] );
-	const items = Object.freeze(
-		normalizeItems( settings.items, {
-			allowLocal: settings.allowLocalSources,
-		} ).map( ( { item } ) => item )
-	);
+	const readItems = ( given: unknown ) =>
+		Object.freeze(
+			normalizeItems( given, {
+				allowLocal: settings.allowLocalSources,
+			} ).map( ( { item } ) => item )
+		);
+	let items = readItems( settings.items );
 	let index = 0;
 	let session: Session | null = null;
 	let isOpening = false;
@@ -87,6 +96,8 @@ export function createLightbox(
 		current.stopWaiting();
 		current.controller.abort();
 		const { dialog, opener, previous } = current;
+		// A listener of the page may give another list from here on.
+		const shown = { index, item: items[ index ]! };
 		// The page behind cannot take focus. When it has it, the dialog was
 		// taken away and somebody went on, or another dialog lies above.
 		const focused = dialog.open ? focusedElement() : null;
@@ -98,13 +109,16 @@ export function createLightbox(
 		}
 		dialog.remove();
 		const own =
-			settings.returnFocus === 'current' ? items[ index ]!.opener : null;
+			settings.returnFocus === 'current' ? shown.item.opener : null;
 		returnFocus(
 			holder ? [ holder ] : [ own ?? opener, settings.focusFallback ],
 			previous
 		);
 		session = null;
-		emitter.emit( 'close', { index, item: items[ index ]! } );
+		if ( current.isEmptied ) {
+			replaceItems( readItems( [] ) );
+		}
+		emitter.emit( 'close', shown );
 		if ( isDestroyed ) {
 			end();
 		}
@@ -140,6 +154,7 @@ export function createLightbox(
 		}
 		if ( defaultPrevented ) {
 			current.state = 'open';
+			current.isEmptied = false;
 			return false;
 		}
 		current.state = 'closing';
@@ -150,21 +165,93 @@ export function createLightbox(
 		return true;
 	}
 
+	function goTo( at: unknown, options?: unknown ) {
+		catchUp();
+		if (
+			session?.state !== 'open' ||
+			! isIndex( at, items.length ) ||
+			at === index
+		) {
+			return false;
+		}
+		return session.stage.moveTo(
+			at,
+			'api',
+			readKeys( options, MOVE_OPTIONS )
+		);
+	}
+
+	function tellChange( previousIndex: number, cause: ChangeCause ) {
+		const item = items[ index ]!;
+		emitter.emit( 'change', { index, previousIndex, item, cause } );
+	}
+
+	function replaceItems( list: readonly Readonly< ZenLightboxItem >[] ) {
+		const previousIndex = index;
+		const next = Math.max( 0, Math.min( index, list.length - 1 ) );
+		if ( ! session || session.state === 'ending' ) {
+			items = list;
+			index = next;
+			if ( session ) {
+				session.isEmptied = false;
+			}
+			return;
+		}
+		// What is shown stays in the list until the dialog is gone, and for good
+		// when a listener keeps the dialog open.
+		session.isEmptied = ! list.length;
+		if ( session.isEmptied ) {
+			startClose( 'api' );
+			return;
+		}
+		items = list;
+		index = next;
+		session.stage.replace( list.length, next );
+		if ( next !== previousIndex ) {
+			tellChange( previousIndex, 'api' );
+		}
+	}
+
 	/** Builds the dialog and shows it, or gives null and leaves nothing. */
-	function show( opener: HTMLElement | null ): Session | null {
+	function show( opener: HTMLElement | null, at: number ): Session | null {
 		const controller = new AbortController();
 		const { signal } = controller;
 		const previous = focusedElement();
 		const hasRing = hasFocusRing( opener );
 		let shell: ReturnType< typeof buildShell > | undefined;
 		try {
+			const dir = readDirection( settings.dir, opener );
 			shell = buildShell( {
 				labels: settings.labels,
 				lang: readLanguage( settings.lang, opener ),
-				dir: readDirection( settings.dir, opener ),
+				dir,
 				className: settings.className,
 			} );
 			const { dialog, backdrop, close } = shell;
+			const stage = createStage( {
+				engine: settings.engine!,
+				count: items.length,
+				index: at,
+				rtl: dir === 'rtl',
+				duration: moveDuration( settings.slideDuration ),
+				signal,
+				onChange( previousIndex, cause ) {
+					index = stage.index;
+					tellChange( previousIndex, cause );
+				},
+				onSettle: () =>
+					void emitter.emit( 'settle', {
+						index,
+						item: items[ index ]!,
+					} ),
+				onEmptyTap: () =>
+					void (
+						settings.closeOnBackdrop && startClose( 'backdrop' )
+					),
+				onDrag: ( isDragging ) =>
+					void dialog.classList.toggle( 'is-dragging', isDragging ),
+			} );
+			backdrop.after( stage.element );
 			const listen = (
 				target: HTMLElement,
 				type: string,
@@ -239,14 +326,19 @@ export function createLightbox(
 				observer.observe( body, { childList: true } );
 				observer.observe( documentRoot(), { childList: true } );
 				signal.addEventListener( 'abort', () => observer.disconnect() );
-				return {
-					dialog,
-					opener,
-					previous,
-					controller,
-					state: 'open',
-					stopWaiting: () => {},
-				};
+				// Now the stage has its size, also beside a scrollbar that went.
+				if ( stage.mount() && ! isDestroyed ) {
+					return {
+						dialog,
+						stage,
+						opener,
+						previous,
+						controller,
+						state: 'open',
+						stopWaiting: () => {},
+						isEmptied: false,
+					};
+				}
 			}
 			dialog.close();
 		} catch {
@@ -274,6 +366,9 @@ export function createLightbox(
 			if ( isOpening ) {
 				return false;
 			}
+			if ( session?.state === 'open' && isShown( session.dialog ) ) {
+				return goTo( at );
+			}
 			if ( session?.state === 'closing' ) {
 				finish();
 			}
@@ -281,6 +376,7 @@ export function createLightbox(
 			if (
 				session ||
 				isDestroyed ||
+				! settings.engine ||
 				! items.length ||
 				! isSupported() ||
 				! documentBody()
@@ -288,21 +384,29 @@ export function createLightbox(
 				return false;
 			}
 			const { opener } = readKeys( openOptions, OPEN_OPTIONS );
-			const next = clampIndex( at, items.length );
-			const item = items[ next ]!;
+			let next = clampIndex( at, items.length );
+			let item = items[ next ]!;
 			isOpening = true;
 			const { defaultPrevented } = emitter.emit(
 				'beforeopen',
 				{ index: next, item, opener, originalEvent: null },
 				{ cancelable: true }
 			);
-			// A listener may have destroyed the lightbox.
+			// A listener may have destroyed the lightbox or given another list.
+			const list = items;
+			next = clampIndex( next, list.length );
 			const current =
-				defaultPrevented || isDestroyed ? null : show( opener );
+				defaultPrevented || isDestroyed || ! list.length
+					? null
+					: show( opener, next );
 			isOpening = false;
 			if ( ! current ) {
 				return false;
 			}
+			// One that a script of the page gave while focus moved comes later.
+			const given = items;
+			items = list;
+			item = items[ next ]!;
 			session = current;
 			index = next;
 			const { dialog } = current;
@@ -311,12 +415,24 @@ export function createLightbox(
 				dialog.classList.replace( 'is-opening', 'is-open' )
 			);
 			emitter.emit( 'open', { index, item, opener } );
+			if ( given !== list && items === list ) {
+				replaceItems( given );
+			}
 			return true;
 		},
 
 		close() {
 			catchUp();
 			return startClose( 'api' );
+		},
+
+		goTo,
+
+		setItems( given ) {
+			if ( ! isDestroyed ) {
+				catchUp();
+				replaceItems( readItems( given ) );
+			}
 		},
 
 		destroy() {
