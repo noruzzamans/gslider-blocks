@@ -1,23 +1,24 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody } from '@wordpress/components';
 import BackgroundControl from '@Components/background-control';
+import type { PanelProps } from '../../types';
 
 /**
  * Advanced tab: the panel that sets the background of the slider.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Block attributes.
- * @param {Function} props.setAttributes Attribute setter.
- * @param {Object}   props.openPanels    The open panel of each tab.
- * @param {Function} props.togglePanel   Opens or closes a panel.
- * @return {Element} The panel.
+ * @param props               Component properties.
+ * @param props.attributes    Block attributes.
+ * @param props.setAttributes Attribute setter.
+ * @param props.openPanels    The open panel of each tab.
+ * @param props.togglePanel   Opens or closes a panel.
+ * @return The panel.
  */
 const BackgroundPanel = ( {
 	attributes,
 	setAttributes,
 	openPanels,
 	togglePanel,
-} ) => {
+}: PanelProps ) => {
 	const {
 		deviceType,
 		globalNormalBackgroundType,

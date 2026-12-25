@@ -1,17 +1,21 @@
 /* eslint-disable jsdoc/require-param, react-hooks/exhaustive-deps */
 import { useEffect } from '@wordpress/element';
 import LoadGoogleFont from '@Utils/loadGoogleFont';
+import type { Sides } from '@Components/responsive-spacing-control';
 import { useDeviceType } from '@Utils/displayType';
+import type { Device, ImageSliderAttributes, SetAttributes } from '../types';
 
 /**
  * Side effects of the Image Slider inspector: the device type, the border
  * radius strings and the Google fonts.
  *
- * @param {Object}   attributes    Block attributes.
- * @param {Function} setAttributes Attribute setter.
- * @return {void}
+ * @param attributes    Block attributes.
+ * @param setAttributes Attribute setter.
  */
-const useInspectorEffects = ( attributes, setAttributes ) => {
+const useInspectorEffects = (
+	attributes: ImageSliderAttributes,
+	setAttributes: SetAttributes
+) => {
 	const {
 		imageCaptionFontFamily,
 		imageTooltipFontFamily,
@@ -30,17 +34,18 @@ const useInspectorEffects = ( attributes, setAttributes ) => {
 
 	/** Set Device Type */
 	useEffect( () => {
-		setAttributes( { deviceType: currentDeviceType } );
+		setAttributes( { deviceType: currentDeviceType as Device } );
 	}, [ currentDeviceType ] );
 
 	/** Format Spacing */
-	const formatSpacingSide = ( value, unit ) =>
+	const formatSpacingSide = ( value: string, unit: string ) =>
 		value === '' || value === undefined || value === null
 			? '0'
 			: `${ value }${ unit }`;
 
-	const spacingFormat = ( spacing, units ) => {
-		const hasValue = ( v ) => v !== '' && v !== undefined && v !== null;
+	const spacingFormat = ( spacing: Sides, units: string ) => {
+		const hasValue = ( v: string ) =>
+			v !== '' && v !== undefined && v !== null;
 		const hasAny =
 			hasValue( spacing?.top ) ||
 			hasValue( spacing?.right ) ||
