@@ -173,7 +173,11 @@ test( 'with a poster the file is not asked for', async ( { page } ) => {
 	await open( page, { poster: IMAGE } );
 	await expect.poll( () => log( page ) ).toContain( 'load 1' );
 	expect( files.filter( ( url ) => url.endsWith( CLIP ) ) ).toEqual( [] );
-	await start( page );
+	// Chrome starts a video that is not loaded with its keys and its play button,
+	// not with a click on the picture. That holds for every page.
+	await videoOf( page ).focus();
+	await page.keyboard.press( 'Space' );
+	await expect.poll( () => log( page ) ).toContain( 'video 0 true' );
 	expect( files.some( ( url ) => url.endsWith( CLIP ) ) ).toBe( true );
 } );
 
