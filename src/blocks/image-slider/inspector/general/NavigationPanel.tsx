@@ -12,23 +12,24 @@ import ResponsiveRangeControl from '@Components/responsive-range-control';
 import ImageControl from '@Components/image-control';
 import SelectControls from '@Components/select-controls';
 import IconPicker from '@Components/icon-picker';
+import type { PanelProps } from '../../types';
 
 /**
  * General tab: the panel that sets the icons and the place of the arrows.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Block attributes.
- * @param {Function} props.setAttributes Attribute setter.
- * @param {Object}   props.openPanels    The open panel of each tab.
- * @param {Function} props.togglePanel   Opens or closes a panel.
- * @return {Element} The panel.
+ * @param props               Component properties.
+ * @param props.attributes    Block attributes.
+ * @param props.setAttributes Attribute setter.
+ * @param props.openPanels    The open panel of each tab.
+ * @param props.togglePanel   Opens or closes a panel.
+ * @return The panel.
  */
 const NavigationPanel = ( {
 	attributes,
 	setAttributes,
 	openPanels,
 	togglePanel,
-} ) => {
+}: PanelProps ) => {
 	const {
 		deviceType,
 		navigationArrowsIconSwitcher,
@@ -60,10 +61,10 @@ const NavigationPanel = ( {
 	} = attributes;
 
 	/** Navigation Custom Arrows */
-	const navigationArrowsIconLeftHandler = ( IconName ) => {
+	const navigationArrowsIconLeftHandler = ( IconName: string ) => {
 		setAttributes( { navigationArrowsIconLeft: IconName } );
 	};
-	const navigationArrowsIconRightHandler = ( IconName ) => {
+	const navigationArrowsIconRightHandler = ( IconName: string ) => {
 		setAttributes( { navigationArrowsIconRight: IconName } );
 	};
 	/** End Navigation Custom Arrows */

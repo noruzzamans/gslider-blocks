@@ -4,23 +4,24 @@ import { PanelBody } from '@wordpress/components';
 import { VERTICAL_ALIGN } from '@Constants';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import ResponsiveAlignmentControl from '@Components/responsive-alignment-control';
+import type { PanelProps } from '../../types';
 
 /**
  * General tab: the panel that sets the height and the vertical alignment.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Block attributes.
- * @param {Function} props.setAttributes Attribute setter.
- * @param {Object}   props.openPanels    The open panel of each tab.
- * @param {Function} props.togglePanel   Opens or closes a panel.
- * @return {Element} The panel.
+ * @param props               Component properties.
+ * @param props.attributes    Block attributes.
+ * @param props.setAttributes Attribute setter.
+ * @param props.openPanels    The open panel of each tab.
+ * @param props.togglePanel   Opens or closes a panel.
+ * @return The panel.
  */
 const LayoutContentPanel = ( {
 	attributes,
 	setAttributes,
 	openPanels,
 	togglePanel,
-} ) => {
+}: PanelProps ) => {
 	const { deviceType, verticalAlign, layoutHeight, layoutHeightUnits } =
 		attributes;
 

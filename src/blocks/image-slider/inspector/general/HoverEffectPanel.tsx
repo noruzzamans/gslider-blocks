@@ -2,23 +2,24 @@ import { __ } from '@wordpress/i18n';
 import { PanelBody } from '@wordpress/components';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import SelectControls from '@Components/select-controls';
+import type { PanelProps } from '../../types';
 
 /**
  * General tab: the panel that sets what an image does on hover.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Block attributes.
- * @param {Function} props.setAttributes Attribute setter.
- * @param {Object}   props.openPanels    The open panel of each tab.
- * @param {Function} props.togglePanel   Opens or closes a panel.
- * @return {Element} The panel.
+ * @param props               Component properties.
+ * @param props.attributes    Block attributes.
+ * @param props.setAttributes Attribute setter.
+ * @param props.openPanels    The open panel of each tab.
+ * @param props.togglePanel   Opens or closes a panel.
+ * @return The panel.
  */
 const HoverEffectPanel = ( {
 	attributes,
 	setAttributes,
 	openPanels,
 	togglePanel,
-} ) => {
+}: PanelProps ) => {
 	const {
 		deviceType,
 		imageLinkHoverEffect,
