@@ -358,6 +358,7 @@ function search( text, fileName, exceptions ) {
  * @type {string[]}
  */
 export const MODULE_MARKERS = [
+	'zenlightbox-counter',
 	'--zenlightbox-zoom-scale',
 	'zenlightbox-video',
 	'zenlightbox-embed',

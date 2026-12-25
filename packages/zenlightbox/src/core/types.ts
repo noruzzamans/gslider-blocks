@@ -160,6 +160,8 @@ export interface ZenLightboxOptions {
 	 * order, when the option with its name is true.
 	 */
 	modules?: readonly ZenLightboxModule[];
+	/** The visible counter. True by default. Module `counter`. */
+	counter?: boolean;
 	/** Zoom of images. True by default. This and the next two: module `zoom`. */
 	zoom?: boolean;
 	/** What one step adds to the ratio or takes away, 0.1 to 2. 0.5 by default. */
@@ -169,6 +171,10 @@ export interface ZenLightboxOptions {
 	 * file has no more detail.
 	 */
 	zoomMax?: number;
+	/** Video file items. True by default. Module `video`. */
+	video?: boolean;
+	/** YouTube and Vimeo items. True by default. Module `embed`. */
+	embed?: boolean;
 	/** Length of a move in ms, 0 to 2000. 300 by default. */
 	slideDuration?: number;
 	/**
@@ -265,6 +271,16 @@ export interface ZenLightboxLabels {
 	embedPlayer: Label;
 	/** The line under the play button. */
 	embedNotice: Label;
+	/** The visible position. This one and the next three get `current` and `total`. */
+	counter: Label;
+	/** Name of the slide of an image, and what is said on arrival. */
+	imagePosition: Label;
+	/** The same for a video, also one of a video host. */
+	videoPosition: Label;
+	/** The same for an element. */
+	itemPosition: Label;
+	/** Joins a `position` and the `text` of the item, or the text `error`. */
+	positionWithText: Label;
 }
 
 /**

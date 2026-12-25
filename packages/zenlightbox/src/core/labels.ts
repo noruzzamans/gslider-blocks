@@ -24,6 +24,11 @@ export const DEFAULT_LABELS: Readonly<
 	playVideoNamed: 'Play video: {text}',
 	embedPlayer: '{provider} video player',
 	embedNotice: 'Playing this video loads content from {provider}.',
+	counter: '{current} of {total}',
+	imagePosition: 'Image {current} of {total}',
+	videoPosition: 'Video {current} of {total}',
+	itemPosition: 'Item {current} of {total}',
+	positionWithText: '{position}: {text}',
 };
 
 /** A character that can be seen or spoken. A zero-width space is none. */

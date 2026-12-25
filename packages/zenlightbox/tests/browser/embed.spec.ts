@@ -216,7 +216,9 @@ for ( const name of [ 'poster', 'play' ] ) {
 		const y = box.y + box.height * ( name === 'poster' ? 0.2 : 0.5 );
 		await page.mouse.move( x, y );
 		await page.mouse.down();
-		await page.mouse.move( x - 500, y, { steps: 10 } );
+		// More than half of the stage turns the page however long it takes.
+		const far = name === 'poster' ? 800 : 500;
+		await page.mouse.move( x - far, y, { steps: 10 } );
 		await page.mouse.up();
 		if ( name === 'poster' ) {
 			await arrive( page, 1 );

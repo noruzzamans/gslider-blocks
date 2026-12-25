@@ -11,6 +11,8 @@ export interface StageOptions {
 	/** Whether the first item follows the last. */
 	readonly loop: boolean;
 	readonly rtl: boolean;
+	/** Name of a slide, also of one of a new list. */
+	readonly getName: ( index: number ) => string;
 	/** Length of a move in ms. */
 	readonly duration: number;
 	/** Destroys the engine when it aborts. */
@@ -109,6 +111,7 @@ export function createStage( options: StageOptions ) {
 			const slide = createElement( 'div', 'zenlightbox-slide' );
 			setAttr( slide, 'data-zenlightbox-index', position );
 			setAttr( slide, 'role', 'group' );
+			setAttr( slide, 'aria-label', options.getName( position ) );
 			mark( slide, position === index );
 			return slide;
 		} );

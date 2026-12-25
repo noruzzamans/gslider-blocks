@@ -1,3 +1,4 @@
+import { createAnnouncer, positionLabel, type Announcer } from './announce.js';
 import { documentBody, documentRoot } from './dom.js';
 import { createEmitter, EVENT_NAMES } from './events.js';
 import {
@@ -51,6 +52,7 @@ interface Session {
 	readonly media: ReturnType< typeof createMedia >;
 	readonly modules: ModuleSession;
 	readonly shell: Shell;
+	readonly announcer: Announcer;
 	/** The element given to open(). */
 	readonly opener: HTMLElement | null;
 	/** What had focus before. */
@@ -231,7 +233,10 @@ export function createLightbox(
 
 	function tellChange( previousIndex: number, cause: ChangeCause ) {
 		const item = items[ index ]!;
+		// A listener may move on, or close this one and open the next.
+		const announcer = session?.announcer;
 		emitter.emit( 'change', { index, previousIndex, item, cause } );
+		announcer?.tellChange( cause );
 	}
 
 	function tellSettle() {
@@ -305,7 +310,9 @@ export function createLightbox(
 				icons: settings.icons,
 			} );
 			shell = built;
-			const { dialog, backdrop, close, toolbar } = built;
+			const { dialog, backdrop, close, toolbar, live } = built;
+			const label: ModuleHost[ 'label' ] = ( key, values ) =>
+				formatLabel( settings.labels[ key ], values, dialog.lang );
 			const addButton = createToolbar(
 				toolbar,
 				settings.toolbar,
@@ -318,6 +325,13 @@ export function createLightbox(
 				index: at,
 				loop: settings.loop,
 				rtl: dir === 'rtl',
+				getName: ( position ) =>
+					positionLabel(
+						label,
+						items[ position ]!,
+						position,
+						items.length
+					),
 				duration: moveDuration( settings.slideDuration ),
 				signal,
 				onChange( previousIndex, cause ) {
@@ -376,15 +390,30 @@ export function createLightbox(
 						index: at,
 						item: items[ at ]!,
 					} ),
-				onError: ( at, reason ) =>
-					void emitter.emit( 'error', {
+				onError( at, reason ) {
+					// First: a listener may move on, which is the later news.
+					announcer.tellError( at );
+					emitter.emit( 'error', {
 						index: at,
 						item: items[ at ]!,
 						reason,
-					} ),
+					} );
+				},
 				onRetry: () => void moveFocus( dialog ),
 			} );
 			signal.addEventListener( 'abort', media.clear );
+			const announcer = createAnnouncer( {
+				region: live,
+				label,
+				signal,
+				getCurrent: () => ( {
+					index: stage.index,
+					items,
+					hasFailed: stage
+						.getSlide( stage.index )
+						.classList.contains( 'is-error' ),
+				} ),
+			} );
 			backdrop.after( stage.element );
 			fitArrows( built, stage, settings.loop );
 			const listen = (
@@ -504,17 +533,13 @@ export function createLightbox(
 							toolbar,
 						} ),
 						engine: stage.engine,
-						regionEnd: null,
+						regionEnd: live,
 						isAlive: () => ! isDestroyed && isShown( dialog ),
 						on: ( ...args ) => emitter.on( ...args ),
 						emit: ( ...args ) => emitter.emit( ...args ),
 						addButton,
-						label: ( key, values ) =>
-							formatLabel(
-								settings.labels[ key ],
-								values,
-								dialog.lang
-							),
+						announce: announcer.announce,
+						label,
 						addKeyHandler: ( handler ) => keyboard.add( handler ),
 						getSlide( at ) {
 							const item = ( session ? items : list )[ at ];
@@ -536,6 +561,7 @@ export function createLightbox(
 							shell: built,
 							media,
 							modules: started,
+							announcer,
 							opener,
 							previous,
 							controller,
