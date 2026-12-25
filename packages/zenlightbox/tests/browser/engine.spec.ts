@@ -447,15 +447,27 @@ for ( const loop of [ false, true ] ) {
 			page,
 		} ) => {
 			await open( page, { loop } );
-			await page.evaluate( async () => {
+			await page.evaluate( async ( isLater ) => {
 				const { lightbox } = window as unknown as Lab;
 				const changed = new Promise( ( done ) =>
 					lightbox.on( 'change', done )
 				);
 				lightbox.goTo( 1 );
 				await changed;
+				// With loop the way back begins in the next frame. When that one is
+				// late the first move is over by then, and rightly settles. Held at
+				// its start, it cannot be.
+				if ( isLater ) {
+					const moves = document
+						.querySelector( '.zenlightbox-track' )!
+						.getAnimations();
+					if ( moves.length !== 1 ) {
+						throw new Error( 'There is no move to hold.' );
+					}
+					moves[ 0 ]!.pause();
+				}
 				lightbox.goTo( 0 );
-			} );
+			}, loop );
 			expect( await until( page, /settle/ ) ).toEqual( [
 				'change 1 api',
 				'change 0 api',
