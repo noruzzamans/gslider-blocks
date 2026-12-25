@@ -13,11 +13,6 @@ jest.mock( '../../../carousel/lightbox', () => {
 	};
 } );
 jest.mock(
-	'@Carousel/lightbox',
-	() => jest.requireMock( '../../../carousel/lightbox' ),
-	{ virtual: true }
-);
-jest.mock(
 	'@Carousel/embedVideo',
 	() => jest.requireActual( '../../../carousel/embedVideo' ),
 	{ virtual: true }

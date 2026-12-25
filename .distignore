@@ -41,6 +41,7 @@
 /webpack.config.js
 /webpack.config.admin.js
 /webpack.zip.js
+/jest.config.js
 /package.json
 /package-lock.json
 /composer.lock

@@ -195,8 +195,278 @@ const backgroundImagesOn = ( ...devices ) => ( {
 	),
 } );
 
-export default [
+/** What a slide can hold, without `alt` where the name says so. */
+const SLIDE = {
+	first: { id: 11, url: 'https://example.com/one.jpg', alt: 'One' },
+	second: { id: 12, url: 'https://example.com/two.jpg', alt: 'Two' },
+	third: { id: 13, url: 'https://example.com/three.jpg', alt: 'Three' },
+	noAlt: { id: 14, url: 'https://example.com/no-alt.jpg' },
+	linked: {
+		id: 15,
+		url: 'https://example.com/linked.jpg',
+		alt: 'Linked',
+		link: 'https://example.com/page?a=1&b=2',
+	},
+	linkedNoAlt: {
+		id: 16,
+		url: 'https://example.com/linked-no-alt.jpg',
+		link: 'https://example.com/other',
+	},
+	caption: {
+		id: 17,
+		url: 'https://example.com/caption.jpg',
+		alt: 'With a caption',
+		caption: 'Salt & "pepper" <b>',
+	},
+	tooltip: {
+		id: 18,
+		url: 'https://example.com/tooltip.jpg',
+		alt: 'With a tooltip',
+		tooltipText: 'Look & see',
+	},
+	youtube: {
+		id: 19,
+		url: 'https://example.com/youtube.jpg',
+		alt: 'A film',
+		videoSource: 'youtube',
+		videoExternalUrl: 'https://www.youtube.com/watch?v=abcdefghijk',
+		videoExternalId: 'abcdefghijk',
+	},
+	vimeo: {
+		id: 20,
+		url: 'https://example.com/vimeo.jpg',
+		videoSource: 'vimeo',
+		videoExternalUrl: 'https://vimeo.com/123456789/0a1b2c3d4e',
+		videoExternalId: '123456789/0a1b2c3d4e',
+	},
+	videoWrongId: {
+		id: 21,
+		url: 'https://example.com/wrong-id.jpg',
+		alt: 'Wrong ID',
+		videoSource: 'youtube',
+		videoExternalUrl: 'https://www.youtube.com/watch?v=short',
+		videoExternalId: 'short',
+	},
+	videoNoId: {
+		id: 22,
+		url: 'https://example.com/no-id.jpg',
+		alt: 'No ID',
+		videoSource: 'vimeo',
+		videoExternalUrl: 'https://example.com/film',
+		videoExternalId: '',
+	},
+};
+
+const THREE_IMAGES = [ SLIDE.first, SLIDE.second, SLIDE.third ];
+
+/**
+ * A slider with three images, as somebody would set it up.
+ *
+ * @param {string} name    Name of the case and of its frozen files.
+ * @param {Object} changes Attributes that are not at their default.
+ * @return {Object} The case.
+ */
+const slider = ( name, changes ) => ( {
+	name,
+	attributes: { ...defaults, images: THREE_IMAGES, ...changes },
+} );
+
+/** The two sides of the custom arrows. */
+const LEFT_IMAGE = {
+	navigationArrowsIconLeftAlign: 'image',
+	navigationArrowsIconLeftImageUrl: 'https://example.com/left.png',
+	navigationArrowsIconLeftImageAlt: 'Back',
+};
+const RIGHT_IMAGE = {
+	navigationArrowsIconRightAlign: 'image',
+	navigationArrowsIconRightImageUrl: 'https://example.com/right.png',
+	navigationArrowsIconRightImageAlt: 'On',
+};
+
+/**
+ * The cases for the arrows inside or outside the slider.
+ *
+ * @param {string} place `inside` or `outside`.
+ * @return {Object[]} The cases.
+ */
+const arrowCases = ( place ) => {
+	const custom = ( name, changes ) =>
+		slider( `arrows-${ place }-${ name }`, {
+			navigationArrowPositionType: place,
+			navigationArrowsIconSwitcher: true,
+			...changes,
+		} );
+	return [
+		slider( `arrows-${ place }-default`, {
+			navigationArrowPositionType: place,
+			navigationArrowPosition: 'top-right',
+		} ),
+		custom( 'icons', {
+			navigationArrowsIconLeft: 'angle-left',
+			navigationArrowsIconRight: 'align-right',
+		} ),
+		custom( 'images', { ...LEFT_IMAGE, ...RIGHT_IMAGE } ),
+		custom( 'image-and-icon', LEFT_IMAGE ),
+		custom( 'icon-and-image', RIGHT_IMAGE ),
+		custom( 'images-without-url', {
+			navigationArrowsIconLeftAlign: 'image',
+			navigationArrowsIconRightAlign: 'image',
+		} ),
+		{ ...custom( 'no-library', {} ), hasIconLibrary: false },
+	];
+};
+
+/**
+ * The cases with content somebody could have saved. The tests of the markup and
+ * of the CSS both use them.
+ *
+ * The sets below are for the CSS alone. They are made from the list of
+ * attributes, so the comment of the block would change with each attribute that
+ * is added.
+ */
+export const savedCases = [
 	{ name: 'defaults', attributes: defaults },
+
+	slider( 'three-images', {} ),
+	slider( 'no-block-id', { blockId: '' } ),
+	slider( 'id-and-class', {
+		globalID: 'my-slider',
+		globalClass: '  my-class other-class ',
+	} ),
+	slider( 'align-full', { align: 'full' } ),
+	slider( 'class-name', { className: 'is-style-plain' } ),
+
+	slider( 'pagination-off', { showPagination: onDevices() } ),
+	...DEVICES.map( ( device ) =>
+		slider( `pagination-${ device.toLowerCase() }`, {
+			showPagination: onDevices( device ),
+		} )
+	),
+	slider( 'pagination-inside', { paginationPositionType: 'inside' } ),
+	slider( 'pagination-outside', { paginationPositionType: 'outside' } ),
+	slider( 'pagination-fraction', {
+		paginationType: 'fraction',
+		dynamicBullets: true,
+	} ),
+	slider( 'pagination-progressbar', { paginationType: 'progressbar' } ),
+	slider( 'pagination-dynamic-bullets', { dynamicBullets: true } ),
+
+	slider( 'arrows-off', { showNavigation: onDevices() } ),
+	...DEVICES.map( ( device ) =>
+		slider( `arrows-${ device.toLowerCase() }`, {
+			showNavigation: onDevices( device ),
+		} )
+	),
+	...arrowCases( 'inside' ),
+	...arrowCases( 'outside' ),
+
+	slider( 'autoplay', { autoplay: true } ),
+	slider( 'autoplay-options', {
+		autoplay: true,
+		autoplayDelay: { Desktop: 3100, Tablet: 3200, Mobile: 3300 },
+		pauseOnHover: true,
+		stopOnLastSlide: true,
+		reverseDirection: true,
+	} ),
+	slider( 'keyboard', { keyboardNavigation: true } ),
+	slider( 'mousewheel', { mousewheelControl: true } ),
+	slider( 'no-touch', { allowTouchMove: false } ),
+	slider( 'no-loop', { infiniteLoop: false } ),
+	slider( 'coverflow', { carouselEffect: 'coverflow' } ),
+	slider( 'hover-effect', { imageLinkHoverEffect: 'move-up' } ),
+	slider( 'columns', {
+		carouselPerColumn: { Desktop: 4, Tablet: 3, Mobile: 2 },
+		carouselPerColumnGap: { Desktop: 41, Tablet: 31, Mobile: 21 },
+		speed: { Desktop: 401, Tablet: 301, Mobile: 201 },
+	} ),
+	slider( 'zeros', {
+		autoplay: true,
+		autoplayDelay: { Desktop: 0, Tablet: 0, Mobile: 0 },
+		carouselPerColumn: { Desktop: 0, Tablet: 0, Mobile: 0 },
+		speed: { Desktop: 0, Tablet: 0, Mobile: 0 },
+	} ),
+	slider( 'gap-mobile-only', { carouselPerColumnGap: { Mobile: 5 } } ),
+
+	slider( 'lightbox', {
+		enableLightbox: onDevices( ...DEVICES ),
+		images: [ SLIDE.linked, SLIDE.noAlt, SLIDE.caption ],
+	} ),
+	slider( 'lightbox-with-links', {
+		enableLightbox: onDevices( ...DEVICES ),
+		enableimageLinks: true,
+		images: [ SLIDE.linked, SLIDE.first ],
+	} ),
+	slider( 'lightbox-desktop', {
+		enableLightbox: onDevices( 'Desktop' ),
+		images: [ SLIDE.linked, SLIDE.first ],
+	} ),
+	slider( 'lightbox-desktop-with-links', {
+		enableLightbox: onDevices( 'Desktop' ),
+		enableimageLinks: true,
+		imageLinkTarget: '_self',
+		imageLinkRel: 'nofollow',
+		images: [ SLIDE.linked, SLIDE.first ],
+	} ),
+	slider( 'links', {
+		enableimageLinks: true,
+		imageLinkTarget: '_self',
+		imageLinkRel: 'nofollow',
+		images: [ SLIDE.linked, SLIDE.first ],
+	} ),
+	slider( 'videos', {
+		images: [
+			SLIDE.youtube,
+			SLIDE.vimeo,
+			SLIDE.videoWrongId,
+			SLIDE.videoNoId,
+		],
+	} ),
+	slider( 'videos-in-lightbox', {
+		enableLightbox: onDevices( ...DEVICES ),
+		images: [ SLIDE.youtube, SLIDE.videoWrongId ],
+	} ),
+	// The places an image is printed: a video, a link, alone, in the lightbox.
+	slider( 'lazy', {
+		enableLazyLoad: true,
+		enableimageLinks: true,
+		images: [
+			SLIDE.first,
+			SLIDE.noAlt,
+			SLIDE.linked,
+			SLIDE.linkedNoAlt,
+			SLIDE.youtube,
+			SLIDE.vimeo,
+		],
+	} ),
+	slider( 'lazy-lightbox', {
+		enableLazyLoad: true,
+		enableLightbox: onDevices( ...DEVICES ),
+		images: [ SLIDE.first, SLIDE.noAlt ],
+	} ),
+	slider( 'no-alt', {
+		enableimageLinks: true,
+		images: [ SLIDE.noAlt, SLIDE.linkedNoAlt, SLIDE.vimeo ],
+	} ),
+
+	slider( 'caption-off', {
+		showCaption: onDevices(),
+		images: [ SLIDE.caption, SLIDE.first ],
+	} ),
+	...DEVICES.map( ( device ) =>
+		slider( `caption-${ device.toLowerCase() }`, {
+			showCaption: onDevices( device ),
+			images: [ SLIDE.caption, SLIDE.first ],
+		} )
+	),
+	slider( 'tooltip', {
+		showTooltip: true,
+		images: [ SLIDE.tooltip, SLIDE.first ],
+	} ),
+	slider( 'tooltip-off', { images: [ SLIDE.tooltip ] } ),
+];
+
+export default [
+	...savedCases,
 	{ name: 'sentinel', attributes: sentinel },
 
 	...variantsOf( 'navigationArrowPosition', [
