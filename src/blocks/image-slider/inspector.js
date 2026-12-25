@@ -37,6 +37,7 @@ import LayoutContentPanel from './inspector/general/LayoutContentPanel';
 import CarouselSettingsPanel from './inspector/general/CarouselSettingsPanel';
 import HoverEffectPanel from './inspector/general/HoverEffectPanel';
 import CarouselEffectPanel from './inspector/general/CarouselEffectPanel';
+import PerformancePanel from './inspector/general/PerformancePanel';
 
 const Inspector = ( { attributes, setAttributes } ) => {
 	const {
@@ -1297,26 +1298,12 @@ const Inspector = ( { attributes, setAttributes } ) => {
 				</PanelBody>
 			) }
 
-			<PanelBody
-				title={ __( 'Performance Settings', 'gslider-blocks' ) }
-				opened={ openPanels.general === 'performance-settings' }
-				onToggle={ () =>
-					togglePanel( 'general', 'performance-settings' )
-				}
-				initialOpen={ false }
-			>
-				<ToggleControl
-					label={ __( 'Enable Lazy Loading', 'gslider-blocks' ) }
-					help={ __(
-						'Delay loading of images until they are in the viewport.',
-						'gslider-blocks'
-					) }
-					checked={ enableLazyLoad }
-					onChange={ ( value ) =>
-						setAttributes( { enableLazyLoad: value } )
-					}
-				/>
-			</PanelBody>
+			<PerformancePanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				openPanels={ openPanels }
+				togglePanel={ togglePanel }
+			/>
 		</>
 	);
 
