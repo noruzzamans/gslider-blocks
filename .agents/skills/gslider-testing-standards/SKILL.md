@@ -93,7 +93,7 @@ php tests/phpunit/RestApi/BlockParserTest.php
 - Steps for a phone or a screen reader are in `packages/zenlightbox/docs/manual-checks.md`.
 - Never name a file there `test.*` or `*.test.*`, and make no folder `test` or `__tests__`: the plugin's root Jest would collect it.
 
-How a slider of the plugin uses the lightbox is tested in the plugin: `src/carousel/test/` and `tests/e2e/specs/lightbox.spec.js`.
+How a slider of the plugin uses the lightbox is tested in the plugin: `src/carousel/test/`, `tests/e2e/specs/lightbox.spec.js` and `tests/e2e/specs/lightbox-scrollbar.spec.js`, a file of its own because the browser has to start with its scrollbars.
 
 ---
 
