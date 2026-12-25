@@ -121,6 +121,7 @@ describe( 'mount', () => {
 			speed: 0,
 			keyboard: { enabled: false },
 			a11y: { enabled: false },
+			touchEventsTarget: 'container',
 			wrapperClass: 'zenlightbox-track',
 			slideClass: 'zenlightbox-slide',
 			containerModifierClass: 'zenlightbox-engine-',

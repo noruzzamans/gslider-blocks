@@ -51,6 +51,9 @@ const PARAMETERS = {
 	wrapperClass: 'zenlightbox-track',
 	slideClass: 'zenlightbox-slide',
 	noSwipingClass: NO_DRAG,
+	// While a move runs the track may leave a part of the stage free. A press there
+	// counts too.
+	touchEventsTarget: 'container',
 	// Private to the engine, so that a stylesheet for the sliders of the page
 	// finds none of its own classes in the dialog.
 	containerModifierClass: PREFIX,
