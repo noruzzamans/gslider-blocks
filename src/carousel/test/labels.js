@@ -32,7 +32,14 @@ describe( 'readLabels', () => {
 } );
 
 describe( 'applyA11yLabels', () => {
-	const labels = { prev: 'P', next: 'N', bullet: 'B {{index}}', slide: 'S' };
+	const labels = {
+		prev: 'P',
+		next: 'N',
+		first: 'F',
+		last: 'L',
+		bullet: 'B {{index}}',
+		slide: 'S',
+	};
 
 	it( 'sets the messages of Swiper', () => {
 		const settings = { loop: true };
@@ -42,6 +49,8 @@ describe( 'applyA11yLabels', () => {
 			a11y: {
 				prevSlideMessage: 'P',
 				nextSlideMessage: 'N',
+				firstSlideMessage: 'F',
+				lastSlideMessage: 'L',
 				paginationBulletMessage: 'B {{index}}',
 				slideLabelMessage: 'S',
 			},

@@ -68,13 +68,15 @@ class SliderLabelsTest {
 	const FIXTURES = ABSPATH . 'src/blocks/image-slider/test/fixtures/';
 
 	const NAMES = array(
-		'Image Slider'        => 'Bilder',
-		'Previous slide'      => 'Zurück',
-		'Next slide'          => 'Weiter',
-		'Carousel pagination' => 'Seiten',
-		'Play video'          => 'Video abspielen',
-		'Go to slide %s'      => 'Zu Bild %s',
-		'Slide %1$s of %2$s'  => 'Von %2$s Bildern: %1$s',
+		'Image Slider'            => 'Bilder',
+		'Previous slide'          => 'Zurück',
+		'Next slide'              => 'Weiter',
+		'Carousel pagination'     => 'Seiten',
+		'Play video'              => 'Video abspielen',
+		'This is the first slide' => 'Das ist das erste Bild',
+		'This is the last slide'  => 'Das ist das letzte Bild',
+		'Go to slide %s'          => 'Zu Bild %s',
+		'Slide %1$s of %2$s'      => 'Von %2$s Bildern: %1$s',
 	);
 
 	/**
@@ -211,11 +213,13 @@ class SliderLabelsTest {
 			array(
 				'prev'   => 'Zurück',
 				'next'   => 'Weiter',
+				'first'  => 'Das ist das erste Bild',
+				'last'   => 'Das ist das letzte Bild',
 				'bullet' => 'Zu Bild {{index}}',
 				'slide'  => 'Von {{slidesLength}} Bildern: {{index}}',
 			),
 			json_decode( html_entity_decode( end( $found ), ENT_QUOTES ), true ),
-			'The wrapper has the four names for Swiper'
+			'The wrapper has the six names for Swiper'
 		);
 
 		$own = str_replace( 'aria-label="Next slide"', 'aria-label="My arrow"', $this->saved( self::FIXTURES . 'content/1.2.3-default.html' ) );

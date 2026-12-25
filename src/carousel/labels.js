@@ -13,6 +13,8 @@ export const LABELS_ATTRIBUTE = 'data-gslider-labels';
 const MESSAGES = {
 	prev: 'prevSlideMessage',
 	next: 'nextSlideMessage',
+	first: 'firstSlideMessage',
+	last: 'lastSlideMessage',
 	bullet: 'paginationBulletMessage',
 	slide: 'slideLabelMessage',
 };

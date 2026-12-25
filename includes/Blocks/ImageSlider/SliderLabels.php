@@ -124,6 +124,8 @@ if ( ! class_exists( SliderLabels::class, false ) ) {
 			return array(
 				'prev'   => __( 'Previous slide', 'gslider-blocks' ),
 				'next'   => __( 'Next slide', 'gslider-blocks' ),
+				'first'  => __( 'This is the first slide', 'gslider-blocks' ),
+				'last'   => __( 'This is the last slide', 'gslider-blocks' ),
 				/* translators: %s: number of the slide. */
 				'bullet' => sprintf( __( 'Go to slide %s', 'gslider-blocks' ), '{{index}}' ),
 				/* translators: 1: current slide number, 2: number of slides. */

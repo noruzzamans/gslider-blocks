@@ -310,7 +310,7 @@ describe( 'view script of the Image Slider', () => {
 		const wrapper = load(
 			saved( '1.1.9-default.html', { delay: 3000 } ).replace(
 				'<div ',
-				`<div data-gslider-labels='{"prev":"Zurück","next":"Weiter","bullet":"Zu {{index}}","slide":"{{index}} von {{slidesLength}}"}' `
+				`<div data-gslider-labels='{"prev":"Zurück","next":"Weiter","first":"Erstes","last":"Letztes","bullet":"Zu {{index}}","slide":"{{index}} von {{slidesLength}}"}' `
 			)
 		);
 		expect( wrapper.dataset.gsliderLabels ).toBeTruthy();
@@ -322,6 +322,8 @@ describe( 'view script of the Image Slider', () => {
 			expect( settings.a11y ).toEqual( {
 				prevSlideMessage: 'Zurück',
 				nextSlideMessage: 'Weiter',
+				firstSlideMessage: 'Erstes',
+				lastSlideMessage: 'Letztes',
 				paginationBulletMessage: 'Zu {{index}}',
 				slideLabelMessage: '{{index}} von {{slidesLength}}',
 			} )
