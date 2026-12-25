@@ -93,9 +93,12 @@ const clampIndex = ( value: unknown, length: number ) =>
  * Makes a lightbox. Never throws, whatever it gets, and touches nothing on the
  * page before open().
  */
-export function createLightbox(
+export const createLightbox = (
 	options?: ZenLightboxOptions
-): ZenLightboxInstance {
+): ZenLightboxInstance => createCore( options ).lightbox;
+
+/** A lightbox and what only the library itself may use of it. */
+export function createCore( options?: ZenLightboxOptions ) {
 	const modules = readModules( readKeys( options, MODULE_OPTIONS ).modules );
 	const settings = readOptions( options, modules );
 	const readItems = ( given: unknown ) =>
@@ -584,6 +587,71 @@ export function createLightbox(
 		return null;
 	}
 
+	/** open(), and the click that asked for it. */
+	function openWith(
+		at: number | undefined,
+		openOptions: unknown,
+		originalEvent: Event | null
+	): boolean {
+		if ( isOpening ) {
+			return false;
+		}
+		if ( session?.state === 'open' && isShown( session.dialog ) ) {
+			return goTo( at );
+		}
+		if ( session?.state === 'closing' ) {
+			finish();
+		}
+		catchUp();
+		if (
+			session ||
+			isDestroyed ||
+			! settings.engine ||
+			! items.length ||
+			! isSupported() ||
+			! documentBody()
+		) {
+			return false;
+		}
+		const { opener } = readKeys( openOptions, OPEN_OPTIONS );
+		let next = clampIndex( at, items.length );
+		let item = items[ next ]!;
+		isOpening = true;
+		const { defaultPrevented } = emitter.emit(
+			'beforeopen',
+			{ index: next, item, opener, originalEvent },
+			{ cancelable: true }
+		);
+		// A listener may have destroyed the lightbox or given another list.
+		const list = items;
+		next = clampIndex( next, list.length );
+		const current =
+			defaultPrevented || isDestroyed || ! list.length
+				? null
+				: show( opener, next );
+		isOpening = false;
+		if ( ! current ) {
+			return false;
+		}
+		// One that a script of the page gave while focus moved comes later.
+		const given = items;
+		items = list;
+		session = current;
+		index = current.stage.index;
+		item = items[ index ]!;
+		current.media.replace( items, index );
+		const { dialog } = current;
+		dialog.classList.add( 'is-opening' );
+		current.stopWaiting = afterAnimations( dialog, () =>
+			dialog.classList.replace( 'is-opening', 'is-open' )
+		);
+		emitter.emit( 'open', { index, item, opener } );
+		if ( given !== list && items === list ) {
+			replaceItems( given );
+		}
+		return true;
+	}
+
 	/** The methods that a module gives its behaviour. */
 	const provided = Object.fromEntries(
 		PROVIDED_METHODS.map( ( method ) => [
@@ -609,65 +677,8 @@ export function createLightbox(
 			return !! session && isShown( session.dialog );
 		},
 
-		open( at?: number, openOptions?: { opener?: HTMLElement | null } ) {
-			if ( isOpening ) {
-				return false;
-			}
-			if ( session?.state === 'open' && isShown( session.dialog ) ) {
-				return goTo( at );
-			}
-			if ( session?.state === 'closing' ) {
-				finish();
-			}
-			catchUp();
-			if (
-				session ||
-				isDestroyed ||
-				! settings.engine ||
-				! items.length ||
-				! isSupported() ||
-				! documentBody()
-			) {
-				return false;
-			}
-			const { opener } = readKeys( openOptions, OPEN_OPTIONS );
-			let next = clampIndex( at, items.length );
-			let item = items[ next ]!;
-			isOpening = true;
-			const { defaultPrevented } = emitter.emit(
-				'beforeopen',
-				{ index: next, item, opener, originalEvent: null },
-				{ cancelable: true }
-			);
-			// A listener may have destroyed the lightbox or given another list.
-			const list = items;
-			next = clampIndex( next, list.length );
-			const current =
-				defaultPrevented || isDestroyed || ! list.length
-					? null
-					: show( opener, next );
-			isOpening = false;
-			if ( ! current ) {
-				return false;
-			}
-			// One that a script of the page gave while focus moved comes later.
-			const given = items;
-			items = list;
-			session = current;
-			index = current.stage.index;
-			item = items[ index ]!;
-			current.media.replace( items, index );
-			const { dialog } = current;
-			dialog.classList.add( 'is-opening' );
-			current.stopWaiting = afterAnimations( dialog, () =>
-				dialog.classList.replace( 'is-opening', 'is-open' )
-			);
-			emitter.emit( 'open', { index, item, opener } );
-			if ( given !== list && items === list ) {
-				replaceItems( given );
-			}
-			return true;
-		},
+		open: ( at?: number, openOptions?: { opener?: HTMLElement | null } ) =>
+			openWith( at, openOptions, null ),
 
 		close() {
 			catchUp();
@@ -709,5 +720,5 @@ export function createLightbox(
 	} satisfies ZenLightboxInstance );
 	const emitter = createEmitter( EVENT_NAMES, lightbox );
 	settings.on.forEach( ( handler, name ) => emitter.on( name, handler ) );
-	return lightbox;
+	return { lightbox, openWith, allowLocal: settings.allowLocalSources };
 }

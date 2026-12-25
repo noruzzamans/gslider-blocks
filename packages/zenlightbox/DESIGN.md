@@ -521,7 +521,9 @@ What happens on a click:
 4. `getItem` turns each trigger into an item, with the trigger as `opener`.
 5. The list is set and the lightbox opens at the clicked item, or at the first one with the same address when `unique` is on.
 6. Only when `open()` returned true is the click prevented (with `capture`, also stopped for later listeners). Otherwise the link does what a link does: it opens its file.
-7. An error while one root is read is logged once and never reaches another root.
+7. An error while one root is read is logged, leaves the click alone and never reaches another root.
+
+An address that is refused never makes two links one item, and two players that `getItem` names by an ID are one item when the ID and the hash are the same. A link behind the first 2,000 items of its group opens its file. The `opener` of an item is always its trigger, also when `getItem` gives another one.
 
 Attributes the default `getItem` reads:
 
@@ -1682,6 +1684,7 @@ The icons are drawn for this project.
 | 2026-12-25 | The dialog stops every `keydown`, also one it does not use | A slider of the page may listen on the document and does not ask where focus is | Stopping only the keys that are used: PageDown would still move the slider | Decided, #1565 |
 | 2026-12-25 | An arrow or End that does nothing at an end without `loop` is cancelled all the same | It would scroll the page behind | Leaving it to the browser | Decided, #1565 |
 | 2026-12-25 | `goTo()` between the two ends of a looping list follows the indexes | The engine moves through the list there; only a drag goes round | The short way for every change | Decided, #1586 |
+| 2026-12-25 | The click for `beforeopen` goes through an internal function of the core | `open()` gets no key that a page could set to a wrong event | A hidden option of `open()` | Decided, #1572 |
 | 2026-12-25 | Touch zoom takes route A or route B | Only a run on real phones can tell | Version 1 without touch zoom | Open, #1551 |
 | 2026-12-25 | `--zenlightbox-font-size` is `max(0.875rem, 0.875em)` | With `rem` alone the text is 8.75 pixels in a theme that sets the root to 62.5 % and the body back to 16 pixels. With `em` alone it does not follow a visitor who asks for larger text when the theme sets the body in pixels. The larger of the two is right in both | `0.875rem`, `0.875em` | Decided, #1560 |
 | 2026-12-25 | The focus outline stays white and is drawn 4 pixels inside the button | Over a white image an outline outside the button is 1:1 against it, and at the edge only its inner side can be seen. At -4 pixels it has 12.6:1 on both sides | A second outline colour, which adds a custom property | Decided, #1560 |
