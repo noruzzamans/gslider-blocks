@@ -295,6 +295,8 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: A slider inside a Row block or a grid column stays as wide as its place, instead of growing without end.
 * Image Slider: For visitors who ask for reduced motion, the slider no longer moves on its own and changes slides without animation. A change of the setting works at once.
 * Image Slider: Captions are no longer marked as live regions, which could make a screen reader announce them while the slider moves on its own.
+* Image Slider: Arrows, pagination dots and slide links show a clear two-colour ring when they are reached with the keyboard, and a slide link no longer shows a line after a mouse click. Nothing has to be saved again.
+* Developers: The new ring of the Image Slider is set on `.swiper-button-prev`, `.swiper-button-next` and `.swiper-pagination-bullet` with `:focus-visible` and the wrapper class twice, and for a slide link on `.gslider-image-slider-content-wrapper::after`. Site CSS that styles this focus has to be at least as specific.
 * Developers: The filter `gslider_legacy_lightbox` brings back the previous lightbox for now. It will be removed in a later release.
 
 = 1.2.4 – December 24, 2026 =

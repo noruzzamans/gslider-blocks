@@ -1,4 +1,5 @@
 @use "../../carousel/styles/embed-video";
+@use "../../carousel/styles/focus-ring" as *;
 
 .gslider-image-slider-wrapper {
 
@@ -50,11 +51,6 @@
 		text-decoration: none;
 		outline: none;
 		transition: opacity 0.3s ease, transform 0.3s ease;
-
-		&:focus {
-			outline: 2px solid #2271b1;
-			outline-offset: 2px;
-		}
 
 		img {
 			display: block;
@@ -140,6 +136,56 @@
 	}
 
 	@include embed-video.styles;
+
+	/*
+	 * Keyboard focus. The wrapper class stands twice, so the ring stays on an
+	 * arrow with a hover shadow from the block's own settings.
+	 */
+	&#{&} .swiper-button-prev:focus-visible,
+	&#{&} .swiper-button-next:focus-visible,
+	&#{&} .swiper-pagination-bullet:focus-visible {
+
+		@include focus-ring;
+	}
+
+	// Some themes draw a line on everything in focus, also after a click.
+	.swiper-button-prev:focus:not(:focus-visible),
+	.swiper-button-next:focus:not(:focus-visible),
+	.swiper-pagination-bullet:focus:not(:focus-visible) {
+		outline: none;
+	}
+
+	// A bullet is nearly transparent, and its ring would be as well.
+	&#{&} .swiper-pagination-bullet:focus-visible {
+		opacity: 1;
+	}
+
+	/*
+	 * The slide cuts off the top and the bottom of a tall image, so the ring of
+	 * its link goes around the slide.
+	 */
+	.gslider-image-slider-content-wrapper:has(.gslider-image-link:focus-visible)::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		pointer-events: none;
+
+		@include focus-ring($inset: true);
+	}
+
+	// A browser without `:has()` shows it on the link.
+	@supports not selector(:has(a)) {
+
+		.gslider-image-link:focus-visible::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			pointer-events: none;
+
+			@include focus-ring($inset: true);
+		}
+	}
 
 	@media (prefers-reduced-motion: reduce) {
 

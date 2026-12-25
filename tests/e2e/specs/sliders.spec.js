@@ -388,6 +388,86 @@ test( 'the arrows of a slider saved without unfiltered_html work with the keyboa
 	expect( next ).not.toEqual( previous );
 } );
 
+// The keyboard ring as drawn on an element, or on its `::after`.
+const ringOf = ( locator, pseudo ) =>
+	locator.evaluate( ( element, name ) => {
+		const { outlineStyle, outlineWidth, boxShadow, opacity } =
+			window.getComputedStyle( element, name );
+		return {
+			line: outlineStyle === 'none' ? 0 : parseFloat( outlineWidth ),
+			hasEdge: boxShadow !== 'none',
+			opacity,
+		};
+	}, pseudo );
+const RING = { line: 2, hasEdge: true, opacity: '1' };
+
+test.describe( 'image-slider: the ring of the keyboard focus', () => {
+	const tabTo = async ( page, browserName, locator ) => {
+		await expect( async () => {
+			// Safari leaves links out of Tab.
+			await page.keyboard.press(
+				browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
+			);
+			await expect( locator ).toBeFocused( { timeout: 100 } );
+		} ).toPass( { intervals: [ 0 ] } );
+	};
+
+	test( 'an arrow and a bullet show it for the keyboard only', async ( {
+		page,
+		browserName,
+	} ) => {
+		const slider = await open( page, 'image-slider', 'image-slider' );
+		const bullet = slider.dots.last();
+
+		await slider.press( slider.next );
+		expect(
+			await slider.next.evaluate( ( arrow ) =>
+				arrow.matches( ':focus-visible' )
+			)
+		).toBe( false );
+		expect( await ringOf( slider.next ) ).toMatchObject( {
+			line: 0,
+			hasEdge: false,
+		} );
+
+		await page.reload();
+		await slider.ready();
+		await tabTo( page, browserName, slider.next );
+		await expect.poll( () => ringOf( slider.next ) ).toEqual( RING );
+		await tabTo( page, browserName, bullet );
+		await expect.poll( () => ringOf( bullet ) ).toEqual( RING );
+	} );
+
+	for ( const width of [ 1280, 820, 390 ] ) {
+		test( `a slide link shows it inside the slide at ${ width }px`, async ( {
+			page,
+			browserName,
+		} ) => {
+			await page.setViewportSize( { width, height: 900 } );
+			const slider = await open( page, 'image-lightbox', 'image-slider' );
+			const link = slider.root.locator( '.gslider-image-link:focus' );
+			await tabTo( page, browserName, link );
+			await slider.settle();
+
+			const box = slider.root.locator(
+				'.gslider-image-slider-content-wrapper:has(:focus)'
+			);
+			expect( await ringOf( box, '::after' ) ).toEqual( RING );
+
+			const ring = await box.boundingBox();
+			const track = await slider.track.boundingBox();
+			expect( ring.x ).toBeGreaterThanOrEqual( track.x - 1 );
+			expect( ring.y ).toBeGreaterThanOrEqual( track.y - 1 );
+			expect( ring.x + ring.width ).toBeLessThanOrEqual(
+				track.x + track.width + 1
+			);
+			expect( ring.y + ring.height ).toBeLessThanOrEqual(
+				track.y + track.height + 1
+			);
+		} );
+	}
+} );
+
 // WordPress takes the icons out of what an Author saves. PHP puts them back.
 for ( const width of [ 1280, 820, 390 ] ) {
 	test( `custom arrows saved without unfiltered_html show their icon at ${ width } px`, async ( {
