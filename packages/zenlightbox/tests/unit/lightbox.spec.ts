@@ -141,6 +141,7 @@ describe( 'open', () => {
 			wrapper.querySelector( '.zenlightbox-toolbar' ),
 			wrapper.querySelector( '.zenlightbox-arrow--previous' ),
 			wrapper.querySelector( '.zenlightbox-arrow--next' ),
+			wrapper.querySelector( '.zenlightbox-live' ),
 		] );
 		expect( button.getAttribute( 'type' ) ).toBe( 'button' );
 		expect( button.getAttribute( 'aria-label' ) ).toBe( 'Schlie\u00dfen' );

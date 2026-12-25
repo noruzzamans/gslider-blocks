@@ -42,6 +42,7 @@ const STYLESHEET = 'src/styles/index.css';
 const STYLES = {
 	tokens: 'src/styles/tokens.css',
 	core: 'src/styles/core.css',
+	counter: 'src/styles/counter.css',
 	zoom: 'src/styles/zoom.css',
 };
 

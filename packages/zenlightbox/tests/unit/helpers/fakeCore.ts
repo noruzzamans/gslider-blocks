@@ -24,6 +24,7 @@ export function createFakeCore(
 	let controller: AbortController;
 	let keys: ( ( event: KeyboardEvent ) => boolean )[] = [];
 	const navigate = vi.fn( () => true );
+	const announced: string[] = [];
 	const lightbox = {
 		destroy() {
 			isDestroyed = true;
@@ -37,6 +38,7 @@ export function createFakeCore(
 		lightbox,
 		emitter,
 		navigate,
+		announced,
 		get session() {
 			return session;
 		},
@@ -89,6 +91,7 @@ export function createFakeCore(
 					lightbox,
 					controller.signal
 				),
+				announce: ( text ) => void announced.push( text ),
 				label: ( key ) => key,
 				addKeyHandler: ( handler ) => void keys.unshift( handler ),
 				getSlide: ( index ) => ( {

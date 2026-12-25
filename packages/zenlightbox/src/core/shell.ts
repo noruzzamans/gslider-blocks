@@ -59,9 +59,13 @@ export function buildShell( {
 
 	const backdrop = createElement( 'div', 'zenlightbox-backdrop' );
 	const wrapper = createElement( 'div', 'zenlightbox-wrapper' );
-	wrapper.append( backdrop, close, toolbar );
+	// The only live region. It is there, and empty, before anything is said.
+	const live = createElement( 'div', 'zenlightbox-live' );
+	setAttr( live, 'aria-live', 'polite' );
+	setAttr( live, 'aria-atomic', 'true' );
+	wrapper.append( backdrop, close, toolbar, live );
 	dialog.append( wrapper );
-	return { dialog, backdrop, close, toolbar, previous, next };
+	return { dialog, backdrop, close, toolbar, live, previous, next };
 }
 
 export type Shell = ReturnType< typeof buildShell >;

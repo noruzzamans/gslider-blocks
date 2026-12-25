@@ -251,6 +251,16 @@ export interface ZenLightboxLabels {
 	retry: Label;
 	/** Name of the row of buttons. */
 	toolbar: Label;
+	/** The visible position. This one and the next three get `current` and `total`. */
+	counter: Label;
+	/** Name of the slide of an image, and what is said on arrival. */
+	imagePosition: Label;
+	/** The same for a video, also one of a video host. */
+	videoPosition: Label;
+	/** The same for an element. */
+	itemPosition: Label;
+	/** Joins a `position` and the `text` of the item, or the text `error`. */
+	positionWithText: Label;
 }
 
 /**

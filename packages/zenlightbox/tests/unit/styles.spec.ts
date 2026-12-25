@@ -229,6 +229,7 @@ const PROPERTIES = {
 	'--zenlightbox-error-border-color': 'rgb(255 255 255 / 0.5)',
 	'--zenlightbox-duration': '250ms',
 	'--zenlightbox-easing': 'ease',
+	'--zenlightbox-counter-color': 'var(--zenlightbox-color)',
 };
 
 it( 'has the custom properties of the list', () => {

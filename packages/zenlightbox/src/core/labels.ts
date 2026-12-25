@@ -20,6 +20,11 @@ export const DEFAULT_LABELS: Readonly<
 	error: 'This item could not be loaded.',
 	retry: 'Try again',
 	toolbar: 'Viewer controls',
+	counter: '{current} of {total}',
+	imagePosition: 'Image {current} of {total}',
+	videoPosition: 'Video {current} of {total}',
+	itemPosition: 'Item {current} of {total}',
+	positionWithText: '{position}: {text}',
 };
 
 /** A character that can be seen or spoken. A zero-width space is none. */

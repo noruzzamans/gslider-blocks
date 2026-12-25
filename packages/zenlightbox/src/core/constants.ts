@@ -29,5 +29,8 @@ export const MIN_SLIDESHOW_INTERVAL = 1000;
 /** Longest wait for the closing animation, in ms. */
 export const CLOSE_TIMEOUT = 1000;
 
+/** Quiet time before a text goes into the live region, in ms. */
+export const ANNOUNCE_DELAY = 150;
+
 /** Time before the loading indicator shows, in ms. */
 export const LOADER_DELAY = 300;

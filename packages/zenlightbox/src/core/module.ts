@@ -75,6 +75,11 @@ export interface ModuleApi {
 	 * that is not listed works too. Throws when it gets no button.
 	 */
 	addButton( button: ToolbarButton ): ButtonHandle;
+	/**
+	 * Has a screen reader say a text, soon and once: of several quick ones only
+	 * the last.
+	 */
+	announce( text: string ): void;
 	/** Regions keep a fixed order, whatever the order of the calls. */
 	addRegion( name: RegionName, element: HTMLElement ): void;
 	setState( name: StateName, on: boolean ): void;
@@ -112,6 +117,7 @@ export interface ModuleHost
 	isAlive(): boolean;
 	emit: ModuleApi[ 'emit' ];
 	addButton: ModuleApi[ 'addButton' ];
+	announce: ModuleApi[ 'announce' ];
 	/** Adds to the front of the chain. It ends with this open. */
 	addKeyHandler( handler: ( event: KeyboardEvent ) => boolean ): void;
 	navigate(
@@ -397,6 +403,12 @@ function startModule(
 				handle.remove();
 			}
 			return handle;
+		},
+
+		announce( text ) {
+			if ( isActive ) {
+				host.announce( text );
+			}
 		},
 
 		addRegion( name, element ) {

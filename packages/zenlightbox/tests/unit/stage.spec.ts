@@ -108,9 +108,9 @@ describe( 'the tree', () => {
 		}
 		expect( stage.outerHTML ).toBe(
 			'<div class="zenlightbox-stage"><div class="zenlightbox-track">' +
-				'<div class="zenlightbox-slide" data-zenlightbox-index="0" role="group" inert="" aria-hidden="true"></div>' +
-				'<div class="zenlightbox-slide is-current" data-zenlightbox-index="1" role="group"></div>' +
-				'<div class="zenlightbox-slide" data-zenlightbox-index="2" role="group" inert="" aria-hidden="true"></div>' +
+				'<div class="zenlightbox-slide" data-zenlightbox-index="0" role="group" aria-label="Item 1 of 3" inert="" aria-hidden="true"></div>' +
+				'<div class="zenlightbox-slide is-current" data-zenlightbox-index="1" role="group" aria-label="Item 2 of 3"></div>' +
+				'<div class="zenlightbox-slide" data-zenlightbox-index="2" role="group" aria-label="Item 3 of 3" inert="" aria-hidden="true"></div>' +
 				'</div></div>'
 		);
 		lightbox.destroy();
