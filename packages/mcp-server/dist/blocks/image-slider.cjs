@@ -82,39 +82,8 @@ var block_default = {
   ]
 };
 
-// ../../src/blocks/image-slider/attributes.js
-var attributes = {
-  blockId: {
-    type: "string",
-    default: ""
-  },
-  deviceType: {
-    type: "string",
-    default: "Desktop"
-  },
-  blockStyle: {
-    type: "string",
-    default: ""
-  },
-  images: {
-    type: "array",
-    default: [],
-    items: {
-      type: "object",
-      properties: {
-        id: { type: "number" },
-        url: { type: "string" },
-        alt: { type: "string" },
-        link: { type: "string" },
-        caption: { type: "string" },
-        tooltipText: { type: "string" },
-        /** Old slides have no video keys, which means the same as 'html5' */
-        videoSource: { type: "string" },
-        videoExternalUrl: { type: "string" },
-        videoExternalId: { type: "string" }
-      }
-    }
-  },
+// ../../src/blocks/image-slider/attributes/settingsAttributes.js
+var settingsAttributes = {
   /** Start Carousel Settings */
   carouselPerColumn: {
     type: "object",
@@ -225,8 +194,13 @@ var attributes = {
       Tablet: true,
       Mobile: true
     }
-  },
+  }
   /** End Show/Hide Elements */
+};
+var settingsAttributes_default = settingsAttributes;
+
+// ../../src/blocks/image-slider/attributes/imageAttributes.js
+var imageAttributes = {
   /** Start image Link Settings */
   enableimageLinks: {
     type: "boolean",
@@ -572,8 +546,13 @@ var attributes = {
   imageBoxShadowHoverCssValue: {
     type: "string",
     default: ""
-  },
+  }
   /** End image Border */
+};
+var imageAttributes_default = imageAttributes;
+
+// ../../src/blocks/image-slider/attributes/captionAttributes.js
+var captionAttributes = {
   /** Start image Caption Typography */
   imageCaptionFontFamily: {
     type: "string",
@@ -885,8 +864,13 @@ var attributes = {
   imageCaptionPaddingLink: {
     type: "boolean",
     default: true
-  },
+  }
   /** End image Caption Padding */
+};
+var captionAttributes_default = captionAttributes;
+
+// ../../src/blocks/image-slider/attributes/tooltipAttributes.js
+var tooltipAttributes = {
   /** Start image Tooltip Typography */
   imageTooltipFontFamily: {
     type: "string",
@@ -1182,8 +1166,13 @@ var attributes = {
       Tablet: "%",
       Mobile: "%"
     }
-  },
+  }
   /** End image Tooltip Position */
+};
+var tooltipAttributes_default = tooltipAttributes;
+
+// ../../src/blocks/image-slider/attributes/navigationAttributes.js
+var navigationAttributes = {
   /** Start Navigation Custom Arrows */
   navigationArrowsIconSwitcher: {
     type: "boolean",
@@ -1590,8 +1579,13 @@ var attributes = {
       Tablet: "px",
       Mobile: "px"
     }
-  },
+  }
   /** End Navigation Arrow Position */
+};
+var navigationAttributes_default = navigationAttributes;
+
+// ../../src/blocks/image-slider/attributes/paginationAttributes.js
+var paginationAttributes = {
   /** Start Pagination Dots Margin */
   paginationDotsMarginUnits: {
     type: "object",
@@ -2154,8 +2148,13 @@ var attributes = {
       Tablet: "px",
       Mobile: "px"
     }
-  },
+  }
   /** End Progressbar */
+};
+var paginationAttributes_default = paginationAttributes;
+
+// ../../src/blocks/image-slider/attributes/globalAttributes.js
+var globalAttributes = {
   /** Start Global Setting */
   /** Start Global Margin */
   globalMarginUnits: {
@@ -2541,6 +2540,49 @@ var attributes = {
     default: ""
   }
   /** End Global Border */
+};
+var globalAttributes_default = globalAttributes;
+
+// ../../src/blocks/image-slider/attributes.js
+var attributes = {
+  blockId: {
+    type: "string",
+    default: ""
+  },
+  deviceType: {
+    type: "string",
+    default: "Desktop"
+  },
+  blockStyle: {
+    type: "string",
+    default: ""
+  },
+  images: {
+    type: "array",
+    default: [],
+    items: {
+      type: "object",
+      properties: {
+        id: { type: "number" },
+        url: { type: "string" },
+        alt: { type: "string" },
+        link: { type: "string" },
+        caption: { type: "string" },
+        tooltipText: { type: "string" },
+        /** Old slides have no video keys, which means the same as 'html5' */
+        videoSource: { type: "string" },
+        videoExternalUrl: { type: "string" },
+        videoExternalId: { type: "string" }
+      }
+    }
+  },
+  ...settingsAttributes_default,
+  ...imageAttributes_default,
+  ...captionAttributes_default,
+  ...tooltipAttributes_default,
+  ...navigationAttributes_default,
+  ...paginationAttributes_default,
+  ...globalAttributes_default
 };
 var attributes_default = attributes;
 
