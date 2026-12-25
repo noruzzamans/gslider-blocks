@@ -22,7 +22,8 @@ The first version.
 ### Modules
 
 - `counter`, `caption`, `zoom`, `thumbnails`, `slideshow`, `fullscreen`, `idle`, `video` and `embed`. Leave out what you do not need, or write your own.
-- Zoom with buttons, a click, keys, the mouse wheel, a trackpad pinch and two fingers on a touch screen.
+- Zoom with buttons, a click, keys, the mouse wheel and a trackpad pinch.
+- On a touch screen: two fingers zoom, one finger moves a zoomed image, and a double tap zooms in and back.
 - A toolbar with buttons of your own, and icons that can be replaced.
 
 ### Accessibility
@@ -43,4 +44,4 @@ The first version.
 - **You supply the slide engine:** `swiperEngine` with Swiper 14 or later.
 - **No CommonJS build.** There are ES modules and a classic script.
 - **No fullscreen button** where the browser has no fullscreen for a part of a page, as in Safari on an iPhone.
-- **Zoom with two fingers is not yet tried on a phone.** One finger does not move a zoomed image, and a double tap does not zoom. The buttons do both.
+- **Zooming and moving an image with the fingers is not yet tried on a phone.** The buttons do all of it.
