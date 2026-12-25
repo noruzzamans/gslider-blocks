@@ -35,6 +35,7 @@ import {
 	type MoveTarget,
 	type Stage,
 } from './stage.js';
+import { createToolbar } from './toolbar.js';
 import type {
 	ChangeCause,
 	CloseCause,
@@ -300,9 +301,16 @@ export function createLightbox(
 				lang,
 				dir,
 				className: settings.className,
+				icons: settings.icons,
 			} );
 			shell = built;
-			const { dialog, backdrop, close } = built;
+			const { dialog, backdrop, close, toolbar } = built;
+			const addButton = createToolbar(
+				toolbar,
+				settings.toolbar,
+				lightbox,
+				signal
+			);
 			const stage = createStage( {
 				engine: settings.engine!,
 				count: items.length,
@@ -345,6 +353,7 @@ export function createLightbox(
 				loop: settings.loop,
 				signal,
 				timeout: settings.loadTimeout,
+				icons: settings.icons,
 				texts: {
 					loading: formatLabel( settings.labels.loading, {}, lang ),
 					error: formatLabel( settings.labels.error, {}, lang ),
@@ -491,12 +500,14 @@ export function createLightbox(
 							dialog,
 							wrapper: stage.element.parentElement!,
 							stage: stage.element,
+							toolbar,
 						} ),
 						engine: stage.engine,
 						regionEnd: null,
 						isAlive: () => ! isDestroyed && isShown( dialog ),
 						on: ( ...args ) => emitter.on( ...args ),
 						emit: ( ...args ) => emitter.emit( ...args ),
+						addButton,
 						label: ( key, values ) =>
 							formatLabel(
 								settings.labels[ key ],

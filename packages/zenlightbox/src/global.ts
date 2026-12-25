@@ -1,5 +1,6 @@
 import {
 	createLightbox as create,
+	createSvg,
 	isSupported,
 	parseVideoUrl,
 	version,
@@ -32,6 +33,7 @@ const library = Object.freeze( {
 	allModules,
 	createLightbox: ( options?: ZenLightboxOptions ) =>
 		create( withDefaults( options ) ),
+	createSvg,
 	isSupported,
 	/** The same modules by name. */
 	modules: Object.freeze(

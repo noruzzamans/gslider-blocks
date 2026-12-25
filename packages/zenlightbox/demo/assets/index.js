@@ -1,4 +1,4 @@
-const { createLightbox, version } = window.ZenLightbox;
+const { createLightbox, createSvg, version } = window.ZenLightbox;
 
 document.getElementById( 'version' ).textContent = version;
 
@@ -12,6 +12,27 @@ for ( const [ id, options ] of [
 	[ 'open-root', { scrollLock: 'root' } ],
 	[ 'open-theme', { className: 'demo-theme' } ],
 	[ 'open-rise', { className: 'demo-rise' } ],
+	[
+		'open-toolbar',
+		{
+			toolbar: [
+				{
+					id: 'mark',
+					label: 'Mark',
+					icon: createSvg( '0 0 24 24', [
+						'M6 3H18V21L12 16.5 6 21Z',
+					] ),
+					onClick: ( _, { currentTarget } ) =>
+						currentTarget.classList.toggle( 'is-marked' ),
+				},
+				{
+					id: 'done',
+					label: 'Done',
+					onClick: ( { close } ) => close(),
+				},
+			],
+		},
+	],
 	[ 'open-rtl', { labels: { dialog: 'عارض الوسائط', close: 'إغلاق' } } ],
 ] ) {
 	const lightbox = createLightbox( { items, ...options } );

@@ -739,7 +739,7 @@ interface ToolbarButton {
 interface ButtonHandle {
   readonly element: HTMLButtonElement;
   setLabel( label: string ): void;
-  setIcon( icon: SVGElement ): void;
+  setIcon( icon: SVGElement | ( () => SVGElement ) ): void;
   setPressed( pressed: boolean | null ): void;
   setDisabled( disabled: boolean ): void;
   remove(): void;
@@ -748,9 +748,10 @@ interface ButtonHandle {
 
 - The option `toolbar` lists IDs and buttons of the caller in the order in which they appear. An ID that is not listed is not shown; its module still works through keys and methods. A repeated ID counts once.
 - An ID whose module is not set up, whose feature the browser lacks, or that is reserved is skipped without a warning.
-- The `id` of a caller's button matches `^[a-z][a-z0-9-]{0,31}$`. A built-in or a reserved ID is refused with one warning, so a later version can use a reserved ID without breaking a page.
+- The `id` of a caller's button matches `^[a-z][a-z0-9-]{0,31}$`. A built-in or a reserved ID is refused with one warning, so a later version can use a reserved ID without breaking a page. So is `text`, whose class would be `zenlightbox-button--text`. That one marks a button without an icon.
 - The `label` of a caller's button is 1 to 300 characters of text. Without an `icon` the button shows it.
 - `setPressed( null )` removes `aria-pressed`. The handle of a button that is not listed still works, so a module needs no special case.
+- A button that is disabled or removed while it has focus gives focus to the dialog, so its keys still work.
 - An empty toolbar is hidden.
 
 ### Icons
@@ -761,7 +762,7 @@ Icons are drawn for this project and built with `createSvg`. There is no icon fo
 | :--- | :--- | :--- |
 | `close` | Close button | #1557 |
 | `error` | Error state | #1564 |
-| `previous`, `next` | Arrows; one drawing, mirrored by the stylesheet | #1565 |
+| `previous`, `next` | Arrows; a drawing each, so an icon of the page is not mirrored | #1565 |
 | `enterFullscreen`, `exitFullscreen` | Fullscreen button | #1571 |
 | `thumbnails` | Thumbnail button | #1574 |
 | `zoomIn`, `zoomOut`, `zoomReset` | Zoom buttons | #1576 |

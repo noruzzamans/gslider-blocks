@@ -1,6 +1,6 @@
 import { LOADER_DELAY } from './constants.js';
 import { createElement, setAttr, setText, setUrl } from './dom.js';
-import { errorIcon } from './icons.js';
+import { drawIcon, type Icons } from './icons.js';
 import type {
 	ErrorReason,
 	ImageItem,
@@ -161,6 +161,7 @@ export interface MediaOptions {
 	readonly signal: AbortSignal;
 	/** Longest wait for an item, in ms. */
 	readonly timeout: number;
+	readonly icons: Icons;
 	readonly texts: Readonly< Record< 'loading' | 'error' | 'retry', string > >;
 	/** Gives null for an item that nothing can show. */
 	readonly render: ( item: Item, holder: HTMLElement ) => RenderedItem | null;
@@ -211,11 +212,11 @@ function buildLoader( name: string ) {
 	return loader;
 }
 
-function buildError( text: string ) {
+function buildError( text: string, icons: Icons ) {
 	const block = createElement( 'div', 'zenlightbox-error' );
 	const message = createElement( 'p', 'zenlightbox-error-text' );
 	setText( message, text );
-	block.append( errorIcon(), message );
+	block.append( drawIcon( 'error', icons ), message );
 	return block;
 }
 
@@ -230,6 +231,7 @@ export function createMedia( {
 	loop,
 	signal,
 	timeout,
+	icons,
 	texts,
 	render,
 	getHolder,
@@ -291,7 +293,7 @@ export function createMedia( {
 		remove( entry );
 		entry.state = 'failed';
 		mark( entry );
-		const block = buildError( texts.error );
+		const block = buildError( texts.error, icons );
 		// Another try of the others cannot end in another way.
 		if ( reason === 'network' || reason === 'timeout' ) {
 			const button = createElement( 'button', 'zenlightbox-error-retry' );

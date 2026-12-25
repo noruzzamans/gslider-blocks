@@ -150,7 +150,7 @@ describe( 'the arrows', () => {
 			[ 'button', 'button', 'Weiter', false, 1 ],
 		] );
 		expect(
-			document.querySelector( '.zenlightbox-close' )!.nextElementSibling
+			document.querySelector( '.zenlightbox-toolbar' )!.nextElementSibling
 		).toBe( arrow( 'previous' ) );
 		click( arrow( 'next' ).firstElementChild! );
 		click( arrow( 'previous' ), { detail: 0 } );

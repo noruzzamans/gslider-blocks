@@ -4,7 +4,9 @@ declare const __ZENLIGHTBOX_VERSION__: string;
 /** The version of the package. */
 export const version: string = __ZENLIGHTBOX_VERSION__;
 
+export { createSvg } from './core/dom.js';
 export { isSupported } from './core/focus.js';
+export type { IconName } from './core/icons.js';
 export { createLightbox } from './core/lightbox.js';
 export type { ItemRenderer, RenderedItem } from './core/media.js';
 export type {
@@ -13,6 +15,7 @@ export type {
 	StateName,
 	ZenLightboxModule,
 } from './core/module.js';
+export type { ButtonHandle, ToolbarButton } from './core/toolbar.js';
 export type {
 	ChangeCause,
 	CloseCause,

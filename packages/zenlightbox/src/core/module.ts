@@ -3,6 +3,7 @@ import { createEmitter } from './events.js';
 import type { ItemRenderer, RenderedItem } from './media.js';
 import { CORE_OPTIONS, readKeys } from './options.js';
 import { report } from './report.js';
+import type { ButtonHandle, ToolbarButton } from './toolbar.js';
 import type {
 	ChangeCause,
 	ItemType,
@@ -54,6 +55,7 @@ export interface ModuleApi {
 		dialog: HTMLDialogElement;
 		wrapper: HTMLElement;
 		stage: HTMLElement;
+		toolbar: HTMLElement;
 	} >;
 	readonly engine: StageEngine;
 	/** Aborts right after the teardown. For every listener of the module. */
@@ -68,6 +70,11 @@ export interface ModuleApi {
 		key: keyof ZenLightboxLabels,
 		values?: Readonly< Record< string, string | number > >
 	): string;
+	/**
+	 * Puts a button where the option `toolbar` names its ID. The handle of one
+	 * that is not listed works too. Throws when it gets no button.
+	 */
+	addButton( button: ToolbarButton ): ButtonHandle;
 	/** Regions keep a fixed order, whatever the order of the calls. */
 	addRegion( name: RegionName, element: HTMLElement ): void;
 	setState( name: StateName, on: boolean ): void;
@@ -104,6 +111,7 @@ export interface ModuleHost
 	/** False when the lightbox was destroyed or its dialog is gone. */
 	isAlive(): boolean;
 	emit: ModuleApi[ 'emit' ];
+	addButton: ModuleApi[ 'addButton' ];
 	/** Adds to the front of the chain. It ends with this open. */
 	addKeyHandler( handler: ( event: KeyboardEvent ) => boolean ): void;
 	navigate(
@@ -379,6 +387,16 @@ function startModule(
 						type,
 						copy
 				  ) as ZenLightboxEvent< typeof type > );
+		},
+
+		addButton( button ) {
+			const handle = host.addButton( button );
+			if ( isActive ) {
+				undo.add( handle.remove );
+			} else {
+				handle.remove();
+			}
+			return handle;
 		},
 
 		addRegion( name, element ) {

@@ -1,5 +1,7 @@
 import type { EngineFactory } from '../engines/engine.js';
+import type { Icon, IconName } from './icons.js';
 import type { ZenLightboxModule } from './module.js';
+import type { ToolbarButton } from './toolbar.js';
 
 /** The events: name and what `detail` holds. */
 export interface ZenLightboxEventMap {
@@ -178,6 +180,14 @@ export interface ZenLightboxOptions {
 	 * or `zenlightbox`. Others are left out.
 	 */
 	className?: string;
+	/**
+	 * The buttons of the toolbar, in this order: IDs of the library, and buttons
+	 * of the page. An ID that is not listed is not shown. The close button is
+	 * always there.
+	 */
+	toolbar?: readonly ( string | ToolbarButton )[];
+	/** Other drawings for the icons of the library, by name. */
+	icons?: Partial< Record< IconName, Icon > >;
 	/** A click on the dark background closes. True by default. */
 	closeOnBackdrop?: boolean;
 	/**
@@ -228,6 +238,8 @@ export interface ZenLightboxLabels {
 	error: Label;
 	/** The button below that message. */
 	retry: Label;
+	/** Name of the row of buttons. */
+	toolbar: Label;
 }
 
 /**

@@ -16,6 +16,10 @@ export const MAX_SIZES_LENGTH = 500;
 /** Longest value of the option `className`, in characters. */
 export const MAX_CLASS_NAME_LENGTH = 500;
 
+/** Most paths of an icon, and the longest of one, in characters. */
+export const MAX_ICON_PATHS = 16;
+export const MAX_PATH_LENGTH = 2000;
+
 /** Longest language tag, in characters. */
 export const MAX_LANGUAGE_LENGTH = 35;
 
