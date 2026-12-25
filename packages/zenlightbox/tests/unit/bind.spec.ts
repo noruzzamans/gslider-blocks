@@ -4,6 +4,8 @@ import { bindGallery } from '../../src/index.js';
 import type { BindOptions, GalleryBinding } from '../../src/index.js';
 import { dialogs, useDialog } from './helpers/dialog.js';
 import { createFakeEngine } from './helpers/fakeEngine.js';
+import { watchLeaks } from './helpers/leaks.js';
+import { createProbe } from './helpers/probeModule.js';
 
 useDialog();
 
@@ -420,6 +422,23 @@ describe( 'the binding', () => {
 		expect( dialogs() ).toEqual( [] );
 		expect( ended ).toHaveBeenCalledOnce();
 		expect( click( '#a' ) ).toBe( false );
+	} );
+
+	it( 'runs the modules and leaves nothing behind', async () => {
+		const leaks = watchLeaks();
+		const { module, log } = createProbe( 'probe' );
+		const { binding, click } = bind( LINKS, {
+			modules: [ module ],
+			probe: true,
+		} as BindOptions );
+		click( '#a' );
+		expect( log ).toContain( '+probe' );
+		binding.destroy();
+		expect( log ).toContain( '-probe' );
+		// The stand-in for the dialog and jsdom itself use short timers.
+		await new Promise( ( done ) => setTimeout( done, 50 ) );
+		leaks.check();
+		leaks.restore();
 	} );
 
 	it( 'does nothing with what is no element', () => {
