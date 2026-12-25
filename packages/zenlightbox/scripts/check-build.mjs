@@ -357,7 +357,7 @@ function search( text, fileName, exceptions ) {
  *
  * @type {string[]}
  */
-export const MODULE_MARKERS = [];
+export const MODULE_MARKERS = [ 'zenlightbox-video' ];
 
 const IMPORT = /(?<![\w$.])(?:from|import)\s*["']([^"']+)["']/g;
 

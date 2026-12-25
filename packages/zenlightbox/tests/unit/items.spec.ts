@@ -259,6 +259,179 @@ describe( 'the fields', () => {
 	} );
 } );
 
+describe( 'a video file', () => {
+	const video = ( fields: object, options?: { allowLocal: boolean } ) =>
+		copy( { type: 'video', ...fields }, options );
+	const file = { src: 'a.webm' };
+	const kept = { src: `${ SHOP }a.webm` };
+
+	it( 'keeps its files, its poster and its tracks', () => {
+		const item = video( {
+			sources: [ { src: 'a.mp4', type: 'video/mp4', x: 1 }, file ],
+			poster: 'p.jpg',
+			tracks: [
+				{
+					src: 'en.vtt',
+					kind: 'subtitles',
+					srclang: 'en-GB',
+					label: '<b>English</b>',
+					default: true,
+				},
+				{ src: '/de.vtt' },
+			],
+		} );
+		expect( item ).toEqual( {
+			type: 'video',
+			sources: [ { src: `${ SHOP }a.mp4`, type: 'video/mp4' }, kept ],
+			poster: `${ SHOP }p.jpg`,
+			tracks: [
+				{
+					src: `${ SHOP }en.vtt`,
+					kind: 'subtitles',
+					srclang: 'en-GB',
+					label: '<b>English</b>',
+					default: true,
+				},
+				{ src: 'https://example.com/de.vtt', kind: 'captions' },
+			],
+			error: null,
+		} );
+		const [ source ] = item.sources as object[];
+		expect( Object.isFrozen( item.sources ) ).toBe( true );
+		expect( Object.isFrozen( source ) ).toBe( true );
+		expect( Object.getPrototypeOf( source ) ).toBeNull();
+	} );
+
+	it( 'is good with one good file', () => {
+		const bad = [ 'javascript:x', 'data:video/mp4,x', 'blob:x', '', 1 ];
+		const sources = [ null, ...bad.map( ( src ) => ( { src } ) ), file ];
+		const good = { type: 'video', error: null };
+		expect( video( { sources } ) ).toEqual( {
+			...good,
+			sources: [ kept ],
+		} );
+		expect( video( { src: bad[ 0 ], sources } ) ).toEqual( {
+			...good,
+			sources: [ kept ],
+		} );
+		expect( video( { ...file, sources: bad } ) ).toEqual( {
+			...good,
+			...kept,
+		} );
+		for ( const list of [ undefined, [], bad, 'a.mp4', { 0: file } ] ) {
+			expect(
+				video( { sources: list, poster: 'p.jpg', tracks: [ file ] } )
+			).toEqual( { type: 'video', src: '', error: 'invalid' } );
+		}
+	} );
+
+	it( 'takes a local file only when told to, and never a local track', () => {
+		const src = 'blob:https://example.com/1';
+		const fields = { sources: [ { src } ], tracks: [ { src } ] };
+		expect( video( fields ).error ).toBe( 'invalid' );
+		expect( video( fields, allowLocal ) ).toEqual( {
+			type: 'video',
+			sources: [ { src } ],
+			error: null,
+		} );
+	} );
+
+	it( 'leaves out what is wrong in a track', () => {
+		const track = ( fields: object ) =>
+			(
+				video( { ...file, tracks: [ { src: 'a.vtt', ...fields } ] } )
+					.tracks as object[]
+			 )[ 0 ];
+		const plain = { src: `${ SHOP }a.vtt`, kind: 'captions' };
+		for ( const fields of [
+			{ kind: 'metadata' },
+			{ kind: 1 },
+			{ srclang: 'en_GB' },
+			{ srclang: 'en\n' },
+			{ srclang: 'a'.repeat( 36 ) },
+			{ label: 1 },
+			{ default: 'true' },
+			{ default: false },
+		] ) {
+			expect( track( fields ), JSON.stringify( fields ) ).toEqual(
+				plain
+			);
+		}
+		expect( track( { label: 'a'.repeat( 301 ) } ) ).toEqual( {
+			...plain,
+			label: 'a'.repeat( 300 ),
+		} );
+		for ( const src of [ 'javascript:x', 'data:text/vtt,x', undefined ] ) {
+			expect( video( { ...file, tracks: [ { src } ] } ) ).toEqual( {
+				type: 'video',
+				...kept,
+				error: null,
+			} );
+		}
+	} );
+
+	it( 'drops a type that is too long, not its file', () => {
+		const type = `video/${ 'a'.repeat( 94 ) }`;
+		expect( video( { sources: [ { ...file, type } ] } ).sources ).toEqual( [
+			{ ...kept, type },
+		] );
+		expect(
+			video( { sources: [ { ...file, type: `${ type }a` } ] } ).sources
+		).toEqual( [ kept ] );
+	} );
+
+	it( 'reads the first 8 files and the first 16 tracks', () => {
+		const list = Array( 20 ).fill( file );
+		const item = video( { sources: list, tracks: list } );
+		expect( item.sources ).toHaveLength( 8 );
+		expect( item.tracks ).toHaveLength( 16 );
+	} );
+
+	it( 'survives a list that throws', () => {
+		const sources = [ file, file ];
+		Object.defineProperty( sources, 1, {
+			get() {
+				throw new Error( 'No' );
+			},
+		} );
+		expect( video( { sources } ).sources ).toEqual( [ kept ] );
+	} );
+
+	it( 'warns once about tracks of another origin', () => {
+		const tracks = [
+			'https://cdn.example.com/a.vtt',
+			'http://example.com/a.vtt',
+			'https://example.com:444/a.vtt',
+			'https://example.com/a.vtt',
+		].map( ( src ) => ( { src } ) );
+		const entries = normalizeItems( [
+			{ type: 'video', ...file, tracks },
+			{ type: 'video', ...file, tracks: tracks.slice( 0, 1 ) },
+			{ src: 'a.jpg', tracks },
+		] );
+		expect(
+			entries.map( ( { item } ) => Reflect.get( item, 'tracks' ) )
+		).toEqual( [
+			[ { src: 'https://example.com/a.vtt', kind: 'captions' } ],
+			undefined,
+			undefined,
+		] );
+		expect( warned ).toHaveBeenCalledOnce();
+		const text = warned.mock.calls[ 0 ]!.join( ' ' );
+		expect( text ).toMatch( /origin of the page.* 4$/ );
+		expect( text ).not.toContain( 'cdn' );
+		warned.mockClear();
+	} );
+
+	it( 'keeps these fields for no other type', () => {
+		const fields = { sources: [ file ], tracks: [ file ] };
+		expect( image( fields ) ).toEqual( image( {} ) );
+		expect( copy( { src: YOUTUBE, ...fields } ) ).toEqual(
+			copy( { src: YOUTUBE } )
+		);
+	} );
+} );
+
 describe( 'a video of a video host', () => {
 	const ID = 'aB3_-xYz901';
 
@@ -748,6 +921,13 @@ export function types( use: ( item: ZenLightboxItem ) => void ) {
 	use( { src: 'a.jpg' } );
 	use( { type: 'image', src: 'a.jpg', srcset: 'a.jpg 1x', sizes: '1px' } );
 	use( { type: 'video', src: 'a.mp4', width: 16, height: 9 } );
+	use( {
+		type: 'video',
+		sources: [ { src: 'a.mp4', type: 'video/mp4' } ],
+		tracks: [ { src: 'a.vtt', srclang: 'en', default: true } ],
+	} );
+	// @ts-expect-error An unknown kind.
+	use( { type: 'video', tracks: [ { src: 'a.vtt', kind: 'metadata' } ] } );
 	use( { type: 'youtube', videoId: 'aB3_-xYz901', start: 90 } );
 	use( { type: 'youtube', src: YOUTUBE, poster: 'a.jpg' } );
 	use( { type: 'vimeo', videoId: '1', videoHash: '8272103f6e' } );

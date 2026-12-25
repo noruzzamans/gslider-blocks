@@ -13,6 +13,13 @@ export const MAX_ALT_LENGTH = 1000;
 export const MAX_LABEL_LENGTH = 300;
 export const MAX_SIZES_LENGTH = 500;
 
+/** Most files and most text tracks of one video item. */
+export const MAX_VIDEO_SOURCES = 8;
+export const MAX_VIDEO_TRACKS = 16;
+
+/** Longest media type of a file, in characters. */
+export const MAX_MEDIA_TYPE_LENGTH = 100;
+
 /** Longest value of the option `className`, in characters. */
 export const MAX_CLASS_NAME_LENGTH = 500;
 

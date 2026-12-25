@@ -36,6 +36,12 @@ export interface ZenLightboxEventMap {
 		item: Readonly< ZenLightboxItem >;
 		reason: ErrorReason;
 	};
+	/** A video file started or stopped, also when its item is left. */
+	video: {
+		index: number;
+		item: Readonly< ZenLightboxItem >;
+		playing: boolean;
+	};
 	/** Can be cancelled. The browser may close the dialog all the same. */
 	beforeclose: {
 		index: number;
@@ -263,10 +269,36 @@ export interface ImageItem extends ItemBase {
 	sizes?: string;
 }
 
-/** #1583 completes and exports it. */
-interface VideoItem extends ItemBase {
-	type: 'video';
+/** One file of a video. The browser takes the first one it can play. */
+export interface VideoSource {
 	src: string;
+	/** Its media type, such as `video/webm`. At most 100 characters. */
+	type?: string;
+}
+
+/** A text track. Its file has to be on the origin of the page. */
+export interface VideoTrack {
+	src: string;
+	/** `captions` by default. */
+	kind?: 'captions' | 'subtitles' | 'descriptions' | 'chapters';
+	/** Language tag, such as `en`. */
+	srclang?: string;
+	/** Its name in the menu of the browser. Cut to 300 characters. */
+	label?: string;
+	/** On from the start. */
+	default?: boolean;
+}
+
+/** Needs `src` or `sources`. With both, `src` is the first file. */
+export interface VideoItem extends ItemBase {
+	type: 'video';
+	src?: string;
+	/** The same video in other formats. The first 8 are read. */
+	sources?: readonly VideoSource[];
+	/** Address of a still image. The file is then asked for at the press. */
+	poster?: string;
+	/** The first 16 are read. */
+	tracks?: readonly VideoTrack[];
 }
 
 /** Needs `videoId` or `src`. */

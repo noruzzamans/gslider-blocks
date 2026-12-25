@@ -42,6 +42,7 @@ const STYLESHEET = 'src/styles/index.css';
 const STYLES = {
 	tokens: 'src/styles/tokens.css',
 	core: 'src/styles/core.css',
+	video: 'src/styles/video.css',
 };
 
 /** @type {import('esbuild').BuildOptions} */
