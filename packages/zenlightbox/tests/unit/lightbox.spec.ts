@@ -17,6 +17,7 @@ import {
 	stopAnimations,
 	useDialog,
 } from './helpers/dialog.js';
+import { createFakeEngine } from './helpers/fakeEngine.js';
 
 useDialog();
 
@@ -38,7 +39,8 @@ afterEach( () => {
 
 /** A lightbox of three images, and the names of its events in order. */
 function create( options: ZenLightboxOptions = {} ) {
-	const lightbox = createLightbox( { items, ...options } );
+	const { factory: engine } = createFakeEngine();
+	const lightbox = createLightbox( { items, engine, ...options } );
 	const log: string[] = [];
 	for ( const name of EVENT_NAMES ) {
 		lightbox.on( name, () => void log.push( name ) );
@@ -132,7 +134,11 @@ describe( 'open', () => {
 		expect( dialog.children ).toHaveLength( 1 );
 		const wrapper = dialog.firstElementChild!;
 		expect( wrapper.className ).toBe( 'zenlightbox-wrapper' );
-		expect( [ ...wrapper.children ] ).toEqual( [ backdrop, button ] );
+		expect( [ ...wrapper.children ] ).toEqual( [
+			backdrop,
+			wrapper.querySelector( '.zenlightbox-stage' ),
+			button,
+		] );
 		expect( button.getAttribute( 'type' ) ).toBe( 'button' );
 		expect( button.getAttribute( 'aria-label' ) ).toBe( 'Schlie\u00dfen' );
 		expect( button.children ).toHaveLength( 1 );
@@ -1378,7 +1384,7 @@ it( 'ends every listener with the dialog', () => {
 	const { lightbox } = create();
 	for ( let count = 0; count < 3; count++ ) {
 		lightbox.open();
-		expect( signals ).toHaveLength( 9 * ( count + 1 ) );
+		expect( signals ).toHaveLength( 10 * ( count + 1 ) );
 		lightbox.close();
 		expect( signals.every( ( { aborted } ) => aborted ) ).toBe( true );
 	}

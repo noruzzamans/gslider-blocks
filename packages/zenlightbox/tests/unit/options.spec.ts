@@ -236,6 +236,10 @@ describe( 'readKeys', () => {
 } );
 
 describe( 'readOptions', () => {
+	/** All but `engine`, which is left out when nobody gave one. */
+	const SURE = Object.keys( CORE_OPTIONS ).filter(
+		( name ) => name !== 'engine'
+	);
 	const zoom = {
 		options: {
 			zoom: { type: 'boolean', default: true },
@@ -261,9 +265,7 @@ describe( 'readOptions', () => {
 		] ) {
 			const result = readOptions( input, [] );
 			expect( [ ...result.on ] ).toEqual( [] );
-			expect( Object.keys( result ) ).toEqual(
-				Object.keys( CORE_OPTIONS )
-			);
+			expect( Object.keys( result ) ).toEqual( SURE );
 			expect( Object.isFrozen( result ) ).toBe( true );
 			expect( Object.getPrototypeOf( result ) ).toBeNull();
 		}
@@ -309,7 +311,7 @@ describe( 'readOptions', () => {
 		const result = read( JSON.parse( HOSTILE ), [ { options } ] );
 		expect( Object.getPrototypeOf( result ) ).toBeNull();
 		expect( Object.keys( result ).sort() ).toEqual(
-			[ ...Object.keys( CORE_OPTIONS ), 'constructor' ].sort()
+			[ ...SURE, 'constructor' ].sort()
 		);
 		expect( takeWarning() ).toContain( '"constructor", "__proto__"' );
 		expectNoPollution();
