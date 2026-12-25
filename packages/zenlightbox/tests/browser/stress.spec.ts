@@ -113,6 +113,34 @@ test.describe( 'with the time of the page', () => {
 		await leave( page );
 	} );
 
+	for ( const [ what, name, reason, handler ] of [
+		[ 'no answer for a video', 'never.mp4', 'timeout', hang() ],
+		[ 'a missing video', 'missing.mp4', 'network', fail( 404 ) ],
+		[ 'a video whose connection breaks', 'dropped.mp4', 'network', drop() ],
+	] as const ) {
+		test( `${ what } gives the error state`, async ( { page } ) => {
+			expectFailures( source( name ) );
+			await open( page, name, handler );
+			await expectError( page, reason );
+			await leave( page );
+		} );
+	}
+
+	test( 'a missing thumbnail leaves its button its name', async ( {
+		page,
+	} ) => {
+		const name = 'thumb.png';
+		expectFailures( source( name ) );
+		const files = await open( page, name, fail( 404 ) );
+		await expectImage( page );
+		await expect.poll( files ).toContain( source( name ) );
+		const thumbnail = button( page, 'Image 1 of 3: Grid 1' );
+		await expect( thumbnail ).toBeVisible();
+		await expect( thumbnail.locator( 'img' ) ).toHaveCount( 0 );
+		expect( await log( page, 0 ) ).toEqual( [ 'load 0' ] );
+		await leave( page );
+	} );
+
 	test( 'a slow file is shown when it comes', async ( { page } ) => {
 		const files = await open( page, 'slow.png', slow( 3000 ) );
 		const loader = current( page, 'loader' );
@@ -139,9 +167,32 @@ test.describe( 'with the time of the page', () => {
 	] as const ) {
 		test( `${ what } gives the error state`, async ( { page } ) => {
 			expectFailures( source( name ) );
+			// The region comes with the dialog.
+			await page.evaluate( () => {
+				const spoken: string[] = [];
+				Object.assign( window, { spoken } );
+				new MutationObserver( () => {
+					const text =
+						document.querySelector( '[aria-live]' )?.textContent;
+					if ( text && text !== spoken.at( -1 ) ) {
+						spoken.push( text );
+					}
+				} ).observe( document.body, {
+					childList: true,
+					characterData: true,
+					subtree: true,
+				} );
+			} );
 			const files = await open( page, name, handler );
 			await expectError( page, 'network' );
 			await expectRequests( files, [ source( name ), grid( 2 ) ] );
+			// Longer than the pause before a text is said.
+			await page.waitForTimeout( 400 );
+			expect(
+				await page.evaluate(
+					() => ( window as unknown as { spoken: string[] } ).spoken
+				)
+			).toEqual( [ 'Image 1 of 3: This item could not be loaded.' ] );
 			await page.keyboard.press( 'Tab' );
 			await expect( button( page, 'Try again' ) ).toBeFocused();
 			await leave( page );
@@ -230,6 +281,9 @@ test.describe( 'with the time of the page', () => {
 			await expect
 				.poll( () => log( page, index ) )
 				.toContain( `change ${ index }` );
+			await expect( page.locator( '.zenlightbox-counter' ) ).toHaveText(
+				`${ index + 1 } of 5`
+			);
 			if ( index % 2 ) {
 				await expect( slide( page ) ).toHaveClass( /is-error/ );
 				// The same address cannot end in another way.

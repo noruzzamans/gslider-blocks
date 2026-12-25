@@ -22,6 +22,17 @@ const galleries = {
 	'cut.png': { items: first( 'cut.png' ), loadTimeout },
 	'once.png': { items: first( 'once.png' ) },
 	'second.png': { items: [ grid( 1 ), source( 'second.png' ), grid( 3 ) ] },
+	'never.mp4': { items: first( 'never.mp4' ), loadTimeout },
+	'missing.mp4': { items: first( 'missing.mp4' ) },
+	'dropped.mp4': { items: first( 'dropped.mp4' ) },
+	'thumb.png': {
+		items: [
+			{ ...grid( 1 ), thumb: '/demo/sources/thumb.png' },
+			grid( 2 ),
+			grid( 3 ),
+		],
+		thumbnails: true,
+	},
 	refused: {
 		items: [
 			grid( 1 ),
@@ -42,6 +53,8 @@ const write = ( text ) => {
 
 for ( const [ name, options ] of Object.entries( galleries ) ) {
 	const lightbox = createLightbox( {
+		// So one item of three is no neighbour, and must not be asked for.
+		loop: false,
 		...options,
 		on: {
 			load: ( { detail } ) => write( `load ${ detail.index }` ),
