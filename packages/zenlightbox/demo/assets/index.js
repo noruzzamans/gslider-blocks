@@ -1,4 +1,4 @@
-const { createLightbox, createSvg, version } = window.ZenLightbox;
+const { bindGallery, createLightbox, createSvg, version } = window.ZenLightbox;
 
 document.getElementById( 'version' ).textContent = version;
 
@@ -92,25 +92,12 @@ removed.addEventListener( 'click', () =>
 	withFallback.open( 0, { opener: removed } )
 );
 
-// Without a lightbox the link opens its file.
-const link = document.getElementById( 'image-link' );
-const fromLink = createLightbox( { items } );
-link.addEventListener( 'click', ( event ) => {
-	if ( fromLink.open( 0, { opener: link } ) ) {
-		event.preventDefault();
-	}
-} );
-
+// The links of each part are read when one is clicked. Without a lightbox a link
+// opens its file.
+bindGallery( document.getElementById( 'links' ) );
 const slider = document.getElementById( 'slider' );
 new window.Swiper( slider, { keyboard: { enabled: true } } );
-const fromSlider = createLightbox( { items } );
-slider.querySelectorAll( 'a' ).forEach( ( opener, index ) =>
-	opener.addEventListener( 'click', ( event ) => {
-		if ( fromSlider.open( index, { opener } ) ) {
-			event.preventDefault();
-		}
-	} )
-);
+bindGallery( slider );
 
 const count = document.getElementById( 'count' );
 let clicks = 0;

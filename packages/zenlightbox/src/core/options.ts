@@ -228,6 +228,23 @@ export function readKeys< const T extends KeyTable >(
 	return Object.freeze( result );
 }
 
+/** One warning that names the options that were dropped, if there are any. */
+export function reportIgnored( dropped: readonly string[] ) {
+	if ( dropped.length ) {
+		// A name comes from outside: JSON.stringify() escapes a line break.
+		report(
+			'warn',
+			'these options were ignored:',
+			dropped
+				.slice( 0, MAX_NAMES )
+				.map( ( key ) =>
+					JSON.stringify( key.slice( 0, MAX_NAME_LENGTH ) )
+				)
+				.join( ', ' )
+		);
+	}
+}
+
 /**
  * Reads the options of a lightbox. The keys of a module are known when it is in
  * `modules`. One warning names what was dropped.
@@ -259,18 +276,6 @@ export function readOptions(
 	} catch {
 		// A proxy that does not tell its keys.
 	}
-	if ( dropped.length ) {
-		// A name comes from outside: JSON.stringify() escapes a line break.
-		report(
-			'warn',
-			'these options were ignored:',
-			dropped
-				.slice( 0, MAX_NAMES )
-				.map( ( key ) =>
-					JSON.stringify( key.slice( 0, MAX_NAME_LENGTH ) )
-				)
-				.join( ', ' )
-		);
-	}
+	reportIgnored( dropped );
 	return result as unknown as ResolvedOptions;
 }
