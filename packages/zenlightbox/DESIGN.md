@@ -1188,6 +1188,9 @@ dialog.zenlightbox                         aria-label, lang, dir, autofocus; ope
 ```
 
 - Media elements exist only for the current item and for `preload` neighbours on each side. The other slides are empty.
+- A neighbour is asked for once the current item is ready or has failed. During a move the item that leaves stays until `settle`; one that still loads and is no neighbour any more goes at the `change`, so a quick run through a long list does not ask for every image on the way.
+- A new list keeps the element of an image that is in both lists. It does not load again, fades in no second time and has no second `load`.
+- An image is hidden until it is loaded and decoded, and then fades in.
 - The arrows and the counter are left out when there is one item.
 - A click closes only when it begins and ends on the background or on the close button. The second half of a double click does not count, or a double click on the opener would open and close, and neither does a click with Ctrl, which opens the context menu on a Mac.
 - The library waits for the animations inside the dialog that run and will end, for `CLOSE_TIMEOUT` at most. One that repeats without end or is paused is not waited for.
@@ -1333,6 +1336,7 @@ Five more are written by the script and are not meant for themes:
 | :--- | :--- | :--- | :--- |
 | `--zenlightbox-scrollbar-width` | `<html>` | Only with `scrollLock: 'root'` and where a scrollbar has to go; removed at close. `0px` when the browser keeps the place of the bar free, the width of the bar when it does not, as in Safari | #1559 |
 | `--zenlightbox-media-ratio` | `.zenlightbox-media` | Aspect ratio from the item's `width` and `height` | #1563 |
+| `--zenlightbox-media-width` | `.zenlightbox-media` | The item's `width` in pixels: no image is drawn wider. Both are set only when the item has `width` and `height`, or for an SVG file without a size | #1563 |
 | `--zenlightbox-zoom-scale` | `.zenlightbox-media` | Zoom ratio | #1575 |
 | `--zenlightbox-zoom-x` | `.zenlightbox-media` | Horizontal offset | #1575 |
 | `--zenlightbox-zoom-y` | `.zenlightbox-media` | Vertical offset | #1575 |
