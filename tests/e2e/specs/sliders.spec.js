@@ -276,7 +276,9 @@ test( 'an image slider with a ratio has its height before Swiper starts', async 
 	page,
 } ) => {
 	const box = page.locator( '.gslider-image-slider-content-wrapper' ).first();
-	const track = page.locator( '.gslider-image-slider-wrapper .swiper' );
+	const track = page
+		.locator( '.gslider-image-slider-wrapper .swiper' )
+		.first();
 
 	for ( const width of [ 1280, 820, 390 ] ) {
 		await page.setViewportSize( { width, height: 900 } );
@@ -296,6 +298,21 @@ test( 'an image slider with a ratio has its height before Swiper starts', async 
 		const slide = await box.boundingBox();
 		expect( slide.width ).toBeCloseTo( ( after.width - 40 ) / 3, 0 );
 		expect( slide.width / slide.height ).toBeCloseTo( 16 / 9, 1 );
+	}
+} );
+
+test( 'an image slider fits its images as saved', async ( { page } ) => {
+	for ( const width of [ 1280, 390 ] ) {
+		await page.setViewportSize( { width, height: 900 } );
+		await open( page, 'image-ratio', 'image-slider' );
+		const item = page
+			.locator( '.gslider-image-slider-wrapper' )
+			.nth( 1 )
+			.locator( '.swiper-slide-active .gslider-image-item' );
+		const image = item.locator( 'img' );
+		await expect( image ).toHaveCSS( 'object-fit', 'cover' );
+		await expect( image ).toHaveCSS( 'object-position', '50% 0%' );
+		await expect( image ).toHaveCSS( 'height', '300px' );
 	}
 } );
 

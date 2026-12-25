@@ -3,6 +3,7 @@
  */
 
 import {
+	fitDeclarations,
 	frameDeclarations,
 	preInitProperties,
 	resolveByDevice,
@@ -109,9 +110,57 @@ const preInitDeclarations = (
 		  );
 };
 
+/**
+ * The fit of the image in its box on one device.
+ *
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return CSS declarations, or an empty string where the image has its natural
+ *         height.
+ */
+const imageFitDeclarations = (
+	attributes: ImageSliderAttributes,
+	device: Device
+) =>
+	fitDeclarations(
+		resolveByDevice( attributes.imageFit )[ device ],
+		resolveByDevice( attributes.imagePosition )[ device ]
+	);
+
+/**
+ * The rules that fit the image into its box on one device.
+ *
+ * The poster of a video fills the slide by a rule of its own. The selectors
+ * name a direct child because the poster is none, and a generated selector
+ * cannot exclude it with `:not()`.
+ *
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return CSS rules, or an empty string.
+ */
+const imageFitRules = ( attributes: ImageSliderAttributes, device: Device ) => {
+	const declarations = imageFitDeclarations( attributes, device );
+	if ( ! declarations ) {
+		return '';
+	}
+	const box = `.${ attributes.blockId }.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper`;
+	return `
+        ${ box } .gslider-image-item,
+        ${ box } .gslider-image-item > .gslider-image-link {
+            height: 100%;
+        }
+        ${ box } .gslider-image-item > img,
+        ${ box } .gslider-image-link > img {
+            ${ declarations }
+        }
+	`;
+};
+
 export {
 	resolveGradient,
 	ratioDeclarations,
 	boxSizeDeclarations,
 	preInitDeclarations,
+	imageFitDeclarations,
+	imageFitRules,
 };

@@ -4,7 +4,7 @@ import { PanelBody } from '@wordpress/components';
 import { VERTICAL_ALIGN } from '@Constants';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import ResponsiveAlignmentControl from '@Components/responsive-alignment-control';
-import { ratioDeclarations } from '../../styling/helpers';
+import { imageFitDeclarations, ratioDeclarations } from '../../styling/helpers';
 import type { PanelProps } from '../../types';
 
 const IMAGE_ASPECT_RATIO_OPTIONS = [
@@ -20,9 +20,68 @@ const IMAGE_ASPECT_RATIO_OPTIONS = [
 	{ label: '9:16', value: '9/16' },
 ];
 
+const IMAGE_FIT_OPTIONS = [
+	{ label: __( 'Default', 'gslider-blocks' ), value: '' },
+	{ label: __( 'Cover', 'gslider-blocks' ), value: 'cover' },
+	{ label: __( 'Contain', 'gslider-blocks' ), value: 'contain' },
+];
+
 /**
- * General tab: the panel that sets the ratio or the height of the slides and
- * the vertical alignment.
+ * The label of a button in the grid of positions: a dot for the eye, a name for
+ * a screen reader and for the pointer that rests on it.
+ *
+ * @param name Name of the position.
+ * @return The label.
+ */
+const positionLabel = ( name: string ) => (
+	<span className="gslider-image-slider-position-dot" title={ name }>
+		<span className="screen-reader-text">{ name }</span>
+	</span>
+);
+
+const IMAGE_POSITION_OPTIONS = [
+	{ label: __( 'Default', 'gslider-blocks' ), value: '' },
+	{
+		label: positionLabel( __( 'Top left', 'gslider-blocks' ) ),
+		value: 'top left',
+	},
+	{
+		label: positionLabel( __( 'Top center', 'gslider-blocks' ) ),
+		value: 'top center',
+	},
+	{
+		label: positionLabel( __( 'Top right', 'gslider-blocks' ) ),
+		value: 'top right',
+	},
+	{
+		label: positionLabel( __( 'Center left', 'gslider-blocks' ) ),
+		value: 'center left',
+	},
+	{
+		label: positionLabel( __( 'Center', 'gslider-blocks' ) ),
+		value: 'center center',
+	},
+	{
+		label: positionLabel( __( 'Center right', 'gslider-blocks' ) ),
+		value: 'center right',
+	},
+	{
+		label: positionLabel( __( 'Bottom left', 'gslider-blocks' ) ),
+		value: 'bottom left',
+	},
+	{
+		label: positionLabel( __( 'Bottom center', 'gslider-blocks' ) ),
+		value: 'bottom center',
+	},
+	{
+		label: positionLabel( __( 'Bottom right', 'gslider-blocks' ) ),
+		value: 'bottom right',
+	},
+];
+
+/**
+ * General tab: the panel that sets the ratio or the height of the slides, and
+ * how the image is placed in them.
  *
  * @param props               Component properties.
  * @param props.attributes    Block attributes.
@@ -40,11 +99,14 @@ const LayoutContentPanel = ( {
 	const {
 		deviceType,
 		imageAspectRatio,
+		imageFit,
+		imagePosition,
 		verticalAlign,
 		layoutHeight,
 		layoutHeightUnits,
 	} = attributes;
 	const hasRatio = !! ratioDeclarations( attributes, deviceType );
+	const hasFit = !! imageFitDeclarations( attributes, deviceType );
 
 	return (
 		<PanelBody
@@ -90,16 +152,41 @@ const LayoutContentPanel = ( {
 			) }
 
 			<ResponsiveAlignmentControl
-				label={ __( 'Vertical Alignment', 'gslider-blocks' ) }
-				options={ VERTICAL_ALIGN }
-				alignmentValue={ verticalAlign }
+				label={ __( 'Image Fit', 'gslider-blocks' ) }
+				options={ IMAGE_FIT_OPTIONS }
+				alignmentValue={ imageFit }
 				setAlignmentValue={ ( value ) =>
-					setAttributes( { verticalAlign: value } )
+					setAttributes( { imageFit: value } )
 				}
 				deviceType={ deviceType }
 				setAttributes={ setAttributes }
-				className="gslider-vertical-alignment"
 			/>
+
+			{ hasFit ? (
+				<ResponsiveAlignmentControl
+					label={ __( 'Image Position', 'gslider-blocks' ) }
+					options={ IMAGE_POSITION_OPTIONS }
+					alignmentValue={ imagePosition }
+					setAlignmentValue={ ( value ) =>
+						setAttributes( { imagePosition: value } )
+					}
+					deviceType={ deviceType }
+					setAttributes={ setAttributes }
+					className="gslider-image-slider-position"
+				/>
+			) : (
+				<ResponsiveAlignmentControl
+					label={ __( 'Vertical Alignment', 'gslider-blocks' ) }
+					options={ VERTICAL_ALIGN }
+					alignmentValue={ verticalAlign }
+					setAlignmentValue={ ( value ) =>
+						setAttributes( { verticalAlign: value } )
+					}
+					deviceType={ deviceType }
+					setAttributes={ setAttributes }
+					className="gslider-vertical-alignment"
+				/>
+			) }
 		</PanelBody>
 	);
 };

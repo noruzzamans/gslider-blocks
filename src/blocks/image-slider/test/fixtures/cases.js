@@ -708,6 +708,35 @@ export default [
 		layoutHeight: { Desktop: 400, Tablet: '', Mobile: '' },
 	} ),
 
+	slider( 'fit', {
+		imageFit: { Desktop: 'cover', Tablet: '', Mobile: '' },
+	} ),
+	slider( 'fit-mobile', {
+		imageFit: { Desktop: 'cover', Tablet: '', Mobile: 'contain' },
+	} ),
+	slider( 'fit-tablet-only', {
+		imageFit: { Desktop: '', Tablet: 'cover', Mobile: '' },
+	} ),
+	slider( 'fit-position', {
+		imageFit: { Desktop: 'cover', Tablet: '', Mobile: '' },
+		imagePosition: {
+			Desktop: 'top center',
+			Tablet: '',
+			Mobile: 'bottom right',
+		},
+	} ),
+	slider( 'position-without-fit', {
+		imagePosition: {
+			Desktop: 'top center',
+			Tablet: 'center left',
+			Mobile: 'bottom right',
+		},
+	} ),
+	slider( 'ratio-fit', {
+		imageAspectRatio: { Desktop: '16/9', Tablet: '', Mobile: '1/1' },
+		imageFit: { Desktop: 'cover', Tablet: '', Mobile: '' },
+	} ),
+
 	{ name: 'empty', attributes: empty },
 	...CORNERS_AND_EDGES.map( ( position ) => ( {
 		name: `empty-arrows-${ position }`,

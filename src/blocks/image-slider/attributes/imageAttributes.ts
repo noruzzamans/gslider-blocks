@@ -103,6 +103,22 @@ const imageAttributes = {
 			Mobile: '',
 		},
 	},
+	imageFit: {
+		type: 'object',
+		default: {
+			Desktop: '',
+			Tablet: '',
+			Mobile: '',
+		},
+	},
+	imagePosition: {
+		type: 'object',
+		default: {
+			Desktop: '',
+			Tablet: '',
+			Mobile: '',
+		},
+	},
 	/** End Layout & Content Setting */
 
 	/** Start image Max Width */

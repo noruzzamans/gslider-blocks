@@ -63,6 +63,7 @@ A versatile carousel for displaying images, brand assets, or partner logos with 
 * Caption Support: Display and style image captions for better context
 * Image Size: Choose which file of the media library the slides load, from Thumbnail to Full Size; the lightbox always opens the full image
 * Aspect Ratio: Keep every slide in one shape, from 1:1 to 21:9, with its own choice for Desktop, Tablet, and Mobile
+* Image Fit and Position: Fill the slide or show the whole image, and choose which of nine points stays in view, for each device
 * Responsive Design: Fully customizable columns and spacing for Desktop, Tablet, and Mobile
 * Transitions: Slide and Coverflow effects powered by Swiper.js
 
@@ -313,6 +314,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: With Infinite Loop on and too few images for it, the slider goes from the last image back to the first instead of mixing up their order. Nothing has to be saved again.
 * Image Slider: Number of Columns takes one decimal place, so a part of the next image can show that there is more to swipe, such as 1.2 on a phone.
 * Image Slider: New setting Aspect Ratio under Layout & Content Setting, for each device. The slides keep the chosen shape at every width, and the page does not move when the slider starts. Sliders you already have keep their height until you choose a ratio.
+* Image Slider: New settings Image Fit and Image Position under Layout & Content Setting, for each device. Cover fills the slide, Contain shows the whole image, and the position chooses which part of the image stays in view. Sliders you already have look the same until you choose a fit.
 * Developers: The filter `gslider_legacy_lightbox` brings back the previous lightbox for now. It will be removed in a later release.
 
 = 1.2.4 – December 24, 2026 =

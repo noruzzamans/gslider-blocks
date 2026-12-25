@@ -181,6 +181,18 @@ const PAGES = {
 				imageAspectRatio: { Desktop: '16/9', Tablet: '', Mobile: '' },
 			},
 		],
+		[
+			'image-slider',
+			{
+				layoutHeight: { Desktop: 300, Tablet: 300, Mobile: 300 },
+				imageFit: { Desktop: 'cover', Tablet: '', Mobile: '' },
+				imagePosition: {
+					Desktop: 'top center',
+					Tablet: '',
+					Mobile: '',
+				},
+			},
+		],
 	],
 	'image-row': [
 		'<!-- wp:group {"layout":{"type":"flex","flexWrap":"nowrap"}} --><div class="wp-block-group">',

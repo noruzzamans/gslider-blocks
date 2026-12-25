@@ -2,7 +2,7 @@
  * Image Slider Block - rules of the image and of the box around it
  */
 
-import { boxSizeDeclarations } from './helpers';
+import { boxSizeDeclarations, imageFitRules } from './helpers';
 import type { ImageSliderAttributes, Styles } from '../types';
 
 /**
@@ -177,6 +177,7 @@ export const buildImageDesktop = ( attributes: ImageSliderAttributes ) => {
             height: auto;
             margin: 0 auto;
         }
+        ${ imageFitRules( attributes, 'Desktop' ) }
 
         .${ blockId }.gslider-image-slider-wrapper .gslider-image-item {
             display: block;
@@ -270,6 +271,7 @@ export const buildImageTablet = ( attributes: ImageSliderAttributes ) => {
 						: ''
 				}
             }
+            ${ imageFitRules( attributes, 'Tablet' ) }
 
             .${ blockId }.gslider-image-slider-wrapper .gslider-image-item {
                 display: block;
@@ -344,6 +346,7 @@ export const buildImageMobile = ( attributes: ImageSliderAttributes ) => {
 						: ''
 				}
             }
+            ${ imageFitRules( attributes, 'Mobile' ) }
 
             .${ blockId }.gslider-image-slider-wrapper .gslider-image-item {
                 display: block;
