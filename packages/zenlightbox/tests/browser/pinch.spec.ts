@@ -141,10 +141,15 @@ test( 'two fingers zoom around what is between them', async ( { page } ) => {
 	await send( page, 'up', 3, [ 100, 300 ] );
 	expect( await box( page ) ).toEqual( after );
 
+	// The finger that stays moves the image from where it is.
 	await send( page, 'up', 2, two );
-	await send( page, 'move', 1, [ 300, 300 ] );
-	await send( page, 'up', 1, one );
 	expect( await box( page ) ).toEqual( after );
+	const last = [ one[ 0 ] - 20, one[ 1 ] - 10 ] as const;
+	await send( page, 'move', 1, last );
+	await send( page, 'up', 1, last );
+	const moved = await box( page );
+	expect( moved.x ).toBeCloseTo( after.x - 20, 1 );
+	expect( moved.y ).toBeCloseTo( after.y - 10, 1 );
 	expect( await state( page ) ).toEqual( { ...AT_REST, isZoomed: true } );
 } );
 
@@ -202,4 +207,166 @@ test( 'a press of one finger leaves the lightbox open', async ( { page } ) => {
 	await page.waitForTimeout( 100 );
 	await expect( page.locator( 'dialog[open]' ) ).toHaveCount( 1 );
 	expect( await state( page ) ).toEqual( AT_REST );
+} );
+
+const zoomIn = ( page: Page ) =>
+	page.evaluate( () => ( window as unknown as Lab ).lightbox.zoomTo( 2 ) );
+
+/** Presses the mouse and goes along the places. Nothing glides: no motion. */
+async function drag( page: Page, places: Place[] ) {
+	const [ first, ...rest ] = places;
+	await page.mouse.move( ...first! );
+	await page.mouse.down();
+	for ( const place of rest ) {
+		await page.mouse.move( ...place, { steps: 8 } );
+	}
+	// The last move is written in the next frame.
+	await page.waitForTimeout( 50 );
+}
+
+test( 'a finger moves the zoomed image as far as it goes', async ( {
+	page,
+} ) => {
+	await zoomIn( page );
+	const before = await box( page );
+	await send( page, 'down', 1, [ 400, 300 ] );
+	for ( let step = 1; step <= 10; step++ ) {
+		await send( page, 'move', 1, [ 400 - step * 10, 300 - step * 5 ] );
+	}
+	const after = await box( page );
+	expect( after.x ).toBeCloseTo( before.x - 100, 1 );
+	expect( after.y ).toBeCloseTo( before.y - 50, 1 );
+	await send( page, 'move', 1, [ -900, 250 ] );
+	await send( page, 'up', 1, [ -900, 250 ] );
+	const right = await page
+		.locator( '.zenlightbox-stage' )
+		.evaluate( ( element ) => element.getBoundingClientRect().right );
+	const end = await box( page );
+	expect( end.x + end.width ).toBeCloseTo( right, 0 );
+	expect( await state( page ) ).toEqual( { ...AT_REST, isZoomed: true } );
+} );
+
+test( 'a mouse moves the zoomed image and does not toggle', async ( {
+	page,
+} ) => {
+	await zoomIn( page );
+	const before = await box( page );
+	await drag( page, [
+		[ 400, 300 ],
+		[ 300, 250 ],
+	] );
+	const after = await box( page );
+	expect( after.x ).toBeCloseTo( before.x - 100, 1 );
+	expect( after.y ).toBeCloseTo( before.y - 50, 1 );
+	await page.mouse.up();
+	// Back to where the press began: no click on the image or beside it.
+	await drag( page, [
+		[ 300, 250 ],
+		[ 400, 300 ],
+		[ 300, 250 ],
+	] );
+	await page.mouse.up();
+	await page.waitForTimeout( 100 );
+	await expect( page.locator( 'dialog[open]' ) ).toHaveCount( 1 );
+	expect( await box( page ) ).toEqual( after );
+	expect( await state( page ) ).toEqual( { ...AT_REST, isZoomed: true } );
+} );
+
+/** Moves the zoomed image to the left as far as it goes. */
+async function toEdge( page: Page ) {
+	await zoomIn( page );
+	await drag( page, [
+		[ 600, 240 ],
+		[ 10, 240 ],
+	] );
+	await page.mouse.up();
+	expect( await state( page ) ).toEqual( { ...AT_REST, isZoomed: true } );
+}
+
+for ( const [ name, ...place ] of [
+	[ 'straight', 499, 240 ],
+	[ 'one pixel up', 500, 239 ],
+	[ 'one pixel back', 501, 240 ],
+] as const ) {
+	test( `a drag at the edge that begins ${ name } brings the next item`, async ( {
+		page,
+	} ) => {
+		await toEdge( page );
+		// More than half of the stage, so that no time counts.
+		await drag( page, [ [ 500, 240 ], place, [ 60, 240 ] ] );
+		await page.mouse.up();
+		await expect
+			.poll( () => state( page ) )
+			.toEqual( { ...AT_REST, index: 1, changes: 1 } );
+		// And the track is free for the next one.
+		await page.waitForTimeout( 100 );
+		await drag( page, [
+			[ 500, 240 ],
+			[ 60, 240 ],
+		] );
+		await page.mouse.up();
+		await expect
+			.poll( async () => ( await state( page ) ).index )
+			.toBe( 2 );
+	} );
+}
+
+test( 'a pull at the edge that is taken back leaves the image zoomed', async ( {
+	page,
+} ) => {
+	await toEdge( page );
+	const before = await box( page );
+	await drag( page, [
+		[ 500, 240 ],
+		[ 400, 240 ],
+	] );
+	expect( ( await state( page ) ).isDragging ).toBe( true );
+	// Longer than a flick.
+	await page.waitForTimeout( 350 );
+	await page.mouse.up();
+	await page.waitForTimeout( 100 );
+	expect( await box( page ) ).toEqual( before );
+	expect( await state( page ) ).toEqual( { ...AT_REST, isZoomed: true } );
+	// The image has the pointer again.
+	await drag( page, [
+		[ 300, 240 ],
+		[ 350, 240 ],
+	] );
+	await page.mouse.up();
+	expect( ( await box( page ) ).x ).toBeCloseTo( before.x + 50, 1 );
+} );
+
+test( 'a flick glides on and stops', async ( { page } ) => {
+	await page.emulateMedia( { reducedMotion: 'no-preference' } );
+	await zoomIn( page );
+	await page.waitForTimeout( 500 );
+	const before = await box( page );
+	// In one task: a slow runner makes no flick of several calls.
+	await page.evaluate( async () => {
+		const image = document.querySelector(
+			'.is-current .zenlightbox-image'
+		)!;
+		const send = ( type: string, clientX: number ) =>
+			image.dispatchEvent(
+				new PointerEvent( `pointer${ type }`, {
+					pointerId: 101,
+					pointerType: 'touch',
+					isPrimary: true,
+					bubbles: true,
+					clientX,
+					clientY: 240,
+				} )
+			);
+		send( 'down', 400 );
+		for ( const x of [ 380, 350, 320 ] ) {
+			await new Promise( requestAnimationFrame );
+			send( 'move', x );
+		}
+		send( 'up', 320 );
+	} );
+	await expect
+		.poll( async () => ( await state( page ) ).isZooming )
+		.toBe( false );
+	expect( ( await box( page ) ).x ).toBeLessThan( before.x - 90 );
+	expect( await state( page ) ).toEqual( { ...AT_REST, isZoomed: true } );
 } );

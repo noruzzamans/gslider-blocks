@@ -1106,6 +1106,7 @@ What it sets (#1562 checks each against the documentation of the engine or its r
 - Its events reach the handlers when none of its code runs any more, in the same task: a handler may call `destroy()`, and the slider cannot bear that in the middle of its own event.
 - It ends a move in the `transitionend` of the track. When no transition runs, because a theme forbids them or a second move went back to the start, the engine sends that event itself in the next frame.
 - It has no call that cancels a drag. For `setDragEnabled( false )` the engine clears `isTouched` and `isMoved` in its `touchEventsData`, which its documentation does not name, and calls `slideTo()` with the current slide. `tests/browser/engine.spec.ts` guards this when the version changes.
+- A press that went 5 pixels away and came back is no `tap`: it has moved the zoomed image, and the stage has taken the pointer, so the click would count as one beside the image and close.
 - It leaves a `pointercancel` alone outside Safari. The engine ends the drag then.
 - Known limit: a drag that begins on a button with focus moves nothing until the pointer has left that button. The slider does this for every element it counts as a control.
 - A new list goes through `update( { slides } )`, which destroys the slider and creates it again at the index.
@@ -1143,7 +1144,7 @@ interface ZoomController {
 - `toggle` goes to the smaller of 2 and that limit, or back to 1.
 - All arithmetic is in pure functions in `src/zoom/math.ts`. For zero, negative, infinite or missing numbers they return the state unchanged.
 - The library's own controller writes `--zenlightbox-zoom-scale`, `--zenlightbox-zoom-x` and `--zenlightbox-zoom-y`; the stylesheet turns them into one `transform`.
-- While the ratio is above 1 the track does not follow a drag. The zoom resets on `change`, when the slide changes size, and at close.
+- While the ratio is above 1 the track does not follow a drag, unless the image is pulled past its edge. The zoom resets on `change`, when the slide changes size, and at close.
 
 Touch (pinch, one-finger pan, double tap) is the library's own work, route B of the two that #1551 compared: #1579, #1580 and #1581 build it in `src/zoom/pinch.ts`, on the library's own controller. A pan that begins at the edge of the image hands the finger over to the track. The zoom of the engine, route A, stays off. [Phone check of touch zoom](#phone-check-of-touch-zoom) has the reason.
 
@@ -1151,6 +1152,10 @@ Touch (pinch, one-finger pan, double tap) is the library's own work, route B of 
 - The first two fingers on the stage are the pinch; a third does not count. A mouse and a pen never pinch.
 - The place of the image is counted from the start of the pinch, not from the last frame. Near the fitted size the image is held in the centre, and steps added up would lose the detail between the fingers there.
 - The track gets its drag back when the image is fitted and the last of the two fingers is up.
+- One finger, a mouse or a pen moves a zoomed image. After 5 pixels it is decided once whether the gesture is a pan or belongs to the track: to the track when it goes more sideways than up or down and the image is at that edge. With a single item it is always a pan.
+- For the track the module calls `setDragEnabled( true )` in the middle of the press. When no `change` follows the `dragend` in the same task, it takes the drag back in a microtask.
+- After a pinch the finger that stays moves the image, with no second decision.
+- A quick release makes the image glide, up to its bounds, the next press, the wheel, a change of item or the close. Never under reduced motion.
 
 `zoomDoubleTap` is the only public name this step adds.
 
@@ -1530,11 +1535,14 @@ The frame has a `title`, a fixed `allow` list (`autoplay; encrypted-media; pictu
 | `WHEEL_ZOOM_RATE` | 0.002 | Wheel | #1577 |
 | `PINCH_ZOOM_RATE` | 0.01 | Trackpad pinch | #1577 |
 | `PINCH_MIN_DISTANCE` | 10 | Two fingers that land closer than this start no pinch, in CSS pixels | #1579 |
+| `PAN_SLOP` | 5 | Way of a pointer on a zoomed image after which it is no press any more, in CSS pixels | #1580 |
+| `GLIDE_MIN_SPEED` | 0.3 | A slower pan does not glide, in CSS pixels per ms | #1580 |
+| `GLIDE_FRICTION` | 0.95 | What is left of the speed of a glide after each sixtieth of a second | #1580 |
 | `ZOOM_SETTLE_DELAY` | 150 | End of a wheel or trackpad gesture, in ms | #1577 |
 | `MAX_VIDEO_SOURCES` | 8 | Files of one video item | #1583 |
 | `MAX_VIDEO_TRACKS` | 16 | Tracks of one video item | #1583 |
 
-The other constants of the touch gestures come with #1580 and #1581.
+The other constants of the touch gestures come with #1581.
 
 #### Forbidden code
 

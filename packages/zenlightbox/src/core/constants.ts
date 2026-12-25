@@ -52,6 +52,14 @@ export const PINCH_ZOOM_RATE = 0.01;
 /** Two fingers that are closer when they land start no pinch, in CSS pixels. */
 export const PINCH_MIN_DISTANCE = 10;
 
+/** How far a pointer moves on a zoomed image until it is no press, in CSS pixels. */
+export const PAN_SLOP = 5;
+
+/** A pan that ends faster than this goes on, in CSS pixels for each ms. */
+export const GLIDE_MIN_SPEED = 0.3;
+/** What is left of its speed after each frame of a sixtieth of a second. */
+export const GLIDE_FRICTION = 0.95;
+
 /** Quiet time that ends a zoom with the wheel or a trackpad, in ms. */
 export const ZOOM_SETTLE_DELAY = 150;
 

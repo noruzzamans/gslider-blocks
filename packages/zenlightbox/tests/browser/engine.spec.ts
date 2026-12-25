@@ -345,6 +345,48 @@ for ( const loop of [ false, true ] ) {
 	} );
 }
 
+test( 'a drag that is allowed amid a press begins there', async ( {
+	page,
+} ) => {
+	await open( page );
+	const places = await page.evaluate( async () => {
+		const { engine } = window as unknown as Lab;
+		const slide = document.querySelector( '.is-current' )!;
+		const send = ( type: string, clientX: number ) =>
+			slide.dispatchEvent(
+				new PointerEvent( type, {
+					pointerId: 7,
+					pointerType: 'touch',
+					isPrimary: true,
+					bubbles: true,
+					cancelable: true,
+					composed: true,
+					clientX,
+					clientY: 450,
+				} )
+			);
+		const x = () => Math.round( slide.getBoundingClientRect().x );
+		engine.setDragEnabled( false );
+		send( 'pointerdown', 1000 );
+		send( 'pointermove', 995 );
+		send( 'pointermove', 990 );
+		const seen = [ x() ];
+		engine.setDragEnabled( true );
+		for ( let to = 980; to >= 290; to -= 10 ) {
+			send( 'pointermove', to );
+			await new Promise( requestAnimationFrame );
+		}
+		seen.push( x() );
+		send( 'pointerup', 290 );
+		return seen;
+	} );
+	expect( places[ 0 ] ).toBe( 0 );
+	// 700 pixels, less the first step, which the slider does not count.
+	expect( places[ 1 ] ).toBe( -690 );
+	const log = await until( page, /settle/ );
+	expect( log ).toContain( 'change 1 drag' );
+} );
+
 test( 'setDragEnabled( false ) stops the drag, also for a new list', async ( {
 	page,
 } ) => {

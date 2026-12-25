@@ -150,9 +150,13 @@ function setup( api: ModuleApi ) {
 		);
 	}
 
+	/** The hand has pulled the zoomed image past its edge: the track follows. */
+	let isLeaving = false;
+	let isDragging = false;
+
 	/** The track follows a drag of a fitted image that no finger zooms. */
 	function fitDrag() {
-		const isFree = ratio <= 1 && ! pinch?.isHeld;
+		const isFree = isLeaving || ( ratio <= 1 && ! pinch?.isHeld );
 		if ( isFree !== canDrag ) {
 			canDrag = isFree;
 			// The track of a single item never follows a drag.
@@ -160,6 +164,12 @@ function setup( api: ModuleApi ) {
 				engine.setDragEnabled( isFree );
 			}
 		}
+	}
+
+	/** The track has gone on, and the new image is fitted, or it came back. */
+	function endLeaving() {
+		isLeaving = false;
+		fitDrag();
 	}
 
 	/** The ratio before the fingers came. */
@@ -170,8 +180,10 @@ function setup( api: ModuleApi ) {
 				stage: api.elements.stage,
 				controller,
 				signal,
+				canLeave: () => lightbox.items.length > 1,
 				onStart() {
 					endRun();
+					isLeaving = false;
 					pinchFrom = ratio;
 					api.setState( 'zooming', true );
 					fitDrag();
@@ -182,7 +194,16 @@ function setup( api: ModuleApi ) {
 						sayLevel();
 					}
 				},
-				onRelease: fitDrag,
+				onLeave() {
+					isLeaving = true;
+					fitDrag();
+				},
+				onRelease() {
+					// The end of a drag comes after this, and then the `change`.
+					if ( ! isDragging ) {
+						endLeaving();
+					}
+				},
 		  } );
 
 	/** Ends a zoom by hand. Returns the ratio before it. */
@@ -204,6 +225,8 @@ function setup( api: ModuleApi ) {
 		if ( pinch?.isActive ) {
 			return;
 		}
+		// A glide.
+		pinch?.stop();
 		if ( ! run ) {
 			run = {
 				from: ratio,
@@ -454,6 +477,12 @@ function setup( api: ModuleApi ) {
 		event.preventDefault();
 		return true;
 	} );
+	const stopDragstart = engine.on( 'dragstart', () => ( isDragging = true ) );
+	const stopDragend = engine.on( 'dragend', () => {
+		isDragging = false;
+		// The `change` of this drag comes in the same task.
+		queueMicrotask( endLeaving );
+	} );
 	const stopTaps = engine.on( 'tap', ( { target, x, y, pointerType } ) => {
 		// What a finger does is up to the zoom by touch.
 		if (
@@ -495,6 +524,8 @@ function setup( api: ModuleApi ) {
 
 	return () => {
 		stopTaps();
+		stopDragstart();
+		stopDragend();
 		leave();
 		observer?.disconnect();
 		controller.destroy();

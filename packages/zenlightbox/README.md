@@ -13,7 +13,7 @@ ZenLightbox shows images and videos of a page in a layer above it. It is built o
 Three facts to know before you choose it:
 
 - **You supply the slide engine.** Version 1 moves between items through Swiper, which is not part of the package. See [Requirements](#requirements).
-- **There is no fullscreen button on an iPhone, and the zoom with two fingers is not yet tried on a phone.** See [Browser support and limits](#browser-support-and-limits).
+- **There is no fullscreen button on an iPhone, and zooming and moving an image with the fingers is not yet tried on a phone.** See [Browser support and limits](#browser-support-and-limits).
 - **A YouTube or Vimeo item contacts the video host only after a press on play.** See [Privacy and page policy](#privacy-and-page-policy).
 
 ## Requirements
@@ -297,9 +297,10 @@ const lightbox = createLightbox( { items, engine, modules: [ counter, caption ] 
 | turns the mouse wheel | Zooms at the pointer | `zoomWheel: false` |
 | pinches on a trackpad | The same | `zoom: false` |
 | moves two fingers on a touch screen | Zooms around the place between them | `zoom: false` |
+| drags a zoomed image with a finger, the mouse or a pen | Moves it. A drag outward that begins at its left or right edge brings the next item | `zoom: false` |
 | presses `+`, `=`, `-` or `0` | In, in, out, and back to the fitted image | `shortcuts: false` |
 
-While an image is zoomed, the arrow keys and four buttons move it, and a drag does not change the item. A change of item takes the zoom back.
+While an image is zoomed, the arrow keys and four buttons move it, too. After a quick drag it glides on for a moment, but not when the visitor asks for less motion. A change of item takes the zoom back.
 
 `zoomStep` is what a button or a key adds, and `zoomMax` the highest ratio. A small file stops earlier, and one that has no more detail than its place on the screen does not zoom at all. `zoomIn()`, `zoomOut()`, `zoomTo()` and `zoomReset()` do the same from code. A third button, `zoom-reset`, is shown only when `toolbar` lists it:
 
@@ -312,7 +313,7 @@ const lightbox = createLightbox( {
 } );
 ```
 
-The zoom with two fingers was tested with events made by a script and is not yet tried on a phone. One finger does not move a zoomed image yet, the four buttons do. A double tap does not zoom.
+What the fingers do was tested with events made by a script and is not yet tried on a phone. A double tap does not zoom.
 
 ### Slideshow
 
@@ -744,7 +745,7 @@ In Firefox 110 and 111 the lightbox opens, but those versions ignore the attribu
 **Known limits of this version**
 
 - **Nobody has tried it by hand on a phone or a tablet, or with a screen reader.** The list of those checks is in the repository, in `docs/manual-checks.md`.
-- **Zoom with two fingers is not yet tried on a phone.** One finger does not move a zoomed image, and a double tap does not zoom. The buttons do both.
+- **Zooming and moving an image with the fingers is not yet tried on a phone.** A double tap does not zoom. The buttons do all of it.
 - **No fullscreen button on an iPhone.** Its browsers have fullscreen for videos only, so a video keeps the one of its own controls.
 - **Captions** are text or an element built in code, never a string of markup.
 - **Attributes** carry the fields of an item and no options.
