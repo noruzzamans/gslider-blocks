@@ -21,6 +21,18 @@ if ( ! function_exists( '__' ) ) {
 	}
 }
 
+if ( ! function_exists( 'esc_attr' ) ) {
+	/**
+	 * Stub for WordPress esc_attr(), which leaves entities that are there alone.
+	 *
+	 * @param string $text Text.
+	 * @return string Escaped text.
+	 */
+	function esc_attr( $text ) {
+		return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8', false );
+	}
+}
+
 require_once dirname( __DIR__ ) . '/bootstrap.php';
 
 set_error_handler(
@@ -37,11 +49,12 @@ if ( ! function_exists( 'wp_json_encode' ) ) {
 	/**
 	 * Stub for WordPress wp_json_encode().
 	 *
-	 * @param mixed $data Data to encode.
+	 * @param mixed $data    Data to encode.
+	 * @param int   $options Flags of json_encode().
 	 * @return string|false JSON.
 	 */
-	function wp_json_encode( $data ) {
-		return json_encode( $data );
+	function wp_json_encode( $data, $options = 0 ) {
+		return json_encode( $data, $options );
 	}
 }
 
@@ -251,11 +264,15 @@ class LightboxLabelsTest {
 	 * @return void
 	 */
 	private function test_escaping(): void {
-		$GLOBALS['gslider_test_translations'] = array( 'Close' => '"><script>\'বন্ধ\' &amp; & \\' );
+		$texts = array( '"><script>\'বন্ধ\' & \\', 'Fermer &quot;x&quot;', 'a &amp; b', '&nbsp;', '&lt;b&gt;', '&#039;' );
+		foreach ( $texts as $text ) {
+			$GLOBALS['gslider_test_translations'] = array( 'Close' => $text );
 
-		$out = LightboxLabels::attach( '<div class="slider-wrapper"></div>', 'slider-wrapper' );
-		$this->assert_same( 0, preg_match( '/<script/i', $out ), 'A translation writes no markup.' );
-		$this->assert_same( '"><script>\'বন্ধ\' &amp; & \\', $this->read_attributes( $out )[0]['close'], 'The translation comes back as it was.' );
+			$out = LightboxLabels::attach( '<div class="slider-wrapper"></div>', 'slider-wrapper' );
+			$this->assert_same( 0, preg_match( '/<script/i', $out ), "Writes no markup: {$text}" );
+			$labels = $this->read_attributes( $out )[0];
+			$this->assert_same( $text, $labels['close'] ?? null, "Comes back as it was: {$text}" );
+		}
 
 		unset( $GLOBALS['gslider_test_translations'] );
 	}
