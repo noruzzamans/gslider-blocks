@@ -34,7 +34,7 @@ const migrateLightbox = ( attributes ) => {
 };
 
 /**
- * Keep the gap the page shows. Up to 1.1.9 save() printed a gap of 0 or an
+ * Keep the gap the page shows. Up to 1.2.0 save() printed a gap of 0 or an
  * empty one as 20 on desktops and tablets, but never wrote the 20 down.
  *
  * @param {Object} attributes - Attributes parsed with the old schema.

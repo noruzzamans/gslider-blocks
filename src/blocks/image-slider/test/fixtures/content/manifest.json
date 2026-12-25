@@ -1,5 +1,11 @@
 [
 	{
+		"file": "1.1.6-default.html",
+		"savedWith": "1.1.6",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
 		"file": "1.1.9-carousel.html",
 		"savedWith": "1.1.9",
 		"origin": "post",
@@ -100,6 +106,18 @@
 		"savedWith": "1.1.9",
 		"origin": "post",
 		"expects": "deprecated"
+	},
+	{
+		"file": "1.2.0-default.html",
+		"savedWith": "1.2.0",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.2.1-default.html",
+		"savedWith": "1.2.1",
+		"origin": "post",
+		"expects": "current"
 	},
 	{
 		"file": "1.2.3-carousel.html",

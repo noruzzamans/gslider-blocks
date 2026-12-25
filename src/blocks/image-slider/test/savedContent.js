@@ -146,11 +146,14 @@ describe( 'Old content of the Image Slider', () => {
 		).toEqual( { Desktop: isOn, Tablet: isOn, Mobile: isOn } );
 	} );
 
-	// Up to 1.1.9 a gap of 0, the default, was shown as 20 on desktops and
-	// tablets. From 1.2.0 on a 0 is a 0.
+	// Up to 1.2.0 a gap of 0, the default, was shown as 20 on desktops and
+	// tablets. From 1.2.1 on a 0 is a 0.
 	it.each( [
+		[ '1.1.6-default.html', 20, 20, 0 ],
 		[ '1.1.9-default.html', 20, 20, 0 ],
 		[ '1.1.9-gap.html', 30, 25, 15 ],
+		[ '1.2.0-default.html', 20, 20, 0 ],
+		[ '1.2.1-default.html', 0, 0, 0 ],
 		[ '1.2.3-default.html', 0, 0, 0 ],
 		[ 'synthetic-v1_1_5-gap-0.html', 20, 20, 0 ],
 		[ 'synthetic-v1_1_6-gap-desktop-0.html', 20, 25, 15 ],
