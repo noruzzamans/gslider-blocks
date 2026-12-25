@@ -8,7 +8,7 @@ import {
 	setText,
 	setUrl,
 } from '../../src/core/dom.js';
-import { closeIcon } from '../../src/core/icons.js';
+import { closeIcon, errorIcon } from '../../src/core/icons.js';
 
 afterEach( () => {
 	vi.restoreAllMocks();
@@ -134,7 +134,7 @@ it( 'builds an icon of paths alone, hidden from a screen reader', () => {
 	expect( svg.getAttribute( 'viewBox' ) ).toBe( '0 0 24 24' );
 	expect( svg.getAttribute( 'aria-hidden' ) ).toBe( 'true' );
 	expect( svg.getAttribute( 'focusable' ) ).toBe( 'false' );
-	for ( const icon of [ svg, closeIcon() ] ) {
+	for ( const icon of [ svg, closeIcon(), errorIcon() ] ) {
 		expect( icon.childElementCount ).toBeGreaterThan( 0 );
 		for ( const child of icon.children ) {
 			expect( child.namespaceURI ).toBe( svg.namespaceURI );

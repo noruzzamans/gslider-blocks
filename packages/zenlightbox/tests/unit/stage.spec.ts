@@ -87,7 +87,6 @@ const later = () => new Promise( ( done ) => setTimeout( done, 5 ) );
 
 describe( 'the tree', () => {
 	it( 'has one slide for each item', () => {
-		// Nothing shows an item of this type yet, so each slide stays empty.
 		const lightbox = createLightbox( {
 			items: [ 1, 2, 3 ].map( () => ( { type: 'element' } ) ),
 			engine: createFakeEngine().factory,
@@ -101,6 +100,12 @@ describe( 'the tree', () => {
 		expect( stage.nextElementSibling!.className ).toBe(
 			'zenlightbox-close'
 		);
+		// Nothing shows an item of this type yet. Its error state is in
+		// loading.spec.ts.
+		for ( const slide of slides() ) {
+			slide.replaceChildren();
+			slide.classList.remove( 'is-error' );
+		}
 		expect( stage.outerHTML ).toBe(
 			'<div class="zenlightbox-stage"><div class="zenlightbox-track">' +
 				'<div class="zenlightbox-slide" data-zenlightbox-index="0" role="group" inert="" aria-hidden="true"></div>' +
