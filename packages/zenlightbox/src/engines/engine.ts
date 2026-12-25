@@ -57,6 +57,49 @@ export interface EngineEventMap {
 	dragend: Record< string, never >;
 }
 
+/** CSS pixels, to the right and down. */
+export interface Point {
+	readonly x: number;
+	readonly y: number;
+}
+
+/** `x` and `y` are the way from the stage centre to the image centre. */
+export interface ZoomState extends Point {
+	/** 1 is the fitted image. */
+	readonly ratio: number;
+}
+
+export interface ZoomLimits {
+	readonly maxRatio: number;
+	/** What in() adds and out() takes away. */
+	readonly step: number;
+}
+
+/**
+ * Zooms one image at a time. Every ratio is moved into the limits, and the image
+ * leaves no gap at an edge of the stage. A point is in viewport pixels, and
+ * without one it is the centre. Does nothing while no image is attached.
+ */
+export interface ZoomController {
+	/** The image starts fitted. One that was attached before goes back to it. */
+	attach( holder: HTMLElement, media: HTMLElement, limits: ZoomLimits ): void;
+	detach(): void;
+	in( point?: Point ): void;
+	out( point?: Point ): void;
+	/** To 2, or as far as it goes, and from any zoom back to 1. */
+	toggle( point?: Point ): void;
+	zoomTo( ratio: number, point?: Point ): void;
+	reset(): void;
+	readonly ratio: number;
+	readonly maxRatio: number;
+	pan( dx: number, dy: number ): void;
+	/** Whether the image can move no further that way. */
+	isAtEdge( direction: 'left' | 'right' | 'up' | 'down' ): boolean;
+	/** Once for each real change. Returns what removes the handler. */
+	on( type: 'change', handler: ( state: ZoomState ) => void ): () => void;
+	destroy(): void;
+}
+
 export interface StageEngine {
 	/** Called once, when the stage has its size. May throw. */
 	mount( stage: HTMLElement, options: EngineMountOptions ): void;
@@ -83,4 +126,6 @@ export interface StageEngine {
 		index?: number;
 	} ): void;
 	readonly capabilities: EngineCapabilities;
+	/** Only of an engine with the capability `touchZoom`. */
+	createZoom?(): ZoomController;
 }

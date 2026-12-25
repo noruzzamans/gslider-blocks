@@ -38,6 +38,8 @@ export interface ZenLightboxEventMap {
 		item: Readonly< ZenLightboxItem >;
 		reason: ErrorReason;
 	};
+	/** The zoom ratio changed. 1 is the fitted image. Not when it only moved. */
+	zoom: { index: number; ratio: number; previousRatio: number };
 	/** Can be cancelled. The browser may close the dialog all the same. */
 	beforeclose: {
 		index: number;
@@ -152,6 +154,15 @@ export interface ZenLightboxOptions {
 	 * order, when the option with its name is true.
 	 */
 	modules?: readonly ZenLightboxModule[];
+	/** Zoom of images. True by default. This and the next two: module `zoom`. */
+	zoom?: boolean;
+	/** What one step adds to the ratio or takes away, 0.1 to 2. 0.5 by default. */
+	zoomStep?: number;
+	/**
+	 * The highest ratio, 1 to 8. 4 by default. An image stops earlier when its
+	 * file has no more detail.
+	 */
+	zoomMax?: number;
 	/** Length of a move in ms, 0 to 2000. 300 by default. */
 	slideDuration?: number;
 	/**
