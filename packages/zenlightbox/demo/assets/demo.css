@@ -18,6 +18,8 @@ main {
 h1 {
 	font-size: 1.75rem;
 	line-height: 1.2;
+	/* Or large text makes a narrow page scroll sideways. */
+	overflow-wrap: anywhere;
 }
 
 a {

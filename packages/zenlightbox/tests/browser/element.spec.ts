@@ -85,11 +85,21 @@ test( 'a tall one scrolls, also with the keyboard', async ( { page } ) => {
 	await expect
 		.poll( () => box.evaluate( ( node ) => node.scrollTop ) )
 		.toBeGreaterThan( 100 );
-	// The wheel is for the zoom of images only.
+	// Chrome drops a turn of the wheel in the frame that ends a scroll with a key,
+	// in any dialog that listens to the wheel.
+	const atEnd = box.evaluate(
+		( node ) =>
+			new Promise< void >( ( done ) => {
+				node.addEventListener( 'scrollend', () => {
+					if ( node.scrollTop > 2000 ) {
+						done();
+					}
+				} );
+			} )
+	);
 	await page.keyboard.press( 'End' );
-	await expect
-		.poll( () => box.evaluate( ( node ) => node.scrollTop ) )
-		.toBeGreaterThan( 2000 );
+	await atEnd;
+	// The wheel is for the zoom of images only.
 	await box.hover();
 	await page.mouse.wheel( 0, -5000 );
 	await expect

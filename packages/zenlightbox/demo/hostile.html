@@ -9,7 +9,10 @@
 		<script src="/demo/assets/hostile-setup.js" defer></script>
 		<script src="/vendor/swiper/swiper-bundle.min.js" defer></script>
 		<script src="/dist/zenlightbox.min.js" defer></script>
+		<script src="/demo/assets/hostile-other.js" defer></script>
 		<script src="/demo/assets/hostile.js" defer></script>
+		<!-- The same file a second time, as two plugins of a page would load it. -->
+		<script src="/dist/zenlightbox.min.js" defer></script>
 	</head>
 	<body>
 		<main>
@@ -66,6 +69,32 @@
 				<form name="fullscreenEnabled" id="fullscreenEnabled"></form>
 				<img name="exitFullscreen" id="exitFullscreen" alt="">
 			</div>
+			<h2>A second lightbox</h2>
+			<p id="other-a" data-zenlightbox>
+				<a href="../tests/fixtures/grid-1.png?other-a">Grid 1</a>
+			</p>
+			<p id="other-b" data-zenlightbox>
+				<a href="../tests/fixtures/grid-1.png?other-b">Grid 1</a>
+			</p>
+			<p id="other-c" data-zenlightbox>
+				<a href="../tests/fixtures/grid-1.png?other-c">Grid 1</a>
+			</p>
+			<h2>Two instances</h2>
+			<p id="first">
+				<a href="../tests/fixtures/grid-1.png?shared" data-zenlightbox="one">Grid 1</a>
+				<a href="../tests/fixtures/grid-1.png?shared" data-zenlightbox="one">Grid 1 again</a>
+				<a href="../tests/fixtures/grid-2.png?shared" data-zenlightbox="one">Grid 2</a>
+				<a href="../tests/fixtures/grid-1.png?shared" data-zenlightbox="two">Grid 1 of another group</a>
+			</p>
+			<p id="second" data-zenlightbox>
+				<a href="../tests/fixtures/grid-1.png?shared">Grid 1</a>
+				<a href="../tests/fixtures/grid-3.png?shared">Grid 3</a>
+			</p>
+			<dialog id="page-dialog">
+				<p id="nested" data-zenlightbox>
+					<a href="../tests/fixtures/grid-1.png?nested">Grid 1</a>
+				</p>
+			</dialog>
 			<h2>Names that stop the engine</h2>
 			<p>
 				<button type="button" data-add="addEventListener">Add an element named addEventListener</button>

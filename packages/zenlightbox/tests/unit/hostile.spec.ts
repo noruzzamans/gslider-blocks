@@ -2,7 +2,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createEmitter } from '../../src/core/events.js';
 import { readKeys } from '../../src/core/options.js';
-import { bindGallery, type GalleryBinding } from '../../src/index.js';
+import {
+	bindGallery,
+	createLightbox,
+	type GalleryBinding,
+} from '../../src/index.js';
 import { dialogs, useDialog } from './helpers/dialog.js';
 import { createFakeEngine } from './helpers/fakeEngine.js';
 
@@ -144,4 +148,28 @@ describe( 'with keys on Object.prototype', () => {
 		clean();
 		expect( event.cancelable ).toBe( false );
 	} );
+} );
+
+it( 'a second instance opens over the first and shares nothing', () => {
+	const { lightbox: first } = bind();
+	const second = createLightbox( {
+		items: [ { src: '/x.jpg' } ],
+		engine: createFakeEngine().factory,
+	} );
+	const heard = vi.fn();
+	for ( const type of [ 'open', 'change', 'close' ] as const ) {
+		first.on( type, heard );
+	}
+	expect( second.open() ).toBe( true );
+	expect( dialogs() ).toHaveLength( 2 );
+	expect( [ first.isOpen, first.index, first.items.length ] ).toEqual( [
+		true,
+		1,
+		3,
+	] );
+	second.destroy();
+	expect( dialogs() ).toHaveLength( 1 );
+	expect( heard ).not.toHaveBeenCalled();
+	first.next();
+	expect( first.index ).toBe( 2 );
 } );

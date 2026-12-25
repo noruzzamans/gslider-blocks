@@ -59,6 +59,23 @@
 	pointer-events: none;
 }
 
+/*
+ * In a low window the arrow comes down to the group, so the group goes beside
+ * it. On both sides: its own start is always the left one.
+ */
+@media (max-height: 479.98px) {
+	.zenlightbox.is-zoomed .zenlightbox-pan {
+		margin-inline: calc(
+			max(
+					var(--zenlightbox-edge),
+					env(safe-area-inset-left),
+					env(safe-area-inset-right)
+				) + max(24px, var(--zenlightbox-control-size)) +
+				var(--zenlightbox-gap)
+		);
+	}
+}
+
 .zenlightbox .zenlightbox-pan-button--up {
 	grid-area: 1 / 2;
 }
