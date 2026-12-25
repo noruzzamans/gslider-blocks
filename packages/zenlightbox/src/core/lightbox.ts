@@ -3,6 +3,7 @@ import { createEmitter, EVENT_NAMES } from './events.js';
 import {
 	focusedElement,
 	hasFocusRing,
+	holdFocus,
 	isSupported,
 	moveFocus,
 	returnFocus,
@@ -332,6 +333,7 @@ export function createLightbox(
 				( event ) => guardLostKeys( event, dialog ),
 				{ signal }
 			);
+			holdFocus( dialog, signal );
 			const body = documentBody()!;
 			body.append( dialog );
 			dialog.showModal();

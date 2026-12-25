@@ -93,3 +93,30 @@ export function returnFocus(
 		}
 	}
 }
+
+/**
+ * Brings focus back to the dialog when it falls out, as it does when a press on
+ * the stage blurs a button: without it no key reaches the dialog. Focus that
+ * went to another element stays there, and so does that of a window or a tab
+ * the visitor leaves.
+ */
+export function holdFocus( dialog: HTMLElement, signal: AbortSignal ) {
+	dialog.addEventListener(
+		'focusout',
+		( { relatedTarget } ) => {
+			if ( relatedTarget ) {
+				return;
+			}
+			setTimeout( () => {
+				if (
+					! signal.aborted &&
+					Document.prototype.hasFocus.call( document ) &&
+					! focusedElement()
+				) {
+					moveFocus( dialog );
+				}
+			} );
+		},
+		{ signal }
+	);
+}
