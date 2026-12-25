@@ -85,6 +85,16 @@ test( 'a tall one scrolls, also with the keyboard', async ( { page } ) => {
 	await expect
 		.poll( () => box.evaluate( ( node ) => node.scrollTop ) )
 		.toBeGreaterThan( 100 );
+	// The wheel is for the zoom of images only.
+	await page.keyboard.press( 'End' );
+	await expect
+		.poll( () => box.evaluate( ( node ) => node.scrollTop ) )
+		.toBeGreaterThan( 2000 );
+	await box.hover();
+	await page.mouse.wheel( 0, -5000 );
+	await expect
+		.poll( () => box.evaluate( ( node ) => node.scrollTop ) )
+		.toBe( 0 );
 } );
 
 test( 'no attribute makes an element of the page an item', async ( {

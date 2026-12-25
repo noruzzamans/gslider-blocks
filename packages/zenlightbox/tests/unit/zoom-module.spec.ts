@@ -622,7 +622,7 @@ it( 'takes only a pinch without `zoomWheel`', async () => {
 
 it( 'leaves the wheel alone where it does not zoom', async () => {
 	const { lightbox } = create( {
-		items: [ ...list( 'a' ), { type: 'element' } ],
+		items: [ ...list( 'a' ), { element: document.createElement( 'p' ) } ],
 	} );
 	lightbox.open();
 	// The image is not there yet.
