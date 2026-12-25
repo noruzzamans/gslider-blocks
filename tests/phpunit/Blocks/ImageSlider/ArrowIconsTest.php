@@ -120,6 +120,7 @@ class ArrowIconsTest {
 		$this->test_leaves_the_rest_alone();
 		$this->test_names_of_icons();
 		$this->test_reads_the_library_once();
+		$this->test_keeps_few_unknown_names();
 		$this->test_can_be_switched_off();
 		echo "\nAll Image Slider ArrowIcons unit tests passed.\n";
 	}
@@ -275,6 +276,38 @@ class ArrowIconsTest {
 
 		update_option( ArrowIcons::OPTION, 'broken' );
 		$this->assert_same( $first, ArrowIcons::getInstance()->fill( $html, $block ), 'A broken option is replaced' );
+	}
+
+	/**
+	 * Names that do not exist cannot make the option grow without end.
+	 *
+	 * @return void
+	 */
+	private function test_keeps_few_unknown_names(): void {
+		$this->reset();
+		$render = function ( string $icon ): string {
+			list( $html, $block ) = $this->saved(
+				'content/synthetic-no-icons.html',
+				array(
+					'navigationArrowsIconLeft'  => $icon,
+					'navigationArrowsIconRight' => 'arrow-right',
+				)
+			);
+			return $this->arrows( ArrowIcons::getInstance()->fill( $html, $block ) )[0];
+		};
+		for ( $i = 0; $i < ArrowIcons::MAX_UNKNOWN + 5; $i++ ) {
+			$render( 'no-such-icon-' . $i );
+		}
+		$this->assert_same( ArrowIcons::MAX_UNKNOWN, count( get_option( ArrowIcons::OPTION )['icons'] ), 'The option keeps a fixed number of unknown names' );
+
+		$GLOBALS['gslider_test_files_read'] = array();
+		$render( 'no-such-icon-0' );
+		$this->assert_same( 0, count( $GLOBALS['gslider_test_files_read'] ), 'A kept unknown name reads nothing' );
+
+		$first = $render( 'angle-left' );
+		$this->assert_same( 1, substr_count( $first, ' d="' . $this->path( 'angle-left' ) . '"' ), 'A known icon is drawn when the limit is reached' );
+		$this->assert_same( $first, $render( 'angle-left' ), 'and drawn the same again' );
+		$this->assert_same( 1, count( $GLOBALS['gslider_test_files_read'] ), 'from the option, so it is still stored' );
 	}
 
 	/**

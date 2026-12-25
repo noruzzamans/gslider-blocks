@@ -44,6 +44,16 @@ if ( ! class_exists( ArrowIcons::class, false ) ) {
 		const OPTION = 'gslider_arrow_icons';
 
 		/**
+		 * How many unknown names the option keeps. The names come from post
+		 * content, so without a limit a user could make the option grow.
+		 *
+		 * @since 1.2.5
+		 *
+		 * @var int
+		 */
+		const MAX_UNKNOWN = 20;
+
+		/**
 		 * The arrows: the start of each element as save() prints it, the
 		 * attribute with its icon and the default of that attribute.
 		 *
@@ -225,13 +235,19 @@ if ( ! class_exists( ArrowIcons::class, false ) ) {
 				);
 			}
 
-			if ( ! isset( $stored['icons'][ $name ] ) ) {
-				// An unknown name is kept too, as an empty entry, so that it
-				// does not read the file on every view.
-				$stored['icons'][ $name ] = $this->read_drawing( $name );
+			if ( isset( $stored['icons'][ $name ] ) ) {
+				return $stored['icons'][ $name ];
+			}
+
+			// An unknown name is kept too, as an empty entry, so that it does
+			// not read the file on every view. The library limits the known ones.
+			$drawing = $this->read_drawing( $name );
+			$unknown = count( $stored['icons'] ) - count( array_filter( $stored['icons'] ) );
+			if ( $drawing || $unknown < self::MAX_UNKNOWN ) {
+				$stored['icons'][ $name ] = $drawing;
 				update_option( self::OPTION, $stored, false );
 			}
-			return $stored['icons'][ $name ];
+			return $drawing;
 		}
 
 		/**
