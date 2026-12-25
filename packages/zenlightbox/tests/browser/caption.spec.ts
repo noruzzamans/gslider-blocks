@@ -90,6 +90,39 @@ test( 'scrolls by wheel and keys, and the page stays', async ( { page } ) => {
 	expect( await page.evaluate( () => window.scrollY ) ).toBe( 200 );
 } );
 
+test( 'fades out where more text follows', async ( {
+	page,
+	browserName,
+} ) => {
+	await open( page, 'Short', LONG );
+	await expect( caption( page ) ).toHaveText( 'Short' );
+	await expect( caption( page ) ).toHaveCSS( 'mask-image', 'none' );
+	await page.keyboard.press( 'ArrowRight' );
+	const mask = /^linear-gradient/;
+	await expect( caption( page ) ).toHaveCSS( 'mask-image', mask );
+
+	// At the end the text is above the part that fades, which is 1.5em high.
+	const room = await caption( page ).evaluate( ( node ) => {
+		node.scrollTop = node.scrollHeight;
+		const text = node.firstElementChild!.getBoundingClientRect();
+		const em = parseFloat( getComputedStyle( node ).fontSize );
+		return (
+			node.getBoundingClientRect().bottom - text.bottom - 1.5 * em
+		);
+	} );
+	expect( room ).toBeGreaterThanOrEqual( -1 );
+
+	// The mask would take the ring too.
+	await caption( page ).focus();
+	await expect( caption( page ) ).toHaveCSS( 'mask-image', 'none' );
+	await page.locator( 'dialog' ).focus();
+	await expect( caption( page ) ).toHaveCSS( 'mask-image', mask );
+	if ( browserName !== 'webkit' ) {
+		await page.emulateMedia( { forcedColors: 'active' } );
+		await expect( caption( page ) ).toHaveCSS( 'mask-image', 'none' );
+	}
+} );
+
 test( 'is no stop for the keyboard when it is short', async ( { page } ) => {
 	await open( page, 'Short', LONG );
 	await expect( caption( page ) ).toBeVisible();

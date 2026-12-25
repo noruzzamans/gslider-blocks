@@ -206,7 +206,7 @@ for ( const [ name, content ] of Object.entries( THEMES ) ) {
 		).toEqual( {
 			colors: [
 				'rgb(255, 255, 255)',
-				'rgba(0, 0, 0, 0.8)',
+				'rgba(255, 255, 255, 0.14)',
 				'rgb(255, 255, 255)',
 				'none',
 				'1',
@@ -257,17 +257,17 @@ for ( const [ name, content ] of Object.entries( THEMES ) ) {
 			 ).lightbox.zoomTo( 1.4 )
 		);
 		for ( const [ side, x, y, turn ] of [
-			[ 'up', 64, 792, [ 1, 0 ] ],
-			[ 'left', 16, 840, [ 0, -1 ] ],
-			[ 'down', 64, 840, [ -1, 0 ] ],
-			[ 'right', 112, 840, [ 0, 1 ] ],
+			[ 'up', 1196, 816, [ 1, 0 ] ],
+			[ 'left', 1164, 848, [ 0, -1 ] ],
+			[ 'down', 1196, 848, [ -1, 0 ] ],
+			[ 'right', 1228, 848, [ 0, 1 ] ],
 		] as const ) {
 			const pan = page.locator( `.zenlightbox-pan-button--${ side }` );
 			expect( await pan.boundingBox() ).toEqual( {
 				x,
 				y,
-				width: 44,
-				height: 44,
+				width: 32,
+				height: 32,
 			} );
 			expect(
 				await pan.locator( 'svg' ).evaluate( ( node ) => {

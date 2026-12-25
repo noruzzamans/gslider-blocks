@@ -6,10 +6,15 @@
 import type { Page } from '@playwright/test';
 import type {} from '../../src/global.js';
 import { expect, test } from './helpers/base.js';
+import { opened } from './helpers/layout.js';
 
 /** Opens a lightbox of three images at the first one. */
-const open = ( page: Page, dir: 'ltr' | 'rtl' = 'ltr', zoom = true ) =>
-	page.evaluate(
+const open = async (
+	page: Page,
+	dir: 'ltr' | 'rtl' = 'ltr',
+	zoom = true
+) => {
+	const isOpen = await page.evaluate(
 		( [ direction, hasZoom ] ) => {
 			const lightbox = window.ZenLightbox.createLightbox( {
 				items: [ 1, 2, 3 ].map( ( number ) => ( {
@@ -23,6 +28,9 @@ const open = ( page: Page, dir: 'ltr' | 'rtl' = 'ltr', zoom = true ) =>
 		},
 		[ dir, zoom ] as const
 	);
+	await opened( page );
+	return isOpen;
+};
 
 /** Moves and waits for the end. Gives the events as "name index". */
 const goTo = ( page: Page, index: number ) =>
