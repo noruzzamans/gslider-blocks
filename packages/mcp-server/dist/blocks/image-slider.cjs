@@ -4827,13 +4827,21 @@ var migrateGapAndLightbox = (attributes2) => {
     }
   });
 };
+var oldSupports = {
+  html: false,
+  className: false,
+  align: ["wide", "full"]
+};
+var BLOCK_CLASS = "wp-block-gslider-blocks-image-slider";
+var withoutBlockClass = (migrate) => (attributes2) => {
+  const { className = "", ...migrated } = migrate(attributes2);
+  const typed = className.split(/\s+/).filter((name) => name && name !== BLOCK_CLASS).join(" ");
+  return typed ? { ...migrated, className: typed } : migrated;
+};
 var v1_1_5 = {
   attributes: legacyAttributes,
-  migrate: migrateGapAndLightbox,
-  supports: {
-    html: false,
-    className: false
-  },
+  migrate: withoutBlockClass(migrateGapAndLightbox),
+  supports: oldSupports,
   save({ attributes: attributes2 }) {
     const {
       blockId,
@@ -5097,11 +5105,8 @@ var v1_1_5 = {
 };
 var v1_1_6 = {
   attributes: legacyAttributes,
-  migrate: migrateGapAndLightbox,
-  supports: {
-    html: false,
-    className: false
-  },
+  migrate: withoutBlockClass(migrateGapAndLightbox),
+  supports: oldSupports,
   save({ attributes: attributes2 }) {
     const {
       blockId,
@@ -5518,11 +5523,11 @@ var v1_1_6 = {
 };
 var v1_1_7 = {
   attributes: legacyAttributes,
-  migrate: migrateLightbox,
-  supports: {
-    html: false,
-    className: false
-  },
+  migrate: withoutBlockClass(migrateLightbox),
+  // Up to 1.2.0 has-pagination was printed with the dots off as well. A newer
+  // version accepts such a slider and takes the class for one the user typed.
+  isEligible: ({ showPagination, className = "" }) => !!showPagination && !Object.values(showPagination).some(Boolean) && !className.split(/\s+/).includes("has-pagination"),
+  supports: oldSupports,
   save({ attributes: attributes2 }) {
     const {
       blockId,
@@ -5939,11 +5944,8 @@ var v1_1_7 = {
 };
 var v1_2_0 = {
   attributes: legacyAttributes,
-  migrate: migrateLightbox,
-  supports: {
-    html: false,
-    className: false
-  },
+  migrate: withoutBlockClass(migrateLightbox),
+  supports: oldSupports,
   save({ attributes: attributes2 }) {
     const {
       blockId,

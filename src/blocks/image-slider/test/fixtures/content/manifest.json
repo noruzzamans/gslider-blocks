@@ -6,6 +6,36 @@
 		"expects": "deprecated"
 	},
 	{
+		"file": "1.1.6-gap-no-dots.html",
+		"savedWith": "1.1.6",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.1.6-gap-wide.html",
+		"savedWith": "1.1.6",
+		"origin": "post",
+		"expects": "current"
+	},
+	{
+		"file": "1.1.6-icon-no-dots.html",
+		"savedWith": "1.1.6",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.1.6-no-dots.html",
+		"savedWith": "1.1.6",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.1.6-wide.html",
+		"savedWith": "1.1.6",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
 		"file": "1.1.9-carousel.html",
 		"savedWith": "1.1.9",
 		"origin": "post",
@@ -114,7 +144,61 @@
 		"expects": "deprecated"
 	},
 	{
+		"file": "1.2.0-gap-no-dots.html",
+		"savedWith": "1.2.0",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.2.0-gap-wide.html",
+		"savedWith": "1.2.0",
+		"origin": "post",
+		"expects": "current"
+	},
+	{
+		"file": "1.2.0-icon-no-dots.html",
+		"savedWith": "1.2.0",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.2.0-no-dots.html",
+		"savedWith": "1.2.0",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
+		"file": "1.2.0-wide.html",
+		"savedWith": "1.2.0",
+		"origin": "post",
+		"expects": "deprecated"
+	},
+	{
 		"file": "1.2.1-default.html",
+		"savedWith": "1.2.1",
+		"origin": "post",
+		"expects": "current"
+	},
+	{
+		"file": "1.2.1-gap-no-dots.html",
+		"savedWith": "1.2.1",
+		"origin": "post",
+		"expects": "current"
+	},
+	{
+		"file": "1.2.1-no-dots.html",
+		"savedWith": "1.2.1",
+		"origin": "post",
+		"expects": "current"
+	},
+	{
+		"file": "1.2.1-typed.html",
+		"savedWith": "1.2.1",
+		"origin": "post",
+		"expects": "current"
+	},
+	{
+		"file": "1.2.1-wide.html",
 		"savedWith": "1.2.1",
 		"origin": "post",
 		"expects": "current"

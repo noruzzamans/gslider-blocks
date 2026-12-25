@@ -168,4 +168,59 @@ describe( 'Old content of the Image Slider', () => {
 			openSavedContent( read( file ) ).attributes.carouselPerColumnGap
 		).toEqual( { Desktop, Tablet, Mobile } );
 	} );
+
+	it.each( manifest )(
+		'puts only what the user typed into the class field of $file',
+		( { file } ) => {
+			expect(
+				openSavedContent( read( file ) ).attributes.className
+			).toBe( file === '1.2.1-typed.html' ? 'my-class' : undefined );
+		}
+	);
+
+	// 1.2.0 had no field for it, so the class was added to the HTML.
+	it.each( [
+		'1.1.9-default.html',
+		'1.2.0-no-dots.html',
+		'1.2.0-gap-no-dots.html',
+		'synthetic-v1_1_7.html',
+		'synthetic-v1_2_0.html',
+	] )( 'keeps a class that was added to %s', ( file ) => {
+		const content = read( file ).replace(
+			'<div class="',
+			'<div class="my-class '
+		);
+		const { isValid, attributes: opened } = openSavedContent( content );
+		expect( isValid ).toBe( true );
+		expect( opened.className ).toBe( 'my-class' );
+	} );
+
+	it( 'leaves a class alone that is already in the field', () => {
+		const content = read( '1.2.0-gap-no-dots.html' ).replace(
+			'{"blockId"',
+			'{"className":"has-pagination","blockId"'
+		);
+		const {
+			isValid,
+			attributes: opened,
+			resaved,
+		} = openSavedContent( content );
+		expect( content ).toContain( '"className"' );
+		expect( isValid ).toBe( true );
+		expect( opened.className ).toBe( 'has-pagination' );
+		expect( openSavedContent( resaved ).attributes.className ).toBe(
+			'has-pagination'
+		);
+	} );
+
+	it.each( [
+		[ '1.1.6-wide.html', 'wide' ],
+		[ '1.1.6-gap-wide.html', 'full' ],
+		[ '1.2.0-wide.html', 'wide' ],
+		[ '1.2.1-wide.html', 'wide' ],
+	] )( 'keeps the width of %s', ( file, align ) => {
+		expect( openSavedContent( read( file ) ).attributes.align ).toBe(
+			align
+		);
+	} );
 } );
