@@ -38,6 +38,7 @@ const PUBLIC_OPTIONS: Record< keyof ZenLightboxOptions, true > = {
 	counter: true,
 	caption: true,
 	thumbnails: true,
+	thumbnailsOpen: true,
 	slideshow: true,
 	slideshowInterval: true,
 	zoom: true,

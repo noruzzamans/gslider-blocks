@@ -16,7 +16,10 @@ type Shared = { lightbox: ZenLightboxInstance };
 const open = (
 	page: Page,
 	count: number,
-	options: Pick< ZenLightboxOptions, 'dir' | 'thumbnails' > = {}
+	options: Pick<
+		ZenLightboxOptions,
+		'dir' | 'thumbnails' | 'thumbnailsOpen'
+	> = {}
 ) =>
 	page.evaluate(
 		( [ length, given ] ) => {
@@ -257,4 +260,145 @@ test( 'a theme does not move or hide the row', async ( { page } ) => {
 		expect( box.width ).toBeLessThanOrEqual( 64 );
 		expect( box.height ).toBe( box.width );
 	}
+} );
+
+const toggleButton = ( page: Page ) =>
+	page.getByRole( 'button', { name: /^(Hide|Show) thumbnails$/ } );
+const heightOf = async ( page: Page, selector: string ) =>
+	( await page.locator( selector ).boundingBox() )!.height;
+
+test( 'the button hides the row, and the image gets its height', async ( {
+	page,
+} ) => {
+	// Low enough that the height of the window limits the image.
+	await page.setViewportSize( { width: 1280, height: 500 } );
+	await open( page, 4 );
+	const image = '.is-current .zenlightbox-image';
+	await expect(
+		page.locator( '.zenlightbox-slide.is-current.is-loaded' )
+	).toBeVisible();
+	const stage = await heightOf( page, '.zenlightbox-stage' );
+	const before = await heightOf( page, image );
+	const freed = await heightOf( page, '.zenlightbox-thumbnails' );
+	await toggleButton( page ).click();
+	await expect( row( page ) ).toBeHidden();
+	await expect( toggleButton( page ) ).toHaveAccessibleName(
+		'Show thumbnails'
+	);
+	await expect
+		.poll( () => heightOf( page, '.zenlightbox-stage' ) )
+		.toBeCloseTo( stage + freed, 0 );
+	await expect
+		.poll( () => heightOf( page, image ) )
+		.toBeGreaterThan( before );
+	// Tab goes round without a thumbnail.
+	for ( let press = 0; press < 8; press++ ) {
+		await page.keyboard.press( 'Tab' );
+		expect(
+			await page.evaluate(
+				() =>
+					document.activeElement?.closest(
+						'.zenlightbox-thumbnails'
+					) ?? null
+			)
+		).toBeNull();
+	}
+	await toggleButton( page ).click();
+	await expect( row( page ) ).toBeVisible();
+} );
+
+test( 'a row that is hidden at open asks for no thumbnail', async ( {
+	page,
+} ) => {
+	const asked: string[] = [];
+	page.on( 'request', ( request ) => {
+		if ( request.url().includes( '-small.png' ) ) {
+			asked.push( request.url() );
+		}
+	} );
+	await open( page, 60, { thumbnailsOpen: false } );
+	await expect(
+		page.locator( '.zenlightbox-slide.is-current.is-loaded' )
+	).toBeVisible();
+	await page.waitForLoadState( 'networkidle' );
+	expect( asked ).toEqual( [] );
+	await goTo( page, 40 );
+	await page.waitForLoadState( 'networkidle' );
+	expect( asked ).toEqual( [] );
+	// They come once it is shown, with the current one in the middle.
+	await toggleButton( page ).click();
+	await expect.poll( () => asked.length ).toBeGreaterThan( 0 );
+	await expect.poll( () => distance( page ) ).toBeLessThanOrEqual( 1 );
+} );
+
+test( 'on a narrow phone all stays inside the window', async ( { page } ) => {
+	await page.setViewportSize( { width: 320, height: 568 } );
+	await page.evaluate( () => {
+		const lightbox = window.ZenLightbox.createLightbox( {
+			items: [ 1, 2, 3, 4, 1, 2, 3, 4 ].map( ( number, index ) => ( {
+				src: `/tests/fixtures/grid-${ number }.png`,
+				thumb: `/tests/fixtures/grid-${ number }-small.png?item=${ index }`,
+				caption: 'A long caption about the harbour at dusk. '.repeat(
+					4
+				),
+			} ) ),
+			thumbnails: true,
+		} );
+		lightbox.open();
+	} );
+	await expect( row( page ) ).toBeVisible();
+	const box = ( await row( page )
+		.getByRole( 'button' )
+		.first()
+		.boundingBox() )!;
+	expect( [ box.width, box.height ] ).toEqual( [ 48, 48 ] );
+	expect(
+		await page.evaluate( () => document.documentElement.scrollWidth )
+	).toBe( 320 );
+	const parts = await page
+		.locator( '.zenlightbox-wrapper > *' )
+		.evaluateAll( ( elements ) =>
+			elements
+				.map( ( element ) => element.getBoundingClientRect() )
+				.filter( ( { width } ) => width )
+				.map( ( { left, right, top, bottom } ) => [
+					Math.min( left, top ) >= 0,
+					right <= 320,
+					bottom <= 568,
+				] )
+		);
+	expect( parts.flat() ).not.toContain( false );
+} );
+
+test( 'on a phone held sideways the row starts hidden', async ( { page } ) => {
+	await page.setViewportSize( { width: 568, height: 320 } );
+	await open( page, 4 );
+	await expect( page.locator( '.zenlightbox' ) ).toHaveClass( /is-open/ );
+	await expect( row( page ) ).toBeHidden();
+	await toggleButton( page ).click();
+	await expect( row( page ) ).toBeVisible();
+} );
+
+test( 'a video has a play mark in the middle of its thumbnail', async ( {
+	page,
+} ) => {
+	await page.locator( '#open-thumbnails' ).click();
+	const video = row( page ).getByRole( 'button', { name: /^Video 5 of 5/ } );
+	await expect( video ).toBeVisible();
+	const mark = ( button: Element ) =>
+		[ '::before', '::after' ].map( ( part ) => {
+			const { content, width, height } = getComputedStyle( button, part );
+			return content === 'none'
+				? null
+				: [ parseFloat( width ), parseFloat( height ) ];
+		} );
+	const [ disc, triangle ] = await video.evaluate( mark );
+	expect( disc![ 0 ] ).toBeCloseTo( 31, 0 );
+	expect( disc![ 1 ] ).toBe( disc![ 0 ] );
+	expect( triangle![ 0 ] ).toBeGreaterThan( 10 );
+	expect( triangle![ 1 ] ).toBe( triangle![ 0 ] );
+	expect( await thumbnail( page, 1 ).evaluate( mark ) ).toEqual( [
+		null,
+		null,
+	] );
 } );

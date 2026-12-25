@@ -191,6 +191,11 @@ export interface ZenLightboxOptions {
 	embed?: boolean;
 	/** Shows a row of small images. Off by default. */
 	thumbnails?: boolean;
+	/**
+	 * Whether that row is shown at open. True by default. In a window lower than
+	 * 480 pixels it starts hidden all the same.
+	 */
+	thumbnailsOpen?: boolean;
 	/** A button that shows one item after the other. False by default. */
 	slideshow?: boolean;
 	/** How long each item stays in ms, 1000 to 60000. 4000 by default. */
@@ -324,6 +329,9 @@ export interface ZenLightboxLabels {
 	/** The button of the slideshow. It has the second name while that plays. */
 	playSlideshow: Label;
 	pauseSlideshow: Label;
+	/** Names of the button for the row, while it is hidden and while it is shown. */
+	showThumbnails: Label;
+	hideThumbnails: Label;
 }
 
 /**
