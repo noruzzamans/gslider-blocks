@@ -147,6 +147,9 @@ export interface ModuleSession {
 	stop(): void;
 }
 
+/** Modules that were told so. Once is enough for each. */
+const asynchronous = new WeakSet< object >();
+
 const STATE_CLASSES = {
 	zoomed: 'is-zoomed',
 	idle: 'is-idle',
@@ -493,6 +496,14 @@ function startModule(
 	let teardown: unknown;
 	try {
 		teardown = module.setup( api );
+		if ( teardown instanceof Promise && ! asynchronous.has( module ) ) {
+			asynchronous.add( module );
+			report(
+				'warn',
+				'a setup() has to be synchronous. This one returned a promise, so its teardown never runs:',
+				module.name
+			);
+		}
 	} catch ( error ) {
 		report( 'error', `the module "${ module.name }" failed.`, error );
 		// What it added before it failed goes too.

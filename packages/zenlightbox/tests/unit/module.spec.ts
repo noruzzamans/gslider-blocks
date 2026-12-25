@@ -370,7 +370,7 @@ describe( 'a module that fails', () => {
 	} );
 
 	it( 'returns something else than a function', async () => {
-		for ( const answer of [ 5, {}, null, Promise.resolve( fail ) ] ) {
+		for ( const answer of [ 5, {}, null ] ) {
 			const module = {
 				...createProbe( 'a' ).module,
 				setup: () => answer,
@@ -379,6 +379,24 @@ describe( 'a module that fails', () => {
 			expect( core.open() ).toBe( true );
 			core.close();
 		}
+	} );
+
+	it( 'is told once when its set-up returns a promise', () => {
+		const { module } = createProbe( 'a' );
+		const core = createFakeCore(
+			[
+				{ ...module, setup: async () => fail },
+			] as unknown as ZenLightboxModule[],
+			ON
+		);
+		for ( let count = 0; count < 2; count++ ) {
+			expect( core.open() ).toBe( true );
+			core.close();
+		}
+		expect( warnings.mock.calls ).toEqual( [
+			[ expect.stringContaining( 'returned a promise' ), 'a' ],
+		] );
+		warnings.mockReset();
 	} );
 } );
 
