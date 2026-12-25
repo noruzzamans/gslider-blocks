@@ -14,7 +14,6 @@ import {
 } from './helpers/layout.js';
 import {
 	type DialogState,
-	hasModule,
 	loadDemo,
 	openState,
 	tool,
@@ -33,6 +32,7 @@ const STATES = [
 	'zoomed',
 	'video file',
 	'YouTube before the press',
+	'element',
 	'error',
 ] as const satisfies readonly DialogState[];
 /** The page from right to left has images only. */
@@ -87,6 +87,39 @@ const readRoom = ( page: Page ) =>
 				| { x: number; y: number; width: number; height: number }
 				| undefined,
 		};
+	} );
+
+/**
+ * The player, its button and its notice stay inside the stage. The two also stay
+ * inside the player, apart from the room that the stage has around it.
+ */
+const readCutOff = ( page: Page ) =>
+	dialog( page ).evaluate( ( node ) => {
+		const stage = node
+			.querySelector( '.zenlightbox-stage' )!
+			.getBoundingClientRect();
+		const player = node.querySelector( '.is-current .zenlightbox-embed' );
+		if ( ! player ) {
+			return [];
+		}
+		const PADDING = 16;
+		const box = player.getBoundingClientRect();
+		return [
+			player,
+			...player.querySelectorAll(
+				'.zenlightbox-embed-play, .zenlightbox-embed-notice'
+			),
+		]
+			.filter( ( element ) => {
+				const { top, bottom } = element.getBoundingClientRect();
+				return (
+					top < stage.top - 0.5 ||
+					bottom > stage.bottom + 0.5 ||
+					top < box.top - PADDING - 0.5 ||
+					bottom > box.bottom + PADDING + 0.5
+				);
+			} )
+			.map( ( { className } ) => className );
 	} );
 
 /** Every stop, reached with Tab, can be seen where its middle is. */
@@ -154,6 +187,15 @@ async function checkLayout( page: Page ) {
 	expect( room.stage, 'height of the stage' ).toBeGreaterThanOrEqual(
 		MIN_STAGE_HEIGHT
 	);
+	// On a stage below 600 pixels the arrows lie over the middle of the sides of
+	// a video file. That is meant: beside it the video would be too small, and the
+	// controls of the browser at its lower edge stay free (#1583).
+	const isOverMeant =
+		page.viewportSize()!.width < 600 &&
+		( await part( page, 'video' )
+			.and( page.locator( '.is-current *' ) )
+			.count() ) > 0;
+	const isArrow = ( name: string ) => name === 'Previous' || name === 'Next';
 	if ( room.media ) {
 		const media = { ...room.media, name: 'media', isButton: false };
 		// The play button belongs to the player.
@@ -164,11 +206,19 @@ async function checkLayout( page: Page ) {
 			);
 		expect(
 			boxes.filter(
-				( box ) => ! own.includes( box.name ) && meet( box, media )
+				( box ) =>
+					! own.includes( box.name ) &&
+					! ( isOverMeant && isArrow( box.name ) ) &&
+					meet( box, media )
 			),
 			'controls over the media'
 		).toEqual( [] );
 	}
+
+	expect(
+		await readCutOff( page ),
+		'what the stage or the player cuts off'
+	).toEqual( [] );
 
 	const row = part( page, 'thumbnails' );
 	if ( await row.isVisible() ) {
@@ -240,17 +290,18 @@ function measure( cell: Cell ) {
 		}
 		await checkLayout( page );
 		// The row starts hidden in a low window.
-		if (
-			state === 'image with a caption' &&
-			( await hasModule( page, 'thumbnails' ) )
-		) {
-			const row = part( page, 'thumbnails' );
-			if ( ! ( await row.isVisible() ) ) {
-				expect( height ).toBeLessThan( 480 );
-				await tool( page, 'thumbnails' ).click();
-				await expect( row ).toBeVisible();
-				await checkLayout( page );
+		const toggle = tool( page, 'thumbnails' );
+		const row = part( page, 'thumbnails' );
+		if ( ( await toggle.count() ) && ! ( await row.isVisible() ) ) {
+			expect( height ).toBeLessThan( 480 );
+			if ( state === 'YouTube before the press' ) {
+				// The player needs the room of the row.
+				await expect( toggle ).toBeDisabled();
+				return;
 			}
+			await toggle.click();
+			await expect( toggle ).toHaveAccessibleName( 'Hide thumbnails' );
+			await checkLayout( page );
 		}
 	} );
 }
