@@ -402,9 +402,11 @@ export interface VimeoItem extends ItemBase {
 	poster?: string;
 }
 
-/** #1589 completes and exports it. */
-interface ElementItem extends ItemBase {
-	type: 'element';
+/** Something else that a script of the page built. */
+export interface ElementItem extends ItemBase {
+	type?: 'element';
+	/** Shown as it is. The same element twice makes the second item invalid. */
+	element: HTMLElement;
 }
 
 export type ZenLightboxItem =

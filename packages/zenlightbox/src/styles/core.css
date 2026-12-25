@@ -197,6 +197,29 @@ dialog.zenlightbox[open] {
 	user-select: none;
 }
 
+/* As large as the element of the page, and it scrolls when that is taller. */
+.zenlightbox .zenlightbox-element {
+	position: relative;
+	display: block;
+	box-sizing: border-box;
+	inline-size: auto;
+	min-inline-size: 0;
+	max-inline-size: 100cqi;
+	block-size: auto;
+	min-block-size: 0;
+	max-block-size: 100cqb;
+	margin: 0;
+	padding: 0;
+	overflow: auto;
+	overscroll-behavior: contain;
+	touch-action: pan-y;
+	border: 0;
+	background: none;
+	/* Text in it can be marked and copied. */
+	-webkit-user-select: text;
+	user-select: text;
+}
+
 /* A ring with a gap that turns. It lies over the place of the item. */
 .zenlightbox .zenlightbox-loader {
 	position: absolute;
@@ -367,7 +390,8 @@ dialog.zenlightbox[open] {
 		.zenlightbox-embed-play,
 		.zenlightbox-embed-frame,
 		.zenlightbox-caption,
-		.zenlightbox-video
+		.zenlightbox-video,
+		.zenlightbox-element
 	):focus-visible {
 	outline: var(--zenlightbox-focus-width) solid var(--zenlightbox-focus-color) !important;
 }

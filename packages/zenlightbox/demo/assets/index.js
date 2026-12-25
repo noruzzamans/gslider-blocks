@@ -100,6 +100,30 @@ players.addEventListener( 'click', () =>
 	withPlayers.open( 0, { opener: players } )
 );
 
+/** A card that this page builds, with a text field in it. */
+function buildCard() {
+	const add = ( parent, name, text ) => {
+		const element = document.createElement( name );
+		element.textContent = text;
+		parent.append( element );
+		return element;
+	};
+	const card = document.createElement( 'div' );
+	card.className = 'demo-card';
+	add( card, 'h2', 'A card' );
+	add( card, 'p', 'This text can be marked, and the field takes every key.' );
+	const label = add( card, 'label', 'Your name ' );
+	label.append( document.createElement( 'input' ) );
+	return card;
+}
+const forCard = document.getElementById( 'open-element' );
+const withCard = createLightbox( {
+	items: [ items[ 0 ], { element: buildCard() }, items[ 1 ] ],
+} );
+forCard.addEventListener( 'click', () =>
+	withCard.open( 1, { opener: forCard } )
+);
+
 // Its button is gone when the lightbox closes: focus goes to the part around it.
 const removed = document.getElementById( 'open-removed' );
 const withFallback = createLightbox( {

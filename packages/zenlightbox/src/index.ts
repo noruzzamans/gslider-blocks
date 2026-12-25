@@ -20,6 +20,7 @@ export type { ButtonHandle, ToolbarButton } from './core/toolbar.js';
 export type {
 	ChangeCause,
 	CloseCause,
+	ElementItem,
 	ErrorReason,
 	ImageItem,
 	ItemType,

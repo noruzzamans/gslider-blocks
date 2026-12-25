@@ -37,8 +37,12 @@ describe( 'the type', () => {
 				} );
 			}
 		}
-		expect( copy( { type: 'element', src: 'a.jpg', alt: 'A' } ) ).toEqual( {
+		const element = document.createElement( 'div' );
+		expect(
+			copy( { type: 'element', element, src: 'a.jpg', alt: 'A' } )
+		).toEqual( {
 			type: 'element',
+			element,
 			alt: 'A',
 			error: null,
 		} );
@@ -276,6 +280,50 @@ describe( 'the fields', () => {
 		} );
 		// An image, so never for a video.
 		expect( copy( { src, type: 'video' }, allowLocal ).src ).toBe( '' );
+	} );
+} );
+
+describe( 'an element', () => {
+	const element = document.createElement( 'div' );
+	const good = { type: 'element', element, error: null };
+
+	it( 'is kept as it is, also without a type', () => {
+		expect( copy( { element } ).element ).toBe( element );
+		expect( copy( { element, src: 'a.mp4' } ) ).toEqual( good );
+		expect( copy( { type: 'element', element } ) ).toEqual( good );
+		// The type of the item comes first.
+		expect( image( { type: 'image', element } ) ).toEqual( image( {} ) );
+	} );
+
+	it( 'has to be an HTML element', () => {
+		for ( const other of [
+			...[ undefined, null, '<b>x</b>', {}, { nodeType: 1 } ],
+			document.createTextNode( 'x' ),
+			document.createElementNS( 'http://www.w3.org/2000/svg', 'svg' ),
+			document,
+		] ) {
+			expect( copy( { type: 'element', element: other } ) ).toEqual( {
+				type: 'element',
+				src: '',
+				error: 'invalid',
+			} );
+		}
+	} );
+
+	it( 'is good once in a list', () => {
+		const entries = normalizeItems( [
+			{ type: 'image', src: 'a.jpg', element },
+			{ element },
+			{ element },
+			{ element: document.createElement( 'div' ) },
+		] );
+		expect( entries.map( ( { error } ) => error ) ).toEqual( [
+			null,
+			null,
+			'invalid',
+			null,
+		] );
+		expect( copy( { element } ).error ).toBeNull();
 	} );
 } );
 
@@ -946,6 +994,9 @@ export function types( use: ( item: ZenLightboxItem ) => void ) {
 		sources: [ { src: 'a.mp4', type: 'video/mp4' } ],
 		tracks: [ { src: 'a.vtt', srclang: 'en', default: true } ],
 	} );
+	use( { element: document.body } );
+	// @ts-expect-error No element.
+	use( { type: 'element' } );
 	// @ts-expect-error An unknown kind.
 	use( { type: 'video', tracks: [ { src: 'a.vtt', kind: 'metadata' } ] } );
 	use( { type: 'youtube', videoId: 'aB3_-xYz901', start: 90 } );

@@ -371,6 +371,46 @@ describe( 'the attributes', () => {
 	} );
 } );
 
+describe( 'an element of the page', () => {
+	it( 'is never an item because of an attribute', () => {
+		const { root, click, lightbox } = bind(
+			`<p id="card">Card</p>
+			<a id="a" href="#card" data-zenlightbox-type="element"
+				data-zenlightbox-element="#card">A</a>
+			<a id="b" href="b.jpg" data-zenlightbox-element="#card">B</a>`
+		);
+		const before = root.innerHTML;
+		click( '#a' );
+		expect( lightbox.isOpen ).toBe( true );
+		expect(
+			dialogs()[ 0 ]!.querySelector( '.is-current.is-error' )
+		).not.toBeNull();
+		expect( lightbox.items.map( ( item ) => 'element' in item ) ).toEqual( [
+			false,
+			false,
+		] );
+		expect(
+			dialogs()[ 0 ]!.querySelector( '.zenlightbox-element' )
+		).toBeNull();
+		expect( root.innerHTML ).toBe( before );
+	} );
+
+	it( 'may come from a function of the page', () => {
+		const { root, click } = bind( LINKS, {
+			getItem: ( trigger ) => ( {
+				element: trigger.querySelector( 'span' )!,
+			} ),
+		} );
+		const link = root.querySelector( '#a' )!;
+		const card = document.createElement( 'span' );
+		link.append( card );
+		click( '#a' );
+		expect(
+			dialogs()[ 0 ]!.querySelector( '.zenlightbox-element' )!.firstChild
+		).toBe( card );
+	} );
+} );
+
 describe( '`getItem` and `selector`', () => {
 	it( 'read links with other names', () => {
 		const { click, files } = bind(

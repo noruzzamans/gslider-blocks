@@ -1,6 +1,7 @@
 import { createAnnouncer, positionLabel, type Announcer } from './announce.js';
 import { documentBody, documentRoot } from './dom.js';
 import { createEmitter, EVENT_NAMES } from './events.js';
+import { renderElement } from './element.js';
 import {
 	focusedElement,
 	hasFocusRing,
@@ -383,6 +384,8 @@ export function createCore( options?: ZenLightboxOptions ) {
 								referrerPolicy: settings.referrerPolicy,
 								allowLocal: settings.allowLocalSources,
 						  } )
+						: item.type === 'element'
+						? renderElement( item, holder, dialog )
 						: started?.getRenderer( item.type! )?.(
 								item,
 								holder
