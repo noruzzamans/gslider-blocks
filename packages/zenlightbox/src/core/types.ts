@@ -164,7 +164,7 @@ export interface ZenLightboxOptions {
 	counter?: boolean;
 	/** The caption under the item. True by default. */
 	caption?: boolean;
-	/** Zoom of images. True by default. This and the next three: module `zoom`. */
+	/** Zoom of images. True by default. This and the next four: module `zoom`. */
 	zoom?: boolean;
 	/** What one step adds to the ratio or takes away, 0.1 to 2. 0.5 by default. */
 	zoomStep?: number;
@@ -178,6 +178,11 @@ export interface ZenLightboxOptions {
 	 * True by default.
 	 */
 	zoomClick?: boolean;
+	/**
+	 * The wheel of a mouse zooms. True by default. A pinch on a trackpad zooms
+	 * without it too.
+	 */
+	zoomWheel?: boolean;
 	/** Items with a video file. True by default. */
 	video?: boolean;
 	/** YouTube and Vimeo items. True by default. */

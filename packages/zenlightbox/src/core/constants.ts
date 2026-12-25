@@ -39,6 +39,13 @@ export const CLOSE_TIMEOUT = 1000;
 /** How far one press moves a zoomed image, in CSS pixels. */
 export const PAN_STEP = 80;
 
+/** How fast the wheel and a pinch on a trackpad zoom, for each pixel. */
+export const WHEEL_ZOOM_RATE = 0.002;
+export const PINCH_ZOOM_RATE = 0.01;
+
+/** Quiet time that ends a zoom with the wheel or a trackpad, in ms. */
+export const ZOOM_SETTLE_DELAY = 150;
+
 /** Quiet time before a text goes into the live region, in ms. */
 export const ANNOUNCE_DELAY = 150;
 
