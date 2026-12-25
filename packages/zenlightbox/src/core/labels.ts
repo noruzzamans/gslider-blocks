@@ -26,6 +26,8 @@ export const DEFAULT_LABELS: Readonly<
 	itemPosition: 'Item {current} of {total}',
 	positionWithText: '{position}: {text}',
 	caption: 'Caption',
+	enterFullscreen: 'Enter fullscreen',
+	exitFullscreen: 'Exit fullscreen',
 };
 
 /** A character that can be seen or spoken. A zero-width space is none. */

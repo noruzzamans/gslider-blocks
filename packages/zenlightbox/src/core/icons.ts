@@ -13,6 +13,18 @@ const DRAWINGS = {
 	],
 	previous: [ 'M16 6.7 14.6 5.3 7.9 12 14.6 18.7 16 17.3 10.7 12Z' ],
 	next: [ 'M8 6.7 9.4 5.3 16.1 12 9.4 18.7 8 17.3 13.3 12Z' ],
+	enterFullscreen: [
+		'M4 4H10V6H6V10H4Z',
+		'M14 4H20V10H18V6H14Z',
+		'M4 14H6V18H10V20H4Z',
+		'M18 14H20V20H14V18H18Z',
+	],
+	exitFullscreen: [
+		'M8 4H10V10H4V8H8Z',
+		'M14 4H16V8H20V10H14Z',
+		'M4 14H10V20H8V16H4Z',
+		'M14 14H20V16H16V20H14Z',
+	],
 } as const satisfies Record< string, readonly string[] >;
 
 /** The icons of the library. A feature adds its own. */

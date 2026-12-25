@@ -705,7 +705,7 @@ How the modules behave:
 
 - **`counter`** is the first child of the toolbar. It is hidden from screen readers, because the live region says the position. It is not shown for one item.
 - **`caption`** shows text with its line breaks, or the caller's element. A long caption scrolls in its own box and can then be reached with Tab.
-- **`fullscreen`** puts the one child of the dialog into fullscreen, so every control is still there. Closing the lightbox leaves a fullscreen it entered.
+- **`fullscreen`** puts the one child of the dialog into fullscreen, so every control is still there. Closing the lightbox leaves a fullscreen it entered. One press of Escape does one thing: the first leaves fullscreen, also when the key stays down, and the next one closes.
 - **`thumbnails`** is a row of real buttons in a native horizontal scroller. Only 30 buttons on each side of the current item exist at a time. A press on a button changes the item; focus on it does not.
 - **`zoom`** works on image items. While an image is zoomed the arrow keys move it and four pan buttons are shown. The zoom goes back to fitted on every change of item.
 - **`slideshow`** is off until the visitor presses play. It waits while the mouse is over the stage, during a drag, while an image is zoomed, while a video plays and while the tab is hidden, and goes on afterwards. Keyboard focus on a control, or the button, pauses it until the visitor presses play again. It stops at the last item when `loop` is false.

@@ -46,6 +46,8 @@ export interface ZenLightboxEventMap {
 		item: Readonly< ZenLightboxItem >;
 		playing: boolean;
 	};
+	/** The lightbox fills the screen, or no longer does. */
+	fullscreen: { active: boolean };
 	/** Can be cancelled. The browser may close the dialog all the same. */
 	beforeclose: {
 		index: number;
@@ -275,6 +277,9 @@ export interface ZenLightboxLabels {
 	positionWithText: Label;
 	/** Name of the caption while it is longer than its box. */
 	caption: Label;
+	/** The button for fullscreen. It has the second name while that is on. */
+	enterFullscreen: Label;
+	exitFullscreen: Label;
 }
 
 /**
