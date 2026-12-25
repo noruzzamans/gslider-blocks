@@ -299,7 +299,8 @@ test( 'the buttons of a theme leave no trace', async ( { page } ) => {
 			outline: 3px solid red; background: red; box-shadow: 0 0 9px red;
 			color: red; font: italic 900 30px serif; letter-spacing: 5px;
 			text-transform: uppercase; opacity: 0.1; transform: scale( 2 );
-			transition: all 3s; cursor: help }`,
+			translate: 9px; scale: 2; rotate: 9deg; clip-path: circle(3px);
+			pointer-events: none; inset: 5px; transition: all 3s; cursor: help }`,
 		'after'
 	);
 	expect( await styles() ).toEqual( before );
