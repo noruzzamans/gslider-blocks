@@ -296,6 +296,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: For visitors who ask for reduced motion, the slider no longer moves on its own and changes slides without animation. A change of the setting works at once.
 * Image Slider: Captions are no longer marked as live regions, which could make a screen reader announce them while the slider moves on its own.
 * Image Slider: Arrows, pagination dots and slide links show a clear two-colour ring when they are reached with the keyboard, and a slide link no longer shows a line after a mouse click. Nothing has to be saved again.
+* Image Slider: Pagination dots are easier to hit. Up to 10 dots, and dynamic dots, have an area of 24 by 24 pixels each and stand 8 pixels further apart. More than 10 dots keep their spacing and get an area 24 pixels high. To get the old spacing back, set `--swiper-pagination-bullet-horizontal-gap: 4px` on the block in your own CSS.
 * Developers: The new ring of the Image Slider is set on `.swiper-button-prev`, `.swiper-button-next` and `.swiper-pagination-bullet` with `:focus-visible` and the wrapper class twice, and for a slide link on `.gslider-image-slider-content-wrapper::after`. Site CSS that styles this focus has to be at least as specific.
 * Image Slider: Screen readers get the names of the slider, its arrows, dots and slides, and the video play button in the language of the site. Nothing has to be saved again.
 * Developers: The filter `gslider_legacy_lightbox` brings back the previous lightbox for now. It will be removed in a later release.

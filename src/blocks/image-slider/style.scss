@@ -1,5 +1,17 @@
 @use "../../carousel/styles/embed-video";
 @use "../../carousel/styles/focus-ring" as *;
+@use "../../carousel/styles/hit-area";
+
+/*
+ * 24px between the centres of two default bullets, so their hit areas do not
+ * overlap. A row of more than 10 bullets keeps Swiper's own gap, so it still
+ * fits on one line on a phone; dynamic bullets show only a few at a time.
+ * `:where()` lets a site's own CSS for the gap win. A browser without `:has()`
+ * skips the rule and keeps Swiper's gap.
+ */
+:where(.gslider-image-slider-wrapper:not(:has(.swiper-pagination:not(.swiper-pagination-bullets-dynamic) > .swiper-pagination-bullet:nth-child(11)))) {
+	--swiper-pagination-bullet-horizontal-gap: 8px;
+}
 
 .gslider-image-slider-wrapper {
 
@@ -136,6 +148,13 @@
 	}
 
 	@include embed-video.styles;
+
+	.swiper-pagination-bullet {
+
+		@include hit-area.bullet-hit-area;
+	}
+
+	@include hit-area.dynamic-bullets;
 
 	/*
 	 * Keyboard focus. The wrapper class stands twice, so the ring stays on an

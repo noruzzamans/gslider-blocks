@@ -494,6 +494,79 @@ test.describe( 'image-slider: the ring of the keyboard focus', () => {
 	}
 } );
 
+for ( const width of [ 1280, 820, 390 ] ) {
+	test( `image-slider: a small bullet has a large hit area at ${ width }px`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		const slider = await open( page, 'image-slider', 'image-slider' );
+		const bullet = slider.dots.nth( 2 );
+		await bullet.evaluate( ( element ) =>
+			element.scrollIntoView( { block: 'center' } )
+		);
+		expect(
+			await bullet.evaluate( ( element ) => {
+				const { width: areaWidth, height } = window.getComputedStyle(
+					element,
+					'::after'
+				);
+				return [ areaWidth, height ];
+			} )
+		).toEqual( [ '24px', '24px' ] );
+
+		const box = await bullet.boundingBox();
+		const next = await slider.dots.nth( 3 ).boundingBox();
+		expect( [ box.width, box.height ] ).toEqual( [ 8, 8 ] );
+		expect( next.x - box.x ).toBeGreaterThanOrEqual( 24 );
+
+		// Beside the bullet, and above it.
+		const x = box.x + 4;
+		const y = box.y + 4;
+		await page.mouse.click( x + 10, y );
+		await expect( bullet ).toHaveClass( /bullet-active/ );
+		await slider.settle();
+		await page.mouse.click( next.x + 4, y - 10 );
+		await expect( slider.dots.nth( 3 ) ).toHaveClass( /bullet-active/ );
+	} );
+}
+
+test( 'image-slider: more than ten bullets keep the gap of Swiper, dynamic ones do not', async ( {
+	page,
+} ) => {
+	const slider = await open( page, 'image-slider', 'image-slider' );
+	const row = slider.dots.first().locator( '..' );
+	// The page has fewer images, so the row gets copies of its last bullet.
+	const pitchOf = ( count, isDynamic ) =>
+		row.evaluate(
+			( element, [ total, dynamic ] ) => {
+				while ( element.children.length < total ) {
+					element.append( element.lastElementChild.cloneNode() );
+				}
+				element.classList.toggle(
+					'swiper-pagination-bullets-dynamic',
+					dynamic
+				);
+				const [ first, second ] = element.children;
+				return (
+					second.getBoundingClientRect().x -
+					first.getBoundingClientRect().x
+				);
+			},
+			[ count, isDynamic ]
+		);
+
+	expect( await pitchOf( 10, false ) ).toBeCloseTo( 24, 1 );
+	expect( await pitchOf( 11, false ) ).toBeCloseTo( 16, 1 );
+	// As wide as the distance to the next bullet, and still 24px high.
+	expect(
+		await slider.dots.nth( 2 ).evaluate( ( element ) => {
+			const area = window.getComputedStyle( element, '::after' );
+			return [ area.width, area.height ];
+		} )
+	).toEqual( [ '16px', '24px' ] );
+	expect( await pitchOf( 11, true ) ).toBeGreaterThan( 20 );
+} );
+
 // WordPress takes the icons out of what an Author saves. PHP puts them back.
 for ( const width of [ 1280, 820, 390 ] ) {
 	test( `custom arrows saved without unfiltered_html show their icon at ${ width } px`, async ( {
