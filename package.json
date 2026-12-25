@@ -24,6 +24,8 @@
 		"mcp:build": "npm --prefix packages/mcp-server run build",
 		"mcp:start": "npm --prefix packages/mcp-server run start",
 		"mcp:test": "npm --prefix packages/mcp-server run test",
+		"zenlightbox:build": "npm --prefix packages/zenlightbox run build",
+		"zenlightbox:test": "npm --prefix packages/zenlightbox run test",
 		"test": "npm run test:php",
 		"test:php": "composer test",
 		"test:js": "wp-scripts test-unit-js",

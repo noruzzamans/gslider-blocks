@@ -773,7 +773,7 @@ packages/zenlightbox/
 ├── DESIGN.md                          This file
 ├── LICENSE                            MIT (#1546)
 ├── .gitignore                         dist/, node_modules/, test output
-├── tsconfig.json                      Strict type check; writes declarations only
+├── tsconfig.json                      Strict type check of src/; writes declarations only
 ├── eslint.config.mjs                  Lint rules with the bans (#1549)
 ├── vitest.config.ts                   Unit tests: jsdom, tests/unit/**/*.spec.ts only
 ├── scripts/
@@ -822,6 +822,7 @@ packages/zenlightbox/
 │   └── styles/                        index.css, tokens.css, core.css, caption.css, counter.css,
 │                                      thumbnails.css, zoom.css, slideshow.css, video.css
 ├── tests/
+│   ├── tsconfig.json                  Type check of the tests and scripts
 │   ├── unit/                          *.spec.ts and helpers/
 │   ├── browser/                       playwright.config.ts, *.spec.ts and helpers/
 │   └── fixtures/                      Small images and one video, with a file of their licences
@@ -864,7 +865,7 @@ packages/zenlightbox/
   "sizeBudget": { "dist/zenlightbox.min.js": 15360, "dist/zenlightbox.min.css": 3072 },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit --project tests",
     "lint": "eslint src tests",
     "test": "vitest run",
     "test:browser": "playwright test --config tests/browser/playwright.config.ts",
@@ -877,7 +878,7 @@ packages/zenlightbox/
 ```
 
 - #1546 writes the manifest with `build`, `typecheck`, `test` and `prepack`, and adds `repository` with `directory` set to `packages/zenlightbox`. #1549 adds `lint` and `check:build`, #1550 adds `serve` and `test:browser`, #1604 adds `size` and `sizeBudget`.
-- `typecheck` covers the source and, through `tests/tsconfig.json`, the tests and the scripts.
+- `typecheck` runs twice: over the source, and through `tests/tsconfig.json` over the tests and the scripts, which may use Node.
 - `prepack` is the only lifecycle script. There is no `prepare`, `install` or `postinstall`, so installing the package runs nothing.
 - Swiper is an optional peer dependency from version 14 on. A page that brings its own engine does not need it.
 
@@ -888,6 +889,7 @@ packages/zenlightbox/
 | `index.js` | ES module: the core and `bindGallery` |
 | `engines/swiper.js` | ES module: `swiperEngine` |
 | `modules/index.js`, `modules/<name>.js` | ES modules: all modules, and one file per module |
+| `chunks/*.js` | Code that two ES modules share, written once. The entries import it; it is not an import path |
 | `*.d.ts`, `*.js.map` | Type declarations and source maps beside each ES module |
 | `zenlightbox.min.js` | Classic script, minified. Its first line is `/*! ZenLightbox <version> \| MIT */`. It bundles nothing of Swiper |
 | `zenlightbox.min.js.map` | Source map of the classic script. The script has no `sourceMappingURL` comment, so it can be copied alone |
@@ -895,6 +897,8 @@ packages/zenlightbox/
 | `styles/<name>.css` | The single stylesheets (#1560) |
 
 - There is no CommonJS build. Every browser in the table below, every current bundler and Node read ES modules, and a page without a build step has the classic script.
+- `scripts/build.mjs` holds the list of ES modules. An issue that adds an import path adds its file there.
+- Imports in `src/` are written with the extension `.js`, as in `./core/url.js`, because the declarations keep them and TypeScript users of ES modules need it. The type check fails without it.
 - Nothing runs when a built file loads, apart from defining the global.
 - Two builds of one commit give the same bytes: no date, no absolute path and no machine name is written into a file.
 
@@ -915,7 +919,7 @@ The stylesheet uses nothing these browsers lack: no native nesting, no `:has()` 
 
 | Tool | Used for | Why this one | Added by |
 | :--- | :--- | :--- | :--- |
-| TypeScript | Type check and `.d.ts` files | The types are part of the public interface and are written from the source. The version is chosen and logged by #1546 | #1546 |
+| TypeScript | Type check and `.d.ts` files | The types are part of the public interface and are written from the source. Version 6.0, see the [decision log](#decision-log) | #1546 |
 | esbuild | JavaScript and CSS | One fast tool for both builds and the stylesheets, with a target per browser | #1546 |
 | Vitest with jsdom | Unit tests | Runs TypeScript and ES modules without a separate compile step, and takes only the paths it is given, so it stays apart from the plugin's own test run | #1546 |
 | ESLint | The bans of [Forbidden code](#forbidden-code) | Reads code and not text, so a word inside a label cannot trip it. Its core rules can express most bans | #1549 |
@@ -1485,6 +1489,7 @@ The icons are drawn for this project.
 | 2026-12-25 | Two links of a group with one address are one item | A looping slider copies its slides | Every link is an item | Followed, #1572 |
 | 2026-12-25 | Unit tests run in Vitest with jsdom, bans in ESLint, browser tests in Playwright, random input with `fast-check` | See [Tools](#tools) | The plugin's own test and lint set-up, which would tie the package to the repository | Followed, #1546, #1549, #1550, #1596 |
 | 2026-12-25 | No CommonJS build | See [Build outputs](#build-outputs) | Both formats | Followed, #1546 |
+| 2026-12-25 | TypeScript stays on 6.0 (`~6.0.3`) | The TypeScript parser that the lint of #1549 needs supports versions below 6.1, and the README test of #1608 needs the compiler interface that version 7 no longer has under the same import | Version 7, once the parser supports it | Followed, #1546 |
 | 2026-12-25 | Touch zoom takes route A or route B | Only a run on real phones can tell | Version 1 without touch zoom | Open, #1551 |
 | 2026-12-25 | `--zenlightbox-font-size` is `0.875rem` | It follows the size the visitor chose. A theme that makes the root size smaller makes this text smaller too, so #1560 measures it | `0.875em` | Open, #1560 |
 | 2026-12-25 | The focus outline stays white and is drawn against the dark face of the button | A white outline outside the button is lost over a white image | A second outline colour, which adds a custom property | Open, #1592 |
