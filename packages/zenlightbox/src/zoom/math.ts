@@ -1,3 +1,5 @@
+import type { Point, ZoomState } from '../engines/engine.js';
+
 /** The highest limit the option `zoomMax` can set. */
 const MAX_RATIO = 8;
 
@@ -9,18 +11,6 @@ const MAX_PIXEL_RATIO = 2;
 
 /** An image this close to its edge, in CSS pixels, is at it. */
 const EDGE_TOLERANCE = 0.5;
-
-/** CSS pixels, to the right and down. Here always from the stage centre. */
-export interface Point {
-	readonly x: number;
-	readonly y: number;
-}
-
-/** `x` and `y` are the way from the stage centre to the image centre. */
-export interface ZoomState extends Point {
-	/** 1 is the fitted image. */
-	readonly ratio: number;
-}
 
 export interface Size {
 	readonly width: number;
@@ -37,7 +27,7 @@ export interface ZoomBox {
 export type Direction = 'left' | 'right' | 'up' | 'down';
 
 /** The fitted image in the centre. */
-const FITTED: ZoomState = Object.freeze( { ratio: 1, x: 0, y: 0 } );
+export const FITTED: ZoomState = Object.freeze( { ratio: 1, x: 0, y: 0 } );
 
 /** A size or a ratio that can be worked with. */
 const isPositive = ( ...values: number[] ) =>

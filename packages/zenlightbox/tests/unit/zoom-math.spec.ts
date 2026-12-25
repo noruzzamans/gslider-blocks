@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { safeSrcset } from '../../src/core/url.js';
+import type { Point, ZoomState } from '../../src/engines/engine.js';
 import {
 	atEdge,
 	clampOffset,
@@ -9,8 +10,6 @@ import {
 	toggleRatio,
 	zoomAround,
 	type Direction,
-	type Point,
-	type ZoomState,
 } from '../../src/zoom/math.js';
 
 /** A wide image that leaves 100 pixels free above and below it. */
