@@ -46,6 +46,8 @@ export const DEFAULT_LABELS: Readonly<
 	slideshowPaused: 'Slideshow paused',
 	showThumbnails: 'Show thumbnails',
 	hideThumbnails: 'Hide thumbnails',
+	enterFullscreen: 'Enter fullscreen',
+	exitFullscreen: 'Exit fullscreen',
 };
 
 /** A character that can be seen or spoken. A zero-width space is none. */

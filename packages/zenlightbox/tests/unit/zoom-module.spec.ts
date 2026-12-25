@@ -14,11 +14,13 @@ const later = () => new Promise( ( done ) => setTimeout( done, 5 ) );
 /** An image is 800 x 600 in a slide of 1000 x 800, unless a test says so. */
 const size = { stage: 1000, file: 2400 };
 let observers: { targets: Set< Element >; tell: () => void }[] = [];
+let observed: Element[] = [];
 let leaks: ReturnType< typeof watchLeaks >;
 
 beforeEach( () => {
 	Object.assign( size, { stage: 1000, file: 2400 } );
 	observers = [];
+	observed = [];
 	vi.stubGlobal(
 		'ResizeObserver',
 		class {
@@ -26,7 +28,10 @@ beforeEach( () => {
 			constructor( readonly tell: () => void ) {
 				observers.push( this );
 			}
-			observe = ( target: Element ) => void this.targets.add( target );
+			observe = ( target: Element ) => {
+				observed.push( target );
+				this.targets.add( target );
+			};
 			unobserve = ( target: Element ) =>
 				void this.targets.delete( target );
 			disconnect = () => this.targets.clear();
@@ -269,6 +274,9 @@ it( 'resets on a resize and works out the limit again', async () => {
 	expect( zooms.at( -1 ) ).toEqual( [ 0, 2, 1 ] );
 	lightbox.zoomTo( 9 );
 	expect( zooms.at( -1 ) ).toEqual( [ 0, 1, 1.5 ] );
+	// Watched anew inside its own call, the browser reports an error.
+	expect( new Set( observed ).size ).toBe( observed.length );
+	expect( observed ).not.toEqual( [] );
 } );
 
 it( 'takes the limit of another file that the browser chose', async () => {
