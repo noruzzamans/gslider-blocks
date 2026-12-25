@@ -455,7 +455,7 @@ A listener receives one event object. Two events can be cancelled with `preventD
 - `index` changes, and `change` is emitted, when the engine reports the change, not when it is asked for.
 - A cause outside `ChangeCause` counts as `api`. Escape and the back gesture of Android, where the browser sends it, close with the cause `escape`.
 - The browser may close the dialog by itself, for example after a second Escape. That close cannot be cancelled and ends with `close` like any other.
-- Each `open` is followed by exactly one `close`. When a script of the page closes the dialog itself, there is no `beforeclose`. When it takes the dialog out of the document, the browser tells nobody: `isOpen` is false at once, and `close` comes with the next call of `open()`, `close()` or `destroy()`.
+- Each `open` is followed by exactly one `close`. When a script of the page closes the dialog itself, there is no `beforeclose`. When it takes the dialog out of the document or moves it, the browser tells nobody and the dialog is modal no more: `isOpen` is false at once, and `close` comes with the next call of `open()`, `close()` or `destroy()`.
 - A method may be called from any listener:
 
   | Called from | `open()` | `close()` | `destroy()` |
@@ -1548,6 +1548,7 @@ The icons are drawn for this project.
 | 2026-12-25 | A label function is wrapped when the labels are read | It cannot throw where a text is shown, and the wrapper knows the English default, so no caller of `formatLabel` has to pass one | A fourth argument with the default | Followed, #1556 |
 | 2026-12-25 | An empty `lang` on the page ends the search | HTML gives it the meaning "not known" | Go on to the next ancestor | Followed, #1556 |
 | 2026-12-25 | `isOpen` stays true during the closing fade | The dialog is on the screen and the page behind is inert until it is gone | False from `close()` on | Followed, #1557 |
+| 2026-12-25 | Every selector of the stylesheet has two parts, such as `.zenlightbox .zenlightbox-close`, and the dialog sets each property that could hide or move it | Rules of themes such as `dialog[open] { display: flex }` or `div { z-index: 1 }` left a modal dialog that nobody could see or close. `button:hover` gave the controls the colours of the theme | One class for each selector | Followed, #1557 |
 | 2026-12-25 | A page that hides every dialog gets no lightbox | A modal dialog that nobody sees would block the page. `open()` returns false, so a link opens its file | Open all the same | Followed, #1557 |
 | 2026-12-25 | Both fades are one transition of the wrapper | A close amid the fade in goes on from what is on the screen. With keyframes for the fade in, Chrome and Firefox removed the dialog without a fade | Keyframes | Followed, #1557 |
 | 2026-12-25 | Touch zoom takes route A or route B | Only a run on real phones can tell | Version 1 without touch zoom | Open, #1551 |

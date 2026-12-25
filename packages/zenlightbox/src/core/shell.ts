@@ -14,7 +14,8 @@ export interface ShellOptions {
 export function buildShell( { labels, lang, dir }: ShellOptions ) {
 	const dialog = createElement( 'dialog', 'zenlightbox' );
 	setAttr( dialog, 'aria-label', formatLabel( labels.dialog, {}, lang ) );
-	// Focus starts on the dialog and not on its first button.
+	// Firefox and Safari start on the dialog, Chrome on its first button. #1558
+	// moves the focus.
 	setAttr( dialog, 'autofocus', true );
 	setAttr( dialog, 'lang', lang || false );
 	setAttr( dialog, 'dir', dir );

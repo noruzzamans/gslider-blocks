@@ -130,6 +130,85 @@ test( 'a click on the background can be left out', async ( { page } ) => {
 	await expect( page.locator( 'dialog' ) ).toHaveCount( 0 );
 } );
 
+/** Rules that themes have for their own dialogs, layers and buttons. */
+const THEMES = {
+	'a flexible dialog':
+		'dialog[open] { display: flex; align-items: center; justify-content: center }',
+	'a grid': 'dialog { display: grid; place-items: center }',
+	'a hidden dialog':
+		'dialog { opacity: 0; visibility: hidden; pointer-events: none }',
+	'a dialog in the middle':
+		'dialog[open] { inset: 50% auto auto 50%; transform: translate(-50%, -50%); width: 500px; min-width: 2000px }',
+	'layers above all': 'div { position: relative; z-index: 99999 }',
+	'no empty elements': 'div:empty { display: none }',
+	'a page without a pointer': 'body { pointer-events: none }',
+	'buttons of the theme':
+		'button:hover, button:focus, [type=button] { position: relative; background: #f0f; color: #000; border-radius: 0; transform: scale(3) } svg path { fill: #000 }',
+};
+for ( const [ name, content ] of Object.entries( THEMES ) ) {
+	test( `a theme with ${ name } does not hide or move it`, async ( {
+		page,
+	} ) => {
+		await page.addStyleTag( { content } );
+		await open( page );
+		const box = ( selector: string ) =>
+			page.locator( `.zenlightbox${ selector }` ).boundingBox();
+		const full = { x: 0, y: 0, width: 1280, height: 900 };
+		await expect( page.locator( '.zenlightbox' ) ).toHaveClass(
+			/is-open$/
+		);
+		expect( await box( '' ) ).toEqual( full );
+		expect( await box( '-backdrop' ) ).toEqual( full );
+		const button = page.locator( '.zenlightbox-close' );
+		await button.hover();
+		expect( await box( '-close' ) ).toEqual( {
+			x: 1220,
+			y: 16,
+			width: 44,
+			height: 44,
+		} );
+		expect(
+			await button.evaluate( ( node ) => {
+				const { color, backgroundColor } = getComputedStyle( node );
+				const { fill } = getComputedStyle(
+					node.querySelector( 'path' )!
+				);
+				return [ color, backgroundColor, fill ];
+			} )
+		).toEqual( [
+			'rgb(255, 255, 255)',
+			'rgba(0, 0, 0, 0.5)',
+			'rgb(255, 255, 255)',
+		] );
+		await button.click();
+		await expect( page.locator( 'dialog' ) ).toHaveCount( 0 );
+		expect( await events( page ) ).toEqual( [ 'open', 'button', 'close' ] );
+	} );
+}
+
+test( 'a dialog that the page moves counts as closed', async ( { page } ) => {
+	await open( page );
+	const isOpen = await page.evaluate( () => {
+		const { lightbox } = window as unknown as {
+			lightbox: { isOpen: boolean; open: () => boolean };
+		};
+		const wrapper = document.createElement( 'div' );
+		wrapper.append( ...document.body.childNodes );
+		document.body.append( wrapper );
+		return [ lightbox.isOpen, lightbox.open(), lightbox.isOpen ];
+	} );
+	expect( isOpen ).toEqual( [ false, true, true ] );
+	await page.keyboard.press( 'Escape' );
+	await expect( page.locator( 'dialog' ) ).toHaveCount( 0 );
+	expect( await events( page ) ).toEqual( [
+		'open',
+		'close',
+		'open',
+		'escape',
+		'close',
+	] );
+} );
+
 test.describe( 'the fade', () => {
 	test( 'ends before the dialog goes', async ( { page } ) => {
 		await open( page );

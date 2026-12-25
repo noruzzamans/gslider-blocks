@@ -10,6 +10,7 @@ import type {
 import {
 	dialogs,
 	fakeAnimation,
+	modal,
 	pressEscape,
 	runAnimations,
 	stopAnimations,
@@ -269,6 +270,9 @@ describe( 'open', () => {
 				proto.showModal = showModal;
 				style.textContent = 'dialog { display: none !important }';
 			},
+			() => {
+				style.textContent = 'dialog { visibility: hidden !important }';
+			},
 		] ) {
 			prepare();
 			expect( lightbox.open() ).toBe( false );
@@ -277,9 +281,9 @@ describe( 'open', () => {
 		}
 		style.remove();
 		// It ends the listeners of the open that failed.
-		expect( abort ).toHaveBeenCalledTimes( 3 );
+		expect( abort ).toHaveBeenCalledTimes( 4 );
 		abort.mockRestore();
-		expect( log ).toEqual( Array( 3 ).fill( 'beforeopen' ) );
+		expect( log ).toEqual( Array( 4 ).fill( 'beforeopen' ) );
 		expect( lightbox.open() ).toBe( true );
 		lightbox.destroy();
 	} );
@@ -465,6 +469,24 @@ describe( 'close', () => {
 		await later();
 		expect( log ).toEqual( [ 'beforeopen', 'open', 'close' ] );
 		expect( dialogs() ).toEqual( [] );
+	} );
+
+	it( 'counts a dialog that was moved in the page as closed', () => {
+		const { lightbox, log } = create();
+		lightbox.open();
+		modal.delete( dialogs()[ 0 ]! );
+		expect( lightbox.isOpen ).toBe( false );
+		expect( lightbox.open( 1 ) ).toBe( true );
+		expect( lightbox.isOpen ).toBe( true );
+		expect( dialogs() ).toHaveLength( 1 );
+		expect( log ).toEqual( [
+			'beforeopen',
+			'open',
+			'close',
+			'beforeopen',
+			'open',
+		] );
+		lightbox.destroy();
 	} );
 
 	it( 'catches up when a script of the page took the dialog away', () => {

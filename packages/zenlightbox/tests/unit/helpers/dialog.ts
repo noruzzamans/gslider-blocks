@@ -6,7 +6,10 @@
 import { afterEach, beforeEach, vi } from 'vitest';
 
 const proto = HTMLDialogElement.prototype;
-const names = [ 'open', 'showModal', 'close' ] as const;
+const names = [ 'open', 'showModal', 'close', 'matches' ] as const;
+
+/** The dialogs of the top layer. A test takes one out as a move in the page does. */
+export const modal = new WeakSet< Element >();
 
 /** Puts the stand-in in place for each test of the file. */
 export function useDialog() {
@@ -30,6 +33,7 @@ export function useDialog() {
 						throw new DOMException( 'No', 'InvalidStateError' );
 					}
 					this.setAttribute( 'open', '' );
+					modal.add( this );
 				},
 			},
 			close: {
@@ -38,11 +42,21 @@ export function useDialog() {
 				value( this: HTMLDialogElement ) {
 					if ( this.open ) {
 						this.removeAttribute( 'open' );
+						modal.delete( this );
 						// The browser sends it in a later task.
 						setTimeout( () =>
 							this.dispatchEvent( new Event( 'close' ) )
 						);
 					}
+				},
+			},
+			matches: {
+				configurable: true,
+				writable: true,
+				value( this: HTMLDialogElement, selector: string ) {
+					return selector === ':modal'
+						? modal.has( this )
+						: Element.prototype.matches.call( this, selector );
 				},
 			},
 		} );

@@ -33,8 +33,12 @@ function canShowModal() {
 	);
 }
 
-/** False when a script of the page closed the dialog or took it away. */
-const isShown = ( { dialog }: Session ) => dialog.isConnected && dialog.open;
+/**
+ * False when a script of the page closed the dialog, took it away or moved it. A
+ * dialog that was moved is still there, but the page behind it is free again.
+ */
+const isShown = ( { dialog }: Session ) =>
+	dialog.isConnected && dialog.open && dialog.matches( ':modal' );
 
 /** Moves a number into the list. A fraction and any other value count as 0. */
 const clampIndex = ( value: unknown, length: number ) =>
@@ -172,10 +176,12 @@ export function createLightbox(
 			// The page may stop it, hide every dialog or call destroy() while
 			// focus moves. A modal dialog nobody sees would block the page. The
 			// question also makes the browser work out where the fade starts.
+			const { display, visibility } = getComputedStyle( dialog );
 			if (
 				dialog.open &&
 				! isDestroyed &&
-				getComputedStyle( dialog ).display !== 'none'
+				display !== 'none' &&
+				visibility !== 'hidden'
 			) {
 				return {
 					dialog,

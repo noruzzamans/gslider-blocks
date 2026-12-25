@@ -1,18 +1,36 @@
-/* The dialog and its frame. */
-.zenlightbox {
+/*
+ * The dialog and its frame. Every selector has two parts, so that a rule of the
+ * page such as `dialog[open]`, `button:hover` or `div:empty` does not win. What
+ * could hide the dialog or move it is set here: it blocks the page behind it.
+ */
+.zenlightbox[open] {
 	position: fixed;
 	inset: 0;
+	display: block;
 	box-sizing: border-box;
 	inline-size: 100%;
+	min-inline-size: 0;
 	max-inline-size: none;
 	block-size: 100%;
+	min-block-size: 0;
 	max-block-size: none;
 	margin: 0;
 	padding: 0;
 	overflow: hidden;
+	visibility: visible;
 	border: 0;
+	border-radius: 0;
 	background: transparent;
+	box-shadow: none;
 	color: #fff;
+	opacity: 1;
+	pointer-events: auto;
+	transform: none;
+	translate: none;
+	scale: none;
+	rotate: none;
+	filter: none;
+	clip-path: none;
 }
 
 /* It cannot fade with the wrapper, so the library brings its own. */
@@ -20,21 +38,33 @@
 	background: transparent;
 }
 
-.zenlightbox-wrapper {
+.zenlightbox .zenlightbox-wrapper {
 	position: relative;
+	z-index: auto;
+	display: block;
+	box-sizing: border-box;
+	inline-size: 100%;
+	max-inline-size: none;
 	block-size: 100%;
+	max-block-size: none;
+	margin: 0;
+	padding: 0;
+	transform: none;
 }
 
-.zenlightbox-backdrop {
+.zenlightbox .zenlightbox-backdrop {
 	position: absolute;
 	inset: 0;
+	z-index: 0;
+	display: block;
 	background: rgb(0 0 0 / 0.9);
 }
 
-.zenlightbox-close {
+.zenlightbox .zenlightbox-close {
 	position: absolute;
-	inset-block-start: 16px;
-	inset-inline-end: 16px;
+	inset-block: 16px auto;
+	inset-inline: auto 16px;
+	z-index: 1;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -47,19 +77,27 @@
 	border: 1px solid transparent;
 	border-radius: 50%;
 	background: rgb(0 0 0 / 0.5);
+	box-shadow: none;
 	color: inherit;
+	transform: none;
 	cursor: pointer;
 }
 
-.zenlightbox-icon {
+.zenlightbox .zenlightbox-icon {
+	display: block;
+	flex: none;
 	inline-size: 24px;
 	block-size: 24px;
 	fill: currentcolor;
 }
 
+.zenlightbox .zenlightbox-icon path {
+	fill: inherit;
+}
+
 /* A transition can turn round when the lightbox closes amid the fade in. */
 @media (prefers-reduced-motion: no-preference) {
-	.zenlightbox-wrapper {
+	.zenlightbox .zenlightbox-wrapper {
 		opacity: 0;
 		transition: opacity 250ms ease;
 	}
