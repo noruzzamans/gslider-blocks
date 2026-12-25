@@ -9,18 +9,24 @@ import {
 	returnFocus,
 } from './focus.js';
 import { normalizeItems } from './items.js';
+import { createKeyboard, createMoveHandler } from './keyboard.js';
 import { formatLabel, readDirection, readLanguage } from './labels.js';
 import { createMedia, renderImage } from './media.js';
 import { readKeys, readOptions } from './options.js';
 import {
-	guardKeys,
 	guardLostKeys,
 	guardMiddleButton,
 	guardWheel,
 	lockRoot,
 } from './scroll.js';
-import { afterAnimations, buildShell } from './shell.js';
-import { createStage, isIndex, moveDuration, type Stage } from './stage.js';
+import { afterAnimations, buildShell, fitArrows, type Shell } from './shell.js';
+import {
+	createStage,
+	isIndex,
+	moveDuration,
+	type MoveTarget,
+	type Stage,
+} from './stage.js';
 import type {
 	ChangeCause,
 	CloseCause,
@@ -34,6 +40,7 @@ interface Session {
 	readonly dialog: HTMLDialogElement;
 	readonly stage: Stage;
 	readonly media: ReturnType< typeof createMedia >;
+	readonly shell: Shell;
 	/** The element given to open(). */
 	readonly opener: HTMLElement | null;
 	/** What had focus before. */
@@ -169,19 +176,27 @@ export function createLightbox(
 		return true;
 	}
 
-	function goTo( at: unknown, options?: unknown ) {
+	/** The one way to another item: for the methods, the arrows and the keys. */
+	function moveTo(
+		target: MoveTarget,
+		cause: ChangeCause,
+		options?: unknown
+	) {
 		// First: a getter of the page may close the lightbox.
 		const how = readKeys( options, MOVE_OPTIONS );
 		catchUp();
 		if (
 			session?.state !== 'open' ||
-			! isIndex( at, items.length ) ||
-			at === index
+			( typeof target === 'number' &&
+				( ! isIndex( target, items.length ) || target === index ) )
 		) {
 			return false;
 		}
-		return session.stage.moveTo( at, 'api', how );
+		return session.stage.moveTo( target, cause, how );
 	}
+
+	const goTo = ( at: unknown, options?: unknown ) =>
+		typeof at === 'number' && moveTo( at, 'api', options );
 
 	/**
 	 * Takes focus out of a slide that goes away or becomes inert. Otherwise it
@@ -234,6 +249,7 @@ export function createLightbox(
 		const current = session;
 		current.stage.replace( list.length, next );
 		current.media.replace( list, next );
+		fitArrows( current.shell, current.stage, settings.loop );
 		const isChanged = next !== previousIndex;
 		if ( isChanged ) {
 			tellChange( previousIndex, 'api' );
@@ -256,21 +272,23 @@ export function createLightbox(
 		const { signal } = controller;
 		const previous = focusedElement();
 		const hasRing = hasFocusRing( opener );
-		let shell: ReturnType< typeof buildShell > | undefined;
+		let shell: Shell | undefined;
 		try {
 			const dir = readDirection( settings.dir, opener );
 			const lang = readLanguage( settings.lang, opener );
-			shell = buildShell( {
+			const built = buildShell( {
 				labels: settings.labels,
 				lang,
 				dir,
 				className: settings.className,
 			} );
-			const { dialog, backdrop, close } = shell;
+			shell = built;
+			const { dialog, backdrop, close } = built;
 			const stage = createStage( {
 				engine: settings.engine!,
 				count: items.length,
 				index: at,
+				loop: settings.loop,
 				rtl: dir === 'rtl',
 				duration: moveDuration( settings.slideDuration ),
 				signal,
@@ -278,6 +296,7 @@ export function createLightbox(
 					index = stage.index;
 					media.show( index );
 					leaveStage();
+					fitArrows( built, stage, settings.loop );
 					tellChange( previousIndex, cause );
 				},
 				onSettle() {
@@ -293,7 +312,7 @@ export function createLightbox(
 			} );
 			const media = createMedia( {
 				preload: settings.preload,
-				loop: false,
+				loop: settings.loop,
 				timeout: settings.loadTimeout,
 				texts: {
 					loading: formatLabel( settings.labels.loading, {}, lang ),
@@ -323,6 +342,7 @@ export function createLightbox(
 			} );
 			signal.addEventListener( 'abort', media.clear );
 			backdrop.after( stage.element );
+			fitArrows( built, stage, settings.loop );
 			const listen = (
 				target: HTMLElement,
 				type: string,
@@ -332,7 +352,10 @@ export function createLightbox(
 					type,
 					( event ) => {
 						// An element inside may send an event of the same name.
-						if ( event.target === target || target === close ) {
+						if (
+							event.target === target ||
+							target instanceof HTMLButtonElement
+						) {
 							handler( event );
 						}
 					},
@@ -352,6 +375,21 @@ export function createLightbox(
 			} );
 			listen( dialog, 'close', finish );
 			listen( close, 'click', closeOnClick( 'button' ) );
+			// The second half of a double click on the opener may land here, while
+			// quick presses on an arrow all count.
+			let isPressed = false;
+			for ( const [ arrow, target ] of [
+				[ built.previous, 'prev' ],
+				[ built.next, 'next' ],
+			] as const ) {
+				listen( arrow, 'click', ( event ) => {
+					const { detail, ctrlKey } = event as MouseEvent;
+					isPressed ||= detail < 2;
+					if ( isPressed && ! ctrlKey ) {
+						moveTo( target, 'button' );
+					}
+				} );
+			}
 			if ( settings.closeOnBackdrop ) {
 				listen( backdrop, 'click', closeOnClick( 'backdrop' ) );
 			}
@@ -363,7 +401,18 @@ export function createLightbox(
 				passive: false,
 				signal,
 			} );
-			dialog.addEventListener( 'keydown', guardKeys, { signal } );
+			createKeyboard( dialog, signal ).add(
+				createMoveHandler( ( action ) => {
+					const { count } = stage;
+					const edges = { first: 0, last: count - 1 };
+					return moveTo(
+						action === 'first' || action === 'last'
+							? edges[ action ]
+							: action,
+						'key'
+					);
+				} )
+			);
 			dialog.addEventListener( 'mousedown', guardMiddleButton, {
 				signal,
 			} );
@@ -404,6 +453,7 @@ export function createLightbox(
 						dialog,
 						stage,
 						media,
+						shell: built,
 						opener,
 						previous,
 						controller,
@@ -501,6 +551,8 @@ export function createLightbox(
 		},
 
 		goTo,
+		next: () => moveTo( 'next', 'api' ),
+		prev: () => moveTo( 'prev', 'api' ),
 
 		setItems( given ) {
 			if ( ! isDestroyed ) {

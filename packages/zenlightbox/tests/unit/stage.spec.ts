@@ -135,7 +135,7 @@ describe( 'the tree', () => {
 					track: find( '.zenlightbox-track' ),
 					slides: slides(),
 					index: 2,
-					loop: false,
+					loop: true,
 					rtl: false,
 					duration: 300,
 				},

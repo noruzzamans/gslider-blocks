@@ -33,6 +33,7 @@ test.describe( 'with the lightbox', () => {
 				expect( [
 					'zenlightbox',
 					'zenlightbox-close',
+					'zenlightbox-arrow',
 					'body',
 				] ).toContain( await focused( page ) );
 			}

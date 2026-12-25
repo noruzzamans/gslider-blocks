@@ -1,11 +1,14 @@
 import { CLOSE_TIMEOUT } from './constants.js';
 import { createElement, setAttr } from './dom.js';
-import { closeIcon } from './icons.js';
+import { focusedElement, moveFocus } from './focus.js';
+import { arrowIcon, closeIcon } from './icons.js';
 import { formatLabel } from './labels.js';
 import type { Label } from './types.js';
 
 export interface ShellOptions {
-	readonly labels: Readonly< Record< 'dialog' | 'close', Label > >;
+	readonly labels: Readonly<
+		Record< 'dialog' | 'close' | 'previous' | 'next', Label >
+	>;
 	readonly lang: string;
 	readonly dir: 'ltr' | 'rtl';
 	readonly className: string;
@@ -33,16 +36,78 @@ export function buildShell( { labels, lang, dir, className }: ShellOptions ) {
 	setAttr( dialog, 'lang', lang || false );
 	setAttr( dialog, 'dir', dir );
 
-	const close = createElement( 'button', 'zenlightbox-close' );
-	setAttr( close, 'type', 'button' );
-	setAttr( close, 'aria-label', formatLabel( labels.close, {}, lang ) );
-	close.append( closeIcon() );
+	const createButton = (
+		name: Exclude< keyof typeof labels, 'dialog' >,
+		className: string,
+		icon: SVGElement
+	) => {
+		const button = createElement( 'button', className );
+		setAttr( button, 'type', 'button' );
+		setAttr(
+			button,
+			'aria-label',
+			formatLabel( labels[ name ], {}, lang )
+		);
+		button.append( icon );
+		return button;
+	};
+	const close = createButton( 'close', 'zenlightbox-close', closeIcon() );
+	const [ previous, next ] = ( [ 'previous', 'next' ] as const ).map(
+		( name ) =>
+			createButton(
+				name,
+				`zenlightbox-arrow zenlightbox-arrow--${ name }`,
+				arrowIcon()
+			)
+	) as [ HTMLButtonElement, HTMLButtonElement ];
 
 	const backdrop = createElement( 'div', 'zenlightbox-backdrop' );
 	const wrapper = createElement( 'div', 'zenlightbox-wrapper' );
 	wrapper.append( backdrop, close );
 	dialog.append( wrapper );
-	return { dialog, backdrop, close };
+	return { dialog, backdrop, close, previous, next };
+}
+
+export type Shell = ReturnType< typeof buildShell >;
+
+/**
+ * Fits the arrows to the list: none for one item, and without `loop` a disabled
+ * one at each end. Focus moves first, or it would be lost with its arrow.
+ */
+export function fitArrows(
+	{ dialog, close, previous, next }: Shell,
+	{ index, count }: { readonly index: number; readonly count: number },
+	loop: boolean
+) {
+	const isSingle = count < 2;
+	dialog.classList.toggle( 'is-single', isSingle );
+	if ( isSingle ) {
+		const focused = focusedElement();
+		if ( focused === previous || focused === next ) {
+			moveFocus( dialog );
+		}
+		previous.remove();
+		next.remove();
+		return;
+	}
+	if ( ! previous.parentNode ) {
+		close.after( previous, next );
+	}
+	const isEnd = ( at: number ) => ! loop && index === at;
+	// First: the other arrow has to take focus.
+	previous.disabled &&= isEnd( 0 );
+	next.disabled &&= isEnd( count - 1 );
+	for ( const [ arrow, other, at ] of [
+		[ previous, next, 0 ],
+		[ next, previous, count - 1 ],
+	] as const ) {
+		if ( isEnd( at ) && ! arrow.disabled ) {
+			if ( focusedElement() === arrow && ! moveFocus( other ) ) {
+				moveFocus( dialog );
+			}
+			arrow.disabled = true;
+		}
+	}
 }
 
 /** The animations inside an element that will end without help. */

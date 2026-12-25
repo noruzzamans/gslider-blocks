@@ -38,6 +38,17 @@ link.addEventListener( 'click', ( event ) => {
 	}
 } );
 
+const slider = document.getElementById( 'slider' );
+new window.Swiper( slider, { keyboard: { enabled: true } } );
+const fromSlider = createLightbox( { items } );
+slider.querySelectorAll( 'a' ).forEach( ( opener, index ) =>
+	opener.addEventListener( 'click', ( event ) => {
+		if ( fromSlider.open( index, { opener } ) ) {
+			event.preventDefault();
+		}
+	} )
+);
+
 const count = document.getElementById( 'count' );
 let clicks = 0;
 count.addEventListener( 'click', () => {

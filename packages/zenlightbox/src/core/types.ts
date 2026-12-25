@@ -96,6 +96,14 @@ export interface ZenLightboxInstance {
 	 */
 	goTo( index: number, options?: { animate?: boolean } ): boolean;
 	/**
+	 * One item forward. With `loop` the first one follows the last. Returns
+	 * false when it is not open, with one item, and at the end without `loop`.
+	 * An engine may drop the move while another one runs.
+	 */
+	next(): boolean;
+	/** One item back, by the same rules. */
+	prev(): boolean;
+	/**
 	 * Replaces the list. While open the index stays, or moves to the last item
 	 * of a shorter list. An empty list closes.
 	 */
@@ -122,6 +130,8 @@ export interface ZenLightboxOptions {
 	items?: readonly ZenLightboxItem[];
 	/** What moves the items. Nothing opens without one. */
 	engine?: EngineFactory;
+	/** Goes on with the first item after the last. True by default. */
+	loop?: boolean;
 	/** Length of a move in ms, 0 to 2000. 300 by default. */
 	slideDuration?: number;
 	/**
@@ -191,6 +201,9 @@ export interface ZenLightboxLabels {
 	/** Name of the dialog. */
 	dialog: Label;
 	close: Label;
+	/** Names of the arrows. */
+	previous: Label;
+	next: Label;
 	/** Name of the loading indicator. */
 	loading: Label;
 	/** Message in place of an item that cannot be shown. */

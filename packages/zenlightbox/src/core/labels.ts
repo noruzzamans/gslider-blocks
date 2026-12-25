@@ -14,6 +14,8 @@ export const DEFAULT_LABELS: Readonly<
 > = {
 	dialog: 'Media viewer',
 	close: 'Close',
+	previous: 'Previous',
+	next: 'Next',
 	loading: 'Loading',
 	error: 'This item could not be loaded.',
 	retry: 'Try again',

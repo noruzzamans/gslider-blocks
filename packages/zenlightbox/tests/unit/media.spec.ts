@@ -276,6 +276,7 @@ describe( 'the items of a lightbox', () => {
 	function create( options: ZenLightboxOptions = {}, async = false ) {
 		const engine = createFakeEngine( { async } );
 		const lightbox = createLightbox( {
+			loop: false,
 			items: list( 'abcdefg' ),
 			engine: engine.factory,
 			...options,
@@ -315,6 +316,13 @@ describe( 'the items of a lightbox', () => {
 		warned.mockRestore();
 		lightbox.open( 3 );
 		expect( await send( 3 ) ).toBe( expected );
+		lightbox.destroy();
+	} );
+
+	it( 'goes round the ends of a looping list', async () => {
+		const { lightbox } = create( { loop: true } );
+		lightbox.open();
+		expect( await send( 0 ) ).toBe( 'a+ b? - - - - g?' );
 		lightbox.destroy();
 	} );
 

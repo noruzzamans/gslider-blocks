@@ -94,6 +94,7 @@ export const CORE_OPTIONS = {
 		read: ( value ) => ( value ?? [] ) as readonly unknown[],
 	},
 	engine: { type: 'function' } as FunctionSpec< EngineFactory >,
+	loop: { type: 'boolean', default: true },
 	slideDuration: { type: 'number', min: 0, max: 2000, default: 300 },
 	preload: { type: 'number', min: 0, max: 2, whole: true, default: 1 },
 	loadTimeout: { type: 'number', min: 1000, max: 120000, default: 20000 },

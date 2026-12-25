@@ -8,6 +8,8 @@ export interface StageOptions {
 	/** Number of items, at least 1. */
 	readonly count: number;
 	readonly index: number;
+	/** Whether the first item follows the last. */
+	readonly loop: boolean;
 	readonly rtl: boolean;
 	/** Length of a move in ms. */
 	readonly duration: number;
@@ -20,6 +22,9 @@ export interface StageOptions {
 	readonly onEmptyTap: () => void;
 	readonly onDrag: ( isDragging: boolean ) => void;
 }
+
+/** An index, or the item beside the current one. */
+export type MoveTarget = number | 'next' | 'prev';
 
 export type Stage = ReturnType< typeof createStage >;
 
@@ -53,6 +58,8 @@ export function createStage( options: StageOptions ) {
 	let cause: ChangeCause | null = null;
 	/** Whether a `change` waits for its `settle`. */
 	let isMoving = false;
+	/** What the engine was told about the pointer. It starts with true. */
+	let canDrag = true;
 
 	function mark( slide: HTMLElement, isCurrent: boolean ) {
 		slide.classList.toggle( 'is-current', isCurrent );
@@ -145,6 +152,14 @@ export function createStage( options: StageOptions ) {
 		}
 	}
 
+	/** One item stays where it is. */
+	function fitDrag() {
+		if ( canDrag !== slides.length > 1 ) {
+			canDrag = ! canDrag;
+			attempt( () => engine?.setDragEnabled( canDrag ) );
+		}
+	}
+
 	build( options.count );
 	const { signal } = options;
 	// Safari scrolls the page when a drag from here passes the edge.
@@ -178,6 +193,10 @@ export function createStage( options: StageOptions ) {
 			return index;
 		},
 
+		get count() {
+			return slides.length;
+		},
+
 		/**
 		 * Starts the engine. The dialog has to be open: before that the stage
 		 * has no size. Returns false when the engine cannot start.
@@ -190,13 +209,16 @@ export function createStage( options: StageOptions ) {
 					track,
 					slides,
 					index,
-					loop: false,
+					loop: options.loop,
 					rtl: options.rtl,
 					duration: options.duration,
 				} );
 				listen( created );
 			} );
 			isListening = isMounted;
+			if ( isMounted ) {
+				fitDrag();
+			}
 			if ( isMounted && ! signal.aborted ) {
 				watchSize();
 			}
@@ -217,15 +239,36 @@ export function createStage( options: StageOptions ) {
 
 		/**
 		 * Asks the engine for an item, and keeps the cause until it answers. It
-		 * may do so later: `index` moves then. Returns whether it took the call.
+		 * may do so later: `index` moves then. Returns whether it took the call,
+		 * and false where there is no next or previous item.
 		 */
 		moveTo(
-			target: number,
+			target: MoveTarget,
 			by: ChangeCause,
 			{ animate }: { animate: boolean }
 		) {
+			const count = slides.length;
+			if ( typeof target === 'number' ) {
+				cause = by;
+				return attempt( () => engine?.goTo( target, { animate } ) );
+			}
+			const isInside = isIndex(
+				index + ( target === 'next' ? 1 : -1 ),
+				count
+			);
+			if ( count < 2 || ! ( isInside || options.loop ) ) {
+				return false;
+			}
 			cause = by;
-			return attempt( () => engine?.goTo( target, { animate } ) );
+			return attempt( () => {
+				if ( isInside || engine?.capabilities.loop ) {
+					engine?.[ target ]( { animate } );
+				} else {
+					engine?.goTo( target === 'next' ? 0 : count - 1, {
+						animate,
+					} );
+				}
+			} );
 		},
 
 		/** New slides for a new list. `index` is in it. Tells no handler. */
@@ -237,6 +280,7 @@ export function createStage( options: StageOptions ) {
 			isListening = false;
 			build( count );
 			attempt( () => engine?.update( { slides, index } ) );
+			fitDrag();
 			isListening = ! signal.aborted;
 		},
 	};

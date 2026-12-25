@@ -138,6 +138,8 @@ describe( 'open', () => {
 			backdrop,
 			wrapper.querySelector( '.zenlightbox-stage' ),
 			button,
+			wrapper.querySelector( '.zenlightbox-arrow--previous' ),
+			wrapper.querySelector( '.zenlightbox-arrow--next' ),
 		] );
 		expect( button.getAttribute( 'type' ) ).toBe( 'button' );
 		expect( button.getAttribute( 'aria-label' ) ).toBe( 'Schlie\u00dfen' );
@@ -1384,7 +1386,7 @@ it( 'ends every listener with the dialog', () => {
 	const { lightbox } = create();
 	for ( let count = 0; count < 3; count++ ) {
 		lightbox.open();
-		expect( signals ).toHaveLength( 14 * ( count + 1 ) );
+		expect( signals ).toHaveLength( 16 * ( count + 1 ) );
 		lightbox.close();
 		expect( signals.every( ( { aborted } ) => aborted ) ).toBe( true );
 	}

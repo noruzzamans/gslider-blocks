@@ -429,6 +429,24 @@ dialog.zenlightbox[open] {
 	border-radius: calc(max(24px, var(--zenlightbox-control-size)) / 2);
 }
 
+.zenlightbox .zenlightbox-arrow {
+	grid-area: stage;
+	align-self: center;
+	margin-inline: max(
+		var(--zenlightbox-edge),
+		env(safe-area-inset-left),
+		env(safe-area-inset-right)
+	);
+}
+
+.zenlightbox .zenlightbox-arrow--previous {
+	justify-self: start;
+}
+
+.zenlightbox .zenlightbox-arrow--next {
+	justify-self: end;
+}
+
 /* Themes give every icon of a button a margin, a line or a size. */
 .zenlightbox .zenlightbox-icon {
 	position: static;
@@ -457,6 +475,10 @@ dialog.zenlightbox[open] {
 	translate: none;
 	scale: none;
 	rotate: none;
+}
+
+.zenlightbox .zenlightbox-arrow--previous .zenlightbox-icon {
+	scale: -1 1;
 }
 
 /*
