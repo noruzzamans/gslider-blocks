@@ -180,6 +180,8 @@ export interface ZenLightboxOptions {
 	zoomClick?: boolean;
 	/** Items with a video file. True by default. */
 	video?: boolean;
+	/** YouTube and Vimeo items. True by default. */
+	embed?: boolean;
 	/** Length of a move in ms, 0 to 2000. 300 by default. */
 	slideDuration?: number;
 	/**
@@ -273,6 +275,14 @@ export interface ZenLightboxLabels {
 	retry: Label;
 	/** Name of the row of buttons. */
 	toolbar: Label;
+	/** Play button of a YouTube or Vimeo item without an `alt`. */
+	playVideo: Label;
+	/** The same with the `alt` of the item as `text`. */
+	playVideoNamed: Label;
+	/** Name of the player frame. `provider` is YouTube or Vimeo. */
+	embedPlayer: Label;
+	/** The line under the play button. */
+	embedNotice: Label;
 	/** The visible position. This one and the next three get `current` and `total`. */
 	counter: Label;
 	/** Name of the slide of an image, and what is said on arrival. */

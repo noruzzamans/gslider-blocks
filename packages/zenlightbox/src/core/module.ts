@@ -344,6 +344,7 @@ function startModule(
 			ready: Promise.resolve( ready ),
 			activate: () => attempt( () => item.activate?.() ),
 			deactivate: () => attempt( () => item.deactivate?.() ),
+			beforeMove: () => attempt( () => item.beforeMove?.() ),
 			destroy() {
 				if ( rendered.delete( guarded ) ) {
 					attempt( () => item.destroy() );

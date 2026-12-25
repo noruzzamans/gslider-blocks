@@ -23,6 +23,8 @@ const DRAWINGS = {
 	zoomReset: [ 'M3 5H21V19H3ZM5 7V17H19V7Z', 'M8 10H16V14H8Z' ],
 	/** Points up. The stylesheet turns it for the other three. */
 	pan: [ 'M12 4 18.7 10.7 17.3 12.1 13 7.8V20H11V7.8L6.7 12.1 5.3 10.7Z' ],
+	/** A triangle, a little to the right: there it looks centred. */
+	playVideo: [ 'M8 4.5 20 12 8 19.5Z' ],
 } as const satisfies Record< string, readonly string[] >;
 
 /** The icons of the library. A feature adds its own. */

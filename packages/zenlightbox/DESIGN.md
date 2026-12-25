@@ -689,6 +689,7 @@ interface RenderedItem {
   readonly ready: Promise<void>;
   activate?(): void;
   deactivate?(): void;
+  beforeMove?(): void;
   destroy(): void;
 }
 ```
@@ -699,7 +700,7 @@ interface RenderedItem {
 - A handler added with `onKey` returns true when it handled the key. Handlers added later run first, so a module's keys come before the keys of the core.
 - `navigate` is the one way a module changes the item with a cause of its own. It returns what `goTo()`, `next()` or `prev()` would return.
 - `provide` gives one of the seven module methods of the instance its behaviour.
-- `ready` resolves when the media can be shown and rejects with an `ErrorReason`. `activate` and `deactivate` say that the item became, or stopped being, the current one; a player stops its sound in the second.
+- `ready` resolves when the media can be shown and rejects with an `ErrorReason`. `activate` and `deactivate` say that the item became, or stopped being, the current one; a player stops its sound in the second. `beforeMove` comes before a new list replaces the slides: a frame has to go first, because it would load again there without a press.
 
 How the modules behave:
 
@@ -711,7 +712,7 @@ How the modules behave:
 - **`slideshow`** is off until the visitor presses play. It waits while the mouse is over the stage, during a drag, while an image is zoomed, while a video plays and while the tab is hidden, and goes on afterwards. Keyboard focus on a control, or the button, pauses it until the visitor presses play again. It stops at the last item when `loop` is false.
 - **`idle`** fades the toolbar, the arrows, the thumbnail row and the pan buttons, by opacity only. They keep their place in the Tab order, and a press on a faded one works. Nothing fades while keyboard focus is on a control, while the mouse is over one of the four groups, during a drag or a zoom gesture, under reduced motion or in forced colours. The close button, the caption and the content of a slide never fade.
 - **`video`** is a `<video>` with the browser's own controls. The library never calls `play()`. The video pauses on a change of item, on close and when the tab is hidden, and its file is released when the item is taken away. With a `poster` nothing of the file is asked for before the press. `ready` ends at `loadedmetadata`, or at `suspend` when the browser chose to ask for nothing yet. A file whose `type` the browser cannot play is passed over. The reason is `unsupported` when that leaves none or when the file cannot be decoded, else `network`: a missing file and an unknown format give the same code.
-- **`embed`** shows a poster, a play button and one line that says from where the video loads. The frame is created by the press and removed on a change of item or on close.
+- **`embed`** shows a poster, a play button and one line that says from where the video loads. The frame is created by the press and removed on a change of item, with a new list and on close. The address is built with the item: one that names no video has the error state and no button. `ready` does not wait for the poster, and a poster that fails leaves the dark box. Only the button of the current item answers, and neither to a click that was prevented, which is how a drag ends, nor to the second half of a double click on the opener.
 
 ### Toolbar
 
@@ -1707,7 +1708,9 @@ The icons are drawn for this project.
 | 2026-12-25 | An item that failed keeps its error state when a new list has it too | Nothing tries again by itself. An `error` listener that gives the same list would otherwise load for ever | Another try with each list | Decided, #1564 |
 | 2026-12-25 | `error` for an item that cannot be shown at all comes in a microtask | The error state is there at once, and the event follows the `open` or the `change` that led to the item | The event before `open` | Decided, #1564 |
 | 2026-12-25 | The `video` event comes in a microtask | A listener may close the lightbox while the core is in the middle of a move. At close the last one comes before `close` | At once | Decided, #1583 |
-| 2026-12-25 | A video leaves the place of the arrows free on a stage of 600 pixels or more, and has the full width below that | On a phone it would be 270 pixels wide. The arrows lie over the middle of its sides there, and the controls of the browser at the lower edge stay free | The place of the arrows free at every width, as the issue has it | Decided, #1583 |
+| 2026-12-25 | A video leaves the place of the arrows free on a stage of 600 pixels or more, and has the full width below that. A player keeps that place free at every width | On a phone it would be 270 pixels wide. The arrows lie over the middle of its sides there, and the controls of the browser at the lower edge stay free | The place of the arrows free at every width, as the issue has it | Decided, #1583 |
+| 2026-12-25 | Both providers ship without `sandbox` for now | `demo/embed-check.html` compares a frame with and without it. No browser was checked yet: Chromium, Firefox and WebKit are all open, for both providers | The tokens without a check | Open, #1588 |
+| 2026-12-25 | A new list ends a player, also when its video is in the new list | The item gets another slide, and a frame that moves in the page loads again | Keeping it, which would ask the video host again without a press | Decided, #1588 |
 
 An issue that settles an open entry adds a new line with its date and leaves the old one in place.
 
