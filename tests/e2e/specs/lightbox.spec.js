@@ -562,9 +562,19 @@ test( 'image-lightbox-video: a video is one of the items', async ( {
 	const dialog = page.locator( ZENLIGHTBOX.dialog );
 	await expect( dialog.getByText( '1 of 4' ) ).toBeVisible();
 	// The poster of the video is its thumbnail.
-	await expect(
-		dialog.locator( '.zenlightbox-thumbnail.is-video img' )
-	).toHaveAttribute( 'src', new RegExp( `${ image( 2 ) }$` ) );
+	const thumbnail = dialog.locator( '.zenlightbox-thumbnail.is-video img' );
+	await expect( thumbnail ).toBeVisible();
+	await expect( thumbnail ).toHaveAttribute(
+		'src',
+		new RegExp( `${ image( 2 ) }$` )
+	);
+	await expect
+		.poll( () =>
+			thumbnail.evaluate(
+				( { complete, naturalWidth } ) => complete && naturalWidth > 0
+			)
+		)
+		.toBe( true );
 
 	await page.keyboard.press( 'ArrowRight' );
 	await expect( dialog.getByText( '2 of 4' ) ).toBeVisible();
