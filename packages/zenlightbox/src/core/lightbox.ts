@@ -338,6 +338,7 @@ export function createLightbox(
 			const media = createMedia( {
 				preload: settings.preload,
 				loop: settings.loop,
+				signal,
 				timeout: settings.loadTimeout,
 				texts: {
 					loading: formatLabel( settings.labels.loading, {}, lang ),

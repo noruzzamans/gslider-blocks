@@ -10,6 +10,14 @@ import type {
 
 type Item = Readonly< ZenLightboxItem >;
 
+/** What `ready` may reject with. Anything else counts as `network`. */
+const REASONS: readonly unknown[] = [
+	'invalid',
+	'unsupported',
+	'network',
+	'timeout',
+] satisfies ErrorReason[];
+
 /** Shows the items of one type. */
 export interface ItemRenderer {
 	render( item: Item, holder: HTMLElement ): RenderedItem;
@@ -149,6 +157,8 @@ export function windowIndexes(
 export interface MediaOptions {
 	readonly preload: number;
 	readonly loop: boolean;
+	/** Aborts at the end of the open. */
+	readonly signal: AbortSignal;
 	/** Longest wait for an item, in ms. */
 	readonly timeout: number;
 	readonly texts: Readonly< Record< 'loading' | 'error' | 'retry', string > >;
@@ -218,6 +228,7 @@ function buildError( text: string ) {
 export function createMedia( {
 	preload,
 	loop,
+	signal,
 	timeout,
 	texts,
 	render,
@@ -271,6 +282,7 @@ export function createMedia( {
 		if ( isShown( entry ) ) {
 			remove( entry );
 			mount( entry.index );
+			activate();
 		}
 	}
 
@@ -285,7 +297,9 @@ export function createMedia( {
 			const button = createElement( 'button', 'zenlightbox-error-retry' );
 			setAttr( button, 'type', 'button' );
 			setText( button, texts.retry );
-			button.addEventListener( 'click', () => retry( entry ) );
+			button.addEventListener( 'click', () => retry( entry ), {
+				signal,
+			} );
 			block.append( button );
 		}
 		notify( entry, block );
@@ -351,7 +365,8 @@ export function createMedia( {
 		];
 		rendered.ready.then(
 			() => end( entry ),
-			( reason ) => end( entry, reason )
+			( reason ) =>
+				end( entry, REASONS.includes( reason ) ? reason : 'network' )
 		);
 	}
 
@@ -372,10 +387,13 @@ export function createMedia( {
 		if ( entry !== active ) {
 			const before = active;
 			active = entry;
-			if ( before && shown.get( before.index ) === before ) {
+			// What failed was taken away already.
+			if ( before && isShown( before ) && before.state !== 'failed' ) {
 				before.rendered?.deactivate?.();
 			}
-			entry?.rendered?.activate?.();
+			if ( entry?.state !== 'failed' ) {
+				entry?.rendered?.activate?.();
+			}
 		}
 	}
 

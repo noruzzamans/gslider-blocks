@@ -294,4 +294,48 @@ describe( 'the api', () => {
 		expect( seen.slice( 3 ) ).toEqual( [ 'gone' ] );
 		lightbox.destroy();
 	} );
+
+	it( 'tells the item of another try that it is the current one', async () => {
+		const seen: string[] = [];
+		// Neither of the first two is a reason of the library.
+		const answers = [ undefined, new Error( 'No' ), 'unsupported' ];
+		const { lightbox } = create(
+			{
+				a: {
+					setup: ( { registerType }: ModuleApi ) =>
+						registerType( 'element', {
+							render: () => ( {
+								element: document.createElement( 'video' ),
+								ready: Promise.reject( answers.shift() ),
+								activate: () => void seen.push( 'on' ),
+								deactivate: () => void seen.push( 'off' ),
+								destroy: () => void seen.push( 'gone' ),
+							} ),
+						} ),
+				},
+			},
+			{ items: [ { type: 'element' }, ...list( 'b' ) ] }
+		);
+		lightbox.on(
+			'error',
+			( { detail } ) => void seen.push( detail.reason )
+		);
+		lightbox.open();
+		for ( let press = 0; press < 2; press++ ) {
+			await later();
+			document
+				.querySelector< HTMLElement >( '.zenlightbox-error-retry' )!
+				.click();
+		}
+		await later();
+		const once = [ 'on', 'gone' ];
+		expect( seen ).toEqual( [
+			...[ ...once, 'network' ],
+			...[ ...once, 'network' ],
+			...[ ...once, 'unsupported' ],
+		] );
+		lightbox.goTo( 1 );
+		expect( seen ).toHaveLength( 9 );
+		lightbox.destroy();
+	} );
 } );
