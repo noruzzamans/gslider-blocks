@@ -499,6 +499,23 @@ for ( const [ width, height ] of VIEWPORTS ) {
 	} );
 }
 
+for ( const width of [ 1280, 390 ] ) {
+	test( `an icon larger than its button meets no other: ${ width }`, async ( {
+		page,
+		baseURL,
+	} ) => {
+		await page.setViewportSize( { width, height: 844 } );
+		await loadDemo( page, baseURL! );
+		await page.addStyleTag( {
+			content: '.zenlightbox { --zenlightbox-icon-size: 48px }',
+		} );
+		await openState( page, 'image with a caption' );
+		const boxes = await controlBoxes( page );
+		expectNoOverlap( boxes );
+		await expectInsideViewport( page, boxes );
+	} );
+}
+
 test( 'the toolbar wraps in a narrow window', async ( { page, baseURL } ) => {
 	await page.setViewportSize( { width: 320, height: 480 } );
 	await loadDemo( page, baseURL! );

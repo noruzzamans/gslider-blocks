@@ -312,6 +312,34 @@ test( 'without `shortcuts` only the arrows work', async ( { page } ) => {
 	);
 } );
 
+test( 'a click on the pad beside its buttons does nothing', async ( {
+	page,
+} ) => {
+	await open( page );
+	await zoomTo( page, 2 );
+	const pad = await box( page, '.zenlightbox-pan' );
+	const before = await box( page, MEDIA );
+	const y = pad.y + 10;
+	for ( const x of [ pad.x + 10, pad.x + pad.width - 10 ] ) {
+		expect(
+			await page.evaluate(
+				( at ) => document.elementFromPoint( ...at )!.className,
+				[ x, y ] as [ number, number ]
+			)
+		).toBe( 'zenlightbox-pan' );
+		await page.mouse.click( x, y );
+		await expect( page.locator( 'dialog' ) ).toHaveClass( /is-open/ );
+		await expect( page.locator( '.is-current' ) ).toHaveAttribute(
+			'data-zenlightbox-index',
+			'0'
+		);
+		expect( await box( page, MEDIA ) ).toEqual( before );
+	}
+	// The keys still arrive.
+	await page.keyboard.press( 'ArrowUp' );
+	expect( ( await box( page, MEDIA ) ).y ).toBeCloseTo( before.y - 80, 1 );
+} );
+
 test( 'each pan button moves the image up to its edge', async ( { page } ) => {
 	await open( page );
 	await expect( page.locator( '.zenlightbox-pan' ) ).toBeHidden();

@@ -588,7 +588,12 @@ dialog.zenlightbox[open] {
 					var(--zenlightbox-edge),
 					env(safe-area-inset-left),
 					env(safe-area-inset-right)
-				) + max(24px, var(--zenlightbox-control-size))
+				) +
+				max(
+					24px,
+					var(--zenlightbox-control-size),
+					var(--zenlightbox-icon-size) + 2px
+				)
 		);
 	}
 }
