@@ -15,6 +15,12 @@
  */
 export const LEGACY_GROUP_ATTRIBUTE = 'data-fslightbox';
 
+/**
+ * Attribute of a wrapper with the devices the lightbox is on for. The first
+ * versions did not save it.
+ */
+export const DEVICES_ATTRIBUTE = 'data-slide-lightbox';
+
 /** Attribute of a wrapper with the translated labels, as JSON. */
 export const LABELS_ATTRIBUTE = 'data-gslider-lightbox-labels';
 
@@ -23,6 +29,11 @@ export const LEGACY_FLAG_ATTRIBUTE = 'data-gslider-legacy-lightbox';
 
 /** Who holds the motion of a slider while its lightbox is open. */
 const HOLD_REASON = 'lightbox';
+
+const DEVICES = [ 'Desktop', 'Tablet', 'Mobile' ];
+
+/** Attribute Swiper gives each slide of a loop: its place before any move. */
+const LOOP_INDEX_ATTRIBUTE = 'data-swiper-slide-index';
 
 /** Wrappers that have their listener. */
 const boundWrappers = new WeakSet();
@@ -67,6 +78,148 @@ export const readLightboxLabels = ( wrapper ) => {
 	} catch ( error ) {
 		return {};
 	}
+};
+
+/**
+ * The devices the lightbox is on for.
+ *
+ * @param {Element} wrapper Slider wrapper.
+ * @return {string[]} Device names; all of them when none was saved.
+ */
+export const getLightboxDevices = ( wrapper ) => {
+	const saved = wrapper.getAttribute( DEVICES_ATTRIBUTE )?.trim();
+	return saved
+		? DEVICES.filter( ( device ) =>
+				saved.split( /\s+/ ).includes( device )
+		  )
+		: [ ...DEVICES ];
+};
+
+/**
+ * An image item from a saved link. Addresses are passed on as saved: the
+ * library checks each one.
+ *
+ * @param {Element} link              Link to an image file.
+ * @param {Object}  [options]         Options.
+ * @param {boolean} [options.caption] Whether to pass the caption.
+ * @return {Object|null} Item, or null when the link opens no image.
+ */
+export const linkToItem = ( link, { caption = true } = {} ) => {
+	const src = link.getAttribute( 'href' );
+	const type = link.getAttribute( 'data-type' ) || 'image';
+	if ( ! src || type !== 'image' ) {
+		return null;
+	}
+	const image = link.querySelector( 'img' );
+	return {
+		type,
+		src,
+		alt: image?.getAttribute( 'alt' ) ?? undefined,
+		caption:
+			( caption && link.getAttribute( 'data-caption' ) ) || undefined,
+		thumb: image?.currentSrc || image?.src || undefined,
+		opener: link,
+	};
+};
+
+/**
+ * A video item from a saved video box, see embedVideo.js.
+ *
+ * @param {Element} box Video box.
+ * @return {Object|null} Item, or null for another type or without an ID.
+ */
+export const embedToItem = ( box ) => {
+	const id = box.getAttribute( 'data-embed-id' );
+	if ( ! id ) {
+		return null;
+	}
+	let video;
+	switch ( box.getAttribute( 'data-embed-type' ) ) {
+		case 'youtube':
+			video = { type: 'youtube', videoId: id };
+			break;
+		case 'vimeo': {
+			// An unlisted video is saved as "id/hash".
+			const [ videoId, videoHash ] = id.split( '/' );
+			video = { type: 'vimeo', videoId, videoHash };
+			break;
+		}
+		case 'file':
+			video = { type: 'video', src: id };
+			break;
+		default:
+			return null;
+	}
+	const poster = box.querySelector( '.gslider-embed-video-poster' );
+	return {
+		...video,
+		poster: poster?.getAttribute( 'src' ) || undefined,
+		alt: poster?.getAttribute( 'alt' ) ?? undefined,
+		opener: box.querySelector( '.gslider-embed-video-play' ) ?? undefined,
+	};
+};
+
+/**
+ * The entries of a slider for bindSliderLightbox(), in the order of its
+ * slides.
+ *
+ * A loop moves the slides around. While each one carries its own number,
+ * that is the order, and `slide` is a number for slideToLoop(). Otherwise it
+ * is the order of the page, and `slide` is one for slideTo().
+ *
+ * @param {Element}     wrapper                  Slider wrapper.
+ * @param {Object}      settings                 What the block passes.
+ * @param {string}      settings.linkSelector    Links to image files.
+ * @param {string|null} [settings.embedSelector] Video boxes.
+ * @param {string|null} [settings.skipSelector]  Parts to leave out.
+ * @param {Function}    [settings.showCaption]   `( link ) => boolean`: whether
+ *                                               the caption of a link is passed.
+ * @return {Array<{item: Object, opener: Element, slide: number}>} Entries.
+ */
+export const collectItems = (
+	wrapper,
+	{
+		linkSelector,
+		embedSelector = null,
+		skipSelector = null,
+		showCaption = () => true,
+	}
+) => {
+	const track = wrapper.querySelector( '.swiper-wrapper' );
+	const slides = [ ...( track?.children ?? [] ) ].filter( ( child ) =>
+		child.matches( '.swiper-slide' )
+	);
+	const isLoop = slides.every( ( slide ) =>
+		slide.hasAttribute( LOOP_INDEX_ATTRIBUTE )
+	);
+
+	const selector = [ linkSelector, embedSelector ]
+		.filter( Boolean )
+		.join( ', ' );
+	const entries = slides.flatMap( ( slideEl, position ) => {
+		const slide = isLoop
+			? Number( slideEl.getAttribute( LOOP_INDEX_ATTRIBUTE ) )
+			: position;
+		return [ ...slideEl.querySelectorAll( selector ) ].flatMap(
+			( element ) => {
+				if (
+					// A slider inside a slide has its own lightbox.
+					element.closest( '.swiper-wrapper' ) !== track ||
+					( skipSelector && element.closest( skipSelector ) )
+				) {
+					return [];
+				}
+				const item =
+					embedSelector && element.matches( embedSelector )
+						? embedToItem( element )
+						: linkToItem( element, {
+								caption: !! showCaption( element ),
+						  } );
+				return item ? [ { item, opener: item.opener, slide } ] : [];
+			}
+		);
+	} );
+	return entries.sort( ( a, b ) => a.slide - b.slide );
 };
 
 /**
@@ -119,10 +272,11 @@ const takeClick = ( event ) => {
  * `{ index, slide, opener }` of the entry that is shown.
  *
  * @param {Element}         wrapper                 Slider wrapper.
- * @param {Object}          settings                What the block passes.
+ * @param {Object}          [settings]              What the block passes.
  * @param {string}          [settings.linkSelector] Links that open the lightbox.
- * @param {Function}        settings.getEntries     `( wrapper, link ) => entries`,
- *                                                  called at each click.
+ * @param {Function}        [settings.getEntries]   `( wrapper, link ) => entries`,
+ *                                                  called at each click. By default
+ *                                                  every link of the slider.
  * @param {Function}        [settings.isEnabled]    False leaves the click alone.
  * @param {Object|Function} [settings.options]      Options of the library, or
  *                                                  `( { wrapper, link } ) => options`,
@@ -132,15 +286,14 @@ const takeClick = ( event ) => {
  * @param {Function}        [settings.onOpen]       After the lightbox opened.
  * @param {Function}        [settings.onChange]     After it moved to another item.
  * @param {Function}        [settings.onClose]      After it closed.
- * @return {{destroy: Function}|null} Null when the wrapper is bound already,
- *                                    stays with the earlier lightbox, or
- *                                    `getEntries` is missing.
+ * @return {{destroy: Function}|null} Null when the wrapper is bound already
+ *                                    or stays with the earlier lightbox.
  */
 export const bindSliderLightbox = (
 	wrapper,
 	{
 		linkSelector = `a[${ LEGACY_GROUP_ATTRIBUTE }]`,
-		getEntries,
+		getEntries = ( slider ) => collectItems( slider, { linkSelector } ),
 		isEnabled = () => true,
 		options = {},
 		motion = null,
@@ -150,7 +303,6 @@ export const bindSliderLightbox = (
 	} = {}
 ) => {
 	if (
-		typeof getEntries !== 'function' ||
 		boundWrappers.has( wrapper ) ||
 		wrapper.hasAttribute( LEGACY_FLAG_ATTRIBUTE )
 	) {

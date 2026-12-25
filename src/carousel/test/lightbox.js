@@ -1,12 +1,23 @@
 /**
+ * External dependencies
+ */
+import { readFileSync } from 'fs';
+import { join } from 'path';
+
+/**
  * Internal dependencies
  */
 import {
+	DEVICES_ATTRIBUTE,
 	LABELS_ATTRIBUTE,
 	LEGACY_FLAG_ATTRIBUTE,
 	LEGACY_GROUP_ATTRIBUTE,
 	bindSliderLightbox,
+	collectItems,
+	embedToItem,
+	getLightboxDevices,
 	getLightboxLibrary,
+	linkToItem,
 	readLightboxLabels,
 } from '../lightbox';
 
@@ -113,6 +124,22 @@ const click = ( element, init = {} ) => {
 
 const UNTOUCHED = { isPrevented: false, hasArrived: true };
 const TAKEN = { isPrevented: true, hasArrived: false };
+
+/**
+ * The wrapper of a slider that a version of the plugin saved.
+ *
+ * @param {number} generation Which markup, 1 to 3.
+ * @return {Element} Wrapper.
+ */
+const loadSaved = ( generation ) => {
+	document.body.innerHTML = readFileSync(
+		join( __dirname, `fixtures/lightbox/generation-${ generation }.html` ),
+		'utf8'
+	);
+	return document.body.firstElementChild;
+};
+
+const UPLOADS = 'https://example.org/wp-content/uploads/';
 
 beforeEach( () => {
 	created = [];
@@ -621,11 +648,25 @@ describe( 'binding', () => {
 		expect( click( links[ 0 ] ) ).toEqual( UNTOUCHED );
 	} );
 
-	it( 'needs getEntries', () => {
-		const { wrapper, getEntries } = createSlider();
-		expect( bindSliderLightbox( wrapper, {} ) ).toBeNull();
-		expect( bindSliderLightbox( wrapper ) ).toBeNull();
-		expect( bindSliderLightbox( wrapper, { getEntries } ) ).not.toBeNull();
+	it( 'opens the links of the slider without getEntries', () => {
+		const wrapper = loadSaved( 1 );
+		const links = [ ...wrapper.querySelectorAll( 'a' ) ];
+		bindSliderLightbox( wrapper );
+		expect( click( links[ 1 ].querySelector( 'img' ) ) ).toEqual( TAKEN );
+		const [ { setItems, open } ] = created;
+		expect(
+			setItems.mock.calls[ 0 ][ 0 ].map( ( { src } ) => src )
+		).toEqual( links.map( ( { href } ) => href ) );
+		expect( open ).toHaveBeenCalledWith( 1, { opener: links[ 1 ] } );
+	} );
+
+	it( 'takes the links of its selector without getEntries', () => {
+		const wrapper = loadSaved( 1 );
+		const link = wrapper.querySelectorAll( 'a' )[ 2 ];
+		link.id = 'only';
+		bindSliderLightbox( wrapper, { linkSelector: '#only' } );
+		expect( click( link ) ).toEqual( TAKEN );
+		expect( created[ 0 ].setItems.mock.calls[ 0 ][ 0 ] ).toHaveLength( 1 );
 	} );
 
 	it( 'changes nothing in the markup', () => {
@@ -634,5 +675,295 @@ describe( 'binding', () => {
 		bindSliderLightbox( wrapper, { getEntries } );
 		click( links[ 0 ] );
 		expect( document.body.innerHTML ).toBe( before );
+	} );
+} );
+
+describe( 'getLightboxDevices', () => {
+	const ALL = [ 'Desktop', 'Tablet', 'Mobile' ];
+
+	it.each( [
+		[ 1, ALL ],
+		[ 2, [ 'Desktop' ] ],
+		[ 3, ALL ],
+	] )( 'reads the markup of generation %i', ( generation, devices ) => {
+		expect( getLightboxDevices( loadSaved( generation ) ) ).toEqual(
+			devices
+		);
+	} );
+
+	it.each( [
+		[ '', ALL ],
+		[ ' ', ALL ],
+		[ 'Mobile  Watch desktop Tablet Mobile', [ 'Tablet', 'Mobile' ] ],
+		[ 'Watch', [] ],
+	] )( 'reads %j', ( value, devices ) => {
+		const wrapper = document.createElement( 'div' );
+		wrapper.setAttribute( DEVICES_ATTRIBUTE, value );
+		expect( getLightboxDevices( wrapper ) ).toEqual( devices );
+	} );
+} );
+
+/**
+ * An element from its markup.
+ *
+ * @param {string} html Markup.
+ * @return {Element} Element.
+ */
+const make = ( html ) => {
+	document.body.innerHTML = html;
+	return document.body.firstElementChild;
+};
+
+describe( 'linkToItem', () => {
+	it( 'reads every field', () => {
+		const link = make(
+			'<a href="/big.jpg?a=1&amp;b=2" data-caption="A &lt;b&gt;"><img src="/small.jpg" alt="Sea"></a>'
+		);
+		const image = link.querySelector( 'img' );
+		expect( linkToItem( link ) ).toEqual( {
+			type: 'image',
+			// As saved: the library checks and completes it.
+			src: '/big.jpg?a=1&b=2',
+			alt: 'Sea',
+			caption: 'A <b>',
+			thumb: image.src,
+			opener: link,
+		} );
+
+		// The file the browser took from srcset.
+		Object.defineProperty( image, 'currentSrc', { value: '/300.jpg' } );
+		expect( linkToItem( link ).thumb ).toBe( '/300.jpg' );
+	} );
+
+	it( 'leaves the caption out when told to, or when it is empty', () => {
+		const link = make( '<a href="a.jpg" data-caption="Text"></a>' );
+		expect( linkToItem( link, { caption: false } ).caption ).toBe(
+			undefined
+		);
+		link.setAttribute( 'data-caption', '' );
+		expect( linkToItem( link ).caption ).toBe( undefined );
+	} );
+
+	it( 'reads a link without an image, and one with an empty alt', () => {
+		const link = make( '<a href="a.jpg">Text</a>' );
+		expect( linkToItem( link ) ).toEqual( {
+			type: 'image',
+			src: 'a.jpg',
+			opener: link,
+		} );
+		expect(
+			linkToItem( make( '<a href="a.jpg"><img src="a.jpg" alt=""></a>' ) )
+				.alt
+		).toBe( '' );
+	} );
+
+	it.each( [
+		[ '<a></a>', false ],
+		[ '<a href=""></a>', false ],
+		[ '<a href="a.jpg" data-type="image"></a>', true ],
+		[ '<a href="a.jpg" data-type=""></a>', true ],
+		[ '<a href="a.mp4" data-type="video"></a>', false ],
+	] )( '%s is an item: %s', ( html, isItem ) => {
+		expect( linkToItem( make( html ) ) !== null ).toBe( isItem );
+	} );
+} );
+
+describe( 'embedToItem', () => {
+	const makeBox = ( type, id, poster = '' ) =>
+		make(
+			`<div class="gslider-embed-video" data-embed-type="${ type }" data-embed-id="${ id }">${ poster }<button class="gslider-embed-video-play"></button></div>`
+		);
+
+	it.each( [
+		[
+			'youtube',
+			'dQw4w9WgXcQ',
+			{ type: 'youtube', videoId: 'dQw4w9WgXcQ' },
+		],
+		[ 'vimeo', '76979871', { type: 'vimeo', videoId: '76979871' } ],
+		[
+			'vimeo',
+			'76979871/a1b2c3d4e5',
+			{ type: 'vimeo', videoId: '76979871', videoHash: 'a1b2c3d4e5' },
+		],
+		[
+			'file',
+			`${ UPLOADS }a.mp4`,
+			{ type: 'video', src: `${ UPLOADS }a.mp4` },
+		],
+	] )( 'reads %s %s', ( type, id, expected ) => {
+		const box = makeBox( type, id );
+		expect( embedToItem( box ) ).toEqual( {
+			...expected,
+			opener: box.querySelector( 'button' ),
+		} );
+	} );
+
+	it( 'reads the poster', () => {
+		const item = embedToItem(
+			makeBox(
+				'youtube',
+				'dQw4w9WgXcQ',
+				'<img class="gslider-embed-video-poster" src="/p.jpg" alt="A talk">'
+			)
+		);
+		expect( item ).toMatchObject( { poster: '/p.jpg', alt: 'A talk' } );
+	} );
+
+	it.each( [
+		[ 'other', '1' ],
+		[ 'constructor', '1' ],
+		[ '', '1' ],
+		[ 'youtube', '' ],
+		[ 'vimeo', '' ],
+		[ 'file', '' ],
+	] )( 'gives null for %j with %j', ( type, id ) => {
+		expect( embedToItem( makeBox( type, id ) ) ).toBeNull();
+	} );
+} );
+
+describe( 'collectItems', () => {
+	const linkSelector = `a[${ LEGACY_GROUP_ATTRIBUTE }]`;
+	const embedSelector = '.gslider-embed-video';
+
+	const read = ( entries ) =>
+		entries.map( ( { item, slide } ) => [
+			slide,
+			item.type,
+			item.src ?? item.videoId,
+			item.caption,
+		] );
+
+	it( 'reads generation 1', () => {
+		const wrapper = loadSaved( 1 );
+		const entries = collectItems( wrapper, { linkSelector } );
+		expect( read( entries ) ).toEqual( [
+			[ 0, 'image', `${ UPLOADS }1.jpg`, 'Caption 1' ],
+			[ 1, 'image', `${ UPLOADS }2.jpg`, 'Caption 2' ],
+			[ 2, 'image', `${ UPLOADS }3.jpg`, undefined ],
+		] );
+		expect( entries.map( ( { opener } ) => opener ) ).toEqual( [
+			...wrapper.querySelectorAll( 'a' ),
+		] );
+		expect( entries[ 1 ].item.alt ).toBe( 'image 2' );
+	} );
+
+	it( 'reads generation 2, and asks once per link for its caption', () => {
+		const wrapper = loadSaved( 2 );
+		const links = [ ...wrapper.querySelectorAll( 'a' ) ];
+		const showCaption = jest.fn( ( link ) => link === links[ 1 ] );
+		expect(
+			read( collectItems( wrapper, { linkSelector, showCaption } ) )
+		).toEqual( [
+			[ 0, 'image', `${ UPLOADS }1.jpg`, undefined ],
+			[ 1, 'image', `${ UPLOADS }2.jpg`, 'Caption 2' ],
+			[ 2, 'image', `${ UPLOADS }3.jpg`, undefined ],
+		] );
+		expect( showCaption.mock.calls ).toEqual(
+			links.map( ( link ) => [ link ] )
+		);
+	} );
+
+	it( 'reads generation 3, with its video boxes and without', () => {
+		const wrapper = loadSaved( 3 );
+		const entries = collectItems( wrapper, {
+			linkSelector,
+			embedSelector,
+		} );
+		expect( read( entries ) ).toEqual( [
+			[ 0, 'youtube', 'dQw4w9WgXcQ', undefined ],
+			[ 1, 'vimeo', '76979871', undefined ],
+			[ 2, 'image', `${ UPLOADS }3.jpg`, 'Caption 3 & more' ],
+		] );
+		expect( entries[ 1 ].item ).toEqual( {
+			type: 'vimeo',
+			videoId: '76979871',
+			videoHash: 'a1b2c3d4e5',
+			poster: `${ UPLOADS }2.jpg`,
+			alt: 'video 2',
+			opener: wrapper.querySelectorAll( 'button' )[ 1 ],
+		} );
+		expect( entries[ 1 ].opener ).toBe( entries[ 1 ].item.opener );
+		expect( read( collectItems( wrapper, { linkSelector } ) ) ).toEqual( [
+			[ 2, 'image', `${ UPLOADS }3.jpg`, 'Caption 3 & more' ],
+		] );
+	} );
+
+	it( 'follows the order of a loop when every slide has its number', () => {
+		const wrapper = loadSaved( 1 );
+		const slides = [ ...wrapper.querySelectorAll( '.swiper-slide' ) ];
+		slides.forEach( ( slide, index ) =>
+			slide.setAttribute( 'data-swiper-slide-index', index )
+		);
+		slides[ 0 ].before( slides[ 2 ] );
+		const order = () =>
+			collectItems( wrapper, { linkSelector } ).map(
+				( { slide, item } ) => [ slide, item.alt ]
+			);
+		expect( order() ).toEqual( [
+			[ 0, 'Photo 1' ],
+			[ 1, 'image 2' ],
+			[ 2, 'Photo 3' ],
+		] );
+
+		slides[ 1 ].removeAttribute( 'data-swiper-slide-index' );
+		expect( order() ).toEqual( [
+			[ 0, 'Photo 3' ],
+			[ 1, 'Photo 1' ],
+			[ 2, 'image 2' ],
+		] );
+	} );
+
+	it( 'sorts by number, not by text, and keeps the order in a slide', () => {
+		const wrapper = make(
+			`<div><div class="swiper-wrapper">${ [ 10, 9 ]
+				.map(
+					( index ) =>
+						`<div class="swiper-slide" data-swiper-slide-index="${ index }"><a href="${ index }a"></a><a href="${ index }b"></a></div>`
+				)
+				.join( '' ) }</div></div>`
+		);
+		expect(
+			collectItems( wrapper, { linkSelector: 'a' } ).map(
+				( { item, slide } ) => [ item.src, slide ]
+			)
+		).toEqual( [
+			[ '9a', 9 ],
+			[ '9b', 9 ],
+			[ '10a', 10 ],
+			[ '10b', 10 ],
+		] );
+	} );
+
+	it( 'leaves out a nested slider, what is skipped and what is no item', () => {
+		const wrapper = make( `<div>
+			<div class="swiper-wrapper">
+				<div class="swiper-slide"><a href="own"></a></div>
+				<div class="swiper-slide">
+					<div class="swiper-wrapper"><div class="swiper-slide"><a href="nested"></a></div></div>
+				</div>
+				<div class="swiper-slide skip"><a href="skipped"></a></div>
+				<div class="swiper-slide"><a></a><a href="last"></a></div>
+				<a href="no-slide"></a>
+			</div>
+			<a href="outside"></a>
+		</div>` );
+		expect(
+			collectItems( wrapper, {
+				linkSelector: 'a',
+				skipSelector: '.skip',
+			} ).map( ( { item, slide } ) => [ item.src, slide ] )
+		).toEqual( [
+			[ 'own', 0 ],
+			[ 'last', 3 ],
+		] );
+	} );
+
+	it( 'gives an empty list without a slider', () => {
+		expect(
+			collectItems( make( '<div><a href="a"></a></div>' ), {
+				linkSelector: 'a',
+			} )
+		).toEqual( [] );
 	} );
 } );
