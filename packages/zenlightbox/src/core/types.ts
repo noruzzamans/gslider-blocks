@@ -46,6 +46,8 @@ export interface ZenLightboxEventMap {
 		item: Readonly< ZenLightboxItem >;
 		playing: boolean;
 	};
+	/** The slideshow began to play, or stopped. */
+	slideshow: { playing: boolean };
 	/** Can be cancelled. The browser may close the dialog all the same. */
 	beforeclose: {
 		index: number;
@@ -189,6 +191,10 @@ export interface ZenLightboxOptions {
 	embed?: boolean;
 	/** Shows a row of small images. Off by default. */
 	thumbnails?: boolean;
+	/** A button that shows one item after the other. False by default. */
+	slideshow?: boolean;
+	/** How long each item stays in ms, 1000 to 60000. 4000 by default. */
+	slideshowInterval?: number;
 	/** Length of a move in ms, 0 to 2000. 300 by default. */
 	slideDuration?: number;
 	/**
@@ -315,6 +321,9 @@ export interface ZenLightboxLabels {
 	panDown: Label;
 	panLeft: Label;
 	panRight: Label;
+	/** The button of the slideshow. It has the second name while that plays. */
+	playSlideshow: Label;
+	pauseSlideshow: Label;
 }
 
 /**

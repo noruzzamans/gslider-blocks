@@ -33,6 +33,7 @@ const many = Array.from( { length: 300 }, ( _, index ) => {
 for ( const [ id, options ] of [
 	[ 'open-captions', { items: captioned } ],
 	[ 'open', {} ],
+	[ 'open-slideshow', { slideshow: true } ],
 	[ 'open-root', { scrollLock: 'root' } ],
 	[ 'open-theme', { className: 'demo-theme' } ],
 	[ 'open-rise', { className: 'demo-rise' } ],

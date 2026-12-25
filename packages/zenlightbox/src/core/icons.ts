@@ -25,6 +25,8 @@ const DRAWINGS = {
 	pan: [ 'M12 4 18.7 10.7 17.3 12.1 13 7.8V20H11V7.8L6.7 12.1 5.3 10.7Z' ],
 	/** A triangle, a little to the right: there it looks centred. */
 	playVideo: [ 'M8 4.5 20 12 8 19.5Z' ],
+	play: [ 'M7 4 20 12 7 20Z' ],
+	pause: [ 'M6 4H10V20H6Z', 'M14 4H18V20H14Z' ],
 } as const satisfies Record< string, readonly string[] >;
 
 /** The icons of the library. A feature adds its own. */

@@ -364,6 +364,7 @@ export const MODULE_MARKERS = [
 	'zenlightbox-video',
 	'zenlightbox-embed',
 	'zenlightbox-thumbnails',
+	'slideshowInterval',
 ];
 
 const IMPORT = /(?<![\w$.])(?:from|import)\s*["']([^"']+)["']/g;

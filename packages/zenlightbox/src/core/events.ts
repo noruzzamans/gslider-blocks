@@ -15,6 +15,7 @@ export const EVENT_NAMES = [
 	'error',
 	'zoom',
 	'video',
+	'slideshow',
 	'beforeclose',
 	'close',
 	'destroy',
