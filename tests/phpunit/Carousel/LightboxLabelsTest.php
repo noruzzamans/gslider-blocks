@@ -97,6 +97,8 @@ class LightboxLabelsTest {
 		'slideshowPaused',
 		'showThumbnails',
 		'hideThumbnails',
+		'enterFullscreen',
+		'exitFullscreen',
 	);
 
 	/**

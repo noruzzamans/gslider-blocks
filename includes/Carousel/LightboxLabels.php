@@ -86,6 +86,8 @@ if ( ! class_exists( LightboxLabels::class, false ) ) {
 				'slideshowPaused'  => __( 'Slideshow paused', 'gslider-blocks' ),
 				'showThumbnails'   => __( 'Show thumbnails', 'gslider-blocks' ),
 				'hideThumbnails'   => __( 'Hide thumbnails', 'gslider-blocks' ),
+				'enterFullscreen'  => __( 'Enter fullscreen', 'gslider-blocks' ),
+				'exitFullscreen'   => __( 'Exit fullscreen', 'gslider-blocks' ),
 			);
 		}
 

@@ -512,6 +512,14 @@ it( 'has a tap for a press with a small move while drag is off', async () => {
 		[ 'tap', { target, x: 9, y: 9, pointerType: 'mouse' } ],
 	] );
 	expect( await press( 5 ) ).toEqual( [] );
+	// A pan of the zoomed image that ends where it began.
+	const wander = () =>
+		target.dispatchEvent(
+			new PointerEvent( 'pointermove', { bubbles: true, clientX: 60 } )
+		);
+	target.addEventListener( 'pointerdown', wander );
+	expect( await press( 0 ) ).toEqual( [] );
+	target.removeEventListener( 'pointerdown', wander );
 	expect( await press( 0, { isPrimary: false } ) ).toEqual( [] );
 	target.classList.add( 'zenlightbox-no-drag' );
 	expect( await press( 0 ) ).toEqual( [] );
