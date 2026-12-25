@@ -428,11 +428,12 @@ test( 'the toolbar wraps in a narrow window', async ( { page, baseURL } ) => {
 	await page.setViewportSize( { width: 320, height: 480 } );
 	await loadDemo( page, baseURL! );
 	await openState( page, 'image with a caption' );
-	const buttons = dialog( page ).locator(
-		'[data-zenlightbox-button]:visible'
-	);
-	const count = await buttons.count();
-	test.skip( count < 5, 'not all five default buttons are there yet' );
+	// Four of the five default ones are enough for it. The fifth is #1571.
+	expect(
+		await dialog( page )
+			.locator( '[data-zenlightbox-button]:visible' )
+			.count()
+	).toBeGreaterThan( 3 );
 	const tops = await dialog( page )
 		.locator( '.zenlightbox-toolbar > :visible' )
 		.evaluateAll( ( nodes ) =>
