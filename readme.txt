@@ -174,6 +174,8 @@ To build and compile the production assets from source:
 1. Install dependencies: `npm install` and `composer install`
 2. Compile production assets: `npm run build`
 
+`assets/js/zenlightbox.min.js` and `assets/css/zenlightbox.min.css` are built from the folder `packages/zenlightbox` with `npm run zenlightbox:sync`, after `npm --prefix packages/zenlightbox ci`.
+
 == Contributing & Community ==
 
 GSlider Blocks is 100% open-source software! We warmly welcome community contributions, bug reports, and feedback:
@@ -200,6 +202,9 @@ This plugin bundles and uses the following open-source third-party libraries:
   - Source: https://swiperjs.com/
   - Repository: https://github.com/nolimits4web/swiper
   - License: MIT License (https://github.com/nolimits4web/swiper/blob/master/LICENSE)
+* **ZenLightbox** (v0.1.0), this plugin's own lightbox library
+  - Source: `packages/zenlightbox` in the plugin's repository (https://github.com/noruzzamans/gslider-blocks/tree/main/packages/zenlightbox)
+  - License: MIT License (https://github.com/noruzzamans/gslider-blocks/blob/main/packages/zenlightbox/LICENSE)
 * **fslightbox** (v3.7.4, free/basic version)
   - Source: https://fslightbox.com/ (npm: https://www.npmjs.com/package/fslightbox)
   - License: MIT License (https://github.com/banthagroup/fslightbox/blob/master/LICENSE)
