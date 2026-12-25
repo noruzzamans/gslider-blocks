@@ -1,6 +1,12 @@
+import { positionLabel } from '../core/announce.js';
 import { MIN_SLIDESHOW_INTERVAL } from '../core/constants.js';
+import { focusedElement, hasKeyboardFocus } from '../core/focus.js';
 import { drawIcon, type Icons } from '../core/icons.js';
 import type { ZenLightboxModule } from '../core/module.js';
+import { isMotionReduced } from '../core/stage.js';
+
+/** Why the time of an item does not run, while the slideshow plays on. */
+type Hold = 'pointer' | 'drag' | 'zoom' | 'video';
 
 /** What uses Space itself, or is a place to type. */
 const OWN_SPACE =
@@ -28,9 +34,15 @@ function isTaken( event: KeyboardEvent ) {
 	);
 }
 
+/** Whether a mouse is over an element. A tap leaves `:hover` behind. */
+const isHovered = ( element: Element ) =>
+	typeof matchMedia === 'function' &&
+	matchMedia( '(hover: hover)' ).matches &&
+	element.matches( ':hover' );
+
 /**
  * A button that shows one item after the other. Nothing moves before the visitor
- * presses it.
+ * presses it, or the page asks for `slideshowAutoStart`.
  */
 export const slideshow: ZenLightboxModule = Object.freeze( {
 	name: 'slideshow',
@@ -42,10 +54,14 @@ export const slideshow: ZenLightboxModule = Object.freeze( {
 			min: MIN_SLIDESHOW_INTERVAL,
 			max: 60000,
 		},
+		slideshowAutoStart: { type: 'boolean', default: false },
 	} ),
 	setup( {
 		addButton,
+		announce,
+		elements: { dialog, stage },
 		emit,
+		engine,
 		getSlide,
 		label,
 		lightbox,
@@ -60,8 +76,11 @@ export const slideshow: ZenLightboxModule = Object.freeze( {
 		let isPlaying = false;
 		/** Whether a `change` waits for its `settle`. */
 		let isMoving = false;
+		/** Whether the slideshow made the last change, and not the visitor. */
+		let isOwnMove = false;
 		/** The only one. */
 		let timer: ReturnType< typeof setTimeout > | undefined;
+		const holds = new Set< Hold >();
 
 		const isSingle = () => lightbox.items.length < 2;
 		/** Whether nothing comes after the current item. */
@@ -78,6 +97,7 @@ export const slideshow: ZenLightboxModule = Object.freeze( {
 			if (
 				isPlaying &&
 				! isMoving &&
+				! holds.size &&
 				! isHidden() &&
 				! getSlide( lightbox.index )?.holder.classList.contains(
 					'is-loading'
@@ -88,6 +108,18 @@ export const slideshow: ZenLightboxModule = Object.freeze( {
 					// An engine may drop the move. Then there is no `settle`.
 					count();
 				}, options.slideshowInterval as number );
+			}
+		}
+
+		/** The visitor sees and hears nothing of it. The last to end counts anew. */
+		function hold( reason: Hold, isOn: boolean ) {
+			if ( isOn !== holds.has( reason ) ) {
+				if ( isOn ) {
+					holds.add( reason );
+				} else {
+					holds.delete( reason );
+				}
+				count();
 			}
 		}
 
@@ -108,7 +140,7 @@ export const slideshow: ZenLightboxModule = Object.freeze( {
 		} );
 
 		/** Returns whether the state changed. */
-		function toggle( force?: unknown ) {
+		function toggle( force?: unknown, tell = announce ) {
 			const isWanted = typeof force === 'boolean' ? force : ! isPlaying;
 			if ( isWanted === isPlaying || ( isWanted && isSingle() ) ) {
 				return false;
@@ -118,6 +150,11 @@ export const slideshow: ZenLightboxModule = Object.freeze( {
 			button.setLabel( name );
 			button.setIcon( icon );
 			setState( 'playing', isPlaying );
+			tell( label( isPlaying ? 'slideshowStarted' : 'slideshowPaused' ) );
+			// A mouse that did not move yet may have sent no event.
+			if ( isPlaying && isHovered( stage ) ) {
+				holds.add( 'pointer' );
+			}
 			count();
 			emit( 'slideshow', { playing: isPlaying } );
 			// A listener may have stopped it.
@@ -126,16 +163,39 @@ export const slideshow: ZenLightboxModule = Object.freeze( {
 			}
 			return true;
 		}
-		provide( 'toggleSlideshow', toggle );
+		/**
+		 * The live region keeps the last of several quick texts. The visitor who
+		 * went to the last item has to hear where that is.
+		 */
+		function tellEnd( text: string ) {
+			const { index, items } = lightbox;
+			const item = items[ index ];
+			announce(
+				isOwnMove || ! item
+					? text
+					: label( 'positionWithText', {
+							position: positionLabel(
+								label,
+								item,
+								index,
+								items.length
+							),
+							text,
+					  } )
+			);
+		}
 
-		on( 'change', () => {
+		provide( 'toggleSlideshow', ( force?: unknown ) => toggle( force ) );
+
+		on( 'change', ( { detail } ) => {
 			isMoving = true;
+			isOwnMove = detail.cause === 'slideshow';
 			count();
 		} );
 		on( 'settle', () => {
 			isMoving = false;
 			if ( isAtEnd() ) {
-				toggle( false );
+				toggle( false, tellEnd );
 			}
 			count();
 		} );
@@ -146,6 +206,63 @@ export const slideshow: ZenLightboxModule = Object.freeze( {
 				}
 			} );
 		}
+		on( 'open', () => {
+			// At the end there is nothing to play, and the visitor chose this item.
+			if (
+				options.slideshowAutoStart &&
+				! isAtEnd() &&
+				! isMotionReduced()
+			) {
+				toggle( true );
+			}
+		} );
+
+		on( 'zoom', ( { detail } ) => hold( 'zoom', detail.ratio > 1 ) );
+		on( 'video', ( { detail } ) => hold( 'video', detail.playing ) );
+		const stopDrag = [
+			engine.on( 'dragstart', () => hold( 'drag', true ) ),
+			engine.on( 'dragend', () => hold( 'drag', false ) ),
+		];
+		stage.addEventListener(
+			'pointerenter',
+			( { pointerType } ) => {
+				if ( pointerType === 'mouse' ) {
+					hold( 'pointer', true );
+				}
+			},
+			{ signal }
+		);
+		stage.addEventListener(
+			'pointerleave',
+			() => hold( 'pointer', false ),
+			{ signal }
+		);
+
+		/** What had focus when the visitor went to another window. */
+		let left: Element | null = null;
+		window.addEventListener(
+			'blur',
+			() => {
+				left = focusedElement();
+			},
+			{ signal }
+		);
+		dialog.addEventListener(
+			'focusin',
+			( { target } ) => {
+				const isBack = target === left;
+				left = null;
+				if (
+					! isBack &&
+					target !== dialog &&
+					hasKeyboardFocus( target as Element )
+				) {
+					toggle( false );
+				}
+			},
+			{ signal }
+		);
+
 		// Nobody looks at a hidden tab. The item has its full time afterwards.
 		EventTarget.prototype.addEventListener.call(
 			document,
@@ -170,6 +287,9 @@ export const slideshow: ZenLightboxModule = Object.freeze( {
 			return true;
 		} );
 
-		return () => void toggle( false );
+		return () => {
+			stopDrag.forEach( ( stop ) => stop() );
+			toggle( false, () => {} );
+		};
 	},
 } satisfies ZenLightboxModule );

@@ -69,12 +69,14 @@ export function changeDirection(
 	return step > 0 !== isRound ? 'forward' : 'backward';
 }
 
+/** Whether the visitor asked for less motion. */
+export const isMotionReduced = () =>
+	typeof matchMedia === 'function' &&
+	matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+
 /** The length of a move, or 0 for a visitor who asked for less motion. */
 export const moveDuration = ( duration: number ) =>
-	typeof matchMedia === 'function' &&
-	matchMedia( '(prefers-reduced-motion: reduce)' ).matches
-		? 0
-		: duration;
+	isMotionReduced() ? 0 : duration;
 
 /**
  * Builds the stage with one empty slide for each item, and speaks with the
