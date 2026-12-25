@@ -79,6 +79,13 @@ export interface ZenLightboxOptions {
 	dir?: 'auto' | 'ltr' | 'rtl';
 	/** A click on the dark background closes. True by default. */
 	closeOnBackdrop?: boolean;
+	/**
+	 * Where focus goes on close: to the `opener` given to open(), or to the one
+	 * of the item shown last. The first is the default.
+	 */
+	returnFocus?: 'opener' | 'current';
+	/** Gets focus when that element is gone or cannot take it. */
+	focusFallback?: HTMLElement | null;
 	/** The same as a call of on() for each entry. */
 	on?: {
 		[ K in keyof ZenLightboxEventMap ]?: (

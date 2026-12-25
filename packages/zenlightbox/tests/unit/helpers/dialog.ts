@@ -1,7 +1,8 @@
 /**
  * A stand-in for the parts of `<dialog>` that jsdom may lack. It sets the
  * attribute and sends the events, and it proves the bookkeeping of the library
- * only: no top layer, no focus and no inert page. tests/browser/ has those.
+ * only: no top layer, no inert page, and of the focus only that it leaves the
+ * page. tests/browser/ has those.
  */
 import { afterEach, beforeEach, vi } from 'vitest';
 
@@ -34,6 +35,7 @@ export function useDialog() {
 					}
 					this.setAttribute( 'open', '' );
 					modal.add( this );
+					( document.activeElement as HTMLElement ).blur();
 				},
 			},
 			close: {

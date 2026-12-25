@@ -4,6 +4,7 @@ declare const __ZENLIGHTBOX_VERSION__: string;
 /** The version of the package. */
 export const version: string = __ZENLIGHTBOX_VERSION__;
 
+export { isSupported } from './core/focus.js';
 export { createLightbox } from './core/lightbox.js';
 export type {
 	CloseCause,

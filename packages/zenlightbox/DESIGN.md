@@ -396,9 +396,11 @@ The last seven belong to modules. They are on the instance from #1566 on, and ea
 
 ### Focus
 
-- **On open** the dialog element itself gets focus, so a screen reader starts with the dialog's name and Enter cannot close by accident. The first Tab goes to a control inside the current item, if it has one, otherwise to the close button.
+- **On open** the dialog element itself gets focus, so a screen reader starts with the dialog's name and Enter cannot close by accident. The dialog has `autofocus` and no `tabindex`. Firefox and WebKit follow it, Chrome 159 focuses the first button in `showModal()`, so the library focuses the dialog right after it. The first Tab goes to a control inside the current item, if it has one, otherwise to the close button.
 - **On close** focus goes to the `opener` given to `open()` (`returnFocus: 'opener'`), or to the `opener` of the item shown last, and to the one given to `open()` when that item has none (`returnFocus: 'current'`).
-- An element that is no longer in the document, or that does not take focus, counts as gone. Then `focusFallback` is tried the same way. Without one the library does nothing more.
+- An element that is no longer in the document, or that does not take focus, counts as gone. Then `focusFallback` is tried the same way. Without one the library does nothing more, and focus is where the browser put it: on what had it before the open, or nowhere. The body does not count as an element that takes focus, and an element of another window counts as none.
+- **Focus that somebody moved stays.** When focus is, after the dialog is gone, neither where it was before the open nor nowhere, a script or the visitor put it there. That covers a focus handler of the opener that sends it on, a page that closes the dialog itself and focuses a field, and a second dialog above this one. A script that sends it to the element that had it before cannot be told from the browser, and the opener wins.
+- A `close` listener that moves focus has the last word.
 - The order at close is fixed: the dialog's own `close()`, removal of the tree, the return of focus, the `close` event.
 - When focus falls out of the open dialog, for example because a button was blurred by a press on the stage, one `focusout` listener brings it back to the dialog element (#1565).
 - One internal function, `moveFocus( element )` in `src/core/focus.ts`, moves focus, always with `preventScroll: true`. No other file of the package calls `focus()`.
@@ -1551,6 +1553,8 @@ The icons are drawn for this project.
 | 2026-12-25 | Every selector of the stylesheet has two parts, such as `.zenlightbox .zenlightbox-close`, and the dialog sets each property that could hide or move it | Rules of themes such as `dialog[open] { display: flex }` or `div { z-index: 1 }` left a modal dialog that nobody could see or close. `button:hover` gave the controls the colours of the theme | One class for each selector | Followed, #1557 |
 | 2026-12-25 | A page that hides every dialog gets no lightbox | A modal dialog that nobody sees would block the page. `open()` returns false, so a link opens its file | Open all the same | Followed, #1557 |
 | 2026-12-25 | Both fades are one transition of the wrapper | A close amid the fade in goes on from what is on the screen. With keyframes for the fade in, Chrome and Firefox removed the dialog without a fade | Keyframes | Followed, #1557 |
+| 2026-12-25 | Focus that a script or the visitor moved during the close stays there | They know better than the library where the visitor goes on | Focus the opener in any case | Followed, #1558 |
+| 2026-12-25 | The browser decides whether the opener shows a focus ring after the close | Each one goes by the last input: none after the mouse. The option `focusVisible` changed nothing in Chrome and Firefox, and in WebKit only turned the ring on | `focus( { focusVisible } )` | Followed, #1558 |
 | 2026-12-25 | Touch zoom takes route A or route B | Only a run on real phones can tell | Version 1 without touch zoom | Open, #1551 |
 | 2026-12-25 | `--zenlightbox-font-size` is `0.875rem` | It follows the size the visitor chose. A theme that makes the root size smaller makes this text smaller too, so #1560 measures it | `0.875em` | Open, #1560 |
 | 2026-12-25 | The focus outline stays white and is drawn against the dark face of the button | A white outline outside the button is lost over a white image | A second outline colour, which adds a custom property | Open, #1592 |

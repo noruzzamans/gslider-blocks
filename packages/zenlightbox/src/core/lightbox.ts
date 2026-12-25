@@ -1,5 +1,11 @@
 import { documentBody } from './dom.js';
 import { createEmitter, EVENT_NAMES } from './events.js';
+import {
+	focusedElement,
+	isSupported,
+	moveFocus,
+	returnFocus,
+} from './focus.js';
 import { normalizeItems } from './items.js';
 import { readDirection, readLanguage } from './labels.js';
 import { readKeys, readOptions } from './options.js';
@@ -13,6 +19,10 @@ import type {
 /** What belongs to one open, from showModal() until the dialog is gone. */
 interface Session {
 	readonly dialog: HTMLDialogElement;
+	/** The element given to open(). */
+	readonly opener: HTMLElement | null;
+	/** What had focus before. */
+	readonly previous: Element | null;
 	/** Ends every listener of this open. */
 	readonly controller: AbortController;
 	/**
@@ -25,13 +35,6 @@ interface Session {
 }
 
 const OPEN_OPTIONS = { opener: { type: 'element', default: null } } as const;
-
-function canShowModal() {
-	return (
-		typeof HTMLDialogElement === 'function' &&
-		typeof HTMLDialogElement.prototype.showModal === 'function'
-	);
-}
 
 /**
  * False when a script of the page closed the dialog, took it away or moved it. A
@@ -75,12 +78,23 @@ export function createLightbox(
 		current.state = 'ending';
 		current.stopWaiting();
 		current.controller.abort();
+		const { dialog, opener, previous } = current;
+		// The page behind cannot take focus. When it has it, the dialog was
+		// taken away and somebody went on, or another dialog lies above.
+		const focused = dialog.open ? focusedElement() : null;
+		const holder = dialog.contains( focused ) ? null : focused;
 		try {
-			current.dialog.close();
+			dialog.close();
 		} catch {
 			// Replaced by the page. The dialog goes all the same.
 		}
-		current.dialog.remove();
+		dialog.remove();
+		const own =
+			settings.returnFocus === 'current' ? items[ index ]!.opener : null;
+		returnFocus(
+			holder ? [ holder ] : [ own ?? opener, settings.focusFallback ],
+			previous
+		);
 		session = null;
 		emitter.emit( 'close', { index, item: items[ index ]! } );
 		if ( isDestroyed ) {
@@ -131,6 +145,7 @@ export function createLightbox(
 	/** Builds the dialog and shows it, or gives null and leaves nothing. */
 	function show( opener: HTMLElement | null ): Session | null {
 		const controller = new AbortController();
+		const previous = focusedElement();
 		let shell: ReturnType< typeof buildShell > | undefined;
 		try {
 			shell = buildShell( {
@@ -177,6 +192,8 @@ export function createLightbox(
 			// focus moves. A modal dialog nobody sees would block the page. The
 			// question also makes the browser work out where the fade starts.
 			const { display, visibility } = getComputedStyle( dialog );
+			// Chrome starts on the first button, where Enter would close.
+			moveFocus( dialog );
 			if (
 				dialog.open &&
 				! isDestroyed &&
@@ -185,6 +202,8 @@ export function createLightbox(
 			) {
 				return {
 					dialog,
+					opener,
+					previous,
 					controller,
 					state: 'open',
 					stopWaiting: () => {},
@@ -222,7 +241,7 @@ export function createLightbox(
 				session ||
 				isDestroyed ||
 				! items.length ||
-				! canShowModal() ||
+				! isSupported() ||
 				! documentBody()
 			) {
 				return false;

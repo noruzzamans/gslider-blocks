@@ -1,7 +1,8 @@
 // @vitest-environment-options { "url": "https://example.com/shop/page.html" }
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { MockInstance } from 'vitest';
 import { EVENT_NAMES } from '../../src/core/events.js';
-import { createLightbox } from '../../src/index.js';
+import { createLightbox, isSupported } from '../../src/index.js';
 import type {
 	ZenLightboxInstance,
 	ZenLightboxItem,
@@ -855,6 +856,192 @@ it( 'is safe while focus moves in and out of the dialog', () => {
 	}
 } );
 
+describe( 'focus on close', () => {
+	const names = [ 'opener', 'item', 'fallback', 'field' ] as const;
+	let focus: MockInstance< HTMLElement[ 'focus' ] >;
+	let page: Record< ( typeof names )[ number ], HTMLButtonElement >;
+
+	beforeEach( () => {
+		page = Object.fromEntries(
+			names.map( ( name ) => {
+				const button = document.createElement( 'button' );
+				document.body.append( button );
+				return [ name, button ];
+			} )
+		) as typeof page;
+		focus = vi.spyOn( HTMLElement.prototype, 'focus' );
+	} );
+	afterEach( () => {
+		for ( const [ options ] of focus.mock.calls ) {
+			expect( options ).toEqual( { preventScroll: true } );
+		}
+		focus.mockRestore();
+	} );
+
+	/** Opens and closes, and gives the name of what has focus then. */
+	function run(
+		options: ZenLightboxOptions,
+		opener: HTMLElement | null = page.opener,
+		whileOpen = () => {}
+	) {
+		const { lightbox } = create( options );
+		let atClose: Element | null = null;
+		lightbox.on( 'close', () => void ( atClose = document.activeElement ) );
+		lightbox.open( 0, { opener } );
+		whileOpen();
+		lightbox.close();
+		expect( document.activeElement ).toBe( atClose );
+		return names.find( ( name ) => page[ name ] === atClose );
+	}
+	const withOpener = ( opener?: HTMLElement ) => ( {
+		returnFocus: 'current' as const,
+		items: [ { src: 'a.jpg', ...( opener && { opener } ) } ],
+	} );
+
+	it( 'goes to the opener', () => {
+		expect( run( {} ) ).toBe( 'opener' );
+		// It had focus before, too.
+		expect( run( { focusFallback: page.fallback } ) ).toBe( 'opener' );
+		expect( run( { items: withOpener( page.item ).items } ) ).toBe(
+			'opener'
+		);
+	} );
+
+	it( 'goes to the element of the item shown last', () => {
+		expect( run( withOpener( page.item ) ) ).toBe( 'item' );
+		expect( run( withOpener() ) ).toBe( 'opener' );
+		page.item.remove();
+		expect( run( withOpener( page.item ) ) ).toBeUndefined();
+		const focusFallback = page.fallback;
+		expect( run( { ...withOpener( page.item ), focusFallback } ) ).toBe(
+			'fallback'
+		);
+	} );
+
+	it( 'goes to the fallback when the opener does not take it', () => {
+		const options = { focusFallback: page.fallback };
+		expect( run( options, null ) ).toBe( 'fallback' );
+		expect( run( options, document.body ) ).toBe( 'fallback' );
+		expect( run( options, document.createElement( 'button' ) ) ).toBe(
+			'fallback'
+		);
+		page.opener.disabled = true;
+		expect( run( options ) ).toBe( 'fallback' );
+		page.fallback.remove();
+		expect( run( options ) ).toBeUndefined();
+	} );
+
+	it( 'is left to the browser without an element', () => {
+		const wrong = { focus: () => expect.unreachable() } as never;
+		expect( run( {}, null ) ).toBeUndefined();
+		const warned = vi.spyOn( console, 'warn' ).mockReturnValue();
+		expect( run( { focusFallback: wrong }, wrong ) ).toBeUndefined();
+		expect( warned ).toHaveBeenCalledOnce();
+		warned.mockRestore();
+		// Only the dialog, once for each open.
+		expect( focus.mock.contexts ).toEqual( [
+			expect.any( HTMLDialogElement ),
+			expect.any( HTMLDialogElement ),
+		] );
+	} );
+
+	it( 'follows destroy() too', () => {
+		const { lightbox } = create();
+		const seen: ( Element | null )[] = [];
+		for ( const name of [ 'close', 'destroy' ] as const ) {
+			lightbox.on( name, () => void seen.push( document.activeElement ) );
+		}
+		lightbox.open( 0, { opener: page.opener } );
+		lightbox.destroy();
+		expect( seen ).toEqual( [ page.opener, page.opener ] );
+	} );
+
+	it( 'knows an opener in a shadow tree', () => {
+		for ( const mode of [ 'open', 'closed' ] as const ) {
+			const host = document.createElement( 'div' );
+			document.body.append( host );
+			const root = host.attachShadow( { mode } );
+			const opener = document.createElement( 'button' );
+			root.append( opener );
+			run( { focusFallback: page.fallback }, opener );
+			expect( document.activeElement ).toBe( host );
+			expect( root.activeElement ).toBe( opener );
+			host.remove();
+		}
+	} );
+
+	it( 'survives fields that hide the members', () => {
+		const form = document.createElement( 'form' );
+		form.tabIndex = -1;
+		for ( const name of [ 'focus', 'getRootNode' ] ) {
+			Object.defineProperty( form, name, { value: null } );
+		}
+		document.body.append( form );
+		// It had focus before, so only the check can tell that it took it.
+		HTMLElement.prototype.focus.call( form, { preventScroll: true } );
+		run( { focusFallback: page.fallback }, form );
+		expect( document.activeElement ).toBe( form );
+		form.blur();
+		Object.defineProperty( document, 'activeElement', {
+			configurable: true,
+			value: page.field,
+		} );
+		const { lightbox } = create( { focusFallback: page.fallback } );
+		lightbox.open( 0, { opener: form } );
+		lightbox.close();
+		Reflect.deleteProperty( document, 'activeElement' );
+		expect( document.activeElement ).toBe( form );
+	} );
+
+	it( 'does not take it from where somebody put it', async () => {
+		const options = { focusFallback: page.fallback };
+		// A handler of the opener sends it on.
+		page.opener.onfocus = () => page.field.focus( { preventScroll: true } );
+		expect( run( options ) ).toBe( 'field' );
+		page.opener.onfocus = null;
+		// Moved between the close of the browser and its event.
+		page.opener.focus( { preventScroll: true } );
+		const { lightbox } = create();
+		lightbox.open( 0, { opener: page.opener } );
+		parts().dialog.close();
+		page.field.focus( { preventScroll: true } );
+		await later();
+		expect( lightbox.isOpen ).toBe( false );
+		expect( document.activeElement ).toBe( page.field );
+	} );
+
+	it( 'does not take the way back of the browser for a choice', async () => {
+		page.item.focus( { preventScroll: true } );
+		const { lightbox } = create();
+		lightbox.open( 0, { opener: page.opener } );
+		parts().dialog.close();
+		page.item.focus( { preventScroll: true } );
+		await later();
+		expect( document.activeElement ).toBe( page.opener );
+	} );
+
+	it( 'does not take it after the page took the dialog away', () => {
+		const proto = HTMLDialogElement.prototype;
+		const { close } = proto;
+		for ( const name of [ 'opener', 'field' ] as const ) {
+			page.item.focus( { preventScroll: true } );
+			// The browser sends focus back when the library closes the dialog.
+			proto.close = function () {
+				close.call( this );
+				page.item.focus( { preventScroll: true } );
+			};
+			const whileOpen = () => {
+				dialogs()[ 0 ]!.remove();
+				if ( name === 'field' ) {
+					page.field.focus( { preventScroll: true } );
+				}
+			};
+			expect( run( {}, page.opener, whileOpen ) ).toBe( name );
+			proto.close = close;
+		}
+	} );
+} );
+
 it( 'has several lightboxes open at once', () => {
 	const lower = create();
 	const upper = create();
@@ -901,12 +1088,32 @@ it( 'ends every listener with the dialog', () => {
 	listen.mockRestore();
 } );
 
+it( 'needs a browser with modal dialogs', () => {
+	expect( isSupported() ).toBe( true );
+	const proto = HTMLDialogElement.prototype;
+	const { showModal } = proto;
+	Reflect.deleteProperty( proto, 'showModal' );
+	const nodes = document.querySelectorAll( '*' ).length;
+	const { lightbox, log } = create();
+	expect( isSupported() ).toBe( false );
+	expect( lightbox.open() ).toBe( false );
+	expect( log ).toEqual( [] );
+	expect( document.querySelectorAll( '*' ) ).toHaveLength( nodes );
+	proto.showModal = showModal;
+	vi.stubGlobal( 'HTMLDialogElement', undefined );
+	expect( isSupported() ).toBe( false );
+	expect( lightbox.open() ).toBe( false );
+	vi.unstubAllGlobals();
+} );
+
 /** Read by the type check. The function never runs. */
 export function types( lightbox: ZenLightboxInstance ) {
 	const options: ZenLightboxOptions = {
 		items: [ { src: 'a.jpg' } ],
 		labels: { close: 'Fermer' },
 		closeOnBackdrop: false,
+		returnFocus: 'current',
+		focusFallback: document.querySelector< HTMLElement >( 'main' ),
 		on: {
 			beforeclose: ( event ) => {
 				const cause: 'api' | 'button' | 'escape' | 'backdrop' =
@@ -921,6 +1128,8 @@ export function types( lightbox: ZenLightboxInstance ) {
 	lightbox.index = 1;
 	// @ts-expect-error No such option.
 	createLightbox( { ...options, item: list } );
+	// @ts-expect-error No such choice.
+	createLightbox( { returnFocus: 'fallback' } );
 	// @ts-expect-error No such label.
 	createLightbox( { labels: { open: 'A' } } );
 	// @ts-expect-error No such event.

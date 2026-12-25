@@ -93,6 +93,12 @@ export const CORE_OPTIONS = {
 	lang: { type: 'string', max: MAX_LANGUAGE_LENGTH, default: '' },
 	dir: { type: 'enum', values: [ 'auto', 'ltr', 'rtl' ], default: 'auto' },
 	closeOnBackdrop: { type: 'boolean', default: true },
+	returnFocus: {
+		type: 'enum',
+		values: [ 'opener', 'current' ],
+		default: 'opener',
+	},
+	focusFallback: { type: 'element', default: null },
 	on: { type: 'object', read: readListeners< ZenLightboxEventMap > },
 } as const satisfies KeyTable;
 
