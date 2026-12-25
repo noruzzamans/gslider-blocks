@@ -7,7 +7,7 @@
   "slideField": "",
   "presets": [],
   "allowedEffects": {},
-  "totalAttributes": 30,
+  "totalAttributes": 35,
   "slideItemSchema": {
     "type": "childBlock",
     "name": "gslider-blocks/flexi-content-item",
@@ -15,7 +15,13 @@
       "gslider-blocks/flexi-content"
     ]
   },
-  "allowedValues": {},
+  "allowedValues": {
+    "embedVideoType": [
+      "youtube",
+      "vimeo",
+      "upload"
+    ]
+  },
   "attributes": {
     "blockId": {
       "type": "string",
@@ -194,6 +200,26 @@
     "sliderItemOverlayOpacity": {
       "type": "number",
       "default": 0.5
+    },
+    "embedVideoType": {
+      "type": "string",
+      "default": "youtube"
+    },
+    "embedVideoUrl": {
+      "type": "string",
+      "default": ""
+    },
+    "embedVideoId": {
+      "type": "string",
+      "default": ""
+    },
+    "embedVideoMediaId": {
+      "type": "number",
+      "default": 0
+    },
+    "embedVideoMediaUrl": {
+      "type": "string",
+      "default": ""
     }
   }
 }
