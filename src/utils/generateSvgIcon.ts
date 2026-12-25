@@ -4,15 +4,16 @@ import {
 	isValidElement,
 	cloneElement,
 } from '@wordpress/element';
+import type { SVGProps } from 'react';
 import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
 
-const generateSvgIcon = ( iconName ) => {
+const generateSvgIcon = ( iconName?: string ) => {
 	if ( ! iconName ) {
 		return '';
 	}
 
 	const el = renderSVG( iconName );
-	if ( ! el || ! isValidElement( el ) ) {
+	if ( ! el || ! isValidElement< SVGProps< SVGSVGElement > >( el ) ) {
 		return '';
 	}
 

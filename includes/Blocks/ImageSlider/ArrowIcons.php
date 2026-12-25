@@ -78,7 +78,7 @@ if ( ! class_exists( ArrowIcons::class, false ) ) {
 
 		/**
 		 * Icons that save() draws itself and not from the library: ALIGN_SHAPES
-		 * of src/utils/savedIcon.js. Each is 18 wide and 12 high.
+		 * of src/utils/savedIcon.tsx. Each is 18 wide and 12 high.
 		 *
 		 * @since 1.2.5
 		 *
@@ -261,7 +261,7 @@ if ( ! class_exists( ArrowIcons::class, false ) ) {
 		private function read_drawing( string $name ): array {
 			$library = wp_json_file_decode( GSLIDER_DIR_PATH . 'assets/icon-library/font-awesome.json', array( 'associative' => true ) );
 			$shapes  = $library[ $name ]['svg'] ?? array();
-			// The same choice as in src/utils/savedIcon.js.
+			// The same choice as in src/utils/savedIcon.tsx.
 			$shape = $shapes['brands'] ?? $shapes['solid'] ?? array();
 			if ( empty( $shape['path'] ) || ! is_string( $shape['path'] ) ) {
 				return array();

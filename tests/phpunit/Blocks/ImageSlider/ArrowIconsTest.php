@@ -241,11 +241,11 @@ class ArrowIconsTest {
 			$this->assert_same( null === $icon, '' !== $result, 'No icon for ' . var_export( $icon, true ) . ( null === $icon ? ' but the default' : '' ) );
 		}
 
-		// The drawings of savedIcon.js, so the two cannot drift apart.
-		$source = (string) file_get_contents( ABSPATH . 'src/utils/savedIcon.js' );
+		// The drawings of savedIcon.tsx, so the two cannot drift apart.
+		$source = (string) file_get_contents( ABSPATH . 'src/utils/savedIcon.tsx' );
 		foreach ( array( 'align-center', 'align-left', 'align-right', 'align-justify' ) as $icon ) {
 			preg_match( '/ d="([^"]+)"/', $left( $icon ), $path );
-			$this->assert_same( 1, preg_match( "/'" . $icon . "': \{[^}]*d: '" . preg_quote( $path[1], '/' ) . "'/", $source ), "{$icon} is drawn as in savedIcon.js" );
+			$this->assert_same( 1, preg_match( "/'" . $icon . "': \{[^}]*d: '" . preg_quote( $path[1], '/' ) . "'/", $source ), "{$icon} is drawn as in savedIcon.tsx" );
 		}
 	}
 

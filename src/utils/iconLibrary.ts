@@ -6,6 +6,7 @@
  * storage is full or blocked.
  */
 import { __ } from '@wordpress/i18n';
+import type { IconLibrary } from './types';
 
 const STORAGE_KEY = 'iconData';
 const VERSION_KEY = 'iconDataVersion';
@@ -14,7 +15,7 @@ const VERSION_KEY = 'iconDataVersion';
  * The library of this page. Every block bundle has its own copy of this
  * module, so it is kept on the window for all of them.
  *
- * @return {{library: Object|null, hasRequested: boolean, request: Promise|null, hasFailed: boolean}} Shared state.
+ * @return Shared state.
  */
 export const getPageState = () => {
 	window.gsliderSavedIcons = window.gsliderSavedIcons || {
@@ -36,7 +37,9 @@ const getVersion = () => window.GSliderBlocksData?.iconsVersion || '';
 
 const readStorage = () => {
 	try {
-		const stored = JSON.parse( window.localStorage.getItem( STORAGE_KEY ) );
+		const stored = JSON.parse(
+			window.localStorage.getItem( STORAGE_KEY )!
+		);
 		return stored && typeof stored === 'object'
 			? {
 					library: stored,
@@ -52,7 +55,7 @@ const readStorage = () => {
 /**
  * The library, when this page or this browser already has it.
  *
- * @return {Object|null} Icon library.
+ * @return Icon library.
  */
 export const getLoadedLibrary = () => {
 	const state = getPageState();
@@ -68,10 +71,10 @@ export const getLoadedLibrary = () => {
 /**
  * Keeps a loaded library for this page and, where there is room, for the next.
  *
- * @param {Object} library Icon library.
- * @return {Object} The same library.
+ * @param library Icon library.
+ * @return The same library.
  */
-export const keepLibrary = ( library ) => {
+export const keepLibrary = ( library: IconLibrary ) => {
 	const state = getPageState();
 	state.library = library;
 	state.hasFailed = false;
@@ -88,7 +91,7 @@ export const keepLibrary = ( library ) => {
  * What is left when the file cannot be loaded: the copy of an older version of
  * the plugin, if the browser has one.
  *
- * @return {Object|null} Icon library.
+ * @return Icon library.
  */
 export const fallBackToOlderLibrary = () => {
 	const state = getPageState();
@@ -100,7 +103,7 @@ export const fallBackToOlderLibrary = () => {
 /**
  * Loads the library. Calls made while it loads share one request.
  *
- * @return {Promise<Object|null>} Icon library, or null when it cannot be loaded.
+ * @return Icon library, or null when it cannot be loaded.
  */
 export const fetchLibrary = () => {
 	const loaded = getLoadedLibrary();

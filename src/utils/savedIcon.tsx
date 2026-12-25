@@ -8,6 +8,7 @@
  * every browser that had not loaded the library before. save() and the deprecated versions print their icons through
  * this module instead. The markup is the same as renderSVG() prints.
  */
+import type { ReactNode, SVGProps } from 'react';
 import fetchSvgIcons from '@Components/icon-picker/components/fetchSvgicons';
 import parseSVG from '@Components/icon-picker/components/icon-picker/controls/parseIcon';
 import {
@@ -16,9 +17,10 @@ import {
 	getPageState,
 	keepLibrary,
 } from './iconLibrary';
+import type { IconLibrary } from './types';
 
 // The drawings renderSVG() has for these icons in place of the library's.
-const ALIGN_SHAPES = {
+const ALIGN_SHAPES: Record< string, SVGProps< SVGPathElement > > = {
 	'align-center': {
 		fillRule: 'evenodd',
 		clipRule: 'evenodd',
@@ -39,6 +41,8 @@ const ALIGN_SHAPES = {
 	},
 };
 
+type Save = ( props: object ) => ReactNode;
+
 let printsIcons = true;
 
 /**
@@ -53,7 +57,7 @@ let printsIcons = true;
  * request, the library is fetched in the background for the next page, and a
  * copy of an older version of the plugin is used until then.
  *
- * @return {Object|null} Icon library, or null when it cannot be loaded.
+ * @return Icon library, or null when it cannot be loaded.
  */
 const requestLibrary = () => {
 	const state = getPageState();
@@ -90,15 +94,17 @@ const getLibrary = () => {
 /**
  * Prints an icon in saved markup.
  *
- * @param {string} icon Icon slug.
- * @return {Element|null} The same element as renderSVG(), or null without one.
+ * @param icon Icon slug.
+ * @return The same element as renderSVG(), or null without one.
  */
-const renderSavedIcon = ( icon ) => {
+const renderSavedIcon = ( icon?: string ) => {
 	if ( ! printsIcons ) {
 		return null;
 	}
 	const name = typeof icon === 'string' ? parseSVG( icon ) : '';
-	const svg = name && getLibrary()?.[ name ]?.svg;
+	const svg = ( name && getLibrary()?.[ name ]?.svg ) as
+		| IconLibrary[ string ][ 'svg' ]
+		| undefined;
 	const shape = svg?.brands || svg?.solid;
 
 	if ( ! shape?.path ) {
@@ -128,7 +134,7 @@ const renderSavedIcon = ( icon ) => {
 	);
 };
 
-const saveWithoutIcons = ( save ) => ( props ) => {
+const saveWithoutIcons = ( save: Save ) => ( props: object ) => {
 	printsIcons = false;
 	try {
 		return save( props );
@@ -144,11 +150,14 @@ const saveWithoutIcons = ( save ) => ( props ) => {
  * They come last, so content that matches a version with icons is read exactly
  * as before. A block that matches one of them gets its icons on the next save.
  *
- * @param {Object[]} deprecated Deprecated versions of the block, newest first.
- * @param {Object}   current    Current `attributes`, `supports`, `apiVersion` and `save`.
- * @return {Object[]} Deprecated versions with and without icons.
+ * @param deprecated Deprecated versions of the block, newest first.
+ * @param current    Current `attributes`, `supports`, `apiVersion` and `save`.
+ * @return Deprecated versions with and without icons.
  */
-export const withIconlessVersions = ( deprecated, current ) => [
+export const withIconlessVersions = < Version extends { save: Save } >(
+	deprecated: Version[],
+	current: Version
+) => [
 	...deprecated,
 	...[ current, ...deprecated ].map( ( version ) => ( {
 		...version,
