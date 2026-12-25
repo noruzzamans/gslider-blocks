@@ -92,7 +92,7 @@ Page: `stress`, "The large image". The numbers in the images help you to see whe
 | T-25 | Phone | At the left and the right edge, drag on outward | The next image comes, and it is not zoomed | |
 | T-26 | Phone | Zoom in, lift one finger, drag on with the other | No jump | |
 | T-27 | Phone | Zoom in, turn the phone | The whole image fits the screen | |
-| T-28 | Phone | Double tap a number near a corner, twenty times in all, the first right after a swipe | At least 19 of 20 are followed: one zooms in at that number, the next one back | #1581 |
+| T-28 | Phone | Double tap a number near a corner, twenty times in all, the first right after a swipe | At least 19 of 20 are followed: one zooms in at that number, the next one back | |
 | T-29 | Phone | Zoom roughly for 30 seconds, also with a third finger | Nothing hangs, reloads or stays half zoomed | |
 | T-30 | Phone | Zoom in and start a drag at the very edge of the screen | Nothing is stuck afterwards | |
 | T-31 | Phone | Zoom in and out ten times | The page does not reload | |

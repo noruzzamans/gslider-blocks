@@ -370,3 +370,86 @@ test( 'a flick glides on and stops', async ( { page } ) => {
 	expect( ( await box( page ) ).x ).toBeLessThan( before.x - 90 );
 	expect( await state( page ) ).toEqual( { ...AT_REST, isZoomed: true } );
 } );
+
+/** Two taps, with a pause between them and a finger that is not still. */
+async function tapTwice( page: Page, place: Place, wait = 60, moved = 0 ) {
+	await page.evaluate(
+		async ( [ x, y, pause, by ] ) => {
+			const image = document.querySelector(
+				'.is-current .zenlightbox-image'
+			)!;
+			const send = ( type: string, clientX: number ) =>
+				image.dispatchEvent(
+					new PointerEvent( `pointer${ type }`, {
+						pointerId: 101,
+						pointerType: 'touch',
+						isPrimary: true,
+						bubbles: true,
+						cancelable: true,
+						composed: true,
+						clientX,
+						clientY: y,
+					} )
+				);
+			for ( const delay of [ pause, 0 ] ) {
+				send( 'down', x );
+				if ( by ) {
+					send( 'move', x + by );
+				}
+				send( 'up', x + by );
+				await new Promise( ( done ) => setTimeout( done, delay ) );
+			}
+		},
+		[ ...place, wait, moved ] as const
+	);
+}
+
+test( 'a double tap zooms to its place, and back', async ( { page } ) => {
+	const before = await box( page );
+	const place = [
+		before.x + before.width * 0.3,
+		before.y + before.height * 0.7,
+	] as const;
+	await tapTwice( page, place, 400 );
+	expect( await box( page ) ).toEqual( before );
+	await tapTwice( page, place );
+	const after = await box( page );
+	expect( after.width / before.width ).toBeCloseTo( 2, 2 );
+	expect(
+		Math.hypot(
+			after.x + after.width * 0.3 - place[ 0 ],
+			after.y + after.height * 0.7 - place[ 1 ]
+		)
+	).toBeLessThan( 2 );
+	expect( await state( page ) ).toEqual( { ...AT_REST, isZoomed: true } );
+	// The tap event of the slider does not come after such a move.
+	await tapTwice( page, place, 60, 3 );
+	expect( await box( page ) ).toEqual( before );
+	expect( await state( page ) ).toEqual( AT_REST );
+} );
+
+test( 'a tap on an arrow does not wait for a second one', async ( {
+	page,
+} ) => {
+	const isNext = await page
+		.locator( '.zenlightbox-arrow--next' )
+		.first()
+		.evaluate( ( arrow ) => {
+			for ( const type of [ 'pointerdown', 'pointerup' ] ) {
+				arrow.dispatchEvent(
+					new PointerEvent( type, {
+						pointerType: 'touch',
+						isPrimary: true,
+						bubbles: true,
+					} )
+				);
+			}
+			( arrow as HTMLElement ).click();
+			return new Promise( ( done ) =>
+				requestAnimationFrame( () =>
+					done( ( window as unknown as Lab ).lightbox.index === 1 )
+				)
+			);
+		} );
+	expect( isNext ).toBe( true );
+} );

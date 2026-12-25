@@ -201,6 +201,16 @@ it( 'leaves a video alone, also one with an image in it', async () => {
 	).not.toBeNull();
 	expect( lightbox.zoomIn() ).toBe( false );
 	expect( lightbox.zoomTo( 2 ) ).toBe( false );
+	const picture = document.querySelector( '.is-current img' )!;
+	for ( const type of [ 'down', 'up', 'down', 'up' ] ) {
+		picture.dispatchEvent(
+			new PointerEvent( `pointer${ type }`, {
+				bubbles: true,
+				pointerType: 'touch',
+				isPrimary: true,
+			} )
+		);
+	}
 	land();
 	touch( 'move', 2, false, [ 300, 100 ] );
 	expect( isZooming() ).toBe( false );
@@ -1159,4 +1169,83 @@ it( 'never glides when less motion is asked for', async () => {
 	expect( isZooming() ).toBe( false );
 	await pause( 40 );
 	expect( property( 'x' ) ).toBe( '50px' );
+} );
+
+/** Two taps of a finger at two places. */
+function tapTwice(
+	[ first, second ] = [
+		[ 90, 45 ],
+		[ 100, 50 ],
+	]
+) {
+	for ( const place of [ first, second ] ) {
+		touch( 'down', 1, true, place );
+		touch( 'up', 1, true, place );
+	}
+}
+
+/** What a finger touches is the image, and not the slide around it. */
+const onImage = () => {
+	const { dispatchEvent } = EventTarget.prototype;
+	vi.spyOn(
+		find( 'image' ).closest( '.is-current' )!,
+		'dispatchEvent'
+	).mockImplementation( ( event ) =>
+		dispatchEvent.call(
+			document.querySelector( '.is-current .zenlightbox-image' ),
+			event
+		)
+	);
+};
+
+it( 'toggles with a double tap around the second place', async () => {
+	const { lightbox, zooms } = create();
+	lightbox.open();
+	await load();
+	// Beside the image they do nothing.
+	tapTwice();
+	expect( zooms ).toEqual( [] );
+	onImage();
+	tapTwice();
+	expect( zooms ).toEqual( [ [ 0, 1, 2 ] ] );
+	expect( offset() ).toEqual( [ '-100px', '-50px' ] );
+	tapTwice();
+	expect( zooms.at( -1 ) ).toEqual( [ 0, 2, 1 ] );
+	expect( isZooming() ).toBe( false );
+} );
+
+it( 'has no double tap without `zoomDoubleTap`, and all the rest', async () => {
+	const { lightbox, zooms } = create( { zoomDoubleTap: false } );
+	lightbox.open();
+	await load();
+	onImage();
+	tapTwice();
+	expect( zooms ).toEqual( [] );
+	land();
+	touch( 'move', 2, false, [ 300, 100 ] );
+	await pause( 40 );
+	expect( scale() ).toBe( 2 );
+} );
+
+it( 'does not count a tap on the item before', async () => {
+	const { lightbox, zooms } = create();
+	lightbox.open();
+	await load();
+	await load();
+	onImage();
+	touch( 'down', 1, true );
+	touch( 'up', 1, true );
+	lightbox.goTo( 1 );
+	const image = document.querySelector( '.is-current .zenlightbox-image' )!;
+	for ( const type of [ 'pointerdown', 'pointerup' ] ) {
+		image.dispatchEvent(
+			new PointerEvent( type, {
+				bubbles: true,
+				pointerType: 'touch',
+				pointerId: 1,
+				isPrimary: true,
+			} )
+		);
+	}
+	expect( zooms ).toEqual( [] );
 } );

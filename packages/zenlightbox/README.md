@@ -296,6 +296,7 @@ const lightbox = createLightbox( { items, engine, modules: [ counter, caption ] 
 | clicks the image with a mouse or a pen | Zooms to that place, and back | `zoomClick: false` |
 | turns the mouse wheel | Zooms at the pointer | `zoomWheel: false` |
 | pinches on a trackpad | The same | `zoom: false` |
+| taps the image twice with a finger | Zooms to that place, and back | `zoomDoubleTap: false` |
 | moves two fingers on a touch screen | Zooms around the place between them | `zoom: false` |
 | drags a zoomed image with a finger, the mouse or a pen | Moves it. A drag outward that begins at its left or right edge brings the next item | `zoom: false` |
 | presses `+`, `=`, `-` or `0` | In, in, out, and back to the fitted image | `shortcuts: false` |
@@ -313,7 +314,7 @@ const lightbox = createLightbox( {
 } );
 ```
 
-What the fingers do was tested with events made by a script and is not yet tried on a phone. A double tap does not zoom.
+What the fingers do was tested with events made by a script and is not yet tried on a phone.
 
 ### Slideshow
 
@@ -439,6 +440,7 @@ A value of another type or outside its range counts as missing, and one warning 
 | `zoomMax` | `number` | `4` | 1 to 8 | The highest ratio. A small file stops earlier |
 | `zoomClick` | `boolean` | `true` | | A click on the image zooms to that place, and back |
 | `zoomWheel` | `boolean` | `true` | | The mouse wheel zooms |
+| `zoomDoubleTap` | `boolean` | `true` | | A double tap on the image zooms to that place, and back |
 | `slideshow` | `boolean` | `false` | | The module `slideshow` |
 | `slideshowInterval` | `number` | `4000` | 1000 to 60000 | How long each item stays, in milliseconds |
 | `slideshowAutoStart` | `boolean` | `false` | | Plays from the start. Not for a visitor who asked for less motion |
@@ -745,7 +747,7 @@ In Firefox 110 and 111 the lightbox opens, but those versions ignore the attribu
 **Known limits of this version**
 
 - **Nobody has tried it by hand on a phone or a tablet, or with a screen reader.** The list of those checks is in the repository, in `docs/manual-checks.md`.
-- **Zooming and moving an image with the fingers is not yet tried on a phone.** A double tap does not zoom. The buttons do all of it.
+- **Zooming and moving an image with the fingers is not yet tried on a phone.** The buttons do all of it.
 - **No fullscreen button on an iPhone.** Its browsers have fullscreen for videos only, so a video keeps the one of its own controls.
 - **Captions** are text or an element built in code, never a string of markup.
 - **Attributes** carry the fields of an item and no options.

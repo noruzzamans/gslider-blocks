@@ -30,6 +30,8 @@ function play( ...steps: Step[] ) {
 			canZoom: true,
 			canPan: false,
 			isAtEdge: () => false,
+			canTap: false,
+			time: 0,
 			...more,
 		} );
 		state = next.state;
@@ -300,6 +302,120 @@ describe( 'a pan', () => {
 	} );
 } );
 
+describe( 'a double tap', () => {
+	type Tap = [
+		start: number,
+		length?: number,
+		x?: number,
+		moved?: number,
+		more?: Partial< GestureInput >,
+	];
+	const tap = ( [ start, length = 50, x = 100, moved = 0, more ]: Tap ) =>
+		[
+			[ 'down', 1, x, 100, { canTap: true, time: start, ...more } ],
+			[ 'move', 1, x + moved, 100, { canTap: true, ...more } ],
+			[
+				'up',
+				1,
+				x + moved,
+				100,
+				{ canTap: true, time: start + length, ...more },
+			],
+		] satisfies Step[];
+	const taps = ( ...list: Tap[] ) =>
+		play( ...list.flatMap( ( one ) => tap( one ) ) );
+	const count = ( { effects }: ReturnType< typeof play > ) =>
+		effects.filter( ( effect ) => effect?.type === 'toggle' ).length;
+
+	it( 'toggles at the place of the second one', () => {
+		const { state, effects } = taps( [ 0 ], [ 200, 50, 110, 3 ] );
+		expect( effects.at( -1 ) ).toEqual( {
+			type: 'toggle',
+			x: 113,
+			y: 100,
+		} );
+		expect( state ).toEqual( START );
+	} );
+
+	it.each< [ string, number, Tap[] ] >( [
+		[ 'one tap', 0, [ [ 0 ] ] ],
+		[
+			'two at the longest time',
+			1,
+			[
+				[ 0, 300 ],
+				[ 600, 300 ],
+			],
+		],
+		[ 'a first one that is long', 0, [ [ 0, 301 ], [ 400 ] ] ],
+		[ 'a second one that is long', 0, [ [ 0 ], [ 200, 301 ] ] ],
+		[ 'two with a pause', 0, [ [ 0 ], [ 351 ] ] ],
+		[ 'two 30 pixels apart', 1, [ [ 0 ], [ 200, 50, 130 ] ] ],
+		[ 'two further apart', 0, [ [ 0 ], [ 200, 50, 131 ] ] ],
+		[ 'one that moves 9 pixels', 1, [ [ 0 ], [ 200, 50, 100, 9 ] ] ],
+		[ 'one that moves 10 pixels', 0, [ [ 0 ], [ 200, 50, 100, 10 ] ] ],
+		[ 'three quick taps', 1, [ [ 0 ], [ 200 ], [ 400 ] ] ],
+		[ 'four quick taps', 2, [ [ 0 ], [ 200 ], [ 400 ], [ 600 ] ] ],
+		[ 'a pause, and then two', 1, [ [ 0 ], [ 1000 ], [ 1200 ] ] ],
+	] )( 'knows %s', ( _name, expected, list ) => {
+		expect( count( taps( ...list ) ) ).toBe( expected );
+	} );
+
+	it.each< [ string, Partial< GestureInput > ] >( [
+		[ 'a mouse', { pointerType: 'mouse' } ],
+		[ 'a pen', { pointerType: 'pen' } ],
+		[ 'what cannot be tapped', { canTap: false } ],
+	] )( 'leaves %s alone', ( _name, more ) => {
+		expect(
+			count( taps( [ 0, 50, 100, 0, more ], [ 200, 50, 100, 0, more ] ) )
+		).toBe( 0 );
+	} );
+
+	const after = ( ...steps: Step[] ) =>
+		count( play( ...steps, ...tap( [ 200 ] ) ) );
+	const zoomed = { canTap: true, canPan: true };
+
+	it( 'is none after a pan, a pinch or a pull at the edge', () => {
+		expect(
+			after(
+				[ 'down', 1, 100, 100, zoomed ],
+				[ 'move', 1, 106, 100, zoomed ],
+				[ 'move', 1, 100, 100, zoomed ],
+				[ 'up', 1, 100, 100, zoomed ]
+			)
+		).toBe( 0 );
+		expect(
+			after(
+				[ 'down', 1, 100, 100, zoomed ],
+				[ 'move', 1, 106, 100, { ...zoomed, isAtEdge: () => true } ],
+				[ 'up', 1, 106, 100, zoomed ]
+			)
+		).toBe( 0 );
+		expect(
+			after(
+				[ 'down', 1, 100, 100, zoomed ],
+				[ 'down', 2, 200, 100, zoomed ],
+				[ 'up', 2, 200, 100, zoomed ],
+				[ 'up', 1, 100, 100, zoomed ]
+			)
+		).toBe( 0 );
+		expect(
+			after(
+				[ 'down', 1, 100, 100, zoomed ],
+				[ 'cancel', 1, 100, 100, zoomed ]
+			)
+		).toBe( 0 );
+	} );
+
+	it( 'works on a zoomed image, also with a small move', () => {
+		expect(
+			count(
+				taps( [ 0, 50, 100, 3, zoomed ], [ 200, 50, 100, 3, zoomed ] )
+			)
+		).toBe( 1 );
+	} );
+} );
+
 it( 'ends as it began when every finger is up, in any order', () => {
 	// The same sequence each time: a small generator with a fixed seed.
 	let seed = 7;
@@ -317,6 +433,8 @@ it( 'ends as it began when every finger is up, in any order', () => {
 				pick( 500 ),
 				{
 					canPan: pick( 4 ) > 0,
+					canTap: pick( 4 ) > 0,
+					time: ( round * 12 + step ) * 40,
 					isAtEdge: () => id === 1,
 					pointerType: id === 3 ? 'mouse' : 'touch',
 				},
@@ -333,7 +451,8 @@ it( 'ends as it began when every finger is up, in any order', () => {
 		}
 		down.forEach( ( id ) => steps.push( [ 'up', id ] ) );
 		const { state, effects } = play( ...steps );
-		expect( state ).toEqual( START );
+		// But for a tap that may be the first of two.
+		expect( { ...state, tap: null } ).toEqual( START );
 		// All that begins ends, and nothing else does.
 		let isOn = false;
 		for ( const effect of effects ) {
@@ -344,7 +463,12 @@ it( 'ends as it began when every finger is up, in any order', () => {
 			if ( effect?.type === 'pan' ) {
 				expect( effect.isFirst ).toBe( ! isOn );
 			}
-			isOn = effect ? ! isEnd && effect.type !== 'leave' : isOn;
+			if ( effect?.type === 'toggle' ) {
+				expect( isOn ).toBe( false );
+			}
+			isOn = effect
+				? ! [ 'end', 'leave', 'toggle' ].includes( effect.type )
+				: isOn;
 		}
 		expect( isOn ).toBe( false );
 	}

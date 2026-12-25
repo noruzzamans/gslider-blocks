@@ -1,8 +1,12 @@
 import {
+	DOUBLE_TAP_DISTANCE,
+	DOUBLE_TAP_MS,
 	GLIDE_FRICTION,
 	GLIDE_MIN_SPEED,
 	PAN_SLOP,
 	PINCH_MIN_DISTANCE,
+	TAP_MAX_MS,
+	TAP_SLOP,
 } from '../core/constants.js';
 import { prefersReducedMotion } from '../core/preferences.js';
 import type { Point, ZoomController } from '../engines/engine.js';
@@ -20,6 +24,10 @@ export interface GestureInput extends Point {
 	readonly canZoom: boolean;
 	/** Whether it is zoomed, so that a press here can move it. */
 	readonly canPan: boolean;
+	/** Whether two taps here zoom. */
+	readonly canTap: boolean;
+	/** In ms, from any start. */
+	readonly time: number;
 	/** Whether a move that way belongs to the track. */
 	readonly isAtEdge: ( direction: Direction ) => boolean;
 }
@@ -37,8 +45,13 @@ export interface GestureState {
 	 * nothing does.
 	 */
 	readonly mode: 'rest' | 'press' | 'pan' | 'pinch';
-	/** Where a press began. */
+	/** Where the first finger came down, and when. */
 	readonly origin: Point;
+	readonly time: number;
+	/** Whether that is a tap if it ends now. */
+	readonly isTap: boolean;
+	/** The tap before, which waits for a second one. No clock runs. */
+	readonly tap: ( Point & { readonly time: number } ) | null;
 	/** How far apart the two were when the pinch began. */
 	readonly distance: number;
 }
@@ -52,12 +65,17 @@ export type GestureEffect =
 	| ( Point & { readonly type: 'pan'; readonly isFirst: boolean } )
 	/** The rest of the gesture belongs to the track. */
 	| { readonly type: 'leave' }
+	/** The second of two taps. */
+	| ( Point & { readonly type: 'toggle' } )
 	| { readonly type: 'end'; readonly canGlide: boolean };
 
 export const START: GestureState = {
 	fingers: [],
 	mode: 'rest',
 	origin: { x: 0, y: 0 },
+	time: 0,
+	isTap: false,
+	tap: null,
 	distance: 0,
 };
 
@@ -72,8 +90,8 @@ export function reduceGesture(
 	state: GestureState,
 	input: GestureInput
 ): { state: GestureState; effect: GestureEffect | null } {
-	const { type, id, x, y, pointerType, isPrimary, canPan } = input;
-	const { fingers, mode, origin, distance } = state;
+	const { type, id, x, y, pointerType, isPrimary, canPan, time } = input;
+	const { fingers, mode, origin, distance, tap } = state;
 	const [ first ] = fingers;
 	const finger = { id, x, y, pointerType };
 	const same = { state, effect: null };
@@ -101,6 +119,9 @@ export function reduceGesture(
 					fingers: [ finger ],
 					mode: canPan ? 'press' : 'rest',
 					origin: { x, y },
+					time,
+					isTap: pointerType === 'touch',
+					tap,
 				},
 				effect: end(),
 			};
@@ -112,7 +133,12 @@ export function reduceGesture(
 		) {
 			return same;
 		}
-		const next = { ...state, fingers: [ first, finger ] };
+		const next = {
+			...state,
+			fingers: [ first, finger ],
+			isTap: false,
+			tap: null,
+		};
 		const apart = measure( first, finger );
 		return input.canZoom && apart >= PINCH_MIN_DISTANCE
 			? {
@@ -131,6 +157,7 @@ export function reduceGesture(
 		const next = {
 			...state,
 			fingers: fingers.length > 1 ? [ a, b ] : [ a ],
+			isTap: state.isTap && measure( finger, origin ) < TAP_SLOP,
 		};
 		if ( mode === 'pinch' ) {
 			return {
@@ -167,17 +194,30 @@ export function reduceGesture(
 			input.isAtEdge( dx < 0 ? 'left' : 'right' );
 		if ( ! canPan || isLeaving ) {
 			return {
-				state: { ...next, mode: 'rest' },
+				state: { ...next, mode: 'rest', isTap: false },
 				effect: canPan ? { type: 'leave' } : null,
 			};
 		}
 		return {
-			state: { ...next, mode: 'pan' },
+			state: { ...next, mode: 'pan', isTap: false },
 			effect: { type: 'pan', isFirst: true, x: dx, y: dy },
 		};
 	}
 	const left =
 		type === 'up' ? fingers.filter( ( other ) => other.id !== id ) : [];
+	if (
+		type === 'up' &&
+		state.isTap &&
+		input.canTap &&
+		time - state.time <= TAP_MAX_MS
+	) {
+		// A third tap begins a new pair.
+		return tap &&
+			state.time - tap.time <= DOUBLE_TAP_MS &&
+			measure( finger, tap ) <= DOUBLE_TAP_DISTANCE
+			? { state: START, effect: { type: 'toggle', x, y } }
+			: { state: { ...START, tap: { x, y, time } }, effect: null };
+	}
 	if ( ! left.length ) {
 		return { state: START, effect: end( type === 'up' ) };
 	}
@@ -212,6 +252,7 @@ export function createPinchRecognizer( {
 	controller,
 	signal,
 	canLeave,
+	canTap,
 	onStart,
 	onEnd,
 	onLeave,
@@ -222,6 +263,8 @@ export function createPinchRecognizer( {
 	signal: AbortSignal;
 	/** Whether there is another item to go to. */
 	canLeave: () => boolean;
+	/** Whether two taps on this element zoom. */
+	canTap: ( target: Element ) => boolean;
 	onStart: () => void;
 	/** The image stays as it is. `isCut` when it was not the hand. */
 	onEnd: ( isCut: boolean ) => void;
@@ -287,6 +330,8 @@ export function createPinchRecognizer( {
 
 	/** Ends all of it, and the pointers do nothing until the next gesture. */
 	function stop( isCut = true ) {
+		// The next tap may be on another image.
+		state = { ...state, tap: null };
 		if ( isActive || isGliding ) {
 			isActive = false;
 			isGliding = false;
@@ -396,6 +441,8 @@ export function createPinchRecognizer( {
 			canPan:
 				controller.ratio > 1 &&
 				! target.closest( '.zenlightbox-no-drag' ),
+			canTap: canTap( target ),
+			time: timeStamp,
 			isAtEdge: ( direction ) =>
 				canLeave() && controller.isAtEdge( direction ),
 		} );
@@ -424,6 +471,8 @@ export function createPinchRecognizer( {
 		} else if ( effect?.type === 'leave' ) {
 			isHeld = true;
 			onLeave();
+		} else if ( effect?.type === 'toggle' ) {
+			controller.toggle( effect );
 		} else if ( effect?.type === 'end' && isActive ) {
 			if ( effect.canGlide && glide( timeStamp ) ) {
 				isActive = false;

@@ -181,6 +181,12 @@ function setup( api: ModuleApi ) {
 				controller,
 				signal,
 				canLeave: () => lightbox.items.length > 1,
+				canTap: ( target ) =>
+					options.zoomDoubleTap === true &&
+					controller.maxRatio > 1 &&
+					// The end of a drag may bring another image.
+					! isDragging &&
+					!! attached?.media.contains( target ),
 				onStart() {
 					endRun();
 					isLeaving = false;
@@ -541,6 +547,7 @@ export const zoom: ZenLightboxModule = Object.freeze( {
 		zoomMax: { type: 'number', min: 1, max: 8, default: 4 },
 		zoomClick: { type: 'boolean', default: true },
 		zoomWheel: { type: 'boolean', default: true },
+		zoomDoubleTap: { type: 'boolean', default: true },
 	} as const ),
 	setup,
 } );
