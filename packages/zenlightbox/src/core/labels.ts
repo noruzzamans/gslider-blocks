@@ -29,6 +29,7 @@ export const DEFAULT_LABELS: Readonly<
 	videoPosition: 'Video {current} of {total}',
 	itemPosition: 'Item {current} of {total}',
 	positionWithText: '{position}: {text}',
+	caption: 'Caption',
 };
 
 /** A character that can be seen or spoken. A zero-width space is none. */

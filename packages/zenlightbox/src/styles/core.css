@@ -366,6 +366,7 @@ dialog.zenlightbox[open] {
 		.zenlightbox-error-retry,
 		.zenlightbox-embed-play,
 		.zenlightbox-embed-frame,
+		.zenlightbox-caption,
 		.zenlightbox-video
 	):focus-visible {
 	outline: var(--zenlightbox-focus-width) solid var(--zenlightbox-focus-color) !important;

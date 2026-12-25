@@ -12,7 +12,7 @@ const items = [ 1, 2, 3 ].map( ( number ) => ( {
 } ) );
 
 type Lightbox = { lightbox: ZenLightboxInstance };
-type Items = Omit< ImageItem, 'opener' >[];
+type Items = Omit< ImageItem, 'opener' | 'caption' >[];
 
 /** Opens the first item and waits for its image. */
 const open = ( page: Page, list: Items = items ) =>

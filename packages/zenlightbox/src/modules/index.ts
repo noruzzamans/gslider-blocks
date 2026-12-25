@@ -1,10 +1,11 @@
 import type { ZenLightboxModule } from '../core/module.js';
+import { caption } from './caption.js';
 import { counter } from './counter.js';
 import { embed } from './embed.js';
 import { video } from './video.js';
 import { zoom } from './zoom.js';
 
-export { counter, embed, video, zoom };
+export { caption, counter, embed, video, zoom };
 
 /**
  * Every module of the package, in the order of their set-up. Each file of this
@@ -12,6 +13,7 @@ export { counter, embed, video, zoom };
  */
 export const allModules: readonly ZenLightboxModule[] = Object.freeze( [
 	counter,
+	caption,
 	zoom,
 	video,
 	embed,

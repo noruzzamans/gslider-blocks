@@ -160,8 +160,10 @@ export interface ZenLightboxOptions {
 	 * order, when the option with its name is true.
 	 */
 	modules?: readonly ZenLightboxModule[];
-	/** The visible counter. True by default. Module `counter`. */
+	/** The visible position, such as "3 of 12". True by default. */
 	counter?: boolean;
+	/** The caption under the item. True by default. */
+	caption?: boolean;
 	/** Zoom of images. True by default. This and the next two: module `zoom`. */
 	zoom?: boolean;
 	/** What one step adds to the ratio or takes away, 0.1 to 2. 0.5 by default. */
@@ -171,9 +173,9 @@ export interface ZenLightboxOptions {
 	 * file has no more detail.
 	 */
 	zoomMax?: number;
-	/** Video file items. True by default. Module `video`. */
+	/** Items with a video file. True by default. */
 	video?: boolean;
-	/** YouTube and Vimeo items. True by default. Module `embed`. */
+	/** YouTube and Vimeo items. True by default. */
 	embed?: boolean;
 	/** Length of a move in ms, 0 to 2000. 300 by default. */
 	slideDuration?: number;
@@ -281,6 +283,8 @@ export interface ZenLightboxLabels {
 	itemPosition: Label;
 	/** Joins a `position` and the `text` of the item, or the text `error`. */
 	positionWithText: Label;
+	/** Name of the caption while it is longer than its box. */
+	caption: Label;
 }
 
 /**
@@ -296,8 +300,11 @@ interface ItemBase {
 	type?: ItemType;
 	/** Text alternative. Cut to 1,000 characters. */
 	alt?: string;
-	/** Always shown as text. Cut to 5,000 characters. */
-	caption?: string;
+	/**
+	 * A text, always shown as such and cut to 5,000 characters. Or an element
+	 * that a script built: it is shown as it is, and taken out again.
+	 */
+	caption?: string | HTMLElement;
 	/** Address of a small image for the thumbnail row. */
 	thumb?: string;
 	/** Pixels of the largest file, 1 to 100000. */
