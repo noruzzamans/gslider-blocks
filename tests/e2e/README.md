@@ -34,7 +34,7 @@ To keep the site running between runs, start it in another terminal with `node t
 
 ## On GitHub
 
-`.github/workflows/browser-tests.yml` runs them in Chrome on each pull request that changes a file a slider depends on. Four machines share the work, a fifth runs the two tests of filtered content on WordPress 6.6. They use the Chrome that GitHub installs, so there is nothing to download. A failed run keeps screenshots and traces for five days under "Artifacts". Before a release, start the workflow by hand from the Actions tab to run Firefox and WebKit as well.
+`.github/workflows/browser-tests.yml` runs them in Chrome on each pull request that changes a file a slider depends on. Four machines share the work, a fifth runs the tests of filtered content on WordPress 6.6. They use the Chrome that GitHub installs, so there is nothing to download. A failed run keeps screenshots and traces for five days under "Artifacts". Before a release, start the workflow by hand from the Actions tab to run Firefox and WebKit as well.
 
 ## Files
 

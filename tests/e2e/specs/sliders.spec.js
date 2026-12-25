@@ -299,6 +299,35 @@ for ( const [ slug, block, item ] of [
 	} );
 }
 
+// WordPress before 7.1 stores the arrows of an Author without tabindex.
+test( 'the arrows of a slider saved without unfiltered_html work with the keyboard', async ( {
+	page,
+} ) => {
+	await page.route( 'https://example.com/**', ( route ) => route.abort() );
+	await page.goto( '/filtered-image-slider-arrows-inside-default/' );
+	const slider = await new Slider( page, 'image-slider' ).ready();
+	const tabTo = async ( arrow ) => {
+		await expect( async () => {
+			await page.keyboard.press( 'Tab' );
+			await expect( arrow ).toBeFocused( { timeout: 100 } );
+		} ).toPass( { intervals: [ 0 ] } );
+	};
+
+	const first = await slider.view();
+	await tabTo( slider.prev );
+	await page.keyboard.press( 'Enter' );
+	const previous = await slider.view();
+	expect( previous ).not.toEqual( first );
+
+	await tabTo( slider.next );
+	await page.keyboard.press( 'Space' );
+	expect( await slider.view() ).toEqual( first );
+	await page.keyboard.press( 'Enter' );
+	const next = await slider.view();
+	expect( next ).not.toEqual( first );
+	expect( next ).not.toEqual( previous );
+} );
+
 test.describe( 'on a phone', () => {
 	test.use( { viewport: { width: 390, height: 844 }, hasTouch: true } );
 

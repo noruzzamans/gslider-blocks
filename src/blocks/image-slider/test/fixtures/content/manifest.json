@@ -276,6 +276,36 @@
 		"expects": "current"
 	},
 	{
+		"file": "filtered-wp66-1.2.1-default.html",
+		"savedWith": "1.2.1",
+		"origin": "filtered",
+		"expects": "deprecated"
+	},
+	{
+		"file": "filtered-wp66-arrows-inside-default.html",
+		"savedWith": "1.2.4",
+		"origin": "filtered",
+		"expects": "deprecated"
+	},
+	{
+		"file": "filtered-wp66-arrows-inside-icons.html",
+		"savedWith": "1.2.4",
+		"origin": "filtered",
+		"expects": "deprecated"
+	},
+	{
+		"file": "filtered-wp66-caption-desktop.html",
+		"savedWith": "1.2.4",
+		"origin": "filtered",
+		"expects": "deprecated"
+	},
+	{
+		"file": "filtered-wp66-lightbox.html",
+		"savedWith": "1.2.4",
+		"origin": "filtered",
+		"expects": "deprecated"
+	},
+	{
 		"file": "pattern-1.2.1-full-width-hero-slider.html",
 		"savedWith": "1.2.1",
 		"origin": "pattern",

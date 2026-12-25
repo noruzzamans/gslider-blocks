@@ -68,7 +68,7 @@ jobs:
           # whose editor loads the blocks: 6.6 is the first with the script
           # "react-jsx-runtime" that they need
           - part: filtered-oldest
-            tests: "'/editor[.]spec[.]js$' -g 'without unfiltered_html|an Author saves' --workers=1"
+            tests: "-g 'without unfiltered_html|an Author saves' --workers=1"
             wp: '6.6'
             site: minimal
     steps:

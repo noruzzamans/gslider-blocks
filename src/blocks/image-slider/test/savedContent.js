@@ -13,6 +13,8 @@
  * - `synthetic`: printed once from the save() of a deprecated version. It
  *   protects that version from later edits. It does not prove that a release
  *   wrote it like that.
+ * - `filtered`: what WordPress 6.6 stored when an Author saved a case of
+ *   fixtures/save or a `post`. Its filter took attributes and icons out.
  *
  * How to add a deprecation:
  *
@@ -222,5 +224,33 @@ describe( 'Old content of the Image Slider', () => {
 		expect( openSavedContent( read( file ) ).attributes.align ).toBe(
 			align
 		);
+	} );
+
+	// WordPress before 7.1 takes this out of what an Author saves. The `filtered`
+	// files show that a real one does.
+	it.each( manifest.filter( ( { origin } ) => origin !== 'filtered' ) )(
+		'reads $file the same after WordPress filtered it',
+		( { file } ) => {
+			const content = read( file );
+			const filtered = content
+				.replaceAll( ' tabindex="0"', '' )
+				.replace( /<svg.*?<\/svg>/gs, '' );
+			const opened = openSavedContent( filtered );
+			expect( opened.isValid ).toBe( true );
+			expect( opened.attributes ).toEqual(
+				openSavedContent( content ).attributes
+			);
+		}
+	);
+
+	it( 'stays valid when the same user saves it again and again', () => {
+		const file = 'filtered-wp66-arrows-inside-default.html';
+		const { resaved } = openSavedContent( read( file ) );
+		expect( resaved ).toContain( ' tabindex="0"' );
+		const again = openSavedContent(
+			resaved.replaceAll( ' tabindex="0"', '' )
+		);
+		expect( again.isValid ).toBe( true );
+		expect( again.resaved ).toBe( resaved );
 	} );
 } );
