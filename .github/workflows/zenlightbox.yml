@@ -118,22 +118,18 @@ jobs:
         # Chromium has every test, so two jobs share them. Firefox and WebKit
         # have the journey only, and every test when started by hand.
         include:
-          - name: chromium 1/2
-            id: chromium-1
-            project: chromium
-            options: --shard=1/2
-          - name: chromium 2/2
-            id: chromium-2
-            project: chromium
-            options: --shard=2/2
-          - name: firefox
-            id: firefox
-            project: firefox
-            options: ${{ github.event_name != 'workflow_dispatch' && 'journey' || '' }}
-          - name: webkit
-            id: webkit
+          - name: webkit engine
+            id: webkit-a
             project: webkit
-            options: ${{ github.event_name != 'workflow_dispatch' && 'journey' || '' }}
+            options: engine --repeat-each=2 --retries=0
+          - name: webkit engine again
+            id: webkit-b
+            project: webkit
+            options: engine --repeat-each=2 --retries=0
+          - name: webkit test alone
+            id: webkit-c
+            project: webkit
+            options: engine -g "taken back at once" --repeat-each=15 --retries=0
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

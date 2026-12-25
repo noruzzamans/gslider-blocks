@@ -449,13 +449,45 @@ for ( const loop of [ false, true ] ) {
 			await open( page, { loop } );
 			await page.evaluate( async () => {
 				const { lightbox } = window as unknown as Lab;
+				const track = document.querySelector< HTMLElement >(
+					'.zenlightbox-track'
+				)!;
+				const t0 = performance.now();
+				const trace: string[] = [];
+				( window as unknown as { trace: string[] } ).trace = trace;
+				const note = ( what: string ) =>
+					trace.push( `${ ( performance.now() - t0 ).toFixed( 1 ) } ${ what }` );
+				for ( const type of [ 'transitionrun', 'transitionstart', 'transitionend', 'transitioncancel' ] ) {
+					track.addEventListener( type, ( event ) => {
+						if ( event.target === track ) {
+							note( `${ type } trusted=${ event.isTrusted } inline=${ track.style.transform }/${ track.style.transitionDuration } at=${ getComputedStyle( track ).transform }` );
+						}
+					}, true );
+				}
+				let frames = 0;
+				const tick = ( time: number ) => {
+					note( `frame ts=${ ( time - t0 ).toFixed( 1 ) }` );
+					if ( ++frames < 40 ) {
+						requestAnimationFrame( tick );
+					}
+				};
+				requestAnimationFrame( tick );
+				lightbox.on( 'settle', ( { detail } ) => note( `settle ${ detail.index }` ) );
 				const changed = new Promise( ( done ) =>
-					lightbox.on( 'change', done )
+					lightbox.on( 'change', ( { detail } ) => {
+						note( `change ${ detail.index }` );
+						done( 0 );
+					} )
 				);
+				note( 'goTo 1' );
 				lightbox.goTo( 1 );
 				await changed;
+				note( 'goTo 0' );
 				lightbox.goTo( 0 );
 			} );
+			await page.waitForTimeout( 700 );
+			// eslint-disable-next-line no-console
+			console.log( `TRACE loop=${ loop }\n  ` + ( await page.evaluate( () => ( window as unknown as { trace: string[] } ).trace ) ).join( '\n  ' ) );
 			expect( await until( page, /settle/ ) ).toEqual( [
 				'change 1 api',
 				'change 0 api',
