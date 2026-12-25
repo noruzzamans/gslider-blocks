@@ -2777,9 +2777,9 @@ var saveWithoutIcons = (save) => (props) => {
     printsIcons = true;
   }
 };
-var withIconlessVersions = (deprecated, current) => [
+var withIconlessVersions = (deprecated, current2) => [
   ...deprecated,
-  ...[current, ...deprecated].map((version) => ({
+  ...[current2, ...deprecated].map((version) => ({
     ...version,
     save: saveWithoutIcons(version.save)
   }))
@@ -4961,30 +4961,45 @@ var styling_default = generateImageSliderStyle;
 
 // ../../src/utils/filteredSave.js
 var import_element = require("@wordpress/element");
-var withoutProps = (node, names) => {
+var withChangedProps = (node, change) => {
   if (Array.isArray(node)) {
-    return node.map((child) => withoutProps(child, names));
+    return node.map((child) => withChangedProps(child, change));
   }
   if (!(0, import_element.isValidElement)(node) || typeof node.type !== "string" && node.type !== import_element.Fragment) {
     return node;
   }
-  const { children, ...props } = Object.fromEntries(
-    Object.entries(node.props).filter(
-      ([name]) => !names.includes(name)
-    )
-  );
+  const { children, ...current2 } = node.props;
+  const props = change(current2, node.type);
   if (node.key !== null) {
     props.key = node.key;
   }
-  const inside = withoutProps(children, names);
+  const inside = withChangedProps(children, change);
   return Array.isArray(inside) ? (0, import_element.createElement)(node.type, props, ...inside) : (0, import_element.createElement)(node.type, props, inside);
 };
+var copyVersions = (versions2, change) => versions2.map((version) => ({
+  ...version,
+  save: (props) => withChangedProps(version.save(props), change)
+}));
 var withoutAttributes = (versions2, attributeSets) => attributeSets.filter((names) => names.length).flatMap(
-  (names) => versions2.map((version) => ({
-    ...version,
-    save: (props) => withoutProps(version.save(props), names)
-  }))
+  (names) => copyVersions(
+    versions2,
+    (props) => Object.fromEntries(
+      Object.entries(props).filter(
+        ([name]) => !names.includes(name)
+      )
+    )
+  )
 );
+var withNoopener = (versions2) => copyVersions(versions2, (props, type) => {
+  if (type !== "a" || typeof props.target !== "string") {
+    return { ...props };
+  }
+  const words = (props.rel ?? "").split(/\s+/).filter(Boolean);
+  return {
+    ...props,
+    rel: [.../* @__PURE__ */ new Set([...words, "noopener"])].join(" ")
+  };
+});
 
 // ../../src/blocks/image-slider/deprecated.js
 var import_block_editor2 = require("@wordpress/block-editor");
@@ -7293,16 +7308,21 @@ var v1_2_1_globalid = {
   }
 };
 var versions = [v1_2_1_globalid, v1_2_1, v1_2_0, v1_1_7, v1_1_6, v1_1_5];
-var withIconless = withIconlessVersions(versions, {
+var current = {
   apiVersion: block_default.apiVersion,
   supports: block_default.supports,
   attributes: attributes_default,
   save: Save
-});
+};
+var withIconless = withIconlessVersions(versions, current);
 var iconless = withIconless.slice(versions.length);
-var deprecated_default = [
+var withFiltered = [
   ...withIconless,
   ...withoutAttributes(iconless, [["tabIndex"]])
+];
+var deprecated_default = [
+  ...withFiltered,
+  ...withNoopener([current, ...withFiltered])
 ];
 
 // ../../src/blocks/image-slider/image-slider-entry.js
