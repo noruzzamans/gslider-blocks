@@ -610,7 +610,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				$effect = $is_post_carousel ? PostCarouselRenderer::resolve_carousel_effect( $attrs ) : CarouselEffect::resolve_effect( $attrs );
 			}
 
-			// The Image Slider fades only with one column on every device, and then shows one slide with no gap.
+			// The Image Slider fades, flips and cubes only with one column on every device, and then shows one slide with no gap.
 			$is_single_slide = false;
 			if ( 'gslider-blocks/image-slider' === $block_name && class_exists( SlideEffect::class ) ) {
 				$columns         = $attrs['carouselPerColumn'] ?? [];
@@ -734,6 +734,17 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 
 			if ( ( $is_query_carousel || $is_single_slide ) && 'fade' === $effect ) {
 				$config['fadeEffect'] = [ 'crossFade' => true ];
+			}
+
+			if ( $is_single_slide && 'flip' === $effect ) {
+				$config['flipEffect'] = [ 'slideShadows' => false ];
+			}
+
+			if ( $is_single_slide && 'cube' === $effect ) {
+				$config['cubeEffect'] = [
+					'shadow'       => false,
+					'slideShadows' => false,
+				];
 			}
 
 			if ( $uses_slider_type && 'creative' === $slide_effect ) {

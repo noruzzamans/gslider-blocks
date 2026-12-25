@@ -16,7 +16,17 @@ import type { SwiperOptions } from 'swiper/types';
 /** Number of columns per device, as stored or as printed. */
 type Columns = Partial< Responsive< number | string | undefined > >;
 
-const SINGLE_SLIDE_EFFECTS = [ 'fade' ];
+const SINGLE_SLIDE_EFFECTS = [ 'fade', 'flip', 'cube' ];
+
+/**
+ * Options of the effects that turn, without Swiper's shadows. The ones on the
+ * slides also draw on the empty area around an image that does not fill its
+ * slide. The one under the cube covers the caption and the dots.
+ */
+const EFFECT_OPTIONS: Record< string, SwiperOptions > = {
+	flip: { flipEffect: { slideShadows: false } },
+	cube: { cubeEffect: { shadow: false, slideShadows: false } },
+};
 
 /**
  * Whether an effect shows one slide at a time. Any other effect is left as it is.
@@ -95,6 +105,7 @@ export const withSlideEffect = (
 	return {
 		...settings,
 		...( effectSettings( effect ) as SwiperOptions ),
+		...EFFECT_OPTIONS[ effect! ],
 		breakpoints: Object.fromEntries(
 			Object.entries( breakpoints ?? {} ).map( ( [ width, values ] ) => [
 				width,

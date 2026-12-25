@@ -1244,7 +1244,17 @@ class BlockParserTest {
 		$this->assert_true( 'fade' === $fade_multi['attrs']['carouselEffect'], 'post-carousel attrs keep the stored effect' );
 
 		// Image Slider: the same rule, with one slide and no gap.
-		foreach ( [ 'fade' ] as $effect ) {
+		$own_options = [
+			'fade' => [ 'fadeEffect' => [ 'crossFade' => true ] ],
+			'flip' => [ 'flipEffect' => [ 'slideShadows' => false ] ],
+			'cube' => [
+				'cubeEffect' => [
+					'shadow'       => false,
+					'slideShadows' => false,
+				],
+			],
+		];
+		foreach ( [ 'fade', 'flip', 'cube' ] as $effect ) {
 			$image = $this->normalize(
 				[
 					'carouselEffect'       => $effect,
@@ -1253,7 +1263,8 @@ class BlockParserTest {
 				'gslider-blocks/image-slider'
 			)['swiperConfig'];
 			$this->assert_true( $effect === $image['effect'], "image-slider {$effect} runs with one column" );
-			$this->assert_true( ( 'fade' === $effect ? [ 'crossFade' => true ] : null ) === ( $image['fadeEffect'] ?? null ), "image-slider {$effect}: only fade has options" );
+			$options = array_intersect_key( $image, array_flip( [ 'fadeEffect', 'flipEffect', 'cubeEffect' ] ) );
+			$this->assert_true( $own_options[ $effect ] === $options, "image-slider {$effect} has its own options and no others" );
 			foreach ( $image['breakpoints'] as $breakpoint ) {
 				$this->assert_true( 1.0 === $breakpoint['slidesPerView'] && 0 === $breakpoint['spaceBetween'], "image-slider {$effect} shows one slide with no gap" );
 			}
@@ -1266,7 +1277,7 @@ class BlockParserTest {
 				],
 				'gslider-blocks/image-slider'
 			)['swiperConfig'];
-			$this->assert_true( 'slide' === $image['effect'] && ! array_key_exists( 'fadeEffect', $image ), "image-slider {$effect} slides with two columns on tablets" );
+			$this->assert_true( 'slide' === $image['effect'] && [] === array_intersect_key( $image, array_flip( [ 'fadeEffect', 'flipEffect', 'cubeEffect' ] ) ), "image-slider {$effect} slides with two columns on tablets" );
 			$this->assert_true( 2.0 === $image['breakpoints'][768]['slidesPerView'] && 20 === $image['breakpoints'][768]['spaceBetween'], "image-slider {$effect}: the columns and gaps stay when it slides" );
 		}
 		$image = $this->normalize(

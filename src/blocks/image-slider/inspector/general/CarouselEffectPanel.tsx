@@ -42,7 +42,7 @@ const CarouselEffectPanel = ( {
 				! showsSingleSlide( carouselEffect, carouselPerColumn ) && (
 					<p className="components-base-control__help">
 						{ __(
-							'Fade shows one slide at a time. It needs one column on every device; until then the slider slides.',
+							'Fade, Flip and Cube show one slide at a time. They need one column on every device; until then the slider slides.',
 							'gslider-blocks'
 						) }
 					</p>

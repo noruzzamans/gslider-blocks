@@ -13,7 +13,12 @@ import { join } from 'path';
  */
 import { showsSingleSlide, withSlideEffect } from '../slideEffect';
 
-const EFFECTS = [ 'fade' ];
+const EFFECT_OPTIONS = {
+	fade: { fadeEffect: { crossFade: true } },
+	flip: { flipEffect: { slideShadows: false } },
+	cube: { cubeEffect: { shadow: false, slideShadows: false } },
+};
+const EFFECTS = Object.keys( EFFECT_OPTIONS );
 
 const allDevices = ( value ) => ( {
 	Desktop: value,
@@ -66,9 +71,7 @@ describe( 'withSlideEffect', () => {
 
 			expect( result ).toEqual( {
 				...before,
-				...( effect === 'fade'
-					? { fadeEffect: { crossFade: true } }
-					: {} ),
+				...EFFECT_OPTIONS[ effect ],
 				breakpoints: {
 					0: { slidesPerView: 1, spaceBetween: 0, speed: 500 },
 					768: { slidesPerView: 1, spaceBetween: 0, speed: 600 },

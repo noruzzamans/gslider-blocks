@@ -153,7 +153,7 @@ const PAGES = {
 	],
 	// A stored gap, which these effects do not use.
 	...Object.fromEntries(
-		[ 'fade' ].map( ( effect ) => [
+		[ 'fade', 'flip', 'cube' ].map( ( effect ) => [
 			`image-${ effect }`,
 			[
 				[
