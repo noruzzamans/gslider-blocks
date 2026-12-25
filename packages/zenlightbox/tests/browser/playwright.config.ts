@@ -38,11 +38,11 @@ export default defineConfig( {
 				viewport: { width: 1280, height: 900 },
 			},
 		},
-		// One journey for now, until #1603 has sorted the other specs. Needs
-		// `npx playwright install firefox webkit` once.
+		// Every spec, as in Chromium. A pull request runs the journey only, see
+		// README.md beside this file. Needs `npx playwright install firefox
+		// webkit` once.
 		{
 			name: 'firefox',
-			testMatch: 'journey.spec.ts',
 			use: {
 				...devices[ 'Desktop Firefox' ],
 				viewport: { width: 1280, height: 900 },
@@ -50,9 +50,11 @@ export default defineConfig( {
 		},
 		{
 			name: 'webkit',
-			testMatch: 'journey.spec.ts',
 			use: {
 				...devices[ 'Desktop Safari' ],
+				// As the other two: with 2 an image has half as many pixels to zoom
+				// into. The journey takes the 2 of the device again.
+				deviceScaleFactor: 1,
 				viewport: { width: 1280, height: 900 },
 			},
 		},

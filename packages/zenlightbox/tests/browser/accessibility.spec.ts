@@ -177,7 +177,8 @@ const readStops = ( page: Page ) =>
 		]
 			.filter(
 				( stop ) =>
-					stop.tabIndex >= 0 &&
+					// WebKit gives a video with controls -1, and stops there.
+					( stop.tabIndex >= 0 || stop.localName === 'video' ) &&
 					! stop.matches( ':disabled' ) &&
 					! stop.closest( '[inert]' ) &&
 					stop.checkVisibility( { visibilityProperty: true } )
@@ -187,6 +188,21 @@ const readStops = ( page: Page ) =>
 				kind: kinds.findIndex( ( kind ) => stop.matches( kind ) ),
 			} ) );
 	} );
+
+/** Focuses the last element with this name. */
+const focusStop = ( page: Page, name: string ) =>
+	dialog( page ).evaluate(
+		( node, wanted ) =>
+			[ ...node.querySelectorAll< HTMLElement >( '*' ) ]
+				.reverse()
+				.find(
+					( stop ) =>
+						stop.getAttribute( 'aria-label' ) === wanted ||
+						stop.localName === wanted
+				)!
+				.focus(),
+		name
+	);
 
 /**
  * Presses a key and gives the stops that focus came to. More than one press
@@ -270,6 +286,7 @@ test.describe( 'name and focus', () => {
 	for ( const name of DIALOG_STATES ) {
 		test( `Tab goes in the order of the tree: ${ name }`, async ( {
 			page,
+			browserName,
 		} ) => {
 			// Chrome passes a frame that has nothing to stop at. A player has.
 			await page.route(
@@ -301,13 +318,17 @@ test.describe( 'name and focus', () => {
 			expect( kinds ).toEqual( [ ...kinds ].sort( ( a, b ) => a - b ) );
 			expect( visited.slice( 0, names.length ) ).toEqual( names );
 			// And back, from behind the last one.
+			const way = [ ...names ].reverse();
 			await dialog( page ).focus();
+			if ( browserName === 'firefox' ) {
+				// Back from a dialog it goes nowhere, also from a plain one. So the
+				// way begins on the last stop.
+				await focusStop( page, way.shift()! );
+			}
 			const back = ( await pressThrough( page, 'Shift+Tab', 40 ) ).filter(
 				Boolean
 			);
-			expect( back.slice( 0, names.length ) ).toEqual(
-				[ ...names ].reverse()
-			);
+			expect( back.slice( 0, way.length ) ).toEqual( way );
 		} );
 	}
 

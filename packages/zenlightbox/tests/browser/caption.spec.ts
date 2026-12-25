@@ -154,7 +154,11 @@ test.describe( 'with a finger', () => {
 		isMobile: true,
 	} );
 
-	test( 'scrolls 600 characters, and the page stays', async ( { page } ) => {
+	test( 'scrolls 600 characters, and the page stays', async ( {
+		page,
+		browserName,
+	} ) => {
+		test.skip( browserName !== 'chromium', 'a finger needs DevTools' );
 		await page.evaluate( () => window.scrollTo( 0, 200 ) );
 		await open( page, LONG.slice( 0, 600 ), 'Short', '' );
 		const { x, y, width, height } =

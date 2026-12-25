@@ -77,12 +77,13 @@ jobs:
   browser:
     name: Browser Tests (${{ matrix.name }})
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # The whole suite in Firefox takes about ten minutes, when started by hand
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        # Firefox and WebKit have the journey only, see playwright.config.ts.
-        # Chromium has every test, so two jobs share them.
+        # Chromium has every test, so two jobs share them. Firefox and WebKit
+        # have the journey only, and every test when started by hand.
         include:
           - name: chromium 1/2
             id: chromium-1
@@ -95,9 +96,11 @@ jobs:
           - name: firefox
             id: firefox
             project: firefox
+            options: ${{ github.event_name != 'workflow_dispatch' && 'journey' || '' }}
           - name: webkit
             id: webkit
             project: webkit
+            options: ${{ github.event_name != 'workflow_dispatch' && 'journey' || '' }}
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -128,8 +131,9 @@ jobs:
         env:
           ZENLIGHTBOX_CHANNEL: chrome
 
-      - name: Upload Screenshots and Traces of Failed Tests
-        if: failure()
+      # Started by hand, also the green run: the journey takes screenshots
+      - name: Upload Screenshots and Traces
+        if: failure() || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: zenlightbox-browser-tests-${{ matrix.id }}

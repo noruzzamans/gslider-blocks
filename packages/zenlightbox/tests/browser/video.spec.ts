@@ -79,7 +79,14 @@ async function start( page: Page, index = 0 ) {
 
 test.beforeEach( ( { page } ) => page.goto( '/demo/index.html' ) );
 
-test( 'waits for the visitor, with its captions', async ( { page } ) => {
+test( 'waits for the visitor, with its captions', async ( {
+	page,
+	browserName,
+} ) => {
+	test.skip(
+		browserName === 'webkit',
+		'this build plays no video as Safari does'
+	);
 	await open( page );
 	await expect( videoOf( page ) ).toBeVisible();
 	await expect
@@ -166,7 +173,11 @@ test( 'stops and lets its file go at close', async ( { page } ) => {
 	expect( ( await log( page ) ).at( -1 ) ).toBe( 'video 0 false' );
 } );
 
-test( 'keeps its keys, and Escape closes', async ( { page } ) => {
+test( 'keeps its keys, and Escape closes', async ( { page, browserName } ) => {
+	test.skip(
+		browserName === 'webkit',
+		'this build plays no video as Safari does'
+	);
 	await open( page );
 	await expect( videoOf( page ) ).toBeVisible();
 	await page.keyboard.press( 'Tab' );
@@ -183,7 +194,14 @@ test( 'keeps its keys, and Escape closes', async ( { page } ) => {
 	await expect( page.locator( 'dialog' ) ).toHaveCount( 0 );
 } );
 
-test( 'with a poster the file is not asked for', async ( { page } ) => {
+test( 'with a poster the file is not asked for', async ( {
+	page,
+	browserName,
+} ) => {
+	test.skip(
+		browserName === 'webkit',
+		'this build plays no video as Safari does'
+	);
 	const files: string[] = [];
 	page.on( 'request', ( request ) => files.push( request.url() ) );
 	await open( page, { poster: IMAGE } );

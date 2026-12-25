@@ -8,7 +8,14 @@ import { expect, test } from './helpers/base.js';
 
 // The browser of the run hides every scrollbar unless it is told not to.
 test.use( {
-	launchOptions: { ignoreDefaultArgs: [ '--hide-scrollbars' ] },
+	launchOptions: {
+		ignoreDefaultArgs: [ '--hide-scrollbars' ],
+		// Firefox draws them over the page otherwise.
+		firefoxUserPrefs: {
+			'ui.useOverlayScrollbars': 0,
+			'widget.gtk.overlay-scrollbars.enabled': false,
+		},
+	},
 } );
 
 const TOP = 400;
@@ -91,7 +98,8 @@ test( 'the wheel moves the page while the lightbox is closed', async ( {
 } );
 
 for ( const lock of [ 'contain', 'root' ] as const ) {
-	test( `nothing moves with "${ lock }"`, async ( { page } ) => {
+	test( `nothing moves with "${ lock }"`, async ( { page, browserName } ) => {
+		test.skip( browserName === 'webkit', 'no scrollbar takes place there' );
 		// It proves nothing about a shift where no scrollbar takes place.
 		expect(
 			await page.evaluate(
@@ -417,6 +425,10 @@ test( 'a dialog of the page above keeps its keys', async ( { page } ) => {
 	} );
 	const field = page.locator( '#upper input' );
 	await field.focus();
+	// WebKit puts the caret at the start, the others at the end.
+	await field.evaluate( ( node ) =>
+		( node as HTMLInputElement ).setSelectionRange( 2, 2 )
+	);
 	await page.keyboard.press( 'ArrowLeft' );
 	await page.keyboard.press( 'Space' );
 	await expect( field ).toHaveValue( 'a b' );
@@ -523,7 +535,11 @@ test.describe( 'on a phone', () => {
 			] )
 		);
 
-	test( 'a finger does not move the page', async ( { page } ) => {
+	test( 'a finger does not move the page', async ( {
+		page,
+		browserName,
+	} ) => {
+		test.skip( browserName !== 'chromium', 'a finger needs DevTools' );
 		await drag( page, 200, 500 );
 		expect(
 			await page.evaluate( () => window.scrollY ),
@@ -541,7 +557,11 @@ test.describe( 'on a phone', () => {
 		await expect( page.locator( 'dialog' ) ).toHaveCount( 1 );
 	} );
 
-	test( 'two fingers do not zoom the page', async ( { page } ) => {
+	test( 'two fingers do not zoom the page', async ( {
+		page,
+		browserName,
+	} ) => {
+		test.skip( browserName !== 'chromium', 'a finger needs DevTools' );
 		const pinch = () =>
 			touch( page, ( step ) => [
 				[ 200, 300 - step * 12 ],
