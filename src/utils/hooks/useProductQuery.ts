@@ -20,30 +20,43 @@ import {
 	showsFeaturedFirst,
 	STORE_PRODUCTS_PATH,
 } from '../getProductQueryArgs';
+import type { ProductTaxonomies, StoreProduct, StoreQueryArgs } from '../types';
+
+interface ProductQueryState {
+	products: StoreProduct[];
+	isLoading: boolean;
+	/** An answer of the REST API brings its code. */
+	error: ( Error & { code?: string } ) | null;
+}
 
 /**
  * IDs from a core REST response of `_fields=id` rows.
  *
- * @param {*} rows Response.
- * @return {number[]} IDs.
+ * @param rows Response.
+ * @return IDs.
  */
-const idsOf = ( rows ) =>
-	( Array.isArray( rows ) ? rows : [] ).map( ( row ) => row?.id );
+const idsOf = ( rows: unknown ) =>
+	( Array.isArray( rows ) ? rows : [] ).map(
+		( row: { id?: number } | null ) => row?.id
+	);
 
 /**
  * Featured products first, then the others, each in the query's order: the
  * Store API cannot order by featured, so it is asked twice and the lists are
  * joined before the offset and the count apply.
  *
- * @param {Object}      args   Store API arguments.
- * @param {AbortSignal} signal Abort signal.
- * @return {Promise<Array>} Store API products.
+ * @param args   Store API arguments.
+ * @param signal Abort signal.
+ * @return Store API products.
  */
-const fetchFeaturedFirst = async ( args, signal ) => {
+const fetchFeaturedFirst = async (
+	args: StoreQueryArgs,
+	signal?: AbortSignal
+) => {
 	const { offset = 0, ...rest } = args;
 	const count = Number( args.per_page ) || 1;
-	const request = ( featured ) =>
-		apiFetch( {
+	const request = ( featured: boolean ) =>
+		apiFetch< StoreProduct[] >( {
 			path: addQueryArgs( STORE_PRODUCTS_PATH, {
 				...rest,
 				per_page: Math.min( 100, count + Number( offset ) ),
@@ -69,23 +82,23 @@ const fetchFeaturedFirst = async ( args, signal ) => {
  *
  * Products in excluded categories or tags are found first and left out.
  *
- * @param {Object}      args          Store API arguments.
- * @param {string|null} excludePath   Core REST request of the excluded categories and tags.
- * @param {string|null} idPath        Core REST request of the author and custom field filters.
- * @param {string|null} orderPath     Core REST request of the custom field order.
- * @param {boolean}     featuredFirst Whether featured products come first.
- * @param {AbortSignal} signal        Abort signal.
- * @return {Promise<Array>} Store API products.
+ * @param args          Store API arguments.
+ * @param excludePath   Core REST request of the excluded categories and tags.
+ * @param idPath        Core REST request of the author and custom field filters.
+ * @param orderPath     Core REST request of the custom field order.
+ * @param featuredFirst Whether featured products come first.
+ * @param signal        Abort signal.
+ * @return Store API products.
  */
 const fetchProducts = async (
-	args,
-	excludePath,
-	idPath,
-	orderPath,
-	featuredFirst,
-	signal
+	args: StoreQueryArgs,
+	excludePath: string | null,
+	idPath: string | null,
+	orderPath: string | null,
+	featuredFirst: boolean,
+	signal?: AbortSignal
 ) => {
-	let next = args;
+	let next: StoreQueryArgs | null = args;
 	if ( excludePath ) {
 		next = excludeIds(
 			next,
@@ -109,14 +122,14 @@ const fetchProducts = async (
 	}
 	return featuredFirst
 		? fetchFeaturedFirst( next, signal )
-		: apiFetch( {
+		: apiFetch< StoreProduct[] >( {
 				path: addQueryArgs( STORE_PRODUCTS_PATH, next ),
 				signal,
 		  } );
 };
 
 /** Responses kept for the editor session, so a repeated query is instant. */
-const cache = new Map();
+const cache = new Map< string, StoreProduct[] >();
 
 /** Most responses kept; the oldest goes first. */
 const MAX_CACHED = 50;
@@ -124,29 +137,29 @@ const MAX_CACHED = 50;
 /**
  * Remember a response for a request path.
  *
- * @param {string} path     Request path with its query string.
- * @param {Array}  products Store API products.
+ * @param path     Request path with its query string.
+ * @param products Store API products.
  */
-const remember = ( path, products ) => {
+const remember = ( path: string, products: StoreProduct[] ) => {
 	cache.delete( path );
 	cache.set( path, products );
 	if ( cache.size > MAX_CACHED ) {
-		cache.delete( cache.keys().next().value );
+		cache.delete( cache.keys().next().value! );
 	}
 };
 
 /**
  * The state for a request path before it is fetched.
  *
- * @param {string|null} path Request path, or null when no product can match.
- * @return {Object} Hook state.
+ * @param path Request path, or null when no product can match.
+ * @return Hook state.
  */
-const initialState = ( path ) => {
+const initialState = ( path: string | null ): ProductQueryState => {
 	if ( ! path ) {
 		return { products: [], isLoading: false, error: null };
 	}
 	if ( cache.has( path ) ) {
-		return { products: cache.get( path ), isLoading: false, error: null };
+		return { products: cache.get( path )!, isLoading: false, error: null };
 	}
 	return { products: [], isLoading: true, error: null };
 };
@@ -163,18 +176,18 @@ const initialState = ( path ) => {
  * returns no products. Only the query attributes count, so a style change
  * does not fetch again.
  *
- * @param {Object} attributes       Block attributes.
- * @param {number} currentProductId ID of the product being edited, 0 when it is not a product.
- * @param {Object} taxonomies       The store's taxonomies, from useProductTaxonomies().
- * @param {Array}  skuProductIds    Products of the SKUs, from useSkuLookup().
- * @return {{products: Array, isLoading: boolean, error: (Error|null)}} Products, loading state and the request error.
+ * @param attributes       Block attributes.
+ * @param currentProductId ID of the product being edited, 0 when it is not a product.
+ * @param taxonomies       The store's taxonomies, from useProductTaxonomies().
+ * @param skuProductIds    Products of the SKUs, from useSkuLookup().
+ * @return Products, loading state and the request error.
  */
 export const useProductQuery = (
-	attributes = {},
+	attributes: Record< string, unknown > = {},
 	currentProductId = 0,
-	taxonomies = null,
-	skuProductIds = []
-) => {
+	taxonomies: ProductTaxonomies | null = null,
+	skuProductIds: number[] = []
+): ProductQueryState => {
 	const args = getProductQueryArgs(
 		attributes,
 		currentProductId,
@@ -225,7 +238,7 @@ export const useProductQuery = (
 				: new AbortController();
 
 		fetchProducts(
-			args,
+			args!,
 			excludePath,
 			idPath,
 			orderPath,
@@ -234,7 +247,7 @@ export const useProductQuery = (
 		)
 			.then( ( products ) => {
 				const list = Array.isArray( products ) ? products : [];
-				remember( path, list );
+				remember( path!, list );
 				if ( active ) {
 					setState( {
 						path,

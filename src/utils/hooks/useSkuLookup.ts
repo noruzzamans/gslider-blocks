@@ -13,12 +13,13 @@ import {
 	STORE_PRODUCTS_PATH,
 	matchSkus,
 } from '../getProductQueryArgs';
+import type { StoreProduct } from '../types';
 
 /** Waiting time before typed SKUs are looked up. */
 const LOOKUP_DELAY = 300;
 
 /** Lookups kept for the editor session, keyed by the SKU list. */
-const cache = new Map();
+const cache = new Map< string, ReturnType< typeof matchSkus > >();
 
 /**
  * Products of a list of SKUs, for the editor preview and the Products
@@ -27,10 +28,10 @@ const cache = new Map();
  * draft or deleted product's SKU counts as not found, and it does not show
  * on the page either.
  *
- * @param {string[]} skus SKUs; an empty list looks nothing up.
- * @return {{ids: number[], unknown: string[], isLoading: boolean}} Product IDs in order, SKUs not found, and whether the lookup runs.
+ * @param skus SKUs; an empty list looks nothing up.
+ * @return Product IDs in order, SKUs not found, and whether the lookup runs.
  */
-export const useSkuLookup = ( skus ) => {
+export const useSkuLookup = ( skus: string[] ) => {
 	const key = skus.join( ',' );
 	const [ state, setState ] = useState( () => ( {
 		key,
@@ -43,12 +44,12 @@ export const useSkuLookup = ( skus ) => {
 			return;
 		}
 		if ( cache.has( key ) ) {
-			setState( { key, ...cache.get( key ) } );
+			setState( { key, ...cache.get( key )! } );
 			return;
 		}
 		let active = true;
 		const timer = setTimeout( () => {
-			apiFetch( {
+			apiFetch< StoreProduct[] >( {
 				path: addQueryArgs( STORE_PRODUCTS_PATH, {
 					sku: key,
 					per_page: MAX_PRODUCTS * 2,

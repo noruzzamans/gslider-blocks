@@ -7,6 +7,27 @@
  */
 import { date as siteDate } from '@wordpress/date';
 import { parsePostIds } from './getPostQueryArgs';
+import type { ProductTaxonomies, StoreProduct, StoreQueryArgs } from './types';
+
+/** As saved in the post. Each read below checks what it gets. */
+type Attributes = Record< string, unknown >;
+
+type ProductQueryOptions = ReturnType< typeof parseProductQueryOptions >;
+
+type PublishedRange = Pick< StoreQueryArgs, 'after' | 'before' >;
+
+/** Arguments of a core REST request that only lists product IDs. */
+type ProductIdArgs = {
+	per_page: number;
+	_fields: string;
+	downloadable?: string;
+	virtual?: string;
+	author?: number[];
+	author_exclude?: number[];
+	meta_key?: string;
+	meta_compare?: string;
+	meta_value?: string;
+};
 
 /** Product sources, as ProductQueryBuilder::SOURCES. */
 export const PRODUCT_SOURCES = [
@@ -55,10 +76,10 @@ export const PUBLISHED_RANGES = [ 'any', 'dates', 'last_days' ];
 /**
  * A price from a field, as ProductQueryBuilder::read_price() reads it.
  *
- * @param {*} raw Field value.
- * @return {number|null} Zero or above, or null when empty.
+ * @param raw Field value.
+ * @return Zero or above, or null when empty.
  */
-export const readPrice = ( raw ) => {
+export const readPrice = ( raw: unknown ) => {
 	const text = String( raw ?? '' )
 		.trim()
 		.replace( ',', '.' );
@@ -71,16 +92,16 @@ export const readPrice = ( raw ) => {
 /**
  * The Store API price arguments, in the currency's minor units.
  *
- * @param {Object} options Parsed options.
- * @return {Object} `min_price` and `max_price` when set.
+ * @param options Parsed options.
+ * @return `min_price` and `max_price` when set.
  */
 /**
  * The price range the options ask for, as ProductQueryBuilder::price_ids() reads it.
  *
- * @param {Object} options Parsed options.
- * @return {Array} Lowest and highest price, each a number or null.
+ * @param options Parsed options.
+ * @return Lowest and highest price, each a number or null.
  */
-const priceRange = ( options ) => {
+const priceRange = ( options: ProductQueryOptions ) => {
 	let { priceMin: min, priceMax: max } = options;
 	if ( options.freeProducts === 'only' ) {
 		min = 0;
@@ -96,21 +117,21 @@ const priceRange = ( options ) => {
  * Whether the highest price is zero. The Store API skips a zero price
  * filter, so the preview asks for one minor unit and keeps the free ones.
  *
- * @param {Object} options Parsed options.
- * @return {boolean} True for a highest price of zero.
+ * @param options Parsed options.
+ * @return True for a highest price of zero.
  */
-const isZeroMaxPrice = ( options ) =>
+const isZeroMaxPrice = ( options: ProductQueryOptions ) =>
 	! CHOSEN_SOURCES.includes( options.source ) &&
 	priceRange( options )[ 1 ] === 0;
 
-const priceArgs = ( options ) => {
+const priceArgs = ( options: ProductQueryOptions ) => {
 	const unit =
 		10 **
 		( window?.wcSettings?.currency?.minorUnit ??
 			window?.wc?.wcSettings?.CURRENCY?.minorUnit ??
 			2 );
 	let [ min, max ] = priceRange( options );
-	const args = {};
+	const args: Pick< StoreQueryArgs, 'min_price' | 'max_price' > = {};
 	if ( options.freeProducts === 'exclude' && ( min === null || min <= 0 ) ) {
 		min = 1 / unit;
 	}
@@ -132,10 +153,10 @@ export const MAX_LAST_DAYS = 3650;
 /**
  * The keyword as plain text, at most MAX_KEYWORD_LENGTH characters.
  *
- * @param {*} value Raw attribute.
- * @return {string} Keyword, or an empty string.
+ * @param value Raw attribute.
+ * @return Keyword, or an empty string.
  */
-export const readKeyword = ( value ) =>
+export const readKeyword = ( value: unknown ) =>
 	typeof value === 'string' || typeof value === 'number'
 		? String( value )
 				.replace( /<[^>]*>/g, '' )
@@ -147,10 +168,10 @@ export const readKeyword = ( value ) =>
 /**
  * A valid `Y-m-d` date, or an empty string.
  *
- * @param {*} value Raw date.
- * @return {string} Date.
+ * @param value Raw date.
+ * @return Date.
  */
-export const readDate = ( value ) => {
+export const readDate = ( value: unknown ) => {
 	const text = typeof value === 'string' ? value.trim() : '';
 	if ( ! /^\d{4}-\d{2}-\d{2}$/.test( text ) ) {
 		return '';
@@ -166,11 +187,11 @@ export const readDate = ( value ) => {
  * A `Y-m-dTH:i:s` time a number of seconds from a date-time, by the
  * calendar alone, so no timezone moves it.
  *
- * @param {string} dateTime `Y-m-dTH:i:s`.
- * @param {number} seconds  Seconds to add.
- * @return {string} `Y-m-dTH:i:s`.
+ * @param dateTime `Y-m-dTH:i:s`.
+ * @param seconds  Seconds to add.
+ * @return `Y-m-dTH:i:s`.
  */
-const shiftTime = ( dateTime, seconds ) =>
+const shiftTime = ( dateTime: string, seconds: number ) =>
 	new Date( new Date( `${ dateTime }Z` ).getTime() + seconds * 1000 )
 		.toISOString()
 		.slice( 0, 19 );
@@ -181,11 +202,14 @@ const shiftTime = ( dateTime, seconds ) =>
  * the second before the first day to midnight after the last; the last days
  * reach back from now in the site's timezone, as the publish date is stored.
  *
- * @param {Object} published Range from parseProductQueryOptions().
- * @param {number} now       Current time in milliseconds.
- * @return {Object} `after` and `before`, as they apply.
+ * @param published Range from parseProductQueryOptions().
+ * @param now       Current time in milliseconds.
+ * @return `after` and `before`, as they apply.
  */
-export const publishedArgs = ( published, now = Date.now() ) => {
+export const publishedArgs = (
+	published: ProductQueryOptions[ 'published' ],
+	now = Date.now()
+): PublishedRange => {
 	if ( published.range === 'last_days' ) {
 		return {
 			after: siteDate( 'Y-m-d\\TH:i:s', now - published.days * 86400000 ),
@@ -194,7 +218,7 @@ export const publishedArgs = ( published, now = Date.now() ) => {
 	if ( published.range !== 'dates' ) {
 		return {};
 	}
-	const args = {};
+	const args: PublishedRange = {};
 	if ( published.after ) {
 		args.after = shiftTime( `${ published.after }T00:00:00`, -1 );
 	}
@@ -213,10 +237,10 @@ export const FLAG_FILTERS = [ 'all', 'only', 'exclude' ];
 /**
  * Unique slugs, as ProductQueryBuilder::read_slugs().
  *
- * @param {*} raw Attribute value.
- * @return {string[]} Slugs.
+ * @param raw Attribute value.
+ * @return Slugs.
  */
-const readSlugs = ( raw ) =>
+const readSlugs = ( raw: unknown ) =>
 	Array.isArray( raw )
 		? [
 				...new Set(
@@ -235,10 +259,10 @@ const readSlugs = ( raw ) =>
 /**
  * A downloadable or virtual filter from FLAG_FILTERS.
  *
- * @param {*} raw Attribute value.
- * @return {string} Filter.
+ * @param raw Attribute value.
+ * @return Filter.
  */
-const readFlagFilter = ( raw ) => {
+const readFlagFilter = ( raw: unknown ) => {
 	const filter = sanitizeKey( typeof raw === 'string' ? raw : 'all' );
 	return FLAG_FILTERS.includes( filter ) ? filter : 'all';
 };
@@ -275,10 +299,10 @@ export const OWN_ORDER_SOURCES = [
  * A custom field key the query may read, as ProductQueryBuilder reads it:
  * not protected (not starting with an underscore), at most 255 characters.
  *
- * @param {*} value Raw key.
- * @return {string} Key, or an empty string.
+ * @param value Raw key.
+ * @return Key, or an empty string.
  */
-export const readMetaKey = ( value ) => {
+export const readMetaKey = ( value: unknown ) => {
 	const key = typeof value === 'string' ? value.trim() : '';
 	return key && ! key.startsWith( '_' ) && key.length <= 255 ? key : '';
 };
@@ -299,10 +323,10 @@ const NUMERIC = /^\s*[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?\s*$/;
  * Lower-case a value and keep `a-z`, `0-9`, `_` and `-`, as WordPress's
  * sanitize_key() does.
  *
- * @param {*} value Raw value.
- * @return {string} Key.
+ * @param value Raw value.
+ * @return Key.
  */
-const sanitizeKey = ( value ) =>
+const sanitizeKey = ( value: unknown ) =>
 	String( value ?? '' )
 		.toLowerCase()
 		.replace( /[^a-z0-9_\-]/g, '' );
@@ -311,27 +335,31 @@ const sanitizeKey = ( value ) =>
  * Whether a value is set and not empty, as PHP's `! empty()` reads it: the
  * string "0" counts as empty.
  *
- * @param {*} value Raw value.
- * @return {boolean} True when the value is not empty.
+ * @param value Raw value.
+ * @return True when the value is not empty.
  */
-const notEmpty = ( value ) => Boolean( value ) && value !== '0';
+const notEmpty = ( value: unknown ) => Boolean( value ) && value !== '0';
 
 /**
  * Read a whole number that may be stored per device; the desktop value
  * applies, as ProductQueryBuilder::read_desktop_int().
  *
- * @param {Object} attributes Block attributes.
- * @param {string} key        Attribute name.
- * @param {number} fallback   Value when the attribute is missing or not a number.
- * @return {number} Whole number.
+ * @param attributes Block attributes.
+ * @param key        Attribute name.
+ * @param fallback   Value when the attribute is missing or not a number.
+ * @return Whole number.
  */
-const readDesktopInt = ( attributes, key, fallback ) => {
+const readDesktopInt = (
+	attributes: Attributes,
+	key: string,
+	fallback: number
+) => {
 	let value = attributes[ key ];
 	if ( value === undefined || value === null ) {
 		return fallback;
 	}
 	if ( typeof value === 'object' && ! Array.isArray( value ) ) {
-		value = value.Desktop ?? fallback;
+		value = ( value as { Desktop?: unknown } ).Desktop ?? fallback;
 	}
 	const numeric =
 		( typeof value === 'number' && Number.isFinite( value ) ) ||
@@ -342,10 +370,10 @@ const readDesktopInt = ( attributes, key, fallback ) => {
 /**
  * Read positive term IDs, as ProductQueryBuilder::read_term_ids().
  *
- * @param {*} raw Attribute value.
- * @return {number[]} Term IDs without duplicates.
+ * @param raw Attribute value.
+ * @return Term IDs without duplicates.
  */
-const readTermIds = ( raw ) => {
+const readTermIds = ( raw: unknown ) => {
 	if ( ! Array.isArray( raw ) ) {
 		return [];
 	}
@@ -360,14 +388,14 @@ const readTermIds = ( raw ) => {
  * does: markup stripped, trimmed, without empty or repeated entries, at
  * most MAX_PRODUCTS.
  *
- * @param {*} raw Attribute value.
- * @return {string[]} SKUs in the order given.
+ * @param raw Attribute value.
+ * @return SKUs in the order given.
  */
-export const readSkus = ( raw ) => {
+export const readSkus = ( raw: unknown ) => {
 	if ( typeof raw !== 'string' ) {
 		return [];
 	}
-	const skus = [];
+	const skus: string[] = [];
 	raw.split( ',' ).forEach( ( part ) => {
 		const sku = part.replace( /<[^>]*>/g, '' ).trim();
 		if ( sku && ! skus.includes( sku ) ) {
@@ -381,13 +409,13 @@ export const readSkus = ( raw ) => {
  * Read the products and variations the Store API found for the SKUs: each
  * SKU gives its product, a variation its parent, in the order given.
  *
- * @param {string[]} skus  SKUs.
- * @param {Array}    found Store API products and variations.
- * @return {{ids: number[], unknown: string[]}} Product IDs and SKUs not found.
+ * @param skus  SKUs.
+ * @param found Store API products and variations.
+ * @return Product IDs and SKUs not found.
  */
-export const matchSkus = ( skus, found ) => {
-	const ids = [];
-	const unknown = [];
+export const matchSkus = ( skus: string[], found: StoreProduct[] ) => {
+	const ids: number[] = [];
+	const unknown: string[] = [];
 	skus.forEach( ( sku ) => {
 		const item = found.find(
 			( product ) =>
@@ -407,10 +435,10 @@ export const matchSkus = ( skus, found ) => {
  * Parse the query attributes; a missing attribute means its default.
  * Mirrors ProductQueryBuilder::parse_query_options().
  *
- * @param {Object} attributes Block attributes.
- * @return {Object} Sanitized query options.
+ * @param attributes Block attributes.
+ * @return Sanitized query options.
  */
-export const parseProductQueryOptions = ( attributes = {} ) => {
+export const parseProductQueryOptions = ( attributes: Attributes = {} ) => {
 	const source = sanitizeKey( attributes.productSource ?? 'latest' );
 	const orderMetaKey = readMetaKey( attributes.orderMetaKey );
 	let orderBy = sanitizeKey( attributes.orderBy ?? 'date' );
@@ -435,7 +463,10 @@ export const parseProductQueryOptions = ( attributes = {} ) => {
 			publishedAfter,
 		];
 	}
-	const lastDays = parseInt( attributes.publishedLastDays ?? 30, 10 );
+	const lastDays = parseInt(
+		( attributes.publishedLastDays ?? 30 ) as string,
+		10
+	);
 
 	return {
 		source: PRODUCT_SOURCES.includes( source ) ? source : 'latest',
@@ -476,8 +507,10 @@ export const parseProductQueryOptions = ( attributes = {} ) => {
 		virtual: readFlagFilter( attributes.virtualFilter ),
 		priceMin: readPrice( attributes.priceMin ),
 		priceMax: readPrice( attributes.priceMax ),
-		freeProducts: [ 'only', 'exclude' ].includes( attributes.freeProducts )
-			? attributes.freeProducts
+		freeProducts: [ 'only', 'exclude' ].includes(
+			attributes.freeProducts as string
+		)
+			? ( attributes.freeProducts as string )
 			: 'include',
 		published: {
 			range: PUBLISHED_RANGES.includes( publishedRange )
@@ -494,9 +527,9 @@ export const parseProductQueryOptions = ( attributes = {} ) => {
 			),
 		},
 		featuredFilter: [ 'only', 'exclude' ].includes(
-			attributes.featuredFilter
+			attributes.featuredFilter as string
 		)
-			? attributes.featuredFilter
+			? ( attributes.featuredFilter as string )
 			: 'all',
 		relatedProduct: Math.max(
 			0,
@@ -537,20 +570,20 @@ export const parseProductQueryOptions = ( attributes = {} ) => {
  *   and are the brand and taxonomy sources; those sources with nothing
  *   chosen return `null`.
  *
- * @param {Object}      attributes       Block attributes.
- * @param {number}      currentProductId ID of the product being edited, 0 when it is not a product.
- * @param {Object|null} taxonomies       The store's taxonomies from useProductTaxonomies(), once known:
- *                                       brands and another taxonomy count only when the store has them,
- *                                       as ProductQueryBuilder reads them.
- * @param {number[]}    skuProductIds    Products of the SKUs, from useSkuLookup(), in their order.
- * @return {Object|null} Query arguments, or null when no product can match.
+ * @param attributes       Block attributes.
+ * @param currentProductId ID of the product being edited, 0 when it is not a product.
+ * @param taxonomies       The store's taxonomies from useProductTaxonomies(), once known:
+ *                         brands and another taxonomy count only when the store has them,
+ *                         as ProductQueryBuilder reads them.
+ * @param skuProductIds    Products of the SKUs, from useSkuLookup(), in their order.
+ * @return Query arguments, or null when no product can match.
  */
 export const getProductQueryArgs = (
-	attributes = {},
+	attributes: Attributes = {},
 	currentProductId = 0,
-	taxonomies = null,
-	skuProductIds = []
-) => {
+	taxonomies: ProductTaxonomies | null = null,
+	skuProductIds: number[] = []
+): StoreQueryArgs | null => {
 	const options = parseProductQueryOptions( attributes );
 	if ( taxonomies ) {
 		if ( ! taxonomies.hasBrands ) {
@@ -564,7 +597,7 @@ export const getProductQueryArgs = (
 			options.taxonomy = '';
 		}
 	}
-	const args = {
+	const args: StoreQueryArgs = {
 		catalog_visibility: 'catalog',
 		per_page: options.count,
 		// Random order is previewed newest first; a custom field order comes
@@ -691,9 +724,9 @@ export const getProductQueryArgs = (
 	}
 	if ( options.taxonomy && options.taxonomyTerms.length ) {
 		// The Store API reads any product taxonomy under this prefix.
-		args[ `_unstable_tax_${ options.taxonomy }` ] =
+		args[ `_unstable_tax_${ options.taxonomy }` as const ] =
 			options.taxonomyTerms.join( ',' );
-		args[ `_unstable_tax_${ options.taxonomy }_operator` ] = 'in';
+		args[ `_unstable_tax_${ options.taxonomy }_operator` as const ] = 'in';
 	}
 
 	if ( options.attribute && options.attributeTerms.length ) {
@@ -735,7 +768,7 @@ export const getProductQueryArgs = (
 	) {
 		args.stock_status = args.stock_status
 			? options.stockStatuses.filter( ( status ) =>
-					args.stock_status.includes( status )
+					args.stock_status!.includes( status )
 			  )
 			: options.stockStatuses;
 		if ( ! args.stock_status.length ) {
@@ -817,10 +850,10 @@ export const META_COMPARE_OPERATORS = [
  * The custom field filter as the page reads it: a protected key (starting
  * with an underscore) is not read.
  *
- * @param {Object} attributes Block attributes.
- * @return {{key: string, value: string, compare: string}} Filter; an empty key when off.
+ * @param attributes Block attributes.
+ * @return Filter; an empty key when off.
  */
-export const readMetaFilter = ( attributes = {} ) => {
+export const readMetaFilter = ( attributes: Attributes = {} ) => {
 	const raw =
 		typeof attributes.productMetaKey === 'string'
 			? attributes.productMetaKey.trim()
@@ -848,10 +881,10 @@ export const readMetaFilter = ( attributes = {} ) => {
  * GSlider's QueryManager reads the custom field only for users who can edit
  * posts, and never a protected key.
  *
- * @param {Object} attributes Block attributes.
- * @return {Object|null} Request arguments.
+ * @param attributes Block attributes.
+ * @return Request arguments.
  */
-export const getProductIdArgs = ( attributes = {} ) => {
+export const getProductIdArgs = ( attributes: Attributes = {} ) => {
 	const { source } = parseProductQueryOptions( attributes );
 	if ( CHOSEN_SOURCES.includes( source ) ) {
 		return null;
@@ -868,7 +901,7 @@ export const getProductIdArgs = ( attributes = {} ) => {
 	) {
 		return null;
 	}
-	const args = { per_page: 100, _fields: 'id' };
+	const args: ProductIdArgs = { per_page: 100, _fields: 'id' };
 	// GSlider's ProductRestQuery reads them as the page does.
 	if ( downloadable !== 'all' ) {
 		args.downloadable = downloadable;
@@ -897,11 +930,14 @@ export const getProductIdArgs = ( attributes = {} ) => {
  * Narrow Store API arguments to the products found by getProductIdArgs(): a
  * list of IDs already asked for keeps its order. Null when none is left.
  *
- * @param {Object}   args Store API arguments.
- * @param {number[]} ids  Products found.
- * @return {Object|null} Store API arguments.
+ * @param args Store API arguments.
+ * @param ids  Products found.
+ * @return Store API arguments.
  */
-export const narrowToIds = ( args, ids ) => {
+export const narrowToIds = (
+	args: StoreQueryArgs,
+	ids: unknown[]
+): StoreQueryArgs | null => {
 	const found = ids.map( Number ).filter( ( id ) => id > 0 );
 	const kept = Array.isArray( args.include )
 		? args.include.filter( ( id ) => found.includes( Number( id ) ) )
@@ -913,10 +949,10 @@ export const narrowToIds = ( args, ids ) => {
  * The source the editor previews: Recently Viewed and In the Cart show their
  * fallback, or the latest products.
  *
- * @param {Object} options Options from parseProductQueryOptions().
- * @return {string} Source.
+ * @param options Options from parseProductQueryOptions().
+ * @return Source.
  */
-const previewSource = ( options ) => {
+const previewSource = ( options: ProductQueryOptions ) => {
 	if ( ! [ 'recently_viewed', 'in_cart' ].includes( options.source ) ) {
 		return options.source;
 	}
@@ -933,10 +969,10 @@ const previewSource = ( options ) => {
  * without the custom field does not show. Null for any other order and for
  * sources with their own order.
  *
- * @param {Object} attributes Block attributes.
- * @return {Object|null} Request arguments.
+ * @param attributes Block attributes.
+ * @return Request arguments.
  */
-export const getProductOrderIdArgs = ( attributes = {} ) => {
+export const getProductOrderIdArgs = ( attributes: Attributes = {} ) => {
 	const options = parseProductQueryOptions( attributes );
 	if (
 		! [ 'meta_value_num', 'comment_count' ].includes( options.orderBy ) ||
@@ -959,11 +995,14 @@ export const getProductOrderIdArgs = ( attributes = {} ) => {
  * Store API arguments for products in a given order: those already asked
  * for, if any, in that order. Null when none is left.
  *
- * @param {Object}   args    Store API arguments.
- * @param {number[]} ordered Products in order.
- * @return {Object|null} Store API arguments.
+ * @param args    Store API arguments.
+ * @param ordered Products in order.
+ * @return Store API arguments.
  */
-export const orderByIds = ( args, ordered ) => {
+export const orderByIds = (
+	args: StoreQueryArgs,
+	ordered: unknown[]
+): StoreQueryArgs | null => {
 	const keep = Array.isArray( args.include )
 		? new Set( args.include.map( Number ) )
 		: null;
@@ -982,17 +1021,20 @@ export const orderByIds = ( args, ordered ) => {
  * for sources with their own order, featured products only, or a featured
  * filter.
  *
- * @param {Object} attributes Block attributes.
- * @param {Object} args       Store API arguments.
- * @return {boolean} Whether featured products come first.
+ * @param attributes Block attributes.
+ * @param args       Store API arguments.
+ * @return Whether featured products come first.
  */
-export const showsFeaturedFirst = ( attributes, args ) => {
+export const showsFeaturedFirst = (
+	attributes: Attributes,
+	args: StoreQueryArgs | null
+) => {
 	const options = parseProductQueryOptions( attributes );
 	return (
 		options.featuredFirst &&
 		Boolean( args ) &&
 		! OWN_ORDER_SOURCES.includes( previewSource( options ) ) &&
-		args.featured === undefined
+		args!.featured === undefined
 	);
 };
 
@@ -1002,10 +1044,10 @@ export const showsFeaturedFirst = ( attributes, args ) => {
  * `category` filter, which the inclusions use, so the preview leaves these
  * products out by ID (up to 100). Null without excluded terms.
  *
- * @param {Object} attributes Block attributes.
- * @return {Object|null} Request arguments.
+ * @param attributes Block attributes.
+ * @return Request arguments.
  */
-export const getProductExcludeIdArgs = ( attributes = {} ) => {
+export const getProductExcludeIdArgs = ( attributes: Attributes = {} ) => {
 	const categories = readTermIds( attributes.excludeCategories );
 	const tags = readTermIds( attributes.excludeTags );
 	if ( ! categories.length && ! tags.length ) {
@@ -1024,11 +1066,14 @@ export const getProductExcludeIdArgs = ( attributes = {} ) => {
  * Leave products out of Store API arguments: a list of IDs loses them,
  * otherwise they join `exclude`. Null when the list is left empty.
  *
- * @param {Object}   args Store API arguments.
- * @param {number[]} ids  Products to leave out.
- * @return {Object|null} Store API arguments.
+ * @param args Store API arguments.
+ * @param ids  Products to leave out.
+ * @return Store API arguments.
  */
-export const excludeIds = ( args, ids ) => {
+export const excludeIds = (
+	args: StoreQueryArgs,
+	ids: unknown[]
+): StoreQueryArgs | null => {
 	const out = ids.map( Number ).filter( ( id ) => id > 0 );
 	if ( ! out.length ) {
 		return args;
@@ -1051,11 +1096,14 @@ export default getProductQueryArgs;
  * The preview's products with an image, with low stock and free, when those
  * are chosen, as the page's query keeps them; picked products stay as picked.
  *
- * @param {Array}  products   Store API products.
- * @param {Object} attributes Block attributes.
- * @return {Array} Products to preview.
+ * @param products   Store API products.
+ * @param attributes Block attributes.
+ * @return Products to preview.
  */
-export const keepWithImage = ( products, attributes = {} ) => {
+export const keepWithImage = (
+	products: StoreProduct[],
+	attributes: Attributes = {}
+) => {
 	const options = parseProductQueryOptions( attributes );
 	const freeOnly = isZeroMaxPrice( options );
 	if (
@@ -1092,10 +1140,10 @@ export const keepWithImage = ( products, attributes = {} ) => {
  * sources use, brands, another taxonomy's terms and an attribute's terms.
  * With two or more, they can match all or any.
  *
- * @param {Object} attributes Block attributes.
- * @return {number} Number of term filters.
+ * @param attributes Block attributes.
+ * @return Number of term filters.
  */
-export const countTermFilters = ( attributes = {} ) => {
+export const countTermFilters = ( attributes: Attributes = {} ) => {
 	const options = parseProductQueryOptions( attributes );
 	const ranked = [ 'best_selling', 'top_rated' ].includes( options.source );
 	return [

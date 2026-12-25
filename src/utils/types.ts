@@ -86,3 +86,52 @@ export interface PostQueryArgs {
 	tags?: number[];
 	[ argument: string ]: QueryValue | undefined;
 }
+
+/** What the preview reads of a product or variation of the Store API. */
+export interface StoreProduct {
+	id: number;
+	/** The product of a variation, 0 for a product. */
+	parent?: number;
+	sku?: string;
+	images?: unknown[];
+	low_stock_remaining?: number | null;
+	prices?: {
+		price?: string;
+		price_range?: { min_amount?: string } | null;
+	};
+}
+
+/** The store's taxonomies, as `useProductTaxonomies()` gives them. */
+export interface ProductTaxonomies {
+	hasBrands: boolean;
+	others: Pick< Taxonomy, 'slug' | 'name' >[];
+}
+
+/** Arguments of a Store API products request. */
+export type StoreQueryArgs = {
+	per_page: number;
+	orderby: string;
+	/** Not sent for a list of IDs in its own order. */
+	order?: string;
+	catalog_visibility?: string;
+	offset?: number;
+	include?: number[];
+	exclude?: number[];
+	featured?: boolean;
+	on_sale?: boolean;
+	related?: number;
+	category?: string;
+	category_operator?: string;
+	tag?: string;
+	tag_operator?: string;
+	brand?: string;
+	brand_operator?: string;
+	attributes?: { attribute: string; term_id: number[]; operator: string }[];
+	stock_status?: string[];
+	min_price?: number;
+	max_price?: number;
+	search?: string;
+	after?: string;
+	before?: string;
+	[ taxonomy: `_unstable_tax_${ string }` ]: string;
+};
