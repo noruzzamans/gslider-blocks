@@ -118,6 +118,8 @@ function createEngine(
 	let pending = 0;
 	let isCalling = false;
 	let isDragging = false;
+	/** Whether a `change` waits for its `settle`. */
+	let isMoving = false;
 	let canDrag = true;
 	/** A press that is one so far. The click after it says how it ended. */
 	let press: string | null = null;
@@ -179,6 +181,7 @@ function createEngine(
 	function create() {
 		index = options.index;
 		pending = 0;
+		isMoving = false;
 		press = null;
 		const current = new Swiper( stage, {
 			...PARAMETERS,
@@ -200,13 +203,19 @@ function createEngine(
 			if ( realIndex !== index ) {
 				const previousIndex = index;
 				index = realIndex;
+				isMoving = true;
 				report( 'change', { index, previousIndex, byUser } );
 			}
 		} );
 		listen( 'transitionStart', endWithoutTransition );
-		listen( 'slideChangeTransitionEnd', () =>
-			report( 'settle', { index } )
-		);
+		// Not `slideChangeTransitionEnd`: Swiper leaves it out when an update() came
+		// on the way, as when the next caption has another height.
+		listen( 'transitionEnd', () => {
+			if ( isMoving ) {
+				isMoving = false;
+				report( 'settle', { index } );
+			}
+		} );
 		const startDrag = () => {
 			if ( ! isDragging ) {
 				// A call that Swiper refused must not claim the change of a drag.
@@ -276,7 +285,12 @@ function createEngine(
 			return;
 		}
 		const before = pending;
+		const wasMoving = isMoving;
 		pending++;
+		// With loop Swiper first puts the slides in order, and that has an end too.
+		// It is none of the move that this one breaks off.
+		isMoving = false;
+		const from = index;
 		isCalling = true;
 		try {
 			if ( run( swiper, animate ? undefined : 0 ) === false ) {
@@ -284,6 +298,9 @@ function createEngine(
 			}
 		} finally {
 			isCalling = false;
+			if ( index === from ) {
+				isMoving = wasMoving;
+			}
 		}
 		flush();
 	}

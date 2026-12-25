@@ -321,7 +321,7 @@ describe( 'the events', () => {
 			[ 'dragend', {} ],
 			change( 1, 0, true ),
 		] );
-		swiper.emit( 'slideChangeTransitionEnd' );
+		swiper.emit( 'transitionEnd' );
 		await Promise.resolve();
 		expect( log.splice( 0 ) ).toEqual( [ [ 'settle', { index: 1 } ] ] );
 		// A press without a drag.
@@ -336,11 +336,48 @@ describe( 'the events', () => {
 		] );
 	} );
 
+	it( 'have one settle for a move, and none without one', async () => {
+		const { engine, log, swiper } = mount( { loop: true } );
+		const end = async () => {
+			swiper.emit( 'transitionEnd' );
+			await Promise.resolve();
+			return log.splice( 0 );
+		};
+		expect( await end() ).toEqual( [] );
+		swiper.show( 1 );
+		expect( await end() ).toEqual( [
+			change( 1, 0, true ),
+			[ 'settle', { index: 1 } ],
+		] );
+		expect( await end() ).toEqual( [] );
+		// The slides are put in order before the second move starts.
+		swiper.show( 2 );
+		await Promise.resolve();
+		log.length = 0;
+		swiper.during = () => {
+			swiper.emit( 'transitionEnd' );
+			swiper.show( 0 );
+		};
+		engine.goTo( 0 );
+		expect( await end() ).toEqual( [
+			change( 0, 2, false ),
+			[ 'settle', { index: 0 } ],
+		] );
+		// A call that moves nothing leaves the one that runs.
+		swiper.show( 1 );
+		swiper.during = () => {};
+		engine.goTo( 1 );
+		expect( await end() ).toEqual( [
+			change( 1, 0, true ),
+			[ 'settle', { index: 1 } ],
+		] );
+	} );
+
 	it( 'of a call come before it returns', () => {
 		const { engine, log, swiper } = mount();
 		swiper.during = () => {
 			swiper.show( 2 );
-			swiper.emit( 'slideChangeTransitionEnd' );
+			swiper.emit( 'transitionEnd' );
 			expect( log ).toEqual( [] );
 		};
 		engine.goTo( 2 );
@@ -398,7 +435,7 @@ describe( 'the events', () => {
 		const { engine, log, swiper } = mount();
 		engine.on( 'change', () => engine.destroy() );
 		swiper.show( 1 );
-		swiper.emit( 'slideChangeTransitionEnd' );
+		swiper.emit( 'transitionEnd' );
 		await Promise.resolve();
 		expect( log ).toEqual( [ change( 1, 0, true ) ] );
 		expect( swiper.calls ).toEqual( [ [ 'destroy', true, true ] ] );
