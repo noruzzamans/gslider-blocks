@@ -81,12 +81,20 @@ describe( 'the server', () => {
 	let folder: string;
 	let server: Server;
 
-	/** Sends bytes as they are and returns the whole answer. */
-	const send = ( request: string ) =>
+	/**
+	 * Sends bytes as they are and returns the whole answer. A `rest` goes out
+	 * a moment later.
+	 */
+	const send = ( request: string, rest = '' ) =>
 		new Promise< string >( ( done, fail ) => {
 			const { port } = server.address() as AddressInfo;
 			let answer = '';
-			connect( port, '127.0.0.1' )
+			const socket = connect( port, '127.0.0.1' );
+			socket
+				.setNoDelay()
+				.once( 'connect', () =>
+					setTimeout( () => socket.write( rest ), 1 )
+				)
 				.setTimeout( 3000, () => fail( new Error( 'No answer.' ) ) )
 				.on(
 					'data',
@@ -188,6 +196,20 @@ describe( 'the server', () => {
 			expect( answer ).not.toContain( 'Demo' );
 		}
 	);
+
+	it( 'lets a request that is too long come to its end', async () => {
+		// Under load the end is still on its way when the answer goes out. A
+		// server that closes then resets the connection, and the answer is lost.
+		const start = `GET /demo/${ 'a'.repeat( 20000 ) }`;
+		const answers = await Promise.all(
+			Array.from( { length: 50 }, () =>
+				send( start, 'a'.repeat( 20000 ) )
+			)
+		);
+		for ( const answer of answers ) {
+			expect( answer ).toMatch( /^HTTP\/1\.1 4\d\d / );
+		}
+	} );
 
 	it( 'survives what is no request', async () => {
 		await send( 'CONNECT a:1 HTTP/1.1\r\nHost: a\r\n\r\n' );

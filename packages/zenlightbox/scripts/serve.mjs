@@ -97,7 +97,7 @@ async function read( path ) {
  * @param {string} [root] The package folder.
  */
 export function createDemoServer( root = ROOT ) {
-	return createServer( async ( { method, url = '' }, response ) => {
+	const server = createServer( async ( { method, url = '' }, response ) => {
 		/** @type {(status: number, headers: Record<string, string>, body?: string | Buffer) => void} */
 		const answer = ( status, headers, body = '' ) =>
 			void response
@@ -134,6 +134,22 @@ export function createDemoServer( root = ROOT ) {
 			body
 		);
 	} );
+	// Node closes at once when a request is too long or is none. What is still
+	// on its way then resets the connection, and the client loses the answer.
+	// So the answer goes out first and the rest is read, for a second at most.
+	server.on( 'clientError', ( error, socket ) => {
+		if ( socket.writable ) {
+			const isTooLong =
+				/** @type {NodeJS.ErrnoException} */ ( error ).code ===
+				'HPE_HEADER_OVERFLOW';
+			const status = isTooLong
+				? '431 Request Header Fields Too Large'
+				: '400 Bad Request';
+			socket.end( `HTTP/1.1 ${ status }\r\nConnection: close\r\n\r\n` );
+			setTimeout( () => socket.destroy(), 1000 ).unref();
+		}
+	} );
+	return server;
 }
 
 /** The port from ZENLIGHTBOX_PORT, else 9410. */
