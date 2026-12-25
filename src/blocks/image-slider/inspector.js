@@ -1,18 +1,12 @@
 /* eslint-disable no-unused-vars, jsdoc/require-param, react-hooks/exhaustive-deps, import/no-unresolved */
 import { __ } from '@wordpress/i18n';
 import { useState, useCallback, memo } from '@wordpress/element';
-import { PanelBody, ToggleControl } from '@wordpress/components';
+import { PanelBody } from '@wordpress/components';
 
 /**
  * Internal Dependencies
  */
-import {
-	NORMAL_HOVER,
-	BORDER_STYLES,
-	PAGINATION_TYPE,
-	NORMAL_ACTIVE,
-	PAGINATION_POSITION_TYPE,
-} from '@Constants';
+import { NORMAL_HOVER, BORDER_STYLES, NORMAL_ACTIVE } from '@Constants';
 
 import './editor.scss';
 import SwitcherControl from '@Components/switcher-control';
@@ -33,6 +27,7 @@ import HoverEffectPanel from './inspector/general/HoverEffectPanel';
 import CarouselEffectPanel from './inspector/general/CarouselEffectPanel';
 import PerformancePanel from './inspector/general/PerformancePanel';
 import NavigationPanel from './inspector/general/NavigationPanel';
+import PaginationPanel from './inspector/general/PaginationPanel';
 
 const Inspector = ( { attributes, setAttributes } ) => {
 	const {
@@ -667,39 +662,12 @@ const Inspector = ( { attributes, setAttributes } ) => {
 			) }
 
 			{ showPagination?.[ deviceType ] && (
-				<PanelBody
-					title={ __( 'Pagination', 'gslider-blocks' ) }
-					opened={ openPanels.general === 'pagination' }
-					onToggle={ () => togglePanel( 'general', 'pagination' ) }
-				>
-					<SwitcherControl
-						label={ __( 'Position', 'gslider-blocks' ) }
-						options={ PAGINATION_POSITION_TYPE }
-						value={ paginationPositionType }
-						onChange={ ( value ) =>
-							setAttributes( { paginationPositionType: value } )
-						}
-					/>
-
-					<SelectControls
-						label={ __( 'Type', 'gslider-blocks' ) }
-						options={ PAGINATION_TYPE }
-						value={ paginationType }
-						onChange={ ( value ) =>
-							setAttributes( { paginationType: value } )
-						}
-					/>
-
-					{ paginationType === 'bullets' && (
-						<ToggleControl
-							label={ __( 'Dynamic Bullets', 'gslider-blocks' ) }
-							checked={ dynamicBullets }
-							onChange={ ( value ) =>
-								setAttributes( { dynamicBullets: value } )
-							}
-						/>
-					) }
-				</PanelBody>
+				<PaginationPanel
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					openPanels={ openPanels }
+					togglePanel={ togglePanel }
+				/>
 			) }
 
 			{ enableimageLinks && (
