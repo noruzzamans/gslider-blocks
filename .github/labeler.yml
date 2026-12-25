@@ -39,6 +39,11 @@
       - any-glob-to-any-file:
           - 'packages/mcp-server/**/*'
 
+'focus: zenlightbox':
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'packages/zenlightbox/**/*'
+
 'focus: ci-cd':
   - changed-files:
       - any-glob-to-any-file:

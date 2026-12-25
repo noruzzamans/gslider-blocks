@@ -1,7 +1,8 @@
 name: Browser Tests
 
 on:
-  # Only when a file changes that can affect a slider
+  # Only when a file changes that can affect a slider.
+  # packages/zenlightbox is not in the list: it has its own run, zenlightbox.yml.
   pull_request:
     branches:
       - main

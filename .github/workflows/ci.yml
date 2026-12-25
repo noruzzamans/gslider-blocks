@@ -108,7 +108,7 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           echo "Checking only modified JavaScript and TypeScript files in PR..."
-          JS_FILES=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" | grep -E '\.(js|jsx|ts|tsx)$' | grep -v -E '^(build|vendor|assets|node_modules|coverage|storybook|storybook-static|src/components|packages/[^/]+/dist)/' || true)
+          JS_FILES=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" | grep -E '\.(js|jsx|ts|tsx)$' | grep -v -E '^(build|vendor|assets|node_modules|coverage|storybook|storybook-static|src/components|packages/[^/]+/dist|packages/zenlightbox)/' || true)
           if [ -n "$JS_FILES" ]; then
             echo "Linting changed JS/TS files:"
             echo "$JS_FILES"
