@@ -290,7 +290,8 @@ dialog.zenlightbox[open] {
 		.zenlightbox-arrow,
 		.zenlightbox-pan-button,
 		.zenlightbox-error-retry,
-		.zenlightbox-embed-play
+		.zenlightbox-embed-play,
+		.zenlightbox-thumbnail
 	) {
 	position: relative;
 	inset: auto;
@@ -391,7 +392,8 @@ dialog.zenlightbox[open] {
 		.zenlightbox-embed-frame,
 		.zenlightbox-caption,
 		.zenlightbox-video,
-		.zenlightbox-element
+		.zenlightbox-element,
+		.zenlightbox-thumbnail
 	):focus-visible {
 	outline: var(--zenlightbox-focus-width) solid var(--zenlightbox-focus-color) !important;
 }

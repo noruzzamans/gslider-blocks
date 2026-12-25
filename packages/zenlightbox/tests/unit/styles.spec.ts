@@ -243,6 +243,11 @@ const PROPERTIES = {
 	'--zenlightbox-caption-max-width': '65ch',
 	'--zenlightbox-caption-max-height': '30vh',
 	'--zenlightbox-caption-align': 'center',
+	'--zenlightbox-thumbnail-size': '64px',
+	'--zenlightbox-thumbnail-gap': '8px',
+	'--zenlightbox-thumbnail-radius': '4px',
+	'--zenlightbox-thumbnail-opacity': '0.6',
+	'--zenlightbox-thumbnail-outline-color': '#fff',
 };
 
 it( 'has the custom properties of the list', () => {
@@ -268,6 +273,7 @@ const TYPES = {
 		'loader-color',
 		'error-color',
 		'error-border-color',
+		'thumbnail-outline-color',
 	],
 	'<length>': [
 		'edge',
@@ -279,6 +285,8 @@ const TYPES = {
 		'focus-offset',
 		'loader-size',
 		'video-max-width',
+		'thumbnail-size',
+		'thumbnail-gap',
 	],
 };
 

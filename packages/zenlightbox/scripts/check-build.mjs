@@ -363,6 +363,7 @@ export const MODULE_MARKERS = [
 	'--zenlightbox-zoom-scale',
 	'zenlightbox-video',
 	'zenlightbox-embed',
+	'zenlightbox-thumbnails',
 ];
 
 const IMPORT = /(?<![\w$.])(?:from|import)\s*["']([^"']+)["']/g;

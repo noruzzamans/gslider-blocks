@@ -26,6 +26,23 @@ export function positionLabel(
 	}
 }
 
+/**
+ * The position with the caption of the item, or else its `alt`, such as
+ * "Image 3 of 12: Harbour at dusk".
+ */
+export function itemLabel(
+	label: FormatLabel,
+	item: Item,
+	index: number,
+	total: number
+) {
+	const position = positionLabel( label, item, index, total );
+	const text =
+		captionText( item ) ||
+		( isLabelText( item.alt, MAX_ALT_LENGTH ) && item.alt );
+	return text ? label( 'positionWithText', { position, text } ) : position;
+}
+
 export interface AnnouncerOptions {
 	/** The one live region of the dialog. */
 	readonly region: HTMLElement;
@@ -68,13 +85,14 @@ export function createAnnouncer( {
 		if ( ! item ) {
 			return;
 		}
-		const position = positionLabel( label, item, index, items.length );
-		const text = isError
-			? label( 'error' )
-			: captionText( item ) ||
-			  ( isLabelText( item.alt, MAX_ALT_LENGTH ) && item.alt );
+		const { length } = items;
 		announce(
-			text ? label( 'positionWithText', { position, text } ) : position
+			isError
+				? label( 'positionWithText', {
+						position: positionLabel( label, item, index, length ),
+						text: label( 'error' ),
+				  } )
+				: itemLabel( label, item, index, length )
 		);
 	}
 
