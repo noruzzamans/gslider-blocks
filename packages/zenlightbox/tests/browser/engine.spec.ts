@@ -653,6 +653,19 @@ test( 'a press is a tap, and a drag is none', async ( { page } ) => {
 	] );
 } );
 
+test( 'a click beside the image closes while a move runs', async ( {
+	page,
+} ) => {
+	for ( const delay of [ 0, 100, 200 ] ) {
+		// To the last item: no slide lies behind the one that leaves.
+		await open( page, { count: 4, at: 2, loop: true, duration: 300 } );
+		await page.getByRole( 'button', { name: 'Next', exact: true } ).click();
+		await page.waitForTimeout( delay );
+		await page.mouse.click( 30, 700 );
+		await expect( page.locator( 'dialog' ) ).toHaveCount( 0 );
+	}
+} );
+
 for ( const loop of [ false, true ] ) {
 	test( `a move right after a new size of the stage stays, loop ${ loop }`, async ( {
 		page,

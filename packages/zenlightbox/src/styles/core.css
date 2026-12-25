@@ -611,6 +611,36 @@ dialog.zenlightbox[open] {
 	}
 }
 
+/*
+ * Only the opacity: a faded control can still be reached and pressed. The media
+ * queries are a second guard beside the one of the script.
+ */
+@media (prefers-reduced-motion: no-preference) {
+	@media (forced-colors: none) {
+		.zenlightbox
+			:is(
+				.zenlightbox-toolbar,
+				.zenlightbox-arrow,
+				.zenlightbox-thumbnails,
+				.zenlightbox-pan
+			) {
+			transition: opacity var(--zenlightbox-duration)
+				var(--zenlightbox-easing);
+		}
+
+		/* `[open]` outweighs the half opacity of a disabled arrow. */
+		.zenlightbox.is-idle[open]
+			:is(
+				.zenlightbox-toolbar,
+				.zenlightbox-arrow,
+				.zenlightbox-thumbnails,
+				.zenlightbox-pan
+			) {
+			opacity: var(--zenlightbox-idle-opacity);
+		}
+	}
+}
+
 /* A transition can turn round when the lightbox closes amid the fade in. */
 @media (prefers-reduced-motion: no-preference) {
 	.zenlightbox .zenlightbox-wrapper {
