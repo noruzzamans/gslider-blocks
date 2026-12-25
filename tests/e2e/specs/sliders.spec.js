@@ -830,7 +830,10 @@ test.describe( 'an image slider with autoplay stands still', () => {
 
 test( 'Tab goes to the links of the image slides in view only', async ( {
 	page,
+	browserName,
 } ) => {
+	// Safari leaves links out of Tab.
+	const back = browserName === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab';
 	const slider = await open(
 		page,
 		'image-lightbox-columns-loop',
@@ -844,12 +847,12 @@ test( 'Tab goes to the links of the image slides in view only', async ( {
 		);
 		const visited = [];
 		const link = slider.track.locator( '.swiper-slide a:focus' );
-		await page.keyboard.press( 'Shift+Tab' );
+		await page.keyboard.press( back );
 		while ( await link.count() ) {
 			visited.unshift(
 				await link.locator( 'img' ).getAttribute( 'alt' )
 			);
-			await page.keyboard.press( 'Shift+Tab' );
+			await page.keyboard.press( back );
 		}
 		expect( visited.length ).toBe( names.length );
 		visited.forEach( ( name, index ) =>
