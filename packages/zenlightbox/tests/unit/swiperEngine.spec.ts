@@ -441,6 +441,44 @@ describe( 'the events', () => {
 	} );
 } );
 
+it( 'has a tap for a press with a small move while drag is off', async () => {
+	const { engine, log, slides, stage } = mount();
+	document.body.append( stage );
+	const target = slides[ 0 ]!;
+	/** Swiper tells no tap here, as it does after any move of the mouse. */
+	const press = async ( moved: number, init: PointerEventInit = {} ) => {
+		const shared = { bubbles: true, clientY: 9 };
+		target.dispatchEvent(
+			new PointerEvent( 'pointerdown', {
+				...shared,
+				clientX: 5,
+				isPrimary: true,
+				pointerType: 'mouse',
+				...init,
+			} )
+		);
+		target.dispatchEvent(
+			new MouseEvent( 'click', {
+				...shared,
+				clientX: 5 + moved,
+				detail: 1,
+			} )
+		);
+		await Promise.resolve();
+		return log.splice( 0 );
+	};
+	expect( await press( 1 ) ).toEqual( [] );
+	engine.setDragEnabled( false );
+	expect( await press( 4 ) ).toEqual( [
+		[ 'tap', { target, x: 9, y: 9, pointerType: 'mouse' } ],
+	] );
+	expect( await press( 5 ) ).toEqual( [] );
+	expect( await press( 0, { isPrimary: false } ) ).toEqual( [] );
+	target.classList.add( 'zenlightbox-no-drag' );
+	expect( await press( 0 ) ).toEqual( [] );
+	stage.remove();
+} );
+
 it( 'ends a drag that the browser cancels', () => {
 	const { stage, swiper } = mount();
 	const cancel = () =>

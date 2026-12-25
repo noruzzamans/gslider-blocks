@@ -1085,7 +1085,7 @@ What it sets (#1562 checks each against the documentation of the engine or its r
 | `keyboard` | off | It listens on `document` and has no Escape, Home or End. The dialog has one key handler of its own |
 | `a11y` | off | Its live region would repeat every announcement |
 | `simulateTouch` | `true` | Drag with a mouse |
-| `allowTouchMove` | `true`, switched by `setDragEnabled()` | Off while an image is zoomed |
+| `allowTouchMove` | `true`, switched by `setDragEnabled()` | Off while an image is zoomed. Swiper then tells no `tap` once the mouse has moved at all, so the engine tells it itself for a press that ends less than 5 pixels from where it began |
 | `wrapperClass`, `slideClass` | `zenlightbox-track`, `zenlightbox-slide` | The library's own elements are used |
 | `containerModifierClass` and the state classes of slides | prefix `zenlightbox-engine-` | No `swiper-…` class gets into the dialog, so a stylesheet of the page for its sliders does not apply there |
 | `noSwipingClass` | `zenlightbox-no-drag` | A drag that starts on an element with this class does not move the track |

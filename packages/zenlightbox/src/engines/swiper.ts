@@ -34,6 +34,11 @@ type Listen = (
 	handler: ( swiper: SwiperInstance, event?: PointerEvent ) => void
 ) => void;
 
+/** A press that moves less than this, in CSS pixels, is still a press. */
+const TAP_TOLERANCE = 5;
+
+const NO_DRAG = 'zenlightbox-no-drag';
+
 const PREFIX = 'zenlightbox-engine-';
 
 /** What never changes. Each name was read in Swiper 14.5.0. */
@@ -45,7 +50,7 @@ const PARAMETERS = {
 	a11y: { enabled: false },
 	wrapperClass: 'zenlightbox-track',
 	slideClass: 'zenlightbox-slide',
-	noSwipingClass: 'zenlightbox-no-drag',
+	noSwipingClass: NO_DRAG,
 	// Private to the engine, so that a stylesheet for the sliders of the page
 	// finds none of its own classes in the dialog.
 	containerModifierClass: PREFIX,
@@ -113,6 +118,8 @@ function createEngine(
 	let canDrag = true;
 	/** A press that is one so far. The click after it says how it ended. */
 	let press: string | null = null;
+	/** Where a press began while the track follows no drag. */
+	let start: PointerEvent | null = null;
 	let frame = 0;
 
 	/**
@@ -287,10 +294,34 @@ function createEngine(
 			stage.addEventListener(
 				'click',
 				( { target, clientX: x, clientY: y, detail, ctrlKey } ) => {
-					if ( press !== null && detail < 2 && ! ctrlKey ) {
-						report( 'tap', { target, x, y, pointerType: press } );
+					const pointerType =
+						press ??
+						( start &&
+						Math.hypot( x - start.clientX, y - start.clientY ) <
+							TAP_TOLERANCE
+							? start.pointerType
+							: null );
+					if ( pointerType !== null && detail < 2 && ! ctrlKey ) {
+						report( 'tap', { target, x, y, pointerType } );
 					}
 					press = null;
+					start = null;
+				},
+				{ capture: true, signal }
+			);
+			// Without drag Swiper takes the smallest move of the mouse for the
+			// end of a press, and nobody holds a mouse that still.
+			stage.addEventListener(
+				'pointerdown',
+				( event ) => {
+					const { target, isPrimary, button } = event;
+					start =
+						! canDrag &&
+						isPrimary &&
+						button === 0 &&
+						! ( target as Element ).closest( `.${ NO_DRAG }` )
+							? event
+							: null;
 				},
 				{ capture: true, signal }
 			);
