@@ -10,6 +10,7 @@ import {
 	store as blockEditorStore,
 } from '@wordpress/block-editor';
 import type { Media } from '@wordpress/block-editor';
+import type { MouseEvent } from 'react';
 import {
 	ToolbarGroup,
 	ToolbarButton,
@@ -26,6 +27,8 @@ import SwitcherControl from '@Components/switcher-control';
 import InputControls from '@Components/input-control';
 import { IMAGE_SLIDER_VIDEO_SOURCE } from '@Constants';
 import Inspector from './inspector';
+import SlideTextPopover from './components/SlideTextPopover';
+import mergeGallerySelection from './components/mergeGallerySelection';
 
 // Swiper is loaded globally via FrontendAssets.php (swiper-bundle.min.js)
 // We use vanilla JS Swiper in useEffect instead of swiper/react
@@ -36,6 +39,7 @@ import {
 	ToolbarDuplicateIcon,
 	ToolbarLinkIcon,
 	ToolbarVideoIcon,
+	ToolbarCaptionIcon,
 } from '@Utils/svgIcons';
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import generateImageSliderStyle from './styling';
@@ -231,28 +235,8 @@ export default function Edit( {
 					( m.type === 'image' ||
 						( m.mime && m.mime.startsWith( 'image/' ) ) )
 			)
-			.map( ( m ) => {
-				const fresh = mapMedia( m );
-				// Keep per-slide settings (link, tooltip, video) of images already in the slider
-				const existing = images.find( ( image ) => image.id === m.id );
-				if ( ! existing ) {
-					return fresh;
-				}
-				return {
-					...fresh,
-					link: existing.link ?? fresh.link,
-					tooltipText: existing.tooltipText ?? fresh.tooltipText,
-					videoSource: existing.videoSource ?? fresh.videoSource,
-					videoExternalUrl:
-						existing.videoExternalUrl ?? fresh.videoExternalUrl,
-					videoExternalId:
-						existing.videoExternalId ?? fresh.videoExternalId,
-					...( 'altDecorative' in existing && {
-						altDecorative: existing.altDecorative,
-					} ),
-				};
-			} );
-		setAttributes( { images: next } );
+			.map( mapMedia );
+		setAttributes( { images: mergeGallerySelection( next, images ) } );
 	};
 
 	/** Local state management for slider items and active slide index */
@@ -268,6 +252,14 @@ export default function Edit( {
 	);
 	const [ tempLinkUrl, setTempLinkUrl ] = useState( '' );
 	const [ tempTooltipText, setTempTooltipText ] = useState( '' );
+
+	/** The slide whose caption and alt text are open */
+	const [ editingText, setEditingText ] = useState< {
+		id: number;
+		button: HTMLElement;
+	} | null >( null );
+	/** The saved slide, to go back to once the slider has started again */
+	const savedTextRef = useRef< typeof editingText >( null );
 
 	/** State for video editing popover, saved values wait in temp state so typing does not re-render the slider */
 	const [ editingVideoimageId, setEditingVideoimageId ] = useState<
@@ -424,6 +416,26 @@ export default function Edit( {
 		navigationArrowsIconRight,
 	] );
 
+	/**
+	 * Go back to the slide whose texts were saved. The slider starts again with the
+	 * new images, on its first slide, and moves the slides, which takes the focus
+	 * away. So this has to stay below the effect that starts it.
+	 */
+	useEffect( () => {
+		const saved = savedTextRef.current;
+		savedTextRef.current = null;
+		if ( ! saved ) {
+			return;
+		}
+		const index = images.findIndex( ( { id } ) => id === saved.id );
+		if ( infiniteLoop ) {
+			swiperInstanceRef.current?.slideToLoop( index, 0 );
+		} else {
+			swiperInstanceRef.current?.slideTo( index, 0 );
+		}
+		saved.button.focus( { preventScroll: true } );
+	}, [ images ] );
+
 	/* Custom Icon Navigation - handled by main useEffect now */
 
 	/**
@@ -543,6 +555,34 @@ export default function Edit( {
 		if ( editingVideoimageId !== null ) {
 			applyVideoAttributes( editingVideoimageId, 'html5', '', '' );
 		}
+	};
+
+	/**
+	 * Save the caption and the alt text of a slide
+	 *
+	 * @param imageId The slide.
+	 * @param text    What the popover holds.
+	 */
+	const handleSaveText = (
+		imageId: number,
+		text: Partial< SliderImage >
+	) => {
+		setAttributes( {
+			images: images.map( ( image ) =>
+				image.id === imageId
+					? { ...image, ...text, textEdited: true }
+					: image
+			),
+		} );
+		savedTextRef.current = editingText;
+		setEditingText( null );
+	};
+
+	/** Not for a click elsewhere, which chose where the focus goes */
+	const handleCloseText = () => {
+		// WordPress 6.6 does not give it back to a button in the canvas.
+		editingText?.button.focus();
+		setEditingText( null );
 	};
 
 	/**
@@ -931,6 +971,24 @@ export default function Edit( {
 												showTooltip={ true }
 											/>
 
+											<Button
+												icon={ <ToolbarCaptionIcon /> }
+												className="gslider-image-action-btn gslider-image-edit-btn"
+												onClick={ (
+													event: MouseEvent< HTMLElement >
+												) =>
+													setEditingText( {
+														id: item.id,
+														button: event.currentTarget,
+													} )
+												}
+												label={ __(
+													'Edit Caption & Alt Text',
+													'gslider-blocks'
+												) }
+												showTooltip={ true }
+											/>
+
 											{ ( enableimageLinks ||
 												showTooltip ) && (
 												<Button
@@ -964,6 +1022,24 @@ export default function Edit( {
 												showTooltip={ true }
 											/>
 										</div>
+
+										{ editingText?.id === item.id && (
+											<SlideTextPopover
+												item={ item }
+												anchor={ editingText.button }
+												isLinked={ isLinked( item ) }
+												onSave={ ( text ) =>
+													handleSaveText(
+														item.id,
+														text
+													)
+												}
+												onClose={ handleCloseText }
+												onFocusOutside={ () =>
+													setEditingText( null )
+												}
+											/>
+										) }
 
 										{ editingimageId === item.id && (
 											<Popover

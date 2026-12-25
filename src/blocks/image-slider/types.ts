@@ -15,6 +15,8 @@ export interface SliderImage {
 	alt: string;
 	/** Saved with an empty alt, unless the image is a link. */
 	altDecorative?: boolean;
+	/** Caption or alt were edited in the block. Only the editor reads it. */
+	textEdited?: boolean;
 	caption?: string;
 	link?: string;
 	tooltipText?: string;

@@ -822,3 +822,88 @@ test( 'a new product carousel goes from loading straight to its slider', async (
 		expect( seen, `${ round } block` ).toEqual( [ 'loading', 'slider' ] );
 	}
 } );
+
+test( 'the caption and the alt text of a slide are edited with the keyboard', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const { createBlock } = window.wp.blocks;
+		const image =
+			'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+		window.wp.data.dispatch( 'core/block-editor' ).insertBlock(
+			createBlock( 'gslider-blocks/image-slider', {
+				showCaption: { Desktop: true, Tablet: true, Mobile: true },
+				images: [ 1, 2 ].map( ( id ) => ( {
+					id,
+					url: image,
+					alt: `Alt ${ id }`,
+					caption: `Caption ${ id }`,
+				} ) ),
+			} )
+		);
+	} );
+	const images = () =>
+		page.evaluate(
+			() =>
+				window.wp.data
+					.select( 'core/block-editor' )
+					.getBlocks()
+					.find(
+						( { name } ) => name === 'gslider-blocks/image-slider'
+					).attributes.images
+		);
+	const before = await images();
+
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const open = canvas
+		.getByRole( 'button', { name: 'Edit Caption & Alt Text' } )
+		.first();
+	const popover = page.locator( '.gslider-slide-text-popover' );
+	const fields = popover.getByRole( 'textbox' );
+
+	await open.focus();
+	await page.keyboard.press( 'Enter' );
+	await expect( fields.first() ).toBeFocused();
+	await page.keyboard.type( 'not saved' );
+	await page.keyboard.press( 'Escape' );
+	await expect( popover ).toBeHidden();
+	await expect( open ).toBeFocused();
+	expect( await images() ).toEqual( before );
+
+	const text = `A "B" & 'C' <b>D</b> -->`;
+	await page.keyboard.press( 'Enter' );
+	await expect( fields.first() ).toBeFocused();
+	await page.keyboard.press( 'ControlOrMeta+a' );
+	await page.keyboard.type( ` ${ text } ` );
+	await popover.getByRole( 'button', { name: 'Decorative' } ).focus();
+	await page.keyboard.press( 'Enter' );
+	await expect( fields ).toHaveCount( 1 );
+	await popover.getByRole( 'button', { name: 'Save' } ).focus();
+	await page.keyboard.press( 'Enter' );
+	await expect( popover ).toBeHidden();
+	await expect( open ).toBeFocused();
+
+	const after = [
+		{
+			...before[ 0 ],
+			caption: text,
+			altDecorative: true,
+			textEdited: true,
+		},
+		before[ 1 ],
+	];
+	expect( await images() ).toEqual( after );
+	const id = await page.evaluate( async () => {
+		const { dispatch, select } = window.wp.data;
+		await dispatch( 'core/editor' ).savePost();
+		return select( 'core/editor' ).getCurrentPostId();
+	} );
+	await page.goto( `/wp-admin/post.php?post=${ id }&action=edit` );
+	await editorReady( page );
+	await expect(
+		canvas.locator( '.gslider-image-slider-caption' ).first()
+	).toHaveText( text );
+	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
+	expect( await images() ).toEqual( after );
+} );

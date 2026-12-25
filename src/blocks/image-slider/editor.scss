@@ -43,6 +43,12 @@
 		transform: translateX(-50%);
 		z-index: 10;
 		display: flex;
+		// On a narrow slide the buttons wrap, so they do not cover the next one.
+		flex-wrap: wrap;
+		justify-content: center;
+		box-sizing: border-box;
+		width: max-content;
+		max-width: 100%;
 		gap: 4px;
 		background: rgba(0, 0, 0, 0.8);
 		backdrop-filter: blur(8px);
@@ -51,6 +57,11 @@
 		opacity: 0;
 		transition: opacity 0.2s ease;
 		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+
+		// Seen also by somebody who uses the keyboard.
+		&:focus-within {
+			opacity: 1;
+		}
 
 		.gslider-image-action-btn {
 			min-width: 32px;
@@ -112,4 +123,8 @@
 	.swiper-slide:hover .gslider-image-action-toolbar {
 		opacity: 1;
 	}
+}
+
+.gslider-slide-text-field + .gslider-slide-text-field {
+	margin: 16px 0 0;
 }

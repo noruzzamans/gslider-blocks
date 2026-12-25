@@ -84,6 +84,18 @@ export const ToolbarVideoIcon = () => (
 	</svg>
 );
 
+export const ToolbarCaptionIcon = () => (
+	<svg
+		xmlns="http://www.w3.org/2000/svg"
+		width="24"
+		height="24"
+		viewBox="0 0 24 24"
+		fill="currentColor"
+	>
+		<path d="M19 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 14H5V6h14v12zM7 11.5h10V13H7zM7 14.5h7V16H7z" />
+	</svg>
+);
+
 // =============================================================================
 // ADD MORE ICON CATEGORIES BELOW
 // Example: Navigation icons, UI icons, Social icons, etc.
