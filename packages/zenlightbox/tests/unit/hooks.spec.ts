@@ -213,3 +213,31 @@ describe( 'the hooks of a change', () => {
 		}
 	} );
 } );
+
+it( 'adds `is-loaded` once, also when the visitor comes back', async () => {
+	const { lightbox, next } = create();
+	lightbox.open();
+	const slide = document.querySelector( '.zenlightbox-slide' )!;
+	let count = 0;
+	let isLoaded = false;
+	const look = () => {
+		const before = isLoaded;
+		isLoaded = slide.classList.contains( 'is-loaded' );
+		count += isLoaded && ! before ? 1 : 0;
+	};
+	const observer = new MutationObserver( look );
+	observer.observe( slide, { attributeFilter: [ 'class' ] } );
+	expect( isLoaded ).toBe( false );
+	const loaded = new Promise( ( done ) => lightbox.on( 'load', done ) );
+	slide.querySelector( 'img' )!.dispatchEvent( new Event( 'load' ) );
+	await loaded;
+	for ( const method of [ 'next', 'prev' ] as const ) {
+		const settled = next( 'settle' );
+		lightbox[ method ]();
+		await settled;
+		await Promise.resolve();
+		expect( [ isLoaded, count ] ).toEqual( [ true, 1 ] );
+	}
+	observer.disconnect();
+	lightbox.destroy();
+} );

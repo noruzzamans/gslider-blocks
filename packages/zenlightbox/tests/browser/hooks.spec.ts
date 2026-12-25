@@ -154,4 +154,12 @@ test( 'nothing moves for a visitor who asked for less', async ( { page } ) => {
 	await open( page );
 	await isLoaded( page );
 	expect( ( await move( page, 'next' ) )[ 0 ]!.trim() ).toBe( '' );
+	// No fade either: the image does not wait for its class.
+	await page
+		.locator( '.is-current' )
+		.evaluate( ( slide ) => slide.classList.remove( 'is-loaded' ) );
+	await expect( page.locator( '.is-current .zenlightbox-image' ) ).toHaveCSS(
+		'opacity',
+		'1'
+	);
 } );

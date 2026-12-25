@@ -197,11 +197,6 @@ dialog.zenlightbox[open] {
 	user-select: none;
 }
 
-/* Nobody watches it come in from top to bottom. */
-.zenlightbox .is-loading .zenlightbox-image {
-	opacity: 0;
-}
-
 /* A ring with a gap that turns. It lies over the place of the item. */
 .zenlightbox .zenlightbox-loader {
 	position: absolute;
@@ -488,6 +483,11 @@ dialog.zenlightbox[open] {
 @media (prefers-reduced-motion: no-preference) {
 	.zenlightbox .zenlightbox-track {
 		transition-property: transform;
+	}
+
+	/* Nobody watches it come in from top to bottom. */
+	.zenlightbox .zenlightbox-slide:not(.is-loaded) .zenlightbox-image {
+		opacity: 0;
 	}
 
 	.zenlightbox .zenlightbox-image {

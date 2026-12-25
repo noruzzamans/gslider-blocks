@@ -1192,7 +1192,7 @@ dialog.zenlightbox                         aria-label, lang, dir, autofocus; ope
 - Media elements exist only for the current item and for `preload` neighbours on each side. The other slides are empty.
 - A neighbour is asked for once the current item is ready or has failed. During a move the item that leaves stays until `settle`; one that still loads and is no neighbour any more goes at the `change`, so a quick run through a long list does not ask for every image on the way.
 - A new list keeps the element of an image that is in both lists. It does not load again, fades in no second time and has no second `load`.
-- An image is hidden until it is loaded and decoded, and then fades in.
+- An image is hidden until it is loaded and decoded, and then fades in. The fade hangs on `is-loaded`, so a page can replace it. For a visitor who asked for less motion the image is there at once.
 - The arrows and the counter are left out when there is one item. Without `loop` the arrow at an end is `disabled`, and focus goes to the other one first.
 - Every press on an arrow counts, also a quick second one. The exception is the second half of a double click on the opener, which can land there.
 - A click closes only when it begins and ends on the background or on the close button. The second half of a double click does not count, or a double click on the opener would open and close, and neither does a click with Ctrl, which opens the context menu on a Mac.
