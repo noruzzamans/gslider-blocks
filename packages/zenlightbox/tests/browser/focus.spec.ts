@@ -36,6 +36,8 @@ test.describe( 'with the lightbox', () => {
 					'zenlightbox',
 					'zenlightbox-close',
 					'zenlightbox-arrow',
+					// The one for fullscreen.
+					'zenlightbox-button',
 					'body',
 				] ).toContain( await focused( page ) );
 			}

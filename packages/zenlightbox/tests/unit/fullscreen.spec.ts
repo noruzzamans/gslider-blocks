@@ -81,8 +81,7 @@ const find = () =>
 const name = () => find()!.getAttribute( 'aria-label' );
 const drawing = () =>
 	find()!.querySelector( 'path' )!.getAttribute( 'd' )!.slice( 0, 4 );
-const hasState = () =>
-	dialogs()[ 0 ]!.classList.contains( 'is-fullscreen' );
+const hasState = () => dialogs()[ 0 ]!.classList.contains( 'is-fullscreen' );
 const wrapper = () => document.querySelector( '.zenlightbox-wrapper' )!;
 
 function open( options: object = {} ) {
@@ -207,11 +206,22 @@ describe( 'toggleFullscreen()', () => {
 	it( 'changes nothing when the browser refuses', async () => {
 		const { lightbox, log } = open();
 		isRefused = true;
-		// A rejection that nobody catches would fail the run.
+		// Not through the spy: it hears the rejection, and nobody would tell.
+		const unheard = vi.fn();
+		process.on( 'unhandledRejection', unheard );
+		Object.defineProperty( Element.prototype, 'requestFullscreen', {
+			configurable: true,
+			value: () => answer( null ),
+		} );
 		expect( lightbox.toggleFullscreen() ).toBe( true );
 		await later();
-		request.mockImplementationOnce( () => {
-			throw new TypeError( 'No' );
+		process.off( 'unhandledRejection', unheard );
+		expect( unheard ).not.toHaveBeenCalled();
+		Object.defineProperty( Element.prototype, 'requestFullscreen', {
+			configurable: true,
+			value() {
+				throw new TypeError( 'No' );
+			},
 		} );
 		expect( lightbox.toggleFullscreen() ).toBe( false );
 		expect( [ name(), hasState(), log ] ).toEqual( [
@@ -293,9 +303,7 @@ describe( 'the keys', () => {
 		find()!.click();
 		await later();
 		expect( press( 'F11' ) ).toBe( false );
-		document
-			.querySelector< HTMLElement >( '.zenlightbox-close' )!
-			.click();
+		document.querySelector< HTMLElement >( '.zenlightbox-close' )!.click();
 		expect( lightbox.isOpen ).toBe( false );
 	} );
 } );
