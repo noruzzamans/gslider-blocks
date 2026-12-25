@@ -1,6 +1,16 @@
 /* global Swiper, refreshFsLightbox */
 /* eslint-disable import/no-unresolved */
-import { initEmbedVideos, syncEmbedVideos } from '@Carousel/embedVideo';
+import {
+	initEmbedVideos,
+	stopEmbedAutoplay,
+	syncEmbedVideos,
+} from '@Carousel/embedVideo';
+import getMotionControl from '@Carousel/motionControl';
+import {
+	applyReducedMotionSwiperSettings,
+	onReducedMotionChange,
+	registerReducedMotionSwiper,
+} from '@Utils/animation-utils';
 import { bindImageLightbox } from './lightbox';
 
 document.addEventListener( 'DOMContentLoaded', () => {
@@ -101,6 +111,86 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	// Click-to-load video facades: the player loads only after a play click
 	initEmbedVideos( '.gslider-image-slider-wrapper' );
 
+	/**
+	 * Start the slider of a wrapper. It is created again from its saved
+	 * settings when a visitor turns reduced motion off, so everything the
+	 * settings need is added here. A function, because it is called with `new`.
+	 *
+	 * @param {HTMLElement} swiperEl The `.swiper` element.
+	 * @param {Object}      settings Parsed Swiper settings of the wrapper.
+	 * @return {Object} Swiper instance.
+	 */
+	const ImageSwiper = function ( swiperEl, settings ) {
+		const sliderContainer = swiperEl.closest(
+			'.gslider-image-slider-wrapper'
+		);
+
+		if ( settings.navigation && typeof settings.navigation === 'object' ) {
+			const nextEl = sliderContainer.querySelector(
+				'.swiper-button-next'
+			);
+			const prevEl = sliderContainer.querySelector(
+				'.swiper-button-prev'
+			);
+			if ( nextEl ) {
+				settings.navigation.nextEl = nextEl;
+			}
+			if ( prevEl ) {
+				settings.navigation.prevEl = prevEl;
+			}
+			// Swiper 14 injects its own arrow icon. Our stylesheet
+			// draws the default arrow, sized by the saved CSS.
+			settings.navigation.addIcons = false;
+		}
+
+		// Resolve pagination inside this wrapper: an unscoped selector
+		// matches every id-less slider of the same type on the page.
+		if (
+			settings.pagination &&
+			typeof settings.pagination.el === 'string'
+		) {
+			// Content saved with an empty blockId holds ". .swiper-pagination-…".
+			settings.pagination.el = settings.pagination.el.replace(
+				/^\. (?=\.)/,
+				''
+			);
+			const paginationEl = sliderContainer.querySelector(
+				settings.pagination.el
+			);
+			if ( paginationEl ) {
+				settings.pagination.el = paginationEl;
+			}
+		}
+
+		// Slides without videos keep the plain init, only pause players that exist
+		if ( sliderContainer.querySelector( '.gslider-embed-video' ) ) {
+			settings.on = {
+				...settings.on,
+				slideChange: syncEmbedVideos,
+				resize: syncEmbedVideos,
+			};
+		}
+
+		applyReducedMotionSwiperSettings( settings );
+
+		// There is no Swiper at this moment, so this is true only when something
+		// holds the slider, such as the open lightbox.
+		const isHeld = getMotionControl( swiperEl, false ).hasMotion();
+		const swiper = new Swiper( swiperEl, settings );
+
+		if ( isHeld ) {
+			swiper.autoplay?.stop();
+		} else if (
+			swiperEl.querySelector(
+				'.gslider-embed-video iframe, .gslider-embed-video video'
+			)
+		) {
+			// Not away from a video that plays.
+			stopEmbedAutoplay( swiperEl );
+		}
+		return swiper;
+	};
+
 	const initializeSliders = () => {
 		// Select all slider containers
 		const sliders = document.querySelectorAll(
@@ -120,63 +210,11 @@ document.addEventListener( 'DOMContentLoaded', () => {
 
 					if ( swiperSettings ) {
 						const settings = JSON.parse( swiperSettings );
-
-						if (
-							settings.navigation &&
-							typeof settings.navigation === 'object'
-						) {
-							const nextEl = sliderContainer.querySelector(
-								'.swiper-button-next'
-							);
-							const prevEl = sliderContainer.querySelector(
-								'.swiper-button-prev'
-							);
-							if ( nextEl ) {
-								settings.navigation.nextEl = nextEl;
-							}
-							if ( prevEl ) {
-								settings.navigation.prevEl = prevEl;
-							}
-							// Swiper 14 injects its own arrow icon. Our stylesheet
-							// draws the default arrow, sized by the saved CSS.
-							settings.navigation.addIcons = false;
-						}
-
-						// Resolve pagination inside this wrapper: an unscoped selector
-						// matches every id-less slider of the same type on the page.
-						if (
-							settings.pagination &&
-							typeof settings.pagination.el === 'string'
-						) {
-							// Content saved with an empty blockId holds ". .swiper-pagination-…".
-							settings.pagination.el =
-								settings.pagination.el.replace(
-									/^\. (?=\.)/,
-									''
-								);
-							const paginationEl = sliderContainer.querySelector(
-								settings.pagination.el
-							);
-							if ( paginationEl ) {
-								settings.pagination.el = paginationEl;
-							}
-						}
-
-						// Slides without videos keep the plain init, only pause players that exist
-						if (
-							sliderContainer.querySelector(
-								'.gslider-embed-video'
-							)
-						) {
-							settings.on = {
-								...settings.on,
-								slideChange: syncEmbedVideos,
-								resize: syncEmbedVideos,
-							};
-						}
-
-						// Initialize Swiper with parsed settings
-						new Swiper( swiperEl, settings );
+						registerReducedMotionSwiper(
+							sliderContainer,
+							ImageSwiper
+						);
+						new ImageSwiper( swiperEl, settings );
 
 						// Refresh fsLightbox to detect new slides
 						if ( typeof refreshFsLightbox === 'function' ) {
@@ -196,6 +234,26 @@ document.addEventListener( 'DOMContentLoaded', () => {
 
 	// Initialize sliders on page load
 	initializeSliders();
+
+	// After registerReducedMotionSwiper() did its part for a change.
+	onReducedMotionChange( ( reduceMotion ) => {
+		document
+			.querySelectorAll( '.gslider-image-slider-wrapper .swiper' )
+			.forEach( ( { swiper } ) => {
+				if ( ! swiper || swiper.destroyed ) {
+					return;
+				}
+				if ( reduceMotion ) {
+					// As on a page that loads with reduced motion. A closed
+					// lightbox and a video that left the view start the
+					// autoplay again unless this is false.
+					swiper.params.autoplay = false;
+				} else if ( swiper.el.dataset.embedAutoplayStopped ) {
+					// The video that stopped it may be out of view.
+					syncEmbedVideos( swiper );
+				}
+			} );
+	} );
 
 	// Re-initialize sliders when new blocks are added (useful for dynamic content)
 	if ( window.wp && window.wp.hooks ) {

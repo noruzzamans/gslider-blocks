@@ -126,6 +126,8 @@ export const bindImageLightbox = ( sliderContainer, getCurrentDevice ) => {
 		// Before the link gets the focus: a loop moves the slides in the page,
 		// and a link that is moved loses it.
 		onBeforeClose: ( { slide } ) => {
+			// A change of the reduced motion setting made another Swiper.
+			stopFocusMove();
 			if ( slide !== current ) {
 				current = slide;
 				showSlide( slide );

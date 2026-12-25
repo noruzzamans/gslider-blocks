@@ -293,6 +293,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: A slider with links no longer shows that error either after WordPress 6.6 or older added noopener to the links.
 * Image Slider: Custom arrow icons show again on sliders that an Author, a Contributor or a site administrator of a network saved. Nothing has to be saved again.
 * Image Slider: A slider inside a Row block or a grid column stays as wide as its place, instead of growing without end.
+* Image Slider: For visitors who ask for reduced motion, the slider no longer moves on its own and changes slides without animation. A change of the setting works at once.
 * Developers: The filter `gslider_legacy_lightbox` brings back the previous lightbox for now. It will be removed in a later release.
 
 = 1.2.4 – December 24, 2026 =

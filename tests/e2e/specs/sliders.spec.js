@@ -196,6 +196,40 @@ test( 'autoplay rests for visitors who ask for less motion', async ( {
 	expect( await slider.press( slider.next ) ).not.toEqual( first );
 } );
 
+test( 'an image slider follows the reduced motion setting', async ( {
+	page,
+} ) => {
+	await page.emulateMedia( { reducedMotion: 'reduce' } );
+	const slider = await open( page, 'image-autoplay', 'image-slider' );
+	const first = await slider.view();
+
+	// Three times the autoplay delay of the page.
+	await page.waitForTimeout( 3000 );
+	expect( await slider.inView() ).toEqual( first );
+
+	// The next slide is there at once, not on its way.
+	await slider.next.click();
+	const second = await slider.inView();
+	expect( second[ 0 ] ).toContain( 'Image 2' );
+
+	const moves = async () => {
+		const start = ( await slider.inView() ).join();
+		await expect
+			.poll( async () => ( await slider.inView() ).join() )
+			.not.toBe( start );
+	};
+	await page.mouse.move( 0, 0 );
+	await page.emulateMedia( { reducedMotion: 'no-preference' } );
+	await moves();
+
+	await page.emulateMedia( { reducedMotion: 'reduce' } );
+	const held = await slider.view();
+	await page.waitForTimeout( 3000 );
+	expect( await slider.inView() ).toEqual( held );
+	expect( await slider.press( slider.next ) ).not.toEqual( held );
+	expect( await slider.press( slider.dots.first() ) ).toEqual( first );
+} );
+
 test( 'the marquee keeps moving', async ( { page } ) => {
 	await page.goto( '/post-marquee/' );
 	const slider = new Slider( page, 'post-carousel' );

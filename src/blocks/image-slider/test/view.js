@@ -1,0 +1,277 @@
+/**
+ * External dependencies
+ */
+import { readFileSync } from 'fs';
+import { join } from 'path';
+
+const CONTENT = join( __dirname, 'fixtures/content' );
+
+/** Swipers the view script created: the settings of each, and itself. */
+let created;
+
+/** Listeners for a change of the reduced motion setting. */
+let motionListeners;
+let isReduced;
+
+/** The motion control of a slider, as the view script and the lightbox get it. */
+let getControl;
+
+// A Swiper that keeps its settings and does what the scripts ask of it.
+function FakeSwiper( element, settings ) {
+	created.push( { element, settings, swiper: this } );
+	// Swiper uses the values of a breakpoint; the test window is a desktop.
+	const { autoplay } = settings.breakpoints[ 1025 ];
+	this.el = element;
+	this.params = {
+		...settings,
+		breakpoints: JSON.parse( JSON.stringify( settings.breakpoints ) ),
+		autoplay: autoplay && { ...settings.autoplay, ...autoplay },
+	};
+	this.slides = [ ...element.querySelectorAll( '.swiper-slide' ) ];
+	this.activeIndex = 0;
+	this.realIndex = 0;
+	this.slidesPerViewDynamic = () => 1;
+	this.update = jest.fn();
+	this.slideTo = jest.fn( ( index ) => {
+		this.activeIndex = index;
+	} );
+	this.slideToLoop = jest.fn( ( index ) => {
+		this.realIndex = index;
+		this.activeIndex = index;
+	} );
+	this.autoplay = {
+		running: !! this.params.autoplay,
+		start: jest.fn( () => {
+			this.autoplay.running = true;
+		} ),
+		stop: jest.fn( () => {
+			this.autoplay.running = false;
+		} ),
+	};
+	this.destroy = jest.fn( () => {
+		this.destroyed = true;
+		element.swiper = null;
+		element.classList.remove( 'swiper-initialized' );
+	} );
+	element.swiper = this;
+	element.classList.add( 'swiper-initialized' );
+}
+
+const changeMotion = ( matches ) => {
+	isReduced = matches;
+	motionListeners.forEach( ( listener ) => listener( { matches } ) );
+};
+
+/** The last Swiper that was created. */
+const last = () => created[ created.length - 1 ];
+
+/**
+ * A saved slider, as it is on a page.
+ *
+ * @param {string} file   Old content.
+ * @param {Object} change Swiper settings to replace.
+ * @return {string} HTML.
+ */
+const saved = ( file, change = {} ) => {
+	const page = document.implementation.createHTMLDocument();
+	page.body.innerHTML = readFileSync( join( CONTENT, file ), 'utf8' );
+	const wrapper = page.querySelector( '.gslider-image-slider-wrapper' );
+	const settings = JSON.parse( wrapper.dataset.swiperSettings );
+	const { delay, ...rest } = change;
+	Object.assign( settings, rest );
+	if ( delay ) {
+		settings.autoplay = { disableOnInteraction: false };
+		Object.values( settings.breakpoints ).forEach( ( breakpoint ) => {
+			breakpoint.autoplay = { delay };
+		} );
+	}
+	wrapper.dataset.swiperSettings = JSON.stringify( settings );
+	return wrapper.outerHTML;
+};
+
+/**
+ * Loads a page with the view script.
+ *
+ * @param {string} html Content.
+ * @return {HTMLElement} The first slider.
+ */
+const load = ( html ) => {
+	document.body.innerHTML = html;
+	jest.isolateModules( () => {
+		require( '../view' );
+		const {
+			default: getMotionControl,
+		} = require( '@Carousel/motionControl' );
+		getControl = ( wrapper ) =>
+			getMotionControl( wrapper.querySelector( '.swiper' ), false );
+	} );
+	document.dispatchEvent( new window.Event( 'DOMContentLoaded' ) );
+	return document.querySelector( '.gslider-image-slider-wrapper' );
+};
+
+const VERSIONS = [ '1.1.9-default.html', '1.2.3-default.html' ];
+
+let documentListeners;
+
+beforeEach( () => {
+	created = [];
+	motionListeners = [];
+	isReduced = false;
+	window.Swiper = FakeSwiper;
+	window.matchMedia = jest.fn( ( query ) => ( {
+		get matches() {
+			return query.includes( 'reduced-motion' ) && isReduced;
+		},
+		addEventListener: ( type, listener ) =>
+			motionListeners.push( listener ),
+		removeEventListener: () => {},
+	} ) );
+	// Each test loads the script again, on the same document.
+	documentListeners = [];
+	const add = document.addEventListener;
+	jest.spyOn( document, 'addEventListener' ).mockImplementation(
+		( ...listener ) => {
+			documentListeners.push( listener );
+			add.apply( document, listener );
+		}
+	);
+} );
+
+afterEach( () => {
+	jest.restoreAllMocks();
+	documentListeners.forEach( ( listener ) =>
+		document.removeEventListener( ...listener )
+	);
+	delete window.Swiper;
+	delete window.matchMedia;
+	delete window.wp;
+} );
+
+describe( 'view script of the Image Slider', () => {
+	it.each( VERSIONS )( 'hands Swiper what %s saved', ( file ) => {
+		const wrapper = load( saved( file, { delay: 3000 } ) );
+		const settings = JSON.parse( wrapper.dataset.swiperSettings );
+
+		expect( created ).toHaveLength( 1 );
+		expect( last().element ).toBe( wrapper.querySelector( '.swiper' ) );
+		expect( last().settings ).toEqual( {
+			...settings,
+			navigation: {
+				...settings.navigation,
+				nextEl: wrapper.querySelector( '.swiper-button-next' ),
+				prevEl: wrapper.querySelector( '.swiper-button-prev' ),
+				addIcons: false,
+			},
+			pagination: {
+				...settings.pagination,
+				el: wrapper.querySelector( '.swiper-pagination' ),
+			},
+		} );
+	} );
+
+	it.each( VERSIONS )( 'keeps %s still with reduced motion', ( file ) => {
+		isReduced = true;
+		load( saved( file, { delay: 3000 } ) );
+		const { autoplay, speed, breakpoints } = last().settings;
+		expect( { autoplay, speed } ).toEqual( { autoplay: false, speed: 0 } );
+		expect( Object.keys( breakpoints ) ).toEqual( [ '0', '768', '1025' ] );
+		Object.values( breakpoints ).forEach( ( breakpoint ) =>
+			expect( breakpoint ).toMatchObject( { autoplay: false, speed: 0 } )
+		);
+	} );
+
+	it( 'follows a change of the setting on the open page', () => {
+		const wrapper = load(
+			saved( '1.2.3-default.html', { delay: 3000, loop: true } )
+		);
+		const first = last().swiper;
+		first.realIndex = 2;
+
+		changeMotion( true );
+		expect( created ).toHaveLength( 1 );
+		expect( first.autoplay.running ).toBe( false );
+		expect( first.params.speed ).toBe( 0 );
+		expect( first.params.autoplay ).toBe( false );
+
+		changeMotion( false );
+		expect( created ).toHaveLength( 2 );
+		const { swiper, settings } = last();
+		expect( first.destroyed ).toBe( true );
+		expect( swiper.autoplay.running ).toBe( true );
+		expect( swiper.realIndex ).toBe( 2 );
+		expect( settings ).toEqual( created[ 0 ].settings );
+		expect( settings.navigation.nextEl ).toBe(
+			wrapper.querySelector( '.swiper-button-next' )
+		);
+		expect( settings.pagination.el ).toBe(
+			wrapper.querySelector( '.swiper-pagination' )
+		);
+	} );
+
+	it( 'does not start a slider that something holds', () => {
+		const wrapper = load( saved( '1.2.3-default.html', { delay: 3000 } ) );
+		const motion = getControl( wrapper );
+
+		// As the lightbox does, with a change in both directions meanwhile.
+		motion.hold( 'lightbox' );
+		changeMotion( true );
+		changeMotion( false );
+		expect( last().swiper.autoplay.running ).toBe( false );
+		motion.release( 'lightbox' );
+		expect( last().swiper.autoplay.running ).toBe( true );
+
+		motion.hold( 'lightbox' );
+		changeMotion( true );
+		motion.release( 'lightbox' );
+		expect( last().swiper.autoplay.running ).toBe( false );
+	} );
+
+	it( 'waits for a video that plays', () => {
+		isReduced = true;
+		const wrapper = load(
+			saved( '1.2.3-default.html', { delay: 3000 } ).replace(
+				/<img[^>]*>/,
+				'<div class="gslider-embed-video" data-embed-type="file"><video></video></div>'
+			)
+		);
+		changeMotion( false );
+		const { swiper, settings } = last();
+		expect( created ).toHaveLength( 2 );
+		expect( swiper.autoplay.running ).toBe( false );
+
+		// The visitor goes on to the next slide.
+		wrapper.querySelector( 'video' ).pause = jest.fn();
+		swiper.activeIndex = 1;
+		settings.on.slideChange( swiper );
+		expect( swiper.autoplay.running ).toBe( true );
+	} );
+
+	it( 'does not wait for a video on another slide', () => {
+		isReduced = true;
+		const wrapper = load(
+			saved( '1.2.3-default.html', { delay: 3000 } ).replace(
+				/<img[^>]*>/,
+				'<div class="gslider-embed-video" data-embed-type="file"><video></video></div>'
+			)
+		);
+		wrapper.querySelector( 'video' ).pause = jest.fn();
+		// The visitor went on before the change, and the slide is kept.
+		last().swiper.realIndex = 1;
+		changeMotion( false );
+		expect( last().swiper.activeIndex ).toBe( 1 );
+		expect( last().swiper.autoplay.running ).toBe( true );
+	} );
+
+	it( 'registers a slider once', () => {
+		const actions = [];
+		window.wp = {
+			hooks: { addAction: ( ...action ) => actions.push( action ) },
+		};
+		load( saved( '1.2.3-default.html', { delay: 3000 } ) );
+		actions.forEach( ( [ , , run ] ) => run() );
+		expect( created ).toHaveLength( 1 );
+		changeMotion( true );
+		changeMotion( false );
+		expect( created ).toHaveLength( 2 );
+	} );
+} );

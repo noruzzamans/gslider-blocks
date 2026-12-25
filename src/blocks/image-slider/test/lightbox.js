@@ -218,6 +218,19 @@ describe( 'bindImageLightbox', () => {
 			expect( swiper.params.a11y.scrollOnFocus ).toBe( true );
 		} );
 
+		it( 'keeps a Swiper created while it is open from moving, too', () => {
+			const first = createSwiper( false );
+			first.params.a11y = { scrollOnFocus: true };
+			const { wrapper, onBeforeClose, onClose, at } = open( first );
+			const second = createSwiper( false );
+			second.params.a11y = { scrollOnFocus: true };
+			wrapper.querySelector( '.swiper' ).swiper = second;
+			onBeforeClose( at( 0 ) );
+			expect( second.params.a11y.scrollOnFocus ).toBe( false );
+			onClose( at( 0 ) );
+			expect( second.params.a11y.scrollOnFocus ).toBe( true );
+		} );
+
 		it( 'leaves that off where it was off', () => {
 			const swiper = createSwiper( false );
 			swiper.params.a11y = { scrollOnFocus: false };

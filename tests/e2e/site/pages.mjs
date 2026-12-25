@@ -122,6 +122,12 @@ const PAGES = {
 			{ ...POSTS, autoplay: true, autoplayDelay: allDevices( 1000 ) },
 		],
 	],
+	'image-autoplay': [
+		[
+			'image-slider',
+			{ autoplay: true, autoplayDelay: allDevices( 1000 ) },
+		],
+	],
 	'post-marquee': [
 		[ 'post-carousel', { ...POSTS, carouselMode: 'marquee' } ],
 	],
