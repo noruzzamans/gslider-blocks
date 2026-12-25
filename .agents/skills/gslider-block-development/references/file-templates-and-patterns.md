@@ -73,7 +73,7 @@ Every block in **GSlider Blocks** is constructed from exactly 12 standard files.
 }
 ```
 
-Name no lightbox handle in `block.json`, neither the new nor the vendored one: that would load a lightbox on every page with the block. A block with a lightbox loads it at render, see `gslider-php-backend`, and opens it as `gslider-swiper-integration` describes.
+Name no lightbox handle in a new `block.json`, neither the new nor the vendored one: in `viewScript` that would load a lightbox on every page with the block, in `editorScript` in every editor. A block with a lightbox loads it at render, see `gslider-php-backend`, and opens it as `gslider-swiper-integration` describes.
 
 ---
 

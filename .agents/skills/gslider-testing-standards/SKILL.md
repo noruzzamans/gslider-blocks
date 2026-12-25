@@ -84,7 +84,7 @@ php tests/phpunit/RestApi/BlockParserTest.php
 
 ---
 
-## 📦 Tests of the ZenLightbox Package
+## Tests of the ZenLightbox Package
 
 `packages/zenlightbox/` has its own tests and its own workflow, `.github/workflows/zenlightbox.yml`:
 
