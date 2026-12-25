@@ -4,11 +4,19 @@ import {
 	type ZenLightboxInstance,
 	type ZenLightboxOptions,
 } from '../../src/index.js';
+import { hasKeyboardFocus } from '../../src/core/focus.js';
 import type { ModuleApi } from '../../src/core/module.js';
 import { slideshow } from '../../src/modules/slideshow.js';
 import { dialogs, useDialog } from './helpers/dialog.js';
 import { createFakeEngine } from './helpers/fakeEngine.js';
 import { watchLeaks } from './helpers/leaks.js';
+
+// No browser tells jsdom where focus came from.
+vi.mock( '../../src/core/focus.js', async ( load ) => ( {
+	...( await load< object >() ),
+	hasKeyboardFocus: vi.fn(),
+} ) );
+const isKeyboard = vi.mocked( hasKeyboardFocus );
 
 useDialog();
 
@@ -21,6 +29,7 @@ beforeEach( () => {
 	vi.useFakeTimers( { toFake: [ 'setTimeout', 'clearTimeout' ] } );
 	errors.mockReset();
 	warnings.mockReset();
+	isKeyboard.mockReset().mockReturnValue( false );
 	isHidden = false;
 	Object.defineProperty( Document.prototype, 'hidden', {
 		configurable: true,
@@ -35,20 +44,11 @@ afterEach( () => {
 	leaks.check();
 	leaks.restore();
 	vi.useRealTimers();
+	vi.unstubAllGlobals();
 	expect( errors ).not.toHaveBeenCalled();
 	expect( warnings ).not.toHaveBeenCalled();
 	expect( dialogs() ).toEqual( [] );
 } );
-
-/** Stands for the core option `shortcuts` of #1576. To be taken out with it. */
-const withoutShortcuts = {
-	...slideshow,
-	setup: ( api: ModuleApi ) =>
-		slideshow.setup( {
-			...api,
-			options: { ...api.options, shortcuts: false },
-		} ),
-};
 
 const find = () =>
 	document.querySelector< HTMLButtonElement >(
@@ -56,6 +56,7 @@ const find = () =>
 	)!;
 const name = () => find().getAttribute( 'aria-label' );
 const hasState = () => dialogs()[ 0 ]!.classList.contains( 'is-playing' );
+const said = () => document.querySelector( '.zenlightbox-live' )!.textContent;
 const wait = ( ms: number ) => vi.advanceTimersByTime( ms );
 
 /** Ends the load of the image at an index. */
@@ -145,6 +146,31 @@ describe( 'the button', () => {
 		expect( find().querySelector( 'b' ) ).toBeNull();
 		lightbox.destroy();
 	} );
+
+	it.each( [ 0, 2 ] )(
+		'stops when one item is left, from item %i',
+		async ( at ) => {
+			const { lightbox, log } = await open( { at, loop: true } );
+			find().click();
+			expect( log.splice( 0 ) ).toEqual( [ 'play false' ] );
+			lightbox.setItems( LIST.slice( 0, 1 ) );
+			await finishLoad( 0 );
+			expect(
+				log.filter( ( line ) => ! line.includes( 'api' ) )
+			).toEqual( [ 'pause false' ] );
+			expect( hasState() ).toBe( false );
+			wait( 60000 );
+			expect( lightbox.index ).toBe( 0 );
+			expect( vi.getTimerCount() ).toBe( 0 );
+			// Not by itself either when the list grows again.
+			lightbox.setItems( LIST );
+			await finishLoad( 0 );
+			wait( 60000 );
+			expect( lightbox.index ).toBe( 0 );
+			expect( name() ).toBe( 'Play slideshow' );
+			lightbox.destroy();
+		}
+	);
 
 	it( 'does nothing with one item', async () => {
 		const { lightbox, log } = await open( { items: LIST.slice( 1 ) } );
@@ -417,7 +443,7 @@ describe( 'Space', () => {
 
 	it( 'does nothing without `shortcuts`', async () => {
 		const { lightbox, log } = await open( {
-			modules: [ withoutShortcuts ],
+			shortcuts: false,
 		} );
 		press( dialogs()[ 0 ]! );
 		expect( log ).toEqual( [] );
@@ -430,4 +456,288 @@ it( 'is off unless the page asks for it', async () => {
 	expect( find() ).toBeNull();
 	expect( lightbox.toggleSlideshow( true ) ).toBe( false );
 	lightbox.destroy();
+} );
+
+describe( 'a hold', () => {
+	let api: ModuleApi;
+	/** Sends the events of other modules. */
+	const sender = {
+		name: 'sender',
+		options: { sender: { type: 'boolean', default: true } },
+		setup( given: ModuleApi ) {
+			api = given;
+		},
+	} as const;
+	const zoom = ( ratio: number ) =>
+		api.emit( 'zoom', { index: 0, ratio, previousRatio: 1 } );
+	const point = ( type: string, pointerType = 'mouse' ) =>
+		api.elements.stage.dispatchEvent(
+			new PointerEvent( type, { pointerType } )
+		);
+	const HOLDS: Record<
+		string,
+		( isOn: boolean, engine: ReturnType< typeof createFakeEngine > ) => void
+	> = {
+		pointer: ( isOn ) =>
+			void point( isOn ? 'pointerenter' : 'pointerleave' ),
+		drag: ( isOn, engine ) => engine.drag( isOn ),
+		zoom: ( isOn ) => void zoom( isOn ? 2 : 1 ),
+		video: ( isOn ) =>
+			void api.emit( 'video', {
+				index: 0,
+				item: api.lightbox.items[ 0 ]!,
+				playing: isOn,
+			} ),
+		hidden: ( isOn ) => {
+			isHidden = isOn;
+			document.dispatchEvent( new Event( 'visibilitychange' ) );
+		},
+	};
+	const start = () => open( { modules: [ slideshow, sender ] } );
+
+	it.each( Object.keys( HOLDS ) )(
+		'of the kind %s waits and then gives the full time',
+		async ( kind ) => {
+			const { lightbox, log, engine } = await start();
+			find().click();
+			wait( 3000 );
+			HOLDS[ kind ]!( true, engine );
+			wait( 60_000 );
+			expect( log ).toEqual( [ 'play false' ] );
+			expect( [ name(), hasState(), said() ] ).toEqual( [
+				'Pause slideshow',
+				true,
+				'Slideshow started',
+			] );
+			HOLDS[ kind ]!( false, engine );
+			wait( 3999 );
+			expect( lightbox.index ).toBe( 0 );
+			wait( 1 );
+			expect( lightbox.index ).toBe( 1 );
+			lightbox.destroy();
+		}
+	);
+
+	it.each( Object.keys( HOLDS ) )(
+		'of the kind %s counts when it began before play',
+		async ( kind ) => {
+			const { lightbox, engine } = await start();
+			HOLDS[ kind ]!( true, engine );
+			find().click();
+			wait( 60_000 );
+			expect( lightbox.index ).toBe( 0 );
+			HOLDS[ kind ]!( false, engine );
+			wait( 4000 );
+			expect( lightbox.index ).toBe( 1 );
+			lightbox.destroy();
+		}
+	);
+
+	it( 'goes on while another one is left', async () => {
+		const { lightbox, engine } = await start();
+		find().click();
+		HOLDS.zoom!( true, engine );
+		HOLDS.pointer!( true, engine );
+		HOLDS.zoom!( false, engine );
+		wait( 60_000 );
+		expect( lightbox.index ).toBe( 0 );
+		HOLDS.pointer!( false, engine );
+		wait( 4000 );
+		expect( lightbox.index ).toBe( 1 );
+		lightbox.destroy();
+	} );
+
+	it( 'does not begin with a finger, or with news that change nothing', async () => {
+		const { lightbox } = await start();
+		find().click();
+		wait( 3000 );
+		point( 'pointerenter', 'touch' );
+		point( 'pointerleave', 'touch' );
+		zoom( 1 );
+		wait( 1000 );
+		expect( lightbox.index ).toBe( 1 );
+		lightbox.destroy();
+	} );
+
+	it.each( [
+		[ 'a mouse', true, 0 ],
+		[ 'a finger', false, 1 ],
+	] )(
+		'reads `:hover` of %s when play starts',
+		async ( _, canHover, expected ) => {
+			vi.stubGlobal( 'matchMedia', ( query: string ) => ( {
+				matches: query === '(hover: hover)' && canHover,
+			} ) );
+			const { lightbox } = await start();
+			const { stage } = api.elements;
+			Object.assign( stage, {
+				matches: ( selector: string ) => selector === ':hover',
+			} );
+			find().click();
+			wait( 4000 );
+			expect( lightbox.index ).toBe( expected );
+			await finishLoad( expected );
+			point( 'pointerleave' );
+			wait( 4000 );
+			expect( lightbox.index ).toBe( expected + 1 );
+			lightbox.destroy();
+		}
+	);
+} );
+
+describe( 'focus on a control', () => {
+	const arrive = ( target: Element ) =>
+		target.dispatchEvent( new FocusEvent( 'focusin', { bubbles: true } ) );
+
+	it( 'stops it for good when it comes from the keyboard', async () => {
+		const { lightbox, log } = await open();
+		const close = document.querySelector( '.zenlightbox-close' )!;
+		find().click();
+		arrive( close );
+		expect( hasState() ).toBe( true );
+		isKeyboard.mockReturnValue( true );
+		arrive( dialogs()[ 0 ]! );
+		expect( hasState() ).toBe( true );
+		arrive( close );
+		expect( [ name(), hasState() ] ).toEqual( [ 'Play slideshow', false ] );
+		wait( 60_000 );
+		expect( log ).toEqual( [ 'play false', 'pause false' ] );
+		expect( said() ).toBe( 'Slideshow paused' );
+		lightbox.destroy();
+	} );
+
+	it( 'plays on when the visitor comes back from another window', async () => {
+		const { lightbox } = await open();
+		isKeyboard.mockReturnValue( true );
+		find().focus();
+		find().click();
+		window.dispatchEvent( new Event( 'blur' ) );
+		arrive( find() );
+		expect( hasState() ).toBe( true );
+		// Only that once.
+		arrive( find() );
+		expect( hasState() ).toBe( false );
+		lightbox.destroy();
+		wait( 40 );
+	} );
+} );
+
+describe( '`slideshowAutoStart`', () => {
+	const start = ( options: object = {} ) =>
+		open( { slideshowAutoStart: true, ...options } );
+
+	it( 'plays from the start', async () => {
+		const { lightbox, log } = await start();
+		expect( hasState() ).toBe( true );
+		wait( 150 );
+		expect( said() ).toBe( 'Slideshow started' );
+		wait( 3850 );
+		expect( log ).toEqual( [ 'play false', '1 slideshow' ] );
+		lightbox.destroy();
+	} );
+
+	it( 'does nothing with one item, or at the end without `loop`', async () => {
+		for ( const options of [
+			{ items: LIST.slice( 2 ) },
+			{ loop: false, at: 2 },
+		] ) {
+			const { lightbox, log } = await start( options );
+			wait( 60_000 );
+			expect( log ).toEqual( [] );
+			lightbox.destroy();
+			wait( 40 );
+		}
+	} );
+
+	it( 'does nothing for a visitor who asked for less motion', async () => {
+		vi.stubGlobal( 'matchMedia', ( query: string ) => ( {
+			matches: query === '(prefers-reduced-motion: reduce)',
+		} ) );
+		const { lightbox, log } = await start();
+		wait( 60_000 );
+		expect( log ).toEqual( [] );
+		find().click();
+		wait( 4000 );
+		expect( log ).toEqual( [ 'play false', '1 slideshow' ] );
+		lightbox.destroy();
+	} );
+
+	it( 'bears a listener that closes at once', () => {
+		const states: boolean[] = [];
+		const lightbox = createLightbox( {
+			items: LIST,
+			engine: createFakeEngine().factory,
+			modules: [ slideshow ],
+			slideshow: true,
+			slideshowAutoStart: true,
+			on: {
+				open: () => lightbox.destroy(),
+				slideshow: ( { detail } ) => states.push( detail.playing ),
+			},
+		} );
+		lightbox.open();
+		expect( states ).toEqual( [] );
+	} );
+} );
+
+describe( 'the live region', () => {
+	it( 'is quiet while the items change by themselves', async () => {
+		const engine = createFakeEngine();
+		const { lightbox } = await open( { engine } );
+		find().click();
+		wait( 150 );
+		expect( said() ).toBe( 'Slideshow started' );
+		for ( let turn = 0; turn < 3; turn++ ) {
+			await step( lightbox, 4000 );
+			wait( 150 );
+			expect( said() ).toBe( 'Slideshow started' );
+		}
+		expect( lightbox.index ).toBe( 0 );
+
+		dialogs()[ 0 ]!.dispatchEvent(
+			new KeyboardEvent( 'keydown', { key: 'ArrowRight', bubbles: true } )
+		);
+		wait( 150 );
+		expect( said() ).toBe( 'Image 2 of 3' );
+		await finishLoad( 1 );
+		engine.userChange( 2 );
+		wait( 150 );
+		expect( said() ).toBe( 'Image 3 of 3' );
+		expect( hasState() ).toBe( true );
+
+		find().click();
+		wait( 150 );
+		expect( said() ).toBe( 'Slideshow paused' );
+		expect(
+			dialogs()[ 0 ]!.querySelectorAll( '[aria-live]' )
+		).toHaveLength( 1 );
+		lightbox.destroy();
+	} );
+
+	it( 'says that it ended without `loop`, in the words of the page', async () => {
+		const { lightbox } = await open( {
+			loop: false,
+			at: 1,
+			labels: { slideshowPaused: '<b>Ende</b>' },
+		} );
+		find().click();
+		await step( lightbox );
+		wait( 150 );
+		expect( said() ).toBe( '<b>Ende</b>' );
+		lightbox.destroy();
+	} );
+
+	it( 'says where the visitor is who went to the last item', async () => {
+		const { lightbox } = await open( { loop: false, at: 1 } );
+		find().click();
+		wait( 150 );
+		// The move and its end come at once, as under reduced motion.
+		dialogs()[ 0 ]!.dispatchEvent(
+			new KeyboardEvent( 'keydown', { key: 'ArrowRight', bubbles: true } )
+		);
+		expect( hasState() ).toBe( false );
+		wait( 150 );
+		expect( said() ).toBe( 'Image 3 of 3: Slideshow paused' );
+		lightbox.destroy();
+	} );
 } );

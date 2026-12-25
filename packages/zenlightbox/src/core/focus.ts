@@ -42,6 +42,15 @@ export function hasFocusRing( opener: Element | null ): boolean | undefined {
 	}
 }
 
+/** Whether an element has focus that came from the keyboard. */
+export function hasKeyboardFocus( element: Element ): boolean {
+	try {
+		return element.matches( ':focus-visible' );
+	} catch {
+		return false;
+	}
+}
+
 /**
  * Focuses an element without scrolling. Returns whether it took focus: one that
  * is hidden, disabled, inert or gone does not. `focusVisible` says whether the

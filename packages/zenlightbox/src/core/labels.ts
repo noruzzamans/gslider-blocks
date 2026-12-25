@@ -41,6 +41,8 @@ export const DEFAULT_LABELS: Readonly<
 	panRight: 'Move image right',
 	playSlideshow: 'Play slideshow',
 	pauseSlideshow: 'Pause slideshow',
+	slideshowStarted: 'Slideshow started',
+	slideshowPaused: 'Slideshow paused',
 	showThumbnails: 'Show thumbnails',
 	hideThumbnails: 'Hide thumbnails',
 };

@@ -200,6 +200,11 @@ export interface ZenLightboxOptions {
 	slideshow?: boolean;
 	/** How long each item stays in ms, 1000 to 60000. 4000 by default. */
 	slideshowInterval?: number;
+	/**
+	 * Plays from the start. False by default. Not for a visitor who asked for
+	 * less motion.
+	 */
+	slideshowAutoStart?: boolean;
 	/** Length of a move in ms, 0 to 2000. 300 by default. */
 	slideDuration?: number;
 	/**
@@ -329,6 +334,9 @@ export interface ZenLightboxLabels {
 	/** The button of the slideshow. It has the second name while that plays. */
 	playSlideshow: Label;
 	pauseSlideshow: Label;
+	/** What is said when it starts, and when it stops. */
+	slideshowStarted: Label;
+	slideshowPaused: Label;
 	/** Names of the button for the row, while it is hidden and while it is shown. */
 	showThumbnails: Label;
 	hideThumbnails: Label;

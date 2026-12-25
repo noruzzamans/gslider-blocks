@@ -328,7 +328,7 @@ Options of the modules. A key is known only while its module is registered; the 
 | `zoomDoubleTap` | `zoom` | `boolean` | `true` | A double tap switches between fitted and zoomed | #1578 or #1581, see [Zoom controller](#zoom-controller) |
 | `slideshow` | `slideshow` | `boolean` | `false` | Play and pause button | #1582 |
 | `slideshowInterval` | `slideshow` | `number` (ms) | `4000` | 1000 to 60000 | #1582 |
-| `slideshowAutoStart` | `slideshow` | `boolean` | `false` | Starts at open; never under reduced motion and never with one item | #1584 |
+| `slideshowAutoStart` | `slideshow` | `boolean` | `false` | Starts at open; never under reduced motion, with one item, or at the last item without `loop` | #1584 |
 | `idle` | `idle` | `boolean` | `false` | Fades the controls when nothing happens | #1585 |
 | `idleDelay` | `idle` | `number` (ms) | `3000` | 1000 to 60000 | #1585 |
 | `video` | `video` | `boolean` | `true` | Video file items | #1583 |
@@ -1690,6 +1690,8 @@ The icons are drawn for this project.
 | 2026-12-25 | `goTo()` between the two ends of a looping list follows the indexes | The engine moves through the list there; only a drag goes round | The short way for every change | Decided, #1586 |
 | 2026-12-25 | The click for `beforeopen` goes through an internal function of the core | `open()` gets no key that a page could set to a wrong event | A hidden option of `open()` | Decided, #1572 |
 | 2026-12-25 | The thumbnail row jumps to the current item when the buttons before it changed, and scrolls smoothly otherwise | In Chrome a smooth scroll whose start is corrected while it runs ends in the wrong place, seen with quick key presses in a list of 300 | A correction of the offset before each smooth scroll | Decided, #1573 |
+| 2026-12-25 | `slideshowAutoStart` does nothing when the last item opens without `loop` | The visitor chose that item, and play would lead back to the first at once | Starting from the first item | Decided, #1584 |
+| 2026-12-25 | Focus that returns with the window does not stop the slideshow | The browser reports it like an arrival, and the hidden hold says that the slideshow goes on | Stopping at every change of the tab | Decided, #1584 |
 | 2026-12-25 | In a window lower than 480 pixels the thumbnail row is hidden while a YouTube or Vimeo player is shown, and its button is disabled | A player is at least 200 pixels high, and with the row the stage of a phone held sideways has 180: 36 pixels were cut off | A row that lies over the player | Decided, #1574 |
 | 2026-12-25 | The play mark of a thumbnail is a triangle on a dark disc | White alone cannot be seen on a light picture | A triangle with a shadow | Decided, #1574 |
 | 2026-12-25 | Touch zoom takes route A or route B | Only a run on real phones can tell | Version 1 without touch zoom | Open, #1551 |
@@ -1698,7 +1700,7 @@ The icons are drawn for this project.
 | 2026-12-25 | The focus outline stays white and is drawn 4 pixels inside the button | Over a white image an outline outside the button is 1:1 against it, and at the edge only its inner side can be seen. At -4 pixels it has 12.6:1 on both sides | A second outline colour, which adds a custom property | Decided, #1560 |
 | 2026-12-25 | The stage keeps a height of at least 120 pixels | A proposal; nobody has measured it | A lower number; a lower caption on small screens | Open, #1593 |
 | 2026-12-25 | The slideshow is off by default and changes every 4 seconds | Nothing moves before the visitor asks for it | On; another interval | Open, #1582 |
-| 2026-12-25 | The slideshow waits while the mouse is over the stage | A visitor who points at an image looks at it | Wait only over a control; no wait | Open, #1584 |
+| 2026-12-25 | The slideshow waits while the mouse is over the stage | A visitor who points at an image looks at it | Wait only over a control; no wait | Decided, #1584 |
 | 2026-12-25 | `video` and `embed` are on by default | An item of that type should show without another option | Off | Open, #1583, #1588 |
 | 2026-12-25 | A Vimeo address is read by a list of shapes | Showcase and album addresses give the right video. The shapes are the ones in Vimeo's oEmbed documentation, with `/ondemand/`, and `/showcase/`, today's name of an album, and `/manage/videos/`, the address an author sees in their own account | The first path part that is all digits, which reads the wrong number from showcase and album addresses | Followed, #1587 |
 | 2026-12-25 | The YouTube player gets no scripting parameter | The library exchanges no messages with a frame | A parameter that allows it | Open, #1588 |

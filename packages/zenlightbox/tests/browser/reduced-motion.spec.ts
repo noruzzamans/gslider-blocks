@@ -70,10 +70,11 @@ const close = ( page: Page ) =>
 		return performance.now() - start;
 	} );
 
-/** A theme with a motion of its own on the class for the end. */
+/** A theme with a motion of its own on the hooks for a move and for the end. */
 const addThemeMotion = ( page: Page ) =>
 	page.addStyleTag( {
 		content: `@keyframes page-out { to { opacity: 0.5 } }
+			.zenlightbox :is(.is-entering, .is-leaving),
 			.zenlightbox.is-closing { animation: page-out 1s }`,
 	} );
 
@@ -133,7 +134,9 @@ test( 'the wish counts at once while the lightbox is open', async ( {
 	expect( await close( page ) ).toBeLessThan( 100 );
 } );
 
-test( 'the loading indicator stands still and is there', async ( { page } ) => {
+test( 'the loading indicator stands still, and the image does not fade', async ( {
+	page,
+} ) => {
 	await page.emulateMedia( { reducedMotion: 'reduce' } );
 	let release = () => {};
 	const released = new Promise< void >( ( done ) => {
@@ -154,4 +157,63 @@ test( 'the loading indicator stands still and is there', async ( { page } ) => {
 	await expect( loader ).toHaveCSS( 'animation-name', 'none' );
 	release();
 	await isReady( page );
+	const image = page.locator( '.is-current .zenlightbox-image' );
+	await expect( image ).toHaveCSS( 'transition-duration', '0s' );
+	await expect( image ).toHaveCSS( 'opacity', '1' );
+} );
+
+/** Opens a gallery that asks to play at open. Says what moves at a change. */
+const openPlaying = ( page: Page ) =>
+	page.evaluate( () => {
+		const lightbox = window.ZenLightbox.createLightbox( {
+			items: [ 1, 2, 3 ].map( ( number ) => ( {
+				src: `/tests/fixtures/grid-${ number }.png`,
+			} ) ),
+			slideshow: true,
+			slideshowAutoStart: true,
+			slideshowInterval: 1000,
+		} );
+		const moving: number[] = [];
+		lightbox.on( 'change', () => {
+			moving.push(
+				document
+					.querySelector( 'dialog' )!
+					.getAnimations( { subtree: true } ).length
+			);
+		} );
+		Object.assign( window, { lightbox, moving } );
+		lightbox.open();
+	} );
+const movingAtChanges = ( page: Page ) =>
+	page.evaluate( () => ( window as unknown as { moving: number[] } ).moving );
+
+test( 'a slideshow waits for a press, and changes without a move', async ( {
+	page,
+} ) => {
+	const play = page.getByRole( 'button', { name: 'Play slideshow' } );
+	const pause = page.getByRole( 'button', { name: 'Pause slideshow' } );
+	// Without the wish it plays at once, and each change moves.
+	await page.goto( '/demo/index.html' );
+	await openPlaying( page );
+	await expect( pause ).toBeVisible();
+	await expect
+		.poll( async () => ( await movingAtChanges( page ) )[ 0 ] )
+		.toBeGreaterThan( 0 );
+
+	await page.emulateMedia( { reducedMotion: 'reduce' } );
+	await page.reload();
+	await openPlaying( page );
+	await isReady( page );
+	await expect( play ).toBeVisible();
+	// Two intervals.
+	await page.waitForTimeout( 2200 );
+	expect( await movingAtChanges( page ) ).toEqual( [] );
+	await play.click();
+	await expect( pause ).toBeVisible();
+	await expect
+		.poll( async () => ( await movingAtChanges( page ) ).length )
+		.toBeGreaterThan( 1 );
+	expect( new Set( await movingAtChanges( page ) ) ).toEqual(
+		new Set( [ 0 ] )
+	);
 } );
