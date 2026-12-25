@@ -1,12 +1,16 @@
 name: ZenLightbox
 
 on:
-  # Only when the package changes, this file, or the Node version it runs on
+  # Only when the package changes, its copies in assets/ or the script that
+  # writes them, this file, or the Node version it runs on
   push:
     branches:
       - main
     paths:
       - 'packages/zenlightbox/**'
+      - 'assets/js/zenlightbox.min.js'
+      - 'assets/css/zenlightbox.min.css'
+      - 'scripts/sync-zenlightbox.mjs'
       - '.github/workflows/zenlightbox.yml'
       - '.nvmrc'
   pull_request:
@@ -14,6 +18,9 @@ on:
       - main
     paths:
       - 'packages/zenlightbox/**'
+      - 'assets/js/zenlightbox.min.js'
+      - 'assets/css/zenlightbox.min.css'
+      - 'scripts/sync-zenlightbox.mjs'
       - '.github/workflows/zenlightbox.yml'
       - '.nvmrc'
   workflow_dispatch:
@@ -73,6 +80,13 @@ jobs:
 
       - name: Search the Build for Forbidden Code
         run: npm --prefix packages/zenlightbox run check:build
+
+      - name: Verify the Copies the Plugin Ships
+        run: |
+          if ! node scripts/sync-zenlightbox.mjs --check; then
+            echo "::error::The copies of ZenLightbox in assets/ are not the files this build made. Run \"npm run zenlightbox:sync\" and commit assets/js/zenlightbox.min.js and assets/css/zenlightbox.min.css."
+            exit 1
+          fi
 
   browser:
     name: Browser Tests (${{ matrix.name }})
