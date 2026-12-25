@@ -41,7 +41,7 @@ A machine cannot feel a swipe or hear a screen reader. These steps need a person
 
 **Remark** means that there is no yes or no. Write down what you saw.
 
-**Zoom needs a file with many pixels.** For T-21 to T-31, P-01 to P-06, R-05 and R-06 open "The large image" on `stress` (waits for #1600). With the smaller images "Zoom in" is grey on an iPad and on a sharp computer screen.
+**Zoom needs a file with many pixels.** For T-21 to T-31, P-01 to P-06, R-05 and R-06 open "The large image" on `stress`. With the smaller images "Zoom in" is grey on an iPad and on a sharp computer screen.
 
 Pages: `index` is `demo/index.html`, `stress` is `demo/stress.html`, `rtl` is `demo/rtl.html`, `csp` is `demo/csp.html`. A name in quotes is a button on the page.
 
@@ -74,10 +74,10 @@ Hold the phone upright unless a step says otherwise. Page: `index`.
 | T-14 | Phone | iPhone only: look for a button "Enter fullscreen" | There is none | #1571 |
 | T-15 | Phone | iPad and Android: go into fullscreen and out again | Both work, and the lightbox stays open. Remark: is a control missing in fullscreen? | #1571 |
 | T-16 | Phone | "Open with thumbnails", swipe along the row of small images | The row moves, the large image does not change, and the row is not under the bar at the bottom | |
-| T-17 | Phone | Close, turn the phone sideways, open the same again | The row is hidden, and its button shows it | #1574 |
-| T-18 | Phone | "Open with controls that fade", wait until they fade, tap the image | The controls come back. The lightbox stays open with the same image | #1585 |
-| T-19 | Phone | Wait again, tap where an arrow was | One image further, not two | #1585 |
-| T-20 | Phone | "Open with a slideshow", start it, tap the image once | The images go on changing | #1584 |
+| T-17 | Phone | Close, turn the phone sideways, open the same again | The row is hidden, and its button shows it | |
+| T-18 | Phone | "Open with controls that fade", wait until they fade, tap the image | The controls come back. The lightbox stays open with the same image | |
+| T-19 | Phone | Wait again, tap where an arrow was | One image further, not two | |
+| T-20 | Phone | "Open with a slideshow", start it, tap the image once | The images go on changing | |
 
 ### Zoom with fingers
 
@@ -102,7 +102,7 @@ Page: `stress`, "The large image". All of these wait for the touch zoom: #1578, 
 | ID | | Do | Then | Waits for |
 | :--- | :--- | :--- | :--- | :--- |
 | T-32 | Phone | Turn on "Reduce motion" (Android: "Remove animations"), reload, open, tap an arrow | The images change without sliding. Turn the setting off again | |
-| T-33 | Phone | On `rtl`, open the gallery, tap the left arrow, then swipe to the right | Both go forward: 1, 2, 3 | #1590 |
+| T-33 | Phone | On `rtl`, open the gallery, tap the left arrow, then swipe to the right | Both go forward: 1, 2, 3 | |
 
 ## Mouse and trackpad
 
@@ -147,13 +147,13 @@ Page: `index`. On a computer use the keyboard, on a phone swipe and double tap. 
 | R-07 | | Close | You are on the button that opened it | |
 | R-08 | | "Open with captions", press "Next" | The position and the caption, once | |
 | R-09 | | "Open a YouTube and a Vimeo video", go to the play button | "Play video: A talk about players" | |
-| R-10 | | On `stress`, press "missing.png" | "Image 1 of 3: This item could not be loaded.", once. "Try again" can be reached | #1599 |
+| R-10 | | On `stress`, press "missing.png" | "Image 1 of 3: This item could not be loaded.", once. "Try again" can be reached | |
 | R-11 | | "Open with thumbnails", go through the row | Each small image once, with position and text, and one of them as the current one | |
-| R-12 | | Press "Hide thumbnails" | The button is now "Show thumbnails" | #1574 |
-| R-13 | | "Open with a slideshow", press "Play slideshow", wait for three images | "Slideshow started", and nothing for each image | #1584 |
-| R-14 | | Go to "Pause slideshow" and press it at once | "Slideshow paused", and it stays paused | #1584 |
-| R-15 | | "Open with controls that fade", wait ten seconds, go to the next control | It is spoken, and it can be seen | #1585 |
-| R-16 | | On `rtl`, do R-01, R-03 and R-07 | The same, in the language of the page | #1590 |
+| R-12 | | Press "Hide thumbnails" | The button is now "Show thumbnails" | |
+| R-13 | | "Open with a slideshow", press "Play slideshow", wait for three images | "Slideshow started", and nothing for each image | |
+| R-14 | | Go to "Pause slideshow" and press it at once | "Slideshow paused", and it stays paused | |
+| R-15 | | "Open with controls that fade", wait ten seconds, go to the next control | It is spoken, and it can be seen | |
+| R-16 | | On `rtl`, do R-01, R-03 and R-07 | The same, in the language of the page | |
 
 ## Keyboard and display
 
@@ -164,10 +164,10 @@ Page: `index`, "Open with all zoom buttons". Put the mouse away. In Safari on a 
 | K-01 | | Press Tab until you are back where you began, once fitted and once zoomed | Every control is reached, each with a clear ring around it | |
 | K-02 | | Go to "Next", switch to another program and back, press Enter | The next image comes | |
 | K-03 | | Set the browser to 200 %, then to 400 % | Every control can be seen and pressed | |
-| K-04 | | Turn on a contrast theme (Windows: "Contrast themes"), do K-01 | Every control and its ring can be seen | #1591 |
+| K-04 | | Turn on a contrast theme (Windows: "Contrast themes"), do K-01 | Every control and its ring can be seen | |
 | K-05 | | Turn on "Reduce motion", reload, press the right arrow key | The images change without sliding | |
-| K-06 | | On `rtl`, press the left arrow key | It goes forward | #1590 |
-| K-07 | | On `csp`, press "Image", go into fullscreen and out, close | Both work, and nothing stands under "Violations" | #1571, #1594 |
+| K-06 | | On `rtl`, press the left arrow key | It goes forward | |
+| K-07 | | On `csp`, press "Image", go into fullscreen and out, close | Both work, and nothing stands under "Violations" | #1571 |
 
 ## When a step says "no"
 
