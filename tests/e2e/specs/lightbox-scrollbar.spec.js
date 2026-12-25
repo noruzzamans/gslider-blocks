@@ -17,9 +17,11 @@ for ( const width of [ 1280, 390 ] ) {
 		test.skip( browserName !== 'chromium', 'The scrollbar takes no room.' );
 		await page.setViewportSize( { width, height: 600 } );
 		await page.goto( '/image-lightbox-old/' );
+		// On a Mac the scrollbar takes room only with a mouse, or with a style.
 		// A theme may size with 100vw, which can change with the scrollbar.
 		await page.addStyleTag( {
-			content: `body { padding-bottom: 1000px !important; }
+			content: `html::-webkit-scrollbar { width: 15px; }
+				body { padding-bottom: 1000px !important; }
 				.gslider-image-slider-wrapper { width: 100vw !important; max-width: none !important; }`,
 		} );
 		const slider = await new Slider( page, 'image-slider' ).ready();
