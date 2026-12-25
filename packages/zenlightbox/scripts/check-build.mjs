@@ -108,7 +108,9 @@ const CALL = `${ QUOTE }?\\]?(?:\\?\\.)?\\(\\s*`;
 /**
  * The searches. Without a rule, the first group of the match is its name.
  *
- * @type {{ group: string, rule?: string, pattern: RegExp, skip?: RegExp }[]}
+ * `files` limits a search to the files it matches, `skip` leaves files out.
+ *
+ * @type {{ group: string, rule?: string, pattern: RegExp, files?: RegExp, skip?: RegExp }[]}
  */
 const SEARCHES = [
 	...Object.entries( NAMES ).map( ( [ group, names ] ) => ( {
@@ -238,6 +240,18 @@ const SEARCHES = [
 		rule: 'name of the plugin',
 		pattern: PLUGIN_NAME,
 	},
+	{
+		group: 'Names',
+		rule: 'class name of the slide engine',
+		pattern: /swiper-/,
+		files: /^dist\/(?:index|zenlightbox\.min)\.js$/,
+	},
+	{
+		group: 'Names',
+		rule: 'name of the slide engine',
+		pattern: /swiper/i,
+		files: /^dist\/index\.d\.ts$/,
+	},
 	{ group: 'Addresses', rule: 'address', pattern: ADDRESS },
 	{
 		group: 'Addresses',
@@ -292,8 +306,8 @@ export function findForbidden( text, fileName, exceptions = EXCEPTIONS ) {
 function search( text, fileName, exceptions ) {
 	/** @type {Map<string, Finding & { index: number }>} */
 	const found = new Map();
-	for ( const { group, rule, pattern, skip } of SEARCHES ) {
-		if ( skip?.test( fileName ) ) {
+	for ( const { group, rule, pattern, files, skip } of SEARCHES ) {
+		if ( skip?.test( fileName ) || files?.test( fileName ) === false ) {
 			continue;
 		}
 		let line = 1;

@@ -362,6 +362,22 @@ describe( 'the command', () => {
 		);
 	} );
 
+	it( 'keeps the slide engine out of the two main files', () => {
+		const rules = ( file: string, text: string ) =>
+			findForbidden( text, file ).map( ( { rule } ) => rule );
+		const name = 'e.className="swiper-slide"';
+		for ( const file of [ 'dist/index.js', 'dist/zenlightbox.min.js' ] ) {
+			expect( rules( file, name ) ).toEqual( [
+				'class name of the slide engine',
+			] );
+			expect( rules( file, 'export{swiperEngine}' ) ).toEqual( [] );
+		}
+		expect( rules( 'dist/index.d.ts', 'type A = SwiperB;' ) ).toEqual( [
+			'name of the slide engine',
+		] );
+		expect( rules( 'dist/engines/swiper.js', name ) ).toEqual( [] );
+	} );
+
 	it( 'runs through a linked folder as well', () => {
 		write( 'dist/index.js', 'eval(t)' );
 		const link = `${ folder }-link`;
