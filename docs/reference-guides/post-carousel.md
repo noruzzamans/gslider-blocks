@@ -18,9 +18,9 @@ The Post Carousel shows posts (or any public post type) in a Swiper slider. The 
 | `index.js` | `registerBlockType` with `attributes`, `edit`, `save`, `icon`, `transforms`, `deprecated` |
 | `attributes.js` | Merges `layoutAttributes`, `carouselAttributes`, `elementAttributes`, `globalAttributes`, the shared `queryAttributes` and `animationAttributes` |
 | `attributes/layoutAttributes.js` | Layout mode, preset, hero/newsroom/horizontal/overlay/timeline/spotlight settings |
-| `src/carousel/attributes/carouselAttributes.js` (shared) | Swiper settings, carousel mode, marquee, autoplay progress, navigation and pagination styling |
+| `src/carousel/attributes/carouselAttributes.ts` (shared) | Swiper settings, carousel mode, marquee, autoplay progress, navigation and pagination styling |
 | `attributes/elementAttributes.js` | Card, image, title, excerpt, taxonomy, author, date, read-more styling (the largest of the four) |
-| `src/carousel/attributes/globalAttributes.js` (shared) | Mandatory defaults (`blockId`, `deviceType`, `blockStyle`, `globalID`, `globalClass`, `globalCustomCSS`, z-index, wrapper spacing/background/border) |
+| `src/carousel/attributes/globalAttributes.ts` (shared) | Mandatory defaults (`blockId`, `deviceType`, `blockStyle`, `globalID`, `globalClass`, `globalCustomCSS`, z-index, wrapper spacing/background/border) |
 | `edit.js` | Editor component: block ID, block style, post fetching, toolbar, wrapper classes, skeleton/empty states, arrows and pagination markup. Puts the card and the slider hook below together |
 | `components/PostCard.js` | The markup of one post card in the editor preview, as `CardMarkupBuilder::render_card()` prints it on the page |
 | `components/useEditorSlider.js` | The Swiper of the editor preview: its refs, the effect that builds and destroys it, the hold while the block is selected, the refit of a vertical carousel and the arrow offset |

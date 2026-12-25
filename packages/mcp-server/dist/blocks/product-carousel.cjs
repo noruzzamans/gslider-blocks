@@ -67,7 +67,7 @@ var block_default = {
   render: "file:./render.php"
 };
 
-// ../../src/carousel/attributes/carouselAttributes.js
+// ../../src/carousel/attributes/carouselAttributes.ts
 var carouselAttributes = {
   /** Start Carousel Settings */
   carouselPerColumn: {
@@ -1233,7 +1233,7 @@ var carouselAttributes = {
 };
 var carouselAttributes_default = carouselAttributes;
 
-// ../../src/carousel/attributes/globalAttributes.js
+// ../../src/carousel/attributes/globalAttributes.ts
 var globalAttributes = {
   /** Start Global Margin */
   globalMarginUnits: {
