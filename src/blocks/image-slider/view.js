@@ -3,6 +3,7 @@
 import { initEmbedVideos, stopEmbedAutoplay } from '@Carousel/embedVideo';
 import initFocusHold from '@Carousel/focusHold';
 import { keepFocusedSlideInView } from '@Carousel/focusScroll';
+import hasKeyboardControls from '@Carousel/keyboardControls';
 import { applyA11yLabels, readLabels } from '@Carousel/labels';
 import getMotionControl from '@Carousel/motionControl';
 import {
@@ -10,6 +11,7 @@ import {
 	onReducedMotionChange,
 	registerReducedMotionSwiper,
 } from '@Utils/animation-utils';
+import initAllSlides from './allSlides';
 import {
 	guardAutoplay,
 	initVideoHolds,
@@ -23,6 +25,10 @@ import {
 	watchFocus,
 } from './keyboard';
 import { bindImageLightbox } from './lightbox';
+
+// Without arrows and bullets the links in the slides are the only way for the
+// keyboard to get to the other images.
+const reachAll = ( swiper ) => ! hasKeyboardControls( swiper );
 
 document.addEventListener( 'DOMContentLoaded', () => {
 	/**
@@ -249,9 +255,12 @@ document.addEventListener( 'DOMContentLoaded', () => {
 						new ImageSwiper( swiperEl, settings );
 						// After registerReducedMotionSwiper(): both look for
 						// the new Swiper when the setting changes.
-						initFocusHold( sliderContainer, swiperEl );
+						initFocusHold( sliderContainer, swiperEl, {
+							reachAll,
+						} );
 						watchFocus( sliderContainer );
-						letTabThrough( sliderContainer, swiperEl );
+						letTabThrough( sliderContainer, swiperEl, reachAll );
+						initAllSlides( swiperEl, reachAll );
 						keepFocusedSlideInView( swiperEl );
 
 						// Refresh fsLightbox to detect new slides

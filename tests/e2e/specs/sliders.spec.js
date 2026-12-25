@@ -861,3 +861,61 @@ test( 'Tab goes to the links of the image slides in view only', async ( {
 		await slider.press( slider.next );
 	}
 } );
+
+for ( const count of [ 1, 3 ] ) {
+	for ( const end of [ 'loop', 'end' ] ) {
+		test( `without arrows and dots Tab reaches every image link: ${ count } in view, ${ end }`, async ( {
+			page,
+			browserName,
+		} ) => {
+			const slider = await open(
+				page,
+				`image-no-controls-${ count }-${ end }`,
+				'image-slider'
+			);
+			await slider.root.evaluate( ( element ) =>
+				[ 'beforebegin', 'afterend' ].forEach( ( place ) => {
+					const button = document.createElement( 'button' );
+					button.textContent = place;
+					element.insertAdjacentElement( place, button );
+				} )
+			);
+			const link = slider.root.locator( '.gslider-image-link:focus' );
+			// Safari leaves links out of Tab.
+			const alt = browserName === 'webkit' ? 'Alt+' : '';
+			const walk = async ( from, key, to, names ) => {
+				await page.getByRole( 'button', { name: from } ).focus();
+				for ( const name of names ) {
+					await page.keyboard.press( `${ alt }${ key }` );
+					await expect( link.locator( 'img' ) ).toHaveAttribute(
+						'alt',
+						name
+					);
+					// The whole slide is in view, and autoplay waits.
+					await expect
+						.poll( async () => {
+							const box = await link.boundingBox();
+							const track = await slider.track.boundingBox();
+							return (
+								box.x >= track.x - 2 &&
+								box.x + box.width <= track.x + track.width + 2
+							);
+						} )
+						.toBe( true );
+				}
+				await page.keyboard.press( `${ alt }${ key }` );
+				await expect(
+					page.getByRole( 'button', { name: to } )
+				).toBeFocused();
+			};
+			const names = [ 1, 2, 3, 4, 5, 6 ].map( ( n ) => `Image ${ n }` );
+			await walk( 'beforebegin', 'Tab', 'afterend', names );
+			await walk(
+				'afterend',
+				'Shift+Tab',
+				'beforebegin',
+				names.reverse()
+			);
+		} );
+	}
+}

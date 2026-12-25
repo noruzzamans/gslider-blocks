@@ -17,7 +17,7 @@ import { onReducedMotionChange } from '@Utils/animation-utils';
 import getMotionControl from './motionControl';
 
 /** Elements a keyboard reaches. */
-const FOCUSABLE =
+export const FOCUSABLE =
 	'a[href], button, input, select, textarea, iframe, [tabindex], [contenteditable="true"]';
 
 /** Attribute that keeps the tabindex an element had before it was hidden. */
@@ -84,15 +84,16 @@ const setReachable = ( element, reach ) => {
 /**
  * Let the keyboard reach only the slides in view.
  *
- * @param {Object} swiper Swiper instance.
+ * @param {Object}  swiper   Swiper instance.
+ * @param {boolean} reachAll Whether the keyboard may reach every slide.
  */
-export const syncReachableSlides = ( swiper ) => {
+export const syncReachableSlides = ( swiper, reachAll = false ) => {
 	if ( ! swiper?.el || swiper.destroyed ) {
 		return;
 	}
 	const frame = swiper.el.getBoundingClientRect();
 	swiper.slides.forEach( ( slide ) => {
-		const reach = isInView( swiper, slide, frame );
+		const reach = reachAll || isInView( swiper, slide, frame );
 		slide.querySelectorAll( FOCUSABLE ).forEach( ( element ) => {
 			setReachable( element, reach );
 		} );
@@ -105,7 +106,7 @@ export const syncReachableSlides = ( swiper ) => {
  * @param {Element|null} element Focused element.
  * @return {boolean} True for focus the browser shows as keyboard focus.
  */
-const hasKeyboardFocus = ( element ) => {
+export const hasKeyboardFocus = ( element ) => {
 	try {
 		return !! element?.matches( ':focus-visible' );
 	} catch ( error ) {
@@ -117,10 +118,17 @@ const hasKeyboardFocus = ( element ) => {
 /**
  * Bind keyboard focus handling to one carousel.
  *
- * @param {HTMLElement} sliderContainer Block wrapper.
- * @param {HTMLElement} swiperEl        The `.swiper` element that moves.
+ * @param {HTMLElement} sliderContainer  Block wrapper.
+ * @param {HTMLElement} swiperEl         The `.swiper` element that moves.
+ * @param {Object}      options          Options.
+ * @param {Function}    options.reachAll Called with the Swiper. Returns true
+ *                                       while Tab must reach every slide.
  */
-const initFocusHold = ( sliderContainer, swiperEl ) => {
+const initFocusHold = (
+	sliderContainer,
+	swiperEl,
+	{ reachAll = () => false } = {}
+) => {
 	if ( ! sliderContainer || ! swiperEl ) {
 		return;
 	}
@@ -141,7 +149,7 @@ const initFocusHold = ( sliderContainer, swiperEl ) => {
 		) {
 			held = motion.hold( 'focus' );
 			// A marquee stops between two slides; update what Tab reaches there.
-			syncReachableSlides( swiper );
+			syncReachableSlides( swiper, reachAll( swiper ) );
 		}
 	} );
 	sliderContainer.addEventListener( 'focusout', ( event ) => {
@@ -158,7 +166,7 @@ const initFocusHold = ( sliderContainer, swiperEl ) => {
 			return;
 		}
 		bound = swiper;
-		const sync = () => syncReachableSlides( swiper );
+		const sync = () => syncReachableSlides( swiper, reachAll( swiper ) );
 		swiper.on( 'transitionEnd resize slidesLengthChange', sync );
 		sync();
 	};

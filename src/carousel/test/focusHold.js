@@ -139,4 +139,23 @@ describe( 'focusHold', () => {
 		expect( first.hasAttribute( 'tabindex' ) ).toBe( false );
 		expect( second.getAttribute( 'tabindex' ) ).toBe( '0' );
 	} );
+
+	it( 'lets Tab reach every slide while the option says so', () => {
+		const count = () =>
+			swiper.el.querySelectorAll( '[data-gslider-tabindex]' ).length;
+		let all = true;
+		initFocusHold( wrapper, swiper.el, { reachAll: () => all } );
+		expect( count() ).toBe( 0 );
+
+		// Such as arrows that show on the new width of the window.
+		all = false;
+		swiper.emit( 'resize' );
+		expect( count() ).toBe( 1 );
+		all = true;
+		swiper.emit( 'resize' );
+		expect( count() ).toBe( 0 );
+		expect(
+			swiper.slides[ 1 ].querySelector( 'a' ).getAttribute( 'tabindex' )
+		).toBe( '0' );
+	} );
 } );

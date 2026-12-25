@@ -184,6 +184,31 @@ const PAGES = {
 		[ 'image-slider' ],
 		`</div><!-- /wp:group -->${ PARAGRAPH }</div><!-- /wp:group -->`,
 	],
+	// Nothing but the links in the slides takes the keyboard focus.
+	...Object.fromEntries(
+		[ 1, 3 ].flatMap( ( count ) =>
+			[ true, false ].map( ( infiniteLoop ) => [
+				`image-no-controls-${ count }-${
+					infiniteLoop ? 'loop' : 'end'
+				}`,
+				[
+					[
+						'image-slider',
+						{
+							enableimageLinks: true,
+							enableLightbox: allDevices( false ),
+							showNavigation: allDevices( false ),
+							showPagination: allDevices( false ),
+							infiniteLoop,
+							carouselPerColumn: allDevices( count ),
+							autoplay: true,
+							autoplayDelay: allDevices( 1000 ),
+						},
+					],
+				],
+			] )
+		)
+	),
 	// The slider is an item in a flex row of a theme and shows all its images.
 	...Object.fromEntries(
 		[ 1, 3 ].map( ( count ) => [

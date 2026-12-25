@@ -12,8 +12,10 @@
  *
  * @param {HTMLElement} sliderContainer Block wrapper.
  * @param {HTMLElement} swiperEl        The `.swiper` element.
+ * @param {Function}    reachAll        Called with the Swiper. Returns true
+ *                                      while Tab must reach every slide.
  */
-export const letTabThrough = ( sliderContainer, swiperEl ) => {
+export const letTabThrough = ( sliderContainer, swiperEl, reachAll ) => {
 	let inert = [];
 	const getInert = () => [
 		...swiperEl.querySelectorAll( '.swiper-slide[inert]' ),
@@ -28,7 +30,7 @@ export const letTabThrough = ( sliderContainer, swiperEl ) => {
 		true
 	);
 	swiperEl.addEventListener( 'keydown', ( { key } ) => {
-		if ( key === 'Tab' ) {
+		if ( key === 'Tab' && ! reachAll( swiperEl.swiper ) ) {
 			getInert()
 				.filter( ( slide ) => ! inert.includes( slide ) )
 				.forEach( ( slide ) => slide.removeAttribute( 'inert' ) );

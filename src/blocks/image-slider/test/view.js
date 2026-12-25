@@ -430,6 +430,15 @@ describe( 'view script of the Image Slider', () => {
 			slides[ 2 ].dispatchEvent(
 				new window.KeyboardEvent( 'keydown', { key, bubbles: true } )
 			);
+		// Without arrows and bullets Tab goes through all slides, and then out.
+		press( 'Tab' );
+		expect( wrapper.querySelectorAll( '[inert]' ) ).toHaveLength( 2 );
+		slides[ 0 ].removeAttribute( 'inert' );
+
+		const nextEl = wrapper.querySelector( '.swiper-button-next' );
+		nextEl.setAttribute( 'tabindex', '0' );
+		nextEl.getClientRects = () => [ {} ];
+		last().swiper.navigation = { nextEl };
 		press( 'Tab' );
 		expect(
 			slides.map( ( slide ) => slide.hasAttribute( 'inert' ) )
