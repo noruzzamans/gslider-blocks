@@ -1711,7 +1711,7 @@ The icons are drawn for this project.
 | 2026-12-25 | The YouTube player gets no scripting parameter | The library exchanges no messages with a frame | A parameter that allows it | Open, #1588 |
 | 2026-12-25 | A player frame gets `sandbox` only for a provider that works under it | Nobody has checked yet whether they do | Always; never | Open, #1588 |
 | 2026-12-25 | The size limits are 15,360 and 3,072 bytes | Set before any build existed | Limits from the measured size | Open, #1604 |
-| 2026-12-25 | Security reports go to a private e-mail address. The private reporting form of the repository is off, so `SECURITY.md` does not name it | A reporter is never sent to a form that is not there | E-mail and the form, once it is turned on: a report, its fix and its notice then stay in one place | Open, #1610 |
+| 2026-12-25 | Security reports go to private channels: e-mail and the private reporting form of the repository | A report, its fix and its notice stay in one private place | E-mail only | Open, #1610 |
 | 2026-12-25 | The npm package contains the source maps | They help a developer who debugs | No maps, which makes the package smaller | Open, #1629 |
 | 2026-12-25 | The first publish on npm is version `0.1.0` | One path for every release | A placeholder version before it | Open, #1631 |
 | 2026-12-25 | With the thumbnail row above the item, a later choice, the element order follows the eye | A focus order that differs from the visual order confuses keyboard users | The order of version 1 | Open, #1647 |

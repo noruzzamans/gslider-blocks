@@ -43,3 +43,4 @@ The first version.
 - **You supply the slide engine:** `swiperEngine` with Swiper 14 or later.
 - **No CommonJS build.** There are ES modules and a classic script.
 - **No fullscreen button** where the browser has no fullscreen for a part of a page, as in Safari on an iPhone.
+- **Zoom with two fingers is not yet tried on a phone.** One finger does not move a zoomed image, and a double tap does not zoom. The buttons do both.
