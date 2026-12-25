@@ -10,7 +10,6 @@ import {
 	ARROW_ICON_ALIGN,
 	NORMAL_HOVER,
 	BORDER_STYLES,
-	CAROUSEL_EFFECT_OPTIONS,
 	PAGINATION_TYPE,
 	NORMAL_ACTIVE,
 	NAVIGATION_ARROW_POSITION_TYPE,
@@ -37,6 +36,7 @@ import ShowHidePanel from './inspector/general/ShowHidePanel';
 import LayoutContentPanel from './inspector/general/LayoutContentPanel';
 import CarouselSettingsPanel from './inspector/general/CarouselSettingsPanel';
 import HoverEffectPanel from './inspector/general/HoverEffectPanel';
+import CarouselEffectPanel from './inspector/general/CarouselEffectPanel';
 
 const Inspector = ( { attributes, setAttributes } ) => {
 	const {
@@ -662,20 +662,12 @@ const Inspector = ( { attributes, setAttributes } ) => {
 				openPanels={ openPanels }
 				togglePanel={ togglePanel }
 			/>
-			<PanelBody
-				title={ __( 'Carousel Effect', 'gslider-blocks' ) }
-				opened={ openPanels.general === 'carousel-effect' }
-				onToggle={ () => togglePanel( 'general', 'carousel-effect' ) }
-			>
-				<SelectControls
-					label={ __( 'Effect Type', 'gslider-blocks' ) }
-					options={ CAROUSEL_EFFECT_OPTIONS }
-					value={ carouselEffect }
-					onChange={ ( value ) =>
-						setAttributes( { carouselEffect: value } )
-					}
-				/>
-			</PanelBody>
+			<CarouselEffectPanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				openPanels={ openPanels }
+				togglePanel={ togglePanel }
+			/>
 
 			{ showNavigation?.[ deviceType ] && (
 				<PanelBody
