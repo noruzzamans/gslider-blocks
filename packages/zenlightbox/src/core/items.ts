@@ -4,9 +4,14 @@ import {
 	MAX_ITEMS,
 	MAX_SIZES_LENGTH,
 } from './constants.js';
+import {
+	MAX_VIDEO_START,
+	parseVideoUrl,
+	readVideoItem,
+} from '../embed/parse.js';
 import { readKeys, type Resolved } from './options.js';
 import { report } from './report.js';
-import type { ItemType, ZenLightboxItem } from './types.js';
+import type { ItemType, VimeoItem, ZenLightboxItem } from './types.js';
 import { safeSrcset, safeUrl, type UrlOptions } from './url.js';
 
 /** One entry of a list as the library keeps it. */
@@ -36,6 +41,10 @@ const FIELDS = {
 	width: SIZE,
 	height: SIZE,
 	opener: { type: 'element' },
+	videoId: TEXT,
+	videoHash: TEXT,
+	start: { type: 'number', min: 0, max: MAX_VIDEO_START, whole: true },
+	poster: TEXT,
 } as const;
 
 const VIDEO_FILE = /\.(?:mp4|m4v|webm|ogv|ogg|mov)$/i;
@@ -52,6 +61,10 @@ export function detectType( {
 		return type;
 	}
 	const address = safeUrl( src, 'image' );
+	const video = parseVideoUrl( address );
+	if ( video ) {
+		return video.provider;
+	}
 	return address && VIDEO_FILE.test( new URL( address ).pathname )
 		? 'video'
 		: 'image';
@@ -67,18 +80,42 @@ function cut( text: string | undefined, max: number ) {
 	);
 }
 
+/**
+ * What names the video of a player, checked, or null. Only the field that was
+ * used is kept, so the copy of an item gives the same video as the item.
+ */
+function readPlayer(
+	type: 'youtube' | 'vimeo',
+	{ src, videoId, videoHash }: Resolved< typeof FIELDS >,
+	refused: readonly string[]
+): Pick< VimeoItem, 'src' | 'videoId' | 'videoHash' > | null {
+	const address = safeUrl( src, 'image' ) ?? undefined;
+	const video =
+		refused.includes( 'videoId' ) ||
+		( type === 'vimeo' && refused.includes( 'videoHash' ) )
+			? null
+			: readVideoItem( { type, src: address, videoId, videoHash } );
+	if ( ! video || videoId === undefined ) {
+		return video && { src: address };
+	}
+	return { videoId, videoHash: type === 'vimeo' ? videoHash : undefined };
+}
+
 function readItem( input: unknown, options?: UrlOptions ): ItemEntry {
 	const refused: string[] = [];
 	const given = readKeys( input, FIELDS, refused );
 	const isKnown = ! refused.includes( 'type' );
 	const type = isKnown ? detectType( given ) : 'image';
 	const isFile = type === 'image' || type === 'video';
+	const isPlayer = type === 'youtube' || type === 'vimeo';
+	const player = isPlayer ? readPlayer( type, given, refused ) : null;
 	const src = isFile && isKnown ? safeUrl( given.src, type, options ) : null;
+	const isGood = !! src || !! player || type === 'element';
 	const srcset =
 		src && type === 'image' ? safeSrcset( given.srcset, options ) : null;
 	const fields = {
 		type,
-		src: isFile ? src ?? '' : null,
+		src: isGood ? src ?? player?.src : '',
 		srcset,
 		sizes: srcset && given.sizes,
 		alt: cut( given.alt, MAX_ALT_LENGTH ),
@@ -87,6 +124,10 @@ function readItem( input: unknown, options?: UrlOptions ): ItemEntry {
 		width: given.width && Math.round( given.width ),
 		height: given.height && Math.round( given.height ),
 		opener: given.opener,
+		videoId: player?.videoId,
+		videoHash: player?.videoHash,
+		start: type === 'youtube' ? given.start : null,
+		poster: isPlayer ? safeUrl( given.poster, 'poster', options ) : null,
 	};
 	const item = Object.create( null );
 	for ( const [ name, value ] of Object.entries( fields ) ) {
@@ -96,7 +137,7 @@ function readItem( input: unknown, options?: UrlOptions ): ItemEntry {
 	}
 	return Object.freeze( {
 		item: Object.freeze( item ),
-		error: isFile && ! src ? 'invalid' : null,
+		error: isGood ? null : 'invalid',
 	} );
 }
 

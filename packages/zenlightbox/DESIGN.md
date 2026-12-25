@@ -266,6 +266,8 @@ An item that fails a check stays in the list at its index and shows the error st
 - An item is invalid when its `type` is given and is none of the five names, exactly as they are written here, when the `src` of an image or a video is missing or refused, or when it is not an object. An array, a function and a hole in the list are not objects here. The copy of an item with an unknown type is an image without an address. Any other field that fails its check is left out, and the item stays good.
 - The list must be an array. It can come from any window. A list of nodes, a set or an object with a `length` gives an empty list. The length is asked for once and at most 2,000 entries are read, each once and by its index, so an iterator is never called. Only the cut of a longer list is a warning; a bad item is none, and no warning holds an address.
 - The type is found from the address after it was parsed, so an extension in a query or a fragment does not count, and `a%2Emp4` is an image. An address that `safeUrl()` refuses is an image here, and so is a `blob:` address: a video from a `blob:` address needs its `type`. The type that is found decides nothing about the address, which is checked for that type afterwards.
+- An item of the type `youtube` or `vimeo` is invalid when a given `videoId` or, for Vimeo, `videoHash` has the wrong shape, when `src` names no video, or when it names one of the other provider. A wrong `videoId` never falls back to `src`. The copy keeps the field that was used: `videoId` and `videoHash`, or else `src`. `videoHash` without a `videoId` is checked and not used.
+- An ID alone does not say which host it belongs to, so an item with a `videoId` and no `src` needs its `type`.
 - `srcset` and `sizes` are kept for an image only.
 - `width` and `height` are checked first and rounded after, so 0.5 and 100000.4 are refused and 1.5 gives 2.
 - A text is cut by UTF-16 units, and one unit earlier where the cut would split a surrogate pair. Half a pair that was in the text is left as it is, and an emoji made of several characters can lose its last parts.
@@ -1377,7 +1379,11 @@ require-trusted-types-for 'script'; trusted-types 'none'
 | Provider | Hosts | Address shapes | ID |
 | :--- | :--- | :--- | :--- |
 | YouTube | `youtube.com`, `www.youtube.com`, `m.youtube.com`, `music.youtube.com`, `youtu.be`, `youtube-nocookie.com`, `www.youtube-nocookie.com` | `/watch?v=ID`, `/embed/ID`, `/shorts/ID`, `/live/ID`, `/v/ID`, and `youtu.be/ID` | `^[A-Za-z0-9_-]{11}$` |
-| Vimeo | `vimeo.com`, `www.vimeo.com`, `player.vimeo.com` | The first path part that is all digits; the hash from `?h=`, else from the next path part. Open, see the [decision log](#decision-log) | ID `^[0-9]{1,12}$`, hash `^[0-9a-f]{6,16}$` |
+| Vimeo | `vimeo.com`, `www.vimeo.com`, `player.vimeo.com` | `/ID`, `/video/ID`, `/channels/{name}/ID`, `/groups/{name}/videos/ID`, `/ondemand/{name}/ID`, `/showcase/{number}/video/ID`, `/album/{number}/video/ID`; the hash from `?h=`, else from the path part after the ID | ID `^[0-9]{1,12}$`, hash `^[0-9a-f]{6,16}$` |
+
+- The address has to be absolute, at most `MAX_URL_LENGTH` characters after a trim, and without a user name, a password and a port. Any other shape gives null.
+- An empty `?h=` counts as none. One that is not empty and is no hash makes the address null. A path part after the ID that is no hash is ignored.
+- The answer holds the provider, the ID and the hash. A start time, a playlist and everything else in the address is ignored.
 
 The player address is built from constants and the checked ID. Nothing of the original address is carried over.
 
@@ -1563,6 +1569,7 @@ The icons are drawn for this project.
 | 2026-12-25 | The slideshow waits while the mouse is over the stage | A visitor who points at an image looks at it | Wait only over a control; no wait | Open, #1584 |
 | 2026-12-25 | `video` and `embed` are on by default | An item of that type should show without another option | Off | Open, #1583, #1588 |
 | 2026-12-25 | A Vimeo ID is 1 to 12 digits, taken from the first path part that is all digits | Simple. It reads the wrong number from showcase and album addresses | A short list of address shapes, which the issue recommends | Open, #1587 |
+| 2026-12-25 | A Vimeo address is read by a list of shapes | Showcase and album addresses give the right video. The shapes are the ones in Vimeo's oEmbed documentation, with `/ondemand/`, and `/showcase/`, today's name of an album | The first path part that is all digits | Followed, #1587 |
 | 2026-12-25 | The YouTube player gets no scripting parameter | The library exchanges no messages with a frame | A parameter that allows it | Open, #1588 |
 | 2026-12-25 | A player frame gets `sandbox` only for a provider that works under it | Nobody has checked yet whether they do | Always; never | Open, #1588 |
 | 2026-12-25 | The size limits are 15,360 and 3,072 bytes | Set before any build existed | Limits from the measured size | Open, #1604 |

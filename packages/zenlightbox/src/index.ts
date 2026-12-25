@@ -11,6 +11,8 @@ export type {
 	ImageItem,
 	ItemType,
 	OptionSpec,
+	VimeoItem,
+	YouTubeItem,
 	ZenLightboxEvent,
 	ZenLightboxEventMap,
 	ZenLightboxInstance,
@@ -18,3 +20,4 @@ export type {
 	ZenLightboxLabels,
 	ZenLightboxOptions,
 } from './core/types.js';
+export { parseVideoUrl, type ParsedVideo } from './embed/parse.js';

@@ -1,6 +1,16 @@
-import { createLightbox, isSupported, version } from './index.js';
+import {
+	createLightbox,
+	isSupported,
+	parseVideoUrl,
+	version,
+} from './index.js';
 
-const library = Object.freeze( { createLightbox, isSupported, version } );
+const library = Object.freeze( {
+	createLightbox,
+	isSupported,
+	parseVideoUrl,
+	version,
+} );
 
 declare global {
 	interface Window {

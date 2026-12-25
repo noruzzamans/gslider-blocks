@@ -147,9 +147,40 @@ interface VideoItem extends ItemBase {
 	src: string;
 }
 
-/** Known names whose own fields come with #1587 and #1589. */
-interface OtherItem extends ItemBase {
-	type: 'youtube' | 'vimeo' | 'element';
+/** Needs `videoId` or `src`. */
+export interface YouTubeItem extends ItemBase {
+	type: 'youtube';
+	/** The page of the video. Not used when there is a `videoId`. */
+	src?: string;
+	/** The 11 characters that name the video. */
+	videoId?: string;
+	/** Address of a still image. None is asked for at the video host. */
+	poster?: string;
+	/** Where the video starts, in whole seconds, 0 to 86400. */
+	start?: number;
 }
 
-export type ZenLightboxItem = ImageItem | VideoItem | OtherItem;
+/** Needs `videoId` or `src`. */
+export interface VimeoItem extends ItemBase {
+	type: 'vimeo';
+	/** The page of the video. Not used when there is a `videoId`. */
+	src?: string;
+	/** The digits that name the video. */
+	videoId?: string;
+	/** The hash of an unlisted video. Used only with `videoId`. */
+	videoHash?: string;
+	/** Address of a still image. None is asked for at the video host. */
+	poster?: string;
+}
+
+/** #1589 completes and exports it. */
+interface ElementItem extends ItemBase {
+	type: 'element';
+}
+
+export type ZenLightboxItem =
+	| ImageItem
+	| VideoItem
+	| YouTubeItem
+	| VimeoItem
+	| ElementItem;

@@ -2,9 +2,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { detectType, normalizeItems } from '../../src/core/items.js';
 import { readOptions } from '../../src/core/options.js';
+import { readVideoItem } from '../../src/embed/parse.js';
 import type { ItemType, ZenLightboxItem } from '../../src/index.js';
 
 const SHOP = 'https://example.com/shop/';
+const YOUTUBE = 'https://www.youtube.com/watch?v=aB3_-xYz901';
+const VIMEO = 'https://vimeo.com/76979871';
 const allowLocal = { allowLocal: true };
 
 const warned = vi.spyOn( console, 'warn' );
@@ -30,13 +33,11 @@ describe( 'the type', () => {
 				} );
 			}
 		}
-		for ( const type of [ 'youtube', 'vimeo', 'element' ] ) {
-			expect( copy( { type, src: 'a.jpg', alt: 'A' } ) ).toEqual( {
-				type,
-				alt: 'A',
-				error: null,
-			} );
-		}
+		expect( copy( { type: 'element', src: 'a.jpg', alt: 'A' } ) ).toEqual( {
+			type: 'element',
+			alt: 'A',
+			error: null,
+		} );
 	} );
 
 	it( 'is found from the path of the address', () => {
@@ -255,6 +256,182 @@ describe( 'the fields', () => {
 		} );
 		// An image, so never for a video.
 		expect( copy( { src, type: 'video' }, allowLocal ).src ).toBe( '' );
+	} );
+} );
+
+describe( 'a video of a video host', () => {
+	const ID = 'aB3_-xYz901';
+
+	it( 'is found without a type, before the extension of a file', () => {
+		for ( const [ src, type, kept = src ] of [
+			[ YOUTUBE, 'youtube' ],
+			[ VIMEO, 'vimeo' ],
+			[ `//youtu.be/${ ID }`, 'youtube', `https://youtu.be/${ ID }` ],
+			[ ` ${ VIMEO }#t=5 `, 'vimeo', `${ VIMEO }#t=5` ],
+			[ `${ VIMEO }/a.mp4`, 'vimeo' ],
+		] ) {
+			expect( copy( { src } ), src ).toEqual( {
+				type,
+				src: kept,
+				error: null,
+			} );
+			expect( detectType( { src } ) ).toBe( type );
+		}
+	} );
+
+	it( 'is not found in what is no video of the host', () => {
+		for ( const [ src, type ] of [
+			[ 'https://www.youtube.com/a.jpg', 'image' ],
+			[ 'https://vimeo.com/a.mp4', 'video' ],
+			[ `https://youtu.be.example.org/${ ID }`, 'image' ],
+			[ `watch?v=${ ID }`, 'image' ],
+		] ) {
+			expect( copy( { src } ).type, src ).toBe( type );
+		}
+	} );
+
+	it( 'is invalid with an address that its type does not take', () => {
+		for ( const [ type, src ] of [
+			[ 'youtube', VIMEO ],
+			[ 'vimeo', YOUTUBE ],
+			[ 'youtube', 'a.jpg' ],
+			[ 'youtube', 'javascript:alert(1)' ],
+			[ 'youtube', `blob:${ YOUTUBE }` ],
+			[ 'vimeo', undefined ],
+			[ 'vimeo', 76979871 ],
+		] ) {
+			for ( const options of [ undefined, allowLocal ] ) {
+				expect( copy( { type, src, alt: 'A' }, options ) ).toEqual( {
+					type,
+					src: '',
+					alt: 'A',
+					error: 'invalid',
+				} );
+			}
+		}
+		// The type that is given counts, also for the other fields.
+		expect( copy( { type: 'image', src: YOUTUBE } ) ).toEqual( {
+			type: 'image',
+			src: YOUTUBE,
+			error: null,
+		} );
+	} );
+
+	it( 'takes its ID before its address', () => {
+		const other = 'zzzzzzzzzzz';
+		for ( const src of [ undefined, YOUTUBE, VIMEO, 'javascript:x' ] ) {
+			expect( copy( { type: 'youtube', videoId: other, src } ) ).toEqual(
+				{ type: 'youtube', videoId: other, error: null }
+			);
+		}
+		expect( copy( { src: YOUTUBE, videoId: other } ) ).toEqual( {
+			type: 'youtube',
+			videoId: other,
+			error: null,
+		} );
+		const vimeo = { type: 'vimeo', videoId: '1', videoHash: '8272103f6e' };
+		expect( copy( { ...vimeo, src: VIMEO } ) ).toEqual( {
+			...vimeo,
+			error: null,
+		} );
+		// Without a type an ID alone says nothing about its host.
+		expect( copy( { videoId: other } ) ).toEqual( INVALID );
+	} );
+
+	it( 'does not fall back to its address when a field is wrong', () => {
+		for ( const videoId of [
+			'',
+			'abc',
+			`${ ID }x`,
+			` ${ ID }`,
+			null,
+			5,
+		] ) {
+			const [ entry ] = normalizeItems( [
+				{ type: 'youtube', src: YOUTUBE, videoId },
+			] );
+			expect( entry!.error, String( videoId ) ).toBe( 'invalid' );
+			expect( { ...entry!.item } ).toEqual( {
+				type: 'youtube',
+				src: '',
+			} );
+			expect( readVideoItem( entry!.item ) ).toBeNull();
+		}
+		for ( const fields of [
+			{ videoHash: 'XYZ' },
+			{ videoHash: '' },
+			{ videoHash: 827210 },
+			{ videoId: '1', videoHash: 'ABCDEF' },
+			{ videoId: '1', videoHash: null },
+			{ videoId: ID },
+			{ videoId: 76979871 },
+		] ) {
+			expect( copy( { type: 'vimeo', src: VIMEO, ...fields } ) ).toEqual(
+				{
+					type: 'vimeo',
+					src: '',
+					error: 'invalid',
+				}
+			);
+		}
+	} );
+
+	it( 'gives the same video from the copy as from the item', () => {
+		const hash = '8272103f6e';
+		for ( const [ input, video ] of [
+			[ { src: YOUTUBE }, { provider: 'youtube', id: ID } ],
+			[
+				{ type: 'youtube', videoId: ID },
+				{ provider: 'youtube', id: ID },
+			],
+			[
+				{ src: `${ VIMEO }/${ hash }` },
+				{ provider: 'vimeo', id: '76979871', hash },
+			],
+			[
+				{ type: 'vimeo', videoId: '1', videoHash: hash },
+				{ provider: 'vimeo', id: '1', hash },
+			],
+		] ) {
+			const { item } = normalizeItems( [ input ] )[ 0 ]!;
+			expect( readVideoItem( item ) ).toEqual( video );
+		}
+	} );
+
+	it( 'keeps the start and the poster of its type', () => {
+		const good = { type: 'youtube', src: YOUTUBE, error: null };
+		for ( const start of [ 0, 90, 86400 ] ) {
+			expect( copy( { src: YOUTUBE, start } ) ).toEqual( {
+				...good,
+				start,
+			} );
+		}
+		for ( const start of [ -1, 1.5, NaN, 86401, '90', null ] ) {
+			expect( copy( { src: YOUTUBE, start } ) ).toEqual( good );
+		}
+		expect( copy( { src: VIMEO, start: 90 } ) ).not.toHaveProperty(
+			'start'
+		);
+		expect( copy( { src: YOUTUBE, videoHash: 'XYZ' } ) ).toEqual( good );
+
+		for ( const src of [ YOUTUBE, VIMEO ] ) {
+			expect( copy( { src, poster: 'p.jpg' } ).poster ).toBe(
+				`${ SHOP }p.jpg`
+			);
+			expect(
+				copy( { src, poster: 'javascript:x' } )
+			).not.toHaveProperty( 'poster' );
+		}
+		const poster = 'data:image/png,x';
+		expect( copy( { src: VIMEO, poster } ) ).not.toHaveProperty( 'poster' );
+		expect( copy( { src: VIMEO, poster }, allowLocal ).poster ).toBe(
+			poster
+		);
+		expect( image( { poster: 'p.jpg', videoId: ID, start: 1 } ) ).toEqual( {
+			type: 'image',
+			src: `${ SHOP }a.jpg`,
+			error: null,
+		} );
 	} );
 } );
 
@@ -493,6 +670,9 @@ describe( 'the list', () => {
 			{ type: 'youtube' },
 			{ type: 'vimeo' },
 			{ type: 'element' },
+			{ src: YOUTUBE, poster: 'a.jpg' },
+			{ src: VIMEO },
+			{ type: 'vimeo', videoId: '76979871', poster: 'a.jpg' },
 		] );
 		for ( const spy of spies ) {
 			expect( spy ).not.toHaveBeenCalled();
@@ -539,6 +719,15 @@ export function types( use: ( item: ZenLightboxItem ) => void ) {
 	use( { src: 'a.jpg' } );
 	use( { type: 'image', src: 'a.jpg', srcset: 'a.jpg 1x', sizes: '1px' } );
 	use( { type: 'video', src: 'a.mp4', width: 16, height: 9 } );
+	use( { type: 'youtube', videoId: 'aB3_-xYz901', start: 90 } );
+	use( { type: 'youtube', src: YOUTUBE, poster: 'a.jpg' } );
+	use( { type: 'vimeo', videoId: '1', videoHash: '8272103f6e' } );
+	// @ts-expect-error A YouTube video has no hash.
+	use( { type: 'youtube', videoId: 'aB3_-xYz901', videoHash: 'abcdef' } );
+	// @ts-expect-error A Vimeo item has no start.
+	use( { type: 'vimeo', videoId: '1', start: 90 } );
+	// @ts-expect-error An image has no video.
+	use( { type: 'image', src: 'a.jpg', videoId: '1' } );
 	// @ts-expect-error No address.
 	use( {} );
 	// @ts-expect-error No such type.
