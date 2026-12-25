@@ -10,17 +10,28 @@ import ColorControl from '@Components/color-control';
 import Select2Control from '@Components/select2-control';
 import BoxShadowSettingsControl from '@Components/box-shadow-control';
 import { BORDER_STYLES, NORMAL_HOVER } from '@Constants';
+import type { Device, GlobalAttributes } from '../types';
+
+interface Props {
+	attributes: GlobalAttributes;
+	setAttributes: ( attributes: Partial< GlobalAttributes > ) => void;
+	/** Active responsive viewport. */
+	deviceType: Device;
+	/** The open panel, if any. */
+	openPanel: string | null;
+	onTogglePanel: ( panel: string ) => void;
+}
 
 /**
  * Renders the Advanced inspector tab for wrapper layout, background, border, and box shadow.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {string}   props.deviceType    Active responsive viewport.
- * @param {string}   props.openPanel     Currently expanded advanced panel key.
- * @param {Function} props.onTogglePanel Accordion toggle callback for panel key.
- * @return {Element} Advanced inspector tab content.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.deviceType    Active responsive viewport.
+ * @param props.openPanel     Currently expanded advanced panel key.
+ * @param props.onTogglePanel Accordion toggle callback for panel key.
+ * @return Advanced inspector tab content.
  */
 const AdvancedTab = ( {
 	attributes,
@@ -28,7 +39,7 @@ const AdvancedTab = ( {
 	deviceType,
 	openPanel,
 	onTogglePanel,
-} ) => {
+}: Props ) => {
 	const { globalZIndex, globalID, globalClass } = attributes;
 
 	return (

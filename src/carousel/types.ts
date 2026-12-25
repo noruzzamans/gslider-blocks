@@ -1,6 +1,7 @@
 import type { ShadowValues } from '@Components/box-shadow-control';
 import type { AttributeValue, Device, Responsive } from '@Utils/types';
 import type carouselAttributes from './attributes/carouselAttributes';
+import type globalAttributes from './attributes/globalAttributes';
 
 /** What the controls save where the default does not tell it. */
 interface SavedValues {
@@ -32,6 +33,21 @@ export type CarouselAttributes = SharedAttributes & {
 	/** Only a block that can highlight the middle card has it. */
 	enableSpotlight?: boolean;
 };
+
+interface GlobalSavedValues {
+	globalBoxShadowValues: ShadowValues;
+	globalBoxShadowHoverValues: ShadowValues;
+	/** `null` for a device whose image was removed. */
+	globalNormalBackgroundImageUrl: Responsive< string | null >;
+	globalHoverBackgroundImageUrl: Responsive< string | null >;
+}
+
+/** The attributes of the Advanced tab, which every block has. */
+export type GlobalAttributes = {
+	[ Name in keyof typeof globalAttributes ]: Name extends keyof GlobalSavedValues
+		? GlobalSavedValues[ Name ]
+		: AttributeValue< ( typeof globalAttributes )[ Name ] >;
+} & { deviceType: Device };
 
 /** Props of every panel of the shared inspector. */
 export interface PanelProps {

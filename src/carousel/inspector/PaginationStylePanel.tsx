@@ -8,6 +8,7 @@ import ResponsiveRangeControl from '@Components/responsive-range-control';
 import ResponsiveSpacingControl from '@Components/responsive-spacing-control';
 import Select2Control from '@Components/select2-control';
 import ResponsiveTypographyControl from '@Components/responsive-typography-control';
+import type { PanelProps } from '../types';
 
 const DOTS_SIZE_FALLBACKS = {
 	px: '8',
@@ -33,13 +34,13 @@ const SIZE_UNIT_BOUNDS = { px: { min: 0, max: 200, step: 1 } };
 /**
  * Style inspector panel for bullets, fraction, and progressbar pagination controls.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {string}   props.deviceType    Active responsive viewport.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Pagination style panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.deviceType    Active responsive viewport.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Pagination style panel element.
  */
 const PaginationStylePanel = ( {
 	attributes,
@@ -47,7 +48,7 @@ const PaginationStylePanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
-} ) => {
+}: PanelProps ) => {
 	const {
 		paginationType,
 		paginationPositionType,

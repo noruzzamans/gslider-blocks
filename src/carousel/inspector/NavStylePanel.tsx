@@ -9,6 +9,7 @@ import ResponsiveSpacingControl from '@Components/responsive-spacing-control';
 import Select2Control from '@Components/select2-control';
 import BoxShadowSettingsControl from '@Components/box-shadow-control';
 import { BORDER_STYLES, NORMAL_HOVER } from '@Constants';
+import type { PanelProps } from '../types';
 
 const SIZE_FALLBACKS = {
 	px: '16',
@@ -33,13 +34,13 @@ const UNIT_BOUNDS_PX_200 = { px: { min: 0, max: 200, step: 1 } };
 /**
  * Style inspector panel for navigation arrow size, dimensions, colors, border, and shadow.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {string}   props.deviceType    Active responsive viewport.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Navigation style panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.deviceType    Active responsive viewport.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Navigation style panel element.
  */
 const NavStylePanel = ( {
 	attributes,
@@ -47,7 +48,7 @@ const NavStylePanel = ( {
 	deviceType,
 	isOpen,
 	onToggle,
-} ) => {
+}: PanelProps ) => {
 	const {
 		navigationArrowSize,
 		navigationArrowSizeUnits,
