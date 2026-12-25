@@ -1,14 +1,63 @@
-/* eslint-disable no-unused-vars, jsdoc/require-param-type */
+/* eslint-disable @typescript-eslint/no-unused-vars, jsdoc/require-param-type */
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { dateI18n, getSettings } from '@wordpress/date';
+import type { Device, Responsive } from './types';
+
+interface Term {
+	id: number;
+	name: string;
+	slug: string;
+	taxonomy: string;
+}
+
+interface Media {
+	source_url: string;
+	media_details?: { sizes?: Record< string, { source_url: string } > };
+}
+
+interface Author {
+	name?: string;
+	slug?: string;
+	/** By size in pixels. Missing when the site shows no avatars. */
+	avatar_urls?: Record< number, string >;
+}
+
+/** What the preview reads of a post record with embedded media and terms. */
+export interface PostRecord {
+	id: number;
+	date?: string;
+	title?: { rendered?: string };
+	excerpt?: { rendered?: string };
+	content?: { rendered?: string };
+	comments_count?: number;
+	comment_count?: number;
+	_embedded?: {
+		'wp:featuredmedia'?: Media[];
+		/** One list per taxonomy. */
+		'wp:term'?: Term[][];
+		author?: Author[];
+		replies?: unknown[][];
+	};
+}
+
+type MaybePost = PostRecord | null | undefined;
+
+interface ExcerptOptions {
+	enablePostExcerptLimit?: boolean;
+	postExcerptLimitType?: string;
+	postExcerptLimit?: Responsive< string | number >;
+	postExcerptLimitSuffix?: string;
+	postExcerptSource?: string;
+	deviceType?: Device;
+}
 
 /**
  * Safely extract plain text from HTML or decode HTML entities via DOMParser.
  *
- * @param {string} text Raw text or HTML markup.
- * @return {string} Plain text content.
+ * @param text Raw text or HTML markup.
+ * @return Plain text content.
  */
-const extractPlainTextFromHtml = ( text ) => {
+const extractPlainTextFromHtml = ( text: string | undefined ) => {
 	if ( ! text ) {
 		return '';
 	}
@@ -26,21 +75,24 @@ const extractPlainTextFromHtml = ( text ) => {
 /**
  * Decode HTML entities in text (e.g. converting &amp; to &)
  *
- * @param {string} text Raw text string with HTML entities.
- * @return {string} Decoded plain text string.
+ * @param text Raw text string with HTML entities.
+ * @return Decoded plain text string.
  */
-export const decodeHtmlEntities = ( text ) => {
+export const decodeHtmlEntities = ( text: string | undefined ) => {
 	return extractPlainTextFromHtml( text );
 };
 
 /**
  * Get featured image URL from embedded post REST API data, supporting fallback sizes.
  *
- * @param {Object} post          Embedded post record from WP REST API.
- * @param {string} preferredSize Preferred image size slug (default 'medium_large').
- * @return {string|null}        Featured image URL or null if not found.
+ * @param post          Embedded post record from WP REST API.
+ * @param preferredSize Preferred image size slug (default 'medium_large').
+ * @return Featured image URL or null if not found.
  */
-export const getFeaturedImageUrl = ( post, preferredSize = 'medium_large' ) => {
+export const getFeaturedImageUrl = (
+	post: MaybePost,
+	preferredSize = 'medium_large'
+) => {
 	if (
 		post?._embedded &&
 		post._embedded[ 'wp:featuredmedia' ] &&
@@ -69,10 +121,10 @@ export const getFeaturedImageUrl = ( post, preferredSize = 'medium_large' ) => {
 /**
  * Get categories array from embedded post REST API data.
  *
- * @param {Object} post Embedded post record from WP REST API.
- * @return {Array}     List of category term objects.
+ * @param post Embedded post record from WP REST API.
+ * @return List of category term objects.
  */
-export const getPostCategories = ( post ) => {
+export const getPostCategories = ( post: MaybePost ) => {
 	if (
 		post?._embedded &&
 		post._embedded[ 'wp:term' ] &&
@@ -88,12 +140,16 @@ export const getPostCategories = ( post ) => {
 /**
  * Get cleaned excerpt text from post, stripping HTML and limiting by word count.
  *
- * @param {Object} post      Embedded post record from WP REST API.
- * @param {number} wordLimit Maximum number of words to return.
- * @param          options
- * @return {string}         Truncated plain excerpt text.
+ * @param post      Embedded post record from WP REST API.
+ * @param wordLimit Maximum number of words to return.
+ * @param options
+ * @return Truncated plain excerpt text.
  */
-export const getExcerpt = ( post, wordLimit = 20, options = {} ) => {
+export const getExcerpt = (
+	post: MaybePost,
+	wordLimit: string | number = 20,
+	options: ExcerptOptions = {}
+) => {
 	if ( typeof options !== 'object' || options === null ) {
 		options = {};
 	}
@@ -133,11 +189,11 @@ export const getExcerpt = ( post, wordLimit = 20, options = {} ) => {
 	}
 
 	let limitValue = parseInt(
-		postExcerptLimit?.[ deviceType ] || wordLimit,
+		( postExcerptLimit?.[ deviceType ] || wordLimit ) as string,
 		10
 	);
 	if ( isNaN( limitValue ) || limitValue <= 0 ) {
-		limitValue = parseInt( wordLimit, 10 ) || 20;
+		limitValue = parseInt( wordLimit as string, 10 ) || 20;
 	}
 
 	if ( postExcerptLimitType === 'characters' ) {
@@ -158,10 +214,10 @@ export const getExcerpt = ( post, wordLimit = 20, options = {} ) => {
 /**
  * Get author display name from embedded post REST API data.
  *
- * @param {Object} post Embedded post record from WP REST API.
- * @return {string}    Author name.
+ * @param post Embedded post record from WP REST API.
+ * @return Author name.
  */
-export const getAuthorName = ( post ) => {
+export const getAuthorName = ( post: MaybePost ) => {
 	if (
 		post?._embedded &&
 		post._embedded.author &&
@@ -180,10 +236,10 @@ export const getAuthorName = ( post ) => {
  * Whether the site shows avatars at all (Settings > Discussion). With the
  * setting off, the REST API leaves `avatar_urls` out of the author.
  *
- * @param {Object} post Embedded post record from WP REST API.
- * @return {boolean} False when the site has avatars turned off.
+ * @param post Embedded post record from WP REST API.
+ * @return False when the site has avatars turned off.
  */
-export const areAvatarsEnabled = ( post ) => {
+export const areAvatarsEnabled = ( post: MaybePost ) => {
 	const author = post?._embedded?.author?.[ 0 ];
 	return ! author || !! author.avatar_urls;
 };
@@ -192,11 +248,11 @@ export const areAvatarsEnabled = ( post ) => {
  * Get author avatar URL from embedded post REST API data.
  * WordPress REST API provides avatar_urls with sizes: 24, 48, 96.
  *
- * @param {Object} post          Embedded post record from WP REST API.
- * @param {number} preferredSize Preferred avatar size (24, 48, or 96). Default 96.
- * @return {string}            Avatar image URL or empty string if not available.
+ * @param post          Embedded post record from WP REST API.
+ * @param preferredSize Preferred avatar size (24, 48, or 96). Default 96.
+ * @return Avatar image URL or empty string if not available.
  */
-export const getAuthorAvatarUrl = ( post, preferredSize = 96 ) => {
+export const getAuthorAvatarUrl = ( post: MaybePost, preferredSize = 96 ) => {
 	if (
 		post?._embedded &&
 		post._embedded.author &&
@@ -220,15 +276,19 @@ export const getAuthorAvatarUrl = ( post, preferredSize = 96 ) => {
 /**
  * Get formatted post date using localized date string.
  *
- * @param {Object} post    Post record.
- * @param {string} locale  Locale string (default 'en-US').
- * @param {Object} options DateTimeFormat options.
- * @return {string}       Formatted date string.
+ * @param post    Post record.
+ * @param locale  Locale string (default 'en-US').
+ * @param options DateTimeFormat options.
+ * @return Formatted date string.
  */
 export const getFormattedDate = (
-	post,
+	post: MaybePost,
 	locale = 'en-US',
-	options = { year: 'numeric', month: 'short', day: 'numeric' }
+	options: Intl.DateTimeFormatOptions = {
+		year: 'numeric',
+		month: 'short',
+		day: 'numeric',
+	}
 ) => {
 	if ( ! post?.date ) {
 		return '';
@@ -241,10 +301,10 @@ export const getFormattedDate = (
  * Get the post date in the site's date format (Settings → General), which is
  * what `get_the_date()` prints on the frontend.
  *
- * @param {Object} post Post record.
- * @return {string}    Formatted date string.
+ * @param post Post record.
+ * @return Formatted date string.
  */
-export const getSiteFormattedDate = ( post ) => {
+export const getSiteFormattedDate = ( post: MaybePost ) => {
 	if ( ! post?.date ) {
 		return '';
 	}
@@ -254,10 +314,10 @@ export const getSiteFormattedDate = ( post ) => {
 /**
  * Get tags array from embedded post REST API data.
  *
- * @param {Object} post Embedded post record from WP REST API.
- * @return {Array}     List of tag term objects.
+ * @param post Embedded post record from WP REST API.
+ * @return List of tag term objects.
  */
-export const getPostTags = ( post ) => {
+export const getPostTags = ( post: MaybePost ) => {
 	if (
 		post?._embedded &&
 		post._embedded[ 'wp:term' ] &&
@@ -273,11 +333,14 @@ export const getPostTags = ( post ) => {
 /**
  * Calculates estimated reading time in minutes for standard Latin and CJK text.
  *
- * @param {string} content        Raw HTML or plain text content.
- * @param {number} wordsPerMinute Reading speed in words per minute (default 200).
- * @return {number}               Estimated reading minutes (minimum 1).
+ * @param content        Raw HTML or plain text content.
+ * @param wordsPerMinute Reading speed in words per minute (default 200).
+ * @return Estimated reading minutes (minimum 1).
  */
-export const calculateReadingTime = ( content, wordsPerMinute = 200 ) => {
+export const calculateReadingTime = (
+	content: string | undefined,
+	wordsPerMinute = 200
+) => {
 	if ( ! content ) {
 		return 1;
 	}
@@ -306,10 +369,10 @@ export const calculateReadingTime = ( content, wordsPerMinute = 200 ) => {
 /**
  * Returns human-friendly relative time difference string (e.g. "2 hours ago").
  *
- * @param {string} dateString ISO or date string parseable by Date constructor.
- * @return {string}           Human-friendly relative date string.
+ * @param dateString ISO or date string parseable by Date constructor.
+ * @return Human-friendly relative date string.
  */
-export const getRelativeDate = ( dateString ) => {
+export const getRelativeDate = ( dateString: string | undefined ) => {
 	if ( ! dateString ) {
 		return '';
 	}
@@ -374,10 +437,10 @@ export const getRelativeDate = ( dateString ) => {
 /**
  * Safely extracts comment count integer from embedded post object.
  *
- * @param {Object} post Post REST API entity.
- * @return {number}     Total comment count.
+ * @param post Post REST API entity.
+ * @return Total comment count.
  */
-export const getCommentCount = ( post ) => {
+export const getCommentCount = ( post: MaybePost ) => {
 	if ( typeof post?.comments_count === 'number' ) {
 		return post.comments_count;
 	}

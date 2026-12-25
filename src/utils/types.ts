@@ -61,3 +61,28 @@ export interface ImageSize {
 	width?: number;
 	height?: number;
 }
+
+/** What the preview reads of a taxonomy record of the `core` store. */
+export interface Taxonomy {
+	slug: string;
+	name: string;
+	types: string[];
+	rest_base?: string;
+	visibility?: { public?: boolean };
+}
+
+type QueryValue = string | number | boolean | ( string | number )[];
+
+/** Arguments of a posts request. Other taxonomies go by their REST name. */
+export interface PostQueryArgs {
+	per_page: number;
+	status: string;
+	orderby: string;
+	order: string;
+	include?: number[];
+	/** In the site editor the current post has a string as ID. */
+	exclude?: ( string | number )[];
+	categories?: number[];
+	tags?: number[];
+	[ argument: string ]: QueryValue | undefined;
+}

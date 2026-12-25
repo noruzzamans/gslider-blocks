@@ -1,4 +1,37 @@
 /* eslint-disable jsdoc/require-param-type */
+import type { Device, PostQueryArgs, Responsive, Taxonomy } from './types';
+
+/** A list of IDs, or the same as text with commas. */
+type IdList = string | ( string | number )[];
+
+/** The query attributes of the blocks that show posts. */
+interface PostQueryAttributes {
+	postType?: string;
+	postsPerPage?: string | number | Responsive< string | number >;
+	categories?: IdList;
+	categoryFilterType?: string;
+	tags?: IdList;
+	tagFilterType?: string;
+	authors?: IdList;
+	authorFilterType?: string;
+	excludePosts?: string;
+	includePosts?: IdList;
+	offset?: string | number | Responsive< string | number >;
+	orderBy?: string;
+	order?: string;
+	searchQuery?: string;
+	stickyPosts?: string;
+	taxonomyQuery?: Record< string, IdList >;
+	taxonomyFilterTypes?: Record< string, string >;
+	excludeCurrentPost?: boolean;
+	metaKey?: string;
+	metaValue?: string | number | null;
+	metaCompare?: string;
+	dateRange?: string;
+	useRelatedPostsQuery?: boolean;
+	relatedPostsTaxonomy?: string;
+}
+
 const ALLOWED_ORDER_BY = [
 	'date',
 	'title',
@@ -25,18 +58,18 @@ const MAX_PICKED_POSTS = 30;
  * Mirrors PostCarouselRenderer::parse_post_ids(): positive integers in their
  * first-seen order, without duplicates, at most MAX_PICKED_POSTS.
  *
- * @param {string|Array} raw Attribute value: comma-separated IDs or an array.
- * @return {number[]} Post IDs.
+ * @param raw Attribute value: comma-separated IDs or an array.
+ * @return Post IDs.
  */
-export const parsePostIds = ( raw ) => {
-	let values = [];
+export const parsePostIds = ( raw: unknown ) => {
+	let values: unknown[] = [];
 	if ( typeof raw === 'string' ) {
 		values = raw.split( ',' );
 	} else if ( Array.isArray( raw ) ) {
 		values = raw;
 	}
 
-	const ids = [];
+	const ids: number[] = [];
 	for ( const value of values ) {
 		if (
 			( typeof value !== 'string' && typeof value !== 'number' ) ||
@@ -44,7 +77,7 @@ export const parsePostIds = ( raw ) => {
 		) {
 			continue;
 		}
-		const id = parseInt( value, 10 );
+		const id = parseInt( value as string, 10 );
 		if ( id > 0 && ! ids.includes( id ) ) {
 			ids.push( id );
 		}
@@ -72,21 +105,21 @@ const ALLOWED_META_COMPARE = [
  * Build dynamic REST API query arguments from block attributes.
  * Supports categories, tags, authors, custom taxonomies, exclusions, date ranges, sticky posts, and search keywords.
  *
- * @param {Object} attributes            Block attributes.
- * @param {string} deviceType            Current active device type (Desktop, Tablet, Mobile).
- * @param {number} currentPostId         Current editor post ID (to exclude).
- * @param {Array}  taxonomies            List of registered WordPress taxonomies.
- * @param          currentPostCategories
- * @param          currentPostTags
- * @return {Object}             Formed query object for usePostQuery.
+ * @param attributes            Block attributes.
+ * @param deviceType            Current active device type (Desktop, Tablet, Mobile).
+ * @param currentPostId         Current editor post ID (to exclude).
+ * @param taxonomies            List of registered WordPress taxonomies.
+ * @param currentPostCategories
+ * @param currentPostTags
+ * @return Formed query object for usePostQuery.
  */
 export const getPostQueryArgs = (
-	attributes,
-	deviceType = 'Desktop',
-	currentPostId = null,
-	taxonomies = [],
-	currentPostCategories = [],
-	currentPostTags = []
+	attributes: PostQueryAttributes,
+	deviceType: Device = 'Desktop',
+	currentPostId: string | number | null = null,
+	taxonomies: Taxonomy[] = [],
+	currentPostCategories: ( string | number )[] = [],
+	currentPostTags: ( string | number )[] = []
 ) => {
 	const {
 		postType = 'post',
@@ -176,7 +209,7 @@ export const getPostQueryArgs = (
 		typeof postsPerPage === 'object'
 			? postsPerPage?.[ deviceType ]
 			: postsPerPage;
-	const parsedPostsPerPage = parseInt( rawPostsPerPage, 10 );
+	const parsedPostsPerPage = parseInt( rawPostsPerPage as string, 10 );
 	const activePostsPerPage = Math.min(
 		30,
 		Math.max(
@@ -187,10 +220,10 @@ export const getPostQueryArgs = (
 
 	const activeOffset =
 		typeof offset === 'object'
-			? parseInt( offset?.[ deviceType ] ) || 0
-			: parseInt( offset ) || 0;
+			? parseInt( offset?.[ deviceType ] as string ) || 0
+			: parseInt( offset as string ) || 0;
 
-	const queryArgs = {
+	const queryArgs: PostQueryArgs = {
 		per_page: Math.min( 30, Math.max( 1, activePostsPerPage ) ),
 		status: 'publish',
 		orderby: safeOrderBy,
@@ -204,7 +237,7 @@ export const getPostQueryArgs = (
 	}
 
 	// Exclude posts
-	const excludedIds = excludePosts
+	const excludedIds: ( string | number )[] = excludePosts
 		? excludePosts
 				.split( ',' )
 				.map( ( id ) => parseInt( id.trim(), 10 ) )
@@ -229,7 +262,7 @@ export const getPostQueryArgs = (
 		) {
 			if ( currentPostCategories && currentPostCategories.length > 0 ) {
 				const catIds = currentPostCategories
-					.map( ( id ) => parseInt( id, 10 ) )
+					.map( ( id ) => parseInt( id as string, 10 ) )
 					.filter( ( id ) => ! isNaN( id ) );
 				if ( catIds.length > 0 ) {
 					queryArgs.categories = catIds;
@@ -244,7 +277,7 @@ export const getPostQueryArgs = (
 		) {
 			if ( currentPostTags && currentPostTags.length > 0 ) {
 				const tagIds = currentPostTags
-					.map( ( id ) => parseInt( id, 10 ) )
+					.map( ( id ) => parseInt( id as string, 10 ) )
 					.filter( ( id ) => ! isNaN( id ) );
 				if ( tagIds.length > 0 ) {
 					queryArgs.tags = tagIds;
@@ -276,7 +309,7 @@ export const getPostQueryArgs = (
 		if ( categories && categories.length > 0 ) {
 			const catIds = Array.isArray( categories )
 				? categories
-						.map( ( id ) => parseInt( id, 10 ) )
+						.map( ( id ) => parseInt( id as string, 10 ) )
 						.filter( ( id ) => ! isNaN( id ) )
 				: String( categories )
 						.split( ',' )
@@ -296,7 +329,7 @@ export const getPostQueryArgs = (
 		if ( tags && tags.length > 0 ) {
 			const tagIds = Array.isArray( tags )
 				? tags
-						.map( ( id ) => parseInt( id, 10 ) )
+						.map( ( id ) => parseInt( id as string, 10 ) )
 						.filter( ( id ) => ! isNaN( id ) )
 				: String( tags )
 						.split( ',' )
@@ -316,7 +349,7 @@ export const getPostQueryArgs = (
 		if ( authors && authors.length > 0 ) {
 			const authorIds = Array.isArray( authors )
 				? authors
-						.map( ( id ) => parseInt( id, 10 ) )
+						.map( ( id ) => parseInt( id as string, 10 ) )
 						.filter( ( id ) => ! isNaN( id ) )
 				: String( authors )
 						.split( ',' )
@@ -351,8 +384,15 @@ export const getPostQueryArgs = (
 						const taxIds = Array.isArray(
 							taxonomyQuery[ tax.slug ]
 						)
-							? taxonomyQuery[ tax.slug ]
-									.map( ( id ) => parseInt( id, 10 ) )
+							? (
+									taxonomyQuery[ tax.slug ] as (
+										| string
+										| number
+									)[]
+							   )
+									.map( ( id ) =>
+										parseInt( id as string, 10 )
+									)
 									.filter( ( id ) => ! isNaN( id ) )
 							: String( taxonomyQuery[ tax.slug ] )
 									.split( ',' )

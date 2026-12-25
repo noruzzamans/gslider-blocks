@@ -1,16 +1,32 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useSelect } from '@wordpress/data';
+import type { PostRecord } from '../postHelpers';
+import type { PostQueryArgs } from '../types';
+
+type Query = Record< string, unknown >;
+
+interface CoreSelectors {
+	getEntityRecords: (
+		kind: string,
+		name: string,
+		query: Query
+	) => PostRecord[] | null;
+	isResolving: ( ...args: unknown[] ) => boolean;
+}
 
 /**
  * Custom hook to fetch post type records using WP Core entity stores.
  *
- * @param {Object} queryArgs Query parameters for the request.
- * @param {string} postType  WordPress post type slug (e.g. 'post', 'page', 'product').
- * @return {Object}          Returns { posts, isLoading }
+ * @param queryArgs Query parameters for the request.
+ * @param postType  WordPress post type slug (e.g. 'post', 'page', 'product').
+ * @return Returns { posts, isLoading }
  */
-export const usePostQuery = ( queryArgs = {}, postType = 'post' ) => {
+export const usePostQuery = (
+	queryArgs: Partial< PostQueryArgs > = {},
+	postType = 'post'
+) => {
 	// Sanitize and filter empty parameters to prevent REST query pollution
-	const sanitizedQueryArgs = Object.keys( queryArgs ).reduce(
+	const sanitizedQueryArgs = Object.keys( queryArgs ).reduce< Query >(
 		( acc, key ) => {
 			const val = queryArgs[ key ];
 			if ( val !== undefined && val !== null && val !== '' ) {
@@ -29,9 +45,11 @@ export const usePostQuery = ( queryArgs = {}, postType = 'post' ) => {
 
 	return useSelect(
 		( select ) => {
-			const { getEntityRecords, isResolving } = select( 'core' );
+			const { getEntityRecords, isResolving } = select(
+				'core'
+			) as CoreSelectors;
 
-			const query = {
+			const query: Query = {
 				_embed: true, // Always embed author and media entities
 				...sanitizedQueryArgs,
 				// Only the products the shop lists, as on the page (PostQueryBuilder::with_product_visibility()).
@@ -59,7 +77,7 @@ export const usePostQuery = ( queryArgs = {}, postType = 'post' ) => {
 							.filter( ( id ) => ! isNaN( id ) );
 					} else if ( Array.isArray( query[ key ] ) ) {
 						query[ key ] = query[ key ]
-							.map( ( id ) => parseInt( id, 10 ) )
+							.map( ( id ) => parseInt( id as string, 10 ) )
 							.filter( ( id ) => ! isNaN( id ) );
 					}
 				}
