@@ -410,7 +410,7 @@ Apart from Escape and Tab, a key is left alone while Ctrl, Cmd or Alt is held, a
 ```ts
 interface ZenLightboxEvent<K extends keyof ZenLightboxEventMap> {
   readonly type: K;
-  readonly detail: ZenLightboxEventMap[ K ];
+  readonly detail: Readonly<ZenLightboxEventMap[ K ]>;
   readonly lightbox: ZenLightboxInstance;
   readonly cancelable: boolean;
   readonly defaultPrevented: boolean;
@@ -443,7 +443,10 @@ A listener receives one event object. Two events can be cancelled with `preventD
 - `index` changes, and `change` is emitted, when the engine reports the change, not when it is asked for.
 - A cause outside `ChangeCause` counts as `api`. Escape and the back gesture of Android, where the browser sends it, close with the cause `escape`.
 - The browser may close the dialog by itself, for example after a second Escape. That close cannot be cancelled and ends with `close` like any other.
-- A listener that throws is reported with `console.error`. The others still run.
+- A listener that throws is reported with one `console.error`. The others still run.
+- Listeners run in the order they were added. One that is removed during an event is not called any more, and one that is added waits for the next event.
+- The event and its `detail` are frozen. An object inside `detail` is not, unless the library froze it, as it does with an item.
+- `preventDefault()` counts until the last listener has returned, so an `async` listener has to call it before its first `await`. The library does not look at what a listener returns: a promise that rejects is an unhandled rejection of the page.
 
 ### Opening from links
 
@@ -892,7 +895,7 @@ packages/zenlightbox/
 | `engines/swiper.js` | ES module: `swiperEngine` |
 | `modules/index.js`, `modules/<name>.js` | ES modules: all modules, and one file per module |
 | `chunks/*.js` | Code that two ES modules share, written once. The entries import it; it is not an import path |
-| `*.d.ts`, `*.js.map` | Type declarations and source maps beside each ES module |
+| `*.d.ts`, `*.js.map` | Type declarations and source maps beside each ES module, and in `core/` the declarations they import. `core/` is not an import path |
 | `zenlightbox.min.js` | Classic script, minified. Its first line is `/*! ZenLightbox <version> \| MIT */`. It bundles nothing of Swiper |
 | `zenlightbox.min.js.map` | Source map of the classic script. The script has no `sourceMappingURL` comment, so it can be copied alone |
 | `zenlightbox.css`, `zenlightbox.min.css` | All styles |
@@ -1502,6 +1505,7 @@ The icons are drawn for this project.
 | 2026-12-25 | The two gates share one list of names, and the build check is a text search | A name added once counts in both. The lint reads code and sees what stands in a file; the search sees what the minifier put together and what the build added. It has no parser and takes a few milliseconds | A parser for the built files; two lists, which would drift apart | Followed, #1549 |
 | 2026-12-25 | The lint also covers `scripts/` and `demo/`, with the recommended rules only | They are code that people run. The bans are for `src/`: a script has to read files, and the server has to listen | `src/` and `tests/` only | Followed, #1550 |
 | 2026-12-25 | Swiper is also a development dependency, at exactly 14.5.0 | The demo pages and browser tests run with the version that the plugin ships. No test compares the two files, because no path may leave the package | A range; a copy of the file; the plugin's own file | Followed, #1550 |
+| 2026-12-25 | The type of `detail` is read-only, like the object itself | A write fails while the page runs, so the type check should find it first | The plain type, as this record had it | Followed, #1552 |
 | 2026-12-25 | Touch zoom takes route A or route B | Only a run on real phones can tell | Version 1 without touch zoom | Open, #1551 |
 | 2026-12-25 | `--zenlightbox-font-size` is `0.875rem` | It follows the size the visitor chose. A theme that makes the root size smaller makes this text smaller too, so #1560 measures it | `0.875em` | Open, #1560 |
 | 2026-12-25 | The focus outline stays white and is drawn against the dark face of the button | A white outline outside the button is lost over a white image | A second outline colour, which adds a custom property | Open, #1592 |

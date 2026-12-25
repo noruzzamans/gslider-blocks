@@ -193,6 +193,11 @@ export default defineConfig(
 				},
 			],
 			'no-restricted-syntax': [ 'error', ...forms ],
+			// It has no event before #1557.
+			'@typescript-eslint/no-empty-object-type': [
+				'error',
+				{ allowWithName: '^ZenLightboxEventMap$' },
+			],
 		},
 	}
 );
