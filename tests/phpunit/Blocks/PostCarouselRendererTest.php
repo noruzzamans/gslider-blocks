@@ -1288,7 +1288,7 @@ class PostCarouselRendererTest {
 		$html = PostCarouselRenderer::render( array( 'blockId' => 'gslider-avatars-off' ) );
 
 		$this->assert_true( false === strpos( $html, 'gslider-post-author-avatar' ) && false === strpos( $html, 'example.org/avatar-' ), 'Site setting "Show Avatars" off leaves out the picture and its placeholder' );
-		$this->assert_true( false !== strpos( $html, 'class="gslider-post-author"' ), 'Site setting "Show Avatars" off keeps the author name' );
+		$this->assert_true( false !== strpos( $html, '<div class="gslider-post-author-wrapper"><div class="gslider-post-author">Jane Author</div>' ), 'Site setting "Show Avatars" off keeps the author name' );
 	}
 
 	/**
