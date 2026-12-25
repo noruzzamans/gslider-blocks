@@ -25,13 +25,15 @@ export const keyToAction = ( key: string ) => ACTIONS.get( key );
 
 /** Whether a key is meant for something else than the lightbox. */
 function isTaken( event: KeyboardEvent ) {
-	const { altKey, ctrlKey, metaKey, currentTarget } = event;
+	// Shift marks text.
+	const { altKey, ctrlKey, metaKey, shiftKey, currentTarget } = event;
 	const path = event.composedPath();
 	return (
 		event.defaultPrevented ||
 		altKey ||
 		ctrlKey ||
 		metaKey ||
+		shiftKey ||
 		path
 			.slice( 0, path.indexOf( currentTarget! ) )
 			.some(

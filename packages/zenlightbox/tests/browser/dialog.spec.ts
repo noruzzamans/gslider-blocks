@@ -25,8 +25,8 @@ const open = ( page: Page, options: { closeOnBackdrop?: boolean } = {} ) =>
 		return lightbox.open();
 	}, options );
 
-/** An empty place of the stage, to the left of the image. */
-const BESIDE = { x: 60, y: 450 };
+/** An empty place of the stage, to the left of the image and below the arrow. */
+const BESIDE = { x: 60, y: 700 };
 
 const events = ( page: Page ) =>
 	page.evaluate( () => ( window as unknown as { log: string[] } ).log );
@@ -76,7 +76,7 @@ test( 'a part of the page gives its language and direction', async ( {
 	const dialog = page.getByRole( 'dialog' );
 	await expect( dialog ).toHaveAttribute( 'lang', 'ar' );
 	await expect( dialog ).toHaveAttribute( 'dir', 'rtl' );
-	const box = await dialog.getByRole( 'button' ).boundingBox();
+	const box = await dialog.locator( '.zenlightbox-close' ).boundingBox();
 	expect( box ).toEqual( { x: 16, y: 16, width: 44, height: 44 } );
 } );
 

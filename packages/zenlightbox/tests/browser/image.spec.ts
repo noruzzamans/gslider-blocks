@@ -282,7 +282,7 @@ test( 'a quick run asks for few files and ends with the last', async ( {
 	} );
 	expect( most ).toBeLessThanOrEqual( 3 );
 	await expect( page.locator( '.is-current' ) ).toHaveClass( /is-loaded/ );
-	await expect( page.locator( '.is-loaded' ) ).toHaveCount( 2 );
+	await expect( page.locator( '.is-loaded' ) ).toHaveCount( 3 );
 	await expect( image( page ) ).toHaveAttribute( 'src', /\?39$/ );
 } );
 

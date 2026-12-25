@@ -423,7 +423,7 @@ The last seven belong to modules. They are on the instance from #1566 on, and ea
 
 One listener on the dialog gets every key, asks the handlers in turn, the one added last first, and ends with the guard against scrolling. It stops the event there, so a slider of the page that listens on the document does not move behind the dialog. A script that listens in the capture phase still gets it first.
 
-Apart from Escape and Tab, a key is left alone while Ctrl, Cmd or Alt is held, and while focus is in a form field, in editable content, on a video, in the caption box or inside an element of the caller.
+Apart from Escape and Tab, a key is left alone while Ctrl, Cmd, Alt or Shift is held, and while focus is in a form field, in editable content, on a video, in the caption box or inside an element of the caller.
 
 ### Events
 
@@ -1193,7 +1193,6 @@ dialog.zenlightbox                         aria-label, lang, dir, autofocus; ope
 - A neighbour is asked for once the current item is ready or has failed. During a move the item that leaves stays until `settle`; one that still loads and is no neighbour any more goes at the `change`, so a quick run through a long list does not ask for every image on the way.
 - A new list keeps the element of an image that is in both lists. It does not load again, fades in no second time and has no second `load`.
 - An image is hidden until it is loaded and decoded, and then fades in.
-- The arrows and the counter are left out when there is one item.
 - The arrows and the counter are left out when there is one item. Without `loop` the arrow at an end is `disabled`, and focus goes to the other one first.
 - Every press on an arrow counts, also a quick second one. The exception is the second half of a double click on the opener, which can land there.
 - A click closes only when it begins and ends on the background or on the close button. The second half of a double click does not count, or a double click on the opener would open and close, and neither does a click with Ctrl, which opens the context menu on a Mac.

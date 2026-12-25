@@ -113,9 +113,7 @@ it( 'cancels a key that moves, and gives the others to the guard', () => {
 	const act = vi.fn( () => true );
 	keyboard.add( createMoveHandler( act ) );
 	expect( press( 'End' ).defaultPrevented ).toBe( true );
-	expect( press( 'ArrowRight', { shiftKey: true } ).defaultPrevented ).toBe(
-		true
-	);
+	expect( press( 'ArrowRight' ).defaultPrevented ).toBe( true );
 	expect( press( 'a' ).defaultPrevented ).toBe( false );
 	expect( act.mock.calls ).toEqual( [ [ 'last' ], [ 'next' ] ] );
 	act.mockReturnValue( false );
@@ -128,7 +126,7 @@ it( 'cancels a key that moves, and gives the others to the guard', () => {
 it( 'leaves a key alone that is meant for something else', () => {
 	const act = vi.fn( () => true );
 	keyboard.add( createMoveHandler( act ) );
-	for ( const name of [ 'ctrlKey', 'metaKey', 'altKey' ] ) {
+	for ( const name of [ 'ctrlKey', 'metaKey', 'altKey', 'shiftKey' ] ) {
 		press( 'ArrowRight', { [ name ]: true } );
 		press( 'Home', { [ name ]: true } );
 	}

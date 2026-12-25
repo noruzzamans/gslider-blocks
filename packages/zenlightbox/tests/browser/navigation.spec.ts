@@ -196,15 +196,15 @@ test.describe( 'a slider behind the dialog', () => {
 		await settles( page, 1, 'button' );
 		await page.mouse.move( 800, 300 );
 		await page.mouse.down();
-		await page.mouse.move( 780, 300, { steps: 4 } );
+		await page.mouse.move( 300, 300, { steps: 4 } );
 		await page.mouse.up();
+		await settles( page, 2, 'drag' );
 		const isInside = () =>
 			page.evaluate(
 				() => !! document.activeElement!.closest( 'dialog' )
 			);
 		await expect.poll( isInside ).toBe( true );
-		await page.keyboard.press( 'End' );
-		await page.keyboard.press( 'Home' );
+		await page.keyboard.press( 'ArrowRight' );
 		await settles( page, 0, 'key' );
 		expect( await outer( page ) ).toBe( 1 );
 	} );
