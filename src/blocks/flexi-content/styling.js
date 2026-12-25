@@ -230,6 +230,7 @@ const getAutoplayProgressCss = ( blockId, enabled, color, height ) => {
 const generateFlexiContentStyle = ( attributes ) => {
 	const {
 		blockId,
+		cardsSlideShadows,
 		deviceType,
 		blockStyle,
 		sliderType,
@@ -792,6 +793,14 @@ const generateFlexiContentStyle = ( attributes ) => {
 		);
 
 	/** Start All Block Style */
+	// Swiper keeps card shadows once created, so hide them per device with CSS
+	const getCardsShadowCss = ( device ) =>
+		sliderType === 'slider' && slideEffect === 'cards'
+			? `.${ blockId } > .swiper > .swiper-wrapper > .swiper-slide > .swiper-slide-shadow-cards { display: ${
+					cardsSlideShadows?.[ device ] === false ? 'none' : 'block'
+			  }; }`
+			: '';
+
 	const flexiContentCSS = `
         .${ blockId }.gslider-flexi-content-wrapper {
             ${ globalDesktopBackgroundNormalStyles }
@@ -1584,6 +1593,7 @@ const generateFlexiContentStyle = ( attributes ) => {
 		}
 
 
+        ${ getCardsShadowCss( 'Desktop' ) }
         ${
 			hasCursorFollower
 				? `.${ blockId }.gslider-flexi-content-wrapper > .swiper > .gslider-cursor-follower {
@@ -2113,6 +2123,7 @@ const generateFlexiContentStyle = ( attributes ) => {
             `
 					: ''
 			}
+            ${ getCardsShadowCss( 'Tablet' ) }
 
             ${
 				paginationPositionType === 'outside' &&
@@ -2636,6 +2647,7 @@ const generateFlexiContentStyle = ( attributes ) => {
             `
 					: ''
 			}
+            ${ getCardsShadowCss( 'Mobile' ) }
 
             ${
 				paginationPositionType === 'outside' &&

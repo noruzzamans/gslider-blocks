@@ -191,6 +191,30 @@ var attributes = {
     type: "string",
     default: "slide"
   },
+  cardsPerSlideRotate: {
+    type: "object",
+    default: {
+      Desktop: 2,
+      Tablet: 2,
+      Mobile: 2
+    }
+  },
+  cardsPerSlideOffset: {
+    type: "object",
+    default: {
+      Desktop: 8,
+      Tablet: 8,
+      Mobile: 8
+    }
+  },
+  cardsSlideShadows: {
+    type: "object",
+    default: {
+      Desktop: true,
+      Tablet: true,
+      Mobile: true
+    }
+  },
   carouselEffect: {
     type: "string",
     default: "slide"
@@ -2258,6 +2282,9 @@ function Save({ attributes: attributes2 }) {
     direction,
     carouselEffect,
     slideEffect,
+    cardsPerSlideRotate,
+    cardsPerSlideOffset,
+    cardsSlideShadows,
     mousewheelControl,
     keyboardNavigation,
     paginationType,
@@ -2352,6 +2379,17 @@ function Save({ attributes: attributes2 }) {
   const lightboxDevices = ["Desktop", "Tablet", "Mobile"].filter((device) => enableSlideLightbox?.[device] === true).join(" ");
   const cursorFollowerDevices = ["Desktop", "Tablet", "Mobile"].filter((device) => enableCursorFollower?.[device] === true).join(" ");
   const isGrabCursor = Boolean(enableGrabCursor && allowTouchMove);
+  const hasCardsEffect = sliderType === "slider" && slideEffect === "cards";
+  const anyCardsShadow = ["Desktop", "Tablet", "Mobile"].some(
+    (device) => cardsSlideShadows?.[device] !== false
+  );
+  const getCardsEffect = (device) => hasCardsEffect && {
+    cardsEffect: {
+      perSlideRotate: Number(cardsPerSlideRotate?.[device] ?? 2),
+      perSlideOffset: Number(cardsPerSlideOffset?.[device] ?? 8),
+      slideShadows: anyCardsShadow
+    }
+  };
   const swiperSettings = JSON.stringify({
     // Marquee needs the slide effect, other effects can not move in a line
     effect: anyMarqueeEnabled ? "slide" : sliderEffect,
@@ -2366,7 +2404,8 @@ function Save({ attributes: attributes2 }) {
         autoplay: getBreakpointAutoplay("Mobile"),
         navigation: { enabled: navigationEnabled.Mobile },
         pagination: { enabled: paginationEnabled.Mobile },
-        ...isGrabCursor && { grabCursor: true }
+        ...isGrabCursor && { grabCursor: true },
+        ...getCardsEffect("Mobile")
       },
       768: {
         ...sliderType === "carousel" && {
@@ -2377,7 +2416,8 @@ function Save({ attributes: attributes2 }) {
         autoplay: getBreakpointAutoplay("Tablet"),
         navigation: { enabled: navigationEnabled.Tablet },
         pagination: { enabled: paginationEnabled.Tablet },
-        ...isGrabCursor && { grabCursor: true }
+        ...isGrabCursor && { grabCursor: true },
+        ...getCardsEffect("Tablet")
       },
       1025: {
         ...sliderType === "carousel" && {
@@ -2388,7 +2428,8 @@ function Save({ attributes: attributes2 }) {
         autoplay: getBreakpointAutoplay("Desktop"),
         navigation: { enabled: navigationEnabled.Desktop },
         pagination: { enabled: paginationEnabled.Desktop },
-        ...isGrabCursor && { grabCursor: true }
+        ...isGrabCursor && { grabCursor: true },
+        ...getCardsEffect("Desktop")
       }
     },
     ...direction === "vertical" && { direction: "vertical" },
@@ -2397,7 +2438,8 @@ function Save({ attributes: attributes2 }) {
       autoHeight: true
     },
     // Common settings
-    loop: anyMarqueeEnabled || infiniteLoop,
+    loop: hasCardsEffect ? false : anyMarqueeEnabled || infiniteLoop,
+    ...hasCardsEffect && { rewind: infiniteLoop },
     // Centered mode is serialized only when on, so a slider saved
     // before it existed keeps byte-identical output
     ...centeredSlides && {
@@ -2807,6 +2849,7 @@ var getAutoplayProgressCss = (blockId, enabled, color, height) => {
 var generateFlexiContentStyle = (attributes2) => {
   const {
     blockId,
+    cardsSlideShadows,
     deviceType,
     blockStyle,
     sliderType,
@@ -3271,6 +3314,7 @@ var generateFlexiContentStyle = (attributes2) => {
   const globalMobileBackgroundHoverStyles = globalBackgroundStyleObjectToString(
     getGlobalBackgroundHoverStyles("Mobile")
   );
+  const getCardsShadowCss = (device) => sliderType === "slider" && slideEffect === "cards" ? `.${blockId} > .swiper > .swiper-wrapper > .swiper-slide > .swiper-slide-shadow-cards { display: ${cardsSlideShadows?.[device] === false ? "none" : "block"}; }` : "";
   const flexiContentCSS = `
         .${blockId}.gslider-flexi-content-wrapper {
             ${globalDesktopBackgroundNormalStyles}
@@ -3593,6 +3637,7 @@ var generateFlexiContentStyle = (attributes2) => {
         ` : ""}
 
 
+        ${getCardsShadowCss("Desktop")}
         ${hasCursorFollower ? `.${blockId}.gslider-flexi-content-wrapper > .swiper > .gslider-cursor-follower {
             ${cursorFollowerBg ? `background: ${cursorFollowerBg};` : ""}
             ${cursorFollowerColor ? `color: ${cursorFollowerColor};` : ""}
@@ -3823,6 +3868,7 @@ var generateFlexiContentStyle = (attributes2) => {
     )
   )}
             ` : ""}
+            ${getCardsShadowCss("Tablet")}
 
             ${paginationPositionType === "outside" && direction === "vertical" && paginationType === "bullets" ? getVerticalPaginationWrapperMarginCss(
     blockId,
@@ -4054,6 +4100,7 @@ var generateFlexiContentStyle = (attributes2) => {
     )
   )}
             ` : ""}
+            ${getCardsShadowCss("Mobile")}
 
             ${paginationPositionType === "outside" && direction === "vertical" && paginationType === "bullets" ? getVerticalPaginationWrapperMarginCss(
     blockId,
