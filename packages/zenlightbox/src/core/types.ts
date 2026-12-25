@@ -160,6 +160,10 @@ export interface ZenLightboxOptions {
 	 * order, when the option with its name is true.
 	 */
 	modules?: readonly ZenLightboxModule[];
+	/** The visible position, such as "3 of 12". True by default. */
+	counter?: boolean;
+	/** The caption under the item. True by default. */
+	caption?: boolean;
 	/** Zoom of images. True by default. This and the next two: module `zoom`. */
 	zoom?: boolean;
 	/** What one step adds to the ratio or takes away, 0.1 to 2. 0.5 by default. */
@@ -169,6 +173,8 @@ export interface ZenLightboxOptions {
 	 * file has no more detail.
 	 */
 	zoomMax?: number;
+	/** Items with a video file. True by default. */
+	video?: boolean;
 	/** Length of a move in ms, 0 to 2000. 300 by default. */
 	slideDuration?: number;
 	/**
