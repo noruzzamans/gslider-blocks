@@ -269,6 +269,11 @@ An `element` item is moved into the dialog while it is mounted and taken out aga
 
 Options are one flat object. Only the keys below are read. An unknown key is dropped; a value of the wrong type or outside its range gives the default; values are never converted. One `console.warn` per call names what was dropped.
 
+- The object can be of any class and come from any window. Only its own keys are read, each value once. An array, a function or a text in its place gives all defaults.
+- `undefined` counts as a missing key and is not in the warning. `null` is a value, and only an element option takes it.
+- A number, a text or a boolean wrapped in an object, such as `new Number( 5 )`, has the wrong type. So has an element of another window.
+- The warning names at most ten keys, each cut to 40 characters. A key that is a symbol is ignored without it, and so is an unknown key inside an option that has keys of its own, such as `on`.
+
 Options of the core:
 
 | Option | Type | Default | Range and notes | Added by |
@@ -563,12 +568,9 @@ interface ZenLightboxModule {
   setup( api: ModuleApi ): void | ( () => void );
 }
 
-interface OptionSpec {
-  readonly type: 'boolean' | 'number';
-  readonly default: boolean | number;
-  readonly min?: number;
-  readonly max?: number;
-}
+type OptionSpec =
+  | { readonly type: 'boolean'; readonly default: boolean }
+  | { readonly type: 'number'; readonly default: number; readonly min?: number; readonly max?: number };
 ```
 
 | Module | Default | Toolbar button IDs | Regions, states and item types | Added by |
@@ -796,6 +798,7 @@ packages/zenlightbox/
 │   │   ├── lightbox.ts                createLightbox: states, open, close, navigation, modules
 │   │   ├── options.ts                 Option table and its reader
 │   │   ├── events.ts                  Listeners and the event object
+│   │   ├── report.ts                  The one place that writes to the console
 │   │   ├── items.ts                   Item reader and type detection
 │   │   ├── url.ts                     The one address validator
 │   │   ├── dom.ts                     The one place that creates elements and writes attributes
@@ -1506,6 +1509,8 @@ The icons are drawn for this project.
 | 2026-12-25 | The lint also covers `scripts/` and `demo/`, with the recommended rules only | They are code that people run. The bans are for `src/`: a script has to read files, and the server has to listen | `src/` and `tests/` only | Followed, #1550 |
 | 2026-12-25 | Swiper is also a development dependency, at exactly 14.5.0 | The demo pages and browser tests run with the version that the plugin ships. No test compares the two files, because no path may leave the package | A range; a copy of the file; the plugin's own file | Followed, #1550 |
 | 2026-12-25 | The type of `detail` is read-only, like the object itself | A write fails while the page runs, so the type check should find it first | The plain type, as this record had it | Followed, #1552 |
+| 2026-12-25 | `OptionSpec` is one form per type | A boolean option with a number as its default is then a type error | One interface with `boolean \| number`, as this record had it | Followed, #1553 |
+| 2026-12-25 | An entry of the option table is an object with named fields | The reference of #1608 and the random test of #1596 read type, default and range from it. With all 38 planned keys it costs about 60 bytes more with gzip than a list without names | A list such as `[ 'n', 300, 0, 2000 ]` | Followed, #1553 |
 | 2026-12-25 | Touch zoom takes route A or route B | Only a run on real phones can tell | Version 1 without touch zoom | Open, #1551 |
 | 2026-12-25 | `--zenlightbox-font-size` is `0.875rem` | It follows the size the visitor chose. A theme that makes the root size smaller makes this text smaller too, so #1560 measures it | `0.875em` | Open, #1560 |
 | 2026-12-25 | The focus outline stays white and is drawn against the dark face of the button | A white outline outside the button is lost over a white image | A second outline colour, which adds a custom property | Open, #1592 |

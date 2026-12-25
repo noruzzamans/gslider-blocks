@@ -1,3 +1,4 @@
+import { report } from './report.js';
 import type {
 	ZenLightboxEvent,
 	ZenLightboxEventMap,
@@ -88,7 +89,11 @@ export function createEmitter< M = ZenLightboxEventMap >(
 					try {
 						( handler as Handler< M, K > )( event );
 					} catch ( error ) {
-						report( type, error );
+						report(
+							'error',
+							`a "${ String( type ) }" listener failed.`,
+							error
+						);
 					}
 				}
 			}
@@ -100,17 +105,6 @@ export function createEmitter< M = ZenLightboxEventMap >(
 			listeners.forEach( ( list ) => list.clear() );
 		},
 	};
-}
-
-function report( type: PropertyKey, error: unknown ) {
-	try {
-		console.error(
-			`ZenLightbox: a "${ String( type ) }" listener failed.`,
-			error
-		);
-	} catch {
-		// A page can replace console.error, and the value may be anything.
-	}
 }
 
 /**

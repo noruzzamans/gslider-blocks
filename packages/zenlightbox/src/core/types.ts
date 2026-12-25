@@ -27,3 +27,13 @@ export interface ZenLightboxInstance {
 		handler: ( event: ZenLightboxEvent< K > ) => void
 	): void;
 }
+
+/** How a module declares one option. */
+export type OptionSpec =
+	| { readonly type: 'boolean'; readonly default: boolean }
+	| {
+			readonly type: 'number';
+			readonly default: number;
+			readonly min?: number;
+			readonly max?: number;
+	  };
