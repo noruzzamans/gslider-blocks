@@ -128,6 +128,17 @@ const PAGES = {
 			{ autoplay: true, autoplayDelay: allDevices( 1000 ) },
 		],
 	],
+	'image-links-loop': [
+		[
+			'image-slider',
+			{
+				enableimageLinks: true,
+				enableLightbox: allDevices( false ),
+				infiniteLoop: true,
+				carouselPerColumn: allDevices( 1 ),
+			},
+		],
+	],
 	'image-captions': [
 		[
 			'image-slider',

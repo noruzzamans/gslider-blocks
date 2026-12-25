@@ -494,6 +494,97 @@ test.describe( 'image-slider: the ring of the keyboard focus', () => {
 	}
 } );
 
+test.describe( 'image-slider: a focused link in a loop is in view', () => {
+	const expectInView = async ( slider, index ) => {
+		const link = slider.root.locator( '.gslider-image-link:focus' );
+		await expect
+			.poll( async () => {
+				const box = await link.boundingBox();
+				const track = await slider.track.boundingBox();
+				return [
+					await link.evaluate(
+						( element ) =>
+							element.closest( '.swiper-slide' ).dataset
+								.swiperSlideIndex
+					),
+					Math.round( box.x - track.x ),
+				];
+			} )
+			.toEqual( [ String( index ), 0 ] );
+	};
+
+	test( 'with Tab and Shift + Tab', async ( { page, browserName } ) => {
+		const slider = await open( page, 'image-links-loop', 'image-slider' );
+		await slider.root.evaluate( ( element ) => {
+			element.tabIndex = -1;
+			element.focus();
+		} );
+		// Safari leaves links out of Tab.
+		const alt = browserName === 'webkit' ? 'Alt+' : '';
+		for ( const index of [ 0, 1, 2, 3 ] ) {
+			await page.keyboard.press( `${ alt }Tab` );
+			await expectInView( slider, index );
+		}
+		for ( const index of [ 2, 1 ] ) {
+			await page.keyboard.press( `${ alt }Shift+Tab` );
+			await expectInView( slider, index );
+		}
+	} );
+
+	// Safari scrolls after the focus event. This does the same in any browser.
+	test( 'when the browser scrolls after the focus event', async ( {
+		page,
+	} ) => {
+		const slider = await open( page, 'image-links-loop', 'image-slider' );
+		await slider.track.evaluate( async ( element ) => {
+			const nextFrame = () =>
+				new Promise( ( resolve ) =>
+					window.requestAnimationFrame( resolve )
+				);
+			// Swiper takes no notice of focus for 100ms after a page is shown.
+			await new Promise( ( resolve ) => setTimeout( resolve, 200 ) );
+			const slide = element.querySelector(
+				'[data-swiper-slide-index="1"]'
+			);
+			const scroll =
+				slide.getBoundingClientRect().x -
+				element.getBoundingClientRect().x;
+			slide
+				.querySelector( '.gslider-image-link' )
+				.focus( { preventScroll: true } );
+			await nextFrame();
+			element.scrollLeft = scroll;
+			await nextFrame();
+			await nextFrame();
+			await nextFrame();
+		} );
+		await expectInView( slider, 1 );
+	} );
+
+	test( 'when focus moves as a slide change starts', async ( { page } ) => {
+		const slider = await open( page, 'image-links-loop', 'image-slider' );
+		await slider.track.evaluate( async ( element ) => {
+			await new Promise( ( resolve ) => setTimeout( resolve, 200 ) );
+			element.swiper.slideNext();
+			element
+				.querySelector( '.swiper-slide-active .gslider-image-link' )
+				.focus();
+		} );
+		await slider.settle();
+		await expectInView( slider, 1 );
+	} );
+
+	test( 'and a scroll without focus stays', async ( { page } ) => {
+		const slider = await open( page, 'image-links-loop', 'image-slider' );
+		const scrollLeft = await slider.track.evaluate( async ( element ) => {
+			element.scrollLeft = 100;
+			await new Promise( ( resolve ) => setTimeout( resolve, 200 ) );
+			return element.scrollLeft;
+		} );
+		expect( scrollLeft ).toBe( 100 );
+	} );
+} );
+
 // WordPress takes the icons out of what an Author saves. PHP puts them back.
 for ( const width of [ 1280, 820, 390 ] ) {
 	test( `custom arrows saved without unfiltered_html show their icon at ${ width } px`, async ( {

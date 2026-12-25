@@ -5,6 +5,7 @@ import {
 	stopEmbedAutoplay,
 	syncEmbedVideos,
 } from '@Carousel/embedVideo';
+import { keepFocusedSlideInView } from '@Carousel/focusScroll';
 import { applyA11yLabels, readLabels } from '@Carousel/labels';
 import getMotionControl from '@Carousel/motionControl';
 import {
@@ -227,6 +228,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 							ImageSwiper
 						);
 						new ImageSwiper( swiperEl, settings );
+						keepFocusedSlideInView( swiperEl );
 
 						// Refresh fsLightbox to detect new slides
 						if ( typeof refreshFsLightbox === 'function' ) {
