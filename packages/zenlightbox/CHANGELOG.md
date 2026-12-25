@@ -1,0 +1,49 @@
+# Changelog
+
+What a user of the package can notice. The layout is that of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the numbers follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html):
+
+- A **patch** (0.1.0 to 0.1.1) mends something.
+- A **minor** version (0.1.0 to 0.2.0) adds options or modules.
+- A **major** version (1.0.0 to 2.0.0) changes behaviour, markup or class names. Before 1.0.0 a minor version may do that too, and says so here.
+
+The first change after a published version raises `version` in `package.json` and opens a new entry marked `Unreleased`. The release puts the date in its place.
+
+## [0.1.0] - Unreleased
+
+The first version.
+
+### Viewing
+
+- Images fitted to the screen, video files, and YouTube and Vimeo videos in one gallery.
+- Three ways to open it: from links in the page, from elements of your choice, and from a list in code.
+- Moves with arrows, keys, swipe and mouse drag.
+- A loading state, and an error state with a button to try again. A bad item keeps its place.
+
+### Modules
+
+- `counter`, `caption`, `zoom`, `thumbnails`, `video` and `embed`. Leave out what you do not need, or write your own.
+- Zoom with buttons, a click, keys, the mouse wheel and a trackpad pinch.
+- A toolbar with buttons of your own, and icons that can be replaced.
+
+> **Gap:** `fullscreen` (#1571), the button for the thumbnails (#1574), zoom by touch (#1578 to #1581), `slideshow` (#1582, #1584), `idle` (#1585), items of the type `element` (#1589).
+
+### Accessibility
+
+- A native modal dialog with a name. Focus goes in, stays in and comes back.
+- One announcement for each change, and a button for each gesture.
+- Every text is a label that you can translate.
+
+> **Gap:** right-to-left pages (#1590), reduced motion and forced colours (#1591).
+
+### Safety
+
+- Text is never read as markup, and only listed kinds of address are used.
+- No cookie, no storage and no request of its own. A video host is contacted only after a press on play.
+
+> **Gap:** the strict content security policy (#1594).
+
+### Limits
+
+- **You supply the slide engine:** `swiperEngine` with Swiper 14 or later.
+- **No CommonJS build.** There are ES modules and a classic script.
+- **No fullscreen button** where the browser has no fullscreen for a part of a page, as in Safari on an iPhone.
