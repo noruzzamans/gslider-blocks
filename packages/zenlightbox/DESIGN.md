@@ -989,8 +989,8 @@ All of them are development dependencies. None reaches `dist/`.
 
 | File | Measured on 2026-12-25, gzip | Limit, gzip |
 | :--- | :--- | :--- |
-| `dist/zenlightbox.min.js` | 29,854 bytes | 29,900 bytes |
-| `dist/zenlightbox.min.css` | 4,646 bytes | 4,750 bytes |
+| `dist/zenlightbox.min.js` | 29,875 bytes | 29,900 bytes |
+| `dist/zenlightbox.min.css` | 4,641 bytes | 4,750 bytes |
 
 Each limit is the measured size plus about 2 %. The field `sizeBudget` in `package.json` is what counts, and `npm run size` compares the build with it. A pull request that adds a feature and goes over a limit raises it there, changes this table, and gives both values, the measured size and the reason under the heading "Size limit" in its text. The measurement has every module of version 1 in it, with the whole touch zoom (#1579 to #1581).
 
@@ -1396,7 +1396,7 @@ Five more are written by the script and are not meant for themes:
 - **Only the item changes.** Toolbar, arrows and stage keep their place from one item to the next. When any item of the list has a caption, a row of one line is kept for all of them; without a caption in the list there is none. A longer caption grows upwards from the row over an image, up to its largest height. An item of another type, and the message of an error, keep clear of it: their slide is shorter by `--zenlightbox-caption-cover`. (Not by a padding, after which Firefox keeps the old container units.) They stay in the middle of the stage where they are clear of it there. While an image is zoomed the caption has the height of the row and scrolls. In a window lower than 480 pixels the stage of a YouTube or Vimeo player without a caption reaches over the empty row (`has-tight-player`), because a player needs 200 pixels; the arrows stay where they were. Opening or closing the row of thumbnails moves them. The counter is as wide as its longest text.
 - **The bar.** The counter stands at the start, the buttons at the end, and the close button follows them in one line, in the tree and in the Tab order too. Between them a press reaches the background. Up to 480 pixels of width the buttons stand without a gap.
 - **Faces.** A button in the bar has none at rest: nothing but the background is behind it. One that can lie over the item has `--zenlightbox-overlay-background`, and the caption the ground of the lightbox.
-- **A caption that scrolls** fades out where more text follows, by a mask of its box; at the end of the text the padding lies there. While an image is zoomed the mask leaves one whole line. There is none with forced colours, and none while the box has the focus ring, which it would hide.
+- **A caption that scrolls** fades out where more text follows, by a mask of its box; at the end of the text a larger padding lies there, which its `role` brings. The role goes for the measure, or a text that just fits would go on scrolling. While an image is zoomed the mask leaves one whole line. There is none with forced colours, and none while the box has the focus ring, which it would hide.
 - `touch-action` is `none` on the wrapper and with it on the stage, and `pan-y` on the caption. `overscroll-behavior` is `contain` on the dialog and on the caption.
 - The dialog is `100dvh` high, and `100vh` where a browser does not know that unit.
 - A control at an edge keeps `max( 16px, env( safe-area-inset-… ) )` from it. At the side it takes the larger of the left and the right inset, so one rule holds in both directions.

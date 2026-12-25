@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import type {} from '../../src/global.js';
 import type { ImageItem, ZenLightboxInstance } from '../../src/index.js';
 import { expect, test } from './helpers/base.js';
+import { opened } from './helpers/layout.js';
 
 const FILES = '/tests/fixtures/';
 const items = [ 1, 2, 3 ].map( ( number ) => ( {
@@ -22,8 +23,8 @@ type Given = {
 };
 
 /** Opens the first item and waits for its image. */
-const open = ( page: Page, list: Items = items, options: Given = {} ) =>
-	page.evaluate(
+const open = async ( page: Page, list: Items = items, options: Given = {} ) => {
+	await page.evaluate(
 		async ( [ given, more ] ) => {
 			const lightbox = window.ZenLightbox.createLightbox( {
 				items: given,
@@ -40,6 +41,8 @@ const open = ( page: Page, list: Items = items, options: Given = {} ) =>
 		},
 		[ list, options ] as const
 	);
+	await opened( page );
+};
 
 const zoomTo = (
 	page: Page,
@@ -307,6 +310,34 @@ test( 'without `shortcuts` only the arrows work', async ( { page } ) => {
 		'data-zenlightbox-index',
 		'1'
 	);
+} );
+
+test( 'a click on the pad beside its buttons does nothing', async ( {
+	page,
+} ) => {
+	await open( page );
+	await zoomTo( page, 2 );
+	const pad = await box( page, '.zenlightbox-pan' );
+	const before = await box( page, MEDIA );
+	const y = pad.y + 10;
+	for ( const x of [ pad.x + 10, pad.x + pad.width - 10 ] ) {
+		expect(
+			await page.evaluate(
+				( at ) => document.elementFromPoint( ...at )!.className,
+				[ x, y ] as [ number, number ]
+			)
+		).toBe( 'zenlightbox-pan' );
+		await page.mouse.click( x, y );
+		await expect( page.locator( 'dialog' ) ).toHaveClass( /is-open/ );
+		await expect( page.locator( '.is-current' ) ).toHaveAttribute(
+			'data-zenlightbox-index',
+			'0'
+		);
+		expect( await box( page, MEDIA ) ).toEqual( before );
+	}
+	// The keys still arrive.
+	await page.keyboard.press( 'ArrowUp' );
+	expect( ( await box( page, MEDIA ) ).y ).toBeCloseTo( before.y - 80, 1 );
 } );
 
 test( 'each pan button moves the image up to its edge', async ( { page } ) => {

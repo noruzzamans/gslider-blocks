@@ -580,7 +580,7 @@ A label is a text or a function that gets the values of the placeholders and ret
 | `--zenlightbox-control-size` | `44px` | Width and height of a button |
 | `--zenlightbox-icon-size` | `24px` | Width and height of its icon |
 | `--zenlightbox-control-color` | `var(--zenlightbox-color)` | Icon of a button |
-| `--zenlightbox-control-background` | `transparent` | Face of a button in the bar |
+| `--zenlightbox-control-background` | `transparent` | Face of a button in the bar. The arrows do not follow it, see the two for the overlay |
 | `--zenlightbox-control-background-hover` | `rgb(255 255 255 / 0.14)` | The same under the mouse |
 | `--zenlightbox-overlay-background` | `rgb(40 40 44 / 0.75)` | Face of a button that can lie over the item: the arrows, the pad that moves a zoomed image, "Try again" and play |
 | `--zenlightbox-overlay-background-hover` | `rgb(72 72 78 / 0.9)` | The same under the mouse |

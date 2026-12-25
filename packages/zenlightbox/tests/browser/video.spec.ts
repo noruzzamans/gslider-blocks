@@ -17,8 +17,8 @@ interface Fields {
 }
 
 /** Opens two videos and an image, and writes the events to `log`. */
-const open = ( page: Page, fields: Fields = {} ) =>
-	page.evaluate(
+const open = async ( page: Page, fields: Fields = {} ) => {
+	const isOpen = await page.evaluate(
 		( [ given, clip, image, captions ] ) => {
 			const log: string[] = [];
 			const tracks = [
@@ -50,6 +50,9 @@ const open = ( page: Page, fields: Fields = {} ) =>
 		},
 		[ fields, CLIP, IMAGE, CAPTIONS ] as const
 	);
+	await opened( page );
+	return isOpen;
+};
 const log = ( page: Page ) =>
 	page.evaluate( () => ( window as unknown as { log: string[] } ).log );
 const call = ( page: Page, name: 'goTo' | 'close', index = 0 ) =>
@@ -240,7 +243,6 @@ for ( const [ width, height, side ] of [
 		await page.setViewportSize( { width, height } );
 		await open( page );
 		await expect( videoOf( page ) ).toBeVisible();
-		await opened( page );
 		const box = ( await videoOf( page ).boundingBox() )!;
 		expect( box.width / box.height ).toBeCloseTo( 16 / 9, 1 );
 		expect( box.width ).toBeLessThanOrEqual( 1280.5 );
