@@ -34,8 +34,8 @@ import ResponsiveAlignmentControl from '@Components/responsive-alignment-control
 import InputControls from '@Components/input-control';
 import SelectControls from '@Components/select-controls';
 import IconPicker from '@Components/icon-picker';
-import ResponsiveToggleControl from '@Components/responsive-toggle-control';
 import useInspectorEffects from './inspector/useInspectorEffects';
+import ShowHidePanel from './inspector/general/ShowHidePanel';
 
 const Inspector = ( { attributes, setAttributes } ) => {
 	const {
@@ -635,72 +635,12 @@ const Inspector = ( { attributes, setAttributes } ) => {
 	 */
 	const generalControls = (
 		<>
-			<PanelBody
-				title={ __( 'Show / Hide Elements', 'gslider-blocks' ) }
-				opened={ openPanels.general === 'show-hide-elements' }
-				onToggle={ () =>
-					togglePanel( 'general', 'show-hide-elements' )
-				}
-			>
-				<ResponsiveToggleControl
-					label={ __( 'Show Caption', 'gslider-blocks' ) }
-					toggleValue={ showCaption }
-					setToggleValue={ ( value ) =>
-						setAttributes( { showCaption: value } )
-					}
-					deviceType={ deviceType }
-					setAttributes={ setAttributes }
-				/>
-				<ResponsiveToggleControl
-					label={ __( 'Show Navigation', 'gslider-blocks' ) }
-					toggleValue={ showNavigation }
-					setToggleValue={ ( value ) =>
-						setAttributes( { showNavigation: value } )
-					}
-					deviceType={ deviceType }
-					setAttributes={ setAttributes }
-				/>
-				<ResponsiveToggleControl
-					label={ __( 'Show Pagination', 'gslider-blocks' ) }
-					toggleValue={ showPagination }
-					setToggleValue={ ( value ) =>
-						setAttributes( { showPagination: value } )
-					}
-					deviceType={ deviceType }
-					setAttributes={ setAttributes }
-				/>
-				<ToggleControl
-					label={ __( 'Enable image Links', 'gslider-blocks' ) }
-					help={ __(
-						'Allow images to be clickable with custom URLs',
-						'gslider-blocks'
-					) }
-					checked={ enableimageLinks }
-					onChange={ ( value ) =>
-						setAttributes( { enableimageLinks: value } )
-					}
-				/>
-				<ResponsiveToggleControl
-					label={ __( 'Enable Lightbox', 'gslider-blocks' ) }
-					toggleValue={ enableLightbox }
-					setToggleValue={ ( value ) =>
-						setAttributes( { enableLightbox: value } )
-					}
-					deviceType={ deviceType }
-					setAttributes={ setAttributes }
-				/>
-				<ToggleControl
-					label={ __( 'Enable Tooltip', 'gslider-blocks' ) }
-					help={ __(
-						'Show custom tooltip text when hovering over images',
-						'gslider-blocks'
-					) }
-					checked={ showTooltip }
-					onChange={ ( value ) =>
-						setAttributes( { showTooltip: value } )
-					}
-				/>
-			</PanelBody>
+			<ShowHidePanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				openPanels={ openPanels }
+				togglePanel={ togglePanel }
+			/>
 			<PanelBody
 				title={ __( 'Layout & Content Setting', 'gslider-blocks' ) }
 				opened={ openPanels.general === 'layout-content-setting' }
