@@ -22,6 +22,7 @@ const TARGETS = [ 'chrome110', 'edge110', 'firefox112', 'safari16.4' ];
 /** The ES modules: path in dist/ without the extension, and source file. */
 const MODULES = {
 	index: 'src/index.ts',
+	'engines/swiper': 'src/engines/swiper.ts',
 };
 
 const CLASSIC_SCRIPT = 'src/global.ts';

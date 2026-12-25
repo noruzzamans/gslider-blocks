@@ -1,14 +1,38 @@
 import {
-	createLightbox,
+	createLightbox as create,
 	isSupported,
 	parseVideoUrl,
 	version,
+	type ZenLightboxOptions,
 } from './index.js';
+import { swiperEngine } from './engines/swiper.js';
+
+/**
+ * Adds what this build has without being asked. A key that the options hold
+ * themselves stays, whatever its value. Nothing is read here: a getter runs
+ * once, in createLightbox().
+ */
+function withDefaults( options: unknown ): ZenLightboxOptions {
+	const defaults = { engine: swiperEngine() };
+	try {
+		return typeof options === 'object' && ! Array.isArray( options )
+			? Object.defineProperties(
+					defaults,
+					Object.getOwnPropertyDescriptors( options ?? {} )
+			  )
+			: defaults;
+	} catch {
+		// A proxy that throws.
+		return defaults;
+	}
+}
 
 const library = Object.freeze( {
-	createLightbox,
+	createLightbox: ( options?: ZenLightboxOptions ) =>
+		create( withDefaults( options ) ),
 	isSupported,
 	parseVideoUrl,
+	swiperEngine,
 	version,
 } );
 
