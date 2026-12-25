@@ -153,6 +153,8 @@ const STATE_CLASSES = {
 	playing: 'is-playing',
 	fullscreen: 'is-fullscreen',
 	caption: 'has-caption',
+	captionRow: 'has-caption-row',
+	tightPlayer: 'has-tight-player',
 	thumbnails: 'has-thumbnails',
 } as const;
 

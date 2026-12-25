@@ -166,7 +166,6 @@
 	block-size: 64px;
 	min-block-size: max(44px, var(--zenlightbox-control-size));
 	border-color: var(--zenlightbox-control-color);
-	background: rgb(0 0 0 / 0.8);
 }
 
 .zenlightbox .zenlightbox-embed-notice {

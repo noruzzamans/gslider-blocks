@@ -14,6 +14,12 @@ const stage = ( page: Page ) => page.locator( '.zenlightbox-stage' );
 const image = ( page: Page ) =>
 	page.locator( '.is-current .zenlightbox-image' );
 
+// No screen that runs Safari has one pixel for each. The other specs do.
+test.use( {
+	deviceScaleFactor: async ( { browserName, deviceScaleFactor }, use ) =>
+		use( browserName === 'webkit' ? 2 : deviceScaleFactor ),
+} );
+
 /** What must be the same before, during and after. */
 const readPage = ( page: Page ) =>
 	page.evaluate( () => [

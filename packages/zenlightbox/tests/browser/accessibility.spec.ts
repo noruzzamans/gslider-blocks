@@ -84,8 +84,7 @@ test.describe( 'the rules', () => {
 	for ( const name of DIALOG_STATES ) {
 		test( `find no fault: ${ name }`, async ( { page, baseURL } ) => {
 			await loadDemo( page, baseURL! );
-			const reason = await openState( page, name );
-			test.skip( !! reason, reason );
+			await openState( page, name );
 			await scanDialog( page, name );
 		} );
 	}
@@ -144,10 +143,9 @@ test.describe( 'the rules on the way', () => {
 		test( `find no fault: ${ name }`, async ( { page } ) => {
 			test.slow();
 			let count = 0;
-			const reason = await walkState( page, name, async () => {
+			await walkState( page, name, async () => {
 				await scanDialog( page, `${ name }, look ${ ++count }` );
 			} );
-			test.skip( !! reason, reason );
 			expect( count ).toBeGreaterThan( 0 );
 		} );
 	}
@@ -192,7 +190,8 @@ const readStops = ( page: Page ) =>
 		]
 			.filter(
 				( stop ) =>
-					stop.tabIndex >= 0 &&
+					// WebKit gives a video with controls -1, and stops there.
+					( stop.tabIndex >= 0 || stop.localName === 'video' ) &&
 					! stop.matches( ':disabled' ) &&
 					! stop.closest( '[inert]' ) &&
 					stop.checkVisibility( { visibilityProperty: true } )
@@ -202,6 +201,21 @@ const readStops = ( page: Page ) =>
 				kind: kinds.findIndex( ( kind ) => stop.matches( kind ) ),
 			} ) );
 	} );
+
+/** Focuses the last element with this name. */
+const focusStop = ( page: Page, name: string ) =>
+	dialog( page ).evaluate(
+		( node, wanted ) =>
+			[ ...node.querySelectorAll< HTMLElement >( '*' ) ]
+				.reverse()
+				.find(
+					( stop ) =>
+						stop.getAttribute( 'aria-label' ) === wanted ||
+						stop.localName === wanted
+				)!
+				.focus(),
+		name
+	);
 
 /**
  * Presses a key and gives the stops that focus came to. More than one press
@@ -271,8 +285,7 @@ test.describe( 'name and focus', () => {
 		'element',
 	] as const ) {
 		test( `the first stop is the media: ${ name }`, async ( { page } ) => {
-			const reason = await openState( page, name );
-			test.skip( !! reason, reason );
+			await openState( page, name );
 			await page.keyboard.press( 'Tab' );
 			expect(
 				await page.evaluate( () =>
@@ -285,6 +298,7 @@ test.describe( 'name and focus', () => {
 	for ( const name of DIALOG_STATES ) {
 		test( `Tab goes in the order of the tree: ${ name }`, async ( {
 			page,
+			browserName,
 		} ) => {
 			// Chrome passes a frame that has nothing to stop at. A player has.
 			await page.route(
@@ -297,17 +311,25 @@ test.describe( 'name and focus', () => {
 					} )
 			);
 			// The controls come back at the first key.
-			const reason = await openState( page, name, {
+			await openState( page, name, {
 				toolbar: ALL_ZOOM,
 			} );
-			test.skip( !! reason, reason );
 			if ( name === 'zoomed' ) {
 				// Away from the corner, so all four can act.
 				await expect(
 					part( page, 'pan-button' ).and( page.locator( ':enabled' ) )
 				).toHaveCount( 4 );
 			}
-			await dialog( page ).focus();
+			if ( browserName === 'firefox' && name === 'fullscreen' ) {
+				// The dialog takes no focus there, not even a plain one. The library
+				// gives lost focus to what fills the screen.
+				await page.evaluate( () =>
+					( document.activeElement as HTMLElement ).blur()
+				);
+				await expect( part( page, 'wrapper' ) ).toBeFocused();
+			} else {
+				await dialog( page ).focus();
+			}
 			const visited = await pressThrough( page, 'Tab', 40 );
 			const stops = await readStops( page );
 			const names = stops.map( ( stop ) => stop.name );
@@ -316,13 +338,17 @@ test.describe( 'name and focus', () => {
 			expect( kinds ).toEqual( [ ...kinds ].sort( ( a, b ) => a - b ) );
 			expect( visited.slice( 0, names.length ) ).toEqual( names );
 			// And back, from behind the last one.
+			const way = [ ...names ].reverse();
 			await dialog( page ).focus();
+			if ( browserName === 'firefox' ) {
+				// Back from a dialog it goes nowhere, also from a plain one. So the
+				// way begins on the last stop.
+				await focusStop( page, way.shift()! );
+			}
 			const back = ( await pressThrough( page, 'Shift+Tab', 40 ) ).filter(
 				Boolean
 			);
-			expect( back.slice( 0, names.length ) ).toEqual(
-				[ ...names ].reverse()
-			);
+			expect( back.slice( 0, way.length ) ).toEqual( way );
 		} );
 	}
 
@@ -330,10 +356,9 @@ test.describe( 'name and focus', () => {
 		test( `each button has a name of its own: ${ name }`, async ( {
 			page,
 		} ) => {
-			const reason = await openState( page, name, {
+			await openState( page, name, {
 				toolbar: ALL_ZOOM,
 			} );
-			test.skip( !! reason, reason );
 			const buttons = await dialog( page )
 				// Not of the neighbours, which nobody can reach.
 				.locator( 'button:visible:not([inert] *)' )
@@ -373,8 +398,7 @@ test.describe( 'name and focus', () => {
 	test( 'one thumbnail is the current one, also with focus on another', async ( {
 		page,
 	} ) => {
-		const reason = await openState( page, 'thumbnails' );
-		test.skip( !! reason, reason );
+		await openState( page, 'thumbnails' );
 		const marked = dialog( page ).locator( '[aria-current]' );
 		const is = async ( index: number ) => {
 			await expect( marked ).toHaveCount( 1 );
@@ -409,8 +433,7 @@ test.describe( 'the live region', () => {
 
 	for ( const name of DIALOG_STATES ) {
 		test( `is the only one: ${ name }`, async ( { page } ) => {
-			const reason = await openState( page, name );
-			test.skip( !! reason, reason );
+			await openState( page, name );
 			const regions = dialog( page ).locator(
 				'[aria-live], [role="status"], [role="alert"], [role="log"]'
 			);
@@ -475,10 +498,6 @@ test.describe( 'the live region', () => {
 	test( 'tells the slideshow, not its moves, but those of the visitor', async ( {
 		page,
 	} ) => {
-		test.skip(
-			! LABELS.slideshowStarted,
-			'the slideshow says nothing yet (#1584)'
-		);
 		await openLoaded( page, AT.image, { slideshowInterval: 2000 } );
 		await tool( page, 'slideshow' ).click();
 		const said = [ text( 'slideshowStarted' ) ];
@@ -521,8 +540,7 @@ test.describe( 'contrast', () => {
 		test( `text over a white and a black image: ${ name }, ${ state }`, async ( {
 			page,
 		} ) => {
-			const reason = await openState( page, state );
-			test.skip( !! reason, reason );
+			await openState( page, state );
 			const [ colour, background ] = await readPair( page, name );
 			expect(
 				worstContrast( readColour( colour ), readColour( background ) )
@@ -536,13 +554,12 @@ test.describe( 'contrast', () => {
 		'YouTube before the press',
 		'error',
 	] as const satisfies readonly DialogState[] ) {
-		test( `icons over a white and a black image: ${ state }`, async ( {
+		test( `icons on what is behind them: ${ state }`, async ( {
 			page,
 		} ) => {
-			const reason = await openState( page, state, {
+			await openState( page, state, {
 				toolbar: ALL_ZOOM,
 			} );
-			test.skip( !! reason, reason );
 			const icons = await dialog( page )
 				.locator( 'button:enabled:visible', {
 					has: page.locator( '.zenlightbox-icon' ),
@@ -553,21 +570,54 @@ test.describe( 'contrast', () => {
 						colour: getComputedStyle(
 							node.querySelector( '.zenlightbox-icon' )!
 						).color,
-						background: getComputedStyle( node ).backgroundColor,
+						// Its own face first, then that of a pad it stands on.
+						faces: [ node, node.closest( '.zenlightbox-pan' ) ]
+							.filter( ( face ) => face !== null )
+							.map(
+								( face ) =>
+									getComputedStyle( face ).backgroundColor
+							),
+						isInBar: node.matches(
+							'.zenlightbox-toolbar *, .zenlightbox-close'
+						),
 					} ) )
 				);
 			expect( icons.length ).toBeGreaterThan( 2 );
-			for ( const { name, colour, background } of icons ) {
-				expect(
-					worstContrast(
-						readColour( colour ),
-						readColour( background )
-					),
-					name
-				).toBeGreaterThanOrEqual( 3 );
+			// No item reaches the bar: the ground of the lightbox is behind it.
+			const ground = await part( page, 'backdrop' ).evaluate(
+				( node ) => {
+					const { backgroundColor, opacity } =
+						getComputedStyle( node );
+					return { backgroundColor, opacity };
+				}
+			);
+			expect( ground.opacity ).toBe( '1' );
+			for ( const { name, colour, faces, isInBar } of icons ) {
+				for ( const behind of isInBar
+					? [ readColour( ground.backgroundColor ) ]
+					: [ WHITE, BLACK ] ) {
+					const face = faces.reduceRight(
+						( under, top ) => blend( readColour( top ), under ),
+						behind
+					);
+					expect(
+						contrast( blend( readColour( colour ), face ), face ),
+						name
+					).toBeGreaterThanOrEqual( 3 );
+				}
 			}
 		} );
 	}
+
+	test( 'the counter on the ground of the lightbox', async ( { page } ) => {
+		await openState( page, 'image with a caption' );
+		const [ colour ] = await readPair( page, 'counter' );
+		const [ , background ] = await readPair( page, 'backdrop' );
+		const ground = readColour( background );
+		expect(
+			contrast( blend( readColour( colour ), ground ), ground )
+		).toBeGreaterThanOrEqual( 4.5 );
+	} );
 
 	test( 'the focus ring on the face of its button', async ( { page } ) => {
 		await openState( page, 'zoomed' );
@@ -734,8 +784,7 @@ test.describe( 'the keyboard alone', () => {
 	}
 
 	test( 'presses a thumbnail', async ( { page } ) => {
-		const reason = await openState( page, 'thumbnails' );
-		test.skip( !! reason, reason );
+		await openState( page, 'thumbnails' );
 		await part( page, 'thumbnail' ).nth( 1 ).focus();
 		await page.keyboard.press( 'Enter' );
 		await isAt( page, 1 );
@@ -757,11 +806,7 @@ test.describe( 'the keyboard alone', () => {
 		test( `plays ${ name }, and one Tab leaves the player`, async ( {
 			page,
 		} ) => {
-			const reason = await openState(
-				page,
-				`${ name } before the press`
-			);
-			test.skip( !! reason, reason );
+			await openState( page, `${ name } before the press` );
 			await page.keyboard.press( 'Tab' );
 			await page.keyboard.press( 'Enter' );
 			const frame = current( page, 'iframe' );
@@ -779,8 +824,7 @@ test.describe( 'the keyboard alone', () => {
 			page,
 		} ) => {
 			test.slow();
-			const reason = await openState( page, name );
-			test.skip( !! reason, reason );
+			await openState( page, name );
 			await dialog( page ).focus();
 			// Up to one of each kind: the row of thumbnails has many alike.
 			const { length } = ( await readStops( page ) ).filter(

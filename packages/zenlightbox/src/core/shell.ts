@@ -64,7 +64,7 @@ export function buildShell( {
 	const live = createElement( 'div', 'zenlightbox-live' );
 	setAttr( live, 'aria-live', 'polite' );
 	setAttr( live, 'aria-atomic', 'true' );
-	wrapper.append( backdrop, close, toolbar, live );
+	wrapper.append( backdrop, toolbar, close, live );
 	dialog.append( wrapper );
 	return { dialog, backdrop, close, toolbar, live, previous, next };
 }
@@ -76,7 +76,7 @@ export type Shell = ReturnType< typeof buildShell >;
  * one at each end. Focus moves first, or it would be lost with its arrow.
  */
 export function fitArrows(
-	{ dialog, toolbar, previous, next }: Shell,
+	{ dialog, close, previous, next }: Shell,
 	{ index, count }: { readonly index: number; readonly count: number },
 	loop: boolean
 ) {
@@ -92,7 +92,7 @@ export function fitArrows(
 		return;
 	}
 	if ( ! previous.parentNode ) {
-		toolbar.after( previous, next );
+		close.after( previous, next );
 	}
 	const isEnd = ( at: number ) => ! loop && index === at;
 	// First: the other arrow has to take focus.

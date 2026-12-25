@@ -96,10 +96,13 @@ export async function expectInsideViewport(
 
 const TEXT_SIZE = 'layout-text-size';
 
-/** Sets the size of the text of the page, as a visitor can. 100 undoes it. */
+/**
+ * Sets the size of the text of the page, as a visitor can. 100 undoes it. Waits
+ * for the frame in which the library hears of the new sizes.
+ */
 export const setTextSize = ( page: Page, percent: number ) =>
 	page.evaluate(
-		( [ id, size ] ) => {
+		async ( [ id, size ] ) => {
 			document.getElementById( id )?.remove();
 			if ( size !== 100 ) {
 				const style = document.createElement( 'style' );
@@ -107,6 +110,9 @@ export const setTextSize = ( page: Page, percent: number ) =>
 				style.textContent = `html { font-size: ${ size }% }`;
 				document.head.append( style );
 			}
+			await new Promise( ( done ) =>
+				requestAnimationFrame( () => requestAnimationFrame( done ) )
+			);
 		},
 		[ TEXT_SIZE, percent ] as const
 	);

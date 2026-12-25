@@ -38,34 +38,51 @@ test( 'the page has the policy, and none of it is broken at first', async ( {
 	await expect( violations( page ) ).toHaveText( [] );
 } );
 
+// Each engine has words of its own for the console.
 test.describe( 'a violation is seen:', () => {
 	for ( const { name, entry, errors } of [
 		{
 			name: 'image',
 			entry: `img-src ${ CANARY }/image.png`,
-			errors: [ "img-src 'self'" ],
+			errors: {
+				chromium: [ "img-src 'self'" ],
+				firefox: [ "img-src 'self'" ],
+				webkit: [ 'the img-src directive' ],
+			},
 		},
 		{
 			name: 'style',
 			entry: 'style-src-attr inline',
-			errors: [ "style-src 'self'" ],
+			errors: {
+				chromium: [ "style-src 'self'" ],
+				firefox: [ "style-src 'self'" ],
+				webkit: [ 'the style-src directive' ],
+			},
 		},
 		{
 			name: 'markup',
 			entry: 'require-trusted-types-for trusted-types-sink',
 			// The thrown one names it too, so it is looked for first.
-			errors: [ 'Page error: TypeError', "'TrustedHTML'" ],
+			errors: {
+				chromium: [ 'Page error: TypeError', "'TrustedHTML'" ],
+				firefox: [ 'Page error: TypeError', 'an injection sink' ],
+				webkit: [ 'Page error: TypeError', 'a TrustedHTML value' ],
+			},
 		},
 		{
 			name: 'policy',
 			entry: 'trusted-types trusted-types-policy',
-			errors: [ 'Page error: TypeError', "trusted-types 'none'" ],
+			errors: {
+				chromium: [ 'Page error: TypeError', "trusted-types 'none'" ],
+				firefox: [ 'Page error: TypeError', "trusted-types 'none'" ],
+				webkit: [ 'Page error: TypeError', "trusted-types 'none'" ],
+			},
 		},
 	] ) {
-		test( name, async ( { page } ) => {
+		test( name, async ( { page, browserName } ) => {
 			// The browser tells of the request, and then does not send it.
 			expectFailures( CANARY );
-			expectErrors( ...errors );
+			expectErrors( ...errors[ browserName ] );
 			await page.goto( PAGE );
 			const target = page.locator( '#demo-canary' );
 			await page.locator( `#demo-canary-${ name }` ).click();
@@ -88,9 +105,8 @@ test.describe( 'the policy holds:', () => {
 		test( name, async ( { page } ) => {
 			test.slow();
 			await page.goto( PAGE );
-			const reason = await walkState( page, name );
+			await walkState( page, name );
 			await expect( violations( page ) ).toHaveText( [] );
-			test.skip( !! reason, reason );
 		} );
 	}
 } );

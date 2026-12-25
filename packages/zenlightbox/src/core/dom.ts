@@ -31,6 +31,7 @@ const ATTRIBUTES = [
 	'controls',
 	'data-zenlightbox-button',
 	'data-zenlightbox-index',
+	'data-zenlightbox-widest',
 	'decoding',
 	'default',
 	'dir',

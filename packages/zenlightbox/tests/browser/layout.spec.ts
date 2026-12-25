@@ -43,6 +43,8 @@ const IMAGE_STATES: readonly DialogState[] = STATES.slice( 0, 3 );
 const SPACING =
 	'.zenlightbox * { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important }';
 const TARGET = 44;
+/** The buttons of the pad with a mouse. With a finger they have the full size. */
+const PAD_TARGET = 32;
 const MIN_STAGE_HEIGHT = 120;
 
 const dialog = ( page: Page ) => page.locator( 'dialog.zenlightbox' );
@@ -160,6 +162,11 @@ async function expectTextInReach( page: Page ) {
 	await expect( block ).toHaveCSS( 'touch-action', 'pan-y' );
 	await dialog( page ).focus();
 	await page.keyboard.press( 'Tab' );
+	if ( page.context().browser()!.browserType().name() === 'firefox' ) {
+		// Every box that scrolls is a stop of its own there.
+		await expect( block ).toBeFocused();
+		await page.keyboard.press( 'Tab' );
+	}
 	await expect( block.locator( 'button' ) ).toBeFocused();
 	await isSeen( 'button' );
 	const press = async ( key: string ) => {
@@ -211,8 +218,10 @@ async function expectFocusInSight( page: Page ) {
 async function checkLayout( page: Page ) {
 	const boxes = await controlBoxes( page );
 	const small = boxes.filter(
-		( { isButton, width, height } ) =>
-			isButton && Math.min( width, height ) < TARGET - 0.01
+		( { name, isButton, width, height } ) =>
+			isButton &&
+			Math.min( width, height ) <
+				( name.startsWith( 'Move ' ) ? PAD_TARGET : TARGET ) - 0.01
 	);
 	expect( small, 'targets that are too small' ).toEqual( [] );
 	expectNoOverlap( boxes );
@@ -330,8 +339,7 @@ function measure( cell: Cell ) {
 		if ( isSpaced ) {
 			await page.addStyleTag( { content: SPACING } );
 		}
-		const reason = await openState( page, state, { dir } );
-		test.skip( !! reason, reason );
+		await openState( page, state, { dir } );
 		await expect( dialog( page ) ).toHaveCSS( 'direction', dir );
 		if ( percent === 200 ) {
 			const large = await readTextSizes( page );
