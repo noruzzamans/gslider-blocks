@@ -6,6 +6,7 @@ import {
 	type ZenLightboxOptions,
 } from './index.js';
 import { swiperEngine } from './engines/swiper.js';
+import { allModules } from './modules/index.js';
 
 /**
  * Adds what this build has without being asked. A key that the options hold
@@ -13,7 +14,7 @@ import { swiperEngine } from './engines/swiper.js';
  * once, in createLightbox().
  */
 function withDefaults( options: unknown ): ZenLightboxOptions {
-	const defaults = { engine: swiperEngine() };
+	const defaults = { engine: swiperEngine(), modules: allModules };
 	try {
 		return typeof options === 'object' && ! Array.isArray( options )
 			? Object.defineProperties(
@@ -28,9 +29,16 @@ function withDefaults( options: unknown ): ZenLightboxOptions {
 }
 
 const library = Object.freeze( {
+	allModules,
 	createLightbox: ( options?: ZenLightboxOptions ) =>
 		create( withDefaults( options ) ),
 	isSupported,
+	/** The same modules by name. */
+	modules: Object.freeze(
+		Object.fromEntries(
+			allModules.map( ( module ) => [ module.name, module ] )
+		)
+	),
 	parseVideoUrl,
 	swiperEngine,
 	version,

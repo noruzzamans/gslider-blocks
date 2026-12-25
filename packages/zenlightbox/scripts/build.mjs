@@ -5,8 +5,8 @@
  * Two builds of one commit give the same bytes. Nothing that differs between
  * two runs or two machines (a date, an absolute path, a name) may get in.
  */
-import { readFileSync, rmSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { readdirSync, readFileSync, rmSync } from 'node:fs';
+import { dirname, parse, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import ts from 'typescript';
@@ -23,6 +23,16 @@ const TARGETS = [ 'chrome110', 'edge110', 'firefox112', 'safari16.4' ];
 const MODULES = {
 	index: 'src/index.ts',
 	'engines/swiper': 'src/engines/swiper.ts',
+	// Each file of the folder, sorted: the order differs between systems.
+	...Object.fromEntries(
+		readdirSync( resolve( ROOT, 'src/modules' ) )
+			.filter( ( file ) => file.endsWith( '.ts' ) )
+			.sort()
+			.map( ( file ) => [
+				`modules/${ parse( file ).name }`,
+				`src/modules/${ file }`,
+			] )
+	),
 };
 
 const CLASSIC_SCRIPT = 'src/global.ts';

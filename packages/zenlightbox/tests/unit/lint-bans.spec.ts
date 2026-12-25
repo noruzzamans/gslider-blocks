@@ -239,3 +239,36 @@ it( 'a test may build what it needs', async () => {
 		await bansIn( "document.body.innerHTML = '';", 'tests/unit/a.spec.ts' )
 	).toEqual( [] );
 } );
+
+describe( 'an import of a module', () => {
+	const load = ( path: string ) => `export { x } from '${ path }';`;
+
+	it.each( [
+		[ 'src/core/a.ts', '../modules/caption.js' ],
+		[ 'src/core/a.ts', '../modules/index.js' ],
+		[ 'src/engines/a.ts', '../modules/caption.js' ],
+		[ 'src/zoom/a.ts', '../modules/caption.js' ],
+		[ 'src/embed/a.ts', '../modules/caption.js' ],
+		[ 'src/bind.ts', './modules/index.js' ],
+		[ 'src/index.ts', './modules/index.js' ],
+		[ 'src/modules/a.ts', './caption.js' ],
+		[ 'src/modules/a.ts', './index.js' ],
+		[ 'src/modules/a.ts', '../modules/caption.js' ],
+		[ 'src/modules/a.ts', '../engines/swiper.js' ],
+		[ 'src/modules/a.ts', 'swiper' ],
+	] )( 'in %s from %s is refused', async ( file, path ) => {
+		expect( await bansIn( load( path ), file ) ).toHaveLength( 1 );
+	} );
+
+	it.each( [
+		[ 'src/global.ts', './modules/index.js' ],
+		[ 'src/modules/index.ts', './caption.js' ],
+		[ 'src/modules/a.ts', '../core/module.js' ],
+		[ 'src/modules/a.ts', '../engines/engine.js' ],
+		[ 'src/modules/a.ts', '../zoom/math.js' ],
+		[ 'src/modules/a.ts', '../embed/parse.js' ],
+		[ 'src/core/a.ts', './module.js' ],
+	] )( 'in %s from %s is allowed', async ( file, path ) => {
+		expect( await bansIn( load( path ), file ) ).toEqual( [] );
+	} );
+} );

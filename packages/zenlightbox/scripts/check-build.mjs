@@ -351,6 +351,69 @@ function search( text, fileName, exceptions ) {
 		.map( ( { index, ...finding } ) => finding );
 }
 
+/**
+ * Texts that stand in one module only and are still there when a minifier has
+ * run. A module's class name is a good one. Each module adds its own.
+ *
+ * @type {string[]}
+ */
+export const MODULE_MARKERS = [];
+
+const IMPORT = /(?<![\w$.])(?:from|import)\s*["']([^"']+)["']/g;
+
+/**
+ * Follows the static imports of the main files and finds each file that brings
+ * a module with it: a page would load a feature it never named. The build moves
+ * code that two files share to a chunk, so the source map has to say where the
+ * code of a file is from.
+ *
+ * @param {Record<string, string>} files   Path such as `dist/index.js`, and text.
+ * @param {string[]}               entries Paths of the main files.
+ * @param {string[]}               markers
+ * @return {{ entry: string, file: string, reason: string }[]} The findings.
+ */
+export function findModuleLeaks( files, entries, markers = MODULE_MARKERS ) {
+	return entries.flatMap( ( entry ) => {
+		// A set also gives what is added while the loop runs.
+		const reached = new Set( [ entry ] );
+		const found = [];
+		for ( const file of reached ) {
+			const text = files[ file ];
+			if ( text === undefined ) {
+				found.push( { entry, file, reason: 'is missing' } );
+				continue;
+			}
+			if ( file.startsWith( 'dist/modules/' ) ) {
+				found.push( { entry, file, reason: 'is a module' } );
+			}
+			/** @type {{ sources: string[] }} */
+			const { sources } = JSON.parse(
+				files[ `${ file }.map` ] ?? '{"sources":[]}'
+			);
+			for ( const source of sources ) {
+				if ( /(?:^|\/)src\/modules\//.test( source ) ) {
+					found.push( { entry, file, reason: `holds ${ source }` } );
+				}
+			}
+			for ( const marker of markers ) {
+				if ( text.includes( marker ) ) {
+					found.push( {
+						entry,
+						file,
+						reason: `holds "${ marker }"`,
+					} );
+				}
+			}
+			for ( const [ , path ] of text.matchAll( IMPORT ) ) {
+				if ( path.startsWith( '.' ) ) {
+					reached.add( posix.join( posix.dirname( file ), path ) );
+				}
+			}
+		}
+		return found;
+	} );
+}
+
 /** Checks every file in dist/ and sets the exit code. */
 function run() {
 	const root = resolve( dirname( fileURLToPath( import.meta.url ) ), '..' );
@@ -374,12 +437,27 @@ function run() {
 		process.exitCode = 1;
 		return;
 	}
-	const findings = files.flatMap( ( file ) =>
-		findForbidden(
+	const texts = Object.fromEntries(
+		files.map( ( file ) => [
+			file,
 			readFileSync( resolve( root, file ), 'utf8' ),
-			file
-		).map( ( finding ) => ( { file, ...finding } ) )
+		] )
 	);
+	const findings = files.flatMap( ( file ) =>
+		findForbidden( texts[ file ], file ).map( ( finding ) => ( {
+			file,
+			...finding,
+		} ) )
+	);
+	const leaks = findModuleLeaks(
+		texts,
+		[ 'dist/index.js', 'dist/engines/swiper.js' ].filter( ( file ) =>
+			files.includes( file )
+		)
+	);
+	for ( const { entry, file, reason } of leaks ) {
+		console.error( `${ entry } loads ${ file }, which ${ reason }.\n` );
+	}
 	for ( const { file, rule, group, line, text, source } of findings ) {
 		const place = source
 			? `${ source }:${ line } (found in the source map ${ file }, where a comment counts too)`
@@ -391,6 +469,12 @@ function run() {
 			`check:build: ${ findings.length } forbidden, see "Forbidden code" in DESIGN.md.`
 		);
 		process.exitCode = 1;
+	}
+	if ( leaks.length ) {
+		console.error( 'check:build: a main file brings a module with it.' );
+		process.exitCode = 1;
+	}
+	if ( findings.length || leaks.length ) {
 		return;
 	}
 	console.log( `check:build: ${ files.length } files, nothing forbidden.` );

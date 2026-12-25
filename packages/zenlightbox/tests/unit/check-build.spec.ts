@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { findForbidden } from '../../scripts/check-build.mjs';
+import { findForbidden, findModuleLeaks } from '../../scripts/check-build.mjs';
 
 const VENDORED = 'fs' + 'Lightbox';
 
@@ -297,6 +297,60 @@ it( 'one long line is searched well within a second', () => {
 		'eval',
 	] );
 	expect( performance.now() - start ).toBeLessThan( 1000 );
+} );
+
+describe( 'the search for modules in the main files', () => {
+	const leaks = ( files: Record< string, string > ) =>
+		findModuleLeaks( files, [ 'dist/index.js' ], [ 'x-caption' ] ).map(
+			( { file, reason } ) => `${ file } ${ reason }`
+		);
+
+	it( 'passes a graph without one', () => {
+		expect(
+			leaks( {
+				'dist/index.js': 'import{a}from"./chunks/a.js";export{a};',
+				'dist/chunks/a.js': 'import"../index.js";var a=1;',
+				'dist/modules/caption.js': 'var c="x-caption";',
+			} )
+		).toEqual( [] );
+	} );
+
+	it( 'finds a marker behind a shared chunk', () => {
+		expect(
+			leaks( {
+				'dist/index.js': 'export * from "./chunks/a.js";',
+				'dist/chunks/a.js': "import './b.js';",
+				'dist/chunks/b.js': 'var c="x-caption";',
+			} )
+		).toEqual( [ 'dist/chunks/b.js holds "x-caption"' ] );
+	} );
+
+	it( 'finds a module without a marker by the source map', () => {
+		const source = '../../src/modules/caption.ts';
+		expect(
+			leaks( {
+				'dist/index.js': 'import"./chunks/a.js";',
+				'dist/index.js.map': '{"sources":["../src/index.ts"]}',
+				'dist/chunks/a.js': 'var c=1;',
+				'dist/chunks/a.js.map': JSON.stringify( {
+					sources: [ '../../src/core/dom.ts', source ],
+				} ),
+			} )
+		).toEqual( [ `dist/chunks/a.js holds ${ source }` ] );
+	} );
+
+	it( 'finds the file of a module, and a file that is missing', () => {
+		expect(
+			leaks( {
+				'dist/index.js':
+					'import {\n  c\n} from "./modules/caption.js";import"./no.js";',
+				'dist/modules/caption.js': '',
+			} )
+		).toEqual( [
+			'dist/modules/caption.js is a module',
+			'dist/no.js is missing',
+		] );
+	} );
 } );
 
 describe( 'the command', () => {

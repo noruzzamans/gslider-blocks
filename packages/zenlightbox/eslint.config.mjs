@@ -33,6 +33,27 @@ const argument = ( /** @type {string} */ text ) =>
 const method = ( /** @type {string} */ name ) =>
 	`:matches(CallExpression[callee.name=/${ name }/], CallExpression[callee.property.name=/${ name }/], CallExpression[callee.property.value=/${ name }/])`;
 
+const PACKAGE_IMPORT = {
+	regex: '^(swiper|@wordpress|@[A-Z]\\w*)(/|$)',
+	caseSensitive: true,
+	message: 'The library imports only its own files.',
+};
+
+/**
+ * The rule for imports, for one part of src/. It replaces the one before it, so
+ * the packages are named each time.
+ *
+ * @param {string} regex   Paths that this part cannot import.
+ * @param {string} message
+ * @return {import('eslint').Linter.RulesRecord} The rule.
+ */
+const noImport = ( regex, message ) => ( {
+	'no-restricted-imports': [
+		'error',
+		{ patterns: [ PACKAGE_IMPORT, { regex, message } ] },
+	],
+} );
+
 const LOCATION =
 	':matches([name="location"], MemberExpression[property.name="location"])';
 
@@ -182,17 +203,26 @@ export default defineConfig(
 			],
 			'no-restricted-imports': [
 				'error',
-				{
-					patterns: [
-						{
-							regex: '^(swiper|@wordpress|@[A-Z]\\w*)(/|$)',
-							caseSensitive: true,
-							message: 'The library imports only its own files.',
-						},
-					],
-				},
+				{ patterns: [ PACKAGE_IMPORT ] },
 			],
 			'no-restricted-syntax': [ 'error', ...forms ],
 		},
+	},
+	{
+		// A page ships the modules it names. Only the classic script has all.
+		files: [ 'src/**' ],
+		ignores: [ 'src/modules/**', 'src/global.ts' ],
+		rules: noImport(
+			'(^|/)modules(/|$)',
+			'Only src/global.ts imports from src/modules/.'
+		),
+	},
+	{
+		files: [ 'src/modules/**' ],
+		ignores: [ 'src/modules/index.ts' ],
+		rules: noImport(
+			'^\\./|/modules(/|$)|/engines/(?!engine(\\.|$))',
+			'A module imports no other module and no engine.'
+		),
 	}
 );

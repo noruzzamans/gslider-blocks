@@ -40,3 +40,18 @@ test( 'a region is there while open and nowhere after', async ( { page } ) => {
 	} );
 	expect( seen ).toEqual( Array( 20 ).fill( [ 1, 0 ] ) );
 } );
+
+test( 'opens with the defaults, and as the bare core', async ( { page } ) => {
+	await page.goto( '/demo/index.html' );
+	const opened = await page.evaluate( () => {
+		const items = [ { src: '/tests/fixtures/grid-1.png' } ];
+		return [ { items }, { items, modules: [] } ].map( ( options ) => {
+			const lightbox = window.ZenLightbox.createLightbox( options );
+			lightbox.open();
+			const count = document.querySelectorAll( 'dialog[open]' ).length;
+			lightbox.destroy();
+			return count;
+		} );
+	} );
+	expect( opened ).toEqual( [ 1, 1 ] );
+} );
