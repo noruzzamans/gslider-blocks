@@ -1,6 +1,7 @@
 /**
  * Counts what stays behind: listeners, timers and elements of the library.
- * Call it before the code under test. Counts nothing that was there before.
+ * Call it before the code under test. Counts nothing that was there before. With
+ * useDialog(), wait for a task before check(): the stand-in sends `close` late.
  */
 import { expect } from 'vitest';
 
