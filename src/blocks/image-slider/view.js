@@ -5,6 +5,7 @@ import {
 	stopEmbedAutoplay,
 	syncEmbedVideos,
 } from '@Carousel/embedVideo';
+import { applyA11yLabels, readLabels } from '@Carousel/labels';
 import getMotionControl from '@Carousel/motionControl';
 import {
 	applyReducedMotionSwiperSettings,
@@ -171,6 +172,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			};
 		}
 
+		applyA11yLabels( settings, readLabels( sliderContainer ) );
 		applyReducedMotionSwiperSettings( settings );
 
 		// There is no Swiper at this moment, so this is true only when something

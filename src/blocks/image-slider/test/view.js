@@ -305,4 +305,26 @@ describe( 'view script of the Image Slider', () => {
 		actions.forEach( ( [ , , run ] ) => run() );
 		expect( created ).toHaveLength( 1 );
 	} );
+
+	it( 'names the controls in the language of the site', () => {
+		const wrapper = load(
+			saved( '1.1.9-default.html', { delay: 3000 } ).replace(
+				'<div ',
+				`<div data-gslider-labels='{"prev":"Zurück","next":"Weiter","bullet":"Zu {{index}}","slide":"{{index}} von {{slidesLength}}"}' `
+			)
+		);
+		expect( wrapper.dataset.gsliderLabels ).toBeTruthy();
+		// Also when the slider is created again.
+		changeMotion( true );
+		changeMotion( false );
+		expect( created ).toHaveLength( 2 );
+		created.forEach( ( { settings } ) =>
+			expect( settings.a11y ).toEqual( {
+				prevSlideMessage: 'Zurück',
+				nextSlideMessage: 'Weiter',
+				paginationBulletMessage: 'Zu {{index}}',
+				slideLabelMessage: '{{index}} von {{slidesLength}}',
+			} )
+		);
+	} );
 } );

@@ -246,6 +246,32 @@ test( 'the captions of an image slider are no live regions', async ( {
 	expect( live ).toEqual( [ 'swiper-notification', 'swiper-wrapper' ] );
 } );
 
+test( 'the controls of an image slider have names', async ( { page } ) => {
+	const slider = await open( page, 'image-slider', 'image-slider' );
+	await expect( slider.root ).toHaveAttribute( 'data-gslider-labels', /./ );
+	const labels = JSON.parse(
+		await slider.root.getAttribute( 'data-gslider-labels' )
+	);
+	await expect( slider.prev ).toHaveAccessibleName( labels.prev );
+	await expect( slider.next ).toHaveAccessibleName( labels.next );
+
+	const slides = slider.track.locator( '.swiper-slide' );
+	const count = await slides.count();
+	await expect( slider.dots ).toHaveCount( count );
+	for ( let index = 0; index < count; index++ ) {
+		const name = ( text ) =>
+			text
+				.replace( '{{index}}', index + 1 )
+				.replace( '{{slidesLength}}', count );
+		await expect( slider.dots.nth( index ) ).toHaveAccessibleName(
+			name( labels.bullet )
+		);
+		await expect(
+			slider.track.locator( `[data-swiper-slide-index="${ index }"]` )
+		).toHaveAttribute( 'aria-label', name( labels.slide ) );
+	}
+} );
+
 test( 'the marquee keeps moving', async ( { page } ) => {
 	await page.goto( '/post-marquee/' );
 	const slider = new Slider( page, 'post-carousel' );

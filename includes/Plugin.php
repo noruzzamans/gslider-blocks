@@ -78,6 +78,7 @@ if ( ! class_exists( Plugin::class, false ) ) {
 			DashboardController::class,
 			SvgUploadScanner::class,
 			ArrowIcons::class,
+			\GSlider\Blocks\ImageSlider\SliderLabels::class,
 			RatingLabel::class,
 			SlideImages::class,
 			ProductQuickView::class,
