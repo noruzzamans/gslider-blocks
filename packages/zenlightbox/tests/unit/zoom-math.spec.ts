@@ -5,6 +5,7 @@ import {
 	atEdge,
 	clampOffset,
 	filePixelWidth,
+	glideStep,
 	itemMaxRatio,
 	panBounds,
 	toggleRatio,
@@ -369,4 +370,23 @@ describe( 'wheelRatio', () => {
 			expect( ratio ).toBe( expected );
 		}
 	} );
+} );
+
+it( 'slows a glide down to rest', () => {
+	let speed = 2;
+	let steps = 0;
+	while ( speed ) {
+		const next = glideStep( speed, 0.95 );
+		expect( next ).toBeLessThan( speed );
+		speed = next;
+		expect( ++steps ).toBeLessThan( 200 );
+	}
+	expect( glideStep( -2, 0.95 ) ).toBe( -1.9 );
+	for ( const [ velocity, friction ] of [
+		[ NaN, 0.95 ],
+		[ 1, NaN ],
+		[ Infinity, 0.95 ],
+	] as const ) {
+		expect( glideStep( velocity, friction ) ).toBe( 0 );
+	}
 } );

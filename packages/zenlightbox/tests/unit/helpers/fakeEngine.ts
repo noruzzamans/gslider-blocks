@@ -46,6 +46,7 @@ export function createFakeEngine( {
 	let handlers: Handlers;
 	let slides: readonly HTMLElement[] = [];
 	let index = 0;
+	let isDragging = false;
 	let timers: ReturnType< typeof setTimeout >[] = [];
 	let settling: ReturnType< typeof setTimeout > | undefined;
 
@@ -83,6 +84,11 @@ export function createFakeEngine( {
 			change( next, false );
 		}
 		settle();
+	}
+
+	function drag( isActive: boolean ) {
+		isDragging = isActive;
+		emit( isActive ? 'dragstart' : 'dragend', {} );
 	}
 
 	function stop() {
@@ -138,6 +144,9 @@ export function createFakeEngine( {
 			},
 			setDragEnabled( enabled ) {
 				calls.push( [ 'setDragEnabled', enabled ] );
+				if ( ! enabled && isDragging ) {
+					drag( false );
+				}
 			},
 			on( type, handler ) {
 				handlers[ type ].add( handler );
@@ -181,8 +190,7 @@ export function createFakeEngine( {
 				pointerType: 'mouse',
 				...detail,
 			} ),
-		drag: ( isActive: boolean ) =>
-			emit( isActive ? 'dragstart' : 'dragend', {} ),
+		drag,
 		/** For an engine that does not keep the rules. */
 		emit,
 	};

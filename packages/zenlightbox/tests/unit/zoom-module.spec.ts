@@ -201,6 +201,20 @@ it( 'leaves a video alone, also one with an image in it', async () => {
 	).not.toBeNull();
 	expect( lightbox.zoomIn() ).toBe( false );
 	expect( lightbox.zoomTo( 2 ) ).toBe( false );
+	const picture = document.querySelector( '.is-current img' )!;
+	for ( const type of [ 'down', 'up', 'down', 'up' ] ) {
+		picture.dispatchEvent(
+			new PointerEvent( `pointer${ type }`, {
+				bubbles: true,
+				pointerType: 'touch',
+				isPrimary: true,
+			} )
+		);
+	}
+	land();
+	touch( 'move', 2, false, [ 300, 100 ] );
+	expect( isZooming() ).toBe( false );
+	await pause( 40 );
 	expect( [ scales(), zooms, isZoomed() ] ).toEqual( [ [], [], false ] );
 	lightbox.goTo( 1 );
 	expect( lightbox.zoomIn() ).toBe( true );
@@ -753,19 +767,29 @@ it( 'ends a run with the item, and with the lightbox', async () => {
 	lightbox.destroy();
 } );
 
+function touch(
+	type: string,
+	pointerId: number,
+	isPrimary = false,
+	[ clientX, clientY ]: readonly number[] = [ 0, 0 ],
+	init: PointerEventInit = {}
+) {
+	const event = new PointerEvent( `pointer${ type }`, {
+		bubbles: true,
+		pointerType: 'touch',
+		pointerId,
+		isPrimary,
+		clientX: clientX!,
+		clientY: clientY!,
+		...init,
+	} );
+	document.querySelector( '.is-current' )!.dispatchEvent( event );
+}
+
 it( 'follows a pinch of Safari, but not that of two fingers', async () => {
 	const { lightbox } = create();
 	lightbox.open();
 	await load();
-	const touch = ( type: string, pointerId: number, isPrimary = false ) =>
-		find( 'image' ).dispatchEvent(
-			new PointerEvent( `pointer${ type }`, {
-				bubbles: true,
-				pointerType: 'touch',
-				pointerId,
-				isPrimary,
-			} )
-		);
 	touch( 'down', 1, true );
 	touch( 'down', 2 );
 	touch( 'up', 1 );
@@ -789,4 +813,439 @@ it( 'follows a pinch of Safari, but not that of two fingers', async () => {
 	pinch( 'change', 0.75 );
 	await pause( 40 );
 	expect( scale() ).toBeCloseTo( 1.5 );
+} );
+
+/** Two fingers land 100 pixels apart, around 150, 100 from the centre. */
+function land() {
+	touch( 'down', 1, true, [ 100, 100 ] );
+	touch( 'down', 2, false, [ 200, 100 ] );
+}
+
+it( 'zooms with two fingers around the middle between them', async () => {
+	const { lightbox, zooms, drags } = create();
+	lightbox.open();
+	await load();
+	await pause( 200 );
+	const texts: ( string | null )[] = [];
+	const observer = new MutationObserver( () =>
+		texts.push( find( 'live' ).textContent )
+	);
+	observer.observe( find( 'live' ), { childList: true } );
+	touch( 'down', 1, true, [ 100, 100 ] );
+	expect( [ isZooming(), drags() ] ).toEqual( [ false, [] ] );
+	touch( 'down', 2, false, [ 200, 100 ] );
+	expect( [ isZooming(), drags() ] ).toEqual( [ true, [ false ] ] );
+	// Two moves in one frame are one step.
+	touch( 'move', 2, false, [ 250, 100 ] );
+	touch( 'move', 2, false, [ 300, 100 ] );
+	expect( zooms ).toEqual( [] );
+	await pause( 40 );
+	expect( zooms ).toEqual( [ [ 0, 1, 2 ] ] );
+	expect( [ property( 'x' ), property( 'y' ) ] ).toEqual( [
+		'-100px',
+		'-100px',
+	] );
+	touch( 'move', 2, false, [ 350, 100 ] );
+	expect( texts ).toEqual( [] );
+	// The last move counts, also when no frame came after it.
+	touch( 'up', 2 );
+	expect( scale() ).toBe( 2.5 );
+	// The other finger holds it, and moves it from where it is.
+	expect( isZooming() ).toBe( true );
+	const x = parseFloat( property( 'x' ) );
+	touch( 'move', 1, true, [ 90, 100 ] );
+	touch( 'up', 1, true, [ 90, 100 ] );
+	expect( parseFloat( property( 'x' ) ) ).toBeCloseTo( x - 10 );
+	expect( isZooming() ).toBe( false );
+	await pause( 200 );
+	expect( scale() ).toBe( 2.5 );
+	expect( texts ).toEqual( [ 'Zoom 250%' ] );
+	expect( drags() ).toEqual( [ false ] );
+	observer.disconnect();
+} );
+
+it( 'gives the drag back when the last finger is up', async () => {
+	const { lightbox, drags } = create();
+	lightbox.open();
+	await load();
+	land();
+	touch( 'move', 2, false, [ 300, 100 ] );
+	await pause( 40 );
+	expect( isZoomed() ).toBe( true );
+	// On one place, and that is no division by zero.
+	touch( 'move', 2, false, [ 100, 100 ] );
+	await pause( 40 );
+	expect( isZoomed() ).toBe( false );
+	touch( 'up', 2 );
+	expect( drags() ).toEqual( [ false ] );
+	touch( 'up', 1 );
+	expect( drags() ).toEqual( [ false, true ] );
+} );
+
+it( 'ends the drag of the first finger when the second lands', async () => {
+	const { lightbox, engine } = create();
+	const changes = vi.fn();
+	lightbox.on( 'change', changes );
+	lightbox.open();
+	await load();
+	touch( 'down', 1, true, [ 100, 100 ] );
+	engine.drag( true );
+	const isDragging = () =>
+		dialogs()[ 0 ]!.classList.contains( 'is-dragging' );
+	expect( isDragging() ).toBe( true );
+	touch( 'down', 2, false, [ 200, 100 ] );
+	expect( isDragging() ).toBe( false );
+	expect( changes ).not.toHaveBeenCalled();
+} );
+
+it( 'leaves two fingers alone where nothing zooms', async () => {
+	size.file = 800;
+	const { lightbox, zooms, drags } = create();
+	lightbox.open();
+	await load();
+	land();
+	touch( 'move', 2, false, [ 300, 100 ] );
+	await pause( 40 );
+	expect( [ isZooming(), zooms, drags() ] ).toEqual( [ false, [], [] ] );
+	lightbox.destroy();
+
+	size.file = 2400;
+	const off = create( { zoom: false } );
+	off.lightbox.open();
+	await load();
+	land();
+	touch( 'move', 2, false, [ 300, 100 ] );
+	await pause( 40 );
+	expect( [ isZooming(), off.zooms, off.drags() ] ).toEqual( [
+		false,
+		[],
+		[],
+	] );
+} );
+
+it( 'ends a pinch with the item, and with the lightbox', async () => {
+	const { lightbox, drags } = create();
+	lightbox.open();
+	await load();
+	await load();
+	land();
+	touch( 'move', 2, false, [ 300, 100 ] );
+	lightbox.goTo( 1 );
+	expect( isZooming() ).toBe( false );
+	// These fingers have nothing more to say.
+	touch( 'move', 2, false, [ 400, 100 ] );
+	await pause( 40 );
+	expect( isZoomed() ).toBe( false );
+	touch( 'up', 1 );
+	touch( 'up', 2 );
+	expect( drags() ).toEqual( [ false, true ] );
+	// The leak check sees the frame of this one.
+	land();
+	touch( 'move', 2, false, [ 300, 100 ] );
+	lightbox.destroy();
+} );
+
+it( 'keeps the wheel out of a pinch', async () => {
+	const { lightbox } = create();
+	lightbox.open();
+	await load();
+	land();
+	touch( 'move', 2, false, [ 300, 100 ] );
+	await pause( 40 );
+	expect( turn( { deltaY: -100 } ) ).toBe( true );
+	await pause( 200 );
+	expect( [ scale(), isZooming() ] ).toEqual( [ 2, true ] );
+} );
+
+/** Moves one pointer along, one place in each frame, and lets it go. */
+async function draw(
+	places: number[][],
+	init: PointerEventInit = {},
+	isReleased = true
+) {
+	const [ first, ...rest ] = places;
+	const held = { buttons: 1, ...init };
+	touch( 'down', 1, true, first, held );
+	for ( const place of rest ) {
+		touch( 'move', 1, true, place, held );
+		await pause( 20 );
+	}
+	if ( isReleased ) {
+		touch( 'up', 1, true, places.at( -1 ), init );
+	}
+}
+const offset = () => [ 'x', 'y' ].map( ( key ) => property( key ) );
+
+it.each( [ 'touch', 'mouse', 'pen' ] )(
+	'moves a zoomed image with one pointer: %s',
+	async ( pointerType ) => {
+		const { lightbox, zooms, drags } = create();
+		lightbox.open();
+		await load();
+		lightbox.zoomTo( 2 );
+		await draw(
+			[
+				[ 500, 400 ],
+				[ 504, 400 ],
+				[ 520, 390 ],
+				[ 600, 370 ],
+			],
+			{ pointerType },
+			false
+		);
+		expect( offset() ).toEqual( [ '100px', '-30px' ] );
+		expect( isZooming() ).toBe( true );
+		// It rests before it is let go, so nothing glides.
+		await pause( 130 );
+		touch( 'up', 1, true, [ 600, 370 ], { pointerType } );
+		expect( isZooming() ).toBe( false );
+		expect( offset() ).toEqual( [ '100px', '-30px' ] );
+		expect( zooms ).toEqual( [ [ 0, 1, 2 ] ] );
+		// Far beyond: it stops where its edge is at the edge of the stage.
+		await draw(
+			[
+				[ 100, 100 ],
+				[ 900, 700 ],
+			],
+			{ pointerType }
+		);
+		await pause( 40 );
+		expect( offset() ).toEqual( [ '300px', '200px' ] );
+		// No toggle, and the track stays.
+		expect( zooms ).toHaveLength( 1 );
+		expect( drags() ).toEqual( [ false ] );
+	}
+);
+
+it( 'ends a mouse pan whose release was not told', async () => {
+	const { lightbox } = create();
+	lightbox.open();
+	await load();
+	lightbox.zoomTo( 2 );
+	const mouse = { pointerType: 'mouse' };
+	await draw(
+		[
+			[ 500, 400 ],
+			[ 520, 400 ],
+		],
+		mouse,
+		false
+	);
+	touch( 'move', 1, true, [ 700, 400 ], mouse );
+	expect( isZooming() ).toBe( false );
+	expect( offset() ).toEqual( [ '20px', '0px' ] );
+	// The other buttons of the mouse do not move it.
+	touch( 'down', 1, true, [ 500, 400 ], { ...mouse, button: 2, buttons: 2 } );
+	touch( 'move', 1, true, [ 600, 400 ], { ...mouse, buttons: 2 } );
+	expect( isZooming() ).toBe( false );
+} );
+
+/** Zooms, moves the image to the left as far as it goes, and pulls again. */
+async function pull( lightbox: ReturnType< typeof create >[ 'lightbox' ] ) {
+	lightbox.open();
+	await load();
+	lightbox.zoomTo( 2 );
+	await draw( [
+		[ 900, 400 ],
+		[ 100, 400 ],
+	] );
+	await pause( 40 );
+	expect( property( 'x' ) ).toBe( '-300px' );
+	touch( 'down', 1, true, [ 500, 400 ] );
+	touch( 'move', 1, true, [ 501, 401 ] );
+	touch( 'move', 1, true, [ 490, 400 ] );
+}
+
+it( 'hands a pull at the edge to the track, and the item changes', async () => {
+	const { lightbox, drags, engine } = create();
+	await pull( lightbox );
+	expect( drags() ).toEqual( [ false, true ] );
+	expect( isZooming() ).toBe( false );
+	engine.drag( true );
+	touch( 'move', 1, true, [ 300, 400 ] );
+	await pause( 30 );
+	expect( property( 'x' ) ).toBe( '-300px' );
+	touch( 'up', 1, true, [ 300, 400 ] );
+	engine.drag( false );
+	engine.userChange( 1 );
+	await later();
+	expect( drags() ).toEqual( [ false, true ] );
+	expect( isZoomed() ).toBe( false );
+	expect( lightbox.index ).toBe( 1 );
+} );
+
+it( 'takes the drag back when the track comes back', async () => {
+	const { lightbox, drags, engine } = create();
+	await pull( lightbox );
+	engine.drag( true );
+	touch( 'up', 1, true, [ 470, 400 ] );
+	// Not before: the engine would cancel the drag that is about to end.
+	expect( drags() ).toEqual( [ false, true ] );
+	engine.drag( false );
+	expect( drags() ).toEqual( [ false, true ] );
+	await later();
+	expect( drags() ).toEqual( [ false, true, false ] );
+	expect( isZoomed() ).toBe( true );
+	// The same when no drag came of it at all.
+	touch( 'down', 1, true, [ 500, 400 ] );
+	touch( 'move', 1, true, [ 494, 400 ] );
+	touch( 'up', 1, true, [ 494, 400 ] );
+	expect( drags() ).toEqual( [ false, true, false, true, false ] );
+} );
+
+it( 'has no track to hand over to with a single item', async () => {
+	const { lightbox, drags } = create( { items: list( 'a' ) } );
+	await pull( lightbox );
+	expect( drags() ).not.toContain( true );
+	expect( isZooming() ).toBe( true );
+} );
+
+const FLICK = [
+	[ 500, 400 ],
+	[ 510, 400 ],
+	[ 530, 400 ],
+	[ 550, 400 ],
+];
+
+it( 'glides after a quick release, up to the next press', async () => {
+	const { lightbox } = create();
+	lightbox.open();
+	await load();
+	lightbox.zoomTo( 2 );
+	await draw( FLICK );
+	expect( isZooming() ).toBe( true );
+	await pause( 60 );
+	expect( parseFloat( property( 'x' ) ) ).toBeGreaterThan( 51 );
+	touch( 'down', 1, true, [ 500, 400 ] );
+	expect( isZooming() ).toBe( false );
+	const held = property( 'x' );
+	await pause( 40 );
+	expect( property( 'x' ) ).toBe( held );
+	touch( 'up', 1, true, [ 500, 400 ] );
+
+	// And at most up to its bounds.
+	await draw( [
+		[ 100, 400 ],
+		[ 200, 400 ],
+		[ 330, 400 ],
+	] );
+	await pause( 200 );
+	expect( property( 'x' ) ).toBe( '300px' );
+	expect( isZooming() ).toBe( false );
+} );
+
+it( 'ends a glide with the item, the wheel and the lightbox', async () => {
+	const { lightbox } = create();
+	lightbox.open();
+	await load();
+	await load();
+	lightbox.zoomTo( 2 );
+	await draw( FLICK );
+	turn( { deltaY: -10 } );
+	await pause( 200 );
+	expect( isZooming() ).toBe( false );
+	await draw( FLICK );
+	expect( isZooming() ).toBe( true );
+	lightbox.goTo( 1 );
+	expect( isZooming() ).toBe( false );
+	lightbox.zoomTo( 2 );
+	await draw( FLICK );
+	expect( isZooming() ).toBe( true );
+	// The leak check sees a frame that is left.
+	lightbox.destroy();
+} );
+
+it( 'never glides when less motion is asked for', async () => {
+	vi.stubGlobal( 'matchMedia', ( query: string ) => ( {
+		matches: query.includes( 'reduced-motion' ),
+		addEventListener() {},
+		removeEventListener() {},
+	} ) );
+	const { lightbox } = create();
+	lightbox.open();
+	await load();
+	lightbox.zoomTo( 2 );
+	await draw( FLICK );
+	expect( isZooming() ).toBe( false );
+	await pause( 40 );
+	expect( property( 'x' ) ).toBe( '50px' );
+} );
+
+/** Two taps of a finger at two places. */
+function tapTwice(
+	[ first, second ] = [
+		[ 90, 45 ],
+		[ 100, 50 ],
+	]
+) {
+	for ( const place of [ first, second ] ) {
+		touch( 'down', 1, true, place );
+		touch( 'up', 1, true, place );
+	}
+}
+
+/** What a finger touches is the image, and not the slide around it. */
+const onImage = () => {
+	const { dispatchEvent } = EventTarget.prototype;
+	vi.spyOn(
+		find( 'image' ).closest( '.is-current' )!,
+		'dispatchEvent'
+	).mockImplementation( ( event ) =>
+		dispatchEvent.call(
+			document.querySelector( '.is-current .zenlightbox-image' ),
+			event
+		)
+	);
+};
+
+it( 'toggles with a double tap around the second place', async () => {
+	const { lightbox, zooms } = create();
+	lightbox.open();
+	await load();
+	// Beside the image they do nothing.
+	tapTwice();
+	expect( zooms ).toEqual( [] );
+	onImage();
+	tapTwice();
+	expect( zooms ).toEqual( [ [ 0, 1, 2 ] ] );
+	expect( offset() ).toEqual( [ '-100px', '-50px' ] );
+	tapTwice();
+	expect( zooms.at( -1 ) ).toEqual( [ 0, 2, 1 ] );
+	expect( isZooming() ).toBe( false );
+} );
+
+it( 'has no double tap without `zoomDoubleTap`, and all the rest', async () => {
+	const { lightbox, zooms } = create( { zoomDoubleTap: false } );
+	lightbox.open();
+	await load();
+	onImage();
+	tapTwice();
+	expect( zooms ).toEqual( [] );
+	land();
+	touch( 'move', 2, false, [ 300, 100 ] );
+	await pause( 40 );
+	expect( scale() ).toBe( 2 );
+} );
+
+it( 'does not count a tap on the item before', async () => {
+	const { lightbox, zooms } = create();
+	lightbox.open();
+	await load();
+	await load();
+	onImage();
+	touch( 'down', 1, true );
+	touch( 'up', 1, true );
+	lightbox.goTo( 1 );
+	const image = document.querySelector( '.is-current .zenlightbox-image' )!;
+	for ( const type of [ 'pointerdown', 'pointerup' ] ) {
+		image.dispatchEvent(
+			new PointerEvent( type, {
+				bubbles: true,
+				pointerType: 'touch',
+				pointerId: 1,
+				isPrimary: true,
+			} )
+		);
+	}
+	expect( zooms ).toEqual( [] );
 } );
