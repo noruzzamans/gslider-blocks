@@ -29,10 +29,13 @@ export type SwiperConstructor = new (
 	options: never
 ) => SwiperInstance;
 
-/** Its handlers get the Swiper and, for a press, the event of the browser. */
+/**
+ * Its handlers get the Swiper and, for a press, the event of the browser. Swiper 5
+ * leaves the Swiper out, so nothing here counts on a place in the list.
+ */
 type Listen = (
 	type: string,
-	handler: ( swiper: SwiperInstance, event?: PointerEvent ) => void
+	handler: ( ...args: ( SwiperInstance | PointerEvent )[] ) => void
 ) => void;
 
 /** A press that moves less than this, in CSS pixels, is still a press. */
@@ -129,6 +132,8 @@ function createEngine(
 	let press: string | null = null;
 	/** Where a press began while the track follows no drag. */
 	let start: PointerEvent | null = null;
+	/** The kind of pointer that went down last. */
+	let pointer = '';
 	let frame = 0;
 
 	const isNear = ( x: number, y: number ) =>
@@ -223,7 +228,8 @@ function createEngine(
 		}
 		swiper = current;
 		const listen = current.on.bind( current ) as unknown as Listen;
-		listen( 'realIndexChange', ( { realIndex } ) => {
+		listen( 'realIndexChange', () => {
+			const { realIndex } = current;
 			const byUser = ! pending;
 			pending = Math.max( 0, pending - 1 );
 			if ( realIndex !== index ) {
@@ -233,7 +239,7 @@ function createEngine(
 				report( 'change', { index, previousIndex, byUser } );
 			}
 		} );
-		listen( 'transitionStart', endWithoutTransition );
+		listen( 'transitionStart', () => endWithoutTransition( current ) );
 		// Not `slideChangeTransitionEnd`: Swiper leaves it out when an update() came
 		// on the way, as when the next caption has another height.
 		listen( 'transitionEnd', () => {
@@ -254,7 +260,13 @@ function createEngine(
 		listen( 'sliderMove', startDrag );
 		listen( 'touchEnd', () => setDragging( false ) );
 		listen( 'touchStart', () => ( press = null ) );
-		listen( 'tap', ( _, event ) => ( press = event?.pointerType ?? '' ) );
+		listen( 'tap', ( ...args ) => {
+			const event = args.find( ( arg ) => arg !== current ) as
+				| PointerEvent
+				| undefined;
+			// Before version 9 it can be a touch or a mouse event, which has none.
+			press = event?.pointerType || pointer;
+		} );
 	}
 
 	/**
@@ -356,6 +368,7 @@ function createEngine(
 				'pointerdown',
 				( event ) => {
 					const { target, isPrimary, button } = event;
+					pointer = event.pointerType;
 					start =
 						! canDrag &&
 						isPrimary &&

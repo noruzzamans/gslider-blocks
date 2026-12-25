@@ -17,6 +17,7 @@ The first version.
 - Images fitted to the screen, video files, YouTube and Vimeo videos, and elements of the page in one gallery.
 - Three ways to open it: from links in the page, from elements of your choice, and from a list in code.
 - Moves with arrows, keys, swipe and mouse drag.
+- Needs Swiper 14 or later. With an older one that the page already has, the counter, the caption and focus still follow the item shown.
 - A loading state, and an error state with a button to try again. A bad item keeps its place.
 
 ### Modules

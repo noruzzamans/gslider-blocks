@@ -480,6 +480,59 @@ describe( 'the events', () => {
 	} );
 } );
 
+it( 'works with a Swiper that does not pass itself to its handlers', async () => {
+	class OlderSwiper extends StubSwiper {
+		override emit( type: string, ...args: unknown[] ) {
+			this.handlers
+				.get( type )
+				?.forEach( ( run ) => ( run as ( ...a: unknown[] ) => void )( ...args ) );
+		}
+	}
+	const { log, stage, swiper, track } = mount(
+		{},
+		swiperEngine( { Swiper: OlderSwiper as unknown as SwiperConstructor } )
+	);
+	swiper.emit( 'sliderMove', new MouseEvent( 'mousemove' ) );
+	swiper.emit( 'touchEnd', new MouseEvent( 'mouseup' ) );
+	swiper.show( 1 );
+	swiper.emit( 'transitionEnd' );
+	swiper.show( 2 );
+	await Promise.resolve();
+	expect( log.splice( 0 ) ).toEqual( [
+		[ 'dragstart', {} ],
+		[ 'dragend', {} ],
+		change( 1, 0, true ),
+		[ 'settle', { index: 1 } ],
+		change( 2, 1, true ),
+	] );
+
+	const tap = async ( event: Event ) => {
+		swiper.emit( 'tap', event );
+		stage.dispatchEvent( new MouseEvent( 'click', { detail: 1 } ) );
+		await Promise.resolve();
+		return log.splice( 0 );
+	};
+	const detail = { target: stage, x: 0, y: 0 };
+	expect(
+		await tap( new PointerEvent( 'pointerup', { pointerType: 'pen' } ) )
+	).toEqual( [ [ 'tap', { ...detail, pointerType: 'pen' } ] ] );
+	// One that follows mouse events does not say which pointer it was.
+	stage.dispatchEvent(
+		new PointerEvent( 'pointerdown', { pointerType: 'mouse' } )
+	);
+	expect( await tap( new MouseEvent( 'mouseup' ) ) ).toEqual( [
+		[ 'tap', { ...detail, pointerType: 'mouse' } ],
+	] );
+
+	const ended = vi.fn();
+	track.addEventListener( 'transitionend', ended );
+	Object.assign( track, { getAnimations: () => [] } );
+	swiper.animating = true;
+	swiper.emit( 'transitionStart' );
+	await new Promise( requestAnimationFrame );
+	expect( ended ).toHaveBeenCalledTimes( 1 );
+} );
+
 it( 'has a tap for a press with a small move while drag is off', async () => {
 	const { engine, log, slides, stage } = mount();
 	document.body.append( stage );
