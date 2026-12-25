@@ -29,6 +29,8 @@ export default defineConfig( {
 		screenshot: 'only-on-failure',
 		trace: 'retain-on-failure',
 	},
+	// The probe alone, for the third look.
+	testMatch: 'probe.spec.ts',
 	projects: [
 		{
 			name: 'chromium',
