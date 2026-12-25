@@ -37,6 +37,7 @@ To keep the site running between runs, start it in another terminal with `node t
 ## Files
 
 - `site/pages.mjs`: the pages, one per slider. The markup comes from the block generator in `packages/mcp-server`.
+- `site/content/`: saved post content, one file per page, for what the block generator cannot write. Each file was saved in the editor, never written by hand.
 - `site/seed.php`: posts, products and the page of each bundled pattern.
 - `site/server.mjs`, `site/blueprint.json`, `site/wait.js`: the test site.
 - `slider.js`: what a visitor can do with a slider and what they see.

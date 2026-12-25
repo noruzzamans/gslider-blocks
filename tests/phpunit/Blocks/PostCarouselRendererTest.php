@@ -914,7 +914,8 @@ class PostCarouselRendererTest {
 	 */
 	private function reset_state(): void {
 		global $wp_options;
-		$wp_options = array();
+		// WordPress installs with avatars on.
+		$wp_options = array( 'show_avatars' => '1' );
 
 		$p1               = new WP_Post();
 		$p1->ID           = 101;
@@ -1279,6 +1280,15 @@ class PostCarouselRendererTest {
 		$this->assert_true( false !== strpos( $html, 'First Caro...' ), 'Character title limit trims cleanly with multibyte safe substring' );
 		$this->assert_true( false !== strpos( $html, 'gslider-post-author-avatar-placeholder' ), 'Missing avatar URL renders inline SVG avatar placeholder' );
 		$this->assert_true( strpos( $html, 'gslider-post-carousel-title-wrapper' ) < strpos( $html, 'gslider-post-carousel-image' ), 'Custom contentOrder puts title before thumbnail' );
+
+		// "Show Avatars" is off for the site: the author's name stays, without a picture or placeholder.
+		$this->reset_state();
+		$GLOBALS['wp_options']['show_avatars'] = '0';
+
+		$html = PostCarouselRenderer::render( array( 'blockId' => 'gslider-avatars-off' ) );
+
+		$this->assert_true( false === strpos( $html, 'gslider-post-author-avatar' ) && false === strpos( $html, 'example.org/avatar-' ), 'Site setting "Show Avatars" off leaves out the picture and its placeholder' );
+		$this->assert_true( false !== strpos( $html, '<div class="gslider-post-author-wrapper"><div class="gslider-post-author">Jane Author</div>' ), 'Site setting "Show Avatars" off keeps the author name' );
 	}
 
 	/**

@@ -16,6 +16,7 @@ import {
 	getPostTags,
 	getExcerpt,
 	getAuthorName,
+	areAvatarsEnabled,
 	getAuthorAvatarUrl,
 	getSiteFormattedDate,
 	calculateReadingTime,
@@ -115,6 +116,8 @@ const PostCard = ( {
 	} );
 	const authorName = getAuthorName( post );
 	const authorAvatarUrl = getAuthorAvatarUrl( post );
+	const canShowAvatar =
+		areAvatarsEnabled( post ) && ( showMetaAvatar?.[ deviceType ] ?? true );
 	const formattedDate = getSiteFormattedDate( post );
 	const TagName = postTitleHtmlTag || 'h3';
 	const ExcerptTagName = postExcerptHtmlTag || 'p';
@@ -505,10 +508,7 @@ const PostCard = ( {
 													key="author"
 													className="gslider-post-author-wrapper"
 												>
-													{ ( showMetaAvatar?.[
-														deviceType
-													] ??
-														true ) && (
+													{ canShowAvatar && (
 														<div className="gslider-post-author-avatar-wrapper">
 															{ authorAvatarUrl ? (
 																<img
