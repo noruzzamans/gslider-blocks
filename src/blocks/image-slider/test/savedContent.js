@@ -14,7 +14,8 @@
  *   protects that version from later edits. It does not prove that a release
  *   wrote it like that.
  * - `filtered`: what WordPress 6.6 stored when an Author saved a case of
- *   fixtures/save or a `post`. Its filter took attributes and icons out.
+ *   fixtures/save or a `post`. Its filter took attributes and icons out. It
+ *   changed the links of every user, `links-administrator` shows that.
  *
  * How to add a deprecation:
  *
@@ -39,6 +40,11 @@ const fs = require( 'fs' );
 const path = require( 'path' );
 
 /**
+ * WordPress dependencies
+ */
+import { getBlockType, getSaveContent } from '@wordpress/blocks';
+
+/**
  * Internal dependencies
  */
 import iconLibrary from '../../../../assets/icon-library/font-awesome.json';
@@ -51,6 +57,7 @@ import { expectFrozenFile } from '../../../test/helpers/frozenFile';
 import {
 	openSavedContent,
 	registerForTest,
+	serializedBlock,
 } from '../../../test/helpers/savedContent';
 
 const FOLDER = path.join( __dirname, 'fixtures', 'content' );
@@ -252,5 +259,78 @@ describe( 'Old content of the Image Slider', () => {
 		);
 		expect( again.isValid ).toBe( true );
 		expect( again.resaved ).toBe( resaved );
+	} );
+
+	// WordPress 6.6 and older add noopener to each link with a target.
+	it.each(
+		[
+			[ 'nofollow', 'nofollow noopener' ],
+			[ '', 'noopener' ],
+			[ 'noreferrer', 'noreferrer noopener' ],
+			[ 'noopener noreferrer', 'noopener noreferrer' ],
+			[ ' nofollow  sponsored nofollow ', 'nofollow sponsored noopener' ],
+		].flatMap( ( rels ) => [
+			[ ...rels, '_blank' ],
+			[ ...rels, '_self' ],
+		] )
+	)(
+		'keeps the rel "%s" when it is stored as "%s", target %s',
+		( ...link ) => {
+			const [ imageLinkRel, stored, imageLinkTarget ] = link;
+			const content = serializedBlock( metadata.name, {
+				blockId: 'gslider-image-slider-test0001',
+				images: [
+					{
+						id: 1,
+						url: 'https://example.com/one.jpg',
+						alt: 'One',
+						link: 'https://example.com/page',
+					},
+				],
+				enableimageLinks: true,
+				imageLinkRel,
+				imageLinkTarget,
+			} );
+			const changed = content.replace(
+				/ rel="[^"]*"/,
+				` rel="${ stored }"`
+			);
+			expect( changed ).toContain( ` rel="${ stored }"` );
+
+			const opened = openSavedContent( changed );
+			expect( opened.isValid ).toBe( true );
+			expect( opened.attributes.imageLinkRel ).toBe( imageLinkRel );
+			expect( opened.resaved ).toBe( content );
+		}
+	);
+
+	it( 'has a version with noopener for each one that prints links', () => {
+		const attributesWithLink = {
+			...Object.fromEntries(
+				Object.entries( attributes ).map( ( [ name, schema ] ) => [
+					name,
+					schema.default,
+				] )
+			),
+			enableLightbox: false,
+			enableimageLinks: true,
+			imageLinkRel: 'nofollow',
+			images: [ { id: 1, url: 'a.jpg', link: 'https://example.com' } ],
+		};
+		const printed = [ { save }, ...deprecated ].map( ( version ) =>
+			getSaveContent(
+				{ ...getBlockType( metadata.name ), ...version },
+				attributesWithLink
+			)
+		);
+		const without = printed.filter( ( html ) =>
+			html.includes( ' rel="nofollow"' )
+		);
+		expect( without ).toHaveLength( printed.length / 2 );
+		expect( printed.slice( without.length ) ).toEqual(
+			without.map( ( html ) =>
+				html.replace( ' rel="nofollow"', ' rel="nofollow noopener"' )
+			)
+		);
 	} );
 } );

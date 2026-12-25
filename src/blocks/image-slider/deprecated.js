@@ -1,5 +1,5 @@
 /* eslint-disable no-unused-vars, camelcase, no-shadow, object-shorthand */
-import { withoutAttributes } from '@Utils/filteredSave';
+import { withNoopener, withoutAttributes } from '@Utils/filteredSave';
 import renderSVG, { withIconlessVersions } from '@Utils/savedIcon';
 import { useBlockProps } from '@wordpress/block-editor';
 import attributes from './attributes';
@@ -2805,19 +2805,27 @@ const v1_2_1_globalid = {
 
 const versions = [ v1_2_1_globalid, v1_2_1, v1_2_0, v1_1_7, v1_1_6, v1_1_5 ];
 
-const withIconless = withIconlessVersions( versions, {
+const current = {
 	apiVersion: metadata.apiVersion,
 	supports: metadata.supports,
 	attributes,
 	save: currentSave,
-} );
+};
+
+const withIconless = withIconlessVersions( versions, current );
 
 // Before WordPress 7.1 the filter for users without unfiltered_html takes
 // tabindex out. It always takes <svg> out too, so the versions without icons,
 // the current one among them, are the ones to copy.
 const iconless = withIconless.slice( versions.length );
 
-export default [
+const withFiltered = [
 	...withIconless,
 	...withoutAttributes( iconless, [ [ 'tabIndex' ] ] ),
+];
+
+// WordPress 6.6 changes the links of every user, so it can meet each of them.
+export default [
+	...withFiltered,
+	...withNoopener( [ current, ...withFiltered ] ),
 ];

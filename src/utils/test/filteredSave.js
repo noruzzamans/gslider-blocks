@@ -6,7 +6,7 @@ import { Fragment, RawHTML, renderToString } from '@wordpress/element';
 /**
  * Internal dependencies
  */
-import { withoutAttributes } from '../filteredSave';
+import { withNoopener, withoutAttributes } from '../filteredSave';
 
 /**
  * What the copy of a save() prints.
@@ -131,5 +131,48 @@ describe( 'withoutAttributes', () => {
 		expect( withoutAttributes( [ { save: () => null } ], [] ) ).toEqual(
 			[]
 		);
+	} );
+} );
+
+describe( 'withNoopener', () => {
+	const print = ( output ) =>
+		renderToString(
+			withNoopener( [ { save: () => output } ] )[ 0 ].save()
+		);
+
+	it.each( [
+		[ 'nofollow', 'nofollow noopener' ],
+		[ '', 'noopener' ],
+		[ undefined, 'noopener' ],
+		[ 'noopener noreferrer', 'noopener noreferrer' ],
+		[ '  nofollow  sponsored nofollow ', 'nofollow sponsored noopener' ],
+	] )( 'prints the rel "%s" as "%s"', ( rel, stored ) => {
+		expect(
+			print(
+				<p>
+					<a href="/a" target="_self" rel={ rel }>
+						a
+					</a>
+				</p>
+			)
+		).toContain( `rel="${ stored }"` );
+	} );
+
+	it( 'changes only links with a target', () => {
+		const output = (
+			<div target="_blank" rel="nofollow">
+				<a href="/a" rel="nofollow">
+					a
+				</a>
+			</div>
+		);
+		expect( print( output ) ).toBe( renderToString( output ) );
+	} );
+
+	it( 'keeps the rest of each version', () => {
+		const migrate = () => {};
+		expect(
+			withNoopener( [ { save: () => null, migrate } ] )[ 0 ].migrate
+		).toBe( migrate );
 	} );
 } );

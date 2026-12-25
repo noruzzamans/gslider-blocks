@@ -352,7 +352,7 @@ test( 'an Author saves a filtered slider again', async ( { page } ) => {
 	test.skip( !! failure, `Known failure: ${ failure?.issue }` );
 
 	await signIn( page, 'e2e-author' );
-	await page.goto( '/wp-admin/edit.php' );
+	await page.goto( '/wp-admin/edit.php?s=filtered-author-draft' );
 	await page
 		.getByRole( 'link', { name: 'filtered-author-draft' } )
 		.first()

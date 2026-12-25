@@ -13,16 +13,17 @@
 import { createElement, Fragment, isValidElement } from '@wordpress/element';
 
 /**
- * Takes props off an element and off everything inside it. What a component
+ * Changes the props of an element and of everything inside it. What a component
  * prints is not known here, so a component stays as it is.
  *
- * @param {*}        node  What save() returned, or a part of it.
- * @param {string[]} names Names of the props, as in JSX.
- * @return {*} The same without the props. The input is not changed.
+ * @param {*}        node   What save() returned, or a part of it.
+ * @param {Function} change Gets the props of an element without its children,
+ *                          and its type. Returns the new props.
+ * @return {*} The same with the new props. The input is not changed.
  */
-const withoutProps = ( node, names ) => {
+const withChangedProps = ( node, change ) => {
 	if ( Array.isArray( node ) ) {
-		return node.map( ( child ) => withoutProps( child, names ) );
+		return node.map( ( child ) => withChangedProps( child, change ) );
 	}
 	if (
 		! isValidElement( node ) ||
@@ -31,20 +32,23 @@ const withoutProps = ( node, names ) => {
 		return node;
 	}
 
-	const { children, ...props } = Object.fromEntries(
-		Object.entries( node.props ).filter(
-			( [ name ] ) => ! names.includes( name )
-		)
-	);
+	const { children, ...current } = node.props;
+	const props = change( current, node.type );
 	if ( node.key !== null ) {
 		props.key = node.key;
 	}
 	// Children given one by one need no key, those in an array keep theirs.
-	const inside = withoutProps( children, names );
+	const inside = withChangedProps( children, change );
 	return Array.isArray( inside )
 		? createElement( node.type, props, ...inside )
 		: createElement( node.type, props, inside );
 };
+
+const copyVersions = ( versions, change ) =>
+	versions.map( ( version ) => ( {
+		...version,
+		save: ( props ) => withChangedProps( version.save( props ), change ),
+	} ) );
 
 /**
  * Makes copies of the versions of a block whose save() leaves attributes out.
@@ -61,8 +65,34 @@ export const withoutAttributes = ( versions, attributeSets ) =>
 	attributeSets
 		.filter( ( names ) => names.length )
 		.flatMap( ( names ) =>
-			versions.map( ( version ) => ( {
-				...version,
-				save: ( props ) => withoutProps( version.save( props ), names ),
-			} ) )
+			copyVersions( versions, ( props ) =>
+				Object.fromEntries(
+					Object.entries( props ).filter(
+						( [ name ] ) => ! names.includes( name )
+					)
+				)
+			)
 		);
+
+/**
+ * Makes copies of the versions of a block that print links the way WordPress
+ * 6.6 and older store them, for every user: a link with a target gets noopener
+ * at the end of its rel, and each word of the rel is there once. The setting of
+ * the block keeps what the user entered.
+ *
+ * They belong at the end of the deprecated versions, like the ones above.
+ *
+ * @param {Object[]} versions Versions of the block, newest first.
+ * @return {Object[]} A copy of each version.
+ */
+export const withNoopener = ( versions ) =>
+	copyVersions( versions, ( props, type ) => {
+		if ( type !== 'a' || typeof props.target !== 'string' ) {
+			return { ...props };
+		}
+		const words = ( props.rel ?? '' ).split( /\s+/ ).filter( Boolean );
+		return {
+			...props,
+			rel: [ ...new Set( [ ...words, 'noopener' ] ) ].join( ' ' ),
+		};
+	} );

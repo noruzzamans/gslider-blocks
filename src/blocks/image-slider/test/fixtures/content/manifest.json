@@ -306,6 +306,18 @@
 		"expects": "deprecated"
 	},
 	{
+		"file": "filtered-wp66-links-administrator.html",
+		"savedWith": "1.2.4",
+		"origin": "filtered",
+		"expects": "deprecated"
+	},
+	{
+		"file": "filtered-wp66-links.html",
+		"savedWith": "1.2.4",
+		"origin": "filtered",
+		"expects": "deprecated"
+	},
+	{
 		"file": "pattern-1.2.1-full-width-hero-slider.html",
 		"savedWith": "1.2.1",
 		"origin": "pattern",
