@@ -309,6 +309,11 @@ export function createLightbox(
 					),
 				onDrag: ( isDragging ) =>
 					void dialog.classList.toggle( 'is-dragging', isDragging ),
+				onDirection( direction ) {
+					const { classList } = dialog;
+					classList.toggle( 'is-forward', direction === 'forward' );
+					classList.toggle( 'is-backward', direction === 'backward' );
+				},
 			} );
 			const media = createMedia( {
 				preload: settings.preload,

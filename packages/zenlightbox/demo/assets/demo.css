@@ -41,6 +41,31 @@ a {
 	--zenlightbox-control-size: 56px;
 }
 
+/* A motion of the page: the item comes up, or down on the way back. */
+@media (prefers-reduced-motion: no-preference) {
+	.demo-rise .zenlightbox-slide.is-entering .zenlightbox-media {
+		animation: demo-rise 0.3s both;
+	}
+
+	.demo-rise.is-backward .zenlightbox-slide.is-entering .zenlightbox-media {
+		animation-name: demo-sink;
+	}
+}
+
+@keyframes demo-rise {
+	from {
+		opacity: 0;
+		transform: translateY(2rem);
+	}
+}
+
+@keyframes demo-sink {
+	from {
+		opacity: 0;
+		transform: translateY(-2rem);
+	}
+}
+
 /* A slider of the page that listens for the arrow keys on the document. */
 .demo-slider {
 	overflow: hidden;

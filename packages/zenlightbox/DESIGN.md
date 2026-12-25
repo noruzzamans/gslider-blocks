@@ -1279,6 +1279,30 @@ Any other class on an element of the dialog is a state class, a token of the opt
 | `is-leaving` | slide | The slide that stops being current, during a change | #1586 |
 | `is-video` | thumbnail | The item is a video, YouTube or Vimeo item | #1574 |
 
+### Class hooks
+
+A page gives the lightbox a motion of its own with its stylesheet alone. No option names an animation, and the package has no rule for the first four classes.
+
+| Class | On | When |
+| :--- | :--- | :--- |
+| `is-leaving` | the slide that was current | From `change` to `settle` |
+| `is-entering` | the slide that becomes current | From `change` to `settle` |
+| `is-forward`, `is-backward` | the dialog | From `change` to `settle`; never both |
+| `is-loaded` | a slide | From the moment its media is ready |
+
+- The direction is about the order of the items, not a side of the screen: `[dir="rtl"]` tells the side. `next()` is forward and `prev()` backward, also where the list goes round. A drag between the two ends of a looping list goes the short way. For `goTo()` the indexes decide.
+- A second change before `settle` moves the classes. The end of the lightbox removes them.
+- They are not set when the change is not animated: with less motion asked for, `slideDuration: 0` or `animate: false`. So a page that forgets the media query still moves nothing then.
+
+```css
+@media (prefers-reduced-motion: no-preference) {
+  .my-lightbox .zenlightbox-slide.is-entering .zenlightbox-media { animation: my-rise 0.3s both; }
+  .my-lightbox.is-backward .zenlightbox-slide.is-entering .zenlightbox-media { animation-name: my-sink; }
+}
+```
+
+`my-lightbox` is given in `className`.
+
 A pressed button is styled through `[aria-pressed="true"]`, a disabled one through `:disabled`, and the direction through `[dir="rtl"]` on the dialog. The package brings no keyframes beyond a plain fade.
 
 ### Custom properties
@@ -1653,6 +1677,7 @@ The icons are drawn for this project.
 | 2026-12-25 | A theme that sets buttons with `!important` changes the controls | Of 29 installed themes one stretches the close button and one gives it other colours; none hides it. Fighting it would take `!important` in every rule, also from a site that wants its own look | `!important` on size and colours | Decided, #1560 |
 | 2026-12-25 | The dialog stops every `keydown`, also one it does not use | A slider of the page may listen on the document and does not ask where focus is | Stopping only the keys that are used: PageDown would still move the slider | Decided, #1565 |
 | 2026-12-25 | An arrow or End that does nothing at an end without `loop` is cancelled all the same | It would scroll the page behind | Leaving it to the browser | Decided, #1565 |
+| 2026-12-25 | `goTo()` between the two ends of a looping list follows the indexes | The engine moves through the list there; only a drag goes round | The short way for every change | Decided from the slide order in jsdom, to be confirmed in a browser, #1586 |
 | 2026-12-25 | Touch zoom takes route A or route B | Only a run on real phones can tell | Version 1 without touch zoom | Open, #1551 |
 | 2026-12-25 | `--zenlightbox-font-size` is `max(0.875rem, 0.875em)` | With `rem` alone the text is 8.75 pixels in a theme that sets the root to 62.5 % and the body back to 16 pixels. With `em` alone it does not follow a visitor who asks for larger text when the theme sets the body in pixels. The larger of the two is right in both | `0.875rem`, `0.875em` | Decided, #1560 |
 | 2026-12-25 | The focus outline stays white and is drawn 4 pixels inside the button | Over a white image an outline outside the button is 1:1 against it, and at the edge only its inner side can be seen. At -4 pixels it has 12.6:1 on both sides | A second outline colour, which adds a custom property | Decided, #1560 |

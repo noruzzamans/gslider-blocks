@@ -11,6 +11,7 @@ for ( const [ id, options ] of [
 	[ 'open', {} ],
 	[ 'open-root', { scrollLock: 'root' } ],
 	[ 'open-theme', { className: 'demo-theme' } ],
+	[ 'open-rise', { className: 'demo-rise' } ],
 	[ 'open-rtl', { labels: { dialog: 'عارض الوسائط', close: 'إغلاق' } } ],
 ] ) {
 	const lightbox = createLightbox( { items, ...options } );

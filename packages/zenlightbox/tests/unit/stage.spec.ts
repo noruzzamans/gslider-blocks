@@ -449,7 +449,9 @@ describe( 'the engine', () => {
 		);
 		engine.drag( false );
 		engine.userChange( 1 );
-		expect( dialogs()[ 0 ]!.className ).toBe( 'zenlightbox is-open' );
+		expect( dialogs()[ 0 ]!.className ).toBe(
+			'zenlightbox is-open is-forward'
+		);
 		expect( log ).toEqual( [ 'change 0>1 b drag' ] );
 		await later();
 		// While a call waits for its answer, too.

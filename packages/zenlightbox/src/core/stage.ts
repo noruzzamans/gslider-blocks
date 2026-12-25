@@ -21,7 +21,12 @@ export interface StageOptions {
 	/** A press beside the item: on the stage, the track or a slide itself. */
 	readonly onEmptyTap: () => void;
 	readonly onDrag: ( isDragging: boolean ) => void;
+	/** An animated change begins, comes before `onChange`; null: none runs. */
+	readonly onDirection: ( direction: Direction | null ) => void;
 }
+
+/** Toward a later or an earlier item. No side of the screen. */
+export type Direction = 'forward' | 'backward';
 
 /** An index, or the item beside the current one. */
 export type MoveTarget = number | 'next' | 'prev';
@@ -33,6 +38,34 @@ export const isIndex = ( value: unknown, count: number ): value is number =>
 	Number.isInteger( value ) &&
 	( value as number ) >= 0 &&
 	( value as number ) < count;
+
+/**
+ * The direction of a change, or null when there is none. `hint` is the method
+ * that was called, and right also where the list goes round. `loop` says that a
+ * change without one may have gone round: then a step between the two ends is
+ * the short way. Two items have no short way.
+ */
+export function changeDirection(
+	previousIndex: number,
+	index: number,
+	count: number,
+	loop: boolean,
+	hint?: 'next' | 'prev'
+): Direction | null {
+	if (
+		previousIndex === index ||
+		! isIndex( previousIndex, count ) ||
+		! isIndex( index, count )
+	) {
+		return null;
+	}
+	if ( hint ) {
+		return hint === 'next' ? 'forward' : 'backward';
+	}
+	const step = index - previousIndex;
+	const isRound = loop && count > 2 && Math.abs( step ) === count - 1;
+	return step > 0 !== isRound ? 'forward' : 'backward';
+}
 
 /** The length of a move, or 0 for a visitor who asked for less motion. */
 export const moveDuration = ( duration: number ) =>
@@ -55,7 +88,11 @@ export function createStage( options: StageOptions ) {
 	/** False until the engine runs, while it gets new slides and at the end. */
 	let isListening = false;
 	/** What asked for the move in progress. */
-	let cause: ChangeCause | null = null;
+	let call: {
+		readonly cause: ChangeCause;
+		readonly hint?: 'next' | 'prev';
+		readonly animate: boolean;
+	} | null = null;
 	/** Whether a `change` waits for its `settle`. */
 	let isMoving = false;
 	/** What the engine was told about the pointer. It starts with true. */
@@ -76,6 +113,19 @@ export function createStage( options: StageOptions ) {
 			return slide;
 		} );
 		track.replaceChildren( ...slides );
+	}
+
+	/** Class hooks for the stylesheet of a page. Only while a move is seen. */
+	function setHooks(
+		direction: Direction | null,
+		leaving?: HTMLElement,
+		entering?: HTMLElement
+	) {
+		for ( const slide of slides ) {
+			slide.classList.toggle( 'is-leaving', slide === leaving );
+			slide.classList.toggle( 'is-entering', slide === entering );
+		}
+		options.onDirection( direction );
 	}
 
 	const isEmptyPart = ( target: EventTarget | null ) =>
@@ -129,12 +179,33 @@ export function createStage( options: StageOptions ) {
 			isMoving = true;
 			mark( slides[ previousIndex ]!, false );
 			mark( slides[ next ]!, true );
-			options.onChange( previousIndex, byUser ? 'drag' : cause ?? 'api' );
+			const by = byUser ? null : call;
+			const direction =
+				options.duration && by?.animate !== false
+					? changeDirection(
+							previousIndex,
+							next,
+							slides.length,
+							// A call to an index does not go round.
+							options.loop && byUser,
+							by?.hint
+					  )
+					: null;
+			if ( direction ) {
+				setHooks( direction, slides[ previousIndex ], slides[ next ] );
+			} else {
+				setHooks( null );
+			}
+			options.onChange(
+				previousIndex,
+				byUser ? 'drag' : by?.cause ?? 'api'
+			);
 		} );
 		mounted.on( 'settle', () => {
 			if ( isListening && isMoving ) {
 				isMoving = false;
-				cause = null;
+				call = null;
+				setHooks( null );
 				options.onSettle();
 			}
 		} );
@@ -224,6 +295,7 @@ export function createStage( options: StageOptions ) {
 			}
 			signal.addEventListener( 'abort', () => {
 				isListening = false;
+				setHooks( null );
 				if ( isMounted ) {
 					attempt( () => engine?.destroy() );
 					return;
@@ -238,7 +310,7 @@ export function createStage( options: StageOptions ) {
 		},
 
 		/**
-		 * Asks the engine for an item, and keeps the cause until it answers. It
+		 * Asks the engine for an item, and keeps the call until it answers. It
 		 * may do so later: `index` moves then. Returns whether it took the call,
 		 * and false where there is no next or previous item.
 		 */
@@ -249,7 +321,7 @@ export function createStage( options: StageOptions ) {
 		) {
 			const count = slides.length;
 			if ( typeof target === 'number' ) {
-				cause = by;
+				call = { cause: by, animate };
 				return attempt( () => engine?.goTo( target, { animate } ) );
 			}
 			const isInside = isIndex(
@@ -259,7 +331,7 @@ export function createStage( options: StageOptions ) {
 			if ( count < 2 || ! ( isInside || options.loop ) ) {
 				return false;
 			}
-			cause = by;
+			call = { cause: by, hint: target, animate };
 			return attempt( () => {
 				if ( isInside || engine?.capabilities.loop ) {
 					engine?.[ target ]( { animate } );
@@ -274,8 +346,9 @@ export function createStage( options: StageOptions ) {
 		/** New slides for a new list. `index` is in it. Tells no handler. */
 		replace( count: number, at: number ) {
 			index = at;
-			cause = null;
+			call = null;
 			isMoving = false;
+			setHooks( null );
 			options.onDrag( false );
 			isListening = false;
 			build( count );
