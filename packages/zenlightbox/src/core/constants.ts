@@ -49,6 +49,24 @@ export const PAN_STEP = 80;
 export const WHEEL_ZOOM_RATE = 0.002;
 export const PINCH_ZOOM_RATE = 0.01;
 
+/** Two fingers that are closer when they land start no pinch, in CSS pixels. */
+export const PINCH_MIN_DISTANCE = 10;
+
+/** How far a pointer moves on a zoomed image until it is no press, in CSS pixels. */
+export const PAN_SLOP = 5;
+
+/** A finger that is longer on the image, in ms, or moves further, is no tap. */
+export const TAP_MAX_MS = 300;
+export const TAP_SLOP = 10;
+/** Two taps with more time or more way between them are no pair. */
+export const DOUBLE_TAP_MS = 300;
+export const DOUBLE_TAP_DISTANCE = 30;
+
+/** A pan that ends faster than this goes on, in CSS pixels for each ms. */
+export const GLIDE_MIN_SPEED = 0.3;
+/** What is left of its speed after each frame of a sixtieth of a second. */
+export const GLIDE_FRICTION = 0.95;
+
 /** Quiet time that ends a zoom with the wheel or a trackpad, in ms. */
 export const ZOOM_SETTLE_DELAY = 150;
 

@@ -81,6 +81,23 @@ jobs:
       - name: Search the Build for Forbidden Code
         run: npm --prefix packages/zenlightbox run check:build
 
+      - name: Check Built File Sizes
+        run: npm --prefix packages/zenlightbox run size
+
+      # A raised limit is allowed, with its reason in the pull request
+      - name: Point Out Raised Size Limits
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --quiet --depth=1 origin "$GITHUB_BASE_REF"
+          git show FETCH_HEAD:packages/zenlightbox/package.json > "$RUNNER_TEMP/base.json"
+          jq --raw-output --slurpfile base "$RUNNER_TEMP/base.json" '
+            .sizeBudget as $now
+            | $base[0].sizeBudget // {}
+            | to_entries[]
+            | select($now[.key] == null or $now[.key] > .value)
+            | "::warning::The size limit of \(.key) went from \(.value) to \($now[.key] // "none"). The pull request needs the heading \"Size limit\" with both values, the measured size and the reason."
+          ' packages/zenlightbox/package.json
+
       - name: Verify the Copies the Plugin Ships
         run: |
           if ! node scripts/sync-zenlightbox.mjs --check; then
