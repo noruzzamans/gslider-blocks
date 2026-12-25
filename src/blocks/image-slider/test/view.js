@@ -274,4 +274,35 @@ describe( 'view script of the Image Slider', () => {
 		changeMotion( false );
 		expect( created ).toHaveLength( 2 );
 	} );
+
+	it( 'takes the live region off the captions before Swiper starts', () => {
+		const LIVE = '.gslider-image-slider-caption[aria-live]';
+		const caption =
+			'<div class="gslider-image-slider-caption" aria-live="polite">Caption</div>';
+		let atStart;
+		window.Swiper = function ( element, settings ) {
+			atStart = element.querySelectorAll( LIVE ).length;
+			return new FakeSwiper( element, settings );
+		};
+		const actions = [];
+		window.wp = {
+			hooks: { addAction: ( ...action ) => actions.push( action ) },
+		};
+		const wrapper = load(
+			saved( '1.2.3-default.html' ).replace(
+				/<img[^>]*>/g,
+				`$&${ caption }`
+			) + caption
+		);
+		expect( atStart ).toBe( 0 );
+		expect(
+			wrapper.querySelectorAll( '.gslider-image-slider-caption' ).length
+		).toBeGreaterThan( 1 );
+		expect( wrapper.querySelectorAll( LIVE ) ).toHaveLength( 0 );
+		// Not of this block.
+		expect( document.querySelectorAll( LIVE ) ).toHaveLength( 1 );
+
+		actions.forEach( ( [ , , run ] ) => run() );
+		expect( created ).toHaveLength( 1 );
+	} );
 } );

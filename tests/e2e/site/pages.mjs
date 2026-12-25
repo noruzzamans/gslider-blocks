@@ -128,6 +128,15 @@ const PAGES = {
 			{ autoplay: true, autoplayDelay: allDevices( 1000 ) },
 		],
 	],
+	'image-captions': [
+		[
+			'image-slider',
+			{
+				showCaption: allDevices( true ),
+				enableLightbox: allDevices( true ),
+			},
+		],
+	],
 	'post-marquee': [
 		[ 'post-carousel', { ...POSTS, carouselMode: 'marquee' } ],
 	],

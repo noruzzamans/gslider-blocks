@@ -210,6 +210,16 @@ document.addEventListener( 'DOMContentLoaded', () => {
 
 					if ( swiperSettings ) {
 						const settings = JSON.parse( swiperSettings );
+
+						// Saved on every caption, but a caption never changes.
+						// Swiper moves the slides of a loop, which would
+						// announce them, and has a live region of its own.
+						sliderContainer
+							.querySelectorAll( '.gslider-image-slider-caption' )
+							.forEach( ( caption ) =>
+								caption.removeAttribute( 'aria-live' )
+							);
+
 						registerReducedMotionSwiper(
 							sliderContainer,
 							ImageSwiper

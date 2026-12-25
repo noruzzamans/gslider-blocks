@@ -230,6 +230,22 @@ test( 'an image slider follows the reduced motion setting', async ( {
 	expect( await slider.press( slider.dots.first() ) ).toEqual( first );
 } );
 
+test( 'the captions of an image slider are no live regions', async ( {
+	page,
+} ) => {
+	const slider = await open( page, 'image-captions', 'image-slider' );
+	const caption = slider.root.locator( '.gslider-image-slider-caption' );
+	await expect( caption.first() ).toBeVisible();
+
+	// The two Swiper has for the slider as a whole.
+	const live = await slider.root
+		.locator( '[aria-live]' )
+		.evaluateAll( ( elements ) =>
+			elements.map( ( { classList } ) => classList[ 0 ] ).sort()
+		);
+	expect( live ).toEqual( [ 'swiper-notification', 'swiper-wrapper' ] );
+} );
+
 test( 'the marquee keeps moving', async ( { page } ) => {
 	await page.goto( '/post-marquee/' );
 	const slider = new Slider( page, 'post-carousel' );
