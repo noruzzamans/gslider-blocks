@@ -4619,9 +4619,20 @@ var migrateLightbox = (attributes2) => {
     }
   };
 };
+var migrateGapAndLightbox = (attributes2) => {
+  const { carouselPerColumnGap } = attributes2;
+  return migrateLightbox({
+    ...attributes2,
+    carouselPerColumnGap: {
+      ...carouselPerColumnGap,
+      Desktop: carouselPerColumnGap?.Desktop || 20,
+      Tablet: carouselPerColumnGap?.Tablet || 20
+    }
+  });
+};
 var v1_1_5 = {
   attributes: legacyAttributes,
-  migrate: migrateLightbox,
+  migrate: migrateGapAndLightbox,
   supports: {
     html: false,
     className: false
@@ -4889,7 +4900,7 @@ var v1_1_5 = {
 };
 var v1_1_6 = {
   attributes: legacyAttributes,
-  migrate: migrateLightbox,
+  migrate: migrateGapAndLightbox,
   supports: {
     html: false,
     className: false

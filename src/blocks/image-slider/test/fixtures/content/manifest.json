@@ -3,29 +3,25 @@
 		"file": "1.1.9-carousel.html",
 		"savedWith": "1.1.9",
 		"origin": "post",
-		"expects": "deprecated",
-		"losesGap": true
+		"expects": "deprecated"
 	},
 	{
 		"file": "1.1.9-coverflow.html",
 		"savedWith": "1.1.9",
 		"origin": "post",
-		"expects": "deprecated",
-		"losesGap": true
+		"expects": "deprecated"
 	},
 	{
 		"file": "1.1.9-default.html",
 		"savedWith": "1.1.9",
 		"origin": "post",
-		"expects": "deprecated",
-		"losesGap": true
+		"expects": "deprecated"
 	},
 	{
 		"file": "1.1.9-fade.html",
 		"savedWith": "1.1.9",
 		"origin": "post",
-		"expects": "deprecated",
-		"losesGap": true
+		"expects": "deprecated"
 	},
 	{
 		"file": "1.1.9-gap.html",
@@ -37,85 +33,73 @@
 		"file": "1.1.9-icon-arrows.html",
 		"savedWith": "1.1.9",
 		"origin": "post",
-		"expects": "deprecated",
-		"losesGap": true
+		"expects": "deprecated"
 	},
 	{
 		"file": "1.1.9-image-and-icon-arrows.html",
 		"savedWith": "1.1.9",
 		"origin": "post",
-		"expects": "deprecated",
-		"losesGap": true
+		"expects": "deprecated"
 	},
 	{
 		"file": "1.1.9-img-carousel.html",
 		"savedWith": "1.1.9",
 		"origin": "post",
-		"expects": "deprecated",
-		"losesGap": true
+		"expects": "deprecated"
 	},
 	{
 		"file": "1.1.9-img-coverflow.html",
 		"savedWith": "1.1.9",
 		"origin": "post",
-		"expects": "deprecated",
-		"losesGap": true
+		"expects": "deprecated"
 	},
 	{
 		"file": "1.1.9-img-default.html",
 		"savedWith": "1.1.9",
 		"origin": "post",
-		"expects": "deprecated",
-		"losesGap": true
+		"expects": "deprecated"
 	},
 	{
 		"file": "1.1.9-img-fade.html",
 		"savedWith": "1.1.9",
 		"origin": "post",
-		"expects": "deprecated",
-		"losesGap": true
+		"expects": "deprecated"
 	},
 	{
 		"file": "1.1.9-img-outside.html",
 		"savedWith": "1.1.9",
 		"origin": "post",
-		"expects": "deprecated",
-		"losesGap": true
+		"expects": "deprecated"
 	},
 	{
 		"file": "1.1.9-img-styled.html",
 		"savedWith": "1.1.9",
 		"origin": "post",
-		"expects": "deprecated",
-		"losesGap": true
+		"expects": "deprecated"
 	},
 	{
 		"file": "1.1.9-lightbox-no-images.html",
 		"savedWith": "1.1.9",
 		"origin": "post",
-		"expects": "deprecated",
-		"losesGap": true
+		"expects": "deprecated"
 	},
 	{
 		"file": "1.1.9-lightbox.html",
 		"savedWith": "1.1.9",
 		"origin": "post",
-		"expects": "deprecated",
-		"losesGap": true
+		"expects": "deprecated"
 	},
 	{
 		"file": "1.1.9-outside.html",
 		"savedWith": "1.1.9",
 		"origin": "post",
-		"expects": "deprecated",
-		"losesGap": true
+		"expects": "deprecated"
 	},
 	{
 		"file": "1.1.9-styled.html",
 		"savedWith": "1.1.9",
 		"origin": "post",
-		"expects": "deprecated",
-		"losesGap": true
+		"expects": "deprecated"
 	},
 	{
 		"file": "1.2.3-carousel.html",
@@ -226,8 +210,50 @@
 		"expects": "deprecated"
 	},
 	{
+		"file": "synthetic-v1_1_5-gap-0.html",
+		"savedWith": "1.1.5",
+		"origin": "synthetic",
+		"expects": "deprecated"
+	},
+	{
 		"file": "synthetic-v1_1_5.html",
 		"savedWith": "1.1.5",
+		"origin": "synthetic",
+		"expects": "deprecated"
+	},
+	{
+		"file": "synthetic-v1_1_6-gap-desktop-0.html",
+		"savedWith": "1.1.6",
+		"origin": "synthetic",
+		"expects": "deprecated"
+	},
+	{
+		"file": "synthetic-v1_1_6-gap-mobile-only.html",
+		"savedWith": "1.1.6",
+		"origin": "synthetic",
+		"expects": "deprecated"
+	},
+	{
+		"file": "synthetic-v1_1_6-gap-no-desktop.html",
+		"savedWith": "1.1.6",
+		"origin": "synthetic",
+		"expects": "deprecated"
+	},
+	{
+		"file": "synthetic-v1_1_6-gap-no-tablet.html",
+		"savedWith": "1.1.6",
+		"origin": "synthetic",
+		"expects": "deprecated"
+	},
+	{
+		"file": "synthetic-v1_1_6-gap-set.html",
+		"savedWith": "1.1.6",
+		"origin": "synthetic",
+		"expects": "deprecated"
+	},
+	{
+		"file": "synthetic-v1_1_6-gap-tablet-0.html",
+		"savedWith": "1.1.6",
 		"origin": "synthetic",
 		"expects": "deprecated"
 	},
@@ -235,12 +261,17 @@
 		"file": "synthetic-v1_1_6.html",
 		"savedWith": "1.1.6",
 		"origin": "synthetic",
-		"expects": "deprecated",
-		"losesGap": true
+		"expects": "deprecated"
 	},
 	{
 		"file": "synthetic-v1_1_7.html",
 		"savedWith": "1.1.7",
+		"origin": "synthetic",
+		"expects": "deprecated"
+	},
+	{
+		"file": "synthetic-v1_2_0-gap-0.html",
+		"savedWith": "1.2.0",
 		"origin": "synthetic",
 		"expects": "deprecated"
 	},

@@ -121,7 +121,7 @@ describe( 'Old content of the Image Slider', () => {
 
 	const old = manifest.filter( ( { expects } ) => expects === 'deprecated' );
 
-	it.each( old.filter( ( { losesGap } ) => ! losesGap ) )(
+	it.each( old )(
 		'migrates $file to the frozen content, with the same slider settings',
 		( { file } ) => {
 			const content = read( file );
@@ -130,19 +130,6 @@ describe( 'Old content of the Image Slider', () => {
 				sliderSettingsOf( content )
 			);
 			expectFrozenFile( path.join( FOLDER, 'resaved', file ), resaved );
-		}
-	);
-
-	// Up to 1.1.9 a gap of 0, the default, was printed as 20 on desktops and
-	// tablets. The version that reads such a slider keeps the 0, so saving it
-	// again takes the gap away. What it becomes is not frozen, it is a bug: #1764.
-	it.failing.each( old.filter( ( { losesGap } ) => losesGap ) )(
-		'keeps the slider settings of $file',
-		( { file } ) => {
-			const content = read( file );
-			expect(
-				sliderSettingsOf( openSavedContent( content ).resaved )
-			).toEqual( sliderSettingsOf( content ) );
 		}
 	);
 
@@ -157,5 +144,25 @@ describe( 'Old content of the Image Slider', () => {
 		expect(
 			openSavedContent( read( file ) ).attributes.enableLightbox
 		).toEqual( { Desktop: isOn, Tablet: isOn, Mobile: isOn } );
+	} );
+
+	// Up to 1.1.9 a gap of 0, the default, was shown as 20 on desktops and
+	// tablets. From 1.2.0 on a 0 is a 0.
+	it.each( [
+		[ '1.1.9-default.html', 20, 20, 0 ],
+		[ '1.1.9-gap.html', 30, 25, 15 ],
+		[ '1.2.3-default.html', 0, 0, 0 ],
+		[ 'synthetic-v1_1_5-gap-0.html', 20, 20, 0 ],
+		[ 'synthetic-v1_1_6-gap-desktop-0.html', 20, 25, 15 ],
+		[ 'synthetic-v1_1_6-gap-tablet-0.html', 30, 20, 15 ],
+		[ 'synthetic-v1_1_6-gap-no-desktop.html', 20, 20, 5 ],
+		[ 'synthetic-v1_1_6-gap-no-tablet.html', 20, 20, 5 ],
+		[ 'synthetic-v1_1_6-gap-set.html', 30, 25, 15 ],
+		[ 'synthetic-v1_2_0-gap-0.html', 0, 0, 0 ],
+	] )( 'gives %s the gap its page has shown', ( file, ...gap ) => {
+		const [ Desktop, Tablet, Mobile ] = gap;
+		expect(
+			openSavedContent( read( file ) ).attributes.carouselPerColumnGap
+		).toEqual( { Desktop, Tablet, Mobile } );
 	} );
 } );

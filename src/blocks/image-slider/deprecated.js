@@ -33,9 +33,29 @@ const migrateLightbox = ( attributes ) => {
 	};
 };
 
+/**
+ * Keep the gap the page shows. Up to 1.1.9 save() printed a gap of 0 or an
+ * empty one as 20 on desktops and tablets, but never wrote the 20 down.
+ *
+ * @param {Object} attributes - Attributes parsed with the old schema.
+ * @return {Object} Attributes for the current schema.
+ */
+const migrateGapAndLightbox = ( attributes ) => {
+	const { carouselPerColumnGap } = attributes;
+
+	return migrateLightbox( {
+		...attributes,
+		carouselPerColumnGap: {
+			...carouselPerColumnGap,
+			Desktop: carouselPerColumnGap?.Desktop || 20,
+			Tablet: carouselPerColumnGap?.Tablet || 20,
+		},
+	} );
+};
+
 const v1_1_5 = {
 	attributes: legacyAttributes,
-	migrate: migrateLightbox,
+	migrate: migrateGapAndLightbox,
 	supports: {
 		html: false,
 		className: false,
@@ -354,7 +374,7 @@ const v1_1_5 = {
 
 const v1_1_6 = {
 	attributes: legacyAttributes,
-	migrate: migrateLightbox,
+	migrate: migrateGapAndLightbox,
 	supports: {
 		html: false,
 		className: false,
