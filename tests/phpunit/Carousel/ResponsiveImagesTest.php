@@ -1,0 +1,177 @@
+<?php
+/**
+ * Unit tests for GSlider\Carousel\ResponsiveImages.
+ *
+ * @package GSlider\Tests\Carousel
+ */
+
+require_once dirname( __DIR__ ) . '/bootstrap.php';
+require_once ABSPATH . 'includes/Carousel/ResponsiveImages.php';
+
+use GSlider\Carousel\ResponsiveImages;
+
+/**
+ * Stops the test run when two values differ.
+ *
+ * @param string $message  What is checked.
+ * @param mixed  $expected Expected value.
+ * @param mixed  $actual   Actual value.
+ */
+function gslider_responsive_same( string $message, $expected, $actual ): void {
+	if ( $expected !== $actual ) {
+		fwrite( STDERR, "FAIL: {$message}\n  Expected: " . var_export( $expected, true ) . "\n  Actual:   " . var_export( $actual, true ) . "\n" );
+		exit( 1 );
+	}
+	echo "OK: {$message}\n";
+}
+
+/**
+ * Metadata of an upload of 1600 by 1000 pixels.
+ *
+ * @param string $name      File name without its extension.
+ * @param string $extension Extension.
+ * @param string $mime      Type of the thumbnail.
+ * @return array
+ */
+function gslider_responsive_meta( string $name, string $extension = 'jpg', string $mime = 'image/jpeg' ): array {
+	return array(
+		'width'  => 1600,
+		'height' => 1000,
+		'file'   => "2026/01/{$name}.{$extension}",
+		'sizes'  => array(
+			'thumbnail' => array( 'file' => "{$name}-150x150.{$extension}", 'width' => 150, 'height' => 150, 'mime-type' => $mime ),
+			'medium'    => array( 'file' => "{$name}-300x188.{$extension}", 'width' => 300, 'height' => 188, 'mime-type' => $mime ),
+			'large'     => array( 'file' => "{$name}-1024x640.{$extension}", 'width' => 1024, 'height' => 640, 'mime-type' => $mime ),
+		),
+	);
+}
+
+global $attachment_metadata_mock;
+$attachment_metadata_mock = array(
+	11 => gslider_responsive_meta( 'a' ),
+	12 => gslider_responsive_meta( 'b' ),
+	13 => array( 'width' => 90, 'height' => 60, 'file' => '2026/01/small.jpg', 'sizes' => array() ),
+	14 => gslider_responsive_meta( 'moving', 'gif', 'image/gif' ),
+);
+
+$uploads = 'http://example.org/wp-content/uploads/2026/01/';
+$srcset  = static function ( string $name ) use ( $uploads ): string {
+	return "{$uploads}{$name}-300x188.jpg 300w, {$uploads}{$name}-1024x640.jpg 1024w, {$uploads}{$name}.jpg 1600w";
+};
+$slide   = static function ( string $image ): string {
+	return '<div class="swiper-slide"><div class="item">' . $image . '</div></div>';
+};
+$items   = array(
+	array( 'id' => 11, 'url' => $uploads . 'a.jpg' ),
+	array( 'id' => 12, 'url' => $uploads . 'b.jpg' ),
+	array( 'id' => 13, 'url' => $uploads . 'small.jpg' ),
+	array( 'id' => 14, 'url' => $uploads . 'moving.gif' ),
+);
+$args    = array( 'items' => $items );
+/** The attributes one image got, in any order. */
+$got = static function ( string $html ): array {
+	$processor = new WP_HTML_Tag_Processor( $html );
+	$processor->next_tag( 'img' );
+	return array( $processor->get_attribute( 'srcset' ), $processor->get_attribute( 'sizes' ) );
+};
+
+// Images that get the attributes.
+$image = '<img src="' . $uploads . 'a.jpg" alt="A" width="1600" height="1000">';
+$html  = ResponsiveImages::add( $slide( $image ), $args );
+gslider_responsive_same( 'An attachment image gets srcset and sizes', array( $srcset( 'a' ), '100vw' ), $got( $html ) );
+gslider_responsive_same( 'Nothing else changes', $slide( $image ), preg_replace( '/ (srcset|sizes)="[^"]*"/', '', $html ) );
+gslider_responsive_same( 'A second run gives the same', $html, ResponsiveImages::add( $html, $args ) );
+gslider_responsive_same( 'The ID of a wp-image class is enough', $srcset( 'a' ), $got( ResponsiveImages::add( $slide( '<img class="x wp-image-11" src="' . $uploads . 'a.jpg">' ) ) )[0] );
+gslider_responsive_same( 'The class goes before the items', $srcset( 'b' ), $got( ResponsiveImages::add( $slide( '<img class="wp-image-12" src="' . $uploads . 'b.jpg">' ), array( 'items' => array( array( 'id' => 11, 'url' => $uploads . 'b.jpg' ) ) ) ) )[0] );
+gslider_responsive_same( 'A smaller file as src works too', $srcset( 'a' ), $got( ResponsiveImages::add( $slide( '<img src="' . $uploads . 'a-1024x640.jpg">' ), array( 'items' => array( array( 'id' => '11', 'url' => $uploads . 'a-1024x640.jpg' ) ) ) ) )[0] );
+
+foreach ( array(
+	'without a scheme'        => array( '//example.org/wp-content/uploads/2026/01/a.jpg', $uploads . 'a.jpg' ),
+	'with another scheme'     => array( 'https://example.org/wp-content/uploads/2026/01/a.jpg', $uploads . 'a.jpg' ),
+	'with a query string'     => array( $uploads . 'a.jpg', $uploads . 'a.jpg?x=1' ),
+	'with &amp; in the block' => array( $uploads . 'a.jpg?x=1&amp;y=2', $uploads . 'a.jpg?x=1&#038;y=2' ),
+	'with a quote as entity'  => array( $uploads . 'a.jpg?x=&quot;', $uploads . 'a.jpg?x=%22' ),
+) as $case => list( $item_url, $src ) ) {
+	gslider_responsive_same( "The address finds its ID {$case}", $srcset( 'a' ), $got( ResponsiveImages::add( $slide( '<img src="' . $src . '">' ), array( 'items' => array( array( 'id' => 11, 'url' => $item_url ) ) ) ) )[0] );
+}
+
+// The entity is in the path here, so only a decoded address matches.
+$attachment_metadata_mock[15] = gslider_responsive_meta( 'c&d' );
+gslider_responsive_same( 'An entity in the file name is decoded', true, is_string( $got( ResponsiveImages::add( $slide( '<img src="' . $uploads . 'c&amp;d.jpg">' ), array( 'items' => array( array( 'id' => 15, 'url' => $uploads . 'c&amp;d.jpg' ) ) ) ) )[0] ) );
+
+// Images that stay as they are.
+foreach ( array(
+	'an external image'                      => $slide( '<img src="https://example.com/a.jpg">' ),
+	'an ID that does not own the file'       => $slide( '<img class="wp-image-12" src="' . $uploads . 'a.jpg">' ),
+	'an unknown ID'                          => $slide( '<img class="wp-image-99" src="' . $uploads . 'z.jpg">' ),
+	'an image with a srcset'                 => $slide( '<img src="' . $uploads . 'a.jpg" srcset="x.jpg 2x">' ),
+	'an attachment with one file'            => $slide( '<img src="' . $uploads . 'small.jpg">' ),
+	'a full-size GIF'                        => $slide( '<img src="' . $uploads . 'moving.gif">' ),
+	'an image without src'                   => $slide( '<img alt="">' ),
+	'an image outside the slides'            => '<div class="swiper-slides">' . $image . '</div>',
+	'an image before the first slide'        => $image . $slide( 'x' ),
+	'an arrow image after the last slide'    => '<div class="swiper-wrapper"><div class="swiper-slide"><div><div>x</div></div></div></div><div class="next">' . $image . '</div>',
+	'markup without an image'                => $slide( 'x' ),
+	'empty markup'                           => '',
+) as $case => $markup ) {
+	gslider_responsive_same( "Unchanged: {$case}", $markup, ResponsiveImages::add( $markup, $args ) );
+}
+gslider_responsive_same( 'Unchanged: an image with the class to skip', $slide( '<img class="x poster" src="' . $uploads . 'a.jpg">' ), ResponsiveImages::add( $slide( '<img class="x poster" src="' . $uploads . 'a.jpg">' ), $args + array( 'skip_class' => 'poster' ) ) );
+gslider_responsive_same( 'Items that are no images are passed over', $slide( $image ), ResponsiveImages::add( $slide( $image ), array( 'items' => array( null, 'x', array( 'id' => -1, 'url' => $uploads . 'a.jpg' ), array( 'id' => 11 ), array( 'id' => 11, 'url' => '' ) ) ) ) );
+
+$html = ResponsiveImages::add( '<style>.swiper-slide{}</style><div class="wrap">' . $slide( $image ) . $slide( '<img src="' . $uploads . 'b.jpg">' ) . '<div class="next">' . $image . '</div></div>', $args );
+gslider_responsive_same( 'Both slides get it, the arrow with the same file and the style element do not disturb', 2, substr_count( $html, 'srcset=' ) );
+gslider_responsive_same( 'The arrow keeps its markup', true, false !== strpos( $html, '<div class="next">' . $image . '</div>' ) );
+gslider_responsive_same( 'Another scope class', 1, substr_count( ResponsiveImages::add( '<ul><li class="thumb">' . $image . '</li></ul>' . $slide( $image ), $args + array( 'scope_class' => 'thumb' ) ), 'srcset=' ) );
+
+// The sizes attribute.
+$three = array(
+	array( 'min_width' => 0, 'per_view' => 1, 'gap' => 0 ),
+	array( 'min_width' => 768, 'per_view' => 2, 'gap' => 20 ),
+	array( 'min_width' => 1025, 'per_view' => 3, 'gap' => 20 ),
+);
+$expected = '(min-width: 1025px) calc((100vw - 40px) / 3), (min-width: 768px) calc((100vw - 20px) / 2), 100vw';
+gslider_responsive_same( 'Three, two and one columns', $expected, ResponsiveImages::sizes( $three ) );
+gslider_responsive_same( 'The order of the list does not matter', $expected, ResponsiveImages::sizes( array_reverse( $three ) ) );
+gslider_responsive_same( 'One column everywhere', '100vw', ResponsiveImages::sizes( array( array( 'min_width' => 0, 'per_view' => 1, 'gap' => 0 ), array( 'min_width' => 768, 'per_view' => 1, 'gap' => 20 ), array( 'min_width' => 1025, 'per_view' => 1, 'gap' => 20 ) ) ) );
+gslider_responsive_same( 'No columns known', '100vw', ResponsiveImages::sizes( array() ) );
+foreach ( array(
+	'A part of a slide'             => array( 1.5, 20, 'calc((100vw - 10px) / 1.5)' ),
+	'No gap'                        => array( 4, 0, 'calc(100vw / 4)' ),
+	'Slides that overlap'           => array( 2, -30, 'calc((100vw + 30px) / 2)' ),
+	'A number as text'              => array( '2', '10', 'calc((100vw - 10px) / 2)' ),
+	'"auto" counts as one'          => array( 'auto', 20, '100vw' ),
+	'Zero counts as one'            => array( 0, 20, '100vw' ),
+	'A gap in percent counts as 0'  => array( 2, '5%', 'calc(100vw / 2)' ),
+) as $case => list( $per_view, $gap, $width ) ) {
+	gslider_responsive_same( $case, $width, ResponsiveImages::sizes( array( array( 'min_width' => 0, 'per_view' => $per_view, 'gap' => $gap ) ) ) );
+}
+gslider_responsive_same( 'Sizes come from the columns', $expected, $got( ResponsiveImages::add( $slide( $image ), $args + array( 'breakpoints' => $three ) ) )[1] );
+gslider_responsive_same( 'A fixed value wins', '80px', $got( ResponsiveImages::add( $slide( $image ), $args + array( 'breakpoints' => $three, 'sizes' => '80px' ) ) )[1] );
+
+add_filter(
+	'gslider_responsive_images_sizes',
+	static function ( $sizes, $given ) {
+		return count( $given['items'] ) > 1 ? 'min(100vw, 700px)' : '';
+	}
+);
+gslider_responsive_same( 'A site can change the value', 'min(100vw, 700px)', $got( ResponsiveImages::add( $slide( $image ), $args ) )[1] );
+gslider_responsive_same( 'An empty value from a site is not used', '100vw', $got( ResponsiveImages::add( $slide( $image ), array( 'items' => array( $items[0] ) ) ) )[1] );
+remove_all_filters( 'gslider_responsive_images_sizes' );
+
+// Saved settings.
+gslider_responsive_same(
+	'Columns are read from the settings',
+	$three,
+	ResponsiveImages::breakpoints_from_settings( '{"effect":"slide","breakpoints":{"1025":{"slidesPerView":3,"spaceBetween":20},"0":{"slidesPerView":1,"spaceBetween":0},"768":{"slidesPerView":2,"spaceBetween":20}}}' )
+);
+foreach ( array( '', '{broken', '3', '{"breakpoints":7}', '{"breakpoints":{"x":{}}}' ) as $json ) {
+	gslider_responsive_same( "Settings that say nothing: {$json}", '100vw', ResponsiveImages::sizes( ResponsiveImages::breakpoints_from_settings( $json ) ) );
+}
+
+// One attachment.
+gslider_responsive_same( 'The attributes of one attachment', array( 'srcset' => $srcset( 'a' ), 'width' => 1024, 'height' => 640 ), ResponsiveImages::image_attributes( 11, $uploads . 'a-1024x640.jpg' ) );
+gslider_responsive_same( 'None for a file of another attachment', array(), ResponsiveImages::image_attributes( 12, $uploads . 'a.jpg' ) );
+gslider_responsive_same( 'None without an ID', array(), ResponsiveImages::image_attributes( 0, $uploads . 'a.jpg' ) );
+
+echo "\nAll ResponsiveImages unit tests passed successfully!\n";

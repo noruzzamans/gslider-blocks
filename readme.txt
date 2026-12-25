@@ -287,6 +287,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider lightbox: Works with the keyboard and with screen readers, in the language of the site. The slider stands still while the lightbox is open and then shows the last image, and a video that plays in the slider pauses.
 * Image Slider lightbox: A row of thumbnails, open on wide screens and behind a button on small ones. The controls fade when nothing happens.
 * Image Slider: A slider made with version 1.2.0 or older keeps the space between its slides when its page is opened and saved again.
+* Image Slider: Phones and tablets now load a smaller file of each picture from the media library instead of the full upload. Nothing has to be saved again. The filter `gslider_responsive_images` turns it off, and `gslider_responsive_images_sizes` lets a theme change the sizes.
 * Developers: The filter `gslider_legacy_lightbox` brings back the previous lightbox for now. It will be removed in a later release.
 
 = 1.2.4 – December 24, 2026 =
