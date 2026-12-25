@@ -1,0 +1,71 @@
+/* The dialog and its frame. */
+.zenlightbox {
+	position: fixed;
+	inset: 0;
+	box-sizing: border-box;
+	inline-size: 100%;
+	max-inline-size: none;
+	block-size: 100%;
+	max-block-size: none;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	border: 0;
+	background: transparent;
+	color: #fff;
+}
+
+/* It cannot fade with the wrapper, so the library brings its own. */
+.zenlightbox::backdrop {
+	background: transparent;
+}
+
+.zenlightbox-wrapper {
+	position: relative;
+	block-size: 100%;
+}
+
+.zenlightbox-backdrop {
+	position: absolute;
+	inset: 0;
+	background: rgb(0 0 0 / 0.9);
+}
+
+.zenlightbox-close {
+	position: absolute;
+	inset-block-start: 16px;
+	inset-inline-end: 16px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	inline-size: 44px;
+	block-size: 44px;
+	margin: 0;
+	padding: 0;
+	/* Forced colours draw it. */
+	border: 1px solid transparent;
+	border-radius: 50%;
+	background: rgb(0 0 0 / 0.5);
+	color: inherit;
+	cursor: pointer;
+}
+
+.zenlightbox-icon {
+	inline-size: 24px;
+	block-size: 24px;
+	fill: currentcolor;
+}
+
+/* A transition can turn round when the lightbox closes amid the fade in. */
+@media (prefers-reduced-motion: no-preference) {
+	.zenlightbox-wrapper {
+		opacity: 0;
+		transition: opacity 250ms ease;
+	}
+
+	.zenlightbox.is-opening .zenlightbox-wrapper,
+	.zenlightbox.is-open .zenlightbox-wrapper {
+		opacity: 1;
+	}
+}

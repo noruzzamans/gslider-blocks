@@ -1,0 +1,7 @@
+import { createSvg } from './dom.js';
+
+/** Drawn for this project as outlines to fill, on a grid of 24 by 24. */
+export const closeIcon = () =>
+	createSvg( '0 0 24 24', [
+		'M5.3 6.7 6.7 5.3 12 10.6 17.3 5.3 18.7 6.7 13.4 12 18.7 17.3 17.3 18.7 12 13.4 6.7 18.7 5.3 17.3 10.6 12Z',
+	] );

@@ -38,9 +38,9 @@ const MIN_DENSITY = 0.1;
 
 /**
  * The base address of the page, or null. An element named "baseURI" replaces
- * `document.baseURI`, but not the getter of the prototype. A page opened as
- * `https://user:password@host/` keeps both in it: they are taken out, or every
- * relative address would have them.
+ * `document.baseURI`, but not the getter of the prototype. A page that was
+ * opened with a user name and a password in its address keeps both in it: they
+ * are taken out, or every relative address would have them.
  */
 export function documentBase(): string | null {
 	try {

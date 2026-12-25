@@ -368,13 +368,13 @@ Properties:
 | :--- | :--- | :--- |
 | `index` | The current index; while closed, the one shown last; 0 before the first open | #1557 |
 | `items` | The list as the library keeps it: frozen copies | #1557 |
-| `isOpen` | Whether the lightbox is open | #1557 |
+| `isOpen` | Whether the dialog is there, so also while it fades out. False in a `close` listener | #1557 |
 
 Methods:
 
 | Method | What it does | Added by |
 | :--- | :--- | :--- |
-| `open( index = 0, { opener } )` | Opens at `index`, clamped to the list, and returns true. Returns false when a `beforeopen` listener cancelled, when there is no item, no engine, no support or no `<body>`, when the dialog or the engine cannot start, and after `destroy()`. The answer is there at once, so a click handler can decide about `preventDefault()`. While open it acts as `goTo( index )` | #1557; engine and move: #1561 |
+| `open( index = 0, { opener } )` | Opens at `index`, clamped to the list, and returns true. A fraction and any value that is no number count as 0. Returns false when a `beforeopen` listener cancelled, when there is no item, no engine, no support or no `<body>`, when the dialog or the engine cannot start or the page hides every dialog, and after `destroy()`. The answer is there at once, so a click handler can decide about `preventDefault()`. While open it acts as `goTo( index )` | #1557; engine and move: #1561 |
 | `close()` | Starts closing. False when not open, already closing, or cancelled by `beforeclose`. The `close` event follows after the closing animation | #1557 |
 | `goTo( index, { animate = true } )` | Moves to `index`. False while closed, for the current index, and when `index` is not a whole number in range | #1561 |
 | `next()` | One item forward. Wraps around when `loop` is true; false at the end when it is not, and with one item. An engine may drop the move while another one runs; the method has returned true by then | #1565 |
@@ -455,6 +455,19 @@ A listener receives one event object. Two events can be cancelled with `preventD
 - `index` changes, and `change` is emitted, when the engine reports the change, not when it is asked for.
 - A cause outside `ChangeCause` counts as `api`. Escape and the back gesture of Android, where the browser sends it, close with the cause `escape`.
 - The browser may close the dialog by itself, for example after a second Escape. That close cannot be cancelled and ends with `close` like any other.
+- Each `open` is followed by exactly one `close`. When a script of the page closes the dialog itself, there is no `beforeclose`. When it takes the dialog out of the document, the browser tells nobody: `isOpen` is false at once, and `close` comes with the next call of `open()`, `close()` or `destroy()`.
+- A method may be called from any listener:
+
+  | Called from | `open()` | `close()` | `destroy()` |
+  | :--- | :--- | :--- | :--- |
+  | `beforeopen` | false: one is on its way | false: nothing is open, use `preventDefault()` | Nothing is built, and the outer `open()` returns false |
+  | `open` | false: it is open | Closes; the outer `open()` still returns true | The same |
+  | `beforeclose` | false: it is open | false: it is about to close | Closes at once, also when a listener cancelled; the outer `close()` returns false |
+  | `close` | Opens again | false | Ends the instance |
+  | `destroy` | false | false | Does nothing |
+
+- An event that a listener causes reaches its listeners before the outer event goes on to the next one. `destroy()` drops all listeners: those that have not had the outer event do not get it.
+- `open()` during the closing fade ends the fade first. When a `close` listener opens the lightbox in that moment, the outer `open()` returns false.
 - A listener that throws is reported with one `console.error`. The others still run.
 - Listeners run in the order they were added. One that is removed during an event is not called any more, and one that is added waits for the next event.
 - The event and its `detail` are frozen. An object inside `detail` is not, unless the library froze it, as it does with an item.
@@ -1154,6 +1167,8 @@ dialog.zenlightbox                         aria-label, lang, dir, autofocus; ope
 
 - Media elements exist only for the current item and for `preload` neighbours on each side. The other slides are empty.
 - The arrows and the counter are left out when there is one item.
+- A click closes only when it begins and ends on the background or on the close button. The second half of a double click does not count, or a double click on the opener would open and close, and neither does a click with Ctrl, which opens the context menu on a Mac.
+- The library waits for the animations inside the dialog that run and will end, for `CLOSE_TIMEOUT` at most. One that repeats without end or is paused is not waited for.
 - No element gets an `id`, unless ARIA needs one; it then ends in a random part.
 - The caption is not the description of the dialog: `aria-describedby` is not used.
 - The library writes neither `inert` nor `aria-hidden` on an element of the page. The page behind is inert because the dialog is modal.
@@ -1532,6 +1547,9 @@ The icons are drawn for this project.
 | 2026-12-25 | A `type` that is refused makes the item invalid; only a missing one is found from the address | The caller asked for something the library does not have. To show it as an image would hide the mistake | Find the type in both cases | Followed, #1555 |
 | 2026-12-25 | A label function is wrapped when the labels are read | It cannot throw where a text is shown, and the wrapper knows the English default, so no caller of `formatLabel` has to pass one | A fourth argument with the default | Followed, #1556 |
 | 2026-12-25 | An empty `lang` on the page ends the search | HTML gives it the meaning "not known" | Go on to the next ancestor | Followed, #1556 |
+| 2026-12-25 | `isOpen` stays true during the closing fade | The dialog is on the screen and the page behind is inert until it is gone | False from `close()` on | Followed, #1557 |
+| 2026-12-25 | A page that hides every dialog gets no lightbox | A modal dialog that nobody sees would block the page. `open()` returns false, so a link opens its file | Open all the same | Followed, #1557 |
+| 2026-12-25 | Both fades are one transition of the wrapper | A close amid the fade in goes on from what is on the screen. With keyframes for the fade in, Chrome and Firefox removed the dialog without a fade | Keyframes | Followed, #1557 |
 | 2026-12-25 | Touch zoom takes route A or route B | Only a run on real phones can tell | Version 1 without touch zoom | Open, #1551 |
 | 2026-12-25 | `--zenlightbox-font-size` is `0.875rem` | It follows the size the visitor chose. A theme that makes the root size smaller makes this text smaller too, so #1560 measures it | `0.875em` | Open, #1560 |
 | 2026-12-25 | The focus outline stays white and is drawn against the dark face of the button | A white outline outside the button is lost over a white image | A second outline colour, which adds a custom property | Open, #1592 |

@@ -15,7 +15,8 @@ interface TestMap {
 }
 const NAMES = [ 'alpha', 'beta' ] as const;
 
-const lightbox: ZenLightboxInstance = { on: () => () => {}, off() {} };
+// The emitter only hands it on.
+const lightbox = {} as ZenLightboxInstance;
 const create = () => createEmitter< TestMap >( NAMES, lightbox );
 const logged = vi.spyOn( console, 'error' );
 
@@ -467,7 +468,7 @@ export function types() {
 		( typeof EVENT_NAMES )[ number ]
 	>;
 	const isComplete: [ Missing ] extends [ never ] ? true : false = true;
-	const instance: ZenLightboxInstance = createEmitter(
+	const instance: Pick< ZenLightboxInstance, 'on' | 'off' > = createEmitter(
 		EVENT_NAMES,
 		lightbox
 	);

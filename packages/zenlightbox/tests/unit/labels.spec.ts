@@ -427,14 +427,16 @@ it( 'holds defaults that can name a control', () => {
 } );
 
 it( 'has the three options', () => {
+	const labels = { ...DEFAULT_LABELS };
 	const warn = vi.spyOn( console, 'warn' ).mockReturnValue();
 	const texts = ( input: unknown ) => {
-		const { labels, lang, dir } = readOptions( input, [] );
-		return { labels: { ...labels }, lang, dir };
+		const options = readOptions( input, [] );
+		const { lang, dir } = options;
+		return { labels: { ...options.labels }, lang, dir };
 	};
-	expect( texts( {} ) ).toEqual( { labels: {}, lang: '', dir: 'auto' } );
+	expect( texts( {} ) ).toEqual( { labels, lang: '', dir: 'auto' } );
 	expect( texts( { labels: { x: 'A' }, lang: 'ar', dir: 'rtl' } ) ).toEqual( {
-		labels: {},
+		labels,
 		lang: 'ar',
 		dir: 'rtl',
 	} );

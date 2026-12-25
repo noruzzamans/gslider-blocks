@@ -1,0 +1,245 @@
+/**
+ * The dialog in a real browser: modal, named, closed in every way, and gone
+ * afterwards. The page makes its own lightboxes from the classic script.
+ */
+import type { Page } from '@playwright/test';
+import type {} from '../../src/global.js';
+import { expect, test } from './helpers/base.js';
+
+/** Opens a lightbox of the page and writes its events to `window.log`. */
+const open = ( page: Page, options: { closeOnBackdrop?: boolean } = {} ) =>
+	page.evaluate( ( given ) => {
+		const lightbox = window.ZenLightbox.createLightbox( {
+			items: [ { src: '/tests/fixtures/grid-1.png' } ],
+			...given,
+		} );
+		const log: string[] = [];
+		lightbox.on( 'open', () => void log.push( 'open' ) );
+		lightbox.on( 'beforeclose', ( { detail } ) => {
+			log.push( detail.cause );
+		} );
+		lightbox.on( 'close', () => void log.push( 'close' ) );
+		Object.assign( window, { lightbox, log } );
+		return lightbox.open();
+	}, options );
+
+const events = ( page: Page ) =>
+	page.evaluate( () => ( window as unknown as { log: string[] } ).log );
+
+/** Runs `close()` and says how long the dialog stayed, in ms. */
+const timeClose = ( page: Page ) =>
+	page.evaluate( async () => {
+		const { lightbox } = window as unknown as {
+			lightbox: ReturnType< typeof window.ZenLightbox.createLightbox >;
+		};
+		const start = performance.now();
+		const closed = new Promise( ( done ) => lightbox.on( 'close', done ) );
+		lightbox.close();
+		await closed;
+		return performance.now() - start;
+	} );
+
+test.beforeEach( ( { page } ) => page.goto( '/demo/index.html' ) );
+
+test( 'a button of the page opens a modal dialog with a name', async ( {
+	page,
+} ) => {
+	await page.getByRole( 'button', { name: 'Open the lightbox' } ).click();
+	const dialog = page.getByRole( 'dialog', {
+		name: 'Media viewer',
+		exact: true,
+	} );
+	await expect( dialog ).toBeVisible();
+	await expect( dialog ).toHaveClass( 'zenlightbox is-open' );
+	expect(
+		await dialog.evaluate( ( node ) => node.matches( ':modal' ) )
+	).toBe( true );
+	expect( await dialog.boundingBox() ).toEqual( {
+		x: 0,
+		y: 0,
+		width: 1280,
+		height: 900,
+	} );
+	await dialog.getByRole( 'button', { name: 'Close', exact: true } ).click();
+	await expect( page.locator( 'dialog' ) ).toHaveCount( 0 );
+} );
+
+test( 'a part of the page gives its language and direction', async ( {
+	page,
+} ) => {
+	await page.locator( '#open-rtl' ).click();
+	const dialog = page.getByRole( 'dialog' );
+	await expect( dialog ).toHaveAttribute( 'lang', 'ar' );
+	await expect( dialog ).toHaveAttribute( 'dir', 'rtl' );
+	const box = await dialog.getByRole( 'button' ).boundingBox();
+	expect( box ).toEqual( { x: 16, y: 16, width: 44, height: 44 } );
+} );
+
+test( 'each way to close has its cause', async ( { page } ) => {
+	const button = page.getByRole( 'button', { name: 'Close', exact: true } );
+	const ways: Record< string, () => Promise< unknown > > = {
+		button: () => button.click(),
+		escape: () => page.keyboard.press( 'Escape' ),
+		backdrop: () => page.mouse.click( 300, 300 ),
+		api: () => timeClose( page ),
+	};
+	for ( const [ cause, close ] of Object.entries( ways ) ) {
+		expect( await open( page ) ).toBe( true );
+		await close();
+		await expect( page.locator( 'dialog' ) ).toHaveCount( 0 );
+		expect( await events( page ) ).toEqual( [ 'open', cause, 'close' ] );
+	}
+	for ( const key of [ 'Enter', 'Space' ] ) {
+		await open( page );
+		await button.focus();
+		await page.keyboard.press( key );
+		await expect( page.locator( 'dialog' ) ).toHaveCount( 0 );
+		expect( await events( page ) ).toEqual( [ 'open', 'button', 'close' ] );
+	}
+} );
+
+test( 'a click counts only where it began and ended', async ( { page } ) => {
+	await open( page );
+	const close = { x: 1280 - 38, y: 38 };
+	for ( const [ from, to ] of [
+		[ { x: 300, y: 300 }, close ],
+		[ close, { x: 300, y: 300 } ],
+	] as const ) {
+		await page.mouse.move( from.x, from.y );
+		await page.mouse.down();
+		await page.mouse.move( to.x, to.y );
+		await page.mouse.up();
+	}
+	await page.mouse.click( 300, 300, { button: 'right' } );
+	await page.mouse.click( 300, 300, { button: 'middle' } );
+	expect( await events( page ) ).toEqual( [ 'open' ] );
+} );
+
+test( 'a double click on the opener leaves it open', async ( { page } ) => {
+	await page.locator( '#open' ).dblclick();
+	await expect( page.getByRole( 'dialog' ) ).toHaveClass(
+		'zenlightbox is-open'
+	);
+} );
+
+test( 'a click on the background can be left out', async ( { page } ) => {
+	await open( page, { closeOnBackdrop: false } );
+	await page.mouse.click( 300, 300 );
+	expect( await events( page ) ).toEqual( [ 'open' ] );
+	await page.keyboard.press( 'Escape' );
+	await expect( page.locator( 'dialog' ) ).toHaveCount( 0 );
+} );
+
+test.describe( 'the fade', () => {
+	test( 'ends before the dialog goes', async ( { page } ) => {
+		await open( page );
+		await expect( page.locator( '.is-open' ) ).toBeVisible();
+		const time = await timeClose( page );
+		expect( time ).toBeGreaterThan( 200 );
+		expect( time ).toBeLessThan( 900 );
+	} );
+
+	test( 'turns round when the lightbox closes early', async ( { page } ) => {
+		await open( page );
+		await page.waitForFunction(
+			() => {
+				const wrapper = document.querySelector(
+					'.zenlightbox-wrapper'
+				);
+				const { opacity } = getComputedStyle( wrapper! );
+				return Number( opacity ) > 0.3;
+			},
+			null,
+			{ polling: 'raf' }
+		);
+		const opacity = await page.evaluate( () => {
+			const wrapper = document.querySelector( '.zenlightbox-wrapper' )!;
+			(
+				window as unknown as { lightbox: { close(): boolean } }
+			 ).lightbox.close();
+			return Number( getComputedStyle( wrapper ).opacity );
+		} );
+		expect( opacity ).toBeGreaterThan( 0.2 );
+		await expect( page.locator( 'dialog' ) ).toHaveCount( 0 );
+	} );
+
+	test( 'begins from nothing', async ( { page } ) => {
+		await open( page );
+		expect(
+			await page.evaluate( () => {
+				const lightbox = window.ZenLightbox.createLightbox( {
+					items: [ { src: '/tests/fixtures/grid-1.png' } ],
+				} );
+				lightbox.open();
+				const wrappers = document.querySelectorAll(
+					'.zenlightbox-wrapper'
+				);
+				return Number( getComputedStyle( wrappers[ 1 ]! ).opacity );
+			} )
+		).toBeLessThan( 0.2 );
+	} );
+
+	test( 'is not held back by an endless animation', async ( { page } ) => {
+		await open( page );
+		await expect( page.locator( '.is-open' ) ).toBeVisible();
+		await page.locator( '.zenlightbox-close' ).evaluate( ( node ) => {
+			node.animate( [ { opacity: 0.5 }, { opacity: 1 } ], {
+				duration: 400,
+				iterations: Infinity,
+			} );
+		} );
+		expect( await timeClose( page ) ).toBeLessThan( 900 );
+	} );
+
+	test( 'ends within the limit on a page with slow transitions', async ( {
+		page,
+	} ) => {
+		await page.addStyleTag( {
+			content: '* { transition: all 10s !important; }',
+		} );
+		await open( page );
+		await expect( page.locator( '.is-open' ) ).toBeVisible();
+		const time = await timeClose( page );
+		expect( time ).toBeGreaterThan( 900 );
+		expect( time ).toBeLessThan( 1500 );
+	} );
+
+	test( 'is left out with reduced motion', async ( { page } ) => {
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		await open( page );
+		expect( await timeClose( page ) ).toBeLessThan( 100 );
+	} );
+
+	test( 'is left out without the stylesheet', async ( { page } ) => {
+		await page
+			.locator( 'link[href*="zenlightbox"]' )
+			.evaluate( ( node ) => node.remove() );
+		await open( page );
+		expect( await timeClose( page ) ).toBeLessThan( 100 );
+	} );
+} );
+
+test( '200 rounds leave the page as it was', async ( { page } ) => {
+	await page.emulateMedia( { reducedMotion: 'reduce' } );
+	const [ before, after ] = await page.evaluate( () => {
+		const state = () => ( {
+			nodes: document.querySelectorAll( '*' ).length,
+			html: document.documentElement
+				.cloneNode()
+				.isEqualNode( document.createElement( 'html' ) ),
+			body: document.body.getAttributeNames(),
+			opener: document.getElementById( 'open' )?.getAttributeNames(),
+		} );
+		const lightbox = window.ZenLightbox.createLightbox( {
+			items: [ { src: '/tests/fixtures/grid-1.png' } ],
+		} );
+		const start = state();
+		for ( let count = 0; count < 200; count++ ) {
+			if ( ! lightbox.open() || ! lightbox.close() ) {
+				throw new Error( `Round ${ count }` );
+			}
+		}
+		return [ start, state() ];
+	} );
+	expect( after ).toEqual( before );
+} );

@@ -1,0 +1,274 @@
+import { documentBody } from './dom.js';
+import { createEmitter, EVENT_NAMES } from './events.js';
+import { normalizeItems } from './items.js';
+import { readDirection, readLanguage } from './labels.js';
+import { readKeys, readOptions } from './options.js';
+import { afterAnimations, buildShell } from './shell.js';
+import type {
+	CloseCause,
+	ZenLightboxInstance,
+	ZenLightboxOptions,
+} from './types.js';
+
+/** What belongs to one open, from showModal() until the dialog is gone. */
+interface Session {
+	readonly dialog: HTMLDialogElement;
+	/** Ends every listener of this open. */
+	readonly controller: AbortController;
+	/**
+	 * `asking` while the listeners of `beforeclose` run, `closing` during the
+	 * fade, `ending` while the dialog is taken away.
+	 */
+	state: 'open' | 'asking' | 'closing' | 'ending';
+	/** Ends the wait for the running fade. */
+	stopWaiting: () => void;
+}
+
+const OPEN_OPTIONS = { opener: { type: 'element', default: null } } as const;
+
+function canShowModal() {
+	return (
+		typeof HTMLDialogElement === 'function' &&
+		typeof HTMLDialogElement.prototype.showModal === 'function'
+	);
+}
+
+/** False when a script of the page closed the dialog or took it away. */
+const isShown = ( { dialog }: Session ) => dialog.isConnected && dialog.open;
+
+/** Moves a number into the list. A fraction and any other value count as 0. */
+const clampIndex = ( value: unknown, length: number ) =>
+	typeof value === 'number' && ! ( value % 1 )
+		? Math.max( 0, Math.min( value, length - 1 ) ) || 0
+		: 0;
+
+/**
+ * Makes a lightbox. Never throws, whatever it gets, and touches nothing on the
+ * page before open().
+ */
+export function createLightbox(
+	options?: ZenLightboxOptions
+): ZenLightboxInstance {
+	const settings = readOptions( options, [] );
+	const items = Object.freeze(
+		normalizeItems( settings.items, {
+			allowLocal: settings.allowLocalSources,
+		} ).map( ( { item } ) => item )
+	);
+	let index = 0;
+	let session: Session | null = null;
+	let isOpening = false;
+	let isDestroyed = false;
+
+	/** Takes the dialog away and tells the listeners. */
+	function finish() {
+		const current = session;
+		if ( ! current || current.state === 'ending' ) {
+			return;
+		}
+		// Focus moves in close(), and a script of the page may answer to that
+		// with a call of a method. It finds a lightbox that is busy.
+		current.state = 'ending';
+		current.stopWaiting();
+		current.controller.abort();
+		try {
+			current.dialog.close();
+		} catch {
+			// Replaced by the page. The dialog goes all the same.
+		}
+		current.dialog.remove();
+		session = null;
+		emitter.emit( 'close', { index, item: items[ index ]! } );
+		if ( isDestroyed ) {
+			end();
+		}
+	}
+
+	/** The end of the instance. The second call finds no listener. */
+	function end() {
+		emitter.emit( 'destroy', {} );
+		emitter.clear();
+	}
+
+	/** Finishes what a script of the page has closed behind our back. */
+	function catchUp() {
+		if ( session && ! isShown( session ) ) {
+			finish();
+		}
+	}
+
+	function startClose( cause: CloseCause ) {
+		const current = session;
+		if ( current?.state !== 'open' ) {
+			return false;
+		}
+		current.state = 'asking';
+		const { defaultPrevented } = emitter.emit(
+			'beforeclose',
+			{ index, item: items[ index ]!, cause },
+			{ cancelable: true }
+		);
+		// A listener may have destroyed the lightbox.
+		if ( session !== current ) {
+			return false;
+		}
+		if ( defaultPrevented ) {
+			current.state = 'open';
+			return false;
+		}
+		current.state = 'closing';
+		current.stopWaiting();
+		current.dialog.classList.remove( 'is-opening', 'is-open' );
+		current.dialog.classList.add( 'is-closing' );
+		current.stopWaiting = afterAnimations( current.dialog, finish );
+		return true;
+	}
+
+	/** Builds the dialog and shows it, or gives null and leaves nothing. */
+	function show( opener: HTMLElement | null ): Session | null {
+		const controller = new AbortController();
+		let shell: ReturnType< typeof buildShell > | undefined;
+		try {
+			shell = buildShell( {
+				labels: settings.labels,
+				lang: readLanguage( settings.lang, opener ),
+				dir: readDirection( settings.dir, opener ),
+			} );
+			const { dialog, backdrop, close } = shell;
+			const listen = (
+				target: HTMLElement,
+				type: string,
+				handler: ( event: Event ) => void
+			) =>
+				target.addEventListener(
+					type,
+					( event ) => {
+						// An element inside may send an event of the same name.
+						if ( event.target === target || target === close ) {
+							handler( event );
+						}
+					},
+					{ signal: controller.signal }
+				);
+			const closeOnClick = ( cause: CloseCause ) => ( event: Event ) => {
+				const { detail, ctrlKey } = event as MouseEvent;
+				// Not for the second half of a double click on the opener, and
+				// not for the click that opens the context menu on a Mac.
+				if ( detail < 2 && ! ctrlKey ) {
+					startClose( cause );
+				}
+			};
+			listen( dialog, 'cancel', ( event ) => {
+				event.preventDefault();
+				startClose( 'escape' );
+			} );
+			listen( dialog, 'close', finish );
+			listen( close, 'click', closeOnClick( 'button' ) );
+			if ( settings.closeOnBackdrop ) {
+				listen( backdrop, 'click', closeOnClick( 'backdrop' ) );
+			}
+			documentBody()!.append( dialog );
+			dialog.showModal();
+			// The page may stop it, hide every dialog or call destroy() while
+			// focus moves. A modal dialog nobody sees would block the page. The
+			// question also makes the browser work out where the fade starts.
+			if (
+				dialog.open &&
+				! isDestroyed &&
+				getComputedStyle( dialog ).display !== 'none'
+			) {
+				return {
+					dialog,
+					controller,
+					state: 'open',
+					stopWaiting: () => {},
+				};
+			}
+			dialog.close();
+		} catch {
+			// The answer of open() says it.
+		}
+		controller.abort();
+		shell?.dialog.remove();
+		return null;
+	}
+
+	const lightbox: ZenLightboxInstance = Object.freeze( {
+		get index() {
+			return index;
+		},
+		get items() {
+			return items;
+		},
+		get isOpen() {
+			return !! session && isShown( session );
+		},
+
+		open( at?: number, openOptions?: { opener?: HTMLElement | null } ) {
+			if ( isOpening ) {
+				return false;
+			}
+			if ( session?.state === 'closing' ) {
+				finish();
+			}
+			catchUp();
+			if (
+				session ||
+				isDestroyed ||
+				! items.length ||
+				! canShowModal() ||
+				! documentBody()
+			) {
+				return false;
+			}
+			const { opener } = readKeys( openOptions, OPEN_OPTIONS );
+			const next = clampIndex( at, items.length );
+			const item = items[ next ]!;
+			isOpening = true;
+			const { defaultPrevented } = emitter.emit(
+				'beforeopen',
+				{ index: next, item, opener, originalEvent: null },
+				{ cancelable: true }
+			);
+			// A listener may have destroyed the lightbox.
+			const current =
+				defaultPrevented || isDestroyed ? null : show( opener );
+			isOpening = false;
+			if ( ! current ) {
+				return false;
+			}
+			session = current;
+			index = next;
+			const { dialog } = current;
+			dialog.classList.add( 'is-opening' );
+			current.stopWaiting = afterAnimations( dialog, () =>
+				dialog.classList.replace( 'is-opening', 'is-open' )
+			);
+			emitter.emit( 'open', { index, item, opener } );
+			return true;
+		},
+
+		close() {
+			catchUp();
+			return startClose( 'api' );
+		},
+
+		destroy() {
+			if ( isDestroyed ) {
+				return;
+			}
+			isDestroyed = true;
+			if ( session ) {
+				finish();
+			} else {
+				end();
+			}
+		},
+
+		on: ( ...args ) => emitter.on( ...args ),
+		off: ( ...args ) => emitter.off( ...args ),
+	} satisfies ZenLightboxInstance );
+	const emitter = createEmitter( EVENT_NAMES, lightbox );
+	settings.on.forEach( ( handler, name ) => emitter.on( name, handler ) );
+	return lightbox;
+}

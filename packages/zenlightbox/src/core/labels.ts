@@ -11,7 +11,10 @@ type LabelTable< K extends string > = Readonly< Record< K, Label > >;
 /** The English texts, one per line. A feature adds its own. */
 export const DEFAULT_LABELS: Readonly<
 	Record< keyof ZenLightboxLabels, string >
-> = {};
+> = {
+	dialog: 'Media viewer',
+	close: 'Close',
+};
 
 /** A character that can be seen or spoken. A zero-width space is none. */
 const VISIBLE = /[^\s\p{Cc}\p{Default_Ignorable_Code_Point}]/u;

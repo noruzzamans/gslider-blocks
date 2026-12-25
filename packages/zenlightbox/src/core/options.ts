@@ -92,6 +92,7 @@ export const CORE_OPTIONS = {
 	labels: { type: 'object', read: readLabels< keyof ZenLightboxLabels > },
 	lang: { type: 'string', max: MAX_LANGUAGE_LENGTH, default: '' },
 	dir: { type: 'enum', values: [ 'auto', 'ltr', 'rtl' ], default: 'auto' },
+	closeOnBackdrop: { type: 'boolean', default: true },
 	on: { type: 'object', read: readListeners< ZenLightboxEventMap > },
 } as const satisfies KeyTable;
 

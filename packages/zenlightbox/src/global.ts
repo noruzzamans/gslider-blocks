@@ -1,6 +1,6 @@
-import { version } from './index.js';
+import { createLightbox, version } from './index.js';
 
-const library = Object.freeze( { version } );
+const library = Object.freeze( { createLightbox, version } );
 
 declare global {
 	interface Window {

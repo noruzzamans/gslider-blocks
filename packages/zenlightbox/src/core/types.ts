@@ -1,5 +1,32 @@
 /** The events: name and what `detail` holds. */
-export interface ZenLightboxEventMap {}
+export interface ZenLightboxEventMap {
+	/** Can be cancelled. Nothing is built yet. */
+	beforeopen: {
+		index: number;
+		item: Readonly< ZenLightboxItem >;
+		opener: HTMLElement | null;
+		/** The click that opens a link. Null when a script opens. */
+		originalEvent: Event | null;
+	};
+	open: {
+		index: number;
+		item: Readonly< ZenLightboxItem >;
+		opener: HTMLElement | null;
+	};
+	/** Can be cancelled. The browser may close the dialog all the same. */
+	beforeclose: {
+		index: number;
+		item: Readonly< ZenLightboxItem >;
+		cause: CloseCause;
+	};
+	/** The dialog is gone. Comes once for each `open`. */
+	close: { index: number; item: Readonly< ZenLightboxItem > };
+	/** The last one of a lightbox. */
+	destroy: Record< never, never >;
+}
+
+/** What closes the lightbox. The back gesture of Android is `escape`. */
+export type CloseCause = 'api' | 'button' | 'escape' | 'backdrop';
 
 /** What a listener receives. */
 export interface ZenLightboxEvent< K extends keyof ZenLightboxEventMap > {
@@ -16,7 +43,20 @@ export interface ZenLightboxEvent< K extends keyof ZenLightboxEventMap > {
 	preventDefault(): void;
 }
 
+/** Every method is safe at any time, also after destroy(), and never throws. */
 export interface ZenLightboxInstance {
+	/** The current index; while closed, the one shown last. */
+	readonly index: number;
+	/** The list as the library keeps it: frozen copies. */
+	readonly items: readonly Readonly< ZenLightboxItem >[];
+	/** True until the dialog is gone, so also while it fades out. */
+	readonly isOpen: boolean;
+	/** Returns whether it opened. The index is moved into the list. */
+	open( index?: number, options?: { opener?: HTMLElement | null } ): boolean;
+	/** Returns whether it started to close. */
+	close(): boolean;
+	/** Closes at once and removes every element, listener and timer. */
+	destroy(): void;
 	/** Adds a listener, the same one only once. Returns what removes it. */
 	on< K extends keyof ZenLightboxEventMap >(
 		type: K,
@@ -26,6 +66,25 @@ export interface ZenLightboxInstance {
 		type: K,
 		handler: ( event: ZenLightboxEvent< K > ) => void
 	): void;
+}
+
+export interface ZenLightboxOptions {
+	items?: readonly ZenLightboxItem[];
+	/** Also takes `blob:` addresses and `data:` images. */
+	allowLocalSources?: boolean;
+	/** Texts in another language. English when one is missing. */
+	labels?: Partial< ZenLightboxLabels >;
+	/** Language of the dialog. Taken from the page when empty. */
+	lang?: string;
+	dir?: 'auto' | 'ltr' | 'rtl';
+	/** A click on the dark background closes. True by default. */
+	closeOnBackdrop?: boolean;
+	/** The same as a call of on() for each entry. */
+	on?: {
+		[ K in keyof ZenLightboxEventMap ]?: (
+			event: ZenLightboxEvent< K >
+		) => void;
+	};
 }
 
 /** How a module declares one option. */
@@ -41,11 +100,12 @@ export type OptionSpec =
 /** A text with placeholders such as `{current}`, or a function that makes one. */
 export type Label = string | ( ( values: Record< string, string > ) => string );
 
-/**
- * Every text a visitor can see or hear. A feature adds its own key. #1557 makes
- * this an interface with the first two.
- */
-export type ZenLightboxLabels = Record< never, Label >;
+/** Every text a visitor can see or hear. A feature adds its own key. */
+export interface ZenLightboxLabels {
+	/** Name of the dialog. */
+	dialog: Label;
+	close: Label;
+}
 
 /** What an item can be. Found by the library when the item does not say it. */
 export type ItemType = 'image' | 'video' | 'youtube' | 'vimeo' | 'element';

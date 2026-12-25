@@ -4,7 +4,9 @@ declare const __ZENLIGHTBOX_VERSION__: string;
 /** The version of the package. */
 export const version: string = __ZENLIGHTBOX_VERSION__;
 
+export { createLightbox } from './core/lightbox.js';
 export type {
+	CloseCause,
 	ImageItem,
 	ItemType,
 	OptionSpec,
@@ -13,4 +15,5 @@ export type {
 	ZenLightboxInstance,
 	ZenLightboxItem,
 	ZenLightboxLabels,
+	ZenLightboxOptions,
 } from './core/types.js';

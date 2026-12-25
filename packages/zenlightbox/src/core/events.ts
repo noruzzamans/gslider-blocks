@@ -6,8 +6,13 @@ import type {
 } from './types.js';
 
 /** Every name of ZenLightboxEventMap. */
-export const EVENT_NAMES =
-	[] as const satisfies readonly ( keyof ZenLightboxEventMap )[];
+export const EVENT_NAMES = [
+	'beforeopen',
+	'open',
+	'beforeclose',
+	'close',
+	'destroy',
+] as const satisfies readonly ( keyof ZenLightboxEventMap )[];
 
 /** ZenLightboxEvent for any event map `M`. */
 type EventOf< M, K extends keyof M > = Omit<

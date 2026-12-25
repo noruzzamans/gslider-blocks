@@ -19,5 +19,8 @@ export const MAX_LANGUAGE_LENGTH = 35;
 /** Shortest time an item stays in the slideshow, in ms. */
 export const MIN_SLIDESHOW_INTERVAL = 1000;
 
+/** Longest wait for the closing animation, in ms. */
+export const CLOSE_TIMEOUT = 1000;
+
 /** Time before the loading indicator shows, in ms. */
 export const LOADER_DELAY = 300;
