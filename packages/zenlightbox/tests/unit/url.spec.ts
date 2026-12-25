@@ -174,6 +174,32 @@ describe( 'on a page that is in the way', () => {
 		expect( document.baseURI ).toBe( form );
 		expect( safeUrl( 'a.jpg', 'image' ) ).toBe( A_JPG );
 	} );
+
+	it( 'leaves out the user name and password of the page', () => {
+		stubBase( 'https://user:password@example.com/shop/' );
+		expect( safeUrl( 'a.jpg', 'image' ) ).toBe( A_JPG );
+		expect( safeSrcset( 'a.jpg 2x' ) ).toBe( `${ A_JPG } 2x` );
+		expect(
+			safeUrl( 'https://user:password@example.com/a.jpg', 'image' )
+		).toBeNull();
+	} );
+
+	it( 'returns null when a function of the browser is broken', () => {
+		const broken = () => {
+			throw new Error( 'No' );
+		};
+		vi.spyOn( String.prototype, 'trim' ).mockImplementation( broken );
+		const url = safeUrl( A_JPG, 'image' );
+		vi.restoreAllMocks();
+		vi.spyOn( String.prototype, 'replace' ).mockImplementation( broken );
+		const list = safeSrcset( `${ A_JPG } 1x` );
+		vi.restoreAllMocks();
+		vi.spyOn( RegExp.prototype, 'exec' ).mockReturnValue( null );
+		const second = safeSrcset( `${ A_JPG } 1x` );
+		vi.restoreAllMocks();
+		expect( [ url, list, second ] ).toEqual( [ null, null, null ] );
+	} );
+
 	it( 'resolves nothing against a base that is no web address', () => {
 		stubBase( 'file:///C:/page.html' );
 		expect( safeUrl( 'a.jpg', 'image', allowLocal ) ).toBeNull();

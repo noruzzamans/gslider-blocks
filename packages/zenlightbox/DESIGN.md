@@ -1324,7 +1324,7 @@ require-trusted-types-for 'script'; trusted-types 'none'
 
 1. The value is a string.
 2. Trimmed, it has 1 to 2,048 characters. The address that comes out has no more either: encoding can make it longer, and a caller may check it a second time.
-3. `new URL()` parses it against the base address of the page.
+3. `new URL()` parses it against the base address of the page. A user name and a password in that base address are left out.
 4. The protocol is on the list for the purpose.
 5. It has no user name and no password.
 
@@ -1335,7 +1335,7 @@ require-trusted-types-for 'script'; trusted-types 'none'
 | `track` | `http:`, `https:`; the item reader also requires the page's own origin | nothing more |
 
 - The raw text is never tested with a pattern. The media type of a `data:` address is read from the parsed address and must equal one of the five, so an SVG `data:` address is never accepted. One without a comma has no data and is rejected.
-- `safeSrcset()` splits a list the way the HTML specification does, so a comma inside an address does not end it. A width matches `^[1-9]\d*w$` and a density `^\d+(\.\d+)?x$`. A density is more than 0, because with 0 a browser draws an image millions of pixels wide, and neither is longer than 20 characters. A list has at most 32 candidates. One bad part drops the list. Commas too many are no bad part, as in a browser.
+- `safeSrcset()` splits a list the way the HTML specification does, so a comma inside an address does not end it. A width matches `^[1-9]\d{0,4}w$` and a density `^\d+(\.\d+)?x$`. A density is at least 0.1, because near 0 a browser draws an image millions of pixels wide, and it is no longer than 20 characters. A list has at most 32 candidates. One bad part drops the list. Commas too many are no bad part, as in a browser.
 - `allowLocal` counts only as an own key with the value `true`.
 - A rejected address sets nothing, and the item shows the error state.
 
@@ -1513,7 +1513,7 @@ The icons are drawn for this project.
 | 2026-12-25 | `OptionSpec` is one form per type | A boolean option with a number as its default is then a type error | One interface with `boolean \| number`, as this record had it | Followed, #1553 |
 | 2026-12-25 | An entry of the option table is an object with named fields | The reference of #1608 and the random test of #1596 read type, default and range from it. With all 38 planned keys it costs about 60 bytes more with gzip than a list without names | A list such as `[ 'n', 300, 0, 2000 ]` | Followed, #1553 |
 | 2026-12-25 | The address that comes out has the same limit as the one that comes in | `setUrl()` checks an address that the item reader has already accepted, and must not refuse it | A limit for the text that comes in only | Followed, #1554 |
-| 2026-12-25 | A density of 0 and a descriptor of more than 20 characters drop a `srcset` | See [Addresses](#addresses). The HTML specification asks authors for more than 0 as well | The pattern alone | Followed, #1554 |
+| 2026-12-25 | A density under 0.1, a width of more than five digits and a descriptor of more than 20 characters drop a `srcset` | See [Addresses](#addresses). A density of 0.000001 made an image of 320 pixels 33,554,431 wide, and a width of 19 digits made it 0 | The pattern alone | Followed, #1554 |
 | 2026-12-25 | Touch zoom takes route A or route B | Only a run on real phones can tell | Version 1 without touch zoom | Open, #1551 |
 | 2026-12-25 | `--zenlightbox-font-size` is `0.875rem` | It follows the size the visitor chose. A theme that makes the root size smaller makes this text smaller too, so #1560 measures it | `0.875em` | Open, #1560 |
 | 2026-12-25 | The focus outline stays white and is drawn against the dark face of the button | A white outline outside the button is lost over a white image | A second outline colour, which adds a custom property | Open, #1592 |

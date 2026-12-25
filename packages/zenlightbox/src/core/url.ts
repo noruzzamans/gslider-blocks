@@ -27,14 +27,19 @@ const DATA_TYPES = [
 ];
 
 /** A width or a density between white space, or white space alone. */
-const DESCRIPTOR = /^[\t\n\f\r ]*(?:([1-9]\d*w|\d+(?:\.\d+)?x)[\t\n\f\r ]*)?$/;
+const DESCRIPTOR = /^[\t\n\f\r ]*(?:([1-9]\d{0,4}w|\d+(?:\.\d+)?x)[\t\n\f\r ]*)?$/;
 
 /** Longest descriptor: room for a density that a script worked out. */
 const MAX_DESCRIPTOR_LENGTH = 20;
 
+/** Lowest density. One near 0 makes an image millions of pixels wide. */
+const MIN_DENSITY = 0.1;
+
 /**
  * The base address of the page, or null. An element named "baseURI" replaces
- * `document.baseURI`, but not the getter of the prototype.
+ * `document.baseURI`, but not the getter of the prototype. A page opened as
+ * `https://user:password@host/` keeps both in it: they are taken out, or every
+ * relative address would have them.
  */
 export function documentBase(): string | null {
 	try {
@@ -43,7 +48,12 @@ export function documentBase(): string | null {
 			'baseURI',
 			document
 		);
-		return typeof base === 'string' ? base : null;
+		if ( typeof base !== 'string' ) {
+			return null;
+		}
+		const url = new URL( base );
+		url.username = url.password = '';
+		return url.href;
 	} catch {
 		return null;
 	}
@@ -73,13 +83,18 @@ export function safeUrl(
 	purpose: UrlPurpose,
 	options?: UrlOptions
 ): string | null {
-	const text = typeof value === 'string' ? value.trim() : '';
-	const base = documentBase();
-	const local = LOCAL_PROTOCOLS.get( purpose );
-	if ( ! text || text.length > MAX_URL_LENGTH || base === null || ! local ) {
-		return null;
-	}
 	try {
+		const text = typeof value === 'string' ? value.trim() : '';
+		const base = documentBase();
+		const local = LOCAL_PROTOCOLS.get( purpose );
+		if (
+			! text ||
+			text.length > MAX_URL_LENGTH ||
+			base === null ||
+			! local
+		) {
+			return null;
+		}
 		const url = new URL( text, base );
 		const { protocol, href } = url;
 		const isAllowed =
@@ -96,6 +111,7 @@ export function safeUrl(
 			? href
 			: null;
 	} catch {
+		// No address, or a page that has broken a function of the browser.
 		return null;
 	}
 }
@@ -110,6 +126,15 @@ export function safeSrcset(
 	value: unknown,
 	options?: UrlOptions
 ): string | null {
+	try {
+		return rebuildSrcset( value, options );
+	} catch {
+		// A page that has broken a function of the browser.
+		return null;
+	}
+}
+
+function rebuildSrcset( value: unknown, options?: UrlOptions ) {
 	const list: string[] = [];
 	let rest = typeof value === 'string' ? value : '';
 	while ( ( rest = rest.replace( /^[\t\n\f\r ,]+/, '' ) ) ) {
@@ -129,8 +154,7 @@ export function safeSrcset(
 			if (
 				! found ||
 				descriptor.length > MAX_DESCRIPTOR_LENGTH ||
-				// A density of 0 makes an image without end.
-				( descriptor && ! ( parseFloat( descriptor ) > 0 ) )
+				( descriptor && parseFloat( descriptor ) < MIN_DENSITY )
 			) {
 				return null;
 			}
