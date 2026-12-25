@@ -348,7 +348,224 @@ The option `icons` replaces drawings of the library. Its keys are those of the t
 
 ## Reference
 
-Every option, method, event and label is described in the type declarations of the package, which an editor shows as you type.
+The type declarations of the package say more about each name, and an editor shows them as you type.
+
+### Options
+
+A value of another type or outside its range counts as missing, and one warning in the console names it. The options from `counter` on belong to modules. Without the module they are unknown.
+
+<!-- reference:options -->
+
+| Name | Type | Default | Range | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `items` | `ZenLightboxItem[]` | an empty list | up to 2,000 | What is shown. See [Items](#items) |
+| `engine` | `EngineFactory` | see [Requirements](#requirements) | | What moves the items. Nothing opens without one |
+| `modules` | `ZenLightboxModule[]` | see [Requirements](#requirements) | | The features beside the core. See [Modules](#modules) |
+| `loop` | `boolean` | `true` | | Goes on with the first item after the last |
+| `slideDuration` | `number` | `300` | 0 to 2000 | Length of a move, in milliseconds |
+| `preload` | `number` | `1` | 0 to 2 | How many neighbours are loaded ahead on each side. A whole number |
+| `loadTimeout` | `number` | `20000` | 1000 to 120000 | Longest wait for an item, in milliseconds |
+| `referrerPolicy` | `'strict-origin-when-cross-origin' \| 'no-referrer'` | `'strict-origin-when-cross-origin'` | | What the host of an image learns about the page. See [Privacy and page policy](#privacy-and-page-policy) |
+| `allowLocalSources` | `boolean` | `false` | | Also takes `blob:` addresses and `data:` images. For code only |
+| `labels` | `Partial<ZenLightboxLabels>` | English | | The texts. See [Labels](#labels) |
+| `lang` | `string` | `''` | up to 35 characters | Language of the dialog. Taken from the page when empty |
+| `dir` | `'auto' \| 'ltr' \| 'rtl'` | `'auto'` | | Direction of the dialog. `auto` takes that of the opener |
+| `className` | `string` | `''` | up to 500 characters | Classes for the dialog, with spaces between them. One that starts with `is-`, `has-` or `zenlightbox` is left out |
+| `toolbar` | `(string \| ToolbarButton)[]` | `zoom-out`, `zoom-in`, `slideshow`, `thumbnails` | | The buttons, in this order. See [Toolbar and icons](#toolbar-and-icons) |
+| `icons` | `Partial<Record<IconName, Icon>>` | the drawings of the library | | Other drawings, by name |
+| `shortcuts` | `boolean` | `true` | | The keys `+`, `=`, `-` and `0` of the zoom, and Space for the slideshow |
+| `closeOnBackdrop` | `boolean` | `true` | | A click beside the item closes |
+| `scrollLock` | `'contain' \| 'root'` | `'contain'` | | How the page behind is kept still. `contain` writes nothing outside the dialog, `root` also hides the overflow of `<html>` |
+| `returnFocus` | `'opener' \| 'current'` | `'opener'` | | Where focus goes at close: to the element that opened, or to the `opener` of the item shown last |
+| `focusFallback` | `HTMLElement \| null` | `null` | | Gets focus when that element is gone |
+| `on` | `object` | none | | Listeners by the name of the event, the same as calls of `on()` |
+| `counter` | `boolean` | `true` | | The module `counter` |
+| `caption` | `boolean` | `true` | | The module `caption` |
+| `thumbnails` | `boolean` | `false` | | The module `thumbnails` |
+| `thumbnailsOpen` | `boolean` | `true` | | Whether the row is shown at open. In a window lower than 480 pixels it starts hidden |
+| `zoom` | `boolean` | `true` | | The module `zoom` |
+| `zoomStep` | `number` | `0.5` | 0.1 to 2 | What a button or a key adds to the ratio |
+| `zoomMax` | `number` | `4` | 1 to 8 | The highest ratio. A small file stops earlier |
+| `zoomClick` | `boolean` | `true` | | A click on the image zooms to that place, and back |
+| `zoomWheel` | `boolean` | `true` | | The mouse wheel zooms |
+| `slideshow` | `boolean` | `false` | | The module `slideshow` |
+| `slideshowInterval` | `number` | `4000` | 1000 to 60000 | How long each item stays, in milliseconds |
+| `slideshowAutoStart` | `boolean` | `false` | | Plays from the start. Not for a visitor who asked for less motion |
+| `idle` | `boolean` | `false` | | The module `idle` |
+| `idleDelay` | `number` | `3000` | 1000 to 60000 | Time without activity before the controls fade, in milliseconds |
+| `video` | `boolean` | `true` | | The module `video` |
+| `embed` | `boolean` | `true` | | The module `embed` |
+
+<!-- /reference:options -->
+
+### Methods and properties
+
+None of them throws. A method that belongs to a module returns whether it changed something, and always false while that module is not there.
+
+<!-- reference:methods -->
+
+| Name | Returns | What it does |
+| :--- | :--- | :--- |
+| `index` | number | The current item, counted from 0. While closed, the one shown last. Read only |
+| `items` | array | The list as the library keeps it: frozen copies. Read only |
+| `isOpen` | boolean | True until the dialog is gone, so also while it fades out. Read only |
+| `open` | boolean | `open( index, { opener } )` opens, and returns whether it did. While open it is the same as `goTo()` |
+| `close` | boolean | Returns whether it started to close |
+| `goTo` | boolean | `goTo( index, { animate } )` moves to an item. `index` of the lightbox follows with the event `change`, which may come later |
+| `next` | boolean | One item forward. False at the end without `loop` |
+| `prev` | boolean | One item back, by the same rules |
+| `setItems` | nothing | `setItems( items )` replaces the list. An empty one closes |
+| `update` | nothing | Measures again. The library does so itself when its size changes |
+| `zoomIn` | boolean | One step in. Module `zoom` |
+| `zoomOut` | boolean | One step out. Module `zoom` |
+| `zoomTo` | boolean | `zoomTo( ratio, { x, y } )` zooms to a ratio, at a point of the window if you give one. Module `zoom` |
+| `zoomReset` | boolean | Back to the fitted image. Module `zoom` |
+| `toggleFullscreen` | boolean | For a module of your own. The library has none that provides it, so it returns false |
+| `toggleSlideshow` | boolean | Plays or pauses. `true` or `false` says which. Module `slideshow` |
+| `toggleThumbnails` | boolean | Shows or hides the row, in the same way. Module `thumbnails` |
+| `destroy` | nothing | Closes at once and removes every element, listener and timer. It cannot be opened again |
+| `on` | function | `on( type, handler )` adds a listener. What it returns removes it |
+| `off` | nothing | `off( type, handler )` removes a listener |
+
+<!-- /reference:methods -->
+
+Beside `createLightbox()` and `bindGallery()` the package exports:
+
+- `isSupported()`: whether the browser has modal dialogs.
+- `parseVideoUrl( address )`: what the library reads from the page address of a YouTube or Vimeo video, or `null`.
+- `createSvg( viewBox, paths )`: an icon from path data.
+- `version`: the version of the package.
+
+### Events
+
+`lightbox.on( 'change', ( { detail } ) => { … } )` listens. An event that can be cancelled has `preventDefault()`, which counts only until the listener returns.
+
+<!-- reference:events -->
+
+| Name | `detail` | Can be cancelled | When |
+| :--- | :--- | :--- | :--- |
+| `beforeopen` | `index`, `item`, `opener`, `originalEvent` | yes | Before anything is built. `originalEvent` is the click on a link, or `null` |
+| `open` | `index`, `item`, `opener` | no | It is open |
+| `change` | `index`, `previousIndex`, `item`, `cause` | no | Another item is shown. Not for the first one. `cause` is `api`, `button`, `key`, `drag`, `thumbnail` or `slideshow` |
+| `settle` | `index`, `item` | no | The move has finished. Once for several quick ones |
+| `load` | `index`, `item` | no | An item can be seen. Also one that is loaded ahead |
+| `error` | `index`, `item`, `reason` | no | An item cannot be shown. Also one that is loaded ahead, and once for each try. `reason` is `invalid`, `unsupported`, `network` or `timeout` |
+| `zoom` | `index`, `ratio`, `previousRatio` | no | The ratio changed. 1 is the fitted image |
+| `video` | `index`, `item`, `playing` | no | A video file started or stopped |
+| `slideshow` | `playing` | no | The slideshow began to play, or stopped |
+| `beforeclose` | `index`, `item`, `cause` | yes | Before it closes. `cause` is `api`, `button`, `escape` or `backdrop`. The browser may close it all the same |
+| `close` | `index`, `item` | no | The dialog is gone. Once for each `open` |
+| `destroy` | nothing | no | The last event of a lightbox |
+
+<!-- /reference:events -->
+
+### Labels
+
+A label is a text or a function that gets the values of the placeholders and returns one.
+
+<!-- reference:labels -->
+
+| Key | English | Placeholders | Used for |
+| :--- | :--- | :--- | :--- |
+| `dialog` | `Media viewer` | | Name of the dialog |
+| `close` | `Close` | | The close button |
+| `previous` | `Previous` | | The arrow back |
+| `next` | `Next` | | The arrow forward |
+| `loading` | `Loading` | | Name of the loading indicator |
+| `error` | `This item could not be loaded.` | | In place of an item that cannot be shown |
+| `retry` | `Try again` | | The button below that text |
+| `toolbar` | `Viewer controls` | | Name of the row of buttons |
+| `playVideo` | `Play video` | | Play button of a YouTube or Vimeo item without `alt` |
+| `playVideoNamed` | `Play video: {text}` | `{text}` | The same with `alt` |
+| `embedPlayer` | `{provider} video player` | `{provider}` | Name of the player frame |
+| `embedNotice` | `Playing this video loads content from {provider}.` | `{provider}` | The line under the play button |
+| `counter` | `{current} of {total}` | `{current}`, `{total}` | The visible position |
+| `imagePosition` | `Image {current} of {total}` | `{current}`, `{total}` | Name of the slide of an image, spoken on arrival |
+| `videoPosition` | `Video {current} of {total}` | `{current}`, `{total}` | The same for a video |
+| `itemPosition` | `Item {current} of {total}` | `{current}`, `{total}` | The same for an element |
+| `positionWithText` | `{position}: {text}` | `{position}`, `{text}` | Joins the position and the text of the item |
+| `caption` | `Caption` | | Name of a caption that scrolls |
+| `thumbnails` | `Thumbnails` | | Name of the row of thumbnails |
+| `zoomIn` | `Zoom in` | | Zoom button |
+| `zoomOut` | `Zoom out` | | Zoom button |
+| `zoomReset` | `Reset zoom` | | Zoom button |
+| `zoomLevel` | `Zoom {percent}%` | `{percent}` | Spoken after a zoom |
+| `panUp` | `Move image up` | | Button that moves a zoomed image |
+| `panDown` | `Move image down` | | Button that moves a zoomed image |
+| `panLeft` | `Move image left` | | Button that moves a zoomed image |
+| `panRight` | `Move image right` | | Button that moves a zoomed image |
+| `playSlideshow` | `Play slideshow` | | The slideshow button while it is paused |
+| `pauseSlideshow` | `Pause slideshow` | | The slideshow button while it plays |
+| `slideshowStarted` | `Slideshow started` | | Spoken when it starts |
+| `slideshowPaused` | `Slideshow paused` | | Spoken when it stops |
+| `showThumbnails` | `Show thumbnails` | | The button for the row while that is hidden |
+| `hideThumbnails` | `Hide thumbnails` | | The button for the row while that is shown |
+
+<!-- /reference:labels -->
+
+### Custom properties
+
+[Styling](#styling) shows how to set them.
+
+<!-- reference:properties -->
+
+| Name | Default | Used for |
+| :--- | :--- | :--- |
+| `--zenlightbox-backdrop-color` | `#000` | Colour of the dark layer |
+| `--zenlightbox-backdrop-opacity` | `0.95` | How dense that layer is |
+| `--zenlightbox-color` | `#fff` | Text and icons |
+| `--zenlightbox-font-family` | `inherit` | Font of every text |
+| `--zenlightbox-font-size` | `max(0.875rem, 0.875em)` | Size of every text |
+| `--zenlightbox-line-height` | `1.5` | Line height of every text |
+| `--zenlightbox-edge` | `16px` | Space between the controls and the edge of the screen |
+| `--zenlightbox-gap` | `8px` | Space between controls |
+| `--zenlightbox-stage-padding` | `16px` | Space around the item |
+| `--zenlightbox-media-radius` | `0` | Corners of images and videos |
+| `--zenlightbox-control-size` | `44px` | Width and height of a button |
+| `--zenlightbox-icon-size` | `24px` | Width and height of its icon |
+| `--zenlightbox-control-color` | `var(--zenlightbox-color)` | Icon of a button |
+| `--zenlightbox-control-background` | `rgb(0 0 0 / 0.5)` | Face of a button |
+| `--zenlightbox-control-background-hover` | `rgb(0 0 0 / 0.8)` | The same under the mouse |
+| `--zenlightbox-control-radius` | `50%` | Corners of a button |
+| `--zenlightbox-focus-color` | `#fff` | The focus ring |
+| `--zenlightbox-focus-width` | `2px` | Its width |
+| `--zenlightbox-focus-offset` | `-4px` | Its distance. Below 0 it lies on the button |
+| `--zenlightbox-loader-size` | `32px` | The loading indicator |
+| `--zenlightbox-loader-color` | `var(--zenlightbox-color)` | The loading indicator |
+| `--zenlightbox-error-color` | `var(--zenlightbox-color)` | The text of an error |
+| `--zenlightbox-error-border-color` | `rgb(255 255 255 / 0.5)` | Edge of the button "Try again" |
+| `--zenlightbox-idle-opacity` | `0` | Controls that the module `idle` has faded |
+| `--zenlightbox-duration` | `250ms` | Fade of the dialog and the controls, and the move of a zoom. `slideDuration` is the move between items |
+| `--zenlightbox-easing` | `ease` | The same motions |
+| `--zenlightbox-caption-color` | `var(--zenlightbox-color)` | Text of the caption |
+| `--zenlightbox-caption-background` | `rgb(0 0 0 / 0.6)` | Behind the caption |
+| `--zenlightbox-caption-max-width` | `65ch` | Longest line of the caption |
+| `--zenlightbox-caption-max-height` | `30vh` | A longer caption scrolls |
+| `--zenlightbox-caption-align` | `center` | Alignment of the caption |
+| `--zenlightbox-counter-color` | `var(--zenlightbox-color)` | The position |
+| `--zenlightbox-thumbnail-size` | `64px` | Width and height of a thumbnail |
+| `--zenlightbox-thumbnail-gap` | `8px` | Space between them |
+| `--zenlightbox-thumbnail-radius` | `4px` | Their corners |
+| `--zenlightbox-thumbnail-opacity` | `0.6` | Those that are not the current one |
+| `--zenlightbox-thumbnail-outline-color` | `#fff` | Edge of the current one |
+| `--zenlightbox-video-max-width` | `1280px` | Widest video or player |
+
+<!-- /reference:properties -->
+
+The script sets these. Your stylesheet can read them, and should not set them:
+
+<!-- reference:script-properties -->
+
+| Name | Default | Used for |
+| :--- | :--- | :--- |
+| `--zenlightbox-media-ratio` | none | Shape of the item, such as `1600 / 1200` |
+| `--zenlightbox-media-width` | none | Width of its file |
+| `--zenlightbox-zoom-scale` | none | The zoom ratio |
+| `--zenlightbox-zoom-x` | none | How far a zoomed image was moved sideways |
+| `--zenlightbox-zoom-y` | none | How far it was moved up or down |
+| `--zenlightbox-scrollbar-width` | none | On `<html>` with `scrollLock: 'root'`: the space that the scrollbar took |
+
+<!-- /reference:script-properties -->
 
 ## Styling
 
@@ -366,7 +583,7 @@ const lightbox = createLightbox( { items, className: 'my-lightbox' } );
 }
 ```
 
-A property on `:root` or `body` changes nothing, because the default on the dialog is nearer. These are the ones used most:
+A property on `:root` or `body` changes nothing, because the default on the dialog is nearer. These are the ones used most; [Custom properties](#custom-properties) lists all of them:
 
 | Property | Default |
 | :--- | :--- |
