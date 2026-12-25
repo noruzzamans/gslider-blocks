@@ -119,10 +119,13 @@
  * Only with `scrollLock: 'root'`, and the only rules outside the dialog. The
  * script sets the property when a scrollbar has to go: the gutter keeps its
  * place, and in Safari, which gives the gutter away, a padding of that width.
- * Safari has the bar on the left of a page that runs from right to left.
+ * Safari has the bar on the left of a page that runs from right to left. The
+ * second class says that the window takes its overflow from the body: a root that
+ * hides its own would make the body a scroller, and the page would jump.
  */
 @media screen {
-	html.zenlightbox-scroll-lock {
+	html.zenlightbox-scroll-lock:not(.zenlightbox-scroll-lock--body),
+	html.zenlightbox-scroll-lock.zenlightbox-scroll-lock--body > body {
 		overflow: hidden;
 	}
 

@@ -3,9 +3,10 @@
  * that would scroll it, and the stylesheet the touches. `lockRoot()` is the
  * switch for a page where that is not enough.
  */
-import { documentRoot } from './dom.js';
+import { documentBody, documentRoot } from './dom.js';
 
 const LOCK_CLASS = 'zenlightbox-scroll-lock';
+const BODY_CLASS = `${ LOCK_CLASS }--body`;
 const WIDTH_PROPERTY = '--zenlightbox-scrollbar-width';
 
 /** The keys that scroll, and whether they go down or to the right. */
@@ -138,6 +139,74 @@ export function guardKeys( event: KeyboardEvent ) {
 	}
 }
 
+/**
+ * For `keydown` on the root. A key goes to the body when nothing has focus, as
+ * after a script took it away, and never passes the dialog then.
+ */
+export function guardLostKeys( event: KeyboardEvent, dialog: Element ) {
+	const { target } = event;
+	if (
+		( target === documentBody() || target === documentRoot() ) &&
+		isScrollKey( event ) &&
+		isOnTop( dialog )
+	) {
+		event.preventDefault();
+	}
+}
+
+/**
+ * Whether no other modal dialog lies above. The background of one covers the
+ * whole window, and what it makes inert is not found at a point.
+ */
+function isOnTop( dialog: Element ) {
+	const { innerWidth, innerHeight } = window;
+	return dialog.contains(
+		Document.prototype.elementFromPoint.call(
+			document,
+			innerWidth / 2,
+			innerHeight / 2
+		)
+	);
+}
+
+/**
+ * For `mousedown` on the dialog. The middle button starts a scroll that follows
+ * the mouse, of the page when nothing here can scroll.
+ */
+export function guardMiddleButton( event: MouseEvent ) {
+	const ways = [ true, false ];
+	if (
+		event.button === 1 &&
+		! ways.some( ( sideways ) =>
+			ways.some( ( forward ) => canScroll( event, sideways, forward ) )
+		)
+	) {
+		event.preventDefault();
+	}
+}
+
+/**
+ * Whether the window takes its overflow from the body. A class on the root that
+ * hides the overflow there would make the body scroll on its own then: a body as
+ * high as the window would take the whole page with it, back to the top.
+ */
+function isBodyInCharge( root: Element, body: Element | null ) {
+	if ( ! body ) {
+		return false;
+	}
+	const styles = [ getComputedStyle( root ), getComputedStyle( body ) ];
+	return (
+		styles[ 0 ]!.overflow === 'visible' &&
+		/auto|hidden|scroll/.test( styles[ 1 ]!.overflow ) &&
+		// Any containment keeps the overflow of the body to itself.
+		! styles.some( ( { contain, containerType } ) =>
+			/content|layout|paint|size|strict|style/.test(
+				`${ contain } ${ containerType }`
+			)
+		)
+	);
+}
+
 /** The open lightboxes that hold the root, and what frees it. */
 let holders = 0;
 let restore = () => {};
@@ -156,14 +225,15 @@ function hideOverflow() {
 	) {
 		root.style.setProperty( WIDTH_PROPERTY, '0px' );
 	}
-	root.classList.add( LOCK_CLASS );
+	const isByBody = isBodyInCharge( root, documentBody() );
+	root.classList.add( LOCK_CLASS, ...( isByBody ? [ BODY_CLASS ] : [] ) );
 	// Safari gives the place away all the same: a padding takes it.
 	const gained = root.getBoundingClientRect().width - width;
 	if ( gained > 0 ) {
 		root.style.setProperty( WIDTH_PROPERTY, `${ gained }px` );
 	}
 	return () => {
-		root.classList.remove( LOCK_CLASS );
+		root.classList.remove( LOCK_CLASS, BODY_CLASS );
 		root.style.removeProperty( WIDTH_PROPERTY );
 		if ( ! hadClass && ! root.classList.length ) {
 			root.removeAttribute( 'class' );

@@ -1151,6 +1151,47 @@ it( 'locks the root only when asked, and frees it in each case', () => {
 	prototype.showModal = showModal;
 } );
 
+it.each( [
+	[ 'takes it away', ( dialog: Element ) => dialog.remove() ],
+	[
+		'puts it somewhere else',
+		( dialog: Element ) => {
+			modal.delete( dialog );
+			const box = document.createElement( 'div' );
+			document.body.append( box );
+			box.append( dialog );
+		},
+	],
+	[
+		'hides it',
+		( dialog: Element ) => dialog.setAttribute( 'style', 'display: none' ),
+	],
+] )( 'does not open when the page %s while focus moves', ( _, act ) => {
+	const opener = document.createElement( 'button' );
+	document.body.append( opener );
+	opener.focus( { preventScroll: true } );
+	const { focus } = HTMLElement.prototype;
+	const { lightbox, log } = create( { scrollLock: 'root' } );
+	const spy = vi
+		.spyOn( HTMLElement.prototype, 'focus' )
+		.mockImplementation( function ( this: HTMLElement, options ) {
+			focus.call( this, options );
+			if ( this.localName === 'dialog' ) {
+				act( this );
+			}
+		} );
+	expect( lightbox.open( 0, { opener } ) ).toBe( false );
+	spy.mockRestore();
+	expect( lightbox.isOpen ).toBe( false );
+	expect( log ).toEqual( [ 'beforeopen' ] );
+	expect( dialogs() ).toHaveLength( 0 );
+	expect( document.documentElement.getAttributeNames() ).toEqual( [] );
+	expect( document.activeElement ).toBe( opener );
+	// The next one opens as ever.
+	expect( lightbox.open() ).toBe( true );
+	lightbox.destroy();
+} );
+
 it( 'keeps the wheel and the keys in the dialog', () => {
 	const { lightbox } = create();
 	lightbox.open();
@@ -1171,7 +1212,18 @@ it( 'keeps the wheel and the keys in the dialog', () => {
 	const down = () => new MouseEvent( 'mousedown', options );
 	expect( send( backdrop, down() ) ).toBe( true );
 	expect( send( button, down() ) ).toBe( false );
+	// The middle button starts a scroll that follows the mouse.
+	const middle = () =>
+		new MouseEvent( 'mousedown', { button: 1, ...options } );
+	expect( send( button, middle() ) ).toBe( true );
+	expect( send( document.body, middle() ) ).toBe( false );
+	// A key while nothing has focus.
+	const { prototype } = Document;
+	prototype.elementFromPoint = () => backdrop;
+	expect( press( document.body, 'PageDown' ) ).toBe( true );
 	lightbox.destroy();
+	expect( press( document.body, 'PageDown' ) ).toBe( false );
+	Reflect.deleteProperty( prototype, 'elementFromPoint' );
 } );
 
 it( 'ends every listener with the dialog', () => {
@@ -1183,9 +1235,11 @@ it( 'ends every listener with the dialog', () => {
 			this: EventTarget,
 			...args: Parameters< typeof add >
 		) {
-			expect( dialogs()[ 0 ]?.contains( this as Node ) ?? true ).toBe(
-				true
-			);
+			// Outside the dialog only the root, for a key without focus.
+			expect(
+				this === document.documentElement ||
+					( dialogs()[ 0 ]?.contains( this as Node ) ?? true )
+			).toBe( true );
 			signals.push(
 				( args[ 2 ] as AddEventListenerOptions ).signal as AbortSignal
 			);
@@ -1194,7 +1248,7 @@ it( 'ends every listener with the dialog', () => {
 	const { lightbox } = create();
 	for ( let count = 0; count < 3; count++ ) {
 		lightbox.open();
-		expect( signals ).toHaveLength( 7 * ( count + 1 ) );
+		expect( signals ).toHaveLength( 9 * ( count + 1 ) );
 		lightbox.close();
 		expect( signals.every( ( { aborted } ) => aborted ) ).toBe( true );
 	}

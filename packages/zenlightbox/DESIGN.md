@@ -457,7 +457,8 @@ A listener receives one event object. Two events can be cancelled with `preventD
 - `index` changes, and `change` is emitted, when the engine reports the change, not when it is asked for.
 - A cause outside `ChangeCause` counts as `api`. Escape and the back gesture of Android, where the browser sends it, close with the cause `escape`.
 - The browser may close the dialog by itself, for example after a second Escape. That close cannot be cancelled and ends with `close` like any other.
-- Each `open` is followed by exactly one `close`. When a script of the page closes the dialog itself, there is no `beforeclose`. The same when it takes the dialog out of the document, moves it or replaces the body: the dialog is modal no more, `isOpen` is false at once, and one observer notices it before the next task of the page. The page is then free, focus is returned and `close` is emitted. A call of `open()`, `close()` or `destroy()` before that does the same first.
+- `open()` returns false, and leaves nothing behind, when a script of the page hides, closes, moves or removes the dialog while focus goes into it. There is no `open` event then.
+- Each `open` is followed by exactly one `close`. When a script of the page closes the dialog itself, there is no `beforeclose`. The same when it takes the dialog out of the document, puts it somewhere else with `append()` or a similar method, or replaces the body: the dialog is modal no more, `isOpen` is false at once, and one observer notices it before the next task of the page. A dialog that is moved with `moveBefore()` stays modal and open. The page is then free, focus is returned and `close` is emitted. A call of `open()`, `close()` or `destroy()` before that does the same first.
 - A method may be called from any listener:
 
   | Called from | `open()` | `close()` | `destroy()` |
@@ -1184,7 +1185,8 @@ dialog.zenlightbox                         aria-label, lang, dir, autofocus; ope
 | `zenlightbox-backdrop` | The background | #1557 |
 | `zenlightbox-close` | Close button | #1557 |
 | `zenlightbox-icon` | Every icon | #1557 |
-| `zenlightbox-scroll-lock` | `<html>`, and only with `scrollLock: 'root'`. The only class written outside the dialog | #1559 |
+| `zenlightbox-scroll-lock` | `<html>`, and only with `scrollLock: 'root'`. This class and the next are the only ones written outside the dialog | #1559 |
+| `zenlightbox-scroll-lock--body` | `<html>`, together with the class above, on a page where the window takes its overflow from `<body>` | #1559 |
 | `zenlightbox-stage` | The area in which items move | #1561 |
 | `zenlightbox-track` | The element that the engine moves | #1561 |
 | `zenlightbox-slide` | One per item | #1561 |
@@ -1325,12 +1327,14 @@ A modal dialog stops clicks and focus on the page behind, but not its scroll. `s
 
 - **Wheel and keys:** the dialog cancels a `wheel` event, and a `keydown` of Space, Page Up, Page Down, Home, End or an arrow, unless something in the dialog can still scroll that way. One that is `overflow: hidden` or `clip` does not count.
 - **Keys that are left alone:** all of them in a text field, a list, a player or editable text; all but Space on a slider; Space on a button or a checkbox; Space and the arrows on a radio button; left and right with Alt, Ctrl or Cmd, which go back in the history or to another tab.
+- **Keys while nothing has focus:** they go to `<body>` and never pass the dialog. A listener on `<html>` cancels the same keys there, unless another modal dialog lies above. A key that goes to an element of the page is never touched.
+- **Middle button:** a press on the dialog is cancelled, because it starts a scroll that follows the mouse, unless something under it can scroll.
 - **Wheel with Ctrl** is the zoom of the browser and is left alone.
 - **Touch:** `touch-action: none`, so neither one finger nor two move or zoom the page.
 - **A drag that starts on the background** is cancelled: Safari scrolls the page when it passes the edge of the window.
 - **No event is stopped.** A script of the page still gets each one.
 
-`scrollLock: 'root'` adds `overflow: hidden` on `<html>`. The place of the scrollbar stays free through `scrollbar-gutter: stable`, and in Safari, which gives that place away, through `padding-inline-end`. Lightboxes that are open are counted, and the last one frees the root. An attribute that was not there before is gone afterwards. On paper the rules do not apply. The page is never scrolled by the library.
+`scrollLock: 'root'` adds `overflow: hidden` on `<html>`, or on `<body>` where the window takes its overflow from there: when `<html>` is `visible`, `<body>` has `auto`, `scroll` or `hidden`, and neither has a containment. With the rule on `<html>` such a body would become a scroller of its own. One as high as the window would then lose the place on the page, and a sticky element would let go. A theme that insists on another overflow of the body with `!important` may keep the scroll of the window, and the place stays. The place of the scrollbar stays free through `scrollbar-gutter: stable`, and in Safari, which gives that place away, through `padding-inline-end`. Lightboxes that are open are counted, and the last one frees the root. An attribute that was not there before is gone afterwards. On paper the rules do not apply. The page is never scrolled by the library.
 
 Limits of `contain`, the default:
 
@@ -1338,13 +1342,21 @@ Limits of `contain`, the default:
 - A script of the page that listens for `wheel` and scrolls on its own goes on when it does not look at `defaultPrevented`, or when it listens before the dialog does (`capture`). `root` does not stop `scrollTo()` either.
 - A field or a player that does nothing with a key passes it on to the page. Version 1 builds no field.
 - A touch that began before the lightbox opened goes on scrolling to its end. `root` ends it.
+- The wheel over the scrollbar of the page scrolls it.
 - Firefox on a Mac scrolls the page with Ctrl and the wheel.
 
 Limits of `root`:
 
 - In Safari, and only where it draws a classic scrollbar, an element fixed to the viewport grows by the width of the bar. With `dir="rtl"` on `<body>` instead of `<html>` the content moves by that width, and a `padding` of the theme on the end side of `<html>` is replaced.
-- When the page hides `overflow-x` on `<body>`, the body becomes a scroll container of its own while the lightbox is open. A `position: sticky` element then lets go.
+- In that Safari, a `transition` on every element, or a centred `max-width` on `<html>`, moves the content.
+- In Chrome and Firefox the free place of the scrollbar shows as a strip beside the dark layer.
+- In Chrome a block of `100vw` loses the width of the scrollbar.
+- An element fixed to the bottom drops by the height of a horizontal scrollbar.
+- When a script moved the dialog with `moveBefore()` and then removes it, the page stays locked until the next call of a method.
+- A page that replaces `<html>` or calls `document.write()` loses the lock.
 - Two copies of the library on one page count apart.
+
+In both modes Safari scrolls the page to the element that had focus, when that is out of view and the lightbox closes in the same task in which it opened.
 
 ## Rules
 
@@ -1586,6 +1598,8 @@ The icons are drawn for this project.
 | 2026-12-25 | The browser decides whether the opener shows a focus ring after the close | Each one goes by the last input: none after the mouse. The option `focusVisible` changed nothing in Chrome and Firefox, and in WebKit only turned the ring on | `focus( { focusVisible } )` | Followed, #1558 |
 | 2026-12-25 | An observer notices a dialog that the page took away | With `scrollLock: 'root'` the page would stay locked until the next call | `close` with the next call only | Decided, #1559 |
 | 2026-12-25 | The root lock keeps the place of the scrollbar with `scrollbar-gutter`, and with a padding only where that gives the place away | The gutter also holds elements fixed to the viewport | The padding everywhere | Decided, #1559 |
+| 2026-12-25 | The root lock hides the overflow of the body where the window takes it from there | The page keeps its place, a sticky element stays, and a theme with `!important` cannot make the page jump | `overflow: visible` on the body: such a theme wins, and the page goes back to the top | Decided, #1559 |
+| 2026-12-25 | One key listener outside the dialog, on `<html>` | A key without focus goes to the body and scrolled the page. It acts only then, and only while no other modal dialog lies above | Bringing focus back: that is #1565, and a key may come before it | Decided, #1559 |
 | 2026-12-25 | That padding is on the logical end side | Safari draws the scrollbar of a right-to-left page on the left | `padding-right` | Decided, #1559 |
 | 2026-12-25 | Touch zoom takes route A or route B | Only a run on real phones can tell | Version 1 without touch zoom | Open, #1551 |
 | 2026-12-25 | `--zenlightbox-font-size` is `0.875rem` | It follows the size the visitor chose. A theme that makes the root size smaller makes this text smaller too, so #1560 measures it | `0.875em` | Open, #1560 |

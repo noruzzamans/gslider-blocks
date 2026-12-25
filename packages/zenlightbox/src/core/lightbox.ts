@@ -9,7 +9,13 @@ import {
 import { normalizeItems } from './items.js';
 import { readDirection, readLanguage } from './labels.js';
 import { readKeys, readOptions } from './options.js';
-import { guardKeys, guardWheel, lockRoot } from './scroll.js';
+import {
+	guardKeys,
+	guardLostKeys,
+	guardMiddleButton,
+	guardWheel,
+	lockRoot,
+} from './scroll.js';
 import { afterAnimations, buildShell } from './shell.js';
 import type {
 	CloseCause,
@@ -38,10 +44,10 @@ interface Session {
 const OPEN_OPTIONS = { opener: { type: 'element', default: null } } as const;
 
 /**
- * False when a script of the page closed the dialog, took it away or moved it. A
- * dialog that was moved is still there, but the page behind it is free again.
+ * False when a script of the page closed the dialog, took it away or put it
+ * somewhere else, which frees the page behind although the dialog is there.
  */
-const isShown = ( { dialog }: Session ) =>
+const isShown = ( dialog: HTMLDialogElement ) =>
 	dialog.isConnected && dialog.open && dialog.matches( ':modal' );
 
 /** Moves a number into the list. A fraction and any other value count as 0. */
@@ -111,7 +117,7 @@ export function createLightbox(
 
 	/** Finishes what a script of the page has closed behind our back. */
 	function catchUp() {
-		if ( session && ! isShown( session ) ) {
+		if ( session && ! isShown( session.dialog ) ) {
 			finish();
 		}
 	}
@@ -197,17 +203,26 @@ export function createLightbox(
 				signal,
 			} );
 			dialog.addEventListener( 'keydown', guardKeys, { signal } );
+			dialog.addEventListener( 'mousedown', guardMiddleButton, {
+				signal,
+			} );
+			documentRoot().addEventListener(
+				'keydown',
+				( event ) => guardLostKeys( event, dialog ),
+				{ signal }
+			);
 			const body = documentBody()!;
 			body.append( dialog );
 			dialog.showModal();
-			// The page may stop it, hide every dialog or call destroy() while
-			// focus moves. A modal dialog nobody sees would block the page. The
-			// question also makes the browser work out where the fade starts.
-			const { display, visibility } = getComputedStyle( dialog );
 			// Chrome starts on the first button, where Enter would close.
 			moveFocus( dialog );
+			// The page may stop it, hide every dialog, take this one away or
+			// call destroy() while focus moves. A modal dialog nobody sees would
+			// block the page. The question also makes the browser work out where
+			// the fade starts.
+			const { display, visibility } = getComputedStyle( dialog );
 			if (
-				dialog.open &&
+				isShown( dialog ) &&
 				! isDestroyed &&
 				display !== 'none' &&
 				visibility !== 'hidden'
@@ -236,6 +251,8 @@ export function createLightbox(
 		}
 		controller.abort();
 		shell?.dialog.remove();
+		// The browser forgets it when the page took the dialog away.
+		returnFocus( [ previous ], previous );
 		return null;
 	}
 
@@ -247,7 +264,7 @@ export function createLightbox(
 			return items;
 		},
 		get isOpen() {
-			return !! session && isShown( session );
+			return !! session && isShown( session.dialog );
 		},
 
 		open( at?: number, openOptions?: { opener?: HTMLElement | null } ) {

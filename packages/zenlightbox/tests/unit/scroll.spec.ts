@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
 	canScroll,
 	guardKeys,
+	guardLostKeys,
+	guardMiddleButton,
 	guardWheel,
 	isScrollKey,
 	lockRoot,
@@ -172,6 +174,95 @@ describe( 'the keys', () => {
 	} );
 } );
 
+describe( 'a key while nothing has focus', () => {
+	const lost = ( event: Event ) =>
+		guardLostKeys( event as KeyboardEvent, layer );
+	let top: Element | null;
+	beforeEach( () => {
+		top = layer;
+		root.addEventListener( 'keydown', lost );
+		Document.prototype.elementFromPoint = () => top;
+	} );
+	afterEach( () => {
+		root.removeEventListener( 'keydown', lost );
+		Reflect.deleteProperty( Document.prototype, 'elementFromPoint' );
+	} );
+
+	it( 'does not scroll the page', () => {
+		top = add( '<p></p>' );
+		for ( const target of [ document.body, root ] ) {
+			expect( KEYS.every( ( key ) => press( target, key ) ) ).toBe(
+				true
+			);
+			expect( press( target, 'a' ) ).toBe( false );
+			expect( press( target, 'ArrowLeft', { altKey: true } ) ).toBe(
+				false
+			);
+		}
+	} );
+
+	it( 'is left to every element and to a dialog above', () => {
+		const field = document.createElement( 'input' );
+		document.body.append( field );
+		expect( KEYS.some( ( key ) => press( field, key ) ) ).toBe( false );
+		for ( const other of [ field, document.body, null ] ) {
+			top = other;
+			expect( press( document.body, 'End' ) ).toBe( false );
+		}
+		field.remove();
+	} );
+
+	it( 'finds the body of a page that hides it', () => {
+		for ( const name of [ 'body', 'elementFromPoint' ] ) {
+			Object.defineProperty( document, name, {
+				configurable: true,
+				value: document.createElement( 'form' ),
+			} );
+			expect( press( document.body, 'End' ) ).toBe( name !== 'body' );
+			expect( press( document.querySelector( 'body' )!, 'End' ) ).toBe(
+				true
+			);
+			Reflect.deleteProperty( document, name );
+		}
+	} );
+} );
+
+describe( 'the middle button', () => {
+	const push = ( target: Element, button: number ) =>
+		isCancelled(
+			target,
+			new MouseEvent( 'mousedown', {
+				bubbles: true,
+				cancelable: true,
+				button,
+			} )
+		);
+	beforeEach( () =>
+		layer.addEventListener( 'mousedown', guardMiddleButton )
+	);
+
+	it( 'does not start a scroll of the page', () => {
+		const target = add( '<button></button>' );
+		expect( push( target, 1 ) ).toBe( true );
+		expect( push( layer, 1 ) ).toBe( true );
+		expect( push( target, 0 ) ).toBe( false );
+		expect( push( target, 2 ) ).toBe( false );
+	} );
+
+	it( 'is left to an element that can scroll in any direction', () => {
+		for ( const at of [ 0, 100, 200 ] ) {
+			for ( const style of [
+				'overflow: auto',
+				'overflow-x: auto; overflow-y: hidden',
+				'overflow-x: hidden; overflow-y: auto',
+			] ) {
+				expect( push( scroller( style, at ), 1 ) ).toBe( false );
+			}
+		}
+		expect( push( scroller( 'overflow: hidden', 100 ), 1 ) ).toBe( true );
+	} );
+} );
+
 describe( 'the wheel', () => {
 	it( 'is cancelled where nothing can scroll', () => {
 		const target = add( '<p></p>' );
@@ -317,6 +408,55 @@ describe( 'the lock of the root', () => {
 			expect( root.classList.contains( NAME ) ).toBe( true );
 			expect( root.hasAttribute( 'style' ) ).toBe( false );
 			free();
+		}
+	} );
+
+	it( 'hides the overflow of the body where the window takes it', () => {
+		const style = {
+			overflow: 'visible',
+			contain: 'none',
+			containerType: 'normal',
+		};
+		const names = ( ofRoot: object, ofBody: object ) => {
+			vi.spyOn( window, 'getComputedStyle' ).mockImplementation(
+				( element ) =>
+					( {
+						...style,
+						...( element === root ? ofRoot : ofBody ),
+					} ) as CSSStyleDeclaration
+			);
+			const free = lockRoot();
+			const { className } = root;
+			free();
+			return className;
+		};
+		for ( const overflow of [
+			'auto',
+			'scroll',
+			'hidden',
+			'hidden auto',
+		] ) {
+			expect( names( {}, { overflow } ) ).toBe(
+				`${ NAME } ${ NAME }--body`
+			);
+			for ( const other of [
+				{ overflow: 'hidden auto' },
+				{ overflow: 'clip visible' },
+				{ contain: 'layout' },
+				{ containerType: 'inline-size' },
+			] ) {
+				expect( names( other, { overflow } ) ).toBe( NAME );
+			}
+			for ( const other of [
+				{ contain: 'style' },
+				{ contain: 'strict' },
+				{ containerType: 'size' },
+			] ) {
+				expect( names( {}, { overflow, ...other } ) ).toBe( NAME );
+			}
+		}
+		for ( const overflow of [ 'visible', 'clip', 'clip visible' ] ) {
+			expect( names( {}, { overflow } ) ).toBe( NAME );
 		}
 	} );
 

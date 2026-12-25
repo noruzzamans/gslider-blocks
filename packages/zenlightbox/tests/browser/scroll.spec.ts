@@ -130,30 +130,40 @@ test( 'the listeners alone hold the page', async ( { page } ) => {
 	);
 } );
 
-test( 'the stylesheet holds the root when no event arrives', async ( {
-	page,
-} ) => {
-	// A script of the page that keeps every event for itself.
-	await page.evaluate( () => {
-		for ( const type of [ 'wheel', 'keydown' ] ) {
-			window.addEventListener(
-				type,
-				( event ) => event.stopImmediatePropagation(),
-				true
-			);
-		}
+for ( const overflow of [ 'visible', 'auto' ] ) {
+	test( `the stylesheet holds a body with ${ overflow } when no event arrives`, async ( {
+		page,
+	} ) => {
+		// A script of the page that keeps every event for itself.
+		await page.evaluate( () => {
+			for ( const type of [ 'wheel', 'keydown' ] ) {
+				window.addEventListener(
+					type,
+					( event ) => event.stopImmediatePropagation(),
+					true
+				);
+			}
+		} );
+		await page.addStyleTag( {
+			content: `html, body { height: 100% } body { overflow: ${ overflow } }
+.zenlightbox[open] { overscroll-behavior: auto !important }`,
+		} );
+		await open( page, 'root' );
+		await tryAll( page, async ( what ) =>
+			expect( ( await state( page ) ).scroll, what ).toEqual( [ 0, TOP ] )
+		);
+		// On paper the page goes on.
+		await page.emulateMedia( { media: 'print' } );
+		await expect( page.locator( 'html' ) ).toHaveCSS(
+			'overflow',
+			'visible'
+		);
+		await expect( page.locator( 'body' ) ).toHaveCSS(
+			'overflow',
+			overflow
+		);
 	} );
-	await page.addStyleTag( {
-		content: '.zenlightbox[open] { overscroll-behavior: auto !important }',
-	} );
-	await open( page, 'root' );
-	await tryAll( page, async ( what ) =>
-		expect( ( await state( page ) ).scroll, what ).toEqual( [ 0, TOP ] )
-	);
-	// On paper the page goes on.
-	await page.emulateMedia( { media: 'print' } );
-	await expect( page.locator( 'html' ) ).toHaveCSS( 'overflow', 'visible' );
-} );
+}
 
 test( 'the dialog keeps a scroll for itself', async ( { page } ) => {
 	await open( page );
@@ -259,6 +269,163 @@ test( 'the padding for Safari is on the side of its scrollbar', async ( {
 	} );
 	await expect( html ).toHaveCSS( 'padding-left', '15px' );
 	await expect( html ).toHaveCSS( 'padding-right', '0px' );
+} );
+
+for ( const [ name, content ] of [
+	[ 'hides the overflow to the side', 'body { overflow-x: hidden }' ],
+	[ 'scrolls', 'body { overflow: auto }' ],
+	[ 'insists', 'body { overflow-x: hidden !important }' ],
+	[ 'always has a bar', 'body { overflow-y: scroll }' ],
+	[ 'cuts', 'body { overflow-x: clip }' ],
+	[
+		'is a container',
+		'body { overflow: auto; container-type: inline-size }',
+	],
+] ) {
+	test( `the page keeps its place when a body as high as the window ${ name }`, async ( {
+		page,
+	} ) => {
+		await page.addStyleTag( {
+			content: `html, body { height: 100% } ${ content }
+				#header { position: sticky; top: 0 }`,
+		} );
+		// Where the body scrolls and not the window.
+		const top = () =>
+			page.evaluate( () => window.scrollY || document.body.scrollTop );
+		await page.evaluate( ( to ) => {
+			document.body.scrollTop = to;
+		}, TOP );
+		const before = await open( page, 'root' );
+		const { marker, header } = before;
+		expect( await top() ).toBe( TOP );
+		const isSame = async ( what: string ) => {
+			expect( await top(), what ).toBe( TOP );
+			expect( await state( page ), what ).toMatchObject( {
+				marker,
+				header,
+			} );
+		};
+		await isSame( 'open' );
+		await tryAll( page, isSame );
+		await page.keyboard.press( 'Escape' );
+		await expect( page.locator( 'dialog' ) ).toHaveCount( 0 );
+		expect( await top() ).toBe( TOP );
+		expect( await state( page ) ).toEqual( before );
+	} );
+}
+
+test( 'a body that insists on its scroll keeps the place too', async ( {
+	page,
+} ) => {
+	await page.addStyleTag( {
+		content:
+			'html, body { height: 100% } body { overflow: auto !important }',
+	} );
+	const before = await open( page, 'root' );
+	const { scroll, marker } = before;
+	expect( await state( page ) ).toMatchObject( { scroll, marker } );
+	await page.keyboard.press( 'Escape' );
+	await expect( page.locator( 'dialog' ) ).toHaveCount( 0 );
+	expect( await state( page ) ).toEqual( before );
+} );
+
+for ( const [ name, lose ] of [
+	[ 'a script took it', ( node: HTMLElement ) => node.blur() ],
+	[ 'its button went away', ( node: HTMLElement ) => node.remove() ],
+	[
+		'its button does nothing now',
+		( node: HTMLElement ) => node.setAttribute( 'disabled', '' ),
+	],
+] as const ) {
+	test( `the keys do not move the page without focus: ${ name }`, async ( {
+		page,
+	} ) => {
+		const before = await open( page );
+		await page.keyboard.press( 'Tab' );
+		await page.locator( '.zenlightbox-close' ).evaluate( lose );
+		await expect( page.locator( 'body' ) ).toBeFocused();
+		await tryAll( page, async ( what ) =>
+			expect( await state( page ), what ).toEqual( before )
+		);
+	} );
+}
+
+test( 'a dialog of the page above keeps its keys', async ( { page } ) => {
+	await open( page );
+	await page.evaluate( () => {
+		const dialog = document.createElement( 'dialog' );
+		dialog.id = 'upper';
+		dialog.setAttribute(
+			'style',
+			'inset: 0 auto auto 0; margin: 0; height: 200px; overflow: auto'
+		);
+		const text = document.createElement( 'p' );
+		text.textContent = 'Text';
+		text.setAttribute( 'style', 'height: 1500px' );
+		const field = document.createElement( 'input' );
+		field.value = 'ab';
+		dialog.append( field, text );
+		document.body.append( dialog );
+		dialog.showModal();
+	} );
+	const field = page.locator( '#upper input' );
+	await field.focus();
+	await page.keyboard.press( 'ArrowLeft' );
+	await page.keyboard.press( 'Space' );
+	await expect( field ).toHaveValue( 'a b' );
+	await page.locator( '#upper p' ).click( { position: { x: 5, y: 5 } } );
+	await page.evaluate( () =>
+		( document.activeElement as HTMLElement ).blur()
+	);
+	await page.keyboard.press( 'End' );
+	await expect
+		.poll( () =>
+			page.locator( '#upper' ).evaluate( ( node ) => node.scrollTop )
+		)
+		.toBeGreaterThan( 500 );
+} );
+
+test( 'the middle button does not start a scroll', async ( { page } ) => {
+	await page.evaluate( () => {
+		window.addEventListener( 'mousedown', ( event ) => {
+			document.body.dataset.cancelled = String( event.defaultPrevented );
+		} );
+	} );
+	await open( page );
+	await page.locator( '.zenlightbox-close' ).click( { button: 'middle' } );
+	await expect( page.locator( 'body' ) ).toHaveAttribute(
+		'data-cancelled',
+		'true'
+	);
+	await expect( page.locator( 'dialog' ) ).toHaveCount( 1 );
+} );
+
+test( 'a page that takes the dialog as it opens is not locked', async ( {
+	page,
+} ) => {
+	const opener = page.locator( '#open-root' );
+	await opener.focus();
+	const before = await state( page );
+	const opened = await page.evaluate( () => {
+		document.addEventListener( 'focusin', ( { target } ) => {
+			const node = target as Element;
+			if ( node.localName === 'dialog' ) {
+				node.remove();
+			}
+		} );
+		return window.ZenLightbox.createLightbox( {
+			items: [ { src: '/tests/fixtures/grid-1.png' } ],
+			scrollLock: 'root',
+		} ).open();
+	} );
+	expect( opened ).toBe( false );
+	expect( await state( page ) ).toEqual( before );
+	await expect( opener ).toBeFocused();
+	await page.mouse.move( 640, 450 );
+	await page.mouse.wheel( 0, 300 );
+	await expect
+		.poll( () => page.evaluate( () => window.scrollY ) )
+		.toBeGreaterThan( 0 );
 } );
 
 test( 'a page that takes the dialog away is free again', async ( { page } ) => {
