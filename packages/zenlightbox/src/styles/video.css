@@ -94,6 +94,13 @@
 	min-block-size: 200px;
 }
 
+/* A narrow player grows with a large notice, until the frame takes its place. */
+@container (inline-size < 568px) {
+	.zenlightbox .zenlightbox-slide:not(.is-video-playing) .zenlightbox-embed {
+		aspect-ratio: auto;
+	}
+}
+
 /* Behind the other two, which come later in the tree. */
 .zenlightbox :is(.zenlightbox-embed-poster, .zenlightbox-embed-frame) {
 	position: absolute;
