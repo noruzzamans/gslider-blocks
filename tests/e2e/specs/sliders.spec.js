@@ -16,6 +16,8 @@ const ICON_ARROWS = path.join(
 const SLIDERS = {
 	base: { block: 'base', shown: 1 },
 	'image-slider': { block: 'image-slider', shown: 1 },
+	'image-row': { block: 'image-slider', shown: 1 },
+	'image-grid': { block: 'image-slider', shown: 1 },
 	'logo-carousel': { block: 'logo-carousel', shown: 2 },
 	testimonial: { block: 'testimonial', shown: 1 },
 	'flexi-content': { block: 'flexi-content', shown: 1 },
@@ -388,6 +390,35 @@ for ( const width of [ 1280, 820, 390 ] ) {
 			}, icons[ index ] );
 		}
 		expect( await boxes() ).toEqual( filled );
+	} );
+}
+
+for ( const slug of [ 'image-row', 'image-grid' ] ) {
+	test( `${ slug } gives the slider half of its width`, async ( {
+		page,
+	} ) => {
+		for ( const width of [ 1280, 820, 390 ] ) {
+			await page.setViewportSize( { width, height: 900 } );
+			const slider = await open( page, slug, 'image-slider' );
+			const [ place, own, slide, overflow ] = await slider.root.evaluate(
+				( root ) => {
+					const widthOf = ( element ) =>
+						element.getBoundingClientRect().width;
+					const { scrollWidth, clientWidth } =
+						document.documentElement;
+					return [
+						widthOf( root.closest( '.is-layout-flex, .e2e-grid' ) ),
+						widthOf( root ),
+						widthOf( root.querySelector( '.swiper-slide' ) ),
+						scrollWidth - clientWidth,
+					];
+				}
+			);
+
+			expect( own, `at ${ width }px` ).toBeCloseTo( place / 2, 0 );
+			expect( Math.abs( slide - own ) ).toBeLessThanOrEqual( 1 );
+			expect( overflow, 'wider than the screen' ).toBe( 0 );
+		}
 	} );
 }
 

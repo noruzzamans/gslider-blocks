@@ -84,9 +84,13 @@ const imageColumns = ( infiniteLoop ) => [
 	},
 ];
 
+const PARAGRAPH =
+	'<!-- wp:paragraph --><p>Text beside the slider</p><!-- /wp:paragraph -->';
+
 /**
- * Page slug: the blocks on it, each as [ block, attributes, slides ], or the
- * name of a file in `content/` that holds the saved content of the page.
+ * Page slug: the blocks on it, each as [ block, attributes, slides ] or as
+ * saved markup, or the name of a file in `content/` that holds the saved
+ * content of the page.
  * Without slides of its own a block gets those of `SLIDES`.
  */
 const PAGES = {
@@ -141,6 +145,18 @@ const PAGES = {
 				logoLinkHoverScale: { Desktop: 1.4, Tablet: 1.3, Mobile: 1.2 },
 			},
 		],
+	],
+	'image-row': [
+		'<!-- wp:group {"layout":{"type":"flex","flexWrap":"nowrap"}} --><div class="wp-block-group">',
+		[ 'image-slider' ],
+		`${ PARAGRAPH }</div><!-- /wp:group -->`,
+	],
+	// The grid of a theme, with the slider inside a cell.
+	'image-grid': [
+		'<!-- wp:html --><style>.e2e-grid { display: grid; grid-template-columns: repeat(2, 1fr); }</style><!-- /wp:html -->',
+		'<!-- wp:group {"className":"e2e-grid"} --><div class="wp-block-group e2e-grid"><!-- wp:group --><div class="wp-block-group">',
+		[ 'image-slider' ],
+		`</div><!-- /wp:group -->${ PARAGRAPH }</div><!-- /wp:group -->`,
 	],
 	'image-lightbox': [ IMAGE_LIGHTBOX ],
 	// filters.php keeps the previous lightbox on this page.
@@ -229,7 +245,9 @@ export const buildPages = async () => {
 		}
 		const markup = [];
 		for ( const block of blocks ) {
-			markup.push( await buildBlock( block ) );
+			markup.push(
+				typeof block === 'string' ? block : await buildBlock( block )
+			);
 		}
 		pages[ slug ] = markup.join( '\n\n' );
 	}

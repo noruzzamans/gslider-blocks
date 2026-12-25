@@ -2,6 +2,17 @@
 
 .gslider-image-slider-wrapper {
 
+	/*
+	 * Swiper gives each slide the width of the slider in pixels. A flex item or
+	 * a grid cell is at least as wide as the narrowest its content can be, so
+	 * the two made each other wider without end. A grid whose column may shrink
+	 * to nothing asks its parent for no width, and still fills what it gets.
+	 */
+	.swiper {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+	}
+
 	.swiper:not(.swiper-initialized) {
 		overflow: hidden;
 
@@ -155,6 +166,36 @@
 			transform: none !important;
 		}
 	}
+}
+
+/*
+ * In a flex row the slider is the flex item itself. It lets the others shrink
+ * first, so a width that a site has set stays as it is.
+ */
+:where(.gslider-image-slider-wrapper) {
+	flex-shrink: 0;
+}
+
+/*
+ * In a Row block nothing says how wide the slider should be. It takes the full
+ * row, or half of one that does not wrap when something stands beside it. Its
+ * own style element and the editor's button for a new block do not count.
+ * `:where()` lets the width settings of the Row and a site's own CSS win.
+ */
+:where(.is-layout-flex:not(.is-vertical)) > :where(.gslider-image-slider-wrapper) {
+	flex-shrink: 1;
+	width: 100%;
+}
+
+:where(.is-layout-flex.is-nowrap:not(.is-vertical)) > :where(.gslider-image-slider-wrapper:has(~ :not(style, .block-list-appender))),
+:where(.is-layout-flex.is-nowrap:not(.is-vertical) > :not(style)) ~ :where(.gslider-image-slider-wrapper) {
+	flex-shrink: 0;
+	width: 50%;
+}
+
+// Several sliders share the row.
+:where(.is-layout-flex.is-nowrap:not(.is-vertical):has(> .gslider-image-slider-wrapper ~ .gslider-image-slider-wrapper)) > :where(.gslider-image-slider-wrapper) {
+	flex-shrink: 1;
 }
 
 // Popover styles - WordPress renders popover in fallback container

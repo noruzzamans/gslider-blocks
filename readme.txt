@@ -292,6 +292,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: A slider with arrows that an Author, a Contributor or a site administrator of a network saved on WordPress 7.0 or older no longer shows an error about invalid content in the editor.
 * Image Slider: A slider with links no longer shows that error either after WordPress 6.6 or older added noopener to the links.
 * Image Slider: Custom arrow icons show again on sliders that an Author, a Contributor or a site administrator of a network saved. Nothing has to be saved again.
+* Fix: An Image Slider inside a Row block or a grid column stays as wide as its place, instead of growing without end.
 * Developers: The filter `gslider_legacy_lightbox` brings back the previous lightbox for now. It will be removed in a later release.
 
 = 1.2.4 – December 24, 2026 =
