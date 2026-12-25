@@ -1316,6 +1316,7 @@ The defaults are set on `:where(.zenlightbox)`, which counts for nothing. A page
 | `--zenlightbox-loader-size` | `32px` | Size of the loading indicator | #1564 |
 | `--zenlightbox-loader-color` | `var(--zenlightbox-color)` | Colour of the loading indicator | #1564 |
 | `--zenlightbox-error-color` | `var(--zenlightbox-color)` | Colour of the error text | #1564 |
+| `--zenlightbox-error-border-color` | `rgb(255 255 255 / 0.5)` | Edge of the button in the error state | #1564 |
 | `--zenlightbox-counter-color` | `var(--zenlightbox-color)` | Colour of the counter | #1569 |
 | `--zenlightbox-caption-color` | `var(--zenlightbox-color)` | Colour of the caption | #1570 |
 | `--zenlightbox-caption-background` | `rgb(0 0 0 / 0.6)` | Background of the caption | #1570 |

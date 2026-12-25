@@ -28,6 +28,7 @@
 	--zenlightbox-loader-size: 32px;
 	--zenlightbox-loader-color: var(--zenlightbox-color);
 	--zenlightbox-error-color: var(--zenlightbox-color);
+	--zenlightbox-error-border-color: rgb(255 255 255 / 0.5);
 	--zenlightbox-duration: 250ms;
 	--zenlightbox-easing: ease;
 }
@@ -131,4 +132,10 @@
 	syntax: "<color>";
 	inherits: true;
 	initial-value: #fff;
+}
+
+@property --zenlightbox-error-border-color {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: rgb(255 255 255 / 0.5);
 }

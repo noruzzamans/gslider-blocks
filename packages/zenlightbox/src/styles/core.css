@@ -424,6 +424,8 @@ dialog.zenlightbox[open] {
 	max-inline-size: 100%;
 	padding-block: 8px;
 	padding-inline: 20px;
+	/* Dark on dark, a text alone does not look like a button. */
+	border-color: var(--zenlightbox-error-border-color);
 	border-radius: calc(max(24px, var(--zenlightbox-control-size)) / 2);
 }
 

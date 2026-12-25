@@ -226,6 +226,7 @@ const PROPERTIES = {
 	'--zenlightbox-loader-size': '32px',
 	'--zenlightbox-loader-color': 'var(--zenlightbox-color)',
 	'--zenlightbox-error-color': 'var(--zenlightbox-color)',
+	'--zenlightbox-error-border-color': 'rgb(255 255 255 / 0.5)',
 	'--zenlightbox-duration': '250ms',
 	'--zenlightbox-easing': 'ease',
 };
@@ -252,6 +253,7 @@ const TYPES = {
 		'focus-color',
 		'loader-color',
 		'error-color',
+		'error-border-color',
 	],
 	'<length>': [
 		'edge',

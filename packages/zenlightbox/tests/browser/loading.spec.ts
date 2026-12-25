@@ -178,6 +178,10 @@ test( 'the button is large and round at its ends, also in a theme', async ( {
 	expect( box.height ).toBeGreaterThanOrEqual( 44 );
 	expect( box.width ).toBeGreaterThan( box.height );
 	await expect( retry( page ) ).toHaveCSS( 'border-radius', '22px' );
+	await expect( retry( page ) ).toHaveCSS(
+		'border-color',
+		'rgba(255, 255, 255, 0.5)'
+	);
 	await expect( current( page, 'error-text' ) ).toHaveCSS( 'margin', '0px' );
 	await expect( current( page, 'error-text' ) ).toHaveCSS(
 		'color',
