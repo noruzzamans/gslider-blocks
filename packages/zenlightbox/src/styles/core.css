@@ -239,7 +239,13 @@ dialog.zenlightbox[open] {
 	border-block-start-color: transparent;
 	border-radius: 50%;
 	background: none;
-	animation: zenlightbox-turn 1s linear infinite;
+}
+
+/* Without the motion it still says that something is on its way. */
+@media (prefers-reduced-motion: no-preference) {
+	.zenlightbox .zenlightbox-loader {
+		animation: zenlightbox-turn 1s linear infinite;
+	}
 }
 
 @keyframes zenlightbox-turn {
@@ -641,5 +647,52 @@ dialog.zenlightbox[open] {
 			[style*="scrollbar-width: 0px"]
 		) {
 		padding-inline-end: var(--zenlightbox-scrollbar-width);
+	}
+}
+
+/*
+ * Forced colours. The browser takes every shadow away, and keeps how much of a
+ * background can be seen through. The three attributes together weigh more than
+ * the states above, find each control of the library, also one of a module, and
+ * none inside an element of the page. A bar, a dashed line and a thick border
+ * say the state without a colour.
+ */
+@media (forced-colors: active) {
+	.zenlightbox button[class*="zenlightbox-"][type="button"] {
+		border-color: ButtonText;
+		background: ButtonFace;
+		color: ButtonText;
+	}
+
+	.zenlightbox button[class*="zenlightbox-"][type="button"]:disabled {
+		border-style: dashed;
+		border-color: GrayText;
+		color: GrayText;
+		opacity: 1;
+	}
+
+	.zenlightbox button[class*="zenlightbox-"][aria-pressed="true"]::after {
+		content: "";
+		position: absolute;
+		inset-block-end: 4px;
+		inset-inline: 25%;
+		block-size: 3px;
+		background: ButtonText;
+	}
+
+	/* Only on one with a size of its own: any other would grow. */
+	.zenlightbox button[class*="zenlightbox-"][aria-current="true"] {
+		border-width: 4px;
+	}
+
+	.zenlightbox[open]:focus-visible,
+	dialog.zenlightbox [class*="zenlightbox-"]:focus-visible {
+		outline-color: Highlight !important;
+	}
+
+	/* The gap would be drawn too. */
+	.zenlightbox .zenlightbox-loader {
+		border-color: CanvasText;
+		border-block-start-color: Canvas;
 	}
 }

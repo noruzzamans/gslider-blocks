@@ -190,3 +190,14 @@
 		scroll-behavior: smooth;
 	}
 }
+
+/* The play mark is made of backgrounds, which would all get one colour. */
+@media (forced-colors: active) {
+	.zenlightbox .zenlightbox-thumbnail.is-video::before {
+		background: ButtonFace;
+	}
+
+	.zenlightbox .zenlightbox-thumbnail.is-video::after {
+		background: ButtonText;
+	}
+}

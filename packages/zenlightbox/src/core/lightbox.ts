@@ -23,6 +23,7 @@ import {
 	type ProvidedMethod,
 } from './module.js';
 import { readKeys, readOptions } from './options.js';
+import { prefersReducedMotion } from './preferences.js';
 import {
 	guardLostKeys,
 	guardMiddleButton,
@@ -215,7 +216,9 @@ export function createCore( options?: ZenLightboxOptions ) {
 		) {
 			return false;
 		}
-		return session.stage.moveTo( target, cause, how );
+		// The engine has its duration from the open. The setting may be newer.
+		const animate = how.animate && ! prefersReducedMotion();
+		return session.stage.moveTo( target, cause, { animate } );
 	}
 
 	const goTo = ( at: unknown, options?: unknown ) =>

@@ -4,6 +4,7 @@ import { createElement, setAttr, setUrl } from '../core/dom.js';
 import { focusedElement, moveFocus } from '../core/focus.js';
 import { drawIcon, type Icons } from '../core/icons.js';
 import type { ZenLightboxModule } from '../core/module.js';
+import { mediaMatches, watchMedia } from '../core/preferences.js';
 import type { ButtonHandle } from '../core/toolbar.js';
 import type { ZenLightboxItem, ZenLightboxOptions } from '../core/types.js';
 
@@ -34,6 +35,10 @@ const VIDEO_TYPES: readonly unknown[] = [ 'video', 'youtube', 'vimeo' ];
 
 /** The types whose player has a smallest size, which needs the whole stage. */
 const PLAYER_TYPES: readonly unknown[] = [ 'youtube', 'vimeo' ];
+
+/** Does not match in a window as low as that of a phone held sideways. */
+const HIGH_WINDOW = `(min-height: ${ THUMBNAILS_MIN_HEIGHT }px)`;
+const isLow = () => ! mediaMatches( HIGH_WINDOW, true );
 
 /**
  * A row of small images under the item. It is a scroller of the browser with
@@ -133,12 +138,6 @@ export const thumbnails: ZenLightboxModule = Object.freeze( {
 
 		/** One item needs no overview, as it needs no arrows. */
 		const isNeeded = () => lightbox.items.length > 1;
-		const height =
-			typeof matchMedia === 'function'
-				? matchMedia( `(min-height: ${ THUMBNAILS_MIN_HEIGHT }px)` )
-				: null;
-		/** Whether the window is as low as that of a phone held sideways. */
-		const isLow = () => height?.matches === false;
 		/** Whether the player of the current item leaves no room for the row. */
 		const isHeldBack = () =>
 			isLow() &&
@@ -182,7 +181,7 @@ export const thumbnails: ZenLightboxModule = Object.freeze( {
 			// It would do nothing.
 			toggler.setDisabled( isHeld );
 		}
-		height?.addEventListener( 'change', show, { signal } );
+		watchMedia( HIGH_WINDOW, show, signal );
 
 		function draw() {
 			// Not the index of the event: a listener may have moved on.

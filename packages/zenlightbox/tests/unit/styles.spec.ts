@@ -79,7 +79,7 @@ function checkDeclaration( { prop, value, important, parent }: Declaration ) {
 		[
 			!! important &&
 				! (
-					prop === 'outline' &&
+					/^outline(-color)?$/.test( prop ) &&
 					selectors.every( ( selector ) =>
 						selector.endsWith( ':focus-visible' )
 					)
@@ -155,11 +155,135 @@ it( 'imports every file', () => {
 	).toEqual( files.sort() );
 } );
 
-it( 'has one rule with !important', () => {
-	const count = files.flatMap(
-		( name ) => read( name ).match( /!\s*important;/g ) ?? []
+it( 'has !important on the focus ring, and on its forced colour', () => {
+	const found = files.flatMap(
+		( name ) => read( name ).match( /[\w-]+:[^;:]+!\s*important;/g ) ?? []
 	);
-	expect( count ).toHaveLength( 1 );
+	expect( found ).toEqual( [
+		expect.stringMatching( /^outline: / ),
+		'outline-color: Highlight !important;',
+	] );
+} );
+
+const NO_PREFERENCE = '(prefers-reduced-motion: no-preference)';
+const FORCED = '(forced-colors: active)';
+/** The colours that a visitor with forced colours chose. */
+const SYSTEM_COLORS = [
+	'ButtonFace',
+	'ButtonText',
+	'Canvas',
+	'CanvasText',
+	'GrayText',
+	'Highlight',
+	'HighlightText',
+];
+
+/** The conditions around a declaration. */
+function conditions( declaration: Declaration ) {
+	const found: string[] = [];
+	for (
+		let node = declaration.parent as { type: string } | undefined;
+		node;
+		node = ( node as Rule ).parent as typeof node
+	) {
+		if ( node.type === 'atrule' ) {
+			found.push( ( node as unknown as { params: string } ).params );
+		}
+	}
+	return found;
+}
+
+/** Motion for everybody, and what forced colours would not draw. */
+function checkPreferences( css: string ) {
+	const found: string[] = [];
+	postcss.parse( css ).walkDecls( ( declaration ) => {
+		const { prop, value, parent } = declaration;
+		const around = conditions( declaration );
+		const isMotion =
+			( /^(transition|animation)(-|$)/.test( prop ) &&
+				value !== 'none' ) ||
+			( prop === 'scroll-behavior' && value === 'smooth' );
+		if ( isMotion && ! around.includes( NO_PREFERENCE ) ) {
+			found.push( `${ declaration }: motion for everybody` );
+		}
+		if ( prop === 'forced-color-adjust' ) {
+			found.push( `${ declaration }: its own colours` );
+		}
+		if (
+			around.includes( FORCED ) &&
+			/color$|^(background|border|outline)$/.test( prop )
+		) {
+			for ( const word of postcss.list.space( value ) ) {
+				if (
+					! SYSTEM_COLORS.includes( word ) &&
+					! /^(\d+px|none|solid|dashed)$/.test( word )
+				) {
+					found.push( `${ word }: no system colour` );
+				}
+			}
+		}
+		// A shadow is not drawn there. It can only come with a ring.
+		if (
+			prop === 'box-shadow' &&
+			value !== 'none' &&
+			( parent as Rule ).selector.includes( ':focus' ) &&
+			! /:focus-visible/.test( ( parent as Rule ).selector )
+		) {
+			found.push( `${ declaration }: a ring that is a shadow` );
+		}
+	} );
+	return found;
+}
+
+it.each( files )( '%s heeds less motion and forced colours', ( name ) => {
+	expect( checkPreferences( read( name ) ) ).toEqual( [] );
+} );
+
+it.each( [
+	'.zenlightbox .a { transition: opacity 1s }',
+	'.zenlightbox .a { transition-duration: 1s }',
+	'.zenlightbox .a { animation: zenlightbox-a 1s }',
+	'.zenlightbox .a { scroll-behavior: smooth }',
+	'@media (min-width: 1px) { .zenlightbox .a { transition: all 1s } }',
+	'.zenlightbox .a { forced-color-adjust: none }',
+	`@media ${ FORCED } { .zenlightbox .a { color: #fff } }`,
+	`@media ${ FORCED } { .zenlightbox .a { border: 1px solid red } }`,
+	`@media ${ FORCED } { .zenlightbox .a { background: transparent } }`,
+	`@media ${ FORCED } { .zenlightbox .a { color: var(--zenlightbox-color) } }`,
+	'.zenlightbox .a:focus { box-shadow: 0 0 0 2px red }',
+] )( 'finds what forgets a visitor in %s', ( css ) => {
+	expect( checkPreferences( css ) ).not.toEqual( [] );
+} );
+
+it.each( [
+	'.zenlightbox .a { transition: none; scroll-behavior: auto }',
+	`@media ${ NO_PREFERENCE } { .zenlightbox .a { transition: all 1s } }`,
+	`@media ${ FORCED } { .zenlightbox .a { border: 1px dashed GrayText } }`,
+] )( 'leaves %s alone', ( css ) => {
+	expect( checkPreferences( css ) ).toEqual( [] );
+} );
+
+it( 'draws an outline on whatever has a shadow for its focus', () => {
+	const rings: string[] = [];
+	const shadows: string[] = [];
+	const classes = ( selector: string ) =>
+		selector.match( /zenlightbox-[\w-]+/g ) ?? [];
+	for ( const name of files ) {
+		postcss
+			.parse( read( name ) )
+			.walkRules( /:focus-visible/, ( { selector, nodes } ) => {
+				for ( const node of nodes as Declaration[] ) {
+					if ( node.prop === 'outline' && node.important ) {
+						rings.push( ...classes( selector ) );
+					}
+					if ( node.prop === 'box-shadow' ) {
+						shadows.push( ...classes( selector ) );
+					}
+				}
+			} );
+	}
+	expect( shadows ).not.toEqual( [] );
+	expect( rings ).toEqual( expect.arrayContaining( shadows ) );
 } );
 
 it.each( [

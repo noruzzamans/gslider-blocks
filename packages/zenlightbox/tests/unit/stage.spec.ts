@@ -17,6 +17,7 @@ import {
 	useDialog,
 } from './helpers/dialog.js';
 import { createFakeEngine } from './helpers/fakeEngine.js';
+import { mockMedia } from './helpers/media.js';
 
 useDialog();
 
@@ -142,6 +143,26 @@ describe( 'the tree', () => {
 			],
 		] );
 		expect( log ).toEqual( [ 'beforeopen 2 c', 'open 2 c' ] );
+		lightbox.destroy();
+	} );
+
+	it( 'asks for no animation once the visitor wants less motion', () => {
+		const { reducedMotion } = mockMedia();
+		const { lightbox, engine } = create();
+		lightbox.open();
+		lightbox.next();
+		reducedMotion( true );
+		lightbox.next();
+		lightbox.goTo( 0, { animate: true } );
+		expect(
+			engine.calls
+				.filter( ( [ name ] ) => name === 'next' || name === 'goTo' )
+				.map( ( call ) => call.at( -1 ) )
+		).toEqual( [
+			{ animate: true },
+			{ animate: false },
+			{ animate: false },
+		] );
 		lightbox.destroy();
 	} );
 
