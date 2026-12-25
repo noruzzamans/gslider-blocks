@@ -13,14 +13,18 @@ export { caption, counter, embed, idle, slideshow, thumbnails, video, zoom };
 /**
  * Every module of the package, in the order of their set-up. Each file of this
  * folder has its line here and is exported by its name above.
+ *
+ * The mark tells a bundler that the call does nothing else. Without it a page
+ * that imports one name of this file gets every module.
  */
-export const allModules: readonly ZenLightboxModule[] = Object.freeze( [
-	counter,
-	caption,
-	thumbnails,
-	zoom,
-	slideshow,
-	idle,
-	video,
-	embed,
-] );
+export const allModules: readonly ZenLightboxModule[] =
+	/* @__PURE__ */ Object.freeze( [
+		counter,
+		caption,
+		thumbnails,
+		zoom,
+		slideshow,
+		idle,
+		video,
+		embed,
+	] );

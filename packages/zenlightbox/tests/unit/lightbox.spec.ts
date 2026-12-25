@@ -548,7 +548,8 @@ describe( 'close', () => {
 		lightbox.open();
 		expect( stop ).not.toHaveBeenCalled();
 		lightbox.destroy();
-		expect( stop ).toHaveBeenCalledTimes( 1 );
+		// The one for the dialog, and the one for its focus.
+		expect( stop ).toHaveBeenCalledTimes( 2 );
 		stop.mockRestore();
 	} );
 
@@ -1407,7 +1408,7 @@ it( 'ends every listener with the dialog', () => {
 	const { lightbox } = create();
 	for ( let count = 0; count < 3; count++ ) {
 		lightbox.open();
-		expect( signals ).toHaveLength( 16 * ( count + 1 ) );
+		expect( signals ).toHaveLength( 17 * ( count + 1 ) );
 		lightbox.close();
 		expect( signals.every( ( { aborted } ) => aborted ) ).toBe( true );
 	}

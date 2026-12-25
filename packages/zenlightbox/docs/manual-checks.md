@@ -43,7 +43,7 @@ A machine cannot feel a swipe or hear a screen reader. These steps need a person
 
 **Zoom needs a file with many pixels.** For T-21 to T-31, P-01 to P-06, R-05 and R-06 open "The large image" on `stress`. With the smaller images "Zoom in" is grey on an iPad and on a sharp computer screen.
 
-Pages: `index` is `demo/index.html`, `stress` is `demo/stress.html`, `rtl` is `demo/rtl.html`, `csp` is `demo/csp.html`. A name in quotes is a button on the page.
+Pages: `index` is `demo/index.html`, `stress` is `demo/stress.html`, `rtl` is `demo/rtl.html`, `csp` is `demo/csp.html`, `calls` is `demo/calls.html`. A name in quotes is a button on the page.
 
 ## Touch
 
@@ -168,6 +168,7 @@ Page: `index`, "Open with all zoom buttons". Put the mouse away. In Safari on a 
 | K-05 | | Turn on "Reduce motion", reload, press the right arrow key | The images change without sliding | |
 | K-06 | | On `rtl`, press the left arrow key | It goes forward | |
 | K-07 | | On `csp`, press "Image", go into fullscreen and out, close | Both work, and nothing stands under "Violations" | #1571 |
+| K-08 | | On `calls`, go to the first link of each list and to the button "Open the third image". Press Enter, then Escape | Each opens, and afterwards the ring is around the same link or button | |
 
 ## When a step says "no"
 

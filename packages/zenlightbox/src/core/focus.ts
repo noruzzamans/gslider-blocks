@@ -110,22 +110,37 @@ export function returnFocus(
  * the visitor leaves.
  */
 export function holdFocus( dialog: HTMLElement, signal: AbortSignal ) {
-	dialog.addEventListener(
-		'focusout',
-		( { relatedTarget } ) => {
-			if ( relatedTarget ) {
-				return;
+	const check = () =>
+		setTimeout( () => {
+			if (
+				! signal.aborted &&
+				Document.prototype.hasFocus.call( document ) &&
+				! focusedElement()
+			) {
+				moveFocus( dialog );
 			}
-			setTimeout( () => {
-				if (
-					! signal.aborted &&
-					Document.prototype.hasFocus.call( document ) &&
-					! focusedElement()
-				) {
-					moveFocus( dialog );
-				}
-			} );
+		} );
+	// Firefox and Safari send no event when the element with focus is taken
+	// away. Only its own parents are watched, and only while it has focus.
+	const observer = new MutationObserver( check );
+	dialog.addEventListener(
+		'focusin',
+		( event ) => {
+			const path = event.composedPath() as Node[];
+			observer.disconnect();
+			for ( const parent of path.slice(
+				1,
+				path.indexOf( dialog ) + 1
+			) ) {
+				observer.observe( parent, { childList: true } );
+			}
 		},
 		{ signal }
 	);
+	dialog.addEventListener(
+		'focusout',
+		( { relatedTarget } ) => void ( relatedTarget || check() ),
+		{ signal }
+	);
+	signal.addEventListener( 'abort', () => observer.disconnect() );
 }

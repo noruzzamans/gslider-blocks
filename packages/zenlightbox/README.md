@@ -82,34 +82,40 @@ The global also holds `bindGallery`, `isSupported`, `parseVideoUrl`, `createSvg`
 
 ## Three ways to call it
 
-The examples from here on use the names of the classic script. In the module build, import them and add `engine` and `modules` as above.
+The examples from here on use the names of the classic script. In the module build, import them and add `engine` and `modules` as above. Those of this section are also on the page `demo/calls.html` in the repository, with the images of the tests.
 
 ### 1. Links in the page
 
-Put `data-zenlightbox` on a container and call `bindGallery()` once.
+Put `data-zenlightbox` on a container, and all its links are one gallery. Or put it on the links themselves: its value is then the name of a group, and each group is a gallery of its own.
+
+<!-- demo:calls.html#links -->
 
 ```html
-<div id="gallery" data-zenlightbox>
-	<a href="/images/lake.jpg"><img src="/images/lake-small.jpg" alt="A lake at dawn"></a>
-	<a href="/images/forest.jpg" data-zenlightbox-caption="The path along the shore"><img src="/images/forest-small.jpg" alt="A path in a forest"></a>
-</div>
+<p id="gallery" data-zenlightbox>
+	<a href="/tests/fixtures/grid-1.png"><img src="/tests/fixtures/grid-1-small.png" alt="Grid 1" width="160" height="120"></a>
+	<a href="/tests/fixtures/grid-2.png"><img src="/tests/fixtures/grid-2-small.png" alt="Grid 2" width="160" height="120"></a>
+	<a href="/tests/fixtures/grid-3.png"><img src="/tests/fixtures/grid-3-small.png" alt="Grid 3" width="160" height="120"></a>
+</p>
+
+<ul id="groups">
+	<li><a href="/tests/fixtures/grid-1.png" data-zenlightbox="trip" data-zenlightbox-caption="The first day">Day 1</a></li>
+	<li><a href="/tests/fixtures/grid-2.png" data-zenlightbox="trip" data-zenlightbox-caption="The second day">Day 2</a></li>
+	<li><a href="/tests/fixtures/grid-3.png" data-zenlightbox="trip" data-zenlightbox-caption="The way home">Day 3</a></li>
+	<li><a href="/tests/fixtures/tall.png" data-zenlightbox="detail">The tower</a></li>
+	<li><a href="/tests/fixtures/wide.png" data-zenlightbox="detail">The view</a></li>
+</ul>
 ```
+
+Call `bindGallery()` once for each container:
+
+<!-- demo:calls.js#links -->
 
 ```js
 bindGallery( document.querySelector( '#gallery' ) );
+bindGallery( document.querySelector( '#groups' ) );
 ```
 
 Without the library, or in a browser that cannot open it, each link opens its file. A click with Ctrl, Cmd, Shift or Alt is left to the browser.
-
-The attribute can also stand on the links themselves. Its value is then the name of a group, and each group is a gallery of its own. Here the call is `bindGallery( document.querySelector( '#content' ) )`:
-
-```html
-<main id="content">
-	<a href="/images/lake.jpg" data-zenlightbox="nature">Lake</a>
-	<a href="/images/forest.jpg" data-zenlightbox="nature">Forest</a>
-	<a href="/images/harbour.jpg" data-zenlightbox="city">Harbour</a>
-</main>
-```
 
 These attributes of a link are read. They are text, and none of them can hold an option.
 
@@ -126,19 +132,45 @@ These attributes of a link are read. They are text, and none of them can hold an
 
 ### 2. Links that change
 
-It is the same call. The links are read at each click, so links that are added, moved or copied later are in the gallery. When your links use other names, say which elements open the lightbox and how an item is made from one:
+It is the same call, once. The links are read at each click, so links that are added, moved or copied later are in the gallery.
+
+<!-- demo:calls.html#runtime -->
+
+```html
+<p id="changing" data-zenlightbox>
+	<a href="/tests/fixtures/grid-1.png">Image 1</a>
+	<a href="/tests/fixtures/grid-2.png">Image 2</a>
+</p>
+```
+
+<!-- demo:calls.js#runtime -->
 
 ```js
-const binding = bindGallery( document.querySelector( '#products' ), {
-	selector: 'button[data-photo]',
-	getItem: ( button ) => ( {
-		src: button.dataset.photo,
-		alt: button.textContent.trim(),
+bindGallery( document.querySelector( '#changing' ) );
+```
+
+When your links have attributes of their own, say which elements open the lightbox and how an item is made from one:
+
+<!-- demo:calls.html#custom -->
+
+```html
+<ul id="products">
+	<li><a href="/tests/fixtures/grid-3-small.png" data-full="/tests/fixtures/grid-3.png" data-title="Seen from the front">Chair</a></li>
+	<li><a href="/tests/fixtures/grid-4-small.png" data-full="/tests/fixtures/grid-4.png" data-title="Seen from above">Table</a></li>
+</ul>
+```
+
+<!-- demo:calls.js#custom -->
+
+```js
+bindGallery( document.querySelector( '#products' ), {
+	selector: 'a[data-full]',
+	getItem: ( link ) => ( {
+		src: link.dataset.full,
+		alt: link.textContent,
+		caption: link.dataset.title,
 	} ),
 } );
-
-// When the page no longer needs it:
-binding.destroy();
 ```
 
 `bindGallery()` takes every option of `createLightbox()` except `items`, and four of its own:
@@ -150,19 +182,34 @@ binding.destroy();
 | `unique` | `true` | Two links of a group with the same address are one item. A slider that copies its slides needs this |
 | `capture` | `false` | Listens before other scripts and keeps them from the click that opened. For a page with a second script on the same links |
 
-It returns `lightbox`, the instance, and `destroy()`.
+It returns `lightbox`, the instance, and `destroy()`, for when the page no longer needs it.
 
 ### 3. A list in code
+
+<!-- demo:calls.html#code -->
+
+```html
+<button type="button" id="open">Open the third image</button>
+```
+
+<!-- demo:calls.js#code -->
 
 ```js
 const lightbox = createLightbox( {
 	items: [
-		{ src: '/images/lake.jpg', alt: 'A lake at dawn', caption: 'Seven in the morning.' },
-		{ type: 'video', src: '/videos/harbour.mp4', poster: '/images/harbour.jpg', alt: 'Ships in the harbour' },
+		{ src: '/tests/fixtures/grid-1.png', alt: 'Grid 1' },
+		{ src: '/tests/fixtures/grid-2.png', alt: 'Grid 2' },
+		{
+			src: '/tests/fixtures/grid-3.png',
+			alt: 'Grid 3',
+			caption: 'Opened first',
+		},
 	],
 } );
 const button = document.querySelector( '#open' );
-button.addEventListener( 'click', () => lightbox.open( 1, { opener: button } ) );
+button.addEventListener( 'click', () =>
+	lightbox.open( 2, { opener: button } )
+);
 ```
 
 `open()` returns whether it opened. Focus goes back to `opener` at the end.

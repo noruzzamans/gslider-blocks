@@ -237,7 +237,8 @@ describe( 'an engine that cannot start', () => {
 			'mount',
 			'destroy',
 		] );
-		expect( disconnect ).toHaveBeenCalledTimes( 5 );
+		// Two for each: of the dialog, and of its focus.
+		expect( disconnect ).toHaveBeenCalledTimes( 10 );
 		disconnect.mockRestore();
 		logged.mockReset();
 	} );

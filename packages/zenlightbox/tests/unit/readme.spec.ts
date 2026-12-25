@@ -305,3 +305,47 @@ describe( 'the custom properties', () => {
 		).toEqual( [] );
 	} );
 } );
+
+describe( 'the examples of demo/calls.html', () => {
+	const FILES = { 'calls.html': 'calls.html', 'calls.js': 'assets/calls.js' };
+	const trim = ( text: string ) =>
+		text
+			.split( '\n' )
+			.map( ( line ) => line.trim() )
+			.join( '\n' )
+			.trim();
+
+	/** The text of each region, by `FILE#NAME` and without its indentation. */
+	const regions = Object.fromEntries(
+		Object.entries( FILES ).flatMap( ( [ file, path ] ) =>
+			[
+				...readFileSync(
+					new URL( `../../demo/${ path }`, import.meta.url ),
+					'utf8'
+				).matchAll( /^.*#region (\w+).*\n([^]*?)^.*#endregion.*$/gm ),
+			].map( ( [ , name, text ] ) => [
+				`${ file }#${ name }`,
+				trim( text! ),
+			] )
+		)
+	);
+	const examples = [
+		...readme.matchAll( /<!-- demo:(\S+) -->\s*```\w+\n([^]*?)```/g ),
+	].map( ( [ , name, text ] ) => [ name!, trim( text! ) ] as const );
+
+	it( 'are in the readme, each one once', () => {
+		expect( Object.keys( regions ) ).not.toEqual( [] );
+		expect(
+			compareNames(
+				examples.map( ( [ name ] ) => name ),
+				Object.keys( regions )
+			)
+		).toEqual( NONE );
+		// A marker without a block after it.
+		expect( readme.match( /<!-- demo:/g ) ).toHaveLength( examples.length );
+	} );
+
+	it( 'have the text of the page', () => {
+		expect( Object.fromEntries( examples ) ).toEqual( regions );
+	} );
+} );
