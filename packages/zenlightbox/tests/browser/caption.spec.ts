@@ -146,3 +146,44 @@ test( 'gives an element of the page back', async ( { page } ) => {
 	} );
 	expect( seen ).toEqual( [ true, false, true ] );
 } );
+
+test.describe( 'with a finger', () => {
+	test.use( {
+		viewport: { width: 375, height: 667 },
+		hasTouch: true,
+		isMobile: true,
+	} );
+
+	test( 'scrolls 600 characters, and the page stays', async ( { page } ) => {
+		await page.evaluate( () => window.scrollTo( 0, 200 ) );
+		await open( page, LONG.slice( 0, 600 ), 'Short', '' );
+		const { x, y, width, height } =
+			( await caption( page ).boundingBox() )!;
+		const client = await page.context().newCDPSession( page );
+		/** Twice: the second one starts at the end of the text. */
+		for ( let count = 0; count < 2; count++ ) {
+			for ( let step = 0; step <= 10; step++ ) {
+				await client.send( 'Input.dispatchTouchEvent', {
+					type: step ? 'touchMove' : 'touchStart',
+					touchPoints: [
+						{
+							x: x + width / 2,
+							y:
+								y +
+								height -
+								20 -
+								( step * ( height - 40 ) ) / 10,
+						},
+					],
+				} );
+			}
+			await client.send( 'Input.dispatchTouchEvent', {
+				type: 'touchEnd',
+				touchPoints: [],
+			} );
+			await expect.poll( () => scrollTop( page ) ).toBeGreaterThan( 20 );
+		}
+		expect( await index( page ) ).toBe( 0 );
+		expect( await page.evaluate( () => window.scrollY ) ).toBe( 200 );
+	} );
+} );
