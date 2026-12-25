@@ -23,17 +23,18 @@ const OWN_KEYS =
 /** What a key does on a page that runs from left to right. */
 export const keyToAction = ( key: string ) => ACTIONS.get( key );
 
-/** Whether a key is meant for something else than the lightbox. */
-function isTaken( event: KeyboardEvent ) {
-	// Shift marks text.
-	const { altKey, ctrlKey, metaKey, shiftKey, currentTarget } = event;
+/**
+ * Whether a key is meant for something else than the lightbox. Shift is left to
+ * the caller: with an arrow it marks text, and many keyboards need it for `+`.
+ */
+export function isTaken( event: KeyboardEvent ) {
+	const { altKey, ctrlKey, metaKey, currentTarget } = event;
 	const path = event.composedPath();
 	return (
 		event.defaultPrevented ||
 		altKey ||
 		ctrlKey ||
 		metaKey ||
-		shiftKey ||
 		path
 			.slice( 0, path.indexOf( currentTarget! ) )
 			.some(
@@ -50,7 +51,12 @@ export const createMoveHandler =
 	( act: ( action: KeyAction ) => boolean ): KeyHandler =>
 	( event ) => {
 		const action = keyToAction( event.key );
-		if ( ! action || isTaken( event ) || ! act( action ) ) {
+		if (
+			! action ||
+			event.shiftKey ||
+			isTaken( event ) ||
+			! act( action )
+		) {
 			return false;
 		}
 		event.preventDefault();

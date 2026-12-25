@@ -14,20 +14,27 @@ const items = [ 1, 2, 3 ].map( ( number ) => ( {
 type Lightbox = { lightbox: ZenLightboxInstance };
 type Items = Omit< ImageItem, 'opener' >[];
 
+type Given = { toolbar?: string[]; shortcuts?: boolean };
+
 /** Opens the first item and waits for its image. */
-const open = ( page: Page, list: Items = items ) =>
-	page.evaluate( async ( given ) => {
-		const lightbox = window.ZenLightbox.createLightbox( {
-			items: given,
-			zoomMax: 8,
-		} );
-		Object.assign( window, { lightbox } );
-		const loaded = new Promise( ( done ) => {
-			lightbox.on( 'load', done );
-		} );
-		lightbox.open();
-		await loaded;
-	}, list );
+const open = ( page: Page, list: Items = items, options: Given = {} ) =>
+	page.evaluate(
+		async ( [ given, more ] ) => {
+			const lightbox = window.ZenLightbox.createLightbox( {
+				items: given,
+				zoomMax: 8,
+				loop: false,
+				...more,
+			} );
+			Object.assign( window, { lightbox } );
+			const loaded = new Promise( ( done ) => {
+				lightbox.on( 'load', done );
+			} );
+			lightbox.open();
+			await loaded;
+		},
+		[ list, options ] as const
+	);
 
 const zoomTo = (
 	page: Page,
@@ -179,3 +186,212 @@ test.describe( 'on a screen with two pixels for each', () => {
 		expect( await readWidths( page, item ) ).toEqual( [ 800, 800 ] );
 	} );
 } );
+
+const ALL: Given = { toolbar: [ 'zoom-out', 'zoom-reset', 'zoom-in' ] };
+const button = ( page: Page, name: string ) =>
+	page.getByRole( 'button', { name, exact: true } );
+/** How many times as wide as at first the image is. */
+const ratio = async ( page: Page, before: { width: number } ) =>
+	( await box( page, MEDIA ) ).width / before.width;
+
+test( 'the buttons zoom by a step', async ( { page } ) => {
+	await open( page, items, ALL );
+	const before = await box( page, MEDIA );
+	await expect( button( page, 'Zoom out' ) ).toBeDisabled();
+	await button( page, 'Zoom in' ).click();
+	await button( page, 'Zoom in' ).click();
+	expect( await ratio( page, before ) ).toBeCloseTo( 2, 2 );
+	await button( page, 'Zoom out' ).click();
+	expect( await ratio( page, before ) ).toBeCloseTo( 1.5, 2 );
+	await button( page, 'Reset zoom' ).click();
+	expect( await ratio( page, before ) ).toBeCloseTo( 1, 2 );
+	await expect( button( page, 'Reset zoom' ) ).toBeDisabled();
+	await expect( page.locator( '.zenlightbox-live' ) ).toHaveText(
+		'Zoom 100%'
+	);
+} );
+
+test( 'a click zooms to its place, and a second one back', async ( {
+	page,
+} ) => {
+	await open( page );
+	const before = await box( page, MEDIA );
+	const corner = { x: before.x + 20, y: before.y + 20 };
+	await page.mouse.click( corner.x, corner.y );
+	expect( await ratio( page, before ) ).toBeCloseTo( 2, 2 );
+	// More of the corner is seen than after a zoom around the centre.
+	expect( ( await box( page, MEDIA ) ).x ).toBeGreaterThan(
+		before.x - before.width / 2 + 20
+	);
+	// Swiper takes any move of the mouse for a drag while drag is off.
+	await page.mouse.move( corner.x, corner.y );
+	await page.mouse.down();
+	await page.mouse.move( corner.x + 2, corner.y + 1 );
+	await page.mouse.up();
+	expect( await ratio( page, before ) ).toBeCloseTo( 1, 2 );
+} );
+
+test( 'a press beside a single item closes, with a small move too', async ( {
+	page,
+} ) => {
+	await open( page, items.slice( 0, 1 ) );
+	const stage = await box( page, STAGE );
+	const place = { x: stage.x + 5, y: stage.y + stage.height / 2 };
+	await page.mouse.move( place.x, place.y );
+	await page.mouse.down();
+	await page.mouse.move( place.x + 2, place.y + 1 );
+	await page.mouse.up();
+	await expect( page.locator( 'dialog' ) ).toHaveCount( 0 );
+} );
+
+test( 'the keys zoom, and leave those of the browser alone', async ( {
+	page,
+} ) => {
+	await open( page );
+	const before = await box( page, MEDIA );
+	for ( const [ key, expected ] of [
+		[ '+', 1.5 ],
+		[ '=', 2 ],
+		[ '-', 1.5 ],
+		[ '0', 1 ],
+	] as const ) {
+		await page.keyboard.press( key );
+		expect( await ratio( page, before ) ).toBeCloseTo( expected, 2 );
+	}
+	const isPrevented = await page.evaluate( () => {
+		const event = new KeyboardEvent( 'keydown', {
+			key: '+',
+			ctrlKey: true,
+			bubbles: true,
+			cancelable: true,
+		} );
+		document.querySelector( 'dialog' )!.dispatchEvent( event );
+		return event.defaultPrevented;
+	} );
+	expect( isPrevented ).toBe( false );
+	expect( await ratio( page, before ) ).toBeCloseTo( 1, 2 );
+} );
+
+test( 'without `shortcuts` only the arrows work', async ( { page } ) => {
+	await open( page, items, { shortcuts: false } );
+	const before = await box( page, MEDIA );
+	await page.keyboard.press( '+' );
+	expect( await box( page, MEDIA ) ).toEqual( before );
+	await zoomTo( page, 2 );
+	const zoomed = await box( page, MEDIA );
+	await page.keyboard.press( 'ArrowUp' );
+	expect( ( await box( page, MEDIA ) ).y ).toBeCloseTo( zoomed.y - 80, 1 );
+	await zoomTo( page, 1 );
+	await page.keyboard.press( 'ArrowRight' );
+	await expect( page.locator( '.is-current' ) ).toHaveAttribute(
+		'data-zenlightbox-index',
+		'1'
+	);
+} );
+
+test( 'each pan button moves the image up to its edge', async ( { page } ) => {
+	await open( page );
+	await expect( page.locator( '.zenlightbox-pan' ) ).toBeHidden();
+	const stage = await box( page, STAGE );
+	for ( const [ side, dx, dy ] of [
+		[ 'up', 0, -80 ],
+		[ 'down', 0, 80 ],
+		[ 'left', -80, 0 ],
+		[ 'right', 80, 0 ],
+	] as const ) {
+		await zoomTo( page, 1 );
+		await zoomTo( page, 2.5 );
+		const before = await box( page, MEDIA );
+		const pan = button( page, `Move image ${ side }` );
+		await pan.click();
+		const after = await box( page, MEDIA );
+		expect( after.x - before.x ).toBeCloseTo( dx, 1 );
+		expect( after.y - before.y ).toBeCloseTo( dy, 1 );
+		for ( let count = 0; count < 12; count++ ) {
+			await pan.click();
+		}
+		const end = await box( page, MEDIA );
+		const gap = {
+			up: end.y + end.height - stage.y - stage.height,
+			down: end.y - stage.y,
+			left: end.x + end.width - stage.x - stage.width,
+			right: end.x - stage.x,
+		}[ side ];
+		expect( Math.abs( gap ) ).toBeLessThan( 1 );
+	}
+	// Focus does not fall out with the buttons.
+	await button( page, 'Move image up' ).focus();
+	await page.keyboard.press( '0' );
+	await expect( button( page, 'Zoom in' ) ).toBeFocused();
+} );
+
+for ( const viewport of [
+	{ width: 320, height: 480 },
+	{ width: 568, height: 320 },
+	{ width: 1280, height: 720 },
+] ) {
+	const { width, height } = viewport;
+	test( `no control lies on another, ${ width } by ${ height }`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( viewport );
+		await open( page, items, ALL );
+		await zoomTo( page, 1.2 );
+		await expect( page.locator( '.zenlightbox-pan' ) ).toBeVisible();
+		const boxes = await page
+			.locator( 'dialog button:visible' )
+			.evaluateAll( ( nodes ) =>
+				nodes.map( ( node ) => {
+					const rect = node.getBoundingClientRect();
+					return {
+						name: node.getAttribute( 'aria-label' )!,
+						left: rect.left,
+						top: rect.top,
+						right: rect.right,
+						bottom: rect.bottom,
+					};
+				} )
+			);
+		expect( boxes ).toHaveLength( 10 );
+		const overlaps = boxes.flatMap( ( a, at ) =>
+			boxes
+				.slice( at + 1 )
+				.filter(
+					( b ) =>
+						a.left < b.right &&
+						b.left < a.right &&
+						a.top < b.bottom &&
+						b.top < a.bottom
+				)
+				.map( ( b ) => `${ a.name } on ${ b.name }` )
+		);
+		expect( overlaps ).toEqual( [] );
+		for ( const { left, top, right, bottom } of boxes ) {
+			expect( right - left ).toBeGreaterThanOrEqual( 44 );
+			expect( bottom - top ).toBeGreaterThanOrEqual( 44 );
+			expect( left ).toBeGreaterThanOrEqual( 0 );
+			expect( right ).toBeLessThanOrEqual( width );
+			expect( bottom ).toBeLessThanOrEqual( height );
+		}
+		// Each one that is not disabled, with Tab.
+		const reached = new Set< string | null >();
+		for ( let count = 0; count < 14; count++ ) {
+			await page.keyboard.press( 'Tab' );
+			reached.add(
+				await page.evaluate(
+					() =>
+						document.activeElement?.getAttribute( 'aria-label' ) ??
+						null
+				)
+			);
+		}
+		const enabled = await page
+			.locator( 'dialog button:visible:enabled' )
+			.evaluateAll( ( nodes ) =>
+				nodes.map( ( node ) => node.getAttribute( 'aria-label' ) )
+			);
+		expect( enabled.filter( ( name ) => ! reached.has( name ) ) ).toEqual(
+			[]
+		);
+	} );
+}

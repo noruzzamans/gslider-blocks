@@ -33,6 +33,8 @@ for ( const [ id, options ] of [
 			],
 		},
 	],
+	[ 'open-zoom', { toolbar: [ 'zoom-out', 'zoom-reset', 'zoom-in' ] } ],
+	[ 'open-no-shortcuts', { shortcuts: false } ],
 	[ 'open-rtl', { labels: { dialog: 'عارض الوسائط', close: 'إغلاق' } } ],
 ] ) {
 	const lightbox = createLightbox( { items, ...options } );

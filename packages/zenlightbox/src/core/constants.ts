@@ -36,6 +36,9 @@ export const MIN_SLIDESHOW_INTERVAL = 1000;
 /** Longest wait for the closing animation, in ms. */
 export const CLOSE_TIMEOUT = 1000;
 
+/** How far one press moves a zoomed image, in CSS pixels. */
+export const PAN_STEP = 80;
+
 /** Quiet time before a text goes into the live region, in ms. */
 export const ANNOUNCE_DELAY = 150;
 

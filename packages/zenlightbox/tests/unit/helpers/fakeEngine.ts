@@ -170,8 +170,17 @@ export function createFakeEngine( {
 			change( next, true );
 			settle();
 		},
-		tap: ( target: EventTarget | null ) =>
-			emit( 'tap', { target, x: 1, y: 1, pointerType: 'mouse' } ),
+		tap: (
+			target: EventTarget | null,
+			detail: Partial< EngineEventMap[ 'tap' ] > = {}
+		) =>
+			emit( 'tap', {
+				target,
+				x: 1,
+				y: 1,
+				pointerType: 'mouse',
+				...detail,
+			} ),
 		drag: ( isActive: boolean ) =>
 			emit( isActive ? 'dragstart' : 'dragend', {} ),
 		/** For an engine that does not keep the rules. */

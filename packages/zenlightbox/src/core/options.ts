@@ -118,6 +118,7 @@ export const CORE_OPTIONS = {
 	className: { type: 'string', max: MAX_CLASS_NAME_LENGTH, default: '' },
 	toolbar: { type: 'array', read: readToolbar },
 	icons: { type: 'object', read: readIcons },
+	shortcuts: { type: 'boolean', default: true },
 	closeOnBackdrop: { type: 'boolean', default: true },
 	scrollLock: {
 		type: 'enum',
