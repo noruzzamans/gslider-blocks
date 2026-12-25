@@ -7,6 +7,7 @@ import { join } from 'path';
 /**
  * Internal dependencies
  */
+import { parseVideo } from '../embedVideo';
 import {
 	DEVICES_ATTRIBUTE,
 	LABELS_ATTRIBUTE,
@@ -965,5 +966,141 @@ describe( 'collectItems', () => {
 				linkSelector: 'a',
 			} )
 		).toEqual( [] );
+	} );
+} );
+
+/*
+ * The editor saves the ID of a video as parseVideo() reads it, and the library
+ * has its own reader. A change on either side fails here.
+ */
+describe( 'the two readers of video addresses', () => {
+	require( '../../../assets/js/zenlightbox.min.js' );
+	const { parseVideoUrl } = window.ZenLightbox;
+	delete window.ZenLightbox;
+
+	const ID = 'dQw4w9WgXcQ';
+	const YOUTUBE = `youtube ${ ID }`;
+
+	const readBoth = ( address ) => {
+		const saved = parseVideo( address );
+		const video = parseVideoUrl( address );
+		return [
+			saved && `${ saved.type } ${ saved.id }`,
+			video &&
+				`${ video.provider } ${ video.id }${
+					video.hash ? `/${ video.hash }` : ''
+				}`,
+		];
+	};
+
+	it.each( [
+		[ `https://www.youtube.com/watch?v=${ ID }&t=42`, YOUTUBE ],
+		[ `https://youtube.com/watch?feature=share&v=${ ID }`, YOUTUBE ],
+		[ `https://m.youtube.com/watch?v=${ ID }`, YOUTUBE ],
+		[ `https://music.youtube.com/watch?v=${ ID }`, YOUTUBE ],
+		[ `https://youtu.be/${ ID }?si=abc`, YOUTUBE ],
+		[ `https://youtu.be:443/${ ID }`, YOUTUBE ],
+		[ `https://www.youtube.com/shorts/${ ID }`, YOUTUBE ],
+		[ `https://www.youtube.com/embed/${ ID }`, YOUTUBE ],
+		[ `https://www.youtube.com/v/${ ID }`, YOUTUBE ],
+		[ `https://www.youtube-nocookie.com/embed/${ ID }`, YOUTUBE ],
+		[ `  https://www.youtube.com/live/${ ID }  `, YOUTUBE ],
+		[ `http://www.youtube.com/watch?v=${ ID }`, YOUTUBE ],
+		[ 'https://vimeo.com/76979871', 'vimeo 76979871' ],
+		[ 'https://www.vimeo.com/76979871', 'vimeo 76979871' ],
+		[ 'https://vimeo.com/76979871/likes', 'vimeo 76979871' ],
+		[
+			'https://vimeo.com/76979871/a1b2c3d4e5',
+			'vimeo 76979871/a1b2c3d4e5',
+		],
+		[
+			'https://player.vimeo.com/video/76979871?h=a1b2c3&badge=0',
+			'vimeo 76979871/a1b2c3',
+		],
+		[ 'https://vimeo.com/channels/staffpicks/76979871', 'vimeo 76979871' ],
+		[ 'https://vimeo.com/groups/name/videos/76979871', 'vimeo 76979871' ],
+		[ 'https://vimeo.com/ondemand/film/76979871', 'vimeo 76979871' ],
+		[ 'https://vimeo.com/manage/videos/76979871', 'vimeo 76979871' ],
+		[ 'https://vimeo.com/channels/staffpicks', null ],
+		[ 'https://vimeo.com/76979871?h=XYZ', null ],
+		[ '', null ],
+		[ 'not a link', null ],
+		[ 'https://example.org/photo.jpg', null ],
+		[ `ftp://youtu.be/${ ID }`, null ],
+		[ 'https://youtu.be/short', null ],
+		[ 'https://www.youtube.com/playlist?list=PL1', null ],
+		[ `https://notyoutube.com/watch?v=${ ID }`, null ],
+		[ `https://youtube.com.example.org/watch?v=${ ID }`, null ],
+		[ `https://example.org/?v=https://youtu.be/${ ID }`, null ],
+	] )( 'agree on %s', ( address, expected ) => {
+		expect( readBoth( address ) ).toEqual( [ expected, expected ] );
+	} );
+
+	it.each( [
+		// A video file is an item of its own type in the library.
+		[
+			'https://example.org/demo.mp4',
+			'file https://example.org/demo.mp4',
+			null,
+		],
+		// Hosts: "www." and "m." are dropped here, the library has a list.
+		[ `https://m.youtu.be/${ ID }`, YOUTUBE, null ],
+		[ `https://www.youtu.be/${ ID }`, YOUTUBE, null ],
+		[ `https://www.music.youtube.com/watch?v=${ ID }`, YOUTUBE, null ],
+		[ `https://m.youtube-nocookie.com/embed/${ ID }`, YOUTUBE, null ],
+		[ 'https://m.vimeo.com/76979871', 'vimeo 76979871', null ],
+		[
+			'https://www.player.vimeo.com/video/76979871',
+			'vimeo 76979871',
+			null,
+		],
+		// A user name, a password, a port, more than 2,048 characters.
+		[ `https://user@youtu.be/${ ID }`, YOUTUBE, null ],
+		[ `https://user:pass@youtu.be/${ ID }`, YOUTUBE, null ],
+		[ `https://youtu.be:8443/${ ID }`, YOUTUBE, null ],
+		[ `https://youtu.be/${ ID }?a=${ 'x'.repeat( 2048 ) }`, YOUTUBE, null ],
+		// Lengths of a Vimeo ID and of its hash.
+		[ 'https://vimeo.com/1234567890123', 'vimeo 1234567890123', null ],
+		[
+			'https://vimeo.com/76979871/abc',
+			'vimeo 76979871/abc',
+			'vimeo 76979871',
+		],
+		[
+			'https://vimeo.com/76979871/12345678901234567',
+			'vimeo 76979871/12345678901234567',
+			'vimeo 76979871',
+		],
+		[ 'https://vimeo.com/76979871?h=abc', 'vimeo 76979871/abc', null ],
+		// The first number of a Vimeo path is taken here, whatever it is.
+		[
+			'https://vimeo.com/showcase/123/video/76979871',
+			'vimeo 123',
+			'vimeo 76979871',
+		],
+		[ 'https://vimeo.com/showcase/123', 'vimeo 123', null ],
+		[ 'https://vimeo.com/album/123', 'vimeo 123', null ],
+		[
+			'https://vimeo.com/channels/123/76979871',
+			'vimeo 123/76979871',
+			'vimeo 76979871',
+		],
+		// Paths the library does not know.
+		[ 'https://vimeo.com/user123/76979871', 'vimeo 76979871', null ],
+		[ 'https://vimeo.com/event/76979871', 'vimeo 76979871', null ],
+		[ `https://www.youtube.com/watch/x?v=${ ID }`, YOUTUBE, null ],
+		// Two words with the length of a YouTube ID.
+		[
+			'https://www.youtube.com/embed/videoseries?list=PL1',
+			'youtube videoseries',
+			null,
+		],
+		[
+			'https://www.youtube.com/embed/live_stream?channel=x',
+			'youtube live_stream',
+			null,
+		],
+	] )( 'differ on %s', ( address, saved, video ) => {
+		expect( readBoth( address ) ).toEqual( [ saved, video ] );
 	} );
 } );
