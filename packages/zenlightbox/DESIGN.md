@@ -1382,13 +1382,13 @@ They stop a mistake, not somebody who hides a call on purpose. What neither can 
 
 | Group | Forbidden |
 | :--- | :--- |
-| Markup from strings | `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `document.writeln`, `DOMParser`, `createContextualFragment`, `srcdoc`, `setHTML`, `setHTMLUnsafe`, `parseHTML`, `parseHTMLUnsafe`, `execCommand` |
+| Markup from strings | `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `document.writeln`, `DOMParser`, `createContextualFragment`, `srcdoc`, `setHTML`, `setHTMLUnsafe`, `parseHTML`, `parseHTMLUnsafe`, `execCommand`, `XSLTProcessor` |
 | Code from strings | `eval`, `new Function`, `Function()`, `constructor( '…' )`, a string given to `setTimeout` or `setInterval`, `javascript:`, an event handler attribute such as `setAttribute( 'onclick', … )` |
 | Styles from script | `createElement( 'style' )`, `createElement( 'link' )`, `setAttribute( 'style', … )`, `element.style = …`, `cssText`, `insertRule`, `adoptedStyleSheets`, `document.styleSheets`, `CSSStyleSheet`, `attributeStyleMap` |
 | Scripts from script | `createElement( 'script' )`, dynamic `import()`, `importScripts`, `Worker`, `SharedWorker`, `serviceWorker`, `document.currentScript`, `import.meta` |
-| Storage | `document.cookie`, `cookieStore`, `localStorage`, `sessionStorage`, `indexedDB`, `caches` |
+| Storage | `document.cookie`, `cookieStore`, `localStorage`, `sessionStorage`, `indexedDB`, `caches`, `getDirectory`, `requestStorageAccess` |
 | Requests | `fetch`, `fetchLater`, `XMLHttpRequest`, `sendBeacon`, `WebSocket`, `EventSource`, `WebTransport`, `RTCPeerConnection` |
-| Messages and history | `postMessage`, `addEventListener( 'message', … )`, `onmessage`, `history.pushState`, `history.replaceState`, `location.hash` |
+| Messages and history | `postMessage`, `addEventListener( 'message', … )`, `onmessage`, `BroadcastChannel`, `history.pushState`, `history.replaceState`, `location.hash` |
 | Trusted Types | `trustedTypes`, `createPolicy` |
 | Imports | `swiper`, `@wordpress/…`, an import alias of the plugin |
 | Names | `gslider`, and the name of the vendored lightbox script |

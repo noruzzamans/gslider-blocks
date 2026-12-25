@@ -42,6 +42,7 @@ export const NAMES = {
 		'parseHTML',
 		'parseHTMLUnsafe',
 		'execCommand',
+		'XSLTProcessor',
 	],
 	'Styles from script': [
 		'cssText',
@@ -57,7 +58,14 @@ export const NAMES = {
 		'serviceWorker',
 		'currentScript',
 	],
-	Storage: [ 'localStorage', 'sessionStorage', 'indexedDB', 'cookieStore' ],
+	Storage: [
+		'localStorage',
+		'sessionStorage',
+		'indexedDB',
+		'cookieStore',
+		'getDirectory',
+		'requestStorageAccess',
+	],
 	Requests: [
 		'XMLHttpRequest',
 		'sendBeacon',
@@ -70,6 +78,7 @@ export const NAMES = {
 	'Messages and history': [
 		'postMessage',
 		'onmessage',
+		'BroadcastChannel',
 		'pushState',
 		'replaceState',
 	],

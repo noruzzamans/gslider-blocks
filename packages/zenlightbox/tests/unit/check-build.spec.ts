@@ -34,6 +34,7 @@ const FORBIDDEN: Record< string, Record< string, string[] > > = {
 		parseHTML: [ 'Document.parseHTML(t)' ],
 		parseHTMLUnsafe: [ 'Document.parseHTMLUnsafe(t)' ],
 		execCommand: [ 'document.execCommand("insertHTML",!1,t)' ],
+		XSLTProcessor: [ 'new XSLTProcessor' ],
 		write: [ 'e.write(t)', 'document["write"](t)', 'let{write:n}=e' ],
 		writeln: [ 'document.writeln(t)' ],
 		DOMParser: [ 'new DOMParser().parseFromString(t,"text/html")' ],
@@ -104,6 +105,8 @@ const FORBIDDEN: Record< string, Record< string, string[] > > = {
 			'let{cookie:n}=document',
 		],
 		cookieStore: [ 'cookieStore.get(t)' ],
+		getDirectory: [ 'navigator.storage.getDirectory()' ],
+		requestStorageAccess: [ 'document.requestStorageAccess()' ],
 		localStorage: [
 			'localStorage.getItem(t)',
 			'let{localStorage:n}=window',
@@ -132,6 +135,7 @@ const FORBIDDEN: Record< string, Record< string, string[] > > = {
 	'Messages and history': {
 		postMessage: [ 'e.contentWindow.postMessage(t,"*")' ],
 		onmessage: [ 'window.onmessage=t' ],
+		BroadcastChannel: [ 'new BroadcastChannel(t)' ],
 		'message listener': [
 			'window.addEventListener("message",t)',
 			'e["addEventListener"](`message`,t)',
