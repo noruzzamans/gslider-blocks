@@ -29,6 +29,7 @@ import NavigationPanel from './inspector/general/NavigationPanel';
 import PaginationPanel from './inspector/general/PaginationPanel';
 import LinkSettingsPanel from './inspector/general/LinkSettingsPanel';
 import LayoutPanel from './inspector/advanced/LayoutPanel';
+import BackgroundPanel from './inspector/advanced/BackgroundPanel';
 
 const Inspector = ( { attributes, setAttributes } ) => {
 	const {
@@ -3077,151 +3078,12 @@ const Inspector = ( { attributes, setAttributes } ) => {
 				togglePanel={ togglePanel }
 			/>
 
-			<PanelBody
-				title={ __( 'Background', 'gslider-blocks' ) }
-				opened={ openPanels.advanced === 'background' }
-				onToggle={ () => togglePanel( 'advanced', 'background' ) }
-			>
-				<BackgroundControl
-					label={ __( 'Background', 'gslider-blocks' ) }
-					deviceType={ deviceType }
-					normalBackgroundType={ globalNormalBackgroundType }
-					setNormalBackgroundType={ ( value ) =>
-						setAttributes( { globalNormalBackgroundType: value } )
-					}
-					normalClassicColor={ globalNormalClassicColor }
-					setNormalClassicColor={ ( value ) =>
-						setAttributes( { globalNormalClassicColor: value } )
-					}
-					normalGradientColor={ globalNormalGradientColor }
-					setNormalGradientColor={ ( value ) =>
-						setAttributes( { globalNormalGradientColor: value } )
-					}
-					normalCustomGradientSwitcher={
-						globalNormalCustomGradientSwitcher
-					}
-					setNormalCustomGradientSwitcher={ ( value ) =>
-						setAttributes( {
-							globalNormalCustomGradientSwitcher: value,
-						} )
-					}
-					normalCustomGradientInputValue={
-						globalNormalCustomGradientInputValue
-					}
-					setNormalCustomGradientInputValue={ ( value ) =>
-						setAttributes( {
-							globalNormalCustomGradientInputValue: value,
-						} )
-					}
-					normalBackgroundImageUrl={ globalNormalBackgroundImageUrl }
-					setNormalBackgroundImageUrl={ ( value ) =>
-						setAttributes( {
-							globalNormalBackgroundImageUrl: value,
-						} )
-					}
-					setNormalBackgroundImageAlt={ () => {} }
-					setNormalBackgroundImageID={ () => {} }
-					normalBackgroundImagePosition={
-						globalNormalBackgroundImagePosition
-					}
-					setNormalBackgroundImagePosition={ ( value ) =>
-						setAttributes( {
-							globalNormalBackgroundImagePosition: value,
-						} )
-					}
-					normalBackgroundImageAttachment={
-						globalNormalBackgroundImageAttachment
-					}
-					setNormalBackgroundImageAttachment={ ( value ) =>
-						setAttributes( {
-							globalNormalBackgroundImageAttachment: value,
-						} )
-					}
-					normalBackgroundImageRepeat={
-						globalNormalBackgroundImageRepeat
-					}
-					setNormalBackgroundImageRepeat={ ( value ) =>
-						setAttributes( {
-							globalNormalBackgroundImageRepeat: value,
-						} )
-					}
-					normalBackgroundImageSize={
-						globalNormalBackgroundImageSize
-					}
-					setNormalBackgroundImageSize={ ( value ) =>
-						setAttributes( {
-							globalNormalBackgroundImageSize: value,
-						} )
-					}
-					hoverBackgroundType={ globalHoverBackgroundType }
-					setHoverBackgroundType={ ( value ) =>
-						setAttributes( { globalHoverBackgroundType: value } )
-					}
-					hoverClassicColor={ globalHoverClassicColor }
-					setHoverClassicColor={ ( value ) =>
-						setAttributes( { globalHoverClassicColor: value } )
-					}
-					hoverGradientColor={ globalHoverGradientColor }
-					setHoverGradientColor={ ( value ) =>
-						setAttributes( { globalHoverGradientColor: value } )
-					}
-					hoverCustomGradientSwitcher={
-						globalHoverCustomGradientSwitcher
-					}
-					setHoverCustomGradientSwitcher={ ( value ) =>
-						setAttributes( {
-							globalHoverCustomGradientSwitcher: value,
-						} )
-					}
-					hoverCustomGradientInputValue={
-						globalHoverCustomGradientInputValue
-					}
-					setHoverCustomGradientInputValue={ ( value ) =>
-						setAttributes( {
-							globalHoverCustomGradientInputValue: value,
-						} )
-					}
-					hoverBackgroundImageUrl={ globalHoverBackgroundImageUrl }
-					setHoverBackgroundImageUrl={ ( value ) =>
-						setAttributes( {
-							globalHoverBackgroundImageUrl: value,
-						} )
-					}
-					setHoverBackgroundImageAlt={ () => {} }
-					setHoverBackgroundImageID={ () => {} }
-					hoverBackgroundImagePosition={
-						globalHoverBackgroundImagePosition
-					}
-					setHoverBackgroundImagePosition={ ( value ) =>
-						setAttributes( {
-							globalHoverBackgroundImagePosition: value,
-						} )
-					}
-					hoverBackgroundImageAttachment={
-						globalHoverBackgroundImageAttachment
-					}
-					setHoverBackgroundImageAttachment={ ( value ) =>
-						setAttributes( {
-							globalHoverBackgroundImageAttachment: value,
-						} )
-					}
-					hoverBackgroundImageRepeat={
-						globalHoverBackgroundImageRepeat
-					}
-					setHoverBackgroundImageRepeat={ ( value ) =>
-						setAttributes( {
-							globalHoverBackgroundImageRepeat: value,
-						} )
-					}
-					hoverBackgroundImageSize={ globalHoverBackgroundImageSize }
-					setHoverBackgroundImageSize={ ( value ) =>
-						setAttributes( {
-							globalHoverBackgroundImageSize: value,
-						} )
-					}
-					setAttributes={ setAttributes }
-				/>
-			</PanelBody>
+			<BackgroundPanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				openPanels={ openPanels }
+				togglePanel={ togglePanel }
+			/>
 
 			<PanelBody
 				title={ __( 'Border and Shadow', 'gslider-blocks' ) }
