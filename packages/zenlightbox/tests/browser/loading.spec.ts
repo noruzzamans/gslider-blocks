@@ -5,6 +5,7 @@
 import type { Page } from '@playwright/test';
 import type {} from '../../src/global.js';
 import { expect, expectFailures, test } from './helpers/base.js';
+import { opened } from './helpers/layout.js';
 
 const file = ( number: number ) => `/tests/fixtures/grid-${ number }.png`;
 const FIRST = file( 1 );
@@ -175,6 +176,7 @@ test( 'the button is large and round at its ends, also in a theme', async ( {
 			'button { min-width: 0; height: 20px; min-height: 0; padding: 0; border-radius: 0; display: none } p { margin: 40px; color: red } svg { width: 5px }',
 	} );
 	await open( page );
+	await opened( page );
 	const box = ( await retry( page ).boundingBox() )!;
 	expect( box.height ).toBeGreaterThanOrEqual( 44 );
 	expect( box.width ).toBeGreaterThan( box.height );

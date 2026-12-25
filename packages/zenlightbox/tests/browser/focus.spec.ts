@@ -28,7 +28,7 @@ test.describe( 'with the lightbox', () => {
 		expect( await focused( page ) ).toBe( 'zenlightbox' );
 		await expect( dialog( page ) ).not.toHaveAttribute( 'tabindex' );
 		await page.keyboard.press( 'Tab' );
-		expect( await focused( page ) ).toBe( 'zenlightbox-close' );
+		expect( await focused( page ) ).toBe( 'zenlightbox-button' );
 		for ( const key of [ 'Tab', 'Shift+Tab' ] ) {
 			for ( let count = 0; count < 20; count++ ) {
 				await page.keyboard.press( key );

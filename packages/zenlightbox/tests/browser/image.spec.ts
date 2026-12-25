@@ -6,6 +6,7 @@ import type { Page } from '@playwright/test';
 import type {} from '../../src/global.js';
 import type { ImageItem } from '../../src/index.js';
 import { expect, test } from './helpers/base.js';
+import { opened } from './helpers/layout.js';
 
 const FILES = '/tests/fixtures/';
 const grid = ( number: number ) => ( {
@@ -21,7 +22,7 @@ const VIEWPORTS = [
 ];
 
 /** Opens a lightbox and waits for the image, or gives the box before it. */
-const open = (
+const open = async (
 	page: Page,
 	options: {
 		items: Omit< ImageItem, 'opener' | 'caption' >[];
@@ -29,8 +30,8 @@ const open = (
 	},
 	index = 0,
 	isWaiting = true
-) =>
-	page.evaluate(
+) => {
+	await page.evaluate(
 		async ( [ given, at, waits ] ) => {
 			const lightbox = window.ZenLightbox.createLightbox( given );
 			Object.assign( window, { lightbox } );
@@ -48,6 +49,8 @@ const open = (
 		},
 		[ options, index, isWaiting ] as const
 	);
+	await opened( page );
+};
 
 const media = ( page: Page ) =>
 	page.locator( '.is-current .zenlightbox-media' );

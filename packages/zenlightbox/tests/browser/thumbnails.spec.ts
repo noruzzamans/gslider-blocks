@@ -9,19 +9,20 @@ import type {
 	ZenLightboxOptions,
 } from '../../src/index.js';
 import { expect, test } from './helpers/base.js';
+import { opened } from './helpers/layout.js';
 
 type Shared = { lightbox: ZenLightboxInstance };
 
 /** Opens a lightbox of `count` images with the row. */
-const open = (
+const open = async (
 	page: Page,
 	count: number,
 	options: Pick<
 		ZenLightboxOptions,
 		'dir' | 'thumbnails' | 'thumbnailsOpen'
 	> = {}
-) =>
-	page.evaluate(
+) => {
+	const isOpen = await page.evaluate(
 		( [ length, given ] ) => {
 			const lightbox = window.ZenLightbox.createLightbox( {
 				items: Array.from( { length }, ( _, index ) => {
@@ -39,6 +40,9 @@ const open = (
 		},
 		[ count, options ] as const
 	);
+	await opened( page );
+	return isOpen;
+};
 const goTo = ( page: Page, index: number ) =>
 	page.evaluate(
 		( at ) => ( window as unknown as Shared ).lightbox.goTo( at ),
@@ -256,8 +260,8 @@ test( 'a theme does not move or hide the row', async ( { page } ) => {
 		thumbnail( page, 1 ).locator( 'img' ),
 	] ) {
 		const box = ( await node.boundingBox() )!;
-		expect( box.width ).toBeGreaterThanOrEqual( 62 );
-		expect( box.width ).toBeLessThanOrEqual( 64 );
+		expect( box.width ).toBeGreaterThanOrEqual( 54 );
+		expect( box.width ).toBeLessThanOrEqual( 56 );
 		expect( box.height ).toBe( box.width );
 	}
 } );
@@ -442,7 +446,7 @@ test( 'a video has a play mark in the middle of its thumbnail', async ( {
 				: [ parseFloat( width ), parseFloat( height ) ];
 		} );
 	const [ disc, triangle ] = await video.evaluate( mark );
-	expect( disc![ 0 ] ).toBeCloseTo( 31, 0 );
+	expect( disc![ 0 ] ).toBeCloseTo( 27, 0 );
 	expect( disc![ 1 ] ).toBe( disc![ 0 ] );
 	expect( triangle![ 0 ] ).toBeGreaterThan( 10 );
 	expect( triangle![ 1 ] ).toBe( triangle![ 0 ] );

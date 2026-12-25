@@ -5,6 +5,7 @@
 import type { Page } from '@playwright/test';
 import type {} from '../../src/global.js';
 import { expect, test } from './helpers/base.js';
+import { tabTo } from './helpers/keyboard.js';
 
 test.beforeEach( ( { page } ) => page.goto( '/demo/index.html' ) );
 
@@ -152,7 +153,7 @@ test( 'each custom property reaches its element', async ( { page } ) => {
 		width: 50,
 		height: 50,
 	} );
-	await page.keyboard.press( 'Tab' );
+	await tabTo( page, closeButton( page ) );
 	await has( '.zenlightbox-close', {
 		'background-color': 'rgb(4, 4, 4)',
 		// Each engine writes the three in an order of its own.
@@ -160,7 +161,8 @@ test( 'each custom property reaches its element', async ( { page } ) => {
 		'outline-style': 'solid',
 		'outline-color': 'rgb(5, 5, 5)',
 		'outline-offset': '6px',
-		'box-shadow': 'rgb(4, 4, 4) 0px 0px 0px 11px',
+		// Dark whatever the face is: a light one would hide a light ring.
+		'box-shadow': 'rgba(0, 0, 0, 0.8) 0px 0px 0px 11px',
 	} );
 } );
 
@@ -180,7 +182,7 @@ for ( const [ name, value ] of [
 	} ) => {
 		const look = async () => {
 			await open( page );
-			await page.keyboard.press( 'Tab' );
+			await tabTo( page, closeButton( page ) );
 			const styles = await closeButton( page ).evaluate( ( node ) =>
 				[ node, ...node.querySelectorAll( '*' ) ].map( ( element ) => {
 					const style = getComputedStyle( element );
@@ -329,14 +331,13 @@ test.describe( 'the focus ring', () => {
 		// Such a rule is in many themes.
 		await addRules( page, '*:focus { outline: none !important }', 'after' );
 		await open( page );
-		await page.keyboard.press( 'Tab' );
-		await expect( closeButton( page ) ).toBeFocused();
+		await tabTo( page, closeButton( page ) );
 		expect( await ring( page, '.zenlightbox-close' ) ).toBe(
 			'solid 2px -4px rgb(255, 255, 255)'
 		);
 		await expect( closeButton( page ) ).toHaveCSS(
 			'background-color',
-			'rgba(0, 0, 0, 0.8)'
+			'rgba(255, 255, 255, 0.14)'
 		);
 		await expect( closeButton( page ) ).toHaveCSS(
 			'box-shadow',
@@ -351,7 +352,7 @@ test.describe( 'the focus ring', () => {
 			'after'
 		);
 		await open( page );
-		await page.keyboard.press( 'Tab' );
+		await tabTo( page, closeButton( page ) );
 		expect( await ring( page, '.zenlightbox-close' ) ).toBe(
 			'solid 2px 0px rgb(255, 255, 255)'
 		);

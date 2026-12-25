@@ -202,7 +202,10 @@ test( 'the keyboard goes in and out of the player', async ( { page } ) => {
 		frame( page ).contentFrame().getByText( 'Player' )
 	).toBeVisible();
 	await page.keyboard.press( 'Tab' );
-	await expect( page.locator( '.zenlightbox-close' ) ).toBeFocused();
+	// The first stop after the item.
+	await expect(
+		page.locator( '.zenlightbox-toolbar .zenlightbox-button:enabled' ).first()
+	).toBeFocused();
 } );
 
 for ( const name of [ 'poster', 'play' ] ) {

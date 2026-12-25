@@ -5,6 +5,7 @@
 import type { Page } from '@playwright/test';
 import type {} from '../../src/global.js';
 import { expect, test } from './helpers/base.js';
+import { tabTo } from './helpers/keyboard.js';
 
 // The browser of the run hides every scrollbar unless it is told not to.
 test.use( {
@@ -178,7 +179,7 @@ test( 'the dialog keeps a scroll for itself', async ( { page } ) => {
 
 test( 'Space on the button still closes', async ( { page } ) => {
 	await open( page );
-	await page.keyboard.press( 'Tab' );
+	await tabTo( page, page.locator( '.zenlightbox-close' ) );
 	await page.keyboard.press( 'Space' );
 	await expect( page.locator( 'dialog' ) ).toHaveCount( 0 );
 	expect( await page.evaluate( () => window.scrollY ) ).toBe( TOP );
@@ -372,8 +373,9 @@ for ( const [ name, lose ] of [
 ] as const ) {
 	test( `the dialog gets lost focus back: ${ name }`, async ( { page } ) => {
 		const before = await open( page );
-		await page.keyboard.press( 'Tab' );
-		await page.locator( '.zenlightbox-close' ).evaluate( lose );
+		const close = page.locator( '.zenlightbox-close' );
+		await tabTo( page, close );
+		await close.evaluate( lose );
 		await expect( page.locator( 'dialog' ) ).toBeFocused();
 		await tryAll( page, async ( what ) =>
 			expect( await state( page ), what ).toEqual( before )
@@ -394,10 +396,9 @@ test( 'the keys do not move the page while nothing has focus', async ( {
 		)
 	);
 	const before = await open( page );
-	await page.keyboard.press( 'Tab' );
-	await page
-		.locator( '.zenlightbox-close' )
-		.evaluate( ( node: HTMLElement ) => node.blur() );
+	const close = page.locator( '.zenlightbox-close' );
+	await tabTo( page, close );
+	await close.evaluate( ( node: HTMLElement ) => node.blur() );
 	await expect( page.locator( 'body' ) ).toBeFocused();
 	await tryAll( page, async ( what ) =>
 		expect( await state( page ), what ).toEqual( before )

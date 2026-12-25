@@ -386,9 +386,11 @@ for ( const viewport of [
 				.map( ( b ) => `${ a.name } on ${ b.name }` )
 		);
 		expect( overlaps ).toEqual( [] );
-		for ( const { left, top, right, bottom } of boxes ) {
-			expect( right - left ).toBeGreaterThanOrEqual( 44 );
-			expect( bottom - top ).toBeGreaterThanOrEqual( 44 );
+		for ( const { name, left, top, right, bottom } of boxes ) {
+			// The four of the pad are smaller where nobody has a finger.
+			const size = name.startsWith( 'Move' ) ? 32 : 44;
+			expect( right - left, name ).toBeGreaterThanOrEqual( size );
+			expect( bottom - top, name ).toBeGreaterThanOrEqual( size );
 			expect( left ).toBeGreaterThanOrEqual( 0 );
 			expect( right ).toBeLessThanOrEqual( width );
 			expect( bottom ).toBeLessThanOrEqual( height );

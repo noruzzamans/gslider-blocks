@@ -169,16 +169,24 @@ async function expectTextInReach( page: Page ) {
 	}
 	await expect( block.locator( 'button' ) ).toBeFocused();
 	await isSeen( 'button' );
-	const press = async ( key: string ) => {
-		for ( let count = 0; count < 10; count++ ) {
-			await page.keyboard.press( key );
-		}
-	};
-	await press( 'ArrowDown' );
-	await isSeen( 'end' );
-	await press( 'ArrowUp' );
+	// WebKit is still on the way of one press when the next comes at once, and
+	// leaves that one out. So each waits for what it did, as a person does.
+	const pressUntil = ( key: string, name: 'button' | 'start' | 'end' ) =>
+		expect
+			.poll(
+				async () => {
+					await page.keyboard.press( key );
+					return ( await read() )[ name ];
+				},
+				{
+					message: `${ key } brings the ${ name } into sight`,
+					intervals: [ 100 ],
+				}
+			)
+			.toBe( true );
+	await pressUntil( 'ArrowDown', 'end' );
+	await pressUntil( 'ArrowUp', 'start' );
 	await isSeen( 'button' );
-	await isSeen( 'start' );
 }
 
 /** Every stop, reached with Tab, can be seen where its middle is. */
@@ -480,7 +488,8 @@ for ( const [ width, height ] of VIEWPORTS ) {
 		await checkLayout( page );
 		const toggle = tool( page, 'thumbnails' );
 		if ( height < 480 ) {
-			await toggle.click();
+			// Not a click: in WebKit the next Tab would go on from there.
+			await toggle.press( 'Enter' );
 			await expect( part( page, 'thumbnails' ) ).toBeVisible();
 			await expect(
 				current( page, '.zenlightbox-error-retry' )

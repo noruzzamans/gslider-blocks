@@ -6,6 +6,7 @@ import type { Page } from '@playwright/test';
 import type {} from '../../src/global.js';
 import type { StageEngine } from '../../src/engines/engine.js';
 import { expect, test } from './helpers/base.js';
+import { opened } from './helpers/layout.js';
 
 interface Lab {
 	lightbox: ReturnType< typeof window.ZenLightbox.createLightbox >;
@@ -349,6 +350,7 @@ test( 'a drag that is allowed amid a press begins there', async ( {
 	page,
 } ) => {
 	await open( page );
+	await opened( page );
 	const places = await page.evaluate( async () => {
 		const { engine } = window as unknown as Lab;
 		const slide = document.querySelector( '.is-current' )!;
@@ -583,6 +585,7 @@ for ( const dir of [ 'ltr', 'rtl' ] as const ) {
 			[ 0, 0, 3 ],
 		] as const ) {
 			await open( page, { count: 4, loop: true, duration: 200, dir } );
+			await opened( page );
 			for ( let step = 0; step < Math.abs( steps ); step++ ) {
 				await page.evaluate( ( isBack ) => {
 					const { engine } = window as unknown as Lab;
