@@ -254,7 +254,7 @@ test( 'the padding for Safari is on the side of its scrollbar', async ( {
 	const html = page.locator( 'html' );
 	// The width that the script writes where the gutter is given away.
 	await html.evaluate( ( root ) => {
-		root.dir = 'rtl';
+		root.setAttribute( 'dir', 'rtl' );
 		root.style.setProperty( '--zenlightbox-scrollbar-width', '15px' );
 	} );
 	await expect( html ).toHaveCSS( 'padding-left', '15px' );
