@@ -50,6 +50,8 @@ export default defineConfig( {
 			name: 'webkit',
 			use: {
 				...devices[ 'Desktop Safari' ],
+				// As the other two. The profile has 2, and the zoom ends sooner.
+				deviceScaleFactor: 1,
 				viewport: { width: 1280, height: 900 },
 			},
 		},
