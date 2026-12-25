@@ -31,6 +31,7 @@
 		"test": "npm run test:php",
 		"test:php": "composer test",
 		"test:js": "wp-scripts test-unit-js",
+		"typecheck": "tsc --project tsconfig.json",
 		"test:e2e": "playwright test --config tests/e2e/playwright.config.js",
 		"storybook": "storybook dev -c storybook -p 6006 --disable-telemetry",
 		"storybook:build": "storybook build -c storybook -o storybook-static --disable-telemetry"
@@ -46,6 +47,7 @@
 		"@storybook/react-webpack5": "^8.6.20",
 		"@storybook/test": "^8.6.19",
 		"@storybook/theming": "^8.6.19",
+		"@types/react": "^18.3.33",
 		"@wordpress/babel-preset-default": "^8.56.0",
 		"@wordpress/block-editor": "^18.1.0",
 		"@wordpress/blocks": "^16.2.0",
@@ -66,6 +68,7 @@
 		"sass-loader": "^17.2.0",
 		"storybook": "^8.6.19",
 		"style-loader": "^4.0.0",
+		"typescript": "~5.8.3",
 		"webpack": "^5.114.2",
 		"webpack-cli": "^7.3.3"
 	},

@@ -94,6 +94,9 @@ jobs:
       - name: Install Plugin Dependencies
         run: npm ci
 
+      - name: TypeScript Type Check
+        run: npm run typecheck
+
       - name: JavaScript Unit Tests
         run: npm run test:js
 

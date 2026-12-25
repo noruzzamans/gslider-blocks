@@ -41,6 +41,7 @@ gslider-blocks/
 ├── assets/                    # Compiled assets, vector SVGs, vendor libraries (Swiper, fsLightbox), and two generated files: `js/zenlightbox.min.js` and `css/zenlightbox.min.css`
 ├── build/                     # Compiled Gutenberg blocks output directory
 ├── tests/                     # Zero-dependency PHP CLI test harness (PHP 7.4-8.5 matrix) and browser tests (`e2e/`)
+├── types/                     # Types for the imports of `src/components/`, written outside that folder
 └── scripts/                   # Developer automation and build codegen utilities, with the sync of the two ZenLightbox files
 ```
 
@@ -74,6 +75,7 @@ When developing or modifying code in this repository, reference the dedicated wo
 - `npm run format` : Format code according to WordPress coding standards
 - `npm run lint:js` : Lint JavaScript code
 - `npm run lint:css` : Lint CSS/SCSS code
+- `npm run typecheck` : Check the types of the `.ts` and `.tsx` files under `src/`
 - `npm run zip` : Generate distributable plugin zip archive
 - `npm run mcp:build` : Build local MCP TypeScript server and schemas
 - `npm run mcp:test` : Run MCP schema drift test
@@ -91,6 +93,7 @@ When developing or modifying code in this repository, reference the dedicated wo
 
 1. **Strict Block Directory Structure**: Every block in `src/blocks/<slug>/` MUST contain:
    - `block.json`, `index.js`, `attributes.js`, `edit.js`, `save.js`, `styling.js`, `view.js`, `inspector.js`, `style.scss`, `editor.scss`, `deprecated.js`, `icon.js`.
+   - A file converted to TypeScript keeps its name and ends in `.ts`, or `.tsx` when it holds JSX.
 2. **Standardized Attribute Schemas**: Every `attributes.js` file must strictly follow the existing blocks' attribute conventions:
    - **Spacing**: 8-key pattern (`<prefix>PaddingUnits`, `<prefix>PaddingDesktop`, `<prefix>PaddingDesktopCssStyle`, `<prefix>PaddingTablet`, `<prefix>PaddingTabletCssStyle`, `<prefix>PaddingMobile`, `<prefix>PaddingMobileCssStyle`, `<prefix>PaddingLink`).
    - **Typography**: 13-key pattern (`<prefix>FontFamily`, `<prefix>FontSize`, `<prefix>FontSizeUnits`, `<prefix>FontWeight`, `<prefix>FontStyle`, `<prefix>TextTransform`, `<prefix>TextDecoration`, `<prefix>LineHeight`, `<prefix>LineHeightUnits`, `<prefix>LetterSpacing`, `<prefix>LetterSpacingUnits`, `<prefix>WordSpacing`, `<prefix>WordSpacingUnits`).
@@ -147,6 +150,9 @@ When developing or modifying code in this repository, reference the dedicated wo
       - `scripts/check-minimum-wordpress.js`: Fails when the stated minimum WordPress version lacks a script the built files need. Runs in CI after the build.
       - `scripts/sync-zenlightbox.mjs`: Copies the two built files of `packages/zenlightbox/` to `assets/`. With `--check` it writes nothing and fails when they differ.
       - `scripts/audit/`: Block audit tooling. `preview.js` builds read-only preview pages of a dynamic block from a source tree; `browser/audit.js` measures a page in the browser. See the `gslider-block-audit` skill.
+    - `types/components/`: The types of `src/components/`, which TypeScript code reads instead of that folder's JavaScript.
+      - One `.d.ts` file per import path: `@Components/color-control` is typed by `types/components/color-control.d.ts`.
+      - Write the file when the first `.ts` or `.tsx` file imports the component, from what the component does with each prop. Nothing checks it against the component: change both together.
 12. **Branch Preservation Rule (Zero Branch Deletion)**:
     - Feature, bugfix, and chore branches MUST NEVER be deleted after PR merge (neither locally nor remotely).
     - NEVER run `git branch -d`, `git branch -D`, `git push origin --delete`, or use `--delete-branch` flags in `gh pr merge`.
