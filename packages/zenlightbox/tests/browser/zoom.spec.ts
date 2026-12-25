@@ -14,7 +14,12 @@ const items = [ 1, 2, 3 ].map( ( number ) => ( {
 type Lightbox = { lightbox: ZenLightboxInstance };
 type Items = Omit< ImageItem, 'opener' | 'caption' >[];
 
-type Given = { toolbar?: string[]; shortcuts?: boolean };
+type Given = {
+	toolbar?: string[];
+	shortcuts?: boolean;
+	zoom?: boolean;
+	zoomWheel?: boolean;
+};
 
 /** Opens the first item and waits for its image. */
 const open = ( page: Page, list: Items = items, options: Given = {} ) =>
@@ -395,3 +400,99 @@ for ( const viewport of [
 		);
 	} );
 }
+
+/** Makes the page long, scrolls it and tells what must not change. */
+const makeLong = ( page: Page ) =>
+	page.evaluate( () => {
+		document.body.style.setProperty( 'height', '5000px' );
+		window.scrollTo( 0, 300 );
+	} );
+const pageState = ( page: Page ) =>
+	page.evaluate( () => [
+		window.scrollY,
+		window.devicePixelRatio,
+		window.visualViewport!.scale,
+	] );
+
+/** Turns the wheel over a place and waits for the end of the run. */
+async function wheel( page: Page, x: number, y: number, deltaY: number ) {
+	await page.mouse.move( x, y );
+	await page.mouse.wheel( 0, deltaY );
+	// The event comes a little later, and nothing tells of one that is ignored.
+	await page.waitForTimeout( 100 );
+	await expect( page.locator( 'dialog' ) ).not.toHaveClass( /is-zooming/ );
+}
+
+test( 'the wheel zooms around the pointer, and the page stays', async ( {
+	page,
+} ) => {
+	await makeLong( page );
+	await open( page );
+	const state = await pageState( page );
+	expect( state[ 0 ] ).toBe( 300 );
+	const before = await box( page, MEDIA );
+	const x = before.x + before.width / 4;
+	const y = before.y + before.height / 4;
+	await wheel( page, x, y, -300 );
+	const after = await box( page, MEDIA );
+	expect( after.width / before.width ).toBeCloseTo( Math.exp( 0.6 ), 1 );
+	// A quarter of the way into the image, as before.
+	expect( Math.abs( after.x + after.width / 4 - x ) ).toBeLessThan( 2 );
+	expect( Math.abs( after.y + after.height / 4 - y ) ).toBeLessThan( 2 );
+	await wheel( page, x, y, 3000 );
+	expect( ( await box( page, MEDIA ) ).width ).toBeCloseTo( before.width, 1 );
+	expect( await pageState( page ) ).toEqual( state );
+} );
+
+for ( const zoomWheel of [ true, false ] ) {
+	test( `Ctrl and the wheel zoom the image and not the page, with zoomWheel ${ zoomWheel }`, async ( {
+		page,
+	} ) => {
+		await makeLong( page );
+		await open( page, items, { zoomWheel } );
+		const state = await pageState( page );
+		const before = await box( page, MEDIA );
+		const x = before.x + before.width / 2;
+		const y = before.y + before.height / 2;
+		if ( ! zoomWheel ) {
+			await wheel( page, x, y, -300 );
+			expect( await box( page, MEDIA ) ).toEqual( before );
+		}
+		const events = await page.evaluateHandle( () => {
+			const seen: [ boolean, boolean ][] = [];
+			window.addEventListener( 'wheel', ( event ) => {
+				seen.push( [ event.ctrlKey, event.defaultPrevented ] );
+			} );
+			return seen;
+		} );
+		await page.keyboard.down( 'Control' );
+		await wheel( page, x, y, -50 );
+		const after = await box( page, MEDIA );
+		expect( after.width / before.width ).toBeCloseTo( Math.exp( 0.5 ), 1 );
+		// Past the limit.
+		await wheel( page, x, y, -900 );
+		await page.keyboard.up( 'Control' );
+		const seen = await events.jsonValue();
+		expect( seen.length ).toBeGreaterThanOrEqual( 2 );
+		expect( seen.every( ( [ ctrl, held ] ) => ctrl && held ) ).toBe( true );
+		expect( await pageState( page ) ).toEqual( state );
+	} );
+}
+
+test( "Ctrl and the wheel are the browser's where nothing can zoom", async ( {
+	page,
+} ) => {
+	await open( page, items, { zoom: false } );
+	// Sent by the test: a real one could scale the page of the other checks.
+	const isHeld = await page.evaluate( ( selector ) => {
+		const event = new WheelEvent( 'wheel', {
+			deltaY: -50,
+			ctrlKey: true,
+			bubbles: true,
+			cancelable: true,
+		} );
+		document.querySelector( selector )!.dispatchEvent( event );
+		return event.defaultPrevented;
+	}, MEDIA );
+	expect( isHeld ).toBe( false );
+} );

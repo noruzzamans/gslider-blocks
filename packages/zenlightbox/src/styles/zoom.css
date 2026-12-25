@@ -16,6 +16,11 @@
 	}
 }
 
+/* The image is under the hand. */
+.zenlightbox.is-zooming .zenlightbox-media {
+	transition: none;
+}
+
 /*
  * At the lower start corner, clear of the arrow in the middle of that side. The
  * group is as wide as three buttons: where it is empty a press goes through.
