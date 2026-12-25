@@ -19,6 +19,31 @@ for ( const [ id, options ] of [
 	opener.addEventListener( 'click', () => lightbox.open( 0, { opener } ) );
 }
 
+const video = document.getElementById( 'open-video' );
+const withVideo = createLightbox( {
+	items: [
+		{
+			type: 'video',
+			sources: [
+				{ src: '/tests/fixtures/clip.webm', type: 'video/webm' },
+			],
+			tracks: [
+				{
+					src: '/tests/fixtures/captions.vtt',
+					srclang: 'en',
+					label: 'English',
+					default: true,
+				},
+			],
+			alt: 'A bar moves from left to right',
+			width: 1280,
+			height: 720,
+		},
+		...items,
+	],
+} );
+video.addEventListener( 'click', () => withVideo.open( 0, { opener: video } ) );
+
 // Its button is gone when the lightbox closes: focus goes to the part around it.
 const removed = document.getElementById( 'open-removed' );
 const withFallback = createLightbox( {
