@@ -52,6 +52,7 @@ class DashboardControllerTest {
 		$this->test_toggle_block_lock_unavailable_rejects_without_writing();
 		$this->test_toggle_block_reads_fresh_option_after_stale_cache();
 		$this->test_toggle_block_unsupported_driver_fallback_is_guarded();
+		$this->test_toggle_block_sqlite_placeholder_answer_uses_fallback();
 		$this->test_toggle_block_rejects_unknown_slug();
 		$this->test_toggle_all_runs_inside_lock_pair();
 		$this->test_rest_schema_definition();
@@ -817,6 +818,49 @@ class DashboardControllerTest {
 		$release->invoke( $controller, $token_after_release );
 
 		$gslider_mock_lock_available = null;
+		$wp_options['gslider_disabled_blocks'] = [];
+	}
+
+	/**
+	 * Test 8f-2: SQLite answers GET_LOCK with the string '1=1', which is not
+	 * a refused lock, so single and 'all' toggles must be saved.
+	 *
+	 * @return void
+	 */
+	public function test_toggle_block_sqlite_placeholder_answer_uses_fallback(): void {
+		global $current_caps, $wp_options, $gslider_mock_lock_available;
+		$controller = DashboardController::getInstance();
+
+		$current_caps['manage_options']        = true;
+		$wp_options['gslider_disabled_blocks'] = [];
+		$gslider_mock_lock_available           = '1=1';
+
+		// Each step runs after the previous one, so a guard flag that is not
+		// released would turn the next step into a 409.
+		$steps = [
+			[ 'base', false, 1 ],
+			[ 'base', true, 0 ],
+			[ 'all', false, 9 ],
+			[ 'all', true, 0 ],
+		];
+		foreach ( $steps as list( $slug, $enabled, $expected_count ) ) {
+			$request = new WP_REST_Request( 'POST', '/gslider/v1/dashboard/toggle-block' );
+			$request->set_param( 'slug', $slug );
+			$request->set_param( 'enabled', $enabled );
+
+			$response = $controller->toggle_block( $request );
+			if ( ! ( $response instanceof WP_REST_Response ) ) {
+				fwrite( STDERR, "FAIL: SQLite toggle of '{$slug}' did not succeed, got: " . ( is_wp_error( $response ) ? $response->get_error_code() : get_class( $response ) ) . "\n" );
+				exit( 1 );
+			}
+			if ( $expected_count !== count( $wp_options['gslider_disabled_blocks'] ) ) {
+				fwrite( STDERR, "FAIL: SQLite toggle of '{$slug}' expected {$expected_count} disabled blocks, got: " . json_encode( $wp_options['gslider_disabled_blocks'] ) . "\n" );
+				exit( 1 );
+			}
+		}
+		echo "OK: SQLite placeholder answer to GET_LOCK lets single and 'all' toggles through\n";
+
+		$gslider_mock_lock_available           = null;
 		$wp_options['gslider_disabled_blocks'] = [];
 	}
 

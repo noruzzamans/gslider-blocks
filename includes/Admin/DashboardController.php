@@ -306,11 +306,12 @@ if ( ! class_exists( DashboardController::class, false ) ) {
 		 * options-row lock in WP_Upgrader::create_lock(), but scoped to this
 		 * toggle so a stuck upgrade lock can never block the dashboard.
 		 *
-		 * When no database is reachable, or when the storage driver reports
-		 * that it does not support advisory locks (GET_LOCK returns NULL),
-		 * this falls back to a per-request flag. That flag only serializes
-		 * calls inside the current PHP process; it gives no cross-request
-		 * protection, so concurrent requests on such hosts can still race.
+		 * When no database is reachable, or when the storage driver does not
+		 * support advisory locks (GET_LOCK returns NULL, or a placeholder such
+		 * as '1=1' on SQLite), this falls back to a per-request flag. That
+		 * flag only serializes calls inside the current PHP process; it gives
+		 * no cross-request protection, so concurrent requests on such hosts
+		 * can still race.
 		 *
 		 * @since 1.2.3
 		 *
@@ -338,14 +339,17 @@ if ( ! class_exists( DashboardController::class, false ) ) {
 					$wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $lock_name, $timeout )
 				);
 
-				// NULL means the driver does not support advisory locks; degrade
-				// to the per-request guard, which only serializes within this
-				// request (no cross-request guarantee on such hosts).
+				// MySQL answers '1' (acquired), '0' (held elsewhere) or NULL
+				// (error). Any answer but '1' and '0' means the driver has no
+				// advisory locks: the SQLite integration returns the string
+				// '1=1'. Degrade to the per-request guard then, which only
+				// serializes within this request (no cross-request guarantee
+				// on such hosts).
 				if ( '1' === (string) $lock_result ) {
 					return 'db';
 				}
 
-				if ( null === $lock_result && ! $this->toggle_lock_fallback_held ) {
+				if ( '0' !== (string) $lock_result && ! $this->toggle_lock_fallback_held ) {
 					$this->toggle_lock_fallback_held = true;
 					return 'request';
 				}
