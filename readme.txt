@@ -56,7 +56,7 @@ Display client logos, partner brands, or sponsor images in a beautiful, animated
 **4. Image Slider Block**
 A versatile carousel for displaying images, brand assets, or partner logos with advanced interactive features.
 
-* Lightbox: Opens images and videos in a full-screen overlay with zoom, captions, a counter and full keyboard and screen reader support, switched on per device (Desktop, Tablet, Mobile). Custom links open where it is off
+* Lightbox: Opens images and videos in a full-screen overlay with zoom, captions, thumbnails, a counter and full keyboard and screen reader support, switched on per device (Desktop, Tablet, Mobile). Custom links open where it is off
 * Custom Tooltips: Add descriptive hover text with complete styling control (typography, colors, position)
 * Clickable Images: Link each image to custom internal or external URLs
 * Block Transforms: Convert Core Gallery blocks directly into an Image Slider while keeping alt text, captions, and links
@@ -283,7 +283,8 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: A new lightbox, ZenLightbox, opens in every slider that has the lightbox on. Nothing has to be saved again.
 * Image Slider lightbox: Zoom with buttons, a click, the wheel, two fingers, or the keyboard, and the caption where the slide shows it.
 * Image Slider lightbox: Video slides are part of the set. A YouTube or Vimeo player still loads only after a press on its play button.
-* Image Slider lightbox: Works with the keyboard and with screen readers, in the language of the site. The slider waits while the lightbox is open.
+* Image Slider lightbox: Works with the keyboard and with screen readers, in the language of the site. The slider stands still while the lightbox is open and then shows the last image, and a video that plays in the slider pauses.
+* Image Slider lightbox: A row of thumbnails, open on wide screens and behind a button on small ones. The controls fade when nothing happens.
 * Developers: The filter `gslider_legacy_lightbox` brings back the previous lightbox for now. It will be removed in a later release.
 
 = 1.2.4 – December 24, 2026 =
