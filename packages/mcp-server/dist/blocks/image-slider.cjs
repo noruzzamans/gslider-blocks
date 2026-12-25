@@ -82,7 +82,7 @@ var block_default = {
   ]
 };
 
-// ../../src/blocks/image-slider/attributes/settingsAttributes.js
+// ../../src/blocks/image-slider/attributes/settingsAttributes.ts
 var settingsAttributes = {
   /** Start Carousel Settings */
   carouselPerColumn: {
@@ -199,7 +199,7 @@ var settingsAttributes = {
 };
 var settingsAttributes_default = settingsAttributes;
 
-// ../../src/blocks/image-slider/attributes/imageAttributes.js
+// ../../src/blocks/image-slider/attributes/imageAttributes.ts
 var imageAttributes = {
   /** Start image Link Settings */
   enableimageLinks: {
@@ -551,7 +551,7 @@ var imageAttributes = {
 };
 var imageAttributes_default = imageAttributes;
 
-// ../../src/blocks/image-slider/attributes/captionAttributes.js
+// ../../src/blocks/image-slider/attributes/captionAttributes.ts
 var captionAttributes = {
   /** Start image Caption Typography */
   imageCaptionFontFamily: {
@@ -869,7 +869,7 @@ var captionAttributes = {
 };
 var captionAttributes_default = captionAttributes;
 
-// ../../src/blocks/image-slider/attributes/tooltipAttributes.js
+// ../../src/blocks/image-slider/attributes/tooltipAttributes.ts
 var tooltipAttributes = {
   /** Start image Tooltip Typography */
   imageTooltipFontFamily: {
@@ -1171,7 +1171,7 @@ var tooltipAttributes = {
 };
 var tooltipAttributes_default = tooltipAttributes;
 
-// ../../src/blocks/image-slider/attributes/navigationAttributes.js
+// ../../src/blocks/image-slider/attributes/navigationAttributes.ts
 var navigationAttributes = {
   /** Start Navigation Custom Arrows */
   navigationArrowsIconSwitcher: {
@@ -1584,7 +1584,7 @@ var navigationAttributes = {
 };
 var navigationAttributes_default = navigationAttributes;
 
-// ../../src/blocks/image-slider/attributes/paginationAttributes.js
+// ../../src/blocks/image-slider/attributes/paginationAttributes.ts
 var paginationAttributes = {
   /** Start Pagination Dots Margin */
   paginationDotsMarginUnits: {
@@ -2153,7 +2153,7 @@ var paginationAttributes = {
 };
 var paginationAttributes_default = paginationAttributes;
 
-// ../../src/blocks/image-slider/attributes/globalAttributes.js
+// ../../src/blocks/image-slider/attributes/globalAttributes.ts
 var globalAttributes = {
   /** Start Global Setting */
   /** Start Global Margin */
@@ -2543,7 +2543,7 @@ var globalAttributes = {
 };
 var globalAttributes_default = globalAttributes;
 
-// ../../src/blocks/image-slider/attributes.js
+// ../../src/blocks/image-slider/attributes.ts
 var attributes = {
   blockId: {
     type: "string",

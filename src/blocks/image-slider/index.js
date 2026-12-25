@@ -9,7 +9,7 @@ import Edit from './edit';
 import save from './save';
 import deprecated from './deprecated';
 import metadata from './block.json';
-import attributes from './attributes.js';
+import attributes from './attributes';
 import Icon from './icon';
 import transforms from './transforms';
 
