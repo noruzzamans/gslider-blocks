@@ -166,6 +166,11 @@ export interface ZenLightboxOptions {
 	counter?: boolean;
 	/** The caption under the item. True by default. */
 	caption?: boolean;
+	/**
+	 * The fullscreen button. True by default; it is absent where the browser has
+	 * no fullscreen for elements.
+	 */
+	fullscreen?: boolean;
 	/** Zoom of images. True by default. This and the next two: module `zoom`. */
 	zoom?: boolean;
 	/** What one step adds to the ratio or takes away, 0.1 to 2. 0.5 by default. */

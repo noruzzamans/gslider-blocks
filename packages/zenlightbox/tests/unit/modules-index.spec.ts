@@ -37,6 +37,7 @@ const PUBLIC_OPTIONS: Record< keyof ZenLightboxOptions, true > = {
 	modules: true,
 	counter: true,
 	caption: true,
+	fullscreen: true,
 	zoom: true,
 	zoomStep: true,
 	zoomMax: true,
