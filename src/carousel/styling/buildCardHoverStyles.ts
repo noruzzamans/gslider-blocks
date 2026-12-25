@@ -10,6 +10,8 @@
  * Post Carousel keeps its own builder (`buildCardMediaStyles.js`) for now.
  */
 
+import type { CardHoverAttributes } from '../types';
+
 /** Hover animations the control offers. */
 export const CARD_HOVER_ANIMATIONS = [
 	'lift',
@@ -26,11 +28,11 @@ const SHADOW =
 /**
  * Declarations of the active card for one preset.
  *
- * @param {string} animation Preset.
- * @param {number} duration  Pop duration in ms.
- * @return {string} Declarations.
+ * @param animation Preset.
+ * @param duration  Pop duration in ms.
+ * @return Declarations.
  */
-const activeDeclarations = ( animation, duration ) => {
+const activeDeclarations = ( animation: string, duration: number ) => {
 	switch ( animation ) {
 		case 'lift':
 			return `transform: translateY(var(--card-hover-lift)); ${ SHADOW }`;
@@ -51,29 +53,41 @@ const activeDeclarations = ( animation, duration ) => {
 /**
  * Hover animation CSS for a card.
  *
- * @param {Object} attributes Block attributes with the animation control's keys.
- * @param {string} card       Card selector, such as `.wrapper .my-card`.
- * @return {string} CSS rules, or an empty string without a hover animation.
+ * @param attributes Block attributes with the animation control's keys.
+ * @param card       Card selector, such as `.wrapper .my-card`.
+ * @return CSS rules, or an empty string without a hover animation.
  */
-export const buildCardHoverStyles = ( attributes, card ) => {
+export const buildCardHoverStyles = (
+	attributes: CardHoverAttributes,
+	card: string
+) => {
 	const animation = attributes.cardHoverAnimation;
 	if ( ! CARD_HOVER_ANIMATIONS.includes( animation ) ) {
 		return '';
 	}
 	const duration =
-		parseInt( attributes.cardHoverAnimationDuration?.Desktop, 10 ) || 300;
+		parseInt(
+			attributes.cardHoverAnimationDuration?.Desktop as string,
+			10
+		) || 300;
 	const active = activeDeclarations( animation, duration );
 
 	return `
 		${ card } {
 			--card-hover-lift: -${
-				parseFloat( attributes.cardHoverLift?.Desktop ?? 8 ) || 0
+				parseFloat(
+					( attributes.cardHoverLift?.Desktop ?? 8 ) as string
+				) || 0
 			}px;
 			--card-hover-scale: ${
-				parseFloat( attributes.cardHoverScale?.Desktop ?? 1.03 ) || 1
+				parseFloat(
+					( attributes.cardHoverScale?.Desktop ?? 1.03 ) as string
+				) || 1
 			};
 			--card-hover-pop-scale: ${
-				parseFloat( attributes.cardHoverPopScale?.Desktop ?? 1.06 ) || 1
+				parseFloat(
+					( attributes.cardHoverPopScale?.Desktop ?? 1.06 ) as string
+				) || 1
 			};
 			--card-hover-shadow-color: ${
 				attributes.cardHoverShadowColor || 'rgba(0, 0, 0, 0.25)'
@@ -82,7 +96,9 @@ export const buildCardHoverStyles = ( attributes, card ) => {
 				attributes.cardHoverGlowColor || 'rgba(0, 122, 255, 0.5)'
 			};
 			--card-hover-glow-size: ${
-				parseFloat( attributes.cardHoverGlowSize?.Desktop ?? 15 ) || 0
+				parseFloat(
+					( attributes.cardHoverGlowSize?.Desktop ?? 15 ) as string
+				) || 0
 			}px;
 		}
 		@media (prefers-reduced-motion: no-preference) {

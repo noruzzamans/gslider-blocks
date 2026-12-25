@@ -1,0 +1,84 @@
+import type { AttributeValue, Device, Responsive } from '@Utils/types';
+import type carouselAttributes from './attributes/carouselAttributes';
+
+type SharedAttributes = {
+	[ Name in keyof typeof carouselAttributes ]: AttributeValue<
+		( typeof carouselAttributes )[ Name ]
+	>;
+};
+
+/** The attributes the shared code reads. A block has more of its own. */
+export type CarouselAttributes = SharedAttributes & {
+	blockId: string;
+	showNavigation: Responsive< boolean >;
+	showPagination: Responsive< boolean >;
+	paginationPositionType: string;
+	/** Only a block that can highlight the middle card has it. */
+	enableSpotlight?: boolean;
+};
+
+/** What the block's own layout fixes about a slide (see carouselEffect.ts). */
+export interface SlideLayout {
+	paged?: boolean;
+	stage?: boolean;
+}
+
+export type State = 'Normal' | 'Hover';
+
+/** Attributes of the background control, with any prefix. */
+export interface BackgroundAttributes {
+	[ type: `${ string }BackgroundType` ]: string | undefined;
+	[ color: `${ string }ClassicColor` ]: string | undefined;
+	[ gradient: `${ string }GradientColor` ]: string | undefined;
+	[ gradient: `${ string }CustomGradientInputValue` ]: string | undefined;
+	[ isCustom: `${ string }CustomGradientSwitcher` ]: boolean | undefined;
+	/** `null` for a device whose image was removed. */
+	[ url: `${ string }BackgroundImageUrl` ]:
+		| Responsive< string | null >
+		| undefined;
+	[ position: `${ string }BackgroundImagePosition` ]:
+		| Responsive< { x: number; y: number } >
+		| undefined;
+	[ attachment: `${ string }BackgroundImageAttachment` ]:
+		| Responsive< string >
+		| undefined;
+	[ repeat: `${ string }BackgroundImageRepeat` ]:
+		| Responsive< string >
+		| undefined;
+	[ size: `${ string }BackgroundImageSize` ]:
+		| Responsive< string >
+		| undefined;
+}
+
+/** Attributes of the typography control, with any prefix. */
+export interface TypographyAttributes {
+	[ family: `${ string }FontFamily` ]: string | undefined;
+	[ weight: `${ string }FontWeight` ]: string | undefined;
+	[ style: `${ string }FontStyle` ]: string | undefined;
+	[ transform: `${ string }TextTransform` ]: string | undefined;
+	[ decoration: `${ string }TextDecoration` ]: string | undefined;
+	[ size: `${ string }FontSize` ]: Responsive< string > | undefined;
+	[ units: `${ string }FontSizeUnits` ]: Responsive< string > | undefined;
+	[ height: `${ string }LineHeight` ]: Responsive< string > | undefined;
+	[ units: `${ string }LineHeightUnits` ]: Responsive< string > | undefined;
+	[ spacing: `${ string }LetterSpacing` ]: Responsive< string > | undefined;
+	[ units: `${ string }LetterSpacingUnits` ]:
+		| Responsive< string >
+		| undefined;
+	[ spacing: `${ string }WordSpacing` ]: Responsive< string > | undefined;
+	[ units: `${ string }WordSpacingUnits` ]: Responsive< string > | undefined;
+}
+
+/** Attributes of the hover animation of a card. */
+export interface CardHoverAttributes {
+	cardHoverAnimation: string;
+	cardHoverAnimationDuration?: Responsive< string >;
+	cardHoverLift?: Responsive< string >;
+	cardHoverScale?: Responsive< string >;
+	cardHoverPopScale?: Responsive< string >;
+	cardHoverShadowColor?: string;
+	cardHoverGlowColor?: string;
+	cardHoverGlowSize?: Responsive< string >;
+}
+
+export type { Device, Responsive };

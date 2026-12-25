@@ -29,8 +29,8 @@ The Post Carousel shows posts (or any public post type) in a Swiper slider. The 
 | `view.js` | Frontend entry: calls `initCarousels()` from `src/carousel/view.js` (Swiper init, newsroom thumbs sync, autoplay progress line, animations, reduced motion, keyboard focus, see §4.4) |
 | `src/carousel/fitColumns.js` | `createFittedSwiper()`: caps the column count by the container width and turns loop off where there are too few slides. Used by `view.js` and `components/useEditorSlider.js` (see §4.1) |
 | `gridPages.js` | `GridSwiperWrapper` and `groupGridPages()`: group the editor's cards into Overlay Grid pages of five, like `PostCarouselRenderer::render_grid_pages()` |
-| `src/carousel/carouselEffect.js` | `resolveCarouselEffect()`: the transition effect the editor's Swiper runs with; fade, cube, flip and cards only where one post shows at a time (see §4.2) |
-| `slideLayout.js` | `slideLayout()`: what the card layout fixes about a slide (`paged` for the Overlay Grid, `stage` for the Newsroom Stage). The block passes it to the shared rules in `carouselEffect.js`, the shared panels and the shared style builders, which never read `postLayoutMode` themselves. Mirrors `PostCarouselRenderer::slide_layout()` |
+| `src/carousel/carouselEffect.ts` | `resolveCarouselEffect()`: the transition effect the editor's Swiper runs with; fade, cube, flip and cards only where one post shows at a time (see §4.2) |
+| `slideLayout.js` | `slideLayout()`: what the card layout fixes about a slide (`paged` for the Overlay Grid, `stage` for the Newsroom Stage). The block passes it to the shared rules in `carouselEffect.ts`, the shared panels and the shared style builders, which never read `postLayoutMode` themselves. Mirrors `PostCarouselRenderer::slide_layout()` |
 | `src/carousel/ThumbnailStrip.js`, `src/carousel/styles/_thumb-strip.scss` | The editor's thumbnail strip from items `{ key, image, label, meta }` (`components/NewsroomQueue.js` maps posts to items), and the strip styles as the `thumb-strip` mixin, included under `.gslider-post-carousel-wrapper.has-thumb-strip` |
 | `styling.js` + `styling/*` | Builds the `blockStyle` CSS string (Desktop + Tablet ≤1024px + Mobile ≤767px) |
 | `inspector.js` + `inspector/*` | Sidebar: General / Styles / Advanced tabs |
@@ -132,10 +132,10 @@ Shared helpers used: `GSlider\Utils\Helper::build_tax_query()`, `build_author_qu
 
 - `buildGlobalStyles.js`: wrapper, content wrapper, desktop grid
 - `buildCardMediaStyles.js`: card, image wrapper, image tag, badge overlay, card hover animation
-- `buildNavPaginationStyles.js` (shared): arrows, bullets, fraction, progress bar; takes the wrapper class (`WRAPPER_CLASS`)
+- `buildNavPaginationStyles.ts` (shared): arrows, bullets, fraction, progress bar; takes the wrapper class (`WRAPPER_CLASS`)
 - `buildTypographyStyles.js`: title, excerpt
 - `buildMetaReadmoreStyles.js`: taxonomy, author image and name, date, read-more, per-device visibility
-- `styleHelpers.js` (shared): helpers also used by News Ticker
+- `styleHelpers.ts` (shared): helpers also used by News Ticker
 
 Output is Desktop rules + `@media (max-width:1024px)` Tablet + `@media (max-width:767px)` Mobile, minified into `blockStyle` and printed by `StyleGenerator.php`.
 
@@ -228,13 +228,13 @@ Swiper's fade, cube, flip and cards effects stack the slides and show one at a t
 - `carouselMode` is `carousel` (not `marquee` or `mobile-only`) and spotlight is off, and
 - `carouselPerColumn` is 1 on Desktop, Tablet and Mobile, or the layout is `newsroom`, whose featured slider always shows one post, or `grid`, whose slide is one page.
 
-In every other case the block slides, and the inspector says so under the Transition Effect control. An unknown stored value also resolves to `slide`. The rule lives in `carouselEffect.js` (`resolveCarouselEffect()`, editor canvas) and in `GSlider\Carousel\CarouselEffect::resolve_effect()`, which `PostCarouselRenderer::resolve_carousel_effect()` calls with its layout (front end and REST `swiperConfig`); keep the two in step. With fade, `fadeEffect.crossFade` is on, so the outgoing card does not show through the transparent parts of the incoming one. The cards effect stacks the next cards right behind the active one, so it needs an opaque card background (every card preset sets one); a transparent card lets the cards behind show through.
+In every other case the block slides, and the inspector says so under the Transition Effect control. An unknown stored value also resolves to `slide`. The rule lives in `carouselEffect.ts` (`resolveCarouselEffect()`, editor canvas) and in `GSlider\Carousel\CarouselEffect::resolve_effect()`, which `PostCarouselRenderer::resolve_carousel_effect()` calls with its layout (front end and REST `swiperConfig`); keep the two in step. With fade, `fadeEffect.crossFade` is on, so the outgoing card does not show through the transparent parts of the incoming one. The cards effect stacks the next cards right behind the active one, so it needs an opaque card background (every card preset sets one); a transparent card lets the cards behind show through.
 
 The option list is `CARD_CAROUSEL_EFFECT_OPTIONS` in `src/constants/index.tsx`. The shared `CAROUSEL_EFFECT_OPTIONS` of the other blocks does not offer fade.
 
 ### 4.3 Vertical direction
 
-`carouselDirection: 'vertical'` makes the carousel move up and down. It applies only to the `carousel` mode without spotlight, in a card layout (not `newsroom` or `grid`), with the `slide` or `fade` effect; anything else stays horizontal and the inspector says why. The rule lives in `resolveCarouselDirection()` (`carouselEffect.js`) and `GSlider\Carousel\CarouselEffect::resolve_direction()`, which `PostCarouselRenderer::resolve_carousel_direction()` calls with its layout (front end and REST `swiperConfig`); keep the two in step. A vertical carousel gets the `is-direction-vertical` wrapper class and `direction: 'vertical'` in its Swiper settings.
+`carouselDirection: 'vertical'` makes the carousel move up and down. It applies only to the `carousel` mode without spotlight, in a card layout (not `newsroom` or `grid`), with the `slide` or `fade` effect; anything else stays horizontal and the inspector says why. The rule lives in `resolveCarouselDirection()` (`carouselEffect.ts`) and `GSlider\Carousel\CarouselEffect::resolve_direction()`, which `PostCarouselRenderer::resolve_carousel_direction()` calls with its layout (front end and REST `swiperConfig`); keep the two in step. A vertical carousel gets the `is-direction-vertical` wrapper class and `direction: 'vertical'` in its Swiper settings.
 
 - **Posts in view:** `carouselPerColumn` counts rows, and the width-based column cap of §4.1 is skipped.
 - **Height:** with `carouselVerticalHeight` empty, `fitColumns.js` measures every slide at its natural height and sizes the container for `slidesPerView` of the tallest, so no card is cut. A height set per device reaches the stylesheet as `--gslider-vertical-height`; a stacked image then shrinks to fit (down to 64px), and the height is raised only when the text of the cards would not fit. The height is fitted again on resize and after web fonts load.

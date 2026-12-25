@@ -11,6 +11,8 @@
  * - `stage`: one item shows at a time in the standard carousel.
  */
 
+import type { CarouselAttributes, Device, SlideLayout } from './types';
+
 const EFFECTS = [ 'slide', 'coverflow', 'fade', 'cube', 'flip', 'cards' ];
 
 /** Effects that show one post at a time. */
@@ -22,14 +24,17 @@ const DEFAULT_COLUMNS = { Desktop: 3, Tablet: 2, Mobile: 1 };
 /**
  * Whether every device is set to one column.
  *
- * @param {Object} perColumn The `carouselPerColumn` attribute.
- * @return {boolean} True when Desktop, Tablet and Mobile all show one column.
+ * @param perColumn The `carouselPerColumn` attribute.
+ * @return True when Desktop, Tablet and Mobile all show one column.
  */
-const showsOnePost = ( perColumn ) =>
-	Object.keys( DEFAULT_COLUMNS ).every(
+const showsOnePost = (
+	perColumn: CarouselAttributes[ 'carouselPerColumn' ] | undefined
+) =>
+	( Object.keys( DEFAULT_COLUMNS ) as Device[] ).every(
 		( device ) =>
 			parseInt(
-				perColumn?.[ device ] ?? DEFAULT_COLUMNS[ device ],
+				( perColumn?.[ device ] ??
+					DEFAULT_COLUMNS[ device ] ) as string,
 				10
 			) === 1
 	);
@@ -38,11 +43,14 @@ const showsOnePost = ( perColumn ) =>
  * Whether the block's settings allow an effect that shows one post at a time
  * (fade, cube, flip, cards).
  *
- * @param {Object} attributes Block attributes.
- * @param {Object} layout     What the block's layout fixes: `paged`, `stage`.
- * @return {boolean} True when one post shows at a time in a standard carousel.
+ * @param attributes Block attributes.
+ * @param layout     What the block's layout fixes: `paged`, `stage`.
+ * @return True when one post shows at a time in a standard carousel.
  */
-export const canFade = ( attributes = {}, layout = {} ) => {
+export const canFade = (
+	attributes: Partial< CarouselAttributes > = {},
+	layout: SlideLayout = {}
+) => {
 	const { carouselMode, enableSpotlight, carouselPerColumn } = attributes;
 
 	// A paged layout always shows one page and ignores carousel mode and spotlight.
@@ -51,7 +59,7 @@ export const canFade = ( attributes = {}, layout = {} ) => {
 	}
 
 	if (
-		[ 'marquee', 'mobile-only' ].includes( carouselMode ) ||
+		[ 'marquee', 'mobile-only' ].includes( carouselMode! ) ||
 		enableSpotlight
 	) {
 		return false;
@@ -67,11 +75,14 @@ export const canFade = ( attributes = {}, layout = {} ) => {
  * desktop grid does not slide); a stage has its own list beside it and a
  * paged slide is a page of posts. Mirrors CarouselEffect::shows_thumb_strip().
  *
- * @param {Object} attributes Block attributes.
- * @param {Object} layout     What the block's layout fixes: `paged`, `stage`.
- * @return {boolean} True when the strip is on and can be shown.
+ * @param attributes Block attributes.
+ * @param layout     What the block's layout fixes: `paged`, `stage`.
+ * @return True when the strip is on and can be shown.
  */
-export const showsThumbStrip = ( attributes = {}, layout = {} ) =>
+export const showsThumbStrip = (
+	attributes: Partial< CarouselAttributes > = {},
+	layout: SlideLayout = {}
+) =>
 	Boolean( attributes.showThumbsNav ) &&
 	! layout.paged &&
 	! layout.stage &&
@@ -80,13 +91,16 @@ export const showsThumbStrip = ( attributes = {}, layout = {} ) =>
 /**
  * The effect Swiper runs with for a set of block attributes.
  *
- * @param {Object} attributes Block attributes.
- * @param {Object} layout     What the block's layout fixes: `paged`, `stage`.
- * @return {string} `slide`, `coverflow`, `fade`, `cube`, `flip` or `cards`.
+ * @param attributes Block attributes.
+ * @param layout     What the block's layout fixes: `paged`, `stage`.
+ * @return `slide`, `coverflow`, `fade`, `cube`, `flip` or `cards`.
  */
-export const resolveCarouselEffect = ( attributes = {}, layout = {} ) => {
-	const effect = EFFECTS.includes( attributes.carouselEffect )
-		? attributes.carouselEffect
+export const resolveCarouselEffect = (
+	attributes: Partial< CarouselAttributes > = {},
+	layout: SlideLayout = {}
+) => {
+	const effect = EFFECTS.includes( attributes.carouselEffect! )
+		? attributes.carouselEffect!
 		: 'slide';
 
 	return SINGLE_POST_EFFECTS.includes( effect ) &&
@@ -106,11 +120,14 @@ export const HORIZONTAL_ONLY_EFFECTS = [ 'coverflow', 'cube', 'flip', 'cards' ];
  * 3D. Elsewhere the carousel stays horizontal. Mirrors
  * CarouselEffect::resolve_direction().
  *
- * @param {Object} attributes Block attributes.
- * @param {Object} layout     What the block's layout fixes: `paged`, `stage`.
- * @return {string} `horizontal` or `vertical`.
+ * @param attributes Block attributes.
+ * @param layout     What the block's layout fixes: `paged`, `stage`.
+ * @return `horizontal` or `vertical`.
  */
-export const resolveCarouselDirection = ( attributes = {}, layout = {} ) => {
+export const resolveCarouselDirection = (
+	attributes: Partial< CarouselAttributes > = {},
+	layout: SlideLayout = {}
+) => {
 	const { carouselDirection, carouselMode, enableSpotlight } = attributes;
 
 	if (
@@ -135,10 +152,10 @@ export const resolveCarouselDirection = ( attributes = {}, layout = {} ) => {
  * Cross-fade hides the outgoing slide, which would otherwise show through
  * the transparent parts of the incoming card.
  *
- * @param {string} effect Resolved effect.
- * @return {Object} Settings to spread into the Swiper options.
+ * @param effect Resolved effect.
+ * @return Settings to spread into the Swiper options.
  */
-export const effectSettings = ( effect ) =>
+export const effectSettings = ( effect: string ) =>
 	effect === 'fade'
 		? { effect, fadeEffect: { crossFade: true } }
 		: { effect };

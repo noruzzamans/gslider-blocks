@@ -167,7 +167,7 @@ const ArrowMediaControl = ( {
  * @param {string}   props.deviceType    Active responsive viewport.
  * @param {boolean}  props.isOpen        Whether panel is expanded.
  * @param {Function} props.onToggle      Panel toggle callback.
- * @param {Object}   props.layout        What the block's layout fixes (see carouselEffect.js).
+ * @param {Object}   props.layout        What the block's layout fixes (see carouselEffect.ts).
  * @return {Element} Navigation settings panel element.
  */
 const NavigationSettingsPanel = ( {

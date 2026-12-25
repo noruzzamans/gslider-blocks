@@ -25,7 +25,7 @@ const COLUMN_FIT_NOTE = __(
 
 /**
  * Shown when Fade is selected but the settings do not allow it, in which
- * case the carousel slides instead (see carouselEffect.js).
+ * case the carousel slides instead (see carouselEffect.ts).
  */
 const STEP_NOTE = __(
 	'Slides one arrow press or swipe moves. 0 moves a full page; a step never goes past the slides in view, and centred or spotlight carousels move one slide.',
@@ -100,7 +100,7 @@ const AUTOPLAY_PROGRESS_POSITION_OPTIONS = [
  * @param {boolean}  props.isOpen        Whether panel is expanded.
  * @param {Function} props.onToggle      Panel toggle callback.
  * @param {boolean}  props.progressLine  Whether the block offers the autoplay progress line.
- * @param {Object}   props.layout        What the block's layout fixes (see carouselEffect.js).
+ * @param {Object}   props.layout        What the block's layout fixes (see carouselEffect.ts).
  *                                       A `paged` layout shows one fixed grid per slide and
  *                                       has no carousel mode, columns, step or rows.
  * @param {boolean}  props.allowRows     Whether the block's layout can show more than one row.

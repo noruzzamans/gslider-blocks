@@ -9,8 +9,14 @@ import {
 	buildTypographyCss,
 } from './styleHelpers';
 import { resolveCarouselDirection } from '@Carousel/carouselEffect';
+import type {
+	CarouselAttributes,
+	Device,
+	Responsive,
+	SlideLayout,
+} from '../types';
 
-const DEVICES = [ 'Desktop', 'Tablet', 'Mobile' ];
+const DEVICES: Device[] = [ 'Desktop', 'Tablet', 'Mobile' ];
 
 /**
  * Exact viewport range of each device, so a rule emitted for one device
@@ -28,12 +34,16 @@ const DEVICE_MEDIA = {
  * Marquee mode has no controls, and the desktop grid of the mobile-only mode
  * hides them from 1025px up.
  *
- * @param {Object} attributes Block attributes.
- * @param {Object} toggle     Responsive show/hide map of the control.
- * @param {string} device     Target device breakpoint.
- * @return {boolean} True when the control takes up space on the device.
+ * @param attributes Block attributes.
+ * @param toggle     Responsive show/hide map of the control.
+ * @param device     Target device breakpoint.
+ * @return True when the control takes up space on the device.
  */
-const rendersControl = ( attributes, toggle, device ) =>
+const rendersControl = (
+	attributes: CarouselAttributes,
+	toggle: Responsive< boolean > | undefined,
+	device: Device
+) =>
 	attributes.carouselMode !== 'marquee' &&
 	! ( attributes.carouselMode === 'mobile-only' && device === 'Desktop' ) &&
 	Boolean( toggle?.[ device ] );
@@ -41,11 +51,11 @@ const rendersControl = ( attributes, toggle, device ) =>
 /**
  * Wrap a rule in the media query of a single device.
  *
- * @param {string} device Target device breakpoint.
- * @param {string} rule   CSS rule to scope.
- * @return {string} Device-scoped CSS block.
+ * @param device Target device breakpoint.
+ * @param rule   CSS rule to scope.
+ * @return Device-scoped CSS block.
  */
-const scopeToDevice = ( device, rule ) => `
+const scopeToDevice = ( device: Device, rule: string ) => `
     @media only screen and ${ DEVICE_MEDIA[ device ] } {
         ${ rule }
     }
@@ -54,17 +64,17 @@ const scopeToDevice = ( device, rule ) => `
 /**
  * Resolve outside-navigation padding rule for the block wrapper on one device.
  *
- * @param {Object} attributes   Block attributes.
- * @param {string} device       Target device breakpoint.
- * @param {string} wrapperClass Class of the block wrapper.
- * @param {Object} layout       What the block's layout fixes (see carouselEffect.js).
- * @return {string} CSS rule string.
+ * @param attributes   Block attributes.
+ * @param device       Target device breakpoint.
+ * @param wrapperClass Class of the block wrapper.
+ * @param layout       What the block's layout fixes (see carouselEffect.ts).
+ * @return CSS rule string.
  */
 const buildOutsideWrapperPaddingRule = (
-	attributes,
-	device,
-	wrapperClass,
-	layout
+	attributes: CarouselAttributes,
+	device: Device,
+	wrapperClass: string,
+	layout: SlideLayout
 ) => {
 	const {
 		blockId,
@@ -106,12 +116,16 @@ const buildOutsideWrapperPaddingRule = (
 /**
  * Reserve room for outside arrows only on the devices that render them.
  *
- * @param {Object} attributes   Block attributes.
- * @param {string} wrapperClass Class of the block wrapper.
- * @param {Object} layout       What the block's layout fixes (see carouselEffect.js).
- * @return {string} Device-scoped CSS blocks.
+ * @param attributes   Block attributes.
+ * @param wrapperClass Class of the block wrapper.
+ * @param layout       What the block's layout fixes (see carouselEffect.ts).
+ * @return Device-scoped CSS blocks.
  */
-const buildOutsideWrapperPadding = ( attributes, wrapperClass, layout ) =>
+const buildOutsideWrapperPadding = (
+	attributes: CarouselAttributes,
+	wrapperClass: string,
+	layout: SlideLayout
+) =>
 	DEVICES.filter( ( device ) =>
 		rendersControl( attributes, attributes.showNavigation, device )
 	)
@@ -131,11 +145,14 @@ const buildOutsideWrapperPadding = ( attributes, wrapperClass, layout ) =>
 /**
  * Resolve positioning CSS declarations for non-center navigation arrow wrappers.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     Target device breakpoint.
- * @return {string} CSS coordinate declarations.
+ * @param attributes Block attributes.
+ * @param device     Target device breakpoint.
+ * @return CSS coordinate declarations.
  */
-const buildNavigationOffsets = ( attributes, device ) => {
+const buildNavigationOffsets = (
+	attributes: CarouselAttributes,
+	device: Device
+) => {
 	const {
 		navigationArrowPosition,
 		navigationArrowPositionTopOffset,
@@ -185,17 +202,17 @@ const buildNavigationOffsets = ( attributes, device ) => {
 /**
  * Build Navigation CSS rules for Desktop or Tablet/Mobile breakpoints.
  *
- * @param {Object} attributes   Block attributes.
- * @param {string} device       Target device breakpoint.
- * @param {string} wrapperClass Class of the block wrapper.
- * @param {Object} layout       What the block's layout fixes (see carouselEffect.js).
- * @return {string} CSS string.
+ * @param attributes   Block attributes.
+ * @param device       Target device breakpoint.
+ * @param wrapperClass Class of the block wrapper.
+ * @param layout       What the block's layout fixes (see carouselEffect.ts).
+ * @return CSS string.
  */
 export const buildNavigationStyles = (
-	attributes,
-	device,
-	wrapperClass,
-	layout = {}
+	attributes: CarouselAttributes,
+	device: Device,
+	wrapperClass: string,
+	layout: SlideLayout = {}
 ) => {
 	const {
 		blockId,
@@ -431,11 +448,14 @@ export const buildNavigationStyles = (
 /**
  * Resolve `.swiper-pagination` position declaration based on pagination type.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     Target device breakpoint.
- * @return {string} CSS top or bottom declaration.
+ * @param attributes Block attributes.
+ * @param device     Target device breakpoint.
+ * @return CSS top or bottom declaration.
  */
-const buildPaginationPositionRule = ( attributes, device ) => {
+const buildPaginationPositionRule = (
+	attributes: CarouselAttributes,
+	device: Device
+) => {
 	const {
 		paginationType,
 		paginationProgressbarPosition,
@@ -458,12 +478,16 @@ const buildPaginationPositionRule = ( attributes, device ) => {
 /**
  * Build Pagination CSS rules for Desktop or Tablet/Mobile breakpoints.
  *
- * @param {Object} attributes   Block attributes.
- * @param {string} device       Target device breakpoint.
- * @param {string} wrapperClass Class of the block wrapper.
- * @return {string} CSS string.
+ * @param attributes   Block attributes.
+ * @param device       Target device breakpoint.
+ * @param wrapperClass Class of the block wrapper.
+ * @return CSS string.
  */
-export const buildPaginationStyles = ( attributes, device, wrapperClass ) => {
+export const buildPaginationStyles = (
+	attributes: CarouselAttributes,
+	device: Device,
+	wrapperClass: string
+) => {
 	const {
 		blockId,
 		paginationPositionType,
@@ -753,10 +777,12 @@ export const buildPaginationStyles = ( attributes, device, wrapperClass ) => {
  * (#1e1e1e by default, 16:1). Scrollbar: a track in the bullet colour at 20%,
  * and a handle in the active colour, or the bullet colour.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} CSS rules.
+ * @param attributes Block attributes.
+ * @return CSS rules.
  */
-export const buildPaginationStyleColors = ( attributes ) => {
+export const buildPaginationStyleColors = (
+	attributes: CarouselAttributes
+) => {
 	const {
 		blockId,
 		paginationType,

@@ -2,13 +2,39 @@
  * Shared CSS builder helpers for the Post Carousel block.
  */
 
+import type {
+	BackgroundAttributes,
+	CarouselAttributes,
+	Device,
+	Responsive,
+	State,
+	TypographyAttributes,
+} from '../types';
+
+/** CSS properties and their values. */
+type Styles = Record< string, string | undefined >;
+
+interface ReadMoreIconAttributes {
+	readMoreButtonIconHoverRotation?: Responsive< string >;
+	readMoreButtonIconHoverAnimation?: string;
+}
+
+interface BadgeAttributes {
+	enableTaxonomyBadgeOverlay?: boolean;
+	taxonomyBadgeOverlayPosition?: string;
+	taxonomyBadgeOverlayTopOffset?: Responsive< string >;
+	taxonomyBadgeOverlayTopOffsetUnits?: Responsive< string >;
+	taxonomyBadgeOverlayLeftOffset?: Responsive< string >;
+	taxonomyBadgeOverlayLeftOffsetUnits?: Responsive< string >;
+}
+
 /**
  * Convert an attribute style map into a CSS declaration string.
  *
- * @param {Object} styleObj Key-value CSS property map.
- * @return {string} Serialized CSS declaration list.
+ * @param styleObj Key-value CSS property map.
+ * @return Serialized CSS declaration list.
  */
-export const styleObjectToString = ( styleObj ) =>
+export const styleObjectToString = ( styleObj: Styles ) =>
 	Object.entries( styleObj )
 		.map( ( [ key, value ] ) => `${ key }: ${ value };` )
 		.join( ' ' );
@@ -16,27 +42,31 @@ export const styleObjectToString = ( styleObj ) =>
 /**
  * Build background style declarations for classic or gradient modes, optionally with responsive background images.
  *
- * @param {Object}  attributes          Block attributes.
- * @param {string}  prefix              Attribute prefix (e.g. 'global', 'image', 'postCategory', 'postTag').
- * @param {string}  state               State suffix ('Normal' or 'Hover').
- * @param {Object}  [options]           Optional flags.
- * @param {string}  [options.device]    Responsive breakpoint ('Desktop', 'Tablet', 'Mobile').
- * @param {boolean} [options.withImage] Include background-image rules when not gradient.
- * @return {string} CSS declaration string.
+ * @param attributes        Block attributes.
+ * @param prefix            Attribute prefix (e.g. 'global', 'image', 'postCategory', 'postTag').
+ * @param state             State suffix ('Normal' or 'Hover').
+ * @param options           Optional flags.
+ * @param options.device    Responsive breakpoint ('Desktop', 'Tablet', 'Mobile').
+ * @param options.withImage Include background-image rules when not gradient.
+ * @return CSS declaration string.
  */
 export const buildBackgroundStyles = (
-	attributes,
-	prefix,
-	state = 'Normal',
-	{ device = 'Desktop', withImage = false } = {}
+	attributes: BackgroundAttributes,
+	prefix: string,
+	state: State = 'Normal',
+	{
+		device = 'Desktop',
+		withImage = false,
+	}: { device?: Device; withImage?: boolean } = {}
 ) => {
-	const bgType = attributes[ `${ prefix }${ state }BackgroundType` ];
-	const bgColor = attributes[ `${ prefix }${ state }ClassicColor` ];
-	const bgGradient = attributes[ `${ prefix }${ state }GradientColor` ];
+	const bgType = attributes[ `${ prefix }${ state }BackgroundType` as const ];
+	const bgColor = attributes[ `${ prefix }${ state }ClassicColor` as const ];
+	const bgGradient =
+		attributes[ `${ prefix }${ state }GradientColor` as const ];
 	const customGradient =
-		attributes[ `${ prefix }${ state }CustomGradientInputValue` ];
+		attributes[ `${ prefix }${ state }CustomGradientInputValue` as const ];
 	const customGradientEnabled =
-		attributes[ `${ prefix }${ state }CustomGradientSwitcher` ];
+		attributes[ `${ prefix }${ state }CustomGradientSwitcher` as const ];
 
 	if ( bgType === 'gradient' ) {
 		if ( customGradientEnabled && customGradient ) {
@@ -51,25 +81,27 @@ export const buildBackgroundStyles = (
 		return '';
 	}
 
-	let styles = bgColor ? { background: bgColor } : {};
+	let styles: Styles = bgColor ? { background: bgColor } : {};
 
 	if ( withImage ) {
 		const bgImageUrl =
-			attributes[ `${ prefix }${ state }BackgroundImageUrl` ]?.[ device ];
+			attributes[ `${ prefix }${ state }BackgroundImageUrl` as const ]?.[
+				device
+			];
 		const bgImagePosition =
-			attributes[ `${ prefix }${ state }BackgroundImagePosition` ]?.[
-				device
-			];
+			attributes[
+				`${ prefix }${ state }BackgroundImagePosition` as const
+			]?.[ device ];
 		const bgAttachment =
-			attributes[ `${ prefix }${ state }BackgroundImageAttachment` ]?.[
-				device
-			];
+			attributes[
+				`${ prefix }${ state }BackgroundImageAttachment` as const
+			]?.[ device ];
 		const bgRepeat =
-			attributes[ `${ prefix }${ state }BackgroundImageRepeat` ]?.[
-				device
-			];
+			attributes[
+				`${ prefix }${ state }BackgroundImageRepeat` as const
+			]?.[ device ];
 		const bgSize =
-			attributes[ `${ prefix }${ state }BackgroundImageSize` ]?.[
+			attributes[ `${ prefix }${ state }BackgroundImageSize` as const ]?.[
 				device
 			];
 
@@ -95,21 +127,21 @@ export const buildBackgroundStyles = (
 /**
  * Build important background CSS for Post Card (no classic fallback inside gradient branch).
  *
- * @param {Object} attributes Block attributes.
- * @param {string} state      State suffix ('Normal' or 'Hover').
- * @return {string} CSS declaration string.
+ * @param attributes Block attributes.
+ * @param state      State suffix ('Normal' or 'Hover').
+ * @return CSS declaration string.
  */
 export const buildPostCardBackgroundStyles = (
-	attributes,
-	state = 'Normal'
+	attributes: BackgroundAttributes,
+	state: State = 'Normal'
 ) => {
-	const bgType = attributes[ `postCard${ state }BackgroundType` ];
-	const bgColor = attributes[ `postCard${ state }ClassicColor` ];
-	const bgGradient = attributes[ `postCard${ state }GradientColor` ];
+	const bgType = attributes[ `postCard${ state }BackgroundType` as const ];
+	const bgColor = attributes[ `postCard${ state }ClassicColor` as const ];
+	const bgGradient = attributes[ `postCard${ state }GradientColor` as const ];
 	const customGradient =
-		attributes[ `postCard${ state }CustomGradientInputValue` ];
+		attributes[ `postCard${ state }CustomGradientInputValue` as const ];
 	const customGradientEnabled =
-		attributes[ `postCard${ state }CustomGradientSwitcher` ];
+		attributes[ `postCard${ state }CustomGradientSwitcher` as const ];
 
 	if ( bgType === 'gradient' ) {
 		if ( customGradientEnabled && customGradient ) {
@@ -127,23 +159,24 @@ export const buildPostCardBackgroundStyles = (
 /**
  * Build inline classic/gradient background declaration used by buttons and navigation arrows.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} prefix     Attribute prefix.
- * @param {string} state      State suffix ('Normal' or 'Hover').
- * @return {string} CSS declaration string.
+ * @param attributes Block attributes.
+ * @param prefix     Attribute prefix.
+ * @param state      State suffix ('Normal' or 'Hover').
+ * @return CSS declaration string.
  */
 export const buildGradientOrClassicBackground = (
-	attributes,
-	prefix,
-	state = 'Normal'
+	attributes: BackgroundAttributes,
+	prefix: string,
+	state: State = 'Normal'
 ) => {
-	const bgType = attributes[ `${ prefix }${ state }BackgroundType` ];
-	const bgColor = attributes[ `${ prefix }${ state }ClassicColor` ];
-	const bgGradient = attributes[ `${ prefix }${ state }GradientColor` ];
+	const bgType = attributes[ `${ prefix }${ state }BackgroundType` as const ];
+	const bgColor = attributes[ `${ prefix }${ state }ClassicColor` as const ];
+	const bgGradient =
+		attributes[ `${ prefix }${ state }GradientColor` as const ];
 	const customGradient =
-		attributes[ `${ prefix }${ state }CustomGradientInputValue` ];
+		attributes[ `${ prefix }${ state }CustomGradientInputValue` as const ];
 	const customGradientEnabled =
-		attributes[ `${ prefix }${ state }CustomGradientSwitcher` ];
+		attributes[ `${ prefix }${ state }CustomGradientSwitcher` as const ];
 
 	if ( bgType === 'gradient' ) {
 		let resolved = bgColor;
@@ -161,18 +194,22 @@ export const buildGradientOrClassicBackground = (
 /**
  * Build gradient-text or solid-color CSS declarations for the Post Title.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} state      State suffix ('Normal' or 'Hover').
- * @return {string} CSS declaration string.
+ * @param attributes Block attributes.
+ * @param state      State suffix ('Normal' or 'Hover').
+ * @return CSS declaration string.
  */
-export const buildTitleColorStyles = ( attributes, state = 'Normal' ) => {
-	const bgType = attributes[ `postTitle${ state }BackgroundType` ];
-	const bgColor = attributes[ `postTitle${ state }ClassicColor` ];
-	const bgGradient = attributes[ `postTitle${ state }GradientColor` ];
+export const buildTitleColorStyles = (
+	attributes: BackgroundAttributes,
+	state: State = 'Normal'
+) => {
+	const bgType = attributes[ `postTitle${ state }BackgroundType` as const ];
+	const bgColor = attributes[ `postTitle${ state }ClassicColor` as const ];
+	const bgGradient =
+		attributes[ `postTitle${ state }GradientColor` as const ];
 	const customGradient =
-		attributes[ `postTitle${ state }CustomGradientInputValue` ];
+		attributes[ `postTitle${ state }CustomGradientInputValue` as const ];
 	const customGradientEnabled =
-		attributes[ `postTitle${ state }CustomGradientSwitcher` ];
+		attributes[ `postTitle${ state }CustomGradientSwitcher` as const ];
 
 	if ( bgType === 'gradient' ) {
 		const grad = customGradientEnabled ? customGradient : bgGradient;
@@ -199,34 +236,38 @@ export const buildTitleColorStyles = ( attributes, state = 'Normal' ) => {
 /**
  * Resolve responsive typography CSS declarations for a given attribute prefix.
  *
- * @param {Object}  attributes                      Block attributes.
- * @param {string}  prefix                          Typography attribute prefix.
- * @param {string}  [device='Desktop']              Target device breakpoint.
- * @param {boolean} [textDecorationImportant=false] Append !important to text-decoration.
- * @return {string} CSS declaration string.
+ * @param attributes                      Block attributes.
+ * @param prefix                          Typography attribute prefix.
+ * @param [device='Desktop']              Target device breakpoint.
+ * @param [textDecorationImportant=false] Append !important to text-decoration.
+ * @return CSS declaration string.
  */
 export const buildTypographyCss = (
-	attributes,
-	prefix,
-	device = 'Desktop',
+	attributes: TypographyAttributes,
+	prefix: string,
+	device: Device = 'Desktop',
 	textDecorationImportant = false
 ) => {
-	const fontFamily = attributes[ `${ prefix }FontFamily` ];
-	const fontSize = attributes[ `${ prefix }FontSize` ]?.[ device ];
-	const fontSizeUnit = attributes[ `${ prefix }FontSizeUnits` ]?.[ device ];
-	const fontWeight = attributes[ `${ prefix }FontWeight` ];
-	const fontStyle = attributes[ `${ prefix }FontStyle` ];
-	const textTransform = attributes[ `${ prefix }TextTransform` ];
-	const textDecoration = attributes[ `${ prefix }TextDecoration` ];
-	const lineHeight = attributes[ `${ prefix }LineHeight` ]?.[ device ];
+	const fontFamily = attributes[ `${ prefix }FontFamily` as const ];
+	const fontSize = attributes[ `${ prefix }FontSize` as const ]?.[ device ];
+	const fontSizeUnit =
+		attributes[ `${ prefix }FontSizeUnits` as const ]?.[ device ];
+	const fontWeight = attributes[ `${ prefix }FontWeight` as const ];
+	const fontStyle = attributes[ `${ prefix }FontStyle` as const ];
+	const textTransform = attributes[ `${ prefix }TextTransform` as const ];
+	const textDecoration = attributes[ `${ prefix }TextDecoration` as const ];
+	const lineHeight =
+		attributes[ `${ prefix }LineHeight` as const ]?.[ device ];
 	const lineHeightUnit =
-		attributes[ `${ prefix }LineHeightUnits` ]?.[ device ];
-	const letterSpacing = attributes[ `${ prefix }LetterSpacing` ]?.[ device ];
+		attributes[ `${ prefix }LineHeightUnits` as const ]?.[ device ];
+	const letterSpacing =
+		attributes[ `${ prefix }LetterSpacing` as const ]?.[ device ];
 	const letterSpacingUnit =
-		attributes[ `${ prefix }LetterSpacingUnits` ]?.[ device ];
-	const wordSpacing = attributes[ `${ prefix }WordSpacing` ]?.[ device ];
+		attributes[ `${ prefix }LetterSpacingUnits` as const ]?.[ device ];
+	const wordSpacing =
+		attributes[ `${ prefix }WordSpacing` as const ]?.[ device ];
 	const wordSpacingUnit =
-		attributes[ `${ prefix }WordSpacingUnits` ]?.[ device ];
+		attributes[ `${ prefix }WordSpacingUnits` as const ]?.[ device ];
 
 	if ( device !== 'Desktop' ) {
 		return `
@@ -291,11 +332,14 @@ export const buildTypographyCss = (
 /**
  * Compute hover CSS transform string for the Read More button icon wrapper.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     Target device breakpoint.
- * @return {string} Trimmed CSS transform value or empty string.
+ * @param attributes Block attributes.
+ * @param device     Target device breakpoint.
+ * @return Trimmed CSS transform value or empty string.
  */
-export const buildReadMoreIconHoverTransform = ( attributes, device ) => {
+export const buildReadMoreIconHoverTransform = (
+	attributes: ReadMoreIconAttributes,
+	device: Device
+) => {
 	const {
 		readMoreButtonIconHoverRotation,
 		readMoreButtonIconHoverAnimation,
@@ -331,19 +375,21 @@ export const buildReadMoreIconHoverTransform = ( attributes, device ) => {
  * Left and right mean the start and the end of the line, so a right-to-left
  * page mirrors them, the way flex-start and flex-end already do.
  *
- * @param {string} align Alignment keyword.
- * @return {string} text-align value.
+ * @param align Alignment keyword.
+ * @return text-align value.
  */
-export const toTextAlign = ( align ) =>
-	( { left: 'start', right: 'end' } )[ align ] || align;
+export const toTextAlign = ( align: string ) =>
+	( ( { left: 'start', right: 'end' } ) as Record< string, string > )[
+		align
+	] || align;
 
 /**
  * Convert left/center/right alignment keyword into flexbox justify-content value.
  *
- * @param {string} align Alignment keyword.
- * @return {string} Flexbox justify-content declaration or empty string.
+ * @param align Alignment keyword.
+ * @return Flexbox justify-content declaration or empty string.
  */
-export const buildFlexJustify = ( align ) => {
+export const buildFlexJustify = ( align: string | undefined ) => {
 	if ( ! align ) {
 		return '';
 	}
@@ -359,11 +405,14 @@ export const buildFlexJustify = ( align ) => {
 /**
  * Build positioning rules for the taxonomy badge overlay across breakpoints.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     Target device breakpoint.
- * @return {string} CSS position declarations.
+ * @param attributes Block attributes.
+ * @param device     Target device breakpoint.
+ * @return CSS position declarations.
  */
-export const buildBadgeOverlayPositionStyles = ( attributes, device ) => {
+export const buildBadgeOverlayPositionStyles = (
+	attributes: BadgeAttributes,
+	device: Device
+) => {
 	const {
 		enableTaxonomyBadgeOverlay,
 		taxonomyBadgeOverlayPosition,
@@ -404,18 +453,21 @@ export const buildBadgeOverlayPositionStyles = ( attributes, device ) => {
 /**
  * Build border-radius CSS declaration for navigation arrow buttons.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     Target device breakpoint.
- * @return {string} CSS border-radius declaration.
+ * @param attributes Block attributes.
+ * @param device     Target device breakpoint.
+ * @return CSS border-radius declaration.
  */
-export const buildNavArrowBorderRadius = ( attributes, device ) => {
+export const buildNavArrowBorderRadius = (
+	attributes: CarouselAttributes,
+	device: Device
+) => {
 	const cssStyle =
-		attributes[ `navigationArrow${ device }BorderRadiusCssStyle` ];
+		attributes[ `navigationArrow${ device }BorderRadiusCssStyle` as const ];
 	if ( cssStyle ) {
 		return `border-radius: ${ cssStyle };`;
 	}
 
-	const obj = attributes[ `navigationArrow${ device }BorderRadius` ];
+	const obj = attributes[ `navigationArrow${ device }BorderRadius` as const ];
 	if ( obj ) {
 		return `border-radius: ${ obj.top }px ${ obj.right }px ${ obj.bottom }px ${ obj.left }px;`;
 	}
