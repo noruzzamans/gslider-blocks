@@ -164,7 +164,7 @@ export interface ZenLightboxOptions {
 	counter?: boolean;
 	/** The caption under the item. True by default. */
 	caption?: boolean;
-	/** Zoom of images. True by default. This and the next two: module `zoom`. */
+	/** Zoom of images. True by default. This and the next three: module `zoom`. */
 	zoom?: boolean;
 	/** What one step adds to the ratio or takes away, 0.1 to 2. 0.5 by default. */
 	zoomStep?: number;
@@ -173,6 +173,11 @@ export interface ZenLightboxOptions {
 	 * file has no more detail.
 	 */
 	zoomMax?: number;
+	/**
+	 * A click of a mouse or a pen on the image zooms to that place, and back.
+	 * True by default.
+	 */
+	zoomClick?: boolean;
 	/** Items with a video file. True by default. */
 	video?: boolean;
 	/** YouTube and Vimeo items. True by default. */
@@ -215,6 +220,11 @@ export interface ZenLightboxOptions {
 	toolbar?: readonly ( string | ToolbarButton )[];
 	/** Other drawings for the icons of the library, by name. */
 	icons?: Partial< Record< IconName, Icon > >;
+	/**
+	 * The keys `+`, `=`, `-` and `0`. True by default. The arrows, Home, End,
+	 * Escape and Tab always work.
+	 */
+	shortcuts?: boolean;
 	/** A click on the dark background closes. True by default. */
 	closeOnBackdrop?: boolean;
 	/**
@@ -289,6 +299,17 @@ export interface ZenLightboxLabels {
 	caption: Label;
 	/** Name of the thumbnail row. */
 	thumbnails: Label;
+	/** Names of the zoom buttons. */
+	zoomIn: Label;
+	zoomOut: Label;
+	zoomReset: Label;
+	/** What is said after a zoom. Gets `percent`. */
+	zoomLevel: Label;
+	/** Names of the buttons that move a zoomed image. */
+	panUp: Label;
+	panDown: Label;
+	panLeft: Label;
+	panRight: Label;
 }
 
 /**
