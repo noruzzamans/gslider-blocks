@@ -50,6 +50,8 @@ Every core service and controller in GSlider Blocks maps directly to a matching 
 | `includes/Utils/CssSanitizer.php` | `CssSanitizer` | **`tests/phpunit/Utils/CssSanitizerTest.php`** | `CssSanitizerTest` | CSS exploit defense (`@import`, `javascript:`, expressions) |
 | `includes/Assets/FrontendAssets.php` | `FrontendAssets` | **`tests/phpunit/Assets/FrontendAssetsTest.php`** | `FrontendAssetsTest` | Swiper/vendor script & style enqueueing |
 | `includes/Assets/AdminAssets.php` | `AdminAssets` | **`tests/phpunit/Assets/AdminAssetsTest.php`** | `AdminAssetsTest` | Admin dashboard CSS & JS script registration |
+| `includes/Carousel/LightboxLabels.php` | `LightboxLabels` | **`tests/phpunit/Carousel/LightboxLabelsTest.php`** | `LightboxLabelsTest` | Translated lightbox labels on the slider's wrapper |
+| `includes/Carousel/WrapperAttribute.php` | `WrapperAttribute` | **`tests/phpunit/Carousel/WrapperAttributeTest.php`** | `WrapperAttributeTest` | One attribute on the first element with the wrapper class |
 
 ---
 
@@ -79,6 +81,19 @@ php tests/phpunit/RestApi/BlockParserTest.php
             php "$test"
           done
 ```
+
+---
+
+## 📦 Tests of the ZenLightbox Package
+
+`packages/zenlightbox/` has its own tests and its own workflow, `.github/workflows/zenlightbox.yml`:
+
+- Unit tests are `packages/zenlightbox/tests/unit/*.spec.ts`. Run them with `npm run zenlightbox:test`.
+- What needs a real browser is in `packages/zenlightbox/tests/browser/`. Run it with `npm --prefix packages/zenlightbox run test:browser`.
+- Steps for a phone or a screen reader are in `packages/zenlightbox/docs/manual-checks.md`.
+- Never name a file there `test.*` or `*.test.*`, and make no folder `test` or `__tests__`: the plugin's root Jest would collect it.
+
+How a slider of the plugin uses the lightbox is tested in the plugin: `src/carousel/test/` and `tests/e2e/specs/lightbox.spec.js`.
 
 ---
 

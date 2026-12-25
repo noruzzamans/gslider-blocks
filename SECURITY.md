@@ -24,6 +24,8 @@ If you believe you have discovered a security vulnerability in GSlider Blocks, p
 2. **GitHub Security Advisory:**
    Alternatively, you may submit a confidential advisory directly via [GitHub Private Vulnerability Reporting](https://github.com/noruzzamans/gslider-blocks/security/advisories/new).
 
+A report about the lightbox library in `packages/zenlightbox/` follows [the package's own security policy](packages/zenlightbox/SECURITY.md).
+
 ### What to Include in Your Report
 
 To help us triage and resolve the issue quickly, please include:

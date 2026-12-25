@@ -91,6 +91,16 @@ composer test              # includes "defaults match the MCP schema"
 
 `defaults:generate` reads the schemas `mcp:build` writes. Run before it, it compiles the old schemas and the PHP test fails.
 
+Two more tracked files are generated from the package `packages/zenlightbox/`: `assets/js/zenlightbox.min.js` and `assets/css/zenlightbox.min.css`. Never edit them by hand. When the build output of the package changes, commit them in the same pull request:
+
+```bash
+npm --prefix packages/zenlightbox ci     # once
+npm run zenlightbox:sync                 # builds the package and writes the two files
+node scripts/sync-zenlightbox.mjs --check  # after a build: writes nothing, fails on any difference
+```
+
+`packages/zenlightbox/dist/` is not tracked.
+
 When a user-facing string is added or changed, regenerate the template:
 
 ```bash

@@ -595,10 +595,11 @@ export default attributes;
 - Set `category: "gslider-blocks"`.
 - Text domain must be `"gslider-blocks"`.
 - Set script handles:
-  - `editorScript`: `["file:./index.js", "gslider-blocks-swiper-script", "gslider-blocks-fslightbox-script"]` (if lightbox needed)
+  - `editorScript`: `["file:./index.js", "gslider-blocks-swiper-script"]`
   - `editorStyle`: `["file:./index.css", "gslider-blocks-swiper-style"]`
   - `style`: `["file:./style-index.css", "gslider-blocks-swiper-style"]`
-  - `viewScript`: `["file:./view.js", "gslider-blocks-swiper-script", "gslider-blocks-fslightbox-script"]`
+  - `viewScript`: `["file:./view.js", "gslider-blocks-swiper-script"]`
+- Name no lightbox handle in `block.json`, neither the new nor the vendored one: that would load a lightbox on every page with the block. A block with a lightbox loads it at render, see `gslider-php-backend`, and opens it as `gslider-swiper-integration` describes.
 
 ### 2. `index.js`
 Register the block using WordPress's `registerBlockType`:

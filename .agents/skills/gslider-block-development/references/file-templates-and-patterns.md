@@ -56,8 +56,7 @@ Every block in **GSlider Blocks** is constructed from exactly 12 standard files.
   "textdomain": "gslider-blocks",
   "editorScript": [
     "file:./index.js",
-    "gslider-blocks-swiper-script",
-    "gslider-blocks-fslightbox-script"
+    "gslider-blocks-swiper-script"
   ],
   "editorStyle": [
     "file:./index.css",
@@ -69,11 +68,12 @@ Every block in **GSlider Blocks** is constructed from exactly 12 standard files.
   ],
   "viewScript": [
     "file:./view.js",
-    "gslider-blocks-swiper-script",
-    "gslider-blocks-fslightbox-script"
+    "gslider-blocks-swiper-script"
   ]
 }
 ```
+
+Name no lightbox handle in `block.json`, neither the new nor the vendored one: that would load a lightbox on every page with the block. A block with a lightbox loads it at render, see `gslider-php-backend`, and opens it as `gslider-swiper-integration` describes.
 
 ---
 

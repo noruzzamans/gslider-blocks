@@ -36,12 +36,12 @@ gslider-blocks/
 ├── patterns/                  # Modular Gutenberg Block Pattern templates
 ├── packages/                  # Monorepo packages
 │   ├── mcp-server/            # Local Model Context Protocol stdio server for AI tools & template resources
-│   └── zenlightbox/           # ZenLightbox, the lightbox library (TypeScript, own build and tests)
+│   └── zenlightbox/           # ZenLightbox, the lightbox library (TypeScript, own lock file, build, tests and workflow)
 ├── admin/                     # Admin SCSS stylesheets
-├── assets/                    # Compiled assets, vector SVGs, vendor libraries (Swiper, fsLightbox)
+├── assets/                    # Compiled assets, vector SVGs, vendor libraries (Swiper, fsLightbox), and two generated files: `js/zenlightbox.min.js` and `css/zenlightbox.min.css`
 ├── build/                     # Compiled Gutenberg blocks output directory
 ├── tests/                     # Zero-dependency PHP CLI test harness (PHP 7.4-8.5 matrix) and browser tests (`e2e/`)
-└── scripts/                   # Developer automation and build codegen utilities
+└── scripts/                   # Developer automation and build codegen utilities, with the sync of the two ZenLightbox files
 ```
 
 ---
@@ -79,6 +79,7 @@ When developing or modifying code in this repository, reference the dedicated wo
 - `npm run mcp:test` : Run MCP schema drift test
 - `npm run zenlightbox:build` : Build the ZenLightbox package into its own `dist/`
 - `npm run zenlightbox:test` : Run the unit tests of the ZenLightbox package
+- `npm run zenlightbox:sync` : Build the package and copy its two files to `assets/`
 - `npm run test:e2e` : Use every slider in a real browser on a throwaway WordPress (see `tests/e2e/README.md`)
 - `npm run defaults:generate` : Regenerate REST PHP defaults from block schemas
 - `npm run makepot` : Regenerate `languages/gslider-blocks.pot` (requires WP-CLI 2.5+)
@@ -102,6 +103,9 @@ When developing or modifying code in this repository, reference the dedicated wo
 8. **Protected Component Directory & Strict Design System**:
    - `src/components/` is strictly locked: **NO ONE EXCEPT `@noruzzamans` IS ALLOWED TO EDIT OR ADD FILES TO `src/components/`**. Any external PR or AI modifying `src/components/` will be rejected to protect 2,000+ live sites.
    - Blocks MUST exclusively use the 23 approved `@Components/*` controls. Raw `@wordpress/components` input controls are forbidden.
+   - Nobody edits these files by hand:
+     - A vendored file in `assets/` is replaced only by a new upstream release. The plugin's own rules go into its own files (`tests/phpunit/Assets/FrontendAssetsTest.php` checks this for Swiper's stylesheet). `assets/js/fslightbox.min.js` is a vendored file that stays until #1627.
+     - `assets/js/zenlightbox.min.js` and `assets/css/zenlightbox.min.css` are written only by `npm run zenlightbox:sync`. CI fails when they differ from a fresh build.
 9. **Codebase-First & Surgical Diffs**:
    - Always inspect existing traits, interfaces, and classes before making changes to prevent duplicating patterns already provided (e.g. `SingletonTrait`).
    - PR diffs must remain atomic and surgical: change only the exact lines requested by the issue with zero unprompted methods or speculative boilerplate.
@@ -122,10 +126,13 @@ When developing or modifying code in this repository, reference the dedicated wo
       - Compiled output in `packages/mcp-server/dist/` is intentionally tracked in git for zero-build external AI execution.
       - Always run `npm test` inside `packages/mcp-server` to verify zero schema drift when updating block attributes.
     - `packages/zenlightbox/`: ZenLightbox, the lightbox library in TypeScript. It must be able to move to its own repository with no code change.
-      - It imports nothing from `src/`, `includes/`, WordPress or a block, reads no path outside its folder, has no runtime dependency and names no block. Plugin source never imports it.
-      - `dist/` is not tracked. Install the package with `npm --prefix packages/zenlightbox ci`.
+      - It is self-contained TypeScript: it imports nothing from `src/`, `includes/`, `@wordpress/*`, a plugin alias or Swiper, reads no path outside its folder, has no runtime dependency and names no block. No attribute name of old content is passed into it.
+      - Plugin source never imports it, and has no webpack alias or `jsconfig.json` path for it.
+      - The lightbox is changed only in `packages/zenlightbox/src/`. Read `DESIGN.md` of the package first. Its section "Licence and independence" has to be true of your contribution too: no code, text, icon or style from any other lightbox.
+      - It has its own lock file and its own workflow (`.github/workflows/zenlightbox.yml`). Install it with `npm --prefix packages/zenlightbox ci`, and run each check as `npm --prefix packages/zenlightbox run <name>`: `typecheck`, `lint`, `test`, `build`, `check:build`, `test:browser`.
+      - `dist/` is not tracked, unlike `packages/mcp-server/dist/`.
       - Its unit tests are `tests/unit/*.spec.ts`, which the root `npm run test:js` does not collect. For the same reason no file of the package is named `test.*` or `*.test.*`, and no folder `test` or `__tests__`.
-      - A pull request that changes the package changes no file a WordPress page loads.
+      - When the build output changes, the same pull request commits the two copies in `assets/` (`npm run zenlightbox:sync`). They are the only files outside the package it may change that a WordPress page loads.
     - `includes/RestApi/`: Decoupled Headless REST API serialization layer.
       - `BlocksController.php`: Registers `/wp-json/gslider/v1/blocks/<id>` and exposes the `gslider_blocks` field on core post/page endpoints.
       - `BlockParser.php`: Normalizes stored Gutenberg block attributes against defaults so decoupled frontend consumers receive complete Swiper configurations.
@@ -136,6 +143,7 @@ When developing or modifying code in this repository, reference the dedicated wo
     - `tests/e2e/`: Browser tests of every slider and of the block editor, run on each PR that can affect a slider. A new block or slider mode gets a page there.
     - `scripts/`: Internal developer automation utilities.
       - `scripts/generate-block-defaults.js`: Reads block schemas and compiles PHP attribute defaults for headless REST parsing.
+      - `scripts/sync-zenlightbox.mjs`: Copies the two built files of `packages/zenlightbox/` to `assets/`. With `--check` it writes nothing and fails when they differ.
       - `scripts/audit/`: Block audit tooling. `preview.js` builds read-only preview pages of a dynamic block from a source tree; `browser/audit.js` measures a page in the browser. See the `gslider-block-audit` skill.
 12. **Branch Preservation Rule (Zero Branch Deletion)**:
     - Feature, bugfix, and chore branches MUST NEVER be deleted after PR merge (neither locally nor remotely).
@@ -147,4 +155,6 @@ When developing or modifying code in this repository, reference the dedicated wo
     - Shared code never uses a block's files and never names a block. What differs per block (a wrapper class, a selector, a layout mode) is passed in as an argument or a prop.
     - Every block's inspector uses the controls in `src/components/` directly, one control per setting with its attribute names written out, as the older blocks do. There are no wrapper controls that take an attribute prefix, and no builder functions that make attribute definitions from a prefix: every attribute is written out in the block's attribute files. `src/components/` uses neither blocks nor `src/carousel/`.
     - `src/carousel/` and `includes/Carousel/` are used by several blocks at once: a change there must show that every block using the code still gives the same markup and `blockStyle`.
+    - In the scripts that open ZenLightbox, `src/carousel/lightbox.js` is the only file that names the lightbox attributes old content saved. A block passes selectors and functions to `bindSliderLightbox()`; `GSlider\Carousel\LightboxLabels::attach()` takes the wrapper class as an argument.
+    - A block never reads `window.ZenLightbox` (`getLightboxLibrary()` does that), never writes `data-fslightbox` in new markup, never names a lightbox handle in its `block.json`, and never saves translated text in post content.
     - `src/test/codeBoundaries.js` checks these rules on every PR. Its `KNOWN_DEBT` list names the places that still break them; entries are only ever removed. It also checks that `packages/zenlightbox/` and the plugin source stay apart.

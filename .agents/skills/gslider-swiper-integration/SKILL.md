@@ -116,8 +116,11 @@ const swiperSettings = {
 2. **Outside vs Inside Navigation / Pagination**:
    - `paginationPositionType === 'outside'`: Place the pagination `div` outside the `.swiper` container but inside the `.gslider-wrapper`.
    - `paginationPositionType === 'inside'`: Place the pagination `div` inside the `.swiper` container.
-3. **FsLightbox Integration**:
-   - For image sliders, ensure slides with lightbox links have `data-fslightbox="gslider-lightbox-${blockId}"` and refresh lightbox on init with `if (window.refreshFsLightbox) window.refreshFsLightbox();`.
+3. **Lightbox**:
+   - Open it in `view.js` through `bindSliderLightbox()` of `src/carousel/lightbox.js` (alias `@Carousel/lightbox`). The block passes its selectors, functions and options, and `getMotionControl()` of `src/carousel/motionControl.js`, so that the slider waits while the lightbox is open. `src/blocks/image-slider/lightbox.js` is an example.
+   - Never read `window.ZenLightbox` in a block: `getLightboxLibrary()` does that. Without the library on the page, a click on a link stays as it is.
+   - Links that old content saved carry `data-fslightbox`. In an Image Slider its value is the block's ID, and some old sliders have none, so it is not a safe group name. `collectItems()` reads the links of one wrapper instead. Never write this attribute in new markup.
+   - Loading the files is PHP's part, see `gslider-php-backend`.
 4. **Columns Follow the Container**:
    - Breakpoints stay keyed on the viewport (`0`, `768`, `1025`) so they match the device styles, but the column count is capped by what the Swiper container can hold. Post Carousel creates its Swiper through `createFittedSwiper()` in `src/carousel/fitColumns.js` (alias `@Carousel/fitColumns`): a card keeps at least 200px (380px where image and text sit side by side), from the tablet breakpoint up, in `view.js` and in `edit.js` alike (#886).
    - To change `slidesPerView` on a live instance, do not destroy and recreate it. On Swiper's `beforeResize` event write the new value into `swiper.params.breakpoints[ key ]` and set `swiper.currentBreakpoint = undefined`; Swiper applies its breakpoints right after that event and rebuilds the loop itself when the count changed.

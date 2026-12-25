@@ -114,7 +114,7 @@ All commits and pull requests must follow [Conventional Commits](https://www.con
 ```
 
 - **Types:** `feat`, `fix`, `docs`, `refactor`, `test`, `ci`, `chore`.
-- **Scopes:** `blocks`, `design-system`, `core`, `headless`, `mcp`, `swiper`, `ci-cd`.
+- **Scopes:** `blocks`, `design-system`, `core`, `headless`, `mcp`, `swiper`, `zenlightbox`, `ci-cd`.
 - **Examples:**
   - `feat(headless): implement REST API block parser`
   - `fix(swiper): prevent layout jump before slide initialization`
@@ -168,6 +168,10 @@ npm run build
 
 # 4. MCP Server Build (if modified)
 npm run mcp:build
+
+# 5. ZenLightbox (if packages/zenlightbox/ was modified): build it and commit the two copies in assets/
+npm --prefix packages/zenlightbox ci
+npm run zenlightbox:sync
 ```
 
 Ensure your PR satisfies:
