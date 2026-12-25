@@ -1,0 +1,459 @@
+# ZenLightbox
+
+> **Not on npm yet.** The import paths below work from the first release on.
+
+## What it is
+
+ZenLightbox shows images and videos of a page in a layer above it. It is built on the native modal `<dialog>` and written in TypeScript.
+
+- MIT licence, and no runtime dependency.
+- No cookie and no storage. It sends no request of its own: only the images and videos that you name are loaded.
+- Every text is a label, so you can translate all of them.
+
+Three facts to know before you choose it:
+
+- **You supply the slide engine.** Version 1 moves between items through Swiper, which is not part of the package. See [Requirements](#requirements).
+- **There is no fullscreen button in Safari on an iPhone.** It offers fullscreen for a part of a page on an iPad only.
+- **A YouTube or Vimeo item contacts the video host only after a press on play.** See [Privacy and page policy](#privacy-and-page-policy).
+
+## Requirements
+
+- **A slide engine.** The package comes with one, `swiperEngine`. You hand it the constructor of Swiper 14 or later. The package never imports Swiper; it is an optional peer dependency. The stylesheet of Swiper is not needed.
+- **A browser with modal dialogs.** See [Browser support and limits](#browser-support-and-limits). Without them a link opens its file.
+
+The two builds start with different defaults:
+
+| Build | `engine` | `modules` |
+| :--- | :--- | :--- |
+| Module build | none: nothing opens until you give one | none: you name those you want |
+| Classic script | `swiperEngine()`, which reads the global `Swiper` | all of them |
+
+## Install
+
+### Module build
+
+```sh
+npm install zenlightbox swiper
+```
+
+```js
+import Swiper from 'swiper';
+import { createLightbox } from 'zenlightbox';
+import { swiperEngine } from 'zenlightbox/engines/swiper';
+import { allModules } from 'zenlightbox/modules';
+import 'zenlightbox/style.css';
+
+const lightbox = createLightbox( {
+	items: [
+		{ src: '/images/lake.jpg', alt: 'A lake at dawn' },
+		{ src: '/images/forest.jpg', alt: 'A path in a forest' },
+	],
+	engine: swiperEngine( { Swiper } ),
+	modules: allModules,
+} );
+
+const button = document.querySelector( '#open' );
+button.addEventListener( 'click', () => lightbox.open( 0, { opener: button } ) );
+```
+
+### Classic script
+
+Load Swiper first. Everything is in the one global `ZenLightbox`.
+
+```html
+<link rel="stylesheet" href="/vendor/zenlightbox.min.css">
+<script src="/vendor/swiper-bundle.min.js" defer></script>
+<script src="/vendor/zenlightbox.min.js" defer></script>
+<script src="/gallery.js" defer></script>
+```
+
+```js
+// gallery.js
+const { createLightbox } = window.ZenLightbox;
+
+const lightbox = createLightbox( {
+	items: [ { src: '/images/lake.jpg', alt: 'A lake at dawn' } ],
+} );
+const button = document.querySelector( '#open' );
+button.addEventListener( 'click', () => lightbox.open( 0, { opener: button } ) );
+```
+
+The global also holds `bindGallery`, `isSupported`, `parseVideoUrl`, `createSvg`, `version`, `swiperEngine`, `allModules` and `modules`, which has each module by its name.
+
+## Three ways to call it
+
+The examples from here on use the names of the classic script. In the module build, import them and add `engine` and `modules` as above.
+
+### 1. Links in the page
+
+Put `data-zenlightbox` on a container and call `bindGallery()` once.
+
+```html
+<div id="gallery" data-zenlightbox>
+	<a href="/images/lake.jpg"><img src="/images/lake-small.jpg" alt="A lake at dawn"></a>
+	<a href="/images/forest.jpg" data-zenlightbox-caption="The path along the shore"><img src="/images/forest-small.jpg" alt="A path in a forest"></a>
+</div>
+```
+
+```js
+bindGallery( document.querySelector( '#gallery' ) );
+```
+
+Without the library, or in a browser that cannot open it, each link opens its file. A click with Ctrl, Cmd, Shift or Alt is left to the browser.
+
+The attribute can also stand on the links themselves. Its value is then the name of a group, and each group is a gallery of its own. Here the call is `bindGallery( document.querySelector( '#content' ) )`:
+
+```html
+<main id="content">
+	<a href="/images/lake.jpg" data-zenlightbox="nature">Lake</a>
+	<a href="/images/forest.jpg" data-zenlightbox="nature">Forest</a>
+	<a href="/images/harbour.jpg" data-zenlightbox="city">Harbour</a>
+</main>
+```
+
+These attributes of a link are read. They are text, and none of them can hold an option.
+
+| Attribute | Gives | Without it |
+| :--- | :--- | :--- |
+| `data-zenlightbox-src` | The address | `href` |
+| `data-zenlightbox-type` | `image`, `video`, `youtube` or `vimeo` | Found from the address |
+| `data-zenlightbox-caption` | The caption | None |
+| `data-zenlightbox-alt` | The text alternative | The `alt` of the first image inside |
+| `data-zenlightbox-thumb` | The address of a small image | The address of that image |
+| `data-zenlightbox-width`, `data-zenlightbox-height` | The size of the largest file, in pixels | Known once the file is there |
+| `data-zenlightbox-srcset`, `data-zenlightbox-sizes` | Files for other screen sizes | The one address |
+| `data-zenlightbox-poster` | The still image of a video | None |
+
+### 2. Links that change
+
+It is the same call. The links are read at each click, so links that are added, moved or copied later are in the gallery. When your links use other names, say which elements open the lightbox and how an item is made from one:
+
+```js
+const binding = bindGallery( document.querySelector( '#products' ), {
+	selector: 'button[data-photo]',
+	getItem: ( button ) => ( {
+		src: button.dataset.photo,
+		alt: button.textContent.trim(),
+	} ),
+} );
+
+// When the page no longer needs it:
+binding.destroy();
+```
+
+`bindGallery()` takes every option of `createLightbox()` except `items`, and four of its own:
+
+| Option | Default | What it does |
+| :--- | :--- | :--- |
+| `selector` | `a[href]` when the container has `data-zenlightbox`, otherwise `[data-zenlightbox]` | Which elements inside the container open the lightbox. Write it yourself and never build it from content |
+| `getItem` | Reads the attributes above | Makes the item of an element. `null` means that this one is no item |
+| `unique` | `true` | Two links of a group with the same address are one item. A slider that copies its slides needs this |
+| `capture` | `false` | Listens before other scripts and keeps them from the click that opened. For a page with a second script on the same links |
+
+It returns `lightbox`, the instance, and `destroy()`.
+
+### 3. A list in code
+
+```js
+const lightbox = createLightbox( {
+	items: [
+		{ src: '/images/lake.jpg', alt: 'A lake at dawn', caption: 'Seven in the morning.' },
+		{ type: 'video', src: '/videos/harbour.mp4', poster: '/images/harbour.jpg', alt: 'Ships in the harbour' },
+	],
+} );
+const button = document.querySelector( '#open' );
+button.addEventListener( 'click', () => lightbox.open( 1, { opener: button } ) );
+```
+
+`open()` returns whether it opened. Focus goes back to `opener` at the end.
+
+## Items
+
+An item is a plain object. The library copies the fields it knows, so a later change of your object changes nothing. To show another list, call `setItems()`.
+
+**For every type:** `type`, `alt`, `caption`, `thumb`, `width`, `height` and `opener`. Give `width` and `height` when you know them: the item then has its place before the file is there.
+
+| Type | Its own fields | Notes |
+| :--- | :--- | :--- |
+| `image` | `src`, `srcset`, `sizes` | The type when nothing says otherwise |
+| `video` | `src`, `sources`, `poster`, `tracks` | A video file, with the controls of the browser. It never starts by itself. A track has to come from the origin of the page |
+| `youtube` | `src` or `videoId`, `poster`, `start` | `src` is the page of the video |
+| `vimeo` | `src` or `videoId`, `videoHash`, `poster` | `videoHash` is for an unlisted video |
+
+> **Gap, #1589:** the type `element`, an element of the page as an item. The caller owns the element; the library only wraps it.
+
+Without a `type` it is found from the address: a page of YouTube or Vimeo, a file name that ends like a video, and otherwise an image.
+
+**Only from code, never from an attribute:** an element as the `caption`, `sources`, `tracks`, `videoId`, `videoHash` and `start`. With `getItem` your own code can set them.
+
+**A caption is text.** Text that looks like markup shows its characters. For a link or bold words, build an element and give that:
+
+```js
+const caption = document.createElement( 'p' );
+const link = document.createElement( 'a' );
+link.href = '/about-the-lake';
+link.textContent = 'About this lake';
+caption.append( link );
+
+const lightbox = createLightbox( {
+	items: [ { src: '/images/lake.jpg', alt: 'A lake at dawn', caption } ],
+} );
+```
+
+**A bad item stays in its place** and shows an error text, so the others keep their numbers. An address has to be `http:` or `https:` and holds no user name. The option `allowLocalSources` also accepts `blob:` addresses and `data:` images, and is for code only: it does not count for an attribute.
+
+## Modules
+
+What not every page needs is a module. The option with its name turns it on or off.
+
+| Module | On by default | What it adds |
+| :--- | :--- | :--- |
+| `counter` | yes | The position, such as "3 of 12" |
+| `caption` | yes | The caption under the item |
+| `zoom` | yes | Zoom of images, up to where the file has no more detail. See [Zoom](#zoom) |
+| `video` | yes | Items of the type `video` |
+| `embed` | yes | Items of the types `youtube` and `vimeo` |
+| `thumbnails` | no | A row of small images under the item. It shows the `thumb` of an item, never the large file. Without one the button is empty and has only its spoken name |
+
+> **Gap, #1571:** the module `fullscreen`, on by default.
+>
+> **Gap, #1574:** the button that shows and hides the row of thumbnails, and the option `thumbnailsOpen`.
+>
+> **Gap, #1582 and #1584:** the module `slideshow`, off by default.
+>
+> **Gap, #1585:** the module `idle`, off by default.
+
+In the module build, name the ones you want. The others are then not in your bundle:
+
+```js
+import { createLightbox } from 'zenlightbox';
+import { caption } from 'zenlightbox/modules/caption';
+import { counter } from 'zenlightbox/modules/counter';
+
+const lightbox = createLightbox( { items, engine, modules: [ counter, caption ] } );
+```
+
+### Zoom
+
+| The visitor | What happens | Turned off by |
+| :--- | :--- | :--- |
+| presses the buttons `zoom-out` and `zoom-in` | One step out or in | `toolbar` without them |
+| clicks the image with a mouse or a pen | Zooms to that place, and back | `zoomClick: false` |
+| turns the mouse wheel | Zooms at the pointer | `zoomWheel: false` |
+| pinches on a trackpad | The same | `zoom: false` |
+| presses `+`, `=`, `-` or `0` | In, in, out, and back to the fitted image | `shortcuts: false` |
+
+While an image is zoomed, the arrow keys and four buttons move it, and a drag does not change the item. A change of item takes the zoom back.
+
+`zoomStep` is what a button or a key adds, and `zoomMax` the highest ratio. A small file stops earlier, and one that has no more detail than its place on the screen does not zoom at all. `zoomIn()`, `zoomOut()`, `zoomTo()` and `zoomReset()` do the same from code. A third button, `zoom-reset`, is shown only when `toolbar` lists it:
+
+```js
+const lightbox = createLightbox( {
+	items,
+	zoomMax: 6,
+	zoomWheel: false,
+	toolbar: [ 'zoom-out', 'zoom-reset', 'zoom-in' ],
+} );
+```
+
+> **Gap, #1578 to #1581:** zoom by touch.
+
+### Write your own
+
+A module is an object with a `name`, its `options` and a function `setup`. One of the options has the name of the module and turns it on. `setup` runs at each open. What it returns runs at each close, and everything added through `api` goes by itself.
+
+```js
+const mark = {
+	name: 'mark',
+	options: { mark: { type: 'boolean', default: true } },
+	setup( { addButton, announce, lightbox, on } ) {
+		const marked = new Set();
+		const button = addButton( {
+			id: 'mark',
+			label: 'Mark',
+			onClick() {
+				const { index } = lightbox;
+				if ( ! marked.delete( index ) ) {
+					marked.add( index );
+				}
+				show();
+				announce( marked.has( index ) ? 'Marked' : 'Not marked' );
+			},
+		} );
+		const show = () => button.setPressed( marked.has( lightbox.index ) );
+		on( 'open', show );
+		on( 'change', show );
+	},
+};
+
+const lightbox = createLightbox( {
+	items,
+	modules: [ ...allModules, mark ],
+	toolbar: [ 'mark' ],
+} );
+```
+
+`api` also offers `label()`, `emit()`, `onKey()`, `addRegion()`, `registerType()`, `navigate()`, `getSlide()`, the `elements` of the dialog and a `signal` for your listeners. The type `ModuleApi` describes all of it. Its member `engine` is internal.
+
+### Toolbar and icons
+
+The option `toolbar` lists the buttons in their order: the ID of a button of a module, or a button of your own. An ID that is not listed is not shown. The close button is always there.
+
+`createSvg( viewBox, paths )` builds an icon from path data, so no markup string is needed:
+
+```js
+const lightbox = createLightbox( {
+	items,
+	toolbar: [
+		{
+			id: 'info',
+			label: 'About this image',
+			icon: createSvg( '0 0 24 24', [ 'M11 10H13V18H11Z', 'M11 6H13V8H11Z' ] ),
+			onClick: ( { index, items: list } ) => showInfo( list[ index ] ),
+		},
+	],
+	icons: {
+		close: createSvg( '0 0 24 24', [ 'M4 11H20V13H4Z' ] ),
+	},
+} );
+```
+
+The option `icons` replaces drawings of the library. Its keys are those of the type `IconName`: `close`, `error`, `previous`, `next`, `playVideo`, `zoomIn`, `zoomOut`, `zoomReset` and `pan`, the arrow of the four buttons that move a zoomed image.
+
+> **Gap, #1571, #1574 and #1582:** the button IDs and icons of these modules.
+
+## Reference
+
+Every option, method, event and label is described in the type declarations of the package, which an editor shows as you type.
+
+> **Gap, #1608:** the tables of this section.
+
+## Styling
+
+Set custom properties on `.zenlightbox`, or on a class of your own that you give in `className`:
+
+```js
+const lightbox = createLightbox( { items, className: 'my-lightbox' } );
+```
+
+```css
+.my-lightbox {
+	--zenlightbox-backdrop-color: #10202b;
+	--zenlightbox-control-size: 56px;
+	--zenlightbox-caption-align: start;
+}
+```
+
+A property on `:root` or `body` changes nothing, because the default on the dialog is nearer. These are the ones used most:
+
+| Property | Default |
+| :--- | :--- |
+| `--zenlightbox-backdrop-color`, `--zenlightbox-backdrop-opacity` | `#000`, `0.95` |
+| `--zenlightbox-color` | `#fff` |
+| `--zenlightbox-control-size`, `--zenlightbox-icon-size` | `44px`, `24px` |
+| `--zenlightbox-control-background`, `--zenlightbox-control-radius` | `rgb(0 0 0 / 0.5)`, `50%` |
+| `--zenlightbox-focus-color`, `--zenlightbox-focus-width` | `#fff`, `2px` |
+| `--zenlightbox-duration`, `--zenlightbox-easing` | `250ms`, `ease` |
+| `--zenlightbox-caption-max-width`, `--zenlightbox-caption-max-height` | `65ch`, `30vh` |
+
+### State classes
+
+They tell what goes on, and your stylesheet can answer to them.
+
+- **On the dialog:** `is-opening`, `is-open`, `is-closing`, `is-dragging`, `is-single`, `is-zoomed`, `is-zooming`, `has-caption`, `has-thumbnails`, `is-forward` and `is-backward`.
+- **On a slide:** `is-current`, `is-loading`, `is-loaded`, `is-error`, `is-video-playing`, `is-entering` and `is-leaving`.
+
+> **Gap, #1571, #1582 and #1585:** `is-fullscreen`, `is-playing` and `is-idle`.
+
+With them you can give a change a motion of your own. Keep it inside the media query, for visitors who asked for less motion:
+
+```css
+@media (prefers-reduced-motion: no-preference) {
+	.my-lightbox .zenlightbox-slide.is-entering .zenlightbox-media {
+		animation: my-rise 0.3s both;
+	}
+
+	.my-lightbox.is-backward .zenlightbox-slide.is-entering .zenlightbox-media {
+		animation-name: my-sink;
+	}
+}
+
+@keyframes my-rise {
+	from { opacity: 0; transform: translateY(2rem); }
+}
+
+@keyframes my-sink {
+	from { opacity: 0; transform: translateY(-2rem); }
+}
+```
+
+### Single stylesheets
+
+`zenlightbox/style.css` holds all styles. For fewer, import `zenlightbox/styles/tokens.css` and `zenlightbox/styles/core.css`, and one file for each module you use: `counter`, `caption`, `zoom`, `thumbnails` or `video`. The players of the module `embed` are in `video`.
+
+> **Gap, #1582:** the file `slideshow`.
+
+**Do not rely on how the elements lie inside each other.** Class names and custom properties stay; the nesting may change in any version.
+
+## Accessibility behaviour
+
+This is what the library does. It is no statement of conformance for your page.
+
+- **A modal dialog with a name.** The name is the label `dialog`. The page behind takes no click, no focus and no scroll while it is open.
+- **Focus.** It starts on the dialog, stays inside, and goes back to the element that opened it. When that one is gone, it goes to the element given in `focusFallback`.
+- **Keys.** The arrow keys, Home and End move, Escape closes, and Tab goes through the controls. In a video, a long caption or a form field these keys keep their own meaning.
+- **A button for each gesture.** The two arrows do the same as a drag, the zoom buttons the same as a click, the wheel or a pinch, the four buttons on a zoomed image the same as moving it, and the close button the same as Escape.
+- **Single keys can be turned off.** `shortcuts: false` leaves `+`, `=`, `-` and `0` to the page. The other keys stay.
+- **One announcement for a change.** A screen reader hears the position and the caption, or the text alternative when there is no caption. Several quick moves give one announcement, and opening gives none.
+- **Less motion.** For a visitor who asked for it, the items change without a move and the dialog opens without a fade.
+- **Your language.** Every text is in the option `labels`. An empty label gives the English one, so no button loses its name.
+
+```js
+const lightbox = createLightbox( {
+	items,
+	labels: {
+		dialog: 'Bildergalerie',
+		close: 'Schließen',
+		next: 'Nächstes Bild',
+		previous: 'Vorheriges Bild',
+		counter: '{current} von {total}',
+	},
+} );
+```
+
+> **Gap, #1590:** right-to-left pages. **#1591:** forced colours.
+>
+> **Gap, #1592 and #1606:** each sentence of this section is checked against the accessibility spec and the log of the checks by hand.
+
+## Privacy and page policy
+
+- **Images and videos** load from the addresses that you give, and from nowhere else. By default the current item and one on each side are loaded; the option `preload` changes that.
+- **YouTube and Vimeo.** Nothing is requested from the video host until the visitor presses play: no still image, no script and no early connection. The press creates one frame, from `https://www.youtube-nocookie.com` or `https://player.vimeo.com`. It is removed when the item changes and when the lightbox closes. A line beside the button says where the video comes from.
+- **After the press the video host is in charge of its player.** What the player requests and stores inside the frame is outside the control of this library. As the owner of a site you need to know that, and maybe to tell your visitors.
+- **`referrerPolicy`** covers images, small images and the still image of a player. HTML has no such attribute for `video`, `source` and `track`, so a video file, its still image and its tracks are not covered.
+
+> **Gap, #1594:** the strict content security policy that the library runs under.
+>
+> **Gap, #1595:** the counts of requests and storage behind this section.
+
+## Browser support and limits
+
+| Browser | From version |
+| :--- | :--- |
+| Chrome and Edge | 110 |
+| Firefox | 112 |
+| Safari | 16.4 |
+
+In Firefox 110 and 111 the lightbox opens, but those versions ignore the attribute `inert`, so Tab can reach a control inside a neighbouring item.
+
+`isSupported()` says whether the browser has modal dialogs. Where it has none, `open()` returns false and a link opens its file.
+
+- **Fullscreen:** no button where `document.fullscreenEnabled` is not true, as in Safari on an iPhone.
+- **Captions** are text or an element built in code, never a string of markup.
+- **Attributes** carry the fields of an item and no options.
+- **A list** has at most 2,000 items. A caption is cut after 5,000 characters.
+- **Only ES modules and the classic script.** There is no CommonJS build.
+
+> **Gap, #1571:** the first line counts from that module on. The compatibility tables were read on 2026-12-25; read them again on the day of release.
+>
+> **Gap, #1606:** limits found in the checks by hand, with their date.
