@@ -33,6 +33,9 @@ export const MAX_LANGUAGE_LENGTH = 35;
 /** Shortest time an item stays in the slideshow, in ms. */
 export const MIN_SLIDESHOW_INTERVAL = 1000;
 
+/** Thumbnail buttons on each side of the current one. */
+export const THUMBNAIL_WINDOW = 30;
+
 /** Longest wait for the closing animation, in ms. */
 export const CLOSE_TIMEOUT = 1000;
 

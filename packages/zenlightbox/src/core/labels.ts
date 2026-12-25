@@ -30,6 +30,7 @@ export const DEFAULT_LABELS: Readonly<
 	itemPosition: 'Item {current} of {total}',
 	positionWithText: '{position}: {text}',
 	caption: 'Caption',
+	thumbnails: 'Thumbnails',
 };
 
 /** A character that can be seen or spoken. A zero-width space is none. */

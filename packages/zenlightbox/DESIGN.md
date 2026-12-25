@@ -629,7 +629,7 @@ type OptionSpec =
 | `video` | on | none | item type `video` | #1583 |
 | `embed` | on | none | item types `youtube` and `vimeo` | #1588 |
 
-The table is in the order of `allModules`, which is also the order of set-up. `allModules` is a frozen array. It exists from #1567 on and is empty then; each module's issue adds its line.
+The table is in the order of `allModules`, which is also the order of set-up. `allModules` is a frozen array. It exists from #1567 on; each module's issue adds its line.
 
 Not modules, but part of the core: the close button, the arrows, the toolbar itself, image and element items, the live region, the loading indicator, the error state and the class hooks.
 
@@ -709,7 +709,7 @@ How the modules behave:
 - **`counter`** is the first child of the toolbar. It is hidden from screen readers, because the live region says the position. It is not shown for one item.
 - **`caption`** shows text with its line breaks, or the caller's element. A long caption scrolls in its own box and can then be reached with Tab.
 - **`fullscreen`** puts the one child of the dialog into fullscreen, so every control is still there. Closing the lightbox leaves a fullscreen it entered.
-- **`thumbnails`** is a row of real buttons in a native horizontal scroller. Only 30 buttons on each side of the current item exist at a time. A press on a button changes the item; focus on it does not.
+- **`thumbnails`** is a row of real buttons in a native horizontal scroller. Only 30 buttons on each side of the current item exist at a time, and one with focus stays until focus has left it. A press on a button changes the item; focus on it does not. The row scrolls smoothly to the current one, and at once when the buttons before it have changed. An item without a small image has an empty grey button: its large file is never loaded for the row.
 - **`zoom`** works on image items. While an image is zoomed the arrow keys move it and four pan buttons are shown. The zoom goes back to fitted on every change of item.
 - **`slideshow`** is off until the visitor presses play. It waits while the mouse is over the stage, during a drag, while an image is zoomed, while a video plays and while the tab is hidden, and goes on afterwards. Keyboard focus on a control, or the button, pauses it until the visitor presses play again. It stops at the last item when `loop` is false.
 - **`idle`** fades the toolbar, the arrows, the thumbnail row and the pan buttons, by opacity only. They keep their place in the Tab order, and a press on a faded one works. Nothing fades while keyboard focus is on a control, while the mouse is over one of the four groups, during a drag or a zoom gesture, under reduced motion or in forced colours. The close button, the caption and the content of a slide never fade.
@@ -1381,9 +1381,10 @@ Five more are written by the script and are not meant for themes:
 - `touch-action` is `none` on the wrapper and with it on the stage, and `pan-y` on the caption. `overscroll-behavior` is `contain` on the dialog and on the caption.
 - The dialog is `100dvh` high, and `100vh` where a browser does not know that unit.
 - A control at an edge keeps `max( 16px, env( safe-area-inset-… ) )` from it. At the side it takes the larger of the left and the right inset, so one rule holds in both directions.
-- Every control is in one list of selectors in `core.css`: `zenlightbox-button`, `zenlightbox-close`, `zenlightbox-arrow`, `zenlightbox-pan-button` and `zenlightbox-error-retry`. The rule sets size, colours, corner radius and states, and what a plain rule of a theme for `button`, `svg` or `path` could use to hide, move or stretch one. A new control joins the list and brings its place only.
+- Every control is in one list of selectors in `core.css`: `zenlightbox-button`, `zenlightbox-close`, `zenlightbox-arrow`, `zenlightbox-pan-button`, `zenlightbox-error-retry` and `zenlightbox-thumbnail`. The rule sets size, colours, corner radius and states, and what a plain rule of a theme for `button`, `svg` or `path` could use to hide, move or stretch one. A new control joins the list and brings its place only.
 - A theme that insists with `button { … !important }` changes colours, padding, corner radius and size of the controls. Only the focus ring has `!important` itself.
 - The dialog takes over the font, the font weight and the direction of the page, but not what the page sets for its own text: capitals, letter and word spacing, alignment, indent, shadow, italics, line breaks and the pointer.
+- The focus ring of a thumbnail stands outside it on a dark band, because its face is a picture.
 - The focus ring is an `outline`, and an icon button has a transparent border, so forced colours draw both.
 - At 320 pixels wide and at a text size of 200 % the toolbar wraps and nothing leaves the viewport.
 - `core.css` holds all the layout a stage needs. The lightbox works on a page that does not load the stylesheet of the slide engine.
@@ -1685,6 +1686,7 @@ The icons are drawn for this project.
 | 2026-12-25 | An arrow or End that does nothing at an end without `loop` is cancelled all the same | It would scroll the page behind | Leaving it to the browser | Decided, #1565 |
 | 2026-12-25 | `goTo()` between the two ends of a looping list follows the indexes | The engine moves through the list there; only a drag goes round | The short way for every change | Decided, #1586 |
 | 2026-12-25 | The click for `beforeopen` goes through an internal function of the core | `open()` gets no key that a page could set to a wrong event | A hidden option of `open()` | Decided, #1572 |
+| 2026-12-25 | The thumbnail row jumps to the current item when the buttons before it changed, and scrolls smoothly otherwise | In Chrome a smooth scroll whose start is corrected while it runs ends in the wrong place, seen with quick key presses in a list of 300 | A correction of the offset before each smooth scroll | Decided, #1573 |
 | 2026-12-25 | Touch zoom takes route A or route B | Only a run on real phones can tell | Version 1 without touch zoom | Open, #1551 |
 | 2026-12-25 | `--zenlightbox-font-size` is `max(0.875rem, 0.875em)` | With `rem` alone the text is 8.75 pixels in a theme that sets the root to 62.5 % and the body back to 16 pixels. With `em` alone it does not follow a visitor who asks for larger text when the theme sets the body in pixels. The larger of the two is right in both | `0.875rem`, `0.875em` | Decided, #1560 |
 | 2026-12-25 | The focus outline stays white and is drawn 4 pixels inside the button | Over a white image an outline outside the button is 1:1 against it, and at the edge only its inner side can be seen. At -4 pixels it has 12.6:1 on both sides | A second outline colour, which adds a custom property | Decided, #1560 |

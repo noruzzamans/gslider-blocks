@@ -21,6 +21,14 @@ const captioned = [
 	'<b>Not bold</b> <img src=x onerror="alert(1)">\nand a second line',
 	signature,
 ].map( ( caption, index ) => ( { ...items[ index ], caption } ) );
+/** An address of its own for each one, so that every file counts. */
+const many = Array.from( { length: 300 }, ( _, index ) => {
+	const file = `/tests/fixtures/grid-${ ( index % 4 ) + 1 }`;
+	return {
+		src: `${ file }.png?item=${ index + 1 }`,
+		thumb: `${ file }-small.png?item=${ index + 1 }`,
+	};
+} );
 
 for ( const [ id, options ] of [
 	[ 'open-captions', { items: captioned } ],
@@ -49,6 +57,17 @@ for ( const [ id, options ] of [
 			],
 		},
 	],
+	[
+		'open-thumbnails',
+		{
+			items: items.map( ( item ) => ( {
+				...item,
+				thumb: item.src.replace( '.png', '-small.png' ),
+			} ) ),
+			thumbnails: true,
+		},
+	],
+	[ 'open-many', { items: many, thumbnails: true } ],
 	[ 'open-rtl', { labels: { dialog: 'عارض الوسائط', close: 'إغلاق' } } ],
 ] ) {
 	const lightbox = createLightbox( { items, ...options } );

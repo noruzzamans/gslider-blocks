@@ -177,6 +177,8 @@ export interface ZenLightboxOptions {
 	video?: boolean;
 	/** YouTube and Vimeo items. True by default. */
 	embed?: boolean;
+	/** Shows a row of small images. Off by default. */
+	thumbnails?: boolean;
 	/** Length of a move in ms, 0 to 2000. 300 by default. */
 	slideDuration?: number;
 	/**
@@ -285,6 +287,8 @@ export interface ZenLightboxLabels {
 	positionWithText: Label;
 	/** Name of the caption while it is longer than its box. */
 	caption: Label;
+	/** Name of the thumbnail row. */
+	thumbnails: Label;
 }
 
 /**
