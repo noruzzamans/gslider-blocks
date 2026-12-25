@@ -8,5 +8,6 @@
     "resolveJsonModule": true,
     "skipLibCheck": true
   },
-  "include": [ ".", "../scripts", "../vitest.config.ts", "../eslint.config.mjs" ]
+  "include": [ ".", "../scripts", "../vitest.config.ts", "../eslint.config.mjs" ],
+  "exclude": [ "browser/artifacts" ]
 }

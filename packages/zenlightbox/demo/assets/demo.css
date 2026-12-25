@@ -1,0 +1,25 @@
+/* The look of the demo pages. Nothing here is needed by the library. */
+body {
+	margin: 0;
+	background: #fff;
+	color: #1d1d1f;
+	font:
+		1rem/1.5 system-ui,
+		sans-serif;
+}
+
+main {
+	box-sizing: border-box;
+	max-width: 60rem;
+	margin: 0 auto;
+	padding: 1.5rem;
+}
+
+h1 {
+	font-size: 1.75rem;
+	line-height: 1.2;
+}
+
+a {
+	color: #0b57d0;
+}

@@ -779,6 +779,7 @@ packages/zenlightbox/
 ├── scripts/
 │   ├── build.mjs                      Writes dist/ (#1546)
 │   ├── check-build.mjs                Looks for forbidden code in dist/ (#1549)
+│   ├── draw-fixtures.mjs              Draws the images in tests/fixtures/ (#1550)
 │   ├── serve.mjs                      Static server for the demo pages (#1550)
 │   └── size.mjs                       Compares dist/ with the size limits (#1604)
 ├── docs/
@@ -866,7 +867,7 @@ packages/zenlightbox/
   "scripts": {
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit --project tests",
-    "lint": "eslint src tests",
+    "lint": "eslint src tests scripts demo",
     "test": "vitest run",
     "test:browser": "playwright test --config tests/browser/playwright.config.ts",
     "check:build": "node scripts/check-build.mjs",
@@ -879,6 +880,7 @@ packages/zenlightbox/
 
 - #1546 writes the manifest with `build`, `typecheck`, `test` and `prepack`, and adds `repository` with `directory` set to `packages/zenlightbox`. #1549 adds `lint` and `check:build`, #1550 adds `serve` and `test:browser`, #1604 adds `size` and `sizeBudget`.
 - `typecheck` runs twice: over the source, and through `tests/tsconfig.json` over the tests and the scripts, which may use Node.
+- `serve` offers `demo/`, `dist/`, `tests/fixtures/` and the two bundle files of Swiper, on `127.0.0.1` and port 9410. `ZENLIGHTBOX_PORT` sets another port; a port that is taken stops it. `test:browser` starts the same server, and `ZENLIGHTBOX_CHANNEL=chrome` runs it in the installed Chrome.
 - `prepack` is the only lifecycle script. There is no `prepare`, `install` or `postinstall`, so installing the package runs nothing.
 - Swiper is an optional peer dependency from version 14 on. A page that brings its own engine does not need it.
 
@@ -1498,6 +1500,8 @@ The icons are drawn for this project.
 | 2026-12-25 | No CommonJS build | See [Build outputs](#build-outputs) | Both formats | Followed, #1546 |
 | 2026-12-25 | TypeScript stays on 6.0 (`~6.0.3`) | The TypeScript parser that the lint of #1549 needs supports versions below 6.1, and the README test of #1608 needs the compiler interface that version 7 no longer has under the same import | Version 7, once the parser supports it | Followed, #1546 |
 | 2026-12-25 | The two gates share one list of names, and the build check is a text search | A name added once counts in both. The lint reads code and sees what stands in a file; the search sees what the minifier put together and what the build added. It has no parser and takes a few milliseconds | A parser for the built files; two lists, which would drift apart | Followed, #1549 |
+| 2026-12-25 | The lint also covers `scripts/` and `demo/`, with the recommended rules only | They are code that people run. The bans are for `src/`: a script has to read files, and the server has to listen | `src/` and `tests/` only | Followed, #1550 |
+| 2026-12-25 | Swiper is also a development dependency, at exactly 14.5.0 | The demo pages and browser tests run with the version that the plugin ships. No test compares the two files, because no path may leave the package | A range; a copy of the file; the plugin's own file | Followed, #1550 |
 | 2026-12-25 | Touch zoom takes route A or route B | Only a run on real phones can tell | Version 1 without touch zoom | Open, #1551 |
 | 2026-12-25 | `--zenlightbox-font-size` is `0.875rem` | It follows the size the visitor chose. A theme that makes the root size smaller makes this text smaller too, so #1560 measures it | `0.875em` | Open, #1560 |
 | 2026-12-25 | The focus outline stays white and is drawn against the dark face of the button | A white outline outside the button is lost over a white image | A second outline colour, which adds a custom property | Open, #1592 |

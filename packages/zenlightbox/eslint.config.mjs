@@ -1,10 +1,10 @@
 /**
- * Lint of src/ and tests/. In src/ it fails on what DESIGN.md lists under
+ * Lint of the package. In src/ it fails on what DESIGN.md lists under
  * "Forbidden code"; scripts/check-build.mjs searches the built files for the
  * same names. A comment in src/ cannot switch a rule off.
  */
 import js from '@eslint/js';
-import { defineConfig } from 'eslint/config';
+import { defineConfig, globalIgnores } from 'eslint/config';
 import ts from 'typescript-eslint';
 import { ADDRESS, NAMES, PLUGIN_NAME, WORDS } from './scripts/check-build.mjs';
 
@@ -138,38 +138,61 @@ const forms = [
 	},
 ];
 
-export default defineConfig( js.configs.recommended, ts.configs.recommended, {
-	files: [ 'src/**' ],
-	linterOptions: { noInlineConfig: true },
-	rules: {
-		'no-eval': 'error',
-		'no-implied-eval': 'error',
-		'no-new-func': 'error',
-		'no-script-url': 'error',
-		'no-restricted-globals': [
-			'error',
-			...Object.values( WORDS ).flat(),
-			'Function',
-		],
-		'no-restricted-properties': [
-			'error',
-			...[ ...Object.values( WORDS ).flat(), 'Function' ].map(
-				( property ) => ( { property } )
-			),
-			{ object: 'location', property: 'hash' },
-		],
-		'no-restricted-imports': [
-			'error',
-			{
-				patterns: [
-					{
-						regex: '^(swiper|@wordpress|@[A-Z]\\w*)(/|$)',
-						caseSensitive: true,
-						message: 'The library imports only its own files.',
-					},
-				],
-			},
-		],
-		'no-restricted-syntax': [ 'error', ...forms ],
+export default defineConfig(
+	// The report of a failed browser run contains scripts.
+	globalIgnores( [ 'tests/browser/artifacts/' ] ),
+	js.configs.recommended,
+	ts.configs.recommended,
+	{
+		// The type check finds an unknown name here.
+		files: [ 'scripts/**' ],
+		rules: {
+			'no-undef': 'off',
+			'@typescript-eslint/no-unused-vars': [
+				'error',
+				{ ignoreRestSiblings: true },
+			],
+		},
 	},
-} );
+	{
+		files: [ 'demo/**' ],
+		languageOptions: {
+			globals: { document: 'readonly', window: 'readonly' },
+		},
+	},
+	{
+		files: [ 'src/**' ],
+		linterOptions: { noInlineConfig: true },
+		rules: {
+			'no-eval': 'error',
+			'no-implied-eval': 'error',
+			'no-new-func': 'error',
+			'no-script-url': 'error',
+			'no-restricted-globals': [
+				'error',
+				...Object.values( WORDS ).flat(),
+				'Function',
+			],
+			'no-restricted-properties': [
+				'error',
+				...[ ...Object.values( WORDS ).flat(), 'Function' ].map(
+					( property ) => ( { property } )
+				),
+				{ object: 'location', property: 'hash' },
+			],
+			'no-restricted-imports': [
+				'error',
+				{
+					patterns: [
+						{
+							regex: '^(swiper|@wordpress|@[A-Z]\\w*)(/|$)',
+							caseSensitive: true,
+							message: 'The library imports only its own files.',
+						},
+					],
+				},
+			],
+			'no-restricted-syntax': [ 'error', ...forms ],
+		},
+	}
+);
