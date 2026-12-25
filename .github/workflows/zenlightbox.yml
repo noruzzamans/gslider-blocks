@@ -68,7 +68,7 @@ jobs:
   browser:
     name: Browser Tests (${{ matrix.project }})
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
