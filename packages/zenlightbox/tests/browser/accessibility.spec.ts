@@ -554,7 +554,7 @@ test.describe( 'contrast', () => {
 		'YouTube before the press',
 		'error',
 	] as const satisfies readonly DialogState[] ) {
-		test( `icons over a white and a black image: ${ state }`, async ( {
+		test( `icons on what is behind them: ${ state }`, async ( {
 			page,
 		} ) => {
 			await openState( page, state, {
@@ -570,21 +570,54 @@ test.describe( 'contrast', () => {
 						colour: getComputedStyle(
 							node.querySelector( '.zenlightbox-icon' )!
 						).color,
-						background: getComputedStyle( node ).backgroundColor,
+						// Its own face first, then that of a pad it stands on.
+						faces: [ node, node.closest( '.zenlightbox-pan' ) ]
+							.filter( ( face ) => face !== null )
+							.map(
+								( face ) =>
+									getComputedStyle( face ).backgroundColor
+							),
+						isInBar: node.matches(
+							'.zenlightbox-toolbar *, .zenlightbox-close'
+						),
 					} ) )
 				);
 			expect( icons.length ).toBeGreaterThan( 2 );
-			for ( const { name, colour, background } of icons ) {
-				expect(
-					worstContrast(
-						readColour( colour ),
-						readColour( background )
-					),
-					name
-				).toBeGreaterThanOrEqual( 3 );
+			// No item reaches the bar: the ground of the lightbox is behind it.
+			const ground = await part( page, 'backdrop' ).evaluate(
+				( node ) => {
+					const { backgroundColor, opacity } =
+						getComputedStyle( node );
+					return { backgroundColor, opacity };
+				}
+			);
+			expect( ground.opacity ).toBe( '1' );
+			for ( const { name, colour, faces, isInBar } of icons ) {
+				for ( const behind of isInBar
+					? [ readColour( ground.backgroundColor ) ]
+					: [ WHITE, BLACK ] ) {
+					const face = faces.reduceRight(
+						( under, top ) => blend( readColour( top ), under ),
+						behind
+					);
+					expect(
+						contrast( blend( readColour( colour ), face ), face ),
+						name
+					).toBeGreaterThanOrEqual( 3 );
+				}
 			}
 		} );
 	}
+
+	test( 'the counter on the ground of the lightbox', async ( { page } ) => {
+		await openState( page, 'image with a caption' );
+		const [ colour ] = await readPair( page, 'counter' );
+		const [ , background ] = await readPair( page, 'backdrop' );
+		const ground = readColour( background );
+		expect(
+			contrast( blend( readColour( colour ), ground ), ground )
+		).toBeGreaterThanOrEqual( 4.5 );
+	} );
 
 	test( 'the focus ring on the face of its button', async ( { page } ) => {
 		await openState( page, 'zoomed' );

@@ -80,8 +80,9 @@ for ( const [ width, height ] of [
 						);
 					}
 					const arrow = await boxOf( page, '.zenlightbox-arrow--next' );
+					const stage = await boxOf( page, '.zenlightbox-stage' );
 					expect( arrow.y + arrow.height / 2 ).toBeCloseTo(
-						height / 2,
+						stage.y + stage.height / 2,
 						0
 					);
 					// The long one, over the stage and clear of the arrows.
@@ -146,6 +147,25 @@ test( 'a long caption covers no video, element or message', async ( {
 			.toBeLessThanOrEqual( ( await boxOf( page, CAPTION ) ).y );
 		expect( await boxOf( page, '.zenlightbox-stage' ) ).toEqual( stage );
 	}
+} );
+
+test( 'a player in a low window takes the row, and the arrows stay', async ( {
+	page,
+	baseURL,
+} ) => {
+	await page.setViewportSize( { width: 844, height: 390 } );
+	await loadDemo( page, baseURL! );
+	await openGallery( page, 0, {}, [
+		image( 'Short' ),
+		{ type: 'youtube', videoId: 'aB3_-xYz901' },
+	] );
+	const arrow = await boxOf( page, '.zenlightbox-arrow--next' );
+	const stage = await boxOf( page, '.zenlightbox-stage' );
+	await show( page, 1 );
+	expect( await boxOf( page, '.zenlightbox-arrow--next' ) ).toEqual( arrow );
+	expect(
+		( await boxOf( page, '.zenlightbox-stage' ) ).height
+	).toBeGreaterThan( stage.height + 20 );
 } );
 
 test( 'a long caption steps back while the image is zoomed', async ( {

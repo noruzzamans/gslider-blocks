@@ -138,8 +138,8 @@ describe( 'open', () => {
 		expect( [ ...wrapper.children ] ).toEqual( [
 			backdrop,
 			wrapper.querySelector( '.zenlightbox-stage' ),
-			button,
 			wrapper.querySelector( '.zenlightbox-toolbar' ),
+			button,
 			wrapper.querySelector( '.zenlightbox-arrow--previous' ),
 			wrapper.querySelector( '.zenlightbox-arrow--next' ),
 			wrapper.querySelector( '.zenlightbox-live' ),

@@ -43,6 +43,8 @@ const IMAGE_STATES: readonly DialogState[] = STATES.slice( 0, 3 );
 const SPACING =
 	'.zenlightbox * { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important }';
 const TARGET = 44;
+/** The buttons of the pad with a mouse. With a finger they have the full size. */
+const PAD_TARGET = 32;
 const MIN_STAGE_HEIGHT = 120;
 
 const dialog = ( page: Page ) => page.locator( 'dialog.zenlightbox' );
@@ -216,8 +218,10 @@ async function expectFocusInSight( page: Page ) {
 async function checkLayout( page: Page ) {
 	const boxes = await controlBoxes( page );
 	const small = boxes.filter(
-		( { isButton, width, height } ) =>
-			isButton && Math.min( width, height ) < TARGET - 0.01
+		( { name, isButton, width, height } ) =>
+			isButton &&
+			Math.min( width, height ) <
+				( name.startsWith( 'Move ' ) ? PAD_TARGET : TARGET ) - 0.01
 	);
 	expect( small, 'targets that are too small' ).toEqual( [] );
 	expectNoOverlap( boxes );

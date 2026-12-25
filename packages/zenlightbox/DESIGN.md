@@ -620,7 +620,7 @@ type OptionSpec =
 | Module | Default | Toolbar button IDs | Regions, states and item types | Added by |
 | :--- | :--- | :--- | :--- | :--- |
 | `counter` | on | none; the counter is text in the toolbar | | #1569 |
-| `caption` | on | none | region `caption`, states `has-caption` and `has-caption-row` | #1570, #1752 |
+| `caption` | on | none | region `caption`, states `has-caption`, `has-caption-row` and `has-tight-player` | #1570, #1752, #1754 |
 | `fullscreen` | on | `fullscreen` | state `is-fullscreen` | #1571 |
 | `thumbnails` | off | `thumbnails` | region `thumbnails`, state `has-thumbnails` | #1573, #1574 |
 | `zoom` | on | `zoom-out`, `zoom-in`, `zoom-reset` | region `overlay` with the pan buttons, states `is-zoomed` and `is-zooming` | #1575, #1576, #1577; touch: #1579, #1580, #1581 |
@@ -671,7 +671,7 @@ interface ModuleApi {
   navigate( target: number | 'next' | 'prev', cause: ChangeCause, options?: { animate?: boolean } ): boolean;
 }
 
-type StateName = 'zoomed' | 'zooming' | 'idle' | 'playing' | 'fullscreen' | 'caption' | 'captionRow' | 'thumbnails';
+type StateName = 'zoomed' | 'zooming' | 'idle' | 'playing' | 'fullscreen' | 'caption' | 'captionRow' | 'tightPlayer' | 'thumbnails';
 
 type ProvidedMethod =
   | 'zoomIn'
@@ -697,7 +697,7 @@ interface RenderedItem {
 ```
 
 - #1566 defines `ModuleApi`. #1568 adds `addButton` and `elements.toolbar`, #1569 adds `announce`, and #1577 adds the state `zooming`.
-- `setState` writes a state class on the dialog: `is-…` for the first five names, `has-…` for `caption`, `captionRow` and `thumbnails`.
+- `setState` writes a state class on the dialog: `is-…` for the first five names, `has-…` for `caption`, `captionRow`, `tightPlayer` and `thumbnails`.
 - `addRegion` puts the element after the arrows, in the fixed order `overlay`, `caption`, `thumbnails`.
 - A handler added with `onKey` returns true when it handled the key. Handlers added later run first, so a module's keys come before the keys of the core.
 - `navigate` is the one way a module changes the item with a cause of its own. It returns what `goTo()`, `next()` or `prev()` would return.
@@ -1188,11 +1188,11 @@ dialog.zenlightbox                         aria-label, lang, dir, autofocus; ope
    │        └─ div.zenlightbox-error
    │           ├─ p.zenlightbox-error-text
    │           └─ button.zenlightbox-error-retry
-   ├─ button.zenlightbox-close             aria-label
    ├─ div.zenlightbox-toolbar              role="group", aria-label
    │  ├─ div.zenlightbox-counter           aria-hidden="true"
    │  └─ button.zenlightbox-button.zenlightbox-button--{id}    aria-label, data-zenlightbox-button
    │     └─ svg.zenlightbox-icon           aria-hidden="true", focusable="false"
+   ├─ button.zenlightbox-close             aria-label
    ├─ button.zenlightbox-arrow.zenlightbox-arrow--previous     aria-label
    ├─ button.zenlightbox-arrow.zenlightbox-arrow--next         aria-label
    ├─ div.zenlightbox-pan                  region "overlay"; only while zoomed
@@ -1279,6 +1279,7 @@ Any other class on an element of the dialog is a state class, a token of the opt
 | `is-single` | dialog | The list has one item | #1565 |
 | `has-caption` | dialog | The current item has a caption to show | #1570 |
 | `has-caption-row` | dialog | An item of the list has a caption: the row of one line under the stage is kept | #1752 |
+| `has-tight-player` | dialog | A YouTube or Vimeo player without a caption is shown in a window lower than 480 pixels | #1754 |
 | `is-fullscreen` | dialog | The lightbox is in fullscreen | #1571 |
 | `has-thumbnails` | dialog | The thumbnail row is shown, so not for one item | #1573 |
 | `is-zoomed` | dialog | The zoom ratio is above 1 | #1575 |
@@ -1336,8 +1337,8 @@ The defaults are set on `:where(.zenlightbox)`, which counts for nothing. A page
 
 | Property | Default | Used for | Added by |
 | :--- | :--- | :--- | :--- |
-| `--zenlightbox-backdrop-color` | `#000` | Colour of the background | #1560 |
-| `--zenlightbox-backdrop-opacity` | `0.95` | Opacity of the background: text of the page behind cannot be read around a small image | #1560 |
+| `--zenlightbox-backdrop-color` | `#0c0c0e` | Colour of the background | #1560 |
+| `--zenlightbox-backdrop-opacity` | `1` | Opacity of the background: text of the page behind cannot be read around a small image | #1560 |
 | `--zenlightbox-color` | `#fff` | Text and icons | #1560 |
 | `--zenlightbox-font-family` | `inherit` | Font of all text | #1560 |
 | `--zenlightbox-font-size` | `max(0.875rem, 0.875em)` | Size of the text of the dialog | #1560 |
@@ -1345,32 +1346,34 @@ The defaults are set on `:where(.zenlightbox)`, which counts for nothing. A page
 | `--zenlightbox-edge` | `16px` | Distance of the controls from the edge of the viewport; a larger safe area of the device wins | #1560 |
 | `--zenlightbox-gap` | `8px` | Space between controls | #1560 |
 | `--zenlightbox-stage-padding` | `16px` | Margin around the fitted item | #1560 |
-| `--zenlightbox-media-radius` | `0` | Corner radius of the item | #1560 |
+| `--zenlightbox-media-radius` | `6px` | Corner radius of the item | #1560 |
 | `--zenlightbox-control-size` | `44px` | Smallest width and height of every button, and never below 24 pixels. A button with text grows with it | #1560 |
 | `--zenlightbox-icon-size` | `24px` | Width and height of an icon | #1560 |
 | `--zenlightbox-control-color` | `var(--zenlightbox-color)` | Colour of the icons | #1560 |
-| `--zenlightbox-control-background` | `rgb(0 0 0 / 0.5)` | Background of a button | #1560 |
-| `--zenlightbox-control-background-hover` | `rgb(0 0 0 / 0.8)` | Background of a button on hover and focus | #1560 |
+| `--zenlightbox-control-background` | `transparent` | Background of a button | #1560 |
+| `--zenlightbox-control-background-hover` | `rgb(255 255 255 / 0.14)` | Background of a button on hover and focus | #1560 |
+| `--zenlightbox-overlay-background` | `rgb(40 40 44 / 0.75)` | Background of a button that can lie over the item: arrows, pan pad, retry and play. White on it has at least 3:1 over any picture | #1754 |
+| `--zenlightbox-overlay-background-hover` | `rgb(72 72 78 / 0.9)` | The same on hover and focus | #1754 |
 | `--zenlightbox-control-radius` | `50%` | Corner radius of a button | #1560 |
 | `--zenlightbox-focus-color` | `#fff` | Colour of the focus outline | #1560 |
 | `--zenlightbox-focus-width` | `2px` | Width of the focus outline | #1560 |
 | `--zenlightbox-focus-offset` | `-4px` | Distance of the focus outline of a button from its edge. It stops before the icon, so on a button of less than 32 pixels it moves out, and the dark face reaches behind it | #1560 |
-| `--zenlightbox-duration` | `250ms` | Length of the fades: open, close, controls, class hooks | #1560 |
+| `--zenlightbox-duration` | `200ms` | Length of the fades: open, close, controls, class hooks | #1560 |
 | `--zenlightbox-easing` | `ease` | Easing of the same fades | #1560 |
 | `--zenlightbox-loader-size` | `32px` | Size of the loading indicator | #1564 |
 | `--zenlightbox-loader-color` | `var(--zenlightbox-color)` | Colour of the loading indicator | #1564 |
 | `--zenlightbox-error-color` | `var(--zenlightbox-color)` | Colour of the error text | #1564 |
 | `--zenlightbox-error-border-color` | `rgb(255 255 255 / 0.5)` | Edge of the button in the error state | #1564 |
-| `--zenlightbox-counter-color` | `var(--zenlightbox-color)` | Colour of the counter | #1569 |
+| `--zenlightbox-counter-color` | `rgb(255 255 255 / 0.7)` | Colour of the counter | #1569 |
 | `--zenlightbox-caption-color` | `var(--zenlightbox-color)` | Colour of the caption | #1570 |
-| `--zenlightbox-caption-background` | `rgb(0 0 0 / 0.8)` | Background of the caption, also where it lies over an image | #1570, #1752 |
-| `--zenlightbox-caption-max-width` | `65ch` | Largest width of the caption | #1570 |
+| `--zenlightbox-caption-background` | `rgb(12 12 14 / 0.85)` | Background of the caption, also where it lies over an image | #1570, #1752 |
+| `--zenlightbox-caption-max-width` | `60ch` | Largest width of the caption | #1570 |
 | `--zenlightbox-caption-max-height` | `30vh` | Largest height of the caption before it scrolls | #1570 |
 | `--zenlightbox-caption-align` | `center` | `text-align` of the caption | #1570 |
-| `--zenlightbox-thumbnail-size` | `64px` | Width and height of a thumbnail | #1573 |
+| `--zenlightbox-thumbnail-size` | `56px` | Width and height of a thumbnail | #1573 |
 | `--zenlightbox-thumbnail-gap` | `8px` | Space between thumbnails | #1573 |
-| `--zenlightbox-thumbnail-radius` | `4px` | Corner radius of a thumbnail | #1573 |
-| `--zenlightbox-thumbnail-opacity` | `0.6` | Opacity of thumbnails that are not current | #1573 |
+| `--zenlightbox-thumbnail-radius` | `6px` | Corner radius of a thumbnail | #1573 |
+| `--zenlightbox-thumbnail-opacity` | `0.5` | Opacity of thumbnails that are not current | #1573 |
 | `--zenlightbox-thumbnail-outline-color` | `#fff` | Outline of the current thumbnail | #1573 |
 | `--zenlightbox-idle-opacity` | `0` | Opacity of faded controls | #1585 |
 | `--zenlightbox-video-max-width` | `1280px` | Largest width of a video or a player | #1583 |
@@ -1390,7 +1393,9 @@ Five more are written by the script and are not meant for themes:
 ### Layout
 
 - The dialog fills the viewport. The stage takes the space that the toolbar, the caption row and the thumbnail row leave, so no control lies over a video or a player.
-- **Only the item changes.** Toolbar, arrows and stage keep their place from one item to the next. When any item of the list has a caption, a row of one line is kept for all of them; without a caption in the list there is none. A longer caption grows upwards from the row over an image, up to its largest height. An item of another type, and the message of an error, keep clear of it by a padding of their slide, `--zenlightbox-caption-cover`. While an image is zoomed the caption has the height of the row and scrolls. In a window lower than 480 pixels a YouTube or Vimeo player without a caption gets the empty row too, because it needs 200 pixels. The arrows stand in the middle of the dialog. The counter is as wide as its longest text.
+- **Only the item changes.** Toolbar, arrows and stage keep their place from one item to the next. When any item of the list has a caption, a row of one line is kept for all of them; without a caption in the list there is none. A longer caption grows upwards from the row over an image, up to its largest height. An item of another type, and the message of an error, keep clear of it by a padding of their slide, `--zenlightbox-caption-cover`. While an image is zoomed the caption has the height of the row and scrolls. In a window lower than 480 pixels the stage of a YouTube or Vimeo player without a caption reaches over the empty row (`has-tight-player`), because a player needs 200 pixels; the arrows stay in the middle of the stage as it was. Only opening or closing the row of thumbnails moves them.
+- **The bar.** The counter stands at the start, the buttons at the end, and the close button follows them in one line, in the tree and in the Tab order too. Between them a press reaches the background. Up to 480 pixels of width the buttons stand without a gap.
+- **Faces.** A button in the bar has none at rest: nothing but the background is behind it. One that can lie over the item has `--zenlightbox-overlay-background`, and the caption the ground of the lightbox. The counter is as wide as its longest text.
 - `touch-action` is `none` on the wrapper and with it on the stage, and `pan-y` on the caption. `overscroll-behavior` is `contain` on the dialog and on the caption.
 - The dialog is `100dvh` high, and `100vh` where a browser does not know that unit.
 - A control at an edge keeps `max( 16px, env( safe-area-inset-… ) )` from it. At the side it takes the larger of the left and the right inset, so one rule holds in both directions.
@@ -1720,6 +1725,7 @@ The icons are drawn for this project.
 | 2026-12-25 | The focus outline stays white and is drawn 4 pixels inside the button | Over a white image an outline outside the button is 1:1 against it, and at the edge only its inner side can be seen. At -4 pixels it has 12.6:1 on both sides | A second outline colour, which adds a custom property | Decided, #1560 |
 | 2026-12-25 | The stage keeps a height of at least 120 pixels | A proposal; nobody has measured it | A lower number; a lower caption on small screens | Open, #1593 |
 | 2026-12-25 | A long caption lies over the lower edge of an image | With the space that the caption left, the image, the arrows and the stage jumped with every caption | A row as high as the longest caption of the list, which makes every image smaller for one text | Decided, #1752 |
+| 2026-12-25 | The buttons of the bar have no face, and those that can lie over the item have one | Black discs are heavier than the picture. In the bar nothing is behind an icon but the ground | A face on every button; none at all, which cannot be seen on a white picture | Decided, #1754 |
 | 2026-12-25 | The slideshow is off by default and changes every 4 seconds | Nothing moves before the visitor asks for it | On; another interval | Open, #1582 |
 | 2026-12-25 | The slideshow waits while the mouse is over the stage | A visitor who points at an image looks at it | Wait only over a control; no wait | Decided, #1584 |
 | 2026-12-25 | `video` and `embed` are on by default | An item of that type should show without another option | Off | Open, #1583, #1588 |

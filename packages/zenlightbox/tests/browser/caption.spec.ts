@@ -52,8 +52,9 @@ for ( const width of [ 1280, 320 ] ) {
 		await page.keyboard.press( 'ArrowRight' );
 		await expect( caption( page ) ).toHaveText( LONG.trim() );
 		const box = ( await caption( page ).boundingBox() )!;
-		expect( box.x ).toBe( 0 );
-		expect( box.width ).toBe( width );
+		// In the middle, and no wider than its text needs.
+		expect( box.x + box.width / 2 ).toBeCloseTo( width / 2, 0 );
+		expect( box.width ).toBeLessThanOrEqual( Math.min( width, 600 ) );
 		expect( box.height ).toBeCloseTo( 640 * 0.3, 0 );
 		expect( box.y + box.height ).toBeCloseTo( 640, 0 );
 	} );
