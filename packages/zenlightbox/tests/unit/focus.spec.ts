@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { holdFocus } from '../../src/core/focus.js';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { holdFocus, moveFocus } from '../../src/core/focus.js';
 
 // Firefox and Safari send no `focusout` for an element that is taken away, and
 // neither does jsdom. The first test makes sure of it.
@@ -85,4 +85,51 @@ it( 'does nothing while the window has no focus, or after the end', async () => 
 	await later();
 	expect( document.activeElement ).toBe( document.body );
 	expect( focus ).not.toHaveBeenCalled();
+} );
+
+describe( 'a dialog that refuses focus, as in the fullscreen of Firefox', () => {
+	let child: HTMLElement;
+	let isFull: boolean;
+
+	beforeEach( () => {
+		isFull = true;
+		button.blur();
+		// jsdom gives a dialog without a tabindex no focus either.
+		dialog = add( document.body, 'dialog' );
+		dialog.setAttribute( 'open', '' );
+		child = add( dialog, 'div' );
+		// jsdom does not know the selector.
+		vi.spyOn( child, 'matches' ).mockImplementation(
+			( selector: string ) => selector === ':fullscreen' && isFull
+		);
+	} );
+
+	it( 'gives it to its child until something else takes it', () => {
+		expect( moveFocus( dialog ) ).toBe( true );
+		expect( document.activeElement ).toBe( child );
+		// The visitor goes to another window and comes back.
+		child.dispatchEvent( new FocusEvent( 'blur' ) );
+		expect( child.getAttribute( 'tabindex' ) ).toBe( '-1' );
+		moveFocus( add( child ) );
+		expect( child.hasAttribute( 'tabindex' ) ).toBe( false );
+	} );
+
+	it( 'leaves nothing on a child that refuses it too', () => {
+		vi.spyOn( HTMLElement.prototype, 'focus' ).mockReturnValue();
+		expect( moveFocus( dialog ) ).toBe( false );
+		expect( child.hasAttribute( 'tabindex' ) ).toBe( false );
+	} );
+
+	it( 'keeps it when it takes focus', () => {
+		dialog.tabIndex = -1;
+		expect( moveFocus( dialog ) ).toBe( true );
+		expect( document.activeElement ).toBe( dialog );
+		expect( child.hasAttribute( 'tabindex' ) ).toBe( false );
+	} );
+
+	it( 'gives its child none outside of fullscreen', () => {
+		isFull = false;
+		expect( moveFocus( dialog ) ).toBe( false );
+		expect( child.hasAttribute( 'tabindex' ) ).toBe( false );
+	} );
 } );

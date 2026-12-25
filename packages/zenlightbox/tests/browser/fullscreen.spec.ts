@@ -3,6 +3,7 @@
  * that key, and one sent by the test does not pass there.
  */
 import type { Page } from '@playwright/test';
+import type {} from '../../src/global.js';
 import { expect, test } from './helpers/base.js';
 
 const button = ( page: Page, name: string ) =>
@@ -69,4 +70,27 @@ test( 'has no button where the browser has no fullscreen', async ( {
 	await expect(
 		page.locator( '[data-zenlightbox-button="fullscreen"]' )
 	).toHaveCount( 0 );
+} );
+
+test( 'the keys work after a press on the image', async ( { page } ) => {
+	await page.evaluate( () => {
+		window.ZenLightbox.createLightbox( {
+			items: [ 1, 2 ].map( ( number ) => ( {
+				src: `/tests/fixtures/grid-${ number }.png`,
+			} ) ),
+			fullscreen: true,
+			zoom: false,
+		} ).open();
+	} );
+	await button( page, 'Enter fullscreen' ).click();
+	await expect( button( page, 'Exit fullscreen' ) ).toBeVisible();
+	// It takes focus from the button, and Firefox gives the dialog none here.
+	await page.mouse.click( 640, 400 );
+	await expect( page.locator( ':focus' ) ).toHaveClass( /zenlightbox/ );
+	await expect( button( page, 'Exit fullscreen' ) ).not.toBeFocused();
+	await page.keyboard.press( 'ArrowRight' );
+	await expect(
+		page.locator( '.zenlightbox-slide.is-current' )
+	).toHaveAttribute( 'data-zenlightbox-index', '1' );
+	expect( await filled( page ) ).toBe( 'zenlightbox-wrapper' );
 } );
