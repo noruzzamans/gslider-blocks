@@ -108,7 +108,10 @@ test.describe( 'requests', () => {
 			.slice( before )
 			.map( ( request ) => {
 				const address = shorten( request.url, baseURL! );
-				const isClip = isWebKit && address === `${ FILES }clip.webm`;
+				const isClip =
+					isWebKit &&
+					request.type === 'other' &&
+					address === `${ FILES }clip.webm`;
 				return {
 					...request,
 					address,
