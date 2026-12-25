@@ -17,7 +17,6 @@ import ResponsiveTypographyControl from '@Components/responsive-typography-contr
 import BoxShadowSettingsControl from '@Components/box-shadow-control';
 import BackgroundControl from '@Components/background-control';
 import InspectorControl from '@Components/inspector-controls';
-import InputControls from '@Components/input-control';
 import SelectControls from '@Components/select-controls';
 import useInspectorEffects from './inspector/useInspectorEffects';
 import ShowHidePanel from './inspector/general/ShowHidePanel';
@@ -29,6 +28,7 @@ import PerformancePanel from './inspector/general/PerformancePanel';
 import NavigationPanel from './inspector/general/NavigationPanel';
 import PaginationPanel from './inspector/general/PaginationPanel';
 import LinkSettingsPanel from './inspector/general/LinkSettingsPanel';
+import LayoutPanel from './inspector/advanced/LayoutPanel';
 
 const Inspector = ( { attributes, setAttributes } ) => {
 	const {
@@ -3070,123 +3070,12 @@ const Inspector = ( { attributes, setAttributes } ) => {
 	 */
 	const advancedControls = (
 		<>
-			<PanelBody
-				title={ __( 'Layout', 'gslider-blocks' ) }
-				opened={ openPanels.advanced === 'layout' }
-				onToggle={ () => togglePanel( 'advanced', 'layout' ) }
-			>
-				<ResponsiveSpacingControl
-					label={ __( 'Margin', 'gslider-blocks' ) }
-					deviceType={ deviceType }
-					onChangeDeviceType={ ( value ) =>
-						setAttributes( { deviceType: value } )
-					}
-					units={ globalMarginUnits }
-					onChangeUnits={ ( value ) =>
-						setAttributes( { globalMarginUnits: value } )
-					}
-					desktopSpacing={ globalMarginDesktop }
-					onChangeDesktopSpacing={ ( value ) =>
-						setAttributes( { globalMarginDesktop: value } )
-					}
-					desktopSpacingStyle={ ( value ) =>
-						setAttributes( { globalMarginDesktopCssStyle: value } )
-					}
-					tabletSpacing={ globalMarginTablet }
-					onChangeTabletSpacing={ ( value ) =>
-						setAttributes( { globalMarginTablet: value } )
-					}
-					tabletSpacingStyle={ ( value ) =>
-						setAttributes( { globalMarginTabletCssStyle: value } )
-					}
-					mobileSpacing={ globalMarginMobile }
-					onChangeMobileSpacing={ ( value ) =>
-						setAttributes( { globalMarginMobile: value } )
-					}
-					mobileSpacingStyle={ ( value ) =>
-						setAttributes( { globalMarginMobileCssStyle: value } )
-					}
-					isLinked={ globalMarginLink }
-					onChangeLink={ ( value ) =>
-						setAttributes( { globalMarginLink: value } )
-					}
-				/>
-
-				<ResponsiveSpacingControl
-					label={ __( 'Padding', 'gslider-blocks' ) }
-					deviceType={ deviceType }
-					onChangeDeviceType={ ( value ) =>
-						setAttributes( { deviceType: value } )
-					}
-					units={ globalPaddingUnits }
-					onChangeUnits={ ( value ) =>
-						setAttributes( { globalPaddingUnits: value } )
-					}
-					desktopSpacing={ globalPaddingDesktop }
-					onChangeDesktopSpacing={ ( value ) =>
-						setAttributes( { globalPaddingDesktop: value } )
-					}
-					desktopSpacingStyle={ ( value ) =>
-						setAttributes( { globalPaddingDesktopCssStyle: value } )
-					}
-					tabletSpacing={ globalPaddingTablet }
-					onChangeTabletSpacing={ ( value ) =>
-						setAttributes( { globalPaddingTablet: value } )
-					}
-					tabletSpacingStyle={ ( value ) =>
-						setAttributes( { globalPaddingTabletCssStyle: value } )
-					}
-					mobileSpacing={ globalPaddingMobile }
-					onChangeMobileSpacing={ ( value ) =>
-						setAttributes( { globalPaddingMobile: value } )
-					}
-					mobileSpacingStyle={ ( value ) =>
-						setAttributes( { globalPaddingMobileCssStyle: value } )
-					}
-					isLinked={ globalPaddingLink }
-					onChangeLink={ ( value ) =>
-						setAttributes( { globalPaddingLink: value } )
-					}
-				/>
-
-				<ResponsiveRangeControl
-					min={ -999 }
-					max={ 9999 }
-					label={ __( 'Z Index', 'gslider-blocks' ) }
-					rangeValue={ globalZIndex }
-					onChangeValue={ ( value ) =>
-						setAttributes( { globalZIndex: value } )
-					}
-					deviceType={ deviceType }
-					step={ 1 }
-					resetFallbackValue={ '' }
-					isRangeUnit={ false }
-				/>
-
-				<InputControls
-					label={ __( 'CSS ID', 'gslider-blocks' ) }
-					value={ globalID }
-					onChangeValue={ ( value ) =>
-						setAttributes( { globalID: value } )
-					}
-					helpText={ __(
-						'Add an ID to the block wrapper.',
-						'gslider-blocks'
-					) }
-				/>
-
-				<InputControls
-					label={ __( 'CSS Classes', 'gslider-blocks' ) }
-					value={ globalClass }
-					onChangeValue={ ( value ) =>
-						setAttributes( { globalClass: value } )
-					}
-					helpText={ __(
-						'Separate with spaces key.',
-						'gslider-blocks'
-					) }
-				/>
-			</PanelBody>
+			<LayoutPanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				openPanels={ openPanels }
+				togglePanel={ togglePanel }
+			/>
 
 			<PanelBody
 				title={ __( 'Background', 'gslider-blocks' ) }
