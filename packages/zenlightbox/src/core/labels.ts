@@ -1,3 +1,4 @@
+import { documentRoot } from './dom.js';
 import {
 	MAX_CAPTION_LENGTH,
 	MAX_LABEL_LENGTH,
@@ -199,7 +200,7 @@ export function readLanguage(
 			const root: Node = element.getRootNode();
 			element = root instanceof ShadowRoot ? root.host : null;
 		}
-		return asLanguage( document.documentElement?.getAttribute( 'lang' ) );
+		return asLanguage( documentRoot().getAttribute( 'lang' ) );
 	} catch {
 		// A form field may hide a method of its form.
 		return '';
@@ -218,7 +219,7 @@ export function readDirection(
 		return option;
 	}
 	try {
-		const element = opener?.isConnected ? opener : document.documentElement;
+		const element = opener?.isConnected ? opener : documentRoot();
 		return getComputedStyle( element ).direction === 'rtl' ? 'rtl' : 'ltr';
 	} catch {
 		// No root element, or no style for it.

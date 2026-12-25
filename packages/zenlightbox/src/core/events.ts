@@ -79,8 +79,13 @@ export function createEmitter< M = ZenLightboxEventMap >(
 		emit< K extends keyof M >(
 			type: K,
 			detail: M[ K ],
-			{ cancelable = false }: { cancelable?: boolean } = {}
+			options?: { cancelable?: boolean }
 		): EventOf< M, K > {
+			// A page may have changed Object.prototype.
+			const cancelable =
+				!! options &&
+				Object.hasOwn( options, 'cancelable' ) &&
+				options.cancelable === true;
 			let isRunning = true;
 			let isPrevented = false;
 			const event = Object.freeze( {

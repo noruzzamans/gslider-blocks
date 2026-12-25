@@ -101,3 +101,10 @@ a {
 	background: #fff;
 	color: #1b1b1b;
 }
+
+/* The strict page. */
+.demo-element {
+	padding: 2rem;
+	background: #fff;
+	color: #1d1d1f;
+}
