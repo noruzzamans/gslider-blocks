@@ -14,33 +14,31 @@ The first version.
 
 ### Viewing
 
-- Images fitted to the screen, video files, and YouTube and Vimeo videos in one gallery.
+- Images fitted to the screen, video files, YouTube and Vimeo videos, and elements of the page in one gallery.
 - Three ways to open it: from links in the page, from elements of your choice, and from a list in code.
 - Moves with arrows, keys, swipe and mouse drag.
 - A loading state, and an error state with a button to try again. A bad item keeps its place.
 
 ### Modules
 
-- `counter`, `caption`, `zoom`, `thumbnails`, `video` and `embed`. Leave out what you do not need, or write your own.
+- `counter`, `caption`, `zoom`, `thumbnails`, `slideshow`, `idle`, `video` and `embed`. Leave out what you do not need, or write your own.
 - Zoom with buttons, a click, keys, the mouse wheel and a trackpad pinch.
 - A toolbar with buttons of your own, and icons that can be replaced.
 
-> **Gap:** `fullscreen` (#1571), the button for the thumbnails (#1574), zoom by touch (#1578 to #1581), `slideshow` (#1582, #1584), `idle` (#1585), items of the type `element` (#1589).
+> **Gap:** `fullscreen` (#1571), zoom by touch (#1578 to #1581).
 
 ### Accessibility
 
 - A native modal dialog with a name. Focus goes in, stays in and comes back.
 - One announcement for each change, and a button for each gesture.
-- Every text is a label that you can translate.
-
-> **Gap:** right-to-left pages (#1590), reduced motion and forced colours (#1591).
+- Every text is a label that you can translate, and right-to-left pages are supported.
+- Follows the settings of the visitor for less motion and for contrast themes. A slideshow starts only when the visitor or the page asks for it.
 
 ### Safety
 
 - Text is never read as markup, and only listed kinds of address are used.
 - No cookie, no storage and no request of its own. A video host is contacted only after a press on play.
-
-> **Gap:** the strict content security policy (#1594).
+- Runs under a strict content security policy with Trusted Types.
 
 ### Limits
 

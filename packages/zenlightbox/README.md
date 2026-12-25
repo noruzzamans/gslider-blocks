@@ -481,7 +481,6 @@ In Firefox 110 and 111 the lightbox opens, but those versions ignore the attribu
 - **A list** has at most 2,000 items. A caption is cut after 5,000 characters.
 - **Only ES modules and the classic script.** There is no CommonJS build.
 
-
 ## Changes and security
 
 What changed in each version is in [CHANGELOG.md](CHANGELOG.md). Report a vulnerability in private, as [SECURITY.md](SECURITY.md) says.
