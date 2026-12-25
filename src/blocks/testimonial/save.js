@@ -48,6 +48,18 @@ export default function Save( { attributes } ) {
 		showNavigation,
 		showPagination,
 		paginationPositionType,
+		enableCursorFollower,
+		cursorFollowerType,
+		cursorFollowerLeftIcon,
+		cursorFollowerRightIcon,
+		cursorFollowerLeftImageUrl,
+		cursorFollowerLeftImageAlt,
+		cursorFollowerRightImageUrl,
+		cursorFollowerRightImageAlt,
+		cursorFollowerDirectionalText,
+		cursorFollowerText,
+		cursorFollowerLeftText,
+		cursorFollowerRightText,
 		authorNameHtmlTag,
 		authorDesignationHtmlTag,
 		reviewDateHtmlTag,
@@ -106,6 +118,11 @@ export default function Save( { attributes } ) {
 		paginationEnabled.Mobile ||
 		paginationEnabled.Tablet ||
 		paginationEnabled.Desktop;
+
+	// Only output the attribute when enabled, so markup of existing blocks stays the same.
+	const cursorFollowerDevices = [ 'Desktop', 'Tablet', 'Mobile' ]
+		.filter( ( device ) => enableCursorFollower?.[ device ] === true )
+		.join( ' ' );
 
 	const swiperSettings = JSON.stringify( {
 		effect: sliderType === 'carousel' ? carouselEffect : slideEffect,
@@ -335,7 +352,13 @@ export default function Save( { attributes } ) {
 	};
 
 	return (
-		<div { ...blockProps } data-swiper-settings={ swiperSettings }>
+		<div
+			{ ...blockProps }
+			data-swiper-settings={ swiperSettings }
+			{ ...( cursorFollowerDevices && {
+				'data-cursor-follower': cursorFollowerDevices,
+			} ) }
+		>
 			<div className="swiper">
 				<div className="swiper-wrapper">
 					{ sliderItems.map( ( item ) => {
@@ -590,7 +613,83 @@ export default function Save( { attributes } ) {
 							></div>
 						</>
 					) }
+
+				{ cursorFollowerDevices && (
+					<div className="gslider-cursor-follower" aria-hidden="true">
+						{ ( ! cursorFollowerType ||
+							cursorFollowerType === 'icon' ) && (
+							<>
+								<div className="gslider-cursor-icon gslider-cursor-left">
+									{ renderSVG(
+										cursorFollowerLeftIcon || 'arrow-left'
+									) }
+								</div>
+								<div className="gslider-cursor-icon gslider-cursor-right">
+									{ renderSVG(
+										cursorFollowerRightIcon || 'arrow-right'
+									) }
+								</div>
+							</>
+						) }
+						{ cursorFollowerType === 'image' && (
+							<>
+								{ cursorFollowerLeftImageUrl ? (
+									<div className="gslider-cursor-image gslider-cursor-left">
+										<img
+											src={ cursorFollowerLeftImageUrl }
+											alt={
+												cursorFollowerLeftImageAlt ||
+												'Previous'
+											}
+										/>
+									</div>
+								) : (
+									<div className="gslider-cursor-icon gslider-cursor-left">
+										{ renderSVG(
+											cursorFollowerLeftIcon ||
+												'arrow-left'
+										) }
+									</div>
+								) }
+								{ cursorFollowerRightImageUrl ? (
+									<div className="gslider-cursor-image gslider-cursor-right">
+										<img
+											src={ cursorFollowerRightImageUrl }
+											alt={
+												cursorFollowerRightImageAlt ||
+												'Next'
+											}
+										/>
+									</div>
+								) : (
+									<div className="gslider-cursor-icon gslider-cursor-right">
+										{ renderSVG(
+											cursorFollowerRightIcon ||
+												'arrow-right'
+										) }
+									</div>
+								) }
+							</>
+						) }
+						{ cursorFollowerType === 'text' &&
+							( cursorFollowerDirectionalText ? (
+								<>
+									<span className="gslider-cursor-text gslider-cursor-left">
+										{ cursorFollowerLeftText || 'PREV' }
+									</span>
+									<span className="gslider-cursor-text gslider-cursor-right">
+										{ cursorFollowerRightText || 'NEXT' }
+									</span>
+								</>
+							) : (
+								<span className="gslider-cursor-text">
+									{ cursorFollowerText || 'DRAG' }
+								</span>
+							) ) }
+					</div>
+				) }
 			</div>
+
 			{ anyNavigationEnabled &&
 				! navigationArrowsIconSwitcher &&
 				navigationArrowPositionType === 'outside' && (
