@@ -5,6 +5,8 @@
  *     node scripts/sync-zenlightbox.mjs          copies both files
  *     node scripts/sync-zenlightbox.mjs --check  only compares, exits 1 on a difference
  *
+ * The check also reads the version `readme.txt` names in its list of libraries.
+ *
  * It does not build. `npm run zenlightbox:sync` builds first.
  */
 /* eslint-disable no-console */
@@ -65,12 +67,28 @@ if ( options.includes( '--check' ) ) {
 			: [ `${ copy } differs from ${ built }.` ];
 	} );
 	if ( problems.length ) {
-		fail(
-			...problems,
+		problems.push(
 			'Run "npm run zenlightbox:sync" and commit the two copies.'
 		);
 	}
-	console.log( 'The copies in assets/ are the built files.' );
+
+	const read = ( file ) => readFileSync( path.join( ROOT, file ), 'utf8' );
+	const { version } = JSON.parse(
+		read( 'packages/zenlightbox/package.json' )
+	);
+	const entry = `**ZenLightbox** (v${ version })`;
+	if ( ! read( 'readme.txt' ).includes( entry ) ) {
+		problems.push(
+			`readme.txt does not name ${ entry }. Correct it by hand.`
+		);
+	}
+
+	if ( problems.length ) {
+		fail( ...problems );
+	}
+	console.log(
+		'The copies in assets/ are the built files, and readme.txt names their version.'
+	);
 } else {
 	for ( const [ built, copy ] of FILES ) {
 		const file = path.join( ROOT, copy );

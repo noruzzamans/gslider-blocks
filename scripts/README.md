@@ -49,4 +49,5 @@ Copies the two built files of `packages/zenlightbox` that the plugin ships to
     npm run zenlightbox:sync
 
 With `--check` the script writes nothing and exits 1 when a copy is not the
-built file. CI does that on every change of the package or of a copy.
+built file, or when `readme.txt` names another version of the library. CI does
+that on every change of the package or of a copy.

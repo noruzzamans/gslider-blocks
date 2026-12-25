@@ -84,7 +84,7 @@ jobs:
       - name: Verify the Copies the Plugin Ships
         run: |
           if ! node scripts/sync-zenlightbox.mjs --check; then
-            echo "::error::The copies of ZenLightbox in assets/ are not the files this build made. Run \"npm run zenlightbox:sync\" and commit assets/js/zenlightbox.min.js and assets/css/zenlightbox.min.css."
+            echo "::error::The plugin does not ship this build of ZenLightbox; the lines above say why. For the copies, run \"npm run zenlightbox:sync\" and commit assets/js/zenlightbox.min.js and assets/css/zenlightbox.min.css."
             exit 1
           fi
 
