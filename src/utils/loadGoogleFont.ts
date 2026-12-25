@@ -25,10 +25,10 @@ const GOOGLE_FONT_WEIGHTS =
  * Skips empty values, CSS generic keywords, and composite CSS font stacks
  * (such as `Georgia, "Times New Roman", serif`) to match PHP `FontLoader`.
  *
- * @param {string} font Raw font-family attribute value.
- * @return {string} URL-encoded family segment, or empty string when skipped.
+ * @param font Raw font-family attribute value.
+ * @return URL-encoded family segment, or empty string when skipped.
  */
-export const normalizeGoogleFontFamily = ( font ) => {
+export const normalizeGoogleFontFamily = ( font?: string ) => {
 	if ( typeof font !== 'string' ) {
 		return '';
 	}
@@ -45,7 +45,7 @@ export const normalizeGoogleFontFamily = ( font ) => {
 	return trimmed.replace( /\s+/g, '+' );
 };
 
-const LoadGoogleFont = ( font ) => {
+const LoadGoogleFont = ( font?: string ) => {
 	useEffect( () => {
 		const encodedFont = normalizeGoogleFontFamily( font );
 		if ( ! encodedFont ) {
@@ -61,8 +61,10 @@ const LoadGoogleFont = ( font ) => {
 		document.head.appendChild( linkElement );
 
 		// Track iframe link node directly so cleanup never relies on CSS selector escaping.
-		let iframeLinkElement = null;
-		const iframe = document.querySelector( 'iframe[name="editor-canvas"]' );
+		let iframeLinkElement: HTMLLinkElement | null = null;
+		const iframe = document.querySelector< HTMLIFrameElement >(
+			'iframe[name="editor-canvas"]'
+		);
 		if ( iframe ) {
 			try {
 				const iframeDoc =

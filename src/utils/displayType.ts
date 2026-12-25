@@ -1,13 +1,22 @@
 import { useSelect, dispatch } from '@wordpress/data';
 import { STORE_NAME as storeName } from '@Constants/index';
 import { isCustomizerPage } from '@Utils/customizer';
+import type { DeviceTypeActions, DeviceTypeSelectors } from './types';
 
 export const useDeviceType = () => {
 	const deviceType = useSelect( ( select ) => {
 		const getDeviceFromStore =
-			select( 'core/edit-site' )?.__experimentalGetPreviewDeviceType() ||
-			select( 'core/edit-post' )?.__experimentalGetPreviewDeviceType() ||
-			select( storeName )?.getDeviceType();
+			(
+				select( 'core/edit-site' ) as DeviceTypeSelectors | undefined
+			 )?.__experimentalGetPreviewDeviceType() ||
+			(
+				select( 'core/edit-post' ) as DeviceTypeSelectors | undefined
+			 )?.__experimentalGetPreviewDeviceType() ||
+			(
+				select( storeName ) as
+					| { getDeviceType: () => string }
+					| undefined
+			 )?.getDeviceType();
 
 		return getDeviceFromStore || 'Desktop';
 	}, [] );
@@ -18,14 +27,20 @@ export const useDeviceType = () => {
 /**
  * Sets the preview device type for the Gutenberg editor.
  *
- * @param {string}  device             - The value representing the device type.
- * @param {boolean} updateInCustomizer - Whether to update the device type in the customizer preview.
+ * @param device             - The value representing the device type.
+ * @param updateInCustomizer - Whether to update the device type in the customizer preview.
  */
-export const setDeviceType = ( device, updateInCustomizer = true ) => {
+export const setDeviceType = ( device: string, updateInCustomizer = true ) => {
 	const setPreviewDeviceType =
-		dispatch( 'core/edit-site' )?.__experimentalSetPreviewDeviceType ||
-		dispatch( 'core/edit-post' )?.__experimentalSetPreviewDeviceType ||
-		dispatch( storeName )?.setDeviceType;
+		( dispatch( 'core/edit-site' ) as DeviceTypeActions | undefined )
+			?.__experimentalSetPreviewDeviceType ||
+		( dispatch( 'core/edit-post' ) as DeviceTypeActions | undefined )
+			?.__experimentalSetPreviewDeviceType ||
+		(
+			dispatch( storeName ) as
+				| { setDeviceType: ( value: string ) => void }
+				| undefined
+		 )?.setDeviceType;
 
 	// Verify setPreviewDeviceType is available and setPreviewDeviceType should be function.
 	if (
@@ -49,9 +64,9 @@ export const setDeviceType = ( device, updateInCustomizer = true ) => {
 /**
  * This function is used to set previewedDevice in customizer if it is customizer page.
  *
- * @param {string} deviceType deviceType should be string e.g. 'desktop', 'tablet', 'mobile' may be 'Desktop', 'Tablet', 'Mobile'.
+ * @param deviceType deviceType should be string e.g. 'desktop', 'tablet', 'mobile' may be 'Desktop', 'Tablet', 'Mobile'.
  */
-export const setCustomizerPreview = ( deviceType ) => {
+export const setCustomizerPreview = ( deviceType: string ) => {
 	if ( ! isCustomizerPage() ) {
 		return;
 	}
@@ -68,7 +83,7 @@ export const setCustomizerPreview = ( deviceType ) => {
 		return;
 	}
 
-	wp.customize.previewedDevice.set( deviceTypeLower );
+	wp.customize!.previewedDevice.set( deviceTypeLower );
 };
 
 /**
@@ -79,8 +94,8 @@ export const setDeviceOnCustomizerAction = () => {
 		return;
 	}
 
-	window.wp.customize.bind( 'ready', () => {
-		window.wp.customize.previewedDevice.bind( ( device ) => {
+	window.wp.customize!.bind( 'ready', () => {
+		window.wp.customize!.previewedDevice.bind( ( device ) => {
 			if ( ! device ) {
 				return;
 			}

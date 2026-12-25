@@ -1,4 +1,6 @@
-const generateSrcSet = ( sizes ) => {
+import type { ImageSize } from './types';
+
+const generateSrcSet = ( sizes?: Record< string, ImageSize > ) => {
 	if ( ! sizes ) {
 		return '';
 	}

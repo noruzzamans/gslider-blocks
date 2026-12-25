@@ -18,3 +18,20 @@ export interface IconLibraryState {
 	request: Promise< IconLibrary | null > | null;
 	hasFailed: boolean;
 }
+
+/** Selectors of the stores `core/edit-site` and `core/edit-post`. */
+export interface DeviceTypeSelectors {
+	__experimentalGetPreviewDeviceType: () => string;
+}
+
+/** Actions of the stores `core/edit-site` and `core/edit-post`. */
+export interface DeviceTypeActions {
+	__experimentalSetPreviewDeviceType?: ( device: string ) => void;
+}
+
+/** One entry of `sizes` in the media library's answer. */
+export interface ImageSize {
+	url?: string;
+	width?: number;
+	height?: number;
+}
