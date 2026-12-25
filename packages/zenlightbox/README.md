@@ -179,12 +179,25 @@ An item is a plain object. The library copies the fields it knows, so a later ch
 | `video` | `src`, `sources`, `poster`, `tracks` | A video file, with the controls of the browser. It never starts by itself. A track has to come from the origin of the page |
 | `youtube` | `src` or `videoId`, `poster`, `start` | `src` is the page of the video |
 | `vimeo` | `src` or `videoId`, `videoHash`, `poster` | `videoHash` is for an unlisted video |
+| `element` | `element` | An element that your code built, shown as it is |
 
-> **Gap, #1589:** the type `element`, an element of the page as an item. The caller owns the element; the library only wraps it.
+**An `element` stays yours.** The library puts it into the dialog, adds no listener and changes nothing on it. When the item goes, the element is taken out again, and it is not put back where it was in the page. Give each item an element of its own. With `alt`, a box that has to scroll has a name:
+
+```js
+const card = document.createElement( 'div' );
+card.textContent = 'Open every day from nine to five.';
+
+const lightbox = createLightbox( {
+	items: [
+		{ src: '/images/lake.jpg', alt: 'A lake at dawn' },
+		{ element: card, alt: 'Opening hours' },
+	],
+} );
+```
 
 Without a `type` it is found from the address: a page of YouTube or Vimeo, a file name that ends like a video, and otherwise an image.
 
-**Only from code, never from an attribute:** an element as the `caption`, `sources`, `tracks`, `videoId`, `videoHash` and `start`. With `getItem` your own code can set them.
+**Only from code, never from an attribute:** an `element`, an element as the `caption`, `sources`, `tracks`, `videoId`, `videoHash` and `start`. With `getItem` your own code can set them.
 
 **A caption is text.** Text that looks like markup shows its characters. For a link or bold words, build an element and give that:
 
@@ -213,15 +226,11 @@ What not every page needs is a module. The option with its name turns it on or o
 | `zoom` | yes | Zoom of images, up to where the file has no more detail. See [Zoom](#zoom) |
 | `video` | yes | Items of the type `video` |
 | `embed` | yes | Items of the types `youtube` and `vimeo` |
-| `thumbnails` | no | A row of small images under the item. It shows the `thumb` of an item, never the large file. Without one the button is empty and has only its spoken name |
+| `thumbnails` | no | A row of small images under the item, and a button that hides it. It shows the `thumb` of an item, never the large file. Without one the button is empty and has only its spoken name. `thumbnailsOpen: false` starts with the row hidden; in a window lower than 480 pixels it always starts hidden |
+| `slideshow` | no | A button that shows one item after the other. See [Slideshow](#slideshow) |
+| `idle` | no | Fades the toolbar, the arrows, the row of thumbnails and the buttons that move a zoomed image when nothing happens for `idleDelay` milliseconds, 3000 by default. They can still be reached and pressed. The close button and the caption never fade, and nothing fades while the keyboard is on a control |
 
 > **Gap, #1571:** the module `fullscreen`, on by default.
->
-> **Gap, #1574:** the button that shows and hides the row of thumbnails, and the option `thumbnailsOpen`.
->
-> **Gap, #1582 and #1584:** the module `slideshow`, off by default.
->
-> **Gap, #1585:** the module `idle`, off by default.
 
 In the module build, name the ones you want. The others are then not in your bundle:
 
@@ -257,6 +266,23 @@ const lightbox = createLightbox( {
 ```
 
 > **Gap, #1578 to #1581:** zoom by touch.
+
+### Slideshow
+
+```js
+const lightbox = createLightbox( {
+	items,
+	slideshow: true,
+	slideshowInterval: 6000,
+} );
+```
+
+- **Nothing plays by itself** unless you set `slideshowAutoStart`. That does nothing for a visitor who asked for less motion.
+- **It waits** while the mouse is over the item, during a drag, while an image is zoomed, while a video plays and while the tab is hidden. Then it goes on.
+- **It pauses** when the visitor presses the button or Space, and when the keyboard reaches a control. Then it goes on only after a press on play.
+- **It stops** at the last item when `loop` is `false`.
+
+`toggleSlideshow()` does the same as the button. Give it `true` or `false` to play or to pause.
 
 ### Write your own
 
@@ -318,9 +344,11 @@ const lightbox = createLightbox( {
 } );
 ```
 
-The option `icons` replaces drawings of the library. Its keys are those of the type `IconName`: `close`, `error`, `previous`, `next`, `playVideo`, `zoomIn`, `zoomOut`, `zoomReset` and `pan`, the arrow of the four buttons that move a zoomed image.
+The IDs of the library are `zoom-out`, `zoom-in`, `zoom-reset`, `slideshow` and `thumbnails`.
 
-> **Gap, #1571, #1574 and #1582:** the button IDs and icons of these modules.
+The option `icons` replaces drawings of the library. Its keys are those of the type `IconName`: `close`, `error`, `previous`, `next`, `playVideo`, `zoomIn`, `zoomOut`, `zoomReset`, `play`, `pause`, `thumbnails` and `pan`, the arrow of the four buttons that move a zoomed image.
+
+> **Gap, #1571:** the button ID and icons of `fullscreen`.
 
 ## Reference
 
@@ -360,10 +388,10 @@ A property on `:root` or `body` changes nothing, because the default on the dial
 
 They tell what goes on, and your stylesheet can answer to them.
 
-- **On the dialog:** `is-opening`, `is-open`, `is-closing`, `is-dragging`, `is-single`, `is-zoomed`, `is-zooming`, `has-caption`, `has-thumbnails`, `is-forward` and `is-backward`.
+- **On the dialog:** `is-opening`, `is-open`, `is-closing`, `is-dragging`, `is-single`, `is-zoomed`, `is-zooming`, `has-caption`, `has-thumbnails`, `is-playing`, `is-idle`, `is-forward` and `is-backward`.
 - **On a slide:** `is-current`, `is-loading`, `is-loaded`, `is-error`, `is-video-playing`, `is-entering` and `is-leaving`.
 
-> **Gap, #1571, #1582 and #1585:** `is-fullscreen`, `is-playing` and `is-idle`.
+> **Gap, #1571:** `is-fullscreen`.
 
 With them you can give a change a motion of your own. Keep it inside the media query, for visitors who asked for less motion:
 
@@ -389,9 +417,7 @@ With them you can give a change a motion of your own. Keep it inside the media q
 
 ### Single stylesheets
 
-`zenlightbox/style.css` holds all styles. For fewer, import `zenlightbox/styles/tokens.css` and `zenlightbox/styles/core.css`, and one file for each module you use: `counter`, `caption`, `zoom`, `thumbnails` or `video`. The players of the module `embed` are in `video`.
-
-> **Gap, #1582:** the file `slideshow`.
+`zenlightbox/style.css` holds all styles. For fewer, import `zenlightbox/styles/tokens.css` and `zenlightbox/styles/core.css`, and one file for each module you use: `counter`, `caption`, `zoom`, `thumbnails`, `slideshow` or `video`. The players of the module `embed` are in `video`, and the module `idle` needs no file.
 
 **Do not rely on how the elements lie inside each other.** Class names and custom properties stay; the nesting may change in any version.
 
@@ -406,6 +432,8 @@ This is what the library does. It is no statement of conformance for your page.
 - **Single keys can be turned off.** `shortcuts: false` leaves `+`, `=`, `-` and `0` to the page. The other keys stay.
 - **One announcement for a change.** A screen reader hears the position and the caption, or the text alternative when there is no caption. Several quick moves give one announcement, and opening gives none.
 - **Less motion.** For a visitor who asked for it, the items change without a move and the dialog opens without a fade.
+- **Colours of the visitor.** In a contrast theme every control keeps an edge, an icon and a focus ring in the colours of the system.
+- **Right-to-left pages.** The arrows, the arrow keys and a swipe follow the direction of the element that opened the lightbox, or the option `dir`.
 - **Your language.** Every text is in the option `labels`. An empty label gives the English one, so no button loses its name.
 
 ```js
@@ -421,9 +449,7 @@ const lightbox = createLightbox( {
 } );
 ```
 
-> **Gap, #1590:** right-to-left pages. **#1591:** forced colours.
->
-> **Gap, #1592 and #1606:** each sentence of this section is checked against the accessibility spec and the log of the checks by hand.
+> **Gap, #1606:** each sentence of this section is checked against the log of the checks by hand.
 
 ## Privacy and page policy
 
@@ -431,9 +457,16 @@ const lightbox = createLightbox( {
 - **YouTube and Vimeo.** Nothing is requested from the video host until the visitor presses play: no still image, no script and no early connection. The press creates one frame, from `https://www.youtube-nocookie.com` or `https://player.vimeo.com`. It is removed when the item changes and when the lightbox closes. A line beside the button says where the video comes from.
 - **After the press the video host is in charge of its player.** What the player requests and stores inside the frame is outside the control of this library. As the owner of a site you need to know that, and maybe to tell your visitors.
 - **`referrerPolicy`** covers images, small images and the still image of a player. HTML has no such attribute for `video`, `source` and `track`, so a video file, its still image and its tracks are not covered.
+- **For site owners: a page with the referrer policy `unsafe-url`** sends its full address with the request for a video file and its still image, also with `referrerPolicy: 'no-referrer'`. The remedy is a stricter policy on the page itself, such as `strict-origin-when-cross-origin`, which is what browsers use when a page sets none.
+- **It runs under a strict content security policy:** no inline code, no inline style, no markup from a string, and Trusted Types with no policy allowed. The library needs no exception. Name the origins of your files, and of the players if you use them:
 
-> **Gap, #1594:** the strict content security policy that the library runs under.
->
+```
+default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self';
+frame-src https://www.youtube-nocookie.com https://player.vimeo.com;
+connect-src 'none'; base-uri 'none';
+require-trusted-types-for 'script'; trusted-types 'none'
+```
+
 > **Gap, #1595:** the counts of requests and storage behind this section.
 
 ## Browser support and limits
