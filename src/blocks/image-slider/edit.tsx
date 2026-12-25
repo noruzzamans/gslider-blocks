@@ -1,5 +1,5 @@
 /* global refreshFsLightbox */
-/* eslint-disable no-unused-vars, react-hooks/exhaustive-deps, no-shadow, object-shorthand, jsdoc/require-param, import/no-unresolved */
+/* eslint-disable @typescript-eslint/no-unused-vars, react-hooks/exhaustive-deps, no-shadow, object-shorthand, jsdoc/require-param, import/no-unresolved */
 import { __ } from '@wordpress/i18n';
 import {
 	useBlockProps,
@@ -9,6 +9,7 @@ import {
 	MediaUploadCheck,
 	store as blockEditorStore,
 } from '@wordpress/block-editor';
+import type { Media } from '@wordpress/block-editor';
 import {
 	ToolbarGroup,
 	ToolbarButton,
@@ -37,8 +38,21 @@ import {
 } from '@Utils/svgIcons';
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import generateImageSliderStyle from './styling';
+import type { Swiper, SwiperOptions } from 'swiper/types';
+import type {
+	ImageSliderAttributes,
+	SetAttributes,
+	SliderImage,
+} from './types';
 
-const mapMedia = ( m ) => ( {
+interface EditProps {
+	attributes: ImageSliderAttributes;
+	setAttributes: SetAttributes;
+	clientId: string;
+	isSelected: boolean;
+}
+
+const mapMedia = ( m: Media ) => ( {
 	id: m.id,
 	url: m?.sizes?.full?.url || m.url,
 	alt: m.alt || m.title || '',
@@ -56,11 +70,11 @@ const mapMedia = ( m ) => ( {
  * The three labels say which of the two the press will edit, so the
  * combination has one of its own rather than a nested conditional in the
  * toolbar's JSX.
- * @param {boolean} hasLink    Whether the image carries a link.
- * @param {boolean} hasTooltip Whether the image carries a tooltip.
- * @return {string} The translated label to show.
+ * @param hasLink    Whether the image carries a link.
+ * @param hasTooltip Whether the image carries a tooltip.
+ * @return The translated label to show.
  */
-const linkTooltipLabel = ( hasLink, hasTooltip ) => {
+const linkTooltipLabel = ( hasLink: boolean, hasTooltip: boolean ) => {
 	if ( hasLink && hasTooltip ) {
 		return __( 'Edit Link & Tooltip', 'gslider-blocks' );
 	}
@@ -71,14 +85,14 @@ const linkTooltipLabel = ( hasLink, hasTooltip ) => {
 };
 
 /** Only a strict ID match is stored, so the ID is safe to put in an embed URL later */
-const VIDEO_ID_PATTERNS = {
+const VIDEO_ID_PATTERNS: Record< string, RegExp > = {
 	youtube:
 		/^(?:(?:https?:)?\/\/)?(?:[\w-]+\.)*(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/)|youtu\.be\/)([\w-]{11})(?![\w-])/i,
 	/** A showcase, album, channel or group name is not the video ID, an unlisted video keeps its hash as id/hash */
 	vimeo: /^(?:(?:https?:)?\/\/)?(?:[\w-]+\.)*vimeo\.com\/(?:(?:showcase|album|channels|groups)\/[^/?#]+\/|(?!(?:showcase|album|channels|groups)\/|\d+\/)[^/?#]+\/)*(\d+(?:\/[\da-f]+)?)(?:[/?#]|$)/i,
 };
 
-const getVideoExternalId = ( type, url ) => {
+const getVideoExternalId = ( type: string, url: string | undefined ) => {
 	const value = ( url || '' ).trim();
 	const id = value.match( VIDEO_ID_PATTERNS[ type ] )?.[ 1 ] || '';
 	// Unlisted player links keep the hash in ?h= instead of the path
@@ -92,7 +106,7 @@ const getVideoExternalId = ( type, url ) => {
 };
 
 /** A slide plays an external video only when a provider ID was parsed and saved */
-const isExternalVideo = ( item ) =>
+const isExternalVideo = ( item: SliderImage ) =>
 	( item.videoSource === 'youtube' || item.videoSource === 'vimeo' ) &&
 	!! item.videoExternalId;
 
@@ -101,7 +115,7 @@ export default function Edit( {
 	setAttributes,
 	clientId,
 	isSelected,
-} ) {
+}: EditProps ) {
 	const {
 		blockId,
 		deviceType,
@@ -194,7 +208,7 @@ export default function Edit( {
 		}${ trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : '' }`,
 	} );
 
-	const onSelectFromPlaceholder = ( selection ) => {
+	const onSelectFromPlaceholder = ( selection: Media | Media[] ) => {
 		const list = Array.isArray( selection ) ? selection : [ selection ];
 		const next = list
 			.filter(
@@ -207,7 +221,7 @@ export default function Edit( {
 		setAttributes( { images: next } );
 	};
 
-	const onSelectGallery = ( selection ) => {
+	const onSelectGallery = ( selection: Media | Media[] ) => {
 		const list = Array.isArray( selection ) ? selection : [ selection ];
 		const next = list
 			.filter(
@@ -241,29 +255,35 @@ export default function Edit( {
 	const [ selectedSlideIndex, setSelectedSlideIndex ] = useState( 0 );
 
 	/** Refs for vanilla JS Swiper */
-	const swiperContainerRef = useRef( null );
-	const swiperInstanceRef = useRef( null );
+	const swiperContainerRef = useRef< HTMLDivElement >( null );
+	const swiperInstanceRef = useRef< Swiper | null >( null );
 
 	/** State for link editing popover */
-	const [ editingimageId, setEditingimageId ] = useState( null );
+	const [ editingimageId, setEditingimageId ] = useState< number | null >(
+		null
+	);
 	const [ tempLinkUrl, setTempLinkUrl ] = useState( '' );
 	const [ tempTooltipText, setTempTooltipText ] = useState( '' );
 
 	/** State for video editing popover, saved values wait in temp state so typing does not re-render the slider */
-	const [ editingVideoimageId, setEditingVideoimageId ] = useState( null );
+	const [ editingVideoimageId, setEditingVideoimageId ] = useState<
+		number | null
+	>( null );
 	const [ tempVideoSource, setTempVideoSource ] = useState( 'html5' );
-	const [ tempVideoUrl, setTempVideoUrl ] = useState( '' );
+	const [ tempVideoUrl, setTempVideoUrl ] = useState< string | undefined >(
+		''
+	);
 	const [ tempVideoId, setTempVideoId ] = useState( '' );
 
 	/** Ref for panel settings focus management */
-	const panelRef = useRef( null );
+	const panelRef = useRef< HTMLDivElement >( null );
 	SwitchToBlockSettings( panelRef );
 
 	/** Refs for navigation buttons */
-	const prevRef = useRef( null );
-	const nextRef = useRef( null );
-	const paginationInsideRef = useRef( null );
-	const paginationOutsideRef = useRef( null );
+	const prevRef = useRef< HTMLDivElement >( null );
+	const nextRef = useRef< HTMLDivElement >( null );
+	const paginationInsideRef = useRef< HTMLDivElement >( null );
+	const paginationOutsideRef = useRef< HTMLDivElement >( null );
 
 	/**
 	 * Vanilla JS Swiper initialization
@@ -353,7 +373,7 @@ export default function Edit( {
 				  }
 				: false,
 			on: {
-				slideChange: ( swiper ) =>
+				slideChange: ( swiper: Swiper ) =>
 					setSelectedSlideIndex( swiper.activeIndex ),
 			},
 		};
@@ -361,7 +381,7 @@ export default function Edit( {
 		// Initialize new Swiper instance
 		swiperInstanceRef.current = new window.Swiper(
 			swiperContainerRef.current,
-			swiperSettings
+			swiperSettings as SwiperOptions
 		);
 
 		// Cleanup on unmount or before re-initialization
@@ -417,7 +437,11 @@ export default function Edit( {
 	/**
 	 * Link management functions
 	 */
-	const handleEditLink = ( imageId, currentLink, currentTooltip ) => {
+	const handleEditLink = (
+		imageId: number,
+		currentLink: string | undefined,
+		currentTooltip: string | undefined
+	) => {
 		setEditingimageId( imageId );
 		setTempLinkUrl( currentLink || '' );
 		setTempTooltipText( currentTooltip || '' );
@@ -458,28 +482,28 @@ export default function Edit( {
 	/**
 	 * Video management functions
 	 */
-	const handleEditVideo = ( image ) => {
+	const handleEditVideo = ( image: SliderImage ) => {
 		setEditingVideoimageId( image.id );
 		setTempVideoSource( image.videoSource || 'html5' );
 		setTempVideoUrl( image.videoExternalUrl || '' );
 		setTempVideoId( image.videoExternalId || '' );
 	};
 
-	const handleVideoSourceChange = ( value ) => {
+	const handleVideoSourceChange = ( value: string ) => {
 		setTempVideoSource( value );
 		setTempVideoId( getVideoExternalId( value, tempVideoUrl ) );
 	};
 
-	const handleVideoUrlChange = ( value ) => {
+	const handleVideoUrlChange = ( value: string | undefined ) => {
 		setTempVideoUrl( value );
 		setTempVideoId( getVideoExternalId( tempVideoSource, value ) );
 	};
 
 	const applyVideoAttributes = (
-		imageId,
-		videoSource,
-		videoUrl,
-		videoId
+		imageId: number,
+		videoSource: string,
+		videoUrl: string | undefined,
+		videoId: string
 	) => {
 		const updatedimages = images.map( ( image ) =>
 			image.id === imageId
@@ -554,10 +578,10 @@ export default function Edit( {
 	 * Render the media of one slide: an embed poster, a lightbox link, or the image.
 	 *
 	 * The three cases used to be one nested conditional in the slide's JSX.
-	 * @param {Object} item The slide's own item.
-	 * @return {JSX.Element} The element to show for it.
+	 * @param item The slide's own item.
+	 * @return The element to show for it.
 	 */
-	const renderItemMedia = ( item ) => {
+	const renderItemMedia = ( item: SliderImage ) => {
 		if ( isExternalVideo( item ) ) {
 			return (
 				<div className="gslider-embed-video gslider-embed-video-editor">
@@ -679,9 +703,10 @@ export default function Edit( {
 															'both'
 													) {
 														e.currentTarget.style.opacity =
-															imageLinkHoverOpacity?.[
+															( imageLinkHoverOpacity?.[
 																deviceType
-															] || 0.8;
+															] ||
+																0.8 ) as string;
 													}
 													if (
 														imageLinkHoverEffect ===
@@ -719,7 +744,8 @@ export default function Edit( {
 													imageLinkHoverEffect !==
 														'grayscale'
 												) {
-													e.currentTarget.style.opacity = 1;
+													e.currentTarget.style.opacity =
+														1 as unknown as string;
 													e.currentTarget.style.transform =
 														'scale(1) translateY(0)';
 												}
@@ -1180,7 +1206,7 @@ export default function Edit( {
 													navigationArrowsIconLeftImageUrl
 												}
 												alt={
-													navigationArrowsIconLeftImageAlt
+													navigationArrowsIconLeftImageAlt as string
 												}
 											/>
 										) : (
@@ -1207,7 +1233,7 @@ export default function Edit( {
 													navigationArrowsIconRightImageUrl
 												}
 												alt={
-													navigationArrowsIconRightImageAlt
+													navigationArrowsIconRightImageAlt as string
 												}
 											/>
 										) : (
@@ -1278,7 +1304,9 @@ export default function Edit( {
 								navigationArrowsIconLeftImageUrl ? (
 									<img
 										src={ navigationArrowsIconLeftImageUrl }
-										alt={ navigationArrowsIconLeftImageAlt }
+										alt={
+											navigationArrowsIconLeftImageAlt as string
+										}
 									/>
 								) : (
 									renderSVG( navigationArrowsIconLeft )
@@ -1301,7 +1329,7 @@ export default function Edit( {
 											navigationArrowsIconRightImageUrl
 										}
 										alt={
-											navigationArrowsIconRightImageAlt
+											navigationArrowsIconRightImageAlt as string
 										}
 									/>
 								) : (

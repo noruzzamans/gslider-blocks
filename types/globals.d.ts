@@ -12,6 +12,8 @@ interface Window {
 	/** WooCommerce prints them in the editor, while it is active. */
 	wcSettings?: WooCommerceSettings;
 	wc?: { wcSettings?: WooCommerceSettings };
+	/** The script `assets/js/swiper-bundle.min.js`. */
+	Swiper?: import('../src/utils/animation-utils').SwiperConstructor;
 	/** Printed by `includes/Assets/AdminAssets.php`, in the editor only. */
 	GSliderBlocksData?: {
 		pluginUrl?: string;
@@ -28,3 +30,6 @@ interface WooCommerceSettings {
 }
 
 declare const wp: Window[ 'wp' ];
+
+/** From the vendored lightbox script, where it is loaded. */
+declare const refreshFsLightbox: ( () => void ) | undefined;

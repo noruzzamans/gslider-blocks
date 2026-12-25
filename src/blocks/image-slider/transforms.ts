@@ -1,13 +1,38 @@
 import { createBlock } from '@wordpress/blocks';
 
+/** Attributes of `core/image` that a slide can use. */
+interface ImageBlockAttributes {
+	id?: number;
+	url?: string;
+	alt?: string;
+	title?: string;
+	/** Rich text. */
+	caption?: unknown;
+	href?: string;
+	lightbox?: { enabled?: boolean };
+	metadata?: { bindings?: Record< string, unknown > };
+}
+
+interface ImageBlock {
+	name: string;
+	attributes: ImageBlockAttributes;
+}
+
+interface GalleryAttributes {
+	anchor?: string;
+	linkTo?: string;
+	/** A gallery that loads its images from a query. */
+	dynamicContent?: unknown;
+}
+
 /**
  * Convert a rich-text caption (HTML markup) to plain text. The slider stores
  * and renders captions as plain strings, so formatting tags must not leak in.
  *
- * @param {string|*} value The caption value from a core/image block.
- * @return {string} Plain text without HTML tags or entities.
+ * @param value The caption value from a core/image block.
+ * @return Plain text without HTML tags or entities.
  */
-const toPlainText = ( value ) => {
+const toPlainText = ( value: unknown ) => {
 	if ( ! value ) {
 		return '';
 	}
@@ -21,19 +46,19 @@ const toPlainText = ( value ) => {
 /**
  * Check whether an inner block is a `core/image` entry with a usable image URL.
  *
- * @param {Object} block Inner block inside `core/gallery`.
- * @return {boolean} True when the block can be converted into a slide.
+ * @param block Inner block inside `core/gallery`.
+ * @return True when the block can be converted into a slide.
  */
-const isConvertibleImage = ( block ) =>
+const isConvertibleImage = ( block: ImageBlock ) =>
 	block?.name === 'core/image' && !! block?.attributes?.url;
 
 /**
  * Check whether an inner `core/image` block uses WordPress Block Bindings.
  *
- * @param {Object} block Inner block inside `core/gallery`.
- * @return {boolean} True when any image attribute is dynamically bound.
+ * @param block Inner block inside `core/gallery`.
+ * @return True when any image attribute is dynamically bound.
  */
-const hasImageBindings = ( block ) => {
+const hasImageBindings = ( block: ImageBlock ) => {
 	const bindings = block?.attributes?.metadata?.bindings;
 	return (
 		block?.name === 'core/image' &&
@@ -52,13 +77,16 @@ const hasImageBindings = ( block ) => {
  * `{ id, url, alt, link, caption, tooltipText }`, so we map the known fields and
  * leave `tooltipText` empty so the editor controls can fill it in.
  *
- * @param {Object} [attributes={}]     The gallery's own attributes.
- * @param {string} [attributes.anchor] Optional HTML anchor carried over as `globalID`.
- * @param {string} [attributes.linkTo] Optional gallery link destination (`lightbox`, `media`, etc.).
- * @param {Array}  [innerBlocks=[]]    The gallery's child blocks (core/image entries).
- * @return {Object} The transformed Image Slider block.
+ * @param attributes        The gallery's own attributes.
+ * @param attributes.anchor Optional HTML anchor carried over as `globalID`.
+ * @param attributes.linkTo Optional gallery link destination (`lightbox`, `media`, etc.).
+ * @param innerBlocks       The gallery's child blocks (core/image entries).
+ * @return The transformed Image Slider block.
  */
-const toImageSlider = ( { anchor, linkTo } = {}, innerBlocks = [] ) => {
+const toImageSlider = (
+	{ anchor, linkTo }: GalleryAttributes = {},
+	innerBlocks: ImageBlock[] = []
+) => {
 	// Every entry needs a distinct positive ID: the editor uses it for React keys
 	// and per-item actions, while WP_Query absint() turns negative IDs into real
 	// post IDs inside MediaUpload. Start fallback IDs from Date.now() so they
@@ -72,7 +100,7 @@ const toImageSlider = ( { anchor, linkTo } = {}, innerBlocks = [] ) => {
 		let id;
 		if (
 			Number.isInteger( image.id ) &&
-			image.id > 0 &&
+			image.id! > 0 &&
 			! usedIds.has( image.id )
 		) {
 			id = image.id;
@@ -126,7 +154,10 @@ const transforms = {
 			type: 'block',
 			blocks: [ 'core/gallery' ],
 			// Dynamic galleries, bound images, empty galleries, or galleries without populated images cannot be converted without losing data.
-			isMatch: ( { dynamicContent }, block ) =>
+			isMatch: (
+				{ dynamicContent }: GalleryAttributes,
+				block?: { innerBlocks?: ImageBlock[] }
+			) =>
 				! dynamicContent &&
 				! block?.innerBlocks?.some( hasImageBindings ) &&
 				block?.innerBlocks?.some( isConvertibleImage ),

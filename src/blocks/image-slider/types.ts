@@ -7,9 +7,25 @@ export type { Device, Responsive };
 /** CSS properties and their values. */
 export type Styles = Record< string, string | undefined >;
 
+/** One slide. */
+export interface SliderImage {
+	/** The attachment, or a made up number for a duplicate. */
+	id: number;
+	url: string;
+	alt: string;
+	caption?: string;
+	link?: string;
+	tooltipText?: string;
+	/** `html5` for a slide without a video. Slides of older versions have none. */
+	videoSource?: string;
+	videoExternalUrl?: string;
+	videoExternalId?: string;
+}
+
 /** What the controls save where the default does not tell it. */
 interface SavedValues {
 	deviceType: Device;
+	images: SliderImage[];
 	navigationArrowBoxShadowValues: ShadowValues;
 	navigationArrowBoxShadowHoverValues: ShadowValues;
 	imageBoxShadowValues: ShadowValues;

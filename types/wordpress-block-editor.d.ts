@@ -4,6 +4,13 @@
  */
 declare module '@wordpress/block-editor' {
 	import type { ReduxStoreConfig, StoreDescriptor } from '@wordpress/data';
+	import type {
+		ComponentType,
+		HTMLAttributes,
+		ReactElement,
+		ReactNode,
+		RefAttributes,
+	} from 'react';
 
 	interface Actions {
 		__unstableMarkNextChangeAsNotPersistent: () => { type: string };
@@ -21,6 +28,51 @@ declare module '@wordpress/block-editor' {
 			imageSizes?: { slug: string; name: string }[];
 		};
 	}
+
+	/** What the media library hands over for one file. */
+	export interface Media {
+		id: number;
+		url: string;
+		alt?: string;
+		title?: string;
+		caption?: string;
+		type?: string;
+		mime?: string;
+		sizes?: { full?: { url?: string } };
+	}
+
+	interface MediaProps {
+		allowedTypes?: string[];
+		multiple?: boolean;
+		/** Gets a list when `multiple` is set. */
+		onSelect: ( media: Media | Media[] ) => void;
+	}
+
+	export const BlockControls: ComponentType< { children: ReactNode } >;
+
+	export const MediaPlaceholder: ComponentType<
+		MediaProps & {
+			accept?: string;
+			className?: string;
+			icon?: ReactNode;
+			labels?: { title?: string; instructions?: string };
+		}
+	>;
+
+	export const MediaUpload: ComponentType<
+		MediaProps & {
+			addToGallery?: boolean;
+			gallery?: boolean;
+			value?: number | number[];
+			render: ( props: { open: () => void } ) => ReactElement;
+		}
+	>;
+
+	export const MediaUploadCheck: ComponentType< { children: ReactNode } >;
+
+	export function useBlockProps(
+		props?: HTMLAttributes< HTMLElement >
+	): HTMLAttributes< HTMLElement > & RefAttributes< HTMLDivElement >;
 
 	export const store: StoreDescriptor<
 		ReduxStoreConfig< unknown, Actions, Selectors >
