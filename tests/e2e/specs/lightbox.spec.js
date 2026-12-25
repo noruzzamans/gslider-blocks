@@ -79,29 +79,32 @@ const expectImage = async ( page, lightbox, address ) => {
 	await expect( dialog ).toBeVisible();
 	await expect
 		.poll( () =>
-			dialog.locator( 'img' ).evaluateAll( ( images ) =>
-				images
-					.filter( ( { complete, naturalWidth } ) =>
-						Boolean( complete && naturalWidth )
-					)
-					.filter( ( element ) => {
-						const box = element.getBoundingClientRect();
-						return (
-							box.width > 0 &&
-							box.right > 0 &&
-							box.left < window.innerWidth
-						);
-					} )
-					.map( ( element ) => {
-						const box = element.getBoundingClientRect();
-						const isWhole =
-							box.left >= -1 &&
-							box.right <= window.innerWidth + 1;
-						return isWhole
-							? new URL( element.src ).pathname
-							: 'on its way';
-					} )
-			)
+			// Not the small ones of the row below.
+			dialog
+				.locator( 'img:not(.zenlightbox-thumbnail-image)' )
+				.evaluateAll( ( images ) =>
+					images
+						.filter( ( { complete, naturalWidth } ) =>
+							Boolean( complete && naturalWidth )
+						)
+						.filter( ( element ) => {
+							const box = element.getBoundingClientRect();
+							return (
+								box.width > 0 &&
+								box.right > 0 &&
+								box.left < window.innerWidth
+							);
+						} )
+						.map( ( element ) => {
+							const box = element.getBoundingClientRect();
+							const isWhole =
+								box.left >= -1 &&
+								box.right <= window.innerWidth + 1;
+							return isWhole
+								? new URL( element.src ).pathname
+								: 'on its way';
+						} )
+				)
 		)
 		.toEqual( [ address ] );
 };
@@ -308,6 +311,145 @@ testCaption( 'image-lightbox-legacy', 1280, VENDORED );
 testFocus( 'image-lightbox-legacy', VENDORED );
 testAutoplay( 'image-lightbox-legacy', VENDORED );
 testDrag( 'image-lightbox-legacy', VENDORED );
+
+/**
+ * The slider can be seen behind the lightbox, so it moves only at the end.
+ *
+ * @param {string} slug  Page.
+ * @param {number} moves How often the lightbox moves on.
+ * @param {string} last  CSS selector of the link or button shown last.
+ */
+const testStandsStill = ( slug, moves, last ) =>
+	test( `${ slug }: the slider stands still until the lightbox closes`, async ( {
+		page,
+	} ) => {
+		const slider = await open( page, slug );
+		await openLightbox( page, slider, ZENLIGHTBOX );
+		await slider.settle();
+		const count = page.locator(
+			`${ ZENLIGHTBOX.dialog } [class*=counter]`
+		);
+		const first = await count.textContent();
+
+		// Every view a visitor gets from here to the end, frame by frame.
+		await slider.track.evaluate( ( track ) => {
+			const read = () => {
+				const frame = track.getBoundingClientRect();
+				return [ ...track.querySelectorAll( '.swiper-slide img' ) ]
+					.map( ( { alt, parentElement } ) => {
+						const { left, right } =
+							parentElement.getBoundingClientRect();
+						return { alt, left, right };
+					} )
+					.filter(
+						( { left, right } ) =>
+							right > frame.left + 2 && left < frame.right - 2
+					)
+					.sort( ( a, b ) => a.left - b.left )
+					.map( ( { alt, left } ) => `${ alt } ${ left }` )
+					.join();
+			};
+			window.views = [ read() ];
+			const watch = () => {
+				const view = read();
+				if ( view !== window.views.at( -1 ) ) {
+					window.views.push( view );
+				}
+				window.requestAnimationFrame( watch );
+			};
+			watch();
+		} );
+		const views = () => page.evaluate( () => window.views.length );
+
+		for ( let i = 0; i < moves; i++ ) {
+			const now = await count.textContent();
+			await page.keyboard.press( 'ArrowRight' );
+			await expect( count ).not.toHaveText( now );
+		}
+		await slider.settle();
+		expect( await count.textContent() ).not.toBe( first );
+		expect( await views() ).toBe( 1 );
+
+		await closeLightbox( page, ZENLIGHTBOX );
+		// At once, without an animation. A loop puts its slides in order first,
+		// which Swiper shows for one frame.
+		expect( await views() ).toBeGreaterThan( 1 );
+		expect( await views() ).toBeLessThan( 4 );
+		const { isShown, isFocused } = await slider.track.evaluate(
+			( track, selector ) => {
+				const { activeElement } = document;
+				const box = activeElement
+					.closest( '.swiper-slide' )
+					?.getBoundingClientRect();
+				const frame = track.getBoundingClientRect();
+				return {
+					isFocused: activeElement.matches( selector ),
+					isShown:
+						!! box &&
+						box.left >= frame.left - 2 &&
+						box.right <= frame.right + 2,
+				};
+			},
+			last
+		);
+		expect( isFocused ).toBe( true );
+		expect( isShown ).toBe( true );
+	} );
+
+const linkTo = ( n ) => `a[href="${ image( n ) }"]`;
+testStandsStill( 'image-lightbox-old', 3, linkTo( 4 ) );
+testStandsStill( 'image-lightbox-columns', 4, linkTo( 5 ) );
+testStandsStill( 'image-lightbox-columns-loop', 4, linkTo( 5 ) );
+// Autoplay: any image can be the first one.
+testStandsStill( 'image-lightbox', 2, 'a[data-fslightbox]' );
+testStandsStill( 'image-lightbox-video', 1, '.gslider-embed-video-play' );
+
+test( 'image-lightbox-columns: closed on the first image, the slider stays', async ( {
+	page,
+} ) => {
+	const slider = await open( page, 'image-lightbox-columns' );
+	const view = await slider.view();
+	const links = slider.track.locator( 'a' );
+	await links.nth( 1 ).click();
+	await expectImage( page, ZENLIGHTBOX, image( 2 ) );
+	await closeLightbox( page, ZENLIGHTBOX );
+	expect( await slider.view() ).toEqual( view );
+	await expect( links.nth( 1 ) ).toBeFocused();
+} );
+
+for ( const [ width, height, isOpen ] of [
+	[ 1280, 900, true ],
+	[ 390, 800, false ],
+	[ 900, 420, false ],
+] ) {
+	test( `image-lightbox-old at ${ width } x ${ height }: the row of thumbnails`, async ( {
+		page,
+	} ) => {
+		const slider = await open( page, 'image-lightbox-old', width );
+		await page.setViewportSize( { width, height } );
+		await slider.ready();
+		const onPage = await slider.track
+			.locator( 'img' )
+			.evaluateAll( ( images ) =>
+				images.map( ( { currentSrc } ) => currentSrc )
+			);
+		await openLightbox( page, slider, ZENLIGHTBOX );
+		const thumbnails = page.locator( '.zenlightbox-thumbnail-image' );
+		if ( ! isOpen ) {
+			await expect( thumbnails.first() ).toBeHidden();
+			await page
+				.getByRole( 'button', { name: 'Show thumbnails' } )
+				.click();
+		}
+		await expect( thumbnails.first() ).toBeVisible();
+		await expect( thumbnails ).toHaveCount( 6 );
+		for ( const src of await thumbnails.evaluateAll( ( images ) =>
+			images.map( ( element ) => element.src )
+		) ) {
+			expect( onPage ).toContain( src );
+		}
+	} );
+}
 
 test( 'image-lightbox: the page has the files of its lightbox only', async ( {
 	page,
