@@ -126,6 +126,8 @@ function setup( api: ModuleApi ) {
 			  } )
 			: null;
 
+	let watched: Element | null = null;
+
 	/** The current item, when it is an image that is there. */
 	function findImage() {
 		const { index } = lightbox;
@@ -275,11 +277,26 @@ function setup( api: ModuleApi ) {
 		endRun();
 		pinchStart = null;
 		if ( attached ) {
-			observer?.unobserve( attached.holder );
 			isSteady = false;
 			controller.detach();
 			isSteady = true;
 			attached = null;
+		}
+	}
+
+	/**
+	 * The same slide stays watched after a resize. Watched anew it would tell its
+	 * size once more, and the browser reports that as an error of the page.
+	 */
+	function watch( holder: Element | null ) {
+		if ( holder !== watched ) {
+			if ( watched ) {
+				observer?.unobserve( watched );
+			}
+			if ( holder ) {
+				observer?.observe( holder );
+			}
+			watched = holder;
 		}
 	}
 
@@ -294,6 +311,7 @@ function setup( api: ModuleApi ) {
 			return;
 		}
 		leave();
+		watch( found?.holder ?? null );
 		if ( ! found ) {
 			fitButtons();
 			return;
@@ -310,7 +328,6 @@ function setup( api: ModuleApi ) {
 				window.devicePixelRatio
 			),
 		} );
-		observer?.observe( holder );
 		fitButtons();
 	}
 
