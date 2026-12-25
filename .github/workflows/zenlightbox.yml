@@ -11,6 +11,7 @@ on:
       - 'assets/js/zenlightbox.min.js'
       - 'assets/css/zenlightbox.min.css'
       - 'scripts/sync-zenlightbox.mjs'
+      - 'readme.txt'
       - '.github/workflows/zenlightbox.yml'
       - '.nvmrc'
   pull_request:
@@ -21,6 +22,7 @@ on:
       - 'assets/js/zenlightbox.min.js'
       - 'assets/css/zenlightbox.min.css'
       - 'scripts/sync-zenlightbox.mjs'
+      - 'readme.txt'
       - '.github/workflows/zenlightbox.yml'
       - '.nvmrc'
   workflow_dispatch:
