@@ -360,6 +360,7 @@ dialog.zenlightbox[open] {
 		.zenlightbox-arrow,
 		.zenlightbox-pan-button,
 		.zenlightbox-error-retry,
+		.zenlightbox-caption,
 		.zenlightbox-video
 	):focus-visible {
 	outline: var(--zenlightbox-focus-width) solid var(--zenlightbox-focus-color) !important;

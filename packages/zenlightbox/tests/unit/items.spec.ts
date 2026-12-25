@@ -1,6 +1,10 @@
 // @vitest-environment-options { "url": "https://example.com/shop/page.html" }
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { detectType, normalizeItems } from '../../src/core/items.js';
+import {
+	captionText,
+	detectType,
+	normalizeItems,
+} from '../../src/core/items.js';
 import { readOptions } from '../../src/core/options.js';
 import { readVideoItem } from '../../src/embed/parse.js';
 import type { ItemType, ZenLightboxItem } from '../../src/index.js';
@@ -169,7 +173,11 @@ describe( 'the fields', () => {
 			sizes: [ '100vw' ],
 			thumb: [ '', 'javascript:x', 'data:image/png,x', null ],
 			alt: [ 5, null, [ 'A' ], Object( 'A' ) ],
-			caption: [ 5, {}, document.createElement( 'p' ) ],
+			caption: [
+				5,
+				{},
+				document.createElementNS( 'http://www.w3.org/2000/svg', 'a' ),
+			],
 			width: [ 0, 0.4, 0.5, 0.999, 100000.4, 100001, NaN, -0, '800' ],
 			height: [ -1, Infinity, null, 5n ],
 			opener: [
@@ -198,6 +206,18 @@ describe( 'the fields', () => {
 		expect(
 			image( { srcset, sizes: 'a'.repeat( 501 ) } )
 		).not.toHaveProperty( 'sizes' );
+	} );
+
+	it( 'keeps an element as the caption', () => {
+		const caption = document.createElement( 'p' );
+		caption.textContent = 'A';
+		const item = image( { caption } );
+		expect( item ).toHaveProperty( 'caption' );
+		expect( item.caption ).toBe( caption );
+		expect( captionText( { caption } ) ).toBe( '' );
+		expect( captionText( { caption: ' \u200b' } ) ).toBe( '' );
+		expect( captionText( { caption: ' A' } ) ).toBe( ' A' );
+		expect( captionText() ).toBe( '' );
 	} );
 
 	it( 'keeps srcset and sizes for an image only', () => {

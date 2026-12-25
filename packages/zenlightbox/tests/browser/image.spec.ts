@@ -23,7 +23,10 @@ const VIEWPORTS = [
 /** Opens a lightbox and waits for the image, or gives the box before it. */
 const open = (
 	page: Page,
-	options: { items: Omit< ImageItem, 'opener' >[]; preload?: number },
+	options: {
+		items: Omit< ImageItem, 'opener' | 'caption' >[];
+		preload?: number;
+	},
 	index = 0,
 	isWaiting = true
 ) =>

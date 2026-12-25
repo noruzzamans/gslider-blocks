@@ -267,6 +267,8 @@ export interface ZenLightboxLabels {
 	itemPosition: Label;
 	/** Joins a `position` and the `text` of the item, or the text `error`. */
 	positionWithText: Label;
+	/** Name of the caption while it is longer than its box. */
+	caption: Label;
 }
 
 /**
@@ -282,8 +284,11 @@ interface ItemBase {
 	type?: ItemType;
 	/** Text alternative. Cut to 1,000 characters. */
 	alt?: string;
-	/** Always shown as text. Cut to 5,000 characters. */
-	caption?: string;
+	/**
+	 * A text, always shown as such and cut to 5,000 characters. Or an element
+	 * that a script built: it is shown as it is, and taken out again.
+	 */
+	caption?: string | HTMLElement;
 	/** Address of a small image for the thumbnail row. */
 	thumb?: string;
 	/** Pixels of the largest file, 1 to 100000. */

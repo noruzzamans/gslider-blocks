@@ -7,7 +7,23 @@ const items = [ 1, 2, 3, 4 ].map( ( number ) => ( {
 	alt: `Grid ${ number }`,
 } ) );
 
+// Captions: a short one, one that scrolls, one that looks like markup and one
+// that is an element.
+const signature = document.createElement( 'p' );
+signature.style.margin = '0';
+signature.append( 'Photo by ', document.createElement( 'em' ) );
+signature.lastElementChild.textContent = 'the demo page';
+const captioned = [
+	'A calm lake in the first light of the morning.',
+	'The path runs along the shore and up through the old forest. '
+		.repeat( 24 )
+		.trim(),
+	'<b>Not bold</b> <img src=x onerror="alert(1)">\nand a second line',
+	signature,
+].map( ( caption, index ) => ( { ...items[ index ], caption } ) );
+
 for ( const [ id, options ] of [
+	[ 'open-captions', { items: captioned } ],
 	[ 'open', {} ],
 	[ 'open-root', { scrollLock: 'root' } ],
 	[ 'open-theme', { className: 'demo-theme' } ],

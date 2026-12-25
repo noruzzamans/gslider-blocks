@@ -14,6 +14,7 @@ import {
 	parseVideoUrl,
 	readVideoItem,
 } from '../embed/parse.js';
+import { isLabelText } from './labels.js';
 import { readKeys, type Resolved } from './options.js';
 import { report } from './report.js';
 import type {
@@ -67,7 +68,7 @@ const FIELDS = {
 	srcset: TEXT,
 	sizes: { type: 'string', max: MAX_SIZES_LENGTH },
 	alt: TEXT,
-	caption: TEXT,
+	caption: { type: 'content' },
 	thumb: TEXT,
 	width: SIZE,
 	height: SIZE,
@@ -230,7 +231,10 @@ function readItem(
 		srcset,
 		sizes: srcset && given.sizes,
 		alt: cut( given.alt, MAX_ALT_LENGTH ),
-		caption: cut( given.caption, MAX_CAPTION_LENGTH ),
+		caption:
+			typeof given.caption === 'string'
+				? cut( given.caption, MAX_CAPTION_LENGTH )
+				: given.caption,
 		thumb: safeUrl( given.thumb, 'thumb', options ),
 		width: given.width && Math.round( given.width ),
 		height: given.height && Math.round( given.height ),
@@ -292,3 +296,12 @@ export function normalizeItems(
 	}
 	return Object.freeze( entries );
 }
+
+/**
+ * The text of a caption that has something to read, or an empty text. That is
+ * also the answer for an element: only its page knows what it says.
+ */
+export const captionText = (
+	item?: Pick< ZenLightboxItem, 'caption' >
+): string =>
+	isLabelText( item?.caption, MAX_CAPTION_LENGTH ) ? item!.caption : '';
