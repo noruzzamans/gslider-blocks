@@ -43,8 +43,11 @@ for ( const [ width, fontSize ] of [
 		page,
 	} ) => {
 		await page.setViewportSize( { width, height: 700 } );
-		await page.evaluate( ( size ) => {
-			document.documentElement.style.fontSize = size;
+		const pageWidth = await page.evaluate( ( size ) => {
+			const root = document.documentElement;
+			root.style.fontSize = size;
+			// The page itself may be too wide for the larger text.
+			const { scrollWidth } = root;
 			window.ZenLightbox.createLightbox( {
 				items: [ 1, 2 ].map( ( number ) => ( {
 					src: `/tests/fixtures/grid-${ number }.png`,
@@ -57,6 +60,7 @@ for ( const [ width, fontSize ] of [
 					} )
 				),
 			} ).open();
+			return scrollWidth;
 		}, fontSize );
 		await expect( buttons( page ) ).toHaveCount( 4 );
 		const close = ( await page
@@ -74,10 +78,16 @@ for ( const [ width, fontSize ] of [
 			expect( box.y + box.height ).toBeLessThanOrEqual( stage.y + 0.5 );
 		}
 		expect(
-			await page.evaluate(
-				() => document.documentElement.scrollWidth <= window.innerWidth
-			)
-		).toBe( true );
+			await page.evaluate( () => {
+				const wrapper = document.querySelector(
+					'.zenlightbox-wrapper'
+				)!;
+				return [
+					document.documentElement.scrollWidth,
+					wrapper.scrollWidth - wrapper.clientWidth,
+				];
+			} )
+		).toEqual( [ pageWidth, 0 ] );
 	} );
 }
 
