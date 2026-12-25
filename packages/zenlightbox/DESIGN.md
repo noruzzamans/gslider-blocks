@@ -298,7 +298,7 @@ Options of the core:
 | `returnFocus` | `'opener' \| 'current'` | `'opener'` | Where focus goes on close, see [Focus](#focus) | #1558 |
 | `focusFallback` | `HTMLElement \| null` | `null` | Gets focus when the chosen element is gone or cannot take it | #1558 |
 | `scrollLock` | `'contain' \| 'root'` | `'contain'` | `contain` writes nothing outside the dialog. `root` is a switch for a site where that is not enough | #1559 |
-| `className` | `string` | `''` | Extra class tokens on the dialog, at most 500 characters. Each token matches `^[A-Za-z_][A-Za-z0-9_-]*$`; others are dropped | #1560 |
+| `className` | `string` | `''` | Extra class tokens on the dialog, at most 500 characters. Each token matches `^[A-Za-z_][A-Za-z0-9_-]*$` and does not start with `is-`, `has-` or `zenlightbox`, in small or capital letters; others are dropped | #1560 |
 | `slideDuration` | `number` (ms) | `300` | 0 to 2000. Counts as 0 under reduced motion | #1561 |
 | `preload` | `number` | `1` | Whole number, 0 to 2: neighbours loaded on each side. 0 loads the current item only | #1563 |
 | `referrerPolicy` | `'strict-origin-when-cross-origin' \| 'no-referrer'` | `'strict-origin-when-cross-origin'` | Covers images, thumbnails and the poster image of a player. HTML has no such attribute for `video`, `source` or `track`, so a video file, its poster and its tracks are not covered. A player frame always uses the default value | #1563 |
@@ -405,7 +405,8 @@ The last seven belong to modules. They are on the instance from #1566 on, and ea
 - A `close` listener that moves focus has the last word.
 - The order at close is fixed: the dialog's own `close()`, removal of the tree, the return of focus, the `close` event.
 - When focus falls out of the open dialog, for example because a button was blurred by a press on the stage, one `focusout` listener brings it back to the dialog element (#1565).
-- One internal function, `moveFocus( element )` in `src/core/focus.ts`, moves focus, always with `preventScroll: true`. No other file of the package calls `focus()`.
+- **The focus ring of the dialog** shows after a key and not after a mouse. Safari focuses no button that is clicked, and would take the click for a key. So the ring follows the `opener`, or what has focus: with a `:focus-visible` there, the dialog has one, and when a click left the opener without focus, it has none. In every other case, and without an `opener`, the browser decides.
+- One internal function, `moveFocus( element, focusVisible )` in `src/core/focus.ts`, moves focus, always with `preventScroll: true`. No other file of the package calls `focus()`.
 
 ### Keys
 
@@ -961,6 +962,7 @@ The stylesheet uses nothing these browsers lack: no native nesting, no `:has()` 
 | :--- | :--- | :--- | :--- |
 | TypeScript | Type check and `.d.ts` files | The types are part of the public interface and are written from the source. Version 6.0, see the [decision log](#decision-log) | #1546 |
 | esbuild | JavaScript and CSS | One fast tool for both builds and the stylesheets, with a target per browser | #1546 |
+| `postcss` | Reads the stylesheets in the unit test of the [style rules](#custom-properties) | A search in the text cannot tell a selector from a value. It was there already as a dependency of Vitest, and nothing of it is in the build | #1560 |
 | Vitest with jsdom | Unit tests | Runs TypeScript and ES modules without a separate compile step, and takes only the paths it is given, so it stays apart from the plugin's own test run | #1546 |
 | ESLint | The bans of [Forbidden code](#forbidden-code) | Reads code and not text, so a word inside a label cannot trip it. Its core rules can express most bans | #1549 |
 | Playwright | Browser tests | One interface for Chromium, Firefox and WebKit. The repository already uses it, so the same browser downloads serve both | #1550 |
@@ -1260,7 +1262,14 @@ A pressed button is styled through `[aria-pressed="true"]`, a disabled one throu
 
 ### Custom properties
 
-The defaults are set on `.zenlightbox`. A page changes one by setting it there, or on a class given through the option `className`. No colour and no size is written by script.
+The defaults are set on `:where(.zenlightbox)`, which counts for nothing. A page changes one by setting it on `.zenlightbox`, or on a class given through the option `className`, and wins wherever its stylesheet is loaded. No colour and no size is written by script.
+
+- A property on `:root` or `body` changes nothing: the default on the dialog is nearer.
+- A length needs its unit, also `0px`. One without makes the whole rule that uses it invalid.
+- The font size counts for the dialog, and what is inside inherits it. An element that needs another size takes `em` of that. A page that sets the property in `em` gets that part of the size of its `<body>`.
+- `inherit` as the font family is the font that the dialog inherits, so that of `<body>`.
+
+`tests/unit/styles.spec.ts` reads every file in `src/styles/`. It fails on a selector outside the dialog, a physical side, an address, a text size in `px`, `!important` anywhere but on the outline of the focus ring, a nested rule, `:has()` and `color-mix()`, and when a property or its default is not the one of its list. A new property joins that list and this table.
 
 | Property | Default | Used for | Added by |
 | :--- | :--- | :--- | :--- |
@@ -1268,13 +1277,13 @@ The defaults are set on `.zenlightbox`. A page changes one by setting it there, 
 | `--zenlightbox-backdrop-opacity` | `0.9` | Opacity of the background | #1560 |
 | `--zenlightbox-color` | `#fff` | Text and icons | #1560 |
 | `--zenlightbox-font-family` | `inherit` | Font of all text | #1560 |
-| `--zenlightbox-font-size` | `0.875rem` | Size of all text | #1560 |
+| `--zenlightbox-font-size` | `max(0.875rem, 0.875em)` | Size of the text of the dialog | #1560 |
 | `--zenlightbox-line-height` | `1.5` | Line height of all text | #1560 |
 | `--zenlightbox-edge` | `16px` | Distance of the controls from the edge of the viewport; a larger safe area of the device wins | #1560 |
 | `--zenlightbox-gap` | `8px` | Space between controls | #1560 |
 | `--zenlightbox-stage-padding` | `16px` | Margin around the fitted item | #1560 |
 | `--zenlightbox-media-radius` | `0` | Corner radius of the item | #1560 |
-| `--zenlightbox-control-size` | `44px` | Width and height of every button | #1560 |
+| `--zenlightbox-control-size` | `44px` | Smallest width and height of every button, and never below 24 pixels. A button with text grows with it | #1560 |
 | `--zenlightbox-icon-size` | `24px` | Width and height of an icon | #1560 |
 | `--zenlightbox-control-color` | `var(--zenlightbox-color)` | Colour of the icons | #1560 |
 | `--zenlightbox-control-background` | `rgb(0 0 0 / 0.5)` | Background of a button | #1560 |
@@ -1282,7 +1291,7 @@ The defaults are set on `.zenlightbox`. A page changes one by setting it there, 
 | `--zenlightbox-control-radius` | `50%` | Corner radius of a button | #1560 |
 | `--zenlightbox-focus-color` | `#fff` | Colour of the focus outline | #1560 |
 | `--zenlightbox-focus-width` | `2px` | Width of the focus outline | #1560 |
-| `--zenlightbox-focus-offset` | `2px` | Distance of the focus outline | #1560 |
+| `--zenlightbox-focus-offset` | `-4px` | Distance of the focus outline of a button from its edge. It stops before the icon, so on a button of less than 32 pixels it moves out, and the dark face reaches behind it | #1560 |
 | `--zenlightbox-duration` | `250ms` | Length of the fades: open, close, controls, class hooks | #1560 |
 | `--zenlightbox-easing` | `ease` | Easing of the same fades | #1560 |
 | `--zenlightbox-loader-size` | `32px` | Size of the loading indicator | #1564 |
@@ -1318,10 +1327,13 @@ Five more are written by the script and are not meant for themes:
 - `touch-action` is `none` on the wrapper and with it on the stage, and `pan-y` on the caption. `overscroll-behavior` is `contain` on the dialog and on the caption.
 - The dialog is `100dvh` high, and `100vh` where a browser does not know that unit.
 - A control at an edge keeps `max( 16px, env( safe-area-inset-… ) )` from it. At the side it takes the larger of the left and the right inset, so one rule holds in both directions.
+- Every control is in one list of selectors in `core.css`: `zenlightbox-button`, `zenlightbox-close`, `zenlightbox-arrow`, `zenlightbox-pan-button` and `zenlightbox-error-retry`. The rule sets size, colours, corner radius and states, and what a plain rule of a theme for `button` could use to hide or stretch one. A new control joins the list and brings its place only.
+- A theme that insists with `button { … !important }` changes colours, padding, corner radius and size of the controls. Only the focus ring has `!important` itself.
+- The dialog takes over the font, the font weight and the direction of the page, but not what the page sets for its own text: capitals, letter and word spacing, alignment, indent, shadow, italics, line breaks and the pointer.
 - The focus ring is an `outline`, and an icon button has a transparent border, so forced colours draw both.
 - At 320 pixels wide and at a text size of 200 % the toolbar wraps and nothing leaves the viewport.
 - `core.css` holds all the layout a stage needs. The lightbox works on a page that does not load the stylesheet of the slide engine.
-- `src/styles/index.css` starts empty with #1546. #1557 adds `core.css` with fixed values, #1560 adds `tokens.css` and moves the values into custom properties, and each module brings its own file.
+- `src/styles/index.css` imports the other files: `tokens.css` has the custom properties, `core.css` the dialog and its controls, and each module brings its own file.
 
 ### The page behind
 
@@ -1608,9 +1620,15 @@ The icons are drawn for this project.
 | 2026-12-25 | The root lock hides the overflow of the body where the window takes it from there | The page keeps its place, a sticky element stays, and a theme with `!important` cannot make the page jump | `overflow: visible` on the body: such a theme wins, and the page goes back to the top | Decided, #1559 |
 | 2026-12-25 | One key listener outside the dialog, on `<html>` | A key without focus goes to the body and scrolled the page. It acts only then, and only while no other modal dialog lies above | Bringing focus back: that is #1565, and a key may come before it | Decided, #1559 |
 | 2026-12-25 | That padding is on the logical end side | Safari draws the scrollbar of a right-to-left page on the left | `padding-right` | Decided, #1559 |
+| 2026-12-25 | The defaults of the custom properties are on `:where(.zenlightbox)` | A page wins with one class, also when its stylesheet is loaded first | On `.zenlightbox`: the order of the files decides | Decided, #1560 |
+| 2026-12-25 | The dialog shows its focus ring when the opener had one, and none after a click that gave the opener no focus | Safari draws a ring around the whole window after a click | The choice of the browser alone; no ring at all | Decided, #1560 |
+| 2026-12-25 | `!important` on the outline of the focus ring, and nowhere else | Many themes remove every outline with it, and a visitor with a keyboard would not see where they are | None: the ring is gone there | Decided, #1560 |
+| 2026-12-25 | The dialog resets the text styles that a page sets for its own text, but not font, weight, direction or language | Capitals, wide letters or a hidden pointer of the page are not meant for the lightbox; the others are the choice of the site or belong to the language | No reset; `all: initial` | Decided, #1560 |
+| 2026-12-25 | `className` drops names that start with `is-`, `has-` or `zenlightbox` | They are the states and parts of the library: `is-closing` from a site would hide the dialog | Any name | Decided, #1560 |
+| 2026-12-25 | A theme that sets buttons with `!important` changes the controls | Of 29 installed themes one stretches the close button and one gives it other colours; none hides it. Fighting it would take `!important` in every rule, also from a site that wants its own look | `!important` on size and colours | Decided, #1560 |
 | 2026-12-25 | Touch zoom takes route A or route B | Only a run on real phones can tell | Version 1 without touch zoom | Open, #1551 |
-| 2026-12-25 | `--zenlightbox-font-size` is `0.875rem` | It follows the size the visitor chose. A theme that makes the root size smaller makes this text smaller too, so #1560 measures it | `0.875em` | Open, #1560 |
-| 2026-12-25 | The focus outline stays white and is drawn against the dark face of the button | A white outline outside the button is lost over a white image | A second outline colour, which adds a custom property | Open, #1592 |
+| 2026-12-25 | `--zenlightbox-font-size` is `max(0.875rem, 0.875em)` | With `rem` alone the text is 8.75 pixels in a theme that sets the root to 62.5 % and the body back to 16 pixels. With `em` alone it does not follow a visitor who asks for larger text when the theme sets the body in pixels. The larger of the two is right in both | `0.875rem`, `0.875em` | Decided, #1560 |
+| 2026-12-25 | The focus outline stays white and is drawn 4 pixels inside the button | Over a white image an outline outside the button is 1:1 against it, and at the edge only its inner side can be seen. At -4 pixels it has 12.6:1 on both sides | A second outline colour, which adds a custom property | Decided, #1560 |
 | 2026-12-25 | The stage keeps a height of at least 120 pixels | A proposal; nobody has measured it | A lower number; a lower caption on small screens | Open, #1593 |
 | 2026-12-25 | The slideshow is off by default and changes every 4 seconds | Nothing moves before the visitor asks for it | On; another interval | Open, #1582 |
 | 2026-12-25 | The slideshow waits while the mouse is over the stage | A visitor who points at an image looks at it | Wait only over a control; no wait | Open, #1584 |

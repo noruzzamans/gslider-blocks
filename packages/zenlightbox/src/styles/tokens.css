@@ -1,0 +1,30 @@
+/*
+ * What a page may change. `:where()` weighs nothing, so a rule of the page for
+ * `.zenlightbox`, or for a class of the option `className`, wins wherever its
+ * stylesheet stands. A length needs its unit, also a zero.
+ */
+:where(.zenlightbox) {
+	--zenlightbox-backdrop-color: #000;
+	--zenlightbox-backdrop-opacity: 0.9;
+	--zenlightbox-color: #fff;
+	--zenlightbox-font-family: inherit;
+	/* The visitor's size, also where the theme makes the root size smaller. */
+	--zenlightbox-font-size: max(0.875rem, 0.875em);
+	--zenlightbox-line-height: 1.5;
+	--zenlightbox-edge: 16px;
+	--zenlightbox-gap: 8px;
+	--zenlightbox-stage-padding: 16px;
+	--zenlightbox-media-radius: 0;
+	--zenlightbox-control-size: 44px;
+	--zenlightbox-icon-size: 24px;
+	--zenlightbox-control-color: var(--zenlightbox-color);
+	--zenlightbox-control-background: rgb(0 0 0 / 0.5);
+	--zenlightbox-control-background-hover: rgb(0 0 0 / 0.8);
+	--zenlightbox-control-radius: 50%;
+	--zenlightbox-focus-color: #fff;
+	--zenlightbox-focus-width: 2px;
+	/* On the dark face of the button, so it also shows over a white picture. */
+	--zenlightbox-focus-offset: -4px;
+	--zenlightbox-duration: 250ms;
+	--zenlightbox-easing: ease;
+}

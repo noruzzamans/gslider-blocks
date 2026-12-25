@@ -25,7 +25,22 @@
 	border-radius: 0;
 	background: transparent;
 	box-shadow: none;
-	color: #fff;
+	color: var(--zenlightbox-color);
+	font-family: var(--zenlightbox-font-family);
+	/* Only here: an `em` in it would count again in an element inside. */
+	font-size: var(--zenlightbox-font-size);
+	line-height: var(--zenlightbox-line-height);
+	/* What the page sets for its own text. Its font weight stays. */
+	font-style: normal;
+	letter-spacing: normal;
+	text-align: start;
+	text-indent: 0;
+	text-shadow: none;
+	text-transform: none;
+	white-space: normal;
+	word-spacing: normal;
+	cursor: auto;
+	outline: none;
 	opacity: 1;
 	pointer-events: auto;
 	transform: none;
@@ -44,7 +59,14 @@
 .zenlightbox .zenlightbox-wrapper {
 	position: relative;
 	z-index: auto;
-	display: block;
+	display: grid;
+	/* The stage gets what the others leave. A row without content has no height. */
+	grid-template:
+		"toolbar" auto
+		"stage" minmax(0, 1fr)
+		"caption" auto
+		"thumbnails" auto / minmax(0, 1fr);
+	gap: 0;
 	box-sizing: border-box;
 	inline-size: 100%;
 	max-inline-size: none;
@@ -62,39 +84,171 @@
 	inset: 0;
 	z-index: 0;
 	display: block;
-	background: rgb(0 0 0 / 0.9);
+	max-inline-size: none;
+	max-block-size: none;
+	margin: 0;
+	background: var(--zenlightbox-backdrop-color);
+	opacity: var(--zenlightbox-backdrop-opacity);
 }
 
-.zenlightbox .zenlightbox-close {
-	position: absolute;
-	/* Clear of a notch, on whichever side it is. */
-	inset-block: max(16px, env(safe-area-inset-top)) auto;
-	inset-inline: auto
-		max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+/*
+ * Every control. A later one joins the lists and brings its place only. The
+ * size is a minimum: a button with text grows with it. The padding leaves an
+ * icon button at exactly that size.
+ */
+.zenlightbox
+	:is(
+		.zenlightbox-button,
+		.zenlightbox-close,
+		.zenlightbox-arrow,
+		.zenlightbox-pan-button,
+		.zenlightbox-error-retry
+	) {
+	position: relative;
 	z-index: 1;
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	box-sizing: border-box;
-	inline-size: 44px;
-	block-size: 44px;
+	inline-size: auto;
+	min-inline-size: max(24px, var(--zenlightbox-control-size));
+	max-inline-size: none;
+	block-size: auto;
+	min-block-size: max(24px, var(--zenlightbox-control-size));
+	max-block-size: none;
 	margin: 0;
-	padding: 0;
+	padding-block: 0;
+	padding-inline: max(
+		0px,
+		(var(--zenlightbox-control-size) - var(--zenlightbox-icon-size)) / 2 -
+			1px
+	);
+	visibility: inherit;
 	/* Forced colours draw it. */
 	border: 1px solid transparent;
-	border-radius: 50%;
-	background: rgb(0 0 0 / 0.5);
+	border-radius: var(--zenlightbox-control-radius);
+	outline: none;
+	background: var(--zenlightbox-control-background);
 	box-shadow: none;
-	color: inherit;
+	color: var(--zenlightbox-control-color);
+	font: inherit;
+	letter-spacing: inherit;
+	text-transform: inherit;
+	opacity: 1;
 	transform: none;
+	transition: none;
 	cursor: pointer;
+}
+
+/* A finger leaves no pointer behind: there only the press counts. */
+@media (hover: hover) {
+	.zenlightbox
+		:is(
+			.zenlightbox-button,
+			.zenlightbox-close,
+			.zenlightbox-arrow,
+			.zenlightbox-pan-button,
+			.zenlightbox-error-retry
+		):hover {
+		background: var(--zenlightbox-control-background-hover);
+	}
+}
+
+.zenlightbox
+	:is(
+		.zenlightbox-button,
+		.zenlightbox-close,
+		.zenlightbox-arrow,
+		.zenlightbox-pan-button,
+		.zenlightbox-error-retry
+	):is(:active, :focus-visible) {
+	background: var(--zenlightbox-control-background-hover);
+}
+
+.zenlightbox
+	:is(
+		.zenlightbox-button,
+		.zenlightbox-close,
+		.zenlightbox-arrow,
+		.zenlightbox-pan-button,
+		.zenlightbox-error-retry
+	):disabled {
+	background: var(--zenlightbox-control-background);
+	opacity: 0.5;
+	cursor: default;
+}
+
+/*
+ * The one place with `!important`: themes switch every outline off with it, and
+ * a visitor with a keyboard would not see where they are.
+ */
+.zenlightbox[open]:focus-visible,
+.zenlightbox
+	:is(
+		.zenlightbox-button,
+		.zenlightbox-close,
+		.zenlightbox-arrow,
+		.zenlightbox-pan-button,
+		.zenlightbox-error-retry
+	):focus-visible {
+	outline: var(--zenlightbox-focus-width) solid var(--zenlightbox-focus-color) !important;
+}
+
+/* Outside the dialog nobody would see it. */
+.zenlightbox[open]:focus-visible {
+	outline-offset: calc(-1 * var(--zenlightbox-focus-width));
+}
+
+/*
+ * Never as far in as the icon, however small the button is. What of the ring
+ * leaves the button gets the dark face behind it: nobody sees white on white.
+ */
+.zenlightbox
+	:is(
+		.zenlightbox-button,
+		.zenlightbox-close,
+		.zenlightbox-arrow,
+		.zenlightbox-pan-button,
+		.zenlightbox-error-retry
+	):focus-visible {
+	outline-offset: max(
+		var(--zenlightbox-focus-offset),
+		(
+				var(--zenlightbox-icon-size) -
+					max(24px, var(--zenlightbox-control-size))
+			) / 2
+	);
+	box-shadow: 0 0 0
+		max(
+			0px,
+			max(
+					var(--zenlightbox-focus-offset),
+					(
+							var(--zenlightbox-icon-size) -
+								max(24px, var(--zenlightbox-control-size))
+						) / 2
+				) + var(--zenlightbox-focus-width) + 2px
+		)
+		var(--zenlightbox-control-background-hover);
+}
+
+.zenlightbox .zenlightbox-close {
+	grid-area: toolbar;
+	justify-self: end;
+	/* Clear of a notch, on whichever side it is. */
+	margin-block-start: max(var(--zenlightbox-edge), env(safe-area-inset-top));
+	margin-inline-end: max(
+		var(--zenlightbox-edge),
+		env(safe-area-inset-left),
+		env(safe-area-inset-right)
+	);
 }
 
 .zenlightbox .zenlightbox-icon {
 	display: block;
 	flex: none;
-	inline-size: 24px;
-	block-size: 24px;
+	inline-size: var(--zenlightbox-icon-size);
+	block-size: var(--zenlightbox-icon-size);
 	fill: currentcolor;
 }
 
@@ -106,7 +260,8 @@
 @media (prefers-reduced-motion: no-preference) {
 	.zenlightbox .zenlightbox-wrapper {
 		opacity: 0;
-		transition: opacity 250ms ease;
+		transition: opacity var(--zenlightbox-duration)
+			var(--zenlightbox-easing);
 	}
 
 	.zenlightbox.is-opening .zenlightbox-wrapper,

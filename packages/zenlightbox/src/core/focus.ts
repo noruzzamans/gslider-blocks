@@ -26,12 +26,47 @@ export function focusedElement(): Element | null {
 }
 
 /**
- * Focuses an element without scrolling. Returns whether it took focus: one that
- * is hidden, disabled, inert or gone does not.
+ * Whether the dialog shows a focus ring: when the opener, or what has focus, had
+ * one. Safari does not focus a button that is clicked, and would take the click
+ * for the keyboard: no ring then. Undefined leaves it to the browser.
  */
-export function moveFocus( element: Element ): boolean {
+export function hasFocusRing( opener: Element | null ): boolean | undefined {
 	try {
-		HTMLElement.prototype.focus.call( element, { preventScroll: true } );
+		if ( ! opener ) {
+			return undefined;
+		}
+		if (
+			opener.matches( ':focus-visible' ) ||
+			focusedElement()?.matches( ':focus-visible' )
+		) {
+			return true;
+		}
+		// It knows better whether the last press was a key.
+		return opener.matches( ':focus-within' ) ? undefined : false;
+	} catch {
+		return undefined;
+	}
+}
+
+/**
+ * Focuses an element without scrolling. Returns whether it took focus: one that
+ * is hidden, disabled, inert or gone does not. `focusVisible` says whether the
+ * focus ring shows. Without it the browser decides.
+ */
+export function moveFocus( element: Element, focusVisible?: boolean ): boolean {
+	const options: FocusOptions = { preventScroll: true };
+	if ( focusVisible !== undefined ) {
+		options.focusVisible = focusVisible;
+	}
+	try {
+		// Safari does not think again about an element that has focus.
+		if (
+			focusVisible !== undefined &&
+			element.matches( ':focus-visible' ) !== focusVisible
+		) {
+			HTMLElement.prototype.blur.call( element );
+		}
+		HTMLElement.prototype.focus.call( element, options );
 		// The body is the active element also when nothing has focus.
 		return (
 			! ( element instanceof HTMLBodyElement ) &&

@@ -144,6 +144,13 @@ const THEMES = {
 	'a page without a pointer': 'body { pointer-events: none }',
 	'buttons of the theme':
 		'button:hover, button:focus, [type=button] { position: relative; background: #f0f; color: #000; border-radius: 0; transform: scale(3) } svg path { fill: #000 }',
+	'buttons of another size':
+		'button { min-width: 200px; max-width: 250px; width: 100%; min-height: 80px; height: 100%; margin: 9px; padding: 30px; float: left }',
+	'narrow buttons': 'button { max-width: 20px; max-height: 20px }',
+	'buttons nobody sees':
+		'button { opacity: 0; visibility: hidden; display: none }',
+	'boxes of a fixed width':
+		'div { max-width: 600px; margin: 0 auto; padding: 20px; gap: 20px }',
 };
 for ( const [ name, content ] of Object.entries( THEMES ) ) {
 	test( `a theme with ${ name } does not hide or move it`, async ( {
@@ -177,7 +184,7 @@ for ( const [ name, content ] of Object.entries( THEMES ) ) {
 			} )
 		).toEqual( [
 			'rgb(255, 255, 255)',
-			'rgba(0, 0, 0, 0.5)',
+			'rgba(0, 0, 0, 0.8)',
 			'rgb(255, 255, 255)',
 		] );
 		await button.click();

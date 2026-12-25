@@ -2,6 +2,7 @@ import { documentBody, documentRoot } from './dom.js';
 import { createEmitter, EVENT_NAMES } from './events.js';
 import {
 	focusedElement,
+	hasFocusRing,
 	isSupported,
 	moveFocus,
 	returnFocus,
@@ -154,12 +155,14 @@ export function createLightbox(
 		const controller = new AbortController();
 		const { signal } = controller;
 		const previous = focusedElement();
+		const hasRing = hasFocusRing( opener );
 		let shell: ReturnType< typeof buildShell > | undefined;
 		try {
 			shell = buildShell( {
 				labels: settings.labels,
 				lang: readLanguage( settings.lang, opener ),
 				dir: readDirection( settings.dir, opener ),
+				className: settings.className,
 			} );
 			const { dialog, backdrop, close } = shell;
 			const listen = (
@@ -215,7 +218,7 @@ export function createLightbox(
 			body.append( dialog );
 			dialog.showModal();
 			// Chrome starts on the first button, where Enter would close.
-			moveFocus( dialog );
+			moveFocus( dialog, hasRing );
 			// The page may stop it, hide every dialog, take this one away or
 			// call destroy() while focus moves. A modal dialog nobody sees would
 			// block the page. The question also makes the browser work out where

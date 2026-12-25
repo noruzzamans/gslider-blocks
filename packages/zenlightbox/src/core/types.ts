@@ -77,6 +77,12 @@ export interface ZenLightboxOptions {
 	/** Language of the dialog. Taken from the page when empty. */
 	lang?: string;
 	dir?: 'auto' | 'ltr' | 'rtl';
+	/**
+	 * Classes for the dialog, with spaces between them. Each has letters,
+	 * digits, `-` and `_`, and does not start with a digit, `-`, `is-`, `has-`
+	 * or `zenlightbox`. Others are left out.
+	 */
+	className?: string;
 	/** A click on the dark background closes. True by default. */
 	closeOnBackdrop?: boolean;
 	/**

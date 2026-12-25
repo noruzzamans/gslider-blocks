@@ -37,6 +37,10 @@ a {
 	padding-top: 4rem;
 }
 
+.demo-theme {
+	--zenlightbox-control-size: 56px;
+}
+
 #marker {
 	padding: 0.5rem;
 	background: #e8f0fe;

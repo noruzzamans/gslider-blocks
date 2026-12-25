@@ -1,4 +1,8 @@
-import { MAX_LABEL_LENGTH, MAX_LANGUAGE_LENGTH } from './constants.js';
+import {
+	MAX_CLASS_NAME_LENGTH,
+	MAX_LABEL_LENGTH,
+	MAX_LANGUAGE_LENGTH,
+} from './constants.js';
 import { readListeners } from './events.js';
 import { isLabelText, readLabels } from './labels.js';
 import { report } from './report.js';
@@ -92,6 +96,7 @@ export const CORE_OPTIONS = {
 	labels: { type: 'object', read: readLabels< keyof ZenLightboxLabels > },
 	lang: { type: 'string', max: MAX_LANGUAGE_LENGTH, default: '' },
 	dir: { type: 'enum', values: [ 'auto', 'ltr', 'rtl' ], default: 'auto' },
+	className: { type: 'string', max: MAX_CLASS_NAME_LENGTH, default: '' },
 	closeOnBackdrop: { type: 'boolean', default: true },
 	scrollLock: {
 		type: 'enum',

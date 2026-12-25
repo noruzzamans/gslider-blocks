@@ -27,6 +27,12 @@ const MODULES = {
 const CLASSIC_SCRIPT = 'src/global.ts';
 const STYLESHEET = 'src/styles/index.css';
 
+/** The single stylesheets: name in dist/styles/, and source file. */
+const STYLES = {
+	tokens: 'src/styles/tokens.css',
+	core: 'src/styles/core.css',
+};
+
 /** @type {import('esbuild').BuildOptions} */
 const shared = {
 	absWorkingDir: ROOT,
@@ -99,6 +105,7 @@ await Promise.all( [
 		outfile: 'dist/zenlightbox.min.css',
 		minify: true,
 	} ),
+	build( { ...shared, entryPoints: STYLES, outdir: 'dist/styles' } ),
 ] );
 
 writeDeclarations();

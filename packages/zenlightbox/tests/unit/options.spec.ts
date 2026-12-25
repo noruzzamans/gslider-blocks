@@ -373,7 +373,8 @@ describe( 'readOptions', () => {
 		};
 		readOptions( new Proxy( {}, { ownKeys: fail } ), [] );
 		readOptions( new Proxy( {}, { getOwnPropertyDescriptor: fail } ), [] );
-		expect( takeWarning() ).toContain( '"on"' );
+		// One of the first ten names.
+		expect( takeWarning() ).toContain( '"items"' );
 		warned.mockImplementation( fail );
 		readOptions( { a: 1 }, [] );
 		takeWarning();

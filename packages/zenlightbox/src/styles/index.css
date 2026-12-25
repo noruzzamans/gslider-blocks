@@ -1,2 +1,3 @@
 /* Imports every stylesheet of the library. The build writes it to dist/zenlightbox.css. */
+@import "./tokens.css";
 @import "./core.css";

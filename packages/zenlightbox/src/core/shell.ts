@@ -8,11 +8,26 @@ export interface ShellOptions {
 	readonly labels: Readonly< Record< 'dialog' | 'close', Label > >;
 	readonly lang: string;
 	readonly dir: 'ltr' | 'rtl';
+	readonly className: string;
 }
 
+/**
+ * The class tokens a site may add. The library's own names and those of its
+ * states are left out.
+ */
+const readTokens = ( className: string ) =>
+	className
+		.split( /\s+/ )
+		.filter(
+			( token ) =>
+				/^[a-z_][\w-]*$/i.test( token ) &&
+				! /^(is-|has-|zenlightbox)/i.test( token )
+		);
+
 /** Builds the tree of the dialog. It is not in the document yet. */
-export function buildShell( { labels, lang, dir }: ShellOptions ) {
+export function buildShell( { labels, lang, dir, className }: ShellOptions ) {
 	const dialog = createElement( 'dialog', 'zenlightbox' );
+	dialog.classList.add( ...readTokens( className ) );
 	setAttr( dialog, 'aria-label', formatLabel( labels.dialog, {}, lang ) );
 	setAttr( dialog, 'autofocus', true );
 	setAttr( dialog, 'lang', lang || false );

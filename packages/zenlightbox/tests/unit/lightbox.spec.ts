@@ -932,9 +932,16 @@ describe( 'focus on close', () => {
 		focus = vi.spyOn( HTMLElement.prototype, 'focus' );
 	} );
 	afterEach( () => {
-		for ( const [ options ] of focus.mock.calls ) {
-			expect( options ).toEqual( { preventScroll: true } );
-		}
+		focus.mock.calls.forEach( ( [ options ], index ) => {
+			// Only the dialog is told whether its focus ring shows.
+			const { localName } = focus.mock.contexts[ index ] as Element;
+			expect( options ).toEqual( {
+				preventScroll: true,
+				...( localName === 'dialog' && {
+					focusVisible: options?.focusVisible,
+				} ),
+			} );
+		} );
 		focus.mockRestore();
 	} );
 
@@ -1192,6 +1199,130 @@ it.each( [
 	lightbox.destroy();
 } );
 
+it( 'shows a focus ring on the dialog when the opener had one', () => {
+	const preventScroll = true;
+	const focus = vi.spyOn( HTMLElement.prototype, 'focus' );
+	const opener = document.createElement( 'button' );
+	const other = document.createElement( 'button' );
+	document.body.append( opener, other );
+	/** What the dialog is told, when these elements match these selectors. */
+	const told = (
+		answers: [ of: Element, selector: string ][] | null,
+		given: HTMLElement | null = opener
+	) => {
+		const matches = vi
+			.spyOn( Element.prototype, 'matches' )
+			.mockImplementation( function ( this: Element, selector ) {
+				if ( ! answers ) {
+					throw new DOMException( 'No', 'SyntaxError' );
+				}
+				return answers.some(
+					( [ of, name ] ) => of === this && name === selector
+				);
+			} );
+		const { lightbox } = create();
+		focus.mockClear();
+		lightbox.open( 0, { opener: given } );
+		matches.mockRestore();
+		const at = focus.mock.contexts.indexOf( parts().dialog );
+		const options = { ...focus.mock.calls[ at ]![ 0 ] };
+		lightbox.destroy();
+		expect( options.preventScroll ).toBe( true );
+		return 'focusVisible' in options ? options.focusVisible : 'browser';
+	};
+	const RING = ':focus-visible';
+	const FOCUS = ':focus-within';
+	expect(
+		told( [
+			[ opener, RING ],
+			[ opener, FOCUS ],
+		] )
+	).toBe( true );
+	// A key after a click: the browser knows it, the opener has no ring yet.
+	expect( told( [ [ opener, FOCUS ] ] ) ).toBe( 'browser' );
+	// A click that gave the opener no focus.
+	expect( told( [] ) ).toBe( false );
+	other.focus( { preventScroll } );
+	expect( told( [ [ other, FOCUS ] ] ) ).toBe( false );
+	// The close before gave it to the opener.
+	other.focus( { preventScroll } );
+	expect( told( [ [ other, RING ] ] ) ).toBe( true );
+	// Nobody can say.
+	expect( told( [ [ other, RING ] ], null ) ).toBe( 'browser' );
+	expect( told( null ) ).toBe( 'browser' );
+	focus.mockRestore();
+} );
+
+it( 'takes the ring away that the browser gave the dialog', () => {
+	const opener = document.createElement( 'button' );
+	document.body.append( opener );
+	const calls: string[] = [];
+	const { focus, blur } = HTMLElement.prototype;
+	let hasRing = true;
+	for ( const [ name, method ] of Object.entries( { focus, blur } ) ) {
+		vi.spyOn( HTMLElement.prototype, name as 'focus' ).mockImplementation(
+			function ( this: HTMLElement, options ) {
+				if ( this.localName === 'dialog' ) {
+					calls.push( name );
+				}
+				method.call( this, options );
+			}
+		);
+	}
+	const matches = vi
+		.spyOn( Element.prototype, 'matches' )
+		.mockImplementation( function ( this: Element ) {
+			return this !== opener && hasRing;
+		} );
+	const run = () => {
+		calls.length = 0;
+		const { lightbox } = create();
+		lightbox.open( 0, { opener } );
+		lightbox.destroy();
+		return [ ...calls ];
+	};
+	expect( run() ).toEqual( [ 'blur', 'focus' ] );
+	hasRing = false;
+	expect( run() ).toEqual( [ 'focus' ] );
+	matches.mockRestore();
+	vi.mocked( HTMLElement.prototype.focus ).mockRestore();
+	vi.mocked( HTMLElement.prototype.blur ).mockRestore();
+} );
+
+it( 'puts the classes of a site on the dialog', () => {
+	const classes = ( className: unknown ) => {
+		const { lightbox } = create( { className } as ZenLightboxOptions );
+		lightbox.open();
+		const { className: found } = parts().dialog;
+		lightbox.destroy();
+		logged.mockClear();
+		return found;
+	};
+	const none = classes( '' );
+	expect( none ).toBe( 'zenlightbox is-open' );
+	const given = ( className: unknown ) =>
+		classes( className ).replace( /^zenlightbox | ?is-open$/g, '' );
+	expect( given( 'brand dark' ) ).toBe( 'brand dark' );
+	expect( given( '\n _a \t B-2__c  brand brand ' ) ).toBe(
+		'_a B-2__c brand'
+	);
+	expect( given( 'a'.repeat( 500 ) ) ).toHaveLength( 500 );
+	expect( given( 'isle hashtag zen-lightbox' ) ).toBe(
+		'isle hashtag zen-lightbox'
+	);
+	for ( const value of [
+		'1x a<b x;y -a é "a" a.b',
+		'is-closing Is-Open HAS-caption zenlightbox zenlightbox-close ZenLightbox--a',
+		'a'.repeat( 501 ),
+		5,
+		null,
+		[ 'brand' ],
+		{ toString: () => 'brand' },
+	] ) {
+		expect( classes( value ) ).toBe( none );
+	}
+} );
+
 it( 'keeps the wheel and the keys in the dialog', () => {
 	const { lightbox } = create();
 	lightbox.open();
@@ -1279,6 +1410,7 @@ export function types( lightbox: ZenLightboxInstance ) {
 		items: [ { src: 'a.jpg' } ],
 		labels: { close: 'Fermer' },
 		closeOnBackdrop: false,
+		className: 'brand',
 		scrollLock: 'root',
 		returnFocus: 'current',
 		focusFallback: document.querySelector< HTMLElement >( 'main' ),
@@ -1296,6 +1428,8 @@ export function types( lightbox: ZenLightboxInstance ) {
 	lightbox.index = 1;
 	// @ts-expect-error No such option.
 	createLightbox( { ...options, item: list } );
+	// @ts-expect-error A string with spaces.
+	createLightbox( { className: [ 'brand' ] } );
 	// @ts-expect-error No such choice.
 	createLightbox( { returnFocus: 'fallback' } );
 	// @ts-expect-error No such choice.
