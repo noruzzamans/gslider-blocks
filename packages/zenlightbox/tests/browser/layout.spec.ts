@@ -426,7 +426,7 @@ test.describe( 'the helpers see', () => {
 		expectNoOverlap( await controlBoxes( page ) );
 		await page.addStyleTag( {
 			content:
-				'.zenlightbox .zenlightbox-close { position: fixed; inset: 16px auto auto 80px }',
+				'.zenlightbox .zenlightbox-close { position: fixed; inset: 16px auto auto 20px }',
 		} );
 		const boxes = await controlBoxes( page );
 		expect( () => expectNoOverlap( boxes ) ).toThrow( 'Close' );

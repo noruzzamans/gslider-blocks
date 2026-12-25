@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import type {} from '../../src/global.js';
 import type { ImageItem, ZenLightboxInstance } from '../../src/index.js';
 import { expect, test } from './helpers/base.js';
+import { opened } from './helpers/layout.js';
 
 const FILES = '/tests/fixtures/';
 const items = [ 1, 2, 3 ].map( ( number ) => ( {
@@ -22,8 +23,8 @@ type Given = {
 };
 
 /** Opens the first item and waits for its image. */
-const open = ( page: Page, list: Items = items, options: Given = {} ) =>
-	page.evaluate(
+const open = async ( page: Page, list: Items = items, options: Given = {} ) => {
+	await page.evaluate(
 		async ( [ given, more ] ) => {
 			const lightbox = window.ZenLightbox.createLightbox( {
 				items: given,
@@ -40,6 +41,8 @@ const open = ( page: Page, list: Items = items, options: Given = {} ) =>
 		},
 		[ list, options ] as const
 	);
+	await opened( page );
+};
 
 const zoomTo = (
 	page: Page,

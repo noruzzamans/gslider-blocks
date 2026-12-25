@@ -5,6 +5,7 @@
 import type { Page } from '@playwright/test';
 import type {} from '../../src/global.js';
 import { expect, expectFailures, test } from './helpers/base.js';
+import { opened } from './helpers/layout.js';
 
 const ID = 'aB3_-xYz901';
 const YOUTUBE = 'https://www.youtube-nocookie.com';
@@ -22,8 +23,8 @@ const ITEMS = [
 /** Every request that left the demo server, with its `Referer`. */
 let outside: { url: string; referer: string | undefined }[];
 
-const open = ( page: Page ) =>
-	page.evaluate( ( items ) => {
+const open = async ( page: Page ) => {
+	await page.evaluate( ( items ) => {
 		const lightbox = window.ZenLightbox.createLightbox( { items } );
 		const log: string[] = [];
 		lightbox.on( 'video', ( { detail } ) => {
@@ -32,6 +33,8 @@ const open = ( page: Page ) =>
 		Object.assign( window, { lightbox, log } );
 		lightbox.open();
 	}, ITEMS );
+	await opened( page );
+};
 const log = ( page: Page ) =>
 	page.evaluate( () => ( window as unknown as { log: string[] } ).log );
 const call = ( page: Page, name: 'goTo' | 'close', index = 0 ) =>
