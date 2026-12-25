@@ -14,7 +14,9 @@ const focused = ( page: Page ) =>
 	} );
 const dialog = ( page: Page ) => page.locator( 'dialog' );
 const isOpen = ( page: Page ) =>
-	expect( dialog( page ) ).toHaveClass( 'zenlightbox is-open' );
+	expect( dialog( page ) ).toHaveClass(
+		/^zenlightbox (is-single )?is-open$/
+	);
 const isGone = ( page: Page ) => expect( dialog( page ) ).toHaveCount( 0 );
 
 test.describe( 'with the lightbox', () => {

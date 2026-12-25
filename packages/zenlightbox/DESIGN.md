@@ -421,6 +421,8 @@ The last seven belong to modules. They are on the instance from #1566 on, and ea
 | `+` or `=`, `-`, `0` | Zoom in, zoom out, back to fitted; only with `shortcuts` | #1576 |
 | Space | Plays and pauses the slideshow; only with `shortcuts` | #1582 |
 
+One listener on the dialog gets every key, asks the handlers in turn, the one added last first, and ends with the guard against scrolling. It stops the event there, so a slider of the page that listens on the document does not move behind the dialog. A script that listens in the capture phase still gets it first.
+
 Apart from Escape and Tab, a key is left alone while Ctrl, Cmd or Alt is held, and while focus is in a form field, in editable content, on a video, in the caption box or inside an element of the caller.
 
 ### Events
@@ -1192,6 +1194,8 @@ dialog.zenlightbox                         aria-label, lang, dir, autofocus; ope
 - A new list keeps the element of an image that is in both lists. It does not load again, fades in no second time and has no second `load`.
 - An image is hidden until it is loaded and decoded, and then fades in.
 - The arrows and the counter are left out when there is one item.
+- The arrows and the counter are left out when there is one item. Without `loop` the arrow at an end is `disabled`, and focus goes to the other one first.
+- Every press on an arrow counts, also a quick second one. The exception is the second half of a double click on the opener, which can land there.
 - A click closes only when it begins and ends on the background or on the close button. The second half of a double click does not count, or a double click on the opener would open and close, and neither does a click with Ctrl, which opens the context menu on a Mac.
 - The library waits for the animations inside the dialog that run and will end, for `CLOSE_TIMEOUT` at most. One that repeats without end or is paused is not waited for.
 - No element gets an `id`, unless ARIA needs one; it then ends in a random part.
@@ -1367,7 +1371,7 @@ A modal dialog stops clicks and focus on the page behind, but not its scroll. `s
 - **Wheel with Ctrl** is the zoom of the browser and is left alone.
 - **Touch:** `touch-action: none`, so neither one finger nor two move or zoom the page.
 - **A drag that starts on the background** is cancelled: Safari scrolls the page when it passes the edge of the window.
-- **No event is stopped.** A script of the page still gets each one.
+- **No event but `keydown` is stopped.** A script of the page still gets each of the others.
 
 `scrollLock: 'root'` adds `overflow: hidden` on `<html>`, or on `<body>` where the window takes its overflow from there: when `<html>` is `visible`, `<body>` has `auto`, `scroll` or `hidden`, and neither has a containment, also one through `container-type` or `content-visibility`. With the rule on `<html>` such a body would become a scroller of its own. One as high as the window would then lose the place on the page, and a sticky element would let go. A theme that insists on another overflow of the body with `!important` may keep the scroll of the window, and the place stays. The place of the scrollbar stays free through `scrollbar-gutter: stable`, and in Safari, which gives that place away, through `padding-inline-end`. Lightboxes that are open are counted, and the last one frees the root. An attribute that was not there before is gone afterwards. On paper the rules do not apply. The page is never scrolled by the library.
 
@@ -1648,6 +1652,8 @@ The icons are drawn for this project.
 | 2026-12-25 | The dialog resets the text styles that a page sets for its own text, but not font, weight, direction or language | Capitals, wide letters or a hidden pointer of the page are not meant for the lightbox; the others are the choice of the site or belong to the language | No reset; `all: initial` | Decided, #1560 |
 | 2026-12-25 | `className` drops names that start with `is-`, `has-` or `zenlightbox` | They are the states and parts of the library: `is-open` from a site would take the fade away | Any name | Decided, #1560 |
 | 2026-12-25 | A theme that sets buttons with `!important` changes the controls | Of 29 installed themes one stretches the close button and one gives it other colours; none hides it. Fighting it would take `!important` in every rule, also from a site that wants its own look | `!important` on size and colours | Decided, #1560 |
+| 2026-12-25 | The dialog stops every `keydown`, also one it does not use | A slider of the page may listen on the document and does not ask where focus is | Stopping only the keys that are used: PageDown would still move the slider | Decided, #1565 |
+| 2026-12-25 | An arrow or End that does nothing at an end without `loop` is cancelled all the same | It would scroll the page behind | Leaving it to the browser | Decided, #1565 |
 | 2026-12-25 | Touch zoom takes route A or route B | Only a run on real phones can tell | Version 1 without touch zoom | Open, #1551 |
 | 2026-12-25 | `--zenlightbox-font-size` is `max(0.875rem, 0.875em)` | With `rem` alone the text is 8.75 pixels in a theme that sets the root to 62.5 % and the body back to 16 pixels. With `em` alone it does not follow a visitor who asks for larger text when the theme sets the body in pixels. The larger of the two is right in both | `0.875rem`, `0.875em` | Decided, #1560 |
 | 2026-12-25 | The focus outline stays white and is drawn 4 pixels inside the button | Over a white image an outline outside the button is 1:1 against it, and at the edge only its inner side can be seen. At -4 pixels it has 12.6:1 on both sides | A second outline colour, which adds a custom property | Decided, #1560 |

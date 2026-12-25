@@ -216,6 +216,28 @@ for ( const [ name, content ] of Object.entries( THEMES ) ) {
 			'row-gap',
 			'0px'
 		);
+		// The arrows, a mirrored one and one as it is drawn.
+		for ( const [ name, x, tip ] of [
+			[ 'previous', 16, 'left' ],
+			[ 'next', 1220, 'right' ],
+		] as const ) {
+			const arrow = page.locator( `.zenlightbox-arrow--${ name }` );
+			const place = ( await arrow.boundingBox() )!;
+			expect( place ).toEqual( {
+				x,
+				y: expect.any( Number ),
+				width: 44,
+				height: 44,
+			} );
+			expect( Math.abs( place.y - 428 ) ).toBeLessThan( 40 );
+			expect(
+				await arrow.locator( 'svg' ).evaluate( ( node ) => {
+					const { width } = node.getBoundingClientRect();
+					const matrix = ( node as SVGSVGElement ).getScreenCTM()!;
+					return [ width, matrix.a < 0 ? 'left' : 'right' ];
+				} )
+			).toEqual( [ 24, tip ] );
+		}
 		await button.click();
 		await expect( page.locator( 'dialog' ) ).toHaveCount( 0 );
 		expect( await events( page ) ).toEqual( [ 'open', 'button', 'close' ] );
