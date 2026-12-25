@@ -11,7 +11,7 @@ test.beforeEach( ( { page } ) => page.goto( '/demo/index.html' ) );
 
 test( 'the Tab order is the order of the list', async ( { page } ) => {
 	await page.click( '#open-toolbar' );
-	for ( const name of [ 'Close', 'Mark', 'Done', 'Previous' ] ) {
+	for ( const name of [ 'Mark', 'Done', 'Close', 'Previous' ] ) {
 		await page.keyboard.press( 'Tab' );
 		await expect(
 			page.getByRole( 'button', { name, exact: true } )
@@ -22,6 +22,13 @@ test( 'the Tab order is the order of the list', async ( { page } ) => {
 		buttons( page ).nth( 1 ).boundingBox(),
 	] );
 	expect( done!.x ).toBeGreaterThanOrEqual( mark!.x + mark!.width );
+	// The close button is the last of the same line.
+	const close = ( await page.locator( '.zenlightbox-close' ).boundingBox() )!;
+	expect( close.x ).toBeGreaterThanOrEqual( done!.x + done!.width );
+	expect( close.y + close.height / 2 ).toBeCloseTo(
+		done!.y + done!.height / 2,
+		0
+	);
 } );
 
 test( 'a press runs the function of the page', async ( { page } ) => {

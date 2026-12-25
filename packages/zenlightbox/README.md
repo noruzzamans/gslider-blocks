@@ -533,7 +533,7 @@ A label is a text or a function that gets the values of the placeholders and ret
 | `playVideoNamed` | `Play video: {text}` | `{text}` | The same with `alt` |
 | `embedPlayer` | `{provider} video player` | `{provider}` | Name of the player frame |
 | `embedNotice` | `Playing this video loads content from {provider}.` | `{provider}` | The line under the play button |
-| `counter` | `{current} of {total}` | `{current}`, `{total}` | The visible position |
+| `counter` | `{current} of {total}` | `{current}`, `{total}` | The visible position. Its place is as wide as the text of the last item: with a function of your own, keep the others no longer |
 | `imagePosition` | `Image {current} of {total}` | `{current}`, `{total}` | Name of the slide of an image, spoken on arrival |
 | `videoPosition` | `Video {current} of {total}` | `{current}`, `{total}` | The same for a video |
 | `itemPosition` | `Item {current} of {total}` | `{current}`, `{total}` | The same for an element |

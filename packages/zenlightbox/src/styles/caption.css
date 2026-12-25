@@ -66,16 +66,20 @@
 	padding-block: 12px max(12px, env(safe-area-inset-bottom));
 }
 
-/* Who zooms in looks at the image, and the pan buttons stand at its lower edge. */
-.zenlightbox.is-zoomed .zenlightbox-caption {
-	max-block-size: 100%;
-}
-
 /* What is not an image has controls or text where a long caption would lie. */
 .zenlightbox .zenlightbox-slide {
 	padding-block-end: calc(
 		var(--zenlightbox-stage-padding) + var(--zenlightbox-caption-cover, 0px)
 	);
+}
+
+/*
+ * It stays in the middle of the stage as long as it is clear of the caption
+ * there, so the arrows do not come down to the controls of a video. Without the
+ * property this is not valid, which makes it `none`.
+ */
+.zenlightbox .zenlightbox-slide :is(.zenlightbox-media, .zenlightbox-error) {
+	translate: 0 min(var(--zenlightbox-caption-cover) / 2, 50cqb - 50%);
 }
 
 /* In a low window the row of thumbnails and a caption leave the item no room. */
@@ -85,6 +89,14 @@
 		max-block-size: min(var(--zenlightbox-caption-max-height), 52px);
 		padding-block: 4px;
 	}
+}
+
+/*
+ * Who zooms in looks at the image, and the pan buttons stand at its lower edge.
+ * After the rule for a low window, which has the same weight.
+ */
+.zenlightbox.is-zoomed .zenlightbox-caption {
+	max-block-size: 100%;
 }
 
 /* Inside the box, which would cut it off. */

@@ -147,6 +147,38 @@ test( 'a long caption covers no video, element or message', async ( {
 			.toBeLessThanOrEqual( ( await boxOf( page, CAPTION ) ).y );
 		expect( await boxOf( page, '.zenlightbox-stage' ) ).toEqual( stage );
 	}
+
+	// Where there is room it stays in the middle, clear of the arrows' height.
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await show( page, 1 );
+	const middle = async ( selector: string ) => {
+		const { y, height } = await boxOf( page, selector );
+		return y + height / 2;
+	};
+	await expect
+		.poll( async () =>
+			Math.abs(
+				( await middle( '.is-current .zenlightbox-video' ) ) -
+					( await middle( '.zenlightbox-stage' ) )
+			)
+		)
+		.toBeLessThan( 1 );
+} );
+
+test( 'in a low window with thumbnails it does not cover a zoomed image', async ( {
+	page,
+	baseURL,
+} ) => {
+	await page.setViewportSize( { width: 844, height: 390 } );
+	await loadDemo( page, baseURL! );
+	await openGallery( page, 3, {}, LIST );
+	await tool( page, 'thumbnails' ).click();
+	await tool( page, 'zoom-in' ).click();
+	await expect( page.locator( '.zenlightbox-pan' ) ).toBeVisible();
+	const stage = await boxOf( page, '.zenlightbox-stage' );
+	expect( ( await boxOf( page, CAPTION ) ).y ).toBeGreaterThanOrEqual(
+		stage.y + stage.height - 0.5
+	);
 } );
 
 test( 'a player in a low window takes the row, and the arrows stay', async ( {
