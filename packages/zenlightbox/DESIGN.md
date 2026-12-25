@@ -1294,7 +1294,7 @@ Every rule has a proof: a check that fails when the rule is broken. A pull reque
 | No request of its own | No telemetry and no fetch. The only requests are the loads of the media elements and, after a press, one player | Lint and build check #1549; request count #1595 |
 | Options by known keys | A reader loops over its own list of keys, never over the keys of its input, and copies an own property that passes its check into an object without a prototype. Nothing is merged recursively | Unit tests #1553; random input #1596 |
 | Content cannot configure | An attribute gives item fields only. No option, function, element, `blob:` or `data:` address comes from an attribute, and nothing is read from a global, the page address or storage. The one global that is read is the constructor of the slide engine | Unit tests #1553, #1555, #1572 |
-| Styles in the stylesheet | No style element, no `style` attribute and no rule from script. Script sets custom properties only | Lint and build check #1549; strict page #1594 |
+| Styles in the stylesheet | No style element, no `style` attribute and no rule from script. Script sets custom properties only | Lint and build check #1549, except for the last sentence, which review keeps; strict page #1594 |
 | Strict policies | The library runs under the policy below, with Trusted Types and without a Trusted Types policy of its own | Browser test #1594 |
 | Limits | Lists, texts and numbers are capped, a load times out, and a wrong number leaves the state unchanged | Unit tests #1554, #1555, #1564, #1575; large galleries #1600 |
 | Hostile pages | The real `<body>` and the base address are read through the prototype getters, so an element named `body` or `baseURI` cannot stand in for them | Unit tests #1554, #1557; browser test #1597 |
@@ -1378,21 +1378,28 @@ The constants of the touch gestures come with the route that #1551 chooses.
 
 Two gates (#1549) fail on these: the lint of `src/`, and `scripts/check-build.mjs`, which reads every file in `dist/`. Both match whole names and call forms, so a word inside a label does not trip them.
 
+They stop a mistake, not somebody who hides a call on purpose. What neither can see is listed below the table.
+
 | Group | Forbidden |
 | :--- | :--- |
-| Markup from strings | `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `document.writeln`, `DOMParser`, `createContextualFragment`, `srcdoc`, `setHTMLUnsafe`, `parseHTMLUnsafe` |
-| Code from strings | `eval`, `new Function`, a string given to `setTimeout` or `setInterval`, `javascript:` |
-| Styles from script | `createElement( 'style' )`, `createElement( 'link' )`, `setAttribute( 'style', … )`, `cssText`, `insertRule`, `adoptedStyleSheets`, `document.styleSheets` |
-| Scripts from script | `createElement( 'script' )`, dynamic `import()`, `importScripts`, `Worker`, `document.currentScript`, `import.meta.url` |
-| Storage | `document.cookie`, `localStorage`, `sessionStorage`, `indexedDB`, `caches` |
-| Requests | `fetch`, `XMLHttpRequest`, `sendBeacon`, `WebSocket`, `EventSource` |
-| Messages and history | `postMessage`, `addEventListener( 'message', … )`, `history.pushState`, `history.replaceState`, `location.hash` |
+| Markup from strings | `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `document.writeln`, `DOMParser`, `createContextualFragment`, `srcdoc`, `setHTML`, `setHTMLUnsafe`, `parseHTML`, `parseHTMLUnsafe`, `execCommand` |
+| Code from strings | `eval`, `new Function`, `Function()`, `constructor( '…' )`, a string given to `setTimeout` or `setInterval`, `javascript:`, an event handler attribute such as `setAttribute( 'onclick', … )` |
+| Styles from script | `createElement( 'style' )`, `createElement( 'link' )`, `setAttribute( 'style', … )`, `element.style = …`, `cssText`, `insertRule`, `adoptedStyleSheets`, `document.styleSheets`, `CSSStyleSheet`, `attributeStyleMap` |
+| Scripts from script | `createElement( 'script' )`, dynamic `import()`, `importScripts`, `Worker`, `SharedWorker`, `serviceWorker`, `document.currentScript`, `import.meta` |
+| Storage | `document.cookie`, `cookieStore`, `localStorage`, `sessionStorage`, `indexedDB`, `caches` |
+| Requests | `fetch`, `fetchLater`, `XMLHttpRequest`, `sendBeacon`, `WebSocket`, `EventSource`, `WebTransport`, `RTCPeerConnection` |
+| Messages and history | `postMessage`, `addEventListener( 'message', … )`, `onmessage`, `history.pushState`, `history.replaceState`, `location.hash` |
 | Trusted Types | `trustedTypes`, `createPolicy` |
 | Imports | `swiper`, `@wordpress/…`, an import alias of the plugin |
 | Names | `gslider`, and the name of the vendored lightbox script |
-| Addresses | Any `http://` or `https://` literal except `https://www.youtube-nocookie.com`, `https://player.vimeo.com` and `http://www.w3.org/2000/svg` |
+| Addresses | Any literal with `http://`, `https://`, `ws://`, `wss://` or `ftp://`, or that starts with `//host`, except `https://www.youtube-nocookie.com`, `https://player.vimeo.com` and `http://www.w3.org/2000/svg` |
 
-- Version 1 has no exception. A later issue that needs one names the exact files in both gates and records it here. A comment that switches a rule off is not used.
+- Version 1 has no exception. A later issue that needs one names the exact files in both gates (a block in `eslint.config.mjs`, an entry in `EXCEPTIONS` of `scripts/check-build.mjs`) and records it here. A comment that switches a rule off has no effect in `src/`.
+- `createElementNS()` and `setAttributeNS()` count like the forms without a namespace, and tag and attribute names count in any letter case.
+- The second gate also reads the source maps, which hold `src/` with its comments. So a comment in `src/` names nothing from the table and holds no address. The message says when a finding is in a map, with the source file and line.
+- The words `write`, `eval`, `Worker`, `cookie`, `caches` and `fetch` count as a member, a key, a call or a whole string, not inside a sentence. The other names count everywhere.
+- Neither gate follows a value. Not found are: a name that is put together while the script runs; a tag, attribute or event name that reaches the call through a variable or a helper, such as `const type = 'message'`, except for `style` and `script`, which the lint refuses as a string; a variable that holds a text and is given to a timer; a `style` key handed to `Object.assign()`; the hash read out of `location.href`; and a request that a media element makes for its address. The strict page (#1594) and the counts of requests and storage (#1595) test what happens in a browser.
+- A direct write such as `element.style.color = …` is not found either. It is no `style` attribute in the eyes of a content security policy, and an engine works that way.
 - The plugin's own test (#1548) adds what only the plugin can check: every import in `src/` is relative and stays inside `src/`, no file of the package reaches outside it, and no line of `src/` holds a block name.
 
 ### Accessibility
@@ -1490,6 +1497,7 @@ The icons are drawn for this project.
 | 2026-12-25 | Unit tests run in Vitest with jsdom, bans in ESLint, browser tests in Playwright, random input with `fast-check` | See [Tools](#tools) | The plugin's own test and lint set-up, which would tie the package to the repository | Followed, #1546, #1549, #1550, #1596 |
 | 2026-12-25 | No CommonJS build | See [Build outputs](#build-outputs) | Both formats | Followed, #1546 |
 | 2026-12-25 | TypeScript stays on 6.0 (`~6.0.3`) | The TypeScript parser that the lint of #1549 needs supports versions below 6.1, and the README test of #1608 needs the compiler interface that version 7 no longer has under the same import | Version 7, once the parser supports it | Followed, #1546 |
+| 2026-12-25 | The two gates share one list of names, and the build check is a text search | A name added once counts in both. The lint reads code and sees what stands in a file; the search sees what the minifier put together and what the build added. It has no parser and takes a few milliseconds | A parser for the built files; two lists, which would drift apart | Followed, #1549 |
 | 2026-12-25 | Touch zoom takes route A or route B | Only a run on real phones can tell | Version 1 without touch zoom | Open, #1551 |
 | 2026-12-25 | `--zenlightbox-font-size` is `0.875rem` | It follows the size the visitor chose. A theme that makes the root size smaller makes this text smaller too, so #1560 measures it | `0.875em` | Open, #1560 |
 | 2026-12-25 | The focus outline stays white and is drawn against the dark face of the button | A white outline outside the button is lost over a white image | A second outline colour, which adds a custom property | Open, #1592 |

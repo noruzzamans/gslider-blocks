@@ -52,8 +52,14 @@ jobs:
       - name: Check Types
         run: npm --prefix packages/zenlightbox run typecheck
 
+      - name: Lint
+        run: npm --prefix packages/zenlightbox run lint
+
       - name: Run Unit Tests
         run: npm --prefix packages/zenlightbox run test
 
       - name: Build Package
         run: npm --prefix packages/zenlightbox run build
+
+      - name: Search the Build for Forbidden Code
+        run: npm --prefix packages/zenlightbox run check:build
