@@ -90,6 +90,33 @@ const readRoom = ( page: Page ) =>
 		};
 	} );
 
+/** The arrows that lie over a line of the message of an error. */
+const readTextUnderArrows = ( page: Page ) =>
+	dialog( page ).evaluate( ( node ) => {
+		const text = node.querySelector(
+			'.is-current .zenlightbox-error-text'
+		);
+		if ( ! text ) {
+			return [];
+		}
+		// The lines themselves: the box of the text may be wider.
+		const range = document.createRange();
+		range.selectNodeContents( text );
+		const lines = [ ...range.getClientRects() ];
+		return [ ...node.querySelectorAll( '.zenlightbox-arrow' ) ]
+			.filter( ( arrow ) => {
+				const box = arrow.getBoundingClientRect();
+				return lines.some(
+					( line ) =>
+						line.right > box.left + 0.5 &&
+						line.left < box.right - 0.5 &&
+						line.bottom > box.top + 0.5 &&
+						line.top < box.bottom - 0.5
+				);
+			} )
+			.map( ( arrow ) => arrow.getAttribute( 'aria-label' ) );
+	} );
+
 /**
  * The player before the press and the message of an error stay inside the stage,
  * and their button and text inside them. What does not fit scrolls: focus brings
@@ -240,6 +267,10 @@ async function checkLayout( page: Page ) {
 		).toEqual( [] );
 	}
 
+	expect(
+		await readTextUnderArrows( page ),
+		'arrows over the message of an error'
+	).toEqual( [] );
 	await expectTextInReach( page );
 
 	const row = part( page, 'thumbnails' );
