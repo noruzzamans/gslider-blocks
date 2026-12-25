@@ -376,12 +376,12 @@ Methods:
 
 | Method | What it does | Added by |
 | :--- | :--- | :--- |
-| `open( index = 0, { opener } )` | Opens at `index`, clamped to the list, and returns true. A fraction and any value that is no number count as 0. Returns false when a `beforeopen` listener cancelled, when there is no item, no engine, no support or no `<body>`, when the dialog or the engine cannot start or the page hides every dialog, and after `destroy()`. The answer is there at once, so a click handler can decide about `preventDefault()`. While open it acts as `goTo( index )` | #1557; engine and move: #1561 |
+| `open( index = 0, { opener } )` | Opens at `index`, clamped to the list, and returns true. A fraction and any value that is no number count as 0. Returns false when a `beforeopen` listener cancelled, when there is no item, no engine, no support or no `<body>`, when the dialog or the engine cannot start or the page hides every dialog, and after `destroy()`. The answer is there at once, so a click handler can decide about `preventDefault()`. While open it acts as `goTo( index )`, so an index outside the list gives false there, and so does a call without an index: it stays where it is | #1557; engine and move: #1561 |
 | `close()` | Starts closing. False when not open, already closing, or cancelled by `beforeclose`. The `close` event follows after the closing animation | #1557 |
-| `goTo( index, { animate = true } )` | Moves to `index`. False while closed, for the current index, and when `index` is not a whole number in range | #1561 |
+| `goTo( index, { animate = true } )` | Moves to `index`. False while closed or closing, for the current index, and when `index` is not a whole number in range. True means that the engine was asked: `index` moves with `change`, which may come later. Known limit: until then the old item is the current one, so with an engine that answers late a call back to it gives false and the move goes on | #1561 |
 | `next()` | One item forward. Wraps around when `loop` is true; false at the end when it is not, and with one item. An engine may drop the move while another one runs; the method has returned true by then | #1565 |
 | `prev()` | One item back, by the same rules | #1565 |
-| `setItems( items )` | Replaces the list, while open or closed. While open the current index is kept when it still exists, otherwise the last item is shown; an empty list closes | #1561 |
+| `setItems( items )` | Replaces the list, while open or closed. While open the current index is kept when it still exists, otherwise the last item is shown, with one `change`; an empty list closes with the cause `api`. A value that is no list counts as an empty one | #1561 |
 | `update()` | Fits the current item to the viewport again. The library calls it on a resize; a page needs it only after it changed the size of the dialog itself. Does nothing while closed | #1563 |
 | `destroy()` | Closes without animation when open, removes every element, listener and timer, emits `destroy`, then drops all listeners | #1557 |
 | `on( type, handler )` | Adds a listener and returns a function that removes it. The same handler twice counts once | #1552 |
@@ -464,14 +464,17 @@ A listener receives one event object. Two events can be cancelled with `preventD
 - Each `open` is followed by exactly one `close`. When a script of the page closes the dialog itself, there is no `beforeclose`. The same when it takes the dialog out of the document, puts it somewhere else with `append()` or a similar method, or replaces the body: the dialog is modal no more, `isOpen` is false at once, and one observer notices it before the next task of the page. A dialog that is moved with `moveBefore()` stays modal and open. The page is then free, focus is returned and `close` is emitted. A call of `open()`, `close()` or `destroy()` before that does the same first.
 - A method may be called from any listener:
 
-  | Called from | `open()` | `close()` | `destroy()` |
+  | Called from | `open()`, `goTo()` | `close()` | `destroy()` |
   | :--- | :--- | :--- | :--- |
   | `beforeopen` | false: one is on its way | false: nothing is open, use `preventDefault()` | Nothing is built, and the outer `open()` returns false |
-  | `open` | false: it is open | Closes; the outer `open()` still returns true | The same |
-  | `beforeclose` | false: it is open | false: it is about to close | Closes at once, also when a listener cancelled; the outer `close()` returns false |
-  | `close` | Opens again | false | Ends the instance |
+  | `open`, `change`, `settle` | Move to the item | Closes; the outer `open()` or `goTo()` still returns true | The same |
+  | `beforeclose` | false: it is about to close | false: it is about to close | Closes at once, also when a listener cancelled; the outer `close()` returns false |
+  | `close` | `open()` opens again, `goTo()` gives false | false | Ends the instance |
   | `destroy` | false | false | Does nothing |
 
+- `setItems()` works in every listener. In `beforeopen` the new list counts for this open: the index is moved into it, and `open()` returns false when it is empty.
+- When `setItems()` gets an empty list while open, the old list stays until the dialog is gone, so `beforeclose` and `close` carry the item that was shown. A `beforeclose` listener that cancels keeps the lightbox open with the old list. `items` is empty in a `close` listener.
+- A move that is on its way when the lightbox closes may still be answered during the fade: `change` can come between `beforeclose` and `close`, and focus then goes by the item shown last.
 - An event that a listener causes reaches its listeners before the outer event goes on to the next one. `destroy()` drops all listeners: those that have not had the outer event do not get it.
 - `open()` during the closing fade ends the fade first. When a `close` listener opens the lightbox in that moment, the outer `open()` returns false.
 - A listener that throws is reported with one `console.error`. The others still run.
@@ -1038,7 +1041,12 @@ Rules for every engine:
 - `mount()` runs after `showModal()`, because the stage has no size before. If it throws, the dialog is removed and `open()` returns false.
 - `goTo()` may finish later. The engine emits `change` before the `settle` of the same move, one `settle` for a burst of moves, and nothing for the first item at open.
 - A drag ends in a fixed order: `dragend`, then the `change` it causes in the same task, then `settle`. A drag that ends on the item it began on emits no `change`.
+- A `tap` is a press that did not become a drag. The second press of a double click is none, because the first may have hit the opener and the lightbox would close at once, and neither is one with Ctrl, which opens the context menu on a Mac.
 - An engine may drop a `next()` or `prev()` made while a move runs.
+- `update( { slides, index } )` ends the move or the drag in progress and shows the new list at `index`, with no event.
+- A listener of the page may close the lightbox or give it another list in the middle of a `change`: an engine has to bear `destroy()` and `update()` while it calls a handler.
+- The core does not trust the order: it ignores a `change` to the current index or to no item, a `settle` without a `change` before it, and every event before `mount()` has returned or after `destroy()`.
+- When `mount()` throws, `destroy()` is called once, and an error there is not told a second time. When another method throws, it is reported and the lightbox goes on; a `goTo()` that throws returns false.
 - The styles of the stage, the track and the slides belong to the engine. The core and the modules write no style property on those three elements.
 - `setDragEnabled( false )` stops the track from following the pointer. Whether it also ends a drag in progress is not part of the contract.
 - `duration` is in milliseconds; 0 means no animation. `createZoom` exists only when `capabilities.touchZoom` is true.
@@ -1644,6 +1652,10 @@ The icons are drawn for this project.
 | 2026-12-25 | The first publish on npm is version `0.1.0` | One path for every release | A placeholder version before it | Open, #1631 |
 | 2026-12-25 | With the thumbnail row above the item, a later choice, the element order follows the eye | A focus order that differs from the visual order confuses keyboard users | The order of version 1 | Open, #1647 |
 | 2026-12-25 | The built-in engine, once it exists, becomes the default in both builds | The first example of the README then works with one import | No default in the module build | Open, #1659 |
+| 2026-12-25 | `open()` without an index on an open lightbox stays where it is and returns false | A page that binds its handler twice must not throw the visitor back to the first item | Moving to the first item, the default index | Decided, #1561 |
+| 2026-12-25 | `goTo()` compares with the item that is current now, not with the one on its way | One index has one meaning, and it moves with `change` | Comparing with the last call, which needs a second index | Decided, #1561 |
+| 2026-12-25 | `setItems( [] )` keeps the old list until the dialog is gone, and for good when a `beforeclose` listener cancels | The events carry the item that was shown, and an open lightbox always has an item | An empty list at once, with events without an item | Decided, #1561 |
+| 2026-12-25 | `setItems()` with a value that is no list counts as an empty one | `createLightbox()` reads a wrong `items` the same way | Ignoring the call | Decided, #1561 |
 
 An issue that settles an open entry adds a new line with its date and leaves the old one in place.
 
