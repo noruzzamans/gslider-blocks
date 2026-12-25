@@ -13,7 +13,7 @@ ZenLightbox shows images and videos of a page in a layer above it. It is built o
 Three facts to know before you choose it:
 
 - **You supply the slide engine.** Version 1 moves between items through Swiper, which is not part of the package. See [Requirements](#requirements).
-- **There is no fullscreen button and no zoom with two fingers in this version.** See [Browser support and limits](#browser-support-and-limits).
+- **There is no fullscreen button on an iPhone, and the zoom with two fingers is not yet tried on a phone.** See [Browser support and limits](#browser-support-and-limits).
 - **A YouTube or Vimeo item contacts the video host only after a press on play.** See [Privacy and page policy](#privacy-and-page-policy).
 
 ## Requirements
@@ -270,6 +270,7 @@ What not every page needs is a module. The option with its name turns it on or o
 | :--- | :--- | :--- |
 | `counter` | yes | The position, such as "3 of 12" |
 | `caption` | yes | The caption under the item |
+| `fullscreen` | yes | A button that fills the screen with the lightbox. It is not there where the browser has no fullscreen for elements, as on an iPhone. Closing the lightbox leaves fullscreen |
 | `zoom` | yes | Zoom of images, up to where the file has no more detail. See [Zoom](#zoom) |
 | `video` | yes | Items of the type `video` |
 | `embed` | yes | Items of the types `youtube` and `vimeo` |
@@ -295,6 +296,7 @@ const lightbox = createLightbox( { items, engine, modules: [ counter, caption ] 
 | clicks the image with a mouse or a pen | Zooms to that place, and back | `zoomClick: false` |
 | turns the mouse wheel | Zooms at the pointer | `zoomWheel: false` |
 | pinches on a trackpad | The same | `zoom: false` |
+| moves two fingers on a touch screen | Zooms around the place between them | `zoom: false` |
 | presses `+`, `=`, `-` or `0` | In, in, out, and back to the fitted image | `shortcuts: false` |
 
 While an image is zoomed, the arrow keys and four buttons move it, and a drag does not change the item. A change of item takes the zoom back.
@@ -310,7 +312,7 @@ const lightbox = createLightbox( {
 } );
 ```
 
-On a touch screen the buttons zoom. Two fingers and a double tap do not zoom the image.
+The zoom with two fingers was tested with events made by a script and is not yet tried on a phone. One finger does not move a zoomed image yet, the four buttons do. A double tap does not zoom.
 
 ### Slideshow
 
@@ -389,9 +391,9 @@ const lightbox = createLightbox( {
 } );
 ```
 
-The IDs of the library are `zoom-out`, `zoom-in`, `zoom-reset`, `slideshow` and `thumbnails`. A button of your own needs another one; `fullscreen`, `download`, `share`, `rotate-left`, `rotate-right`, `flip` and `text` are reserved too.
+The IDs of the library are `zoom-out`, `zoom-in`, `zoom-reset`, `slideshow`, `thumbnails` and `fullscreen`. A button of your own needs another one; `download`, `share`, `rotate-left`, `rotate-right`, `flip` and `text` are reserved too.
 
-The option `icons` replaces drawings of the library. Its keys are those of the type `IconName`: `close`, `error`, `previous`, `next`, `playVideo`, `zoomIn`, `zoomOut`, `zoomReset`, `play`, `pause`, `thumbnails` and `pan`, the arrow of the four buttons that move a zoomed image.
+The option `icons` replaces drawings of the library. Its keys are those of the type `IconName`: `close`, `error`, `previous`, `next`, `playVideo`, `zoomIn`, `zoomOut`, `zoomReset`, `play`, `pause`, `thumbnails`, `enterFullscreen`, `exitFullscreen` and `pan`, the arrow of the four buttons that move a zoomed image.
 
 ## Reference
 
@@ -418,7 +420,7 @@ A value of another type or outside its range counts as missing, and one warning 
 | `lang` | `string` | `''` | up to 35 characters | Language of the dialog. Taken from the page when empty |
 | `dir` | `'auto' \| 'ltr' \| 'rtl'` | `'auto'` | | Direction of the dialog. `auto` takes that of the opener |
 | `className` | `string` | `''` | up to 500 characters | Classes for the dialog, with spaces between them. One that starts with `is-`, `has-` or `zenlightbox` is left out |
-| `toolbar` | `(string \| ToolbarButton)[]` | `zoom-out`, `zoom-in`, `slideshow`, `thumbnails` | | The buttons, in this order. See [Toolbar and icons](#toolbar-and-icons) |
+| `toolbar` | `(string \| ToolbarButton)[]` | `zoom-out`, `zoom-in`, `slideshow`, `thumbnails`, `fullscreen` | | The buttons, in this order. See [Toolbar and icons](#toolbar-and-icons) |
 | `icons` | `Partial<Record<IconName, Icon>>` | the drawings of the library | | Other drawings, by name |
 | `shortcuts` | `boolean` | `true` | | The keys `+`, `=`, `-` and `0` of the zoom, and Space for the slideshow |
 | `closeOnBackdrop` | `boolean` | `true` | | A click beside the item closes |
@@ -428,6 +430,7 @@ A value of another type or outside its range counts as missing, and one warning 
 | `on` | `object` | none | | Listeners by the name of the event, the same as calls of `on()` |
 | `counter` | `boolean` | `true` | | The module `counter` |
 | `caption` | `boolean` | `true` | | The module `caption` |
+| `fullscreen` | `boolean` | `true` | | The module `fullscreen` |
 | `thumbnails` | `boolean` | `false` | | The module `thumbnails` |
 | `thumbnailsOpen` | `boolean` | `true` | | Whether the row is shown at open. In a window lower than 480 pixels it starts hidden |
 | `zoom` | `boolean` | `true` | | The module `zoom` |
@@ -467,7 +470,7 @@ None of them throws. A method that belongs to a module returns whether it change
 | `zoomOut` | boolean | One step out. Module `zoom` |
 | `zoomTo` | boolean | `zoomTo( ratio, { x, y } )` zooms to a ratio, at a point of the window if you give one. Module `zoom` |
 | `zoomReset` | boolean | Back to the fitted image. Module `zoom` |
-| `toggleFullscreen` | boolean | For a module of your own. The library has none that provides it, so it returns false |
+| `toggleFullscreen` | boolean | Enters or leaves fullscreen. `true` or `false` says which. Returns whether it asked the browser, which may refuse outside a click or a key press. Module `fullscreen` |
 | `toggleSlideshow` | boolean | Plays or pauses. `true` or `false` says which. Module `slideshow` |
 | `toggleThumbnails` | boolean | Shows or hides the row, in the same way. Module `thumbnails` |
 | `destroy` | nothing | Closes at once and removes every element, listener and timer. It cannot be opened again |
@@ -500,6 +503,7 @@ Beside `createLightbox()` and `bindGallery()` the package exports:
 | `zoom` | `index`, `ratio`, `previousRatio` | no | The ratio changed. 1 is the fitted image |
 | `video` | `index`, `item`, `playing` | no | A video file started or stopped |
 | `slideshow` | `playing` | no | The slideshow began to play, or stopped |
+| `fullscreen` | `active` | no | The lightbox fills the screen, or no longer does |
 | `beforeclose` | `index`, `item`, `cause` | yes | Before it closes. `cause` is `api`, `button`, `escape` or `backdrop`. The browser may close it all the same |
 | `close` | `index`, `item` | no | The dialog is gone. Once for each `open` |
 | `destroy` | nothing | no | The last event of a lightbox |
@@ -547,6 +551,8 @@ A label is a text or a function that gets the values of the placeholders and ret
 | `slideshowPaused` | `Slideshow paused` | | Spoken when it stops |
 | `showThumbnails` | `Show thumbnails` | | The button for the row while that is hidden |
 | `hideThumbnails` | `Hide thumbnails` | | The button for the row while that is shown |
+| `enterFullscreen` | `Enter fullscreen` | | The fullscreen button |
+| `exitFullscreen` | `Exit fullscreen` | | The same while fullscreen is on |
 
 <!-- /reference:labels -->
 
@@ -738,8 +744,8 @@ In Firefox 110 and 111 the lightbox opens, but those versions ignore the attribu
 **Known limits of this version**
 
 - **Nobody has tried it by hand on a phone or a tablet, or with a screen reader.** The list of those checks is in the repository, in `docs/manual-checks.md`.
-- **No zoom with two fingers and no double tap to zoom.** On a touch screen, use the zoom buttons.
-- **No fullscreen button.** A video keeps the one of its own controls.
+- **Zoom with two fingers is not yet tried on a phone.** One finger does not move a zoomed image, and a double tap does not zoom. The buttons do both.
+- **No fullscreen button on an iPhone.** Its browsers have fullscreen for videos only, so a video keeps the one of its own controls.
 - **Captions** are text or an element built in code, never a string of markup.
 - **Attributes** carry the fields of an item and no options.
 - **A list** has at most 2,000 items. A caption is cut after 5,000 characters.

@@ -708,7 +708,7 @@ How the modules behave:
 
 - **`counter`** is the first child of the toolbar. It is hidden from screen readers, because the live region says the position. It is not shown for one item.
 - **`caption`** shows text with its line breaks, or the caller's element. A long caption scrolls in its own box and can then be reached with Tab.
-- **`fullscreen`** puts the one child of the dialog into fullscreen, so every control is still there. Closing the lightbox leaves a fullscreen it entered.
+- **`fullscreen`** puts the one child of the dialog into fullscreen, so every control is still there. Closing the lightbox leaves a fullscreen it entered. One press of Escape does one thing: the first leaves fullscreen, also when the key stays down, and the next one closes.
 - **`thumbnails`** is a row of real buttons in a native horizontal scroller. A button of the toolbar shows and hides it. Its name says what a press does, so it has no `aria-pressed`. A hidden row has `display: none`: its buttons are out of the Tab order and its images are not loaded. Focus in it goes to that button, or to the dialog when the toolbar does not show it. Video, YouTube and Vimeo items have a play mark. Only 30 buttons on each side of the current item exist at a time, and one with focus stays until focus has left it. A press on a button changes the item; focus on it does not. The row scrolls smoothly to the current one, and at once when the buttons before it have changed. An item without a small image has an empty grey button: its large file is never loaded for the row. A gallery of one item has neither the row nor its button.
 - **`zoom`** works on image items. While an image is zoomed the arrow keys move it and four pan buttons are shown. The zoom goes back to fitted on every change of item.
 - **`slideshow`** is off until the visitor presses play. It waits while the mouse is over the stage, during a drag, while an image is zoomed, while a video plays and while the tab is hidden, and goes on afterwards. Keyboard focus on a control, or the button, pauses it until the visitor presses play again. It stops at the last item when `loop` is false.
@@ -1058,7 +1058,7 @@ Rules for every engine:
 - The core does not trust the order: it ignores a `change` to the current index or to no item, a `settle` without a `change` before it, and every event before `mount()` has returned or after `destroy()`.
 - When `mount()` throws, `destroy()` is called once, and an error there is not told a second time. When another method throws, it is reported and the lightbox goes on; a `goTo()` that throws returns false.
 - The styles of the stage, the track and the slides belong to the engine. The core and the modules write no style property on those three elements.
-- `setDragEnabled( false )` stops the track from following the pointer. Whether it also ends a drag in progress is not part of the contract.
+- `setDragEnabled( false )` stops the track from following the pointer. It also cancels a drag in progress: the track goes back to the current item, `dragend` is told and no `change`, and the same press moves nothing more (#1579).
 - `duration` is in milliseconds; 0 means no animation. `createZoom` exists only when `capabilities.touchZoom` is true.
 
 The core turns `change` and `settle` into the public events of the same names. From `tap` it learns about a click on the empty stage, which closes, and on an image, which zooms. A fake engine in `tests/unit/helpers/fakeEngine.ts` has the same interface, so everything above the engine is tested without a slide engine (#1561).
@@ -1105,6 +1105,7 @@ What it sets (#1562 checks each against the documentation of the engine or its r
 
 - Its events reach the handlers when none of its code runs any more, in the same task: a handler may call `destroy()`, and the slider cannot bear that in the middle of its own event.
 - It ends a move in the `transitionend` of the track. When no transition runs, because a theme forbids them or a second move went back to the start, the engine sends that event itself in the next frame.
+- It has no call that cancels a drag. For `setDragEnabled( false )` the engine clears `isTouched` and `isMoved` in its `touchEventsData`, which its documentation does not name, and calls `slideTo()` with the current slide. `tests/browser/engine.spec.ts` guards this when the version changes.
 - It leaves a `pointercancel` alone outside Safari. The engine ends the drag then.
 - Known limit: a drag that begins on a button with focus moves nothing until the pointer has left that button. The slider does this for every element it counts as a control.
 - A new list goes through `update( { slides } )`, which destroys the slider and creates it again at the index.
@@ -1145,6 +1146,11 @@ interface ZoomController {
 - While the ratio is above 1 the track does not follow a drag. The zoom resets on `change`, when the slide changes size, and at close.
 
 Touch (pinch, one-finger pan, double tap) is the library's own work, route B of the two that #1551 compared: #1579, #1580 and #1581 build it in `src/zoom/pinch.ts`, on the library's own controller. A pan that begins at the edge of the image hands the finger over to the track. The zoom of the engine, route A, stays off. [Phone check of touch zoom](#phone-check-of-touch-zoom) has the reason.
+
+- `reduceGesture( state, input )` makes every decision and touches nothing. `createPinchRecognizer()` gives it the pointer events of the stage and carries out what it says, one write in each frame.
+- The first two fingers on the stage are the pinch; a third does not count. A mouse and a pen never pinch.
+- The place of the image is counted from the start of the pinch, not from the last frame. Near the fitted size the image is held in the centre, and steps added up would lose the detail between the fingers there.
+- The track gets its drag back when the image is fitted and the last of the two fingers is up.
 
 `zoomDoubleTap` is the only public name this step adds.
 
@@ -1523,11 +1529,12 @@ The frame has a `title`, a fixed `allow` list (`autoplay; encrypted-media; pictu
 | `PAN_STEP` | 80 | Pixels per pan button or arrow key press | #1576 |
 | `WHEEL_ZOOM_RATE` | 0.002 | Wheel | #1577 |
 | `PINCH_ZOOM_RATE` | 0.01 | Trackpad pinch | #1577 |
+| `PINCH_MIN_DISTANCE` | 10 | Two fingers that land closer than this start no pinch, in CSS pixels | #1579 |
 | `ZOOM_SETTLE_DELAY` | 150 | End of a wheel or trackpad gesture, in ms | #1577 |
 | `MAX_VIDEO_SOURCES` | 8 | Files of one video item | #1583 |
 | `MAX_VIDEO_TRACKS` | 16 | Tracks of one video item | #1583 |
 
-The constants of the touch gestures come with #1579, #1580 and #1581.
+The other constants of the touch gestures come with #1580 and #1581.
 
 #### Forbidden code
 
@@ -1723,6 +1730,7 @@ The icons are drawn for this project.
 | 2026-12-25 | Both providers ship without `sandbox` for now | `demo/embed-check.html` compares a frame with and without it. No browser was checked yet: Chromium, Firefox and WebKit are all open, for both providers | The tokens without a check | Open, #1588 |
 | 2026-12-25 | A new list ends a player, also when its video is in the new list | The item gets another slide, and a frame that moves in the page loads again | Keeping it, which would ask the video host again without a press | Decided, #1588 |
 | 2026-12-25 | Touch zoom takes route B, the library's own gestures | With the engine's zoom, a drag at the edge of a zoomed image that does not begin outward never brought the next item, in three browser engines. No parameter changed it in Chrome | Route A, the zoom of the engine | Decided, #1551 |
+| 2026-12-25 | A pinch cancels a drag through the private marks of the slider | Its parameters `shortSwipes` and `longSwipes` are documented, but the first finger would stay a drag that goes on once the image is fitted again | The two parameters | Decided, #1579 |
 
 An issue that settles an open entry adds a new line with its date and leaves the old one in place.
 

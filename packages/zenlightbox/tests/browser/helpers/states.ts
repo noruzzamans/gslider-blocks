@@ -319,6 +319,14 @@ const STATES = {
 			await hasClass( page, 'is-playing' );
 		},
 	},
+	fullscreen: {
+		module: 'fullscreen',
+		async open( page, options ) {
+			await openLoaded( page, AT.image, options );
+			await tool( page, 'fullscreen' ).click();
+			await hasClass( page, 'is-fullscreen' );
+		},
+	},
 	'controls faded': {
 		module: 'idle',
 		async open( page, options ) {

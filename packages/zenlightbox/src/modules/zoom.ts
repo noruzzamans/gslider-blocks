@@ -11,6 +11,7 @@ import type {
 import type { Point } from '../engines/engine.js';
 import { createZoomController } from '../zoom/controller.js';
 import { filePixelWidth, itemMaxRatio, wheelRatio } from '../zoom/math.js';
+import { createPinchRecognizer } from '../zoom/pinch.js';
 
 /** The buttons that move a zoomed image, and the way it goes on the screen. */
 const PAN = [
@@ -109,6 +110,7 @@ function setup( api: ModuleApi ) {
 	let run: Run | null = null;
 	/** The ratio where a pinch of Safari began. */
 	let pinchStart: number | null = null;
+	let canDrag = true;
 	/** The fingers on the stage. */
 	const touches = new Set< number >();
 
@@ -148,8 +150,44 @@ function setup( api: ModuleApi ) {
 		);
 	}
 
+	/** The track follows a drag of a fitted image that no finger zooms. */
+	function fitDrag() {
+		const isFree = ratio <= 1 && ! pinch?.isHeld;
+		if ( isFree !== canDrag ) {
+			canDrag = isFree;
+			// The track of a single item never follows a drag.
+			if ( ! isFree || lightbox.items.length > 1 ) {
+				engine.setDragEnabled( isFree );
+			}
+		}
+	}
+
+	/** The ratio before the fingers came. */
+	let pinchFrom = 1;
+	const pinch = engine.capabilities.touchZoom
+		? null
+		: createPinchRecognizer( {
+				stage: api.elements.stage,
+				controller,
+				signal,
+				onStart() {
+					endRun();
+					pinchFrom = ratio;
+					api.setState( 'zooming', true );
+					fitDrag();
+				},
+				onEnd( isCut ) {
+					api.setState( 'zooming', false );
+					if ( ! isCut && pinchFrom !== ratio ) {
+						sayLevel();
+					}
+				},
+				onRelease: fitDrag,
+		  } );
+
 	/** Ends a zoom by hand. Returns the ratio before it. */
 	function endRun() {
+		pinch?.stop();
 		if ( ! run ) {
 			return ratio;
 		}
@@ -163,6 +201,9 @@ function setup( api: ModuleApi ) {
 
 	/** Zooms by hand, once in each frame. */
 	function zoomByHand( to: number, { clientX, clientY }: MouseEvent ) {
+		if ( pinch?.isActive ) {
+			return;
+		}
 		if ( ! run ) {
 			run = {
 				from: ratio,
@@ -359,16 +400,13 @@ function setup( api: ModuleApi ) {
 		}
 		if ( isZoomed !== previousRatio > 1 ) {
 			api.setState( 'zoomed', isZoomed );
-			// The track of a single item never follows a drag.
-			if ( isZoomed || lightbox.items.length > 1 ) {
-				engine.setDragEnabled( ! isZoomed );
-			}
+			fitDrag();
 		}
 		const { index } = attached ?? lightbox;
 		// On a change the position of the new item is said after it, and only the
 		// last text is heard.
 		// A zoom by hand says it once, at its end.
-		if ( ! run ) {
+		if ( ! run && ! pinch?.isActive ) {
 			sayLevel();
 		}
 		api.emit( 'zoom', { index, ratio, previousRatio } );

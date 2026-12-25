@@ -48,6 +48,8 @@ export interface ZenLightboxEventMap {
 	};
 	/** The slideshow began to play, or stopped. */
 	slideshow: { playing: boolean };
+	/** The lightbox fills the screen, or no longer does. */
+	fullscreen: { active: boolean };
 	/** Can be cancelled. The browser may close the dialog all the same. */
 	beforeclose: {
 		index: number;
@@ -166,6 +168,11 @@ export interface ZenLightboxOptions {
 	counter?: boolean;
 	/** The caption under the item. True by default. */
 	caption?: boolean;
+	/**
+	 * The fullscreen button. True by default; it is absent where the browser has
+	 * no fullscreen for elements.
+	 */
+	fullscreen?: boolean;
 	/** Zoom of images. True by default. This and the next four: module `zoom`. */
 	zoom?: boolean;
 	/** What one step adds to the ratio or takes away, 0.1 to 2. 0.5 by default. */
@@ -344,6 +351,9 @@ export interface ZenLightboxLabels {
 	/** Names of the button for the row, while it is hidden and while it is shown. */
 	showThumbnails: Label;
 	hideThumbnails: Label;
+	/** The button for fullscreen. It has the second name while that is on. */
+	enterFullscreen: Label;
+	exitFullscreen: Label;
 }
 
 /**
