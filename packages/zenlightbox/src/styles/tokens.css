@@ -5,7 +5,7 @@
  */
 :where(.zenlightbox) {
 	--zenlightbox-backdrop-color: #000;
-	--zenlightbox-backdrop-opacity: 0.9;
+	--zenlightbox-backdrop-opacity: 0.95;
 	--zenlightbox-color: #fff;
 	--zenlightbox-font-family: inherit;
 	/* The visitor's size, also where the theme makes the root size smaller. */

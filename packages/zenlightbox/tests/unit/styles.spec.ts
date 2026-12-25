@@ -205,7 +205,7 @@ it.each( [
 /** Every custom property a page may set. A new one joins this list. */
 const PROPERTIES = {
 	'--zenlightbox-backdrop-color': '#000',
-	'--zenlightbox-backdrop-opacity': '0.9',
+	'--zenlightbox-backdrop-opacity': '0.95',
 	'--zenlightbox-color': '#fff',
 	'--zenlightbox-font-family': 'inherit',
 	'--zenlightbox-font-size': 'max(0.875rem, 0.875em)',

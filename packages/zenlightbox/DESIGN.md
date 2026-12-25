@@ -1293,7 +1293,7 @@ The defaults are set on `:where(.zenlightbox)`, which counts for nothing. A page
 | Property | Default | Used for | Added by |
 | :--- | :--- | :--- | :--- |
 | `--zenlightbox-backdrop-color` | `#000` | Colour of the background | #1560 |
-| `--zenlightbox-backdrop-opacity` | `0.9` | Opacity of the background | #1560 |
+| `--zenlightbox-backdrop-opacity` | `0.95` | Opacity of the background: text of the page behind cannot be read around a small image | #1560 |
 | `--zenlightbox-color` | `#fff` | Text and icons | #1560 |
 | `--zenlightbox-font-family` | `inherit` | Font of all text | #1560 |
 | `--zenlightbox-font-size` | `max(0.875rem, 0.875em)` | Size of the text of the dialog | #1560 |
