@@ -8,7 +8,6 @@ import { PanelBody, ToggleControl, BaseControl } from '@wordpress/components';
  */
 import {
 	ARROW_ICON_ALIGN,
-	VERTICAL_ALIGN,
 	NORMAL_HOVER,
 	BORDER_STYLES,
 	CAROUSEL_EFFECT_OPTIONS,
@@ -30,12 +29,12 @@ import BoxShadowSettingsControl from '@Components/box-shadow-control';
 import BackgroundControl from '@Components/background-control';
 import ImageControl from '@Components/image-control';
 import InspectorControl from '@Components/inspector-controls';
-import ResponsiveAlignmentControl from '@Components/responsive-alignment-control';
 import InputControls from '@Components/input-control';
 import SelectControls from '@Components/select-controls';
 import IconPicker from '@Components/icon-picker';
 import useInspectorEffects from './inspector/useInspectorEffects';
 import ShowHidePanel from './inspector/general/ShowHidePanel';
+import LayoutContentPanel from './inspector/general/LayoutContentPanel';
 
 const Inspector = ( { attributes, setAttributes } ) => {
 	const {
@@ -641,46 +640,12 @@ const Inspector = ( { attributes, setAttributes } ) => {
 				openPanels={ openPanels }
 				togglePanel={ togglePanel }
 			/>
-			<PanelBody
-				title={ __( 'Layout & Content Setting', 'gslider-blocks' ) }
-				opened={ openPanels.general === 'layout-content-setting' }
-				onToggle={ () =>
-					togglePanel( 'general', 'layout-content-setting' )
-				}
-			>
-				<ResponsiveRangeControl
-					label={ __( 'Height', 'gslider-blocks' ) }
-					rangeValue={ layoutHeight }
-					onChangeValue={ ( value ) =>
-						setAttributes( { layoutHeight: value } )
-					}
-					onUnitChange={ ( value ) =>
-						setAttributes( { layoutHeightUnits: value } )
-					}
-					deviceType={ deviceType }
-					units={ layoutHeightUnits }
-					resetFallbackValue={ {
-						px: '500',
-						'%': '50',
-						vh: '50',
-						vw: '50',
-						em: '20',
-						rem: '20',
-					} }
-				/>
-
-				<ResponsiveAlignmentControl
-					label={ __( 'Vertical Alignment', 'gslider-blocks' ) }
-					options={ VERTICAL_ALIGN }
-					alignmentValue={ verticalAlign }
-					setAlignmentValue={ ( value ) =>
-						setAttributes( { verticalAlign: value } )
-					}
-					deviceType={ deviceType }
-					setAttributes={ setAttributes }
-					className="gslider-vertical-alignment"
-				/>
-			</PanelBody>
+			<LayoutContentPanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				openPanels={ openPanels }
+				togglePanel={ togglePanel }
+			/>
 
 			<PanelBody
 				title={ __( 'Carousel Settings', 'gslider-blocks' ) }
