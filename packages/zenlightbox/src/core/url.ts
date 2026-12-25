@@ -27,7 +27,8 @@ const DATA_TYPES = [
 ];
 
 /** A width or a density between white space, or white space alone. */
-const DESCRIPTOR = /^[\t\n\f\r ]*(?:([1-9]\d{0,4}w|\d+(?:\.\d+)?x)[\t\n\f\r ]*)?$/;
+const DESCRIPTOR =
+	/^[\t\n\f\r ]*(?:([1-9]\d{0,4}w|\d+(?:\.\d+)?x)[\t\n\f\r ]*)?$/;
 
 /** Longest descriptor: room for a density that a script worked out. */
 const MAX_DESCRIPTOR_LENGTH = 20;
