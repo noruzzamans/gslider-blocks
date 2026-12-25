@@ -7,6 +7,7 @@ export const version: string = __ZENLIGHTBOX_VERSION__;
 export { isSupported } from './core/focus.js';
 export { createLightbox } from './core/lightbox.js';
 export type {
+	ChangeCause,
 	CloseCause,
 	ImageItem,
 	ItemType,
@@ -21,3 +22,4 @@ export type {
 	ZenLightboxOptions,
 } from './core/types.js';
 export { parseVideoUrl, type ParsedVideo } from './embed/parse.js';
+export type { EngineFactory } from './engines/engine.js';
