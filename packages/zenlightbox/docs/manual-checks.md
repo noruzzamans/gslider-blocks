@@ -139,10 +139,10 @@ Page: `index`. On a computer use the keyboard, on a phone swipe and double tap. 
 | ID | | Do | You hear | Waits for |
 | :--- | :--- | :--- | :--- | :--- |
 | R-01 | | Open "Open with all zoom buttons" | "Media viewer", once | |
-| R-02 | | Go through everything there is, to the end and back | "Close", "Previous", "Next", "Zoom out", "Reset zoom", "Zoom in". Never something of the page behind, such as "Clicked 0 times" | |
+| R-02 | | Go through everything there is, to the end and back | "Close", "Zoom out", "Reset zoom", "Zoom in", "Previous", "Next". Never something of the page behind, such as "Clicked 0 times" | |
 | R-03 | | Press "Next" once | One sentence: "Image 2 of 4: Grid 2" | |
 | R-04 | | On a computer: hold the right arrow key for two seconds, let go | One sentence, at the end | |
-| R-05 | | On `stress`, "The large image": press "Zoom in" three times, quickly | One zoom level, the last one, such as "Zoom 200%" | |
+| R-05 | | On `stress`, "The large image": press "Zoom in" three times, quickly | One zoom level, the last one, "Zoom 250%" | |
 | R-06 | | Go through the controls again while the image is zoomed | Also "Move image up", "Move image down", "Move image left", "Move image right" | |
 | R-07 | | Close | You are on the button that opened it | |
 | R-08 | | "Open with captions", press "Next" | The position and the caption, once | |
