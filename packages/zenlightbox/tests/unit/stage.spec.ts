@@ -394,6 +394,22 @@ describe( 'goTo', () => {
 		] );
 	} );
 
+	it( 'does not move what a getter of its options closed', () => {
+		const { lightbox, engine } = create();
+		lightbox.open();
+		const options = {
+			get animate() {
+				lightbox.close();
+				return true;
+			},
+		};
+		expect( lightbox.goTo( 1, options ) ).toBe( false );
+		expect( engine.calls.map( ( [ name ] ) => name ) ).toEqual( [
+			'mount',
+			'destroy',
+		] );
+	} );
+
 	it( 'says no when the engine throws', () => {
 		const { factory } = createFakeEngine();
 		const { lightbox } = create( {
@@ -503,6 +519,20 @@ describe( 'the engine', () => {
 		await later();
 		expect( log ).toEqual( [] );
 		expect( lightbox.index ).toBe( 0 );
+	} );
+
+	it( 'does not change what `close` tells while it is destroyed', () => {
+		const { factory } = createFakeEngine();
+		const { lightbox, log } = create( {
+			engine: () => ( {
+				...factory(),
+				destroy: () => lightbox.setItems( names( 'd' ) ),
+			} ),
+		} );
+		lightbox.open( 2 );
+		lightbox.close();
+		expect( log.at( -1 ) ).toBe( 'close 2 c' );
+		expect( lightbox.items ).toHaveLength( 1 );
 	} );
 
 	it( 'may be destroyed or closed inside `change`', () => {
@@ -640,7 +670,7 @@ describe( 'setItems', () => {
 		expect( files( lightbox ) ).toEqual( [ 'd', 'e', 'f', 'g' ] );
 		expect( Object.isFrozen( lightbox.items ) ).toBe( true );
 		expect( lightbox.index ).toBe( 1 );
-		expect( log ).toEqual( [] );
+		expect( log.splice( 0 ) ).toEqual( [ 'settle 1 e' ] );
 		expect( states() ).toEqual( [ 'off', 'on', 'off', 'off' ] );
 		expect( slides().filter( ( slide ) => old.includes( slide ) ) ).toEqual(
 			[]
@@ -659,7 +689,7 @@ describe( 'setItems', () => {
 		log.length = 0;
 		lightbox.setItems( names( 'd', 'e' ) );
 		expect( lightbox.index ).toBe( 1 );
-		expect( log ).toEqual( [ 'change 2>1 e api' ] );
+		expect( log ).toEqual( [ 'change 2>1 e api', 'settle 1 e' ] );
 		expect( states() ).toEqual( [ 'off', 'on' ] );
 		expect( engine.calls.at( -1 ) ).toEqual( [
 			'update',
@@ -691,7 +721,7 @@ describe( 'setItems', () => {
 		lightbox.open( 1 );
 		log.length = 0;
 		lightbox.setItems( names( 'd', 'e' ) );
-		expect( log ).toEqual( [] );
+		expect( log ).toEqual( [ 'settle 1 e' ] );
 		expect( calls.at( -1 )![ 0 ] ).toBe( 'update' );
 		lightbox.destroy();
 	} );
@@ -705,8 +735,45 @@ describe( 'setItems', () => {
 		lightbox.setItems( names( 'd', 'e', 'f' ) );
 		expect( dialogs()[ 0 ]!.className ).toBe( 'zenlightbox is-open' );
 		await later();
-		expect( log ).toEqual( [] );
+		// The move gets no `settle` of its own any more.
+		expect( log ).toEqual( [ 'settle 0 d' ] );
 		expect( lightbox.index ).toBe( 0 );
+		lightbox.destroy();
+	} );
+
+	it( 'gives one `settle` to a gallery that loads more', async () => {
+		for ( const async of [ false, true ] ) {
+			for ( const event of [ 'change', 'settle' ] as const ) {
+				const { lightbox, log } = create( {}, { async } );
+				lightbox.on( event, ( { detail } ) => {
+					const { length } = lightbox.items;
+					// The second time there is nothing more to load.
+					if ( detail.index === length - 1 ) {
+						lightbox.setItems( names( 'a', 'b', 'c' ) );
+					}
+				} );
+				lightbox.open();
+				log.length = 0;
+				lightbox.goTo( 2 );
+				await later();
+				expect( log ).toEqual( [ 'change 0>2 c api', 'settle 2 c' ] );
+				lightbox.destroy();
+			}
+		}
+	} );
+
+	it( 'settles a `change` that a `settle` listener causes', () => {
+		const { lightbox, log } = create();
+		lightbox.open();
+		lightbox.on( 'settle', () => lightbox.setItems( names( 'd', 'e' ) ) );
+		log.length = 0;
+		lightbox.goTo( 2 );
+		expect( log ).toEqual( [
+			'change 0>2 c api',
+			'settle 2 c',
+			'change 2>1 e api',
+			'settle 1 e',
+		] );
 		lightbox.destroy();
 	} );
 
@@ -758,6 +825,7 @@ describe( 'setItems', () => {
 		expect( log ).toEqual( [
 			'beforeclose 2 c api',
 			'change 2>1 e api',
+			'settle 1 e',
 			'close 1 e',
 		] );
 		expect( files( lightbox ) ).toEqual( [ 'd', 'e' ] );
@@ -852,7 +920,7 @@ describe( 'setItems', () => {
 		] );
 		expect( run( 'open', [ 'd', 'e' ] ) ).toEqual( [
 			true,
-			'beforeopen 2 c, open 2 c, change 2>1 e api, change 1>0 d api, settle 0 d, beforeclose 0 d api, close 0 d, destroy',
+			'beforeopen 2 c, open 2 c, change 2>1 e api, settle 1 e, change 1>0 d api, settle 0 d, beforeclose 0 d api, close 0 d, destroy',
 		] );
 		expect( run( 'open', [] ) ).toEqual( [
 			true,
@@ -860,11 +928,11 @@ describe( 'setItems', () => {
 		] );
 		expect( run( 'change', [ 'd' ] ) ).toEqual( [
 			true,
-			'beforeopen 2 c, open 2 c, change 2>0 a api, beforeclose 0 d api, close 0 d, destroy',
+			'beforeopen 2 c, open 2 c, change 2>0 a api, settle 0 d, beforeclose 0 d api, close 0 d, destroy',
 		] );
 		expect( run( 'beforeclose', [ 'd' ] ) ).toEqual( [
 			true,
-			'beforeopen 2 c, open 2 c, change 2>0 a api, settle 0 a, beforeclose 0 a api, close 0 d, destroy',
+			'beforeopen 2 c, open 2 c, change 2>0 a api, settle 0 a, beforeclose 0 a api, settle 0 d, close 0 d, destroy',
 		] );
 		expect( run( 'beforeclose', [] ) ).toEqual( [
 			true,
@@ -899,6 +967,7 @@ describe( 'setItems', () => {
 					...( isLater
 						? [
 								'change 2>0 d api',
+								'settle 0 d',
 								'beforeclose 0 d api',
 								'close 0 d',
 						  ]
@@ -907,6 +976,57 @@ describe( 'setItems', () => {
 				lightbox.destroy();
 			}
 		}
+	} );
+} );
+
+describe( 'focus inside a slide', () => {
+	/** Focuses a button in the current slide. */
+	const enter = () => {
+		// The dialog of jsdom does not take focus by itself.
+		dialogs()[ 0 ]!.tabIndex = -1;
+		const button = document.createElement( 'button' );
+		find( '.zenlightbox-slide.is-current' ).append( button );
+		button.focus();
+		expect( document.activeElement ).toBe( button );
+		return button;
+	};
+
+	it( 'goes to the dialog before the slide is left', () => {
+		const { lightbox } = create();
+		lightbox.open();
+		const [ dialog ] = dialogs();
+		const seen: unknown[] = [];
+		lightbox.on(
+			'change',
+			() => void seen.push( document.activeElement === dialog )
+		);
+		enter();
+		lightbox.goTo( 1 );
+		enter();
+		lightbox.setItems( names( 'd' ) );
+		expect( seen ).toEqual( [ true, true ] );
+		enter();
+		lightbox.setItems( names( 'e', 'f' ) );
+		expect( document.activeElement ).toBe( dialog );
+		// A control of the dialog keeps it.
+		const close = find( '.zenlightbox-close' );
+		close.focus();
+		lightbox.goTo( 1 );
+		lightbox.setItems( names( 'g' ) );
+		expect( document.activeElement ).toBe( close );
+		lightbox.destroy();
+	} );
+
+	it( 'may give a list of its own while it goes', () => {
+		const { lightbox } = create();
+		lightbox.open();
+		enter().addEventListener( 'blur', () =>
+			lightbox.setItems( names( 'd', 'e' ) )
+		);
+		lightbox.setItems( names( 'f', 'g', 'h', 'i' ) );
+		expect( lightbox.items ).toHaveLength( 4 );
+		expect( states() ).toEqual( [ 'on', 'off', 'off', 'off' ] );
+		lightbox.destroy();
 	} );
 } );
 

@@ -83,6 +83,7 @@ export function createLightbox(
 	let session: Session | null = null;
 	let isOpening = false;
 	let isDestroyed = false;
+	let isSettling = false;
 
 	/** Takes the dialog away and tells the listeners. */
 	function finish() {
@@ -94,10 +95,10 @@ export function createLightbox(
 		// with a call of a method. It finds a lightbox that is busy.
 		current.state = 'ending';
 		current.stopWaiting();
-		current.controller.abort();
 		const { dialog, opener, previous } = current;
 		// A listener of the page may give another list from here on.
 		const shown = { index, item: items[ index ]! };
+		current.controller.abort();
 		// The page behind cannot take focus. When it has it, the dialog was
 		// taken away and somebody went on, or another dialog lies above.
 		const focused = dialog.open ? focusedElement() : null;
@@ -166,6 +167,8 @@ export function createLightbox(
 	}
 
 	function goTo( at: unknown, options?: unknown ) {
+		// First: a getter of the page may close the lightbox.
+		const how = readKeys( options, MOVE_OPTIONS );
 		catchUp();
 		if (
 			session?.state !== 'open' ||
@@ -174,11 +177,21 @@ export function createLightbox(
 		) {
 			return false;
 		}
-		return session.stage.moveTo(
-			at,
-			'api',
-			readKeys( options, MOVE_OPTIONS )
-		);
+		return session.stage.moveTo( at, 'api', how );
+	}
+
+	/**
+	 * Takes focus out of a slide that goes away or becomes inert. Otherwise it
+	 * is lost, and no key reaches the dialog.
+	 */
+	function leaveStage() {
+		if (
+			session &&
+			session.state !== 'ending' &&
+			session.stage.element.contains( focusedElement() )
+		) {
+			moveFocus( session.dialog );
+		}
 	}
 
 	function tellChange( previousIndex: number, cause: ChangeCause ) {
@@ -186,7 +199,16 @@ export function createLightbox(
 		emitter.emit( 'change', { index, previousIndex, item, cause } );
 	}
 
+	function tellSettle() {
+		const before = isSettling;
+		isSettling = true;
+		emitter.emit( 'settle', { index, item: items[ index ]! } );
+		isSettling = before;
+	}
+
 	function replaceItems( list: readonly Readonly< ZenLightboxItem >[] ) {
+		// A listener for `blur` may give a list of its own. It comes first.
+		leaveStage();
 		const previousIndex = index;
 		const next = Math.max( 0, Math.min( index, list.length - 1 ) );
 		if ( ! session || session.state === 'ending' ) {
@@ -206,9 +228,21 @@ export function createLightbox(
 		}
 		items = list;
 		index = next;
-		session.stage.replace( list.length, next );
-		if ( next !== previousIndex ) {
+		const current = session;
+		current.stage.replace( list.length, next );
+		const isChanged = next !== previousIndex;
+		if ( isChanged ) {
 			tellChange( previousIndex, 'api' );
+		}
+		// Not when a listener went on from here. And a `settle` listener that
+		// gives a list each time must not call itself for ever.
+		if (
+			session === current &&
+			items === list &&
+			index === next &&
+			( isChanged || ! isSettling )
+		) {
+			tellSettle();
 		}
 	}
 
@@ -237,13 +271,10 @@ export function createLightbox(
 				signal,
 				onChange( previousIndex, cause ) {
 					index = stage.index;
+					leaveStage();
 					tellChange( previousIndex, cause );
 				},
-				onSettle: () =>
-					void emitter.emit( 'settle', {
-						index,
-						item: items[ index ]!,
-					} ),
+				onSettle: tellSettle,
 				onEmptyTap: () =>
 					void (
 						settings.closeOnBackdrop && startClose( 'backdrop' )

@@ -101,6 +101,48 @@ test( 'keeps focus out of the slides beside it', async ( { page } ) => {
 	).toHaveCount( 1 );
 } );
 
+test( 'takes focus out of a slide that goes', async ( { page } ) => {
+	await open( page );
+	/** Focuses a button in the current slide, whose blur gives two items. */
+	const enter = () =>
+		page.locator( '.is-current' ).evaluate( ( node ) => {
+			const { lightbox } = window as unknown as {
+				lightbox: ReturnType<
+					typeof window.ZenLightbox.createLightbox
+				>;
+			};
+			const button = document.createElement( 'button' );
+			node.append( button );
+			button.focus();
+			const list = ( length: number ) =>
+				Array.from( { length }, () => ( {
+					src: '/tests/fixtures/grid-1.png',
+				} ) );
+			Object.assign( window, {
+				give: () => {
+					button.addEventListener( 'blur', () =>
+						lightbox.setItems( list( 2 ) )
+					);
+					lightbox.setItems( list( 4 ) );
+				},
+			} );
+			return document.activeElement === button;
+		} );
+	const hasFocus = () =>
+		page
+			.locator( 'dialog' )
+			.evaluate( ( node ) => document.activeElement === node );
+	expect( await enter() ).toBe( true );
+	await goTo( page, 1 );
+	expect( await hasFocus() ).toBe( true );
+	expect( await enter() ).toBe( true );
+	await page.evaluate( () =>
+		( window as unknown as { give: () => void } ).give()
+	);
+	expect( await hasFocus() ).toBe( true );
+	await expect( page.locator( '.zenlightbox-slide' ) ).toHaveCount( 4 );
+} );
+
 test( 'keeps its place with the styles of a theme', async ( { page } ) => {
 	await page.addStyleTag( {
 		content: `

@@ -404,6 +404,7 @@ The last seven belong to modules. They are on the instance from #1566 on, and ea
 - **Focus that somebody moved stays.** When focus is, after the dialog is gone, neither where it was before the open nor nowhere, a script or the visitor put it there. That covers a focus handler of the opener that sends it on, a page that closes the dialog itself and focuses a field, and a second dialog above this one. A script that sends it to the element that had it before cannot be told from the browser, and the opener wins.
 - A `close` listener that moves focus has the last word.
 - The order at close is fixed: the dialog's own `close()`, removal of the tree, the return of focus, the `close` event.
+- **On a move or a new list** focus that is inside a slide goes to the dialog element before that slide becomes inert or is taken away. Focus on a control stays.
 - When focus falls out of the open dialog, for example because a button was blurred by a press on the stage, one `focusout` listener brings it back to the dialog element (#1565).
 - **The focus ring of the dialog** shows after a key and not after a mouse. Safari focuses no button that is clicked, and would take the click for a key. So the ring follows the `opener`, or what has focus: with a `:focus-visible` there the dialog has one, otherwise it has none. Without an `opener` the browser decides. In Firefox an opener that was clicked and got focus back has no ring of its own, so Enter on it gives the dialog none either.
 - One internal function, `moveFocus( element, focusVisible )` in `src/core/focus.ts`, moves focus, always with `preventScroll: true`. No other file of the package calls `focus()`.
@@ -446,7 +447,7 @@ A listener receives one event object. Two events can be cancelled with `preventD
 | `beforeopen` | `{ index: number; item: ZenLightboxItem; opener: HTMLElement \| null; originalEvent: Event \| null }` | yes | Before anything is built. `originalEvent` is the click when `bindGallery` opens (#1572), otherwise null | #1557 |
 | `open` | `{ index: number; item: ZenLightboxItem; opener: HTMLElement \| null }` | no | The dialog is open | #1557 |
 | `change` | `{ index: number; previousIndex: number; item: ZenLightboxItem; cause: ChangeCause }` | no | The current index changed. Not emitted for the first item at open | #1561 |
-| `settle` | `{ index: number; item: ZenLightboxItem }` | no | The move to the current item has finished; also after `setItems()` while open (#1569) | #1561 |
+| `settle` | `{ index: number; item: ZenLightboxItem }` | no | The move to the current item has finished; also after `setItems()` while open, for the item that is shown then | #1561 |
 | `load` | `{ index: number; item: ZenLightboxItem }` | no | The media of an item is ready. Also for a neighbour that was loaded ahead, with its own index | #1563 |
 | `error` | `{ index: number; item: ZenLightboxItem; reason: ErrorReason }` | no | An item failed and shows the error state. Also for a neighbour | #1564 |
 | `fullscreen` | `{ active: boolean }` | no | Fullscreen was entered or left, as the browser reports it | #1571 |
@@ -473,6 +474,7 @@ A listener receives one event object. Two events can be cancelled with `preventD
   | `destroy` | false | false | Does nothing |
 
 - `setItems()` works in every listener. In `beforeopen` the new list counts for this open: the index is moved into it, and `open()` returns false when it is empty.
+- `setItems()` while open ends with one `settle`. Called from a `settle` listener it gives another one only when the index changed, so a listener that always gives a list does not call itself for ever.
 - When `setItems()` gets an empty list while open, the old list stays until the dialog is gone, so `beforeclose` and `close` carry the item that was shown. A `beforeclose` listener that cancels keeps the lightbox open with the old list. `items` is empty in a `close` listener.
 - A move that is on its way when the lightbox closes may still be answered during the fade: `change` can come between `beforeclose` and `close`, and focus then goes by the item shown last.
 - An event that a listener causes reaches its listeners before the outer event goes on to the next one. `destroy()` drops all listeners: those that have not had the outer event do not get it.
