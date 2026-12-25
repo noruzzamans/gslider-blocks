@@ -171,22 +171,22 @@ async function expectTextInReach( page: Page ) {
 	await isSeen( 'button' );
 	// WebKit is still on the way of one press when the next comes at once, and
 	// leaves that one out. So each waits for what it did, as a person does.
-	const pressUntil = ( key: string, name: 'button' | 'start' | 'end' ) =>
+	const pressUntil = ( key: string, ...names: ( 'button' | 'start' | 'end' )[] ) =>
 		expect
 			.poll(
 				async () => {
 					await page.keyboard.press( key );
-					return ( await read() )[ name ];
+					const seen = await read();
+					return names.every( ( name ) => seen[ name ] );
 				},
 				{
-					message: `${ key } brings the ${ name } into sight`,
+					message: `${ key } brings into sight: ${ names }`,
 					intervals: [ 100 ],
 				}
 			)
 			.toBe( true );
 	await pressUntil( 'ArrowDown', 'end' );
-	await pressUntil( 'ArrowUp', 'start' );
-	await isSeen( 'button' );
+	await pressUntil( 'ArrowUp', 'button', 'start' );
 }
 
 /** Every stop, reached with Tab, can be seen where its middle is. */
