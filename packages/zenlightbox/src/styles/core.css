@@ -135,8 +135,13 @@ dialog.zenlightbox[open] {
 .zenlightbox .zenlightbox-slide {
 	position: relative;
 	z-index: auto;
-	display: block;
+	/* The item is in the middle, and `cqi` and `cqb` are the space it has. */
+	display: grid;
 	flex: none;
+	grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+	gap: 0;
+	place-items: center;
+	container-type: size;
 	box-sizing: border-box;
 	inline-size: 100%;
 	max-inline-size: none;
@@ -144,6 +149,57 @@ dialog.zenlightbox[open] {
 	max-block-size: none;
 	margin: 0;
 	padding: var(--zenlightbox-stage-padding);
+}
+
+/*
+ * As large as fits, and never larger than the file. The script sets the ratio
+ * and the width when the item has both sizes: the box is there before the file.
+ * Without them `inline-size` and `aspect-ratio` are not valid, which makes them
+ * `auto`, and the image has the size of its file.
+ */
+.zenlightbox :is(.zenlightbox-media, .zenlightbox-image) {
+	position: relative;
+	display: block;
+	box-sizing: border-box;
+	inline-size: min(
+		var(--zenlightbox-media-width),
+		100cqi,
+		100cqb * var(--zenlightbox-media-ratio)
+	);
+	min-inline-size: 0;
+	max-inline-size: 100cqi;
+	block-size: auto;
+	min-block-size: 0;
+	max-block-size: 100cqb;
+	aspect-ratio: var(--zenlightbox-media-ratio);
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.zenlightbox .zenlightbox-media {
+	z-index: auto;
+	container-type: normal;
+}
+
+.zenlightbox .zenlightbox-image {
+	object-fit: contain;
+	border-radius: var(--zenlightbox-media-radius);
+	box-shadow: none;
+	opacity: 1;
+	transform: none;
+	translate: none;
+	scale: none;
+	rotate: none;
+	filter: none;
+	/* A mouse drag moves the track and marks nothing. */
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+/* Nobody watches it come in from top to bottom. */
+.zenlightbox .is-loading .zenlightbox-image {
+	opacity: 0;
 }
 
 /*
@@ -342,6 +398,11 @@ dialog.zenlightbox[open] {
 @media (prefers-reduced-motion: no-preference) {
 	.zenlightbox .zenlightbox-track {
 		transition-property: transform;
+	}
+
+	.zenlightbox .zenlightbox-image {
+		transition: opacity var(--zenlightbox-duration)
+			var(--zenlightbox-easing);
 	}
 }
 

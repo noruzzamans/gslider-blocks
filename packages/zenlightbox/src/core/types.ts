@@ -91,6 +91,11 @@ export interface ZenLightboxInstance {
 	 * of a shorter list. An empty list closes.
 	 */
 	setItems( items: readonly ZenLightboxItem[] ): void;
+	/**
+	 * Measures the stage again. The library does so when its size changes. Does
+	 * nothing while closed.
+	 */
+	update(): void;
 	/** Closes at once and removes every element, listener and timer. */
 	destroy(): void;
 	/** Adds a listener, the same one only once. Returns what removes it. */

@@ -163,13 +163,8 @@ test( 'a press beside the item closes, one on it does not', async ( {
 	page,
 } ) => {
 	await open( page );
-	await slide( page, 0 ).evaluate( ( node ) => {
-		const item = document.createElement( 'p' );
-		item.textContent = 'An item';
-		node.append( item );
-	} );
-	await page.getByText( 'An item' ).click();
+	await slide( page, 0 ).locator( 'img' ).click();
 	await expect( page.getByRole( 'dialog' ) ).toBeVisible();
-	await page.mouse.click( 300, 700 );
+	await page.mouse.click( 30, 700 );
 	await expect( page.locator( 'dialog' ) ).toHaveCount( 0 );
 } );

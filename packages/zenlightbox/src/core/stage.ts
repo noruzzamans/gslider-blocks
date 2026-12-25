@@ -87,6 +87,27 @@ export function createStage( options: StageOptions ) {
 		}
 	}
 
+	const update = () => void attempt( () => engine?.update() );
+
+	/** Tells the engine when the stage gets another size, until it ends. */
+	function watchSize() {
+		if ( typeof ResizeObserver !== 'function' ) {
+			return;
+		}
+		let { clientWidth: width, clientHeight: height } = element;
+		const observer = new ResizeObserver( () => {
+			const { clientWidth, clientHeight } = element;
+			// The observer tells the first size too.
+			if ( clientWidth !== width || clientHeight !== height ) {
+				width = clientWidth;
+				height = clientHeight;
+				update();
+			}
+		} );
+		observer.observe( element );
+		signal.addEventListener( 'abort', () => observer.disconnect() );
+	}
+
 	function listen( mounted: StageEngine ) {
 		mounted.on( 'change', ( { index: next, byUser } ) => {
 			if (
@@ -137,8 +158,21 @@ export function createStage( options: StageOptions ) {
 		{ signal }
 	);
 
+	// The browser would drag a ghost of the image, and the track would stay.
+	element.addEventListener(
+		'dragstart',
+		( event ) => event.preventDefault(),
+		{ signal }
+	);
+
 	return {
 		element,
+
+		/** The slide of an item in the list. */
+		getSlide: ( at: number ) => slides[ at ]!,
+
+		/** The size of the stage has changed. */
+		update,
 
 		get index() {
 			return index;
@@ -163,6 +197,9 @@ export function createStage( options: StageOptions ) {
 				listen( created );
 			} );
 			isListening = isMounted;
+			if ( isMounted && ! signal.aborted ) {
+				watchSize();
+			}
 			signal.addEventListener( 'abort', () => {
 				isListening = false;
 				if ( isMounted ) {

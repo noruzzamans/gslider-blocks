@@ -10,6 +10,7 @@ import {
 } from './focus.js';
 import { normalizeItems } from './items.js';
 import { readDirection, readLanguage } from './labels.js';
+import { createMedia, renderImage } from './media.js';
 import { readKeys, readOptions } from './options.js';
 import {
 	guardKeys,
@@ -32,6 +33,7 @@ import type {
 interface Session {
 	readonly dialog: HTMLDialogElement;
 	readonly stage: Stage;
+	readonly media: ReturnType< typeof createMedia >;
 	/** The element given to open(). */
 	readonly opener: HTMLElement | null;
 	/** What had focus before. */
@@ -231,6 +233,7 @@ export function createLightbox(
 		index = next;
 		const current = session;
 		current.stage.replace( list.length, next );
+		current.media.replace( list, next );
 		const isChanged = next !== previousIndex;
 		if ( isChanged ) {
 			tellChange( previousIndex, 'api' );
@@ -272,10 +275,14 @@ export function createLightbox(
 				signal,
 				onChange( previousIndex, cause ) {
 					index = stage.index;
+					media.show( index );
 					leaveStage();
 					tellChange( previousIndex, cause );
 				},
-				onSettle: tellSettle,
+				onSettle() {
+					media.settle();
+					tellSettle();
+				},
 				onEmptyTap: () =>
 					void (
 						settings.closeOnBackdrop && startClose( 'backdrop' )
@@ -283,6 +290,24 @@ export function createLightbox(
 				onDrag: ( isDragging ) =>
 					void dialog.classList.toggle( 'is-dragging', isDragging ),
 			} );
+			const media = createMedia( {
+				preload: settings.preload,
+				loop: false,
+				render: ( item, holder ) =>
+					item.type === 'image'
+						? renderImage( item, holder, {
+								referrerPolicy: settings.referrerPolicy,
+								allowLocal: settings.allowLocalSources,
+						  } )
+						: null,
+				getHolder: stage.getSlide,
+				onLoad: ( at ) =>
+					void emitter.emit( 'load', {
+						index: at,
+						item: items[ at ]!,
+					} ),
+			} );
+			signal.addEventListener( 'abort', media.clear );
 			backdrop.after( stage.element );
 			const listen = (
 				target: HTMLElement,
@@ -364,6 +389,7 @@ export function createLightbox(
 					return {
 						dialog,
 						stage,
+						media,
 						opener,
 						previous,
 						controller,
@@ -442,6 +468,7 @@ export function createLightbox(
 			item = items[ next ]!;
 			session = current;
 			index = next;
+			current.media.replace( items, index );
 			const { dialog } = current;
 			dialog.classList.add( 'is-opening' );
 			current.stopWaiting = afterAnimations( dialog, () =>
@@ -466,6 +493,11 @@ export function createLightbox(
 				catchUp();
 				replaceItems( readItems( given ) );
 			}
+		},
+
+		update() {
+			catchUp();
+			session?.stage.update();
 		},
 
 		destroy() {

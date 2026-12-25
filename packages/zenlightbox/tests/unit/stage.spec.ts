@@ -87,7 +87,11 @@ const later = () => new Promise( ( done ) => setTimeout( done, 5 ) );
 
 describe( 'the tree', () => {
 	it( 'has one slide for each item', () => {
-		const { lightbox } = create();
+		// Nothing shows an item of this type yet, so each slide stays empty.
+		const lightbox = createLightbox( {
+			items: [ 1, 2, 3 ].map( () => ( { type: 'element' } ) ),
+			engine: createFakeEngine().factory,
+		} );
 		lightbox.open( 1 );
 		const stage = find( '.zenlightbox-stage' );
 		expect( stage.parentElement!.className ).toBe( 'zenlightbox-wrapper' );
