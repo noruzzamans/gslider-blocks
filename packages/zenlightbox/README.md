@@ -733,7 +733,7 @@ In Firefox 110 and 111 the lightbox opens, but those versions ignore the attribu
 
 `isSupported()` says whether the browser has modal dialogs. Where it has none, `open()` returns false and a link opens its file.
 
-**What is tested.** The whole test suite runs in Chromium. In Firefox and WebKit, the engine of Safari, one test opens a gallery, moves through it and closes it, at three window widths. The versions in the table come from the features that the library needs; the oldest ones have not been tried.
+**What is tested.** The whole test suite runs in Chromium, Firefox and WebKit, the engine of Safari. A few checks run in one or two of them only; the list with the reasons is in the repository, in `tests/browser/README.md`. The versions in the table come from the features that the library needs; the oldest ones have not been tried.
 
 **Known limits of this version**
 
