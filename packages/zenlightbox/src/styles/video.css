@@ -10,8 +10,8 @@
 }
 
 /*
- * 16 by 9, or the sizes of the item, which the script sets. The arrows get
- * their place at both sides: none of them lies over a control of the browser.
+ * 16 by 9, or the sizes of the item, which the script sets. On a wide stage the
+ * arrows get their place at both sides.
  */
 .zenlightbox .zenlightbox-video {
 	position: relative;
@@ -51,6 +51,22 @@
 	scale: none;
 	rotate: none;
 	filter: none;
+}
+
+/*
+ * A stage below 600 pixels, which has 16 of padding at both sides. The arrows
+ * lie over the middle of the sides there, and the controls of the browser at
+ * the lower edge stay free.
+ */
+@container (inline-size < 568px) {
+	.zenlightbox .zenlightbox-video {
+		inline-size: min(
+			var(--zenlightbox-media-width, 100cqi),
+			var(--zenlightbox-video-max-width),
+			100cqi,
+			100cqb * var(--zenlightbox-media-ratio, 16 / 9)
+		);
+	}
 }
 
 /* Not in the Tab order either, as long as nobody can see it. */

@@ -1706,7 +1706,7 @@ The icons are drawn for this project.
 | 2026-12-25 | An item that failed keeps its error state when a new list has it too | Nothing tries again by itself. An `error` listener that gives the same list would otherwise load for ever | Another try with each list | Decided, #1564 |
 | 2026-12-25 | `error` for an item that cannot be shown at all comes in a microtask | The error state is there at once, and the event follows the `open` or the `change` that led to the item | The event before `open` | Decided, #1564 |
 | 2026-12-25 | The `video` event comes in a microtask | A listener may close the lightbox while the core is in the middle of a move. At close the last one comes before `close` | At once | Decided, #1583 |
-| 2026-12-25 | A video item takes the place of the arrows into account at every width | No control of the library lies over one of the browser. On a phone the video is narrower for it | Full width on a small screen | Open, #1583 |
+| 2026-12-25 | A video leaves the place of the arrows free on a stage of 600 pixels or more, and has the full width below that | On a phone it would be 270 pixels wide. The arrows lie over the middle of its sides there, and the controls of the browser at the lower edge stay free | The place of the arrows free at every width, as the issue has it | Decided, #1583 |
 
 An issue that settles an open entry adds a new line with its date and leaves the old one in place.
 

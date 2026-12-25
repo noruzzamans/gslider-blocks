@@ -187,21 +187,28 @@ test( 'a missing file has the error state', async ( { page } ) => {
 	expect( await log( page ) ).toContain( 'error 0 network' );
 } );
 
-for ( const [ width, height ] of [
-	[ 1600, 900 ],
-	[ 390, 844 ],
-	[ 844, 390 ],
+for ( const [ width, height, side ] of [
+	// 16 pixels to the edge, and 44 for the arrow on a wide stage.
+	[ 1600, 900, 60 ],
+	[ 844, 390, 60 ],
+	[ 600, 900, 60 ],
+	[ 599, 900, 16 ],
+	[ 390, 844, 16 ],
 ] as const ) {
-	test( `leaves room at ${ width } by ${ height }`, async ( { page } ) => {
+	test( `leaves ${ side } pixels at ${ width } by ${ height }`, async ( {
+		page,
+	} ) => {
 		await page.setViewportSize( { width, height } );
 		await open( page );
 		await expect( videoOf( page ) ).toBeVisible();
 		const box = ( await videoOf( page ).boundingBox() )!;
 		expect( box.width / box.height ).toBeCloseTo( 16 / 9, 1 );
 		expect( box.width ).toBeLessThanOrEqual( 1280.5 );
-		// 16 pixels to the edge and 44 for the arrow.
-		expect( box.x ).toBeGreaterThanOrEqual( 59.5 );
-		expect( box.x + box.width ).toBeLessThanOrEqual( width - 59.5 );
+		expect( box.x ).toBeGreaterThanOrEqual( side - 0.5 );
+		expect( box.x + box.width ).toBeLessThanOrEqual( width - side + 0.5 );
+		if ( width < height ) {
+			expect( box.width ).toBeCloseTo( width - 2 * side, 0 );
+		}
 		expect( box.height ).toBeLessThanOrEqual( height - 31.5 );
 	} );
 }
