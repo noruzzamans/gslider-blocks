@@ -2,14 +2,19 @@
  * Image Slider Block - rules of the wrapper and of its slides
  */
 
+import type { Device, ImageSliderAttributes, Styles } from '../types';
+
 /**
  * Get global background normal styles
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
- * @return {Object} CSS properties and their values.
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return CSS properties and their values.
  */
-const getGlobalBackgroundNormalStyles = ( attributes, device ) => {
+const getGlobalBackgroundNormalStyles = (
+	attributes: ImageSliderAttributes,
+	device: Device
+) => {
 	const {
 		globalNormalBackgroundType,
 		globalNormalClassicColor,
@@ -53,7 +58,7 @@ const getGlobalBackgroundNormalStyles = ( attributes, device ) => {
 	// The `background` shorthand would remove that image.
 	const colorProperty =
 		! bgImageUrl && largerImageUrl ? 'background-color' : 'background';
-	let styles = bgColor ? { [ colorProperty ]: bgColor } : {};
+	let styles: Styles = bgColor ? { [ colorProperty ]: bgColor } : {};
 
 	if ( bgType !== 'gradient' && bgImageUrl ) {
 		styles = {
@@ -74,11 +79,14 @@ const getGlobalBackgroundNormalStyles = ( attributes, device ) => {
 /**
  * Get global background hover styles
  *
- * @param {Object} attributes Block attributes.
- * @param {string} device     `Desktop`, `Tablet` or `Mobile`.
- * @return {Object} CSS properties and their values.
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return CSS properties and their values.
  */
-const getGlobalBackgroundHoverStyles = ( attributes, device ) => {
+const getGlobalBackgroundHoverStyles = (
+	attributes: ImageSliderAttributes,
+	device: Device
+) => {
 	const {
 		globalHoverBackgroundType,
 		globalHoverClassicColor,
@@ -122,7 +130,7 @@ const getGlobalBackgroundHoverStyles = ( attributes, device ) => {
 	// The `background` shorthand would remove that image.
 	const colorProperty =
 		! bgImageUrl && largerImageUrl ? 'background-color' : 'background';
-	let styles = bgColor ? { [ colorProperty ]: bgColor } : {};
+	let styles: Styles = bgColor ? { [ colorProperty ]: bgColor } : {};
 
 	if ( bgType !== 'gradient' && bgImageUrl ) {
 		styles = {
@@ -143,10 +151,10 @@ const getGlobalBackgroundHoverStyles = ( attributes, device ) => {
 /**
  * Convert object to string
  *
- * @param {Object} styleObj CSS properties and their values.
- * @return {string} Declarations.
+ * @param styleObj CSS properties and their values.
+ * @return Declarations.
  */
-const globalBackgroundStyleObjectToString = ( styleObj ) =>
+const globalBackgroundStyleObjectToString = ( styleObj: Styles ) =>
 	Object.entries( styleObj )
 		.map( ( [ key, value ] ) => `${ key }: ${ value };` )
 		.join( ' ' );
@@ -154,10 +162,10 @@ const globalBackgroundStyleObjectToString = ( styleObj ) =>
 /**
  * The rules of the wrapper and of its slides.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} CSS rules.
+ * @param attributes Block attributes.
+ * @return CSS rules.
  */
-export const buildGlobalDesktop = ( attributes ) => {
+export const buildGlobalDesktop = ( attributes: ImageSliderAttributes ) => {
 	const {
 		blockId,
 		globalMarginDesktopCssStyle,
@@ -247,10 +255,10 @@ export const buildGlobalDesktop = ( attributes ) => {
 /**
  * The rules of the wrapper on a tablet.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} CSS rules.
+ * @param attributes Block attributes.
+ * @return CSS rules.
  */
-export const buildGlobalTablet = ( attributes ) => {
+export const buildGlobalTablet = ( attributes: ImageSliderAttributes ) => {
 	const {
 		blockId,
 		globalMarginTabletCssStyle,
@@ -307,10 +315,10 @@ export const buildGlobalTablet = ( attributes ) => {
 /**
  * The rules of the wrapper on a phone.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} CSS rules.
+ * @param attributes Block attributes.
+ * @return CSS rules.
  */
-export const buildGlobalMobile = ( attributes ) => {
+export const buildGlobalMobile = ( attributes: ImageSliderAttributes ) => {
 	const {
 		blockId,
 		globalMarginMobileCssStyle,

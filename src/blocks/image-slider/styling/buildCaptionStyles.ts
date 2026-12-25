@@ -3,14 +3,15 @@
  */
 
 import { resolveGradient } from './helpers';
+import type { ImageSliderAttributes } from '../types';
 
 /**
  * The rules of the caption.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} CSS rules.
+ * @param attributes Block attributes.
+ * @return CSS rules.
  */
-export const buildCaptionDesktop = ( attributes ) => {
+export const buildCaptionDesktop = ( attributes: ImageSliderAttributes ) => {
 	const {
 		blockId,
 		showCaption,
@@ -180,10 +181,10 @@ export const buildCaptionDesktop = ( attributes ) => {
 /**
  * The rules of the caption on a tablet.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} CSS rules.
+ * @param attributes Block attributes.
+ * @return CSS rules.
  */
-export const buildCaptionTablet = ( attributes ) => {
+export const buildCaptionTablet = ( attributes: ImageSliderAttributes ) => {
 	const {
 		blockId,
 		showCaption,
@@ -249,10 +250,10 @@ export const buildCaptionTablet = ( attributes ) => {
 /**
  * The rules of the caption on a phone.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} CSS rules.
+ * @param attributes Block attributes.
+ * @return CSS rules.
  */
-export const buildCaptionMobile = ( attributes ) => {
+export const buildCaptionMobile = ( attributes: ImageSliderAttributes ) => {
 	const {
 		blockId,
 		showCaption,

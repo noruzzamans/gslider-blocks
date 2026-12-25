@@ -2,13 +2,17 @@
  * Image Slider Block - rules of the image and of the box around it
  */
 
+import type { ImageSliderAttributes, Styles } from '../types';
+
 /**
  * Get image background normal styles
  *
- * @param {Object} attributes Block attributes.
- * @return {Object} CSS properties and their values.
+ * @param attributes Block attributes.
+ * @return CSS properties and their values.
  */
-const getImageBackgroundNormalStyles = ( attributes ) => {
+const getImageBackgroundNormalStyles = (
+	attributes: ImageSliderAttributes
+) => {
 	const {
 		imageNormalBackgroundType,
 		imageNormalClassicColor,
@@ -40,10 +44,10 @@ const getImageBackgroundNormalStyles = ( attributes ) => {
 /**
  * Get image background hover styles
  *
- * @param {Object} attributes Block attributes.
- * @return {Object} CSS properties and their values.
+ * @param attributes Block attributes.
+ * @return CSS properties and their values.
  */
-const getImageBackgroundHoverStyles = ( attributes ) => {
+const getImageBackgroundHoverStyles = ( attributes: ImageSliderAttributes ) => {
 	const {
 		imageHoverBackgroundType,
 		imageHoverClassicColor,
@@ -75,10 +79,10 @@ const getImageBackgroundHoverStyles = ( attributes ) => {
 /**
  * Convert object to string
  *
- * @param {Object} styleObj CSS properties and their values.
- * @return {string} Declarations.
+ * @param styleObj CSS properties and their values.
+ * @return Declarations.
  */
-const imageBackgroundStyleObjectToString = ( styleObj ) =>
+const imageBackgroundStyleObjectToString = ( styleObj: Styles ) =>
 	Object.entries( styleObj )
 		.map( ( [ key, value ] ) => `${ key }: ${ value };` )
 		.join( ' ' );
@@ -86,10 +90,10 @@ const imageBackgroundStyleObjectToString = ( styleObj ) =>
 /**
  * The rules of the image and of its box.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} CSS rules.
+ * @param attributes Block attributes.
+ * @return CSS rules.
  */
-export const buildImageDesktop = ( attributes ) => {
+export const buildImageDesktop = ( attributes: ImageSliderAttributes ) => {
 	const {
 		blockId,
 		verticalAlign,
@@ -222,10 +226,10 @@ export const buildImageDesktop = ( attributes ) => {
 /**
  * The rules of the image and of its box on a tablet.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} CSS rules.
+ * @param attributes Block attributes.
+ * @return CSS rules.
  */
-export const buildImageTablet = ( attributes ) => {
+export const buildImageTablet = ( attributes: ImageSliderAttributes ) => {
 	const {
 		blockId,
 		verticalAlign,
@@ -302,10 +306,10 @@ export const buildImageTablet = ( attributes ) => {
 /**
  * The rules of the image and of its box on a phone.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} CSS rules.
+ * @param attributes Block attributes.
+ * @return CSS rules.
  */
-export const buildImageMobile = ( attributes ) => {
+export const buildImageMobile = ( attributes: ImageSliderAttributes ) => {
 	const {
 		blockId,
 		verticalAlign,

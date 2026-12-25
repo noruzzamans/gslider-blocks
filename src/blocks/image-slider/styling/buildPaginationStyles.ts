@@ -2,13 +2,15 @@
  * Image Slider Block - rules of the pagination
  */
 
+import type { Device, ImageSliderAttributes, Responsive } from '../types';
+
 const getPaginationPositionCss = (
-	paginationType,
-	progressbarPosition,
-	progressbarUnits,
-	dotsPosition,
-	dotsUnits,
-	device
+	paginationType: string,
+	progressbarPosition: Responsive< string >,
+	progressbarUnits: Responsive< string >,
+	dotsPosition: Responsive< string >,
+	dotsUnits: Responsive< string >,
+	device: Device
 ) => {
 	if ( paginationType === 'progressbar' ) {
 		return progressbarPosition[ device ]
@@ -20,7 +22,11 @@ const getPaginationPositionCss = (
 		: '';
 };
 
-const getResponsiveOutsideOffset = ( offsetObj, unitObj, devices ) => {
+const getResponsiveOutsideOffset = (
+	offsetObj: Responsive< string >,
+	unitObj: Responsive< string >,
+	devices: Device[]
+) => {
 	for ( const device of devices ) {
 		if ( offsetObj?.[ device ] ) {
 			return `${ offsetObj[ device ] }${ unitObj?.[ device ] || 'px' }`;
@@ -30,13 +36,13 @@ const getResponsiveOutsideOffset = ( offsetObj, unitObj, devices ) => {
 };
 
 const getHasPaginationCss = (
-	blockId,
-	showPagination,
-	device,
-	fallbackDevices,
-	offset
+	blockId: string,
+	showPagination: Responsive< boolean >,
+	device: Device,
+	fallbackDevices: Device[],
+	offset: string
 ) => {
-	const rule = ( marginBottom ) =>
+	const rule = ( marginBottom: string ) =>
 		`.${ blockId }.gslider-image-slider-wrapper.has-pagination { margin-bottom: ${ marginBottom }; }`;
 
 	if ( showPagination?.[ device ] ) {
@@ -51,10 +57,10 @@ const getHasPaginationCss = (
 /**
  * The rules of the pagination.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} CSS rules.
+ * @param attributes Block attributes.
+ * @return CSS rules.
  */
-export const buildPaginationDesktop = ( attributes ) => {
+export const buildPaginationDesktop = ( attributes: ImageSliderAttributes ) => {
 	const {
 		blockId,
 		paginationType,
@@ -344,10 +350,10 @@ export const buildPaginationDesktop = ( attributes ) => {
 /**
  * The rules of the pagination on a tablet.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} CSS rules.
+ * @param attributes Block attributes.
+ * @return CSS rules.
  */
-export const buildPaginationTablet = ( attributes ) => {
+export const buildPaginationTablet = ( attributes: ImageSliderAttributes ) => {
 	const {
 		blockId,
 		paginationType,
@@ -522,10 +528,10 @@ export const buildPaginationTablet = ( attributes ) => {
 /**
  * The rules of the pagination on a phone.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} CSS rules.
+ * @param attributes Block attributes.
+ * @return CSS rules.
  */
-export const buildPaginationMobile = ( attributes ) => {
+export const buildPaginationMobile = ( attributes: ImageSliderAttributes ) => {
 	const {
 		blockId,
 		paginationType,

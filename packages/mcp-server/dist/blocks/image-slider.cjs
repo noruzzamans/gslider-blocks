@@ -3188,7 +3188,7 @@ function Save({ attributes: attributes2 }) {
   );
 }
 
-// ../../src/blocks/image-slider/styling/buildGlobalStyles.js
+// ../../src/blocks/image-slider/styling/buildGlobalStyles.ts
 var getGlobalBackgroundNormalStyles = (attributes2, device) => {
   const {
     globalNormalBackgroundType,
@@ -3393,7 +3393,7 @@ var buildGlobalMobile = (attributes2) => {
 	`;
 };
 
-// ../../src/blocks/image-slider/styling/buildImageStyles.js
+// ../../src/blocks/image-slider/styling/buildImageStyles.ts
 var getImageBackgroundNormalStyles = (attributes2) => {
   const {
     imageNormalBackgroundType,
@@ -3601,7 +3601,7 @@ var buildImageMobile = (attributes2) => {
 	`;
 };
 
-// ../../src/blocks/image-slider/styling/helpers.js
+// ../../src/blocks/image-slider/styling/helpers.ts
 var resolveGradient = (customEnabled, customValue, gradient, classic) => {
   if (customEnabled && customValue) {
     return customValue;
@@ -3612,7 +3612,7 @@ var resolveGradient = (customEnabled, customValue, gradient, classic) => {
   return classic;
 };
 
-// ../../src/blocks/image-slider/styling/buildCaptionStyles.js
+// ../../src/blocks/image-slider/styling/buildCaptionStyles.ts
 var buildCaptionDesktop = (attributes2) => {
   const {
     blockId,
@@ -3757,7 +3757,7 @@ var buildCaptionMobile = (attributes2) => {
 	`;
 };
 
-// ../../src/blocks/image-slider/styling/buildTooltipStyles.js
+// ../../src/blocks/image-slider/styling/buildTooltipStyles.ts
 var buildTooltipDesktop = (attributes2) => {
   const {
     blockId,
@@ -3878,7 +3878,7 @@ var buildTooltipMobile = (attributes2) => {
 	`;
 };
 
-// ../../src/blocks/image-slider/styling/buildNavigationStyles.js
+// ../../src/blocks/image-slider/styling/buildNavigationStyles.ts
 var buildNavigationDesktop = (attributes2) => {
   const {
     blockId,
@@ -4285,7 +4285,7 @@ var buildNavigationMobile = (attributes2) => {
 	`;
 };
 
-// ../../src/blocks/image-slider/styling/buildPaginationStyles.js
+// ../../src/blocks/image-slider/styling/buildPaginationStyles.ts
 var getPaginationPositionCss = (paginationType, progressbarPosition, progressbarUnits, dotsPosition, dotsUnits, device) => {
   if (paginationType === "progressbar") {
     return progressbarPosition[device] ? `top: ${progressbarPosition[device]}${progressbarUnits[device]} !important;` : "";
@@ -4652,7 +4652,7 @@ var buildPaginationMobile = (attributes2) => {
 	`;
 };
 
-// ../../src/blocks/image-slider/styling.js
+// ../../src/blocks/image-slider/styling.ts
 var generateImageSliderStyle = (attributes2) => {
   const imageSliderCSS = `
         ${buildGlobalDesktop(attributes2)}

@@ -3,14 +3,15 @@
  */
 
 import { resolveGradient } from './helpers';
+import type { ImageSliderAttributes } from '../types';
 
 /**
  * The rules of the arrows.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} CSS rules.
+ * @param attributes Block attributes.
+ * @return CSS rules.
  */
-export const buildNavigationDesktop = ( attributes ) => {
+export const buildNavigationDesktop = ( attributes: ImageSliderAttributes ) => {
 	const {
 		blockId,
 		navigationArrowSize,
@@ -381,10 +382,10 @@ export const buildNavigationDesktop = ( attributes ) => {
 /**
  * The rules of the arrows on a tablet.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} CSS rules.
+ * @param attributes Block attributes.
+ * @return CSS rules.
  */
-export const buildNavigationTablet = ( attributes ) => {
+export const buildNavigationTablet = ( attributes: ImageSliderAttributes ) => {
 	const {
 		blockId,
 		navigationArrowSize,
@@ -629,10 +630,10 @@ export const buildNavigationTablet = ( attributes ) => {
 /**
  * The rules of the arrows on a phone.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} CSS rules.
+ * @param attributes Block attributes.
+ * @return CSS rules.
  */
-export const buildNavigationMobile = ( attributes ) => {
+export const buildNavigationMobile = ( attributes: ImageSliderAttributes ) => {
 	const {
 		blockId,
 		navigationArrowSize,

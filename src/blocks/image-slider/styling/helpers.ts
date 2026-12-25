@@ -2,7 +2,12 @@
  * Image Slider Block - helpers of the style files
  */
 
-const resolveGradient = ( customEnabled, customValue, gradient, classic ) => {
+const resolveGradient = (
+	customEnabled: boolean,
+	customValue: string,
+	gradient: string,
+	classic: string
+) => {
 	if ( customEnabled && customValue ) {
 		return customValue;
 	}

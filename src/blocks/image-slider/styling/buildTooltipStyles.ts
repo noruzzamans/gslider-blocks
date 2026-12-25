@@ -2,13 +2,15 @@
  * Image Slider Block - rules of the tooltip
  */
 
+import type { ImageSliderAttributes } from '../types';
+
 /**
  * The rules of the tooltip.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} CSS rules.
+ * @param attributes Block attributes.
+ * @return CSS rules.
  */
-export const buildTooltipDesktop = ( attributes ) => {
+export const buildTooltipDesktop = ( attributes: ImageSliderAttributes ) => {
 	const {
 		blockId,
 		imageTooltipFontFamily,
@@ -136,10 +138,10 @@ export const buildTooltipDesktop = ( attributes ) => {
 /**
  * The rules of the tooltip on a tablet.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} CSS rules.
+ * @param attributes Block attributes.
+ * @return CSS rules.
  */
-export const buildTooltipTablet = ( attributes ) => {
+export const buildTooltipTablet = ( attributes: ImageSliderAttributes ) => {
 	const {
 		blockId,
 		imageTooltipFontSize,
@@ -219,10 +221,10 @@ export const buildTooltipTablet = ( attributes ) => {
 /**
  * The rules of the tooltip on a phone.
  *
- * @param {Object} attributes Block attributes.
- * @return {string} CSS rules.
+ * @param attributes Block attributes.
+ * @return CSS rules.
  */
-export const buildTooltipMobile = ( attributes ) => {
+export const buildTooltipMobile = ( attributes: ImageSliderAttributes ) => {
 	const {
 		blockId,
 		imageTooltipFontSize,

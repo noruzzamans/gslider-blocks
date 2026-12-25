@@ -33,13 +33,14 @@ import {
 	buildPaginationTablet,
 	buildPaginationMobile,
 } from './styling/buildPaginationStyles';
+import type { ImageSliderAttributes } from './types';
 
 /**
  * Generate block styles from attributes
- * @param {Object} attributes - Block attributes
- * @return {string} CSS string
+ * @param attributes - Block attributes
+ * @return CSS string
  */
-const generateImageSliderStyle = ( attributes ) => {
+const generateImageSliderStyle = ( attributes: ImageSliderAttributes ) => {
 	/** Start All Block Style */
 	const imageSliderCSS = `
         ${ buildGlobalDesktop( attributes ) }
