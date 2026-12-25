@@ -12,4 +12,5 @@ export type {
 	ZenLightboxEventMap,
 	ZenLightboxInstance,
 	ZenLightboxItem,
+	ZenLightboxLabels,
 } from './core/types.js';

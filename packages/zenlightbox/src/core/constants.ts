@@ -13,6 +13,9 @@ export const MAX_ALT_LENGTH = 1000;
 export const MAX_LABEL_LENGTH = 300;
 export const MAX_SIZES_LENGTH = 500;
 
+/** Longest language tag, in characters. */
+export const MAX_LANGUAGE_LENGTH = 35;
+
 /** Shortest time an item stays in the slideshow, in ms. */
 export const MIN_SLIDESHOW_INTERVAL = 1000;
 

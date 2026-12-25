@@ -38,6 +38,15 @@ export type OptionSpec =
 			readonly max?: number;
 	  };
 
+/** A text with placeholders such as `{current}`, or a function that makes one. */
+export type Label = string | ( ( values: Record< string, string > ) => string );
+
+/**
+ * Every text a visitor can see or hear. A feature adds its own key. #1557 makes
+ * this an interface with the first two.
+ */
+export type ZenLightboxLabels = Record< never, Label >;
+
 /** What an item can be. Found by the library when the item does not say it. */
 export type ItemType = 'image' | 'video' | 'youtube' | 'vimeo' | 'element';
 

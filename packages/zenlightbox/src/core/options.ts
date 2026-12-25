@@ -1,6 +1,13 @@
+import { MAX_LABEL_LENGTH, MAX_LANGUAGE_LENGTH } from './constants.js';
 import { readListeners } from './events.js';
+import { isLabelText, readLabels } from './labels.js';
 import { report } from './report.js';
-import type { OptionSpec, ZenLightboxEventMap } from './types.js';
+import type {
+	Label,
+	OptionSpec,
+	ZenLightboxEventMap,
+	ZenLightboxLabels,
+} from './types.js';
 
 /** A key that holds a function. `F` is its type, for ResolvedOptions. */
 export interface FunctionSpec< F > {
@@ -15,7 +22,7 @@ export interface FunctionSpec< F > {
  * `max` of a string is its length. An "object" is an object or an array with
  * keys of its own, an "array" is an array only: `read` checks what is in it,
  * never throws, and gives the default for `undefined`. That is a new object
- * each time, so two lightboxes share none.
+ * each time, so two lightboxes share none. A "label" is a text or a function.
  */
 type KeySpec =
 	| { readonly type: 'boolean'; readonly default?: boolean }
@@ -37,6 +44,7 @@ type KeySpec =
 			readonly values: readonly string[];
 	  }
 	| { readonly type: 'element'; readonly default?: null }
+	| { readonly type: 'label'; readonly default: string }
 	| FunctionSpec< ( ...args: never[] ) => unknown >
 	| { readonly type: 'object'; readonly read: ( value: unknown ) => unknown }
 	| { readonly type: 'array'; readonly read: ( value: unknown ) => unknown };
@@ -53,6 +61,8 @@ type Value< S > = S extends { type: 'boolean' }
 	? V
 	: S extends { type: 'element' }
 	? HTMLElement | null
+	: S extends { type: 'label' }
+	? Label
 	: S extends { read: ( value: unknown ) => infer V }
 	? V
 	: S extends FunctionSpec< infer F >
@@ -79,6 +89,9 @@ export const CORE_OPTIONS = {
 		read: ( value ) => ( value ?? [] ) as readonly unknown[],
 	},
 	allowLocalSources: { type: 'boolean', default: false },
+	labels: { type: 'object', read: readLabels< keyof ZenLightboxLabels > },
+	lang: { type: 'string', max: MAX_LANGUAGE_LENGTH, default: '' },
+	dir: { type: 'enum', values: [ 'auto', 'ltr', 'rtl' ], default: 'auto' },
 	on: { type: 'object', read: readListeners< ZenLightboxEventMap > },
 } as const satisfies KeyTable;
 
@@ -118,6 +131,11 @@ function isAllowed( spec: KeySpec, value: unknown ) {
 			return ( spec.values as readonly unknown[] ).includes( value );
 		case 'element':
 			return value === null || value instanceof HTMLElement;
+		case 'label':
+			return (
+				typeof value === 'function' ||
+				isLabelText( value, MAX_LABEL_LENGTH )
+			);
 		case 'array':
 			return Array.isArray( value );
 		default:

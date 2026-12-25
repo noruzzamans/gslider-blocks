@@ -288,7 +288,7 @@ Options of the core:
 | `items` | `ZenLightboxItem[]` | `[]` | At most 2,000; the rest is dropped with a warning | #1555 |
 | `engine` | `EngineFactory` | none; classic script: `swiperEngine()` | Code only. Without one, `open()` returns false | #1561; classic default: #1562 |
 | `modules` | `ZenLightboxModule[]` | `[]`; classic script: `allModules` | An entry that is not a module is dropped with a warning. Of two with one `name`, the first wins | #1566; classic default: #1567 |
-| `labels` | `Partial<ZenLightboxLabels>` | `{}` | See [Labels](#labels) | #1556 |
+| `labels` | `Partial<ZenLightboxLabels>` | `{}` | See [Labels](#labels). A bad label gives its English default and is not in the warning | #1556 |
 | `lang` | `string` | `''` | At most 35 characters. Empty: taken from the page | #1556 |
 | `dir` | `'auto' \| 'ltr' \| 'rtl'` | `'auto'` | `auto`: taken from the page | #1556 |
 | `on` | `Partial<{ [K in keyof ZenLightboxEventMap]: ( event: ZenLightboxEvent<K> ) => void }>` | `{}` | The same as calling `on()` for each entry | #1552 |
@@ -518,8 +518,10 @@ No attribute can give an `element` item, a caption element, `sources`, `tracks`,
 Every visible and every spoken text is a label. The package holds the English defaults below and no other language.
 
 - A label is a string of 1 to 300 characters with named placeholders in braces. From code it may also be a function `( values: Record<string, string> ) => string`. Any other value gives the default, so no control loses its name.
-- Placeholders are filled in one pass. A value that contains braces is not expanded again.
-- Numbers are formatted with `Intl.NumberFormat` for the dialog's language.
+- A label needs one character that can be seen or heard. White space, control characters and characters that Unicode calls "default ignorable", such as a zero-width space or a direction mark, do not count.
+- Placeholders are filled in one pass. A value that contains braces is not expanded again. A name is letters from a to z and takes the case as written, without spaces: `{ current }`, `{Current}` and a name without a value stay as they are.
+- A label function gets a frozen object of texts, its numbers already formatted. When it throws, or returns something that is no label text or is longer than 5,300 characters, a label and a caption together, the English default is used. Its answer is not searched for placeholders.
+- Numbers are formatted with `Intl.NumberFormat` for the dialog's language. A language that the browser refuses gives the browser's own, and a page without a working `Intl` gets plain digits. The library keeps the last formatter only, because making one is slow.
 - The library never joins two texts by itself. Where two belong together, the combination is a label too (`positionWithText`).
 
 | Key | English default | Placeholders | Used for | Added by |
@@ -563,6 +565,11 @@ Every visible and every spoken text is a label. The package holds the English de
 `{provider}` is `YouTube` or `Vimeo`. A video file uses the browser's own controls and needs no label.
 
 Language and direction are read at every open. The language is the option `lang`, else the closest `lang` attribute at or above the opener, else the one of the root element. The direction is the option `dir`, or with `auto` the computed direction of the opener, else of the root element. Both are written on the dialog, because the dialog is a child of `<body>` and would lose a language or a direction set on a part of the page.
+
+- A language must have the form of a language tag: parts of 1 to 8 letters or digits with a hyphen between them, letters only in the first, at most 35 characters. Another text counts as empty and is not trimmed.
+- The closest `lang` attribute decides, also when it is empty or no language tag. The dialog then gets no `lang`. An empty one says in HTML that the language is not known, so nothing further up is asked.
+- From an opener in a shadow tree the search goes on at the host of that tree.
+- The direction is `ltr` when the browser gives no computed style. An opener outside the document has none, so the root element is asked.
 
 ### Modules
 
@@ -1523,6 +1530,8 @@ The icons are drawn for this project.
 | 2026-12-25 | A density under 0.1, a width of more than five digits and a descriptor of more than 20 characters drop a `srcset` | See [Addresses](#addresses). A density of 0.000001 made an image of 320 pixels 33,554,431 wide, and a width of 19 digits made it 0 | The pattern alone | Followed, #1554 |
 | 2026-12-25 | The list of items is an array, and a list of nodes is refused | An array is what the type says, and one check answers it. A page that has links uses `bindGallery` | Any object with a `length` | Followed, #1555 |
 | 2026-12-25 | A `type` that is refused makes the item invalid; only a missing one is found from the address | The caller asked for something the library does not have. To show it as an image would hide the mistake | Find the type in both cases | Followed, #1555 |
+| 2026-12-25 | A label function is wrapped when the labels are read | It cannot throw where a text is shown, and the wrapper knows the English default, so no caller of `formatLabel` has to pass one | A fourth argument with the default | Followed, #1556 |
+| 2026-12-25 | An empty `lang` on the page ends the search | HTML gives it the meaning "not known" | Go on to the next ancestor | Followed, #1556 |
 | 2026-12-25 | Touch zoom takes route A or route B | Only a run on real phones can tell | Version 1 without touch zoom | Open, #1551 |
 | 2026-12-25 | `--zenlightbox-font-size` is `0.875rem` | It follows the size the visitor chose. A theme that makes the root size smaller makes this text smaller too, so #1560 measures it | `0.875em` | Open, #1560 |
 | 2026-12-25 | The focus outline stays white and is drawn against the dark face of the button | A white outline outside the button is lost over a white image | A second outline colour, which adds a custom property | Open, #1592 |
