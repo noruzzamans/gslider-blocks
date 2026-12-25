@@ -78,7 +78,7 @@ test.describe( 'with the lightbox', () => {
 				items: [ { src: '/tests/fixtures/grid-1.png' } ],
 				closeOnBackdrop: false,
 				// The press may land on the image, once that is there.
-				zoomClick: false,
+				zoom: false,
 			} ).open();
 		} );
 		await page.mouse.click( box.x + 5, box.y + 5 );
