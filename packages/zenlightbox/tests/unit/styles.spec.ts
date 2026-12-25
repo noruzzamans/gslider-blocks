@@ -223,6 +223,9 @@ const PROPERTIES = {
 	'--zenlightbox-focus-color': '#fff',
 	'--zenlightbox-focus-width': '2px',
 	'--zenlightbox-focus-offset': '-4px',
+	'--zenlightbox-loader-size': '32px',
+	'--zenlightbox-loader-color': 'var(--zenlightbox-color)',
+	'--zenlightbox-error-color': 'var(--zenlightbox-color)',
 	'--zenlightbox-duration': '250ms',
 	'--zenlightbox-easing': 'ease',
 };
@@ -247,6 +250,8 @@ const TYPES = {
 		'control-background',
 		'control-background-hover',
 		'focus-color',
+		'loader-color',
+		'error-color',
 	],
 	'<length>': [
 		'edge',
@@ -256,6 +261,7 @@ const TYPES = {
 		'icon-size',
 		'focus-width',
 		'focus-offset',
+		'loader-size',
 	],
 };
 

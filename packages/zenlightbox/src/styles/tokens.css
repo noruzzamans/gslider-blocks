@@ -25,6 +25,9 @@
 	--zenlightbox-focus-width: 2px;
 	/* On the dark face of the button, so it also shows over a white picture. */
 	--zenlightbox-focus-offset: -4px;
+	--zenlightbox-loader-size: 32px;
+	--zenlightbox-loader-color: var(--zenlightbox-color);
+	--zenlightbox-error-color: var(--zenlightbox-color);
 	--zenlightbox-duration: 250ms;
 	--zenlightbox-easing: ease;
 }
@@ -110,4 +113,22 @@
 	syntax: "<length>";
 	inherits: true;
 	initial-value: -4px;
+}
+
+@property --zenlightbox-loader-size {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 32px;
+}
+
+@property --zenlightbox-loader-color {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: #fff;
+}
+
+@property --zenlightbox-error-color {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: #fff;
 }
