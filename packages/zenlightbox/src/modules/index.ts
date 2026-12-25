@@ -1,8 +1,9 @@
 import type { ZenLightboxModule } from '../core/module.js';
 import { counter } from './counter.js';
+import { video } from './video.js';
 import { zoom } from './zoom.js';
 
-export { counter, zoom };
+export { counter, video, zoom };
 
 /**
  * Every module of the package, in the order of their set-up. Each file of this
@@ -11,4 +12,5 @@ export { counter, zoom };
 export const allModules: readonly ZenLightboxModule[] = Object.freeze( [
 	counter,
 	zoom,
+	video,
 ] );

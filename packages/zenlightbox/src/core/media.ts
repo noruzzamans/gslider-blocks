@@ -198,11 +198,18 @@ const FIELDS = [
 	'height',
 	'videoId',
 	'videoHash',
+	'poster',
+	'sources',
+	'tracks',
 ];
 
-/** Whether two items give the same content. */
+/** Whether two items give the same content. Two of the fields are lists. */
 const isSame = ( a: Item, b: Item ) =>
-	FIELDS.every( ( key ) => Reflect.get( a, key ) === Reflect.get( b, key ) );
+	FIELDS.every(
+		( key ) =>
+			JSON.stringify( Reflect.get( a, key ) ) ===
+			JSON.stringify( Reflect.get( b, key ) )
+	);
 
 /** Neither of these tells a screen reader by itself: they are no live region. */
 function buildLoader( name: string ) {

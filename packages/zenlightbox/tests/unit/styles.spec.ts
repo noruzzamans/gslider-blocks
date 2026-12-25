@@ -19,7 +19,14 @@ const TOKENS = ':where(.zenlightbox)';
 /** The only selectors outside the dialog, for `scrollLock: 'root'`. */
 const ROOT_LOCK =
 	/^html\.zenlightbox-scroll-lock(?![\w-])(\.[\w-]+)?( > body)?$/;
-const AT_RULES = [ 'import', 'media', 'supports', 'keyframes', 'property' ];
+const AT_RULES = [
+	'import',
+	'media',
+	'container',
+	'supports',
+	'keyframes',
+	'property',
+];
 
 const SIDE = '(top|right|bottom|left)';
 const PHYSICAL_PROPERTY = new RegExp(
@@ -230,6 +237,7 @@ const PROPERTIES = {
 	'--zenlightbox-duration': '250ms',
 	'--zenlightbox-easing': 'ease',
 	'--zenlightbox-counter-color': 'var(--zenlightbox-color)',
+	'--zenlightbox-video-max-width': '1280px',
 };
 
 it( 'has the custom properties of the list', () => {
@@ -265,6 +273,7 @@ const TYPES = {
 		'focus-width',
 		'focus-offset',
 		'loader-size',
+		'video-max-width',
 	],
 };
 

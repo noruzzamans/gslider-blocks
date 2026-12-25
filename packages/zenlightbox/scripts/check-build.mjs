@@ -360,6 +360,7 @@ function search( text, fileName, exceptions ) {
 export const MODULE_MARKERS = [
 	'zenlightbox-counter',
 	'--zenlightbox-zoom-scale',
+	'zenlightbox-video',
 ];
 
 const IMPORT = /(?<![\w$.])(?:from|import)\s*["']([^"']+)["']/g;

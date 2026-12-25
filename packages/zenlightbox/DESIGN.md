@@ -246,7 +246,7 @@ type ZenLightboxItem = ImageItem | VideoItem | YouTubeItem | VimeoItem | Element
 | `width`, `height` | all | Pixels of the largest file, 1 to 100000, rounded | yes | #1555 |
 | `opener` | all | The element on the page that stands for this item | set by `bindGallery` | #1555 |
 | `poster` | video, youtube, vimeo | Still image the site supplies. The library never asks a video host for one | yes | #1583; players: #1587 |
-| `sources` | video | Up to 8 files in different formats. A `type` has at most 100 characters | no | #1583 |
+| `sources` | video | Up to 8 files in different formats, the first 8 entries of the list. A `type` has at most 100 characters | no | #1583 |
 | `tracks` | video | Up to 16 text tracks on the page's own origin. `kind` defaults to `captions`, `srclang` matches `^[A-Za-z0-9-]{1,35}$`, `label` has at most 300 characters | no | #1583 |
 | `videoId` | youtube, vimeo | The ID of the video. When it is given, `src` is not used | no | #1587 |
 | `videoHash` | vimeo | The hash of an unlisted video | no | #1587 |
@@ -263,12 +263,14 @@ The type is found in this order, with no request and no storage:
 
 An item that fails a check stays in the list at its index and shows the error state, so one bad item never moves the others. The reason is `invalid`, or `unsupported` when no module that is set up can show the type.
 
-- An item is invalid when its `type` is given and is none of the five names, exactly as they are written here, when the `src` of an image or a video is missing or refused, or when it is not an object. An array, a function and a hole in the list are not objects here. The copy of an item with an unknown type is an image without an address. Any other field that fails its check is left out, and the item stays good.
+- An item is invalid when its `type` is given and is none of the five names, exactly as they are written here, when the `src` of an image is missing or refused, when neither the `src` nor one of the `sources` of a video is good, or when it is not an object. An array, a function and a hole in the list are not objects here. The copy of an item with an unknown type is an image without an address. Any other field that fails its check is left out, and the item stays good.
 - The list must be an array. It can come from any window. A list of nodes, a set or an object with a `length` gives an empty list. The length is asked for once and at most 2,000 entries are read, each once and by its index, so an iterator is never called. Only the cut of a longer list is a warning; a bad item is none, and no warning holds an address.
 - The type is found from the address after it was parsed, so an extension in a query or a fragment does not count, and `a%2Emp4` is an image. An address that `safeUrl()` refuses is an image here, and so is a `blob:` address: a video from a `blob:` address needs its `type`. The type that is found decides nothing about the address, which is checked for that type afterwards.
 - An item of the type `youtube` or `vimeo` is invalid when a given `videoId` or, for Vimeo, `videoHash` has the wrong shape, when `src` names no video, or when it names one of the other provider. A wrong `videoId` never falls back to `src`. The copy keeps the field that was used: `videoId` and `videoHash`, or else `src`. `videoHash` without a `videoId` is checked and not used.
 - An ID alone does not say which host it belongs to, so an item with a `videoId` and no `src` needs its `type`.
-- `srcset` and `sizes` are kept for an image only.
+- `srcset` and `sizes` are kept for an image only, `sources` and `tracks` for a video file only. An item that has `sources` and no `src` needs its `type`.
+- With both `src` and `sources`, `src` is the first file the browser tries.
+- A track of another origin is left out, with one warning for the list. The `<video>` has no `crossorigin`, and the browser then refuses such a track without a word.
 - `width` and `height` are checked first and rounded after, so 0.5 and 100000.4 are refused and 1.5 gives 2.
 - A text is cut by UTF-16 units, and one unit earlier where the cut would split a surrogate pair. Half a pair that was in the text is left as it is, and an emoji made of several characters can lose its last parts.
 
@@ -708,7 +710,7 @@ How the modules behave:
 - **`zoom`** works on image items. While an image is zoomed the arrow keys move it and four pan buttons are shown. The zoom goes back to fitted on every change of item.
 - **`slideshow`** is off until the visitor presses play. It waits while the mouse is over the stage, during a drag, while an image is zoomed, while a video plays and while the tab is hidden, and goes on afterwards. Keyboard focus on a control, or the button, pauses it until the visitor presses play again. It stops at the last item when `loop` is false.
 - **`idle`** fades the toolbar, the arrows, the thumbnail row and the pan buttons, by opacity only. They keep their place in the Tab order, and a press on a faded one works. Nothing fades while keyboard focus is on a control, while the mouse is over one of the four groups, during a drag or a zoom gesture, under reduced motion or in forced colours. The close button, the caption and the content of a slide never fade.
-- **`video`** is a `<video>` with the browser's own controls. The library never calls `play()`. The video pauses on a change of item, on close and when the tab is hidden, and its file is released when the item is taken away.
+- **`video`** is a `<video>` with the browser's own controls. The library never calls `play()`. The video pauses on a change of item, on close and when the tab is hidden, and its file is released when the item is taken away. With a `poster` nothing of the file is asked for before the press. `ready` ends at `loadedmetadata`, or at `suspend` when the browser chose to ask for nothing yet. A file whose `type` the browser cannot play is passed over. The reason is `unsupported` when that leaves none or when the file cannot be decoded, else `network`: a missing file and an unknown format give the same code.
 - **`embed`** shows a poster, a play button and one line that says from where the video loads. The frame is created by the press and removed on a change of item or on close.
 
 ### Toolbar
@@ -1704,6 +1706,8 @@ The icons are drawn for this project.
 | 2026-12-25 | Quick calls of `next()` in a loop are all followed | Four of five were lost with the default of the slider | Dropping them, which the engine contract allows | Decided, #1562 |
 | 2026-12-25 | An item that failed keeps its error state when a new list has it too | Nothing tries again by itself. An `error` listener that gives the same list would otherwise load for ever | Another try with each list | Decided, #1564 |
 | 2026-12-25 | `error` for an item that cannot be shown at all comes in a microtask | The error state is there at once, and the event follows the `open` or the `change` that led to the item | The event before `open` | Decided, #1564 |
+| 2026-12-25 | The `video` event comes in a microtask | A listener may close the lightbox while the core is in the middle of a move. At close the last one comes before `close` | At once | Decided, #1583 |
+| 2026-12-25 | A video leaves the place of the arrows free on a stage of 600 pixels or more, and has the full width below that | On a phone it would be 270 pixels wide. The arrows lie over the middle of its sides there, and the controls of the browser at the lower edge stay free | The place of the arrows free at every width, as the issue has it | Decided, #1583 |
 
 An issue that settles an open entry adds a new line with its date and leaves the old one in place.
 

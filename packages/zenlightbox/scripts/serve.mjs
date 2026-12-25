@@ -39,6 +39,8 @@ const TYPES = {
 	'.css': 'text/css; charset=utf-8',
 	'.map': 'application/json',
 	'.png': 'image/png',
+	'.webm': 'video/webm',
+	'.vtt': 'text/vtt; charset=utf-8',
 	'.md': 'text/plain; charset=utf-8',
 	'.ts': 'text/plain; charset=utf-8',
 };
@@ -97,43 +99,63 @@ async function read( path ) {
  * @param {string} [root] The package folder.
  */
 export function createDemoServer( root = ROOT ) {
-	const server = createServer( async ( { method, url = '' }, response ) => {
-		/** @type {(status: number, headers: Record<string, string>, body?: string | Buffer) => void} */
-		const answer = ( status, headers, body = '' ) =>
-			void response
-				.writeHead( status, {
-					'Cache-Control': 'no-store',
-					'Content-Length': Buffer.byteLength( body ),
-					'X-Content-Type-Options': 'nosniff',
-					...headers,
-				} )
-				.end( body );
+	const server = createServer(
+		async ( { method, url = '', headers }, response ) => {
+			/** @type {(status: number, headers: Record<string, string>, body?: string | Buffer) => void} */
+			const answer = ( status, headers, body = '' ) =>
+				void response
+					.writeHead( status, {
+						'Cache-Control': 'no-store',
+						'Content-Length': Buffer.byteLength( body ),
+						'X-Content-Type-Options': 'nosniff',
+						...headers,
+					} )
+					.end( body );
 
-		if ( method !== 'GET' && method !== 'HEAD' ) {
-			// "close", because the body of the request is not read.
-			answer( 405, { Allow: 'GET, HEAD', Connection: 'close' } );
-			return;
+			if ( method !== 'GET' && method !== 'HEAD' ) {
+				// "close", because the body of the request is not read.
+				answer( 405, { Allow: 'GET, HEAD', Connection: 'close' } );
+				return;
+			}
+			// A browser asks for it unasked, and Chrome logs a 404 as an error.
+			if ( url === '/favicon.ico' ) {
+				answer( 204, {} );
+				return;
+			}
+			const file = findFile( url );
+			const body = file && ( await read( resolve( root, file ) ) );
+			if ( ! file || ! body ) {
+				answer( 404, { 'Content-Type': 'text/plain' }, 'Not found\n' );
+				return;
+			}
+			const type = TYPES[ extname( file ) ] ?? 'application/octet-stream';
+			// Safari plays a video only from a server that sends parts of a file.
+			const [ , from, to ] =
+				/^bytes=(\d{1,15})-(\d{0,15})$/.exec( headers.range ?? '' ) ??
+				[];
+			const start = Number( from ?? NaN );
+			const end = Math.min(
+				to ? Number( to ) : Infinity,
+				body.length - 1
+			);
+			if ( start <= end ) {
+				answer(
+					206,
+					{
+						'Content-Type': type,
+						'Content-Range': `bytes ${ start }-${ end }/${ body.length }`,
+					},
+					body.subarray( start, end + 1 )
+				);
+				return;
+			}
+			answer(
+				200,
+				{ 'Content-Type': type, 'Accept-Ranges': 'bytes' },
+				body
+			);
 		}
-		// A browser asks for it unasked, and Chrome logs a 404 as an error.
-		if ( url === '/favicon.ico' ) {
-			answer( 204, {} );
-			return;
-		}
-		const file = findFile( url );
-		const body = file && ( await read( resolve( root, file ) ) );
-		if ( ! file || ! body ) {
-			answer( 404, { 'Content-Type': 'text/plain' }, 'Not found\n' );
-			return;
-		}
-		answer(
-			200,
-			{
-				'Content-Type':
-					TYPES[ extname( file ) ] ?? 'application/octet-stream',
-			},
-			body
-		);
-	} );
+	);
 	// Node closes at once when a request is too long or is none. What is still
 	// on its way then resets the connection, and the client loses the answer.
 	// So the answer goes out first and the rest is read, for a second at most.

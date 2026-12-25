@@ -1,7 +1,7 @@
 /** The module in a real lightbox. jsdom has no layout: the spec gives sizes. */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createLightbox } from '../../src/index.js';
-import type { ZenLightboxOptions } from '../../src/index.js';
+import type { ZenLightboxModule, ZenLightboxOptions } from '../../src/index.js';
 import { zoom } from '../../src/modules/zoom.js';
 import { dialogs, useDialog } from './helpers/dialog.js';
 import { createFakeEngine } from './helpers/fakeEngine.js';
@@ -163,6 +163,41 @@ it( 'does not zoom an image without more pixels', async () => {
 	expect( lightbox.zoomIn() ).toBe( false );
 	expect( lightbox.zoomTo( 2 ) ).toBe( false );
 	expect( zooms ).toEqual( [] );
+} );
+
+it( 'leaves a video alone, also one with an image in it', async () => {
+	const player: ZenLightboxModule = {
+		name: 'player',
+		options: { player: { type: 'boolean', default: true } },
+		setup: ( { registerType } ) =>
+			registerType( 'video', {
+				render() {
+					const element = document.createElement( 'div' );
+					element.className = 'zenlightbox-media';
+					element.append( document.createElement( 'img' ) );
+					return {
+						element,
+						ready: Promise.resolve(),
+						destroy: () => element.remove(),
+					};
+				},
+			} ),
+	};
+	const { lightbox, zooms } = create( {
+		items: [ { type: 'video', src: '/a.mp4' }, ...list( 'b' ) ],
+		modules: [ zoom, player ],
+	} );
+	lightbox.open();
+	await later();
+	await load();
+	expect(
+		document.querySelector( '.is-current.is-loaded img' )
+	).not.toBeNull();
+	expect( lightbox.zoomIn() ).toBe( false );
+	expect( lightbox.zoomTo( 2 ) ).toBe( false );
+	expect( [ scales(), zooms, isZoomed() ] ).toEqual( [ [], [], false ] );
+	lightbox.goTo( 1 );
+	expect( lightbox.zoomIn() ).toBe( true );
 } );
 
 it( 'emits nothing when the image only moves', async () => {

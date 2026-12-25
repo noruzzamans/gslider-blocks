@@ -158,6 +158,35 @@ describe( 'the server', () => {
 		);
 	} );
 
+	it.each( [
+		[ '0-1', '0-1', '<p' ],
+		[ '3-', '3-10', 'Demo</p>' ],
+		[ '3-99', '3-10', 'Demo</p>' ],
+		[ '10-10', '10-10', '>' ],
+	] )( 'sends the part %s of a file', async ( range, sent, text ) => {
+		const answer = await request(
+			'/demo/index.html',
+			'GET',
+			`Range: bytes=${ range }\r\n`
+		);
+		expect( answer ).toMatch( /^HTTP\/1\.1 206 / );
+		expect( answer ).toContain( `Content-Range: bytes ${ sent }/11\r\n` );
+		expect( answer.split( '\r\n\r\n' )[ 1 ] ).toBe( text );
+	} );
+
+	it.each( [ '11-', '5-4', '-3', '0-1,3-4', 'x' ] )(
+		'sends the whole file for the part "%s"',
+		async ( range ) => {
+			const answer = await request(
+				'/demo/index.html',
+				'GET',
+				`Range: bytes=${ range }\r\n`
+			);
+			expect( answer ).toMatch( /^HTTP\/1\.1 200 / );
+			expect( answer ).toMatch( /\r\n\r\n<p>Demo<\/p>$/ );
+		}
+	);
+
 	it( 'answers HEAD without a body, and the icon with nothing', async () => {
 		const head = await request( '/demo/index.html', 'HEAD' );
 		expect( head ).toContain( 'Content-Length: 11\r\n' );

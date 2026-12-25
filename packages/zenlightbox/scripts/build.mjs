@@ -44,6 +44,7 @@ const STYLES = {
 	core: 'src/styles/core.css',
 	counter: 'src/styles/counter.css',
 	zoom: 'src/styles/zoom.css',
+	video: 'src/styles/video.css',
 };
 
 /** @type {import('esbuild').BuildOptions} */
