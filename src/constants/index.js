@@ -319,6 +319,11 @@ export const IMAGE_SLIDER_VIDEO_SOURCE = [
 	{ label: __( 'Vimeo', 'gslider-blocks' ), value: 'vimeo' },
 ];
 
+export const EMBED_VIDEO_TYPE = [
+	{ label: __( 'YouTube', 'gslider-blocks' ), value: 'youtube' },
+	{ label: __( 'Vimeo', 'gslider-blocks' ), value: 'vimeo' },
+];
+
 export const GOOGLE_FONTS = async () => {
 	const pluginUrl = window.GSliderBlocksData?.pluginUrl || '';
 	const res = await fetch(
