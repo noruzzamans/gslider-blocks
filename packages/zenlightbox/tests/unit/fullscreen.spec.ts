@@ -8,6 +8,7 @@ import { fullscreen } from '../../src/modules/fullscreen.js';
 import { dialogs, pressEscape, useDialog } from './helpers/dialog.js';
 import { createFakeEngine } from './helpers/fakeEngine.js';
 import { watchLeaks } from './helpers/leaks.js';
+import { createProbe } from './helpers/probeModule.js';
 
 useDialog();
 
@@ -294,6 +295,30 @@ describe( 'the keys', () => {
 		expect( press( 'Escape', true ) ).toBe( true );
 		expect( press( 'Escape' ) ).toBe( false );
 		expect( press( 'Escape', true ) ).toBe( false );
+		lightbox.destroy();
+	} );
+
+	it( 'keep an Escape that stays down from the other modules', async () => {
+		const asked: boolean[] = [];
+		const { module } = createProbe( 'probe', {
+			setup: ( { onKey } ) =>
+				onKey( ( { repeat } ) => {
+					asked.push( repeat );
+					return false;
+				} ),
+		} );
+		const { lightbox } = open( {
+			modules: [ module, fullscreen ],
+			probe: true,
+		} );
+		find()!.click();
+		await later();
+		change( null );
+		press( 'Escape', true );
+		expect( asked ).toEqual( [] );
+		press( 'Escape' );
+		press( 'Escape', true );
+		expect( asked ).toEqual( [ false, true ] );
 		lightbox.destroy();
 	} );
 
