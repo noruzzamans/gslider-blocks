@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T09:31:06+00:00\n"
+"POT-Creation-Date: 2026-12-25T09:58:27+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -782,6 +782,14 @@ msgstr ""
 
 #: includes/Carousel/LightboxLabels.php:88
 msgid "Hide thumbnails"
+msgstr ""
+
+#: includes/Carousel/LightboxLabels.php:89
+msgid "Enter fullscreen"
+msgstr ""
+
+#: includes/Carousel/LightboxLabels.php:90
+msgid "Exit fullscreen"
 msgstr ""
 
 #: includes/Carousel/NavigationBuilder.php:51
