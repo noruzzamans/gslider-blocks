@@ -184,6 +184,8 @@ export const embedToItem = ( box ) => {
 		...video,
 		poster: getImageAddress( poster ),
 		alt: poster?.getAttribute( 'alt' ) ?? undefined,
+		// Not `src` of the element: without an address that is the page itself.
+		thumb: getImageAddress( poster, poster?.currentSrc ),
 		opener: box.querySelector( '.gslider-embed-video-play' ) ?? undefined,
 	};
 };
