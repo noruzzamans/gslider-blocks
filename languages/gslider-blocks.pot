@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T17:36:08+00:00\n"
+"POT-Creation-Date: 2026-12-25T17:53:05+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -718,7 +718,7 @@ msgid "{position}: {text}"
 msgstr ""
 
 #: includes/Carousel/LightboxLabels.php:72
-#: src/blocks/image-slider/inspector.js:979
+#: src/blocks/image-slider/inspector.js:981
 #: src/blocks/logo-carousel/inspector.js:2096
 msgid "Caption"
 msgstr ""
@@ -909,7 +909,7 @@ msgid "banner"
 msgstr ""
 
 #: includes/Classes/RegistrationPatterns.php:359
-#: src/blocks/image-slider/inspector.js:698
+#: src/blocks/image-slider/inspector.js:700
 msgid "image"
 msgstr ""
 
@@ -1614,7 +1614,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1114
 #: src/blocks/flexi-content/inspector.js:754
-#: src/blocks/image-slider/inspector.js:703
+#: src/blocks/image-slider/inspector.js:705
 #: src/blocks/logo-carousel/inspector.js:1753
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:138
 #: src/blocks/testimonial/inspector.js:1355
@@ -1834,7 +1834,7 @@ msgstr ""
 #: src/blocks/base/inspector.js:3596
 #: src/blocks/flexi-content/inspector.js:1142
 #: src/blocks/flexi-content/inspector.js:1798
-#: src/blocks/image-slider/inspector.js:1666
+#: src/blocks/image-slider/inspector.js:1668
 #: src/blocks/image-slider/inspector/general/NavigationPanel.js:73
 #: src/blocks/logo-carousel/inspector.js:1093
 #: src/blocks/logo-carousel/inspector.js:2754
@@ -1891,8 +1891,8 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:1699
 #: src/blocks/flexi-content/inspector.js:2210
 #: src/blocks/flexi-content/inspector.js:2233
-#: src/blocks/image-slider/inspector.js:2078
-#: src/blocks/image-slider/inspector.js:2101
+#: src/blocks/image-slider/inspector.js:2080
+#: src/blocks/image-slider/inspector.js:2103
 #: src/blocks/image-slider/inspector/general/NavigationPanel.js:197
 #: src/blocks/image-slider/inspector/general/PaginationPanel.js:34
 #: src/blocks/logo-carousel/inspector.js:1242
@@ -2030,10 +2030,10 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:1660
 #: src/blocks/flexi-content/inspector.js:1758
 #: src/blocks/flexi-content/inspector.js:3772
-#: src/blocks/image-slider/inspector.js:720
-#: src/blocks/image-slider/inspector.js:1310
-#: src/blocks/image-slider/inspector.js:1570
-#: src/blocks/image-slider/inspector.js:3116
+#: src/blocks/image-slider/inspector.js:722
+#: src/blocks/image-slider/inspector.js:1312
+#: src/blocks/image-slider/inspector.js:1572
+#: src/blocks/image-slider/inspector/advanced/LayoutPanel.js:84
 #: src/blocks/image-slider/inspector/general/NavigationPanel.js:516
 #: src/blocks/logo-carousel/inspector.js:1611
 #: src/blocks/logo-carousel/inspector.js:1770
@@ -2071,7 +2071,7 @@ msgstr ""
 #: src/blocks/base/inspector.js:4001
 #: src/blocks/flexi-content/inspector.js:1694
 #: src/blocks/flexi-content/inspector.js:2203
-#: src/blocks/image-slider/inspector.js:2071
+#: src/blocks/image-slider/inspector.js:2073
 #: src/blocks/image-slider/inspector/general/PaginationPanel.js:29
 #: src/blocks/logo-carousel/inspector.js:1645
 #: src/blocks/logo-carousel/inspector.js:3159
@@ -2125,10 +2125,10 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:2729
 #: src/blocks/flexi-content/inspector.js:3070
 #: src/blocks/flexi-content/inspector.js:3476
-#: src/blocks/image-slider/inspector.js:1054
-#: src/blocks/image-slider/inspector.js:2286
-#: src/blocks/image-slider/inspector.js:2597
-#: src/blocks/image-slider/inspector.js:2938
+#: src/blocks/image-slider/inspector.js:1056
+#: src/blocks/image-slider/inspector.js:2288
+#: src/blocks/image-slider/inspector.js:2599
+#: src/blocks/image-slider/inspector.js:2940
 #: src/blocks/logo-carousel/inspector.js:2165
 #: src/blocks/logo-carousel/inspector.js:3374
 #: src/blocks/logo-carousel/inspector.js:3685
@@ -2184,16 +2184,16 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:3082
 #: src/blocks/flexi-content/inspector.js:3134
 #: src/blocks/flexi-content/inspector.js:4018
-#: src/blocks/image-slider/inspector.js:839
-#: src/blocks/image-slider/inspector.js:1066
-#: src/blocks/image-slider/inspector.js:1189
-#: src/blocks/image-slider/inspector.js:1758
-#: src/blocks/image-slider/inspector.js:1886
-#: src/blocks/image-slider/inspector.js:2335
-#: src/blocks/image-slider/inspector.js:2645
-#: src/blocks/image-slider/inspector.js:2950
-#: src/blocks/image-slider/inspector.js:3002
-#: src/blocks/image-slider/inspector.js:3362
+#: src/blocks/image-slider/inspector.js:841
+#: src/blocks/image-slider/inspector.js:1068
+#: src/blocks/image-slider/inspector.js:1191
+#: src/blocks/image-slider/inspector.js:1760
+#: src/blocks/image-slider/inspector.js:1888
+#: src/blocks/image-slider/inspector.js:2337
+#: src/blocks/image-slider/inspector.js:2647
+#: src/blocks/image-slider/inspector.js:2952
+#: src/blocks/image-slider/inspector.js:3004
+#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.js:74
 #: src/blocks/logo-carousel/inspector.js:1958
 #: src/blocks/logo-carousel/inspector.js:2175
 #: src/blocks/logo-carousel/inspector.js:2295
@@ -2274,15 +2274,15 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:2796
 #: src/blocks/flexi-content/inspector.js:3098
 #: src/blocks/flexi-content/inspector.js:4028
-#: src/blocks/image-slider/inspector.js:849
-#: src/blocks/image-slider/inspector.js:1077
-#: src/blocks/image-slider/inspector.js:1201
-#: src/blocks/image-slider/inspector.js:1769
-#: src/blocks/image-slider/inspector.js:1898
-#: src/blocks/image-slider/inspector.js:2354
-#: src/blocks/image-slider/inspector.js:2664
-#: src/blocks/image-slider/inspector.js:2966
-#: src/blocks/image-slider/inspector.js:3372
+#: src/blocks/image-slider/inspector.js:851
+#: src/blocks/image-slider/inspector.js:1079
+#: src/blocks/image-slider/inspector.js:1203
+#: src/blocks/image-slider/inspector.js:1771
+#: src/blocks/image-slider/inspector.js:1900
+#: src/blocks/image-slider/inspector.js:2356
+#: src/blocks/image-slider/inspector.js:2666
+#: src/blocks/image-slider/inspector.js:2968
+#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.js:84
 #: src/blocks/logo-carousel/inspector.js:1968
 #: src/blocks/logo-carousel/inspector.js:2186
 #: src/blocks/logo-carousel/inspector.js:2307
@@ -2352,8 +2352,8 @@ msgstr ""
 #: src/blocks/base/inspector.js:5009
 #: src/blocks/flexi-content/inspector.js:2280
 #: src/blocks/flexi-content/inspector.js:3735
-#: src/blocks/image-slider/inspector.js:2148
-#: src/blocks/image-slider/inspector.js:3079
+#: src/blocks/image-slider/inspector.js:2150
+#: src/blocks/image-slider/inspector/advanced/LayoutPanel.js:47
 #: src/blocks/logo-carousel/inspector.js:3236
 #: src/blocks/logo-carousel/inspector.js:4167
 #: src/blocks/post-carousel/inspector/styles/AuthorImageStylePanel.js:277
@@ -2406,11 +2406,11 @@ msgstr ""
 #: src/blocks/base/inspector.js:4915
 #: src/blocks/flexi-content/inspector.js:1912
 #: src/blocks/flexi-content/inspector.js:3117
-#: src/blocks/image-slider/inspector.js:757
-#: src/blocks/image-slider/inspector.js:1089
-#: src/blocks/image-slider/inspector.js:1446
-#: src/blocks/image-slider/inspector.js:1780
-#: src/blocks/image-slider/inspector.js:2985
+#: src/blocks/image-slider/inspector.js:759
+#: src/blocks/image-slider/inspector.js:1091
+#: src/blocks/image-slider/inspector.js:1448
+#: src/blocks/image-slider/inspector.js:1782
+#: src/blocks/image-slider/inspector.js:2987
 #: src/blocks/logo-carousel/inspector.js:2198
 #: src/blocks/logo-carousel/inspector.js:2540
 #: src/blocks/logo-carousel/inspector.js:2868
@@ -2444,13 +2444,13 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:2433
 #: src/blocks/flexi-content/inspector.js:2743
 #: src/blocks/flexi-content/inspector.js:3999
-#: src/blocks/image-slider/inspector.js:820
-#: src/blocks/image-slider/inspector.js:1168
-#: src/blocks/image-slider/inspector.js:1455
-#: src/blocks/image-slider/inspector.js:1865
-#: src/blocks/image-slider/inspector.js:2301
-#: src/blocks/image-slider/inspector.js:2611
-#: src/blocks/image-slider/inspector.js:3343
+#: src/blocks/image-slider/inspector.js:822
+#: src/blocks/image-slider/inspector.js:1170
+#: src/blocks/image-slider/inspector.js:1457
+#: src/blocks/image-slider/inspector.js:1867
+#: src/blocks/image-slider/inspector.js:2303
+#: src/blocks/image-slider/inspector.js:2613
+#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.js:55
 #: src/blocks/logo-carousel/inspector.js:1939
 #: src/blocks/logo-carousel/inspector.js:2274
 #: src/blocks/logo-carousel/inspector.js:2549
@@ -2490,13 +2490,13 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:2448
 #: src/blocks/flexi-content/inspector.js:2758
 #: src/blocks/flexi-content/inspector.js:4008
-#: src/blocks/image-slider/inspector.js:829
-#: src/blocks/image-slider/inspector.js:1177
-#: src/blocks/image-slider/inspector.js:1464
-#: src/blocks/image-slider/inspector.js:1874
-#: src/blocks/image-slider/inspector.js:2316
-#: src/blocks/image-slider/inspector.js:2626
-#: src/blocks/image-slider/inspector.js:3352
+#: src/blocks/image-slider/inspector.js:831
+#: src/blocks/image-slider/inspector.js:1179
+#: src/blocks/image-slider/inspector.js:1466
+#: src/blocks/image-slider/inspector.js:1876
+#: src/blocks/image-slider/inspector.js:2318
+#: src/blocks/image-slider/inspector.js:2628
+#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.js:64
 #: src/blocks/logo-carousel/inspector.js:1948
 #: src/blocks/logo-carousel/inspector.js:2283
 #: src/blocks/logo-carousel/inspector.js:2558
@@ -2535,9 +2535,9 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:2041
 #: src/blocks/flexi-content/inspector.js:2503
 #: src/blocks/flexi-content/inspector.js:2813
-#: src/blocks/image-slider/inspector.js:1909
-#: src/blocks/image-slider/inspector.js:2371
-#: src/blocks/image-slider/inspector.js:2681
+#: src/blocks/image-slider/inspector.js:1911
+#: src/blocks/image-slider/inspector.js:2373
+#: src/blocks/image-slider/inspector.js:2683
 #: src/blocks/logo-carousel/inspector.js:2997
 #: src/blocks/logo-carousel/inspector.js:3459
 #: src/blocks/logo-carousel/inspector.js:3769
@@ -2571,13 +2571,13 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:2579
 #: src/blocks/flexi-content/inspector.js:2889
 #: src/blocks/flexi-content/inspector.js:4074
-#: src/blocks/image-slider/inspector.js:895
-#: src/blocks/image-slider/inspector.js:1257
-#: src/blocks/image-slider/inspector.js:1517
-#: src/blocks/image-slider/inspector.js:1962
-#: src/blocks/image-slider/inspector.js:2447
-#: src/blocks/image-slider/inspector.js:2757
-#: src/blocks/image-slider/inspector.js:3418
+#: src/blocks/image-slider/inspector.js:897
+#: src/blocks/image-slider/inspector.js:1259
+#: src/blocks/image-slider/inspector.js:1519
+#: src/blocks/image-slider/inspector.js:1964
+#: src/blocks/image-slider/inspector.js:2449
+#: src/blocks/image-slider/inspector.js:2759
+#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.js:130
 #: src/blocks/logo-carousel/inspector.js:2014
 #: src/blocks/logo-carousel/inspector.js:2361
 #: src/blocks/logo-carousel/inspector.js:2609
@@ -2614,9 +2614,9 @@ msgstr ""
 #: src/blocks/base/inspector.js:5391
 #: src/blocks/flexi-content/inspector.js:2150
 #: src/blocks/flexi-content/inspector.js:4117
-#: src/blocks/image-slider/inspector.js:938
-#: src/blocks/image-slider/inspector.js:2018
-#: src/blocks/image-slider/inspector.js:3461
+#: src/blocks/image-slider/inspector.js:940
+#: src/blocks/image-slider/inspector.js:2020
+#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.js:173
 #: src/blocks/logo-carousel/inspector.js:2057
 #: src/blocks/logo-carousel/inspector.js:3106
 #: src/blocks/logo-carousel/inspector.js:4549
@@ -2641,9 +2641,9 @@ msgstr ""
 #: src/blocks/base/inspector.js:5403
 #: src/blocks/flexi-content/inspector.js:2162
 #: src/blocks/flexi-content/inspector.js:4129
-#: src/blocks/image-slider/inspector.js:948
-#: src/blocks/image-slider/inspector.js:2030
-#: src/blocks/image-slider/inspector.js:3473
+#: src/blocks/image-slider/inspector.js:950
+#: src/blocks/image-slider/inspector.js:2032
+#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.js:185
 #: src/blocks/logo-carousel/inspector.js:2067
 #: src/blocks/logo-carousel/inspector.js:3118
 #: src/blocks/logo-carousel/inspector.js:4561
@@ -2667,9 +2667,9 @@ msgstr ""
 #: src/blocks/base/inspector.js:5416
 #: src/blocks/flexi-content/inspector.js:2181
 #: src/blocks/flexi-content/inspector.js:4142
-#: src/blocks/image-slider/inspector.js:961
-#: src/blocks/image-slider/inspector.js:2049
-#: src/blocks/image-slider/inspector.js:3486
+#: src/blocks/image-slider/inspector.js:963
+#: src/blocks/image-slider/inspector.js:2051
+#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.js:198
 #: src/blocks/logo-carousel/inspector.js:2080
 #: src/blocks/logo-carousel/inspector.js:3137
 #: src/blocks/logo-carousel/inspector.js:4574
@@ -2694,7 +2694,7 @@ msgstr ""
 #: src/blocks/base/inspector.js:3601
 #: src/blocks/flexi-content/inspector.js:1803
 #: src/blocks/flexi-content/inspector.js:3265
-#: src/blocks/image-slider/inspector.js:1671
+#: src/blocks/image-slider/inspector.js:1673
 #: src/blocks/logo-carousel/inspector.js:2759
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:627
 #: src/blocks/testimonial/inspector.js:4067
@@ -2709,9 +2709,9 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:1827
 #: src/blocks/flexi-content/inspector.js:2348
 #: src/blocks/flexi-content/inspector.js:2659
-#: src/blocks/image-slider/inspector.js:1695
-#: src/blocks/image-slider/inspector.js:2216
-#: src/blocks/image-slider/inspector.js:2527
+#: src/blocks/image-slider/inspector.js:1697
+#: src/blocks/image-slider/inspector.js:2218
+#: src/blocks/image-slider/inspector.js:2529
 #: src/blocks/logo-carousel/inspector.js:2783
 #: src/blocks/logo-carousel/inspector.js:3304
 #: src/blocks/logo-carousel/inspector.js:3615
@@ -2733,10 +2733,10 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:2381
 #: src/blocks/flexi-content/inspector.js:2692
 #: src/blocks/flexi-content/inspector.js:3167
-#: src/blocks/image-slider/inspector.js:1720
-#: src/blocks/image-slider/inspector.js:2249
-#: src/blocks/image-slider/inspector.js:2560
-#: src/blocks/image-slider/inspector.js:3035
+#: src/blocks/image-slider/inspector.js:1722
+#: src/blocks/image-slider/inspector.js:2251
+#: src/blocks/image-slider/inspector.js:2562
+#: src/blocks/image-slider/inspector.js:3037
 #: src/blocks/image-slider/inspector/general/LayoutContentPanel.js:36
 #: src/blocks/logo-carousel/inspector.js:795
 #: src/blocks/logo-carousel/inspector.js:2808
@@ -2759,7 +2759,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:3676
 #: src/blocks/flexi-content/inspector.js:1878
-#: src/blocks/image-slider/inspector.js:1746
+#: src/blocks/image-slider/inspector.js:1748
 #: src/blocks/logo-carousel/inspector.js:2834
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:752
 #: src/blocks/testimonial/inspector.js:4093
@@ -2770,7 +2770,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:4054
 #: src/blocks/flexi-content/inspector.js:2256
-#: src/blocks/image-slider/inspector.js:2124
+#: src/blocks/image-slider/inspector.js:2126
 #: src/blocks/logo-carousel/inspector.js:3212
 #: src/blocks/testimonial/inspector.js:5171
 #: src/carousel/inspector/PaginationStylePanel.js:125
@@ -2779,7 +2779,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:4131
 #: src/blocks/flexi-content/inspector.js:2333
-#: src/blocks/image-slider/inspector.js:2201
+#: src/blocks/image-slider/inspector.js:2203
 #: src/blocks/logo-carousel/inspector.js:3289
 #: src/blocks/testimonial/inspector.js:5248
 #: src/carousel/inspector/PaginationStylePanel.js:186
@@ -2788,7 +2788,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:4949
 #: src/blocks/flexi-content/inspector.js:3151
-#: src/blocks/image-slider/inspector.js:3019
+#: src/blocks/image-slider/inspector.js:3021
 #: src/blocks/logo-carousel/inspector.js:4107
 #: src/blocks/testimonial/inspector.js:6066
 #: src/carousel/inspector/PaginationStylePanel.js:902
@@ -2798,7 +2798,7 @@ msgstr ""
 #: src/blocks/base/inspector.js:5004
 #: src/blocks/flexi-content-item/inspector.js:305
 #: src/blocks/flexi-content/inspector.js:3730
-#: src/blocks/image-slider/inspector.js:3074
+#: src/blocks/image-slider/inspector/advanced/LayoutPanel.js:42
 #: src/blocks/logo-carousel/inspector.js:4162
 #: src/blocks/product-carousel/inspector/MetaPanels.js:107
 #: src/blocks/testimonial/inspector.js:6121
@@ -2808,7 +2808,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:5085
 #: src/blocks/flexi-content/inspector.js:3811
-#: src/blocks/image-slider/inspector.js:3155
+#: src/blocks/image-slider/inspector/advanced/LayoutPanel.js:123
 #: src/blocks/logo-carousel/inspector.js:4243
 #: src/blocks/testimonial/inspector.js:6202
 #: src/carousel/inspector/AdvancedTab.js:118
@@ -2817,7 +2817,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:5097
 #: src/blocks/flexi-content/inspector.js:3823
-#: src/blocks/image-slider/inspector.js:3167
+#: src/blocks/image-slider/inspector/advanced/LayoutPanel.js:135
 #: src/blocks/logo-carousel/inspector.js:4255
 #: src/blocks/testimonial/inspector.js:6214
 #: src/carousel/inspector/AdvancedTab.js:130
@@ -2826,7 +2826,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:5102
 #: src/blocks/flexi-content/inspector.js:3828
-#: src/blocks/image-slider/inspector.js:3172
+#: src/blocks/image-slider/inspector/advanced/LayoutPanel.js:140
 #: src/blocks/logo-carousel/inspector.js:4260
 #: src/blocks/testimonial/inspector.js:6219
 #: src/carousel/inspector/AdvancedTab.js:135
@@ -2835,7 +2835,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:5109
 #: src/blocks/flexi-content/inspector.js:3835
-#: src/blocks/image-slider/inspector.js:3179
+#: src/blocks/image-slider/inspector/advanced/LayoutPanel.js:147
 #: src/blocks/logo-carousel/inspector.js:4267
 #: src/blocks/testimonial/inspector.js:6226
 #: src/carousel/inspector/AdvancedTab.js:142
@@ -2844,7 +2844,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:5114
 #: src/blocks/flexi-content/inspector.js:3840
-#: src/blocks/image-slider/inspector.js:3184
+#: src/blocks/image-slider/inspector/advanced/LayoutPanel.js:152
 #: src/blocks/logo-carousel/inspector.js:4272
 #: src/blocks/testimonial/inspector.js:6231
 #: src/carousel/inspector/AdvancedTab.js:147
@@ -2859,8 +2859,8 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:3468
 #: src/blocks/flexi-content/inspector.js:3848
 #: src/blocks/flexi-content/inspector.js:3853
-#: src/blocks/image-slider/inspector.js:3192
-#: src/blocks/image-slider/inspector.js:3197
+#: src/blocks/image-slider/inspector/advanced/BackgroundPanel.js:47
+#: src/blocks/image-slider/inspector/advanced/BackgroundPanel.js:52
 #: src/blocks/logo-carousel/inspector.js:1807
 #: src/blocks/logo-carousel/inspector.js:4280
 #: src/blocks/logo-carousel/inspector.js:4285
@@ -2874,7 +2874,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:5268
 #: src/blocks/flexi-content/inspector.js:3994
-#: src/blocks/image-slider/inspector.js:3338
+#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.js:50
 #: src/blocks/logo-carousel/inspector.js:4426
 #: src/blocks/testimonial/inspector.js:6385
 #: src/carousel/inspector/AdvancedTab.js:309
@@ -2883,10 +2883,10 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:5311
 #: src/blocks/flexi-content/inspector.js:4037
-#: src/blocks/image-slider/inspector.js:858
-#: src/blocks/image-slider/inspector.js:1212
-#: src/blocks/image-slider/inspector.js:1472
-#: src/blocks/image-slider/inspector.js:3381
+#: src/blocks/image-slider/inspector.js:860
+#: src/blocks/image-slider/inspector.js:1214
+#: src/blocks/image-slider/inspector.js:1474
+#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.js:93
 #: src/blocks/logo-carousel/inspector.js:1977
 #: src/blocks/logo-carousel/inspector.js:2318
 #: src/blocks/logo-carousel/inspector.js:2566
@@ -3286,12 +3286,12 @@ msgstr ""
 msgid "Remove Video"
 msgstr ""
 
-#: src/blocks/image-slider/inspector.js:1362
+#: src/blocks/image-slider/inspector.js:1364
 #: src/blocks/logo-carousel/inspector.js:2462
 msgid "Tooltip"
 msgstr ""
 
-#: src/blocks/image-slider/inspector.js:1437
+#: src/blocks/image-slider/inspector.js:1439
 #: src/blocks/logo-carousel/inspector.js:2531
 #: src/blocks/news-ticker/inspector.js:340
 #: src/blocks/post-carousel/inspector/styles/TaxonomyStylePanel.js:118
@@ -3303,12 +3303,12 @@ msgstr ""
 msgid "Text Color"
 msgstr ""
 
-#: src/blocks/image-slider/inspector.js:1619
+#: src/blocks/image-slider/inspector.js:1621
 #: src/blocks/logo-carousel/inspector.js:2707
 msgid "Top Position"
 msgstr ""
 
-#: src/blocks/image-slider/inspector.js:1641
+#: src/blocks/image-slider/inspector.js:1643
 #: src/blocks/logo-carousel/inspector.js:2729
 msgid "Left Position"
 msgstr ""
