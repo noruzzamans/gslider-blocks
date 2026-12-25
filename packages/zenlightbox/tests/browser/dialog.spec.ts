@@ -10,7 +10,9 @@ import { expect, test } from './helpers/base.js';
 const open = ( page: Page, options: { closeOnBackdrop?: boolean } = {} ) =>
 	page.evaluate( ( given ) => {
 		const lightbox = window.ZenLightbox.createLightbox( {
-			items: [ { src: '/tests/fixtures/grid-1.png' } ],
+			items: [ 1, 2 ].map( ( number ) => ( {
+				src: `/tests/fixtures/grid-${ number }.png`,
+			} ) ),
 			...given,
 		} );
 		const log: string[] = [];
