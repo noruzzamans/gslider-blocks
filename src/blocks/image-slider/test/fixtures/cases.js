@@ -212,6 +212,34 @@ const SLIDE = {
 		url: 'https://example.com/linked-no-alt.jpg',
 		link: 'https://example.com/other',
 	},
+	decorative: {
+		id: 23,
+		url: 'https://example.com/decorative.jpg',
+		alt: 'Not needed',
+		altDecorative: true,
+	},
+	decorativeNoAlt: {
+		id: 24,
+		url: 'https://example.com/decorative-no-alt.jpg',
+		alt: '',
+		altDecorative: true,
+	},
+	decorativeLinked: {
+		id: 25,
+		url: 'https://example.com/decorative-linked.jpg',
+		alt: 'Where the link goes',
+		link: 'https://example.com/page',
+		altDecorative: true,
+	},
+	decorativeVideo: {
+		id: 26,
+		url: 'https://example.com/decorative-video.jpg',
+		alt: 'A film',
+		altDecorative: true,
+		videoSource: 'youtube',
+		videoExternalUrl: 'https://www.youtube.com/watch?v=abcdefghijk',
+		videoExternalId: 'abcdefghijk',
+	},
 	caption: {
 		id: 17,
 		url: 'https://example.com/caption.jpg',
@@ -446,6 +474,32 @@ export const savedCases = [
 	slider( 'no-alt', {
 		enableimageLinks: true,
 		images: [ SLIDE.noAlt, SLIDE.linkedNoAlt, SLIDE.vimeo ],
+	} ),
+
+	// Without a link the alt is empty, a link keeps its name.
+	slider( 'decorative', {
+		images: [
+			SLIDE.decorative,
+			SLIDE.decorativeNoAlt,
+			SLIDE.decorativeVideo,
+			SLIDE.first,
+		],
+	} ),
+	slider( 'decorative-with-links', {
+		enableimageLinks: true,
+		images: [
+			SLIDE.decorativeLinked,
+			SLIDE.decorative,
+			SLIDE.decorativeVideo,
+		],
+	} ),
+	slider( 'decorative-in-lightbox', {
+		enableLightbox: onDevices( 'Desktop' ),
+		images: [
+			SLIDE.decorative,
+			SLIDE.decorativeNoAlt,
+			SLIDE.decorativeVideo,
+		],
 	} ),
 
 	slider( 'caption-off', {

@@ -900,14 +900,16 @@ class BlockParserTest {
 					[
 						'id'               => 7,
 						'url'              => 'https://example.com/photo-video-poster.jpg',
+						'altDecorative'    => true,
 						'videoSource'      => 'youtube',
 						'videoExternalUrl' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
 						'videoExternalId'  => 'dQw4w9WgXcQ',
 					],
 					[
-						'id'          => 8,
-						'url'         => 'https://example.com/photo-bad.mp4',
-						'videoSource' => 'badsource',
+						'id'            => 8,
+						'url'           => 'https://example.com/photo-bad.mp4',
+						'altDecorative' => '1',
+						'videoSource'   => 'badsource',
 					],
 				],
 			],
@@ -917,6 +919,7 @@ class BlockParserTest {
 		$this->assert_true( 'html5' === $image['slides'][0]['videoSource'] && '' === $image['slides'][0]['videoExternalId'], 'old slides without video keys normalize to html5' );
 		$this->assert_true( 'youtube' === $image['slides'][1]['videoSource'] && 'dQw4w9WgXcQ' === $image['slides'][1]['videoExternalId'], 'external video slide keys reach decoupled consumers' );
 		$this->assert_true( 'html5' === $image['slides'][2]['videoSource'], 'an unknown video source normalizes to html5' );
+		$this->assert_true( [ false, true, true ] === array_column( $image['slides'], 'altDecorative' ), 'altDecorative is always a boolean, false without the key' );
 
 		$logo = $this->normalize(
 			[

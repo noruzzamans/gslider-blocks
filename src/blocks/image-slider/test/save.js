@@ -23,9 +23,28 @@ import save from '../save';
 import { savedCases } from './fixtures/cases';
 import { expectFrozenFile } from '../../../test/helpers/frozenFile';
 import {
+	openSavedContent,
 	registerForTest,
 	serializedBlock,
 } from '../../../test/helpers/savedContent';
+
+const ALL_DEVICES = { Desktop: true, Tablet: true, Mobile: true };
+
+/**
+ * The HTML of a slider with one image, as an element.
+ *
+ * @param {Object} image    The image.
+ * @param {Object} settings Attributes of the block.
+ * @return {Element} The wrapper.
+ */
+const wrapperWith = ( image, settings ) => {
+	const element = document.createElement( 'div' );
+	element.innerHTML = serializedBlock( metadata.name, {
+		images: [ { id: 1, url: 'https://example.com/1.jpg', ...image } ],
+		...settings,
+	} );
+	return element.firstElementChild;
+};
 
 describe( 'Image Slider save', () => {
 	beforeAll( () => registerForTest( { metadata, attributes, save } ) );
@@ -47,4 +66,55 @@ describe( 'Image Slider save', () => {
 			serializedBlock( metadata.name, item.attributes )
 		);
 	} );
+
+	it.each( [
+		[ 'a custom link', { enableimageLinks: true } ],
+		[ 'the lightbox', { enableLightbox: ALL_DEVICES } ],
+	] )(
+		'ignores the decorative flag of an image in %s',
+		( name, settings ) => {
+			const image = { alt: 'Name', link: 'https://example.com/page' };
+			const linked = wrapperWith(
+				{ ...image, altDecorative: true },
+				settings
+			);
+			expect( linked.querySelector( 'a img' ).alt ).toBe( 'Name' );
+			expect( linked.outerHTML ).toBe(
+				wrapperWith( image, settings ).outerHTML
+			);
+		}
+	);
+
+	it.each( [ '"', "'", '&', '<b>bold</b>', '-->', '😀' ] )(
+		'keeps %s in a caption and in an alt text',
+		( characters ) => {
+			const text = `a ${ characters } b`;
+			const image = {
+				id: 1,
+				url: 'https://example.com/1.jpg',
+				alt: text,
+				caption: text,
+			};
+			const content = serializedBlock( metadata.name, {
+				images: [ image ],
+				showCaption: ALL_DEVICES,
+				enableLightbox: ALL_DEVICES,
+			} );
+			const opened = openSavedContent( content );
+			expect( opened.issues ).toEqual( [] );
+			expect( opened.isValid ).toBe( true );
+			expect( opened.attributes.images ).toEqual( [ image ] );
+			expect( opened.resaved ).toBe( content );
+
+			const element = document.createElement( 'div' );
+			element.innerHTML = content;
+			const caption = element.querySelector(
+				'.gslider-image-slider-caption'
+			);
+			expect( caption.children ).toHaveLength( 0 );
+			expect( caption.textContent ).toBe( text );
+			expect( element.querySelector( 'a' ).dataset.caption ).toBe( text );
+			expect( element.querySelector( 'a img' ).alt ).toBe( text );
+		}
+	);
 } );

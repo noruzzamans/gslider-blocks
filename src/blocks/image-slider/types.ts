@@ -13,6 +13,8 @@ export interface SliderImage {
 	id: number;
 	url: string;
 	alt: string;
+	/** Saved with an empty alt, unless the image is a link. */
+	altDecorative?: boolean;
 	caption?: string;
 	link?: string;
 	tooltipText?: string;

@@ -1,4 +1,5 @@
 import { useBlockProps } from '@wordpress/block-editor';
+import { resolveAlt } from '@Carousel/imageAlt';
 import renderSVG from '@Utils/savedIcon';
 import type { Device, SaveProps, SliderImage } from './types';
 
@@ -203,6 +204,26 @@ export default function Save( { attributes }: SaveProps ) {
 	} );
 
 	/**
+	 * The alternative text of a slide's image.
+	 *
+	 * @param item   The slide's own item.
+	 * @param kind   What the image is called without a text.
+	 * @param linked Whether the image is the only content of a link.
+	 * @return Value of the alt attribute.
+	 */
+	const altOf = (
+		item: SliderImage,
+		kind: 'image' | 'video',
+		linked: boolean
+	) =>
+		resolveAlt( {
+			alt: item.alt,
+			decorative: item.altDecorative,
+			linked,
+			fallback: `${ kind } ${ images.indexOf( item ) + 1 }`,
+		} );
+
+	/**
 	 * Render the saved media of one slide: the embed facade, the lightbox
 	 * link, or the plain image the block writes.
 	 * @param item The slide's own item.
@@ -220,9 +241,7 @@ export default function Save( { attributes }: SaveProps ) {
 					<img
 						className="gslider-embed-video-poster"
 						src={ item.url }
-						alt={
-							item.alt || `video ${ images.indexOf( item ) + 1 }`
-						}
+						alt={ altOf( item, 'video', false ) }
 						loading={ enableLazyLoad ? 'lazy' : undefined }
 					/>
 					<button
@@ -250,9 +269,7 @@ export default function Save( { attributes }: SaveProps ) {
 				>
 					<img
 						src={ item.url }
-						alt={
-							item.alt || `image ${ images.indexOf( item ) + 1 }`
-						}
+						alt={ altOf( item, 'image', true ) }
 						loading={ enableLazyLoad ? 'lazy' : undefined }
 					/>
 				</a>
@@ -270,19 +287,14 @@ export default function Save( { attributes }: SaveProps ) {
 					>
 						<img
 							src={ item.url }
-							alt={
-								item.alt ||
-								`image ${ images.indexOf( item ) + 1 }`
-							}
+							alt={ altOf( item, 'image', true ) }
 							loading={ enableLazyLoad ? 'lazy' : undefined }
 						/>
 					</a>
 				) : (
 					<img
 						src={ item.url }
-						alt={
-							item.alt || `image ${ images.indexOf( item ) + 1 }`
-						}
+						alt={ altOf( item, 'image', false ) }
 						loading={ enableLazyLoad ? 'lazy' : undefined }
 					/>
 				) }

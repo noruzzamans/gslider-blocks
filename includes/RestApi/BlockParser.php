@@ -865,6 +865,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 					'id'               => self::sanitize_attr_value( 'id', $item['id'] ?? ( $index + 1 ) ),
 					'url'              => esc_url_raw( $item['url'] ?? '' ),
 					'alt'              => sanitize_text_field( $item['alt'] ?? '' ),
+					'altDecorative'    => ! empty( $item['altDecorative'] ),
 					'caption'          => sanitize_text_field( $item['caption'] ?? '' ),
 					'link'             => esc_url_raw( $item['link'] ?? '' ),
 					'tooltipText'      => sanitize_text_field( $item['tooltipText'] ?? '' ),

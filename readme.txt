@@ -306,6 +306,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: Autoplay now waits while a visitor uses the slider with the keyboard, and the Tab key goes only to links of slides that can be seen. Without arrows and dots it goes through all slides and brings each one into view.
 * Image Slider: Autoplay now waits while the slider is scrolled out of view.
 * Image Slider: Screen readers get only the slides that can be seen. A slider without arrows and dots hides none.
+* Image Slider: A slide can be marked as decorative, so that screen readers skip its image. An image that is a link or opens the lightbox keeps its name.
 * Developers: The filter `gslider_legacy_lightbox` brings back the previous lightbox for now. It will be removed in a later release.
 
 = 1.2.4 – December 24, 2026 =

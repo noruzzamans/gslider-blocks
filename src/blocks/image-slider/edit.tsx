@@ -20,6 +20,7 @@ import {
 import { useDispatch } from '@wordpress/data';
 import { useState, useEffect, useRef } from '@wordpress/element';
 import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
+import { resolveAlt } from '@Carousel/imageAlt';
 import SwitchToBlockSettings from '@Utils/switchToBlockSettings';
 import SwitcherControl from '@Components/switcher-control';
 import InputControls from '@Components/input-control';
@@ -246,6 +247,9 @@ export default function Edit( {
 						existing.videoExternalUrl ?? fresh.videoExternalUrl,
 					videoExternalId:
 						existing.videoExternalId ?? fresh.videoExternalId,
+					...( 'altDecorative' in existing && {
+						altDecorative: existing.altDecorative,
+					} ),
 				};
 			} );
 		setAttributes( { images: next } );
@@ -575,6 +579,38 @@ export default function Edit( {
 	};
 
 	/**
+	 * Whether the page shows the image of a slide as a link, on some device at
+	 * least. The canvas draws a link as a plain image.
+	 *
+	 * @param item The slide's own item.
+	 * @return True for a custom link and for the lightbox.
+	 */
+	const isLinked = ( item: SliderImage ) =>
+		! isExternalVideo( item ) &&
+		( ( enableimageLinks && !! item.link ) ||
+			Object.values( enableLightbox || {} ).includes( true ) );
+
+	/**
+	 * The alternative text of a slide's image.
+	 *
+	 * @param item   The slide's own item.
+	 * @param kind   What the image is called without a text.
+	 * @param linked Whether the image is the only content of a link.
+	 * @return Value of the alt attribute.
+	 */
+	const altOf = (
+		item: SliderImage,
+		kind: 'image' | 'video',
+		linked: boolean
+	) =>
+		resolveAlt( {
+			alt: item.alt,
+			decorative: item.altDecorative,
+			linked,
+			fallback: `${ kind } ${ images.indexOf( item ) + 1 }`,
+		} );
+
+	/**
 	 * Render the media of one slide: an embed poster, a lightbox link, or the image.
 	 *
 	 * The three cases used to be one nested conditional in the slide's JSX.
@@ -588,9 +624,7 @@ export default function Edit( {
 					<img
 						className="gslider-embed-video-poster"
 						src={ item.url }
-						alt={
-							item.alt || `video ${ images.indexOf( item ) + 1 }`
-						}
+						alt={ altOf( item, 'video', false ) }
 					/>
 					<span
 						className="gslider-embed-video-play"
@@ -611,9 +645,7 @@ export default function Edit( {
 				>
 					<img
 						src={ item.url }
-						alt={
-							item.alt || `image ${ images.indexOf( item ) + 1 }`
-						}
+						alt={ altOf( item, 'image', true ) }
 						loading={ enableLazyLoad ? 'lazy' : undefined }
 					/>
 				</a>
@@ -623,7 +655,7 @@ export default function Edit( {
 		return (
 			<img
 				src={ item.url }
-				alt={ item.alt || `image ${ images.indexOf( item ) + 1 }` }
+				alt={ altOf( item, 'image', isLinked( item ) ) }
 				loading={ enableLazyLoad ? 'lazy' : undefined }
 			/>
 		);
