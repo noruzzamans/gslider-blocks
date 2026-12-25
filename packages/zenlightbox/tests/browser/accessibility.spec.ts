@@ -15,7 +15,7 @@ import {
 	WHITE,
 	worstContrast,
 } from './helpers/contrast.js';
-import { PLAYERS } from './helpers/players.js';
+import { answerPlayers, PLAYERS } from './helpers/players.js';
 import { readRules, RULES, scan, scanDialog } from './helpers/scan.js';
 import {
 	AT,
@@ -34,6 +34,8 @@ import {
 	readSaid,
 	tool,
 } from './helpers/states.js';
+import { findUnwalked, STATES as WALK, walkState } from './helpers/walk.js';
+
 const ALL_ZOOM = [
 	'zoom-out',
 	'zoom-reset',
@@ -105,6 +107,35 @@ test.describe( 'the rules', () => {
 		] );
 		expect( await readRules( page ) ).toEqual( RULES );
 	} );
+} );
+
+/*
+ * The walk of the strict policy, with a scan wherever it stands still. A module
+ * needs a state there, so a later one is scanned with no change here.
+ */
+test.describe( 'the rules on the way', () => {
+	// The engine is a script of the test.
+	test.use( { bypassCSP: true } );
+	test.beforeEach( async ( { page, baseURL } ) => {
+		await answerPlayers( page, baseURL! );
+		await page.goto( '/demo/csp.html' );
+	} );
+
+	test( 'come by every module', async ( { page } ) => {
+		expect( await findUnwalked( page ) ).toEqual( [] );
+	} );
+
+	for ( const name of Object.keys( WALK ) ) {
+		test( `find no fault: ${ name }`, async ( { page } ) => {
+			test.slow();
+			let count = 0;
+			const reason = await walkState( page, name, async () => {
+				await scanDialog( page, `${ name }, look ${ ++count }` );
+			} );
+			test.skip( !! reason, reason );
+			expect( count ).toBeGreaterThan( 0 );
+		} );
+	}
 } );
 
 /** Where the focus is: a name for each stop, and what is wrong with it. */
