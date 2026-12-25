@@ -619,16 +619,17 @@ test( 'a press is a tap, and a drag is none', async ( { page } ) => {
 		button.textContent = 'Inside';
 		button.setAttribute(
 			'style',
-			'position: absolute; inset: 200px 200px 200px 500px; width: auto'
+			'position: absolute; inset: 200px 100px 200px 1060px; width: auto'
 		);
 		document.querySelector( '.zenlightbox-slide' )!.append( button );
 	} );
-	await page.mouse.click( 1000, 450 );
-	expect( await read( page ) ).toEqual( [ 'tap BUTTON 1000 450 mouse' ] );
-	await page.mouse.click( 1000, 450, { button: 'right' } );
+	await page.mouse.click( 1100, 450 );
+	expect( await read( page ) ).toEqual( [ 'tap BUTTON 1100 450 mouse' ] );
+	await page.mouse.click( 1100, 450, { button: 'right' } );
 	// From the button, which may have focus now, and off it: the slider follows
-	// the pointer only once it has left a button with focus.
-	await drag( page, -800 );
+	// the pointer only once it has left a button with focus. What is left has to
+	// be more than half the stage, or a drag that takes its time goes back.
+	await drag( page, -1000, { hold: 400 } );
 	expect( await until( page, /settle/ ) ).toEqual( dragTo( 1 ) );
 	// The slide itself.
 	await page.mouse.click( 100, 700 );
