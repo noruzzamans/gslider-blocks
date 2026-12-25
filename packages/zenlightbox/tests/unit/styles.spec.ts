@@ -380,7 +380,7 @@ const PROPERTIES = {
 	'--zenlightbox-counter-color': 'var(--zenlightbox-color)',
 	'--zenlightbox-video-max-width': '1280px',
 	'--zenlightbox-caption-color': 'var(--zenlightbox-color)',
-	'--zenlightbox-caption-background': 'rgb(0 0 0 / 0.6)',
+	'--zenlightbox-caption-background': 'rgb(0 0 0 / 0.8)',
 	'--zenlightbox-caption-max-width': '65ch',
 	'--zenlightbox-caption-max-height': '30vh',
 	'--zenlightbox-caption-align': 'center',

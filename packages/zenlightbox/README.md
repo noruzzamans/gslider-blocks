@@ -269,7 +269,7 @@ What not every page needs is a module. The option with its name turns it on or o
 | Module | On by default | What it adds |
 | :--- | :--- | :--- |
 | `counter` | yes | The position, such as "3 of 12" |
-| `caption` | yes | The caption under the item |
+| `caption` | yes | The caption under the item. A long one grows over the lower edge of an image, so nothing else moves |
 | `fullscreen` | yes | A button that fills the screen with the lightbox. It is not there where the browser has no fullscreen for elements, as on an iPhone. Closing the lightbox leaves fullscreen |
 | `zoom` | yes | Zoom of images, up to where the file has no more detail. See [Zoom](#zoom) |
 | `video` | yes | Items of the type `video` |
@@ -594,7 +594,7 @@ A label is a text or a function that gets the values of the placeholders and ret
 | `--zenlightbox-duration` | `250ms` | Fade of the dialog and the controls, and the move of a zoom. `slideDuration` is the move between items |
 | `--zenlightbox-easing` | `ease` | The same motions |
 | `--zenlightbox-caption-color` | `var(--zenlightbox-color)` | Text of the caption |
-| `--zenlightbox-caption-background` | `rgb(0 0 0 / 0.6)` | Behind the caption |
+| `--zenlightbox-caption-background` | `rgb(0 0 0 / 0.8)` | Behind the caption, also over an image |
 | `--zenlightbox-caption-max-width` | `65ch` | Longest line of the caption |
 | `--zenlightbox-caption-max-height` | `30vh` | A longer caption scrolls |
 | `--zenlightbox-caption-align` | `center` | Alignment of the caption |
@@ -616,6 +616,7 @@ The script sets these. Your stylesheet can read them, and should not set them:
 | :--- | :--- | :--- |
 | `--zenlightbox-media-ratio` | none | Shape of the item, such as `1600 / 1200` |
 | `--zenlightbox-media-width` | none | Width of its file |
+| `--zenlightbox-caption-cover` | none | On a slide with a video, a player, an element or an error: how far a long caption reaches over the stage |
 | `--zenlightbox-zoom-scale` | none | The zoom ratio |
 | `--zenlightbox-zoom-x` | none | How far a zoomed image was moved sideways |
 | `--zenlightbox-zoom-y` | none | How far it was moved up or down |
@@ -655,7 +656,7 @@ A property on `:root` or `body` changes nothing, because the default on the dial
 
 They tell what goes on, and your stylesheet can answer to them.
 
-- **On the dialog:** `is-opening`, `is-open`, `is-closing`, `is-dragging`, `is-single`, `is-zoomed`, `is-zooming`, `has-caption`, `has-thumbnails`, `is-playing`, `is-idle`, `is-forward` and `is-backward`.
+- **On the dialog:** `is-opening`, `is-open`, `is-closing`, `is-dragging`, `is-single`, `is-zoomed`, `is-zooming`, `has-caption`, `has-caption-row`, `has-thumbnails`, `is-playing`, `is-idle`, `is-forward` and `is-backward`.
 - **On a slide:** `is-current`, `is-loading`, `is-loaded`, `is-error`, `is-video-playing`, `is-entering` and `is-leaving`.
 
 With them you can give a change a motion of your own. Keep it inside the media query, for visitors who asked for less motion:

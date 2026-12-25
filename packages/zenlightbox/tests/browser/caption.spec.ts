@@ -38,14 +38,20 @@ test.beforeEach( ( { page } ) => page.goto( '/demo/index.html' ) );
 for ( const width of [ 1280, 320 ] ) {
 	test( `lies under the image, ${ width } px`, async ( { page } ) => {
 		await page.setViewportSize( { width, height: 640 } );
-		await open( page, LONG, 'Short', '' );
+		await open( page, 'Short', LONG );
 		const image = page.locator( '.is-current .zenlightbox-image' );
 		await expect( page.locator( '.is-current' ) ).toHaveClass(
 			/is-loaded/
 		);
-		const box = ( await caption( page ).boundingBox() )!;
 		const { y, height } = ( await image.boundingBox() )!;
-		expect( y + height ).toBeLessThanOrEqual( box.y );
+		expect( y + height ).toBeLessThanOrEqual(
+			( await caption( page ).boundingBox() )!.y
+		);
+
+		// A long one grows upwards from the same edge.
+		await page.keyboard.press( 'ArrowRight' );
+		await expect( caption( page ) ).toHaveText( LONG.trim() );
+		const box = ( await caption( page ).boundingBox() )!;
 		expect( box.x ).toBe( 0 );
 		expect( box.width ).toBe( width );
 		expect( box.height ).toBeCloseTo( 640 * 0.3, 0 );
@@ -126,7 +132,9 @@ test( 'shows markup as text and takes no room without one', async ( {
 		 ).lightbox.goTo( 1 )
 	);
 	await expect( caption( page ) ).toBeHidden();
-	await expect( page.locator( 'dialog' ) ).not.toHaveClass( /has-caption/ );
+	await expect( page.locator( 'dialog' ) ).not.toHaveClass(
+		/has-caption( |$)/
+	);
 } );
 
 test( 'gives an element of the page back', async ( { page } ) => {

@@ -5,9 +5,9 @@
 
 /* As high as a button, so it stands level with the close button when alone. */
 .zenlightbox .zenlightbox-counter {
-	display: flex;
+	display: grid;
 	flex: none;
-	align-items: center;
+	align-content: center;
 	box-sizing: border-box;
 	min-block-size: var(--zenlightbox-control-size);
 	max-inline-size: 100%;
@@ -17,4 +17,11 @@
 	color: var(--zenlightbox-counter-color);
 	font-variant-numeric: tabular-nums;
 	overflow-wrap: anywhere;
+}
+
+/* The longest text of the list, unseen: the buttons beside it do not move. */
+.zenlightbox .zenlightbox-counter::after {
+	content: attr(data-zenlightbox-widest);
+	block-size: 0;
+	visibility: hidden;
 }

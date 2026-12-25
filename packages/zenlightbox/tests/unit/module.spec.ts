@@ -581,13 +581,14 @@ describe( 'the api', () => {
 			[ 'playing', 'is-playing' ],
 			[ 'fullscreen', 'is-fullscreen' ],
 			[ 'caption', 'has-caption' ],
+			[ 'captionRow', 'has-caption-row' ],
 			[ 'thumbnails', 'has-thumbnails' ],
 		] as const ) {
 			a!.setState( name, true );
 			expect( has( className ) ).toBe( true );
 		}
 		a!.setState( 'constructor' as StateName, true );
-		expect( core.dialog!.classList ).toHaveLength( 6 );
+		expect( core.dialog!.classList ).toHaveLength( 7 );
 		core.close();
 	} );
 

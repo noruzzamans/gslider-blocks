@@ -1,26 +1,30 @@
-/* The caption, under the stage and never over it. */
+/*
+ * The caption. A list with captions keeps a row of one line under the stage for
+ * every item, so nothing moves from one to the next. A longer one grows upwards
+ * from there, over the stage.
+ */
 :where(.zenlightbox) {
 	--zenlightbox-caption-color: var(--zenlightbox-color);
-	--zenlightbox-caption-background: rgb(0 0 0 / 0.6);
+	--zenlightbox-caption-background: rgb(0 0 0 / 0.8);
 	--zenlightbox-caption-max-width: 65ch;
 	--zenlightbox-caption-max-height: 30vh;
 	--zenlightbox-caption-align: center;
 }
 
 .zenlightbox .zenlightbox-caption {
-	position: relative;
+	/* Its containing block is the row, which does not grow with it. */
+	position: absolute;
+	inset: auto 0 0;
 	z-index: 1;
 	grid-area: caption;
 	display: none;
-	box-sizing: border-box;
-	inline-size: 100%;
+	inline-size: auto;
 	min-inline-size: 0;
 	max-inline-size: none;
 	block-size: auto;
 	max-block-size: var(--zenlightbox-caption-max-height);
 	margin: 0;
-	/* Clear of a notch, on whichever side it is, and of the home indicator. */
-	padding-block: 12px max(12px, env(safe-area-inset-bottom));
+	/* Clear of a notch, on whichever side it is. */
 	padding-inline: max(
 		var(--zenlightbox-edge),
 		env(safe-area-inset-left),
@@ -41,9 +45,36 @@
 	display: block;
 }
 
+/* The row: as high as a caption of one line, whatever the size of the text. */
+.zenlightbox.has-caption-row .zenlightbox-wrapper::after {
+	content: "\a0";
+	grid-area: caption;
+	visibility: hidden;
+}
+
+.zenlightbox .zenlightbox-caption,
+.zenlightbox .zenlightbox-wrapper::after {
+	box-sizing: border-box;
+	/* Clear of the home indicator. */
+	padding-block: 12px max(12px, env(safe-area-inset-bottom));
+}
+
+/* Who zooms in looks at the image, and the pan buttons stand at its lower edge. */
+.zenlightbox.is-zoomed .zenlightbox-caption {
+	max-block-size: 100%;
+}
+
+/* What is not an image has controls or text where a long caption would lie. */
+.zenlightbox .zenlightbox-slide {
+	padding-block-end: calc(
+		var(--zenlightbox-stage-padding) + var(--zenlightbox-caption-cover, 0px)
+	);
+}
+
 /* In a low window the row of thumbnails and a caption leave the item no room. */
-@media (max-height: 479.98px) {
-	.zenlightbox.has-thumbnails .zenlightbox-caption {
+@media (max-height: 559.98px) {
+	.zenlightbox.has-thumbnails .zenlightbox-caption,
+	.zenlightbox.has-thumbnails .zenlightbox-wrapper::after {
 		max-block-size: min(var(--zenlightbox-caption-max-height), 52px);
 		padding-block: 4px;
 	}
