@@ -1,5 +1,6 @@
 import type { StageEngine } from '../engines/engine.js';
 import { createEmitter } from './events.js';
+import type { ItemRenderer, RenderedItem } from './media.js';
 import { CORE_OPTIONS, readKeys } from './options.js';
 import { report } from './report.js';
 import type {
@@ -33,25 +34,6 @@ export type StateName = keyof typeof STATE_CLASSES;
 export type ProvidedMethod = ( typeof PROVIDED_METHODS )[ number ];
 
 export type RegionName = ( typeof REGIONS )[ number ];
-
-/** Shows the items of one type. */
-export interface ItemRenderer {
-	render(
-		item: Readonly< ZenLightboxItem >,
-		holder: HTMLElement
-	): RenderedItem;
-}
-
-export interface RenderedItem {
-	readonly element: HTMLElement;
-	/** Rejects with the reason when the item cannot be shown. */
-	readonly ready: Promise< void >;
-	/** The item became the current one. */
-	activate?(): void;
-	/** It is no longer the current one. */
-	deactivate?(): void;
-	destroy(): void;
-}
 
 export interface Slide {
 	readonly holder: HTMLElement;

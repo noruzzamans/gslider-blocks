@@ -12,6 +12,14 @@ import { normalizeItems } from './items.js';
 import { createKeyboard, createMoveHandler } from './keyboard.js';
 import { formatLabel, readDirection, readLanguage } from './labels.js';
 import { createMedia, renderImage } from './media.js';
+import {
+	PROVIDED_METHODS,
+	readModules,
+	startModules,
+	type ModuleHost,
+	type ModuleSession,
+	type ProvidedMethod,
+} from './module.js';
 import { readKeys, readOptions } from './options.js';
 import {
 	guardLostKeys,
@@ -40,6 +48,7 @@ interface Session {
 	readonly dialog: HTMLDialogElement;
 	readonly stage: Stage;
 	readonly media: ReturnType< typeof createMedia >;
+	readonly modules: ModuleSession;
 	readonly shell: Shell;
 	/** The element given to open(). */
 	readonly opener: HTMLElement | null;
@@ -59,6 +68,9 @@ interface Session {
 }
 
 const MOVE_OPTIONS = { animate: { type: 'boolean', default: true } } as const;
+const MODULE_OPTIONS = {
+	modules: { type: 'array', read: ( value: unknown ) => value },
+} as const;
 const OPEN_OPTIONS = { opener: { type: 'element', default: null } } as const;
 
 /**
@@ -81,7 +93,8 @@ const clampIndex = ( value: unknown, length: number ) =>
 export function createLightbox(
 	options?: ZenLightboxOptions
 ): ZenLightboxInstance {
-	const settings = readOptions( options, [] );
+	const modules = readModules( readKeys( options, MODULE_OPTIONS ).modules );
+	const settings = readOptions( options, modules );
 	const readItems = ( given: unknown ) =>
 		Object.freeze(
 			normalizeItems( given, {
@@ -108,11 +121,14 @@ export function createLightbox(
 		const { dialog, opener, previous } = current;
 		// A listener of the page may give another list from here on.
 		const shown = { index, item: items[ index ]! };
-		current.controller.abort();
 		// The page behind cannot take focus. When it has it, the dialog was
 		// taken away and somebody went on, or another dialog lies above.
 		const focused = dialog.open ? focusedElement() : null;
 		const holder = dialog.contains( focused ) ? null : focused;
+		// The teardowns find the engine and the tree as they were.
+		current.media.clear();
+		current.modules.stop();
+		current.controller.abort();
 		try {
 			dialog.close();
 		} catch {
@@ -272,7 +288,10 @@ export function createLightbox(
 		const { signal } = controller;
 		const previous = focusedElement();
 		const hasRing = hasFocusRing( opener );
+		// A set-up may give another list. That one comes after this open.
+		const list = items;
 		let shell: Shell | undefined;
+		let started: ModuleSession | undefined;
 		try {
 			const dir = readDirection( settings.dir, opener );
 			const lang = readLanguage( settings.lang, opener );
@@ -293,6 +312,10 @@ export function createLightbox(
 				duration: moveDuration( settings.slideDuration ),
 				signal,
 				onChange( previousIndex, cause ) {
+					// A module moved it in its set-up. open() reads the index.
+					if ( ! session ) {
+						return;
+					}
 					index = stage.index;
 					media.show( index );
 					leaveStage();
@@ -300,8 +323,10 @@ export function createLightbox(
 					tellChange( previousIndex, cause );
 				},
 				onSettle() {
-					media.settle();
-					tellSettle();
+					if ( session ) {
+						media.settle();
+						tellSettle();
+					}
 				},
 				onEmptyTap: () =>
 					void (
@@ -325,7 +350,10 @@ export function createLightbox(
 								referrerPolicy: settings.referrerPolicy,
 								allowLocal: settings.allowLocalSources,
 						  } )
-						: null,
+						: started?.getRenderer( item.type! )?.(
+								item,
+								holder
+						  ) ?? null,
 				getHolder: stage.getSlide,
 				onLoad: ( at ) =>
 					void emitter.emit( 'load', {
@@ -401,7 +429,8 @@ export function createLightbox(
 				passive: false,
 				signal,
 			} );
-			createKeyboard( dialog, signal ).add(
+			const keyboard = createKeyboard( dialog, signal );
+			keyboard.add(
 				createMoveHandler( ( action ) => {
 					const { count } = stage;
 					const edges = { first: 0, last: count - 1 };
@@ -449,18 +478,55 @@ export function createLightbox(
 				signal.addEventListener( 'abort', () => observer.disconnect() );
 				// Now the stage has its size, also beside a scrollbar that went.
 				if ( stage.mount() && ! isDestroyed ) {
-					return {
-						dialog,
-						stage,
-						media,
-						shell: built,
-						opener,
-						previous,
-						controller,
-						state: 'open',
-						stopWaiting: () => {},
-						isEmptied: false,
+					const host: ModuleHost = {
+						lightbox,
+						options: settings,
+						elements: Object.freeze( {
+							dialog,
+							wrapper: stage.element.parentElement!,
+							stage: stage.element,
+						} ),
+						engine: stage.engine,
+						regionEnd: null,
+						isAlive: () => ! isDestroyed && isShown( dialog ),
+						on: ( ...args ) => emitter.on( ...args ),
+						emit: ( ...args ) => emitter.emit( ...args ),
+						label: ( key, values ) =>
+							formatLabel(
+								settings.labels[ key ],
+								values,
+								dialog.lang
+							),
+						addKeyHandler: ( handler ) => keyboard.add( handler ),
+						getSlide( at ) {
+							const item = ( session ? items : list )[ at ];
+							return item
+								? {
+										holder: stage.getSlide( at ),
+										media: media.getElement( at ),
+										item,
+								  }
+								: null;
+						},
+						navigate: moveTo,
 					};
+					started = startModules( modules, host );
+					if ( host.isAlive() ) {
+						return {
+							dialog,
+							stage,
+							shell: built,
+							media,
+							modules: started,
+							opener,
+							previous,
+							controller,
+							state: 'open',
+							stopWaiting: () => {},
+							isEmptied: false,
+						};
+					}
+					started.stop();
 				}
 			}
 			dialog.close();
@@ -473,6 +539,20 @@ export function createLightbox(
 		returnFocus( [ previous ], previous );
 		return null;
 	}
+
+	/** The methods that a module gives its behaviour. */
+	const provided = Object.fromEntries(
+		PROVIDED_METHODS.map( ( method ) => [
+			method,
+			( ...args: unknown[] ) => {
+				catchUp();
+				return (
+					session?.state === 'open' &&
+					session.modules.callProvided( method, args )
+				);
+			},
+		] )
+	) as unknown as Pick< ZenLightboxInstance, ProvidedMethod >;
 
 	const lightbox: ZenLightboxInstance = Object.freeze( {
 		get index() {
@@ -529,9 +609,9 @@ export function createLightbox(
 			// One that a script of the page gave while focus moved comes later.
 			const given = items;
 			items = list;
-			item = items[ next ]!;
 			session = current;
-			index = next;
+			index = current.stage.index;
+			item = items[ index ]!;
 			current.media.replace( items, index );
 			const { dialog } = current;
 			dialog.classList.add( 'is-opening' );
@@ -577,6 +657,8 @@ export function createLightbox(
 				end();
 			}
 		},
+
+		...provided,
 
 		on: ( ...args ) => emitter.on( ...args ),
 		off: ( ...args ) => emitter.off( ...args ),

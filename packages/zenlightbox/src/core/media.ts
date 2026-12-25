@@ -8,14 +8,25 @@ import type {
 	ZenLightboxOptions,
 } from './types.js';
 
+type Item = Readonly< ZenLightboxItem >;
+
+/** Shows the items of one type. */
+export interface ItemRenderer {
+	render( item: Item, holder: HTMLElement ): RenderedItem;
+}
+
 /** What a renderer has put into a holder. */
 export interface RenderedItem {
 	readonly element: HTMLElement;
 	/**
 	 * Resolves when the item can be shown and rejects with an ErrorReason when
-	 * it cannot. Never ends after destroy().
+	 * it cannot. Its answer after destroy() is not heard.
 	 */
 	readonly ready: Promise< void >;
+	/** The item became the current one. */
+	activate?(): void;
+	/** It is no longer the current one. */
+	deactivate?(): void;
 	destroy(): void;
 }
 
@@ -135,8 +146,6 @@ export function windowIndexes(
 	return [ ...found ];
 }
 
-type Item = Readonly< ZenLightboxItem >;
-
 export interface MediaOptions {
 	readonly preload: number;
 	readonly loop: boolean;
@@ -220,6 +229,8 @@ export function createMedia( {
 	const shown = new Map< number, Shown >();
 	let items: readonly Item[] = [];
 	let index = 0;
+	/** The one that was told that it is the current item. */
+	let active: Shown | undefined;
 
 	const wanted = () => windowIndexes( index, items.length, preload, loop );
 
@@ -307,6 +318,9 @@ export function createMedia( {
 		// A refused item has an empty address, whatever its type.
 		const isInvalid = 'src' in item && item.src === '';
 		const rendered = isInvalid ? null : render( item, getHolder( at ) );
+		if ( rendered && ! getHolder( at ).contains( rendered.element ) ) {
+			getHolder( at ).append( rendered.element );
+		}
 		const entry: Shown = {
 			index: at,
 			item,
@@ -352,6 +366,19 @@ export function createMedia( {
 		}
 	}
 
+	/** Tells the items when another one is the current one. */
+	function activate() {
+		const entry = shown.get( index );
+		if ( entry !== active ) {
+			const before = active;
+			active = entry;
+			if ( before && shown.get( before.index ) === before ) {
+				before.rendered?.deactivate?.();
+			}
+			entry?.rendered?.activate?.();
+		}
+	}
+
 	/** Empties the holders outside the window. */
 	function drop( isDropped: ( entry: Shown ) => boolean = () => true ) {
 		const kept = wanted();
@@ -376,6 +403,7 @@ export function createMedia( {
 			// not ask for every image on the way.
 			drop( ( { state } ) => state === 'loading' );
 			fill();
+			activate();
 		},
 
 		/** The move is over. */
@@ -414,12 +442,22 @@ export function createMedia( {
 				}
 			}
 			fill();
+			activate();
+		},
+
+		/** The element of an item, or null while its holder is empty. */
+		getElement( at: number ) {
+			const entry = shown.get( at );
+			return entry?.state === 'failed'
+				? null
+				: entry?.rendered?.element ?? null;
 		},
 
 		/** Takes every item away. */
 		clear() {
 			shown.forEach( remove );
 			shown.clear();
+			active = undefined;
 		},
 	};
 }

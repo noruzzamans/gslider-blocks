@@ -6,6 +6,13 @@ export const version: string = __ZENLIGHTBOX_VERSION__;
 
 export { isSupported } from './core/focus.js';
 export { createLightbox } from './core/lightbox.js';
+export type { ItemRenderer, RenderedItem } from './core/media.js';
+export type {
+	ModuleApi,
+	ProvidedMethod,
+	StateName,
+	ZenLightboxModule,
+} from './core/module.js';
 export type {
 	ChangeCause,
 	CloseCause,

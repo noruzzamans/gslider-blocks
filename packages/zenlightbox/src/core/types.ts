@@ -1,4 +1,5 @@
 import type { EngineFactory } from '../engines/engine.js';
+import type { ZenLightboxModule } from './module.js';
 
 /** The events: name and what `detail` holds. */
 export interface ZenLightboxEventMap {
@@ -113,6 +114,18 @@ export interface ZenLightboxInstance {
 	 * nothing while closed.
 	 */
 	update(): void;
+	/*
+	 * Each of these belongs to a module. It returns false while none that is
+	 * set up provides it.
+	 */
+	zoomIn(): boolean;
+	zoomOut(): boolean;
+	zoomTo( ratio: number, point?: { x: number; y: number } ): boolean;
+	zoomReset(): boolean;
+	/** Without `force` it switches. The same for the two below. */
+	toggleFullscreen( force?: boolean ): boolean;
+	toggleSlideshow( force?: boolean ): boolean;
+	toggleThumbnails( force?: boolean ): boolean;
 	/** Closes at once and removes every element, listener and timer. */
 	destroy(): void;
 	/** Adds a listener, the same one only once. Returns what removes it. */
@@ -132,6 +145,11 @@ export interface ZenLightboxOptions {
 	engine?: EngineFactory;
 	/** Goes on with the first item after the last. True by default. */
 	loop?: boolean;
+	/**
+	 * The features beside the core. Each one is set up at every open, in this
+	 * order, when the option with its name is true.
+	 */
+	modules?: readonly ZenLightboxModule[];
 	/** Length of a move in ms, 0 to 2000. 300 by default. */
 	slideDuration?: number;
 	/**

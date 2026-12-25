@@ -96,6 +96,8 @@ export const CORE_OPTIONS = {
 	engine: { type: 'function' } as FunctionSpec< EngineFactory >,
 	loop: { type: 'boolean', default: true },
 	slideDuration: { type: 'number', min: 0, max: 2000, default: 300 },
+	// readModules() reads it, before this table is complete.
+	modules: { type: 'array', read: (): readonly unknown[] => [] },
 	preload: { type: 'number', min: 0, max: 2, whole: true, default: 1 },
 	loadTimeout: { type: 'number', min: 1000, max: 120000, default: 20000 },
 	referrerPolicy: {

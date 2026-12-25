@@ -1,10 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ItemRenderer, RenderedItem } from '../../src/core/media.js';
 import {
 	PROVIDED_METHODS,
 	readModules,
-	type ItemRenderer,
 	type ModuleApi,
-	type RenderedItem,
 	type StateName,
 	type ZenLightboxModule,
 } from '../../src/core/module.js';

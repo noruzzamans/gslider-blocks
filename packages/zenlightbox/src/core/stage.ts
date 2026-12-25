@@ -183,6 +183,11 @@ export function createStage( options: StageOptions ) {
 	return {
 		element,
 
+		/** For the modules. There is one once mount() returned true. */
+		get engine() {
+			return engine!;
+		},
+
 		/** The slide of an item in the list. */
 		getSlide: ( at: number ) => slides[ at ]!,
 
