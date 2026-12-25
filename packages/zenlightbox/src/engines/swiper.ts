@@ -10,13 +10,15 @@ export interface SwiperInstance {
 	readonly realIndex: number;
 	readonly animating: boolean;
 	allowTouchMove: boolean;
-	slideTo( index: number, speed?: number ): unknown;
+	slideTo( index: number, speed?: number, runCallbacks?: boolean ): unknown;
 	slideToLoop( index: number, speed?: number ): unknown;
 	slideNext( speed?: number ): unknown;
 	slidePrev( speed?: number ): unknown;
 	// The names and the handlers of its events are its own.
 	on( type: never, handler: never ): unknown;
 	update(): void;
+	recalcSlides(): void;
+	updateSlides(): void;
 	destroy( deleteInstance?: boolean, cleanStyles?: boolean ): unknown;
 }
 
@@ -210,6 +212,42 @@ function createEngine(
 		listen( 'tap', ( _, event ) => ( press = event?.pointerType ?? '' ) );
 	}
 
+	/**
+	 * With loop Swiper puts the slides in another order as it goes round, and
+	 * moves by that order: to the left for a later item. When the target lies on
+	 * the wrong side, the slides go back to the order of the items first. The
+	 * current one is not touched, because a player in it would load again.
+	 */
+	function turnToOrder( current: SwiperInstance, next: number ) {
+		const { track, slides } = options;
+		const { realIndex } = current;
+		const from = slides[ realIndex ];
+		const to = slides[ next ];
+		if ( ! from || ! to || from === to ) {
+			return;
+		}
+		// Both are children of the track, so this is the whole answer.
+		const isAfter =
+			from.compareDocumentPosition( to ) ===
+			Node.DOCUMENT_POSITION_FOLLOWING;
+		if ( isAfter === next > realIndex ) {
+			return;
+		}
+		// The order is the one of the items, begun in another place.
+		const order = [ ...track.children ];
+		const start = order.indexOf( slides[ 0 ]! );
+		if ( order.indexOf( from ) < start ) {
+			track.prepend( ...order.slice( start ) );
+		} else {
+			track.append( ...order.slice( 0, start ) );
+		}
+		current.recalcSlides();
+		current.updateSlides();
+		current.slideTo( realIndex, 0, false );
+		// Or the move would begin where the slide was before.
+		void track.clientLeft;
+	}
+
 	/** Takes the Swiper away, and what it still had to say. */
 	function remove() {
 		const current = swiper;
@@ -276,13 +314,13 @@ function createEngine(
 			remove();
 		},
 		goTo( next, how ) {
-			move(
-				( current, speed ) =>
-					options.loop
-						? current.slideToLoop( next, speed )
-						: current.slideTo( next, speed ),
-				how
-			);
+			move( ( current, speed ) => {
+				if ( ! options.loop ) {
+					return current.slideTo( next, speed );
+				}
+				turnToOrder( current, next );
+				return current.slideToLoop( next, speed );
+			}, how );
 		},
 		next( how ) {
 			move( ( current, speed ) => current.slideNext( speed ), how );
