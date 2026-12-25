@@ -30,7 +30,7 @@ export interface FunctionSpec< F > {
  * keys of its own, an "array" is an array only: `read` checks what is in it,
  * never throws, and gives the default for `undefined`. That is a new object
  * each time, so two lightboxes share none. A "label" is a text or a function, an
- * "icon" an `<svg>` element or a function.
+ * "icon" an `<svg>` element or a function, a "content" a text or an element.
  */
 type KeySpec =
 	| { readonly type: 'boolean'; readonly default?: boolean }
@@ -54,6 +54,7 @@ type KeySpec =
 	| { readonly type: 'element'; readonly default?: null }
 	| { readonly type: 'label'; readonly default: string }
 	| { readonly type: 'icon'; readonly default?: Icon }
+	| { readonly type: 'content'; readonly default?: string | HTMLElement }
 	| FunctionSpec< ( ...args: never[] ) => unknown >
 	| { readonly type: 'object'; readonly read: ( value: unknown ) => unknown }
 	| { readonly type: 'array'; readonly read: ( value: unknown ) => unknown };
@@ -74,6 +75,8 @@ type Value< S > = S extends { type: 'boolean' }
 	? Label
 	: S extends { type: 'icon' }
 	? Icon
+	: S extends { type: 'content' }
+	? string | HTMLElement
 	: S extends { read: ( value: unknown ) => infer V }
 	? V
 	: S extends FunctionSpec< infer F >
@@ -179,6 +182,8 @@ function isAllowed( spec: KeySpec, value: unknown ) {
 			return (
 				typeof value === 'function' || value instanceof SVGSVGElement
 			);
+		case 'content':
+			return typeof value === 'string' || value instanceof HTMLElement;
 		case 'array':
 			return Array.isArray( value );
 		default:

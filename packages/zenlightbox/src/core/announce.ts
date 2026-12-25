@@ -1,5 +1,6 @@
-import { ANNOUNCE_DELAY, MAX_CAPTION_LENGTH } from './constants.js';
+import { ANNOUNCE_DELAY, MAX_ALT_LENGTH } from './constants.js';
 import { setText } from './dom.js';
+import { captionText } from './items.js';
 import { isLabelText } from './labels.js';
 import type { ModuleApi } from './module.js';
 import type { ChangeCause, ZenLightboxItem } from './types.js';
@@ -70,9 +71,8 @@ export function createAnnouncer( {
 		const position = positionLabel( label, item, index, items.length );
 		const text = isError
 			? label( 'error' )
-			: [ item.caption, item.alt ].find( ( given ) =>
-					isLabelText( given, MAX_CAPTION_LENGTH )
-			  );
+			: captionText( item ) ||
+			  ( isLabelText( item.alt, MAX_ALT_LENGTH ) && item.alt );
 		announce(
 			text ? label( 'positionWithText', { position, text } ) : position
 		);

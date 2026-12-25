@@ -36,6 +36,7 @@ test.describe( 'with the lightbox', () => {
 					'zenlightbox',
 					'zenlightbox-close',
 					'zenlightbox-arrow',
+					'zenlightbox-button',
 					'body',
 				] ).toContain( await focused( page ) );
 			}

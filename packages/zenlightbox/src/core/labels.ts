@@ -25,6 +25,7 @@ export const DEFAULT_LABELS: Readonly<
 	videoPosition: 'Video {current} of {total}',
 	itemPosition: 'Item {current} of {total}',
 	positionWithText: '{position}: {text}',
+	caption: 'Caption',
 	zoomIn: 'Zoom in',
 	zoomOut: 'Zoom out',
 	zoomReset: 'Reset zoom',
