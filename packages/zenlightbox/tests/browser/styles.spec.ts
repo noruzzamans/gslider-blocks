@@ -88,6 +88,76 @@ for ( const place of [ 'before', 'after' ] as const ) {
 	}
 }
 
+test( 'each custom property reaches its element', async ( { page } ) => {
+	await addRules(
+		page,
+		`.brand {
+			--zenlightbox-backdrop-color: rgb(1, 1, 1);
+			--zenlightbox-backdrop-opacity: 0.25;
+			--zenlightbox-color: rgb(2, 2, 2);
+			--zenlightbox-font-family: monospace;
+			--zenlightbox-font-size: 20px;
+			--zenlightbox-line-height: 2;
+			--zenlightbox-edge: 30px;
+			--zenlightbox-control-size: 50px;
+			--zenlightbox-icon-size: 20px;
+			--zenlightbox-control-background: rgb(3, 3, 3);
+			--zenlightbox-control-background-hover: rgb(4, 4, 4);
+			--zenlightbox-control-radius: 5px;
+			--zenlightbox-focus-color: rgb(5, 5, 5);
+			--zenlightbox-focus-width: 3px;
+			--zenlightbox-focus-offset: 6px;
+			--zenlightbox-duration: 90ms;
+			--zenlightbox-easing: linear;
+		}`,
+		'after'
+	);
+	await open( page, { className: 'brand' } );
+	const has = async (
+		selector: string,
+		styles: Record< string, string >
+	) => {
+		for ( const [ name, value ] of Object.entries( styles ) ) {
+			await expect( page.locator( selector ), name ).toHaveCSS(
+				name,
+				value
+			);
+		}
+	};
+	await has( '.zenlightbox-backdrop', {
+		'background-color': 'rgb(1, 1, 1)',
+		opacity: '0.25',
+	} );
+	await has( '.zenlightbox', {
+		color: 'rgb(2, 2, 2)',
+		'font-family': 'monospace',
+		'font-size': '20px',
+		'line-height': '40px',
+	} );
+	await has( '.zenlightbox-wrapper', {
+		transition: 'opacity 0.09s linear',
+	} );
+	await has( '.zenlightbox-icon', { width: '20px', height: '20px' } );
+	await has( '.zenlightbox-close', {
+		'background-color': 'rgb(3, 3, 3)',
+		color: 'rgb(2, 2, 2)',
+		'border-top-left-radius': '5px',
+	} );
+	expect( await closeButton( page ).boundingBox() ).toEqual( {
+		x: 1280 - 30 - 50,
+		y: 30,
+		width: 50,
+		height: 50,
+	} );
+	await page.keyboard.press( 'Tab' );
+	await has( '.zenlightbox-close', {
+		'background-color': 'rgb(4, 4, 4)',
+		outline: '3px solid rgb(5, 5, 5)',
+		'outline-offset': '6px',
+		'box-shadow': 'rgb(4, 4, 4) 0px 0px 0px 11px',
+	} );
+} );
+
 test( 'no button is smaller than 24 pixels', async ( { page } ) => {
 	await addRules(
 		page,
@@ -101,8 +171,8 @@ test( 'no button is smaller than 24 pixels', async ( { page } ) => {
 	} );
 } );
 
-test( 'a button with text grows with it', async ( { page } ) => {
-	await open( page );
+/** Adds a button with text, as the error state has one. */
+async function addTextButton( page: Page ) {
 	await page.locator( '.zenlightbox-wrapper' ).evaluate( ( wrapper ) => {
 		const retry = document.createElement( 'button' );
 		retry.className = 'zenlightbox-error-retry';
@@ -110,7 +180,12 @@ test( 'a button with text grows with it', async ( { page } ) => {
 		retry.setAttribute( 'style', 'place-self: center' );
 		wrapper.append( retry );
 	} );
-	const retry = page.locator( '.zenlightbox-error-retry' );
+	return page.locator( '.zenlightbox-error-retry' );
+}
+
+test( 'a button with text grows with it', async ( { page } ) => {
+	await open( page );
+	const retry = await addTextButton( page );
 	const { width, height } = ( await retry.boundingBox() )!;
 	expect( width ).toBeGreaterThan( 120 );
 	expect( width ).toBeLessThan( 300 );
@@ -119,6 +194,38 @@ test( 'a button with text grows with it', async ( { page } ) => {
 		( node ) => ( ( node as HTMLButtonElement ).disabled = true )
 	);
 	await expect( retry ).toHaveCSS( 'opacity', '0.5' );
+} );
+
+test( 'the buttons of a theme leave no trace', async ( { page } ) => {
+	await open( page );
+	const retry = await addTextButton( page );
+	const styles = () =>
+		retry.evaluate( ( node ) => {
+			const style = getComputedStyle( node );
+			return Object.fromEntries(
+				Array.from( style, ( name ) => [
+					name,
+					style.getPropertyValue( name ),
+				] )
+			);
+		} );
+	const before = await styles();
+	const box = await retry.boundingBox();
+	await addRules(
+		page,
+		`button { position: absolute; z-index: 9; display: inline;
+			align-items: end; justify-content: end; box-sizing: content-box;
+			width: 90%; min-width: 300px; max-width: 60px; height: 90px;
+			min-height: 90px; max-height: 20px; margin: 9px; padding: 30px;
+			visibility: hidden; border: 5px solid red; border-radius: 3px;
+			outline: 3px solid red; background: red; box-shadow: 0 0 9px red;
+			color: red; font: italic 900 30px serif; letter-spacing: 5px;
+			text-transform: uppercase; opacity: 0.1; transform: scale( 2 );
+			transition: all 3s; cursor: help }`,
+		'after'
+	);
+	expect( await styles() ).toEqual( before );
+	expect( await retry.boundingBox() ).toEqual( box );
 } );
 
 const ring = ( page: Page, selector: string ) =>
