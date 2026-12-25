@@ -157,6 +157,7 @@ afterEach( () => {
 	);
 	delete window.Swiper;
 	delete window.matchMedia;
+	delete window.IntersectionObserver;
 	delete window.wp;
 } );
 
@@ -448,6 +449,10 @@ describe( 'view script of the Image Slider', () => {
 	} );
 
 	it( 'registers a slider once', () => {
+		const observe = jest.fn();
+		window.IntersectionObserver = function () {
+			this.observe = observe;
+		};
 		const actions = [];
 		window.wp = {
 			hooks: { addAction: ( ...action ) => actions.push( action ) },
@@ -455,6 +460,7 @@ describe( 'view script of the Image Slider', () => {
 		load( saved( '1.2.3-default.html', { delay: 3000 } ) );
 		actions.forEach( ( [ , , run ] ) => run() );
 		expect( created ).toHaveLength( 1 );
+		expect( observe.mock.calls ).toEqual( [ [ last().element ] ] );
 		// Keyboard focus holds it once.
 		const { swiper, element } = last();
 		element.matches = () => true;

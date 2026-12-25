@@ -858,6 +858,19 @@ test.describe( 'an image slider with autoplay stands still', () => {
 		await slider.next.blur();
 		await expectMoves( slider );
 	} );
+
+	test( 'while it is scrolled out of view', async ( { page } ) => {
+		const slider = await open( page, 'image-autoplay', 'image-slider' );
+		await page.mouse.move( 0, 0 );
+		await page.addStyleTag( {
+			content: 'body { padding-bottom: 3000px }',
+		} );
+		await expectMoves( slider );
+		await page.evaluate( () => window.scrollTo( 0, 2500 ) );
+		await expectStill( page, slider );
+		await page.evaluate( () => window.scrollTo( 0, 0 ) );
+		await expectMoves( slider );
+	} );
 } );
 
 test( 'Tab goes to the links of the image slides in view only', async ( {

@@ -6,6 +6,7 @@ import { keepFocusedSlideInView } from '@Carousel/focusScroll';
 import hasKeyboardControls from '@Carousel/keyboardControls';
 import { applyA11yLabels, readLabels } from '@Carousel/labels';
 import getMotionControl from '@Carousel/motionControl';
+import initVisibilityHold from '@Carousel/visibilityHold';
 import {
 	applyReducedMotionSwiperSettings,
 	onReducedMotionChange,
@@ -253,11 +254,12 @@ document.addEventListener( 'DOMContentLoaded', () => {
 							ImageSwiper
 						);
 						new ImageSwiper( swiperEl, settings );
-						// After registerReducedMotionSwiper(): both look for
+						// After registerReducedMotionSwiper(): they look for
 						// the new Swiper when the setting changes.
 						initFocusHold( sliderContainer, swiperEl, {
 							reachAll,
 						} );
+						initVisibilityHold( sliderContainer, swiperEl );
 						watchFocus( sliderContainer );
 						letTabThrough( sliderContainer, swiperEl, reachAll );
 						initAllSlides( swiperEl, reachAll );
