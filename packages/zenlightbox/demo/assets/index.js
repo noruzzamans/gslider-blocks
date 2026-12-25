@@ -88,6 +88,7 @@ for ( const [ id, options ] of [
 		},
 	],
 	[ 'open-many', { items: many, thumbnails: true } ],
+	[ 'open-no-double-tap', { zoomDoubleTap: false } ],
 	[ 'open-zoom', { toolbar: [ 'zoom-out', 'zoom-reset', 'zoom-in' ] } ],
 	[ 'open-no-shortcuts', { shortcuts: false } ],
 	[ 'open-rtl', { labels: { dialog: 'عارض الوسائط', close: 'إغلاق' } } ],
