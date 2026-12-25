@@ -19,11 +19,11 @@ import {
  * Part of a card that is in view when its animation starts: the block's
  * offset, read as `initEntranceAnimations` reads it.
  *
- * @param {Element} wrapper Carousel wrapper.
- * @return {number} Threshold from 0 to 0.5.
+ * @param wrapper Carousel wrapper.
+ * @return Threshold from 0 to 0.5.
  */
-const thresholdOf = ( wrapper ) => {
-	let settings = {};
+const thresholdOf = ( wrapper: HTMLElement ) => {
+	let settings: { offset?: Parameters< typeof resolveResponsive >[ 0 ] } = {};
 	try {
 		settings = JSON.parse( wrapper.dataset.animationSettings || '{}' );
 	} catch ( error ) {}
@@ -38,11 +38,11 @@ const thresholdOf = ( wrapper ) => {
 /**
  * Start each card's entrance animation when it enters the viewport.
  *
- * @param {Element} wrapper Carousel wrapper.
- * @param {string}  card    Selector of the block's card, such as
- *                          `.gslider-post-carousel-card`.
+ * @param wrapper Carousel wrapper.
+ * @param card    Selector of the block's card, such as
+ *                `.gslider-post-carousel-card`.
  */
-const bindEntrance = ( wrapper, card ) => {
+const bindEntrance = ( wrapper: HTMLElement, card: string ) => {
 	const view = wrapper.ownerDocument.defaultView;
 	const cards = [
 		...wrapper.querySelectorAll( `${ card }.gslider-has-entrance-anim` ),
@@ -65,7 +65,7 @@ const bindEntrance = ( wrapper, card ) => {
 				}
 				observer.unobserve( target );
 				// Only the card's own animation, not one inside it, ends it.
-				const end = ( event ) => {
+				const end = ( event: Event ) => {
 					if ( event.target === target ) {
 						target.removeEventListener( 'animationend', end );
 						target.classList.remove( 'animated', name );

@@ -20,16 +20,16 @@ const IMAGE_ON_TOP_LAYOUTS =
  * layout tree so a transform on a card (hover lift, entrance animation) does
  * not change it.
  *
- * @param {HTMLElement} element  Element to locate.
- * @param {HTMLElement} ancestor Positioned ancestor to measure from.
- * @return {number|null} Offset in pixels, or null when `ancestor` does not contain the element's offset chain.
+ * @param element  Element to locate.
+ * @param ancestor Positioned ancestor to measure from.
+ * @return Offset in pixels, or null when `ancestor` does not contain the element's offset chain.
  */
-const offsetTopWithin = ( element, ancestor ) => {
+const offsetTopWithin = ( element: HTMLElement, ancestor: HTMLElement ) => {
 	let top = 0;
-	let node = element;
+	let node: HTMLElement | null = element;
 	while ( node && node !== ancestor ) {
 		top += node.offsetTop;
-		node = node.offsetParent;
+		node = node.offsetParent as HTMLElement | null;
 		// offsetTop starts at the offset parent's padding edge, so the border
 		// of every offset parent passed on the way has to be added.
 		if ( node && node !== ancestor ) {
@@ -42,12 +42,15 @@ const offsetTopWithin = ( element, ancestor ) => {
 /**
  * The `top` value that puts centred arrows level with the card image.
  *
- * @param {HTMLElement} wrapper       The block wrapper.
- * @param {string}      imageSelector Selector of the card image. Without one
- *                                    the arrows keep Swiper's 50%.
- * @return {string} A pixel length, or an empty string to keep Swiper's 50%.
+ * @param wrapper       The block wrapper.
+ * @param imageSelector Selector of the card image. Without one
+ *                      the arrows keep Swiper's 50%.
+ * @return A pixel length, or an empty string to keep Swiper's 50%.
  */
-export const getArrowOffset = ( wrapper, imageSelector ) => {
+export const getArrowOffset = (
+	wrapper: HTMLElement | null,
+	imageSelector?: string
+) => {
 	// Images share one height only in equal-height cards, and only centred
 	// arrows are positioned by this offset.
 	// A vertical carousel puts its centred arrows above and below the slides.
@@ -63,16 +66,16 @@ export const getArrowOffset = ( wrapper, imageSelector ) => {
 	const track = wrapper.querySelector(
 		'.swiper:not(.gslider-newsroom-queue)'
 	);
-	const arrow = wrapper.querySelector(
+	const arrow = wrapper.querySelector< HTMLElement >(
 		'.swiper-button-prev, .swiper-button-next'
 	);
 	const images = [
-		...( track?.querySelectorAll( imageSelector ) || [] ),
+		...( track?.querySelectorAll< HTMLElement >( imageSelector ) || [] ),
 	].filter( ( candidate ) => candidate.offsetHeight > 0 );
 	// The arrows are positioned inside their offset parent, which is the
 	// wrapper, the `.swiper`, or the arrow container, so both are measured
 	// from the wrapper.
-	const parent = arrow?.offsetParent;
+	const parent = arrow?.offsetParent as HTMLElement | null | undefined;
 	if ( ! parent || ! images.length ) {
 		return '';
 	}
@@ -88,13 +91,15 @@ export const getArrowOffset = ( wrapper, imageSelector ) => {
 	if (
 		parentOffset === null ||
 		centres.includes( null ) ||
-		Math.max( ...centres ) - Math.min( ...centres ) > 1
+		Math.max( ...( centres as number[] ) ) -
+			Math.min( ...( centres as number[] ) ) >
+			1
 	) {
 		return '';
 	}
 	const parentTop = parent === wrapper ? 0 : parentOffset + parent.clientTop;
 	// The block stylesheet hangs a centred arrow on its `top` by its middle.
-	return `${ Math.round( centres[ 0 ] - parentTop ) }px`;
+	return `${ Math.round( centres[ 0 ]! - parentTop ) }px`;
 };
 
 /**
@@ -102,13 +107,17 @@ export const getArrowOffset = ( wrapper, imageSelector ) => {
  * the size of the block or of an image, and the wrapper's classes (equal
  * height, arrow position and layout are classes).
  *
- * @param {HTMLElement} wrapper       The block wrapper.
- * @param {string}      imageSelector Selector of the card image. Without one
- *                                    nothing is watched or reported.
- * @param {Function}    onChange      Called with the current offset; it may repeat.
- * @return {Function} Stops watching.
+ * @param wrapper       The block wrapper.
+ * @param imageSelector Selector of the card image. Without one
+ *                      nothing is watched or reported.
+ * @param onChange      Called with the current offset; it may repeat.
+ * @return Stops watching.
  */
-export const watchArrowOffset = ( wrapper, imageSelector, onChange ) => {
+export const watchArrowOffset = (
+	wrapper: HTMLElement | null,
+	imageSelector: string | undefined,
+	onChange: ( offset: string ) => void
+) => {
 	// The wrapper can live in the editor's canvas iframe, so use its window.
 	const view = wrapper?.ownerDocument.defaultView;
 	if ( ! imageSelector || ! view?.ResizeObserver ) {
@@ -118,14 +127,14 @@ export const watchArrowOffset = ( wrapper, imageSelector, onChange ) => {
 	// a remembered value would hide a change back to it.
 	const report = () => onChange( getArrowOffset( wrapper, imageSelector ) );
 	const sizeObserver = new view.ResizeObserver( report );
-	sizeObserver.observe( wrapper );
-	wrapper
+	sizeObserver.observe( wrapper! );
+	wrapper!
 		.querySelectorAll( imageSelector )
 		.forEach( ( image ) => sizeObserver.observe( image ) );
 	const classObserver = view.MutationObserver
 		? new view.MutationObserver( report )
 		: null;
-	classObserver?.observe( wrapper, {
+	classObserver?.observe( wrapper!, {
 		attributes: true,
 		attributeFilter: [ 'class' ],
 	} );

@@ -4,17 +4,23 @@
  * (styles only) and a draggable scrollbar that the keyboard can move.
  */
 
+import type { PaginationOptions, Swiper, SwiperOptions } from 'swiper/types';
+
 /**
  * A numbered bullet. Swiper's a11y module names bullets only when it draws
  * them itself, so a numbered bullet carries the role and the name it would
  * get ("Go to slide N", from the a11y message) and the number it shows.
  *
- * @param {number} index     Bullet index, from zero.
- * @param {string} className Swiper's bullet class.
- * @param {string} message   Swiper's `a11y.paginationBulletMessage`.
- * @return {string} Bullet HTML.
+ * @param index     Bullet index, from zero.
+ * @param className Swiper's bullet class.
+ * @param message   Swiper's `a11y.paginationBulletMessage`.
+ * @return Bullet HTML.
  */
-export const numberedBullet = ( index, className, message ) => {
+export const numberedBullet = (
+	index: number,
+	className: string,
+	message?: string
+) => {
 	const number = index + 1;
 	const label = String( message || 'Go to slide {{index}}' )
 		.replace( '{{index}}', String( number ) )
@@ -22,18 +28,27 @@ export const numberedBullet = ( index, className, message ) => {
 	return `<span class="${ className }" role="button" aria-label="${ label }">${ number }</span>`;
 };
 
+/** The saved settings name the style in a key Swiper does not know. */
+type StyledSettings = SwiperOptions & {
+	pagination?: PaginationOptions & { renderNumbers?: boolean };
+};
+
 /**
  * Numbered bullets: the settings carry `pagination.renderNumbers`, which
  * becomes Swiper's `renderBullet`.
  *
- * @param {Object} settings Swiper settings, changed in place.
- * @return {Object} The settings.
+ * @param settings Swiper settings, changed in place.
+ * @return The settings.
  */
-export const applyPaginationStyle = ( settings ) => {
+export const applyPaginationStyle = ( settings: StyledSettings ) => {
 	if ( settings?.pagination?.renderNumbers ) {
 		delete settings.pagination.renderNumbers;
 		// Swiper calls it with the instance as `this`.
-		settings.pagination.renderBullet = function ( index, className ) {
+		settings.pagination.renderBullet = function (
+			this: Swiper | undefined,
+			index,
+			className
+		) {
 			return numberedBullet(
 				index,
 				className,
@@ -47,12 +62,16 @@ export const applyPaginationStyle = ( settings ) => {
 /**
  * Format "Slide %1$s of %2$s" with the current slide and the count.
  *
- * @param {string} pattern Pattern from the markup.
- * @param {number} current Current slide, from one.
- * @param {number} total   Number of slides.
- * @return {string} Text.
+ * @param pattern Pattern from the markup.
+ * @param current Current slide, from one.
+ * @param total   Number of slides.
+ * @return Text.
  */
-const valueText = ( pattern, current, total ) =>
+const valueText = (
+	pattern: string | undefined,
+	current: number,
+	total: number
+) =>
 	String( pattern || '%1$s / %2$s' )
 		.replace( '%1$s', String( current ) )
 		.replace( '%2$s', String( total ) );
@@ -62,11 +81,13 @@ const valueText = ( pattern, current, total ) =>
  * value; the arrow keys move one slide, Home and End go to the first and the
  * last. Dragging it is Swiper's own.
  *
- * @param {Object} swiper Swiper instance.
+ * @param swiper Swiper instance.
  */
-export const bindScrollbar = ( swiper ) => {
+export const bindScrollbar = ( swiper: Swiper ) => {
 	const element = swiper?.scrollbar?.el;
-	const track = Array.isArray( element ) ? element[ 0 ] : element;
+	const track: HTMLElement | null | undefined = Array.isArray( element )
+		? element[ 0 ]
+		: element;
 	if (
 		! track ||
 		! track.classList?.contains( 'gslider-carousel-scrollbar' )
@@ -101,13 +122,15 @@ export const bindScrollbar = ( swiper ) => {
 	}
 	track.dataset.gsliderScrollbar = 'true';
 	track.addEventListener( 'keydown', ( event ) => {
-		const live = track.closest( '.swiper' )?.swiper || swiper;
+		const live =
+			track.closest< HTMLElement & { swiper?: Swiper } >( '.swiper' )
+				?.swiper || swiper;
 		const last = live.slides.length - 1;
-		const goTo = ( index ) =>
+		const goTo = ( index: number ) =>
 			live.params.loop
 				? live.slideToLoop( index )
 				: live.slideTo( index );
-		const actions = {
+		const actions: Actions = {
 			ArrowRight: () => live.slideNext(),
 			ArrowDown: () => live.slideNext(),
 			ArrowLeft: () => live.slidePrev(),
@@ -122,8 +145,14 @@ export const bindScrollbar = ( swiper ) => {
 	} );
 };
 
+/** What a key does. */
+type Actions = Record< string, () => void >;
+
 /** Live carousel of each pagination element, for its one keydown listener. */
-const bulletCarousels = new WeakMap();
+const bulletCarousels = new WeakMap<
+	Element,
+	{ swiper: Swiper; update: () => void }
+>();
 
 /**
  * The bullets as one tab stop. Swiper's a11y module makes every clickable
@@ -137,12 +166,14 @@ const bulletCarousels = new WeakMap();
  * Swiper's modules register their handlers when the carousel is created, so
  * these run after the a11y module's on every render and update.
  *
- * @param {Object} swiper Swiper instance.
+ * @param swiper Swiper instance.
  */
-export const bindBulletFocus = ( swiper ) => {
+export const bindBulletFocus = ( swiper: Swiper ) => {
 	const params = swiper?.params?.pagination;
 	const element = swiper?.pagination?.el;
-	const container = Array.isArray( element ) ? element[ 0 ] : element;
+	const container: HTMLElement | null | undefined = Array.isArray( element )
+		? element[ 0 ]
+		: element;
 	if (
 		! container ||
 		! params?.clickable ||
@@ -156,13 +187,17 @@ export const bindBulletFocus = ( swiper ) => {
 		const bullets = swiper.pagination?.bullets || [];
 		const current =
 			bullets.find( ( bullet ) =>
-				bullet.classList.contains( params.bulletActiveClass )
+				bullet.classList.contains( params.bulletActiveClass! )
 			) || bullets[ 0 ];
 		bullets.forEach( ( bullet ) =>
 			bullet.setAttribute( 'tabindex', bullet === current ? '0' : '-1' )
 		);
 		const focused = container.ownerDocument.activeElement;
-		if ( current && focused !== current && bullets.includes( focused ) ) {
+		if (
+			current &&
+			focused !== current &&
+			( bullets as ( Element | null )[] ).includes( focused )
+		) {
 			current.focus();
 		}
 	};
@@ -176,12 +211,12 @@ export const bindBulletFocus = ( swiper ) => {
 		return;
 	}
 	container.addEventListener( 'keydown', ( event ) => {
-		const live = bulletCarousels.get( container );
+		const live = bulletCarousels.get( container )!;
 		const carousel = live.swiper;
 		if (
 			carousel.destroyed ||
-			! event.target.classList?.contains(
-				carousel.params.pagination.bulletClass
+			! ( event.target as Element ).classList?.contains(
+				carousel.params.pagination!.bulletClass!
 			) ||
 			event.altKey ||
 			event.ctrlKey ||
@@ -192,13 +227,13 @@ export const bindBulletFocus = ( swiper ) => {
 		}
 		const vertical = carousel.params.direction === 'vertical';
 		const rtl = ! vertical && !! carousel.rtlTranslate;
-		const goTo = ( index ) =>
+		const goTo = ( index: number ) =>
 			carousel.params.loop
 				? carousel.slideToLoop( index )
 				: carousel.slideTo( index );
 		const next = () => carousel.slideNext();
 		const previous = () => carousel.slidePrev();
-		const actions = vertical
+		const actions: Actions = vertical
 			? { ArrowDown: next, ArrowUp: previous }
 			: {
 					ArrowRight: rtl ? previous : next,

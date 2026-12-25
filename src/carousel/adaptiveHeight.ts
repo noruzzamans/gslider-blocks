@@ -5,15 +5,26 @@
  * sideways; a marquee never gets it.
  */
 
+import type { Swiper, SwiperOptions } from 'swiper/types';
+
+interface HeightAttributes {
+	adaptiveHeight?: boolean;
+	equalHeight?: boolean;
+}
+
 /**
  * Whether a carousel's attributes ask for adaptive height.
  *
- * @param {Object} attributes Block attributes.
- * @param {string} direction  Resolved carousel direction.
- * @param {string} mode       Carousel mode.
- * @return {boolean} Whether Swiper should follow the slide height.
+ * @param attributes Block attributes.
+ * @param direction  Resolved carousel direction.
+ * @param mode       Carousel mode.
+ * @return Whether Swiper should follow the slide height.
  */
-export const usesAdaptiveHeight = ( attributes, direction, mode ) =>
+export const usesAdaptiveHeight = (
+	attributes: HeightAttributes | undefined,
+	direction: string,
+	mode: string
+) =>
 	Boolean( attributes?.adaptiveHeight ) &&
 	attributes?.equalHeight === false &&
 	direction !== 'vertical' &&
@@ -23,11 +34,14 @@ export const usesAdaptiveHeight = ( attributes, direction, mode ) =>
  * With reduced motion the carousel keeps one height, so the content below it
  * never moves as the slides change.
  *
- * @param {Object}  settings     Swiper settings, changed in place.
- * @param {boolean} reduceMotion Whether reduced motion is set.
- * @return {Object} The settings.
+ * @param settings     Swiper settings, changed in place.
+ * @param reduceMotion Whether reduced motion is set.
+ * @return The settings.
  */
-export const applyAdaptiveHeight = ( settings, reduceMotion ) => {
+export const applyAdaptiveHeight = (
+	settings: SwiperOptions,
+	reduceMotion: boolean
+) => {
 	if ( settings?.autoHeight && reduceMotion ) {
 		settings.autoHeight = false;
 	}
@@ -39,9 +53,9 @@ export const applyAdaptiveHeight = ( settings, reduceMotion ) => {
  * following the slides and keeps one height. Turning it off again rebuilds
  * the carousel from its saved settings, adaptive height included.
  *
- * @param {Object} swiper Swiper instance.
+ * @param swiper Swiper instance.
  */
-export const keepOneHeight = ( swiper ) => {
+export const keepOneHeight = ( swiper: Swiper | null | undefined ) => {
 	if ( ! swiper || swiper.destroyed || ! swiper.params?.autoHeight ) {
 		return;
 	}

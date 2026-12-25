@@ -1548,7 +1548,7 @@ $pagination: ".swiper-pagination-product-carousel";
 	 * already take the width Swiper gives them (styling/buildStartStyles.js
 	 * sets the columns, gap and narrowest card per device), so nothing moves
 	 * when the carousel starts. `.swiper` is a size container only until
-	 * then: `--gslider-start-count` is the column count fitColumns.js keeps
+	 * then: `--gslider-start-count` is the column count fitColumns.ts keeps
 	 * in a container that narrow. The row scrolls sideways, so every product
 	 * can be reached without JavaScript.
 	 */

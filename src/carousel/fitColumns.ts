@@ -7,6 +7,15 @@
  * count is capped by what the container can hold.
  */
 
+import type { Swiper, SwiperOptions } from 'swiper/types';
+import type { SwiperConstructor } from '@Utils/animation-utils';
+
+/** Swiper settings by name, for code that goes through several of them. */
+type Settings = Record< string, unknown >;
+type Breakpoints = Record< string, SwiperOptions >;
+type SlidesPerView = SwiperOptions[ 'slidesPerView' ];
+type Gap = SwiperOptions[ 'spaceBetween' ];
+
 /** Narrowest a card may get before a column is dropped, in pixels. */
 export const MIN_CARD_WIDTH = 200;
 
@@ -22,13 +31,18 @@ export const TABLET_BREAKPOINT = 768;
 /**
  * Cap a column count by the number of cards the container can hold.
  *
- * @param {*}      columns        Requested slidesPerView.
- * @param {number} gap            Space between cards in pixels.
- * @param {number} containerWidth Width of the Swiper container in pixels.
- * @param {number} minCardWidth   Narrowest allowed card in pixels.
- * @return {*} The fitted column count, or the input when it is not a count above one.
+ * @param columns        Requested slidesPerView.
+ * @param gap            Space between cards in pixels.
+ * @param containerWidth Width of the Swiper container in pixels.
+ * @param minCardWidth   Narrowest allowed card in pixels.
+ * @return The fitted column count, or the input when it is not a count above one.
  */
-export const fitColumns = ( columns, gap, containerWidth, minCardWidth ) => {
+export const fitColumns = (
+	columns: SlidesPerView,
+	gap: Gap,
+	containerWidth: number,
+	minCardWidth: number
+) => {
 	if ( typeof columns !== 'number' || columns <= 1 || ! containerWidth ) {
 		return columns;
 	}
@@ -44,16 +58,16 @@ export const fitColumns = ( columns, gap, containerWidth, minCardWidth ) => {
  * skips a slide after the columns were fitted to a narrow container. A
  * breakpoint without a step is returned as it is.
  *
- * @param {Object} breakpoint Swiper breakpoint settings.
- * @return {Object} The breakpoint, its `slidesPerGroup` capped.
+ * @param breakpoint Swiper breakpoint settings.
+ * @return The breakpoint, its `slidesPerGroup` capped.
  */
-export const fitGroup = ( breakpoint ) => {
+export const fitGroup = ( breakpoint: SwiperOptions ) => {
 	if ( ! breakpoint || typeof breakpoint.slidesPerGroup !== 'number' ) {
 		return breakpoint;
 	}
 	const whole = Math.max(
 		1,
-		Math.floor( parseFloat( breakpoint.slidesPerView ) || 1 )
+		Math.floor( parseFloat( breakpoint.slidesPerView as string ) || 1 )
 	);
 	return {
 		...breakpoint,
@@ -67,17 +81,17 @@ export const fitGroup = ( breakpoint ) => {
 /**
  * Fit the column count of every breakpoint from `fromBreakpoint` up.
  *
- * @param {Object} breakpoints    Swiper breakpoints keyed by min-width.
- * @param {number} containerWidth Width of the Swiper container in pixels.
- * @param {number} minCardWidth   Narrowest allowed card in pixels.
- * @param {number} fromBreakpoint First breakpoint key to fit.
- * @return {Object} A copy of the breakpoints with fitted column counts.
+ * @param breakpoints    Swiper breakpoints keyed by min-width.
+ * @param containerWidth Width of the Swiper container in pixels.
+ * @param minCardWidth   Narrowest allowed card in pixels.
+ * @param fromBreakpoint First breakpoint key to fit.
+ * @return A copy of the breakpoints with fitted column counts.
  */
 export const fitBreakpoints = (
-	breakpoints,
-	containerWidth,
-	minCardWidth,
-	fromBreakpoint
+	breakpoints: Breakpoints | undefined,
+	containerWidth: number,
+	minCardWidth: number,
+	fromBreakpoint: number
 ) =>
 	Object.fromEntries(
 		Object.entries( breakpoints || {} ).map( ( [ key, breakpoint ] ) => [
@@ -105,20 +119,20 @@ export const fitBreakpoints = (
  * The slides must also divide evenly by the step. Swiper fills an uneven last
  * group with blank slides, which show as missing cards.
  *
- * @param {*}       columns                 slidesPerView of the breakpoint.
- * @param {number}  slideCount              Number of slides in the carousel.
- * @param {Object}  settings                Swiper settings.
- * @param {boolean} settings.centeredSlides Whether slides are centred.
- * @param {string}  settings.effect         Transition effect.
- * @param {number}  settings.slidesPerGroup Slides one step moves.
- * @return {boolean} True when loop can be left on.
+ * @param columns                 slidesPerView of the breakpoint.
+ * @param slideCount              Number of slides in the carousel.
+ * @param settings                Swiper settings.
+ * @param settings.centeredSlides Whether slides are centred.
+ * @param settings.effect         Transition effect.
+ * @param settings.slidesPerGroup Slides one step moves.
+ * @return True when loop can be left on.
  */
 export const canLoop = (
-	columns,
-	slideCount,
-	{ centeredSlides, effect, slidesPerGroup } = {}
+	columns: SlidesPerView,
+	slideCount: number,
+	{ centeredSlides, effect, slidesPerGroup }: SwiperOptions = {}
 ) => {
-	const count = parseFloat( columns );
+	const count = parseFloat( columns as string );
 	if ( Number.isNaN( count ) ) {
 		return true;
 	}
@@ -135,12 +149,16 @@ export const canLoop = (
  * Turn loop off on the breakpoints whose slides do not allow it. Rewind takes
  * its place there, so a carousel that can still slide wraps around.
  *
- * @param {Object} breakpoints Swiper breakpoints keyed by min-width.
- * @param {Object} settings    Swiper settings the breakpoints belong to.
- * @param {number} slideCount  Number of slides in the carousel.
- * @return {Object} A copy of the breakpoints with `loop` and `rewind` set.
+ * @param breakpoints Swiper breakpoints keyed by min-width.
+ * @param settings    Swiper settings the breakpoints belong to.
+ * @param slideCount  Number of slides in the carousel.
+ * @return A copy of the breakpoints with `loop` and `rewind` set.
  */
-export const fitLoop = ( breakpoints, settings, slideCount ) => {
+export const fitLoop = (
+	breakpoints: Breakpoints | undefined,
+	settings: SwiperOptions,
+	slideCount: number
+) => {
 	if ( ! settings.loop ) {
 		return breakpoints;
 	}
@@ -163,10 +181,10 @@ export const fitLoop = ( breakpoints, settings, slideCount ) => {
  * Rewind itself stays on: without it Swiper disables the arrow of the last
  * page, and does not enable it again once rewind is back.
  *
- * @param {Object} swiper The Swiper instance.
+ * @param swiper The Swiper instance.
  */
-export const keepSwipeInOrder = ( swiper ) => {
-	let started = {};
+export const keepSwipeInOrder = ( swiper: Swiper ) => {
+	let started: { atEnd?: boolean; atBeginning?: boolean } = {};
 	swiper.on( 'touchStart', () => {
 		started = { atEnd: swiper.isEnd, atBeginning: swiper.isBeginning };
 	} );
@@ -174,8 +192,8 @@ export const keepSwipeInOrder = ( swiper ) => {
 	// again on the way there.
 	swiper.on( 'touchEnd', () => {
 		if ( swiper.params.rewind ) {
-			swiper.isEnd = swiper.isEnd && started.atEnd;
-			swiper.isBeginning = swiper.isBeginning && started.atBeginning;
+			swiper.isEnd = swiper.isEnd && started.atEnd!;
+			swiper.isBeginning = swiper.isBeginning && started.atBeginning!;
 		}
 	} );
 };
@@ -183,29 +201,36 @@ export const keepSwipeInOrder = ( swiper ) => {
 /**
  * Breakpoint settings Swiper applies at a viewport width.
  *
- * @param {Object} breakpoints Swiper breakpoints keyed by min-width.
- * @param {number} width       Viewport width in pixels.
- * @return {Object} Settings of the widest breakpoint that applies, or `{}`.
+ * @param breakpoints Swiper breakpoints keyed by min-width.
+ * @param width       Viewport width in pixels.
+ * @return Settings of the widest breakpoint that applies, or `{}`.
  */
-export const activeBreakpoint = ( breakpoints, width ) => {
+export const activeBreakpoint = (
+	breakpoints: Breakpoints | undefined,
+	width: number
+): SwiperOptions => {
 	const keys = Object.keys( breakpoints || {} )
 		.map( Number )
 		.filter( ( key ) => key <= width )
 		.sort( ( a, b ) => b - a );
-	return keys.length ? breakpoints[ keys[ 0 ] ] : {};
+	return keys.length ? breakpoints![ keys[ 0 ] ] : {};
 };
 
 /**
  * Height of a vertical carousel that shows `perView` slides of a given
  * height: the slides plus the gaps between them.
  *
- * @param {number} slideHeight Height of the tallest slide in pixels.
- * @param {*}      perView     slidesPerView, a whole or decimal count.
- * @param {number} gap         Space between slides in pixels.
- * @return {number} Container height in pixels, rounded up.
+ * @param slideHeight Height of the tallest slide in pixels.
+ * @param perView     slidesPerView, a whole or decimal count.
+ * @param gap         Space between slides in pixels.
+ * @return Container height in pixels, rounded up.
  */
-export const verticalHeight = ( slideHeight, perView, gap ) => {
-	const count = Math.max( 1, parseFloat( perView ) || 1 );
+export const verticalHeight = (
+	slideHeight: number,
+	perView: SlidesPerView,
+	gap: Gap
+) => {
+	const count = Math.max( 1, parseFloat( perView as string ) || 1 );
 	return Math.ceil(
 		count * slideHeight + ( count - 1 ) * ( Number( gap ) || 0 )
 	);
@@ -217,18 +242,18 @@ export const verticalHeight = ( slideHeight, perView, gap ) => {
  * its natural height; `is-measuring-text` also shrinks the stacked images to
  * their minimum.
  *
- * @param {HTMLElement} element    The `.swiper` container.
- * @param {string[]}    classNames Measuring classes to add.
- * @return {number} Height of the tallest slide in pixels.
+ * @param element    The `.swiper` container.
+ * @param classNames Measuring classes to add.
+ * @return Height of the tallest slide in pixels.
  */
-const tallestSlide = ( element, classNames ) => {
+const tallestSlide = ( element: HTMLElement, classNames: string[] ) => {
 	// `is-sizing` turns transitions off, so a card's minimum height changes
 	// at once instead of being read at the start of its transition.
 	element.classList.add( 'is-sizing', ...classNames );
 	const tallest = Math.max(
 		0,
 		...Array.from(
-			element.querySelectorAll(
+			element.querySelectorAll< HTMLElement >(
 				':scope > .swiper-wrapper > .swiper-slide'
 			),
 			( slide ) => slide.offsetHeight
@@ -250,17 +275,17 @@ const tallestSlide = ( element, classNames ) => {
  * stylesheet applies it; the images shrink to fit it. It is raised only when
  * it cannot hold the text of the cards with their images at their smallest.
  *
- * @param {HTMLElement} element  The `.swiper` container.
- * @param {Object}      settings Settings of the breakpoint that applies.
+ * @param element  The `.swiper` container.
+ * @param settings Settings of the breakpoint that applies.
  */
-const fitVerticalHeight = ( element, settings ) => {
-	const view = element.ownerDocument.defaultView;
+const fitVerticalHeight = ( element: HTMLElement, settings: SwiperOptions ) => {
+	const view = element.ownerDocument.defaultView!;
 	// The block wrapper sets the property; the container inherits it.
 	const hasSetHeight = view
 		.getComputedStyle( element )
 		.getPropertyValue( '--gslider-vertical-height' )
 		.trim();
-	const needed = ( classNames ) => {
+	const needed = ( classNames: string[] ) => {
 		const tallest = tallestSlide( element, classNames );
 		return tallest > 0
 			? verticalHeight(
@@ -292,12 +317,13 @@ const fitVerticalHeight = ( element, settings ) => {
  * tallest card at the current column width. One row leaves the height to the
  * cards.
  *
- * @param {HTMLElement} element The `.swiper` container.
- * @param {Object}      swiper  Swiper instance, sized for the current width.
- * @return {boolean} Whether the height changed.
+ * @param element The `.swiper` container.
+ * @param swiper  Swiper instance, sized for the current width.
+ * @return Whether the height changed.
  */
-export const fitRowsHeight = ( element, swiper ) => {
-	const rows = parseInt( swiper.params.grid?.rows, 10 ) || 1;
+export const fitRowsHeight = ( element: HTMLElement, swiper: Swiper ) => {
+	const rows =
+		parseInt( swiper.params.grid?.rows as unknown as string, 10 ) || 1;
 	const before = element.style.height;
 	if ( rows < 2 ) {
 		element.style.removeProperty( 'height' );
@@ -319,16 +345,16 @@ export const fitRowsHeight = ( element, swiper ) => {
  * whose loop is on only where it has the slides for it. A vertical carousel
  * keeps its count (it counts rows) and gets a height that fits its cards.
  *
- * @param {Function}    SwiperClass    Swiper constructor.
- * @param {HTMLElement} element        The `.swiper` container.
- * @param {Object}      settings       Swiper settings with viewport breakpoints.
- * @param {number}      fromBreakpoint First breakpoint key to fit.
- * @return {Object} The Swiper instance.
+ * @param SwiperClass    Swiper constructor.
+ * @param element        The `.swiper` container.
+ * @param settings       Swiper settings with viewport breakpoints.
+ * @param fromBreakpoint First breakpoint key to fit.
+ * @return The Swiper instance.
  */
 const createFittedSwiper = (
-	SwiperClass,
-	element,
-	settings,
+	SwiperClass: SwiperConstructor,
+	element: HTMLElement,
+	settings: SwiperOptions,
 	fromBreakpoint = TABLET_BREAKPOINT
 ) => {
 	const minCardWidth = element.closest( '.is-layout-horizontal' )
@@ -354,7 +380,7 @@ const createFittedSwiper = (
 			settings,
 			slideCount
 		);
-	const view = element.ownerDocument.defaultView;
+	const view = element.ownerDocument.defaultView!;
 	const fitHeight = () =>
 		fitVerticalHeight( element, {
 			...settings,
@@ -410,17 +436,24 @@ const createFittedSwiper = (
 		if ( isVertical ) {
 			fitHeight();
 		}
-		const fitted = fit();
+		const fitted = fit()!;
 		let changed = false;
 		Object.keys( fitted ).forEach( ( key ) => {
-			const current = swiper.params.breakpoints?.[ key ];
+			const current = swiper.params.breakpoints?.[ key ] as
+				| Settings
+				| undefined;
 			if ( ! current ) {
 				return;
 			}
 			[ 'slidesPerView', 'slidesPerGroup', 'loop', 'rewind' ].forEach(
 				( param ) => {
-					if ( current[ param ] !== fitted[ key ][ param ] ) {
-						current[ param ] = fitted[ key ][ param ];
+					if (
+						current[ param ] !==
+						( fitted[ key ] as Settings )[ param ]
+					) {
+						current[ param ] = ( fitted[ key ] as Settings )[
+							param
+						];
 						changed = true;
 					}
 				}

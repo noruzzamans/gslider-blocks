@@ -1,6 +1,6 @@
 /**
  * Thumbnail strip of a carousel in the editor (the active-thumbnail sync is
- * in thumbStrip.js).
+ * in thumbStrip.ts).
  *
  * Mirrors GSlider\Carousel\ThumbStripBuilder: each item carries an image, a
  * label and an optional line of meta text, so any carousel block can show
@@ -8,10 +8,33 @@
  * it is ready image markup.
  */
 
+import type { Key, Ref } from 'react';
+
+interface ThumbnailItem {
+	key: Key;
+	/** Image URL. */
+	image?: string | null;
+	label: string;
+	meta?: string;
+}
+
+interface Props {
+	/** Items in slide order. */
+	items: ThumbnailItem[];
+	className?: string;
+	/** Accessible name of the strip. */
+	label?: string;
+	/** For the strip's Swiper container. */
+	stripRef?: Ref< HTMLElement >;
+	/** Index of the active item, or -1 for none. */
+	activeIndex?: number;
+	onSelectIndex?: ( index: number ) => void;
+}
+
 /**
  * Placeholder shown when an item has no image.
  *
- * @return {JSX.Element} Placeholder SVG.
+ * @return Placeholder SVG.
  */
 const Placeholder = () => (
 	<svg
@@ -30,14 +53,14 @@ const Placeholder = () => (
 /**
  * Thumbnail strip.
  *
- * @param {Object}   props               Component props.
- * @param {Array}    props.items         Items `{ key, image, label, meta }` in slide order.
- * @param {string}   props.className     Classes of the strip element.
- * @param {string}   props.label         Accessible name of the strip.
- * @param {Object}   props.stripRef      React ref for the strip's Swiper container.
- * @param {number}   props.activeIndex   Index of the active item, or -1 for none.
- * @param {Function} props.onSelectIndex Called with the index of the chosen item.
- * @return {JSX.Element|null} Rendered aside element, or null without items.
+ * @param props               Component props.
+ * @param props.items         Items `{ key, image, label, meta }` in slide order.
+ * @param props.className     Classes of the strip element.
+ * @param props.label         Accessible name of the strip.
+ * @param props.stripRef      React ref for the strip's Swiper container.
+ * @param props.activeIndex   Index of the active item, or -1 for none.
+ * @param props.onSelectIndex Called with the index of the chosen item.
+ * @return Rendered aside element, or null without items.
  */
 export default function ThumbnailStrip( {
 	items,
@@ -46,7 +69,7 @@ export default function ThumbnailStrip( {
 	stripRef,
 	activeIndex = 0,
 	onSelectIndex,
-} ) {
+}: Props ) {
 	if ( ! items || items.length === 0 ) {
 		return null;
 	}

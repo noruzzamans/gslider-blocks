@@ -31,7 +31,7 @@ import resolveControls from './controls';
  *                                       Swiper settings in `data-swiper-settings`.
  * @param {Object} options               What differs per block.
  * @param {string} options.imageSelector Selector of the card image that centred
- *                                       arrows line up with (see arrowPosition.js).
+ *                                       arrows line up with (see arrowPosition.ts).
  */
 const initCarousels = ( wrapperSelector, { imageSelector } = {} ) => {
 	/**

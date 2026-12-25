@@ -6,7 +6,7 @@ import SwitcherControl from '@Components/switcher-control';
 import Select2Control from '@Components/select2-control';
 
 /**
- * Swiper's types, then the styles drawn on top of them (paginationStyles.js).
+ * Swiper's types, then the styles drawn on top of them (paginationStyles.ts).
  * Listed in full: the MCP schema reads the allowed values from this list.
  */
 const CAROUSEL_PAGINATION_TYPE = [

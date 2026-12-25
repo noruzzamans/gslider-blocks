@@ -7,15 +7,20 @@
  * otherwise, and the centred post with Highlight Center Slide.
  */
 
+import type { Swiper } from 'swiper/types';
+
 const ACTIVE_CLASS = 'swiper-slide-thumb-active';
 
 /**
  * Mark the thumbnails of the posts in view.
  *
- * @param {Object} main  Swiper of the carousel.
- * @param {Object} strip Swiper of the thumbnail strip.
+ * @param main  Swiper of the carousel.
+ * @param strip Swiper of the thumbnail strip.
  */
-export const syncThumbStrip = ( main, strip ) => {
+export const syncThumbStrip = (
+	main: Swiper | null | undefined,
+	strip: Swiper | null | undefined
+) => {
 	if ( ! main || ! strip || main.destroyed || strip.destroyed ) {
 		return;
 	}
@@ -42,20 +47,25 @@ export const syncThumbStrip = ( main, strip ) => {
 /**
  * Keep the strip in step with the carousel from now on.
  *
- * @param {Object} main  Swiper of the carousel.
- * @param {Object} strip Swiper of the thumbnail strip.
+ * @param main  Swiper of the carousel.
+ * @param strip Swiper of the thumbnail strip.
  */
-export const bindThumbStrip = ( main, strip ) => {
+export const bindThumbStrip = (
+	main: Swiper | null | undefined,
+	strip: Swiper | null | undefined
+) => {
 	if ( ! main || ! strip ) {
 		return;
 	}
 	const sync = () => syncThumbStrip( main, strip );
-	[
-		'slideChange',
-		'update',
-		'resize',
-		'breakpoint',
-		'observerUpdate',
-	].forEach( ( event ) => main.on( event, sync ) );
+	(
+		[
+			'slideChange',
+			'update',
+			'resize',
+			'breakpoint',
+			'observerUpdate',
+		] as const
+	 ).forEach( ( event ) => main.on( event, sync ) );
 	sync();
 };

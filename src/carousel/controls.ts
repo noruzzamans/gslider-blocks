@@ -1,3 +1,5 @@
+import type { SwiperOptions } from 'swiper/types';
+
 /**
  * Point Swiper at the arrows, pagination and scrollbar of one carousel.
  *
@@ -6,15 +8,17 @@
  * selectors would bind the controls of other carousels. Each selector's last
  * part is looked up inside the carousel's own wrapper instead.
  *
- * @param {Object}  settings Swiper settings, changed in place.
- * @param {Element} wrapper  The block wrapper that holds the carousel.
- * @return {Object} The same settings.
+ * @param settings Swiper settings, changed in place.
+ * @param wrapper  The block wrapper that holds the carousel.
+ * @return The same settings.
  */
-const resolveControls = ( settings, wrapper ) => {
-	const find = ( selector ) =>
+const resolveControls = ( settings: SwiperOptions, wrapper: Element ) => {
+	const find = ( selector: unknown ) =>
 		typeof selector === 'string'
-			? wrapper.querySelector( selector.trim().split( /\s+/ ).pop() )
-			: selector;
+			? wrapper.querySelector< HTMLElement >(
+					selector.trim().split( /\s+/ ).pop()!
+			  )
+			: ( selector as HTMLElement | null );
 	const { navigation, pagination, scrollbar } = settings;
 
 	if ( navigation && typeof navigation === 'object' ) {

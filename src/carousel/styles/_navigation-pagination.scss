@@ -89,7 +89,7 @@
 		}
 	}
 
-	/* Numbered bullets (paginationStyles.js): numbers in 24px circles. */
+	/* Numbered bullets (paginationStyles.ts): numbers in 24px circles. */
 	.swiper-pagination.is-numbers .swiper-pagination-bullet {
 		display: inline-flex;
 		align-items: center;
@@ -114,7 +114,7 @@
 		width: 36px;
 	}
 
-	/* Scrollbar: a slider the arrow keys move (paginationStyles.js). */
+	/* Scrollbar: a slider the arrow keys move (paginationStyles.ts). */
 	.gslider-carousel-scrollbar {
 		--swiper-scrollbar-size: 6px;
 		height: 6px;

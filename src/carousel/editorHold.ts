@@ -10,13 +10,15 @@
  * The front end is not affected.
  */
 
+import type { Swiper } from 'swiper/types';
+
 /**
  * Stops or restarts the autoplay (or marquee) of an editor carousel.
  *
- * @param {Object|null} swiper Swiper instance of the editor preview.
- * @param {boolean}     hold   True to stop it, false to let it run.
+ * @param swiper Swiper instance of the editor preview.
+ * @param hold   True to stop it, false to let it run.
  */
-const holdWhileEditing = ( swiper, hold ) => {
+const holdWhileEditing = ( swiper: Swiper | null, hold: boolean ) => {
 	if ( ! swiper || swiper.destroyed || ! swiper.params?.autoplay ) {
 		return;
 	}
@@ -37,7 +39,7 @@ const holdWhileEditing = ( swiper, hold ) => {
 
 	// The marquee is a long linear transition; stop it where it is now.
 	if ( swiper.el.closest( '.is-mode-marquee' ) ) {
-		const view = swiper.wrapperEl.ownerDocument.defaultView;
+		const view = swiper.wrapperEl.ownerDocument.defaultView!;
 		const { m41, m42 } = new view.DOMMatrix(
 			view.getComputedStyle( swiper.wrapperEl ).transform
 		);

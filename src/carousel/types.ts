@@ -23,6 +23,19 @@ export interface SlideLayout {
 	stage?: boolean;
 }
 
+/** A number for each device; a control may save it as a string. */
+export type PerDevice = Partial< Responsive< string | number > >;
+
+/** What the direction, the mode and the layout of a carousel come to. */
+export interface ResolvedCarousel {
+	direction?: string;
+	mode?: string;
+	/** Whether the slides are centred or a spotlight. */
+	centered?: boolean;
+	/** Post Carousel layout, if any. */
+	layoutMode?: string;
+}
+
 export type State = 'Normal' | 'Hover';
 
 /** Attributes of the background control, with any prefix. */

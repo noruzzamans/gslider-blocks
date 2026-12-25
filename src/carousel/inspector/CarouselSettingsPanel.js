@@ -16,7 +16,7 @@ import { MAX_ROWS, rowsOf } from '@Carousel/rows';
 
 /**
  * Shown under each column control: the frontend and the canvas drop columns
- * the container cannot hold (see fitColumns.js).
+ * the container cannot hold (see fitColumns.ts).
  */
 const COLUMN_FIT_NOTE = __(
 	'On tablets and desktops a narrow container shows fewer columns, so cards stay readable.',

@@ -19,7 +19,7 @@
 import type { Swiper, SwiperOptions } from 'swiper/types';
 import type { Responsive } from './types';
 
-type SwiperConstructor = new (
+export type SwiperConstructor = new (
 	element: HTMLElement,
 	settings: SwiperOptions
 ) => Swiper;

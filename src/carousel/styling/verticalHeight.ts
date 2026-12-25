@@ -5,7 +5,7 @@ import type { CarouselAttributes, Device, SlideLayout } from '../types';
 /**
  * The height of a vertical carousel on one device, as a custom property the
  * stylesheet applies. Nothing when the carousel is horizontal or the height
- * is empty, which leaves the height to the tallest card (see fitColumns.js).
+ * is empty, which leaves the height to the tallest card (see fitColumns.ts).
  *
  * @param attributes Block attributes.
  * @param device     `Desktop`, `Tablet` or `Mobile`.
