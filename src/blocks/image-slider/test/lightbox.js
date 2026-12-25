@@ -79,7 +79,7 @@ describe( 'bindImageLightbox', () => {
 			thumbnailsOpen: matches,
 			slideshow: false,
 			idle: true,
-			scrollLock: 'root',
+			scrollLock: 'contain',
 		} );
 		expect( window.matchMedia ).toHaveBeenCalledWith(
 			'(min-width: 768px)'

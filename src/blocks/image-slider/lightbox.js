@@ -18,7 +18,8 @@ const OPTIONS = {
 	thumbnails: true,
 	slideshow: false,
 	idle: true,
-	scrollLock: 'root',
+	// Without the scrollbar, a theme that uses 100vw changes its layout.
+	scrollLock: 'contain',
 };
 
 /**
