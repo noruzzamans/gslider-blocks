@@ -422,6 +422,37 @@ for ( const slug of [ 'image-row', 'image-grid' ] ) {
 	} );
 }
 
+for ( const count of [ 1, 3 ] ) {
+	test( `a slider that shows all its images (${ count }) stays inside the flex row of a theme`, async ( {
+		page,
+	} ) => {
+		for ( const width of [ 1280, 820, 390 ] ) {
+			await page.setViewportSize( { width, height: 900 } );
+			const slider = await open(
+				page,
+				`image-flex-${ count }`,
+				'image-slider'
+			);
+			const [ row, own, overflow ] = await slider.root.evaluate(
+				( root ) => {
+					const { scrollWidth, clientWidth } =
+						document.documentElement;
+					return [
+						root.closest( '.e2e-flex' ).getBoundingClientRect()
+							.width,
+						root.getBoundingClientRect().width,
+						scrollWidth - clientWidth,
+					];
+				}
+			);
+
+			expect( own, `at ${ width }px` ).toBeLessThan( row );
+			expect( own, `at ${ width }px` ).toBeGreaterThan( row / 2 );
+			expect( overflow, 'wider than the screen' ).toBe( 0 );
+		}
+	} );
+}
+
 test.describe( 'on a phone', () => {
 	test.use( { viewport: { width: 390, height: 844 }, hasTouch: true } );
 

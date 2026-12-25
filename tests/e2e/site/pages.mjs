@@ -158,6 +158,25 @@ const PAGES = {
 		[ 'image-slider' ],
 		`</div><!-- /wp:group -->${ PARAGRAPH }</div><!-- /wp:group -->`,
 	],
+	// The slider is an item in a flex row of a theme and shows all its images.
+	...Object.fromEntries(
+		[ 1, 3 ].map( ( count ) => [
+			`image-flex-${ count }`,
+			[
+				'<!-- wp:html --><style>.e2e-flex { display: flex; gap: 20px; }</style><!-- /wp:html -->',
+				'<!-- wp:group {"className":"e2e-flex"} --><div class="wp-block-group e2e-flex">',
+				[
+					'image-slider',
+					{ carouselPerColumn: allDevices( count ) },
+					times( count, ( n ) => ( {
+						url: `${ IMAGES }/hero-slide-${ n }.svg`,
+						alt: `Wide image ${ n }`,
+					} ) ),
+				],
+				`${ PARAGRAPH }</div><!-- /wp:group -->`,
+			],
+		] )
+	),
 	'image-lightbox': [ IMAGE_LIGHTBOX ],
 	// filters.php keeps the previous lightbox on this page.
 	'image-lightbox-legacy': [ IMAGE_LIGHTBOX ],
