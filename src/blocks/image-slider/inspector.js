@@ -30,6 +30,7 @@ import PaginationPanel from './inspector/general/PaginationPanel';
 import LinkSettingsPanel from './inspector/general/LinkSettingsPanel';
 import LayoutPanel from './inspector/advanced/LayoutPanel';
 import BackgroundPanel from './inspector/advanced/BackgroundPanel';
+import BorderShadowPanel from './inspector/advanced/BorderShadowPanel';
 
 const Inspector = ( { attributes, setAttributes } ) => {
 	const {
@@ -3085,170 +3086,12 @@ const Inspector = ( { attributes, setAttributes } ) => {
 				togglePanel={ togglePanel }
 			/>
 
-			<PanelBody
-				title={ __( 'Border and Shadow', 'gslider-blocks' ) }
-				opened={ openPanels.advanced === 'border-shadow' }
-				onToggle={ () => togglePanel( 'advanced', 'border-shadow' ) }
-			>
-				<SelectControls
-					label={ __( 'Border Style', 'gslider-blocks' ) }
-					options={ BORDER_STYLES }
-					value={ globalBorder }
-					onChange={ ( value ) =>
-						setAttributes( { globalBorder: value } )
-					}
-				/>
-
-				<SwitcherControl
-					label={ __( 'Border Color', 'gslider-blocks' ) }
-					options={ NORMAL_HOVER }
-					value={ globalBorderColorSwitcher }
-					onChange={ ( value ) =>
-						setAttributes( { globalBorderColorSwitcher: value } )
-					}
-				/>
-
-				{ globalBorderColorSwitcher === 'normal' && (
-					<ColorControl
-						label={ __( 'Normal Color', 'gslider-blocks' ) }
-						color={ globalBorderColor }
-						onChangeColor={ ( value ) =>
-							setAttributes( { globalBorderColor: value } )
-						}
-					/>
-				) }
-
-				{ globalBorderColorSwitcher === 'hover' && (
-					<ColorControl
-						label={ __( 'Hover Color', 'gslider-blocks' ) }
-						color={ globalBorderHoverColor }
-						onChangeColor={ ( value ) =>
-							setAttributes( { globalBorderHoverColor: value } )
-						}
-					/>
-				) }
-
-				<ResponsiveSpacingControl
-					label={ __( 'Border', 'gslider-blocks' ) }
-					deviceType={ deviceType }
-					onChangeDeviceType={ ( value ) =>
-						setAttributes( { deviceType: value } )
-					}
-					units={ globalBorderUnits }
-					onChangeUnits={ ( value ) =>
-						setAttributes( { globalBorderUnits: value } )
-					}
-					desktopSpacing={ globalBorderDesktop }
-					onChangeDesktopSpacing={ ( value ) =>
-						setAttributes( { globalBorderDesktop: value } )
-					}
-					desktopSpacingStyle={ ( value ) =>
-						setAttributes( { globalBorderDesktopCssStyle: value } )
-					}
-					tabletSpacing={ globalBorderTablet }
-					onChangeTabletSpacing={ ( value ) =>
-						setAttributes( { globalBorderTablet: value } )
-					}
-					tabletSpacingStyle={ ( value ) =>
-						setAttributes( { globalBorderTabletCssStyle: value } )
-					}
-					mobileSpacing={ globalBorderMobile }
-					onChangeMobileSpacing={ ( value ) =>
-						setAttributes( { globalBorderMobile: value } )
-					}
-					mobileSpacingStyle={ ( value ) =>
-						setAttributes( { globalBorderMobileCssStyle: value } )
-					}
-					isLinked={ globalBorderLink }
-					onChangeLink={ ( value ) =>
-						setAttributes( { globalBorderLink: value } )
-					}
-				/>
-
-				<ResponsiveSpacingControl
-					label={ __( 'Border Radius', 'gslider-blocks' ) }
-					deviceType={ deviceType }
-					onChangeDeviceType={ ( value ) =>
-						setAttributes( { deviceType: value } )
-					}
-					units={ globalBorderRadiusUnits }
-					onChangeUnits={ ( value ) =>
-						setAttributes( { globalBorderRadiusUnits: value } )
-					}
-					desktopSpacing={ globalBorderRadiusDesktop }
-					onChangeDesktopSpacing={ ( value ) =>
-						setAttributes( { globalBorderRadiusDesktop: value } )
-					}
-					desktopSpacingStyle={ ( value ) =>
-						setAttributes( {
-							globalBorderRadiusDesktopCssStyle: value,
-						} )
-					}
-					tabletSpacing={ globalBorderRadiusTablet }
-					onChangeTabletSpacing={ ( value ) =>
-						setAttributes( { globalBorderRadiusTablet: value } )
-					}
-					tabletSpacingStyle={ ( value ) =>
-						setAttributes( {
-							globalBorderRadiusTabletCssStyle: value,
-						} )
-					}
-					mobileSpacing={ globalBorderRadiusMobile }
-					onChangeMobileSpacing={ ( value ) =>
-						setAttributes( { globalBorderRadiusMobile: value } )
-					}
-					mobileSpacingStyle={ ( value ) =>
-						setAttributes( {
-							globalBorderRadiusMobileCssStyle: value,
-						} )
-					}
-					isLinked={ globalBorderRadiusLink }
-					onChangeLink={ ( value ) =>
-						setAttributes( { globalBorderRadiusLink: value } )
-					}
-				/>
-
-				<SwitcherControl
-					label={ __( 'Box Shadow', 'gslider-blocks' ) }
-					options={ NORMAL_HOVER }
-					value={ globalBoxShadowValuesSwitcher }
-					onChange={ ( value ) =>
-						setAttributes( {
-							globalBoxShadowValuesSwitcher: value,
-						} )
-					}
-				/>
-
-				{ globalBoxShadowValuesSwitcher === 'normal' && (
-					<BoxShadowSettingsControl
-						label={ __( 'Normal Shadow', 'gslider-blocks' ) }
-						onBoxShadowChange={ ( value ) =>
-							setAttributes( { globalBoxShadowValues: value } )
-						}
-						initialShadowValue={ globalBoxShadowValues }
-						onBoxShadowStyleChange={ ( value ) =>
-							setAttributes( { globalBoxShadowCssValue: value } )
-						}
-					/>
-				) }
-
-				{ globalBoxShadowValuesSwitcher === 'hover' && (
-					<BoxShadowSettingsControl
-						label={ __( 'Hover Shadow', 'gslider-blocks' ) }
-						onBoxShadowChange={ ( value ) =>
-							setAttributes( {
-								globalBoxShadowHoverValues: value,
-							} )
-						}
-						initialShadowValue={ globalBoxShadowHoverValues }
-						onBoxShadowStyleChange={ ( value ) =>
-							setAttributes( {
-								globalBoxShadowHoverCssValue: value,
-							} )
-						}
-					/>
-				) }
-			</PanelBody>
+			<BorderShadowPanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				openPanels={ openPanels }
+				togglePanel={ togglePanel }
+			/>
 		</>
 	);
 
