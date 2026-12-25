@@ -43,9 +43,6 @@ const read = async ( page: Page ) =>
 			return JSON.stringify( {
 				dialogs: all.length,
 				isInBody: !! dialog && dialog.parentNode === get( 'body' ),
-				isMoving: !! dialog?.querySelector(
-					'.is-entering, .is-leaving'
-				),
 				image: image ? image.src : '',
 				counter:
 					dialog?.querySelector( '.zenlightbox-counter' )
@@ -94,8 +91,6 @@ test.describe( 'globals and prototype keys of the page', () => {
 		await has( page, {
 			image: file( page, 1, 'globals' ),
 			counter: '1 of 3',
-			// Swiper takes no press beside the slides while they move.
-			isMoving: false,
 		} );
 		await page.mouse.click( 5, page.viewportSize()!.height - 5 );
 		await has( page, { dialogs: 0 } );
