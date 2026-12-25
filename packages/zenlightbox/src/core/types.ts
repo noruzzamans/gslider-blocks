@@ -24,6 +24,8 @@ export interface ZenLightboxEventMap {
 	};
 	/** The move has finished. Once for several quick ones. */
 	settle: { index: number; item: Readonly< ZenLightboxItem > };
+	/** An item is ready to be seen. Also one that is loaded ahead. */
+	load: { index: number; item: Readonly< ZenLightboxItem > };
 	/** Can be cancelled. The browser may close the dialog all the same. */
 	beforeclose: {
 		index: number;
@@ -108,6 +110,17 @@ export interface ZenLightboxOptions {
 	engine?: EngineFactory;
 	/** Length of a move in ms, 0 to 2000. 300 by default. */
 	slideDuration?: number;
+	/**
+	 * How many neighbours are loaded ahead on each side, 0 to 2. 1 by default;
+	 * 0 loads the current item only.
+	 */
+	preload?: number;
+	/**
+	 * What the host of an image learns about the page: its origin by default.
+	 * Covers images, thumbnails and the poster image of a player. HTML has no
+	 * such attribute for a video file, its poster and its tracks.
+	 */
+	referrerPolicy?: 'strict-origin-when-cross-origin' | 'no-referrer';
 	/** Also takes `blob:` addresses and `data:` images. */
 	allowLocalSources?: boolean;
 	/** Texts in another language. English when one is missing. */

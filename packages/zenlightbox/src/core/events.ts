@@ -11,6 +11,7 @@ export const EVENT_NAMES = [
 	'open',
 	'change',
 	'settle',
+	'load',
 	'beforeclose',
 	'close',
 	'destroy',

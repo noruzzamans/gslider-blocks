@@ -95,6 +95,12 @@ export const CORE_OPTIONS = {
 	},
 	engine: { type: 'function' } as FunctionSpec< EngineFactory >,
 	slideDuration: { type: 'number', min: 0, max: 2000, default: 300 },
+	preload: { type: 'number', min: 0, max: 2, whole: true, default: 1 },
+	referrerPolicy: {
+		type: 'enum',
+		values: [ 'strict-origin-when-cross-origin', 'no-referrer' ],
+		default: 'strict-origin-when-cross-origin',
+	},
 	allowLocalSources: { type: 'boolean', default: false },
 	labels: { type: 'object', read: readLabels< keyof ZenLightboxLabels > },
 	lang: { type: 'string', max: MAX_LANGUAGE_LENGTH, default: '' },
