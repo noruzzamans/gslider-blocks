@@ -64,6 +64,11 @@ export function documentBody(): HTMLBodyElement | null {
 	return body instanceof HTMLBodyElement ? body : null;
 }
 
+/** The root element of the page. */
+export function documentRoot(): HTMLElement {
+	return Reflect.get( Document.prototype, 'documentElement', document );
+}
+
 /** Builds an element. `className` is a constant, never a text from outside. */
 export function createElement< T extends Tag >(
 	tag: T,

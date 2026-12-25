@@ -1,4 +1,4 @@
-import { documentBody } from './dom.js';
+import { documentBody, documentRoot } from './dom.js';
 import { createEmitter, EVENT_NAMES } from './events.js';
 import {
 	focusedElement,
@@ -9,6 +9,7 @@ import {
 import { normalizeItems } from './items.js';
 import { readDirection, readLanguage } from './labels.js';
 import { readKeys, readOptions } from './options.js';
+import { guardKeys, guardWheel, lockRoot } from './scroll.js';
 import { afterAnimations, buildShell } from './shell.js';
 import type {
 	CloseCause,
@@ -145,6 +146,7 @@ export function createLightbox(
 	/** Builds the dialog and shows it, or gives null and leaves nothing. */
 	function show( opener: HTMLElement | null ): Session | null {
 		const controller = new AbortController();
+		const { signal } = controller;
 		const previous = focusedElement();
 		let shell: ReturnType< typeof buildShell > | undefined;
 		try {
@@ -167,7 +169,7 @@ export function createLightbox(
 							handler( event );
 						}
 					},
-					{ signal: controller.signal }
+					{ signal }
 				);
 			const closeOnClick = ( cause: CloseCause ) => ( event: Event ) => {
 				const { detail, ctrlKey } = event as MouseEvent;
@@ -186,7 +188,17 @@ export function createLightbox(
 			if ( settings.closeOnBackdrop ) {
 				listen( backdrop, 'click', closeOnClick( 'backdrop' ) );
 			}
-			documentBody()!.append( dialog );
+			// Safari scrolls the page when a drag from here passes the edge.
+			listen( backdrop, 'mousedown', ( event ) =>
+				event.preventDefault()
+			);
+			dialog.addEventListener( 'wheel', guardWheel, {
+				passive: false,
+				signal,
+			} );
+			dialog.addEventListener( 'keydown', guardKeys, { signal } );
+			const body = documentBody()!;
+			body.append( dialog );
 			dialog.showModal();
 			// The page may stop it, hide every dialog or call destroy() while
 			// focus moves. A modal dialog nobody sees would block the page. The
@@ -200,6 +212,15 @@ export function createLightbox(
 				display !== 'none' &&
 				visibility !== 'hidden'
 			) {
+				if ( settings.scrollLock === 'root' ) {
+					signal.addEventListener( 'abort', lockRoot() );
+				}
+				// A script of the page may take the dialog away, or the body.
+				const observer = new MutationObserver( catchUp );
+				observer.observe( dialog, { attributeFilter: [ 'open' ] } );
+				observer.observe( body, { childList: true } );
+				observer.observe( documentRoot(), { childList: true } );
+				signal.addEventListener( 'abort', () => observer.disconnect() );
 				return {
 					dialog,
 					opener,

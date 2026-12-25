@@ -23,3 +23,21 @@ h1 {
 a {
 	color: #0b57d0;
 }
+
+#header {
+	position: fixed;
+	inset: 0 0 auto;
+	padding: 0.5rem 1.5rem;
+	background: #1d1d1f;
+	color: #fff;
+}
+
+#header ~ main {
+	min-height: 250vh;
+	padding-top: 4rem;
+}
+
+#marker {
+	padding: 0.5rem;
+	background: #e8f0fe;
+}

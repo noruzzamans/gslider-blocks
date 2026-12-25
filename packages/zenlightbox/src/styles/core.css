@@ -11,12 +11,15 @@
 	inline-size: 100%;
 	min-inline-size: 0;
 	max-inline-size: none;
-	block-size: 100%;
+	block-size: 100vh;
+	/* Follows the bars of a phone as they come and go. */
+	block-size: 100dvh;
 	min-block-size: 0;
 	max-block-size: none;
 	margin: 0;
 	padding: 0;
 	overflow: hidden;
+	overscroll-behavior: contain;
 	visibility: visible;
 	border: 0;
 	border-radius: 0;
@@ -50,6 +53,8 @@
 	margin: 0;
 	padding: 0;
 	transform: none;
+	/* A touch on it moves neither the page nor its zoom. */
+	touch-action: none;
 }
 
 .zenlightbox .zenlightbox-backdrop {
@@ -62,8 +67,10 @@
 
 .zenlightbox .zenlightbox-close {
 	position: absolute;
-	inset-block: 16px auto;
-	inset-inline: auto 16px;
+	/* Clear of a notch, on whichever side it is. */
+	inset-block: max(16px, env(safe-area-inset-top)) auto;
+	inset-inline: auto
+		max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
 	z-index: 1;
 	display: flex;
 	align-items: center;
@@ -105,5 +112,27 @@
 	.zenlightbox.is-opening .zenlightbox-wrapper,
 	.zenlightbox.is-open .zenlightbox-wrapper {
 		opacity: 1;
+	}
+}
+
+/*
+ * Only with `scrollLock: 'root'`, and the only rules outside the dialog. The
+ * script sets the property when a scrollbar has to go: the gutter keeps its
+ * place, and in Safari, which gives the gutter away, a padding of that width.
+ * Safari has the bar on the left of a page that runs from right to left.
+ */
+@media screen {
+	html.zenlightbox-scroll-lock {
+		overflow: hidden;
+	}
+
+	html.zenlightbox-scroll-lock[style*="--zenlightbox-scrollbar-width"] {
+		scrollbar-gutter: stable;
+	}
+
+	html.zenlightbox-scroll-lock[style*="--zenlightbox-scrollbar-width"]:not(
+			[style*="scrollbar-width: 0px"]
+		) {
+		padding-inline-end: var(--zenlightbox-scrollbar-width);
 	}
 }

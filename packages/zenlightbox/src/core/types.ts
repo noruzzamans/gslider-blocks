@@ -80,6 +80,12 @@ export interface ZenLightboxOptions {
 	/** A click on the dark background closes. True by default. */
 	closeOnBackdrop?: boolean;
 	/**
+	 * How the page behind is kept from scrolling. `contain`, the default,
+	 * writes nothing outside the dialog. `root` also hides the overflow of
+	 * `<html>` while the lightbox is open.
+	 */
+	scrollLock?: 'contain' | 'root';
+	/**
 	 * Where focus goes on close: to the `opener` given to open(), or to the one
 	 * of the item shown last. The first is the default.
 	 */

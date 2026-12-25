@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 		<title>ZenLightbox: classic script</title>
 		<link rel="stylesheet" href="/dist/zenlightbox.min.css">
 		<link rel="stylesheet" href="/demo/assets/demo.css">
@@ -11,6 +11,7 @@
 		<script src="/demo/assets/index.js" defer></script>
 	</head>
 	<body>
+		<header id="header">ZenLightbox</header>
 		<main>
 			<h1>ZenLightbox: classic script</h1>
 			<p>Version <output id="version"></output></p>
@@ -18,12 +19,14 @@
 			<div lang="ar" dir="rtl">
 				<p><button type="button" id="open-rtl">افتح المعرض</button></p>
 			</div>
+			<p><button type="button" id="open-root">Open with the root lock</button></p>
 			<div id="fallback" tabindex="-1">
 				<p><button type="button" id="open-removed">Open and remove this button</button></p>
 			</div>
 			<p><a id="image-link" href="/tests/fixtures/grid-1.png">Open from a link</a></p>
 			<p><button type="button" id="count">Clicked 0 times</button></p>
 			<p><a href="/demo/module.html">The same with ES modules</a></p>
+			<p id="marker">The page goes on below, so it can scroll.</p>
 		</main>
 	</body>
 </html>

@@ -490,6 +490,66 @@ describe( 'close', () => {
 		lightbox.destroy();
 	} );
 
+	it( 'notices what a script of the page does to the dialog', async () => {
+		const opener = document.createElement( 'button' );
+		// So that a new body that takes the button changes nothing in the old one.
+		const holder = document.createElement( 'div' );
+		const takes: ( ( dialog: HTMLDialogElement ) => void )[] = [
+			( dialog ) => dialog.remove(),
+			( dialog ) => dialog.close(),
+			( dialog ) => dialog.removeAttribute( 'open' ),
+			( dialog ) => {
+				modal.delete( dialog );
+				const wrapper = document.createElement( 'div' );
+				wrapper.append( ...document.body.childNodes );
+				document.body.append( wrapper );
+			},
+			( dialog ) => {
+				modal.delete( dialog );
+				const body = document.createElement( 'body' );
+				body.append( opener );
+				document.body.replaceWith( body );
+			},
+		];
+		for ( const take of takes ) {
+			holder.append( opener );
+			document.body.append( holder );
+			const { lightbox, log } = create( { scrollLock: 'root' } );
+			lightbox.open( 0, { opener } );
+			expect( document.documentElement.className ).toBe(
+				'zenlightbox-scroll-lock'
+			);
+			take( parts().dialog );
+			// Before any other task of the page.
+			await Promise.resolve();
+			expect( log ).toEqual( [ 'beforeopen', 'open', 'close' ] );
+			expect( dialogs() ).toEqual( [] );
+			expect( document.documentElement.className ).toBe( '' );
+			expect( document.activeElement ).toBe( opener );
+			await later();
+			expect( log ).toHaveLength( 3 );
+		}
+	} );
+
+	it( 'stops watching the page when it is closed', () => {
+		const stop = vi.spyOn( MutationObserver.prototype, 'disconnect' );
+		const { lightbox } = create();
+		lightbox.open();
+		expect( stop ).not.toHaveBeenCalled();
+		lightbox.destroy();
+		expect( stop ).toHaveBeenCalledTimes( 1 );
+		stop.mockRestore();
+	} );
+
+	it( 'does not mind what else changes in the page', async () => {
+		const { lightbox, log } = create();
+		lightbox.open();
+		document.body.append( document.createElement( 'p' ) );
+		await later();
+		expect( log ).toEqual( [ 'beforeopen', 'open' ] );
+		lightbox.destroy();
+	} );
+
 	it( 'catches up when a script of the page took the dialog away', () => {
 		const cases: [ keyof ZenLightboxInstance, unknown, string[] ][] = [
 			[ 'open', true, [ 'close', 'beforeopen', 'open' ] ],
@@ -1061,6 +1121,59 @@ it( 'has several lightboxes open at once', () => {
 	expect( lower.log ).toEqual( [ 'beforeopen', 'open', 'close', 'destroy' ] );
 } );
 
+it( 'locks the root only when asked, and frees it in each case', () => {
+	const { classList } = document.documentElement;
+	const isLocked = () => classList.contains( 'zenlightbox-scroll-lock' );
+	const plain = create();
+	plain.lightbox.open();
+	expect( isLocked() ).toBe( false );
+	plain.lightbox.destroy();
+
+	const options = { scrollLock: 'root' } as const;
+	const first = create( options );
+	const second = create( options );
+	first.lightbox.open();
+	second.lightbox.open();
+	first.lightbox.destroy();
+	expect( isLocked() ).toBe( true );
+	second.lightbox.close();
+	expect( isLocked() ).toBe( false );
+	// It is free when the listeners of `close` run.
+	second.lightbox.on( 'close', () => expect( isLocked() ).toBe( false ) );
+	second.lightbox.open();
+	second.lightbox.close();
+
+	const { prototype } = HTMLDialogElement;
+	const { showModal } = prototype;
+	prototype.showModal = () => {};
+	expect( second.lightbox.open() ).toBe( false );
+	expect( isLocked() ).toBe( false );
+	prototype.showModal = showModal;
+} );
+
+it( 'keeps the wheel and the keys in the dialog', () => {
+	const { lightbox } = create();
+	lightbox.open();
+	const { button, backdrop, dialog } = parts();
+	const send = ( target: Element, event: Event ) => {
+		target.dispatchEvent( event );
+		return event.defaultPrevented;
+	};
+	const options = { bubbles: true, cancelable: true };
+	const press = ( target: Element, key: string ) =>
+		send( target, new KeyboardEvent( 'keydown', { key, ...options } ) );
+	expect( press( dialog, ' ' ) ).toBe( true );
+	expect( press( button, 'PageDown' ) ).toBe( true );
+	expect( press( button, ' ' ) ).toBe( false );
+	const wheel = new WheelEvent( 'wheel', { deltaY: 9, ...options } );
+	expect( send( backdrop, wheel ) ).toBe( true );
+	// A drag that begins on the background.
+	const down = () => new MouseEvent( 'mousedown', options );
+	expect( send( backdrop, down() ) ).toBe( true );
+	expect( send( button, down() ) ).toBe( false );
+	lightbox.destroy();
+} );
+
 it( 'ends every listener with the dialog', () => {
 	const signals: AbortSignal[] = [];
 	const add = EventTarget.prototype.addEventListener;
@@ -1081,7 +1194,7 @@ it( 'ends every listener with the dialog', () => {
 	const { lightbox } = create();
 	for ( let count = 0; count < 3; count++ ) {
 		lightbox.open();
-		expect( signals ).toHaveLength( 4 * ( count + 1 ) );
+		expect( signals ).toHaveLength( 7 * ( count + 1 ) );
 		lightbox.close();
 		expect( signals.every( ( { aborted } ) => aborted ) ).toBe( true );
 	}
@@ -1112,6 +1225,7 @@ export function types( lightbox: ZenLightboxInstance ) {
 		items: [ { src: 'a.jpg' } ],
 		labels: { close: 'Fermer' },
 		closeOnBackdrop: false,
+		scrollLock: 'root',
 		returnFocus: 'current',
 		focusFallback: document.querySelector< HTMLElement >( 'main' ),
 		on: {
@@ -1130,6 +1244,8 @@ export function types( lightbox: ZenLightboxInstance ) {
 	createLightbox( { ...options, item: list } );
 	// @ts-expect-error No such choice.
 	createLightbox( { returnFocus: 'fallback' } );
+	// @ts-expect-error No such choice.
+	createLightbox( { scrollLock: 'body' } );
 	// @ts-expect-error No such label.
 	createLightbox( { labels: { open: 'A' } } );
 	// @ts-expect-error No such event.
