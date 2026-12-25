@@ -25,7 +25,7 @@ The report with its screenshots stays at the run for five days.
 
 ## Checked in one engine only
 
-One row for each `test.skip()` and `test.fixme()` in this folder. A skip is for something that the test tool cannot do, or that the browser does in the same way without the library. A fault of the library is never skipped: it is mended, or it gets an issue and `test.fixme()` with its number.
+One row for each call of `test.skip()` and `test.fixme()` in this folder. A skip is for something that the test tool cannot do, or that the browser does in the same way without the library. A fault of the library is never skipped: it is mended, or it gets an issue and `test.fixme()` with its number.
 
 | Check | Spec | Runs in | Why not in the others | Issue |
 | :--- | :--- | :--- | :--- | :--- |
@@ -40,6 +40,8 @@ One row for each `test.skip()` and `test.fixme()` in this folder. A skip is for 
 | A video file with a poster is not asked for before it plays | `video.spec.ts` | Chromium, Firefox | A plain `<video preload="none">` asks for its file there | |
 | Every control can be seen in forced colours | `forced-colors.spec.ts` | Chromium, Firefox | WebKit answers the media query and paints no forced colours: a plain button keeps its own | |
 | The mark of a video on a small image in forced colours | `forced-colors.spec.ts` | Chromium, Firefox | The same | |
+
+One check runs in no engine and has no test: that Escape leaves fullscreen and keeps the lightbox open. The browser itself takes that key, and one that the test tool sends does not get there. P-07 and K-09 of the [checks by hand](../../docs/manual-checks.md) cover it. Fullscreen by its button is tried in all three.
 
 To compare the number of rows with the number of calls, in the folder of the package:
 
