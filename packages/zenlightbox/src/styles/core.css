@@ -261,17 +261,44 @@ dialog.zenlightbox[open] {
 	flex-flow: column nowrap;
 	gap: calc(2 * var(--zenlightbox-gap));
 	align-items: center;
-	justify-content: center;
+	justify-content: safe center;
 	box-sizing: border-box;
 	inline-size: auto;
 	min-inline-size: 0;
 	max-inline-size: 100%;
 	block-size: auto;
-	max-block-size: none;
+	max-block-size: 100cqb;
 	margin: 0;
 	padding: 0;
+	/* For a message that does not fit. The arrow keys scroll from the button. */
+	overflow: hidden auto;
+	overscroll-behavior: contain;
+	touch-action: pan-y;
 	color: var(--zenlightbox-error-color);
 	text-align: center;
+}
+
+/*
+ * In a low window the button stands beside the message, or it would lie under
+ * the row of thumbnails. The arrows keep their place at both sides.
+ */
+@media (max-height: 479.98px) {
+	.zenlightbox .zenlightbox-error {
+		flex-flow: row nowrap;
+		align-items: safe center;
+		max-inline-size: calc(
+			100cqi - 2 *
+				max(
+					0px,
+					max(24px, var(--zenlightbox-control-size)) +
+						max(
+							var(--zenlightbox-edge),
+							env(safe-area-inset-left),
+							env(safe-area-inset-right)
+						) - var(--zenlightbox-stage-padding)
+				)
+		);
+	}
 }
 
 .zenlightbox .zenlightbox-error-text {
@@ -530,6 +557,11 @@ dialog.zenlightbox[open] {
 
 /* A button with text. Half its height, or a wide one would be an oval. */
 .zenlightbox .zenlightbox-error-retry {
+	flex: none;
+	/* In sight also while a long message scrolls under it. */
+	position: sticky;
+	inset-block-end: 0;
+	background: rgb(0 0 0 / 0.8);
 	max-inline-size: 100%;
 	padding-block: 8px;
 	padding-inline: 20px;

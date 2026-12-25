@@ -13,6 +13,7 @@ import {
 	setTextSize,
 } from './helpers/layout.js';
 import {
+	current,
 	type DialogState,
 	loadDemo,
 	openState,
@@ -90,37 +91,38 @@ const readRoom = ( page: Page ) =>
 	} );
 
 /**
- * The player stays inside the stage, and its button and its notice inside the
- * player. When they do not fit, the player scrolls: focus brings the button into
- * sight, and the arrow keys the whole notice, from its first line to its last.
+ * The player before the press and the message of an error stay inside the stage,
+ * and their button and text inside them. What does not fit scrolls: focus brings
+ * the button into sight, and the arrow keys the text, from its first line to its
+ * last.
  */
-async function expectPlayerInReach( page: Page ) {
-	const player = dialog( page ).locator( '.is-current .zenlightbox-embed' );
-	if ( ! ( await player.count() ) ) {
+async function expectTextInReach( page: Page ) {
+	const block = dialog( page ).locator(
+		'.is-current :is(.zenlightbox-embed, .zenlightbox-error)'
+	);
+	if ( ! ( await block.count() ) ) {
 		return;
 	}
 	const read = () =>
-		player.evaluate( ( node ) => {
+		block.evaluate( ( node ) => {
 			const rect = ( of: Element ) => of.getBoundingClientRect();
 			const stage = rect( node.closest( '.zenlightbox-stage' )! );
 			const box = rect( node );
 			const button = rect( node.querySelector( 'button' )! );
-			const notice = rect(
-				node.querySelector( '.zenlightbox-embed-notice' )!
-			);
+			const text = rect( node.querySelector( 'p' )! );
 			const isIn = ( edge: number ) =>
 				edge >= box.top - 0.5 && edge <= box.bottom + 0.5;
 			return {
-				player:
+				block:
 					box.top >= stage.top - 0.5 &&
 					box.bottom <= stage.bottom + 0.5,
 				button: isIn( button.top ) && isIn( button.bottom ),
-				start: isIn( notice.top ),
-				end: isIn( notice.bottom ),
+				start: isIn( text.top ),
+				end: isIn( text.bottom ),
 			};
 		} );
 	const parts = await read();
-	expect( parts.player, 'the player is inside the stage' ).toBe( true );
+	expect( parts.block, 'the block is inside the stage' ).toBe( true );
 	if ( parts.button && parts.start && parts.end ) {
 		return;
 	}
@@ -128,10 +130,10 @@ async function expectPlayerInReach( page: Page ) {
 		expect
 			.poll( async () => ( await read() )[ name ], `sees the ${ name }` )
 			.toBe( true );
-	await expect( player ).toHaveCSS( 'touch-action', 'pan-y' );
+	await expect( block ).toHaveCSS( 'touch-action', 'pan-y' );
 	await dialog( page ).focus();
 	await page.keyboard.press( 'Tab' );
-	await expect( player.locator( 'button' ) ).toBeFocused();
+	await expect( block.locator( 'button' ) ).toBeFocused();
 	await isSeen( 'button' );
 	const press = async ( key: string ) => {
 		for ( let count = 0; count < 10; count++ ) {
@@ -238,7 +240,7 @@ async function checkLayout( page: Page ) {
 		).toEqual( [] );
 	}
 
-	await expectPlayerInReach( page );
+	await expectTextInReach( page );
 
 	const row = part( page, 'thumbnails' );
 	if ( await row.isVisible() ) {
@@ -423,6 +425,31 @@ test( 'a page cannot make a button smaller than 24 pixels', async ( {
 		await expect( dialog( page ) ).toHaveCount( 0 );
 	}
 } );
+
+for ( const [ width, height ] of VIEWPORTS ) {
+	test( `a long message leaves its button in sight: ${ width }x${ height }`, async ( {
+		page,
+		baseURL,
+	} ) => {
+		await page.setViewportSize( { width, height } );
+		await loadDemo( page, baseURL! );
+		await setTextSize( page, 200 );
+		// Longer than the English one, as in some languages.
+		await openState( page, 'error', {
+			labels: { error: 'This item could not be loaded. '.repeat( 4 ) },
+		} );
+		await checkLayout( page );
+		const toggle = tool( page, 'thumbnails' );
+		if ( height < 480 ) {
+			await toggle.click();
+			await expect( part( page, 'thumbnails' ) ).toBeVisible();
+			await expect(
+				current( page, '.zenlightbox-error-retry' )
+			).toBeInViewport( { ratio: 0.99 } );
+			await checkLayout( page );
+		}
+	} );
+}
 
 test( 'the toolbar wraps in a narrow window', async ( { page, baseURL } ) => {
 	await page.setViewportSize( { width: 320, height: 480 } );
