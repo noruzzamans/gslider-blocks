@@ -104,20 +104,7 @@ if ( ! class_exists( LightboxLabels::class, false ) ) {
 				return $html;
 			}
 
-			$processor = new \WP_HTML_Tag_Processor( $html );
-			while ( $processor->next_tag() ) {
-				// has_class() needs WordPress 6.4; the plugin supports 6.3.
-				$class = $processor->get_attribute( 'class' );
-				if (
-					is_string( $class ) &&
-					in_array( $wrapper_class, preg_split( '/\s+/', $class ), true )
-				) {
-					$processor->set_attribute( self::ATTRIBUTE, $labels );
-					return $processor->get_updated_html();
-				}
-			}
-
-			return $html;
+			return WrapperAttribute::add( $html, $wrapper_class, self::ATTRIBUTE, $labels );
 		}
 	}
 }

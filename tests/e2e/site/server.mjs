@@ -53,6 +53,10 @@ const mounts = [
 		'readme.txt',
 	].map( ( name ) => `${ path.join( root, name ) }:${ plugin }/${ name }` ),
 	`${ data }:/wordpress/gslider-e2e`,
+	`${ path.join(
+		here,
+		'filters.php'
+	) }:/wordpress/wp-content/mu-plugins/gslider-e2e-filters.php`,
 ];
 
 const server = spawn(

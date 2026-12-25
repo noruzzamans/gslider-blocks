@@ -11,6 +11,9 @@
 
 namespace GSlider\Assets;
 
+use GSlider\Carousel\LightboxLabels;
+use GSlider\Carousel\RequestContext;
+use GSlider\Carousel\WrapperAttribute;
 use GSlider\Interfaces\Registrable;
 use GSlider\Traits\SingletonTrait;
 
@@ -28,6 +31,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class FrontendAssets implements Registrable {
     use SingletonTrait;
+
+    /**
+     * Attribute of a wrapper that stays with the previous lightbox. src/carousel/lightbox.js reads it.
+     *
+     * @since 1.2.5
+     * @var string
+     */
+    private const LEGACY_LIGHTBOX_ATTRIBUTE = 'data-gslider-legacy-lightbox';
 
     /**
      * Registers frontend asset hooks.
@@ -182,7 +193,7 @@ class FrontendAssets implements Registrable {
     }
 
     /**
-     * Enqueues fsLightbox only for Image Sliders with a lightbox link.
+     * Loads the lightbox only for Image Sliders with a lightbox link.
      *
      * The rendered markup decides, not the attributes: every released version wrote
      * `data-fslightbox` on the link, but not the same `enableLightbox`.
@@ -191,15 +202,57 @@ class FrontendAssets implements Registrable {
      *
      * @param string|null $block_content Rendered block HTML.
      * @param array       $block         Parsed block.
-     * @return string|null Unchanged block HTML.
+     * @return string|null Block HTML, marked for the lightbox it uses.
      */
     public function enqueue_image_lightbox( ?string $block_content, array $block ): ?string {
         $has_link = false !== strpos( (string) $block_content, 'data-fslightbox' );
 
-        if ( $this->should_load_lightbox( $has_link, $block_content, $block ) ) {
-            wp_enqueue_script( 'gslider-blocks-fslightbox-script' );
+        if ( ! $this->should_load_lightbox( $has_link, $block_content, $block ) ) {
+            return $block_content;
         }
 
-        return $block_content;
+        return $this->prepare_lightbox( $block_content, $block, 'gslider-image-slider-wrapper' );
+    }
+
+    /**
+     * Loads the lightbox files a block uses, and marks its wrapper for the view script.
+     *
+     * For a block that should_load_lightbox() answered true for. Does nothing outside a
+     * public page: a feed or a REST response has no use for the files or the labels.
+     *
+     * @since 1.2.5
+     *
+     * @param string|null $block_content Rendered block HTML.
+     * @param array       $block         Parsed block.
+     * @param string      $wrapper_class Class of the slider's wrapper.
+     * @return string|null Block HTML with one attribute more, or unchanged. Null stays null.
+     */
+    public function prepare_lightbox( ?string $block_content, array $block, string $wrapper_class ): ?string {
+        if ( ! RequestContext::is_frontend_request() ) {
+            return $block_content;
+        }
+
+        /**
+         * Filters whether a block opens the lightbox of version 1.2.4 instead of ZenLightbox.
+         *
+         * Temporary: it will be removed in a later release.
+         *
+         * @since 1.2.5
+         *
+         * @param bool        $legacy        True keeps the previous lightbox for this block.
+         * @param string|null $block_content Rendered block HTML.
+         * @param array       $block         Parsed block.
+         */
+        if ( (bool) apply_filters( 'gslider_legacy_lightbox', false, $block_content, $block ) ) {
+            wp_enqueue_script( 'gslider-blocks-fslightbox-script' );
+
+            return null === $block_content
+                ? null
+                : WrapperAttribute::add( $block_content, $wrapper_class, self::LEGACY_LIGHTBOX_ATTRIBUTE, true );
+        }
+
+        $this->enqueue_lightbox();
+
+        return null === $block_content ? null : LightboxLabels::attach( $block_content, $wrapper_class );
     }
 }

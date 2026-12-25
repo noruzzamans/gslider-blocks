@@ -56,7 +56,7 @@ Display client logos, partner brands, or sponsor images in a beautiful, animated
 **4. Image Slider Block**
 A versatile carousel for displaying images, brand assets, or partner logos with advanced interactive features.
 
-* Lightbox Support: Responsive per-device toggle (Desktop, Tablet, Mobile) to view images in a full-screen overlay or open custom links when disabled
+* Lightbox: Opens images and videos in a full-screen overlay with zoom, captions, a counter and full keyboard and screen reader support, switched on per device (Desktop, Tablet, Mobile). Custom links open where it is off
 * Custom Tooltips: Add descriptive hover text with complete styling control (typography, colors, position)
 * Clickable Images: Link each image to custom internal or external URLs
 * Block Transforms: Convert Core Gallery blocks directly into an Image Slider while keeping alt text, captions, and links
@@ -280,6 +280,11 @@ The plugin does not track usage or send any data about the site.
 * Fix: The Post Carousel no longer loads author pictures when avatars are turned off under Settings > Discussion.
 * Fix: The block switches on the GSlider dashboard work on sites that use SQLite, such as WordPress Playground.
 * Image Slider: The lightbox script now loads only on pages where a slider has the lightbox on.
+* Image Slider: A new lightbox, ZenLightbox, opens in every slider that has the lightbox on. Nothing has to be saved again.
+* Image Slider lightbox: Zoom with buttons, a click, the wheel, two fingers, or the keyboard, and the caption where the slide shows it.
+* Image Slider lightbox: Video slides are part of the set. A YouTube or Vimeo player still loads only after a press on its play button.
+* Image Slider lightbox: Works with the keyboard and with screen readers, in the language of the site. The slider waits while the lightbox is open.
+* Developers: The filter `gslider_legacy_lightbox` brings back the previous lightbox for now. It will be removed in a later release.
 
 = 1.2.4 – December 24, 2026 =
 * New Block: Product Carousel shows the products of your WooCommerce store in a carousel. Every feature is free.

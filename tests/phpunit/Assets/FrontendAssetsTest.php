@@ -11,11 +11,25 @@
  * 6. fsLightbox is enqueued for Flexi Content only when the slide lightbox is on.
  * 7. ZenLightbox is registered early, and loads only through enqueue_lightbox().
  * 8. The filter gslider_load_lightbox has the last word on loading the lightbox.
+ * 9. Image Slider loads ZenLightbox when its markup has a lightbox link, and
+ *    the previous lightbox when the filter gslider_legacy_lightbox asks for it.
  *
  * @package GSlider\Tests\Assets
  */
 
 require_once dirname( __DIR__ ) . '/bootstrap.php';
+
+if ( ! function_exists( 'wp_json_encode' ) ) {
+	/**
+	 * Stub for WordPress wp_json_encode().
+	 *
+	 * @param mixed $data Data to encode.
+	 * @return string|false JSON.
+	 */
+	function wp_json_encode( $data ) {
+		return json_encode( $data );
+	}
+}
 
 global $is_admin_mock;
 $is_admin_mock = false;
@@ -23,10 +37,14 @@ $is_admin_mock = false;
 // Require Core Classes Under Test.
 require_once ABSPATH . 'includes/Interfaces/Registrable.php';
 require_once ABSPATH . 'includes/Traits/SingletonTrait.php';
+require_once ABSPATH . 'includes/Carousel/RequestContext.php';
+require_once ABSPATH . 'includes/Carousel/WrapperAttribute.php';
+require_once ABSPATH . 'includes/Carousel/LightboxLabels.php';
 require_once ABSPATH . 'includes/Assets/FrontendAssets.php';
 require_once ABSPATH . 'includes/Plugin.php';
 
 use GSlider\Assets\FrontendAssets;
+use GSlider\Carousel\LightboxLabels;
 use GSlider\Interfaces\Registrable;
 use GSlider\Plugin;
 
@@ -36,6 +54,13 @@ use GSlider\Plugin;
  * @package GSlider\Tests\Assets
  */
 class FrontendAssetsTest {
+
+	const ZENLIGHTBOX = [ 'gslider-blocks-zenlightbox-script', 'gslider-blocks-zenlightbox-style' ];
+	const VENDORED    = 'gslider-blocks-fslightbox-script';
+
+	/** An Image Slider with a lightbox link, and one without. */
+	const LINKED = '<div class="gslider-image-slider-wrapper"><a href="a.jpg" data-fslightbox="gslider-1"><img src="a.jpg"/></a></div>';
+	const PLAIN  = '<div class="gslider-image-slider-wrapper" data-slide-lightbox="Desktop"><img src="a.jpg"/></div>';
 
 	/**
 	 * Run all test methods in class.
@@ -57,6 +82,8 @@ class FrontendAssetsTest {
 		$this->test_zenlightbox_loads_on_demand();
 		$this->test_should_load_lightbox();
 		$this->test_image_lightbox_enqueue();
+		$this->test_legacy_lightbox();
+		$this->test_lightbox_only_on_public_pages();
 
 		echo "\nAll FrontendAssets unit tests passed successfully!\n";
 	}
@@ -438,15 +465,31 @@ class FrontendAssetsTest {
 	}
 
 	/**
-	 * Test 9: Verify Image Slider loads fsLightbox only when its markup has a lightbox link.
+	 * Run a block through enqueue_image_lightbox() and tell what it loaded.
+	 *
+	 * @param string|null $html  Rendered markup.
+	 * @param array       $attrs Block attributes.
+	 * @return array{0: string|null, 1: string[]} The markup, and the lightbox handles.
+	 */
+	private function render_image_slider( ?string $html, array $attrs = [] ): array {
+		global $enqueued_scripts, $enqueued_styles;
+
+		$enqueued_scripts = [];
+		$enqueued_styles  = [];
+		$out              = FrontendAssets::getInstance()->enqueue_image_lightbox( $html, [ 'attrs' => $attrs ] );
+
+		return [ $out, array_merge( array_keys( $enqueued_scripts ), array_keys( $enqueued_styles ) ) ];
+	}
+
+	/**
+	 * Test 9: Verify Image Slider loads ZenLightbox only when its markup has a lightbox link.
 	 *
 	 * @return void
 	 */
 	public function test_image_lightbox_enqueue(): void {
-		global $enqueued_scripts, $wp_filters;
+		global $wp_filters;
 
-		$assets = FrontendAssets::getInstance();
-		$assets->register();
+		FrontendAssets::getInstance()->register();
 
 		$hooks = array_filter(
 			$wp_filters['render_block_gslider-blocks/image-slider'] ?? [],
@@ -456,30 +499,92 @@ class FrontendAssetsTest {
 		);
 		$this->check( [] !== $hooks, 'enqueue_image_lightbox is hooked on render_block_gslider-blocks/image-slider with two arguments' );
 
-		$loads = function ( ?string $html, array $attrs = [] ) use ( $assets ): bool {
-			global $enqueued_scripts;
-			$enqueued_scripts = [];
-			$this->check( $html === $assets->enqueue_image_lightbox( $html, [ 'attrs' => $attrs ] ), 'The markup comes back unchanged' );
-			return isset( $enqueued_scripts['gslider-blocks-fslightbox-script'] );
+		$labels = ' data-gslider-lightbox-labels="' . htmlspecialchars( json_encode( LightboxLabels::labels() ), ENT_QUOTES ) . '"';
+		$marked = static function ( string $html ) use ( $labels ): string {
+			return str_replace( '<div', '<div' . $labels, $html );
+		};
+		$loads  = function ( ?string $html, array $attrs = [] ) use ( $marked ): bool {
+			list( $out, $handles ) = $this->render_image_slider( $html, $attrs );
+			if ( [] === $handles ) {
+				$this->check( $html === $out, 'The markup comes back unchanged' );
+				return false;
+			}
+			$this->check( self::ZENLIGHTBOX === $handles, 'Both ZenLightbox files load and the previous script does not' );
+			$this->check( html_entity_decode( $marked( $html ) ) === html_entity_decode( $out ), 'The wrapper gets the labels and nothing else changes' );
+			return true;
 		};
 
-		$on    = [ 'Desktop' => true, 'Tablet' => false, 'Mobile' => false ];
-		$link  = '<div class="gslider-image-slider-wrapper"><a href="a.jpg" data-fslightbox="gslider-1"><img src="a.jpg"/></a></div>';
-		$plain = '<div class="gslider-image-slider-wrapper" data-slide-lightbox="Desktop"><img src="a.jpg"/></div>';
-
-		$this->check( $loads( $link, [ 'enableLightbox' => $on ] ), 'A lightbox link loads fsLightbox' );
-		$this->check( $loads( $link, [ 'enableLightbox' => true ] ), 'So does one saved before 1.2.2, with one switch for all devices' );
-		$this->check( $loads( str_replace( 'gslider-1', '', $link ) ), 'So does one of a block without an ID' );
-		$this->check( ! $loads( $plain ), 'A slider without a lightbox link does not' );
-		$this->check( ! $loads( $plain, [ 'enableLightbox' => $on ] ), 'Nor does one with the lightbox on and no link, such as a slider of videos' );
+		$on = [ 'Desktop' => true, 'Tablet' => false, 'Mobile' => false ];
+		$this->check( $loads( self::LINKED, [ 'enableLightbox' => $on ] ), 'A lightbox link loads the lightbox' );
+		$this->check( $loads( self::LINKED, [ 'enableLightbox' => true ] ), 'So does one saved before 1.2.2, with one switch for all devices' );
+		$this->check( $loads( str_replace( 'gslider-1', '', self::LINKED ) ), 'So does one of a block without an ID' );
+		$this->check( $loads( '<style>.gslider-image-slider-wrapper{color:red}</style>' . self::LINKED ), 'The style element before the slider does not get the labels' );
+		$this->check( ! $loads( self::PLAIN ), 'A slider without a lightbox link does not' );
+		$this->check( ! $loads( self::PLAIN, [ 'enableLightbox' => $on ] ), 'Nor does one with the lightbox on and no link, such as a slider of videos' );
 		$this->check( ! $loads( '' ) && ! $loads( null ), 'Nor does an empty block' );
 
 		add_filter( 'gslider_load_lightbox', '__return_true' );
-		$this->check( $loads( $plain ), 'The filter loads fsLightbox for a slider without a link' );
+		$this->check( $loads( self::PLAIN ), 'The filter loads the lightbox for a slider without a link' );
+		$this->check( [ null, self::ZENLIGHTBOX ] === $this->render_image_slider( null ), 'Null stays null when the filter loads it' );
 		remove_all_filters( 'gslider_load_lightbox' );
 		add_filter( 'gslider_load_lightbox', '__return_false' );
-		$this->check( ! $loads( $link ), 'The filter keeps it off for a slider with one' );
+		$this->check( ! $loads( self::LINKED ), 'The filter keeps it off for a slider with one' );
 		remove_all_filters( 'gslider_load_lightbox' );
+	}
+
+	/**
+	 * Test 10: Verify gslider_legacy_lightbox brings back the previous lightbox.
+	 *
+	 * @return void
+	 */
+	public function test_legacy_lightbox(): void {
+		$given  = [];
+		$answer = true;
+		$block  = [ 'attrs' => [ 'enableLightbox' => true ] ];
+		add_filter(
+			'gslider_legacy_lightbox',
+			static function ( ...$args ) use ( &$given, &$answer ) {
+				$given = $args;
+				return $answer;
+			},
+			10,
+			3
+		);
+		$flagged = str_replace( '<div', '<div data-gslider-legacy-lightbox', self::LINKED );
+		$this->check( [ $flagged, [ self::VENDORED ] ] === $this->render_image_slider( self::LINKED, $block['attrs'] ), 'With the filter only the previous script loads, and the wrapper gets the flag and no labels' );
+		$this->check( [ false, self::LINKED, $block ] === $given, 'The filter gets false, the markup and the block' );
+
+		$answer = '1';
+		$this->check( [ self::VENDORED ] === $this->render_image_slider( self::LINKED )[1], 'An answer that is not a boolean is cast to true' );
+		$answer = null;
+		$this->check( self::ZENLIGHTBOX === $this->render_image_slider( self::LINKED )[1], 'And one to false' );
+
+		$answer = true;
+		$given  = [];
+		$this->check( [ self::PLAIN, [] ] === $this->render_image_slider( self::PLAIN ) && [] === $given, 'A slider without a lightbox link is not asked about' );
+		add_filter( 'gslider_load_lightbox', '__return_false' );
+		$this->check( [ self::LINKED, [] ] === $this->render_image_slider( self::LINKED ), 'gslider_load_lightbox answering false wins' );
+		remove_all_filters( 'gslider_load_lightbox' );
+		add_filter( 'gslider_load_lightbox', '__return_true' );
+		$this->check( [ null, [ self::VENDORED ] ] === $this->render_image_slider( null ), 'Null stays null' );
+		remove_all_filters( 'gslider_load_lightbox' );
+		remove_all_filters( 'gslider_legacy_lightbox' );
+	}
+
+	/**
+	 * Test 11: Verify nothing is loaded or marked outside a public page.
+	 *
+	 * @return void
+	 */
+	public function test_lightbox_only_on_public_pages(): void {
+		foreach ( [ 'is_admin_mock' => 'the admin', 'is_rest_mock' => 'a REST response', 'is_feed_mock' => 'a feed' ] as $mock => $place ) {
+			$GLOBALS[ $mock ] = true;
+			$this->check( [ self::LINKED, [] ] === $this->render_image_slider( self::LINKED ), "In {$place} the markup is unchanged and nothing loads" );
+			add_filter( 'gslider_legacy_lightbox', '__return_true' );
+			$this->check( [ self::LINKED, [] ] === $this->render_image_slider( self::LINKED ), "Nor does it with the previous lightbox in {$place}" );
+			remove_all_filters( 'gslider_legacy_lightbox' );
+			$GLOBALS[ $mock ] = false;
+		}
 	}
 }
 
