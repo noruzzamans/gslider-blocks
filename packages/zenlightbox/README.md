@@ -13,7 +13,7 @@ ZenLightbox shows images and videos of a page in a layer above it. It is built o
 Three facts to know before you choose it:
 
 - **You supply the slide engine.** Version 1 moves between items through Swiper, which is not part of the package. See [Requirements](#requirements).
-- **There is no fullscreen button in Safari on an iPhone.** It offers fullscreen for a part of a page on an iPad only.
+- **There is no fullscreen button and no zoom with two fingers in this version.** See [Browser support and limits](#browser-support-and-limits).
 - **A YouTube or Vimeo item contacts the video host only after a press on play.** See [Privacy and page policy](#privacy-and-page-policy).
 
 ## Requirements
@@ -230,8 +230,6 @@ What not every page needs is a module. The option with its name turns it on or o
 | `slideshow` | no | A button that shows one item after the other. See [Slideshow](#slideshow) |
 | `idle` | no | Fades the toolbar, the arrows, the row of thumbnails and the buttons that move a zoomed image when nothing happens for `idleDelay` milliseconds, 3000 by default. They can still be reached and pressed. The close button and the caption never fade, and nothing fades while the keyboard is on a control |
 
-> **Gap, #1571:** the module `fullscreen`, on by default.
-
 In the module build, name the ones you want. The others are then not in your bundle:
 
 ```js
@@ -265,7 +263,7 @@ const lightbox = createLightbox( {
 } );
 ```
 
-> **Gap, #1578 to #1581:** zoom by touch.
+On a touch screen the buttons zoom. Two fingers and a double tap do not zoom the image.
 
 ### Slideshow
 
@@ -344,17 +342,13 @@ const lightbox = createLightbox( {
 } );
 ```
 
-The IDs of the library are `zoom-out`, `zoom-in`, `zoom-reset`, `slideshow` and `thumbnails`.
+The IDs of the library are `zoom-out`, `zoom-in`, `zoom-reset`, `slideshow` and `thumbnails`. A button of your own needs another one; `fullscreen`, `download`, `share`, `rotate-left`, `rotate-right`, `flip` and `text` are reserved too.
 
 The option `icons` replaces drawings of the library. Its keys are those of the type `IconName`: `close`, `error`, `previous`, `next`, `playVideo`, `zoomIn`, `zoomOut`, `zoomReset`, `play`, `pause`, `thumbnails` and `pan`, the arrow of the four buttons that move a zoomed image.
-
-> **Gap, #1571:** the button ID and icons of `fullscreen`.
 
 ## Reference
 
 Every option, method, event and label is described in the type declarations of the package, which an editor shows as you type.
-
-> **Gap, #1608:** the tables of this section.
 
 ## Styling
 
@@ -391,8 +385,6 @@ They tell what goes on, and your stylesheet can answer to them.
 - **On the dialog:** `is-opening`, `is-open`, `is-closing`, `is-dragging`, `is-single`, `is-zoomed`, `is-zooming`, `has-caption`, `has-thumbnails`, `is-playing`, `is-idle`, `is-forward` and `is-backward`.
 - **On a slide:** `is-current`, `is-loading`, `is-loaded`, `is-error`, `is-video-playing`, `is-entering` and `is-leaving`.
 
-> **Gap, #1571:** `is-fullscreen`.
-
 With them you can give a change a motion of your own. Keep it inside the media query, for visitors who asked for less motion:
 
 ```css
@@ -423,7 +415,7 @@ With them you can give a change a motion of your own. Keep it inside the media q
 
 ## Accessibility behaviour
 
-This is what the library does. It is no statement of conformance for your page.
+This is what the library does. It is no statement of conformance for your page, and no person has checked it with a screen reader yet.
 
 - **A modal dialog with a name.** The name is the label `dialog`. The page behind takes no click, no focus and no scroll while it is open.
 - **Focus.** It starts on the dialog, stays inside, and goes back to the element that opened it. When that one is gone, it goes to the element given in `focusFallback`.
@@ -449,8 +441,6 @@ const lightbox = createLightbox( {
 } );
 ```
 
-> **Gap, #1606:** each sentence of this section is checked against the log of the checks by hand.
-
 ## Privacy and page policy
 
 - **Images and videos** load from the addresses that you give, and from nowhere else. By default the current item and one on each side are loaded; the option `preload` changes that.
@@ -467,8 +457,6 @@ connect-src 'none'; base-uri 'none';
 require-trusted-types-for 'script'; trusted-types 'none'
 ```
 
-> **Gap, #1595:** the counts of requests and storage behind this section.
-
 ## Browser support and limits
 
 | Browser | From version |
@@ -481,12 +469,14 @@ In Firefox 110 and 111 the lightbox opens, but those versions ignore the attribu
 
 `isSupported()` says whether the browser has modal dialogs. Where it has none, `open()` returns false and a link opens its file.
 
-- **Fullscreen:** no button where `document.fullscreenEnabled` is not true, as in Safari on an iPhone.
+**What is tested.** The whole test suite runs in Chromium. In Firefox and WebKit, the engine of Safari, one test opens a gallery, moves through it and closes it, at three window widths. The versions in the table come from the features that the library needs; the oldest ones have not been tried.
+
+**Known limits of this version**
+
+- **Nobody has tried it by hand on a phone or a tablet, or with a screen reader.** The list of those checks is in the repository, in `docs/manual-checks.md`.
+- **No zoom with two fingers and no double tap to zoom.** On a touch screen, use the zoom buttons.
+- **No fullscreen button.** A video keeps the one of its own controls.
 - **Captions** are text or an element built in code, never a string of markup.
 - **Attributes** carry the fields of an item and no options.
 - **A list** has at most 2,000 items. A caption is cut after 5,000 characters.
 - **Only ES modules and the classic script.** There is no CommonJS build.
-
-> **Gap, #1571:** the first line counts from that module on. The compatibility tables were read on 2026-12-25; read them again on the day of release.
->
-> **Gap, #1606:** limits found in the checks by hand, with their date.
