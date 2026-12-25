@@ -5,8 +5,10 @@ import {
 	MAX_LANGUAGE_LENGTH,
 } from './constants.js';
 import { readListeners } from './events.js';
+import { readIcons, type Icon } from './icons.js';
 import { isLabelText, readLabels } from './labels.js';
 import { report } from './report.js';
+import { readToolbar } from './toolbar.js';
 import type {
 	Label,
 	OptionSpec,
@@ -27,7 +29,8 @@ export interface FunctionSpec< F > {
  * `max` of a string is its length. An "object" is an object or an array with
  * keys of its own, an "array" is an array only: `read` checks what is in it,
  * never throws, and gives the default for `undefined`. That is a new object
- * each time, so two lightboxes share none. A "label" is a text or a function.
+ * each time, so two lightboxes share none. A "label" is a text or a function, an
+ * "icon" an `<svg>` element or a function.
  */
 type KeySpec =
 	| { readonly type: 'boolean'; readonly default?: boolean }
@@ -50,6 +53,7 @@ type KeySpec =
 	  }
 	| { readonly type: 'element'; readonly default?: null }
 	| { readonly type: 'label'; readonly default: string }
+	| { readonly type: 'icon'; readonly default?: Icon }
 	| FunctionSpec< ( ...args: never[] ) => unknown >
 	| { readonly type: 'object'; readonly read: ( value: unknown ) => unknown }
 	| { readonly type: 'array'; readonly read: ( value: unknown ) => unknown };
@@ -68,6 +72,8 @@ type Value< S > = S extends { type: 'boolean' }
 	? HTMLElement | null
 	: S extends { type: 'label' }
 	? Label
+	: S extends { type: 'icon' }
+	? Icon
 	: S extends { read: ( value: unknown ) => infer V }
 	? V
 	: S extends FunctionSpec< infer F >
@@ -110,6 +116,8 @@ export const CORE_OPTIONS = {
 	lang: { type: 'string', max: MAX_LANGUAGE_LENGTH, default: '' },
 	dir: { type: 'enum', values: [ 'auto', 'ltr', 'rtl' ], default: 'auto' },
 	className: { type: 'string', max: MAX_CLASS_NAME_LENGTH, default: '' },
+	toolbar: { type: 'array', read: readToolbar },
+	icons: { type: 'object', read: readIcons },
 	closeOnBackdrop: { type: 'boolean', default: true },
 	scrollLock: {
 		type: 'enum',
@@ -165,6 +173,10 @@ function isAllowed( spec: KeySpec, value: unknown ) {
 			return (
 				typeof value === 'function' ||
 				isLabelText( value, MAX_LABEL_LENGTH )
+			);
+		case 'icon':
+			return (
+				typeof value === 'function' || value instanceof SVGSVGElement
 			);
 		case 'array':
 			return Array.isArray( value );

@@ -1,5 +1,7 @@
 import type { EngineFactory } from '../engines/engine.js';
+import type { Icon, IconName } from './icons.js';
 import type { ZenLightboxModule } from './module.js';
+import type { ToolbarButton } from './toolbar.js';
 
 /** The events: name and what `detail` holds. */
 export interface ZenLightboxEventMap {
@@ -36,6 +38,8 @@ export interface ZenLightboxEventMap {
 		item: Readonly< ZenLightboxItem >;
 		reason: ErrorReason;
 	};
+	/** The zoom ratio changed. 1 is the fitted image. Not when it only moved. */
+	zoom: { index: number; ratio: number; previousRatio: number };
 	/** A video file started or stopped, also when its item is left. */
 	video: {
 		index: number;
@@ -156,6 +160,15 @@ export interface ZenLightboxOptions {
 	 * order, when the option with its name is true.
 	 */
 	modules?: readonly ZenLightboxModule[];
+	/** Zoom of images. True by default. This and the next two: module `zoom`. */
+	zoom?: boolean;
+	/** What one step adds to the ratio or takes away, 0.1 to 2. 0.5 by default. */
+	zoomStep?: number;
+	/**
+	 * The highest ratio, 1 to 8. 4 by default. An image stops earlier when its
+	 * file has no more detail.
+	 */
+	zoomMax?: number;
 	/** Length of a move in ms, 0 to 2000. 300 by default. */
 	slideDuration?: number;
 	/**
@@ -184,6 +197,14 @@ export interface ZenLightboxOptions {
 	 * or `zenlightbox`. Others are left out.
 	 */
 	className?: string;
+	/**
+	 * The buttons of the toolbar, in this order: IDs of the library, and buttons
+	 * of the page. An ID that is not listed is not shown. The close button is
+	 * always there.
+	 */
+	toolbar?: readonly ( string | ToolbarButton )[];
+	/** Other drawings for the icons of the library, by name. */
+	icons?: Partial< Record< IconName, Icon > >;
 	/** A click on the dark background closes. True by default. */
 	closeOnBackdrop?: boolean;
 	/**
@@ -234,6 +255,8 @@ export interface ZenLightboxLabels {
 	error: Label;
 	/** The button below that message. */
 	retry: Label;
+	/** Name of the row of buttons. */
+	toolbar: Label;
 }
 
 /**

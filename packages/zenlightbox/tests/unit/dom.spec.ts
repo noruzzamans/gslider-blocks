@@ -8,7 +8,7 @@ import {
 	setText,
 	setUrl,
 } from '../../src/core/dom.js';
-import { closeIcon, errorIcon } from '../../src/core/icons.js';
+import { drawIcon } from '../../src/core/icons.js';
 
 afterEach( () => {
 	vi.restoreAllMocks();
@@ -134,13 +134,51 @@ it( 'builds an icon of paths alone, hidden from a screen reader', () => {
 	expect( svg.getAttribute( 'viewBox' ) ).toBe( '0 0 24 24' );
 	expect( svg.getAttribute( 'aria-hidden' ) ).toBe( 'true' );
 	expect( svg.getAttribute( 'focusable' ) ).toBe( 'false' );
-	for ( const icon of [ svg, closeIcon(), errorIcon() ] ) {
+	for ( const icon of [ svg, drawIcon( 'close' ), drawIcon( 'error' ) ] ) {
 		expect( icon.childElementCount ).toBeGreaterThan( 0 );
 		for ( const child of icon.children ) {
 			expect( child.namespaceURI ).toBe( svg.namespaceURI );
 			expect( child.localName ).toBe( 'path' );
 			expect( child.getAttributeNames() ).toEqual( [ 'd' ] );
 		}
+	}
+} );
+
+it( 'leaves out what is no path and no view box', () => {
+	const viewBox = ( value: unknown ) =>
+		createSvg( value as string, [] ).getAttribute( 'viewBox' );
+	for ( const good of [ '0 0 24 24', '-1.5 -2 512 512.25' ] ) {
+		expect( viewBox( good ) ).toBe( good );
+	}
+	for ( const bad of [
+		'',
+		'0 0 24',
+		'0,0,24,24',
+		' 0 0 1 1',
+		'0 0 1 1"',
+		null,
+		4,
+	] ) {
+		expect( viewBox( bad ) ).toBe( '0 0 24 24' );
+	}
+	const paths = ( value: unknown ) =>
+		[ ...createSvg( '0 0 1 1', value as string[] ).children ].map(
+			( path ) => path.getAttribute( 'd' )
+		);
+	expect(
+		paths( [
+			'M1-2.5e3,4\n5a1 1 0 01 2 2z',
+			'M0 0"/><script>',
+			'url(#a)',
+			'',
+			null,
+			'M'.repeat( 2001 ),
+			'M1 1',
+		] )
+	).toEqual( [ 'M1-2.5e3,4\n5a1 1 0 01 2 2z', 'M1 1' ] );
+	expect( paths( Array( 20 ).fill( 'M1 1' ) ) ).toHaveLength( 16 );
+	for ( const bad of [ undefined, null, 'M1 1', {} ] ) {
+		expect( paths( bad ) ).toEqual( [] );
 	}
 } );
 

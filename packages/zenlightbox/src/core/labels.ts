@@ -19,6 +19,7 @@ export const DEFAULT_LABELS: Readonly<
 	loading: 'Loading',
 	error: 'This item could not be loaded.',
 	retry: 'Try again',
+	toolbar: 'Viewer controls',
 };
 
 /** A character that can be seen or spoken. A zero-width space is none. */

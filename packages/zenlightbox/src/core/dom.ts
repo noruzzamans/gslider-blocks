@@ -1,3 +1,4 @@
+import { MAX_ICON_PATHS, MAX_PATH_LENGTH } from './constants.js';
 import { safeUrl, type UrlOptions, type UrlPurpose } from './url.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -84,6 +85,19 @@ export function createElement< T extends Tag >(
 	return element;
 }
 
+/**
+ * The class tokens a site may add. The library's own names and those of its
+ * states are left out.
+ */
+export const readTokens = ( className: string ) =>
+	className
+		.split( /\s+/ )
+		.filter(
+			( token ) =>
+				/^[a-z_][\w-]*$/i.test( token ) &&
+				! /^(is-|has-|zenlightbox)/i.test( token )
+		);
+
 /** Writes a text. Markup in it stays text. */
 export function setText( element: HTMLElement, value: string ) {
 	element.textContent = value;
@@ -128,7 +142,22 @@ export function setUrl< P extends 'src' | 'poster' >(
 	return true;
 }
 
-/** Builds an icon from path data. It is decoration: its button has the name. */
+/** Four numbers with a space between them. */
+const VIEW_BOX = /^-?\d+(\.\d+)?( -?\d+(\.\d+)?){3}$/;
+
+/** The commands and numbers of path data. */
+const PATH_DATA = /^[MmZzLlHhVvCcSsQqTtAaEe\d\s,.+-]+$/;
+
+const isShortMatch = ( value: unknown, pattern: RegExp ): value is string =>
+	typeof value === 'string' &&
+	value.length <= MAX_PATH_LENGTH &&
+	pattern.test( value );
+
+/**
+ * Builds an icon from path data. It is decoration: its button has the name.
+ * Never throws: a view box that is none becomes `0 0 24 24`, and what is no
+ * path is left out. At most 16 paths of 2,000 characters each.
+ */
 export function createSvg(
 	viewBox: string,
 	paths: readonly string[]
@@ -140,14 +169,21 @@ export function createSvg(
 			tag
 		) as SVGElementTagNameMap[ T ];
 	const svg = create( 'svg' );
-	svg.setAttribute( 'viewBox', viewBox );
+	svg.setAttribute(
+		'viewBox',
+		isShortMatch( viewBox, VIEW_BOX ) ? viewBox : '0 0 24 24'
+	);
 	setAttr( svg, 'class', 'zenlightbox-icon' );
 	setAttr( svg, 'aria-hidden', 'true' );
 	setAttr( svg, 'focusable', 'false' );
-	for ( const data of paths ) {
-		const path = create( 'path' );
-		path.setAttribute( 'd', data );
-		svg.append( path );
+	for ( const data of Array.isArray( paths )
+		? paths.slice( 0, MAX_ICON_PATHS )
+		: [] ) {
+		if ( isShortMatch( data, PATH_DATA ) ) {
+			const path = create( 'path' );
+			path.setAttribute( 'd', data );
+			svg.append( path );
+		}
 	}
 	return svg;
 }

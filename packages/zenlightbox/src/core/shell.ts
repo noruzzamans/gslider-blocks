@@ -1,34 +1,28 @@
 import { CLOSE_TIMEOUT } from './constants.js';
-import { createElement, setAttr } from './dom.js';
+import { createElement, readTokens, setAttr } from './dom.js';
 import { focusedElement, moveFocus } from './focus.js';
-import { arrowIcon, closeIcon } from './icons.js';
+import { drawIcon, type Icons } from './icons.js';
 import { formatLabel } from './labels.js';
 import type { Label } from './types.js';
 
 export interface ShellOptions {
 	readonly labels: Readonly<
-		Record< 'dialog' | 'close' | 'previous' | 'next', Label >
+		Record< 'dialog' | 'close' | 'toolbar' | 'previous' | 'next', Label >
 	>;
 	readonly lang: string;
 	readonly dir: 'ltr' | 'rtl';
 	readonly className: string;
+	readonly icons: Icons;
 }
 
-/**
- * The class tokens a site may add. The library's own names and those of its
- * states are left out.
- */
-const readTokens = ( className: string ) =>
-	className
-		.split( /\s+/ )
-		.filter(
-			( token ) =>
-				/^[a-z_][\w-]*$/i.test( token ) &&
-				! /^(is-|has-|zenlightbox)/i.test( token )
-		);
-
 /** Builds the tree of the dialog. It is not in the document yet. */
-export function buildShell( { labels, lang, dir, className }: ShellOptions ) {
+export function buildShell( {
+	labels,
+	lang,
+	dir,
+	className,
+	icons,
+}: ShellOptions ) {
 	const dialog = createElement( 'dialog', 'zenlightbox' );
 	dialog.classList.add( ...readTokens( className ) );
 	setAttr( dialog, 'aria-label', formatLabel( labels.dialog, {}, lang ) );
@@ -37,9 +31,8 @@ export function buildShell( { labels, lang, dir, className }: ShellOptions ) {
 	setAttr( dialog, 'dir', dir );
 
 	const createButton = (
-		name: Exclude< keyof typeof labels, 'dialog' >,
-		className: string,
-		icon: SVGElement
+		name: 'close' | 'previous' | 'next',
+		className: string
 	) => {
 		const button = createElement( 'button', className );
 		setAttr( button, 'type', 'button' );
@@ -48,24 +41,27 @@ export function buildShell( { labels, lang, dir, className }: ShellOptions ) {
 			'aria-label',
 			formatLabel( labels[ name ], {}, lang )
 		);
-		button.append( icon );
+		button.append( drawIcon( name, icons ) );
 		return button;
 	};
-	const close = createButton( 'close', 'zenlightbox-close', closeIcon() );
+	const close = createButton( 'close', 'zenlightbox-close' );
 	const [ previous, next ] = ( [ 'previous', 'next' ] as const ).map(
 		( name ) =>
 			createButton(
 				name,
-				`zenlightbox-arrow zenlightbox-arrow--${ name }`,
-				arrowIcon()
+				`zenlightbox-arrow zenlightbox-arrow--${ name }`
 			)
 	) as [ HTMLButtonElement, HTMLButtonElement ];
 
+	const toolbar = createElement( 'div', 'zenlightbox-toolbar' );
+	setAttr( toolbar, 'role', 'group' );
+	setAttr( toolbar, 'aria-label', formatLabel( labels.toolbar, {}, lang ) );
+
 	const backdrop = createElement( 'div', 'zenlightbox-backdrop' );
 	const wrapper = createElement( 'div', 'zenlightbox-wrapper' );
-	wrapper.append( backdrop, close );
+	wrapper.append( backdrop, close, toolbar );
 	dialog.append( wrapper );
-	return { dialog, backdrop, close, previous, next };
+	return { dialog, backdrop, close, toolbar, previous, next };
 }
 
 export type Shell = ReturnType< typeof buildShell >;
@@ -75,7 +71,7 @@ export type Shell = ReturnType< typeof buildShell >;
  * one at each end. Focus moves first, or it would be lost with its arrow.
  */
 export function fitArrows(
-	{ dialog, close, previous, next }: Shell,
+	{ dialog, toolbar, previous, next }: Shell,
 	{ index, count }: { readonly index: number; readonly count: number },
 	loop: boolean
 ) {
@@ -91,7 +87,7 @@ export function fitArrows(
 		return;
 	}
 	if ( ! previous.parentNode ) {
-		close.after( previous, next );
+		toolbar.after( previous, next );
 	}
 	const isEnd = ( at: number ) => ! loop && index === at;
 	// First: the other arrow has to take focus.

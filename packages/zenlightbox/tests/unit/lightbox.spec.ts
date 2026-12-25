@@ -138,6 +138,7 @@ describe( 'open', () => {
 			backdrop,
 			wrapper.querySelector( '.zenlightbox-stage' ),
 			button,
+			wrapper.querySelector( '.zenlightbox-toolbar' ),
 			wrapper.querySelector( '.zenlightbox-arrow--previous' ),
 			wrapper.querySelector( '.zenlightbox-arrow--next' ),
 		] );

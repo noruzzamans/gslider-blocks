@@ -219,9 +219,9 @@ for ( const [ name, content ] of Object.entries( THEMES ) ) {
 			'0px'
 		);
 		// The arrows, a mirrored one and one as it is drawn.
-		for ( const [ name, x, tip ] of [
-			[ 'previous', 16, 'left' ],
-			[ 'next', 1220, 'right' ],
+		for ( const [ name, x, start ] of [
+			[ 'previous', 16, 'M16' ],
+			[ 'next', 1220, 'M8 ' ],
 		] as const ) {
 			const arrow = page.locator( `.zenlightbox-arrow--${ name }` );
 			const place = ( await arrow.boundingBox() )!;
@@ -236,9 +236,14 @@ for ( const [ name, content ] of Object.entries( THEMES ) ) {
 				await arrow.locator( 'svg' ).evaluate( ( node ) => {
 					const { width } = node.getBoundingClientRect();
 					const matrix = ( node as SVGSVGElement ).getScreenCTM()!;
-					return [ width, matrix.a < 0 ? 'left' : 'right' ];
+					const drawing = node.querySelector( 'path' )!;
+					return [
+						width,
+						matrix.a > 0,
+						drawing.getAttribute( 'd' )!.slice( 0, 3 ),
+					];
 				} )
-			).toEqual( [ 24, tip ] );
+			).toEqual( [ 24, true, start ] );
 		}
 		await button.click();
 		await expect( page.locator( 'dialog' ) ).toHaveCount( 0 );

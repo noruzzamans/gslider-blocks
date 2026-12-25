@@ -17,7 +17,7 @@ type Call = {
 	) => unknown
 		? [ K, ...A ]
 		: never;
-}[ Exclude< keyof StageEngine, 'on' > ];
+}[ Exclude< keyof StageEngine, 'on' | 'createZoom' > ];
 
 type Handlers = {
 	[ K in keyof EngineEventMap ]: Set<

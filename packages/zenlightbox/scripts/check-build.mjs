@@ -357,7 +357,10 @@ function search( text, fileName, exceptions ) {
  *
  * @type {string[]}
  */
-export const MODULE_MARKERS = [ 'zenlightbox-video' ];
+export const MODULE_MARKERS = [
+	'--zenlightbox-zoom-scale',
+	'zenlightbox-video',
+];
 
 const IMPORT = /(?<![\w$.])(?:from|import)\s*["']([^"']+)["']/g;
 
