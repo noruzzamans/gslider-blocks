@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { bindGallery } from '../../src/index.js';
 import type { BindOptions, GalleryBinding } from '../../src/index.js';
+import { allModules } from '../../src/modules/index.js';
 import { dialogs, useDialog } from './helpers/dialog.js';
 import { createFakeEngine } from './helpers/fakeEngine.js';
 import { watchLeaks } from './helpers/leaks.js';
@@ -297,6 +298,41 @@ describe( 'the attributes', () => {
 			src: 'https://vimeo.com/123',
 			poster: `${ base }p.jpg`,
 		} );
+	} );
+
+	it.each( [
+		[ 'video', '/clip.mp4', '/other.mp4' ],
+		[
+			'youtube',
+			'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+			'https://youtu.be/M7lc1UVf-VE',
+		],
+		[ 'vimeo', 'https://vimeo.com/76979871', 'https://vimeo.com/22439234' ],
+	] )( 'open a %s from its page address', ( type, href, other ) => {
+		/** The item of a link, and whether its slide shows an error. */
+		const show = ( address: string, attributes = '' ) => {
+			const { click, lightbox } = bind(
+				`<a id="a" href="${ address }" data-zenlightbox-type="${ type }" ${ attributes }></a>`,
+				{ modules: allModules }
+			);
+			expect( click( '#a' ) ).toBe( true );
+			const { src } = lightbox.items[ 0 ] as { src?: string };
+			const hasError = !! document.querySelector(
+				'.zenlightbox-slide.is-current.is-error'
+			);
+			expect( lightbox.items[ 0 ]!.type ).toBe( type );
+			lightbox.destroy();
+			return [ src, hasError ];
+		};
+		const full = ( address: string ) => new URL( address, base ).href;
+		expect( show( href ) ).toEqual( [ full( href ), false ] );
+		// The attribute comes first, and a bad one does not lead to the link.
+		expect( show( href, `data-zenlightbox-src="${ other }"` ) ).toEqual( [
+			full( other ),
+			false,
+		] );
+		const [ , hasError ] = show( href, 'data-zenlightbox-src="mailto:a"' );
+		expect( hasError ).toBe( true );
 	} );
 
 	it( 'have the image inside to fall back on', () => {
