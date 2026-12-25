@@ -90,6 +90,24 @@ $result  = $service->add_file_sizes( $old, array( 'attrs' => array( 'images' => 
 gslider_slide_images_same( 'A slider saved by 1.1.9 gets the attributes', array( '(min-width: 1025px) calc((100vw - 40px) / 3), (min-width: 768px) calc((100vw - 20px) / 2), 100vw' ), $sizes_of( $result ) );
 gslider_slide_images_same( 'Nothing else changes in it', $old, preg_replace( '/ (srcset|sizes)="[^"]*"/', '', $result ) );
 
+// The chosen image size.
+list( $html, $block ) = gslider_slide_images_saved( 'lightbox' );
+$with_size = static function ( $size ) use ( $service, $html, $block ) {
+	$block['attrs']['imageSize'] = $size;
+	return $service->add_file_sizes( $html, $block );
+};
+$count = count( $block['attrs']['images'] );
+unset( $block['attrs']['imageSize'] );
+$result = $service->add_file_sizes( $html, $block );
+gslider_slide_images_same( 'Without the attribute no address changes', $html, preg_replace( '/ (srcset|sizes)="[^"]*"/', '', $result ) );
+$large = $with_size( 'large' );
+gslider_slide_images_same( 'A registered size gives every slide its file', $count, preg_match_all( '#<img[^>]* src="[^"]*/large-[^"]*"#', $large ) );
+gslider_slide_images_same( 'with its width', $count, substr_count( $large, ' width="1024"' ) );
+gslider_slide_images_same( 'The lightbox links keep the full file', substr_count( $html, '.jpg" data-fslightbox=' ), preg_match_all( '#/(?!large-)[^/"]*\\.jpg" data-fslightbox=#', $large ) );
+foreach ( array( 'full', '', 'no-such-size', 'Large', 7, true, null, array( 'large' ) ) as $size ) {
+	gslider_slide_images_same( 'As without the attribute: ' . json_encode( $size ), $result, $with_size( $size ) );
+}
+
 add_filter( 'gslider_responsive_images', '__return_false' );
 gslider_slide_images_same( 'The filter switches it off', $html, $service->add_file_sizes( $html, $block ) );
 remove_all_filters( 'gslider_responsive_images' );

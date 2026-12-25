@@ -17,6 +17,9 @@ declare module '@wordpress/block-editor' {
 		getBlockName: ( state: unknown, clientId: string ) => string | null;
 		getBlockParents: ( state: unknown, clientId: string ) => string[];
 		getClientIdsWithDescendants: ( state: unknown ) => string[];
+		getSettings: ( state: unknown ) => {
+			imageSizes?: { slug: string; name: string }[];
+		};
 	}
 
 	export const store: StoreDescriptor<

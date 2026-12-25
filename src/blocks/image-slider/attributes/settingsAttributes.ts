@@ -28,6 +28,11 @@ const settingsAttributes = {
 		type: 'boolean',
 		default: false,
 	},
+	/** File of the slide images on the front end. Only PHP reads it. */
+	imageSize: {
+		type: 'string',
+		default: 'full',
+	},
 	enableLazyLoad: {
 		type: 'boolean',
 		default: false,

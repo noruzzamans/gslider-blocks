@@ -1,9 +1,13 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl } from '@wordpress/components';
+import { useSelect } from '@wordpress/data';
+import { store as blockEditorStore } from '@wordpress/block-editor';
+import SelectControls from '@Components/select-controls';
 import type { PanelProps } from '../../types';
+import imageSizeOptions from './imageSizeOptions';
 
 /**
- * General tab: the panel that turns lazy loading on or off.
+ * General tab: the panel for the image size and lazy loading.
  *
  * @param props               Component properties.
  * @param props.attributes    Block attributes.
@@ -18,7 +22,11 @@ const PerformancePanel = ( {
 	openPanels,
 	togglePanel,
 }: PanelProps ) => {
-	const { enableLazyLoad } = attributes;
+	const { imageSize, enableLazyLoad } = attributes;
+	const imageSizes = useSelect(
+		( select ) => select( blockEditorStore ).getSettings().imageSizes,
+		[]
+	);
 
 	return (
 		<PanelBody
@@ -27,6 +35,12 @@ const PerformancePanel = ( {
 			onToggle={ () => togglePanel( 'general', 'performance-settings' ) }
 			initialOpen={ false }
 		>
+			<SelectControls
+				label={ __( 'Image Size', 'gslider-blocks' ) }
+				options={ imageSizeOptions( imageSizes ) }
+				value={ imageSize }
+				onChange={ ( value ) => setAttributes( { imageSize: value } ) }
+			/>
 			<ToggleControl
 				label={ __( 'Enable Lazy Loading', 'gslider-blocks' ) }
 				help={ __(

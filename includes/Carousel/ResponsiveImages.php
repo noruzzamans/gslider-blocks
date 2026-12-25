@@ -39,7 +39,8 @@ if ( ! class_exists( ResponsiveImages::class, false ) ) {
 		 *
 		 * An image that gets no `srcset` stays as it is: an external one, one whose
 		 * attachment does not own the file, one with a single file, a full-size GIF
-		 * and one that has a `srcset` already.
+		 * and one that has a `srcset` already. With a `size`, an image also gets the
+		 * address, width and height of that file, and no wider file in its `srcset`.
 		 *
 		 * @since 1.2.5
 		 *
@@ -53,6 +54,7 @@ if ( ! class_exists( ResponsiveImages::class, false ) ) {
 		 *                                they need a file wider than the slide. Default ''.
 		 *     @type array[] $breakpoints Columns, see `breakpoints_from_settings()`.
 		 *     @type string  $sizes       A `sizes` value to use in place of the computed one.
+		 *     @type string  $size        Registered image size to show. Default 'full': the file in `src`.
 		 * }
 		 * @return string The markup, unchanged when no image gets the attributes.
 		 */
@@ -64,6 +66,7 @@ if ( ! class_exists( ResponsiveImages::class, false ) ) {
 			$scope_class = (string) ( $args['scope_class'] ?? 'swiper-slide' );
 			$skip_class  = (string) ( $args['skip_class'] ?? '' );
 			$ids         = self::ids_by_url( (array) ( $args['items'] ?? [] ) );
+			$size        = (string) ( $args['size'] ?? 'full' );
 			$sizes       = null;
 
 			if ( $ids && function_exists( '_prime_post_caches' ) ) {
@@ -112,8 +115,18 @@ if ( ! class_exists( ResponsiveImages::class, false ) ) {
 					$id = $ids[ self::url_key( $src ) ] ?? 0;
 				}
 
-				$attributes = $id ? self::image_attributes( $id, $src ) : [];
+				$attributes = $id ? self::image_attributes( $id, $src, $size ) : [];
 				if ( ! $attributes ) {
+					continue;
+				}
+
+				$changed = true;
+				if ( isset( $attributes['src'] ) ) {
+					$processor->set_attribute( 'src', $attributes['src'] );
+					$processor->set_attribute( 'width', (string) $attributes['width'] );
+					$processor->set_attribute( 'height', (string) $attributes['height'] );
+				}
+				if ( ! isset( $attributes['srcset'] ) ) {
 					continue;
 				}
 
@@ -122,7 +135,6 @@ if ( ! class_exists( ResponsiveImages::class, false ) ) {
 				}
 				$processor->set_attribute( 'srcset', $attributes['srcset'] );
 				$processor->set_attribute( 'sizes', $sizes );
-				$changed = true;
 			}
 
 			return $changed ? $processor->get_updated_html() : $html;
@@ -194,15 +206,21 @@ if ( ! class_exists( ResponsiveImages::class, false ) ) {
 		}
 
 		/**
-		 * Returns the `srcset`, `width` and `height` of one attachment.
+		 * Returns the `srcset`, `width` and `height` of one attachment, and with a
+		 * `$size` the `src` too.
+		 *
+		 * An image without a file of that size, such as a smaller one, is treated as
+		 * with 'full'.
 		 *
 		 * @since 1.2.5
 		 *
 		 * @param int    $attachment_id Attachment ID.
 		 * @param string $src           Address of one of its files.
-		 * @return array{srcset?: string, width?: int, height?: int} Empty when there is no `srcset` for the file.
+		 * @param string $size          Registered image size. Default 'full': the file in `$src`.
+		 * @return array{src?: string, srcset?: string, width?: int, height?: int} Empty when nothing is
+		 *               to be changed. Without `srcset` when the chosen size has a single file.
 		 */
-		public static function image_attributes( int $attachment_id, string $src ): array {
+		public static function image_attributes( int $attachment_id, string $src, string $size = 'full' ): array {
 			$meta = $attachment_id > 0 ? wp_get_attachment_metadata( $attachment_id ) : false;
 			$path = wp_parse_url( $src, PHP_URL_PATH );
 			if ( ! is_array( $meta ) || ! is_string( $path ) || '' === $path ) {
@@ -214,17 +232,75 @@ if ( ! class_exists( ResponsiveImages::class, false ) ) {
 				return [];
 			}
 
-			$size   = [ (int) $dimensions[0], (int) $dimensions[1] ];
-			$srcset = wp_calculate_image_srcset( $size, $src, $meta, $attachment_id );
+			$file = 'full' === $size ? [] : self::file_of_size( $attachment_id, $size );
+			if ( $file ) {
+				$srcset = self::srcset_up_to( $file, $meta, $attachment_id );
+				return '' === $srcset ? $file : $file + [ 'srcset' => $srcset ];
+			}
+
+			$width  = (int) $dimensions[0];
+			$height = (int) $dimensions[1];
+			$srcset = wp_calculate_image_srcset( [ $width, $height ], $src, $meta, $attachment_id );
 			if ( ! is_string( $srcset ) || '' === $srcset ) {
 				return [];
 			}
 
 			return [
 				'srcset' => $srcset,
-				'width'  => $size[0],
-				'height' => $size[1],
+				'width'  => $width,
+				'height' => $height,
 			];
+		}
+
+		/**
+		 * Returns the file an attachment has for an image size.
+		 *
+		 * @since 1.2.5
+		 *
+		 * @param int    $attachment_id Attachment ID.
+		 * @param string $size          Registered image size.
+		 * @return array{src?: string, width?: int, height?: int} Empty when it has none.
+		 */
+		private static function file_of_size( int $attachment_id, string $size ): array {
+			$image = wp_get_attachment_image_src( $attachment_id, $size );
+			// The fourth value is false for the original, which stands in for a missing size.
+			if ( ! is_array( $image ) || empty( $image[0] ) || empty( $image[1] ) || empty( $image[2] ) || empty( $image[3] ) ) {
+				return [];
+			}
+
+			return [
+				'src'    => (string) $image[0],
+				'width'  => (int) $image[1],
+				'height' => (int) $image[2],
+			];
+		}
+
+		/**
+		 * Returns the `srcset` of a file, without the files that are wider.
+		 *
+		 * WordPress lists every file of the same shape, so the browser would load a
+		 * larger one than the chosen size.
+		 *
+		 * @since 1.2.5
+		 *
+		 * @param array $file          `src`, `width` and `height` of the file.
+		 * @param array $meta          Metadata of the attachment.
+		 * @param int   $attachment_id Attachment ID.
+		 * @return string '' when there is no other file to choose from.
+		 */
+		private static function srcset_up_to( array $file, array $meta, int $attachment_id ): string {
+			$limit = static function ( $max_width ) use ( $file ) {
+				return is_numeric( $max_width ) && $max_width > 0 ? min( (int) $max_width, $file['width'] ) : $file['width'];
+			};
+
+			add_filter( 'max_srcset_image_width', $limit, PHP_INT_MAX );
+			try {
+				$srcset = wp_calculate_image_srcset( [ $file['width'], $file['height'] ], $file['src'], $meta, $attachment_id );
+			} finally {
+				remove_filter( 'max_srcset_image_width', $limit, PHP_INT_MAX );
+			}
+
+			return is_string( $srcset ) ? $srcset : '';
 		}
 
 		/**
@@ -250,7 +326,7 @@ if ( ! class_exists( ResponsiveImages::class, false ) ) {
 			 * @since 1.2.5
 			 *
 			 * @param string $sizes Value for the attribute.
-			 * @param array  $args  What the slider holds: `items`, `scope_class`, `skip_class`, `breakpoints` and `sizes`.
+			 * @param array  $args  What the slider holds: `items`, `scope_class`, `skip_class`, `breakpoints`, `sizes` and `size`.
 			 */
 			$filtered = apply_filters( 'gslider_responsive_images_sizes', $sizes, $args );
 

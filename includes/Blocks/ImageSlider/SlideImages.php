@@ -20,7 +20,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 if ( ! class_exists( SlideImages::class, false ) ) {
 
 	/**
-	 * Adds `srcset` and `sizes` to the slide images when the block is rendered.
+	 * Adds `srcset` and `sizes` to the slide images when the block is rendered,
+	 * and shows the file of the chosen image size.
 	 *
 	 * The saved markup has the original upload only. Sliders saved before get the
 	 * attributes too, with no re-save.
@@ -67,7 +68,7 @@ if ( ! class_exists( SlideImages::class, false ) ) {
 			}
 
 			/**
-			 * Filters whether slide images get `srcset` and `sizes`.
+			 * Filters whether slide images get `srcset`, `sizes` and the chosen image size.
 			 *
 			 * @since 1.2.5
 			 *
@@ -87,8 +88,21 @@ if ( ! class_exists( SlideImages::class, false ) ) {
 					'items'       => is_array( $images ) ? $images : [],
 					'skip_class'  => self::POSTER_CLASS,
 					'breakpoints' => ResponsiveImages::breakpoints_from_settings( $this->settings( $block_content ) ),
+					'size'        => $this->image_size( $block['attrs']['imageSize'] ?? 'full' ),
 				]
 			);
+		}
+
+		/**
+		 * Returns a registered image size, or 'full'.
+		 *
+		 * @since 1.2.5
+		 *
+		 * @param mixed $size Chosen size.
+		 * @return string
+		 */
+		private function image_size( $size ): string {
+			return is_string( $size ) && in_array( $size, get_intermediate_image_sizes(), true ) ? $size : 'full';
 		}
 
 		/**

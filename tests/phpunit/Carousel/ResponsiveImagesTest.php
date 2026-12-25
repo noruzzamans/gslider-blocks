@@ -174,4 +174,55 @@ gslider_responsive_same( 'The attributes of one attachment', array( 'srcset' => 
 gslider_responsive_same( 'None for a file of another attachment', array(), ResponsiveImages::image_attributes( 12, $uploads . 'a.jpg' ) );
 gslider_responsive_same( 'None without an ID', array(), ResponsiveImages::image_attributes( 0, $uploads . 'a.jpg' ) );
 
+// A chosen image size.
+$attachment_metadata_mock[16] = gslider_responsive_meta( 'd' );
+$attachment_metadata_mock[16]['sizes']['small'] = array( 'file' => 'd-150x94.jpg', 'width' => 150, 'height' => 94, 'mime-type' => 'image/jpeg' );
+$args['items'][] = array( 'id' => 16, 'url' => $uploads . 'd.jpg' );
+$medium          = $uploads . 'd-300x188.jpg';
+$small           = $uploads . 'd-150x94.jpg';
+$linked          = static function ( string $src, int $width, int $height, string $more = '' ) use ( $uploads ): string {
+	return '<a href="' . $uploads . 'd.jpg" data-fslightbox="g"><img src="' . $src . '" alt="D" width="' . $width . '" height="' . $height . '"' . $more . '></a>';
+};
+$tag_of          = static function ( string $html ): array {
+	$processor = new WP_HTML_Tag_Processor( $html );
+	$processor->next_tag( 'img' );
+	return array_map( array( $processor, 'get_attribute' ), array( 'src', 'width', 'height', 'srcset', 'sizes', 'alt' ) );
+};
+
+$html = ResponsiveImages::add( $slide( $linked( $uploads . 'd.jpg', 1600, 1000 ) ), $args + array( 'size' => 'medium' ) );
+gslider_responsive_same( 'Medium: its file, width and height, and no wider file', array( $medium, '300', '188', "{$medium} 300w, {$small} 150w", '100vw', 'D' ), $tag_of( $html ) );
+gslider_responsive_same( 'The link around the image keeps its address', true, false !== strpos( $html, '<a href="' . $uploads . 'd.jpg" data-fslightbox="g">' ) );
+gslider_responsive_same( 'An image without width and height gets them', array( '300', '188' ), array_slice( $tag_of( ResponsiveImages::add( $slide( '<img src="' . $uploads . 'd.jpg">' ), $args + array( 'size' => 'medium' ) ) ), 1, 2 ) );
+gslider_responsive_same( 'A cropped size with one file: no srcset and no sizes', array( $uploads . 'd-150x150.jpg', '150', '150', null, null, 'D' ), $tag_of( ResponsiveImages::add( $slide( $linked( $uploads . 'd.jpg', 1600, 1000 ) ), $args + array( 'size' => 'thumbnail' ) ) ) );
+gslider_responsive_same( 'The limit is gone afterwards', $srcset( 'a' ), $got( ResponsiveImages::add( $slide( $image ), $args ) )[0] );
+
+$full = ResponsiveImages::add( $slide( $image ), $args );
+gslider_responsive_same( 'Full gives the same as no size', $full, ResponsiveImages::add( $slide( $image ), $args + array( 'size' => 'full' ) ) );
+gslider_responsive_same( 'An attachment without the size too', $full, ResponsiveImages::add( $slide( $image ), $args + array( 'size' => 'banner' ) ) );
+foreach ( array(
+	'an external image'                => '<img src="https://example.com/a.jpg">',
+	'an ID that does not own the file' => '<img class="wp-image-12" src="' . $uploads . 'a.jpg">',
+	'an image smaller than the size'   => '<img src="' . $uploads . 'small.jpg">',
+	'an image with a srcset'           => '<img src="' . $uploads . 'a.jpg" srcset="x.jpg 2x">',
+) as $case => $markup ) {
+	gslider_responsive_same( "Unchanged with a size: {$case}", $slide( $markup ), ResponsiveImages::add( $slide( $markup ), $args + array( 'size' => 'medium' ) ) );
+}
+
+add_filter(
+	'max_srcset_image_width',
+	static function () {
+		return 200;
+	}
+);
+gslider_responsive_same( 'A smaller limit of the site counts', "{$medium} 300w, {$small} 150w", ResponsiveImages::image_attributes( 16, $uploads . 'd.jpg', 'medium' )['srcset'] );
+gslider_responsive_same( 'and stays', 1, count( $GLOBALS['wp_filters']['max_srcset_image_width'] ) );
+remove_all_filters( 'max_srcset_image_width' );
+
+// A plugin may answer with a file on another server.
+$GLOBALS['attachment_image_src_mock'] = array( 16 => array( 'https://cdn.example.net/d.jpg?w=300', 300, 188, true ) );
+gslider_responsive_same( 'A file from another server is used without a srcset', array( 'src' => 'https://cdn.example.net/d.jpg?w=300', 'width' => 300, 'height' => 188 ), ResponsiveImages::image_attributes( 16, $uploads . 'd.jpg', 'medium' ) );
+$GLOBALS['attachment_image_src_mock'] = array( 16 => array( $medium, 0, 0, true ) );
+gslider_responsive_same( 'A file without a width is not used', $uploads . 'd.jpg', $tag_of( ResponsiveImages::add( $slide( $linked( $uploads . 'd.jpg', 1600, 1000 ) ), $args + array( 'size' => 'medium' ) ) )[0] );
+$GLOBALS['attachment_image_src_mock'] = array();
+
 echo "\nAll ResponsiveImages unit tests passed successfully!\n";
