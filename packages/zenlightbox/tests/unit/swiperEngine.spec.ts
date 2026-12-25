@@ -116,10 +116,12 @@ describe( 'mount', () => {
 		expect( swiper.parameters ).toEqual( {
 			initialSlide: 2,
 			slidesPerView: 1,
+			updateOnWindowResize: false,
 			loop: true,
 			speed: 0,
 			keyboard: { enabled: false },
 			a11y: { enabled: false },
+			touchEventsTarget: 'container',
 			wrapperClass: 'zenlightbox-track',
 			slideClass: 'zenlightbox-slide',
 			containerModifierClass: 'zenlightbox-engine-',
@@ -320,7 +322,7 @@ describe( 'the events', () => {
 			[ 'dragend', {} ],
 			change( 1, 0, true ),
 		] );
-		swiper.emit( 'slideChangeTransitionEnd' );
+		swiper.emit( 'transitionEnd' );
 		await Promise.resolve();
 		expect( log.splice( 0 ) ).toEqual( [ [ 'settle', { index: 1 } ] ] );
 		// A press without a drag.
@@ -335,11 +337,48 @@ describe( 'the events', () => {
 		] );
 	} );
 
+	it( 'have one settle for a move, and none without one', async () => {
+		const { engine, log, swiper } = mount( { loop: true } );
+		const end = async () => {
+			swiper.emit( 'transitionEnd' );
+			await Promise.resolve();
+			return log.splice( 0 );
+		};
+		expect( await end() ).toEqual( [] );
+		swiper.show( 1 );
+		expect( await end() ).toEqual( [
+			change( 1, 0, true ),
+			[ 'settle', { index: 1 } ],
+		] );
+		expect( await end() ).toEqual( [] );
+		// The slides are put in order before the second move starts.
+		swiper.show( 2 );
+		await Promise.resolve();
+		log.length = 0;
+		swiper.during = () => {
+			swiper.emit( 'transitionEnd' );
+			swiper.show( 0 );
+		};
+		engine.goTo( 0 );
+		expect( await end() ).toEqual( [
+			change( 0, 2, false ),
+			[ 'settle', { index: 0 } ],
+		] );
+		// A call that moves nothing leaves the one that runs.
+		swiper.show( 1 );
+		swiper.during = () => {};
+		engine.goTo( 1 );
+		expect( await end() ).toEqual( [
+			change( 1, 0, true ),
+			[ 'settle', { index: 1 } ],
+		] );
+	} );
+
 	it( 'of a call come before it returns', () => {
 		const { engine, log, swiper } = mount();
 		swiper.during = () => {
 			swiper.show( 2 );
-			swiper.emit( 'slideChangeTransitionEnd' );
+			swiper.emit( 'transitionEnd' );
 			expect( log ).toEqual( [] );
 		};
 		engine.goTo( 2 );
@@ -397,7 +436,7 @@ describe( 'the events', () => {
 		const { engine, log, swiper } = mount();
 		engine.on( 'change', () => engine.destroy() );
 		swiper.show( 1 );
-		swiper.emit( 'slideChangeTransitionEnd' );
+		swiper.emit( 'transitionEnd' );
 		await Promise.resolve();
 		expect( log ).toEqual( [ change( 1, 0, true ) ] );
 		expect( swiper.calls ).toEqual( [ [ 'destroy', true, true ] ] );
@@ -439,6 +478,44 @@ describe( 'the events', () => {
 		expect( await click() ).toEqual( [] );
 		stage.remove();
 	} );
+} );
+
+it( 'has a tap for a press with a small move while drag is off', async () => {
+	const { engine, log, slides, stage } = mount();
+	document.body.append( stage );
+	const target = slides[ 0 ]!;
+	/** Swiper tells no tap here, as it does after any move of the mouse. */
+	const press = async ( moved: number, init: PointerEventInit = {} ) => {
+		const shared = { bubbles: true, clientY: 9 };
+		target.dispatchEvent(
+			new PointerEvent( 'pointerdown', {
+				...shared,
+				clientX: 5,
+				isPrimary: true,
+				pointerType: 'mouse',
+				...init,
+			} )
+		);
+		target.dispatchEvent(
+			new MouseEvent( 'click', {
+				...shared,
+				clientX: 5 + moved,
+				detail: 1,
+			} )
+		);
+		await Promise.resolve();
+		return log.splice( 0 );
+	};
+	expect( await press( 1 ) ).toEqual( [] );
+	engine.setDragEnabled( false );
+	expect( await press( 4 ) ).toEqual( [
+		[ 'tap', { target, x: 9, y: 9, pointerType: 'mouse' } ],
+	] );
+	expect( await press( 5 ) ).toEqual( [] );
+	expect( await press( 0, { isPrimary: false } ) ).toEqual( [] );
+	target.classList.add( 'zenlightbox-no-drag' );
+	expect( await press( 0 ) ).toEqual( [] );
+	stage.remove();
 } );
 
 it( 'ends a drag that the browser cancels', () => {

@@ -137,7 +137,7 @@ test( 'each custom property reaches its element', async ( { page } ) => {
 	await has( '.zenlightbox-wrapper', {
 		transition: 'opacity 0.09s linear',
 	} );
-	await has( '.zenlightbox-close > .zenlightbox-icon', {
+	await has( '.zenlightbox-close .zenlightbox-icon', {
 		width: '20px',
 		height: '20px',
 	} );

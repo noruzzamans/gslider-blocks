@@ -79,6 +79,7 @@ const FIELDS = {
 	poster: TEXT,
 	sources: LIST,
 	tracks: LIST,
+	element: { type: 'element' },
 } as const;
 
 const VIDEO_FILE = /\.(?:mp4|m4v|webm|ogv|ogg|mov)$/i;
@@ -90,9 +91,10 @@ const VIDEO_FILE = /\.(?:mp4|m4v|webm|ogv|ogg|mov)$/i;
 export function detectType( {
 	type,
 	src,
-}: Pick< Resolved< typeof FIELDS >, 'type' | 'src' > ): ItemType {
-	if ( type ) {
-		return type;
+	element,
+}: Pick< Resolved< typeof FIELDS >, 'type' | 'src' | 'element' > ): ItemType {
+	if ( type || element ) {
+		return type ?? 'element';
 	}
 	const address = safeUrl( src, 'image' );
 	const video = parseVideoUrl( address );
@@ -210,6 +212,7 @@ const readTracks = ( given: unknown, onForeign: () => void ) =>
 function readItem(
 	input: unknown,
 	options: UrlOptions | undefined,
+	elements: Set< HTMLElement >,
 	onForeign: () => void
 ): ItemEntry {
 	const refused: string[] = [];
@@ -222,7 +225,15 @@ function readItem(
 	const src = isFile && isKnown ? safeUrl( given.src, type, options ) : null;
 	const isVideo = type === 'video' && isKnown;
 	const sources = isVideo ? readSources( given.sources, options ) : null;
-	const isGood = !! src || !! sources || !! player || type === 'element';
+	// It can only be in one place.
+	const element =
+		type === 'element' && given.element && ! elements.has( given.element )
+			? given.element
+			: null;
+	if ( element ) {
+		elements.add( element );
+	}
+	const isGood = !! src || !! sources || !! player || !! element;
 	const srcset =
 		src && type === 'image' ? safeSrcset( given.srcset, options ) : null;
 	const fields = {
@@ -246,6 +257,7 @@ function readItem(
 			isPlayer || ( isVideo && isGood )
 				? safeUrl( given.poster, 'poster', options )
 				: null,
+		element,
 		sources,
 		tracks:
 			isVideo && isGood ? readTracks( given.tracks, onForeign ) : null,
@@ -267,6 +279,7 @@ export function normalizeItems(
 	const entries: ItemEntry[] = [];
 	let length = 0;
 	let foreign = 0;
+	const elements = new Set< HTMLElement >();
 	try {
 		// Read by index and up to a length asked for once: the list may be a
 		// proxy, and its iterator may never end.
@@ -282,7 +295,7 @@ export function normalizeItems(
 		} catch {
 			// A getter that throws. The entry is invalid.
 		}
-		entries.push( readItem( entry, options, () => foreign++ ) );
+		entries.push( readItem( entry, options, elements, () => foreign++ ) );
 	}
 	if ( foreign ) {
 		report(

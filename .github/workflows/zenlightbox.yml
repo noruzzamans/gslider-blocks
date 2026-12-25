@@ -17,6 +17,12 @@ on:
       - '.github/workflows/zenlightbox.yml'
       - '.nvmrc'
   workflow_dispatch:
+    inputs:
+      random_runs:
+        description: 'Values per rule of the random-input tests, such as 20000 (one to three minutes)'
+        required: false
+        default: ''
+        type: string
 
 # Least privilege: the jobs read the repository and run the package's scripts
 permissions:
@@ -27,7 +33,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Neither job is a required status check: a run that the path filter skips
+  # No job here is a required status check: a run that the path filter skips
   # never answers, and would block every pull request that leaves the package
   # alone.
   checks:
@@ -58,6 +64,9 @@ jobs:
 
       - name: Run Unit Tests
         run: npm --prefix packages/zenlightbox run test
+        env:
+          # Empty in every other run. The spec takes a whole number only
+          ZENLIGHTBOX_RANDOM_RUNS: ${{ inputs.random_runs }}
 
       - name: Build Package
         run: npm --prefix packages/zenlightbox run build
@@ -66,9 +75,29 @@ jobs:
         run: npm --prefix packages/zenlightbox run check:build
 
   browser:
-    name: Browser Tests
+    name: Browser Tests (${{ matrix.name }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # Firefox and WebKit have the journey only, see playwright.config.ts.
+        # Chromium has every test, so two jobs share them.
+        include:
+          - name: chromium 1/2
+            id: chromium-1
+            project: chromium
+            options: --shard=1/2
+          - name: chromium 2/2
+            id: chromium-2
+            project: chromium
+            options: --shard=2/2
+          - name: firefox
+            id: firefox
+            project: firefox
+          - name: webkit
+            id: webkit
+            project: webkit
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -88,9 +117,14 @@ jobs:
       - name: Build Package
         run: npm --prefix packages/zenlightbox run build
 
-      # The runner's own Chrome, so nothing is downloaded
+      # Chromium is the runner's own Chrome, so nothing is downloaded for it
+      - name: Install Browser
+        if: matrix.project != 'chromium'
+        working-directory: packages/zenlightbox
+        run: npx --no-install playwright install --with-deps ${{ matrix.project }}
+
       - name: Run Browser Tests
-        run: npm --prefix packages/zenlightbox run test:browser
+        run: npm --prefix packages/zenlightbox run test:browser -- --project=${{ matrix.project }} ${{ matrix.options }}
         env:
           ZENLIGHTBOX_CHANNEL: chrome
 
@@ -98,7 +132,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: zenlightbox-browser-tests
+          name: zenlightbox-browser-tests-${{ matrix.id }}
           path: |
             packages/zenlightbox/tests/browser/artifacts/report
             packages/zenlightbox/tests/browser/artifacts/results

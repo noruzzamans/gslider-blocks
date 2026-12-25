@@ -34,6 +34,11 @@ type Listen = (
 	handler: ( swiper: SwiperInstance, event?: PointerEvent ) => void
 ) => void;
 
+/** A press that moves less than this, in CSS pixels, is still a press. */
+const TAP_TOLERANCE = 5;
+
+const NO_DRAG = 'zenlightbox-no-drag';
+
 const PREFIX = 'zenlightbox-engine-';
 
 /** What never changes. Each name was read in Swiper 14.5.0. */
@@ -45,7 +50,10 @@ const PARAMETERS = {
 	a11y: { enabled: false },
 	wrapperClass: 'zenlightbox-track',
 	slideClass: 'zenlightbox-slide',
-	noSwipingClass: 'zenlightbox-no-drag',
+	noSwipingClass: NO_DRAG,
+	// While a move runs the track may leave a part of the stage free. A press there
+	// counts too.
+	touchEventsTarget: 'container',
 	// Private to the engine, so that a stylesheet for the sliders of the page
 	// finds none of its own classes in the dialog.
 	containerModifierClass: PREFIX,
@@ -59,6 +67,9 @@ const PARAMETERS = {
 	// Or a press on the next button is lost while a move runs.
 	loopPreventsSliding: false,
 	simulateTouch: true,
+	// The stage tells its size to update(). With loop Swiper would go back to the
+	// item of that time a frame later, also when the visitor has moved on.
+	updateOnWindowResize: false,
 };
 
 function findConstructor( given: SwiperConstructor | undefined ) {
@@ -110,9 +121,13 @@ function createEngine(
 	let pending = 0;
 	let isCalling = false;
 	let isDragging = false;
+	/** Whether a `change` waits for its `settle`. */
+	let isMoving = false;
 	let canDrag = true;
 	/** A press that is one so far. The click after it says how it ended. */
 	let press: string | null = null;
+	/** Where a press began while the track follows no drag. */
+	let start: PointerEvent | null = null;
 	let frame = 0;
 
 	/**
@@ -169,6 +184,7 @@ function createEngine(
 	function create() {
 		index = options.index;
 		pending = 0;
+		isMoving = false;
 		press = null;
 		const current = new Swiper( stage, {
 			...PARAMETERS,
@@ -190,13 +206,19 @@ function createEngine(
 			if ( realIndex !== index ) {
 				const previousIndex = index;
 				index = realIndex;
+				isMoving = true;
 				report( 'change', { index, previousIndex, byUser } );
 			}
 		} );
 		listen( 'transitionStart', endWithoutTransition );
-		listen( 'slideChangeTransitionEnd', () =>
-			report( 'settle', { index } )
-		);
+		// Not `slideChangeTransitionEnd`: Swiper leaves it out when an update() came
+		// on the way, as when the next caption has another height.
+		listen( 'transitionEnd', () => {
+			if ( isMoving ) {
+				isMoving = false;
+				report( 'settle', { index } );
+			}
+		} );
 		const startDrag = () => {
 			if ( ! isDragging ) {
 				// A call that Swiper refused must not claim the change of a drag.
@@ -266,7 +288,12 @@ function createEngine(
 			return;
 		}
 		const before = pending;
+		const wasMoving = isMoving;
 		pending++;
+		// With loop Swiper first puts the slides in order, and that has an end too.
+		// It is none of the move that this one breaks off.
+		isMoving = false;
+		const from = index;
 		isCalling = true;
 		try {
 			if ( run( swiper, animate ? undefined : 0 ) === false ) {
@@ -274,6 +301,9 @@ function createEngine(
 			}
 		} finally {
 			isCalling = false;
+			if ( index === from ) {
+				isMoving = wasMoving;
+			}
 		}
 		flush();
 	}
@@ -287,10 +317,34 @@ function createEngine(
 			stage.addEventListener(
 				'click',
 				( { target, clientX: x, clientY: y, detail, ctrlKey } ) => {
-					if ( press !== null && detail < 2 && ! ctrlKey ) {
-						report( 'tap', { target, x, y, pointerType: press } );
+					const pointerType =
+						press ??
+						( start &&
+						Math.hypot( x - start.clientX, y - start.clientY ) <
+							TAP_TOLERANCE
+							? start.pointerType
+							: null );
+					if ( pointerType !== null && detail < 2 && ! ctrlKey ) {
+						report( 'tap', { target, x, y, pointerType } );
 					}
 					press = null;
+					start = null;
+				},
+				{ capture: true, signal }
+			);
+			// Without drag Swiper takes the smallest move of the mouse for the
+			// end of a press, and nobody holds a mouse that still.
+			stage.addEventListener(
+				'pointerdown',
+				( event ) => {
+					const { target, isPrimary, button } = event;
+					start =
+						! canDrag &&
+						isPrimary &&
+						button === 0 &&
+						! ( target as Element ).closest( `.${ NO_DRAG }` )
+							? event
+							: null;
 				},
 				{ capture: true, signal }
 			);

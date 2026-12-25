@@ -22,9 +22,25 @@ const captioned = [
 	signature,
 ].map( ( caption, index ) => ( { ...items[ index ], caption } ) );
 
+const withThumb = ( item ) => ( {
+	...item,
+	thumb: item.src.replace( '.png', '-small.png' ),
+} );
+
+/** An address of its own for each one, so that every file counts. */
+const many = Array.from( { length: 300 }, ( _, index ) => {
+	const file = `/tests/fixtures/grid-${ ( index % 4 ) + 1 }`;
+	return {
+		src: `${ file }.png?item=${ index + 1 }`,
+		thumb: `${ file }-small.png?item=${ index + 1 }`,
+	};
+} );
+
 for ( const [ id, options ] of [
 	[ 'open-captions', { items: captioned } ],
+	[ 'open-idle', { items: captioned, idle: true } ],
 	[ 'open', {} ],
+	[ 'open-slideshow', { slideshow: true } ],
 	[ 'open-root', { scrollLock: 'root' } ],
 	[ 'open-theme', { className: 'demo-theme' } ],
 	[ 'open-rise', { className: 'demo-rise' } ],
@@ -49,6 +65,31 @@ for ( const [ id, options ] of [
 			],
 		},
 	],
+	[
+		'open-thumbnails',
+		{
+			items: [
+				...items.map( withThumb ),
+				{
+					type: 'video',
+					src: '/tests/fixtures/clip.webm',
+					thumb: '/tests/fixtures/wide-small.png',
+				},
+			],
+			thumbnails: true,
+		},
+	],
+	[
+		'open-thumbnails-hidden',
+		{
+			items: items.map( withThumb ),
+			thumbnails: true,
+			thumbnailsOpen: false,
+		},
+	],
+	[ 'open-many', { items: many, thumbnails: true } ],
+	[ 'open-zoom', { toolbar: [ 'zoom-out', 'zoom-reset', 'zoom-in' ] } ],
+	[ 'open-no-shortcuts', { shortcuts: false } ],
 	[ 'open-rtl', { labels: { dialog: 'عارض الوسائط', close: 'إغلاق' } } ],
 ] ) {
 	const lightbox = createLightbox( { items, ...options } );
@@ -98,6 +139,30 @@ players.addEventListener( 'click', () =>
 	withPlayers.open( 0, { opener: players } )
 );
 
+/** A card that this page builds, with a text field in it. */
+function buildCard() {
+	const add = ( parent, name, text ) => {
+		const element = document.createElement( name );
+		element.textContent = text;
+		parent.append( element );
+		return element;
+	};
+	const card = document.createElement( 'div' );
+	card.className = 'demo-card';
+	add( card, 'h2', 'A card' );
+	add( card, 'p', 'This text can be marked, and the field takes every key.' );
+	const label = add( card, 'label', 'Your name ' );
+	label.append( document.createElement( 'input' ) );
+	return card;
+}
+const forCard = document.getElementById( 'open-element' );
+const withCard = createLightbox( {
+	items: [ items[ 0 ], { element: buildCard() }, items[ 1 ] ],
+} );
+forCard.addEventListener( 'click', () =>
+	withCard.open( 1, { opener: forCard } )
+);
+
 // Its button is gone when the lightbox closes: focus goes to the part around it.
 const removed = document.getElementById( 'open-removed' );
 const withFallback = createLightbox( {
@@ -112,6 +177,10 @@ removed.addEventListener( 'click', () =>
 // The links of each part are read when one is clicked. Without a lightbox a link
 // opens its file.
 bindGallery( document.getElementById( 'links' ) );
+const gallery = bindGallery( document.getElementById( 'gallery' ) );
+document
+	.getElementById( 'close' )
+	.addEventListener( 'click', () => gallery.lightbox.close() );
 const slider = document.getElementById( 'slider' );
 new window.Swiper( slider, { keyboard: { enabled: true } } );
 bindGallery( slider );

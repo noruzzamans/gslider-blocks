@@ -1,6 +1,7 @@
 import { createAnnouncer, positionLabel, type Announcer } from './announce.js';
 import { documentBody, documentRoot } from './dom.js';
 import { createEmitter, EVENT_NAMES } from './events.js';
+import { renderElement } from './element.js';
 import {
 	focusedElement,
 	hasFocusRing,
@@ -22,6 +23,7 @@ import {
 	type ProvidedMethod,
 } from './module.js';
 import { readKeys, readOptions } from './options.js';
+import { prefersReducedMotion } from './preferences.js';
 import {
 	guardLostKeys,
 	guardMiddleButton,
@@ -214,7 +216,9 @@ export function createCore( options?: ZenLightboxOptions ) {
 		) {
 			return false;
 		}
-		return session.stage.moveTo( target, cause, how );
+		// The engine has its duration from the open. The setting may be newer.
+		const animate = how.animate && ! prefersReducedMotion();
+		return session.stage.moveTo( target, cause, { animate } );
 	}
 
 	const goTo = ( at: unknown, options?: unknown ) =>
@@ -383,6 +387,8 @@ export function createCore( options?: ZenLightboxOptions ) {
 								referrerPolicy: settings.referrerPolicy,
 								allowLocal: settings.allowLocalSources,
 						  } )
+						: item.type === 'element'
+						? renderElement( item, holder, dialog )
 						: started?.getRenderer( item.type! )?.(
 								item,
 								holder
@@ -488,7 +494,7 @@ export function createCore( options?: ZenLightboxOptions ) {
 							: action,
 						'key'
 					);
-				} )
+				}, dir )
 			);
 			dialog.addEventListener( 'mousedown', guardMiddleButton, {
 				signal,

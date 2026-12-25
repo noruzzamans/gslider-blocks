@@ -41,6 +41,14 @@
 	display: block;
 }
 
+/* In a low window the row of thumbnails and a caption leave the item no room. */
+@media (max-height: 479.98px) {
+	.zenlightbox.has-thumbnails .zenlightbox-caption {
+		max-block-size: min(var(--zenlightbox-caption-max-height), 52px);
+		padding-block: 4px;
+	}
+}
+
 /* Inside the box, which would cut it off. */
 .zenlightbox .zenlightbox-caption:focus-visible {
 	outline-offset: calc(-1 * var(--zenlightbox-focus-width));

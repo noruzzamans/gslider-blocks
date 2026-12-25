@@ -94,6 +94,28 @@
 	min-block-size: 200px;
 }
 
+/* A narrow player grows with a large notice, until the frame takes its place. */
+@container (inline-size < 568px) {
+	.zenlightbox .zenlightbox-slide:not(.is-video-playing) .zenlightbox-embed {
+		aspect-ratio: auto;
+	}
+}
+
+/*
+ * Before the press it scrolls when the two do not fit. The button in it takes
+ * the focus, and the arrow keys scroll from there. Not around the frame, whose
+ * ring stands outside.
+ */
+.zenlightbox .zenlightbox-slide:not(.is-video-playing) .zenlightbox-embed {
+	justify-content: safe center;
+	overflow: hidden auto;
+	overscroll-behavior: contain;
+	/* A finger scrolls it up and down, and sideways it still turns the page. */
+	touch-action: pan-y;
+	scrollbar-color: var(--zenlightbox-color) transparent;
+	scrollbar-width: thin;
+}
+
 /* Behind the other two, which come later in the tree. */
 .zenlightbox :is(.zenlightbox-embed-poster, .zenlightbox-embed-frame) {
 	position: absolute;
@@ -161,4 +183,11 @@
 	font: inherit;
 	text-align: center;
 	overflow-wrap: anywhere;
+}
+
+/* It lies on a picture, and the browser keeps a background as thin as it was. */
+@media (forced-colors: active) {
+	.zenlightbox .zenlightbox-embed-notice {
+		background: Canvas;
+	}
 }

@@ -121,6 +121,7 @@ export const CORE_OPTIONS = {
 	className: { type: 'string', max: MAX_CLASS_NAME_LENGTH, default: '' },
 	toolbar: { type: 'array', read: readToolbar },
 	icons: { type: 'object', read: readIcons },
+	shortcuts: { type: 'boolean', default: true },
 	closeOnBackdrop: { type: 'boolean', default: true },
 	scrollLock: {
 		type: 'enum',
@@ -157,14 +158,18 @@ function isRecord( value: unknown ): value is Record< string, unknown > {
 	}
 }
 
+/** A key that a declaration has itself: a page may have changed Object.prototype. */
+const own = < T extends object, K extends keyof T >( spec: T, key: K ) =>
+	Object.hasOwn( spec, key ) ? spec[ key ] : undefined;
+
 function isAllowed( spec: KeySpec, value: unknown ) {
 	switch ( spec.type ) {
 		case 'number':
 			return (
 				Number.isFinite( value ) &&
-				( value as number ) >= ( spec.min ?? -Infinity ) &&
-				( value as number ) <= ( spec.max ?? Infinity ) &&
-				! ( spec.whole && ( value as number ) % 1 )
+				( value as number ) >= ( own( spec, 'min' ) ?? -Infinity ) &&
+				( value as number ) <= ( own( spec, 'max' ) ?? Infinity ) &&
+				! ( own( spec, 'whole' ) && ( value as number ) % 1 )
 			);
 		case 'string':
 			return typeof value === 'string' && value.length <= spec.max;

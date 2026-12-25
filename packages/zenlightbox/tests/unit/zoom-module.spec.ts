@@ -48,8 +48,9 @@ beforeEach( () => {
 } );
 afterEach( async () => {
 	dialogs().forEach( ( dialog ) => dialog.close() );
-	// The stand-in for the dialog sends `close` in a later task.
-	await later();
+	// The stand-in for the dialog sends `close` in a later task, and jsdom has a
+	// timer of one frame after a move of focus.
+	await new Promise( ( done ) => setTimeout( done, 30 ) );
 	leaks.check();
 	leaks.restore();
 	expect( observers.flatMap( ( { targets } ) => [ ...targets ] ) ).toEqual(
@@ -327,4 +328,457 @@ it( 'bears a listener that closes or destroys', async () => {
 			[ 0, 2, 1 ],
 		] );
 	}
+} );
+
+const find = < T extends HTMLElement >( name: string ) =>
+	document.querySelector< T >( `.zenlightbox-${ name }` )!;
+const button = ( id: string ) => find< HTMLButtonElement >( `button--${ id }` );
+const property = ( name: string ) =>
+	find( 'media' ).style.getPropertyValue( `--zenlightbox-zoom-${ name }` );
+
+/** Presses a key and tells whether the module took it. */
+function press( key: string, init: KeyboardEventInit = {}, on?: Element ) {
+	const event = new KeyboardEvent( 'keydown', {
+		key,
+		bubbles: true,
+		cancelable: true,
+		...init,
+	} );
+	( on ?? dialogs()[ 0 ]! ).dispatchEvent( event );
+	return event.defaultPrevented;
+}
+
+const ALL = { toolbar: [ 'zoom-out', 'zoom-reset', 'zoom-in' ] };
+
+it( 'has buttons that are disabled when they do nothing', async () => {
+	const { lightbox, zooms } = create( ALL );
+	const disabled = () =>
+		ALL.toolbar.filter( ( id ) => button( id ).disabled );
+	lightbox.open();
+	expect( disabled() ).toEqual( ALL.toolbar );
+	await load();
+	expect( disabled() ).toEqual( [ 'zoom-out', 'zoom-reset' ] );
+	expect( button( 'zoom-in' ).getAttribute( 'aria-label' ) ).toBe(
+		'Zoom in'
+	);
+	button( 'zoom-in' ).click();
+	expect( disabled() ).toEqual( [] );
+	button( 'zoom-out' ).click();
+	lightbox.zoomTo( 99 );
+	expect( disabled() ).toEqual( [ 'zoom-in' ] );
+	button( 'zoom-reset' ).click();
+	expect( zooms.map( ( [ , , to ] ) => to ) ).toEqual( [ 1.5, 1, 3, 1 ] );
+	// The next item is not there yet.
+	lightbox.goTo( 1 );
+	expect( disabled() ).toEqual( ALL.toolbar );
+} );
+
+it( 'keeps focus on a button when the next image is there', async () => {
+	const { lightbox } = create();
+	lightbox.open();
+	await load();
+	await load();
+	lightbox.zoomTo( 2 );
+	// Or jsdom leaves focus on a button that is disabled for a moment.
+	dialogs()[ 0 ]!.tabIndex = -1;
+	button( 'zoom-in' ).focus();
+	lightbox.goTo( 1 );
+	expect( document.activeElement ).toBe( button( 'zoom-in' ) );
+	lightbox.close();
+} );
+
+it( 'toggles at a click on the image', async () => {
+	const { lightbox, engine } = create();
+	lightbox.open();
+	await load();
+	const image = find( 'image' );
+	engine.tap( image, { pointerType: 'touch' } );
+	engine.tap( button( 'zoom-in' ) );
+	expect( isZoomed() ).toBe( false );
+	// jsdom puts the slide at 0, 0 and its centre there too.
+	engine.tap( image, { x: 100, y: 50, pointerType: 'pen' } );
+	expect( [ 'scale', 'x', 'y' ].map( property ) ).toEqual( [
+		'2',
+		'-100px',
+		'-50px',
+	] );
+	engine.tap( image );
+	expect( isZoomed() ).toBe( false );
+	lightbox.destroy();
+
+	const off = create( { zoomClick: false } );
+	off.lightbox.open();
+	await load();
+	off.engine.tap( find( 'image' ) );
+	expect( isZoomed() ).toBe( false );
+} );
+
+it( 'zooms with the keys', async () => {
+	const { lightbox, zooms } = create();
+	lightbox.open();
+	await load();
+	for ( const key of [ '+', '=', '-', '0' ] ) {
+		expect( press( key ) ).toBe( true );
+	}
+	expect( zooms.map( ( [ , , to ] ) => to ) ).toEqual( [ 1.5, 2, 1.5, 1 ] );
+	// `+` is on the key of `=` on many keyboards, and `0` is above another one.
+	expect( press( '+', { shiftKey: true } ) ).toBe( true );
+	expect( press( '0', { shiftKey: true } ) ).toBe( true );
+	zooms.length = 0;
+	// Those of the browser.
+	for ( const init of [
+		{ ctrlKey: true },
+		{ metaKey: true },
+		{ altKey: true },
+	] ) {
+		expect( press( '+', init ) ).toBe( false );
+	}
+	const own = document.createElement( 'div' );
+	own.className = 'zenlightbox-no-drag';
+	find( 'slide' ).append( own );
+	expect( press( '+', {}, own ) ).toBe( false );
+	expect( isZoomed() ).toBe( false );
+} );
+
+it( 'leaves the keys of the zoom alone without `shortcuts`', async () => {
+	const { lightbox } = create( { shortcuts: false } );
+	lightbox.open();
+	await load();
+	for ( const key of [ '+', '=', '-', '0' ] ) {
+		expect( press( key ) ).toBe( false );
+	}
+	expect( isZoomed() ).toBe( false );
+	lightbox.zoomTo( 2 );
+	expect( press( 'ArrowLeft' ) ).toBe( true );
+	expect( property( 'x' ) ).toBe( '-80px' );
+} );
+
+it( 'moves the image with the arrows, and the item only when fitted', async () => {
+	const { lightbox } = create();
+	lightbox.open();
+	await load();
+	lightbox.zoomTo( 2 );
+	press( 'ArrowRight' );
+	press( 'ArrowDown' );
+	expect( [ property( 'x' ), property( 'y' ) ] ).toEqual( [
+		'80px',
+		'80px',
+	] );
+	press( 'ArrowUp' );
+	// With Shift it marks text.
+	press( 'ArrowRight', { shiftKey: true } );
+	expect( property( 'x' ) ).toBe( '80px' );
+	expect( lightbox.index ).toBe( 0 );
+	// ( 1600 - 1000 ) / 2, and one more press at the edge.
+	for ( let count = 0; count < 5; count++ ) {
+		expect( press( 'ArrowRight' ) ).toBe( true );
+	}
+	expect( [ property( 'x' ), property( 'y' ) ] ).toEqual( [
+		'300px',
+		'0px',
+	] );
+	expect( lightbox.index ).toBe( 0 );
+	lightbox.zoomReset();
+	press( 'ArrowRight' );
+	expect( lightbox.index ).toBe( 1 );
+} );
+
+it( 'keeps the arrows on their side from right to left while zoomed', async () => {
+	const { lightbox } = create( { dir: 'rtl' } );
+	lightbox.open();
+	await load();
+	lightbox.zoomTo( 2 );
+	press( 'ArrowLeft' );
+	expect( property( 'x' ) ).toBe( '-80px' );
+	expect( lightbox.index ).toBe( 0 );
+	lightbox.zoomReset();
+	press( 'ArrowLeft' );
+	expect( lightbox.index ).toBe( 1 );
+} );
+
+it( 'moves the image with four buttons', async () => {
+	const { lightbox } = create();
+	lightbox.open();
+	await load();
+	lightbox.zoomTo( 2 );
+	const offsets = [ 'up', 'left', 'down', 'right' ].map( ( side ) => {
+		const element = find( `pan-button--${ side }` );
+		element.click();
+		const label = element.getAttribute( 'aria-label' );
+		return [ label, property( 'x' ), property( 'y' ) ];
+	} );
+	expect( offsets ).toEqual( [
+		[ 'Move image up', '0px', '-80px' ],
+		[ 'Move image left', '-80px', '-80px' ],
+		[ 'Move image down', '-80px', '0px' ],
+		[ 'Move image right', '0px', '0px' ],
+	] );
+} );
+
+it( 'brings focus from a pan button to one that stays', async () => {
+	const { lightbox } = create();
+	lightbox.open();
+	await load();
+	lightbox.zoomTo( 2 );
+	find( 'pan-button--up' ).focus();
+	lightbox.zoomReset();
+	expect( document.activeElement ).toBe( button( 'zoom-in' ) );
+	lightbox.destroy();
+
+	const bare = create( { toolbar: [] } );
+	bare.lightbox.open();
+	await load();
+	bare.lightbox.zoomTo( 2 );
+	// jsdom gives focus to no dialog without it.
+	dialogs()[ 0 ]!.tabIndex = -1;
+	find( 'pan-button--up' ).focus();
+	bare.lightbox.zoomReset();
+	expect( document.activeElement ).toBe( dialogs()[ 0 ] );
+} );
+
+it( 'says the level once for a run of presses, in the language', async () => {
+	const { lightbox } = create( { lang: 'fa' } );
+	const wait = () => new Promise( ( done ) => setTimeout( done, 200 ) );
+	lightbox.open();
+	await load();
+	const texts: ( string | null )[] = [];
+	const observer = new MutationObserver( () =>
+		texts.push( find( 'live' ).textContent )
+	);
+	observer.observe( find( 'live' ), { childList: true } );
+	press( '+' );
+	press( '+' );
+	press( '+' );
+	await wait();
+	expect( texts ).toEqual( [ 'Zoom \u06f2\u06f5\u06f0%' ] );
+	// The position of the next item is said, and not that the zoom went.
+	lightbox.goTo( 1 );
+	await wait();
+	expect( texts ).toHaveLength( 2 );
+	expect( texts[ 1 ] ).not.toContain( 'Zoom' );
+	observer.disconnect();
+} );
+
+const pause = ( time: number ) =>
+	new Promise( ( done ) => setTimeout( done, time ) );
+const isZooming = () => dialogs()[ 0 ]!.classList.contains( 'is-zooming' );
+const scale = () => Number( property( 'scale' ) || 1 );
+
+/** Turns the wheel over an element and tells whether the module took it. */
+function turn( init: WheelEventInit, on = find( 'image' ) ) {
+	const event = new WheelEvent( 'wheel', {
+		bubbles: true,
+		cancelable: true,
+		...init,
+	} );
+	let isTaken = false;
+	// The dialog cancels the wheel too, later.
+	const wrapper = find( 'wrapper' );
+	const look = () => void ( isTaken = event.defaultPrevented );
+	wrapper.addEventListener( 'wheel', look );
+	on.dispatchEvent( event );
+	wrapper.removeEventListener( 'wheel', look );
+	return isTaken;
+}
+
+/** What Safari on a Mac sends. */
+function pinch( type: string, ratio: number ) {
+	const event = new MouseEvent( `gesture${ type }`, {
+		bubbles: true,
+		cancelable: true,
+	} );
+	Object.assign( event, { scale: ratio } );
+	find( 'image' ).dispatchEvent( event );
+	return event.defaultPrevented;
+}
+
+it( 'zooms with the wheel, around the pointer', async () => {
+	const { lightbox, zooms } = create();
+	lightbox.open();
+	await load();
+	const init = { clientX: 100, clientY: 50 };
+	expect( turn( { deltaY: -100, ...init } ) ).toBe( true );
+	expect( turn( { deltaY: -100, ...init } ) ).toBe( true );
+	// Once in a frame.
+	expect( zooms ).toEqual( [] );
+	await pause( 40 );
+	expect( zooms ).toHaveLength( 1 );
+	expect( scale() ).toBeCloseTo( Math.exp( 0.4 ) );
+	expect( parseFloat( property( 'x' ) ) ).toBeLessThan( 0 );
+	turn( { deltaY: 200 } );
+	await pause( 40 );
+	expect( isZoomed() ).toBe( false );
+} );
+
+it( 'adds up steps that are too small for the controller', async () => {
+	const { lightbox } = create();
+	lightbox.open();
+	await load();
+	for ( let count = 0; count < 5; count++ ) {
+		turn( { deltaY: -0.08, ctrlKey: true } );
+		await pause( 20 );
+	}
+	expect( scale() ).toBeGreaterThan( 1.002 );
+} );
+
+it( 'takes only a pinch without `zoomWheel`', async () => {
+	const { lightbox } = create( { zoomWheel: false } );
+	lightbox.open();
+	await load();
+	expect( turn( { deltaY: -100 } ) ).toBe( false );
+	await pause( 40 );
+	expect( [ isZoomed(), isZooming() ] ).toEqual( [ false, false ] );
+	expect( turn( { deltaY: -10, ctrlKey: true } ) ).toBe( true );
+	await pause( 40 );
+	expect( scale() ).toBeCloseTo( Math.exp( 0.1 ) );
+} );
+
+it( 'leaves the wheel alone where it does not zoom', async () => {
+	const { lightbox } = create( {
+		items: [ ...list( 'a' ), { element: document.createElement( 'p' ) } ],
+	} );
+	lightbox.open();
+	// The image is not there yet.
+	expect( turn( { deltaY: -100 } ) ).toBe( false );
+	await load();
+	expect( turn( { deltaX: 100, deltaY: -99 } ) ).toBe( false );
+	expect( turn( { deltaX: -100, deltaY: 99 } ) ).toBe( false );
+	expect( turn( { deltaY: -100, shiftKey: true } ) ).toBe( false );
+	expect( turn( { deltaY: -100 }, find( 'toolbar' ) ) ).toBe( false );
+	lightbox.goTo( 1 );
+	expect( turn( { deltaY: -100 }, find( 'stage' ) ) ).toBe( false );
+	expect( turn( { deltaY: -9, ctrlKey: true }, find( 'stage' ) ) ).toBe(
+		false
+	);
+	await pause( 40 );
+	expect( isZooming() ).toBe( false );
+	lightbox.destroy();
+
+	// An image that shows all it has.
+	size.file = 800;
+	const small = create();
+	small.lightbox.open();
+	await load();
+	expect( turn( { deltaY: -9, ctrlKey: true } ) ).toBe( false );
+	expect( pinch( 'start', 1 ) ).toBe( false );
+	expect( pinch( 'change', 2 ) ).toBe( false );
+	// The wheel without Ctrl scrolls no page all the same.
+	const plain = new WheelEvent( 'wheel', {
+		deltaY: 9,
+		bubbles: true,
+		cancelable: true,
+	} );
+	find( 'image' ).dispatchEvent( plain );
+	expect( plain.defaultPrevented ).toBe( true );
+	small.lightbox.destroy();
+
+	size.file = 2400;
+	const off = create( { zoom: false } );
+	off.lightbox.open();
+	await load();
+	expect( turn( { deltaY: -9, ctrlKey: true } ) ).toBe( false );
+	expect( pinch( 'change', 2 ) ).toBe( false );
+} );
+
+it( 'holds the wheel at the limits, and turns back at once', async () => {
+	const { lightbox } = create();
+	lightbox.open();
+	await load();
+	expect( turn( { deltaY: 100 } ) ).toBe( true );
+	expect( turn( { deltaY: -99999, ctrlKey: true } ) ).toBe( true );
+	await pause( 40 );
+	expect( scale() ).toBe( 3 );
+	expect( turn( { deltaY: -100 } ) ).toBe( true );
+	turn( { deltaY: 100 } );
+	await pause( 40 );
+	expect( scale() ).toBeCloseTo( 3 * Math.exp( -0.2 ) );
+} );
+
+it( 'goes on from a button that is pressed during the wheel', async () => {
+	const { lightbox } = create();
+	lightbox.open();
+	await load();
+	turn( { deltaY: -100 } );
+	await pause( 40 );
+	lightbox.zoomTo( 2 );
+	turn( { deltaY: -50 } );
+	await pause( 40 );
+	expect( scale() ).toBeCloseTo( 2 * Math.exp( 0.1 ) );
+} );
+
+it( 'marks a run of the wheel, and says the level at its end', async () => {
+	const { lightbox } = create();
+	lightbox.open();
+	await load();
+	await pause( 200 );
+	const texts: ( string | null )[] = [];
+	const observer = new MutationObserver( () =>
+		texts.push( find( 'live' ).textContent )
+	);
+	observer.observe( find( 'live' ), { childList: true } );
+	for ( let count = 0; count < 10; count++ ) {
+		turn( { deltaY: -20 } );
+		expect( isZooming() ).toBe( true );
+		await pause( 30 );
+	}
+	expect( texts ).toEqual( [] );
+	expect( isZooming() ).toBe( true );
+	await pause( 170 );
+	expect( isZooming() ).toBe( false );
+	await pause( 200 );
+	expect( texts ).toEqual( [ 'Zoom 149%' ] );
+	observer.disconnect();
+} );
+
+it( 'ends a run with the item, and with the lightbox', async () => {
+	const { lightbox } = create();
+	lightbox.open();
+	await load();
+	await load();
+	turn( { deltaY: -100 } );
+	lightbox.goTo( 1 );
+	expect( isZooming() ).toBe( false );
+	await pause( 40 );
+	expect( isZoomed() ).toBe( false );
+	// The leak check sees the timer and the frame of this one.
+	turn( { deltaY: -100 } );
+	lightbox.destroy();
+} );
+
+it( 'follows a pinch of Safari, but not that of two fingers', async () => {
+	const { lightbox } = create();
+	lightbox.open();
+	await load();
+	const touch = ( type: string, pointerId: number, isPrimary = false ) =>
+		find( 'image' ).dispatchEvent(
+			new PointerEvent( `pointer${ type }`, {
+				bubbles: true,
+				pointerType: 'touch',
+				pointerId,
+				isPrimary,
+			} )
+		);
+	touch( 'down', 1, true );
+	touch( 'down', 2 );
+	touch( 'up', 1 );
+	pinch( 'start', 1 );
+	pinch( 'change', 2 );
+	await pause( 40 );
+	expect( isZoomed() ).toBe( false );
+	touch( 'cancel', 2 );
+	pinch( 'end', 2 );
+
+	expect( pinch( 'start', 1 ) ).toBe( true );
+	expect( pinch( 'change', 1.5 ) ).toBe( true );
+	await pause( 40 );
+	pinch( 'change', 2 );
+	pinch( 'change', NaN );
+	await pause( 40 );
+	expect( scale() ).toBeCloseTo( 2 );
+	pinch( 'end', 2 );
+	// The next one begins at 1 again.
+	pinch( 'start', 1 );
+	pinch( 'change', 0.75 );
+	await pause( 40 );
+	expect( scale() ).toBeCloseTo( 1.5 );
 } );

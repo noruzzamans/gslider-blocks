@@ -114,7 +114,7 @@ describe( 'the live region', () => {
 			{ type: 'video', src: '/a.mp4' },
 			{ type: 'youtube', videoId: 'aqz-KE-bpKQ' },
 			{ type: 'vimeo', videoId: '76979871' },
-			{ type: 'element' },
+			{ type: 'element', element: document.createElement( 'p' ) },
 			{ src: '/b.jpg' },
 		] );
 		const texts = [ 1, 2, 3, 4, 5 ].flatMap( ( index ) => {

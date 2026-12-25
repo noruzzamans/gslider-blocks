@@ -1,4 +1,8 @@
+import { PINCH_ZOOM_RATE, WHEEL_ZOOM_RATE } from '../core/constants.js';
 import type { Point, ZoomState } from '../engines/engine.js';
+
+/** The pixels of a line, for a wheel that counts in lines. */
+const LINE_HEIGHT = 16;
 
 /** The highest limit the option `zoomMax` can set. */
 const MAX_RATIO = 8;
@@ -133,6 +137,23 @@ export function zoomAround(
 		},
 		box
 	);
+}
+
+/**
+ * The ratio after a turn of the wheel: up is in. The same way back ends where it
+ * began. A number that is wrong changes nothing, and the caller sets the limits.
+ */
+export function wheelRatio(
+	ratio: number,
+	deltaY: number,
+	deltaMode: number,
+	pinch: boolean,
+	stageHeight: number
+): number {
+	const unit = [ 1, LINE_HEIGHT, stageHeight ][ deltaMode ] ?? 1;
+	const rate = pinch ? PINCH_ZOOM_RATE : WHEEL_ZOOM_RATE;
+	const next = ratio * Math.exp( -deltaY * unit * rate );
+	return Number.isNaN( next ) ? ratio : next;
 }
 
 /**
