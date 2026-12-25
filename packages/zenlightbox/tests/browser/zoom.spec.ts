@@ -149,34 +149,33 @@ test( 'writes custom properties only', async ( { page } ) => {
 	await expect( page.locator( MEDIA ) ).toHaveCSS( 'transform', 'none' );
 } );
 
+const FILE = `${ FILES }grid-1.png`;
+
+/** What the browser says the width is, and the width at the limit. */
+async function readWidths( page: Page, item: Items[ number ] ) {
+	await open( page, [ item ] );
+	const width = await page
+		.locator( '.is-current .zenlightbox-image' )
+		.evaluate( ( image ) => ( image as HTMLImageElement ).naturalWidth );
+	await zoomTo( page, 99 );
+	return [ width, Math.round( ( await box( page, MEDIA ) ).width ) ];
+}
+
 // The browser divides the width of the file by the density it gives it.
-test( 'naturalWidth of a srcset image is not the width of the file', async ( {
+test( 'zooms to all pixels of a file with a width in its srcset', async ( {
 	page,
 } ) => {
-	const src = `${ FILES }grid-1.png`;
-	const read = async ( item: Items[ number ] ) => {
-		await open( page, [ item ] );
-		const width = await page
-			.locator( '.is-current .zenlightbox-image' )
-			.evaluate(
-				( image ) => ( image as HTMLImageElement ).naturalWidth
-			);
-		await zoomTo( page, 99 );
-		const zoomed = await box( page, MEDIA );
-		await page.evaluate( () =>
-			( window as unknown as Lightbox ).lightbox.destroy()
-		);
-		return [ width, Math.round( zoomed.width ) ];
-	};
-	const scale = await page.evaluate( () => Math.min( devicePixelRatio, 2 ) );
-	const limit = 1600 / scale;
-	expect( await read( { src, srcset: `${ src } 1600w`, sizes: '400px' } ) )
-		// The width that `sizes` gives, and all the pixels of the file.
-		.toEqual( [ 400, limit ] );
-	expect(
-		await read( {
-			src: `${ FILES }grid-2.png`,
-			srcset: `${ src } 1x, ${ src }?2 2x`,
-		} )
-	).toEqual( [ expect.any( Number ), limit ] );
+	const item = { src: FILE, srcset: `${ FILE } 1600w`, sizes: '400px' };
+	expect( await readWidths( page, item ) ).toEqual( [ 400, 1600 ] );
+} );
+
+test.describe( 'on a screen with two pixels for each', () => {
+	test.use( { deviceScaleFactor: 2 } );
+
+	test( 'zooms to all pixels of a file with a density in its srcset', async ( {
+		page,
+	} ) => {
+		const item = { src: `${ FILES }grid-2.png`, srcset: `${ FILE } 2x` };
+		expect( await readWidths( page, item ) ).toEqual( [ 800, 800 ] );
+	} );
 } );
