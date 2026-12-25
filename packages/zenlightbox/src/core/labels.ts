@@ -14,6 +14,9 @@ export const DEFAULT_LABELS: Readonly<
 > = {
 	dialog: 'Media viewer',
 	close: 'Close',
+	loading: 'Loading',
+	error: 'This item could not be loaded.',
+	retry: 'Try again',
 };
 
 /** A character that can be seen or spoken. A zero-width space is none. */

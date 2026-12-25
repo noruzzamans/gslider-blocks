@@ -96,6 +96,7 @@ export const CORE_OPTIONS = {
 	engine: { type: 'function' } as FunctionSpec< EngineFactory >,
 	slideDuration: { type: 'number', min: 0, max: 2000, default: 300 },
 	preload: { type: 'number', min: 0, max: 2, whole: true, default: 1 },
+	loadTimeout: { type: 'number', min: 1000, max: 120000, default: 20000 },
 	referrerPolicy: {
 		type: 'enum',
 		values: [ 'strict-origin-when-cross-origin', 'no-referrer' ],

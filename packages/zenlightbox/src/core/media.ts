@@ -1,5 +1,8 @@
-import { createElement, setAttr, setUrl } from './dom.js';
+import { LOADER_DELAY } from './constants.js';
+import { createElement, setAttr, setText, setUrl } from './dom.js';
+import { errorIcon } from './icons.js';
 import type {
+	ErrorReason,
 	ImageItem,
 	ZenLightboxItem,
 	ZenLightboxOptions,
@@ -9,8 +12,8 @@ import type {
 export interface RenderedItem {
 	readonly element: HTMLElement;
 	/**
-	 * Resolves when the item can be shown and rejects with the reason when it
-	 * cannot. Never ends after destroy().
+	 * Resolves when the item can be shown and rejects with an ErrorReason when
+	 * it cannot. Never ends after destroy().
 	 */
 	readonly ready: Promise< void >;
 	destroy(): void;
@@ -137,12 +140,19 @@ type Item = Readonly< ZenLightboxItem >;
 export interface MediaOptions {
 	readonly preload: number;
 	readonly loop: boolean;
+	/** Longest wait for an item, in ms. */
+	readonly timeout: number;
+	readonly texts: Readonly< Record< 'loading' | 'error' | 'retry', string > >;
 	/** Gives null for an item that nothing can show. */
 	readonly render: ( item: Item, holder: HTMLElement ) => RenderedItem | null;
 	/** The slide of an item. */
 	readonly getHolder: ( index: number ) => HTMLElement;
 	/** The item is ready to be seen. */
 	readonly onLoad: ( index: number ) => void;
+	/** The item has the error state. */
+	readonly onError: ( index: number, reason: ErrorReason ) => void;
+	/** The button to try again has focus, maybe, and goes. */
+	readonly onRetry: () => void;
 }
 
 /** An item in its holder. */
@@ -152,29 +162,60 @@ interface Shown {
 	readonly item: Item;
 	readonly rendered: RenderedItem | null;
 	state: 'loading' | 'loaded' | 'failed';
+	/** The loading indicator or the error state. */
+	notice: HTMLElement | null;
+	timers: ReturnType< typeof setTimeout >[];
 }
 
-/** Whether two items give the same image element. */
-const isSameImage = ( a: Item, b: Item ) =>
-	a.type === 'image' &&
-	(
-		[ 'type', 'src', 'srcset', 'sizes', 'alt', 'width', 'height' ] as const
-	 ).every(
-		( key ) =>
-			( a as Readonly< ImageItem > )[ key ] ===
-			( b as Readonly< ImageItem > )[ key ]
-	);
+/** The fields that change what is in the holder. */
+const FIELDS = [
+	'type',
+	'src',
+	'srcset',
+	'sizes',
+	'alt',
+	'width',
+	'height',
+	'videoId',
+	'videoHash',
+];
+
+/** Whether two items give the same content. */
+const isSame = ( a: Item, b: Item ) =>
+	FIELDS.every( ( key ) => Reflect.get( a, key ) === Reflect.get( b, key ) );
+
+/** Neither of these tells a screen reader by itself: they are no live region. */
+function buildLoader( name: string ) {
+	const loader = createElement( 'div', 'zenlightbox-loader' );
+	setAttr( loader, 'role', 'img' );
+	setAttr( loader, 'aria-label', name );
+	return loader;
+}
+
+function buildError( text: string ) {
+	const block = createElement( 'div', 'zenlightbox-error' );
+	const message = createElement( 'p', 'zenlightbox-error-text' );
+	setText( message, text );
+	block.append( errorIcon(), message );
+	return block;
+}
 
 /**
  * Keeps the current item and its neighbours in their holders and every other
  * holder empty. The neighbours wait until the current item is there or failed.
+ * An item that failed is asked for again by its button, or when the visitor
+ * comes back from further away.
  */
 export function createMedia( {
 	preload,
 	loop,
+	timeout,
+	texts,
 	render,
 	getHolder,
 	onLoad,
+	onError,
+	onRetry,
 }: MediaOptions ) {
 	const shown = new Map< number, Shown >();
 	let items: readonly Item[] = [];
@@ -186,35 +227,117 @@ export function createMedia( {
 		const { classList } = getHolder( at );
 		classList.toggle( 'is-loading', state === 'loading' );
 		classList.toggle( 'is-loaded', state === 'loaded' );
+		classList.toggle( 'is-error', state === 'failed' );
 	}
 
-	function end( entry: Shown, state: 'loaded' | 'failed' ) {
-		if ( shown.get( entry.index ) !== entry ) {
+	const isShown = ( entry: Shown ) => shown.get( entry.index ) === entry;
+
+	/** Ends the timers and takes the indicator or the error state away. */
+	function tidy( entry: Shown ) {
+		entry.timers.forEach( clearTimeout );
+		entry.timers = [];
+		entry.notice?.remove();
+		entry.notice = null;
+	}
+
+	/** Takes everything of an item away. */
+	function remove( entry: Shown ) {
+		tidy( entry );
+		entry.rendered?.destroy();
+	}
+
+	function notify( entry: Shown, notice: HTMLElement ) {
+		entry.notice = notice;
+		getHolder( entry.index ).append( notice );
+	}
+
+	function retry( entry: Shown ) {
+		if ( ! isShown( entry ) ) {
 			return;
 		}
-		entry.state = state;
+		// Before the button goes. A listener of the page may answer to it.
+		onRetry();
+		if ( isShown( entry ) ) {
+			remove( entry );
+			mount( entry.index );
+		}
+	}
+
+	/** Shows why there is nothing to see. */
+	function fail( entry: Shown, reason: ErrorReason ) {
+		remove( entry );
+		entry.state = 'failed';
 		mark( entry );
-		if ( state === 'failed' ) {
-			entry.rendered?.destroy();
+		const block = buildError( texts.error );
+		// Another try of the others cannot end in another way.
+		if ( reason === 'network' || reason === 'timeout' ) {
+			const button = createElement( 'button', 'zenlightbox-error-retry' );
+			setAttr( button, 'type', 'button' );
+			setText( button, texts.retry );
+			button.addEventListener( 'click', () => retry( entry ) );
+			block.append( button );
+		}
+		notify( entry, block );
+	}
+
+	/** The load is over: without a reason the item can be seen. */
+	function end( entry: Shown, reason?: ErrorReason ) {
+		if ( ! isShown( entry ) || entry.state !== 'loading' ) {
+			return;
+		}
+		if ( reason ) {
+			fail( entry, reason );
+		} else {
+			tidy( entry );
+			entry.state = 'loaded';
+			mark( entry );
 		}
 		if ( entry.index === index ) {
 			fill();
 		}
-		if ( state === 'loaded' ) {
+		if ( reason ) {
+			onError( entry.index, reason );
+		} else {
 			onLoad( entry.index );
 		}
 	}
 
 	function mount( at: number ) {
 		const item = items[ at ]!;
-		const rendered = render( item, getHolder( at ) );
-		const state = rendered ? 'loading' : 'failed';
-		const entry: Shown = { index: at, item, rendered, state };
+		// A refused item has an empty address, whatever its type.
+		const isInvalid = 'src' in item && item.src === '';
+		const rendered = isInvalid ? null : render( item, getHolder( at ) );
+		const entry: Shown = {
+			index: at,
+			item,
+			rendered,
+			state: 'loading',
+			notice: null,
+			timers: [],
+		};
 		shown.set( at, entry );
+		if ( ! rendered ) {
+			const reason = isInvalid ? 'invalid' : 'unsupported';
+			fail( entry, reason );
+			// After the `open` or the `change` that brought the visitor here.
+			queueMicrotask( () => {
+				if ( isShown( entry ) ) {
+					onError( entry.index, reason );
+				}
+			} );
+			return;
+		}
 		mark( entry );
-		rendered?.ready.then(
-			() => end( entry, 'loaded' ),
-			() => end( entry, 'failed' )
+		entry.timers = [
+			setTimeout(
+				() => notify( entry, buildLoader( texts.loading ) ),
+				LOADER_DELAY
+			),
+			setTimeout( () => end( entry, 'timeout' ), timeout ),
+		];
+		rendered.ready.then(
+			() => end( entry ),
+			( reason ) => end( entry, reason )
 		);
 	}
 
@@ -235,8 +358,12 @@ export function createMedia( {
 		for ( const [ at, entry ] of shown ) {
 			if ( ! kept.includes( at ) && isDropped( entry ) ) {
 				shown.delete( at );
-				entry.rendered?.destroy();
-				getHolder( at ).classList.remove( 'is-loading', 'is-loaded' );
+				remove( entry );
+				getHolder( at ).classList.remove(
+					'is-loading',
+					'is-loaded',
+					'is-error'
+				);
 			}
 		}
 	}
@@ -255,8 +382,9 @@ export function createMedia( {
 		settle: () => drop(),
 
 		/**
-		 * Shows another list, whose holders are there. An image that is in both
-		 * lists moves into its new holder and does not load or fade in again.
+		 * Shows another list, whose holders are there. An item that is in both
+		 * lists moves into its new holder: it does not load or fade in again, and
+		 * one that failed does not try again by itself.
 		 */
 		replace( list: readonly Item[], next: number ) {
 			const before = [ ...shown.values() ];
@@ -266,16 +394,22 @@ export function createMedia( {
 			for ( const entry of before ) {
 				const at = wanted().find(
 					( place ) =>
-						entry.state !== 'failed' &&
 						! shown.has( place ) &&
-						isSameImage( entry.item, list[ place ]! )
+						isSame( entry.item, list[ place ]! )
 				);
 				if ( at === undefined ) {
-					entry.rendered?.destroy();
+					remove( entry );
 				} else {
 					entry.index = at;
 					shown.set( at, entry );
-					getHolder( at ).append( entry.rendered!.element );
+					for ( const node of [
+						entry.state !== 'failed' && entry.rendered?.element,
+						entry.notice,
+					] ) {
+						if ( node ) {
+							getHolder( at ).append( node );
+						}
+					}
 					mark( entry );
 				}
 			}
@@ -284,7 +418,7 @@ export function createMedia( {
 
 		/** Takes every item away. */
 		clear() {
-			shown.forEach( ( { rendered } ) => rendered?.destroy() );
+			shown.forEach( remove );
 			shown.clear();
 		},
 	};

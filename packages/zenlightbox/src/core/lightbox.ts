@@ -9,7 +9,7 @@ import {
 	returnFocus,
 } from './focus.js';
 import { normalizeItems } from './items.js';
-import { readDirection, readLanguage } from './labels.js';
+import { formatLabel, readDirection, readLanguage } from './labels.js';
 import { createMedia, renderImage } from './media.js';
 import { readKeys, readOptions } from './options.js';
 import {
@@ -259,9 +259,10 @@ export function createLightbox(
 		let shell: ReturnType< typeof buildShell > | undefined;
 		try {
 			const dir = readDirection( settings.dir, opener );
+			const lang = readLanguage( settings.lang, opener );
 			shell = buildShell( {
 				labels: settings.labels,
-				lang: readLanguage( settings.lang, opener ),
+				lang,
 				dir,
 				className: settings.className,
 			} );
@@ -293,6 +294,12 @@ export function createLightbox(
 			const media = createMedia( {
 				preload: settings.preload,
 				loop: false,
+				timeout: settings.loadTimeout,
+				texts: {
+					loading: formatLabel( settings.labels.loading, {}, lang ),
+					error: formatLabel( settings.labels.error, {}, lang ),
+					retry: formatLabel( settings.labels.retry, {}, lang ),
+				},
 				render: ( item, holder ) =>
 					item.type === 'image'
 						? renderImage( item, holder, {
@@ -306,6 +313,13 @@ export function createLightbox(
 						index: at,
 						item: items[ at ]!,
 					} ),
+				onError: ( at, reason ) =>
+					void emitter.emit( 'error', {
+						index: at,
+						item: items[ at ]!,
+						reason,
+					} ),
+				onRetry: () => void moveFocus( dialog ),
 			} );
 			signal.addEventListener( 'abort', media.clear );
 			backdrop.after( stage.element );

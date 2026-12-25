@@ -26,6 +26,15 @@ export interface ZenLightboxEventMap {
 	settle: { index: number; item: Readonly< ZenLightboxItem > };
 	/** An item is ready to be seen. Also one that is loaded ahead. */
 	load: { index: number; item: Readonly< ZenLightboxItem > };
+	/**
+	 * An item cannot be shown and has the error state. Also one that is loaded
+	 * ahead. Once for each try.
+	 */
+	error: {
+		index: number;
+		item: Readonly< ZenLightboxItem >;
+		reason: ErrorReason;
+	};
 	/** Can be cancelled. The browser may close the dialog all the same. */
 	beforeclose: {
 		index: number;
@@ -120,6 +129,8 @@ export interface ZenLightboxOptions {
 	 * 0 loads the current item only.
 	 */
 	preload?: number;
+	/** Longest wait for an item in ms, 1000 to 120000. 20000 by default. */
+	loadTimeout?: number;
 	/**
 	 * What the host of an image learns about the page: its origin by default.
 	 * Covers images, thumbnails and the poster image of a player. HTML has no
@@ -180,7 +191,19 @@ export interface ZenLightboxLabels {
 	/** Name of the dialog. */
 	dialog: Label;
 	close: Label;
+	/** Name of the loading indicator. */
+	loading: Label;
+	/** Message in place of an item that cannot be shown. */
+	error: Label;
+	/** The button below that message. */
+	retry: Label;
 }
+
+/**
+ * Why an item cannot be shown: its address was refused, nothing can show its
+ * type, the file did not come, or it took too long.
+ */
+export type ErrorReason = 'invalid' | 'unsupported' | 'network' | 'timeout';
 
 /** What an item can be. Found by the library when the item does not say it. */
 export type ItemType = 'image' | 'video' | 'youtube' | 'vimeo' | 'element';

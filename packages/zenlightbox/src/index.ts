@@ -9,6 +9,7 @@ export { createLightbox } from './core/lightbox.js';
 export type {
 	ChangeCause,
 	CloseCause,
+	ErrorReason,
 	ImageItem,
 	ItemType,
 	OptionSpec,
