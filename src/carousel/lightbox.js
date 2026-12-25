@@ -42,15 +42,16 @@ const boundWrappers = new WeakSet();
  * The library, when this page can use it. Call it at click time: its script
  * is deferred, and no view script waits for it.
  *
- * @param {Window} [view] Window of the slider.
+ * @param {Window}   [view]   Window of the slider.
+ * @param {Function} [Swiper] Swiper the lightbox would run on.
  * @return {Object|null} The library, or null.
  */
-export const getLightboxLibrary = ( view = window ) => {
+export const getLightboxLibrary = ( view = window, Swiper = view?.Swiper ) => {
 	const library = view?.ZenLightbox;
 	try {
 		return typeof library?.createLightbox === 'function' &&
 			typeof library.swiperEngine === 'function' &&
-			typeof view.Swiper === 'function' &&
+			typeof Swiper === 'function' &&
 			library.isSupported() === true
 			? library
 			: null;
@@ -123,6 +124,34 @@ export const linkToItem = ( link, { caption = true } = {} ) => {
 };
 
 /**
+ * Where the address of an image may be. A script that loads images late
+ * keeps it in one of the other two, with a placeholder in `src`.
+ */
+const ADDRESS_ATTRIBUTES = [ 'src', 'data-src', 'data-lazy-src' ];
+
+/**
+ * The address of a poster, without a placeholder.
+ *
+ * @param {Element|null} image Poster.
+ * @return {string|undefined} The first address of a web page or file.
+ */
+const getPosterAddress = ( image ) =>
+	ADDRESS_ATTRIBUTES.map( ( name ) => image?.getAttribute( name ) ).find(
+		( address ) => {
+			try {
+				return (
+					!! address &&
+					/^https?:$/.test(
+						new URL( address, image.baseURI ).protocol
+					)
+				);
+			} catch ( error ) {
+				return false;
+			}
+		}
+	);
+
+/**
  * A video item from a saved video box, see embedVideo.js.
  *
  * @param {Element} box Video box.
@@ -153,7 +182,7 @@ export const embedToItem = ( box ) => {
 	const poster = box.querySelector( '.gslider-embed-video-poster' );
 	return {
 		...video,
-		poster: poster?.getAttribute( 'src' ) || undefined,
+		poster: getPosterAddress( poster ),
 		alt: poster?.getAttribute( 'alt' ) ?? undefined,
 		opener: box.querySelector( '.gslider-embed-video-play' ) ?? undefined,
 	};
@@ -311,6 +340,9 @@ export const bindSliderLightbox = (
 	boundWrappers.add( wrapper );
 
 	const view = wrapper.ownerDocument.defaultView;
+	// The one there is now. A theme may put another version in its place
+	// later, and the lightbox must not run on that one.
+	let Swiper = view?.Swiper;
 	let lightbox = null;
 	let usedOptions = null;
 	let entries = [];
@@ -342,7 +374,7 @@ export const bindSliderLightbox = (
 		lightbox = null;
 		lightbox = library.createLightbox( {
 			...own,
-			engine: library.swiperEngine( { Swiper: view.Swiper } ),
+			engine: library.swiperEngine( { Swiper } ),
 			labels: readLightboxLabels( wrapper ),
 			// To the link of the item shown last.
 			returnFocus: 'current',
@@ -394,7 +426,10 @@ export const bindSliderLightbox = (
 			return;
 		}
 		// Before the drag: without the library no click is touched.
-		const library = getLightboxLibrary( view );
+		if ( typeof Swiper !== 'function' ) {
+			Swiper = view?.Swiper;
+		}
+		const library = getLightboxLibrary( view, Swiper );
 		if ( ! library ) {
 			return;
 		}
