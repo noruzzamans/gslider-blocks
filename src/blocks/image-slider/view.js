@@ -2,6 +2,7 @@
 /* eslint-disable import/no-unresolved */
 import { initEmbedVideos, stopEmbedAutoplay } from '@Carousel/embedVideo';
 import initFocusHold from '@Carousel/focusHold';
+import { keepFocusedSlideInView } from '@Carousel/focusScroll';
 import { applyA11yLabels, readLabels } from '@Carousel/labels';
 import getMotionControl from '@Carousel/motionControl';
 import {
@@ -251,6 +252,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 						initFocusHold( sliderContainer, swiperEl );
 						watchFocus( sliderContainer );
 						letTabThrough( sliderContainer, swiperEl );
+						keepFocusedSlideInView( swiperEl );
 
 						// Refresh fsLightbox to detect new slides
 						if ( typeof refreshFsLightbox === 'function' ) {

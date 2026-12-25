@@ -494,6 +494,170 @@ test.describe( 'image-slider: the ring of the keyboard focus', () => {
 	}
 } );
 
+test.describe( 'image-slider: a focused link in a loop is in view', () => {
+	const expectInView = async ( slider, index ) => {
+		const link = slider.root.locator( '.gslider-image-link:focus' );
+		await expect
+			.poll( async () => {
+				const box = await link.boundingBox();
+				const track = await slider.track.boundingBox();
+				return [
+					await link.evaluate(
+						( element ) =>
+							element.closest( '.swiper-slide' ).dataset
+								.swiperSlideIndex
+					),
+					Math.round( box.x - track.x ),
+				];
+			} )
+			.toEqual( [ String( index ), 0 ] );
+	};
+
+	test( 'with Tab and Shift + Tab', async ( { page, browserName } ) => {
+		const slider = await open( page, 'image-links-loop', 'image-slider' );
+		await slider.root.evaluate( ( element ) => {
+			element.tabIndex = -1;
+			element.focus();
+		} );
+		// Safari leaves links out of Tab.
+		const alt = browserName === 'webkit' ? 'Alt+' : '';
+		for ( const index of [ 0, 1, 2, 3 ] ) {
+			await page.keyboard.press( `${ alt }Tab` );
+			await expectInView( slider, index );
+		}
+		for ( const index of [ 2, 1 ] ) {
+			await page.keyboard.press( `${ alt }Shift+Tab` );
+			await expectInView( slider, index );
+		}
+	} );
+
+	// Safari scrolls after the focus event. This does the same in any browser.
+	test( 'when the browser scrolls after the focus event', async ( {
+		page,
+	} ) => {
+		const slider = await open( page, 'image-links-loop', 'image-slider' );
+		await slider.track.evaluate( async ( element ) => {
+			const nextFrame = () =>
+				new Promise( ( resolve ) =>
+					window.requestAnimationFrame( resolve )
+				);
+			// Swiper takes no notice of focus for 100ms after a page is shown.
+			await new Promise( ( resolve ) => setTimeout( resolve, 200 ) );
+			const slide = element.querySelector(
+				'[data-swiper-slide-index="1"]'
+			);
+			const scroll =
+				slide.getBoundingClientRect().x -
+				element.getBoundingClientRect().x;
+			slide
+				.querySelector( '.gslider-image-link' )
+				.focus( { preventScroll: true } );
+			await nextFrame();
+			element.scrollLeft = scroll;
+			await nextFrame();
+			await nextFrame();
+			await nextFrame();
+		} );
+		await expectInView( slider, 1 );
+	} );
+
+	test( 'when focus moves as a slide change starts', async ( { page } ) => {
+		const slider = await open( page, 'image-links-loop', 'image-slider' );
+		await slider.track.evaluate( async ( element ) => {
+			await new Promise( ( resolve ) => setTimeout( resolve, 200 ) );
+			element.swiper.slideNext();
+			element
+				.querySelector( '.swiper-slide-active .gslider-image-link' )
+				.focus();
+		} );
+		await slider.settle();
+		await expectInView( slider, 1 );
+	} );
+
+	test( 'and a scroll without focus stays', async ( { page } ) => {
+		const slider = await open( page, 'image-links-loop', 'image-slider' );
+		const scrollLeft = await slider.track.evaluate( async ( element ) => {
+			element.scrollLeft = 100;
+			await new Promise( ( resolve ) => setTimeout( resolve, 200 ) );
+			return element.scrollLeft;
+		} );
+		expect( scrollLeft ).toBe( 100 );
+	} );
+} );
+
+for ( const width of [ 1280, 820, 390 ] ) {
+	test( `image-slider: a small bullet has a large hit area at ${ width }px`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		const slider = await open( page, 'image-slider', 'image-slider' );
+		const bullet = slider.dots.nth( 2 );
+		await bullet.evaluate( ( element ) =>
+			element.scrollIntoView( { block: 'center' } )
+		);
+		expect(
+			await bullet.evaluate( ( element ) => {
+				const { width: areaWidth, height } = window.getComputedStyle(
+					element,
+					'::after'
+				);
+				return [ areaWidth, height ];
+			} )
+		).toEqual( [ '24px', '24px' ] );
+
+		const box = await bullet.boundingBox();
+		const next = await slider.dots.nth( 3 ).boundingBox();
+		expect( [ box.width, box.height ] ).toEqual( [ 8, 8 ] );
+		expect( next.x - box.x ).toBeGreaterThanOrEqual( 24 );
+
+		// Beside the bullet, and above it.
+		const x = box.x + 4;
+		const y = box.y + 4;
+		await page.mouse.click( x + 10, y );
+		await expect( bullet ).toHaveClass( /bullet-active/ );
+		await slider.settle();
+		await page.mouse.click( next.x + 4, y - 10 );
+		await expect( slider.dots.nth( 3 ) ).toHaveClass( /bullet-active/ );
+	} );
+}
+
+test( 'image-slider: more than ten bullets keep the gap of Swiper, dynamic ones do not', async ( {
+	page,
+} ) => {
+	const slider = await open( page, 'image-slider', 'image-slider' );
+	const row = slider.dots.first().locator( '..' );
+	// The page has fewer images, so the row gets copies of its last bullet.
+	const pitchOf = ( count, isDynamic ) =>
+		row.evaluate(
+			( element, [ total, dynamic ] ) => {
+				while ( element.children.length < total ) {
+					element.append( element.lastElementChild.cloneNode() );
+				}
+				element.classList.toggle(
+					'swiper-pagination-bullets-dynamic',
+					dynamic
+				);
+				const [ first, second ] = element.children;
+				return (
+					second.getBoundingClientRect().x -
+					first.getBoundingClientRect().x
+				);
+			},
+			[ count, isDynamic ]
+		);
+
+	expect( await pitchOf( 10, false ) ).toBeCloseTo( 24, 1 );
+	expect( await pitchOf( 11, false ) ).toBeCloseTo( 16, 1 );
+	// As wide as the distance to the next bullet, and still 24px high.
+	expect(
+		await slider.dots.nth( 2 ).evaluate( ( element ) => {
+			const area = window.getComputedStyle( element, '::after' );
+			return [ area.width, area.height ];
+		} )
+	).toEqual( [ '16px', '24px' ] );
+	expect( await pitchOf( 11, true ) ).toBeGreaterThan( 20 );
+} );
+
 // WordPress takes the icons out of what an Author saves. PHP puts them back.
 for ( const width of [ 1280, 820, 390 ] ) {
 	test( `custom arrows saved without unfiltered_html show their icon at ${ width } px`, async ( {

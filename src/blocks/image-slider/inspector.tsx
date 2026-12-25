@@ -23,8 +23,11 @@ import CaptionStylePanel from './inspector/styles/CaptionStylePanel';
 import TooltipStylePanel from './inspector/styles/TooltipStylePanel';
 import NavigationStylePanel from './inspector/styles/NavigationStylePanel';
 import PaginationStylePanel from './inspector/styles/PaginationStylePanel';
+import type { PanelProps } from './types';
 
-const Inspector = ( { attributes, setAttributes } ) => {
+type InspectorProps = Pick< PanelProps, 'attributes' | 'setAttributes' >;
+
+const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 	const {
 		deviceType,
 		showCaption,
@@ -42,14 +45,18 @@ const Inspector = ( { attributes, setAttributes } ) => {
 		advanced: 'layout',
 	};
 
-	const [ openPanels, setOpenPanels ] = useState( defaultOpenPanels );
+	const [ openPanels, setOpenPanels ] =
+		useState< PanelProps[ 'openPanels' ] >( defaultOpenPanels );
 
-	const togglePanel = useCallback( ( tabName, panelKey ) => {
-		setOpenPanels( ( prev ) => ( {
-			...prev,
-			[ tabName ]: prev[ tabName ] === panelKey ? null : panelKey,
-		} ) );
-	}, [] );
+	const togglePanel: PanelProps[ 'togglePanel' ] = useCallback(
+		( tabName, panelKey ) => {
+			setOpenPanels( ( prev ) => ( {
+				...prev,
+				[ tabName ]: prev[ tabName ] === panelKey ? null : panelKey,
+			} ) );
+		},
+		[]
+	);
 
 	/**
 	 * Inspector General Controls
