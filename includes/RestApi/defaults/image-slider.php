@@ -46,6 +46,7 @@ return [
 		'Mobile' => 800,
 	],
 	'autoplay' => false,
+	'imageSize' => 'full',
 	'enableLazyLoad' => false,
 	'autoplayDelay' => [
 		'Desktop' => 1000,

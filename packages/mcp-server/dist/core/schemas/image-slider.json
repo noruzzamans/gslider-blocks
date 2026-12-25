@@ -12,7 +12,7 @@
       "coverflow"
     ]
   },
-  "totalAttributes": 404,
+  "totalAttributes": 405,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -306,6 +306,10 @@
     "autoplay": {
       "type": "boolean",
       "default": false
+    },
+    "imageSize": {
+      "type": "string",
+      "default": "full"
     },
     "enableLazyLoad": {
       "type": "boolean",
