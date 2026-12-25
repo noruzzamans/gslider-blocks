@@ -360,6 +360,8 @@ function search( text, fileName, exceptions ) {
 export const MODULE_MARKERS = [
 	'zenlightbox-counter',
 	'zenlightbox-caption',
+	'requestFullscreen',
+	'fullscreenchange',
 	'--zenlightbox-zoom-scale',
 	'zenlightbox-video',
 	'zenlightbox-embed',

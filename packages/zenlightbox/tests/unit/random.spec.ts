@@ -740,6 +740,7 @@ const OPTION_KEYS = [
 const MODULE_KEYS: Readonly< Record< string, readonly string[] > > = {
 	counter: [ 'counter' ],
 	caption: [ 'caption' ],
+	fullscreen: [ 'fullscreen' ],
 	thumbnails: [ 'thumbnails', 'thumbnailsOpen' ],
 	zoom: [ 'zoom', 'zoomStep', 'zoomMax', 'zoomClick', 'zoomWheel' ],
 	slideshow: [ 'slideshow', 'slideshowInterval', 'slideshowAutoStart' ],
@@ -781,6 +782,8 @@ const LABEL_KEYS = [
 	'slideshowPaused',
 	'showThumbnails',
 	'hideThumbnails',
+	'enterFullscreen',
+	'exitFullscreen',
 ];
 
 const HOSTILE_KEYS = [ '__proto__', 'constructor', 'prototype', 'toString' ];

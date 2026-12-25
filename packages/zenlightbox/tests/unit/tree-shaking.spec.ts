@@ -67,7 +67,7 @@ async function markersWith( name: string, path: string ) {
 const markersOf = ( name: string ) =>
 	MODULE_MARKERS.filter(
 		( marker ) =>
-			marker.includes( name ) ||
+			marker.toLowerCase().includes( name ) ||
 			// It keeps the controls while the pointer is over the row.
 			( name === 'idle' && marker === 'zenlightbox-thumbnails' )
 	);
