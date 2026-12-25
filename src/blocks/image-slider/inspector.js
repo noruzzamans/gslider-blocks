@@ -28,6 +28,7 @@ import CarouselEffectPanel from './inspector/general/CarouselEffectPanel';
 import PerformancePanel from './inspector/general/PerformancePanel';
 import NavigationPanel from './inspector/general/NavigationPanel';
 import PaginationPanel from './inspector/general/PaginationPanel';
+import LinkSettingsPanel from './inspector/general/LinkSettingsPanel';
 
 const Inspector = ( { attributes, setAttributes } ) => {
 	const {
@@ -671,43 +672,12 @@ const Inspector = ( { attributes, setAttributes } ) => {
 			) }
 
 			{ enableimageLinks && (
-				<PanelBody
-					title={ __( 'image Link Settings', 'gslider-blocks' ) }
-					opened={ openPanels.general === 'image-link-settings' }
-					onToggle={ () =>
-						togglePanel( 'general', 'image-link-settings' )
-					}
-				>
-					<SelectControls
-						label={ __( 'Link Target', 'gslider-blocks' ) }
-						options={ [
-							{
-								label: __( 'New Tab', 'gslider-blocks' ),
-								value: '_blank',
-							},
-							{
-								label: __( 'Same Tab', 'gslider-blocks' ),
-								value: '_self',
-							},
-						] }
-						value={ imageLinkTarget }
-						onChange={ ( value ) =>
-							setAttributes( { imageLinkTarget: value } )
-						}
-					/>
-
-					<InputControls
-						label={ __( 'Link Rel Attribute', 'gslider-blocks' ) }
-						helpText={ __(
-							'Relationship between current and linked document',
-							'gslider-blocks'
-						) }
-						value={ imageLinkRel }
-						onChangeValue={ ( value ) =>
-							setAttributes( { imageLinkRel: value } )
-						}
-					/>
-				</PanelBody>
+				<LinkSettingsPanel
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					openPanels={ openPanels }
+					togglePanel={ togglePanel }
+				/>
 			) }
 
 			<PerformancePanel
