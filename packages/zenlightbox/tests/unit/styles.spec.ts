@@ -374,6 +374,7 @@ const PROPERTIES = {
 	'--zenlightbox-loader-color': 'var(--zenlightbox-color)',
 	'--zenlightbox-error-color': 'var(--zenlightbox-color)',
 	'--zenlightbox-error-border-color': 'rgb(255 255 255 / 0.5)',
+	'--zenlightbox-idle-opacity': '0',
 	'--zenlightbox-duration': '250ms',
 	'--zenlightbox-easing': 'ease',
 	'--zenlightbox-counter-color': 'var(--zenlightbox-color)',

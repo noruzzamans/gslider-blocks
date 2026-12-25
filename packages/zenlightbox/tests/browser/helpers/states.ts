@@ -323,6 +323,8 @@ const STATES = {
 	'controls faded': {
 		module: 'idle',
 		async open( page, options ) {
+			// Nothing fades for a visitor who asked for less motion.
+			await page.emulateMedia( { reducedMotion: 'no-preference' } );
 			await openLoaded( page, AT.image, {
 				...options,
 				idle: true,
@@ -330,6 +332,9 @@ const STATES = {
 			} );
 			await page.mouse.move( 200, 200 );
 			await hasClass( page, 'is-idle' );
+			await expect(
+				dialog( page ).locator( '.zenlightbox-toolbar' )
+			).toHaveCSS( 'opacity', '0' );
 		},
 	},
 	'video file': {
