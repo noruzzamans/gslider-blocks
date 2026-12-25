@@ -6,9 +6,9 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './helpers/base.js';
 import { recordRequests } from './helpers/requests.js';
 
-/** In ms. Measured: 27 on a Mac. Wide, to catch only work that grows too fast. */
-const OPEN_LIMIT = 500;
-/** Measured: 27 in Chrome. The browser decides how far ahead it loads. */
+/** In ms. Measured: 66 on GitHub, 27 on a Mac. The rest is for a slow runner. */
+const OPEN_LIMIT = 300;
+/** Measured: 27 on GitHub and on a Mac. The browser decides how far ahead it loads. */
 const SMALL_LIMIT = 40;
 
 const press = ( page: Page, name: string ) =>
