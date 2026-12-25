@@ -4795,6 +4795,33 @@ var generateImageSliderStyle = (attributes2) => {
 };
 var styling_default = generateImageSliderStyle;
 
+// ../../src/utils/filteredSave.js
+var import_element = require("@wordpress/element");
+var withoutProps = (node, names) => {
+  if (Array.isArray(node)) {
+    return node.map((child) => withoutProps(child, names));
+  }
+  if (!(0, import_element.isValidElement)(node) || typeof node.type !== "string" && node.type !== import_element.Fragment) {
+    return node;
+  }
+  const { children, ...props } = Object.fromEntries(
+    Object.entries(node.props).filter(
+      ([name]) => !names.includes(name)
+    )
+  );
+  if (node.key !== null) {
+    props.key = node.key;
+  }
+  const inside = withoutProps(children, names);
+  return Array.isArray(inside) ? (0, import_element.createElement)(node.type, props, ...inside) : (0, import_element.createElement)(node.type, props, inside);
+};
+var withoutAttributes = (versions2, attributeSets) => attributeSets.filter((names) => names.length).flatMap(
+  (names) => versions2.map((version) => ({
+    ...version,
+    save: (props) => withoutProps(version.save(props), names)
+  }))
+);
+
 // ../../src/blocks/image-slider/deprecated.js
 var import_block_editor2 = require("@wordpress/block-editor");
 var import_jsx_runtime3 = require("react/jsx-runtime");
@@ -7102,12 +7129,17 @@ var v1_2_1_globalid = {
   }
 };
 var versions = [v1_2_1_globalid, v1_2_1, v1_2_0, v1_1_7, v1_1_6, v1_1_5];
-var deprecated_default = withIconlessVersions(versions, {
+var withIconless = withIconlessVersions(versions, {
   apiVersion: block_default.apiVersion,
   supports: block_default.supports,
   attributes: attributes_default,
   save: Save
 });
+var iconless = withIconless.slice(versions.length);
+var deprecated_default = [
+  ...withIconless,
+  ...withoutAttributes(iconless, [["tabIndex"]])
+];
 
 // ../../src/blocks/image-slider/image-slider-entry.js
 var presets = [];
