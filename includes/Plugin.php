@@ -29,6 +29,7 @@ use GSlider\Admin\Dashboard;
 use GSlider\Admin\DashboardController;
 use GSlider\Admin\SvgUploadScanner;
 use GSlider\Blocks\ImageSlider\ArrowIcons;
+use GSlider\Blocks\ImageSlider\FilteredStyle;
 use GSlider\Blocks\ImageSlider\SlideImages;
 use GSlider\Blocks\ImageSlider\SliderLabels;
 use GSlider\Blocks\Testimonial\RatingLabel;
@@ -79,6 +80,7 @@ if ( ! class_exists( Plugin::class, false ) ) {
 			DashboardController::class,
 			SvgUploadScanner::class,
 			ArrowIcons::class,
+			FilteredStyle::class,
 			SliderLabels::class,
 			RatingLabel::class,
 			SlideImages::class,

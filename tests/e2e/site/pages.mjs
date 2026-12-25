@@ -203,6 +203,9 @@ const PAGES = {
 			],
 		] )
 	),
+	// The same file as filtered-image-slider-1-2-3-icon-arrows, not filtered.
+	'image-icon-arrows':
+		'../../../../src/blocks/image-slider/test/fixtures/content/1.2.3-icon-arrows.html',
 	'image-lightbox': [ IMAGE_LIGHTBOX ],
 	// filters.php keeps the previous lightbox on this page.
 	'image-lightbox-legacy': [ IMAGE_LIGHTBOX ],

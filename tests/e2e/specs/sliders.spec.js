@@ -658,6 +658,38 @@ test( 'image-slider: more than ten bullets keep the gap of Swiper, dynamic ones 
 	expect( await pitchOf( 11, true ) ).toBeGreaterThan( 20 );
 } );
 
+// WordPress stores the ">" in the styles of an Author as an entity.
+for ( const width of [ 1280, 820, 390 ] ) {
+	test( `the pagination of a slider saved without unfiltered_html has its place at ${ width }px`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.route( 'https://example.com/**', ( route ) =>
+			route.abort()
+		);
+		const read = async ( slug ) => {
+			const slider = await open( page, slug, 'image-slider' );
+			return {
+				bottom: await slider.root
+					.locator( '.swiper-pagination' )
+					.evaluate(
+						( element ) => window.getComputedStyle( element ).bottom
+					),
+				css: await page
+					.locator( 'style[id^="gslider-style-"]' )
+					.first()
+					.textContent(),
+			};
+		};
+
+		const saved = await read( 'image-icon-arrows' );
+		expect( saved.css ).toContain( '.swiper-horizontal>' );
+		expect(
+			await read( 'filtered-image-slider-1-2-3-icon-arrows' )
+		).toEqual( saved );
+	} );
+}
+
 // WordPress takes the icons out of what an Author saves. PHP puts them back.
 for ( const width of [ 1280, 820, 390 ] ) {
 	test( `custom arrows saved without unfiltered_html show their icon at ${ width } px`, async ( {
