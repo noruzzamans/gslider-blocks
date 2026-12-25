@@ -42,6 +42,7 @@ const PUBLIC_OPTIONS: Record< keyof ZenLightboxOptions, true > = {
 	zoomStep: true,
 	zoomMax: true,
 	zoomClick: true,
+	zoomWheel: true,
 	video: true,
 	embed: true,
 	slideDuration: true,

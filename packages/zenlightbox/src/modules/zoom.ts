@@ -1,4 +1,4 @@
-import { PAN_STEP } from '../core/constants.js';
+import { PAN_STEP, ZOOM_SETTLE_DELAY } from '../core/constants.js';
 import { createElement, setAttr } from '../core/dom.js';
 import { focusedElement, moveFocus } from '../core/focus.js';
 import { drawIcon, type Icons } from '../core/icons.js';
@@ -10,7 +10,7 @@ import type {
 } from '../core/module.js';
 import type { Point } from '../engines/engine.js';
 import { createZoomController } from '../zoom/controller.js';
-import { filePixelWidth, itemMaxRatio } from '../zoom/math.js';
+import { filePixelWidth, itemMaxRatio, wheelRatio } from '../zoom/math.js';
 
 /** The buttons that move a zoomed image, and the way it goes on the screen. */
 const PAN = [
@@ -27,6 +27,25 @@ const SHORTCUTS = new Map< string, 'in' | 'out' | 'reset' >( [
 	[ '-', 'out' ],
 	[ '0', 'reset' ],
 ] );
+
+/** What Safari on a Mac sends for a pinch on a trackpad. No standard has it. */
+interface PinchEvent extends MouseEvent {
+	/** 1 where the pinch began. */
+	readonly scale: number;
+}
+
+/** A zoom with the wheel or a pinch, from its first event to a short rest. */
+interface Run {
+	/** The ratio before it. */
+	readonly from: number;
+	/** What the hand asks for. The controller drops steps that are too small. */
+	wanted: number;
+	/** What the controller made of it. */
+	reached: number;
+	point: Point;
+	frame: number;
+	timer: ReturnType< typeof setTimeout > | undefined;
+}
 
 /** The image that can be zoomed now. */
 interface Attached {
@@ -87,6 +106,11 @@ function setup( api: ModuleApi ) {
 	let isSteady = true;
 	/** Tells a method whether its call has changed something. */
 	let changes = 0;
+	let run: Run | null = null;
+	/** The ratio where a pinch of Safari began. */
+	let pinchStart: number | null = null;
+	/** The fingers on the stage. */
+	const touches = new Set< number >();
 
 	const observer =
 		typeof ResizeObserver === 'function'
@@ -114,7 +138,142 @@ function setup( api: ModuleApi ) {
 			: null;
 	}
 
+	function sayLevel() {
+		api.announce(
+			api.label( 'zoomLevel', {
+				percent: Math.round( ratio * 100 ),
+			} )
+		);
+	}
+
+	/** Ends a zoom by hand. Returns the ratio before it. */
+	function endRun() {
+		if ( ! run ) {
+			return ratio;
+		}
+		const { from, frame, timer } = run;
+		run = null;
+		cancelAnimationFrame( frame );
+		clearTimeout( timer );
+		api.setState( 'zooming', false );
+		return from;
+	}
+
+	/** Zooms by hand, once in each frame. */
+	function zoomByHand( to: number, { clientX, clientY }: MouseEvent ) {
+		if ( ! run ) {
+			run = {
+				from: ratio,
+				wanted: ratio,
+				reached: ratio,
+				point: { x: clientX, y: clientY },
+				frame: 0,
+				timer: undefined,
+			};
+			api.setState( 'zooming', true );
+		}
+		const current = run;
+		// Within the limits, or the way back would begin far outside.
+		current.wanted = Math.min( Math.max( to, 1 ), controller.maxRatio );
+		current.point = { x: clientX, y: clientY };
+		current.frame ||= requestAnimationFrame( () => {
+			current.frame = 0;
+			controller.zoomTo( current.wanted, current.point );
+			current.reached = ratio;
+		} );
+		clearTimeout( current.timer );
+		current.timer = setTimeout( () => {
+			// A window in the background has no frames.
+			if ( current.frame ) {
+				controller.zoomTo( current.wanted, current.point );
+			}
+			if ( endRun() !== ratio ) {
+				sayLevel();
+			}
+		}, ZOOM_SETTLE_DELAY );
+	}
+
+	/** Takes the event when the image can zoom, also at a limit. */
+	function takeEvent( event: Event ) {
+		follow();
+		// The first events of a scroll decide: the rest cannot be cancelled.
+		if ( controller.maxRatio <= 1 || ! event.cancelable ) {
+			return false;
+		}
+		event.preventDefault();
+		return true;
+	}
+
+	function onWheel( event: WheelEvent ) {
+		// The numbers first: Firefox then gives them in pixels.
+		const { deltaX, deltaY, deltaMode, ctrlKey, shiftKey } = event;
+		const isSideways =
+			Math.abs( deltaX ) > Math.abs( deltaY ) ||
+			// Shift turns the wheel, and some browsers do not say it.
+			( shiftKey && ! ctrlKey );
+		if (
+			isSideways ||
+			! ( ctrlKey || options.zoomWheel ) ||
+			! takeEvent( event )
+		) {
+			return;
+		}
+		// A button or a key may have zoomed in between.
+		const from = run && run.reached === ratio ? run.wanted : ratio;
+		zoomByHand(
+			wheelRatio(
+				from,
+				deltaY,
+				deltaMode,
+				ctrlKey,
+				attached!.holder.clientHeight
+			),
+			event
+		);
+	}
+
+	function onPinch( event: PinchEvent ) {
+		if ( event.type === 'gestureend' ) {
+			pinchStart = null;
+			return;
+		}
+		// Two fingers on a screen send it too, and are not for here.
+		if ( touches.size || ! takeEvent( event ) ) {
+			return;
+		}
+		if ( event.type === 'gesturestart' ) {
+			pinchStart = ratio;
+		}
+		pinchStart ??= ratio;
+		const to = pinchStart * event.scale;
+		if ( Number.isFinite( to ) ) {
+			zoomByHand( to, event );
+		}
+	}
+
+	function countTouches( {
+		type,
+		pointerType,
+		pointerId,
+		isPrimary,
+	}: PointerEvent ) {
+		if ( pointerType !== 'touch' ) {
+			return;
+		}
+		if ( type !== 'pointerdown' ) {
+			touches.delete( pointerId );
+			return;
+		}
+		if ( isPrimary ) {
+			// The first finger: the end of an earlier one was not told.
+			touches.clear();
+		}
+		touches.add( pointerId );
+	}
+
 	function leave() {
+		endRun();
+		pinchStart = null;
 		if ( attached ) {
 			observer?.unobserve( attached.holder );
 			isSteady = false;
@@ -191,11 +350,10 @@ function setup( api: ModuleApi ) {
 		const { index } = attached ?? lightbox;
 		// On a change the position of the new item is said after it, and only the
 		// last text is heard.
-		api.announce(
-			api.label( 'zoomLevel', {
-				percent: Math.round( ratio * 100 ),
-			} )
-		);
+		// A zoom by hand says it once, at its end.
+		if ( ! run ) {
+			sayLevel();
+		}
 		api.emit( 'zoom', { index, ratio, previousRatio } );
 	} );
 
@@ -257,7 +415,20 @@ function setup( api: ModuleApi ) {
 	// After a new list the same image may be in another slide.
 	api.on( 'settle', follow );
 	// The browser may take another file of the `srcset` after a resize.
-	api.elements.stage.addEventListener(
+	const { stage } = api.elements;
+	const listening = { passive: false, signal };
+	stage.addEventListener( 'wheel', onWheel, listening );
+	for ( const type of [ 'gesturestart', 'gesturechange', 'gestureend' ] ) {
+		stage.addEventListener( type, onPinch as EventListener, listening );
+	}
+	for ( const type of [
+		'pointerdown',
+		'pointerup',
+		'pointercancel',
+	] as const ) {
+		stage.addEventListener( type, countTouches, { capture: true, signal } );
+	}
+	stage.addEventListener(
 		'load',
 		( { target } ) => {
 			if ( target === attached?.image && ratio === 1 ) {
@@ -283,6 +454,7 @@ export const zoom: ZenLightboxModule = Object.freeze( {
 		zoomStep: { type: 'number', min: 0.1, max: 2, default: 0.5 },
 		zoomMax: { type: 'number', min: 1, max: 8, default: 4 },
 		zoomClick: { type: 'boolean', default: true },
+		zoomWheel: { type: 'boolean', default: true },
 	} as const ),
 	setup,
 } );

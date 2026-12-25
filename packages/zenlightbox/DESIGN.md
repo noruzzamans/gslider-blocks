@@ -1398,7 +1398,7 @@ A modal dialog stops clicks and focus on the page behind, but not its scroll. `s
 - **Keys that are left alone:** all of them in a text field, a list, a player or editable text; all but Space on a slider; Space on a button or a checkbox; Space and the arrows on a radio button; left and right with Alt, Ctrl or Cmd, which go back in the history or to another tab.
 - **Keys while nothing has focus:** they go to `<body>` and never pass the dialog. A listener on `<html>` cancels the same keys there, unless another modal dialog lies above. A key that goes to an element of the page is never touched.
 - **Middle button:** a press on the dialog is cancelled, because it starts a scroll that follows the mouse, unless something under it can scroll.
-- **Wheel with Ctrl** is the zoom of the browser and is left alone.
+- **Wheel with Ctrl** is the zoom of the browser, and how it tells a pinch on a trackpad. The core leaves it alone. The module `zoom` takes it, and the pinch events of Safari, over an image that can zoom and nowhere else: a visitor keeps the zoom of the browser where the lightbox offers none.
 - **Touch:** `touch-action: none`, so neither one finger nor two move or zoom the page.
 - **A drag that starts on the background** is cancelled: Safari scrolls the page when it passes the edge of the window.
 - **No event but `keydown` is stopped.** A script of the page still gets each of the others.
@@ -1412,7 +1412,7 @@ Limits of `contain`, the default:
 - A field or a player that does nothing with a key passes it on to the page. Version 1 builds no field.
 - A touch that began before the lightbox opened goes on scrolling to its end. `root` ends it.
 - The wheel over the scrollbar of the page scrolls it.
-- Firefox on a Mac scrolls the page with Ctrl and the wheel.
+- Firefox on a Mac scrolls the page with Ctrl and the wheel, except over an image that can zoom.
 
 Limits of `root`:
 
