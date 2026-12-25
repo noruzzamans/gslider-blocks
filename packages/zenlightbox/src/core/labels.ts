@@ -20,6 +20,10 @@ export const DEFAULT_LABELS: Readonly<
 	error: 'This item could not be loaded.',
 	retry: 'Try again',
 	toolbar: 'Viewer controls',
+	playVideo: 'Play video',
+	playVideoNamed: 'Play video: {text}',
+	embedPlayer: '{provider} video player',
+	embedNotice: 'Playing this video loads content from {provider}.',
 };
 
 /** A character that can be seen or spoken. A zero-width space is none. */

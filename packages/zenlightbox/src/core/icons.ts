@@ -13,6 +13,8 @@ const DRAWINGS = {
 	],
 	previous: [ 'M16 6.7 14.6 5.3 7.9 12 14.6 18.7 16 17.3 10.7 12Z' ],
 	next: [ 'M8 6.7 9.4 5.3 16.1 12 9.4 18.7 8 17.3 13.3 12Z' ],
+	/** A triangle, a little to the right: there it looks centred. */
+	playVideo: [ 'M8 4.5 20 12 8 19.5Z' ],
 } as const satisfies Record< string, readonly string[] >;
 
 /** The icons of the library. A feature adds its own. */

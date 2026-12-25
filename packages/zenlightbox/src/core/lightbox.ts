@@ -264,6 +264,7 @@ export function createLightbox(
 		items = list;
 		index = next;
 		const current = session;
+		current.media.beforeReplace();
 		current.stage.replace( list.length, next );
 		current.media.replace( list, next );
 		fitArrows( current.shell, current.stage, settings.loop );
