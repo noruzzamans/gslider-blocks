@@ -2,6 +2,7 @@
  * Image Slider Block - rules of the image and of the box around it
  */
 
+import { boxSizeDeclarations } from './helpers';
 import type { ImageSliderAttributes, Styles } from '../types';
 
 /**
@@ -103,8 +104,6 @@ export const buildImageDesktop = ( attributes: ImageSliderAttributes ) => {
 		imageLinkHoverLift,
 		imageLinkHoverLiftUnits,
 		imageLinkTransitionDuration,
-		layoutHeight,
-		layoutHeightUnits,
 		imageMaxWidth,
 		imageMaxWidthUnits,
 		imagePaddingDesktopCssStyle,
@@ -126,11 +125,7 @@ export const buildImageDesktop = ( attributes: ImageSliderAttributes ) => {
 
 	return `
         .${ blockId }.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper {
-            ${
-				layoutHeight.Desktop
-					? `height: ${ layoutHeight.Desktop }${ layoutHeightUnits.Desktop };`
-					: ''
-			}
+            ${ boxSizeDeclarations( attributes, 'Desktop' ) }
             ${
 				imagePaddingDesktopCssStyle
 					? `padding: ${ imagePaddingDesktopCssStyle };`
@@ -238,8 +233,6 @@ export const buildImageTablet = ( attributes: ImageSliderAttributes ) => {
 		imageLinkHoverLift,
 		imageLinkHoverLiftUnits,
 		imageLinkTransitionDuration,
-		layoutHeight,
-		layoutHeightUnits,
 		imageMaxWidth,
 		imageMaxWidthUnits,
 		imagePaddingTabletCssStyle,
@@ -249,11 +242,7 @@ export const buildImageTablet = ( attributes: ImageSliderAttributes ) => {
 
 	return `
             .${ blockId }.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper {
-                ${
-					layoutHeight.Tablet
-						? `height: ${ layoutHeight.Tablet }${ layoutHeightUnits.Tablet };`
-						: ''
-				}
+                ${ boxSizeDeclarations( attributes, 'Tablet' ) }
                 ${
 					imagePaddingTabletCssStyle
 						? `padding: ${ imagePaddingTabletCssStyle };`
@@ -318,8 +307,6 @@ export const buildImageMobile = ( attributes: ImageSliderAttributes ) => {
 		imageLinkHoverLift,
 		imageLinkHoverLiftUnits,
 		imageLinkTransitionDuration,
-		layoutHeight,
-		layoutHeightUnits,
 		imageMaxWidth,
 		imageMaxWidthUnits,
 		imagePaddingMobileCssStyle,
@@ -329,11 +316,7 @@ export const buildImageMobile = ( attributes: ImageSliderAttributes ) => {
 
 	return `
             .${ blockId }.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper {
-                ${
-					layoutHeight.Mobile
-						? `height: ${ layoutHeight.Mobile }${ layoutHeightUnits.Mobile };`
-						: ''
-				}
+                ${ boxSizeDeclarations( attributes, 'Mobile' ) }
                 ${
 					imagePaddingMobileCssStyle
 						? `padding: ${ imagePaddingMobileCssStyle };`

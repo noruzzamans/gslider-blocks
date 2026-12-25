@@ -95,6 +95,14 @@ const imageAttributes = {
 			Mobile: 'center',
 		},
 	},
+	imageAspectRatio: {
+		type: 'object',
+		default: {
+			Desktop: '',
+			Tablet: '',
+			Mobile: '',
+		},
+	},
 	/** End Layout & Content Setting */
 
 	/** Start image Max Width */

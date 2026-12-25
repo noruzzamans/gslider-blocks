@@ -4,10 +4,25 @@ import { PanelBody } from '@wordpress/components';
 import { VERTICAL_ALIGN } from '@Constants';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import ResponsiveAlignmentControl from '@Components/responsive-alignment-control';
+import { ratioDeclarations } from '../../styling/helpers';
 import type { PanelProps } from '../../types';
 
+const IMAGE_ASPECT_RATIO_OPTIONS = [
+	{ label: __( 'Default', 'gslider-blocks' ), value: '' },
+	{ label: __( 'Fixed height', 'gslider-blocks' ), value: 'none' },
+	{ label: '1:1', value: '1/1' },
+	{ label: '4:3', value: '4/3' },
+	{ label: '3:2', value: '3/2' },
+	{ label: '16:9', value: '16/9' },
+	{ label: '21:9', value: '21/9' },
+	{ label: '3:4', value: '3/4' },
+	{ label: '2:3', value: '2/3' },
+	{ label: '9:16', value: '9/16' },
+];
+
 /**
- * General tab: the panel that sets the height and the vertical alignment.
+ * General tab: the panel that sets the ratio or the height of the slides and
+ * the vertical alignment.
  *
  * @param props               Component properties.
  * @param props.attributes    Block attributes.
@@ -22,8 +37,14 @@ const LayoutContentPanel = ( {
 	openPanels,
 	togglePanel,
 }: PanelProps ) => {
-	const { deviceType, verticalAlign, layoutHeight, layoutHeightUnits } =
-		attributes;
+	const {
+		deviceType,
+		imageAspectRatio,
+		verticalAlign,
+		layoutHeight,
+		layoutHeightUnits,
+	} = attributes;
+	const hasRatio = !! ratioDeclarations( attributes, deviceType );
 
 	return (
 		<PanelBody
@@ -33,26 +54,40 @@ const LayoutContentPanel = ( {
 				togglePanel( 'general', 'layout-content-setting' )
 			}
 		>
-			<ResponsiveRangeControl
-				label={ __( 'Height', 'gslider-blocks' ) }
-				rangeValue={ layoutHeight }
-				onChangeValue={ ( value ) =>
-					setAttributes( { layoutHeight: value } )
-				}
-				onUnitChange={ ( value ) =>
-					setAttributes( { layoutHeightUnits: value } )
+			<ResponsiveAlignmentControl
+				label={ __( 'Aspect Ratio', 'gslider-blocks' ) }
+				options={ IMAGE_ASPECT_RATIO_OPTIONS }
+				alignmentValue={ imageAspectRatio }
+				setAlignmentValue={ ( value ) =>
+					setAttributes( { imageAspectRatio: value } )
 				}
 				deviceType={ deviceType }
-				units={ layoutHeightUnits }
-				resetFallbackValue={ {
-					px: '500',
-					'%': '50',
-					vh: '50',
-					vw: '50',
-					em: '20',
-					rem: '20',
-				} }
+				setAttributes={ setAttributes }
+				className="gslider-image-slider-ratio"
 			/>
+
+			{ ! hasRatio && (
+				<ResponsiveRangeControl
+					label={ __( 'Height', 'gslider-blocks' ) }
+					rangeValue={ layoutHeight }
+					onChangeValue={ ( value ) =>
+						setAttributes( { layoutHeight: value } )
+					}
+					onUnitChange={ ( value ) =>
+						setAttributes( { layoutHeightUnits: value } )
+					}
+					deviceType={ deviceType }
+					units={ layoutHeightUnits }
+					resetFallbackValue={ {
+						px: '500',
+						'%': '50',
+						vh: '50',
+						vw: '50',
+						em: '20',
+						rem: '20',
+					} }
+				/>
+			) }
 
 			<ResponsiveAlignmentControl
 				label={ __( 'Vertical Alignment', 'gslider-blocks' ) }

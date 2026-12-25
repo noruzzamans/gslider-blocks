@@ -272,6 +272,33 @@ test( 'the controls of an image slider have names', async ( { page } ) => {
 	}
 } );
 
+test( 'an image slider with a ratio has its height before Swiper starts', async ( {
+	page,
+} ) => {
+	const box = page.locator( '.gslider-image-slider-content-wrapper' ).first();
+	const track = page.locator( '.gslider-image-slider-wrapper .swiper' );
+
+	for ( const width of [ 1280, 820, 390 ] ) {
+		await page.setViewportSize( { width, height: 900 } );
+
+		await page.route( /swiper-bundle\.min\.js/, ( route ) =>
+			route.abort()
+		);
+		await page.goto( '/image-ratio/' );
+		await expect( track ).not.toHaveClass( /swiper-initialized/ );
+		const before = await track.boundingBox();
+
+		await page.unroute( /swiper-bundle\.min\.js/ );
+		await open( page, 'image-ratio', 'image-slider' );
+		const after = await track.boundingBox();
+		expect( Math.abs( after.height - before.height ) ).toBeLessThan( 1 );
+
+		const slide = await box.boundingBox();
+		expect( slide.width ).toBeCloseTo( ( after.width - 40 ) / 3, 0 );
+		expect( slide.width / slide.height ).toBeCloseTo( 16 / 9, 1 );
+	}
+} );
+
 test( 'the marquee keeps moving', async ( { page } ) => {
 	await page.goto( '/post-marquee/' );
 	const slider = new Slider( page, 'post-carousel' );

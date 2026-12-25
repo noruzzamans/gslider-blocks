@@ -1,6 +1,7 @@
 @use "../../carousel/styles/embed-video";
 @use "../../carousel/styles/focus-ring" as *;
 @use "../../carousel/styles/hit-area";
+@use "../../carousel/styles/pre-init";
 
 /*
  * 24px between the centres of two default bullets, so their hit areas do not
@@ -30,6 +31,8 @@
 			box-sizing: border-box;
 		}
 	}
+
+	@include pre-init.styles;
 
 	.gslider-image-slider-content-wrapper {
 		box-sizing: border-box;

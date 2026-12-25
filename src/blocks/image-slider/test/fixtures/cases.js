@@ -668,6 +668,46 @@ export default [
 		paginationOutsideOffset: only( 'paginationOutsideOffset' ),
 	} ),
 
+	// A ratio in place of the height, and the height again on a smaller device.
+	slider( 'ratio', {
+		imageAspectRatio: { Desktop: '16/9', Tablet: '', Mobile: '' },
+		layoutHeight: { Desktop: '', Tablet: 300, Mobile: '' },
+	} ),
+	slider( 'ratio-tablet', {
+		imageAspectRatio: { Desktop: '16/9', Tablet: '4/3', Mobile: '' },
+		carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: '1.2' },
+		carouselPerColumnGap: { Desktop: 20, Tablet: 15, Mobile: 10 },
+	} ),
+	slider( 'ratio-mobile-only', {
+		imageAspectRatio: { Desktop: '', Tablet: '', Mobile: '1/1' },
+	} ),
+	slider( 'ratio-columns-fallback', {
+		imageAspectRatio: { Desktop: '16/9', Tablet: '', Mobile: '' },
+		carouselPerColumn: { Desktop: 0, Tablet: 0, Mobile: 0 },
+		carouselPerColumnGap: { Mobile: 5 },
+	} ),
+	slider( 'ratio-fixed-mobile', {
+		imageAspectRatio: { Desktop: '16/9', Tablet: '', Mobile: 'none' },
+	} ),
+	slider( 'ratio-fixed-mobile-own-height', {
+		imageAspectRatio: { Desktop: '16/9', Tablet: '', Mobile: 'none' },
+		layoutHeight: { Desktop: 400, Tablet: 300, Mobile: 50 },
+		layoutHeightUnits: { Desktop: 'px', Tablet: 'px', Mobile: 'vh' },
+	} ),
+	slider( 'ratio-fixed-mobile-inherited-height', {
+		imageAspectRatio: { Desktop: '16/9', Tablet: '', Mobile: 'none' },
+		layoutHeight: { Desktop: 40, Tablet: '', Mobile: '' },
+		layoutHeightUnits: { Desktop: 'vh', Tablet: 'px', Mobile: 'px' },
+	} ),
+	slider( 'ratio-fixed-tablet', {
+		imageAspectRatio: { Desktop: '16/9', Tablet: 'none', Mobile: '' },
+		layoutHeight: { Desktop: 400, Tablet: '', Mobile: 200 },
+	} ),
+	slider( 'ratio-fixed-desktop', {
+		imageAspectRatio: { Desktop: 'none', Tablet: '', Mobile: '' },
+		layoutHeight: { Desktop: 400, Tablet: '', Mobile: '' },
+	} ),
+
 	{ name: 'empty', attributes: empty },
 	...CORNERS_AND_EDGES.map( ( position ) => ( {
 		name: `empty-arrows-${ position }`,

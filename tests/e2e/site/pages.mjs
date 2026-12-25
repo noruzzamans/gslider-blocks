@@ -172,6 +172,16 @@ const PAGES = {
 			},
 		],
 	],
+	'image-ratio': [
+		[
+			'image-slider',
+			{
+				carouselPerColumn: allDevices( 3 ),
+				carouselPerColumnGap: allDevices( 20 ),
+				imageAspectRatio: { Desktop: '16/9', Tablet: '', Mobile: '' },
+			},
+		],
+	],
 	'image-row': [
 		'<!-- wp:group {"layout":{"type":"flex","flexWrap":"nowrap"}} --><div class="wp-block-group">',
 		[ 'image-slider' ],
