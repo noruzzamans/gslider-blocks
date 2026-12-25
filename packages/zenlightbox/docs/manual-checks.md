@@ -71,8 +71,8 @@ Hold the phone upright unless a step says otherwise. Page: `index`.
 | T-11 | Phone | "Open with captions", go to image 2, move the long text with one finger | The text scrolls. The image and the page stay | |
 | T-12 | Phone | Scroll that text to its end, upright and sideways | The last line is not under the bar at the bottom of the screen | |
 | T-13 | Phone | Swipe on the image above the text | The image changes | |
-| T-14 | Phone | iPhone only: look for a button "Enter fullscreen" | There is none | #1571 |
-| T-15 | Phone | iPad and Android: go into fullscreen and out again | Both work, and the lightbox stays open. Remark: is a control missing in fullscreen? | #1571 |
+| T-14 | Phone | iPhone only: look for a button "Enter fullscreen" | There is none | |
+| T-15 | Phone | iPad and Android: go into fullscreen and out again | Both work, and the lightbox stays open. Remark: is a control missing in fullscreen? | |
 | T-16 | Phone | "Open with thumbnails", swipe along the row of small images | The row moves, the large image does not change, and the row is not under the bar at the bottom | |
 | T-17 | Phone | Close, turn the phone sideways, open the same again | The row is hidden, and its button shows it | |
 | T-18 | Phone | "Open with controls that fade", wait until they fade, tap the image | The controls come back. The lightbox stays open with the same image | |
@@ -116,7 +116,7 @@ Page: `stress`, "The large image", with the pointer over the image. P-07: any pa
 | P-04 | | Hold Ctrl and turn the wheel; on a Mac also in Firefox | The image zooms. The page does not zoom or scroll | |
 | P-05 | Phone | D4 only: zoom with the trackpad, then with two fingers on the screen | Both have the same speed | #1579 |
 | P-06 | | D8 with a touch screen: zoom and drag with a finger, then with the mouse, in turn | Neither disturbs the other | #1579 |
-| P-07 | | Go into fullscreen | It works, and Escape leaves it. Remark: is a control missing? | #1571 |
+| P-07 | | Go into fullscreen | It works, and Escape leaves it. Remark: is a control missing? | |
 
 ## Video
 
@@ -126,7 +126,7 @@ Page: `index`. The players load from YouTube and Vimeo, so the device needs the 
 | :--- | :--- | :--- | :--- | :--- |
 | V-01 | Phone | "Open a video with captions", press play | It plays inside the lightbox. If "This item could not be loaded." comes instead, note it with the version of the system | |
 | V-02 | Phone | Go into the fullscreen of the video itself, turn the phone, go out again | The lightbox is still there; the arrows and the X work | |
-| V-03 | | On a computer: go into the fullscreen of the lightbox, then into that of the video, and out of the video | The button of the lightbox says what a press will do | #1571 |
+| V-03 | | On a computer: go into the fullscreen of the lightbox, then into that of the video, and out of the video | The button of the lightbox says what a press will do | |
 | V-04 | | "Open a YouTube and a Vimeo video", look before you press | You see a play button and the line "Playing this video loads content from YouTube." No player yet | |
 | V-05 | Phone | Press the play button once | Remark: does the video start, or does it ask for a second tap? The same for Vimeo | |
 | V-06 | | While it plays with sound, go to the next item. Go back, play again, press the X | Silence at once, both times | |
@@ -167,8 +167,9 @@ Page: `index`, "Open with all zoom buttons". Put the mouse away. In Safari on a 
 | K-04 | | Turn on a contrast theme (Windows: "Contrast themes"), do K-01 | Every control and its ring can be seen | |
 | K-05 | | Turn on "Reduce motion", reload, press the right arrow key | The images change without sliding | |
 | K-06 | | On `rtl`, press the left arrow key | It goes forward | |
-| K-07 | | On `csp`, press "Image", go into fullscreen and out, close | Both work, and nothing stands under "Violations" | #1571 |
+| K-07 | | On `csp`, press "Image", go into fullscreen and out, close | Both work, and nothing stands under "Violations" | |
 | K-08 | | On `calls`, go to the first link of each list and to the button "Open the third image". Press Enter, then Escape | Each opens, and afterwards the ring is around the same link or button | |
+| K-09 | | Go into fullscreen. Hold Escape for two seconds and let go, then press it again | The first press only leaves fullscreen, however long you hold it. The second closes the lightbox | |
 
 ## When a step says "no"
 
