@@ -116,6 +116,7 @@ describe( 'mount', () => {
 		expect( swiper.parameters ).toEqual( {
 			initialSlide: 2,
 			slidesPerView: 1,
+			updateOnWindowResize: false,
 			loop: true,
 			speed: 0,
 			keyboard: { enabled: false },

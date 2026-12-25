@@ -653,6 +653,37 @@ test( 'a press is a tap, and a drag is none', async ( { page } ) => {
 	] );
 } );
 
+for ( const loop of [ false, true ] ) {
+	test( `a move right after a new size of the stage stays, loop ${ loop }`, async ( {
+		page,
+	} ) => {
+		await open( page, { loop } );
+		// The frame after the size is told, behind what the slider does in it.
+		await page.locator( '.zenlightbox-stage' ).evaluate(
+			( stage: HTMLElement ) =>
+				new Promise< void >( ( done ) => {
+					const { clientWidth } = stage;
+					new ResizeObserver( () => {
+						if ( stage.clientWidth !== clientWidth ) {
+							requestAnimationFrame( () => {
+								const { engine } = window as unknown as Lab;
+								engine.next();
+								done();
+							} );
+						}
+					} ).observe( stage );
+					stage.style.inlineSize = '1000px';
+				} )
+		);
+		expect( await until( page, /settle/ ) ).toEqual( [
+			'change 1 api',
+			'settle 1',
+		] );
+		expect( await index( page ) ).toBe( 1 );
+		expect( await isInPlace( page ) ).toEqual( [ [ '1', true, 0 ] ] );
+	} );
+}
+
 test( 'a drag that the browser cancels ends', async ( { page } ) => {
 	await open( page );
 	const stageOf = page.locator( '.zenlightbox-stage' );

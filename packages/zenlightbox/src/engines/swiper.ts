@@ -64,6 +64,9 @@ const PARAMETERS = {
 	// Or a press on the next button is lost while a move runs.
 	loopPreventsSliding: false,
 	simulateTouch: true,
+	// The stage tells its size to update(). With loop Swiper would go back to the
+	// item of that time a frame later, also when the visitor has moved on.
+	updateOnWindowResize: false,
 };
 
 function findConstructor( given: SwiperConstructor | undefined ) {
