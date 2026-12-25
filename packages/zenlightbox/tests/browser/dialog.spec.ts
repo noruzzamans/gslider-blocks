@@ -149,6 +149,14 @@ const THEMES = {
 	'narrow buttons': 'button { max-width: 20px; max-height: 20px }',
 	'buttons nobody sees':
 		'button { opacity: 0; visibility: hidden; display: none }',
+	'buttons moved about':
+		'button { inset: 5px; translate: 9px; scale: 2; rotate: 9deg; clip-path: circle(3px); pointer-events: none }',
+	'a line and a margin on every icon':
+		'button svg { margin-right: 8px; stroke: red; stroke-width: 4px; opacity: 0.1 } path { stroke: red; opacity: 0.1; transform: scale(2) }',
+	'icons of another size':
+		'svg { min-width: 40px; max-width: 100%; height: auto; min-height: 40px; max-height: 10px }',
+	'icons moved about':
+		'svg, path { position: absolute; inset: 3px; transform: scale(2); translate: 9px; scale: 2; rotate: 9deg; display: none }',
 	'boxes of a fixed width':
 		'div { max-width: 600px; margin: 0 auto; padding: 20px; gap: 20px }',
 };
@@ -177,16 +185,34 @@ for ( const [ name, content ] of Object.entries( THEMES ) ) {
 		expect(
 			await button.evaluate( ( node ) => {
 				const { color, backgroundColor } = getComputedStyle( node );
-				const { fill } = getComputedStyle(
-					node.querySelector( 'path' )!
-				);
-				return [ color, backgroundColor, fill ];
+				const icon = node
+					.querySelector( 'svg' )!
+					.getBoundingClientRect();
+				const shape = node.querySelector( 'path' )!;
+				const drawn = shape.getBoundingClientRect();
+				const { x, y } = node.getBoundingClientRect();
+				const { fill, stroke, opacity } = getComputedStyle( shape );
+				return {
+					colors: [ color, backgroundColor, fill, stroke, opacity ],
+					icon: [ icon.x - x, icon.y - y, icon.width, icon.height ],
+					isSmall: drawn.width > 10 && drawn.width < 20,
+				};
 			} )
-		).toEqual( [
-			'rgb(255, 255, 255)',
-			'rgba(0, 0, 0, 0.8)',
-			'rgb(255, 255, 255)',
-		] );
+		).toEqual( {
+			colors: [
+				'rgb(255, 255, 255)',
+				'rgba(0, 0, 0, 0.8)',
+				'rgb(255, 255, 255)',
+				'none',
+				'1',
+			],
+			icon: [ 10, 10, 24, 24 ],
+			isSmall: true,
+		} );
+		await expect( page.locator( '.zenlightbox-wrapper' ) ).toHaveCSS(
+			'row-gap',
+			'0px'
+		);
 		await button.click();
 		await expect( page.locator( 'dialog' ) ).toHaveCount( 0 );
 		expect( await events( page ) ).toEqual( [ 'open', 'button', 'close' ] );

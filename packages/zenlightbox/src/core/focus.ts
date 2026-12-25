@@ -26,23 +26,17 @@ export function focusedElement(): Element | null {
 }
 
 /**
- * Whether the dialog shows a focus ring: when the opener, or what has focus, had
- * one. Safari does not focus a button that is clicked, and would take the click
- * for the keyboard: no ring then. Undefined leaves it to the browser.
+ * Whether the dialog shows a focus ring: when the opener, or what has focus, has
+ * one. Safari takes a click for the keyboard and would draw it around the whole
+ * window. Undefined leaves it to the browser.
  */
 export function hasFocusRing( opener: Element | null ): boolean | undefined {
 	try {
-		if ( ! opener ) {
-			return undefined;
-		}
-		if (
-			opener.matches( ':focus-visible' ) ||
-			focusedElement()?.matches( ':focus-visible' )
-		) {
-			return true;
-		}
-		// It knows better whether the last press was a key.
-		return opener.matches( ':focus-within' ) ? undefined : false;
+		return opener
+			? [ opener, focusedElement() ].some(
+					( element ) => element?.matches( ':focus-visible' )
+			  )
+			: undefined;
 	} catch {
 		return undefined;
 	}

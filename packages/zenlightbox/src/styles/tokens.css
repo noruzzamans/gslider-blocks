@@ -1,7 +1,7 @@
 /*
  * What a page may change. `:where()` weighs nothing, so a rule of the page for
  * `.zenlightbox`, or for a class of the option `className`, wins wherever its
- * stylesheet stands. A length needs its unit, also a zero.
+ * stylesheet stands.
  */
 :where(.zenlightbox) {
 	--zenlightbox-backdrop-color: #000;
@@ -27,4 +27,87 @@
 	--zenlightbox-focus-offset: -4px;
 	--zenlightbox-duration: 250ms;
 	--zenlightbox-easing: ease;
+}
+
+/*
+ * The type of those that can make a control unusable. A value of another type,
+ * such as `44` without a unit, then counts as the default. Firefox knows this
+ * from 128 on; before that such a value spoils the rule that uses it.
+ */
+@property --zenlightbox-backdrop-color {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: #000;
+}
+
+@property --zenlightbox-color {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: #fff;
+}
+
+@property --zenlightbox-edge {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 16px;
+}
+
+@property --zenlightbox-gap {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 8px;
+}
+
+@property --zenlightbox-stage-padding {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 16px;
+}
+
+@property --zenlightbox-control-size {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 44px;
+}
+
+@property --zenlightbox-icon-size {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 24px;
+}
+
+@property --zenlightbox-control-color {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: #fff;
+}
+
+@property --zenlightbox-control-background {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: rgb(0 0 0 / 0.5);
+}
+
+@property --zenlightbox-control-background-hover {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: rgb(0 0 0 / 0.8);
+}
+
+@property --zenlightbox-focus-color {
+	syntax: "<color>";
+	inherits: true;
+	initial-value: #fff;
+}
+
+@property --zenlightbox-focus-width {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 2px;
+}
+
+@property --zenlightbox-focus-offset {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: -4px;
 }

@@ -19,7 +19,7 @@ const TOKENS = ':where(.zenlightbox)';
 /** The only selectors outside the dialog, for `scrollLock: 'root'`. */
 const ROOT_LOCK =
 	/^html\.zenlightbox-scroll-lock(?![\w-])(\.[\w-]+)?( > body)?$/;
-const AT_RULES = [ 'import', 'media', 'supports', 'keyframes' ];
+const AT_RULES = [ 'import', 'media', 'supports', 'keyframes', 'property' ];
 
 const SIDE = '(top|right|bottom|left)';
 const PHYSICAL_PROPERTY = new RegExp(
@@ -32,7 +32,8 @@ const startsWith = ( selector: string, start: string ) =>
 	selector.startsWith( start ) &&
 	! /^[\w-]/.test( selector.slice( start.length ) );
 
-function checkSelector( selector: string ) {
+function checkSelector( given: string ) {
+	const selector = given.replace( /^dialog(?=\.)/, '' );
 	// Without its conditions.
 	const place = selector.replace( /:not\([^)]*\)|\[[^\]]*\]/g, '' );
 	if ( selector === TOKENS || ROOT_LOCK.test( place ) ) {
@@ -184,6 +185,9 @@ it.each( [
 	'@import url("./core.css");',
 	'@import "../a.css";',
 	'@font-face { font-family: a }',
+	'dialog { margin: 0 }',
+	'dialog.zenlightbox { margin: 0 }',
+	'dialog .zenlightbox .a { margin: 0 }',
 	'@keyframes fade { to { opacity: 0 } }',
 ] )( 'finds what is wrong in %s', ( css ) => {
 	expect( check( css ) ).not.toEqual( [] );
@@ -193,6 +197,7 @@ it.each( [
 	'.zenlightbox .a { margin-inline-end: env(safe-area-inset-right) }',
 	'.zenlightbox .a { inset: 0; margin: 0 auto; text-align: start }',
 	'@keyframes zenlightbox-fade { to { opacity: 0 } }',
+	'dialog.zenlightbox[open] { margin: 0 }',
 ] )( 'lets %s through', ( css ) => {
 	expect( check( css ) ).toEqual( [] );
 } );
@@ -231,4 +236,55 @@ it( 'has the custom properties of the list', () => {
 	}
 	expect( found ).toHaveLength( Object.keys( PROPERTIES ).length );
 	expect( Object.fromEntries( found ) ).toEqual( PROPERTIES );
+} );
+
+/** Those a wrong value of which would make a control unusable. */
+const TYPES = {
+	'<color>': [
+		'backdrop-color',
+		'color',
+		'control-color',
+		'control-background',
+		'control-background-hover',
+		'focus-color',
+	],
+	'<length>': [
+		'edge',
+		'gap',
+		'stage-padding',
+		'control-size',
+		'icon-size',
+		'focus-width',
+		'focus-offset',
+	],
+};
+
+it( 'gives these a type, and their default for a wrong value', () => {
+	const found: Record< string, object > = {};
+	for ( const name of files ) {
+		postcss.parse( read( name ) ).walkAtRules( 'property', ( rule ) => {
+			const values: Record< string, string > = {};
+			rule.walkDecls( ( { prop, value } ) => {
+				values[ prop ] = value;
+			} );
+			expect( found ).not.toHaveProperty( rule.params );
+			found[ rule.params ] = values;
+		} );
+	}
+	const wanted: Record< string, object > = {};
+	for ( const [ syntax, names ] of Object.entries( TYPES ) ) {
+		for ( const short of names ) {
+			const name = `--zenlightbox-${ short }` as keyof typeof PROPERTIES;
+			const value = PROPERTIES[ name ];
+			wanted[ name ] = {
+				syntax: `"${ syntax }"`,
+				inherits: 'true',
+				// The rule does not allow a var() here.
+				'initial-value': value.startsWith( 'var(' )
+					? PROPERTIES[ value.slice( 4, -1 ) as typeof name ]
+					: value,
+			};
+		}
+	}
+	expect( found ).toEqual( wanted );
 } );

@@ -1238,9 +1238,8 @@ it( 'shows a focus ring on the dialog when the opener had one', () => {
 			[ opener, FOCUS ],
 		] )
 	).toBe( true );
-	// A key after a click: the browser knows it, the opener has no ring yet.
-	expect( told( [ [ opener, FOCUS ] ] ) ).toBe( 'browser' );
-	// A click that gave the opener no focus.
+	// A click, whether or not it gave the opener focus.
+	expect( told( [ [ opener, FOCUS ] ] ) ).toBe( false );
 	expect( told( [] ) ).toBe( false );
 	other.focus( { preventScroll } );
 	expect( told( [ [ other, FOCUS ] ] ) ).toBe( false );

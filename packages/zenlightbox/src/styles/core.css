@@ -1,9 +1,10 @@
 /*
  * The dialog and its frame. Every selector has two parts, so that a rule of the
- * page such as `dialog[open]`, `button:hover` or `div:empty` does not win. What
+ * page such as `dialog[open]`, `button:hover` or `div:empty` does not win. The
+ * dialog has a third against `.fade:not(.show)`: a site may give it a class. What
  * could hide the dialog or move it is set here: it blocks the page behind it.
  */
-.zenlightbox[open] {
+dialog.zenlightbox[open] {
 	position: fixed;
 	inset: 0;
 	display: block;
@@ -105,6 +106,7 @@
 		.zenlightbox-error-retry
 	) {
 	position: relative;
+	inset: auto;
 	z-index: 1;
 	display: flex;
 	align-items: center;
@@ -135,7 +137,12 @@
 	letter-spacing: inherit;
 	text-transform: inherit;
 	opacity: 1;
+	pointer-events: auto;
 	transform: none;
+	translate: none;
+	scale: none;
+	rotate: none;
+	clip-path: none;
 	transition: none;
 	cursor: pointer;
 }
@@ -244,16 +251,34 @@
 	);
 }
 
+/* Themes give every icon of a button a margin, a line or a size. */
 .zenlightbox .zenlightbox-icon {
+	position: static;
 	display: block;
 	flex: none;
 	inline-size: var(--zenlightbox-icon-size);
+	min-inline-size: 0;
+	max-inline-size: none;
 	block-size: var(--zenlightbox-icon-size);
+	min-block-size: 0;
+	max-block-size: none;
+	margin: 0;
 	fill: currentcolor;
 }
 
 .zenlightbox .zenlightbox-icon path {
+	display: inline;
 	fill: inherit;
+}
+
+.zenlightbox .zenlightbox-icon,
+.zenlightbox .zenlightbox-icon path {
+	stroke: none;
+	opacity: 1;
+	transform: none;
+	translate: none;
+	scale: none;
+	rotate: none;
 }
 
 /* A transition can turn round when the lightbox closes amid the fade in. */

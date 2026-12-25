@@ -158,6 +158,84 @@ test( 'each custom property reaches its element', async ( { page } ) => {
 	} );
 } );
 
+for ( const [ name, value ] of [
+	[ 'color', 'fff' ],
+	[ 'control-color', 'fff' ],
+	[ 'control-background', 'black 50%' ],
+	[ 'focus-color', 'whit' ],
+	[ 'icon-size', '32' ],
+	[ 'control-size', '44' ],
+	[ 'edge', '1 6px' ],
+	[ 'focus-width', '3' ],
+	[ 'focus-offset', '3' ],
+] ) {
+	test( `"${ value }" for ${ name } counts as the default`, async ( {
+		page,
+	} ) => {
+		const look = async () => {
+			await open( page );
+			await page.keyboard.press( 'Tab' );
+			const styles = await closeButton( page ).evaluate( ( node ) =>
+				[ node, ...node.querySelectorAll( '*' ) ].map( ( element ) => {
+					const style = getComputedStyle( element );
+					const { x, y, width, height } =
+						element.getBoundingClientRect();
+					return [
+						[ x, y, width, height ],
+						style.color,
+						style.fill,
+						style.backgroundColor,
+						style.outline,
+						style.outlineOffset,
+						style.boxShadow,
+					];
+				} )
+			);
+			await page.keyboard.press( 'Escape' );
+			await expect( page.locator( 'dialog' ) ).toHaveCount( 0 );
+			return styles;
+		};
+		await addRules( page, 'body { color: #333 }', 'after' );
+		const before = await look();
+		await addRules(
+			page,
+			`.zenlightbox { --zenlightbox-${ name }: ${ value } }`,
+			'after'
+		);
+		expect( await look() ).toEqual( before );
+	} );
+}
+
+test( 'a zero needs no unit, and the root changes nothing', async ( {
+	page,
+} ) => {
+	await addRules(
+		page,
+		':root { --zenlightbox-control-size: 90px } .zenlightbox { --zenlightbox-edge: 0 }',
+		'after'
+	);
+	await open( page );
+	expect( await closeButton( page ).boundingBox() ).toEqual( {
+		x: 1280 - 44,
+		y: 0,
+		width: 44,
+		height: 44,
+	} );
+} );
+
+test( 'a class of a framework does not hide the dialog', async ( { page } ) => {
+	await addRules(
+		page,
+		'.modal { display: none; top: 9px } .fade:not(.show) { opacity: 0 }',
+		'after'
+	);
+	await open( page, { className: 'modal fade' } );
+	const dialog = page.locator( 'dialog' );
+	await expect( dialog ).toHaveCSS( 'opacity', '1' );
+	await expect( dialog ).toHaveCSS( 'display', 'block' );
+	expect( ( await dialog.boundingBox() )!.y ).toBe( 0 );
+} );
+
 test( 'no button is smaller than 24 pixels', async ( { page } ) => {
 	await addRules(
 		page,

@@ -405,7 +405,7 @@ The last seven belong to modules. They are on the instance from #1566 on, and ea
 - A `close` listener that moves focus has the last word.
 - The order at close is fixed: the dialog's own `close()`, removal of the tree, the return of focus, the `close` event.
 - When focus falls out of the open dialog, for example because a button was blurred by a press on the stage, one `focusout` listener brings it back to the dialog element (#1565).
-- **The focus ring of the dialog** shows after a key and not after a mouse. Safari focuses no button that is clicked, and would take the click for a key. So the ring follows the `opener`, or what has focus: with a `:focus-visible` there, the dialog has one, and when a click left the opener without focus, it has none. In every other case, and without an `opener`, the browser decides.
+- **The focus ring of the dialog** shows after a key and not after a mouse. Safari focuses no button that is clicked, and would take the click for a key. So the ring follows the `opener`, or what has focus: with a `:focus-visible` there the dialog has one, otherwise it has none. Without an `opener` the browser decides. In Firefox an opener that was clicked and got focus back has no ring of its own, so Enter on it gives the dialog none either.
 - One internal function, `moveFocus( element, focusVisible )` in `src/core/focus.ts`, moves focus, always with `preventScroll: true`. No other file of the package calls `focus()`.
 
 ### Keys
@@ -1265,7 +1265,8 @@ A pressed button is styled through `[aria-pressed="true"]`, a disabled one throu
 The defaults are set on `:where(.zenlightbox)`, which counts for nothing. A page changes one by setting it on `.zenlightbox`, or on a class given through the option `className`, and wins wherever its stylesheet is loaded. No colour and no size is written by script.
 
 - A property on `:root` or `body` changes nothing: the default on the dialog is nearer.
-- A length needs its unit, also `0px`. One without makes the whole rule that uses it invalid.
+- The seven lengths and the six colours up to `--zenlightbox-focus-offset` in this table have a type, given with `@property`. A value of another type, such as `44` without a unit or a gradient for a colour, counts as the default, and `0` needs no unit. Firefox has this from version 128 on. In 112 to 127 such a value spoils the rule that uses it, and the icon or the focus ring may be gone.
+- A class name in `className` should be one of the site's own. Rules that a theme or a framework has for a common name such as `fade` or `modal` count for the dialog too.
 - The font size counts for the dialog, and what is inside inherits it. An element that needs another size takes `em` of that. A page that sets the property in `em` gets that part of the size of its `<body>`.
 - `inherit` as the font family is the font that the dialog inherits, so that of `<body>`.
 
@@ -1327,7 +1328,7 @@ Five more are written by the script and are not meant for themes:
 - `touch-action` is `none` on the wrapper and with it on the stage, and `pan-y` on the caption. `overscroll-behavior` is `contain` on the dialog and on the caption.
 - The dialog is `100dvh` high, and `100vh` where a browser does not know that unit.
 - A control at an edge keeps `max( 16px, env( safe-area-inset-… ) )` from it. At the side it takes the larger of the left and the right inset, so one rule holds in both directions.
-- Every control is in one list of selectors in `core.css`: `zenlightbox-button`, `zenlightbox-close`, `zenlightbox-arrow`, `zenlightbox-pan-button` and `zenlightbox-error-retry`. The rule sets size, colours, corner radius and states, and what a plain rule of a theme for `button` could use to hide or stretch one. A new control joins the list and brings its place only.
+- Every control is in one list of selectors in `core.css`: `zenlightbox-button`, `zenlightbox-close`, `zenlightbox-arrow`, `zenlightbox-pan-button` and `zenlightbox-error-retry`. The rule sets size, colours, corner radius and states, and what a plain rule of a theme for `button`, `svg` or `path` could use to hide, move or stretch one. A new control joins the list and brings its place only.
 - A theme that insists with `button { … !important }` changes colours, padding, corner radius and size of the controls. Only the focus ring has `!important` itself.
 - The dialog takes over the font, the font weight and the direction of the page, but not what the page sets for its own text: capitals, letter and word spacing, alignment, indent, shadow, italics, line breaks and the pointer.
 - The focus ring is an `outline`, and an icon button has a transparent border, so forced colours draw both.
@@ -1621,7 +1622,8 @@ The icons are drawn for this project.
 | 2026-12-25 | One key listener outside the dialog, on `<html>` | A key without focus goes to the body and scrolled the page. It acts only then, and only while no other modal dialog lies above | Bringing focus back: that is #1565, and a key may come before it | Decided, #1559 |
 | 2026-12-25 | That padding is on the logical end side | Safari draws the scrollbar of a right-to-left page on the left | `padding-right` | Decided, #1559 |
 | 2026-12-25 | The defaults of the custom properties are on `:where(.zenlightbox)` | A page wins with one class, also when its stylesheet is loaded first | On `.zenlightbox`: the order of the files decides | Decided, #1560 |
-| 2026-12-25 | The dialog shows its focus ring when the opener had one, and none after a click that gave the opener no focus | Safari draws a ring around the whole window after a click | The choice of the browser alone; no ring at all | Decided, #1560 |
+| 2026-12-25 | The dialog shows its focus ring only when the opener, or what has focus, had one | Safari draws a ring around the whole window after a click | The choice of the browser alone; no ring at all | Decided, #1560 |
+| 2026-12-25 | Lengths and colours of the controls are registered with `@property` | A typing error, such as a number without a unit, made the icon invisible, the button 2 pixels wide or the focus ring vanish. Now it counts as the default. It costs about 150 bytes compressed, and the rules stay as they are | A second, fixed value in each rule: more rules, and it covers fewer mistakes, but Firefox 112 to 127 too | Decided, #1560 |
 | 2026-12-25 | `!important` on the outline of the focus ring, and nowhere else | Many themes remove every outline with it, and a visitor with a keyboard would not see where they are | None: the ring is gone there | Decided, #1560 |
 | 2026-12-25 | The dialog resets the text styles that a page sets for its own text, but not font, weight, direction or language | Capitals, wide letters or a hidden pointer of the page are not meant for the lightbox; the others are the choice of the site or belong to the language | No reset; `all: initial` | Decided, #1560 |
 | 2026-12-25 | `className` drops names that start with `is-`, `has-` or `zenlightbox` | They are the states and parts of the library: `is-open` from a site would take the fade away | Any name | Decided, #1560 |
