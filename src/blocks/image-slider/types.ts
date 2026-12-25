@@ -1,8 +1,7 @@
+import type { Device, Responsive } from '@Utils/types';
 import type attributes from './attributes';
 
-export type Device = 'Desktop' | 'Tablet' | 'Mobile';
-
-export type Responsive< Value > = Record< Device, Value >;
+export type { Device, Responsive };
 
 /** CSS properties and their values. */
 export type Styles = Record< string, string | undefined >;

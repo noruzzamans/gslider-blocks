@@ -1,18 +1,40 @@
 import { store as blockEditorStore } from '@wordpress/block-editor';
 import { useDispatch, useSelect } from '@wordpress/data';
+import type { select as wpSelect } from '@wordpress/data';
 import { useEffect, useRef } from '@wordpress/element';
 
+type BlockEditorSelectors = ReturnType<
+	typeof wpSelect< typeof blockEditorStore >
+>;
+
+interface EditorSelectors {
+	getCurrentPost?: () => { content?: string | { raw?: string } } | null;
+}
+
+interface UseBlockIdGeneratorParams {
+	clientId: string;
+	blockId?: string;
+	blockPrefix: string;
+	isSelected: boolean;
+	attributes: Record< string, unknown >;
+	setAttributes: ( attributes: { blockId: string } ) => void;
+	excludeKeys?: string[];
+}
+
 let mountSequence = 0;
-const clientMountOrder = new Map();
+const clientMountOrder = new Map< string, number >();
 
 /**
  * Resolve the nearest `core/block` synced pattern ancestor for a block client ID.
  *
- * @param {Object} editorSelectors Selectors from `core/block-editor`.
- * @param {string} targetClientId  Block client ID to inspect.
- * @return {Object|null} Synced pattern wrapper client ID, or null.
+ * @param editorSelectors Selectors from `core/block-editor`.
+ * @param targetClientId  Block client ID to inspect.
+ * @return Synced pattern wrapper client ID, or null.
  */
-const getNearestSyncedPattern = ( editorSelectors, targetClientId ) => {
+const getNearestSyncedPattern = (
+	editorSelectors: BlockEditorSelectors,
+	targetClientId: string
+) => {
 	if (
 		typeof editorSelectors?.getBlockParents !== 'function' ||
 		typeof editorSelectors?.getBlockName !== 'function'
@@ -36,19 +58,19 @@ const getNearestSyncedPattern = ( editorSelectors, targetClientId ) => {
 /**
  * Determine whether another active block owns `blockId` so this block must regenerate it.
  *
- * @param {Object}   editorSelectors Selectors from `core/block-editor`.
- * @param {string}   clientId        Current block's runtime client ID.
- * @param {string}   blockId         Current persisted `blockId` attribute.
- * @param {string}   blockPrefix     Prefix used for generated IDs (e.g. 'gslider').
- * @param {Function} [getMountOrder] Optional lookup returning numeric mount sequence for a client ID.
- * @return {boolean} True when `blockId` collides with another block and belongs elsewhere.
+ * @param editorSelectors Selectors from `core/block-editor`.
+ * @param clientId        Current block's runtime client ID.
+ * @param blockId         Current persisted `blockId` attribute.
+ * @param blockPrefix     Prefix used for generated IDs (e.g. 'gslider').
+ * @param getMountOrder   Optional lookup returning numeric mount sequence for a client ID.
+ * @return True when `blockId` collides with another block and belongs elsewhere.
  */
 export const hasCollidingBlockId = (
-	editorSelectors,
-	clientId,
-	blockId,
-	blockPrefix,
-	getMountOrder
+	editorSelectors: BlockEditorSelectors,
+	clientId: string,
+	blockId: string | undefined,
+	blockPrefix: string,
+	getMountOrder?: ( id: string ) => number | undefined
 ) => {
 	if ( ! blockId || ! clientId || typeof clientId !== 'string' ) {
 		return false;
@@ -109,7 +131,8 @@ export const hasCollidingBlockId = (
 	}
 
 	// Prefer the block whose clientId created the ID, then blocks mounted earlier (before paste), then document order.
-	const expectedForId = ( id ) => `${ blockPrefix }-${ id.slice( 0, 8 ) }`;
+	const expectedForId = ( id: string ) =>
+		`${ blockPrefix }-${ id.slice( 0, 8 ) }`;
 	let ownerClientId = matchingClientIds.find(
 		( id ) => blockId === expectedForId( id )
 	);
@@ -140,14 +163,14 @@ export const hasCollidingBlockId = (
  * for the duplicate while preserving existing blocks on normal post reloads. It also
  * falls back to regenerating on style changes when no colliding original remains.
  *
- * @param {Object}   params
- * @param {string}   params.clientId      - Block's unique client ID
- * @param {string}   params.blockId       - Current block ID attribute
- * @param {string}   params.blockPrefix   - Prefix for the block ID (e.g., 'fb-testimonial')
- * @param {boolean}  params.isSelected    - Whether the block is currently selected
- * @param {Object}   params.attributes    - All block attributes
- * @param {Function} params.setAttributes - Function to update attributes
- * @param {string[]} [params.excludeKeys] - Additional keys to exclude from change detection
+ * @param params
+ * @param params.clientId      - Block's unique client ID
+ * @param params.blockId       - Current block ID attribute
+ * @param params.blockPrefix   - Prefix for the block ID (e.g., 'fb-testimonial')
+ * @param params.isSelected    - Whether the block is currently selected
+ * @param params.attributes    - All block attributes
+ * @param params.setAttributes - Function to update attributes
+ * @param params.excludeKeys   - Additional keys to exclude from change detection
  */
 const useBlockIdGenerator = ( {
 	clientId,
@@ -157,7 +180,7 @@ const useBlockIdGenerator = ( {
 	attributes,
 	setAttributes,
 	excludeKeys = [],
-} ) => {
+}: UseBlockIdGeneratorParams ) => {
 	// Track previous attributes to detect style changes
 	const prevAttributesRef = useRef( attributes );
 
@@ -171,7 +194,9 @@ const useBlockIdGenerator = ( {
 	// belongs to this document, so it is kept even though the runtime clientId
 	// (and with it expectedIdPrefix) changes on every editor load.
 	const savedContent = useSelect( ( select ) => {
-		const content = select( 'core/editor' )?.getCurrentPost?.()?.content;
+		const content = (
+			select( 'core/editor' ) as EditorSelectors | undefined
+		 )?.getCurrentPost?.()?.content;
 		if ( typeof content === 'string' ) {
 			return content;
 		}

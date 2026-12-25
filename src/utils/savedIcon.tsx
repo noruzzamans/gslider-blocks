@@ -8,7 +8,7 @@
  * every browser that had not loaded the library before. save() and the deprecated versions print their icons through
  * this module instead. The markup is the same as renderSVG() prints.
  */
-import type { ReactNode, SVGProps } from 'react';
+import type { SVGProps } from 'react';
 import fetchSvgIcons from '@Components/icon-picker/components/fetchSvgicons';
 import parseSVG from '@Components/icon-picker/components/icon-picker/controls/parseIcon';
 import {
@@ -17,7 +17,7 @@ import {
 	getPageState,
 	keepLibrary,
 } from './iconLibrary';
-import type { IconLibrary } from './types';
+import type { IconLibrary, Save } from './types';
 
 // The drawings renderSVG() has for these icons in place of the library's.
 const ALIGN_SHAPES: Record< string, SVGProps< SVGPathElement > > = {
@@ -40,8 +40,6 @@ const ALIGN_SHAPES: Record< string, SVGProps< SVGPathElement > > = {
 		d: 'M0 0H18V2H0V0ZM0 5.00001H18V7.00001H0V5.00001ZM0 10H18V12H0V10Z',
 	},
 };
-
-type Save = ( props: object ) => ReactNode;
 
 let printsIcons = true;
 

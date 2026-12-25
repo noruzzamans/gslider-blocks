@@ -16,11 +16,34 @@
  *
  * @package
  */
+import type { Swiper, SwiperOptions } from 'swiper/types';
+import type { Responsive } from './types';
+
+type SwiperConstructor = new (
+	element: HTMLElement,
+	settings: SwiperOptions
+) => Swiper;
+
+/** A number, also as a string, or one per device. */
+type ResponsiveValue =
+	| string
+	| number
+	| Partial< Responsive< string | number > >
+	| null
+	| undefined;
+
+/** The attribute `data-animation-settings`. */
+interface AnimationSettings {
+	duration?: ResponsiveValue;
+	delay?: ResponsiveValue;
+	offset?: ResponsiveValue;
+	easing?: string;
+}
 
 /**
  * Check whether the user has requested reduced motion in system/browser settings.
  *
- * @return {boolean} True when prefers-reduced-motion: reduce matches.
+ * @return True when prefers-reduced-motion: reduce matches.
  */
 export function prefersReducedMotion() {
 	return (
@@ -33,10 +56,12 @@ export function prefersReducedMotion() {
 /**
  * Subscribe to changes in the user's reduced-motion preference.
  *
- * @param {Function} callback Invoked with the updated reduced-motion boolean.
- * @return {Function} Unsubscribe cleanup callback.
+ * @param callback Invoked with the updated reduced-motion boolean.
+ * @return Unsubscribe cleanup callback.
  */
-export function onReducedMotionChange( callback ) {
+export function onReducedMotionChange(
+	callback: ( reduceMotion: boolean ) => void
+) {
 	if (
 		typeof window === 'undefined' ||
 		typeof window.matchMedia !== 'function' ||
@@ -46,7 +71,8 @@ export function onReducedMotionChange( callback ) {
 	}
 
 	const mediaQuery = window.matchMedia( '(prefers-reduced-motion: reduce)' );
-	const handleChange = ( event ) => callback( Boolean( event.matches ) );
+	const handleChange = ( event: MediaQueryListEvent ) =>
+		callback( Boolean( event.matches ) );
 
 	if ( typeof mediaQuery.addEventListener === 'function' ) {
 		mediaQuery.addEventListener( 'change', handleChange );
@@ -64,9 +90,9 @@ export function onReducedMotionChange( callback ) {
 /**
  * Apply reduced-motion overrides to a Swiper settings object before init.
  *
- * @param {Object} settings Mutable Swiper configuration object.
+ * @param settings Mutable Swiper configuration object.
  */
-export function applyReducedMotionSwiperSettings( settings ) {
+export function applyReducedMotionSwiperSettings( settings: SwiperOptions ) {
 	if ( ! settings || ! prefersReducedMotion() ) {
 		return;
 	}
@@ -81,17 +107,20 @@ export function applyReducedMotionSwiperSettings( settings ) {
 	}
 }
 
-const trackedReducedMotionSliders = new Map();
+const trackedReducedMotionSliders = new Map< HTMLElement, SwiperConstructor >();
 let isReducedMotionListenerBound = false;
 
 /**
  * Register a frontend carousel container so live prefers-reduced-motion changes
  * stop or restore active Swiper instances without requiring a reload.
  *
- * @param {HTMLElement} sliderContainer Carousel wrapper element.
- * @param {Function}    SwiperClass     Global Swiper constructor.
+ * @param sliderContainer Carousel wrapper element.
+ * @param SwiperClass     Global Swiper constructor.
  */
-export function registerReducedMotionSwiper( sliderContainer, SwiperClass ) {
+export function registerReducedMotionSwiper(
+	sliderContainer: HTMLElement,
+	SwiperClass: SwiperConstructor
+) {
 	if ( ! sliderContainer || ! SwiperClass ) {
 		return;
 	}
@@ -110,7 +139,9 @@ export function registerReducedMotionSwiper( sliderContainer, SwiperClass ) {
 				return;
 			}
 
-			const swiperEl = container.querySelector( '.swiper' );
+			const swiperEl = container.querySelector<
+				HTMLElement & { swiper?: Swiper }
+			>( '.swiper' );
 			const swiper = swiperEl && swiperEl.swiper;
 			if ( ! swiper || swiper.destroyed ) {
 				return;
@@ -130,7 +161,7 @@ export function registerReducedMotionSwiper( sliderContainer, SwiperClass ) {
 						enabled: false,
 					};
 				} else {
-					swiper.params.autoplay = false;
+					( swiper.params as SwiperOptions ).autoplay = false;
 				}
 				if ( swiper.params.breakpoints ) {
 					Object.values( swiper.params.breakpoints ).forEach(
@@ -194,11 +225,11 @@ function getCurrentBreakpoint() {
  * Resolve a responsive value that may be a plain number OR a
  * { Desktop, Tablet, Mobile } object.  Falls back to `fallback`.
  *
- * @param {number|object} value    Raw parsed JSON value.
- * @param {number}        fallback Default if unresolvable.
+ * @param  value    Raw parsed JSON value.
+ * @param  fallback Default if unresolvable.
  * @return {number}
  */
-export function resolveResponsive( value, fallback ) {
+export function resolveResponsive( value: ResponsiveValue, fallback: number ) {
 	if ( value === null || value === undefined ) {
 		return fallback;
 	}
@@ -207,15 +238,20 @@ export function resolveResponsive( value, fallback ) {
 		// Walk up breakpoints if current is not set
 		if ( bp === 'Mobile' ) {
 			return parseFloat(
-				value.Mobile ?? value.Tablet ?? value.Desktop ?? fallback
+				( value.Mobile ??
+					value.Tablet ??
+					value.Desktop ??
+					fallback ) as string
 			);
 		}
 		if ( bp === 'Tablet' ) {
-			return parseFloat( value.Tablet ?? value.Desktop ?? fallback );
+			return parseFloat(
+				( value.Tablet ?? value.Desktop ?? fallback ) as string
+			);
 		}
-		return parseFloat( value.Desktop ?? fallback );
+		return parseFloat( ( value.Desktop ?? fallback ) as string );
 	}
-	return parseFloat( value ) || fallback;
+	return parseFloat( value as string ) || fallback;
 }
 
 /**
@@ -227,19 +263,21 @@ export function resolveResponsive( value, fallback ) {
  *  - offset    {number|object} %  — how far into viewport to trigger (responsive)
  *  - easing    {string}            — CSS timing function
  *
- * @param {HTMLElement} wrapper The block wrapper element.
+ * @param wrapper The block wrapper element.
  */
-export function initEntranceAnimations( wrapper ) {
+export function initEntranceAnimations( wrapper: HTMLElement ) {
 	if ( prefersReducedMotion() ) {
 		return;
 	}
 
-	const cards = wrapper.querySelectorAll( '.gslider-has-entrance-anim' );
+	const cards = wrapper.querySelectorAll< HTMLElement >(
+		'.gslider-has-entrance-anim'
+	);
 	if ( ! cards.length ) {
 		return;
 	}
 
-	let settings = {};
+	let settings: AnimationSettings = {};
 	try {
 		const raw = wrapper.dataset.animationSettings;
 		if ( raw ) {
@@ -272,7 +310,8 @@ export function initEntranceAnimations( wrapper ) {
 		( entries ) => {
 			entries.forEach( ( entry ) => {
 				if ( entry.isIntersecting ) {
-					entry.target.style.visibility = 'visible';
+					( entry.target as HTMLElement ).style.visibility =
+						'visible';
 					observer.unobserve( entry.target ); // fire-and-forget
 				}
 			} );
@@ -289,9 +328,9 @@ export function initEntranceAnimations( wrapper ) {
  *
  * Reads from wrapper's data-stagger-delay attribute (number or JSON object in ms).
  *
- * @param {HTMLElement} wrapper The block wrapper element.
+ * @param wrapper The block wrapper element.
  */
-export function applyStaggerDelays( wrapper ) {
+export function applyStaggerDelays( wrapper: HTMLElement ) {
 	if ( prefersReducedMotion() || wrapper.dataset.staggerEnabled !== '1' ) {
 		return;
 	}
@@ -299,13 +338,15 @@ export function applyStaggerDelays( wrapper ) {
 	const rawDelay = wrapper.dataset.staggerDelay;
 	let staggerMs;
 	try {
-		const parsed = JSON.parse( rawDelay );
+		const parsed = JSON.parse( rawDelay! );
 		staggerMs = resolveResponsive( parsed, 100 );
 	} catch ( e ) {
-		staggerMs = parseInt( rawDelay ) || 100;
+		staggerMs = parseInt( rawDelay! ) || 100;
 	}
 
-	const cards = wrapper.querySelectorAll( '.gslider-has-entrance-anim' );
+	const cards = wrapper.querySelectorAll< HTMLElement >(
+		'.gslider-has-entrance-anim'
+	);
 
 	cards.forEach( ( card, index ) => {
 		const current = parseFloat( card.style.animationDelay ) || 0;
@@ -318,14 +359,15 @@ export function applyStaggerDelays( wrapper ) {
  * Reads responsive values from wrapper's data-tilt-* attributes.
  * Automatically re-evaluates on window resize to match breakpoint.
  *
- * @param {HTMLElement} wrapper The block wrapper element.
+ * @param wrapper The block wrapper element.
  */
-export function initCardTilt( wrapper ) {
+export function initCardTilt( wrapper: HTMLElement ) {
 	if ( prefersReducedMotion() ) {
 		return;
 	}
 
-	const cards = wrapper.querySelectorAll( '.gslider-has-tilt' );
+	const cards =
+		wrapper.querySelectorAll< HTMLElement >( '.gslider-has-tilt' );
 	if ( ! cards.length ) {
 		return;
 	}
@@ -334,26 +376,26 @@ export function initCardTilt( wrapper ) {
 		let maxAngle, perspective, scale, speed;
 		try {
 			maxAngle = resolveResponsive(
-				JSON.parse( wrapper.dataset.tiltMax ),
+				JSON.parse( wrapper.dataset.tiltMax! ),
 				12
 			);
 			perspective = resolveResponsive(
-				JSON.parse( wrapper.dataset.tiltPerspective ),
+				JSON.parse( wrapper.dataset.tiltPerspective! ),
 				800
 			);
 			scale = resolveResponsive(
-				JSON.parse( wrapper.dataset.tiltScale ),
+				JSON.parse( wrapper.dataset.tiltScale! ),
 				1.02
 			);
 			speed = resolveResponsive(
-				JSON.parse( wrapper.dataset.tiltSpeed ),
+				JSON.parse( wrapper.dataset.tiltSpeed! ),
 				400
 			);
 		} catch ( e ) {
-			maxAngle = parseFloat( wrapper.dataset.tiltMax ) || 12;
-			perspective = parseFloat( wrapper.dataset.tiltPerspective ) || 800;
-			scale = parseFloat( wrapper.dataset.tiltScale ) || 1.02;
-			speed = parseInt( wrapper.dataset.tiltSpeed ) || 400;
+			maxAngle = parseFloat( wrapper.dataset.tiltMax! ) || 12;
+			perspective = parseFloat( wrapper.dataset.tiltPerspective! ) || 800;
+			scale = parseFloat( wrapper.dataset.tiltScale! ) || 1.02;
+			speed = parseInt( wrapper.dataset.tiltSpeed! ) || 400;
 		}
 		return { maxAngle, perspective, scale, speed };
 	}
@@ -362,7 +404,7 @@ export function initCardTilt( wrapper ) {
 		card.style.transformStyle = 'preserve-3d';
 		card.style.willChange = 'transform';
 
-		let rect = null;
+		let rect: DOMRect | null = null;
 
 		const updateRect = () => {
 			rect = card.getBoundingClientRect();

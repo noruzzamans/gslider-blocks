@@ -1,3 +1,12 @@
+import type { ReactNode } from 'react';
+
+export type Device = 'Desktop' | 'Tablet' | 'Mobile';
+
+export type Responsive< Value > = Record< Device, Value >;
+
+/** save() of a block, of any version. */
+export type Save = ( props: object ) => ReactNode;
+
 export interface IconShape {
 	width: number;
 	height: number;

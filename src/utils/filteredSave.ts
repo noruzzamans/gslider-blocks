@@ -11,17 +11,23 @@
  * WordPress dependencies
  */
 import { createElement, Fragment, isValidElement } from '@wordpress/element';
+import type { ReactElement, ReactNode } from 'react';
+import type { Save } from './types';
+
+type Props = Record< string, unknown >;
+
+type Change = ( props: Props, type: ReactElement[ 'type' ] ) => Props;
 
 /**
  * Changes the props of an element and of everything inside it. What a component
  * prints is not known here, so a component stays as it is.
  *
- * @param {*}        node   What save() returned, or a part of it.
- * @param {Function} change Gets the props of an element without its children,
- *                          and its type. Returns the new props.
- * @return {*} The same with the new props. The input is not changed.
+ * @param node   What save() returned, or a part of it.
+ * @param change Gets the props of an element without its children,
+ *               and its type. Returns the new props.
+ * @return The same with the new props. The input is not changed.
  */
-const withChangedProps = ( node, change ) => {
+const withChangedProps = ( node: ReactNode, change: Change ): ReactNode => {
 	if ( Array.isArray( node ) ) {
 		return node.map( ( child ) => withChangedProps( child, change ) );
 	}
@@ -44,10 +50,14 @@ const withChangedProps = ( node, change ) => {
 		: createElement( node.type, props, inside );
 };
 
-const copyVersions = ( versions, change ) =>
+const copyVersions = < Version extends { save: Save } >(
+	versions: Version[],
+	change: Change
+) =>
 	versions.map( ( version ) => ( {
 		...version,
-		save: ( props ) => withChangedProps( version.save( props ), change ),
+		save: ( props: object ) =>
+			withChangedProps( version.save( props ), change ),
 	} ) );
 
 /**
@@ -56,12 +66,15 @@ const copyVersions = ( versions, change ) =>
  * They belong at the end of the deprecated versions, so content that matches a
  * version as it is, is read as before.
  *
- * @param {Object[]}   versions      Versions of the block, newest first.
- * @param {string[][]} attributeSets The attributes that one filter takes out,
- *                                   as in JSX, one list per filter.
- * @return {Object[]} A copy of each version for each list that is not empty.
+ * @param versions      Versions of the block, newest first.
+ * @param attributeSets The attributes that one filter takes out,
+ *                      as in JSX, one list per filter.
+ * @return A copy of each version for each list that is not empty.
  */
-export const withoutAttributes = ( versions, attributeSets ) =>
+export const withoutAttributes = < Version extends { save: Save } >(
+	versions: Version[],
+	attributeSets: string[][]
+) =>
 	attributeSets
 		.filter( ( names ) => names.length )
 		.flatMap( ( names ) =>
@@ -82,15 +95,19 @@ export const withoutAttributes = ( versions, attributeSets ) =>
  *
  * They belong at the end of the deprecated versions, like the ones above.
  *
- * @param {Object[]} versions Versions of the block, newest first.
- * @return {Object[]} A copy of each version.
+ * @param versions Versions of the block, newest first.
+ * @return A copy of each version.
  */
-export const withNoopener = ( versions ) =>
+export const withNoopener = < Version extends { save: Save } >(
+	versions: Version[]
+) =>
 	copyVersions( versions, ( props, type ) => {
 		if ( type !== 'a' || typeof props.target !== 'string' ) {
 			return { ...props };
 		}
-		const words = ( props.rel ?? '' ).split( /\s+/ ).filter( Boolean );
+		const words = ( ( props.rel ?? '' ) as string )
+			.split( /\s+/ )
+			.filter( Boolean );
 		return {
 			...props,
 			rel: [ ...new Set( [ ...words, 'noopener' ] ) ].join( ' ' ),

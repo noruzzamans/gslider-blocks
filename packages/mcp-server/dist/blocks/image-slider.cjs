@@ -4703,7 +4703,7 @@ var generateImageSliderStyle = (attributes2) => {
 };
 var styling_default = generateImageSliderStyle;
 
-// ../../src/utils/filteredSave.js
+// ../../src/utils/filteredSave.ts
 var import_element = require("@wordpress/element");
 var withChangedProps = (node, change) => {
   if (Array.isArray(node)) {
