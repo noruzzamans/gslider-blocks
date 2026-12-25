@@ -164,6 +164,26 @@ describe( 'readKeys', () => {
 		expectNoPollution();
 	} );
 
+	it( 'takes nothing from a prototype that the page has changed', () => {
+		const extra = { default: 7, read: 'x', flag: false, width: 5 };
+		for ( const [ key, value ] of Object.entries( extra ) ) {
+			Object.defineProperty( Object.prototype, key, {
+				value,
+				configurable: true,
+			} );
+		}
+		try {
+			const result = readKeys( {}, TABLE );
+			expect( Object.keys( result ) ).toEqual( Object.keys( DEFAULTS ) );
+			expect( result.flag ).toBe( true );
+		} finally {
+			for ( const key of Object.keys( extra ) ) {
+				Reflect.deleteProperty( Object.prototype, key );
+			}
+		}
+		expectNoPollution();
+	} );
+
 	it( 'reads a value once and keeps the one it checked', () => {
 		const values = [ 2, 'later' ];
 		const get = vi.fn( () => values.shift() );

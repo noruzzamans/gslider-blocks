@@ -140,9 +140,10 @@ export function readKeys< const T extends KeyTable >(
 			// A getter or a proxy that throws.
 			dropped?.push( key );
 		}
-		if ( 'read' in spec ) {
+		// A script of the page may have added a "default" to every object.
+		if ( spec.type === 'object' ) {
 			value = spec.read( value );
-		} else if ( value === undefined && 'default' in spec ) {
+		} else if ( value === undefined && Object.hasOwn( spec, 'default' ) ) {
 			value = spec.default;
 		}
 		if ( value !== undefined ) {
