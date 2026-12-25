@@ -49,6 +49,9 @@ export const PAN_STEP = 80;
 export const WHEEL_ZOOM_RATE = 0.002;
 export const PINCH_ZOOM_RATE = 0.01;
 
+/** Two fingers that are closer when they land start no pinch, in CSS pixels. */
+export const PINCH_MIN_DISTANCE = 10;
+
 /** Quiet time that ends a zoom with the wheel or a trackpad, in ms. */
 export const ZOOM_SETTLE_DELAY = 150;
 

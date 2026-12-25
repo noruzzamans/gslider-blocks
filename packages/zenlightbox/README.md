@@ -13,7 +13,7 @@ ZenLightbox shows images and videos of a page in a layer above it. It is built o
 Three facts to know before you choose it:
 
 - **You supply the slide engine.** Version 1 moves between items through Swiper, which is not part of the package. See [Requirements](#requirements).
-- **There is no fullscreen button on an iPhone, and no zoom with two fingers in this version.** See [Browser support and limits](#browser-support-and-limits).
+- **There is no fullscreen button on an iPhone, and the zoom with two fingers is not yet tried on a phone.** See [Browser support and limits](#browser-support-and-limits).
 - **A YouTube or Vimeo item contacts the video host only after a press on play.** See [Privacy and page policy](#privacy-and-page-policy).
 
 ## Requirements
@@ -296,6 +296,7 @@ const lightbox = createLightbox( { items, engine, modules: [ counter, caption ] 
 | clicks the image with a mouse or a pen | Zooms to that place, and back | `zoomClick: false` |
 | turns the mouse wheel | Zooms at the pointer | `zoomWheel: false` |
 | pinches on a trackpad | The same | `zoom: false` |
+| moves two fingers on a touch screen | Zooms around the place between them | `zoom: false` |
 | presses `+`, `=`, `-` or `0` | In, in, out, and back to the fitted image | `shortcuts: false` |
 
 While an image is zoomed, the arrow keys and four buttons move it, and a drag does not change the item. A change of item takes the zoom back.
@@ -311,7 +312,7 @@ const lightbox = createLightbox( {
 } );
 ```
 
-On a touch screen the buttons zoom. Two fingers and a double tap do not zoom the image.
+The zoom with two fingers was tested with events made by a script and is not yet tried on a phone. One finger does not move a zoomed image yet, the four buttons do. A double tap does not zoom.
 
 ### Slideshow
 
@@ -743,7 +744,7 @@ In Firefox 110 and 111 the lightbox opens, but those versions ignore the attribu
 **Known limits of this version**
 
 - **Nobody has tried it by hand on a phone or a tablet, or with a screen reader.** The list of those checks is in the repository, in `docs/manual-checks.md`.
-- **No zoom with two fingers and no double tap to zoom.** On a touch screen, use the zoom buttons.
+- **Zoom with two fingers is not yet tried on a phone.** One finger does not move a zoomed image, and a double tap does not zoom. The buttons do both.
 - **No fullscreen button on an iPhone.** Its browsers have fullscreen for videos only, so a video keeps the one of its own controls.
 - **Captions** are text or an element built in code, never a string of markup.
 - **Attributes** carry the fields of an item and no options.

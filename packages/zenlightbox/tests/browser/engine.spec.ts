@@ -298,6 +298,53 @@ test( 'a drag from an element with zenlightbox-no-drag moves nothing', async ( {
 	expect( await read( page ) ).toEqual( [] );
 } );
 
+for ( const loop of [ false, true ] ) {
+	test( `setDragEnabled( false ) cancels a drag that has begun, loop ${ loop }`, async ( {
+		page,
+	} ) => {
+		await open( page, { at: 1, loop } );
+		await page.evaluate( async () => {
+			const { engine } = window as unknown as Lab;
+			const slide = document.querySelector( '.is-current' )!;
+			const send = ( type: string, clientX: number ) =>
+				slide.dispatchEvent(
+					new PointerEvent( type, {
+						pointerId: 7,
+						pointerType: 'touch',
+						isPrimary: true,
+						bubbles: true,
+						cancelable: true,
+						composed: true,
+						clientX,
+						clientY: 450,
+					} )
+				);
+			send( 'pointerdown', 680 );
+			for ( const x of [ 670, 660, 650, 640 ] ) {
+				send( 'pointermove', x );
+			}
+			await null;
+			engine.setDragEnabled( false );
+			// The finger goes on, and comes up within 300 ms.
+			send( 'pointermove', 600 );
+			send( 'pointerup', 600 );
+		} );
+		await wait( page );
+		expect( await read( page ) ).toEqual( [ ...DRAG, '(dragend)' ] );
+		expect( await index( page ) ).toBe( 1 );
+		expect( await isInPlace( page ) ).toEqual( [ [ '1', true, 0 ] ] );
+		await expect( page.locator( 'dialog' ) ).not.toHaveClass(
+			/\bis-dragging\b/
+		);
+		// The next drag is one again.
+		await page.evaluate( () =>
+			( window as unknown as Lab ).engine.setDragEnabled( true )
+		);
+		await drag( page, -800, { hold: 350 } );
+		expect( await until( page, /settle/ ) ).toEqual( dragTo( 2 ) );
+	} );
+}
+
 test( 'setDragEnabled( false ) stops the drag, also for a new list', async ( {
 	page,
 } ) => {
