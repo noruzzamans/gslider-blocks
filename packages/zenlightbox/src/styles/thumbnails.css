@@ -58,6 +58,11 @@
 	transform: none;
 }
 
+/* A gallery of one item. */
+.zenlightbox .zenlightbox-thumbnails:empty {
+	display: none;
+}
+
 /* After the rule for every control in core.css. */
 .zenlightbox .zenlightbox-thumbnail {
 	flex: none;

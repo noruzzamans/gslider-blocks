@@ -129,7 +129,12 @@ export const thumbnails: ZenLightboxModule = Object.freeze( {
 				buttons.clear();
 				row.replaceChildren();
 			}
-			fill( index );
+			// One item needs no overview, as it needs no arrows.
+			const isNeeded = shown.length > 1;
+			api.setState( 'thumbnails', isNeeded );
+			if ( isNeeded ) {
+				fill( index );
+			}
 			// Buttons that came or went at the start have moved the others. A smooth
 			// scroll would begin at the wrong place, and Chrome loses its way when
 			// one is corrected as it runs.
@@ -137,8 +142,8 @@ export const thumbnails: ZenLightboxModule = Object.freeze( {
 			mark( current, false );
 			current = buttons.get( index );
 			mark( current, true );
-			if ( hadFocus && current ) {
-				moveFocus( current );
+			if ( hadFocus ) {
+				moveFocus( current ?? api.elements.dialog );
 			}
 			centre( isMoved ? 'instant' : 'auto' );
 		}
@@ -177,6 +182,5 @@ export const thumbnails: ZenLightboxModule = Object.freeze( {
 			}
 		} );
 		api.addRegion( 'thumbnails', row );
-		api.setState( 'thumbnails', true );
 	},
 } satisfies ZenLightboxModule );

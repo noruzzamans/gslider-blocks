@@ -130,6 +130,32 @@ test( 'a few stand in the middle, large enough for a finger', async ( {
 	expect( boxes[ 1 ]!.x + boxes[ 1 ]!.width / 2 ).toBeCloseTo( 640, 0 );
 } );
 
+test( 'one item has no row, and the whole height', async ( { page } ) => {
+	await open( page, 1 );
+	await expect( page.locator( '.zenlightbox' ) ).toHaveClass( /is-open/ );
+	await expect( row( page ) ).toBeHidden();
+	const { height } = ( await page
+		.locator( '.zenlightbox-stage' )
+		.boundingBox() )!;
+	expect( height ).toBeCloseTo( page.viewportSize()!.height, 0 );
+	// The row goes with a list that has become short, and focus stays inside.
+	const setItems = ( count: number ) =>
+		page.evaluate(
+			( length ) =>
+				( window as unknown as Shared ).lightbox.setItems(
+					Array.from( { length }, ( _, index ) => ( {
+						src: `/tests/fixtures/grid-${ index + 1 }.png`,
+					} ) )
+				),
+			count
+		);
+	await setItems( 2 );
+	await thumbnail( page, 2 ).focus();
+	await setItems( 1 );
+	await expect( row( page ) ).toBeHidden();
+	await expect( page.locator( 'dialog' ) ).toBeFocused();
+} );
+
 test( 'the image fits the smaller stage', async ( { page } ) => {
 	await page.setViewportSize( { width: 1280, height: 500 } );
 	await open( page, 4 );

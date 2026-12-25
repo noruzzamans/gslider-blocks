@@ -231,7 +231,7 @@ it( 'has an empty button without a good thumb, never the large file', () => {
 it( 'takes a local address when the option allows it', () => {
 	const thumb = 'data:image/png;base64,AAAA';
 	const { lightbox } = create( {
-		items: [ { src: '/a.jpg', thumb } ],
+		items: [ { src: '/a.jpg', thumb }, { src: '/b.jpg' } ],
 		allowLocalSources: true,
 	} );
 	lightbox.open();
@@ -258,11 +258,12 @@ it( 'sets how the image loads before its address', () => {
 			set!.call( this, value );
 		} );
 	const { lightbox } = create( {
-		items: list( 1 ),
+		items: list( 2 ),
 		referrerPolicy: 'no-referrer',
 	} );
 	lightbox.open();
-	expect( written ).toEqual( [ [ '', 'lazy', 'async', 'no-referrer' ] ] );
+	const wanted = [ '', 'lazy', 'async', 'no-referrer' ];
+	expect( written ).toEqual( [ wanted, wanted ] );
 	spy.mockRestore();
 	lightbox.destroy();
 } );
@@ -320,6 +321,23 @@ it.each( [ 0, 2 ] )( 'follows a new list, from item %d', ( index ) => {
 	log.length = 0;
 	click( buttons()[ 1 - lightbox.index ]! );
 	expect( log ).toHaveLength( 1 );
+	lightbox.destroy();
+} );
+
+it( 'shows no row for one item, also when the list changes', () => {
+	const { lightbox } = create( { items: list( 1 ) } );
+	const has = () => !! document.querySelector( '.has-thumbnails' );
+	lightbox.open();
+	expect( [ has(), row()!.childNodes.length ] ).toEqual( [ false, 0 ] );
+	lightbox.setItems( list( 2 ) );
+	expect( [ has(), buttons().length ] ).toEqual( [ true, 2 ] );
+	buttons()[ 1 ]!.focus();
+	const focus = vi.spyOn( HTMLElement.prototype, 'focus' );
+	lightbox.setItems( list( 1, 'b' ) );
+	expect( [ has(), row()!.childNodes.length ] ).toEqual( [ false, 0 ] );
+	// jsdom cannot focus a dialog. The browser spec shows that it has it.
+	expect( focus.mock.contexts ).toEqual( [ row()!.closest( 'dialog' ) ] );
+	focus.mockRestore();
 	lightbox.destroy();
 } );
 
