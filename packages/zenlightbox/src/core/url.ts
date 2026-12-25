@@ -3,7 +3,7 @@ import { MAX_SRCSET_CANDIDATES, MAX_URL_LENGTH } from './constants.js';
 /** What an address is used for. */
 export type UrlPurpose = 'image' | 'thumb' | 'poster' | 'video' | 'track';
 
-interface UrlOptions {
+export interface UrlOptions {
 	/** Only for items given in code, never for a value from an attribute. */
 	readonly allowLocal?: boolean;
 }

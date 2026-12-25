@@ -13,8 +13,9 @@ export interface FunctionSpec< F > {
  * left out when there is none.
  *
  * `max` of a string is its length. An "object" is an object or an array with
- * keys of its own: `read` checks them, never throws, and gives the default for
- * `undefined`. That is a new object each time, so two lightboxes share none.
+ * keys of its own, an "array" is an array only: `read` checks what is in it,
+ * never throws, and gives the default for `undefined`. That is a new object
+ * each time, so two lightboxes share none.
  */
 type KeySpec =
 	| { readonly type: 'boolean'; readonly default?: boolean }
@@ -37,7 +38,8 @@ type KeySpec =
 	  }
 	| { readonly type: 'element'; readonly default?: null }
 	| FunctionSpec< ( ...args: never[] ) => unknown >
-	| { readonly type: 'object'; readonly read: ( value: unknown ) => unknown };
+	| { readonly type: 'object'; readonly read: ( value: unknown ) => unknown }
+	| { readonly type: 'array'; readonly read: ( value: unknown ) => unknown };
 
 type KeyTable = Readonly< Record< string, KeySpec > >;
 
@@ -71,6 +73,12 @@ export type Resolved< T > = {
 
 /** The options of the core. A new one needs one entry here, and no type. */
 export const CORE_OPTIONS = {
+	// The list as it was given: normalizeItems() reads it.
+	items: {
+		type: 'array',
+		read: ( value ) => ( value ?? [] ) as readonly unknown[],
+	},
+	allowLocalSources: { type: 'boolean', default: false },
 	on: { type: 'object', read: readListeners< ZenLightboxEventMap > },
 } as const satisfies KeyTable;
 
@@ -110,6 +118,8 @@ function isAllowed( spec: KeySpec, value: unknown ) {
 			return ( spec.values as readonly unknown[] ).includes( value );
 		case 'element':
 			return value === null || value instanceof HTMLElement;
+		case 'array':
+			return Array.isArray( value );
 		default:
 			return value !== null && typeof value === spec.type;
 	}
@@ -141,7 +151,7 @@ export function readKeys< const T extends KeyTable >(
 			dropped?.push( key );
 		}
 		// A script of the page may have added a "default" to every object.
-		if ( spec.type === 'object' ) {
+		if ( spec.type === 'object' || spec.type === 'array' ) {
 			value = spec.read( value );
 		} else if ( value === undefined && Object.hasOwn( spec, 'default' ) ) {
 			value = spec.default;

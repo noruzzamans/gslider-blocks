@@ -263,6 +263,13 @@ The type is found in this order, with no request and no storage:
 
 An item that fails a check stays in the list at its index and shows the error state, so one bad item never moves the others. The reason is `invalid`, or `unsupported` when no module that is set up can show the type.
 
+- An item is invalid when its `type` is given and is none of the five names, exactly as they are written here, when the `src` of an image or a video is missing or refused, or when it is not an object. An array, a function and a hole in the list are not objects here. The copy of an item with an unknown type is an image without an address. Any other field that fails its check is left out, and the item stays good.
+- The list must be an array. It can come from any window. A list of nodes, a set or an object with a `length` gives an empty list. The length is asked for once and at most 2,000 entries are read, each once and by its index, so an iterator is never called. Only the cut of a longer list is a warning; a bad item is none, and no warning holds an address.
+- The type is found from the address after it was parsed, so an extension in a query or a fragment does not count, and `a%2Emp4` is an image. An address that `safeUrl()` refuses is an image here, and so is a `blob:` address: a video from a `blob:` address needs its `type`. The type that is found decides nothing about the address, which is checked for that type afterwards.
+- `srcset` and `sizes` are kept for an image only.
+- `width` and `height` are checked first and rounded after, so 0.5 and 100000.4 are refused and 1.5 gives 2.
+- A text is cut by UTF-16 units, and one unit earlier where the cut would split a surrogate pair. Half a pair that was in the text is left as it is, and an emoji made of several characters can lose its last parts.
+
 An `element` item is moved into the dialog while it is mounted and taken out again unchanged. If it was in the page before, it is not put back there. The same element twice in one list makes the second item `invalid`.
 
 ### Options
@@ -1514,6 +1521,8 @@ The icons are drawn for this project.
 | 2026-12-25 | An entry of the option table is an object with named fields | The reference of #1608 and the random test of #1596 read type, default and range from it. With all 38 planned keys it costs about 60 bytes more with gzip than a list without names | A list such as `[ 'n', 300, 0, 2000 ]` | Followed, #1553 |
 | 2026-12-25 | The address that comes out has the same limit as the one that comes in | `setUrl()` checks an address that the item reader has already accepted, and must not refuse it | A limit for the text that comes in only | Followed, #1554 |
 | 2026-12-25 | A density under 0.1, a width of more than five digits and a descriptor of more than 20 characters drop a `srcset` | See [Addresses](#addresses). A density of 0.000001 made an image of 320 pixels 33,554,431 wide, and a width of 19 digits made it 0 | The pattern alone | Followed, #1554 |
+| 2026-12-25 | The list of items is an array, and a list of nodes is refused | An array is what the type says, and one check answers it. A page that has links uses `bindGallery` | Any object with a `length` | Followed, #1555 |
+| 2026-12-25 | A `type` that is refused makes the item invalid; only a missing one is found from the address | The caller asked for something the library does not have. To show it as an image would hide the mistake | Find the type in both cases | Followed, #1555 |
 | 2026-12-25 | Touch zoom takes route A or route B | Only a run on real phones can tell | Version 1 without touch zoom | Open, #1551 |
 | 2026-12-25 | `--zenlightbox-font-size` is `0.875rem` | It follows the size the visitor chose. A theme that makes the root size smaller makes this text smaller too, so #1560 measures it | `0.875em` | Open, #1560 |
 | 2026-12-25 | The focus outline stays white and is drawn against the dark face of the button | A white outline outside the button is lost over a white image | A second outline colour, which adds a custom property | Open, #1592 |

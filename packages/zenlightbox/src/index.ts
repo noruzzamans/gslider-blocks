@@ -5,8 +5,11 @@ declare const __ZENLIGHTBOX_VERSION__: string;
 export const version: string = __ZENLIGHTBOX_VERSION__;
 
 export type {
+	ImageItem,
+	ItemType,
 	OptionSpec,
 	ZenLightboxEvent,
 	ZenLightboxEventMap,
 	ZenLightboxInstance,
+	ZenLightboxItem,
 } from './core/types.js';

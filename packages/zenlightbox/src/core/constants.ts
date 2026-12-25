@@ -3,3 +3,18 @@ export const MAX_URL_LENGTH = 2048;
 
 /** Most addresses in one `srcset`. */
 export const MAX_SRCSET_CANDIDATES = 32;
+
+/** Most items in one list. */
+export const MAX_ITEMS = 2000;
+
+/** Longest texts, in characters. */
+export const MAX_CAPTION_LENGTH = 5000;
+export const MAX_ALT_LENGTH = 1000;
+export const MAX_LABEL_LENGTH = 300;
+export const MAX_SIZES_LENGTH = 500;
+
+/** Shortest time an item stays in the slideshow, in ms. */
+export const MIN_SLIDESHOW_INTERVAL = 1000;
+
+/** Time before the loading indicator shows, in ms. */
+export const LOADER_DELAY = 300;
