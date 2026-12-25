@@ -7,7 +7,7 @@
   "slideField": "",
   "presets": [],
   "allowedEffects": {},
-  "totalAttributes": 30,
+  "totalAttributes": 35,
   "slideItemSchema": {
     "type": "childBlock",
     "name": "gslider-blocks/flexi-content-item",
@@ -194,6 +194,26 @@
     "sliderItemOverlayOpacity": {
       "type": "number",
       "default": 0.5
+    },
+    "backgroundVideoUrl": {
+      "type": "string",
+      "default": ""
+    },
+    "backgroundVideoId": {
+      "type": "number",
+      "default": 0
+    },
+    "backgroundVideoPoster": {
+      "type": "string",
+      "default": ""
+    },
+    "backgroundVideoLoop": {
+      "type": "boolean",
+      "default": true
+    },
+    "backgroundVideoMuted": {
+      "type": "boolean",
+      "default": true
     }
   }
 }
