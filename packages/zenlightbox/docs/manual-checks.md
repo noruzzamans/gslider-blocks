@@ -81,21 +81,21 @@ Hold the phone upright unless a step says otherwise. Page: `index`.
 
 ### Zoom with fingers
 
-Page: `stress`, "The large image". All of these wait for the touch zoom: #1578, or #1579 to #1581, as #1551 decides. The numbers in the images help you to see whether a place stays where it was.
+Page: `stress`, "The large image". The touch zoom comes in one of two ways, and #1551 chooses which: #1578 alone, or #1579 to #1581. The numbers in the images help you to see whether a place stays where it was.
 
-| ID | | Do | Then |
-| :--- | :--- | :--- | :--- |
-| T-21 | Phone | Spread two fingers on a number near a corner | The number stays under the fingers. The page and the buttons do not grow |
-| T-22 | Phone | Bring the fingers together | The image fits the screen again, and the next swipe changes it |
-| T-23 | Phone | Put one finger down, move it a little, add the second | The image does not change to another one |
-| T-24 | Phone | Zoom in, drag to all four sides | The image follows the finger and stops at its edges |
-| T-25 | Phone | At the left and the right edge, drag on outward | The next image comes, and it is not zoomed |
-| T-26 | Phone | Zoom in, lift one finger, drag on with the other | No jump |
-| T-27 | Phone | Zoom in, turn the phone | The whole image fits the screen |
-| T-28 | Phone | Double tap a number near a corner, twenty times in all, the first right after a swipe | At least 19 of 20 are followed: one zooms in at that number, the next one back |
-| T-29 | Phone | Zoom roughly for 30 seconds, also with a third finger | Nothing hangs, reloads or stays half zoomed |
-| T-30 | Phone | Zoom in and start a drag at the very edge of the screen | Nothing is stuck afterwards |
-| T-31 | Phone | Zoom in and out ten times | The page does not reload |
+| ID | | Do | Then | Waits for |
+| :--- | :--- | :--- | :--- | :--- |
+| T-21 | Phone | Spread two fingers on a number near a corner | The number stays under the fingers. The page and the buttons do not grow | #1578 or #1579 |
+| T-22 | Phone | Bring the fingers together | The image fits the screen again, and the next swipe changes it | #1578 or #1579 |
+| T-23 | Phone | Put one finger down, move it a little, add the second | The image does not change to another one | #1579 |
+| T-24 | Phone | Zoom in, drag to all four sides | The image follows the finger and stops at its edges | #1578 or #1580 |
+| T-25 | Phone | At the left and the right edge, drag on outward | The next image comes, and it is not zoomed | #1578 or #1580 |
+| T-26 | Phone | Zoom in, lift one finger, drag on with the other | No jump | #1578 or #1580 |
+| T-27 | Phone | Zoom in, turn the phone | The whole image fits the screen | #1578 or #1579 |
+| T-28 | Phone | Double tap a number near a corner, twenty times in all, the first right after a swipe | At least 19 of 20 are followed: one zooms in at that number, the next one back | #1578 or #1581 |
+| T-29 | Phone | Zoom roughly for 30 seconds, also with a third finger | Nothing hangs, reloads or stays half zoomed | #1578 or #1579 |
+| T-30 | Phone | Zoom in and start a drag at the very edge of the screen | Nothing is stuck afterwards | #1580 |
+| T-31 | Phone | Zoom in and out ten times | The page does not reload | #1578 or #1579 |
 
 ### Settings of the phone
 
@@ -114,8 +114,8 @@ Page: `stress`, "The large image", with the pointer over the image. P-07: any pa
 | P-02 | | Move two fingers up and down on the trackpad | The zoom is smooth, not too fast and not too slow | |
 | P-03 | | Turn a mouse wheel by one notch | A comfortable step. Remark: too large, too small? | |
 | P-04 | | Hold Ctrl and turn the wheel; on a Mac also in Firefox | The image zooms. The page does not zoom or scroll | |
-| P-05 | Phone | D4 only: zoom with the trackpad, then with two fingers on the screen | Both have the same speed | touch zoom |
-| P-06 | | D8 with a touch screen: zoom and drag with a finger, then with the mouse, in turn | Neither disturbs the other | touch zoom |
+| P-05 | Phone | D4 only: zoom with the trackpad, then with two fingers on the screen | Both have the same speed | #1578 or #1579 |
+| P-06 | | D8 with a touch screen: zoom and drag with a finger, then with the mouse, in turn | Neither disturbs the other | #1578 or #1579 |
 | P-07 | | Go into fullscreen | It works, and Escape leaves it. Remark: is a control missing? | #1571 |
 
 ## Video
