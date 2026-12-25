@@ -101,6 +101,21 @@
 	}
 }
 
+/*
+ * Before the press it scrolls when the two do not fit. The button in it takes
+ * the focus, and the arrow keys scroll from there. Not around the frame, whose
+ * ring stands outside.
+ */
+.zenlightbox .zenlightbox-slide:not(.is-video-playing) .zenlightbox-embed {
+	justify-content: safe center;
+	overflow: hidden auto;
+	overscroll-behavior: contain;
+	/* A finger scrolls it up and down, and sideways it still turns the page. */
+	touch-action: pan-y;
+	scrollbar-color: var(--zenlightbox-color) transparent;
+	scrollbar-width: thin;
+}
+
 /* Behind the other two, which come later in the tree. */
 .zenlightbox :is(.zenlightbox-embed-poster, .zenlightbox-embed-frame) {
 	position: absolute;

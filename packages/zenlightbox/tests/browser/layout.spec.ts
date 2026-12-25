@@ -90,37 +90,60 @@ const readRoom = ( page: Page ) =>
 	} );
 
 /**
- * The player, its button and its notice stay inside the stage. The two also stay
- * inside the player, apart from the room that the stage has around it.
+ * The player stays inside the stage, and its button and its notice inside the
+ * player. When they do not fit, the player scrolls: focus brings the button into
+ * sight, and the arrow keys the whole notice, from its first line to its last.
  */
-const readCutOff = ( page: Page ) =>
-	dialog( page ).evaluate( ( node ) => {
-		const stage = node
-			.querySelector( '.zenlightbox-stage' )!
-			.getBoundingClientRect();
-		const player = node.querySelector( '.is-current .zenlightbox-embed' );
-		if ( ! player ) {
-			return [];
+async function expectPlayerInReach( page: Page ) {
+	const player = dialog( page ).locator( '.is-current .zenlightbox-embed' );
+	if ( ! ( await player.count() ) ) {
+		return;
+	}
+	const read = () =>
+		player.evaluate( ( node ) => {
+			const rect = ( of: Element ) => of.getBoundingClientRect();
+			const stage = rect( node.closest( '.zenlightbox-stage' )! );
+			const box = rect( node );
+			const button = rect( node.querySelector( 'button' )! );
+			const notice = rect(
+				node.querySelector( '.zenlightbox-embed-notice' )!
+			);
+			const isIn = ( edge: number ) =>
+				edge >= box.top - 0.5 && edge <= box.bottom + 0.5;
+			return {
+				player:
+					box.top >= stage.top - 0.5 &&
+					box.bottom <= stage.bottom + 0.5,
+				button: isIn( button.top ) && isIn( button.bottom ),
+				start: isIn( notice.top ),
+				end: isIn( notice.bottom ),
+			};
+		} );
+	const parts = await read();
+	expect( parts.player, 'the player is inside the stage' ).toBe( true );
+	if ( parts.button && parts.start && parts.end ) {
+		return;
+	}
+	const isSeen = ( name: 'button' | 'start' | 'end' ) =>
+		expect
+			.poll( async () => ( await read() )[ name ], `sees the ${ name }` )
+			.toBe( true );
+	await expect( player ).toHaveCSS( 'touch-action', 'pan-y' );
+	await dialog( page ).focus();
+	await page.keyboard.press( 'Tab' );
+	await expect( player.locator( 'button' ) ).toBeFocused();
+	await isSeen( 'button' );
+	const press = async ( key: string ) => {
+		for ( let count = 0; count < 10; count++ ) {
+			await page.keyboard.press( key );
 		}
-		const PADDING = 16;
-		const box = player.getBoundingClientRect();
-		return [
-			player,
-			...player.querySelectorAll(
-				'.zenlightbox-embed-play, .zenlightbox-embed-notice'
-			),
-		]
-			.filter( ( element ) => {
-				const { top, bottom } = element.getBoundingClientRect();
-				return (
-					top < stage.top - 0.5 ||
-					bottom > stage.bottom + 0.5 ||
-					top < box.top - PADDING - 0.5 ||
-					bottom > box.bottom + PADDING + 0.5
-				);
-			} )
-			.map( ( { className } ) => className );
-	} );
+	};
+	await press( 'ArrowDown' );
+	await isSeen( 'end' );
+	await press( 'ArrowUp' );
+	await isSeen( 'button' );
+	await isSeen( 'start' );
+}
 
 /** Every stop, reached with Tab, can be seen where its middle is. */
 async function expectFocusInSight( page: Page ) {
@@ -215,10 +238,7 @@ async function checkLayout( page: Page ) {
 		).toEqual( [] );
 	}
 
-	expect(
-		await readCutOff( page ),
-		'what the stage or the player cuts off'
-	).toEqual( [] );
+	await expectPlayerInReach( page );
 
 	const row = part( page, 'thumbnails' );
 	if ( await row.isVisible() ) {
@@ -301,6 +321,14 @@ function measure( cell: Cell ) {
 			}
 			await toggle.click();
 			await expect( toggle ).toHaveAccessibleName( 'Hide thumbnails' );
+			if ( state === 'zoomed' ) {
+				// The new size of the stage ended the zoom.
+				await expect( dialog( page ) ).not.toHaveClass(
+					/\bis-zoomed\b/
+				);
+				await tool( page, 'zoom-in' ).click();
+				await expect( part( page, 'pan' ) ).toBeVisible();
+			}
 			await checkLayout( page );
 		}
 	} );
