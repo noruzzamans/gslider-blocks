@@ -14,16 +14,17 @@ import {
 	buildImageTablet,
 	buildImageMobile,
 } from './styling/buildImageStyles';
-
-const resolveGradient = ( customEnabled, customValue, gradient, classic ) => {
-	if ( customEnabled && customValue ) {
-		return customValue;
-	}
-	if ( gradient ) {
-		return gradient;
-	}
-	return classic;
-};
+import {
+	buildCaptionDesktop,
+	buildCaptionTablet,
+	buildCaptionMobile,
+} from './styling/buildCaptionStyles';
+import {
+	buildTooltipDesktop,
+	buildTooltipTablet,
+	buildTooltipMobile,
+} from './styling/buildTooltipStyles';
+import { resolveGradient } from './styling/helpers';
 
 const getPaginationPositionCss = (
 	paginationType,
@@ -650,225 +651,9 @@ const generateImageSliderStyle = ( attributes ) => {
         
         ${ buildImageDesktop( attributes ) }
 
-        .${ blockId }.gslider-image-slider-wrapper .gslider-image-slider-caption {
-            display: ${ showCaption?.Desktop ? 'block' : 'none' };           
-        
-            ${
-				imageCaptionFontFamily
-					? `font-family: ${ imageCaptionFontFamily };`
-					: ''
-			} 
-            ${
-				imageCaptionFontSize.Desktop &&
-				imageCaptionFontSizeUnits.Desktop
-					? `font-size: ${ imageCaptionFontSize.Desktop }${ imageCaptionFontSizeUnits.Desktop };`
-					: ''
-			}
-            ${
-				imageCaptionFontWeight
-					? `font-weight: ${ imageCaptionFontWeight };`
-					: ''
-			}
-            ${
-				imageCaptionFontStyle
-					? `font-style: ${ imageCaptionFontStyle };`
-					: ''
-			}
-            ${
-				imageCaptionTextTransform
-					? `text-transform: ${ imageCaptionTextTransform };`
-					: ''
-			}
-            ${
-				imageCaptionTextDecoration
-					? `text-decoration: ${ imageCaptionTextDecoration };`
-					: ''
-			}
-            ${
-				imageCaptionLineHeight.Desktop &&
-				imageCaptionLineHeightUnits.Desktop
-					? `line-height: ${ imageCaptionLineHeight.Desktop }${ imageCaptionLineHeightUnits.Desktop };`
-					: ''
-			}
-            ${
-				imageCaptionLetterSpacing.Desktop &&
-				imageCaptionLetterSpacingUnits.Desktop
-					? `letter-spacing: ${ imageCaptionLetterSpacing.Desktop }${ imageCaptionLetterSpacingUnits.Desktop };`
-					: ''
-			}
-            ${
-				imageCaptionWordSpacing.Desktop &&
-				imageCaptionWordSpacingUnits.Desktop
-					? `word-spacing: ${ imageCaptionWordSpacing.Desktop }${ imageCaptionWordSpacingUnits.Desktop };`
-					: ''
-			}
+        ${ buildCaptionDesktop( attributes ) }
 
-            ${ imageCaptionColor ? `color: ${ imageCaptionColor };` : '' }
-            ${
-				imageCaptionNormalBackgroundType === 'gradient'
-					? `  
-                background: ${ resolveGradient(
-					imageCaptionNormalCustomGradientSwitcher,
-					imageCaptionNormalCustomGradientInputValue,
-					imageCaptionNormalGradientColor,
-					imageCaptionNormalClassicColor
-				) };
-            `
-					: `
-                ${
-					imageCaptionNormalClassicColor
-						? `background: ${ imageCaptionNormalClassicColor };`
-						: ''
-				}
-            `
-			}
-            ${
-				imageCaptionPaddingDesktopCssStyle
-					? `padding: ${ imageCaptionPaddingDesktopCssStyle };`
-					: ''
-			}
-            ${ imageCaptionBorder ? `border: ${ imageCaptionBorder };` : '' }
-			${
-				imageCaptionBorderDesktopCssStyle
-					? `border-width: ${ imageCaptionBorderDesktopCssStyle };`
-					: ''
-			}  
-			${
-				imageCaptionBorderRadiusDesktopCssStyle
-					? `border-radius: ${ imageCaptionBorderRadiusDesktopCssStyle } !important;`
-					: ''
-			}
-            ${
-				imageCaptionBorderColor
-					? `border-color: ${ imageCaptionBorderColor };`
-					: ''
-			}
-            transition: color .3s ease-in-out, background-color .3s ease-in-out, border-color .3s ease-in-out;
-        }
-
-        .${ blockId }.gslider-image-slider-wrapper .gslider-image-slider-caption:hover {
-            ${
-				imageCaptionColorHover
-					? `color: ${ imageCaptionColorHover };`
-					: ''
-			}
-            ${
-				imageCaptionHoverBackgroundType === 'gradient'
-					? `  
-                background: ${ resolveGradient(
-					imageCaptionHoverCustomGradientSwitcher,
-					imageCaptionHoverCustomGradientInputValue,
-					imageCaptionHoverGradientColor,
-					imageCaptionHoverClassicColor
-				) };
-            `
-					: `
-                ${
-					imageCaptionHoverClassicColor
-						? `background: ${ imageCaptionHoverClassicColor };`
-						: ''
-				}
-            `
-			}
-            ${
-				imageCaptionBorderHoverColor
-					? `border-color: ${ imageCaptionBorderHoverColor };`
-					: ''
-			}
-        }
-
-        .${ blockId }.gslider-image-slider-wrapper .gslider-image-tooltip {           
-            ${
-				imageTooltipFontFamily
-					? `font-family: ${ imageTooltipFontFamily };`
-					: ''
-			} 
-            ${
-				imageTooltipFontSize.Desktop &&
-				imageTooltipFontSizeUnits.Desktop
-					? `font-size: ${ imageTooltipFontSize.Desktop }${ imageTooltipFontSizeUnits.Desktop };`
-					: ''
-			}
-            ${
-				imageTooltipFontWeight
-					? `font-weight: ${ imageTooltipFontWeight };`
-					: ''
-			}
-            ${
-				imageTooltipFontStyle
-					? `font-style: ${ imageTooltipFontStyle };`
-					: ''
-			}
-            ${
-				imageTooltipTextTransform
-					? `text-transform: ${ imageTooltipTextTransform };`
-					: ''
-			}
-            ${
-				imageTooltipTextDecoration
-					? `text-decoration: ${ imageTooltipTextDecoration };`
-					: ''
-			}
-            ${
-				imageTooltipLineHeight.Desktop &&
-				imageTooltipLineHeightUnits.Desktop
-					? `line-height: ${ imageTooltipLineHeight.Desktop }${ imageTooltipLineHeightUnits.Desktop };`
-					: ''
-			}
-            ${
-				imageTooltipLetterSpacing.Desktop &&
-				imageTooltipLetterSpacingUnits.Desktop
-					? `letter-spacing: ${ imageTooltipLetterSpacing.Desktop }${ imageTooltipLetterSpacingUnits.Desktop };`
-					: ''
-			}
-            ${
-				imageTooltipWordSpacing.Desktop &&
-				imageTooltipWordSpacingUnits.Desktop
-					? `word-spacing: ${ imageTooltipWordSpacing.Desktop }${ imageTooltipWordSpacingUnits.Desktop };`
-					: ''
-			}
-
-            ${ imageTooltipColor ? `color: ${ imageTooltipColor };` : '' }
-            ${
-				imageTooltipBgColor
-					? `background-color: ${ imageTooltipBgColor };`
-					: ''
-			}
-            ${
-				imageTooltipPaddingDesktopCssStyle
-					? `padding: ${ imageTooltipPaddingDesktopCssStyle };`
-					: ''
-			}
-            ${ imageTooltipBorder ? `border: ${ imageTooltipBorder };` : '' }
-			${
-				imageTooltipBorderDesktopCssStyle
-					? `border-width: ${ imageTooltipBorderDesktopCssStyle };`
-					: ''
-			}  
-			${
-				imageTooltipBorderRadiusDesktopCssStyle
-					? `border-radius: ${ imageTooltipBorderRadiusDesktopCssStyle } !important;`
-					: ''
-			}
-            ${
-				imageTooltipBorderColor
-					? `border-color: ${ imageTooltipBorderColor };`
-					: ''
-			}
-            ${
-				imageTooltipTopPosition.Desktop &&
-				imageTooltipTopPositionUnits.Desktop
-					? `top: ${ imageTooltipTopPosition.Desktop }${ imageTooltipTopPositionUnits.Desktop };`
-					: ''
-			}
-            ${
-				imageTooltipLeftPosition.Desktop &&
-				imageTooltipLeftPositionUnits.Desktop
-					? `left: ${ imageTooltipLeftPosition.Desktop }${ imageTooltipLeftPositionUnits.Desktop };`
-					: ''
-			}
-            transition: opacity .3s ease-in-out, visibility .3s ease-in-out, transform .3s ease-in-out;
-        }
+        ${ buildTooltipDesktop( attributes ) }
 
         .${ blockId }.gslider-image-slider-wrapper.outside {
             ${
@@ -1426,102 +1211,9 @@ const generateImageSliderStyle = ( attributes ) => {
 
             ${ buildImageTablet( attributes ) }
 
-            .${ blockId }.gslider-image-slider-wrapper .gslider-image-slider-caption {
-            display: ${ showCaption?.Tablet ? 'block' : 'none' };
-                ${
-					imageCaptionFontSize.Tablet &&
-					imageCaptionFontSizeUnits.Tablet
-						? `font-size: ${ imageCaptionFontSize.Tablet }${ imageCaptionFontSizeUnits.Tablet };`
-						: ''
-				}
-                ${
-					imageCaptionLineHeight.Tablet &&
-					imageCaptionLineHeightUnits.Tablet
-						? `line-height: ${ imageCaptionLineHeight.Tablet }${ imageCaptionLineHeightUnits.Tablet };`
-						: ''
-				}
-                ${
-					imageCaptionLetterSpacing.Tablet &&
-					imageCaptionLetterSpacingUnits.Tablet
-						? `letter-spacing: ${ imageCaptionLetterSpacing.Tablet }${ imageCaptionLetterSpacingUnits.Tablet };`
-						: ''
-				}
-                ${
-					imageCaptionWordSpacing.Tablet &&
-					imageCaptionWordSpacingUnits.Tablet
-						? `word-spacing: ${ imageCaptionWordSpacing.Tablet }${ imageCaptionWordSpacingUnits.Tablet };`
-						: ''
-				}
-                ${
-					imageCaptionPaddingTabletCssStyle
-						? `padding: ${ imageCaptionPaddingTabletCssStyle };`
-						: ''
-				}
-                ${
-					imageCaptionBorderTabletCssStyle
-						? `border-width: ${ imageCaptionBorderTabletCssStyle };`
-						: ''
-				}  
-                ${
-					imageCaptionBorderRadiusTabletCssStyle
-						? `border-radius: ${ imageCaptionBorderRadiusTabletCssStyle } !important;`
-						: ''
-				}
-            }
+            ${ buildCaptionTablet( attributes ) }
 
-            .${ blockId }.gslider-image-slider-wrapper .gslider-image-tooltip {
-                ${
-					imageTooltipFontSize.Tablet &&
-					imageTooltipFontSizeUnits.Tablet
-						? `font-size: ${ imageTooltipFontSize.Tablet }${ imageTooltipFontSizeUnits.Tablet };`
-						: ''
-				}
-                ${
-					imageTooltipLineHeight.Tablet &&
-					imageTooltipLineHeightUnits.Tablet
-						? `line-height: ${ imageTooltipLineHeight.Tablet }${ imageTooltipLineHeightUnits.Tablet };`
-						: ''
-				}
-                ${
-					imageTooltipLetterSpacing.Tablet &&
-					imageTooltipLetterSpacingUnits.Tablet
-						? `letter-spacing: ${ imageTooltipLetterSpacing.Tablet }${ imageTooltipLetterSpacingUnits.Tablet };`
-						: ''
-				}
-                ${
-					imageTooltipWordSpacing.Tablet &&
-					imageTooltipWordSpacingUnits.Tablet
-						? `word-spacing: ${ imageTooltipWordSpacing.Tablet }${ imageTooltipWordSpacingUnits.Tablet };`
-						: ''
-				}
-                ${
-					imageTooltipPaddingTabletCssStyle
-						? `padding: ${ imageTooltipPaddingTabletCssStyle };`
-						: ''
-				}
-                ${
-					imageTooltipBorderTabletCssStyle
-						? `border-width: ${ imageTooltipBorderTabletCssStyle };`
-						: ''
-				}  
-                ${
-					imageTooltipBorderRadiusTabletCssStyle
-						? `border-radius: ${ imageTooltipBorderRadiusTabletCssStyle } !important;`
-						: ''
-				}
-                ${
-					imageTooltipTopPosition.Tablet &&
-					imageTooltipTopPositionUnits.Tablet
-						? `top: ${ imageTooltipTopPosition.Tablet }${ imageTooltipTopPositionUnits.Tablet };`
-						: ''
-				}
-                ${
-					imageTooltipLeftPosition.Tablet &&
-					imageTooltipLeftPositionUnits.Tablet
-						? `left: ${ imageTooltipLeftPosition.Tablet }${ imageTooltipLeftPositionUnits.Tablet };`
-						: ''
-				}
-            }
+            ${ buildTooltipTablet( attributes ) }
 
             .${ blockId }.gslider-image-slider-wrapper.outside {
                 ${
@@ -1874,102 +1566,9 @@ const generateImageSliderStyle = ( attributes ) => {
 
             ${ buildImageMobile( attributes ) }
 
-            .${ blockId }.gslider-image-slider-wrapper .gslider-image-slider-caption {
-            display: ${ showCaption?.Mobile ? 'block' : 'none' };
-                ${
-					imageCaptionFontSize.Mobile &&
-					imageCaptionFontSizeUnits.Mobile
-						? `font-size: ${ imageCaptionFontSize.Mobile }${ imageCaptionFontSizeUnits.Mobile };`
-						: ''
-				}
-                ${
-					imageCaptionLineHeight.Mobile &&
-					imageCaptionLineHeightUnits.Mobile
-						? `line-height: ${ imageCaptionLineHeight.Mobile }${ imageCaptionLineHeightUnits.Mobile };`
-						: ''
-				}
-                ${
-					imageCaptionLetterSpacing.Mobile &&
-					imageCaptionLetterSpacingUnits.Mobile
-						? `letter-spacing: ${ imageCaptionLetterSpacing.Mobile }${ imageCaptionLetterSpacingUnits.Mobile };`
-						: ''
-				}
-                ${
-					imageCaptionWordSpacing.Mobile &&
-					imageCaptionWordSpacingUnits.Mobile
-						? `word-spacing: ${ imageCaptionWordSpacing.Mobile }${ imageCaptionWordSpacingUnits.Mobile };`
-						: ''
-				}
-                ${
-					imageCaptionPaddingMobileCssStyle
-						? `padding: ${ imageCaptionPaddingMobileCssStyle };`
-						: ''
-				}
-                ${
-					imageCaptionBorderMobileCssStyle
-						? `border-width: ${ imageCaptionBorderMobileCssStyle };`
-						: ''
-				}  
-                ${
-					imageCaptionBorderRadiusMobileCssStyle
-						? `border-radius: ${ imageCaptionBorderRadiusMobileCssStyle } !important;`
-						: ''
-				}
-            }
+            ${ buildCaptionMobile( attributes ) }
 
-            .${ blockId }.gslider-image-slider-wrapper .gslider-image-tooltip {
-                ${
-					imageTooltipFontSize.Mobile &&
-					imageTooltipFontSizeUnits.Mobile
-						? `font-size: ${ imageTooltipFontSize.Mobile }${ imageTooltipFontSizeUnits.Mobile };`
-						: ''
-				}
-                ${
-					imageTooltipLineHeight.Mobile &&
-					imageTooltipLineHeightUnits.Mobile
-						? `line-height: ${ imageTooltipLineHeight.Mobile }${ imageTooltipLineHeightUnits.Mobile };`
-						: ''
-				}
-                ${
-					imageTooltipLetterSpacing.Mobile &&
-					imageTooltipLetterSpacingUnits.Mobile
-						? `letter-spacing: ${ imageTooltipLetterSpacing.Mobile }${ imageTooltipLetterSpacingUnits.Mobile };`
-						: ''
-				}
-                ${
-					imageTooltipWordSpacing.Mobile &&
-					imageTooltipWordSpacingUnits.Mobile
-						? `word-spacing: ${ imageTooltipWordSpacing.Mobile }${ imageTooltipWordSpacingUnits.Mobile };`
-						: ''
-				}
-                ${
-					imageTooltipPaddingMobileCssStyle
-						? `padding: ${ imageTooltipPaddingMobileCssStyle };`
-						: ''
-				}
-                ${
-					imageTooltipBorderMobileCssStyle
-						? `border-width: ${ imageTooltipBorderMobileCssStyle };`
-						: ''
-				}  
-                ${
-					imageTooltipBorderRadiusMobileCssStyle
-						? `border-radius: ${ imageTooltipBorderRadiusMobileCssStyle } !important;`
-						: ''
-				}
-                ${
-					imageTooltipTopPosition.Mobile &&
-					imageTooltipTopPositionUnits.Mobile
-						? `top: ${ imageTooltipTopPosition.Mobile }${ imageTooltipTopPositionUnits.Mobile };`
-						: ''
-				}
-                ${
-					imageTooltipLeftPosition.Mobile &&
-					imageTooltipLeftPositionUnits.Mobile
-						? `left: ${ imageTooltipLeftPosition.Mobile }${ imageTooltipLeftPositionUnits.Mobile };`
-						: ''
-				}
-            }
+            ${ buildTooltipMobile( attributes ) }
 
             .${ blockId }.gslider-image-slider-wrapper.outside {
                 ${
