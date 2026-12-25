@@ -53,13 +53,43 @@ const migrateGapAndLightbox = ( attributes ) => {
 	} );
 };
 
+/**
+ * What the versions up to v1_2_0 read their content with.
+ *
+ * Every release printed the class of the block and offered the wide widths.
+ * `className` is off all the same, so content without that class stays valid.
+ * Where the class is there, the editor takes it for one the user typed, and
+ * `withoutBlockClass()` takes it out again.
+ */
+const oldSupports = {
+	html: false,
+	className: false,
+	align: [ 'wide', 'full' ],
+};
+
+const BLOCK_CLASS = 'wp-block-gslider-blocks-image-slider';
+
+/**
+ * Add a step to a migration that keeps the class of the block out of the
+ * "Additional CSS class(es)" field. Classes of the user stay.
+ *
+ * @param {Function} migrate - Migration of a version.
+ * @return {Function} Migration with that step.
+ */
+const withoutBlockClass = ( migrate ) => ( attributes ) => {
+	const { className = '', ...migrated } = migrate( attributes );
+	const typed = className
+		.split( /\s+/ )
+		.filter( ( name ) => name && name !== BLOCK_CLASS )
+		.join( ' ' );
+
+	return typed ? { ...migrated, className: typed } : migrated;
+};
+
 const v1_1_5 = {
 	attributes: legacyAttributes,
-	migrate: migrateGapAndLightbox,
-	supports: {
-		html: false,
-		className: false,
-	},
+	migrate: withoutBlockClass( migrateGapAndLightbox ),
+	supports: oldSupports,
 	save( { attributes } ) {
 		const {
 			blockId,
@@ -374,11 +404,8 @@ const v1_1_5 = {
 
 const v1_1_6 = {
 	attributes: legacyAttributes,
-	migrate: migrateGapAndLightbox,
-	supports: {
-		html: false,
-		className: false,
-	},
+	migrate: withoutBlockClass( migrateGapAndLightbox ),
+	supports: oldSupports,
 	save( { attributes } ) {
 		const {
 			blockId,
@@ -859,11 +886,14 @@ const v1_1_6 = {
 
 const v1_1_7 = {
 	attributes: legacyAttributes,
-	migrate: migrateLightbox,
-	supports: {
-		html: false,
-		className: false,
-	},
+	migrate: withoutBlockClass( migrateLightbox ),
+	// Up to 1.2.0 has-pagination was printed with the dots off as well. A newer
+	// version accepts such a slider and takes the class for one the user typed.
+	isEligible: ( { showPagination, className = '' } ) =>
+		!! showPagination &&
+		! Object.values( showPagination ).some( Boolean ) &&
+		! className.split( /\s+/ ).includes( 'has-pagination' ),
+	supports: oldSupports,
 	save( { attributes } ) {
 		const {
 			blockId,
@@ -1344,11 +1374,8 @@ const v1_1_7 = {
 
 const v1_2_0 = {
 	attributes: legacyAttributes,
-	migrate: migrateLightbox,
-	supports: {
-		html: false,
-		className: false,
-	},
+	migrate: withoutBlockClass( migrateLightbox ),
+	supports: oldSupports,
 	save( { attributes } ) {
 		const {
 			blockId,
