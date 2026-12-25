@@ -113,8 +113,24 @@ test( 'a click plays it and does not close', async ( { page } ) => {
 test( 'only the current one plays', async ( { page } ) => {
 	await open( page );
 	await start( page );
-	await call( page, 'goTo', 1 );
-	expect( await isPaused( page ) ).toBe( true );
+	// It stops with `change`, which may come after goTo() has returned.
+	expect(
+		await videoOf( page ).evaluate(
+			( video ) =>
+				new Promise< boolean >( ( resolve ) => {
+					const { lightbox } = window as unknown as {
+						lightbox: {
+							on( name: 'change', listener: () => void ): void;
+							goTo( index: number ): boolean;
+						};
+					};
+					lightbox.on( 'change', () =>
+						resolve( ( video as HTMLVideoElement ).paused )
+					);
+					lightbox.goTo( 1 );
+				} )
+		)
+	).toBe( true );
 	await expect( page.locator( '.is-video-playing' ) ).toHaveCount( 0 );
 	await expect( videoOf( page, 1 ) ).toBeInViewport( { ratio: 1 } );
 	await start( page, 1 );

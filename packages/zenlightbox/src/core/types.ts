@@ -205,6 +205,10 @@ export interface ZenLightboxOptions {
 	 * less motion.
 	 */
 	slideshowAutoStart?: boolean;
+	/** Fades the controls when nothing happens. Off by default. */
+	idle?: boolean;
+	/** The time until then in ms, 1000 to 60000. 3000 by default. */
+	idleDelay?: number;
 	/** Length of a move in ms, 0 to 2000. 300 by default. */
 	slideDuration?: number;
 	/**
