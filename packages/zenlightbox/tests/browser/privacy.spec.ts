@@ -163,7 +163,8 @@ test.describe( 'requests', () => {
 			`${ FILES }grid-2.png`,
 			BROKEN,
 			`${ FILES }clip.webm`,
-			`${ FILES }captions.vtt`,
+			// WebKit asks for it when somebody turns the captions on.
+			...( isWebKit ? [] : [ `${ FILES }captions.vtt` ] ),
 		];
 		expect( asked.map( ( { address } ) => address ) ).toEqual(
 			expect.arrayContaining( wanted )

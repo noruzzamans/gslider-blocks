@@ -320,7 +320,16 @@ test.describe( 'name and focus', () => {
 					part( page, 'pan-button' ).and( page.locator( ':enabled' ) )
 				).toHaveCount( 4 );
 			}
-			await dialog( page ).focus();
+			if ( browserName === 'firefox' && name === 'fullscreen' ) {
+				// The dialog takes no focus there, not even a plain one. The library
+				// gives lost focus to what fills the screen.
+				await page.evaluate( () =>
+					( document.activeElement as HTMLElement ).blur()
+				);
+				await expect( part( page, 'wrapper' ) ).toBeFocused();
+			} else {
+				await dialog( page ).focus();
+			}
 			const visited = await pressThrough( page, 'Tab', 40 );
 			const stops = await readStops( page );
 			const names = stops.map( ( stop ) => stop.name );
