@@ -53,6 +53,7 @@ class StyleGeneratorTest {
 		$this->test_register_hooks();
 		$this->test_css_scoping_and_sanitization();
 		$this->test_css_scope_anchor_and_block_id_validation();
+		$this->test_media_frame_styles();
 		$this->test_invalid_block_id_skips_style_output();
 		$this->test_sanitize_css_emits_desktop_before_media_queries();
 		$this->test_media_prelude_validation();
@@ -262,6 +263,50 @@ class StyleGeneratorTest {
 			exit( 1 );
 		}
 		echo "OK: Empty, short, and non-gslider block IDs produce no CSS\n";
+	}
+
+	/**
+	 * Verify the declarations of src/carousel/styling/mediaFrame.ts are kept, and that the
+	 * selector of src/carousel/styles/_pre-init.scss has to stay in a stylesheet (#1443).
+	 *
+	 * @return void
+	 */
+	public function test_media_frame_styles(): void {
+		$generator = StyleGenerator::getInstance();
+		$block_id  = 'gslider-abc';
+		$root      = '.' . $block_id;
+
+		$clean = $generator->sanitize_css(
+			"{$root} { --gslider-per-view: 3; --gslider-gap: 20px; } "
+			. "{$root} .box { aspect-ratio: 16 / 9; height: auto; } "
+			. "{$root} .gslider-image-item > img { object-fit: cover; object-position: center top; }",
+			$block_id
+		);
+		$kept  = [
+			'--gslider-per-view:3',
+			'--gslider-gap:20px',
+			'aspect-ratio:16 / 9',
+			'.gslider-image-item > img{',
+			'object-fit:cover',
+			'object-position:center top',
+		];
+		foreach ( $kept as $part ) {
+			if ( false === strpos( $clean, $part ) ) {
+				fwrite( STDERR, "FAIL: '$part' was stripped: $clean\n" );
+				exit( 1 );
+			}
+		}
+		echo "OK: Ratio, fit, position and the two custom properties are kept\n";
+
+		$pre_init = $generator->sanitize_css(
+			"{$root} .swiper:not(.swiper-initialized) .swiper-slide { width: 50%; }",
+			$block_id
+		);
+		if ( '' !== $pre_init ) {
+			fwrite( STDERR, "FAIL: A selector with :not() was kept: $pre_init\n" );
+			exit( 1 );
+		}
+		echo "OK: A selector with :not(.swiper-initialized) is dropped\n";
 	}
 
 	/**
