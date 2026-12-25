@@ -571,3 +571,97 @@ test( 'image-lightbox-video: a video is one of the items', async ( {
 		asked.filter( ( url ) => /youtube|ytimg|google/.test( url ) )
 	).toEqual( [] );
 } );
+
+/** Stands in for the player: answers, and says in its page what it does. */
+const PLAYER = `<body>playing<script>
+	addEventListener( 'message', ( { data } ) => {
+		const { event, func } = JSON.parse( data );
+		if ( event === 'listening' ) {
+			parent.postMessage( JSON.stringify( { event: 'onReady' } ), '*' );
+		}
+		if ( func === 'pauseVideo' ) {
+			document.body.textContent = 'paused';
+		}
+	} );
+</script></body>`;
+
+test( 'image-lightbox-video: a video of the slider pauses behind the lightbox', async ( {
+	page,
+} ) => {
+	await page.route( 'https://www.youtube-nocookie.com/**', ( route ) =>
+		route.fulfill( { contentType: 'text/html', body: PLAYER } )
+	);
+	// The saved slider, with two slides in view and with autoplay.
+	await page.route( '**/image-lightbox-video/', async ( route ) => {
+		const response = await route.fetch();
+		const html = await response.text();
+		await route.fulfill( {
+			response,
+			body: html.replace( /data-swiper-settings="[^"]*"/, ( settings ) =>
+				settings
+					.replace( /(slidesPerView(?:&quot;|&#034;):)1/g, '$12' )
+					.replace(
+						/((?:&quot;|&#034;)autoplay(?:&quot;|&#034;):)false/g,
+						'$1{&quot;delay&quot;:2000}'
+					)
+			),
+		} );
+	} );
+	const slider = await open( page, 'image-lightbox-video' );
+	expect( await slider.view() ).toHaveLength( 2 );
+	const box = slider.track.locator( '.gslider-embed-video' );
+	const player = box.frameLocator( 'iframe' ).locator( 'body' );
+	const dialog = page.locator( ZENLIGHTBOX.dialog );
+	// Longer than the autoplay delay of the page.
+	const staysFor = async ( view ) => {
+		await page.waitForTimeout( 3500 );
+		expect( await slider.view() ).toEqual( view );
+	};
+
+	await box.getByRole( 'button', { name: 'Play video' } ).click();
+	await expect( player ).toHaveText( 'playing' );
+	await expect( box.locator( 'iframe[data-ready]' ) ).toHaveCount( 1 );
+	const view = await slider.view();
+	await staysFor( view );
+
+	// An image in view next to the video.
+	const links = slider.track.locator( 'a[data-fslightbox]' );
+	const [ index ] = await links.evaluateAll( ( elements ) =>
+		elements.flatMap( ( element, at ) => {
+			const frame = element.closest( '.swiper' ).getBoundingClientRect();
+			const { left, right } = element.getBoundingClientRect();
+			return left >= frame.left - 2 && right <= frame.right + 2
+				? [ at ]
+				: [];
+		} )
+	);
+	const link = links.nth( index );
+	const address = await link.getAttribute( 'href' );
+	await link.click();
+	await expectImage( page, ZENLIGHTBOX, address );
+	await expect( player ).toHaveText( 'paused' );
+	await staysFor( view );
+
+	// The same video in the lightbox: only that player runs.
+	const play = dialog.getByRole( 'button', { name: /^Play video/ } );
+	for ( let i = 0; i < 3 && ! ( await play.count() ); i++ ) {
+		await page.keyboard.press( 'ArrowRight' );
+		await page.waitForTimeout( 800 );
+	}
+	await play.click();
+	await expect(
+		dialog.frameLocator( 'iframe' ).locator( 'body' )
+	).toHaveText( 'playing' );
+	await expect( player ).toHaveText( 'paused' );
+	await staysFor( view );
+
+	// The keys go to the player, which has the focus.
+	await dialog.getByRole( 'button', { name: 'Close' } ).click();
+	await expect( dialog ).toHaveCount( 0 );
+	await expect( player ).toHaveText( 'paused' );
+	// In view, and not in the player: that would stop the autoplay.
+	await expect( box ).toBeFocused();
+	// Autoplay goes on.
+	await expect.poll( () => slider.inView() ).not.toEqual( view );
+	await expect( player ).toHaveText( 'paused' );
+} );

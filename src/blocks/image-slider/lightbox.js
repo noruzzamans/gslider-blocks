@@ -5,6 +5,7 @@ import {
 	collectItems,
 	getLightboxDevices,
 } from '@Carousel/lightbox';
+import { pauseAllEmbedVideos } from '@Carousel/embedVideo';
 import getMotionControl from '@Carousel/motionControl';
 
 const LINK = `a[${ LEGACY_GROUP_ATTRIBUTE }]`;
@@ -116,6 +117,11 @@ export const bindImageLightbox = ( sliderContainer, getCurrentDevice ) => {
 		onOpen: ( { slide } ) => {
 			current = slide;
 			stopFocusMove();
+			// Nobody can see or stop a video behind the lightbox. The caller
+			// holds the autoplay that starts here until the close.
+			if ( swiperEl.swiper ) {
+				pauseAllEmbedVideos( swiperEl.swiper );
+			}
 		},
 		// Before the link gets the focus: a loop moves the slides in the page,
 		// and a link that is moved loses it.
@@ -131,6 +137,14 @@ export const bindImageLightbox = ( sliderContainer, getCurrentDevice ) => {
 				current = slide;
 				showSlide( slide );
 				opener?.focus( { preventScroll: true } );
+			}
+			// The play button of a video that was started in the slider is hidden.
+			// The browser may put the focus into that player, which would stop
+			// the autoplay as a press on the player does.
+			if ( opener?.hidden ) {
+				const box = opener.parentElement;
+				box.tabIndex = -1;
+				box.focus( { preventScroll: true } );
 			}
 			allowFocusMove();
 		},

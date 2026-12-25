@@ -18,6 +18,11 @@ jest.mock(
 	{ virtual: true }
 );
 jest.mock(
+	'@Carousel/embedVideo',
+	() => jest.requireActual( '../../../carousel/embedVideo' ),
+	{ virtual: true }
+);
+jest.mock(
 	'@Carousel/motionControl',
 	() => jest.requireActual( '../../../carousel/motionControl' ),
 	{ virtual: true }
@@ -150,7 +155,9 @@ describe( 'bindImageLightbox', () => {
 		const open = ( swiper ) => {
 			const wrapper = slider( image( 1 ) + image( 2 ) );
 			const settings = settingsFor( wrapper );
-			wrapper.querySelector( '.swiper' ).swiper = swiper;
+			swiper.el = wrapper.querySelector( '.swiper' );
+			swiper.slides = [ ...wrapper.querySelectorAll( '.swiper-slide' ) ];
+			swiper.el.swiper = swiper;
 			const at = ( slide ) => ( {
 				slide,
 				opener: wrapper.querySelectorAll( 'a' )[ slide ],
@@ -193,6 +200,17 @@ describe( 'bindImageLightbox', () => {
 			onClose( at( 1 ) );
 			expect( swiper.slideToLoop.mock.calls ).toEqual( [ [ 1, 0 ] ] );
 			expect( document.activeElement ).toBe( at( 1 ).opener );
+		} );
+
+		it( 'keeps the focus out of a player that was started in the slider', () => {
+			const wrapper = slider( image( 1 ) + video );
+			const { onClose } = settingsFor( wrapper );
+			const opener = wrapper.querySelector( 'button' );
+			opener.hidden = true;
+			opener.insertAdjacentHTML( 'afterend', '<iframe></iframe>' );
+			wrapper.querySelector( 'iframe' ).focus();
+			onClose( { slide: 1, opener } );
+			expect( document.activeElement ).toBe( opener.parentElement );
 		} );
 
 		it( 'keeps Swiper from moving for the focus, until it is closed', () => {
