@@ -75,7 +75,9 @@ export const fullscreen: ZenLightboxModule = Object.freeze( {
 		provide( 'toggleFullscreen', toggle );
 
 		// The visitor may leave it with a key or a gesture of the system.
-		document.addEventListener(
+		// Asked of the prototype for the same reason as `read`.
+		EventTarget.prototype.addEventListener.call(
+			document,
 			'fullscreenchange',
 			() => {
 				if ( isFullscreen() === isActive ) {

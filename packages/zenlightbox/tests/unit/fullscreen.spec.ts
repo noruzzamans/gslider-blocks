@@ -148,6 +148,23 @@ describe( 'the button', () => {
 		lightbox.destroy();
 	} );
 
+	it( 'hears the browser when a form hides the method', async () => {
+		// As `<form name="addEventListener">` does.
+		Object.defineProperty( document, 'addEventListener', {
+			configurable: true,
+			value: document.createElement( 'form' ),
+		} );
+		try {
+			const { lightbox } = open();
+			find()!.click();
+			await later();
+			expect( name() ).toBe( 'Exit fullscreen' );
+			lightbox.destroy();
+		} finally {
+			Reflect.deleteProperty( document, 'addEventListener' );
+		}
+	} );
+
 	it( 'has the words and icons of the page', async () => {
 		const exitFullscreen = createSvg( '0 0 9 9', [ 'M1 1' ] );
 		const { lightbox } = open( {
