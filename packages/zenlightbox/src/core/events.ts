@@ -9,6 +9,8 @@ import type {
 export const EVENT_NAMES = [
 	'beforeopen',
 	'open',
+	'change',
+	'settle',
 	'beforeclose',
 	'close',
 	'destroy',

@@ -1,3 +1,4 @@
+import type { EngineFactory } from '../engines/engine.js';
 import {
 	MAX_CLASS_NAME_LENGTH,
 	MAX_LABEL_LENGTH,
@@ -92,6 +93,8 @@ export const CORE_OPTIONS = {
 		type: 'array',
 		read: ( value ) => ( value ?? [] ) as readonly unknown[],
 	},
+	engine: { type: 'function' } as FunctionSpec< EngineFactory >,
+	slideDuration: { type: 'number', min: 0, max: 2000, default: 300 },
 	allowLocalSources: { type: 'boolean', default: false },
 	labels: { type: 'object', read: readLabels< keyof ZenLightboxLabels > },
 	lang: { type: 'string', max: MAX_LANGUAGE_LENGTH, default: '' },

@@ -1,3 +1,5 @@
+import type { EngineFactory } from '../engines/engine.js';
+
 /** The events: name and what `detail` holds. */
 export interface ZenLightboxEventMap {
 	/** Can be cancelled. Nothing is built yet. */
@@ -13,6 +15,15 @@ export interface ZenLightboxEventMap {
 		item: Readonly< ZenLightboxItem >;
 		opener: HTMLElement | null;
 	};
+	/** Another item is shown. Not for the first one at open. */
+	change: {
+		index: number;
+		previousIndex: number;
+		item: Readonly< ZenLightboxItem >;
+		cause: ChangeCause;
+	};
+	/** The move has finished. Once for several quick ones. */
+	settle: { index: number; item: Readonly< ZenLightboxItem > };
 	/** Can be cancelled. The browser may close the dialog all the same. */
 	beforeclose: {
 		index: number;
@@ -24,6 +35,15 @@ export interface ZenLightboxEventMap {
 	/** The last one of a lightbox. */
 	destroy: Record< never, never >;
 }
+
+/** What moved to another item. */
+export type ChangeCause =
+	| 'api'
+	| 'button'
+	| 'key'
+	| 'drag'
+	| 'thumbnail'
+	| 'slideshow';
 
 /** What closes the lightbox. The back gesture of Android is `escape`. */
 export type CloseCause = 'api' | 'button' | 'escape' | 'backdrop';
@@ -51,10 +71,24 @@ export interface ZenLightboxInstance {
 	readonly items: readonly Readonly< ZenLightboxItem >[];
 	/** True until the dialog is gone, so also while it fades out. */
 	readonly isOpen: boolean;
-	/** Returns whether it opened. The index is moved into the list. */
+	/**
+	 * Returns whether it opened. The index is moved into the list. While open it
+	 * does the same as goTo(), and nothing without an index.
+	 */
 	open( index?: number, options?: { opener?: HTMLElement | null } ): boolean;
 	/** Returns whether it started to close. */
 	close(): boolean;
+	/**
+	 * Moves to an item. Returns false when it is not open, when that item is
+	 * shown already and when `index` is no whole number in the list. `index`
+	 * of the lightbox moves with the event `change`, which may come later.
+	 */
+	goTo( index: number, options?: { animate?: boolean } ): boolean;
+	/**
+	 * Replaces the list. While open the index stays, or moves to the last item
+	 * of a shorter list. An empty list closes.
+	 */
+	setItems( items: readonly ZenLightboxItem[] ): void;
 	/** Closes at once and removes every element, listener and timer. */
 	destroy(): void;
 	/** Adds a listener, the same one only once. Returns what removes it. */
@@ -70,6 +104,10 @@ export interface ZenLightboxInstance {
 
 export interface ZenLightboxOptions {
 	items?: readonly ZenLightboxItem[];
+	/** What moves the items. Nothing opens without one. */
+	engine?: EngineFactory;
+	/** Length of a move in ms, 0 to 2000. 300 by default. */
+	slideDuration?: number;
 	/** Also takes `blob:` addresses and `data:` images. */
 	allowLocalSources?: boolean;
 	/** Texts in another language. English when one is missing. */

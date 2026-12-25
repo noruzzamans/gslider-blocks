@@ -1,0 +1,206 @@
+import type { EngineFactory, StageEngine } from '../engines/engine.js';
+import { createElement, setAttr } from './dom.js';
+import { report } from './report.js';
+import type { ChangeCause } from './types.js';
+
+export interface StageOptions {
+	readonly engine: EngineFactory;
+	/** Number of items, at least 1. */
+	readonly count: number;
+	readonly index: number;
+	readonly rtl: boolean;
+	/** Length of a move in ms. */
+	readonly duration: number;
+	/** Destroys the engine when it aborts. */
+	readonly signal: AbortSignal;
+	/** Another item is shown. `index` of the stage has moved already. */
+	readonly onChange: ( previousIndex: number, cause: ChangeCause ) => void;
+	readonly onSettle: () => void;
+	/** A press beside the item: on the stage, the track or a slide itself. */
+	readonly onEmptyTap: () => void;
+	readonly onDrag: ( isDragging: boolean ) => void;
+}
+
+export type Stage = ReturnType< typeof createStage >;
+
+/** Whether a value from outside is the index of an entry in the list. */
+export const isIndex = ( value: unknown, count: number ): value is number =>
+	Number.isInteger( value ) &&
+	( value as number ) >= 0 &&
+	( value as number ) < count;
+
+/** The length of a move, or 0 for a visitor who asked for less motion. */
+export const moveDuration = ( duration: number ) =>
+	typeof matchMedia === 'function' &&
+	matchMedia( '(prefers-reduced-motion: reduce)' ).matches
+		? 0
+		: duration;
+
+/**
+ * Builds the stage with one empty slide for each item, and speaks with the
+ * engine that moves it. Nothing else does.
+ */
+export function createStage( options: StageOptions ) {
+	const element = createElement( 'div', 'zenlightbox-stage' );
+	const track = createElement( 'div', 'zenlightbox-track' );
+	element.append( track );
+	let slides: readonly HTMLElement[] = [];
+	let { index } = options;
+	let engine: StageEngine | undefined;
+	/** False until the engine runs, while it gets new slides and at the end. */
+	let isListening = false;
+	/** What asked for the move in progress. */
+	let cause: ChangeCause | null = null;
+	/** Whether a `change` waits for its `settle`. */
+	let isMoving = false;
+
+	function mark( slide: HTMLElement, isCurrent: boolean ) {
+		slide.classList.toggle( 'is-current', isCurrent );
+		setAttr( slide, 'inert', ! isCurrent );
+		setAttr( slide, 'aria-hidden', isCurrent ? false : 'true' );
+	}
+
+	function build( count: number ) {
+		slides = Array.from( { length: count }, ( _, position ) => {
+			const slide = createElement( 'div', 'zenlightbox-slide' );
+			setAttr( slide, 'data-zenlightbox-index', position );
+			setAttr( slide, 'role', 'group' );
+			mark( slide, position === index );
+			return slide;
+		} );
+		track.replaceChildren( ...slides );
+	}
+
+	const isEmptyPart = ( target: EventTarget | null ) =>
+		target === element ||
+		target === track ||
+		slides.includes( target as HTMLElement );
+
+	/** Runs a call of the engine. Returns whether it did not throw. */
+	function attempt( call: () => void ) {
+		try {
+			call();
+			return true;
+		} catch ( error ) {
+			report( 'error', 'the engine failed.', error );
+			return false;
+		}
+	}
+
+	function listen( mounted: StageEngine ) {
+		mounted.on( 'change', ( { index: next, byUser } ) => {
+			if (
+				! isListening ||
+				next === index ||
+				! isIndex( next, slides.length )
+			) {
+				return;
+			}
+			const previousIndex = index;
+			index = next;
+			isMoving = true;
+			mark( slides[ previousIndex ]!, false );
+			mark( slides[ next ]!, true );
+			options.onChange( previousIndex, byUser ? 'drag' : cause ?? 'api' );
+		} );
+		mounted.on( 'settle', () => {
+			if ( isListening && isMoving ) {
+				isMoving = false;
+				cause = null;
+				options.onSettle();
+			}
+		} );
+		mounted.on( 'tap', ( { target } ) => {
+			if ( isListening && isEmptyPart( target ) ) {
+				options.onEmptyTap();
+			}
+		} );
+		for ( const type of [ 'dragstart', 'dragend' ] as const ) {
+			mounted.on( type, () => {
+				if ( isListening ) {
+					options.onDrag( type === 'dragstart' );
+				}
+			} );
+		}
+	}
+
+	build( options.count );
+	const { signal } = options;
+	// Safari scrolls the page when a drag from here passes the edge.
+	element.addEventListener(
+		'mousedown',
+		( event ) => {
+			if ( isEmptyPart( event.target ) ) {
+				event.preventDefault();
+			}
+		},
+		{ signal }
+	);
+
+	return {
+		element,
+
+		get index() {
+			return index;
+		},
+
+		/**
+		 * Starts the engine. The dialog has to be open: before that the stage
+		 * has no size. Returns false when the engine cannot start.
+		 */
+		mount() {
+			const isMounted = attempt( () => {
+				const created = options.engine();
+				engine = created;
+				created.mount( element, {
+					track,
+					slides,
+					index,
+					loop: false,
+					rtl: options.rtl,
+					duration: options.duration,
+				} );
+				listen( created );
+			} );
+			isListening = isMounted;
+			signal.addEventListener( 'abort', () => {
+				isListening = false;
+				if ( isMounted ) {
+					attempt( () => engine?.destroy() );
+					return;
+				}
+				try {
+					engine?.destroy();
+				} catch {
+					// What failed to start may fail to stop. That is told.
+				}
+			} );
+			return isMounted;
+		},
+
+		/**
+		 * Asks the engine for an item, and keeps the cause until it answers. It
+		 * may do so later: `index` moves then. Returns whether it took the call.
+		 */
+		moveTo(
+			target: number,
+			by: ChangeCause,
+			{ animate }: { animate: boolean }
+		) {
+			cause = by;
+			return attempt( () => engine?.goTo( target, { animate } ) );
+		},
+
+		/** New slides for a new list. `index` is in it. Tells no handler. */
+		replace( count: number, at: number ) {
+			index = at;
+			cause = null;
+			isMoving = false;
+			options.onDrag( false );
+			isListening = false;
+			build( count );
+			attempt( () => engine?.update( { slides, index } ) );
+			isListening = ! signal.aborted;
+		},
+	};
+}
