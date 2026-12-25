@@ -203,8 +203,8 @@ for ( const { id, dir } of BOTH ) {
 			const left = await box( page, '.zenlightbox-pan-button--left' );
 			const right = await box( page, '.zenlightbox-pan-button--right' );
 			expect( left.x ).toBeLessThan( right.x );
-			// The group itself is at the start.
-			expect( group.x > 640 ).toBe( isRtl );
+			// The group itself is at the end.
+			expect( group.x > 640 ).toBe( ! isRtl );
 		} );
 
 		test( 'the thumbnails start at the start, and follow', async ( {

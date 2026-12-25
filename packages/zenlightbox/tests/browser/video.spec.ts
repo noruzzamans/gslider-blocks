@@ -2,6 +2,7 @@
 import type { Page } from '@playwright/test';
 import type {} from '../../src/global.js';
 import { expect, expectFailures, test } from './helpers/base.js';
+import { opened } from './helpers/layout.js';
 
 const CLIP = '/tests/fixtures/clip.webm';
 const IMAGE = '/tests/fixtures/grid-1.png';
@@ -239,6 +240,7 @@ for ( const [ width, height, side ] of [
 		await page.setViewportSize( { width, height } );
 		await open( page );
 		await expect( videoOf( page ) ).toBeVisible();
+		await opened( page );
 		const box = ( await videoOf( page ).boundingBox() )!;
 		expect( box.width / box.height ).toBeCloseTo( 16 / 9, 1 );
 		expect( box.width ).toBeLessThanOrEqual( 1280.5 );

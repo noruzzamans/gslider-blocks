@@ -94,6 +94,10 @@ export async function expectInsideViewport(
 	expect( wide, 'what scrolls sideways' ).toEqual( [] );
 }
 
+/** Waits for the end of the opening: the stage grows a little in it. */
+export const opened = ( page: Page ) =>
+	expect( page.locator( '.zenlightbox-stage' ) ).toHaveCSS( 'scale', 'none' );
+
 const TEXT_SIZE = 'layout-text-size';
 
 /**
