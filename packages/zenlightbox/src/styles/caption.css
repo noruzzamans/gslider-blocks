@@ -68,9 +68,8 @@
 
 /* What is not an image has controls or text where a long caption would lie. */
 .zenlightbox .zenlightbox-slide {
-	padding-block-end: calc(
-		var(--zenlightbox-stage-padding) + var(--zenlightbox-caption-cover, 0px)
-	);
+	/* Not a padding: Firefox keeps the old container units when only that changes. */
+	block-size: calc(100% - var(--zenlightbox-caption-cover, 0px));
 }
 
 /*
