@@ -42,6 +42,7 @@ class FrontendAssets implements Registrable {
         add_action( 'init', [ $this, 'register_vendor_scripts' ], 5 );
         add_action( 'enqueue_block_assets', [ $this, 'enqueue_assets' ] );
         add_filter( 'render_block_gslider-blocks/flexi-content', [ $this, 'enqueue_slide_lightbox' ], 10, 2 );
+        add_filter( 'render_block_gslider-blocks/image-slider', [ $this, 'enqueue_image_lightbox' ], 10, 2 );
     }
 
     /**
@@ -174,6 +175,28 @@ class FrontendAssets implements Registrable {
         $lightbox = $block['attrs']['enableSlideLightbox'] ?? [];
 
         if ( is_array( $lightbox ) && in_array( true, $lightbox, true ) ) {
+            wp_enqueue_script( 'gslider-blocks-fslightbox-script' );
+        }
+
+        return $block_content;
+    }
+
+    /**
+     * Enqueues fsLightbox only for Image Sliders with a lightbox link.
+     *
+     * The rendered markup decides, not the attributes: every released version wrote
+     * `data-fslightbox` on the link, but not the same `enableLightbox`.
+     *
+     * @since 1.2.5
+     *
+     * @param string|null $block_content Rendered block HTML.
+     * @param array       $block         Parsed block.
+     * @return string|null Unchanged block HTML.
+     */
+    public function enqueue_image_lightbox( ?string $block_content, array $block ): ?string {
+        $has_link = false !== strpos( (string) $block_content, 'data-fslightbox' );
+
+        if ( $this->should_load_lightbox( $has_link, $block_content, $block ) ) {
             wp_enqueue_script( 'gslider-blocks-fslightbox-script' );
         }
 

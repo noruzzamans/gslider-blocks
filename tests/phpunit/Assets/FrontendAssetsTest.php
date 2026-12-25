@@ -56,6 +56,7 @@ class FrontendAssetsTest {
 		$this->test_zenlightbox_files_exist();
 		$this->test_zenlightbox_loads_on_demand();
 		$this->test_should_load_lightbox();
+		$this->test_image_lightbox_enqueue();
 
 		echo "\nAll FrontendAssets unit tests passed successfully!\n";
 	}
@@ -434,6 +435,51 @@ class FrontendAssetsTest {
 		remove_all_filters( 'gslider_load_lightbox' );
 
 		$this->check( [] === $enqueued_scripts && [] === $enqueued_styles, 'Asking loads nothing' );
+	}
+
+	/**
+	 * Test 9: Verify Image Slider loads fsLightbox only when its markup has a lightbox link.
+	 *
+	 * @return void
+	 */
+	public function test_image_lightbox_enqueue(): void {
+		global $enqueued_scripts, $wp_filters;
+
+		$assets = FrontendAssets::getInstance();
+		$assets->register();
+
+		$hooks = array_filter(
+			$wp_filters['render_block_gslider-blocks/image-slider'] ?? [],
+			static function ( $filter ) {
+				return is_array( $filter['callback'] ) && $filter['callback'][0] instanceof FrontendAssets && 'enqueue_image_lightbox' === $filter['callback'][1] && 2 === $filter['accepted_args'];
+			}
+		);
+		$this->check( [] !== $hooks, 'enqueue_image_lightbox is hooked on render_block_gslider-blocks/image-slider with two arguments' );
+
+		$loads = function ( ?string $html, array $attrs = [] ) use ( $assets ): bool {
+			global $enqueued_scripts;
+			$enqueued_scripts = [];
+			$this->check( $html === $assets->enqueue_image_lightbox( $html, [ 'attrs' => $attrs ] ), 'The markup comes back unchanged' );
+			return isset( $enqueued_scripts['gslider-blocks-fslightbox-script'] );
+		};
+
+		$on    = [ 'Desktop' => true, 'Tablet' => false, 'Mobile' => false ];
+		$link  = '<div class="gslider-image-slider-wrapper"><a href="a.jpg" data-fslightbox="gslider-1"><img src="a.jpg"/></a></div>';
+		$plain = '<div class="gslider-image-slider-wrapper" data-slide-lightbox="Desktop"><img src="a.jpg"/></div>';
+
+		$this->check( $loads( $link, [ 'enableLightbox' => $on ] ), 'A lightbox link loads fsLightbox' );
+		$this->check( $loads( $link, [ 'enableLightbox' => true ] ), 'So does one saved before 1.2.2, with one switch for all devices' );
+		$this->check( $loads( str_replace( 'gslider-1', '', $link ) ), 'So does one of a block without an ID' );
+		$this->check( ! $loads( $plain ), 'A slider without a lightbox link does not' );
+		$this->check( ! $loads( $plain, [ 'enableLightbox' => $on ] ), 'Nor does one with the lightbox on and no link, such as a slider of videos' );
+		$this->check( ! $loads( '' ) && ! $loads( null ), 'Nor does an empty block' );
+
+		add_filter( 'gslider_load_lightbox', '__return_true' );
+		$this->check( $loads( $plain ), 'The filter loads fsLightbox for a slider without a link' );
+		remove_all_filters( 'gslider_load_lightbox' );
+		add_filter( 'gslider_load_lightbox', '__return_false' );
+		$this->check( ! $loads( $link ), 'The filter keeps it off for a slider with one' );
+		remove_all_filters( 'gslider_load_lightbox' );
 	}
 }
 

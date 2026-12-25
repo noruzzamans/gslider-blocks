@@ -279,6 +279,7 @@ The plugin does not track usage or send any data about the site.
 * Documentation: Listed the video hosts and the author picture service under External Services.
 * Fix: The Post Carousel no longer loads author pictures when avatars are turned off under Settings > Discussion.
 * Fix: The block switches on the GSlider dashboard work on sites that use SQLite, such as WordPress Playground.
+* Image Slider: The lightbox script now loads only on pages where a slider has the lightbox on.
 
 = 1.2.4 – December 24, 2026 =
 * New Block: Product Carousel shows the products of your WooCommerce store in a carousel. Every feature is free.
