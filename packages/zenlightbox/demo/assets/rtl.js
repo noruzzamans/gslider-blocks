@@ -14,6 +14,7 @@ const labels = {
 	counter: '{current} من {total}',
 	imagePosition: 'الصورة {current} من {total}',
 	caption: 'التعليق',
+	thumbnails: 'الصور المصغّرة',
 	zoomIn: 'تكبير',
 	zoomOut: 'تصغير',
 	zoomReset: 'الحجم الأصلي',
@@ -28,6 +29,7 @@ const makeItems = ( captions ) =>
 	[ 'grid-1', 'grid-2', 'grid-3', 'grid-4', 'tall', 'wide' ].map(
 		( name, index ) => ( {
 			src: `/tests/fixtures/${ name }.png`,
+			thumb: `/tests/fixtures/${ name }-small.png`,
 			alt: captions[ index ],
 			caption: captions[ index ],
 		} )
@@ -42,8 +44,13 @@ const items = makeItems( [
 ] );
 
 const galleries = {
-	open: createLightbox( { items, labels } ),
-	'open-forced': createLightbox( { items, labels, dir: 'ltr' } ),
+	open: createLightbox( { items, labels, thumbnails: true } ),
+	'open-forced': createLightbox( {
+		items,
+		labels,
+		thumbnails: true,
+		dir: 'ltr',
+	} ),
 	'open-part': createLightbox( {
 		items: makeItems( [
 			'First image',

@@ -123,7 +123,7 @@ for ( const { id, dir } of BOTH ) {
 			const [ from, to ] = isRtl ? [ 240, 1040 ] : [ 1040, 240 ];
 			await page.mouse.move( from!, 450 );
 			await page.mouse.down();
-			await page.mouse.move( to!, 450, { steps: 5 } );
+			await page.mouse.move( to!, 450, { steps: 10 } );
 			await page.mouse.up();
 			await expectIndex( page, 1 );
 			expect(
@@ -207,9 +207,40 @@ for ( const { id, dir } of BOTH ) {
 			expect( group.x > 640 ).toBe( isRtl );
 		} );
 
-		test.fixme( 'the thumbnails start at the start (#1573, #1574)', () => {
-			// The first one lies on the start side of the second one, and after
-			// goTo( 5 ) the current one lies inside the row.
+		test( 'the thumbnails start at the start, and follow', async ( {
+			page,
+		} ) => {
+			const row = page.locator( '.zenlightbox-thumbnails' );
+			test.skip(
+				! ( await row.count() ),
+				'There is no such module yet.'
+			);
+			const thumbnail = ( index: number ) =>
+				row.locator( 'button' ).nth( index );
+			const [ first, second ] = await Promise.all(
+				[ 0, 1 ].map( ( index ) => thumbnail( index ).boundingBox() )
+			);
+			expect( second!.x < first!.x ).toBe( isRtl );
+			// Too narrow for all six, so the row has to scroll.
+			await page.setViewportSize( { width: 320, height: 640 } );
+			await page.evaluate( ( name ) => {
+				( window as unknown as Demo ).galleries[ name ]!.goTo( 5 );
+			}, id );
+			await expectIndex( page, 5 );
+			await expect( thumbnail( 5 ) ).toHaveAttribute(
+				'aria-current',
+				'true'
+			);
+			await expect
+				.poll( async () => {
+					const place = ( await row.boundingBox() )!;
+					const last = ( await thumbnail( 5 ).boundingBox() )!;
+					return (
+						last.x >= place.x - 1 &&
+						last.x + last.width <= place.x + place.width + 1
+					);
+				} )
+				.toBe( true );
 		} );
 	} );
 }
