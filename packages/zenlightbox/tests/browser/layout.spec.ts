@@ -171,22 +171,22 @@ async function expectTextInReach( page: Page ) {
 	await isSeen( 'button' );
 	// WebKit is still on the way of one press when the next comes at once, and
 	// leaves that one out. So each waits for what it did, as a person does.
-	const pressUntil = ( key: string, name: 'button' | 'start' | 'end' ) =>
+	const pressUntil = ( key: string, ...names: ( 'button' | 'start' | 'end' )[] ) =>
 		expect
 			.poll(
 				async () => {
 					await page.keyboard.press( key );
-					return ( await read() )[ name ];
+					const seen = await read();
+					return names.every( ( name ) => seen[ name ] );
 				},
 				{
-					message: `${ key } brings the ${ name } into sight`,
+					message: `${ key } brings into sight: ${ names }`,
 					intervals: [ 100 ],
 				}
 			)
 			.toBe( true );
 	await pressUntil( 'ArrowDown', 'end' );
-	await pressUntil( 'ArrowUp', 'start' );
-	await isSeen( 'button' );
+	await pressUntil( 'ArrowUp', 'button', 'start' );
 }
 
 /** Every stop, reached with Tab, can be seen where its middle is. */
@@ -426,7 +426,7 @@ test.describe( 'the helpers see', () => {
 		expectNoOverlap( await controlBoxes( page ) );
 		await page.addStyleTag( {
 			content:
-				'.zenlightbox .zenlightbox-close { position: fixed; inset: 16px auto auto 80px }',
+				'.zenlightbox .zenlightbox-close { position: fixed; inset: 16px auto auto 20px }',
 		} );
 		const boxes = await controlBoxes( page );
 		expect( () => expectNoOverlap( boxes ) ).toThrow( 'Close' );
@@ -496,6 +496,23 @@ for ( const [ width, height ] of VIEWPORTS ) {
 			).toBeInViewport( { ratio: 0.99 } );
 			await checkLayout( page );
 		}
+	} );
+}
+
+for ( const width of [ 1280, 390 ] ) {
+	test( `an icon larger than its button meets no other: ${ width }`, async ( {
+		page,
+		baseURL,
+	} ) => {
+		await page.setViewportSize( { width, height: 844 } );
+		await loadDemo( page, baseURL! );
+		await page.addStyleTag( {
+			content: '.zenlightbox { --zenlightbox-icon-size: 48px }',
+		} );
+		await openState( page, 'image with a caption' );
+		const boxes = await controlBoxes( page );
+		expectNoOverlap( boxes );
+		await expectInsideViewport( page, boxes );
 	} );
 }
 

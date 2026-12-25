@@ -12,6 +12,7 @@ import type {
 	ZenLightboxOptions,
 } from '../../../src/index.js';
 import { expect, expectFailures } from './base.js';
+import { opened } from './layout.js';
 import { answerPlayers, BROKEN, PLAYERS } from './players.js';
 
 const FILES = '/tests/fixtures/';
@@ -218,6 +219,7 @@ export async function openGallery(
 		[ items, at, options ] as const
 	);
 	await expect( dialog( page ) ).toHaveClass( /\bis-open\b/ );
+	await opened( page );
 }
 
 const isLoaded = ( page: Page ) =>

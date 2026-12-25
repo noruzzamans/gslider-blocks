@@ -40,6 +40,11 @@ export const caption: ZenLightboxModule = Object.freeze( {
 
 		/** Only a box that scrolls is a stop for the keyboard, with a name. */
 		function checkOverflow() {
+			// The styles give a box with a role more padding. Without it for the
+			// measure, or a text that just fits would go on scrolling. Not the
+			// tabindex: focus could leave with it.
+			const { scrollTop } = box;
+			setAttr( box, 'role', false );
 			// A part of a pixel is rounded up in one of them.
 			const isScrolling = box.scrollHeight > box.clientHeight + 1;
 			if ( ! isScrolling && focusedElement() === box ) {
@@ -48,6 +53,7 @@ export const caption: ZenLightboxModule = Object.freeze( {
 			setAttr( box, 'tabindex', isScrolling ? 0 : false );
 			setAttr( box, 'role', isScrolling ? 'group' : false );
 			setAttr( box, 'aria-label', isScrolling && label( 'caption' ) );
+			box.scrollTop = scrollTop;
 		}
 
 		/**

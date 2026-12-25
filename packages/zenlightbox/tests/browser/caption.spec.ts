@@ -123,6 +123,26 @@ test( 'fades out where more text follows', async ( {
 	}
 } );
 
+test( 'one that just fits does not scroll, also after a longer one', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	// Twelve lines of 21 pixels and the padding of 24 make 276. The 9 more of a
+	// caption that scrolls would not fit.
+	await page.addStyleTag( {
+		content:
+			'.zenlightbox { --zenlightbox-font-size: 14px; --zenlightbox-line-height: 1.5; --zenlightbox-caption-max-height: 280px }',
+	} );
+	await open( page, LONG, Array( 12 ).fill( 'A line' ).join( '\n' ) );
+	await expect( caption( page ) ).toHaveAttribute( 'tabindex', '0' );
+	await page.keyboard.press( 'ArrowRight' );
+	await expect( caption( page ) ).toContainText( 'A line' );
+	expect( ( await caption( page ).boundingBox() )!.height ).toBe( 276 );
+	await expect( caption( page ) ).not.toHaveAttribute( 'tabindex' );
+	await expect( caption( page ) ).toHaveCSS( 'mask-image', 'none' );
+	await expect( caption( page ) ).toHaveCSS( 'padding-bottom', '12px' );
+} );
+
 test( 'is no stop for the keyboard when it is short', async ( { page } ) => {
 	await open( page, 'Short', LONG );
 	await expect( caption( page ) ).toBeVisible();

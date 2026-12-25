@@ -7,14 +7,15 @@ import type { Page } from '@playwright/test';
 import type {} from '../../src/global.js';
 import type { ZenLightboxInstance } from '../../src/index.js';
 import { expect, test } from './helpers/base.js';
+import { opened } from './helpers/layout.js';
 
 type Lab = { lightbox: ZenLightboxInstance; changes: number };
 type Place = readonly [ x: number, y: number ];
 
 const MEDIA = '.is-current .zenlightbox-media';
 
-const open = ( page: Page ) =>
-	page.evaluate( async () => {
+const open = async ( page: Page ) => {
+	await page.evaluate( async () => {
 		const lightbox = window.ZenLightbox.createLightbox( {
 			items: [ 1, 2, 3 ].map( ( number ) => ( {
 				src: `/tests/fixtures/grid-${ number }.png`,
@@ -32,6 +33,8 @@ const open = ( page: Page ) =>
 		lightbox.open();
 		await loaded;
 	} );
+	await opened( page );
+};
 
 /** One event of a finger on the image. Finger 1 is the first one. */
 const send = ( page: Page, type: string, finger: number, [ x, y ]: Place ) =>
