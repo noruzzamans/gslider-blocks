@@ -21,6 +21,14 @@ const captioned = [
 	'<b>Not bold</b> <img src=x onerror="alert(1)">\nand a second line',
 	signature,
 ].map( ( caption, index ) => ( { ...items[ index ], caption } ) );
+/** An address of its own for each one, so that every file counts. */
+const many = Array.from( { length: 300 }, ( _, index ) => {
+	const file = `/tests/fixtures/grid-${ ( index % 4 ) + 1 }`;
+	return {
+		src: `${ file }.png?item=${ index + 1 }`,
+		thumb: `${ file }-small.png?item=${ index + 1 }`,
+	};
+} );
 
 for ( const [ id, options ] of [
 	[ 'open-captions', { items: captioned } ],
@@ -49,6 +57,17 @@ for ( const [ id, options ] of [
 			],
 		},
 	],
+	[
+		'open-thumbnails',
+		{
+			items: items.map( ( item ) => ( {
+				...item,
+				thumb: item.src.replace( '.png', '-small.png' ),
+			} ) ),
+			thumbnails: true,
+		},
+	],
+	[ 'open-many', { items: many, thumbnails: true } ],
 	[ 'open-zoom', { toolbar: [ 'zoom-out', 'zoom-reset', 'zoom-in' ] } ],
 	[ 'open-no-shortcuts', { shortcuts: false } ],
 	[ 'open-rtl', { labels: { dialog: 'عارض الوسائط', close: 'إغلاق' } } ],
@@ -114,6 +133,10 @@ removed.addEventListener( 'click', () =>
 // The links of each part are read when one is clicked. Without a lightbox a link
 // opens its file.
 bindGallery( document.getElementById( 'links' ) );
+const gallery = bindGallery( document.getElementById( 'gallery' ) );
+document
+	.getElementById( 'close' )
+	.addEventListener( 'click', () => gallery.lightbox.close() );
 const slider = document.getElementById( 'slider' );
 new window.Swiper( slider, { keyboard: { enabled: true } } );
 bindGallery( slider );

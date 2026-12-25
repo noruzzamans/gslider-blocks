@@ -24,6 +24,8 @@
 			<p><button type="button" id="open-rise">Open with a motion of its own</button></p>
 			<p><button type="button" id="open-toolbar">Open with buttons of the page</button></p>
 			<p><button type="button" id="open-captions">Open with captions</button></p>
+			<p><button type="button" id="open-thumbnails">Open with thumbnails</button></p>
+			<p><button type="button" id="open-many">Open 300 images with thumbnails</button></p>
 			<p><button type="button" id="open-zoom">Open with all zoom buttons</button></p>
 			<p><button type="button" id="open-no-shortcuts">Open without the keys of the zoom</button></p>
 			<div id="fallback" tabindex="-1">
@@ -32,6 +34,13 @@
 			<p><button type="button" id="open-video">Open a video with captions</button></p>
 			<p><button type="button" id="open-players">Open a YouTube and a Vimeo video</button></p>
 			<p id="links" data-zenlightbox><a id="image-link" href="/tests/fixtures/grid-1.png">Open from a link</a></p>
+			<p id="gallery" data-zenlightbox>
+				<a href="/tests/fixtures/grid-1.png?gallery">Image 1</a>
+				<a href="/tests/fixtures/grid-2.png?gallery">Image 2</a>
+				<a href="/tests/fixtures/grid-3.png?gallery">Image 3</a>
+				<a href="/tests/fixtures/grid-4.png?gallery">Image 4</a>
+			</p>
+			<p><button type="button" id="close">Close that gallery from code</button></p>
 			<p><button type="button" id="count">Clicked 0 times</button></p>
 			<p><a href="/demo/module.html">The same with ES modules</a></p>
 			<!-- Addresses of their own: a file in the cache would change what a test sees. -->

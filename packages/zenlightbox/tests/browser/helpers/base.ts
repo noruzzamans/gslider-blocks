@@ -12,6 +12,8 @@
 import { expect, test as base } from '@playwright/test';
 import type { BrowserContext, Request, TestInfo } from '@playwright/test';
 
+const ABORTED = /^net::ERR_ABORTED$|^NS_BINDING_ABORTED$|cancelled/;
+
 const expected = new WeakMap< TestInfo, Set< string > >();
 
 /**
@@ -112,8 +114,9 @@ function watch( context: BrowserContext, info: TestInfo ) {
 		open.delete( request );
 		const reason = request.failure()?.errorText ?? '';
 		// The browser stops a load that nobody waits for any more, such as
-		// that of an image that was taken out of the page.
-		if ( reason !== 'net::ERR_ABORTED' ) {
+		// that of an image that was taken out of the page. Each engine has words
+		// of its own for it.
+		if ( ! ABORTED.test( reason ) ) {
 			report( request.url(), `No response, ${ reason }:` );
 		}
 	} );

@@ -30,6 +30,7 @@ export const DEFAULT_LABELS: Readonly<
 	itemPosition: 'Item {current} of {total}',
 	positionWithText: '{position}: {text}',
 	caption: 'Caption',
+	thumbnails: 'Thumbnails',
 	zoomIn: 'Zoom in',
 	zoomOut: 'Zoom out',
 	zoomReset: 'Reset zoom',
