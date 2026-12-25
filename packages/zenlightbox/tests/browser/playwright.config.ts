@@ -30,7 +30,7 @@ export default defineConfig( {
 		trace: 'retain-on-failure',
 	},
 	// The probe alone, for the third look.
-	testMatch: 'probe.spec.ts',
+	testMatch: [ 'probe.spec.ts', 'scroll.spec.ts', 'engine.spec.ts' ],
 	projects: [
 		{
 			name: 'chromium',
