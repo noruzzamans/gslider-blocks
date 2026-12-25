@@ -364,11 +364,23 @@ describe( 'showing and hiding', () => {
 			'.zenlightbox-toolbar > .zenlightbox-button--thumbnails'
 		);
 	/** The question about motion gets an answer too. */
-	const stubHeight = ( height: number ) =>
+	const stubHeight = ( height: number ) => {
+		const events = new EventTarget();
+		let current = height;
 		vi.stubGlobal( 'matchMedia', ( query: string ) => {
 			const least = /^\(min-height: (\d+)px\)$/.exec( query )?.[ 1 ];
-			return { matches: !! least && height >= Number( least ) };
+			return {
+				get matches() {
+					return !! least && current >= Number( least );
+				},
+				addEventListener: events.addEventListener.bind( events ),
+			};
 		} );
+		return ( next: number ) => {
+			current = next;
+			events.dispatchEvent( new Event( 'change' ) );
+		};
+	};
 
 	afterEach( () => void vi.unstubAllGlobals() );
 
@@ -394,6 +406,57 @@ describe( 'showing and hiding', () => {
 		expect( lightbox.toggleThumbnails( true ) ).toBe( ! wanted );
 		expect( isShown() ).toBe( true );
 		lightbox.destroy();
+	} );
+
+	describe( 'while a player is shown', () => {
+		const withPlayer = (): ZenLightboxItem[] => [
+			...list( 2 ),
+			{ type: 'youtube', src: 'https://youtu.be/abcdefghijk' },
+		];
+
+		it( 'has no row in a low window, and says so with its button', () => {
+			stubHeight( 479 );
+			const { lightbox } = create( { items: withPlayer() } );
+			lightbox.open();
+			click( toggleButton()! );
+			expect( isShown() ).toBe( true );
+			dialog().tabIndex = -1;
+			buttons()[ 2 ]!.focus();
+			click( buttons()[ 2 ]! );
+			expect( lightbox.index ).toBe( 2 );
+			expect( isShown() ).toBe( false );
+			expect( document.activeElement ).toBe( dialog() );
+			const button = toggleButton()! as HTMLButtonElement;
+			expect( button.disabled ).toBe( true );
+			expect( button.getAttribute( 'aria-label' ) ).toBe(
+				'Show thumbnails'
+			);
+			expect( lightbox.toggleThumbnails() ).toBe( false );
+			expect( lightbox.toggleThumbnails( false ) ).toBe( false );
+			// The choice of the visitor is back with the next image.
+			lightbox.goTo( 1 );
+			expect( isShown() ).toBe( true );
+			expect( button.disabled ).toBe( false );
+			expect( button.getAttribute( 'aria-label' ) ).toBe(
+				'Hide thumbnails'
+			);
+			lightbox.destroy();
+		} );
+
+		it( 'follows a phone that is turned', () => {
+			const turnTo = stubHeight( 480 );
+			const { lightbox } = create( { items: withPlayer() } );
+			lightbox.open( 2 );
+			expect( isShown() ).toBe( true );
+			turnTo( 320 );
+			expect( isShown() ).toBe( false );
+			turnTo( 568 );
+			expect( isShown() ).toBe( true );
+			lightbox.goTo( 0 );
+			turnTo( 320 );
+			expect( isShown() ).toBe( true );
+			lightbox.destroy();
+		} );
 	} );
 
 	it( 'says whether the state changed, and fits the item once then', () => {

@@ -379,6 +379,53 @@ test( 'on a phone held sideways the row starts hidden', async ( { page } ) => {
 	await expect( row( page ) ).toBeVisible();
 } );
 
+test( 'a player held sideways has the stage to itself', async ( { page } ) => {
+	const hosts: string[] = [];
+	await page.route(
+		/^https?:(?!\/\/(127\.0\.0\.1|localhost)[:/])/,
+		( route ) => {
+			hosts.push( route.request().url() );
+			return route.abort();
+		}
+	);
+	await page.setViewportSize( { width: 568, height: 320 } );
+	await page.evaluate( () =>
+		window.ZenLightbox.createLightbox( {
+			items: [
+				{
+					src: '/tests/fixtures/grid-1.png',
+					thumb: '/tests/fixtures/grid-1-small.png',
+				},
+				{ type: 'youtube', src: 'https://youtu.be/abcdefghijk' },
+			],
+			thumbnails: true,
+		} ).open()
+	);
+	await toggleButton( page ).click();
+	await expect( row( page ) ).toBeVisible();
+	await thumbnail( page, 2 ).click();
+	await expect( row( page ) ).toBeHidden();
+	await expect( toggleButton( page ) ).toBeDisabled();
+	const cutOff = () =>
+		page.evaluate( () => {
+			const box = ( selector: string ) =>
+				document.querySelector( selector )!.getBoundingClientRect();
+			const stage = box( '.zenlightbox-stage' );
+			const player = box( '.is-current .zenlightbox-embed' );
+			return Math.max(
+				stage.top - player.top,
+				player.bottom - stage.bottom,
+				stage.left - player.left,
+				player.right - stage.right
+			);
+		} );
+	await expect.poll( cutOff ).toBeLessThanOrEqual( 0.5 );
+	await page.keyboard.press( 'ArrowLeft' );
+	await expect( row( page ) ).toBeVisible();
+	await expect( toggleButton( page ) ).toBeEnabled();
+	expect( hosts ).toEqual( [] );
+} );
+
 test( 'a video has a play mark in the middle of its thumbnail', async ( {
 	page,
 } ) => {

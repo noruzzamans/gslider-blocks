@@ -32,10 +32,8 @@ export function thumbnailWindow(
 /** The types whose thumbnail has a play mark. */
 const VIDEO_TYPES: readonly unknown[] = [ 'video', 'youtube', 'vimeo' ];
 
-/** Whether the row would take too much of the window, as on a phone held sideways. */
-const isLow = () =>
-	typeof matchMedia === 'function' &&
-	! matchMedia( `(min-height: ${ THUMBNAILS_MIN_HEIGHT }px)` ).matches;
+/** The types whose player has a smallest size, which needs the whole stage. */
+const PLAYER_TYPES: readonly unknown[] = [ 'youtube', 'vimeo' ];
 
 /**
  * A row of small images under the item. It is a scroller of the browser with
@@ -135,15 +133,37 @@ export const thumbnails: ZenLightboxModule = Object.freeze( {
 
 		/** One item needs no overview, as it needs no arrows. */
 		const isNeeded = () => lightbox.items.length > 1;
+		const height =
+			typeof matchMedia === 'function'
+				? matchMedia( `(min-height: ${ THUMBNAILS_MIN_HEIGHT }px)` )
+				: null;
+		/** Whether the window is as low as that of a phone held sideways. */
+		const isLow = () => height?.matches === false;
+		/** Whether the player of the current item leaves no room for the row. */
+		const isHeldBack = () =>
+			isLow() &&
+			PLAYER_TYPES.includes( lightbox.items[ lightbox.index ]?.type );
 		/** What the visitor or the option chose. The row waits for a second item. */
 		let isRowShown = api.options.thumbnailsOpen === true && ! isLow();
+		let wasHeldBack = false;
 		let toggler: ButtonHandle | undefined;
 		const togglerName = () =>
-			label( isRowShown ? 'hideThumbnails' : 'showThumbnails' );
+			label(
+				isRowShown && ! isHeldBack()
+					? 'hideThumbnails'
+					: 'showThumbnails'
+			);
 
-		/** Shows what there is for this list: the row, and the button for it. */
+		/**
+		 * Shows what there is for this list and this item: the row, and the button
+		 * for it. The stage tells the engine itself when it gets another size.
+		 */
 		function show() {
-			api.setState( 'thumbnails', isNeeded() && isRowShown );
+			const isHeld = isHeldBack();
+			if ( isHeld && row.contains( focusedElement() ) ) {
+				moveFocus( api.elements.dialog );
+			}
+			api.setState( 'thumbnails', isNeeded() && isRowShown && ! isHeld );
 			if ( ! isNeeded() ) {
 				toggler?.remove();
 				toggler = undefined;
@@ -155,7 +175,14 @@ export const thumbnails: ZenLightboxModule = Object.freeze( {
 				icon: drawIcon( 'thumbnails', api.options.icons as Icons ),
 				onClick: () => void toggle(),
 			} );
+			if ( isHeld !== wasHeldBack ) {
+				wasHeldBack = isHeld;
+				toggler.setLabel( togglerName() );
+			}
+			// It would do nothing.
+			toggler.setDisabled( isHeld );
 		}
+		height?.addEventListener( 'change', show, { signal } );
 
 		function draw() {
 			// Not the index of the event: a listener may have moved on.
@@ -213,7 +240,7 @@ export const thumbnails: ZenLightboxModule = Object.freeze( {
 		/** Returns whether the state changed. */
 		function toggle( force?: unknown ) {
 			const isWanted = typeof force === 'boolean' ? force : ! isRowShown;
-			if ( isWanted === isRowShown || ! isNeeded() ) {
+			if ( isWanted === isRowShown || ! isNeeded() || isHeldBack() ) {
 				return false;
 			}
 			isRowShown = isWanted;
