@@ -1,12 +1,24 @@
 /**
+ * External dependencies
+ */
+import { readFileSync } from 'fs';
+import { join } from 'path';
+
+/**
  * Internal dependencies
  */
+import { parseVideo } from '../embedVideo';
 import {
+	DEVICES_ATTRIBUTE,
 	LABELS_ATTRIBUTE,
 	LEGACY_FLAG_ATTRIBUTE,
 	LEGACY_GROUP_ATTRIBUTE,
 	bindSliderLightbox,
+	collectItems,
+	embedToItem,
+	getLightboxDevices,
 	getLightboxLibrary,
+	linkToItem,
 	readLightboxLabels,
 } from '../lightbox';
 
@@ -113,6 +125,22 @@ const click = ( element, init = {} ) => {
 
 const UNTOUCHED = { isPrevented: false, hasArrived: true };
 const TAKEN = { isPrevented: true, hasArrived: false };
+
+/**
+ * The wrapper of a slider that a version of the plugin saved.
+ *
+ * @param {number} generation Which markup, 1 to 3.
+ * @return {Element} Wrapper.
+ */
+const loadSaved = ( generation ) => {
+	document.body.innerHTML = readFileSync(
+		join( __dirname, `fixtures/lightbox/generation-${ generation }.html` ),
+		'utf8'
+	);
+	return document.body.firstElementChild;
+};
+
+const UPLOADS = 'https://example.org/wp-content/uploads/';
 
 beforeEach( () => {
 	created = [];
@@ -384,6 +412,42 @@ describe( 'opening', () => {
 		} );
 	} );
 
+	it( 'runs on the Swiper of the binding, not on a later one', () => {
+		const { Swiper } = window;
+		const { wrapper, links, getEntries } = createSlider();
+		bindSliderLightbox( wrapper, { getEntries } );
+		window.Swiper = function Swiper5() {};
+		expect( click( links[ 0 ] ) ).toEqual( TAKEN );
+		expect( created[ 0 ].options.engine.Swiper ).toBe( Swiper );
+	} );
+
+	it( 'opens when a later script took Swiper away', () => {
+		const { Swiper } = window;
+		const { wrapper, links, getEntries } = createSlider();
+		bindSliderLightbox( wrapper, { getEntries } );
+		delete window.Swiper;
+		expect( click( links[ 0 ] ) ).toEqual( TAKEN );
+		expect( created[ 0 ].options.engine.Swiper ).toBe( Swiper );
+	} );
+
+	it( 'takes a Swiper that comes after the binding, and keeps it', () => {
+		const { Swiper } = window;
+		delete window.Swiper;
+		const { wrapper, links, getEntries } = createSlider();
+		const settings = { getEntries, options: { loop: false } };
+		bindSliderLightbox( wrapper, settings );
+		expect( click( links[ 0 ] ) ).toEqual( UNTOUCHED );
+
+		window.Swiper = Swiper;
+		expect( click( links[ 0 ] ) ).toEqual( TAKEN );
+
+		// Another option makes a new lightbox.
+		window.Swiper = function Swiper5() {};
+		settings.options.loop = true;
+		click( links[ 0 ] );
+		expect( created.at( -1 ).options.engine.Swiper ).toBe( Swiper );
+	} );
+
 	it( 'opens from the links of another selector', () => {
 		const { wrapper } = createSlider();
 		const link = document.getElementById( 'plain' );
@@ -621,11 +685,25 @@ describe( 'binding', () => {
 		expect( click( links[ 0 ] ) ).toEqual( UNTOUCHED );
 	} );
 
-	it( 'needs getEntries', () => {
-		const { wrapper, getEntries } = createSlider();
-		expect( bindSliderLightbox( wrapper, {} ) ).toBeNull();
-		expect( bindSliderLightbox( wrapper ) ).toBeNull();
-		expect( bindSliderLightbox( wrapper, { getEntries } ) ).not.toBeNull();
+	it( 'opens the links of the slider without getEntries', () => {
+		const wrapper = loadSaved( 1 );
+		const links = [ ...wrapper.querySelectorAll( 'a' ) ];
+		bindSliderLightbox( wrapper );
+		expect( click( links[ 1 ].querySelector( 'img' ) ) ).toEqual( TAKEN );
+		const [ { setItems, open } ] = created;
+		expect(
+			setItems.mock.calls[ 0 ][ 0 ].map( ( { src } ) => src )
+		).toEqual( links.map( ( { href } ) => href ) );
+		expect( open ).toHaveBeenCalledWith( 1, { opener: links[ 1 ] } );
+	} );
+
+	it( 'takes the links of its selector without getEntries', () => {
+		const wrapper = loadSaved( 1 );
+		const link = wrapper.querySelectorAll( 'a' )[ 2 ];
+		link.id = 'only';
+		bindSliderLightbox( wrapper, { linkSelector: '#only' } );
+		expect( click( link ) ).toEqual( TAKEN );
+		expect( created[ 0 ].setItems.mock.calls[ 0 ][ 0 ] ).toHaveLength( 1 );
 	} );
 
 	it( 'changes nothing in the markup', () => {
@@ -634,5 +712,451 @@ describe( 'binding', () => {
 		bindSliderLightbox( wrapper, { getEntries } );
 		click( links[ 0 ] );
 		expect( document.body.innerHTML ).toBe( before );
+	} );
+} );
+
+describe( 'getLightboxDevices', () => {
+	const ALL = [ 'Desktop', 'Tablet', 'Mobile' ];
+
+	it.each( [
+		[ 1, ALL ],
+		[ 2, [ 'Desktop' ] ],
+		[ 3, ALL ],
+	] )( 'reads the markup of generation %i', ( generation, devices ) => {
+		expect( getLightboxDevices( loadSaved( generation ) ) ).toEqual(
+			devices
+		);
+	} );
+
+	it.each( [
+		[ '', ALL ],
+		[ ' ', ALL ],
+		[ 'Mobile  Watch desktop Tablet Mobile', [ 'Tablet', 'Mobile' ] ],
+		[ 'Watch', [] ],
+	] )( 'reads %j', ( value, devices ) => {
+		const wrapper = document.createElement( 'div' );
+		wrapper.setAttribute( DEVICES_ATTRIBUTE, value );
+		expect( getLightboxDevices( wrapper ) ).toEqual( devices );
+	} );
+} );
+
+/**
+ * An element from its markup.
+ *
+ * @param {string} html Markup.
+ * @return {Element} Element.
+ */
+const make = ( html ) => {
+	document.body.innerHTML = html;
+	return document.body.firstElementChild;
+};
+
+describe( 'linkToItem', () => {
+	it( 'reads every field', () => {
+		const link = make(
+			'<a href="/big.jpg?a=1&amp;b=2" data-caption="A &lt;b&gt;"><img src="/small.jpg" alt="Sea"></a>'
+		);
+		const image = link.querySelector( 'img' );
+		expect( linkToItem( link ) ).toEqual( {
+			type: 'image',
+			// As saved: the library checks and completes it.
+			src: '/big.jpg?a=1&b=2',
+			alt: 'Sea',
+			caption: 'A <b>',
+			thumb: image.src,
+			opener: link,
+		} );
+
+		// The file the browser took from srcset.
+		Object.defineProperty( image, 'currentSrc', { value: '/300.jpg' } );
+		expect( linkToItem( link ).thumb ).toBe( '/300.jpg' );
+	} );
+
+	it( 'leaves the caption out when told to, or when it is empty', () => {
+		const link = make( '<a href="a.jpg" data-caption="Text"></a>' );
+		expect( linkToItem( link, { caption: false } ).caption ).toBe(
+			undefined
+		);
+		link.setAttribute( 'data-caption', '' );
+		expect( linkToItem( link ).caption ).toBe( undefined );
+	} );
+
+	it( 'reads a link without an image, and one with an empty alt', () => {
+		const link = make( '<a href="a.jpg">Text</a>' );
+		expect( linkToItem( link ) ).toEqual( {
+			type: 'image',
+			src: 'a.jpg',
+			opener: link,
+		} );
+		expect(
+			linkToItem( make( '<a href="a.jpg"><img src="a.jpg" alt=""></a>' ) )
+				.alt
+		).toBe( '' );
+	} );
+
+	it.each( [
+		[ '<a></a>', false ],
+		[ '<a href=""></a>', false ],
+		[ '<a href="a.jpg" data-type="image"></a>', true ],
+		[ '<a href="a.jpg" data-type=""></a>', true ],
+		[ '<a href="a.mp4" data-type="video"></a>', false ],
+	] )( '%s is an item: %s', ( html, isItem ) => {
+		expect( linkToItem( make( html ) ) !== null ).toBe( isItem );
+	} );
+} );
+
+describe( 'embedToItem', () => {
+	const makeBox = ( type, id, poster = '' ) =>
+		make(
+			`<div class="gslider-embed-video" data-embed-type="${ type }" data-embed-id="${ id }">${ poster }<button class="gslider-embed-video-play"></button></div>`
+		);
+
+	it.each( [
+		[
+			'youtube',
+			'dQw4w9WgXcQ',
+			{ type: 'youtube', videoId: 'dQw4w9WgXcQ' },
+		],
+		[ 'vimeo', '76979871', { type: 'vimeo', videoId: '76979871' } ],
+		[
+			'vimeo',
+			'76979871/a1b2c3d4e5',
+			{ type: 'vimeo', videoId: '76979871', videoHash: 'a1b2c3d4e5' },
+		],
+		[
+			'file',
+			`${ UPLOADS }a.mp4`,
+			{ type: 'video', src: `${ UPLOADS }a.mp4` },
+		],
+	] )( 'reads %s %s', ( type, id, expected ) => {
+		const box = makeBox( type, id );
+		expect( embedToItem( box ) ).toEqual( {
+			...expected,
+			opener: box.querySelector( 'button' ),
+		} );
+	} );
+
+	it( 'reads the poster', () => {
+		const item = embedToItem(
+			makeBox(
+				'youtube',
+				'dQw4w9WgXcQ',
+				'<img class="gslider-embed-video-poster" src="/p.jpg" alt="A talk">'
+			)
+		);
+		expect( item ).toMatchObject( { poster: '/p.jpg', alt: 'A talk' } );
+	} );
+
+	it.each( [
+		[ 'data-src="/p.jpg"', '/p.jpg' ],
+		[ 'data-lazy-src="https://a.test/p.jpg"', 'https://a.test/p.jpg' ],
+		[ 'data-src="javascript:alert(1)"', undefined ],
+		[
+			'data-src="data:image/gif;base64,R0lGOD" data-src2="/p.jpg"',
+			undefined,
+		],
+		[ '', undefined ],
+	] )( 'looks behind a placeholder: %s', ( attributes, poster ) => {
+		const item = embedToItem(
+			makeBox(
+				'youtube',
+				'dQw4w9WgXcQ',
+				`<img class="gslider-embed-video-poster" src="data:image/gif;base64,R0lGOD" ${ attributes } alt="">`
+			)
+		);
+		expect( item.poster ).toBe( poster );
+	} );
+
+	it.each( [
+		[ 'other', '1' ],
+		[ 'constructor', '1' ],
+		[ '', '1' ],
+		[ 'youtube', '' ],
+		[ 'vimeo', '' ],
+		[ 'file', '' ],
+	] )( 'gives null for %j with %j', ( type, id ) => {
+		expect( embedToItem( makeBox( type, id ) ) ).toBeNull();
+	} );
+} );
+
+describe( 'collectItems', () => {
+	const linkSelector = `a[${ LEGACY_GROUP_ATTRIBUTE }]`;
+	const embedSelector = '.gslider-embed-video';
+
+	const read = ( entries ) =>
+		entries.map( ( { item, slide } ) => [
+			slide,
+			item.type,
+			item.src ?? item.videoId,
+			item.caption,
+		] );
+
+	it( 'reads generation 1', () => {
+		const wrapper = loadSaved( 1 );
+		const entries = collectItems( wrapper, { linkSelector } );
+		expect( read( entries ) ).toEqual( [
+			[ 0, 'image', `${ UPLOADS }1.jpg`, 'Caption 1' ],
+			[ 1, 'image', `${ UPLOADS }2.jpg`, 'Caption 2' ],
+			[ 2, 'image', `${ UPLOADS }3.jpg`, undefined ],
+		] );
+		expect( entries.map( ( { opener } ) => opener ) ).toEqual( [
+			...wrapper.querySelectorAll( 'a' ),
+		] );
+		expect( entries[ 1 ].item.alt ).toBe( 'image 2' );
+	} );
+
+	it( 'reads generation 2, and asks once per link for its caption', () => {
+		const wrapper = loadSaved( 2 );
+		const links = [ ...wrapper.querySelectorAll( 'a' ) ];
+		const showCaption = jest.fn( ( link ) => link === links[ 1 ] );
+		expect(
+			read( collectItems( wrapper, { linkSelector, showCaption } ) )
+		).toEqual( [
+			[ 0, 'image', `${ UPLOADS }1.jpg`, undefined ],
+			[ 1, 'image', `${ UPLOADS }2.jpg`, 'Caption 2' ],
+			[ 2, 'image', `${ UPLOADS }3.jpg`, undefined ],
+		] );
+		expect( showCaption.mock.calls ).toEqual(
+			links.map( ( link ) => [ link ] )
+		);
+	} );
+
+	it( 'reads generation 3, with its video boxes and without', () => {
+		const wrapper = loadSaved( 3 );
+		const entries = collectItems( wrapper, {
+			linkSelector,
+			embedSelector,
+		} );
+		expect( read( entries ) ).toEqual( [
+			[ 0, 'youtube', 'dQw4w9WgXcQ', undefined ],
+			[ 1, 'vimeo', '76979871', undefined ],
+			[ 2, 'image', `${ UPLOADS }3.jpg`, 'Caption 3 & more' ],
+		] );
+		expect( entries[ 1 ].item ).toEqual( {
+			type: 'vimeo',
+			videoId: '76979871',
+			videoHash: 'a1b2c3d4e5',
+			poster: `${ UPLOADS }2.jpg`,
+			alt: 'video 2',
+			opener: wrapper.querySelectorAll( 'button' )[ 1 ],
+		} );
+		expect( entries[ 1 ].opener ).toBe( entries[ 1 ].item.opener );
+		expect( read( collectItems( wrapper, { linkSelector } ) ) ).toEqual( [
+			[ 2, 'image', `${ UPLOADS }3.jpg`, 'Caption 3 & more' ],
+		] );
+	} );
+
+	it( 'follows the order of a loop when every slide has its number', () => {
+		const wrapper = loadSaved( 1 );
+		const slides = [ ...wrapper.querySelectorAll( '.swiper-slide' ) ];
+		slides.forEach( ( slide, index ) =>
+			slide.setAttribute( 'data-swiper-slide-index', index )
+		);
+		slides[ 0 ].before( slides[ 2 ] );
+		const order = () =>
+			collectItems( wrapper, { linkSelector } ).map(
+				( { slide, item } ) => [ slide, item.alt ]
+			);
+		expect( order() ).toEqual( [
+			[ 0, 'Photo 1' ],
+			[ 1, 'image 2' ],
+			[ 2, 'Photo 3' ],
+		] );
+
+		slides[ 1 ].removeAttribute( 'data-swiper-slide-index' );
+		expect( order() ).toEqual( [
+			[ 0, 'Photo 3' ],
+			[ 1, 'Photo 1' ],
+			[ 2, 'image 2' ],
+		] );
+	} );
+
+	it( 'sorts by number, not by text, and keeps the order in a slide', () => {
+		const wrapper = make(
+			`<div><div class="swiper-wrapper">${ [ 10, 9 ]
+				.map(
+					( index ) =>
+						`<div class="swiper-slide" data-swiper-slide-index="${ index }"><a href="${ index }a"></a><a href="${ index }b"></a></div>`
+				)
+				.join( '' ) }</div></div>`
+		);
+		expect(
+			collectItems( wrapper, { linkSelector: 'a' } ).map(
+				( { item, slide } ) => [ item.src, slide ]
+			)
+		).toEqual( [
+			[ '9a', 9 ],
+			[ '9b', 9 ],
+			[ '10a', 10 ],
+			[ '10b', 10 ],
+		] );
+	} );
+
+	it( 'leaves out a nested slider, what is skipped and what is no item', () => {
+		const wrapper = make( `<div>
+			<div class="swiper-wrapper">
+				<div class="swiper-slide"><a href="own"></a></div>
+				<div class="swiper-slide">
+					<div class="swiper-wrapper"><div class="swiper-slide"><a href="nested"></a></div></div>
+				</div>
+				<div class="swiper-slide skip"><a href="skipped"></a></div>
+				<div class="swiper-slide"><a></a><a href="last"></a></div>
+				<a href="no-slide"></a>
+			</div>
+			<a href="outside"></a>
+		</div>` );
+		expect(
+			collectItems( wrapper, {
+				linkSelector: 'a',
+				skipSelector: '.skip',
+			} ).map( ( { item, slide } ) => [ item.src, slide ] )
+		).toEqual( [
+			[ 'own', 0 ],
+			[ 'last', 3 ],
+		] );
+	} );
+
+	it( 'gives an empty list without a slider', () => {
+		expect(
+			collectItems( make( '<div><a href="a"></a></div>' ), {
+				linkSelector: 'a',
+			} )
+		).toEqual( [] );
+	} );
+} );
+
+/*
+ * The editor saves the ID of a video as parseVideo() reads it, and the library
+ * has its own reader. A change on either side fails here.
+ */
+describe( 'the two readers of video addresses', () => {
+	require( '../../../assets/js/zenlightbox.min.js' );
+	const { parseVideoUrl } = window.ZenLightbox;
+	delete window.ZenLightbox;
+
+	const ID = 'dQw4w9WgXcQ';
+	const YOUTUBE = `youtube ${ ID }`;
+
+	const readBoth = ( address ) => {
+		const saved = parseVideo( address );
+		const video = parseVideoUrl( address );
+		return [
+			saved && `${ saved.type } ${ saved.id }`,
+			video &&
+				`${ video.provider } ${ video.id }${
+					video.hash ? `/${ video.hash }` : ''
+				}`,
+		];
+	};
+
+	it.each( [
+		[ `https://www.youtube.com/watch?v=${ ID }&t=42`, YOUTUBE ],
+		[ `https://youtube.com/watch?feature=share&v=${ ID }`, YOUTUBE ],
+		[ `https://m.youtube.com/watch?v=${ ID }`, YOUTUBE ],
+		[ `https://music.youtube.com/watch?v=${ ID }`, YOUTUBE ],
+		[ `https://youtu.be/${ ID }?si=abc`, YOUTUBE ],
+		[ `https://youtu.be:443/${ ID }`, YOUTUBE ],
+		[ `https://www.youtube.com/shorts/${ ID }`, YOUTUBE ],
+		[ `https://www.youtube.com/embed/${ ID }`, YOUTUBE ],
+		[ `https://www.youtube.com/v/${ ID }`, YOUTUBE ],
+		[ `https://www.youtube-nocookie.com/embed/${ ID }`, YOUTUBE ],
+		[ `  https://www.youtube.com/live/${ ID }  `, YOUTUBE ],
+		[ `http://www.youtube.com/watch?v=${ ID }`, YOUTUBE ],
+		[ 'https://vimeo.com/76979871', 'vimeo 76979871' ],
+		[ 'https://www.vimeo.com/76979871', 'vimeo 76979871' ],
+		[ 'https://vimeo.com/76979871/likes', 'vimeo 76979871' ],
+		[
+			'https://vimeo.com/76979871/a1b2c3d4e5',
+			'vimeo 76979871/a1b2c3d4e5',
+		],
+		[
+			'https://player.vimeo.com/video/76979871?h=a1b2c3&badge=0',
+			'vimeo 76979871/a1b2c3',
+		],
+		[ 'https://vimeo.com/channels/staffpicks/76979871', 'vimeo 76979871' ],
+		[ 'https://vimeo.com/groups/name/videos/76979871', 'vimeo 76979871' ],
+		[ 'https://vimeo.com/ondemand/film/76979871', 'vimeo 76979871' ],
+		[ 'https://vimeo.com/manage/videos/76979871', 'vimeo 76979871' ],
+		[ 'https://vimeo.com/channels/staffpicks', null ],
+		[ 'https://vimeo.com/76979871?h=XYZ', null ],
+		[ '', null ],
+		[ 'not a link', null ],
+		[ 'https://example.org/photo.jpg', null ],
+		[ `ftp://youtu.be/${ ID }`, null ],
+		[ 'https://youtu.be/short', null ],
+		[ 'https://www.youtube.com/playlist?list=PL1', null ],
+		[ `https://notyoutube.com/watch?v=${ ID }`, null ],
+		[ `https://youtube.com.example.org/watch?v=${ ID }`, null ],
+		[ `https://example.org/?v=https://youtu.be/${ ID }`, null ],
+	] )( 'agree on %s', ( address, expected ) => {
+		expect( readBoth( address ) ).toEqual( [ expected, expected ] );
+	} );
+
+	it.each( [
+		// A video file is an item of its own type in the library.
+		[
+			'https://example.org/demo.mp4',
+			'file https://example.org/demo.mp4',
+			null,
+		],
+		// Hosts: "www." and "m." are dropped here, the library has a list.
+		[ `https://m.youtu.be/${ ID }`, YOUTUBE, null ],
+		[ `https://www.youtu.be/${ ID }`, YOUTUBE, null ],
+		[ `https://www.music.youtube.com/watch?v=${ ID }`, YOUTUBE, null ],
+		[ `https://m.youtube-nocookie.com/embed/${ ID }`, YOUTUBE, null ],
+		[ 'https://m.vimeo.com/76979871', 'vimeo 76979871', null ],
+		[
+			'https://www.player.vimeo.com/video/76979871',
+			'vimeo 76979871',
+			null,
+		],
+		// A user name, a password, a port, more than 2,048 characters.
+		[ `https://user@youtu.be/${ ID }`, YOUTUBE, null ],
+		[ `https://user:pass@youtu.be/${ ID }`, YOUTUBE, null ],
+		[ `https://youtu.be:8443/${ ID }`, YOUTUBE, null ],
+		[ `https://youtu.be/${ ID }?a=${ 'x'.repeat( 2048 ) }`, YOUTUBE, null ],
+		// Lengths of a Vimeo ID and of its hash.
+		[ 'https://vimeo.com/1234567890123', 'vimeo 1234567890123', null ],
+		[
+			'https://vimeo.com/76979871/abc',
+			'vimeo 76979871/abc',
+			'vimeo 76979871',
+		],
+		[
+			'https://vimeo.com/76979871/12345678901234567',
+			'vimeo 76979871/12345678901234567',
+			'vimeo 76979871',
+		],
+		[ 'https://vimeo.com/76979871?h=abc', 'vimeo 76979871/abc', null ],
+		// The first number of a Vimeo path is taken here, whatever it is.
+		[
+			'https://vimeo.com/showcase/123/video/76979871',
+			'vimeo 123',
+			'vimeo 76979871',
+		],
+		[ 'https://vimeo.com/showcase/123', 'vimeo 123', null ],
+		[ 'https://vimeo.com/album/123', 'vimeo 123', null ],
+		[
+			'https://vimeo.com/channels/123/76979871',
+			'vimeo 123/76979871',
+			'vimeo 76979871',
+		],
+		// Paths the library does not know.
+		[ 'https://vimeo.com/user123/76979871', 'vimeo 76979871', null ],
+		[ 'https://vimeo.com/event/76979871', 'vimeo 76979871', null ],
+		[ `https://www.youtube.com/watch/x?v=${ ID }`, YOUTUBE, null ],
+		// Two words with the length of a YouTube ID.
+		[
+			'https://www.youtube.com/embed/videoseries?list=PL1',
+			'youtube videoseries',
+			null,
+		],
+		[
+			'https://www.youtube.com/embed/live_stream?channel=x',
+			'youtube live_stream',
+			null,
+		],
+	] )( 'differ on %s', ( address, saved, video ) => {
+		expect( readBoth( address ) ).toEqual( [ saved, video ] );
 	} );
 } );
