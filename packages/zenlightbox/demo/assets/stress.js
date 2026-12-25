@@ -264,6 +264,8 @@ async function openAndClose() {
 	const lightbox = createLightbox( {
 		items: [ 1, 2, 3, 4 ].map( grid ),
 		thumbnails: true,
+		idle: true,
+		slideshow: true,
 	} );
 	const wait = ( event ) =>
 		new Promise( ( done ) => lightbox.on( event, done ) );
