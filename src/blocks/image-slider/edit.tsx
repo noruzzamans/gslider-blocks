@@ -43,6 +43,7 @@ import {
 	ToolbarCaptionIcon,
 } from '@Utils/svgIcons';
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
+import { withSlideEffect } from './slideEffect';
 import generateImageSliderStyle from './styling';
 import type { Swiper, SwiperOptions } from 'swiper/types';
 import type {
@@ -376,7 +377,10 @@ export default function Edit( {
 		};
 
 		// Rewind where a loop has too few slides, as on the page.
-		const settings = swiperSettings as SwiperOptions;
+		const settings = withSlideEffect(
+			swiperSettings as SwiperOptions,
+			carouselPerColumn
+		);
 		settings.breakpoints = fitLoop(
 			settings.breakpoints,
 			settings,
@@ -393,8 +397,16 @@ export default function Edit( {
 		// Cleanup on unmount or before re-initialization
 		return () => {
 			if ( swiperInstanceRef.current ) {
+				const { slides } = swiperInstanceRef.current;
 				swiperInstanceRef.current.destroy( true, true );
 				swiperInstanceRef.current = null;
+				// Swiper leaves the shadows of Coverflow in the slides, where
+				// they darken the images of the next effect.
+				slides.forEach( ( slide ) =>
+					slide
+						.querySelectorAll( '.swiper-slide-shadow-coverflow' )
+						.forEach( ( shadow ) => shadow.remove() )
+				);
 			}
 		};
 	}, [

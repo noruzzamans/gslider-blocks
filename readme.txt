@@ -65,7 +65,7 @@ A versatile carousel for displaying images, brand assets, or partner logos with 
 * Aspect Ratio: Keep every slide in one shape, from 1:1 to 21:9, with its own choice for Desktop, Tablet, and Mobile
 * Image Fit and Position: Fill the slide or show the whole image, and choose which of nine points stays in view, for each device
 * Responsive Design: Fully customizable columns and spacing for Desktop, Tablet, and Mobile
-* Transitions: Slide and Coverflow effects powered by Swiper.js
+* Transitions: Slide, Coverflow and Fade effects powered by Swiper.js
 
 **5. Testimonial Block**
 Showcase customer testimonials, reviews, and feedback in a beautiful, interactive slider or carousel layout with star ratings.
@@ -303,6 +303,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: Pagination dots are easier to hit. Up to 10 dots, and dynamic dots, have an area of 24 by 24 pixels each and stand 8 pixels further apart. More than 10 dots keep their spacing and get an area 24 pixels high. To get the old spacing back, set `--swiper-pagination-bullet-horizontal-gap: 4px` on the block in your own CSS.
 * Image Slider: On a slider that an Author, a Contributor or a site administrator of a network saved, the pagination has its distance from the images again. Nothing has to be saved again.
 * Image Slider: New setting Image Size under Performance Settings. The slides on the front end load the chosen file, and no larger one, instead of the full upload. The lightbox still opens the full image, and the editor keeps showing it. An image without a file of that size keeps the full one, and images from other sites stay as they are.
+* Image Slider: New effect Fade under Carousel Effect. One image fades into the next while Number of Columns is 1 on every device; with more columns the slider slides.
 * Developers: The new ring of the Image Slider is set on `.swiper-button-prev`, `.swiper-button-next` and `.swiper-pagination-bullet` with `:focus-visible` and the wrapper class twice, and for a slide link on `.gslider-image-slider-content-wrapper::after`. Site CSS that styles this focus has to be at least as specific.
 * Image Slider: Screen readers get the names of the slider, its arrows, dots and slides, and the video play button in the language of the site. Nothing has to be saved again.
 * Image Slider: Autoplay now waits while a visitor uses the slider with the keyboard, and the Tab key goes only to links of slides that can be seen. Without arrows and dots it goes through all slides and brings each one into view.

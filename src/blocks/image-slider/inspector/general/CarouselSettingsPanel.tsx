@@ -1,6 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl } from '@wordpress/components';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
+import { showsSingleSlide } from '../../slideEffect';
 import type { PanelProps } from '../../types';
 
 /**
@@ -21,6 +22,7 @@ const CarouselSettingsPanel = ( {
 }: PanelProps ) => {
 	const {
 		deviceType,
+		carouselEffect,
 		carouselPerColumn,
 		carouselPerColumnGap,
 		speed,
@@ -60,19 +62,21 @@ const CarouselSettingsPanel = ( {
 					'gslider-blocks'
 				) }
 			</p>
-			<ResponsiveRangeControl
-				min={ 0 }
-				max={ 200 }
-				label={ __( 'Column Gap (px)', 'gslider-blocks' ) }
-				rangeValue={ carouselPerColumnGap }
-				onChangeValue={ ( value ) =>
-					setAttributes( { carouselPerColumnGap: value } )
-				}
-				deviceType={ deviceType }
-				step={ 1 }
-				resetFallbackValue={ '0' }
-				isRangeUnit={ false }
-			/>
+			{ ! showsSingleSlide( carouselEffect, carouselPerColumn ) && (
+				<ResponsiveRangeControl
+					min={ 0 }
+					max={ 200 }
+					label={ __( 'Column Gap (px)', 'gslider-blocks' ) }
+					rangeValue={ carouselPerColumnGap }
+					onChangeValue={ ( value ) =>
+						setAttributes( { carouselPerColumnGap: value } )
+					}
+					deviceType={ deviceType }
+					step={ 1 }
+					resetFallbackValue={ '0' }
+					isRangeUnit={ false }
+				/>
+			) }
 			<ToggleControl
 				label={ __( 'Infinite Loop', 'gslider-blocks' ) }
 				checked={ infiniteLoop }

@@ -104,13 +104,14 @@ if ( ! class_exists( SlideImages::class, false ) ) {
 
 			$attributes = is_array( $block['attrs'] ?? null ) ? $block['attrs'] : [];
 			$images     = $attributes['images'] ?? [];
+			$settings   = $this->settings( $block_content );
 
 			return ResponsiveImages::add(
 				$block_content,
 				[
 					'items'       => is_array( $images ) ? $images : [],
 					'skip_class'  => self::POSTER_CLASS,
-					'breakpoints' => ResponsiveImages::breakpoints_from_settings( $this->settings( $block_content ) ),
+					'breakpoints' => SlideEffect::settings_show_single_slide( $settings ) ? [] : ResponsiveImages::breakpoints_from_settings( $settings ),
 					'covers'      => $this->covered_boxes( $attributes ),
 					'size'        => $this->image_size( $attributes['imageSize'] ?? 'full' ),
 				]

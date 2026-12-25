@@ -152,6 +152,20 @@ foreach ( array(
 }
 
 list( $html, $block ) = gslider_slide_images_saved( 'lightbox' );
+
+// An effect that shows one slide at a time runs with one column on every device.
+$with_effect = static function ( string $effect, string $tablet ) use ( $service, $old, $old_url, $sizes_of ): array {
+	$html = str_replace(
+		array( 'effect&quot;:&quot;slide', 'slidesPerView&quot;:3', 'slidesPerView&quot;:2' ),
+		array( 'effect&quot;:&quot;' . $effect, 'slidesPerView&quot;:1', 'slidesPerView&quot;:' . $tablet ),
+		$old
+	);
+	return $sizes_of( $service->add_file_sizes( $html, array( 'attrs' => array( 'images' => array( array( 'id' => 11, 'url' => $old_url ) ) ) ) ) );
+};
+gslider_slide_images_same( 'fade: a slide is as wide as the slider', array( '100vw' ), $with_effect( 'fade', '1' ) );
+gslider_slide_images_same( 'fade: it slides with one and a half columns on tablets', array( '(min-width: 1025px) 100vw, (min-width: 768px) calc((100vw - 10px) / 1.5), 100vw' ), $with_effect( 'fade', '1.5' ) );
+gslider_slide_images_same( 'fade: it slides with two columns on tablets', array( '(min-width: 1025px) 100vw, (min-width: 768px) calc((100vw - 20px) / 2), 100vw' ), $with_effect( 'fade', '2' ) );
+
 add_filter( 'gslider_responsive_images', '__return_false' );
 gslider_slide_images_same( 'The filter switches it off', $html, $service->add_file_sizes( $html, $block ) );
 remove_all_filters( 'gslider_responsive_images' );

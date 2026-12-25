@@ -1,8 +1,9 @@
 /* eslint-disable import/no-unresolved */
 import { __ } from '@wordpress/i18n';
 import { PanelBody } from '@wordpress/components';
-import { CAROUSEL_EFFECT_OPTIONS } from '@Constants';
+import { IMAGE_SLIDER_EFFECT_OPTIONS } from '@Constants';
 import SelectControls from '@Components/select-controls';
+import { isSingleSlideEffect, showsSingleSlide } from '../../slideEffect';
 import type { PanelProps } from '../../types';
 
 /**
@@ -21,7 +22,7 @@ const CarouselEffectPanel = ( {
 	openPanels,
 	togglePanel,
 }: PanelProps ) => {
-	const { carouselEffect } = attributes;
+	const { carouselEffect, carouselPerColumn } = attributes;
 
 	return (
 		<PanelBody
@@ -31,12 +32,21 @@ const CarouselEffectPanel = ( {
 		>
 			<SelectControls
 				label={ __( 'Effect Type', 'gslider-blocks' ) }
-				options={ CAROUSEL_EFFECT_OPTIONS }
+				options={ IMAGE_SLIDER_EFFECT_OPTIONS }
 				value={ carouselEffect }
 				onChange={ ( value ) =>
 					setAttributes( { carouselEffect: value } )
 				}
 			/>
+			{ isSingleSlideEffect( carouselEffect ) &&
+				! showsSingleSlide( carouselEffect, carouselPerColumn ) && (
+					<p className="components-base-control__help">
+						{ __(
+							'Fade shows one slide at a time. It needs one column on every device; until then the slider slides.',
+							'gslider-blocks'
+						) }
+					</p>
+				) }
 		</PanelBody>
 	);
 };

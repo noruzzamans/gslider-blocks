@@ -632,6 +632,35 @@ describe( 'view script of the Image Slider', () => {
 		expect( created ).toHaveLength( 1 );
 	} );
 
+	it( 'cross-fades one slide at a time, also when it starts again', () => {
+		load( saved( '1.1.9-fade.html' ) );
+		changeMotion( true );
+		changeMotion( false );
+		expect( created ).toHaveLength( 2 );
+		created.forEach( ( { settings } ) => {
+			expect( settings.effect ).toBe( 'fade' );
+			expect( settings.fadeEffect ).toEqual( { crossFade: true } );
+			Object.values( settings.breakpoints ).forEach( ( breakpoint ) =>
+				expect( breakpoint ).toMatchObject( {
+					slidesPerView: 1,
+					spaceBetween: 0,
+					speed: 800,
+				} )
+			);
+		} );
+	} );
+
+	it( 'keeps a fade still with reduced motion', () => {
+		isReduced = true;
+		load( saved( '1.2.3-fade.html', { delay: 3000 } ) );
+		const { settings } = last();
+		expect( settings.effect ).toBe( 'fade' );
+		expect( settings.autoplay ).toBe( false );
+		Object.values( settings.breakpoints ).forEach( ( breakpoint ) =>
+			expect( breakpoint ).toMatchObject( { autoplay: false, speed: 0 } )
+		);
+	} );
+
 	it( 'names the controls in the language of the site', () => {
 		const wrapper = load(
 			saved( '1.1.9-default.html', { delay: 3000 } ).replace(

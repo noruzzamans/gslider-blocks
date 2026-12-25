@@ -36,6 +36,7 @@ import {
 } from './keyboard';
 import { bindImageLightbox } from './lightbox';
 import keepLoopOrder from './loopOrder';
+import { withSlideEffect } from './slideEffect';
 
 // Without arrows and bullets the links in the slides are the only way for the
 // keyboard to get to the other images.
@@ -158,13 +159,14 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	 * settings need is added here. A function, because it is called with `new`.
 	 *
 	 * @param swiperEl The `.swiper` element.
-	 * @param settings Parsed Swiper settings of the wrapper.
+	 * @param saved    Parsed Swiper settings of the wrapper.
 	 * @return Swiper instance.
 	 */
 	const ImageSwiper = function (
 		swiperEl: SwiperElement,
-		settings: SwiperOptions & { pagination?: PaginationOptions }
+		saved: SwiperOptions & { pagination?: PaginationOptions }
 	) {
+		const settings: typeof saved = withSlideEffect( saved );
 		const sliderContainer = swiperEl.closest< HTMLElement >(
 			'.gslider-image-slider-wrapper'
 		)!;

@@ -1243,6 +1243,45 @@ class BlockParserTest {
 		$this->assert_true( 'slide' === $fade_multi['swiperConfig']['effect'] && ! array_key_exists( 'fadeEffect', $fade_multi['swiperConfig'] ), 'post-carousel fade with three columns falls back to slide in swiperConfig' );
 		$this->assert_true( 'fade' === $fade_multi['attrs']['carouselEffect'], 'post-carousel attrs keep the stored effect' );
 
+		// Image Slider: the same rule, with one slide and no gap.
+		foreach ( [ 'fade' ] as $effect ) {
+			$image = $this->normalize(
+				[
+					'carouselEffect'       => $effect,
+					'carouselPerColumnGap' => [ 'Desktop' => 30, 'Tablet' => 20, 'Mobile' => 10 ],
+				],
+				'gslider-blocks/image-slider'
+			)['swiperConfig'];
+			$this->assert_true( $effect === $image['effect'], "image-slider {$effect} runs with one column" );
+			$this->assert_true( ( 'fade' === $effect ? [ 'crossFade' => true ] : null ) === ( $image['fadeEffect'] ?? null ), "image-slider {$effect}: only fade has options" );
+			foreach ( $image['breakpoints'] as $breakpoint ) {
+				$this->assert_true( 1.0 === $breakpoint['slidesPerView'] && 0 === $breakpoint['spaceBetween'], "image-slider {$effect} shows one slide with no gap" );
+			}
+
+			$image = $this->normalize(
+				[
+					'carouselEffect'       => $effect,
+					'carouselPerColumn'    => [ 'Desktop' => 1, 'Tablet' => 2, 'Mobile' => 1 ],
+					'carouselPerColumnGap' => [ 'Desktop' => 30, 'Tablet' => 20, 'Mobile' => 10 ],
+				],
+				'gslider-blocks/image-slider'
+			)['swiperConfig'];
+			$this->assert_true( 'slide' === $image['effect'] && ! array_key_exists( 'fadeEffect', $image ), "image-slider {$effect} slides with two columns on tablets" );
+			$this->assert_true( 2.0 === $image['breakpoints'][768]['slidesPerView'] && 20 === $image['breakpoints'][768]['spaceBetween'], "image-slider {$effect}: the columns and gaps stay when it slides" );
+		}
+		$image = $this->normalize(
+			[
+				'carouselEffect'    => 'fade',
+				'carouselPerColumn' => [ 'Desktop' => 1, 'Tablet' => 1, 'Mobile' => 1.2 ],
+			],
+			'gslider-blocks/image-slider'
+		)['swiperConfig'];
+		$this->assert_true( 'slide' === $image['effect'] && 1.2 === $image['breakpoints'][0]['slidesPerView'], 'image-slider slides with a part of the next slide on phones' );
+		foreach ( [ 'coverflow', 'cards', 'creative' ] as $effect ) {
+			$image = $this->normalize( [ 'carouselEffect' => $effect, 'carouselPerColumn' => [ 'Desktop' => 3, 'Tablet' => 2, 'Mobile' => 1 ] ], 'gslider-blocks/image-slider' )['swiperConfig'];
+			$this->assert_true( $effect === $image['effect'] && 3.0 === $image['breakpoints'][1025]['slidesPerView'], "image-slider {$effect} stays as it is stored" );
+		}
+
 		$grid = $this->normalize(
 			[
 				'postLayoutMode'    => 'grid',
@@ -1740,7 +1779,8 @@ class BlockParserTest {
 		);
 		$this->assert_true( [ '', [ 'href' => '' ] ] === $image['attrs']['customLinks'] && '' === $image['attrs']['customURL'], 'image-slider: list items use the URL rule of the key that holds them, in any letter case' );
 		$this->assert_true( ! array_key_exists( $xss, $image['attrs'] ), 'image-slider: an attribute whose key carries markup is dropped' );
-		$this->assert_true( 'fade' === $image['swiperConfig']['effect'] && 650 === $image['swiperConfig']['breakpoints'][1025]['speed'], 'image-slider: swiperConfig is built from the sanitized attributes' );
+		// Several columns, so the cleaned `fade` slides. An uncleaned value would stay as it is.
+		$this->assert_true( 'slide' === $image['swiperConfig']['effect'] && 650 === $image['swiperConfig']['breakpoints'][1025]['speed'], 'image-slider: swiperConfig is built from the sanitized attributes' );
 
 		$peek   = $this->normalize(
 			[

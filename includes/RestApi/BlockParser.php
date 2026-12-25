@@ -11,6 +11,7 @@
 
 namespace GSlider\RestApi;
 
+use GSlider\Blocks\ImageSlider\SlideEffect;
 use GSlider\Blocks\NewsTicker\NewsTickerRenderer;
 use GSlider\Blocks\PostCarousel\CardMarkupBuilder;
 use GSlider\Blocks\PostCarousel\PostCarouselRenderer;
@@ -609,6 +610,14 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				$effect = $is_post_carousel ? PostCarouselRenderer::resolve_carousel_effect( $attrs ) : CarouselEffect::resolve_effect( $attrs );
 			}
 
+			// The Image Slider fades only with one column on every device, and then shows one slide with no gap.
+			$is_single_slide = false;
+			if ( 'gslider-blocks/image-slider' === $block_name && class_exists( SlideEffect::class ) ) {
+				$columns         = $attrs['carouselPerColumn'] ?? [];
+				$is_single_slide = SlideEffect::shows_single_slide( $effect, $columns );
+				$effect          = SlideEffect::resolve( $effect, $columns );
+			}
+
 			$per_column     = is_array( $attrs['carouselPerColumn'] ?? null ) ? $attrs['carouselPerColumn'] : [];
 			$gap            = is_array( $attrs['carouselPerColumnGap'] ?? null ) ? $attrs['carouselPerColumnGap'] : [];
 			$speed          = is_array( $attrs['speed'] ?? null ) ? $attrs['speed'] : [];
@@ -665,8 +674,8 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 
 				if ( $is_carousel ) {
 					$breakpoint = [
-						'slidesPerView' => (float) ( $per_column[ $device ] ?? 1 ),
-						'spaceBetween'  => (int) ( $gap[ $device ] ?? 0 ),
+						'slidesPerView' => $is_single_slide ? 1.0 : (float) ( $per_column[ $device ] ?? 1 ),
+						'spaceBetween'  => $is_single_slide ? 0 : (int) ( $gap[ $device ] ?? 0 ),
 					] + $breakpoint;
 				}
 
@@ -723,7 +732,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				$config['pagination']['progressbarOpposite'] = true;
 			}
 
-			if ( $is_query_carousel && 'fade' === $effect ) {
+			if ( ( $is_query_carousel || $is_single_slide ) && 'fade' === $effect ) {
 				$config['fadeEffect'] = [ 'crossFade' => true ];
 			}
 

@@ -18,6 +18,7 @@ const SLIDERS = {
 	'image-slider': { block: 'image-slider', shown: 1 },
 	'image-row': { block: 'image-slider', shown: 1 },
 	'image-grid': { block: 'image-slider', shown: 1 },
+	'image-fade': { block: 'image-slider', shown: 1 },
 	'logo-carousel': { block: 'logo-carousel', shown: 2 },
 	testimonial: { block: 'testimonial', shown: 1 },
 	'flexi-content': { block: 'flexi-content', shown: 1 },

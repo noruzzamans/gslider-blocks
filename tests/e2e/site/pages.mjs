@@ -151,6 +151,25 @@ const PAGES = {
 	'post-marquee': [
 		[ 'post-carousel', { ...POSTS, carouselMode: 'marquee' } ],
 	],
+	// A stored gap, which these effects do not use.
+	...Object.fromEntries(
+		[ 'fade' ].map( ( effect ) => [
+			`image-${ effect }`,
+			[
+				[
+					'image-slider',
+					{
+						carouselEffect: effect,
+						carouselPerColumn: allDevices( 1 ),
+						carouselPerColumnGap: allDevices( 20 ),
+						enableimageLinks: true,
+						enableLightbox: allDevices( false ),
+						infiniteLoop: true,
+					},
+				],
+			],
+		] )
+	),
 	// Every hover value differs from its default.
 	'image-hover': [
 		[

@@ -313,6 +313,13 @@ export const OBJECT_FIT_OPTIONS = [
 	{ label: __( 'Scale-down', 'gslider-blocks' ), value: 'scale-down' },
 ];
 
+/** Fade needs one column on every device, see slideEffect.ts of the block. */
+export const IMAGE_SLIDER_EFFECT_OPTIONS = [
+	{ label: __( 'Slide', 'gslider-blocks' ), value: 'slide' },
+	{ label: __( 'Coverflow', 'gslider-blocks' ), value: 'coverflow' },
+	{ label: __( 'Fade', 'gslider-blocks' ), value: 'fade' },
+];
+
 export const IMAGE_SLIDER_VIDEO_SOURCE = [
 	{ label: __( 'None', 'gslider-blocks' ), value: 'html5' },
 	{ label: __( 'YouTube', 'gslider-blocks' ), value: 'youtube' },

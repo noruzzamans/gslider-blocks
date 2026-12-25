@@ -545,6 +545,9 @@ async function generate() {
 		cardCarouselEffects: optionValues(
 			constantsModule.CARD_CAROUSEL_EFFECT_OPTIONS
 		),
+		imageSliderEffects: optionValues(
+			constantsModule.IMAGE_SLIDER_EFFECT_OPTIONS
+		),
 		sliderTypes: optionValues( constantsModule.SLIDER_TYPE ),
 	};
 
@@ -570,6 +573,8 @@ async function generate() {
 		const allowedEffects = {};
 		if ( slug === 'news-ticker' ) {
 			allowedEffects.tickerEffect = [ 'slide', 'fade' ];
+		} else if ( slug === 'image-slider' ) {
+			allowedEffects.carouselEffect = constants.imageSliderEffects;
 		} else if ( slug !== 'flexi-content-item' ) {
 			allowedEffects.carouselEffect =
 				slug === 'post-carousel' || slug === 'product-carousel'
