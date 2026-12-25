@@ -80,11 +80,12 @@ export const fullscreen: ZenLightboxModule = Object.freeze( {
 			document,
 			'fullscreenchange',
 			() => {
+				// Also after that of a video in here: the key may be down.
+				isEscapeHeld = ! read( 'fullscreenElement' );
 				if ( isFullscreen() === isActive ) {
 					return;
 				}
 				isActive = ! isActive;
-				isEscapeHeld = ! isActive;
 				const { label: name, icon } = describe();
 				button.setLabel( name );
 				button.setIcon( icon );

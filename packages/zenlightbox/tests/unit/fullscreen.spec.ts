@@ -315,6 +315,37 @@ describe( 'the keys', () => {
 		lightbox.destroy();
 	} );
 
+	it( 'do not close with one that stays down after the fullscreen of a video', async () => {
+		const { lightbox, log } = open();
+		const video = document.createElement( 'video' );
+		wrapper().append( video );
+		// Alone, and out of the fullscreen of the lightbox.
+		for ( const isInside of [ false, true ] ) {
+			if ( isInside ) {
+				find()!.click();
+				await later();
+			}
+			change( video );
+			expect( [ name(), hasState() ] ).toEqual( [
+				'Enter fullscreen',
+				false,
+			] );
+			// The browser leaves both with one press.
+			change( null );
+			expect( press( 'Escape', true ) ).toBe( true );
+			expect( press( 'Escape' ) ).toBe( false );
+			expect( press( 'Escape', true ) ).toBe( false );
+		}
+		expect( log ).toEqual( [ 'true false', 'false false' ] );
+		// Out of the video with its own button: the lightbox still fills it.
+		find()!.click();
+		await later();
+		change( video );
+		change( wrapper() );
+		expect( [ name(), hasState() ] ).toEqual( [ 'Exit fullscreen', true ] );
+		lightbox.destroy();
+	} );
+
 	it( 'keep an Escape that stays down from the other modules', async () => {
 		const asked: boolean[] = [];
 		const { module } = createProbe( 'probe', {
