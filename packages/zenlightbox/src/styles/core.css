@@ -624,6 +624,24 @@ dialog.zenlightbox[open] {
 }
 
 /*
+ * What fades or zooms below. When the visitor asks for less motion meanwhile,
+ * the rules in the media queries are gone, and a transition that runs would go
+ * on to its end: the browser stops it only for a property that is not listed.
+ */
+.zenlightbox
+	:is(
+		.zenlightbox-wrapper,
+		.zenlightbox-media,
+		.zenlightbox-image,
+		.zenlightbox-toolbar,
+		.zenlightbox-arrow,
+		.zenlightbox-thumbnails,
+		.zenlightbox-pan
+	) {
+	transition: none;
+}
+
+/*
  * Never `transition: none` and no duration on the track: the engine sets the
  * time, and may wait for the end of the transition.
  */
