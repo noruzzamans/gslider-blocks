@@ -403,7 +403,9 @@ test( 'a player held sideways has the stage to itself', async ( { page } ) => {
 	);
 	await toggleButton( page ).click();
 	await expect( row( page ) ).toBeVisible();
-	await thumbnail( page, 2 ).click();
+	await row( page )
+		.getByRole( 'button', { name: 'Video 2 of 2' } )
+		.click();
 	await expect( row( page ) ).toBeHidden();
 	await expect( toggleButton( page ) ).toBeDisabled();
 	const cutOff = () =>
