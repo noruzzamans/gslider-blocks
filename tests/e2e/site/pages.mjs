@@ -3,8 +3,9 @@
  *
  * The markup comes from the block generator of `packages/mcp-server`, which
  * runs each block's own save and style code, so a page holds what the editor
- * would save today.
+ * would save today. A page of an older version is read from `content/`.
  */
+import { readFileSync } from 'fs';
 import { handleGenerateBlock } from '../../../packages/mcp-server/dist/tools/generate-block.js';
 
 const IMAGES = '/wp-content/plugins/gslider-blocks/assets/images/patterns';
@@ -46,6 +47,8 @@ const SLIDES = {
 	'image-slider': times( 6, ( n ) => ( {
 		url: `${ IMAGES }/product-${ n }.svg`,
 		alt: `Image ${ n }`,
+		caption: `Caption ${ n }`,
+		link: '/ready/',
 	} ) ),
 	'logo-carousel': times( 6, ( n ) => ( {
 		url: `${ IMAGES }/logo-${ n }.svg`,
@@ -62,7 +65,11 @@ const SLIDES = {
 	} ) ),
 };
 
-/** Page slug: the blocks on it, each as [ block, attributes ]. */
+/**
+ * Page slug: the blocks on it, each as [ block, attributes, slides ], or the
+ * name of a file in `content/` that holds the saved content of the page.
+ * Without slides of its own a block gets those of `SLIDES`.
+ */
 const PAGES = {
 	base: [ [ 'base' ] ],
 	'image-slider': [ [ 'image-slider' ] ],
@@ -116,6 +123,30 @@ const PAGES = {
 			},
 		],
 	],
+	'image-lightbox': [
+		[
+			'image-slider',
+			{
+				enableLightbox: allDevices( true ),
+				showCaption: { Desktop: true, Tablet: false, Mobile: false },
+				autoplay: true,
+				autoplayDelay: allDevices( 2000 ),
+			},
+		],
+	],
+	'image-lightbox-devices': [
+		[
+			'image-slider',
+			{
+				enableLightbox: { Desktop: true, Tablet: false, Mobile: false },
+				enableimageLinks: true,
+				imageLinkTarget: '_self',
+			},
+		],
+	],
+	// Saved in the editor by version 1.2.1, the last one with a single lightbox
+	// switch for all devices. Only the image addresses were changed.
+	'image-lightbox-old': 'image-lightbox-old.html',
 	'two-sliders': [
 		[ 'post-carousel', POSTS ],
 		[ 'product-carousel', PRODUCTS ],
@@ -133,11 +164,15 @@ const PAGES = {
 	),
 };
 
-const buildBlock = async ( [ blockSlug, attributes = {} ] ) => {
+const buildBlock = async ( [
+	blockSlug,
+	attributes = {},
+	slides = SLIDES[ blockSlug ],
+] ) => {
 	const result = await handleGenerateBlock( {
 		blockSlug,
 		attributes,
-		...( SLIDES[ blockSlug ] ? { slides: SLIDES[ blockSlug ] } : {} ),
+		...( slides ? { slides } : {} ),
 	} );
 	const text = result.content[ 0 ].text;
 	if ( result.isError ) {
@@ -154,6 +189,13 @@ const buildBlock = async ( [ blockSlug, attributes = {} ] ) => {
 export const buildPages = async () => {
 	const pages = {};
 	for ( const [ slug, blocks ] of Object.entries( PAGES ) ) {
+		if ( typeof blocks === 'string' ) {
+			pages[ slug ] = readFileSync(
+				new URL( `./content/${ blocks }`, import.meta.url ),
+				'utf8'
+			);
+			continue;
+		}
 		const markup = [];
 		for ( const block of blocks ) {
 			markup.push( await buildBlock( block ) );
