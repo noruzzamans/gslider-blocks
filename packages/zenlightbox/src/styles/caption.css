@@ -99,6 +99,28 @@
 	max-block-size: 100%;
 }
 
+/*
+ * Only a box that scrolls has the attribute. The text fades out where more of it
+ * follows; at the end of the text the padding lies there.
+ */
+.zenlightbox:not(.is-zoomed) .zenlightbox-caption[tabindex] {
+	padding-block-end: max(1.5em, env(safe-area-inset-bottom));
+}
+
+@media (forced-colors: none) {
+	/* The mask would take the focus ring too. */
+	.zenlightbox .zenlightbox-caption[tabindex]:not(:focus-visible) {
+		-webkit-mask-image: linear-gradient(transparent, #000 0.5em, #000 calc(100% - 1.5em), transparent);
+		mask-image: linear-gradient(transparent, #000 0.5em, #000 calc(100% - 1.5em), transparent);
+	}
+
+	/* The row holds one line, which stays whole. */
+	.zenlightbox.is-zoomed .zenlightbox-caption[tabindex]:not(:focus-visible) {
+		-webkit-mask-image: linear-gradient(transparent 12%, #000 25%, #000 75%, transparent 88%);
+		mask-image: linear-gradient(transparent 12%, #000 25%, #000 75%, transparent 88%);
+	}
+}
+
 /* Inside the box, which would cut it off. */
 .zenlightbox .zenlightbox-caption:focus-visible {
 	outline-offset: calc(-1 * var(--zenlightbox-focus-width));

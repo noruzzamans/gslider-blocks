@@ -916,7 +916,7 @@ packages/zenlightbox/
   "dependencies": {},
   "peerDependencies": { "swiper": ">=14" },
   "peerDependenciesMeta": { "swiper": { "optional": true } },
-  "sizeBudget": { "dist/zenlightbox.min.js": 29900, "dist/zenlightbox.min.css": 4650 },
+  "sizeBudget": { "dist/zenlightbox.min.js": 29900, "dist/zenlightbox.min.css": 4750 },
   "scripts": {
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit --project tests",
@@ -989,8 +989,8 @@ All of them are development dependencies. None reaches `dist/`.
 
 | File | Measured on 2026-12-25, gzip | Limit, gzip |
 | :--- | :--- | :--- |
-| `dist/zenlightbox.min.js` | 29,853 bytes | 29,900 bytes |
-| `dist/zenlightbox.min.css` | 4,231 bytes | 4,300 bytes |
+| `dist/zenlightbox.min.js` | 29,854 bytes | 29,900 bytes |
+| `dist/zenlightbox.min.css` | 4,650 bytes | 4,750 bytes |
 
 Each limit is the measured size plus about 2 %. The field `sizeBudget` in `package.json` is what counts, and `npm run size` compares the build with it. A pull request that adds a feature and goes over a limit raises it there, changes this table, and gives both values, the measured size and the reason under the heading "Size limit" in its text. The measurement has every module of version 1 in it, with the whole touch zoom (#1579 to #1581).
 
@@ -1396,6 +1396,7 @@ Five more are written by the script and are not meant for themes:
 - **Only the item changes.** Toolbar, arrows and stage keep their place from one item to the next. When any item of the list has a caption, a row of one line is kept for all of them; without a caption in the list there is none. A longer caption grows upwards from the row over an image, up to its largest height. An item of another type, and the message of an error, keep clear of it by a padding of their slide, `--zenlightbox-caption-cover`, and stay in the middle of the stage where they are clear of it there. While an image is zoomed the caption has the height of the row and scrolls. In a window lower than 480 pixels the stage of a YouTube or Vimeo player without a caption reaches over the empty row (`has-tight-player`), because a player needs 200 pixels; the arrows stay where they were. Opening or closing the row of thumbnails moves them. The counter is as wide as its longest text.
 - **The bar.** The counter stands at the start, the buttons at the end, and the close button follows them in one line, in the tree and in the Tab order too. Between them a press reaches the background. Up to 480 pixels of width the buttons stand without a gap.
 - **Faces.** A button in the bar has none at rest: nothing but the background is behind it. One that can lie over the item has `--zenlightbox-overlay-background`, and the caption the ground of the lightbox.
+- **A caption that scrolls** fades out where more text follows, by a mask of its box; at the end of the text the padding lies there. While an image is zoomed the mask leaves one whole line. There is none with forced colours, and none while the box has the focus ring, which it would hide.
 - `touch-action` is `none` on the wrapper and with it on the stage, and `pan-y` on the caption. `overscroll-behavior` is `contain` on the dialog and on the caption.
 - The dialog is `100dvh` high, and `100vh` where a browser does not know that unit.
 - A control at an edge keeps `max( 16px, env( safe-area-inset-… ) )` from it. At the side it takes the larger of the left and the right inset, so one rule holds in both directions.
@@ -1732,7 +1733,7 @@ The icons are drawn for this project.
 | 2026-12-25 | A Vimeo address is read by a list of shapes | Showcase and album addresses give the right video. The shapes are the ones in Vimeo's oEmbed documentation, with `/ondemand/`, and `/showcase/`, today's name of an album, and `/manage/videos/`, the address an author sees in their own account | The first path part that is all digits, which reads the wrong number from showcase and album addresses | Followed, #1587 |
 | 2026-12-25 | The YouTube player gets no scripting parameter | The library exchanges no messages with a frame | A parameter that allows it | Open, #1588 |
 | 2026-12-25 | A player frame gets `sandbox` only for a provider that works under it | Nobody has checked yet whether they do | Always; never | Open, #1588 |
-| 2026-12-25 | The size limits are the measured size plus about 2 %: 29,900 and 4,650 bytes. The second was 4,200 until #1752 and 4,300 until #1754 | The first plan of 15,360 and 3,072 bytes was made before any build existed. The script without a single module has 19,177 bytes, so the plan would cost features | The first plan; a round of savings, which found 126 bytes in the source; a second minifier, which saves 1,312 bytes and is one more tool in the build | Decided, #1604 |
+| 2026-12-25 | The size limits are the measured size plus about 2 %: 29,900 and 4,750 bytes. The second was 4,200 until #1752 and 4,300 until #1754 | The first plan of 15,360 and 3,072 bytes was made before any build existed. The script without a single module has 19,177 bytes, so the plan would cost features | The first plan; a round of savings, which found 126 bytes in the source; a second minifier, which saves 1,312 bytes and is one more tool in the build | Decided, #1604 |
 | 2026-12-25 | Security reports go to private channels: e-mail and the private reporting form of the repository | A report, its fix and its notice stay in one private place | E-mail only | Open, #1610 |
 | 2026-12-25 | The npm package contains the source maps | They help a developer who debugs | No maps, which makes the package smaller | Open, #1629 |
 | 2026-12-25 | The first publish on npm is version `0.1.0` | One path for every release | A placeholder version before it | Open, #1631 |
