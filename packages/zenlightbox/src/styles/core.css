@@ -577,9 +577,8 @@ dialog.zenlightbox[open] {
 	border-radius: calc(max(24px, var(--zenlightbox-control-size)) / 2);
 }
 
-/* In the middle of the window, whatever the rows above and below take. */
 .zenlightbox .zenlightbox-arrow {
-	grid-area: 1 / 1 / -1;
+	grid-area: stage;
 	align-self: center;
 	margin-inline: max(
 		var(--zenlightbox-edge),

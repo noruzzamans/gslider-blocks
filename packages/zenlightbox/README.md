@@ -656,7 +656,7 @@ A property on `:root` or `body` changes nothing, because the default on the dial
 
 They tell what goes on, and your stylesheet can answer to them.
 
-- **On the dialog:** `is-opening`, `is-open`, `is-closing`, `is-dragging`, `is-single`, `is-zoomed`, `is-zooming`, `has-caption`, `has-caption-row`, `has-thumbnails`, `is-playing`, `is-idle`, `is-forward` and `is-backward`.
+- **On the dialog:** `is-opening`, `is-open`, `is-closing`, `is-dragging`, `is-single`, `is-zoomed`, `is-zooming`, `has-caption`, `has-caption-row`, `has-tight-player`, `has-thumbnails`, `is-playing`, `is-idle`, `is-forward` and `is-backward`.
 - **On a slide:** `is-current`, `is-loading`, `is-loaded`, `is-error`, `is-video-playing`, `is-entering` and `is-leaving`.
 
 With them you can give a change a motion of your own. Keep it inside the media query, for visitors who asked for less motion:

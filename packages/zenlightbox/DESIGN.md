@@ -620,7 +620,7 @@ type OptionSpec =
 | Module | Default | Toolbar button IDs | Regions, states and item types | Added by |
 | :--- | :--- | :--- | :--- | :--- |
 | `counter` | on | none; the counter is text in the toolbar | | #1569 |
-| `caption` | on | none | region `caption`, states `has-caption` and `has-caption-row` | #1570, #1752 |
+| `caption` | on | none | region `caption`, states `has-caption`, `has-caption-row` and `has-tight-player` | #1570, #1752 |
 | `fullscreen` | on | `fullscreen` | state `is-fullscreen` | #1571 |
 | `thumbnails` | off | `thumbnails` | region `thumbnails`, state `has-thumbnails` | #1573, #1574 |
 | `zoom` | on | `zoom-out`, `zoom-in`, `zoom-reset` | region `overlay` with the pan buttons, states `is-zoomed` and `is-zooming` | #1575, #1576, #1577; touch: #1579, #1580, #1581 |
@@ -671,7 +671,7 @@ interface ModuleApi {
   navigate( target: number | 'next' | 'prev', cause: ChangeCause, options?: { animate?: boolean } ): boolean;
 }
 
-type StateName = 'zoomed' | 'zooming' | 'idle' | 'playing' | 'fullscreen' | 'caption' | 'captionRow' | 'thumbnails';
+type StateName = 'zoomed' | 'zooming' | 'idle' | 'playing' | 'fullscreen' | 'caption' | 'captionRow' | 'tightPlayer' | 'thumbnails';
 
 type ProvidedMethod =
   | 'zoomIn'
@@ -697,7 +697,7 @@ interface RenderedItem {
 ```
 
 - #1566 defines `ModuleApi`. #1568 adds `addButton` and `elements.toolbar`, #1569 adds `announce`, and #1577 adds the state `zooming`.
-- `setState` writes a state class on the dialog: `is-…` for the first five names, `has-…` for `caption`, `captionRow` and `thumbnails`.
+- `setState` writes a state class on the dialog: `is-…` for the first five names, `has-…` for `caption`, `captionRow`, `tightPlayer` and `thumbnails`.
 - `addRegion` puts the element after the arrows, in the fixed order `overlay`, `caption`, `thumbnails`.
 - A handler added with `onKey` returns true when it handled the key. Handlers added later run first, so a module's keys come before the keys of the core.
 - `navigate` is the one way a module changes the item with a cause of its own. It returns what `goTo()`, `next()` or `prev()` would return.
@@ -989,8 +989,8 @@ All of them are development dependencies. None reaches `dist/`.
 
 | File | Measured on 2026-12-25, gzip | Limit, gzip |
 | :--- | :--- | :--- |
-| `dist/zenlightbox.min.js` | 29,836 bytes | 29,900 bytes |
-| `dist/zenlightbox.min.css` | 4,212 bytes | 4,300 bytes |
+| `dist/zenlightbox.min.js` | 29,853 bytes | 29,900 bytes |
+| `dist/zenlightbox.min.css` | 4,231 bytes | 4,300 bytes |
 
 Each limit is the measured size plus about 2 %. The field `sizeBudget` in `package.json` is what counts, and `npm run size` compares the build with it. A pull request that adds a feature and goes over a limit raises it there, changes this table, and gives both values, the measured size and the reason under the heading "Size limit" in its text. The measurement has every module of version 1 in it, with the whole touch zoom (#1579 to #1581).
 
@@ -1279,6 +1279,7 @@ Any other class on an element of the dialog is a state class, a token of the opt
 | `is-single` | dialog | The list has one item | #1565 |
 | `has-caption` | dialog | The current item has a caption to show | #1570 |
 | `has-caption-row` | dialog | An item of the list has a caption: the row of one line under the stage is kept | #1752 |
+| `has-tight-player` | dialog | A YouTube or Vimeo player without a caption is shown in a window lower than 480 pixels | #1752 |
 | `is-fullscreen` | dialog | The lightbox is in fullscreen | #1571 |
 | `has-thumbnails` | dialog | The thumbnail row is shown, so not for one item | #1573 |
 | `is-zoomed` | dialog | The zoom ratio is above 1 | #1575 |
@@ -1390,7 +1391,7 @@ Five more are written by the script and are not meant for themes:
 ### Layout
 
 - The dialog fills the viewport. The stage takes the space that the toolbar, the caption row and the thumbnail row leave, so no control lies over a video or a player.
-- **Only the item changes.** Toolbar, arrows and stage keep their place from one item to the next. When any item of the list has a caption, a row of one line is kept for all of them; without a caption in the list there is none. A longer caption grows upwards from the row over an image, up to its largest height. An item of another type, and the message of an error, keep clear of it by a padding of their slide, `--zenlightbox-caption-cover`. While an image is zoomed the caption has the height of the row and scrolls. In a window lower than 480 pixels a YouTube or Vimeo player without a caption gets the empty row too, because it needs 200 pixels. The arrows stand in the middle of the dialog. The counter is as wide as its longest text.
+- **Only the item changes.** Toolbar, arrows and stage keep their place from one item to the next. When any item of the list has a caption, a row of one line is kept for all of them; without a caption in the list there is none. A longer caption grows upwards from the row over an image, up to its largest height. An item of another type, and the message of an error, keep clear of it by a padding of their slide, `--zenlightbox-caption-cover`. While an image is zoomed the caption has the height of the row and scrolls. In a window lower than 480 pixels the stage of a YouTube or Vimeo player without a caption reaches over the empty row (`has-tight-player`), because a player needs 200 pixels; the arrows stay where they were. Opening or closing the row of thumbnails moves them. The counter is as wide as its longest text.
 - `touch-action` is `none` on the wrapper and with it on the stage, and `pan-y` on the caption. `overscroll-behavior` is `contain` on the dialog and on the caption.
 - The dialog is `100dvh` high, and `100vh` where a browser does not know that unit.
 - A control at an edge keeps `max( 16px, env( safe-area-inset-… ) )` from it. At the side it takes the larger of the left and the right inset, so one rule holds in both directions.

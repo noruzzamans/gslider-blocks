@@ -257,7 +257,7 @@ function createEngine(
 		} );
 		listen( 'transitionStart', () => endWithoutTransition( current ) );
 		// Not `slideChangeTransitionEnd`: Swiper leaves it out when an update() came
-		// on the way, as when the next caption has another height.
+		// on the way, as when the stage gets another height.
 		listen( 'transitionEnd', () => {
 			leaveCopy( current );
 			if ( isMoving ) {

@@ -45,6 +45,11 @@
 	display: block;
 }
 
+/* A player in a low window needs the row that its missing caption leaves. */
+.zenlightbox.has-caption-row.has-tight-player .zenlightbox-stage {
+	grid-area: stage-start / 1 / caption-end;
+}
+
 /* The row: as high as a caption of one line, whatever the size of the text. */
 .zenlightbox.has-caption-row .zenlightbox-wrapper::after {
 	content: "\a0";
@@ -72,7 +77,7 @@
 }
 
 /* In a low window the row of thumbnails and a caption leave the item no room. */
-@media (max-height: 559.98px) {
+@media (max-height: 479.98px) {
 	.zenlightbox.has-thumbnails .zenlightbox-caption,
 	.zenlightbox.has-thumbnails .zenlightbox-wrapper::after {
 		max-block-size: min(var(--zenlightbox-caption-max-height), 52px);

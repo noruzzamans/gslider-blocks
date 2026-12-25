@@ -81,12 +81,12 @@ export const caption: ZenLightboxModule = Object.freeze( {
 			const { index, items } = lightbox;
 			const item = items[ index ];
 			const next = readCaption( item );
-			// A player without a caption gets the empty row of a low window.
 			setState(
 				'captionRow',
-				items.some( ( other ) => readCaption( other ) ) &&
-					( !! next || ! isTightPlayer( item ) )
+				items.some( ( other ) => readCaption( other ) )
 			);
+			// Its stage takes the empty row, and the arrows keep their place.
+			setState( 'tightPlayer', ! next && isTightPlayer( item ) );
 			// The same text stays: the visitor may have marked a part of it.
 			if ( next === shown ) {
 				clearSlide();
