@@ -728,6 +728,10 @@ connect-src 'none'; base-uri 'none';
 require-trusted-types-for 'script'; trusted-types 'none'
 ```
 
+## Contributing
+
+How to contribute is in [CONTRIBUTING.md](CONTRIBUTING.md), and what a reviewer checks in [docs/review-checklist.md](docs/review-checklist.md).
+
 ## Browser support and limits
 
 | Browser | From version |
