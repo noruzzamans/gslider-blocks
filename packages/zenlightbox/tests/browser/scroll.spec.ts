@@ -341,18 +341,40 @@ for ( const [ name, lose ] of [
 		( node: HTMLElement ) => node.setAttribute( 'disabled', '' ),
 	],
 ] as const ) {
-	test( `the keys do not move the page without focus: ${ name }`, async ( {
-		page,
-	} ) => {
+	test( `the dialog gets lost focus back: ${ name }`, async ( { page } ) => {
 		const before = await open( page );
 		await page.keyboard.press( 'Tab' );
 		await page.locator( '.zenlightbox-close' ).evaluate( lose );
-		await expect( page.locator( 'body' ) ).toBeFocused();
+		await expect( page.locator( 'dialog' ) ).toBeFocused();
 		await tryAll( page, async ( what ) =>
 			expect( await state( page ), what ).toEqual( before )
 		);
 	} );
 }
+
+test( 'the keys do not move the page while nothing has focus', async ( {
+	page,
+} ) => {
+	// The dialog hears nothing of the loss, as in a browser that sends no event
+	// for an element that is taken away, so focus stays on the body.
+	await page.evaluate( () =>
+		window.addEventListener(
+			'focusout',
+			( event ) => event.stopImmediatePropagation(),
+			{ capture: true }
+		)
+	);
+	const before = await open( page );
+	await page.keyboard.press( 'Tab' );
+	await page
+		.locator( '.zenlightbox-close' )
+		.evaluate( ( node: HTMLElement ) => node.blur() );
+	await expect( page.locator( 'body' ) ).toBeFocused();
+	await tryAll( page, async ( what ) =>
+		expect( await state( page ), what ).toEqual( before )
+	);
+	await expect( page.locator( 'body' ) ).toBeFocused();
+} );
 
 test( 'a dialog of the page above keeps its keys', async ( { page } ) => {
 	await open( page );
