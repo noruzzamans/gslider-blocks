@@ -632,3 +632,69 @@ test.describe( 'on a phone', () => {
 		} );
 	}
 } );
+
+test.describe( 'an image slider with autoplay stands still', () => {
+	// Longer than two autoplay delays of the page.
+	const WAIT = 3000;
+
+	const at = ( slider ) =>
+		slider.track.evaluate( ( { swiper } ) => swiper.realIndex );
+	const expectMoves = async ( slider ) => {
+		const start = await at( slider );
+		await expect.poll( () => at( slider ) ).not.toBe( start );
+	};
+	const expectStill = async ( page, slider ) => {
+		// A change that is on its way may end.
+		await page.waitForTimeout( 1000 );
+		const start = await at( slider );
+		await page.waitForTimeout( WAIT );
+		expect( await at( slider ) ).toBe( start );
+	};
+
+	test( 'while it has the keyboard focus', async ( { page } ) => {
+		const slider = await open( page, 'image-autoplay', 'image-slider' );
+		await page.mouse.move( 0, 0 );
+		await expectMoves( slider );
+		await slider.prev.focus();
+		await page.keyboard.press( 'Tab' );
+		await expect( slider.next ).toBeFocused();
+		await expectStill( page, slider );
+
+		await slider.next.blur();
+		await expectMoves( slider );
+	} );
+} );
+
+test( 'Tab goes to the links of the image slides in view only', async ( {
+	page,
+} ) => {
+	const slider = await open(
+		page,
+		'image-lightbox-columns-loop',
+		'image-slider'
+	);
+	for ( let step = 0; step < 4; step++ ) {
+		const names = await slider.view();
+		await slider.prev.focus();
+		const start = await slider.track.evaluate(
+			( { swiper } ) => swiper.realIndex
+		);
+		const visited = [];
+		const link = slider.track.locator( '.swiper-slide a:focus' );
+		await page.keyboard.press( 'Shift+Tab' );
+		while ( await link.count() ) {
+			visited.unshift(
+				await link.locator( 'img' ).getAttribute( 'alt' )
+			);
+			await page.keyboard.press( 'Shift+Tab' );
+		}
+		expect( visited.length ).toBe( names.length );
+		visited.forEach( ( name, index ) =>
+			expect( names[ index ] ).toContain( name )
+		);
+		expect(
+			await slider.track.evaluate( ( { swiper } ) => swiper.realIndex )
+		).toBe( start );
+		await slider.press( slider.next );
+	}
+} );

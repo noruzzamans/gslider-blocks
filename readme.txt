@@ -298,6 +298,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: Arrows, pagination dots and slide links show a clear two-colour ring when they are reached with the keyboard, and a slide link no longer shows a line after a mouse click. Nothing has to be saved again.
 * Developers: The new ring of the Image Slider is set on `.swiper-button-prev`, `.swiper-button-next` and `.swiper-pagination-bullet` with `:focus-visible` and the wrapper class twice, and for a slide link on `.gslider-image-slider-content-wrapper::after`. Site CSS that styles this focus has to be at least as specific.
 * Image Slider: Screen readers get the names of the slider, its arrows, dots and slides, and the video play button in the language of the site. Nothing has to be saved again.
+* Image Slider: Autoplay now waits while a visitor uses the slider with the keyboard, and the Tab key goes only to links of slides that can be seen.
 * Developers: The filter `gslider_legacy_lightbox` brings back the previous lightbox for now. It will be removed in a later release.
 
 = 1.2.4 – December 24, 2026 =

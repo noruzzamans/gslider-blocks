@@ -32,6 +32,17 @@ function FakeSwiper( element, settings ) {
 	this.realIndex = 0;
 	this.slidesPerViewDynamic = () => 1;
 	this.update = jest.fn();
+	this.isHorizontal = () => true;
+	const listeners = { ...settings.on };
+	this.on = ( events, listener ) =>
+		events.split( ' ' ).forEach( ( event ) => {
+			const others = listeners[ event ];
+			listeners[ event ] = () => {
+				others?.( this );
+				listener( this );
+			};
+		} );
+	this.emit = ( event ) => listeners[ event ]?.( this );
 	this.slideTo = jest.fn( ( index ) => {
 		this.activeIndex = index;
 	} );
@@ -43,10 +54,12 @@ function FakeSwiper( element, settings ) {
 		running: !! this.params.autoplay,
 		start: jest.fn( () => {
 			this.autoplay.running = true;
+			this.emit( 'autoplayStart' );
 		} ),
 		stop: jest.fn( () => {
 			this.autoplay.running = false;
 		} ),
+		pause: jest.fn(),
 	};
 	this.destroy = jest.fn( () => {
 		this.destroyed = true;
@@ -156,6 +169,7 @@ describe( 'view script of the Image Slider', () => {
 		expect( last().element ).toBe( wrapper.querySelector( '.swiper' ) );
 		expect( last().settings ).toEqual( {
 			...settings,
+			watchSlidesProgress: true,
 			navigation: {
 				...settings.navigation,
 				nextEl: wrapper.querySelector( '.swiper-button-next' ),
@@ -262,6 +276,168 @@ describe( 'view script of the Image Slider', () => {
 		expect( last().swiper.autoplay.running ).toBe( true );
 	} );
 
+	describe( 'with several reasons to hold it', () => {
+		const VIDEO =
+			'<div class="gslider-embed-video" data-embed-type="file" data-embed-id="https://example.com/a.mp4"><button class="gslider-embed-video-play"></button></div>';
+		let wrapper;
+		let next;
+
+		const isRunning = () => last().swiper.autoplay.running;
+		const focus = ( type, target, relatedTarget = null ) =>
+			target.dispatchEvent(
+				new window.FocusEvent( type, { bubbles: true, relatedTarget } )
+			);
+		const play = () => {
+			wrapper.querySelector( '.gslider-embed-video-play' ).click();
+			wrapper.querySelector( 'video' ).pause = jest.fn();
+		};
+		const goTo = ( index ) => {
+			const { swiper } = last();
+			swiper.activeIndex = index;
+			swiper.realIndex = index;
+			swiper.emit( 'slideChange' );
+		};
+
+		beforeEach( () => {
+			wrapper = load(
+				saved( '1.2.3-default.html', { delay: 3000 } ).replace(
+					/<img[^>]*>/,
+					VIDEO
+				)
+			);
+			next = wrapper.querySelector( '.swiper-button-next' );
+			// The test browser does not know keyboard focus.
+			next.matches = () => true;
+		} );
+
+		it( 'waits for the focus after a video', () => {
+			play();
+			expect( isRunning() ).toBe( false );
+			focus( 'focusin', next );
+			goTo( 1 );
+			expect( isRunning() ).toBe( false );
+			focus( 'focusout', next );
+			expect( isRunning() ).toBe( true );
+		} );
+
+		it( 'waits for a video after the focus', () => {
+			focus( 'focusin', next );
+			play();
+			focus( 'focusout', next );
+			expect( isRunning() ).toBe( false );
+			goTo( 1 );
+			expect( isRunning() ).toBe( true );
+		} );
+
+		it( 'forgets a video that left the view under reduced motion', () => {
+			play();
+			changeMotion( true );
+			goTo( 1 );
+			expect( isRunning() ).toBe( false );
+			changeMotion( false );
+			expect( isRunning() ).toBe( true );
+		} );
+
+		it.each( [
+			[ 'at once', [], [] ],
+			[ 'after reduced motion', [ true ], [ false ] ],
+		] )(
+			'goes on %s when a player did not load',
+			( name, before, after ) => {
+				jest.useFakeTimers();
+				const { dataset } = wrapper.querySelector(
+					'.gslider-embed-video'
+				);
+				dataset.embedType = 'youtube';
+				dataset.embedId = 'dQw4w9WgXcQ';
+				const button = wrapper.querySelector(
+					'.gslider-embed-video-play'
+				);
+				button.click();
+				expect( isRunning() ).toBe( false );
+				before.forEach( ( matches ) => changeMotion( matches ) );
+				// The shared video code takes the player away.
+				jest.advanceTimersByTime( 10000 );
+				jest.useRealTimers();
+				expect( wrapper.querySelector( 'iframe' ) ).toBeNull();
+				after.forEach( ( matches ) => changeMotion( matches ) );
+				// It gives the focus back to the button, which holds the slider.
+				expect( isRunning() ).toBe( false );
+				button.blur();
+				expect( isRunning() ).toBe( true );
+			}
+		);
+
+		it( 'holds for focus that was there before it moved', () => {
+			changeMotion( true );
+			next.tabIndex = 0;
+			next.focus();
+			changeMotion( false );
+			expect( isRunning() ).toBe( false );
+			next.blur();
+			expect( isRunning() ).toBe( true );
+		} );
+
+		it( 'goes on when a loop took the focus from a link', () => {
+			next.tabIndex = 0;
+			next.focus();
+			expect( isRunning() ).toBe( false );
+			last().swiper.emit( 'transitionEnd' );
+			expect( isRunning() ).toBe( false );
+			// Without an event, as some browsers do.
+			Object.defineProperty( document, 'activeElement', {
+				value: document.body,
+				configurable: true,
+			} );
+			last().swiper.emit( 'transitionEnd' );
+			delete document.activeElement;
+			expect( isRunning() ).toBe( true );
+		} );
+
+		it( 'stays paused under the pointer', () => {
+			const { swiper } = last();
+			const pointer = ( type, pointerType ) =>
+				swiper.el.dispatchEvent(
+					Object.assign( new window.Event( type ), { pointerType } )
+				);
+			swiper.params.autoplay.pauseOnMouseEnter = true;
+			pointer( 'pointerenter', 'touch' );
+			focus( 'focusin', next );
+			focus( 'focusout', next );
+			expect( swiper.autoplay.pause ).not.toHaveBeenCalled();
+			pointer( 'pointerenter', 'mouse' );
+			focus( 'focusin', next );
+			focus( 'focusout', next );
+			expect( swiper.autoplay.pause ).toHaveBeenCalledTimes( 1 );
+			pointer( 'pointerleave', 'mouse' );
+			focus( 'focusin', next );
+			focus( 'focusout', next );
+			expect( swiper.autoplay.pause ).toHaveBeenCalledTimes( 1 );
+		} );
+	} );
+
+	it( 'lets Tab go on to the next slide in view of a loop', () => {
+		const wrapper = load( saved( '1.2.3-default.html', { loop: true } ) );
+		const { el, slides } = last().swiper;
+		slides[ 1 ].setAttribute( 'inert', '' );
+		// As Swiper does on the first and the last image.
+		el.addEventListener(
+			'keydown',
+			() => slides[ 0 ].setAttribute( 'inert', '' ),
+			true
+		);
+		const press = ( key ) =>
+			slides[ 2 ].dispatchEvent(
+				new window.KeyboardEvent( 'keydown', { key, bubbles: true } )
+			);
+		press( 'Tab' );
+		expect(
+			slides.map( ( slide ) => slide.hasAttribute( 'inert' ) )
+		).toEqual( slides.map( ( slide, index ) => index === 1 ) );
+		press( 'Enter' );
+		expect( wrapper.querySelectorAll( '[inert]' ) ).toHaveLength( 2 );
+	} );
+
 	it( 'registers a slider once', () => {
 		const actions = [];
 		window.wp = {
@@ -270,6 +446,14 @@ describe( 'view script of the Image Slider', () => {
 		load( saved( '1.2.3-default.html', { delay: 3000 } ) );
 		actions.forEach( ( [ , , run ] ) => run() );
 		expect( created ).toHaveLength( 1 );
+		// Keyboard focus holds it once.
+		const { swiper, element } = last();
+		element.matches = () => true;
+		element.dispatchEvent(
+			new window.FocusEvent( 'focusin', { bubbles: true } )
+		);
+		expect( swiper.autoplay.stop ).toHaveBeenCalledTimes( 1 );
+
 		changeMotion( true );
 		changeMotion( false );
 		expect( created ).toHaveLength( 2 );

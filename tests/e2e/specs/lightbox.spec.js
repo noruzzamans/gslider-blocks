@@ -249,6 +249,9 @@ const testAutoplay = ( slug, lightbox ) =>
 		if ( ! lightbox.facts.sliderMovesBehind ) {
 			// It goes on after the lightbox is closed.
 			await closeLightbox( page, lightbox );
+			// The key that closed it gives the link keyboard focus, which
+			// holds the slider as well.
+			await slider.root.locator( 'a:focus' ).blur();
 			await expect.poll( view ).not.toBe( first );
 		}
 	} );

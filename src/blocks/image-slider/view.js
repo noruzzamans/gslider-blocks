@@ -1,10 +1,7 @@
 /* global Swiper, refreshFsLightbox */
 /* eslint-disable import/no-unresolved */
-import {
-	initEmbedVideos,
-	stopEmbedAutoplay,
-	syncEmbedVideos,
-} from '@Carousel/embedVideo';
+import { initEmbedVideos, stopEmbedAutoplay } from '@Carousel/embedVideo';
+import initFocusHold from '@Carousel/focusHold';
 import { applyA11yLabels, readLabels } from '@Carousel/labels';
 import getMotionControl from '@Carousel/motionControl';
 import {
@@ -12,6 +9,18 @@ import {
 	onReducedMotionChange,
 	registerReducedMotionSwiper,
 } from '@Utils/animation-utils';
+import {
+	guardAutoplay,
+	initVideoHolds,
+	syncVideoHold,
+	syncVideos,
+} from './autoplayHolds';
+import {
+	announceFocus,
+	endLostFocus,
+	letTabThrough,
+	watchFocus,
+} from './keyboard';
 import { bindImageLightbox } from './lightbox';
 
 document.addEventListener( 'DOMContentLoaded', () => {
@@ -111,6 +120,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 
 	// Click-to-load video facades: the player loads only after a play click
 	initEmbedVideos( '.gslider-image-slider-wrapper' );
+	initVideoHolds( '.gslider-image-slider-wrapper' );
 
 	/**
 	 * Start the slider of a wrapper. It is created again from its saved
@@ -167,14 +177,20 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		if ( sliderContainer.querySelector( '.gslider-embed-video' ) ) {
 			settings.on = {
 				...settings.on,
-				slideChange: syncEmbedVideos,
-				resize: syncEmbedVideos,
+				slideChange: syncVideos,
+				resize: syncVideos,
 			};
 		}
+
+		// Swiper moves to a slide that gets the focus, unless it knows that the
+		// slide is in view next to the active one.
+		settings.watchSlidesProgress = true;
 
 		applyA11yLabels( settings, readLabels( sliderContainer ) );
 		applyReducedMotionSwiperSettings( settings );
 
+		// A video may have ended its stop while reduced motion was on.
+		syncVideoHold( swiperEl );
 		// There is no Swiper at this moment, so this is true only when something
 		// holds the slider, such as the open lightbox.
 		const isHeld = getMotionControl( swiperEl, false ).hasMotion();
@@ -189,7 +205,10 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		) {
 			// Not away from a video that plays.
 			stopEmbedAutoplay( swiperEl );
+			syncVideoHold( swiperEl );
 		}
+		guardAutoplay( swiper );
+		swiper.on( 'transitionEnd', () => endLostFocus( sliderContainer ) );
 		return swiper;
 	};
 
@@ -227,6 +246,11 @@ document.addEventListener( 'DOMContentLoaded', () => {
 							ImageSwiper
 						);
 						new ImageSwiper( swiperEl, settings );
+						// After registerReducedMotionSwiper(): both look for
+						// the new Swiper when the setting changes.
+						initFocusHold( sliderContainer, swiperEl );
+						watchFocus( sliderContainer );
+						letTabThrough( sliderContainer, swiperEl );
 
 						// Refresh fsLightbox to detect new slides
 						if ( typeof refreshFsLightbox === 'function' ) {
@@ -260,10 +284,17 @@ document.addEventListener( 'DOMContentLoaded', () => {
 					// lightbox and a video that left the view start the
 					// autoplay again unless this is false.
 					swiper.params.autoplay = false;
-				} else if ( swiper.el.dataset.embedAutoplayStopped ) {
-					// The video that stopped it may be out of view.
-					syncEmbedVideos( swiper );
+					return;
 				}
+				if ( swiper.el.dataset.embedAutoplayStopped ) {
+					// The video that stopped it may be out of view.
+					syncVideos( swiper );
+				}
+				const sliderContainer = swiper.el.closest(
+					'.gslider-image-slider-wrapper'
+				);
+				endLostFocus( sliderContainer );
+				announceFocus( sliderContainer );
 			} );
 	} );
 

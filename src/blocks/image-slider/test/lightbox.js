@@ -208,6 +208,30 @@ describe( 'bindImageLightbox', () => {
 			expect( document.activeElement ).toBe( opener.parentElement );
 		} );
 
+		it( 'holds a slider that begins to move while it is open', () => {
+			let change;
+			window.matchMedia = () => ( {
+				addEventListener: ( type, listener ) => {
+					change = listener;
+				},
+			} );
+			const swiper = createSwiper( false );
+			swiper.params.autoplay = {};
+			swiper.autoplay = { running: false, start: jest.fn() };
+			swiper.autoplay.stop = jest.fn();
+			const { onClose, at } = open( swiper );
+			delete window.matchMedia;
+
+			swiper.autoplay.running = true;
+			change( { matches: false } );
+			expect( swiper.autoplay.stop ).toHaveBeenCalledTimes( 1 );
+			onClose( at( 0 ) );
+			expect( swiper.autoplay.start ).toHaveBeenCalledTimes( 1 );
+			// Not any more.
+			change( { matches: false } );
+			expect( swiper.autoplay.stop ).toHaveBeenCalledTimes( 1 );
+		} );
+
 		it( 'keeps Swiper from moving for the focus, until it is closed', () => {
 			const swiper = createSwiper( false );
 			swiper.params.a11y = { scrollOnFocus: true };

@@ -7,6 +7,8 @@ import {
 } from '@Carousel/lightbox';
 import { pauseAllEmbedVideos } from '@Carousel/embedVideo';
 import getMotionControl from '@Carousel/motionControl';
+import { onReducedMotionChange } from '@Utils/animation-utils';
+import { syncVideoHold } from './autoplayHolds';
 
 const LINK = `a[${ LEGACY_GROUP_ATTRIBUTE }]`;
 
@@ -94,6 +96,16 @@ export const bindImageLightbox = ( sliderContainer, getCurrentDevice ) => {
 		}
 	};
 
+	// The caller holds a slider that moves. One that reduced motion kept still
+	// when the lightbox opened must not start behind it either.
+	const motion = getMotionControl( swiperEl, false );
+	let isOpen = false;
+	onReducedMotionChange( ( reduceMotion ) => {
+		if ( ! reduceMotion && isOpen && motion.hasMotion() ) {
+			motion.hold( 'behind-lightbox' );
+		}
+	} );
+
 	return bindSliderLightbox( sliderContainer, {
 		linkSelector: LINK,
 		getEntries: ( wrapper ) =>
@@ -113,14 +125,16 @@ export const bindImageLightbox = ( sliderContainer, getCurrentDevice ) => {
 					WIDE_WINDOW
 				).matches,
 		} ),
-		motion: getMotionControl( swiperEl, false ),
+		motion,
 		onOpen: ( { slide } ) => {
+			isOpen = true;
 			current = slide;
 			stopFocusMove();
 			// Nobody can see or stop a video behind the lightbox. The caller
 			// holds the autoplay that starts here until the close.
 			if ( swiperEl.swiper ) {
 				pauseAllEmbedVideos( swiperEl.swiper );
+				syncVideoHold( swiperEl );
 			}
 		},
 		// Before the link gets the focus: a loop moves the slides in the page,
@@ -149,6 +163,8 @@ export const bindImageLightbox = ( sliderContainer, getCurrentDevice ) => {
 				box.focus( { preventScroll: true } );
 			}
 			allowFocusMove();
+			isOpen = false;
+			motion.release( 'behind-lightbox' );
 		},
 	} );
 };
