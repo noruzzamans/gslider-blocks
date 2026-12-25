@@ -30,6 +30,9 @@ export interface ZoomBox {
 
 export type Direction = 'left' | 'right' | 'up' | 'down';
 
+/** A glide that is slower than this rests, in CSS pixels for each ms. */
+const REST_SPEED = 0.02;
+
 /** The fitted image in the centre. */
 export const FITTED: ZoomState = Object.freeze( { ratio: 1, x: 0, y: 0 } );
 
@@ -154,6 +157,12 @@ export function wheelRatio(
 	const rate = pinch ? PINCH_ZOOM_RATE : WHEEL_ZOOM_RATE;
 	const next = ratio * Math.exp( -deltaY * unit * rate );
 	return Number.isNaN( next ) ? ratio : next;
+}
+
+/** The speed of a glide after one step, and 0 when it is at rest. */
+export function glideStep( velocity: number, friction: number ): number {
+	const next = velocity * friction;
+	return Math.abs( next ) >= REST_SPEED && Number.isFinite( next ) ? next : 0;
 }
 
 /**
