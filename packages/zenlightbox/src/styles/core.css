@@ -135,13 +135,12 @@ dialog.zenlightbox[open] {
 .zenlightbox .zenlightbox-slide {
 	position: relative;
 	z-index: auto;
-	/* The item is in the middle, and `cqi` and `cqb` are the space it has. */
+	/* The item is in the middle. With one, `cqi` and `cqb` are its space. */
 	display: grid;
 	flex: none;
 	grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 	gap: 0;
 	place-items: center;
-	container-type: size;
 	box-sizing: border-box;
 	inline-size: 100%;
 	max-inline-size: none;
@@ -149,6 +148,14 @@ dialog.zenlightbox[open] {
 	max-block-size: none;
 	margin: 0;
 	padding: var(--zenlightbox-stage-padding);
+}
+
+/*
+ * Not the empty ones: WebKit goes through all containers for each of them, and
+ * a list of 1,000 items took seconds to open.
+ */
+.zenlightbox .zenlightbox-slide:not(:empty) {
+	container-type: size;
 }
 
 /*
