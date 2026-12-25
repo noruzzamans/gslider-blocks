@@ -23,10 +23,6 @@ const getStops = ( swiper ) =>
 		);
 
 const isFullyInView = ( swiper, slide ) => {
-	if ( swiper.params.virtualTranslate ) {
-		// The slides lie on top of each other.
-		return slide.classList.contains( 'swiper-slide-active' );
-	}
 	const box = slide.getBoundingClientRect();
 	const frame = swiper.el.getBoundingClientRect();
 	return (
