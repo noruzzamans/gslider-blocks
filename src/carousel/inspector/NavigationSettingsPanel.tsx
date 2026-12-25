@@ -13,6 +13,31 @@ import ResponsiveRangeControl from '@Components/responsive-range-control';
 import IconPicker from '@Components/icon-picker';
 import ImageControl from '@Components/image-control';
 import { showsThumbStrip } from '@Carousel/carouselEffect';
+import type { PanelProps, SlideLayout } from '../types';
+
+type Side = 'Top' | 'Right' | 'Bottom' | 'Left';
+type OffsetKey = `navigationArrowPosition${ Side }Offset`;
+
+interface OffsetConfig {
+	verticalKey: OffsetKey;
+	verticalUnitsKey: `${ OffsetKey }Units`;
+	verticalLabel: string;
+	horizontalKey: OffsetKey;
+	horizontalUnitsKey: `${ OffsetKey }Units`;
+	horizontalLabel: string;
+}
+
+type ArrowIcon = `navigationArrowsIcon${ 'Left' | 'Right' }`;
+
+interface ArrowMediaControlProps
+	extends Pick< PanelProps, 'attributes' | 'setAttributes' > {
+	label: string;
+	alignKey: `${ ArrowIcon }Align`;
+	iconKey: ArrowIcon;
+	imageUrlKey: `${ ArrowIcon }ImageUrl`;
+	imageAltKey: `${ ArrowIcon }ImageAlt`;
+	imageIdKey: `${ ArrowIcon }ImageID`;
+}
 
 const THUMB_SIZE_OPTIONS = [
 	{ label: __( 'Small', 'gslider-blocks' ), value: 'small' },
@@ -40,7 +65,8 @@ const ARROW_VISIBILITY = [
 	{ label: __( 'On Hover', 'gslider-blocks' ), value: 'hover' },
 ];
 
-const OFFSET_BY_POSITION = {
+/** Without an entry for `center`. */
+const OFFSET_BY_POSITION: Record< string, OffsetConfig | undefined > = {
 	'top-left': {
 		verticalKey: 'navigationArrowPositionTopOffset',
 		verticalUnitsKey: 'navigationArrowPositionTopOffsetUnits',
@@ -94,16 +120,16 @@ const OFFSET_BY_POSITION = {
 /**
  * Renders icon or image selector controls for either navigation arrow side.
  *
- * @param {Object}   props               Component properties.
- * @param {string}   props.label         Switcher heading label.
- * @param {string}   props.alignKey      Attribute key for arrow icon vs image switcher.
- * @param {string}   props.iconKey       Attribute key for chosen icon identifier.
- * @param {string}   props.imageUrlKey   Attribute key for custom arrow image URL.
- * @param {string}   props.imageAltKey   Attribute key for custom arrow image alt text.
- * @param {string}   props.imageIdKey    Attribute key for custom arrow attachment ID.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @return {Element} Arrow icon/image selector control group.
+ * @param props               Component properties.
+ * @param props.label         Switcher heading label.
+ * @param props.alignKey      Attribute key for arrow icon vs image switcher.
+ * @param props.iconKey       Attribute key for chosen icon identifier.
+ * @param props.imageUrlKey   Attribute key for custom arrow image URL.
+ * @param props.imageAltKey   Attribute key for custom arrow image alt text.
+ * @param props.imageIdKey    Attribute key for custom arrow attachment ID.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @return Arrow icon/image selector control group.
  */
 const ArrowMediaControl = ( {
 	label,
@@ -114,7 +140,7 @@ const ArrowMediaControl = ( {
 	imageIdKey,
 	attributes,
 	setAttributes,
-} ) => {
+}: ArrowMediaControlProps ) => {
 	const mode = attributes[ alignKey ];
 
 	return (
@@ -161,14 +187,14 @@ const ArrowMediaControl = ( {
 /**
  * General inspector panel for navigation arrow icons, positioning, offsets, and gap.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {string}   props.deviceType    Active responsive viewport.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @param {Object}   props.layout        What the block's layout fixes (see carouselEffect.ts).
- * @return {Element} Navigation settings panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.deviceType    Active responsive viewport.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @param props.layout        What the block's layout fixes (see carouselEffect.ts).
+ * @return Navigation settings panel element.
  */
 const NavigationSettingsPanel = ( {
 	attributes,
@@ -177,7 +203,7 @@ const NavigationSettingsPanel = ( {
 	isOpen,
 	onToggle,
 	layout = {},
-} ) => {
+}: PanelProps & { layout?: SlideLayout } ) => {
 	const {
 		showThumbsNav,
 		thumbStripSize,

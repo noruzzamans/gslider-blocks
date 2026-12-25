@@ -53,9 +53,9 @@ Panels and helpers that any carousel block can use live in `src/carousel/inspect
 - **Advanced tab** (shared `AdvancedTab.js`): three panels, **Layout** (margin, padding, z-index, CSS ID, CSS classes), **Background**, **Border and Shadow**. There is no custom CSS control.
 - The style panels use the controls in `src/components/` directly (`ResponsiveTypographyControl`, `ResponsiveSpacingControl`, `ColorControl`, `BackgroundControl`, `BoxShadowSettingsControl`, `Select2Control`, `SwitcherControl`), with each attribute name written out, the same way as the older blocks.
 - `useInspectorEffects.js`: loads Google Fonts, generates SVG icons, and keeps the `*CssStyle` spacing strings in sync with their box values for 20 spacing specs.
-- `useDerivedAttributes.js`: setter for attributes computed from others (`blockStyle`, `*CssStyle`, icon markup, `deviceType`). It skips unchanged values and marks the write as non-persistent, so it adds no undo level and does not mark the post as edited.
-- `buildPresetUpdates.js`: the attribute updates that apply a preset, shared by the editor and the Card Layout select. It takes the block's presets as its third argument.
-- `deviceIndependent.js`: `toAllDevices()` / `syncAllDevices()` for values the server reads once per request (see §5).
+- `useDerivedAttributes.ts`: setter for attributes computed from others (`blockStyle`, `*CssStyle`, icon markup, `deviceType`). It skips unchanged values and marks the write as non-persistent, so it adds no undo level and does not mark the post as edited.
+- `buildPresetUpdates.ts`: the attribute updates that apply a preset, shared by the editor and the Card Layout select. It takes the block's presets as its third argument.
+- `deviceIndependent.ts`: `toAllDevices()` / `syncAllDevices()` for values the server reads once per request (see §5).
 - Default open panels: General → `layout-presets`, Styles → `post-card`, Advanced → `layout`.
 
 ### 1.3 PHP backend — `includes/Blocks/PostCarousel/` (namespace `GSlider\Blocks\PostCarousel`)
@@ -265,7 +265,7 @@ Block-specific: `useRelatedPostsQuery` (false), `relatedPostsTaxonomy` (`categor
 **Server-side rules (`PostQueryBuilder::parse_query_options()`):**
 
 - `postsPerPage` is clamped to **1–30**; `offset` is clamped to **0–100**.
-- The server renders the query once per request and reads the **Desktop** value of `postsPerPage` and `offset`. The inspector and the toolbar stepper therefore write the same value to all three device keys (`deviceIndependent.js`), so the canvas and the frontend agree. The title and excerpt length limits work the same way.
+- The server renders the query once per request and reads the **Desktop** value of `postsPerPage` and `offset`. The inspector and the toolbar stepper therefore write the same value to all three device keys (`deviceIndependent.ts`), so the canvas and the frontend agree. The title and excerpt length limits work the same way.
 - `orderBy` is allowlisted (`date, title, name, id→ID, author, modified, relevance, rand, comment_count, menu_order, meta_value, meta_value_num, post__in`). Meta ordering falls back to `date` when there is no meta key or in related mode.
 - `metaCompare` is allowlisted (`= != > >= < <= LIKE, NOT LIKE, EXISTS, NOT EXISTS`).
 - `post_status: publish`, `no_found_rows: true`. The post type must exist and be viewable (`resolve_post_type`).

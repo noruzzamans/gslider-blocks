@@ -1,21 +1,47 @@
+import type { ShadowValues } from '@Components/box-shadow-control';
 import type { AttributeValue, Device, Responsive } from '@Utils/types';
 import type carouselAttributes from './attributes/carouselAttributes';
 
+/** What the controls save where the default does not tell it. */
+interface SavedValues {
+	navigationArrowBoxShadowValues: ShadowValues;
+	navigationArrowBoxShadowHoverValues: ShadowValues;
+	/** `null` once an image is removed. */
+	navigationArrowsIconLeftImageUrl: string | null;
+	navigationArrowsIconLeftImageAlt: string | null;
+	navigationArrowsIconLeftImageID: string | number | null;
+	navigationArrowsIconRightImageUrl: string | null;
+	navigationArrowsIconRightImageAlt: string | null;
+	navigationArrowsIconRightImageID: string | number | null;
+}
+
 type SharedAttributes = {
-	[ Name in keyof typeof carouselAttributes ]: AttributeValue<
-		( typeof carouselAttributes )[ Name ]
-	>;
+	[ Name in keyof typeof carouselAttributes ]: Name extends keyof SavedValues
+		? SavedValues[ Name ]
+		: AttributeValue< ( typeof carouselAttributes )[ Name ] >;
 };
 
 /** The attributes the shared code reads. A block has more of its own. */
 export type CarouselAttributes = SharedAttributes & {
 	blockId: string;
+	deviceType: Device;
+	equalHeight: boolean;
 	showNavigation: Responsive< boolean >;
 	showPagination: Responsive< boolean >;
 	paginationPositionType: string;
 	/** Only a block that can highlight the middle card has it. */
 	enableSpotlight?: boolean;
 };
+
+/** Props of every panel of the shared inspector. */
+export interface PanelProps {
+	attributes: CarouselAttributes;
+	setAttributes: ( attributes: Partial< CarouselAttributes > ) => void;
+	/** Active responsive viewport. */
+	deviceType: Device;
+	isOpen: boolean;
+	onToggle: () => void;
+}
 
 /** What the block's own layout fixes about a slide (see carouselEffect.ts). */
 export interface SlideLayout {

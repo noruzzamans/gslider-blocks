@@ -13,6 +13,15 @@ import {
 	resolveCarouselDirection,
 } from '@Carousel/carouselEffect';
 import { MAX_ROWS, rowsOf } from '@Carousel/rows';
+import type { ReactNode } from 'react';
+import type { PanelProps, SlideLayout } from '../types';
+
+interface Props extends PanelProps {
+	progressLine?: boolean;
+	layout?: SlideLayout;
+	allowRows?: boolean;
+	children?: ReactNode;
+}
 
 /**
  * Shown under each column control: the frontend and the canvas drop columns
@@ -93,20 +102,20 @@ const AUTOPLAY_PROGRESS_POSITION_OPTIONS = [
 /**
  * Inspector panel for Swiper columns, gap, interaction, loop, autoplay, and transition speed.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {string}   props.deviceType    Active responsive viewport.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @param {boolean}  props.progressLine  Whether the block offers the autoplay progress line.
- * @param {Object}   props.layout        What the block's layout fixes (see carouselEffect.ts).
- *                                       A `paged` layout shows one fixed grid per slide and
- *                                       has no carousel mode, columns, step or rows.
- * @param {boolean}  props.allowRows     Whether the block's layout can show more than one row.
- * @param {Element}  props.children      Extra controls for the Standard Carousel,
- *                                       printed after the transition speed.
- * @return {Element} Carousel settings panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.deviceType    Active responsive viewport.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @param props.progressLine  Whether the block offers the autoplay progress line.
+ * @param props.layout        What the block's layout fixes (see carouselEffect.ts).
+ *                            A `paged` layout shows one fixed grid per slide and
+ *                            has no carousel mode, columns, step or rows.
+ * @param props.allowRows     Whether the block's layout can show more than one row.
+ * @param props.children      Extra controls for the Standard Carousel,
+ *                            printed after the transition speed.
+ * @return Carousel settings panel element.
  */
 const CarouselSettingsPanel = ( {
 	attributes,
@@ -118,7 +127,7 @@ const CarouselSettingsPanel = ( {
 	layout = {},
 	allowRows = true,
 	children = null,
-} ) => {
+}: Props ) => {
 	const {
 		carouselMode,
 		carouselPerColumn,

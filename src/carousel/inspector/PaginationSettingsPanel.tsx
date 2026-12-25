@@ -5,6 +5,8 @@ import { PAGINATION_POSITION_TYPE } from '@Constants';
 import SwitcherControl from '@Components/switcher-control';
 import Select2Control from '@Components/select2-control';
 
+import type { PanelProps } from '../types';
+
 /**
  * Swiper's types, then the styles drawn on top of them (paginationStyles.ts).
  * Listed in full: the MCP schema reads the allowed values from this list.
@@ -21,19 +23,19 @@ const CAROUSEL_PAGINATION_TYPE = [
 /**
  * General inspector panel for pagination placement, type, and dynamic bullets.
  *
- * @param {Object}   props               Component properties.
- * @param {Object}   props.attributes    Current block attributes.
- * @param {Function} props.setAttributes Block attribute setter callback.
- * @param {boolean}  props.isOpen        Whether panel is expanded.
- * @param {Function} props.onToggle      Panel toggle callback.
- * @return {Element} Pagination settings panel element.
+ * @param props               Component properties.
+ * @param props.attributes    Current block attributes.
+ * @param props.setAttributes Block attribute setter callback.
+ * @param props.isOpen        Whether panel is expanded.
+ * @param props.onToggle      Panel toggle callback.
+ * @return Pagination settings panel element.
  */
 const PaginationSettingsPanel = ( {
 	attributes,
 	setAttributes,
 	isOpen,
 	onToggle,
-} ) => {
+}: Omit< PanelProps, 'deviceType' > ) => {
 	const { paginationPositionType, paginationType, dynamicBullets } =
 		attributes;
 

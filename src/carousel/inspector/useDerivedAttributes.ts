@@ -15,29 +15,33 @@ import { store as blockEditorStore } from '@wordpress/block-editor';
  * The setter skips unchanged values and marks the write as non-persistent:
  * no undo level, no dirty state, and the value is still serialized on save.
  *
- * @param {Object}   attributes    Current block attributes.
- * @param {Function} setAttributes Block attribute setter callback.
- * @return {Function} Setter taking a map of derived attribute updates.
+ * @param attributes    Current block attributes.
+ * @param setAttributes Block attribute setter callback.
+ * @return Setter taking a map of derived attribute updates.
  */
-const useDerivedAttributes = ( attributes, setAttributes ) => {
+const useDerivedAttributes = < Attributes extends object >(
+	attributes: Attributes,
+	setAttributes: ( attributes: Partial< Attributes > ) => void
+) => {
 	const { __unstableMarkNextChangeAsNotPersistent } =
 		useDispatch( blockEditorStore );
 	const latestAttributes = useRef( attributes );
 	latestAttributes.current = attributes;
 
 	return useCallback(
-		( updates ) => {
+		( updates: Partial< Attributes > ) => {
 			const changed = Object.fromEntries(
 				Object.entries( updates ).filter(
 					( [ key, value ] ) =>
-						latestAttributes.current[ key ] !== value
+						latestAttributes.current[ key as keyof Attributes ] !==
+						value
 				)
 			);
 			if ( Object.keys( changed ).length === 0 ) {
 				return;
 			}
 			__unstableMarkNextChangeAsNotPersistent();
-			setAttributes( changed );
+			setAttributes( changed as Partial< Attributes > );
 		},
 		[ setAttributes, __unstableMarkNextChangeAsNotPersistent ]
 	);

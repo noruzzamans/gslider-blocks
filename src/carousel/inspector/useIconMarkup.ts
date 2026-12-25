@@ -13,12 +13,15 @@ import useDerivedAttributes from './useDerivedAttributes';
  * before the library is there, so a new block is not saved without its icon
  * and a saved icon is not replaced by an empty string.
  *
- * @param {Object}   attributes    Current block attributes.
- * @param {Function} setAttributes Block attribute setter callback.
- * @param {string[]} iconKeys      Attribute names that hold an icon slug.
- * @return {void}
+ * @param attributes    Current block attributes.
+ * @param setAttributes Block attribute setter callback.
+ * @param iconKeys      Attribute names that hold an icon slug.
  */
-const useIconMarkup = ( attributes, setAttributes, iconKeys ) => {
+const useIconMarkup = < Attributes extends object >(
+	attributes: Attributes,
+	setAttributes: ( attributes: Partial< Attributes > ) => void,
+	iconKeys: ( keyof Attributes & string )[]
+) => {
 	const [ isLibraryReady, setIsLibraryReady ] = useState( false );
 	const setDerivedAttributes = useDerivedAttributes(
 		attributes,
@@ -38,7 +41,7 @@ const useIconMarkup = ( attributes, setAttributes, iconKeys ) => {
 		};
 	}, [] );
 
-	const iconNames = iconKeys.map( ( key ) => attributes[ key ] );
+	const iconNames = iconKeys.map( ( key ) => attributes[ key ] as string );
 
 	useEffect( () => {
 		if ( ! isLibraryReady ) {
@@ -50,7 +53,7 @@ const useIconMarkup = ( attributes, setAttributes, iconKeys ) => {
 					`${ key }Html`,
 					generateSvgIcon( iconNames[ index ] ),
 				] )
-			)
+			) as Partial< Attributes >
 		);
 		// The keys are constant; the icon names are what can change.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
