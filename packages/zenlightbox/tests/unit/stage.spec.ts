@@ -99,7 +99,7 @@ describe( 'the tree', () => {
 			'zenlightbox-backdrop'
 		);
 		expect( stage.nextElementSibling!.className ).toBe(
-			'zenlightbox-close'
+			'zenlightbox-toolbar'
 		);
 		// Without modules nothing shows an item of this type. Its error state is
 		// in loading.spec.ts.

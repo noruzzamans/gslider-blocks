@@ -61,7 +61,10 @@ test( 'a drag marks text, and a click closes nothing', async ( { page } ) => {
 	await expect( slide( page, 2 ) ).toHaveCount( 1 );
 } );
 
-test( 'a tall one scrolls, also with the keyboard', async ( { page } ) => {
+test( 'a tall one scrolls, also with the keyboard', async ( {
+	page,
+	browserName,
+} ) => {
 	await page.setViewportSize( { width: 390, height: 600 } );
 	await page.evaluate( () => {
 		// The field hides a member of the form.
@@ -101,10 +104,19 @@ test( 'a tall one scrolls, also with the keyboard', async ( { page } ) => {
 	await atEnd;
 	// The wheel is for the zoom of images only.
 	await box.hover();
-	await page.mouse.wheel( 0, -5000 );
-	await expect
-		.poll( () => box.evaluate( ( node ) => node.scrollTop ) )
-		.toBe( 0 );
+	const top = () => box.evaluate( ( node ) => node.scrollTop );
+	if ( browserName === 'firefox' ) {
+		// One turn moves a box by a page at most there.
+		await expect
+			.poll( async () => {
+				await page.mouse.wheel( 0, -5000 );
+				return top();
+			} )
+			.toBe( 0 );
+	} else {
+		await page.mouse.wheel( 0, -5000 );
+		await expect.poll( top ).toBe( 0 );
+	}
 } );
 
 test( 'no attribute makes an element of the page an item', async ( {

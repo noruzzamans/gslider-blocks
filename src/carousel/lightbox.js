@@ -118,7 +118,7 @@ export const linkToItem = ( link, { caption = true } = {} ) => {
 		alt: image?.getAttribute( 'alt' ) ?? undefined,
 		caption:
 			( caption && link.getAttribute( 'data-caption' ) ) || undefined,
-		thumb: image?.currentSrc || image?.src || undefined,
+		thumb: getImageAddress( image, image?.currentSrc || image?.src ),
 		opener: link,
 	};
 };
@@ -130,26 +130,26 @@ export const linkToItem = ( link, { caption = true } = {} ) => {
 const ADDRESS_ATTRIBUTES = [ 'src', 'data-src', 'data-lazy-src' ];
 
 /**
- * The address of a poster, without a placeholder.
+ * The address of an image of the slide, without a placeholder.
  *
- * @param {Element|null} image Poster.
+ * @param {Element|null} image   Image.
+ * @param {string}       [first] Address to take before those of the attributes.
  * @return {string|undefined} The first address of a web page or file.
  */
-const getPosterAddress = ( image ) =>
-	ADDRESS_ATTRIBUTES.map( ( name ) => image?.getAttribute( name ) ).find(
-		( address ) => {
-			try {
-				return (
-					!! address &&
-					/^https?:$/.test(
-						new URL( address, image.baseURI ).protocol
-					)
-				);
-			} catch ( error ) {
-				return false;
-			}
+const getImageAddress = ( image, first ) =>
+	[
+		first,
+		...ADDRESS_ATTRIBUTES.map( ( name ) => image?.getAttribute( name ) ),
+	].find( ( address ) => {
+		try {
+			return (
+				!! address &&
+				/^https?:$/.test( new URL( address, image.baseURI ).protocol )
+			);
+		} catch ( error ) {
+			return false;
 		}
-	);
+	} );
 
 /**
  * A video item from a saved video box, see embedVideo.js.
@@ -182,7 +182,7 @@ export const embedToItem = ( box ) => {
 	const poster = box.querySelector( '.gslider-embed-video-poster' );
 	return {
 		...video,
-		poster: getPosterAddress( poster ),
+		poster: getImageAddress( poster ),
 		alt: poster?.getAttribute( 'alt' ) ?? undefined,
 		opener: box.querySelector( '.gslider-embed-video-play' ) ?? undefined,
 	};
@@ -300,21 +300,24 @@ const takeClick = ( event ) => {
  * that opens it, and the slide it belongs to. The callbacks get
  * `{ index, slide, opener }` of the entry that is shown.
  *
- * @param {Element}         wrapper                 Slider wrapper.
- * @param {Object}          [settings]              What the block passes.
- * @param {string}          [settings.linkSelector] Links that open the lightbox.
- * @param {Function}        [settings.getEntries]   `( wrapper, link ) => entries`,
- *                                                  called at each click. By default
- *                                                  every link of the slider.
- * @param {Function}        [settings.isEnabled]    False leaves the click alone.
- * @param {Object|Function} [settings.options]      Options of the library, or
- *                                                  `( { wrapper, link } ) => options`,
- *                                                  called at each click.
- * @param {Object|null}     [settings.motion]       Motion control of the slider,
- *                                                  held while the lightbox is open.
- * @param {Function}        [settings.onOpen]       After the lightbox opened.
- * @param {Function}        [settings.onChange]     After it moved to another item.
- * @param {Function}        [settings.onClose]      After it closed.
+ * @param {Element}         wrapper                  Slider wrapper.
+ * @param {Object}          [settings]               What the block passes.
+ * @param {string}          [settings.linkSelector]  Links that open the lightbox.
+ * @param {Function}        [settings.getEntries]    `( wrapper, link ) => entries`,
+ *                                                   called at each click. By default
+ *                                                   every link of the slider.
+ * @param {Function}        [settings.isEnabled]     False leaves the click alone.
+ * @param {Object|Function} [settings.options]       Options of the library, or
+ *                                                   `( { wrapper, link } ) => options`,
+ *                                                   called at each click.
+ * @param {Object|null}     [settings.motion]        Motion control of the slider,
+ *                                                   held while the lightbox is open.
+ * @param {Function}        [settings.onOpen]        After the lightbox opened.
+ * @param {Function}        [settings.onChange]      After it moved to another item.
+ * @param {Function}        [settings.onBeforeClose] Before it closes, with focus
+ *                                                   still in it. Not when a script
+ *                                                   takes the dialog away.
+ * @param {Function}        [settings.onClose]       After it closed.
  * @return {{destroy: Function}|null} Null when the wrapper is bound already
  *                                    or stays with the earlier lightbox.
  */
@@ -328,6 +331,7 @@ export const bindSliderLightbox = (
 		motion = null,
 		onOpen,
 		onChange,
+		onBeforeClose,
 		onClose,
 	} = {}
 ) => {
@@ -399,6 +403,7 @@ export const bindSliderLightbox = (
 			}
 		} );
 		tell( 'change', onChange );
+		tell( 'beforeclose', onBeforeClose );
 		lightbox.on( 'close', () => {
 			// The link of the item shown last could not take focus. Before
 			// onClose, so that the block has the last word.

@@ -85,6 +85,7 @@ test.describe( 'requests', () => {
 	test( 'a whole walk loads the media of the items only', async ( {
 		page,
 		baseURL,
+		browserName,
 	} ) => {
 		test.setTimeout( 180000 );
 		const outside = await answerPlayers( page, baseURL! );
@@ -92,18 +93,39 @@ test.describe( 'requests', () => {
 		await load( page );
 		const before = requests.length;
 
-		const walked = await walkEveryState(
+		await walkEveryState(
 			page,
 			Object.keys( STATES ).filter( ( name ) => name !== VIDEO_HOSTS )
 		);
 		// No play button was pressed yet, though its items were shown.
 		expect( outside.map( ( request ) => request.url() ) ).toEqual( [] );
-		walked.push( ...( await walkEveryState( page, [ VIDEO_HOSTS ] ) ) );
+		await walkEveryState( page, [ VIDEO_HOSTS ] );
 
-		const asked = requests.slice( before ).map( ( request ) => ( {
-			...request,
-			address: shorten( request.url, baseURL! ),
-		} ) );
+		// WebKit calls a video file "other", and the controls that it draws on a
+		// video load their icons from `blob:`. A plain <video> does the same.
+		const isWebKit = browserName === 'webkit';
+		const asked = requests
+			.slice( before )
+			.map( ( request ) => {
+				const address = shorten( request.url, baseURL! );
+				const isClip =
+					isWebKit &&
+					request.type === 'other' &&
+					address === `${ FILES }clip.webm`;
+				return {
+					...request,
+					address,
+					type: isClip ? 'media' : request.type,
+				};
+			} )
+			.filter(
+				( { address, type } ) =>
+					! (
+						isWebKit &&
+						type === 'image' &&
+						address.startsWith( 'blob:' )
+					)
+			);
 		const origins: readonly string[] = Object.values( PLAYERS );
 		const unexpected = asked.filter(
 			( { address, type, isInFrame } ) =>
@@ -143,10 +165,10 @@ test.describe( 'requests', () => {
 			`${ FILES }grid-1.png`,
 			`${ FILES }grid-2.png`,
 			BROKEN,
+			`${ FILES }clip.webm`,
+			// WebKit asks for it when somebody turns the captions on.
+			...( isWebKit ? [] : [ `${ FILES }captions.vtt` ] ),
 		];
-		if ( walked.includes( 'a video file' ) ) {
-			wanted.push( `${ FILES }clip.webm`, `${ FILES }captions.vtt` );
-		}
 		expect( asked.map( ( { address } ) => address ) ).toEqual(
 			expect.arrayContaining( wanted )
 		);
@@ -154,7 +176,7 @@ test.describe( 'requests', () => {
 			...new Set(
 				outside.map( ( request ) => new URL( request.url() ).origin )
 			),
-		] ).toEqual( walked.includes( VIDEO_HOSTS ) ? origins : [] );
+		] ).toEqual( origins );
 	} );
 
 	test( 'an address without an extension is asked for once', async ( {
@@ -228,7 +250,7 @@ test.describe( 'storage', () => {
 		await load( page );
 		const place = await readPlace( page );
 		expect( await readStorageCounts( page ) ).toEqual( NOTHING );
-		expect( ( await walkEveryState( page ) ).length ).toBeGreaterThan( 0 );
+		await walkEveryState( page );
 		// It ends without destroy(), which this key calls.
 		await page.keyboard.press( 'F9' );
 		await expect( page.locator( '#demo-log li' ).last() ).toHaveText(
@@ -283,6 +305,7 @@ test.describe( 'the referrer', () => {
 			test( `page policy ${ header }, option ${ referrerPolicy }`, async ( {
 				page,
 				baseURL,
+				browserName,
 			} ) => {
 				const own = `${ new URL( baseURL! ).origin }/`;
 				const file = `${ SECOND }${ FILES }grid-1-small.png`;
@@ -321,6 +344,7 @@ test.describe( 'the referrer', () => {
 				}
 
 				// The header of the page counts for an image without the attribute.
+				// Firefox gives another origin no more than its default does.
 				await page.evaluate( ( src ) => {
 					const image = document.createElement( 'img' );
 					image.src = src;
@@ -328,7 +352,11 @@ test.describe( 'the referrer', () => {
 				}, `${ file }?control` );
 				expect(
 					await referrerOf( requests, `${ file }?control` )
-				).toBe( header ? new URL( ADDRESS, baseURL ).href : own );
+				).toBe(
+					header && browserName !== 'firefox'
+						? new URL( ADDRESS, baseURL ).href
+						: own
+				);
 
 				if ( hasPlayer ) {
 					await page.keyboard.press( 'ArrowRight' );
@@ -364,10 +392,6 @@ test.describe( 'the referrer', () => {
 			await answerSecond( page );
 			const { requests } = recordRequests( page );
 			await load( page, ADDRESS, header );
-			test.skip(
-				! ( await has( page, 'video' ) ),
-				'there is no module "video" yet'
-			);
 			const src = `${ SECOND }${ FILES }clip.webm`;
 			const poster = `${ SECOND }${ FILES }wide.png`;
 			await open( page, {

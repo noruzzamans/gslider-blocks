@@ -46,7 +46,7 @@ it( 'shows the position, first in the toolbar and hidden from readers', () => {
 	} );
 	lightbox.open( 2 );
 	expect( find()!.outerHTML ).toBe(
-		'<div class="zenlightbox-counter" aria-hidden="true">3 of 12</div>'
+		'<div class="zenlightbox-counter" aria-hidden="true" data-zenlightbox-widest="12 of 12">3 of 12</div>'
 	);
 	const toolbar = document.querySelector( '.zenlightbox-toolbar' )!;
 	expect( toolbar.firstElementChild ).toBe( find() );

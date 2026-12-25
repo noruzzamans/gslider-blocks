@@ -98,7 +98,11 @@ test.describe( 'with forced colours', () => {
 		await expect( page.locator( 'dialog.is-open' ) ).toBeVisible();
 	} );
 
-	test( 'each control has an edge and an opaque face', async ( { page } ) => {
+	test( 'each control has an edge and an opaque face', async ( {
+		page,
+		browserName,
+	} ) => {
+		test.skip( browserName === 'webkit', 'it paints no forced colours' );
 		const controls = page.locator( CONTROLS );
 		// Close, two arrows, three of the toolbar, three small images, play.
 		await expect( controls ).toHaveCount( 10 );
@@ -188,7 +192,11 @@ test.describe( 'with forced colours', () => {
 		);
 	} );
 
-	test( 'marks and text on a picture have a ground', async ( { page } ) => {
+	test( 'marks and text on a picture have a ground', async ( {
+		page,
+		browserName,
+	} ) => {
+		test.skip( browserName === 'webkit', 'it paints no forced colours' );
 		const mark = '.zenlightbox-thumbnail.is-video';
 		const disc = await style( page, mark, '::before' );
 		const triangle = await style( page, mark, '::after' );

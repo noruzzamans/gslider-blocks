@@ -374,9 +374,9 @@ describe( 'the lightbox', () => {
 		return { lightbox, toolbar };
 	};
 
-	it( 'has the toolbar after the close button, with a name', () => {
+	it( 'has the toolbar before the close button, with a name', () => {
 		const { lightbox, toolbar } = open( { labels: { toolbar: 'Leiste' } } );
-		expect( toolbar.previousElementSibling!.className ).toBe(
+		expect( toolbar.nextElementSibling!.className ).toBe(
 			'zenlightbox-close'
 		);
 		expect( toolbar.outerHTML ).toBe(

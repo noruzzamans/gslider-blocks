@@ -269,7 +269,7 @@ What not every page needs is a module. The option with its name turns it on or o
 | Module | On by default | What it adds |
 | :--- | :--- | :--- |
 | `counter` | yes | The position, such as "3 of 12" |
-| `caption` | yes | The caption under the item |
+| `caption` | yes | The caption under the item. A long one grows over the lower edge of an image, so nothing else moves |
 | `fullscreen` | yes | A button that fills the screen with the lightbox. It is not there where the browser has no fullscreen for elements, as on an iPhone. Closing the lightbox leaves fullscreen |
 | `zoom` | yes | Zoom of images, up to where the file has no more detail. See [Zoom](#zoom) |
 | `video` | yes | Items of the type `video` |
@@ -533,7 +533,7 @@ A label is a text or a function that gets the values of the placeholders and ret
 | `playVideoNamed` | `Play video: {text}` | `{text}` | The same with `alt` |
 | `embedPlayer` | `{provider} video player` | `{provider}` | Name of the player frame |
 | `embedNotice` | `Playing this video loads content from {provider}.` | `{provider}` | The line under the play button |
-| `counter` | `{current} of {total}` | `{current}`, `{total}` | The visible position |
+| `counter` | `{current} of {total}` | `{current}`, `{total}` | The visible position. Its place is as wide as the text of the last item: with a function of your own, keep the others no longer |
 | `imagePosition` | `Image {current} of {total}` | `{current}`, `{total}` | Name of the slide of an image, spoken on arrival |
 | `videoPosition` | `Video {current} of {total}` | `{current}`, `{total}` | The same for a video |
 | `itemPosition` | `Item {current} of {total}` | `{current}`, `{total}` | The same for an element |
@@ -567,8 +567,8 @@ A label is a text or a function that gets the values of the placeholders and ret
 
 | Name | Default | Used for |
 | :--- | :--- | :--- |
-| `--zenlightbox-backdrop-color` | `#000` | Colour of the dark layer |
-| `--zenlightbox-backdrop-opacity` | `0.95` | How dense that layer is |
+| `--zenlightbox-backdrop-color` | `#0c0c0e` | Colour of the dark layer |
+| `--zenlightbox-backdrop-opacity` | `1` | How dense that layer is |
 | `--zenlightbox-color` | `#fff` | Text and icons |
 | `--zenlightbox-font-family` | `inherit` | Font of every text |
 | `--zenlightbox-font-size` | `max(0.875rem, 0.875em)` | Size of every text |
@@ -576,12 +576,14 @@ A label is a text or a function that gets the values of the placeholders and ret
 | `--zenlightbox-edge` | `16px` | Space between the controls and the edge of the screen |
 | `--zenlightbox-gap` | `8px` | Space between controls |
 | `--zenlightbox-stage-padding` | `16px` | Space around the item |
-| `--zenlightbox-media-radius` | `0` | Corners of images and videos |
+| `--zenlightbox-media-radius` | `6px` | Corners of images and videos |
 | `--zenlightbox-control-size` | `44px` | Width and height of a button |
 | `--zenlightbox-icon-size` | `24px` | Width and height of its icon |
 | `--zenlightbox-control-color` | `var(--zenlightbox-color)` | Icon of a button |
-| `--zenlightbox-control-background` | `rgb(0 0 0 / 0.5)` | Face of a button |
-| `--zenlightbox-control-background-hover` | `rgb(0 0 0 / 0.8)` | The same under the mouse |
+| `--zenlightbox-control-background` | `transparent` | Face of a button in the bar |
+| `--zenlightbox-control-background-hover` | `rgb(255 255 255 / 0.14)` | The same under the mouse |
+| `--zenlightbox-overlay-background` | `rgb(40 40 44 / 0.75)` | Face of a button that can lie over the item: the arrows, the pad that moves a zoomed image, "Try again" and play |
+| `--zenlightbox-overlay-background-hover` | `rgb(72 72 78 / 0.9)` | The same under the mouse |
 | `--zenlightbox-control-radius` | `50%` | Corners of a button |
 | `--zenlightbox-focus-color` | `#fff` | The focus ring |
 | `--zenlightbox-focus-width` | `2px` | Its width |
@@ -591,18 +593,18 @@ A label is a text or a function that gets the values of the placeholders and ret
 | `--zenlightbox-error-color` | `var(--zenlightbox-color)` | The text of an error |
 | `--zenlightbox-error-border-color` | `rgb(255 255 255 / 0.5)` | Edge of the button "Try again" |
 | `--zenlightbox-idle-opacity` | `0` | Controls that the module `idle` has faded |
-| `--zenlightbox-duration` | `250ms` | Fade of the dialog and the controls, and the move of a zoom. `slideDuration` is the move between items |
+| `--zenlightbox-duration` | `200ms` | Fade of the dialog and the controls, and the move of a zoom. `slideDuration` is the move between items |
 | `--zenlightbox-easing` | `ease` | The same motions |
 | `--zenlightbox-caption-color` | `var(--zenlightbox-color)` | Text of the caption |
-| `--zenlightbox-caption-background` | `rgb(0 0 0 / 0.6)` | Behind the caption |
-| `--zenlightbox-caption-max-width` | `65ch` | Longest line of the caption |
+| `--zenlightbox-caption-background` | `rgb(12 12 14 / 0.85)` | Behind the caption, also over an image |
+| `--zenlightbox-caption-max-width` | `60ch` | Longest line of the caption |
 | `--zenlightbox-caption-max-height` | `30vh` | A longer caption scrolls |
 | `--zenlightbox-caption-align` | `center` | Alignment of the caption |
-| `--zenlightbox-counter-color` | `var(--zenlightbox-color)` | The position |
-| `--zenlightbox-thumbnail-size` | `64px` | Width and height of a thumbnail |
+| `--zenlightbox-counter-color` | `rgb(255 255 255 / 0.7)` | The position |
+| `--zenlightbox-thumbnail-size` | `56px` | Width and height of a thumbnail |
 | `--zenlightbox-thumbnail-gap` | `8px` | Space between them |
-| `--zenlightbox-thumbnail-radius` | `4px` | Their corners |
-| `--zenlightbox-thumbnail-opacity` | `0.6` | Those that are not the current one |
+| `--zenlightbox-thumbnail-radius` | `6px` | Their corners |
+| `--zenlightbox-thumbnail-opacity` | `0.5` | Those that are not the current one |
 | `--zenlightbox-thumbnail-outline-color` | `#fff` | Edge of the current one |
 | `--zenlightbox-video-max-width` | `1280px` | Widest video or player |
 
@@ -616,6 +618,7 @@ The script sets these. Your stylesheet can read them, and should not set them:
 | :--- | :--- | :--- |
 | `--zenlightbox-media-ratio` | none | Shape of the item, such as `1600 / 1200` |
 | `--zenlightbox-media-width` | none | Width of its file |
+| `--zenlightbox-caption-cover` | none | On a slide with a video, a player, an element or an error: how far a long caption reaches over the stage |
 | `--zenlightbox-zoom-scale` | none | The zoom ratio |
 | `--zenlightbox-zoom-x` | none | How far a zoomed image was moved sideways |
 | `--zenlightbox-zoom-y` | none | How far it was moved up or down |
@@ -643,19 +646,19 @@ A property on `:root` or `body` changes nothing, because the default on the dial
 
 | Property | Default |
 | :--- | :--- |
-| `--zenlightbox-backdrop-color`, `--zenlightbox-backdrop-opacity` | `#000`, `0.95` |
+| `--zenlightbox-backdrop-color`, `--zenlightbox-backdrop-opacity` | `#0c0c0e`, `1` |
 | `--zenlightbox-color` | `#fff` |
 | `--zenlightbox-control-size`, `--zenlightbox-icon-size` | `44px`, `24px` |
-| `--zenlightbox-control-background`, `--zenlightbox-control-radius` | `rgb(0 0 0 / 0.5)`, `50%` |
+| `--zenlightbox-control-background`, `--zenlightbox-control-radius` | `transparent`, `50%` |
 | `--zenlightbox-focus-color`, `--zenlightbox-focus-width` | `#fff`, `2px` |
-| `--zenlightbox-duration`, `--zenlightbox-easing` | `250ms`, `ease` |
-| `--zenlightbox-caption-max-width`, `--zenlightbox-caption-max-height` | `65ch`, `30vh` |
+| `--zenlightbox-duration`, `--zenlightbox-easing` | `200ms`, `ease` |
+| `--zenlightbox-caption-max-width`, `--zenlightbox-caption-max-height` | `60ch`, `30vh` |
 
 ### State classes
 
 They tell what goes on, and your stylesheet can answer to them.
 
-- **On the dialog:** `is-opening`, `is-open`, `is-closing`, `is-dragging`, `is-single`, `is-zoomed`, `is-zooming`, `has-caption`, `has-thumbnails`, `is-playing`, `is-idle`, `is-forward` and `is-backward`.
+- **On the dialog:** `is-opening`, `is-open`, `is-closing`, `is-dragging`, `is-single`, `is-zoomed`, `is-zooming`, `has-caption`, `has-caption-row`, `has-tight-player`, `has-thumbnails`, `is-playing`, `is-idle`, `is-forward` and `is-backward`.
 - **On a slide:** `is-current`, `is-loading`, `is-loaded`, `is-error`, `is-video-playing`, `is-entering` and `is-leaving`.
 
 With them you can give a change a motion of your own. Keep it inside the media query, for visitors who asked for less motion:
@@ -746,7 +749,7 @@ In Firefox 110 and 111 the lightbox opens, but those versions ignore the attribu
 
 `isSupported()` says whether the browser has modal dialogs. Where it has none, `open()` returns false and a link opens its file.
 
-**What is tested.** The whole test suite runs in Chromium. In Firefox and WebKit, the engine of Safari, one test opens a gallery, moves through it and closes it, at three window widths. The versions in the table come from the features that the library needs; the oldest ones have not been tried.
+**What is tested.** The whole test suite runs in Chromium, Firefox and WebKit, the engine of Safari. A few checks run in one or two of them only; the list with the reasons is in the repository, in `tests/browser/README.md`. The versions in the table come from the features that the library needs; the oldest ones have not been tried.
 
 **Known limits of this version**
 

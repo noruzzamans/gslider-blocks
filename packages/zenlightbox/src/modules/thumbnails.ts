@@ -1,10 +1,15 @@
 import { itemLabel } from '../core/announce.js';
-import { THUMBNAIL_WINDOW, THUMBNAILS_MIN_HEIGHT } from '../core/constants.js';
+import { THUMBNAIL_WINDOW } from '../core/constants.js';
 import { createElement, setAttr, setUrl } from '../core/dom.js';
 import { focusedElement, moveFocus } from '../core/focus.js';
 import { drawIcon, type Icons } from '../core/icons.js';
+import {
+	HIGH_WINDOW,
+	isLowWindow,
+	isTightPlayer,
+} from '../core/lowWindow.js';
 import type { ZenLightboxModule } from '../core/module.js';
-import { mediaMatches, watchMedia } from '../core/preferences.js';
+import { watchMedia } from '../core/preferences.js';
 import type { ButtonHandle } from '../core/toolbar.js';
 import type { ZenLightboxItem, ZenLightboxOptions } from '../core/types.js';
 
@@ -32,13 +37,6 @@ export function thumbnailWindow(
 
 /** The types whose thumbnail has a play mark. */
 const VIDEO_TYPES: readonly unknown[] = [ 'video', 'youtube', 'vimeo' ];
-
-/** The types whose player has a smallest size, which needs the whole stage. */
-const PLAYER_TYPES: readonly unknown[] = [ 'youtube', 'vimeo' ];
-
-/** Does not match in a window as low as that of a phone held sideways. */
-const HIGH_WINDOW = `(min-height: ${ THUMBNAILS_MIN_HEIGHT }px)`;
-const isLow = () => ! mediaMatches( HIGH_WINDOW, true );
 
 /**
  * A row of small images under the item. It is a scroller of the browser with
@@ -140,10 +138,9 @@ export const thumbnails: ZenLightboxModule = Object.freeze( {
 		const isNeeded = () => lightbox.items.length > 1;
 		/** Whether the player of the current item leaves no room for the row. */
 		const isHeldBack = () =>
-			isLow() &&
-			PLAYER_TYPES.includes( lightbox.items[ lightbox.index ]?.type );
+			isTightPlayer( lightbox.items[ lightbox.index ] );
 		/** What the visitor or the option chose. The row waits for a second item. */
-		let isRowShown = api.options.thumbnailsOpen === true && ! isLow();
+		let isRowShown = api.options.thumbnailsOpen === true && ! isLowWindow();
 		let wasHeldBack = false;
 		let toggler: ButtonHandle | undefined;
 		const togglerName = () =>

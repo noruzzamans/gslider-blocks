@@ -20,9 +20,12 @@ export const counter: ZenLightboxModule = Object.freeze( {
 				element.remove();
 				return;
 			}
-			setText(
+			const total = items.length;
+			setText( element, label( 'counter', { current: index + 1, total } ) );
+			setAttr(
 				element,
-				label( 'counter', { current: index + 1, total: items.length } )
+				'data-zenlightbox-widest',
+				label( 'counter', { current: total, total } )
 			);
 			if ( ! element.parentNode ) {
 				elements.toolbar.prepend( element );

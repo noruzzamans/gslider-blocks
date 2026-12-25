@@ -72,21 +72,32 @@ test.beforeEach( async ( { page } ) => {
 	await page.goto( '/demo/index.html' );
 } );
 
-test( 'doubles the image around its centre', async ( { page } ) => {
+/**
+ * How far a scaled box may be off. WebKit moves one to the raster of the screen
+ * first, by 0.16 of a pixel here, and does the same to a plain element.
+ */
+const slack = ( browserName: string, others: number ) =>
+	browserName === 'webkit' ? 0.2 : others;
+
+test( 'doubles the image around its centre', async ( {
+	page,
+	browserName,
+} ) => {
 	await open( page );
 	const before = await box( page, MEDIA );
 	expect( await zoomTo( page, 2 ) ).toBe( true );
 	const after = await box( page, MEDIA );
 	expect( after.width ).toBeCloseTo( before.width * 2, 1 );
 	expect( after.height ).toBeCloseTo( before.height * 2, 1 );
-	expect( after.x + after.width / 2 ).toBeCloseTo(
-		before.x + before.width / 2,
-		1
-	);
-	expect( after.y + after.height / 2 ).toBeCloseTo(
-		before.y + before.height / 2,
-		1
-	);
+	const off = [
+		after.x + after.width / 2 - ( before.x + before.width / 2 ),
+		after.y + after.height / 2 - ( before.y + before.height / 2 ),
+	];
+	for ( const distance of off ) {
+		expect( Math.abs( distance ) ).toBeLessThan(
+			slack( browserName, 0.05 )
+		);
+	}
 	await expect( page.locator( 'dialog' ) ).toHaveClass( /\bis-zoomed\b/ );
 } );
 
@@ -101,18 +112,22 @@ test( 'stops where one pixel of the file is one of the screen', async ( {
 	expect( ( await box( page, MEDIA ) ).width ).toBeCloseTo( width, 0 );
 } );
 
-test( 'leaves no empty band at the edge of the stage', async ( { page } ) => {
+test( 'leaves no empty band at the edge of the stage', async ( {
+	page,
+	browserName,
+} ) => {
+	const most = slack( browserName, 0.1 );
 	await open( page );
 	const stage = await box( page, STAGE );
 	await zoomTo( page, 2, { x: stage.x, y: stage.y } );
 	const image = await box( page, MEDIA );
-	expect( image.x ).toBeLessThanOrEqual( stage.x + 0.1 );
-	expect( image.y ).toBeLessThanOrEqual( stage.y + 0.1 );
+	expect( image.x ).toBeLessThanOrEqual( stage.x + most );
+	expect( image.y ).toBeLessThanOrEqual( stage.y + most );
 	expect( image.x + image.width ).toBeGreaterThanOrEqual(
-		stage.x + stage.width - 0.1
+		stage.x + stage.width - most
 	);
 	expect( image.y + image.height ).toBeGreaterThanOrEqual(
-		stage.y + stage.height - 0.1
+		stage.y + stage.height - most
 	);
 } );
 

@@ -1,6 +1,6 @@
 /**
  * `settle` in a real browser with the real slider: once for each move, also when
- * the stage gets another height on the way, because the next caption is longer.
+ * the stage gets another height on the way, because the page makes room below it.
  */
 import type { Page } from '@playwright/test';
 import type {} from '../../src/global.js';
@@ -13,7 +13,10 @@ interface Lab {
 }
 const COUNT = 4;
 
-/** Every second caption is much longer than the one before. */
+/**
+ * For every second item the page takes room below the stage, for a panel of its
+ * own. It does so in its listener for `change`, so the stage changes in the move.
+ */
 async function open( page: Page, options: Record< string, unknown > = {} ) {
 	await page.evaluate(
 		( [ count, more ] ) => {
@@ -21,17 +24,18 @@ async function open( page: Page, options: Record< string, unknown > = {} ) {
 			const log: string[] = [];
 			const lab = { log } as unknown as Lab[ 'lab' ];
 			lab.lightbox = createLightbox( {
-				caption: true,
 				slideDuration: 200,
 				items: Array.from( { length: count }, ( _, index ) => ( {
 					src: `/tests/fixtures/grid-${ index + 1 }.png`,
-					caption: 'Some words. '.repeat( index % 2 ? 80 : 1 ),
 				} ) ),
 				engine: () => ( lab.engine = swiperEngine()() ),
 				...more,
 			} );
 			lab.lightbox.on( 'change', ( { detail } ) => {
 				log.push( `change ${ detail.index } ${ detail.cause }` );
+				document.querySelector< HTMLElement >(
+					'.zenlightbox-wrapper'
+				)!.style.paddingBlockEnd = detail.index % 2 ? '200px' : '';
 			} );
 			lab.lightbox.on( 'settle', ( { detail } ) => {
 				const place = ( selector: string ) =>
@@ -165,7 +169,7 @@ for ( const loop of [ true, false ] ) {
 	} );
 }
 
-test( 'the slideshow goes on over captions of other heights', async ( {
+test( 'the slideshow goes on over stages of other heights', async ( {
 	page,
 } ) => {
 	test.slow();

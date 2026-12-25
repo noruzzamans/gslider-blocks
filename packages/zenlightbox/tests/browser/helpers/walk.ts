@@ -4,7 +4,7 @@
  *
  * It uses locators only and reads what the page wrote about itself, because a
  * strict policy may stop a script of the test. A state whose module is not in
- * the built file is left out, and is walked as soon as the module is there.
+ * the built file fails.
  */
 import type { Page } from '@playwright/test';
 import { expect } from './base.js';
@@ -110,8 +110,7 @@ interface State {
 	readonly module?: string;
 	/** The function that `window.ZenLightbox` has to have. */
 	readonly needs?: string;
-	/** Returns why it had to be left out, else nothing. */
-	run( page: Page ): Promise< string | void >;
+	run( page: Page ): Promise< void >;
 }
 
 /** Each one starts and ends with the lightbox closed. A new module adds its own. */
@@ -195,22 +194,11 @@ export const STATES: Readonly< Record< string, State > > = {
 	'an element of the page': {
 		async run( page ) {
 			await open( page, ITEMS.element );
-			const settled = page
-				.locator( '#demo-log' )
-				.getByText(
-					new RegExp( `^(load|error) ${ ITEMS.element }\\b` )
-				);
-			await expect( settled ).toHaveCount( 1 );
-			const isKnown =
-				( await settled.textContent() ) !==
-				`error ${ ITEMS.element } unsupported`;
-			if ( isKnown ) {
-				await expect(
-					dialog( page ).locator( '.is-current .demo-element' )
-				).toBeVisible();
-			}
+			await happens( page, `load ${ ITEMS.element }` );
+			await expect(
+				dialog( page ).locator( '.is-current .demo-element' )
+			).toBeVisible();
 			await close( page );
-			return isKnown ? undefined : 'nothing shows an element yet';
 		},
 	},
 	'destroy() while it is open': {
@@ -398,45 +386,34 @@ export async function findUnwalked( page: Page ) {
 }
 
 /**
- * Walks one state. Returns why it was left out, or undefined. `onLook` is called
- * after each opening and move and before each closing, so a check that runs there
- * also sees what a later module adds with its state.
+ * Walks one state. `onLook` is called after each opening and move and before each
+ * closing, so a check that runs there also sees what a later module adds with its
+ * state.
  */
 export async function walkState( page: Page, name: string, onLook?: Look ) {
 	const { module, needs, run } = STATES[ name ]!;
-	if (
-		module &&
-		! ( await words( page, 'demo-modules' ) ).includes( module )
-	) {
-		return `there is no module "${ module }" yet`;
+	if ( module ) {
+		expect( await words( page, 'demo-modules' ) ).toContain( module );
 	}
-	if (
-		needs &&
-		! ( await words( page, 'demo-functions' ) ).includes( needs )
-	) {
-		return `there is no ${ needs }() yet`;
+	if ( needs ) {
+		expect( await words( page, 'demo-functions' ) ).toContain( needs );
 	}
-	if ( ! onLook ) {
-		return ( await run( page ) ) ?? undefined;
+	if ( onLook ) {
+		looks.set( page, onLook );
 	}
-	looks.set( page, onLook );
 	try {
-		return ( await run( page ) ) ?? undefined;
+		await run( page );
 	} finally {
 		looks.delete( page );
 	}
 }
 
-/** Walks them all on one page, or some. Returns the names of those it walked. */
+/** Walks them all on one page, or some. */
 export async function walkEveryState(
 	page: Page,
 	names: readonly string[] = Object.keys( STATES )
 ) {
-	const walked: string[] = [];
 	for ( const name of names ) {
-		if ( ! ( await walkState( page, name ) ) ) {
-			walked.push( name );
-		}
+		await walkState( page, name );
 	}
-	return walked;
 }

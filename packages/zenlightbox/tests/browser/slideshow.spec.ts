@@ -167,6 +167,11 @@ test.describe( 'pauses', () => {
 			( opener as HTMLElement ).click();
 		} );
 		await showsItem( page, 0 );
+		// WebKit notices a mouse that rests some 100 ms after the dialog is there.
+		// The clock of this test would be seconds ahead by then.
+		await expect( page.locator( '.zenlightbox-stage:hover' ) ).toHaveCount(
+			1
+		);
 		await dialog( page ).focus();
 		await page.keyboard.press( 'Space' );
 		await isHeld( page );

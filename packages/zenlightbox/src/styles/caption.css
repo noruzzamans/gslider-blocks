@@ -1,32 +1,38 @@
-/* The caption, under the stage and never over it. */
+/*
+ * The caption. A list with captions keeps a row of one line under the stage for
+ * every item, so nothing moves from one to the next. A longer one grows upwards
+ * from there, over the stage.
+ */
 :where(.zenlightbox) {
 	--zenlightbox-caption-color: var(--zenlightbox-color);
-	--zenlightbox-caption-background: rgb(0 0 0 / 0.6);
-	--zenlightbox-caption-max-width: 65ch;
+	--zenlightbox-caption-background: rgb(12 12 14 / 0.85);
+	--zenlightbox-caption-max-width: 60ch;
 	--zenlightbox-caption-max-height: 30vh;
 	--zenlightbox-caption-align: center;
 }
 
 .zenlightbox .zenlightbox-caption {
-	position: relative;
+	/* Its containing block is the row, which does not grow with it. */
+	position: absolute;
+	inset: auto 0 0;
 	z-index: 1;
 	grid-area: caption;
 	display: none;
-	box-sizing: border-box;
-	inline-size: 100%;
+	/* As wide as its text, with the ground of the lightbox: no bar is seen. */
+	inline-size: fit-content;
 	min-inline-size: 0;
-	max-inline-size: none;
+	max-inline-size: 100%;
 	block-size: auto;
 	max-block-size: var(--zenlightbox-caption-max-height);
-	margin: 0;
-	/* Clear of a notch, on whichever side it is, and of the home indicator. */
-	padding-block: 12px max(12px, env(safe-area-inset-bottom));
+	margin: 0 auto;
+	/* Clear of a notch, on whichever side it is. */
 	padding-inline: max(
 		var(--zenlightbox-edge),
 		env(safe-area-inset-left),
 		env(safe-area-inset-right)
 	);
 	border: 0;
+	border-radius: 10px;
 	background: var(--zenlightbox-caption-background);
 	color: var(--zenlightbox-caption-color);
 	overflow-x: hidden;
@@ -41,12 +47,56 @@
 	display: block;
 }
 
+/* A player in a low window needs the row that its missing caption leaves. */
+.zenlightbox.has-caption-row.has-tight-player .zenlightbox-stage {
+	grid-area: stage-start / 1 / caption-end;
+}
+
+/* The row: as high as a caption of one line, whatever the size of the text. */
+.zenlightbox.has-caption-row .zenlightbox-wrapper::after {
+	content: "\a0";
+	grid-area: caption;
+	visibility: hidden;
+}
+
+.zenlightbox .zenlightbox-caption,
+.zenlightbox .zenlightbox-wrapper::after {
+	box-sizing: border-box;
+	/* Clear of the home indicator. */
+	padding-block: 12px max(12px, env(safe-area-inset-bottom));
+}
+
+/* What is not an image has controls or text where a long caption would lie. */
+.zenlightbox .zenlightbox-slide {
+	padding-block-end: calc(
+		var(--zenlightbox-stage-padding) + var(--zenlightbox-caption-cover, 0px)
+	);
+}
+
+/*
+ * It stays in the middle of the stage as long as it is clear of the caption
+ * there, so the arrows do not come down to the controls of a video. Without the
+ * property this is not valid, which makes it `none`.
+ */
+.zenlightbox .zenlightbox-slide :is(.zenlightbox-media, .zenlightbox-error) {
+	translate: 0 min(var(--zenlightbox-caption-cover) / 2, 50cqb - 50%);
+}
+
 /* In a low window the row of thumbnails and a caption leave the item no room. */
 @media (max-height: 479.98px) {
-	.zenlightbox.has-thumbnails .zenlightbox-caption {
+	.zenlightbox.has-thumbnails .zenlightbox-caption,
+	.zenlightbox.has-thumbnails .zenlightbox-wrapper::after {
 		max-block-size: min(var(--zenlightbox-caption-max-height), 52px);
 		padding-block: 4px;
 	}
+}
+
+/*
+ * Who zooms in looks at the image, and the pan buttons stand at its lower edge.
+ * After the rule for a low window, which has the same weight.
+ */
+.zenlightbox.is-zoomed .zenlightbox-caption {
+	max-block-size: 100%;
 }
 
 /* Inside the box, which would cut it off. */

@@ -3,7 +3,7 @@
  * at. Each stays open and has asserted that it is there.
  *
  * Every module of the built file is on, so a later one is in every state. A
- * state whose own module is not there yet says so.
+ * state whose own module is missing fails.
  */
 import type { Page } from '@playwright/test';
 import type {} from '../../../src/global.js';
@@ -255,8 +255,7 @@ async function openPlayer(
 interface State {
 	/** The module that has to be in the built file. */
 	readonly module?: string;
-	/** Returns why it had to be left out, else nothing. */
-	open( page: Page, options: Given ): Promise< string | void >;
+	open( page: Page, options: Given ): Promise< void >;
 }
 
 const hasClass = ( page: Page, name: string ) =>
@@ -403,18 +402,17 @@ const STATES = {
 export type DialogState = keyof typeof STATES;
 export const DIALOG_STATES = Object.keys( STATES ) as DialogState[];
 
-/**
- * Opens the dialog in a state. The page comes from loadDemo(). Returns why the
- * state had to be left out, or undefined.
- */
+/** Opens the dialog in a state. The page comes from loadDemo(). */
 export async function openState(
 	page: Page,
 	name: DialogState,
 	options: Given = {}
 ) {
 	const { module, open }: State = STATES[ name ];
-	if ( module && ! ( await hasModule( page, module ) ) ) {
-		return `there is no module "${ module }" yet`;
+	if ( module ) {
+		expect( await hasModule( page, module ), `module ${ module }` ).toBe(
+			true
+		);
 	}
-	return ( await open( page, options ) ) ?? undefined;
+	await open( page, options );
 }

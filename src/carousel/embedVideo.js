@@ -108,6 +108,48 @@ export const parseVideo = ( value ) => {
 };
 
 /**
+ * Pause every embed video of one slide.
+ *
+ * @param {Element} slide - Slide.
+ */
+const pauseSlideVideos = ( slide ) => {
+	// A video file can always take a pause
+	slide
+		.querySelectorAll( '.gslider-embed-video video' )
+		.forEach( ( video ) => video.pause() );
+
+	slide
+		.querySelectorAll( '.gslider-embed-video iframe' )
+		.forEach( ( iframe ) => {
+			// A player can not take a pause command until it has loaded and answered, so remove it and restore facade
+			if ( ! iframe.dataset.loaded || ! iframe.dataset.ready ) {
+				const box = iframe.parentElement;
+				const playBtn = box?.querySelector(
+					'.gslider-embed-video-play'
+				);
+				const posterEl = box?.querySelector(
+					'.gslider-embed-video-poster'
+				);
+				if ( playBtn ) {
+					playBtn.hidden = false;
+				}
+				if ( posterEl ) {
+					posterEl.hidden = false;
+				}
+				iframe.remove();
+				return;
+			}
+
+			const embed =
+				EMBED_VIDEOS[ iframe.parentElement.dataset.embedType ];
+			iframe.contentWindow?.postMessage(
+				JSON.stringify( embed.pauseMessage ),
+				embed.origin
+			);
+		} );
+};
+
+/**
  * Pause the embed videos on slides that left the view, players load only after a play click.
  *
  * @param {Object} swiper - Swiper instance of this slider.
@@ -133,40 +175,7 @@ export const pauseEmbedVideos = ( swiper ) => {
 			return;
 		}
 
-		// A video file can always take a pause
-		slide
-			.querySelectorAll( '.gslider-embed-video video' )
-			.forEach( ( video ) => video.pause() );
-
-		slide
-			.querySelectorAll( '.gslider-embed-video iframe' )
-			.forEach( ( iframe ) => {
-				// A player can not take a pause command until it has loaded and answered, so remove it and restore facade
-				if ( ! iframe.dataset.loaded || ! iframe.dataset.ready ) {
-					const box = iframe.parentElement;
-					const playBtn = box?.querySelector(
-						'.gslider-embed-video-play'
-					);
-					const posterEl = box?.querySelector(
-						'.gslider-embed-video-poster'
-					);
-					if ( playBtn ) {
-						playBtn.hidden = false;
-					}
-					if ( posterEl ) {
-						posterEl.hidden = false;
-					}
-					iframe.remove();
-					return;
-				}
-
-				const embed =
-					EMBED_VIDEOS[ iframe.parentElement.dataset.embedType ];
-				iframe.contentWindow?.postMessage(
-					JSON.stringify( embed.pauseMessage ),
-					embed.origin
-				);
-			} );
+		pauseSlideVideos( slide );
 	} );
 
 	return hasVisibleVideo;
@@ -188,6 +197,22 @@ export const syncEmbedVideos = ( swiper ) => {
 	if ( swiper.el.dataset.embedAutoplayStopped && ! hasVisibleVideo ) {
 		delete swiper.el.dataset.embedAutoplayStopped;
 		// Autoplay is false on breakpoints where it is turned off
+		if ( swiper.params.autoplay ) {
+			swiper.autoplay.start();
+		}
+	}
+};
+
+/**
+ * Pause every embed video of the slider, also one in view, and end the stop of
+ * the autoplay that came with it.
+ *
+ * @param {Object} swiper - Swiper instance of this slider.
+ */
+export const pauseAllEmbedVideos = ( swiper ) => {
+	swiper.slides.forEach( pauseSlideVideos );
+	if ( swiper.el.dataset.embedAutoplayStopped ) {
+		delete swiper.el.dataset.embedAutoplayStopped;
 		if ( swiper.params.autoplay ) {
 			swiper.autoplay.start();
 		}

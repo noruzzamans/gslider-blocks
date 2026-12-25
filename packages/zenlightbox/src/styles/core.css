@@ -474,7 +474,33 @@ dialog.zenlightbox[open] {
 						) / 2
 				) + var(--zenlightbox-focus-width) + 2px
 		)
-		var(--zenlightbox-control-background-hover);
+		rgb(0 0 0 / 0.8);
+}
+
+/* These can lie over the item. The four that move it share the face of their pad. */
+.zenlightbox
+	:is(.zenlightbox-arrow, .zenlightbox-error-retry, .zenlightbox-embed-play) {
+	background: var(--zenlightbox-overlay-background);
+}
+
+.zenlightbox
+	:is(
+		.zenlightbox-arrow,
+		.zenlightbox-error-retry,
+		.zenlightbox-embed-play
+	):is(:active, :focus-visible) {
+	background: var(--zenlightbox-overlay-background-hover);
+}
+
+@media (hover: hover) {
+	.zenlightbox
+		:is(
+			.zenlightbox-arrow,
+			.zenlightbox-error-retry,
+			.zenlightbox-embed-play
+		):hover:enabled {
+		background: var(--zenlightbox-overlay-background-hover);
+	}
 }
 
 .zenlightbox .zenlightbox-close {
@@ -505,24 +531,28 @@ dialog.zenlightbox[open] {
 	white-space: nowrap;
 }
 
-/* In the row of the close button, and never under it: the end margin is its room. */
+/*
+ * The row of the close button, and never under it: the end margin is its room.
+ * The buttons stand at the end, and a press between them reaches the backdrop.
+ */
 .zenlightbox .zenlightbox-toolbar {
 	position: relative;
 	z-index: 1;
 	grid-area: toolbar;
-	justify-self: start;
+	justify-self: stretch;
 	align-self: start;
 	display: flex;
 	flex-flow: row wrap;
 	gap: var(--zenlightbox-gap);
 	align-items: center;
-	justify-content: flex-start;
+	justify-content: flex-end;
 	box-sizing: border-box;
 	inline-size: auto;
 	min-inline-size: 0;
 	max-inline-size: none;
 	block-size: auto;
 	max-block-size: none;
+	pointer-events: none;
 	margin-block-start: max(var(--zenlightbox-edge), env(safe-area-inset-top));
 	margin-block-end: 0;
 	margin-inline-start: max(
@@ -549,6 +579,20 @@ dialog.zenlightbox[open] {
 	display: none;
 }
 
+/* No face, so no gap is seen, and one row holds them on a phone. */
+@media (max-width: 480px) {
+	.zenlightbox .zenlightbox-toolbar {
+		column-gap: 0;
+		margin-inline-end: calc(
+			max(
+					var(--zenlightbox-edge),
+					env(safe-area-inset-left),
+					env(safe-area-inset-right)
+				) + max(24px, var(--zenlightbox-control-size))
+		);
+	}
+}
+
 /* Grows with its text and breaks it, so the row stays inside the window. */
 .zenlightbox .zenlightbox-button--text {
 	padding-block: 4px;
@@ -568,7 +612,6 @@ dialog.zenlightbox[open] {
 	/* In sight also while a long message scrolls under it. */
 	position: sticky;
 	inset-block-end: 0;
-	background: rgb(0 0 0 / 0.8);
 	max-inline-size: 100%;
 	padding-block: 8px;
 	padding-inline: 20px;
@@ -638,6 +681,7 @@ dialog.zenlightbox[open] {
 .zenlightbox
 	:is(
 		.zenlightbox-wrapper,
+		.zenlightbox-stage,
 		.zenlightbox-media,
 		.zenlightbox-image,
 		.zenlightbox-toolbar,
@@ -655,6 +699,8 @@ dialog.zenlightbox[open] {
 @media (prefers-reduced-motion: no-preference) {
 	.zenlightbox .zenlightbox-track {
 		transition-property: transform;
+		/* Quick to answer, and calm at the end. */
+		transition-timing-function: cubic-bezier(0.25, 0.8, 0.3, 1);
 	}
 
 	/* Nobody watches it come in from top to bottom. */
@@ -709,6 +755,16 @@ dialog.zenlightbox[open] {
 	.zenlightbox.is-opening .zenlightbox-wrapper,
 	.zenlightbox.is-open .zenlightbox-wrapper {
 		opacity: 1;
+	}
+
+	.zenlightbox .zenlightbox-stage {
+		scale: 0.97;
+		transition: scale var(--zenlightbox-duration) var(--zenlightbox-easing);
+	}
+
+	.zenlightbox.is-opening .zenlightbox-stage,
+	.zenlightbox.is-open .zenlightbox-stage {
+		scale: none;
 	}
 }
 

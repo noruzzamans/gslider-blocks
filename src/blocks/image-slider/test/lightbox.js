@@ -18,6 +18,11 @@ jest.mock(
 	{ virtual: true }
 );
 jest.mock(
+	'@Carousel/embedVideo',
+	() => jest.requireActual( '../../../carousel/embedVideo' ),
+	{ virtual: true }
+);
+jest.mock(
 	'@Carousel/motionControl',
 	() => jest.requireActual( '../../../carousel/motionControl' ),
 	{ virtual: true }
@@ -64,17 +69,27 @@ const settingsFor = ( wrapper, getCurrentDevice = () => 'Desktop' ) => {
 beforeEach( () => bindSliderLightbox.mockClear() );
 
 describe( 'bindImageLightbox', () => {
-	it( 'passes the options', () => {
-		expect( settingsFor( slider( image( 1 ) ) ).options ).toEqual( {
+	it.each( [
+		[ 'open in a wide window', true ],
+		[ 'closed in a narrow one', false ],
+	] )( 'passes the options, with the thumbnails %s', ( name, matches ) => {
+		window.matchMedia = jest.fn( () => ( { matches } ) );
+		expect( settingsFor( slider( image( 1 ) ) ).options() ).toEqual( {
 			counter: true,
 			caption: true,
 			fullscreen: true,
 			zoom: true,
 			loop: true,
-			thumbnails: false,
+			thumbnails: true,
+			thumbnailsOpen: matches,
 			slideshow: false,
-			idle: false,
+			idle: true,
+			scrollLock: 'contain',
 		} );
+		expect( window.matchMedia ).toHaveBeenCalledWith(
+			'(min-width: 768px)'
+		);
+		delete window.matchMedia;
 	} );
 
 	it( 'gives images and videos in the order of the slides', () => {
@@ -131,28 +146,103 @@ describe( 'bindImageLightbox', () => {
 		);
 	} );
 
-	it( 'moves the slider the element holds at that moment', () => {
-		const wrapper = slider( image( 1 ) + image( 2 ) );
-		const { onChange } = settingsFor( wrapper );
-		const swiperEl = wrapper.querySelector( '.swiper' );
-		const swiper = ( loop ) => ( {
+	describe( 'the slider behind the lightbox', () => {
+		const createSwiper = ( loop ) => ( {
 			params: { loop },
 			slideTo: jest.fn(),
 			slideToLoop: jest.fn(),
 		} );
+		const open = ( swiper ) => {
+			const wrapper = slider( image( 1 ) + image( 2 ) );
+			const settings = settingsFor( wrapper );
+			swiper.el = wrapper.querySelector( '.swiper' );
+			swiper.slides = [ ...wrapper.querySelectorAll( '.swiper-slide' ) ];
+			swiper.el.swiper = swiper;
+			const at = ( slide ) => ( {
+				slide,
+				opener: wrapper.querySelectorAll( 'a' )[ slide ],
+			} );
+			settings.onOpen( at( 0 ) );
+			return { ...settings, wrapper, at };
+		};
 
-		expect( () => onChange( { slide: 1 } ) ).not.toThrow();
+		it.each( [
+			[ 'with a loop', true, 'slideToLoop', 'slideTo' ],
+			[ 'without a loop', false, 'slideTo', 'slideToLoop' ],
+		] )(
+			'moves once, before the close, %s',
+			( name, loop, used, other ) => {
+				const swiper = createSwiper( loop );
+				const { onChange, onBeforeClose, onClose, at } = open( swiper );
+				expect( onChange ).toBe( undefined );
+				onBeforeClose( at( 1 ) );
+				onClose( at( 1 ) );
+				expect( swiper[ used ].mock.calls ).toEqual( [ [ 1, 0 ] ] );
+				expect( swiper[ other ] ).not.toHaveBeenCalled();
+			}
+		);
 
-		const looped = ( swiperEl.swiper = swiper( true ) );
-		onChange( { slide: 1 } );
-		expect( looped.slideToLoop.mock.calls ).toEqual( [ [ 1, 0 ] ] );
-		expect( looped.slideTo ).not.toHaveBeenCalled();
+		it( 'stays where it is when the first item is the last one', () => {
+			const swiper = createSwiper( false );
+			const { onBeforeClose, onClose, at } = open( swiper );
+			onBeforeClose( at( 0 ) );
+			onClose( at( 0 ) );
+			expect( swiper.slideTo ).not.toHaveBeenCalled();
+		} );
 
-		const plain = ( swiperEl.swiper = swiper( false ) );
-		onChange( { slide: 0 } );
-		expect( plain.slideTo.mock.calls ).toEqual( [ [ 0, 0 ] ] );
-		expect( plain.slideToLoop ).not.toHaveBeenCalled();
-		expect( looped.slideToLoop ).toHaveBeenCalledTimes( 1 );
+		it( 'moves after a close that was not announced, and keeps the focus on the link', () => {
+			const swiper = createSwiper( true );
+			const { onClose, at } = open( swiper );
+			swiper.slideToLoop.mockImplementation( () =>
+				document.activeElement.blur()
+			);
+			at( 1 ).opener.focus();
+			onClose( at( 1 ) );
+			expect( swiper.slideToLoop.mock.calls ).toEqual( [ [ 1, 0 ] ] );
+			expect( document.activeElement ).toBe( at( 1 ).opener );
+		} );
+
+		it( 'keeps the focus out of a player that was started in the slider', () => {
+			const wrapper = slider( image( 1 ) + video );
+			const { onClose } = settingsFor( wrapper );
+			const opener = wrapper.querySelector( 'button' );
+			opener.hidden = true;
+			opener.insertAdjacentHTML( 'afterend', '<iframe></iframe>' );
+			wrapper.querySelector( 'iframe' ).focus();
+			onClose( { slide: 1, opener } );
+			expect( document.activeElement ).toBe( opener.parentElement );
+		} );
+
+		it( 'keeps Swiper from moving for the focus, until it is closed', () => {
+			const swiper = createSwiper( false );
+			swiper.params.a11y = { scrollOnFocus: true };
+			const { onBeforeClose, onClose, at } = open( swiper );
+			onBeforeClose( at( 0 ) );
+			expect( swiper.params.a11y.scrollOnFocus ).toBe( false );
+			onClose( at( 0 ) );
+			expect( swiper.params.a11y.scrollOnFocus ).toBe( true );
+		} );
+
+		it( 'leaves that off where it was off', () => {
+			const swiper = createSwiper( false );
+			swiper.params.a11y = { scrollOnFocus: false };
+			const { onClose, at } = open( swiper );
+			onClose( at( 0 ) );
+			expect( swiper.params.a11y.scrollOnFocus ).toBe( false );
+		} );
+
+		it( 'uses the Swiper the element holds at that moment', () => {
+			const first = createSwiper( false );
+			const { wrapper, onBeforeClose, at } = open( first );
+			const second = createSwiper( false );
+			wrapper.querySelector( '.swiper' ).swiper = second;
+			onBeforeClose( at( 1 ) );
+			expect( first.slideTo ).not.toHaveBeenCalled();
+			expect( second.slideTo ).toHaveBeenCalledTimes( 1 );
+
+			delete wrapper.querySelector( '.swiper' ).swiper;
+			expect( () => onBeforeClose( at( 0 ) ) ).not.toThrow();
+		} );
 	} );
 
 	it.each( [

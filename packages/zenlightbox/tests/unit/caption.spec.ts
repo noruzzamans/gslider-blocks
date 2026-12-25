@@ -109,6 +109,27 @@ describe( 'a text', () => {
 		lightbox.destroy();
 	} );
 
+	it( 'has its row for every item of a list with one', () => {
+		const hasRow = () =>
+			dialogs()[ 0 ]!.classList.contains( 'has-caption-row' );
+		const lightbox = create( items( undefined, 'Two', undefined ) );
+		lightbox.open();
+		const seen = [ 0, 1, 2 ].map( ( index ) => {
+			lightbox.goTo( index );
+			return [ hasCaption(), hasRow() ];
+		} );
+		expect( seen ).toEqual( [
+			[ false, true ],
+			[ true, true ],
+			[ false, true ],
+		] );
+		lightbox.setItems( items( undefined, ' ' ) );
+		expect( hasRow() ).toBe( false );
+		lightbox.setItems( items( undefined, document.createElement( 'p' ) ) );
+		expect( hasRow() ).toBe( true );
+		lightbox.destroy();
+	} );
+
 	it( 'is never markup', () => {
 		const text = '<b>x</b><img src=x onerror=alert(1)>&amp;';
 		const lightbox = create( items( text ) );

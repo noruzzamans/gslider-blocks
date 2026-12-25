@@ -75,6 +75,15 @@ const IMAGE_LIGHTBOX = [
 	},
 ];
 
+const imageColumns = ( infiniteLoop ) => [
+	'image-slider',
+	{
+		enableLightbox: allDevices( true ),
+		infiniteLoop,
+		carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+	},
+];
+
 /**
  * Page slug: the blocks on it, each as [ block, attributes, slides ], or the
  * name of a file in `content/` that holds the saved content of the page.
@@ -152,6 +161,8 @@ const PAGES = {
 			} ) ),
 		],
 	],
+	'image-lightbox-columns': [ imageColumns( false ) ],
+	'image-lightbox-columns-loop': [ imageColumns( true ) ],
 	// Three images and a YouTube video, saved in the editor by version 1.2.5.
 	'image-lightbox-video': 'image-lightbox-video.html',
 	'image-lightbox-devices': [

@@ -555,16 +555,25 @@ describe( 'while it is open', () => {
 	it( 'tells the block which slide is shown', () => {
 		const onOpen = jest.fn();
 		const onChange = jest.fn();
+		const onBeforeClose = jest.fn();
 		const onClose = jest.fn();
-		const { links, lightbox } = openSecond( { onOpen, onChange, onClose } );
+		const { links, lightbox } = openSecond( {
+			onOpen,
+			onChange,
+			onBeforeClose,
+			onClose,
+		} );
 		lightbox.emit( 'open', { index: 1 } );
 		lightbox.emit( 'change', { index: 2 } );
+		lightbox.emit( 'beforeclose', { index: 2 } );
+		expect( onClose ).not.toHaveBeenCalled();
 		lightbox.emit( 'close', { index: 2 } );
 		const last = { index: 2, slide: 12, opener: links[ 2 ] };
 		expect( onOpen.mock.calls ).toEqual( [
 			[ { index: 1, slide: 11, opener: links[ 1 ] } ],
 		] );
 		expect( onChange.mock.calls ).toEqual( [ [ last ] ] );
+		expect( onBeforeClose.mock.calls ).toEqual( [ [ last ] ] );
 		expect( onClose.mock.calls ).toEqual( [ [ last ] ] );
 	} );
 
@@ -771,6 +780,20 @@ describe( 'linkToItem', () => {
 		Object.defineProperty( image, 'currentSrc', { value: '/300.jpg' } );
 		expect( linkToItem( link ).thumb ).toBe( '/300.jpg' );
 	} );
+
+	it.each( [ 'data-src', 'data-lazy-src' ] )(
+		'reads the thumbnail from %s behind a placeholder',
+		( name ) => {
+			const pixel = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+			const link = make(
+				`<a href="/big.jpg"><img src="${ pixel }" ${ name }="/300.jpg" alt="" /></a>`
+			);
+			Object.defineProperty( link.firstChild, 'currentSrc', {
+				value: pixel,
+			} );
+			expect( linkToItem( link ).thumb ).toBe( '/300.jpg' );
+		}
+	);
 
 	it( 'leaves the caption out when told to, or when it is empty', () => {
 		const link = make( '<a href="a.jpg" data-caption="Text"></a>' );

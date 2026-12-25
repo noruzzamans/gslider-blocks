@@ -18,6 +18,8 @@ The first version.
 - Three ways to open it: from links in the page, from elements of your choice, and from a list in code.
 - Moves with arrows, keys, swipe and mouse drag.
 - Needs Swiper 14 or later. With an older one that the page already has, the counter, the caption and focus still follow the item shown.
+- Only the item changes from one to the next: toolbar, arrows and stage keep their place, whatever the caption is.
+- A quiet look: an opaque dark ground, buttons without a face in one line with the close button, and a caption as wide as its text.
 - A loading state, and an error state with a button to try again. A bad item keeps its place.
 
 ### Modules
