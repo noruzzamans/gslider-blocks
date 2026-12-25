@@ -2591,7 +2591,7 @@ var attributes = {
 };
 var attributes_default = attributes;
 
-// ../../src/blocks/image-slider/save.js
+// ../../src/blocks/image-slider/save.tsx
 var import_block_editor = require("@wordpress/block-editor");
 
 // ../../src/utils/iconLibrary.ts
@@ -2793,7 +2793,7 @@ var withIconlessVersions = (deprecated, current2) => [
 ];
 var savedIcon_default = renderSavedIcon;
 
-// ../../src/blocks/image-slider/save.js
+// ../../src/blocks/image-slider/save.tsx
 var import_jsx_runtime2 = require("react/jsx-runtime");
 var VIDEO_ID_PATTERNS = {
   youtube: /^[\w-]{11}$/,
@@ -4750,7 +4750,7 @@ var withNoopener = (versions2) => copyVersions(versions2, (props, type) => {
   };
 });
 
-// ../../src/blocks/image-slider/deprecated.js
+// ../../src/blocks/image-slider/deprecated.tsx
 var import_block_editor2 = require("@wordpress/block-editor");
 var import_jsx_runtime3 = require("react/jsx-runtime");
 var legacyAttributes = {
@@ -6750,7 +6750,9 @@ var v1_2_1_globalid = {
       Desktop: !!showPagination?.Desktop
     };
     const anyPaginationEnabled = paginationEnabled.Mobile || paginationEnabled.Tablet || paginationEnabled.Desktop;
-    const lightboxDevices = ["Desktop", "Tablet", "Mobile"].filter((device) => enableLightbox?.[device] === true).join(" ");
+    const lightboxDevices = ["Desktop", "Tablet", "Mobile"].filter(
+      (device) => enableLightbox?.[device] === true
+    ).join(" ");
     const linkOnLightboxOff = enableimageLinks && lightboxDevices && lightboxDevices !== "Desktop Tablet Mobile";
     const swiperSettings = JSON.stringify({
       effect: carouselEffect,

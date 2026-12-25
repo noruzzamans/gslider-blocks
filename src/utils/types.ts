@@ -21,8 +21,8 @@ export type AttributeValue< Definition > = Definition extends {
 		: Default
 	: string | undefined;
 
-/** save() of a block, of any version. */
-export type Save = ( props: object ) => ReactNode;
+/** save() of a block, of any version. Each names the attributes it reads. */
+export type Save = ( props: never ) => ReactNode;
 
 export interface IconShape {
 	width: number;

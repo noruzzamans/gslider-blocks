@@ -70,9 +70,15 @@ declare module '@wordpress/block-editor' {
 
 	export const MediaUploadCheck: ComponentType< { children: ReactNode } >;
 
-	export function useBlockProps(
-		props?: HTMLAttributes< HTMLElement >
-	): HTMLAttributes< HTMLElement > & RefAttributes< HTMLDivElement >;
+	export const useBlockProps: {
+		(
+			props?: HTMLAttributes< HTMLElement >
+		): HTMLAttributes< HTMLElement > & RefAttributes< HTMLDivElement >;
+		/** For save(), without the parts of the editor. */
+		save: (
+			props?: HTMLAttributes< HTMLElement >
+		) => HTMLAttributes< HTMLElement >;
+	};
 
 	export const store: StoreDescriptor<
 		ReduxStoreConfig< unknown, Actions, Selectors >

@@ -57,7 +57,7 @@ const copyVersions = < Version extends { save: Save } >(
 	versions.map( ( version ) => ( {
 		...version,
 		save: ( props: object ) =>
-			withChangedProps( version.save( props ), change ),
+			withChangedProps( version.save( props as never ), change ),
 	} ) );
 
 /**

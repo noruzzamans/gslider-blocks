@@ -12,7 +12,9 @@ import metadata from './block.json';
 import attributes from './attributes';
 import Icon from './icon';
 import transforms from './transforms';
+import type { BlockConfiguration } from '@wordpress/blocks';
 
+// The title and the category come from block.json, which PHP registers.
 registerBlockType( metadata.name, {
 	attributes,
 	edit: Edit,
@@ -20,4 +22,4 @@ registerBlockType( metadata.name, {
 	deprecated,
 	icon: Icon,
 	transforms,
-} );
+} as unknown as BlockConfiguration );

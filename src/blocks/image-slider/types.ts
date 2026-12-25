@@ -49,6 +49,34 @@ export type ImageSliderAttributes = {
 		: AttributeValue< ( typeof attributes )[ Name ] >;
 };
 
+/** `null` once an image is removed, which React leaves out of the markup. */
+interface PrintedAttributes {
+	navigationArrowsIconLeftImageUrl: string;
+	navigationArrowsIconRightImageUrl: string;
+	navigationArrowsIconLeftImageAlt: string;
+	navigationArrowsIconRightImageAlt: string;
+}
+
+export interface SaveProps {
+	attributes: Omit< ImageSliderAttributes, keyof PrintedAttributes > &
+		PrintedAttributes;
+}
+
+/** Attributes of the versions before 1.2.2, with one lightbox for all devices. */
+export type LegacyAttributes = Omit<
+	ImageSliderAttributes,
+	'enableLightbox'
+> & {
+	enableLightbox: boolean;
+	/** From the "Additional CSS class(es)" field. */
+	className?: string;
+};
+
+export interface LegacySaveProps {
+	attributes: Omit< LegacyAttributes, keyof PrintedAttributes > &
+		PrintedAttributes;
+}
+
 export type SetAttributes = (
 	attributes: Partial< ImageSliderAttributes >
 ) => void;

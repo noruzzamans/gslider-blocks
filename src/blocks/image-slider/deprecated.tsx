@@ -1,10 +1,16 @@
-/* eslint-disable no-unused-vars, camelcase, no-shadow, object-shorthand */
+/* eslint-disable @typescript-eslint/no-unused-vars, camelcase, @typescript-eslint/no-shadow, object-shorthand */
 import { withNoopener, withoutAttributes } from '@Utils/filteredSave';
 import renderSVG, { withIconlessVersions } from '@Utils/savedIcon';
 import { useBlockProps } from '@wordpress/block-editor';
 import attributes from './attributes';
 import metadata from './block.json';
 import currentSave from './save';
+import type {
+	Device,
+	LegacyAttributes,
+	LegacySaveProps,
+	SaveProps,
+} from './types';
 
 // Before 1.2.2 enableLightbox was one boolean for all devices
 const legacyAttributes = {
@@ -18,10 +24,10 @@ const legacyAttributes = {
 /**
  * Turn the old boolean lightbox setting into the responsive object.
  *
- * @param {Object} attributes - Attributes parsed with the old schema.
- * @return {Object} Attributes for the current schema.
+ * @param attributes - Attributes parsed with the old schema.
+ * @return Attributes for the current schema.
  */
-const migrateLightbox = ( attributes ) => {
+const migrateLightbox = ( attributes: LegacyAttributes ) => {
 	const enabled = attributes.enableLightbox === true;
 
 	return {
@@ -38,10 +44,10 @@ const migrateLightbox = ( attributes ) => {
  * Keep the gap the page shows. Up to 1.2.0 save() printed a gap of 0 or an
  * empty one as 20 on desktops and tablets, but never wrote the 20 down.
  *
- * @param {Object} attributes - Attributes parsed with the old schema.
- * @return {Object} Attributes for the current schema.
+ * @param attributes - Attributes parsed with the old schema.
+ * @return Attributes for the current schema.
  */
-const migrateGapAndLightbox = ( attributes ) => {
+const migrateGapAndLightbox = ( attributes: LegacyAttributes ) => {
 	const { carouselPerColumnGap } = attributes;
 
 	return migrateLightbox( {
@@ -74,24 +80,25 @@ const BLOCK_CLASS = 'wp-block-gslider-blocks-image-slider';
  * Add a step to a migration that keeps the class of the block out of the
  * "Additional CSS class(es)" field. Classes of the user stay.
  *
- * @param {Function} migrate - Migration of a version.
- * @return {Function} Migration with that step.
+ * @param migrate - Migration of a version.
+ * @return Migration with that step.
  */
-const withoutBlockClass = ( migrate ) => ( attributes ) => {
-	const { className = '', ...migrated } = migrate( attributes );
-	const typed = className
-		.split( /\s+/ )
-		.filter( ( name ) => name && name !== BLOCK_CLASS )
-		.join( ' ' );
+const withoutBlockClass =
+	( migrate: typeof migrateLightbox ) => ( attributes: LegacyAttributes ) => {
+		const { className = '', ...migrated } = migrate( attributes );
+		const typed = className
+			.split( /\s+/ )
+			.filter( ( name ) => name && name !== BLOCK_CLASS )
+			.join( ' ' );
 
-	return typed ? { ...migrated, className: typed } : migrated;
-};
+		return typed ? { ...migrated, className: typed } : migrated;
+	};
 
 const v1_1_5 = {
 	attributes: legacyAttributes,
 	migrate: withoutBlockClass( migrateGapAndLightbox ),
 	supports: oldSupports,
-	save( { attributes } ) {
+	save( { attributes }: LegacySaveProps ) {
 		const {
 			blockId,
 			carouselPerColumn,
@@ -407,7 +414,7 @@ const v1_1_6 = {
 	attributes: legacyAttributes,
 	migrate: withoutBlockClass( migrateGapAndLightbox ),
 	supports: oldSupports,
-	save( { attributes } ) {
+	save( { attributes }: LegacySaveProps ) {
 		const {
 			blockId,
 			carouselPerColumn,
@@ -890,12 +897,12 @@ const v1_1_7 = {
 	migrate: withoutBlockClass( migrateLightbox ),
 	// Up to 1.2.0 has-pagination was printed with the dots off as well. A newer
 	// version accepts such a slider and takes the class for one the user typed.
-	isEligible: ( { showPagination, className = '' } ) =>
+	isEligible: ( { showPagination, className = '' }: LegacyAttributes ) =>
 		!! showPagination &&
 		! Object.values( showPagination ).some( Boolean ) &&
 		! className.split( /\s+/ ).includes( 'has-pagination' ),
 	supports: oldSupports,
-	save( { attributes } ) {
+	save( { attributes }: LegacySaveProps ) {
 		const {
 			blockId,
 			carouselPerColumn,
@@ -1377,7 +1384,7 @@ const v1_2_0 = {
 	attributes: legacyAttributes,
 	migrate: withoutBlockClass( migrateLightbox ),
 	supports: oldSupports,
-	save( { attributes } ) {
+	save( { attributes }: LegacySaveProps ) {
 		const {
 			blockId,
 			carouselPerColumn,
@@ -1863,14 +1870,17 @@ const v1_2_1 = {
 	attributes: legacyAttributes,
 	migrate: migrateLightbox,
 	// A slider with no images saves the same markup, so it stays valid and would lose the old value
-	isEligible: ( attributes, innerBlocks, { blockNode } ) =>
-		typeof blockNode?.attrs?.enableLightbox === 'boolean',
+	isEligible: (
+		attributes: LegacyAttributes,
+		innerBlocks: unknown[],
+		{ blockNode }: { blockNode?: { attrs?: Record< string, unknown > } }
+	) => typeof blockNode?.attrs?.enableLightbox === 'boolean',
 	supports: {
 		html: false,
 		anchor: false,
 		align: [ 'wide', 'full' ],
 	},
-	save( { attributes } ) {
+	save( { attributes }: LegacySaveProps ) {
 		const {
 			blockId,
 			carouselPerColumn,
@@ -2325,7 +2335,7 @@ const v1_2_1_globalid = {
 		anchor: false,
 		align: [ 'wide', 'full' ],
 	},
-	save( { attributes } ) {
+	save( { attributes }: SaveProps ) {
 		const {
 			blockId,
 			carouselPerColumn,
@@ -2417,7 +2427,9 @@ const v1_2_1_globalid = {
 
 		// Only output the attribute when enabled, so markup of existing blocks stays the same
 		const lightboxDevices = [ 'Desktop', 'Tablet', 'Mobile' ]
-			.filter( ( device ) => enableLightbox?.[ device ] === true )
+			.filter(
+				( device ) => enableLightbox?.[ device as Device ] === true
+			)
 			.join( ' ' );
 
 		// Save custom links only when some devices have the lightbox off, so view.js can open them there

@@ -1,19 +1,20 @@
 import { useBlockProps } from '@wordpress/block-editor';
 import renderSVG from '@Utils/savedIcon';
+import type { Device, SaveProps, SliderImage } from './types';
 
 // Same strict ID shapes view.js accepts, a tampered ID renders the plain image instead of a dead facade
-const VIDEO_ID_PATTERNS = {
+const VIDEO_ID_PATTERNS: Record< string, RegExp > = {
 	youtube: /^[\w-]{11}$/,
 	vimeo: /^\d+(\/[\da-f]+)?$/,
 };
 
 // A slide plays an external video only when a provider ID was parsed and saved
-const isExternalVideo = ( item ) =>
+const isExternalVideo = ( item: SliderImage ) =>
 	( item.videoSource === 'youtube' || item.videoSource === 'vimeo' ) &&
 	!! item.videoExternalId &&
 	VIDEO_ID_PATTERNS[ item.videoSource ].test( item.videoExternalId );
 
-export default function Save( { attributes } ) {
+export default function Save( { attributes }: SaveProps ) {
 	const {
 		blockId,
 		carouselPerColumn,
@@ -108,7 +109,7 @@ export default function Save( { attributes } ) {
 
 	// Only output the attribute when enabled, so markup of existing blocks stays the same
 	const lightboxDevices = [ 'Desktop', 'Tablet', 'Mobile' ]
-		.filter( ( device ) => enableLightbox?.[ device ] === true )
+		.filter( ( device ) => enableLightbox?.[ device as Device ] === true )
 		.join( ' ' );
 
 	// Save custom links only when some devices have the lightbox off, so view.js can open them there
@@ -204,10 +205,10 @@ export default function Save( { attributes } ) {
 	/**
 	 * Render the saved media of one slide: the embed facade, the lightbox
 	 * link, or the plain image the block writes.
-	 * @param {Object} item The slide's own item.
-	 * @return {JSX.Element} The element saved for it.
+	 * @param item The slide's own item.
+	 * @return The element saved for it.
 	 */
-	const renderItemMedia = ( item ) => {
+	const renderItemMedia = ( item: SliderImage ) => {
 		if ( isExternalVideo( item ) ) {
 			return (
 				<div

@@ -135,7 +135,7 @@ const renderSavedIcon = ( icon?: string ) => {
 const saveWithoutIcons = ( save: Save ) => ( props: object ) => {
 	printsIcons = false;
 	try {
-		return save( props );
+		return save( props as never );
 	} finally {
 		printsIcons = true;
 	}
