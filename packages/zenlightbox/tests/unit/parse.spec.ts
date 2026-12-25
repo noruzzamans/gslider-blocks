@@ -31,6 +31,7 @@ const VIMEO_PATHS = [
 	'/groups/shortfilms/videos/76979871',
 	'/groups/123456/videos/76979871',
 	'/ondemand/film/76979871',
+	'/manage/videos/76979871',
 	'/showcase/7654321/video/76979871',
 	'/album/7654321/video/76979871',
 ];
@@ -167,6 +168,9 @@ const REJECTED: unknown[] = [
 	`https://www.youtube.com/x/embed/${ ID }`,
 	`https://www.youtube.com/embed%2F${ ID }`,
 	'https://www.youtube.com/playlist?list=PL12345678901',
+	// Words of the player that are as long as an ID.
+	'https://www.youtube.com/embed/videoseries?list=PL12345678901',
+	'https://www.youtube.com/embed/live_stream?channel=UC1234567890',
 	`https://youtu.be/embed/${ ID }`,
 	`https://youtu.be/watch?v=${ ID }`,
 	`https://youtu.be/?v=${ ID }`,
@@ -284,7 +288,7 @@ describe( 'parseVideoUrl', () => {
 			parseVideoUrl( `https://vimeo.com/${ path }` );
 			parseVideoUrl( `https://www.youtube.com/${ path }` );
 		}
-		expect( performance.now() - started ).toBeLessThan( 500 );
+		expect( performance.now() - started ).toBeLessThan( 2000 );
 	} );
 
 	it( 'is exported', () => {

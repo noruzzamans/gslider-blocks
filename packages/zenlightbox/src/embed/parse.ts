@@ -31,7 +31,11 @@ const VIMEO_HOSTS: ReadonlySet< string > = new Set( [
 	'player.vimeo.com',
 ] );
 
-const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
+/**
+ * Two words have the length of an ID: YouTube's player takes them for a playlist
+ * and for the live stream of a channel, which need more than an ID.
+ */
+const YOUTUBE_ID = /^(?!videoseries$|live_stream$)[A-Za-z0-9_-]{11}$/;
 const VIMEO_ID = /^[0-9]{1,12}$/;
 const VIMEO_HASH = /^[0-9a-f]{6,16}$/;
 
@@ -43,7 +47,7 @@ const YOUTUBE_PATH = /^\/(?:embed|shorts|live|v)\/([^/]+)/;
  * showcase or an album is no ID.
  */
 const VIMEO_PATH =
-	/^\/(?:video\/|(?:channels|ondemand)\/[^/]+\/|groups\/[^/]+\/videos\/|(?:showcase|album)\/[0-9]+\/video\/)?([0-9]+)(?:\/([^/]*)|$)/;
+	/^\/(?:video\/|manage\/videos\/|(?:channels|ondemand)\/[^/]+\/|groups\/[^/]+\/videos\/|(?:showcase|album)\/[0-9]+\/video\/)?([0-9]+)(?:\/([^/]*)|$)/;
 
 /** Every answer of this file comes from here, so every part of it is checked. */
 function checkVideo(

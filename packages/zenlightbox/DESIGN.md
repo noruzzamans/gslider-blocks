@@ -1420,10 +1420,11 @@ require-trusted-types-for 'script'; trusted-types 'none'
 | Provider | Hosts | Address shapes | ID |
 | :--- | :--- | :--- | :--- |
 | YouTube | `youtube.com`, `www.youtube.com`, `m.youtube.com`, `music.youtube.com`, `youtu.be`, `youtube-nocookie.com`, `www.youtube-nocookie.com` | `/watch?v=ID`, `/embed/ID`, `/shorts/ID`, `/live/ID`, `/v/ID`, and `youtu.be/ID` | `^[A-Za-z0-9_-]{11}$` |
-| Vimeo | `vimeo.com`, `www.vimeo.com`, `player.vimeo.com` | `/ID`, `/video/ID`, `/channels/{name}/ID`, `/groups/{name}/videos/ID`, `/ondemand/{name}/ID`, `/showcase/{number}/video/ID`, `/album/{number}/video/ID`; the hash from `?h=`, else from the path part after the ID | ID `^[0-9]{1,12}$`, hash `^[0-9a-f]{6,16}$` |
+| Vimeo | `vimeo.com`, `www.vimeo.com`, `player.vimeo.com` | `/ID`, `/video/ID`, `/manage/videos/ID`, `/channels/{name}/ID`, `/groups/{name}/videos/ID`, `/ondemand/{name}/ID`, `/showcase/{number}/video/ID`, `/album/{number}/video/ID`; the hash from `?h=`, else from the path part after the ID | ID `^[0-9]{1,12}$`, hash `^[0-9a-f]{6,16}$` |
 
 - The address has to be absolute, at most `MAX_URL_LENGTH` characters after a trim, and without a user name, a password and a port. Any other shape gives null.
 - An empty `?h=` counts as none. One that is not empty and is no hash makes the address null. A path part after the ID that is no hash is ignored.
+- `videoseries` and `live_stream` are no IDs, although they have the length of one: YouTube's player takes them for a playlist and for the live stream of a channel.
 - The answer holds the provider, the ID and the hash. A start time, a playlist and everything else in the address is ignored.
 
 The player address is built from constants and the checked ID. Nothing of the original address is carried over.
@@ -1614,8 +1615,7 @@ The icons are drawn for this project.
 | 2026-12-25 | The slideshow is off by default and changes every 4 seconds | Nothing moves before the visitor asks for it | On; another interval | Open, #1582 |
 | 2026-12-25 | The slideshow waits while the mouse is over the stage | A visitor who points at an image looks at it | Wait only over a control; no wait | Open, #1584 |
 | 2026-12-25 | `video` and `embed` are on by default | An item of that type should show without another option | Off | Open, #1583, #1588 |
-| 2026-12-25 | A Vimeo ID is 1 to 12 digits, taken from the first path part that is all digits | Simple. It reads the wrong number from showcase and album addresses | A short list of address shapes, which the issue recommends | Open, #1587 |
-| 2026-12-25 | A Vimeo address is read by a list of shapes | Showcase and album addresses give the right video. The shapes are the ones in Vimeo's oEmbed documentation, with `/ondemand/`, and `/showcase/`, today's name of an album | The first path part that is all digits | Followed, #1587 |
+| 2026-12-25 | A Vimeo address is read by a list of shapes | Showcase and album addresses give the right video. The shapes are the ones in Vimeo's oEmbed documentation, with `/ondemand/`, and `/showcase/`, today's name of an album, and `/manage/videos/`, the address an author sees in their own account | The first path part that is all digits, which reads the wrong number from showcase and album addresses | Followed, #1587 |
 | 2026-12-25 | The YouTube player gets no scripting parameter | The library exchanges no messages with a frame | A parameter that allows it | Open, #1588 |
 | 2026-12-25 | A player frame gets `sandbox` only for a provider that works under it | Nobody has checked yet whether they do | Always; never | Open, #1588 |
 | 2026-12-25 | The size limits are 15,360 and 3,072 bytes | Set before any build existed | Limits from the measured size | Open, #1604 |

@@ -95,10 +95,16 @@ function readPlayer(
 		( type === 'vimeo' && refused.includes( 'videoHash' ) )
 			? null
 			: readVideoItem( { type, src: address, videoId, videoHash } );
-	if ( ! video || videoId === undefined ) {
-		return video && { src: address };
+	if ( ! video ) {
+		return null;
 	}
-	return { videoId, videoHash: type === 'vimeo' ? videoHash : undefined };
+	// Every key is there: a missing one would come from Object.prototype.
+	const isById = videoId !== undefined;
+	return {
+		src: isById ? undefined : address,
+		videoId,
+		videoHash: isById && type === 'vimeo' ? videoHash : undefined,
+	};
 }
 
 function readItem( input: unknown, options?: UrlOptions ): ItemEntry {

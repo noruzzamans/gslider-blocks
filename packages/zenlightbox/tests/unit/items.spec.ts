@@ -536,6 +536,35 @@ describe( 'the copies', () => {
 		Reflect.deleteProperty( Object.prototype, 'srcset' );
 	} );
 
+	it( 'take no field of a player from Object.prototype', () => {
+		const youtube = {
+			type: 'youtube',
+			src: 'https://youtu.be/dQw4w9WgXcQ',
+		};
+		const byId = { type: 'vimeo', videoId: '76979871' };
+		const evil = {
+			src: 'javascript:1',
+			videoId: 'evil',
+			videoHash: 'evil',
+		};
+		for ( const [ name, value ] of Object.entries( evil ) ) {
+			Object.defineProperty( Object.prototype, name, {
+				value,
+				configurable: true,
+			} );
+		}
+		const items = normalizeItems( [ youtube, byId ] ).map( ( { item } ) =>
+			Object.entries( item )
+		);
+		for ( const name of Object.keys( evil ) ) {
+			Reflect.deleteProperty( Object.prototype, name );
+		}
+		expect( items ).toEqual( [
+			Object.entries( youtube ),
+			Object.entries( byId ),
+		] );
+	} );
+
 	it( 'take an entry of any class and window', () => {
 		class Slide {
 			src = 'a.jpg';
