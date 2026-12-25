@@ -767,7 +767,7 @@ Icons are drawn for this project and built with `createSvg`. There is no icon fo
 | :--- | :--- | :--- |
 | `close` | Close button | #1557 |
 | `error` | Error state | #1564 |
-| `previous`, `next` | Arrows; a drawing each, so an icon of the page is not mirrored | #1565 |
+| `previous`, `next` | Arrows; a drawing each, as they look from left to right. From right to left the stylesheet turns both round, also those of the page | #1565, #1590 |
 | `enterFullscreen`, `exitFullscreen` | Fullscreen button | #1571 |
 | `thumbnails` | Thumbnail button | #1574 |
 | `zoomIn`, `zoomOut`, `zoomReset` | Zoom buttons | #1576 |

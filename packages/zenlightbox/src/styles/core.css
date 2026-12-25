@@ -554,6 +554,11 @@ dialog.zenlightbox[open] {
 	rotate: none;
 }
 
+/* The sides are logical already. Only the drawings have to turn round. */
+.zenlightbox[dir="rtl"] .zenlightbox-arrow .zenlightbox-icon {
+	transform: scaleX(-1);
+}
+
 /*
  * Never `transition: none` and no duration on the track: the engine sets the
  * time, and may wait for the end of the transition.

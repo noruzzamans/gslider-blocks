@@ -488,7 +488,7 @@ export function createCore( options?: ZenLightboxOptions ) {
 							: action,
 						'key'
 					);
-				} )
+				}, dir )
 			);
 			dialog.addEventListener( 'mousedown', guardMiddleButton, {
 				signal,

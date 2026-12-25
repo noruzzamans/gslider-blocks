@@ -90,6 +90,14 @@ function checkDeclaration( { prop, value, important, parent }: Declaration ) {
 			isToken !== selectors.includes( TOKENS ),
 			'a custom property elsewhere, or a rule among them',
 		],
+		[
+			// The sides come from logical properties, not from a second set.
+			prop !== 'transform' &&
+				selectors.some( ( selector ) =>
+					/\[\s*dir\b|:dir\(/i.test( selector )
+				),
+			'a direction with more than `transform`',
+		],
 		[ isToken && ! prop.startsWith( '--zenlightbox-' ), 'no prefix' ],
 	];
 	return problems.filter( ( [ is ] ) => is ).map( ( [ , text ] ) => text );
@@ -181,6 +189,13 @@ it.each( [
 	'.zenlightbox .a { border-top-left-radius: 0 }',
 	'.zenlightbox .a { inset: 0 1px 2px 3px }',
 	'.zenlightbox .a { text-align: left }',
+	'.zenlightbox .a { text-align: right }',
+	'.zenlightbox .a { float: left }',
+	'.zenlightbox .a { clear: right }',
+	'.zenlightbox .a { border-bottom-right-radius: 0 }',
+	'.zenlightbox[dir="rtl"] .a { inset-inline-start: 0 }',
+	'.zenlightbox[dir=rtl] .a { transform: none; margin: 0 }',
+	'.zenlightbox .b, .zenlightbox:dir(rtl) .a { margin: 0 }',
 	'.zenlightbox .a { background: url(a.png) }',
 	'.zenlightbox .a { color: color-mix(in srgb, red, blue) }',
 	'.zenlightbox .a { color: red !important }',
@@ -205,6 +220,7 @@ it.each( [
 	'.zenlightbox .a { inset: 0; margin: 0 auto; text-align: start }',
 	'@keyframes zenlightbox-fade { to { opacity: 0 } }',
 	'dialog.zenlightbox[open] { margin: 0 }',
+	'.zenlightbox[dir="rtl"] .a { transform: scaleX(-1) }',
 ] )( 'lets %s through', ( css ) => {
 	expect( check( css ) ).toEqual( [] );
 } );
