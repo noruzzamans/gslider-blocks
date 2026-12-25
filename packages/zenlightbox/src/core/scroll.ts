@@ -199,10 +199,11 @@ function isBodyInCharge( root: Element, body: Element | null ) {
 		styles[ 0 ]!.overflow === 'visible' &&
 		/auto|hidden|scroll/.test( styles[ 1 ]!.overflow ) &&
 		// Any containment keeps the overflow of the body to itself.
-		! styles.some( ( { contain, containerType } ) =>
-			/content|layout|paint|size|strict|style/.test(
-				`${ contain } ${ containerType }`
-			)
+		! styles.some(
+			( { contain, containerType, contentVisibility } ) =>
+				/content|layout|paint|size|strict|style/.test(
+					`${ contain } ${ containerType }`
+				) || /auto|hidden/.test( contentVisibility )
 		)
 	);
 }

@@ -281,6 +281,10 @@ for ( const [ name, content ] of [
 		'is a container',
 		'body { overflow: auto; container-type: inline-size }',
 	],
+	[
+		'is drawn when needed',
+		'body { overflow: auto; content-visibility: auto }',
+	],
 ] ) {
 	test( `the page keeps its place when a body as high as the window ${ name }`, async ( {
 		page,

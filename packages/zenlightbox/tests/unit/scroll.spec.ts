@@ -416,6 +416,7 @@ describe( 'the lock of the root', () => {
 			overflow: 'visible',
 			contain: 'none',
 			containerType: 'normal',
+			contentVisibility: 'visible',
 		};
 		const names = ( ofRoot: object, ofBody: object ) => {
 			vi.spyOn( window, 'getComputedStyle' ).mockImplementation(
@@ -444,6 +445,7 @@ describe( 'the lock of the root', () => {
 				{ overflow: 'clip visible' },
 				{ contain: 'layout' },
 				{ containerType: 'inline-size' },
+				{ contentVisibility: 'auto' },
 			] ) {
 				expect( names( other, { overflow } ) ).toBe( NAME );
 			}
@@ -451,6 +453,7 @@ describe( 'the lock of the root', () => {
 				{ contain: 'style' },
 				{ contain: 'strict' },
 				{ containerType: 'size' },
+				{ contentVisibility: 'auto' },
 			] ) {
 				expect( names( {}, { overflow, ...other } ) ).toBe( NAME );
 			}

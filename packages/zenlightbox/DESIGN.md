@@ -1348,7 +1348,7 @@ A modal dialog stops clicks and focus on the page behind, but not its scroll. `s
 - **A drag that starts on the background** is cancelled: Safari scrolls the page when it passes the edge of the window.
 - **No event is stopped.** A script of the page still gets each one.
 
-`scrollLock: 'root'` adds `overflow: hidden` on `<html>`, or on `<body>` where the window takes its overflow from there: when `<html>` is `visible`, `<body>` has `auto`, `scroll` or `hidden`, and neither has a containment. With the rule on `<html>` such a body would become a scroller of its own. One as high as the window would then lose the place on the page, and a sticky element would let go. A theme that insists on another overflow of the body with `!important` may keep the scroll of the window, and the place stays. The place of the scrollbar stays free through `scrollbar-gutter: stable`, and in Safari, which gives that place away, through `padding-inline-end`. Lightboxes that are open are counted, and the last one frees the root. An attribute that was not there before is gone afterwards. On paper the rules do not apply. The page is never scrolled by the library.
+`scrollLock: 'root'` adds `overflow: hidden` on `<html>`, or on `<body>` where the window takes its overflow from there: when `<html>` is `visible`, `<body>` has `auto`, `scroll` or `hidden`, and neither has a containment, also one through `container-type` or `content-visibility`. With the rule on `<html>` such a body would become a scroller of its own. One as high as the window would then lose the place on the page, and a sticky element would let go. A theme that insists on another overflow of the body with `!important` may keep the scroll of the window, and the place stays. The place of the scrollbar stays free through `scrollbar-gutter: stable`, and in Safari, which gives that place away, through `padding-inline-end`. Lightboxes that are open are counted, and the last one frees the root. An attribute that was not there before is gone afterwards. On paper the rules do not apply. The page is never scrolled by the library.
 
 Limits of `contain`, the default:
 
@@ -1364,7 +1364,7 @@ Limits of `root`:
 - In Safari, and only where it draws a classic scrollbar, an element fixed to the viewport grows by the width of the bar. With `dir="rtl"` on `<body>` instead of `<html>` the content moves by that width, and a `padding` of the theme on the end side of `<html>` is replaced.
 - In that Safari, a `transition` on every element, or a centred `max-width` on `<html>`, moves the content.
 - In Chrome and Firefox the free place of the scrollbar shows as a strip beside the dark layer.
-- In Chrome a block of `100vw` loses the width of the scrollbar.
+- In Chrome a block of `100vw` loses the width of the scrollbar. When it has a fixed ratio, what is below it moves up a little.
 - An element fixed to the bottom drops by the height of a horizontal scrollbar.
 - When a script moved the dialog with `moveBefore()` and then removes it, the page stays locked until the next call of a method.
 - A page that replaces `<html>` or calls `document.write()` loses the lock.
@@ -1624,7 +1624,7 @@ The icons are drawn for this project.
 | 2026-12-25 | The dialog shows its focus ring when the opener had one, and none after a click that gave the opener no focus | Safari draws a ring around the whole window after a click | The choice of the browser alone; no ring at all | Decided, #1560 |
 | 2026-12-25 | `!important` on the outline of the focus ring, and nowhere else | Many themes remove every outline with it, and a visitor with a keyboard would not see where they are | None: the ring is gone there | Decided, #1560 |
 | 2026-12-25 | The dialog resets the text styles that a page sets for its own text, but not font, weight, direction or language | Capitals, wide letters or a hidden pointer of the page are not meant for the lightbox; the others are the choice of the site or belong to the language | No reset; `all: initial` | Decided, #1560 |
-| 2026-12-25 | `className` drops names that start with `is-`, `has-` or `zenlightbox` | They are the states and parts of the library: `is-closing` from a site would hide the dialog | Any name | Decided, #1560 |
+| 2026-12-25 | `className` drops names that start with `is-`, `has-` or `zenlightbox` | They are the states and parts of the library: `is-open` from a site would take the fade away | Any name | Decided, #1560 |
 | 2026-12-25 | A theme that sets buttons with `!important` changes the controls | Of 29 installed themes one stretches the close button and one gives it other colours; none hides it. Fighting it would take `!important` in every rule, also from a site that wants its own look | `!important` on size and colours | Decided, #1560 |
 | 2026-12-25 | Touch zoom takes route A or route B | Only a run on real phones can tell | Version 1 without touch zoom | Open, #1551 |
 | 2026-12-25 | `--zenlightbox-font-size` is `max(0.875rem, 0.875em)` | With `rem` alone the text is 8.75 pixels in a theme that sets the root to 62.5 % and the body back to 16 pixels. With `em` alone it does not follow a visitor who asks for larger text when the theme sets the body in pixels. The larger of the two is right in both | `0.875rem`, `0.875em` | Decided, #1560 |
