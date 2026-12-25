@@ -11,6 +11,7 @@ import type {
 import type { Point } from '../engines/engine.js';
 import { createZoomController } from '../zoom/controller.js';
 import { filePixelWidth, itemMaxRatio, wheelRatio } from '../zoom/math.js';
+import { createPinchRecognizer } from '../zoom/pinch.js';
 
 /** The buttons that move a zoomed image, and the way it goes on the screen. */
 const PAN = [
@@ -109,6 +110,7 @@ function setup( api: ModuleApi ) {
 	let run: Run | null = null;
 	/** The ratio where a pinch of Safari began. */
 	let pinchStart: number | null = null;
+	let canDrag = true;
 	/** The fingers on the stage. */
 	const touches = new Set< number >();
 
@@ -148,8 +150,71 @@ function setup( api: ModuleApi ) {
 		);
 	}
 
+	/** The hand has pulled the zoomed image past its edge: the track follows. */
+	let isLeaving = false;
+	let isDragging = false;
+
+	/** The track follows a drag of a fitted image that no finger zooms. */
+	function fitDrag() {
+		const isFree = isLeaving || ( ratio <= 1 && ! pinch?.isHeld );
+		if ( isFree !== canDrag ) {
+			canDrag = isFree;
+			// The track of a single item never follows a drag.
+			if ( ! isFree || lightbox.items.length > 1 ) {
+				engine.setDragEnabled( isFree );
+			}
+		}
+	}
+
+	/** The track has gone on, and the new image is fitted, or it came back. */
+	function endLeaving() {
+		isLeaving = false;
+		fitDrag();
+	}
+
+	/** The ratio before the fingers came. */
+	let pinchFrom = 1;
+	const pinch = engine.capabilities.touchZoom
+		? null
+		: createPinchRecognizer( {
+				stage: api.elements.stage,
+				controller,
+				signal,
+				canLeave: () => lightbox.items.length > 1,
+				canTap: ( target ) =>
+					options.zoomDoubleTap === true &&
+					controller.maxRatio > 1 &&
+					// The end of a drag may bring another image.
+					! isDragging &&
+					!! attached?.media.contains( target ),
+				onStart() {
+					endRun();
+					isLeaving = false;
+					pinchFrom = ratio;
+					api.setState( 'zooming', true );
+					fitDrag();
+				},
+				onEnd( isCut ) {
+					api.setState( 'zooming', false );
+					if ( ! isCut && pinchFrom !== ratio ) {
+						sayLevel();
+					}
+				},
+				onLeave() {
+					isLeaving = true;
+					fitDrag();
+				},
+				onRelease() {
+					// The end of a drag comes after this, and then the `change`.
+					if ( ! isDragging ) {
+						endLeaving();
+					}
+				},
+		  } );
+
 	/** Ends a zoom by hand. Returns the ratio before it. */
 	function endRun() {
+		pinch?.stop();
 		if ( ! run ) {
 			return ratio;
 		}
@@ -163,6 +228,11 @@ function setup( api: ModuleApi ) {
 
 	/** Zooms by hand, once in each frame. */
 	function zoomByHand( to: number, { clientX, clientY }: MouseEvent ) {
+		if ( pinch?.isActive ) {
+			return;
+		}
+		// A glide.
+		pinch?.stop();
 		if ( ! run ) {
 			run = {
 				from: ratio,
@@ -359,16 +429,13 @@ function setup( api: ModuleApi ) {
 		}
 		if ( isZoomed !== previousRatio > 1 ) {
 			api.setState( 'zoomed', isZoomed );
-			// The track of a single item never follows a drag.
-			if ( isZoomed || lightbox.items.length > 1 ) {
-				engine.setDragEnabled( ! isZoomed );
-			}
+			fitDrag();
 		}
 		const { index } = attached ?? lightbox;
 		// On a change the position of the new item is said after it, and only the
 		// last text is heard.
 		// A zoom by hand says it once, at its end.
-		if ( ! run ) {
+		if ( ! run && ! pinch?.isActive ) {
 			sayLevel();
 		}
 		api.emit( 'zoom', { index, ratio, previousRatio } );
@@ -416,6 +483,12 @@ function setup( api: ModuleApi ) {
 		event.preventDefault();
 		return true;
 	} );
+	const stopDragstart = engine.on( 'dragstart', () => ( isDragging = true ) );
+	const stopDragend = engine.on( 'dragend', () => {
+		isDragging = false;
+		// The `change` of this drag comes in the same task.
+		queueMicrotask( endLeaving );
+	} );
 	const stopTaps = engine.on( 'tap', ( { target, x, y, pointerType } ) => {
 		// What a finger does is up to the zoom by touch.
 		if (
@@ -457,6 +530,8 @@ function setup( api: ModuleApi ) {
 
 	return () => {
 		stopTaps();
+		stopDragstart();
+		stopDragend();
 		leave();
 		observer?.disconnect();
 		controller.destroy();
@@ -472,6 +547,7 @@ export const zoom: ZenLightboxModule = Object.freeze( {
 		zoomMax: { type: 'number', min: 1, max: 8, default: 4 },
 		zoomClick: { type: 'boolean', default: true },
 		zoomWheel: { type: 'boolean', default: true },
+		zoomDoubleTap: { type: 'boolean', default: true },
 	} as const ),
 	setup,
 } );

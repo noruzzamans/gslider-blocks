@@ -8,6 +8,7 @@ import type {
 /** The members of a Swiper that the engine uses. */
 export interface SwiperInstance {
 	readonly realIndex: number;
+	readonly activeIndex: number;
 	readonly animating: boolean;
 	allowTouchMove: boolean;
 	slideTo( index: number, speed?: number, runCallbacks?: boolean ): unknown;
@@ -130,6 +131,10 @@ function createEngine(
 	let start: PointerEvent | null = null;
 	let frame = 0;
 
+	const isNear = ( x: number, y: number ) =>
+		!! start &&
+		Math.hypot( x - start.clientX, y - start.clientY ) < TAP_TOLERANCE;
+
 	/**
 	 * Tells the handlers when no code of Swiper runs any more: one of them may
 	 * destroy it, and it cannot bear that in the middle of its own event. That
@@ -179,6 +184,24 @@ function createEngine(
 				track.dispatchEvent( new Event( 'transitionend' ) );
 			}
 		} );
+	}
+
+	/**
+	 * Swiper has no call for this. Without the two marks it takes the pointer for
+	 * one that is up, whether it follows it by pointer or by touch events, and it
+	 * forgets the way so far: a release would turn the page. The next press sets
+	 * them again.
+	 */
+	function cancelDrag( current: SwiperInstance ) {
+		const { touchEventsData } = current as { touchEventsData?: object };
+		if ( touchEventsData ) {
+			Object.assign( touchEventsData, {
+				isTouched: false,
+				isMoved: false,
+			} );
+		}
+		current.slideTo( current.activeIndex );
+		setDragging( false );
 	}
 
 	function create() {
@@ -318,12 +341,7 @@ function createEngine(
 				'click',
 				( { target, clientX: x, clientY: y, detail, ctrlKey } ) => {
 					const pointerType =
-						press ??
-						( start &&
-						Math.hypot( x - start.clientX, y - start.clientY ) <
-							TAP_TOLERANCE
-							? start.pointerType
-							: null );
+						press ?? ( isNear( x, y ) ? start!.pointerType : null );
 					if ( pointerType !== null && detail < 2 && ! ctrlKey ) {
 						report( 'tap', { target, x, y, pointerType } );
 					}
@@ -345,6 +363,16 @@ function createEngine(
 						! ( target as Element ).closest( `.${ NO_DRAG }` )
 							? event
 							: null;
+				},
+				{ capture: true, signal }
+			);
+			// One that went away and came back has moved the zoomed image.
+			stage.addEventListener(
+				'pointermove',
+				( { clientX, clientY } ) => {
+					if ( ! isNear( clientX, clientY ) ) {
+						start = null;
+					}
 				},
 				{ capture: true, signal }
 			);
@@ -392,6 +420,9 @@ function createEngine(
 			canDrag = enabled;
 			if ( swiper ) {
 				swiper.allowTouchMove = enabled;
+				if ( isDragging && ! enabled ) {
+					cancelDrag( swiper );
+				}
 			}
 		},
 		on( type, handler ) {

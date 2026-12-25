@@ -192,6 +192,11 @@ export interface ZenLightboxOptions {
 	 * without it too.
 	 */
 	zoomWheel?: boolean;
+	/**
+	 * Two quick taps of a finger on the image zoom to that place, and back.
+	 * True by default.
+	 */
+	zoomDoubleTap?: boolean;
 	/** Items with a video file. True by default. */
 	video?: boolean;
 	/** YouTube and Vimeo items. True by default. */

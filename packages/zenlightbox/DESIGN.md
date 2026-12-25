@@ -915,7 +915,7 @@ packages/zenlightbox/
   "dependencies": {},
   "peerDependencies": { "swiper": ">=14" },
   "peerDependenciesMeta": { "swiper": { "optional": true } },
-  "sizeBudget": { "dist/zenlightbox.min.js": 15360, "dist/zenlightbox.min.css": 3072 },
+  "sizeBudget": { "dist/zenlightbox.min.js": 29900, "dist/zenlightbox.min.css": 4200 },
   "scripts": {
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit --project tests",
@@ -986,12 +986,12 @@ All of them are development dependencies. None reaches `dist/`.
 
 ### Size limits
 
-| File | Limit, gzip |
-| :--- | :--- |
-| `dist/zenlightbox.min.js` | 15,360 bytes |
-| `dist/zenlightbox.min.css` | 3,072 bytes |
+| File | Measured on 2026-12-25, gzip | Limit, gzip |
+| :--- | :--- | :--- |
+| `dist/zenlightbox.min.js` | 29,346 bytes | 29,900 bytes |
+| `dist/zenlightbox.min.css` | 4,110 bytes | 4,200 bytes |
 
-These are starting values, set before any code existed. #1604 measures the build and sets the final ones.
+Each limit is the measured size plus about 2 %. The field `sizeBudget` in `package.json` is what counts, and `npm run size` compares the build with it. A pull request that adds a feature and goes over a limit raises it there, changes this table, and gives both values, the measured size and the reason under the heading "Size limit" in its text. The measurement has every module of version 1 in it, with the whole touch zoom (#1579 to #1581).
 
 ## Engine contract
 
@@ -1058,7 +1058,7 @@ Rules for every engine:
 - The core does not trust the order: it ignores a `change` to the current index or to no item, a `settle` without a `change` before it, and every event before `mount()` has returned or after `destroy()`.
 - When `mount()` throws, `destroy()` is called once, and an error there is not told a second time. When another method throws, it is reported and the lightbox goes on; a `goTo()` that throws returns false.
 - The styles of the stage, the track and the slides belong to the engine. The core and the modules write no style property on those three elements.
-- `setDragEnabled( false )` stops the track from following the pointer. Whether it also ends a drag in progress is not part of the contract.
+- `setDragEnabled( false )` stops the track from following the pointer. It also cancels a drag in progress: the track goes back to the current item, `dragend` is told and no `change`, and the same press moves nothing more (#1579).
 - `duration` is in milliseconds; 0 means no animation. `createZoom` exists only when `capabilities.touchZoom` is true.
 
 The core turns `change` and `settle` into the public events of the same names. From `tap` it learns about a click on the empty stage, which closes, and on an image, which zooms. A fake engine in `tests/unit/helpers/fakeEngine.ts` has the same interface, so everything above the engine is tested without a slide engine (#1561).
@@ -1105,6 +1105,8 @@ What it sets (#1562 checks each against the documentation of the engine or its r
 
 - Its events reach the handlers when none of its code runs any more, in the same task: a handler may call `destroy()`, and the slider cannot bear that in the middle of its own event.
 - It ends a move in the `transitionend` of the track. When no transition runs, because a theme forbids them or a second move went back to the start, the engine sends that event itself in the next frame.
+- It has no call that cancels a drag. For `setDragEnabled( false )` the engine clears `isTouched` and `isMoved` in its `touchEventsData`, which its documentation does not name, and calls `slideTo()` with the current slide. `tests/browser/engine.spec.ts` guards this when the version changes.
+- A press that went 5 pixels away and came back is no `tap`: it has moved the zoomed image, and the stage has taken the pointer, so the click would count as one beside the image and close.
 - It leaves a `pointercancel` alone outside Safari. The engine ends the drag then.
 - Known limit: a drag that begins on a button with focus moves nothing until the pointer has left that button. The slider does this for every element it counts as a control.
 - A new list goes through `update( { slides } )`, which destroys the slider and creates it again at the index.
@@ -1142,9 +1144,19 @@ interface ZoomController {
 - `toggle` goes to the smaller of 2 and that limit, or back to 1.
 - All arithmetic is in pure functions in `src/zoom/math.ts`. For zero, negative, infinite or missing numbers they return the state unchanged.
 - The library's own controller writes `--zenlightbox-zoom-scale`, `--zenlightbox-zoom-x` and `--zenlightbox-zoom-y`; the stylesheet turns them into one `transform`.
-- While the ratio is above 1 the track does not follow a drag. The zoom resets on `change`, when the slide changes size, and at close.
+- While the ratio is above 1 the track does not follow a drag, unless the image is pulled past its edge. The zoom resets on `change`, when the slide changes size, and at close.
 
 Touch (pinch, one-finger pan, double tap) is the library's own work, route B of the two that #1551 compared: #1579, #1580 and #1581 build it in `src/zoom/pinch.ts`, on the library's own controller. A pan that begins at the edge of the image hands the finger over to the track. The zoom of the engine, route A, stays off. [Phone check of touch zoom](#phone-check-of-touch-zoom) has the reason.
+
+- `reduceGesture( state, input )` makes every decision and touches nothing. `createPinchRecognizer()` gives it the pointer events of the stage and carries out what it says, one write in each frame.
+- The first two fingers on the stage are the pinch; a third does not count. A mouse and a pen never pinch.
+- The place of the image is counted from the start of the pinch, not from the last frame. Near the fitted size the image is held in the centre, and steps added up would lose the detail between the fingers there.
+- The track gets its drag back when the image is fitted and the last of the two fingers is up.
+- One finger, a mouse or a pen moves a zoomed image. After 5 pixels it is decided once whether the gesture is a pan or belongs to the track: to the track when it goes more sideways than up or down and the image is at that edge. With a single item it is always a pan.
+- For the track the module calls `setDragEnabled( true )` in the middle of the press. When no `change` follows the `dragend` in the same task, it takes the drag back in a microtask.
+- Two quick taps of a finger on the image toggle the zoom around the second one. The pair is decided from time stamps when the second tap ends, so no timer runs and a single tap waits for nothing. On a zoomed image a tap may move less than 5 pixels, because it is a pan from there on.
+- After a pinch the finger that stays moves the image, with no second decision.
+- A quick release makes the image glide, up to its bounds, the next press, the wheel, a change of item or the close. Never under reduced motion.
 
 `zoomDoubleTap` is the only public name this step adds.
 
@@ -1523,11 +1535,17 @@ The frame has a `title`, a fixed `allow` list (`autoplay; encrypted-media; pictu
 | `PAN_STEP` | 80 | Pixels per pan button or arrow key press | #1576 |
 | `WHEEL_ZOOM_RATE` | 0.002 | Wheel | #1577 |
 | `PINCH_ZOOM_RATE` | 0.01 | Trackpad pinch | #1577 |
+| `PINCH_MIN_DISTANCE` | 10 | Two fingers that land closer than this start no pinch, in CSS pixels | #1579 |
+| `TAP_MAX_MS` | 300 | A finger that is longer on the image is no tap, in ms | #1581 |
+| `TAP_SLOP` | 10 | Nor is one that moves this far, in CSS pixels | #1581 |
+| `DOUBLE_TAP_MS` | 300 | Longest time from the end of one tap to the start of the next, in ms | #1581 |
+| `DOUBLE_TAP_DISTANCE` | 30 | Longest way between the two, in CSS pixels | #1581 |
+| `PAN_SLOP` | 5 | Way of a pointer on a zoomed image after which it is no press any more, in CSS pixels | #1580 |
+| `GLIDE_MIN_SPEED` | 0.3 | A slower pan does not glide, in CSS pixels per ms | #1580 |
+| `GLIDE_FRICTION` | 0.95 | What is left of the speed of a glide after each sixtieth of a second | #1580 |
 | `ZOOM_SETTLE_DELAY` | 150 | End of a wheel or trackpad gesture, in ms | #1577 |
 | `MAX_VIDEO_SOURCES` | 8 | Files of one video item | #1583 |
 | `MAX_VIDEO_TRACKS` | 16 | Tracks of one video item | #1583 |
-
-The constants of the touch gestures come with #1579, #1580 and #1581.
 
 #### Forbidden code
 
@@ -1703,7 +1721,7 @@ The icons are drawn for this project.
 | 2026-12-25 | A Vimeo address is read by a list of shapes | Showcase and album addresses give the right video. The shapes are the ones in Vimeo's oEmbed documentation, with `/ondemand/`, and `/showcase/`, today's name of an album, and `/manage/videos/`, the address an author sees in their own account | The first path part that is all digits, which reads the wrong number from showcase and album addresses | Followed, #1587 |
 | 2026-12-25 | The YouTube player gets no scripting parameter | The library exchanges no messages with a frame | A parameter that allows it | Open, #1588 |
 | 2026-12-25 | A player frame gets `sandbox` only for a provider that works under it | Nobody has checked yet whether they do | Always; never | Open, #1588 |
-| 2026-12-25 | The size limits are 15,360 and 3,072 bytes | Set before any build existed | Limits from the measured size | Open, #1604 |
+| 2026-12-25 | The size limits are the measured size plus about 2 %: 29,900 and 4,200 bytes | The first plan of 15,360 and 3,072 bytes was made before any build existed. The script without a single module has 19,177 bytes, so the plan would cost features | The first plan; a round of savings, which found 126 bytes in the source; a second minifier, which saves 1,312 bytes and is one more tool in the build | Decided, #1604 |
 | 2026-12-25 | Security reports go to private channels: e-mail and the private reporting form of the repository | A report, its fix and its notice stay in one private place | E-mail only | Open, #1610 |
 | 2026-12-25 | The npm package contains the source maps | They help a developer who debugs | No maps, which makes the package smaller | Open, #1629 |
 | 2026-12-25 | The first publish on npm is version `0.1.0` | One path for every release | A placeholder version before it | Open, #1631 |
@@ -1723,6 +1741,7 @@ The icons are drawn for this project.
 | 2026-12-25 | Both providers ship without `sandbox` for now | `demo/embed-check.html` compares a frame with and without it. No browser was checked yet: Chromium, Firefox and WebKit are all open, for both providers | The tokens without a check | Open, #1588 |
 | 2026-12-25 | A new list ends a player, also when its video is in the new list | The item gets another slide, and a frame that moves in the page loads again | Keeping it, which would ask the video host again without a press | Decided, #1588 |
 | 2026-12-25 | Touch zoom takes route B, the library's own gestures | With the engine's zoom, a drag at the edge of a zoomed image that does not begin outward never brought the next item, in three browser engines. No parameter changed it in Chrome | Route A, the zoom of the engine | Decided, #1551 |
+| 2026-12-25 | A pinch cancels a drag through the private marks of the slider | Its parameters `shortSwipes` and `longSwipes` are documented, but the first finger would stay a drag that goes on once the image is fitted again | The two parameters | Decided, #1579 |
 
 An issue that settles an open entry adds a new line with its date and leaves the old one in place.
 
