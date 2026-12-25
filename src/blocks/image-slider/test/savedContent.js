@@ -135,7 +135,7 @@ describe( 'Old content of the Image Slider', () => {
 
 	// Up to 1.1.9 a gap of 0, the default, was printed as 20 on desktops and
 	// tablets. The version that reads such a slider keeps the 0, so saving it
-	// again takes the gap away. What it becomes is not frozen, it is a bug.
+	// again takes the gap away. What it becomes is not frozen, it is a bug: #1764.
 	it.failing.each( old.filter( ( { losesGap } ) => losesGap ) )(
 		'keeps the slider settings of $file',
 		( { file } ) => {
