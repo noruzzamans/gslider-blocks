@@ -23,6 +23,9 @@ const open = ( page: Page, options: { closeOnBackdrop?: boolean } = {} ) =>
 		return lightbox.open();
 	}, options );
 
+/** An empty place of the stage, to the left of the image. */
+const BESIDE = { x: 60, y: 450 };
+
 const events = ( page: Page ) =>
 	page.evaluate( () => ( window as unknown as { log: string[] } ).log );
 
@@ -80,7 +83,7 @@ test( 'each way to close has its cause', async ( { page } ) => {
 	const ways: Record< string, () => Promise< unknown > > = {
 		button: () => button.click(),
 		escape: () => page.keyboard.press( 'Escape' ),
-		backdrop: () => page.mouse.click( 300, 300 ),
+		backdrop: () => page.mouse.click( BESIDE.x, BESIDE.y ),
 		api: () => timeClose( page ),
 	};
 	for ( const [ cause, close ] of Object.entries( ways ) ) {
@@ -102,16 +105,16 @@ test( 'a click counts only where it began and ended', async ( { page } ) => {
 	await open( page );
 	const close = { x: 1280 - 38, y: 38 };
 	for ( const [ from, to ] of [
-		[ { x: 300, y: 300 }, close ],
-		[ close, { x: 300, y: 300 } ],
+		[ BESIDE, close ],
+		[ close, BESIDE ],
 	] as const ) {
 		await page.mouse.move( from.x, from.y );
 		await page.mouse.down();
 		await page.mouse.move( to.x, to.y );
 		await page.mouse.up();
 	}
-	await page.mouse.click( 300, 300, { button: 'right' } );
-	await page.mouse.click( 300, 300, { button: 'middle' } );
+	await page.mouse.click( BESIDE.x, BESIDE.y, { button: 'right' } );
+	await page.mouse.click( BESIDE.x, BESIDE.y, { button: 'middle' } );
 	expect( await events( page ) ).toEqual( [ 'open' ] );
 } );
 
@@ -124,7 +127,7 @@ test( 'a double click on the opener leaves it open', async ( { page } ) => {
 
 test( 'a click on the background can be left out', async ( { page } ) => {
 	await open( page, { closeOnBackdrop: false } );
-	await page.mouse.click( 300, 300 );
+	await page.mouse.click( BESIDE.x, BESIDE.y );
 	expect( await events( page ) ).toEqual( [ 'open' ] );
 	await page.keyboard.press( 'Escape' );
 	await expect( page.locator( 'dialog' ) ).toHaveCount( 0 );

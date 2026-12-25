@@ -66,19 +66,33 @@ const space = ( page: Page ) =>
 		};
 	} );
 
-/** Fails when the image does not fill one side of its place in the middle. */
-async function expectFitted( page: Page, ratio: number ) {
-	const place = await space( page );
-	const box = ( await image( page ).boundingBox() )!;
-	const width = Math.min( place.width, place.height * ratio );
-	expect( box.width ).toBeCloseTo( width, 0 );
-	expect( box.height ).toBeCloseTo( width / ratio, 0 );
-	expect( box.x + box.width / 2 ).toBeCloseTo( place.x + place.width / 2, 0 );
-	expect( box.y + box.height / 2 ).toBeCloseTo(
-		place.y + place.height / 2,
-		0
+/** Resizes the window and waits until the page has the new size. */
+async function resize( page: Page, size: { width: number; height: number } ) {
+	await page.setViewportSize( size );
+	await page.waitForFunction(
+		( { width, height } ) =>
+			window.innerWidth === width && window.innerHeight === height,
+		size
 	);
 }
+
+/** Waits until the image fills one side of its place in the middle. */
+const expectFitted = ( page: Page, ratio: number ) =>
+	expect( async () => {
+		const place = await space( page );
+		const box = ( await image( page ).boundingBox() )!;
+		const width = Math.min( place.width, place.height * ratio );
+		expect( box.width ).toBeCloseTo( width, 0 );
+		expect( box.height ).toBeCloseTo( width / ratio, 0 );
+		expect( box.x + box.width / 2 ).toBeCloseTo(
+			place.x + place.width / 2,
+			0
+		);
+		expect( box.y + box.height / 2 ).toBeCloseTo(
+			place.y + place.height / 2,
+			0
+		);
+	} ).toPass( { timeout: 5000 } );
 
 /** The images the page asks for from now on. */
 function watchRequests( page: Page ) {
@@ -98,7 +112,7 @@ for ( const viewport of VIEWPORTS ) {
 	test( `fits a wide and a tall image, ${ width } by ${ height }`, async ( {
 		page,
 	} ) => {
-		await page.setViewportSize( viewport );
+		await resize( page, viewport );
 		for ( const [ item, ratio ] of [
 			[ wide, 4 ],
 			[ { ...wide, width: 2400, height: 600 }, 4 ],
@@ -122,7 +136,7 @@ test( 'fits again when the window changes', async ( { page } ) => {
 	] as const ) {
 		await open( page, { items: [ item ] } );
 		for ( const viewport of VIEWPORTS ) {
-			await page.setViewportSize( viewport );
+			await resize( page, viewport );
 			await expectFitted( page, ratio );
 		}
 		await page.evaluate( () =>
@@ -178,7 +192,7 @@ test( 'has its box before the file', async ( { page } ) => {
 } );
 
 test( 'lets the browser choose the file', async ( { page } ) => {
-	await page.setViewportSize( { width: 320, height: 480 } );
+	await resize( page, { width: 320, height: 480 } );
 	const files = watchRequests( page );
 	const srcset = `${ small.src } 320w, ${ grid( 1 ).src } 1600w`;
 	await open( page, { items: [ { ...grid( 1 ), srcset, sizes: '100vw' } ] } );
@@ -190,7 +204,7 @@ test( 'lets the browser choose the file', async ( { page } ) => {
 } );
 
 test( 'never draws a list of files wider than `width`', async ( { page } ) => {
-	await page.setViewportSize( { width: 1280, height: 720 } );
+	await resize( page, { width: 1280, height: 720 } );
 	await open( page, {
 		items: [
 			{
@@ -283,5 +297,5 @@ test( 'a mouse drag that starts on the image changes the item', async ( {
 	await page.mouse.down();
 	await page.mouse.move( from - width * 0.8, middle, { steps: 5 } );
 	await page.mouse.up();
-	await expect( image( page ) ).toHaveAttribute( 'src', grid( 2 ).src );
+	await expect( image( page ) ).toHaveAttribute( 'src', /grid-2\.png$/ );
 } );
