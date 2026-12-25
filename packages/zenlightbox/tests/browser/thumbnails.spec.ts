@@ -131,13 +131,20 @@ test( 'a few stand in the middle, large enough for a finger', async ( {
 } );
 
 test( 'one item has no row, and the whole height', async ( { page } ) => {
+	const stageHeight = async () => {
+		await expect( page.locator( '.zenlightbox' ) ).toHaveClass( /is-open/ );
+		return ( await page.locator( '.zenlightbox-stage' ).boundingBox() )!
+			.height;
+	};
+	await open( page, 1, { thumbnails: false } );
+	const without = await stageHeight();
+	await page.evaluate( () =>
+		( window as unknown as Shared ).lightbox.destroy()
+	);
+	await expect( page.locator( '.zenlightbox' ) ).toHaveCount( 0 );
 	await open( page, 1 );
-	await expect( page.locator( '.zenlightbox' ) ).toHaveClass( /is-open/ );
+	expect( await stageHeight() ).toBe( without );
 	await expect( row( page ) ).toBeHidden();
-	const { height } = ( await page
-		.locator( '.zenlightbox-stage' )
-		.boundingBox() )!;
-	expect( height ).toBeCloseTo( page.viewportSize()!.height, 0 );
 	// The row goes with a list that has become short, and focus stays inside.
 	const setItems = ( count: number ) =>
 		page.evaluate(
@@ -201,9 +208,14 @@ test( 'the focus ring stands on a dark band beside the picture', async ( {
 	page,
 } ) => {
 	await open( page, 4 );
-	await page.keyboard.press( 'Shift+Tab' );
+	// The row comes after the arrows. Shift+Tab from the dialog itself would
+	// go to the bar of the browser first.
+	await page.locator( '.zenlightbox-arrow--next' ).focus();
+	for ( const number of [ 1, 2, 3, 4 ] ) {
+		await page.keyboard.press( 'Tab' );
+		await expect( thumbnail( page, number ) ).toBeFocused();
+	}
 	const last = thumbnail( page, 4 );
-	await expect( last ).toBeFocused();
 	expect(
 		await last.evaluate( ( button ) => {
 			const { outlineStyle, outlineWidth, outlineOffset, boxShadow } =
