@@ -412,6 +412,42 @@ describe( 'opening', () => {
 		} );
 	} );
 
+	it( 'runs on the Swiper of the binding, not on a later one', () => {
+		const { Swiper } = window;
+		const { wrapper, links, getEntries } = createSlider();
+		bindSliderLightbox( wrapper, { getEntries } );
+		window.Swiper = function Swiper5() {};
+		expect( click( links[ 0 ] ) ).toEqual( TAKEN );
+		expect( created[ 0 ].options.engine.Swiper ).toBe( Swiper );
+	} );
+
+	it( 'opens when a later script took Swiper away', () => {
+		const { Swiper } = window;
+		const { wrapper, links, getEntries } = createSlider();
+		bindSliderLightbox( wrapper, { getEntries } );
+		delete window.Swiper;
+		expect( click( links[ 0 ] ) ).toEqual( TAKEN );
+		expect( created[ 0 ].options.engine.Swiper ).toBe( Swiper );
+	} );
+
+	it( 'takes a Swiper that comes after the binding, and keeps it', () => {
+		const { Swiper } = window;
+		delete window.Swiper;
+		const { wrapper, links, getEntries } = createSlider();
+		const settings = { getEntries, options: { loop: false } };
+		bindSliderLightbox( wrapper, settings );
+		expect( click( links[ 0 ] ) ).toEqual( UNTOUCHED );
+
+		window.Swiper = Swiper;
+		expect( click( links[ 0 ] ) ).toEqual( TAKEN );
+
+		// Another option makes a new lightbox.
+		window.Swiper = function Swiper5() {};
+		settings.options.loop = true;
+		click( links[ 0 ] );
+		expect( created.at( -1 ).options.engine.Swiper ).toBe( Swiper );
+	} );
+
 	it( 'opens from the links of another selector', () => {
 		const { wrapper } = createSlider();
 		const link = document.getElementById( 'plain' );
@@ -809,6 +845,26 @@ describe( 'embedToItem', () => {
 			)
 		);
 		expect( item ).toMatchObject( { poster: '/p.jpg', alt: 'A talk' } );
+	} );
+
+	it.each( [
+		[ 'data-src="/p.jpg"', '/p.jpg' ],
+		[ 'data-lazy-src="https://a.test/p.jpg"', 'https://a.test/p.jpg' ],
+		[ 'data-src="javascript:alert(1)"', undefined ],
+		[
+			'data-src="data:image/gif;base64,R0lGOD" data-src2="/p.jpg"',
+			undefined,
+		],
+		[ '', undefined ],
+	] )( 'looks behind a placeholder: %s', ( attributes, poster ) => {
+		const item = embedToItem(
+			makeBox(
+				'youtube',
+				'dQw4w9WgXcQ',
+				`<img class="gslider-embed-video-poster" src="data:image/gif;base64,R0lGOD" ${ attributes } alt="">`
+			)
+		);
+		expect( item.poster ).toBe( poster );
 	} );
 
 	it.each( [
