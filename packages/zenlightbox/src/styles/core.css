@@ -266,7 +266,8 @@ dialog.zenlightbox[open] {
 		.zenlightbox-close,
 		.zenlightbox-arrow,
 		.zenlightbox-pan-button,
-		.zenlightbox-error-retry
+		.zenlightbox-error-retry,
+		.zenlightbox-embed-play
 	) {
 	position: relative;
 	inset: auto;
@@ -318,7 +319,8 @@ dialog.zenlightbox[open] {
 			.zenlightbox-close,
 			.zenlightbox-arrow,
 			.zenlightbox-pan-button,
-			.zenlightbox-error-retry
+			.zenlightbox-error-retry,
+			.zenlightbox-embed-play
 		):hover {
 		background: var(--zenlightbox-control-background-hover);
 	}
@@ -330,7 +332,8 @@ dialog.zenlightbox[open] {
 		.zenlightbox-close,
 		.zenlightbox-arrow,
 		.zenlightbox-pan-button,
-		.zenlightbox-error-retry
+		.zenlightbox-error-retry,
+		.zenlightbox-embed-play
 	):is(:active, :focus-visible) {
 	background: var(--zenlightbox-control-background-hover);
 }
@@ -341,7 +344,8 @@ dialog.zenlightbox[open] {
 		.zenlightbox-close,
 		.zenlightbox-arrow,
 		.zenlightbox-pan-button,
-		.zenlightbox-error-retry
+		.zenlightbox-error-retry,
+		.zenlightbox-embed-play
 	):disabled {
 	background: var(--zenlightbox-control-background);
 	opacity: 0.5;
@@ -360,6 +364,8 @@ dialog.zenlightbox[open] {
 		.zenlightbox-arrow,
 		.zenlightbox-pan-button,
 		.zenlightbox-error-retry,
+		.zenlightbox-embed-play,
+		.zenlightbox-embed-frame,
 		.zenlightbox-caption,
 		.zenlightbox-video
 	):focus-visible {
@@ -381,7 +387,8 @@ dialog.zenlightbox[open] {
 		.zenlightbox-close,
 		.zenlightbox-arrow,
 		.zenlightbox-pan-button,
-		.zenlightbox-error-retry
+		.zenlightbox-error-retry,
+		.zenlightbox-embed-play
 	):focus-visible {
 	outline-offset: max(
 		var(--zenlightbox-focus-offset),

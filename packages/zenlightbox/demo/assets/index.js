@@ -81,6 +81,23 @@ const withVideo = createLightbox( {
 } );
 video.addEventListener( 'click', () => withVideo.open( 0, { opener: video } ) );
 
+// What the addresses carry besides the video must not reach the player.
+const players = document.getElementById( 'open-players' );
+const withPlayers = createLightbox( {
+	items: [
+		{
+			src: 'https://www.youtube.com/watch?v=M7lc1UVf-VE&list=PL0123456789&t=42&si=demo&autoplay=0',
+			alt: 'A talk about players',
+			poster: '/tests/fixtures/wide.png',
+		},
+		{ src: 'https://vimeo.com/76979871?share=copy&autoplay=0#t=42s' },
+		...items,
+	],
+} );
+players.addEventListener( 'click', () =>
+	withPlayers.open( 0, { opener: players } )
+);
+
 // Its button is gone when the lightbox closes: focus goes to the part around it.
 const removed = document.getElementById( 'open-removed' );
 const withFallback = createLightbox( {
