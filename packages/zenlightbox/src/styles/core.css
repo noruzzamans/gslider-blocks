@@ -93,6 +93,60 @@ dialog.zenlightbox[open] {
 }
 
 /*
+ * The engine writes the style attribute of these three. They take no `gap`, no
+ * `transform` and no margin that would put a slide beside its place.
+ */
+.zenlightbox .zenlightbox-stage {
+	position: relative;
+	z-index: 0;
+	grid-area: stage;
+	display: block;
+	box-sizing: border-box;
+	inline-size: 100%;
+	min-inline-size: 0;
+	max-inline-size: none;
+	block-size: 100%;
+	min-block-size: 0;
+	max-block-size: none;
+	margin: 0;
+	padding: 0;
+	/* Unlike "hidden" it cannot be scrolled, not even by focus. */
+	overflow: clip;
+	touch-action: none;
+}
+
+.zenlightbox .zenlightbox-track {
+	position: relative;
+	z-index: auto;
+	display: flex;
+	flex-flow: row nowrap;
+	gap: 0;
+	align-items: stretch;
+	justify-content: flex-start;
+	box-sizing: border-box;
+	inline-size: 100%;
+	max-inline-size: none;
+	block-size: 100%;
+	max-block-size: none;
+	margin: 0;
+	padding: 0;
+}
+
+.zenlightbox .zenlightbox-slide {
+	position: relative;
+	z-index: auto;
+	display: block;
+	flex: none;
+	box-sizing: border-box;
+	inline-size: 100%;
+	max-inline-size: none;
+	block-size: 100%;
+	max-block-size: none;
+	margin: 0;
+	padding: var(--zenlightbox-stage-padding);
+}
+
+/*
  * Every control. A later one joins the lists and brings its place only. The
  * size is a minimum: a button with text grows with it. The padding leaves an
  * icon button at exactly that size.
@@ -279,6 +333,16 @@ dialog.zenlightbox[open] {
 	translate: none;
 	scale: none;
 	rotate: none;
+}
+
+/*
+ * Never `transition: none` and no duration on the track: the engine sets the
+ * time, and may wait for the end of the transition.
+ */
+@media (prefers-reduced-motion: no-preference) {
+	.zenlightbox .zenlightbox-track {
+		transition-property: transform;
+	}
 }
 
 /* A transition can turn round when the lightbox closes amid the fade in. */
