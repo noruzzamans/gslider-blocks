@@ -4,6 +4,8 @@
  * 1. A block never uses another block's files, in JS, SCSS or PHP.
  * 2. Shared code never uses a block's files, and never names a block.
  * 3. `src/components/` uses neither blocks nor the shared slider code.
+ * 4. The ZenLightbox package and the plugin source stay apart: neither
+ *    imports the other, and the library names nothing of the plugin.
  *
  * KNOWN_DEBT lists the places that break a rule today. Fix one, remove it
  * from the list. Never add to the list: move the code to a shared folder.
@@ -41,18 +43,26 @@ const BLOCK_NAME = new RegExp(
 /**
  * Lists the source files under a folder, tests left out.
  *
- * @param {string} folder Folder, relative to the plugin root.
+ * @param {string}   folder            Folder, relative to the plugin root.
+ * @param {Object}   [only]            Which files to list.
+ * @param {RegExp}   [only.extensions] Matches the names of the files to list.
+ * @param {string[]} [only.skip]       Names of the folders to leave out.
  * @return {string[]} File paths, relative to the plugin root.
  */
-const filesIn = ( folder ) =>
+const filesIn = (
+	folder,
+	{ extensions = /\.(js|scss|php)$/, skip = [ 'test' ] } = {}
+) =>
 	fs
 		.readdirSync( path.join( ROOT, folder ), { withFileTypes: true } )
 		.flatMap( ( entry ) => {
 			const file = `${ folder }/${ entry.name }`;
 			if ( entry.isDirectory() ) {
-				return entry.name === 'test' ? [] : filesIn( file );
+				return skip.includes( entry.name )
+					? []
+					: filesIn( file, { extensions, skip } );
 			}
-			return /\.(js|scss|php)$/.test( entry.name ) ? [ file ] : [];
+			return extensions.test( entry.name ) ? [ file ] : [];
 		} )
 		.sort();
 
@@ -135,6 +145,57 @@ const phpBlocksOf = ( file ) => {
 const without = ( files, debt ) =>
 	files.filter( ( file ) => ! KNOWN_DEBT[ debt ].includes( file ) );
 
+const PACKAGE = 'packages/zenlightbox';
+
+/** A comment or a string. `/// <reference` is kept: it is an import. */
+const COMMENT_OR_STRING =
+	/\/\*[\s\S]*?\*\/|(?<!\/)\/\/(?!\/\s*<reference).*|'(?:\\[\s\S]|[^'\\\n])*'|"(?:\\[\s\S]|[^"\\\n])*"|`(?:\\[\s\S]|[^`\\])*`/g;
+
+/**
+ * The raw import targets and all quoted strings of a JS, TS or CSS file.
+ * Every string is taken out first, so that an import in a comment or in a
+ * text does not count.
+ *
+ * @param {string} file File path.
+ * @param {string} text Content of the file.
+ * @return {{imports: string[], strings: string[]}} Targets and strings.
+ */
+const targetsOf = ( file, text = read( file ) ) => {
+	const strings = [];
+	const code = (
+		file.endsWith( '.css' )
+			? text.replace( /\burl\(\s*([^\s'")]+)\s*\)/g, 'url("$1")' )
+			: text
+	).replace( COMMENT_OR_STRING, ( token ) =>
+		token.startsWith( '/' )
+			? ' '
+			: `"${ strings.push( token.slice( 1, -1 ) ) - 1 }"`
+	);
+	const pattern =
+		/(?:\bfrom|\b(?:import|require)\s*\(?|@import\s+url\(|<reference\s+(?:path|types)=)\s*"(\d+)"/g;
+	return {
+		imports: [ ...code.matchAll( pattern ) ].map(
+			( [ , index ] ) => strings[ index ]
+		),
+		strings,
+	};
+};
+
+const isRelative = ( target ) => /^\.\.?(\/|$)/.test( target );
+
+/**
+ * Tells whether a relative target lies outside a folder of the package.
+ *
+ * @param {string} file     The file that holds the target.
+ * @param {string} target   Relative path.
+ * @param {string} [folder] The folder to stay in.
+ * @return {boolean} True when the target is outside.
+ */
+const leavesPackage = ( file, target, folder = PACKAGE ) =>
+	! `${ path.posix.join( path.posix.dirname( file ), target ) }/`.startsWith(
+		`${ folder }/`
+	);
+
 describe( 'code boundaries', () => {
 	const blockFiles = filesIn( 'src/blocks' );
 	const blockPhp = filesIn( 'includes/Blocks' );
@@ -211,6 +272,166 @@ describe( 'code boundaries', () => {
 		expect(
 			KNOWN_DEBT[ 'a block name' ].filter(
 				( file ) => ! namesABlock.includes( file )
+			)
+		).toEqual( [] );
+	} );
+} );
+
+describe( 'boundary of the ZenLightbox package', () => {
+	const packageFiles = filesIn( PACKAGE, {
+		extensions: /\.(ts|mjs|js|css)$/,
+		// Dependencies, the build and the output of test runs.
+		skip: read( `${ PACKAGE }/.gitignore` )
+			.split( '\n' )
+			.filter( Boolean )
+			.map( ( line ) => path.posix.basename( line ) ),
+	} );
+	const libraryFiles = packageFiles.filter( ( file ) =>
+		file.startsWith( `${ PACKAGE }/src/` )
+	);
+
+	it( 'the helpers find every import and where it leads', () => {
+		const imports = ( text, file = 'a.ts' ) =>
+			targetsOf( file, text ).imports;
+		[
+			"import 'x';",
+			'import "x";',
+			"import a, { b } from 'x';",
+			"import {\n\ta,\n\tb,\n} from 'x';",
+			"import type { A } from 'x';",
+			"import a = require( 'x' );",
+			"export * from 'x';",
+			"export type { A } from 'x';",
+			"const a = await import( /* why */ 'x' );",
+			'const a = await import( `x` );',
+			"type A = import( 'x' ).A;",
+			"/* why */ import 'x';",
+			'/// <reference types="x" />',
+		].forEach( ( text ) =>
+			expect( [ text, imports( text ) ] ).toEqual( [ text, [ 'x' ] ] )
+		);
+		[
+			"@import 'x';",
+			'@import "x" layer( a );',
+			"@import url( 'x' );",
+			'@import url("x");',
+			'@import url(x);',
+		].forEach( ( text ) =>
+			expect( [ text, imports( text, 'a.css' ) ] ).toEqual( [
+				text,
+				[ 'x' ],
+			] )
+		);
+		[
+			"// import 'x';",
+			"/**\n * import 'x';\n */",
+			'const a = "import \'x\'";',
+			'const a = `not from "${ b }"`;',
+			"Array.from( 'x' );",
+		].forEach( ( text ) =>
+			expect( [ text, imports( text ) ] ).toEqual( [ text, [] ] )
+		);
+
+		const code = `${ PACKAGE }/src/core/a.ts`;
+		const script = `${ PACKAGE }/scripts/build.mjs`;
+		[
+			[ code, './b', false ],
+			[ code, '../../package.json', false ],
+			[ code, '../../../../src/carousel/x', true ],
+			[ code, '../../..', true ],
+			[ code, '../../../mcp-server/x', true ],
+			[ code, '../../../zenlightbox-other/x', true ],
+			[ script, '..', false ],
+			[ script, '../..', true ],
+		].forEach( ( [ file, target, leaves ] ) =>
+			expect( [ file, target, leavesPackage( file, target ) ] ).toEqual( [
+				file,
+				target,
+				leaves,
+			] )
+		);
+	} );
+
+	it( 'the package uses nothing of the plugin', () => {
+		const aliases = Object.keys(
+			JSON.parse( read( 'jsconfig.json' ) ).compilerOptions.paths
+		).map( ( alias ) => alias.replace( /\*$/, '' ) );
+		const isOfPlugin = ( target ) =>
+			[ '@wordpress/', ...aliases ].some( ( start ) =>
+				target.startsWith( start )
+			);
+		// Scripts and config files read files by path, stylesheets by url().
+		const readsPaths = ( file ) =>
+			/^scripts\/|^[^/]+$|\.config\.\w+$|\.css$/.test(
+				path.posix.relative( PACKAGE, file )
+			);
+
+		expect( libraryFiles ).not.toEqual( [] );
+		expect(
+			packageFiles.flatMap( ( file ) => {
+				const { imports, strings } = targetsOf( file );
+				const isLibrary = libraryFiles.includes( file );
+				const wrong = [
+					...imports.filter( ( target ) =>
+						isRelative( target )
+							? leavesPackage(
+									file,
+									target,
+									isLibrary ? `${ PACKAGE }/src` : PACKAGE
+							  )
+							: isLibrary || isOfPlugin( target )
+					),
+					...( readsPaths( file ) ? strings : [] ).filter(
+						( target ) =>
+							isRelative( target ) &&
+							leavesPackage( file, target )
+					),
+				];
+				return [ ...new Set( wrong ) ].map(
+					( target ) => `${ file }: ${ target }`
+				);
+			} )
+		).toEqual( [] );
+	} );
+
+	it( 'the plugin source does not import the package', () => {
+		const own = path.relative( ROOT, __filename );
+		const source = [
+			...filesIn( 'src', { extensions: /./, skip: [] } ),
+			'webpack.config.js',
+			'webpack.config.admin.js',
+			'jsconfig.json',
+		].filter( ( file ) => file !== own );
+		expect(
+			source.filter(
+				( file ) =>
+					read( file ).includes( PACKAGE ) ||
+					targetsOf( file ).imports.some( ( target ) =>
+						/^zenlightbox(\/|$)/.test( target )
+					)
+			)
+		).toEqual( [] );
+		expect(
+			filesIn( 'includes', { extensions: /\.php$/, skip: [] } ).filter(
+				( file ) => read( file ).includes( PACKAGE )
+			)
+		).toEqual( [] );
+	} );
+
+	it( 'the library names nothing of the plugin', () => {
+		const name = new RegExp(
+			`${ BLOCK_NAME.source }|gslider|fslightbox`,
+			'i'
+		);
+		expect(
+			libraryFiles.flatMap( ( file ) =>
+				read( file )
+					.split( '\n' )
+					.flatMap( ( line, index ) =>
+						name.test( line )
+							? [ `${ file }:${ index + 1 }: ${ line.trim() }` ]
+							: []
+					)
 			)
 		).toEqual( [] );
 	} );

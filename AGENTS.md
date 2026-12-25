@@ -35,7 +35,8 @@ gslider-blocks/
 │   └── utils/                 # Helpers (useBlockIdGenerator, getCustomCss, loadGoogleFont, etc.)
 ├── patterns/                  # Modular Gutenberg Block Pattern templates
 ├── packages/                  # Monorepo packages
-│   └── mcp-server/            # Local Model Context Protocol stdio server for AI tools & template resources
+│   ├── mcp-server/            # Local Model Context Protocol stdio server for AI tools & template resources
+│   └── zenlightbox/           # ZenLightbox, the lightbox library (TypeScript, own build and tests)
 ├── admin/                     # Admin SCSS stylesheets
 ├── assets/                    # Compiled assets, vector SVGs, vendor libraries (Swiper, fsLightbox)
 ├── build/                     # Compiled Gutenberg blocks output directory
@@ -76,6 +77,8 @@ When developing or modifying code in this repository, reference the dedicated wo
 - `npm run zip` : Generate distributable plugin zip archive
 - `npm run mcp:build` : Build local MCP TypeScript server and schemas
 - `npm run mcp:test` : Run MCP schema drift test
+- `npm run zenlightbox:build` : Build the ZenLightbox package into its own `dist/`
+- `npm run zenlightbox:test` : Run the unit tests of the ZenLightbox package
 - `npm run test:e2e` : Use every slider in a real browser on a throwaway WordPress (see `tests/e2e/README.md`)
 - `npm run defaults:generate` : Regenerate REST PHP defaults from block schemas
 - `npm run makepot` : Regenerate `languages/gslider-blocks.pot` (requires WP-CLI 2.5+)
@@ -118,6 +121,11 @@ When developing or modifying code in this repository, reference the dedicated wo
       - Exposes tools (`gslider_ping`, `gslider_list_blocks`, `gslider_get_block_schema`) and template resources (`gslider://templates/*`).
       - Compiled output in `packages/mcp-server/dist/` is intentionally tracked in git for zero-build external AI execution.
       - Always run `npm test` inside `packages/mcp-server` to verify zero schema drift when updating block attributes.
+    - `packages/zenlightbox/`: ZenLightbox, the lightbox library in TypeScript. It must be able to move to its own repository with no code change.
+      - It imports nothing from `src/`, `includes/`, WordPress or a block, reads no path outside its folder, has no runtime dependency and names no block. Plugin source never imports it.
+      - `dist/` is not tracked. Install the package with `npm --prefix packages/zenlightbox ci`.
+      - Its unit tests are `tests/unit/*.spec.ts`, which the root `npm run test:js` does not collect. For the same reason no file of the package is named `test.*` or `*.test.*`, and no folder `test` or `__tests__`.
+      - A pull request that changes the package changes no file a WordPress page loads.
     - `includes/RestApi/`: Decoupled Headless REST API serialization layer.
       - `BlocksController.php`: Registers `/wp-json/gslider/v1/blocks/<id>` and exposes the `gslider_blocks` field on core post/page endpoints.
       - `BlockParser.php`: Normalizes stored Gutenberg block attributes against defaults so decoupled frontend consumers receive complete Swiper configurations.
@@ -139,4 +147,4 @@ When developing or modifying code in this repository, reference the dedicated wo
     - Shared code never uses a block's files and never names a block. What differs per block (a wrapper class, a selector, a layout mode) is passed in as an argument or a prop.
     - Every block's inspector uses the controls in `src/components/` directly, one control per setting with its attribute names written out, as the older blocks do. There are no wrapper controls that take an attribute prefix, and no builder functions that make attribute definitions from a prefix: every attribute is written out in the block's attribute files. `src/components/` uses neither blocks nor `src/carousel/`.
     - `src/carousel/` and `includes/Carousel/` are used by several blocks at once: a change there must show that every block using the code still gives the same markup and `blockStyle`.
-    - `src/test/codeBoundaries.js` checks these rules on every PR. Its `KNOWN_DEBT` list names the places that still break them; entries are only ever removed.
+    - `src/test/codeBoundaries.js` checks these rules on every PR. Its `KNOWN_DEBT` list names the places that still break them; entries are only ever removed. It also checks that `packages/zenlightbox/` and the plugin source stay apart.
