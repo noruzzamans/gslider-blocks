@@ -89,7 +89,7 @@ reviews:
     # 5. Global Constants & Shared Schemas
     - path: "src/constants/**/*.{js,ts,tsx}"
       instructions: |
-        - If `src/constants/index.js` is changed: remind the author to run `npm run build` (confirm it compiles locally; `build/` is gitignored) and run `npm run mcp:build` to commit updated MCP schemas. Shared option lists feed the generated block schemas.
+        - If `src/constants/index.tsx` is changed: remind the author to run `npm run build` (confirm it compiles locally; `build/` is gitignored) and run `npm run mcp:build` to commit updated MCP schemas. Shared option lists feed the generated block schemas.
 
     # 6. Block Attributes Schema Standards
     - path: "src/blocks/**/attributes.{js,ts}"

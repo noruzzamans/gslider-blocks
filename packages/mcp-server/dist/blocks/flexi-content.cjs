@@ -2167,7 +2167,7 @@ var withIconlessVersions = (deprecated, current) => [
 ];
 var savedIcon_default = renderSavedIcon;
 
-// ../../src/constants/shapeDividers.js
+// ../../src/constants/shapeDividers.tsx
 var import_i18n2 = require("@wordpress/i18n");
 var import_jsx_runtime2 = require("react/jsx-runtime");
 var SHAPE_DIVIDER_OPTIONS = [

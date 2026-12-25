@@ -230,7 +230,7 @@ Swiper's fade, cube, flip and cards effects stack the slides and show one at a t
 
 In every other case the block slides, and the inspector says so under the Transition Effect control. An unknown stored value also resolves to `slide`. The rule lives in `carouselEffect.js` (`resolveCarouselEffect()`, editor canvas) and in `GSlider\Carousel\CarouselEffect::resolve_effect()`, which `PostCarouselRenderer::resolve_carousel_effect()` calls with its layout (front end and REST `swiperConfig`); keep the two in step. With fade, `fadeEffect.crossFade` is on, so the outgoing card does not show through the transparent parts of the incoming one. The cards effect stacks the next cards right behind the active one, so it needs an opaque card background (every card preset sets one); a transparent card lets the cards behind show through.
 
-The option list is `CARD_CAROUSEL_EFFECT_OPTIONS` in `src/constants/index.js`. The shared `CAROUSEL_EFFECT_OPTIONS` of the other blocks does not offer fade.
+The option list is `CARD_CAROUSEL_EFFECT_OPTIONS` in `src/constants/index.tsx`. The shared `CAROUSEL_EFFECT_OPTIONS` of the other blocks does not offer fade.
 
 ### 4.3 Vertical direction
 

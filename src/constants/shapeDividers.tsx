@@ -41,7 +41,7 @@ export const SHAPE_DIVIDER_HEIGHT_FALLBACK = {
 };
 
 // All paths use viewBox "0 0 1000 100" and fill from the top edge.
-export const SHAPE_DIVIDER_PATHS = {
+export const SHAPE_DIVIDER_PATHS: Record< string, string > = {
 	'wave-1': 'M0,0 V40 C150,90 350,90 500,50 C650,10 850,10 1000,60 V0 Z',
 	'wave-2': 'M0,0 V50 Q125,100 250,50 T500,50 T750,50 T1000,50 V0 Z',
 	curve: 'M0,0 Q500,200 1000,0 Z',
@@ -56,7 +56,7 @@ export const SHAPE_DIVIDER_PATHS = {
 };
 
 // Shared by edit.js and save.js. Unknown shape renders nothing.
-export const renderShapeDivider = ( position, shape ) =>
+export const renderShapeDivider = ( position: string, shape: string ) =>
 	SHAPE_DIVIDER_PATHS[ shape ] ? (
 		<div
 			className={ `gslider-shape-divider gslider-shape-divider-${ position }` }

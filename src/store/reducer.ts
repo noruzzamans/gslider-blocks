@@ -1,7 +1,9 @@
-const DEFAULT_STATE = {
+import type { Action, State } from './types';
+
+const DEFAULT_STATE: State = {
 	deviceType: 'Desktop',
 };
-function reducer( state = DEFAULT_STATE, action ) {
+function reducer( state = DEFAULT_STATE, action: Action ) {
 	switch ( action.type ) {
 		case 'UPDATE_INITIAL_STATE':
 			return {
