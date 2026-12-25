@@ -198,3 +198,104 @@ for ( const [ name, { hasFallback, options, run } ] of Object.entries(
 	} );
 	document.getElementById( 'links' ).append( title, button, root );
 }
+
+/** Three files in turn, each with an address of its own. */
+const FILES = [ 'grid-1', 'grid-2', 'grid-3' ];
+const makeItems = ( count, getExtra = () => ( {} ) ) =>
+	Array.from( { length: count }, ( _, index ) => ( {
+		src: `/tests/fixtures/${ FILES[ index % 3 ] }.png?${ index + 1 }`,
+		alt: `Image ${ index + 1 }`,
+		...getExtra( index ),
+	} ) );
+
+/** Options of each gallery, made at the press: the lists are long. */
+const sizes = {
+	'1,000 items': () => ( { items: makeItems( 1000 ) } ),
+	'1,000 thumbnails': () => ( {
+		items: makeItems( 1000, ( index ) => ( {
+			thumb: `/tests/fixtures/${ FILES[ index % 3 ] }-small.png?${
+				index + 1
+			}`,
+		} ) ),
+		thumbnails: true,
+	} ),
+	'2,001 items': () => ( { items: makeItems( 2001 ) } ),
+	'A long caption': () => ( {
+		items: [ { ...grid( 1 ), caption: 'A long story. '.repeat( 7200 ) } ],
+	} ),
+	'The large image': () => ( {
+		items: [
+			{ src: '/tests/fixtures/large.png', alt: 'Large grid' },
+			grid( 2 ),
+		],
+	} ),
+};
+
+for ( const [ name, getOptions ] of Object.entries( sizes ) ) {
+	const opener = document.createElement( 'button' );
+	opener.type = 'button';
+	opener.textContent = name;
+	opener.addEventListener( 'click', () => {
+		log.replaceChildren();
+		const options = getOptions();
+		const start = window.performance.now();
+		window.lightbox = createLightbox( {
+			...options,
+			on: {
+				change: ( { detail } ) => write( `change ${ detail.index }` ),
+				zoom: ( { detail } ) => write( `zoom ${ detail.ratio }` ),
+				close: ( { detail } ) => write( `close ${ detail.index }` ),
+			},
+		} );
+		window.lightbox.open( 0, { opener } );
+		window.openTime = window.performance.now() - start;
+	} );
+	document.getElementById( 'size' ).append( opener, ' ' );
+}
+
+const manyLinks = document.getElementById( 'many-links' );
+for ( let number = 1; number <= 1000; number++ ) {
+	manyLinks.append( makeLink( 'many', number, FILES[ number % 3 ] ), ' ' );
+}
+window.manyLinks = bindGallery( manyLinks );
+
+/** One step of the memory test, from the press to the end of the fade. */
+async function openAndClose() {
+	const lightbox = createLightbox( {
+		items: [ 1, 2, 3, 4 ].map( grid ),
+		thumbnails: true,
+	} );
+	const wait = ( event ) =>
+		new Promise( ( done ) => lightbox.on( event, done ) );
+	let moves = 0;
+	lightbox.on( 'change', () => moves++ );
+	const loaded = wait( 'load' );
+	lightbox.open();
+	window.lastDialog = new WeakRef( document.querySelector( '.zenlightbox' ) );
+	await loaded;
+	for ( let step = 0; step < 3; step++ ) {
+		const settled = wait( 'settle' );
+		lightbox.next();
+		await settled;
+	}
+	const closed = wait( 'close' );
+	lightbox.close();
+	await closed;
+	lightbox.destroy();
+	return moves;
+}
+
+for ( const times of [ 1, 49 ] ) {
+	const button = document.createElement( 'button' );
+	button.type = 'button';
+	button.textContent = times === 1 ? 'Once' : `${ times } times`;
+	button.addEventListener( 'click', async () => {
+		log.replaceChildren();
+		let moves = 0;
+		for ( let time = 0; time < times; time++ ) {
+			moves += await openAndClose();
+		}
+		write( `closed ${ times }, moved ${ moves }` );
+	} );
+	document.getElementById( 'memory' ).append( button, ' ' );
+}
