@@ -1,4 +1,4 @@
-const { createLightbox } = window.ZenLightbox;
+const { bindGallery, createLightbox } = window.ZenLightbox;
 
 const grid = ( number ) => ( {
 	src: `/tests/fixtures/grid-${ number }.png`,
@@ -73,4 +73,128 @@ for ( const [ name, options ] of Object.entries( galleries ) ) {
 		lightbox.open( 0, { opener } );
 	} );
 	document.getElementById( 'sources' ).append( opener, ' ' );
+}
+
+/** Time to open the lightbox after the press, in ms. */
+const CHANGE_DELAY = 1000;
+
+function makeLink( name, number, file = `grid-${ number }` ) {
+	const link = document.createElement( 'a' );
+	link.id = `${ name }-${ number }`;
+	// An address of its own, as each file of a site has.
+	link.href = `/tests/fixtures/${ file }.png?${ link.id }`;
+	link.textContent = `Image ${ number }`;
+	return link;
+}
+
+/**
+ * What changes while the lightbox is open. Each has a row of four links, and
+ * the first one is to be opened. `hasFallback` gives its gallery an element for
+ * focus when the link is gone.
+ */
+const changes = {
+	removed: {
+		hasFallback: true,
+		run: ( { root } ) => root.firstElementChild.remove(),
+	},
+	'removed-alone': {
+		run: ( { root } ) => root.firstElementChild.remove(),
+	},
+	moved: {
+		run: ( { root } ) => root.append( root.firstElementChild ),
+	},
+	reordered: {
+		run( { root } ) {
+			root.append( ...[ ...root.children ].reverse() );
+			[ 'tall', 'wide', 'grid-1-small' ].forEach( ( file, index ) =>
+				root.append( makeLink( 'reordered', index + 5, file ) )
+			);
+		},
+	},
+	// As a slider does that goes round.
+	copied: {
+		hasFallback: true,
+		run: ( { root } ) =>
+			root.replaceChildren(
+				...[ ...root.children ].map( ( link ) =>
+					link.cloneNode( true )
+				)
+			),
+	},
+	emptied: {
+		hasFallback: true,
+		run: ( { root } ) => root.replaceChildren(),
+	},
+	detached: {
+		hasFallback: true,
+		run: ( { root } ) => root.remove(),
+	},
+	shortened: {
+		// Long enough to be under way when the list comes.
+		options: { slideDuration: 2000 },
+		run( { lightbox, root } ) {
+			lightbox.goTo( 3 );
+			window.setTimeout( () => {
+				write( `moving ${ lightbox.index }` );
+				lightbox.setItems(
+					[ ...root.children ]
+						.slice( 0, 2 )
+						.map( ( { href } ) => ( { src: href } ) )
+				);
+				write( 'shortened' );
+			}, 300 );
+		},
+	},
+	cleared: {
+		run: ( { lightbox } ) => lightbox.setItems( [] ),
+	},
+	destroyed: {
+		hasFallback: true,
+		run: ( binding ) => binding.destroy(),
+	},
+};
+
+for ( const [ name, { hasFallback, options, run } ] of Object.entries(
+	changes
+) ) {
+	const title = document.createElement( 'h3' );
+	title.id = `${ name }-title`;
+	title.textContent = name;
+	title.tabIndex = -1;
+	const button = document.createElement( 'button' );
+	button.type = 'button';
+	button.textContent = `Change ${ name }`;
+	const root = document.createElement( 'p' );
+	root.id = name;
+	root.setAttribute( 'data-zenlightbox', '' );
+	for ( const number of [ 1, 2, 3, 4 ] ) {
+		root.append( makeLink( name, number ), ' ' );
+	}
+	const binding = bindGallery( root, {
+		...options,
+		focusFallback: hasFallback ? title : null,
+		on: {
+			open: ( { detail } ) => write( `open ${ detail.index }` ),
+			change: ( { detail } ) => write( `change ${ detail.index }` ),
+			// Focus is back on the page when this event comes.
+			close: ( { detail } ) => {
+				write( `close ${ detail.index }` );
+				write( `focus ${ document.activeElement.id || 'nowhere' }` );
+			},
+		},
+	} );
+	button.addEventListener( 'click', () => {
+		log.replaceChildren();
+		window.setTimeout( () => {
+			const isOpen = binding.lightbox.isOpen;
+			run( { ...binding, root } );
+			const count = document.querySelectorAll( '.zenlightbox' ).length;
+			write(
+				isOpen
+					? `changed, dialogs ${ count }`
+					: 'changed before it was open'
+			);
+		}, CHANGE_DELAY );
+	} );
+	document.getElementById( 'links' ).append( title, button, root );
 }
