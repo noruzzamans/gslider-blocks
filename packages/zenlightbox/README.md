@@ -598,7 +598,7 @@ A label is a text or a function that gets the values of the placeholders and ret
 | `--zenlightbox-caption-color` | `var(--zenlightbox-color)` | Text of the caption |
 | `--zenlightbox-caption-background` | `rgb(12 12 14 / 0.85)` | Behind the caption, also over an image |
 | `--zenlightbox-caption-max-width` | `60ch` | Longest line of the caption |
-| `--zenlightbox-caption-max-height` | `30vh` | A longer caption scrolls |
+| `--zenlightbox-caption-max-height` | `30vh` | A longer caption scrolls, and fades out where more of it follows |
 | `--zenlightbox-caption-align` | `center` | Alignment of the caption |
 | `--zenlightbox-counter-color` | `rgb(255 255 255 / 0.7)` | The position |
 | `--zenlightbox-thumbnail-size` | `56px` | Width and height of a thumbnail |
