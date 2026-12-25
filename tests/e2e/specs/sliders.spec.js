@@ -513,20 +513,19 @@ test.describe( 'image-slider: a focused link in a loop is in view', () => {
 			.toEqual( [ String( index ), 0 ] );
 	};
 
-	test( 'with Tab and Shift + Tab', async ( { page, browserName } ) => {
+	// Tab leaves out the links of hidden slides. A script can still go there.
+	test( 'when a script moves the focus to another slide', async ( {
+		page,
+	} ) => {
 		const slider = await open( page, 'image-links-loop', 'image-slider' );
-		await slider.root.evaluate( ( element ) => {
-			element.tabIndex = -1;
-			element.focus();
-		} );
-		// Safari leaves links out of Tab.
-		const alt = browserName === 'webkit' ? 'Alt+' : '';
-		for ( const index of [ 0, 1, 2, 3 ] ) {
-			await page.keyboard.press( `${ alt }Tab` );
-			await expectInView( slider, index );
-		}
-		for ( const index of [ 2, 1 ] ) {
-			await page.keyboard.press( `${ alt }Shift+Tab` );
+		// Swiper takes no notice of focus for 100ms after a page is shown.
+		await page.waitForTimeout( 200 );
+		for ( const index of [ 1, 2, 3, 0, 3, 2 ] ) {
+			await slider.track
+				.locator(
+					`[data-swiper-slide-index="${ index }"] .gslider-image-link`
+				)
+				.evaluate( ( element ) => element.focus() );
 			await expectInView( slider, index );
 		}
 	} );
