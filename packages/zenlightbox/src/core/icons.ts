@@ -25,6 +25,8 @@ const DRAWINGS = {
 		'M4 14H10V20H8V16H4Z',
 		'M14 14H20V16H16V20H14Z',
 	],
+	/** A triangle, a little to the right: there it looks centred. */
+	playVideo: [ 'M8 4.5 20 12 8 19.5Z' ],
 } as const satisfies Record< string, readonly string[] >;
 
 /** The icons of the library. A feature adds its own. */
