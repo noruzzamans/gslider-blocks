@@ -81,6 +81,7 @@ When developing or modifying code in this repository, reference the dedicated wo
 - `npm run zenlightbox:test` : Run the unit tests of the ZenLightbox package
 - `npm run zenlightbox:sync` : Build the package and copy its two files to `assets/`
 - `npm run test:e2e` : Use every slider in a real browser on a throwaway WordPress (see `tests/e2e/README.md`)
+- `npm run check:minimum-wordpress` : After a build, check that the stated minimum WordPress version has every script the blocks need
 - `npm run defaults:generate` : Regenerate REST PHP defaults from block schemas
 - `npm run makepot` : Regenerate `languages/gslider-blocks.pot` (requires WP-CLI 2.5+)
 
@@ -143,6 +144,7 @@ When developing or modifying code in this repository, reference the dedicated wo
     - `tests/e2e/`: Browser tests of every slider and of the block editor, run on each PR that can affect a slider. A new block or slider mode gets a page there.
     - `scripts/`: Internal developer automation utilities.
       - `scripts/generate-block-defaults.js`: Reads block schemas and compiles PHP attribute defaults for headless REST parsing.
+      - `scripts/check-minimum-wordpress.js`: Fails when the stated minimum WordPress version lacks a script the built files need. Runs in CI after the build.
       - `scripts/sync-zenlightbox.mjs`: Copies the two built files of `packages/zenlightbox/` to `assets/`. With `--check` it writes nothing and fails when they differ.
       - `scripts/audit/`: Block audit tooling. `preview.js` builds read-only preview pages of a dynamic block from a source tree; `browser/audit.js` measures a page in the browser. See the `gslider-block-audit` skill.
 12. **Branch Preservation Rule (Zero Branch Deletion)**:

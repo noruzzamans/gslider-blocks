@@ -1,7 +1,7 @@
 === GSlider Blocks ===
 Contributors: noruzzaman
 Tags: slider, carousel, post carousel, logo carousel, gutenberg
-Requires at least: 6.3
+Requires at least: 6.6
 Tested up to: 7.2
 Stable tag: 1.2.4
 Requires PHP: 7.4
@@ -276,6 +276,7 @@ The plugin does not track usage or send any data about the site.
 == Changelog ==
 
 = 1.2.5 – Unreleased =
+* Requirement: The blocks need WordPress 6.6 or later in the editor, so this is now the minimum version. Sliders already on your pages keep working.
 * Documentation: Listed the video hosts and the author picture service under External Services.
 * Fix: The Post Carousel no longer loads author pictures when avatars are turned off under Settings > Discussion.
 * Fix: The block switches on the GSlider dashboard work on sites that use SQLite, such as WordPress Playground.

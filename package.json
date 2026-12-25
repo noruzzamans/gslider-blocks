@@ -10,6 +10,7 @@
 	"main": "build/index.js",
 	"scripts": {
 		"build": "wp-scripts build && npm run defaults:generate",
+		"check:minimum-wordpress": "node scripts/check-minimum-wordpress.js",
 		"defaults:generate": "node scripts/generate-block-defaults.js",
 		"build:production": "wp-scripts build --mode=production && npm run defaults:generate",
 		"start": "wp-scripts start",
