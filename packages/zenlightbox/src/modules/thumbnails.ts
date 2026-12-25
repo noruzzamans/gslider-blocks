@@ -91,9 +91,9 @@ export const thumbnails: ZenLightboxModule = Object.freeze( {
 		}
 
 		/** Scrolls the row alone. The offset also holds from right to left. */
-		function centre( behavior: ScrollBehavior ) {
-			if ( current ) {
-				const { offsetLeft, offsetWidth } = current;
+		function centre( behavior: ScrollBehavior, button = current ) {
+			if ( button ) {
+				const { offsetLeft, offsetWidth } = button;
 				const left = offsetLeft + ( offsetWidth - row.clientWidth ) / 2;
 				row.scrollTo( { left, behavior } );
 			}
@@ -220,6 +220,23 @@ export const thumbnails: ZenLightboxModule = Object.freeze( {
 				const at = indexes.get( target as Element );
 				if ( at !== undefined && isPressed && ! ctrlKey ) {
 					api.navigate( at, 'thumbnail' );
+				}
+			},
+			{ signal }
+		);
+		// Chrome leaves one where it is that shows a part of itself. Not for a
+		// press, which would end on another one.
+		row.addEventListener(
+			'focusin',
+			( { target } ) => {
+				const button = target as HTMLButtonElement;
+				const { left, right } = button.getBoundingClientRect();
+				const place = row.getBoundingClientRect();
+				if (
+					button.matches( ':focus-visible' ) &&
+					( left < place.left || right > place.right )
+				) {
+					centre( 'auto', button );
 				}
 			},
 			{ signal }

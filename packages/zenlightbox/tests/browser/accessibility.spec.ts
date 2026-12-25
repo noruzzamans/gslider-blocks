@@ -16,7 +16,13 @@ import {
 	worstContrast,
 } from './helpers/contrast.js';
 import { answerPlayers, PLAYERS } from './helpers/players.js';
-import { readRules, RULES, scan, scanDialog } from './helpers/scan.js';
+import {
+	readRules,
+	RULES,
+	scan,
+	scanDemo,
+	scanDialog,
+} from './helpers/scan.js';
 import {
 	AT,
 	current,
@@ -91,6 +97,15 @@ test.describe( 'the rules', () => {
 		await expect( dialog( page ) ).toHaveCSS( 'direction', 'rtl' );
 		await expect( current( page ) ).toHaveClass( /\bis-loaded\b/ );
 		await scanDialog( page, 'right to left' );
+	} );
+
+	test( 'find no fault on the page of the three ways', async ( { page } ) => {
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		await page.goto( '/demo/calls.html' );
+		await scanDemo( page, 'the page with the lightbox closed' );
+		await page.locator( '#gallery a' ).first().click();
+		await expect( current( page ) ).toHaveClass( /\bis-loaded\b/ );
+		await scanDialog( page, 'open from a link of that page' );
 	} );
 
 	test( 'are the ones listed, and see a button without a name', async ( {

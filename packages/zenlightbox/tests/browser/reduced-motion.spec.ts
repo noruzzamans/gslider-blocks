@@ -121,6 +121,40 @@ test( 'nothing moves, and the end waits for nothing', async ( { page } ) => {
 	await expect( page.locator( 'dialog' ) ).toHaveCount( 0 );
 } );
 
+/** What runs in the dialog. A frame first, so that the styles are the new ones. */
+const running = ( page: Page ) =>
+	page.evaluate( async () => {
+		await new Promise( requestAnimationFrame );
+		return document
+			.querySelector( 'dialog' )!
+			.getAnimations( { subtree: true } )
+			.map( ( { effect } ) => {
+				const { target } = effect as KeyframeEffect;
+				return target!.className.split( ' ' )[ 0 ];
+			} );
+	} );
+
+for ( const name of [ 'zenlightbox-image', 'zenlightbox-media' ] ) {
+	test( `the wish ends what runs: ${ name }`, async ( { page } ) => {
+		await page.goto( '/demo/index.html' );
+		// So slow that nothing ends on its own here.
+		await page.addStyleTag( {
+			content: '.zenlightbox { --zenlightbox-duration: 60s }',
+		} );
+		await open( page );
+		await isReady( page );
+		if ( name === 'zenlightbox-media' ) {
+			await step( page, 'zoomIn' );
+		}
+		expect( await running( page ) ).toContain( name );
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		expect( await running( page ) ).toEqual( [] );
+		await expect(
+			page.locator( '.is-current .zenlightbox-image' )
+		).toHaveCSS( 'opacity', '1' );
+	} );
+}
+
 test( 'the wish counts at once while the lightbox is open', async ( {
 	page,
 } ) => {

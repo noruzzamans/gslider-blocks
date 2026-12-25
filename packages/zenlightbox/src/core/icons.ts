@@ -23,6 +23,18 @@ const DRAWINGS = {
 	zoomReset: [ 'M3 5H21V19H3ZM5 7V17H19V7Z', 'M8 10H16V14H8Z' ],
 	/** Points up. The stylesheet turns it for the other three. */
 	pan: [ 'M12 4 18.7 10.7 17.3 12.1 13 7.8V20H11V7.8L6.7 12.1 5.3 10.7Z' ],
+	enterFullscreen: [
+		'M4 4H10V6H6V10H4Z',
+		'M14 4H20V10H18V6H14Z',
+		'M4 14H6V18H10V20H4Z',
+		'M18 14H20V20H14V18H18Z',
+	],
+	exitFullscreen: [
+		'M8 4H10V10H4V8H8Z',
+		'M14 4H16V8H20V10H14Z',
+		'M4 14H10V20H8V16H4Z',
+		'M14 14H20V16H16V20H14Z',
+	],
 	/** A triangle, a little to the right: there it looks centred. */
 	playVideo: [ 'M8 4.5 20 12 8 19.5Z' ],
 	play: [ 'M7 4 20 12 7 20Z' ],

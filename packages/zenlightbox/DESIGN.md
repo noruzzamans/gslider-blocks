@@ -64,7 +64,7 @@ How to read and change this record:
 | :--- | :--- | :--- |
 | B1 | Captions come from an attribute or from code, and their text can be selected | #1570, #1572 |
 | B2 | A row of thumbnails follows the item, marks videos and can be shown and hidden | #1573, #1574 |
-| B3 | An image is zoomed with buttons, a click, the wheel, keys and fingers, and is moved while zoomed; the zoom stops where the file has no more detail | #1575, #1576, #1577; touch: #1578, or #1579 to #1581 |
+| B3 | An image is zoomed with buttons, a click, the wheel, keys and fingers, and is moved while zoomed; the zoom stops where the file has no more detail | #1575, #1576, #1577; touch: #1579, #1580, #1581 |
 | B4 | A slideshow with a play and pause button, an interval and Space as its key | #1582, #1584 |
 | B5 | A page adds its own buttons to the toolbar | #1568 |
 | B6 | The built-in buttons can get another icon, another text, another order, or be left out | #1568 |
@@ -325,7 +325,7 @@ Options of the modules. A key is known only while its module is registered; the 
 | `zoomMax` | `zoom` | `number` | `4` | 1 to 8: highest ratio. The limit of one item can be lower | #1575 |
 | `zoomClick` | `zoom` | `boolean` | `true` | A mouse or pen click on the image switches between fitted and zoomed | #1576 |
 | `zoomWheel` | `zoom` | `boolean` | `true` | A plain wheel zooms. A trackpad pinch zooms whenever `zoom` is on | #1577 |
-| `zoomDoubleTap` | `zoom` | `boolean` | `true` | A double tap switches between fitted and zoomed | #1578 or #1581, see [Zoom controller](#zoom-controller) |
+| `zoomDoubleTap` | `zoom` | `boolean` | `true` | A double tap switches between fitted and zoomed | #1581, see [Zoom controller](#zoom-controller) |
 | `slideshow` | `slideshow` | `boolean` | `false` | Play and pause button | #1582 |
 | `slideshowInterval` | `slideshow` | `number` (ms) | `4000` | 1000 to 60000 | #1582 |
 | `slideshowAutoStart` | `slideshow` | `boolean` | `false` | Starts at open; never under reduced motion, with one item, or at the last item without `loop` | #1584 |
@@ -407,7 +407,7 @@ The last seven belong to modules. They are on the instance from #1566 on, and ea
 - A `close` listener that moves focus has the last word.
 - The order at close is fixed: the dialog's own `close()`, removal of the tree, the return of focus, the `close` event.
 - **On a move or a new list** focus that is inside a slide goes to the dialog element before that slide becomes inert or is taken away. Focus on a control stays.
-- When focus falls out of the open dialog, for example because a button was blurred by a press on the stage, one `focusout` listener brings it back to the dialog element in the next task (#1562). A browser that sends no event for a focused element that is taken away leaves focus nowhere. The key guard covers that, see [The page behind](#the-page-behind).
+- When focus falls out of the open dialog, for example because a button was blurred by a press on the stage, one `focusout` listener brings it back to the dialog element in the next task (#1562). Firefox and WebKit send no event for a focused element that is taken away, so a `MutationObserver` watches the parents of the element that has focus, up to the dialog, and only their own children. One that is disabled, hidden or inert sends the event in all three. The key guard covers the time until then, see [The page behind](#the-page-behind).
 - **The focus ring of the dialog** shows after a key and not after a mouse. Safari focuses no button that is clicked, and would take the click for a key. So the ring follows the `opener`, or what has focus: with a `:focus-visible` there the dialog has one, otherwise it has none. Without an `opener` the browser decides. In Firefox an opener that was clicked and got focus back has no ring of its own, so Enter on it gives the dialog none either.
 - One internal function, `moveFocus( element, focusVisible )` in `src/core/focus.ts`, moves focus, always with `preventScroll: true`. No other file of the package calls `focus()`.
 
@@ -623,7 +623,7 @@ type OptionSpec =
 | `caption` | on | none | region `caption`, state `has-caption` | #1570 |
 | `fullscreen` | on | `fullscreen` | state `is-fullscreen` | #1571 |
 | `thumbnails` | off | `thumbnails` | region `thumbnails`, state `has-thumbnails` | #1573, #1574 |
-| `zoom` | on | `zoom-out`, `zoom-in`, `zoom-reset` | region `overlay` with the pan buttons, states `is-zoomed` and `is-zooming` | #1575, #1576, #1577; touch: #1578, or #1579 to #1581 |
+| `zoom` | on | `zoom-out`, `zoom-in`, `zoom-reset` | region `overlay` with the pan buttons, states `is-zoomed` and `is-zooming` | #1575, #1576, #1577; touch: #1579, #1580, #1581 |
 | `slideshow` | off | `slideshow` | state `is-playing` | #1582, #1584 |
 | `idle` | off | none | state `is-idle` | #1585 |
 | `video` | on | none | item type `video` | #1583 |
@@ -708,7 +708,7 @@ How the modules behave:
 
 - **`counter`** is the first child of the toolbar. It is hidden from screen readers, because the live region says the position. It is not shown for one item.
 - **`caption`** shows text with its line breaks, or the caller's element. A long caption scrolls in its own box and can then be reached with Tab.
-- **`fullscreen`** puts the one child of the dialog into fullscreen, so every control is still there. Closing the lightbox leaves a fullscreen it entered.
+- **`fullscreen`** puts the one child of the dialog into fullscreen, so every control is still there. Closing the lightbox leaves a fullscreen it entered. One press of Escape does one thing: the first leaves fullscreen, also when the key stays down, and the next one closes.
 - **`thumbnails`** is a row of real buttons in a native horizontal scroller. A button of the toolbar shows and hides it. Its name says what a press does, so it has no `aria-pressed`. A hidden row has `display: none`: its buttons are out of the Tab order and its images are not loaded. Focus in it goes to that button, or to the dialog when the toolbar does not show it. Video, YouTube and Vimeo items have a play mark. Only 30 buttons on each side of the current item exist at a time, and one with focus stays until focus has left it. A press on a button changes the item; focus on it does not. The row scrolls smoothly to the current one, and at once when the buttons before it have changed. An item without a small image has an empty grey button: its large file is never loaded for the row. A gallery of one item has neither the row nor its button.
 - **`zoom`** works on image items. While an image is zoomed the arrow keys move it and four pan buttons are shown. The zoom goes back to fitted on every change of item.
 - **`slideshow`** is off until the visitor presses play. It waits while the mouse is over the stage, during a drag, while an image is zoomed, while a video plays and while the tab is hidden, and goes on afterwards. Keyboard focus on a control, or the button, pauses it until the visitor presses play again. It stops at the last item when `loop` is false.
@@ -868,7 +868,7 @@ packages/zenlightbox/
 │   ├── zoom/
 │   │   ├── math.ts                    Zoom and pan arithmetic
 │   │   ├── controller.ts              The library's own ZoomController
-│   │   └── pinch.ts                   Touch gestures, only on route B
+│   │   └── pinch.ts                   Touch gestures
 │   ├── embed/
 │   │   └── parse.ts                   parseVideoUrl, player addresses, host list
 │   ├── modules/                       index.ts and one file per module
@@ -1092,7 +1092,7 @@ What it sets (#1562 checks each against the documentation of the engine or its r
 | `wrapperClass`, `slideClass` | `zenlightbox-track`, `zenlightbox-slide` | The library's own elements are used |
 | `containerModifierClass` and the state classes of slides | prefix `zenlightbox-engine-` | No `swiper-…` class gets into the dialog, so a stylesheet of the page for its sliders does not apply there |
 | `noSwipingClass` | `zenlightbox-no-drag` | A drag that starts on an element with this class does not move the track |
-| `zoom` | off; on route A see [Zoom controller](#zoom-controller) | |
+| `zoom` | off | The library has its own zoom, see [Zoom controller](#zoom-controller) |
 | Navigation, pagination, scrollbar, virtual slides, autoplay, thumbs, mousewheel, hash and history | not set | The library draws its own controls, and no slide is ever built from a string |
 
 | Its event | Becomes |
@@ -1108,7 +1108,7 @@ What it sets (#1562 checks each against the documentation of the engine or its r
 - It leaves a `pointercancel` alone outside Safari. The engine ends the drag then.
 - Known limit: a drag that begins on a button with focus moves nothing until the pointer has left that button. The slider does this for every element it counts as a control.
 - A new list goes through `update( { slides } )`, which destroys the slider and creates it again at the index.
-- `capabilities`: `loop`, `rtl` and `mouseDrag` are true. `touchZoom` is false, and true on route A.
+- `capabilities`: `loop`, `rtl` and `mouseDrag` are true. `touchZoom` is false.
 - The direction is read from the stage at mount, so `dir` is on the dialog before. A change of direction needs a new open.
 - Classes that start with `zenlightbox-engine-` and the attribute `data-swiper-slide-index`, whose name cannot be changed, are private to the engine. No style rule and no test selects them.
 
@@ -1144,12 +1144,9 @@ interface ZoomController {
 - The library's own controller writes `--zenlightbox-zoom-scale`, `--zenlightbox-zoom-x` and `--zenlightbox-zoom-y`; the stylesheet turns them into one `transform`.
 - While the ratio is above 1 the track does not follow a drag. The zoom resets on `change`, when the slide changes size, and at close.
 
-Touch (pinch, one-finger pan, double tap) has two possible routes. The phone check of #1551 chooses one, and the issues of the other are closed as not planned:
+Touch (pinch, one-finger pan, double tap) is the library's own work, route B of the two that #1551 compared: #1579, #1580 and #1581 build it in `src/zoom/pinch.ts`, on the library's own controller. A pan that begins at the edge of the image hands the finger over to the track. The zoom of the engine, route A, stays off. [Phone check of touch zoom](#phone-check-of-touch-zoom) has the reason.
 
-- **Route A**, #1578: the engine's own zoom. It returns a controller from `createZoom()` and reports `touchZoom: true`. The three zoom properties are not written while that controller is in use.
-- **Route B**, #1579, #1580, #1581: the library's own gestures in `src/zoom/pinch.ts`, on its own controller. A pan that reaches the edge of the image hands the finger over to the track.
-
-The public interface is the same on both. `zoomDoubleTap` is the only public name this step adds.
+`zoomDoubleTap` is the only public name this step adds.
 
 ## Elements and styles
 
@@ -1386,7 +1383,7 @@ Five more are written by the script and are not meant for themes:
 - The dialog takes over the font, the font weight and the direction of the page, but not what the page sets for its own text: capitals, letter and word spacing, alignment, indent, shadow, italics, line breaks and the pointer.
 - In a window of 480 pixels of width or less a thumbnail is 48 pixels at most, and never below 24.
 - The focus ring of a thumbnail stands outside it on a dark band, because its face is a picture.
-- **Less motion.** Every `transition`, `animation` and smooth scroll of the package is inside `@media (prefers-reduced-motion: no-preference)`. So there is nothing to take back, and a new module needs no rule for it: `styles.spec.ts` fails when one stands outside. The script asks at the moment of an action. A move it starts is not animated, and opening and closing wait for no animation, also not for one of the page. The engine keeps the time it got at open: when the setting changes while the lightbox is open, the end of a drag still takes the old time.
+- **Less motion.** Every `transition`, `animation` and smooth scroll of the package is inside `@media (prefers-reduced-motion: no-preference)`. `styles.spec.ts` fails when one stands outside. What has a `transition` there also has `transition: none` outside, or one that runs would go on to its end when the visitor turns the setting on. Only the track has none: the engine waits for the end of its move, which takes the rest of its time. The script asks at the moment of an action. A move it starts is not animated, and opening and closing wait for no animation, also not for one of the page. The engine keeps the time it got at open: when the setting changes while the lightbox is open, the end of a drag still takes the old time.
 - **Forced colours.** The rules in `core.css` find every `button` of the library by its class prefix, so a new control needs none: it gets an opaque `ButtonFace`, an edge in `ButtonText` and a ring in `Highlight`. A disabled one has a dashed edge, one with `aria-pressed="true"` a bar under its icon, and one with `aria-current="true"` a thick edge; the last is for a control with a fixed size. A module writes rules of its own only for what it draws with a background, such as the play mark, or for text that lies on a picture. Only system colours are used there.
 - Only `src/core/preferences.ts` asks the browser about media features.
 - At 320 pixels wide and at a text size of 200 % the toolbar wraps and nothing leaves the viewport.
@@ -1530,7 +1527,7 @@ The frame has a `title`, a fixed `allow` list (`autoplay; encrypted-media; pictu
 | `MAX_VIDEO_SOURCES` | 8 | Files of one video item | #1583 |
 | `MAX_VIDEO_TRACKS` | 16 | Tracks of one video item | #1583 |
 
-The constants of the touch gestures come with the route that #1551 chooses.
+The constants of the touch gestures come with #1579, #1580 and #1581.
 
 #### Forbidden code
 
@@ -1707,7 +1704,7 @@ The icons are drawn for this project.
 | 2026-12-25 | The YouTube player gets no scripting parameter | The library exchanges no messages with a frame | A parameter that allows it | Open, #1588 |
 | 2026-12-25 | A player frame gets `sandbox` only for a provider that works under it | Nobody has checked yet whether they do | Always; never | Open, #1588 |
 | 2026-12-25 | The size limits are 15,360 and 3,072 bytes | Set before any build existed | Limits from the measured size | Open, #1604 |
-| 2026-12-25 | Security reports go to private channels: e-mail and the private reporting form of the repository | A report, its fix and its notice stay in one private place | E-mail only | Open, #1610 |
+| 2026-12-25 | Security reports go to a private e-mail address. The private reporting form of the repository is off, so `SECURITY.md` does not name it | A reporter is never sent to a form that is not there | E-mail and the form, once it is turned on: a report, its fix and its notice then stay in one place | Open, #1610 |
 | 2026-12-25 | The npm package contains the source maps | They help a developer who debugs | No maps, which makes the package smaller | Open, #1629 |
 | 2026-12-25 | The first publish on npm is version `0.1.0` | One path for every release | A placeholder version before it | Open, #1631 |
 | 2026-12-25 | With the thumbnail row above the item, a later choice, the element order follows the eye | A focus order that differs from the visual order confuses keyboard users | The order of version 1 | Open, #1647 |
@@ -1725,9 +1722,44 @@ The icons are drawn for this project.
 | 2026-12-25 | A video leaves the place of the arrows free on a stage of 600 pixels or more, and has the full width below that. A player keeps that place free at every width | On a phone it would be 270 pixels wide. The arrows lie over the middle of its sides there, and the controls of the browser at the lower edge stay free | The place of the arrows free at every width, as the issue has it | Decided, #1583 |
 | 2026-12-25 | Both providers ship without `sandbox` for now | `demo/embed-check.html` compares a frame with and without it. No browser was checked yet: Chromium, Firefox and WebKit are all open, for both providers | The tokens without a check | Open, #1588 |
 | 2026-12-25 | A new list ends a player, also when its video is in the new list | The item gets another slide, and a frame that moves in the page loads again | Keeping it, which would ask the video host again without a press | Decided, #1588 |
+| 2026-12-25 | Touch zoom takes route B, the library's own gestures | With the engine's zoom, a drag at the edge of a zoomed image that does not begin outward never brought the next item, in three browser engines. No parameter changed it in Chrome | Route A, the zoom of the engine | Decided, #1551 |
 
 An issue that settles an open entry adds a new line with its date and leaves the old one in place.
 
 ## Phone check of touch zoom
 
-Not run yet.
+**The route is B:** the library's own gestures, #1579, #1580 and #1581. The issues of the way not taken are #1578, #1657 and #1658.
+
+**No phone was used.** The three desk checks decided before the phones did. #1551 takes route B when one part of G11 fails in one desktop browser and no parameter of the engine's zoom module fixes it, and that happened.
+
+### Desk checks
+
+Run on 2026-12-25 with `demo/zoom-check.html`, Swiper 14.5.0, the adapter set-up and a window of 1280 by 900 pixels. A script moved the mouse, one move every 16 ms; no hand did. The WebKit is the build that comes with Playwright. It is not Safari, and Safari was not run.
+
+| Browser | G9: zoom at a cell, then drag | G10: 2, 3, 2 | G11: four directions | G11: offset buttons | G11: next item at the edge |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Chrome 159.0.8154.113 | Passed, 15 of 15: drift 0 cells, no jump | Passed | Passed | Passed | **Failed** |
+| Firefox 159.0, from Playwright | Passed, 15 of 15: drift 0 cells, no jump | Passed | Passed | Passed | **Failed** |
+| WebKit 27.2, from Playwright | Passed, 15 of 15: drift 0 cells, no jump | Passed | Passed | Passed | **Failed** |
+
+The drag of G9 began 500 ms after the click. A drag that began while the zoom still ran, in its 300 ms, slid by up to 0.71 cells in Chrome and Firefox; WebKit was not measured for this. In Chrome at 1600 by 700 pixels the cell of G9 drifted by up to 0.62 cells, because the image was held at its bounds, and two quick flicks at the edge did not bring the next item.
+
+The last column in numbers, the same in each of the three browsers. The image was zoomed and lay at its left or right edge, and the drag went outward:
+
+| First movement of the drag | The next item came |
+| :--- | :--- |
+| 1 pixel outward or more | 24 of 24 |
+| 1 pixel up, 3 pixels up, or 1 pixel back | 0 of 18 |
+
+### Why this decides
+
+- A hand rarely begins a drag exactly outward. The zoom module looks at the direction once, at the first movement, and then keeps the drag for the image until the release.
+- `maxRatio: 8`, `limitToOriginalSize: true` and `toggle: false` changed nothing in Chrome: 0 of 12 with each. They were not tried in the other two.
+- The library's own way decides after the first 5 pixels (#1580). A trial in Chrome that kept the first 4 pixels of each drag from the engine brought the next item 24 of 24 times, also after a first movement up or back.
+- Route A has a second cost. `zoom.in()` ignores an offset that was written from outside, so the library would have to write the offset again after each step, and no documentation of the engine covers that.
+
+### Not run
+
+- G1 to G8, the gestures, on any phone: the iPhone in Safari and in Chrome and both Android phones of the smallest set have no row, and neither has any other device. They no longer decide, because one failed desk check is enough for route B. Nothing here says how the engine's pinch feels on a phone.
+- G9 to G11 in the stock set-up and in Safari.
+- The library's own gestures on a phone. Their checks are in `docs/manual-checks.md` and are open until somebody has done them.

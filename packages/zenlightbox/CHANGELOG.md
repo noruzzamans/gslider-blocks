@@ -21,11 +21,9 @@ The first version.
 
 ### Modules
 
-- `counter`, `caption`, `zoom`, `thumbnails`, `slideshow`, `idle`, `video` and `embed`. Leave out what you do not need, or write your own.
-- Zoom with buttons, a click, keys, the mouse wheel and a trackpad pinch.
+- `counter`, `caption`, `zoom`, `thumbnails`, `slideshow`, `fullscreen`, `idle`, `video` and `embed`. Leave out what you do not need, or write your own.
+- Zoom with buttons, a click, keys, the mouse wheel, a trackpad pinch and two fingers on a touch screen.
 - A toolbar with buttons of your own, and icons that can be replaced.
-
-> **Gap:** `fullscreen` (#1571), zoom by touch (#1578 to #1581).
 
 ### Accessibility
 

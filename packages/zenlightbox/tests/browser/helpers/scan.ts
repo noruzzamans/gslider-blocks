@@ -59,8 +59,12 @@ export async function scan( page: Page, state: string ) {
 		page.locator( 'dialog.zenlightbox' ),
 		`the dialog is there: ${ state }`
 	).toBeVisible();
+	return scanPart( page, state, '.zenlightbox' );
+}
+
+async function scanPart( page: Page, state: string, selector: string ) {
 	const { passes, violations, incomplete } = await new AxeBuilder( { page } )
-		.include( '.zenlightbox' )
+		.include( selector )
 		// The page in a player is the provider's. The frame itself is scanned.
 		.options( { iframes: false } )
 		.withTags( TAGS )
@@ -90,6 +94,15 @@ export async function scan( page: Page, state: string ) {
 /** The dialog has no fault that the rules can see. */
 export async function scanDialog( page: Page, state: string ) {
 	expect( await scan( page, state ), `faults: ${ state }` ).toEqual( [] );
+}
+
+/** The page itself has none, while no lightbox is open. */
+export async function scanDemo( page: Page, state: string ) {
+	await expect( page.locator( 'dialog' ) ).toHaveCount( 0 );
+	expect(
+		await scanPart( page, state, 'body' ),
+		`faults: ${ state }`
+	).toEqual( [] );
 }
 
 /** The rules that the engine in the page has for the tags. After a scan. */
