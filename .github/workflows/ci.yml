@@ -39,6 +39,9 @@ jobs:
       - name: Verify Webpack Admin Build
         run: npm run admin:build
 
+      - name: Check the Stated WordPress Minimum
+        run: npm run check:minimum-wordpress
+
       # --ignore-scripts keeps `prepare` (the build) from regenerating the
       # committed schemas before the drift test compares them.
       - name: Install MCP Server Dependencies
