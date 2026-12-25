@@ -414,9 +414,10 @@ for ( const loop of [ false, true ] ) {
 				);
 			} );
 			expect( left.flat() ).toEqual( [] );
-			expect( await page.locator( '[class*="swiper"]' ).count() ).toBe(
-				0
-			);
+			// The page has a slider of its own.
+			await expect(
+				page.locator( '[class*="swiper"]:not(#slider, #slider *)' )
+			).toHaveCount( 0 );
 		} );
 	} );
 }
@@ -444,9 +445,8 @@ for ( const count of [ 1, 2, 3, 6 ] ) {
 				}
 				if ( count === 1 ) {
 					await page.waitForTimeout( 50 );
-					expect( await read( page ) ).toEqual(
-						way === 'call' ? [] : [ ...DRAG, '(dragend)' ]
-					);
+					// One item stays where it is, also under the pointer.
+					expect( await read( page ) ).toEqual( [] );
 					await page.waitForTimeout( 150 );
 					expect( await isInPlace( page ) ).toEqual( [
 						[ '0', true, 0 ],
