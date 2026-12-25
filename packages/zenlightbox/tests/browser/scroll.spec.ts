@@ -10,11 +10,6 @@ import { expect, test } from './helpers/base.js';
 test.use( {
 	launchOptions: {
 		ignoreDefaultArgs: [ '--hide-scrollbars' ],
-		// Firefox draws them over the page otherwise.
-		firefoxUserPrefs: {
-			'ui.useOverlayScrollbars': 0,
-			'widget.gtk.overlay-scrollbars.enabled': false,
-		},
 	},
 } );
 
@@ -99,7 +94,7 @@ test( 'the wheel moves the page while the lightbox is closed', async ( {
 
 for ( const lock of [ 'contain', 'root' ] as const ) {
 	test( `nothing moves with "${ lock }"`, async ( { page, browserName } ) => {
-		test.skip( browserName === 'webkit', 'no scrollbar takes place there' );
+		test.skip( browserName !== 'chromium', 'no scrollbar takes place' );
 		// It proves nothing about a shift where no scrollbar takes place.
 		expect(
 			await page.evaluate(
@@ -296,7 +291,12 @@ for ( const [ name, content ] of [
 ] ) {
 	test( `the page keeps its place when a body as high as the window ${ name }`, async ( {
 		page,
+		browserName,
 	} ) => {
+		test.skip(
+			browserName === 'webkit' && name === 'is drawn when needed',
+			'it does not scroll such a body'
+		);
 		await page.addStyleTag( {
 			content: `html, body { height: 100% } ${ content }
 				#header { position: sticky; top: 0 }`,

@@ -160,6 +160,11 @@ async function expectTextInReach( page: Page ) {
 	await expect( block ).toHaveCSS( 'touch-action', 'pan-y' );
 	await dialog( page ).focus();
 	await page.keyboard.press( 'Tab' );
+	if ( page.context().browser()!.browserType().name() === 'firefox' ) {
+		// Every box that scrolls is a stop of its own there.
+		await expect( block ).toBeFocused();
+		await page.keyboard.press( 'Tab' );
+	}
 	await expect( block.locator( 'button' ) ).toBeFocused();
 	await isSeen( 'button' );
 	const press = async ( key: string ) => {
@@ -330,8 +335,7 @@ function measure( cell: Cell ) {
 		if ( isSpaced ) {
 			await page.addStyleTag( { content: SPACING } );
 		}
-		const reason = await openState( page, state, { dir } );
-		test.skip( !! reason, reason );
+		await openState( page, state, { dir } );
 		await expect( dialog( page ) ).toHaveCSS( 'direction', dir );
 		if ( percent === 200 ) {
 			const large = await readTextSizes( page );

@@ -84,8 +84,7 @@ test.describe( 'the rules', () => {
 	for ( const name of DIALOG_STATES ) {
 		test( `find no fault: ${ name }`, async ( { page, baseURL } ) => {
 			await loadDemo( page, baseURL! );
-			const reason = await openState( page, name );
-			test.skip( !! reason, reason );
+			await openState( page, name );
 			await scanDialog( page, name );
 		} );
 	}
@@ -144,10 +143,9 @@ test.describe( 'the rules on the way', () => {
 		test( `find no fault: ${ name }`, async ( { page } ) => {
 			test.slow();
 			let count = 0;
-			const reason = await walkState( page, name, async () => {
+			await walkState( page, name, async () => {
 				await scanDialog( page, `${ name }, look ${ ++count }` );
 			} );
-			test.skip( !! reason, reason );
 			expect( count ).toBeGreaterThan( 0 );
 		} );
 	}
@@ -287,8 +285,7 @@ test.describe( 'name and focus', () => {
 		'element',
 	] as const ) {
 		test( `the first stop is the media: ${ name }`, async ( { page } ) => {
-			const reason = await openState( page, name );
-			test.skip( !! reason, reason );
+			await openState( page, name );
 			await page.keyboard.press( 'Tab' );
 			expect(
 				await page.evaluate( () =>
@@ -314,10 +311,9 @@ test.describe( 'name and focus', () => {
 					} )
 			);
 			// The controls come back at the first key.
-			const reason = await openState( page, name, {
+			await openState( page, name, {
 				toolbar: ALL_ZOOM,
 			} );
-			test.skip( !! reason, reason );
 			if ( name === 'zoomed' ) {
 				// Away from the corner, so all four can act.
 				await expect(
@@ -351,10 +347,9 @@ test.describe( 'name and focus', () => {
 		test( `each button has a name of its own: ${ name }`, async ( {
 			page,
 		} ) => {
-			const reason = await openState( page, name, {
+			await openState( page, name, {
 				toolbar: ALL_ZOOM,
 			} );
-			test.skip( !! reason, reason );
 			const buttons = await dialog( page )
 				// Not of the neighbours, which nobody can reach.
 				.locator( 'button:visible:not([inert] *)' )
@@ -394,8 +389,7 @@ test.describe( 'name and focus', () => {
 	test( 'one thumbnail is the current one, also with focus on another', async ( {
 		page,
 	} ) => {
-		const reason = await openState( page, 'thumbnails' );
-		test.skip( !! reason, reason );
+		await openState( page, 'thumbnails' );
 		const marked = dialog( page ).locator( '[aria-current]' );
 		const is = async ( index: number ) => {
 			await expect( marked ).toHaveCount( 1 );
@@ -430,8 +424,7 @@ test.describe( 'the live region', () => {
 
 	for ( const name of DIALOG_STATES ) {
 		test( `is the only one: ${ name }`, async ( { page } ) => {
-			const reason = await openState( page, name );
-			test.skip( !! reason, reason );
+			await openState( page, name );
 			const regions = dialog( page ).locator(
 				'[aria-live], [role="status"], [role="alert"], [role="log"]'
 			);
@@ -496,10 +489,6 @@ test.describe( 'the live region', () => {
 	test( 'tells the slideshow, not its moves, but those of the visitor', async ( {
 		page,
 	} ) => {
-		test.skip(
-			! LABELS.slideshowStarted,
-			'the slideshow says nothing yet (#1584)'
-		);
 		await openLoaded( page, AT.image, { slideshowInterval: 2000 } );
 		await tool( page, 'slideshow' ).click();
 		const said = [ text( 'slideshowStarted' ) ];
@@ -542,8 +531,7 @@ test.describe( 'contrast', () => {
 		test( `text over a white and a black image: ${ name }, ${ state }`, async ( {
 			page,
 		} ) => {
-			const reason = await openState( page, state );
-			test.skip( !! reason, reason );
+			await openState( page, state );
 			const [ colour, background ] = await readPair( page, name );
 			expect(
 				worstContrast( readColour( colour ), readColour( background ) )
@@ -560,10 +548,9 @@ test.describe( 'contrast', () => {
 		test( `icons over a white and a black image: ${ state }`, async ( {
 			page,
 		} ) => {
-			const reason = await openState( page, state, {
+			await openState( page, state, {
 				toolbar: ALL_ZOOM,
 			} );
-			test.skip( !! reason, reason );
 			const icons = await dialog( page )
 				.locator( 'button:enabled:visible', {
 					has: page.locator( '.zenlightbox-icon' ),
@@ -755,8 +742,7 @@ test.describe( 'the keyboard alone', () => {
 	}
 
 	test( 'presses a thumbnail', async ( { page } ) => {
-		const reason = await openState( page, 'thumbnails' );
-		test.skip( !! reason, reason );
+		await openState( page, 'thumbnails' );
 		await part( page, 'thumbnail' ).nth( 1 ).focus();
 		await page.keyboard.press( 'Enter' );
 		await isAt( page, 1 );
@@ -778,11 +764,7 @@ test.describe( 'the keyboard alone', () => {
 		test( `plays ${ name }, and one Tab leaves the player`, async ( {
 			page,
 		} ) => {
-			const reason = await openState(
-				page,
-				`${ name } before the press`
-			);
-			test.skip( !! reason, reason );
+			await openState( page, `${ name } before the press` );
 			await page.keyboard.press( 'Tab' );
 			await page.keyboard.press( 'Enter' );
 			const frame = current( page, 'iframe' );
@@ -800,8 +782,7 @@ test.describe( 'the keyboard alone', () => {
 			page,
 		} ) => {
 			test.slow();
-			const reason = await openState( page, name );
-			test.skip( !! reason, reason );
+			await openState( page, name );
 			await dialog( page ).focus();
 			// Up to one of each kind: the row of thumbnails has many alike.
 			const { length } = ( await readStops( page ) ).filter(

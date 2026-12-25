@@ -211,10 +211,6 @@ for ( const { id, dir } of BOTH ) {
 			page,
 		} ) => {
 			const row = page.locator( '.zenlightbox-thumbnails' );
-			test.skip(
-				! ( await row.count() ),
-				'There is no such module yet.'
-			);
 			const thumbnail = ( index: number ) =>
 				row.locator( 'button' ).nth( index );
 			const [ first, second ] = await Promise.all(
