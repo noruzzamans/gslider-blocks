@@ -1,6 +1,6 @@
 /* eslint-disable no-unused-vars, jsdoc/require-param, react-hooks/exhaustive-deps, import/no-unresolved */
 import { __ } from '@wordpress/i18n';
-import { useState, useEffect, useCallback, memo } from '@wordpress/element';
+import { useState, useCallback, memo } from '@wordpress/element';
 import { PanelBody, ToggleControl, BaseControl } from '@wordpress/components';
 
 /**
@@ -30,13 +30,12 @@ import BoxShadowSettingsControl from '@Components/box-shadow-control';
 import BackgroundControl from '@Components/background-control';
 import ImageControl from '@Components/image-control';
 import InspectorControl from '@Components/inspector-controls';
-import LoadGoogleFont from '@Utils/loadGoogleFont';
 import ResponsiveAlignmentControl from '@Components/responsive-alignment-control';
-import { useDeviceType } from '@Utils/displayType';
 import InputControls from '@Components/input-control';
 import SelectControls from '@Components/select-controls';
 import IconPicker from '@Components/icon-picker';
 import ResponsiveToggleControl from '@Components/responsive-toggle-control';
+import useInspectorEffects from './inspector/useInspectorEffects';
 
 const Inspector = ( { attributes, setAttributes } ) => {
 	const {
@@ -606,13 +605,7 @@ const Inspector = ( { attributes, setAttributes } ) => {
 		/** End Global Box Shadow */
 	} = attributes;
 
-	/** Get Current Device Type */
-	const currentDeviceType = useDeviceType();
-
-	/** Set Device Type */
-	useEffect( () => {
-		setAttributes( { deviceType: currentDeviceType } );
-	}, [ currentDeviceType ] );
+	useInspectorEffects( attributes, setAttributes );
 
 	const defaultOpenPanels = {
 		general: 'show-hide-elements',
@@ -628,77 +621,6 @@ const Inspector = ( { attributes, setAttributes } ) => {
 			[ tabName ]: prev[ tabName ] === panelKey ? null : panelKey,
 		} ) );
 	}, [] );
-
-	/** Format Spacing */
-	const formatSpacingSide = ( value, unit ) =>
-		value === '' || value === undefined || value === null
-			? '0'
-			: `${ value }${ unit }`;
-
-	const spacingFormat = ( spacing, units ) => {
-		const hasValue = ( v ) => v !== '' && v !== undefined && v !== null;
-		const hasAny =
-			hasValue( spacing?.top ) ||
-			hasValue( spacing?.right ) ||
-			hasValue( spacing?.bottom ) ||
-			hasValue( spacing?.left );
-
-		return hasAny
-			? `${ formatSpacingSide(
-					spacing.top,
-					units
-			  ) } ${ formatSpacingSide(
-					spacing.right,
-					units
-			  ) } ${ formatSpacingSide(
-					spacing.bottom,
-					units
-			  ) } ${ formatSpacingSide( spacing.left, units ) }`
-			: '';
-	};
-
-	/** set the css style if have default padding */
-	useEffect( () => {
-		setAttributes( {
-			navigationArrowDesktopBorderRadiusCssStyle: spacingFormat(
-				navigationArrowDesktopBorderRadius,
-				navigationArrowBorderRadiusUnits.Desktop
-			),
-			navigationArrowTabletBorderRadiusCssStyle: spacingFormat(
-				navigationArrowTabletBorderRadius,
-				navigationArrowBorderRadiusUnits.Tablet
-			),
-			navigationArrowMobileBorderRadiusCssStyle: spacingFormat(
-				navigationArrowMobileBorderRadius,
-				navigationArrowBorderRadiusUnits.Mobile
-			),
-
-			paginationNormalDotsDesktopBorderRadiusCssStyle: spacingFormat(
-				paginationNormalDotsDesktopBorderRadius,
-				paginationNormalDotsBorderRadiusUnits.Desktop
-			),
-			paginationNormalDotsTabletBorderRadiusCssStyle: spacingFormat(
-				paginationNormalDotsTabletBorderRadius,
-				paginationNormalDotsBorderRadiusUnits.Tablet
-			),
-			paginationNormalDotsMobileBorderRadiusCssStyle: spacingFormat(
-				paginationNormalDotsMobileBorderRadius,
-				paginationNormalDotsBorderRadiusUnits.Mobile
-			),
-		} );
-	}, [
-		navigationArrowDesktopBorderRadius,
-		navigationArrowTabletBorderRadius,
-		navigationArrowMobileBorderRadius,
-		navigationArrowBorderRadiusUnits,
-
-		paginationNormalDotsDesktopBorderRadius,
-		paginationNormalDotsTabletBorderRadius,
-		paginationNormalDotsMobileBorderRadius,
-		paginationNormalDotsBorderRadiusUnits,
-	] );
-	/** end if have default padding then set the css style */
-
 	/** Navigation Custom Arrows */
 	const navigationArrowsIconLeftHandler = ( IconName ) => {
 		setAttributes( { navigationArrowsIconLeft: IconName } );
@@ -707,11 +629,6 @@ const Inspector = ( { attributes, setAttributes } ) => {
 		setAttributes( { navigationArrowsIconRight: IconName } );
 	};
 	/** End Navigation Custom Arrows */
-
-	/** Start Load Google Font */
-	LoadGoogleFont( imageCaptionFontFamily );
-	LoadGoogleFont( imageTooltipFontFamily );
-	/** End Load Google Font */
 
 	/**
 	 * Inspector General Controls
