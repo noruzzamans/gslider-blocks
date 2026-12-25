@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T20:53:07+00:00\n"
+"POT-Creation-Date: 2026-12-25T22:19:15+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -807,7 +807,7 @@ msgid "{position}: {text}"
 msgstr ""
 
 #: includes/Carousel/LightboxLabels.php:72
-#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.js:79
+#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:80
 #: src/blocks/logo-carousel/inspector.js:2096
 msgid "Caption"
 msgstr ""
@@ -930,7 +930,7 @@ msgid "banner"
 msgstr ""
 
 #: includes/Classes/RegistrationPatterns.php:359
-#: src/blocks/image-slider/inspector/styles/ImageStylePanel.js:69
+#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:70
 msgid "image"
 msgstr ""
 
@@ -1558,7 +1558,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:976
 #: src/blocks/flexi-content/inspector.js:600
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.js:33
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:34
 #: src/blocks/logo-carousel/inspector.js:731
 #: src/blocks/post-carousel/inspector/general/ShowHidePanel.js:42
 #: src/blocks/product-carousel/inspector/ShowHidePanel.js:137
@@ -1585,7 +1585,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1011
 #: src/blocks/flexi-content/inspector.js:607
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.js:47
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:48
 #: src/blocks/logo-carousel/inspector.js:747
 #: src/blocks/post-carousel/inspector/general/ShowHidePanel.js:7
 #: src/blocks/product-carousel/inspector/ShowHidePanel.js:45
@@ -1595,7 +1595,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1020
 #: src/blocks/flexi-content/inspector.js:616
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.js:56
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:57
 #: src/blocks/logo-carousel/inspector.js:756
 #: src/blocks/post-carousel/inspector/general/ShowHidePanel.js:8
 #: src/blocks/product-carousel/inspector/ShowHidePanel.js:46
@@ -1615,7 +1615,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1071
 #: src/blocks/flexi-content/inspector.js:657
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.js:29
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:30
 #: src/blocks/logo-carousel/inspector.js:788
 #: src/blocks/testimonial/inspector.js:1257
 msgid "Layout & Content Setting"
@@ -1635,7 +1635,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1114
 #: src/blocks/flexi-content/inspector.js:754
-#: src/blocks/image-slider/inspector/styles/ImageStylePanel.js:74
+#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:75
 #: src/blocks/logo-carousel/inspector.js:1753
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:138
 #: src/blocks/testimonial/inspector.js:1355
@@ -1644,7 +1644,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1138
 #: src/blocks/flexi-content/inspector.js:779
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.js:57
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:58
 #: src/blocks/logo-carousel/inspector.js:816
 #: src/blocks/post-carousel/inspector/general/LayoutContentPanel.js:64
 #: src/blocks/testimonial/inspector.js:1380
@@ -1694,7 +1694,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1219
 #: src/blocks/flexi-content/inspector.js:833
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.js:70
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:71
 #: src/blocks/logo-carousel/inspector.js:860
 #: src/blocks/testimonial/inspector.js:1560
 #: src/carousel/inspector/CarouselSettingsPanel.js:388
@@ -1704,7 +1704,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1226
 #: src/blocks/flexi-content/inspector.js:851
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.js:77
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:78
 #: src/blocks/logo-carousel/inspector.js:867
 #: src/blocks/news-ticker/inspector.js:303
 #: src/blocks/testimonial/inspector.js:1567
@@ -1715,7 +1715,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1233
 #: src/blocks/flexi-content/inspector.js:876
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.js:84
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:85
 #: src/blocks/logo-carousel/inspector.js:874
 #: src/blocks/news-ticker/inspector.js:252
 #: src/blocks/testimonial/inspector.js:1574
@@ -1726,7 +1726,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1240
 #: src/blocks/flexi-content/inspector.js:883
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.js:91
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:92
 #: src/blocks/logo-carousel/inspector.js:881
 #: src/blocks/testimonial/inspector.js:1581
 #: src/carousel/inspector/CarouselSettingsPanel.js:593
@@ -1735,7 +1735,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1254
 #: src/blocks/flexi-content/inspector.js:897
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.js:102
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:103
 #: src/blocks/logo-carousel/inspector.js:895
 #: src/blocks/testimonial/inspector.js:1595
 #: src/carousel/inspector/CarouselSettingsPanel.js:609
@@ -1744,7 +1744,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1267
 #: src/blocks/flexi-content/inspector.js:910
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.js:112
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:113
 #: src/blocks/logo-carousel/inspector.js:908
 #: src/blocks/testimonial/inspector.js:1608
 #: src/carousel/inspector/CarouselSettingsPanel.js:512
@@ -1753,7 +1753,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1274
 #: src/blocks/flexi-content/inspector.js:917
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.js:119
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:120
 #: src/blocks/logo-carousel/inspector.js:915
 #: src/blocks/testimonial/inspector.js:1615
 #: src/carousel/inspector/CarouselSettingsPanel.js:522
@@ -1770,7 +1770,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1292
 #: src/blocks/flexi-content/inspector.js:924
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.js:126
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:127
 #: src/blocks/logo-carousel/inspector.js:922
 #: src/blocks/news-ticker/inspector.js:227
 #: src/blocks/testimonial/inspector.js:1622
@@ -1780,7 +1780,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1302
 #: src/blocks/flexi-content/inspector.js:934
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.js:134
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:135
 #: src/blocks/logo-carousel/inspector.js:932
 #: src/blocks/testimonial/inspector.js:1632
 #: src/carousel/inspector/CarouselSettingsPanel.js:569
@@ -1789,7 +1789,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1317
 #: src/blocks/flexi-content/inspector.js:1013
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.js:149
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:150
 #: src/blocks/logo-carousel/inspector.js:947
 #: src/blocks/news-ticker/inspector.js:276
 #: src/blocks/testimonial/inspector.js:1647
@@ -1799,7 +1799,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1330
 #: src/blocks/flexi-content/inspector.js:1067
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.js:39
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:40
 #: src/blocks/logo-carousel/inspector.js:829
 #: src/blocks/testimonial/inspector.js:1661
 #: src/carousel/inspector/CarouselSettingsPanel.js:162
@@ -1808,7 +1808,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1339
 #: src/blocks/flexi-content/inspector.js:1076
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.js:46
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:47
 #: src/blocks/logo-carousel/inspector.js:836
 #: src/blocks/testimonial/inspector.js:1670
 #: src/carousel/inspector/CarouselSettingsPanel.js:273
@@ -1818,7 +1818,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1354
 #: src/blocks/flexi-content/inspector.js:1091
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.js:59
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:60
 #: src/blocks/logo-carousel/inspector.js:849
 #: src/blocks/testimonial/inspector.js:1685
 #: src/carousel/inspector/CarouselSettingsPanel.js:289
@@ -1828,7 +1828,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1370
 #: src/blocks/flexi-content/inspector.js:1107
-#: src/blocks/image-slider/inspector/general/CarouselEffectPanel.js:27
+#: src/blocks/image-slider/inspector/general/CarouselEffectPanel.tsx:28
 #: src/blocks/logo-carousel/inspector.js:1077
 #: src/blocks/testimonial/inspector.js:1702
 msgid "Carousel Effect"
@@ -1838,7 +1838,7 @@ msgstr ""
 #: src/blocks/base/inspector.js:1393
 #: src/blocks/flexi-content/inspector.js:1114
 #: src/blocks/flexi-content/inspector.js:1130
-#: src/blocks/image-slider/inspector/general/CarouselEffectPanel.js:32
+#: src/blocks/image-slider/inspector/general/CarouselEffectPanel.tsx:33
 #: src/blocks/logo-carousel/inspector.js:1082
 #: src/blocks/testimonial/inspector.js:1709
 #: src/blocks/testimonial/inspector.js:1726
@@ -1855,8 +1855,8 @@ msgstr ""
 #: src/blocks/base/inspector.js:3596
 #: src/blocks/flexi-content/inspector.js:1142
 #: src/blocks/flexi-content/inspector.js:1798
-#: src/blocks/image-slider/inspector/general/NavigationPanel.js:73
-#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.js:71
+#: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:74
+#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:72
 #: src/blocks/logo-carousel/inspector.js:1093
 #: src/blocks/logo-carousel/inspector.js:2754
 #: src/blocks/testimonial/inspector.js:1738
@@ -1868,7 +1868,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1410
 #: src/blocks/flexi-content/inspector.js:1147
-#: src/blocks/image-slider/inspector/general/NavigationPanel.js:78
+#: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:79
 #: src/blocks/logo-carousel/inspector.js:1098
 #: src/blocks/testimonial/inspector.js:1743
 #: src/carousel/inspector/NavigationSettingsPanel.js:234
@@ -1878,7 +1878,7 @@ msgstr ""
 #: src/blocks/base/inspector.js:1423
 #: src/blocks/flexi-content/inspector.js:1160
 #: src/blocks/flexi-content/inspector.js:3242
-#: src/blocks/image-slider/inspector/general/NavigationPanel.js:91
+#: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:92
 #: src/blocks/logo-carousel/inspector.js:1111
 #: src/blocks/testimonial/inspector.js:1756
 #: src/carousel/inspector/NavigationSettingsPanel.js:244
@@ -1888,7 +1888,7 @@ msgstr ""
 #: src/blocks/base/inspector.js:1482
 #: src/blocks/flexi-content/inspector.js:1219
 #: src/blocks/flexi-content/inspector.js:3253
-#: src/blocks/image-slider/inspector/general/NavigationPanel.js:137
+#: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:138
 #: src/blocks/logo-carousel/inspector.js:1170
 #: src/blocks/testimonial/inspector.js:1815
 #: src/carousel/inspector/NavigationSettingsPanel.js:254
@@ -1897,7 +1897,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1543
 #: src/blocks/flexi-content/inspector.js:1280
-#: src/blocks/image-slider/inspector/general/NavigationPanel.js:186
+#: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:187
 #: src/blocks/logo-carousel/inspector.js:1231
 #: src/blocks/testimonial/inspector.js:1876
 #: src/carousel/inspector/NavigationSettingsPanel.js:288
@@ -1912,10 +1912,10 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:1699
 #: src/blocks/flexi-content/inspector.js:2210
 #: src/blocks/flexi-content/inspector.js:2233
-#: src/blocks/image-slider/inspector/general/NavigationPanel.js:197
-#: src/blocks/image-slider/inspector/general/PaginationPanel.js:34
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:114
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:137
+#: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:198
+#: src/blocks/image-slider/inspector/general/PaginationPanel.tsx:35
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:115
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:138
 #: src/blocks/logo-carousel/inspector.js:1242
 #: src/blocks/logo-carousel/inspector.js:1650
 #: src/blocks/logo-carousel/inspector.js:3166
@@ -1937,7 +1937,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1564
 #: src/blocks/flexi-content/inspector.js:1301
-#: src/blocks/image-slider/inspector/general/NavigationPanel.js:207
+#: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:208
 #: src/blocks/logo-carousel/inspector.js:1252
 #: src/blocks/testimonial/inspector.js:1897
 #: src/carousel/inspector/NavigationSettingsPanel.js:307
@@ -1950,9 +1950,9 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:1315
 #: src/blocks/flexi-content/inspector.js:1362
 #: src/blocks/flexi-content/inspector.js:1410
-#: src/blocks/image-slider/inspector/general/NavigationPanel.js:221
-#: src/blocks/image-slider/inspector/general/NavigationPanel.js:265
-#: src/blocks/image-slider/inspector/general/NavigationPanel.js:310
+#: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:222
+#: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:266
+#: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:311
 #: src/blocks/logo-carousel/inspector.js:1266
 #: src/blocks/logo-carousel/inspector.js:1313
 #: src/blocks/logo-carousel/inspector.js:1361
@@ -1975,10 +1975,10 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:1383
 #: src/blocks/flexi-content/inspector.js:1491
 #: src/blocks/flexi-content/inspector.js:1546
-#: src/blocks/image-slider/inspector/general/NavigationPanel.js:241
-#: src/blocks/image-slider/inspector/general/NavigationPanel.js:285
-#: src/blocks/image-slider/inspector/general/NavigationPanel.js:375
-#: src/blocks/image-slider/inspector/general/NavigationPanel.js:419
+#: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:242
+#: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:286
+#: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:376
+#: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:420
 #: src/blocks/logo-carousel/inspector.js:1287
 #: src/blocks/logo-carousel/inspector.js:1334
 #: src/blocks/logo-carousel/inspector.js:1442
@@ -1998,8 +1998,8 @@ msgstr ""
 #: src/blocks/base/inspector.js:1865
 #: src/blocks/flexi-content/inspector.js:1431
 #: src/blocks/flexi-content/inspector.js:1602
-#: src/blocks/image-slider/inspector/general/NavigationPanel.js:330
-#: src/blocks/image-slider/inspector/general/NavigationPanel.js:464
+#: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:331
+#: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:465
 #: src/blocks/logo-carousel/inspector.js:1382
 #: src/blocks/logo-carousel/inspector.js:1553
 #: src/blocks/testimonial/inspector.js:2027
@@ -2015,9 +2015,9 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:1462
 #: src/blocks/flexi-content/inspector.js:1517
 #: src/blocks/flexi-content/inspector.js:1573
-#: src/blocks/image-slider/inspector/general/NavigationPanel.js:355
-#: src/blocks/image-slider/inspector/general/NavigationPanel.js:399
-#: src/blocks/image-slider/inspector/general/NavigationPanel.js:444
+#: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:356
+#: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:400
+#: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:445
 #: src/blocks/logo-carousel/inspector.js:1413
 #: src/blocks/logo-carousel/inspector.js:1468
 #: src/blocks/logo-carousel/inspector.js:1524
@@ -2030,7 +2030,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1895
 #: src/blocks/flexi-content/inspector.js:1632
-#: src/blocks/image-slider/inspector/general/NavigationPanel.js:488
+#: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:489
 #: src/blocks/logo-carousel/inspector.js:1583
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:687
 #: src/blocks/post-carousel/inspector/styles/TaxonomyStylePanel.js:465
@@ -2051,11 +2051,11 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:1660
 #: src/blocks/flexi-content/inspector.js:1758
 #: src/blocks/flexi-content/inspector.js:3772
-#: src/blocks/image-slider/inspector/advanced/LayoutPanel.js:84
-#: src/blocks/image-slider/inspector/general/NavigationPanel.js:516
-#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.js:406
-#: src/blocks/image-slider/inspector/styles/ImageStylePanel.js:91
-#: src/blocks/image-slider/inspector/styles/TooltipStylePanel.js:277
+#: src/blocks/image-slider/inspector/advanced/LayoutPanel.tsx:85
+#: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:517
+#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:407
+#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:92
+#: src/blocks/image-slider/inspector/styles/TooltipStylePanel.tsx:278
 #: src/blocks/logo-carousel/inspector.js:1611
 #: src/blocks/logo-carousel/inspector.js:1770
 #: src/blocks/logo-carousel/inspector.js:2414
@@ -2092,8 +2092,8 @@ msgstr ""
 #: src/blocks/base/inspector.js:4001
 #: src/blocks/flexi-content/inspector.js:1694
 #: src/blocks/flexi-content/inspector.js:2203
-#: src/blocks/image-slider/inspector/general/PaginationPanel.js:29
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:107
+#: src/blocks/image-slider/inspector/general/PaginationPanel.tsx:30
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:108
 #: src/blocks/logo-carousel/inspector.js:1645
 #: src/blocks/logo-carousel/inspector.js:3159
 #: src/blocks/testimonial/inspector.js:2290
@@ -2106,7 +2106,7 @@ msgstr ""
 #: src/blocks/base/inspector.js:1971
 #: src/blocks/flexi-content/inspector.js:1725
 #: src/blocks/flexi-content/inspector.js:3216
-#: src/blocks/image-slider/inspector/general/PaginationPanel.js:43
+#: src/blocks/image-slider/inspector/general/PaginationPanel.tsx:44
 #: src/blocks/logo-carousel/inspector.js:1659
 #: src/blocks/testimonial/inspector.js:2321
 #: src/carousel/inspector/PaginationSettingsPanel.js:56
@@ -2115,7 +2115,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1981
 #: src/blocks/flexi-content/inspector.js:1735
-#: src/blocks/image-slider/inspector/general/PaginationPanel.js:53
+#: src/blocks/image-slider/inspector/general/PaginationPanel.tsx:54
 #: src/blocks/logo-carousel/inspector.js:1669
 #: src/blocks/testimonial/inspector.js:2331
 #: src/carousel/inspector/PaginationSettingsPanel.js:66
@@ -2146,10 +2146,10 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:2729
 #: src/blocks/flexi-content/inspector.js:3070
 #: src/blocks/flexi-content/inspector.js:3476
-#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.js:154
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:305
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:576
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:876
+#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:155
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:306
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:577
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:877
 #: src/blocks/logo-carousel/inspector.js:2165
 #: src/blocks/logo-carousel/inspector.js:3374
 #: src/blocks/logo-carousel/inspector.js:3685
@@ -2205,16 +2205,16 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:3082
 #: src/blocks/flexi-content/inspector.js:3134
 #: src/blocks/flexi-content/inspector.js:4018
-#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.js:74
-#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.js:166
-#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.js:285
-#: src/blocks/image-slider/inspector/styles/ImageStylePanel.js:208
-#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.js:163
-#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.js:281
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:343
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:613
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:888
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:929
+#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.tsx:75
+#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:167
+#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:286
+#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:209
+#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:164
+#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:282
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:344
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:614
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:889
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:930
 #: src/blocks/logo-carousel/inspector.js:1958
 #: src/blocks/logo-carousel/inspector.js:2175
 #: src/blocks/logo-carousel/inspector.js:2295
@@ -2295,15 +2295,15 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:2796
 #: src/blocks/flexi-content/inspector.js:3098
 #: src/blocks/flexi-content/inspector.js:4028
-#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.js:84
-#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.js:177
-#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.js:297
-#: src/blocks/image-slider/inspector/styles/ImageStylePanel.js:218
-#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.js:174
-#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.js:293
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:360
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:630
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:901
+#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.tsx:85
+#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:178
+#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:298
+#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:219
+#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:175
+#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:294
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:361
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:631
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:902
 #: src/blocks/logo-carousel/inspector.js:1968
 #: src/blocks/logo-carousel/inspector.js:2186
 #: src/blocks/logo-carousel/inspector.js:2307
@@ -2373,8 +2373,8 @@ msgstr ""
 #: src/blocks/base/inspector.js:5009
 #: src/blocks/flexi-content/inspector.js:2280
 #: src/blocks/flexi-content/inspector.js:3735
-#: src/blocks/image-slider/inspector/advanced/LayoutPanel.js:47
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:184
+#: src/blocks/image-slider/inspector/advanced/LayoutPanel.tsx:48
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:185
 #: src/blocks/logo-carousel/inspector.js:3236
 #: src/blocks/logo-carousel/inspector.js:4167
 #: src/blocks/post-carousel/inspector/styles/AuthorImageStylePanel.js:277
@@ -2427,11 +2427,11 @@ msgstr ""
 #: src/blocks/base/inspector.js:4915
 #: src/blocks/flexi-content/inspector.js:1912
 #: src/blocks/flexi-content/inspector.js:3117
-#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.js:189
-#: src/blocks/image-slider/inspector/styles/ImageStylePanel.js:128
-#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.js:185
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:917
-#: src/blocks/image-slider/inspector/styles/TooltipStylePanel.js:153
+#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:190
+#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:129
+#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:186
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:918
+#: src/blocks/image-slider/inspector/styles/TooltipStylePanel.tsx:154
 #: src/blocks/logo-carousel/inspector.js:2198
 #: src/blocks/logo-carousel/inspector.js:2540
 #: src/blocks/logo-carousel/inspector.js:2868
@@ -2465,13 +2465,13 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:2433
 #: src/blocks/flexi-content/inspector.js:2743
 #: src/blocks/flexi-content/inspector.js:3999
-#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.js:55
-#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.js:264
-#: src/blocks/image-slider/inspector/styles/ImageStylePanel.js:189
-#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.js:260
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:316
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:586
-#: src/blocks/image-slider/inspector/styles/TooltipStylePanel.js:162
+#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.tsx:56
+#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:265
+#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:190
+#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:261
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:317
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:587
+#: src/blocks/image-slider/inspector/styles/TooltipStylePanel.tsx:163
 #: src/blocks/logo-carousel/inspector.js:1939
 #: src/blocks/logo-carousel/inspector.js:2274
 #: src/blocks/logo-carousel/inspector.js:2549
@@ -2511,13 +2511,13 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:2448
 #: src/blocks/flexi-content/inspector.js:2758
 #: src/blocks/flexi-content/inspector.js:4008
-#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.js:64
-#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.js:273
-#: src/blocks/image-slider/inspector/styles/ImageStylePanel.js:198
-#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.js:269
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:327
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:597
-#: src/blocks/image-slider/inspector/styles/TooltipStylePanel.js:171
+#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.tsx:65
+#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:274
+#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:199
+#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:270
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:328
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:598
+#: src/blocks/image-slider/inspector/styles/TooltipStylePanel.tsx:172
 #: src/blocks/logo-carousel/inspector.js:1948
 #: src/blocks/logo-carousel/inspector.js:2283
 #: src/blocks/logo-carousel/inspector.js:2558
@@ -2556,9 +2556,9 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:2041
 #: src/blocks/flexi-content/inspector.js:2503
 #: src/blocks/flexi-content/inspector.js:2813
-#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.js:304
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:377
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:647
+#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:305
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:378
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:648
 #: src/blocks/logo-carousel/inspector.js:2997
 #: src/blocks/logo-carousel/inspector.js:3459
 #: src/blocks/logo-carousel/inspector.js:3769
@@ -2592,13 +2592,13 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:2579
 #: src/blocks/flexi-content/inspector.js:2889
 #: src/blocks/flexi-content/inspector.js:4074
-#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.js:130
-#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.js:353
-#: src/blocks/image-slider/inspector/styles/ImageStylePanel.js:264
-#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.js:357
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:442
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:712
-#: src/blocks/image-slider/inspector/styles/TooltipStylePanel.js:224
+#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.tsx:131
+#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:354
+#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:265
+#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:358
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:443
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:713
+#: src/blocks/image-slider/inspector/styles/TooltipStylePanel.tsx:225
 #: src/blocks/logo-carousel/inspector.js:2014
 #: src/blocks/logo-carousel/inspector.js:2361
 #: src/blocks/logo-carousel/inspector.js:2609
@@ -2635,9 +2635,9 @@ msgstr ""
 #: src/blocks/base/inspector.js:5391
 #: src/blocks/flexi-content/inspector.js:2150
 #: src/blocks/flexi-content/inspector.js:4117
-#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.js:173
-#: src/blocks/image-slider/inspector/styles/ImageStylePanel.js:307
-#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.js:410
+#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.tsx:174
+#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:308
+#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:411
 #: src/blocks/logo-carousel/inspector.js:2057
 #: src/blocks/logo-carousel/inspector.js:3106
 #: src/blocks/logo-carousel/inspector.js:4549
@@ -2662,9 +2662,9 @@ msgstr ""
 #: src/blocks/base/inspector.js:5403
 #: src/blocks/flexi-content/inspector.js:2162
 #: src/blocks/flexi-content/inspector.js:4129
-#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.js:185
-#: src/blocks/image-slider/inspector/styles/ImageStylePanel.js:317
-#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.js:422
+#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.tsx:186
+#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:318
+#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:423
 #: src/blocks/logo-carousel/inspector.js:2067
 #: src/blocks/logo-carousel/inspector.js:3118
 #: src/blocks/logo-carousel/inspector.js:4561
@@ -2688,9 +2688,9 @@ msgstr ""
 #: src/blocks/base/inspector.js:5416
 #: src/blocks/flexi-content/inspector.js:2181
 #: src/blocks/flexi-content/inspector.js:4142
-#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.js:198
-#: src/blocks/image-slider/inspector/styles/ImageStylePanel.js:330
-#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.js:439
+#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.tsx:199
+#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:331
+#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:440
 #: src/blocks/logo-carousel/inspector.js:2080
 #: src/blocks/logo-carousel/inspector.js:3137
 #: src/blocks/logo-carousel/inspector.js:4574
@@ -2715,7 +2715,7 @@ msgstr ""
 #: src/blocks/base/inspector.js:3601
 #: src/blocks/flexi-content/inspector.js:1803
 #: src/blocks/flexi-content/inspector.js:3265
-#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.js:76
+#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:77
 #: src/blocks/logo-carousel/inspector.js:2759
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:627
 #: src/blocks/testimonial/inspector.js:4067
@@ -2730,9 +2730,9 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:1827
 #: src/blocks/flexi-content/inspector.js:2348
 #: src/blocks/flexi-content/inspector.js:2659
-#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.js:100
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:249
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:520
+#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:101
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:250
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:521
 #: src/blocks/logo-carousel/inspector.js:2783
 #: src/blocks/logo-carousel/inspector.js:3304
 #: src/blocks/logo-carousel/inspector.js:3615
@@ -2754,11 +2754,11 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:2381
 #: src/blocks/flexi-content/inspector.js:2692
 #: src/blocks/flexi-content/inspector.js:3167
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.js:36
-#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.js:125
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:277
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:548
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:954
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:37
+#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:126
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:278
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:549
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:955
 #: src/blocks/logo-carousel/inspector.js:795
 #: src/blocks/logo-carousel/inspector.js:2808
 #: src/blocks/logo-carousel/inspector.js:3337
@@ -2780,7 +2780,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:3676
 #: src/blocks/flexi-content/inspector.js:1878
-#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.js:151
+#: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:152
 #: src/blocks/logo-carousel/inspector.js:2834
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:752
 #: src/blocks/testimonial/inspector.js:4093
@@ -2791,7 +2791,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:4054
 #: src/blocks/flexi-content/inspector.js:2256
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:160
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:161
 #: src/blocks/logo-carousel/inspector.js:3212
 #: src/blocks/testimonial/inspector.js:5171
 #: src/carousel/inspector/PaginationStylePanel.js:125
@@ -2800,7 +2800,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:4131
 #: src/blocks/flexi-content/inspector.js:2333
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:237
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:238
 #: src/blocks/logo-carousel/inspector.js:3289
 #: src/blocks/testimonial/inspector.js:5248
 #: src/carousel/inspector/PaginationStylePanel.js:186
@@ -2809,7 +2809,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:4949
 #: src/blocks/flexi-content/inspector.js:3151
-#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.js:942
+#: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:943
 #: src/blocks/logo-carousel/inspector.js:4107
 #: src/blocks/testimonial/inspector.js:6066
 #: src/carousel/inspector/PaginationStylePanel.js:902
@@ -2819,7 +2819,7 @@ msgstr ""
 #: src/blocks/base/inspector.js:5004
 #: src/blocks/flexi-content-item/inspector.js:305
 #: src/blocks/flexi-content/inspector.js:3730
-#: src/blocks/image-slider/inspector/advanced/LayoutPanel.js:42
+#: src/blocks/image-slider/inspector/advanced/LayoutPanel.tsx:43
 #: src/blocks/logo-carousel/inspector.js:4162
 #: src/blocks/product-carousel/inspector/MetaPanels.js:107
 #: src/blocks/testimonial/inspector.js:6121
@@ -2829,7 +2829,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:5085
 #: src/blocks/flexi-content/inspector.js:3811
-#: src/blocks/image-slider/inspector/advanced/LayoutPanel.js:123
+#: src/blocks/image-slider/inspector/advanced/LayoutPanel.tsx:124
 #: src/blocks/logo-carousel/inspector.js:4243
 #: src/blocks/testimonial/inspector.js:6202
 #: src/carousel/inspector/AdvancedTab.js:118
@@ -2838,7 +2838,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:5097
 #: src/blocks/flexi-content/inspector.js:3823
-#: src/blocks/image-slider/inspector/advanced/LayoutPanel.js:135
+#: src/blocks/image-slider/inspector/advanced/LayoutPanel.tsx:136
 #: src/blocks/logo-carousel/inspector.js:4255
 #: src/blocks/testimonial/inspector.js:6214
 #: src/carousel/inspector/AdvancedTab.js:130
@@ -2847,7 +2847,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:5102
 #: src/blocks/flexi-content/inspector.js:3828
-#: src/blocks/image-slider/inspector/advanced/LayoutPanel.js:140
+#: src/blocks/image-slider/inspector/advanced/LayoutPanel.tsx:141
 #: src/blocks/logo-carousel/inspector.js:4260
 #: src/blocks/testimonial/inspector.js:6219
 #: src/carousel/inspector/AdvancedTab.js:135
@@ -2856,7 +2856,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:5109
 #: src/blocks/flexi-content/inspector.js:3835
-#: src/blocks/image-slider/inspector/advanced/LayoutPanel.js:147
+#: src/blocks/image-slider/inspector/advanced/LayoutPanel.tsx:148
 #: src/blocks/logo-carousel/inspector.js:4267
 #: src/blocks/testimonial/inspector.js:6226
 #: src/carousel/inspector/AdvancedTab.js:142
@@ -2865,7 +2865,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:5114
 #: src/blocks/flexi-content/inspector.js:3840
-#: src/blocks/image-slider/inspector/advanced/LayoutPanel.js:152
+#: src/blocks/image-slider/inspector/advanced/LayoutPanel.tsx:153
 #: src/blocks/logo-carousel/inspector.js:4272
 #: src/blocks/testimonial/inspector.js:6231
 #: src/carousel/inspector/AdvancedTab.js:147
@@ -2880,8 +2880,8 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:3468
 #: src/blocks/flexi-content/inspector.js:3848
 #: src/blocks/flexi-content/inspector.js:3853
-#: src/blocks/image-slider/inspector/advanced/BackgroundPanel.js:47
-#: src/blocks/image-slider/inspector/advanced/BackgroundPanel.js:52
+#: src/blocks/image-slider/inspector/advanced/BackgroundPanel.tsx:48
+#: src/blocks/image-slider/inspector/advanced/BackgroundPanel.tsx:53
 #: src/blocks/logo-carousel/inspector.js:1807
 #: src/blocks/logo-carousel/inspector.js:4280
 #: src/blocks/logo-carousel/inspector.js:4285
@@ -2895,7 +2895,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:5268
 #: src/blocks/flexi-content/inspector.js:3994
-#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.js:50
+#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.tsx:51
 #: src/blocks/logo-carousel/inspector.js:4426
 #: src/blocks/testimonial/inspector.js:6385
 #: src/carousel/inspector/AdvancedTab.js:309
@@ -2904,10 +2904,10 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:5311
 #: src/blocks/flexi-content/inspector.js:4037
-#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.js:93
-#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.js:308
-#: src/blocks/image-slider/inspector/styles/ImageStylePanel.js:227
-#: src/blocks/image-slider/inspector/styles/TooltipStylePanel.js:179
+#: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.tsx:94
+#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:309
+#: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:228
+#: src/blocks/image-slider/inspector/styles/TooltipStylePanel.tsx:180
 #: src/blocks/logo-carousel/inspector.js:1977
 #: src/blocks/logo-carousel/inspector.js:2318
 #: src/blocks/logo-carousel/inspector.js:2566
@@ -2993,7 +2993,7 @@ msgstr ""
 #: src/blocks/flexi-content-item/inspector.js:283
 #: src/blocks/flexi-content/inspector.js:3565
 #: src/blocks/flexi-content/inspector.js:3677
-#: src/blocks/image-slider/inspector/general/HoverEffectPanel.js:46
+#: src/blocks/image-slider/inspector/general/HoverEffectPanel.tsx:47
 #: src/blocks/logo-carousel/inspector.js:972
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:36
 #: src/blocks/testimonial/inspector.js:4435
@@ -3133,6 +3133,7 @@ msgid "Right Image"
 msgstr ""
 
 #: src/blocks/flexi-content/inspector.js:3337
+#: src/blocks/image-slider/inspector/general/PerformancePanel.tsx:39
 #: src/blocks/product-carousel/inspector/ImagePanel.js:89
 msgid "Image Size"
 msgstr ""
@@ -3307,18 +3308,18 @@ msgstr ""
 msgid "Remove Video"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/HoverEffectPanel.js:34
+#: src/blocks/image-slider/inspector/general/HoverEffectPanel.tsx:35
 msgid "image Hover Effect"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/HoverEffectPanel.js:39
+#: src/blocks/image-slider/inspector/general/HoverEffectPanel.tsx:40
 #: src/blocks/logo-carousel/inspector.js:965
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:186
 #: src/blocks/product-carousel/inspector/ImagePanel.js:97
 msgid "Hover Effect"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/HoverEffectPanel.js:42
+#: src/blocks/image-slider/inspector/general/HoverEffectPanel.tsx:43
 #: src/blocks/logo-carousel/inspector.js:968
 #: src/blocks/post-carousel/inspector/general/ContentOrderPanel.js:46
 #: src/blocks/post-carousel/inspector/general/MetaSettingsPanel.js:11
@@ -3345,133 +3346,137 @@ msgstr ""
 msgid "None"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/HoverEffectPanel.js:50
+#: src/blocks/image-slider/inspector/general/HoverEffectPanel.tsx:51
 #: src/blocks/logo-carousel/inspector.js:976
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:37
 msgid "Scale"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/HoverEffectPanel.js:54
+#: src/blocks/image-slider/inspector/general/HoverEffectPanel.tsx:55
 #: src/blocks/logo-carousel/inspector.js:980
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:38
 msgid "Move Up"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/HoverEffectPanel.js:58
+#: src/blocks/image-slider/inspector/general/HoverEffectPanel.tsx:59
 #: src/blocks/logo-carousel/inspector.js:984
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:39
 msgid "Grayscale to Color"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/HoverEffectPanel.js:62
+#: src/blocks/image-slider/inspector/general/HoverEffectPanel.tsx:63
 #: src/blocks/logo-carousel/inspector.js:988
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:40
 msgid "Opacity & Scale"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/HoverEffectPanel.js:78
+#: src/blocks/image-slider/inspector/general/HoverEffectPanel.tsx:79
 #: src/blocks/logo-carousel/inspector.js:1004
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:200
 msgid "Hover Opacity"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/HoverEffectPanel.js:95
+#: src/blocks/image-slider/inspector/general/HoverEffectPanel.tsx:96
 #: src/blocks/logo-carousel/inspector.js:1021
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:220
 #: src/components/animation-control/index.js:287
 msgid "Hover Scale"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/HoverEffectPanel.js:108
+#: src/blocks/image-slider/inspector/general/HoverEffectPanel.tsx:109
 #: src/blocks/logo-carousel/inspector.js:1034
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:233
 msgid "Lift Amount"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/HoverEffectPanel.js:140
+#: src/blocks/image-slider/inspector/general/HoverEffectPanel.tsx:141
 #: src/blocks/logo-carousel/inspector.js:1066
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:332
 msgid "Transition Duration (ms)"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/LinkSettingsPanel.js:26
+#: src/blocks/image-slider/inspector/general/imageSizeOptions.ts:17
+msgid "Full Size"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/LinkSettingsPanel.tsx:27
 msgid "image Link Settings"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/LinkSettingsPanel.js:31
+#: src/blocks/image-slider/inspector/general/LinkSettingsPanel.tsx:32
 #: src/blocks/logo-carousel/inspector.js:1688
 msgid "Link Target"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/LinkSettingsPanel.js:34
+#: src/blocks/image-slider/inspector/general/LinkSettingsPanel.tsx:35
 #: src/blocks/logo-carousel/inspector.js:1691
 msgid "New Tab"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/LinkSettingsPanel.js:38
+#: src/blocks/image-slider/inspector/general/LinkSettingsPanel.tsx:39
 #: src/blocks/logo-carousel/inspector.js:1695
 msgid "Same Tab"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/LinkSettingsPanel.js:49
+#: src/blocks/image-slider/inspector/general/LinkSettingsPanel.tsx:50
 #: src/blocks/logo-carousel/inspector.js:1706
 msgid "Link Rel Attribute"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/LinkSettingsPanel.js:50
+#: src/blocks/image-slider/inspector/general/LinkSettingsPanel.tsx:51
 #: src/blocks/logo-carousel/inspector.js:1707
 msgid "Relationship between current and linked document"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/PerformancePanel.js:24
+#: src/blocks/image-slider/inspector/general/PerformancePanel.tsx:33
 #: src/blocks/logo-carousel/inspector.js:1720
 msgid "Performance Settings"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/PerformancePanel.js:30
+#: src/blocks/image-slider/inspector/general/PerformancePanel.tsx:45
 #: src/blocks/logo-carousel/inspector.js:1728
 #: src/blocks/post-carousel/inspector/general/PerformanceSeoPanel.js:28
 msgid "Enable Lazy Loading"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/PerformancePanel.js:31
+#: src/blocks/image-slider/inspector/general/PerformancePanel.tsx:46
 #: src/blocks/logo-carousel/inspector.js:1729
 #: src/blocks/post-carousel/inspector/general/PerformanceSeoPanel.js:29
 msgid "Delay loading of images until they are in the viewport."
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.js:38
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:39
 #: src/blocks/logo-carousel/inspector.js:738
 msgid "Show Caption"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.js:65
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:66
 msgid "Enable image Links"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.js:66
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:67
 msgid "Allow images to be clickable with custom URLs"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.js:76
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:77
 msgid "Enable Lightbox"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.js:85
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:86
 #: src/blocks/logo-carousel/inspector.js:776
 msgid "Enable Tooltip"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/ShowHidePanel.js:86
+#: src/blocks/image-slider/inspector/general/ShowHidePanel.tsx:87
 msgid "Show custom tooltip text when hovering over images"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/styles/TooltipStylePanel.js:69
+#: src/blocks/image-slider/inspector/styles/TooltipStylePanel.tsx:70
 #: src/blocks/logo-carousel/inspector.js:2462
 msgid "Tooltip"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/styles/TooltipStylePanel.js:144
+#: src/blocks/image-slider/inspector/styles/TooltipStylePanel.tsx:145
 #: src/blocks/logo-carousel/inspector.js:2531
 #: src/blocks/news-ticker/inspector.js:340
 #: src/blocks/post-carousel/inspector/styles/TaxonomyStylePanel.js:118
@@ -3483,12 +3488,12 @@ msgstr ""
 msgid "Text Color"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/styles/TooltipStylePanel.js:326
+#: src/blocks/image-slider/inspector/styles/TooltipStylePanel.tsx:327
 #: src/blocks/logo-carousel/inspector.js:2707
 msgid "Top Position"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/styles/TooltipStylePanel.js:348
+#: src/blocks/image-slider/inspector/styles/TooltipStylePanel.tsx:349
 #: src/blocks/logo-carousel/inspector.js:2729
 msgid "Left Position"
 msgstr ""
@@ -8065,7 +8070,7 @@ msgstr ""
 msgid "Scallops"
 msgstr ""
 
-#: src/utils/iconLibrary.js:124
+#: src/utils/iconLibrary.ts:127
 msgid "Error fetching icon data:"
 msgstr ""
 
