@@ -2,7 +2,15 @@
  * Every slider, used in a browser on the front end. The pages come from
  * tests/e2e/site/pages.mjs.
  */
+const { readFileSync } = require( 'fs' );
+const path = require( 'path' );
 const { test, expect, Slider } = require( '../slider' );
+
+/** A saved slider with its styles and an icon in each custom arrow. */
+const ICON_ARROWS = path.join(
+	__dirname,
+	'../../../src/blocks/image-slider/test/fixtures/content/1.2.3-icon-arrows.html'
+);
 
 /** Page slug: its block and how many slides it shows at 1280px. */
 const SLIDERS = {
@@ -327,6 +335,61 @@ test( 'the arrows of a slider saved without unfiltered_html work with the keyboa
 	expect( next ).not.toEqual( first );
 	expect( next ).not.toEqual( previous );
 } );
+
+// WordPress takes the icons out of what an Author saves. PHP puts them back.
+for ( const width of [ 1280, 820, 390 ] ) {
+	test( `custom arrows saved without unfiltered_html show their icon at ${ width } px`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.route( 'https://example.com/**', ( route ) =>
+			route.abort()
+		);
+		await page.goto( '/filtered-image-slider-1-2-3-icon-arrows/' );
+		const slider = await new Slider( page, 'image-slider' ).ready();
+		await expect( slider.prev.locator( 'svg' ) ).toBeVisible();
+		await expect( slider.next.locator( 'svg' ) ).toBeVisible();
+
+		// The place and size of both arrows, and of the drawing in each.
+		const boxes = () =>
+			page
+				.locator( '.gslider-navigation-custom-icon-wrapper' )
+				.evaluate( ( wrapper ) =>
+					[ ...wrapper.querySelectorAll( 'div, svg, path' ) ].map(
+						( element ) => {
+							const box = element.getBoundingClientRect();
+							return {
+								x: box.x,
+								y: box.y,
+								w: box.width,
+								h: box.height,
+							};
+						}
+					)
+				);
+		const filled = await boxes();
+		expect( filled ).toHaveLength( 6 );
+		filled.forEach( ( { w, h } ) => {
+			expect( w ).toBeGreaterThan( 0 );
+			expect( h ).toBeGreaterThan( 0 );
+		} );
+
+		// The same slider with the icons an administrator saves.
+		const icons = readFileSync( ICON_ARROWS, 'utf8' ).match(
+			/<svg.*?<\/svg>/gs
+		);
+		expect( icons ).toHaveLength( 2 );
+		for ( const [ index, arrow ] of [
+			slider.prev,
+			slider.next,
+		].entries() ) {
+			await arrow.evaluate( ( element, icon ) => {
+				element.innerHTML = icon;
+			}, icons[ index ] );
+		}
+		expect( await boxes() ).toEqual( filled );
+	} );
+}
 
 test.describe( 'on a phone', () => {
 	test.use( { viewport: { width: 390, height: 844 }, hasTouch: true } );

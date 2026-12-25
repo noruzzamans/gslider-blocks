@@ -48,6 +48,8 @@ if ( ! BLUEPRINTS[ site ] ) {
  */
 const FILTERED_FIXTURES = [
 	'src/blocks/image-slider/test/fixtures/save/*.html',
+	// A slider with its styles. The files above are saved without them.
+	'src/blocks/image-slider/test/fixtures/content/1.2.3-icon-arrows.html',
 ];
 
 const readFilteredCases = () => {
@@ -59,8 +61,12 @@ const readFilteredCases = () => {
 		}
 		const block = pattern.split( '/' )[ 2 ];
 		for ( const file of files ) {
-			cases[ `${ block }-${ path.basename( file, '.html' ) }` ] =
-				readFileSync( path.join( root, file ), 'utf8' );
+			// Also the address of a page, which has no dots.
+			const name = path.basename( file, '.html' ).replaceAll( '.', '-' );
+			cases[ `${ block }-${ name }` ] = readFileSync(
+				path.join( root, file ),
+				'utf8'
+			);
 		}
 	}
 	return cases;
