@@ -202,6 +202,28 @@ describe( 'the api', () => {
 		lightbox.destroy();
 	} );
 
+	it( 'goes round with `next` and `prev`, as the arrows do', () => {
+		const { lightbox, log, api } = create( { a: {} } );
+		lightbox.open( 2 );
+		log.length = 0;
+		expect( api().navigate( 'next', 'slideshow' ) ).toBe( true );
+		expect( api().navigate( 'prev', 'thumbnail' ) ).toBe( true );
+		expect( log.filter( ( line ) => /^\d/.test( line ) ) ).toEqual( [
+			'0 slideshow',
+			'2 thumbnail',
+		] );
+		lightbox.destroy();
+
+		const flat = create( { a: {} }, { loop: false } );
+		flat.lightbox.open( 2 );
+		flat.log.length = 0;
+		expect( flat.api().navigate( 'next', 'slideshow' ) ).toBe( false );
+		expect( flat.log ).toEqual( [] );
+		expect( flat.api().navigate( 'prev', 'slideshow' ) ).toBe( true );
+		expect( flat.lightbox.index ).toBe( 1 );
+		flat.lightbox.destroy();
+	} );
+
 	it( 'provides a method, while the lightbox is open', () => {
 		const { lightbox } = create( {
 			a: {
@@ -223,19 +245,19 @@ describe( 'the api', () => {
 		expect( answers() ).toEqual( [] );
 	} );
 
-	it( 'takes a key before the guard of the core', () => {
+	it( 'takes a key before the core', () => {
 		const taken: string[] = [];
 		const { lightbox } = create( {
 			a: {
 				setup: ( { onKey } ) =>
 					onKey( ( { key } ) => {
 						taken.push( key );
-						return key === ' ';
+						return key !== 'PageDown';
 					} ),
 			},
 		} );
 		lightbox.open();
-		const isCancelled = [ ' ', 'PageDown' ].map( ( key ) => {
+		const isCancelled = [ ' ', 'ArrowRight', 'PageDown' ].map( ( key ) => {
 			const event = new KeyboardEvent( 'keydown', {
 				key,
 				bubbles: true,
@@ -244,8 +266,10 @@ describe( 'the api', () => {
 			dialogs()[ 0 ]!.dispatchEvent( event );
 			return event.defaultPrevented;
 		} );
-		expect( taken ).toEqual( [ ' ', 'PageDown' ] );
-		expect( isCancelled ).toEqual( [ false, true ] );
+		expect( taken ).toEqual( [ ' ', 'ArrowRight', 'PageDown' ] );
+		// One that is taken moves no item, and one that is not is the core's.
+		expect( isCancelled ).toEqual( [ false, false, true ] );
+		expect( lightbox.index ).toBe( 0 );
 		lightbox.destroy();
 	} );
 
