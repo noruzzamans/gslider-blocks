@@ -533,6 +533,28 @@ it( 'works with a Swiper that does not pass itself to its handlers', async () =>
 	expect( ended ).toHaveBeenCalledTimes( 1 );
 } );
 
+it( 'leaves the copy of a slide on which an older Swiper ends', async () => {
+	const { log, slides, swiper } = mount( { loop: true, index: 2 } );
+	const copy = document.createElement( 'div' );
+	const older = Object.assign( swiper, {
+		slides: [ copy, ...slides, copy ],
+		activeIndex: 4,
+	} );
+	swiper.during = () => {
+		older.activeIndex = 1;
+		swiper.emit( 'transitionEnd' );
+	};
+	swiper.show( 0 );
+	swiper.emit( 'transitionEnd' );
+	swiper.emit( 'transitionEnd' );
+	await Promise.resolve();
+	expect( swiper.calls ).toEqual( [ [ 'slideToLoop', 0, 0, false ] ] );
+	expect( log ).toEqual( [
+		change( 0, 2, true ),
+		[ 'settle', { index: 0 } ],
+	] );
+} );
+
 it( 'has a tap for a press with a small move while drag is off', async () => {
 	const { engine, log, slides, stage } = mount();
 	document.body.append( stage );

@@ -12,7 +12,11 @@ export interface SwiperInstance {
 	readonly animating: boolean;
 	allowTouchMove: boolean;
 	slideTo( index: number, speed?: number, runCallbacks?: boolean ): unknown;
-	slideToLoop( index: number, speed?: number ): unknown;
+	slideToLoop(
+		index: number,
+		speed?: number,
+		runCallbacks?: boolean
+	): unknown;
 	slideNext( speed?: number ): unknown;
 	slidePrev( speed?: number ): unknown;
 	// The names and the handlers of its events are its own.
@@ -209,6 +213,18 @@ function createEngine(
 		setDragging( false );
 	}
 
+	/**
+	 * Before version 9 loop goes round over copies of the slides, made before the
+	 * items were in them. Swiper stays on an empty one until the next move.
+	 */
+	function leaveCopy( current: SwiperInstance ) {
+		const { slides } = current as { slides?: ArrayLike< HTMLElement > };
+		const active = slides?.[ current.activeIndex ];
+		if ( active && ! options.slides.includes( active ) ) {
+			current.slideToLoop( current.realIndex, 0, false );
+		}
+	}
+
 	function create() {
 		index = options.index;
 		pending = 0;
@@ -243,6 +259,7 @@ function createEngine(
 		// Not `slideChangeTransitionEnd`: Swiper leaves it out when an update() came
 		// on the way, as when the next caption has another height.
 		listen( 'transitionEnd', () => {
+			leaveCopy( current );
 			if ( isMoving ) {
 				isMoving = false;
 				report( 'settle', { index } );
