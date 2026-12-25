@@ -337,6 +337,27 @@ for ( const [ name, lose ] of [
 	[ 'a script took it', ( node: HTMLElement ) => node.blur() ],
 	[ 'its button went away', ( node: HTMLElement ) => node.remove() ],
 	[
+		'the box around its button went away',
+		( node: HTMLElement ) => {
+			const box = document.createElement( 'div' );
+			node.replaceWith( box );
+			box.append( node );
+			node.focus();
+			box.remove();
+		},
+	],
+	[
+		'its button is hidden',
+		( node: HTMLElement ) => {
+			// The attribute alone does nothing to a button of the lightbox.
+			node.style.setProperty( 'display', 'none', 'important' );
+		},
+	],
+	[
+		'its button is inert',
+		( node: HTMLElement ) => void ( node.inert = true ),
+	],
+	[
 		'its button does nothing now',
 		( node: HTMLElement ) => node.setAttribute( 'disabled', '' ),
 	],
