@@ -244,7 +244,7 @@ This plugin may connect to or load resources from external third-party services 
 4. **Gravatar (author pictures)**
    - **Service URL:** `https://secure.gravatar.com`
    - **Purpose:** Shows the post author's picture in the Post Carousel. The plugin uses the avatar address that WordPress returns, which is on Gravatar unless the site has changed it.
-   - **When:** When a visitor views a Post Carousel that shows author pictures. They are on by default; to stop the request, turn off "Show Author Avatar" in the block for every device.
+   - **When:** When a visitor views a Post Carousel that shows author pictures. They are on by default; to stop the request, turn off "Show Author Avatar" in the block for every device, or "Show Avatars" under Settings > Discussion for the whole site.
    - **Data Sent:** The visitor's browser loads the picture. The request holds a hash of the author's email address (in the picture's address), the site's address as referrer where the browser allows it, the visitor's IP address, and browser details.
    - **Terms & Privacy:**
      - Terms of Service: https://automattic.com/tos/
@@ -272,6 +272,7 @@ The plugin does not track usage or send any data about the site.
 
 = 1.2.5 – Unreleased =
 * Documentation: Listed the video hosts and the author picture service under External Services.
+* Fix: The Post Carousel no longer loads author pictures when avatars are turned off under Settings > Discussion.
 
 = 1.2.4 – December 24, 2026 =
 * New Block: Product Carousel shows the products of your WooCommerce store in a carousel. Every feature is free.

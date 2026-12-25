@@ -1343,6 +1343,7 @@ class BlockParserTest {
 		];
 		$GLOBALS['gslider_test_bp_sticky_extra'] = 1;
 
+		update_option( 'show_avatars', '1' );
 		$queried = $this->normalize(
 			[
 				'blockId'      => 'gslider-post-carousel-live',
@@ -1373,6 +1374,18 @@ class BlockParserTest {
 				'avatar' => 'https://example.org/avatar-14.png',
 			] === $queried['slides'][0]['author'],
 			'first slide includes author details'
+		);
+
+		update_option( 'show_avatars', '0' );
+		$no_avatars = $this->normalize( [ 'postsPerPage' => 2 ], 'gslider-blocks/post-carousel' );
+		delete_option( 'show_avatars' );
+		$this->assert_true(
+			[
+				'id'     => 14,
+				'name'   => 'Alex Writer',
+				'avatar' => '',
+			] === $no_avatars['slides'][0]['author'],
+			'site setting "Show Avatars" off leaves the avatar address empty'
 		);
 		$this->assert_true(
 			[

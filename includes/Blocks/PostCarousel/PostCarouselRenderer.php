@@ -596,7 +596,8 @@ if ( ! class_exists( PostCarouselRenderer::class, false ) ) {
                 'any_excerpt_enabled'                    => AttributeSanitizer::is_any_breakpoint_enabled( $show_excerpt ),
                 'any_meta_enabled'                       => AttributeSanitizer::is_any_breakpoint_enabled( $show_meta ),
                 'any_author_enabled'                     => AttributeSanitizer::is_any_breakpoint_enabled( $show_meta_author ),
-                'any_avatar_enabled'                     => AttributeSanitizer::is_any_breakpoint_enabled( $show_meta_avatar ),
+                // get_avatar_url() ignores the site's "Show Avatars" setting, so ask for it here.
+                'any_avatar_enabled'                     => get_option( 'show_avatars' ) && AttributeSanitizer::is_any_breakpoint_enabled( $show_meta_avatar ),
                 'any_date_enabled'                       => AttributeSanitizer::is_any_breakpoint_enabled( $show_meta_date ),
                 'any_taxonomy_enabled'                   => AttributeSanitizer::is_any_breakpoint_enabled( $show_taxonomy ),
                 'any_navigation_enabled'                 => $any_navigation_enabled,

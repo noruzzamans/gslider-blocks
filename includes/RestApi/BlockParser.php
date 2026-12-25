@@ -1159,7 +1159,8 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 
 					$author_id   = function_exists( 'get_the_author_meta' ) ? (int) get_the_author_meta( 'ID' ) : 0;
 					$author_name = function_exists( 'get_the_author' ) ? sanitize_text_field( (string) get_the_author() ) : '';
-					$avatar_raw  = ( $author_id > 0 && function_exists( 'get_avatar_url' ) ) ? get_avatar_url( $author_id, [ 'size' => 96 ] ) : '';
+					// get_avatar_url() ignores the site's "Show Avatars" setting.
+					$avatar_raw  = ( $author_id > 0 && function_exists( 'get_avatar_url' ) && get_option( 'show_avatars' ) ) ? get_avatar_url( $author_id, [ 'size' => 96 ] ) : '';
 					$author      = [
 						'id'     => $author_id,
 						'name'   => $author_name,
