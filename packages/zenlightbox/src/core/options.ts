@@ -93,6 +93,11 @@ export const CORE_OPTIONS = {
 	lang: { type: 'string', max: MAX_LANGUAGE_LENGTH, default: '' },
 	dir: { type: 'enum', values: [ 'auto', 'ltr', 'rtl' ], default: 'auto' },
 	closeOnBackdrop: { type: 'boolean', default: true },
+	scrollLock: {
+		type: 'enum',
+		values: [ 'contain', 'root' ],
+		default: 'contain',
+	},
 	returnFocus: {
 		type: 'enum',
 		values: [ 'opener', 'current' ],

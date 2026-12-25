@@ -7,11 +7,12 @@ const items = [ 1, 2, 3, 4 ].map( ( number ) => ( {
 	alt: `Grid ${ number }`,
 } ) );
 
-for ( const [ id, labels ] of [
+for ( const [ id, labels, scrollLock ] of [
 	[ 'open', {} ],
+	[ 'open-root', {}, 'root' ],
 	[ 'open-rtl', { dialog: 'عارض الوسائط', close: 'إغلاق' } ],
 ] ) {
-	const lightbox = createLightbox( { items, labels } );
+	const lightbox = createLightbox( { items, labels, scrollLock } );
 	const opener = document.getElementById( id );
 	opener.addEventListener( 'click', () => lightbox.open( 0, { opener } ) );
 }

@@ -1,4 +1,4 @@
-import { documentBody } from './dom.js';
+import { documentBody, documentRoot } from './dom.js';
 import { createEmitter, EVENT_NAMES } from './events.js';
 import {
 	focusedElement,
@@ -9,6 +9,13 @@ import {
 import { normalizeItems } from './items.js';
 import { readDirection, readLanguage } from './labels.js';
 import { readKeys, readOptions } from './options.js';
+import {
+	guardKeys,
+	guardLostKeys,
+	guardMiddleButton,
+	guardWheel,
+	lockRoot,
+} from './scroll.js';
 import { afterAnimations, buildShell } from './shell.js';
 import type {
 	CloseCause,
@@ -37,10 +44,10 @@ interface Session {
 const OPEN_OPTIONS = { opener: { type: 'element', default: null } } as const;
 
 /**
- * False when a script of the page closed the dialog, took it away or moved it. A
- * dialog that was moved is still there, but the page behind it is free again.
+ * False when a script of the page closed the dialog, took it away or put it
+ * somewhere else, which frees the page behind although the dialog is there.
  */
-const isShown = ( { dialog }: Session ) =>
+const isShown = ( dialog: HTMLDialogElement ) =>
 	dialog.isConnected && dialog.open && dialog.matches( ':modal' );
 
 /** Moves a number into the list. A fraction and any other value count as 0. */
@@ -110,7 +117,7 @@ export function createLightbox(
 
 	/** Finishes what a script of the page has closed behind our back. */
 	function catchUp() {
-		if ( session && ! isShown( session ) ) {
+		if ( session && ! isShown( session.dialog ) ) {
 			finish();
 		}
 	}
@@ -145,6 +152,7 @@ export function createLightbox(
 	/** Builds the dialog and shows it, or gives null and leaves nothing. */
 	function show( opener: HTMLElement | null ): Session | null {
 		const controller = new AbortController();
+		const { signal } = controller;
 		const previous = focusedElement();
 		let shell: ReturnType< typeof buildShell > | undefined;
 		try {
@@ -167,7 +175,7 @@ export function createLightbox(
 							handler( event );
 						}
 					},
-					{ signal: controller.signal }
+					{ signal }
 				);
 			const closeOnClick = ( cause: CloseCause ) => ( event: Event ) => {
 				const { detail, ctrlKey } = event as MouseEvent;
@@ -186,20 +194,48 @@ export function createLightbox(
 			if ( settings.closeOnBackdrop ) {
 				listen( backdrop, 'click', closeOnClick( 'backdrop' ) );
 			}
-			documentBody()!.append( dialog );
+			// Safari scrolls the page when a drag from here passes the edge.
+			listen( backdrop, 'mousedown', ( event ) =>
+				event.preventDefault()
+			);
+			dialog.addEventListener( 'wheel', guardWheel, {
+				passive: false,
+				signal,
+			} );
+			dialog.addEventListener( 'keydown', guardKeys, { signal } );
+			dialog.addEventListener( 'mousedown', guardMiddleButton, {
+				signal,
+			} );
+			documentRoot().addEventListener(
+				'keydown',
+				( event ) => guardLostKeys( event, dialog ),
+				{ signal }
+			);
+			const body = documentBody()!;
+			body.append( dialog );
 			dialog.showModal();
-			// The page may stop it, hide every dialog or call destroy() while
-			// focus moves. A modal dialog nobody sees would block the page. The
-			// question also makes the browser work out where the fade starts.
-			const { display, visibility } = getComputedStyle( dialog );
 			// Chrome starts on the first button, where Enter would close.
 			moveFocus( dialog );
+			// The page may stop it, hide every dialog, take this one away or
+			// call destroy() while focus moves. A modal dialog nobody sees would
+			// block the page. The question also makes the browser work out where
+			// the fade starts.
+			const { display, visibility } = getComputedStyle( dialog );
 			if (
-				dialog.open &&
+				isShown( dialog ) &&
 				! isDestroyed &&
 				display !== 'none' &&
 				visibility !== 'hidden'
 			) {
+				if ( settings.scrollLock === 'root' ) {
+					signal.addEventListener( 'abort', lockRoot() );
+				}
+				// A script of the page may take the dialog away, or the body.
+				const observer = new MutationObserver( catchUp );
+				observer.observe( dialog, { attributeFilter: [ 'open' ] } );
+				observer.observe( body, { childList: true } );
+				observer.observe( documentRoot(), { childList: true } );
+				signal.addEventListener( 'abort', () => observer.disconnect() );
 				return {
 					dialog,
 					opener,
@@ -215,6 +251,8 @@ export function createLightbox(
 		}
 		controller.abort();
 		shell?.dialog.remove();
+		// The browser forgets it when the page took the dialog away.
+		returnFocus( [ previous ], previous );
 		return null;
 	}
 
@@ -226,7 +264,7 @@ export function createLightbox(
 			return items;
 		},
 		get isOpen() {
-			return !! session && isShown( session );
+			return !! session && isShown( session.dialog );
 		},
 
 		open( at?: number, openOptions?: { opener?: HTMLElement | null } ) {
