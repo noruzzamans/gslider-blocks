@@ -47,6 +47,7 @@ const STYLES = {
 	zoom: 'src/styles/zoom.css',
 	video: 'src/styles/video.css',
 	thumbnails: 'src/styles/thumbnails.css',
+	slideshow: 'src/styles/slideshow.css',
 };
 
 /** @type {import('esbuild').BuildOptions} */

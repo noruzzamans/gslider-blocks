@@ -483,6 +483,19 @@ it( 'moves the image with the arrows, and the item only when fitted', async () =
 	expect( lightbox.index ).toBe( 1 );
 } );
 
+it( 'keeps the arrows on their side from right to left while zoomed', async () => {
+	const { lightbox } = create( { dir: 'rtl' } );
+	lightbox.open();
+	await load();
+	lightbox.zoomTo( 2 );
+	press( 'ArrowLeft' );
+	expect( property( 'x' ) ).toBe( '-80px' );
+	expect( lightbox.index ).toBe( 0 );
+	lightbox.zoomReset();
+	press( 'ArrowLeft' );
+	expect( lightbox.index ).toBe( 1 );
+} );
+
 it( 'moves the image with four buttons', async () => {
 	const { lightbox } = create();
 	lightbox.open();
@@ -622,7 +635,7 @@ it( 'takes only a pinch without `zoomWheel`', async () => {
 
 it( 'leaves the wheel alone where it does not zoom', async () => {
 	const { lightbox } = create( {
-		items: [ ...list( 'a' ), { type: 'element' } ],
+		items: [ ...list( 'a' ), { element: document.createElement( 'p' ) } ],
 	} );
 	lightbox.open();
 	// The image is not there yet.

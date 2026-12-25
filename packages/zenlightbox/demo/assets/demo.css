@@ -92,3 +92,10 @@ a {
 	padding: 0.5rem;
 	background: #e8f0fe;
 }
+
+.demo-card {
+	max-inline-size: 30rem;
+	padding: 2rem;
+	background: #fff;
+	color: #1b1b1b;
+}

@@ -21,6 +21,12 @@ const captioned = [
 	'<b>Not bold</b> <img src=x onerror="alert(1)">\nand a second line',
 	signature,
 ].map( ( caption, index ) => ( { ...items[ index ], caption } ) );
+
+const withThumb = ( item ) => ( {
+	...item,
+	thumb: item.src.replace( '.png', '-small.png' ),
+} );
+
 /** An address of its own for each one, so that every file counts. */
 const many = Array.from( { length: 300 }, ( _, index ) => {
 	const file = `/tests/fixtures/grid-${ ( index % 4 ) + 1 }`;
@@ -33,6 +39,7 @@ const many = Array.from( { length: 300 }, ( _, index ) => {
 for ( const [ id, options ] of [
 	[ 'open-captions', { items: captioned } ],
 	[ 'open', {} ],
+	[ 'open-slideshow', { slideshow: true } ],
 	[ 'open-root', { scrollLock: 'root' } ],
 	[ 'open-theme', { className: 'demo-theme' } ],
 	[ 'open-rise', { className: 'demo-rise' } ],
@@ -60,11 +67,23 @@ for ( const [ id, options ] of [
 	[
 		'open-thumbnails',
 		{
-			items: items.map( ( item ) => ( {
-				...item,
-				thumb: item.src.replace( '.png', '-small.png' ),
-			} ) ),
+			items: [
+				...items.map( withThumb ),
+				{
+					type: 'video',
+					src: '/tests/fixtures/clip.webm',
+					thumb: '/tests/fixtures/wide-small.png',
+				},
+			],
 			thumbnails: true,
+		},
+	],
+	[
+		'open-thumbnails-hidden',
+		{
+			items: items.map( withThumb ),
+			thumbnails: true,
+			thumbnailsOpen: false,
 		},
 	],
 	[ 'open-many', { items: many, thumbnails: true } ],
@@ -117,6 +136,30 @@ const withPlayers = createLightbox( {
 } );
 players.addEventListener( 'click', () =>
 	withPlayers.open( 0, { opener: players } )
+);
+
+/** A card that this page builds, with a text field in it. */
+function buildCard() {
+	const add = ( parent, name, text ) => {
+		const element = document.createElement( name );
+		element.textContent = text;
+		parent.append( element );
+		return element;
+	};
+	const card = document.createElement( 'div' );
+	card.className = 'demo-card';
+	add( card, 'h2', 'A card' );
+	add( card, 'p', 'This text can be marked, and the field takes every key.' );
+	const label = add( card, 'label', 'Your name ' );
+	label.append( document.createElement( 'input' ) );
+	return card;
+}
+const forCard = document.getElementById( 'open-element' );
+const withCard = createLightbox( {
+	items: [ items[ 0 ], { element: buildCard() }, items[ 1 ] ],
+} );
+forCard.addEventListener( 'click', () =>
+	withCard.open( 1, { opener: forCard } )
 );
 
 // Its button is gone when the lightbox closes: focus goes to the part around it.

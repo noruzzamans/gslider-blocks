@@ -46,6 +46,8 @@ export interface ZenLightboxEventMap {
 		item: Readonly< ZenLightboxItem >;
 		playing: boolean;
 	};
+	/** The slideshow began to play, or stopped. */
+	slideshow: { playing: boolean };
 	/** Can be cancelled. The browser may close the dialog all the same. */
 	beforeclose: {
 		index: number;
@@ -189,6 +191,15 @@ export interface ZenLightboxOptions {
 	embed?: boolean;
 	/** Shows a row of small images. Off by default. */
 	thumbnails?: boolean;
+	/**
+	 * Whether that row is shown at open. True by default. In a window lower than
+	 * 480 pixels it starts hidden all the same.
+	 */
+	thumbnailsOpen?: boolean;
+	/** A button that shows one item after the other. False by default. */
+	slideshow?: boolean;
+	/** How long each item stays in ms, 1000 to 60000. 4000 by default. */
+	slideshowInterval?: number;
 	/** Length of a move in ms, 0 to 2000. 300 by default. */
 	slideDuration?: number;
 	/**
@@ -315,6 +326,12 @@ export interface ZenLightboxLabels {
 	panDown: Label;
 	panLeft: Label;
 	panRight: Label;
+	/** The button of the slideshow. It has the second name while that plays. */
+	playSlideshow: Label;
+	pauseSlideshow: Label;
+	/** Names of the button for the row, while it is hidden and while it is shown. */
+	showThumbnails: Label;
+	hideThumbnails: Label;
 }
 
 /**
@@ -411,9 +428,11 @@ export interface VimeoItem extends ItemBase {
 	poster?: string;
 }
 
-/** #1589 completes and exports it. */
-interface ElementItem extends ItemBase {
-	type: 'element';
+/** Something else that a script of the page built. */
+export interface ElementItem extends ItemBase {
+	type?: 'element';
+	/** Shown as it is. The same element twice makes the second item invalid. */
+	element: HTMLElement;
 }
 
 export type ZenLightboxItem =

@@ -20,8 +20,15 @@ const ACTIONS = new Map< string, KeyAction >( [
 const OWN_KEYS =
 	'input, textarea, select, [contenteditable], video, audio, .zenlightbox-no-drag';
 
-/** What a key does on a page that runs from left to right. */
-export const keyToAction = ( key: string ) => ACTIONS.get( key );
+/** From right to left the next item is on the other side of the screen. */
+const MIRRORED = new Map( [
+	[ 'ArrowLeft', 'ArrowRight' ],
+	[ 'ArrowRight', 'ArrowLeft' ],
+] );
+
+/** What a key does in a dialog of this direction. */
+export const keyToAction = ( key: string, direction: 'ltr' | 'rtl' ) =>
+	ACTIONS.get( ( direction === 'rtl' && MIRRORED.get( key ) ) || key );
 
 /**
  * Whether a key is meant for something else than the lightbox. Shift is left to
@@ -48,9 +55,12 @@ export function isTaken( event: KeyboardEvent ) {
  * nothing goes on to the guard, or it would scroll the page.
  */
 export const createMoveHandler =
-	( act: ( action: KeyAction ) => boolean ): KeyHandler =>
+	(
+		act: ( action: KeyAction ) => boolean,
+		direction: 'ltr' | 'rtl'
+	): KeyHandler =>
 	( event ) => {
-		const action = keyToAction( event.key );
+		const action = keyToAction( event.key, direction );
 		if (
 			! action ||
 			event.shiftKey ||

@@ -2,11 +2,12 @@ import type { ZenLightboxModule } from '../core/module.js';
 import { caption } from './caption.js';
 import { counter } from './counter.js';
 import { embed } from './embed.js';
+import { slideshow } from './slideshow.js';
 import { thumbnails } from './thumbnails.js';
 import { video } from './video.js';
 import { zoom } from './zoom.js';
 
-export { caption, counter, embed, thumbnails, video, zoom };
+export { caption, counter, embed, slideshow, thumbnails, video, zoom };
 
 /**
  * Every module of the package, in the order of their set-up. Each file of this
@@ -17,6 +18,7 @@ export const allModules: readonly ZenLightboxModule[] = Object.freeze( [
 	caption,
 	thumbnails,
 	zoom,
+	slideshow,
 	video,
 	embed,
 ] );

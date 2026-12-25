@@ -43,7 +43,7 @@
 	margin: 0;
 	/* Room for the ring, which the scroller would cut off. */
 	padding-block: max(8px, var(--zenlightbox-gap))
-		max(8px, var(--zenlightbox-gap), env(safe-area-inset-bottom));
+		max(8px, var(--zenlightbox-edge), env(safe-area-inset-bottom));
 	padding-inline: max(
 		8px,
 		var(--zenlightbox-edge),
@@ -58,8 +58,8 @@
 	transform: none;
 }
 
-/* A gallery of one item. */
-.zenlightbox .zenlightbox-thumbnails:empty {
+/* Out of the Tab order too, and the lazy images in it are not loaded. */
+.zenlightbox:not(.has-thumbnails) .zenlightbox-thumbnails {
 	display: none;
 }
 
@@ -72,6 +72,13 @@
 	min-block-size: 0;
 	padding: 0;
 	border-radius: var(--zenlightbox-thumbnail-radius);
+}
+
+@media (max-width: 480px) {
+	.zenlightbox .zenlightbox-thumbnail {
+		inline-size: max(24px, min(var(--zenlightbox-thumbnail-size), 48px));
+		block-size: max(24px, min(var(--zenlightbox-thumbnail-size), 48px));
+	}
 }
 
 /* In the middle while they all fit. "center" would cut off the first ones. */
@@ -112,6 +119,40 @@
 	filter: none;
 	/* The browser would drag a ghost of it. */
 	pointer-events: none;
+}
+
+/*
+ * A play mark: a triangle on a dark disc, which can be seen on any picture. The
+ * name of the button says that it is a video.
+ */
+.zenlightbox .zenlightbox-thumbnail.is-video::before,
+.zenlightbox .zenlightbox-thumbnail.is-video::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	display: block;
+	box-sizing: border-box;
+	margin: auto;
+	padding: 0;
+	border: 0;
+	opacity: 1;
+	transform: none;
+	pointer-events: none;
+}
+
+.zenlightbox .zenlightbox-thumbnail.is-video::before {
+	inline-size: 50%;
+	block-size: 50%;
+	border-radius: 50%;
+	background: var(--zenlightbox-control-background-hover);
+}
+
+.zenlightbox .zenlightbox-thumbnail.is-video::after {
+	inline-size: 24%;
+	block-size: 24%;
+	background: var(--zenlightbox-control-color);
+	/* Its centre of mass is in the middle. It points right in every language. */
+	clip-path: polygon(17% 0, 100% 50%, 17% 100%);
 }
 
 .zenlightbox

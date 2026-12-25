@@ -263,7 +263,7 @@ The type is found in this order, with no request and no storage:
 
 An item that fails a check stays in the list at its index and shows the error state, so one bad item never moves the others. The reason is `invalid`, or `unsupported` when no module that is set up can show the type.
 
-- An item is invalid when its `type` is given and is none of the five names, exactly as they are written here, when the `src` of an image is missing or refused, when neither the `src` nor one of the `sources` of a video is good, or when it is not an object. An array, a function and a hole in the list are not objects here. The copy of an item with an unknown type is an image without an address. Any other field that fails its check is left out, and the item stays good.
+- An item is invalid when its `type` is given and is none of the five names, exactly as they are written here, when the `src` of an image is missing or refused, when neither the `src` nor one of the `sources` of a video is good, when an item of the type `element` has no `HTMLElement`, or when it is not an object. An array, a function and a hole in the list are not objects here. The copy of an item with an unknown type is an image without an address. Any other field that fails its check is left out, and the item stays good.
 - The list must be an array. It can come from any window. A list of nodes, a set or an object with a `length` gives an empty list. The length is asked for once and at most 2,000 entries are read, each once and by its index, so an iterator is never called. Only the cut of a longer list is a warning; a bad item is none, and no warning holds an address.
 - The type is found from the address after it was parsed, so an extension in a query or a fragment does not count, and `a%2Emp4` is an image. An address that `safeUrl()` refuses is an image here, and so is a `blob:` address: a video from a `blob:` address needs its `type`. The type that is found decides nothing about the address, which is checked for that type afterwards.
 - An item of the type `youtube` or `vimeo` is invalid when a given `videoId` or, for Vimeo, `videoHash` has the wrong shape, when `src` names no video, or when it names one of the other provider. A wrong `videoId` never falls back to `src`. The copy keeps the field that was used: `videoId` and `videoHash`, or else `src`. `videoHash` without a `videoId` is checked and not used.
@@ -274,7 +274,7 @@ An item that fails a check stays in the list at its index and shows the error st
 - `width` and `height` are checked first and rounded after, so 0.5 and 100000.4 are refused and 1.5 gives 2.
 - A text is cut by UTF-16 units, and one unit earlier where the cut would split a surrogate pair. Half a pair that was in the text is left as it is, and an emoji made of several characters can lose its last parts.
 
-An `element` item is moved into the dialog while it is mounted and taken out again unchanged. If it was in the page before, it is not put back there. The same element twice in one list makes the second item `invalid`.
+An `element` item is moved into the dialog while it is mounted and taken out again unchanged. If it was in the page before, it is not put back there. The same element twice in one list makes the second item `invalid`, and so does an element that has the dialog in it. The library adds no listener to the element and changes nothing on it. When the box around it scrolls, the box is a stop for the keyboard, named by `alt`.
 
 ### Options
 
@@ -319,7 +319,7 @@ Options of the modules. A key is known only while its module is registered; the 
 | `caption` | `caption` | `boolean` | `true` | Caption region | #1570 |
 | `fullscreen` | `fullscreen` | `boolean` | `true` | Fullscreen button; absent where `document.fullscreenEnabled` is not true | #1571 |
 | `thumbnails` | `thumbnails` | `boolean` | `false` | Thumbnail row | #1573 |
-| `thumbnailsOpen` | `thumbnails` | `boolean` | `true` | Whether the row is shown at open. On a viewport lower than 480 CSS pixels it always starts hidden | #1574 |
+| `thumbnailsOpen` | `thumbnails` | `boolean` | `true` | Whether the row is shown at open. On a viewport lower than 480 CSS pixels it always starts hidden, and is not shown while the item is a YouTube or Vimeo player | #1574 |
 | `zoom` | `zoom` | `boolean` | `true` | Zoom of image items | #1575 |
 | `zoomStep` | `zoom` | `number` | `0.5` | 0.1 to 2: ratio added or removed per button or key press | #1575 |
 | `zoomMax` | `zoom` | `number` | `4` | 1 to 8: highest ratio. The limit of one item can be lower | #1575 |
@@ -709,7 +709,7 @@ How the modules behave:
 - **`counter`** is the first child of the toolbar. It is hidden from screen readers, because the live region says the position. It is not shown for one item.
 - **`caption`** shows text with its line breaks, or the caller's element. A long caption scrolls in its own box and can then be reached with Tab.
 - **`fullscreen`** puts the one child of the dialog into fullscreen, so every control is still there. Closing the lightbox leaves a fullscreen it entered.
-- **`thumbnails`** is a row of real buttons in a native horizontal scroller. Only 30 buttons on each side of the current item exist at a time, and one with focus stays until focus has left it. A press on a button changes the item; focus on it does not. The row scrolls smoothly to the current one, and at once when the buttons before it have changed. An item without a small image has an empty grey button: its large file is never loaded for the row. A gallery of one item shows no row.
+- **`thumbnails`** is a row of real buttons in a native horizontal scroller. A button of the toolbar shows and hides it. Its name says what a press does, so it has no `aria-pressed`. A hidden row has `display: none`: its buttons are out of the Tab order and its images are not loaded. Focus in it goes to that button, or to the dialog when the toolbar does not show it. Video, YouTube and Vimeo items have a play mark. Only 30 buttons on each side of the current item exist at a time, and one with focus stays until focus has left it. A press on a button changes the item; focus on it does not. The row scrolls smoothly to the current one, and at once when the buttons before it have changed. An item without a small image has an empty grey button: its large file is never loaded for the row. A gallery of one item has neither the row nor its button.
 - **`zoom`** works on image items. While an image is zoomed the arrow keys move it and four pan buttons are shown. The zoom goes back to fitted on every change of item.
 - **`slideshow`** is off until the visitor presses play. It waits while the mouse is over the stage, during a drag, while an image is zoomed, while a video plays and while the tab is hidden, and goes on afterwards. Keyboard focus on a control, or the button, pauses it until the visitor presses play again. It stops at the last item when `loop` is false.
 - **`idle`** fades the toolbar, the arrows, the thumbnail row and the pan buttons, by opacity only. They keep their place in the Tab order, and a press on a faded one works. Nothing fades while keyboard focus is on a control, while the mouse is over one of the four groups, during a drag or a zoom gesture, under reduced motion or in forced colours. The close button, the caption and the content of a slide never fade.
@@ -767,7 +767,7 @@ Icons are drawn for this project and built with `createSvg`. There is no icon fo
 | :--- | :--- | :--- |
 | `close` | Close button | #1557 |
 | `error` | Error state | #1564 |
-| `previous`, `next` | Arrows; a drawing each, so an icon of the page is not mirrored | #1565 |
+| `previous`, `next` | Arrows; a drawing each, as they look from left to right. From right to left the stylesheet turns both round, also those of the page | #1565, #1590 |
 | `enterFullscreen`, `exitFullscreen` | Fullscreen button | #1571 |
 | `thumbnails` | Thumbnail button | #1574 |
 | `zoomIn`, `zoomOut`, `zoomReset` | Zoom buttons | #1576 |
@@ -1384,6 +1384,7 @@ Five more are written by the script and are not meant for themes:
 - Every control is in one list of selectors in `core.css`: `zenlightbox-button`, `zenlightbox-close`, `zenlightbox-arrow`, `zenlightbox-pan-button`, `zenlightbox-error-retry` and `zenlightbox-thumbnail`. The rule sets size, colours, corner radius and states, and what a plain rule of a theme for `button`, `svg` or `path` could use to hide, move or stretch one. A new control joins the list and brings its place only.
 - A theme that insists with `button { … !important }` changes colours, padding, corner radius and size of the controls. Only the focus ring has `!important` itself.
 - The dialog takes over the font, the font weight and the direction of the page, but not what the page sets for its own text: capitals, letter and word spacing, alignment, indent, shadow, italics, line breaks and the pointer.
+- In a window of 480 pixels of width or less a thumbnail is 48 pixels at most, and never below 24.
 - The focus ring of a thumbnail stands outside it on a dark band, because its face is a picture.
 - The focus ring is an `outline`, and an icon button has a transparent border, so forced colours draw both.
 - At 320 pixels wide and at a text size of 200 % the toolbar wraps and nothing leaves the viewport.
@@ -1687,6 +1688,8 @@ The icons are drawn for this project.
 | 2026-12-25 | `goTo()` between the two ends of a looping list follows the indexes | The engine moves through the list there; only a drag goes round | The short way for every change | Decided, #1586 |
 | 2026-12-25 | The click for `beforeopen` goes through an internal function of the core | `open()` gets no key that a page could set to a wrong event | A hidden option of `open()` | Decided, #1572 |
 | 2026-12-25 | The thumbnail row jumps to the current item when the buttons before it changed, and scrolls smoothly otherwise | In Chrome a smooth scroll whose start is corrected while it runs ends in the wrong place, seen with quick key presses in a list of 300 | A correction of the offset before each smooth scroll | Decided, #1573 |
+| 2026-12-25 | In a window lower than 480 pixels the thumbnail row is hidden while a YouTube or Vimeo player is shown, and its button is disabled | A player is at least 200 pixels high, and with the row the stage of a phone held sideways has 180: 36 pixels were cut off | A row that lies over the player | Decided, #1574 |
+| 2026-12-25 | The play mark of a thumbnail is a triangle on a dark disc | White alone cannot be seen on a light picture | A triangle with a shadow | Decided, #1574 |
 | 2026-12-25 | Touch zoom takes route A or route B | Only a run on real phones can tell | Version 1 without touch zoom | Open, #1551 |
 | 2026-12-25 | `--zenlightbox-font-size` is `max(0.875rem, 0.875em)` | With `rem` alone the text is 8.75 pixels in a theme that sets the root to 62.5 % and the body back to 16 pixels. With `em` alone it does not follow a visitor who asks for larger text when the theme sets the body in pixels. The larger of the two is right in both | `0.875rem`, `0.875em` | Decided, #1560 |
 | 2026-12-25 | The focus outline stays white and is drawn 4 pixels inside the button | Over a white image an outline outside the button is 1:1 against it, and at the edge only its inner side can be seen. At -4 pixels it has 12.6:1 on both sides | A second outline colour, which adds a custom property | Decided, #1560 |

@@ -77,6 +77,8 @@ test.describe( 'with the lightbox', () => {
 			window.ZenLightbox.createLightbox( {
 				items: [ { src: '/tests/fixtures/grid-1.png' } ],
 				closeOnBackdrop: false,
+				// The press may land on the image, once that is there.
+				zoom: false,
 			} ).open();
 		} );
 		await page.mouse.click( box.x + 5, box.y + 5 );

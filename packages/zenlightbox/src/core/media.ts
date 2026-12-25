@@ -218,7 +218,7 @@ const isSame = ( a: Item, b: Item ) =>
 		( key ) =>
 			JSON.stringify( Reflect.get( a, key ) ) ===
 			JSON.stringify( Reflect.get( b, key ) )
-	);
+	) && Reflect.get( a, 'element' ) === Reflect.get( b, 'element' );
 
 /** Neither of these tells a screen reader by itself: they are no live region. */
 function buildLoader( name: string ) {
