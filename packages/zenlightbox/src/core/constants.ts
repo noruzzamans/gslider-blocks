@@ -36,6 +36,9 @@ export const MIN_SLIDESHOW_INTERVAL = 1000;
 /** Thumbnail buttons on each side of the current one. */
 export const THUMBNAIL_WINDOW = 30;
 
+/** Below this height of the viewport the thumbnail row starts hidden, in px. */
+export const THUMBNAILS_MIN_HEIGHT = 480;
+
 /** Longest wait for the closing animation, in ms. */
 export const CLOSE_TIMEOUT = 1000;
 

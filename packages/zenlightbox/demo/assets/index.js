@@ -21,6 +21,12 @@ const captioned = [
 	'<b>Not bold</b> <img src=x onerror="alert(1)">\nand a second line',
 	signature,
 ].map( ( caption, index ) => ( { ...items[ index ], caption } ) );
+
+const withThumb = ( item ) => ( {
+	...item,
+	thumb: item.src.replace( '.png', '-small.png' ),
+} );
+
 /** An address of its own for each one, so that every file counts. */
 const many = Array.from( { length: 300 }, ( _, index ) => {
 	const file = `/tests/fixtures/grid-${ ( index % 4 ) + 1 }`;
@@ -61,11 +67,23 @@ for ( const [ id, options ] of [
 	[
 		'open-thumbnails',
 		{
-			items: items.map( ( item ) => ( {
-				...item,
-				thumb: item.src.replace( '.png', '-small.png' ),
-			} ) ),
+			items: [
+				...items.map( withThumb ),
+				{
+					type: 'video',
+					src: '/tests/fixtures/clip.webm',
+					thumb: '/tests/fixtures/wide-small.png',
+				},
+			],
 			thumbnails: true,
+		},
+	],
+	[
+		'open-thumbnails-hidden',
+		{
+			items: items.map( withThumb ),
+			thumbnails: true,
+			thumbnailsOpen: false,
 		},
 	],
 	[ 'open-many', { items: many, thumbnails: true } ],

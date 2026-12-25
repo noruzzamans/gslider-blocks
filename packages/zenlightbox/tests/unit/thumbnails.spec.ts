@@ -355,3 +355,259 @@ it( 'leaves nothing behind, and comes back at the next open', async () => {
 	leaks.restore();
 	lightbox.destroy();
 } );
+
+describe( 'showing and hiding', () => {
+	const dialog = () => document.querySelector( 'dialog' )!;
+	const isShown = () => dialog().classList.contains( 'has-thumbnails' );
+	const toggleButton = () =>
+		document.querySelector< HTMLButtonElement >(
+			'.zenlightbox-toolbar > .zenlightbox-button--thumbnails'
+		);
+	/** The question about motion gets an answer too. */
+	const stubHeight = ( height: number ) => {
+		const events = new EventTarget();
+		let current = height;
+		vi.stubGlobal( 'matchMedia', ( query: string ) => {
+			const least = /^\(min-height: (\d+)px\)$/.exec( query )?.[ 1 ];
+			return {
+				get matches() {
+					return !! least && current >= Number( least );
+				},
+				addEventListener: events.addEventListener.bind( events ),
+			};
+		} );
+		return ( next: number ) => {
+			current = next;
+			events.dispatchEvent( new Event( 'change' ) );
+		};
+	};
+
+	afterEach( () => void vi.unstubAllGlobals() );
+
+	it.each( [
+		[ 'by default', {}, true ],
+		[ 'with thumbnailsOpen: false', { thumbnailsOpen: false }, false ],
+	] )( 'starts as asked %s', ( _, options, wanted ) => {
+		const { lightbox } = create( options );
+		lightbox.open();
+		expect( isShown() ).toBe( wanted );
+		expect( buttons() ).toHaveLength( 3 );
+		lightbox.destroy();
+	} );
+
+	it.each( [
+		[ 479, false ],
+		[ 480, true ],
+	] )( 'in a window %d high', ( height, wanted ) => {
+		stubHeight( height );
+		const { lightbox } = create( { thumbnailsOpen: true } );
+		lightbox.open();
+		expect( isShown() ).toBe( wanted );
+		expect( lightbox.toggleThumbnails( true ) ).toBe( ! wanted );
+		expect( isShown() ).toBe( true );
+		lightbox.destroy();
+	} );
+
+	describe( 'while a player is shown', () => {
+		const withPlayer = (): ZenLightboxItem[] => [
+			...list( 2 ),
+			{ type: 'youtube', src: 'https://youtu.be/abcdefghijk' },
+		];
+
+		it( 'has no row in a low window, and says so with its button', () => {
+			stubHeight( 479 );
+			const { lightbox } = create( { items: withPlayer() } );
+			lightbox.open();
+			click( toggleButton()! );
+			expect( isShown() ).toBe( true );
+			dialog().tabIndex = -1;
+			buttons()[ 2 ]!.focus();
+			click( buttons()[ 2 ]! );
+			expect( lightbox.index ).toBe( 2 );
+			expect( isShown() ).toBe( false );
+			expect( document.activeElement ).toBe( dialog() );
+			const button = toggleButton()! as HTMLButtonElement;
+			expect( button.disabled ).toBe( true );
+			expect( button.getAttribute( 'aria-label' ) ).toBe(
+				'Show thumbnails'
+			);
+			expect( lightbox.toggleThumbnails() ).toBe( false );
+			expect( lightbox.toggleThumbnails( false ) ).toBe( false );
+			// The choice of the visitor is back with the next image.
+			lightbox.goTo( 1 );
+			expect( isShown() ).toBe( true );
+			expect( button.disabled ).toBe( false );
+			expect( button.getAttribute( 'aria-label' ) ).toBe(
+				'Hide thumbnails'
+			);
+			lightbox.destroy();
+		} );
+
+		it( 'follows a phone that is turned', () => {
+			const turnTo = stubHeight( 480 );
+			const { lightbox } = create( { items: withPlayer() } );
+			lightbox.open( 2 );
+			expect( isShown() ).toBe( true );
+			turnTo( 320 );
+			expect( isShown() ).toBe( false );
+			turnTo( 568 );
+			expect( isShown() ).toBe( true );
+			lightbox.goTo( 0 );
+			turnTo( 320 );
+			expect( isShown() ).toBe( true );
+			lightbox.destroy();
+		} );
+	} );
+
+	it( 'says whether the state changed, and fits the item once then', () => {
+		const { lightbox, engine } = create();
+		const updates = () =>
+			engine.calls.filter( ( [ name ] ) => name === 'update' ).length;
+		expect( lightbox.toggleThumbnails() ).toBe( false );
+		lightbox.open();
+		for ( const [ force, changed, shown ] of [
+			[ true, false, true ],
+			[ undefined, true, false ],
+			[ false, false, false ],
+			[ true, true, true ],
+			[ 'yes', true, false ],
+		] as const ) {
+			const before = updates();
+			expect( lightbox.toggleThumbnails( force as boolean ) ).toBe(
+				changed
+			);
+			expect( isShown() ).toBe( shown );
+			expect( updates() - before ).toBe( Number( changed ) );
+		}
+		lightbox.close();
+		expect( lightbox.toggleThumbnails() ).toBe( false );
+		lightbox.destroy();
+	} );
+
+	it( 'has no method and no button without the module', () => {
+		const { lightbox } = create( { thumbnails: false } );
+		lightbox.open();
+		expect( lightbox.toggleThumbnails() ).toBe( false );
+		expect( toggleButton() ).toBeNull();
+		lightbox.destroy();
+	} );
+
+	it( 'has a button whose name follows the state', () => {
+		const { lightbox } = create( {
+			labels: { showThumbnails: 'Bilder zeigen' },
+		} );
+		lightbox.open();
+		const button = toggleButton()!;
+		expect( button.querySelector( 'svg' ) ).not.toBeNull();
+		for ( const name of [
+			'Hide thumbnails',
+			'Bilder zeigen',
+			'Hide thumbnails',
+		] ) {
+			expect( button.getAttribute( 'aria-label' ) ).toBe( name );
+			expect( button.hasAttribute( 'aria-pressed' ) ).toBe( false );
+			click( button );
+		}
+		lightbox.toggleThumbnails();
+		expect( button.getAttribute( 'aria-label' ) ).toBe( 'Hide thumbnails' );
+		lightbox.destroy();
+	} );
+
+	it.each( [
+		[ 'the button', undefined, toggleButton ],
+		[ 'the dialog without that button', [], dialog ],
+	] )( 'gives focus in the row to %s', ( _, toolbar, target ) => {
+		const { lightbox } = create( { toolbar } );
+		lightbox.open();
+		// jsdom focuses a dialog only with it.
+		dialog().tabIndex = -1;
+		buttons()[ 1 ]!.focus();
+		lightbox.toggleThumbnails();
+		expect( document.activeElement ).toBe( target() );
+		lightbox.destroy();
+	} );
+
+	it( 'leaves focus outside the row where it is', () => {
+		const { lightbox } = create();
+		lightbox.open();
+		const close =
+			document.querySelector< HTMLElement >( '.zenlightbox-close' )!;
+		close.focus();
+		lightbox.toggleThumbnails();
+		expect( document.activeElement ).toBe( close );
+		lightbox.destroy();
+	} );
+
+	it( 'keeps to a listener that toggles it while focus moves', () => {
+		const { lightbox } = create();
+		lightbox.open();
+		buttons()[ 0 ]!.focus();
+		row()!.addEventListener(
+			'focusout',
+			() => void lightbox.toggleThumbnails( true ),
+			{ once: true }
+		);
+		lightbox.toggleThumbnails();
+		expect( isShown() ).toBe( true );
+		expect( toggleButton()!.getAttribute( 'aria-label' ) ).toBe(
+			'Hide thumbnails'
+		);
+		lightbox.destroy();
+	} );
+
+	it( 'has no button for one item, and remembers the choice', () => {
+		const { lightbox } = create( { items: list( 1 ) } );
+		lightbox.open();
+		expect( toggleButton() ).toBeNull();
+		expect( lightbox.toggleThumbnails() ).toBe( false );
+		lightbox.setItems( list( 3 ) );
+		expect( isShown() ).toBe( true );
+		click( toggleButton()! );
+		lightbox.setItems( list( 1, 'b' ) );
+		expect( toggleButton() ).toBeNull();
+		lightbox.setItems( list( 2 ) );
+		expect( isShown() ).toBe( false );
+		expect( toggleButton()!.getAttribute( 'aria-label' ) ).toBe(
+			'Show thumbnails'
+		);
+		lightbox.destroy();
+	} );
+
+	it( 'listens to a page that toggles it in its open event', () => {
+		const { lightbox } = create();
+		lightbox.on( 'open', () => void lightbox.toggleThumbnails( false ) );
+		lightbox.open();
+		expect( isShown() ).toBe( false );
+		expect( toggleButton()!.getAttribute( 'aria-label' ) ).toBe(
+			'Show thumbnails'
+		);
+		lightbox.destroy();
+	} );
+
+	it( 'follows the item while hidden, and scrolls to it when shown', () => {
+		const { lightbox } = create( { thumbnailsOpen: false } );
+		lightbox.open();
+		lightbox.goTo( 2 );
+		expect( buttons()[ 2 ]!.getAttribute( 'aria-current' ) ).toBe( 'true' );
+		scrollTo.mockClear();
+		lightbox.toggleThumbnails();
+		expect( scrollTo.mock.lastCall![ 0 ].behavior ).toBe( 'instant' );
+		lightbox.destroy();
+	} );
+} );
+
+it( 'marks the videos', () => {
+	const { lightbox } = create( {
+		items: [
+			{ src: '/a.jpg' },
+			{ type: 'video', src: '/b.mp4' },
+			{ type: 'youtube', videoId: 'aaaaaaaaaaa' },
+			{ type: 'vimeo', videoId: '1' },
+		],
+	} );
+	lightbox.open();
+	expect(
+		buttons().map( ( { classList } ) => classList.contains( 'is-video' ) )
+	).toEqual( [ false, true, true, true ] );
+	lightbox.destroy();
+} );
