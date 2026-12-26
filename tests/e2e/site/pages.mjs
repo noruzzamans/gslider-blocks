@@ -384,8 +384,8 @@ const PAGES = {
 			},
 		],
 	],
-	// Slides as wide as their images: a row that loops, and one that is too
-	// short for it.
+	// Slides as wide as their images: a row that loops, one that is too short
+	// for it, and one with Free Drag.
 	'image-auto-width': [
 		[
 			'image-slider',
@@ -400,6 +400,13 @@ const PAGES = {
 			[ 'hero-slide-1', 'hero-slide-2', 'hero-slide-3' ].map(
 				naturalSlide
 			),
+		],
+		[
+			'image-slider',
+			{ ...NATURAL_WIDTH, freeMode: true },
+			[ 'hero-slide-1', 'product-1', 'logo-1' ]
+				.concat( [ 'hero-slide-2', 'product-2', 'logo-2' ] )
+				.map( naturalSlide ),
 		],
 	],
 	// The active slide in the middle, with a part of both neighbours.

@@ -677,6 +677,43 @@ test( 'image slides have the width of their image', async ( { page } ) => {
 	expect( logs.filter( ( text ) => /loop/i.test( text ) ) ).toEqual( [] );
 } );
 
+test( 'a free drag stops between two slides, an arrow on one', async ( {
+	page,
+} ) => {
+	const slider = new Slider( page, 'image-slider' );
+	await page.goto( '/image-auto-width/' );
+	slider.root = page.locator( '.gslider-image-slider-wrapper' ).nth( 2 );
+	slider.track = slider.root.locator( '.swiper' );
+	slider.next = slider.root.locator( '.swiper-button-next' );
+	await slider.ready();
+	// How far the row is from the nearest slide that starts with the slider.
+	const offset = () =>
+		slider.track.evaluate( ( track ) => {
+			const { left } = track.getBoundingClientRect();
+			return Math.min(
+				...[ ...track.querySelectorAll( '.swiper-slide' ) ].map(
+					( slide ) =>
+						Math.abs( slide.getBoundingClientRect().left - left )
+				)
+			);
+		} );
+	expect( await offset() ).toBeLessThan( 2 );
+
+	const box = await slider.track.boundingBox();
+	const start = [ box.x + box.width * 0.8, box.y + 40 ];
+	await page.mouse.move( ...start );
+	await page.mouse.down();
+	await page.mouse.move( start[ 0 ] - 120, start[ 1 ], { steps: 6 } );
+	// Without a flick at the end the row stays where it is.
+	await page.waitForTimeout( 400 );
+	await page.mouse.up();
+	await slider.settle();
+	expect( await offset() ).toBeGreaterThan( 50 );
+
+	await slider.press( slider.next );
+	expect( await offset() ).toBeLessThan( 2 );
+} );
+
 test( 'the marquee keeps moving', async ( { page } ) => {
 	await page.goto( '/post-marquee/' );
 	const slider = new Slider( page, 'post-carousel' );

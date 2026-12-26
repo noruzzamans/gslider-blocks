@@ -23,6 +23,7 @@ import initVisibilityHold from '@Carousel/visibilityHold';
 import {
 	applyReducedMotionSwiperSettings,
 	onReducedMotionChange,
+	prefersReducedMotion,
 	registerReducedMotionSwiper,
 	type SwiperConstructor,
 } from '@Utils/animation-utils';
@@ -35,11 +36,13 @@ import initAllSlides from './allSlides';
 import {
 	guardAutoplay,
 	initVideoHolds,
+	keepAutoplayAfterDrag,
 	pauseVideosOnPlay,
 	syncVideoHold,
 	syncVideos,
 } from './autoplayHolds';
 import nameBullets from './bulletNames';
+import goToDotAfterDrag from './dotsAfterDrag';
 import {
 	announceFocus,
 	endLostFocus,
@@ -275,12 +278,24 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			settings.on = { ...settings.on, beforeLoopFix: keepLoopFilled };
 		}
 
+		// A running marquee sets a free mode of its own.
+		const isFreeDrag = !! settings.freeMode;
 		// It goes on looping where fitLoop() rewinds: checkMarquee() counted.
 		settings = withRunningMarquee( settings, sliderContainer );
 
 		// Swiper moves to a slide that gets the focus, unless it knows that the
 		// slide is in view next to the active one.
 		settings.watchSlidesProgress = true;
+
+		if ( isFreeDrag && typeof settings.freeMode === 'object' ) {
+			// A bounce shows a gap in a loop, and its end would undo a press on a
+			// dot or an arrow.
+			settings.freeMode.momentumBounce = false;
+			if ( prefersReducedMotion() ) {
+				// The row stops where the finger lifts.
+				settings.freeMode.momentum = false;
+			}
+		}
 
 		applyA11yLabels( settings, readLabels( sliderContainer ) );
 		applyReducedMotionSwiperSettings( settings );
@@ -329,6 +344,10 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			syncVideoHold( swiperEl );
 		}
 		guardAutoplay( swiper );
+		if ( isFreeDrag ) {
+			keepAutoplayAfterDrag( swiper );
+			goToDotAfterDrag( swiper );
+		}
 		swiper.on( 'transitionEnd', () => endLostFocus( sliderContainer ) );
 		return swiper;
 	} as unknown as SwiperConstructor;
@@ -474,6 +493,9 @@ document.addEventListener( 'DOMContentLoaded', () => {
 					// lightbox and a video that left the view start the
 					// autoplay again unless this is false.
 					( swiper.params as SwiperOptions ).autoplay = false;
+					if ( typeof swiper.params.freeMode === 'object' ) {
+						swiper.params.freeMode.momentum = false;
+					}
 					return;
 				}
 				if ( swiper.el.dataset.embedAutoplayStopped ) {

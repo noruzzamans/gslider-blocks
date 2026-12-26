@@ -1969,6 +1969,15 @@ class BlockParserTest {
 			$this->assert_true( 'fade' === $auto['effect'] && [ 1.0, 1.0, 1.0 ] === array_column( $auto['breakpoints'], 'slidesPerView' ), 'image-slider: no natural width without true' );
 		}
 
+		$free  = [ 'freeMode' => true ];
+		$drags = fn( array $attrs ) => $this->normalize( $attrs, 'gslider-blocks/image-slider' )['swiperConfig']['freeMode'] ?? null;
+		$this->assert_true( [ 'enabled' => true, 'momentum' => true ] === $drags( $free ), 'image-slider: free drag' );
+		$this->assert_true( null !== $drags( $free + [ 'carouselEffect' => 'fade', 'carouselAutoWidth' => [ 'Mobile' => true ] ] ), 'image-slider: free drag with an effect that runs as slide' );
+		$this->assert_true( null === $drags( $free + [ 'carouselEffect' => 'fade' ] ), 'image-slider: no free drag with one slide at a time' );
+		$this->assert_true( null === $drags( $free + [ 'allowTouchMove' => false ] ), 'image-slider: no free drag without the swipe' );
+		$this->assert_true( null === $drags( $free + [ 'carouselMode' => 'marquee' ] ), 'image-slider: no free drag in a marquee' );
+		$this->assert_true( null === $drags( [] ), 'image-slider: no free drag by default' );
+
 		// Logo Carousel: item URLs and a per-device URL map.
 		$logo = $this->normalize(
 			[

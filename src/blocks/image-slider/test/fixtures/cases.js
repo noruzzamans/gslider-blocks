@@ -478,6 +478,12 @@ export const savedCases = [
 		carouselEffect: 'creative',
 		imageAspectRatio: { Desktop: '4/3', Tablet: '', Mobile: '' },
 	} ),
+	slider( 'free-drag', { freeMode: true } ),
+	slider( 'free-drag-with-fade', {
+		freeMode: true,
+		carouselEffect: 'fade',
+		carouselPerColumn: { Desktop: 1, Tablet: 1, Mobile: 1 },
+	} ),
 	slider( 'no-loop', { infiniteLoop: false } ),
 	slider( 'coverflow', { carouselEffect: 'coverflow' } ),
 	slider( 'cards', { carouselEffect: 'cards' } ),

@@ -48,6 +48,15 @@ function FakeSwiper( element, settings ) {
 			};
 		} )
 	);
+	this.once = ( event, listener ) => {
+		let isDone = false;
+		this.on( event, () => {
+			if ( ! isDone ) {
+				isDone = true;
+				listener( this );
+			}
+		} );
+	};
 	this.off = ( event ) => delete listeners[ event ];
 	this.emit = ( event ) => listeners[ event ]?.( this );
 	this.slideTo = jest.fn( ( index ) => {
@@ -867,6 +876,109 @@ describe( 'view script of the Image Slider', () => {
 		);
 	} );
 
+	describe( 'with a free drag', () => {
+		const freeMode = { enabled: true, momentum: true };
+		const slider = ( change ) =>
+			saved( '1.2.3-default.html', { freeMode, ...change } );
+
+		afterEach( () => jest.useRealTimers() );
+
+		it( 'glides, but not with reduced motion', () => {
+			load( slider() );
+			expect( last().settings.freeMode ).toEqual( {
+				...freeMode,
+				momentumBounce: false,
+			} );
+			isReduced = true;
+			load( slider() );
+			expect( last().settings.freeMode.momentum ).toBe( false );
+		} );
+
+		it( 'follows a change of the reduced motion setting', () => {
+			load( slider() );
+			const { swiper } = last();
+			changeMotion( true );
+			expect( swiper.params.freeMode.momentum ).toBe( false );
+			changeMotion( false );
+			expect( last().swiper ).not.toBe( swiper );
+			expect( last().settings.freeMode.momentum ).toBe( true );
+		} );
+
+		describe( 'and autoplay', () => {
+			const release = ( change, state = {} ) => {
+				jest.useFakeTimers();
+				load( change || slider( { delay: 3000 } ) );
+				const { swiper } = last();
+				const { running = true, animating = false, still } = state;
+				const { hasRoom = true } = state;
+				swiper.emit( 'touchStart' );
+				if ( ! still ) {
+					swiper.emit( 'sliderFirstMove' );
+				}
+				swiper.emit( 'touchEnd' );
+				Object.assign( swiper.autoplay, { running, paused: true } );
+				swiper.animating = animating;
+				swiper.translate = -500;
+				swiper.getTranslate = () => ( hasRoom ? -400 : -500 );
+				swiper.wrapperEl = document.createElement( 'div' );
+				swiper.wrapperEl.addEventListener( 'transitionend', () => {
+					swiper.animating = false;
+				} );
+				jest.advanceTimersByTime( 1 );
+				return swiper;
+			};
+
+			it( 'goes on when the row rests', () => {
+				const { autoplay } = release();
+				expect( autoplay.start ).toHaveBeenCalledTimes( 1 );
+				expect( autoplay.paused ).toBe( false );
+			} );
+
+			it( 'goes on after the mouse wheel', () => {
+				const swiper = release( null, { still: true } );
+				const ended = jest.fn();
+				swiper.wrapperEl.addEventListener( 'transitionend', ended );
+				swiper.emit( 'scroll' );
+				expect( swiper.autoplay.start ).toHaveBeenCalledTimes( 1 );
+				expect( ended ).not.toHaveBeenCalled();
+				// A slide change that the wheel cuts off.
+				swiper.animating = true;
+				swiper.emit( 'scroll' );
+				expect( ended ).toHaveBeenCalledTimes( 1 );
+			} );
+
+			it( 'goes on after a flick with nowhere to glide', () => {
+				const swiper = release( null, {
+					animating: true,
+					hasRoom: false,
+				} );
+				expect( swiper.animating ).toBe( false );
+				expect( swiper.autoplay.start ).toHaveBeenCalledTimes( 1 );
+			} );
+
+			it( 'goes on after the glide, once', () => {
+				const swiper = release( null, { animating: true } );
+				expect( swiper.autoplay.start ).not.toHaveBeenCalled();
+				swiper.emit( 'transitionEnd' );
+				swiper.emit( 'transitionEnd' );
+				expect( swiper.autoplay.start ).toHaveBeenCalledTimes( 1 );
+			} );
+
+			it.each( [
+				[ 'a press without a drag', null, { still: true } ],
+				[ 'something stopped it', null, { running: false } ],
+				[
+					'a drag that snaps',
+					saved( '1.2.3-default.html', { delay: 3000 } ),
+					{},
+				],
+			] )( 'is left alone after %s', ( _, change, state ) => {
+				const { autoplay } = release( change, state );
+				expect( autoplay.start ).not.toHaveBeenCalled();
+			} );
+		} );
+	} );
+
 	describe( 'with a slow zoom', () => {
 		const zooming = ( wrapper ) =>
 			[ ...wrapper.querySelectorAll( '.swiper-slide' ) ].flatMap(
@@ -1417,6 +1529,15 @@ describe( 'view script of the Image Slider', () => {
 			delete window.DOMMatrix;
 			delete FakeSwiper.prototype.setTransition;
 			delete FakeSwiper.prototype.setTranslate;
+		} );
+
+		it( 'gets nothing of the free drag', () => {
+			load( page() );
+			const { settings, swiper } = last();
+			expect( settings.freeMode.momentumBounce ).toBeUndefined();
+			swiper.autoplay.start.mockClear();
+			swiper.emit( 'scroll' );
+			expect( swiper.autoplay.start ).not.toHaveBeenCalled();
 		} );
 
 		it( 'starts Swiper with the settings of a marquee', () => {

@@ -147,3 +147,64 @@ export const guardAutoplay = ( swiper: Swiper ) => {
 		}
 	} );
 };
+
+/**
+ * Let the autoplay go on after a free drag.
+ *
+ * A drag clears its timer, and the slide change that follows sets a new one.
+ * With Free Drag there may be none: after a flick against the end of the row,
+ * or when the finger stops before it lifts. The mouse wheel moves the row freely
+ * too.
+ *
+ * @param swiper Swiper instance, after guardAutoplay().
+ */
+export const keepAutoplayAfterDrag = ( swiper: Swiper ) => {
+	const { autoplay } = swiper;
+	const goOn = () => {
+		if ( ! swiper.destroyed && autoplay.running ) {
+			autoplay.paused = false;
+			// guardAutoplay() pauses it again under the mouse.
+			autoplay.start();
+		}
+	};
+	// Swiper waits for the end of a movement, and with a loop it refuses every
+	// further step until then.
+	const endMovement = () => {
+		if ( swiper.animating ) {
+			swiper.wrapperEl.dispatchEvent( new Event( 'transitionend' ) );
+		}
+	};
+	swiper.on( 'scroll', () => {
+		// The wheel cuts a slide change off.
+		endMovement();
+		goOn();
+	} );
+
+	let hasMoved = false;
+	swiper.on( 'touchStart', () => {
+		hasMoved = false;
+	} );
+	swiper.on( 'sliderFirstMove', () => {
+		hasMoved = true;
+	} );
+	swiper.on( 'touchEnd', () => {
+		if ( ! hasMoved ) {
+			return;
+		}
+		// Swiper ends the drag after this event.
+		setTimeout( () => {
+			if ( swiper.destroyed ) {
+				return;
+			}
+			// A flick at the end of the row: there is nowhere to glide.
+			if ( Math.abs( swiper.getTranslate() - swiper.translate ) < 1 ) {
+				endMovement();
+			}
+			if ( swiper.animating ) {
+				swiper.once( 'transitionEnd', goOn );
+			} else {
+				goOn();
+			}
+		} );
+	} );
+};

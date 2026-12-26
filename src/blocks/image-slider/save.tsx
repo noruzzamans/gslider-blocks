@@ -9,6 +9,7 @@ import renderSVG from '@Utils/savedIcon';
 import captionClasses from './captionClasses';
 import { isMarquee, withMarquee } from './marquee';
 import { showsPlayPause } from './playPause';
+import { FREE_DRAG, usesFreeDrag } from './freeDrag';
 import showsProgressLine from './progressLine';
 import { effectToSave } from './slideEffect';
 import { hasSlowZoom } from './slowZoom';
@@ -304,6 +305,7 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 		...( effect === 'cards' && {
 			cardsEffect: { slideShadows: cardsSlideShadows },
 		} ),
+		...( usesFreeDrag( attributes ) && FREE_DRAG ),
 	} );
 
 	/**

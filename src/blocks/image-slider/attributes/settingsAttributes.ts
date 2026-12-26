@@ -123,6 +123,10 @@ const settingsAttributes = {
 		type: 'boolean',
 		default: true,
 	},
+	freeMode: {
+		type: 'boolean',
+		default: false,
+	},
 	pauseOnHover: {
 		type: 'boolean',
 		default: false,

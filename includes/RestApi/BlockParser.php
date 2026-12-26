@@ -843,7 +843,9 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				$config['cardsEffect'] = [ 'slideShadows' => (bool) ( $attrs['cardsSlideShadows'] ?? true ) ];
 			}
 
-			if ( $is_query_carousel && ! empty( $attrs['freeMode'] ) ) {
+			// As in the markup: the Image Slider needs the swipe, an effect that slides, and no marquee.
+			$can_drag_freely = $is_query_carousel || ( 'gslider-blocks/image-slider' === $block_name && $allow_touch_move && ! $is_single_slide && 'marquee' !== ( $attrs['carouselMode'] ?? '' ) );
+			if ( $can_drag_freely && ! empty( $attrs['freeMode'] ) ) {
 				$config['freeMode'] = [
 					'enabled'  => true,
 					'momentum' => true,

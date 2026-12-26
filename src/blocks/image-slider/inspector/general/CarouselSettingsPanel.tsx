@@ -6,6 +6,7 @@ import ColorControl from '@Components/color-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import ResponsiveToggleControl from '@Components/responsive-toggle-control';
 import SwitcherControl from '@Components/switcher-control';
+import { canDragFreely } from '../../freeDrag';
 import { setLoop, setRewind, setStopOnLastSlide } from '../../lastSlide';
 import { hasPlayPause, setAutoplay } from '../../playPause';
 import showsProgressLine from '../../progressLine';
@@ -49,6 +50,7 @@ const CarouselSettingsPanel = ( {
 		centeredSlides,
 		enableRandomOrder,
 		allowTouchMove,
+		freeMode,
 		pauseOnHover,
 		stopOnLastSlide,
 		reverseDirection,
@@ -199,6 +201,19 @@ const CarouselSettingsPanel = ( {
 					setAttributes( { allowTouchMove: value } )
 				}
 			/>
+			{ canDragFreely( attributes ) && (
+				<ToggleControl
+					label={ __( 'Free Drag', 'gslider-blocks' ) }
+					help={ __(
+						'The slider glides with the swipe and stops anywhere. Arrows and dots still go slide by slide.',
+						'gslider-blocks'
+					) }
+					checked={ freeMode }
+					onChange={ ( value ) =>
+						setAttributes( { freeMode: value } )
+					}
+				/>
+			) }
 			<ToggleControl
 				label={ __( 'Pause on Hover', 'gslider-blocks' ) }
 				checked={ pauseOnHover }

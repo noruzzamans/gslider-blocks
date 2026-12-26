@@ -60,6 +60,7 @@ import {
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import nameBullets from './bulletNames';
 import captionClasses from './captionClasses';
+import { FREE_DRAG, usesFreeDrag } from './freeDrag';
 import { hasPlayPause } from './playPause';
 import showsProgressLine from './progressLine';
 import { effectToSave, withSlideEffect } from './slideEffect';
@@ -245,6 +246,7 @@ export default function Edit( {
 
 	const autoWidth = autoWidthOf( carouselAutoWidth );
 	const isNaturalWidth = !! autoWidth?.[ deviceType ];
+	const isFreeDrag = usesFreeDrag( attributes );
 
 	/** Block props for container */
 	const blockProps = useBlockProps( {
@@ -423,6 +425,8 @@ export default function Edit( {
 			// Swiper would cancel the press that selects the block. It listens
 			// for the drag outside the canvas, so it never sees one here.
 			allowTouchMove: false,
+			// The mouse wheel moves the row freely too.
+			...( isFreeDrag && FREE_DRAG ),
 			mousewheel: mousewheelControl,
 			keyboard: keyboardNavigation
 				? {
@@ -560,6 +564,7 @@ export default function Edit( {
 		stopOnLastSlide,
 		reverseDirection,
 		speed,
+		isFreeDrag,
 		mousewheelControl,
 		keyboardNavigation,
 		showNavigation,
