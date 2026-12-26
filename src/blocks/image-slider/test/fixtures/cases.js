@@ -1279,6 +1279,7 @@ export const savedCases = [
 		...noDotCorners,
 	} ),
 	slider( 'preset-split', applyPreset( {}, 'split' ) ),
+	slider( 'preset-thumbnails', applyPreset( {}, 'thumbnails' ) ),
 	slider( 'preset-standard', { presetStyle: 'standard' } ),
 	// The class of the preset is the last one.
 	slider( 'preset-after-every-other-class', {

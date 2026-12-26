@@ -1,0 +1,49 @@
+/*
+ * Preset "Thumbnails": what its settings in presets/presetThumbnails.tsx cannot
+ * say. The rules for a preset file are in `_preset-classic.scss`.
+ */
+@mixin styles {
+
+	// Without weight, so a narrower column of the theme wins.
+	:where(.gslider-image-slider-wrapper.is-preset-thumbnails) {
+		max-width: 960px;
+		margin-inline: auto;
+	}
+
+	.gslider-image-slider-wrapper.is-preset-thumbnails {
+
+		// The editor has a rule with three classes for it.
+		&.alignwide.wp-block-gslider-blocks-image-slider {
+			max-width: 960px;
+		}
+
+		&.alignfull {
+			max-width: none;
+		}
+
+		// The text is dark, so a gradient behind it is light.
+		--gslider-caption-scrim-from: rgba(255, 255, 255, 0.95);
+		--gslider-caption-scrim-to: rgba(255, 255, 255, 0.8);
+
+		.gslider-image-slider-caption {
+			align-self: stretch;
+			align-content: center;
+			min-height: 64px;
+			text-align: start;
+		}
+
+		> .swiper:not(.gslider-post-thumbs) {
+			border-radius: 10px;
+		}
+
+		// Room for the arrows where no slide has a text.
+		> .swiper:not(:has(.gslider-image-slider-caption), .gslider-post-thumbs) {
+			padding-bottom: 64px;
+		}
+
+		// Dots inside have a line of 32px below the bar.
+		&.is-caption-below:has(> .swiper:not(.swiper-pagination-disabled) > .swiper-pagination:not(:empty, .swiper-pagination-progressbar)) > .swiper > :is(.bottom-left, .bottom-right) {
+			margin-bottom: 32px;
+		}
+	}
+}

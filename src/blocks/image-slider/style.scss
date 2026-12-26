@@ -24,6 +24,7 @@
 @use "styles/preset-hero";
 @use "styles/preset-theatre";
 @use "styles/preset-split";
+@use "styles/preset-thumbnails";
 @include shuffle.wait(".gslider-image-slider-wrapper[data-random-order]");
 
 /*
@@ -908,3 +909,4 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
 @include preset-hero.styles;
 @include preset-theatre.styles;
 @include preset-split.styles;
+@include preset-thumbnails.styles;

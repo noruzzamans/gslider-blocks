@@ -88,6 +88,16 @@ export const baseStyles = {
 	showPagination: allDevices( true ),
 	showThumbnails: allDevices( false ),
 
+	/* Thumbnails */
+	thumbnailPosition: allDevices( 'below' ),
+	thumbnailsPerView: { Desktop: 6, Tablet: 5, Mobile: 4 },
+	thumbnailGap: { Desktop: 10, Tablet: 10, Mobile: 8 },
+	thumbnailHeight: { Desktop: 72, Tablet: 64, Mobile: 48 },
+	thumbnailSideWidth: { Desktop: 96, Tablet: 80, Mobile: 72 },
+	thumbnailBorderRadius: allDevices( 8 ),
+	thumbnailInactiveOpacity: allDevices( 0.6 ),
+	thumbnailActiveBorderColor: '',
+
 	/* Dots, numbers and progress bar */
 	paginationType: 'bullets',
 	dynamicBullets: false,
@@ -236,6 +246,10 @@ export const baseStyles = {
 	globalPaddingDesktop: emptyBox,
 	globalPaddingTablet: emptyBox,
 	globalPaddingMobile: emptyBox,
+	globalBorderRadiusUnits: allDevices( 'px' ),
+	globalBorderRadiusDesktop: emptyBox,
+	globalBorderRadiusTablet: emptyBox,
+	globalBorderRadiusMobile: emptyBox,
 } satisfies Partial< ImageSliderAttributes >;
 
 /** The keys of a preset, all of them, with the slug. */

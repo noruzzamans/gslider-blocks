@@ -378,6 +378,22 @@ describe( 'The Split preset', () => {
 	} );
 } );
 
+describe( 'The Thumbnails preset', () => {
+	it( 'has the pictures beside the large one, and below it on a phone', () => {
+		const markup = serializedBlock( metadata.name, {
+			...applyPreset( defaults, 'thumbnails' ),
+			images: [
+				{ id: 1, url: 'a.jpg' },
+				{ id: 2, url: 'b.jpg' },
+			],
+		} );
+		expect( markup ).toContain(
+			' is-thumbs-left-desktop is-thumbs-left-tablet'
+		);
+		expect( markup ).not.toContain( 'is-thumbs-left-mobile' );
+	} );
+} );
+
 describe( 'presetClass', () => {
 	it.each( [
 		[ '', '' ],

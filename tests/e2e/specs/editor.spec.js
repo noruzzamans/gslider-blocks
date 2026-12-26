@@ -1165,6 +1165,44 @@ const IMAGE_SLIDER_PRESETS = {
 			[ '.swiper-pagination-bullet', 'width', '50px' ],
 		],
 	},
+	Thumbnails: {
+		look: [
+			[ '.gslider-image-slider-caption', 'color', 'rgb(23, 33, 43)' ],
+			[ '.gslider-image-slider-caption', 'font-weight', '600' ],
+			[ '.gslider-image-slider-caption', 'min-height', '64px' ],
+			[ '', 'background-color', 'rgb(233, 237, 241)' ],
+			[ '', 'padding-top', '16px', '16px', '8px' ],
+			[ '.swiper-button-next', 'width', '44px' ],
+			[ '.swiper-button-next', 'background-color', 'rgb(23, 33, 43)' ],
+			// A column, and a strip below on a phone.
+			[
+				'.gslider-post-thumbs .swiper-wrapper',
+				'flex-direction',
+				'column',
+				'column',
+				'row',
+			],
+		],
+		within: [ '.swiper-button-prev', '.gslider-image-slider-caption' ],
+		changes: {
+			imageCaptionColor: '#ff0000',
+			imageCaptionNormalClassicColor: '#00ff00',
+			globalNormalClassicColor: '#0000ff',
+			navigationArrowWidth: sameOnAll( '30' ),
+			thumbnailSideWidth: sameOnAll( 150 ),
+		},
+		changed: [
+			[ '.gslider-image-slider-caption', 'color', 'rgb(255, 0, 0)' ],
+			[
+				'.gslider-image-slider-caption',
+				'background-color',
+				'rgb(0, 255, 0)',
+			],
+			[ '', 'background-color', 'rgb(0, 0, 255)' ],
+			[ '.swiper-button-next', 'width', '30px' ],
+			[ '.gslider-post-thumbs', 'width', '150px' ],
+		],
+	},
 };
 
 for ( const [ name, { look, within, changes, changed } ] of Object.entries(
@@ -1212,9 +1250,9 @@ for ( const [ name, { look, within, changes, changed } ] of Object.entries(
 				id
 			);
 		const expectLook = async ( root, rows, column = 0 ) => {
-			await expect( root.locator( '.swiper-initialized' ) ).toHaveCount(
-				1
-			);
+			await expect(
+				root.locator( '.swiper-initialized:not(.gslider-post-thumbs)' )
+			).toHaveCount( 1 );
 			await expect
 				.poll( () =>
 					root
