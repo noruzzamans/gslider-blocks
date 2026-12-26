@@ -709,6 +709,90 @@ describe( 'view script of the Image Slider', () => {
 		} );
 	} );
 
+	describe( 'in random order', () => {
+		// The test browser has no boxes and no animation.
+		const page = ( change, visibility = 'hidden' ) => {
+			jest.spyOn(
+				window.Element.prototype,
+				'getClientRects'
+			).mockReturnValue( [ {} ] );
+			return saved( '1.2.3-default.html', change )
+				.replace( '<div ', '<div data-random-order="true" ' )
+				.replace(
+					'class="swiper-wrapper"',
+					`class="swiper-wrapper" style="visibility: ${ visibility }"`
+				)
+				.replaceAll( '<img ', '<img loading="lazy" ' );
+		};
+		const imagesOf = ( slides ) =>
+			[ ...slides ].map( ( slide ) => slide.querySelector( 'img' ).src );
+		const inOrder = () => {
+			const saves = document.implementation.createHTMLDocument();
+			saves.body.innerHTML = saved( '1.2.3-default.html' );
+			return imagesOf( saves.querySelectorAll( '.swiper-slide' ) );
+		};
+
+		beforeEach( () => jest.spyOn( Math, 'random' ).mockReturnValue( 0 ) );
+
+		it( 'shuffles before Swiper starts, and once', () => {
+			load( page( { delay: 3000 } ) );
+			const shuffled = imagesOf( last().swiper.slides );
+			expect( shuffled ).not.toEqual( inOrder() );
+			expect( [ ...shuffled ].sort() ).toEqual( inOrder().sort() );
+
+			// A new Swiper, and a second start of the script on the page.
+			changeMotion( true );
+			changeMotion( false );
+			document.dispatchEvent( new window.Event( 'DOMContentLoaded' ) );
+			expect( created ).toHaveLength( 2 );
+			expect( imagesOf( last().swiper.slides ) ).toEqual( shuffled );
+		} );
+
+		it( 'loads the images of the first view at once', () => {
+			const html = page();
+			const holder = document.createElement( 'div' );
+			holder.innerHTML = html;
+			const { dataset } = holder.firstChild;
+			const settings = JSON.parse( dataset.swiperSettings );
+			settings.breakpoints[ 768 ].slidesPerView = 1.2;
+			dataset.swiperSettings = JSON.stringify( settings );
+			// The test window is 1024 pixels wide.
+			load( holder.innerHTML );
+			const loading = last().swiper.slides.map( ( slide ) =>
+				slide.querySelector( 'img' ).getAttribute( 'loading' )
+			);
+			expect( loading.slice( 0, 2 ) ).toEqual( [ 'eager', 'eager' ] );
+			expect( new Set( loading.slice( 2 ) ) ).toEqual(
+				new Set( [ 'lazy' ] )
+			);
+		} );
+
+		it( 'leaves slides alone that show already', () => {
+			load( page( {}, 'visible' ) );
+			expect( imagesOf( last().swiper.slides ) ).toEqual( inOrder() );
+			expect( Math.random ).not.toHaveBeenCalled();
+		} );
+
+		it( 'shuffles each slider by itself', () => {
+			Math.random.mockRestore();
+			const random = jest.spyOn( Math, 'random' );
+			const html = page();
+			random.mockReturnValueOnce( 0 ).mockReturnValue( 0.99 );
+			load( html + html );
+			const orders = created.map( ( { swiper } ) =>
+				imagesOf( swiper.slides )
+			);
+			expect( orders[ 0 ] ).not.toEqual( orders[ 1 ] );
+			expect( orders[ 1 ] ).toEqual( inOrder() );
+		} );
+
+		it( 'keeps the order of a slider without the switch', () => {
+			load( saved( '1.2.3-default.html' ) );
+			expect( imagesOf( last().swiper.slides ) ).toEqual( inOrder() );
+			expect( Math.random ).not.toHaveBeenCalled();
+		} );
+	} );
+
 	it( 'names the controls in the language of the site', () => {
 		const wrapper = load(
 			saved( '1.1.9-default.html', { delay: 3000 } ).replace(

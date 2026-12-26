@@ -4,6 +4,7 @@
 import { bindImageLightbox } from '../lightbox';
 import { bindSliderLightbox } from '../../../carousel/lightbox';
 import getMotionControl from '../../../carousel/motionControl';
+import { shuffleSlides } from '../../../carousel/shuffleSlides';
 
 jest.mock( '../../../carousel/lightbox', () => {
 	const actual = jest.requireActual( '../../../carousel/lightbox' );
@@ -96,6 +97,25 @@ describe( 'bindImageLightbox', () => {
 			[ 0, 'image' ],
 			[ 1, 'youtube' ],
 			[ 2, 'image' ],
+		] );
+	} );
+
+	it( 'follows the random order of the slides', () => {
+		const wrapper = slider( image( 1 ) + video + image( 2 ) );
+		shuffleSlides( wrapper.querySelector( '.swiper-wrapper' ), {
+			itemSelector: '.swiper-slide',
+			random: () => 0,
+		} );
+		const entries = settingsFor( wrapper ).getEntries( wrapper );
+		expect(
+			entries.map( ( { item, slide } ) => [
+				slide,
+				item.type === 'image' ? item.alt : item.type,
+			] )
+		).toEqual( [
+			[ 0, 'youtube' ],
+			[ 1, 'Image 2' ],
+			[ 2, 'Image 1' ],
 		] );
 	} );
 

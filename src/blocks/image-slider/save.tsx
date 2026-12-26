@@ -69,6 +69,7 @@ export default function Save( { attributes }: SaveProps ) {
 		imageLinkRel,
 		imageLinkHoverEffect,
 		enableLazyLoad,
+		enableRandomOrder,
 	} = attributes;
 
 	const trimmedGlobalClass = globalClass?.trim();
@@ -332,6 +333,7 @@ export default function Save( { attributes }: SaveProps ) {
 			{ ...( lightboxDevices && {
 				'data-slide-lightbox': lightboxDevices,
 			} ) }
+			{ ...( enableRandomOrder && { 'data-random-order': 'true' } ) }
 		>
 			<div className="swiper" role="region" aria-label="Image Slider">
 				<div className="swiper-wrapper">

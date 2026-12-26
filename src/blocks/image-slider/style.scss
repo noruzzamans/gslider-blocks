@@ -4,6 +4,8 @@
 @use "../../carousel/styles/hit-area";
 @use "../../carousel/styles/ken-burns";
 @use "../../carousel/styles/pre-init";
+@use "../../carousel/styles/shuffle";
+@include shuffle.wait(".gslider-image-slider-wrapper[data-random-order]");
 
 /*
  * 24px between the centres of two default bullets, so their hit areas do not

@@ -68,6 +68,7 @@ class StyleGeneratorTest {
 		$this->test_lcp_skips_rating_icon();
 		$this->test_lcp_post_carousel_skips_avatars_icons_and_secondary_slides();
 		$this->test_lcp_skips_non_slide_markup();
+		$this->test_lcp_random_order();
 		$this->test_gslider_lcp_optimize_filter();
 		$this->test_ensure_image_dimensions();
 		$this->test_ensure_image_dimensions_edge_cases();
@@ -1067,6 +1068,43 @@ class StyleGeneratorTest {
 			exit( 1 );
 		}
 		echo "OK: Non-slide images are ignored; first real slide image still optimized\n";
+	}
+
+	/**
+	 * Verify a slider in random order gets no priority, and still is the first slider of the page.
+	 *
+	 * @return void
+	 */
+	public function test_lcp_random_order(): void {
+		$generator = StyleGenerator::getInstance();
+		$slider    = static function ( string $attribute, string $caption = '' ): string {
+			return '<div class="gslider-image-slider-wrapper"' . $attribute . '><div class="swiper"><div class="swiper-wrapper">' .
+				'<div class="swiper-slide"><img src="http://localhost/wp-content/uploads/a.jpg" alt="' . $caption . '" loading="lazy" /><p>' . $caption . '</p></div>' .
+				'</div></div></div>';
+		};
+
+		StyleGenerator::reset_styles();
+		$random = $slider( ' data-random-order="true"' );
+		if ( $random !== $generator->collect_and_render_dynamic_styles( $random, $this->slider_block( 'gslider-random' ) ) ) {
+			fwrite( STDERR, "FAIL: A slider in random order was changed\n" );
+			exit( 1 );
+		}
+		$second = $generator->collect_and_render_dynamic_styles( $slider( '' ), $this->slider_block( 'gslider-after-random' ) );
+		if ( false !== strpos( $second, 'fetchpriority' ) ) {
+			fwrite( STDERR, "FAIL: The slider after one in random order got the priority\n" );
+			exit( 1 );
+		}
+		echo "OK: A slider in random order gets no priority, and neither does the next one\n";
+
+		foreach ( [ '', 'data-random-order=&quot;true&quot;' ] as $caption ) {
+			StyleGenerator::reset_styles();
+			$saved_order = $generator->collect_and_render_dynamic_styles( $slider( '', $caption ), $this->slider_block( 'gslider-saved-order' ) );
+			if ( false === strpos( $saved_order, 'fetchpriority="high"' ) || false === strpos( $saved_order, 'loading="eager"' ) ) {
+				fwrite( STDERR, "FAIL: A slider in its saved order lost the priority: $saved_order\n" );
+				exit( 1 );
+			}
+		}
+		echo "OK: A slider in its saved order keeps the priority, also with the attribute name in a caption\n";
 	}
 
 	/**

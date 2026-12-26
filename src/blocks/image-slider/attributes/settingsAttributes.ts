@@ -65,6 +65,10 @@ const settingsAttributes = {
 		type: 'boolean',
 		default: false,
 	},
+	enableRandomOrder: {
+		type: 'boolean',
+		default: false,
+	},
 	allowTouchMove: {
 		type: 'boolean',
 		default: true,

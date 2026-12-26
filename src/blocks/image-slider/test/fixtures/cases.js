@@ -442,6 +442,11 @@ export const savedCases = [
 	slider( 'rewind', { rewind: true, infiniteLoop: false } ),
 	slider( 'rewind-with-loop', { rewind: true, infiniteLoop: true } ),
 	slider( 'centered', { centeredSlides: true } ),
+	slider( 'random-order', { enableRandomOrder: true } ),
+	slider( 'random-order-lightbox', {
+		enableRandomOrder: true,
+		enableLightbox: { Desktop: true, Tablet: true, Mobile: false },
+	} ),
 	// The settings hold the option as it is set. The slider leaves it out.
 	slider( 'centered-fade', { centeredSlides: true, carouselEffect: 'fade' } ),
 	slider( 'zeros', {

@@ -33,6 +33,7 @@ const CarouselSettingsPanel = ( {
 		infiniteLoop,
 		rewind,
 		centeredSlides,
+		enableRandomOrder,
 		allowTouchMove,
 		pauseOnHover,
 		stopOnLastSlide,
@@ -131,6 +132,17 @@ const CarouselSettingsPanel = ( {
 				) }
 				checked={ rewind }
 				onChange={ ( value ) => setAttributes( setRewind( value ) ) }
+			/>
+			<ToggleControl
+				label={ __( 'Random Order', 'gslider-blocks' ) }
+				help={ __(
+					"The slides are shuffled in the visitor's browser on each page view, so the first image shows a moment later. The editor keeps your order.",
+					'gslider-blocks'
+				) }
+				checked={ enableRandomOrder }
+				onChange={ ( value ) =>
+					setAttributes( { enableRandomOrder: value } )
+				}
 			/>
 			<ToggleControl
 				label={ __( 'Touch Swipe Control', 'gslider-blocks' ) }

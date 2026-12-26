@@ -682,3 +682,24 @@ test( 'image-lightbox-video: a video of the slider pauses behind the lightbox', 
 	await expect.poll( () => slider.inView() ).not.toEqual( view );
 	await expect( player ).toHaveText( 'paused' );
 } );
+
+test( 'image-random: the lightbox has the order of the slides', async ( {
+	page,
+} ) => {
+	const slider = await open( page, 'image-random' );
+	const addresses = await slider.track
+		.locator( '.swiper-slide a' )
+		.evaluateAll( ( links ) =>
+			links.map( ( link ) => link.getAttribute( 'href' ) )
+		);
+	expect( [ ...addresses ].sort() ).toEqual(
+		[ 1, 2, 3, 4, 5, 6 ].map( image )
+	);
+	// A loop has moved the slides, but not changed what comes after what.
+	const clicked = await openLightbox( page, slider, ZENLIGHTBOX );
+	const start = addresses.indexOf( clicked );
+	for ( let i = 1; i <= 6; i++ ) {
+		await page.keyboard.press( 'ArrowRight' );
+		await expectImage( page, ZENLIGHTBOX, addresses[ ( start + i ) % 6 ] );
+	}
+} );

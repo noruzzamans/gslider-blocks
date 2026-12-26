@@ -319,6 +319,17 @@ const PAGES = {
 	'image-rewind': [
 		[ 'image-slider', { infiniteLoop: false, rewind: true } ],
 	],
+	// Shuffled in the browser on each view.
+	'image-random': [
+		[
+			'image-slider',
+			{
+				enableRandomOrder: true,
+				enableLazyLoad: true,
+				enableLightbox: allDevices( true ),
+			},
+		],
+	],
 	// Too few slides for a loop: at every width, and on the desktop only.
 	'image-few-slides': [
 		[

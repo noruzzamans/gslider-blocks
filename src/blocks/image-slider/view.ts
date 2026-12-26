@@ -38,6 +38,7 @@ import {
 } from './keyboard';
 import { bindImageLightbox } from './lightbox';
 import keepLoopOrder from './loopOrder';
+import randomizeOrder from './randomOrder';
 import rewindByKeyboard from './rewindKeys';
 import { withSlideEffect } from './slideEffect';
 
@@ -284,6 +285,8 @@ document.addEventListener( 'DOMContentLoaded', () => {
 
 					if ( swiperSettings ) {
 						const settings = JSON.parse( swiperSettings );
+						// Once, so not in ImageSwiper.
+						randomizeOrder( sliderContainer, settings );
 
 						// Saved on every caption, but a caption never changes.
 						// Swiper moves the slides of a loop, which would

@@ -323,6 +323,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: New setting Caption Position under Layout & Content Setting. With Overlay on hover, a caption shows while the pointer is over its slide or the keyboard is used in the slider. On a touch screen it always shows.
 * Image Slider: Caption Position has the choice Below image. The images keep one size, and a long caption makes only the slide longer. Default caption colors change to dark text, which can be read on a light page. An image without a fit of its own gets Cover, so it fills its frame above the caption.
 * Image Slider: New switch Gradient behind caption. White caption text can then be read over a bright image.
+* Image Slider: New switch Random Order under Carousel Settings. The slides are shuffled in the visitor's browser on each page view, so it also works on a cached page.
 * Developers: The REST API reports the columns and gaps an Image Slider shows when its stored setting leaves out a device.
 * Developers: The filter `gslider_legacy_lightbox` brings back the previous lightbox for now. It will be removed in a later release.
 

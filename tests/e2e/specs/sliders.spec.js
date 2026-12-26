@@ -998,6 +998,24 @@ test( 'rewind goes from the last image to the first and back', async ( {
 	expect( await slider.view() ).toEqual( first );
 } );
 
+test( 'a random order shows every image once', async ( { page } ) => {
+	// With 0 the first of the six images becomes the last one.
+	await page.addInitScript( () => {
+		window.Math.random = () => 0;
+	} );
+	const slider = await open( page, 'image-random', 'image-slider' );
+	const image = slider.track.locator( '.swiper-slide-active img' );
+	await expect( image ).toBeVisible();
+	await expect( image ).toHaveAttribute( 'loading', 'eager' );
+
+	const pages = await slider.goAround( () => slider.press( slider.next ) );
+	expect( pages ).toEqual(
+		[ 2, 3, 4, 5, 6, 1 ].map( ( n ) => [
+			expect.stringContaining( `Image ${ n }` ),
+		] )
+	);
+} );
+
 for ( const width of [ 1280, 390 ] ) {
 	test( `a centred image is in the middle at ${ width }px`, async ( {
 		page,

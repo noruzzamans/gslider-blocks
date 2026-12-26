@@ -288,6 +288,12 @@ if ( ! class_exists( StyleGenerator::class, false ) ) {
                 $classes = is_string( $classes ) ? ' ' . preg_replace( '/\s+/', ' ', $classes ) . ' ' : '';
 
                 if ( 'IMG' !== $processor->get_tag() ) {
+                    // Its slides are shuffled in the browser, so the first one here is seldom the first one shown.
+                    if ( ! $has_slide && null !== $processor->get_attribute( 'data-random-order' ) ) {
+                        self::$lcp_optimized = true;
+                        return $block_content;
+                    }
+
                     if ( false !== strpos( $classes, ' swiper-slide ' ) ) {
                         $has_slide   = true;
                         $in_slide    = true;
