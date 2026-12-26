@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T05:43:05+00:00\n"
+"POT-Creation-Date: 2026-12-26T05:57:24+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -1696,7 +1696,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1219
 #: src/blocks/flexi-content/inspector.js:833
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:122
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:123
 #: src/blocks/logo-carousel/inspector.js:860
 #: src/blocks/testimonial/inspector.js:1560
 #: src/carousel/inspector/CarouselSettingsPanel.tsx:397
@@ -1706,7 +1706,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1226
 #: src/blocks/flexi-content/inspector.js:851
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:136
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:148
 #: src/blocks/logo-carousel/inspector.js:867
 #: src/blocks/news-ticker/inspector.js:303
 #: src/blocks/testimonial/inspector.js:1567
@@ -1717,7 +1717,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1233
 #: src/blocks/flexi-content/inspector.js:876
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:143
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:155
 #: src/blocks/logo-carousel/inspector.js:874
 #: src/blocks/news-ticker/inspector.js:252
 #: src/blocks/testimonial/inspector.js:1574
@@ -1728,7 +1728,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1240
 #: src/blocks/flexi-content/inspector.js:883
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:150
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:162
 #: src/blocks/logo-carousel/inspector.js:881
 #: src/blocks/testimonial/inspector.js:1581
 #: src/carousel/inspector/CarouselSettingsPanel.tsx:602
@@ -1737,7 +1737,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1254
 #: src/blocks/flexi-content/inspector.js:897
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:157
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:169
 #: src/blocks/logo-carousel/inspector.js:895
 #: src/blocks/testimonial/inspector.js:1595
 #: src/carousel/inspector/CarouselSettingsPanel.tsx:618
@@ -1746,7 +1746,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1267
 #: src/blocks/flexi-content/inspector.js:910
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:167
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:179
 #: src/blocks/logo-carousel/inspector.js:908
 #: src/blocks/testimonial/inspector.js:1608
 #: src/carousel/inspector/CarouselSettingsPanel.tsx:521
@@ -1755,7 +1755,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1274
 #: src/blocks/flexi-content/inspector.js:917
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:174
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:186
 #: src/blocks/logo-carousel/inspector.js:915
 #: src/blocks/testimonial/inspector.js:1615
 #: src/carousel/inspector/CarouselSettingsPanel.tsx:531
@@ -1772,7 +1772,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1292
 #: src/blocks/flexi-content/inspector.js:924
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:181
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:193
 #: src/blocks/logo-carousel/inspector.js:922
 #: src/blocks/news-ticker/inspector.js:227
 #: src/blocks/testimonial/inspector.js:1622
@@ -1782,7 +1782,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1302
 #: src/blocks/flexi-content/inspector.js:934
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:189
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:201
 #: src/blocks/logo-carousel/inspector.js:932
 #: src/blocks/testimonial/inspector.js:1632
 #: src/carousel/inspector/CarouselSettingsPanel.tsx:578
@@ -1791,7 +1791,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1317
 #: src/blocks/flexi-content/inspector.js:1013
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:204
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:216
 #: src/blocks/logo-carousel/inspector.js:947
 #: src/blocks/news-ticker/inspector.js:276
 #: src/blocks/testimonial/inspector.js:1647
@@ -1801,7 +1801,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1330
 #: src/blocks/flexi-content/inspector.js:1067
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:46
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:47
 #: src/blocks/logo-carousel/inspector.js:829
 #: src/blocks/testimonial/inspector.js:1661
 #: src/carousel/inspector/CarouselSettingsPanel.tsx:171
@@ -1810,7 +1810,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1339
 #: src/blocks/flexi-content/inspector.js:1076
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:53
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:54
 #: src/blocks/logo-carousel/inspector.js:836
 #: src/blocks/testimonial/inspector.js:1670
 #: src/carousel/inspector/CarouselSettingsPanel.tsx:282
@@ -1820,7 +1820,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1354
 #: src/blocks/flexi-content/inspector.js:1091
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:73
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:74
 #: src/blocks/logo-carousel/inspector.js:849
 #: src/blocks/testimonial/inspector.js:1685
 #: src/carousel/inspector/CarouselSettingsPanel.tsx:298
@@ -3379,34 +3379,42 @@ msgstr ""
 msgid "Fade, Flip and Cube show one slide at a time. They need one column on every device; until then the slider slides."
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:64
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:65
 msgid "A decimal shows a part of the next slide: 1.2 is one slide and a fifth of the next one."
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:90
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:91
 #: src/carousel/inspector/CarouselSettingsPanel.tsx:204
 msgid "Slides per Step"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:101
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:102
 msgid "Slides one arrow press or swipe moves. 0 moves a full page; a step never goes past the slides in view."
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:110
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:111
 #: src/carousel/inspector/CarouselSettingsPanel.tsx:539
 msgid "Center the Active Slide"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:111
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:112
 msgid "Shows a part of the slides on both sides with a decimal number of columns, such as 1.4. Looks best with Infinite Loop: without it there is empty space beside the first and the last slide."
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:127
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:128
 msgid "Rewind"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:128
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:129
 msgid "At the last slide, Next goes back to the first one."
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:137
+msgid "Random Order"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:138
+msgid "The slides are shuffled in the visitor's browser on each page view, so the first image shows a moment later. The editor keeps your order."
 msgstr ""
 
 #: src/blocks/image-slider/inspector/general/HoverEffectPanel.tsx:35
