@@ -1,6 +1,6 @@
 /* eslint-disable import/no-unresolved */
 import { __ } from '@wordpress/i18n';
-import { PanelBody } from '@wordpress/components';
+import { PanelBody, ToggleControl } from '@wordpress/components';
 import { IMAGE_SLIDER_EFFECT_OPTIONS } from '@Constants';
 import SelectControls from '@Components/select-controls';
 import { isSingleSlideEffect, showsSingleSlide } from '../../slideEffect';
@@ -22,7 +22,7 @@ const CarouselEffectPanel = ( {
 	openPanels,
 	togglePanel,
 }: PanelProps ) => {
-	const { carouselEffect, carouselPerColumn } = attributes;
+	const { carouselEffect, carouselPerColumn, cardsSlideShadows } = attributes;
 
 	return (
 		<PanelBody
@@ -42,11 +42,24 @@ const CarouselEffectPanel = ( {
 				! showsSingleSlide( carouselEffect, carouselPerColumn ) && (
 					<p className="components-base-control__help">
 						{ __(
-							'Fade, Flip and Cube show one slide at a time. They need one column on every device; until then the slider slides.',
+							'Fade, Flip, Cube and Cards show one slide at a time. They need one column on every device; until then the slider slides.',
 							'gslider-blocks'
 						) }
 					</p>
 				) }
+			{ carouselEffect === 'cards' && (
+				<ToggleControl
+					label={ __( 'Card Shadows', 'gslider-blocks' ) }
+					help={ __(
+						'Darkens the cards behind the top one.',
+						'gslider-blocks'
+					) }
+					checked={ cardsSlideShadows }
+					onChange={ ( value ) =>
+						setAttributes( { cardsSlideShadows: value } )
+					}
+				/>
+			) }
 		</PanelBody>
 	);
 };

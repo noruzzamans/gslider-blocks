@@ -545,7 +545,7 @@ await rejects(
 	},
 	'fade'
 );
-for ( const effect of [ 'fade', 'flip', 'cube' ] ) {
+for ( const effect of [ 'fade', 'flip', 'cube', 'cards' ] ) {
 	await check(
 		'image-slider',
 		{ layout: { effect, columns: 1 } },

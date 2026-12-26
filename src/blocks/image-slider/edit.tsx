@@ -149,6 +149,7 @@ export default function Edit( {
 		stopOnLastSlide,
 		reverseDirection,
 		carouselEffect,
+		cardsSlideShadows,
 		mousewheelControl,
 		keyboardNavigation,
 		paginationType,
@@ -400,6 +401,7 @@ export default function Edit( {
 				slideChange: ( swiper: Swiper ) =>
 					setSelectedSlideIndex( swiper.activeIndex ),
 			},
+			cardsEffect: { slideShadows: cardsSlideShadows },
 		};
 
 		// Rewind where a loop has too few slides, as on the page.
@@ -427,11 +429,13 @@ export default function Edit( {
 				const { slides } = swiperInstanceRef.current;
 				swiperInstanceRef.current.destroy( true, true );
 				swiperInstanceRef.current = null;
-				// Swiper leaves the shadows of Coverflow in the slides, where
-				// they darken the images of the next effect.
+				// Swiper leaves the shadows of Coverflow and Cards in the
+				// slides, where they darken the images of the next effect.
 				slides.forEach( ( slide ) =>
 					slide
-						.querySelectorAll( '.swiper-slide-shadow-coverflow' )
+						.querySelectorAll(
+							'.swiper-slide-shadow-coverflow, .swiper-slide-shadow-cards'
+						)
 						.forEach( ( shadow ) => shadow.remove() )
 				);
 			}
@@ -441,6 +445,7 @@ export default function Edit( {
 		deviceType,
 		images,
 		carouselEffect,
+		cardsSlideShadows,
 		carouselPerColumn,
 		carouselPerColumnGap,
 		slidesPerStep,

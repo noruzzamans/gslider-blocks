@@ -17,6 +17,8 @@ const EFFECT_OPTIONS = {
 	fade: { fadeEffect: { crossFade: true } },
 	flip: { flipEffect: { slideShadows: false } },
 	cube: { cubeEffect: { shadow: false, slideShadows: false } },
+	// Its options are in the saved settings.
+	cards: {},
 };
 const EFFECTS = Object.keys( EFFECT_OPTIONS );
 
@@ -157,13 +159,23 @@ describe( 'withSlideEffect', () => {
 		).toBe( 2 );
 	} );
 
+	it( 'keeps the saved shadows of the cards', () => {
+		const settings = {
+			...settingsWith( 'cards' ),
+			cardsEffect: { slideShadows: false },
+		};
+		expect( withSlideEffect( settings ).cardsEffect ).toEqual( {
+			slideShadows: false,
+		} );
+	} );
+
 	it( 'slides without breakpoints', () => {
 		expect( withSlideEffect( { effect: 'fade' } ) ).toEqual( {
 			effect: 'slide',
 		} );
 	} );
 
-	it.each( [ 'slide', 'coverflow', 'cards', 'creative', '', 7, undefined ] )(
+	it.each( [ 'slide', 'coverflow', 'creative', '', 7, undefined ] )(
 		'leaves the effect %s alone',
 		( effect ) => {
 			const settings = settingsWith( effect, allDevices( 3 ) );
@@ -174,7 +186,7 @@ describe( 'withSlideEffect', () => {
 	);
 
 	const others = savedSettings.filter(
-		( [ , { effect } ] ) => effect !== 'fade'
+		( [ , { effect } ] ) => ! [ 'fade', 'cards' ].includes( effect )
 	);
 
 	it( 'finds saved sliders of both kinds', () => {

@@ -96,6 +96,11 @@ const settingsAttributes = {
 		type: 'string',
 		default: 'slide',
 	},
+	/** Darkens the cards behind the top one. Only the effect `cards` reads it. */
+	cardsSlideShadows: {
+		type: 'boolean',
+		default: true,
+	},
 	/** Slow zoom on the active slide: `none`, `in` or `out`. */
 	kenBurnsEffect: {
 		type: 'string',

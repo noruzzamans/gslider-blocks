@@ -39,6 +39,7 @@ export default function Save( { attributes }: SaveProps ) {
 		stopOnLastSlide,
 		reverseDirection,
 		carouselEffect,
+		cardsSlideShadows,
 		mousewheelControl,
 		keyboardNavigation,
 		paginationType,
@@ -241,6 +242,9 @@ export default function Save( { attributes }: SaveProps ) {
 		...( centeredSlides && { centeredSlides: true } ),
 		// Swiper takes one of the two.
 		...( rewind && ! infiniteLoop && { rewind: true } ),
+		...( carouselEffect === 'cards' && {
+			cardsEffect: { slideShadows: cardsSlideShadows },
+		} ),
 	} );
 
 	/**

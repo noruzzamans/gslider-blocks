@@ -16,10 +16,11 @@ import type { SwiperOptions } from 'swiper/types';
 /** Number of columns per device, as stored or as printed. */
 type Columns = Partial< Responsive< number | string | undefined > >;
 
-const SINGLE_SLIDE_EFFECTS = [ 'fade', 'flip', 'cube' ];
+const SINGLE_SLIDE_EFFECTS = [ 'fade', 'flip', 'cube', 'cards' ];
 
 /**
- * Options of the effects that turn, without Swiper's shadows. The ones on the
+ * Options of the effects that turn. Cards has a switch, so its options are in
+ * the saved settings. The others run without Swiper's shadows. The ones on the
  * slides also draw on the empty area around an image that does not fill its
  * slide. The one under the cube covers the caption and the dots.
  */

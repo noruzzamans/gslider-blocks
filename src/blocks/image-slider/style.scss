@@ -447,6 +447,24 @@
 	}
 }
 
+// Cards effect: the cards behind the top one show in the space at its sides.
+.gslider-image-slider-wrapper .swiper.swiper-cards {
+	padding-inline: 12%;
+	overflow: visible;
+}
+
+// A card has a face, as in the Product Carousel. The others would shine through
+// around an image that does not fill it, and beside a caption below the image.
+:where(.gslider-image-slider-wrapper > .swiper-cards > .swiper-wrapper > .swiper-slide) {
+	background-color: var(--wp--preset--color--base, #fff);
+}
+
+// The last cards of a tall slider reach further. Without this they would make
+// a phone page scroll sideways.
+.gslider-image-slider-wrapper:has(> .swiper-cards) {
+	overflow-x: clip;
+}
+
 $zoomed-image: ".gslider-image-item img:not(.gslider-embed-video-poster)";
 
 // A slide that is dragged into view has the size its zoom starts with.

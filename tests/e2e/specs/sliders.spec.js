@@ -21,6 +21,7 @@ const SLIDERS = {
 	'image-fade': { block: 'image-slider', shown: 1 },
 	'image-flip': { block: 'image-slider', shown: 1 },
 	'image-cube': { block: 'image-slider', shown: 1 },
+	'image-cards': { block: 'image-slider', shown: 1 },
 	'image-step': { block: 'image-slider', shown: 2 },
 	'logo-carousel': { block: 'logo-carousel', shown: 2 },
 	testimonial: { block: 'testimonial', shown: 1 },

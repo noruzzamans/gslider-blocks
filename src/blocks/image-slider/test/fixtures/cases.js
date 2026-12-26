@@ -420,6 +420,13 @@ export const savedCases = [
 	} ),
 	slider( 'no-loop', { infiniteLoop: false } ),
 	slider( 'coverflow', { carouselEffect: 'coverflow' } ),
+	slider( 'cards', { carouselEffect: 'cards' } ),
+	// The settings hold the options as they are set, see slideEffect.ts.
+	slider( 'cards-columns', {
+		carouselEffect: 'cards',
+		cardsSlideShadows: false,
+		carouselPerColumn: { Desktop: 2, Tablet: 1, Mobile: 1 },
+	} ),
 	slider( 'hover-effect', { imageLinkHoverEffect: 'move-up' } ),
 	slider( 'columns', {
 		carouselPerColumn: { Desktop: 4, Tablet: 3, Mobile: 2 },

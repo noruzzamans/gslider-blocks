@@ -313,13 +313,14 @@ export const OBJECT_FIT_OPTIONS = [
 	{ label: __( 'Scale-down', 'gslider-blocks' ), value: 'scale-down' },
 ];
 
-/** Fade, Flip and Cube need one column on every device, see slideEffect.ts of the block. */
+/** Fade, Flip, Cube and Cards need one column on every device, see slideEffect.ts of the block. */
 export const IMAGE_SLIDER_EFFECT_OPTIONS = [
 	{ label: __( 'Slide', 'gslider-blocks' ), value: 'slide' },
 	{ label: __( 'Coverflow', 'gslider-blocks' ), value: 'coverflow' },
 	{ label: __( 'Fade', 'gslider-blocks' ), value: 'fade' },
 	{ label: __( 'Flip', 'gslider-blocks' ), value: 'flip' },
 	{ label: __( 'Cube', 'gslider-blocks' ), value: 'cube' },
+	{ label: __( 'Cards', 'gslider-blocks' ), value: 'cards' },
 ];
 
 export const IMAGE_SLIDER_VIDEO_SOURCE = [
