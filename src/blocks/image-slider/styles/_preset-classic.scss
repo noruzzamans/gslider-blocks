@@ -92,11 +92,9 @@
 			border-radius: inherit;
 		}
 
-		// Where the row runs from right to left, the line fills from the right and
-		// the arrows point outward. Swiper sees to that only inside `.swiper`.
-		> .swiper-pagination-progressbar:dir(rtl),
-		&.outside :is(.swiper-button-prev, .swiper-button-next):dir(rtl)::after,
-		&.outside :is(.swiper-button-prev, .swiper-button-next):dir(rtl) > :is(svg, img) {
+		// Where the row runs from right to left, the line fills from the right.
+		// Swiper sees to that only inside `.swiper`.
+		> .swiper-pagination-progressbar:dir(rtl) {
 			scale: -1 1;
 		}
 
