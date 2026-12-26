@@ -1,4 +1,10 @@
+/* eslint-disable import/no-unresolved */
 import { createBlock } from '@wordpress/blocks';
+import {
+	createItemIds,
+	hasBindings,
+	toPlainText,
+} from '@Carousel/coreImageBlocks';
 
 /** Attributes of `core/image` that a slide can use. */
 interface ImageBlockAttributes {
@@ -26,24 +32,6 @@ interface GalleryAttributes {
 }
 
 /**
- * Convert a rich-text caption (HTML markup) to plain text. The slider stores
- * and renders captions as plain strings, so formatting tags must not leak in.
- *
- * @param value The caption value from a core/image block.
- * @return Plain text without HTML tags or entities.
- */
-const toPlainText = ( value: unknown ) => {
-	if ( ! value ) {
-		return '';
-	}
-	const doc = new window.DOMParser().parseFromString(
-		String( value ),
-		'text/html'
-	);
-	return doc.body.textContent || '';
-};
-
-/**
  * Check whether an inner block is a `core/image` entry with a usable image URL.
  *
  * @param block Inner block inside `core/gallery`.
@@ -58,15 +46,8 @@ const isConvertibleImage = ( block: ImageBlock ) =>
  * @param block Inner block inside `core/gallery`.
  * @return True when any image attribute is dynamically bound.
  */
-const hasImageBindings = ( block: ImageBlock ) => {
-	const bindings = block?.attributes?.metadata?.bindings;
-	return (
-		block?.name === 'core/image' &&
-		!! bindings &&
-		typeof bindings === 'object' &&
-		Object.keys( bindings ).length > 0
-	);
-};
+const hasImageBindings = ( block: ImageBlock ) =>
+	block?.name === 'core/image' && hasBindings( block.attributes );
 
 /**
  * Transform that converts a native core/gallery block into an Image Slider block.
@@ -87,40 +68,17 @@ const toImageSlider = (
 	{ anchor, linkTo }: GalleryAttributes = {},
 	innerBlocks: ImageBlock[] = []
 ) => {
-	// Every entry needs a distinct positive ID: the editor uses it for React keys
-	// and per-item actions, while WP_Query absint() turns negative IDs into real
-	// post IDs inside MediaUpload. Start fallback IDs from Date.now() so they
-	// stay unique without colliding with WordPress attachment IDs.
-	const usedIds = new Set();
-	let nextFallbackId = Date.now();
-
+	const nextId = createItemIds();
 	const convertibleImages = innerBlocks.filter( isConvertibleImage );
 
-	const images = convertibleImages.map( ( { attributes: image } ) => {
-		let id;
-		if (
-			Number.isInteger( image.id ) &&
-			image.id! > 0 &&
-			! usedIds.has( image.id )
-		) {
-			id = image.id;
-		} else {
-			while ( usedIds.has( nextFallbackId ) ) {
-				nextFallbackId++;
-			}
-			id = nextFallbackId++;
-		}
-		usedIds.add( id );
-
-		return {
-			id,
-			url: image.url,
-			alt: image.alt || image.title || '',
-			caption: toPlainText( image.caption ),
-			link: image.href || '',
-			tooltipText: '',
-		};
-	} );
+	const images = convertibleImages.map( ( { attributes: image } ) => ( {
+		id: nextId( image.id ),
+		url: image.url,
+		alt: image.alt || image.title || '',
+		caption: toPlainText( image.caption ),
+		link: image.href || '',
+		tooltipText: '',
+	} ) );
 
 	const hasLinks = images.some( ( image ) => !! image.link );
 	const hasCaptions = images.some( ( image ) => !! image.caption );
