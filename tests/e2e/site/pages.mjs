@@ -794,6 +794,22 @@ const PAGES = {
 		},
 		BUTTONS,
 	] ),
+	// The slides stand behind their row, also the active one.
+	'image-coverflow-links': [
+		[
+			'image-slider',
+			{
+				carouselEffect: 'coverflow',
+				carouselPerColumn: allDevices( 3 ),
+				enableSlideButtons: true,
+				enableimageLinks: true,
+				imageLinkTarget: '_self',
+				imageCaptionPosition: 'below',
+				infiniteLoop: false,
+			},
+			BUTTONS,
+		],
+	],
 	'image-slide-button-no-controls': [
 		[
 			'image-slider',

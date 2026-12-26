@@ -820,6 +820,25 @@ test.describe( 'the button of a slide', () => {
 		}
 	} );
 
+	test( 'takes a press on every turned slide, as its image link does', async ( {
+		page,
+	} ) => {
+		const { slider, button } = await openButtons(
+			page,
+			'image-coverflow-links'
+		);
+		// Playwright presses only what is on top in the middle.
+		for ( const n of [ 1, 2, 3 ] ) {
+			await button( n ).click( { trial: true } );
+			await slider.track
+				.locator( '.gslider-image-link' )
+				.nth( n - 1 )
+				.click( { trial: true } );
+		}
+		await button( 1 ).click();
+		await expect( page ).toHaveURL( /\/ready\/\?button=1$/ );
+	} );
+
 	test( 'has its own look, also under the pointer and with the focus', async ( {
 		page,
 		browserName,
