@@ -536,10 +536,16 @@ for ( const slug of slugs ) {
 }
 await rejects(
 	{
-		blockSlug: 'image-slider',
-		slides: [ slideFor( 'image-slider' ) ],
+		blockSlug: 'logo-carousel',
+		slides: [ slideFor( 'logo-carousel' ) ],
 		layout: { effect: 'fade' },
 	},
+	'fade'
+);
+await check(
+	'image-slider',
+	{ layout: { effect: 'fade', columns: 1 } },
+	'fade',
 	'fade'
 );
 await rejects(
