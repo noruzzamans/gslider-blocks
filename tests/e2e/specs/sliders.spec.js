@@ -878,11 +878,12 @@ test( 'decimal columns show a part of the next image', async ( { page } ) => {
 	const slider = await open( page, 'image-peek', 'image-slider' );
 	// How much of an image can be seen, from 0 to 1.
 	const partInView = async ( name ) => {
-		const image = await slider.track
-			.locator( '.swiper-slide', {
-				has: page.locator( `img[alt="${ name }"]` ),
-			} )
-			.boundingBox();
+		const img = slider.track.locator( `img[alt="${ name }"]` );
+		await expect( img ).toBeVisible();
+		await expect
+			.poll( () => img.evaluate( ( { naturalWidth } ) => naturalWidth ) )
+			.toBeGreaterThan( 0 );
+		const image = await img.boundingBox();
 		const track = await slider.track.boundingBox();
 		const width =
 			Math.min( image.x + image.width, track.x + track.width ) -
