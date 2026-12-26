@@ -5173,16 +5173,21 @@ var buildPaginationMobile = (attributes2) => {
 };
 
 // ../../src/blocks/image-slider/styling/buildProgressLineStyles.ts
+var progressHeightOf = ({
+  autoplayProgressHeight
+}, device) => `${Number(autoplayProgressHeight?.[device]) || 3}px`;
 var buildProgressLine = (attributes2, device) => {
   if (!progressLine_default(attributes2)) {
     return "";
   }
-  const { blockId, autoplayProgressColor, autoplayProgressHeight } = attributes2;
-  const height = Number(autoplayProgressHeight?.[device]) || 3;
+  const { blockId, autoplayProgressColor } = attributes2;
   const color = device === "Desktop" && autoplayProgressColor ? `--gslider-autoplay-progress-color: ${autoplayProgressColor};` : "";
   return `
         .${blockId}.gslider-image-slider-wrapper {
-            --gslider-autoplay-progress-height: ${height}px;
+            --gslider-autoplay-progress-height: ${progressHeightOf(
+    attributes2,
+    device
+  )};
             ${color}
         }
     `;
