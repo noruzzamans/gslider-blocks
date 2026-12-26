@@ -11,6 +11,7 @@ import { setLoop, setRewind, setStopOnLastSlide } from '../../lastSlide';
 import { hasPlayPause, setAutoplay } from '../../playPause';
 import showsProgressLine from '../../progressLine';
 import { effectToSave, showsSingleSlide } from '../../slideEffect';
+import { isVertical, withVertical } from '../../vertical';
 import type { PanelProps } from '../../types';
 import { hasBackgroundVideo } from '../../videoFile';
 
@@ -57,7 +58,8 @@ const CarouselSettingsPanel = ( {
 		mousewheelControl,
 		keyboardNavigation,
 		enableHashNavigation,
-	} = attributes;
+	} = withVertical( attributes );
+	const vertical = isVertical( attributes );
 	const hasLoopingVideo = hasBackgroundVideo( attributes.images );
 	const autoWidth = autoWidthOf( carouselAutoWidth );
 	const isNaturalWidth = !! autoWidth?.[ deviceType ];
@@ -72,27 +74,35 @@ const CarouselSettingsPanel = ( {
 			opened={ openPanels.general === 'carousel-settings' }
 			onToggle={ () => togglePanel( 'general', 'carousel-settings' ) }
 		>
-			<ResponsiveToggleControl
-				label={ __( 'Natural Image Width', 'gslider-blocks' ) }
-				toggleValue={ carouselAutoWidth }
-				setToggleValue={ ( value ) =>
-					setAttributes( { carouselAutoWidth: value } )
-				}
-				deviceType={ deviceType }
-				setAttributes={ setAttributes }
-			/>
-			<p className="components-base-control__help">
-				{ __(
-					'Each image keeps its own width at the height of the slider. Set the height under Layout & Content Setting.',
-					'gslider-blocks'
-				) }
-			</p>
+			{ ! vertical && (
+				<>
+					<ResponsiveToggleControl
+						label={ __( 'Natural Image Width', 'gslider-blocks' ) }
+						toggleValue={ carouselAutoWidth }
+						setToggleValue={ ( value ) =>
+							setAttributes( { carouselAutoWidth: value } )
+						}
+						deviceType={ deviceType }
+						setAttributes={ setAttributes }
+					/>
+					<p className="components-base-control__help">
+						{ __(
+							'Each image keeps its own width at the height of the slider. Set the height under Layout & Content Setting.',
+							'gslider-blocks'
+						) }
+					</p>
+				</>
+			) }
 			{ ! isNaturalWidth && (
 				<>
 					<ResponsiveRangeControl
 						min={ 1 }
 						max={ 12 }
-						label={ __( 'Number of Columns', 'gslider-blocks' ) }
+						label={
+							vertical
+								? __( 'Slides in View', 'gslider-blocks' )
+								: __( 'Number of Columns', 'gslider-blocks' )
+						}
 						rangeValue={ carouselPerColumn }
 						onChangeValue={ ( value ) =>
 							setAttributes( { carouselPerColumn: value } )
@@ -201,7 +211,7 @@ const CarouselSettingsPanel = ( {
 					setAttributes( { allowTouchMove: value } )
 				}
 			/>
-			{ canDragFreely( attributes ) && (
+			{ canDragFreely( withVertical( attributes ) ) && (
 				<ToggleControl
 					label={ __( 'Free Drag', 'gslider-blocks' ) }
 					help={ __(

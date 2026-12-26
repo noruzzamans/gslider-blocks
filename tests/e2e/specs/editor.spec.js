@@ -1499,3 +1499,93 @@ test( 'the slides of an image slider get the width of their image in its setting
 	await page.reload();
 	await expect.poll( () => widths( page ) ).toBe( 1 );
 } );
+
+test( 'an image slider is made vertical in its settings', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const { createBlock } = window.wp.blocks;
+		const { dispatch } = window.wp.data;
+		dispatch( 'core/block-editor' ).insertBlock(
+			createBlock( 'gslider-blocks/image-slider', {
+				images: [ 'hero-slide-1', 'product-1', 'logo-1' ].map(
+					( name, index ) => ( {
+						id: index + 1,
+						url: `/wp-content/plugins/gslider-blocks/assets/images/patterns/${ name }.svg`,
+						alt: `Alt ${ index + 1 }`,
+					} )
+				),
+				infiniteLoop: false,
+			} )
+		);
+		dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
+	} );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const settings = page.locator( '.block-editor-block-inspector' );
+	// How far the second slide is from the first one, and the slider's height.
+	const layout = async ( root ) => {
+		await expect( root.locator( '.swiper-initialized' ) ).toHaveCount( 1 );
+		return root
+			.locator( '.gslider-image-slider-wrapper > .swiper' )
+			.evaluate( ( slider ) => {
+				const [ first, second ] = [
+					...slider.querySelectorAll( '.swiper-slide' ),
+				].map( ( slide ) => slide.getBoundingClientRect() );
+				return [
+					slider.offsetHeight,
+					Math.round( second.top - first.top ),
+				];
+			} );
+	};
+	const ratio = settings.getByText( 'Aspect Ratio', { exact: true } );
+	const panel = settings.getByRole( 'button', {
+		name: 'Layout & Content Setting',
+		exact: true,
+	} );
+	if ( ( await panel.getAttribute( 'aria-expanded' ) ) !== 'true' ) {
+		await panel.click();
+	}
+	await expect( ratio ).toBeVisible();
+
+	await settings.getByRole( 'button', { name: 'Vertical' } ).click();
+	await expect( ratio ).toHaveCount( 0 );
+	await settings
+		.locator( '.components-base-control', { hasText: 'Slider Height' } )
+		.getByRole( 'spinbutton' )
+		.first()
+		.fill( '400' );
+	await expect.poll( () => layout( canvas ) ).toEqual( [ 400, 400 ] );
+
+	const { id, link } = await page.evaluate( async () => {
+		const { dispatch, select } = window.wp.data;
+		dispatch( 'core/editor' ).editPost( {
+			title: 'Vertical',
+			status: 'publish',
+		} );
+		await dispatch( 'core/editor' ).savePost();
+		return select( 'core/editor' ).getCurrentPost();
+	} );
+	await page.goto( `/wp-admin/post.php?post=${ id }&action=edit` );
+	await editorReady( page );
+	await expect.poll( () => layout( canvas ) ).toEqual( [ 400, 400 ] );
+	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
+
+	await page.goto( link );
+	await expect.poll( () => layout( page ) ).toEqual( [ 400, 400 ] );
+	// How far a slide is below the top edge of the slider.
+	const offset = ( index ) =>
+		page
+			.locator( '.gslider-image-slider-wrapper > .swiper' )
+			.evaluate( ( slider, number ) => {
+				const slide =
+					slider.querySelectorAll( '.swiper-slide' )[ number ];
+				return Math.round(
+					slide.getBoundingClientRect().top -
+						slider.getBoundingClientRect().top
+				);
+			}, index );
+	expect( await offset( 1 ) ).toBe( 400 );
+	await page.locator( '.swiper-button-next' ).click();
+	await expect.poll( () => offset( 1 ) ).toBe( 0 );
+} );

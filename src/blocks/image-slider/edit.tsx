@@ -65,11 +65,13 @@ import { hasPlayPause } from './playPause';
 import showsProgressLine from './progressLine';
 import { effectToSave, withSlideEffect } from './slideEffect';
 import slideKey from './slideKey';
+import previewSize from './previewSize';
 import { hasSlowZoom } from './slowZoom';
 import generateImageSliderStyle from './styling';
 import { progressHeightOf } from './styling/buildProgressLineStyles';
 import { thumbnailProperties } from './styling/buildThumbnailStyles';
 import { thumbnailGapOf } from './thumbnailStrip';
+import { isVertical, withVertical } from './vertical';
 import { isBackgroundVideo, isFileVideo } from './videoFile';
 import visibleSlides from './visibleSlides';
 import usePausedPreview from './usePausedPreview';
@@ -244,9 +246,10 @@ export default function Edit( {
 	const hasThumbnailStrip =
 		showThumbnails?.[ deviceType ] === true && shownImages.length > 1;
 
-	const autoWidth = autoWidthOf( carouselAutoWidth );
+	const vertical = isVertical( attributes );
+	const autoWidth = vertical ? null : autoWidthOf( carouselAutoWidth );
 	const isNaturalWidth = !! autoWidth?.[ deviceType ];
-	const isFreeDrag = usesFreeDrag( attributes );
+	const isFreeDrag = usesFreeDrag( withVertical( attributes ) );
 
 	/** Block props for container */
 	const blockProps = useBlockProps( {
@@ -262,12 +265,16 @@ export default function Edit( {
 			hasThumbnailStrip ? ' has-thumb-strip' : ''
 		}${ hasSlowZoom( attributes ) ? ' has-ken-burns' : '' }${
 			isNaturalWidth ? ' is-auto-width' : ''
-		}${ isPaused ? ' is-paused' : '' }`,
+		}${ vertical ? ' is-direction-vertical' : '' }${
+			isPaused ? ' is-paused' : ''
+		}`,
 		// The canvas can be narrower than the previewed device, where the media
 		// queries would hide the strip or take the sizes of another device.
-		style: hasThumbnailStrip
-			? thumbnailProperties( attributes, deviceType )
-			: undefined,
+		style: {
+			...( hasThumbnailStrip &&
+				thumbnailProperties( attributes, deviceType ) ),
+			...( vertical && previewSize( attributes, deviceType ) ),
+		},
 	} );
 
 	const onSelectFromPlaceholder = ( selection: Media | Media[] ) => {
@@ -365,12 +372,18 @@ export default function Edit( {
 		}
 
 		// Clear both pagination elements to prevent stale bullets when switching position
-		if ( paginationInsideRef.current ) {
-			paginationInsideRef.current.innerHTML = '';
-		}
-		if ( paginationOutsideRef.current ) {
-			paginationOutsideRef.current.innerHTML = '';
-		}
+		[ paginationInsideRef.current, paginationOutsideRef.current ].forEach(
+			( element ) => {
+				if ( element ) {
+					element.innerHTML = '';
+					// Swiper leaves these when dynamic bullets are turned off.
+					element.classList.remove(
+						'swiper-pagination-bullets-dynamic'
+					);
+					element.style.width = '';
+				}
+			}
+		);
 
 		// A centred slider moves one slide.
 		const steps = centeredSlides ? null : stepsOf( slidesPerStep );
@@ -451,10 +464,11 @@ export default function Edit( {
 								: paginationInsideRef.current,
 						type: paginationType,
 						dynamicBullets:
-							paginationType === 'bullets'
+							paginationType === 'bullets' && ! vertical
 								? dynamicBullets
 								: false,
 						clickable: true,
+						...( vertical && { progressbarOpposite: true } ),
 				  }
 				: false,
 			on: {
@@ -465,6 +479,7 @@ export default function Edit( {
 			creativeEffect: creativeTransition( creativeTransitionStyle ),
 			// Tells the slow zoom which slides are in view, as on the page.
 			watchSlidesProgress: hasSlowZoom( { kenBurnsEffect } ),
+			...( vertical && { direction: 'vertical' } ),
 		};
 
 		// Rewind where a loop has too few slides, as on the page.
@@ -546,6 +561,7 @@ export default function Edit( {
 		blockId,
 		deviceType,
 		images,
+		vertical,
 		carouselEffect,
 		cardsSlideShadows,
 		creativeTransitionStyle,
@@ -1135,10 +1151,17 @@ export default function Edit( {
 															images: newimages,
 														} );
 													} }
-													label={ __(
-														'Move Left',
-														'gslider-blocks'
-													) }
+													label={
+														vertical
+															? __(
+																	'Move Up',
+																	'gslider-blocks'
+															  )
+															: __(
+																	'Move Left',
+																	'gslider-blocks'
+															  )
+													}
 													showTooltip={ true }
 												/>
 											) }
@@ -1166,10 +1189,17 @@ export default function Edit( {
 															images: newimages,
 														} );
 													} }
-													label={ __(
-														'Move Right',
-														'gslider-blocks'
-													) }
+													label={
+														vertical
+															? __(
+																	'Move Down',
+																	'gslider-blocks'
+															  )
+															: __(
+																	'Move Right',
+																	'gslider-blocks'
+															  )
+													}
 													showTooltip={ true }
 												/>
 											) }
@@ -1601,10 +1631,12 @@ export default function Edit( {
 							) }
 
 						{ /* Pagination inside swiper container */ }
-						<div
-							className="swiper-pagination swiper-pagination-image-slider"
-							ref={ paginationInsideRef }
-						></div>
+						{ paginationPositionType === 'inside' && (
+							<div
+								className="swiper-pagination swiper-pagination-image-slider"
+								ref={ paginationInsideRef }
+							></div>
+						) }
 
 						{ hasProgressLine && (
 							<div
