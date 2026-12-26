@@ -3,6 +3,7 @@
  */
 import attributes from '../attributes';
 import metadata from '../block.json';
+import { pageFillProperties } from '../pageFill';
 import { DEFAULT_PRESET, IMAGE_SLIDER_PRESETS, presetStyles } from '../preset';
 import presetClass from '../presetClass';
 import save from '../save';
@@ -391,6 +392,75 @@ describe( 'The Thumbnails preset', () => {
 			' is-thumbs-left-desktop is-thumbs-left-tablet'
 		);
 		expect( markup ).not.toContain( 'is-thumbs-left-mobile' );
+	} );
+} );
+
+describe( 'The Gallery Grid preset', () => {
+	const fill = ( count, values = {} ) =>
+		DEVICES.map( ( device ) => {
+			const properties = pageFillProperties(
+				{ ...applyPreset( defaults, 'gallery-grid' ), ...values },
+				device,
+				count
+			);
+			return [
+				properties[ '--gslider-fill-width' ],
+				properties[ '--gslider-fill-height' ],
+				properties[ '--gslider-fill-last' ],
+			].join( ' ' );
+		} );
+	const none = '0px 0px 0px';
+	const oddLast = '0px 0px 100%';
+	const whole = 'calc((100% - 0px) / 1) 100% 100%';
+	const halves = 'calc((100% - 4px) / 2)';
+	const thirds = 'calc((100% - 8px) / 3)';
+
+	it.each( [
+		[ 1, [ whole, whole, whole ] ],
+		[
+			2,
+			[
+				`${ halves } 100% 100%`,
+				`${ halves } 100% 100%`,
+				'0px 100% 100%',
+			],
+		],
+		[ 3, [ `${ halves } 0px 100%`, `${ halves } 0px 100%`, oddLast ] ],
+		[ 4, [ `${ halves } 0px 0px`, `${ halves } 0px 0px`, none ] ],
+		[ 5, [ `${ thirds } 0px 100%`, oddLast, oddLast ] ],
+		[ 6, [ `${ thirds } 0px 0px`, none, none ] ],
+		[ 7, [ oddLast, oddLast, oddLast ] ],
+		[ 8, [ none, none, none ] ],
+	] )( 'leaves no hole with %d pictures', ( count, expected ) => {
+		expect( fill( count ) ).toEqual( expected );
+	} );
+
+	it( 'follows the columns and the rows of the settings', () => {
+		expect( fill( 6, { carouselPerColumn: onDevices( 3 ) } ) ).toEqual( [
+			none,
+			none,
+			none,
+		] );
+		expect( fill( 2, { carouselPerColumn: onDevices( 1 ) } ) ).toEqual( [
+			none,
+			none,
+			none,
+		] );
+		expect( fill( 5, { carouselRows: onDevices( 3 ) } ) ).toEqual( [
+			none,
+			none,
+			none,
+		] );
+	} );
+
+	it( 'counts the slides a visitor gets', () => {
+		const images = [ {}, {}, {}, { hidden: true } ];
+		expect(
+			styling( { ...applyPreset( defaults, 'gallery-grid' ), images } )
+		).toContain( '--gslider-fill-last: 100%' );
+		expect(
+			styling( { ...applyPreset( defaults, 'classic' ), images } )
+		).not.toContain( '--gslider-fill' );
 	} );
 } );
 

@@ -119,6 +119,7 @@ import { thumbnailGapOf } from './thumbnailStrip';
 import { isVertical, verticalDevices, withVertical } from './vertical';
 import { isBackgroundVideo, isFileVideo } from './videoFile';
 import visibleSlides from './visibleSlides';
+import { pageFillProperties } from './pageFill';
 import usePausedPreview from './usePausedPreview';
 import type { Swiper, SwiperOptions } from 'swiper/types';
 import type {
@@ -404,6 +405,7 @@ export default function Edit( {
 			...( vertical && previewSize( attributes, deviceType ) ),
 			...imageOverlayProperties( attributes, deviceType ),
 			...splitProperties( attributes, deviceType ),
+			...pageFillProperties( usedSettings, deviceType, images.length ),
 			...zoomProperties,
 		},
 	} );

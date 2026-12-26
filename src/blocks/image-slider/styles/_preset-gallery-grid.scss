@@ -1,0 +1,159 @@
+@use "../../../carousel/styles/caption-position";
+
+/*
+ * Preset "Gallery Grid": what its settings in presets/presetGalleryGrid.tsx
+ * cannot say. The rules for a preset file are in `_preset-classic.scss`.
+ */
+@mixin styles {
+
+	// Light: the number and the arrows of the settings win.
+	.gslider-image-slider-wrapper:where(.is-preset-gallery-grid) {
+
+		.swiper-pagination-fraction {
+			font-variant-numeric: tabular-nums;
+			line-height: 64px;
+
+			@media (max-width: 767px) {
+				line-height: 56px;
+			}
+		}
+
+		// Black on white over a picture.
+		:where(.swiper) > .swiper-pagination-fraction {
+			background: #fff;
+			color: #0b0b0b;
+		}
+	}
+
+	.gslider-image-slider-wrapper.is-preset-gallery-grid {
+
+		.gslider-image-slider-caption {
+			align-self: stretch;
+			text-align: start;
+		}
+
+		// On a phone the text covers up to half of the square: a press goes on to
+		// the picture. In the editor it has to reach the text.
+		&.is-caption-hover:not(.wp-block) .gslider-image-slider-caption {
+			pointer-events: none;
+
+			:is(a, button) {
+				pointer-events: auto;
+			}
+		}
+
+		// Below the pictures the texts fill the rest of the row, so that the
+		// pictures of a row stay in line.
+		@include caption-position.when-stacked {
+
+			.gslider-image-slider-caption {
+				flex-grow: 1;
+			}
+		}
+
+		$beside: ".swiper-pagination:is(.swiper-pagination-fraction, .swiper-pagination-bullets)";
+
+		// Without the line of the arrows the number has its own.
+		&:not(.outside.bottom-left, .outside.bottom-center, .outside.bottom-right) > #{$beside} {
+			position: relative;
+			margin-block-start: 20px;
+		}
+
+		> .swiper > .swiper-pagination-fraction {
+			inset-block: auto 0;
+			inset-inline: 0 auto;
+			width: auto;
+			padding-inline: 16px;
+		}
+
+		> .swiper-pagination-bullets {
+			line-height: 64px;
+
+			.swiper-pagination-bullet {
+				vertical-align: middle;
+			}
+
+			@media (max-width: 767px) {
+				line-height: 56px;
+			}
+		}
+
+		/*
+		 * The number at the other side of the arrows, whose corner is left or right
+		 * in every language. See `_preset-classic.scss`.
+		 */
+		&.outside:is(.bottom-left, .bottom-center, .bottom-right) > #{$beside} {
+			inset-block: auto 0;
+			inset-inline: 0 auto;
+			width: auto;
+		}
+
+		&.outside.bottom-left > #{$beside} {
+			inset-inline: auto 0;
+		}
+
+		&.outside.bottom-right > #{$beside}:dir(rtl) {
+			inset-inline: auto 0;
+		}
+
+		&.outside.bottom-left > #{$beside}:dir(rtl) {
+			inset-inline: 0 auto;
+		}
+
+		// The two squares stay one shape: at an end only the arrow fades.
+		.swiper-button-disabled {
+			opacity: 1;
+
+			&::after,
+			> * {
+				opacity: 0.4;
+			}
+		}
+
+		@media (forced-colors: active) {
+
+			:is(.swiper-button-prev, .swiper-button-next) {
+				border: 1px solid ButtonText;
+			}
+		}
+
+		// The color comes back with the focus and under a finger too.
+		.swiper-slide:is(:focus-within, :active) .gslider-image-item[data-hover-effect="grayscale"] :is(img, .gslider-autoplay-video) {
+			filter: none;
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+
+			.gslider-image-item :is(img, .gslider-autoplay-video) {
+				transition: none !important;
+			}
+		}
+
+		/*
+		 * No holes with few pictures: see pageFill.ts. The height of the rows is
+		 * measured without this, so it stays that of the settings.
+		 */
+		> .swiper-grid:not(.is-measuring) > .swiper-wrapper {
+			min-width: 100%;
+
+			> .swiper-slide {
+				min-width: var(--gslider-fill-width, 0);
+				min-height: var(--gslider-fill-height, 0);
+
+				// Swiper puts it below the first one.
+				&:nth-child(2) {
+					translate: 0 var(--gslider-fill-shift, 0);
+				}
+
+				&:last-child {
+					min-height: var(--gslider-fill-last, 0);
+				}
+			}
+
+			.gslider-image-slider-content-wrapper {
+				height: 100%;
+				aspect-ratio: auto;
+			}
+		}
+	}
+}

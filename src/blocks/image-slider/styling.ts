@@ -41,6 +41,7 @@ import {
 	buildPaginationMobile,
 } from './styling/buildPaginationStyles';
 import buildMarquee from './styling/buildMarqueeStyles';
+import buildPageFill from './styling/buildPageFillStyles';
 import buildProgressLine from './styling/buildProgressLineStyles';
 import buildSlideButton from './styling/buildSlideButtonStyles';
 import buildSlideOverlays from './styling/buildSlideOverlayStyles';
@@ -90,7 +91,10 @@ const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
 
         ${ buildProgressLine( attributes, 'Desktop' ) }
 
-        ${ buildMarquee( attributes, 'Desktop' ) }
+        ${ buildMarquee( attributes, 'Desktop' ) }${ buildPageFill(
+			attributes,
+			'Desktop'
+		) }
 
         @media only screen and (max-width: 1024px) {
 
@@ -122,7 +126,10 @@ const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
 
             ${ buildProgressLine( attributes, 'Tablet' ) }
 
-            ${ buildMarquee( attributes, 'Tablet' ) }
+            ${ buildMarquee( attributes, 'Tablet' ) }${ buildPageFill(
+				attributes,
+				'Tablet'
+			) }
         }
         
         @media only screen and (max-width: 767px) {
@@ -155,7 +162,10 @@ const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
 
             ${ buildProgressLine( attributes, 'Mobile' ) }
 
-            ${ buildMarquee( attributes, 'Mobile' ) }
+            ${ buildMarquee( attributes, 'Mobile' ) }${ buildPageFill(
+				attributes,
+				'Mobile'
+			) }
         }
     `;
 	/** End All Block Style */

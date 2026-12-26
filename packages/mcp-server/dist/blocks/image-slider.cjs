@@ -6463,6 +6463,43 @@ var buildMarquee = (attributes2, device) => {
 };
 var buildMarqueeStyles_default = buildMarquee;
 
+// ../../src/blocks/image-slider/pageFill.ts
+var pageFillProperties = (attributes2, device, count) => {
+  const { presetStyle, carouselPerColumn, carouselPerColumnGap } = attributes2;
+  const rows = presetStyle === "gallery-grid" && slideRows(attributes2);
+  if (!rows || !count) {
+    return {};
+  }
+  const hasTwoRows = rows[device] === 2;
+  const columns = Number(carouselPerColumn[device]) || 1;
+  const gap = Number(carouselPerColumnGap[device]) || 0;
+  const areTall = hasTwoRows && count <= Math.min(2, columns);
+  const used = areTall ? count : Math.ceil(count / 2);
+  const isShort = hasTwoRows && used < columns;
+  return {
+    "--gslider-fill-width": isShort ? `calc((100% - ${(used - 1) * gap}px) / ${used})` : "0px",
+    "--gslider-fill-height": areTall ? "100%" : "0px",
+    "--gslider-fill-shift": areTall && count === 2 ? `${-gap}px` : "0px",
+    "--gslider-fill-last": areTall || hasTwoRows && count % 2 ? "100%" : "0px"
+  };
+};
+
+// ../../src/blocks/image-slider/styling/buildPageFillStyles.ts
+var buildPageFill = (attributes2, device) => {
+  const properties = Object.entries(
+    pageFillProperties(
+      attributes2,
+      device,
+      visibleSlides_default(attributes2.images || []).length
+    )
+  ).map(([name, value]) => `${name}: ${value};`);
+  return properties.length ? `
+        .${attributes2.blockId}.gslider-image-slider-wrapper {
+            ${properties.join("\n            ")}
+        }` : "";
+};
+var buildPageFillStyles_default = buildPageFill;
+
 // ../../src/blocks/image-slider/styling/buildProgressLineStyles.ts
 var progressHeightOf = ({
   autoplayProgressHeight
@@ -6661,7 +6698,10 @@ var generateImageSliderStyle = (chosen) => {
 
         ${buildProgressLineStyles_default(attributes2, "Desktop")}
 
-        ${buildMarqueeStyles_default(attributes2, "Desktop")}
+        ${buildMarqueeStyles_default(attributes2, "Desktop")}${buildPageFillStyles_default(
+    attributes2,
+    "Desktop"
+  )}
 
         @media only screen and (max-width: 1024px) {
 
@@ -6693,7 +6733,10 @@ var generateImageSliderStyle = (chosen) => {
 
             ${buildProgressLineStyles_default(attributes2, "Tablet")}
 
-            ${buildMarqueeStyles_default(attributes2, "Tablet")}
+            ${buildMarqueeStyles_default(attributes2, "Tablet")}${buildPageFillStyles_default(
+    attributes2,
+    "Tablet"
+  )}
         }
         
         @media only screen and (max-width: 767px) {
@@ -6726,7 +6769,10 @@ var generateImageSliderStyle = (chosen) => {
 
             ${buildProgressLineStyles_default(attributes2, "Mobile")}
 
-            ${buildMarqueeStyles_default(attributes2, "Mobile")}
+            ${buildMarqueeStyles_default(attributes2, "Mobile")}${buildPageFillStyles_default(
+    attributes2,
+    "Mobile"
+  )}
         }
     `;
   return `${imageSliderCSS}`.replace(/\s+/g, " ").trim();

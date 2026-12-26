@@ -11,7 +11,8 @@
     "hero",
     "theatre",
     "split",
-    "thumbnails"
+    "thumbnails",
+    "gallery-grid"
   ],
   "allowedEffects": {
     "carouselEffect": [
