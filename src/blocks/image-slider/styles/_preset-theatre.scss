@@ -48,6 +48,12 @@
 				> .swiper > .swiper-pagination:not(.swiper-pagination-progressbar) {
 					min-height: 44px;
 					padding-top: 10px;
+					// It is as wide as the slider and lies over the arrows.
+					pointer-events: none;
+
+					.swiper-pagination-bullet {
+						pointer-events: auto;
+					}
 				}
 			}
 
