@@ -1742,6 +1742,19 @@ class BlockParserTest {
 		$this->assert_true( ! array_key_exists( $xss, $image['attrs'] ), 'image-slider: an attribute whose key carries markup is dropped' );
 		$this->assert_true( 'fade' === $image['swiperConfig']['effect'] && 650 === $image['swiperConfig']['breakpoints'][1025]['speed'], 'image-slider: swiperConfig is built from the sanitized attributes' );
 
+		$peek   = $this->normalize(
+			[
+				'carouselPerColumn' => [
+					'Desktop' => '2.5',
+					'Tablet'  => '2',
+					'Mobile'  => '1.2',
+				],
+			],
+			'gslider-blocks/image-slider'
+		);
+		$points = $peek['swiperConfig']['breakpoints'];
+		$this->assert_true( 1.2 === $points[0]['slidesPerView'] && 2.0 === $points[768]['slidesPerView'] && 2.5 === $points[1025]['slidesPerView'], 'image-slider: decimal columns stored as text reach swiperConfig as numbers' );
+
 		// Logo Carousel: item URLs and a per-device URL map.
 		$logo = $this->normalize(
 			[

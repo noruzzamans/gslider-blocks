@@ -184,6 +184,20 @@ const PAGES = {
 		[ 'image-slider' ],
 		`</div><!-- /wp:group -->${ PARAGRAPH }</div><!-- /wp:group -->`,
 	],
+	// A part of the next slide shows on the phone and on the desktop.
+	'image-peek': [
+		[
+			'image-slider',
+			{
+				infiniteLoop: true,
+				carouselPerColumn: {
+					Desktop: '2.5',
+					Tablet: '2',
+					Mobile: '1.2',
+				},
+			},
+		],
+	],
 	// Too few slides for a loop: at every width, and on the desktop only.
 	'image-few-slides': [
 		[

@@ -407,6 +407,10 @@ export const savedCases = [
 		carouselPerColumnGap: { Desktop: 41, Tablet: 31, Mobile: 21 },
 		speed: { Desktop: 401, Tablet: 301, Mobile: 201 },
 	} ),
+	// As the control stores them. They stay text, or saved sliders are invalid.
+	slider( 'columns-decimal', {
+		carouselPerColumn: { Desktop: '2.5', Tablet: '2', Mobile: '1.2' },
+	} ),
 	slider( 'zeros', {
 		autoplay: true,
 		autoplayDelay: { Desktop: 0, Tablet: 0, Mobile: 0 },

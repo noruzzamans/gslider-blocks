@@ -137,6 +137,8 @@ gslider_responsive_same( 'One column everywhere', '100vw', ResponsiveImages::siz
 gslider_responsive_same( 'No columns known', '100vw', ResponsiveImages::sizes( array() ) );
 foreach ( array(
 	'A part of a slide'             => array( 1.5, 20, 'calc((100vw - 10px) / 1.5)' ),
+	'A decimal as text'             => array( '1.2', 0, 'calc(100vw / 1.2)' ),
+	'A decimal as text with a gap'  => array( '1.2', '20', 'calc((100vw - 4px) / 1.2)' ),
 	'No gap'                        => array( 4, 0, 'calc(100vw / 4)' ),
 	'Slides that overlap'           => array( 2, -30, 'calc((100vw + 30px) / 2)' ),
 	'A number as text'              => array( '2', '10', 'calc((100vw - 10px) / 2)' ),

@@ -50,10 +50,16 @@ const CarouselSettingsPanel = ( {
 					setAttributes( { carouselPerColumn: value } )
 				}
 				deviceType={ deviceType }
-				step={ 1 }
+				step={ 0.1 }
 				resetFallbackValue={ '1' }
 				isRangeUnit={ false }
 			/>
+			<p className="components-base-control__help">
+				{ __(
+					'A decimal shows a part of the next slide: 1.2 is one slide and a fifth of the next one.',
+					'gslider-blocks'
+				) }
+			</p>
 			<ResponsiveRangeControl
 				min={ 0 }
 				max={ 200 }
