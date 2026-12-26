@@ -1809,6 +1809,8 @@ class BlockParserTest {
 		$this->assert_true( ! array_key_exists( 'centeredSlides', $peek['swiperConfig'] ), 'image-slider: centeredSlides is left out by default' );
 		$centered = $this->normalize( [ 'centeredSlides' => true ], 'gslider-blocks/image-slider' );
 		$this->assert_true( true === $centered['swiperConfig']['centeredSlides'], 'image-slider: centeredSlides reaches swiperConfig' );
+		$single = $this->normalize( [ 'centeredSlides' => true, 'carouselEffect' => 'fade' ], 'gslider-blocks/image-slider' );
+		$this->assert_true( ! array_key_exists( 'centeredSlides', $single['swiperConfig'] ) && true === $single['attrs']['centeredSlides'], 'image-slider: one slide at a time is not centred' );
 
 		// Logo Carousel: item URLs and a per-device URL map.
 		$logo = $this->normalize(

@@ -125,6 +125,22 @@ describe( 'withSlideEffect', () => {
 		).toBe( 'slide' );
 	} );
 
+	it.each( EFFECTS )( 'does not centre the one slide of %s', ( effect ) => {
+		const settings = { ...settingsWith( effect ), centeredSlides: true };
+		expect( withSlideEffect( settings ) ).not.toHaveProperty(
+			'centeredSlides'
+		);
+		expect( settings.centeredSlides ).toBe( true );
+	} );
+
+	it.each( EFFECTS )( 'centres when %s has to slide', ( effect ) => {
+		const settings = {
+			...settingsWith( effect, allDevices( 3 ) ),
+			centeredSlides: true,
+		};
+		expect( withSlideEffect( settings ).centeredSlides ).toBe( true );
+	} );
+
 	it( 'slides without breakpoints', () => {
 		expect( withSlideEffect( { effect: 'fade' } ) ).toEqual( {
 			effect: 'slide',

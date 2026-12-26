@@ -102,8 +102,10 @@ export const withSlideEffect = (
 	if ( ! showsSingleSlide( effect, columns ) ) {
 		return { ...settings, effect: 'slide' };
 	}
+	// One slide at a time has no neighbours to centre it between.
+	const { centeredSlides, ...rest } = settings;
 	return {
-		...settings,
+		...rest,
 		...( effectSettings( effect ) as SwiperOptions ),
 		...EFFECT_OPTIONS[ effect! ],
 		breakpoints: Object.fromEntries(

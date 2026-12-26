@@ -782,7 +782,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				$config['centeredSlides'] = true;
 			}
 
-			if ( in_array( $block_name, [ 'gslider-blocks/flexi-content', 'gslider-blocks/image-slider', 'gslider-blocks/post-carousel', 'gslider-blocks/product-carousel' ], true ) && ! empty( $attrs['centeredSlides'] ) ) {
+			if ( in_array( $block_name, [ 'gslider-blocks/flexi-content', 'gslider-blocks/image-slider', 'gslider-blocks/post-carousel', 'gslider-blocks/product-carousel' ], true ) && ! $is_single_slide && ! empty( $attrs['centeredSlides'] ) ) {
 				$config['centeredSlides'] = true;
 			}
 
