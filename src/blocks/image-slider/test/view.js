@@ -773,6 +773,15 @@ describe( 'view script of the Image Slider', () => {
 			expect( Math.random ).not.toHaveBeenCalled();
 		} );
 
+		it( 'shuffles slides without a box, as in a closed tab', () => {
+			const html = page( {}, 'visible' );
+			window.Element.prototype.getClientRects.mockReturnValue( [] );
+			load( html );
+			const shuffled = imagesOf( last().swiper.slides );
+			expect( shuffled ).not.toEqual( inOrder() );
+			expect( [ ...shuffled ].sort() ).toEqual( inOrder().sort() );
+		} );
+
 		it( 'shuffles each slider by itself', () => {
 			Math.random.mockRestore();
 			const random = jest.spyOn( Math, 'random' );
