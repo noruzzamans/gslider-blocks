@@ -1,4 +1,7 @@
+import cursorFollowerAttributes from '@Carousel/attributes/cursorFollowerAttributes';
+
 const attributes = {
+	...cursorFollowerAttributes,
 	blockId: {
 		type: 'string',
 		default: '',
@@ -82,6 +85,12 @@ const attributes = {
 				itemBackgroundOverlayCustomGradientSwitcher: false,
 				itemBackgroundOverlayCustomGradientInputValue: '',
 				itemBackgroundOverlayOpacity: 0.5,
+				backgroundType: 'image',
+				videoUrl: '',
+				videoMp4Id: 0,
+				videoPosterUrl: '',
+				videoMuted: true,
+				videoLoop: true,
 			},
 			{
 				id: 'item-2',
@@ -152,6 +161,12 @@ const attributes = {
 				itemBackgroundOverlayCustomGradientSwitcher: false,
 				itemBackgroundOverlayCustomGradientInputValue: '',
 				itemBackgroundOverlayOpacity: 0.5,
+				backgroundType: 'image',
+				videoUrl: '',
+				videoMp4Id: 0,
+				videoPosterUrl: '',
+				videoMuted: true,
+				videoLoop: true,
 			},
 			{
 				id: 'item-3',
@@ -222,6 +237,12 @@ const attributes = {
 				itemBackgroundOverlayCustomGradientSwitcher: false,
 				itemBackgroundOverlayCustomGradientInputValue: '',
 				itemBackgroundOverlayOpacity: 0.5,
+				backgroundType: 'image',
+				videoUrl: '',
+				videoMp4Id: 0,
+				videoPosterUrl: '',
+				videoMuted: true,
+				videoLoop: true,
 			},
 		],
 		items: {
@@ -400,6 +421,30 @@ const attributes = {
 					type: 'number',
 					default: 0.5,
 				},
+				backgroundType: {
+					type: 'string',
+					default: 'image',
+				},
+				videoUrl: {
+					type: 'string',
+					default: '',
+				},
+				videoMp4Id: {
+					type: 'number',
+					default: 0,
+				},
+				videoPosterUrl: {
+					type: 'string',
+					default: '',
+				},
+				videoMuted: {
+					type: 'boolean',
+					default: true,
+				},
+				videoLoop: {
+					type: 'boolean',
+					default: true,
+				},
 			},
 		},
 	},
@@ -445,6 +490,30 @@ const attributes = {
 			Mobile: 1000,
 		},
 	},
+	enableAutoplayProgress: {
+		type: 'object',
+		default: {
+			Desktop: false,
+			Tablet: false,
+			Mobile: false,
+		},
+	},
+	autoplayProgressPosition: {
+		type: 'string',
+		default: 'bottom',
+	},
+	autoplayProgressColor: {
+		type: 'string',
+		default: '#007cba',
+	},
+	autoplayProgressHeight: {
+		type: 'object',
+		default: {
+			Desktop: 3,
+			Tablet: 3,
+			Mobile: 3,
+		},
+	},
 	infiniteLoop: {
 		type: 'boolean',
 		default: true,
@@ -468,6 +537,26 @@ const attributes = {
 	slideEffect: {
 		type: 'string',
 		default: 'slide',
+	},
+	enableParallax: {
+		type: 'object',
+		default: {
+			Desktop: false,
+			Tablet: false,
+			Mobile: false,
+		},
+	},
+	parallaxBackgroundRatio: {
+		type: 'string',
+		default: '20%',
+	},
+	parallaxTitleSpeed: {
+		type: 'string',
+		default: '-200',
+	},
+	parallaxContentSpeed: {
+		type: 'string',
+		default: '-400',
 	},
 	carouselEffect: {
 		type: 'string',
@@ -548,6 +637,26 @@ const attributes = {
 		},
 	},
 	layoutHeightUnits: {
+		type: 'object',
+		default: {
+			Desktop: 'px',
+			Tablet: 'px',
+			Mobile: 'px',
+		},
+	},
+	direction: {
+		type: 'string',
+		default: 'horizontal',
+	},
+	verticalHeight: {
+		type: 'object',
+		default: {
+			Desktop: '500',
+			Tablet: '420',
+			Mobile: '350',
+		},
+	},
+	verticalHeightUnits: {
 		type: 'object',
 		default: {
 			Desktop: 'px',
@@ -3494,6 +3603,130 @@ const attributes = {
 		default: '',
 	},
 	/** End Global Border */
+	/** Start Shape Dividers */
+	enableTopDivider: {
+		type: 'object',
+		default: {
+			Desktop: false,
+			Tablet: false,
+			Mobile: false,
+		},
+	},
+	topDividerShape: {
+		type: 'string',
+		default: 'wave-1',
+	},
+	/** `front`, or `behind` the content of the slides. */
+	topDividerLayer: {
+		type: 'string',
+		default: 'front',
+	},
+	topDividerColor: {
+		type: 'string',
+		default: '#ffffff',
+	},
+	topDividerHeight: {
+		type: 'object',
+		default: {
+			Desktop: '50',
+			Tablet: '50',
+			Mobile: '50',
+		},
+	},
+	topDividerHeightUnits: {
+		type: 'object',
+		default: {
+			Desktop: 'px',
+			Tablet: 'px',
+			Mobile: 'px',
+		},
+	},
+	topDividerOpacity: {
+		type: 'object',
+		default: {
+			Desktop: 1,
+			Tablet: 1,
+			Mobile: 1,
+		},
+	},
+	topDividerFlip: {
+		type: 'object',
+		default: {
+			Desktop: false,
+			Tablet: false,
+			Mobile: false,
+		},
+	},
+	topDividerInvert: {
+		type: 'object',
+		default: {
+			Desktop: false,
+			Tablet: false,
+			Mobile: false,
+		},
+	},
+	enableBottomDivider: {
+		type: 'object',
+		default: {
+			Desktop: false,
+			Tablet: false,
+			Mobile: false,
+		},
+	},
+	bottomDividerShape: {
+		type: 'string',
+		default: 'wave-1',
+	},
+	/** `front`, or `behind` the content of the slides. */
+	bottomDividerLayer: {
+		type: 'string',
+		default: 'front',
+	},
+	bottomDividerColor: {
+		type: 'string',
+		default: '#ffffff',
+	},
+	bottomDividerHeight: {
+		type: 'object',
+		default: {
+			Desktop: '50',
+			Tablet: '50',
+			Mobile: '50',
+		},
+	},
+	bottomDividerHeightUnits: {
+		type: 'object',
+		default: {
+			Desktop: 'px',
+			Tablet: 'px',
+			Mobile: 'px',
+		},
+	},
+	bottomDividerOpacity: {
+		type: 'object',
+		default: {
+			Desktop: 1,
+			Tablet: 1,
+			Mobile: 1,
+		},
+	},
+	bottomDividerFlip: {
+		type: 'object',
+		default: {
+			Desktop: false,
+			Tablet: false,
+			Mobile: false,
+		},
+	},
+	bottomDividerInvert: {
+		type: 'object',
+		default: {
+			Desktop: false,
+			Tablet: false,
+			Mobile: false,
+		},
+	},
+	/** End Shape Dividers */
 };
 
 export default attributes;

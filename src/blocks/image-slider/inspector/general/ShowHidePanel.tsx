@@ -31,6 +31,7 @@ const ShowHidePanel = ( {
 		enableLightbox,
 		showTooltip,
 		showThumbnails,
+		enableCursorFollower,
 	} = attributes;
 	const rowCount = slideRows( attributes )?.[ deviceType ] ?? 1;
 
@@ -119,6 +120,29 @@ const ShowHidePanel = ( {
 					deviceType={ deviceType }
 					setAttributes={ setAttributes }
 				/>
+			) }
+			{ ! isMarquee( attributes ) && (
+				<>
+					<ResponsiveToggleControl
+						label={ __( 'Cursor Follower', 'gslider-blocks' ) }
+						toggleValue={ enableCursorFollower }
+						setToggleValue={ ( value ) =>
+							setAttributes( { enableCursorFollower: value } )
+						}
+						deviceType={ deviceType }
+						setAttributes={ setAttributes }
+					/>
+					{ Object.values( enableCursorFollower || {} ).some(
+						Boolean
+					) && (
+						<p className="components-base-control__help">
+							{ __(
+								'Active on the frontend for site visitors.',
+								'gslider-blocks'
+							) }
+						</p>
+					) }
+				</>
 			) }
 		</PanelBody>
 	);

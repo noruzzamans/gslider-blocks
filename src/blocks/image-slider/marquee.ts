@@ -97,9 +97,9 @@ export const fillsMarquee = (
  * everywhere else.
  *
  * What stands on one slide has no place in a row that never stops: effects, the
- * slow zoom, a centred slide, thumbnails, and an address that follows the
- * slides. There is no wait for a progress line. The stored settings stay, for
- * the way back.
+ * slow zoom, a centred slide, thumbnails, a cursor follower, parallax, and an
+ * address that follows the slides. There is no wait for a progress line. The
+ * stored settings stay, for the way back.
  *
  * @param attributes Block attributes.
  * @return The same object for any other slider.
@@ -120,6 +120,8 @@ export const withMarquee = <
 				kenBurnsEffect: 'none',
 				centeredSlides: false,
 				showThumbnails: NO_DEVICE,
+				enableCursorFollower: NO_DEVICE,
+				enableParallax: false,
 				enableHashNavigation: false,
 		  }
 		: attributes;

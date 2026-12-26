@@ -2,6 +2,7 @@
 @use "../../carousel/styles/autoplay-progress";
 @use "../../carousel/styles/autoplay-video";
 @use "../../carousel/styles/caption-position";
+@use "../../carousel/styles/cursor-follower";
 @use "../../carousel/styles/embed-video";
 @use "../../carousel/styles/embed-video-file";
 @use "../../carousel/styles/focus-ring" as *;
@@ -20,6 +21,7 @@
 @use "../../carousel/styles/thumb-strip-buttons" as *;
 @use "../../carousel/styles/thumb-strip-side";
 @use "../../carousel/styles/vertical";
+@use "../../carousel/styles/shape-dividers";
 @include shuffle.wait(".gslider-image-slider-wrapper[data-random-order]");
 
 /*
@@ -34,6 +36,19 @@
 }
 
 .gslider-image-slider-wrapper {
+
+	@include shape-dividers.styles;
+
+	// Used when a device has no height set.
+	.gslider-shape-divider {
+		height: 50px;
+	}
+
+	// A divider behind the caption is inside the image. With no z-index, the
+	// caption that follows it stays on top.
+	.gslider-image-item > .gslider-shape-divider {
+		z-index: auto;
+	}
 
 	.swiper:not(.swiper-initialized) {
 		overflow: hidden;
@@ -175,6 +190,11 @@
 	}
 
 	@include autoplay-video.styles;
+	// Swiper moves these layers and sets only the duration of the transition.
+	[data-swiper-parallax] {
+		transition-property: transform, scale, opacity, filter, color, background-color, border-color !important;
+	}
+
 	@include embed-video.styles;
 	@include embed-video-file.styles;
 
@@ -200,10 +220,15 @@
 				transition: transform var(--transition-duration, 300ms) ease;
 			}
 
-			&:hover > img,
-			&:hover > .gslider-autoplay-video-box,
-			&:hover > .gslider-image-link {
+			&:hover > img:not([data-swiper-parallax]),
+			&:hover > .gslider-autoplay-video-box:not([data-swiper-parallax]),
+			&:hover > .gslider-image-link:not([data-swiper-parallax]) {
 				transform: scale(var(--hover-scale, 1.05));
+			}
+
+			// Parallax holds `transform`, `scale` adds to it.
+			&:hover > [data-swiper-parallax] {
+				scale: var(--hover-scale, 1.05);
 			}
 		}
 	}
@@ -277,6 +302,11 @@
 		.gslider-image-item[data-hover-effect]:hover,
 		.gslider-image-item[data-hover-effect]:hover img {
 			transform: none !important;
+		}
+
+		// The parallax layer under captions below grows with `scale`.
+		.gslider-image-item[data-hover-effect]:hover [data-swiper-parallax] {
+			scale: none !important;
 		}
 	}
 }

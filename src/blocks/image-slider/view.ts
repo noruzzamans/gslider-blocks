@@ -3,6 +3,7 @@
 import keepArrowsAboveCaptions from '@Carousel/arrowsAboveCaptions';
 import { keepLoopFilled } from '@Carousel/autoWidth';
 import { creativeTransition } from '@Carousel/creativeTransitions';
+import initCursorFollower from '@Carousel/cursorFollower';
 import { initEmbedVideos, stopEmbedAutoplay } from '@Carousel/embedVideo';
 import { fitLoop, keepSwipeInOrder } from '@Carousel/fitColumns';
 import initFocusHold from '@Carousel/focusHold';
@@ -13,7 +14,9 @@ import hasKeyboardControls from '@Carousel/keyboardControls';
 import { rowsInView } from '@Carousel/gridColumns';
 import { applyA11yLabels, readLabels } from '@Carousel/labels';
 import { LEGACY_FLAG_ATTRIBUTE } from '@Carousel/lightbox';
+import { fillShapeDividers } from '@Carousel/shapeDividerPaths';
 import bindAutoplayProgress from '@Carousel/autoplayProgress';
+import initParallax from '@Carousel/parallax';
 import initPlayPause from '@Carousel/playPause';
 import { createPlayPause, namePlayPause } from '@Carousel/playPauseNames';
 import { keepRowsHeight } from '@Carousel/rowsHeight';
@@ -377,6 +380,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		);
 
 		sliders.forEach( ( sliderContainer ) => {
+			fillShapeDividers( sliderContainer );
 			try {
 				const swiperEl =
 					sliderContainer.querySelector< SwiperElement >( '.swiper' );
@@ -417,8 +421,13 @@ document.addEventListener( 'DOMContentLoaded', () => {
 							swiperEl,
 							ImageSwiper
 						);
+						// Once, so not in ImageSwiper.
+						if ( settings.parallax?.enabled ) {
+							initParallax( swiperEl, settings );
+						}
 						const swiper = new ImageSwiper( swiperEl, settings );
 						revealHashedSlide( swiper, sliderContainer );
+						initCursorFollower( sliderContainer, swiperEl );
 						if (
 							sliderContainer.matches(
 								'.is-caption-below, .is-caption-split'

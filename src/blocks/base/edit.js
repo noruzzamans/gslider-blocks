@@ -16,6 +16,10 @@ import { arrayMove } from '@dnd-kit/sortable';
 import Inspector from './inspector';
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import generateBaseSliderStyle from './styling';
+import VideoBackground from '@Carousel/VideoBackgroundMarkup';
+import { getVideoBackgroundUrl } from './videoItem';
+import { shapeDividers } from '@Carousel/shapeDividerMarkup';
+import { renderShapeDivider } from '@Constants/shapeDividers';
 
 // Swiper is loaded globally via FrontendAssets.php (swiper-bundle.min.js)
 // We use vanilla JS Swiper in useEffect instead of swiper/react
@@ -37,6 +41,8 @@ export default function Edit( {
 		speed,
 		autoplay,
 		autoplayDelay,
+		enableAutoplayProgress,
+		autoplayProgressPosition,
 		infiniteLoop,
 		allowTouchMove,
 		pauseOnHover,
@@ -77,6 +83,7 @@ export default function Edit( {
 		navigationArrowsIconRightImageAlt,
 
 		layoutHeightSwitcher,
+		direction,
 	} = attributes;
 
 	/** Handle block ID generation (handles duplication and initial ID) */
@@ -176,6 +183,7 @@ export default function Edit( {
 	const nextRef = useRef( null );
 	const paginationInsideRef = useRef( null );
 	const paginationOutsideRef = useRef( null );
+	const autoplayProgressFillRef = useRef( null );
 
 	/**
 	 * Vanilla JS Swiper initialization
@@ -230,9 +238,12 @@ export default function Edit( {
 					},
 				},
 			} ),
-			...( layoutHeightSwitcher === 'adapt' && {
-				autoHeight: true,
-			} ),
+			...( direction === 'vertical' && { direction: 'vertical' } ),
+			// Vertical slides use the fixed height, autoHeight does not work with it.
+			...( layoutHeightSwitcher === 'adapt' &&
+				direction !== 'vertical' && {
+					autoHeight: true,
+				} ),
 			loop: infiniteLoop,
 			autoplay: autoplay
 				? {
@@ -278,7 +289,12 @@ export default function Edit( {
 			...( slideEffect === 'creative' && {
 				creativeEffect: {
 					prev: { shadow: true, translate: [ 0, 0, -400 ] },
-					next: { translate: [ '100%', 0, 0 ] },
+					next: {
+						translate:
+							direction === 'vertical'
+								? [ 0, '100%', 0 ]
+								: [ '100%', 0, 0 ],
+					},
 				},
 			} ),
 			on: {
@@ -293,6 +309,19 @@ export default function Edit( {
 			swiperContainerRef.current,
 			swiperSettings
 		);
+
+		if ( autoplayProgressFillRef.current ) {
+			swiperInstanceRef.current.on(
+				'autoplayTimeLeft',
+				( swiper, timeLeft, progress ) => {
+					if ( autoplayProgressFillRef.current ) {
+						autoplayProgressFillRef.current.style.transform = `scaleX(${
+							1 - progress
+						})`;
+					}
+				}
+			);
+		}
 
 		// Cleanup on unmount or before re-initialization
 		return () => {
@@ -312,6 +341,7 @@ export default function Edit( {
 		infiniteLoop,
 		autoplay,
 		autoplayDelay,
+		enableAutoplayProgress,
 		enableHashNavigation,
 		pauseOnHover,
 		stopOnLastSlide,
@@ -331,6 +361,7 @@ export default function Edit( {
 		navigationArrowsIconLeft,
 		navigationArrowsIconRight,
 		layoutHeightSwitcher,
+		direction,
 	] );
 
 	/* Custom Icon Navigation - handled by main useEffect now */
@@ -415,6 +446,12 @@ export default function Edit( {
 			itemBackgroundOverlayCustomGradientSwitcher: false,
 			itemBackgroundOverlayCustomGradientInputValue: '',
 			itemBackgroundOverlayOpacity: 0.5,
+			backgroundType: 'image',
+			videoUrl: '',
+			videoMp4Id: 0,
+			videoPosterUrl: '',
+			videoMuted: true,
+			videoLoop: true,
 		};
 		setAttributes( { sliderItems: [ ...sliderItems, newItem ] } );
 	};
@@ -429,6 +466,11 @@ export default function Edit( {
 
 		const updatedItems = sliderItems.map( ( item ) => {
 			if ( item.id === id ) {
+				// An object updates several fields in one go
+				if ( typeof key === 'object' ) {
+					return { ...item, ...key };
+				}
+
 				// Handle normal background image updates for the current device only
 				if ( key === 'normalBackgroundImageID' ) {
 					// Get the full image data from WordPress media library
@@ -608,9 +650,25 @@ export default function Edit( {
 									} ) }
 							>
 								<div
-									className={ `gslider-content-wrapper ${ item.id }` }
+									className={ `gslider-content-wrapper ${
+										item.id
+									}${
+										getVideoBackgroundUrl( item )
+											? ' gslider-has-video'
+											: ''
+									}` }
 									ref={ panelRef }
 								>
+									<VideoBackground
+										url={ getVideoBackgroundUrl( item ) }
+										poster={ item.videoPosterUrl }
+									/>
+									{ shapeDividers(
+										attributes,
+										'behind',
+										deviceType,
+										renderShapeDivider
+									) }
 									<div className="gslider-content-inner-wrapper">
 										<div className="gslider-list-item">
 											<div className="gslider-list-content">
@@ -939,6 +997,13 @@ export default function Edit( {
 							</div>
 						) }
 
+					{ shapeDividers(
+						attributes,
+						'front',
+						deviceType,
+						renderShapeDivider
+					) }
+
 					{ /* Pagination inside swiper container */ }
 					<div
 						className="swiper-pagination swiper-pagination-base-slider"
@@ -948,6 +1013,20 @@ export default function Edit( {
 							'gslider-blocks'
 						) }
 					></div>
+
+					{ autoplay && enableAutoplayProgress?.[ deviceType ] && (
+						<div
+							className={ `gslider-autoplay-progress ${
+								autoplayProgressPosition || 'bottom'
+							}` }
+							aria-hidden="true"
+						>
+							<div
+								ref={ autoplayProgressFillRef }
+								className="gslider-autoplay-progress-fill"
+							></div>
+						</div>
+					) }
 				</div>
 
 				{ showNavigation?.[ deviceType ] &&

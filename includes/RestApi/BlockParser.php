@@ -79,6 +79,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			'centeredSlides',
 			'rewind',
 			'freeMode',
+			'enableParallax',
 		];
 
 		/**
@@ -869,6 +870,34 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				$config['rewind'] = true;
 			}
 
+			// As in the markup: only in slider mode, turned on or off per device.
+			if ( 'gslider-blocks/base' === $block_name && ! $is_carousel && is_array( $attrs['enableParallax'] ?? null ) ) {
+				$parallax = [];
+				foreach ( $devices as $width => $device ) {
+					$parallax[ $width ] = ! empty( $attrs['enableParallax'][ $device ] );
+				}
+				if ( in_array( true, $parallax, true ) ) {
+					foreach ( $parallax as $width => $enabled ) {
+						$config['breakpoints'][ $width ]['parallax'] = [ 'enabled' => $enabled ];
+					}
+					$config['parallax'] = [ 'enabled' => true ];
+				}
+			}
+
+			// As in the markup: the Slide effect, which rows force, on a device that shows one slide in one row.
+			if ( 'gslider-blocks/image-slider' === $block_name && ! empty( $attrs['enableParallax'] ) && ( $rows || 'slide' === $carousel_effect ) && 'marquee' !== ( $attrs['carouselMode'] ?? '' ) ) {
+				$parallax = [];
+				foreach ( $breakpoints as $width => $breakpoint ) {
+					$parallax[ $width ] = 1.0 === (float) $breakpoint['slidesPerView'] && 1 === ( $breakpoint['grid']['rows'] ?? 1 );
+				}
+				if ( in_array( true, $parallax, true ) ) {
+					foreach ( $parallax as $width => $enabled ) {
+						$config['breakpoints'][ $width ]['parallax'] = [ 'enabled' => $enabled ];
+					}
+					$config['parallax'] = [ 'enabled' => true ];
+				}
+			}
+
 			if ( $is_single_slide && 'cards' === $effect ) {
 				$config['cardsEffect'] = [ 'slideShadows' => (bool) ( $attrs['cardsSlideShadows'] ?? true ) ];
 			}
@@ -1159,6 +1188,12 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 					'secondaryButtonTargetLink' => self::base_flag( $item, 'secondaryButtonTargetLink', true ),
 					'secondaryButtonNofollow'   => self::base_flag( $item, 'secondaryButtonNofollow', false ),
 					'secondaryButtonSponsored'  => self::base_flag( $item, 'secondaryButtonSponsored', false ),
+					'backgroundType'            => 'video' === ( $item['backgroundType'] ?? '' ) ? 'video' : 'image',
+					'videoUrl'                  => esc_url_raw( (string) ( $item['videoUrl'] ?? '' ), array( 'http', 'https' ) ),
+					'videoMp4Id'                => absint( $item['videoMp4Id'] ?? 0 ),
+					'videoPosterUrl'            => esc_url_raw( (string) ( $item['videoPosterUrl'] ?? '' ), array( 'http', 'https' ) ),
+					'videoMuted'                => self::base_flag( $item, 'videoMuted', true ),
+					'videoLoop'                 => self::base_flag( $item, 'videoLoop', true ),
 				];
 			}
 

@@ -1,4 +1,10 @@
 /* global Swiper */
+/* eslint-disable import/no-unresolved */
+import initCursorFollower from '@Carousel/cursorFollower';
+import initVideoBackgrounds from '@Carousel/videoBackground';
+import initParallax from '@Carousel/parallax';
+import { fillShapeDividers } from '@Carousel/shapeDividerPaths';
+
 document.addEventListener( 'DOMContentLoaded', () => {
 	const initializeSliders = () => {
 		// Select all slider containers
@@ -6,6 +12,8 @@ document.addEventListener( 'DOMContentLoaded', () => {
 
 		sliders.forEach( ( sliderContainer ) => {
 			try {
+				fillShapeDividers( sliderContainer );
+
 				const swiperEl = sliderContainer.querySelector( '.swiper' );
 				if (
 					! swiperEl ||
@@ -60,8 +68,30 @@ document.addEventListener( 'DOMContentLoaded', () => {
 						}
 					}
 
+					if ( settings.parallax?.enabled ) {
+						initParallax( swiperEl, settings );
+					}
+
 					// Initialize Swiper with parsed settings
-					new Swiper( swiperEl, settings );
+					const swiper = new Swiper( swiperEl, settings );
+					initCursorFollower( sliderContainer, swiperEl );
+
+					const progressFill = swiperEl.querySelector(
+						':scope > .gslider-autoplay-progress > .gslider-autoplay-progress-fill'
+					);
+					if ( progressFill ) {
+						// Progress goes from 1 to 0 while the delay runs out
+						swiper.on(
+							'autoplayTimeLeft',
+							( s, timeLeft, progress ) => {
+								progressFill.style.transform = `scaleX(${
+									1 - progress
+								})`;
+							}
+						);
+					}
+
+					initVideoBackgrounds( sliderContainer, swiper );
 				}
 			} catch ( error ) {
 				// eslint-disable-next-line no-console

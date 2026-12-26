@@ -76,6 +76,8 @@ it( 'offers the rows, and changes nothing else with one row', () => {
 	expect( text ).not.toContain( 'rewinds instead' );
 	expect( show( CarouselEffectPanel, {} ) ).not.toContain( 'Rows' );
 	expect( show( ShowHidePanel, {} ) ).toContain( 'Show Thumbnails' );
+	// The old button group of the device switch.
+	expect( console ).toHaveWarned();
 } );
 
 it.each( [

@@ -4,13 +4,18 @@ import { resolveAlt } from '@Carousel/imageAlt';
 import { marqueeSpeedOf } from '@Carousel/marquee';
 import { gridFor } from '@Carousel/rows';
 import { cleanSlideHash } from '@Carousel/slideHash';
+import { shapeDividers } from '@Carousel/shapeDividerMarkup';
 import PlayPauseButton from '@Carousel/PlayPauseButton';
 import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
 import renderSVG from '@Utils/savedIcon';
+import renderCursorFollower, {
+	cursorFollowerDevices,
+} from '@Carousel/CursorFollower';
 import captionClasses from './captionClasses';
 import { splitClasses } from './captionSplit';
 import { hasImageOverlay, slideOverlayClass } from './imageOverlay';
 import { isMarquee, withMarquee } from './marquee';
+import { hasParallax, parallaxLayers } from './parallax';
 import { showsPlayPause } from './playPause';
 import { FREE_DRAG, usesFreeDrag } from './freeDrag';
 import showsProgressLine from './progressLine';
@@ -225,6 +230,20 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 		),
 	};
 
+	// Only output the attribute when enabled, so markup of existing blocks stays the same
+	const followerDevices = cursorFollowerDevices( attributes );
+	const parallaxOn = {
+		Mobile: hasParallax( attributes, perView.Mobile, rows?.Mobile ),
+		Tablet: hasParallax( attributes, perView.Tablet, rows?.Tablet ),
+		Desktop: hasParallax( attributes, perView.Desktop, rows?.Desktop ),
+	};
+	const anyParallax =
+		parallaxOn.Mobile || parallaxOn.Tablet || parallaxOn.Desktop;
+	// Written only when on, so markup of existing blocks stays the same.
+	const parallaxAt = ( device: Device ) =>
+		anyParallax && { parallax: { enabled: parallaxOn[ device ] } };
+	const layers = parallaxLayers( attributes, anyParallax );
+
 	// Configure Swiper settings for frontend rendering
 	const swiperSettings = JSON.stringify( {
 		effect,
@@ -243,6 +262,7 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 				navigation: { enabled: navigationEnabled.Mobile },
 				pagination: { enabled: paginationEnabled.Mobile },
 				...stepOf( 'Mobile', perView.Mobile ),
+				...parallaxAt( 'Mobile' ),
 				...gridFor( rows, 'Mobile' ),
 			},
 			768: {
@@ -257,6 +277,7 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 				navigation: { enabled: navigationEnabled.Tablet },
 				pagination: { enabled: paginationEnabled.Tablet },
 				...stepOf( 'Tablet', perView.Tablet ),
+				...parallaxAt( 'Tablet' ),
 				...gridFor( rows, 'Tablet' ),
 			},
 			1025: {
@@ -271,6 +292,7 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 				navigation: { enabled: navigationEnabled.Desktop },
 				pagination: { enabled: paginationEnabled.Desktop },
 				...stepOf( 'Desktop', perView.Desktop ),
+				...parallaxAt( 'Desktop' ),
 				...gridFor( rows, 'Desktop' ),
 			},
 		},
@@ -332,6 +354,8 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 			direction: 'vertical',
 			touchReleaseOnEdges: true,
 		} ),
+		// On at init, the breakpoints turn it off per device.
+		...( anyParallax && { parallax: { enabled: true } } ),
 	} );
 
 	/**
@@ -417,6 +441,7 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 					data-fslightbox={ blockId }
 					data-caption={ item.caption }
 					className="gslider-image-link"
+					data-swiper-parallax={ layers.image }
 					{ ...( linkOnLightboxOff &&
 						item.link && {
 							'data-image-link': item.link,
@@ -441,6 +466,7 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 						target={ imageLinkTarget }
 						rel={ imageLinkRel }
 						className="gslider-image-link"
+						data-swiper-parallax={ layers.image }
 					>
 						<img
 							src={ item.url }
@@ -450,6 +476,7 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 					</a>
 				) : (
 					<img
+						data-swiper-parallax={ layers.image }
 						src={ item.url }
 						alt={ altOf( item, 'image', false ) }
 						loading={ enableLazyLoad ? 'lazy' : undefined }
@@ -470,7 +497,10 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 		const button = slideButton( attributes, item );
 		if ( button ) {
 			return (
-				<div className="gslider-image-slider-caption has-button">
+				<div
+					className="gslider-image-slider-caption has-button"
+					data-swiper-parallax={ layers.caption }
+				>
 					{ caption && (
 						<span className="gslider-image-slider-caption-text">
 							{ caption }
@@ -488,7 +518,11 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 			);
 		}
 		return caption ? (
-			<div className="gslider-image-slider-caption" aria-live="polite">
+			<div
+				className="gslider-image-slider-caption"
+				aria-live="polite"
+				data-swiper-parallax={ layers.caption }
+			>
 				{ caption }
 			</div>
 		) : null;
@@ -498,6 +532,9 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 		<div
 			{ ...blockProps }
 			data-swiper-settings={ swiperSettings }
+			{ ...( followerDevices && {
+				'data-cursor-follower': followerDevices,
+			} ) }
 			{ ...( lightboxDevices && {
 				'data-slide-lightbox': lightboxDevices,
 			} ) }
@@ -541,6 +578,7 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 									data-hover-effect={ imageLinkHoverEffect }
 								>
 									{ renderItemMedia( item ) }
+									{ shapeDividers( attributes, 'behind' ) }
 									{ showTooltip && item.tooltipText && (
 										<div className="gslider-image-tooltip">
 											{ item.tooltipText }
@@ -620,6 +658,8 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 						</div>
 					) }
 
+				{ shapeDividers( attributes, 'front' ) }
+
 				{ anyPaginationEnabled &&
 					paginationPositionType === 'inside' && (
 						<>
@@ -638,6 +678,7 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 						<span className="gslider-autoplay-progress-fill"></span>
 					</div>
 				) }
+				{ renderCursorFollower( attributes ) }
 			</div>
 
 			{ anyNavigationEnabled &&

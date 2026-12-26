@@ -4,12 +4,112 @@
  * Returns Dynamic Generated CSS
  */
 
+import { getShapeDividersCss } from '@Carousel/styling/shapeDividers';
+import { getVideoBackgroundUrl } from './videoItem';
+import buildCursorFollowerStyles from '@Carousel/styling/buildCursorFollowerStyles';
+
+/**
+ * Autoplay progress bar color, height and per device visibility.
+ */
+const getAutoplayProgressCss = ( blockId, enabled, color, height ) => {
+	const deviceRule = ( device ) => `
+        .${ blockId } > .swiper > .gslider-autoplay-progress {
+            ${
+				enabled?.[ device ]
+					? `display: block; height: ${ height?.[ device ] || 3 }px;`
+					: 'display: none;'
+			}
+        }
+    `;
+
+	return `
+        .${ blockId } > .swiper > .gslider-autoplay-progress {
+            position: absolute;
+            left: 0;
+            z-index: 10;
+            width: 100%;
+            pointer-events: none;
+        }
+        .${ blockId } > .swiper > .gslider-autoplay-progress.top {
+            top: 0;
+        }
+        .${ blockId } > .swiper > .gslider-autoplay-progress.bottom {
+            bottom: 0;
+        }
+        .${ blockId } > .swiper > .gslider-autoplay-progress > .gslider-autoplay-progress-fill {
+            width: 100%;
+            height: 100%;
+            transform: scaleX(0);
+            transform-origin: left;
+            background-color: ${ color || '#007cba' };
+        }
+        ${ deviceRule( 'Desktop' ) }
+        @media only screen and (max-width: 1024px) {
+            ${ deviceRule( 'Tablet' ) }
+        }
+        @media only screen and (max-width: 767px) {
+            ${ deviceRule( 'Mobile' ) }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .${ blockId } > .swiper > .gslider-autoplay-progress {
+                display: none;
+            }
+        }
+    `;
+};
+
+/**
+ * A top divider in front of the slides would cover the pause button of a
+ * background video, so the button moves below the divider, never out of the
+ * slide.
+ */
+const getVideoToggleCss = ( attributes ) => {
+	const {
+		blockId,
+		sliderItems,
+		enableTopDivider,
+		topDividerLayer,
+		topDividerHeight,
+		topDividerHeightUnits,
+	} = attributes;
+
+	if (
+		topDividerLayer === 'behind' ||
+		! Object.values( enableTopDivider || {} ).some( Boolean ) ||
+		! sliderItems?.some( getVideoBackgroundUrl )
+	) {
+		return '';
+	}
+
+	// As the divider itself: 50px, and an empty height is that of a larger device.
+	let height = '50px';
+	return [
+		[ 'Desktop', '' ],
+		[ 'Tablet', '@media only screen and (max-width: 1024px)' ],
+		[ 'Mobile', '@media only screen and (max-width: 767px)' ],
+	]
+		.map( ( [ device, query ] ) => {
+			if ( topDividerHeight?.[ device ] ) {
+				height = `${ topDividerHeight[ device ] }${
+					topDividerHeightUnits?.[ device ] || 'px'
+				}`;
+			}
+			const top = enableTopDivider[ device ]
+				? `min(${ height } + 1rem, 100% - 3.5rem)`
+				: '1rem';
+			const rule = `.${ blockId }.gslider-base-wrapper .gslider-content-wrapper.gslider-has-video > .gslider-video-toggle { top: ${ top }; }`;
+			return query ? ` ${ query } { ${ rule } }` : ` ${ rule }`;
+		} )
+		.join( '' );
+};
+
 /**
  * Generate block styles from attributes
  * @param {Object} attributes - Block attributes
  * @return {string} CSS string
  */
 const generateBaseSliderStyle = ( attributes ) => {
+	const isVertical = attributes.direction === 'vertical';
 	const {
 		blockId,
 		deviceType,
@@ -21,6 +121,9 @@ const generateBaseSliderStyle = ( attributes ) => {
 		speed,
 		autoplay,
 		autoplayDelay,
+		enableAutoplayProgress,
+		autoplayProgressColor,
+		autoplayProgressHeight,
 		infiniteLoop,
 		allowTouchMove,
 		pauseOnHover,
@@ -47,6 +150,9 @@ const generateBaseSliderStyle = ( attributes ) => {
 		layoutHeightSwitcher,
 		layoutHeight,
 		layoutHeightUnits,
+		direction,
+		verticalHeight,
+		verticalHeightUnits,
 		contentWidth,
 		contentWidthUnits,
 		contentAlignment,
@@ -1026,9 +1132,15 @@ const generateBaseSliderStyle = ( attributes ) => {
         }
 
         .${ blockId } .swiper-wrapper {
-            ${ layoutHeightSwitcher !== 'adapt' ? `height: auto;` : '' }
             ${
-				layoutHeight.Desktop && layoutHeightSwitcher === 'fixed'
+				layoutHeightSwitcher !== 'adapt' && ! isVertical
+					? `height: auto;`
+					: ''
+			}
+            ${
+				layoutHeight.Desktop &&
+				layoutHeightSwitcher === 'fixed' &&
+				! isVertical
 					? `min-height: ${ layoutHeight.Desktop }${ layoutHeightUnits.Desktop };`
 					: ''
 			}
@@ -1036,12 +1148,14 @@ const generateBaseSliderStyle = ( attributes ) => {
 
         .${ blockId } .swiper-slide{
             ${
-				layoutHeightSwitcher !== 'adapt'
+				layoutHeightSwitcher !== 'adapt' && ! isVertical
 					? `height: auto !important;`
 					: ''
 			}
             ${
-				layoutHeight.Desktop && layoutHeightSwitcher === 'fixed'
+				layoutHeight.Desktop &&
+				layoutHeightSwitcher === 'fixed' &&
+				! isVertical
 					? `min-height: ${ layoutHeight.Desktop }${ layoutHeightUnits.Desktop };`
 					: ''
 			}
@@ -1049,7 +1163,7 @@ const generateBaseSliderStyle = ( attributes ) => {
         
         .${ blockId }.gslider-base-wrapper .gslider-content-wrapper {
             ${
-				layoutHeightSwitcher !== 'adapt'
+				layoutHeightSwitcher !== 'adapt' || isVertical
 					? `height: 100% !important;`
 					: ''
 			}
@@ -2118,6 +2232,11 @@ const generateBaseSliderStyle = ( attributes ) => {
 				: ''
 		}
 
+        ${ getShapeDividersCss(
+			`.${ blockId } > .swiper`,
+			attributes,
+			'Desktop'
+		) }
         @media only screen and (max-width: 1024px) {
 
             .${ blockId }.gslider-base-wrapper {
@@ -2154,7 +2273,9 @@ const generateBaseSliderStyle = ( attributes ) => {
 
             .${ blockId } .swiper-wrapper {
                 ${
-					layoutHeight.Tablet && layoutHeightSwitcher === 'fixed'
+					layoutHeight.Tablet &&
+					layoutHeightSwitcher === 'fixed' &&
+					! isVertical
 						? `min-height: ${ layoutHeight.Tablet }${ layoutHeightUnits.Tablet };`
 						: ''
 				}
@@ -2162,7 +2283,9 @@ const generateBaseSliderStyle = ( attributes ) => {
 
             .${ blockId } .swiper-slide{
                 ${
-					layoutHeight.Tablet && layoutHeightSwitcher === 'fixed'
+					layoutHeight.Tablet &&
+					layoutHeightSwitcher === 'fixed' &&
+					! isVertical
 						? `min-height: ${ layoutHeight.Tablet }${ layoutHeightUnits.Tablet };`
 						: ''
 				}
@@ -2782,6 +2905,11 @@ const generateBaseSliderStyle = ( attributes ) => {
             `
 					: ''
 			}
+            ${ getShapeDividersCss(
+				`.${ blockId } > .swiper`,
+				attributes,
+				'Tablet'
+			) }
         }
         
         @media only screen and (max-width: 767px) {
@@ -2821,7 +2949,9 @@ const generateBaseSliderStyle = ( attributes ) => {
 
             .${ blockId } .swiper-wrapper {
                 ${
-					layoutHeight.Mobile && layoutHeightSwitcher === 'fixed'
+					layoutHeight.Mobile &&
+					layoutHeightSwitcher === 'fixed' &&
+					! isVertical
 						? `min-height: ${ layoutHeight.Mobile }${ layoutHeightUnits.Mobile };`
 						: ''
 				}
@@ -2829,7 +2959,9 @@ const generateBaseSliderStyle = ( attributes ) => {
 
             .${ blockId } .swiper-slide{
                 ${
-					layoutHeight.Mobile && layoutHeightSwitcher === 'fixed'
+					layoutHeight.Mobile &&
+					layoutHeightSwitcher === 'fixed' &&
+					! isVertical
 						? `min-height: ${ layoutHeight.Mobile }${ layoutHeightUnits.Mobile };`
 						: ''
 				}
@@ -3459,13 +3591,78 @@ const generateBaseSliderStyle = ( attributes ) => {
             `
 					: ''
 			}
+            ${ getShapeDividersCss(
+				`.${ blockId } > .swiper`,
+				attributes,
+				'Mobile'
+			) }
         }
     `;
 	/** End All Block Style */
 
-	return `${ baseSliderCSS } ${ sliderItemColorStyle }`
-		.replace( /\s+/g, ' ' )
-		.trim();
+	const showAutoplayProgress =
+		autoplay &&
+		Object.values( enableAutoplayProgress || {} ).some( Boolean );
+	const autoplayProgressCSS = showAutoplayProgress
+		? getAutoplayProgressCss(
+				blockId,
+				enableAutoplayProgress,
+				autoplayProgressColor,
+				autoplayProgressHeight
+		  )
+		: '';
+
+	// Added after the other rules, so a horizontal slider keeps the same CSS.
+	let verticalCSS = '';
+	if ( isVertical ) {
+		const devices = [
+			[ 'Desktop', '' ],
+			[ 'Tablet', '@media only screen and (max-width: 1024px)' ],
+			[ 'Mobile', '@media only screen and (max-width: 767px)' ],
+		];
+		devices.forEach( ( [ device, query ] ) => {
+			const height = verticalHeight?.[ device ];
+			const unit = verticalHeightUnits?.[ device ] || 'px';
+			// Without a rule the stylesheet or the larger device sets the height.
+			if ( Number( height ) > 0 && unit !== '%' ) {
+				const rule = `.${ blockId }.gslider-base-wrapper > .swiper { height: ${ height }${ unit }; }`;
+				verticalCSS += query ? ` ${ query } { ${ rule } }` : rule;
+			}
+		} );
+
+		// Vertical dots sit beside an outside slider, not under it.
+		if (
+			paginationPositionType === 'outside' &&
+			paginationType === 'bullets'
+		) {
+			verticalCSS += ` .${ blockId }.gslider-base-wrapper { position: relative; } .${ blockId }.gslider-base-wrapper.has-pagination { margin-bottom: 0; }`;
+
+			// A device without an offset takes the one of the larger device.
+			let offset = '30px';
+			devices.forEach( ( [ device, query ] ) => {
+				if ( paginationOutsideOffset?.[ device ] ) {
+					offset = `${ paginationOutsideOffset[ device ] }${
+						paginationOutsideOffsetUnits?.[ device ] || 'px'
+					}`;
+				}
+				const rule = `.${ blockId }.gslider-base-wrapper > .swiper-pagination-vertical { right: -${ offset }; }`;
+				verticalCSS += query
+					? ` ${ query } { ${ rule } }`
+					: ` ${ rule }`;
+			} );
+		}
+	}
+
+	const css =
+		`${ baseSliderCSS } ${ sliderItemColorStyle }${ autoplayProgressCSS } ${ verticalCSS }`
+			.replace( /\s+/g, ' ' )
+			.trim();
+
+	return (
+		css +
+		getVideoToggleCss( attributes ) +
+		buildCursorFollowerStyles( attributes )
+	);
 };
 
 export default generateBaseSliderStyle;

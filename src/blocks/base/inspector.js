@@ -30,7 +30,9 @@ import {
 	NAVIGATION_ARROW_POSITION,
 	NAVIGATION_ARROW_DIRECTION,
 	LAYOUT_HEIGHT_SWITCHER,
+	SLIDER_DIRECTION,
 	PAGINATION_POSITION_TYPE,
+	AUTOPLAY_PROGRESS_POSITION,
 } from '@Constants';
 
 import './editor.scss';
@@ -48,11 +50,13 @@ import InspectorControl from '@Components/inspector-controls';
 
 import ResponsiveAlignmentControl from '@Components/responsive-alignment-control';
 import { useDeviceType } from '@Utils/displayType';
+import ShapeDividerPanel from '@Carousel/inspector/ShapeDividerPanel';
 import InputControls from '@Components/input-control';
 import HtmlTagControl from '@Components/html-tag-control';
 import SelectControls from '@Components/select-controls';
 import IconPicker from '@Components/icon-picker';
 import ResponsiveToggleControl from '@Components/responsive-toggle-control';
+import CursorFollowerPanel from '@Carousel/inspector/CursorFollowerPanel';
 
 const Inspector = ( {
 	attributes,
@@ -74,6 +78,10 @@ const Inspector = ( {
 		speed,
 		autoplay,
 		autoplayDelay,
+		enableAutoplayProgress,
+		autoplayProgressPosition,
+		autoplayProgressColor,
+		autoplayProgressHeight,
 		infiniteLoop,
 		allowTouchMove,
 		pauseOnHover,
@@ -84,6 +92,10 @@ const Inspector = ( {
 		mousewheelControl,
 		keyboardNavigation,
 		enableHashNavigation,
+		enableParallax,
+		parallaxBackgroundRatio,
+		parallaxTitleSpeed,
+		parallaxContentSpeed,
 		paginationType,
 		dynamicBullets,
 
@@ -94,6 +106,7 @@ const Inspector = ( {
 		showButton,
 		showNavigation,
 		showPagination,
+		enableCursorFollower,
 		paginationPositionType,
 		/** End Show/Hide Elements */
 
@@ -101,6 +114,9 @@ const Inspector = ( {
 		layoutHeightSwitcher,
 		layoutHeight,
 		layoutHeightUnits,
+		direction,
+		verticalHeight,
+		verticalHeightUnits,
 		contentWidth,
 		contentWidthUnits,
 		contentAlignment,
@@ -1025,6 +1041,25 @@ const Inspector = ( {
 					deviceType={ deviceType }
 					setAttributes={ setAttributes }
 				/>
+				<ResponsiveToggleControl
+					label={ __( 'Cursor Follower', 'gslider-blocks' ) }
+					toggleValue={ enableCursorFollower }
+					setToggleValue={ ( value ) =>
+						setAttributes( { enableCursorFollower: value } )
+					}
+					deviceType={ deviceType }
+					setAttributes={ setAttributes }
+				/>
+				{ Object.values( enableCursorFollower || {} ).some(
+					Boolean
+				) && (
+					<p className="components-base-control__help">
+						{ __(
+							'Active on the frontend for site visitors.',
+							'gslider-blocks'
+						) }
+					</p>
+				) }
 			</PanelBody>
 			<PanelBody
 				title={ __( 'Slider Items', 'gslider-blocks' ) }
@@ -1075,39 +1110,90 @@ const Inspector = ( {
 				}
 			>
 				<SwitcherControl
-					label={ __( 'Layout Height Switcher', 'gslider-blocks' ) }
-					options={ LAYOUT_HEIGHT_SWITCHER }
-					value={ layoutHeightSwitcher }
+					label={ __( 'Slider Direction', 'gslider-blocks' ) }
+					options={ SLIDER_DIRECTION }
+					value={ direction }
 					onChange={ ( value ) =>
-						setAttributes( { layoutHeightSwitcher: value } )
+						setAttributes( { direction: value } )
 					}
 				/>
 
-				{ layoutHeightSwitcher === 'fixed' && (
-					<ResponsiveRangeControl
-						label={ __( 'Minimum Height', 'gslider-blocks' ) }
-						rangeValue={ layoutHeight }
-						onChangeValue={ ( value ) =>
-							setAttributes( { layoutHeight: value } )
-						}
-						onUnitChange={ ( value ) =>
-							setAttributes( { layoutHeightUnits: value } )
-						}
-						deviceType={ deviceType }
-						units={ layoutHeightUnits }
-						resetFallbackValue={ {
-							px: '500',
-							'%': '50',
-							vh: '50',
-							vw: '50',
-							em: '20',
-							rem: '20',
-						} }
-					/>
-				) }
+				{ direction === 'vertical' ? (
+					<>
+						<ResponsiveRangeControl
+							label={ __( 'Slider Height', 'gslider-blocks' ) }
+							rangeValue={ verticalHeight }
+							onChangeValue={ ( value ) =>
+								setAttributes( { verticalHeight: value } )
+							}
+							onUnitChange={ ( value ) =>
+								setAttributes( { verticalHeightUnits: value } )
+							}
+							deviceType={ deviceType }
+							units={ verticalHeightUnits }
+							resetFallbackValue={ {
+								px: '500',
+								vh: '60',
+								em: '25',
+								rem: '25',
+							} }
+						/>
 
-				{ layoutHeightSwitcher === 'adapt' && (
-					<p>Slides adapt their height to the inside content.</p>
+						<p>
+							{ __(
+								'Vertical sliders always use this fixed height. Use px or vh, a percent height is ignored.',
+								'gslider-blocks'
+							) }
+						</p>
+					</>
+				) : (
+					<>
+						<SwitcherControl
+							label={ __(
+								'Layout Height Switcher',
+								'gslider-blocks'
+							) }
+							options={ LAYOUT_HEIGHT_SWITCHER }
+							value={ layoutHeightSwitcher }
+							onChange={ ( value ) =>
+								setAttributes( { layoutHeightSwitcher: value } )
+							}
+						/>
+
+						{ layoutHeightSwitcher === 'fixed' && (
+							<ResponsiveRangeControl
+								label={ __(
+									'Minimum Height',
+									'gslider-blocks'
+								) }
+								rangeValue={ layoutHeight }
+								onChangeValue={ ( value ) =>
+									setAttributes( { layoutHeight: value } )
+								}
+								onUnitChange={ ( value ) =>
+									setAttributes( {
+										layoutHeightUnits: value,
+									} )
+								}
+								deviceType={ deviceType }
+								units={ layoutHeightUnits }
+								resetFallbackValue={ {
+									px: '500',
+									'%': '50',
+									vh: '50',
+									vw: '50',
+									em: '20',
+									rem: '20',
+								} }
+							/>
+						) }
+
+						{ layoutHeightSwitcher === 'adapt' && (
+							<p>
+								Slides adapt their height to the inside content.
+							</p>
+						) }
+					</>
 				) }
 
 				<ResponsiveRangeControl
@@ -1133,7 +1219,8 @@ const Inspector = ( {
 					} }
 				/>
 
-				{ layoutHeightSwitcher !== 'adapt' && (
+				{ ( layoutHeightSwitcher !== 'adapt' ||
+					direction === 'vertical' ) && (
 					<ResponsiveAlignmentControl
 						label={ __( 'Vertical Alignment', 'gslider-blocks' ) }
 						options={ VERTICAL_ALIGN }
@@ -1310,6 +1397,70 @@ const Inspector = ( {
 						isRangeUnit={ false }
 					/>
 				) }
+				{ autoplay && (
+					<ResponsiveToggleControl
+						label={ __(
+							'Autoplay Progress Bar',
+							'gslider-blocks'
+						) }
+						toggleValue={ enableAutoplayProgress }
+						setToggleValue={ ( value ) =>
+							setAttributes( { enableAutoplayProgress: value } )
+						}
+						deviceType={ deviceType }
+						setAttributes={ setAttributes }
+					/>
+				) }
+				{ autoplay &&
+					Object.values( enableAutoplayProgress || {} ).some(
+						Boolean
+					) && (
+						<>
+							<SwitcherControl
+								label={ __(
+									'Progress Position',
+									'gslider-blocks'
+								) }
+								options={ AUTOPLAY_PROGRESS_POSITION }
+								value={ autoplayProgressPosition }
+								onChange={ ( value ) =>
+									setAttributes( {
+										autoplayProgressPosition: value,
+									} )
+								}
+							/>
+							<ColorControl
+								label={ __(
+									'Progress Color',
+									'gslider-blocks'
+								) }
+								color={ autoplayProgressColor }
+								onChangeColor={ ( value ) =>
+									setAttributes( {
+										autoplayProgressColor: value,
+									} )
+								}
+								defaultColor="#007cba"
+							/>
+							<ResponsiveRangeControl
+								min={ 1 }
+								max={ 20 }
+								label={ __(
+									'Progress Height (px)',
+									'gslider-blocks'
+								) }
+								rangeValue={ autoplayProgressHeight }
+								onChangeValue={ ( value ) =>
+									setAttributes( {
+										autoplayProgressHeight: value,
+									} )
+								}
+								deviceType={ deviceType }
+								resetFallbackValue={ '3' }
+								isRangeUnit={ false }
+							/>
+						</>
+					) }
 
 				<ResponsiveRangeControl
 					min={ 100 }
@@ -1397,6 +1548,64 @@ const Inspector = ( {
 							setAttributes( { slideEffect: value } )
 						}
 					/>
+					<ResponsiveToggleControl
+						label={ __(
+							'Enable Parallax Depth',
+							'gslider-blocks'
+						) }
+						toggleValue={ enableParallax }
+						setToggleValue={ ( value ) =>
+							setAttributes( { enableParallax: value } )
+						}
+						deviceType={ deviceType }
+						setAttributes={ setAttributes }
+					/>
+					{ ( enableParallax?.Desktop ||
+						enableParallax?.Tablet ||
+						enableParallax?.Mobile ) && (
+						<>
+							<InputControls
+								label={ __(
+									'Parallax Background Speed',
+									'gslider-blocks'
+								) }
+								value={ parallaxBackgroundRatio }
+								onChangeValue={ ( value ) =>
+									setAttributes( {
+										parallaxBackgroundRatio: value,
+									} )
+								}
+								helpText={ __(
+									'A positive value moves slower than the slide, a negative value faster.',
+									'gslider-blocks'
+								) }
+							/>
+							<InputControls
+								label={ __(
+									'Parallax Title Speed',
+									'gslider-blocks'
+								) }
+								value={ parallaxTitleSpeed }
+								onChangeValue={ ( value ) =>
+									setAttributes( {
+										parallaxTitleSpeed: value,
+									} )
+								}
+							/>
+							<InputControls
+								label={ __(
+									'Parallax Content Speed',
+									'gslider-blocks'
+								) }
+								value={ parallaxContentSpeed }
+								onChangeValue={ ( value ) =>
+									setAttributes( {
+										parallaxContentSpeed: value,
+									} )
+								}
+							/>
+						</>
+					) }
 				</PanelBody>
 			) }
 
@@ -4992,6 +5201,25 @@ const Inspector = ( {
 					) }
 				</PanelBody>
 			) }
+
+			{ Object.values( enableCursorFollower || {} ).some( Boolean ) && (
+				<CursorFollowerPanel
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					deviceType={ deviceType }
+					isOpen={ openPanels.styles === 'cursor-follower' }
+					onToggle={ () =>
+						togglePanel( 'styles', 'cursor-follower' )
+					}
+				/>
+			) }
+			<ShapeDividerPanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				deviceType={ deviceType }
+				isOpen={ openPanels.styles === 'shape-dividers' }
+				onToggle={ () => togglePanel( 'styles', 'shape-dividers' ) }
+			/>
 		</>
 	);
 

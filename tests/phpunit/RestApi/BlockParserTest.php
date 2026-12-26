@@ -705,6 +705,70 @@ class BlockParserTest {
 	}
 
 	/**
+	 * Parallax reaches the Swiper settings as the markup has it.
+	 *
+	 * @return void
+	 */
+	private function test_image_slider_parallax(): void {
+	$base    = static function ( array $attrs ): array {
+		return BlockParser::extract_swiper_config( $attrs, 'gslider-blocks/base' );
+	};
+	$desktop = [ 'enableParallax' => [ 'Desktop' => true, 'Tablet' => false, 'Mobile' => false ] ];
+	$config  = $base( $desktop );
+	$this->assert_true( [ 'enabled' => true ] === $config['parallax'], 'Base parallax is on' );
+	$this->assert_true( true === $config['breakpoints'][1025]['parallax']['enabled'], 'Base parallax on desktop' );
+	$this->assert_true( false === $config['breakpoints'][0]['parallax']['enabled'], 'no Base parallax on mobile' );
+	$this->assert_true( ! isset( $base( [] )['parallax'] ), 'Base parallax is off by default' );
+	$this->assert_true( ! isset( $base( $desktop + [ 'sliderType' => 'carousel' ] )['parallax'] ), 'no Base parallax in a carousel' );
+
+	$rows = BlockParser::extract_swiper_config(
+		[
+			'enableParallax'    => true,
+			'carouselEffect'    => 'fade',
+			'carouselRows'      => [ 'Desktop' => 2, 'Tablet' => 1, 'Mobile' => 1 ],
+			'carouselPerColumn' => [ 'Desktop' => 1, 'Tablet' => 1, 'Mobile' => 1 ],
+		],
+		'gslider-blocks/image-slider'
+	);
+	$this->assert_true( true === ( $rows['breakpoints'][0]['parallax']['enabled'] ?? null ), 'rows turn a fade into a slide with parallax' );
+
+		$swiper = static function ( array $attrs ): array {
+			return BlockParser::extract_swiper_config( $attrs, 'gslider-blocks/image-slider' );
+		};
+
+		$this->assert_true( ! isset( $swiper( [] )['parallax'] ), 'parallax is off by default' );
+		$this->assert_true( ! isset( $swiper( [ 'enableParallax' => true, 'carouselEffect' => 'fade' ] )['parallax'] ), 'no parallax with another effect' );
+
+		$config = $swiper(
+			[
+				'enableParallax'    => true,
+				'carouselPerColumn' => [ 'Desktop' => 3, 'Tablet' => 1, 'Mobile' => 1 ],
+			]
+		);
+		$this->assert_true( [ 'enabled' => true ] === $config['parallax'], 'parallax is on' );
+		$this->assert_true( false === $config['breakpoints'][1025]['parallax']['enabled'], 'no parallax beside other slides' );
+		$this->assert_true( true === $config['breakpoints'][768]['parallax']['enabled'], 'parallax where one slide shows' );
+
+		$natural = $swiper(
+			[
+				'enableParallax'    => true,
+				'carouselAutoWidth' => [ 'Mobile' => true ],
+				'carouselPerColumn' => [ 'Desktop' => 3, 'Tablet' => 1, 'Mobile' => 1 ],
+			]
+		);
+		$this->assert_true( false === $natural['breakpoints'][0]['parallax']['enabled'], 'no parallax on slides of natural width' );
+
+		$rows = $swiper(
+			[
+				'enableParallax'    => true,
+				'carouselRows'      => [ 'Desktop' => 2 ],
+				'carouselPerColumn' => [ 'Desktop' => 1, 'Tablet' => 1, 'Mobile' => 1 ],
+			]
+		);
+		$this->assert_true( false === $rows['breakpoints'][1025]['parallax']['enabled'], 'no parallax with rows' );
+	}
+
+	/**
 	 * Runs all unit test assertions for BlockParser.
 	 *
 	 * @return void
@@ -718,7 +782,7 @@ class BlockParserTest {
 		$this->test_block_types_normalization();
 		$this->test_css_sanitization();
 		$this->test_flexi_slide_css_in_rest_output();
-		$this->test_flexi_vertical_direction();
+		$this->test_base_vertical_direction(); 		$this->test_flexi_vertical_direction();
 		$this->test_testimonial_vertical_direction();
 		$this->test_swiper_dynamic_observers();
 		$this->test_flexi_grab_cursor();
@@ -726,6 +790,7 @@ class BlockParserTest {
 		$this->test_image_slider_missing_devices();
 		$this->test_image_slider_hidden_slides();
 		$this->test_image_slider_marquee();
+		$this->test_image_slider_parallax();
 		$this->test_post_carousel_normalization();
 		$this->test_post_carousel_host_post_context_and_restoration();
 		$this->test_product_carousel_without_woocommerce();
@@ -779,6 +844,25 @@ class BlockParserTest {
 		$this->assert_true( true === $one['slides'][0]['secondaryButtonSwitcher'] && is_bool( $one['slides'][0]['secondaryButtonSwitcher'] ), 'secondaryButtonSwitcher stays boolean true' );
 		$this->assert_true( ! isset( $one['slides'][0]['url'], $one['slides'][0]['authorName'], $one['slides'][0]['ratingNumber'] ), 'base slides are not image or testimonial items' );
 		$this->assert_true( 'Slider Item 1' === $one['attrs']['sliderItems'][0]['title'], 'raw attrs.sliderItems stays on the payload' );
+
+		$this->assert_true( 'image' === $one['slides'][0]['backgroundType'] && '' === $one['slides'][0]['videoUrl'], 'an old slide is an image slide' );
+		$this->assert_true( true === $one['slides'][0]['videoMuted'] && true === $one['slides'][0]['videoLoop'], 'video flags default to true' );
+
+		$video = $this->normalize(
+			[
+				'sliderItems' => [
+					[
+						'backgroundType' => 'video',
+						'videoUrl'       => 'https://example.com/a.mp4',
+						'videoMp4Id'     => '7',
+						'videoLoop'      => false,
+					],
+				],
+			],
+			'gslider-blocks/base'
+		);
+		$this->assert_true( 'video' === $video['slides'][0]['backgroundType'] && 'https://example.com/a.mp4' === $video['slides'][0]['videoUrl'], 'video fields are copied' );
+		$this->assert_true( 7 === $video['slides'][0]['videoMp4Id'] && false === $video['slides'][0]['videoLoop'], 'video id and loop keep their types' );
 
 		$two = $this->normalize(
 			[
@@ -1161,6 +1245,26 @@ class BlockParserTest {
 		$this->assert_true( 'vertical' === $vertical['swiperConfig']['direction'], 'vertical flexi config sets direction' );
 		$this->assert_true( ! isset( $vertical['swiperConfig']['autoHeight'] ), 'vertical flexi config skips autoHeight' );
 		$this->assert_true( 'right' === $vertical['attrs']['verticalPaginationAlignment'], 'vertical flexi defaults verticalPaginationAlignment to right' );
+	}
+
+	/**
+	 * Base Vertical Direction.
+	 *
+	 * @return void
+	 */
+	public function test_base_vertical_direction(): void {
+		$horizontal = $this->normalize( [], 'gslider-blocks/base' );
+		$this->assert_true( ! isset( $horizontal['swiperConfig']['direction'] ), 'default base config has no direction key' );
+
+		$vertical = $this->normalize(
+			[
+				'direction'            => 'vertical',
+				'layoutHeightSwitcher' => 'adapt',
+			],
+			'gslider-blocks/base'
+		);
+		$this->assert_true( 'vertical' === $vertical['swiperConfig']['direction'], 'vertical base config sets direction' );
+		$this->assert_true( ! isset( $vertical['swiperConfig']['autoHeight'] ), 'vertical base config skips autoHeight' );
 	}
 
 	/**

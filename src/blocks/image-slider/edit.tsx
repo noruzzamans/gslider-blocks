@@ -103,8 +103,11 @@ import slideButton from './slideButton';
 import slideKey from './slideKey';
 import previewSize from './previewSize';
 import { hasSlowZoom, slowZoomRest } from './slowZoom';
+import { parallaxLayers, previewsParallax } from './parallax';
 import generateImageSliderStyle from './styling';
 import { progressHeightOf } from './styling/buildProgressLineStyles';
+import { shapeDividers } from '@Carousel/shapeDividerMarkup';
+import { renderShapeDivider } from '@Constants/shapeDividers';
 import { arrowRoom, thumbnailProperties } from './styling/buildThumbnailStyles';
 import { sideThumbs } from './thumbnailSide';
 import { thumbnailGapOf } from './thumbnailStrip';
@@ -232,6 +235,9 @@ export default function Edit( {
 		enableLazyLoad,
 		enableLightbox,
 		enableBackgroundVideo,
+		enableParallax,
+		parallaxImageRatio,
+		parallaxCaptionSpeed,
 
 		showThumbnails,
 		thumbnailGap,
@@ -316,6 +322,10 @@ export default function Edit( {
 		reset: resetPreview,
 	} = usePausedPreview( swiperInstanceRef, showsButton, isHeld );
 
+	const parallax = previewsParallax(
+		withVertical( withMarquee( attributes ) )
+	);
+	const layers = parallaxLayers( attributes, parallax );
 	// As save.tsx counts them.
 	const hasThumbnailStrip =
 		showThumbnails?.[ deviceType ] === true && shownImages.length > 1;
@@ -640,7 +650,9 @@ export default function Edit( {
 			cardsEffect: { slideShadows: cardsSlideShadows },
 			creativeEffect: creativeTransition( creativeTransitionStyle ),
 			// Tells the slow zoom which slides are in view, as on the page.
-			watchSlidesProgress: hasSlowZoom( { kenBurnsEffect } ),
+			// Parallax needs it for the place of each slide.
+			watchSlidesProgress: parallax || hasSlowZoom( { kenBurnsEffect } ),
+			parallax: { enabled: parallax },
 			...( vertical && { direction: 'vertical' } ),
 		};
 
@@ -727,6 +739,13 @@ export default function Edit( {
 			: null;
 		resetPreview();
 
+		// React drops the attribute before the cleanup of a parallax turned off.
+		const layersToReset = Array.from(
+			swiperContainerRef.current.querySelectorAll< HTMLElement >(
+				'[data-swiper-parallax]'
+			)
+		);
+
 		// Cleanup on unmount or before re-initialization
 		return () => {
 			unbindKenBurns?.();
@@ -736,6 +755,11 @@ export default function Edit( {
 			loopingVideosRef.current = null;
 			if ( swiperInstanceRef.current ) {
 				const { el, slides } = swiperInstanceRef.current;
+				// Swiper leaves its last position on the parallax layers.
+				layersToReset.forEach( ( layer ) => {
+					layer.style.transform = '';
+					layer.style.transitionDuration = '';
+				} );
 				// It keeps its settings: a frame after a slide got the focus,
 				// Swiper still reads them.
 				swiperInstanceRef.current.destroy( false, true );
@@ -769,6 +793,9 @@ export default function Edit( {
 		creativeTransitionStyle,
 		kenBurnsEffect,
 		carouselAutoWidth,
+		enableParallax,
+		parallaxImageRatio,
+		parallaxCaptionSpeed,
 		carouselPerColumn,
 		carouselPerColumnGap,
 		slidesPerStep,
@@ -1180,6 +1207,7 @@ export default function Edit( {
 					data-fslightbox={ blockId }
 					data-caption={ item.caption }
 					className="gslider-image-link"
+					data-swiper-parallax={ layers.image }
 					onClick={ ( e ) => e.preventDefault() }
 				>
 					<img
@@ -1193,6 +1221,7 @@ export default function Edit( {
 
 		return (
 			<img
+				data-swiper-parallax={ layers.image }
 				src={ item.url }
 				alt={ altOf( item, 'image', isLinked( item ) ) }
 				loading={ enableLazyLoad ? 'lazy' : undefined }
@@ -1213,7 +1242,10 @@ export default function Edit( {
 		if ( button ) {
 			const { href, ...link } = button.link;
 			return (
-				<div className="gslider-image-slider-caption has-button">
+				<div
+					className="gslider-image-slider-caption has-button"
+					data-swiper-parallax={ layers.caption }
+				>
 					{ caption && (
 						<span className="gslider-image-slider-caption-text">
 							{ caption }
@@ -1233,7 +1265,11 @@ export default function Edit( {
 			);
 		}
 		return caption ? (
-			<div className="gslider-image-slider-caption" aria-live="polite">
+			<div
+				className="gslider-image-slider-caption"
+				aria-live="polite"
+				data-swiper-parallax={ layers.caption }
+			>
 				{ caption }
 			</div>
 		) : null;
@@ -1432,6 +1468,12 @@ export default function Edit( {
 											} }
 										>
 											{ renderItemMedia( item ) }
+											{ shapeDividers(
+												attributes,
+												'behind',
+												deviceType,
+												renderShapeDivider
+											) }
 											{ showTooltip &&
 												item.tooltipText && (
 													<div className="gslider-image-tooltip">
@@ -2046,6 +2088,13 @@ export default function Edit( {
 									</div>
 								</div>
 							) }
+
+						{ shapeDividers(
+							attributes,
+							'front',
+							deviceType,
+							renderShapeDivider
+						) }
 
 						{ /* Pagination inside swiper container */ }
 						{ paginationPositionType === 'inside' && (

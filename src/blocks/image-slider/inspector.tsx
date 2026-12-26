@@ -26,8 +26,10 @@ import TooltipStylePanel from './inspector/styles/TooltipStylePanel';
 import NavigationStylePanel from './inspector/styles/NavigationStylePanel';
 import PaginationStylePanel from './inspector/styles/PaginationStylePanel';
 import ThumbnailsStylePanel from './inspector/styles/ThumbnailsStylePanel';
+import CursorFollowerPanel from '@Carousel/inspector/CursorFollowerPanel';
 import { isMarquee, withMarquee } from './marquee';
 import { withRows } from './rows';
+import ShapeDividerPanel from '@Carousel/inspector/ShapeDividerPanel';
 import type { PanelProps } from './types';
 
 type InspectorProps = Pick< PanelProps, 'attributes' | 'setAttributes' >;
@@ -42,6 +44,7 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 		enableimageLinks,
 		enableSlideButtons,
 		showTooltip,
+		enableCursorFollower,
 	} = withRows( withMarquee( attributes ) );
 
 	useInspectorEffects( attributes, setAttributes );
@@ -215,6 +218,25 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 					togglePanel={ togglePanel }
 				/>
 			) }
+
+			{ Object.values( enableCursorFollower || {} ).some( Boolean ) && (
+				<CursorFollowerPanel
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					deviceType={ deviceType }
+					isOpen={ openPanels.styles === 'cursor-follower' }
+					onToggle={ () =>
+						togglePanel( 'styles', 'cursor-follower' )
+					}
+				/>
+			) }
+			<ShapeDividerPanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				deviceType={ deviceType }
+				isOpen={ openPanels.styles === 'shape-dividers' }
+				onToggle={ () => togglePanel( 'styles', 'shape-dividers' ) }
+			/>
 		</>
 	);
 

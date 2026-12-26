@@ -1,5 +1,6 @@
 import type { ShadowValues } from '@Components/box-shadow-control';
 import type { AttributeValue, Device, Responsive } from '@Utils/types';
+import type { CursorFollowerImages } from '@Carousel/cursorFollowerTypes';
 import type attributes from './attributes';
 
 export type { Device, Responsive };
@@ -51,7 +52,7 @@ export interface SliderImage {
 }
 
 /** What the controls save where the default does not tell it. */
-interface SavedValues {
+interface SavedValues extends CursorFollowerImages {
 	deviceType: Device;
 	images: SliderImage[];
 	/** Not set in sliders saved before 1.2.5. */

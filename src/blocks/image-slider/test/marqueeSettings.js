@@ -15,7 +15,7 @@ import attributes from '../attributes';
 import CarouselSettingsPanel from '../inspector/general/CarouselSettingsPanel';
 import LayoutContentPanel from '../inspector/general/LayoutContentPanel';
 import ShowHidePanel from '../inspector/general/ShowHidePanel';
-import { fillsMarquee, marqueeCopies } from '../marquee';
+import { fillsMarquee, marqueeCopies, withMarquee } from '../marquee';
 
 const defaults = Object.fromEntries(
 	Object.entries( attributes ).map( ( [ name, value ] ) => [
@@ -169,6 +169,28 @@ it( 'offers thumbnails only outside a marquee', () => {
 	expect( show( ShowHidePanel, { carouselMode: 'marquee' } ) ).not.toContain(
 		'Show Thumbnails'
 	);
+} );
+
+it( 'has no cursor follower in a marquee', () => {
+	const follower = {
+		carouselMode: 'marquee',
+		enableCursorFollower: { Desktop: true, Tablet: true, Mobile: true },
+	};
+	expect( show( ShowHidePanel, follower ) ).not.toContain(
+		'Cursor Follower'
+	);
+	expect( withMarquee( follower ).enableCursorFollower ).toEqual( {
+		Desktop: false,
+		Tablet: false,
+		Mobile: false,
+	} );
+} );
+
+it( 'has no parallax in a marquee', () => {
+	expect(
+		withMarquee( { carouselMode: 'marquee', enableParallax: true } )
+			.enableParallax
+	).toBe( false );
 } );
 
 it( 'offers a direction and its height only outside a marquee', () => {

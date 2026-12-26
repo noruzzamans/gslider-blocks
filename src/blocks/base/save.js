@@ -1,5 +1,11 @@
 import { RichText, useBlockProps } from '@wordpress/block-editor';
+import { shapeDividers } from '@Carousel/shapeDividerMarkup';
 import renderSVG from '@Utils/savedIcon';
+import renderCursorFollower, {
+	cursorFollowerDevices,
+} from '@Carousel/CursorFollower';
+import VideoBackground from '@Carousel/VideoBackgroundMarkup';
+import { getVideoBackgroundUrl } from './videoItem';
 
 export default function Save( { attributes } ) {
 	const {
@@ -11,6 +17,8 @@ export default function Save( { attributes } ) {
 		speed,
 		autoplay,
 		autoplayDelay,
+		enableAutoplayProgress,
+		autoplayProgressPosition,
 		infiniteLoop,
 		allowTouchMove,
 		pauseOnHover,
@@ -21,6 +29,10 @@ export default function Save( { attributes } ) {
 		mousewheelControl,
 		keyboardNavigation,
 		enableHashNavigation,
+		enableParallax,
+		parallaxBackgroundRatio,
+		parallaxTitleSpeed,
+		parallaxContentSpeed,
 		paginationType,
 		dynamicBullets,
 
@@ -51,6 +63,7 @@ export default function Save( { attributes } ) {
 		navigationArrowsIconRightImageAlt,
 
 		layoutHeightSwitcher,
+		direction,
 	} = attributes;
 
 	const trimmedGlobalClass = globalClass?.trim();
@@ -86,6 +99,33 @@ export default function Save( { attributes } ) {
 		paginationEnabled.Tablet ||
 		paginationEnabled.Desktop;
 
+	// Only output the attribute when enabled, so markup of existing blocks stays the same
+	const followerDevices = cursorFollowerDevices( attributes );
+	// Only printed when enabled, so markup of existing blocks stays the same
+	const showAutoplayProgress =
+		autoplay &&
+		( enableAutoplayProgress?.Desktop ||
+			enableAutoplayProgress?.Tablet ||
+			enableAutoplayProgress?.Mobile );
+
+	// Slider mode only: beside each other, carousel slides would rest shifted.
+	const anyParallaxEnabled =
+		sliderType === 'slider' &&
+		!! (
+			enableParallax?.Desktop ||
+			enableParallax?.Tablet ||
+			enableParallax?.Mobile
+		);
+	// Written only when enabled, so markup of existing blocks stays the same.
+	const parallaxAt = ( device ) =>
+		anyParallaxEnabled && {
+			parallax: { enabled: !! enableParallax?.[ device ] },
+		};
+	const parallaxLayer = ( value, fallback ) =>
+		anyParallaxEnabled ? value || fallback : undefined;
+	const titleParallax = parallaxLayer( parallaxTitleSpeed, '-200' );
+	const contentParallax = parallaxLayer( parallaxContentSpeed, '-400' );
+
 	// Configure Swiper settings for frontend rendering
 	const swiperSettings = JSON.stringify( {
 		effect: sliderType === 'carousel' ? carouselEffect : slideEffect,
@@ -109,6 +149,7 @@ export default function Save( { attributes } ) {
 					: false,
 				navigation: { enabled: navigationEnabled.Mobile },
 				pagination: { enabled: paginationEnabled.Mobile },
+				...parallaxAt( 'Mobile' ),
 			},
 			768: {
 				...( sliderType === 'carousel' && {
@@ -123,6 +164,7 @@ export default function Save( { attributes } ) {
 					: false,
 				navigation: { enabled: navigationEnabled.Tablet },
 				pagination: { enabled: paginationEnabled.Tablet },
+				...parallaxAt( 'Tablet' ),
 			},
 			1025: {
 				...( sliderType === 'carousel' && {
@@ -137,12 +179,16 @@ export default function Save( { attributes } ) {
 					: false,
 				navigation: { enabled: navigationEnabled.Desktop },
 				pagination: { enabled: paginationEnabled.Desktop },
+				...parallaxAt( 'Desktop' ),
 			},
 		},
 
-		...( layoutHeightSwitcher === 'adapt' && {
-			autoHeight: true,
-		} ),
+		...( direction === 'vertical' && { direction: 'vertical' } ),
+		// Vertical slides use the fixed height, autoHeight does not work with it.
+		...( layoutHeightSwitcher === 'adapt' &&
+			direction !== 'vertical' && {
+				autoHeight: true,
+			} ),
 
 		// Common settings
 		loop: infiniteLoop,
@@ -183,17 +229,33 @@ export default function Save( { attributes } ) {
 			clickable: true,
 		},
 
+		// On at init so Swiper tracks slide progress, breakpoints turn it off per device.
+		...( anyParallaxEnabled && {
+			parallax: { enabled: true },
+		} ),
+
 		// Creative effect settings if needed
 		...( slideEffect === 'creative' && {
 			creativeEffect: {
 				prev: { shadow: true, translate: [ 0, 0, -400 ] },
-				next: { translate: [ '100%', 0, 0 ] },
+				next: {
+					translate:
+						direction === 'vertical'
+							? [ 0, '100%', 0 ]
+							: [ '100%', 0, 0 ],
+				},
 			},
 		} ),
 	} );
 
 	return (
-		<div { ...blockProps } data-swiper-settings={ swiperSettings }>
+		<div
+			{ ...blockProps }
+			data-swiper-settings={ swiperSettings }
+			{ ...( followerDevices && {
+				'data-cursor-follower': followerDevices,
+			} ) }
+		>
 			<div className="swiper">
 				<div className="swiper-wrapper">
 					{ sliderItems.map( ( item ) => (
@@ -209,13 +271,36 @@ export default function Save( { attributes } ) {
 							}
 						>
 							<div
-								className={ `gslider-content-wrapper ${ item.id }` }
+								className={ `gslider-content-wrapper ${
+									item.id
+								}${
+									getVideoBackgroundUrl( item )
+										? ' gslider-has-video'
+										: ''
+								}` }
+								data-swiper-parallax={ parallaxLayer(
+									parallaxBackgroundRatio,
+									'20%'
+								) }
 							>
+								<VideoBackground
+									url={ getVideoBackgroundUrl( item ) }
+									poster={ item.videoPosterUrl }
+									loop={ item.videoLoop !== false }
+									muted={ item.videoMuted !== false }
+									hasToggle
+								/>
+								{ shapeDividers( attributes, 'behind' ) }
 								<div className="gslider-content-inner-wrapper">
 									<div className="gslider-list-item">
 										<div className="gslider-list-content">
 											{ showSubTitle && item.subTitle && (
-												<div className="gslider-subtitle-wrapper">
+												<div
+													className="gslider-subtitle-wrapper"
+													data-swiper-parallax={
+														titleParallax
+													}
+												>
 													<RichText.Content
 														tagName={
 															subTitleHtmlTag
@@ -226,7 +311,12 @@ export default function Save( { attributes } ) {
 												</div>
 											) }
 											{ showTitle && item.title && (
-												<div className="gslider-title-wrapper">
+												<div
+													className="gslider-title-wrapper"
+													data-swiper-parallax={
+														titleParallax
+													}
+												>
 													<RichText.Content
 														tagName={ titleHtmlTag }
 														className="gslider-title"
@@ -236,7 +326,12 @@ export default function Save( { attributes } ) {
 											) }
 											{ showDescription &&
 												item.description && (
-													<div className="gslider-description-wrapper">
+													<div
+														className="gslider-description-wrapper"
+														data-swiper-parallax={
+															contentParallax
+														}
+													>
 														<RichText.Content
 															tagName={
 																descriptionHtmlTag
@@ -249,7 +344,12 @@ export default function Save( { attributes } ) {
 													</div>
 												) }
 											{ showButton && (
-												<div className="gslider-btn-wrapper">
+												<div
+													className="gslider-btn-wrapper"
+													data-swiper-parallax={
+														contentParallax
+													}
+												>
 													<div className="gslider-btn-inner-wrapper">
 														<>
 															{ item.primaryButtonLink ? (
@@ -415,6 +515,8 @@ export default function Save( { attributes } ) {
 						</div>
 					) }
 
+				{ shapeDividers( attributes, 'front' ) }
+
 				{ anyPaginationEnabled &&
 					paginationPositionType === 'inside' && (
 						<>
@@ -424,6 +526,18 @@ export default function Save( { attributes } ) {
 							></div>
 						</>
 					) }
+				{ showAutoplayProgress && (
+					<div
+						className={ `gslider-autoplay-progress ${
+							autoplayProgressPosition || 'bottom'
+						}` }
+						aria-hidden="true"
+					>
+						<div className="gslider-autoplay-progress-fill"></div>
+					</div>
+				) }
+
+				{ renderCursorFollower( attributes ) }
 			</div>
 			{ anyNavigationEnabled &&
 				! navigationArrowsIconSwitcher &&
