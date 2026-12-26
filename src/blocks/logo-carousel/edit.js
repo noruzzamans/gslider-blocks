@@ -31,6 +31,11 @@ import {
 	ToolbarLinkIcon,
 } from '@Utils/svgIcons';
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
+import {
+	prefersReducedMotion,
+	onReducedMotionChange,
+} from '@Utils/animation-utils';
+import { bindMarqueeHover } from './marquee';
 import generateLogoCarouselStyle from './styling';
 
 const mapMedia = ( m ) => ( {
@@ -67,6 +72,9 @@ export default function Edit( {
 		keyboardNavigation,
 		paginationType,
 		dynamicBullets,
+		enableContinuousMarquee,
+		marqueeSpeed,
+		marqueePauseOnHover,
 
 		logos,
 		showCaption,
@@ -126,6 +134,11 @@ export default function Edit( {
 	}, [ attributes, blockId ] );
 	/** End Generate Block Style */
 
+	const marqueeEnabled = !! enableContinuousMarquee?.[ deviceType ];
+	const anyMarqueeEnabled = [ 'Desktop', 'Tablet', 'Mobile' ].some(
+		( device ) => enableContinuousMarquee?.[ device ]
+	);
+
 	const trimmedGlobalClass = globalClass?.trim();
 
 	// Block props for container
@@ -136,7 +149,9 @@ export default function Edit( {
 			showPagination?.Mobile
 				? 'has-pagination'
 				: ''
-		}${ trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : '' }`,
+		}${ marqueeEnabled ? ' gslider-marquee-mode' : '' }${
+			trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : ''
+		}`,
 	} );
 
 	const onSelectFromPlaceholder = ( selection ) => {
@@ -199,6 +214,11 @@ export default function Edit( {
 	const paginationInsideRef = useRef( null );
 	const paginationOutsideRef = useRef( null );
 
+	// Build the preview again when the reduced motion setting changes
+	const [ reducedMotion, setReducedMotion ] =
+		useState( prefersReducedMotion );
+	useEffect( () => onReducedMotionChange( setReducedMotion ), [] );
+
 	/**
 	 * Vanilla JS Swiper initialization
 	 * Destroys and recreates Swiper when settings change for instant updates
@@ -227,9 +247,27 @@ export default function Edit( {
 			paginationOutsideRef.current.innerHTML = '';
 		}
 
+		// The marquee does not move for users who ask for less motion
+		const reduceMotion = marqueeEnabled && reducedMotion;
+		let marqueeAutoplay = false;
+		if ( marqueeEnabled && ! reduceMotion ) {
+			marqueeAutoplay = {
+				delay: 0,
+				disableOnInteraction: false,
+				reverseDirection,
+			};
+		}
+		let transitionSpeed = speed?.[ deviceType ] || 800;
+		if ( marqueeEnabled ) {
+			transitionSpeed = reduceMotion
+				? 0
+				: marqueeSpeed?.[ deviceType ] || 5000;
+		}
+
 		// Build Swiper settings
 		const swiperSettings = {
-			effect: carouselEffect,
+			// The marquee moves in a line, other effects can not
+			effect: anyMarqueeEnabled ? 'slide' : carouselEffect,
 			breakpoints: {
 				0: {
 					slidesPerView: carouselPerColumn?.[ deviceType ] || 1,
@@ -244,7 +282,7 @@ export default function Edit( {
 					spaceBetween: carouselPerColumnGap?.[ deviceType ] ?? 20,
 				},
 			},
-			loop: infiniteLoop,
+			loop: anyMarqueeEnabled || infiniteLoop,
 			autoplay: autoplay
 				? {
 						delay: autoplayDelay?.[ deviceType ] || 1000,
@@ -254,7 +292,7 @@ export default function Edit( {
 						reverseDirection: reverseDirection,
 				  }
 				: false,
-			speed: speed?.[ deviceType ] || 800,
+			speed: transitionSpeed,
 			allowTouchMove: allowTouchMove,
 			mousewheel: mousewheelControl,
 			keyboard: keyboardNavigation
@@ -292,14 +330,24 @@ export default function Edit( {
 			},
 		};
 
+		if ( marqueeEnabled ) {
+			swiperSettings.autoplay = marqueeAutoplay;
+		}
+
 		// Initialize new Swiper instance
 		swiperInstanceRef.current = new window.Swiper(
 			swiperContainerRef.current,
 			swiperSettings
 		);
 
+		const unbindMarqueeHover =
+			marqueeEnabled && marqueePauseOnHover?.[ deviceType ] !== false
+				? bindMarqueeHover( swiperContainerRef.current )
+				: null;
+
 		// Cleanup on unmount or before re-initialization
 		return () => {
+			unbindMarqueeHover?.();
 			if ( swiperInstanceRef.current ) {
 				swiperInstanceRef.current.destroy( true, true );
 				swiperInstanceRef.current = null;
@@ -326,6 +374,10 @@ export default function Edit( {
 		showPagination,
 		paginationType,
 		dynamicBullets,
+		enableContinuousMarquee,
+		marqueeSpeed,
+		marqueePauseOnHover,
+		reducedMotion,
 		paginationPositionType,
 		navigationArrowPositionType,
 		navigationArrowPosition,
