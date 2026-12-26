@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T03:25:59+00:00\n"
+"POT-Creation-Date: 2026-12-26T03:54:04+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -3351,7 +3351,7 @@ msgid "Remove Video"
 msgstr ""
 
 #: src/blocks/image-slider/inspector/general/CarouselEffectPanel.tsx:44
-msgid "Fade shows one slide at a time. It needs one column on every device; until then the slider slides."
+msgid "Fade, Flip and Cube show one slide at a time. They need one column on every device; until then the slider slides."
 msgstr ""
 
 #: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:60
@@ -3392,7 +3392,7 @@ msgstr ""
 #: src/constants/index.tsx:174
 #: src/constants/index.tsx:280
 #: src/constants/index.tsx:288
-#: src/constants/index.tsx:324
+#: src/constants/index.tsx:326
 msgid "None"
 msgstr ""
 
@@ -5425,6 +5425,7 @@ msgstr ""
 #: src/blocks/product-carousel/inspector/ImagePanel.js:38
 #: src/constants/index.tsx:188
 #: src/constants/index.tsx:202
+#: src/constants/index.tsx:321
 msgid "Flip"
 msgstr ""
 
@@ -7893,6 +7894,7 @@ msgid "Creative"
 msgstr ""
 
 #: src/constants/index.tsx:201
+#: src/constants/index.tsx:322
 msgid "Cube"
 msgstr ""
 
@@ -8026,11 +8028,11 @@ msgstr ""
 msgid "Scale-down"
 msgstr ""
 
-#: src/constants/index.tsx:325
+#: src/constants/index.tsx:327
 msgid "YouTube"
 msgstr ""
 
-#: src/constants/index.tsx:326
+#: src/constants/index.tsx:328
 msgid "Vimeo"
 msgstr ""
 
