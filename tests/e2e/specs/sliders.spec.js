@@ -330,13 +330,27 @@ test.describe( 'image-video-autoplay: when a video file ends, the slider', () =>
 				await page.waitForTimeout( WAIT );
 				expect( await at() ).toBe( place );
 			},
+			// One whole slide is in view, and it is another one.
+			movesFrom: async ( place ) => {
+				expect( place ).toBeTruthy();
+				await expect
+					.poll( async () => {
+						const names = await slider.inView();
+						return (
+							names.length === 1 &&
+							!! names[ 0 ] &&
+							names[ 0 ] !== place
+						);
+					} )
+					.toBe( true );
+			},
 		};
 	};
 
 	test( 'moves on, and waits while it is played again', async ( {
 		page,
 	} ) => {
-		const { video, at, ends, staysAt } = await start( page );
+		const { video, at, ends, staysAt, movesFrom } = await start( page );
 		const place = await at();
 		await ends();
 		// As the player's own play button does, before the slider moves on.
@@ -351,14 +365,14 @@ test.describe( 'image-video-autoplay: when a video file ends, the slider', () =>
 			player.loop = false;
 		} );
 		await ends();
-		await expect.poll( at ).not.toBe( place );
+		await movesFrom( place );
 		// The space bar belongs to the page again.
 		await page.keyboard.press( 'Space' );
 		await expect( video ).toHaveJSProperty( 'paused', true );
 	} );
 
 	test( 'stays paused after a press on pause', async ( { page } ) => {
-		const { slider, at, ends, staysAt } = await start( page );
+		const { slider, at, ends, staysAt, movesFrom } = await start( page );
 		const place = await at();
 		const button = slider.root.locator( '.gslider-play-pause' );
 		await button.click();
@@ -366,21 +380,24 @@ test.describe( 'image-video-autoplay: when a video file ends, the slider', () =>
 		await ends();
 		await staysAt( place );
 		await button.click();
-		await expect.poll( at ).not.toBe( place );
+		await movesFrom( place );
 	} );
 
 	test( 'waits for the keyboard focus', async ( { page } ) => {
-		const { video, at, ends, staysAt } = await start( page, 'Enter' );
+		const { video, at, ends, staysAt, movesFrom } = await start(
+			page,
+			'Enter'
+		);
 		const place = await at();
 		await expect( video ).toBeFocused();
 		await ends();
 		await staysAt( place );
 		await video.blur();
-		await expect.poll( at ).not.toBe( place );
+		await movesFrom( place );
 	} );
 
 	test( 'waits until it is on the screen again', async ( { page } ) => {
-		const { slider, at, ends, staysAt } = await start( page );
+		const { slider, at, ends, staysAt, movesFrom } = await start( page );
 		const place = await at();
 		await page.evaluate( () =>
 			window.scrollTo( 0, document.body.scrollHeight )
@@ -389,7 +406,7 @@ test.describe( 'image-video-autoplay: when a video file ends, the slider', () =>
 		await ends();
 		await staysAt( place );
 		await slider.track.scrollIntoViewIfNeeded();
-		await expect.poll( at ).not.toBe( place );
+		await movesFrom( place );
 	} );
 } );
 
