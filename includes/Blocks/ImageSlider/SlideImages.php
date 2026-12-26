@@ -240,9 +240,18 @@ if ( ! class_exists( SlideImages::class, false ) ) {
 			}
 
 			$ratio = self::NATURAL_RATIO;
+			$size  = $this->image_size( $attributes['imageSize'] ?? 'full' );
 			foreach ( $images as $image ) {
 				$id   = is_array( $image ) && is_numeric( $image['id'] ?? null ) ? (int) $image['id'] : 0;
 				$meta = $id > 0 ? wp_get_attachment_metadata( $id ) : false;
+				$file = $meta && 'full' !== $size ? wp_get_attachment_image_src( $id, $size ) : false;
+				// The file of a chosen size can be a crop. The fourth value is false without such a file.
+				if ( is_array( $file ) && ! empty( $file[3] ) ) {
+					$meta = [
+						'width'  => $file[1],
+						'height' => $file[2],
+					];
+				}
 				if ( is_array( $meta ) && ! empty( $meta['width'] ) && ! empty( $meta['height'] ) ) {
 					$ratio = max( $ratio, (int) $meta['width'] / (int) $meta['height'] );
 				}

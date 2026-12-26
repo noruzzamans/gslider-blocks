@@ -491,6 +491,7 @@ test( 'image slides have the width of their image', async ( { page } ) => {
 
 	const row = await slider.goAround( () => slider.press( slider.next ) );
 	expect( new Set( row.flat() ).size ).toBe( 6 );
+	expect( await slider.view() ).toEqual( row[ 0 ] );
 
 	// Three images are too few for a loop. The slider goes around all the same.
 	slider.root = page.locator( '.gslider-image-slider-wrapper' ).nth( 1 );
@@ -500,6 +501,7 @@ test( 'image slides have the width of their image', async ( { page } ) => {
 	const pages = await slider.goAround( () => slider.press( slider.next ) );
 	expect( pages.length ).toBeGreaterThan( 1 );
 	expect( new Set( pages.flat() ).size ).toBe( 3 );
+	expect( await slider.view() ).toEqual( pages[ 0 ] );
 	expect( logs.filter( ( text ) => /loop/i.test( text ) ) ).toEqual( [] );
 } );
 

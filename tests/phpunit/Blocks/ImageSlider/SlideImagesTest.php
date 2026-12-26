@@ -195,6 +195,10 @@ foreach ( array(
 $attachment_metadata_mock[31] = array( 'width' => 2400, 'height' => 800, 'file' => '2026/01/wide.jpg', 'sizes' => array() );
 $with_wide = array( 'images' => array( array( 'id' => 11, 'url' => $old_url ), array( 'id' => 31, 'url' => '' ), array( 'id' => 9999 ), 'no slide' ) );
 gslider_slide_images_same( 'Natural width: a wider image counts', '(min-width: 768px) 1200px, 752px', $with_auto( array( $auto, $auto, $auto ), $with_wide + $height ) );
+$attachment_metadata_mock[32] = array( 'width' => 1600, 'height' => 1000, 'file' => '2026/01/crop.jpg', 'sizes' => array( 'medium_large' => array( 'file' => 'crop-1200x400.jpg', 'width' => 1200, 'height' => 400 ) ) );
+$with_crop = array( 'images' => array( array( 'id' => 11, 'url' => $old_url ), array( 'id' => 32, 'url' => '' ) ) ) + $height;
+gslider_slide_images_same( 'Natural width: the crop of the chosen size counts', '(min-width: 768px) 1200px, 752px', $with_auto( array( $auto, $auto, $auto ), $with_crop + array( 'imageSize' => 'medium_large' ) ) );
+gslider_slide_images_same( 'Natural width: a size the image does not have changes nothing', '(min-width: 768px) 712px, 446px', $with_auto( array( $auto, $auto, $auto ), $with_crop + array( 'imageSize' => 'medium' ) ) );
 
 // The strip of thumbnails.
 list( $html, $block ) = gslider_slide_images_saved( 'thumbnails-mobile' );

@@ -107,7 +107,8 @@ export const mostSlidesInView = (
 		...widths.map( ( _, start ) => {
 			let count = 1;
 			let end = widths[ start ];
-			while ( end < width && count < widths.length ) {
+			// Only a slide that starts inside the slider counts.
+			while ( end + gap < width && count < widths.length ) {
 				end += gap + widths[ ( start + count ) % widths.length ];
 				count++;
 			}

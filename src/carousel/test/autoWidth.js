@@ -108,6 +108,7 @@ describe( 'mostSlidesInView', () => {
 		[ 'one wide slide', [ 1000, 1000, 1000 ], 0, 1 ],
 		[ 'narrow slides after a wide one', [ 1000, 300, 300, 1000 ], 0, 3 ],
 		[ 'the gaps', [ 480, 480, 480, 480 ], 40, 2 ],
+		[ 'no slide behind a gap at the edge', [ 980, 980 ], 40, 1 ],
 		[ 'slides around the end', [ 200, 1000, 1000, 400, 300 ], 0, 4 ],
 		[ 'a row that is too short', [ 100, 100 ], 0, 2 ],
 		[ 'no slides', [], 0, 1 ],

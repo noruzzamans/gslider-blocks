@@ -129,6 +129,23 @@ describe( 'keepNaturalWidthFitted', () => {
 		expect( swiper.currentBreakpoint ).toBeUndefined();
 	} );
 
+	it( 'measures with the gap of the new screen', () => {
+		const swiper = start( [ 1, 'auto', 1 ], [ 1000, 1000 ], 'auto' );
+		swiper.params.breakpoints[ 768 ].spaceBetween = 10;
+		swiper.slides[ 0 ].style.marginRight = '200px';
+		swiper.slides[ 1 ].style.marginLeft = '200px';
+		resize( swiper );
+		expect(
+			swiper.slides.map( ( { style } ) => [
+				style.marginLeft,
+				style.marginRight,
+			] )
+		).toEqual( [
+			[ '', '10px' ],
+			[ '10px', '' ],
+		] );
+	} );
+
 	it( 'does not loop again', () => {
 		const widths = [ 400, 400 ];
 		const swiper = start( [ 1, 'auto', 1 ], widths, 'auto' );

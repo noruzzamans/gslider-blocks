@@ -644,8 +644,9 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			if ( 'gslider-blocks/image-slider' === $block_name && class_exists( SlideEffect::class ) ) {
 				$columns         = $attrs['carouselPerColumn'] ?? [];
 				// On a device with slides of natural width Swiper gets no number of columns.
-				foreach ( is_array( $attrs['carouselAutoWidth'] ?? null ) ? $attrs['carouselAutoWidth'] : [] as $device => $is_on ) {
-					$auto_width[ $device ] = true === $is_on;
+				$stored = is_array( $attrs['carouselAutoWidth'] ?? null ) ? $attrs['carouselAutoWidth'] : [];
+				foreach ( [ 'Desktop', 'Tablet', 'Mobile' ] as $device ) {
+					$auto_width[ $device ] = true === ( $stored[ $device ] ?? false );
 				}
 				if ( in_array( true, $auto_width, true ) ) {
 					// Any number above one: the effects of one slide run as `slide`.

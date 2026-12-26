@@ -1939,7 +1939,7 @@ class BlockParserTest {
 		$this->assert_true( 'coverflow' === $auto['effect'], 'image-slider: natural width leaves Coverflow' );
 		$auto = $this->normalize( [ 'carouselAutoWidth' => [ 'Mobile' => true ], 'carouselEffect' => 'fade', 'centeredSlides' => true ], 'gslider-blocks/image-slider' )['swiperConfig'];
 		$this->assert_true( 'slide' === $auto['effect'] && true === $auto['centeredSlides'] && [ 'auto', 1.0, 1.0 ] === array_column( $auto['breakpoints'], 'slidesPerView' ), 'image-slider: an effect of one slide runs as slide with natural width' );
-		foreach ( [ 'auto', null, [], [ 'Desktop' => 'yes', 'Tablet' => 1 ] ] as $value ) {
+		foreach ( [ 'auto', null, [], [ 'Desktop' => 'yes', 'Tablet' => 1 ], [ 'Other' => true ] ] as $value ) {
 			$auto = $this->normalize( [ 'carouselAutoWidth' => $value, 'carouselEffect' => 'fade' ], 'gslider-blocks/image-slider' )['swiperConfig'];
 			$this->assert_true( 'fade' === $auto['effect'] && [ 1.0, 1.0, 1.0 ] === array_column( $auto['breakpoints'], 'slidesPerView' ), 'image-slider: no natural width without true' );
 		}

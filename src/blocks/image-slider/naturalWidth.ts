@@ -51,14 +51,24 @@ export const keepNaturalWidthFitted = ( swiper: Swiper ) => {
 	}
 
 	const fit = () => {
-		const { slidesPerView } = activeBreakpoint(
+		const { slidesPerView, spaceBetween } = activeBreakpoint(
 			params.breakpoints,
 			window.innerWidth
 		);
-		if ( slidesPerView === 'auto' && params.slidesPerView !== 'auto' ) {
-			// Swiper is about to remove the width of the columns itself.
-			swiper.slides.forEach( ( slide ) => {
-				slide.style.width = '';
+		if ( slidesPerView === 'auto' ) {
+			// Swiper is about to remove the width of the columns and to set the
+			// gap of this screen itself. The row is measured before that.
+			const gap = `${ parseFloat( String( spaceBetween ) ) || 0 }px`;
+			swiper.slides.forEach( ( { style } ) => {
+				if ( params.slidesPerView !== 'auto' ) {
+					style.width = '';
+				}
+				if ( style.marginRight ) {
+					style.marginRight = gap;
+				}
+				if ( style.marginLeft ) {
+					style.marginLeft = gap;
+				}
 			} );
 		}
 		const hasChanged = fitNaturalWidth( el, params );
