@@ -49,6 +49,7 @@ const config = {
 			'@Constants': path.resolve( __dirname, '../src/constants/' ),
 			'@Blocks': path.resolve( __dirname, '../src/blocks/' ),
 			'@Store': path.resolve( __dirname, '../src/store/' ),
+			'@Carousel': path.resolve( __dirname, '../src/carousel/' ),
 		};
 
 		// 2. Add rule for SCSS stylesheets
@@ -68,9 +69,9 @@ const config = {
 			include: path.resolve( __dirname, '../' ),
 		} );
 
-		// 3. Add rule for JavaScript & JSX using WordPress default Babel preset
+		// 3. Add rule for JavaScript, TypeScript & JSX using WordPress default Babel preset
 		webpackConfig.module.rules.push( {
-			test: /\.(js|jsx)$/,
+			test: /\.(js|jsx|ts|tsx)$/,
 			exclude: /node_modules/,
 			use: {
 				loader: 'babel-loader',

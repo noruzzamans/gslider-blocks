@@ -1,0 +1,120 @@
+/*
+ * The script sets the three properties while an image is zoomed. Without them
+ * `transform` is not valid, which makes it `none`: a fitted image gets no layer
+ * of its own.
+ */
+.zenlightbox .zenlightbox-media {
+	transform: translate(var(--zenlightbox-zoom-x), var(--zenlightbox-zoom-y))
+		scale(var(--zenlightbox-zoom-scale));
+	transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.zenlightbox .zenlightbox-media {
+		transition: transform var(--zenlightbox-duration)
+			var(--zenlightbox-easing);
+	}
+}
+
+/* The image is under the hand. */
+.zenlightbox.is-zooming .zenlightbox-media {
+	transition: none;
+}
+
+/* The edge of a zoomed image is the edge of the stage. */
+.zenlightbox.is-zoomed .zenlightbox-image {
+	border-radius: 0;
+}
+
+/*
+ * One pad at the lower end corner, clear of the arrow in the middle of that side.
+ * Its ground can be seen on any picture.
+ */
+.zenlightbox .zenlightbox-pan {
+	display: none;
+}
+
+.zenlightbox.is-zoomed .zenlightbox-pan {
+	position: relative;
+	z-index: 1;
+	display: grid;
+	grid-area: stage;
+	grid-template: auto auto / auto auto auto;
+	gap: 0;
+	place-items: stretch;
+	place-content: start;
+	align-self: end;
+	justify-self: end;
+	box-sizing: border-box;
+	inline-size: auto;
+	min-inline-size: 0;
+	max-inline-size: none;
+	block-size: auto;
+	min-block-size: 0;
+	max-block-size: none;
+	margin-block: 0 max(var(--zenlightbox-edge), env(safe-area-inset-bottom));
+	margin-inline: max(
+		var(--zenlightbox-edge),
+		env(safe-area-inset-left),
+		env(safe-area-inset-right)
+	);
+	padding: 4px;
+	border-radius: 14px;
+	background: var(--zenlightbox-overlay-background);
+	/* Left is left on every page. */
+	direction: ltr;
+}
+
+/* A finger needs the full size, a mouse does not. */
+@media not all and (any-pointer: coarse) {
+	.zenlightbox .zenlightbox-pan-button {
+		min-inline-size: max(24px, min(var(--zenlightbox-control-size), 32px));
+		min-block-size: max(24px, min(var(--zenlightbox-control-size), 32px));
+		padding: 0;
+	}
+}
+
+/*
+ * In a low window the arrow comes down to the group, so the group goes beside
+ * it. On both sides: its own start is always the left one.
+ */
+@media (max-height: 479.98px) {
+	.zenlightbox.is-zoomed .zenlightbox-pan {
+		margin-inline: calc(
+			max(
+					var(--zenlightbox-edge),
+					env(safe-area-inset-left),
+					env(safe-area-inset-right)
+				) + max(24px, var(--zenlightbox-control-size)) +
+				var(--zenlightbox-gap)
+		);
+	}
+}
+
+.zenlightbox .zenlightbox-pan-button--up {
+	grid-area: 1 / 2;
+}
+
+.zenlightbox .zenlightbox-pan-button--down {
+	grid-area: 2 / 2;
+}
+
+.zenlightbox .zenlightbox-pan-button--left {
+	grid-area: 2 / 1;
+}
+
+.zenlightbox .zenlightbox-pan-button--right {
+	grid-area: 2 / 3;
+}
+
+.zenlightbox .zenlightbox-pan-button--right .zenlightbox-icon {
+	rotate: 90deg;
+}
+
+.zenlightbox .zenlightbox-pan-button--down .zenlightbox-icon {
+	rotate: 180deg;
+}
+
+.zenlightbox .zenlightbox-pan-button--left .zenlightbox-icon {
+	rotate: 270deg;
+}

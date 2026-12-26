@@ -2,7 +2,7 @@
 /**
  * Default attribute values for the gslider-blocks/image-slider block.
  *
- * GENERATED FILE. DO NOT EDIT BY HAND. Edit src/blocks/image-slider/attributes.js,
+ * GENERATED FILE. DO NOT EDIT BY HAND. Edit src/blocks/image-slider/attributes.ts,
  * then run `npm run mcp:build` and `npm run defaults:generate`
  * (`npm run build` runs the second one too).
  *
@@ -14,7 +14,7 @@
  *
  * How it is made: scripts/generate-block-defaults.js reads
  * packages/mcp-server/src/core/schemas/image-slider.json, which is extracted from
- * attributes.js, and writes each attribute's `default`. Attributes without a
+ * attributes.ts, and writes each attribute's `default`. Attributes without a
  * default are left out. tests/phpunit/RestApi/BlockParserTest.php fails if this file and the
  * schema disagree.
  *
@@ -40,12 +40,18 @@ return [
 		'Tablet' => 0,
 		'Mobile' => 0,
 	],
+	'slidesPerStep' => [
+		'Desktop' => 1,
+		'Tablet' => 1,
+		'Mobile' => 1,
+	],
 	'speed' => [
 		'Desktop' => 800,
 		'Tablet' => 800,
 		'Mobile' => 800,
 	],
 	'autoplay' => false,
+	'imageSize' => 'full',
 	'enableLazyLoad' => false,
 	'autoplayDelay' => [
 		'Desktop' => 1000,
@@ -53,14 +59,23 @@ return [
 		'Mobile' => 1000,
 	],
 	'infiniteLoop' => true,
+	'rewind' => false,
+	'centeredSlides' => false,
+	'enableRandomOrder' => false,
 	'allowTouchMove' => true,
 	'pauseOnHover' => false,
 	'stopOnLastSlide' => false,
 	'reverseDirection' => false,
 	'carouselEffect' => 'slide',
+	'cardsSlideShadows' => true,
+	'kenBurnsEffect' => 'none',
+	'kenBurnsScale' => [
+		'Desktop' => 1.15,
+		'Tablet' => 1.15,
+		'Mobile' => 1.15,
+	],
 	'mousewheelControl' => false,
 	'keyboardNavigation' => false,
-	'enableHashNavigation' => false,
 	'paginationType' => 'bullets',
 	'dynamicBullets' => false,
 	'showCaption' => [
@@ -128,6 +143,21 @@ return [
 		'Desktop' => 'center',
 		'Tablet' => 'center',
 		'Mobile' => 'center',
+	],
+	'imageAspectRatio' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'imageFit' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'imagePosition' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
 	],
 	'imageMaxWidth' => [
 		'Desktop' => '',
@@ -237,6 +267,8 @@ return [
 	'imageBoxShadowCssValue' => '',
 	'imageBoxShadowHoverValues' => [],
 	'imageBoxShadowHoverCssValue' => '',
+	'imageCaptionPosition' => '',
+	'imageCaptionGradient' => false,
 	'imageCaptionFontFamily' => '',
 	'imageCaptionFontSize' => [
 		'Desktop' => '',
@@ -1186,4 +1218,40 @@ return [
 	'globalBoxShadowCssValue' => '',
 	'globalBoxShadowHoverValues' => [],
 	'globalBoxShadowHoverCssValue' => '',
+	'showThumbnails' => [
+		'Desktop' => false,
+		'Tablet' => false,
+		'Mobile' => false,
+	],
+	'thumbnailPosition' => [
+		'Desktop' => 'below',
+		'Tablet' => 'below',
+		'Mobile' => 'below',
+	],
+	'thumbnailsPerView' => [
+		'Desktop' => 6,
+		'Tablet' => 5,
+		'Mobile' => 4,
+	],
+	'thumbnailGap' => [
+		'Desktop' => 10,
+		'Tablet' => 10,
+		'Mobile' => 8,
+	],
+	'thumbnailHeight' => [
+		'Desktop' => 72,
+		'Tablet' => 64,
+		'Mobile' => 48,
+	],
+	'thumbnailBorderRadius' => [
+		'Desktop' => 8,
+		'Tablet' => 8,
+		'Mobile' => 8,
+	],
+	'thumbnailInactiveOpacity' => [
+		'Desktop' => 0.6,
+		'Tablet' => 0.6,
+		'Mobile' => 0.6,
+	],
+	'thumbnailActiveBorderColor' => '',
 ];
