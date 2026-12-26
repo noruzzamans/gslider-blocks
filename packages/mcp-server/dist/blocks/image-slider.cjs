@@ -3049,10 +3049,11 @@ var thumbnailGapOf = ({ thumbnailGap }, device) => {
   const gap = parseFloat(String(thumbnailGap?.[device]));
   return gap >= 0 ? gap : thumbnailAttributes_default.thumbnailGap.default[device];
 };
+var hasThumbnails = ({
+  showThumbnails
+}) => showThumbnails?.Desktop === true || showThumbnails?.Tablet === true || showThumbnails?.Mobile === true;
 var renderThumbnailStrip = (attributes2, slides, isVideo) => {
-  const { showThumbnails } = attributes2;
-  const isOn = showThumbnails?.Desktop === true || showThumbnails?.Tablet === true || showThumbnails?.Mobile === true;
-  if (!isOn || slides.length < 2) {
+  if (!hasThumbnails(attributes2) || slides.length < 2) {
     return null;
   }
   const settings = {
@@ -5150,6 +5151,51 @@ var buildSlowZoom = (attributes2, device) => {
 };
 var buildSlowZoomStyles_default = buildSlowZoom;
 
+// ../../src/blocks/image-slider/styling/buildThumbnailStyles.ts
+var buildThumbnails = (attributes2, device) => {
+  if (!hasThumbnails(attributes2)) {
+    return "";
+  }
+  const {
+    blockId,
+    showThumbnails,
+    thumbnailActiveBorderColor: ringColor
+  } = attributes2;
+  const wrapper = `.${blockId}.gslider-image-slider-wrapper.has-thumb-strip`;
+  if (showThumbnails[device] !== true) {
+    return `
+        ${wrapper} {
+            --gslider-thumbs-display: none;
+            --gslider-thumb-height: 0px;
+            --gslider-thumb-gap: 0px;
+        }
+	`;
+  }
+  const numberOf = (name, min) => {
+    const value = parseFloat(String(attributes2[name]?.[device]));
+    return value >= min ? value : thumbnailAttributes_default[name].default[device];
+  };
+  return `
+        ${wrapper} {
+            --gslider-thumbs-display: grid;
+            --gslider-thumb-gap: 12px;
+            --gslider-thumb-columns: ${numberOf("thumbnailsPerView", 1)};
+            --gslider-thumb-space: ${thumbnailGapOf(attributes2, device)}px;
+            --gslider-thumb-height: ${numberOf("thumbnailHeight", 1)}px;
+            --gslider-thumb-radius: ${numberOf(
+    "thumbnailBorderRadius",
+    0
+  )}px;
+            --gslider-thumb-opacity: ${numberOf(
+    "thumbnailInactiveOpacity",
+    0
+  )};
+            ${ringColor ? `--gslider-thumb-ring: ${ringColor};` : ""}
+        }
+	`;
+};
+var buildThumbnailStyles_default = buildThumbnails;
+
 // ../../src/blocks/image-slider/styling.ts
 var generateImageSliderStyle = (attributes2) => {
   const imageSliderCSS = `
@@ -5169,6 +5215,8 @@ var generateImageSliderStyle = (attributes2) => {
 
         ${buildSlowZoomStyles_default(attributes2, "Desktop")}
 
+        ${buildThumbnailStyles_default(attributes2, "Desktop")}
+
         @media only screen and (max-width: 1024px) {
 
             ${buildGlobalTablet(attributes2)}
@@ -5186,6 +5234,8 @@ var generateImageSliderStyle = (attributes2) => {
             ${buildPaginationTablet(attributes2)}
 
             ${buildSlowZoomStyles_default(attributes2, "Tablet")}
+
+            ${buildThumbnailStyles_default(attributes2, "Tablet")}
         }
         
         @media only screen and (max-width: 767px) {
@@ -5205,6 +5255,8 @@ var generateImageSliderStyle = (attributes2) => {
             ${buildPaginationMobile(attributes2)}
 
             ${buildSlowZoomStyles_default(attributes2, "Mobile")}
+
+            ${buildThumbnailStyles_default(attributes2, "Mobile")}
         }
     `;
   return `${imageSliderCSS}`.replace(/\s+/g, " ").trim();
