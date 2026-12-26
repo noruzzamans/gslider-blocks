@@ -34,6 +34,9 @@
       "textEdited": {
         "type": "boolean"
       },
+      "hidden": {
+        "type": "boolean"
+      },
       "link": {
         "type": "string"
       },
@@ -308,6 +311,9 @@
             "type": "boolean"
           },
           "textEdited": {
+            "type": "boolean"
+          },
+          "hidden": {
             "type": "boolean"
           },
           "link": {

@@ -2650,6 +2650,8 @@ var attributes = {
         altDecorative: { type: "boolean" },
         /** Keeps its caption and alt when the gallery is opened again */
         textEdited: { type: "boolean" },
+        /** Only in the editor. A slide that is shown has no such key */
+        hidden: { type: "boolean" },
         link: { type: "string" },
         caption: { type: "string" },
         tooltipText: { type: "string" },
@@ -2953,6 +2955,10 @@ var hasSlowZoom = ({
   kenBurnsEffect
 }) => kenBurnsEffect === "in" || kenBurnsEffect === "out";
 
+// ../../src/blocks/image-slider/visibleSlides.ts
+var visibleSlides = (images) => images.filter(({ hidden }) => hidden !== true);
+var visibleSlides_default = visibleSlides;
+
 // ../../src/blocks/image-slider/save.tsx
 var import_jsx_runtime3 = require("react/jsx-runtime");
 var VIDEO_ID_PATTERNS = {
@@ -3008,6 +3014,9 @@ function Save({ attributes: attributes2 }) {
     enableLazyLoad,
     enableRandomOrder
   } = attributes2;
+  const shownImages = visibleSlides_default(images);
+  const hasSlides = shownImages.length > 0;
+  const isShuffled = enableRandomOrder && hasSlides;
   const trimmedGlobalClass = globalClass?.trim();
   const blockProps = import_block_editor.useBlockProps.save({
     className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}`,
@@ -3110,7 +3119,7 @@ function Save({ attributes: attributes2 }) {
     alt: item.alt,
     decorative: item.altDecorative,
     linked,
-    fallback: `${kind} ${images.indexOf(item) + 1}`
+    fallback: `${kind} ${shownImages.indexOf(item) + 1}`
   });
   const renderItemMedia = (item) => {
     if (isExternalVideo(item)) {
@@ -3199,11 +3208,11 @@ function Save({ attributes: attributes2 }) {
       ...lightboxDevices && {
         "data-slide-lightbox": lightboxDevices
       },
-      ...enableRandomOrder && { "data-random-order": "true" },
+      ...isShuffled && { "data-random-order": "true" },
       children: [
         /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "swiper", role: "region", "aria-label": "Image Slider", children: [
-          showsPlayPause(attributes2) && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(PlayPauseButton_default, {}),
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-wrapper", children: images.map((item) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: `swiper-slide`, children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "gslider-image-slider-content-wrapper", children: [
+          hasSlides && showsPlayPause(attributes2) && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(PlayPauseButton_default, {}),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "swiper-wrapper", children: shownImages.map((item) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: `swiper-slide`, children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "gslider-image-slider-content-wrapper", children: [
             /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
               "div",
               {
