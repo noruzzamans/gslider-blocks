@@ -767,11 +767,16 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
 	// One row, and no line for the dots on top of the height.
 	&.has-rows > .swiper:not(.swiper-initialized, .gslider-post-thumbs) > .swiper-wrapper {
 		display: flex;
+		// The slides have a margin instead.
+		gap: 0;
 	}
 
-	&.has-rows.is-caption-below > .swiper:has(> #{$dots}) {
-		box-sizing: border-box;
-		padding-block-end: 0;
+	@include stacked-on($device) {
+
+		&.has-rows > .swiper:has(> #{$dots}) {
+			box-sizing: border-box;
+			padding-block-end: 0;
+		}
 	}
 }
 
