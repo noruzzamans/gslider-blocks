@@ -109,5 +109,9 @@ export const followDirection = ( swiper: Swiper ) => {
 					vertical
 				)
 			);
+		// Several rows make the track as wide as all their columns. Swiper leaves
+		// that on a vertical track, and each slide would be as wide. Where the
+		// slides stand in rows again, it sets the width again.
+		swiper.wrapperEl.style.width = '';
 	} );
 };
