@@ -419,6 +419,29 @@ const PAGES = {
 			} ) ),
 		],
 	],
+	'image-marquee': [
+		[
+			'image-slider',
+			{
+				carouselMode: 'marquee',
+				marqueeSpeed: allDevices( 2000 ),
+				showPlayPause: true,
+				carouselPerColumn: allDevices( 4 ),
+			},
+			times( 12, ( n ) => ( {
+				...SLIDES[ 'image-slider' ][ ( n - 1 ) % 6 ],
+				alt: `Image ${ n }`,
+			} ) ),
+		],
+	],
+	// As many images as columns: it would have a hole.
+	'image-marquee-few': [
+		[
+			'image-slider',
+			{ carouselMode: 'marquee', carouselPerColumn: allDevices( 3 ) },
+			SLIDES[ 'image-slider' ].slice( 0, 3 ),
+		],
+	],
 	// From the last slide back to the first, without a loop.
 	'image-rewind': [
 		[ 'image-slider', { infiniteLoop: false, rewind: true } ],

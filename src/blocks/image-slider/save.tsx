@@ -1,11 +1,13 @@
 import { useBlockProps } from '@wordpress/block-editor';
 import { autoWidthClasses, autoWidthOf, perViewFor } from '@Carousel/autoWidth';
 import { resolveAlt } from '@Carousel/imageAlt';
+import { marqueeSpeedOf } from '@Carousel/marquee';
 import { cleanSlideHash } from '@Carousel/slideHash';
 import PlayPauseButton from '@Carousel/PlayPauseButton';
 import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
 import renderSVG from '@Utils/savedIcon';
 import captionClasses from './captionClasses';
+import { isMarquee, withMarquee } from './marquee';
 import { showsPlayPause } from './playPause';
 import showsProgressLine from './progressLine';
 import { effectToSave } from './slideEffect';
@@ -34,7 +36,8 @@ const isVideo = ( item: SliderImage ) =>
 	isExternalVideo( item ) ||
 	( isFileVideo( item ) && ! isBackgroundVideo( item ) );
 
-export default function Save( { attributes }: SaveProps ) {
+export default function Save( { attributes: chosen }: SaveProps ) {
+	const attributes = withMarquee( chosen );
 	const {
 		blockId,
 		carouselAutoWidth,
@@ -98,6 +101,9 @@ export default function Save( { attributes }: SaveProps ) {
 	// Not without slides: the server gives no other slider the early image then.
 	const isShuffled = enableRandomOrder && hasSlides;
 
+	const marqueeSpeed =
+		isMarquee( attributes ) && marqueeSpeedOf( attributes.marqueeSpeed );
+
 	const trimmedGlobalClass = globalClass?.trim();
 
 	const autoWidth = autoWidthOf( carouselAutoWidth );
@@ -123,7 +129,9 @@ export default function Save( { attributes }: SaveProps ) {
 			thumbnailStrip ? ' has-thumb-strip' : ''
 		}${
 			hasSlowZoom( attributes ) ? ' has-ken-burns' : ''
-		}${ autoWidthClasses( autoWidth ) }`,
+		}${ autoWidthClasses( autoWidth ) }${
+			isMarquee( attributes ) ? ' is-mode-marquee' : ''
+		}`,
 		...( globalID ? { id: globalID } : {} ),
 	} );
 
@@ -422,6 +430,9 @@ export default function Save( { attributes }: SaveProps ) {
 				'data-transition-style': creativeTransitionStyle,
 			} ) }
 			{ ...( isShuffled && { 'data-random-order': 'true' } ) }
+			{ ...( marqueeSpeed && {
+				'data-marquee-speed': `${ marqueeSpeed.Desktop } ${ marqueeSpeed.Tablet } ${ marqueeSpeed.Mobile }`,
+			} ) }
 		>
 			<div className="swiper" role="region" aria-label="Image Slider">
 				{ hasSlides && showsPlayPause( attributes ) && (

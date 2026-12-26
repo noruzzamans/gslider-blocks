@@ -121,6 +121,24 @@ const settingsAttributes = {
 		type: 'boolean',
 		default: false,
 	},
+	/** `carousel`, or `marquee` for one row that never stops. */
+	carouselMode: {
+		type: 'string',
+		default: 'carousel',
+	},
+	/** Milliseconds for one slide to pass in a marquee. */
+	marqueeSpeed: {
+		type: 'object',
+		default: {
+			Desktop: 6000,
+			Tablet: 6000,
+			Mobile: 6000,
+		},
+	},
+	marqueePauseOnHover: {
+		type: 'boolean',
+		default: true,
+	},
 	carouselEffect: {
 		type: 'string',
 		default: 'slide',

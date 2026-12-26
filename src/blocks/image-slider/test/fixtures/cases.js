@@ -780,6 +780,36 @@ export const savedCases = [
 		paginationPositionType: 'outside',
 		images: [ SLIDE.linked, SLIDE.caption, SLIDE.tooltip ],
 	} ),
+
+	slider( 'marquee', { carouselMode: 'marquee', showPlayPause: true } ),
+	slider( 'marquee-no-hover', {
+		carouselMode: 'marquee',
+		marqueePauseOnHover: false,
+		pauseOnHover: true,
+		marqueeSpeed: { Desktop: 9000, Tablet: '4000', Mobile: '' },
+		reverseDirection: true,
+	} ),
+	// None of them has a place in a row that never stops.
+	slider( 'marquee-with-other-modes', {
+		carouselMode: 'marquee',
+		carouselEffect: 'cards',
+		kenBurnsEffect: 'in',
+		centeredSlides: true,
+		stopOnLastSlide: true,
+		showThumbnails: onDevices( ...DEVICES ),
+		showAutoplayProgress: true,
+		carouselAutoWidth: onDevices( ...DEVICES ),
+		enableHashNavigation: true,
+		images: [
+			{ ...SLIDE.linked, slideHash: 'one' },
+			SLIDE.caption,
+			SLIDE.tooltip,
+		],
+	} ),
+	slider( 'marquee-creative', {
+		carouselMode: 'marquee',
+		carouselEffect: 'creative',
+	} ),
 ];
 
 export default [
@@ -983,6 +1013,16 @@ export default [
 			Tablet: '',
 			Mobile: 'bottom right',
 		},
+	} ),
+	slider( 'marquee-outside-controls', {
+		carouselMode: 'marquee',
+		kenBurnsEffect: 'in',
+		showThumbnails: onDevices( ...DEVICES ),
+		navigationArrowPositionType: 'outside',
+		paginationPositionType: 'outside',
+		globalMarginDesktopCssStyle: '1px 2px 3px 4px',
+		globalPaddingDesktopCssStyle: '5px 6px 7px 8px',
+		globalMarginTabletCssStyle: '9px',
 	} ),
 	slider( 'position-without-fit', {
 		imagePosition: {

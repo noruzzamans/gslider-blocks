@@ -725,6 +725,7 @@ class BlockParserTest {
 		$this->test_flexi_grab_cursor();
 		$this->test_image_slider_missing_devices();
 		$this->test_image_slider_hidden_slides();
+		$this->test_image_slider_marquee();
 		$this->test_post_carousel_normalization();
 		$this->test_post_carousel_host_post_context_and_restoration();
 		$this->test_product_carousel_without_woocommerce();
@@ -1252,6 +1253,27 @@ class BlockParserTest {
 
 		$none = $this->normalize( [ 'images' => [ $images[1] ] ], 'gslider-blocks/image-slider' );
 		$this->assert_true( 0 === $none['totalSlides'] && [] === $none['slides'] && [] === $none['attrs']['images'], 'image-slider: all slides can be hidden' );
+	}
+
+	/**
+	 * A marquee is saved as a standard slider, and a consumer can read from the attributes that it is one.
+	 *
+	 * @return void
+	 */
+	public function test_image_slider_marquee(): void {
+		$standard = $this->normalize( [], 'gslider-blocks/image-slider' );
+		$this->assert_true( 'carousel' === $standard['attrs']['carouselMode'], 'image-slider: a slider without the mode is a standard one' );
+
+		$marquee = [
+			'carouselMode'        => 'marquee',
+			'marqueeSpeed'        => [ 'Desktop' => 9000, 'Tablet' => 6000, 'Mobile' => 3000 ],
+			'marqueePauseOnHover' => false,
+		];
+		$slider  = $this->normalize( $marquee, 'gslider-blocks/image-slider' );
+		$this->assert_true( $standard['swiperConfig'] === $slider['swiperConfig'], 'image-slider: a marquee has the standard settings' );
+		foreach ( $marquee as $name => $value ) {
+			$this->assert_true( $value === $slider['attrs'][ $name ], "image-slider: {$name} is in the attributes" );
+		}
 	}
 
 	/**

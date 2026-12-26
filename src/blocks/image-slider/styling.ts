@@ -34,17 +34,20 @@ import {
 	buildPaginationTablet,
 	buildPaginationMobile,
 } from './styling/buildPaginationStyles';
+import buildMarquee from './styling/buildMarqueeStyles';
 import buildProgressLine from './styling/buildProgressLineStyles';
 import buildSlowZoom from './styling/buildSlowZoomStyles';
 import buildThumbnails from './styling/buildThumbnailStyles';
+import { withMarquee } from './marquee';
 import type { ImageSliderAttributes } from './types';
 
 /**
  * Generate block styles from attributes
- * @param attributes - Block attributes
+ * @param chosen - Block attributes
  * @return CSS string
  */
-const generateImageSliderStyle = ( attributes: ImageSliderAttributes ) => {
+const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
+	const attributes = withMarquee( chosen );
 	/** Start All Block Style */
 	const imageSliderCSS = `
         ${ buildGlobalDesktop( attributes ) }
@@ -67,6 +70,8 @@ const generateImageSliderStyle = ( attributes: ImageSliderAttributes ) => {
 
         ${ buildProgressLine( attributes, 'Desktop' ) }
 
+        ${ buildMarquee( attributes, 'Desktop' ) }
+
         @media only screen and (max-width: 1024px) {
 
             ${ buildGlobalTablet( attributes ) }
@@ -88,6 +93,8 @@ const generateImageSliderStyle = ( attributes: ImageSliderAttributes ) => {
             ${ buildThumbnails( attributes, 'Tablet' ) }
 
             ${ buildProgressLine( attributes, 'Tablet' ) }
+
+            ${ buildMarquee( attributes, 'Tablet' ) }
         }
         
         @media only screen and (max-width: 767px) {
@@ -111,6 +118,8 @@ const generateImageSliderStyle = ( attributes: ImageSliderAttributes ) => {
             ${ buildThumbnails( attributes, 'Mobile' ) }
 
             ${ buildProgressLine( attributes, 'Mobile' ) }
+
+            ${ buildMarquee( attributes, 'Mobile' ) }
         }
     `;
 	/** End All Block Style */

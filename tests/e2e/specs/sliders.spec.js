@@ -669,6 +669,94 @@ test( 'the marquee stops at once under the pointer and moves on after it', async
 } );
 
 /**
+ * Tells where the row of a marquee is.
+ *
+ * @param {Slider} slider The slider.
+ * @return {Function} Gives the position of the first slide.
+ */
+const positionOf = ( slider ) => () =>
+	slider.track
+		.locator( '.swiper-slide' )
+		.first()
+		.evaluate( ( slide ) => slide.getBoundingClientRect().x );
+
+test( 'the image marquee moves, stops under the pointer and with its button', async ( {
+	page,
+} ) => {
+	await page.emulateMedia( { reducedMotion: 'no-preference' } );
+	await page.goto( '/image-marquee/' );
+	const slider = new Slider( page, 'image-slider' );
+	// It rests out of view.
+	await slider.track.scrollIntoViewIfNeeded();
+	const left = positionOf( slider );
+	const moves = async () => {
+		const before = await left();
+		await expect.poll( left ).not.toBe( before );
+	};
+	const standsStill = async () => {
+		const held = await left();
+		await page.waitForTimeout( 1000 );
+		expect( await left() ).toBe( held );
+	};
+
+	await moves();
+	await expect( slider.next ).toBeHidden();
+	await expect( slider.dots ).toHaveCount( 0 );
+	expect( await slider.inView(), 'no empty slot' ).not.toContain( '' );
+
+	await slider.track.hover( { position: { x: 200, y: 60 }, force: true } );
+	await standsStill();
+	await page.mouse.move( 0, 0 );
+	await moves();
+
+	const button = slider.root.locator( '.gslider-play-pause' );
+	await button.click();
+	await page.mouse.move( 0, 0 );
+	await standsStill();
+	await button.click();
+	await page.mouse.move( 0, 0 );
+	await moves();
+} );
+
+for ( const when of [ 'from the start', 'later' ] ) {
+	test( `reduced motion ${ when } makes the image marquee a standard slider`, async ( {
+		page,
+	} ) => {
+		if ( when === 'later' ) {
+			await page.emulateMedia( { reducedMotion: 'no-preference' } );
+			await page.goto( '/image-marquee/' );
+			const marquee = new Slider( page, 'image-slider' );
+			await marquee.track.scrollIntoViewIfNeeded();
+			const left = positionOf( marquee );
+			const start = await left();
+			await expect.poll( left ).not.toBe( start );
+			await page.emulateMedia( { reducedMotion: 'reduce' } );
+		} else {
+			await page.emulateMedia( { reducedMotion: 'reduce' } );
+			await page.goto( '/image-marquee/' );
+		}
+		const slider = await new Slider( page, 'image-slider' ).ready();
+		const left = positionOf( slider );
+		const still = await left();
+		await page.waitForTimeout( 1000 );
+		expect( await left() ).toBe( still );
+
+		const before = await slider.view();
+		expect( await slider.press( slider.next ) ).not.toEqual( before );
+		await expect( slider.dots ).toHaveCount( 12 );
+	} );
+}
+
+test( 'an image marquee with too few images is a standard slider', async ( {
+	page,
+} ) => {
+	await page.goto( '/image-marquee-few/' );
+	const slider = await new Slider( page, 'image-slider' ).ready();
+	await expect( slider.root ).not.toHaveClass( /is-mode-marquee/ );
+	expect( await slider.view() ).toHaveLength( 3 );
+} );
+
+/**
  * Waits until the ticker has shown a number of headlines on its own.
  *
  * @param {Slider} slider The news ticker.

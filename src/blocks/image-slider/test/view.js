@@ -1304,6 +1304,179 @@ describe( 'view script of the Image Slider', () => {
 		} );
 	} );
 
+	describe( 'as a marquee', () => {
+		// Three images in one column.
+		const page = ( file = 'marquee', change = ( html ) => html ) =>
+			change(
+				readFileSync(
+					join( __dirname, 'fixtures/save', `${ file }.html` ),
+					'utf8'
+				)
+			);
+		const withColumns = ( count ) => ( html ) =>
+			html.replaceAll(
+				'&quot;slidesPerView&quot;:1,',
+				`&quot;slidesPerView&quot;:${ count },`
+			);
+		const hover = ( wrapper, type ) => {
+			const event = new window.Event( type );
+			event.pointerType = 'mouse';
+			wrapper.querySelector( '.swiper' ).dispatchEvent( event );
+		};
+
+		beforeEach( () => {
+			window.DOMMatrix = function () {
+				Object.assign( this, { m41: -40, m42: 0 } );
+			};
+			for ( const name of [ 'setTransition', 'setTranslate' ] ) {
+				FakeSwiper.prototype[ name ] = jest.fn();
+			}
+		} );
+
+		afterEach( () => {
+			delete window.DOMMatrix;
+			delete FakeSwiper.prototype.setTransition;
+			delete FakeSwiper.prototype.setTranslate;
+		} );
+
+		it( 'starts Swiper with the settings of a marquee', () => {
+			load( page( 'marquee-no-hover' ) );
+			const { settings } = last();
+			expect( settings ).toMatchObject( {
+				loop: true,
+				speed: 9000,
+				allowTouchMove: false,
+				navigation: { enabled: false },
+				pagination: { enabled: false },
+				autoplay: {
+					delay: 0,
+					pauseOnMouseEnter: false,
+					reverseDirection: true,
+				},
+				watchSlidesProgress: true,
+			} );
+			const { breakpoints } = settings;
+			expect( breakpoints[ 1025 ].speed ).toBe( 9000 );
+			expect( breakpoints[ 768 ].speed ).toBe( 4000 );
+			expect( breakpoints[ 0 ].speed ).toBe( 6000 );
+			// A loop: false of fitLoop() would win over the one above.
+			expect( breakpoints[ 1025 ] ).not.toHaveProperty( 'loop' );
+		} );
+
+		it( 'stops in place under the pointer', () => {
+			const wrapper = load( page() );
+			const { swiper, settings } = last();
+			swiper.wrapperEl = wrapper.querySelector( '.swiper-wrapper' );
+			// The shared code does it, not Swiper.
+			expect( settings.autoplay.pauseOnMouseEnter ).toBe( false );
+			hover( wrapper, 'pointerenter' );
+			expect( swiper.setTransition ).toHaveBeenCalledWith( 0 );
+			expect( swiper.setTranslate ).toHaveBeenCalledWith( -40 );
+			expect( swiper.autoplay.running ).toBe( false );
+		} );
+
+		it( 'moves on under the pointer without that setting', () => {
+			const wrapper = load( page( 'marquee-no-hover' ) );
+			hover( wrapper, 'pointerenter' );
+			expect( last().swiper.autoplay.running ).toBe( true );
+		} );
+
+		it( 'moves on after a video with the play button', () => {
+			const wrapper = load( page() );
+			const { swiper } = last();
+			swiper.wrapperEl = wrapper.querySelector( '.swiper-wrapper' );
+			swiper.slidesGrid = [ 0, 100, 200 ];
+			const image = wrapper.querySelector( '.gslider-image-item img' );
+			image.outerHTML =
+				'<div class="gslider-embed-video" data-embed-type="file" data-embed-id="https://example.com/a.mp4"><button class="gslider-embed-video-play"></button></div>';
+			wrapper.querySelector( '.gslider-embed-video-play' ).click();
+			const pause = jest.fn();
+			wrapper.querySelector( 'video' ).pause = pause;
+			expect( swiper.autoplay.running ).toBe( false );
+
+			const button = wrapper.querySelector( '.gslider-play-pause' );
+			button.click();
+			expect( pause ).not.toHaveBeenCalled();
+			button.click();
+			expect( pause ).toHaveBeenCalled();
+			// Still in view, and it holds the row no more.
+			swiper.emit( 'slideChange' );
+			expect( swiper.el.dataset ).not.toHaveProperty(
+				'embedAutoplayStopped'
+			);
+		} );
+
+		it( 'is the standard slider with reduced motion', () => {
+			isReduced = true;
+			const wrapper = load( page() );
+			const { settings } = last();
+			const { breakpoints } = JSON.parse(
+				wrapper.dataset.swiperSettings
+			);
+			expect( settings ).toMatchObject( {
+				autoplay: false,
+				speed: 0,
+				allowTouchMove: true,
+				navigation: { enabled: true },
+				pagination: { enabled: true },
+			} );
+			expect( settings.breakpoints[ 1025 ].slidesPerView ).toBe(
+				breakpoints[ 1025 ].slidesPerView
+			);
+		} );
+
+		it( 'changes when reduced motion is turned on and off', () => {
+			load( page() );
+			const marquee = last().swiper;
+			marquee.realIndex = 2;
+			// Swiper adds it, and does not take it away.
+			const { classList } = last().element;
+			classList.add( 'swiper-navigation-disabled' );
+			changeMotion( true );
+			expect( marquee.destroyed ).toBe( true );
+			expect( classList.contains( 'swiper-navigation-disabled' ) ).toBe(
+				false
+			);
+			expect( created ).toHaveLength( 2 );
+
+			const { swiper: standard, settings } = last();
+			expect( settings.navigation.enabled ).toBe( true );
+			expect( settings.allowTouchMove ).toBe( true );
+			expect( standard.slideToLoop ).toHaveBeenCalledWith( 2, 0, false );
+			expect( standard.autoplay.running ).toBe( false );
+
+			changeMotion( false );
+			expect( created ).toHaveLength( 3 );
+			expect( last().settings.navigation ).toEqual( { enabled: false } );
+			expect( last().swiper.autoplay.running ).toBe( true );
+		} );
+
+		it( 'does not create a standard slider again for reduced motion', () => {
+			load( saved( '1.2.3-default.html' ) );
+			changeMotion( true );
+			expect( created ).toHaveLength( 1 );
+		} );
+
+		it.each( [
+			[ 2, true ],
+			[ 2.5, false ],
+			[ 3, false ],
+		] )(
+			'with three images in %s columns it runs: %s',
+			( columns, runs ) => {
+				const wrapper = load(
+					page( 'marquee', withColumns( columns ) )
+				);
+				expect( wrapper.classList.contains( 'is-mode-marquee' ) ).toBe(
+					runs
+				);
+				const { navigation, autoplay } = last().settings;
+				expect( navigation.enabled ).toBe( ! runs );
+				expect( autoplay.delay ).toBe( runs ? 0 : undefined );
+			}
+		);
+	} );
+
 	it( 'names the controls in the language of the site', () => {
 		const wrapper = load(
 			saved( '1.1.9-default.html', { delay: 3000 } ).replace(

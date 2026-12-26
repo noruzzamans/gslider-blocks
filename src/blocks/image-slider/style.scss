@@ -7,6 +7,7 @@
 @use "../../carousel/styles/focus-ring" as *;
 @use "../../carousel/styles/hit-area";
 @use "../../carousel/styles/ken-burns";
+@use "../../carousel/styles/modes";
 @use "../../carousel/styles/play-pause";
 @use "../../carousel/styles/play-pause-saved";
 @use "../../carousel/styles/pre-init";
@@ -267,6 +268,25 @@
 		.gslider-image-item[data-hover-effect]:hover,
 		.gslider-image-item[data-hover-effect]:hover img {
 			transform: none !important;
+		}
+	}
+}
+
+/*
+ * A visitor who asks for reduced motion gets the standard slider with its
+ * arrows and dots. In the marquee they would leave empty room: outside the
+ * slider they replace the padding and the bottom margin of the block. Four
+ * classes, as those rules have three.
+ */
+@media (prefers-reduced-motion: no-preference) {
+
+	.gslider-image-slider-wrapper {
+
+		@include modes.marquee(".swiper-pagination-image-slider");
+
+		&.is-mode-marquee.is-mode-marquee.is-mode-marquee {
+			margin-bottom: var(--gslider-marquee-margin-bottom, 0);
+			padding: var(--gslider-marquee-padding, 0);
 		}
 	}
 }

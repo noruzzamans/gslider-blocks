@@ -7,11 +7,11 @@ import { initEmbedVideos, stopEmbedAutoplay } from '@Carousel/embedVideo';
 import { fitLoop, keepSwipeInOrder } from '@Carousel/fitColumns';
 import initFocusHold from '@Carousel/focusHold';
 import { keepFocusedSlideInView } from '@Carousel/focusScroll';
+import initHoverHold from '@Carousel/hoverHold';
 import bindKenBurns from '@Carousel/kenBurns';
 import hasKeyboardControls from '@Carousel/keyboardControls';
 import { applyA11yLabels, readLabels } from '@Carousel/labels';
 import { LEGACY_FLAG_ATTRIBUTE } from '@Carousel/lightbox';
-import getMotionControl from '@Carousel/motionControl';
 import bindAutoplayProgress from '@Carousel/autoplayProgress';
 import initPlayPause from '@Carousel/playPause';
 import { createPlayPause, namePlayPause } from '@Carousel/playPauseNames';
@@ -35,6 +35,7 @@ import initAllSlides from './allSlides';
 import {
 	guardAutoplay,
 	initVideoHolds,
+	pauseVideosOnPlay,
 	syncVideoHold,
 	syncVideos,
 } from './autoplayHolds';
@@ -51,6 +52,13 @@ import keepLoopOrder from './loopOrder';
 import { fitNaturalWidth, keepNaturalWidthFitted } from './naturalWidth';
 import randomizeOrder from './randomOrder';
 import rewindByKeyboard from './rewindKeys';
+import {
+	checkMarquee,
+	isMarqueeSlider,
+	motionOf,
+	stopMarqueeForReducedMotion,
+	withRunningMarquee,
+} from './runMarquee';
 import { withSlideEffect } from './slideEffect';
 import getThumbnails from './thumbnails';
 
@@ -195,7 +203,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		swiperEl: SwiperElement,
 		saved: SwiperOptions & { pagination?: PaginationOptions }
 	) {
-		const settings: typeof saved = withSlideEffect( saved );
+		let settings: typeof saved = withSlideEffect( saved );
 		const sliderContainer = swiperEl.closest< HTMLElement >(
 			'.gslider-image-slider-wrapper'
 		)!;
@@ -267,6 +275,9 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			settings.on = { ...settings.on, beforeLoopFix: keepLoopFilled };
 		}
 
+		// It goes on looping where fitLoop() rewinds: checkMarquee() counted.
+		settings = withRunningMarquee( settings, sliderContainer );
+
 		// Swiper moves to a slide that gets the focus, unless it knows that the
 		// slide is in view next to the active one.
 		settings.watchSlidesProgress = true;
@@ -278,7 +289,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		syncVideoHold( swiperEl );
 		// There is no Swiper at this moment, so this is true only when something
 		// holds the slider, such as the open lightbox.
-		const isHeld = getMotionControl( swiperEl, false ).hasMotion();
+		const isHeld = motionOf( swiperEl ).hasMotion();
 		// A slider that is created again keeps its strip of thumbnails.
 		const thumbnails = getThumbnails( sliderContainer, Swiper );
 		if ( thumbnails ) {
@@ -354,8 +365,19 @@ document.addEventListener( 'DOMContentLoaded', () => {
 								caption.removeAttribute( 'aria-live' )
 							);
 
+						// Before anything asks whether it is a marquee.
+						checkMarquee(
+							sliderContainer,
+							settings,
+							countSlides( swiperEl )
+						);
 						registerReducedMotionSwiper(
 							sliderContainer,
+							ImageSwiper
+						);
+						stopMarqueeForReducedMotion(
+							sliderContainer,
+							swiperEl,
 							ImageSwiper
 						);
 						const swiper = new ImageSwiper( swiperEl, settings );
@@ -379,7 +401,10 @@ document.addEventListener( 'DOMContentLoaded', () => {
 						initSlideVisibility( swiper, sliderContainer, {
 							reachAll,
 						} );
-						initVisibilityHold( sliderContainer, swiperEl );
+						initVisibilityHold( sliderContainer, swiperEl, {
+							isMarquee: isMarqueeSlider( sliderContainer ),
+						} );
+						initHoverHold( sliderContainer );
 						watchFocus( sliderContainer );
 						letTabThrough( sliderContainer, swiperEl, reachAll );
 						initAllSlides( swiperEl, reachAll );
@@ -401,6 +426,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 								playPause,
 								readLabels( sliderContainer )
 							);
+							pauseVideosOnPlay( sliderContainer, swiperEl );
 							initPlayPause( sliderContainer, {
 								// A looping video goes on when autoplay ends,
 								// so the button still has to pause it.
