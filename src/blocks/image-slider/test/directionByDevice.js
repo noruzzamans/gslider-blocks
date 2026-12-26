@@ -1,7 +1,19 @@
 /**
+ * External dependencies
+ */
+import { readFileSync } from 'fs';
+
+/**
  * Internal dependencies
  */
 import { followDirection, withDirections } from '../directionByDevice';
+
+// The file that a page loads. It only sets a global.
+const loadSwiper = () =>
+	// eslint-disable-next-line no-new-func
+	new Function(
+		`${ readFileSync( 'assets/js/swiper-bundle.min.js' ) }\nreturn Swiper;`
+	)();
 
 const wrapperWith = ( classes ) => {
 	document.body.innerHTML = `<div class="gslider-image-slider-wrapper ${ classes }"><div class="swiper"></div><div class="swiper-pagination-progressbar"></div></div>`;
@@ -20,10 +32,11 @@ const settings = {
 	},
 };
 
-const { innerWidth } = window;
+const { innerWidth, matchMedia } = window;
 
 afterEach( () => {
 	window.innerWidth = innerWidth;
+	window.matchMedia = matchMedia;
 } );
 
 it( 'changes nothing for a slider with one direction', () => {
@@ -85,6 +98,7 @@ it( 'follows Swiper from one direction to the other', () => {
 		on: ( event, listener ) => {
 			change = listener;
 		},
+		wrapperEl: document.createElement( 'div' ),
 	} );
 
 	change();
@@ -95,4 +109,57 @@ it( 'follows Swiper from one direction to the other', () => {
 	change();
 	expect( el.style.touchAction ).toBe( '' );
 	expect( bar.className ).not.toContain( 'progressbar-opposite' );
+} );
+
+it( 'is as wide as the slider after a turn from rows to a vertical phone', () => {
+	const wrapper = wrapperWith(
+		'is-direction-vertical is-direction-by-device is-vertical-mobile'
+	);
+	const el = wrapper.querySelector( '.swiper' );
+	el.innerHTML = `<div class="swiper-wrapper">${ '<div class="swiper-slide"></div>'.repeat(
+		8
+	) }</div>`;
+	const track = el.firstElementChild;
+	Object.defineProperties( el, {
+		clientWidth: { get: () => Math.min( window.innerWidth, 600 ) },
+		offsetWidth: { get: () => Math.min( window.innerWidth, 600 ) },
+		clientHeight: { get: () => 400 },
+	} );
+	window.matchMedia = ( query ) => ( {
+		matches: window.innerWidth >= parseFloat( query.match( /[\d.]+/ ) ),
+	} );
+	const turnTo = ( width ) => {
+		window.innerWidth = width;
+		window.dispatchEvent( new Event( 'resize' ) );
+	};
+	const twoRows = { slidesPerView: 2, grid: { rows: 2 } };
+
+	window.innerWidth = 844;
+	const Swiper = loadSwiper();
+	const swiper = new Swiper( el, {
+		...withDirections(
+			{
+				direction: 'vertical',
+				breakpoints: {
+					0: { slidesPerView: 1, grid: { rows: 1 } },
+					768: twoRows,
+					1025: twoRows,
+				},
+			},
+			wrapper
+		),
+		resizeObserver: false,
+	} );
+	followDirection( swiper );
+	expect( track.style.width ).toBe( '1200px' );
+
+	turnTo( 390 );
+	expect( swiper.params.direction ).toBe( 'vertical' );
+	expect( track.style.width ).toBe( '' );
+	expect( track.style.height ).toBe( '' );
+
+	turnTo( 1280 );
+	expect( swiper.params.direction ).toBe( 'horizontal' );
+	expect( track.style.width ).toBe( '1200px' );
+	swiper.destroy();
 } );
