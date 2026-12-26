@@ -68,6 +68,7 @@ return [
 	'reverseDirection' => false,
 	'carouselEffect' => 'slide',
 	'cardsSlideShadows' => true,
+	'creativeTransitionStyle' => 'push',
 	'kenBurnsEffect' => 'none',
 	'kenBurnsScale' => [
 		'Desktop' => 1.15,

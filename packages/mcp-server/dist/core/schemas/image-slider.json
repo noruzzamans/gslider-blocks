@@ -13,10 +13,11 @@
       "fade",
       "flip",
       "cube",
-      "cards"
+      "cards",
+      "creative"
     ]
   },
-  "totalAttributes": 427,
+  "totalAttributes": 428,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -68,7 +69,14 @@
       "fade",
       "flip",
       "cube",
-      "cards"
+      "cards",
+      "creative"
+    ],
+    "creativeTransitionStyle": [
+      "push",
+      "tilt",
+      "depth",
+      "shift"
     ],
     "globalBorder": [
       "none",
@@ -439,6 +447,10 @@
     "cardsSlideShadows": {
       "type": "boolean",
       "default": true
+    },
+    "creativeTransitionStyle": {
+      "type": "string",
+      "default": "push"
     },
     "kenBurnsEffect": {
       "type": "string",

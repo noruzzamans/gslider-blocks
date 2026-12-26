@@ -186,6 +186,10 @@ var settingsAttributes = {
     type: "boolean",
     default: true
   },
+  creativeTransitionStyle: {
+    type: "string",
+    default: "push"
+  },
   /** Slow zoom on the active slide: `none`, `in` or `out`. */
   kenBurnsEffect: {
     type: "string",
@@ -3109,6 +3113,7 @@ function Save({ attributes: attributes2 }) {
     reverseDirection,
     carouselEffect,
     cardsSlideShadows,
+    creativeTransitionStyle,
     mousewheelControl,
     keyboardNavigation,
     enableHashNavigation,
@@ -3342,6 +3347,9 @@ function Save({ attributes: attributes2 }) {
       "data-swiper-settings": swiperSettings,
       ...lightboxDevices && {
         "data-slide-lightbox": lightboxDevices
+      },
+      ...carouselEffect === "creative" && {
+        "data-transition-style": creativeTransitionStyle
       },
       ...isShuffled && { "data-random-order": "true" },
       children: [
