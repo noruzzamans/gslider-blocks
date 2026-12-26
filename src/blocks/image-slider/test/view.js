@@ -34,14 +34,15 @@ function FakeSwiper( element, settings ) {
 	this.update = jest.fn();
 	this.isHorizontal = () => true;
 	const listeners = { ...settings.on };
-	this.on = ( events, listener ) =>
+	this.on = jest.fn( ( events, listener ) =>
 		events.split( ' ' ).forEach( ( event ) => {
 			const others = listeners[ event ];
 			listeners[ event ] = () => {
 				others?.( this );
 				listener( this );
 			};
-		} );
+		} )
+	);
 	this.emit = ( event ) => listeners[ event ]?.( this );
 	this.slideTo = jest.fn( ( index ) => {
 		this.activeIndex = index;
@@ -461,6 +462,13 @@ describe( 'view script of the Image Slider', () => {
 		actions.forEach( ( [ , , run ] ) => run() );
 		expect( created ).toHaveLength( 1 );
 		expect( observe.mock.calls ).toEqual( [ [ last().element ] ] );
+		const { on } = last().swiper;
+		const syncs = () =>
+			on.mock.calls.filter( ( [ events ] ) =>
+				events.includes( 'slidesLengthChange' )
+			);
+		// The tab order and the hidden slides.
+		expect( syncs() ).toHaveLength( 2 );
 		// Keyboard focus holds it once.
 		const { swiper, element } = last();
 		element.matches = () => true;

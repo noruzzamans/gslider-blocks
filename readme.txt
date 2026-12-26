@@ -305,6 +305,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: Screen readers get the names of the slider, its arrows, dots and slides, and the video play button in the language of the site. Nothing has to be saved again.
 * Image Slider: Autoplay now waits while a visitor uses the slider with the keyboard, and the Tab key goes only to links of slides that can be seen. Without arrows and dots it goes through all slides and brings each one into view.
 * Image Slider: Autoplay now waits while the slider is scrolled out of view.
+* Image Slider: Screen readers get only the slides that can be seen. A slider without arrows and dots hides none.
 * Developers: The filter `gslider_legacy_lightbox` brings back the previous lightbox for now. It will be removed in a later release.
 
 = 1.2.4 – December 24, 2026 =

@@ -6,6 +6,7 @@ import { keepFocusedSlideInView } from '@Carousel/focusScroll';
 import hasKeyboardControls from '@Carousel/keyboardControls';
 import { applyA11yLabels, readLabels } from '@Carousel/labels';
 import getMotionControl from '@Carousel/motionControl';
+import initSlideVisibility from '@Carousel/slideVisibility';
 import initVisibilityHold from '@Carousel/visibilityHold';
 import {
 	applyReducedMotionSwiperSettings,
@@ -253,10 +254,14 @@ document.addEventListener( 'DOMContentLoaded', () => {
 							sliderContainer,
 							ImageSwiper
 						);
-						new ImageSwiper( swiperEl, settings );
+						const swiper = new ImageSwiper( swiperEl, settings );
 						// After registerReducedMotionSwiper(): they look for
 						// the new Swiper when the setting changes.
 						initFocusHold( sliderContainer, swiperEl, {
+							reachAll,
+						} );
+						// After the tab order, so no hidden slide has a link in it.
+						initSlideVisibility( swiper, sliderContainer, {
 							reachAll,
 						} );
 						initVisibilityHold( sliderContainer, swiperEl );

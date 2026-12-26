@@ -910,6 +910,36 @@ test( 'Tab goes to the links of the image slides in view only', async ( {
 	}
 } );
 
+test( 'assistive technology gets the image slides in view only', async ( {
+	page,
+} ) => {
+	const slider = await open(
+		page,
+		'image-lightbox-columns-loop',
+		'image-slider'
+	);
+	const shown = () =>
+		slider.track
+			.locator( '.swiper-slide:not([aria-hidden="true"]) img' )
+			.evaluateAll( ( images ) => images.map( ( { alt } ) => alt ) );
+	for ( let step = 0; step < 4; step++ ) {
+		const names = await slider.view();
+		await expect
+			.poll( async () => ( await shown() ).length )
+			.toBe( names.length );
+		( await shown() ).forEach( ( name, index ) =>
+			expect( names[ index ] ).toContain( name )
+		);
+		// No link of a hidden slide is in the tab order.
+		await expect(
+			slider.track.locator(
+				'[aria-hidden="true"] a:not([tabindex="-1"])'
+			)
+		).toHaveCount( 0 );
+		await slider.press( slider.next );
+	}
+} );
+
 for ( const count of [ 1, 3 ] ) {
 	for ( const end of [ 'loop', 'end' ] ) {
 		test( `without arrows and dots Tab reaches every image link: ${ count } in view, ${ end }`, async ( {
@@ -945,6 +975,9 @@ for ( const count of [ 1, 3 ] ) {
 							const box = await link.boundingBox();
 							const track = await slider.track.boundingBox();
 							return (
+								! ( await link.evaluate( ( element ) =>
+									element.closest( '[aria-hidden="true"]' )
+								) ) &&
 								box.x >= track.x - 2 &&
 								box.x + box.width <= track.x + track.width + 2
 							);

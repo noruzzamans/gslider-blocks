@@ -34,7 +34,7 @@ const STACKED_EFFECTS = [ 'fade', 'cube', 'flip', 'cards' ];
  * @param {DOMRect}     frame  Rectangle of the carousel.
  * @return {boolean} True when the slide is in view.
  */
-const isInView = ( swiper, slide, frame ) => {
+export const isInView = ( swiper, slide, frame ) => {
 	if ( STACKED_EFFECTS.includes( swiper.params.effect ) ) {
 		return slide.classList.contains( 'swiper-slide-active' );
 	}
