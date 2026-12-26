@@ -10,6 +10,7 @@ import renderSVG from '@Utils/savedIcon';
 import captionClasses from './captionClasses';
 import { captionsData, captionsTrack } from './captionsFile';
 import { splitClasses } from './captionSplit';
+import { withDeviceImages } from './deviceImages';
 import { hasImageOverlay, slideOverlayClass } from './imageOverlay';
 import { lightboxOptionsToSave } from './lightboxOptions';
 import { isMarquee, withMarquee } from './marquee';
@@ -375,11 +376,14 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 		if ( isBackgroundVideo( item ) ) {
 			return (
 				<div className="gslider-autoplay-video-box">
-					<img
-						src={ item.url }
-						alt={ altOf( item, 'image', false ) }
-						loading={ enableLazyLoad ? 'lazy' : undefined }
-					/>
+					{ withDeviceImages(
+						item,
+						<img
+							src={ item.url }
+							alt={ altOf( item, 'image', false ) }
+							loading={ enableLazyLoad ? 'lazy' : undefined }
+						/>
+					) }
 					{ /* view.js plays it */ }
 					<video
 						className="gslider-autoplay-video"
@@ -409,12 +413,15 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 					{ ...captionsData( item ) }
 				>
 					{ /* Facade only, view.js loads the player on play click */ }
-					<img
-						className="gslider-embed-video-poster"
-						src={ item.url }
-						alt={ altOf( item, 'video', false ) }
-						loading={ enableLazyLoad ? 'lazy' : undefined }
-					/>
+					{ withDeviceImages(
+						item,
+						<img
+							className="gslider-embed-video-poster"
+							src={ item.url }
+							alt={ altOf( item, 'video', false ) }
+							loading={ enableLazyLoad ? 'lazy' : undefined }
+						/>
+					) }
 					<button
 						type="button"
 						className="gslider-embed-video-play"
@@ -438,11 +445,14 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 							'data-image-link-rel': imageLinkRel,
 						} ) }
 				>
-					<img
-						src={ item.url }
-						alt={ altOf( item, 'image', true ) }
-						loading={ enableLazyLoad ? 'lazy' : undefined }
-					/>
+					{ withDeviceImages(
+						item,
+						<img
+							src={ item.url }
+							alt={ altOf( item, 'image', true ) }
+							loading={ enableLazyLoad ? 'lazy' : undefined }
+						/>
+					) }
 				</a>
 			);
 		}
@@ -456,18 +466,24 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 						rel={ imageLinkRel }
 						className="gslider-image-link"
 					>
-						<img
-							src={ item.url }
-							alt={ altOf( item, 'image', true ) }
-							loading={ enableLazyLoad ? 'lazy' : undefined }
-						/>
+						{ withDeviceImages(
+							item,
+							<img
+								src={ item.url }
+								alt={ altOf( item, 'image', true ) }
+								loading={ enableLazyLoad ? 'lazy' : undefined }
+							/>
+						) }
 					</a>
 				) : (
-					<img
-						src={ item.url }
-						alt={ altOf( item, 'image', false ) }
-						loading={ enableLazyLoad ? 'lazy' : undefined }
-					/>
+					withDeviceImages(
+						item,
+						<img
+							src={ item.url }
+							alt={ altOf( item, 'image', false ) }
+							loading={ enableLazyLoad ? 'lazy' : undefined }
+						/>
+					)
 				) }
 			</>
 		);

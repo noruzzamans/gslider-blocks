@@ -944,6 +944,10 @@ class BlockParserTest {
 						'buttonTargetLink'   => true,
 						'buttonNofollow'     => '1',
 						'overlayColor'       => '<b>#00000080</b>',
+						'tabletImageUrl'     => 'https://example.com/film-tablet.jpg?a=1&b=2',
+						'tabletImageId'      => '21',
+						'mobileImageUrl'     => 'javascript:alert(1)',
+						'mobileImageId'      => 22,
 					],
 				],
 			],
@@ -990,6 +994,8 @@ class BlockParserTest {
 		);
 		$this->assert_true( '' === $image['slides'][1]['buttonLink'], 'a script is no button link' );
 		$this->assert_true( [ '', '', '', '#00000080' ] === array_column( $image['slides'], 'overlayColor' ), 'the overlay color of a slide is plain text, and empty without the key' );
+		$this->assert_true( [ '', '', '', 'https://example.com/film-tablet.jpg?a=1&b=2' ] === array_column( $image['slides'], 'tabletImageUrl' ) && [ 0, 0, 0, 21 ] === array_column( $image['slides'], 'tabletImageId' ), 'the tablet image of a slide reaches decoupled consumers, and is empty without the keys' );
+		$this->assert_true( '' === $image['slides'][3]['mobileImageUrl'] && 22 === $image['slides'][3]['mobileImageId'], 'a script is no device image' );
 
 		$logo = $this->normalize(
 			[

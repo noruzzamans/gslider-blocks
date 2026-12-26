@@ -51,6 +51,13 @@ const CAPTIONS_KEYS = [
 	'videoCaptionsLabel',
 ] as const;
 
+const DEVICE_IMAGE_KEYS = [
+	'tabletImageUrl',
+	'tabletImageId',
+	'mobileImageUrl',
+	'mobileImageId',
+] as const;
+
 const settingsOf = (
 	slide: SliderImage,
 	keys: readonly ( keyof SliderImage )[]
@@ -103,6 +110,7 @@ const mergeGallerySelection = (
 			} ),
 			...settingsOf( existing, CAPTIONS_KEYS ),
 			...settingsOf( existing, BUTTON_KEYS ),
+			...settingsOf( existing, DEVICE_IMAGE_KEYS ),
 			...( existing.overlayColor && {
 				overlayColor: existing.overlayColor,
 			} ),

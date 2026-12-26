@@ -100,6 +100,18 @@
       },
       "overlayColor": {
         "type": "string"
+      },
+      "tabletImageUrl": {
+        "type": "string"
+      },
+      "tabletImageId": {
+        "type": "number"
+      },
+      "mobileImageUrl": {
+        "type": "string"
+      },
+      "mobileImageId": {
+        "type": "number"
       }
     }
   },
@@ -473,6 +485,18 @@
           },
           "overlayColor": {
             "type": "string"
+          },
+          "tabletImageUrl": {
+            "type": "string"
+          },
+          "tabletImageId": {
+            "type": "number"
+          },
+          "mobileImageUrl": {
+            "type": "string"
+          },
+          "mobileImageId": {
+            "type": "number"
           }
         }
       }

@@ -651,6 +651,25 @@ const PAGES = {
 			} ) ),
 		],
 	],
+	// Another image on tablets and phones, on phones only, and none.
+	'image-device-images': [
+		[
+			'image-slider',
+			{
+				carouselPerColumn: allDevices( 1 ),
+				infiniteLoop: false,
+				autoplay: false,
+				enableLightbox: allDevices( true ),
+			},
+			SLIDES[ 'image-slider' ].slice( 0, 3 ).map( ( slide, index ) => ( {
+				...slide,
+				...( index === 0 && {
+					tabletImageUrl: `${ slide.url }?tablet`,
+				} ),
+				...( index < 2 && { mobileImageUrl: `${ slide.url }?phone` } ),
+			} ) ),
+		],
+	],
 	// Two looping videos, an image that opens the lightbox, and a video that a
 	// click starts.
 	'image-video-background': [

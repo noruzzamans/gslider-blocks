@@ -93,6 +93,11 @@
 		}
 	}
 
+	// Its image has the place it has without a picture element.
+	.gslider-image-item picture {
+		display: contents;
+	}
+
 	// image item with hover effects
 	.gslider-image-item {
 		position: relative;
@@ -196,12 +201,14 @@
 			transform: none;
 
 			> img,
+			> picture > img,
 			> .gslider-autoplay-video-box,
 			> .gslider-image-link {
 				transition: transform var(--transition-duration, 300ms) ease;
 			}
 
 			&:hover > img,
+			&:hover > picture > img,
 			&:hover > .gslider-autoplay-video-box,
 			&:hover > .gslider-image-link {
 				transform: scale(var(--hover-scale, 1.05));
@@ -543,7 +550,7 @@
 $slide-image: ".gslider-image-item img:not(.gslider-embed-video-poster)";
 
 // Not under a looping video. `:where()` keeps the weight of the selector.
-$zoomed-image: "#{$slide-image}:not(:where(.gslider-autoplay-video-box > img))";
+$zoomed-image: "#{$slide-image}:not(:where(.gslider-autoplay-video-box img))";
 
 // A slide that is dragged into view has the size its zoom starts with.
 @media (prefers-reduced-motion: no-preference) {
