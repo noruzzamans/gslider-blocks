@@ -1258,13 +1258,13 @@ for ( const [ name, { look, within, changes, changed } ] of Object.entries(
 			expect( inner.y ).toBeGreaterThanOrEqual( outer.y );
 		};
 		// The arrow, or the second bullet of a preset without arrows, takes a press.
-		const expectPress = async () => {
-			const activeImage = page.locator( '.swiper-slide-active img' );
-			const arrow = page.locator( '.swiper-button-next' );
+		const expectPress = async ( root ) => {
+			const activeImage = root.locator( '.swiper-slide-active img' );
+			const arrow = root.locator( '.swiper-button-next' );
 			const alt = await activeImage.first().getAttribute( 'alt' );
 			await ( ( await arrow.count() )
 				? arrow
-				: page.locator( '.swiper-pagination-bullet' ).nth( 1 )
+				: root.locator( '.swiper-pagination-bullet' ).nth( 1 )
 			).click( { timeout: 5000 } );
 			await expect( activeImage.first() ).not.toHaveAttribute(
 				'alt',
@@ -1303,6 +1303,19 @@ for ( const [ name, { look, within, changes, changed } ] of Object.entries(
 		await preset.click();
 		await expectLook( canvas, look );
 		await expectWithin( canvas );
+		for ( const device of [ 'Mobile', 'Tablet', 'Desktop' ] ) {
+			await page.evaluate(
+				( type ) =>
+					window.wp.data
+						.dispatch( 'core/editor' )
+						.setDeviceType( type ),
+				device
+			);
+			// The slider starts anew with the device.
+			await expect( () => expectPress( canvas ) ).toPass( {
+				timeout: 20000,
+			} );
+		}
 
 		const post = await publish();
 		for ( const [ column, width ] of [ 1280, 820, 390 ].entries() ) {
@@ -1310,7 +1323,7 @@ for ( const [ name, { look, within, changes, changed } ] of Object.entries(
 			await page.goto( post.link );
 			await expectLook( page, look, column );
 			await expectWithin( page );
-			await expectPress();
+			await expectPress( page );
 			expect(
 				await page.evaluate(
 					() =>
