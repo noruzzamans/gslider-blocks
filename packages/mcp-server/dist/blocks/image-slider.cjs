@@ -93,6 +93,15 @@ var settingsAttributes = {
       Mobile: 1
     }
   },
+  /** Slides as wide as their image at the height of the slider. */
+  carouselAutoWidth: {
+    type: "object",
+    default: {
+      Desktop: false,
+      Tablet: false,
+      Mobile: false
+    }
+  },
   carouselPerColumnGap: {
     type: "object",
     default: {
@@ -2783,6 +2792,19 @@ var attributes_default = attributes;
 // ../../src/blocks/image-slider/save.tsx
 var import_block_editor = require("@wordpress/block-editor");
 
+// ../../src/carousel/autoWidth.ts
+var DEVICES = ["Desktop", "Tablet", "Mobile"];
+var autoWidthOf = (value) => {
+  const autoWidth = {
+    Desktop: value?.Desktop === true,
+    Tablet: value?.Tablet === true,
+    Mobile: value?.Mobile === true
+  };
+  return DEVICES.some((device) => autoWidth[device]) ? autoWidth : null;
+};
+var perViewFor = (autoWidth, device, columns) => autoWidth?.[device] ? "auto" : columns;
+var autoWidthClasses = (autoWidth) => DEVICES.filter((device) => autoWidth?.[device]).map((device) => ` is-auto-width-${device.toLowerCase()}`).join("");
+
 // ../../src/carousel/imageAlt.ts
 var resolveAlt = ({
   alt,
@@ -2826,15 +2848,15 @@ var PlayPauseButton = ({
 var PlayPauseButton_default = PlayPauseButton;
 
 // ../../src/carousel/slidesPerStep.ts
-var DEVICES = ["Desktop", "Tablet", "Mobile"];
+var DEVICES2 = ["Desktop", "Tablet", "Mobile"];
 var stepsOf = (value) => {
   const steps = Object.fromEntries(
-    DEVICES.map((device) => {
+    DEVICES2.map((device) => {
       const step = parseInt(value?.[device], 10);
       return [device, Number.isNaN(step) || step < 0 ? 1 : step];
     })
   );
-  return DEVICES.every((device) => steps[device] === 1) ? null : steps;
+  return DEVICES2.every((device) => steps[device] === 1) ? null : steps;
 };
 var slidesPerGroup = (step, perView) => {
   const whole = Math.max(
@@ -3068,11 +3090,16 @@ var showsProgressLine = ({
 }) => autoplay === true && showAutoplayProgress === true;
 var progressLine_default = showsProgressLine;
 
+// ../../src/blocks/image-slider/slideEffect.ts
+var SINGLE_SLIDE_EFFECTS = ["fade", "flip", "cube", "cards", "creative"];
+var isSingleSlideEffect = (effect) => SINGLE_SLIDE_EFFECTS.includes(effect);
+var effectToSave = (effect, hasNaturalWidth) => hasNaturalWidth && isSingleSlideEffect(effect) ? "slide" : effect;
+
 // ../../src/blocks/image-slider/slowZoom.ts
 var hasSlowZoom = ({
   kenBurnsEffect
 }) => kenBurnsEffect === "in" || kenBurnsEffect === "out";
-var canZoomOn = (carouselPerColumn, device) => (Number(carouselPerColumn?.[device]) || (device === "Mobile" ? 1 : 2)) < 2;
+var canZoomOn = (carouselPerColumn, device, carouselAutoWidth) => carouselAutoWidth?.[device] !== true && (Number(carouselPerColumn?.[device]) || (device === "Mobile" ? 1 : 2)) < 2;
 
 // ../../src/blocks/image-slider/thumbnailStrip.tsx
 var import_jsx_runtime3 = require("react/jsx-runtime");
@@ -3149,6 +3176,7 @@ var isVideo = (item) => isExternalVideo(item) || isFileVideo(item);
 function Save({ attributes: attributes2 }) {
   const {
     blockId,
+    carouselAutoWidth,
     carouselPerColumn,
     carouselPerColumnGap,
     slidesPerStep,
@@ -3202,13 +3230,15 @@ function Save({ attributes: attributes2 }) {
   const hasSlides = shownImages.length > 0;
   const isShuffled = enableRandomOrder && hasSlides;
   const trimmedGlobalClass = globalClass?.trim();
+  const autoWidth = autoWidthOf(carouselAutoWidth);
+  const effect = effectToSave(carouselEffect, !!autoWidth);
   const thumbnailStrip = thumbnailStrip_default(
     attributes2,
     shownImages,
     isVideo
   );
   const blockProps = import_block_editor.useBlockProps.save({
-    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}`,
+    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}`,
     ...globalID ? { id: globalID } : {}
   });
   const captionEnabled = {
@@ -3233,12 +3263,29 @@ function Save({ attributes: attributes2 }) {
   const linkOnLightboxOff = enableimageLinks && lightboxDevices && lightboxDevices !== "Desktop Tablet Mobile";
   const steps = centeredSlides ? null : stepsOf(slidesPerStep);
   const stepOf = (device, columns) => steps && { slidesPerGroup: slidesPerGroup(steps[device], columns) };
+  const perView = {
+    Mobile: perViewFor(
+      autoWidth,
+      "Mobile",
+      carouselPerColumn?.Mobile || 1
+    ),
+    Tablet: perViewFor(
+      autoWidth,
+      "Tablet",
+      carouselPerColumn?.Tablet || 2
+    ),
+    Desktop: perViewFor(
+      autoWidth,
+      "Desktop",
+      carouselPerColumn?.Desktop || 2
+    )
+  };
   const swiperSettings = JSON.stringify({
-    effect: carouselEffect,
+    effect,
     // Responsive breakpoints for Desktop, Tablet, and Mobile
     breakpoints: {
       0: {
-        slidesPerView: carouselPerColumn?.Mobile || 1,
+        slidesPerView: perView.Mobile,
         spaceBetween: carouselPerColumnGap?.Mobile || 0,
         speed: speed?.Mobile || 800,
         autoplay: autoplay ? {
@@ -3246,10 +3293,10 @@ function Save({ attributes: attributes2 }) {
         } : false,
         navigation: { enabled: navigationEnabled.Mobile },
         pagination: { enabled: paginationEnabled.Mobile },
-        ...stepOf("Mobile", carouselPerColumn?.Mobile || 1)
+        ...stepOf("Mobile", perView.Mobile)
       },
       768: {
-        slidesPerView: carouselPerColumn?.Tablet || 2,
+        slidesPerView: perView.Tablet,
         spaceBetween: carouselPerColumnGap?.Tablet ?? 20,
         speed: speed?.Tablet || 800,
         autoplay: autoplay ? {
@@ -3257,10 +3304,10 @@ function Save({ attributes: attributes2 }) {
         } : false,
         navigation: { enabled: navigationEnabled.Tablet },
         pagination: { enabled: paginationEnabled.Tablet },
-        ...stepOf("Tablet", carouselPerColumn?.Tablet || 2)
+        ...stepOf("Tablet", perView.Tablet)
       },
       1025: {
-        slidesPerView: carouselPerColumn?.Desktop || 2,
+        slidesPerView: perView.Desktop,
         spaceBetween: carouselPerColumnGap?.Desktop ?? 20,
         speed: speed?.Desktop || 800,
         autoplay: autoplay ? {
@@ -3268,7 +3315,7 @@ function Save({ attributes: attributes2 }) {
         } : false,
         navigation: { enabled: navigationEnabled.Desktop },
         pagination: { enabled: paginationEnabled.Desktop },
-        ...stepOf("Desktop", carouselPerColumn?.Desktop || 2)
+        ...stepOf("Desktop", perView.Desktop)
       }
     },
     // Common settings
@@ -3303,7 +3350,7 @@ function Save({ attributes: attributes2 }) {
     ...centeredSlides && { centeredSlides: true },
     // Swiper takes one of the two.
     ...rewind && !infiniteLoop && { rewind: true },
-    ...carouselEffect === "cards" && {
+    ...effect === "cards" && {
       cardsEffect: { slideShadows: cardsSlideShadows }
     }
   });
@@ -3400,7 +3447,7 @@ function Save({ attributes: attributes2 }) {
       ...lightboxDevices && {
         "data-slide-lightbox": lightboxDevices
       },
-      ...carouselEffect === "creative" && {
+      ...effect === "creative" && {
         "data-transition-style": creativeTransitionStyle
       },
       ...isShuffled && { "data-random-order": "true" },
@@ -3641,7 +3688,7 @@ var resolveGradient = (customEnabled, customValue, gradient, classic) => {
   }
   return classic;
 };
-var ratioDeclarations = (attributes2, device) => frameDeclarations(
+var ratioDeclarations = (attributes2, device) => attributes2.carouselAutoWidth?.[device] === true ? "" : frameDeclarations(
   resolveByDevice(attributes2.imageAspectRatio)[device]
 );
 var DEFAULT_HEIGHT = "clamp(250px, 50vh, 500px)";
@@ -3665,7 +3712,7 @@ var preInitDeclarations = (attributes2, device) => {
   const hasRatio = ["Desktop", "Tablet", "Mobile"].some(
     (name) => ratioDeclarations(attributes2, name)
   );
-  if (!hasRatio) {
+  if (!hasRatio && !autoWidthOf(attributes2.carouselAutoWidth)) {
     return "";
   }
   return device === "Mobile" ? preInitProperties(
@@ -5210,6 +5257,7 @@ var buildSlowZoom = (attributes2, device) => {
   }
   const {
     blockId,
+    carouselAutoWidth,
     carouselPerColumn,
     imagePosition,
     kenBurnsEffect,
@@ -5218,7 +5266,7 @@ var buildSlowZoom = (attributes2, device) => {
   const scale = Number(kenBurnsScale?.[device]) || 1.15;
   const position = imagePosition?.[device];
   const isOut = kenBurnsEffect === "out";
-  const rest = canZoomOn(carouselPerColumn, device) ? `scale(${scale})` : "none";
+  const rest = canZoomOn(carouselPerColumn, device, carouselAutoWidth) ? `scale(${scale})` : "none";
   return `
         .${blockId}.gslider-image-slider-wrapper {
             --gslider-ken-burns-from: ${isOut ? scale : 1};
