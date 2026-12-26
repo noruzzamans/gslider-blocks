@@ -69,6 +69,18 @@
       "videoPlayback": {
         "type": "string"
       },
+      "videoCaptionsUrl": {
+        "type": "string"
+      },
+      "videoCaptionsId": {
+        "type": "number"
+      },
+      "videoCaptionsLang": {
+        "type": "string"
+      },
+      "videoCaptionsLabel": {
+        "type": "string"
+      },
       "buttonText": {
         "type": "string"
       },
@@ -424,6 +436,18 @@
             "type": "number"
           },
           "videoPlayback": {
+            "type": "string"
+          },
+          "videoCaptionsUrl": {
+            "type": "string"
+          },
+          "videoCaptionsId": {
+            "type": "number"
+          },
+          "videoCaptionsLang": {
+            "type": "string"
+          },
+          "videoCaptionsLabel": {
             "type": "string"
           },
           "buttonText": {
