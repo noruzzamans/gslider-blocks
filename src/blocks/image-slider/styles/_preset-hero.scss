@@ -1,0 +1,164 @@
+/*
+ * Preset "Hero": what its settings in presets/presetHero.tsx cannot say. The
+ * rules for a preset file are in `_preset-classic.scss`.
+ */
+@mixin styles {
+
+	// Light: a color or a size of the settings wins.
+	.gslider-image-slider-wrapper:where(.is-preset-hero) {
+
+		:is(.swiper-button-prev, .swiper-button-next):hover {
+			background: rgba(255, 255, 255, 0.16);
+		}
+
+		// The link does not take the lines of the headline.
+		.gslider-image-slider-button {
+			line-height: 24px;
+			letter-spacing: 0;
+			text-underline-offset: 6px;
+
+			&:is(:hover, :focus-visible) {
+				text-decoration-thickness: 2px;
+			}
+		}
+	}
+
+	.gslider-image-slider-wrapper.is-preset-hero {
+		--gslider-caption-scrim-from: rgba(6, 10, 12, 0.88);
+		--gslider-caption-scrim-to: rgba(6, 10, 12, 0.62);
+
+		.gslider-image-slider-caption {
+			text-align: start;
+			text-wrap: balance;
+		}
+
+		.gslider-image-slider-caption-text {
+			max-inline-size: 17ch;
+		}
+
+		// The part of the fade above the text, 48px in the shared rule. It ends
+		// slowly: an even fade of this height begins with a line on a bright sky.
+		// Written downward, because the shared rule turns it over.
+		&.has-caption-gradient .gslider-image-slider-content-wrapper .gslider-image-slider-caption::before {
+			height: 220px;
+			background: linear-gradient(var(--gslider-caption-scrim-to), rgba(6, 10, 12, 0.47) 20%, rgba(6, 10, 12, 0.29) 42%, rgba(6, 10, 12, 0.13) 64%, rgba(6, 10, 12, 0.04) 83%, transparent) padding-box;
+		}
+
+		.gslider-autoplay-progress {
+			background: rgba(255, 255, 255, 0.28);
+		}
+
+		/*
+		 * The button and the number go with the arrows, whose corner is the right
+		 * one in every language. The stylesheet for languages that run from right
+		 * to left would turn `left` and `right` around, so the place is written by
+		 * the line, and turned for that direction.
+		 */
+		.gslider-play-pause {
+			inset-block: auto 48px;
+			inset-inline: auto 160px;
+			width: 44px;
+			height: 44px;
+			background: none;
+
+			&:hover {
+				background: rgba(255, 255, 255, 0.16);
+			}
+
+			&:dir(rtl) {
+				inset-inline: 160px auto;
+			}
+		}
+
+		.swiper-pagination-fraction {
+			inset-block: auto 100px;
+			inset-inline: auto 56px;
+			width: auto;
+			font-variant-numeric: tabular-nums;
+
+			&:dir(rtl) {
+				inset-inline: 56px auto;
+			}
+		}
+
+		@media (max-width: 1024px) {
+
+			.gslider-play-pause {
+				inset-block-end: 32px;
+				inset-inline-end: 138px;
+
+				&:dir(rtl) {
+					inset-inline: 138px auto;
+				}
+			}
+
+			.swiper-pagination-fraction {
+				inset-block-end: 84px;
+				inset-inline-end: 36px;
+
+				&:dir(rtl) {
+					inset-inline: 36px auto;
+				}
+			}
+		}
+
+		// Everything in one line: the number at the left, the arrows at the right.
+		@media (max-width: 767px) {
+
+			.gslider-play-pause {
+				inset-block-end: 16px;
+				inset-inline-end: 118px;
+
+				&:dir(rtl) {
+					inset-inline: 118px auto;
+				}
+			}
+
+			.swiper-pagination-fraction {
+				inset-block-end: 27px;
+				inset-inline: 20px auto;
+
+				&:dir(rtl) {
+					inset-inline: auto 20px;
+				}
+			}
+		}
+
+		// White controls on a bright picture without text, which has no fade.
+		.gslider-image-slider-content-wrapper:not(:has(.gslider-image-slider-caption))::before {
+			content: "";
+			position: absolute;
+			inset: auto 0 0;
+			z-index: 1;
+			height: 280px;
+			background: linear-gradient(to top, var(--gslider-caption-scrim-from), var(--gslider-caption-scrim-to) 130px, rgba(6, 10, 12, 0.29) 190px, rgba(6, 10, 12, 0.08) 240px, transparent);
+			pointer-events: none;
+		}
+
+		// One picture has nothing to wait for, so it stands still.
+		&:not(:has(.swiper-wrapper > :nth-child(2))) {
+			--gslider-ken-burns-to: 1;
+
+			.gslider-play-pause,
+			.gslider-autoplay-progress {
+				display: none;
+			}
+		}
+
+		// The fades are not drawn there, and an icon keeps its color.
+		@media (forced-colors: active) {
+
+			&.has-caption-gradient .gslider-image-slider-content-wrapper .gslider-image-slider-caption,
+			.gslider-play-pause,
+			.swiper-pagination-fraction,
+			.swiper-button-prev,
+			.swiper-button-next {
+				background: Canvas;
+			}
+
+			.gslider-navigation-custom-icon-wrapper :is(.swiper-button-prev, .swiper-button-next) svg {
+				fill: ButtonText;
+			}
+		}
+	}
+}

@@ -327,6 +327,26 @@ describe( 'The Classic preset', () => {
 	} );
 } );
 
+describe( 'The Hero preset', () => {
+	it( 'plays on its own only with a button that stops it', () => {
+		const { autoplay, showPlayPause, pauseOnHover } = presetStyles.hero;
+		expect( [ autoplay, showPlayPause, pauseOnHover ] ).toEqual( [
+			true,
+			true,
+			true,
+		] );
+		expect(
+			serializedBlock( metadata.name, {
+				...applyPreset( defaults, 'hero' ),
+				images: [
+					{ id: 1, url: 'a.jpg' },
+					{ id: 2, url: 'b.jpg' },
+				],
+			} )
+		).toContain( 'gslider-play-pause' );
+	} );
+} );
+
 describe( 'presetClass', () => {
 	it.each( [
 		[ '', '' ],

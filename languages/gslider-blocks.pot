@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T20:14:03+00:00\n"
+"POT-Creation-Date: 2026-12-26T20:21:20+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -4384,6 +4384,14 @@ msgstr ""
 
 #: src/blocks/image-slider/presets/presetClassic.tsx:93
 msgid "Three pictures in a row with their text below, in the colors of your theme."
+msgstr ""
+
+#: src/blocks/image-slider/presets/presetHero.tsx:133
+msgid "Hero"
+msgstr ""
+
+#: src/blocks/image-slider/presets/presetHero.tsx:134
+msgid "One wide picture with a very large headline and a link. It plays on its own."
 msgstr ""
 
 #: src/blocks/image-slider/presets/presetStandard.tsx:52
