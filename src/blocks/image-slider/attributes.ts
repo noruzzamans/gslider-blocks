@@ -32,6 +32,8 @@ const attributes = {
 				altDecorative: { type: 'boolean' },
 				/** Keeps its caption and alt when the gallery is opened again */
 				textEdited: { type: 'boolean' },
+				/** Only in the editor. A slide that is shown has no such key */
+				hidden: { type: 'boolean' },
 				link: { type: 'string' },
 				caption: { type: 'string' },
 				tooltipText: { type: 'string' },

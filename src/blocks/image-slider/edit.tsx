@@ -16,6 +16,7 @@ import {
 	ToolbarButton,
 	Popover,
 	Button,
+	Notice,
 	TextControl,
 } from '@wordpress/components';
 import { useDispatch } from '@wordpress/data';
@@ -43,12 +44,15 @@ import {
 	ToolbarLinkIcon,
 	ToolbarVideoIcon,
 	ToolbarCaptionIcon,
+	ToolbarHideIcon,
+	ToolbarShowIcon,
 } from '@Utils/svgIcons';
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import nameBullets from './bulletNames';
 import captionClasses from './captionClasses';
 import { withSlideEffect } from './slideEffect';
 import generateImageSliderStyle from './styling';
+import visibleSlides from './visibleSlides';
 import type { Swiper, SwiperOptions } from 'swiper/types';
 import type {
 	ImageSliderAttributes,
@@ -270,8 +274,8 @@ export default function Edit( {
 		id: number;
 		button: HTMLElement;
 	} | null >( null );
-	/** The saved slide, to go back to once the slider has started again */
-	const savedTextRef = useRef< typeof editingText >( null );
+	/** The changed slide, to go back to once the slider has started again */
+	const changedSlideRef = useRef< typeof editingText >( null );
 
 	/** State for video editing popover, saved values wait in temp state so typing does not re-render the slider */
 	const [ editingVideoimageId, setEditingVideoimageId ] = useState<
@@ -482,23 +486,24 @@ export default function Edit( {
 	] );
 
 	/**
-	 * Go back to the slide whose texts were saved. The slider starts again with the
-	 * new images, on its first slide, and moves the slides, which takes the focus
-	 * away. So this has to stay below the effect that starts it.
+	 * Go back to the slide whose texts were saved, or which was hidden or shown.
+	 * The slider starts again with the new images, on its first slide, and moves
+	 * the slides, which takes the focus away. So this has to stay below the effect
+	 * that starts it.
 	 */
 	useEffect( () => {
-		const saved = savedTextRef.current;
-		savedTextRef.current = null;
-		if ( ! saved ) {
+		const changed = changedSlideRef.current;
+		changedSlideRef.current = null;
+		if ( ! changed ) {
 			return;
 		}
-		const index = images.findIndex( ( { id } ) => id === saved.id );
+		const index = images.findIndex( ( { id } ) => id === changed.id );
 		if ( infiniteLoop ) {
 			swiperInstanceRef.current?.slideToLoop( index, 0 );
 		} else {
 			swiperInstanceRef.current?.slideTo( index, 0 );
 		}
-		saved.button.focus( { preventScroll: true } );
+		changed.button.focus( { preventScroll: true } );
 	}, [ images ] );
 
 	/* Custom Icon Navigation - handled by main useEffect now */
@@ -639,8 +644,28 @@ export default function Edit( {
 					: image
 			),
 		} );
-		savedTextRef.current = editingText;
+		changedSlideRef.current = editingText;
 		setEditingText( null );
+	};
+
+	/**
+	 * Hide a slide on the page, or show it again
+	 *
+	 * @param imageId The slide.
+	 * @param button  The pressed button.
+	 */
+	const handleToggleHidden = ( imageId: number, button: HTMLElement ) => {
+		setAttributes( {
+			images: images.map( ( image ) => {
+				if ( image.id !== imageId ) {
+					return image;
+				}
+				// A slide that is shown is stored as if it never was hidden.
+				const { hidden, ...shown } = image;
+				return hidden === true ? shown : { ...image, hidden: true };
+			} ),
+		} );
+		changedSlideRef.current = { id: imageId, button };
 	};
 
 	/** Not for a click elsewhere, which chose where the focus goes */
@@ -695,6 +720,8 @@ export default function Edit( {
 		( ( enableimageLinks && !! item.link ) ||
 			Object.values( enableLightbox || {} ).includes( true ) );
 
+	const shownImages = visibleSlides( images );
+
 	/**
 	 * The alternative text of a slide's image.
 	 *
@@ -707,13 +734,16 @@ export default function Edit( {
 		item: SliderImage,
 		kind: 'image' | 'video',
 		linked: boolean
-	) =>
-		resolveAlt( {
+	) => {
+		// Counted as on the page, where the hidden slides are left out.
+		const counted = item.hidden === true ? images : shownImages;
+		return resolveAlt( {
 			alt: item.alt,
 			decorative: item.altDecorative,
 			linked,
-			fallback: `${ kind } ${ images.indexOf( item ) + 1 }`,
+			fallback: `${ kind } ${ counted.indexOf( item ) + 1 }`,
 		} );
+	};
 
 	/**
 	 * Render the media of one slide: an embed poster, a lightbox link, or the image.
@@ -801,6 +831,15 @@ export default function Edit( {
 					/>
 				) }
 
+				{ images.length > 0 && ! shownImages.length && (
+					<Notice status="warning" isDismissible={ false }>
+						{ __(
+							'All slides are hidden, so visitors see no slider here.',
+							'gslider-blocks'
+						) }
+					</Notice>
+				) }
+
 				{ images?.length > 0 && (
 					<div
 						className="swiper"
@@ -812,7 +851,11 @@ export default function Edit( {
 						<div className="swiper-wrapper">
 							{ images.map( ( item, index ) => (
 								<div
-									className="swiper-slide"
+									className={ `swiper-slide${
+										item.hidden === true
+											? ' is-hidden-slide'
+											: ''
+									}` }
 									key={ item.id }
 									data-swiper-slide-index={ index }
 								>
@@ -905,6 +948,15 @@ export default function Edit( {
 												{ item.caption }
 											</div>
 										) : null }
+
+										{ item.hidden === true && (
+											<span className="gslider-hidden-slide-label">
+												{ __(
+													'Hidden',
+													'gslider-blocks'
+												) }
+											</span>
+										) }
 
 										{ /* image Action Toolbar */ }
 										<div className="gslider-image-action-toolbar">
@@ -1033,6 +1085,37 @@ export default function Edit( {
 													'Duplicate',
 													'gslider-blocks'
 												) }
+												showTooltip={ true }
+											/>
+
+											<Button
+												icon={
+													item.hidden === true ? (
+														<ToolbarShowIcon />
+													) : (
+														<ToolbarHideIcon />
+													)
+												}
+												className="gslider-image-action-btn gslider-image-edit-btn"
+												onClick={ (
+													event: MouseEvent< HTMLElement >
+												) =>
+													handleToggleHidden(
+														item.id,
+														event.currentTarget
+													)
+												}
+												label={
+													item.hidden === true
+														? __(
+																'Show slide',
+																'gslider-blocks'
+														  )
+														: __(
+																'Hide slide',
+																'gslider-blocks'
+														  )
+												}
 												showTooltip={ true }
 											/>
 

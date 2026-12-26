@@ -320,6 +320,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 
 			switch ( $block_name ) {
 				case 'gslider-blocks/image-slider':
+					$attrs  = self::without_hidden_slides( $attrs );
 					$slides = self::normalize_image_slider( $attrs );
 					break;
 
@@ -493,7 +494,9 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				}
 
 				if ( isset( $block['attrs'] ) && is_array( $block['attrs'] ) ) {
-					$blocks[ $index ]['attrs'] = self::sanitize_attrs( $block['attrs'] );
+					$attrs = 'gslider-blocks/image-slider' === ( $block['blockName'] ?? '' ) ? self::without_hidden_slides( $block['attrs'] ) : $block['attrs'];
+
+					$blocks[ $index ]['attrs'] = self::sanitize_attrs( $attrs );
 				}
 
 				if ( isset( $block['innerBlocks'] ) && is_array( $block['innerBlocks'] ) ) {
@@ -899,6 +902,28 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 		}
 
 		/**
+		 * Leaves out the slides an Image Slider hides, as its saved markup does.
+		 *
+		 * @since 1.2.5
+		 *
+		 * @param array $attrs Block attributes.
+		 * @return array The attributes, without the hidden slides.
+		 */
+		private static function without_hidden_slides( array $attrs ): array {
+			if ( isset( $attrs['images'] ) && is_array( $attrs['images'] ) ) {
+				$attrs['images'] = array_values(
+					array_filter(
+						$attrs['images'],
+						static function ( $item ) {
+							return ! is_array( $item ) || true !== ( $item['hidden'] ?? false );
+						}
+					)
+				);
+			}
+			return $attrs;
+		}
+
+		/**
 		 * Normalizes Image Slider slides.
 		 *
 		 * @since 1.1.9
@@ -907,6 +932,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 		 * @return array Normalized array of slides.
 		 */
 		public static function normalize_image_slider( array $attrs ): array {
+			$attrs  = self::without_hidden_slides( $attrs );
 			$images = isset( $attrs['images'] ) && is_array( $attrs['images'] ) ? $attrs['images'] : [];
 			$slides = [];
 

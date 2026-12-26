@@ -29,6 +29,7 @@ const mergeGallerySelection = (
 			...( 'altDecorative' in existing && {
 				altDecorative: existing.altDecorative,
 			} ),
+			...( existing.hidden === true && { hidden: true } ),
 			// The other slides follow the media library.
 			...( existing.textEdited && {
 				alt: existing.alt,

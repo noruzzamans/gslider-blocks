@@ -714,6 +714,7 @@ class BlockParserTest {
 		$this->test_flexi_grab_cursor();
 		$this->test_flexi_grab_cursor();
 		$this->test_image_slider_missing_devices();
+		$this->test_image_slider_hidden_slides();
 		$this->test_post_carousel_normalization();
 		$this->test_post_carousel_host_post_context_and_restoration();
 		$this->test_product_carousel_without_woocommerce();
@@ -1208,6 +1209,26 @@ class BlockParserTest {
 		$this->assert_true( [] === BlockParser::normalize_product_carousel( [] ), 'normalize_product_carousel() returns nothing without WooCommerce' );
 	}
 
+
+	/**
+	 * A slide that is hidden in the editor is not in the output.
+	 *
+	 * @return void
+	 */
+	public function test_image_slider_hidden_slides(): void {
+		$images = [
+			[ 'id' => 1, 'url' => 'https://example.com/1.jpg' ],
+			[ 'id' => 2, 'url' => 'https://example.com/2.jpg', 'hidden' => true ],
+			[ 'id' => 3, 'url' => 'https://example.com/3.jpg', 'hidden' => false ],
+		];
+		$slider = $this->normalize( [ 'images' => $images ], 'gslider-blocks/image-slider' );
+		$this->assert_true( 2 === $slider['totalSlides'] && [ 1, 3 ] === array_column( $slider['slides'], 'id' ), 'image-slider: a hidden slide is not in the slides' );
+		$this->assert_true( [ 0, 1 ] === array_keys( $slider['attrs']['images'] ) && [ 1, 3 ] === array_column( $slider['attrs']['images'], 'id' ), 'image-slider: a hidden slide is not in the attributes either' );
+		$this->assert_true( false === strpos( (string) json_encode( $slider ), '2.jpg' ), 'image-slider: nothing of a hidden slide is left' );
+
+		$none = $this->normalize( [ 'images' => [ $images[1] ] ], 'gslider-blocks/image-slider' );
+		$this->assert_true( 0 === $none['totalSlides'] && [] === $none['slides'] && [] === $none['attrs']['images'], 'image-slider: all slides can be hidden' );
+	}
 
 	/**
 	 * A device the Image Slider's columns or gaps leave out: what save.tsx prints for it.

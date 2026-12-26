@@ -325,6 +325,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: New switch Gradient behind caption. White caption text can then be read over a bright image.
 * Image Slider: New switch Random Order under Carousel Settings. The slides are shuffled in the visitor's browser on each page view, so it also works on a cached page.
 * Image Slider: With Caption Position on Below image, the arrows stand in the middle of the images, and dots inside the slider stand under the captions.
+* Image Slider: A slide can be hidden with a new button in its toolbar, and shown again later with its link, caption, tooltip and video. A hidden slide is not on the page and is not counted.
 * Developers: The REST API reports the columns and gaps an Image Slider shows when its stored setting leaves out a device.
 * Developers: The filter `gslider_legacy_lightbox` brings back the previous lightbox for now. It will be removed in a later release.
 

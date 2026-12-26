@@ -96,6 +96,37 @@ export const ToolbarCaptionIcon = () => (
 	</svg>
 );
 
+export const ToolbarHideIcon = () => (
+	<svg
+		xmlns="http://www.w3.org/2000/svg"
+		width="24"
+		height="24"
+		viewBox="0 0 24 24"
+		fill="currentColor"
+	>
+		<path
+			fillRule="evenodd"
+			d="M12 5C7 5 2.8 8 1 12c1.8 4 6 7 11 7s9.2-3 11-7c-1.8-4-6-7-11-7zm0 12c-3.8 0-7-2-8.8-5C5 9 8.2 7 12 7s7 2 8.8 5c-1.8 3-5 5-8.8 5zm0-8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"
+		/>
+		<path d="M4.2 2.8 2.8 4.2l17 17 1.4-1.4z" />
+	</svg>
+);
+
+export const ToolbarShowIcon = () => (
+	<svg
+		xmlns="http://www.w3.org/2000/svg"
+		width="24"
+		height="24"
+		viewBox="0 0 24 24"
+		fill="currentColor"
+	>
+		<path
+			fillRule="evenodd"
+			d="M12 5C7 5 2.8 8 1 12c1.8 4 6 7 11 7s9.2-3 11-7c-1.8-4-6-7-11-7zm0 12c-3.8 0-7-2-8.8-5C5 9 8.2 7 12 7s7 2 8.8 5c-1.8 3-5 5-8.8 5zm0-8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"
+		/>
+	</svg>
+);
+
 // =============================================================================
 // ADD MORE ICON CATEGORIES BELOW
 // Example: Navigation icons, UI icons, Social icons, etc.

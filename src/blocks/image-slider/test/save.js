@@ -143,6 +143,57 @@ describe( 'Image Slider save', () => {
 		}
 	);
 
+	it( 'leaves out a hidden slide and counts the others', () => {
+		const [ one, two, three ] = [ 1, 2, 3 ].map( ( id ) => ( {
+			id,
+			url: `https://example.com/${ id }.jpg`,
+			alt: '',
+			caption: `Caption ${ id }`,
+		} ) );
+		const settings = {
+			showCaption: ALL_DEVICES,
+			enableLightbox: ALL_DEVICES,
+		};
+		const markup = ( ...images ) =>
+			wrapperWith( {}, { ...settings, images } ).outerHTML;
+		const hidden = markup( one, { ...two, hidden: true }, three );
+		expect( hidden ).toBe( markup( one, three ) );
+		expect( hidden ).toContain( 'alt="image 1"' );
+		expect( hidden ).toContain( 'alt="image 2"' );
+		expect( hidden ).not.toContain( 'alt="image 3"' );
+		expect( markup( one, { ...two, hidden: false } ) ).toBe(
+			markup( one, two )
+		);
+		expect( markup( { ...one, hidden: true } ) ).toBe( markup() );
+		expect( markup() ).toContain( '<div class="swiper-wrapper"></div>' );
+	} );
+
+	it( 'has a random order only with a slide to show', () => {
+		const image = { id: 1, url: 'https://example.com/1.jpg' };
+		const order = ( hidden ) =>
+			wrapperWith(
+				{},
+				{ enableRandomOrder: true, images: [ { ...image, hidden } ] }
+			).dataset.randomOrder;
+		expect( order( false ) ).toBe( 'true' );
+		expect( order( true ) ).toBeUndefined();
+	} );
+
+	it( 'has a play/pause button only with a slide to show', () => {
+		const image = { id: 1, url: 'https://example.com/1.jpg' };
+		const button = ( hidden ) =>
+			wrapperWith(
+				{},
+				{
+					autoplay: true,
+					showPlayPause: true,
+					images: [ { ...image, hidden } ],
+				}
+			).querySelector( '.gslider-play-pause' );
+		expect( button( false ) ).not.toBeNull();
+		expect( button( true ) ).toBeNull();
+	} );
+
 	it.each( [ '"', "'", '&', '<b>bold</b>', '-->', '😀' ] )(
 		'keeps %s in a caption and in an alt text',
 		( characters ) => {

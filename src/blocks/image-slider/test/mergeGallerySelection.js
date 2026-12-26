@@ -72,6 +72,20 @@ describe( 'Image Slider: a new choice in the gallery', () => {
 		).toBe( flag );
 	} );
 
+	it( 'keeps a hidden slide hidden, and hides no other', () => {
+		const images = [
+			{ ...slide, hidden: true },
+			{ ...slide, id: 2, hidden: false },
+		];
+		const merged = mergeGallerySelection(
+			[ 1, 2, 3 ].map( fromLibrary ),
+			images
+		);
+		expect( merged[ 0 ].hidden ).toBe( true );
+		expect( merged[ 1 ] ).not.toHaveProperty( 'hidden' );
+		expect( merged[ 2 ] ).not.toHaveProperty( 'hidden' );
+	} );
+
 	it( 'adds no key for a setting the slide does not have', () => {
 		const [ merged ] = mergeGallerySelection(
 			[ fromLibrary( 1 ) ],

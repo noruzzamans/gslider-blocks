@@ -17,6 +17,8 @@ export interface SliderImage {
 	altDecorative?: boolean;
 	/** Caption or alt were edited in the block. Only the editor reads it. */
 	textEdited?: boolean;
+	/** Left out of the markup. A slide that is shown has no such key. */
+	hidden?: boolean;
 	caption?: string;
 	link?: string;
 	tooltipText?: string;

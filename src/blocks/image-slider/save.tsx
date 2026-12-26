@@ -6,6 +6,7 @@ import renderSVG from '@Utils/savedIcon';
 import captionClasses from './captionClasses';
 import { showsPlayPause } from './playPause';
 import { hasSlowZoom } from './slowZoom';
+import visibleSlides from './visibleSlides';
 import type { Device, SaveProps, SliderImage } from './types';
 
 // Same strict ID shapes view.js accepts, a tampered ID renders the plain image instead of a dead facade
@@ -73,6 +74,11 @@ export default function Save( { attributes }: SaveProps ) {
 		enableLazyLoad,
 		enableRandomOrder,
 	} = attributes;
+
+	const shownImages = visibleSlides( images );
+	const hasSlides = shownImages.length > 0;
+	// Not without slides: the server gives no other slider the early image then.
+	const isShuffled = enableRandomOrder && hasSlides;
 
 	const trimmedGlobalClass = globalClass?.trim();
 
@@ -246,7 +252,7 @@ export default function Save( { attributes }: SaveProps ) {
 			alt: item.alt,
 			decorative: item.altDecorative,
 			linked,
-			fallback: `${ kind } ${ images.indexOf( item ) + 1 }`,
+			fallback: `${ kind } ${ shownImages.indexOf( item ) + 1 }`,
 		} );
 
 	/**
@@ -335,12 +341,14 @@ export default function Save( { attributes }: SaveProps ) {
 			{ ...( lightboxDevices && {
 				'data-slide-lightbox': lightboxDevices,
 			} ) }
-			{ ...( enableRandomOrder && { 'data-random-order': 'true' } ) }
+			{ ...( isShuffled && { 'data-random-order': 'true' } ) }
 		>
 			<div className="swiper" role="region" aria-label="Image Slider">
-				{ showsPlayPause( attributes ) && <PlayPauseButton /> }
+				{ hasSlides && showsPlayPause( attributes ) && (
+					<PlayPauseButton />
+				) }
 				<div className="swiper-wrapper">
-					{ images.map( ( item ) => (
+					{ shownImages.map( ( item ) => (
 						<div key={ item.id } className={ `swiper-slide` }>
 							<div className="gslider-image-slider-content-wrapper">
 								<div

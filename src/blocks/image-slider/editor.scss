@@ -123,6 +123,30 @@
 	.swiper-slide:hover .gslider-image-action-toolbar {
 		opacity: 1;
 	}
+
+	// A slide that is left out of the page. The toolbar stays as it is.
+	.is-hidden-slide {
+
+		.gslider-image-item > :not(.gslider-image-tooltip),
+		.gslider-image-slider-caption {
+			opacity: 0.35;
+			filter: grayscale(1);
+		}
+	}
+
+	.gslider-hidden-slide-label {
+		position: absolute;
+		inset-block-start: 8px;
+		inset-inline-start: 8px;
+		z-index: 9;
+		padding: 4px 8px;
+		border-radius: 4px;
+		background: #1e1e1e;
+		color: #fff;
+		font-size: 12px;
+		line-height: 1.4;
+		pointer-events: none;
+	}
 }
 
 .gslider-slide-text-field + .gslider-slide-text-field {

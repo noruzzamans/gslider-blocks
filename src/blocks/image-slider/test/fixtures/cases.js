@@ -602,6 +602,18 @@ export const savedCases = [
 		images: [ SLIDE.tooltip, SLIDE.first ],
 	} ),
 	slider( 'tooltip-off', { images: [ SLIDE.tooltip ] } ),
+
+	// A hidden slide stays in the comment of the block, and is not printed.
+	slider( 'hidden-slide', {
+		images: [
+			SLIDE.noAlt,
+			{ ...SLIDE.caption, hidden: true },
+			{ ...SLIDE.noAlt, id: 99 },
+		],
+	} ),
+	slider( 'hidden-all', {
+		images: THREE_IMAGES.map( ( image ) => ( { ...image, hidden: true } ) ),
+	} ),
 ];
 
 export default [
