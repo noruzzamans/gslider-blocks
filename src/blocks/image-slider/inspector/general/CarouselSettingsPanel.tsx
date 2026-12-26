@@ -81,29 +81,30 @@ const CarouselSettingsPanel = ( {
 					isRangeUnit={ false }
 				/>
 			) }
-			{ ! centeredSlides && (
-				<>
-					<ResponsiveRangeControl
-						min={ 0 }
-						max={ 12 }
-						label={ __( 'Slides per Step', 'gslider-blocks' ) }
-						rangeValue={ slidesPerStep }
-						onChangeValue={ ( value ) =>
-							setAttributes( { slidesPerStep: value } )
-						}
-						deviceType={ deviceType }
-						step={ 1 }
-						resetFallbackValue={ '1' }
-						isRangeUnit={ false }
-					/>
-					<p className="components-base-control__help">
-						{ __(
-							'Slides one arrow press or swipe moves. 0 moves a full page; a step never goes past the slides in view.',
-							'gslider-blocks'
-						) }
-					</p>
-				</>
-			) }
+			{ ! centeredSlides &&
+				! showsSingleSlide( carouselEffect, carouselPerColumn ) && (
+					<>
+						<ResponsiveRangeControl
+							min={ 0 }
+							max={ 12 }
+							label={ __( 'Slides per Step', 'gslider-blocks' ) }
+							rangeValue={ slidesPerStep }
+							onChangeValue={ ( value ) =>
+								setAttributes( { slidesPerStep: value } )
+							}
+							deviceType={ deviceType }
+							step={ 1 }
+							resetFallbackValue={ '1' }
+							isRangeUnit={ false }
+						/>
+						<p className="components-base-control__help">
+							{ __(
+								'Slides one arrow press or swipe moves. 0 moves a full page; a step never goes past the slides in view.',
+								'gslider-blocks'
+							) }
+						</p>
+					</>
+				) }
 			{ ! showsSingleSlide( carouselEffect, carouselPerColumn ) && (
 				<ToggleControl
 					label={ __( 'Center the Active Slide', 'gslider-blocks' ) }

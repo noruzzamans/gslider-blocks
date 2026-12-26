@@ -662,7 +662,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			$grab_cursor      = ! empty( $attrs['enableGrabCursor'] ) && $allow_touch_move;
 			$breakpoints      = [];
 			// As in the markup: a centred slider moves one slide.
-			$steps = 'gslider-blocks/image-slider' === $block_name && empty( $attrs['centeredSlides'] ) ? SwiperSettingsBuilder::steps( $attrs['slidesPerStep'] ?? null ) : null;
+			$steps = 'gslider-blocks/image-slider' === $block_name && ! $is_single_slide && empty( $attrs['centeredSlides'] ) ? SwiperSettingsBuilder::steps( $attrs['slidesPerStep'] ?? null ) : null;
 
 			foreach ( $devices as $width => $device ) {
 				$breakpoint = [

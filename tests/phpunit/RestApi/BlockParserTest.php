@@ -1827,6 +1827,8 @@ class BlockParserTest {
 		$this->assert_true( [ 1, 2, 2 ] === array_column( $points, 'slidesPerGroup' ), 'image-slider: slidesPerGroup per device, a full page for 0 and never more than the slides in view' );
 		$points = $this->normalize( $step + [ 'centeredSlides' => true ], 'gslider-blocks/image-slider' )['swiperConfig']['breakpoints'];
 		$this->assert_true( [] === array_column( $points, 'slidesPerGroup' ), 'image-slider: a centred slider moves one slide' );
+		$points = $this->normalize( [ 'carouselEffect' => 'fade', 'slidesPerStep' => $step['slidesPerStep'] ], 'gslider-blocks/image-slider' )['swiperConfig']['breakpoints'];
+		$this->assert_true( [] === array_column( $points, 'slidesPerGroup' ), 'image-slider: one slide at a time has no step' );
 
 		// Logo Carousel: item URLs and a per-device URL map.
 		$logo = $this->normalize(

@@ -102,17 +102,19 @@ export const withSlideEffect = (
 	if ( ! showsSingleSlide( effect, columns ) ) {
 		return { ...settings, effect: 'slide' };
 	}
-	// One slide at a time has no neighbours to centre it between.
+	// One slide at a time has no neighbours to centre it between, and one step.
 	const { centeredSlides, ...rest } = settings;
 	return {
 		...rest,
 		...( effectSettings( effect ) as SwiperOptions ),
 		...EFFECT_OPTIONS[ effect! ],
 		breakpoints: Object.fromEntries(
-			Object.entries( breakpoints ?? {} ).map( ( [ width, values ] ) => [
-				width,
-				{ ...values, slidesPerView: 1, spaceBetween: 0 },
-			] )
+			Object.entries( breakpoints ?? {} ).map(
+				( [ width, { slidesPerGroup, ...values } ] ) => [
+					width,
+					{ ...values, slidesPerView: 1, spaceBetween: 0 },
+				]
+			)
 		),
 	};
 };

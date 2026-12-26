@@ -141,6 +141,22 @@ describe( 'withSlideEffect', () => {
 		expect( withSlideEffect( settings ).centeredSlides ).toBe( true );
 	} );
 
+	it.each( EFFECTS )( 'takes the step out for %s', ( effect ) => {
+		const settings = settingsWith( effect );
+		settings.breakpoints[ 0 ].slidesPerGroup = 1;
+		expect( withSlideEffect( settings ).breakpoints[ 0 ] ).toEqual( {
+			slidesPerView: 1,
+			spaceBetween: 0,
+			speed: 500,
+		} );
+
+		const several = settingsWith( effect, allDevices( 2 ) );
+		several.breakpoints[ 0 ].slidesPerGroup = 2;
+		expect(
+			withSlideEffect( several ).breakpoints[ 0 ].slidesPerGroup
+		).toBe( 2 );
+	} );
+
 	it( 'slides without breakpoints', () => {
 		expect( withSlideEffect( { effect: 'fade' } ) ).toEqual( {
 			effect: 'slide',
