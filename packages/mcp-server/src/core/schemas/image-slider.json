@@ -188,6 +188,11 @@
       "outset",
       "ridge"
     ],
+    "kenBurnsEffect": [
+      "none",
+      "in",
+      "out"
+    ],
     "navigationArrowBorder": [
       "none",
       "solid",

@@ -3042,6 +3042,7 @@ var showsPlayPause = ({
 var hasSlowZoom = ({
   kenBurnsEffect
 }) => kenBurnsEffect === "in" || kenBurnsEffect === "out";
+var canZoomOn = (carouselPerColumn, device) => (Number(carouselPerColumn?.[device]) || (device === "Mobile" ? 1 : 2)) < 2;
 
 // ../../src/blocks/image-slider/thumbnailStrip.tsx
 var import_jsx_runtime3 = require("react/jsx-runtime");
@@ -5137,8 +5138,7 @@ var buildSlowZoom = (attributes2, device) => {
   const scale = Number(kenBurnsScale?.[device]) || 1.15;
   const position = imagePosition?.[device];
   const isOut = kenBurnsEffect === "out";
-  const columns = Number(carouselPerColumn?.[device]) || (device === "Mobile" ? 1 : 2);
-  const rest = columns < 2 ? `scale(${scale})` : "none";
+  const rest = canZoomOn(carouselPerColumn, device) ? `scale(${scale})` : "none";
   return `
         .${blockId}.gslider-image-slider-wrapper {
             --gslider-ken-burns-from: ${isOut ? scale : 1};
