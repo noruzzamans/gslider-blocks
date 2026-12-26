@@ -1002,6 +1002,23 @@ const PAGES = {
 			],
 		] )
 	),
+	// Opened from right to left.
+	'image-corner-arrows': [
+		{},
+		{
+			navigationArrowsIconSwitcher: true,
+			navigationArrowsIconLeft: 'angle-left',
+			navigationArrowsIconRight: 'angle-right',
+		},
+		VERTICAL,
+	].map( ( attributes ) => [
+		'image-slider',
+		{
+			...attributes,
+			navigationArrowPositionType: 'outside',
+			navigationArrowPosition: 'top-right',
+		},
+	] ),
 	// The same file as filtered-image-slider-1-2-3-icon-arrows, not filtered.
 	'image-icon-arrows':
 		'../../../../src/blocks/image-slider/test/fixtures/content/1.2.3-icon-arrows.html',

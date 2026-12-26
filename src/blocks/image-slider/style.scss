@@ -801,6 +801,31 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
 	}
 }
 
+// Arrows in a corner outside the slider: Swiper turns only those inside it for
+// a row that runs from right to left. Centered ones keep their sides, and those
+// of a vertical slider are turned back below.
+[dir="rtl"] .gslider-image-slider-wrapper {
+
+	> .gslider-navigation-default-icon-wrapper:where(:not(.center)) {
+
+		.swiper-button-prev::after {
+			content: "next";
+		}
+
+		.swiper-button-next::after {
+			content: "prev";
+		}
+	}
+
+	> .gslider-navigation-custom-icon-wrapper:where(:not(.center)) {
+
+		.swiper-button-prev :is(svg, img),
+		.swiper-button-next :is(svg, img) {
+			transform: scaleX(-1);
+		}
+	}
+}
+
 // `:where()` keeps the weight of the selectors.
 @include vertical.styles(".gslider-image-slider-wrapper:where(:not(.is-direction-by-device))") {
 

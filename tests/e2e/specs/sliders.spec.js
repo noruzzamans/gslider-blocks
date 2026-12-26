@@ -939,6 +939,57 @@ test.describe( 'the button of a slide', () => {
 	} );
 } );
 
+test( 'image-slider: arrows in a corner point outward from right to left', async ( {
+	page,
+} ) => {
+	await page.route( '**/image-corner-arrows/', async ( route ) => {
+		const response = await route.fetch();
+		await route.fulfill( {
+			response,
+			body: ( await response.text() ).replace(
+				'<html ',
+				'<html dir="rtl" '
+			),
+		} );
+	} );
+	await page.goto( '/image-corner-arrows/' );
+	await expect( page.locator( '.swiper-initialized' ) ).toHaveCount( 3 );
+	const [ plain, icons, vertical ] = await page
+		.locator( '.gslider-image-slider-wrapper' )
+		.evaluateAll( ( wrappers ) =>
+			wrappers.map( ( wrapper ) =>
+				[ 'prev', 'next' ].map( ( name ) => {
+					const arrow = wrapper.querySelector(
+						`.swiper-button-${ name }`
+					);
+					const icon = arrow.querySelector( 'svg' );
+					return {
+						x: arrow.getBoundingClientRect().x,
+						sign: window.getComputedStyle( arrow, '::after' )
+							.content,
+						turn: icon && window.getComputedStyle( icon ).transform,
+					};
+				} )
+			)
+		);
+	// The row starts at the right, and so do the arrows.
+	expect( plain[ 0 ].x ).toBeGreaterThan( plain[ 1 ].x );
+	expect( plain.map( ( { sign } ) => sign ) ).toEqual( [
+		'"next"',
+		'"prev"',
+	] );
+	expect( icons[ 0 ].x ).toBeGreaterThan( icons[ 1 ].x );
+	expect( icons.map( ( { turn } ) => turn ) ).toEqual( [
+		'matrix(-1, 0, 0, 1, 0, 0)',
+		'matrix(-1, 0, 0, 1, 0, 0)',
+	] );
+	// Up and down are the same in every language.
+	expect( vertical.map( ( { sign } ) => sign ) ).toEqual( [
+		'"prev"',
+		'"next"',
+	] );
+} );
+
 test.describe( 'the thumbnails of an image slider', () => {
 	const stripOf = ( slider ) => slider.root.locator( '.gslider-post-thumbs' );
 	const imageOf = ( n ) => [ expect.stringContaining( `Image ${ n }` ) ];
