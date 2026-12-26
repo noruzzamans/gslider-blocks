@@ -59,7 +59,7 @@ A versatile carousel for displaying images, brand assets, or partner logos with 
 * Lightbox: Opens images and videos in a full-screen overlay with zoom, captions, thumbnails, a counter and full keyboard and screen reader support, switched on per device (Desktop, Tablet, Mobile). Custom links open where it is off
 * Custom Tooltips: Add descriptive hover text with complete styling control (typography, colors, position)
 * Clickable Images: Link each image to custom internal or external URLs
-* Block Transforms: Convert Core Gallery blocks directly into an Image Slider while keeping alt text, captions, and links
+* Block Transforms: Convert Core Gallery, Image, and Cover blocks directly into an Image Slider while keeping alt text, captions, and links
 * Caption Support: Display and style image captions for better context
 * Image Size: Choose which file of the media library the slides load, from Thumbnail to Full Size; the lightbox always opens the full image
 * Aspect Ratio: Keep every slide in one shape, from 1:1 to 21:9, with its own choice for Desktop, Tablet, and Mobile
@@ -306,6 +306,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: New effects Fade, Flip and Cube under Carousel Effect. They show one image at a time and run while Number of Columns is 1 on every device; with more columns the slider slides.
 * Image Slider: New effect Cards, a stack of images. The switch Card Shadows darkens the cards behind the top one.
 * Image Slider: New effect Creative with four transition styles: Push, Tilt, Depth and Shift.
+* Image Slider: One or more Image blocks, or Cover blocks with an image, can be turned into an Image Slider. The first heading or paragraph of a cover becomes the caption; its overlay, buttons and other blocks are not carried over.
 * Developers: The new ring of the Image Slider is set on `.swiper-button-prev`, `.swiper-button-next` and `.swiper-pagination-bullet` with `:focus-visible` and the wrapper class twice, and for a slide link on `.gslider-image-slider-content-wrapper::after`. Site CSS that styles this focus has to be at least as specific.
 * Image Slider: Screen readers get the names of the slider, its arrows, dots and slides, and the video play button in the language of the site. Nothing has to be saved again.
 * Image Slider: Autoplay now waits while a visitor uses the slider with the keyboard, and the Tab key goes only to links of slides that can be seen. Without arrows and dots it goes through all slides and brings each one into view.
