@@ -12,6 +12,7 @@
 import type { SwiperConstructor } from '@Utils/animation-utils';
 import type { MotionControl } from './motionControl';
 import type { Device, SwiperElement } from './types';
+import { captionsOf } from './videoCaptions';
 
 /** An option of the library, such as `counter`. */
 type Options = Record< string, unknown >;
@@ -43,7 +44,12 @@ type LightboxItem = {
 	opener?: HTMLElement;
 } & (
 	| { type: string; src: string; caption?: string }
-	| { type: string; src: string; poster?: string }
+	| {
+			type: string;
+			src: string;
+			poster?: string;
+			tracks?: { src: string; srclang?: string; label?: string }[];
+	  }
 	| { type: string; videoId: string; videoHash?: string; poster?: string }
 );
 
@@ -254,9 +260,15 @@ export const embedToItem = ( box: Element ): LightboxItem | null => {
 			video = { type: 'vimeo', videoId, videoHash };
 			break;
 		}
-		case 'file':
-			video = { type: 'video', src: id };
+		case 'file': {
+			const captions = captionsOf( box );
+			video = {
+				type: 'video',
+				src: id,
+				...( captions && { tracks: [ captions ] } ),
+			};
 			break;
+		}
 		default:
 			return null;
 	}

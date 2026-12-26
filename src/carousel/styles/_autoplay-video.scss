@@ -28,3 +28,36 @@
 		}
 	}
 }
+
+/*
+ * The browser prints the captions at the lower end of the video. An image that
+ * is taller than its slide would have that end cut off, so with captions the
+ * image and the video are as tall as the slide at most.
+ *
+ * $media: selector of the image area, which holds the video box.
+ */
+@mixin captions-in-frame($media) {
+
+	#{$media}:has(> .gslider-autoplay-video-box track) {
+		display: flex;
+		flex-direction: column;
+		max-height: 100%;
+
+		> .gslider-autoplay-video-box {
+			display: flex;
+			flex: 0 1 auto;
+			flex-direction: column;
+			min-height: 0;
+		}
+
+		.gslider-autoplay-video-box > img {
+			flex: 0 1 auto;
+			min-height: 0;
+		}
+
+		// The Image Fit of the settings wins.
+		:where(.gslider-autoplay-video-box > img) {
+			object-fit: cover;
+		}
+	}
+}

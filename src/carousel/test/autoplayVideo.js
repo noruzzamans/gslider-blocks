@@ -188,6 +188,26 @@ describe( 'initAutoplayVideos', () => {
 		}
 	);
 
+	it( 'shows the captions of a video once it plays', () => {
+		createSwiper();
+		initAutoplayVideos( wrapper, swiperEl );
+		const [ withCaptions, without ] = videos;
+		const track = { mode: 'disabled' };
+		const other = { mode: 'disabled' };
+		withCaptions.innerHTML = '<track default>';
+		[
+			[ withCaptions, track ],
+			[ without, other ],
+		].forEach( ( [ video, textTrack ] ) => {
+			Object.defineProperty( video, 'textTracks', {
+				value: [ textTrack ],
+			} );
+			video.dispatchEvent( new window.Event( 'playing' ) );
+		} );
+		expect( track.mode ).toBe( 'showing' );
+		expect( other.mode ).toBe( 'disabled' );
+	} );
+
 	it( 'does not start a playing video again', () => {
 		const swiper = createSwiper();
 		start();

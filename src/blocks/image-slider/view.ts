@@ -20,6 +20,7 @@ import { keepRowsHeight } from '@Carousel/rowsHeight';
 import { bindSlideHash, revealHashedSlide } from '@Carousel/slideHash';
 import initSlideVisibility from '@Carousel/slideVisibility';
 import type { Device, SwiperElement } from '@Carousel/types';
+import { initVideoCaptions } from '@Carousel/videoCaptions';
 import { initVideoPlayback, pauseVideosIn } from '@Carousel/videoPlayback';
 import initVisibilityHold from '@Carousel/visibilityHold';
 import {
@@ -200,6 +201,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	initEmbedVideos( '.gslider-image-slider-wrapper' );
 	initVideoHolds( '.gslider-image-slider-wrapper' );
 	initVideoPlayback( '.gslider-image-slider-wrapper' );
+	initVideoCaptions( '.gslider-image-slider-wrapper' );
 
 	/**
 	 * Start the slider of a wrapper. It is created again from its saved

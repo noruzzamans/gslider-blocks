@@ -1272,6 +1272,80 @@ test( 'a video file is chosen for a slide with the keyboard', async ( {
 	);
 } );
 
+test( 'a video file of a slide gets captions with the keyboard', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await addSliderWithClip( page, [ 'Alt 1' ] );
+	const file = await page.evaluate( async () => {
+		const body = new window.FormData();
+		body.append(
+			'file',
+			new window.File(
+				[ 'WEBVTT\n\n00:00.000 --> 01:00.000\nA caption\n' ],
+				'talk.vtt',
+				{ type: 'text/vtt' }
+			)
+		);
+		const { id, source_url: url } = await window.wp.apiFetch( {
+			path: '/wp/v2/media',
+			method: 'POST',
+			body,
+		} );
+		return { videoCaptionsId: id, videoCaptionsUrl: url };
+	} );
+	const [ before ] = await imagesOfSlider( page );
+
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const open = canvas.getByRole( 'button', { name: 'Edit Video' } ).first();
+	const popover = page.locator( '.gslider-video-popover' );
+	const library = page.locator( '.media-modal:visible' );
+	const select = popover.getByRole( 'button', { name: 'Select captions' } );
+	const field = ( name ) =>
+		popover.getByRole( 'group', { name } ).getByRole( 'textbox' );
+	const press = async ( button ) => {
+		await button.focus();
+		await page.keyboard.press( 'Enter' );
+	};
+
+	await press( open );
+	await expect( popover.getByRole( 'combobox' ) ).toBeFocused();
+	await expect( field( 'Language code' ) ).toHaveCount( 0 );
+	await press( select );
+	await library.getByRole( 'tab', { name: 'Media Library' } ).click();
+	// Only files of this type are offered.
+	await expect( library.getByRole( 'checkbox' ) ).toHaveCount( 1 );
+	await library.getByRole( 'checkbox', { name: 'talk' } ).click();
+	await library.locator( '.media-button-select' ).click();
+	await expect( popover.getByText( /^talk.*\.vtt$/ ) ).toBeVisible();
+	await field( 'Language code' ).fill( 'en' );
+	await field( 'Label' ).fill( 'English' );
+	await press( popover.getByRole( 'button', { name: 'Save' } ) );
+	await expect( popover ).toBeHidden();
+	expect( ( await imagesOfSlider( page ) )[ 0 ] ).toEqual( {
+		...before,
+		...file,
+		videoExternalUrl: '',
+		videoExternalId: '',
+		videoCaptionsLang: 'en',
+		videoCaptionsLabel: 'English',
+	} );
+
+	await press( open );
+	await press(
+		popover.getByRole( 'button', { name: 'Remove', exact: true } )
+	);
+	await expect( select ).toBeFocused();
+	await expect( field( 'Label' ) ).toHaveCount( 0 );
+	await press( popover.getByRole( 'button', { name: 'Save' } ) );
+	await expect( popover ).toBeHidden();
+	expect( ( await imagesOfSlider( page ) )[ 0 ] ).toEqual( {
+		...before,
+		videoExternalUrl: '',
+		videoExternalId: '',
+	} );
+} );
+
 test( 'a video file of a slide plays as a background loop', async ( {
 	page,
 } ) => {

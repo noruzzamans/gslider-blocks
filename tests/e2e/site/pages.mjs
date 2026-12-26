@@ -665,7 +665,23 @@ const PAGES = {
 			LOOPS,
 		],
 	],
-	// The same slides, whose loops do not play on phones.
+	// A video that a click starts and a looping one, with captions.
+	'image-video-captions': [
+		[
+			'image-slider',
+			{ carouselPerColumn: allDevices( 1 ), infiniteLoop: false },
+			SLIDES[ 'image-slider' ].slice( 0, 2 ).map( ( slide, index ) => ( {
+				...slide,
+				videoSource: 'file',
+				videoFileUrl: CLIP,
+				videoCaptionsUrl: CLIP.replace( '.webm', '.vtt' ),
+				videoCaptionsLang: 'en',
+				videoCaptionsLabel: 'English',
+				...( index === 1 && { videoPlayback: 'background' } ),
+			} ) ),
+		],
+	],
+	// The slides of image-video-background, whose loops do not play on phones.
 	'image-video-background-devices': [
 		[
 			'image-slider',

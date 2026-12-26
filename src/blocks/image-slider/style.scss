@@ -175,6 +175,7 @@
 	}
 
 	@include autoplay-video.styles;
+	@include autoplay-video.captions-in-frame(".gslider-image-item");
 	@include embed-video.styles;
 	@include embed-video-file.styles;
 

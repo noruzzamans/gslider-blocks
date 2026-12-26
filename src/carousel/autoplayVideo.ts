@@ -137,6 +137,12 @@ export const initAutoplayVideos = (
 		// an `Element` of its own.
 		if ( element.matches( selector ) ) {
 			element.classList.add( PLAYING );
+			// Safari leaves the captions off, also with `default`, and there is
+			// no menu to switch them on.
+			if ( element.querySelector( 'track[default]' ) ) {
+				( element as HTMLVideoElement ).textTracks[ 0 ].mode =
+					'showing';
+			}
 		}
 	};
 

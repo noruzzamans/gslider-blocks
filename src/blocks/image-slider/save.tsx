@@ -8,6 +8,7 @@ import PlayPauseButton from '@Carousel/PlayPauseButton';
 import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
 import renderSVG from '@Utils/savedIcon';
 import captionClasses from './captionClasses';
+import { captionsData, captionsTrack } from './captionsFile';
 import { splitClasses } from './captionSplit';
 import { hasImageOverlay, slideOverlayClass } from './imageOverlay';
 import { lightboxOptionsToSave } from './lightboxOptions';
@@ -387,7 +388,9 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 						playsInline
 						preload="none"
 						aria-hidden="true"
-					/>
+					>
+						{ captionsTrack( item ) }
+					</video>
 				</div>
 			);
 		}
@@ -402,6 +405,7 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 							? item.videoFileUrl
 							: item.videoExternalId
 					}
+					{ ...captionsData( item ) }
 				>
 					{ /* Facade only, view.js loads the player on play click */ }
 					<img

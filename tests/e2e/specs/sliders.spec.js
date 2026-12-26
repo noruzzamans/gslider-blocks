@@ -492,6 +492,51 @@ test.describe( 'image-video-autoplay: when a video file ends, the slider', () =>
 	} );
 } );
 
+test( 'image-video-captions: a clicked video offers them, a loop shows them', async ( {
+	page,
+} ) => {
+	const slider = await open( page, 'image-video-captions', 'image-slider' );
+	/**
+	 * The captions of a video.
+	 *
+	 * @param {Object} video Locator of the video.
+	 * @return {Promise<Array>} Mode, language, name and the text on screen.
+	 */
+	const captionsOf = ( video ) =>
+		video.evaluate( ( { textTracks } ) =>
+			[ ...textTracks ].map( ( track ) => [
+				track.mode,
+				track.language,
+				track.label,
+				track.activeCues?.[ 0 ]?.text ?? '',
+			] )
+		);
+	const box = slider.track.locator( '.gslider-embed-video' );
+	await box.getByRole( 'button', { name: 'Play video' } ).click();
+	const video = box.locator( 'video' );
+	await expect
+		.poll( () => captionsOf( video ) )
+		.toEqual( [ [ 'disabled', 'en', 'English', '' ] ] );
+	// What the menu of the browser does.
+	await video.evaluate( ( { textTracks } ) => {
+		textTracks[ 0 ].mode = 'showing';
+	} );
+	const shown = [ [ 'showing', 'en', 'English', 'The caption of the clip' ] ];
+	await expect.poll( () => captionsOf( video ) ).toEqual( shown );
+
+	await slider.press( slider.next );
+	const loop = slider.track.locator( '.gslider-autoplay-video' );
+	await expect.poll( () => captionsOf( loop ) ).toEqual( shown );
+	// They stand at the lower end of the video, which no slide cuts off.
+	expect(
+		await loop.evaluate(
+			( element ) =>
+				element.closest( '.swiper-slide' ).getBoundingClientRect()
+					.bottom - element.getBoundingClientRect().bottom
+		)
+	).toBeGreaterThan( -1 );
+} );
+
 test.describe( 'image-video-background', () => {
 	const openLoops = async ( page, name = 'image-video-background' ) => {
 		const files = [];
