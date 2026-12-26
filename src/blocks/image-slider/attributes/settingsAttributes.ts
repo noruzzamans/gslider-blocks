@@ -161,6 +161,28 @@ const settingsAttributes = {
 		type: 'string',
 		default: 'slide',
 	},
+	/** Read it with `isVertical()`: not every effect can run up and down. */
+	carouselDirection: {
+		type: 'string',
+		default: 'horizontal',
+	},
+	/** Height of the whole slider while it is vertical. */
+	carouselVerticalHeight: {
+		type: 'object',
+		default: {
+			Desktop: '',
+			Tablet: '',
+			Mobile: '',
+		},
+	},
+	carouselVerticalHeightUnits: {
+		type: 'object',
+		default: {
+			Desktop: 'px',
+			Tablet: 'px',
+			Mobile: 'px',
+		},
+	},
 	/** Darkens the cards behind the top one. Only the effect `cards` reads it. */
 	cardsSlideShadows: {
 		type: 'boolean',

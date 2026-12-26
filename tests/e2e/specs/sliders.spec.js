@@ -24,6 +24,7 @@ const SLIDERS = {
 	'image-cards': { block: 'image-slider', shown: 1 },
 	'image-creative': { block: 'image-slider', shown: 1 },
 	'image-step': { block: 'image-slider', shown: 2 },
+	'image-vertical': { block: 'image-slider', isVertical: true, shown: 1 },
 	'image-thumbnails': { block: 'image-slider', shown: 1 },
 	'logo-carousel': { block: 'logo-carousel', shown: 2 },
 	testimonial: { block: 'testimonial', shown: 1 },
@@ -89,6 +90,34 @@ for ( const [ slug, { block, shown, isVertical } ] of Object.entries(
 		} );
 	} );
 }
+
+test( 'image-vertical-scroll: the page goes on at the last slide', async ( {
+	page,
+} ) => {
+	const slider = await open( page, 'image-vertical-scroll', 'image-slider' );
+	const scrolled = () => page.evaluate( () => window.scrollY );
+	const box = await slider.track.boundingBox();
+	const move = async () => {
+		if ( await slider.hasFinger() ) {
+			await slider.swipe( true );
+		} else {
+			await page.mouse.move( box.x + box.width / 4, box.y + 100 );
+			await page.mouse.wheel( 0, 120 );
+			await slider.settle();
+		}
+	};
+
+	const first = await slider.view();
+	const start = await scrolled();
+	await move();
+	expect( await slider.view() ).not.toEqual( first );
+	expect( await scrolled(), 'the page stands still' ).toBe( start );
+
+	const last = await slider.press( slider.dots.last() );
+	await move();
+	await expect.poll( scrolled ).toBeGreaterThan( start );
+	expect( await slider.view() ).toEqual( last );
+} );
 
 for ( const block of [ 'post', 'product' ] ) {
 	const slug = `${ block }-full-page-step`;

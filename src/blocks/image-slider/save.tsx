@@ -20,6 +20,7 @@ import {
 	isBackgroundVideo,
 	isFileVideo,
 } from './videoFile';
+import { isVertical, withVertical } from './vertical';
 import visibleSlides from './visibleSlides';
 import type { Device, SaveProps, SliderImage } from './types';
 
@@ -42,7 +43,8 @@ const isVideo = ( item: SliderImage ) =>
 	( isFileVideo( item ) && ! isBackgroundVideo( item ) );
 
 export default function Save( { attributes: chosen }: SaveProps ) {
-	const attributes = withMarquee( chosen );
+	const vertical = isVertical( chosen );
+	const attributes = withVertical( withMarquee( chosen ) );
 	const {
 		blockId,
 		carouselAutoWidth,
@@ -138,7 +140,7 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 			hasSlowZoom( attributes ) ? ' has-ken-burns' : ''
 		}${ autoWidthClasses( autoWidth ) }${
 			isMarquee( attributes ) ? ' is-mode-marquee' : ''
-		}`,
+		}${ vertical ? ' is-direction-vertical' : '' }`,
 		...( globalID ? { id: globalID } : {} ),
 	} );
 
@@ -270,7 +272,11 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 			  }
 			: false,
 		allowTouchMove,
-		mousewheel: mousewheelControl,
+		// The page scrolls on at the first and the last slide.
+		mousewheel:
+			vertical && mousewheelControl
+				? { releaseOnEdges: true }
+				: mousewheelControl,
 
 		keyboard: keyboardNavigation
 			? {
@@ -296,6 +302,8 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 			dynamicBullets:
 				paginationType === 'bullets' ? dynamicBullets : false,
 			clickable: true,
+			// Of the bar's two places the one along the top.
+			...( vertical && { progressbarOpposite: true } ),
 		},
 
 		// Last and only when set, so markup of existing blocks stays the same.
@@ -306,6 +314,10 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 			cardsEffect: { slideShadows: cardsSlideShadows },
 		} ),
 		...( usesFreeDrag( attributes ) && FREE_DRAG ),
+		...( vertical && {
+			direction: 'vertical',
+			touchReleaseOnEdges: true,
+		} ),
 	} );
 
 	/**

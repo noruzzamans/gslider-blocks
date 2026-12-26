@@ -310,6 +310,13 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		if ( thumbnails ) {
 			settings.thumbs = { swiper: thumbnails.swiper };
 		}
+		if ( settings.direction === 'vertical' ) {
+			// The stylesheet of Swiper keeps a finger on the slider from
+			// scrolling the page, until the first touch is over, or for good
+			// when the slides cannot be swiped. Swiper stops the page itself
+			// while a slide moves.
+			swiperEl.style.touchAction = 'auto';
+		}
 		const swiper = new Swiper( swiperEl, settings );
 		thumbnails?.attach( swiper );
 		keepSwipeInOrder( swiper );

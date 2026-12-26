@@ -459,6 +459,16 @@ const PAGES = {
 			SLIDES[ 'image-slider' ].slice( 0, 3 ),
 		],
 	],
+	'image-vertical': [ [ 'image-slider', VERTICAL ] ],
+	// The page is long enough to scroll past the slider.
+	'image-vertical-scroll': [
+		PARAGRAPH.replace( '<p>', '<p style="height:300px">' ),
+		[
+			'image-slider',
+			{ ...VERTICAL, infiniteLoop: false, mousewheelControl: true },
+		],
+		PARAGRAPH.replace( '<p>', '<p style="height:1200px">' ),
+	],
 	// From the last slide back to the first, without a loop.
 	'image-rewind': [
 		[ 'image-slider', { infiniteLoop: false, rewind: true } ],

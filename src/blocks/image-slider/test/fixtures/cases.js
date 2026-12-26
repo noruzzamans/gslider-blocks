@@ -473,6 +473,50 @@ export const savedCases = [
 		showCaption: onDevices( ...DEVICES ),
 		images: [ SLIDE.caption, SLIDE.youtube, SLIDE.linked ],
 	} ),
+	// The three heights of the styles: set, from Height, and none.
+	slider( 'vertical', {
+		carouselDirection: 'vertical',
+		carouselVerticalHeight: { Desktop: 600, Tablet: '', Mobile: 70 },
+		carouselVerticalHeightUnits: {
+			Desktop: 'px',
+			Tablet: 'px',
+			Mobile: 'vh',
+		},
+	} ),
+	slider( 'vertical-with-everything', {
+		carouselDirection: 'vertical',
+		carouselEffect: 'fade',
+		carouselPerColumn: { Desktop: 3, Tablet: '1.2', Mobile: 1 },
+		carouselPerColumnGap: { Desktop: 20, Tablet: 15, Mobile: 0 },
+		slidesPerStep: { Desktop: 3, Tablet: 1, Mobile: 1 },
+		layoutHeight: { Desktop: '', Tablet: 300, Mobile: '' },
+		navigationArrowPositionType: 'outside',
+		carouselAutoWidth: onDevices( ...DEVICES ),
+		imageAspectRatio: { Desktop: '16/9', Tablet: '', Mobile: '' },
+		imageFit: { Desktop: 'cover', Tablet: '', Mobile: '' },
+		dynamicBullets: true,
+		showCaption: onDevices( ...DEVICES ),
+		imageCaptionPosition: 'below',
+		showThumbnails: onDevices( ...DEVICES ),
+		kenBurnsEffect: 'in',
+		infiniteLoop: false,
+		rewind: true,
+		globalClass: 'my-class',
+	} ),
+	slider( 'vertical-with-mousewheel', {
+		carouselDirection: 'vertical',
+		mousewheelControl: true,
+		centeredSlides: true,
+		paginationType: 'progressbar',
+	} ),
+	// They stay horizontal.
+	...[ 'coverflow', 'creative' ].map( ( effect ) =>
+		slider( `vertical-with-${ effect }`, {
+			carouselDirection: 'vertical',
+			carouselVerticalHeight: { Desktop: 600, Tablet: 500, Mobile: 400 },
+			carouselEffect: effect,
+		} )
+	),
 	slider( 'auto-width-creative', {
 		carouselAutoWidth: onDevices( 'Mobile' ),
 		carouselEffect: 'creative',

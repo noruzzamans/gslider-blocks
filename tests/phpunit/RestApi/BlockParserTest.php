@@ -1978,6 +1978,24 @@ class BlockParserTest {
 		$this->assert_true( null === $drags( $free + [ 'carouselMode' => 'marquee' ] ), 'image-slider: no free drag in a marquee' );
 		$this->assert_true( null === $drags( [] ), 'image-slider: no free drag by default' );
 
+		$vertical = [
+			'carouselDirection' => 'vertical',
+			'carouselPerColumn' => [ 'Desktop' => 2, 'Tablet' => 1, 'Mobile' => 1 ],
+			'carouselAutoWidth' => [ 'Desktop' => true ],
+			'dynamicBullets'    => true,
+			'mousewheelControl' => true,
+		];
+		$config   = $this->normalize( $vertical, 'gslider-blocks/image-slider' )['swiperConfig'];
+		$this->assert_true( 'vertical' === $config['direction'] && true === $config['touchReleaseOnEdges'] && [ 'releaseOnEdges' => true ] === $config['mousewheel'], 'image-slider: a vertical slider lets the page go on at its ends' );
+		$this->assert_true( false === $config['pagination']['dynamicBullets'] && true === $config['pagination']['progressbarOpposite'], 'image-slider: the pagination of a vertical slider stays a row' );
+		$this->assert_true( [ 1.0, 1.0, 2.0 ] === array_column( $config['breakpoints'], 'slidesPerView' ), 'image-slider: no natural width in a vertical slider' );
+		$config = $this->normalize( [ 'mousewheelControl' => false ] + $vertical, 'gslider-blocks/image-slider' )['swiperConfig'];
+		$this->assert_true( false === $config['mousewheel'], 'image-slider: vertical without the mouse wheel' );
+		foreach ( [ [ 'carouselEffect' => 'coverflow' ], [ 'carouselEffect' => 'creative' ], [ 'carouselMode' => 'marquee' ], [ 'carouselDirection' => 'up' ] ] as $change ) {
+			$config = $this->normalize( $change + $vertical, 'gslider-blocks/image-slider' )['swiperConfig'];
+			$this->assert_true( ! isset( $config['direction'] ) && ! isset( $config['touchReleaseOnEdges'] ) && true === $config['mousewheel'] && true === $config['pagination']['dynamicBullets'] && ! isset( $config['pagination']['progressbarOpposite'] ), 'image-slider: horizontal with ' . implode( ' ', $change ) );
+		}
+
 		// Logo Carousel: item URLs and a per-device URL map.
 		$logo = $this->normalize(
 			[
