@@ -79,6 +79,28 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 		];
 
 		/**
+		 * What the markup of the Image Slider holds for a device its stored setting leaves out.
+		 *
+		 * The same numbers as in save.tsx. They are not the defaults of the attributes.
+		 *
+		 * @since 1.2.5
+		 *
+		 * @var array<string, array<string, int>>
+		 */
+		private const IMAGE_SLIDER_DEVICE_FALLBACKS = [
+			'carouselPerColumn'    => [
+				'Desktop' => 2,
+				'Tablet'  => 2,
+				'Mobile'  => 1,
+			],
+			'carouselPerColumnGap' => [
+				'Desktop' => 20,
+				'Tablet'  => 20,
+				'Mobile'  => 0,
+			],
+		];
+
+		/**
 		 * Slide item attributes that hold RichText markup.
 		 *
 		 * sanitize_attrs() filters these with wp_kses_post(), the same rule
@@ -814,7 +836,8 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 		 *
 		 * Only the attributes in SWIPER_ATTRIBUTES are filled. A stored value,
 		 * including numeric 0 and boolean false, is left as stored. A stored
-		 * per-device map that lacks a device gets that device's default.
+		 * per-device map that lacks a device gets that device's default, or for the
+		 * columns and gaps of the Image Slider what its markup holds.
 		 *
 		 * @since 1.1.9
 		 *
@@ -835,6 +858,9 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				}
 
 				if ( is_array( $default ) && is_array( $attrs[ $key ] ) ) {
+					if ( 'gslider-blocks/image-slider' === $block_name ) {
+						$default = self::IMAGE_SLIDER_DEVICE_FALLBACKS[ $key ] ?? $default;
+					}
 					foreach ( $default as $device => $value ) {
 						if ( ! array_key_exists( $device, $attrs[ $key ] ) ) {
 							$attrs[ $key ][ $device ] = $value;

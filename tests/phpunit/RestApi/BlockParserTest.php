@@ -713,6 +713,7 @@ class BlockParserTest {
 		$this->test_swiper_dynamic_observers();
 		$this->test_flexi_grab_cursor();
 		$this->test_flexi_grab_cursor();
+		$this->test_image_slider_missing_devices();
 		$this->test_post_carousel_normalization();
 		$this->test_post_carousel_host_post_context_and_restoration();
 		$this->test_product_carousel_without_woocommerce();
@@ -1207,6 +1208,57 @@ class BlockParserTest {
 		$this->assert_true( [] === BlockParser::normalize_product_carousel( [] ), 'normalize_product_carousel() returns nothing without WooCommerce' );
 	}
 
+
+	/**
+	 * A device the Image Slider's columns or gaps leave out: what save.tsx prints for it.
+	 *
+	 * @return void
+	 */
+	public function test_image_slider_missing_devices(): void {
+		$read = function ( array $attrs ): array {
+			$config = $this->normalize( $attrs, 'gslider-blocks/image-slider' )['swiperConfig'];
+			$values = [ $config['effect'] ];
+			foreach ( $config['breakpoints'] as $breakpoint ) {
+				$values[] = [ $breakpoint['slidesPerView'], $breakpoint['spaceBetween'] ];
+			}
+			return $values;
+		};
+
+		// The effect, then columns and gap of Mobile, Tablet and Desktop.
+		$cases = [
+			'no Tablet'                       => [ [ 'Desktop' => 1, 'Mobile' => 1 ], [ 'Desktop' => 5, 'Mobile' => 6 ], [ 'slide', [ 1.0, 6 ], [ 2.0, 20 ], [ 1.0, 5 ] ] ],
+			'no Desktop'                      => [ [ 'Tablet' => 1, 'Mobile' => 1 ], [ 'Tablet' => 5, 'Mobile' => 6 ], [ 'slide', [ 1.0, 6 ], [ 1.0, 5 ], [ 2.0, 20 ] ] ],
+			'no device at all'                => [ [], [], [ 'slide', [ 1.0, 0 ], [ 2.0, 20 ], [ 2.0, 20 ] ] ],
+			'a gap of 0 is not a missing one' => [ [ 'Desktop' => 3, 'Tablet' => 3, 'Mobile' => 3 ], [ 'Tablet' => 0 ], [ 'slide', [ 3.0, 0 ], [ 3.0, 0 ], [ 3.0, 20 ] ] ],
+		];
+		foreach ( $cases as $name => [ $columns, $gaps, $expected ] ) {
+			foreach ( [ 'slide', 'fade' ] as $effect ) {
+				$attrs = [
+					'carouselEffect'       => $effect,
+					'carouselPerColumn'    => $columns,
+					'carouselPerColumnGap' => $gaps,
+				];
+				$this->assert_true( $expected === $read( $attrs ), "image-slider {$effect}, {$name}: the columns, gaps and effect of the page" );
+			}
+		}
+
+		$one_slide = [ [ 1.0, 0 ], [ 1.0, 0 ], [ 1.0, 0 ] ];
+		$this->assert_true(
+			array_merge( [ 'fade' ], $one_slide ) === $read(
+				[
+					'carouselEffect'    => 'fade',
+					'carouselPerColumn' => [ 'Desktop' => 1, 'Tablet' => 1 ],
+				]
+			),
+			'image-slider fades without the columns of phones, which are one'
+		);
+		$this->assert_true( array_merge( [ 'slide' ], $one_slide ) === $read( [] ), 'image-slider without the two settings keeps its defaults' );
+		$this->assert_true( array_merge( [ 'fade' ], $one_slide ) === $read( [ 'carouselEffect' => 'fade' ] ), 'image-slider fades without the two settings' );
+
+		$logos = $this->normalize( [ 'carouselPerColumn' => [ 'Desktop' => 7 ] ], 'gslider-blocks/logo-carousel' )['swiperConfig']['breakpoints'];
+		$full  = $this->normalize( [], 'gslider-blocks/logo-carousel' )['swiperConfig']['breakpoints'];
+		$this->assert_true( 7.0 === $logos[1025]['slidesPerView'] && $full[768] === $logos[768] && $full[0] === $logos[0], 'other blocks fill a missing device with the default of the attribute' );
+	}
 
 	/**
 	 * Test 10: Post Carousel defaults, Swiper configuration, sticky slice cap, and post slides.
