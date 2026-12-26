@@ -598,7 +598,7 @@ var imageAttributes_default = imageAttributes;
 
 // ../../src/blocks/image-slider/attributes/captionAttributes.ts
 var captionAttributes = {
-  /** `''` over the image, `'hover'` over the image on hover. */
+  /** `''` over the image, `'hover'` over the image on hover, `'below'` the image. */
   imageCaptionPosition: {
     type: "string",
     default: ""
@@ -2870,7 +2870,10 @@ var withIconlessVersions = (deprecated, current2) => [
 var savedIcon_default = renderSavedIcon;
 
 // ../../src/blocks/image-slider/captionClasses.ts
-var POSITION_CLASSES = /* @__PURE__ */ new Map([["hover", "is-caption-hover"]]);
+var POSITION_CLASSES = /* @__PURE__ */ new Map([
+  ["hover", "is-caption-hover"],
+  ["below", "is-caption-below"]
+]);
 var captionClasses = (attributes2) => {
   const position = POSITION_CLASSES.get(attributes2.imageCaptionPosition);
   return position ? ` ${position}` : "";
@@ -3816,6 +3819,21 @@ var buildImageMobile = (attributes2) => {
             }
 	`;
 };
+
+// ../../src/blocks/image-slider/styling/buildCaptionBelowStyles.ts
+var buildCaptionBelow = (attributes2, device) => {
+  const { blockId, imageCaptionPosition } = attributes2;
+  const size = boxSizeDeclarations(attributes2, device) || device === "Desktop" && `height: ${DEFAULT_HEIGHT};`;
+  if (imageCaptionPosition !== "below" || !size) {
+    return "";
+  }
+  return `
+        .${blockId}.gslider-image-slider-wrapper.is-caption-below .gslider-image-slider-content-wrapper .gslider-image-item {
+            ${size}
+        }
+	`;
+};
+var buildCaptionBelowStyles_default = buildCaptionBelow;
 
 // ../../src/blocks/image-slider/styling/buildCaptionStyles.ts
 var buildCaptionDesktop = (attributes2) => {
@@ -4864,6 +4882,8 @@ var generateImageSliderStyle = (attributes2) => {
         
         ${buildImageDesktop(attributes2)}
 
+        ${buildCaptionBelowStyles_default(attributes2, "Desktop")}
+
         ${buildCaptionDesktop(attributes2)}
 
         ${buildTooltipDesktop(attributes2)}
@@ -4877,6 +4897,8 @@ var generateImageSliderStyle = (attributes2) => {
             ${buildGlobalTablet(attributes2)}
 
             ${buildImageTablet(attributes2)}
+
+            ${buildCaptionBelowStyles_default(attributes2, "Tablet")}
 
             ${buildCaptionTablet(attributes2)}
 
@@ -4892,6 +4914,8 @@ var generateImageSliderStyle = (attributes2) => {
             ${buildGlobalMobile(attributes2)}
 
             ${buildImageMobile(attributes2)}
+
+            ${buildCaptionBelowStyles_default(attributes2, "Mobile")}
 
             ${buildCaptionMobile(attributes2)}
 

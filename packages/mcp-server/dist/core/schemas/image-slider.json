@@ -130,7 +130,8 @@
     ],
     "imageCaptionPosition": [
       "",
-      "hover"
+      "hover",
+      "below"
     ],
     "imageFit": [
       "",
