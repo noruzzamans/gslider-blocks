@@ -259,6 +259,7 @@ return [
 	'imageBoxShadowCssValue' => '',
 	'imageBoxShadowHoverValues' => [],
 	'imageBoxShadowHoverCssValue' => '',
+	'imageCaptionPosition' => '',
 	'imageCaptionFontFamily' => '',
 	'imageCaptionFontSize' => [
 		'Desktop' => '',

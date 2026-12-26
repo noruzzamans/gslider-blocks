@@ -598,6 +598,11 @@ var imageAttributes_default = imageAttributes;
 
 // ../../src/blocks/image-slider/attributes/captionAttributes.ts
 var captionAttributes = {
+  /** `''` over the image, `'hover'` over the image on hover. */
+  imageCaptionPosition: {
+    type: "string",
+    default: ""
+  },
   /** Start image Caption Typography */
   imageCaptionFontFamily: {
     type: "string",
@@ -2864,6 +2869,14 @@ var withIconlessVersions = (deprecated, current2) => [
 ];
 var savedIcon_default = renderSavedIcon;
 
+// ../../src/blocks/image-slider/captionClasses.ts
+var POSITION_CLASSES = /* @__PURE__ */ new Map([["hover", "is-caption-hover"]]);
+var captionClasses = (attributes2) => {
+  const position = POSITION_CLASSES.get(attributes2.imageCaptionPosition);
+  return position ? ` ${position}` : "";
+};
+var captionClasses_default = captionClasses;
+
 // ../../src/blocks/image-slider/save.tsx
 var import_jsx_runtime2 = require("react/jsx-runtime");
 var VIDEO_ID_PATTERNS = {
@@ -2920,7 +2933,7 @@ function Save({ attributes: attributes2 }) {
   } = attributes2;
   const trimmedGlobalClass = globalClass?.trim();
   const blockProps = import_block_editor.useBlockProps.save({
-    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}`,
+    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}`,
     ...globalID ? { id: globalID } : {}
   });
   const captionEnabled = {

@@ -15,7 +15,7 @@
       "cube"
     ]
   },
-  "totalAttributes": 411,
+  "totalAttributes": 412,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -126,6 +126,10 @@
     ],
     "imageCaptionColorSwitcher": [
       "normal",
+      "hover"
+    ],
+    "imageCaptionPosition": [
+      "",
       "hover"
     ],
     "imageFit": [
@@ -810,6 +814,10 @@
       "default": []
     },
     "imageBoxShadowHoverCssValue": {
+      "type": "string",
+      "default": ""
+    },
+    "imageCaptionPosition": {
       "type": "string",
       "default": ""
     },
