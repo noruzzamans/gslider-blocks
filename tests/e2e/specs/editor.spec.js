@@ -823,7 +823,7 @@ test( 'a new product carousel goes from loading straight to its slider', async (
 	}
 } );
 
-test( 'an image slider opens when its slides have no id', async ( {
+test( 'each button changes only its slide when the slides have no id', async ( {
 	page,
 } ) => {
 	await openEditor( page, '/wp-admin/post-new.php' );
@@ -833,12 +833,79 @@ test( 'an image slider opens when its slides have no id', async ( {
 			'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 		window.wp.data.dispatch( 'core/block-editor' ).insertBlock(
 			createBlock( 'gslider-blocks/image-slider', {
-				images: [ 'One', 'Two' ].map( ( alt ) => ( { url, alt } ) ),
+				enableimageLinks: true,
+				infiniteLoop: false,
+				images: [ 'One', 'Two', 'Three' ].map( ( alt ) => ( {
+					url,
+					alt,
+				} ) ),
 			} )
 		);
 	} );
 	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
 	await expect( canvas.locator( 'img[alt="One"]' ) ).toBeVisible();
+
+	const slides = () =>
+		page.evaluate( () =>
+			window.wp.data
+				.select( 'core/block-editor' )
+				.getBlocks()
+				.find( ( { name } ) => name === 'gslider-blocks/image-slider' )
+				.attributes.images.map(
+					( { id, alt, caption, link, hidden } ) =>
+						[ id, alt, caption, link, hidden && 'hidden' ]
+							.filter( Boolean )
+							.join( ' ' )
+				)
+		);
+	// The buttons of a slide show when one of them has the focus.
+	const press = async ( slide, name ) => {
+		await canvas
+			.locator( '.gslider-image-action-toolbar' )
+			.nth( slide )
+			.getByRole( 'button', { name } )
+			.focus();
+		// Swiper goes to the slide in the next frame, which throws when the
+		// press has already started the slider again.
+		await canvas
+			.locator( 'body' )
+			.evaluate(
+				() =>
+					new Promise( ( done ) =>
+						window.requestAnimationFrame( () =>
+							window.requestAnimationFrame( done )
+						)
+					)
+			);
+		await page.keyboard.press( 'Enter' );
+	};
+	const popover = page.locator( '.gslider-image-link-popover' );
+	const fill = async ( text ) => {
+		await popover.getByRole( 'textbox' ).first().fill( text );
+		await popover.getByRole( 'button', { name: 'Save' } ).click();
+		await expect( popover ).toBeHidden();
+	};
+
+	await press( 0, 'Edit Link' );
+	await expect( popover ).toHaveCount( 1 );
+	await fill( '/page' );
+	await expect.poll( slides ).toEqual( [ 'One /page', 'Two', 'Three' ] );
+	await press( 1, 'Hide slide' );
+	await expect
+		.poll( slides )
+		.toEqual( [ 'One /page', 'Two hidden', 'Three' ] );
+	await expect(
+		canvas.getByRole( 'button', { name: 'Show slide' } )
+	).toBeFocused();
+	await press( 1, 'Edit Caption & Alt Text' );
+	await expect( popover ).toHaveCount( 1 );
+	await fill( 'Text' );
+	await press( 2, 'Duplicate' );
+	await expect
+		.poll( slides )
+		.toEqual( [ 'One /page', 'Two Text hidden', 'Three', 'Three' ] );
+	await press( 1, 'Delete' );
+	await expect.poll( slides ).toEqual( [ 'One /page', 'Three', 'Three' ] );
 } );
 
 test( 'the caption and the alt text of a slide are edited with the keyboard', async ( {

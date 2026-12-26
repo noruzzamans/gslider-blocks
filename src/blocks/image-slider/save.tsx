@@ -10,6 +10,7 @@ import { showsPlayPause } from './playPause';
 import showsProgressLine from './progressLine';
 import { effectToSave } from './slideEffect';
 import { hasSlowZoom } from './slowZoom';
+import slideKey from './slideKey';
 import renderThumbnailStrip from './thumbnailStrip';
 import { isBackgroundVideo, isFileVideo } from './videoFile';
 import visibleSlides from './visibleSlides';
@@ -427,9 +428,9 @@ export default function Save( { attributes }: SaveProps ) {
 					<PlayPauseButton />
 				) }
 				<div className="swiper-wrapper">
-					{ shownImages.map( ( item ) => (
+					{ shownImages.map( ( item, index ) => (
 						<div
-							key={ item.id }
+							key={ slideKey( item, index ) }
 							className={ `swiper-slide` }
 							data-hash={
 								( enableHashNavigation &&

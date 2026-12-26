@@ -9,8 +9,11 @@ export type Styles = Record< string, string | undefined >;
 
 /** One slide. */
 export interface SliderImage {
-	/** The attachment, or a made up number for a duplicate. */
-	id: number;
+	/**
+	 * The attachment, or a made up number for a duplicate. Slides written by
+	 * hand or by a script can have none.
+	 */
+	id?: number;
 	url: string;
 	alt: string;
 	/** Saved with an empty alt, unless the image is a link. */

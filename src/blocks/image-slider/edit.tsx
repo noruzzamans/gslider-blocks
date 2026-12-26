@@ -61,6 +61,7 @@ import captionClasses from './captionClasses';
 import { hasPlayPause } from './playPause';
 import showsProgressLine from './progressLine';
 import { effectToSave, withSlideEffect } from './slideEffect';
+import slideKey from './slideKey';
 import { hasSlowZoom } from './slowZoom';
 import generateImageSliderStyle from './styling';
 import { progressHeightOf } from './styling/buildProgressLineStyles';
@@ -293,26 +294,26 @@ export default function Edit( {
 	const stripRef = useRef< HTMLElement >( null );
 	const stripSwiperRef = useRef< Swiper | null >( null );
 
-	/** State for link editing popover */
-	const [ editingimageId, setEditingimageId ] = useState< number | null >(
-		null
-	);
+	/**
+	 * The slide whose link is open. As for the texts and the video, by its
+	 * place: a slide can have no ID.
+	 */
+	const [ editingLink, setEditingLink ] = useState< number | null >( null );
 	const [ tempLinkUrl, setTempLinkUrl ] = useState( '' );
 	const [ tempTooltipText, setTempTooltipText ] = useState( '' );
 
 	/** The slide whose caption and alt text are open */
 	const [ editingText, setEditingText ] = useState< {
-		id: number;
+		index: number;
 		button: HTMLElement;
 	} | null >( null );
 	/** The changed slide, to go back to once the slider has started again */
 	const changedSlideRef = useRef< {
-		id?: number;
-		index?: number;
+		index: number;
 		button: HTMLElement;
 	} | null >( null );
 
-	/** The slide whose video is open, by its place: older slides have no ID */
+	/** The slide whose video is open */
 	const [ editingVideo, setEditingVideo ] = useState< {
 		index: number;
 		button: HTMLElement;
@@ -585,9 +586,7 @@ export default function Edit( {
 		if ( ! changed ) {
 			return;
 		}
-		const index =
-			changed.index ??
-			images.findIndex( ( { id } ) => id === changed.id );
+		const { index } = changed;
 		if ( infiniteLoop ) {
 			swiperInstanceRef.current?.slideToLoop( index, 0 );
 		} else {
@@ -617,19 +616,19 @@ export default function Edit( {
 	 * Link management functions
 	 */
 	const handleEditLink = (
-		imageId: number,
+		index: number,
 		currentLink: string | undefined,
 		currentTooltip: string | undefined
 	) => {
-		setEditingimageId( imageId );
+		setEditingLink( index );
 		setTempLinkUrl( currentLink || '' );
 		setTempTooltipText( currentTooltip || '' );
 	};
 
 	const handleSaveLink = () => {
-		if ( editingimageId !== null ) {
-			const updatedimages = images.map( ( image ) =>
-				image.id === editingimageId
+		if ( editingLink !== null ) {
+			const updatedimages = images.map( ( image, i ) =>
+				i === editingLink
 					? {
 							...image,
 							link: tempLinkUrl,
@@ -638,21 +637,21 @@ export default function Edit( {
 					: image
 			);
 			setAttributes( { images: updatedimages } );
-			setEditingimageId( null );
+			setEditingLink( null );
 			setTempLinkUrl( '' );
 			setTempTooltipText( '' );
 		}
 	};
 
 	const handleRemoveLink = () => {
-		if ( editingimageId !== null ) {
-			const updatedimages = images.map( ( image ) =>
-				image.id === editingimageId
+		if ( editingLink !== null ) {
+			const updatedimages = images.map( ( image, i ) =>
+				i === editingLink
 					? { ...image, link: '', tooltipText: '' }
 					: image
 			);
 			setAttributes( { images: updatedimages } );
-			setEditingimageId( null );
+			setEditingLink( null );
 			setTempLinkUrl( '' );
 			setTempTooltipText( '' );
 		}
@@ -686,16 +685,13 @@ export default function Edit( {
 	/**
 	 * Save the caption, the alt text and the anchor of a slide
 	 *
-	 * @param imageId The slide.
-	 * @param text    What the popover holds.
+	 * @param index Place of the slide.
+	 * @param text  What the popover holds.
 	 */
-	const handleSaveText = (
-		imageId: number,
-		text: Partial< SliderImage >
-	) => {
+	const handleSaveText = ( index: number, text: Partial< SliderImage > ) => {
 		setAttributes( {
-			images: images.map( ( image ) => {
-				if ( image.id !== imageId ) {
+			images: images.map( ( image, i ) => {
+				if ( i !== index ) {
 					return image;
 				}
 				const { slideHash, ...others } = image;
@@ -720,13 +716,13 @@ export default function Edit( {
 	/**
 	 * Hide a slide on the page, or show it again
 	 *
-	 * @param imageId The slide.
-	 * @param button  The pressed button.
+	 * @param index  Place of the slide.
+	 * @param button The pressed button.
 	 */
-	const handleToggleHidden = ( imageId: number, button: HTMLElement ) => {
+	const handleToggleHidden = ( index: number, button: HTMLElement ) => {
 		setAttributes( {
-			images: images.map( ( image ) => {
-				if ( image.id !== imageId ) {
+			images: images.map( ( image, i ) => {
+				if ( i !== index ) {
 					return image;
 				}
 				// A slide that is shown is stored as if it never was hidden.
@@ -734,7 +730,7 @@ export default function Edit( {
 				return hidden === true ? shown : { ...image, hidden: true };
 			} ),
 		} );
-		changedSlideRef.current = { id: imageId, button };
+		changedSlideRef.current = { index, button };
 	};
 
 	/** Not for a click elsewhere, which chose where the focus goes */
@@ -758,7 +754,9 @@ export default function Edit( {
 							gallery
 							multiple
 							addToGallery
-							value={ images.map( ( l ) => l.id ) }
+							// Without any ID, the dialog would choose the whole
+							// library. No image has the ID 0.
+							value={ images.map( ( { id } ) => id || 0 ) }
 							onSelect={ onSelectGallery }
 							render={ ( { open } ) => (
 								<ToolbarButton
@@ -950,7 +948,7 @@ export default function Edit( {
 											? ' is-hidden-slide'
 											: ''
 									}` }
-									key={ item.id }
+									key={ slideKey( item, index ) }
 									data-swiper-slide-index={ index }
 								>
 									<div
@@ -1128,9 +1126,8 @@ export default function Edit( {
 												onClick={ () => {
 													const updatedimages =
 														images.filter(
-															( image ) =>
-																image.id !==
-																item.id
+															( _image, i ) =>
+																i !== index
 														);
 													setAttributes( {
 														images: updatedimages,
@@ -1156,24 +1153,21 @@ export default function Edit( {
 													} = item;
 													const duplicatedimage = {
 														...copy,
-														id:
-															Date.now() +
-															Math.random(),
+														// A slide without one gives a copy without one.
+														...( item.id && {
+															id:
+																Date.now() +
+																Math.random(),
+														} ),
 													};
-													const imageIndex =
-														images.findIndex(
-															( image ) =>
-																image.id ===
-																item.id
-														);
 													const updatedimages = [
 														...images.slice(
 															0,
-															imageIndex + 1
+															index + 1
 														),
 														duplicatedimage,
 														...images.slice(
-															imageIndex + 1
+															index + 1
 														),
 													];
 													setAttributes( {
@@ -1200,7 +1194,7 @@ export default function Edit( {
 													event: MouseEvent< HTMLElement >
 												) =>
 													handleToggleHidden(
-														item.id,
+														index,
 														event.currentTarget
 													)
 												}
@@ -1225,7 +1219,7 @@ export default function Edit( {
 													event: MouseEvent< HTMLElement >
 												) =>
 													setEditingText( {
-														id: item.id,
+														index,
 														button: event.currentTarget,
 													} )
 												}
@@ -1243,7 +1237,7 @@ export default function Edit( {
 													className="gslider-image-action-btn gslider-image-edit-btn"
 													onClick={ () =>
 														handleEditLink(
-															item.id,
+															index,
 															item.link,
 															item.tooltipText
 														)
@@ -1284,7 +1278,7 @@ export default function Edit( {
 										</div>
 
 										{ editingText &&
-											editingText.id === item.id && (
+											editingText.index === index && (
 												<SlideTextPopover
 													item={ item }
 													anchor={
@@ -1298,8 +1292,8 @@ export default function Edit( {
 													}
 													otherAnchors={ images
 														.filter(
-															( { id } ) =>
-																id !== item.id
+															( _image, i ) =>
+																i !== index
 														)
 														.map(
 															( { slideHash } ) =>
@@ -1309,7 +1303,7 @@ export default function Edit( {
 														) }
 													onSave={ ( text ) =>
 														handleSaveText(
-															item.id,
+															index,
 															text
 														)
 													}
@@ -1320,11 +1314,11 @@ export default function Edit( {
 												/>
 											) }
 
-										{ editingimageId === item.id && (
+										{ editingLink === index && (
 											<Popover
 												position="middle center"
 												onClose={ () =>
-													setEditingimageId( null )
+													setEditingLink( null )
 												}
 												focusOnMount="firstElement"
 												className="gslider-image-link-popover"
@@ -1409,7 +1403,7 @@ export default function Edit( {
 														<Button
 															variant="tertiary"
 															onClick={ () =>
-																setEditingimageId(
+																setEditingLink(
 																	null
 																)
 															}
@@ -1672,20 +1666,18 @@ export default function Edit( {
 
 				{ hasThumbnailStrip && (
 					<ThumbnailStrip
-						items={ images.map(
-							( { id, url, alt, caption }, index ) => ( {
-								key: id,
-								image: url,
-								label:
-									alt?.trim() ||
-									caption?.trim() ||
-									sprintf(
-										/* translators: %d: number of the slide. */
-										__( 'Slide %d', 'gslider-blocks' ),
-										index + 1
-									),
-							} )
-						) }
+						items={ images.map( ( item, index ) => ( {
+							key: slideKey( item, index ),
+							image: item.url,
+							label:
+								item.alt?.trim() ||
+								item.caption?.trim() ||
+								sprintf(
+									/* translators: %d: number of the slide. */
+									__( 'Slide %d', 'gslider-blocks' ),
+									index + 1
+								),
+						} ) ) }
 						label={ __( 'Slide thumbnails', 'gslider-blocks' ) }
 						className="gslider-post-thumbs swiper"
 						stripRef={ stripRef }
