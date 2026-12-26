@@ -2551,7 +2551,10 @@ test.describe( 'few images stand in the middle of their slider', () => {
 	const rows = ( page ) =>
 		page.locator( wrappers ).evaluateAll( ( sliders ) =>
 			sliders.map( ( slider ) => {
-				const isColumn = slider.matches( '.is-direction-vertical' );
+				const isColumn =
+					window.getComputedStyle(
+						slider.querySelector( '.swiper-wrapper' )
+					).flexDirection === 'column';
 				const [ start, end ] = isColumn
 					? [ 'top', 'bottom' ]
 					: [ 'left', 'right' ];
@@ -2578,12 +2581,12 @@ test.describe( 'few images stand in the middle of their slider', () => {
 		);
 	// The sliders whose images all fit, by their place on the page.
 	const FITS = {
-		1280: [ true, true, true, false, true, true ],
-		820: [ true, true, false, false, true, true ],
-		390: [ true, false, false, false, true, true ],
+		1280: [ true, true, true, false, true, true, true ],
+		820: [ true, true, false, false, true, true, true ],
+		390: [ true, false, false, false, true, true, true ],
 	};
 	const expectPlaces = async ( page, width ) => {
-		await expect( page.locator( '.swiper-initialized' ) ).toHaveCount( 6 );
+		await expect( page.locator( '.swiper-initialized' ) ).toHaveCount( 7 );
 		await expect
 			.poll( async () =>
 				( await rows( page ) ).map( ( { hasArrows } ) => ! hasArrows )
@@ -2627,7 +2630,7 @@ test.describe( 'few images stand in the middle of their slider', () => {
 				await page.goto( '/image-few-centered/' );
 				await expect(
 					page.locator( '.swiper-initialized' )
-				).toHaveCount( 6 );
+				).toHaveCount( 7 );
 				const started = places( await rows( page ) );
 				started
 					.flat()

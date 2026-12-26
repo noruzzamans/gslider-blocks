@@ -901,7 +901,7 @@ const PAGES = {
 		],
 	],
 	// One to four images in three columns, two as wide as their files, and two of
-	// three places one above the other.
+	// three places one above the other, also on a desktop only.
 	'image-few-centered': [
 		...[ 1, 2, 3, 4 ].map( ( count ) =>
 			fewCentered( {}, SLIDES[ 'image-slider' ].slice( 0, count ) )
@@ -915,6 +915,19 @@ const PAGES = {
 		),
 		fewCentered(
 			{ ...VERTICAL, carouselPerColumn: allDevices( 3 ) },
+			SLIDES[ 'image-slider' ].slice( 0, 2 )
+		),
+		fewCentered(
+			{
+				...VERTICAL,
+				carouselVerticalDevices: {
+					Desktop: true,
+					Tablet: false,
+					Mobile: false,
+				},
+				carouselPerColumn: allDevices( 3 ),
+				carouselPerColumnGap: allDevices( 40 ),
+			},
 			SLIDES[ 'image-slider' ].slice( 0, 2 )
 		),
 	],
