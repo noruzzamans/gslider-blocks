@@ -20,7 +20,7 @@ import {
 	TextControl,
 } from '@wordpress/components';
 import { useDispatch } from '@wordpress/data';
-import { useState, useEffect, useRef } from '@wordpress/element';
+import { useCallback, useState, useEffect, useRef } from '@wordpress/element';
 import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
 import keepArrowsAboveCaptions from '@Carousel/arrowsAboveCaptions';
 import { initAutoplayVideos } from '@Carousel/autoplayVideo';
@@ -117,7 +117,9 @@ import visibleSlides from './visibleSlides';
 import usePausedPreview from './usePausedPreview';
 import type { Swiper, SwiperOptions } from 'swiper/types';
 import type {
+	ChangedSlide,
 	ImageSliderAttributes,
+	ReorderSlides,
 	SetAttributes,
 	SliderImage,
 } from './types';
@@ -449,10 +451,7 @@ export default function Edit( {
 		button: HTMLElement;
 	} | null >( null );
 	/** The changed slide, to go back to once the slider has started again */
-	const changedSlideRef = useRef< {
-		index: number;
-		button: HTMLElement;
-	} | null >( null );
+	const changedSlideRef = useRef< ChangedSlide | null >( null );
 
 	/** The slide whose button is open */
 	const [ editingButton, setEditingButton ] = useState< {
@@ -676,6 +675,12 @@ export default function Edit( {
 			}
 		}
 
+		// Start at a changed slide. To go there later would set a marquee off
+		// again, and a cube does not show the slide yet when it gets the focus.
+		if ( rowCount === 1 ) {
+			settings.initialSlide = changedSlideRef.current?.index ?? 0;
+		}
+
 		// The strip first, the slider takes it as its thumbnails.
 		const direction = thumbnailSide ? 'vertical' : 'horizontal';
 		const spaceBetween = thumbnailGapOf( attributes, deviceType );
@@ -857,10 +862,9 @@ export default function Edit( {
 	] );
 
 	/**
-	 * Go back to the slide whose texts were saved, or which was hidden or shown.
-	 * The slider starts again with the new images, on its first slide, and moves
-	 * the slides, which takes the focus away. So this has to stay below the effect
-	 * that starts it.
+	 * Go to the slide whose texts were saved, or which was hidden, shown or moved.
+	 * The slider starts again with the new images and moves the slides, which
+	 * takes the focus away. So this has to stay below the effect that starts it.
 	 */
 	useEffect( () => {
 		const changed = changedSlideRef.current;
@@ -868,16 +872,24 @@ export default function Edit( {
 		if ( ! changed ) {
 			return;
 		}
-		const { index } = changed;
-		if ( infiniteLoop || runsMarquee ) {
-			swiperInstanceRef.current?.slideToLoop( index, 0 );
-		} else {
+		const { index, moved } = changed;
+		// One row has started at the slide. Swiper counts more rows in columns.
+		if ( rowCount > 1 ) {
 			const swiper = swiperInstanceRef.current;
 			swiper?.slideTo( columnOf( swiper, index ), 0 );
 		}
-		const button = changed.button.isConnected
-			? changed.button
-			: videoButtonsRef.current.get( index );
+		let button: HTMLElement | null | undefined = changed.button;
+		if ( moved ) {
+			// The first and the last slide have one of the two.
+			const buttons = videoButtonsRef.current
+				.get( index )
+				?.parentElement?.querySelectorAll< HTMLElement >(
+					'.gslider-image-move-btn'
+				);
+			button = buttons?.[ moved === 'earlier' ? 0 : buttons.length - 1 ];
+		} else if ( button && ! button.isConnected ) {
+			button = videoButtonsRef.current.get( index );
+		}
 		button?.focus( { preventScroll: true } );
 	}, [ images ] );
 
@@ -1053,6 +1065,35 @@ export default function Edit( {
 			} ),
 		} );
 		changedSlideRef.current = { index, button };
+	};
+
+	/** Save the slides in another order, from the settings or a move button */
+	const handleReorder: ReorderSlides = useCallback(
+		( reordered, moved ) => {
+			// What is open belongs to a place, where another slide can be now.
+			setEditingLink( null );
+			setEditingText( null );
+			setEditingButton( null );
+			setEditingOverlay( null );
+			setEditingVideo( null );
+			changedSlideRef.current = moved;
+			setAttributes( { images: reordered } );
+		},
+		[ setAttributes ]
+	);
+
+	/**
+	 * Swap a slide with its neighbour
+	 *
+	 * @param index Place of the slide.
+	 * @param moved Where it goes.
+	 */
+	const handleMove = ( index: number, moved: 'earlier' | 'later' ) => {
+		const target = moved === 'earlier' ? index - 1 : index + 1;
+		const reordered = [ ...images ];
+		reordered[ index ] = images[ target ];
+		reordered[ target ] = images[ index ];
+		handleReorder( reordered, { index: target, moved } );
 	};
 
 	/** Not for a click elsewhere, which chose where the focus goes */
@@ -1293,6 +1334,7 @@ export default function Edit( {
 				<Inspector
 					attributes={ attributes }
 					setAttributes={ setAttributes }
+					onReorder={ handleReorder }
 				/>
 			) }
 
@@ -1471,22 +1513,12 @@ export default function Edit( {
 														<ToolbarMoveLeftIcon />
 													}
 													className="gslider-image-action-btn gslider-image-move-btn"
-													onClick={ () => {
-														const newimages = [
-															...images,
-														];
-														const temp =
-															newimages[
-																index - 1
-															];
-														newimages[ index - 1 ] =
-															newimages[ index ];
-														newimages[ index ] =
-															temp;
-														setAttributes( {
-															images: newimages,
-														} );
-													} }
+													onClick={ () =>
+														handleMove(
+															index,
+															'earlier'
+														)
+													}
 													label={ moveLabels.earlier }
 													showTooltip={ true }
 												/>
@@ -1499,22 +1531,12 @@ export default function Edit( {
 														<ToolbarMoveRightIcon />
 													}
 													className="gslider-image-action-btn gslider-image-move-btn"
-													onClick={ () => {
-														const newimages = [
-															...images,
-														];
-														const temp =
-															newimages[
-																index + 1
-															];
-														newimages[ index + 1 ] =
-															newimages[ index ];
-														newimages[ index ] =
-															temp;
-														setAttributes( {
-															images: newimages,
-														} );
-													} }
+													onClick={ () =>
+														handleMove(
+															index,
+															'later'
+														)
+													}
 													label={ moveLabels.later }
 													showTooltip={ true }
 												/>

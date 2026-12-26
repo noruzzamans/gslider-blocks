@@ -2333,6 +2333,211 @@ test( 'a slide gets its own overlay color with the keyboard, and keeps it when m
 	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
 } );
 
+test.describe( 'the slides of an image slider get another order', () => {
+	/**
+	 * A slider with four images, one in view.
+	 *
+	 * @param {Object} page     The page.
+	 * @param {Object} settings Other attributes.
+	 */
+	const addSlider = ( page, settings = {} ) =>
+		page.evaluate( ( others ) => {
+			const { createBlock } = window.wp.blocks;
+			const { dispatch } = window.wp.data;
+			const one = { Desktop: 1, Tablet: 1, Mobile: 1 };
+			dispatch( 'core/block-editor' ).insertBlock(
+				createBlock( 'gslider-blocks/image-slider', {
+					carouselPerColumn: one,
+					layoutHeight: { Desktop: 200, Tablet: 200, Mobile: 200 },
+					images: [ 1, 2, 3, 4 ].map( ( n ) => ( {
+						id: n,
+						url: `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${ n }0' height='10'/%3E`,
+						alt: `Alt ${ n }`,
+						caption: `Caption ${ n }`,
+						link: `https://example.com/${ n }`,
+						tooltipText: `Tip ${ n }`,
+						...( n === 4 && {
+							overlayColor: '#ff000080',
+							videoSource: 'youtube',
+							videoExternalUrl: 'https://youtu.be/abcdefghijk',
+							videoExternalId: 'abcdefghijk',
+						} ),
+					} ) ),
+					...others,
+				} )
+			);
+			dispatch( 'core/edit-post' ).openGeneralSidebar(
+				'edit-post/block'
+			);
+		}, settings );
+	const altsOf = async ( page ) =>
+		( await imagesOfSlider( page ) ).map( ( { alt } ) => alt );
+	const shown = ( root ) =>
+		root.locator(
+			'.gslider-image-slider-wrapper .swiper-slide-active img'
+		);
+
+	test( 'by drag and drop in the settings', async ( { page } ) => {
+		await openEditor( page, '/wp-admin/post-new.php' );
+		await addSlider( page );
+		const before = await imagesOfSlider( page );
+		const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+		const settings = page.locator( '.block-editor-block-inspector' );
+		await settings
+			.getByRole( 'button', { name: 'Slides', exact: true } )
+			.click();
+		const rows = settings.locator( '.gslider-content-order-item' );
+		await expect( rows ).toHaveText( [
+			'1. Alt 1',
+			'2. Alt 2',
+			'3. Alt 3',
+			'4. Alt 4',
+		] );
+		await expect( settings.locator( '.has-video' ) ).toHaveCount( 1 );
+		await expect( rows.locator( 'img' ).first() ).toHaveCSS(
+			'width',
+			'24px'
+		);
+
+		/**
+		 * Drag a row to the place of another one.
+		 *
+		 * @param {number} from Place of the row.
+		 * @param {number} to   Where it goes.
+		 */
+		const drag = async ( from, to ) => {
+			await rows.nth( Math.max( from, to ) ).scrollIntoViewIfNeeded();
+			const target = await rows.nth( to ).boundingBox();
+			const handle = rows
+				.nth( from )
+				.locator( '.gslider-content-order-handle' );
+			await handle.hover();
+			await page.mouse.down();
+			const { x } = await handle.boundingBox();
+			await page.mouse.move( x + 8, target.y + target.height / 2, {
+				steps: 12,
+			} );
+			await expect( rows.nth( from ) ).toHaveAttribute(
+				'aria-pressed',
+				'true'
+			);
+			await page.mouse.up();
+		};
+
+		await drag( 3, 0 );
+		await expect
+			.poll( () => imagesOfSlider( page ) )
+			.toEqual( [ before[ 3 ], ...before.slice( 0, 3 ) ] );
+		await expect( rows.first() ).toHaveText( '1. Alt 4' );
+		await expect( shown( canvas ) ).toHaveAttribute( 'alt', 'Alt 4' );
+
+		// Of two neighbours, the preview shows the one that was dragged.
+		await drag( 1, 2 );
+		await expect
+			.poll( () => altsOf( page ) )
+			.toEqual( [ 'Alt 4', 'Alt 2', 'Alt 1', 'Alt 3' ] );
+		await expect( shown( canvas ) ).toHaveAttribute( 'alt', 'Alt 1' );
+		await drag( 2, 1 );
+		await expect
+			.poll( () => altsOf( page ) )
+			.toEqual( [ 'Alt 4', 'Alt 1', 'Alt 2', 'Alt 3' ] );
+		await expect( shown( canvas ) ).toHaveAttribute( 'alt', 'Alt 1' );
+
+		// A drop is one step to undo.
+		for ( let i = 0; i < 3; i++ ) {
+			await page.evaluate( () =>
+				window.wp.data.dispatch( 'core/editor' ).undo()
+			);
+		}
+		expect( await imagesOfSlider( page ) ).toEqual( before );
+		for ( let i = 0; i < 3; i++ ) {
+			await page.evaluate( () =>
+				window.wp.data.dispatch( 'core/editor' ).redo()
+			);
+		}
+
+		const post = await publish( page );
+		await page.goto( `/?p=${ post }` );
+		await expect( shown( page ) ).toHaveAttribute( 'alt', 'Alt 4' );
+		await page.goto( `/wp-admin/post.php?post=${ post }&action=edit` );
+		await editorReady( page );
+		await expect( canvas.locator( '.swiper-slide' ) ).toHaveCount( 4 );
+		await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount(
+			0
+		);
+		expect( await imagesOfSlider( page ) ).toEqual( [
+			before[ 3 ],
+			...before.slice( 0, 3 ),
+		] );
+	} );
+
+	test( 'with the keyboard and the move buttons', async ( { page } ) => {
+		await openEditor( page, '/wp-admin/post-new.php' );
+		await addSlider( page );
+		const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+		const button = ( name, n ) =>
+			canvas
+				.locator( `.swiper-slide:has( img[alt="Alt ${ n }"] )` )
+				.getByRole( 'button', { name, exact: true } );
+
+		await button( 'Move Left', 4 ).focus();
+		for ( const order of [ '1243', '1423', '4123' ] ) {
+			await page.keyboard.press( 'Enter' );
+			await expect
+				.poll( () => altsOf( page ) )
+				.toEqual( [ ...order ].map( ( n ) => `Alt ${ n }` ) );
+			await expect( shown( canvas ) ).toHaveAttribute( 'alt', 'Alt 4' );
+			// The first slide has only the other button.
+			await expect(
+				button( order === '4123' ? 'Move Right' : 'Move Left', 4 )
+			).toBeFocused();
+		}
+		await page.keyboard.press( 'Enter' );
+		await expect
+			.poll( () => altsOf( page ) )
+			.toEqual( [ 'Alt 1', 'Alt 4', 'Alt 2', 'Alt 3' ] );
+		await expect( button( 'Move Right', 4 ) ).toBeFocused();
+		await expect( shown( canvas ) ).toHaveAttribute( 'alt', 'Alt 4' );
+	} );
+
+	test( 'in a marquee, which stands still at the moved slide', async ( {
+		page,
+	} ) => {
+		await openEditor( page, '/wp-admin/post-new.php' );
+		await addSlider( page, {
+			carouselMode: 'marquee',
+			carouselPerColumn: { Desktop: 2, Tablet: 2, Mobile: 2 },
+		} );
+		const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+		const slide = canvas.locator(
+			'.is-mode-marquee .swiper-slide:has( img[alt="Alt 3"] )'
+		);
+		// How far the slide is from the start of the row.
+		const distance = () =>
+			slide.evaluate( ( element ) =>
+				Math.abs(
+					element.getBoundingClientRect().left -
+						element.closest( '.swiper' ).getBoundingClientRect()
+							.left
+				)
+			);
+		await expect( slide ).toHaveCount( 1 );
+		for ( const order of [ '1324', '3124' ] ) {
+			await slide
+				.getByRole( 'button', { name: 'Move Left', exact: true } )
+				.focus();
+			await page.keyboard.press( 'Enter' );
+			await expect
+				.poll( () => altsOf( page ) )
+				.toEqual( [ ...order ].map( ( n ) => `Alt ${ n }` ) );
+			await expect.poll( distance ).toBeLessThan( 10 );
+			const before = await distance();
+			await page.waitForTimeout( 500 );
+			expect( await distance() ).toBeCloseTo( before, 0 );
+		}
+	} );
+} );
+
 test( 'an image slider becomes a marquee in its settings, held while selected', async ( {
 	page,
 } ) => {

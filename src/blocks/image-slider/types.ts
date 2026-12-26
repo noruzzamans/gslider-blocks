@@ -123,6 +123,21 @@ export type SetAttributes = (
 	attributes: Partial< ImageSliderAttributes >
 ) => void;
 
+/** A slide the preview goes to after a change. */
+export interface ChangedSlide {
+	index: number;
+	/** Gets the focus back. */
+	button?: HTMLElement;
+	/** Or the move button for this way, or the other one at an end. */
+	moved?: 'earlier' | 'later';
+}
+
+/** Saves the slides in another order and shows the one that was moved. */
+export type ReorderSlides = (
+	images: SliderImage[],
+	moved: ChangedSlide
+) => void;
+
 type Tab = 'general' | 'styles' | 'advanced';
 
 /** Props of every panel of the inspector. */
