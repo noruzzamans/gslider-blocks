@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T05:05:26+00:00\n"
+"POT-Creation-Date: 2026-12-26T05:17:16+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -809,7 +809,7 @@ msgstr ""
 #: includes/Carousel/LightboxLabels.php:72
 #: src/blocks/image-slider/components/SlideTextPopover.tsx:77
 #: src/blocks/image-slider/components/SlideTextPopover.tsx:79
-#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:80
+#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:81
 #: src/blocks/logo-carousel/inspector.js:2096
 msgid "Caption"
 msgstr ""
@@ -2055,7 +2055,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:3772
 #: src/blocks/image-slider/inspector/advanced/LayoutPanel.tsx:85
 #: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:517
-#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:407
+#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:410
 #: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:92
 #: src/blocks/image-slider/inspector/styles/TooltipStylePanel.tsx:278
 #: src/blocks/logo-carousel/inspector.js:1611
@@ -2148,7 +2148,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:2729
 #: src/blocks/flexi-content/inspector.js:3070
 #: src/blocks/flexi-content/inspector.js:3476
-#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:155
+#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:156
 #: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:306
 #: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:577
 #: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:877
@@ -2208,8 +2208,8 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:3134
 #: src/blocks/flexi-content/inspector.js:4018
 #: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.tsx:75
-#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:167
-#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:286
+#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:168
+#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:289
 #: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:209
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:164
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:282
@@ -2298,8 +2298,8 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:3098
 #: src/blocks/flexi-content/inspector.js:4028
 #: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.tsx:85
-#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:178
-#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:298
+#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:179
+#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:301
 #: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:219
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:175
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:294
@@ -2429,7 +2429,7 @@ msgstr ""
 #: src/blocks/base/inspector.js:4915
 #: src/blocks/flexi-content/inspector.js:1912
 #: src/blocks/flexi-content/inspector.js:3117
-#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:190
+#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:192
 #: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:129
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:186
 #: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:918
@@ -2468,7 +2468,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:2743
 #: src/blocks/flexi-content/inspector.js:3999
 #: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.tsx:56
-#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:265
+#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:268
 #: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:190
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:261
 #: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:317
@@ -2514,7 +2514,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:2758
 #: src/blocks/flexi-content/inspector.js:4008
 #: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.tsx:65
-#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:274
+#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:277
 #: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:199
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:270
 #: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:328
@@ -2595,7 +2595,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:2889
 #: src/blocks/flexi-content/inspector.js:4074
 #: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.tsx:131
-#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:354
+#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:357
 #: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:265
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:358
 #: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:443
@@ -2907,7 +2907,7 @@ msgstr ""
 #: src/blocks/base/inspector.js:5311
 #: src/blocks/flexi-content/inspector.js:4037
 #: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.tsx:94
-#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:309
+#: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:312
 #: src/blocks/image-slider/inspector/styles/ImageStylePanel.tsx:228
 #: src/blocks/image-slider/inspector/styles/TooltipStylePanel.tsx:180
 #: src/blocks/logo-carousel/inspector.js:1977
@@ -3350,21 +3350,29 @@ msgstr ""
 msgid "Remove Video"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/CaptionPositionControls.tsx:8
+#: src/blocks/image-slider/inspector/general/CaptionPositionControls.tsx:9
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:19
 msgid "Overlay"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/CaptionPositionControls.tsx:9
+#: src/blocks/image-slider/inspector/general/CaptionPositionControls.tsx:10
 msgid "Overlay on hover"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/CaptionPositionControls.tsx:10
+#: src/blocks/image-slider/inspector/general/CaptionPositionControls.tsx:11
 msgid "Below image"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/CaptionPositionControls.tsx:34
+#: src/blocks/image-slider/inspector/general/CaptionPositionControls.tsx:41
 msgid "Caption Position"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/CaptionPositionControls.tsx:53
+msgid "Gradient behind caption"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/CaptionPositionControls.tsx:54
+msgid "A dark gradient in place of the caption background. It suits a light caption color."
 msgstr ""
 
 #: src/blocks/image-slider/inspector/general/CarouselEffectPanel.tsx:44
