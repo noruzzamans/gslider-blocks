@@ -1300,7 +1300,17 @@ test( 'a video file of a slide plays as a background loop', async ( {
 		canvas
 			.locator( '.gslider-image-slider-wrapper .swiper' )
 			.first()
-			.evaluate( ( { swiper } ) => swiper.realIndex );
+			.evaluate( ( track ) => {
+				const { left } = track.getBoundingClientRect();
+				return [ ...track.querySelectorAll( '.swiper-slide' ) ]
+					.find(
+						( slide ) =>
+							Math.abs(
+								slide.getBoundingClientRect().left - left
+							) < 2
+					)
+					?.querySelector( 'img' ).alt;
+			} );
 	const before = await imagesOfSlider( page );
 	await expect( facade ).toHaveCount( 1 );
 	await expect( button ).toHaveCount( 0 );
@@ -1322,14 +1332,14 @@ test( 'a video file of a slide plays as a background loop', async ( {
 	await expect( video ).toHaveCSS( 'opacity', '1' );
 
 	// Autoplay is off: the button is only for the video.
-	const slide = await slideInView();
+	await expect.poll( slideInView ).toBe( 'Alt 2' );
 	const press = () => button.evaluate( ( element ) => element.click() );
 	await press();
 	await isPaused( true );
 	await press();
 	await isPaused( false );
 	await page.waitForTimeout( 1500 );
-	expect( await slideInView() ).toBe( slide );
+	expect( await slideInView() ).toBe( 'Alt 2' );
 
 	// The switch tells why the button is there.
 	await page.evaluate( () => {
@@ -1361,6 +1371,45 @@ test( 'a video file of a slide plays as a background loop', async ( {
 	await expect( video ).toHaveCSS( 'opacity', '0' );
 	await page.emulateMedia( { reducedMotion: 'no-preference' } );
 	await isPaused( false );
+
+	// The button comes back into a slider that runs already.
+	const update = ( changes ) =>
+		page.evaluate( ( attributes ) => {
+			const { dispatch, select } = window.wp.data;
+			const { clientId } = select( 'core/block-editor' )
+				.getBlocks()
+				.find( ( { name } ) => name === 'gslider-blocks/image-slider' );
+			dispatch( 'core/block-editor' ).updateBlockAttributes(
+				clientId,
+				attributes
+			);
+		}, changes );
+	const images = await imagesOfSlider( page );
+	const stays = { Desktop: 60000, Tablet: 60000, Mobile: 60000 };
+	await update( {
+		images: images.map( ( image ) => ( {
+			...image,
+			hidden: !! image.videoPlayback,
+		} ) ),
+		autoplay: true,
+		autoplayDelay: stays,
+		showPlayPause: false,
+	} );
+	await expect( video ).toHaveCount( 0 );
+	const track = canvas
+		.locator( '.gslider-image-slider-wrapper .swiper' )
+		.first();
+	// The slider starts again with autoplay, on its first slide.
+	await expect
+		.poll( () =>
+			track.evaluate( ( { swiper } ) => swiper?.autoplay?.running )
+		)
+		.toBe( true );
+	await track.evaluate( ( { swiper } ) => swiper.slideToLoop( 1, 0 ) );
+	await expect.poll( slideInView ).toBe( 'Alt 2' );
+	await update( { showPlayPause: true } );
+	await isPaused( false );
+	await update( { images, autoplay: false } );
 
 	const post = await publish( page );
 	await page.goto( `/?p=${ post }` );

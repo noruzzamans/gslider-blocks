@@ -35,6 +35,7 @@ import { createThumbsNav } from '@Carousel/thumbsNav';
 import SwitchToBlockSettings from '@Utils/switchToBlockSettings';
 import { creativeTransition } from '@Carousel/creativeTransitions';
 import { fitLoop, keepSwipeInOrder } from '@Carousel/fitColumns';
+import { keepFocusedSlideInView } from '@Carousel/focusScroll';
 import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
 import Inspector from './inspector';
 import SlideTextPopover from './components/SlideTextPopover';
@@ -223,6 +224,9 @@ export default function Edit( {
 
 	const swiperInstanceRef = useRef< Swiper | null >( null );
 	const showsButton = hasPlayPause( attributes );
+	const loopingVideosRef = useRef< ReturnType<
+		typeof initAutoplayVideos
+	> | null >( null );
 	const hasProgressLine = showsProgressLine( attributes );
 	const {
 		isPaused,
@@ -484,6 +488,9 @@ export default function Edit( {
 		);
 		thumbnails?.attach( swiperInstanceRef.current );
 		keepSwipeInOrder( swiperInstanceRef.current );
+		// Safari scrolls to a button that gets the focus back, on top of the
+		// move of the slider to its slide.
+		keepFocusedSlideInView( swiperContainerRef.current );
 		nameBullets( swiperInstanceRef.current );
 		const unbindKenBurns = hasSlowZoom( { kenBurnsEffect } )
 			? bindKenBurns( swiperInstanceRef.current )
@@ -494,7 +501,7 @@ export default function Edit( {
 					progressFillRef.current
 			  )
 			: null;
-		const loopingVideos = images.some( isBackgroundVideo )
+		loopingVideosRef.current = images.some( isBackgroundVideo )
 			? initAutoplayVideos(
 					swiperContainerRef.current.closest< HTMLElement >(
 						'.gslider-image-slider-wrapper'
@@ -508,7 +515,8 @@ export default function Edit( {
 		return () => {
 			unbindKenBurns?.();
 			unbindProgress?.();
-			loopingVideos?.destroy();
+			loopingVideosRef.current?.destroy();
+			loopingVideosRef.current = null;
 			if ( swiperInstanceRef.current ) {
 				const { slides } = swiperInstanceRef.current;
 				swiperInstanceRef.current.destroy( true, true );
@@ -568,6 +576,11 @@ export default function Edit( {
 	useEffect( () => {
 		stripSwiperRef.current?.update();
 	}, [ thumbnailsPerView ] );
+
+	/** A looping video comes with the button, also into a running slider. */
+	useEffect( () => {
+		loopingVideosRef.current?.sync();
+	}, [ showsButton ] );
 
 	/** Starts again when there are other images or arrows to look at. */
 	useEffect( () => {
@@ -957,11 +970,6 @@ export default function Edit( {
 					<div
 						className="swiper"
 						ref={ swiperContainerRef }
-						// Safari scrolls to a button that gets the focus back,
-						// on top of the move of the slider to its slide.
-						onScroll={ ( { currentTarget } ) => {
-							currentTarget.scrollLeft = 0;
-						} }
 						role="region"
 						aria-label={ __( 'Image Slider', 'gslider-blocks' ) }
 						{ ...( globalID && { id: globalID } ) }
