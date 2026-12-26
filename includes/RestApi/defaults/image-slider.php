@@ -135,6 +135,7 @@ return [
 		'Mobile' => true,
 	],
 	'enableimageLinks' => false,
+	'enableSlideButtons' => false,
 	'enableLightbox' => [
 		'Desktop' => false,
 		'Tablet' => false,

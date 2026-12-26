@@ -352,6 +352,11 @@ var imageAttributes = {
     type: "boolean",
     default: false
   },
+  /** Whether a slide with a button text and a button link shows its button */
+  enableSlideButtons: {
+    type: "boolean",
+    default: false
+  },
   enableLightbox: {
     type: "object",
     default: {
@@ -2834,7 +2839,13 @@ var attributes = {
         videoFileUrl: { type: "string" },
         videoFileId: { type: "number" },
         /** 'background' for a muted loop. Only when set */
-        videoPlayback: { type: "string" }
+        videoPlayback: { type: "string" },
+        /** The button in the caption box. Only when set */
+        buttonText: { type: "string" },
+        buttonLink: { type: "string" },
+        buttonTargetLink: { type: "boolean" },
+        buttonNofollow: { type: "boolean" },
+        buttonSponsored: { type: "boolean" }
       }
     }
   },
@@ -3280,6 +3291,37 @@ var hasSlowZoom = ({
 }) => kenBurnsEffect === "in" || kenBurnsEffect === "out";
 var canZoomOn = (carouselPerColumn, device, carouselAutoWidth) => carouselAutoWidth?.[device] !== true && (Number(carouselPerColumn?.[device]) || (device === "Mobile" ? 1 : 2)) < 2;
 
+// ../../src/carousel/linkRel.ts
+var linkRel = ({ newTab, nofollow, sponsored }) => [
+  nofollow && "nofollow",
+  sponsored && "sponsored",
+  newTab && "noopener noreferrer"
+].filter(Boolean).join(" ") || void 0;
+var linkRel_default = linkRel;
+
+// ../../src/blocks/image-slider/slideButton.ts
+var trimmed = (value) => typeof value === "string" ? value.trim() : "";
+var slideButton = ({ enableSlideButtons }, item) => {
+  const text = trimmed(item.buttonText);
+  const href = trimmed(item.buttonLink);
+  if (!enableSlideButtons || !text || !href) {
+    return null;
+  }
+  return {
+    text,
+    link: {
+      href,
+      target: item.buttonTargetLink ? "_blank" : void 0,
+      rel: linkRel_default({
+        newTab: item.buttonTargetLink,
+        nofollow: item.buttonNofollow,
+        sponsored: item.buttonSponsored
+      })
+    }
+  };
+};
+var slideButton_default = slideButton;
+
 // ../../src/blocks/image-slider/slideKey.ts
 var slideKey = ({ id }, index) => id || `place-${index}`;
 var slideKey_default = slideKey;
@@ -3654,6 +3696,24 @@ function Save({ attributes: chosen }) {
       }
     ) });
   };
+  const renderCaption = (item) => {
+    const caption = anyCaptionEnabled && item.caption;
+    const button = slideButton_default(attributes2, item);
+    if (button) {
+      return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "gslider-image-slider-caption has-button", children: [
+        caption && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "gslider-image-slider-caption-text", children: caption }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-image-slider-button-wrap", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+          "a",
+          {
+            className: "gslider-image-slider-button",
+            ...button.link,
+            children: button.text
+          }
+        ) })
+      ] });
+    }
+    return caption ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-image-slider-caption", "aria-live": "polite", children: caption }) : null;
+  };
   return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
     "div",
     {
@@ -3695,14 +3755,7 @@ function Save({ attributes: chosen }) {
                     ]
                   }
                 ),
-                anyCaptionEnabled && item.caption ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
-                  "div",
-                  {
-                    className: "gslider-image-slider-caption",
-                    "aria-live": "polite",
-                    children: item.caption
-                  }
-                ) : null
+                renderCaption(item)
               ] })
             },
             slideKey_default(item, index)
@@ -5571,6 +5624,24 @@ var buildProgressLine = (attributes2, device) => {
 };
 var buildProgressLineStyles_default = buildProgressLine;
 
+// ../../src/blocks/image-slider/styling/buildSlideButtonStyles.ts
+var buildSlideButton = (attributes2, device) => {
+  const { blockId, enableSlideButtons, showCaption } = attributes2;
+  if (!enableSlideButtons) {
+    return "";
+  }
+  const box = `.${blockId}.gslider-image-slider-wrapper .gslider-image-slider-caption.has-button`;
+  return `
+        ${box} {
+            display: block;
+        }
+        ${box} .gslider-image-slider-caption-text {
+            display: ${showCaption?.[device] ? "block" : "none"};
+        }
+	`;
+};
+var buildSlideButtonStyles_default = buildSlideButton;
+
 // ../../src/blocks/image-slider/styling/buildSlowZoomStyles.ts
 var POSITION = /^(top|center|bottom) (left|center|right)$/;
 var durationOf = (attributes2, device) => {
@@ -5667,6 +5738,9 @@ var generateImageSliderStyle = (chosen) => {
 
         ${buildCaptionDesktop(attributes2)}
 
+
+        ${buildSlideButtonStyles_default(attributes2, "Desktop")}
+
         ${buildTooltipDesktop(attributes2)}
 
         ${buildNavigationDesktop(attributes2)}
@@ -5690,6 +5764,9 @@ var generateImageSliderStyle = (chosen) => {
             ${buildCaptionBelowStyles_default(attributes2, "Tablet")}
 
             ${buildCaptionTablet(attributes2)}
+
+
+            ${buildSlideButtonStyles_default(attributes2, "Tablet")}
 
             ${buildTooltipTablet(attributes2)}
 
@@ -5715,6 +5792,9 @@ var generateImageSliderStyle = (chosen) => {
             ${buildCaptionBelowStyles_default(attributes2, "Mobile")}
 
             ${buildCaptionMobile(attributes2)}
+
+
+            ${buildSlideButtonStyles_default(attributes2, "Mobile")}
 
             ${buildTooltipMobile(attributes2)}
 

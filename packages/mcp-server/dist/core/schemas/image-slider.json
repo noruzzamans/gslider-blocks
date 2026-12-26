@@ -17,7 +17,7 @@
       "creative"
     ]
   },
-  "totalAttributes": 442,
+  "totalAttributes": 443,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -68,6 +68,21 @@
       },
       "videoPlayback": {
         "type": "string"
+      },
+      "buttonText": {
+        "type": "string"
+      },
+      "buttonLink": {
+        "type": "string"
+      },
+      "buttonTargetLink": {
+        "type": "boolean"
+      },
+      "buttonNofollow": {
+        "type": "boolean"
+      },
+      "buttonSponsored": {
+        "type": "boolean"
       }
     }
   },
@@ -376,6 +391,21 @@
           },
           "videoPlayback": {
             "type": "string"
+          },
+          "buttonText": {
+            "type": "string"
+          },
+          "buttonLink": {
+            "type": "string"
+          },
+          "buttonTargetLink": {
+            "type": "boolean"
+          },
+          "buttonNofollow": {
+            "type": "boolean"
+          },
+          "buttonSponsored": {
+            "type": "boolean"
           }
         }
       }
@@ -620,6 +650,10 @@
       }
     },
     "enableimageLinks": {
+      "type": "boolean",
+      "default": false
+    },
+    "enableSlideButtons": {
       "type": "boolean",
       "default": false
     },
