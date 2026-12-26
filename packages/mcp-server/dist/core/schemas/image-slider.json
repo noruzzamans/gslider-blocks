@@ -12,10 +12,11 @@
       "coverflow",
       "fade",
       "flip",
-      "cube"
+      "cube",
+      "cards"
     ]
   },
-  "totalAttributes": 425,
+  "totalAttributes": 426,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -63,7 +64,8 @@
       "coverflow",
       "fade",
       "flip",
-      "cube"
+      "cube",
+      "cards"
     ],
     "globalBorder": [
       "none",
@@ -427,6 +429,10 @@
     "carouselEffect": {
       "type": "string",
       "default": "slide"
+    },
+    "cardsSlideShadows": {
+      "type": "boolean",
+      "default": true
     },
     "kenBurnsEffect": {
       "type": "string",

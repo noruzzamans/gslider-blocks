@@ -181,6 +181,11 @@ var settingsAttributes = {
     type: "string",
     default: "slide"
   },
+  /** Darkens the cards behind the top one. Only the effect `cards` reads it. */
+  cardsSlideShadows: {
+    type: "boolean",
+    default: true
+  },
   /** Slow zoom on the active slide: `none`, `in` or `out`. */
   kenBurnsEffect: {
     type: "string",
@@ -3094,6 +3099,7 @@ function Save({ attributes: attributes2 }) {
     stopOnLastSlide,
     reverseDirection,
     carouselEffect,
+    cardsSlideShadows,
     mousewheelControl,
     keyboardNavigation,
     paginationType,
@@ -3229,7 +3235,10 @@ function Save({ attributes: attributes2 }) {
     // Last and only when set, so markup of existing blocks stays the same.
     ...centeredSlides && { centeredSlides: true },
     // Swiper takes one of the two.
-    ...rewind && !infiniteLoop && { rewind: true }
+    ...rewind && !infiniteLoop && { rewind: true },
+    ...carouselEffect === "cards" && {
+      cardsEffect: { slideShadows: cardsSlideShadows }
+    }
   });
   const altOf = (item, kind, linked) => resolveAlt({
     alt: item.alt,

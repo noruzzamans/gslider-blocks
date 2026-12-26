@@ -67,6 +67,7 @@ return [
 	'stopOnLastSlide' => false,
 	'reverseDirection' => false,
 	'carouselEffect' => 'slide',
+	'cardsSlideShadows' => true,
 	'kenBurnsEffect' => 'none',
 	'kenBurnsScale' => [
 		'Desktop' => 1.15,
