@@ -7,7 +7,7 @@
  */
 
 import { onReducedMotionChange } from '@Utils/animation-utils';
-import { isInView } from './focusHold';
+import { isInView, syncReachableSlides } from './focusHold';
 
 /** Marks a slide that was hidden here, so that only those are shown again. */
 const HIDDEN = 'data-gslider-hidden';
@@ -63,11 +63,15 @@ const initSlideVisibility = (
 	const { el } = swiper;
 	const sync = ( focused ) => {
 		const current = el.swiper || swiper;
+		const showAll = reachAll( current );
+		// The focus can move while the slides do. Both go by the same positions,
+		// so no hidden slide keeps a link that Tab reaches.
+		syncReachableSlides( current, showAll );
 		syncSlideVisibility(
 			current,
 			// Also when only the window lost the focus.
 			focused || el.ownerDocument.activeElement,
-			reachAll( current )
+			showAll
 		);
 	};
 

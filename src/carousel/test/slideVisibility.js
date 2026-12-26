@@ -115,6 +115,18 @@ describe( 'initSlideVisibility', () => {
 		expect( hidden() ).toBe( 'xx-' );
 	} );
 
+	it( 'leaves no link of a hidden slide to Tab when the focus moves during a transition', () => {
+		const swiper = createSwiper();
+		initSlideVisibility( swiper, wrapper );
+		const [ first, second ] = wrapper.querySelectorAll( 'a' );
+		// No transitionEnd yet.
+		swiper.moveTo( 1 );
+		second.focus();
+		expect( hidden() ).toBe( 'x-x' );
+		expect( first.tabIndex ).toBe( -1 );
+		expect( second.tabIndex ).toBe( 0 );
+	} );
+
 	it( 'goes by the active slide when an effect stacks them', () => {
 		const swiper = createSwiper( 'fade' );
 		swiper.slides.forEach( ( slide ) => {
