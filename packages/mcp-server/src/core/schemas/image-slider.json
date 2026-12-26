@@ -12,7 +12,7 @@
       "coverflow"
     ]
   },
-  "totalAttributes": 405,
+  "totalAttributes": 406,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -73,6 +73,18 @@
     "globalBoxShadowValuesSwitcher": [
       "normal",
       "hover"
+    ],
+    "imageAspectRatio": [
+      "",
+      "none",
+      "1/1",
+      "4/3",
+      "3/2",
+      "16/9",
+      "21/9",
+      "3/4",
+      "2/3",
+      "9/16"
     ],
     "imageBorder": [
       "none",
@@ -493,6 +505,14 @@
         "Desktop": "center",
         "Tablet": "center",
         "Mobile": "center"
+      }
+    },
+    "imageAspectRatio": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
       }
     },
     "imageMaxWidth": {

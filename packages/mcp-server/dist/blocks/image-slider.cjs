@@ -301,6 +301,14 @@ var imageAttributes = {
       Mobile: "center"
     }
   },
+  imageAspectRatio: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
   /** End Layout & Content Setting */
   /** Start image Max Width */
   imageMaxWidth: {
@@ -3213,6 +3221,68 @@ function Save({ attributes: attributes2 }) {
   );
 }
 
+// ../../src/carousel/styling/mediaFrame.ts
+var resolveByDevice = (value) => {
+  const Desktop = value.Desktop;
+  const Tablet = value.Tablet || Desktop;
+  return { Desktop, Tablet, Mobile: value.Mobile || Tablet };
+};
+var frameDeclarations = (ratio) => {
+  const sides = /^([1-9]\d*)\/([1-9]\d*)$/.exec(ratio);
+  return sides ? `aspect-ratio: ${sides[1]} / ${sides[2]}; height: auto;` : "";
+};
+var preInitProperties = (perView, gap) => {
+  const columns = Math.max(1, parseFloat(String(perView)) || 1);
+  const space = parseInt(String(gap), 10) || 0;
+  return `--gslider-per-view: ${columns}; --gslider-gap: ${space}px;`;
+};
+
+// ../../src/blocks/image-slider/styling/helpers.ts
+var resolveGradient = (customEnabled, customValue, gradient, classic) => {
+  if (customEnabled && customValue) {
+    return customValue;
+  }
+  if (gradient) {
+    return gradient;
+  }
+  return classic;
+};
+var ratioDeclarations = (attributes2, device) => frameDeclarations(
+  resolveByDevice(attributes2.imageAspectRatio)[device]
+);
+var DEFAULT_HEIGHT = "clamp(250px, 50vh, 500px)";
+var boxSizeDeclarations = (attributes2, device) => {
+  const ratio = ratioDeclarations(attributes2, device);
+  if (ratio) {
+    return ratio;
+  }
+  const { layoutHeight, layoutHeightUnits } = attributes2;
+  const heightOf = (name) => layoutHeight[name] ? `${layoutHeight[name]}${layoutHeightUnits[name]}` : "";
+  const ownHeight = heightOf(device);
+  const larger = device === "Mobile" ? "Tablet" : device === "Tablet" && "Desktop";
+  if (larger && ratioDeclarations(attributes2, larger)) {
+    const height = ownHeight || heightOf(larger) || heightOf("Desktop") || DEFAULT_HEIGHT;
+    return `aspect-ratio: auto; height: ${height};`;
+  }
+  return ownHeight ? `height: ${ownHeight};` : "";
+};
+var preInitDeclarations = (attributes2, device) => {
+  const { carouselPerColumn, carouselPerColumnGap } = attributes2;
+  const hasRatio = ["Desktop", "Tablet", "Mobile"].some(
+    (name) => ratioDeclarations(attributes2, name)
+  );
+  if (!hasRatio) {
+    return "";
+  }
+  return device === "Mobile" ? preInitProperties(
+    carouselPerColumn?.Mobile || 1,
+    carouselPerColumnGap?.Mobile || 0
+  ) : preInitProperties(
+    carouselPerColumn?.[device] || 2,
+    carouselPerColumnGap?.[device] ?? 20
+  );
+};
+
 // ../../src/blocks/image-slider/styling/buildGlobalStyles.ts
 var getGlobalBackgroundNormalStyles = (attributes2, device) => {
   const {
@@ -3333,7 +3403,10 @@ var buildGlobalDesktop = (attributes2) => {
   );
   return `
         .${blockId}.gslider-image-slider-wrapper {
-            ${globalDesktopBackgroundNormalStyles}
+            ${globalDesktopBackgroundNormalStyles}${preInitDeclarations(
+    attributes2,
+    "Desktop"
+  )}
             ${globalMarginDesktopCssStyle ? `margin: ${globalMarginDesktopCssStyle};` : ""} 
             ${globalPaddingDesktopCssStyle ? `padding: ${globalPaddingDesktopCssStyle};` : ""}
             ${globalBorder ? `border: ${globalBorder};` : ""}
@@ -3376,7 +3449,10 @@ var buildGlobalTablet = (attributes2) => {
   );
   return `
             .${blockId}.gslider-image-slider-wrapper {
-                ${globalTabletBackgroundNormalStyles}
+                ${globalTabletBackgroundNormalStyles}${preInitDeclarations(
+    attributes2,
+    "Tablet"
+  )}
                 ${globalMarginTabletCssStyle ? `margin: ${globalMarginTabletCssStyle};` : ""} 
                 ${globalPaddingTabletCssStyle ? `padding: ${globalPaddingTabletCssStyle};` : ""}
                 ${globalBorderTabletCssStyle ? `border-width: ${globalBorderTabletCssStyle};` : ""}  
@@ -3405,7 +3481,10 @@ var buildGlobalMobile = (attributes2) => {
   );
   return `
             .${blockId}.gslider-image-slider-wrapper {
-                ${globalMobileBackgroundNormalStyles}
+                ${globalMobileBackgroundNormalStyles}${preInitDeclarations(
+    attributes2,
+    "Mobile"
+  )}
                 ${globalMarginMobileCssStyle ? `margin: ${globalMarginMobileCssStyle};` : ""} 
                 ${globalPaddingMobileCssStyle ? `padding: ${globalPaddingMobileCssStyle};` : ""}
                 ${globalBorderMobileCssStyle ? `border-width: ${globalBorderMobileCssStyle};` : ""}  
@@ -3480,8 +3559,6 @@ var buildImageDesktop = (attributes2) => {
     imageLinkHoverLift,
     imageLinkHoverLiftUnits,
     imageLinkTransitionDuration,
-    layoutHeight,
-    layoutHeightUnits,
     imageMaxWidth,
     imageMaxWidthUnits,
     imagePaddingDesktopCssStyle,
@@ -3501,7 +3578,7 @@ var buildImageDesktop = (attributes2) => {
   );
   return `
         .${blockId}.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper {
-            ${layoutHeight.Desktop ? `height: ${layoutHeight.Desktop}${layoutHeightUnits.Desktop};` : ""}
+            ${boxSizeDeclarations(attributes2, "Desktop")}
             ${imagePaddingDesktopCssStyle ? `padding: ${imagePaddingDesktopCssStyle};` : ""}
             ${imageBorder ? `border: ${imageBorder};` : ""}
 			${imageBorderDesktopCssStyle ? `border-width: ${imageBorderDesktopCssStyle};` : ""}  
@@ -3550,8 +3627,6 @@ var buildImageTablet = (attributes2) => {
     imageLinkHoverLift,
     imageLinkHoverLiftUnits,
     imageLinkTransitionDuration,
-    layoutHeight,
-    layoutHeightUnits,
     imageMaxWidth,
     imageMaxWidthUnits,
     imagePaddingTabletCssStyle,
@@ -3560,7 +3635,7 @@ var buildImageTablet = (attributes2) => {
   } = attributes2;
   return `
             .${blockId}.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper {
-                ${layoutHeight.Tablet ? `height: ${layoutHeight.Tablet}${layoutHeightUnits.Tablet};` : ""}
+                ${boxSizeDeclarations(attributes2, "Tablet")}
                 ${imagePaddingTabletCssStyle ? `padding: ${imagePaddingTabletCssStyle};` : ""}
 			    ${imageBorderTabletCssStyle ? `border-width: ${imageBorderTabletCssStyle};` : ""}  
                 ${imageBorderRadiusTabletCssStyle ? `border-radius: ${imageBorderRadiusTabletCssStyle} !important;` : ""}
@@ -3592,8 +3667,6 @@ var buildImageMobile = (attributes2) => {
     imageLinkHoverLift,
     imageLinkHoverLiftUnits,
     imageLinkTransitionDuration,
-    layoutHeight,
-    layoutHeightUnits,
     imageMaxWidth,
     imageMaxWidthUnits,
     imagePaddingMobileCssStyle,
@@ -3602,7 +3675,7 @@ var buildImageMobile = (attributes2) => {
   } = attributes2;
   return `
             .${blockId}.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper {
-                ${layoutHeight.Mobile ? `height: ${layoutHeight.Mobile}${layoutHeightUnits.Mobile};` : ""}
+                ${boxSizeDeclarations(attributes2, "Mobile")}
                 ${imagePaddingMobileCssStyle ? `padding: ${imagePaddingMobileCssStyle};` : ""}
                 ${imageBorderMobileCssStyle ? `border-width: ${imageBorderMobileCssStyle};` : ""}  
                 ${imageBorderRadiusMobileCssStyle ? `border-radius: ${imageBorderRadiusMobileCssStyle} !important;` : ""}
@@ -3624,17 +3697,6 @@ var buildImageMobile = (attributes2) => {
                 --transition-duration: ${imageLinkTransitionDuration?.Mobile || 300}ms;
             }
 	`;
-};
-
-// ../../src/blocks/image-slider/styling/helpers.ts
-var resolveGradient = (customEnabled, customValue, gradient, classic) => {
-  if (customEnabled && customValue) {
-    return customValue;
-  }
-  if (gradient) {
-    return gradient;
-  }
-  return classic;
 };
 
 // ../../src/blocks/image-slider/styling/buildCaptionStyles.ts

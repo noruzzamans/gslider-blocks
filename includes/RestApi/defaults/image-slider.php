@@ -129,6 +129,11 @@ return [
 		'Tablet' => 'center',
 		'Mobile' => 'center',
 	],
+	'imageAspectRatio' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
 	'imageMaxWidth' => [
 		'Desktop' => '',
 		'Tablet' => '',
