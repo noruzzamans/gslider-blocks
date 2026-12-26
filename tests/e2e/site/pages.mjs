@@ -137,6 +137,19 @@ const imageColumns = ( infiniteLoop ) => [
 	},
 ];
 
+const fewCentered = ( attributes, slides ) => [
+	'image-slider',
+	{
+		centerFewSlides: true,
+		infiniteLoop: false,
+		carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: '1.2' },
+		carouselPerColumnGap: allDevices( 20 ),
+		layoutHeight: allDevices( 200 ),
+		...attributes,
+	},
+	slides,
+];
+
 /** As the editor sets it up. One long caption, and one image without any. */
 const captionsBelow = ( attributes ) => [
 	'image-slider',
@@ -886,6 +899,24 @@ const PAGES = {
 			},
 			SLIDES[ 'image-slider' ].slice( 0, 2 ),
 		],
+	],
+	// One to four images in three columns, two as wide as their files, and two of
+	// three places one above the other.
+	'image-few-centered': [
+		...[ 1, 2, 3, 4 ].map( ( count ) =>
+			fewCentered( {}, SLIDES[ 'image-slider' ].slice( 0, count ) )
+		),
+		fewCentered(
+			{
+				carouselAutoWidth: allDevices( true ),
+				layoutHeight: allDevices( 120 ),
+			},
+			[ 'product-1', 'product-2' ].map( naturalSlide )
+		),
+		fewCentered(
+			{ ...VERTICAL, carouselPerColumn: allDevices( 3 ) },
+			SLIDES[ 'image-slider' ].slice( 0, 2 )
+		),
 	],
 	'image-loop-or-rewind': [
 		[
