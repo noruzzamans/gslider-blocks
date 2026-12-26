@@ -3607,7 +3607,8 @@ var sourcesOf = ({ tabletImageUrl, mobileImageUrl }) => deviceImageSources(
   { tabletUrl: tabletImageUrl, mobileUrl: mobileImageUrl },
   WIDTHS
 );
-var hasDeviceImage = (images = []) => visibleSlides_default(images).some((item) => sourcesOf(item).length > 0);
+var hasDeviceImage = (images = []) => visibleSlides_default(images).some(ownsDeviceImage);
+var ownsDeviceImage = (item) => sourcesOf(item).length > 0;
 var withDeviceImages = (item, image) => {
   const sources = sourcesOf(item);
   return sources.length ? /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("picture", { children: [
