@@ -3138,6 +3138,11 @@ var attributes = {
     type: "string",
     default: ""
   },
+  /** Slug of the chosen preset. Empty until one is chosen. */
+  presetStyle: {
+    type: "string",
+    default: ""
+  },
   images: {
     type: "array",
     default: [],
@@ -3692,6 +3697,12 @@ var showsPlayPause = ({
   images
 }) => showPlayPause === true && (autoplay === true || isMarquee({ carouselMode })) || hasBackgroundVideo(images);
 
+// ../../src/blocks/image-slider/presetClass.ts
+var presetClass = ({
+  presetStyle
+}) => /^[a-z0-9-]+$/.test(presetStyle ?? "") ? ` is-preset-${presetStyle}` : "";
+var presetClass_default = presetClass;
+
 // ../../src/carousel/carouselEffect.ts
 var EFFECTS = ["slide", "coverflow", "fade", "cube", "flip", "cards"];
 var SINGLE_POST_EFFECTS = ["fade", "cube", "flip", "cards"];
@@ -4076,7 +4087,7 @@ function Save({ attributes: chosen }) {
     isVideo
   );
   const blockProps = import_block_editor.useBlockProps.save({
-    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}${verticalClasses(chosen)}${hasImageOverlay(attributes2) ? " has-image-overlay" : ""}${rows ? " has-rows" : ""}${thumbnailStrip ? sideThumbsClasses(sideThumbs(attributes2)) : ""}${splitClasses(attributes2)}`,
+    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}${verticalClasses(chosen)}${hasImageOverlay(attributes2) ? " has-image-overlay" : ""}${rows ? " has-rows" : ""}${thumbnailStrip ? sideThumbsClasses(sideThumbs(attributes2)) : ""}${splitClasses(attributes2)}${presetClass_default(chosen)}`,
     ...globalID ? { id: globalID } : {}
   });
   const captionEnabled = {
