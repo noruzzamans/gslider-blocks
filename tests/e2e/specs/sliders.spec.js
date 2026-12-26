@@ -1036,6 +1036,27 @@ test( 'rewind goes from the last image to the first and back', async ( {
 	expect( await slider.view() ).toEqual( first );
 } );
 
+test( 'a link opens the page at its slide, and the address follows', async ( {
+	page,
+} ) => {
+	await page.goto( '/image-hash/#third' );
+	const slider = new Slider( page, 'image-slider' );
+	await expect( slider.track ).toBeInViewport( { ratio: 0.9 } );
+	expect( await slider.view() ).toEqual( [
+		expect.stringContaining( 'Image 3' ),
+	] );
+	const address = () => new URL( page.url() ).hash;
+	const entries = () => page.evaluate( () => window.history.length );
+	const before = await entries();
+
+	// The last slide has no anchor, and a loop goes on with the first.
+	for ( const hash of [ '', '#first', '#second' ] ) {
+		await slider.press( slider.next );
+		expect( address() ).toBe( hash );
+	}
+	expect( await entries() ).toBe( before );
+} );
+
 test( 'a random order shows every image once', async ( { page } ) => {
 	// With 0 the first of the six images becomes the last one.
 	await page.addInitScript( () => {

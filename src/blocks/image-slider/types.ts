@@ -22,6 +22,8 @@ export interface SliderImage {
 	caption?: string;
 	link?: string;
 	tooltipText?: string;
+	/** Its own link, without `#`. A slide without one has no such key. */
+	slideHash?: string;
 	/** `html5` for a slide without a video. Slides of older versions have none. */
 	videoSource?: string;
 	videoExternalUrl?: string;

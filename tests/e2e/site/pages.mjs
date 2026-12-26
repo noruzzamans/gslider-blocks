@@ -360,6 +360,20 @@ const PAGES = {
 			},
 		],
 	],
+	// Links to single slides, on a slider below the first screen.
+	'image-hash': [
+		'<!-- wp:html --><div style="height: 1500px"></div><!-- /wp:html -->',
+		[
+			'image-slider',
+			{ enableHashNavigation: true },
+			SLIDES[ 'image-slider' ].slice( 0, 4 ).map( ( slide, index ) => ( {
+				...slide,
+				...[ { slideHash: 'first' }, { slideHash: 'second' }, { slideHash: 'third' } ][
+					index
+				],
+			} ) ),
+		],
+	],
 	// Too few slides for a loop: at every width, and on the desktop only.
 	'image-few-slides': [
 		[

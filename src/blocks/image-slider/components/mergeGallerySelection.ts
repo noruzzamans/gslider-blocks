@@ -30,6 +30,7 @@ const mergeGallerySelection = (
 				altDecorative: existing.altDecorative,
 			} ),
 			...( existing.hidden === true && { hidden: true } ),
+			...( existing.slideHash && { slideHash: existing.slideHash } ),
 			// The other slides follow the media library.
 			...( existing.textEdited && {
 				alt: existing.alt,

@@ -133,6 +133,11 @@ if ( ! function_exists( 'sanitize_text_field' ) ) {
 	}
 }
 
+if ( ! function_exists( 'sanitize_title' ) ) {
+	function sanitize_title( $title ) {
+		return trim( preg_replace( '/[^a-z0-9_-]+/', '-', strtolower( (string) $title ) ), '-' );
+	}
+}
 if ( ! function_exists( 'sanitize_key' ) ) {
 	function sanitize_key( $key ) {
 		$key = strtolower( (string) $key );
@@ -898,6 +903,7 @@ class BlockParserTest {
 						'caption'     => 'Caption',
 						'link'        => 'https://example.com',
 						'tooltipText' => 'Tip',
+						'slideHash'   => '#My Photo 4!',
 					],
 					[
 						'id'               => 7,
@@ -921,6 +927,7 @@ class BlockParserTest {
 		$this->assert_true( 'html5' === $image['slides'][0]['videoSource'] && '' === $image['slides'][0]['videoExternalId'], 'old slides without video keys normalize to html5' );
 		$this->assert_true( 'youtube' === $image['slides'][1]['videoSource'] && 'dQw4w9WgXcQ' === $image['slides'][1]['videoExternalId'], 'external video slide keys reach decoupled consumers' );
 		$this->assert_true( 'html5' === $image['slides'][2]['videoSource'], 'an unknown video source normalizes to html5' );
+		$this->assert_true( [ 'my-photo-4', '', '' ] === array_column( $image['slides'], 'slideHash' ), 'the anchor of a slide is cleaned, and empty without the key' );
 		$this->assert_true( [ false, true, true ] === array_column( $image['slides'], 'altDecorative' ), 'altDecorative is always a boolean, false without the key' );
 
 		$logo = $this->normalize(

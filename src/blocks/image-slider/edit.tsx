@@ -25,6 +25,7 @@ import renderSVG from '@Components/icon-picker/components/icon-picker/controls/r
 import keepArrowsAboveCaptions from '@Carousel/arrowsAboveCaptions';
 import { resolveAlt } from '@Carousel/imageAlt';
 import PlayPauseButton from '@Carousel/PlayPauseButton';
+import { cleanSlideHash } from '@Carousel/slideHash';
 import SwitchToBlockSettings from '@Utils/switchToBlockSettings';
 import SwitcherControl from '@Components/switcher-control';
 import InputControls from '@Components/input-control';
@@ -155,6 +156,7 @@ export default function Edit( {
 		cardsSlideShadows,
 		mousewheelControl,
 		keyboardNavigation,
+		enableHashNavigation,
 		paginationType,
 		dynamicBullets,
 
@@ -644,7 +646,7 @@ export default function Edit( {
 	};
 
 	/**
-	 * Save the caption and the alt text of a slide
+	 * Save the caption, the alt text and the anchor of a slide
 	 *
 	 * @param imageId The slide.
 	 * @param text    What the popover holds.
@@ -654,11 +656,24 @@ export default function Edit( {
 		text: Partial< SliderImage >
 	) => {
 		setAttributes( {
-			images: images.map( ( image ) =>
-				image.id === imageId
-					? { ...image, ...text, textEdited: true }
-					: image
-			),
+			images: images.map( ( image ) => {
+				if ( image.id !== imageId ) {
+					return image;
+				}
+				const { slideHash, ...others } = image;
+				const { slideHash: newHash, ...texts } = text;
+				// With a new anchor alone, the texts still follow the library.
+				const isAnchorOnly =
+					( slideHash ?? '' ) !== newHash &&
+					texts.caption === ( image.caption ?? '' ) &&
+					texts.alt === image.alt &&
+					texts.altDecorative === !! image.altDecorative;
+				return {
+					...others,
+					...( ! isAnchorOnly && { ...texts, textEdited: true } ),
+					...( newHash && { slideHash: newHash } ),
+				};
+			} ),
 		} );
 		changedSlideRef.current = editingText;
 		setEditingText( null );
@@ -1085,8 +1100,13 @@ export default function Edit( {
 												}
 												className="gslider-image-action-btn gslider-image-duplicate-btn"
 												onClick={ () => {
+													// An anchor is for one slide.
+													const {
+														slideHash,
+														...copy
+													} = item;
 													const duplicatedimage = {
-														...item,
+														...copy,
 														id:
 															Date.now() +
 															Math.random(),
@@ -1211,6 +1231,20 @@ export default function Edit( {
 													isLinked={ isLinked(
 														item
 													) }
+													hasAnchor={
+														enableHashNavigation
+													}
+													otherAnchors={ images
+														.filter(
+															( { id } ) =>
+																id !== item.id
+														)
+														.map(
+															( { slideHash } ) =>
+																cleanSlideHash(
+																	slideHash
+																)
+														) }
 													onSave={ ( text ) =>
 														handleSaveText(
 															item.id,

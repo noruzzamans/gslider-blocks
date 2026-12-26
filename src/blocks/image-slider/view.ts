@@ -11,6 +11,7 @@ import { applyA11yLabels, readLabels } from '@Carousel/labels';
 import getMotionControl from '@Carousel/motionControl';
 import initPlayPause from '@Carousel/playPause';
 import { namePlayPause } from '@Carousel/playPauseNames';
+import { bindSlideHash, revealHashedSlide } from '@Carousel/slideHash';
 import initSlideVisibility from '@Carousel/slideVisibility';
 import type { Device, SwiperElement } from '@Carousel/types';
 import initVisibilityHold from '@Carousel/visibilityHold';
@@ -252,6 +253,10 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			bindKenBurns( swiper );
 		}
 
+		if ( swiperEl.querySelector( '[data-hash]' ) ) {
+			bindSlideHash( swiper );
+		}
+
 		if ( isHeld ) {
 			swiper.autoplay?.stop();
 		} else if (
@@ -305,6 +310,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 							ImageSwiper
 						);
 						const swiper = new ImageSwiper( swiperEl, settings );
+						revealHashedSlide( swiper, sliderContainer );
 						if (
 							sliderContainer.classList.contains(
 								'is-caption-below'

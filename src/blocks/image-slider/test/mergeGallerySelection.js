@@ -72,6 +72,14 @@ describe( 'Image Slider: a new choice in the gallery', () => {
 		).toBe( flag );
 	} );
 
+	it( 'keeps the anchor of a slide', () => {
+		const merged = mergeGallerySelection( [ 1, 2 ].map( fromLibrary ), [
+			{ ...slide, slideHash: 'my-photo' },
+		] );
+		expect( merged[ 0 ].slideHash ).toBe( 'my-photo' );
+		expect( merged[ 1 ] ).not.toHaveProperty( 'slideHash' );
+	} );
+
 	it( 'keeps a hidden slide hidden, and hides no other', () => {
 		const images = [
 			{ ...slide, hidden: true },

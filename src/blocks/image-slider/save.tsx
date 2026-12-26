@@ -1,5 +1,6 @@
 import { useBlockProps } from '@wordpress/block-editor';
 import { resolveAlt } from '@Carousel/imageAlt';
+import { cleanSlideHash } from '@Carousel/slideHash';
 import PlayPauseButton from '@Carousel/PlayPauseButton';
 import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
 import renderSVG from '@Utils/savedIcon';
@@ -42,6 +43,7 @@ export default function Save( { attributes }: SaveProps ) {
 		cardsSlideShadows,
 		mousewheelControl,
 		keyboardNavigation,
+		enableHashNavigation,
 		paginationType,
 		dynamicBullets,
 
@@ -361,7 +363,15 @@ export default function Save( { attributes }: SaveProps ) {
 				) }
 				<div className="swiper-wrapper">
 					{ shownImages.map( ( item ) => (
-						<div key={ item.id } className={ `swiper-slide` }>
+						<div
+							key={ item.id }
+							className={ `swiper-slide` }
+							data-hash={
+								( enableHashNavigation &&
+									cleanSlideHash( item.slideHash ) ) ||
+								undefined
+							}
+						>
 							<div className="gslider-image-slider-content-wrapper">
 								<div
 									className="gslider-image-item"

@@ -168,6 +168,21 @@ describe( 'Image Slider save', () => {
 		expect( markup() ).toContain( '<div class="swiper-wrapper"></div>' );
 	} );
 
+	it( 'prints an anchor only with the switch, and no other setting', () => {
+		const image = { slideHash: 'my-photo' };
+		const on = wrapperWith( image, { enableHashNavigation: true } );
+		const off = wrapperWith( image, {} );
+		expect( off.outerHTML ).toBe( wrapperWith( {}, {} ).outerHTML );
+		expect( on.dataset.swiperSettings ).toBe( off.dataset.swiperSettings );
+		expect( on.outerHTML.replace( ' data-hash="my-photo"', '' ) ).toBe(
+			off.outerHTML
+		);
+		expect(
+			wrapperWith( { slideHash: '#!' }, { enableHashNavigation: true } )
+				.outerHTML
+		).toBe( off.outerHTML );
+	} );
+
 	it( 'has a random order only with a slide to show', () => {
 		const image = { id: 1, url: 'https://example.com/1.jpg' };
 		const order = ( hidden ) =>

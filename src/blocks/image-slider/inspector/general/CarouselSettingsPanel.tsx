@@ -42,6 +42,7 @@ const CarouselSettingsPanel = ( {
 		reverseDirection,
 		mousewheelControl,
 		keyboardNavigation,
+		enableHashNavigation,
 	} = attributes;
 
 	return (
@@ -189,6 +190,17 @@ const CarouselSettingsPanel = ( {
 				checked={ keyboardNavigation }
 				onChange={ ( value ) =>
 					setAttributes( { keyboardNavigation: value } )
+				}
+			/>
+			<ToggleControl
+				label={ __( 'Hash Navigation', 'gslider-blocks' ) }
+				help={ __(
+					'A slide with an anchor gets its own link. Set the anchor in the slide toolbar, with the caption and alt text. The address follows the slides, also with Autoplay. Use it on one slider per page.',
+					'gslider-blocks'
+				) }
+				checked={ enableHashNavigation }
+				onChange={ ( value ) =>
+					setAttributes( { enableHashNavigation: value } )
 				}
 			/>
 			<ToggleControl

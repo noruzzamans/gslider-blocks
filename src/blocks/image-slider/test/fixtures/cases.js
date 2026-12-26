@@ -610,6 +610,19 @@ export const savedCases = [
 	} ),
 	slider( 'tooltip-off', { images: [ SLIDE.tooltip ] } ),
 
+	// The switch prints the anchor of a slide that has one.
+	slider( 'slide-anchors', {
+		enableHashNavigation: true,
+		images: [
+			{ ...SLIDE.first, slideHash: 'first-photo' },
+			SLIDE.second,
+			{ ...SLIDE.third, slideHash: '#Third Photo!' },
+		],
+	} ),
+	slider( 'slide-anchors-off', {
+		images: [ { ...SLIDE.first, slideHash: 'first-photo' }, SLIDE.second ],
+	} ),
+
 	// A hidden slide stays in the comment of the block, and is not printed.
 	slider( 'hidden-slide', {
 		images: [

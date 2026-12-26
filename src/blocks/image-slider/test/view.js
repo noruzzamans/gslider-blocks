@@ -788,6 +788,42 @@ describe( 'view script of the Image Slider', () => {
 		} );
 	} );
 
+	describe( 'with slides that have a link', () => {
+		const page = ( hash ) => {
+			window.history.replaceState( null, '', hash );
+			let count = 0;
+			return saved( '1.2.3-default.html', { loop: false } ).replaceAll(
+				'class="swiper-slide"',
+				() => `class="swiper-slide" data-hash="slide-${ ++count }"`
+			);
+		};
+		const scrollIntoView = jest.fn();
+
+		beforeEach( () => {
+			scrollIntoView.mockClear();
+			window.Element.prototype.scrollIntoView = scrollIntoView;
+			window.performance.getEntriesByType = () => [];
+		} );
+
+		afterEach( () => window.history.replaceState( null, '', '/' ) );
+
+		it( 'opens at the slide in the address and comes into view once', () => {
+			load( page( '#slide-2' ) );
+			expect( last().swiper.slideTo ).toHaveBeenCalledWith( 1, 0 );
+			expect( last().settings ).not.toHaveProperty( 'hashNavigation' );
+			changeMotion( true );
+			changeMotion( false );
+			expect( created ).toHaveLength( 2 );
+			expect( scrollIntoView ).toHaveBeenCalledTimes( 1 );
+		} );
+
+		it( 'stays at the first slide for a hash of something else', () => {
+			load( page( '#heading' ) );
+			expect( last().swiper.slideTo ).not.toHaveBeenCalled();
+			expect( scrollIntoView ).not.toHaveBeenCalled();
+		} );
+	} );
+
 	describe( 'in random order', () => {
 		// The test browser has no boxes and no animation.
 		const page = ( change, visibility = 'hidden' ) => {
