@@ -15,3 +15,20 @@ export const showsPlayPause = ( {
 }: Partial<
 	Pick< ImageSliderAttributes, 'autoplay' | 'showPlayPause' >
 > ): boolean => autoplay === true && showPlayPause === true;
+
+/**
+ * Attributes to set when a switch turns the autoplay on or off. The first time
+ * it goes on, the button comes with it. A button the author turned off stays
+ * off.
+ *
+ * @param autoplay      Whether the slider moves on its own.
+ * @param showPlayPause The setting now.
+ * @return The changed attributes.
+ */
+export const setAutoplay = (
+	autoplay: boolean,
+	showPlayPause: boolean | undefined
+): Partial< ImageSliderAttributes > => ( {
+	autoplay,
+	...( autoplay && showPlayPause !== false && { showPlayPause: true } ),
+} );

@@ -2,6 +2,7 @@ import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl } from '@wordpress/components';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import { setLoop, setRewind, setStopOnLastSlide } from '../../lastSlide';
+import { setAutoplay } from '../../playPause';
 import { showsSingleSlide } from '../../slideEffect';
 import type { PanelProps } from '../../types';
 
@@ -29,6 +30,7 @@ const CarouselSettingsPanel = ( {
 		slidesPerStep,
 		speed,
 		autoplay,
+		showPlayPause,
 		autoplayDelay,
 		infiniteLoop,
 		rewind,
@@ -162,18 +164,18 @@ const CarouselSettingsPanel = ( {
 				label={ __( 'Stop Autoplay at Last Slide', 'gslider-blocks' ) }
 				checked={ stopOnLastSlide }
 				onChange={ ( value ) =>
-					setAttributes( setStopOnLastSlide( value ) )
+					setAttributes( setStopOnLastSlide( value, showPlayPause ) )
 				}
 			/>
 			<ToggleControl
 				label={ __( 'Reverse Autoplay Direction', 'gslider-blocks' ) }
 				checked={ reverseDirection }
-				onChange={ ( value ) => {
-					setAttributes( { reverseDirection: value } );
-					if ( value ) {
-						setAttributes( { autoplay: true } );
-					}
-				} }
+				onChange={ ( value ) =>
+					setAttributes( {
+						reverseDirection: value,
+						...( value && setAutoplay( true, showPlayPause ) ),
+					} )
+				}
 			/>
 			<ToggleControl
 				label={ __( 'Mousewheel Navigation', 'gslider-blocks' ) }
@@ -192,8 +194,23 @@ const CarouselSettingsPanel = ( {
 			<ToggleControl
 				label={ __( 'Autoplay', 'gslider-blocks' ) }
 				checked={ autoplay }
-				onChange={ ( value ) => setAttributes( { autoplay: value } ) }
+				onChange={ ( value ) =>
+					setAttributes( setAutoplay( value, showPlayPause ) )
+				}
 			/>
+			{ autoplay && (
+				<ToggleControl
+					label={ __( 'Play/Pause Button', 'gslider-blocks' ) }
+					help={ __(
+						'Visitors who use a keyboard or a touch screen need it to stop the slides.',
+						'gslider-blocks'
+					) }
+					checked={ showPlayPause === true }
+					onChange={ ( value ) =>
+						setAttributes( { showPlayPause: value } )
+					}
+				/>
+			) }
 			{ autoplay && (
 				<ResponsiveRangeControl
 					min={ 500 }

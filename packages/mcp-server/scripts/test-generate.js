@@ -586,6 +586,36 @@ if (
 }
 console.log( 'ok validate generated markup' );
 
+// Only an image slider that gets its autoplay here gets the play/pause button.
+for ( const [ slug, input, expected ] of [
+	[ 'image-slider', { layout: { autoplay: true } }, true ],
+	[ 'image-slider', { layout: { autoplay: false } }, undefined ],
+	[ 'image-slider', {}, undefined ],
+	[
+		'image-slider',
+		{ layout: { autoplay: true }, attributes: { showPlayPause: false } },
+		false,
+	],
+	[ 'logo-carousel', { layout: { autoplay: true } }, undefined ],
+] ) {
+	const { attributes, markup } = await generate( {
+		blockSlug: slug,
+		slides: [ slideFor( slug ) ],
+		...input,
+	} );
+	if (
+		attributes.showPlayPause !== expected ||
+		markup.includes( 'class="gslider-play-pause' ) !== !! expected
+	) {
+		fail(
+			`${ slug }: wrong play/pause button for ${ JSON.stringify(
+				input
+			) }`
+		);
+	}
+}
+console.log( 'ok play/pause button with autoplay' );
+
 const badEffect = await handleValidateBlock( {
 	blockSlug: 'image-slider',
 	attributes: {

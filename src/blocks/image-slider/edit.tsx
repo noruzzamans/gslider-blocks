@@ -24,6 +24,7 @@ import { useState, useEffect, useRef } from '@wordpress/element';
 import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
 import keepArrowsAboveCaptions from '@Carousel/arrowsAboveCaptions';
 import { resolveAlt } from '@Carousel/imageAlt';
+import PlayPauseButton from '@Carousel/PlayPauseButton';
 import SwitchToBlockSettings from '@Utils/switchToBlockSettings';
 import SwitcherControl from '@Components/switcher-control';
 import InputControls from '@Components/input-control';
@@ -50,9 +51,11 @@ import {
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import nameBullets from './bulletNames';
 import captionClasses from './captionClasses';
+import { showsPlayPause } from './playPause';
 import { withSlideEffect } from './slideEffect';
 import generateImageSliderStyle from './styling';
 import visibleSlides from './visibleSlides';
+import usePausedPreview from './usePausedPreview';
 import type { Swiper, SwiperOptions } from 'swiper/types';
 import type {
 	ImageSliderAttributes,
@@ -217,6 +220,14 @@ export default function Edit( {
 
 	const trimmedGlobalClass = globalClass?.trim();
 
+	const swiperInstanceRef = useRef< Swiper | null >( null );
+	const hasPlayPause = showsPlayPause( attributes );
+	const {
+		isPaused,
+		toggle: togglePreview,
+		reset: resetPreview,
+	} = usePausedPreview( swiperInstanceRef, hasPlayPause );
+
 	/** Block props for container */
 	const blockProps = useBlockProps( {
 		className: `gslider-image-slider-wrapper ${ blockId } ${ navigationArrowPositionType } ${ navigationArrowPosition } ${
@@ -227,7 +238,7 @@ export default function Edit( {
 				: ''
 		}${
 			trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : ''
-		}${ captionClasses( attributes ) }`,
+		}${ captionClasses( attributes ) }${ isPaused ? ' is-paused' : '' }`,
 	} );
 
 	const onSelectFromPlaceholder = ( selection: Media | Media[] ) => {
@@ -261,7 +272,6 @@ export default function Edit( {
 
 	/** Refs for vanilla JS Swiper */
 	const swiperContainerRef = useRef< HTMLDivElement >( null );
-	const swiperInstanceRef = useRef< Swiper | null >( null );
 
 	/** State for link editing popover */
 	const [ editingimageId, setEditingimageId ] = useState< number | null >(
@@ -422,6 +432,7 @@ export default function Edit( {
 		);
 		keepSwipeInOrder( swiperInstanceRef.current );
 		nameBullets( swiperInstanceRef.current );
+		resetPreview();
 
 		// Cleanup on unmount or before re-initialization
 		return () => {
@@ -853,6 +864,20 @@ export default function Edit( {
 						aria-label={ __( 'Image Slider', 'gslider-blocks' ) }
 						{ ...( globalID && { id: globalID } ) }
 					>
+						{ hasPlayPause && (
+							<PlayPauseButton
+								labelPause={ __(
+									'Pause carousel',
+									'gslider-blocks'
+								) }
+								labelPlay={ __(
+									'Play carousel',
+									'gslider-blocks'
+								) }
+								paused={ isPaused }
+								onClick={ togglePreview }
+							/>
+						) }
 						<div className="swiper-wrapper">
 							{ images.map( ( item, index ) => (
 								<div

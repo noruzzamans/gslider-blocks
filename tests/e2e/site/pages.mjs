@@ -148,6 +148,16 @@ const PAGES = {
 			{ autoplay: true, autoplayDelay: allDevices( 1000 ) },
 		],
 	],
+	'image-play-pause': [
+		[
+			'image-slider',
+			{
+				autoplay: true,
+				showPlayPause: true,
+				autoplayDelay: allDevices( 1000 ),
+			},
+		],
+	],
 	'image-links-loop': [
 		[
 			'image-slider',

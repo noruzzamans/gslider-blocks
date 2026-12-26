@@ -908,6 +908,43 @@ test.describe( 'an image slider with autoplay stands still', () => {
 		await expectMoves( slider );
 	} );
 
+	test( 'after a press on its button, until the next one', async ( {
+		page,
+		browserName,
+	} ) => {
+		const slider = await open( page, 'image-play-pause', 'image-slider' );
+		const button = slider.root.locator( '.gslider-play-pause' );
+		await page.mouse.move( 0, 0 );
+		await expect( button ).toHaveAccessibleName( 'Pause carousel' );
+		await expectMoves( slider );
+
+		// The first stop in the slider.
+		await slider.root.evaluate( ( element ) => {
+			const before = document.createElement( 'button' );
+			element.before( before );
+			before.focus();
+		} );
+		// Safari leaves buttons out of Tab.
+		await page.keyboard.press(
+			browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
+		);
+		await expect( button ).toBeFocused();
+
+		await page.keyboard.press( 'Enter' );
+		await expect( button ).toHaveAccessibleName( 'Play carousel' );
+		await button.blur();
+		await expectStill( page, slider );
+
+		await button.focus();
+		await page.keyboard.press( 'Enter' );
+		await expect( button ).toHaveAccessibleName( 'Pause carousel' );
+		await expectMoves( slider );
+
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		await expect( button ).toBeHidden();
+		await expectStill( page, slider );
+	} );
+
 	test( 'while it is scrolled out of view', async ( { page } ) => {
 		const slider = await open( page, 'image-autoplay', 'image-slider' );
 		await page.mouse.move( 0, 0 );
