@@ -1500,6 +1500,92 @@ test( 'the slides of an image slider get the width of their image in its setting
 	await expect.poll( () => widths( page ) ).toBe( 1 );
 } );
 
+test( 'an image slider gets two rows in its settings', async ( { page } ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const { createBlock } = window.wp.blocks;
+		const { dispatch } = window.wp.data;
+		const all = ( value ) => ( {
+			Desktop: value,
+			Tablet: value,
+			Mobile: value,
+		} );
+		dispatch( 'core/block-editor' ).insertBlock(
+			createBlock( 'gslider-blocks/image-slider', {
+				images: [ 1, 2, 3, 4, 5, 6, 7, 8 ].map( ( number ) => ( {
+					id: number,
+					url: '/wp-content/plugins/gslider-blocks/assets/images/patterns/product-1.svg',
+					alt: `Alt ${ number }`,
+				} ) ),
+				carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+				carouselPerColumnGap: all( 20 ),
+				layoutHeight: all( 150 ),
+			} )
+		);
+		dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
+	} );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const settings = page.locator( '.block-editor-block-inspector' );
+	// The slides in view, and the slider's height.
+	const layout = async ( root ) => {
+		await expect( root.locator( '.swiper-initialized' ) ).toHaveCount( 1 );
+		return root
+			.locator( '.gslider-image-slider-wrapper > .swiper' )
+			.evaluate( ( slider ) => {
+				const frame = slider.getBoundingClientRect();
+				const inView = [
+					...slider.querySelectorAll( '.swiper-slide' ),
+				].filter( ( slide ) => {
+					const box = slide.getBoundingClientRect();
+					return (
+						box.left >= frame.left - 2 &&
+						box.right <= frame.right + 2 &&
+						box.bottom <= frame.bottom + 2
+					);
+				} );
+				return [ inView.length, slider.offsetHeight ];
+			} );
+	};
+	const panel = settings.getByRole( 'button', {
+		name: 'Carousel Settings',
+		exact: true,
+	} );
+	if ( ( await panel.getAttribute( 'aria-expanded' ) ) !== 'true' ) {
+		await panel.click();
+	}
+	const rows = settings
+		.locator( '.components-base-control', { hasText: /^Rows/ } )
+		.getByRole( 'spinbutton' )
+		.first();
+	await expect.poll( () => layout( canvas ) ).toEqual( [ 3, 150 ] );
+	await rows.fill( '2' );
+	await expect.poll( () => layout( canvas ) ).toEqual( [ 6, 320 ] );
+	// Back to one row leaves no height behind.
+	await rows.fill( '1' );
+	await expect.poll( () => layout( canvas ) ).toEqual( [ 3, 150 ] );
+	await rows.fill( '2' );
+	await expect.poll( () => layout( canvas ) ).toEqual( [ 6, 320 ] );
+
+	const { id, link } = await page.evaluate( async () => {
+		const { dispatch, select } = window.wp.data;
+		dispatch( 'core/editor' ).editPost( {
+			title: 'Rows',
+			status: 'publish',
+		} );
+		await dispatch( 'core/editor' ).savePost();
+		return select( 'core/editor' ).getCurrentPost();
+	} );
+	await page.goto( `/wp-admin/post.php?post=${ id }&action=edit` );
+	await editorReady( page );
+	await expect.poll( () => layout( canvas ) ).toEqual( [ 6, 320 ] );
+	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
+
+	await page.goto( link );
+	await expect.poll( () => layout( page ) ).toEqual( [ 6, 320 ] );
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await expect.poll( () => layout( page ) ).toEqual( [ 1, 150 ] );
+} );
+
 test( 'an image slider is made vertical in its settings', async ( {
 	page,
 } ) => {
