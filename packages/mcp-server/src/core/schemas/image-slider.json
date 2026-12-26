@@ -17,7 +17,7 @@
       "creative"
     ]
   },
-  "totalAttributes": 489,
+  "totalAttributes": 491,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -748,6 +748,22 @@
         "Desktop": true,
         "Tablet": true,
         "Mobile": true
+      }
+    },
+    "lightboxFullscreen": {
+      "type": "object",
+      "default": {
+        "Desktop": true,
+        "Tablet": true,
+        "Mobile": true
+      }
+    },
+    "lightboxSlideshow": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
       }
     },
     "showTooltip": {

@@ -416,6 +416,22 @@ var imageAttributes = {
       Mobile: true
     }
   },
+  lightboxFullscreen: {
+    type: "object",
+    default: {
+      Desktop: true,
+      Tablet: true,
+      Mobile: true
+    }
+  },
+  lightboxSlideshow: {
+    type: "object",
+    default: {
+      Desktop: false,
+      Tablet: false,
+      Mobile: false
+    }
+  },
   showTooltip: {
     type: "boolean",
     default: false
@@ -3545,14 +3561,19 @@ var SETTINGS = {
   caption: "lightboxCaption",
   counter: "lightboxCounter",
   thumbnails: "lightboxThumbnails",
-  zoom: "lightboxZoom"
+  zoom: "lightboxZoom",
+  fullscreen: "lightboxFullscreen",
+  slideshow: "lightboxSlideshow"
 };
 var DEFAULTS = {
   caption: "",
   counter: true,
   thumbnails: true,
-  zoom: true
+  zoom: true,
+  fullscreen: true,
+  slideshow: false
 };
+var ADDED_LATER = ["fullscreen", "slideshow"];
 var CAPTION_CHOICES = ["", "show", "hide"];
 var NAMES = Object.keys(SETTINGS);
 var DEVICES4 = ["Desktop", "Tablet", "Mobile"];
@@ -3573,10 +3594,16 @@ var lightboxOptionsToSave = (attributes2) => {
       )
     ];
   });
-  const isChanged = choices.some(
+  const changed = choices.filter(
     ([name, devices]) => DEVICES4.some((device) => devices[device] !== DEFAULTS[name])
-  );
-  return isChanged ? JSON.stringify(Object.fromEntries(choices)) : "";
+  ).map(([name]) => name);
+  return changed.length ? JSON.stringify(
+    Object.fromEntries(
+      choices.filter(
+        ([name]) => !ADDED_LATER.includes(name) || changed.includes(name)
+      )
+    )
+  ) : "";
 };
 
 // ../../src/blocks/image-slider/marquee.ts

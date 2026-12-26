@@ -171,6 +171,16 @@ return [
 		'Tablet' => true,
 		'Mobile' => true,
 	],
+	'lightboxFullscreen' => [
+		'Desktop' => true,
+		'Tablet' => true,
+		'Mobile' => true,
+	],
+	'lightboxSlideshow' => [
+		'Desktop' => false,
+		'Tablet' => false,
+		'Mobile' => false,
+	],
 	'showTooltip' => false,
 	'imageLinkTarget' => '_blank',
 	'imageLinkRel' => 'noopener noreferrer',
