@@ -1087,6 +1087,36 @@ const IMAGE_SLIDER_PRESETS = {
 			[ '.swiper-pagination', 'color', 'rgb(0, 0, 255)' ],
 		],
 	},
+	Theatre: {
+		look: [
+			[ '', 'background-color', 'rgb(13, 13, 14)' ],
+			[ '', 'padding-top', '44px', '44px', '0px' ],
+			[ '.gslider-image-item img', 'object-fit', 'contain' ],
+			[ '.gslider-image-slider-caption', 'font-size', '14px' ],
+			[ '.gslider-image-slider-caption', 'text-align', 'center' ],
+			// The arrows are as high as the picture, and beside the number on a
+			// phone.
+			[ '.swiper-button-next', 'width', '84px', '64px', '64px' ],
+			[ '.swiper-button-next', 'height', '560px', '470px', '44px' ],
+			[ '.swiper-button-next', 'right', '0px' ],
+			[ '.swiper-button-next', 'top', '280px', '235px', '502px' ],
+			[ '.swiper-pagination', 'font-size', '13px' ],
+		],
+		changes: {
+			imageCaptionColor: '#ff0000',
+			navigationArrowColor: '#00ff00',
+			navigationArrowWidth: sameOnAll( '50' ),
+			paginationFractionFontSize: sameOnAll( '20' ),
+			globalNormalClassicColor: '#0000ff',
+		},
+		changed: [
+			[ '', 'background-color', 'rgb(0, 0, 255)' ],
+			[ '.gslider-image-slider-caption', 'color', 'rgb(255, 0, 0)' ],
+			[ '.swiper-button-next', 'color', 'rgb(0, 255, 0)' ],
+			[ '.swiper-button-next', 'width', '50px' ],
+			[ '.swiper-pagination', 'font-size', '20px' ],
+		],
+	},
 };
 
 for ( const [ name, { look, changes, changed } ] of Object.entries(
@@ -1170,9 +1200,10 @@ for ( const [ name, { look, changes, changed } ] of Object.entries(
 		const publish = () =>
 			page.evaluate( async () => {
 				const { dispatch, select } = window.wp.data;
+				// Private, so it is not in the post sliders of the other tests.
 				dispatch( 'core/editor' ).editPost( {
 					title: 'Preset',
-					status: 'publish',
+					status: 'private',
 				} );
 				await dispatch( 'core/editor' ).savePost();
 				return select( 'core/editor' ).getCurrentPost();

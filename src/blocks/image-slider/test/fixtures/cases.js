@@ -1260,6 +1260,7 @@ export const savedCases = [
 
 	slider( 'preset-classic', applyPreset( {}, 'classic' ) ),
 	slider( 'preset-hero', applyPreset( {}, 'hero' ) ),
+	slider( 'preset-theatre', applyPreset( {}, 'theatre' ) ),
 	slider( 'preset-standard', { presetStyle: 'standard' } ),
 	// The class of the preset is the last one.
 	slider( 'preset-after-every-other-class', {

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T20:21:20+00:00\n"
+"POT-Creation-Date: 2026-12-26T20:35:07+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -4400,6 +4400,14 @@ msgstr ""
 
 #: src/blocks/image-slider/presets/presetStandard.tsx:53
 msgid "One picture at a time across the whole width, with arrows on it and dots below: the look of a new slider."
+msgstr ""
+
+#: src/blocks/image-slider/presets/presetTheatre.tsx:96
+msgid "Theatre"
+msgstr ""
+
+#: src/blocks/image-slider/presets/presetTheatre.tsx:97
+msgid "A dark room where every picture is shown whole."
 msgstr ""
 
 #: src/blocks/logo-carousel/edit.js:397

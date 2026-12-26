@@ -287,6 +287,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: New Presets panel. The first preset, Standard, gives the look of a new slider and keeps your images, links and captions.
 * Image Slider: New preset Classic: three pictures in a row with their text below, in the colors of your theme.
 * Image Slider: New preset Hero: one wide picture with a very large headline and a link. It plays on its own and has a pause button.
+* Image Slider: New preset Theatre: a dark room where every picture is shown whole, with a small line of text and the number below it.
 * Image Slider: The lightbox script now loads only on pages where a slider has the lightbox on.
 * Image Slider: A new lightbox, ZenLightbox, opens in every slider that has the lightbox on. Nothing has to be saved again.
 * Image Slider lightbox: Zoom with buttons, a click, the wheel, two fingers, or the keyboard, and the caption where the slide shows it.

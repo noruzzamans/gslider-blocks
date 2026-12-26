@@ -347,6 +347,14 @@ describe( 'The Hero preset', () => {
 	} );
 } );
 
+describe( 'The Theatre preset', () => {
+	it( 'shows every picture whole', () => {
+		const style = styling( applyPreset( defaults, 'theatre' ) );
+		expect( style.match( /object-fit: contain/g ) ).toHaveLength( 3 );
+		expect( style ).not.toMatch( /object-fit: cover/ );
+	} );
+} );
+
 describe( 'presetClass', () => {
 	it.each( [
 		[ '', '' ],
