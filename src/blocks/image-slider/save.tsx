@@ -11,7 +11,7 @@ import showsProgressLine from './progressLine';
 import { effectToSave } from './slideEffect';
 import { hasSlowZoom } from './slowZoom';
 import renderThumbnailStrip from './thumbnailStrip';
-import { isFileVideo } from './videoFile';
+import { isBackgroundVideo, isFileVideo } from './videoFile';
 import visibleSlides from './visibleSlides';
 import type { Device, SaveProps, SliderImage } from './types';
 
@@ -27,8 +27,11 @@ const isExternalVideo = ( item: SliderImage ) =>
 	!! item.videoExternalId &&
 	VIDEO_ID_PATTERNS[ item.videoSource ].test( item.videoExternalId );
 
+// A video that waits for a click. A looping one is saved as an image with the
+// video over it.
 const isVideo = ( item: SliderImage ) =>
-	isExternalVideo( item ) || isFileVideo( item );
+	isExternalVideo( item ) ||
+	( isFileVideo( item ) && ! isBackgroundVideo( item ) );
 
 export default function Save( { attributes }: SaveProps ) {
 	const {
@@ -303,12 +306,34 @@ export default function Save( { attributes }: SaveProps ) {
 		} );
 
 	/**
-	 * Render the saved media of one slide: the embed facade, the lightbox
-	 * link, or the plain image the block writes.
+	 * Render the saved media of one slide: the looping video, the embed facade,
+	 * the lightbox link, or the plain image the block writes.
 	 * @param item The slide's own item.
 	 * @return The element saved for it.
 	 */
 	const renderItemMedia = ( item: SliderImage ) => {
+		if ( isBackgroundVideo( item ) ) {
+			return (
+				<div className="gslider-autoplay-video-box">
+					<img
+						src={ item.url }
+						alt={ altOf( item, 'image', false ) }
+						loading={ enableLazyLoad ? 'lazy' : undefined }
+					/>
+					{ /* view.js plays it */ }
+					<video
+						className="gslider-autoplay-video"
+						src={ item.videoFileUrl }
+						muted
+						loop
+						playsInline
+						preload="none"
+						aria-hidden="true"
+					/>
+				</div>
+			);
+		}
+
 		if ( isVideo( item ) ) {
 			return (
 				<div

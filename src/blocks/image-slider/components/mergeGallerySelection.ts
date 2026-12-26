@@ -32,6 +32,9 @@ const mergeGallerySelection = (
 			...( existing.videoFileId && {
 				videoFileId: existing.videoFileId,
 			} ),
+			...( existing.videoPlayback && {
+				videoPlayback: existing.videoPlayback,
+			} ),
 			...( 'altDecorative' in existing && {
 				altDecorative: existing.altDecorative,
 			} ),

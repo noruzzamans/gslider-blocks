@@ -98,6 +98,14 @@ describe( 'Image Slider: a new choice in the gallery', () => {
 		expect( merged[ 1 ] ).not.toHaveProperty( 'videoFileUrl' );
 	} );
 
+	it( 'keeps a looping video on its slide', () => {
+		const merged = mergeGallerySelection( [ 1, 2 ].map( fromLibrary ), [
+			{ ...slide, videoPlayback: 'background' },
+		] );
+		expect( merged[ 0 ].videoPlayback ).toBe( 'background' );
+		expect( merged[ 1 ] ).not.toHaveProperty( 'videoPlayback' );
+	} );
+
 	it( 'keeps a hidden slide hidden, and hides no other', () => {
 		const images = [
 			{ ...slide, hidden: true },

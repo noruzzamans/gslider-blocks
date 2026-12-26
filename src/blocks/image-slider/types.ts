@@ -34,6 +34,8 @@ export interface SliderImage {
 	/** The video file. Only a slide with the source `file` has the two. */
 	videoFileUrl?: string;
 	videoFileId?: number;
+	/** `background` for a muted loop. A video a click starts has no such key. */
+	videoPlayback?: string;
 }
 
 /** What the controls save where the default does not tell it. */
