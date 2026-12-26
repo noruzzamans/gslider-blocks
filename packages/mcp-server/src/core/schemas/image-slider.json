@@ -15,7 +15,7 @@
       "cube"
     ]
   },
-  "totalAttributes": 410,
+  "totalAttributes": 411,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -340,6 +340,14 @@
         "Desktop": 0,
         "Tablet": 0,
         "Mobile": 0
+      }
+    },
+    "slidesPerStep": {
+      "type": "object",
+      "default": {
+        "Desktop": 1,
+        "Tablet": 1,
+        "Mobile": 1
       }
     },
     "speed": {

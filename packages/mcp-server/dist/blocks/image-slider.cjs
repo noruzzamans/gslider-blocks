@@ -101,6 +101,14 @@ var settingsAttributes = {
       Mobile: 0
     }
   },
+  slidesPerStep: {
+    type: "object",
+    default: {
+      Desktop: 1,
+      Tablet: 1,
+      Mobile: 1
+    }
+  },
   speed: {
     type: "object",
     default: {
@@ -2638,6 +2646,25 @@ var resolveAlt = ({
   fallback
 }) => decorative && !linked ? "" : alt || fallback;
 
+// ../../src/carousel/slidesPerStep.ts
+var DEVICES = ["Desktop", "Tablet", "Mobile"];
+var stepsOf = (value) => {
+  const steps = Object.fromEntries(
+    DEVICES.map((device) => {
+      const step = parseInt(value?.[device], 10);
+      return [device, Number.isNaN(step) || step < 0 ? 1 : step];
+    })
+  );
+  return DEVICES.every((device) => steps[device] === 1) ? null : steps;
+};
+var slidesPerGroup = (step, perView) => {
+  const whole = Math.max(
+    1,
+    Math.floor(parseFloat(perView) || 1)
+  );
+  return step === 0 ? whole : Math.max(1, Math.min(step, whole));
+};
+
 // ../../src/utils/iconLibrary.ts
 var import_i18n = require("@wordpress/i18n");
 var STORAGE_KEY = "iconData";
@@ -2849,6 +2876,7 @@ function Save({ attributes: attributes2 }) {
     blockId,
     carouselPerColumn,
     carouselPerColumnGap,
+    slidesPerStep,
     speed,
     autoplay,
     autoplayDelay,
@@ -2915,6 +2943,8 @@ function Save({ attributes: attributes2 }) {
   const anyPaginationEnabled = paginationEnabled.Mobile || paginationEnabled.Tablet || paginationEnabled.Desktop;
   const lightboxDevices = ["Desktop", "Tablet", "Mobile"].filter((device) => enableLightbox?.[device] === true).join(" ");
   const linkOnLightboxOff = enableimageLinks && lightboxDevices && lightboxDevices !== "Desktop Tablet Mobile";
+  const steps = centeredSlides ? null : stepsOf(slidesPerStep);
+  const stepOf = (device, columns) => steps && { slidesPerGroup: slidesPerGroup(steps[device], columns) };
   const swiperSettings = JSON.stringify({
     effect: carouselEffect,
     // Responsive breakpoints for Desktop, Tablet, and Mobile
@@ -2927,7 +2957,8 @@ function Save({ attributes: attributes2 }) {
           delay: autoplayDelay?.Mobile || 1e3
         } : false,
         navigation: { enabled: navigationEnabled.Mobile },
-        pagination: { enabled: paginationEnabled.Mobile }
+        pagination: { enabled: paginationEnabled.Mobile },
+        ...stepOf("Mobile", carouselPerColumn?.Mobile || 1)
       },
       768: {
         slidesPerView: carouselPerColumn?.Tablet || 2,
@@ -2937,7 +2968,8 @@ function Save({ attributes: attributes2 }) {
           delay: autoplayDelay?.Tablet || 1e3
         } : false,
         navigation: { enabled: navigationEnabled.Tablet },
-        pagination: { enabled: paginationEnabled.Tablet }
+        pagination: { enabled: paginationEnabled.Tablet },
+        ...stepOf("Tablet", carouselPerColumn?.Tablet || 2)
       },
       1025: {
         slidesPerView: carouselPerColumn?.Desktop || 2,
@@ -2947,7 +2979,8 @@ function Save({ attributes: attributes2 }) {
           delay: autoplayDelay?.Desktop || 1e3
         } : false,
         navigation: { enabled: navigationEnabled.Desktop },
-        pagination: { enabled: paginationEnabled.Desktop }
+        pagination: { enabled: paginationEnabled.Desktop },
+        ...stepOf("Desktop", carouselPerColumn?.Desktop || 2)
       }
     },
     // Common settings
