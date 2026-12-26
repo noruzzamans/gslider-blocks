@@ -550,6 +550,16 @@ test( 'image-lightbox-options: the thumbnails of slides that wait are small file
 	// The slides after the first one do not get their file.
 	await page.route( /product-[2-6]\.svg\?w=1600$/, () => {} );
 	const slider = await open( page, 'image-lightbox-options' );
+	// The thumbnail of a loaded image is the file it has.
+	await expect
+		.poll( () =>
+			linkInView( slider )
+				.locator( 'img' )
+				.evaluate(
+					( { complete, naturalWidth } ) => complete && naturalWidth
+				)
+		)
+		.toBeGreaterThan( 0 );
 
 	await linkInView( slider ).click();
 	const files = page.locator( '.zenlightbox-thumbnail-image' );
