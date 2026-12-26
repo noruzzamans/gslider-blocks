@@ -10,6 +10,7 @@ import bindKenBurns from '@Carousel/kenBurns';
 import hasKeyboardControls from '@Carousel/keyboardControls';
 import { applyA11yLabels, readLabels } from '@Carousel/labels';
 import getMotionControl from '@Carousel/motionControl';
+import bindAutoplayProgress from '@Carousel/autoplayProgress';
 import initPlayPause from '@Carousel/playPause';
 import { createPlayPause, namePlayPause } from '@Carousel/playPauseNames';
 import { bindSlideHash, revealHashedSlide } from '@Carousel/slideHash';
@@ -265,6 +266,12 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		nameBullets( swiper );
 		if ( sliderContainer.classList.contains( 'has-ken-burns' ) ) {
 			bindKenBurns( swiper );
+		}
+		const progressFill = swiperEl.querySelector< HTMLElement >(
+			'.gslider-autoplay-progress-fill'
+		);
+		if ( progressFill ) {
+			bindAutoplayProgress( swiper, progressFill );
 		}
 
 		if ( swiperEl.querySelector( '[data-hash]' ) ) {

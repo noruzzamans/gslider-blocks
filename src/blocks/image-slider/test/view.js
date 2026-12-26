@@ -766,6 +766,33 @@ describe( 'view script of the Image Slider', () => {
 		} );
 	} );
 
+	describe( 'with a progress line', () => {
+		const bindings = () =>
+			created.map(
+				( { swiper } ) =>
+					swiper.on.mock.calls.filter(
+						( [ name ] ) => name === 'autoplayTimeLeft'
+					).length
+			);
+
+		it( 'follows each Swiper once', () => {
+			load(
+				saved( '1.2.3-default.html', { delay: 3000 } ).replace(
+					'<div class="swiper-wrapper">',
+					'<div class="gslider-autoplay-progress position-bottom" aria-hidden="true"><span class="gslider-autoplay-progress-fill"></span></div>$&'
+				)
+			);
+			changeMotion( true );
+			changeMotion( false );
+			expect( bindings() ).toEqual( [ 1, 1 ] );
+		} );
+
+		it( 'does nothing without the line', () => {
+			load( saved( '1.2.3-default.html', { delay: 3000 } ) );
+			expect( bindings() ).toEqual( [ 0 ] );
+		} );
+	} );
+
 	it( 'takes the live region off the captions before Swiper starts', () => {
 		const LIVE = '.gslider-image-slider-caption[aria-live]';
 		const caption =

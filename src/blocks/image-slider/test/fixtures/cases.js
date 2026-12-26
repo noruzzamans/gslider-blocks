@@ -59,6 +59,8 @@ const sentinel = {
 		}
 		return definition.default;
 	} ),
+	// Newer than the frozen files of this set. It has cases of its own.
+	showAutoplayProgress: false,
 	// The style code multiplies these by 100, so a name would print NaN.
 	globalNormalBackgroundImagePosition: {
 		Desktop: { x: 0.11, y: 0.12 },
@@ -419,6 +421,16 @@ export const savedCases = [
 		navigationArrowPositionType: 'inside',
 		navigationArrowPosition: 'top-right',
 		navigationArrowsIconSwitcher: true,
+	} ),
+	slider( 'progress-line', { autoplay: true, showAutoplayProgress: true } ),
+	slider( 'progress-line-top', {
+		autoplay: true,
+		showAutoplayProgress: true,
+		showPlayPause: true,
+		autoplayProgressPosition: 'top',
+		autoplayProgressColor: '#d63638',
+		autoplayProgressHeight: { Desktop: 20, Tablet: 8, Mobile: 1 },
+		paginationPositionType: 'inside',
 	} ),
 	slider( 'keyboard', { keyboardNavigation: true } ),
 	slider( 'mousewheel', { mousewheelControl: true } ),

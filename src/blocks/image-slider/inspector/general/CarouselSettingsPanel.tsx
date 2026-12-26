@@ -1,8 +1,12 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl } from '@wordpress/components';
+import { AUTOPLAY_PROGRESS_POSITION } from '@Constants';
+import ColorControl from '@Components/color-control';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
+import SwitcherControl from '@Components/switcher-control';
 import { setLoop, setRewind, setStopOnLastSlide } from '../../lastSlide';
 import { hasPlayPause, setAutoplay } from '../../playPause';
+import showsProgressLine from '../../progressLine';
 import { showsSingleSlide } from '../../slideEffect';
 import type { PanelProps } from '../../types';
 
@@ -32,6 +36,10 @@ const CarouselSettingsPanel = ( {
 		autoplay,
 		showPlayPause,
 		autoplayDelay,
+		showAutoplayProgress,
+		autoplayProgressPosition,
+		autoplayProgressColor,
+		autoplayProgressHeight,
 		infiniteLoop,
 		rewind,
 		centeredSlides,
@@ -237,6 +245,47 @@ const CarouselSettingsPanel = ( {
 					resetFallbackValue={ '1000' }
 					isRangeUnit={ false }
 				/>
+			) }
+			{ autoplay && (
+				<ToggleControl
+					label={ __( 'Autoplay Progress Line', 'gslider-blocks' ) }
+					checked={ showAutoplayProgress }
+					onChange={ ( value ) =>
+						setAttributes( { showAutoplayProgress: value } )
+					}
+				/>
+			) }
+			{ showsProgressLine( attributes ) && (
+				<>
+					<SwitcherControl
+						label={ __( 'Position', 'gslider-blocks' ) }
+						options={ AUTOPLAY_PROGRESS_POSITION }
+						value={ autoplayProgressPosition }
+						onChange={ ( value ) =>
+							setAttributes( { autoplayProgressPosition: value } )
+						}
+					/>
+					<ColorControl
+						label={ __( 'Color', 'gslider-blocks' ) }
+						color={ autoplayProgressColor }
+						onChangeColor={ ( value ) =>
+							setAttributes( { autoplayProgressColor: value } )
+						}
+						defaultColor="#007cba"
+					/>
+					<ResponsiveRangeControl
+						min={ 1 }
+						max={ 20 }
+						label={ __( 'Height (px)', 'gslider-blocks' ) }
+						rangeValue={ autoplayProgressHeight }
+						onChangeValue={ ( value ) =>
+							setAttributes( { autoplayProgressHeight: value } )
+						}
+						deviceType={ deviceType }
+						resetFallbackValue={ '3' }
+						isRangeUnit={ false }
+					/>
+				</>
 			) }
 
 			<ResponsiveRangeControl

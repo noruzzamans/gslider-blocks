@@ -6,6 +6,7 @@ import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
 import renderSVG from '@Utils/savedIcon';
 import captionClasses from './captionClasses';
 import { showsPlayPause } from './playPause';
+import showsProgressLine from './progressLine';
 import { hasSlowZoom } from './slowZoom';
 import renderThumbnailStrip from './thumbnailStrip';
 import { isFileVideo } from './videoFile';
@@ -36,6 +37,7 @@ export default function Save( { attributes }: SaveProps ) {
 		speed,
 		autoplay,
 		autoplayDelay,
+		autoplayProgressPosition,
 		infiniteLoop,
 		rewind,
 		centeredSlides,
@@ -485,6 +487,15 @@ export default function Save( { attributes }: SaveProps ) {
 							></div>
 						</>
 					) }
+
+				{ hasSlides && showsProgressLine( attributes ) && (
+					<div
+						className={ `gslider-autoplay-progress position-${ autoplayProgressPosition }` }
+						aria-hidden="true"
+					>
+						<span className="gslider-autoplay-progress-fill"></span>
+					</div>
+				) }
 			</div>
 
 			{ anyNavigationEnabled &&

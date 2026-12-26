@@ -288,6 +288,33 @@ test.describe( 'the thumbnails of an image slider', () => {
 	} );
 } );
 
+test( 'the progress line of an image slider fills and starts again', async ( {
+	page,
+} ) => {
+	const slider = await open( page, 'image-progress', 'image-slider' );
+	const line = slider.root.locator( '.gslider-autoplay-progress' );
+	const part = () =>
+		line.evaluate(
+			( element ) =>
+				element.firstElementChild.getBoundingClientRect().width /
+				element.getBoundingClientRect().width
+		);
+	await page.mouse.move( 0, 0 );
+	await expect.poll( part ).toBeGreaterThan( 0.7 );
+	await expect.poll( part ).toBeLessThan( 0.3 );
+
+	// It stands still with the slider.
+	await expect.poll( part ).toBeGreaterThan( 0.4 );
+	await slider.root.locator( '.gslider-play-pause' ).click();
+	await page.waitForTimeout( 300 );
+	const paused = await part();
+	await page.waitForTimeout( 1000 );
+	expect( await part() ).toBeCloseTo( paused, 2 );
+
+	await page.emulateMedia( { reducedMotion: 'reduce' } );
+	await expect( line ).toBeHidden();
+} );
+
 test( 'autoplay moves on its own', async ( { page } ) => {
 	const slider = await open( page, 'post-autoplay', 'post-carousel' );
 	const seen = new Set();

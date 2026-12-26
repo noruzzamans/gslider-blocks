@@ -187,6 +187,17 @@ const PAGES = {
 	// the second page.
 	'image-autoplay-released': [ AUTOPLAY_1_2_3 ],
 	'image-autoplay-released-off': [ AUTOPLAY_1_2_3 ],
+	'image-progress': [
+		[
+			'image-slider',
+			{
+				autoplay: true,
+				showPlayPause: true,
+				showAutoplayProgress: true,
+				autoplayDelay: allDevices( 2000 ),
+			},
+		],
+	],
 	'image-links-loop': [
 		[
 			'image-slider',

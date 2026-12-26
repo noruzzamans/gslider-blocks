@@ -25,6 +25,7 @@ import renderSVG from '@Components/icon-picker/components/icon-picker/controls/r
 import keepArrowsAboveCaptions from '@Carousel/arrowsAboveCaptions';
 import bindKenBurns from '@Carousel/kenBurns';
 import { resolveAlt } from '@Carousel/imageAlt';
+import bindAutoplayProgress from '@Carousel/autoplayProgress';
 import PlayPauseButton from '@Carousel/PlayPauseButton';
 import { cleanSlideHash } from '@Carousel/slideHash';
 import ThumbnailStrip from '@Carousel/ThumbnailStrip';
@@ -57,6 +58,7 @@ import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import nameBullets from './bulletNames';
 import captionClasses from './captionClasses';
 import { hasPlayPause } from './playPause';
+import showsProgressLine from './progressLine';
 import { withSlideEffect } from './slideEffect';
 import { hasSlowZoom } from './slowZoom';
 import generateImageSliderStyle from './styling';
@@ -217,6 +219,7 @@ export default function Edit( {
 
 	const swiperInstanceRef = useRef< Swiper | null >( null );
 	const showsButton = hasPlayPause( attributes );
+	const hasProgressLine = showsProgressLine( attributes );
 	const {
 		isPaused,
 		toggle: togglePreview,
@@ -322,6 +325,7 @@ export default function Edit( {
 	const nextRef = useRef< HTMLDivElement >( null );
 	const paginationInsideRef = useRef< HTMLDivElement >( null );
 	const paginationOutsideRef = useRef< HTMLDivElement >( null );
+	const progressFillRef = useRef< HTMLSpanElement >( null );
 
 	/**
 	 * Vanilla JS Swiper initialization
@@ -463,11 +467,18 @@ export default function Edit( {
 		const unbindKenBurns = hasSlowZoom( { kenBurnsEffect } )
 			? bindKenBurns( swiperInstanceRef.current )
 			: null;
+		const unbindProgress = progressFillRef.current
+			? bindAutoplayProgress(
+					swiperInstanceRef.current,
+					progressFillRef.current
+			  )
+			: null;
 		resetPreview();
 
 		// Cleanup on unmount or before re-initialization
 		return () => {
 			unbindKenBurns?.();
+			unbindProgress?.();
 			if ( swiperInstanceRef.current ) {
 				const { slides } = swiperInstanceRef.current;
 				swiperInstanceRef.current.destroy( true, true );
@@ -501,6 +512,7 @@ export default function Edit( {
 		centeredSlides,
 		autoplay,
 		autoplayDelay,
+		hasProgressLine,
 		pauseOnHover,
 		stopOnLastSlide,
 		reverseDirection,
@@ -1522,6 +1534,18 @@ export default function Edit( {
 							className="swiper-pagination swiper-pagination-image-slider"
 							ref={ paginationInsideRef }
 						></div>
+
+						{ hasProgressLine && (
+							<div
+								className={ `gslider-autoplay-progress position-${ attributes.autoplayProgressPosition }` }
+								aria-hidden="true"
+							>
+								<span
+									ref={ progressFillRef }
+									className="gslider-autoplay-progress-fill"
+								></span>
+							</div>
+						) }
 					</div>
 				) }
 
