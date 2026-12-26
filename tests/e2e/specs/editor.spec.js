@@ -1665,10 +1665,15 @@ test( 'a slide gets a button with the keyboard, and loses it again', async ( {
 	// The options open in a popover of their own. The first one stays.
 	await rel.focus();
 	await page.keyboard.press( 'Enter' );
-	await options.getByRole( 'checkbox', { name: 'Open in new tab' } ).focus();
+	const newTab = options.getByRole( 'checkbox', { name: 'Open in new tab' } );
+	const nofollow = options.getByRole( 'checkbox', { name: 'Nofollow' } );
+	// A popover takes the focus a moment after it opens.
+	await expect( newTab ).toBeFocused();
 	await page.keyboard.press( 'Space' );
-	await options.getByRole( 'checkbox', { name: 'Nofollow' } ).focus();
+	await expect( newTab ).toBeChecked();
+	await nofollow.focus();
 	await page.keyboard.press( 'Space' );
+	await expect( nofollow ).toBeChecked();
 	await page.keyboard.press( 'Escape' );
 	await expect( options ).toBeHidden();
 	await expect( rel ).toBeFocused();
@@ -1718,6 +1723,7 @@ test( 'a slide gets a button with the keyboard, and loses it again', async ( {
 
 	await focusOpen();
 	await page.keyboard.press( 'Enter' );
+	await expect( fields.first() ).toBeFocused();
 	await popover.getByRole( 'button', { name: 'Remove Button' } ).focus();
 	await page.keyboard.press( 'Enter' );
 	await expect( popover ).toBeHidden();
