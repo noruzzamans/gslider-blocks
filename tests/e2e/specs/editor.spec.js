@@ -1108,3 +1108,75 @@ test( 'a video file is chosen for a slide with the keyboard', async ( {
 		1
 	);
 } );
+
+test( 'the slides of an image slider get the width of their image in its settings', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const { createBlock } = window.wp.blocks;
+		const { dispatch } = window.wp.data;
+		dispatch( 'core/block-editor' ).insertBlock(
+			createBlock( 'gslider-blocks/image-slider', {
+				images: [ 'hero-slide-1', 'product-1', 'logo-1' ].map(
+					( name, index ) => ( {
+						id: index + 1,
+						url: `/wp-content/plugins/gslider-blocks/assets/images/patterns/${ name }.svg`,
+						alt: `Alt ${ index + 1 }`,
+					} )
+				),
+			} )
+		);
+		dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
+	} );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const settings = page.locator( '.block-editor-block-inspector' );
+	const columns = settings.getByText( 'Number of Columns', { exact: true } );
+	const widths = async ( root ) => {
+		await expect( root.locator( '.swiper-initialized' ) ).toHaveCount( 1 );
+		const slides = await root
+			.locator( '.gslider-image-slider-wrapper .swiper-slide' )
+			.evaluateAll( ( all ) =>
+				all.map( ( slide ) => Math.round( slide.offsetWidth ) )
+			);
+		return new Set( slides ).size;
+	};
+	const natural = settings
+		.locator( '.gslider-responsive-toggle-control-wrapper', {
+			hasText: 'Natural Image Width',
+		} )
+		.getByRole( 'checkbox' );
+	const panel = settings.getByRole( 'button', {
+		name: 'Carousel Settings',
+		exact: true,
+	} );
+	if ( ( await panel.getAttribute( 'aria-expanded' ) ) !== 'true' ) {
+		await panel.click();
+	}
+	await expect( columns ).toBeVisible();
+	await expect.poll( () => widths( canvas ) ).toBe( 1 );
+
+	await natural.click();
+	await expect( columns ).toHaveCount( 0 );
+	await expect.poll( () => widths( canvas ) ).toBeGreaterThan( 1 );
+
+	const { id, link } = await page.evaluate( async () => {
+		const { dispatch, select } = window.wp.data;
+		dispatch( 'core/editor' ).editPost( {
+			title: 'Natural width',
+			status: 'publish',
+		} );
+		await dispatch( 'core/editor' ).savePost();
+		return select( 'core/editor' ).getCurrentPost();
+	} );
+	await page.goto( `/wp-admin/post.php?post=${ id }&action=edit` );
+	await editorReady( page );
+	await expect.poll( () => widths( canvas ) ).toBeGreaterThan( 1 );
+	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
+
+	await page.goto( link );
+	await expect.poll( () => widths( page ) ).toBeGreaterThan( 1 );
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await page.reload();
+	await expect.poll( () => widths( page ) ).toBe( 1 );
+} );

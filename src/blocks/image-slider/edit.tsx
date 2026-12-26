@@ -23,6 +23,7 @@ import { useDispatch } from '@wordpress/data';
 import { useState, useEffect, useRef } from '@wordpress/element';
 import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
 import keepArrowsAboveCaptions from '@Carousel/arrowsAboveCaptions';
+import { autoWidthOf, perViewFor } from '@Carousel/autoWidth';
 import bindKenBurns from '@Carousel/kenBurns';
 import { resolveAlt } from '@Carousel/imageAlt';
 import bindAutoplayProgress from '@Carousel/autoplayProgress';
@@ -59,7 +60,7 @@ import nameBullets from './bulletNames';
 import captionClasses from './captionClasses';
 import { hasPlayPause } from './playPause';
 import showsProgressLine from './progressLine';
-import { withSlideEffect } from './slideEffect';
+import { effectToSave, withSlideEffect } from './slideEffect';
 import { hasSlowZoom } from './slowZoom';
 import generateImageSliderStyle from './styling';
 import { progressHeightOf } from './styling/buildProgressLineStyles';
@@ -129,6 +130,7 @@ export default function Edit( {
 		blockId,
 		deviceType,
 		blockStyle,
+		carouselAutoWidth,
 		carouselPerColumn,
 		carouselPerColumnGap,
 		slidesPerStep,
@@ -232,6 +234,9 @@ export default function Edit( {
 	const hasThumbnailStrip =
 		showThumbnails?.[ deviceType ] === true && shownImages.length > 1;
 
+	const autoWidth = autoWidthOf( carouselAutoWidth );
+	const isNaturalWidth = !! autoWidth?.[ deviceType ];
+
 	/** Block props for container */
 	const blockProps = useBlockProps( {
 		className: `gslider-image-slider-wrapper ${ blockId } ${ navigationArrowPositionType } ${ navigationArrowPosition } ${
@@ -245,8 +250,8 @@ export default function Edit( {
 		}${ captionClasses( attributes ) }${
 			hasThumbnailStrip ? ' has-thumb-strip' : ''
 		}${ hasSlowZoom( attributes ) ? ' has-ken-burns' : '' }${
-			isPaused ? ' is-paused' : ''
-		}`,
+			isNaturalWidth ? ' is-auto-width' : ''
+		}${ isPaused ? ' is-paused' : '' }`,
 		// The canvas can be narrower than the previewed device, where the media
 		// queries would hide the strip or take the sizes of another device.
 		style: hasThumbnailStrip
@@ -363,28 +368,38 @@ export default function Edit( {
 				slidesPerGroup: slidesPerGroup( steps[ deviceType ], columns ),
 			};
 
+		// A row of natural width loops on the page where it is long enough. Here
+		// it always goes back to the first slide.
+		const isLoop = infiniteLoop && ! isNaturalWidth;
+		const perView = ( fallback: number ) =>
+			perViewFor(
+				autoWidth,
+				deviceType,
+				carouselPerColumn?.[ deviceType ] || fallback
+			);
+
 		// Build Swiper settings
 		const swiperSettings = {
-			effect: carouselEffect,
+			effect: effectToSave( carouselEffect, !! autoWidth ),
 			breakpoints: {
 				0: {
-					slidesPerView: carouselPerColumn?.[ deviceType ] || 1,
+					slidesPerView: perView( 1 ),
 					spaceBetween: carouselPerColumnGap?.[ deviceType ] || 0,
-					...stepOf( carouselPerColumn?.[ deviceType ] || 1 ),
+					...stepOf( perView( 1 ) ),
 				},
 				768: {
-					slidesPerView: carouselPerColumn?.[ deviceType ] || 2,
+					slidesPerView: perView( 2 ),
 					spaceBetween: carouselPerColumnGap?.[ deviceType ] ?? 20,
-					...stepOf( carouselPerColumn?.[ deviceType ] || 2 ),
+					...stepOf( perView( 2 ) ),
 				},
 				1025: {
-					slidesPerView: carouselPerColumn?.[ deviceType ] || 2,
+					slidesPerView: perView( 2 ),
 					spaceBetween: carouselPerColumnGap?.[ deviceType ] ?? 20,
-					...stepOf( carouselPerColumn?.[ deviceType ] || 2 ),
+					...stepOf( perView( 2 ) ),
 				},
 			},
-			loop: infiniteLoop,
-			rewind: rewind && ! infiniteLoop,
+			loop: isLoop,
+			rewind: ! isLoop && ( rewind || infiniteLoop ),
 			centeredSlides,
 			autoplay: autoplay
 				? {
@@ -505,6 +520,7 @@ export default function Edit( {
 		cardsSlideShadows,
 		creativeTransitionStyle,
 		kenBurnsEffect,
+		carouselAutoWidth,
 		carouselPerColumn,
 		carouselPerColumnGap,
 		slidesPerStep,
