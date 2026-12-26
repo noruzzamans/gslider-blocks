@@ -26,7 +26,7 @@
       "creative"
     ]
   },
-  "totalAttributes": 493,
+  "totalAttributes": 495,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -142,7 +142,8 @@
     ],
     "carouselMode": [
       "carousel",
-      "marquee"
+      "marquee",
+      "unfold"
     ],
     "creativeTransitionStyle": [
       "push",
@@ -220,12 +221,6 @@
     "imageCaptionColorSwitcher": [
       "normal",
       "hover"
-    ],
-    "imageCaptionPosition": [
-      "",
-      "hover",
-      "below",
-      "split"
     ],
     "imageCaptionSplitImageSide": [
       "",
@@ -667,6 +662,22 @@
     "marqueePauseOnHover": {
       "type": "boolean",
       "default": true
+    },
+    "unfoldDoors": {
+      "type": "object",
+      "default": {
+        "Desktop": 6,
+        "Tablet": 5,
+        "Mobile": 6
+      }
+    },
+    "unfoldClosedSize": {
+      "type": "object",
+      "default": {
+        "Desktop": 86,
+        "Tablet": 66,
+        "Mobile": 58
+      }
     },
     "carouselEffect": {
       "type": "string",
