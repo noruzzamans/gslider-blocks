@@ -209,6 +209,10 @@ var settingsAttributes = {
     type: "boolean",
     default: false
   },
+  centerFewSlides: {
+    type: "boolean",
+    default: false
+  },
   enableRandomOrder: {
     type: "boolean",
     default: false
@@ -3705,40 +3709,6 @@ var withMarquee = (attributes2) => isMarquee(attributes2) ? {
   enableHashNavigation: false
 } : attributes2;
 
-// ../../src/blocks/image-slider/videoFile.ts
-var FILE_URL2 = /^https?:\/\/[^\s"'<>]+$/i;
-var FILE_TYPE = /\.(mp4|m4v|webm|ogv|ogg|mov)$/i;
-var isFileVideoUrl = (url) => {
-  if (typeof url !== "string" || !FILE_URL2.test(url)) {
-    return false;
-  }
-  try {
-    return FILE_TYPE.test(new URL(url).pathname);
-  } catch (error) {
-    return false;
-  }
-};
-var isFileVideo = ({
-  videoSource,
-  videoFileUrl
-}) => videoSource === "file" && isFileVideoUrl(videoFileUrl);
-var isBackgroundVideo = (item) => item.videoPlayback === "background" && isFileVideo(item);
-var hasBackgroundVideo = (images = []) => visibleSlides_default(images).some(isBackgroundVideo);
-
-// ../../src/blocks/image-slider/playPause.ts
-var showsPlayPause = ({
-  autoplay,
-  carouselMode,
-  showPlayPause,
-  images
-}) => showPlayPause === true && (autoplay === true || isMarquee({ carouselMode })) || hasBackgroundVideo(images);
-
-// ../../src/blocks/image-slider/presetClass.ts
-var presetClass = ({
-  presetStyle
-}) => /^[a-z0-9-]+$/.test(presetStyle ?? "") ? ` is-preset-${presetStyle}` : "";
-var presetClass_default = presetClass;
-
 // ../../src/carousel/carouselEffect.ts
 var EFFECTS = ["slide", "coverflow", "fade", "cube", "flip", "cards"];
 var SINGLE_POST_EFFECTS = ["fade", "cube", "flip", "cards"];
@@ -3773,36 +3743,6 @@ var resolveCarouselDirection = (attributes2 = {}, layout = {}) => {
   }
   return "vertical";
 };
-
-// ../../src/blocks/image-slider/slideEffect.ts
-var SINGLE_SLIDE_EFFECTS = ["fade", "flip", "cube", "cards", "creative"];
-var isSingleSlideEffect = (effect) => SINGLE_SLIDE_EFFECTS.includes(effect);
-var effectToSave = (effect, hasNaturalWidth) => hasNaturalWidth && isSingleSlideEffect(effect) ? "slide" : effect;
-var showsMoreThanOne = (columns) => Object.values(columns ?? {}).some((count) => Number(count) > 1);
-var showsSingleSlide = (effect, columns) => isSingleSlideEffect(effect) && !showsMoreThanOne(columns) && canFade({
-  carouselPerColumn: columns
-});
-
-// ../../src/blocks/image-slider/freeDrag.ts
-var FREE_DRAG = { freeMode: { enabled: true, momentum: true } };
-var canDragFreely = ({
-  allowTouchMove,
-  carouselAutoWidth,
-  carouselEffect,
-  carouselMode,
-  carouselPerColumn
-}) => allowTouchMove && !isMarquee({ carouselMode }) && !showsSingleSlide(
-  effectToSave(carouselEffect, !!autoWidthOf(carouselAutoWidth)),
-  carouselPerColumn
-);
-var usesFreeDrag = (attributes2) => attributes2.freeMode && canDragFreely(attributes2);
-
-// ../../src/blocks/image-slider/progressLine.ts
-var showsProgressLine = ({
-  autoplay,
-  showAutoplayProgress
-}) => autoplay === true && showAutoplayProgress === true;
-var progressLine_default = showsProgressLine;
 
 // ../../src/carousel/styling/mediaFrame.ts
 var POSITIONS = [
@@ -3926,6 +3866,83 @@ var withRows = (attributes2) => {
     }
   };
 };
+
+// ../../src/blocks/image-slider/slideEffect.ts
+var SINGLE_SLIDE_EFFECTS = ["fade", "flip", "cube", "cards", "creative"];
+var isSingleSlideEffect = (effect) => SINGLE_SLIDE_EFFECTS.includes(effect);
+var effectToSave = (effect, hasNaturalWidth) => hasNaturalWidth && isSingleSlideEffect(effect) ? "slide" : effect;
+var showsMoreThanOne = (columns) => Object.values(columns ?? {}).some((count) => Number(count) > 1);
+var showsSingleSlide = (effect, columns) => isSingleSlideEffect(effect) && !showsMoreThanOne(columns) && canFade({
+  carouselPerColumn: columns
+});
+
+// ../../src/blocks/image-slider/fewSlides.ts
+var canCenterFewSlides = (attributes2) => {
+  const { carouselEffect, carouselPerColumn, centeredSlides, infiniteLoop } = attributes2;
+  return !infiniteLoop && !centeredSlides && !isMarquee(attributes2) && !slideRows(attributes2) && !showsSingleSlide(
+    effectToSave(
+      carouselEffect,
+      !!autoWidthOf(withVertical(attributes2).carouselAutoWidth)
+    ),
+    carouselPerColumn
+  );
+};
+var centersFewSlides = (attributes2) => attributes2.centerFewSlides === true && canCenterFewSlides(attributes2);
+
+// ../../src/blocks/image-slider/videoFile.ts
+var FILE_URL2 = /^https?:\/\/[^\s"'<>]+$/i;
+var FILE_TYPE = /\.(mp4|m4v|webm|ogv|ogg|mov)$/i;
+var isFileVideoUrl = (url) => {
+  if (typeof url !== "string" || !FILE_URL2.test(url)) {
+    return false;
+  }
+  try {
+    return FILE_TYPE.test(new URL(url).pathname);
+  } catch (error) {
+    return false;
+  }
+};
+var isFileVideo = ({
+  videoSource,
+  videoFileUrl
+}) => videoSource === "file" && isFileVideoUrl(videoFileUrl);
+var isBackgroundVideo = (item) => item.videoPlayback === "background" && isFileVideo(item);
+var hasBackgroundVideo = (images = []) => visibleSlides_default(images).some(isBackgroundVideo);
+
+// ../../src/blocks/image-slider/playPause.ts
+var showsPlayPause = ({
+  autoplay,
+  carouselMode,
+  showPlayPause,
+  images
+}) => showPlayPause === true && (autoplay === true || isMarquee({ carouselMode })) || hasBackgroundVideo(images);
+
+// ../../src/blocks/image-slider/presetClass.ts
+var presetClass = ({
+  presetStyle
+}) => /^[a-z0-9-]+$/.test(presetStyle ?? "") ? ` is-preset-${presetStyle}` : "";
+var presetClass_default = presetClass;
+
+// ../../src/blocks/image-slider/freeDrag.ts
+var FREE_DRAG = { freeMode: { enabled: true, momentum: true } };
+var canDragFreely = ({
+  allowTouchMove,
+  carouselAutoWidth,
+  carouselEffect,
+  carouselMode,
+  carouselPerColumn
+}) => allowTouchMove && !isMarquee({ carouselMode }) && !showsSingleSlide(
+  effectToSave(carouselEffect, !!autoWidthOf(carouselAutoWidth)),
+  carouselPerColumn
+);
+var usesFreeDrag = (attributes2) => attributes2.freeMode && canDragFreely(attributes2);
+
+// ../../src/blocks/image-slider/progressLine.ts
+var showsProgressLine = ({
+  autoplay,
+  showAutoplayProgress
+}) => autoplay === true && showAutoplayProgress === true;
+var progressLine_default = showsProgressLine;
 
 // ../../src/blocks/image-slider/slowZoom.ts
 var hasSlowZoom = ({
@@ -4056,6 +4073,7 @@ function Save({ attributes: chosen }) {
   const vertical = isVertical(chosen);
   const attributes2 = withRows(withVertical(withMarquee(chosen)));
   const rows = slideRows(attributes2);
+  const centersFew = centersFewSlides(chosen);
   const {
     blockId,
     carouselAutoWidth,
@@ -4123,7 +4141,7 @@ function Save({ attributes: chosen }) {
     isVideo
   );
   const blockProps = import_block_editor.useBlockProps.save({
-    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}${verticalClasses(chosen)}${hasImageOverlay(attributes2) ? " has-image-overlay" : ""}${rows ? " has-rows" : ""}${thumbnailStrip ? sideThumbsClasses(sideThumbs(attributes2)) : ""}${splitClasses(attributes2)}${presetClass_default(chosen)}`,
+    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}${verticalClasses(chosen)}${hasImageOverlay(attributes2) ? " has-image-overlay" : ""}${rows ? " has-rows" : ""}${thumbnailStrip ? sideThumbsClasses(sideThumbs(attributes2)) : ""}${splitClasses(attributes2)}${centersFew ? " has-few-centered" : ""}${presetClass_default(chosen)}`,
     ...globalID ? { id: globalID } : {}
   });
   const captionEnabled = {
@@ -4255,7 +4273,8 @@ function Save({ attributes: chosen }) {
     ...vertical && {
       direction: "vertical",
       touchReleaseOnEdges: true
-    }
+    },
+    ...centersFew && { centerInsufficientSlides: true }
   });
   const altOf = (item, kind, linked) => resolveAlt({
     alt: item.alt,
@@ -4685,7 +4704,7 @@ var preInitDeclarations = (attributes2, device) => {
   );
   const vertical = isVertical(attributes2);
   const rows = slideRows(attributes2);
-  if (!hasRatio && !autoWidthOf(attributes2.carouselAutoWidth) && !vertical && !rows) {
+  if (!hasRatio && !autoWidthOf(attributes2.carouselAutoWidth) && !vertical && !rows && !centersFewSlides(attributes2)) {
     return "";
   }
   const [perView, gap] = device === "Mobile" ? [

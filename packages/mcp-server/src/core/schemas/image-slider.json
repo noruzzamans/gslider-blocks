@@ -19,7 +19,7 @@
       "creative"
     ]
   },
-  "totalAttributes": 492,
+  "totalAttributes": 493,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -613,6 +613,10 @@
       "default": false
     },
     "centeredSlides": {
+      "type": "boolean",
+      "default": false
+    },
+    "centerFewSlides": {
       "type": "boolean",
       "default": false
     },
