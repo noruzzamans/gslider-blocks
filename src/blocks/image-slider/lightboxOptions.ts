@@ -11,6 +11,8 @@ const SETTINGS = {
 	counter: 'lightboxCounter',
 	thumbnails: 'lightboxThumbnails',
 	zoom: 'lightboxZoom',
+	fullscreen: 'lightboxFullscreen',
+	slideshow: 'lightboxSlideshow',
 } as const;
 
 type Setting = keyof typeof SETTINGS;
@@ -27,7 +29,15 @@ const DEFAULTS: Choices = {
 	counter: true,
 	thumbnails: true,
 	zoom: true,
+	fullscreen: true,
+	slideshow: false,
 };
+
+/**
+ * Saved only when their own value is not the default: a slider that was saved
+ * with the settings before these keeps its markup.
+ */
+const ADDED_LATER: Setting[] = [ 'fullscreen', 'slideshow' ];
 
 const CAPTION_CHOICES = [ '', 'show', 'hide' ];
 
@@ -54,8 +64,8 @@ const choiceOf = ( name: Setting, value: unknown ) => {
  * The attribute value with the choices.
  *
  * @param attributes Block attributes.
- * @return JSON with every setting for every device, or an empty string when
- *         all of them are the default.
+ * @return JSON with the settings for every device, or an empty string when all
+ *         of them are the default.
  */
 export const lightboxOptionsToSave = (
 	attributes: Pick< ImageSliderAttributes, ( typeof SETTINGS )[ Setting ] >
@@ -74,10 +84,22 @@ export const lightboxOptionsToSave = (
 			),
 		] as const;
 	} );
-	const isChanged = choices.some( ( [ name, devices ] ) =>
-		DEVICES.some( ( device ) => devices[ device ] !== DEFAULTS[ name ] )
-	);
-	return isChanged ? JSON.stringify( Object.fromEntries( choices ) ) : '';
+	const changed = choices
+		.filter( ( [ name, devices ] ) =>
+			DEVICES.some( ( device ) => devices[ device ] !== DEFAULTS[ name ] )
+		)
+		.map( ( [ name ] ) => name );
+	return changed.length
+		? JSON.stringify(
+				Object.fromEntries(
+					choices.filter(
+						( [ name ] ) =>
+							! ADDED_LATER.includes( name ) ||
+							changed.includes( name )
+					)
+				)
+		  )
+		: '';
 };
 
 /**

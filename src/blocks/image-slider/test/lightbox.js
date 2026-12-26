@@ -132,6 +132,26 @@ describe( 'bindImageLightbox', () => {
 			expect( options() ).toMatchObject( ALL_ON );
 		} );
 
+		it( 'passes the two buttons of the current device', () => {
+			let device = 'Desktop';
+			const { options } = settingsFor(
+				withOptions( {
+					fullscreen: { Desktop: false, Tablet: 'no' },
+					slideshow: { Desktop: true, Tablet: 1 },
+				} ),
+				() => device
+			);
+			expect( options() ).toMatchObject( {
+				fullscreen: false,
+				slideshow: true,
+			} );
+			device = 'Tablet';
+			expect( options() ).toMatchObject( {
+				fullscreen: true,
+				slideshow: false,
+			} );
+		} );
+
 		it.each( [
 			[ 'broken text', '{"zoom":' ],
 			[ 'null', 'null' ],

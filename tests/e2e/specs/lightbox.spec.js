@@ -485,6 +485,53 @@ for ( const { width, caption, counter, thumbnails, zoom } of [
 	} );
 }
 
+for ( const { width, fullscreen, slideshow } of [
+	{ width: 1280, fullscreen: 0, slideshow: 1 },
+	{ width: 390, fullscreen: 1, slideshow: 0 },
+] ) {
+	test( `image-lightbox-buttons at ${ width }px: the buttons of the device`, async ( {
+		page,
+	} ) => {
+		const slider = await open( page, 'image-lightbox-buttons', width );
+		await openLightbox( page, slider, ZENLIGHTBOX );
+		const dialog = page.locator( ZENLIGHTBOX.dialog );
+		await expect(
+			dialog.getByRole( 'button', { name: 'Zoom in' } )
+		).toHaveCount( 1 );
+		await expect(
+			dialog.getByRole( 'button', { name: 'Enter fullscreen' } )
+		).toHaveCount( fullscreen );
+		await expect(
+			dialog.getByRole( 'button', { name: 'Play slideshow' } )
+		).toHaveCount( slideshow );
+	} );
+}
+
+test( 'image-lightbox-buttons: a slideshow plays after a press only', async ( {
+	page,
+} ) => {
+	const slider = await open( page, 'image-lightbox-buttons' );
+	const first = await openLightbox( page, slider, ZENLIGHTBOX );
+	const button = ( name ) => page.getByRole( 'button', { name } );
+
+	// Longer than the four seconds of one image.
+	await page.waitForTimeout( 5000 );
+	await expectImage( page, ZENLIGHTBOX, first );
+
+	await button( 'Play slideshow' ).click();
+	await expect( button( 'Pause slideshow' ) ).toBeVisible();
+	const second = imageAfter( first );
+	await expectImage( page, ZENLIGHTBOX, second );
+
+	await button( 'Pause slideshow' ).press( 'Enter' );
+	await expect( button( 'Play slideshow' ) ).toBeFocused();
+	await page.waitForTimeout( 5000 );
+	await expectImage( page, ZENLIGHTBOX, second );
+
+	await page.keyboard.press( 'Enter' );
+	await expectImage( page, ZENLIGHTBOX, imageAfter( second ) );
+} );
+
 test( 'image-lightbox: the page has the files of its lightbox only', async ( {
 	page,
 } ) => {

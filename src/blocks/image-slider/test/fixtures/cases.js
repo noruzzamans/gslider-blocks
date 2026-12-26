@@ -924,6 +924,12 @@ export const savedCases = [
 		lightboxZoom: onDevices( 'Tablet', 'Mobile' ),
 		images: [ SLIDE.caption, SLIDE.first ],
 	} ),
+	slider( 'lightbox-buttons', {
+		enableLightbox: onDevices( ...DEVICES ),
+		lightboxFullscreen: onDevices( 'Desktop', 'Mobile' ),
+		lightboxSlideshow: onDevices( 'Tablet' ),
+		images: [ SLIDE.caption, SLIDE.first ],
+	} ),
 	slider( 'videos-in-lightbox', {
 		enableLightbox: onDevices( ...DEVICES ),
 		images: [ SLIDE.youtube, SLIDE.videoWrongId ],
