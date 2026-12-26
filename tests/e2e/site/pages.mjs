@@ -992,6 +992,13 @@ const PAGES = {
 	'image-unfold-autoplay': [
 		doors( 3, { autoplay: true, autoplayDelay: allDevices( 600 ) } ),
 	],
+	// More and wider gaps than a narrow column has room for.
+	'image-unfold-narrow': [
+		doors( 8, {
+			unfoldDoors: allDevices( 8 ),
+			carouselPerColumnGap: allDevices( 20 ),
+		} ),
+	],
 	'image-loop-or-rewind': [
 		[
 			'image-slider',

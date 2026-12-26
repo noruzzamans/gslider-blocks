@@ -148,6 +148,61 @@ test( 'a press opens a door, and its link works from the second one', async ( {
 	await page.waitForURL( '**/ready/' );
 } );
 
+test( 'the open door keeps its room in a narrow column', async ( { page } ) => {
+	await page.goto( '/image-unfold-narrow/' );
+	await started( page, 1 );
+	const slider = new Slider( page, 'image-slider' );
+	for ( const width of [ 1100, 600, 280 ] ) {
+		await slider.root.evaluate( ( root, size ) => {
+			root.style.maxWidth = 'none';
+			root.style.width = `${ size }px`;
+		}, width );
+		for ( const index of [ 0, 4, 7 ] ) {
+			await slider.track.evaluate(
+				( { swiper }, to ) => swiper.slideTo( to, 0 ),
+				index
+			);
+			await slider.settle();
+			const now = await read( slider.root );
+			expect( now ).toMatchObject( { open: index, doors: 8 } );
+			expect( Math.abs( now.before ) ).toBeLessThanOrEqual( 1 );
+			expect( Math.abs( now.after ) ).toBeLessThanOrEqual( 1 );
+			const box = await slider.track
+				.locator( '.swiper-slide' )
+				.nth( index )
+				.boundingBox();
+			expect( box.width ).toBeGreaterThanOrEqual( width * 0.4 - 1 );
+		}
+	}
+} );
+
+for ( const reducedMotion of [ 'no-preference', 'reduce' ] ) {
+	test( `the focus stays in the row when its door leaves: ${ reducedMotion }`, async ( {
+		page,
+	} ) => {
+		await page.emulateMedia( { reducedMotion } );
+		await page.goto( '/image-unfold/' );
+		await started( page );
+		const slider = new Slider( page, 'image-slider' );
+		const slides = slider.track.locator( '.swiper-slide' );
+		const open = async () => ( await read( slider.root ) ).open;
+		await slider.track.scrollIntoViewIfNeeded();
+		await slider.root
+			.getByRole( 'button', { name: 'Caption 2', exact: true } )
+			.focus();
+		await page.keyboard.press( 'ArrowLeft' );
+		await slider.settle();
+		expect( await open() ).toBe( 19 );
+		await expect( slides.nth( 1 ) ).toBeHidden();
+		await expect( slides.nth( 19 ) ).toBeFocused();
+		// And from the open door, on to one that was not in the row.
+		await page.keyboard.press( 'ArrowRight' );
+		await slider.settle();
+		expect( await open() ).toBe( 0 );
+		await expect( slides.nth( 0 ) ).toBeFocused();
+	} );
+}
+
 test( 'quick steps leave no hole in the row', async ( { page } ) => {
 	await page.emulateMedia( { reducedMotion: 'no-preference' } );
 	await page.goto( '/image-unfold/' );
@@ -261,6 +316,11 @@ test( 'autoplay goes around', async ( { page } ) => {
 		slider.track.evaluate( ( { swiper } ) => swiper.activeIndex );
 	for ( const index of [ 1, 2, 0, 1 ] ) {
 		await expect.poll( active, { intervals: [ 50 ] } ).toBe( index );
+		await expect
+			.poll( async () => ( await read( slider.root ) ).open, {
+				intervals: [ 50 ],
+			} )
+			.toBe( index );
 	}
 } );
 

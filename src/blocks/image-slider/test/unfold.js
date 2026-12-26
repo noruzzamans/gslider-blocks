@@ -9,7 +9,13 @@ import attributes from '../attributes';
 import metadata from '../block.json';
 import save from '../save';
 import generateImageSliderStyle from '../styling';
-import { doorStates, isUnfold, unfoldDoorsOf, withUnfold } from '../unfold';
+import {
+	captionColorsToSave,
+	doorStates,
+	isUnfold,
+	unfoldDoorsOf,
+	withUnfold,
+} from '../unfold';
 import {
 	registerForTest,
 	serializedBlock,
@@ -314,5 +320,49 @@ describe( 'what is saved', () => {
 		expect( heightWith( '', 'px' ) ).toBe( 'clamp(250px, 50vh, 500px)' );
 		expect( heightWith( '50', '%' ) ).toBe( 'clamp(250px, 50vh, 500px)' );
 		expect( heightWith( '50', 'vh' ) ).toBe( '50vh' );
+	} );
+} );
+
+describe( 'a caption color that is picked', () => {
+	const below = {
+		...unfold,
+		imageCaptionPosition: 'below',
+		imageCaptionColor: '#1e1e1e',
+		imageCaptionNormalClassicColor: '#00000000',
+		imageFit: devices( 'cover', '' ),
+	};
+
+	it( 'keeps the other one as it is seen', () => {
+		const changes = captionColorsToSave( below, {
+			imageCaptionNormalClassicColor: '#003366',
+		} );
+		expect( changes ).toEqual( {
+			imageCaptionColor: '#ffffff',
+			imageCaptionNormalBackgroundType: 'classic',
+			imageCaptionNormalClassicColor: '#003366',
+		} );
+		expect( withUnfold( { ...below, ...changes } ) ).toMatchObject( {
+			imageCaptionColor: '#ffffff',
+			imageCaptionNormalClassicColor: '#003366',
+		} );
+	} );
+
+	it.each( [
+		[ 'another setting', below, { imageCaptionBorder: 'solid' } ],
+		[
+			'colors somebody picked',
+			{ ...below, imageCaptionColor: '#ff0000' },
+			{ imageCaptionNormalClassicColor: '#003366' },
+		],
+		[ 'a caption on the image', unfold, { imageCaptionColor: '#ff0000' } ],
+		[
+			'the standard slider',
+			{ ...below, carouselMode: 'carousel' },
+			{ imageCaptionColor: '#ff0000' },
+		],
+	] )( 'brings nothing else with %s', ( _, attributesNow, changes ) => {
+		expect( captionColorsToSave( attributesNow, changes ) ).toEqual(
+			changes
+		);
 	} );
 } );

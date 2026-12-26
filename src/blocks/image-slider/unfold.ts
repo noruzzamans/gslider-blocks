@@ -83,6 +83,33 @@ export const withUnfold = <
 };
 
 /**
+ * What to save when somebody changes the caption in the Unfold layout.
+ *
+ * A caption that was beside or below the image has other colors here as long as
+ * nobody picked one. The first one that is picked saves the others with it.
+ * Otherwise they would jump back to those of the old position.
+ *
+ * @param attributes Stored block attributes.
+ * @param changes    The attributes that change.
+ * @return The attributes to set.
+ */
+export const captionColorsToSave = (
+	attributes: Partial< ImageSliderAttributes >,
+	changes: Partial< ImageSliderAttributes >
+): Partial< ImageSliderAttributes > => {
+	if ( ! isUnfold( attributes ) ) {
+		return changes;
+	}
+	const { imageFit: _fit, ...colors } = captionPositionUpdates(
+		attributes,
+		''
+	);
+	return Object.keys( changes ).some( ( name ) => name in colors )
+		? { ...colors, ...changes }
+		: changes;
+};
+
+/**
  * The classes of the layout in the editor, where the previewed device decides
  * whether the doors lie, and not the width of the window.
  *

@@ -123,6 +123,10 @@ export const bindUnfold = ( swiper: Swiper ) => {
 			style.setProperty( '--gslider-door-open', open.toFixed( 4 ) );
 			style.setProperty( '--gslider-door-shown', shown.toFixed( 4 ) );
 			style.visibility = shown ? '' : 'hidden';
+			style.setProperty(
+				'--gslider-door-hide',
+				shown ? '' : 'var(--gslider-door-time)'
+			);
 		} );
 
 	const setTime = ( swiperNow: Swiper, duration: number ) => {
@@ -189,17 +193,18 @@ export const bindUnfold = ( swiper: Swiper ) => {
 
 	/**
 	 * Keep the focus in the open door when it was on its button, or with the
-	 * keyboard in the door that closes now.
+	 * keyboard in the door that closes now or on one that leaves the row.
 	 *
 	 * @param opened Index of the open door.
 	 */
 	const moveFocus = ( opened: number ) => {
 		const { activeElement } = ownerDocument;
 		const isOnButton = activeElement === covers[ opened ];
+		const states = doorStates( opened, slides.length, doors );
 		const isInClosed = slides.some(
 			( slide, index ) =>
 				index !== opened &&
-				covers[ index ].hidden &&
+				( covers[ index ].hidden || ! states[ index ].shown ) &&
 				slide.contains( activeElement )
 		);
 		const isVisible = hasKeyboardFocus( activeElement );
@@ -272,6 +277,7 @@ export const bindUnfold = ( swiper: Swiper ) => {
 			[
 				'--gslider-door-open',
 				'--gslider-door-shown',
+				'--gslider-door-hide',
 				'visibility',
 			].forEach( ( name ) => slide.style.removeProperty( name ) );
 		} );

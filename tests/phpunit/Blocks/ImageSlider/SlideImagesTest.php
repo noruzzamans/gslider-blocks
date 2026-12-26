@@ -362,6 +362,15 @@ gslider_slide_images_same( 'They are those of a covered slide in one column', $s
 $unfold['attrs']['imageAspectRatio'] = array( 'Desktop' => '1/1', 'Tablet' => '', 'Mobile' => '' );
 gslider_slide_images_same( 'A stored ratio counts for nothing', $doors, $sizes_of( $service->add_file_sizes( $unfold_html, $unfold ) ) );
 
+// A percentage is the default height, on the devices that follow it too.
+$unfold['attrs']['layoutHeight']      = array( 'Desktop' => '', 'Tablet' => '', 'Mobile' => '' );
+$unfold['attrs']['layoutHeightUnits'] = array( 'Desktop' => 'px', 'Tablet' => 'px', 'Mobile' => 'px' );
+$default_height                       = $sizes_of( $service->add_file_sizes( $unfold_html, $unfold ) );
+$unfold['attrs']['layoutHeight']      = array( 'Desktop' => '80', 'Tablet' => '', 'Mobile' => '60' );
+$unfold['attrs']['layoutHeightUnits'] = array( 'Desktop' => '%', 'Tablet' => 'px', 'Mobile' => '%' );
+gslider_slide_images_same( 'A percentage height is the default one', $default_height, $sizes_of( $service->add_file_sizes( $unfold_html, $unfold ) ) );
+gslider_slide_images_same( 'And the image covers that height', true, false !== strpos( implode( ' ', $default_height ), 'clamp(250px, 50vh, 500px)' ) );
+
 add_filter( 'gslider_responsive_images', '__return_false' );
 gslider_slide_images_same( 'The filter leaves the sources as saved', $html, $service->add_file_sizes( $html, $block ) );
 remove_all_filters( 'gslider_responsive_images' );

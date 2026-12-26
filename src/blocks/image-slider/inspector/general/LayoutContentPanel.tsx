@@ -262,7 +262,13 @@ const LayoutContentPanel = ( {
 						options={ IMAGE_FIT_OPTIONS }
 						alignmentValue={ imageFit }
 						setAlignmentValue={ ( value ) =>
-							setAttributes( { imageFit: value } )
+							// Unfold shows a fit that is not saved.
+							setAttributes( {
+								imageFit: {
+									...stored.imageFit,
+									[ deviceType ]: value[ deviceType ],
+								},
+							} )
 						}
 						deviceType={ deviceType }
 						setAttributes={ setAttributes }

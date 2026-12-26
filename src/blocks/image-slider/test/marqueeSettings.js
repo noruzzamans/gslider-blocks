@@ -280,4 +280,19 @@ describe( 'the panels of the Unfold layout', () => {
 			'Show Thumbnails'
 		);
 	} );
+
+	it( 'save the image fit of the changed device only', () => {
+		show( LayoutContentPanel, {
+			...unfold,
+			deviceType: 'Tablet',
+			imageFit: { Desktop: '', Tablet: '', Mobile: '' },
+		} );
+		const contain = [ ...container.querySelectorAll( 'button' ) ].find(
+			( button ) => button.textContent === 'Contain'
+		);
+		act( () => contain.click() );
+		expect( setAttributes ).toHaveBeenCalledWith( {
+			imageFit: { Desktop: '', Tablet: 'contain', Mobile: '' },
+		} );
+	} );
 } );

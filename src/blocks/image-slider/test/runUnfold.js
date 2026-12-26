@@ -170,6 +170,15 @@ describe( 'the doors', () => {
 		expect( document.activeElement ).toBe( buttonOf( 2 ) );
 	} );
 
+	it( 'keep the focus in the row when its door leaves', () => {
+		build( 6 );
+		bindUnfold( swiper );
+		buttonOf( 1 ).focus();
+		swiper.slideTo( 5 );
+		expect( read( 'shown' )[ 1 ] ).toBe( 0 );
+		expect( document.activeElement ).toBe( slides[ 5 ] );
+	} );
+
 	it( 'leave the focus of a press in the editor to the block', () => {
 		wrapper.tabIndex = 0;
 		// Not focus that came from the keyboard.

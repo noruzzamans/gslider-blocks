@@ -104,19 +104,25 @@ $nudge: "var(--gslider-door-nudge, 0px)";
 		#{$slide} {
 			--gslider-door-open: 0;
 			--gslider-door-shown: 1;
-			// In a narrow slider the closed doors leave the open one 40%.
-			--gslider-door-closed: min(var(--gslider-unfold-closed), max(24px, (var(--gslider-door-row) * 0.6 - var(--gslider-door-others) * var(--gslider-unfold-gap)) / max(1, var(--gslider-door-others))));
-			--gslider-door-opened: max(0px, var(--gslider-door-row) - var(--gslider-door-others) * (var(--gslider-door-closed) + var(--gslider-unfold-gap)));
+			// In a narrow slider the closed doors leave the open one 40%. Each has
+			// this share with its gap. The gap gives way where the door would get
+			// smaller than 48px, down to a quarter of the share.
+			--gslider-door-share: calc(var(--gslider-door-row) * 0.6 / max(1, var(--gslider-door-others)));
+			--gslider-door-gap: min(var(--gslider-unfold-gap), max(var(--gslider-door-share) * 0.25, var(--gslider-door-share) - 48px));
+			--gslider-door-closed: min(var(--gslider-unfold-closed), var(--gslider-door-share) - var(--gslider-door-gap));
+			--gslider-door-opened: calc(var(--gslider-door-row) - var(--gslider-door-others) * (var(--gslider-door-closed) + var(--gslider-door-gap)));
 			position: relative;
 			flex: none;
 			box-sizing: border-box;
 			width: calc(var(--gslider-door-open) * var(--gslider-door-opened) + (var(--gslider-door-shown) - var(--gslider-door-open)) * var(--gslider-door-closed) + #{$nudge}) !important;
 			height: var(--gslider-unfold-height) !important;
 			margin-block-end: 0 !important;
-			margin-inline-end: calc(var(--gslider-door-shown) * var(--gslider-unfold-gap) + #{$nudge}) !important;
+			margin-inline-end: calc(var(--gslider-door-shown) * var(--gslider-door-gap) + #{$nudge}) !important;
 			overflow: hidden;
 			border-radius: var(--gslider-unfold-radius, 0);
-			transition: width #{$time}, height #{$time}, margin #{$time}, visibility #{$time};
+			// A door is in sight at once, or the focus could not go into it, and out
+			// of sight when it has left. runUnfold.ts sets this time for the latter.
+			transition: width #{$time}, height #{$time}, margin #{$time}, visibility var(--gslider-door-hide, 0ms) ease;
 
 			&:first-child {
 				--gslider-door-open: 1;

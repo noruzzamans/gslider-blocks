@@ -323,13 +323,16 @@ if ( ! class_exists( SlideImages::class, false ) ) {
 					}
 				}
 			}
-			$boxes = [];
+			// A percentage has nothing to refer to in a row of doors: heightOf() in
+			// buildUnfoldStyles.ts takes the default height for it.
+			$is_unfold = 'unfold' === ( $attributes['carouselMode'] ?? '' );
+			$boxes     = [];
 			foreach ( self::MIN_WIDTHS as $device => $min_width ) {
 				$box = [ 'min_width' => $min_width ];
 				if ( 'cover' === $fits[ $device ] && 'auto' !== ( $per_view[ $min_width ] ?? '' ) ) {
 					if ( preg_match( '#^([1-9]\d*)/([1-9]\d*)$#', $ratios[ $device ], $sides ) ) {
 						$box['ratio'] = $sides[1] / $sides[2];
-					} elseif ( '' === $heights[ $device ] ) {
+					} elseif ( '' === $heights[ $device ] || ( $is_unfold && '%' === substr( $heights[ $device ], -1 ) ) ) {
 						$box['height'] = self::DEFAULT_HEIGHT;
 					} elseif ( preg_match( '/^\d+(\.\d+)?(px|vh|vw|em|rem)$/', $heights[ $device ] ) ) {
 						$box['height'] = $heights[ $device ];
