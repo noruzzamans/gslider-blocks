@@ -1,3 +1,4 @@
+@use "../../carousel/styles/caption-position";
 @use "../../carousel/styles/embed-video";
 @use "../../carousel/styles/focus-ring" as *;
 @use "../../carousel/styles/hit-area";
@@ -151,6 +152,7 @@
 	}
 
 	@include embed-video.styles;
+	@include caption-position.styles(".gslider-image-slider-content-wrapper", ".gslider-image-slider-caption");
 
 	.swiper-pagination-bullet {
 

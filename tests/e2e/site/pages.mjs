@@ -148,6 +148,21 @@ const PAGES = {
 			},
 		],
 	],
+	'image-caption-hover': [
+		[
+			'image-slider',
+			{
+				showCaption: allDevices( true ),
+				imageCaptionPosition: 'hover',
+				carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+			},
+			times( 6, ( n ) => ( {
+				url: `${ IMAGES }/hero-slide-${ ( n % 4 ) + 1 }.svg`,
+				alt: `Image ${ n }`,
+				caption: `Caption ${ n }`,
+			} ) ),
+		],
+	],
 	'post-marquee': [
 		[ 'post-carousel', { ...POSTS, carouselMode: 'marquee' } ],
 	],

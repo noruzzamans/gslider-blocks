@@ -4,6 +4,7 @@ import { PanelBody } from '@wordpress/components';
 import { VERTICAL_ALIGN } from '@Constants';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import ResponsiveAlignmentControl from '@Components/responsive-alignment-control';
+import CaptionPositionControls from './CaptionPositionControls';
 import { imageFitDeclarations, ratioDeclarations } from '../../styling/helpers';
 import type { PanelProps } from '../../types';
 
@@ -187,6 +188,11 @@ const LayoutContentPanel = ( {
 					className="gslider-vertical-alignment"
 				/>
 			) }
+
+			<CaptionPositionControls
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+			/>
 		</PanelBody>
 	);
 };

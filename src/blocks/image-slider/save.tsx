@@ -2,6 +2,7 @@ import { useBlockProps } from '@wordpress/block-editor';
 import { resolveAlt } from '@Carousel/imageAlt';
 import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
 import renderSVG from '@Utils/savedIcon';
+import captionClasses from './captionClasses';
 import type { Device, SaveProps, SliderImage } from './types';
 
 // Same strict ID shapes view.js accepts, a tampered ID renders the plain image instead of a dead facade
@@ -78,7 +79,9 @@ export default function Save( { attributes }: SaveProps ) {
 			showPagination?.Mobile
 				? 'has-pagination'
 				: ''
-		}${ trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : '' }`,
+		}${
+			trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : ''
+		}${ captionClasses( attributes ) }`,
 		...( globalID ? { id: globalID } : {} ),
 	} );
 

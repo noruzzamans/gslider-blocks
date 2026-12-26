@@ -1,0 +1,43 @@
+/*
+ * Where and when the caption of a slide shows. A slider without one of the
+ * classes keeps the caption its block gives it.
+ * Include the mixin inside the rule of the block wrapper. Every selector goes
+ * through the box, so it outranks the caption styles a block generates.
+ *
+ * $box:     Selector of the box around one slide's image and caption.
+ * $caption: Selector of the caption.
+ */
+@mixin styles($box, $caption) {
+
+	// A touch screen has no hover, so the caption always shows there. It is
+	// never taken out of the page, so a screen reader reads it.
+	@media (hover: hover) {
+
+		&.is-caption-hover #{$box} #{$caption} {
+			opacity: 0;
+			// The last three are those of the generated caption rule.
+			transition: opacity 0.3s ease-in-out, color 0.3s ease-in-out, background-color 0.3s ease-in-out, border-color 0.3s ease-in-out;
+
+			@media (prefers-reduced-motion: reduce) {
+				transition: none;
+			}
+		}
+
+		// Hovering the box includes its caption, so the pointer can rest there.
+		&.is-caption-hover #{$box}:hover #{$caption} {
+			opacity: 1;
+		}
+
+		// Any keyboard focus in the slider: a slide without a link has none.
+		&.is-caption-hover:has(:focus-visible) #{$box} #{$caption} {
+			opacity: 1;
+		}
+
+		@supports not selector(:has(a)) {
+
+			&.is-caption-hover:focus-within #{$box} #{$caption} {
+				opacity: 1;
+			}
+		}
+	}
+}

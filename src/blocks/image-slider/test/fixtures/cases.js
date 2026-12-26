@@ -441,6 +441,17 @@ export const savedCases = [
 	} ),
 	slider( 'gap-mobile-only', { carouselPerColumnGap: { Mobile: 5 } } ),
 
+	slider( 'caption-hover', {
+		imageCaptionPosition: 'hover',
+		images: [ SLIDE.caption, SLIDE.first ],
+	} ),
+	slider( 'caption-hover-id-and-class', {
+		imageCaptionPosition: 'hover',
+		globalID: 'my-slider',
+		globalClass: '  my-class other-class ',
+	} ),
+	slider( 'caption-position-unknown', { imageCaptionPosition: 'middle' } ),
+
 	slider( 'lightbox', {
 		enableLightbox: onDevices( ...DEVICES ),
 		images: [ SLIDE.linked, SLIDE.noAlt, SLIDE.caption ],

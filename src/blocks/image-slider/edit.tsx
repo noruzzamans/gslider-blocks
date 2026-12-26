@@ -45,6 +45,7 @@ import {
 } from '@Utils/svgIcons';
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import nameBullets from './bulletNames';
+import captionClasses from './captionClasses';
 import { withSlideEffect } from './slideEffect';
 import generateImageSliderStyle from './styling';
 import type { Swiper, SwiperOptions } from 'swiper/types';
@@ -217,7 +218,9 @@ export default function Edit( {
 			showPagination?.Mobile
 				? 'has-pagination'
 				: ''
-		}${ trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : '' }`,
+		}${
+			trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : ''
+		}${ captionClasses( attributes ) }`,
 	} );
 
 	const onSelectFromPlaceholder = ( selection: Media | Media[] ) => {
