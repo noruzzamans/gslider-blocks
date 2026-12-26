@@ -734,7 +734,6 @@ export const savedCases = [
 	slider( 'caption-split-marquee', {
 		imageCaptionPosition: 'split',
 		carouselMode: 'marquee',
-		carouselAutoWidth: onDevices( ...DEVICES ),
 	} ),
 	slider( 'caption-position-unknown', { imageCaptionPosition: 'middle' } ),
 

@@ -128,6 +128,7 @@ for ( const slug of [ 'image-caption-below', 'image-caption-below-ratio' ] ) {
 
 test( 'the text stands beside the image, and below it on small screens', async ( {
 	page,
+	browserName,
 } ) => {
 	await page.setViewportSize( { width: 1280, height: 900 } );
 	await open( page, 'image-split' );
@@ -169,10 +170,10 @@ test( 'the text stands beside the image, and below it on small screens', async (
 		await expect.poll( places ).toEqual( expected );
 	}
 
-	// The keyboard goes from the image to the button.
+	// The keyboard goes from the image to the button. Safari takes Alt for a link.
 	const slide = sliders.first().locator( '.swiper-slide-active' );
 	await slide.locator( '.gslider-image-link' ).focus();
-	await page.keyboard.press( 'Tab' );
+	await page.keyboard.press( browserName === 'webkit' ? 'Alt+Tab' : 'Tab' );
 	await expect(
 		slide.locator( '.gslider-image-slider-button' )
 	).toBeFocused();
