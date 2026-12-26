@@ -1,0 +1,20 @@
+/**
+ * Image Slider Block - the presets
+ *
+ * The schema of the MCP server is made from this file. It and the files in
+ * presets/ import `@wordpress/i18n` and files of the block, nothing else.
+ */
+
+import type { Preset, PresetStyles } from './presets/baseStyles';
+import presetStandard, { standardStyles } from './presets/presetStandard';
+
+/** The look of a new slider, and what the reset button of the picker sets. */
+export const DEFAULT_PRESET = 'standard';
+
+/** The values of each preset by its slug. Slugs never change: posts save them. */
+export const presetStyles: Record< string, PresetStyles > = {
+	standard: standardStyles,
+};
+
+/** The presets in the order of the picker. The default comes first. */
+export const IMAGE_SLIDER_PRESETS: Preset[] = [ presetStandard ];

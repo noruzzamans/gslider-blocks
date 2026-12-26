@@ -1213,6 +1213,21 @@ export const savedCases = [
 		carouselMode: 'marquee',
 		carouselEffect: 'creative',
 	} ),
+
+	slider( 'preset-standard', { presetStyle: 'standard' } ),
+	// The class of the preset is the last one.
+	slider( 'preset-after-every-other-class', {
+		presetStyle: 'standard',
+		carouselDirection: 'vertical',
+		carouselVerticalDevices: onDevices( 'Desktop' ),
+		imageCaptionPosition: 'split',
+		imageCaptionSplitImageSide: 'end',
+		imageCaptionSplitStack: 'tablet',
+		showImageOverlay: onDevices( ...DEVICES ),
+		showThumbnails: onDevices( ...DEVICES ),
+		thumbnailPosition: { Desktop: 'left', Tablet: 'right', Mobile: '' },
+	} ),
+	slider( 'preset-wrong-slug', { presetStyle: 'Not a slug' } ),
 ];
 
 export default [

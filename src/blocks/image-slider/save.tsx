@@ -14,6 +14,7 @@ import { hasImageOverlay, slideOverlayClass } from './imageOverlay';
 import { lightboxOptionsToSave } from './lightboxOptions';
 import { isMarquee, withMarquee } from './marquee';
 import { showsPlayPause } from './playPause';
+import presetClass from './presetClass';
 import { FREE_DRAG, usesFreeDrag } from './freeDrag';
 import showsProgressLine from './progressLine';
 import { slideRows, withRows } from './rows';
@@ -153,7 +154,7 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 			hasImageOverlay( attributes ) ? ' has-image-overlay' : ''
 		}${ rows ? ' has-rows' : '' }${
 			thumbnailStrip ? sideThumbsClasses( sideThumbs( attributes ) ) : ''
-		}${ splitClasses( attributes ) }`,
+		}${ splitClasses( attributes ) }${ presetClass( chosen ) }`,
 		...( globalID ? { id: globalID } : {} ),
 	} );
 

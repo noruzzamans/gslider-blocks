@@ -6,6 +6,7 @@ import { useState, useCallback, memo } from '@wordpress/element';
 import './editor.scss';
 import InspectorControl from '@Components/inspector-controls';
 import useInspectorEffects from './inspector/useInspectorEffects';
+import PresetPanel from './inspector/general/PresetPanel';
 import ShowHidePanel from './inspector/general/ShowHidePanel';
 import LayoutContentPanel from './inspector/general/LayoutContentPanel';
 import CarouselSettingsPanel from './inspector/general/CarouselSettingsPanel';
@@ -72,6 +73,13 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 	 */
 	const generalControls = (
 		<>
+			<PresetPanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				openPanels={ openPanels }
+				togglePanel={ togglePanel }
+			/>
+
 			<ShowHidePanel
 				attributes={ attributes }
 				setAttributes={ setAttributes }

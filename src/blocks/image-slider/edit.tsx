@@ -103,6 +103,7 @@ import { effectToSave, withSlideEffect } from './slideEffect';
 import slideButton from './slideButton';
 import slideKey from './slideKey';
 import previewSize from './previewSize';
+import presetClass from './presetClass';
 import { hasSlowZoom, slowZoomRest } from './slowZoom';
 import generateImageSliderStyle from './styling';
 import { progressHeightOf } from './styling/buildProgressLineStyles';
@@ -377,7 +378,7 @@ export default function Edit( {
 			isPaused ? ' is-paused' : ''
 		}${ runsMarquee ? ' is-mode-marquee' : '' }${
 			hasImageOverlay( attributes ) ? ' has-image-overlay' : ''
-		}${ rows ? ' has-rows' : '' }`,
+		}${ rows ? ' has-rows' : '' }${ presetClass( attributes ) }`,
 		// The canvas can be narrower than the previewed device, where the media
 		// queries would hide the strip or take the sizes, the overlay or the zoom
 		// of another device.
