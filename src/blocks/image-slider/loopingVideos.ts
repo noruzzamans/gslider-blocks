@@ -6,6 +6,7 @@
  */
 import { initAutoplayVideos, prefersSaveData } from '@Carousel/autoplayVideo';
 import type { Device, SwiperElement } from '@Carousel/types';
+import { putCaptionsAtTop } from '@Carousel/videoCaptions';
 import { onReducedMotionChange } from '@Utils/animation-utils';
 
 const VIDEO = '.gslider-autoplay-video';
@@ -60,6 +61,21 @@ export const initLoopingVideos = (
 	) {
 		return;
 	}
+	if ( ! sliderContainer.matches( '.is-caption-below, .is-caption-split' ) ) {
+		// The caption of the slide lies where the video prints its own.
+		sliderContainer
+			.querySelectorAll< HTMLTrackElement >( `${ VIDEO } track` )
+			.forEach( ( track ) => {
+				if (
+					track
+						.closest( '.swiper-slide' )
+						?.querySelector( '.gslider-image-slider-caption' )
+				) {
+					putCaptionsAtTop( track );
+				}
+			} );
+	}
+
 	const player = { isHeld: false, sync: () => {} };
 	players.set( sliderContainer, player );
 	player.sync = initAutoplayVideos( sliderContainer, swiperEl, {

@@ -2,11 +2,16 @@
  * Internal dependencies
  */
 import { initAutoplayVideos } from '@Carousel/autoplayVideo';
+import { putCaptionsAtTop } from '@Carousel/videoCaptions';
 import { holdLoopingVideos, initLoopingVideos } from '../loopingVideos';
 
 jest.mock( '@Carousel/autoplayVideo', () => ( {
 	initAutoplayVideos: jest.fn(),
 	prefersSaveData: jest.fn( () => false ),
+} ) );
+
+jest.mock( '@Carousel/videoCaptions', () => ( {
+	putCaptionsAtTop: jest.fn(),
 } ) );
 
 const VIDEO = '<video class="gslider-autoplay-video"></video>';
@@ -61,4 +66,35 @@ describe( 'the looping videos of a slider', () => {
 			holdLoopingVideos( document.createElement( 'div' ), true )
 		).not.toThrow();
 	} );
+} );
+
+describe( 'the captions of a looping video', () => {
+	const slide = ( text = '' ) =>
+		`<div class="swiper-slide"><video class="gslider-autoplay-video"><track></video>${ text }</div>`;
+	const CAPTION = '<div class="gslider-image-slider-caption"></div>';
+
+	const moved = ( position ) => {
+		putCaptionsAtTop.mockClear();
+		initAutoplayVideos.mockReset().mockReturnValue( { sync: () => {} } );
+		const wrapper = document.createElement( 'div' );
+		wrapper.className = position;
+		wrapper.innerHTML = `<div class="swiper">${
+			slide( CAPTION ) + slide() + BUTTON
+		}</div>`;
+		initLoopingVideos( wrapper, wrapper.firstChild, () => 'Desktop' );
+		const tracks = [ ...wrapper.querySelectorAll( 'track' ) ];
+		return putCaptionsAtTop.mock.calls.map( ( [ track ] ) =>
+			tracks.indexOf( track )
+		);
+	};
+
+	it.each( [ '', 'is-caption-hover' ] )(
+		'go to the top under the caption of their slide (%p)',
+		( position ) => expect( moved( position ) ).toEqual( [ 0 ] )
+	);
+
+	it.each( [ 'is-caption-below', 'is-caption-split' ] )(
+		'stay where they are with %s',
+		( position ) => expect( moved( position ) ).toEqual( [] )
+	);
 } );

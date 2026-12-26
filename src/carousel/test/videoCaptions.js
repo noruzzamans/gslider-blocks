@@ -1,7 +1,11 @@
 /**
  * Internal dependencies
  */
-import { initVideoCaptions, isCaptionsUrl } from '../videoCaptions';
+import {
+	initVideoCaptions,
+	isCaptionsUrl,
+	putCaptionsAtTop,
+} from '../videoCaptions';
 
 const FILE = 'https://example.org/uploads/film.vtt';
 
@@ -86,4 +90,21 @@ describe( 'initVideoCaptions', () => {
 		start( video );
 		expect( video.childElementCount ).toBe( 0 );
 	} );
+} );
+
+it( 'puts captions at the top, but for a cue with its own place', () => {
+	const track = document.createElement( 'track' );
+	let cues = null;
+	Object.defineProperty( track, 'track', { get: () => ( { cues } ) } );
+	putCaptionsAtTop( track );
+
+	// The file is there.
+	cues = [ { line: 'auto' }, { line: 80 }, { line: -1 } ];
+	track.dispatchEvent( new window.Event( 'load' ) );
+	expect( cues.map( ( { line } ) => line ) ).toEqual( [ 0, 80, -1 ] );
+
+	// It was there before.
+	cues = [ { line: 'auto' } ];
+	putCaptionsAtTop( track );
+	expect( cues[ 0 ].line ).toBe( 0 );
 } );
