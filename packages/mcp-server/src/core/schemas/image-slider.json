@@ -15,7 +15,7 @@
       "cube"
     ]
   },
-  "totalAttributes": 415,
+  "totalAttributes": 416,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -392,6 +392,10 @@
       "default": false
     },
     "centeredSlides": {
+      "type": "boolean",
+      "default": false
+    },
+    "enableRandomOrder": {
       "type": "boolean",
       "default": false
     },

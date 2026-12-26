@@ -150,6 +150,10 @@ var settingsAttributes = {
     type: "boolean",
     default: false
   },
+  enableRandomOrder: {
+    type: "boolean",
+    default: false
+  },
   allowTouchMove: {
     type: "boolean",
     default: true
@@ -2957,7 +2961,8 @@ function Save({ attributes: attributes2 }) {
     imageLinkTarget,
     imageLinkRel,
     imageLinkHoverEffect,
-    enableLazyLoad
+    enableLazyLoad,
+    enableRandomOrder
   } = attributes2;
   const trimmedGlobalClass = globalClass?.trim();
   const blockProps = import_block_editor.useBlockProps.save({
@@ -3150,6 +3155,7 @@ function Save({ attributes: attributes2 }) {
       ...lightboxDevices && {
         "data-slide-lightbox": lightboxDevices
       },
+      ...enableRandomOrder && { "data-random-order": "true" },
       children: [
         /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "swiper", role: "region", "aria-label": "Image Slider", children: [
           /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "swiper-wrapper", children: images.map((item) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: `swiper-slide`, children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "gslider-image-slider-content-wrapper", children: [
