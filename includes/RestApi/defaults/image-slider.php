@@ -100,6 +100,11 @@ return [
 	'marqueePauseOnHover' => true,
 	'carouselEffect' => 'slide',
 	'carouselDirection' => 'horizontal',
+	'carouselVerticalDevices' => [
+		'Desktop' => true,
+		'Tablet' => true,
+		'Mobile' => true,
+	],
 	'carouselVerticalHeight' => [
 		'Desktop' => '',
 		'Tablet' => '',
