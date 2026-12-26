@@ -44,6 +44,25 @@ export const captionsOf = ( box: Element ) => {
 		: null;
 };
 
+/**
+ * Put captions at the top of their video, for a video with a text over its
+ * lower end. A cue that has its own place in the file keeps it. No stylesheet
+ * can move captions in every browser.
+ *
+ * @param track Track of the video. Its file may still have to load.
+ */
+export const putCaptionsAtTop = ( track: HTMLTrackElement ) => {
+	const move = () => {
+		for ( const cue of [ ...( track.track.cues ?? [] ) ] as VTTCue[] ) {
+			if ( cue.line === 'auto' ) {
+				cue.line = 0;
+			}
+		}
+	};
+	move();
+	track.addEventListener( 'load', move );
+};
+
 const scopes = new Set< string >();
 
 /**
