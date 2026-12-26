@@ -915,7 +915,9 @@ test.describe( 'an image slider with autoplay stands still', () => {
 		await expectMoves( slider );
 		await page.evaluate( () => window.scrollTo( 0, 2500 ) );
 		await expectStill( page, slider );
-		await page.evaluate( () => window.scrollTo( 0, 0 ) );
+		// Not to the top: the menu there lists every test page, so it can be
+		// higher than the window.
+		await slider.root.scrollIntoViewIfNeeded();
 		await expectMoves( slider );
 	} );
 } );
