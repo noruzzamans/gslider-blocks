@@ -29,6 +29,7 @@ return [
 	'blockId' => '',
 	'deviceType' => 'Desktop',
 	'blockStyle' => '',
+	'presetStyle' => '',
 	'images' => [],
 	'carouselPerColumn' => [
 		'Desktop' => 1,

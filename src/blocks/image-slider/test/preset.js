@@ -1,0 +1,318 @@
+/**
+ * Internal dependencies
+ */
+import attributes from '../attributes';
+import metadata from '../block.json';
+import { DEFAULT_PRESET, IMAGE_SLIDER_PRESETS, presetStyles } from '../preset';
+import presetClass from '../presetClass';
+import save from '../save';
+import styling from '../styling';
+import {
+	registerForTest,
+	serializedBlock,
+} from '../../../test/helpers/savedContent';
+
+const DEVICES = [ 'Desktop', 'Tablet', 'Mobile' ];
+
+const onDevices = ( value ) =>
+	Object.fromEntries( DEVICES.map( ( device ) => [ device, value ] ) );
+
+const defaultOf = ( name ) => attributes[ name ].default;
+
+const defaults = Object.fromEntries(
+	Object.keys( attributes ).map( ( name ) => [ name, defaultOf( name ) ] )
+);
+
+const isBox = ( value ) => value && typeof value === 'object' && 'top' in value;
+
+/**
+ * Apply a preset the way the picker does: its values replace those of the
+ * block, and it writes the string of each spacing box.
+ *
+ * @param {Object} current Block attributes.
+ * @param {string} slug    Preset slug.
+ * @return {Object} Attributes after the preset.
+ */
+const applyPreset = ( current, slug ) => {
+	const next = { ...current, ...presetStyles[ slug ] };
+	Object.entries( presetStyles[ slug ] ).forEach( ( [ name, box ] ) => {
+		if ( isBox( box ) ) {
+			const device = DEVICES.find( ( item ) => name.includes( item ) );
+			const { [ device ]: unit } =
+				next[ `${ name.replace( device, '' ) }Units` ];
+			const sides = [ box.top, box.right, box.bottom, box.left ];
+			next[ `${ name }CssStyle` ] = sides.some( Boolean )
+				? sides.map( ( side ) => `${ side || 0 }${ unit }` ).join( ' ' )
+				: '';
+		}
+	} );
+	return next;
+};
+
+const slugs = Object.keys( presetStyles );
+const keySet = Object.keys( presetStyles[ DEFAULT_PRESET ] ).sort();
+
+describe( 'Image Slider presets', () => {
+	it( 'lists the default preset first and marks it', () => {
+		expect( IMAGE_SLIDER_PRESETS[ 0 ].value ).toBe( DEFAULT_PRESET );
+		expect(
+			IMAGE_SLIDER_PRESETS.filter( ( preset ) => preset.isDefault )
+		).toEqual( [ IMAGE_SLIDER_PRESETS[ 0 ] ] );
+	} );
+
+	it( 'shows every preset once, with a name, a description and a thumbnail', () => {
+		expect(
+			IMAGE_SLIDER_PRESETS.map( ( { value } ) => value ).sort()
+		).toEqual( [ ...slugs ].sort() );
+		IMAGE_SLIDER_PRESETS.forEach( ( preset ) => {
+			expect( preset.label ).toBeTruthy();
+			expect( preset.description ).toBeTruthy();
+			expect( preset.preview ).toBeTruthy();
+			expect( preset.styles ).toBe( presetStyles[ preset.value ] );
+			expect( preset.styles.presetStyle ).toBe( preset.value );
+			expect(
+				Object.fromEntries(
+					preset.attributes.map( ( { label, value } ) => [
+						label,
+						value,
+					] )
+				)
+			).toEqual( preset.styles );
+		} );
+	} );
+
+	it.each( slugs )( 'sets the one key set, of attributes: %s', ( slug ) => {
+		const styles = presetStyles[ slug ];
+		expect( Object.keys( styles ).sort() ).toEqual( keySet );
+		keySet.forEach( ( name ) => {
+			expect( attributes ).toHaveProperty( name );
+			expect( typeof styles[ name ] ).toBe( typeof defaultOf( name ) );
+			// The picker writes these, except for a shadow.
+			expect( name ).not.toMatch( /CssStyle$/ );
+		} );
+	} );
+
+	it.each( slugs )(
+		'leaves out what a preset must not change: %s',
+		( slug ) => {
+			[
+				'blockId',
+				'blockStyle',
+				'images',
+				'enableimageLinks',
+				'globalID',
+				'globalClass',
+			].forEach( ( name ) =>
+				expect( presetStyles[ slug ] ).not.toHaveProperty( name )
+			);
+		}
+	);
+
+	it.each( slugs )( 'has a button to stop its autoplay: %s', ( slug ) => {
+		const { autoplay, showPlayPause } = presetStyles[ slug ];
+		expect( ! autoplay || showPlayPause === true ).toBe( true );
+	} );
+
+	it( 'gives the same result whatever preset came before', () => {
+		slugs.forEach( ( first ) => {
+			const alone = applyPreset( defaults, first );
+			slugs.forEach( ( second ) => {
+				expect(
+					applyPreset( applyPreset( alone, second ), first )
+				).toEqual( alone );
+			} );
+		} );
+	} );
+} );
+
+describe( 'The Standard preset', () => {
+	const { presetStyle, ...values } = presetStyles.standard;
+
+	// A post leaves out a value that reads the same as the default, in the same
+	// order.
+	it.each( Object.keys( values ) )( 'sets %s to its default', ( name ) => {
+		expect( JSON.stringify( values[ name ] ) ).toBe(
+			JSON.stringify( defaultOf( name ) )
+		);
+	} );
+
+	it( 'has the default string of each spacing box', () => {
+		expect( applyPreset( defaults, 'standard' ) ).toEqual( {
+			...defaults,
+			presetStyle,
+		} );
+	} );
+
+	describe( 'after other settings', () => {
+		beforeAll( () => registerForTest( { metadata, attributes, save } ) );
+
+		const content = {
+			blockId: 'gslider-image-slider-preset01',
+			images: [ 1, 2, 3 ].map( ( id ) => ( {
+				id,
+				url: `https://example.com/${ id }.jpg`,
+				alt: `Image ${ id }`,
+				caption: `Caption ${ id }`,
+				link: 'https://example.com/',
+				buttonText: 'More',
+				buttonLink: 'https://example.com/more',
+			} ) ),
+		};
+
+		const surfaces = {
+			imageNormalBackgroundType: 'gradient',
+			imageNormalGradientColor: 'linear-gradient(red, blue)',
+			imageCaptionNormalBackgroundType: 'gradient',
+			imageCaptionNormalGradientColor: 'linear-gradient(red, blue)',
+			globalNormalBackgroundType: 'gradient',
+			globalNormalGradientColor: 'linear-gradient(red, blue)',
+			navigationArrowNormalBackgroundType: 'gradient',
+			navigationArrowNormalGradientColor: 'linear-gradient(red, blue)',
+			navigationArrowHoverBackgroundType: 'gradient',
+			navigationArrowHoverGradientColor: 'linear-gradient(red, blue)',
+		};
+
+		// Each with the settings that only show while its switch is on.
+		it.each( [
+			[ 'rows', { carouselRows: onDevices( 3 ) } ],
+			[
+				'a marquee',
+				{
+					carouselMode: 'marquee',
+					marqueeSpeed: onDevices( 2000 ),
+					marqueePauseOnHover: false,
+				},
+			],
+			[
+				'a vertical slider',
+				{
+					carouselDirection: 'vertical',
+					carouselVerticalDevices: {
+						Desktop: true,
+						Tablet: true,
+						Mobile: false,
+					},
+					carouselVerticalHeight: onDevices( '700' ),
+				},
+			],
+			[
+				'natural width and free drag',
+				{ carouselAutoWidth: onDevices( true ), freeMode: true },
+			],
+			[
+				'several columns',
+				{
+					carouselPerColumn: onDevices( 4 ),
+					centeredSlides: true,
+					slidesPerStep: onDevices( 2 ),
+				},
+			],
+			[
+				'thumbnails at the side',
+				{
+					showThumbnails: onDevices( true ),
+					thumbnailPosition: onDevices( 'left' ),
+					thumbnailSideWidth: onDevices( 150 ),
+					thumbnailActiveBorderColor: '#ff0000',
+				},
+			],
+			[
+				'text beside the image',
+				{
+					showCaption: onDevices( true ),
+					imageCaptionPosition: 'split',
+					imageCaptionSplitImageSide: 'end',
+					imageCaptionSplitWidth: onDevices( 30 ),
+					imageCaptionSplitStack: 'tablet',
+				},
+			],
+			[
+				'slide buttons in a caption with a gradient',
+				{
+					showCaption: onDevices( true ),
+					imageCaptionGradient: true,
+					enableSlideButtons: true,
+				},
+			],
+			[
+				'an overlay',
+				{
+					showImageOverlay: onDevices( true ),
+					imageOverlayColor: '#ff0000aa',
+				},
+			],
+			[
+				'the lightbox',
+				{
+					enableLightbox: onDevices( true ),
+					lightboxCaption: onDevices( 'caption' ),
+					lightboxCounter: onDevices( false ),
+					lightboxThumbnails: onDevices( false ),
+					lightboxZoom: onDevices( false ),
+				},
+			],
+			[
+				'the slow zoom with a progress line',
+				{
+					kenBurnsEffect: 'out',
+					kenBurnsScale: onDevices( 1.4 ),
+					autoplay: true,
+					showAutoplayProgress: true,
+					autoplayProgressHeight: onDevices( 9 ),
+					showPlayPause: true,
+				},
+			],
+			[
+				'an effect',
+				{ carouselEffect: 'creative', creativeTransitionStyle: 'zoom' },
+			],
+			[
+				'a ratio',
+				{
+					imageAspectRatio: onDevices( '4/3' ),
+					imageFit: onDevices( 'cover' ),
+					imagePosition: onDevices( 'left top' ),
+				},
+			],
+			[ 'moving dots', { dynamicBullets: true } ],
+			[ 'gradients', surfaces ],
+			[
+				'a picture behind the slider',
+				{
+					globalNormalBackgroundImageUrl: onDevices(
+						'https://example.com/back.jpg'
+					),
+				},
+			],
+		] )( 'gives the look of a new slider: %s', ( name, settings ) => {
+			const looksOf = ( chosen ) => ( {
+				style: styling( chosen ),
+				markup: serializedBlock( metadata.name, chosen ).replace(
+					/^<!--[^]*?-->/,
+					''
+				),
+			} );
+			const fresh = { ...defaults, ...content };
+			const before = { ...fresh, ...settings };
+			expect( looksOf( before ) ).not.toEqual( looksOf( fresh ) );
+
+			const after = looksOf( applyPreset( before, 'standard' ) );
+			expect( after.style ).toBe( styling( fresh ) );
+			expect( after.markup.replace( ' is-preset-standard"', '"' ) ).toBe(
+				looksOf( fresh ).markup
+			);
+		} );
+	} );
+} );
+
+describe( 'presetClass', () => {
+	it.each( [
+		[ '', '' ],
+		[ undefined, '' ],
+		[ 'big-sale2', ' is-preset-big-sale2' ],
+		[ 'a b', '' ],
+		[ 'x" onload="y', '' ],
+	] )( 'of %j is %j', ( presetStyle, expected ) => {
+		expect( presetClass( { presetStyle } ) ).toBe( expected );
+	} );
+} );

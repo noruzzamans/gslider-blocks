@@ -5,7 +5,9 @@
   "description": "Versatile image slider with captions, lightbox, and advanced interactive effects.",
   "category": "gslider-blocks",
   "slideField": "images",
-  "presets": [],
+  "presets": [
+    "standard"
+  ],
   "allowedEffects": {
     "carouselEffect": [
       "slide",
@@ -17,7 +19,7 @@
       "creative"
     ]
   },
-  "totalAttributes": 491,
+  "totalAttributes": 492,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -381,6 +383,10 @@
       "default": "Desktop"
     },
     "blockStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "presetStyle": {
       "type": "string",
       "default": ""
     },

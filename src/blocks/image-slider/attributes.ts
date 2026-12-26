@@ -21,6 +21,11 @@ const attributes = {
 		type: 'string',
 		default: '',
 	},
+	/** Slug of the chosen preset. Empty until one is chosen. */
+	presetStyle: {
+		type: 'string',
+		default: '',
+	},
 	images: {
 		type: 'array',
 		default: [],
