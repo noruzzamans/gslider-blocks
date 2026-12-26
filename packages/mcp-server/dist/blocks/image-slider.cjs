@@ -2774,7 +2774,9 @@ var attributes = {
         videoExternalId: { type: "string" },
         /** Only with the source 'file' */
         videoFileUrl: { type: "string" },
-        videoFileId: { type: "number" }
+        videoFileId: { type: "number" },
+        /** 'background' for a muted loop. Only when set */
+        videoPlayback: { type: "string" }
       }
     }
   },
@@ -3077,11 +3079,36 @@ var captionClasses = (attributes2) => {
 };
 var captionClasses_default = captionClasses;
 
+// ../../src/blocks/image-slider/visibleSlides.ts
+var visibleSlides = (images) => images.filter(({ hidden }) => hidden !== true);
+var visibleSlides_default = visibleSlides;
+
+// ../../src/blocks/image-slider/videoFile.ts
+var FILE_URL = /^https?:\/\/[^\s"'<>]+$/i;
+var FILE_TYPE = /\.(mp4|m4v|webm|ogv|ogg|mov)$/i;
+var isFileVideoUrl = (url) => {
+  if (typeof url !== "string" || !FILE_URL.test(url)) {
+    return false;
+  }
+  try {
+    return FILE_TYPE.test(new URL(url).pathname);
+  } catch (error) {
+    return false;
+  }
+};
+var isFileVideo = ({
+  videoSource,
+  videoFileUrl
+}) => videoSource === "file" && isFileVideoUrl(videoFileUrl);
+var isBackgroundVideo = (item) => item.videoPlayback === "background" && isFileVideo(item);
+var hasBackgroundVideo = (images = []) => visibleSlides_default(images).some(isBackgroundVideo);
+
 // ../../src/blocks/image-slider/playPause.ts
 var showsPlayPause = ({
   autoplay,
-  showPlayPause
-}) => autoplay === true && showPlayPause === true;
+  showPlayPause,
+  images
+}) => autoplay === true && showPlayPause === true || hasBackgroundVideo(images);
 
 // ../../src/blocks/image-slider/progressLine.ts
 var showsProgressLine = ({
@@ -3143,28 +3170,6 @@ var renderThumbnailStrip = (attributes2, slides, isVideo2) => {
 };
 var thumbnailStrip_default = renderThumbnailStrip;
 
-// ../../src/blocks/image-slider/videoFile.ts
-var FILE_URL = /^https?:\/\/[^\s"'<>]+$/i;
-var FILE_TYPE = /\.(mp4|m4v|webm|ogv|ogg|mov)$/i;
-var isFileVideoUrl = (url) => {
-  if (typeof url !== "string" || !FILE_URL.test(url)) {
-    return false;
-  }
-  try {
-    return FILE_TYPE.test(new URL(url).pathname);
-  } catch (error) {
-    return false;
-  }
-};
-var isFileVideo = ({
-  videoSource,
-  videoFileUrl
-}) => videoSource === "file" && isFileVideoUrl(videoFileUrl);
-
-// ../../src/blocks/image-slider/visibleSlides.ts
-var visibleSlides = (images) => images.filter(({ hidden }) => hidden !== true);
-var visibleSlides_default = visibleSlides;
-
 // ../../src/blocks/image-slider/save.tsx
 var import_jsx_runtime4 = require("react/jsx-runtime");
 var VIDEO_ID_PATTERNS = {
@@ -3172,7 +3177,7 @@ var VIDEO_ID_PATTERNS = {
   vimeo: /^\d+(\/[\da-f]+)?$/
 };
 var isExternalVideo = (item) => (item.videoSource === "youtube" || item.videoSource === "vimeo") && !!item.videoExternalId && VIDEO_ID_PATTERNS[item.videoSource].test(item.videoExternalId);
-var isVideo = (item) => isExternalVideo(item) || isFileVideo(item);
+var isVideo = (item) => isExternalVideo(item) || isFileVideo(item) && !isBackgroundVideo(item);
 function Save({ attributes: attributes2 }) {
   const {
     blockId,
@@ -3361,6 +3366,30 @@ function Save({ attributes: attributes2 }) {
     fallback: `${kind} ${shownImages.indexOf(item) + 1}`
   });
   const renderItemMedia = (item) => {
+    if (isBackgroundVideo(item)) {
+      return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "gslider-autoplay-video-box", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+          "img",
+          {
+            src: item.url,
+            alt: altOf(item, "image", false),
+            loading: enableLazyLoad ? "lazy" : void 0
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+          "video",
+          {
+            className: "gslider-autoplay-video",
+            src: item.videoFileUrl,
+            muted: true,
+            loop: true,
+            playsInline: true,
+            preload: "none",
+            "aria-hidden": "true"
+          }
+        )
+      ] });
+    }
     if (isVideo(item)) {
       return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
         "div",
@@ -3744,6 +3773,29 @@ var imageFitRules = (attributes2, device) => {
         }
 	`;
 };
+var loopingVideoRules = (attributes2, device) => {
+  const { blockId, images, imageMaxWidth, imageMaxWidthUnits } = attributes2;
+  if (!hasBackgroundVideo(images)) {
+    return "";
+  }
+  const slide = `.${blockId}.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper`;
+  const box = `${slide} .gslider-autoplay-video-box`;
+  const video = `${slide} .gslider-autoplay-video`;
+  const fit = imageFitDeclarations(attributes2, device);
+  const isCover = resolveByDevice(attributes2.imageFit)[device] === "cover";
+  return `${imageMaxWidth?.[device] ? `
+        ${video} {
+            max-width: ${imageMaxWidth[device]}${imageMaxWidthUnits[device]};
+            margin: 0 auto;
+        }` : ""}${fit ? `
+        ${box} {
+            height: 100%;
+        }
+        ${box} > img${isCover ? `,
+        ${video}` : ""} {
+            ${fit}
+        }` : ""}`;
+};
 
 // ../../src/blocks/image-slider/styling/buildGlobalStyles.ts
 var getGlobalBackgroundNormalStyles = (attributes2, device) => {
@@ -4064,7 +4116,10 @@ var buildImageDesktop = (attributes2) => {
             height: auto;
             margin: 0 auto;
         }
-        ${imageFitRules(attributes2, "Desktop")}
+        ${imageFitRules(attributes2, "Desktop")}${loopingVideoRules(
+    attributes2,
+    "Desktop"
+  )}
 
         .${blockId}.gslider-image-slider-wrapper .gslider-image-item {
             display: block;
@@ -4110,7 +4165,10 @@ var buildImageTablet = (attributes2) => {
             .${blockId}.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper img {
                 ${imageMaxWidth.Tablet ? `max-width: ${imageMaxWidth.Tablet}${imageMaxWidthUnits.Tablet};` : ""}
             }
-            ${imageFitRules(attributes2, "Tablet")}
+            ${imageFitRules(attributes2, "Tablet")}${loopingVideoRules(
+    attributes2,
+    "Tablet"
+  )}
 
             .${blockId}.gslider-image-slider-wrapper .gslider-image-item {
                 display: block;
@@ -4151,7 +4209,10 @@ var buildImageMobile = (attributes2) => {
             .${blockId}.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper img {
                 ${imageMaxWidth.Mobile ? `max-width: ${imageMaxWidth.Mobile}${imageMaxWidthUnits.Mobile};` : ""}
             }
-            ${imageFitRules(attributes2, "Mobile")}
+            ${imageFitRules(attributes2, "Mobile")}${loopingVideoRules(
+    attributes2,
+    "Mobile"
+  )}
 
             .${blockId}.gslider-image-slider-wrapper .gslider-image-item {
                 display: block;
