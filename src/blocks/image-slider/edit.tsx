@@ -957,6 +957,11 @@ export default function Edit( {
 					<div
 						className="swiper"
 						ref={ swiperContainerRef }
+						// Safari scrolls to a button that gets the focus back,
+						// on top of the move of the slider to its slide.
+						onScroll={ ( { currentTarget } ) => {
+							currentTarget.scrollLeft = 0;
+						} }
 						role="region"
 						aria-label={ __( 'Image Slider', 'gslider-blocks' ) }
 						{ ...( globalID && { id: globalID } ) }
