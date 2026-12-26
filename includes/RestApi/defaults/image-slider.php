@@ -58,6 +58,12 @@ return [
 	'autoplay' => false,
 	'imageSize' => 'full',
 	'enableLazyLoad' => false,
+	'enableBackgroundVideo' => [
+		'Desktop' => true,
+		'Tablet' => true,
+		'Mobile' => true,
+	],
+	'backgroundVideoSaveData' => true,
 	'autoplayDelay' => [
 		'Desktop' => 1000,
 		'Tablet' => 1000,

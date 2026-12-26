@@ -17,7 +17,7 @@
       "creative"
     ]
   },
-  "totalAttributes": 436,
+  "totalAttributes": 438,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -434,6 +434,18 @@
     "enableLazyLoad": {
       "type": "boolean",
       "default": false
+    },
+    "enableBackgroundVideo": {
+      "type": "object",
+      "default": {
+        "Desktop": true,
+        "Tablet": true,
+        "Mobile": true
+      }
+    },
+    "backgroundVideoSaveData": {
+      "type": "boolean",
+      "default": true
     },
     "autoplayDelay": {
       "type": "object",

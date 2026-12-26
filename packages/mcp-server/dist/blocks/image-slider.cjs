@@ -146,6 +146,20 @@ var settingsAttributes = {
     type: "boolean",
     default: false
   },
+  /** Devices on which the looping videos play. The others show the image. */
+  enableBackgroundVideo: {
+    type: "object",
+    default: {
+      Desktop: true,
+      Tablet: true,
+      Mobile: true
+    }
+  },
+  /** Whether visitors who asked their browser to save data get the image. */
+  backgroundVideoSaveData: {
+    type: "boolean",
+    default: true
+  },
   autoplayDelay: {
     type: "object",
     default: {
@@ -3288,6 +3302,8 @@ function Save({ attributes: chosen }) {
     navigationArrowsIconRightImageAlt,
     enableimageLinks,
     enableLightbox,
+    enableBackgroundVideo,
+    backgroundVideoSaveData,
     showTooltip,
     imageLinkTarget,
     imageLinkRel,
@@ -3330,6 +3346,10 @@ function Save({ attributes: chosen }) {
   };
   const anyPaginationEnabled = paginationEnabled.Mobile || paginationEnabled.Tablet || paginationEnabled.Desktop;
   const lightboxDevices = ["Desktop", "Tablet", "Mobile"].filter((device) => enableLightbox?.[device] === true).join(" ");
+  const hasLoopingVideo = hasBackgroundVideo(images);
+  const videoDevices = ["Desktop", "Tablet", "Mobile"].filter(
+    (device) => enableBackgroundVideo?.[device] !== false
+  );
   const linkOnLightboxOff = enableimageLinks && lightboxDevices && lightboxDevices !== "Desktop Tablet Mobile";
   const steps = centeredSlides ? null : stepsOf(slidesPerStep);
   const stepOf = (device, columns) => steps && { slidesPerGroup: slidesPerGroup(steps[device], columns) };
@@ -3540,6 +3560,12 @@ function Save({ attributes: chosen }) {
       "data-swiper-settings": swiperSettings,
       ...lightboxDevices && {
         "data-slide-lightbox": lightboxDevices
+      },
+      ...hasLoopingVideo && videoDevices.length < 3 && {
+        "data-autoplay-video-devices": videoDevices.join(" ")
+      },
+      ...hasLoopingVideo && backgroundVideoSaveData === false && {
+        "data-autoplay-video-save-data": "ignore"
       },
       ...effect === "creative" && {
         "data-transition-style": creativeTransitionStyle
