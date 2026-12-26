@@ -427,6 +427,13 @@ export const savedCases = [
 		cardsSlideShadows: false,
 		carouselPerColumn: { Desktop: 2, Tablet: 1, Mobile: 1 },
 	} ),
+	slider( 'creative', { carouselEffect: 'creative' } ),
+	slider( 'creative-columns', {
+		carouselEffect: 'creative',
+		creativeTransitionStyle: 'tilt',
+		carouselPerColumn: { Desktop: 1, Tablet: 2, Mobile: 1 },
+		centeredSlides: true,
+	} ),
 	slider( 'hover-effect', { imageLinkHoverEffect: 'move-up' } ),
 	slider( 'columns', {
 		carouselPerColumn: { Desktop: 4, Tablet: 3, Mobile: 2 },

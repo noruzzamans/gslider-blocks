@@ -65,7 +65,7 @@ A versatile carousel for displaying images, brand assets, or partner logos with 
 * Aspect Ratio: Keep every slide in one shape, from 1:1 to 21:9, with its own choice for Desktop, Tablet, and Mobile
 * Image Fit and Position: Fill the slide or show the whole image, and choose which of nine points stays in view, for each device
 * Responsive Design: Fully customizable columns and spacing for Desktop, Tablet, and Mobile
-* Transitions: Slide, Coverflow, Fade, Flip, Cube and Cards effects powered by Swiper.js
+* Transitions: Slide, Coverflow, Fade, Flip, Cube, Cards and Creative effects powered by Swiper.js
 
 **5. Testimonial Block**
 Showcase customer testimonials, reviews, and feedback in a beautiful, interactive slider or carousel layout with star ratings.
@@ -305,6 +305,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: New setting Image Size under Performance Settings. The slides on the front end load the chosen file, and no larger one, instead of the full upload. The lightbox still opens the full image, and the editor keeps showing it. An image without a file of that size keeps the full one, and images from other sites stay as they are.
 * Image Slider: New effects Fade, Flip and Cube under Carousel Effect. They show one image at a time and run while Number of Columns is 1 on every device; with more columns the slider slides.
 * Image Slider: New effect Cards, a stack of images. The switch Card Shadows darkens the cards behind the top one.
+* Image Slider: New effect Creative with four transition styles: Push, Tilt, Depth and Shift.
 * Developers: The new ring of the Image Slider is set on `.swiper-button-prev`, `.swiper-button-next` and `.swiper-pagination-bullet` with `:focus-visible` and the wrapper class twice, and for a slide link on `.gslider-image-slider-content-wrapper::after`. Site CSS that styles this focus has to be at least as specific.
 * Image Slider: Screen readers get the names of the slider, its arrows, dots and slides, and the video play button in the language of the site. Nothing has to be saved again.
 * Image Slider: Autoplay now waits while a visitor uses the slider with the keyboard, and the Tab key goes only to links of slides that can be seen. Without arrows and dots it goes through all slides and brings each one into view.

@@ -1334,6 +1334,8 @@ class BlockParserTest {
 				],
 			],
 			'cards' => [ 'cardsEffect' => [ 'slideShadows' => true ] ],
+			// The numbers are in the front-end script, the name is in the attributes.
+			'creative' => [],
 		];
 		foreach ( array_keys( $own_options ) as $effect ) {
 			$image = $this->normalize(
@@ -1344,7 +1346,7 @@ class BlockParserTest {
 				'gslider-blocks/image-slider'
 			)['swiperConfig'];
 			$this->assert_true( $effect === $image['effect'], "image-slider {$effect} runs with one column" );
-			$options = array_intersect_key( $image, array_flip( [ 'fadeEffect', 'flipEffect', 'cubeEffect', 'cardsEffect' ] ) );
+			$options = array_intersect_key( $image, array_flip( [ 'fadeEffect', 'flipEffect', 'cubeEffect', 'cardsEffect', 'creativeEffect' ] ) );
 			$this->assert_true( $own_options[ $effect ] === $options, "image-slider {$effect} has its own options and no others" );
 			foreach ( $image['breakpoints'] as $breakpoint ) {
 				$this->assert_true( 1.0 === $breakpoint['slidesPerView'] && 0 === $breakpoint['spaceBetween'], "image-slider {$effect} shows one slide with no gap" );
@@ -1358,7 +1360,7 @@ class BlockParserTest {
 				],
 				'gslider-blocks/image-slider'
 			)['swiperConfig'];
-			$this->assert_true( 'slide' === $image['effect'] && [] === array_intersect_key( $image, array_flip( [ 'fadeEffect', 'flipEffect', 'cubeEffect', 'cardsEffect' ] ) ), "image-slider {$effect} slides with two columns on tablets" );
+			$this->assert_true( 'slide' === $image['effect'] && [] === array_intersect_key( $image, array_flip( [ 'fadeEffect', 'flipEffect', 'cubeEffect', 'cardsEffect', 'creativeEffect' ] ) ), "image-slider {$effect} slides with two columns on tablets" );
 			$this->assert_true( 2.0 === $image['breakpoints'][768]['slidesPerView'] && 20 === $image['breakpoints'][768]['spaceBetween'], "image-slider {$effect}: the columns and gaps stay when it slides" );
 		}
 		$image = $this->normalize(
@@ -1373,7 +1375,9 @@ class BlockParserTest {
 		$this->assert_true( [ 'slideShadows' => false ] === $image['cardsEffect'], 'image-slider cards without its shadows' );
 		$post = $this->normalize( [ 'carouselEffect' => 'cards', 'carouselPerColumn' => $one_column ], 'gslider-blocks/post-carousel' )['swiperConfig'];
 		$this->assert_true( 'cards' === $post['effect'] && ! array_key_exists( 'cardsEffect', $post ), 'post-carousel cards stays as it was' );
-		foreach ( [ 'coverflow', 'creative' ] as $effect ) {
+		$post = $this->normalize( [ 'carouselEffect' => 'creative', 'carouselPerColumn' => $one_column ], 'gslider-blocks/post-carousel' )['swiperConfig'];
+		$this->assert_true( 'slide' === $post['effect'], 'post-carousel has no creative effect' );
+		foreach ( [ 'coverflow', 'other' ] as $effect ) {
 			$image = $this->normalize( [ 'carouselEffect' => $effect, 'carouselPerColumn' => [ 'Desktop' => 3, 'Tablet' => 2, 'Mobile' => 1 ] ], 'gslider-blocks/image-slider' )['swiperConfig'];
 			$this->assert_true( $effect === $image['effect'] && 3.0 === $image['breakpoints'][1025]['slidesPerView'], "image-slider {$effect} stays as it is stored" );
 		}

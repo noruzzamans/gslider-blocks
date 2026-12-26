@@ -22,6 +22,7 @@ const SLIDERS = {
 	'image-flip': { block: 'image-slider', shown: 1 },
 	'image-cube': { block: 'image-slider', shown: 1 },
 	'image-cards': { block: 'image-slider', shown: 1 },
+	'image-creative': { block: 'image-slider', shown: 1 },
 	'image-step': { block: 'image-slider', shown: 2 },
 	'logo-carousel': { block: 'logo-carousel', shown: 2 },
 	testimonial: { block: 'testimonial', shown: 1 },
@@ -1193,6 +1194,27 @@ test( 'Tab goes to the links of the image slides in view only', async ( {
 		expect(
 			await slider.track.evaluate( ( { swiper } ) => swiper.realIndex )
 		).toBe( start );
+		await slider.press( slider.next );
+	}
+} );
+
+test( 'Tab goes to the link of the shown slide only when the others are behind it', async ( {
+	page,
+	browserName,
+} ) => {
+	// Safari leaves links out of Tab.
+	const back = browserName === 'webkit' ? 'Alt+Shift+Tab' : 'Shift+Tab';
+	const slider = await open( page, 'image-creative', 'image-slider' );
+	const link = slider.track.locator( '.swiper-slide a:focus' );
+	for ( let step = 0; step < 3; step++ ) {
+		const shown = await slider.track
+			.locator( '.swiper-slide-active img' )
+			.getAttribute( 'alt' );
+		await slider.prev.focus();
+		await page.keyboard.press( back );
+		await expect( link.locator( 'img' ) ).toHaveAttribute( 'alt', shown );
+		await page.keyboard.press( back );
+		await expect( link ).toHaveCount( 0 );
 		await slider.press( slider.next );
 	}
 } );

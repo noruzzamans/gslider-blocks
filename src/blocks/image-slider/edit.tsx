@@ -29,6 +29,7 @@ import { cleanSlideHash } from '@Carousel/slideHash';
 import SwitchToBlockSettings from '@Utils/switchToBlockSettings';
 import SwitcherControl from '@Components/switcher-control';
 import InputControls from '@Components/input-control';
+import { creativeTransition } from '@Carousel/creativeTransitions';
 import { fitLoop, keepSwipeInOrder } from '@Carousel/fitColumns';
 import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
 import { IMAGE_SLIDER_VIDEO_SOURCE } from '@Constants';
@@ -154,6 +155,7 @@ export default function Edit( {
 		reverseDirection,
 		carouselEffect,
 		cardsSlideShadows,
+		creativeTransitionStyle,
 		mousewheelControl,
 		keyboardNavigation,
 		enableHashNavigation,
@@ -414,6 +416,7 @@ export default function Edit( {
 					setSelectedSlideIndex( swiper.activeIndex ),
 			},
 			cardsEffect: { slideShadows: cardsSlideShadows },
+			creativeEffect: creativeTransition( creativeTransitionStyle ),
 		};
 
 		// Rewind where a loop has too few slides, as on the page.
@@ -442,12 +445,12 @@ export default function Edit( {
 				const { slides } = swiperInstanceRef.current;
 				swiperInstanceRef.current.destroy( true, true );
 				swiperInstanceRef.current = null;
-				// Swiper leaves the shadows of Coverflow and Cards in the
-				// slides, where they darken the images of the next effect.
+				// Swiper leaves the shadows of these effects in the slides,
+				// where they darken the images of the next effect.
 				slides.forEach( ( slide ) =>
 					slide
 						.querySelectorAll(
-							'.swiper-slide-shadow-coverflow, .swiper-slide-shadow-cards'
+							'.swiper-slide-shadow-coverflow, .swiper-slide-shadow-cards, .swiper-slide-shadow-creative'
 						)
 						.forEach( ( shadow ) => shadow.remove() )
 				);
@@ -459,6 +462,7 @@ export default function Edit( {
 		images,
 		carouselEffect,
 		cardsSlideShadows,
+		creativeTransitionStyle,
 		carouselPerColumn,
 		carouselPerColumnGap,
 		slidesPerStep,

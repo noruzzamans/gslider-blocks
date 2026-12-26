@@ -139,7 +139,7 @@ class Slider {
 
 			// These effects stack the slides: the one on top is the one shown.
 			if (
-				/swiper-(fade|cube|flip|cards|coverflow)/.test(
+				/swiper-(fade|cube|flip|cards|coverflow|creative)/.test(
 					track.className
 				)
 			) {

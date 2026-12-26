@@ -101,6 +101,10 @@ const settingsAttributes = {
 		type: 'boolean',
 		default: true,
 	},
+	creativeTransitionStyle: {
+		type: 'string',
+		default: 'push',
+	},
 	/** Slow zoom on the active slide: `none`, `in` or `out`. */
 	kenBurnsEffect: {
 		type: 'string',

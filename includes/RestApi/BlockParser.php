@@ -637,7 +637,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				$effect = $is_post_carousel ? PostCarouselRenderer::resolve_carousel_effect( $attrs ) : CarouselEffect::resolve_effect( $attrs );
 			}
 
-			// The Image Slider runs Fade, Flip, Cube and Cards only with one column on every device, and then shows one slide with no gap.
+			// The Image Slider runs Fade, Flip, Cube, Cards and Creative only with one column on every device, and then shows one slide with no gap.
 			$is_single_slide = false;
 			if ( 'gslider-blocks/image-slider' === $block_name && class_exists( SlideEffect::class ) ) {
 				$columns         = $attrs['carouselPerColumn'] ?? [];

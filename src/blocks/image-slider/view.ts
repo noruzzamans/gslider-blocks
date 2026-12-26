@@ -1,6 +1,7 @@
 /* global Swiper, refreshFsLightbox */
 /* eslint-disable import/no-unresolved */
 import keepArrowsAboveCaptions from '@Carousel/arrowsAboveCaptions';
+import { creativeTransition } from '@Carousel/creativeTransitions';
 import { initEmbedVideos, stopEmbedAutoplay } from '@Carousel/embedVideo';
 import { fitLoop, keepSwipeInOrder } from '@Carousel/fitColumns';
 import initFocusHold from '@Carousel/focusHold';
@@ -178,6 +179,12 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		const sliderContainer = swiperEl.closest< HTMLElement >(
 			'.gslider-image-slider-wrapper'
 		)!;
+
+		if ( settings.effect === 'creative' ) {
+			settings.creativeEffect = creativeTransition(
+				sliderContainer.dataset.transitionStyle
+			);
+		}
 
 		if ( settings.navigation && typeof settings.navigation === 'object' ) {
 			const nextEl = sliderContainer.querySelector< HTMLElement >(

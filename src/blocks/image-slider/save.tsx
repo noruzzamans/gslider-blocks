@@ -41,6 +41,7 @@ export default function Save( { attributes }: SaveProps ) {
 		reverseDirection,
 		carouselEffect,
 		cardsSlideShadows,
+		creativeTransitionStyle,
 		mousewheelControl,
 		keyboardNavigation,
 		enableHashNavigation,
@@ -354,6 +355,9 @@ export default function Save( { attributes }: SaveProps ) {
 			data-swiper-settings={ swiperSettings }
 			{ ...( lightboxDevices && {
 				'data-slide-lightbox': lightboxDevices,
+			} ) }
+			{ ...( carouselEffect === 'creative' && {
+				'data-transition-style': creativeTransitionStyle,
 			} ) }
 			{ ...( isShuffled && { 'data-random-order': 'true' } ) }
 		>

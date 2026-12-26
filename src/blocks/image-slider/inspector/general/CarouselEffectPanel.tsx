@@ -6,6 +6,14 @@ import SelectControls from '@Components/select-controls';
 import { isSingleSlideEffect, showsSingleSlide } from '../../slideEffect';
 import type { PanelProps } from '../../types';
 
+// The names are the ones of creativeTransitions.ts.
+const TRANSITION_STYLE_OPTIONS = [
+	{ label: __( 'Push', 'gslider-blocks' ), value: 'push' },
+	{ label: __( 'Tilt', 'gslider-blocks' ), value: 'tilt' },
+	{ label: __( 'Depth', 'gslider-blocks' ), value: 'depth' },
+	{ label: __( 'Shift', 'gslider-blocks' ), value: 'shift' },
+];
+
 /**
  * General tab: the panel that picks the effect between two slides.
  *
@@ -22,7 +30,12 @@ const CarouselEffectPanel = ( {
 	openPanels,
 	togglePanel,
 }: PanelProps ) => {
-	const { carouselEffect, carouselPerColumn, cardsSlideShadows } = attributes;
+	const {
+		carouselEffect,
+		carouselPerColumn,
+		cardsSlideShadows,
+		creativeTransitionStyle,
+	} = attributes;
 
 	return (
 		<PanelBody
@@ -42,7 +55,7 @@ const CarouselEffectPanel = ( {
 				! showsSingleSlide( carouselEffect, carouselPerColumn ) && (
 					<p className="components-base-control__help">
 						{ __(
-							'Fade, Flip, Cube and Cards show one slide at a time. They need one column on every device; until then the slider slides.',
+							'Fade, Flip, Cube, Cards and Creative show one slide at a time. They need one column on every device; until then the slider slides.',
 							'gslider-blocks'
 						) }
 					</p>
@@ -57,6 +70,16 @@ const CarouselEffectPanel = ( {
 					checked={ cardsSlideShadows }
 					onChange={ ( value ) =>
 						setAttributes( { cardsSlideShadows: value } )
+					}
+				/>
+			) }
+			{ carouselEffect === 'creative' && (
+				<SelectControls
+					label={ __( 'Transition Style', 'gslider-blocks' ) }
+					options={ TRANSITION_STYLE_OPTIONS }
+					value={ creativeTransitionStyle }
+					onChange={ ( value ) =>
+						setAttributes( { creativeTransitionStyle: value } )
 					}
 				/>
 			) }

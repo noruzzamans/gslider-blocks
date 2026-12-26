@@ -232,7 +232,7 @@ const PAGES = {
 	],
 	// A stored gap, which these effects do not use.
 	...Object.fromEntries(
-		[ 'fade', 'flip', 'cube', 'cards' ].map( ( effect ) => [
+		[ 'fade', 'flip', 'cube', 'cards', 'creative' ].map( ( effect ) => [
 			`image-${ effect }`,
 			[
 				[
@@ -243,6 +243,10 @@ const PAGES = {
 						carouselPerColumnGap: allDevices( 20 ),
 						enableimageLinks: true,
 						enableLightbox: allDevices( false ),
+						// Depth puts the hidden slides behind the shown one.
+						...( effect === 'creative' && {
+							creativeTransitionStyle: 'depth',
+						} ),
 						infiniteLoop: true,
 					},
 				],

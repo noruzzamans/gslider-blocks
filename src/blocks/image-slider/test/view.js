@@ -4,6 +4,11 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
+/**
+ * Internal dependencies
+ */
+import { creativeTransition } from '@Carousel/creativeTransitions';
+
 const CONTENT = join( __dirname, 'fixtures/content' );
 
 /** Swipers the view script created: the settings of each, and itself. */
@@ -182,6 +187,35 @@ describe( 'view script of the Image Slider', () => {
 				...settings.pagination,
 				el: wrapper.querySelector( '.swiper-pagination' ),
 			},
+		} );
+	} );
+
+	describe( 'with the creative effect', () => {
+		const creative = ( columns, style ) => {
+			const [ file ] = VERSIONS;
+			const breakpoints = Object.fromEntries(
+				[ 0, 768, 1025 ].map( ( width ) => [
+					width,
+					{ slidesPerView: columns, spaceBetween: 20 },
+				] )
+			);
+			const page = document.createElement( 'div' );
+			page.innerHTML = saved( file, { effect: 'creative', breakpoints } );
+			page.firstElementChild.dataset.transitionStyle = style;
+			load( page.innerHTML );
+			return last().settings;
+		};
+
+		it( 'looks up the numbers of the saved style', () => {
+			const { effect, creativeEffect } = creative( 1, 'tilt' );
+			expect( effect ).toBe( 'creative' );
+			expect( creativeEffect ).toEqual( creativeTransition( 'tilt' ) );
+		} );
+
+		it( 'has no numbers when the columns make it slide', () => {
+			const settings = creative( 2, 'tilt' );
+			expect( settings.effect ).toBe( 'slide' );
+			expect( settings ).not.toHaveProperty( 'creativeEffect' );
 		} );
 	} );
 
