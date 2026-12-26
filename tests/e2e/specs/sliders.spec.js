@@ -214,9 +214,9 @@ test.describe( 'the thumbnails of an image slider', () => {
 	} ) => {
 		await page.setViewportSize( { width: 390, height: 800 } );
 		const slider = await open( page, 'image-thumbnails', 'image-slider' );
-		for ( const thumbnail of await stripOf( slider )
-			.getByRole( 'button' )
-			.all() ) {
+		const thumbnails = stripOf( slider ).getByRole( 'button' );
+		await expect( thumbnails ).toHaveCount( 6 );
+		for ( const thumbnail of await thumbnails.all() ) {
 			const { width, height } = await thumbnail.boundingBox();
 			expect( Math.min( width, height ) ).toBeGreaterThanOrEqual( 24 );
 		}
