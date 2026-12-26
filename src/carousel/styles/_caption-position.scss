@@ -73,6 +73,39 @@
 	}
 
 	/*
+	 * Centred arrows stand on the images: `keepArrowsAboveCaptions()` sets
+	 * their `top`. Hidden until then, so they do not jump. They hang on it by
+	 * their own middle, whatever height they have.
+	 */
+	&.is-caption-below.center :is(.swiper-button-prev, .swiper-button-next) {
+		margin-top: 0;
+		translate: 0 -50%;
+	}
+
+	&.is-caption-below.center > .swiper:not(.swiper-initialized),
+	&.is-caption-below.center > .swiper:not(.swiper-initialized) ~ * {
+
+		:is(.swiper-button-prev, .swiper-button-next) {
+			visibility: hidden;
+		}
+	}
+
+	/*
+	 * Dots or numbers inside the slider get a line of their own under the
+	 * captions, with its height kept free before the slider starts. A progress
+	 * bar stays at the top.
+	 */
+	&.is-caption-below:not([data-swiper-settings*='"type":"progressbar"']) > .swiper > .swiper-pagination:not(.swiper-pagination-progressbar) {
+		position: relative;
+		top: auto !important;
+		bottom: auto !important;
+		box-sizing: border-box;
+		min-height: 32px;
+		padding-top: 8px;
+		line-height: 24px;
+	}
+
+	/*
 	 * A dark gradient behind a caption over the image. The part that fades out
 	 * is above the caption, so the text never stands on it. A block or a theme
 	 * can set the two custom properties.

@@ -21,6 +21,7 @@ import {
 import { useDispatch } from '@wordpress/data';
 import { useState, useEffect, useRef } from '@wordpress/element';
 import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
+import keepArrowsAboveCaptions from '@Carousel/arrowsAboveCaptions';
 import { resolveAlt } from '@Carousel/imageAlt';
 import SwitchToBlockSettings from '@Utils/switchToBlockSettings';
 import SwitcherControl from '@Components/switcher-control';
@@ -151,6 +152,7 @@ export default function Edit( {
 
 		images,
 		showCaption,
+		imageCaptionPosition,
 		paginationPositionType,
 		showNavigation,
 		showPagination,
@@ -460,6 +462,23 @@ export default function Edit( {
 		navigationArrowsIconSwitcher,
 		navigationArrowsIconLeft,
 		navigationArrowsIconRight,
+	] );
+
+	/** Starts again when there are other images or arrows to look at. */
+	useEffect( () => {
+		const wrapper = swiperContainerRef.current?.closest< HTMLElement >(
+			'.gslider-image-slider-wrapper'
+		);
+		if ( wrapper ) {
+			return keepArrowsAboveCaptions( wrapper, '.gslider-image-item' );
+		}
+	}, [
+		images,
+		imageCaptionPosition,
+		navigationArrowPosition,
+		navigationArrowPositionType,
+		navigationArrowsIconSwitcher,
+		showNavigation,
 	] );
 
 	/**

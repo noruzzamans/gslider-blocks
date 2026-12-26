@@ -1,5 +1,6 @@
 /* global Swiper, refreshFsLightbox */
 /* eslint-disable import/no-unresolved */
+import keepArrowsAboveCaptions from '@Carousel/arrowsAboveCaptions';
 import { initEmbedVideos, stopEmbedAutoplay } from '@Carousel/embedVideo';
 import { fitLoop, keepSwipeInOrder } from '@Carousel/fitColumns';
 import initFocusHold from '@Carousel/focusHold';
@@ -302,6 +303,16 @@ document.addEventListener( 'DOMContentLoaded', () => {
 							ImageSwiper
 						);
 						const swiper = new ImageSwiper( swiperEl, settings );
+						if (
+							sliderContainer.classList.contains(
+								'is-caption-below'
+							)
+						) {
+							keepArrowsAboveCaptions(
+								sliderContainer,
+								'.gslider-image-item'
+							);
+						}
 						// After registerReducedMotionSwiper(): they look for
 						// the new Swiper when the setting changes.
 						initFocusHold( sliderContainer, swiperEl, {

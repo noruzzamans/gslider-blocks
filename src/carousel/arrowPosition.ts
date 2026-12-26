@@ -24,7 +24,10 @@ const IMAGE_ON_TOP_LAYOUTS =
  * @param ancestor Positioned ancestor to measure from.
  * @return Offset in pixels, or null when `ancestor` does not contain the element's offset chain.
  */
-const offsetTopWithin = ( element: HTMLElement, ancestor: HTMLElement ) => {
+export const offsetTopWithin = (
+	element: HTMLElement,
+	ancestor: HTMLElement
+) => {
 	let top = 0;
 	let node: HTMLElement | null = element;
 	while ( node && node !== ancestor ) {

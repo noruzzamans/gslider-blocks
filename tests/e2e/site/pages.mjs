@@ -197,6 +197,26 @@ const PAGES = {
 	'image-caption-below-ratio': [
 		captionsBelow( { imageAspectRatio: allDevices( '4/3' ) } ),
 	],
+	// The size of the images is known in three ways. The last one keeps its
+	// arrows in the corner.
+	'image-caption-below-arrows': [
+		captionsBelow( { paginationPositionType: 'inside' } ),
+		captionsBelow( {
+			imageAspectRatio: allDevices( '4/3' ),
+			paginationPositionType: 'inside',
+			dynamicBullets: true,
+			slidesPerStep: { Desktop: 3, Tablet: 1, Mobile: 1 },
+		} ),
+		captionsBelow( {
+			layoutHeight: allDevices( 120 ),
+			carouselPerColumn: allDevices( 1 ),
+			navigationArrowPositionType: 'outside',
+		} ),
+		captionsBelow( {
+			imageAspectRatio: allDevices( '4/3' ),
+			navigationArrowPosition: 'top-right',
+		} ),
+	],
 	'post-marquee': [
 		[ 'post-carousel', { ...POSTS, carouselMode: 'marquee' } ],
 	],

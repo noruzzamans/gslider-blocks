@@ -126,6 +126,52 @@ for ( const slug of [ 'image-caption-below', 'image-caption-below-ratio' ] ) {
 	}
 }
 
+test( 'arrows and dots keep off the captions below the images', async ( {
+	page,
+} ) => {
+	await open( page, 'image-caption-below-arrows' );
+	const sliders = page.locator( '.gslider-image-slider-wrapper' );
+	// How far the arrow is from the middle of the image, and the dots from the
+	// end of the longest caption.
+	const distances = () =>
+		sliders.evaluateAll( ( elements ) =>
+			elements.map( ( slider ) => {
+				const box = ( selector ) =>
+					slider.querySelector( selector ).getBoundingClientRect();
+				const image = box( '.gslider-image-item' );
+				const arrow = box( '.swiper-button-next' );
+				const ends = [
+					...slider.querySelectorAll(
+						'.gslider-image-slider-caption'
+					),
+				].map( ( caption ) => caption.getBoundingClientRect().bottom );
+				return {
+					arrow: Math.abs(
+						arrow.top +
+							arrow.height / 2 -
+							image.top -
+							image.height / 2
+					),
+					dots:
+						box( '.swiper-pagination-bullet' ).top -
+						Math.max( ...ends ),
+				};
+			} )
+		);
+	// No reload, so this is also the check after a resize.
+	for ( const width of [ 1280, 820, 390 ] ) {
+		await page.setViewportSize( { width, height: 900 } );
+		await expect
+			.poll( async () =>
+				( await distances() )
+					.slice( 0, 3 )
+					.every( ( { arrow, dots } ) => arrow <= 1 && dots >= 0 )
+			)
+			.toBe( true );
+		expect( ( await distances() )[ 3 ].arrow ).toBeGreaterThan( 20 );
+	}
+} );
+
 test.describe( 'on a phone', () => {
 	const { viewport, userAgent, hasTouch, isMobile } = devices[ 'Pixel 7' ];
 	test.use( { viewport, userAgent, hasTouch, isMobile } );
