@@ -351,6 +351,17 @@ foreach ( $as_author['attrs']['images'] as $index => $image ) {
 }
 gslider_slide_images_same( 'An address with &amp; in the block finds its source', $result, $service->add_file_sizes( $html, $as_author ) );
 
+// An open door: one column, and an image that covers the height.
+list( $unfold_html, $unfold ) = gslider_slide_images_saved( 'unfold' );
+$plain = $unfold;
+$plain['attrs'] = array( 'carouselMode' => 'carousel', 'imageFit' => array( 'Desktop' => 'cover' ) ) + $unfold['attrs'];
+unset( $plain['attrs']['imageAspectRatio'] );
+$doors = $sizes_of( $service->add_file_sizes( $unfold_html, $unfold ) );
+gslider_slide_images_same( 'Every door gets sizes but the picture of the video', count( $unfold['attrs']['images'] ) - 1, count( $doors ) );
+gslider_slide_images_same( 'They are those of a covered slide in one column', $sizes_of( $service->add_file_sizes( $unfold_html, $plain ) ), $doors );
+$unfold['attrs']['imageAspectRatio'] = array( 'Desktop' => '1/1', 'Tablet' => '', 'Mobile' => '' );
+gslider_slide_images_same( 'A stored ratio counts for nothing', $doors, $sizes_of( $service->add_file_sizes( $unfold_html, $unfold ) ) );
+
 add_filter( 'gslider_responsive_images', '__return_false' );
 gslider_slide_images_same( 'The filter leaves the sources as saved', $html, $service->add_file_sizes( $html, $block ) );
 remove_all_filters( 'gslider_responsive_images' );

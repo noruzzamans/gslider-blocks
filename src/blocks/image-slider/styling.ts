@@ -48,9 +48,11 @@ import buildSlideButton from './styling/buildSlideButtonStyles';
 import buildSlideOverlays from './styling/buildSlideOverlayStyles';
 import buildSlowZoom from './styling/buildSlowZoomStyles';
 import buildThumbnails from './styling/buildThumbnailStyles';
+import buildUnfold from './styling/buildUnfoldStyles';
 import { withMarquee } from './marquee';
 import { withRows } from './rows';
 import type { ImageSliderAttributes } from './types';
+import { withUnfold } from './unfold';
 import { withVertical } from './vertical';
 
 /**
@@ -59,7 +61,9 @@ import { withVertical } from './vertical';
  * @return CSS string
  */
 const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
-	const attributes = withRows( withVertical( withMarquee( chosen ) ) );
+	const attributes = withRows(
+		withVertical( withMarquee( withUnfold( chosen ) ) )
+	);
 	/** Start All Block Style */
 	const imageSliderCSS = `
         ${ buildGlobalDesktop( attributes ) }
@@ -95,7 +99,7 @@ const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
         ${ buildMarquee( attributes, 'Desktop' ) }${ buildPageFill(
 			attributes,
 			'Desktop'
-		) }
+		) }${ buildUnfold( attributes, 'Desktop' ) }
 
         @media only screen and (max-width: 1024px) {
 
@@ -130,7 +134,7 @@ const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
             ${ buildMarquee( attributes, 'Tablet' ) }${ buildPageFill(
 				attributes,
 				'Tablet'
-			) }
+			) }${ buildUnfold( attributes, 'Tablet' ) }
         }
         
         @media only screen and (max-width: 767px) {
@@ -166,7 +170,7 @@ const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
             ${ buildMarquee( attributes, 'Mobile' ) }${ buildPageFill(
 				attributes,
 				'Mobile'
-			) }
+			) }${ buildUnfold( attributes, 'Mobile' ) }
         }
 
         ${ buildArrowsOff( attributes ) }
