@@ -291,6 +291,108 @@ test( 'image-video-files: one video plays at a time', async ( { page } ) => {
 	await isPaused( 1, true );
 } );
 
+test.describe( 'image-video-autoplay: when a video file ends, the slider', () => {
+	// Longer than two autoplay delays of the page.
+	const WAIT = 2500;
+
+	const start = async ( page, key ) => {
+		const slider = await open(
+			page,
+			'image-video-autoplay',
+			'image-slider'
+		);
+		const slide = slider.track.locator( '.swiper-slide-active' );
+		await expect( slide ).toHaveCount( 1 );
+		if ( key ) {
+			// The focus keeps the slider still.
+			await slider.next.focus();
+			await page.keyboard.press( key );
+			await slider.settle();
+			await slide.getByRole( 'button', { name: 'Play video' } ).focus();
+			await page.keyboard.press( key );
+		} else {
+			await slide.getByRole( 'button', { name: 'Play video' } ).click();
+			await page.mouse.move( 0, 0 );
+		}
+		const video = slider.track.locator( 'video' );
+		await expect( video ).toHaveCount( 1 );
+		await video.evaluate( ( player ) => {
+			player.playbackRate = 4;
+		} );
+		const at = async () => ( await slider.inView() ).join();
+		await slider.settle();
+		return {
+			slider,
+			video,
+			at,
+			ends: () => expect( video ).toHaveJSProperty( 'ended', true ),
+			staysAt: async ( place ) => {
+				await page.waitForTimeout( WAIT );
+				expect( await at() ).toBe( place );
+			},
+		};
+	};
+
+	test( 'moves on, and waits while it is played again', async ( {
+		page,
+	} ) => {
+		const { video, at, ends, staysAt } = await start( page );
+		const place = await at();
+		await ends();
+		// As the player's own play button does, before the slider moves on.
+		await video.evaluate( ( player ) => {
+			player.loop = true;
+			return player.play();
+		} );
+		await staysAt( place );
+		await expect( video ).toHaveJSProperty( 'paused', false );
+
+		await video.evaluate( ( player ) => {
+			player.loop = false;
+		} );
+		await ends();
+		await expect.poll( at ).not.toBe( place );
+		// The space bar belongs to the page again.
+		await page.keyboard.press( 'Space' );
+		await expect( video ).toHaveJSProperty( 'paused', true );
+	} );
+
+	test( 'stays paused after a press on pause', async ( { page } ) => {
+		const { slider, at, ends, staysAt } = await start( page );
+		const place = await at();
+		const button = slider.root.locator( '.gslider-play-pause' );
+		await button.click();
+		await page.mouse.move( 0, 0 );
+		await ends();
+		await staysAt( place );
+		await button.click();
+		await expect.poll( at ).not.toBe( place );
+	} );
+
+	test( 'waits for the keyboard focus', async ( { page } ) => {
+		const { video, at, ends, staysAt } = await start( page, 'Enter' );
+		const place = await at();
+		await expect( video ).toBeFocused();
+		await ends();
+		await staysAt( place );
+		await video.blur();
+		await expect.poll( at ).not.toBe( place );
+	} );
+
+	test( 'waits until it is on the screen again', async ( { page } ) => {
+		const { slider, at, ends, staysAt } = await start( page );
+		const place = await at();
+		await page.evaluate( () =>
+			window.scrollTo( 0, document.body.scrollHeight )
+		);
+		await expect( slider.track ).not.toBeInViewport();
+		await ends();
+		await staysAt( place );
+		await slider.track.scrollIntoViewIfNeeded();
+		await expect.poll( at ).not.toBe( place );
+	} );
+} );
+
 test.describe( 'image-video-background', () => {
 	const openLoops = async ( page, name = 'image-video-background' ) => {
 		const files = [];
