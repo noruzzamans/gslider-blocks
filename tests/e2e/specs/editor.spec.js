@@ -1694,7 +1694,10 @@ test( 'the thumbnails of an image slider move beside it in the settings', async 
 		settings.getByRole( 'button', { name, exact: true } );
 	await option( 'Right' ).click();
 	await expect.poll( () => place( canvas ) ).toBe( 'right' );
-	await option( 'Left' ).focus();
+	await option( 'Below' ).focus();
+	await page.keyboard.press( 'Shift+Tab' );
+	await expect( option( 'Left' ) ).toBeFocused();
+	await expect( option( 'Left' ) ).toHaveCSS( 'outline-style', 'solid' );
 	await page.keyboard.press( 'Enter' );
 	await expect.poll( () => place( canvas ) ).toBe( 'left' );
 	await expect( settings.getByText( 'Strip Width (px)' ) ).toBeVisible();

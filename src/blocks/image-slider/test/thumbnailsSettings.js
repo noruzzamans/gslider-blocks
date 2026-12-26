@@ -110,11 +110,17 @@ it( 'offers a phone one place, and says why', () => {
 it( 'changes the place of one device', () => {
 	show( { deviceType: 'Tablet' } );
 	act( () => options()[ 2 ].click() );
-	expect( setAttributes ).toHaveBeenCalledWith( {
-		thumbnailPosition: {
-			Desktop: 'below',
-			Tablet: 'right',
-			Mobile: 'below',
+	// The shared control also sets `alignmentValue`, which no block declares.
+	const written = setAttributes.mock.calls
+		.map( ( [ { alignmentValue, ...own } ] ) => own )
+		.filter( ( own ) => Object.keys( own ).length > 0 );
+	expect( written ).toEqual( [
+		{
+			thumbnailPosition: {
+				Desktop: 'below',
+				Tablet: 'right',
+				Mobile: 'below',
+			},
 		},
-	} );
+	] );
 } );

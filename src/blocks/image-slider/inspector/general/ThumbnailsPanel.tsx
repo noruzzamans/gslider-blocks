@@ -48,6 +48,7 @@ const ThumbnailsPanel = ( {
 		>
 			<ResponsiveAlignmentControl
 				label={ __( 'Thumbnail Position', 'gslider-blocks' ) }
+				className="gslider-image-slider-thumbs-position"
 				options={ THUMBNAIL_POSITION_OPTIONS.filter(
 					( { value } ) => ! isPhone || value === 'below'
 				) }
