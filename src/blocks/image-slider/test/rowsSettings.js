@@ -151,6 +151,16 @@ it( 'shows the settings of a slider that slides, whatever effect is stored', () 
 	expect( text ).toContain( 'rewinds instead' );
 } );
 
+it( 'offers to center few slides where the row has an end', () => {
+	const offers = ( settings ) =>
+		show( CarouselSettingsPanel, settings ).includes( 'Center Few Slides' );
+	expect( offers( {} ) ).toBe( false );
+	expect( offers( { infiniteLoop: false } ) ).toBe( true );
+	expect(
+		offers( { infiniteLoop: false, carouselRows: devices( 1, 2 ) } )
+	).toBe( false );
+} );
+
 it.each( [ 'fade', 'cards', 'creative', 'coverflow' ] )(
 	'says that the effect %s is Slide with rows',
 	( carouselEffect ) => {

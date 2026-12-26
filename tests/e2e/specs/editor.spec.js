@@ -1580,6 +1580,94 @@ test( 'the slides of an image slider get the width of their image in its setting
 	await expect.poll( () => widths( page ) ).toBe( 1 );
 } );
 
+test( 'few images move to the middle of an image slider in its settings', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	const image = ( number ) => ( {
+		id: number,
+		url: '/wp-content/plugins/gslider-blocks/assets/images/patterns/product-1.svg',
+		alt: `Alt ${ number }`,
+	} );
+	await page.evaluate(
+		( images ) => {
+			const { createBlock } = window.wp.blocks;
+			const { dispatch } = window.wp.data;
+			dispatch( 'core/block-editor' ).insertBlock(
+				createBlock( 'gslider-blocks/image-slider', {
+					images,
+					carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+				} )
+			);
+			dispatch( 'core/edit-post' ).openGeneralSidebar(
+				'edit-post/block'
+			);
+		},
+		[ image( 1 ), image( 2 ) ]
+	);
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const settings = page.locator( '.block-editor-block-inspector' );
+	// The empty places before and after the images, in slides.
+	const room = ( root ) =>
+		root
+			.locator( '.gslider-image-slider-wrapper > .swiper-initialized' )
+			.evaluate( ( slider ) => {
+				const frame = slider.getBoundingClientRect();
+				const boxes = [
+					...slider.querySelectorAll( '.swiper-slide' ),
+				].map( ( slide ) => slide.getBoundingClientRect() );
+				return [
+					boxes[ 0 ].left - frame.left,
+					frame.right - boxes[ boxes.length - 1 ].right,
+				].map( ( side ) =>
+					Number( ( side / boxes[ 0 ].width ).toFixed( 1 ) )
+				);
+			} );
+	const panel = settings.getByRole( 'button', {
+		name: 'Carousel Settings',
+		exact: true,
+	} );
+	if ( ( await panel.getAttribute( 'aria-expanded' ) ) !== 'true' ) {
+		await panel.click();
+	}
+	const toggle = settings.getByLabel( 'Center Few Slides', { exact: true } );
+	await expect( toggle ).toHaveCount( 0 );
+	await settings.getByLabel( 'Infinite Loop', { exact: true } ).click();
+	await expect.poll( () => room( canvas ) ).toEqual( [ 0, 1 ] );
+	await toggle.click();
+	await expect.poll( () => room( canvas ) ).toEqual( [ 0.5, 0.5 ] );
+
+	const setImages = ( images ) =>
+		page.evaluate( ( value ) => {
+			const { dispatch, select } = window.wp.data;
+			const [ block ] = select( 'core/block-editor' ).getBlocks();
+			dispatch( 'core/block-editor' ).updateBlockAttributes(
+				block.clientId,
+				{ images: value }
+			);
+		}, images );
+	await setImages( [ 1, 2, 3, 4 ].map( image ) );
+	await expect.poll( () => room( canvas ) ).toEqual( [ 0, -1 ] );
+	await setImages( [ image( 1 ) ] );
+	await expect.poll( () => room( canvas ) ).toEqual( [ 1, 1 ] );
+
+	const { id, link } = await page.evaluate( async () => {
+		const { dispatch, select } = window.wp.data;
+		dispatch( 'core/editor' ).editPost( {
+			title: 'Few',
+			status: 'publish',
+		} );
+		await dispatch( 'core/editor' ).savePost();
+		return select( 'core/editor' ).getCurrentPost();
+	} );
+	await page.goto( `/wp-admin/post.php?post=${ id }&action=edit` );
+	await editorReady( page );
+	await expect.poll( () => room( canvas ) ).toEqual( [ 1, 1 ] );
+	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
+	await page.goto( link );
+	await expect.poll( () => room( page ) ).toEqual( [ 1, 1 ] );
+} );
+
 test( 'an image slider gets two rows in its settings', async ( { page } ) => {
 	await openEditor( page, '/wp-admin/post-new.php' );
 	await page.evaluate( () => {

@@ -86,6 +86,7 @@ return [
 	'infiniteLoop' => true,
 	'rewind' => false,
 	'centeredSlides' => false,
+	'centerFewSlides' => false,
 	'enableRandomOrder' => false,
 	'allowTouchMove' => true,
 	'freeMode' => false,

@@ -13,6 +13,7 @@ import { splitClasses } from './captionSplit';
 import { withDeviceImages } from './deviceImages';
 import { hasImageOverlay, slideOverlayClass } from './imageOverlay';
 import { lightboxOptionsToSave } from './lightboxOptions';
+import { centersFewSlides } from './fewSlides';
 import { isMarquee, withMarquee } from './marquee';
 import { showsPlayPause } from './playPause';
 import presetClass from './presetClass';
@@ -56,6 +57,7 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 	const vertical = isVertical( chosen );
 	const attributes = withRows( withVertical( withMarquee( chosen ) ) );
 	const rows = slideRows( attributes );
+	const centersFew = centersFewSlides( chosen );
 	const {
 		blockId,
 		carouselAutoWidth,
@@ -155,7 +157,9 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 			hasImageOverlay( attributes ) ? ' has-image-overlay' : ''
 		}${ rows ? ' has-rows' : '' }${
 			thumbnailStrip ? sideThumbsClasses( sideThumbs( attributes ) ) : ''
-		}${ splitClasses( attributes ) }${ presetClass( chosen ) }`,
+		}${ splitClasses( attributes ) }${
+			centersFew ? ' has-few-centered' : ''
+		}${ presetClass( chosen ) }`,
 		...( globalID ? { id: globalID } : {} ),
 	} );
 
@@ -344,6 +348,7 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 			direction: 'vertical',
 			touchReleaseOnEdges: true,
 		} ),
+		...( centersFew && { centerInsufficientSlides: true } ),
 	} );
 
 	/**

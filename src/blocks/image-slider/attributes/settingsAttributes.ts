@@ -124,6 +124,10 @@ const settingsAttributes = {
 		type: 'boolean',
 		default: false,
 	},
+	centerFewSlides: {
+		type: 'boolean',
+		default: false,
+	},
 	enableRandomOrder: {
 		type: 'boolean',
 		default: false,

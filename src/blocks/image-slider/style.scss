@@ -818,6 +818,19 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
 	}
 }
 
+// Few slides stand in the middle before Swiper puts them there. `safe` leaves a
+// row that does not fit at its start. This stays below the vertical rules, as
+// they set the gap.
+.gslider-image-slider-wrapper.has-few-centered > .swiper:not(.swiper-initialized, .gslider-post-thumbs) > .swiper-wrapper {
+	justify-content: safe center;
+
+	// The gap after the last slide would move the row to the side.
+	> .swiper-slide:last-child {
+		margin-inline-end: 0;
+		margin-block-end: 0;
+	}
+}
+
 .gslider-image-slider-wrapper.has-rows {
 
 	// The slider has the height of its rows. It is a grid, and its own row would

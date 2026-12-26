@@ -2539,6 +2539,124 @@ for ( const width of [ 1280, 390 ] ) {
 	} );
 }
 
+test.describe( 'few images stand in the middle of their slider', () => {
+	const wrappers = '.gslider-image-slider-wrapper';
+	/**
+	 * Where the row of each slider stands: the room before it and after it, and
+	 * whether an arrow shows.
+	 *
+	 * @param {Object} page Playwright page.
+	 * @return {Promise<Object[]>} One entry per slider.
+	 */
+	const rows = ( page ) =>
+		page.locator( wrappers ).evaluateAll( ( sliders ) =>
+			sliders.map( ( slider ) => {
+				const isColumn =
+					window.getComputedStyle(
+						slider.querySelector( '.swiper-wrapper' )
+					).flexDirection === 'column';
+				const [ start, end ] = isColumn
+					? [ 'top', 'bottom' ]
+					: [ 'left', 'right' ];
+				const frame = slider
+					.querySelector( '.swiper' )
+					.getBoundingClientRect();
+				const boxes = [
+					...slider.querySelectorAll( '.swiper-slide' ),
+				].map( ( slide ) => slide.getBoundingClientRect() );
+				return {
+					before: Math.round(
+						Math.min( ...boxes.map( ( box ) => box[ start ] ) ) -
+							frame[ start ]
+					),
+					after: Math.round(
+						frame[ end ] -
+							Math.max( ...boxes.map( ( box ) => box[ end ] ) )
+					),
+					hasArrows: slider
+						.querySelector( '.swiper-button-next' )
+						.checkVisibility(),
+				};
+			} )
+		);
+	// The sliders whose images all fit, by their place on the page.
+	const FITS = {
+		1280: [ true, true, true, false, true, true, true ],
+		820: [ true, true, false, false, true, true, true ],
+		390: [ true, false, false, false, true, true, true ],
+	};
+	const expectPlaces = async ( page, width ) => {
+		await expect( page.locator( '.swiper-initialized' ) ).toHaveCount( 7 );
+		await expect
+			.poll( async () =>
+				( await rows( page ) ).map( ( { hasArrows } ) => ! hasArrows )
+			)
+			.toEqual( FITS[ width ] );
+		for ( const [ index, { before, after } ] of (
+			await rows( page )
+		).entries() ) {
+			if ( FITS[ width ][ index ] ) {
+				expect( Math.abs( before - after ) ).toBeLessThanOrEqual( 1 );
+				expect( before ).toBeGreaterThanOrEqual( 0 );
+			} else {
+				expect( before ).toBe( 0 );
+				expect( after ).toBeLessThan( -20 );
+			}
+		}
+	};
+
+	for ( const dir of [ 'ltr', 'rtl' ] ) {
+		test( `without a jump at the start: ${ dir }`, async ( { page } ) => {
+			await page.route( '**/image-few-centered/', async ( route ) => {
+				const response = await route.fetch();
+				await route.fulfill( {
+					response,
+					body: ( await response.text() ).replace(
+						'<html ',
+						`<html dir="${ dir }" `
+					),
+				} );
+			} );
+			for ( const width of [ 1280, 820, 390 ] ) {
+				await page.setViewportSize( { width, height: 900 } );
+				await page.route( /swiper-bundle\.min\.js/, ( route ) =>
+					route.abort()
+				);
+				await page.goto( '/image-few-centered/' );
+				const places = ( all ) =>
+					all.map( ( { before, after } ) => [ before, after ] );
+				const early = places( await rows( page ) );
+				await page.unroute( /swiper-bundle\.min\.js/ );
+				await page.goto( '/image-few-centered/' );
+				await expect(
+					page.locator( '.swiper-initialized' )
+				).toHaveCount( 7 );
+				const started = places( await rows( page ) );
+				started
+					.flat()
+					.forEach( ( place, index ) =>
+						expect(
+							Math.abs( place - early.flat()[ index ] )
+						).toBeLessThanOrEqual( 1 )
+					);
+				if ( dir === 'ltr' ) {
+					await expectPlaces( page, width );
+				}
+			}
+		} );
+	}
+
+	test( 'and follow the window', async ( { page } ) => {
+		await page.goto( '/image-few-centered/' );
+		// The theme gives the slider one width at 820 and 1280, and Swiper reads
+		// its breakpoints again only with another one. So there is a phone between.
+		for ( const width of [ 1280, 390, 820, 390, 1280 ] ) {
+			await page.setViewportSize( { width, height: 900 } );
+			await expectPlaces( page, width );
+		}
+	} );
+} );
+
 test.describe( 'an image slider with too few slides for a loop', () => {
 	// Every slide of the slider, in the order of the page.
 	const order = ( slider ) =>

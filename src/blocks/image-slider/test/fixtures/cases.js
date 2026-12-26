@@ -697,6 +697,11 @@ export const savedCases = [
 	slider( 'rewind', { rewind: true, infiniteLoop: false } ),
 	slider( 'rewind-with-loop', { rewind: true, infiniteLoop: true } ),
 	slider( 'centered', { centeredSlides: true } ),
+	slider( 'few-centered', {
+		centerFewSlides: true,
+		infiniteLoop: false,
+		carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1.2 },
+	} ),
 	slider( 'random-order', { enableRandomOrder: true } ),
 	slider( 'random-order-lightbox', {
 		enableRandomOrder: true,
