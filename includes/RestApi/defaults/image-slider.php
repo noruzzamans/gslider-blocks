@@ -66,6 +66,12 @@ return [
 	'stopOnLastSlide' => false,
 	'reverseDirection' => false,
 	'carouselEffect' => 'slide',
+	'kenBurnsEffect' => 'none',
+	'kenBurnsScale' => [
+		'Desktop' => 1.15,
+		'Tablet' => 1.15,
+		'Mobile' => 1.15,
+	],
 	'mousewheelControl' => false,
 	'keyboardNavigation' => false,
 	'paginationType' => 'bullets',

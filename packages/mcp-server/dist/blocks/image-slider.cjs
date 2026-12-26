@@ -170,6 +170,20 @@ var settingsAttributes = {
     type: "string",
     default: "slide"
   },
+  /** Slow zoom on the active slide: `none`, `in` or `out`. */
+  kenBurnsEffect: {
+    type: "string",
+    default: "none"
+  },
+  /** The larger scale of that zoom. */
+  kenBurnsScale: {
+    type: "object",
+    default: {
+      Desktop: 1.15,
+      Tablet: 1.15,
+      Mobile: 1.15
+    }
+  },
   mousewheelControl: {
     type: "boolean",
     default: false
@@ -2886,6 +2900,11 @@ var captionClasses = (attributes2) => {
 };
 var captionClasses_default = captionClasses;
 
+// ../../src/blocks/image-slider/slowZoom.ts
+var hasSlowZoom = ({
+  kenBurnsEffect
+}) => kenBurnsEffect === "in" || kenBurnsEffect === "out";
+
 // ../../src/blocks/image-slider/save.tsx
 var import_jsx_runtime2 = require("react/jsx-runtime");
 var VIDEO_ID_PATTERNS = {
@@ -2942,7 +2961,7 @@ function Save({ attributes: attributes2 }) {
   } = attributes2;
   const trimmedGlobalClass = globalClass?.trim();
   const blockProps = import_block_editor.useBlockProps.save({
-    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}`,
+    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}`,
     ...globalID ? { id: globalID } : {}
   });
   const captionEnabled = {
@@ -4881,6 +4900,44 @@ var buildPaginationMobile = (attributes2) => {
 	`;
 };
 
+// ../../src/blocks/image-slider/styling/buildSlowZoomStyles.ts
+var POSITION = /^(top|center|bottom) (left|center|right)$/;
+var durationOf = (attributes2, device) => {
+  const { autoplay, autoplayDelay, speed } = attributes2;
+  if (!autoplay) {
+    return "5s";
+  }
+  const delay = Number(autoplayDelay?.[device]) || 1e3;
+  return `${delay + (Number(speed?.[device]) || 800)}ms`;
+};
+var buildSlowZoom = (attributes2, device) => {
+  if (!hasSlowZoom(attributes2)) {
+    return "";
+  }
+  const {
+    blockId,
+    carouselPerColumn,
+    imagePosition,
+    kenBurnsEffect,
+    kenBurnsScale
+  } = attributes2;
+  const scale = Number(kenBurnsScale?.[device]) || 1.15;
+  const position = imagePosition?.[device];
+  const isOut = kenBurnsEffect === "out";
+  const columns = Number(carouselPerColumn?.[device]) || (device === "Mobile" ? 1 : 2);
+  const rest = columns < 2 ? `scale(${scale})` : "none";
+  return `
+        .${blockId}.gslider-image-slider-wrapper {
+            --gslider-ken-burns-from: ${isOut ? scale : 1};
+            --gslider-ken-burns-to: ${isOut ? 1 : scale};
+            --gslider-ken-burns-duration: ${durationOf(attributes2, device)};
+            ${isOut ? `--gslider-slow-zoom-rest: ${rest};` : ""}
+            ${POSITION.test(position) ? `--gslider-ken-burns-origin: ${position};` : ""}
+        }
+	`;
+};
+var buildSlowZoomStyles_default = buildSlowZoom;
+
 // ../../src/blocks/image-slider/styling.ts
 var generateImageSliderStyle = (attributes2) => {
   const imageSliderCSS = `
@@ -4898,6 +4955,8 @@ var generateImageSliderStyle = (attributes2) => {
 
         ${buildPaginationDesktop(attributes2)}
 
+        ${buildSlowZoomStyles_default(attributes2, "Desktop")}
+
         @media only screen and (max-width: 1024px) {
 
             ${buildGlobalTablet(attributes2)}
@@ -4913,6 +4972,8 @@ var generateImageSliderStyle = (attributes2) => {
             ${buildNavigationTablet(attributes2)}
 
             ${buildPaginationTablet(attributes2)}
+
+            ${buildSlowZoomStyles_default(attributes2, "Tablet")}
         }
         
         @media only screen and (max-width: 767px) {
@@ -4930,6 +4991,8 @@ var generateImageSliderStyle = (attributes2) => {
             ${buildNavigationMobile(attributes2)}
 
             ${buildPaginationMobile(attributes2)}
+
+            ${buildSlowZoomStyles_default(attributes2, "Mobile")}
         }
     `;
   return `${imageSliderCSS}`.replace(/\s+/g, " ").trim();
