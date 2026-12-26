@@ -1,0 +1,596 @@
+/**
+ * The pages the browser tests open, one per slider.
+ *
+ * The markup comes from the block generator of `packages/mcp-server`, which
+ * runs each block's own save and style code, so a page holds what the editor
+ * would save today. A page of an older version is read from `content/`.
+ */
+import { readFileSync } from 'fs';
+import { handleGenerateBlock } from '../../../packages/mcp-server/dist/tools/generate-block.js';
+
+const IMAGES = '/wp-content/plugins/gslider-blocks/assets/images/patterns';
+
+/** A slide takes only a whole address. server.mjs puts the clip there. */
+const CLIP = `http://127.0.0.1:${
+	process.env.E2E_PORT || '9400'
+}/gslider-e2e/clip.webm`;
+
+const allDevices = ( value ) => ( {
+	Desktop: value,
+	Tablet: value,
+	Mobile: value,
+} );
+
+const times = ( count, callback ) =>
+	Array.from( { length: count }, ( _, index ) => callback( index + 1 ) );
+
+/** Seven items: an odd count leaves an uneven last page of two columns. */
+const POSTS = { postsPerPage: allDevices( 7 ) };
+const PRODUCTS = { productsPerPage: allDevices( 7 ) };
+const ONE_COLUMN = { carouselPerColumn: allDevices( 1 ) };
+
+/**
+ * A step of 0 is a full page. Two columns do not loop with seven items, one
+ * column does: a resize switches between the two.
+ */
+const FULL_PAGE_STEP = {
+	carouselPerColumn: { Desktop: 2, Tablet: 2, Mobile: 1 },
+	slidesPerStep: allDevices( 0 ),
+};
+
+const VERTICAL = {
+	carouselDirection: 'vertical',
+	carouselVerticalHeight: allDevices( 500 ),
+};
+
+const SLIDES = {
+	base: times( 5, ( n ) => ( {
+		title: `Slide ${ n }`,
+		description: `Description ${ n }`,
+		backgroundImageUrl: `${ IMAGES }/hero-slide-${ ( n % 4 ) + 1 }.svg`,
+	} ) ),
+	'image-slider': times( 6, ( n ) => ( {
+		url: `${ IMAGES }/product-${ n }.svg`,
+		alt: `Image ${ n }`,
+		caption: `Caption ${ n }`,
+		link: '/ready/',
+	} ) ),
+	'logo-carousel': times( 6, ( n ) => ( {
+		url: `${ IMAGES }/logo-${ n }.svg`,
+		alt: `Logo ${ n }`,
+	} ) ),
+	testimonial: times( 5, ( n ) => ( {
+		testimonialTitle: `Review ${ n }`,
+		testimonialText: `Review text ${ n }.`,
+		authorName: `Author ${ n }`,
+		rating: 5,
+	} ) ),
+	'flexi-content': times( 4, ( n ) => ( {
+		blocks: [ { type: 'paragraph', text: `Flexi slide ${ n }` } ],
+	} ) ),
+};
+
+const IMAGE_LIGHTBOX = [
+	'image-slider',
+	{
+		enableLightbox: allDevices( true ),
+		showCaption: { Desktop: true, Tablet: false, Mobile: false },
+		autoplay: true,
+		autoplayDelay: allDevices( 2000 ),
+	},
+];
+
+const imageColumns = ( infiniteLoop ) => [
+	'image-slider',
+	{
+		enableLightbox: allDevices( true ),
+		infiniteLoop,
+		carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+	},
+];
+
+/** As the editor sets it up. One long caption, and one image without any. */
+const captionsBelow = ( attributes ) => [
+	'image-slider',
+	{
+		showCaption: allDevices( true ),
+		imageCaptionPosition: 'below',
+		imageCaptionColor: '#1e1e1e',
+		imageCaptionNormalClassicColor: '#00000000',
+		imageFit: { Desktop: 'cover', Tablet: '', Mobile: '' },
+		carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+		...attributes,
+	},
+	times( 6, ( n ) => ( {
+		url: `${ IMAGES }/hero-slide-${ ( n % 4 ) + 1 }.svg`,
+		alt: `Image ${ n }`,
+		caption:
+			[ 'Long caption. '.repeat( 20 ), '' ][ n - 1 ] ?? `Caption ${ n }`,
+	} ) ),
+];
+
+/** Saved by version 1.2.3 with autoplay, but a slide each second. */
+const AUTOPLAY_1_2_3 = readFileSync(
+	new URL(
+		'../../../src/blocks/image-slider/test/fixtures/content/1.2.3-carousel.html',
+		import.meta.url
+	),
+	'utf8'
+).replaceAll( ':60000', ':1000' );
+
+const PARAGRAPH =
+	'<!-- wp:paragraph --><p>Text beside the slider</p><!-- /wp:paragraph -->';
+
+/**
+ * Page slug: the blocks on it, each as [ block, attributes, slides ] or as
+ * saved markup, or the name of a file in `content/` that holds the saved
+ * content of the page.
+ * Without slides of its own a block gets those of `SLIDES`.
+ */
+const PAGES = {
+	base: [ [ 'base' ] ],
+	'image-slider': [ [ 'image-slider' ] ],
+	'logo-carousel': [ [ 'logo-carousel' ] ],
+	testimonial: [ [ 'testimonial' ] ],
+	'flexi-content': [ [ 'flexi-content' ] ],
+	'news-ticker': [ [ 'news-ticker' ] ],
+	'post-carousel': [ [ 'post-carousel', POSTS ] ],
+	'product-carousel': [ [ 'product-carousel', PRODUCTS ] ],
+
+	'post-full-page-step': [
+		[ 'post-carousel', { ...POSTS, ...FULL_PAGE_STEP } ],
+	],
+	'product-full-page-step': [
+		[ 'product-carousel', { ...PRODUCTS, ...FULL_PAGE_STEP } ],
+	],
+	'post-vertical': [ [ 'post-carousel', { ...POSTS, ...VERTICAL } ] ],
+	'product-vertical': [
+		[ 'product-carousel', { ...PRODUCTS, ...VERTICAL } ],
+	],
+	'post-thumbnails': [
+		[ 'post-carousel', { ...POSTS, ...ONE_COLUMN, showThumbsNav: true } ],
+	],
+	'post-autoplay': [
+		[
+			'post-carousel',
+			{ ...POSTS, autoplay: true, autoplayDelay: allDevices( 1000 ) },
+		],
+	],
+	'image-autoplay': [
+		[
+			'image-slider',
+			{ autoplay: true, autoplayDelay: allDevices( 1000 ) },
+		],
+	],
+	'image-play-pause': [
+		[
+			'image-slider',
+			{
+				autoplay: true,
+				showPlayPause: true,
+				autoplayDelay: allDevices( 1000 ),
+			},
+		],
+	],
+	// The image of the active slide zooms slowly.
+	'image-ken-burns': [
+		[
+			'image-slider',
+			{
+				carouselPerColumn: allDevices( 1 ),
+				carouselEffect: 'fade',
+				kenBurnsEffect: 'in',
+			},
+		],
+	],
+	// Saved before the button. filters.php keeps it off on
+	// the second page.
+	'image-autoplay-released': [ AUTOPLAY_1_2_3 ],
+	'image-autoplay-released-off': [ AUTOPLAY_1_2_3 ],
+	'image-links-loop': [
+		[
+			'image-slider',
+			{
+				enableimageLinks: true,
+				enableLightbox: allDevices( false ),
+				infiniteLoop: true,
+				carouselPerColumn: allDevices( 1 ),
+			},
+		],
+	],
+	'image-captions': [
+		[
+			'image-slider',
+			{
+				showCaption: allDevices( true ),
+				enableLightbox: allDevices( true ),
+			},
+		],
+	],
+	'image-caption-hover': [
+		[
+			'image-slider',
+			{
+				showCaption: allDevices( true ),
+				imageCaptionPosition: 'hover',
+				carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+			},
+			times( 6, ( n ) => ( {
+				url: `${ IMAGES }/hero-slide-${ ( n % 4 ) + 1 }.svg`,
+				alt: `Image ${ n }`,
+				caption: `Caption ${ n }`,
+			} ) ),
+		],
+		// The gradient takes the place of the hover color.
+		[
+			'image-slider',
+			{
+				showCaption: allDevices( true ),
+				imageCaptionPosition: 'hover',
+				imageCaptionGradient: true,
+				imageCaptionHoverClassicColor: '#ff0000',
+			},
+		],
+	],
+	'image-caption-below': [ captionsBelow( {} ) ],
+	'image-caption-below-ratio': [
+		captionsBelow( { imageAspectRatio: allDevices( '4/3' ) } ),
+	],
+	// The size of the images is known in three ways. The last one keeps its
+	// arrows in the corner.
+	'image-caption-below-arrows': [
+		captionsBelow( { paginationPositionType: 'inside' } ),
+		captionsBelow( {
+			imageAspectRatio: allDevices( '4/3' ),
+			paginationPositionType: 'inside',
+			dynamicBullets: true,
+			slidesPerStep: { Desktop: 3, Tablet: 1, Mobile: 1 },
+		} ),
+		captionsBelow( {
+			layoutHeight: allDevices( 120 ),
+			carouselPerColumn: allDevices( 1 ),
+			navigationArrowPositionType: 'outside',
+		} ),
+		captionsBelow( {
+			imageAspectRatio: allDevices( '4/3' ),
+			navigationArrowPosition: 'top-right',
+		} ),
+	],
+	'post-marquee': [
+		[ 'post-carousel', { ...POSTS, carouselMode: 'marquee' } ],
+	],
+	// A stored gap, which these effects do not use.
+	...Object.fromEntries(
+		[ 'fade', 'flip', 'cube', 'cards', 'creative' ].map( ( effect ) => [
+			`image-${ effect }`,
+			[
+				[
+					'image-slider',
+					{
+						carouselEffect: effect,
+						carouselPerColumn: allDevices( 1 ),
+						carouselPerColumnGap: allDevices( 20 ),
+						enableimageLinks: true,
+						enableLightbox: allDevices( false ),
+						// Depth puts the hidden slides behind the shown one.
+						...( effect === 'creative' && {
+							creativeTransitionStyle: 'depth',
+						} ),
+						infiniteLoop: true,
+					},
+				],
+			],
+		] )
+	),
+	// Every hover value differs from its default.
+	'image-hover': [
+		[
+			'image-slider',
+			{
+				imageLinkHoverEffect: 'both',
+				imageLinkHoverOpacity: { Desktop: 0.3, Tablet: 0.4, Mobile: 0.5 },
+				imageLinkHoverScale: { Desktop: 1.4, Tablet: 1.3, Mobile: 1.2 },
+			},
+		],
+	],
+	'logo-hover': [
+		[
+			'logo-carousel',
+			{
+				logoLinkHoverEffect: 'both',
+				logoLinkHoverOpacity: { Desktop: 0.3, Tablet: 0.4, Mobile: 0.5 },
+				logoLinkHoverScale: { Desktop: 1.4, Tablet: 1.3, Mobile: 1.2 },
+			},
+		],
+	],
+	'image-ratio': [
+		[
+			'image-slider',
+			{
+				carouselPerColumn: allDevices( 3 ),
+				carouselPerColumnGap: allDevices( 20 ),
+				imageAspectRatio: { Desktop: '16/9', Tablet: '', Mobile: '' },
+			},
+		],
+		[
+			'image-slider',
+			{
+				layoutHeight: { Desktop: 300, Tablet: 300, Mobile: 300 },
+				imageFit: { Desktop: 'cover', Tablet: '', Mobile: '' },
+				imagePosition: {
+					Desktop: 'top center',
+					Tablet: '',
+					Mobile: '',
+				},
+			},
+		],
+	],
+	'image-row': [
+		'<!-- wp:group {"layout":{"type":"flex","flexWrap":"nowrap"}} --><div class="wp-block-group">',
+		[ 'image-slider' ],
+		`${ PARAGRAPH }</div><!-- /wp:group -->`,
+	],
+	// The grid of a theme, with the slider inside a cell.
+	'image-grid': [
+		'<!-- wp:html --><style>.e2e-grid { display: grid; grid-template-columns: repeat(2, 1fr); }</style><!-- /wp:html -->',
+		'<!-- wp:group {"className":"e2e-grid"} --><div class="wp-block-group e2e-grid"><!-- wp:group --><div class="wp-block-group">',
+		[ 'image-slider' ],
+		`</div><!-- /wp:group -->${ PARAGRAPH }</div><!-- /wp:group -->`,
+	],
+	// A part of the next slide shows on the phone and on the desktop.
+	'image-peek': [
+		[
+			'image-slider',
+			{
+				infiniteLoop: true,
+				carouselPerColumn: {
+					Desktop: '2.5',
+					Tablet: '2',
+					Mobile: '1.2',
+				},
+			},
+		],
+	],
+	// The active slide in the middle, with a part of both neighbours.
+	'image-centered': [
+		[
+			'image-slider',
+			{
+				infiniteLoop: true,
+				centeredSlides: true,
+				carouselPerColumn: {
+					Desktop: '1.4',
+					Tablet: '1.4',
+					Mobile: '1.2',
+				},
+			},
+		],
+	],
+	// Pages of two. Seven slides do not fill the last one, so it rewinds.
+	'image-step': [
+		[
+			'image-slider',
+			{ ...FULL_PAGE_STEP, infiniteLoop: true },
+			times( 7, ( n ) => ( {
+				...SLIDES[ 'image-slider' ][ ( n - 1 ) % 6 ],
+				alt: `Image ${ n }`,
+				caption: `Caption ${ n }`,
+			} ) ),
+		],
+	],
+	// From the last slide back to the first, without a loop.
+	'image-rewind': [
+		[ 'image-slider', { infiniteLoop: false, rewind: true } ],
+	],
+	// The second slide plays a video file.
+	'image-video-file': [
+		[
+			'image-slider',
+			{ showThumbnails: allDevices( true ) },
+			SLIDES[ 'image-slider' ]
+				.slice( 0, 3 )
+				.map( ( slide, index ) =>
+					index === 1
+						? { ...slide, videoSource: 'file', videoFileUrl: CLIP }
+						: slide
+				),
+		],
+	],
+	'image-thumbnails': [
+		[ 'image-slider', { showThumbnails: allDevices( true ) } ],
+	],
+	'image-thumbnails-random': [
+		[
+			'image-slider',
+			{ showThumbnails: allDevices( true ), enableRandomOrder: true },
+		],
+	],
+	// Shuffled in the browser on each view.
+	'image-random': [
+		[
+			'image-slider',
+			{
+				enableRandomOrder: true,
+				enableLazyLoad: true,
+				enableLightbox: allDevices( true ),
+			},
+		],
+	],
+	// Links to single slides, on a slider below the first screen.
+	'image-hash': [
+		'<!-- wp:html --><div style="height: 1500px"></div><!-- /wp:html -->',
+		[
+			'image-slider',
+			{ enableHashNavigation: true },
+			SLIDES[ 'image-slider' ].slice( 0, 4 ).map( ( slide, index ) => ( {
+				...slide,
+				...[ { slideHash: 'first' }, { slideHash: 'second' }, { slideHash: 'third' } ][
+					index
+				],
+			} ) ),
+		],
+	],
+	// Too few slides for a loop: at every width, and on the desktop only.
+	'image-few-slides': [
+		[
+			'image-slider',
+			{
+				infiniteLoop: true,
+				carouselPerColumn: { Desktop: 2, Tablet: 2, Mobile: '1.2' },
+			},
+			SLIDES[ 'image-slider' ].slice( 0, 2 ),
+		],
+	],
+	'image-loop-or-rewind': [
+		[
+			'image-slider',
+			{
+				infiniteLoop: true,
+				carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+			},
+			SLIDES[ 'image-slider' ].slice( 0, 3 ),
+		],
+	],
+	// Nothing but the links in the slides takes the keyboard focus.
+	...Object.fromEntries(
+		[ 1, 3 ].flatMap( ( count ) =>
+			[ true, false ].map( ( infiniteLoop ) => [
+				`image-no-controls-${ count }-${
+					infiniteLoop ? 'loop' : 'end'
+				}`,
+				[
+					[
+						'image-slider',
+						{
+							enableimageLinks: true,
+							enableLightbox: allDevices( false ),
+							showNavigation: allDevices( false ),
+							showPagination: allDevices( false ),
+							infiniteLoop,
+							carouselPerColumn: allDevices( count ),
+							autoplay: true,
+							showPlayPause: false,
+							autoplayDelay: allDevices( 1000 ),
+						},
+					],
+				],
+			] )
+		)
+	),
+	// The slider is an item in a flex row of a theme and shows all its images.
+	...Object.fromEntries(
+		[ 1, 3 ].map( ( count ) => [
+			`image-flex-${ count }`,
+			[
+				'<!-- wp:html --><style>.e2e-flex { display: flex; gap: 20px; }</style><!-- /wp:html -->',
+				'<!-- wp:group {"className":"e2e-flex"} --><div class="wp-block-group e2e-flex">',
+				[
+					'image-slider',
+					{ carouselPerColumn: allDevices( count ) },
+					times( count, ( n ) => ( {
+						url: `${ IMAGES }/hero-slide-${ n }.svg`,
+						alt: `Wide image ${ n }`,
+					} ) ),
+				],
+				`${ PARAGRAPH }</div><!-- /wp:group -->`,
+			],
+		] )
+	),
+	// The same file as filtered-image-slider-1-2-3-icon-arrows, not filtered.
+	'image-icon-arrows':
+		'../../../../src/blocks/image-slider/test/fixtures/content/1.2.3-icon-arrows.html',
+	'image-lightbox': [ IMAGE_LIGHTBOX ],
+	// filters.php keeps the previous lightbox on this page.
+	'image-lightbox-legacy': [ IMAGE_LIGHTBOX ],
+	'image-flexi-lightbox': [
+		IMAGE_LIGHTBOX,
+		[
+			'flexi-content',
+			{ enableSlideLightbox: allDevices( true ) },
+			times( 4, ( n ) => ( {
+				blocks: [
+					{
+						type: 'image',
+						url: `${ IMAGES }/logo-${ n }.svg`,
+						alt: `Flexi image ${ n }`,
+					},
+				],
+			} ) ),
+		],
+	],
+	'image-lightbox-columns': [ imageColumns( false ) ],
+	'image-lightbox-columns-loop': [ imageColumns( true ) ],
+	// Three images and a YouTube video, saved in the editor by version 1.2.5.
+	'image-lightbox-video': 'image-lightbox-video.html',
+	'image-lightbox-devices': [
+		[
+			'image-slider',
+			{
+				enableLightbox: { Desktop: true, Tablet: false, Mobile: false },
+				enableimageLinks: true,
+				imageLinkTarget: '_self',
+			},
+		],
+	],
+	// Saved in the editor by version 1.2.1, the last one with a single lightbox
+	// switch for all devices. Only the image addresses were changed.
+	'image-lightbox-old': 'image-lightbox-old.html',
+	'two-sliders': [
+		[ 'post-carousel', POSTS ],
+		[ 'product-carousel', PRODUCTS ],
+	],
+	...Object.fromEntries(
+		[ 'fade', 'cube', 'flip', 'coverflow', 'cards' ].map( ( effect ) => [
+			`post-${ effect }`,
+			[
+				[
+					'post-carousel',
+					{ ...POSTS, ...ONE_COLUMN, carouselEffect: effect },
+				],
+			],
+		] )
+	),
+};
+
+const buildBlock = async ( [
+	blockSlug,
+	attributes = {},
+	slides = SLIDES[ blockSlug ],
+] ) => {
+	const result = await handleGenerateBlock( {
+		blockSlug,
+		attributes,
+		...( slides ? { slides } : {} ),
+	} );
+	const text = result.content[ 0 ].text;
+	if ( result.isError ) {
+		throw new Error( `${ blockSlug }: ${ text }` );
+	}
+	return JSON.parse( text ).markup;
+};
+
+/**
+ * Builds the content of every page.
+ *
+ * @return {Promise<Object>} Post content by page slug.
+ */
+export const buildPages = async () => {
+	const pages = {};
+	for ( const [ slug, blocks ] of Object.entries( PAGES ) ) {
+		if ( typeof blocks === 'string' ) {
+			pages[ slug ] = readFileSync(
+				new URL( `./content/${ blocks }`, import.meta.url ),
+				'utf8'
+			);
+			continue;
+		}
+		const markup = [];
+		for ( const block of blocks ) {
+			markup.push(
+				typeof block === 'string' ? block : await buildBlock( block )
+			);
+		}
+		pages[ slug ] = markup.join( '\n\n' );
+	}
+	return pages;
+};

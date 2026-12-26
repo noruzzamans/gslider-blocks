@@ -20,6 +20,13 @@ This document provides exhaustive reference tables and code recipes for the Word
 | `gslider_blocks_patterns_dir` | `(string $dir)` | Plugin `patterns/` path | `RegistrationPatterns.php` | Customizes filesystem directory from which starter patterns load. |
 | `gslider_blocks_patterns` | `(array $patterns)` | Parsed pattern list | `RegistrationPatterns.php` | Filters the complete loaded pattern templates array. |
 | `gslider_dashboard_blocks_status` | `(array $blocks)` | Active blocks status | `DashboardController.php` | Modifies active/inactive block toggles in the admin dashboard. |
+| `gslider_load_lightbox` | `(bool $load, ?string $block_content, array $block)` | The plugin's own answer | `FrontendAssets.php` | Whether the lightbox files load for an Image Slider. By default they load when the block has a lightbox link. Return `true` to load them anyway, `false` to keep them off. |
+| `gslider_legacy_lightbox` | `(bool $legacy, ?string $block_content, array $block)` | `false` | `FrontendAssets.php` | **Temporary, will be removed in a later release.** Return `true` to keep the lightbox of version 1.2.4 for a block. Asked only when the block loads a lightbox. |
+| `gslider_image_slider_fill_arrow_icons` | `(bool $fill, array $block)` | `true` | `Blocks/ImageSlider/ArrowIcons.php` | Return `false` to leave custom arrows of an Image Slider empty when they were saved without their icon. Asked only for a slider with custom arrows. |
+| `gslider_runtime_labels` | `(bool $translate, array $block)` | `true` | `Blocks/ImageSlider/SliderLabels.php` | Return `false` to keep the English names of the slider controls that an Image Slider was saved with. |
+| `gslider_runtime_play_pause` | `(bool $add, array $block)` | `true` | `Blocks/ImageSlider/RuntimePlayPause.php` | Return `false` to leave an Image Slider with Autoplay that was saved before 1.2.5 without the play/pause button. Asked only for a slider whose author never used the switch. |
+| `gslider_svg_upload_capability` | `(string $capability)` | `'upload_files'` | `SupportSVG.php` | Capability a user needs to upload SVG files. Return `'unfiltered_html'` to allow only trusted roles. See [SVG Upload Security](../how-to-guides/svg-upload-security.md). |
+| `gslider_svg_upload_enabled` | `(bool $enabled)` | `true` | `SupportSVG.php` | Whether the plugin allows and checks SVG uploads. Return `false` to leave SVG to another plugin. See [SVG Upload Security](../how-to-guides/svg-upload-security.md). |
 
 ---
 

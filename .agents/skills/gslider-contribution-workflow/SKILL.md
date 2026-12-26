@@ -42,7 +42,9 @@ All PR titles must strictly follow the **Conventional Commits** specification:
 | `chore` | Build config, dependency updates, or zip scripts | `chore(deps): update @wordpress/scripts to latest` |
 
 ### Approved Scopes
-`core` · `blocks` · `design-system` · `headless` · `mcp` · `swiper` · `ci-cd` · `deps`
+`core` · `blocks` · `design-system` · `headless` · `mcp` · `swiper` · `zenlightbox` · `ci-cd` · `deps`
+
+A pull request with the scope `zenlightbox` changes `packages/zenlightbox/`. The only files a page loads that it touches outside that folder are the two copies in `assets/`, written by `npm run zenlightbox:sync`.
 
 ### Title Formatting Rules
 1. Always start with lowercase letter after colon.

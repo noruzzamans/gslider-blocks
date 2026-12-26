@@ -4,6 +4,7 @@ const path = require( 'path' );
 module.exports = {
 	...defaultConfig,
 	resolve: {
+		...defaultConfig.resolve,
 		alias: {
 			...defaultConfig.resolve.alias,
 			'@Controls': path.resolve(
@@ -15,6 +16,7 @@ module.exports = {
 			'@Constants': path.resolve( __dirname, 'src/constants/' ),
 			'@Blocks': path.resolve( __dirname, 'src/blocks/' ),
 			'@Store': path.resolve( __dirname, 'src/store/' ),
+			'@Carousel': path.resolve( __dirname, 'src/carousel/' ),
 			'@Attributes': path.resolve(
 				__dirname,
 				'blocks-config/blocks-attributes/'

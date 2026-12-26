@@ -1,0 +1,257 @@
+import { __ } from '@wordpress/i18n';
+import { PanelBody, ToggleControl } from '@wordpress/components';
+import ResponsiveRangeControl from '@Components/responsive-range-control';
+import { setLoop, setRewind, setStopOnLastSlide } from '../../lastSlide';
+import { hasPlayPause, setAutoplay } from '../../playPause';
+import { showsSingleSlide } from '../../slideEffect';
+import type { PanelProps } from '../../types';
+
+/**
+ * General tab: the panel that sets the columns, the autoplay and the speed.
+ *
+ * @param props               Component properties.
+ * @param props.attributes    Block attributes.
+ * @param props.setAttributes Attribute setter.
+ * @param props.openPanels    The open panel of each tab.
+ * @param props.togglePanel   Opens or closes a panel.
+ * @return The panel.
+ */
+const CarouselSettingsPanel = ( {
+	attributes,
+	setAttributes,
+	openPanels,
+	togglePanel,
+}: PanelProps ) => {
+	const {
+		deviceType,
+		carouselEffect,
+		carouselPerColumn,
+		carouselPerColumnGap,
+		slidesPerStep,
+		speed,
+		autoplay,
+		showPlayPause,
+		autoplayDelay,
+		infiniteLoop,
+		rewind,
+		centeredSlides,
+		enableRandomOrder,
+		allowTouchMove,
+		pauseOnHover,
+		stopOnLastSlide,
+		reverseDirection,
+		mousewheelControl,
+		keyboardNavigation,
+		enableHashNavigation,
+	} = attributes;
+
+	return (
+		<PanelBody
+			title={ __( 'Carousel Settings', 'gslider-blocks' ) }
+			opened={ openPanels.general === 'carousel-settings' }
+			onToggle={ () => togglePanel( 'general', 'carousel-settings' ) }
+		>
+			<ResponsiveRangeControl
+				min={ 1 }
+				max={ 12 }
+				label={ __( 'Number of Columns', 'gslider-blocks' ) }
+				rangeValue={ carouselPerColumn }
+				onChangeValue={ ( value ) =>
+					setAttributes( { carouselPerColumn: value } )
+				}
+				deviceType={ deviceType }
+				step={ 0.1 }
+				resetFallbackValue={ '1' }
+				isRangeUnit={ false }
+			/>
+			<p className="components-base-control__help">
+				{ __(
+					'A decimal shows a part of the next slide: 1.2 is one slide and a fifth of the next one.',
+					'gslider-blocks'
+				) }
+			</p>
+			{ ! showsSingleSlide( carouselEffect, carouselPerColumn ) && (
+				<ResponsiveRangeControl
+					min={ 0 }
+					max={ 200 }
+					label={ __( 'Column Gap (px)', 'gslider-blocks' ) }
+					rangeValue={ carouselPerColumnGap }
+					onChangeValue={ ( value ) =>
+						setAttributes( { carouselPerColumnGap: value } )
+					}
+					deviceType={ deviceType }
+					step={ 1 }
+					resetFallbackValue={ '0' }
+					isRangeUnit={ false }
+				/>
+			) }
+			{ ! centeredSlides &&
+				! showsSingleSlide( carouselEffect, carouselPerColumn ) && (
+					<>
+						<ResponsiveRangeControl
+							min={ 0 }
+							max={ 12 }
+							label={ __( 'Slides per Step', 'gslider-blocks' ) }
+							rangeValue={ slidesPerStep }
+							onChangeValue={ ( value ) =>
+								setAttributes( { slidesPerStep: value } )
+							}
+							deviceType={ deviceType }
+							step={ 1 }
+							resetFallbackValue={ '1' }
+							isRangeUnit={ false }
+						/>
+						<p className="components-base-control__help">
+							{ __(
+								'Slides one arrow press or swipe moves. 0 moves a full page; a step never goes past the slides in view.',
+								'gslider-blocks'
+							) }
+						</p>
+					</>
+				) }
+			{ ! showsSingleSlide( carouselEffect, carouselPerColumn ) && (
+				<ToggleControl
+					label={ __( 'Center the Active Slide', 'gslider-blocks' ) }
+					help={ __(
+						'Shows a part of the slides on both sides with a decimal number of columns, such as 1.4. Looks best with Infinite Loop: without it there is empty space beside the first and the last slide.',
+						'gslider-blocks'
+					) }
+					checked={ centeredSlides }
+					onChange={ ( value ) =>
+						setAttributes( { centeredSlides: value } )
+					}
+				/>
+			) }
+			<ToggleControl
+				label={ __( 'Infinite Loop', 'gslider-blocks' ) }
+				checked={ infiniteLoop }
+				onChange={ ( value ) => setAttributes( setLoop( value ) ) }
+			/>
+			<ToggleControl
+				label={ __( 'Rewind', 'gslider-blocks' ) }
+				help={ __(
+					'At the last slide, Next goes back to the first one.',
+					'gslider-blocks'
+				) }
+				checked={ rewind }
+				onChange={ ( value ) => setAttributes( setRewind( value ) ) }
+			/>
+			<ToggleControl
+				label={ __( 'Random Order', 'gslider-blocks' ) }
+				help={ __(
+					"The slides are shuffled in the visitor's browser on each page view, so the first image shows a moment later. The editor keeps your order.",
+					'gslider-blocks'
+				) }
+				checked={ enableRandomOrder }
+				onChange={ ( value ) =>
+					setAttributes( { enableRandomOrder: value } )
+				}
+			/>
+			<ToggleControl
+				label={ __( 'Touch Swipe Control', 'gslider-blocks' ) }
+				checked={ allowTouchMove }
+				onChange={ ( value ) =>
+					setAttributes( { allowTouchMove: value } )
+				}
+			/>
+			<ToggleControl
+				label={ __( 'Pause on Hover', 'gslider-blocks' ) }
+				checked={ pauseOnHover }
+				onChange={ ( value ) =>
+					setAttributes( { pauseOnHover: value } )
+				}
+			/>
+			<ToggleControl
+				label={ __( 'Stop Autoplay at Last Slide', 'gslider-blocks' ) }
+				checked={ stopOnLastSlide }
+				onChange={ ( value ) =>
+					setAttributes( setStopOnLastSlide( value, showPlayPause ) )
+				}
+			/>
+			<ToggleControl
+				label={ __( 'Reverse Autoplay Direction', 'gslider-blocks' ) }
+				checked={ reverseDirection }
+				onChange={ ( value ) =>
+					setAttributes( {
+						reverseDirection: value,
+						...( value && setAutoplay( true, showPlayPause ) ),
+					} )
+				}
+			/>
+			<ToggleControl
+				label={ __( 'Mousewheel Navigation', 'gslider-blocks' ) }
+				checked={ mousewheelControl }
+				onChange={ ( value ) =>
+					setAttributes( { mousewheelControl: value } )
+				}
+			/>
+			<ToggleControl
+				label={ __( 'Keyboard Navigation', 'gslider-blocks' ) }
+				checked={ keyboardNavigation }
+				onChange={ ( value ) =>
+					setAttributes( { keyboardNavigation: value } )
+				}
+			/>
+			<ToggleControl
+				label={ __( 'Hash Navigation', 'gslider-blocks' ) }
+				help={ __(
+					'A slide with an anchor gets its own link. Set the anchor in the slide toolbar, with the caption and alt text. The address follows the slides, also with Autoplay. Use it on one slider per page.',
+					'gslider-blocks'
+				) }
+				checked={ enableHashNavigation }
+				onChange={ ( value ) =>
+					setAttributes( { enableHashNavigation: value } )
+				}
+			/>
+			<ToggleControl
+				label={ __( 'Autoplay', 'gslider-blocks' ) }
+				checked={ autoplay }
+				onChange={ ( value ) =>
+					setAttributes( setAutoplay( value, showPlayPause ) )
+				}
+			/>
+			{ autoplay && (
+				<ToggleControl
+					label={ __( 'Play/Pause Button', 'gslider-blocks' ) }
+					help={ __(
+						'Visitors who use a keyboard or a touch screen need it to stop the slides.',
+						'gslider-blocks'
+					) }
+					checked={ hasPlayPause( attributes ) }
+					onChange={ ( value ) =>
+						setAttributes( { showPlayPause: value } )
+					}
+				/>
+			) }
+			{ autoplay && (
+				<ResponsiveRangeControl
+					min={ 500 }
+					max={ 20000 }
+					label={ __( 'Autoplay Delay (ms)', 'gslider-blocks' ) }
+					rangeValue={ autoplayDelay }
+					onChangeValue={ ( value ) =>
+						setAttributes( { autoplayDelay: value } )
+					}
+					deviceType={ deviceType }
+					step={ 100 }
+					resetFallbackValue={ '1000' }
+					isRangeUnit={ false }
+				/>
+			) }
+
+			<ResponsiveRangeControl
+				min={ 100 }
+				max={ 5000 }
+				label={ __( 'Transition Speed (ms)', 'gslider-blocks' ) }
+				rangeValue={ speed }
+				onChangeValue={ ( value ) => setAttributes( { speed: value } ) }
+				deviceType={ deviceType }
+				step={ 50 }
+				resetFallbackValue={ '800' }
+				isRangeUnit={ false }
+			/>
+		</PanelBody>
+	);
+};
+
+export default CarouselSettingsPanel;

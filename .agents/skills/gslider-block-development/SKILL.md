@@ -595,10 +595,11 @@ export default attributes;
 - Set `category: "gslider-blocks"`.
 - Text domain must be `"gslider-blocks"`.
 - Set script handles:
-  - `editorScript`: `["file:./index.js", "gslider-blocks-swiper-script", "gslider-blocks-fslightbox-script"]` (if lightbox needed)
+  - `editorScript`: `["file:./index.js", "gslider-blocks-swiper-script"]`
   - `editorStyle`: `["file:./index.css", "gslider-blocks-swiper-style"]`
   - `style`: `["file:./style-index.css", "gslider-blocks-swiper-style"]`
-  - `viewScript`: `["file:./view.js", "gslider-blocks-swiper-script", "gslider-blocks-fslightbox-script"]`
+  - `viewScript`: `["file:./view.js", "gslider-blocks-swiper-script"]`
+- Name no lightbox handle in a new `block.json`, neither the new nor the vendored one: in `viewScript` that would load a lightbox on every page with the block, in `editorScript` in every editor. A block with a lightbox loads it at render, see `gslider-php-backend`, and opens it as `gslider-swiper-integration` describes.
 
 ### 2. `index.js`
 Register the block using WordPress's `registerBlockType`:
@@ -635,15 +636,21 @@ registerBlockType(metadata.name, {
       setAttributes,
   });
   ```
-- **Style Generation**: Update `blockStyle` in `useEffect` when attributes change:
+- **Style Generation**: Update `blockStyle` in `useEffect` when attributes change, as a derived write (see the next rule):
   ```javascript
+  const setDerivedAttributes = useDerivedAttributes(attributes, setAttributes);
+
   useEffect(() => {
       if (blockId) {
-          const css = generateBlockStyle(attributes);
-          setAttributes({ blockStyle: css });
+          setDerivedAttributes({ blockStyle: generateBlockStyle(attributes) });
       }
   }, [attributes, blockId]);
   ```
+- **Derived Attributes Are Not Edits**: `blockStyle`, the synced `*CssStyle` strings, icon markup and `deviceType` are computed from other attributes or from editor state. Written with a plain `setAttributes`, each one adds a history entry after every real edit; Undo then reverts only that entry and the effect writes it back, so the author's edit is never reached, and switching the preview device marks the post as edited. In Post Carousel this made Undo unusable (#845). Write them through `__unstableMarkNextChangeAsNotPersistent()` and skip unchanged values, as `src/carousel/inspector/useDerivedAttributes.ts` (`@Carousel/inspector/useDerivedAttributes`) does. Post Carousel and News Ticker use it; the other blocks have not been migrated; a new block must not copy their plain write. Pass `excludeKeys: [ 'deviceType' ]` to `useBlockIdGenerator` so a device switch does not issue a new block ID.
+- **A New Block Carries Its Preset**: the preset picker shows the default preset as selected, but its values are only written on a click. On mount, when the block has no `blockId` yet, apply the preset's values to every attribute that still holds its schema default, as a derived write, so one Undo removes the block (#876). Verify a preset by inserting a new block, not by clicking the preset.
+- **Controls That Depend on Each Other**: when one control can leave another's values unusable (a layout mode that moves text from a light card onto a photo), apply the values that fit in the same `setAttributes` call, so the canvas never shows the broken state and the change is one undo step (#882).
+- **Keep `setAttributes( { key: value } )` Inside the Control**: `packages/mcp-server/scripts/extract-schemas.js` reads each control that has `options={ … }` and takes the attribute name from the `setAttributes( { <key>:` call in that control's JSX to build the attribute's enum. Moving the call into a named handler drops the enum from the schema. Spread extra updates after the key instead: `setAttributes( { postLayoutMode: value, ...extraUpdates } )`. Run `npm run mcp:build` and check `git status` after any inspector refactor.
+- **One Default, Every Place**: a value's default can live in the attribute schema, the inspector's destructuring fallback, `edit.js`, the `styling/` fallback, the PHP render context, a `var( --x, fallback )` in SCSS, and every preset. Change all of them together and grep for the old value before committing (#880).
 - **Swiper Lifecycle**: Initialize vanilla Swiper inside `useEffect`, store in `useRef(null)`, and destroy on every re-render or setting change:
   ```javascript
   useEffect(() => {
@@ -692,3 +699,11 @@ After making any block changes, run:
 npm run build
 ```
 Verify that no build errors occur and that assets are properly emitted into `build/blocks/<block-slug>/`.
+
+When attributes, presets or `styling.js` changed, regenerate and check the derived files, in this order:
+```bash
+npm run mcp:build && npm run defaults:generate && npm run mcp:test
+```
+Commit what they change under `packages/mcp-server/` and `includes/RestApi/defaults/`.
+
+For any change that is visible on the page, follow the [`gslider-block-audit`](../gslider-block-audit/SKILL.md) skill: check the frontend as well as the canvas, at 1440, 820 and 390px, at wide alignment and in the content column.
