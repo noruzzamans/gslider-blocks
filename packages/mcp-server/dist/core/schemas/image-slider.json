@@ -15,7 +15,7 @@
       "cube"
     ]
   },
-  "totalAttributes": 408,
+  "totalAttributes": 409,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -373,6 +373,10 @@
     "infiniteLoop": {
       "type": "boolean",
       "default": true
+    },
+    "centeredSlides": {
+      "type": "boolean",
+      "default": false
     },
     "allowTouchMove": {
       "type": "boolean",

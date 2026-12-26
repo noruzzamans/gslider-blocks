@@ -134,6 +134,10 @@ var settingsAttributes = {
     type: "boolean",
     default: true
   },
+  centeredSlides: {
+    type: "boolean",
+    default: false
+  },
   allowTouchMove: {
     type: "boolean",
     default: true
@@ -2845,6 +2849,7 @@ function Save({ attributes: attributes2 }) {
     autoplay,
     autoplayDelay,
     infiniteLoop,
+    centeredSlides,
     allowTouchMove,
     pauseOnHover,
     stopOnLastSlide,
@@ -2967,7 +2972,9 @@ function Save({ attributes: attributes2 }) {
       type: paginationType,
       dynamicBullets: paginationType === "bullets" ? dynamicBullets : false,
       clickable: true
-    }
+    },
+    // Last and only when set, so markup of existing blocks stays the same.
+    ...centeredSlides && { centeredSlides: true }
   });
   const altOf = (item, kind, linked) => resolveAlt({
     alt: item.alt,
