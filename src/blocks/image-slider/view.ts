@@ -358,7 +358,9 @@ document.addEventListener( 'DOMContentLoaded', () => {
 								playPause,
 								readLabels( sliderContainer )
 							);
-							initPlayPause( sliderContainer );
+							initPlayPause( sliderContainer, {
+								showsEnd: true,
+							} );
 						}
 
 						// Refresh fsLightbox to detect new slides
