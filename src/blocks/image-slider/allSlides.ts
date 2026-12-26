@@ -153,8 +153,7 @@ const initAllSlides = (
 			}
 		}
 
-		// After Swiper, which moves to a slide that is out of view.
-		window.requestAnimationFrame( () => {
+		const bringIntoView = () => {
 			const { activeElement, body } = ownerDocument;
 			if (
 				swiper.destroyed ||
@@ -170,6 +169,13 @@ const initAllSlides = (
 				( target as HTMLElement ).focus( { preventScroll: true } );
 				isRestoring = false;
 			}
+		};
+		// After Swiper, which moves to a slide that is out of view. It does so
+		// one frame later in a loop, also for the slide the browser focused
+		// before `edge`.
+		window.requestAnimationFrame( () => {
+			bringIntoView();
+			window.requestAnimationFrame( bringIntoView );
 		} );
 	} );
 };

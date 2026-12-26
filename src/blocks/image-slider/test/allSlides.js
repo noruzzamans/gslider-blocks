@@ -129,6 +129,21 @@ describe( 'a slider without controls for the keyboard', () => {
 		expect( swiper.slideToLoop ).toHaveBeenCalledWith( 2, 0 );
 	} );
 
+	it( 'moves back when Swiper goes to the slide of the first focus a frame later', async () => {
+		// The browser enters at d, which a centred loop puts before a.
+		press( document.getElementById( 'before' ) );
+		link( 'd' ).focus();
+		expect( document.activeElement.id ).toBe( 'a' );
+		const frame = el.getBoundingClientRect();
+		const outside = { ...frame, left: 100, right: 200 };
+		link( 'a' ).parentElement.getBoundingClientRect = () => frame;
+		await nextFrame();
+		expect( swiper.slideToLoop ).not.toHaveBeenCalled();
+		link( 'a' ).parentElement.getBoundingClientRect = () => outside;
+		await nextFrame();
+		expect( swiper.slideToLoop ).toHaveBeenCalledWith( 0, 0 );
+	} );
+
 	it( 'gives the focus back when the loop moves the slide', async () => {
 		swiper.slideToLoop.mockImplementation( () =>
 			el.prepend( link( 'b' ).parentElement )
