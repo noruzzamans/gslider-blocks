@@ -4,7 +4,7 @@ early_access: false
 
 tone_instructions: |
   Be concise, objective and actionable; no filler praise.
-  Enforce the 12 Golden Architectural Rules in AGENTS.md.
+  Enforce the 13 Golden Architectural Rules in AGENTS.md.
   Check that each PR is atomic, surgical and scoped to its linked issue.
 
 reviews:
@@ -51,8 +51,20 @@ reviews:
         Only plugin author @noruzzamans is authorized to modify or add files in `src/components/`.
         Contributors are welcome to contribute anywhere else, but ANY PR from an external contributor touching `src/components/` must be IMMEDIATELY FLAGGED as a strict policy violation.
 
+    # 2b. Shared Slider Code and Block Independence (Rule 13)
+    - path: "{src/carousel,includes/Carousel}/**"
+      instructions: |
+        - Shared by several blocks (Rule 13): Post Carousel, Product Carousel, News Ticker and Image Slider run on this code. Ask the author to show that the markup and `blockStyle` of every block using the changed file are the same as before, or to name the intended difference.
+        - No block names: flag a block's class, selector, attribute or constant written into this code (for example `gslider-post-carousel-wrapper` or `postLayoutMode`). It must come in as an argument or a prop.
+        - No block imports: flag any import from `src/blocks/` or use of a `GSlider\Blocks\` class.
+
+    - path: "{src/blocks,includes/Blocks}/**"
+      instructions: |
+        - Block Independence (Rule 13): flag an import from another block's folder or use of another block's `GSlider\Blocks\<Other>\` class. Code two blocks need belongs in `src/carousel/`, `includes/Carousel/`, `includes/Query/` or `src/utils/`.
+        - Flag a new entry in `KNOWN_DEBT` of `src/test/codeBoundaries.js`: entries are only removed.
+
     # 3. Block Development, Swiper Engine, and Build Verification
-    - path: "src/blocks/**/*.{js,jsx}"
+    - path: "src/blocks/**/*.{js,jsx,ts,tsx}"
       instructions: |
         - Swiper Lifecycle (Rule 6): Swiper instances initialized in `useEffect` must have a proper cleanup function returning `swiper.destroy(true, true)` to prevent memory leaks in the Gutenberg editor canvas.
         - Dynamic Styling Pipeline (Rule 3): Never write hardcoded inline styles in `save.js`. Dynamic styles must be generated via `styling.js`, stored into `blockStyle`, and output through `StyleGenerator.php`.
@@ -75,12 +87,12 @@ reviews:
           * Remind the author to run `npm run mcp:build` and commit the bundle.
 
     # 5. Global Constants & Shared Schemas
-    - path: "src/constants/**/*.js"
+    - path: "src/constants/**/*.{js,ts,tsx}"
       instructions: |
-        - If `src/constants/index.js` is changed: remind the author to run `npm run build` (confirm it compiles locally; `build/` is gitignored) and run `npm run mcp:build` to commit updated MCP schemas. Shared option lists feed the generated block schemas.
+        - If `src/constants/index.tsx` is changed: remind the author to run `npm run build` (confirm it compiles locally; `build/` is gitignored) and run `npm run mcp:build` to commit updated MCP schemas. Shared option lists feed the generated block schemas.
 
     # 6. Block Attributes Schema Standards
-    - path: "src/blocks/**/attributes.js"
+    - path: "src/blocks/**/attributes.{js,ts}"
       instructions: |
         - Spacing Attributes: Must follow the standardized 8-key pattern (`<prefix>PaddingUnits`, `<prefix>PaddingDesktop`, `<prefix>PaddingDesktopCssStyle`, `<prefix>PaddingTablet`, `<prefix>PaddingTabletCssStyle`, `<prefix>PaddingMobile`, `<prefix>PaddingMobileCssStyle`, `<prefix>PaddingLink`).
         - Typography Attributes: Must follow the standardized 13-key schema.

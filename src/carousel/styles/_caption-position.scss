@@ -1,0 +1,139 @@
+/*
+ * Where and when the caption of a slide shows. A slider without one of the
+ * classes keeps the caption its block gives it.
+ * Include the mixin inside the rule of the block wrapper. Every selector goes
+ * through the box, so it outranks the caption styles a block generates.
+ *
+ * $box:     Selector of the box around one slide's image and caption.
+ * $media:   Selector of the image in that box, without the caption.
+ * $caption: Selector of the caption.
+ */
+@mixin styles($box, $media, $caption) {
+
+	// A touch screen has no hover, so the caption always shows there. It is
+	// never taken out of the page, so a screen reader reads it.
+	@media (hover: hover) {
+
+		&.is-caption-hover #{$box} #{$caption} {
+			opacity: 0;
+			// The last three are those of the generated caption rule.
+			transition: opacity 0.3s ease-in-out, color 0.3s ease-in-out, background-color 0.3s ease-in-out, border-color 0.3s ease-in-out;
+
+			@media (prefers-reduced-motion: reduce) {
+				transition: none;
+			}
+		}
+
+		// Hovering the box includes its caption, so the pointer can rest there.
+		&.is-caption-hover #{$box}:hover #{$caption} {
+			opacity: 1;
+		}
+
+		// Any keyboard focus in the slider: a slide without a link has none.
+		&.is-caption-hover:has(:focus-visible) #{$box} #{$caption} {
+			opacity: 1;
+		}
+
+		@supports not selector(:has(a)) {
+
+			&.is-caption-hover:focus-within #{$box} #{$caption} {
+				opacity: 1;
+			}
+		}
+	}
+
+	/*
+	 * Below the image: the box grows with the caption, and the block gives the
+	 * image its height or ratio. The slider has the height of its tallest
+	 * slide, and the images stay in one line at the top.
+	 */
+	&.is-caption-below .swiper-slide {
+		align-items: flex-start;
+
+		#{$box} {
+			height: auto;
+			aspect-ratio: auto;
+		}
+	}
+
+	&.is-caption-below #{$box} #{$media} {
+		display: flex;
+		flex-direction: column;
+		// The vertical alignment that is set on the box.
+		justify-content: inherit;
+		overflow: hidden;
+
+		> * {
+			flex-shrink: 0;
+		}
+	}
+
+	&.is-caption-below #{$box} #{$caption} {
+		position: static;
+	}
+
+	/*
+	 * Centred arrows stand on the images: `keepArrowsAboveCaptions()` sets
+	 * their `top`. Hidden until then, so they do not jump. They hang on it by
+	 * their own middle, whatever height they have.
+	 */
+	&.is-caption-below.center :is(.swiper-button-prev, .swiper-button-next) {
+		margin-top: 0;
+		translate: 0 -50%;
+	}
+
+	&.is-caption-below.center > .swiper:not(.swiper-initialized),
+	&.is-caption-below.center > .swiper:not(.swiper-initialized) ~ * {
+
+		:is(.swiper-button-prev, .swiper-button-next) {
+			visibility: hidden;
+		}
+	}
+
+	/*
+	 * Dots or numbers inside the slider get a line of their own under the
+	 * captions, with its height kept free before the slider starts. A progress
+	 * bar stays at the top.
+	 */
+	&.is-caption-below:not([data-swiper-settings*='"type":"progressbar"']) > .swiper > .swiper-pagination:not(.swiper-pagination-progressbar) {
+		position: relative;
+		top: auto !important;
+		bottom: auto !important;
+		box-sizing: border-box;
+		min-height: 32px;
+		padding-top: 8px;
+		line-height: 24px;
+	}
+
+	/*
+	 * A dark gradient behind a caption over the image. The part that fades out
+	 * is above the caption, so the text never stands on it. A block or a theme
+	 * can set the two custom properties.
+	 */
+	&.has-caption-gradient #{$box} #{$caption},
+	&.has-caption-gradient #{$box} #{$caption}:hover {
+		background: linear-gradient(to top, var(--gslider-caption-scrim-from, rgba(0, 0, 0, 0.8)), var(--gslider-caption-scrim-to, rgba(0, 0, 0, 0.6)));
+		// Round corners at the top would show the image between the two parts.
+		// `!important`, because the radius a block generates carries it too.
+		border-top-left-radius: 0 !important;
+		border-top-right-radius: 0 !important;
+	}
+
+	&.has-caption-gradient #{$box} #{$caption}::before {
+		content: "";
+		position: absolute;
+		bottom: 100%;
+		// Also above the side borders of the caption. The box cuts off the rest.
+		left: -100px;
+		right: -100px;
+		box-sizing: content-box;
+		height: 48px;
+		// As thick as the top border of the caption, which it leaves free. Upside
+		// down, because that border would otherwise be at the top here too.
+		border: inherit;
+		border-color: transparent;
+		transform: scaleY(-1);
+		background: linear-gradient(var(--gslider-caption-scrim-to, rgba(0, 0, 0, 0.6)), transparent) padding-box;
+		pointer-events: none;
+	}
+}

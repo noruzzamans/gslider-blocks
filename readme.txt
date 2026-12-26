@@ -1,15 +1,15 @@
 === GSlider Blocks ===
 Contributors: noruzzaman
-Tags: slider, carousel, logo carousel, slideshow, gutenberg
-Requires at least: 6.3
-Tested up to: 7.1
-Stable tag: 1.2.2
+Tags: slider, carousel, post carousel, logo carousel, gutenberg
+Requires at least: 6.6
+Tested up to: 7.2
+Stable tag: 1.2.4
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://github.com/noruzzamans/gslider-blocks
 
-Logo Carousel, Image Slider & Testimonial blocks for Gutenberg. 5 transition effects, responsive design & full customization!
+Post Carousel, Product Carousel for WooCommerce, News Ticker, Logo, Image & Testimonial sliders for Gutenberg. Responsive, accessible & customizable.
 
 == Description ==
 
@@ -56,13 +56,16 @@ Display client logos, partner brands, or sponsor images in a beautiful, animated
 **4. Image Slider Block**
 A versatile carousel for displaying images, brand assets, or partner logos with advanced interactive features.
 
-* Lightbox Support: Responsive per-device toggle (Desktop, Tablet, Mobile) to view images in a full-screen overlay or open custom links when disabled
+* Lightbox: Opens images and videos in a full-screen overlay with zoom, captions, thumbnails, a counter and full keyboard and screen reader support, switched on per device (Desktop, Tablet, Mobile). Custom links open where it is off
 * Custom Tooltips: Add descriptive hover text with complete styling control (typography, colors, position)
 * Clickable Images: Link each image to custom internal or external URLs
 * Block Transforms: Convert Core Gallery blocks directly into an Image Slider while keeping alt text, captions, and links
 * Caption Support: Display and style image captions for better context
+* Image Size: Choose which file of the media library the slides load, from Thumbnail to Full Size; the lightbox always opens the full image
+* Aspect Ratio: Keep every slide in one shape, from 1:1 to 21:9, with its own choice for Desktop, Tablet, and Mobile
+* Image Fit and Position: Fill the slide or show the whole image, and choose which of nine points stays in view, for each device
 * Responsive Design: Fully customizable columns and spacing for Desktop, Tablet, and Mobile
-* Transitions: Slide and Coverflow effects powered by Swiper.js
+* Transitions: Slide, Coverflow, Fade, Flip and Cube effects powered by Swiper.js
 
 **5. Testimonial Block**
 Showcase customer testimonials, reviews, and feedback in a beautiful, interactive slider or carousel layout with star ratings.
@@ -75,6 +78,40 @@ Showcase customer testimonials, reviews, and feedback in a beautiful, interactiv
 * Per-slide Background: Individual background color, gradient, and image with overlay and opacity controls
 * Responsive Design: Fully customizable columns and spacing for Desktop, Tablet, and Mobile
 * Transitions: Slide, Fade, Coverflow, Flip, and Creative in slider mode; Slide and Coverflow in carousel mode
+
+**6. Post Carousel Block**
+Show posts, pages or any custom post type in a carousel, grid or ticker, straight from a query.
+
+* 13 presets: Classic Card, Modern Overlay, Editorial Split, Cinematic Hero, Split Hero, Minimal Typographic, Centered Spotlight, Coverflow, Overlay Grid, Newsroom Stage, Marquee Row, Responsive Grid, and Changelog Timeline
+* Query by post type, taxonomy terms, authors, custom fields, order, and offset, or hand-pick posts and show related posts
+* Card details: featured image with fallback, category badges, author, absolute or relative date, reading time, comment count, excerpt, and Read More button
+* Transitions: Slide, Fade, Coverflow, Cube, Cards, and Flip, plus vertical direction, continuous marquee, and a desktop grid that turns into a carousel on phones
+* Thumbnail strip, autoplay progress line, and play/pause button
+* Structured data for search engines (ItemList and BlogPosting JSON-LD)
+* Converts from and to the core Latest Posts block, and from the core Query Loop
+* Right-to-left, reduced-motion, keyboard, and screen reader support
+
+**7. News Ticker Block**
+Show the latest headlines on one line, like a breaking-news bar.
+
+* Step, Marquee, Vertical, and Typewriter styles, with a Slide or Fade change between headlines
+* Label, optional date, previous/next buttons, and a play/pause button
+* Uses the same post query options as the Post Carousel
+
+**8. Product Carousel Block** (needs WooCommerce 9.8 or newer)
+Show products from your WooCommerce store as a carousel of product cards, with every feature free.
+
+* 16 product sources: latest, featured, on sale, best sellers, top rated, related, upsells, cross-sells, category, tag, brand, any other product taxonomy, hand-picked, SKUs, recently viewed, and the products in the cart
+* Filters: categories, tags, attributes, brands, price range, stock status, product type, keyword, date, custom field, and author, plus exclusions
+* 13 presets: Studio, Runway, Lookbook, Big Sale, Spec, Market, Noir, Candy, Launch, Stage, Mosaic, Journal, and Ticker, or the theme's own product card
+* 6 ready-made shop sections: New Arrivals, On Sale Now, Best Sellers, Featured Product Hero, Related Products, and Shop by Price
+* Buying: Add to cart and Buy now, quantity, variation swatches or a select, variations as their own cards, and quick view
+* Card details: rating, price with a sale countdown, stock bar, SKU, brand, categories, description, and badges for sale, new, featured, best seller, top rated, and out of stock; drag the parts into any order
+* Images: a second image or zoom on hover, a lightbox with the gallery, and product videos
+* Adds to the cart without a page reload, also on cached pages, and updates the Mini-Cart
+* Carousel, continuous marquee, multiple rows, or a desktop grid that turns into a carousel on phones; hide on chosen devices
+* Converts from the WooCommerce Product Collection and product grid blocks, and back to Product Collection
+* Keyboard, screen reader, right-to-left and reduced-motion support
 
 == Key Features ==
 
@@ -93,7 +130,7 @@ If you have any questions, please email us at **[gsliderblocks@gmail.com](mailto
 
 == Installation ==
 
-There are no prerequisites for installing **GSlider Blocks**. You can follow the steps below to complete the installation.
+There are no prerequisites for installing **GSlider Blocks**. Only the Product Carousel block needs another plugin, WooCommerce 9.8 or newer. You can follow the steps below to complete the installation.
 
 = Automatic Installation =
 1.  Go to `Plugins > Add New` screen from your WordPress website dashboard.
@@ -105,6 +142,10 @@ There are no prerequisites for installing **GSlider Blocks**. You can follow the
 = Does the plugin come for free? =
 
 Yes, it's completely free.
+
+= Do I need WooCommerce? =
+
+Only for the Product Carousel block, which needs WooCommerce 9.8 or newer. All other blocks work without it.
 
 = Can I customize the appearance of each slide individually? =
 
@@ -136,6 +177,8 @@ To build and compile the production assets from source:
 1. Install dependencies: `npm install` and `composer install`
 2. Compile production assets: `npm run build`
 
+`assets/js/zenlightbox.min.js` and `assets/css/zenlightbox.min.css` are built from the folder `packages/zenlightbox` with `npm run zenlightbox:sync`, after `npm --prefix packages/zenlightbox ci`.
+
 == Contributing & Community ==
 
 GSlider Blocks is 100% open-source software! We warmly welcome community contributions, bug reports, and feedback:
@@ -147,30 +190,34 @@ GSlider Blocks is 100% open-source software! We warmly welcome community contrib
 
 == AI Assistant & Developer Tooling ==
 
-GSlider Blocks provides an official, zero-cloud-cost Model Context Protocol (MCP) server for modern AI coding assistants (Claude Desktop, Cursor IDE, Antigravity, VS Code / Cline).
+GSlider Blocks has its own Model Context Protocol (MCP) server, which runs on your computer without cloud costs. It works with AI coding assistants that support MCP, such as Claude Desktop, Cursor, Antigravity, and Cline.
 
 Developers and designers can inspect block schemas, generate validated slider markup, and load starter design templates locally:
 
-* Official NPM Package: https://www.npmjs.com/package/@gslider/mcp-server
+* NPM Package: https://www.npmjs.com/package/@gslider/mcp-server
 * Instant NPX Runner: `npx -y @gslider/mcp-server`
 * MCP Developer Documentation: https://github.com/noruzzamans/gslider-blocks/tree/main/packages/mcp-server
 
 == Third-Party Libraries ==
 
 This plugin bundles and uses the following open-source third-party libraries:
-* **Swiper.js** (v11.x)
+* **Swiper.js** (v14.x)
   - Source: https://swiperjs.com/
   - Repository: https://github.com/nolimits4web/swiper
   - License: MIT License (https://github.com/nolimits4web/swiper/blob/master/LICENSE)
+* **ZenLightbox** (v0.1.0), this plugin's own lightbox library
+  - Source: `packages/zenlightbox` in the plugin's repository (https://github.com/noruzzamans/gslider-blocks/tree/main/packages/zenlightbox)
+  - License: MIT License (https://github.com/noruzzamans/gslider-blocks/blob/main/packages/zenlightbox/LICENSE)
 * **fslightbox** (v3.7.4, free/basic version)
   - Source: https://fslightbox.com/ (npm: https://www.npmjs.com/package/fslightbox)
   - License: MIT License (https://github.com/banthagroup/fslightbox/blob/master/LICENSE)
 * **Font Awesome Free SVG Icons** (v6.x)
   - Source: https://fontawesome.com/
   - License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-* **Appsero Client** (v2.0.7)
-  - Source: https://github.com/Appsero/client
-  - License: MIT License (https://github.com/Appsero/client/blob/develop/composer.json)
+
+== Trademarks ==
+
+GSlider Blocks is an independent plugin. It is not affiliated with, endorsed by, or sponsored by Automattic, WooCommerce, Google, or any other company named on this page. WooCommerce is a trademark of Automattic Inc. All other product names and trademarks belong to their owners and are used here only to say what the plugin works with.
 
 == External Services ==
 
@@ -184,23 +231,153 @@ This plugin may connect to or load resources from external third-party services 
      - Terms of Service: https://developers.google.com/fonts/terms
      - Privacy Policy: https://policies.google.com/privacy
 
-2. **Appsero Telemetry & Diagnostics (Opt-in)**
-   - **Service URL:** `https://api.appsero.com`
-   - **Purpose:** Used for plugin diagnostics, crash analytics, and feature usage to help improve the plugin.
-   - **Consent:** Telemetry is strictly opt-in and requires explicit user consent upon activation. Users can decline or deactivate tracking at any time.
+2. **YouTube (video player)**
+   - **Service URL:** `https://www.youtube-nocookie.com`
+   - **Purpose:** Plays a YouTube video that the site owner added to an Image Slider slide or to a product in the Product Carousel.
+   - **When:** Only after a visitor presses the play button of that video. Before that, the page holds a poster image from the site and a button, and requests nothing from YouTube.
+   - **Data Sent:** The visitor's browser loads the player from YouTube's `youtube-nocookie.com` address. The request holds the video ID, the site's address (as a parameter and, where the browser allows it, as referrer), the visitor's IP address, and browser details. The player then loads its own files and the video from YouTube and Google; what it sends or stores from then on is decided by YouTube.
    - **Terms & Privacy:**
-     - Terms & Privacy Policy: https://appsero.com/privacy-policy/
+     - Terms of Service: https://www.youtube.com/t/terms
+     - Privacy Policy: https://policies.google.com/privacy
+
+3. **Vimeo (video player)**
+   - **Service URL:** `https://player.vimeo.com`
+   - **Purpose:** Plays a Vimeo video that the site owner added to an Image Slider slide or to a product in the Product Carousel.
+   - **When:** Only after a visitor presses the play button of that video. Before that, the page holds a poster image from the site and a button, and requests nothing from Vimeo.
+   - **Data Sent:** The visitor's browser loads the player with Vimeo's do-not-track parameter (`dnt=1`). The request holds the video ID (with the privacy code of an unlisted video), the site's address as referrer where the browser allows it, the visitor's IP address, and browser details. The player then loads its own files and the video from Vimeo and the hosts it uses; what it sends or stores from then on, cookies included, is decided by Vimeo.
+   - **Terms & Privacy:**
+     - Terms of Service: https://vimeo.com/legal
+     - Privacy Policy: https://vimeo.com/legal/privacy/policy
+
+4. **Gravatar (author pictures)**
+   - **Service URL:** `https://secure.gravatar.com`
+   - **Purpose:** Shows the post author's picture in the Post Carousel. The plugin uses the avatar address that WordPress returns, which is on Gravatar unless the site has changed it.
+   - **When:** When a visitor views a Post Carousel that shows author pictures. They are on by default; to stop the request, turn off "Show Author Avatar" in the block for every device, or "Show Avatars" under Settings > Discussion for the whole site.
+   - **Data Sent:** The visitor's browser loads the picture. The request holds a hash of the author's email address (in the picture's address), the site's address as referrer where the browser allows it, the visitor's IP address, and browser details.
+   - **Terms & Privacy:**
+     - Terms of Service: https://automattic.com/tos/
+     - Privacy Policy: https://automattic.com/privacy/
+
+These requests come from the visitor's browser; the plugin itself sends nothing to these services and stores nothing about the visitor for them. An image or video file that the site owner links from another host is the owner's own content, not a service of the plugin.
+
+The plugin does not track usage or send any data about the site.
 
 == Screenshots ==
 
+1. All 8 blocks: Post Carousel, Product Carousel, Testimonial, Base Slider, Flexi Content, Image Slider, Logo Carousel, and News Ticker.
+2. Post Carousel: show posts, pages, or any custom post type, with 13 ready-made presets.
+3. Six of the 13 Post Carousel presets: Cinematic Hero, Overlay Grid, Editorial Split, Newsroom Stage, Coverflow, and Minimal Typographic.
+4. Product Carousel: show products from your WooCommerce store with price, rating, sale badge, and Add to cart.
+5. Six of the 13 Product Carousel presets: Lookbook, Noir, Market, Candy, Big Sale, and Mosaic.
+6. Base Slider: a full-width hero slide with a title, text, and a button.
+7. Testimonial: customer reviews with star ratings and author photos.
+8. Image Slider with captions, and Logo Carousel.
+9. Card presets of the Post Carousel in the block editor.
+10. Set the number of columns for desktop, tablet, and mobile.
+11. Style settings: the typography of a slide title in the block editor.
+
 == Changelog ==
 
-= 1.2.3 – November 10, 2026 =
-* Testimonial & Flexi Content: Added Left/Right alignment switcher for vertical slider pagination with responsive offset positioning (upgrades Flexi vertical outside pagination to side placement matching Testimonial).
-* Blocks Manager: Fixed concurrent toggles losing each other's changes. Updates now run behind a database lock (where the database supports it) and re-read the stored value first.
-* Blocks Manager: Toggle errors now show the real failure reason for each block.
-* Blocks Manager: A failed dashboard load now shows an error with a retry button instead of showing every block as enabled.
-* Props: @faisalahammad, @noruzzaman.
+= 1.2.5 – Unreleased =
+* Requirement: The blocks need WordPress 6.6 or later in the editor, so this is now the minimum version. Sliders already on your pages keep working.
+* Documentation: Listed the video hosts and the author picture service under External Services.
+* Fix: The Post Carousel no longer loads author pictures when avatars are turned off under Settings > Discussion.
+* Fix: The block switches on the GSlider dashboard work on sites that use SQLite, such as WordPress Playground.
+* Image Slider: The lightbox script now loads only on pages where a slider has the lightbox on.
+* Image Slider: A new lightbox, ZenLightbox, opens in every slider that has the lightbox on. Nothing has to be saved again.
+* Image Slider lightbox: Zoom with buttons, a click, the wheel, two fingers, or the keyboard, and the caption where the slide shows it.
+* Image Slider lightbox: Video slides are part of the set. A YouTube or Vimeo player still loads only after a press on its play button.
+* Image Slider lightbox: Works with the keyboard and with screen readers, in the language of the site. The slider stands still while the lightbox is open and then shows the last image, and a video that plays in the slider pauses.
+* Image Slider lightbox: A row of thumbnails, open on wide screens and behind a button on small ones. The controls fade when nothing happens.
+* Image Slider: A slider made with version 1.2.0 or older keeps the space between its slides when its page is opened and saved again.
+* Image Slider: Phones and tablets now load a smaller file of each picture from the media library instead of the full upload. Nothing has to be saved again. The filter `gslider_responsive_images` turns it off, and `gslider_responsive_images_sizes` lets a theme change the sizes.
+* Image Slider: Opening a slider made with version 1.2.0 or older no longer fills in the Additional CSS class(es) field, and a wide or full width stays set.
+* Image Slider: A slider with arrows that an Author, a Contributor or a site administrator of a network saved on WordPress 7.0 or older no longer shows an error about invalid content in the editor.
+* Image Slider: A slider with links no longer shows that error either after WordPress 6.6 or older added noopener to the links.
+* Image Slider: Custom arrow icons show again on sliders that an Author, a Contributor or a site administrator of a network saved. Nothing has to be saved again.
+* Image Slider: A slider inside a Row block or a grid column stays as wide as its place, instead of growing without end.
+* Image Slider: For visitors who ask for reduced motion, the slider no longer moves on its own and changes slides without animation. A change of the setting works at once.
+* Image Slider: Captions are no longer marked as live regions, which could make a screen reader announce them while the slider moves on its own.
+* Image Slider: Arrows, pagination dots and slide links show a clear two-colour ring when they are reached with the keyboard, and a slide link no longer shows a line after a mouse click. Nothing has to be saved again.
+* Image Slider: In Safari, a slider that loops no longer moves the focused slide out of view when a visitor goes through its links with the keyboard.
+* Image Slider: Pagination dots are easier to hit. Up to 10 dots, and dynamic dots, have an area of 24 by 24 pixels each and stand 8 pixels further apart. More than 10 dots keep their spacing and get an area 24 pixels high. To get the old spacing back, set `--swiper-pagination-bullet-horizontal-gap: 4px` on the block in your own CSS.
+* Image Slider: On a slider that an Author, a Contributor or a site administrator of a network saved, the pagination has its distance from the images again. Nothing has to be saved again.
+* Image Slider: New setting Image Size under Performance Settings. The slides on the front end load the chosen file, and no larger one, instead of the full upload. The lightbox still opens the full image, and the editor keeps showing it. An image without a file of that size keeps the full one, and images from other sites stay as they are.
+* Image Slider: New effects Fade, Flip and Cube under Carousel Effect. They show one image at a time and run while Number of Columns is 1 on every device; with more columns the slider slides.
+* Developers: The new ring of the Image Slider is set on `.swiper-button-prev`, `.swiper-button-next` and `.swiper-pagination-bullet` with `:focus-visible` and the wrapper class twice, and for a slide link on `.gslider-image-slider-content-wrapper::after`. Site CSS that styles this focus has to be at least as specific.
+* Image Slider: Screen readers get the names of the slider, its arrows, dots and slides, and the video play button in the language of the site. Nothing has to be saved again.
+* Image Slider: Autoplay now waits while a visitor uses the slider with the keyboard, and the Tab key goes only to links of slides that can be seen. Without arrows and dots it goes through all slides and brings each one into view.
+* Image Slider: Autoplay now waits while the slider is scrolled out of view.
+* Image Slider: Screen readers get only the slides that can be seen. A slider without arrows and dots hides none.
+* Image Slider: A slide can be marked as decorative, so that screen readers skip its image. An image that is a link or opens the lightbox keeps its name.
+* Image Slider: The caption and the alt text of a slide can be edited in the block, with a new button in the toolbar of the slide. An edited text stays when the gallery is opened again, the other slides follow the media library as before.
+* Image Slider: The toolbar of a slide in the editor also shows when one of its buttons is reached with the keyboard, and on a narrow slide its buttons wrap instead of covering the next slide.
+* Image Slider: With Infinite Loop on and too few images for it, the slider goes from the last image back to the first instead of mixing up their order. Nothing has to be saved again.
+* Image Slider: Number of Columns takes one decimal place, so a part of the next image can show that there is more to swipe, such as 1.2 on a phone.
+* Image Slider: New setting Aspect Ratio under Layout & Content Setting, for each device. The slides keep the chosen shape at every width, and the page does not move when the slider starts. Sliders you already have keep their height until you choose a ratio.
+* Image Slider: New settings Image Fit and Image Position under Layout & Content Setting, for each device. Cover fills the slide, Contain shows the whole image, and the position chooses which part of the image stays in view. Sliders you already have look the same until you choose a fit.
+* Image Slider: With Image Fit on Cover, a photo in a slide that is taller than the shape of the photo loads a file that is large enough for the part you see, so it stays sharp.
+* Image Slider: New setting Center the Active Slide under Carousel Settings. With a decimal number of columns, a part of the images on both sides shows.
+* Image Slider: New setting Rewind under Carousel Settings. At the last image, Next goes back to the first one, without a loop.
+* Image Slider: New setting Slides per Step under Carousel Settings, for each device. One press or swipe can move several images or a full page, with one dot for each step.
+* Image Slider: New setting Caption Position under Layout & Content Setting. With Overlay on hover, a caption shows while the pointer is over its slide or the keyboard is used in the slider. On a touch screen it always shows.
+* Image Slider: Caption Position has the choice Below image. The images keep one size, and a long caption makes only the slide longer. Default caption colors change to dark text, which can be read on a light page. An image without a fit of its own gets Cover, so it fills its frame above the caption.
+* Image Slider: New switch Gradient behind caption. White caption text can then be read over a bright image.
+* Image Slider: New switch Random Order under Carousel Settings. The slides are shuffled in the visitor's browser on each page view, so it also works on a cached page.
+* Image Slider: With Caption Position on Below image, the arrows stand in the middle of the images, and dots inside the slider stand under the captions.
+* Image Slider: A slide can be hidden with a new button in its toolbar, and shown again later with its link, caption, tooltip and video. A hidden slide is not on the page and is not counted.
+* Developers: The REST API reports the columns and gaps an Image Slider shows when its stored setting leaves out a device.
+* Developers: The filter `gslider_legacy_lightbox` brings back the previous lightbox for now. It will be removed in a later release.
+
+= 1.2.4 – December 24, 2026 =
+* New Block: Product Carousel shows the products of your WooCommerce store in a carousel. Every feature is free.
+* Product Carousel sources: 16 product sources, including best sellers, top rated, related products, upsells, cross-sells, brands, SKUs, recently viewed products, and the products in the cart.
+* Product Carousel filters: categories, tags, attributes, brands, exclusions, product type, price range, stock status, keyword, date, custom field, and author, with any or all matching.
+* Product Carousel cards: Add to cart, Buy now, quantity, variation swatches, quick view, lightbox, a second image on hover, video, badges, a sale countdown, a stock bar, and drag-to-reorder card parts.
+* Product Carousel looks: 13 presets, 6 shop section patterns, multi-row carousels, adaptive height, and a live editor preview that slides like the page.
+* Product Carousel weight: one 12 KB script and a 13 KB stylesheet (gzip) beside the shared Swiper library. The image lightbox, quick view, recently viewed products, and the cart load only when used.
+* Flexi Content: Added a background overlay with a colour, gradient, and opacity for each slide.
+* Post Carousel: Added multi-row carousels, slides per step, centered slides, free mode, adaptive height, arrows that show only on hover or keyboard focus, and numbers, lines, and scrollbar pagination.
+* Post Carousel: With the Products post type, hidden products and products shown only in search results no longer appear, as in the shop.
+* Post Carousel: The Cube and Cards effects no longer make the page scroll sideways on phones and with full-width blocks.
+* Post Carousel: The card entrance animation now plays when the cards come into view, and the hover lift or zoom works after it.
+* Post Carousel: Card details: category labels line up with the title in Editorial Split, Split Hero, and Changelog Timeline; Split Hero keeps its text together beside the photo; the marquee's pause button no longer covers the categories; and the turned cards of the Coverflow effect are no longer shaded grey.
+* Post Carousel: The marquee now stops at once when the pointer is on it, instead of first moving on to the next card, and no longer gets stuck after a link in it had keyboard focus.
+* Post Carousel: The Read More arrow and custom arrow icons now always show on the page, also in blocks saved before the editor had loaded its icons.
+* Base Slider, Flexi Content, Image Slider, Logo Carousel & Testimonial: Blocks with custom arrow icons or a quote icon no longer show "unexpected or invalid content" when a page is opened in another browser.
+* Post Carousel: The arrows stay usable after a swipe to the first or last page, and the last page has no empty slot.
+* Slider Engine: Updated Swiper to version 14.5. Sliders now need Chrome or Edge 110, Firefox 110, or Safari 16.4 and newer.
+* Responsive Design: Background images and custom gradients now stay in place on tablets and phones.
+* Image Slider & Logo Carousel: The chosen hover values now apply on the live site.
+* Base Slider & Testimonial: New blocks now get their default content padding on every device.
+* Accessibility: Keyboard focus now pauses autoplay in the Post Carousel, slides out of view are skipped by the Tab key, and the pagination dots are one tab stop with a larger tap area.
+* Editor: Fixed an error when a background image is chosen or removed.
+* Icon Picker: Icons can be removed again, and they show when the browser's storage is full, blocked, or outdated.
+* Typography & Shadows: The font list shows the saved font, its popup stays open in Safari and on touch screens, and undo works for shadows.
+* Security: Stricter checks for SVG uploads, icons, and responsive styles, and for who can read post revisions through the REST API.
+* MCP Server: Released @gslider/mcp-server 1.2.0 with support for Product Carousel and custom icons, and stricter checks of CSS values and links.
+* Props: Heartfelt thanks to all community contributors who helped shape this release: @faisalahammad, @harryhawwy69, @jay23606, @flaviomartil, @arrafipd, @tu-lasizzzz, @khairatjabar64-netizen.
+
+= 1.2.3 – December 13, 2026 =
+* New Block: Post Carousel shows posts, pages, or custom post types in a carousel, grid, or ticker, with 13 ready-made presets.
+* New Block: News Ticker shows the latest headlines on one line, like a breaking-news bar.
+* Base Slider: Added URL hash navigation so each slide can have its own link.
+* Flexi Content: Added a centered slides option.
+* Image Slider: Added privacy-friendly YouTube and Vimeo video slides that load the video only after a click.
+* Testimonial: Added a review date, a vertical slider orientation, and transforms from the core Quote and Pullquote blocks.
+* Testimonial & Flexi Content: Added Left/Right alignment for vertical slider pagination.
+* Testimonial: Added a screen reader text alternative for the star rating and showed empty text fields on the editor canvas.
+* Logo Carousel: Fixed each logo losing its link and tooltip when the gallery was edited.
+* Slider Fixes: Kept new slides in order with Infinite Loop on, and kept slide edits in sync between the canvas, the settings panel, and undo.
+* Block Fixes: Kept a saved blockId when a post is edited, matched attribute defaults to their declared types, and fixed an editor crash while loading Google Fonts.
+* Style Engine: Fixed a fallback value that dropped the next CSS declaration, and hid captions on devices where Show Caption is off.
+* Editor: Kept responsive control labels as they are written and named the gradient presets.
+* Security: Hardened SVG upload validation to keep only known elements and attributes, drop external references, and reject unsafe DOCTYPE content, and let administrators check SVG files uploaded before this release.
+* Security: The REST API now checks status and read access before expanding synced patterns, limits custom field queries to users who can edit posts, and sanitizes block attributes like slides.
+* Privacy: Removed the Appsero usage-tracking client and its opt-in notice. The plugin no longer sends any usage data, and the weekly tracking event and stored opt-in options are cleared on the next admin visit.
+* Admin Dashboard: Blocks Manager toggles no longer lose each other's changes, show the real failure reason for each block, offer a retry when the dashboard fails to load, and keep JavaScript-only third-party blocks visible when GSlider blocks are disabled.
+* MCP Server: Released @gslider/mcp-server 1.1.0 with support for the new blocks, validation of the whole slide tree, and clearer errors for unknown slide keys.
+* Props: Heartfelt thanks to all community contributors who helped shape this release: @faisalahammad, @harryhawwy69, @rue-eru, @kotlalokeshwari098.
 
 = 1.2.2 – November 9, 2026 =
 * Flexi Content: Added continuous smooth marquee ticker mode with per-device toggle, configurable scroll speed, pause-on-hover behavior, and reduced-motion support.
