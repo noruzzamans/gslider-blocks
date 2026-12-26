@@ -16,7 +16,7 @@
       "cards"
     ]
   },
-  "totalAttributes": 426,
+  "totalAttributes": 427,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -45,6 +45,9 @@
         "type": "string"
       },
       "tooltipText": {
+        "type": "string"
+      },
+      "slideHash": {
         "type": "string"
       },
       "videoSource": {
@@ -327,6 +330,9 @@
           "tooltipText": {
             "type": "string"
           },
+          "slideHash": {
+            "type": "string"
+          },
           "videoSource": {
             "type": "string"
           },
@@ -451,6 +457,10 @@
       "default": false
     },
     "keyboardNavigation": {
+      "type": "boolean",
+      "default": false
+    },
+    "enableHashNavigation": {
       "type": "boolean",
       "default": false
     },

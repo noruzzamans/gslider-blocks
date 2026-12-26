@@ -208,6 +208,10 @@ var settingsAttributes = {
     type: "boolean",
     default: false
   },
+  enableHashNavigation: {
+    type: "boolean",
+    default: false
+  },
   paginationType: {
     type: "string",
     default: "bullets"
@@ -2729,6 +2733,8 @@ var attributes = {
         link: { type: "string" },
         caption: { type: "string" },
         tooltipText: { type: "string" },
+        /** The slide opens with this hash in the address. Only when set */
+        slideHash: { type: "string" },
         /** Old slides have no video keys, which means the same as 'html5' */
         videoSource: { type: "string" },
         videoExternalUrl: { type: "string" },
@@ -2757,6 +2763,9 @@ var resolveAlt = ({
   linked,
   fallback
 }) => decorative && !linked ? "" : alt || fallback;
+
+// ../../src/carousel/slideHash.ts
+var cleanSlideHash = (value = "") => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 // ../../src/carousel/playPauseNames.ts
 var UNNAMED_CLASS = "is-unnamed";
@@ -3102,6 +3111,7 @@ function Save({ attributes: attributes2 }) {
     cardsSlideShadows,
     mousewheelControl,
     keyboardNavigation,
+    enableHashNavigation,
     paginationType,
     dynamicBullets,
     images,
@@ -3337,27 +3347,35 @@ function Save({ attributes: attributes2 }) {
       children: [
         /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "swiper", role: "region", "aria-label": "Image Slider", children: [
           hasSlides && showsPlayPause(attributes2) && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(PlayPauseButton_default, {}),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "swiper-wrapper", children: shownImages.map((item) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: `swiper-slide`, children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "gslider-image-slider-content-wrapper", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
-              "div",
-              {
-                className: "gslider-image-item",
-                "data-hover-effect": imageLinkHoverEffect,
-                children: [
-                  renderItemMedia(item),
-                  showTooltip && item.tooltipText && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-image-tooltip", children: item.tooltipText })
-                ]
-              }
-            ),
-            anyCaptionEnabled && item.caption ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
-              "div",
-              {
-                className: "gslider-image-slider-caption",
-                "aria-live": "polite",
-                children: item.caption
-              }
-            ) : null
-          ] }) }, item.id)) }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "swiper-wrapper", children: shownImages.map((item) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+            "div",
+            {
+              className: `swiper-slide`,
+              "data-hash": enableHashNavigation && cleanSlideHash(item.slideHash) || void 0,
+              children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "gslider-image-slider-content-wrapper", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
+                  "div",
+                  {
+                    className: "gslider-image-item",
+                    "data-hover-effect": imageLinkHoverEffect,
+                    children: [
+                      renderItemMedia(item),
+                      showTooltip && item.tooltipText && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "gslider-image-tooltip", children: item.tooltipText })
+                    ]
+                  }
+                ),
+                anyCaptionEnabled && item.caption ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+                  "div",
+                  {
+                    className: "gslider-image-slider-caption",
+                    "aria-live": "polite",
+                    children: item.caption
+                  }
+                ) : null
+              ] })
+            },
+            item.id
+          )) }),
           anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
             "div",
             {

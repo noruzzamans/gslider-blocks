@@ -36,7 +36,14 @@ const SLIDE_FIELDS = {
         'authorImageAlt',
         'rating',
     ],
-    'image-slider': ['url', 'alt', 'link', 'caption', 'tooltipText'],
+    'image-slider': [
+        'url',
+        'alt',
+        'link',
+        'caption',
+        'tooltipText',
+        'slideHash',
+    ],
     'logo-carousel': ['url', 'alt', 'link', 'caption', 'tooltipText'],
     'flexi-content': ['blocks'],
     'post-carousel': [],
@@ -109,6 +116,7 @@ const slideSchema = z
     link: z.string().optional(),
     caption: z.string().optional(),
     tooltipText: z.string().optional(),
+    slideHash: z.string().optional(),
     blocks: z
         .array(z
         .object({
@@ -284,6 +292,7 @@ function buildSlide(slug, slide, index, fallback) {
             link: slide.link ?? '',
             caption: slide.caption ?? '',
             tooltipText: slide.tooltipText ?? '',
+            ...(slide.slideHash && { slideHash: slide.slideHash }),
         };
     }
     const item = fallback

@@ -35,6 +35,7 @@ export declare const generateBlockInputZod: z.ZodObject<{
         link: z.ZodOptional<z.ZodString>;
         caption: z.ZodOptional<z.ZodString>;
         tooltipText: z.ZodOptional<z.ZodString>;
+        slideHash: z.ZodOptional<z.ZodString>;
         blocks: z.ZodOptional<z.ZodArray<z.ZodObject<{
             type: z.ZodEnum<{
                 button: "button";

@@ -76,6 +76,7 @@ return [
 	],
 	'mousewheelControl' => false,
 	'keyboardNavigation' => false,
+	'enableHashNavigation' => false,
 	'paginationType' => 'bullets',
 	'dynamicBullets' => false,
 	'showCaption' => [
