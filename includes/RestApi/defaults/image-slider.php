@@ -82,6 +82,7 @@ return [
 	'centeredSlides' => false,
 	'enableRandomOrder' => false,
 	'allowTouchMove' => true,
+	'freeMode' => false,
 	'pauseOnHover' => false,
 	'stopOnLastSlide' => false,
 	'reverseDirection' => false,

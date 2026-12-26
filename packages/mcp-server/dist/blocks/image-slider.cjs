@@ -208,6 +208,10 @@ var settingsAttributes = {
     type: "boolean",
     default: true
   },
+  freeMode: {
+    type: "boolean",
+    default: false
+  },
   pauseOnHover: {
     type: "boolean",
     default: false
@@ -3183,17 +3187,54 @@ var showsPlayPause = ({
   images
 }) => showPlayPause === true && (autoplay === true || isMarquee({ carouselMode })) || hasBackgroundVideo(images);
 
+// ../../src/carousel/carouselEffect.ts
+var DEFAULT_COLUMNS = { Desktop: 3, Tablet: 2, Mobile: 1 };
+var showsOnePost = (perColumn) => Object.keys(DEFAULT_COLUMNS).every(
+  (device) => parseInt(
+    perColumn?.[device] ?? DEFAULT_COLUMNS[device],
+    10
+  ) === 1
+);
+var canFade = (attributes2 = {}, layout = {}) => {
+  const { carouselMode, enableSpotlight, carouselPerColumn } = attributes2;
+  if (layout.paged) {
+    return true;
+  }
+  if (["marquee", "mobile-only"].includes(carouselMode) || enableSpotlight) {
+    return false;
+  }
+  return Boolean(layout.stage) || showsOnePost(carouselPerColumn);
+};
+
+// ../../src/blocks/image-slider/slideEffect.ts
+var SINGLE_SLIDE_EFFECTS = ["fade", "flip", "cube", "cards", "creative"];
+var isSingleSlideEffect = (effect) => SINGLE_SLIDE_EFFECTS.includes(effect);
+var effectToSave = (effect, hasNaturalWidth) => hasNaturalWidth && isSingleSlideEffect(effect) ? "slide" : effect;
+var showsMoreThanOne = (columns) => Object.values(columns ?? {}).some((count) => Number(count) > 1);
+var showsSingleSlide = (effect, columns) => isSingleSlideEffect(effect) && !showsMoreThanOne(columns) && canFade({
+  carouselPerColumn: columns
+});
+
+// ../../src/blocks/image-slider/freeDrag.ts
+var FREE_DRAG = { freeMode: { enabled: true, momentum: true } };
+var canDragFreely = ({
+  allowTouchMove,
+  carouselAutoWidth,
+  carouselEffect,
+  carouselMode,
+  carouselPerColumn
+}) => allowTouchMove && !isMarquee({ carouselMode }) && !showsSingleSlide(
+  effectToSave(carouselEffect, !!autoWidthOf(carouselAutoWidth)),
+  carouselPerColumn
+);
+var usesFreeDrag = (attributes2) => attributes2.freeMode && canDragFreely(attributes2);
+
 // ../../src/blocks/image-slider/progressLine.ts
 var showsProgressLine = ({
   autoplay,
   showAutoplayProgress
 }) => autoplay === true && showAutoplayProgress === true;
 var progressLine_default = showsProgressLine;
-
-// ../../src/blocks/image-slider/slideEffect.ts
-var SINGLE_SLIDE_EFFECTS = ["fade", "flip", "cube", "cards", "creative"];
-var isSingleSlideEffect = (effect) => SINGLE_SLIDE_EFFECTS.includes(effect);
-var effectToSave = (effect, hasNaturalWidth) => hasNaturalWidth && isSingleSlideEffect(effect) ? "slide" : effect;
 
 // ../../src/blocks/image-slider/slowZoom.ts
 var hasSlowZoom = ({
@@ -3442,7 +3483,8 @@ function Save({ attributes: chosen }) {
     ...rewind && !infiniteLoop && { rewind: true },
     ...effect === "cards" && {
       cardsEffect: { slideShadows: cardsSlideShadows }
-    }
+    },
+    ...usesFreeDrag(attributes2) && FREE_DRAG
   });
   const altOf = (item, kind, linked) => resolveAlt({
     alt: item.alt,
