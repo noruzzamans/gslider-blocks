@@ -1,19 +1,8 @@
 /**
- * External dependencies
- */
-import { readFileSync } from 'fs';
-
-/**
  * Internal dependencies
  */
 import { followDirection, withDirections } from '../directionByDevice';
-
-// The file that a page loads. It only sets a global.
-const loadSwiper = () =>
-	// eslint-disable-next-line no-new-func
-	new Function(
-		`${ readFileSync( 'assets/js/swiper-bundle.min.js' ) }\nreturn Swiper;`
-	)();
+import loadSwiper from './fixtures/loadSwiper';
 
 const wrapperWith = ( classes ) => {
 	document.body.innerHTML = `<div class="gslider-image-slider-wrapper ${ classes }"><div class="swiper"></div><div class="swiper-pagination-progressbar"></div></div>`;
