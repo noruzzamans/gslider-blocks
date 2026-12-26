@@ -507,6 +507,35 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	// Initialize sliders on page load
 	initializeSliders();
 
+	// Swiper looks for the breakpoint only when the width of the slider changes.
+	// A slider can be as wide on a tablet as on a desktop.
+	let device = getCurrentDevice();
+	let breakpointTimer: number;
+	window.addEventListener( 'resize', () => {
+		if ( device === getCurrentDevice() ) {
+			return;
+		}
+		device = getCurrentDevice();
+		window.clearTimeout( breakpointTimer );
+		// Swiper goes first, in the next frame.
+		breakpointTimer = window.setTimeout( () => {
+			document
+				.querySelectorAll< SwiperElement >(
+					'.gslider-image-slider-wrapper .swiper'
+				)
+				.forEach( ( { swiper, offsetWidth } ) => {
+					if (
+						swiper &&
+						offsetWidth &&
+						swiper.currentBreakpoint !==
+							swiper.getBreakpoint( swiper.params.breakpoints )
+					) {
+						swiper.emit( 'resize' );
+					}
+				} );
+		}, 100 );
+	} );
+
 	// After registerReducedMotionSwiper() did its part for a change.
 	onReducedMotionChange( ( reduceMotion ) => {
 		document
