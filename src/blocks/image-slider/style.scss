@@ -819,8 +819,8 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
 }
 
 // Few slides stand in the middle before Swiper puts them there. `safe` leaves a
-// row that does not fit at its start. This stays below the vertical rules, which
-// set the gap.
+// row that does not fit at its start. This stays below the vertical rules, as
+// they set the gap.
 .gslider-image-slider-wrapper.has-few-centered > .swiper:not(.swiper-initialized, .gslider-post-thumbs) > .swiper-wrapper {
 	justify-content: safe center;
 
