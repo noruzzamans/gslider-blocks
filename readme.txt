@@ -357,6 +357,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: A slide can have its own overlay color, or none, with the new button Slide Overlay in its toolbar. It shows on every device, also where Image Overlay is off.
 * Image Slider: New Caption Position Beside image. The caption and the slide button stand in a panel beside the image, on the side and in the width you choose, and below the image on phones, or on tablets too.
 * Image Slider: A video file can have a captions file (WebVTT) with a language and a label. Visitors switch the captions on in the menu of the player, and a background loop always shows them.
+* Image Slider: New panel Slides in the settings. Drag a slide in the list to change its position. The preview then shows the moved slide, also after Move Left and Move Right, instead of going back to the first one.
 * Developers: The REST API reports the columns and gaps an Image Slider shows when its stored setting leaves out a device.
 * Developers: The filter `gslider_legacy_lightbox` brings back the previous lightbox for now. It will be removed in a later release.
 

@@ -8,6 +8,7 @@ import InspectorControl from '@Components/inspector-controls';
 import useInspectorEffects from './inspector/useInspectorEffects';
 import PresetPanel from './inspector/general/PresetPanel';
 import ShowHidePanel from './inspector/general/ShowHidePanel';
+import SlidesPanel from './inspector/general/SlidesPanel';
 import LayoutContentPanel from './inspector/general/LayoutContentPanel';
 import CarouselSettingsPanel from './inspector/general/CarouselSettingsPanel';
 import HoverEffectPanel from './inspector/general/HoverEffectPanel';
@@ -30,11 +31,18 @@ import PaginationStylePanel from './inspector/styles/PaginationStylePanel';
 import ThumbnailsStylePanel from './inspector/styles/ThumbnailsStylePanel';
 import { isMarquee, withMarquee } from './marquee';
 import { withRows } from './rows';
-import type { PanelProps } from './types';
+import type { PanelProps, ReorderSlides } from './types';
 
-type InspectorProps = Pick< PanelProps, 'attributes' | 'setAttributes' >;
+interface InspectorProps
+	extends Pick< PanelProps, 'attributes' | 'setAttributes' > {
+	onReorder: ReorderSlides;
+}
 
-const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
+const Inspector = ( {
+	attributes,
+	setAttributes,
+	onReorder,
+}: InspectorProps ) => {
 	const {
 		deviceType,
 		showCaption,
@@ -86,6 +94,14 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 				openPanels={ openPanels }
 				togglePanel={ togglePanel }
 			/>
+			{ attributes.images.length > 1 && (
+				<SlidesPanel
+					images={ attributes.images }
+					onReorder={ onReorder }
+					openPanels={ openPanels }
+					togglePanel={ togglePanel }
+				/>
+			) }
 			<LayoutContentPanel
 				attributes={ attributes }
 				setAttributes={ setAttributes }
