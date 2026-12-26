@@ -7,6 +7,8 @@
 @use "../../carousel/styles/play-pause-saved";
 @use "../../carousel/styles/pre-init";
 @use "../../carousel/styles/shuffle";
+@use "../../carousel/styles/thumb-strip" as *;
+@use "../../carousel/styles/thumb-strip-buttons" as *;
 @include shuffle.wait(".gslider-image-slider-wrapper[data-random-order]");
 
 /*
@@ -477,3 +479,9 @@ $zoomed-image: ".gslider-image-item img:not(.gslider-embed-video-poster)";
 }
 
 @include ken-burns.styles(".gslider-image-slider-wrapper", $zoomed-image);
+
+.gslider-image-slider-wrapper.has-thumb-strip {
+
+	@include thumb-strip;
+	@include thumb-strip-buttons;
+}

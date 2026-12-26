@@ -48,6 +48,7 @@ function FakeSwiper( element, settings ) {
 			};
 		} )
 	);
+	this.off = ( event ) => delete listeners[ event ];
 	this.emit = ( event ) => listeners[ event ]?.( this );
 	this.slideTo = jest.fn( ( index ) => {
 		this.activeIndex = index;
@@ -948,6 +949,69 @@ describe( 'view script of the Image Slider', () => {
 			load( saved( '1.2.3-default.html' ) );
 			expect( imagesOf( last().swiper.slides ) ).toEqual( inOrder() );
 			expect( Math.random ).not.toHaveBeenCalled();
+		} );
+	} );
+
+	describe( 'with a strip of thumbnails', () => {
+		const page = ( file = 'thumbnails' ) =>
+			readFileSync(
+				join( __dirname, 'fixtures/save', `${ file }.html` ),
+				'utf8'
+			);
+		const thumbnailsOf = ( wrapper ) => [
+			...wrapper.querySelectorAll( '.gslider-post-thumbs button' ),
+		];
+		const currentOf = ( wrapper ) =>
+			thumbnailsOf( wrapper ).findIndex(
+				( thumbnail ) =>
+					thumbnail.getAttribute( 'aria-current' ) === 'true'
+			);
+
+		it( 'creates the strip first and gives it to the slider', () => {
+			const wrapper = load( page() );
+			expect( created ).toHaveLength( 2 );
+			const [ strip, main ] = created;
+			expect( strip.element ).toBe( wrapper.lastElementChild );
+			expect( strip.settings.breakpoints ).toEqual( {
+				0: { spaceBetween: 8 },
+				768: { spaceBetween: 10 },
+				1025: { spaceBetween: 10 },
+			} );
+			expect( main.settings.thumbs ).toEqual( { swiper: strip.swiper } );
+
+			thumbnailsOf( wrapper )[ 2 ].click();
+			expect( main.swiper.slideToLoop ).toHaveBeenCalledWith( 2 );
+		} );
+
+		it( 'keeps it when the slider is created again', () => {
+			const wrapper = load( page() );
+			const strip = created[ 0 ].swiper;
+			strip.params.speed = 300;
+			changeMotion( true );
+			expect( strip.params.speed ).toBe( 0 );
+			changeMotion( false );
+			expect( created ).toHaveLength( 3 );
+
+			const { swiper, settings } = last();
+			expect( settings.thumbs.swiper ).toBe( strip );
+			expect( strip.destroyed ).toBeUndefined();
+			thumbnailsOf( wrapper )[ 1 ].click();
+			expect( swiper.slideToLoop ).toHaveBeenCalledWith( 1 );
+			swiper.emit( 'slideChange' );
+			expect( currentOf( wrapper ) ).toBe( 1 );
+		} );
+
+		it( 'shuffles it with the slides', () => {
+			jest.spyOn( Math, 'random' ).mockReturnValue( 0 );
+			// The test browser gives no box, so the slides count as hidden.
+			const wrapper = load( page( 'thumbnails-with-everything' ) );
+			const files = ( selector ) =>
+				[ ...wrapper.querySelectorAll( selector ) ].map(
+					( image ) => image.src
+				);
+			const slides = files( '.gslider-image-item img' );
+			expect( slides[ 2 ] ).toMatch( /linked/ );
+			expect( files( '.gslider-queue-thumb img' ) ).toEqual( slides );
 		} );
 	} );
 

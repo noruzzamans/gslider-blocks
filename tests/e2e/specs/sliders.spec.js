@@ -24,6 +24,7 @@ const SLIDERS = {
 	'image-cards': { block: 'image-slider', shown: 1 },
 	'image-creative': { block: 'image-slider', shown: 1 },
 	'image-step': { block: 'image-slider', shown: 2 },
+	'image-thumbnails': { block: 'image-slider', shown: 1 },
 	'logo-carousel': { block: 'logo-carousel', shown: 2 },
 	testimonial: { block: 'testimonial', shown: 1 },
 	'flexi-content': { block: 'flexi-content', shown: 1 },
@@ -175,6 +176,77 @@ test( 'a thumbnail shows its slide', async ( { page } ) => {
 		.nth( 3 );
 
 	expect( ( await slider.press( thumbnail ) )[ 0 ] ).toContain( 'Post 4' );
+} );
+
+test.describe( 'the thumbnails of an image slider', () => {
+	const stripOf = ( slider ) => slider.root.locator( '.gslider-post-thumbs' );
+	const imageOf = ( n ) => [ expect.stringContaining( `Image ${ n }` ) ];
+
+	test( 'show their slide with the pointer and the keyboard', async ( {
+		page,
+	} ) => {
+		const slider = await open( page, 'image-thumbnails', 'image-slider' );
+		const thumbnails = stripOf( slider ).getByRole( 'button' );
+		const current = stripOf( slider ).locator( '[aria-current="true"]' );
+		await expect( thumbnails ).toHaveCount( 6 );
+		await expect( current ).toHaveAccessibleName( 'Image 1' );
+
+		expect( await slider.press( thumbnails.nth( 3 ) ) ).toEqual(
+			imageOf( 4 )
+		);
+		await expect( current ).toHaveAccessibleName( 'Image 4' );
+		for ( const [ key, n ] of [
+			[ 'Enter', 6 ],
+			[ 'Space', 2 ],
+		] ) {
+			await thumbnails.nth( n - 1 ).focus();
+			await page.keyboard.press( key );
+			await expect( current ).toHaveAccessibleName( `Image ${ n }` );
+			expect( await slider.view() ).toEqual( imageOf( n ) );
+		}
+		await slider.press( slider.next );
+		await expect( current ).toHaveCount( 1 );
+		await expect( current ).toHaveAccessibleName( 'Image 3' );
+	} );
+
+	test( 'are wide enough on a phone, and the page is not too wide', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 390, height: 800 } );
+		const slider = await open( page, 'image-thumbnails', 'image-slider' );
+		for ( const thumbnail of await stripOf( slider )
+			.getByRole( 'button' )
+			.all() ) {
+			const { width, height } = await thumbnail.boundingBox();
+			expect( Math.min( width, height ) ).toBeGreaterThanOrEqual( 24 );
+		}
+		expect(
+			await page.evaluate(
+				() =>
+					document.documentElement.scrollWidth -
+					document.documentElement.clientWidth
+			)
+		).toBe( 0 );
+	} );
+
+	test( 'follow the random order of the slides', async ( { page } ) => {
+		await page.addInitScript( () => {
+			window.Math.random = () => 0;
+		} );
+		const slider = await open(
+			page,
+			'image-thumbnails-random',
+			'image-slider'
+		);
+		const thumbnails = stripOf( slider ).getByRole( 'button' );
+		for ( const [ index, n ] of [ 2, 3, 4, 5, 6, 1 ].entries() ) {
+			await expect( thumbnails.nth( index ) ).toHaveAccessibleName(
+				`Image ${ n }`
+			);
+			await slider.press( thumbnails.nth( index ) );
+			expect( await slider.view() ).toEqual( imageOf( n ) );
+		}
+	} );
 } );
 
 test( 'autoplay moves on its own', async ( { page } ) => {

@@ -353,6 +353,15 @@ const PAGES = {
 	'image-rewind': [
 		[ 'image-slider', { infiniteLoop: false, rewind: true } ],
 	],
+	'image-thumbnails': [
+		[ 'image-slider', { showThumbnails: allDevices( true ) } ],
+	],
+	'image-thumbnails-random': [
+		[
+			'image-slider',
+			{ showThumbnails: allDevices( true ), enableRandomOrder: true },
+		],
+	],
 	// Shuffled in the browser on each view.
 	'image-random': [
 		[

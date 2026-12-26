@@ -35,6 +35,7 @@ import {
 	buildPaginationMobile,
 } from './styling/buildPaginationStyles';
 import buildSlowZoom from './styling/buildSlowZoomStyles';
+import buildThumbnails from './styling/buildThumbnailStyles';
 import type { ImageSliderAttributes } from './types';
 
 /**
@@ -61,6 +62,8 @@ const generateImageSliderStyle = ( attributes: ImageSliderAttributes ) => {
 
         ${ buildSlowZoom( attributes, 'Desktop' ) }
 
+        ${ buildThumbnails( attributes, 'Desktop' ) }
+
         @media only screen and (max-width: 1024px) {
 
             ${ buildGlobalTablet( attributes ) }
@@ -78,6 +81,8 @@ const generateImageSliderStyle = ( attributes: ImageSliderAttributes ) => {
             ${ buildPaginationTablet( attributes ) }
 
             ${ buildSlowZoom( attributes, 'Tablet' ) }
+
+            ${ buildThumbnails( attributes, 'Tablet' ) }
         }
         
         @media only screen and (max-width: 767px) {
@@ -97,6 +102,8 @@ const generateImageSliderStyle = ( attributes: ImageSliderAttributes ) => {
             ${ buildPaginationMobile( attributes ) }
 
             ${ buildSlowZoom( attributes, 'Mobile' ) }
+
+            ${ buildThumbnails( attributes, 'Mobile' ) }
         }
     `;
 	/** End All Block Style */

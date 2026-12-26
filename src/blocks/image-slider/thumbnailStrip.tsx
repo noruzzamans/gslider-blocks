@@ -11,7 +11,7 @@ type StripAttributes = Pick<
  * its CSS have to use the same number.
  *
  * @param attributes              Block attributes.
- * @param attributes.thumbnailGap
+ * @param attributes.thumbnailGap Per device.
  * @param device                  Desktop, Tablet or Mobile.
  * @return Pixels, the default where nothing usable is set.
  */
@@ -22,6 +22,20 @@ export const thumbnailGapOf = (
 	const gap = parseFloat( String( thumbnailGap?.[ device ] ) );
 	return gap >= 0 ? gap : thumbnailAttributes.thumbnailGap.default[ device ];
 };
+
+/**
+ * Whether a device shows the thumbnail strip.
+ *
+ * @param attributes                Block attributes.
+ * @param attributes.showThumbnails Per device. Anything but `true` is off.
+ * @return True with a strip.
+ */
+export const hasThumbnails = ( {
+	showThumbnails,
+}: Pick< StripAttributes, 'showThumbnails' > ) =>
+	showThumbnails?.Desktop === true ||
+	showThumbnails?.Tablet === true ||
+	showThumbnails?.Mobile === true;
 
 /**
  * The strip of thumbnails that is saved below the slider.
@@ -41,12 +55,7 @@ const renderThumbnailStrip = (
 	slides: SliderImage[],
 	isVideo: ( slide: SliderImage ) => boolean
 ) => {
-	const { showThumbnails } = attributes;
-	const isOn =
-		showThumbnails?.Desktop === true ||
-		showThumbnails?.Tablet === true ||
-		showThumbnails?.Mobile === true;
-	if ( ! isOn || slides.length < 2 ) {
+	if ( ! hasThumbnails( attributes ) || slides.length < 2 ) {
 		return null;
 	}
 

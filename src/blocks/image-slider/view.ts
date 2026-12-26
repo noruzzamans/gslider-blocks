@@ -46,6 +46,7 @@ import keepLoopOrder from './loopOrder';
 import randomizeOrder from './randomOrder';
 import rewindByKeyboard from './rewindKeys';
 import { withSlideEffect } from './slideEffect';
+import getThumbnails from './thumbnails';
 
 // Without arrows and bullets the links in the slides are the only way for the
 // keyboard to get to the other images.
@@ -251,7 +252,13 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		// There is no Swiper at this moment, so this is true only when something
 		// holds the slider, such as the open lightbox.
 		const isHeld = getMotionControl( swiperEl, false ).hasMotion();
+		// A slider that is created again keeps its strip of thumbnails.
+		const thumbnails = getThumbnails( sliderContainer, Swiper );
+		if ( thumbnails ) {
+			settings.thumbs = { swiper: thumbnails.swiper };
+		}
 		const swiper = new Swiper( swiperEl, settings );
+		thumbnails?.attach( swiper );
 		keepSwipeInOrder( swiper );
 		keepLoopOrder( swiper );
 		rewindByKeyboard( swiper, sliderContainer );
@@ -377,7 +384,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	onReducedMotionChange( ( reduceMotion ) => {
 		document
 			.querySelectorAll< SwiperElement >(
-				'.gslider-image-slider-wrapper .swiper'
+				'.gslider-image-slider-wrapper .swiper:not(.gslider-post-thumbs)'
 			)
 			.forEach( ( { swiper } ) => {
 				if ( ! swiper || swiper.destroyed ) {
