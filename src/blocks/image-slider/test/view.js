@@ -968,6 +968,67 @@ describe( 'view script of the Image Slider', () => {
 		} );
 	} );
 
+	it( 'has the columns of the device in a slider that keeps its width', () => {
+		const resizeWindow = ( width ) => {
+			window.innerWidth = width;
+			window.dispatchEvent( new window.Event( 'resize' ) );
+			jest.runAllTimers();
+		};
+		jest.useFakeTimers();
+		const { innerWidth } = window;
+		window.matchMedia = ( query ) => ( {
+			matches:
+				window.innerWidth >=
+				( query.match( /min-width: (\d+)px/ )?.[ 1 ] ?? Infinity ),
+			addEventListener: () => {},
+			removeEventListener: () => {},
+		} );
+		// With it Swiper does not listen to the window.
+		window.ResizeObserver = class {
+			observe() {}
+			unobserve() {}
+			disconnect() {}
+		};
+		[
+			[ window.Element.prototype, 'clientWidth' ],
+			[ window.HTMLElement.prototype, 'offsetWidth' ],
+		].forEach( ( [ prototype, side ] ) =>
+			jest.spyOn( prototype, side, 'get' ).mockReturnValue( 600 )
+		);
+		window.Swiper = loadSwiper();
+		window.innerWidth = 1280;
+		const { swiper } = load(
+			saved( '1.2.3-default.html', {
+				loop: false,
+				breakpoints: {
+					0: { slidesPerView: 1 },
+					768: { slidesPerView: 2 },
+					1025: { slidesPerView: 3 },
+				},
+			} )
+		).querySelector( '.swiper' );
+		const columns = [ 820, 390, 1280 ].map( ( width ) => {
+			resizeWindow( width );
+			return swiper.params.slidesPerView;
+		} );
+		expect( columns ).toEqual( [ 2, 1, 3 ] );
+
+		const onResize = jest.fn();
+		swiper.on( 'resize', onResize );
+		resizeWindow( 1100 );
+		// This slider got another width too, and Swiper was first.
+		window.innerWidth = 820;
+		window.dispatchEvent( new window.Event( 'resize' ) );
+		swiper.setBreakpoint();
+		jest.runAllTimers();
+		expect( onResize ).not.toHaveBeenCalled();
+
+		swiper.destroy();
+		jest.useRealTimers();
+		delete window.ResizeObserver;
+		window.innerWidth = innerWidth;
+	} );
+
 	it( 'takes the live region off the captions before Swiper starts', () => {
 		const LIVE = '.gslider-image-slider-caption[aria-live]';
 		const caption =
