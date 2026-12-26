@@ -10,7 +10,9 @@
     "carouselEffect": [
       "slide",
       "coverflow",
-      "fade"
+      "fade",
+      "flip",
+      "cube"
     ]
   },
   "totalAttributes": 408,
@@ -56,7 +58,9 @@
     "carouselEffect": [
       "slide",
       "coverflow",
-      "fade"
+      "fade",
+      "flip",
+      "cube"
     ],
     "globalBorder": [
       "none",
