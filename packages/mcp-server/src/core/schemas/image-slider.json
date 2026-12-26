@@ -59,6 +59,12 @@
       },
       "videoExternalId": {
         "type": "string"
+      },
+      "videoFileUrl": {
+        "type": "string"
+      },
+      "videoFileId": {
+        "type": "number"
       }
     }
   },
@@ -354,6 +360,12 @@
           },
           "videoExternalId": {
             "type": "string"
+          },
+          "videoFileUrl": {
+            "type": "string"
+          },
+          "videoFileId": {
+            "type": "number"
           }
         }
       }

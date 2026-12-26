@@ -2742,7 +2742,10 @@ var attributes = {
         /** Old slides have no video keys, which means the same as 'html5' */
         videoSource: { type: "string" },
         videoExternalUrl: { type: "string" },
-        videoExternalId: { type: "string" }
+        videoExternalId: { type: "string" },
+        /** Only with the source 'file' */
+        videoFileUrl: { type: "string" },
+        videoFileId: { type: "number" }
       }
     }
   },
@@ -3053,7 +3056,7 @@ var thumbnailGapOf = ({ thumbnailGap }, device) => {
 var hasThumbnails = ({
   showThumbnails
 }) => showThumbnails?.Desktop === true || showThumbnails?.Tablet === true || showThumbnails?.Mobile === true;
-var renderThumbnailStrip = (attributes2, slides, isVideo) => {
+var renderThumbnailStrip = (attributes2, slides, isVideo2) => {
   if (!hasThumbnails(attributes2) || slides.length < 2) {
     return null;
   }
@@ -3075,7 +3078,7 @@ var renderThumbnailStrip = (attributes2, slides, isVideo) => {
         "button",
         {
           type: "button",
-          className: `swiper-slide gslider-newsroom-queue-item${isVideo(slide) ? " is-video" : ""}`,
+          className: `swiper-slide gslider-newsroom-queue-item${isVideo2(slide) ? " is-video" : ""}`,
           "aria-label": slide.alt?.trim() || slide.caption?.trim() || `Slide ${index + 1}`,
           children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "gslider-queue-thumb", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("img", { src: slide.url, alt: "", loading: "lazy" }) })
         },
@@ -3085,6 +3088,24 @@ var renderThumbnailStrip = (attributes2, slides, isVideo) => {
   );
 };
 var thumbnailStrip_default = renderThumbnailStrip;
+
+// ../../src/blocks/image-slider/videoFile.ts
+var FILE_URL = /^https?:\/\/[^\s"'<>]+$/i;
+var FILE_TYPE = /\.(mp4|m4v|webm|ogv|ogg|mov)$/i;
+var isFileVideoUrl = (url) => {
+  if (typeof url !== "string" || !FILE_URL.test(url)) {
+    return false;
+  }
+  try {
+    return FILE_TYPE.test(new URL(url).pathname);
+  } catch (error) {
+    return false;
+  }
+};
+var isFileVideo = ({
+  videoSource,
+  videoFileUrl
+}) => videoSource === "file" && isFileVideoUrl(videoFileUrl);
 
 // ../../src/blocks/image-slider/visibleSlides.ts
 var visibleSlides = (images) => images.filter(({ hidden }) => hidden !== true);
@@ -3097,6 +3118,7 @@ var VIDEO_ID_PATTERNS = {
   vimeo: /^\d+(\/[\da-f]+)?$/
 };
 var isExternalVideo = (item) => (item.videoSource === "youtube" || item.videoSource === "vimeo") && !!item.videoExternalId && VIDEO_ID_PATTERNS[item.videoSource].test(item.videoExternalId);
+var isVideo = (item) => isExternalVideo(item) || isFileVideo(item);
 function Save({ attributes: attributes2 }) {
   const {
     blockId,
@@ -3155,7 +3177,7 @@ function Save({ attributes: attributes2 }) {
   const thumbnailStrip = thumbnailStrip_default(
     attributes2,
     shownImages,
-    isExternalVideo
+    isVideo
   );
   const blockProps = import_block_editor.useBlockProps.save({
     className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}`,
@@ -3264,13 +3286,13 @@ function Save({ attributes: attributes2 }) {
     fallback: `${kind} ${shownImages.indexOf(item) + 1}`
   });
   const renderItemMedia = (item) => {
-    if (isExternalVideo(item)) {
+    if (isVideo(item)) {
       return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
         "div",
         {
           className: "gslider-embed-video",
           "data-embed-type": item.videoSource,
-          "data-embed-id": item.videoExternalId,
+          "data-embed-id": item.videoSource === "file" ? item.videoFileUrl : item.videoExternalId,
           children: [
             /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
               "img",
