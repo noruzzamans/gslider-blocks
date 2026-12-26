@@ -23,6 +23,7 @@
 @use "styles/preset-classic";
 @use "styles/preset-hero";
 @use "styles/preset-theatre";
+@use "styles/preset-split";
 @include shuffle.wait(".gslider-image-slider-wrapper[data-random-order]");
 
 /*
@@ -906,3 +907,4 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
 @include preset-classic.styles;
 @include preset-hero.styles;
 @include preset-theatre.styles;
+@include preset-split.styles;

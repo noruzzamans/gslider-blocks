@@ -199,6 +199,14 @@ const backgroundImagesOn = ( ...devices ) => ( {
 	),
 } );
 
+// The first presets are older than the corners of the dots in `baseStyles`.
+const noDotCorners = Object.fromEntries(
+	DEVICES.map( ( device ) => [
+		`paginationNormalDots${ device }BorderRadiusCssStyle`,
+		'',
+	] )
+);
+
 /** What a slide can hold, without `alt` where the name says so. */
 const CAPTIONS = {
 	videoCaptionsUrl: 'https://example.com/uploads/film.vtt',
@@ -1258,9 +1266,19 @@ export const savedCases = [
 		carouselEffect: 'creative',
 	} ),
 
-	slider( 'preset-classic', applyPreset( {}, 'classic' ) ),
-	slider( 'preset-hero', applyPreset( {}, 'hero' ) ),
-	slider( 'preset-theatre', applyPreset( {}, 'theatre' ) ),
+	slider( 'preset-classic', {
+		...applyPreset( {}, 'classic' ),
+		...noDotCorners,
+	} ),
+	slider( 'preset-hero', {
+		...applyPreset( {}, 'hero' ),
+		...noDotCorners,
+	} ),
+	slider( 'preset-theatre', {
+		...applyPreset( {}, 'theatre' ),
+		...noDotCorners,
+	} ),
+	slider( 'preset-split', applyPreset( {}, 'split' ) ),
 	slider( 'preset-standard', { presetStyle: 'standard' } ),
 	// The class of the preset is the last one.
 	slider( 'preset-after-every-other-class', {

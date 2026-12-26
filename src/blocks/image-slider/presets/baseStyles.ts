@@ -107,6 +107,17 @@ export const baseStyles = {
 	paginationFractionLetterSpacing: allDevices( '' ),
 	paginationFractionLetterSpacingUnits: allDevices( 'px' ),
 
+	paginationNormalDotsBgColor: '#333333',
+	paginationActiveDotsBgColor: '',
+	paginationNormalDotsWidth: allDevices( '8' ),
+	paginationNormalDotsWidthUnits: allDevices( 'px' ),
+	paginationNormalDotsHeight: allDevices( '8' ),
+	paginationNormalDotsHeightUnits: allDevices( 'px' ),
+	paginationNormalDotsBorderRadiusUnits: allDevices( 'px' ),
+	paginationNormalDotsDesktopBorderRadius: box( '50' ),
+	paginationNormalDotsTabletBorderRadius: box( '50' ),
+	paginationNormalDotsMobileBorderRadius: box( '50' ),
+
 	/* Arrows */
 	navigationArrowPositionType: 'inside',
 	navigationArrowPosition: 'center',
@@ -173,6 +184,9 @@ export const baseStyles = {
 	/* Caption */
 	imageCaptionPosition: '',
 	imageCaptionGradient: false,
+	imageCaptionSplitImageSide: '',
+	imageCaptionSplitStack: '',
+	imageCaptionSplitWidth: allDevices( 50 ),
 	imageCaptionColor: '#ffffff',
 	imageCaptionNormalBackgroundType: 'classic',
 	imageCaptionNormalClassicColor: '#00000075',
@@ -196,6 +210,10 @@ export const baseStyles = {
 	imageButtonFontSizeUnits: allDevices( 'px' ),
 	imageButtonFontWeight: '',
 	imageButtonTextDecoration: '',
+	imageButtonLineHeight: allDevices( '' ),
+	imageButtonLineHeightUnits: allDevices( 'px' ),
+	imageButtonLetterSpacing: allDevices( '' ),
+	imageButtonLetterSpacingUnits: allDevices( 'px' ),
 	imageButtonColor: '',
 	imageButtonColorHover: '',
 	imageButtonBgColor: '',
@@ -204,6 +222,10 @@ export const baseStyles = {
 	imageButtonPaddingDesktop: emptyBox,
 	imageButtonPaddingTablet: emptyBox,
 	imageButtonPaddingMobile: emptyBox,
+	imageButtonBorderRadiusUnits: allDevices( 'px' ),
+	imageButtonBorderRadiusDesktop: emptyBox,
+	imageButtonBorderRadiusTablet: emptyBox,
+	imageButtonBorderRadiusMobile: emptyBox,
 
 	/* Around the slider */
 	globalNormalBackgroundType: 'classic',
