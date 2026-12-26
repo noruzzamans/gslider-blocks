@@ -1063,6 +1063,71 @@ test( 'the thumbnails of an image slider are turned on in its settings', async (
 	await expect( saved.nth( 1 ) ).toHaveAccessibleName( 'Alt 3' );
 } );
 
+test( 'a mouse press on a slide or a thumbnail selects the image slider', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const { createBlock } = window.wp.blocks;
+		const { dispatch } = window.wp.data;
+		const image =
+			'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+		const all = { Desktop: true, Tablet: true, Mobile: true };
+		dispatch( 'core/block-editor' ).resetBlocks( [
+			createBlock( 'core/paragraph', { content: 'Text' } ),
+			createBlock( 'gslider-blocks/image-slider', {
+				showThumbnails: all,
+				images: [ 1, 2, 3 ].map( ( id ) => ( {
+					id,
+					url: image,
+					alt: `Alt ${ id }`,
+				} ) ),
+			} ),
+		] );
+		dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
+	} );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const slider = canvas.locator( '.swiper-initialized' ).first();
+	const strip = canvas.locator( '.gslider-post-thumbs' );
+	await expect( strip.locator( '[aria-current="true"]' ) ).toHaveText(
+		'Alt 1'
+	);
+	const selected = () =>
+		page.evaluate(
+			() =>
+				window.wp.data.select( 'core/block-editor' ).getSelectedBlock()
+					?.name
+		);
+	const selectText = () =>
+		page.evaluate( () => {
+			const { dispatch, select } = window.wp.data;
+			const [ text ] = select( 'core/block-editor' ).getBlockOrder();
+			dispatch( 'core/block-editor' ).selectBlock( text );
+		} );
+	const place = () =>
+		slider.evaluate( ( element ) => element.swiper.translate );
+
+	await selectText();
+	await slider.click();
+	await expect.poll( selected ).toBe( 'gslider-blocks/image-slider' );
+
+	// The press is over, so the slider does not follow the pointer.
+	const before = await place();
+	const sidebar = await page
+		.locator( '.interface-interface-skeleton__sidebar' )
+		.boundingBox();
+	await page.mouse.move( sidebar.x + 20, sidebar.y + 300 );
+	await page.mouse.move( sidebar.x + 150, sidebar.y + 300, { steps: 5 } );
+	expect( await place() ).toBe( before );
+
+	await selectText();
+	await strip.getByRole( 'button' ).nth( 2 ).click();
+	await expect( strip.locator( '[aria-current="true"]' ) ).toHaveText(
+		'Alt 3'
+	);
+	await expect.poll( selected ).toBe( 'gslider-blocks/image-slider' );
+} );
+
 test( 'a video file is chosen for a slide with the keyboard', async ( {
 	page,
 } ) => {

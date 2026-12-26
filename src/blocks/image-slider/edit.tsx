@@ -141,7 +141,6 @@ export default function Edit( {
 		infiniteLoop,
 		rewind,
 		centeredSlides,
-		allowTouchMove,
 		pauseOnHover,
 		stopOnLastSlide,
 		reverseDirection,
@@ -412,7 +411,9 @@ export default function Edit( {
 				  }
 				: false,
 			speed: speed?.[ deviceType ] || 800,
-			allowTouchMove: allowTouchMove,
+			// Swiper would cancel the press that selects the block. It listens
+			// for the drag outside the canvas, so it never sees one here.
+			allowTouchMove: false,
 			mousewheel: mousewheelControl,
 			keyboard: keyboardNavigation
 				? {
@@ -470,6 +471,8 @@ export default function Edit( {
 		} );
 		if ( thumbnails ) {
 			stripSwiperRef.current = thumbnails.swiper;
+			// As for the slider above.
+			thumbnails.swiper.allowTouchMove = false;
 			settings.thumbs = { swiper: thumbnails.swiper };
 		}
 
@@ -535,7 +538,6 @@ export default function Edit( {
 		stopOnLastSlide,
 		reverseDirection,
 		speed,
-		allowTouchMove,
 		mousewheelControl,
 		keyboardNavigation,
 		showNavigation,
@@ -868,10 +870,7 @@ export default function Edit( {
 	 * @param index Number of the thumbnail.
 	 */
 	const selectThumbnail = ( index: number ) => {
-		// Not at the end of a drag, which also sends a click.
-		if ( stripSwiperRef.current?.allowClick ) {
-			swiperInstanceRef.current?.slideToLoop( index );
-		}
+		swiperInstanceRef.current?.slideToLoop( index );
 	};
 
 	return (

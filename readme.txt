@@ -319,6 +319,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: A slide can be marked as decorative, so that screen readers skip its image. An image that is a link or opens the lightbox keeps its name.
 * Image Slider: The caption and the alt text of a slide can be edited in the block, with a new button in the toolbar of the slide. An edited text stays when the gallery is opened again, the other slides follow the media library as before.
 * Image Slider: In a slider whose slides were written by hand or by a script, without an ID, each button of a slide changes only that slide in the editor. Delete removed all slides before. "Edit images" keeps these slides too.
+* Image Slider: A mouse press on a slide in the editor selects the block, and the slider no longer follows the pointer over the settings afterwards.
 * Image Slider: The toolbar of a slide in the editor also shows when one of its buttons is reached with the keyboard, and on a narrow slide its buttons wrap instead of covering the next slide.
 * Image Slider: With Infinite Loop on and too few images for it, the slider goes from the last image back to the first instead of mixing up their order. Nothing has to be saved again.
 * Image Slider: Number of Columns takes one decimal place, so a part of the next image can show that there is more to swipe, such as 1.2 on a phone.
