@@ -17,6 +17,7 @@ use GSlider\Blocks\PostCarousel\CardMarkupBuilder;
 use GSlider\Blocks\PostCarousel\PostCarouselRenderer;
 use GSlider\Blocks\ProductCarousel\WooCommerceSupport;
 use GSlider\Carousel\CarouselEffect;
+use GSlider\Carousel\SwiperSettingsBuilder;
 use GSlider\Classes\StyleGenerator;
 use GSlider\Classes\SupportSVG;
 use GSlider\Query\PostQueryBuilder;
@@ -660,6 +661,8 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			$allow_touch_move = ! isset( $attrs['allowTouchMove'] ) || ! empty( $attrs['allowTouchMove'] );
 			$grab_cursor      = ! empty( $attrs['enableGrabCursor'] ) && $allow_touch_move;
 			$breakpoints      = [];
+			// As in the markup: a centred slider moves one slide.
+			$steps = 'gslider-blocks/image-slider' === $block_name && empty( $attrs['centeredSlides'] ) ? SwiperSettingsBuilder::steps( $attrs['slidesPerStep'] ?? null ) : null;
 
 			foreach ( $devices as $width => $device ) {
 				$breakpoint = [
@@ -678,6 +681,10 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 						'slidesPerView' => $is_single_slide ? 1.0 : (float) ( $per_column[ $device ] ?? 1 ),
 						'spaceBetween'  => $is_single_slide ? 0 : (int) ( $gap[ $device ] ?? 0 ),
 					] + $breakpoint;
+				}
+
+				if ( $steps ) {
+					$breakpoint['slidesPerGroup'] = SwiperSettingsBuilder::slides_per_group( $steps[ $device ], $breakpoint['slidesPerView'] ?? 1 );
 				}
 
 				$breakpoints[ $width ] = $breakpoint;

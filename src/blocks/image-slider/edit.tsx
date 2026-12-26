@@ -26,6 +26,7 @@ import SwitchToBlockSettings from '@Utils/switchToBlockSettings';
 import SwitcherControl from '@Components/switcher-control';
 import InputControls from '@Components/input-control';
 import { fitLoop, keepSwipeInOrder } from '@Carousel/fitColumns';
+import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
 import { IMAGE_SLIDER_VIDEO_SOURCE } from '@Constants';
 import Inspector from './inspector';
 import SlideTextPopover from './components/SlideTextPopover';
@@ -43,6 +44,7 @@ import {
 	ToolbarCaptionIcon,
 } from '@Utils/svgIcons';
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
+import nameBullets from './bulletNames';
 import { withSlideEffect } from './slideEffect';
 import generateImageSliderStyle from './styling';
 import type { Swiper, SwiperOptions } from 'swiper/types';
@@ -129,6 +131,7 @@ export default function Edit( {
 		blockStyle,
 		carouselPerColumn,
 		carouselPerColumnGap,
+		slidesPerStep,
 		speed,
 		autoplay,
 		autoplayDelay,
@@ -313,6 +316,13 @@ export default function Edit( {
 			paginationOutsideRef.current.innerHTML = '';
 		}
 
+		// A centred slider moves one slide.
+		const steps = centeredSlides ? null : stepsOf( slidesPerStep );
+		const stepOf = ( columns: string | number ) =>
+			steps && {
+				slidesPerGroup: slidesPerGroup( steps[ deviceType ], columns ),
+			};
+
 		// Build Swiper settings
 		const swiperSettings = {
 			effect: carouselEffect,
@@ -320,14 +330,17 @@ export default function Edit( {
 				0: {
 					slidesPerView: carouselPerColumn?.[ deviceType ] || 1,
 					spaceBetween: carouselPerColumnGap?.[ deviceType ] || 0,
+					...stepOf( carouselPerColumn?.[ deviceType ] || 1 ),
 				},
 				768: {
 					slidesPerView: carouselPerColumn?.[ deviceType ] || 2,
 					spaceBetween: carouselPerColumnGap?.[ deviceType ] ?? 20,
+					...stepOf( carouselPerColumn?.[ deviceType ] || 2 ),
 				},
 				1025: {
 					slidesPerView: carouselPerColumn?.[ deviceType ] || 2,
 					spaceBetween: carouselPerColumnGap?.[ deviceType ] ?? 20,
+					...stepOf( carouselPerColumn?.[ deviceType ] || 2 ),
 				},
 			},
 			loop: infiniteLoop,
@@ -397,6 +410,7 @@ export default function Edit( {
 			settings
 		);
 		keepSwipeInOrder( swiperInstanceRef.current );
+		nameBullets( swiperInstanceRef.current );
 
 		// Cleanup on unmount or before re-initialization
 		return () => {
@@ -420,6 +434,7 @@ export default function Edit( {
 		carouselEffect,
 		carouselPerColumn,
 		carouselPerColumnGap,
+		slidesPerStep,
 		infiniteLoop,
 		rewind,
 		centeredSlides,

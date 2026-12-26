@@ -28,6 +28,7 @@ import {
 	syncVideoHold,
 	syncVideos,
 } from './autoplayHolds';
+import nameBullets from './bulletNames';
 import {
 	announceFocus,
 	endLostFocus,
@@ -241,6 +242,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		keepSwipeInOrder( swiper );
 		keepLoopOrder( swiper );
 		rewindByKeyboard( swiper, sliderContainer );
+		nameBullets( swiper );
 
 		if ( isHeld ) {
 			swiper.autoplay?.stop();

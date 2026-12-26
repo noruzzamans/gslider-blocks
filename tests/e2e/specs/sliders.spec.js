@@ -21,6 +21,7 @@ const SLIDERS = {
 	'image-fade': { block: 'image-slider', shown: 1 },
 	'image-flip': { block: 'image-slider', shown: 1 },
 	'image-cube': { block: 'image-slider', shown: 1 },
+	'image-step': { block: 'image-slider', shown: 2 },
 	'logo-carousel': { block: 'logo-carousel', shown: 2 },
 	testimonial: { block: 'testimonial', shown: 1 },
 	'flexi-content': { block: 'flexi-content', shown: 1 },
@@ -946,6 +947,32 @@ test( 'decimal columns show a part of the next image', async ( { page } ) => {
 		expect.stringContaining( 'Image 2' ),
 	] );
 	expect( await partInView( 'Image 3' ) ).toBeCloseTo( 0.2, 1 );
+} );
+
+test( 'a step moves a full page, with one bullet each', async ( { page } ) => {
+	const slider = await open( page, 'image-step', 'image-slider' );
+	const image = ( n ) => expect.stringContaining( `Image ${ n }` );
+	const pages = [
+		[ image( 1 ), image( 2 ) ],
+		[ image( 3 ), image( 4 ) ],
+		[ image( 5 ), image( 6 ) ],
+		[ image( 6 ), image( 7 ) ],
+	];
+	const bullets = slider.root.locator( '.swiper-pagination-bullet' );
+	await expect( bullets ).toHaveCount( pages.length );
+	// Each has the name of the first slide it shows.
+	for ( const [ index, slide ] of [ 1, 3, 5, 6 ].entries() ) {
+		await expect( bullets.nth( index ) ).toHaveAttribute(
+			'aria-label',
+			`Go to slide ${ slide }`
+		);
+	}
+
+	expect( await slider.view() ).toEqual( pages[ 0 ] );
+	for ( const shown of [ ...pages.slice( 1 ), pages[ 0 ] ] ) {
+		expect( await slider.press( slider.next ) ).toEqual( shown );
+	}
+	expect( await slider.press( bullets.nth( 3 ) ) ).toEqual( pages[ 3 ] );
 } );
 
 test( 'rewind goes from the last image to the first and back', async ( {

@@ -1,5 +1,6 @@
 import { useBlockProps } from '@wordpress/block-editor';
 import { resolveAlt } from '@Carousel/imageAlt';
+import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
 import renderSVG from '@Utils/savedIcon';
 import type { Device, SaveProps, SliderImage } from './types';
 
@@ -20,6 +21,7 @@ export default function Save( { attributes }: SaveProps ) {
 		blockId,
 		carouselPerColumn,
 		carouselPerColumnGap,
+		slidesPerStep,
 		speed,
 		autoplay,
 		autoplayDelay,
@@ -121,6 +123,11 @@ export default function Save( { attributes }: SaveProps ) {
 		lightboxDevices &&
 		lightboxDevices !== 'Desktop Tablet Mobile';
 
+	// A centred slider moves one slide.
+	const steps = centeredSlides ? null : stepsOf( slidesPerStep );
+	const stepOf = ( device: Device, columns: string | number ) =>
+		steps && { slidesPerGroup: slidesPerGroup( steps[ device ], columns ) };
+
 	// Configure Swiper settings for frontend rendering
 	const swiperSettings = JSON.stringify( {
 		effect: carouselEffect,
@@ -138,6 +145,7 @@ export default function Save( { attributes }: SaveProps ) {
 					: false,
 				navigation: { enabled: navigationEnabled.Mobile },
 				pagination: { enabled: paginationEnabled.Mobile },
+				...stepOf( 'Mobile', carouselPerColumn?.Mobile || 1 ),
 			},
 			768: {
 				slidesPerView: carouselPerColumn?.Tablet || 2,
@@ -150,6 +158,7 @@ export default function Save( { attributes }: SaveProps ) {
 					: false,
 				navigation: { enabled: navigationEnabled.Tablet },
 				pagination: { enabled: paginationEnabled.Tablet },
+				...stepOf( 'Tablet', carouselPerColumn?.Tablet || 2 ),
 			},
 			1025: {
 				slidesPerView: carouselPerColumn?.Desktop || 2,
@@ -162,6 +171,7 @@ export default function Save( { attributes }: SaveProps ) {
 					: false,
 				navigation: { enabled: navigationEnabled.Desktop },
 				pagination: { enabled: paginationEnabled.Desktop },
+				...stepOf( 'Desktop', carouselPerColumn?.Desktop || 2 ),
 			},
 		},
 

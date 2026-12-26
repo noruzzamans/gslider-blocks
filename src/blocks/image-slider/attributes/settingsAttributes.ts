@@ -16,6 +16,14 @@ const settingsAttributes = {
 			Mobile: 0,
 		},
 	},
+	slidesPerStep: {
+		type: 'object',
+		default: {
+			Desktop: 1,
+			Tablet: 1,
+			Mobile: 1,
+		},
+	},
 	speed: {
 		type: 'object',
 		default: {

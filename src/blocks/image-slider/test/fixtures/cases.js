@@ -411,6 +411,23 @@ export const savedCases = [
 	slider( 'columns-decimal', {
 		carouselPerColumn: { Desktop: '2.5', Tablet: '2', Mobile: '1.2' },
 	} ),
+	slider( 'step', {
+		carouselPerColumn: { Desktop: 4, Tablet: 2, Mobile: 1 },
+		slidesPerStep: { Desktop: 2, Tablet: '2', Mobile: 1 },
+	} ),
+	slider( 'step-full-page', {
+		carouselPerColumn: { Desktop: 3, Tablet: '2.5', Mobile: 1 },
+		slidesPerStep: { Desktop: 0, Tablet: 0, Mobile: 0 },
+	} ),
+	slider( 'step-more-than-columns', {
+		carouselPerColumn: { Desktop: 2, Tablet: 2, Mobile: 2 },
+		slidesPerStep: { Desktop: 5, Tablet: 5, Mobile: 5 },
+	} ),
+	slider( 'step-centered', {
+		centeredSlides: true,
+		carouselPerColumn: { Desktop: 3, Tablet: 3, Mobile: 3 },
+		slidesPerStep: { Desktop: 2, Tablet: 2, Mobile: 2 },
+	} ),
 	slider( 'rewind', { rewind: true, infiniteLoop: false } ),
 	slider( 'rewind-with-loop', { rewind: true, infiniteLoop: true } ),
 	slider( 'centered', { centeredSlides: true } ),

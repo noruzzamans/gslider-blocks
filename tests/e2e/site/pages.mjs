@@ -254,6 +254,18 @@ const PAGES = {
 			},
 		],
 	],
+	// Pages of two. Seven slides do not fill the last one, so it rewinds.
+	'image-step': [
+		[
+			'image-slider',
+			{ ...FULL_PAGE_STEP, infiniteLoop: true },
+			times( 7, ( n ) => ( {
+				...SLIDES[ 'image-slider' ][ ( n - 1 ) % 6 ],
+				alt: `Image ${ n }`,
+				caption: `Caption ${ n }`,
+			} ) ),
+		],
+	],
 	// From the last slide back to the first, without a loop.
 	'image-rewind': [
 		[ 'image-slider', { infiniteLoop: false, rewind: true } ],

@@ -1818,6 +1818,16 @@ class BlockParserTest {
 		$rewind = $this->normalize( [ 'rewind' => true, 'infiniteLoop' => true ], 'gslider-blocks/image-slider' );
 		$this->assert_true( ! array_key_exists( 'rewind', $rewind['swiperConfig'] ) && true === $rewind['swiperConfig']['loop'], 'image-slider: the loop wins over rewind' );
 
+		$this->assert_true( ! array_key_exists( 'slidesPerGroup', $peek['swiperConfig']['breakpoints'][0] ), 'image-slider: slidesPerGroup is left out by default' );
+		$step   = [
+			'carouselPerColumn' => [ 'Desktop' => 4, 'Tablet' => '2.5', 'Mobile' => 1 ],
+			'slidesPerStep'     => [ 'Desktop' => '2', 'Tablet' => 0, 'Mobile' => 3 ],
+		];
+		$points = $this->normalize( $step, 'gslider-blocks/image-slider' )['swiperConfig']['breakpoints'];
+		$this->assert_true( [ 1, 2, 2 ] === array_column( $points, 'slidesPerGroup' ), 'image-slider: slidesPerGroup per device, a full page for 0 and never more than the slides in view' );
+		$points = $this->normalize( $step + [ 'centeredSlides' => true ], 'gslider-blocks/image-slider' )['swiperConfig']['breakpoints'];
+		$this->assert_true( [] === array_column( $points, 'slidesPerGroup' ), 'image-slider: a centred slider moves one slide' );
+
 		// Logo Carousel: item URLs and a per-device URL map.
 		$logo = $this->normalize(
 			[
