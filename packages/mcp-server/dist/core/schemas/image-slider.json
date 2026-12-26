@@ -6,7 +6,8 @@
   "category": "gslider-blocks",
   "slideField": "images",
   "presets": [
-    "standard"
+    "standard",
+    "classic"
   ],
   "allowedEffects": {
     "carouselEffect": [

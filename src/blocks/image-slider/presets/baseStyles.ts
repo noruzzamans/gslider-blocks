@@ -39,7 +39,8 @@ export const emptyBox = box( '' );
  *   value here, is in the list as soon as the block has it.
  * - A setting that shows only while such a switch is on is added by the first
  *   preset that needs it.
- * - Each value is the default of its attribute, also in its type.
+ * - Each value is the default of its attribute, also in its type. An attribute
+ *   without a default is `undefined` here, which clears it.
  * - No key ends in `CssStyle`: the picker writes those strings itself.
  */
 export const baseStyles = {
@@ -53,14 +54,19 @@ export const baseStyles = {
 	centeredSlides: false,
 	centerFewSlides: false,
 	slidesPerStep: allDevices( 1 ),
+	carouselVerticalDevices: allDevices( true ),
+	carouselVerticalHeight: allDevices( '' ),
+	carouselVerticalHeightUnits: allDevices( 'px' ),
 
 	/* Movement */
 	carouselEffect: 'slide',
 	kenBurnsEffect: 'none',
 	infiniteLoop: true,
+	rewind: false,
 	allowTouchMove: true,
 	freeMode: false,
 	autoplay: false,
+	showPlayPause: undefined,
 	autoplayDelay: allDevices( 1000 ),
 	speed: allDevices( 800 ),
 	pauseOnHover: false,
@@ -83,17 +89,56 @@ export const baseStyles = {
 	paginationPositionType: 'outside',
 	paginationProgressbarPosition: allDevices( '' ),
 	paginationProgressbarPositionUnits: allDevices( '%' ),
+	paginationOutsideOffset: allDevices( '30' ),
+	paginationOutsideOffsetUnits: allDevices( 'px' ),
+	paginationProgressbarBGColor: '',
+	paginationProgressbarBGActiveColor: undefined,
+	paginationProgressbarHeight: allDevices( '' ),
+	paginationProgressbarHeightUnits: allDevices( 'px' ),
 	paginationFractionColor: '',
+	paginationFractionFontSize: allDevices( '' ),
+	paginationFractionFontSizeUnits: allDevices( 'px' ),
+	paginationFractionFontWeight: '',
+	paginationFractionLetterSpacing: allDevices( '' ),
+	paginationFractionLetterSpacingUnits: allDevices( 'px' ),
 
 	/* Arrows */
 	navigationArrowPositionType: 'inside',
 	navigationArrowPosition: 'center',
+	navigationArrowPositionTopOffset: allDevices( '' ),
+	navigationArrowPositionTopOffsetUnits: allDevices( '%' ),
+	navigationArrowPositionRightOffset: allDevices( '' ),
+	navigationArrowPositionRightOffsetUnits: allDevices( '%' ),
+	navigationArrowPositionBottomOffset: allDevices( '' ),
+	navigationArrowPositionBottomOffsetUnits: allDevices( '%' ),
+	navigationArrowPositionOutsidePadding: {
+		Desktop: '60',
+		Tablet: '60',
+		Mobile: '45',
+	},
+	navigationArrowPositionOutsidePaddingUnits: allDevices( 'px' ),
+	navigationArrowGap: allDevices( '10' ),
+	navigationArrowGapUnits: allDevices( 'px' ),
+	navigationArrowsIconSwitcher: false,
+	navigationArrowsIconLeft: 'arrow-left',
+	navigationArrowsIconRight: 'arrow-right',
+	navigationArrowSize: { Desktop: '16', Tablet: '16', Mobile: '14' },
+	navigationArrowSizeUnits: allDevices( 'px' ),
+	navigationArrowWidth: { Desktop: '46', Tablet: '46', Mobile: '32' },
+	navigationArrowWidthUnits: allDevices( 'px' ),
+	navigationArrowHeight: { Desktop: '46', Tablet: '46', Mobile: '32' },
+	navigationArrowHeightUnits: allDevices( 'px' ),
 	navigationArrowColor: '#333333',
+	navigationArrowColorHover: '',
 	navigationArrowNormalBackgroundType: 'classic',
 	navigationArrowNormalClassicColor: '#d2d2d2c7',
 	navigationArrowHoverBackgroundType: 'classic',
 	navigationArrowHoverClassicColor: '#787878b8',
 	navigationArrowBorder: 'none',
+	navigationArrowBorderRadiusUnits: allDevices( 'px' ),
+	navigationArrowDesktopBorderRadius: box( '50' ),
+	navigationArrowTabletBorderRadius: box( '50' ),
+	navigationArrowMobileBorderRadius: box( '50' ),
 
 	/* Slide */
 	layoutHeight: allDevices( '' ),
@@ -116,6 +161,9 @@ export const baseStyles = {
 	imageBorderRadiusMobile: emptyBox,
 	imageBoxShadowValues: [],
 	imageBoxShadowCssValue: '',
+	imageLinkHoverEffect: 'none',
+	imageLinkHoverScale: allDevices( 1.05 ),
+	imageLinkTransitionDuration: allDevices( 300 ),
 
 	/* Caption */
 	imageCaptionPosition: '',
@@ -123,14 +171,33 @@ export const baseStyles = {
 	imageCaptionColor: '#ffffff',
 	imageCaptionNormalBackgroundType: 'classic',
 	imageCaptionNormalClassicColor: '#00000075',
+	imageCaptionNormalGradientColor: '',
 	imageCaptionBorder: 'none',
 	imageCaptionFontSize: allDevices( '' ),
 	imageCaptionFontSizeUnits: allDevices( 'px' ),
 	imageCaptionFontWeight: '',
+	imageCaptionTextTransform: '',
+	imageCaptionLineHeight: allDevices( '' ),
+	imageCaptionLineHeightUnits: allDevices( 'px' ),
+	imageCaptionLetterSpacing: allDevices( '' ),
+	imageCaptionLetterSpacingUnits: allDevices( 'px' ),
 	imageCaptionPaddingUnits: allDevices( 'px' ),
 	imageCaptionPaddingDesktop: emptyBox,
 	imageCaptionPaddingTablet: emptyBox,
 	imageCaptionPaddingMobile: emptyBox,
+
+	/* Button of a slide */
+	imageButtonFontSize: allDevices( '' ),
+	imageButtonFontSizeUnits: allDevices( 'px' ),
+	imageButtonFontWeight: '',
+	imageButtonColor: '',
+	imageButtonColorHover: '',
+	imageButtonBgColor: '',
+	imageButtonBgColorHover: '',
+	imageButtonPaddingUnits: allDevices( 'px' ),
+	imageButtonPaddingDesktop: emptyBox,
+	imageButtonPaddingTablet: emptyBox,
+	imageButtonPaddingMobile: emptyBox,
 
 	/* Around the slider */
 	globalNormalBackgroundType: 'classic',

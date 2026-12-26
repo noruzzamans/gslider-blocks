@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T20:01:28+00:00\n"
+"POT-Creation-Date: 2026-12-26T20:09:13+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -4375,6 +4375,17 @@ msgstr ""
 msgid "Left Position"
 msgstr ""
 
+#: src/blocks/image-slider/presets/presetClassic.tsx:92
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:18
+#: src/blocks/testimonial/preset.js:76
+#: src/components/background-control/index.js:78
+msgid "Classic"
+msgstr ""
+
+#: src/blocks/image-slider/presets/presetClassic.tsx:93
+msgid "Three pictures in a row with their text below, in the colors of your theme."
+msgstr ""
+
 #: src/blocks/image-slider/presets/presetStandard.tsx:52
 msgid "Standard"
 msgstr ""
@@ -4745,12 +4756,6 @@ msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/LayoutContentPanel.js:102
 msgid "Allow clicking anywhere on the card to open the post while keeping taxonomy and action links interactive."
-msgstr ""
-
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:18
-#: src/blocks/testimonial/preset.js:76
-#: src/components/background-control/index.js:78
-msgid "Classic"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:20

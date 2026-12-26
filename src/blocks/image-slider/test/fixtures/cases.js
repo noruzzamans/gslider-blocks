@@ -13,6 +13,7 @@
  * Internal dependencies
  */
 import definitions from '../../attributes';
+import applyPreset from './applyPreset';
 
 const DEVICES = [ 'Desktop', 'Tablet', 'Mobile' ];
 
@@ -1257,6 +1258,7 @@ export const savedCases = [
 		carouselEffect: 'creative',
 	} ),
 
+	slider( 'preset-classic', applyPreset( {}, 'classic' ) ),
 	slider( 'preset-standard', { presetStyle: 'standard' } ),
 	// The class of the preset is the last one.
 	slider( 'preset-after-every-other-class', {
