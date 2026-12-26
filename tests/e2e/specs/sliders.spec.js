@@ -960,6 +960,13 @@ test( 'rewind goes from the last image to the first and back', async ( {
 	expect( last ).toEqual( [ expect.stringContaining( 'Image 6' ) ] );
 	await expect( slider.next ).not.toHaveClass( /swiper-button-disabled/ );
 	expect( await slider.press( slider.next ) ).toEqual( first );
+
+	await slider.prev.focus();
+	await page.keyboard.press( 'Enter' );
+	expect( await slider.view() ).toEqual( last );
+	await slider.next.focus();
+	await page.keyboard.press( 'Space' );
+	expect( await slider.view() ).toEqual( first );
 } );
 
 for ( const width of [ 1280, 390 ] ) {

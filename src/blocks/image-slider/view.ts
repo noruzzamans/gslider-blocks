@@ -36,6 +36,7 @@ import {
 } from './keyboard';
 import { bindImageLightbox } from './lightbox';
 import keepLoopOrder from './loopOrder';
+import rewindByKeyboard from './rewindKeys';
 import { withSlideEffect } from './slideEffect';
 
 // Without arrows and bullets the links in the slides are the only way for the
@@ -239,6 +240,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		const swiper = new Swiper( swiperEl, settings );
 		keepSwipeInOrder( swiper );
 		keepLoopOrder( swiper );
+		rewindByKeyboard( swiper, sliderContainer );
 
 		if ( isHeld ) {
 			swiper.autoplay?.stop();
