@@ -36,9 +36,12 @@
 			max-inline-size: 17ch;
 		}
 
-		// The part of the fade above the text, 48px in the shared rule.
+		// The part of the fade above the text, 48px in the shared rule. It ends
+		// slowly: an even fade of this height begins with a line on a bright sky.
+		// Written downward, because the shared rule turns it over.
 		&.has-caption-gradient .gslider-image-slider-content-wrapper .gslider-image-slider-caption::before {
-			height: 150px;
+			height: 220px;
+			background: linear-gradient(var(--gslider-caption-scrim-to), rgba(6, 10, 12, 0.47) 20%, rgba(6, 10, 12, 0.29) 42%, rgba(6, 10, 12, 0.13) 64%, rgba(6, 10, 12, 0.04) 83%, transparent) padding-box;
 		}
 
 		.gslider-autoplay-progress {
@@ -127,8 +130,8 @@
 			position: absolute;
 			inset: auto 0 0;
 			z-index: 1;
-			height: 230px;
-			background: linear-gradient(to top, var(--gslider-caption-scrim-from), var(--gslider-caption-scrim-to) 130px, transparent);
+			height: 280px;
+			background: linear-gradient(to top, var(--gslider-caption-scrim-from), var(--gslider-caption-scrim-to) 130px, rgba(6, 10, 12, 0.29) 190px, rgba(6, 10, 12, 0.08) 240px, transparent);
 			pointer-events: none;
 		}
 
