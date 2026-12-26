@@ -109,15 +109,17 @@ describe( 'Image Slider presets', () => {
 describe( 'The Standard preset', () => {
 	const { presetStyle, ...values } = presetStyles.standard;
 
-	// The default of these three strings is empty, but the style panel writes
+	// The default of these strings is empty, but the style panel writes
 	// them as soon as a new slider is there.
 	const newSlider = {
 		...defaults,
 		...Object.fromEntries(
-			DEVICES.map( ( device ) => [
-				`navigationArrow${ device }BorderRadiusCssStyle`,
-				'50px 50px 50px 50px',
-			] )
+			DEVICES.flatMap( ( device ) =>
+				[ 'navigationArrow', 'paginationNormalDots' ].map( ( part ) => [
+					`${ part }${ device }BorderRadiusCssStyle`,
+					'50px 50px 50px 50px',
+				] )
+			)
 		),
 	};
 
@@ -352,6 +354,27 @@ describe( 'The Theatre preset', () => {
 		const style = styling( applyPreset( defaults, 'theatre' ) );
 		expect( style.match( /object-fit: contain/g ) ).toHaveLength( 3 );
 		expect( style ).not.toMatch( /object-fit: cover/ );
+	} );
+} );
+
+describe( 'The Split preset', () => {
+	it( 'has room for the numbers below the picture where the text is below it', () => {
+		const numbers = '.is-preset-split .swiper-pagination::before';
+		const chosen = applyPreset( defaults, 'split' );
+		const spacer = ( current ) =>
+			styling( current ).split( numbers )[ 1 ]?.split( '}' )[ 0 ];
+		expect( spacer( chosen ) ).toContain( 'aspect-ratio: 1 / 1' );
+		expect(
+			spacer( { ...chosen, imageAspectRatio: onDevices( '3/2' ) } )
+		).toContain( 'aspect-ratio: 3 / 2' );
+		expect(
+			spacer( {
+				...chosen,
+				imageCaptionPosition: 'below',
+				imageAspectRatio: onDevices( '3/2' ),
+			} )
+		).toContain( 'aspect-ratio: 3 / 2' );
+		expect( spacer( { ...chosen, presetStyle: '' } ) ).toBeUndefined();
 	} );
 } );
 

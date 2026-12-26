@@ -1002,6 +1002,7 @@ test( 'the caption and the alt text of a slide are edited with the keyboard', as
 /*
  * One entry per preset of the image slider. A row is a selector in the slider, a
  * CSS property, and its value at 1280, 820 and 390 px, or one value for all.
+ * `within` is an element and the one it stands on.
  */
 const LIGHT_TEXT = 'rgb(250, 250, 250)';
 const IMAGE_SLIDER_PRESETS = {
@@ -1117,9 +1118,56 @@ const IMAGE_SLIDER_PRESETS = {
 			[ '.swiper-pagination', 'font-size', '20px' ],
 		],
 	},
+	Split: {
+		look: [
+			[ '.gslider-image-slider-caption', 'font-weight', '700' ],
+			[
+				'.gslider-image-slider-caption',
+				'font-size',
+				'46px',
+				'34px',
+				'32px',
+			],
+			[
+				'.gslider-image-slider-caption',
+				'background-color',
+				'rgb(156, 58, 32)',
+			],
+			[ '.gslider-image-slider-button', 'height', '48px' ],
+			[ '.gslider-image-slider-button', 'border-radius', '0px' ],
+			// Numbers in the block of color, below the picture on a phone.
+			[ '.swiper-pagination', 'top', '30px', '20px', '0px' ],
+			[ '.swiper-pagination-bullet', 'width', '34px' ],
+			[ '.swiper-pagination-bullet', 'height', '36px' ],
+			[ '.swiper-slide-active', 'visibility', 'visible' ],
+			[ '.swiper-slide-next', 'visibility', 'hidden' ],
+		],
+		within: [
+			'.swiper-pagination-bullet',
+			'.gslider-image-slider-caption',
+		],
+		changes: {
+			imageCaptionColor: '#ff0000',
+			imageCaptionNormalClassicColor: '#00ff00',
+			imageCaptionSplitWidth: sameOnAll( 30 ),
+			imageButtonFontSize: sameOnAll( '20' ),
+			paginationNormalDotsWidth: sameOnAll( '50' ),
+		},
+		changed: [
+			[ '.gslider-image-slider-caption', 'color', 'rgb(255, 0, 0)' ],
+			[
+				'.gslider-image-slider-caption',
+				'background-color',
+				'rgb(0, 255, 0)',
+			],
+			[ '', '--gslider-caption-split-width', '30%' ],
+			[ '.gslider-image-slider-button', 'font-size', '20px' ],
+			[ '.swiper-pagination-bullet', 'width', '50px' ],
+		],
+	},
 };
 
-for ( const [ name, { look, changes, changed } ] of Object.entries(
+for ( const [ name, { look, within, changes, changed } ] of Object.entries(
 	IMAGE_SLIDER_PRESETS
 ) ) {
 	test( `the preset ${ name } of the image slider is the same in the editor and on the page`, async ( {
@@ -1197,6 +1245,18 @@ for ( const [ name, { look, changes, changed } ] of Object.entries(
 					] )
 				);
 		};
+		const expectWithin = async ( root ) => {
+			if ( ! within ) {
+				return;
+			}
+			const [ inner, outer ] = await Promise.all(
+				within.map( ( selector ) =>
+					root.locator( selector ).first().boundingBox()
+				)
+			);
+			expect( inner.x ).toBeGreaterThanOrEqual( outer.x );
+			expect( inner.y ).toBeGreaterThanOrEqual( outer.y );
+		};
 		const publish = () =>
 			page.evaluate( async () => {
 				const { dispatch, select } = window.wp.data;
@@ -1227,12 +1287,14 @@ for ( const [ name, { look, changes, changed } ] of Object.entries(
 		await expect.poll( attributes ).toEqual( before );
 		await preset.click();
 		await expectLook( canvas, look );
+		await expectWithin( canvas );
 
 		const post = await publish();
 		for ( const [ column, width ] of [ 1280, 820, 390 ].entries() ) {
 			await page.setViewportSize( { width, height: 900 } );
 			await page.goto( post.link );
 			await expectLook( page, look, column );
+			await expectWithin( page );
 			expect(
 				await page.evaluate(
 					() =>
