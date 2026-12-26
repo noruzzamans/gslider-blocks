@@ -1557,8 +1557,46 @@ test( 'an image slider gets two rows in its settings', async ( { page } ) => {
 		.locator( '.components-base-control', { hasText: /^Rows/ } )
 		.getByRole( 'spinbutton' )
 		.first();
+	// Seven of the eight slides can move on. With rows the next place can be
+	// below, so the buttons name no side.
+	const movesOn = ( name ) =>
+		canvas.locator( `.gslider-image-move-btn[aria-label="${ name }"]` );
 	await expect.poll( () => layout( canvas ) ).toEqual( [ 3, 150 ] );
+	await expect( movesOn( 'Move Right' ) ).toHaveCount( 7 );
 	await rows.fill( '2' );
+	await expect.poll( () => layout( canvas ) ).toEqual( [ 6, 320 ] );
+	await expect( movesOn( 'Move Later' ) ).toHaveCount( 7 );
+	await expect( movesOn( 'Move Right' ) ).toHaveCount( 0 );
+	// A canvas narrower than a desktop takes the zoom of a desktop too: none
+	// with two rows.
+	const zoom = ( attributes ) =>
+		page.evaluate( ( values ) => {
+			const { dispatch, select } = window.wp.data;
+			const [ block ] = select( 'core/block-editor' ).getBlocks();
+			dispatch( 'core/block-editor' ).updateBlockAttributes(
+				block.clientId,
+				values
+			);
+		}, attributes );
+	await zoom( {
+		kenBurnsEffect: 'out',
+		carouselPerColumn: { Desktop: 1, Tablet: 1, Mobile: 1 },
+		carouselRows: { Desktop: 2, Tablet: 1, Mobile: 1 },
+	} );
+	expect(
+		await canvas.locator( 'html' ).evaluate( ( html ) => html.clientWidth )
+	).toBeLessThan( 1025 );
+	const resting = canvas
+		.locator( '.swiper-slide .gslider-image-item img' )
+		.last();
+	await expect( resting ).toHaveCSS( 'transform', 'none' );
+	await zoom( { carouselRows: { Desktop: 1, Tablet: 1, Mobile: 1 } } );
+	await expect( resting ).toHaveCSS( 'transform', /^matrix\(1\.15/ );
+	await zoom( {
+		kenBurnsEffect: 'none',
+		carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+		carouselRows: { Desktop: 2, Tablet: 1, Mobile: 1 },
+	} );
 	await expect.poll( () => layout( canvas ) ).toEqual( [ 6, 320 ] );
 	// Back to one row leaves no height behind.
 	await rows.fill( '1' );

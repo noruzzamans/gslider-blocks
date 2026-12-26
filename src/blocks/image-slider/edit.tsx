@@ -80,7 +80,7 @@ import { effectToSave, withSlideEffect } from './slideEffect';
 import slideButton from './slideButton';
 import slideKey from './slideKey';
 import previewSize from './previewSize';
-import { hasSlowZoom } from './slowZoom';
+import { hasSlowZoom, slowZoomRest } from './slowZoom';
 import generateImageSliderStyle from './styling';
 import { progressHeightOf } from './styling/buildProgressLineStyles';
 import { thumbnailProperties } from './styling/buildThumbnailStyles';
@@ -289,6 +289,33 @@ export default function Edit( {
 	const rows = slideRows( attributes );
 	const rowCount = rows?.[ deviceType ] ?? 1;
 
+	/** Rows fill column by column, so the next place can be below or above. */
+	let moveLabels: { earlier: string; later: string } = {
+		earlier: __( 'Move Left', 'gslider-blocks' ),
+		later: __( 'Move Right', 'gslider-blocks' ),
+	};
+	if ( vertical ) {
+		moveLabels = {
+			earlier: __( 'Move Up', 'gslider-blocks' ),
+			later: __( 'Move Down', 'gslider-blocks' ),
+		};
+	} else if ( rowCount > 1 ) {
+		moveLabels = {
+			earlier: __( 'Move Earlier', 'gslider-blocks' ),
+			later: __( 'Move Later', 'gslider-blocks' ),
+		};
+	}
+
+	const zoomProperties: Record< string, string > =
+		preview.kenBurnsEffect === 'out'
+			? {
+					'--gslider-slow-zoom-rest': slowZoomRest(
+						preview,
+						deviceType
+					),
+			  }
+			: {};
+
 	/** Block props for container */
 	const blockProps = useBlockProps( {
 		className: `gslider-image-slider-wrapper ${ blockId } ${ navigationArrowPositionType } ${ navigationArrowPosition } ${
@@ -309,13 +336,14 @@ export default function Edit( {
 			hasImageOverlay( attributes ) ? ' has-image-overlay' : ''
 		}${ rows ? ' has-rows' : '' }`,
 		// The canvas can be narrower than the previewed device, where the media
-		// queries would hide the strip or take the sizes or the overlay of
-		// another device.
+		// queries would hide the strip or take the sizes, the overlay or the zoom
+		// of another device.
 		style: {
 			...( hasThumbnailStrip &&
 				thumbnailProperties( attributes, deviceType ) ),
 			...( vertical && previewSize( attributes, deviceType ) ),
 			...imageOverlayProperties( attributes, deviceType ),
+			...zoomProperties,
 		},
 	} );
 
@@ -1297,17 +1325,7 @@ export default function Edit( {
 															images: newimages,
 														} );
 													} }
-													label={
-														vertical
-															? __(
-																	'Move Up',
-																	'gslider-blocks'
-															  )
-															: __(
-																	'Move Left',
-																	'gslider-blocks'
-															  )
-													}
+													label={ moveLabels.earlier }
 													showTooltip={ true }
 												/>
 											) }
@@ -1335,17 +1353,7 @@ export default function Edit( {
 															images: newimages,
 														} );
 													} }
-													label={
-														vertical
-															? __(
-																	'Move Down',
-																	'gslider-blocks'
-															  )
-															: __(
-																	'Move Right',
-																	'gslider-blocks'
-															  )
-													}
+													label={ moveLabels.later }
 													showTooltip={ true }
 												/>
 											) }
