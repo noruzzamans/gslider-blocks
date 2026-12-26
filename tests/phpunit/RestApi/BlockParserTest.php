@@ -2065,6 +2065,9 @@ class BlockParserTest {
 		$zoom     = [ 'Desktop' => false, 'Tablet' => true, 'Mobile' => true ];
 		$lightbox = $this->normalize( [ 'lightboxZoom' => $zoom ], 'gslider-blocks/image-slider' )['attrs'];
 		$this->assert_true( [ 'Desktop' => '', 'Tablet' => '', 'Mobile' => '' ] === $lightbox['lightboxCaption'] && $all_on === $lightbox['lightboxCounter'] && $all_on === $lightbox['lightboxThumbnails'] && $zoom === $lightbox['lightboxZoom'], 'image-slider: the settings of the lightbox, saved or default' );
+		$fullscreen = [ 'Desktop' => true, 'Tablet' => true, 'Mobile' => false ];
+		$lightbox   = $this->normalize( [ 'lightboxFullscreen' => $fullscreen ], 'gslider-blocks/image-slider' )['attrs'];
+		$this->assert_true( $fullscreen === $lightbox['lightboxFullscreen'] && [ 'Desktop' => false, 'Tablet' => false, 'Mobile' => false ] === $lightbox['lightboxSlideshow'], 'image-slider: the buttons of the lightbox, saved or default' );
 
 		// Logo Carousel: item URLs and a per-device URL map.
 		$logo = $this->normalize(

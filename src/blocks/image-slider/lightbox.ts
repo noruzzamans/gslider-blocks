@@ -20,9 +20,7 @@ const LINK = `a[${ LEGACY_GROUP_ATTRIBUTE }]`;
 /** The same for every slider. The rest is in lightboxOptions.ts. */
 const OPTIONS = {
 	caption: true,
-	fullscreen: true,
 	loop: true,
-	slideshow: false,
 	idle: true,
 	// Without the scrollbar, a theme that uses 100vw changes its layout.
 	scrollLock: 'contain',

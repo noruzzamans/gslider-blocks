@@ -73,7 +73,10 @@ it( 'starts with what the lightbox shows without a choice', () => {
 		true,
 		true,
 		true,
+		true,
+		false,
 	] );
+	expect( container.textContent ).toContain( 'Nothing plays by itself.' );
 } );
 
 it( 'shows and changes the current device only', () => {
@@ -83,6 +86,8 @@ it( 'shows and changes the current device only', () => {
 		lightboxCounter: { Desktop: true, Tablet: false, Mobile: true },
 		lightboxThumbnails: { Desktop: false, Tablet: true, Mobile: true },
 		lightboxZoom: { Desktop: true, Tablet: false, Mobile: false },
+		lightboxFullscreen: { Desktop: true, Tablet: false, Mobile: true },
+		lightboxSlideshow: { Desktop: false, Tablet: true, Mobile: false },
 	};
 	show( settings );
 	expect( chosen() ).toEqual( [ 'Show' ] );
@@ -90,21 +95,27 @@ it( 'shows and changes the current device only', () => {
 		false,
 		true,
 		false,
+		false,
+		true,
 	] );
 
 	act( () => captions()[ 2 ].click() );
 	expect( setAttributes ).toHaveBeenCalledWith( {
 		lightboxCaption: { Desktop: 'hide', Tablet: 'hide', Mobile: '' },
 	} );
-	[ 'lightboxCounter', 'lightboxThumbnails', 'lightboxZoom' ].forEach(
-		( name, index ) => {
-			act( () => switches()[ index ].click() );
-			expect( setAttributes ).toHaveBeenCalledWith( {
-				[ name ]: {
-					...settings[ name ],
-					Tablet: ! settings[ name ].Tablet,
-				},
-			} );
-		}
-	);
+	[
+		'lightboxCounter',
+		'lightboxThumbnails',
+		'lightboxZoom',
+		'lightboxFullscreen',
+		'lightboxSlideshow',
+	].forEach( ( name, index ) => {
+		act( () => switches()[ index ].click() );
+		expect( setAttributes ).toHaveBeenCalledWith( {
+			[ name ]: {
+				...settings[ name ],
+				Tablet: ! settings[ name ].Tablet,
+			},
+		} );
+	} );
 } );

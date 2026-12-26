@@ -33,6 +33,8 @@ const LightboxPanel = ( {
 		lightboxCounter,
 		lightboxThumbnails,
 		lightboxZoom,
+		lightboxFullscreen,
+		lightboxSlideshow,
 	} = attributes;
 
 	return (
@@ -79,6 +81,36 @@ const LightboxPanel = ( {
 				deviceType={ deviceType }
 				setAttributes={ setAttributes }
 			/>
+			<ResponsiveToggleControl
+				label={ __( 'Fullscreen button', 'gslider-blocks' ) }
+				toggleValue={ lightboxFullscreen }
+				setToggleValue={ ( value ) =>
+					setAttributes( { lightboxFullscreen: value } )
+				}
+				deviceType={ deviceType }
+				setAttributes={ setAttributes }
+			/>
+			<p className="components-base-control__help">
+				{ __(
+					'Some phones do not show this button.',
+					'gslider-blocks'
+				) }
+			</p>
+			<ResponsiveToggleControl
+				label={ __( 'Slideshow button', 'gslider-blocks' ) }
+				toggleValue={ lightboxSlideshow }
+				setToggleValue={ ( value ) =>
+					setAttributes( { lightboxSlideshow: value } )
+				}
+				deviceType={ deviceType }
+				setAttributes={ setAttributes }
+			/>
+			<p className="components-base-control__help">
+				{ __(
+					'Visitors start and pause the slideshow. Nothing plays by itself.',
+					'gslider-blocks'
+				) }
+			</p>
 		</PanelBody>
 	);
 };

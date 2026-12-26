@@ -485,6 +485,53 @@ for ( const { width, caption, counter, thumbnails, zoom } of [
 	} );
 }
 
+for ( const { width, fullscreen, slideshow } of [
+	{ width: 1280, fullscreen: 0, slideshow: 1 },
+	{ width: 390, fullscreen: 1, slideshow: 0 },
+] ) {
+	test( `image-lightbox-buttons at ${ width }px: the buttons of the device`, async ( {
+		page,
+	} ) => {
+		const slider = await open( page, 'image-lightbox-buttons', width );
+		await openLightbox( page, slider, ZENLIGHTBOX );
+		const dialog = page.locator( ZENLIGHTBOX.dialog );
+		await expect(
+			dialog.getByRole( 'button', { name: 'Zoom in' } )
+		).toHaveCount( 1 );
+		await expect(
+			dialog.getByRole( 'button', { name: 'Enter fullscreen' } )
+		).toHaveCount( fullscreen );
+		await expect(
+			dialog.getByRole( 'button', { name: 'Play slideshow' } )
+		).toHaveCount( slideshow );
+	} );
+}
+
+test( 'image-lightbox-buttons: a slideshow plays after a press only', async ( {
+	page,
+} ) => {
+	const slider = await open( page, 'image-lightbox-buttons' );
+	const first = await openLightbox( page, slider, ZENLIGHTBOX );
+	const button = ( name ) => page.getByRole( 'button', { name } );
+
+	// Longer than the four seconds of one image.
+	await page.waitForTimeout( 5000 );
+	await expectImage( page, ZENLIGHTBOX, first );
+
+	await button( 'Play slideshow' ).click();
+	await expect( button( 'Pause slideshow' ) ).toBeVisible();
+	const second = imageAfter( first );
+	await expectImage( page, ZENLIGHTBOX, second );
+
+	await button( 'Pause slideshow' ).press( 'Enter' );
+	await expect( button( 'Play slideshow' ) ).toBeFocused();
+	await page.waitForTimeout( 5000 );
+	await expectImage( page, ZENLIGHTBOX, second );
+
+	await page.keyboard.press( 'Enter' );
+	await expectImage( page, ZENLIGHTBOX, imageAfter( second ) );
+} );
+
 test( 'image-lightbox: the page has the files of its lightbox only', async ( {
 	page,
 } ) => {
@@ -518,10 +565,21 @@ test( 'image-slider: no lightbox file with the lightbox off', async ( {
 test( 'image-lightbox: a named dialog that keeps the focus inside', async ( {
 	page,
 } ) => {
+	// The images of the page are 800 pixels wide. On a screen with two pixels
+	// for each one they are sharp as they open, so "Zoom in" is disabled there.
+	await page.route( '**/patterns/product-*.svg', ( route ) =>
+		route.fulfill( {
+			contentType: 'image/svg+xml',
+			body: '<svg xmlns="http://www.w3.org/2000/svg" width="3200" height="3200"><rect width="3200" height="3200" fill="#888"/></svg>',
+		} )
+	);
 	const slider = await open( page, 'image-lightbox' );
 	await openLightbox( page, slider, ZENLIGHTBOX );
 	const dialog = page.getByRole( 'dialog', { name: 'Media viewer' } );
 	await expect( dialog ).toBeVisible();
+	await expect(
+		dialog.getByRole( 'button', { name: 'Zoom in' } )
+	).toBeEnabled();
 
 	const names = new Set();
 	for ( let i = 0; i < 12; i++ ) {

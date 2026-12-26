@@ -950,6 +950,17 @@ const PAGES = {
 			},
 		],
 	],
+	// The desktop has the slideshow and no fullscreen, the others the default.
+	'image-lightbox-buttons': [
+		[
+			'image-slider',
+			{
+				enableLightbox: allDevices( true ),
+				lightboxFullscreen: { Desktop: false, Tablet: true, Mobile: true },
+				lightboxSlideshow: { Desktop: true, Tablet: false, Mobile: false },
+			},
+		],
+	],
 	// Three images and a YouTube video, saved in the editor by version 1.2.5.
 	'image-lightbox-video': 'image-lightbox-video.html',
 	'image-lightbox-devices': [

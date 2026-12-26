@@ -50,6 +50,22 @@ const imageAttributes = {
 			Mobile: true,
 		},
 	},
+	lightboxFullscreen: {
+		type: 'object',
+		default: {
+			Desktop: true,
+			Tablet: true,
+			Mobile: true,
+		},
+	},
+	lightboxSlideshow: {
+		type: 'object',
+		default: {
+			Desktop: false,
+			Tablet: false,
+			Mobile: false,
+		},
+	},
 	showTooltip: {
 		type: 'boolean',
 		default: false,

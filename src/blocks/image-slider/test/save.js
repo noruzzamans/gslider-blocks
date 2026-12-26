@@ -142,6 +142,63 @@ describe( 'Image Slider save', () => {
 				} )
 			);
 		} );
+
+		it.each( [
+			[
+				'lightboxFullscreen',
+				'fullscreen',
+				{ Desktop: true, Tablet: true, Mobile: false },
+			],
+			[
+				'lightboxSlideshow',
+				'slideshow',
+				{ Desktop: true, Tablet: false, Mobile: false },
+			],
+		] )( 'have %s only when it is changed', ( attribute, key, value ) => {
+			const settings = { lightboxZoom: ZOOM_OFF };
+			const before = JSON.parse( optionsWith( settings ) );
+			expect( before ).not.toHaveProperty( key );
+			const after = optionsWith( { ...settings, [ attribute ]: value } );
+			// After the four others, which stay as they are.
+			expect( after ).toBe(
+				JSON.stringify( { ...before, [ key ]: value } )
+			);
+			expect(
+				Object.keys(
+					JSON.parse( optionsWith( { [ attribute ]: value } ) )
+				)
+			).toEqual( [ 'caption', 'counter', 'thumbnails', 'zoom', key ] );
+		} );
+
+		it( 'have the two buttons in a fixed order', () => {
+			expect(
+				Object.keys(
+					JSON.parse(
+						optionsWith( {
+							lightboxSlideshow: ALL_DEVICES,
+							lightboxFullscreen: {},
+							lightboxZoom: ZOOM_OFF,
+						} )
+					)
+				)
+			).toEqual( [
+				'caption',
+				'counter',
+				'thumbnails',
+				'zoom',
+				'slideshow',
+			] );
+			expect(
+				optionsWith( {
+					lightboxSlideshow: ALL_DEVICES,
+					lightboxFullscreen: {
+						Desktop: false,
+						Tablet: false,
+						Mobile: false,
+					},
+				} )
+			).toMatch( /"fullscreen":.*"slideshow":/ );
+		} );
 	} );
 
 	it.each( [
