@@ -8,6 +8,14 @@ interface Window {
 				bind: ( callback: ( device: string ) => void ) => void;
 			};
 		};
+		/** Where another script of the page loads it. */
+		hooks?: {
+			addAction: (
+				hook: string,
+				namespace: string,
+				callback: () => void
+			) => void;
+		};
 	};
 	/** WooCommerce prints them in the editor, while it is active. */
 	wcSettings?: WooCommerceSettings;

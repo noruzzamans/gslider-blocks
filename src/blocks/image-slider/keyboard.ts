@@ -2,6 +2,9 @@
  * Keyboard details of the slider that the shared focus code leaves to a block.
  */
 
+import type { SwiperElement } from '@Carousel/types';
+import type { Swiper } from 'swiper/types';
+
 /**
  * Let Tab go through all slides in view of a loop.
  *
@@ -10,13 +13,17 @@
  * show that image before others, which would be skipped. It is not needed
  * here: links of slides out of view are not in the tab order.
  *
- * @param {HTMLElement} sliderContainer Block wrapper.
- * @param {HTMLElement} swiperEl        The `.swiper` element.
- * @param {Function}    reachAll        Called with the Swiper. Returns true
- *                                      while Tab must reach every slide.
+ * @param sliderContainer Block wrapper.
+ * @param swiperEl        The `.swiper` element.
+ * @param reachAll        Called with the Swiper. Returns true
+ *                        while Tab must reach every slide.
  */
-export const letTabThrough = ( sliderContainer, swiperEl, reachAll ) => {
-	let inert = [];
+export const letTabThrough = (
+	sliderContainer: HTMLElement,
+	swiperEl: SwiperElement,
+	reachAll: ( swiper: Swiper ) => boolean
+) => {
+	let inert: Element[] = [];
 	const getInert = () => [
 		...swiperEl.querySelectorAll( '.swiper-slide[inert]' ),
 	];
@@ -30,7 +37,7 @@ export const letTabThrough = ( sliderContainer, swiperEl, reachAll ) => {
 		true
 	);
 	swiperEl.addEventListener( 'keydown', ( { key } ) => {
-		if ( key === 'Tab' && ! reachAll( swiperEl.swiper ) ) {
+		if ( key === 'Tab' && ! reachAll( swiperEl.swiper! ) ) {
 			getInert()
 				.filter( ( slide ) => ! inert.includes( slide ) )
 				.forEach( ( slide ) => slide.removeAttribute( 'inert' ) );
@@ -38,22 +45,22 @@ export const letTabThrough = ( sliderContainer, swiperEl, reachAll ) => {
 	} );
 };
 
-const focused = new WeakSet();
+const focused = new WeakSet< Element >();
 
-const tell = ( type, target ) =>
+const tell = ( type: string, target: Element ) =>
 	target.dispatchEvent( new window.FocusEvent( type, { bubbles: true } ) );
 
 /**
  * Remember whether the focus is inside a slider, for endLostFocus().
  *
- * @param {HTMLElement} sliderContainer Block wrapper.
+ * @param sliderContainer Block wrapper.
  */
-export const watchFocus = ( sliderContainer ) => {
+export const watchFocus = ( sliderContainer: HTMLElement ) => {
 	sliderContainer.addEventListener( 'focusin', () =>
 		focused.add( sliderContainer )
 	);
 	sliderContainer.addEventListener( 'focusout', ( { relatedTarget } ) => {
-		if ( ! sliderContainer.contains( relatedTarget ) ) {
+		if ( ! sliderContainer.contains( relatedTarget as Node | null ) ) {
 			focused.delete( sliderContainer );
 		}
 	} );
@@ -63,9 +70,9 @@ export const watchFocus = ( sliderContainer ) => {
  * End the hold of focus that is gone. A loop moves slides in the page, which
  * takes the focus from a link in them, and not every browser sends an event.
  *
- * @param {HTMLElement} sliderContainer Block wrapper.
+ * @param sliderContainer Block wrapper.
  */
-export const endLostFocus = ( sliderContainer ) => {
+export const endLostFocus = ( sliderContainer: HTMLElement ) => {
 	if (
 		focused.has( sliderContainer ) &&
 		! sliderContainer.contains(
@@ -80,11 +87,11 @@ export const endLostFocus = ( sliderContainer ) => {
  * Hold a slider for focus that was there before it moved. The focus code
  * looks only when the focus arrives, and reduced motion kept the slider still.
  *
- * @param {HTMLElement} sliderContainer Block wrapper.
+ * @param sliderContainer Block wrapper.
  */
-export const announceFocus = ( sliderContainer ) => {
+export const announceFocus = ( sliderContainer: HTMLElement ) => {
 	const { activeElement } = sliderContainer.ownerDocument;
 	if ( sliderContainer.contains( activeElement ) ) {
-		tell( 'focusin', activeElement );
+		tell( 'focusin', activeElement! );
 	}
 };

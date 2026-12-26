@@ -3,18 +3,24 @@
  * in the slides are the only way for the keyboard to get to them.
  */
 import { FOCUSABLE, hasKeyboardFocus } from '@Carousel/focusHold';
+import type { SwiperElement } from '@Carousel/types';
+import type { Swiper } from 'swiper/types';
 
-const indexOf = ( swiper, slide ) =>
+const indexOf = ( swiper: Swiper, slide: HTMLElement ) =>
 	swiper.params.loop
 		? Number( slide.dataset.swiperSlideIndex )
 		: swiper.slides.indexOf( slide );
 
 // A loop moves the slides in the page, so their order there is not the order
 // of the images.
-const getStops = ( swiper ) =>
+const getStops = ( swiper: Swiper ) =>
 	[ ...swiper.slides ]
 		.sort( ( a, b ) => indexOf( swiper, a ) - indexOf( swiper, b ) )
-		.flatMap( ( slide ) => [ ...slide.querySelectorAll( FOCUSABLE ) ] )
+		.flatMap( ( slide ) => [
+			...slide.querySelectorAll< HTMLElement & { disabled?: boolean } >(
+				FOCUSABLE
+			),
+		] )
 		.filter(
 			( element ) =>
 				element.tabIndex >= 0 &&
@@ -22,7 +28,7 @@ const getStops = ( swiper ) =>
 				element.getClientRects().length > 0
 		);
 
-const isFullyInView = ( swiper, slide ) => {
+const isFullyInView = ( swiper: Swiper, slide: HTMLElement ) => {
 	const box = slide.getBoundingClientRect();
 	const frame = swiper.el.getBoundingClientRect();
 	return (
@@ -33,7 +39,7 @@ const isFullyInView = ( swiper, slide ) => {
 	);
 };
 
-const show = ( swiper, slide ) => {
+const show = ( swiper: Swiper, slide: HTMLElement ) => {
 	swiper.el.scrollLeft = 0;
 	swiper.el.scrollTop = 0;
 	if ( ! swiper.animating && isFullyInView( swiper, slide ) ) {
@@ -50,14 +56,17 @@ const show = ( swiper, slide ) => {
 /**
  * Bind one slider.
  *
- * @param {HTMLElement} swiperEl The `.swiper` element.
- * @param {Function}    reachAll Called with the Swiper. Returns true while Tab
- *                               must reach every slide.
+ * @param swiperEl The `.swiper` element.
+ * @param reachAll Called with the Swiper. Returns true while Tab
+ *                 must reach every slide.
  */
-const initAllSlides = ( swiperEl, reachAll ) => {
+const initAllSlides = (
+	swiperEl: SwiperElement,
+	reachAll: ( swiper: Swiper ) => boolean
+) => {
 	const { ownerDocument } = swiperEl;
 	// The Tab press that is moving the focus.
-	let tab = null;
+	let tab: KeyboardEvent | null = null;
 	let isRestoring = false;
 
 	const getSwiper = () => {
@@ -68,7 +77,7 @@ const initAllSlides = ( swiperEl, reachAll ) => {
 	};
 
 	// Keeps the browser from going on in a slide that follows in the page.
-	const leave = ( swiper, target ) => {
+	const leave = ( swiper: Swiper, target: Node ) => {
 		const others = swiper.slides.filter(
 			( slide ) => ! slide.contains( target ) && ! slide.inert
 		);
@@ -104,7 +113,7 @@ const initAllSlides = ( swiperEl, reachAll ) => {
 			return;
 		}
 		const stops = getStops( swiper );
-		const position = stops.indexOf( target );
+		const position = stops.indexOf( target as HTMLElement );
 		if ( position < 0 ) {
 			return;
 		}
@@ -113,18 +122,20 @@ const initAllSlides = ( swiperEl, reachAll ) => {
 			event.preventDefault();
 			next.focus();
 		} else {
-			leave( swiper, target );
+			leave( swiper, target as Node );
 		}
 	} );
 
 	swiperEl.addEventListener( 'focusin', ( { target, relatedTarget } ) => {
 		const swiper = getSwiper();
-		const slide = target.closest( '.swiper-slide' );
+		const slide = ( target as Element ).closest< HTMLElement >(
+			'.swiper-slide'
+		);
 		if (
 			isRestoring ||
 			! slide ||
 			! swiper?.slides.includes( slide ) ||
-			! hasKeyboardFocus( target )
+			! hasKeyboardFocus( target as Element )
 		) {
 			return;
 		}
@@ -132,7 +143,7 @@ const initAllSlides = ( swiperEl, reachAll ) => {
 		if (
 			tab &&
 			swiper.params.loop &&
-			! swiperEl.contains( relatedTarget )
+			! swiperEl.contains( relatedTarget as Node | null )
 		) {
 			const edge = getStops( swiper ).at( tab.shiftKey ? -1 : 0 );
 			tab = null;
@@ -156,7 +167,7 @@ const initAllSlides = ( swiperEl, reachAll ) => {
 			// focus from it.
 			if ( ownerDocument.activeElement === body ) {
 				isRestoring = true;
-				target.focus( { preventScroll: true } );
+				( target as HTMLElement ).focus( { preventScroll: true } );
 				isRestoring = false;
 			}
 		} );

@@ -10,15 +10,17 @@
  */
 import { syncEmbedVideos } from '@Carousel/embedVideo';
 import getMotionControl from '@Carousel/motionControl';
+import type { SwiperElement } from '@Carousel/types';
+import type { Swiper } from 'swiper/types';
 
 const REASON = 'video';
 
 /**
  * Hold the autoplay for as long as a started video stops it.
  *
- * @param {HTMLElement} swiperEl The `.swiper` element.
+ * @param swiperEl The `.swiper` element.
  */
-export const syncVideoHold = ( swiperEl ) => {
+export const syncVideoHold = ( swiperEl: SwiperElement ) => {
 	const motion = getMotionControl( swiperEl, false );
 	if ( swiperEl.dataset.embedAutoplayStopped ) {
 		motion.hold( REASON );
@@ -30,9 +32,9 @@ export const syncVideoHold = ( swiperEl ) => {
 /**
  * Pause the videos that left the view, and end their hold.
  *
- * @param {Object} swiper Swiper instance.
+ * @param swiper Swiper instance.
  */
-export const syncVideos = ( swiper ) => {
+export const syncVideos = ( swiper: Swiper ) => {
 	syncEmbedVideos( swiper );
 	syncVideoHold( swiper.el );
 };
@@ -42,11 +44,11 @@ export const syncVideos = ( swiper ) => {
  * something else holds it at that moment. Call it after initEmbedVideos(), so
  * its listeners run first.
  *
- * @param {string} scope Selector of the block wrapper.
+ * @param scope Selector of the block wrapper.
  */
-export const initVideoHolds = ( scope ) => {
-	const hold = ( player ) => {
-		const swiperEl = player?.closest( '.swiper' );
+export const initVideoHolds = ( scope: string ) => {
+	const hold = ( player: Element ) => {
+		const swiperEl = player?.closest< SwiperElement >( '.swiper' );
 		if ( ! swiperEl ) {
 			return;
 		}
@@ -57,7 +59,9 @@ export const initVideoHolds = ( scope ) => {
 	};
 
 	document.addEventListener( 'click', ( { target } ) => {
-		const button = target.closest( `${ scope } .gslider-embed-video-play` );
+		const button = ( target as Element ).closest< HTMLElement >(
+			`${ scope } .gslider-embed-video-play`
+		);
 		// Hidden once the player is there.
 		if ( button?.hidden ) {
 			hold( button );
@@ -80,9 +84,9 @@ export const initVideoHolds = ( scope ) => {
 /**
  * Keep the autoplay still when it is started while something holds it.
  *
- * @param {Object} swiper Swiper instance.
+ * @param swiper Swiper instance.
  */
-export const guardAutoplay = ( swiper ) => {
+export const guardAutoplay = ( swiper: Swiper ) => {
 	const { autoplay, el } = swiper;
 	let isHovered = false;
 
@@ -107,7 +111,7 @@ export const guardAutoplay = ( swiper ) => {
 		if ( isHeld ) {
 			autoplay.stop();
 		} else if ( isHovered && swiper.params.autoplay?.pauseOnMouseEnter ) {
-			autoplay.pause( true );
+			( autoplay.pause as ( internal: boolean ) => void )( true );
 		}
 	} );
 };

@@ -7,12 +7,19 @@ import hasKeyboardControls from '@Carousel/keyboardControls';
 import { applyA11yLabels, readLabels } from '@Carousel/labels';
 import getMotionControl from '@Carousel/motionControl';
 import initSlideVisibility from '@Carousel/slideVisibility';
+import type { Device, SwiperElement } from '@Carousel/types';
 import initVisibilityHold from '@Carousel/visibilityHold';
 import {
 	applyReducedMotionSwiperSettings,
 	onReducedMotionChange,
 	registerReducedMotionSwiper,
+	type SwiperConstructor,
 } from '@Utils/animation-utils';
+import type {
+	PaginationOptions,
+	Swiper as SwiperInstance,
+	SwiperOptions,
+} from 'swiper/types';
 import initAllSlides from './allSlides';
 import {
 	guardAutoplay,
@@ -30,15 +37,15 @@ import { bindImageLightbox } from './lightbox';
 
 // Without arrows and bullets the links in the slides are the only way for the
 // keyboard to get to the other images.
-const reachAll = ( swiper ) => ! hasKeyboardControls( swiper );
+const reachAll = ( swiper: SwiperInstance ) => ! hasKeyboardControls( swiper );
 
 document.addEventListener( 'DOMContentLoaded', () => {
 	/**
 	 * Get the current device, using the same breakpoints as the Swiper settings in save.js.
 	 *
-	 * @return {string} Desktop, Tablet or Mobile.
+	 * @return Desktop, Tablet or Mobile.
 	 */
-	const getCurrentDevice = () => {
+	const getCurrentDevice = (): Device => {
 		if ( window.innerWidth >= 1025 ) {
 			return 'Desktop';
 		}
@@ -49,9 +56,9 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	 * Block lightbox clicks on devices where the lightbox is off,
 	 * and open the custom image link there when one is saved (left or middle click).
 	 *
-	 * @param {HTMLElement} sliderContainer - Slider wrapper element.
+	 * @param sliderContainer - Slider wrapper element.
 	 */
-	const initializeLightboxDevices = ( sliderContainer ) => {
+	const initializeLightboxDevices = ( sliderContainer: HTMLElement ) => {
 		if (
 			! sliderContainer.dataset.slideLightbox ||
 			sliderContainer.dataset.lightboxInitialized === 'true'
@@ -62,18 +69,22 @@ document.addEventListener( 'DOMContentLoaded', () => {
 
 		const devices = sliderContainer.dataset.slideLightbox.split( ' ' );
 
-		const openImageLink = ( event ) => {
+		const openImageLink = ( event: MouseEvent ) => {
 			// auxclick also fires for the right button, only handle middle click
 			if ( event.type === 'auxclick' && event.button !== 1 ) {
 				return;
 			}
 
-			const link = event.target.closest( '[data-fslightbox]' );
+			const link = ( event.target as Element ).closest< HTMLElement >(
+				'[data-fslightbox]'
+			);
 			if ( ! link || devices.includes( getCurrentDevice() ) ) {
 				return;
 			}
 
-			const swiper = sliderContainer.querySelector( '.swiper' )?.swiper;
+			const swiper =
+				sliderContainer.querySelector< SwiperElement >( '.swiper' )
+					?.swiper;
 			event.stopImmediatePropagation();
 			// The link points to the image file, so do not open it either
 			event.preventDefault();
@@ -136,20 +147,23 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	 * settings when a visitor turns reduced motion off, so everything the
 	 * settings need is added here. A function, because it is called with `new`.
 	 *
-	 * @param {HTMLElement} swiperEl The `.swiper` element.
-	 * @param {Object}      settings Parsed Swiper settings of the wrapper.
-	 * @return {Object} Swiper instance.
+	 * @param swiperEl The `.swiper` element.
+	 * @param settings Parsed Swiper settings of the wrapper.
+	 * @return Swiper instance.
 	 */
-	const ImageSwiper = function ( swiperEl, settings ) {
-		const sliderContainer = swiperEl.closest(
+	const ImageSwiper = function (
+		swiperEl: SwiperElement,
+		settings: SwiperOptions & { pagination?: PaginationOptions }
+	) {
+		const sliderContainer = swiperEl.closest< HTMLElement >(
 			'.gslider-image-slider-wrapper'
-		);
+		)!;
 
 		if ( settings.navigation && typeof settings.navigation === 'object' ) {
-			const nextEl = sliderContainer.querySelector(
+			const nextEl = sliderContainer.querySelector< HTMLElement >(
 				'.swiper-button-next'
 			);
-			const prevEl = sliderContainer.querySelector(
+			const prevEl = sliderContainer.querySelector< HTMLElement >(
 				'.swiper-button-prev'
 			);
 			if ( nextEl ) {
@@ -174,8 +188,8 @@ document.addEventListener( 'DOMContentLoaded', () => {
 				/^\. (?=\.)/,
 				''
 			);
-			const paginationEl = sliderContainer.querySelector(
-				settings.pagination.el
+			const paginationEl = sliderContainer.querySelector< HTMLElement >(
+				settings.pagination.el as string
 			);
 			if ( paginationEl ) {
 				settings.pagination.el = paginationEl;
@@ -219,17 +233,18 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		guardAutoplay( swiper );
 		swiper.on( 'transitionEnd', () => endLostFocus( sliderContainer ) );
 		return swiper;
-	};
+	} as unknown as SwiperConstructor;
 
 	const initializeSliders = () => {
 		// Select all slider containers
-		const sliders = document.querySelectorAll(
+		const sliders = document.querySelectorAll< HTMLElement >(
 			'.gslider-image-slider-wrapper'
 		);
 
 		sliders.forEach( ( sliderContainer ) => {
 			try {
-				const swiperEl = sliderContainer.querySelector( '.swiper' );
+				const swiperEl =
+					sliderContainer.querySelector< SwiperElement >( '.swiper' );
 				if (
 					swiperEl &&
 					! swiperEl.classList.contains( 'swiper-initialized' )
@@ -292,7 +307,9 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	// After registerReducedMotionSwiper() did its part for a change.
 	onReducedMotionChange( ( reduceMotion ) => {
 		document
-			.querySelectorAll( '.gslider-image-slider-wrapper .swiper' )
+			.querySelectorAll< SwiperElement >(
+				'.gslider-image-slider-wrapper .swiper'
+			)
 			.forEach( ( { swiper } ) => {
 				if ( ! swiper || swiper.destroyed ) {
 					return;
@@ -301,16 +318,16 @@ document.addEventListener( 'DOMContentLoaded', () => {
 					// As on a page that loads with reduced motion. A closed
 					// lightbox and a video that left the view start the
 					// autoplay again unless this is false.
-					swiper.params.autoplay = false;
+					( swiper.params as SwiperOptions ).autoplay = false;
 					return;
 				}
 				if ( swiper.el.dataset.embedAutoplayStopped ) {
 					// The video that stopped it may be out of view.
 					syncVideos( swiper );
 				}
-				const sliderContainer = swiper.el.closest(
+				const sliderContainer = swiper.el.closest< HTMLElement >(
 					'.gslider-image-slider-wrapper'
-				);
+				)!;
 				endLostFocus( sliderContainer );
 				announceFocus( sliderContainer );
 			} );

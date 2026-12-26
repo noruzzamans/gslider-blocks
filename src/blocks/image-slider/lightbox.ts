@@ -7,6 +7,7 @@ import {
 } from '@Carousel/lightbox';
 import { pauseAllEmbedVideos } from '@Carousel/embedVideo';
 import getMotionControl from '@Carousel/motionControl';
+import type { Device, SwiperElement } from '@Carousel/types';
 import { onReducedMotionChange } from '@Utils/animation-utils';
 import { syncVideoHold } from './autoplayHolds';
 
@@ -35,16 +36,16 @@ const WIDE_WINDOW = '(min-width: 768px)';
  * Whether the slide of a link shows its caption now. The link holds the
  * caption also with Show Caption off.
  *
- * @param {Element} link Lightbox link.
- * @return {boolean} True when the caption can be seen in the slide.
+ * @param link Lightbox link.
+ * @return True when the caption can be seen in the slide.
  */
-const showCaption = ( link ) => {
+const showCaption = ( link: Element ) => {
 	const caption = link
 		.closest( '.swiper-slide' )
 		?.querySelector( '.gslider-image-slider-caption' );
 	return (
 		!! caption &&
-		link.ownerDocument.defaultView.getComputedStyle( caption ).display !==
+		link.ownerDocument.defaultView!.getComputedStyle( caption ).display !==
 			'none'
 	);
 };
@@ -53,13 +54,17 @@ const showCaption = ( link ) => {
  * Open the images and videos of a slider in ZenLightbox. Without the library
  * on the page every click stays as it is.
  *
- * @param {HTMLElement} sliderContainer  Slider wrapper.
- * @param {Function}    getCurrentDevice Returns Desktop, Tablet or Mobile.
- * @return {{destroy: Function}|null} Null when the slider has no lightbox
+ * @param sliderContainer  Slider wrapper.
+ * @param getCurrentDevice Returns Desktop, Tablet or Mobile.
+ * @return Null when the slider has no lightbox
  *                                    link or is bound already.
  */
-export const bindImageLightbox = ( sliderContainer, getCurrentDevice ) => {
-	const swiperEl = sliderContainer.querySelector( '.swiper' );
+export const bindImageLightbox = (
+	sliderContainer: HTMLElement,
+	getCurrentDevice: () => Device
+) => {
+	const swiperEl =
+		sliderContainer.querySelector< SwiperElement >( '.swiper' );
 	if ( ! swiperEl || ! sliderContainer.querySelector( LINK ) ) {
 		return null;
 	}
@@ -67,9 +72,9 @@ export const bindImageLightbox = ( sliderContainer, getCurrentDevice ) => {
 	/**
 	 * Move the slider at once, without an animation.
 	 *
-	 * @param {number} slide Number of the slide.
+	 * @param slide Number of the slide.
 	 */
-	const showSlide = ( slide ) => {
+	const showSlide = ( slide: number ) => {
 		const { swiper } = swiperEl;
 		if ( swiper?.params.loop ) {
 			swiper.slideToLoop( slide, 0 );
@@ -79,7 +84,7 @@ export const bindImageLightbox = ( sliderContainer, getCurrentDevice ) => {
 	};
 	// The slide the slider is to stand on. It can be seen behind the lightbox,
 	// so it stands still until the lightbox closes.
-	let current = null;
+	let current: number | null = null;
 
 	// Swiper moves to the slide of a link that gets the focus, also when that
 	// slide is in view next to others. Not for the focus of the lightbox.
@@ -121,7 +126,7 @@ export const bindImageLightbox = ( sliderContainer, getCurrentDevice ) => {
 		options: () => ( {
 			...OPTIONS,
 			thumbnailsOpen:
-				sliderContainer.ownerDocument.defaultView.matchMedia(
+				sliderContainer.ownerDocument.defaultView!.matchMedia(
 					WIDE_WINDOW
 				).matches,
 		} ),
@@ -158,7 +163,7 @@ export const bindImageLightbox = ( sliderContainer, getCurrentDevice ) => {
 			// The browser may put the focus into that player, which would stop
 			// the autoplay as a press on the player does.
 			if ( opener?.hidden ) {
-				const box = opener.parentElement;
+				const box = opener.parentElement!;
 				box.tabIndex = -1;
 				box.focus( { preventScroll: true } );
 			}
