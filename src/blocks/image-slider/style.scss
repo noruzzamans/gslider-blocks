@@ -22,6 +22,7 @@
 @use "../../carousel/styles/vertical";
 @use "styles/preset-classic";
 @use "styles/preset-hero";
+@use "styles/preset-theatre";
 @include shuffle.wait(".gslider-image-slider-wrapper[data-random-order]");
 
 /*
@@ -879,3 +880,4 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
 // The presets come last, see styles/_preset-classic.scss.
 @include preset-classic.styles;
 @include preset-hero.styles;
+@include preset-theatre.styles;

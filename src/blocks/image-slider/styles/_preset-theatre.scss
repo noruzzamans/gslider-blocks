@@ -1,0 +1,46 @@
+@use "../../../carousel/styles/focus-ring" as *;
+
+/*
+ * Preset "Theatre": what its settings in presets/presetTheatre.tsx cannot say.
+ * The rules for a preset file are in `_preset-classic.scss`.
+ */
+@mixin styles {
+
+	.gslider-image-slider-wrapper.is-preset-theatre {
+		--swiper-navigation-sides-offset: 0;
+
+		.gslider-image-slider-caption {
+			max-width: 760px;
+			// Two lines, so one that wraps does not move the number.
+			min-height: 62px;
+			text-wrap: balance;
+		}
+
+		.swiper-pagination-fraction {
+			font-variant-numeric: tabular-nums;
+		}
+
+		// The arrows fill the sides of the slider, which cuts off a ring outside.
+		.center :is(.swiper-button-prev, .swiper-button-next):focus-visible {
+
+			@include focus-ring($inset: true);
+		}
+
+		// On a phone they stand beside the number, not on the picture.
+		@media (max-width: 767.98px) {
+
+			.center :is(.swiper-button-prev, .swiper-button-next) {
+				top: auto;
+				bottom: 0;
+				translate: none;
+			}
+
+			// As high as the arrows, so all three are on one line.
+			&.is-caption-below > .swiper > .swiper-pagination-fraction:not(.swiper-pagination-progressbar) {
+				min-height: 44px;
+				padding-top: 0;
+				line-height: 44px;
+			}
+		}
+	}
+}
