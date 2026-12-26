@@ -158,6 +158,7 @@ Items stored in `sliderItems` array attribute:
 - `authorDesignation` (*string*): Designation or company.
 - `reviewDate` (*string*): Optional review date, shown as entered (for example `March 2026`). Hidden when blank or when the `showReviewDate` toggle is off (off by default).
 - `authorImage` (*object*): Author photo as `{ url, id, alt }`.
+- `companyLogo` (*object*): Optional company logo as `{ url, id, alt }`. Shown when `showCompanyLogo` is on for the device.
 - `ratingIconAlign` (*string*): Rating display, `"none"`, `"icon"` or `"image"`.
 - `ratingNumber` (*number*): Star rating from `0` to `5`, supports fractional values such as `4.5`.
 - `ratingImage` (*object*): Custom rating image as `{ url, id, alt }`, used when `ratingIconAlign` is `"image"`.

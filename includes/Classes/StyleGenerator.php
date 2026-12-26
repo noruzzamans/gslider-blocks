@@ -316,7 +316,9 @@ if ( ! class_exists( StyleGenerator::class, false ) ) {
                     $after_ignored_wrapper ||
                     false !== strpos( $classes, 'rating' ) ||
                     false !== strpos( $classes, ' gslider-post-author-avatar ' ) ||
-                    false !== strpos( $classes, ' nav-icon ' )
+                    false !== strpos( $classes, ' nav-icon ' ) ||
+                    // Company logos are small, never the LCP image.
+                    false !== strpos( $classes, 'company-logo' )
                 ) {
                     $after_ignored_wrapper = false;
                     continue;
@@ -387,6 +389,9 @@ if ( ! class_exists( StyleGenerator::class, false ) ) {
                     }
                     if ( ! empty( $slide['ratingImage'] ) && is_array( $slide['ratingImage'] ) ) {
                         $items[] = $slide['ratingImage'];
+                    }
+                    if ( ! empty( $slide['companyLogo'] ) && is_array( $slide['companyLogo'] ) ) {
+                        $items[] = $slide['companyLogo'];
                     }
                 }
                 if ( ! empty( $block['attrs']['quoteImageUrl'] ) && ! empty( $block['attrs']['quoteImageID'] ) ) {
