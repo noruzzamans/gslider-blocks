@@ -79,6 +79,13 @@ return [
 	'pauseOnHover' => false,
 	'stopOnLastSlide' => false,
 	'reverseDirection' => false,
+	'carouselMode' => 'carousel',
+	'marqueeSpeed' => [
+		'Desktop' => 6000,
+		'Tablet' => 6000,
+		'Mobile' => 6000,
+	],
+	'marqueePauseOnHover' => true,
 	'carouselEffect' => 'slide',
 	'cardsSlideShadows' => true,
 	'creativeTransitionStyle' => 'push',

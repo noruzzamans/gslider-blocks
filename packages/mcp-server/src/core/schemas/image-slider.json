@@ -17,7 +17,7 @@
       "creative"
     ]
   },
-  "totalAttributes": 433,
+  "totalAttributes": 436,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -494,6 +494,22 @@
     "reverseDirection": {
       "type": "boolean",
       "default": false
+    },
+    "carouselMode": {
+      "type": "string",
+      "default": "carousel"
+    },
+    "marqueeSpeed": {
+      "type": "object",
+      "default": {
+        "Desktop": 6000,
+        "Tablet": 6000,
+        "Mobile": 6000
+      }
+    },
+    "marqueePauseOnHover": {
+      "type": "boolean",
+      "default": true
     },
     "carouselEffect": {
       "type": "string",

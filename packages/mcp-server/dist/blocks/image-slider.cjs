@@ -206,6 +206,24 @@ var settingsAttributes = {
     type: "boolean",
     default: false
   },
+  /** `carousel`, or `marquee` for one row that never stops. */
+  carouselMode: {
+    type: "string",
+    default: "carousel"
+  },
+  /** Milliseconds for one slide to pass in a marquee. */
+  marqueeSpeed: {
+    type: "object",
+    default: {
+      Desktop: 6e3,
+      Tablet: 6e3,
+      Mobile: 6e3
+    }
+  },
+  marqueePauseOnHover: {
+    type: "boolean",
+    default: true
+  },
   carouselEffect: {
     type: "string",
     default: "slide"
@@ -2815,6 +2833,20 @@ var resolveAlt = ({
   fallback
 }) => decorative && !linked ? "" : alt || fallback;
 
+// ../../src/carousel/marquee.ts
+var MIN_SPEED = 500;
+var MAX_SPEED = 3e4;
+var DEFAULT_SPEED = 6e3;
+var speedOf = (value) => {
+  const speed = Math.round(parseFloat(String(value)));
+  return Number.isFinite(speed) ? Math.min(MAX_SPEED, Math.max(MIN_SPEED, speed)) : DEFAULT_SPEED;
+};
+var marqueeSpeedOf = (value) => ({
+  Desktop: speedOf(value?.Desktop),
+  Tablet: speedOf(value?.Tablet),
+  Mobile: speedOf(value?.Mobile)
+});
+
 // ../../src/carousel/slideHash.ts
 var cleanSlideHash = (value = "") => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -3079,6 +3111,32 @@ var captionClasses = (attributes2) => {
 };
 var captionClasses_default = captionClasses;
 
+// ../../src/blocks/image-slider/marquee.ts
+var isMarquee = ({
+  carouselMode
+}) => carouselMode === "marquee";
+var withMarquee = (attributes2) => isMarquee(attributes2) ? {
+  ...attributes2,
+  autoplay: true,
+  pauseOnHover: attributes2.marqueePauseOnHover,
+  stopOnLastSlide: false,
+  showAutoplayProgress: false,
+  carouselEffect: "slide",
+  kenBurnsEffect: "none",
+  centeredSlides: false,
+  showThumbnails: {
+    Desktop: false,
+    Tablet: false,
+    Mobile: false
+  },
+  enableHashNavigation: false,
+  carouselAutoWidth: {
+    Desktop: false,
+    Tablet: false,
+    Mobile: false
+  }
+} : attributes2;
+
 // ../../src/blocks/image-slider/visibleSlides.ts
 var visibleSlides = (images) => images.filter(({ hidden }) => hidden !== true);
 var visibleSlides_default = visibleSlides;
@@ -3106,9 +3164,10 @@ var hasBackgroundVideo = (images = []) => visibleSlides_default(images).some(isB
 // ../../src/blocks/image-slider/playPause.ts
 var showsPlayPause = ({
   autoplay,
+  carouselMode,
   showPlayPause,
   images
-}) => autoplay === true && showPlayPause === true || hasBackgroundVideo(images);
+}) => showPlayPause === true && (autoplay === true || isMarquee({ carouselMode })) || hasBackgroundVideo(images);
 
 // ../../src/blocks/image-slider/progressLine.ts
 var showsProgressLine = ({
@@ -3182,7 +3241,8 @@ var VIDEO_ID_PATTERNS = {
 };
 var isExternalVideo = (item) => (item.videoSource === "youtube" || item.videoSource === "vimeo") && !!item.videoExternalId && VIDEO_ID_PATTERNS[item.videoSource].test(item.videoExternalId);
 var isVideo = (item) => isExternalVideo(item) || isFileVideo(item) && !isBackgroundVideo(item);
-function Save({ attributes: attributes2 }) {
+function Save({ attributes: chosen }) {
+  const attributes2 = withMarquee(chosen);
   const {
     blockId,
     carouselAutoWidth,
@@ -3238,6 +3298,7 @@ function Save({ attributes: attributes2 }) {
   const shownImages = visibleSlides_default(images);
   const hasSlides = shownImages.length > 0;
   const isShuffled = enableRandomOrder && hasSlides;
+  const marqueeSpeed = isMarquee(attributes2) && marqueeSpeedOf(attributes2.marqueeSpeed);
   const trimmedGlobalClass = globalClass?.trim();
   const autoWidth = autoWidthOf(carouselAutoWidth);
   const effect = effectToSave(carouselEffect, !!autoWidth);
@@ -3247,7 +3308,7 @@ function Save({ attributes: attributes2 }) {
     isVideo
   );
   const blockProps = import_block_editor.useBlockProps.save({
-    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}`,
+    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}`,
     ...globalID ? { id: globalID } : {}
   });
   const captionEnabled = {
@@ -3484,6 +3545,9 @@ function Save({ attributes: attributes2 }) {
         "data-transition-style": creativeTransitionStyle
       },
       ...isShuffled && { "data-random-order": "true" },
+      ...marqueeSpeed && {
+        "data-marquee-speed": `${marqueeSpeed.Desktop} ${marqueeSpeed.Tablet} ${marqueeSpeed.Mobile}`
+      },
       children: [
         /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "swiper", role: "region", "aria-label": "Image Slider", children: [
           hasSlides && showsPlayPause(attributes2) && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(PlayPauseButton_default, {}),
@@ -5284,6 +5348,27 @@ var buildPaginationMobile = (attributes2) => {
 	`;
 };
 
+// ../../src/blocks/image-slider/styling/buildMarqueeStyles.ts
+var buildMarquee = (attributes2, device) => {
+  if (!isMarquee(attributes2)) {
+    return "";
+  }
+  const margin = attributes2[`globalMargin${device}CssStyle`];
+  const padding = attributes2[`globalPadding${device}CssStyle`];
+  if (!margin && !padding) {
+    return "";
+  }
+  const sides = margin?.trim().split(/\s+/) ?? [];
+  const bottom = sides[2] ?? sides[0];
+  return `
+        .${attributes2.blockId}.gslider-image-slider-wrapper {
+            ${bottom ? `--gslider-marquee-margin-bottom: ${bottom};` : ""}
+            ${padding ? `--gslider-marquee-padding: ${padding};` : ""}
+        }
+	`;
+};
+var buildMarqueeStyles_default = buildMarquee;
+
 // ../../src/blocks/image-slider/styling/buildProgressLineStyles.ts
 var progressHeightOf = ({
   autoplayProgressHeight
@@ -5391,7 +5476,8 @@ var buildThumbnails = (attributes2, device) => {
 var buildThumbnailStyles_default = buildThumbnails;
 
 // ../../src/blocks/image-slider/styling.ts
-var generateImageSliderStyle = (attributes2) => {
+var generateImageSliderStyle = (chosen) => {
+  const attributes2 = withMarquee(chosen);
   const imageSliderCSS = `
         ${buildGlobalDesktop(attributes2)}
         
@@ -5412,6 +5498,8 @@ var generateImageSliderStyle = (attributes2) => {
         ${buildThumbnailStyles_default(attributes2, "Desktop")}
 
         ${buildProgressLineStyles_default(attributes2, "Desktop")}
+
+        ${buildMarqueeStyles_default(attributes2, "Desktop")}
 
         @media only screen and (max-width: 1024px) {
 
@@ -5434,6 +5522,8 @@ var generateImageSliderStyle = (attributes2) => {
             ${buildThumbnailStyles_default(attributes2, "Tablet")}
 
             ${buildProgressLineStyles_default(attributes2, "Tablet")}
+
+            ${buildMarqueeStyles_default(attributes2, "Tablet")}
         }
         
         @media only screen and (max-width: 767px) {
@@ -5457,6 +5547,8 @@ var generateImageSliderStyle = (attributes2) => {
             ${buildThumbnailStyles_default(attributes2, "Mobile")}
 
             ${buildProgressLineStyles_default(attributes2, "Mobile")}
+
+            ${buildMarqueeStyles_default(attributes2, "Mobile")}
         }
     `;
   return `${imageSliderCSS}`.replace(/\s+/g, " ").trim();
