@@ -224,15 +224,15 @@ export default function Edit( {
 
 	const swiperInstanceRef = useRef< Swiper | null >( null );
 	const showsButton = hasPlayPause( attributes );
-	const loopingVideosRef = useRef< ReturnType<
-		typeof initAutoplayVideos
-	> | null >( null );
 	const hasProgressLine = showsProgressLine( attributes );
 	const {
 		isPaused,
 		toggle: togglePreview,
 		reset: resetPreview,
 	} = usePausedPreview( swiperInstanceRef, showsButton );
+	const loopingVideosRef = useRef< ReturnType<
+		typeof initAutoplayVideos
+	> | null >( null );
 
 	const shownImages = visibleSlides( images );
 	// As save.tsx counts them.
