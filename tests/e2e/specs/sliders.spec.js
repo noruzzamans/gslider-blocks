@@ -993,8 +993,7 @@ test.describe( 'an image slider with autoplay stands still', () => {
 	// Longer than two autoplay delays of the page.
 	const WAIT = 3000;
 
-	const at = ( slider ) =>
-		slider.track.evaluate( ( { swiper } ) => swiper.realIndex );
+	const at = async ( slider ) => ( await slider.inView() ).join();
 	const expectMoves = async ( slider ) => {
 		const start = await at( slider );
 		await expect.poll( () => at( slider ) ).not.toBe( start );
@@ -1465,6 +1464,15 @@ for ( const count of [ 1, 3 ] ) {
 							);
 						} )
 						.toBe( true );
+					// The loop puts the focus back within two frames.
+					await page.evaluate(
+						() =>
+							new Promise( ( resolve ) =>
+								window.requestAnimationFrame( () =>
+									window.requestAnimationFrame( resolve )
+								)
+							)
+					);
 				}
 				await page.keyboard.press( `${ alt }${ key }` );
 				await expect(

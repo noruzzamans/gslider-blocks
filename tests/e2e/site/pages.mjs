@@ -469,6 +469,7 @@ const PAGES = {
 							infiniteLoop,
 							carouselPerColumn: allDevices( count ),
 							autoplay: true,
+							showPlayPause: false,
 							autoplayDelay: allDevices( 1000 ),
 						},
 					],
