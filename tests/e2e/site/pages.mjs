@@ -254,6 +254,10 @@ const PAGES = {
 			},
 		],
 	],
+	// From the last slide back to the first, without a loop.
+	'image-rewind': [
+		[ 'image-slider', { infiniteLoop: false, rewind: true } ],
+	],
 	// Too few slides for a loop: at every width, and on the desktop only.
 	'image-few-slides': [
 		[

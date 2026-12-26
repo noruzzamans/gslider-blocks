@@ -1812,6 +1812,12 @@ class BlockParserTest {
 		$single = $this->normalize( [ 'centeredSlides' => true, 'carouselEffect' => 'fade' ], 'gslider-blocks/image-slider' );
 		$this->assert_true( ! array_key_exists( 'centeredSlides', $single['swiperConfig'] ) && true === $single['attrs']['centeredSlides'], 'image-slider: one slide at a time is not centred' );
 
+		$this->assert_true( ! array_key_exists( 'rewind', $peek['swiperConfig'] ), 'image-slider: rewind is left out by default' );
+		$rewind = $this->normalize( [ 'rewind' => true, 'infiniteLoop' => false ], 'gslider-blocks/image-slider' );
+		$this->assert_true( true === $rewind['swiperConfig']['rewind'] && false === $rewind['swiperConfig']['loop'], 'image-slider: rewind reaches swiperConfig without the loop' );
+		$rewind = $this->normalize( [ 'rewind' => true, 'infiniteLoop' => true ], 'gslider-blocks/image-slider' );
+		$this->assert_true( ! array_key_exists( 'rewind', $rewind['swiperConfig'] ) && true === $rewind['swiperConfig']['loop'], 'image-slider: the loop wins over rewind' );
+
 		// Logo Carousel: item URLs and a per-device URL map.
 		$logo = $this->normalize(
 			[

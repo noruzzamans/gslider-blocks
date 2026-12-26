@@ -49,6 +49,10 @@ const settingsAttributes = {
 		type: 'boolean',
 		default: true,
 	},
+	rewind: {
+		type: 'boolean',
+		default: false,
+	},
 	centeredSlides: {
 		type: 'boolean',
 		default: false,

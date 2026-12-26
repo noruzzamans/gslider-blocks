@@ -24,6 +24,7 @@ export default function Save( { attributes }: SaveProps ) {
 		autoplay,
 		autoplayDelay,
 		infiniteLoop,
+		rewind,
 		centeredSlides,
 		allowTouchMove,
 		pauseOnHover,
@@ -205,6 +206,8 @@ export default function Save( { attributes }: SaveProps ) {
 
 		// Last and only when set, so markup of existing blocks stays the same.
 		...( centeredSlides && { centeredSlides: true } ),
+		// Swiper takes one of the two.
+		...( rewind && ! infiniteLoop && { rewind: true } ),
 	} );
 
 	/**

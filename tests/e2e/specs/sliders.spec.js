@@ -948,6 +948,20 @@ test( 'decimal columns show a part of the next image', async ( { page } ) => {
 	expect( await partInView( 'Image 3' ) ).toBeCloseTo( 0.2, 1 );
 } );
 
+test( 'rewind goes from the last image to the first and back', async ( {
+	page,
+} ) => {
+	const slider = await open( page, 'image-rewind', 'image-slider' );
+	const first = await slider.view();
+	expect( first ).toEqual( [ expect.stringContaining( 'Image 1' ) ] );
+	await expect( slider.prev ).not.toHaveClass( /swiper-button-disabled/ );
+
+	const last = await slider.press( slider.prev );
+	expect( last ).toEqual( [ expect.stringContaining( 'Image 6' ) ] );
+	await expect( slider.next ).not.toHaveClass( /swiper-button-disabled/ );
+	expect( await slider.press( slider.next ) ).toEqual( first );
+} );
+
 for ( const width of [ 1280, 390 ] ) {
 	test( `a centred image is in the middle at ${ width }px`, async ( {
 		page,

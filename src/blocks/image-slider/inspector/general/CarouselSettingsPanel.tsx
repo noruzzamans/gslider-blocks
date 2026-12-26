@@ -1,6 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl } from '@wordpress/components';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
+import { setLoop, setRewind, setStopOnLastSlide } from '../../lastSlide';
 import { showsSingleSlide } from '../../slideEffect';
 import type { PanelProps } from '../../types';
 
@@ -29,6 +30,7 @@ const CarouselSettingsPanel = ( {
 		autoplay,
 		autoplayDelay,
 		infiniteLoop,
+		rewind,
 		centeredSlides,
 		allowTouchMove,
 		pauseOnHover,
@@ -94,9 +96,16 @@ const CarouselSettingsPanel = ( {
 			<ToggleControl
 				label={ __( 'Infinite Loop', 'gslider-blocks' ) }
 				checked={ infiniteLoop }
-				onChange={ ( value ) =>
-					setAttributes( { infiniteLoop: value } )
-				}
+				onChange={ ( value ) => setAttributes( setLoop( value ) ) }
+			/>
+			<ToggleControl
+				label={ __( 'Rewind', 'gslider-blocks' ) }
+				help={ __(
+					'At the last slide, Next goes back to the first one.',
+					'gslider-blocks'
+				) }
+				checked={ rewind }
+				onChange={ ( value ) => setAttributes( setRewind( value ) ) }
 			/>
 			<ToggleControl
 				label={ __( 'Touch Swipe Control', 'gslider-blocks' ) }
@@ -115,13 +124,9 @@ const CarouselSettingsPanel = ( {
 			<ToggleControl
 				label={ __( 'Stop Autoplay at Last Slide', 'gslider-blocks' ) }
 				checked={ stopOnLastSlide }
-				onChange={ ( value ) => {
-					setAttributes( { stopOnLastSlide: value } );
-					if ( value ) {
-						setAttributes( { infiniteLoop: false } );
-						setAttributes( { autoplay: true } );
-					}
-				} }
+				onChange={ ( value ) =>
+					setAttributes( setStopOnLastSlide( value ) )
+				}
 			/>
 			<ToggleControl
 				label={ __( 'Reverse Autoplay Direction', 'gslider-blocks' ) }

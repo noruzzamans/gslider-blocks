@@ -133,6 +133,7 @@ export default function Edit( {
 		autoplay,
 		autoplayDelay,
 		infiniteLoop,
+		rewind,
 		centeredSlides,
 		allowTouchMove,
 		pauseOnHover,
@@ -330,6 +331,7 @@ export default function Edit( {
 				},
 			},
 			loop: infiniteLoop,
+			rewind: rewind && ! infiniteLoop,
 			centeredSlides,
 			autoplay: autoplay
 				? {
@@ -419,6 +421,7 @@ export default function Edit( {
 		carouselPerColumn,
 		carouselPerColumnGap,
 		infiniteLoop,
+		rewind,
 		centeredSlides,
 		autoplay,
 		autoplayDelay,

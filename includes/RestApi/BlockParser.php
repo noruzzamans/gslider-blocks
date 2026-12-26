@@ -73,6 +73,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			'cardHoverAnimation',
 			'enableSpotlight',
 			'centeredSlides',
+			'rewind',
 			'freeMode',
 		];
 
@@ -784,6 +785,11 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 
 			if ( in_array( $block_name, [ 'gslider-blocks/flexi-content', 'gslider-blocks/image-slider', 'gslider-blocks/post-carousel', 'gslider-blocks/product-carousel' ], true ) && ! $is_single_slide && ! empty( $attrs['centeredSlides'] ) ) {
 				$config['centeredSlides'] = true;
+			}
+
+			// As in the markup: only without the loop.
+			if ( 'gslider-blocks/image-slider' === $block_name && ! empty( $attrs['rewind'] ) && ! $config['loop'] ) {
+				$config['rewind'] = true;
 			}
 
 			if ( $is_query_carousel && ! empty( $attrs['freeMode'] ) ) {
