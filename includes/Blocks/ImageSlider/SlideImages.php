@@ -11,6 +11,7 @@ namespace GSlider\Blocks\ImageSlider;
 use GSlider\Carousel\RequestContext;
 use GSlider\Carousel\ResponsiveImages;
 use GSlider\Interfaces\Registrable;
+use GSlider\RestApi\BlockParser;
 use GSlider\Traits\SingletonTrait;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -41,6 +42,15 @@ if ( ! class_exists( SlideImages::class, false ) ) {
 		 * @var string
 		 */
 		private const POSTER_CLASS = 'gslider-embed-video-poster';
+
+		/**
+		 * Class of the strip of thumbnails.
+		 *
+		 * @since 1.2.5
+		 *
+		 * @var string
+		 */
+		private const STRIP_CLASS = 'gslider-post-thumbs';
 
 		/**
 		 * Narrowest window of each device, the largest device first.
@@ -103,19 +113,58 @@ if ( ! class_exists( SlideImages::class, false ) ) {
 			}
 
 			$attributes = is_array( $block['attrs'] ?? null ) ? $block['attrs'] : [];
-			$images     = $attributes['images'] ?? [];
+			$images     = is_array( $attributes['images'] ?? null ) ? $attributes['images'] : [];
 			$settings   = $this->settings( $block_content );
+
+			// First, because a thumbnail is a `swiper-slide` too, and an image that has a `srcset` is left alone.
+			if ( false !== strpos( $block_content, self::STRIP_CLASS ) ) {
+				$block_content = ResponsiveImages::add(
+					$block_content,
+					[
+						'items'       => $images,
+						'scope_class' => self::STRIP_CLASS,
+						'breakpoints' => $this->strip_breakpoints( $attributes ),
+					]
+				);
+			}
 
 			return ResponsiveImages::add(
 				$block_content,
 				[
-					'items'       => is_array( $images ) ? $images : [],
+					'items'       => $images,
 					'skip_class'  => self::POSTER_CLASS,
 					'breakpoints' => SlideEffect::settings_show_single_slide( $settings ) ? [] : ResponsiveImages::breakpoints_from_settings( $settings ),
 					'covers'      => $this->covered_boxes( $attributes ),
 					'size'        => $this->image_size( $attributes['imageSize'] ?? 'full' ),
 				]
 			);
+		}
+
+		/**
+		 * Returns how many thumbnails the strip shows on each device, and their gap.
+		 *
+		 * An entry that is missing or no number gets the default of its device.
+		 *
+		 * @since 1.2.5
+		 *
+		 * @param array $attributes Attributes that are not the default.
+		 * @return array[] For `ResponsiveImages::add()`.
+		 */
+		private function strip_breakpoints( array $attributes ): array {
+			$block_name  = 'gslider-blocks/image-slider';
+			$defaults    = BlockParser::with_attribute_defaults( $block_name, [] );
+			$attributes  = BlockParser::with_attribute_defaults( $block_name, $attributes );
+			$breakpoints = [];
+			foreach ( self::MIN_WIDTHS as $device => $min_width ) {
+				$per_view      = $attributes['thumbnailsPerView'][ $device ] ?? null;
+				$gap           = $attributes['thumbnailGap'][ $device ] ?? null;
+				$breakpoints[] = [
+					'min_width' => $min_width,
+					'per_view'  => is_numeric( $per_view ) && $per_view > 0 ? $per_view : ( $defaults['thumbnailsPerView'][ $device ] ?? 1 ),
+					'gap'       => is_numeric( $gap ) && $gap >= 0 ? $gap : ( $defaults['thumbnailGap'][ $device ] ?? 0 ),
+				];
+			}
+			return $breakpoints;
 		}
 
 		/**
