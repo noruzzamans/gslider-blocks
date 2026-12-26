@@ -11,7 +11,7 @@ import {
 } from '@Carousel/styling/mediaFrame';
 import { slideRows } from '../rows';
 import type { Device, ImageSliderAttributes, Responsive } from '../types';
-import { isVertical } from '../vertical';
+import { isVertical, verticalDevices } from '../vertical';
 import { hasBackgroundVideo } from '../videoFile';
 
 const resolveGradient = (
@@ -55,14 +55,15 @@ const DEFAULT_HEIGHT = 'clamp(250px, 50vh, 500px)';
  *
  * @param attributes Block attributes.
  * @param device     `Desktop`, `Tablet` or `Mobile`.
- * @return CSS declarations, or an empty string in a vertical slider, where the
+ * @return CSS declarations, or an empty string on a vertical device, where the
  *         height of the slider decides.
  */
 const boxSizeDeclarations = (
 	attributes: ImageSliderAttributes,
 	device: Device
 ) => {
-	if ( isVertical( attributes ) ) {
+	const vertical = verticalDevices( attributes );
+	if ( vertical[ device ] ) {
 		return '';
 	}
 	const ratio = ratioDeclarations( attributes, device );
@@ -79,8 +80,11 @@ const boxSizeDeclarations = (
 
 	const larger =
 		device === 'Mobile' ? 'Tablet' : device === 'Tablet' && 'Desktop';
-	if ( larger && ratioDeclarations( attributes, larger ) ) {
-		// The rule of the larger device sets a ratio and no height.
+	if (
+		larger &&
+		( vertical[ larger ] || ratioDeclarations( attributes, larger ) )
+	) {
+		// The larger device has a ratio or is vertical, and sets no height.
 		const height =
 			ownHeight ||
 			heightOf( larger ) ||
@@ -183,7 +187,7 @@ const preInitDeclarations = (
 	return `${ preInitProperties( perView, gap ) }${
 		rows ? ` --gslider-rows: ${ rows[ device ] };` : ''
 	}${
-		vertical
+		verticalDevices( attributes )[ device ]
 			? verticalHeightDeclaration( attributes, device, perView, gap )
 			: ''
 	}`;

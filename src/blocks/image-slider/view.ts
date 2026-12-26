@@ -67,6 +67,11 @@ import {
 } from './runMarquee';
 import { withSlideEffect } from './slideEffect';
 import getThumbnails from './thumbnails';
+import {
+	allowPageScroll,
+	followDirection,
+	withDirections,
+} from './directionByDevice';
 
 // Without arrows and bullets the links in the slides are the only way for the
 // keyboard to get to the other images.
@@ -209,10 +214,13 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		swiperEl: SwiperElement,
 		saved: SwiperOptions & { pagination?: PaginationOptions }
 	) {
-		let settings: typeof saved = withSlideEffect( saved );
 		const sliderContainer = swiperEl.closest< HTMLElement >(
 			'.gslider-image-slider-wrapper'
 		)!;
+		let settings: typeof saved = withDirections(
+			withSlideEffect( saved ),
+			sliderContainer
+		);
 
 		if ( settings.effect === 'creative' ) {
 			settings.creativeEffect = creativeTransition(
@@ -313,14 +321,9 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		if ( thumbnails ) {
 			settings.thumbs = { swiper: thumbnails.swiper };
 		}
-		if ( settings.direction === 'vertical' ) {
-			// The stylesheet of Swiper keeps a finger on the slider from
-			// scrolling the page, until the first touch is over, or for good
-			// when the slides cannot be swiped. Swiper stops the page itself
-			// while a slide moves.
-			swiperEl.style.touchAction = 'auto';
-		}
+		allowPageScroll( swiperEl, settings.direction );
 		const swiper = new Swiper( swiperEl, settings );
+		followDirection( swiper );
 		thumbnails?.attach( swiper );
 		keepMarqueeEven( swiper, sliderContainer );
 		if (

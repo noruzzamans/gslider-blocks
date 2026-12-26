@@ -4,7 +4,7 @@
 
 import { isSplit, panelWidth, stackReason } from '../captionSplit';
 import type { Device, ImageSliderAttributes } from '../types';
-import { isVertical } from '../vertical';
+import { verticalDevices } from '../vertical';
 import { boxSizeDeclarations, DEFAULT_HEIGHT } from './helpers';
 
 const DEVICES: Device[] = [ 'Desktop', 'Tablet', 'Mobile' ];
@@ -25,6 +25,10 @@ const imageSize = ( attributes: ImageSliderAttributes, device: Device ) => {
 		larger.length > 0 && !! stackReason( attributes, larger[ 0 ] );
 	if ( ! isStacked ) {
 		return wasStacked ? 'aspect-ratio: auto; height: auto;' : '';
+	}
+	if ( verticalDevices( attributes )[ device ] ) {
+		// It gets the room the text leaves.
+		return '';
 	}
 	const size = boxSizeDeclarations( attributes, device );
 	if ( size || wasStacked ) {
@@ -57,10 +61,7 @@ const buildCaptionSplit = (
 	}
 	const wrapper = `.${ attributes.blockId }.gslider-image-slider-wrapper`;
 	const image = '.gslider-image-slider-content-wrapper .gslider-image-item';
-	// In a vertical slider the image gets the room the text leaves.
-	const size = isVertical( attributes )
-		? ''
-		: imageSize( attributes, device );
+	const size = imageSize( attributes, device );
 
 	return `${
 		stackReason( attributes, device )

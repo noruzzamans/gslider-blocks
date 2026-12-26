@@ -71,14 +71,16 @@ const SLIDES = {
 };
 
 /** Slides of the Image Slider: two looping videos, an image, a video with a play button. */
-const LOOPS = SLIDES[ 'image-slider' ].slice( 0, 4 ).map( ( slide, index ) => ( {
-	...slide,
-	...( index !== 2 && {
-		videoSource: 'file',
-		videoFileUrl: `${ CLIP }?${ index + 1 }`,
-	} ),
-	...( index < 2 && { videoPlayback: 'background' } ),
-} ) );
+const LOOPS = SLIDES[ 'image-slider' ]
+	.slice( 0, 4 )
+	.map( ( slide, index ) => ( {
+		...slide,
+		...( index !== 2 && {
+			videoSource: 'file',
+			videoFileUrl: `${ CLIP }?${ index + 1 }`,
+		} ),
+		...( index < 2 && { videoPlayback: 'background' } ),
+	} ) );
 
 /** Slides of the Image Slider, each with a button. */
 const BUTTONS = SLIDES[ 'image-slider' ].map( ( slide, index ) => ( {
@@ -365,7 +367,11 @@ const PAGES = {
 			'image-slider',
 			{
 				imageLinkHoverEffect: 'both',
-				imageLinkHoverOpacity: { Desktop: 0.3, Tablet: 0.4, Mobile: 0.5 },
+				imageLinkHoverOpacity: {
+					Desktop: 0.3,
+					Tablet: 0.4,
+					Mobile: 0.5,
+				},
 				imageLinkHoverScale: { Desktop: 1.4, Tablet: 1.3, Mobile: 1.2 },
 			},
 		],
@@ -375,7 +381,11 @@ const PAGES = {
 			'logo-carousel',
 			{
 				logoLinkHoverEffect: 'both',
-				logoLinkHoverOpacity: { Desktop: 0.3, Tablet: 0.4, Mobile: 0.5 },
+				logoLinkHoverOpacity: {
+					Desktop: 0.3,
+					Tablet: 0.4,
+					Mobile: 0.5,
+				},
 				logoLinkHoverScale: { Desktop: 1.4, Tablet: 1.3, Mobile: 1.2 },
 			},
 		],
@@ -561,6 +571,19 @@ const PAGES = {
 		],
 	],
 	'image-vertical': [ [ 'image-slider', VERTICAL ] ],
+	'image-vertical-not-mobile': [
+		[
+			'image-slider',
+			{
+				...VERTICAL,
+				carouselVerticalDevices: {
+					Desktop: true,
+					Tablet: true,
+					Mobile: false,
+				},
+			},
+		],
+	],
 	// The page is long enough to scroll past the slider.
 	'image-vertical-scroll': [
 		PARAGRAPH.replace( '<p>', '<p style="height:300px">' ),
@@ -681,7 +704,11 @@ const PAGES = {
 			{
 				carouselPerColumn: allDevices( 1 ),
 				enableSlideButtons: true,
-				imageButtonFontSize: { Desktop: '22', Tablet: '18', Mobile: '' },
+				imageButtonFontSize: {
+					Desktop: '22',
+					Tablet: '18',
+					Mobile: '',
+				},
 				imageButtonFontWeight: '700',
 				imageButtonColor: '#ffffff',
 				imageButtonBgColor: '#0a4b78',
@@ -693,7 +720,11 @@ const PAGES = {
 					'999px 999px 999px 999px',
 				imageButtonBorderRadiusMobileCssStyle: '0px 0px 0px 0px',
 				// The smallest padding still leaves a button of 24px.
-				imageButtonLineHeight: { Desktop: '', Tablet: '', Mobile: '10' },
+				imageButtonLineHeight: {
+					Desktop: '',
+					Tablet: '',
+					Mobile: '10',
+				},
 			},
 			BUTTONS,
 		],
@@ -749,7 +780,11 @@ const PAGES = {
 				enableimageLinks: true,
 				imageLinkTarget: '_self',
 				enableSlideButtons: true,
-				showImageOverlay: { Desktop: true, Tablet: false, Mobile: true },
+				showImageOverlay: {
+					Desktop: true,
+					Tablet: false,
+					Mobile: true,
+				},
 				imageOverlayColor: '#ff000080',
 			},
 			[ BUTTONS[ 0 ], LOOPS[ 3 ], LOOPS[ 0 ] ].map( ( slide ) => ( {
@@ -798,9 +833,11 @@ const PAGES = {
 			{ enableHashNavigation: true },
 			SLIDES[ 'image-slider' ].slice( 0, 4 ).map( ( slide, index ) => ( {
 				...slide,
-				...[ { slideHash: 'first' }, { slideHash: 'second' }, { slideHash: 'third' } ][
-					index
-				],
+				...[
+					{ slideHash: 'first' },
+					{ slideHash: 'second' },
+					{ slideHash: 'third' },
+				][ index ],
 			} ) ),
 		],
 	],

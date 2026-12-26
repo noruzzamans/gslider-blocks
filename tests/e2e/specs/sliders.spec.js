@@ -125,6 +125,54 @@ test( 'image-rows: two rows page together and keep one height', async ( {
 	expect( await heightOf() ).toBeLessThan( height );
 } );
 
+test( 'image-vertical-not-mobile: the direction follows the window', async ( {
+	page,
+} ) => {
+	const slider = await open(
+		page,
+		'image-vertical-not-mobile',
+		'image-slider'
+	);
+	// Whether the slides stand one above the other, and the page can be
+	// scrolled from the slider.
+	const layout = () =>
+		slider.track.evaluate( ( track ) => {
+			const [ first, second ] = [
+				...track.querySelectorAll( '.swiper-slide' ),
+			].map( ( slide ) => slide.getBoundingClientRect() );
+			const swiper = track.closest( '.swiper' );
+			return [
+				Math.round( Math.abs( second.top - first.top ) ) > 0,
+				Math.round( Math.abs( second.left - first.left ) ) > 0,
+				swiper.classList.contains( 'swiper-vertical' ),
+				window.getComputedStyle( swiper ).touchAction,
+			];
+		} );
+	const vertical = [ true, false, true, 'auto' ];
+	const horizontal = [ false, true, false, 'pan-y' ];
+	const resize = async ( width ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		await slider.settle();
+	};
+
+	await resize( 1280 );
+	expect( await layout() ).toEqual( vertical );
+	const second = await slider.press( slider.next );
+
+	await resize( 390 );
+	await expect.poll( layout ).toEqual( horizontal );
+	expect( await slider.view(), 'the same slide' ).toEqual( second );
+	const third = await slider.press( slider.next );
+	expect( third ).not.toEqual( second );
+	expect( await slider.press( slider.prev ) ).toEqual( second );
+	expect( await slider.swipe() ).toEqual( third );
+
+	await resize( 820 );
+	await expect.poll( layout ).toEqual( vertical );
+	expect( await slider.view(), 'the same slide' ).toEqual( third );
+	expect( await slider.press( slider.prev ) ).toEqual( second );
+} );
+
 test( 'image-vertical-scroll: the page goes on at the last slide', async ( {
 	page,
 } ) => {

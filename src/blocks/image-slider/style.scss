@@ -624,7 +624,26 @@ $zoomed-image: "#{$slide-image}:not(:where(.gslider-autoplay-video-box > img))";
 
 $dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
 
-@include vertical.styles(".gslider-image-slider-wrapper") {
+// Without a device a rule asks for each of them itself.
+@mixin stacked-on($device) {
+
+	@if $device {
+
+		@include caption-position.when-stacked-on($device) {
+
+			@content;
+		}
+	} @else {
+
+		@include caption-position.when-stacked {
+
+			@content;
+		}
+	}
+}
+
+// The block's rules for a vertical slider.
+@mixin vertical-slider($device: null) {
 
 	// Without a height a vertical Swiper shows every slide at once. The height
 	// of a horizontal slide, for each slide in view.
@@ -655,7 +674,7 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
 	}
 
 	// The slide has a set height: the image gets what the caption leaves.
-	@include caption-position.when-stacked {
+	@include stacked-on($device) {
 
 		.swiper-slide .gslider-image-slider-content-wrapper {
 			height: 100%;
@@ -672,7 +691,7 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
 	}
 
 	// A line for the dots under the caption of each slide.
-	@include caption-position.when-stacked {
+	@include stacked-on($device) {
 
 		> .swiper:has(> #{$dots}) {
 
@@ -704,7 +723,7 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
 
 	&.inside {
 
-		@include caption-position.when-stacked {
+		@include stacked-on($device) {
 
 			> .swiper:has(> #{$dots}) .center .swiper-button-next {
 				margin-block-end: 78px;
@@ -731,6 +750,58 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
 		.swiper-button-next :is(svg, img) {
 			transform: none;
 		}
+	}
+}
+
+// The same slider on one device, while another one is horizontal.
+@mixin vertical-device($device) {
+
+	@include vertical-slider($device);
+
+	// The box has the height or the ratio of a larger device that is horizontal.
+	.gslider-image-slider-content-wrapper,
+	&:is(.is-caption-below, .is-caption-split) .swiper-slide .gslider-image-item {
+		aspect-ratio: auto;
+	}
+
+	// One row, and no line for the dots on top of the height.
+	&.has-rows > .swiper:not(.swiper-initialized, .gslider-post-thumbs) > .swiper-wrapper {
+		display: flex;
+	}
+
+	&.has-rows.is-caption-below > .swiper:has(> #{$dots}) {
+		box-sizing: border-box;
+		padding-block-end: 0;
+	}
+}
+
+// `:where()` keeps the weight of the selectors.
+@include vertical.styles(".gslider-image-slider-wrapper:where(:not(.is-direction-by-device))") {
+
+	@include vertical-slider;
+}
+
+@media (min-width: 1025px) {
+
+	@include vertical.styles(".gslider-image-slider-wrapper.is-vertical-desktop") {
+
+		@include vertical-device(desktop);
+	}
+}
+
+@media (min-width: 768px) and (max-width: 1024.98px) {
+
+	@include vertical.styles(".gslider-image-slider-wrapper.is-vertical-tablet") {
+
+		@include vertical-device(tablet);
+	}
+}
+
+@media (max-width: 767.98px) {
+
+	@include vertical.styles(".gslider-image-slider-wrapper.is-vertical-mobile") {
+
+		@include vertical-device(mobile);
 	}
 }
 

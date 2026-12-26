@@ -526,6 +526,49 @@ export const savedCases = [
 		centeredSlides: true,
 		paginationType: 'progressbar',
 	} ),
+	// The phone has the height, the ratio and the rows of a horizontal slider.
+	slider( 'vertical-not-mobile', {
+		carouselDirection: 'vertical',
+		carouselVerticalDevices: onDevices( 'Desktop', 'Tablet' ),
+		carouselVerticalHeight: { Desktop: 600, Tablet: '', Mobile: '' },
+		layoutHeight: { Desktop: 420, Tablet: '', Mobile: '' },
+		carouselRows: { Desktop: 2, Tablet: 1, Mobile: 2 },
+		navigationArrowPositionType: 'outside',
+		imageCaptionPosition: 'below',
+		dynamicBullets: true,
+		mousewheelControl: true,
+	} ),
+	slider( 'vertical-desktop-only', {
+		carouselDirection: 'vertical',
+		carouselVerticalDevices: onDevices( 'Desktop' ),
+		carouselAutoWidth: onDevices( ...DEVICES ),
+		imageAspectRatio: { Desktop: '16/9', Tablet: '', Mobile: '' },
+		layoutHeight: { Desktop: 420, Tablet: '', Mobile: 300 },
+	} ),
+	slider( 'vertical-tablet-only', {
+		carouselDirection: 'vertical',
+		carouselVerticalDevices: onDevices( 'Tablet' ),
+		imageAspectRatio: { Desktop: '16/9', Tablet: '', Mobile: '' },
+		navigationArrowPositionType: 'outside',
+		navigationArrowPositionOutsidePadding: {
+			Desktop: '60',
+			Tablet: '',
+			Mobile: '',
+		},
+	} ),
+	slider( 'vertical-desktop-only-with-side-strip', {
+		carouselDirection: 'vertical',
+		carouselVerticalDevices: onDevices( 'Desktop' ),
+		navigationArrowPositionType: 'outside',
+		showThumbnails: onDevices( ...DEVICES ),
+		thumbnailPosition: { Desktop: 'left', Tablet: 'right', Mobile: '' },
+	} ),
+	// The markup of a horizontal slider.
+	slider( 'vertical-no-device', {
+		carouselDirection: 'vertical',
+		carouselVerticalDevices: onDevices(),
+		dynamicBullets: true,
+	} ),
 	// They stay horizontal.
 	...[ 'coverflow', 'creative' ].map( ( effect ) =>
 		slider( `vertical-with-${ effect }`, {
@@ -730,6 +773,28 @@ export const savedCases = [
 		imageCaptionPosition: 'split',
 		carouselDirection: 'vertical',
 		carouselAutoWidth: onDevices( ...DEVICES ),
+	} ),
+	slider( 'caption-split-vertical-desktop-only', {
+		imageCaptionPosition: 'split',
+		carouselDirection: 'vertical',
+		carouselVerticalDevices: onDevices( 'Desktop' ),
+		layoutHeight: { Desktop: 420, Tablet: '', Mobile: 300 },
+	} ),
+	// The tablet has slides of natural width, with the text below.
+	slider( 'caption-split-vertical-mobile-only', {
+		imageCaptionPosition: 'split',
+		carouselDirection: 'vertical',
+		carouselVerticalDevices: onDevices( 'Mobile' ),
+		carouselAutoWidth: onDevices( ...DEVICES ),
+		imageAspectRatio: { Desktop: '16/9', Tablet: '4/3', Mobile: '' },
+	} ),
+	// Stacked and horizontal on the desktop, beside and vertical on the tablet.
+	slider( 'caption-split-vertical-tablet-only', {
+		imageCaptionPosition: 'split',
+		carouselDirection: 'vertical',
+		carouselVerticalDevices: onDevices( 'Tablet' ),
+		carouselAutoWidth: onDevices( ...DEVICES ),
+		layoutHeight: { Desktop: 420, Tablet: '', Mobile: '' },
 	} ),
 	slider( 'caption-split-marquee', {
 		imageCaptionPosition: 'split',

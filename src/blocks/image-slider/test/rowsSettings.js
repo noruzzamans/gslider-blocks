@@ -104,6 +104,17 @@ it.each( [
 	);
 } );
 
+it( 'offers the rows of a device that is not vertical', () => {
+	const vertical = {
+		carouselDirection: 'vertical',
+		carouselVerticalDevices: devices( true, true, false ),
+	};
+	expect( show( CarouselSettingsPanel, vertical ) ).not.toContain( NOTE );
+	expect(
+		show( CarouselSettingsPanel, { deviceType: 'Mobile', ...vertical } )
+	).toContain( NOTE );
+} );
+
 it( 'offers the rows of a device without natural width', () => {
 	const text = show( CarouselSettingsPanel, {
 		deviceType: 'Mobile',

@@ -27,7 +27,7 @@ import {
 	isBackgroundVideo,
 	isFileVideo,
 } from './videoFile';
-import { isVertical, withVertical } from './vertical';
+import { isVertical, verticalClasses, withVertical } from './vertical';
 import visibleSlides from './visibleSlides';
 import type { Device, SaveProps, SliderImage } from './types';
 
@@ -148,7 +148,7 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 			hasSlowZoom( attributes ) ? ' has-ken-burns' : ''
 		}${ autoWidthClasses( autoWidth ) }${
 			isMarquee( attributes ) ? ' is-mode-marquee' : ''
-		}${ vertical ? ' is-direction-vertical' : '' }${
+		}${ verticalClasses( chosen ) }${
 			hasImageOverlay( attributes ) ? ' has-image-overlay' : ''
 		}${ rows ? ' has-rows' : '' }${
 			thumbnailStrip ? sideThumbsClasses( sideThumbs( attributes ) ) : ''

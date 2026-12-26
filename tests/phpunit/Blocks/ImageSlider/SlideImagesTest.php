@@ -205,6 +205,7 @@ foreach ( array(
 ) as $case => list( $attributes, $sizes ) ) {
 	gslider_slide_images_same( "Vertical: {$case}", $sizes, $with_vertical( $attributes ) );
 }
+gslider_slide_images_same( 'Vertical: not on a phone', '(min-width: 1025px) max(100vw, calc(500px * 1.6)), (min-width: 768px) max(100vw, calc(750px * 1.6)), calc(100vw * 1.6)', $with_vertical( array( 'carouselVerticalDevices' => array( 'Mobile' => false ) ) + $covers + $shared + $height ) );
 $attachment_metadata_mock[31] = array( 'width' => 2400, 'height' => 800, 'file' => '2026/01/wide.jpg', 'sizes' => array() );
 $with_wide = array( 'images' => array( array( 'id' => 11, 'url' => $old_url ), array( 'id' => 31, 'url' => '' ), array( 'id' => 9999 ), 'no slide' ) );
 gslider_slide_images_same( 'Natural width: a wider image counts', '(min-width: 768px) 1200px, 752px', $with_auto( array( $auto, $auto, $auto ), $with_wide + $height ) );

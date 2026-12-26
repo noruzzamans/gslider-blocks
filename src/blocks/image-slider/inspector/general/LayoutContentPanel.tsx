@@ -4,11 +4,12 @@ import { PanelBody } from '@wordpress/components';
 import { SLIDER_DIRECTION, VERTICAL_ALIGN } from '@Constants';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import ResponsiveAlignmentControl from '@Components/responsive-alignment-control';
+import ResponsiveToggleControl from '@Components/responsive-toggle-control';
 import SwitcherControl from '@Components/switcher-control';
 import CaptionPositionControls from './CaptionPositionControls';
 import { isMarquee, withMarquee } from '../../marquee';
 import { imageFitDeclarations, ratioDeclarations } from '../../styling/helpers';
-import { isVertical, withVertical } from '../../vertical';
+import { canBeVertical, verticalDevices } from '../../vertical';
 import type { PanelProps } from '../../types';
 
 const IMAGE_ASPECT_RATIO_OPTIONS = [
@@ -103,6 +104,7 @@ const LayoutContentPanel = ( {
 	const {
 		carouselAutoWidth,
 		carouselDirection,
+		carouselVerticalDevices,
 		carouselVerticalHeight,
 		carouselVerticalHeightUnits,
 		deviceType,
@@ -112,9 +114,10 @@ const LayoutContentPanel = ( {
 		verticalAlign,
 		layoutHeight,
 		layoutHeightUnits,
-	} = withMarquee( withVertical( attributes ) );
-	const vertical = isVertical( attributes );
-	const isNaturalWidth = carouselAutoWidth?.[ deviceType ] === true;
+	} = withMarquee( attributes );
+	const vertical = verticalDevices( attributes )[ deviceType ];
+	const isNaturalWidth =
+		! vertical && carouselAutoWidth?.[ deviceType ] === true;
 	const hasRatio = !! ratioDeclarations( attributes, deviceType );
 	const hasFit = !! imageFitDeclarations( attributes, deviceType );
 
@@ -133,14 +136,40 @@ const LayoutContentPanel = ( {
 						options={ SLIDER_DIRECTION }
 						value={ carouselDirection || 'horizontal' }
 						onChange={ ( value ) =>
-							setAttributes( { carouselDirection: value } )
+							setAttributes( {
+								carouselDirection: value,
+								// The page has to scroll past the slider on a phone.
+								...( value === 'vertical' &&
+									carouselDirection !== 'vertical' && {
+										carouselVerticalDevices: {
+											...carouselVerticalDevices,
+											Mobile: false,
+										},
+									} ),
+							} )
 						}
 					/>
+					{ canBeVertical( attributes ) && (
+						<ResponsiveToggleControl
+							label={ __(
+								'Vertical on This Device',
+								'gslider-blocks'
+							) }
+							toggleValue={ carouselVerticalDevices }
+							setToggleValue={ ( value ) =>
+								setAttributes( {
+									carouselVerticalDevices: value,
+								} )
+							}
+							deviceType={ deviceType }
+							setAttributes={ setAttributes }
+						/>
+					) }
 					{ carouselDirection === 'vertical' && (
 						<p className="components-base-control__help">
-							{ vertical
+							{ canBeVertical( attributes )
 								? __(
-										'On a touch screen a swipe on the slider moves the slides, not the page. With Infinite Loop on, visitors scroll the page beside the slider.',
+										'Where this is off, the slider is horizontal. It starts off on phones: a swipe on a vertical slider moves the slides, not the page.',
 										'gslider-blocks'
 								  )
 								: __(

@@ -9,7 +9,8 @@ import thumbnailAttributes from '../attributes/thumbnailAttributes';
 import { sideThumbs } from '../thumbnailSide';
 import { hasThumbnails, thumbnailGapOf } from '../thumbnailStrip';
 import type { Device, ImageSliderAttributes } from '../types';
-import { isVertical } from '../vertical';
+import { hasTwoDirections, verticalDevices } from '../vertical';
+import { centerRoom } from './buildNavigationStyles';
 
 type NumberSetting =
 	| 'thumbnailsPerView'
@@ -101,12 +102,24 @@ export const arrowRoom = (
 		navigationArrowPositionOutsidePadding: size,
 		navigationArrowPositionOutsidePaddingUnits: units,
 	} = attributes;
-	return navigationArrowPositionType === 'outside' &&
-		navigationArrowPosition === 'center' &&
-		size?.[ device ] &&
-		units?.[ device ]
+	if (
+		navigationArrowPositionType !== 'outside' ||
+		navigationArrowPosition !== 'center'
+	) {
+		return {};
+	}
+	const vertical = verticalDevices( attributes )[ device ];
+	if ( hasTwoDirections( attributes ) ) {
+		// The other one can have the value of a larger device.
+		const room = centerRoom( attributes, device );
+		return {
+			'--gslider-thumb-room-block': vertical ? room : '0px',
+			'--gslider-thumb-room-inline': vertical ? '0px' : room,
+		};
+	}
+	return size?.[ device ] && units?.[ device ]
 		? {
-				[ isVertical( attributes )
+				[ vertical
 					? '--gslider-thumb-room-block'
 					: '--gslider-thumb-room-inline' ]: `${ size[ device ] }${ units[ device ] }`,
 		  }
