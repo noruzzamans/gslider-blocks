@@ -1806,6 +1806,10 @@ class BlockParserTest {
 		$points = $peek['swiperConfig']['breakpoints'];
 		$this->assert_true( 1.2 === $points[0]['slidesPerView'] && 2.0 === $points[768]['slidesPerView'] && 2.5 === $points[1025]['slidesPerView'], 'image-slider: decimal columns stored as text reach swiperConfig as numbers' );
 
+		$this->assert_true( ! array_key_exists( 'centeredSlides', $peek['swiperConfig'] ), 'image-slider: centeredSlides is left out by default' );
+		$centered = $this->normalize( [ 'centeredSlides' => true ], 'gslider-blocks/image-slider' );
+		$this->assert_true( true === $centered['swiperConfig']['centeredSlides'], 'image-slider: centeredSlides reaches swiperConfig' );
+
 		// Logo Carousel: item URLs and a per-device URL map.
 		$logo = $this->normalize(
 			[

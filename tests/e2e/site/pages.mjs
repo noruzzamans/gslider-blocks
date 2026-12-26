@@ -239,6 +239,21 @@ const PAGES = {
 			},
 		],
 	],
+	// The active slide in the middle, with a part of both neighbours.
+	'image-centered': [
+		[
+			'image-slider',
+			{
+				infiniteLoop: true,
+				centeredSlides: true,
+				carouselPerColumn: {
+					Desktop: '1.4',
+					Tablet: '1.4',
+					Mobile: '1.2',
+				},
+			},
+		],
+	],
 	// Too few slides for a loop: at every width, and on the desktop only.
 	'image-few-slides': [
 		[

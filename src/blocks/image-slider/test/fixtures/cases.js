@@ -411,6 +411,9 @@ export const savedCases = [
 	slider( 'columns-decimal', {
 		carouselPerColumn: { Desktop: '2.5', Tablet: '2', Mobile: '1.2' },
 	} ),
+	slider( 'centered', { centeredSlides: true } ),
+	// The settings hold the option as it is set. The slider leaves it out.
+	slider( 'centered-fade', { centeredSlides: true, carouselEffect: 'fade' } ),
 	slider( 'zeros', {
 		autoplay: true,
 		autoplayDelay: { Desktop: 0, Tablet: 0, Mobile: 0 },

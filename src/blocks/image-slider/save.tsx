@@ -24,6 +24,7 @@ export default function Save( { attributes }: SaveProps ) {
 		autoplay,
 		autoplayDelay,
 		infiniteLoop,
+		centeredSlides,
 		allowTouchMove,
 		pauseOnHover,
 		stopOnLastSlide,
@@ -201,6 +202,9 @@ export default function Save( { attributes }: SaveProps ) {
 				paginationType === 'bullets' ? dynamicBullets : false,
 			clickable: true,
 		},
+
+		// Last and only when set, so markup of existing blocks stays the same.
+		...( centeredSlides && { centeredSlides: true } ),
 	} );
 
 	/**

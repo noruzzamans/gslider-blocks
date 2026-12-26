@@ -49,6 +49,10 @@ const settingsAttributes = {
 		type: 'boolean',
 		default: true,
 	},
+	centeredSlides: {
+		type: 'boolean',
+		default: false,
+	},
 	allowTouchMove: {
 		type: 'boolean',
 		default: true,

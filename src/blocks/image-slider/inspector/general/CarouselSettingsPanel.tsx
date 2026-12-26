@@ -29,6 +29,7 @@ const CarouselSettingsPanel = ( {
 		autoplay,
 		autoplayDelay,
 		infiniteLoop,
+		centeredSlides,
 		allowTouchMove,
 		pauseOnHover,
 		stopOnLastSlide,
@@ -77,6 +78,17 @@ const CarouselSettingsPanel = ( {
 					isRangeUnit={ false }
 				/>
 			) }
+			<ToggleControl
+				label={ __( 'Center the Active Slide', 'gslider-blocks' ) }
+				help={ __(
+					'Shows a part of the slides on both sides with a decimal number of columns, such as 1.4. Looks best with Infinite Loop: without it there is empty space beside the first and the last slide.',
+					'gslider-blocks'
+				) }
+				checked={ centeredSlides }
+				onChange={ ( value ) =>
+					setAttributes( { centeredSlides: value } )
+				}
+			/>
 			<ToggleControl
 				label={ __( 'Infinite Loop', 'gslider-blocks' ) }
 				checked={ infiniteLoop }

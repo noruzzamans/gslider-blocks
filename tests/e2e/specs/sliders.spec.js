@@ -948,6 +948,34 @@ test( 'decimal columns show a part of the next image', async ( { page } ) => {
 	expect( await partInView( 'Image 3' ) ).toBeCloseTo( 0.2, 1 );
 } );
 
+for ( const width of [ 1280, 390 ] ) {
+	test( `a centred image is in the middle at ${ width }px`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		const slider = await open( page, 'image-centered', 'image-slider' );
+		// Pixels between the middle of an image and that of the slider.
+		const offset = async ( name ) => {
+			const image = await slider.track
+				.locator( '.swiper-slide', {
+					has: page.locator( `img[alt="${ name }"]` ),
+				} )
+				.boundingBox();
+			const track = await slider.track.boundingBox();
+			return Math.abs(
+				image.x + image.width / 2 - track.x - track.width / 2
+			);
+		};
+
+		await slider.view();
+		expect( await offset( 'Image 1' ) ).toBeLessThanOrEqual( 1 );
+		expect( await slider.press( slider.next ) ).toEqual( [
+			expect.stringContaining( 'Image 2' ),
+		] );
+		expect( await offset( 'Image 2' ) ).toBeLessThanOrEqual( 1 );
+	} );
+}
+
 test.describe( 'an image slider with too few slides for a loop', () => {
 	// Every slide of the slider, in the order of the page.
 	const order = ( slider ) =>
