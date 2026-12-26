@@ -552,6 +552,10 @@ function generate(input) {
     }
     if (layout.autoplay !== undefined) {
         changed.autoplay = layout.autoplay;
+        // As the switch in the editor does.
+        if (layout.autoplay && slug === 'image-slider') {
+            changed.showPlayPause = true;
+        }
     }
     if (layout.autoplayDelay !== undefined) {
         changed.autoplayDelay = deviceObject(layout.autoplayDelay, defaults.autoplayDelay);
