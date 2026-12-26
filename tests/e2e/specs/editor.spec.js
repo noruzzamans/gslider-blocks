@@ -1170,9 +1170,10 @@ for ( const [ name, { look, changes, changed } ] of Object.entries(
 		const publish = () =>
 			page.evaluate( async () => {
 				const { dispatch, select } = window.wp.data;
+				// Private, so it is not in the post sliders of the other tests.
 				dispatch( 'core/editor' ).editPost( {
 					title: 'Preset',
-					status: 'publish',
+					status: 'private',
 				} );
 				await dispatch( 'core/editor' ).savePost();
 				return select( 'core/editor' ).getCurrentPost();
