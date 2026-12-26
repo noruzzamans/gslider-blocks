@@ -134,6 +134,10 @@ var settingsAttributes = {
     type: "boolean",
     default: true
   },
+  rewind: {
+    type: "boolean",
+    default: false
+  },
   centeredSlides: {
     type: "boolean",
     default: false
@@ -2849,6 +2853,7 @@ function Save({ attributes: attributes2 }) {
     autoplay,
     autoplayDelay,
     infiniteLoop,
+    rewind,
     centeredSlides,
     allowTouchMove,
     pauseOnHover,
@@ -2974,7 +2979,9 @@ function Save({ attributes: attributes2 }) {
       clickable: true
     },
     // Last and only when set, so markup of existing blocks stays the same.
-    ...centeredSlides && { centeredSlides: true }
+    ...centeredSlides && { centeredSlides: true },
+    // Swiper takes one of the two.
+    ...rewind && !infiniteLoop && { rewind: true }
   });
   const altOf = (item, kind, linked) => resolveAlt({
     alt: item.alt,

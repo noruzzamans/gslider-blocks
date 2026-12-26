@@ -54,6 +54,7 @@ return [
 		'Mobile' => 1000,
 	],
 	'infiniteLoop' => true,
+	'rewind' => false,
 	'centeredSlides' => false,
 	'allowTouchMove' => true,
 	'pauseOnHover' => false,
