@@ -15,7 +15,7 @@
       "cube"
     ]
   },
-  "totalAttributes": 412,
+  "totalAttributes": 413,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -821,6 +821,10 @@
     "imageCaptionPosition": {
       "type": "string",
       "default": ""
+    },
+    "imageCaptionGradient": {
+      "type": "boolean",
+      "default": false
     },
     "imageCaptionFontFamily": {
       "type": "string",

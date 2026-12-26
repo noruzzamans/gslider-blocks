@@ -260,6 +260,7 @@ return [
 	'imageBoxShadowHoverValues' => [],
 	'imageBoxShadowHoverCssValue' => '',
 	'imageCaptionPosition' => '',
+	'imageCaptionGradient' => false,
 	'imageCaptionFontFamily' => '',
 	'imageCaptionFontSize' => [
 		'Desktop' => '',

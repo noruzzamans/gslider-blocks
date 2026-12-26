@@ -603,6 +603,11 @@ var captionAttributes = {
     type: "string",
     default: ""
   },
+  /** For a caption over the image. */
+  imageCaptionGradient: {
+    type: "boolean",
+    default: false
+  },
   /** Start image Caption Typography */
   imageCaptionFontFamily: {
     type: "string",
@@ -2874,9 +2879,10 @@ var POSITION_CLASSES = /* @__PURE__ */ new Map([
   ["hover", "is-caption-hover"],
   ["below", "is-caption-below"]
 ]);
+var hasCaptionGradient = (attributes2) => !!attributes2.imageCaptionGradient && attributes2.imageCaptionPosition !== "below";
 var captionClasses = (attributes2) => {
   const position = POSITION_CLASSES.get(attributes2.imageCaptionPosition);
-  return position ? ` ${position}` : "";
+  return `${position ? ` ${position}` : ""}${hasCaptionGradient(attributes2) ? " has-caption-gradient" : ""}`;
 };
 var captionClasses_default = captionClasses;
 
