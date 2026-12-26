@@ -279,6 +279,26 @@ describe( 'Old content of the Image Slider', () => {
 		}
 	);
 
+	it.each( [ 'play-pause', 'play-pause-with-arrows' ] )(
+		'keeps the button of %s when WordPress filtered it',
+		( name ) => {
+			const content = fs
+				.readFileSync(
+					path.join( __dirname, 'fixtures/save', `${ name }.html` ),
+					'utf8'
+				)
+				.trim();
+			const opened = openSavedContent(
+				content
+					.replaceAll( ' tabindex="0"', '' )
+					.replace( /<svg.*?<\/svg>/gs, '' )
+			);
+			expect( opened.isValid ).toBe( true );
+			expect( opened.attributes.showPlayPause ).toBe( true );
+			expect( opened.resaved ).toBe( content );
+		}
+	);
+
 	// WordPress 6.6 and older add noopener to each link with a target.
 	it.each(
 		[

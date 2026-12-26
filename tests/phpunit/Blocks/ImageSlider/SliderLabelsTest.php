@@ -77,6 +77,8 @@ class SliderLabelsTest {
 		'This is the last slide'  => 'Das ist das letzte Bild',
 		'Go to slide %s'          => 'Zu Bild %s',
 		'Slide %1$s of %2$s'      => 'Von %2$s Bildern: %1$s',
+		'Pause carousel'          => 'Anhalten',
+		'Play carousel'           => 'Abspielen',
 	);
 
 	/**
@@ -128,6 +130,7 @@ class SliderLabelsTest {
 		$this->test_service();
 		$this->test_with_empty_arrows();
 		$this->test_every_version();
+		$this->test_play_pause();
 		$this->test_english();
 		$this->test_where_it_does_nothing();
 		echo "\nAll Image Slider SliderLabels unit tests passed.\n";
@@ -224,6 +227,29 @@ class SliderLabelsTest {
 
 		$own = str_replace( 'aria-label="Next slide"', 'aria-label="My arrow"', $this->saved( self::FIXTURES . 'content/1.2.3-default.html' ) );
 		$this->assert_same( true, in_array( 'My arrow', $this->names( SliderLabels::getInstance()->translate( $own ) ), true ), 'A name set some other way stays' );
+	}
+
+	/**
+	 * Only a slider with a play/pause button gets its two names.
+	 *
+	 * @return void
+	 */
+	private function test_play_pause(): void {
+		$labels = function ( string $file ): array {
+			preg_match( '/ data-gslider-labels="([^"]*)"/', SliderLabels::getInstance()->translate( $this->saved( self::FIXTURES . $file ) ), $found );
+			return json_decode( html_entity_decode( $found[1], ENT_QUOTES ), true );
+		};
+
+		$without = $labels( 'save/autoplay.html' );
+		$this->assert_same( array( 'prev', 'next', 'first', 'last', 'bullet', 'slide' ), array_keys( $without ), 'A slider without the button has the six names' );
+		$both = array(
+			'pause' => 'Anhalten',
+			'play'  => 'Abspielen',
+		);
+		$this->assert_same( $without + $both, $labels( 'save/play-pause.html' ), 'With the button the same six, and its two' );
+
+		$caption = str_replace( 'alt="', 'data-x="gslider-play-pause" alt="', $this->saved( self::FIXTURES . 'save/autoplay.html' ) );
+		$this->assert_same( false, strpos( SliderLabels::getInstance()->translate( $caption ), 'Anhalten' ), 'The class name somewhere else is not a button' );
 	}
 
 	/**

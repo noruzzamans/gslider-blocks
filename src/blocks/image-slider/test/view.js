@@ -601,6 +601,85 @@ describe( 'view script of the Image Slider', () => {
 		expect( created ).toHaveLength( 2 );
 	} );
 
+	describe( 'with a play/pause button', () => {
+		const LABELS = `data-gslider-labels='{"pause":"Pausar","play":"Reproducir"}'`;
+		const withButton = ( labels = '' ) =>
+			saved( '1.2.3-default.html', { delay: 3000 } )
+				.replace( '<div ', `<div ${ labels } ` )
+				.replace(
+					'<div class="swiper-wrapper">',
+					'<button type="button" class="gslider-play-pause is-unnamed"></button>$&'
+				);
+		const buttonOf = ( wrapper ) =>
+			wrapper.querySelector( '.gslider-play-pause' );
+		const nameOf = ( wrapper ) =>
+			buttonOf( wrapper ).getAttribute( 'aria-label' );
+		const isRunning = () => last().swiper.autoplay.running;
+
+		it( 'names it in the language of the site', () => {
+			const wrapper = load( withButton( LABELS ) );
+			expect( nameOf( wrapper ) ).toBe( 'Pausar' );
+			expect( buttonOf( wrapper ).className ).toBe(
+				'gslider-play-pause'
+			);
+			expect( buttonOf( wrapper ).children ).toHaveLength( 2 );
+			buttonOf( wrapper ).click();
+			expect( nameOf( wrapper ) ).toBe( 'Reproducir' );
+		} );
+
+		it( 'names it in English without names', () => {
+			expect( nameOf( load( withButton() ) ) ).toBe( 'Pause carousel' );
+		} );
+
+		it( 'stays paused until it is pressed again', () => {
+			const wrapper = load( withButton() );
+			const next = wrapper.querySelector( '.swiper-button-next' );
+			next.matches = () => true;
+			const focus = ( type ) =>
+				next.dispatchEvent(
+					new window.FocusEvent( type, { bubbles: true } )
+				);
+			buttonOf( wrapper ).click();
+			expect( isRunning() ).toBe( false );
+			focus( 'focusin' );
+			focus( 'focusout' );
+			getControl( wrapper ).hold( 'offscreen' );
+			getControl( wrapper ).release( 'offscreen' );
+			expect( isRunning() ).toBe( false );
+			buttonOf( wrapper ).click();
+			expect( isRunning() ).toBe( true );
+			expect( nameOf( wrapper ) ).toBe( 'Pause carousel' );
+		} );
+
+		it( 'binds it once, also when the slider starts again', () => {
+			const actions = [];
+			window.wp = {
+				hooks: { addAction: ( ...action ) => actions.push( action ) },
+			};
+			const wrapper = load( withButton() );
+			actions.forEach( ( [ , , run ] ) => run() );
+			// Two listeners would pause it and start it again.
+			buttonOf( wrapper ).click();
+			expect( isRunning() ).toBe( false );
+
+			changeMotion( true );
+			expect( buttonOf( wrapper ).hidden ).toBe( true );
+			changeMotion( false );
+			expect( created ).toHaveLength( 2 );
+			expect( buttonOf( wrapper ).hidden ).toBe( false );
+			expect( nameOf( wrapper ) ).toBe( 'Pause carousel' );
+			expect( isRunning() ).toBe( true );
+			buttonOf( wrapper ).click();
+			expect( isRunning() ).toBe( false );
+			expect( buttonOf( wrapper ).children ).toHaveLength( 2 );
+		} );
+
+		it( 'hides it with reduced motion', () => {
+			isReduced = true;
+			expect( buttonOf( load( withButton() ) ).hidden ).toBe( true );
+		} );
+	} );
+
 	it( 'takes the live region off the captions before Swiper starts', () => {
 		const LIVE = '.gslider-image-slider-caption[aria-live]';
 		const caption =

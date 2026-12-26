@@ -69,6 +69,34 @@ describe( 'Image Slider save', () => {
 	} );
 
 	it.each( [
+		[ 'a button that was never set', { autoplay: true }, 0 ],
+		[ 'the button off', { autoplay: true, showPlayPause: false }, 0 ],
+		[ 'the button on without autoplay', { showPlayPause: true }, 0 ],
+		[ 'text', { autoplay: true, showPlayPause: 'true' }, 0 ],
+		[ 'both on', { autoplay: true, showPlayPause: true }, 1 ],
+	] )(
+		'prints a play/pause button with %s: %#',
+		( name, settings, count ) => {
+			const wrapper = wrapperWith( {}, settings );
+			const buttons = wrapper.querySelectorAll( '.gslider-play-pause' );
+			expect( buttons ).toHaveLength( count );
+			buttons.forEach( ( button ) => {
+				const swiper = wrapper.querySelector( '.swiper' );
+				expect( swiper.firstElementChild ).toBe( button );
+				expect( button.outerHTML ).toBe(
+					'<button type="button" class="gslider-play-pause is-unnamed"></button>'
+				);
+				button.remove();
+			} );
+			// Nothing else depends on the setting.
+			const { showPlayPause, ...others } = settings;
+			expect( wrapper.outerHTML ).toBe(
+				wrapperWith( {}, others ).outerHTML
+			);
+		}
+	);
+
+	it.each( [
 		[ 'a custom link', { enableimageLinks: true } ],
 		[ 'the lightbox', { enableLightbox: ALL_DEVICES } ],
 	] )(

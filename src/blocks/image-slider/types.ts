@@ -30,6 +30,8 @@ export interface SliderImage {
 interface SavedValues {
 	deviceType: Device;
 	images: SliderImage[];
+	/** Not set in sliders saved before 1.2.5. */
+	showPlayPause?: boolean;
 	navigationArrowBoxShadowValues: ShadowValues;
 	navigationArrowBoxShadowHoverValues: ShadowValues;
 	imageBoxShadowValues: ShadowValues;

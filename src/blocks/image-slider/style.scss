@@ -3,6 +3,8 @@
 @use "../../carousel/styles/focus-ring" as *;
 @use "../../carousel/styles/hit-area";
 @use "../../carousel/styles/ken-burns";
+@use "../../carousel/styles/play-pause";
+@use "../../carousel/styles/play-pause-saved";
 @use "../../carousel/styles/pre-init";
 @use "../../carousel/styles/shuffle";
 @include shuffle.wait(".gslider-image-slider-wrapper[data-random-order]");
@@ -246,6 +248,20 @@
 			transform: none !important;
 		}
 	}
+}
+
+@include play-pause.styles(".gslider-image-slider-wrapper");
+@include play-pause-saved.styles(".gslider-image-slider-wrapper");
+
+/*
+ * The button is in the top corner at the end of the line. Arrows in the same
+ * corner send it to the other one. Their corner is left or right in every
+ * language, so the rule asks for the direction: the stylesheet for languages
+ * that run from right to left would turn `left` and `right` around.
+ */
+.gslider-image-slider-wrapper .gslider-play-pause:dir(ltr):has(~ .inside.top-right),
+.gslider-image-slider-wrapper .gslider-play-pause:dir(rtl):has(~ .inside.top-left) {
+	inset-inline: 12px auto;
 }
 
 /*

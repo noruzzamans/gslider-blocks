@@ -72,7 +72,7 @@ if ( ! class_exists( SliderLabels::class, false ) ) {
 			return RuntimeLabels::attach(
 				RuntimeLabels::rename( $block_content, $this->rules() ),
 				'gslider-image-slider-wrapper',
-				$this->labels()
+				$this->labels( $block_content )
 			);
 		}
 
@@ -114,14 +114,16 @@ if ( ! class_exists( SliderLabels::class, false ) ) {
 		}
 
 		/**
-		 * The names Swiper gives when it starts. A later feature adds its keys here.
+		 * The names Swiper gives when it starts, and those of the play/pause
+		 * button when the slider has one. A later feature adds its keys here.
 		 *
 		 * @since 1.2.5
 		 *
+		 * @param string $block_content Rendered block markup.
 		 * @return array<string, string>
 		 */
-		private function labels(): array {
-			return array(
+		private function labels( string $block_content ): array {
+			$labels = array(
 				'prev'   => __( 'Previous slide', 'gslider-blocks' ),
 				'next'   => __( 'Next slide', 'gslider-blocks' ),
 				'first'  => __( 'This is the first slide', 'gslider-blocks' ),
@@ -131,6 +133,14 @@ if ( ! class_exists( SliderLabels::class, false ) ) {
 				/* translators: 1: current slide number, 2: number of slides. */
 				'slide'  => sprintf( __( 'Slide %1$s of %2$s', 'gslider-blocks' ), '{{index}}', '{{slidesLength}}' ),
 			);
+
+			// save() prints the button without a name.
+			if ( false !== strpos( $block_content, '<button type="button" class="gslider-play-pause' ) ) {
+				$labels['pause'] = __( 'Pause carousel', 'gslider-blocks' );
+				$labels['play']  = __( 'Play carousel', 'gslider-blocks' );
+			}
+
+			return $labels;
 		}
 	}
 }

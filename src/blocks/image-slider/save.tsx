@@ -1,8 +1,10 @@
 import { useBlockProps } from '@wordpress/block-editor';
 import { resolveAlt } from '@Carousel/imageAlt';
+import PlayPauseButton from '@Carousel/PlayPauseButton';
 import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
 import renderSVG from '@Utils/savedIcon';
 import captionClasses from './captionClasses';
+import { showsPlayPause } from './playPause';
 import { hasSlowZoom } from './slowZoom';
 import type { Device, SaveProps, SliderImage } from './types';
 
@@ -336,6 +338,7 @@ export default function Save( { attributes }: SaveProps ) {
 			{ ...( enableRandomOrder && { 'data-random-order': 'true' } ) }
 		>
 			<div className="swiper" role="region" aria-label="Image Slider">
+				{ showsPlayPause( attributes ) && <PlayPauseButton /> }
 				<div className="swiper-wrapper">
 					{ images.map( ( item ) => (
 						<div key={ item.id } className={ `swiper-slide` }>

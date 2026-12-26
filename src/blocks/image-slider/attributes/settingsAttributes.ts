@@ -36,6 +36,13 @@ const settingsAttributes = {
 		type: 'boolean',
 		default: false,
 	},
+	/**
+	 * Whether a slider with autoplay has a play/pause button. No default, so a
+	 * slider that never had the choice differs from one with the button off.
+	 */
+	showPlayPause: {
+		type: 'boolean',
+	},
 	/** File of the slide images on the front end. Only PHP reads it. */
 	imageSize: {
 		type: 'string',

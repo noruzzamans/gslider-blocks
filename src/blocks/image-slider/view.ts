@@ -9,6 +9,8 @@ import bindKenBurns from '@Carousel/kenBurns';
 import hasKeyboardControls from '@Carousel/keyboardControls';
 import { applyA11yLabels, readLabels } from '@Carousel/labels';
 import getMotionControl from '@Carousel/motionControl';
+import initPlayPause from '@Carousel/playPause';
+import { namePlayPause } from '@Carousel/playPauseNames';
 import initSlideVisibility from '@Carousel/slideVisibility';
 import type { Device, SwiperElement } from '@Carousel/types';
 import initVisibilityHold from '@Carousel/visibilityHold';
@@ -327,6 +329,17 @@ document.addEventListener( 'DOMContentLoaded', () => {
 						letTabThrough( sliderContainer, swiperEl, reachAll );
 						initAllSlides( swiperEl, reachAll );
 						keepFocusedSlideInView( swiperEl );
+
+						const playPause = swiperEl.querySelector< HTMLElement >(
+							'.gslider-play-pause'
+						);
+						if ( playPause ) {
+							namePlayPause(
+								playPause,
+								readLabels( sliderContainer )
+							);
+							initPlayPause( sliderContainer );
+						}
 
 						// Refresh fsLightbox to detect new slides
 						if ( typeof refreshFsLightbox === 'function' ) {
