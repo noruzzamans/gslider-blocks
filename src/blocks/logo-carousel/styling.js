@@ -72,6 +72,8 @@ const generateLogoCarouselStyle = ( attributes ) => {
 		blockStyle,
 		carouselPerColumn,
 		carouselPerColumnGap,
+		layoutRows,
+		rowGap,
 		speed,
 		autoplay,
 		autoplayDelay,
@@ -987,6 +989,18 @@ const generateLogoCarouselStyle = ( attributes ) => {
             align-items: center;
             justify-content: center;
         }
+
+        ${
+			Number( layoutRows ) === 2
+				? `
+        .${ blockId }.gslider-logo-carousel-wrapper.has-two-rows {
+            display: flex;
+            flex-direction: column;
+            row-gap: ${ rowGap?.Desktop || 0 }px;
+        }
+        `
+				: ''
+		}
         
         .${ blockId }.gslider-logo-carousel-wrapper .gslider-logo-carousel-content-wrapper {
             ${
@@ -1869,6 +1883,16 @@ const generateLogoCarouselStyle = ( attributes ) => {
                 ${ globalTabletBackgroundHoverStyles }
             }
 
+            ${
+				Number( layoutRows ) === 2
+					? `
+            .${ blockId }.gslider-logo-carousel-wrapper.has-two-rows {
+                row-gap: ${ rowGap?.Tablet || 0 }px;
+            }
+            `
+					: ''
+			}
+
             .${ blockId }.gslider-logo-carousel-wrapper .gslider-logo-carousel-content-wrapper {
                 ${
 					layoutHeight.Tablet
@@ -2402,6 +2426,16 @@ const generateLogoCarouselStyle = ( attributes ) => {
             .${ blockId }.gslider-logo-carousel-wrapper:hover { 
                 ${ globalMobileBackgroundHoverStyles }
             }
+
+            ${
+				Number( layoutRows ) === 2
+					? `
+            .${ blockId }.gslider-logo-carousel-wrapper.has-two-rows {
+                row-gap: ${ rowGap?.Mobile || 0 }px;
+            }
+            `
+					: ''
+			}
 
             .${ blockId }.gslider-logo-carousel-wrapper .gslider-logo-carousel-content-wrapper {
                 ${
