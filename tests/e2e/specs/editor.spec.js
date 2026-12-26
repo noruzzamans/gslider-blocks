@@ -1049,6 +1049,44 @@ const IMAGE_SLIDER_PRESETS = {
 			[ '.swiper-pagination', 'height', '6px' ],
 		],
 	},
+	Hero: {
+		look: [
+			[ '.gslider-image-slider-content-wrapper', 'z-index', '1' ],
+			[ '.gslider-image-slider-caption', 'text-align', 'start' ],
+			[
+				'.gslider-image-slider-caption',
+				'font-size',
+				'60px',
+				'46px',
+				'36px',
+			],
+			[ '.gslider-image-slider-button', 'font-size', '16px' ],
+			[
+				'.gslider-image-slider-button',
+				'text-decoration-line',
+				'underline',
+			],
+			// The button stands beside the arrows, the number above them.
+			[ '.gslider-play-pause', 'right', '160px', '138px', '118px' ],
+			[ '.gslider-play-pause', 'bottom', '48px', '32px', '16px' ],
+			[ '.swiper-pagination', 'bottom', '100px', '84px', '27px' ],
+			[ '.gslider-autoplay-progress', 'height', '4px' ],
+		],
+		changes: {
+			imageCaptionColor: '#ff0000',
+			imageCaptionFontSize: sameOnAll( '30' ),
+			imageButtonColor: '#00ff00',
+			navigationArrowGap: sameOnAll( '20' ),
+			paginationFractionColor: '#0000ff',
+		},
+		changed: [
+			[ '.gslider-image-slider-caption', 'color', 'rgb(255, 0, 0)' ],
+			[ '.gslider-image-slider-caption', 'font-size', '30px' ],
+			[ '.gslider-image-slider-button', 'color', 'rgb(0, 255, 0)' ],
+			[ '.gslider-navigation-custom-icon-wrapper', 'column-gap', '20px' ],
+			[ '.swiper-pagination', 'color', 'rgb(0, 0, 255)' ],
+		],
+	},
 };
 
 for ( const [ name, { look, changes, changed } ] of Object.entries(
