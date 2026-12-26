@@ -205,7 +205,7 @@ export const linkToItem = (
 		alt: image?.getAttribute( 'alt' ) ?? undefined,
 		caption:
 			( caption && link.getAttribute( 'data-caption' ) ) || undefined,
-		thumb: getImageAddress( image, image?.currentSrc || image?.src ),
+		thumb: getThumbAddress( image ),
 		opener: link,
 	};
 };
@@ -216,18 +216,27 @@ export const linkToItem = (
  */
 const ADDRESS_ATTRIBUTES = [ 'src', 'data-src', 'data-lazy-src' ];
 
+/** The same for the list of its files. */
+const LIST_ATTRIBUTES = [ 'srcset', 'data-srcset', 'data-lazy-srcset' ];
+
+/** Pixels a thumbnail of the lightbox needs: 56, on a screen with two for one. */
+const THUMB_WIDTH = 112;
+
+/** One file of a `srcset`. Its address may hold commas, but not at an end. */
+const LIST_ENTRY = /([^\s,](?:\S*[^\s,])?)(?:\s+([^,]*))?/g;
+
 /**
- * The address of an image of the slide, without a placeholder.
+ * The first address of a web page or file, without a placeholder.
  *
- * @param image Image.
- * @param first Address to take before those of the attributes.
- * @return The first address of a web page or file.
+ * @param image     Image of the slide.
+ * @param addresses Addresses to choose from.
+ * @return Address, as it is written.
  */
-const getImageAddress = ( image: HTMLImageElement | null, first?: string ) =>
-	[
-		first,
-		...ADDRESS_ATTRIBUTES.map( ( name ) => image?.getAttribute( name ) ),
-	].find( ( address ): address is string => {
+const firstAddress = (
+	image: HTMLImageElement | null,
+	addresses: ( string | null | undefined )[]
+) =>
+	addresses.find( ( address ): address is string => {
 		try {
 			return (
 				!! address &&
@@ -237,6 +246,56 @@ const getImageAddress = ( image: HTMLImageElement | null, first?: string ) =>
 			return false;
 		}
 	} );
+
+const getImageAddress = ( image: HTMLImageElement | null ) =>
+	firstAddress(
+		image,
+		ADDRESS_ATTRIBUTES.map( ( name ) => image?.getAttribute( name ) )
+	);
+
+/**
+ * The files of an image, the best one for a thumbnail first: the smallest that
+ * is wide enough, then the wider ones, then the largest of the others.
+ *
+ * @param list Value of a `srcset`.
+ * @return Addresses.
+ */
+const filesForThumb = ( list: string | null ) =>
+	[ ...( list ?? '' ).matchAll( LIST_ENTRY ) ]
+		.map( ( [ , address, size = '' ] ) => ( {
+			address,
+			width: Number( /^(\d+)w\b/.exec( size )?.[ 1 ] ?? 0 ),
+		} ) )
+		.filter( ( { width } ) => width > 0 )
+		.sort( ( a, b ) => {
+			const isWide = a.width >= THUMB_WIDTH;
+			if ( isWide !== b.width >= THUMB_WIDTH ) {
+				return isWide ? -1 : 1;
+			}
+			return isWide ? a.width - b.width : b.width - a.width;
+		} )
+		.map( ( { address } ) => address );
+
+/**
+ * The file for the thumbnail of an item. An image that is loaded costs nothing
+ * more. The `src` of one that still waits may be the full upload.
+ *
+ * @param image Image of the slide.
+ * @return Address.
+ */
+const getThumbAddress = ( image: HTMLImageElement | null ) => {
+	const isLoaded = image?.complete && image.naturalWidth > 0;
+	const files = LIST_ATTRIBUTES.flatMap( ( name ) =>
+		filesForThumb( image?.getAttribute( name ) ?? null )
+	);
+	return (
+		firstAddress( image, [
+			isLoaded ? image?.currentSrc : null,
+			...files,
+			image?.currentSrc,
+		] ) ?? getImageAddress( image )
+	);
+};
 
 /**
  * A video item from a saved video box, see embedVideo.ts.
@@ -279,8 +338,7 @@ export const embedToItem = ( box: Element ): LightboxItem | null => {
 		...video,
 		poster: getImageAddress( poster ),
 		alt: poster?.getAttribute( 'alt' ) ?? undefined,
-		// Not `src` of the element: without an address that is the page itself.
-		thumb: getImageAddress( poster, poster?.currentSrc ),
+		thumb: getThumbAddress( poster ),
 		opener:
 			box.querySelector< HTMLElement >( '.gslider-embed-video-play' ) ??
 			undefined,

@@ -772,7 +772,7 @@ describe( 'linkToItem', () => {
 			src: '/big.jpg?a=1&b=2',
 			alt: 'Sea',
 			caption: 'A <b>',
-			thumb: image.src,
+			thumb: '/small.jpg',
 			opener: link,
 		} );
 
@@ -794,6 +794,89 @@ describe( 'linkToItem', () => {
 			expect( linkToItem( link ).thumb ).toBe( '/300.jpg' );
 		}
 	);
+
+	describe( 'the file of the thumbnail', () => {
+		const LIST = '/1600.jpg 1600w, /300.jpg 300w, /768.jpg 768w';
+		const thumbOf = ( attributes, state = {} ) => {
+			const link = make(
+				`<a href="/full.jpg"><img src="/full.jpg" ${ attributes } alt="" /></a>`
+			);
+			Object.entries( state ).forEach( ( [ name, value ] ) =>
+				Object.defineProperty( link.firstChild, name, { value } )
+			);
+			const { src, thumb } = linkToItem( link );
+			expect( src ).toBe( '/full.jpg' );
+			return thumb;
+		};
+
+		it.each( [
+			[ 'the smallest that is wide enough', LIST, '/300.jpg' ],
+			[
+				'not one that is too small',
+				`/60.jpg 60w, ${ LIST }`,
+				'/300.jpg',
+			],
+			[ 'one with just enough', `/112.jpg 112w, ${ LIST }`, '/112.jpg' ],
+			[ 'else the largest', '/60.jpg 60w, /90.jpg 90w', '/90.jpg' ],
+			[
+				'one with commas in its address',
+				'/w_900,h_600/a.jpg 900w, /w_300,h_200/a.jpg 300w',
+				'/w_300,h_200/a.jpg',
+			],
+			[
+				'one of a list without spaces',
+				'/a.jpg 900w,/b.jpg 300w',
+				'/b.jpg',
+			],
+			[
+				'one over several lines',
+				'\n\t/a.jpg 900w,\n\t/b.jpg  300w\n',
+				'/b.jpg',
+			],
+			[
+				'not a script',
+				`javascript:alert(1) 200w, data:image/gif;base64,R0lGOD 250w, ${ LIST }`,
+				'/300.jpg',
+			],
+			[
+				'none of a list for pixel ratios',
+				'/a.jpg, /b.jpg 2x',
+				'/full.jpg',
+			],
+			[ 'none of an empty list', '', '/full.jpg' ],
+		] )( 'is %s', ( name, list, file ) => {
+			expect( thumbOf( `srcset="${ list }"` ) ).toBe( file );
+		} );
+
+		it.each( [ 'data-srcset', 'data-lazy-srcset' ] )(
+			'is read from %s behind a placeholder',
+			( name ) => {
+				const pixel = 'data:image/gif;base64,R0lGOD';
+				expect(
+					thumbOf( `srcset="${ pixel } 1w" ${ name }="${ LIST }"`, {
+						currentSrc: pixel,
+						complete: true,
+						naturalWidth: 1,
+					} )
+				).toBe( '/300.jpg' );
+			}
+		);
+
+		it( 'is the one the browser took, once that is loaded', () => {
+			const list = `srcset="${ LIST }"`;
+			const state = { currentSrc: '/768.jpg', naturalWidth: 768 };
+			expect( thumbOf( list, { ...state, complete: true } ) ).toBe(
+				'/768.jpg'
+			);
+			// Some browsers name the file before they load it.
+			expect( thumbOf( list, { ...state, complete: false } ) ).toBe(
+				'/300.jpg'
+			);
+			expect(
+				thumbOf( list, { ...state, complete: true, naturalWidth: 0 } )
+			).toBe( '/300.jpg' );
+		} );
+	} );
 
 	it( 'leaves the caption out when told to, or when it is empty', () => {
 		const link = make( '<a href="a.jpg" data-caption="Text"></a>' );
@@ -903,6 +986,18 @@ describe( 'embedToItem', () => {
 		expect( embedToItem( box ) ).toMatchObject( {
 			poster: '/p.jpg',
 			thumb: 'https://a.test/p-300.jpg',
+		} );
+	} );
+
+	it( 'takes a small file for the thumbnail of a poster that waits', () => {
+		const box = makeBox(
+			'vimeo',
+			'76979871',
+			'<img class="gslider-embed-video-poster" src="/p.jpg" srcset="/p-900.jpg 900w, /p-300.jpg 300w" alt="">'
+		);
+		expect( embedToItem( box ) ).toMatchObject( {
+			poster: '/p.jpg',
+			thumb: '/p-300.jpg',
 		} );
 	} );
 
