@@ -316,4 +316,48 @@ gslider_slide_images_same( 'Null stays null', null, $service->add_file_sizes( nu
 gslider_slide_images_same( 'A block without images stays the same', $html, $service->add_file_sizes( $html, array( 'attrs' => array( 'images' => 'x' ) ) ) );
 gslider_slide_images_same( 'A block without attributes stays the same', $html, $service->add_file_sizes( $html ) );
 
+// The images for tablets and phones.
+list( $html, $block ) = gslider_slide_images_saved( 'device-images' );
+foreach ( array( 31 => 'tablet.jpg', 32 => 'phone.jpg' ) as $id => $file ) {
+	$attachment_metadata_mock[ $id ] = array(
+		'width'  => 1000,
+		'height' => 1500,
+		'file'   => "2026/01/{$file}",
+		'sizes'  => array( 'medium_large' => array( 'file' => "768-{$file}", 'width' => 768, 'height' => 1152 ) ),
+	);
+}
+$sources_of = static function ( string $markup ): array {
+	preg_match_all( '/<source[^>]*>/', $markup, $match );
+	return $match[0];
+};
+$result     = $service->add_file_sizes( $html, $block );
+$sources    = $sources_of( $result );
+gslider_slide_images_same( 'The first slide has two sources with the files of their image', array( 1, 1 ), array( substr_count( $sources[0], '768-phone.jpg 768w' ), substr_count( $sources[1], '768-tablet.jpg 768w' ) ) );
+gslider_slide_images_same( 'with their width and height', true, false !== strpos( $sources[0], 'width="1000"' ) && false !== strpos( $sources[0], 'height="1500"' ) );
+$no_ids = $block;
+foreach ( $no_ids['attrs']['images'] as $index => $image ) {
+	unset( $no_ids['attrs']['images'][ $index ]['tabletImageId'], $no_ids['attrs']['images'][ $index ]['mobileImageId'] );
+}
+gslider_slide_images_same( 'Without IDs the sources stay as they are', $sources_of( $html ), $sources_of( $service->add_file_sizes( $html, $no_ids ) ) );
+preg_match( '/<picture>(?:(?!<\/picture>).)*gslider-embed-video-poster.*?<\/picture>/s', $html, $poster );
+gslider_slide_images_same( 'The sources of the picture of a video stay as they are', true, false !== strpos( $result, $poster[0] ) );
+gslider_slide_images_same( 'The markup without the sources is the same as before', preg_replace( '/<source[^>]*>/', '', $result ), preg_replace( '/<source[^>]*>/', '', $service->add_file_sizes( $html, array( 'attrs' => array( 'images' => array_map( static fn( $image ) => array_diff_key( $image, array( 'tabletImageUrl' => 1, 'mobileImageUrl' => 1 ) ), $block['attrs']['images'] ) ) + $block['attrs'] ) ) ) );
+
+$as_author = $block;
+foreach ( $as_author['attrs']['images'] as $index => $image ) {
+	if ( isset( $image['tabletImageUrl'] ) ) {
+		$as_author['attrs']['images'][ $index ]['tabletImageUrl'] = str_replace( '&', '&amp;', $image['tabletImageUrl'] );
+	}
+}
+gslider_slide_images_same( 'An address with &amp; in the block finds its source', $result, $service->add_file_sizes( $html, $as_author ) );
+
+add_filter( 'gslider_responsive_images', '__return_false' );
+gslider_slide_images_same( 'The filter leaves the sources as saved', $html, $service->add_file_sizes( $html, $block ) );
+remove_all_filters( 'gslider_responsive_images' );
+foreach ( array( 'is_admin_mock', 'is_rest_mock', 'is_feed_mock' ) as $request ) {
+	$GLOBALS[ $request ] = true;
+	gslider_slide_images_same( "Nothing runs with {$request}", $html, $service->add_file_sizes( $html, $block ) );
+	$GLOBALS[ $request ] = false;
+}
+
 echo "\nAll SlideImages unit tests passed successfully!\n";

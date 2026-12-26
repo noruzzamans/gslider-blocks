@@ -155,6 +155,130 @@ if ( ! class_exists( ResponsiveImages::class, false ) ) {
 		}
 
 		/**
+		 * Adds the files, `sizes`, width and height to the sources of the pictures in the slides.
+		 *
+		 * For a `<source>` that has the address of one file. It stays as it is when
+		 * that is an external one or its attachment does not own the file, when it
+		 * has a list of files already, and in the picture of an image to skip.
+		 *
+		 * @since 1.2.5
+		 *
+		 * @param string $html Rendered markup.
+		 * @param array  $args The arguments of `add()`. `items` holds the images of the sources.
+		 * @return string The markup, unchanged when no source gets the attributes.
+		 */
+		public static function add_sources( string $html, array $args = [] ): string {
+			$ids = self::ids_by_url( (array) ( $args['items'] ?? [] ) );
+			if ( ! $ids || false === stripos( $html, '<source' ) || ! function_exists( 'wp_calculate_image_srcset' ) ) {
+				return $html;
+			}
+
+			$sources = self::sources_in_scope( $html, (string) ( $args['scope_class'] ?? 'swiper-slide' ), (string) ( $args['skip_class'] ?? '' ) );
+			$size    = (string) ( $args['size'] ?? 'full' );
+			$covers  = ! empty( $args['covers'] );
+			$sizes   = [];
+			$changed = false;
+
+			if ( $sources && function_exists( '_prime_post_caches' ) ) {
+				_prime_post_caches( array_values( array_unique( $ids ) ), false, true );
+			}
+
+			$processor = new \WP_HTML_Tag_Processor( $html );
+			for ( $index = 0; $processor->next_tag( 'source' ); $index++ ) {
+				$src = isset( $sources[ $index ] ) ? $processor->get_attribute( 'srcset' ) : null;
+				// A space stands before a width, a density or the next file.
+				if ( ! is_string( $src ) || '' === trim( $src ) || preg_match( '/\s/', trim( $src ) ) ) {
+					continue;
+				}
+
+				$src        = trim( $src );
+				$id         = $ids[ self::url_key( $src ) ] ?? 0;
+				$attributes = $id ? self::image_attributes( $id, $src, $size ) : [];
+				if ( ! $attributes ) {
+					// An image with a single file has a shape too.
+					$attributes = $id ? self::file_dimensions( $id, $src ) : [];
+				}
+				if ( ! $attributes ) {
+					continue;
+				}
+
+				$changed = true;
+				$processor->set_attribute( 'width', (string) $attributes['width'] );
+				$processor->set_attribute( 'height', (string) $attributes['height'] );
+				if ( isset( $attributes['srcset'] ) ) {
+					$ratio = $covers ? $attributes['width'] / $attributes['height'] : 0.0;
+					$key   = self::number( $ratio );
+					if ( ! isset( $sizes[ $key ] ) ) {
+						$sizes[ $key ] = self::image_sizes( $args, $ratio );
+					}
+					$processor->set_attribute( 'srcset', $attributes['srcset'] );
+					$processor->set_attribute( 'sizes', $sizes[ $key ] );
+				} elseif ( isset( $attributes['src'] ) ) {
+					$processor->set_attribute( 'srcset', $attributes['src'] );
+				}
+			}
+
+			return $changed ? $processor->get_updated_html() : $html;
+		}
+
+		/**
+		 * Finds the sources of the pictures inside the slides.
+		 *
+		 * A source comes before its image, so the class of the image is only known
+		 * after a look at the whole picture.
+		 *
+		 * @since 1.2.5
+		 *
+		 * @param string $html        Rendered markup.
+		 * @param string $scope_class Only sources inside elements with this class.
+		 * @param string $skip_class  Not those of an image with this class. '' for none.
+		 * @return array<int, true> Their numbers among all sources, as keys.
+		 */
+		private static function sources_in_scope( string $html, string $scope_class, string $skip_class ): array {
+			$processor = new \WP_HTML_Tag_Processor( $html );
+			$found     = [];
+			$picture   = null;
+			$scope_tag = '';
+			$depth     = 0;
+			$index     = -1;
+
+			while ( $processor->next_tag( [ 'tag_closers' => 'visit' ] ) ) {
+				$tag = $processor->get_tag();
+
+				if ( $processor->is_tag_closer() ) {
+					if ( $depth > 0 && $tag === $scope_tag ) {
+						--$depth;
+					}
+					if ( 'PICTURE' === $tag ) {
+						$found  += (array) $picture;
+						$picture = null;
+					}
+					continue;
+				}
+
+				if ( $depth > 0 && $tag === $scope_tag ) {
+					++$depth;
+				} elseif ( 0 === $depth && self::has_class( $processor, $scope_class ) ) {
+					$scope_tag = $tag;
+					$depth     = 1;
+				}
+
+				if ( 'PICTURE' === $tag ) {
+					$picture = $depth > 0 ? [] : null;
+				} elseif ( 'SOURCE' === $tag ) {
+					++$index;
+					if ( null !== $picture ) {
+						$picture[ $index ] = true;
+					}
+				} elseif ( 'IMG' === $tag && '' !== $skip_class && self::has_class( $processor, $skip_class ) ) {
+					$picture = null;
+				}
+			}
+
+			return $found;
+		}
+
+		/**
 		 * Reads the columns of each screen width from saved Swiper settings.
 		 *
 		 * @since 1.2.5
@@ -250,6 +374,32 @@ if ( ! class_exists( ResponsiveImages::class, false ) ) {
 		 *               to be changed. Without `srcset` when the chosen size has a single file.
 		 */
 		public static function image_attributes( int $attachment_id, string $src, string $size = 'full' ): array {
+			$dimensions = self::file_dimensions( $attachment_id, $src );
+			if ( ! $dimensions ) {
+				return [];
+			}
+
+			$meta = wp_get_attachment_metadata( $attachment_id );
+			$file = 'full' === $size ? [] : self::file_of_size( $attachment_id, $size );
+			if ( $file ) {
+				$srcset = self::srcset_up_to( $file, $meta, $attachment_id );
+				return '' === $srcset ? $file : $file + [ 'srcset' => $srcset ];
+			}
+
+			$srcset = wp_calculate_image_srcset( [ $dimensions['width'], $dimensions['height'] ], $src, $meta, $attachment_id );
+			return is_string( $srcset ) && '' !== $srcset ? [ 'srcset' => $srcset ] + $dimensions : [];
+		}
+
+		/**
+		 * Returns the width and height of a file of an attachment.
+		 *
+		 * @since 1.2.5
+		 *
+		 * @param int    $attachment_id Attachment ID.
+		 * @param string $src           Address of the file.
+		 * @return array{width?: int, height?: int} Empty when the attachment does not own the file.
+		 */
+		private static function file_dimensions( int $attachment_id, string $src ): array {
 			$meta = $attachment_id > 0 ? wp_get_attachment_metadata( $attachment_id ) : false;
 			$path = wp_parse_url( $src, PHP_URL_PATH );
 			// WordPress reads the width and height of the upload without a check.
@@ -262,23 +412,9 @@ if ( ! class_exists( ResponsiveImages::class, false ) ) {
 				return [];
 			}
 
-			$file = 'full' === $size ? [] : self::file_of_size( $attachment_id, $size );
-			if ( $file ) {
-				$srcset = self::srcset_up_to( $file, $meta, $attachment_id );
-				return '' === $srcset ? $file : $file + [ 'srcset' => $srcset ];
-			}
-
-			$width  = (int) $dimensions[0];
-			$height = (int) $dimensions[1];
-			$srcset = wp_calculate_image_srcset( [ $width, $height ], $src, $meta, $attachment_id );
-			if ( ! is_string( $srcset ) || '' === $srcset ) {
-				return [];
-			}
-
 			return [
-				'srcset' => $srcset,
-				'width'  => $width,
-				'height' => $height,
+				'width'  => (int) $dimensions[0],
+				'height' => (int) $dimensions[1],
 			];
 		}
 
