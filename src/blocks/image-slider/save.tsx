@@ -6,6 +6,7 @@ import renderSVG from '@Utils/savedIcon';
 import captionClasses from './captionClasses';
 import { showsPlayPause } from './playPause';
 import { hasSlowZoom } from './slowZoom';
+import renderThumbnailStrip from './thumbnailStrip';
 import visibleSlides from './visibleSlides';
 import type { Device, SaveProps, SliderImage } from './types';
 
@@ -82,6 +83,13 @@ export default function Save( { attributes }: SaveProps ) {
 
 	const trimmedGlobalClass = globalClass?.trim();
 
+	// The same slides in the same order as below.
+	const thumbnailStrip = renderThumbnailStrip(
+		attributes,
+		shownImages,
+		isExternalVideo
+	);
+
 	const blockProps = useBlockProps.save( {
 		className: `gslider-image-slider-wrapper ${ blockId } ${ navigationArrowPositionType } ${ navigationArrowPosition } ${
 			showPagination?.Desktop ||
@@ -92,8 +100,8 @@ export default function Save( { attributes }: SaveProps ) {
 		}${
 			trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : ''
 		}${ captionClasses( attributes ) }${
-			hasSlowZoom( attributes ) ? ' has-ken-burns' : ''
-		}`,
+			thumbnailStrip ? ' has-thumb-strip' : ''
+		}${ hasSlowZoom( attributes ) ? ' has-ken-burns' : '' }`,
 		...( globalID ? { id: globalID } : {} ),
 	} );
 
@@ -527,6 +535,8 @@ export default function Save( { attributes }: SaveProps ) {
 					></div>
 				</>
 			) }
+
+			{ thumbnailStrip }
 		</div>
 	);
 }

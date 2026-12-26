@@ -73,6 +73,8 @@ class SliderLabelsTest {
 		'Next slide'              => 'Weiter',
 		'Carousel pagination'     => 'Seiten',
 		'Play video'              => 'Video abspielen',
+		'Slide thumbnails'        => 'Vorschaubilder',
+		'Slide %d'                => 'Bild %d',
 		'This is the first slide' => 'Das ist das erste Bild',
 		'This is the last slide'  => 'Das ist das letzte Bild',
 		'Go to slide %s'          => 'Zu Bild %s',
@@ -114,6 +116,8 @@ class SliderLabelsTest {
 	 * @return string[]
 	 */
 	private function names( string $html ): array {
+		// A thumbnail has the text of its slide, or a number.
+		$html = preg_replace( '/(<button [^>]*gslider-newsroom-queue-item[^>]*) aria-label="(?!Slide \d+")[^"]*"/', '$1', $html );
 		preg_match_all( '/ aria-label="([^"]*)"/', $html, $found );
 		return array_values( array_unique( $found[1] ) );
 	}
@@ -200,7 +204,8 @@ class SliderLabelsTest {
 			$names  = $this->names( $html );
 			$seen   = array_unique( array_merge( $seen, $names ) );
 
-			$expected = strtr( $html, array_combine( array_map( array( $this, 'attribute' ), array_keys( self::NAMES ) ), array_map( array( $this, 'attribute' ), self::NAMES ) ) );
+			$names_of_file = self::NAMES + array( 'Slide 3' => 'Bild 3' );
+			$expected      = strtr( $html, array_combine( array_map( array( $this, 'attribute' ), array_keys( $names_of_file ) ), array_map( array( $this, 'attribute' ), $names_of_file ) ) );
 			$without  = preg_replace( '/ data-gslider-labels="([^"]*)"/', '', $result, -1, $count );
 			if ( 1 !== $count || $expected !== $without ) {
 				$this->assert_same( $expected, $without, basename( $path ) . " ({$count} attributes)" );
@@ -208,7 +213,7 @@ class SliderLabelsTest {
 			}
 		}
 		sort( $seen );
-		$this->assert_same( array( 'Carousel pagination', 'Image Slider', 'Next slide', 'Play video', 'Previous slide' ), $seen, 'The five saved names are all there is' );
+		$this->assert_same( array( 'Carousel pagination', 'Image Slider', 'Next slide', 'Play video', 'Previous slide', 'Slide 3', 'Slide thumbnails' ), $seen, 'The saved names are all there is' );
 		$this->assert_same( true, count( $files ) > 100, count( $files ) . ' saved sliders have translated names, and nothing else changed' );
 
 		preg_match( '/<div [^>]*gslider-image-slider-wrapper[^>]* data-gslider-labels="([^"]*)"|<div data-gslider-labels="([^"]*)"/', $result, $found );
@@ -224,6 +229,11 @@ class SliderLabelsTest {
 			json_decode( html_entity_decode( end( $found ), ENT_QUOTES ), true ),
 			'The wrapper has the six names for Swiper'
 		);
+
+		$strip = $this->names( SliderLabels::getInstance()->translate( $this->saved( self::FIXTURES . 'save/thumbnails.html' ) ) );
+		$this->assert_same( true, in_array( 'Vorschaubilder', $strip, true ), 'The strip of thumbnails has a translated name' );
+		$other = str_replace( 'aria-label="One"', 'aria-label="Slide 12"', $this->saved( self::FIXTURES . 'save/thumbnails.html' ) );
+		$this->assert_same( true, in_array( 'Slide 12', $this->names( SliderLabels::getInstance()->translate( $other ) ), true ), 'A number no slide has is the text of the slide' );
 
 		$own = str_replace( 'aria-label="Next slide"', 'aria-label="My arrow"', $this->saved( self::FIXTURES . 'content/1.2.3-default.html' ) );
 		$this->assert_same( true, in_array( 'My arrow', $this->names( SliderLabels::getInstance()->translate( $own ) ), true ), 'A name set some other way stays' );

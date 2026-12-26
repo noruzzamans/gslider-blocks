@@ -194,6 +194,127 @@ describe( 'Image Slider save', () => {
 		expect( button( true ) ).toBeNull();
 	} );
 
+	describe( 'thumbnail strip', () => {
+		const slides = ( ...changes ) => ( {
+			images: changes.map( ( change, index ) => ( {
+				id: index + 1,
+				url: `https://example.com/${ index + 1 }.jpg`,
+				...change,
+			} ) ),
+		} );
+
+		it.each( [
+			[ 'the default', undefined ],
+			[ 'no value', null ],
+			[ 'text', { Desktop: 'yes', Tablet: '', Mobile: 'false' } ],
+		] )( 'is not saved with %s', ( name, showThumbnails ) => {
+			const settings = { ...slides( {}, {} ), globalClass: 'mine' };
+			expect(
+				wrapperWith( {}, { ...settings, showThumbnails } ).outerHTML
+			).toBe( wrapperWith( {}, settings ).outerHTML );
+		} );
+
+		it.each( [
+			[ slides() ],
+			[ slides( {} ) ],
+			[ slides( {}, { hidden: true } ) ],
+		] )( 'is not saved without two slides to show', ( settings ) => {
+			expect(
+				wrapperWith( {}, { ...settings, showThumbnails: ALL_DEVICES } )
+					.outerHTML
+			).toBe( wrapperWith( {}, settings ).outerHTML );
+		} );
+
+		it( 'has no thumbnail for a hidden slide and counts the others', () => {
+			const strip = wrapperWith(
+				{},
+				{
+					...slides( {}, { alt: 'Gone', hidden: true }, {} ),
+					showThumbnails: ALL_DEVICES,
+				}
+			).lastElementChild;
+			expect(
+				[ ...strip.querySelectorAll( 'button' ) ].map( ( button ) =>
+					button.getAttribute( 'aria-label' )
+				)
+			).toEqual( [ 'Slide 1', 'Slide 2' ] );
+		} );
+
+		it.each( [ 'Desktop', 'Tablet', 'Mobile' ] )(
+			'adds a class and the last child for %s alone',
+			( device ) => {
+				const settings = {
+					...slides( {}, {} ),
+					kenBurnsEffect: 'in',
+					enableLightbox: ALL_DEVICES,
+				};
+				const plain = wrapperWith( {}, settings );
+				const wrapper = wrapperWith(
+					{},
+					{ ...settings, showThumbnails: { [ device ]: true } }
+				);
+				expect( wrapper.className ).toBe(
+					plain.className.replace(
+						/ has-ken-burns$/,
+						' has-thumb-strip has-ken-burns'
+					)
+				);
+				const strip = wrapper.lastElementChild;
+				expect( strip.matches( '.gslider-post-thumbs' ) ).toBe( true );
+				expect( strip.querySelectorAll( 'button' ) ).toHaveLength( 2 );
+
+				strip.remove();
+				wrapper.className = plain.className;
+				expect( wrapper.outerHTML ).toBe( plain.outerHTML );
+			}
+		);
+
+		it( 'names every thumbnail and saves nothing the browser sets', () => {
+			const strip = wrapperWith(
+				{},
+				{
+					...slides(
+						{ alt: 'Alt', caption: 'Caption' },
+						{ alt: ' ', caption: 'Caption' },
+						{},
+						{ alt: 'Decorative', altDecorative: true }
+					),
+					showThumbnails: ALL_DEVICES,
+				}
+			).lastElementChild;
+			expect(
+				[ ...strip.querySelectorAll( 'button' ) ].map( ( button ) =>
+					button.getAttribute( 'aria-label' )
+				)
+			).toEqual( [ 'Alt', 'Caption', 'Slide 3', 'Decorative' ] );
+			expect( strip.innerHTML ).not.toMatch(
+				/aria-current|active|data-slide-index/
+			);
+		} );
+
+		it.each( [
+			[ undefined, [ 8, 10, 10 ] ],
+			[ { Desktop: 0, Tablet: '12', Mobile: '' }, [ 8, 12, 0 ] ],
+			[ { Desktop: 30 }, [ 8, 10, 30 ] ],
+			[ { Desktop: 'x', Tablet: -4, Mobile: 1.5 }, [ 1.5, 10, 10 ] ],
+		] )( 'saves the gap %j as numbers', ( thumbnailGap, gaps ) => {
+			const strip = wrapperWith(
+				{},
+				{
+					...slides( {}, {} ),
+					showThumbnails: ALL_DEVICES,
+					thumbnailGap,
+				}
+			).lastElementChild;
+			const { breakpoints } = JSON.parse( strip.dataset.thumbsSettings );
+			expect(
+				[ 0, 768, 1025 ].map(
+					( width ) => breakpoints[ width ].spaceBetween
+				)
+			).toEqual( gaps );
+		} );
+	} );
+
 	it.each( [ '"', "'", '&', '<b>bold</b>', '-->', '😀' ] )(
 		'keeps %s in a caption and in an alt text',
 		( characters ) => {

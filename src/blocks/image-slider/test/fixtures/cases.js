@@ -614,6 +614,38 @@ export const savedCases = [
 	slider( 'hidden-all', {
 		images: THREE_IMAGES.map( ( image ) => ( { ...image, hidden: true } ) ),
 	} ),
+
+	slider( 'thumbnails', { showThumbnails: onDevices( ...DEVICES ) } ),
+	slider( 'thumbnails-mobile', { showThumbnails: onDevices( 'Mobile' ) } ),
+	slider( 'thumbnails-names-and-videos', {
+		showThumbnails: onDevices( ...DEVICES ),
+		thumbnailGap: { Desktop: 20, Tablet: 0, Mobile: 4 },
+		showCaption: onDevices( ...DEVICES ),
+		images: [
+			SLIDE.caption,
+			{ ...SLIDE.noAlt, caption: 'Named by its caption' },
+			SLIDE.vimeo,
+			SLIDE.youtube,
+			SLIDE.videoWrongId,
+			SLIDE.decorative,
+		],
+	} ),
+	slider( 'thumbnails-with-everything', {
+		showThumbnails: onDevices( ...DEVICES ),
+		enableLightbox: onDevices( 'Desktop' ),
+		enableimageLinks: true,
+		enableLazyLoad: true,
+		enableRandomOrder: true,
+		showCaption: onDevices( ...DEVICES ),
+		showTooltip: true,
+		imageCaptionPosition: 'below',
+		kenBurnsEffect: 'in',
+		globalID: 'my-slider',
+		globalClass: 'my-class',
+		navigationArrowPositionType: 'outside',
+		paginationPositionType: 'outside',
+		images: [ SLIDE.linked, SLIDE.caption, SLIDE.tooltip ],
+	} ),
 ];
 
 export default [

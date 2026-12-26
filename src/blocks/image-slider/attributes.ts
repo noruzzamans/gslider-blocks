@@ -5,6 +5,7 @@ import tooltipAttributes from './attributes/tooltipAttributes';
 import navigationAttributes from './attributes/navigationAttributes';
 import paginationAttributes from './attributes/paginationAttributes';
 import globalAttributes from './attributes/globalAttributes';
+import thumbnailAttributes from './attributes/thumbnailAttributes';
 
 const attributes = {
 	blockId: {
@@ -52,6 +53,7 @@ const attributes = {
 	...navigationAttributes,
 	...paginationAttributes,
 	...globalAttributes,
+	...thumbnailAttributes,
 };
 
 export default attributes;

@@ -70,7 +70,7 @@ if ( ! class_exists( SliderLabels::class, false ) ) {
 			}
 
 			return RuntimeLabels::attach(
-				RuntimeLabels::rename( $block_content, $this->rules() ),
+				RuntimeLabels::rename( $block_content, array_merge( $this->rules(), $this->thumbnail_rules( $block_content ) ) ),
 				'gslider-image-slider-wrapper',
 				$this->labels( $block_content )
 			);
@@ -111,6 +111,40 @@ if ( ! class_exists( SliderLabels::class, false ) ) {
 					'to'    => __( 'Play video', 'gslider-blocks' ),
 				),
 			);
+		}
+
+		/**
+		 * The names save() writes for the strip of thumbnails, and their translations.
+		 *
+		 * A thumbnail has the text of its slide, or a number where there is none.
+		 *
+		 * @since 1.2.5
+		 *
+		 * @param string $html Rendered block markup.
+		 * @return array<int, array{class: string, from: string, to: string}>
+		 */
+		private function thumbnail_rules( string $html ): array {
+			$count = substr_count( $html, 'gslider-newsroom-queue-item' );
+			if ( ! $count ) {
+				return array();
+			}
+			$rules = array(
+				array(
+					'class' => 'gslider-post-thumbs',
+					'from'  => 'Slide thumbnails',
+					'to'    => __( 'Slide thumbnails', 'gslider-blocks' ),
+				),
+			);
+			/* translators: %d: number of the slide. */
+			$name = __( 'Slide %d', 'gslider-blocks' );
+			for ( $number = 1; $number <= $count; $number++ ) {
+				$rules[] = array(
+					'class' => 'gslider-newsroom-queue-item',
+					'from'  => 'Slide ' . $number,
+					'to'    => sprintf( $name, $number ),
+				);
+			}
+			return $rules;
 		}
 
 		/**

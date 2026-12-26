@@ -100,6 +100,22 @@ describe( 'bindImageLightbox', () => {
 		] );
 	} );
 
+	it( 'does not find the strip of thumbnails', () => {
+		const wrapper = slider( image( 1 ) + video );
+		const entriesOf = () =>
+			settingsFor( wrapper )
+				.getEntries( wrapper )
+				.map( ( { item, slide } ) => [ item, slide ] );
+		const before = entriesOf();
+		bindSliderLightbox.mockClear();
+		delete wrapper.dataset.lightboxBound;
+		wrapper.insertAdjacentHTML(
+			'beforeend',
+			'<div class="gslider-post-thumbs swiper"><div class="swiper-wrapper"><button type="button" class="swiper-slide gslider-newsroom-queue-item is-video"><span class="gslider-queue-thumb"><img src="/v.jpg" alt="" /></span></button></div></div>'
+		);
+		expect( entriesOf() ).toEqual( before );
+	} );
+
 	it( 'follows the random order of the slides', () => {
 		const wrapper = slider( image( 1 ) + video + image( 2 ) );
 		shuffleSlides( wrapper.querySelector( '.swiper-wrapper' ), {
