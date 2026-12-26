@@ -153,17 +153,46 @@ if ( ! class_exists( SlideImages::class, false ) ) {
 				}
 			}
 
-			return ResponsiveImages::add(
-				$block_content,
-				[
-					'items'       => $images,
-					'skip_class'  => self::POSTER_CLASS,
-					'breakpoints' => $breakpoints,
-					'covers'      => $covers,
-					'sizes'       => $this->natural_sizes( $breakpoints, $covers, $attributes, $images ),
-					'size'        => $this->image_size( $attributes['imageSize'] ?? 'full' ),
-				]
-			);
+			$args          = [
+				'items'       => $images,
+				'skip_class'  => self::POSTER_CLASS,
+				'breakpoints' => $breakpoints,
+				'covers'      => $covers,
+				'sizes'       => $this->natural_sizes( $breakpoints, $covers, $attributes, $images ),
+				'size'        => $this->image_size( $attributes['imageSize'] ?? 'full' ),
+			];
+			$block_content = ResponsiveImages::add( $block_content, $args );
+
+			$device_images = $this->device_images( $images );
+			if ( ! $device_images ) {
+				return $block_content;
+			}
+			$args['items'] = $device_images;
+			$args['sizes'] = $this->natural_sizes( $breakpoints, $covers, $attributes, $device_images );
+			return ResponsiveImages::add_sources( $block_content, $args );
+		}
+
+		/**
+		 * Returns the images the slides have for tablets and phones.
+		 *
+		 * @since 1.2.5
+		 *
+		 * @param array[] $images Slides.
+		 * @return array[] Lists of `id` and `url`.
+		 */
+		private function device_images( array $images ): array {
+			$found = [];
+			foreach ( $images as $image ) {
+				foreach ( [ 'tablet', 'mobile' ] as $device ) {
+					if ( is_array( $image ) && ! empty( $image[ "{$device}ImageUrl" ] ) ) {
+						$found[] = [
+							'id'  => $image[ "{$device}ImageId" ] ?? 0,
+							'url' => $image[ "{$device}ImageUrl" ],
+						];
+					}
+				}
+			}
+			return $found;
 		}
 
 		/**
