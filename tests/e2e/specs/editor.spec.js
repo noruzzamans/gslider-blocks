@@ -1334,6 +1334,61 @@ const IMAGE_SLIDER_PRESETS = {
 			[ '', '--gslider-framed-height', '200px' ],
 		],
 	},
+	Stack: {
+		look: [
+			[ '', 'background-color', 'rgb(243, 205, 91)' ],
+			[ '', 'padding-bottom', '120px', '120px', '112px' ],
+			[
+				'.swiper-slide-active .gslider-image-slider-content-wrapper',
+				'padding-top',
+				'16px',
+				'16px',
+				'11px',
+			],
+			// Two lines of text, also for a short one.
+			[
+				'.gslider-image-slider-caption',
+				'height',
+				'48px',
+				'48px',
+				'42px',
+			],
+			[ '.gslider-image-slider-caption', 'font-style', 'italic' ],
+			[ '.swiper-button-next', 'width', '52px' ],
+			[
+				'.gslider-navigation-default-icon-wrapper',
+				'bottom',
+				'34px',
+				'34px',
+				'26px',
+			],
+			// The number is on the line of the arrows.
+			[ '.swiper-pagination', 'line-height', '52px' ],
+			[ '.swiper-pagination', 'padding-bottom', '34px', '34px', '26px' ],
+		],
+		changes: {
+			globalNormalClassicColor: '#ff0000',
+			imageNormalClassicColor: '#00ff00',
+			imageCaptionFontSize: sameOnAll( '15' ),
+			navigationArrowGap: sameOnAll( '120' ),
+			paginationFractionColor: '#0000ff',
+		},
+		changed: [
+			[ '', 'background-color', 'rgb(255, 0, 0)' ],
+			[
+				'.gslider-image-slider-content-wrapper',
+				'background-color',
+				'rgb(0, 255, 0)',
+			],
+			[ '.gslider-image-slider-caption', 'font-size', '15px' ],
+			[
+				'.gslider-navigation-default-icon-wrapper',
+				'column-gap',
+				'120px',
+			],
+			[ '.swiper-pagination', 'color', 'rgb(0, 0, 255)' ],
+		],
+	},
 	Filmstrip: {
 		count: 9,
 		look: [
