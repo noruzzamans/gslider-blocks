@@ -1,6 +1,7 @@
 /* global Swiper, refreshFsLightbox */
 /* eslint-disable import/no-unresolved */
 import keepArrowsAboveCaptions from '@Carousel/arrowsAboveCaptions';
+import { keepLoopFilled } from '@Carousel/autoWidth';
 import { creativeTransition } from '@Carousel/creativeTransitions';
 import { initEmbedVideos, stopEmbedAutoplay } from '@Carousel/embedVideo';
 import { fitLoop, keepSwipeInOrder } from '@Carousel/fitColumns';
@@ -44,6 +45,7 @@ import {
 } from './keyboard';
 import { bindImageLightbox } from './lightbox';
 import keepLoopOrder from './loopOrder';
+import { fitNaturalWidth, keepNaturalWidthFitted } from './naturalWidth';
 import randomizeOrder from './randomOrder';
 import rewindByKeyboard from './rewindKeys';
 import { withSlideEffect } from './slideEffect';
@@ -240,6 +242,14 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			settings,
 			countSlides( swiperEl )
 		);
+		fitNaturalWidth( swiperEl, settings );
+		if (
+			Object.values( settings.breakpoints ?? {} ).some(
+				( { loop, slidesPerView } ) => loop && slidesPerView === 'auto'
+			)
+		) {
+			settings.on = { ...settings.on, beforeLoopFix: keepLoopFilled };
+		}
 
 		// Swiper moves to a slide that gets the focus, unless it knows that the
 		// slide is in view next to the active one.
@@ -261,6 +271,8 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		const swiper = new Swiper( swiperEl, settings );
 		thumbnails?.attach( swiper );
 		keepSwipeInOrder( swiper );
+		// Before keepLoopOrder(), which reads what this one writes.
+		keepNaturalWidthFitted( swiper );
 		keepLoopOrder( swiper );
 		rewindByKeyboard( swiper, sliderContainer );
 		nameBullets( swiper );

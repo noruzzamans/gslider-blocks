@@ -546,6 +546,20 @@ describe( 'view script of the Image Slider', () => {
 			expect( modes() ).toEqual( [ 'rewind', 'rewind', 'rewind' ] );
 		} );
 
+		it( 'rewinds a centred row of natural width', () => {
+			// The test window is 1024 pixels wide.
+			const columns = { 0: 1, 768: 'auto', 1025: 'auto' };
+			loadLoop( columns );
+			expect( modes() ).toEqual( LOOP );
+			expect( last().settings.on.beforeLoopFix ).toBeDefined();
+			loadLoop( columns, { centeredSlides: true } );
+			expect( last().settings.on?.beforeLoopFix ).toBeUndefined();
+			expect( modes() ).toEqual( [ 'loop', 'rewind', 'rewind' ] );
+			changeMotion( true );
+			changeMotion( false );
+			expect( modes() ).toEqual( [ 'loop', 'rewind', 'rewind' ] );
+		} );
+
 		it( 'does not count blank slides and those of a slider inside', () => {
 			const slides = ( name, count ) =>
 				`<div class="swiper-slide ${ name }"></div>`.repeat( count );

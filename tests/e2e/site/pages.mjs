@@ -80,6 +80,18 @@ const IMAGE_LIGHTBOX = [
 	},
 ];
 
+const NATURAL_WIDTH = {
+	carouselAutoWidth: allDevices( true ),
+	carouselPerColumnGap: allDevices( 20 ),
+	layoutHeight: allDevices( 300 ),
+	infiniteLoop: true,
+};
+
+const naturalSlide = ( name, index ) => ( {
+	url: `${ IMAGES }/${ name }.svg`,
+	alt: `Image ${ index + 1 }`,
+} );
+
 const imageColumns = ( infiniteLoop ) => [
 	'image-slider',
 	{
@@ -360,6 +372,24 @@ const PAGES = {
 					Mobile: '1.2',
 				},
 			},
+		],
+	],
+	// Slides as wide as their images: a row that loops, and one that is too
+	// short for it.
+	'image-auto-width': [
+		[
+			'image-slider',
+			NATURAL_WIDTH,
+			[ 'hero-slide-1', 'product-1', 'logo-1' ]
+				.concat( [ 'hero-slide-2', 'product-2', 'logo-2' ] )
+				.map( naturalSlide ),
+		],
+		[
+			'image-slider',
+			NATURAL_WIDTH,
+			[ 'hero-slide-1', 'hero-slide-2', 'hero-slide-3' ].map(
+				naturalSlide
+			),
 		],
 	],
 	// The active slide in the middle, with a part of both neighbours.

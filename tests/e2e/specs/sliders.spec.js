@@ -462,6 +462,47 @@ test( 'an image slider fits its images as saved', async ( { page } ) => {
 	}
 } );
 
+test( 'image slides have the width of their image', async ( { page } ) => {
+	const logs = [];
+	page.on( 'console', ( message ) => logs.push( message.text() ) );
+	const slider = await open( page, 'image-auto-width', 'image-slider' );
+	const boxes = await slider.track
+		.locator( '.gslider-image-item img' )
+		.evaluateAll( ( images ) =>
+			images.map( ( image ) => ( {
+				ratio: image.naturalWidth / image.naturalHeight,
+				image: image.getBoundingClientRect().width,
+				height: image.getBoundingClientRect().height,
+				slide: image.closest( '.swiper-slide' ).getBoundingClientRect()
+					.width,
+			} ) )
+		);
+	expect( boxes ).toHaveLength( 6 );
+	expect( new Set( boxes.map( ( { ratio } ) => ratio ) ).size ).toBe( 3 );
+	// At a height of 300 the widest image is wider than the slider, which cuts it.
+	const { width } = await slider.track.boundingBox();
+	expect( boxes.some( ( { ratio } ) => 300 * ratio > width ) ).toBe( true );
+	for ( const { ratio, image, height, slide } of boxes ) {
+		expect( height ).toBeCloseTo( 300, 0 );
+		const expected = Math.min( 300 * ratio, width );
+		expect( Math.abs( image - expected ) ).toBeLessThan( 1 );
+		expect( Math.abs( slide - image ) ).toBeLessThan( 1 );
+	}
+
+	const row = await slider.goAround( () => slider.press( slider.next ) );
+	expect( new Set( row.flat() ).size ).toBe( 6 );
+
+	// Three images are too few for a loop. The slider goes around all the same.
+	slider.root = page.locator( '.gslider-image-slider-wrapper' ).nth( 1 );
+	slider.track = slider.root.locator( '.swiper' );
+	slider.next = slider.root.locator( '.swiper-button-next' );
+	await slider.ready();
+	const pages = await slider.goAround( () => slider.press( slider.next ) );
+	expect( pages.length ).toBeGreaterThan( 1 );
+	expect( new Set( pages.flat() ).size ).toBe( 3 );
+	expect( logs.filter( ( text ) => /loop/i.test( text ) ) ).toEqual( [] );
+} );
+
 test( 'the marquee keeps moving', async ( { page } ) => {
 	await page.goto( '/post-marquee/' );
 	const slider = new Slider( page, 'post-carousel' );

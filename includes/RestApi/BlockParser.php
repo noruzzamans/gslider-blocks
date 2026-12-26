@@ -52,6 +52,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			'slideEffect',
 			'carouselEffect',
 			'carouselPerColumn',
+			'carouselAutoWidth',
 			'carouselPerColumnGap',
 			'speed',
 			'autoplay',
@@ -639,8 +640,17 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 
 			// The Image Slider runs Fade, Flip, Cube, Cards and Creative only with one column on every device, and then shows one slide with no gap.
 			$is_single_slide = false;
+			$auto_width      = [];
 			if ( 'gslider-blocks/image-slider' === $block_name && class_exists( SlideEffect::class ) ) {
 				$columns         = $attrs['carouselPerColumn'] ?? [];
+				// On a device with slides of natural width Swiper gets no number of columns.
+				foreach ( is_array( $attrs['carouselAutoWidth'] ?? null ) ? $attrs['carouselAutoWidth'] : [] as $device => $is_on ) {
+					$auto_width[ $device ] = true === $is_on;
+				}
+				if ( in_array( true, $auto_width, true ) ) {
+					// Any number above one: the effects of one slide run as `slide`.
+					$columns = [ 'Desktop' => 2 ];
+				}
 				$is_single_slide = SlideEffect::shows_single_slide( $effect, $columns );
 				$effect          = SlideEffect::resolve( $effect, $columns );
 			}
@@ -706,6 +716,10 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 						'slidesPerView' => $is_single_slide ? 1.0 : (float) ( $per_column[ $device ] ?? 1 ),
 						'spaceBetween'  => $is_single_slide ? 0 : (int) ( $gap[ $device ] ?? 0 ),
 					] + $breakpoint;
+				}
+
+				if ( ! empty( $auto_width[ $device ] ) ) {
+					$breakpoint['slidesPerView'] = 'auto';
 				}
 
 				if ( $steps ) {

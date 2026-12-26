@@ -1,4 +1,5 @@
 import { useBlockProps } from '@wordpress/block-editor';
+import { autoWidthClasses, autoWidthOf, perViewFor } from '@Carousel/autoWidth';
 import { resolveAlt } from '@Carousel/imageAlt';
 import { cleanSlideHash } from '@Carousel/slideHash';
 import PlayPauseButton from '@Carousel/PlayPauseButton';
@@ -7,6 +8,7 @@ import renderSVG from '@Utils/savedIcon';
 import captionClasses from './captionClasses';
 import { showsPlayPause } from './playPause';
 import showsProgressLine from './progressLine';
+import { effectToSave } from './slideEffect';
 import { hasSlowZoom } from './slowZoom';
 import renderThumbnailStrip from './thumbnailStrip';
 import { isFileVideo } from './videoFile';
@@ -31,6 +33,7 @@ const isVideo = ( item: SliderImage ) =>
 export default function Save( { attributes }: SaveProps ) {
 	const {
 		blockId,
+		carouselAutoWidth,
 		carouselPerColumn,
 		carouselPerColumnGap,
 		slidesPerStep,
@@ -93,6 +96,9 @@ export default function Save( { attributes }: SaveProps ) {
 
 	const trimmedGlobalClass = globalClass?.trim();
 
+	const autoWidth = autoWidthOf( carouselAutoWidth );
+	const effect = effectToSave( carouselEffect, !! autoWidth );
+
 	// The same slides in the same order as below.
 	const thumbnailStrip = renderThumbnailStrip(
 		attributes,
@@ -111,7 +117,9 @@ export default function Save( { attributes }: SaveProps ) {
 			trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : ''
 		}${ captionClasses( attributes ) }${
 			thumbnailStrip ? ' has-thumb-strip' : ''
-		}${ hasSlowZoom( attributes ) ? ' has-ken-burns' : '' }`,
+		}${
+			hasSlowZoom( attributes ) ? ' has-ken-burns' : ''
+		}${ autoWidthClasses( autoWidth ) }`,
 		...( globalID ? { id: globalID } : {} ),
 	} );
 
@@ -161,14 +169,32 @@ export default function Save( { attributes }: SaveProps ) {
 	const stepOf = ( device: Device, columns: string | number ) =>
 		steps && { slidesPerGroup: slidesPerGroup( steps[ device ], columns ) };
 
+	const perView = {
+		Mobile: perViewFor(
+			autoWidth,
+			'Mobile',
+			carouselPerColumn?.Mobile || 1
+		),
+		Tablet: perViewFor(
+			autoWidth,
+			'Tablet',
+			carouselPerColumn?.Tablet || 2
+		),
+		Desktop: perViewFor(
+			autoWidth,
+			'Desktop',
+			carouselPerColumn?.Desktop || 2
+		),
+	};
+
 	// Configure Swiper settings for frontend rendering
 	const swiperSettings = JSON.stringify( {
-		effect: carouselEffect,
+		effect,
 
 		// Responsive breakpoints for Desktop, Tablet, and Mobile
 		breakpoints: {
 			0: {
-				slidesPerView: carouselPerColumn?.Mobile || 1,
+				slidesPerView: perView.Mobile,
 				spaceBetween: carouselPerColumnGap?.Mobile || 0,
 				speed: speed?.Mobile || 800,
 				autoplay: autoplay
@@ -178,10 +204,10 @@ export default function Save( { attributes }: SaveProps ) {
 					: false,
 				navigation: { enabled: navigationEnabled.Mobile },
 				pagination: { enabled: paginationEnabled.Mobile },
-				...stepOf( 'Mobile', carouselPerColumn?.Mobile || 1 ),
+				...stepOf( 'Mobile', perView.Mobile ),
 			},
 			768: {
-				slidesPerView: carouselPerColumn?.Tablet || 2,
+				slidesPerView: perView.Tablet,
 				spaceBetween: carouselPerColumnGap?.Tablet ?? 20,
 				speed: speed?.Tablet || 800,
 				autoplay: autoplay
@@ -191,10 +217,10 @@ export default function Save( { attributes }: SaveProps ) {
 					: false,
 				navigation: { enabled: navigationEnabled.Tablet },
 				pagination: { enabled: paginationEnabled.Tablet },
-				...stepOf( 'Tablet', carouselPerColumn?.Tablet || 2 ),
+				...stepOf( 'Tablet', perView.Tablet ),
 			},
 			1025: {
-				slidesPerView: carouselPerColumn?.Desktop || 2,
+				slidesPerView: perView.Desktop,
 				spaceBetween: carouselPerColumnGap?.Desktop ?? 20,
 				speed: speed?.Desktop || 800,
 				autoplay: autoplay
@@ -204,7 +230,7 @@ export default function Save( { attributes }: SaveProps ) {
 					: false,
 				navigation: { enabled: navigationEnabled.Desktop },
 				pagination: { enabled: paginationEnabled.Desktop },
-				...stepOf( 'Desktop', carouselPerColumn?.Desktop || 2 ),
+				...stepOf( 'Desktop', perView.Desktop ),
 			},
 		},
 
@@ -251,7 +277,7 @@ export default function Save( { attributes }: SaveProps ) {
 		...( centeredSlides && { centeredSlides: true } ),
 		// Swiper takes one of the two.
 		...( rewind && ! infiniteLoop && { rewind: true } ),
-		...( carouselEffect === 'cards' && {
+		...( effect === 'cards' && {
 			cardsEffect: { slideShadows: cardsSlideShadows },
 		} ),
 	} );
@@ -366,7 +392,7 @@ export default function Save( { attributes }: SaveProps ) {
 			{ ...( lightboxDevices && {
 				'data-slide-lightbox': lightboxDevices,
 			} ) }
-			{ ...( carouselEffect === 'creative' && {
+			{ ...( effect === 'creative' && {
 				'data-transition-style': creativeTransitionStyle,
 			} ) }
 			{ ...( isShuffled && { 'data-random-order': 'true' } ) }

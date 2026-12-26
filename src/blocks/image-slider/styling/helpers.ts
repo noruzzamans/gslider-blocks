@@ -2,6 +2,7 @@
  * Image Slider Block - helpers of the style files
  */
 
+import { autoWidthOf } from '@Carousel/autoWidth';
 import {
 	fitDeclarations,
 	frameDeclarations,
@@ -30,15 +31,18 @@ const resolveGradient = (
  *
  * @param attributes Block attributes.
  * @param device     `Desktop`, `Tablet` or `Mobile`.
- * @return CSS declarations, or an empty string where Height decides.
+ * @return CSS declarations, or an empty string where Height decides, as it does
+ *         for slides of natural width.
  */
 const ratioDeclarations = (
 	attributes: ImageSliderAttributes,
 	device: Device
 ) =>
-	frameDeclarations(
-		resolveByDevice( attributes.imageAspectRatio )[ device ]
-	);
+	attributes.carouselAutoWidth?.[ device ] === true
+		? ''
+		: frameDeclarations(
+				resolveByDevice( attributes.imageAspectRatio )[ device ]
+		  );
 
 /** The height in style.scss. */
 const DEFAULT_HEIGHT = 'clamp(250px, 50vh, 500px)';
@@ -81,12 +85,13 @@ const boxSizeDeclarations = (
 };
 
 /**
- * The slide width before Swiper starts, for a slider whose height follows from
- * it. The values are the ones save.js gives Swiper.
+ * The slide width and the gap before Swiper starts, for a slider whose height
+ * follows from the width, or whose slides have their natural width: those need
+ * the gap. The values are the ones save.js gives Swiper.
  *
  * @param attributes Block attributes.
  * @param device     `Desktop`, `Tablet` or `Mobile`.
- * @return CSS declarations, or an empty string where the height is fixed.
+ * @return CSS declarations, or an empty string for any other slider.
  */
 const preInitDeclarations = (
 	attributes: ImageSliderAttributes,
@@ -96,7 +101,7 @@ const preInitDeclarations = (
 	const hasRatio = ( [ 'Desktop', 'Tablet', 'Mobile' ] as const ).some(
 		( name ) => ratioDeclarations( attributes, name )
 	);
-	if ( ! hasRatio ) {
+	if ( ! hasRatio && ! autoWidthOf( attributes.carouselAutoWidth ) ) {
 		return '';
 	}
 	return device === 'Mobile'
