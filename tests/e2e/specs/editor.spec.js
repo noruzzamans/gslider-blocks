@@ -1002,7 +1002,8 @@ test( 'the caption and the alt text of a slide are edited with the keyboard', as
 /*
  * One entry per preset of the image slider. A row is a selector in the slider, a
  * CSS property, and its value at 1280, 820 and 390 px, or one value for all.
- * `within` is an element and the one it stands on.
+ * `within` is an element and the one it stands on. `count` is the number of
+ * pictures.
  */
 const LIGHT_TEXT = 'rgb(250, 250, 250)';
 const IMAGE_SLIDER_PRESETS = {
@@ -1203,29 +1204,70 @@ const IMAGE_SLIDER_PRESETS = {
 			[ '.gslider-post-thumbs', 'width', '150px' ],
 		],
 	},
+	'Gallery Grid': {
+		// Two pages on a desktop.
+		count: 9,
+		look: [
+			[ '.gslider-image-item img', 'filter', 'grayscale(1)' ],
+			[ '.gslider-image-slider-caption', 'font-weight', '600' ],
+			[
+				'.gslider-image-slider-caption',
+				'background-color',
+				'rgb(11, 11, 11)',
+			],
+			[ '.swiper-button-next', 'width', '64px', '64px', '56px' ],
+			[ '.swiper-button-next', 'border-radius', '0px' ],
+			[ '.swiper-pagination', 'font-size', '44px', '44px', '34px' ],
+			[ '.swiper-pagination', 'left', '0px' ],
+			// The last of nine pictures stands in both rows.
+			[ '', '--gslider-fill-last', '100%' ],
+		],
+		changes: {
+			imageCaptionColor: '#ff0000',
+			paginationFractionColor: '#0000ff',
+			paginationFractionFontSize: sameOnAll( '20' ),
+			navigationArrowWidth: sameOnAll( '40' ),
+			carouselPerColumnGap: sameOnAll( 20 ),
+			carouselPerColumn: sameOnAll( 3 ),
+			imageLinkHoverEffect: 'none',
+		},
+		changed: [
+			[ '.gslider-image-slider-caption', 'color', 'rgb(255, 0, 0)' ],
+			[ '.swiper-pagination', 'color', 'rgb(0, 0, 255)' ],
+			[ '.swiper-pagination', 'font-size', '20px' ],
+			[ '.swiper-button-next', 'width', '40px' ],
+			[ '.swiper-slide', 'margin-right', '20px' ],
+			[ '.gslider-image-item img', 'filter', 'none' ],
+		],
+	},
 };
 
-for ( const [ name, { look, within, changes, changed } ] of Object.entries(
-	IMAGE_SLIDER_PRESETS
-) ) {
+for ( const [
+	name,
+	{ look, within, changes, changed, count = 5 },
+] of Object.entries( IMAGE_SLIDER_PRESETS ) ) {
 	test( `the preset ${ name } of the image slider is the same in the editor and on the page`, async ( {
 		page,
 	} ) => {
 		// The canvas beside the sidebar is as wide as a desktop.
 		await page.setViewportSize( { width: 1600, height: 900 } );
 		await openEditor( page, '/wp-admin/post-new.php' );
-		const id = await page.evaluate( () => {
+		const id = await page.evaluate( ( length ) => {
 			const { createBlock } = window.wp.blocks;
 			const { dispatch } = window.wp.data;
 			const slider = createBlock( 'gslider-blocks/image-slider', {
-				images: [ 1, 2, 3, 4, 5 ].map( ( number ) => ( {
-					id: number,
-					url: `/wp-content/plugins/gslider-blocks/assets/images/patterns/product-${ number }.svg`,
-					alt: `Alt ${ number }`,
-					caption: `Caption ${ number }`,
-					buttonText: 'More',
-					buttonLink: '/ready/',
-				} ) ),
+				images: Array.from( { length }, ( _, index ) => index + 1 ).map(
+					( number ) => ( {
+						id: number,
+						url: `/wp-content/plugins/gslider-blocks/assets/images/patterns/product-${
+							( ( number - 1 ) % 5 ) + 1
+						}.svg`,
+						alt: `Alt ${ number }`,
+						caption: `Caption ${ number }`,
+						buttonText: 'More',
+						buttonLink: '/ready/',
+					} )
+				),
 			} );
 			// A dark part of the page with light text.
 			const color = { background: '#101010', text: '#fafafa' };
@@ -1237,7 +1279,7 @@ for ( const [ name, { look, within, changes, changed } ] of Object.entries(
 				'edit-post/block'
 			);
 			return slider.clientId;
-		} );
+		}, count );
 		const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
 		const settings = page.locator( '.block-editor-block-inspector' );
 		const wrapper = '.gslider-image-slider-wrapper';

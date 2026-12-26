@@ -1280,6 +1280,7 @@ export const savedCases = [
 	} ),
 	slider( 'preset-split', applyPreset( {}, 'split' ) ),
 	slider( 'preset-thumbnails', applyPreset( {}, 'thumbnails' ) ),
+	slider( 'preset-gallery-grid', applyPreset( {}, 'gallery-grid' ) ),
 	slider( 'preset-standard', { presetStyle: 'standard' } ),
 	// The class of the preset is the last one.
 	slider( 'preset-after-every-other-class', {
