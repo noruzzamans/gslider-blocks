@@ -3128,6 +3128,10 @@ var hasSlowZoom = ({
 }) => kenBurnsEffect === "in" || kenBurnsEffect === "out";
 var canZoomOn = (carouselPerColumn, device, carouselAutoWidth) => carouselAutoWidth?.[device] !== true && (Number(carouselPerColumn?.[device]) || (device === "Mobile" ? 1 : 2)) < 2;
 
+// ../../src/blocks/image-slider/slideKey.ts
+var slideKey = ({ id }, index) => id || `place-${index}`;
+var slideKey_default = slideKey;
+
 // ../../src/blocks/image-slider/thumbnailStrip.tsx
 var import_jsx_runtime3 = require("react/jsx-runtime");
 var thumbnailGapOf = ({ thumbnailGap }, device) => {
@@ -3163,7 +3167,7 @@ var renderThumbnailStrip = (attributes2, slides, isVideo2) => {
           "aria-label": slide.alt?.trim() || slide.caption?.trim() || `Slide ${index + 1}`,
           children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "gslider-queue-thumb", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("img", { src: slide.url, alt: "", loading: "lazy" }) })
         },
-        slide.id
+        slideKey_default(slide, index)
       )) })
     }
   );
@@ -3483,7 +3487,7 @@ function Save({ attributes: attributes2 }) {
       children: [
         /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "swiper", role: "region", "aria-label": "Image Slider", children: [
           hasSlides && showsPlayPause(attributes2) && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(PlayPauseButton_default, {}),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "swiper-wrapper", children: shownImages.map((item) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "swiper-wrapper", children: shownImages.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
             "div",
             {
               className: `swiper-slide`,
@@ -3510,7 +3514,7 @@ function Save({ attributes: attributes2 }) {
                 ) : null
               ] })
             },
-            item.id
+            slideKey_default(item, index)
           )) }),
           anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "inside" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(import_jsx_runtime4.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
             "div",
