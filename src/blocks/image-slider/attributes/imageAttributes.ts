@@ -17,6 +17,39 @@ const imageAttributes = {
 			Mobile: false,
 		},
 	},
+	/** Empty for the captions the slides show, `show` or `hide`. */
+	lightboxCaption: {
+		type: 'object',
+		default: {
+			Desktop: '',
+			Tablet: '',
+			Mobile: '',
+		},
+	},
+	lightboxCounter: {
+		type: 'object',
+		default: {
+			Desktop: true,
+			Tablet: true,
+			Mobile: true,
+		},
+	},
+	lightboxThumbnails: {
+		type: 'object',
+		default: {
+			Desktop: true,
+			Tablet: true,
+			Mobile: true,
+		},
+	},
+	lightboxZoom: {
+		type: 'object',
+		default: {
+			Desktop: true,
+			Tablet: true,
+			Mobile: true,
+		},
+	},
 	showTooltip: {
 		type: 'boolean',
 		default: false,

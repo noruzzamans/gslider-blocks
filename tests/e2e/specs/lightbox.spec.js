@@ -454,6 +454,37 @@ for ( const [ width, height, isOpen ] of [
 	} );
 }
 
+for ( const { width, caption, counter, thumbnails, zoom } of [
+	{ width: 1280, caption: 0, counter: 0, thumbnails: 6, zoom: 0 },
+	{ width: 820, caption: 0, counter: 1, thumbnails: 6, zoom: 1 },
+	{ width: 390, caption: 1, counter: 1, thumbnails: 0, zoom: 1 },
+] ) {
+	test( `image-lightbox-options at ${ width }px: what the author chose for the device`, async ( {
+		page,
+	} ) => {
+		const slider = await open( page, 'image-lightbox-options', width );
+		await openLightbox( page, slider, ZENLIGHTBOX );
+		const dialog = page.locator( ZENLIGHTBOX.dialog );
+		await expect(
+			dialog.getByText( /Caption \d/ ).filter( { visible: true } )
+		).toHaveCount( caption );
+		await expect(
+			dialog.locator( '.zenlightbox-counter' ).filter( { visible: true } )
+		).toHaveCount( counter );
+		await expect(
+			dialog
+				.locator( '.zenlightbox-thumbnail-image' )
+				.filter( { visible: true } )
+		).toHaveCount( thumbnails );
+		await expect(
+			dialog.getByRole( 'button', { name: /(Show|Hide) thumbnails/ } )
+		).toHaveCount( thumbnails ? 1 : 0 );
+		await expect(
+			dialog.getByRole( 'button', { name: 'Zoom in' } )
+		).toHaveCount( zoom );
+	} );
+}
+
 test( 'image-lightbox: the page has the files of its lightbox only', async ( {
 	page,
 } ) => {

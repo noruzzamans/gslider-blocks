@@ -1731,6 +1731,75 @@ test( 'the thumbnails of an image slider move beside it in the settings', async 
 	await expect.poll( () => place( page ) ).toBe( 'below' );
 } );
 
+test( 'the lightbox of an image slider has settings where it is on', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const { createBlock } = window.wp.blocks;
+		const { dispatch } = window.wp.data;
+		dispatch( 'core/block-editor' ).insertBlock(
+			createBlock( 'gslider-blocks/image-slider', {
+				images: [ 1, 2 ].map( ( number ) => ( {
+					id: number,
+					url: `/wp-content/plugins/gslider-blocks/assets/images/patterns/product-${ number }.svg`,
+					alt: `Alt ${ number }`,
+				} ) ),
+				enableLightbox: { Desktop: true, Tablet: true, Mobile: false },
+			} )
+		);
+		dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
+	} );
+	const settings = page.locator( '.block-editor-block-inspector' );
+	const button = ( name ) =>
+		settings.getByRole( 'button', { name, exact: true } );
+
+	await button( 'Lightbox' ).click();
+	await button( 'Show' ).focus();
+	await page.keyboard.press( 'Shift+Tab' );
+	await expect( button( 'Same as slide' ) ).toBeFocused();
+	await expect( button( 'Same as slide' ) ).toHaveCSS(
+		'outline-style',
+		'solid'
+	);
+	await button( 'Hide' ).press( 'Enter' );
+	await settings
+		.locator( '.gslider-responsive-toggle-control-wrapper', {
+			hasText: 'Zoom',
+		} )
+		.getByRole( 'checkbox' )
+		.press( 'Space' );
+
+	const link = await page.evaluate( async () => {
+		const { dispatch, select } = window.wp.data;
+		dispatch( 'core/editor' ).editPost( {
+			title: 'Lightbox settings',
+			status: 'publish',
+		} );
+		await dispatch( 'core/editor' ).savePost();
+		return select( 'core/editor' ).getCurrentPost().link;
+	} );
+
+	// Nothing to set on a device without the lightbox.
+	await page.evaluate( () => {
+		const { dispatch, select } = window.wp.data;
+		const { clientId } = select( 'core/block-editor' ).getBlocks()[ 0 ];
+		dispatch( 'core/block-editor' ).updateBlockAttributes( clientId, {
+			deviceType: 'Mobile',
+		} );
+	} );
+	await expect( button( 'Lightbox' ) ).toHaveCount( 0 );
+
+	await page.goto( link );
+	const saved = await page
+		.locator( '.gslider-image-slider-wrapper' )
+		.getAttribute( 'data-lightbox-options' );
+	expect( JSON.parse( saved ) ).toMatchObject( {
+		caption: { Desktop: 'hide', Tablet: '', Mobile: '' },
+		zoom: { Desktop: false, Tablet: true, Mobile: true },
+	} );
+} );
+
 test( 'an image slider is made vertical in its settings', async ( {
 	page,
 } ) => {

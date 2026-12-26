@@ -894,6 +894,25 @@ const PAGES = {
 	],
 	'image-lightbox-columns': [ imageColumns( false ) ],
 	'image-lightbox-columns-loop': [ imageColumns( true ) ],
+	// The thumbnails and the zoom differ between the devices, and the caption
+	// does not follow the slides, which show theirs on the desktop only.
+	'image-lightbox-options': [
+		[
+			'image-slider',
+			{
+				enableLightbox: allDevices( true ),
+				showCaption: { Desktop: true, Tablet: false, Mobile: false },
+				lightboxCaption: { Desktop: 'hide', Tablet: '', Mobile: 'show' },
+				lightboxCounter: { Desktop: false, Tablet: true, Mobile: true },
+				lightboxThumbnails: {
+					Desktop: true,
+					Tablet: true,
+					Mobile: false,
+				},
+				lightboxZoom: { Desktop: false, Tablet: true, Mobile: true },
+			},
+		],
+	],
 	// Three images and a YouTube video, saved in the editor by version 1.2.5.
 	'image-lightbox-video': 'image-lightbox-video.html',
 	'image-lightbox-devices': [

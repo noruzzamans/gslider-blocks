@@ -90,6 +90,90 @@ describe( 'bindImageLightbox', () => {
 		delete window.matchMedia;
 	} );
 
+	describe( 'with the choices of the author', () => {
+		const withOptions = ( options, slides = image( 1 ) ) => {
+			const wrapper = slider( slides );
+			wrapper.dataset.lightboxOptions =
+				typeof options === 'string'
+					? options
+					: JSON.stringify( options );
+			return wrapper;
+		};
+		const ALL_ON = { counter: true, thumbnails: true, zoom: true };
+		beforeEach( () => {
+			window.matchMedia = () => ( { matches: true } );
+		} );
+		afterEach( () => {
+			delete window.matchMedia;
+		} );
+
+		it( 'passes those of the current device', () => {
+			let device = 'Desktop';
+			const { options } = settingsFor(
+				withOptions( {
+					counter: { Desktop: true, Mobile: false },
+					thumbnails: { Desktop: false, Mobile: true },
+					zoom: { Desktop: false, Mobile: true },
+				} ),
+				() => device
+			);
+			expect( options() ).toMatchObject( {
+				counter: true,
+				thumbnails: false,
+				zoom: false,
+			} );
+			device = 'Mobile';
+			expect( options() ).toMatchObject( {
+				counter: false,
+				thumbnails: true,
+				zoom: true,
+			} );
+			device = 'Tablet';
+			expect( options() ).toMatchObject( ALL_ON );
+		} );
+
+		it.each( [
+			[ 'broken text', '{"zoom":' ],
+			[ 'null', 'null' ],
+			[ 'a list', '[1]' ],
+			[
+				'wrong types',
+				{ zoom: { Desktop: 0 }, counter: null, thumbnails: 'no' },
+			],
+		] )( 'takes the defaults for %s', ( name, options ) => {
+			const given = settingsFor( withOptions( options ) ).options();
+			expect( given ).toMatchObject( ALL_ON );
+			// Nothing the library does not know.
+			expect( given ).toEqual( {
+				...ALL_ON,
+				caption: true,
+				fullscreen: true,
+				loop: true,
+				thumbnailsOpen: true,
+				slideshow: false,
+				idle: true,
+				scrollLock: 'contain',
+			} );
+		} );
+
+		it.each( [
+			[ 'show', [ 'Caption 1', 'Caption 2', 'Caption 3' ] ],
+			[ 'hide', [ undefined, undefined, undefined ] ],
+			[ '', [ 'Caption 1', undefined, undefined ] ],
+			[ 'big', [ 'Caption 1', undefined, undefined ] ],
+		] )( 'passes the captions for "%s"', ( caption, texts ) => {
+			const wrapper = withOptions(
+				{ caption: { Desktop: caption } },
+				image( 1, CAPTION ) + image( 2, HIDDEN ) + image( 3 )
+			);
+			expect(
+				settingsFor( wrapper )
+					.getEntries( wrapper )
+					.map( ( { item } ) => item.caption )
+			).toEqual( texts );
+		} );
+	} );
+
 	it( 'gives images and videos in the order of the slides', () => {
 		const wrapper = slider( image( 1 ) + video + image( 2 ) );
 		const entries = settingsFor( wrapper ).getEntries( wrapper );

@@ -11,18 +11,17 @@ import { COPY_CLASS } from '@Carousel/marqueeFill';
 import type { Device, SwiperElement } from '@Carousel/types';
 import { onReducedMotionChange } from '@Utils/animation-utils';
 import { syncVideoHold } from './autoplayHolds';
+import { readLightboxOptions } from './lightboxOptions';
 import { holdLoopingVideos } from './loopingVideos';
 import { motionOf } from './runMarquee';
 
 const LINK = `a[${ LEGACY_GROUP_ATTRIBUTE }]`;
 
+/** The same for every slider. The rest is in lightboxOptions.ts. */
 const OPTIONS = {
-	counter: true,
 	caption: true,
 	fullscreen: true,
-	zoom: true,
 	loop: true,
-	thumbnails: true,
 	slideshow: false,
 	idle: true,
 	// Without the scrollbar, a theme that uses 100vw changes its layout.
@@ -42,7 +41,7 @@ const WIDE_WINDOW = '(min-width: 768px)';
  * @param link Lightbox link.
  * @return True when the caption can be seen in the slide.
  */
-const showCaption = ( link: Element ) => {
+const isCaptionShown = ( link: Element ) => {
 	const box = link
 		.closest( '.swiper-slide' )
 		?.querySelector( '.gslider-image-slider-caption' );
@@ -118,26 +117,41 @@ export const bindImageLightbox = (
 		}
 	} );
 
+	/** What the author chose for the current device. */
+	const choices = () =>
+		readLightboxOptions(
+			sliderContainer.dataset.lightboxOptions,
+			getCurrentDevice()
+		);
+
 	return bindSliderLightbox( sliderContainer, {
 		linkSelector: LINK,
-		getEntries: ( wrapper ) =>
-			collectItems( wrapper, {
+		getEntries: ( wrapper ) => {
+			const { caption } = choices();
+			return collectItems( wrapper, {
 				linkSelector: LINK,
 				embedSelector: '.gslider-embed-video',
 				skipSelector: `.${ COPY_CLASS }`,
-				showCaption,
-			} ),
+				showCaption: ( link ) =>
+					caption ? caption === 'show' : isCaptionShown( link ),
+			} );
+		},
 		isEnabled: () =>
 			getLightboxDevices( sliderContainer ).includes(
 				getCurrentDevice()
 			),
-		options: () => ( {
-			...OPTIONS,
-			thumbnailsOpen:
-				sliderContainer.ownerDocument.defaultView!.matchMedia(
-					WIDE_WINDOW
-				).matches,
-		} ),
+		options: () => {
+			// The captions are in the items.
+			const { caption, ...switches } = choices();
+			return {
+				...OPTIONS,
+				...switches,
+				thumbnailsOpen:
+					sliderContainer.ownerDocument.defaultView!.matchMedia(
+						WIDE_WINDOW
+					).matches,
+			};
+		},
 		motion,
 		onOpen: ( { slide } ) => {
 			isOpen = true;

@@ -16,6 +16,7 @@ import NavigationPanel from './inspector/general/NavigationPanel';
 import PaginationPanel from './inspector/general/PaginationPanel';
 import ThumbnailsPanel from './inspector/general/ThumbnailsPanel';
 import LinkSettingsPanel from './inspector/general/LinkSettingsPanel';
+import LightboxPanel from './inspector/general/LightboxPanel';
 import LayoutPanel from './inspector/advanced/LayoutPanel';
 import BackgroundPanel from './inspector/advanced/BackgroundPanel';
 import BorderShadowPanel from './inspector/advanced/BorderShadowPanel';
@@ -40,6 +41,7 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 		showPagination,
 		showThumbnails,
 		enableimageLinks,
+		enableLightbox,
 		enableSlideButtons,
 		showTooltip,
 	} = withRows( withMarquee( attributes ) );
@@ -134,6 +136,15 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 
 			{ enableimageLinks && (
 				<LinkSettingsPanel
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					openPanels={ openPanels }
+					togglePanel={ togglePanel }
+				/>
+			) }
+
+			{ enableLightbox?.[ deviceType ] === true && (
+				<LightboxPanel
 					attributes={ attributes }
 					setAttributes={ setAttributes }
 					openPanels={ openPanels }
