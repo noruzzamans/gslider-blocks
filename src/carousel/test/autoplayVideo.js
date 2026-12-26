@@ -1,7 +1,7 @@
 /**
  * Internal dependencies
  */
-import { initAutoplayVideos } from '../autoplayVideo';
+import { initAutoplayVideos, prefersSaveData } from '../autoplayVideo';
 
 let wrapper;
 let swiperEl;
@@ -134,6 +134,25 @@ afterEach( () => {
 	delete document.visibilityState;
 	delete window.matchMedia;
 	delete window.IntersectionObserver;
+} );
+
+describe( 'prefersSaveData', () => {
+	afterEach( () => {
+		delete window.navigator.connection;
+	} );
+
+	it.each( [
+		[ 'the browser does not tell', undefined, false ],
+		[ 'the browser knows other things only', {}, false ],
+		[ 'it is off', { saveData: false }, false ],
+		[ 'it is on', { saveData: true }, true ],
+	] )( 'when %s', ( name, connection, expected ) => {
+		Object.defineProperty( window.navigator, 'connection', {
+			configurable: true,
+			value: connection,
+		} );
+		expect( prefersSaveData() ).toBe( expected );
+	} );
 } );
 
 describe( 'initAutoplayVideos', () => {

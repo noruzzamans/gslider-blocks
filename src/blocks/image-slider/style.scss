@@ -295,6 +295,11 @@
 @include play-pause-saved.styles(".gslider-image-slider-wrapper");
 @include autoplay-progress.styles(".gslider-image-slider-wrapper");
 
+// Neither a slide nor a video moves by itself on this device.
+.gslider-image-slider-wrapper.is-motionless .gslider-play-pause {
+	display: none;
+}
+
 /*
  * The button is in the top corner at the end of the line. Arrows in the same
  * corner send it to the other one. Their corner is left or right in every

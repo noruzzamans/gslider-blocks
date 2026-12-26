@@ -14,7 +14,11 @@ import { effectToSave } from './slideEffect';
 import { hasSlowZoom } from './slowZoom';
 import slideKey from './slideKey';
 import renderThumbnailStrip from './thumbnailStrip';
-import { isBackgroundVideo, isFileVideo } from './videoFile';
+import {
+	hasBackgroundVideo,
+	isBackgroundVideo,
+	isFileVideo,
+} from './videoFile';
 import visibleSlides from './visibleSlides';
 import type { Device, SaveProps, SliderImage } from './types';
 
@@ -88,6 +92,8 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 
 		enableimageLinks,
 		enableLightbox,
+		enableBackgroundVideo,
+		backgroundVideoSaveData,
 		showTooltip,
 		imageLinkTarget,
 		imageLinkRel,
@@ -169,6 +175,12 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 	const lightboxDevices = [ 'Desktop', 'Tablet', 'Mobile' ]
 		.filter( ( device ) => enableLightbox?.[ device as Device ] === true )
 		.join( ' ' );
+
+	// Printed only with a looping video, and only when it is not the default.
+	const hasLoopingVideo = hasBackgroundVideo( images );
+	const videoDevices = [ 'Desktop', 'Tablet', 'Mobile' ].filter(
+		( device ) => enableBackgroundVideo?.[ device as Device ] !== false
+	);
 
 	// Save custom links only when some devices have the lightbox off, so view.js can open them there
 	const linkOnLightboxOff =
@@ -426,6 +438,14 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 			{ ...( lightboxDevices && {
 				'data-slide-lightbox': lightboxDevices,
 			} ) }
+			{ ...( hasLoopingVideo &&
+				videoDevices.length < 3 && {
+					'data-autoplay-video-devices': videoDevices.join( ' ' ),
+				} ) }
+			{ ...( hasLoopingVideo &&
+				backgroundVideoSaveData === false && {
+					'data-autoplay-video-save-data': 'ignore',
+				} ) }
 			{ ...( effect === 'creative' && {
 				'data-transition-style': creativeTransitionStyle,
 			} ) }

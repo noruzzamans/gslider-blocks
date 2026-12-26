@@ -61,6 +61,20 @@ const settingsAttributes = {
 		type: 'boolean',
 		default: false,
 	},
+	/** Devices on which the looping videos play. The others show the image. */
+	enableBackgroundVideo: {
+		type: 'object',
+		default: {
+			Desktop: true,
+			Tablet: true,
+			Mobile: true,
+		},
+	},
+	/** Whether visitors who asked their browser to save data get the image. */
+	backgroundVideoSaveData: {
+		type: 'boolean',
+		default: true,
+	},
 	autoplayDelay: {
 		type: 'object',
 		default: {

@@ -659,6 +659,12 @@ export const savedCases = [
 			SLIDE.videoFile,
 		],
 	} ),
+	slider( 'video-background-devices', {
+		autoplay: false,
+		enableBackgroundVideo: onDevices( 'Desktop', 'Tablet' ),
+		backgroundVideoSaveData: false,
+		images: [ SLIDE.videoBackground, SLIDE.first ],
+	} ),
 	// The places an image is printed: a video, a link, alone, in the lightbox.
 	slider( 'lazy', {
 		enableLazyLoad: true,

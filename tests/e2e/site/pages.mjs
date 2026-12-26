@@ -70,6 +70,16 @@ const SLIDES = {
 	} ) ),
 };
 
+/** Slides of the Image Slider: two looping videos, an image, a video with a play button. */
+const LOOPS = SLIDES[ 'image-slider' ].slice( 0, 4 ).map( ( slide, index ) => ( {
+	...slide,
+	...( index !== 2 && {
+		videoSource: 'file',
+		videoFileUrl: `${ CLIP }?${ index + 1 }`,
+	} ),
+	...( index < 2 && { videoPlayback: 'background' } ),
+} ) );
+
 const IMAGE_LIGHTBOX = [
 	'image-slider',
 	{
@@ -491,14 +501,20 @@ const PAGES = {
 				autoplay: false,
 				enableLightbox: allDevices( true ),
 			},
-			SLIDES[ 'image-slider' ].slice( 0, 4 ).map( ( slide, index ) => ( {
-				...slide,
-				...( index !== 2 && {
-					videoSource: 'file',
-					videoFileUrl: `${ CLIP }?${ index + 1 }`,
-				} ),
-				...( index < 2 && { videoPlayback: 'background' } ),
-			} ) ),
+			LOOPS,
+		],
+	],
+	// The same slides, whose loops do not play on phones.
+	'image-video-background-devices': [
+		[
+			'image-slider',
+			{
+				carouselPerColumn: allDevices( 1 ),
+				infiniteLoop: false,
+				autoplay: false,
+				enableBackgroundVideo: { ...allDevices( true ), Mobile: false },
+			},
+			LOOPS,
 		],
 	],
 	'image-thumbnails': [

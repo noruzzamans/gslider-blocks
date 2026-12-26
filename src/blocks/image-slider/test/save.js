@@ -151,6 +151,61 @@ describe( 'Image Slider save', () => {
 			).toBeNull();
 		} );
 
+		describe( 'where it plays', () => {
+			const DEVICES = 'data-autoplay-video-devices';
+			const SAVE_DATA = 'data-autoplay-video-save-data';
+			const printed = ( settings, image = loop ) => {
+				const wrapper = wrapperWith( image, settings );
+				return [ DEVICES, SAVE_DATA ].map( ( name ) =>
+					wrapper.getAttribute( name )
+				);
+			};
+
+			it.each( [
+				[ 'by default', {}, [ null, null ] ],
+				[
+					'on all devices',
+					{ enableBackgroundVideo: ALL_DEVICES },
+					[ null, null ],
+				],
+				[
+					'not on phones',
+					{
+						enableBackgroundVideo: {
+							...ALL_DEVICES,
+							Mobile: false,
+						},
+					},
+					[ 'Desktop Tablet', null ],
+				],
+				[
+					'nowhere',
+					{
+						enableBackgroundVideo: {
+							Desktop: false,
+							Tablet: false,
+							Mobile: false,
+						},
+					},
+					[ '', null ],
+				],
+				[
+					'also with data saver on',
+					{ backgroundVideoSaveData: false },
+					[ null, 'ignore' ],
+				],
+			] )( '%s', ( name, settings, expected ) => {
+				expect( printed( settings ) ).toEqual( expected );
+				// Without such a video the settings leave no trace.
+				[ {}, { ...loop, hidden: true } ].forEach( ( image ) =>
+					expect( printed( settings, image ) ).toEqual( [
+						null,
+						null,
+					] )
+				);
+			} );
+		} );
+
 		it( 'is no link and does not open the lightbox', () => {
 			const wrapper = wrapperWith(
 				{ ...loop, link: 'https://example.com/page' },

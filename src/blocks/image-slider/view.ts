@@ -434,7 +434,11 @@ document.addEventListener( 'DOMContentLoaded', () => {
 							} );
 						}
 						// After registerReducedMotionSwiper() too.
-						initLoopingVideos( sliderContainer, swiperEl );
+						initLoopingVideos(
+							sliderContainer,
+							swiperEl,
+							getCurrentDevice
+						);
 
 						// Refresh fsLightbox to detect new slides
 						if ( typeof refreshFsLightbox === 'function' ) {

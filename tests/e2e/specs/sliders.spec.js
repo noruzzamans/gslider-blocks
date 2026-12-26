@@ -263,18 +263,14 @@ test( 'image-video-files: one video plays at a time', async ( { page } ) => {
 } );
 
 test.describe( 'image-video-background', () => {
-	const openLoops = async ( page ) => {
+	const openLoops = async ( page, name = 'image-video-background' ) => {
 		const files = [];
 		page.on( 'request', ( request ) => {
 			if ( request.url().includes( '.webm' ) ) {
 				files.push( request.url().split( '?' )[ 1 ] );
 			}
 		} );
-		const slider = await open(
-			page,
-			'image-video-background',
-			'image-slider'
-		);
+		const slider = await open( page, name, 'image-slider' );
 		const loops = slider.track.locator( '.gslider-autoplay-video' );
 		return {
 			slider,
@@ -336,6 +332,51 @@ test.describe( 'image-video-background', () => {
 		await page.keyboard.press( 'Escape' );
 		await expect( dialog ).toBeHidden();
 		await plays( true, false );
+	} );
+
+	test( 'it is not loaded on a device where it is off', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 390, height: 844 } );
+		const { slider, files, button, plays } = await openLoops(
+			page,
+			'image-video-background-devices'
+		);
+		await expect( button ).toBeHidden();
+		await slider.press( slider.next );
+		await page.waitForTimeout( 500 );
+		await plays( false, false );
+		expect( files ).toEqual( [] );
+
+		// The menu of the theme takes another height, which moves the slider.
+		const resize = async ( width ) => {
+			await page.setViewportSize( { width, height: 844 } );
+			await slider.root.scrollIntoViewIfNeeded();
+		};
+		await resize( 820 );
+		await plays( false, true );
+		await expect( button ).toBeVisible();
+
+		await resize( 390 );
+		await plays( false, false );
+		await expect(
+			slider.track.locator( '.gslider-autoplay-video' ).nth( 1 )
+		).toHaveCSS( 'opacity', '0' );
+		await expect( button ).toBeHidden();
+	} );
+
+	test( 'it is not loaded for visitors who save data', async ( { page } ) => {
+		await page.addInitScript( () =>
+			Object.defineProperty( window.navigator, 'connection', {
+				value: { saveData: true },
+			} )
+		);
+		const { slider, files, button, plays } = await openLoops( page );
+		await expect( button ).toBeHidden();
+		await slider.press( slider.next );
+		await page.waitForTimeout( 500 );
+		await plays( false, false );
+		expect( files ).toEqual( [] );
 	} );
 
 	test( 'only the image shows with reduced motion', async ( { page } ) => {

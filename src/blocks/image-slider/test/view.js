@@ -1170,6 +1170,86 @@ describe( 'view script of the Image Slider', () => {
 			expect( videoOf( wrapper ).paused ).toBe( true );
 		} );
 
+		describe( 'that does not load everywhere', () => {
+			const width = window.innerWidth;
+			const resize = ( to ) => {
+				window.innerWidth = to;
+				window.dispatchEvent( new window.Event( 'resize' ) );
+			};
+			const loadWith = ( attribute, change ) =>
+				load(
+					withLoop( { change } ).replace(
+						'<div ',
+						`<div ${ attribute } `
+					)
+				);
+			// Whether it plays, and whether the button is of use.
+			const state = ( wrapper ) => [
+				! videoOf( wrapper ).paused,
+				! wrapper.classList.contains( 'is-motionless' ),
+			];
+			const setSaveData = ( saveData ) =>
+				Object.defineProperty( window.navigator, 'connection', {
+					configurable: true,
+					value: { saveData },
+				} );
+
+			beforeEach( () => {
+				window.innerWidth = 1280;
+			} );
+
+			afterEach( () => {
+				window.innerWidth = width;
+				delete window.navigator.connection;
+			} );
+
+			it( 'follows the device', () => {
+				const wrapper = loadWith(
+					'data-autoplay-video-devices="Desktop Tablet"',
+					{ autoplay: false }
+				);
+				last().swiper.params.autoplay = false;
+				expect( state( wrapper ) ).toEqual( [ true, true ] );
+				videoOf( wrapper ).classList.add( 'is-playing' );
+				resize( 768 );
+				expect( state( wrapper ) ).toEqual( [ true, true ] );
+				resize( 767 );
+				expect( state( wrapper ) ).toEqual( [ false, false ] );
+				// The image shows, and not the last frame.
+				expect( videoOf( wrapper ).className ).not.toContain(
+					'is-playing'
+				);
+				resize( 1025 );
+				expect( state( wrapper ) ).toEqual( [ true, true ] );
+			} );
+
+			it( 'keeps the button while the slides move', () => {
+				window.innerWidth = 390;
+				const wrapper = loadWith( 'data-autoplay-video-devices=""', {
+					delay: 3000,
+				} );
+				expect( state( wrapper ) ).toEqual( [ false, true ] );
+			} );
+
+			it.each( [
+				[ 'is not loaded', '', false ],
+				[
+					'plays when the author chose so',
+					'data-autoplay-video-save-data="ignore"',
+					true,
+				],
+			] )( 'with data saver on it %s', ( name, attribute, plays ) => {
+				setSaveData( true );
+				const wrapper = loadWith( attribute, { autoplay: false } );
+				expect( ! videoOf( wrapper ).paused ).toBe( plays );
+			} );
+
+			it( 'plays with data saver off', () => {
+				setSaveData( false );
+				expect( videoOf( loadWith( '' ) ).paused ).toBe( false );
+			} );
+		} );
+
 		it( 'binds it once', () => {
 			const observe = jest.spyOn(
 				window.MutationObserver.prototype,

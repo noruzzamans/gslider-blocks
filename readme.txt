@@ -308,6 +308,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: A slide can play a video file from your media library. Choose Video file in the video settings of the slide. The slide shows its image until a visitor presses play, and the poster image can be replaced there too.
 * Image Slider: Only one video of the Image Sliders on a page plays at a time, YouTube and Vimeo included. A caption over the image is hidden once a video file plays in its slide, so it does not cover the controls.
 * Image Slider: A video file can play as a silent background loop. Choose Background loop under Playback in the video settings of the slide. The slider then always has the play/pause button, and visitors who ask for less motion see the image.
+* Image Slider: New settings Play Background Video, per device, and Do Not Play for Data Saver Visitors under Performance Settings. They show while a slide has a background video. Where it does not play, the file does not load and the image shows.
 * Image Slider: New effect Cards, a stack of images. The switch Card Shadows darkens the cards behind the top one.
 * Image Slider: New effect Creative with four transition styles: Push, Tilt, Depth and Shift.
 * Image Slider: One or more Image blocks, or Cover blocks with an image, can be turned into an Image Slider. The first heading or paragraph of a cover becomes the caption; its overlay, buttons and other blocks are not carried over.

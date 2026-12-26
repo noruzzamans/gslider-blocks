@@ -188,6 +188,7 @@ export default function Edit( {
 		imageLinkHoverLiftUnits,
 		enableLazyLoad,
 		enableLightbox,
+		enableBackgroundVideo,
 
 		showThumbnails,
 		thumbnailGap,
@@ -223,16 +224,19 @@ export default function Edit( {
 	const trimmedGlobalClass = globalClass?.trim();
 
 	const swiperInstanceRef = useRef< Swiper | null >( null );
-	const showsButton = hasPlayPause( attributes );
+	const playsLoops = enableBackgroundVideo?.[ deviceType ] !== false;
+	// As on the page: none where neither a slide nor a video moves.
+	const showsButton =
+		hasPlayPause( attributes ) && ( autoplay || playsLoops );
+	const loopingVideosRef = useRef< ReturnType<
+		typeof initAutoplayVideos
+	> | null >( null );
 	const hasProgressLine = showsProgressLine( attributes );
 	const {
 		isPaused,
 		toggle: togglePreview,
 		reset: resetPreview,
 	} = usePausedPreview( swiperInstanceRef, showsButton );
-	const loopingVideosRef = useRef< ReturnType<
-		typeof initAutoplayVideos
-	> | null >( null );
 
 	const shownImages = visibleSlides( images );
 	// As save.tsx counts them.
@@ -577,10 +581,13 @@ export default function Edit( {
 		stripSwiperRef.current?.update();
 	}, [ thumbnailsPerView ] );
 
-	/** A looping video comes with the button, also into a running slider. */
+	/**
+	 * A looping video comes with the button, also into a running slider, and
+	 * goes where the videos of this device are turned off.
+	 */
 	useEffect( () => {
 		loopingVideosRef.current?.sync();
-	}, [ showsButton ] );
+	}, [ showsButton, playsLoops ] );
 
 	/** Starts again when there are other images or arrows to look at. */
 	useEffect( () => {
@@ -855,7 +862,7 @@ export default function Edit( {
 					/>
 					{ /* None without the button that stops it: the only one is
 					     in a hidden slide */ }
-					{ showsButton && (
+					{ showsButton && playsLoops && (
 						<video
 							className="gslider-autoplay-video"
 							src={ item.videoFileUrl }
