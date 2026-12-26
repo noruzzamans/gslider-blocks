@@ -8,6 +8,7 @@ import ResponsiveRangeControl from '@Components/responsive-range-control';
 import ResponsiveToggleControl from '@Components/responsive-toggle-control';
 import SelectControls from '@Components/select-controls';
 import SwitcherControl from '@Components/switcher-control';
+import { canCenterFewSlides } from '../../fewSlides';
 import { canDragFreely } from '../../freeDrag';
 import { setLoop, setRewind, setStopOnLastSlide } from '../../lastSlide';
 import { isMarquee, withMarquee } from '../../marquee';
@@ -77,6 +78,7 @@ const CarouselSettingsPanel = ( {
 		infiniteLoop,
 		rewind,
 		centeredSlides,
+		centerFewSlides,
 		enableRandomOrder,
 		allowTouchMove,
 		freeMode,
@@ -362,6 +364,19 @@ const CarouselSettingsPanel = ( {
 					checked={ centeredSlides }
 					onChange={ ( value ) =>
 						setAttributes( { centeredSlides: value } )
+					}
+				/>
+			) }
+			{ canCenterFewSlides( attributes ) && (
+				<ToggleControl
+					label={ __( 'Center Few Slides', 'gslider-blocks' ) }
+					help={ __(
+						'Where all slides fit into the slider, they stand together in the middle.',
+						'gslider-blocks'
+					) }
+					checked={ centerFewSlides }
+					onChange={ ( value ) =>
+						setAttributes( { centerFewSlides: value } )
 					}
 				/>
 			) }

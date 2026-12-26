@@ -81,6 +81,7 @@ import nameBullets from './bulletNames';
 import captionClasses from './captionClasses';
 import { captionsTrack } from './captionsFile';
 import { isSplit, splitPreviewClasses, splitProperties } from './captionSplit';
+import { centersFewSlides } from './fewSlides';
 import { FREE_DRAG, usesFreeDrag } from './freeDrag';
 import keepMarqueeMoving from './keepMarqueeMoving';
 import {
@@ -328,6 +329,7 @@ export default function Edit( {
 		: '';
 
 	const isFreeDrag = usesFreeDrag( usedSettings );
+	const centersFew = centersFewSlides( attributes );
 	const rows = slideRows( attributes );
 	const rowCount = rows?.[ deviceType ] ?? 1;
 
@@ -378,7 +380,9 @@ export default function Edit( {
 			isPaused ? ' is-paused' : ''
 		}${ runsMarquee ? ' is-mode-marquee' : '' }${
 			hasImageOverlay( attributes ) ? ' has-image-overlay' : ''
-		}${ rows ? ' has-rows' : '' }${ presetClass( attributes ) }`,
+		}${ rows ? ' has-rows' : '' }${
+			centersFew ? ' has-few-centered' : ''
+		}${ presetClass( attributes ) }`,
 		// The canvas can be narrower than the previewed device, where the media
 		// queries would hide the strip or take the sizes, the overlay or the zoom
 		// of another device.
@@ -591,6 +595,7 @@ export default function Edit( {
 			loop: isLoop,
 			rewind: ! isLoop && ( rewind || infiniteLoop ),
 			centeredSlides,
+			centerInsufficientSlides: centersFew,
 			autoplay: autoplay
 				? {
 						delay: autoplayDelay?.[ deviceType ] || 1000,
@@ -779,6 +784,7 @@ export default function Edit( {
 		infiniteLoop,
 		rewind,
 		centeredSlides,
+		centersFew,
 		autoplay,
 		autoplayDelay,
 		hasProgressLine,

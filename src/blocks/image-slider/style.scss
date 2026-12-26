@@ -570,6 +570,18 @@ $zoomed-image: "#{$slide-image}:not(:where(.gslider-autoplay-video-box img))";
 @include rows.styles(".gslider-image-slider-wrapper");
 @include rows-pre-init.styles(".gslider-image-slider-wrapper");
 
+// Few slides stand in the middle before Swiper puts them there. `safe` leaves a
+// row that does not fit at its start.
+.gslider-image-slider-wrapper.has-few-centered > .swiper:not(.swiper-initialized, .gslider-post-thumbs) > .swiper-wrapper {
+	justify-content: safe center;
+
+	// The gap after the last slide would move the row to the side.
+	> .swiper-slide:last-child {
+		margin-inline-end: 0;
+		margin-block-end: 0;
+	}
+}
+
 // What is between the box and the image passes the height on.
 @mixin natural-width {
 

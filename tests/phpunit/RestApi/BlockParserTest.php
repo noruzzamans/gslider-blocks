@@ -2027,6 +2027,15 @@ class BlockParserTest {
 		$this->assert_true( null === $drags( $free + [ 'carouselMode' => 'marquee' ] ), 'image-slider: no free drag in a marquee' );
 		$this->assert_true( null === $drags( [] ), 'image-slider: no free drag by default' );
 
+		$few     = [ 'centerFewSlides' => true, 'infiniteLoop' => false, 'carouselPerColumn' => [ 'Desktop' => 3, 'Tablet' => 2, 'Mobile' => 1 ] ];
+		$centers = fn( array $attrs ) => $this->normalize( $attrs, 'gslider-blocks/image-slider' )['swiperConfig']['centerInsufficientSlides'] ?? null;
+		$this->assert_true( true === $centers( $few ), 'image-slider: few slides stand in the middle' );
+		$this->assert_true( true === $centers( [ 'carouselDirection' => 'vertical' ] + $few ), 'image-slider: few slides of a vertical slider too' );
+		$this->assert_true( true === $centers( [ 'carouselEffect' => 'fade' ] + $few ), 'image-slider: few slides with an effect that runs as slide' );
+		foreach ( [ [ 'centerFewSlides' => false ], [ 'centerFewSlides' => 'true' ], [ 'infiniteLoop' => true ], [ 'centeredSlides' => true ], [ 'carouselMode' => 'marquee' ], [ 'carouselRows' => [ 'Desktop' => 1, 'Tablet' => 2, 'Mobile' => 1 ] ], [ 'carouselPerColumn' => [ 'Desktop' => 1, 'Tablet' => 1, 'Mobile' => 1 ], 'carouselEffect' => 'fade' ] ] as $change ) {
+			$this->assert_true( null === $centers( $change + $few ), 'image-slider: few slides stay where they are with ' . json_encode( $change ) );
+		}
+
 		$vertical = [
 			'carouselDirection' => 'vertical',
 			'carouselPerColumn' => [ 'Desktop' => 2, 'Tablet' => 1, 'Mobile' => 1 ],

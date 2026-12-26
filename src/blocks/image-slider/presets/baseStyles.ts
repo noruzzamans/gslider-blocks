@@ -51,6 +51,7 @@ export const baseStyles = {
 	carouselRows: allDevices( 1 ),
 	carouselAutoWidth: allDevices( false ),
 	centeredSlides: false,
+	centerFewSlides: false,
 	slidesPerStep: allDevices( 1 ),
 
 	/* Movement */
