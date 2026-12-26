@@ -11,6 +11,7 @@ import presetHero, { heroStyles } from './presets/presetHero';
 import presetSplit, { splitStyles } from './presets/presetSplit';
 import presetStandard, { standardStyles } from './presets/presetStandard';
 import presetTheatre, { theatreStyles } from './presets/presetTheatre';
+import presetThumbnails, { thumbnailsStyles } from './presets/presetThumbnails';
 
 /** The look of a new slider, and what the reset button of the picker sets. */
 export const DEFAULT_PRESET = 'standard';
@@ -22,6 +23,7 @@ export const presetStyles: Record< string, PresetStyles > = {
 	hero: heroStyles,
 	theatre: theatreStyles,
 	split: splitStyles,
+	thumbnails: thumbnailsStyles,
 };
 
 /** The presets in the order of the picker. The default comes first. */
@@ -31,4 +33,5 @@ export const IMAGE_SLIDER_PRESETS: Preset[] = [
 	presetHero,
 	presetTheatre,
 	presetSplit,
+	presetThumbnails,
 ];

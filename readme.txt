@@ -289,6 +289,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: New preset Hero: one wide picture with a very large headline and a link. It plays on its own and has a pause button.
 * Image Slider: New preset Theatre: a dark room where every picture is shown whole, with a small line of text and the number below it.
 * Image Slider: New preset Split: a picture beside a block of color with a large sentence, with numbers instead of dots.
+* Image Slider: New preset Thumbnails: a large picture with all the others beside it, for a product or a flat.
 * Image Slider: The lightbox script now loads only on pages where a slider has the lightbox on.
 * Image Slider: A new lightbox, ZenLightbox, opens in every slider that has the lightbox on. Nothing has to be saved again.
 * Image Slider lightbox: Zoom with buttons, a click, the wheel, two fingers, or the keyboard, and the caption where the slide shows it.

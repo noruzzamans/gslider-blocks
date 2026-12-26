@@ -10,7 +10,8 @@
     "classic",
     "hero",
     "theatre",
-    "split"
+    "split",
+    "thumbnails"
   ],
   "allowedEffects": {
     "carouselEffect": [
