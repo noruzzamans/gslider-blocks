@@ -134,6 +134,16 @@ return [
 		'Tablet' => '',
 		'Mobile' => '',
 	],
+	'imageFit' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'imagePosition' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
 	'imageMaxWidth' => [
 		'Desktop' => '',
 		'Tablet' => '',

@@ -309,6 +309,22 @@ var imageAttributes = {
       Mobile: ""
     }
   },
+  imageFit: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  imagePosition: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
   /** End Layout & Content Setting */
   /** Start image Max Width */
   imageMaxWidth: {
@@ -3222,6 +3238,17 @@ function Save({ attributes: attributes2 }) {
 }
 
 // ../../src/carousel/styling/mediaFrame.ts
+var POSITIONS = [
+  "top left",
+  "top center",
+  "top right",
+  "center left",
+  "center center",
+  "center right",
+  "bottom left",
+  "bottom center",
+  "bottom right"
+];
 var resolveByDevice = (value) => {
   const Desktop = value.Desktop;
   const Tablet = value.Tablet || Desktop;
@@ -3230,6 +3257,13 @@ var resolveByDevice = (value) => {
 var frameDeclarations = (ratio) => {
   const sides = /^([1-9]\d*)\/([1-9]\d*)$/.exec(ratio);
   return sides ? `aspect-ratio: ${sides[1]} / ${sides[2]}; height: auto;` : "";
+};
+var fitDeclarations = (fit, position) => {
+  if (fit !== "cover" && fit !== "contain") {
+    return "";
+  }
+  const place = POSITIONS.includes(position) ? ` object-position: ${position};` : "";
+  return `width: 100%; height: 100%; object-fit: ${fit};${place}`;
 };
 var preInitProperties = (perView, gap) => {
   const columns = Math.max(1, parseFloat(String(perView)) || 1);
@@ -3281,6 +3315,27 @@ var preInitDeclarations = (attributes2, device) => {
     carouselPerColumn?.[device] || 2,
     carouselPerColumnGap?.[device] ?? 20
   );
+};
+var imageFitDeclarations = (attributes2, device) => fitDeclarations(
+  resolveByDevice(attributes2.imageFit)[device],
+  resolveByDevice(attributes2.imagePosition)[device]
+);
+var imageFitRules = (attributes2, device) => {
+  const declarations = imageFitDeclarations(attributes2, device);
+  if (!declarations) {
+    return "";
+  }
+  const box = `.${attributes2.blockId}.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper`;
+  return `
+        ${box} .gslider-image-item,
+        ${box} .gslider-image-item > .gslider-image-link {
+            height: 100%;
+        }
+        ${box} .gslider-image-item > img,
+        ${box} .gslider-image-link > img {
+            ${declarations}
+        }
+	`;
 };
 
 // ../../src/blocks/image-slider/styling/buildGlobalStyles.ts
@@ -3602,6 +3657,7 @@ var buildImageDesktop = (attributes2) => {
             height: auto;
             margin: 0 auto;
         }
+        ${imageFitRules(attributes2, "Desktop")}
 
         .${blockId}.gslider-image-slider-wrapper .gslider-image-item {
             display: block;
@@ -3647,6 +3703,7 @@ var buildImageTablet = (attributes2) => {
             .${blockId}.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper img {
                 ${imageMaxWidth.Tablet ? `max-width: ${imageMaxWidth.Tablet}${imageMaxWidthUnits.Tablet};` : ""}
             }
+            ${imageFitRules(attributes2, "Tablet")}
 
             .${blockId}.gslider-image-slider-wrapper .gslider-image-item {
                 display: block;
@@ -3687,6 +3744,7 @@ var buildImageMobile = (attributes2) => {
             .${blockId}.gslider-image-slider-wrapper .gslider-image-slider-content-wrapper img {
                 ${imageMaxWidth.Mobile ? `max-width: ${imageMaxWidth.Mobile}${imageMaxWidthUnits.Mobile};` : ""}
             }
+            ${imageFitRules(attributes2, "Mobile")}
 
             .${blockId}.gslider-image-slider-wrapper .gslider-image-item {
                 display: block;
