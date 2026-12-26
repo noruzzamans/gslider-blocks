@@ -26,20 +26,34 @@
 			@include focus-ring($inset: true);
 		}
 
-		// On a phone they stand beside the number, not on the picture.
-		@media (max-width: 767.98px) {
+		// Swiper takes half of 44px off their place, whatever their height is.
+		&:not(.is-caption-below) .center :is(.swiper-button-prev, .swiper-button-next) {
+			margin-top: 0;
+			translate: 0 -50%;
+		}
 
-			.center :is(.swiper-button-prev, .swiper-button-next) {
-				top: auto;
-				bottom: 0;
-				translate: none;
+		// On a phone they stand beside the number, not on the picture. A text on
+		// the picture leaves them no line of their own.
+		@media (max-width: 767px) {
+
+			&:is(.is-caption-below, .is-caption-split) {
+
+				.center :is(.swiper-button-prev, .swiper-button-next) {
+					top: auto;
+					bottom: 0;
+					translate: none;
+				}
+
+				// As high as the arrows, so all three are on one line.
+				> .swiper > .swiper-pagination:not(.swiper-pagination-progressbar) {
+					min-height: 44px;
+					padding-top: 10px;
+				}
 			}
 
-			// As high as the arrows, so all three are on one line.
-			&.is-caption-below > .swiper > .swiper-pagination-fraction:not(.swiper-pagination-progressbar) {
-				min-height: 44px;
-				padding-top: 0;
-				line-height: 44px;
+			// Without a number inside the slider the arrows keep their line.
+			&:is(.is-caption-below, .is-caption-split):has(.center .swiper-button-next):not(:has(> .swiper:not(.swiper-pagination-disabled) > .swiper-pagination:not(.swiper-pagination-progressbar))) > .swiper:not(.swiper-navigation-disabled) {
+				padding-bottom: 44px;
 			}
 		}
 	}
