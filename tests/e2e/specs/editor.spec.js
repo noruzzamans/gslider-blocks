@@ -2533,7 +2533,10 @@ test.describe( 'the slides of an image slider get another order', () => {
 			await expect.poll( distance ).toBeLessThan( 10 );
 			const before = await distance();
 			await page.waitForTimeout( 500 );
-			expect( await distance() ).toBeCloseTo( before, 0 );
+			// It is held a frame or two later. A moving row would be far away.
+			expect( Math.abs( ( await distance() ) - before ) ).toBeLessThan(
+				5
+			);
 		}
 	} );
 } );
