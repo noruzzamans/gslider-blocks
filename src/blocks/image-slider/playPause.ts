@@ -17,6 +17,22 @@ export const showsPlayPause = ( {
 > ): boolean => autoplay === true && showPlayPause === true;
 
 /**
+ * Whether visitors see a play/pause button. A slider that was saved without the
+ * choice gets one when it renders (RuntimePlayPause.php), so the editor shows
+ * one too. What save() prints is the rule above.
+ *
+ * @param attributes Block attributes.
+ * @return True when they see one.
+ */
+export const hasPlayPause = (
+	attributes: Parameters< typeof showsPlayPause >[ 0 ]
+): boolean =>
+	showsPlayPause( {
+		...attributes,
+		showPlayPause: attributes.showPlayPause ?? true,
+	} );
+
+/**
  * Attributes to set when a switch turns the autoplay on or off. The first time
  * it goes on, the button comes with it. A button the author turned off stays
  * off.

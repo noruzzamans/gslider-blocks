@@ -6,7 +6,7 @@
  * Internal dependencies
  */
 import { setStopOnLastSlide } from '../lastSlide';
-import { setAutoplay, showsPlayPause } from '../playPause';
+import { hasPlayPause, setAutoplay, showsPlayPause } from '../playPause';
 
 describe( 'the play/pause button', () => {
 	it.each( [
@@ -19,6 +19,21 @@ describe( 'the play/pause button', () => {
 		'with autoplay %s and the setting %s: %s',
 		( autoplay, showPlayPause, expected ) => {
 			expect( showsPlayPause( { autoplay, showPlayPause } ) ).toBe(
+				expected
+			);
+		}
+	);
+
+	it.each( [
+		[ true, true, true ],
+		[ true, false, false ],
+		[ true, undefined, true ],
+		[ false, true, false ],
+		[ false, undefined, false ],
+	] )(
+		'visitors: with autoplay %s and the setting %s: %s',
+		( autoplay, showPlayPause, expected ) => {
+			expect( hasPlayPause( { autoplay, showPlayPause } ) ).toBe(
 				expected
 			);
 		}

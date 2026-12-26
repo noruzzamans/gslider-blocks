@@ -54,7 +54,7 @@ import {
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import nameBullets from './bulletNames';
 import captionClasses from './captionClasses';
-import { showsPlayPause } from './playPause';
+import { hasPlayPause } from './playPause';
 import { withSlideEffect } from './slideEffect';
 import { hasSlowZoom } from './slowZoom';
 import generateImageSliderStyle from './styling';
@@ -229,12 +229,12 @@ export default function Edit( {
 	const trimmedGlobalClass = globalClass?.trim();
 
 	const swiperInstanceRef = useRef< Swiper | null >( null );
-	const hasPlayPause = showsPlayPause( attributes );
+	const showsButton = hasPlayPause( attributes );
 	const {
 		isPaused,
 		toggle: togglePreview,
 		reset: resetPreview,
-	} = usePausedPreview( swiperInstanceRef, hasPlayPause );
+	} = usePausedPreview( swiperInstanceRef, showsButton );
 
 	/** Block props for container */
 	const blockProps = useBlockProps( {
@@ -897,7 +897,7 @@ export default function Edit( {
 						aria-label={ __( 'Image Slider', 'gslider-blocks' ) }
 						{ ...( globalID && { id: globalID } ) }
 					>
-						{ hasPlayPause && (
+						{ showsButton && (
 							<PlayPauseButton
 								labelPause={ __(
 									'Pause carousel',

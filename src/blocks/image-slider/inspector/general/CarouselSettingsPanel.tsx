@@ -2,7 +2,7 @@ import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl } from '@wordpress/components';
 import ResponsiveRangeControl from '@Components/responsive-range-control';
 import { setLoop, setRewind, setStopOnLastSlide } from '../../lastSlide';
-import { setAutoplay } from '../../playPause';
+import { hasPlayPause, setAutoplay } from '../../playPause';
 import { showsSingleSlide } from '../../slideEffect';
 import type { PanelProps } from '../../types';
 
@@ -217,7 +217,7 @@ const CarouselSettingsPanel = ( {
 						'Visitors who use a keyboard or a touch screen need it to stop the slides.',
 						'gslider-blocks'
 					) }
-					checked={ showPlayPause === true }
+					checked={ hasPlayPause( attributes ) }
 					onChange={ ( value ) =>
 						setAttributes( { showPlayPause: value } )
 					}

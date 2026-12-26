@@ -109,6 +109,15 @@ const captionsBelow = ( attributes ) => [
 	} ) ),
 ];
 
+/** Saved by version 1.2.3 with autoplay, but a slide each second. */
+const AUTOPLAY_1_2_3 = readFileSync(
+	new URL(
+		'../../../src/blocks/image-slider/test/fixtures/content/1.2.3-carousel.html',
+		import.meta.url
+	),
+	'utf8'
+).replaceAll( ':60000', ':1000' );
+
 const PARAGRAPH =
 	'<!-- wp:paragraph --><p>Text beside the slider</p><!-- /wp:paragraph -->';
 
@@ -174,6 +183,10 @@ const PAGES = {
 			},
 		],
 	],
+	// Saved before the button. filters.php keeps it off on
+	// the second page.
+	'image-autoplay-released': [ AUTOPLAY_1_2_3 ],
+	'image-autoplay-released-off': [ AUTOPLAY_1_2_3 ],
 	'image-links-loop': [
 		[
 			'image-slider',

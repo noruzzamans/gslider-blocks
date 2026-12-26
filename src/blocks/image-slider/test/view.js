@@ -709,6 +709,57 @@ describe( 'view script of the Image Slider', () => {
 			expect( buttonOf( wrapper ).children ).toHaveLength( 2 );
 		} );
 
+		describe( 'in a slider that was saved without one', () => {
+			const old = ( attributes = 'data-play-pause="auto"' ) =>
+				saved( '1.2.3-default.html', { delay: 3000 } ).replace(
+					'<div ',
+					`<div ${ attributes } `
+				);
+
+			it( 'adds it as the first element', () => {
+				const wrapper = load(
+					old( `${ LABELS } data-play-pause="auto"` )
+				);
+				const button = buttonOf( wrapper );
+				expect(
+					wrapper.querySelector( '.swiper' ).firstElementChild
+				).toBe( button );
+				expect( nameOf( wrapper ) ).toBe( 'Pausar' );
+				button.click();
+				expect( isRunning() ).toBe( false );
+				button.click();
+				expect( isRunning() ).toBe( true );
+			} );
+
+			it( 'adds it once', () => {
+				const actions = [];
+				window.wp = {
+					hooks: {
+						addAction: ( ...action ) => actions.push( action ),
+					},
+				};
+				const wrapper = load( old() );
+				actions.forEach( ( [ , , run ] ) => run() );
+				changeMotion( true );
+				changeMotion( false );
+				actions.forEach( ( [ , , run ] ) => run() );
+				expect(
+					wrapper.querySelectorAll( '.gslider-play-pause' )
+				).toHaveLength( 1 );
+			} );
+
+			it( 'adds none unless the page asks for it', () => {
+				expect( buttonOf( load( old( '' ) ) ) ).toBeNull();
+			} );
+
+			it( 'keeps a button that was saved', () => {
+				const wrapper = load( withButton( 'data-play-pause="auto"' ) );
+				expect(
+					wrapper.querySelectorAll( '.gslider-play-pause' )
+				).toHaveLength( 1 );
+			} );
+		} );
+
 		it( 'hides it with reduced motion', () => {
 			isReduced = true;
 			expect( buttonOf( load( withButton() ) ).hidden ).toBe( true );

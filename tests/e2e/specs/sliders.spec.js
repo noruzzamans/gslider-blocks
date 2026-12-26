@@ -1020,6 +1020,36 @@ test.describe( 'an image slider with autoplay stands still', () => {
 		await expectMoves( slider );
 	} );
 
+	test( 'after a press on the button that an older slider gets', async ( {
+		page,
+		browserName,
+	} ) => {
+		const slider = await open(
+			page,
+			'image-autoplay-released',
+			'image-slider'
+		);
+		const button = slider.root.locator( '.gslider-play-pause' );
+		await page.mouse.move( 0, 0 );
+		await expectMoves( slider );
+		await slider.root.evaluate( ( element ) => {
+			const before = document.createElement( 'button' );
+			element.before( before );
+			before.focus();
+		} );
+		await page.keyboard.press(
+			browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
+		);
+		await expect( button ).toBeFocused();
+		await page.keyboard.press( 'Enter' );
+		await expect( button ).toHaveAccessibleName( 'Play carousel' );
+		await button.blur();
+		await expectStill( page, slider );
+
+		await open( page, 'image-autoplay-released-off', 'image-slider' );
+		await expect( button ).toHaveCount( 0 );
+	} );
+
 	test( 'after a press on its button, until the next one', async ( {
 		page,
 		browserName,

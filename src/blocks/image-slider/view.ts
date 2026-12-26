@@ -11,7 +11,7 @@ import hasKeyboardControls from '@Carousel/keyboardControls';
 import { applyA11yLabels, readLabels } from '@Carousel/labels';
 import getMotionControl from '@Carousel/motionControl';
 import initPlayPause from '@Carousel/playPause';
-import { namePlayPause } from '@Carousel/playPauseNames';
+import { createPlayPause, namePlayPause } from '@Carousel/playPauseNames';
 import { bindSlideHash, revealHashedSlide } from '@Carousel/slideHash';
 import initSlideVisibility from '@Carousel/slideVisibility';
 import type { Device, SwiperElement } from '@Carousel/types';
@@ -350,9 +350,17 @@ document.addEventListener( 'DOMContentLoaded', () => {
 						initAllSlides( swiperEl, reachAll );
 						keepFocusedSlideInView( swiperEl );
 
-						const playPause = swiperEl.querySelector< HTMLElement >(
+						let playPause = swiperEl.querySelector< HTMLElement >(
 							'.gslider-play-pause'
 						);
+						if (
+							! playPause &&
+							sliderContainer.dataset.playPause === 'auto'
+						) {
+							// Saved without the choice (RuntimePlayPause.php).
+							playPause = createPlayPause();
+							swiperEl.prepend( playPause );
+						}
 						if ( playPause ) {
 							namePlayPause(
 								playPause,
