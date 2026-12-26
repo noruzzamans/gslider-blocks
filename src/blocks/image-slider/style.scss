@@ -2,6 +2,7 @@
 @use "../../carousel/styles/embed-video";
 @use "../../carousel/styles/focus-ring" as *;
 @use "../../carousel/styles/hit-area";
+@use "../../carousel/styles/ken-burns";
 @use "../../carousel/styles/pre-init";
 
 /*
@@ -427,3 +428,16 @@
 		}
 	}
 }
+
+$zoomed-image: ".gslider-image-item img:not(.gslider-embed-video-poster)";
+
+// A slide that is dragged into view has the size its zoom starts with.
+@media (prefers-reduced-motion: no-preference) {
+
+	.gslider-image-slider-wrapper.has-ken-burns .swiper-initialized #{$zoomed-image} {
+		transform: var(--gslider-slow-zoom-rest, none);
+		transform-origin: var(--gslider-ken-burns-origin, center);
+	}
+}
+
+@include ken-burns.styles(".gslider-image-slider-wrapper", $zoomed-image);

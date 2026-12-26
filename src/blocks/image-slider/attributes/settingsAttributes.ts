@@ -85,6 +85,20 @@ const settingsAttributes = {
 		type: 'string',
 		default: 'slide',
 	},
+	/** Slow zoom on the active slide: `none`, `in` or `out`. */
+	kenBurnsEffect: {
+		type: 'string',
+		default: 'none',
+	},
+	/** The larger scale of that zoom. */
+	kenBurnsScale: {
+		type: 'object',
+		default: {
+			Desktop: 1.15,
+			Tablet: 1.15,
+			Mobile: 1.15,
+		},
+	},
 	mousewheelControl: {
 		type: 'boolean',
 		default: false,

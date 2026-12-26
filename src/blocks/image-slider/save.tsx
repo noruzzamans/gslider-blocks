@@ -3,6 +3,7 @@ import { resolveAlt } from '@Carousel/imageAlt';
 import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
 import renderSVG from '@Utils/savedIcon';
 import captionClasses from './captionClasses';
+import { hasSlowZoom } from './slowZoom';
 import type { Device, SaveProps, SliderImage } from './types';
 
 // Same strict ID shapes view.js accepts, a tampered ID renders the plain image instead of a dead facade
@@ -81,7 +82,9 @@ export default function Save( { attributes }: SaveProps ) {
 				: ''
 		}${
 			trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : ''
-		}${ captionClasses( attributes ) }`,
+		}${ captionClasses( attributes ) }${
+			hasSlowZoom( attributes ) ? ' has-ken-burns' : ''
+		}`,
 		...( globalID ? { id: globalID } : {} ),
 	} );
 

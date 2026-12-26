@@ -661,6 +661,54 @@ describe( 'view script of the Image Slider', () => {
 		);
 	} );
 
+	describe( 'with a slow zoom', () => {
+		const zooming = ( wrapper ) =>
+			[ ...wrapper.querySelectorAll( '.swiper-slide' ) ].flatMap(
+				( slide, index ) =>
+					slide.classList.contains( 'is-ken-burns-active' )
+						? [ index ]
+						: []
+			);
+		const withZoom = () => {
+			const wrapper = document.createElement( 'div' );
+			wrapper.innerHTML = saved( '1.2.3-default.html' );
+			wrapper.firstElementChild.classList.add( 'has-ken-burns' );
+			return wrapper.innerHTML;
+		};
+		const goTo = ( index ) => {
+			const { swiper } = last();
+			swiper.params.slidesPerView = 1;
+			swiper.touchEventsData = { isTouched: false };
+			swiper.activeIndex = index;
+			swiper.emit( 'slideChange' );
+			swiper.emit( 'transitionEnd' );
+		};
+
+		it( 'binds each Swiper once, also when the slider starts again', () => {
+			const wrapper = load( withZoom() );
+			const count = () =>
+				last().swiper.on.mock.calls.filter(
+					( [ event ] ) => event === 'slideResetTransitionEnd'
+				).length;
+			expect( count() ).toBe( 1 );
+			goTo( 1 );
+			expect( zooming( wrapper ) ).toEqual( [ 1 ] );
+
+			changeMotion( true );
+			changeMotion( false );
+			expect( created ).toHaveLength( 2 );
+			expect( count() ).toBe( 1 );
+			goTo( 0 );
+			expect( zooming( wrapper ) ).toEqual( [ 0 ] );
+		} );
+
+		it( 'does nothing without the class', () => {
+			const wrapper = load( saved( '1.2.3-default.html' ) );
+			goTo( 1 );
+			expect( zooming( wrapper ) ).toEqual( [] );
+		} );
+	} );
+
 	it( 'names the controls in the language of the site', () => {
 		const wrapper = load(
 			saved( '1.1.9-default.html', { delay: 3000 } ).replace(

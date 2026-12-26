@@ -20,7 +20,8 @@ import iconLibrary from '../../../../assets/icon-library/font-awesome.json';
 import attributes from '../attributes';
 import metadata from '../block.json';
 import save from '../save';
-import { savedCases } from './fixtures/cases';
+import styling from '../styling';
+import cases, { savedCases } from './fixtures/cases';
 import { expectFrozenFile } from '../../../test/helpers/frozenFile';
 import {
 	openSavedContent,
@@ -82,6 +83,35 @@ describe( 'Image Slider save', () => {
 			expect( linked.outerHTML ).toBe(
 				wrapperWith( image, settings ).outerHTML
 			);
+		}
+	);
+
+	it.each( [ undefined, 'none', '', 'zoom', true ] )(
+		'prints the same markup and style with %s as slow zoom',
+		( kenBurnsEffect ) => {
+			const settings = { showCaption: ALL_DEVICES, globalClass: 'mine' };
+			const changed = { ...settings, kenBurnsEffect };
+			expect( wrapperWith( {}, changed ).outerHTML ).toBe(
+				wrapperWith( {}, settings ).outerHTML
+			);
+			const style = cases.find( ( { name } ) => name === 'defaults' );
+			expect( styling( { ...style.attributes, kenBurnsEffect } ) ).toBe(
+				styling( style.attributes )
+			);
+		}
+	);
+
+	it.each( [ 'in', 'out' ] )(
+		'adds one class at the end for the slow zoom %s',
+		( kenBurnsEffect ) => {
+			const settings = { globalClass: 'mine' };
+			const plain = wrapperWith( {}, settings );
+			const wrapper = wrapperWith( {}, { ...settings, kenBurnsEffect } );
+			expect( wrapper.className ).toBe(
+				`${ plain.className } has-ken-burns`
+			);
+			wrapper.className = plain.className;
+			expect( wrapper.outerHTML ).toBe( plain.outerHTML );
 		}
 	);
 

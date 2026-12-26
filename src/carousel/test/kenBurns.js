@@ -61,6 +61,28 @@ describe( 'bindKenBurns', () => {
 		expect( zooming( swiper ) ).toEqual( [ 1 ] );
 	} );
 
+	it.each( [
+		[ 'goes back slowly in a slide that stays in view', true, 1 ],
+		[ 'just stops in a slide that is out of view', false, 0 ],
+	] )( '%s', ( name, isVisible, count ) => {
+		const swiper = makeSwiper();
+		const [ slide ] = swiper.slides;
+		const image = document.createElement( 'img' );
+		image.style.transform = 'scale(1.1)';
+		image.animate = jest.fn();
+		slide.append( image );
+		slide.classList.toggle( 'swiper-slide-visible', isVisible );
+		slide.getAnimations = () => [
+			{ animationName: 'gslider-ken-burns', effect: { target: image } },
+			{ animationName: 'other', effect: { target: slide } },
+		];
+		bindKenBurns( swiper );
+		swiper.goTo( 1 );
+		swiper.emit( 'slideChangeTransitionEnd' );
+		expect( zooming( swiper ) ).toEqual( [ 1 ] );
+		expect( image.animate ).toHaveBeenCalledTimes( count );
+	} );
+
 	it( 'keeps both while a visitor holds the slides in the middle of a transition', () => {
 		const swiper = makeSwiper();
 		bindKenBurns( swiper );

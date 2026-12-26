@@ -261,6 +261,24 @@ describe( 'Old content of the Image Slider', () => {
 		expect( again.resaved ).toBe( resaved );
 	} );
 
+	it.each( [ 'slow-zoom-in', 'slow-zoom-out-autoplay' ] )(
+		'keeps the zoom of %s when WordPress filtered it',
+		( name ) => {
+			const content = fs
+				.readFileSync(
+					path.join( __dirname, 'fixtures/save', `${ name }.html` ),
+					'utf8'
+				)
+				.trim();
+			const opened = openSavedContent(
+				content.replaceAll( ' tabindex="0"', '' )
+			);
+			expect( opened.isValid ).toBe( true );
+			expect( opened.attributes.kenBurnsEffect ).toMatch( /^(in|out)$/ );
+			expect( opened.resaved ).toBe( content );
+		}
+	);
+
 	// WordPress 6.6 and older add noopener to each link with a target.
 	it.each(
 		[

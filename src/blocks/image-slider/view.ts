@@ -4,6 +4,7 @@ import { initEmbedVideos, stopEmbedAutoplay } from '@Carousel/embedVideo';
 import { fitLoop, keepSwipeInOrder } from '@Carousel/fitColumns';
 import initFocusHold from '@Carousel/focusHold';
 import { keepFocusedSlideInView } from '@Carousel/focusScroll';
+import bindKenBurns from '@Carousel/kenBurns';
 import hasKeyboardControls from '@Carousel/keyboardControls';
 import { applyA11yLabels, readLabels } from '@Carousel/labels';
 import getMotionControl from '@Carousel/motionControl';
@@ -243,6 +244,9 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		keepLoopOrder( swiper );
 		rewindByKeyboard( swiper, sliderContainer );
 		nameBullets( swiper );
+		if ( sliderContainer.classList.contains( 'has-ken-burns' ) ) {
+			bindKenBurns( swiper );
+		}
 
 		if ( isHeld ) {
 			swiper.autoplay?.stop();
