@@ -159,6 +159,64 @@ describe( 'Image Slider: a new choice in the gallery', () => {
 		} );
 	} );
 
+	describe( 'with slides whose ID is made up', () => {
+		const copy = {
+			...slide,
+			id: 1766730000000.25,
+			alt: 'Copy',
+			textEdited: true,
+			altDecorative: false,
+			hidden: true,
+			videoSource: 'file',
+			videoFileUrl: 'https://example.com/film.mp4',
+			videoFileId: 28,
+			videoPlayback: 'background',
+		};
+		const ids = ( slides ) => slides.map( ( { id } ) => id );
+
+		it( 'keeps a copy behind its original, with all its settings', () => {
+			const merged = mergeGallerySelection(
+				[ 1, 2, 3 ].map( fromLibrary ),
+				[ slide, copy, fromLibrary( 2 ) ]
+			);
+			expect( ids( merged ) ).toEqual( [ 1, copy.id, 2, 3 ] );
+			expect( merged[ 1 ] ).toBe( copy );
+			expect( merged[ 0 ] ).not.toHaveProperty( 'videoPlayback' );
+		} );
+
+		it( 'keeps a copy whose original is taken out', () => {
+			const images = [ fromLibrary( 2 ), slide, copy, fromLibrary( 3 ) ];
+			expect(
+				ids(
+					mergeGallerySelection( [ 2, 3 ].map( fromLibrary ), images )
+				)
+			).toEqual( [ 2, copy.id, 3 ] );
+		} );
+
+		it( 'keeps an ID without a fraction, which is the time', () => {
+			const whole = { ...copy, id: 1766730000000 };
+			expect(
+				ids(
+					mergeGallerySelection(
+						[ fromLibrary( 1 ) ],
+						[ slide, whole ]
+					)
+				)
+			).toEqual( [ 1, whole.id ] );
+		} );
+
+		it( 'takes out a slide of the library, a large ID too', () => {
+			expect(
+				ids(
+					mergeGallerySelection(
+						[ fromLibrary( 1 ) ],
+						[ slide, fromLibrary( 4294967295 ) ]
+					)
+				)
+			).toEqual( [ 1 ] );
+		} );
+	} );
+
 	it( 'adds no key for a setting the slide does not have', () => {
 		const [ merged ] = mergeGallerySelection(
 			[ fromLibrary( 1 ) ],
