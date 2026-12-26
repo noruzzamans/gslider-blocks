@@ -14,15 +14,18 @@ import {
 	onReducedMotionChange,
 } from '@Utils/animation-utils';
 import getMotionControl from './motionControl';
+import type { SwiperElement } from './types';
 
 /**
  * Bind the play/pause button of one carousel.
  *
- * @param {HTMLElement} sliderContainer The `.gslider-post-carousel-wrapper`.
+ * @param sliderContainer The `.gslider-post-carousel-wrapper`.
  */
-const initPlayPause = ( sliderContainer ) => {
-	const button = sliderContainer.querySelector( '.gslider-play-pause' );
-	const swiperEl = button?.closest( '.swiper' );
+const initPlayPause = ( sliderContainer: HTMLElement ) => {
+	const button = sliderContainer.querySelector< HTMLElement >(
+		'.gslider-play-pause'
+	);
+	const swiperEl = button?.closest< SwiperElement >( '.swiper' );
 	if ( ! button || ! swiperEl ) {
 		return;
 	}
@@ -37,7 +40,7 @@ const initPlayPause = ( sliderContainer ) => {
 		sliderContainer.classList.toggle( 'is-paused', paused );
 		button.setAttribute(
 			'aria-label',
-			paused ? button.dataset.labelPlay : button.dataset.labelPause
+			paused ? button.dataset.labelPlay! : button.dataset.labelPause!
 		);
 	};
 
@@ -59,7 +62,7 @@ const initPlayPause = ( sliderContainer ) => {
 	button.addEventListener( 'click', () => ( paused ? play() : pause() ) );
 
 	// Nothing moves under reduced motion, so there is nothing to pause.
-	const syncReducedMotion = ( reduceMotion ) => {
+	const syncReducedMotion = ( reduceMotion: boolean ) => {
 		button.hidden = reduceMotion;
 		if ( reduceMotion ) {
 			paused = false;

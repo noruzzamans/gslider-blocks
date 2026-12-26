@@ -1,4 +1,5 @@
 import type { ShadowValues } from '@Components/box-shadow-control';
+import type { Swiper } from 'swiper/types';
 import type { AttributeValue, Device, Responsive } from '@Utils/types';
 import type carouselAttributes from './attributes/carouselAttributes';
 import type globalAttributes from './attributes/globalAttributes';
@@ -77,6 +78,9 @@ export interface ResolvedCarousel {
 	/** Post Carousel layout, if any. */
 	layoutMode?: string;
 }
+
+/** The `.swiper` element. Swiper puts its instance on it. */
+export type SwiperElement = HTMLElement & { swiper?: Swiper };
 
 export type State = 'Normal' | 'Hover';
 

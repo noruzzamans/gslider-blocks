@@ -9,6 +9,81 @@
  * lightbox, their items, and on which devices it is on.
  */
 
+import type { SwiperConstructor } from '@Utils/animation-utils';
+import type { MotionControl } from './motionControl';
+import type { Device, SwiperElement } from './types';
+
+/** An option of the library, such as `counter`. */
+type Options = Record< string, unknown >;
+
+type LightboxEvent = 'open' | 'change' | 'beforeclose' | 'close';
+
+interface Lightbox {
+	setItems: ( items: LightboxItem[] ) => void;
+	open: ( index: number, options: { opener: HTMLElement } ) => boolean;
+	on: (
+		type: LightboxEvent,
+		listener: ( event: { detail: { index: number } } ) => void
+	) => void;
+	destroy: () => void;
+}
+
+/** What is used of the library. */
+export interface LightboxLibrary {
+	isSupported: () => boolean;
+	swiperEngine: ( options: { Swiper?: SwiperConstructor } ) => unknown;
+	createLightbox: ( options: Options ) => Lightbox;
+}
+
+/** An item of the library. */
+type LightboxItem = {
+	alt?: string;
+	thumb?: string;
+	/** The element of the slide that opens the item. */
+	opener?: HTMLElement;
+} & (
+	| { type: string; src: string; caption?: string }
+	| { type: string; src: string; poster?: string }
+	| { type: string; videoId: string; videoHash?: string; poster?: string }
+);
+
+interface LightboxEntry {
+	item: LightboxItem;
+	opener?: HTMLElement;
+	/** Number of the slide the item belongs to. */
+	slide: number;
+}
+
+/** What a callback of a block gets. */
+interface ShownEntry {
+	index: number;
+	slide: number;
+	opener?: HTMLElement;
+}
+
+type Callback = ( entry: ShownEntry ) => void;
+
+interface CollectSettings {
+	linkSelector: string;
+	embedSelector?: string | null;
+	skipSelector?: string | null;
+	showCaption?: ( link: HTMLElement ) => boolean;
+}
+
+interface BindSettings {
+	linkSelector?: string;
+	getEntries?: ( wrapper: HTMLElement, link: HTMLElement ) => LightboxEntry[];
+	isEnabled?: () => boolean;
+	options?:
+		| Options
+		| ( ( click: { wrapper: HTMLElement; link: HTMLElement } ) => Options );
+	motion?: MotionControl | null;
+	onOpen?: Callback;
+	onChange?: Callback;
+	onBeforeClose?: Callback;
+	onClose?: Callback;
+}
+
 /**
  * Attribute of a link that opens the lightbox, in the markup posts hold.
  * It names the library that came first; this is the one place it is written.
@@ -30,23 +105,26 @@ export const LEGACY_FLAG_ATTRIBUTE = 'data-gslider-legacy-lightbox';
 /** Who holds the motion of a slider while its lightbox is open. */
 const HOLD_REASON = 'lightbox';
 
-const DEVICES = [ 'Desktop', 'Tablet', 'Mobile' ];
+const DEVICES: Device[] = [ 'Desktop', 'Tablet', 'Mobile' ];
 
 /** Attribute Swiper gives each slide of a loop: its place before any move. */
 const LOOP_INDEX_ATTRIBUTE = 'data-swiper-slide-index';
 
 /** Wrappers that have their listener. */
-const boundWrappers = new WeakSet();
+const boundWrappers = new WeakSet< Element >();
 
 /**
  * The library, when this page can use it. Call it at click time: its script
  * is deferred, and no view script waits for it.
  *
- * @param {Window}   [view]   Window of the slider.
- * @param {Function} [Swiper] Swiper the lightbox would run on.
- * @return {Object|null} The library, or null.
+ * @param view   Window of the slider.
+ * @param Swiper Swiper the lightbox would run on.
+ * @return The library, or null.
  */
-export const getLightboxLibrary = ( view = window, Swiper = view?.Swiper ) => {
+export const getLightboxLibrary = (
+	view: Window | null = window,
+	Swiper = view?.Swiper
+) => {
 	const library = view?.ZenLightbox;
 	try {
 		return typeof library?.createLightbox === 'function' &&
@@ -63,12 +141,12 @@ export const getLightboxLibrary = ( view = window, Swiper = view?.Swiper ) => {
 /**
  * The translated labels that PHP printed on the wrapper.
  *
- * @param {Element} wrapper Slider wrapper.
- * @return {Object} Texts by label name; empty without a valid attribute.
+ * @param wrapper Slider wrapper.
+ * @return Texts by label name; empty without a valid attribute.
  */
-export const readLightboxLabels = ( wrapper ) => {
+export const readLightboxLabels = ( wrapper: Element ) => {
 	try {
-		const labels = JSON.parse( wrapper.getAttribute( LABELS_ATTRIBUTE ) );
+		const labels = JSON.parse( wrapper.getAttribute( LABELS_ATTRIBUTE )! );
 		return Array.isArray( labels ) || typeof labels !== 'object'
 			? {}
 			: Object.fromEntries(
@@ -84,10 +162,10 @@ export const readLightboxLabels = ( wrapper ) => {
 /**
  * The devices the lightbox is on for.
  *
- * @param {Element} wrapper Slider wrapper.
- * @return {string[]} Device names; all of them when none was saved.
+ * @param wrapper Slider wrapper.
+ * @return Device names; all of them when none was saved.
  */
-export const getLightboxDevices = ( wrapper ) => {
+export const getLightboxDevices = ( wrapper: Element ) => {
 	const saved = wrapper.getAttribute( DEVICES_ATTRIBUTE )?.trim();
 	return saved
 		? DEVICES.filter( ( device ) =>
@@ -100,12 +178,15 @@ export const getLightboxDevices = ( wrapper ) => {
  * An image item from a saved link. Addresses are passed on as saved: the
  * library checks each one.
  *
- * @param {Element} link              Link to an image file.
- * @param {Object}  [options]         Options.
- * @param {boolean} [options.caption] Whether to pass the caption.
- * @return {Object|null} Item, or null when the link opens no image.
+ * @param link            Link to an image file.
+ * @param options         Options.
+ * @param options.caption Whether to pass the caption.
+ * @return Item, or null when the link opens no image.
  */
-export const linkToItem = ( link, { caption = true } = {} ) => {
+export const linkToItem = (
+	link: HTMLElement,
+	{ caption = true }: { caption?: boolean } = {}
+): LightboxItem | null => {
 	const src = link.getAttribute( 'href' );
 	const type = link.getAttribute( 'data-type' ) || 'image';
 	if ( ! src || type !== 'image' ) {
@@ -132,19 +213,19 @@ const ADDRESS_ATTRIBUTES = [ 'src', 'data-src', 'data-lazy-src' ];
 /**
  * The address of an image of the slide, without a placeholder.
  *
- * @param {Element|null} image   Image.
- * @param {string}       [first] Address to take before those of the attributes.
- * @return {string|undefined} The first address of a web page or file.
+ * @param image Image.
+ * @param first Address to take before those of the attributes.
+ * @return The first address of a web page or file.
  */
-const getImageAddress = ( image, first ) =>
+const getImageAddress = ( image: HTMLImageElement | null, first?: string ) =>
 	[
 		first,
 		...ADDRESS_ATTRIBUTES.map( ( name ) => image?.getAttribute( name ) ),
-	].find( ( address ) => {
+	].find( ( address ): address is string => {
 		try {
 			return (
 				!! address &&
-				/^https?:$/.test( new URL( address, image.baseURI ).protocol )
+				/^https?:$/.test( new URL( address, image!.baseURI ).protocol )
 			);
 		} catch ( error ) {
 			return false;
@@ -152,12 +233,12 @@ const getImageAddress = ( image, first ) =>
 	} );
 
 /**
- * A video item from a saved video box, see embedVideo.js.
+ * A video item from a saved video box, see embedVideo.ts.
  *
- * @param {Element} box Video box.
- * @return {Object|null} Item, or null for another type or without an ID.
+ * @param box Video box.
+ * @return Item, or null for another type or without an ID.
  */
-export const embedToItem = ( box ) => {
+export const embedToItem = ( box: Element ): LightboxItem | null => {
 	const id = box.getAttribute( 'data-embed-id' );
 	if ( ! id ) {
 		return null;
@@ -179,14 +260,18 @@ export const embedToItem = ( box ) => {
 		default:
 			return null;
 	}
-	const poster = box.querySelector( '.gslider-embed-video-poster' );
+	const poster = box.querySelector< HTMLImageElement >(
+		'.gslider-embed-video-poster'
+	);
 	return {
 		...video,
 		poster: getImageAddress( poster ),
 		alt: poster?.getAttribute( 'alt' ) ?? undefined,
 		// Not `src` of the element: without an address that is the page itself.
 		thumb: getImageAddress( poster, poster?.currentSrc ),
-		opener: box.querySelector( '.gslider-embed-video-play' ) ?? undefined,
+		opener:
+			box.querySelector< HTMLElement >( '.gslider-embed-video-play' ) ??
+			undefined,
 	};
 };
 
@@ -198,24 +283,24 @@ export const embedToItem = ( box ) => {
  * that is the order, and `slide` is a number for slideToLoop(). Otherwise it
  * is the order of the page, and `slide` is one for slideTo().
  *
- * @param {Element}     wrapper                  Slider wrapper.
- * @param {Object}      settings                 What the block passes.
- * @param {string}      settings.linkSelector    Links to image files.
- * @param {string|null} [settings.embedSelector] Video boxes.
- * @param {string|null} [settings.skipSelector]  Parts to leave out.
- * @param {Function}    [settings.showCaption]   `( link ) => boolean`: whether
- *                                               the caption of a link is passed.
- * @return {Array<{item: Object, opener: Element, slide: number}>} Entries.
+ * @param wrapper                Slider wrapper.
+ * @param settings               What the block passes.
+ * @param settings.linkSelector  Links to image files.
+ * @param settings.embedSelector Video boxes.
+ * @param settings.skipSelector  Parts to leave out.
+ * @param settings.showCaption   `( link ) => boolean`: whether
+ *                               the caption of a link is passed.
+ * @return Entries.
  */
 export const collectItems = (
-	wrapper,
+	wrapper: HTMLElement,
 	{
 		linkSelector,
 		embedSelector = null,
 		skipSelector = null,
 		showCaption = () => true,
-	}
-) => {
+	}: CollectSettings
+): LightboxEntry[] => {
 	const track = wrapper.querySelector( '.swiper-wrapper' );
 	const slides = [ ...( track?.children ?? [] ) ].filter( ( child ) =>
 		child.matches( '.swiper-slide' )
@@ -231,24 +316,24 @@ export const collectItems = (
 		const slide = isLoop
 			? Number( slideEl.getAttribute( LOOP_INDEX_ATTRIBUTE ) )
 			: position;
-		return [ ...slideEl.querySelectorAll( selector ) ].flatMap(
-			( element ) => {
-				if (
-					// A slider inside a slide has its own lightbox.
-					element.closest( '.swiper-wrapper' ) !== track ||
-					( skipSelector && element.closest( skipSelector ) )
-				) {
-					return [];
-				}
-				const item =
-					embedSelector && element.matches( embedSelector )
-						? embedToItem( element )
-						: linkToItem( element, {
-								caption: !! showCaption( element ),
-						  } );
-				return item ? [ { item, opener: item.opener, slide } ] : [];
+		return [
+			...slideEl.querySelectorAll< HTMLElement >( selector ),
+		].flatMap( ( element ) => {
+			if (
+				// A slider inside a slide has its own lightbox.
+				element.closest( '.swiper-wrapper' ) !== track ||
+				( skipSelector && element.closest( skipSelector ) )
+			) {
+				return [];
 			}
-		);
+			const item =
+				embedSelector && element.matches( embedSelector )
+					? embedToItem( element )
+					: linkToItem( element, {
+							caption: !! showCaption( element ),
+					  } );
+			return item ? [ { item, opener: item.opener, slide } ] : [];
+		} );
 	} );
 	return entries.sort( ( a, b ) => a.slide - b.slide );
 };
@@ -256,11 +341,11 @@ export const collectItems = (
 /**
  * Whether two option objects hold the same values.
  *
- * @param {Object} a Options.
- * @param {Object} b Options.
- * @return {boolean} True when every own key has the same value in both.
+ * @param a Options.
+ * @param b Options.
+ * @return True when every own key has the same value in both.
  */
-const isSame = ( a, b ) => {
+const isSame = ( a: Options, b: Options ) => {
 	const keys = Object.keys( a );
 	return (
 		keys.length === Object.keys( b ).length &&
@@ -277,20 +362,20 @@ const isSame = ( a, b ) => {
  * `allowClick` alone does not tell: in a slider that cannot be dragged,
  * Swiper sets it to false for any movement while the button is down.
  *
- * @param {Element} link Link.
- * @return {boolean} True after a drag.
+ * @param link Link.
+ * @return True after a drag.
  */
-const isAfterDrag = ( link ) => {
-	const swiper = link.closest( '.swiper' )?.swiper;
+const isAfterDrag = ( link: Element ) => {
+	const swiper = link.closest< SwiperElement >( '.swiper' )?.swiper;
 	return !! swiper?.allowTouchMove && swiper.allowClick === false;
 };
 
 /**
  * Cancel a click and keep it from every other listener.
  *
- * @param {Event} event Click.
+ * @param event Click.
  */
-const takeClick = ( event ) => {
+const takeClick = ( event: Event ) => {
 	event.preventDefault();
 	event.stopImmediatePropagation();
 };
@@ -302,29 +387,29 @@ const takeClick = ( event ) => {
  * that opens it, and the slide it belongs to. The callbacks get
  * `{ index, slide, opener }` of the entry that is shown.
  *
- * @param {Element}         wrapper                  Slider wrapper.
- * @param {Object}          [settings]               What the block passes.
- * @param {string}          [settings.linkSelector]  Links that open the lightbox.
- * @param {Function}        [settings.getEntries]    `( wrapper, link ) => entries`,
- *                                                   called at each click. By default
- *                                                   every link of the slider.
- * @param {Function}        [settings.isEnabled]     False leaves the click alone.
- * @param {Object|Function} [settings.options]       Options of the library, or
- *                                                   `( { wrapper, link } ) => options`,
- *                                                   called at each click.
- * @param {Object|null}     [settings.motion]        Motion control of the slider,
- *                                                   held while the lightbox is open.
- * @param {Function}        [settings.onOpen]        After the lightbox opened.
- * @param {Function}        [settings.onChange]      After it moved to another item.
- * @param {Function}        [settings.onBeforeClose] Before it closes, with focus
- *                                                   still in it. Not when a script
- *                                                   takes the dialog away.
- * @param {Function}        [settings.onClose]       After it closed.
- * @return {{destroy: Function}|null} Null when the wrapper is bound already
+ * @param wrapper                Slider wrapper.
+ * @param settings               What the block passes.
+ * @param settings.linkSelector  Links that open the lightbox.
+ * @param settings.getEntries    `( wrapper, link ) => entries`,
+ *                               called at each click. By default
+ *                               every link of the slider.
+ * @param settings.isEnabled     False leaves the click alone.
+ * @param settings.options       Options of the library, or
+ *                               `( { wrapper, link } ) => options`,
+ *                               called at each click.
+ * @param settings.motion        Motion control of the slider,
+ *                               held while the lightbox is open.
+ * @param settings.onOpen        After the lightbox opened.
+ * @param settings.onChange      After it moved to another item.
+ * @param settings.onBeforeClose Before it closes, with focus
+ *                               still in it. Not when a script
+ *                               takes the dialog away.
+ * @param settings.onClose       After it closed.
+ * @return Null when the wrapper is bound already
  *                                    or stays with the earlier lightbox.
  */
 export const bindSliderLightbox = (
-	wrapper,
+	wrapper: HTMLElement,
 	{
 		linkSelector = `a[${ LEGACY_GROUP_ATTRIBUTE }]`,
 		getEntries = ( slider ) => collectItems( slider, { linkSelector } ),
@@ -335,7 +420,7 @@ export const bindSliderLightbox = (
 		onChange,
 		onBeforeClose,
 		onClose,
-	} = {}
+	}: BindSettings = {}
 ) => {
 	if (
 		boundWrappers.has( wrapper ) ||
@@ -349,30 +434,30 @@ export const bindSliderLightbox = (
 	// The one there is now. A theme may put another version in its place
 	// later, and the lightbox must not run on that one.
 	let Swiper = view?.Swiper;
-	let lightbox = null;
-	let usedOptions = null;
-	let entries = [];
-	let openedBy = null;
+	let lightbox: Lightbox | null = null;
+	let usedOptions: Options | null = null;
+	let entries: LightboxEntry[] = [];
+	let openedBy: HTMLElement | null = null;
 	let isHolding = false;
 
 	const release = () => {
 		if ( isHolding ) {
 			isHolding = false;
-			motion.release( HOLD_REASON );
+			motion!.release( HOLD_REASON );
 		}
 	};
 
 	/**
 	 * The lightbox of this slider: the one there is, unless an option changed.
 	 *
-	 * @param {Object} library Library.
-	 * @param {Object} given   Options of this open.
-	 * @return {Object} Lightbox.
+	 * @param library Library.
+	 * @param given   Options of this open.
+	 * @return Lightbox.
 	 */
-	const getLightbox = ( library, given ) => {
+	const getLightbox = ( library: LightboxLibrary, given: Options ) => {
 		// The caller sets these three itself.
 		const { engine, labels, returnFocus, ...own } = given ?? {};
-		if ( lightbox && isSame( own, usedOptions ) ) {
+		if ( lightbox && isSame( own, usedOptions! ) ) {
 			return lightbox;
 		}
 		lightbox?.destroy();
@@ -389,9 +474,9 @@ export const bindSliderLightbox = (
 
 		// One listener for each step: when a callback of the block throws,
 		// the library goes on with the next listener.
-		const tell = ( type, callback ) => {
+		const tell = ( type: LightboxEvent, callback?: Callback ) => {
 			if ( callback ) {
-				lightbox.on( type, ( { detail: { index } } ) => {
+				lightbox!.on( type, ( { detail: { index } } ) => {
 					const { slide, opener } = entries[ index ];
 					callback( { index, slide, opener } );
 				} );
@@ -418,7 +503,7 @@ export const bindSliderLightbox = (
 		return lightbox;
 	};
 
-	const openFromClick = ( event ) => {
+	const openFromClick = ( event: MouseEvent ) => {
 		if (
 			event.button !== 0 ||
 			event.ctrlKey ||
@@ -428,7 +513,9 @@ export const bindSliderLightbox = (
 		) {
 			return;
 		}
-		const link = event.target.closest?.( linkSelector );
+		const link = ( event.target as Element ).closest?.< HTMLElement >(
+			linkSelector
+		);
 		if ( ! link || ! wrapper.contains( link ) || ! isEnabled() ) {
 			return;
 		}
@@ -465,7 +552,7 @@ export const bindSliderLightbox = (
 		}
 	};
 
-	const onClick = ( event ) => {
+	const onClick = ( event: MouseEvent ) => {
 		try {
 			openFromClick( event );
 		} catch ( error ) {

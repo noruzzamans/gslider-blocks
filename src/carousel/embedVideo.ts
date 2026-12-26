@@ -12,8 +12,20 @@
  * GSlider\Carousel\EmbedVideoBuilder.
  */
 
+import type { Swiper } from 'swiper/types';
+import type { SwiperElement } from './types';
+
+/** A player of another site. */
+interface EmbedVideo {
+	idPattern: RegExp;
+	getSrc: ( id: string ) => string;
+	title: string;
+	origin: string;
+	pauseMessage: Record< string, string >;
+}
+
 // Privacy friendly players, the ID pattern blocks unsafe values in the iframe src
-export const EMBED_VIDEOS = {
+export const EMBED_VIDEOS: Record< string, EmbedVideo > = {
 	youtube: {
 		idPattern: /^[\w-]{11}$/,
 		getSrc: ( id ) => {
@@ -52,10 +64,12 @@ const FILE_PATTERN = /^https?:\/\/[^\s"'<>]+$/i;
  * youtu.be links), Vimeo (with the hash of an unlisted video) or a video file
  * (mp4, webm, ogg, mov). Mirrors EmbedVideoBuilder::parse().
  *
- * @param {string} value Link from the product field.
- * @return {{type: string, id: string}|null} Provider and ID, or null.
+ * @param value Link from the product field.
+ * @return Provider and ID, or null.
  */
-export const parseVideo = ( value ) => {
+export const parseVideo = (
+	value: unknown
+): { type: string; id: string } | null => {
 	const text = String( value || '' ).trim();
 	let url;
 	try {
@@ -110,24 +124,24 @@ export const parseVideo = ( value ) => {
 /**
  * Pause every embed video of one slide.
  *
- * @param {Element} slide - Slide.
+ * @param slide - Slide.
  */
-const pauseSlideVideos = ( slide ) => {
+const pauseSlideVideos = ( slide: Element ) => {
 	// A video file can always take a pause
 	slide
-		.querySelectorAll( '.gslider-embed-video video' )
+		.querySelectorAll< HTMLVideoElement >( '.gslider-embed-video video' )
 		.forEach( ( video ) => video.pause() );
 
 	slide
-		.querySelectorAll( '.gslider-embed-video iframe' )
+		.querySelectorAll< HTMLIFrameElement >( '.gslider-embed-video iframe' )
 		.forEach( ( iframe ) => {
 			// A player can not take a pause command until it has loaded and answered, so remove it and restore facade
 			if ( ! iframe.dataset.loaded || ! iframe.dataset.ready ) {
 				const box = iframe.parentElement;
-				const playBtn = box?.querySelector(
+				const playBtn = box?.querySelector< HTMLElement >(
 					'.gslider-embed-video-play'
 				);
-				const posterEl = box?.querySelector(
+				const posterEl = box?.querySelector< HTMLElement >(
 					'.gslider-embed-video-poster'
 				);
 				if ( playBtn ) {
@@ -141,7 +155,7 @@ const pauseSlideVideos = ( slide ) => {
 			}
 
 			const embed =
-				EMBED_VIDEOS[ iframe.parentElement.dataset.embedType ];
+				EMBED_VIDEOS[ iframe.parentElement!.dataset.embedType! ];
 			iframe.contentWindow?.postMessage(
 				JSON.stringify( embed.pauseMessage ),
 				embed.origin
@@ -152,10 +166,10 @@ const pauseSlideVideos = ( slide ) => {
 /**
  * Pause the embed videos on slides that left the view, players load only after a play click.
  *
- * @param {Object} swiper - Swiper instance of this slider.
- * @return {boolean} True when a started video is still in view.
+ * @param swiper - Swiper instance of this slider.
+ * @return True when a started video is still in view.
  */
-export const pauseEmbedVideos = ( swiper ) => {
+export const pauseEmbedVideos = ( swiper: Swiper ) => {
 	const visibleCount = swiper.slidesPerViewDynamic();
 	let hasVisibleVideo = false;
 
@@ -182,15 +196,18 @@ export const pauseEmbedVideos = ( swiper ) => {
 };
 
 // Blocked or failed embeds fire load too, so a pending player gets a bounded wake timeout
-const embedWakeTimers = new WeakMap();
+const embedWakeTimers = new WeakMap<
+	HTMLIFrameElement,
+	ReturnType< typeof setTimeout >
+>();
 
 /**
  * Pause players that left the view and resume the slider autoplay once none is visible.
  * A resize runs the same pass, because a breakpoint can push a video off-screen without changing the active slide.
  *
- * @param {Object} swiper - Swiper instance of this slider.
+ * @param swiper - Swiper instance of this slider.
  */
-export const syncEmbedVideos = ( swiper ) => {
+export const syncEmbedVideos = ( swiper: Swiper ) => {
 	const hasVisibleVideo = pauseEmbedVideos( swiper );
 
 	// Visitor moved away from the video, so start the autoplay a play click stopped
@@ -207,9 +224,9 @@ export const syncEmbedVideos = ( swiper ) => {
  * Pause every embed video of the slider, also one in view, and end the stop of
  * the autoplay that came with it.
  *
- * @param {Object} swiper - Swiper instance of this slider.
+ * @param swiper - Swiper instance of this slider.
  */
-export const pauseAllEmbedVideos = ( swiper ) => {
+export const pauseAllEmbedVideos = ( swiper: Swiper ) => {
 	swiper.slides.forEach( pauseSlideVideos );
 	if ( swiper.el.dataset.embedAutoplayStopped ) {
 		delete swiper.el.dataset.embedAutoplayStopped;
@@ -222,10 +239,10 @@ export const pauseAllEmbedVideos = ( swiper ) => {
 /**
  * Stop autoplay of the slider, so it does not slide away from the playing video.
  *
- * @param {HTMLElement} element - Element inside the video box.
+ * @param element - Element inside the video box.
  */
-export const stopEmbedAutoplay = ( element ) => {
-	const swiperElement = element.closest( '.swiper' );
+export const stopEmbedAutoplay = ( element: Element ) => {
+	const swiperElement = element.closest< SwiperElement >( '.swiper' );
 	if ( swiperElement?.swiper?.autoplay?.running ) {
 		swiperElement.swiper.autoplay.stop();
 		swiperElement.dataset.embedAutoplayStopped = 'true';
@@ -233,16 +250,16 @@ export const stopEmbedAutoplay = ( element ) => {
 };
 
 let listensForPlayers = false;
-const scopes = new Set();
+const scopes = new Set< string >();
 
 /**
  * Turn the facades inside one kind of block wrapper into players on click.
  * Each wrapper selector is set up once; the listeners are delegated, so
  * sliders added later work too.
  *
- * @param {string} scope Selector of the block wrapper, such as `.gslider-image-slider-wrapper`.
+ * @param scope Selector of the block wrapper, such as `.gslider-image-slider-wrapper`.
  */
-export const initEmbedVideos = ( scope ) => {
+export const initEmbedVideos = ( scope: string ) => {
 	if ( scopes.has( scope ) ) {
 		return;
 	}
@@ -253,13 +270,17 @@ export const initEmbedVideos = ( scope ) => {
 		// A player is marked ready only after it answers, so no command is lost on an unstarted iframe
 		window.addEventListener( 'message', ( event ) => {
 			document
-				.querySelectorAll( '.gslider-embed-video iframe[data-pending]' )
+				.querySelectorAll< HTMLIFrameElement >(
+					'.gslider-embed-video iframe[data-pending]'
+				)
 				.forEach( ( iframe ) => {
 					if ( iframe.contentWindow !== event.source ) {
 						return;
 					}
 					const embed =
-						EMBED_VIDEOS[ iframe.parentElement.dataset.embedType ];
+						EMBED_VIDEOS[
+							iframe.parentElement!.dataset.embedType!
+						];
 					if ( ! embed || event.origin !== embed.origin ) {
 						return;
 					}
@@ -306,7 +327,7 @@ export const initEmbedVideos = ( scope ) => {
 
 	// Delegated, so it also works for sliders added later
 	document.addEventListener( 'click', ( event ) => {
-		const button = event.target.closest(
+		const button = ( event.target as Element ).closest< HTMLElement >(
 			`${ scope } .gslider-embed-video-play`
 		);
 		// Swiper prevents the click that ends a drag
@@ -314,18 +335,19 @@ export const initEmbedVideos = ( scope ) => {
 			return;
 		}
 
-		const { embedType, embedId } = button.parentElement.dataset;
+		const { embedType, embedId } = button.parentElement!.dataset;
 
 		// A video file needs no host and can always take a pause
 		if ( embedType === 'file' ) {
 			if ( ! FILE_PATTERN.test( embedId || '' ) ) {
 				return;
 			}
-			const filePoster = button.parentElement.querySelector(
-				'.gslider-embed-video-poster'
-			);
+			const filePoster =
+				button.parentElement!.querySelector< HTMLElement >(
+					'.gslider-embed-video-poster'
+				);
 			const video = document.createElement( 'video' );
-			video.src = embedId;
+			video.src = embedId!;
 			video.controls = true;
 			video.autoplay = true;
 			video.playsInline = true;
@@ -339,16 +361,16 @@ export const initEmbedVideos = ( scope ) => {
 			return;
 		}
 
-		const embed = EMBED_VIDEOS[ embedType ];
-		if ( ! embed || ! embed.idPattern.test( embedId ) ) {
+		const embed = EMBED_VIDEOS[ embedType! ];
+		if ( ! embed || ! embed.idPattern.test( embedId! ) ) {
 			return;
 		}
 
-		const poster = button.parentElement.querySelector(
+		const poster = button.parentElement!.querySelector< HTMLElement >(
 			'.gslider-embed-video-poster'
 		);
 		const iframe = document.createElement( 'iframe' );
-		iframe.src = embed.getSrc( embedId );
+		iframe.src = embed.getSrc( embedId! );
 		iframe.title = embed.title;
 		iframe.allow =
 			'autoplay; encrypted-media; fullscreen; picture-in-picture';
@@ -367,7 +389,9 @@ export const initEmbedVideos = ( scope ) => {
 						if ( iframe.ownerDocument?.activeElement === iframe ) {
 							button.focus();
 						}
-						const swiper = iframe.closest( '.swiper' )?.swiper;
+						const swiper =
+							iframe.closest< SwiperElement >( '.swiper' )
+								?.swiper;
 						iframe.remove();
 						// Autoplay stopped for this video, so restart the slider now that it is gone
 						if ( swiper ) {

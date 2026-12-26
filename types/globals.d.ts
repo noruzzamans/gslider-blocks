@@ -14,6 +14,8 @@ interface Window {
 	wc?: { wcSettings?: WooCommerceSettings };
 	/** The script `assets/js/swiper-bundle.min.js`. */
 	Swiper?: import('../src/utils/animation-utils').SwiperConstructor;
+	/** The script `assets/js/zenlightbox.min.js`, where it is loaded. */
+	ZenLightbox?: import('../src/carousel/lightbox').LightboxLibrary;
 	/** Printed by `includes/Assets/AdminAssets.php`, in the editor only. */
 	GSliderBlocksData?: {
 		pluginUrl?: string;
@@ -30,6 +32,9 @@ interface WooCommerceSettings {
 }
 
 declare const wp: Window[ 'wp' ];
+
+/** From the script `assets/js/swiper-bundle.min.js`, on the page. */
+declare const Swiper: import('../src/utils/animation-utils').SwiperConstructor;
 
 /** From the vendored lightbox script, where it is loaded. */
 declare const refreshFsLightbox: ( () => void ) | undefined;

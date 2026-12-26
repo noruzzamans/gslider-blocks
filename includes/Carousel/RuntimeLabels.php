@@ -26,7 +26,7 @@ if ( ! class_exists( RuntimeLabels::class, false ) ) {
 	class RuntimeLabels {
 
 		/**
-		 * Attribute that src/carousel/labels.js reads.
+		 * Attribute that src/carousel/labels.ts reads.
 		 *
 		 * @since 1.2.5
 		 * @var string

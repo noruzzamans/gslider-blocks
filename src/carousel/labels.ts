@@ -6,6 +6,8 @@
  * in English without these. A page without them works as before.
  */
 
+import type { A11yOptions, SwiperOptions } from 'swiper/types';
+
 /** Attribute of a wrapper with the names, as JSON. */
 export const LABELS_ATTRIBUTE = 'data-gslider-labels';
 
@@ -19,17 +21,20 @@ const MESSAGES = {
 	slide: 'slideLabelMessage',
 };
 
+/** Names by key, such as `prev`. */
+type Labels = Partial< Record< string, string > >;
+
 /**
  * The names on a wrapper.
  *
- * @param {Element} element Slider wrapper.
- * @return {Object} Names by key. Empty when there are none.
+ * @param element Slider wrapper.
+ * @return Names by key. Empty when there are none.
  */
-export const readLabels = ( element ) => {
+export const readLabels = ( element: Element ): Labels => {
 	try {
-		const labels = JSON.parse( element.getAttribute( LABELS_ATTRIBUTE ) );
+		const labels = JSON.parse( element.getAttribute( LABELS_ATTRIBUTE )! );
 		return Object.fromEntries(
-			Object.entries( labels || {} ).filter(
+			Object.entries< string >( labels || {} ).filter(
 				( [ , text ] ) => typeof text === 'string' && text.trim()
 			)
 		);
@@ -41,17 +46,17 @@ export const readLabels = ( element ) => {
 /**
  * Hand Swiper the names. A message the settings have already is kept.
  *
- * @param {Object} settings Swiper settings, changed in place.
- * @param {Object} labels   Names from readLabels().
+ * @param settings Swiper settings, changed in place.
+ * @param labels   Names from readLabels().
  */
-export const applyA11yLabels = ( settings, labels ) => {
+export const applyA11yLabels = ( settings: SwiperOptions, labels: Labels ) => {
 	const messages = Object.entries( MESSAGES )
 		.filter( ( [ key ] ) => labels[ key ] )
 		.map( ( [ key, message ] ) => [ message, labels[ key ] ] );
 	if ( messages.length ) {
 		settings.a11y = {
 			...Object.fromEntries( messages ),
-			...settings.a11y,
+			...( settings.a11y as A11yOptions | undefined ),
 		};
 	}
 };

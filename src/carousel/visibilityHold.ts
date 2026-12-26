@@ -10,6 +10,7 @@ import {
 	prefersReducedMotion,
 } from '@Utils/animation-utils';
 import getMotionControl from './motionControl';
+import type { SwiperElement } from './types';
 
 const REASON = 'offscreen';
 
@@ -17,17 +18,17 @@ const REASON = 'offscreen';
  * Bind the hold of one carousel. Call it after the Swiper exists, and after
  * registerReducedMotionSwiper().
  *
- * @param {HTMLElement} sliderContainer     Block wrapper.
- * @param {HTMLElement} swiperEl            The `.swiper` element that moves.
- * @param {Object}      [options]           Options.
- * @param {boolean}     [options.isMarquee] Whether the carousel runs as a
- *                                          marquee. The same value as in every
- *                                          other call for this carousel.
+ * @param sliderContainer   Block wrapper.
+ * @param swiperEl          The `.swiper` element that moves.
+ * @param options           Options.
+ * @param options.isMarquee Whether the carousel runs as a
+ *                          marquee. The same value as in every
+ *                          other call for this carousel.
  */
 const initVisibilityHold = (
-	sliderContainer,
-	swiperEl,
-	{ isMarquee = false } = {}
+	sliderContainer: HTMLElement,
+	swiperEl: SwiperElement,
+	{ isMarquee = false }: { isMarquee?: boolean } = {}
 ) => {
 	if ( ! sliderContainer || ! swiperEl || ! window.IntersectionObserver ) {
 		return;

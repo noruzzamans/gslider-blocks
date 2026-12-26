@@ -7,39 +7,45 @@
  * there when the pointer leaves. Other carousels keep Swiper's hover pause.
  */
 
+import type { AutoplayOptions, SwiperOptions } from 'swiper/types';
 import { onReducedMotionChange } from '@Utils/animation-utils';
 import getMotionControl from './motionControl';
+import type { SwiperElement } from './types';
 
 /**
  * Whether the carousel runs as a marquee.
  *
- * @param {HTMLElement} sliderContainer Block wrapper.
- * @return {boolean} True for a marquee.
+ * @param sliderContainer Block wrapper.
+ * @return True for a marquee.
  */
-const isMarquee = ( sliderContainer ) =>
+const isMarquee = ( sliderContainer: HTMLElement ) =>
 	sliderContainer.classList.contains( 'is-mode-marquee' );
 
 /**
  * Turn off Swiper's own hover pause for a marquee, so that the two do not
  * work against each other. Call it before the Swiper is created.
  *
- * @param {Object}      settings        Swiper settings, changed in place.
- * @param {HTMLElement} sliderContainer Block wrapper.
+ * @param settings        Swiper settings, changed in place.
+ * @param sliderContainer Block wrapper.
  */
-export const dropSwiperHoverPause = ( settings, sliderContainer ) => {
+export const dropSwiperHoverPause = (
+	settings: SwiperOptions,
+	sliderContainer: HTMLElement
+) => {
 	if ( isMarquee( sliderContainer ) && settings.autoplay ) {
-		settings.autoplay.pauseOnMouseEnter = false;
+		( settings.autoplay as AutoplayOptions ).pauseOnMouseEnter = false;
 	}
 };
 
 /**
  * Bind the hover pause of one marquee.
  *
- * @param {HTMLElement} sliderContainer Block wrapper that holds the Swiper
- *                                      settings in `data-swiper-settings`.
+ * @param sliderContainer Block wrapper that holds the Swiper
+ *                        settings in `data-swiper-settings`.
  */
-const initHoverHold = ( sliderContainer ) => {
-	const swiperEl = sliderContainer.querySelector( '.swiper' );
+const initHoverHold = ( sliderContainer: HTMLElement ) => {
+	const swiperEl =
+		sliderContainer.querySelector< SwiperElement >( '.swiper' );
 	const { swiperSettings } = sliderContainer.dataset;
 	if (
 		! swiperEl ||

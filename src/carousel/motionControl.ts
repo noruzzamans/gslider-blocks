@@ -10,26 +10,38 @@
  * carousel gets the same control.
  */
 
-const controls = new WeakMap();
+import type { Swiper } from 'swiper/types';
+import type { SwiperElement } from './types';
+
+export interface MotionControl {
+	getSwiper: () => Swiper | null;
+	hasMotion: () => boolean;
+	hold: ( reason: string ) => boolean;
+	release: ( reason: string ) => void;
+	releaseAll: () => void;
+	reset: () => void;
+}
+
+const controls = new WeakMap< HTMLElement, MotionControl >();
 
 /**
  * swiper.translate and the wrapper transform are mirrored in right-to-left
  * pages, and setTranslate() mirrors again, so values passed to it carry this
  * sign.
  *
- * @param {Object} swiper Swiper instance.
- * @return {number} 1, or -1 for a horizontal right-to-left carousel.
+ * @param swiper Swiper instance.
+ * @return 1, or -1 for a horizontal right-to-left carousel.
  */
-const translateSign = ( swiper ) =>
+const translateSign = ( swiper: Swiper ) =>
 	swiper.isHorizontal() && swiper.rtlTranslate ? -1 : 1;
 
 /**
  * The wrapper position Swiper is animating through, ready for setTranslate().
  *
- * @param {Object} swiper Swiper instance.
- * @return {number} Current translate.
+ * @param swiper Swiper instance.
+ * @return Current translate.
  */
-const currentTranslate = ( swiper ) => {
+const currentTranslate = ( swiper: Swiper ) => {
 	const { m41, m42 } = new window.DOMMatrix(
 		window.getComputedStyle( swiper.wrapperEl ).transform
 	);
@@ -39,25 +51,28 @@ const currentTranslate = ( swiper ) => {
 /**
  * The motion control of one carousel.
  *
- * @param {HTMLElement} swiperEl  The `.swiper` element that moves.
- * @param {boolean}     isMarquee Whether the carousel runs as a marquee.
- * @return {Object} `{ getSwiper, hasMotion, hold, release, releaseAll, reset }`.
+ * @param swiperEl  The `.swiper` element that moves.
+ * @param isMarquee Whether the carousel runs as a marquee.
+ * @return `{ getSwiper, hasMotion, hold, release, releaseAll, reset }`.
  */
-const getMotionControl = ( swiperEl, isMarquee ) => {
+const getMotionControl = (
+	swiperEl: SwiperElement,
+	isMarquee: boolean
+): MotionControl => {
 	if ( controls.has( swiperEl ) ) {
-		return controls.get( swiperEl );
+		return controls.get( swiperEl )!;
 	}
 
-	const holds = new Set();
-	let resumeTarget = null;
-	let heldAt = null;
-	let onResumeEnd = null;
+	const holds = new Set< string >();
+	let resumeTarget: number | null = null;
+	let heldAt: number | null = null;
+	let onResumeEnd: ( ( event: TransitionEvent ) => void ) | null = null;
 
 	// Reduced motion re-creates the Swiper, so always read the current one.
 	const getSwiper = () =>
 		swiperEl.swiper && ! swiperEl.swiper.destroyed ? swiperEl.swiper : null;
 
-	const stopResume = ( swiper ) => {
+	const stopResume = ( swiper: Swiper ) => {
 		if ( onResumeEnd ) {
 			swiper.wrapperEl.removeEventListener(
 				'transitionend',
@@ -67,7 +82,7 @@ const getMotionControl = ( swiperEl, isMarquee ) => {
 		}
 	};
 
-	const stop = ( swiper ) => {
+	const stop = ( swiper: Swiper ) => {
 		if ( isMarquee ) {
 			stopResume( swiper );
 			// Where the running slide ends; start() finishes the move to it.
@@ -97,7 +112,7 @@ const getMotionControl = ( swiperEl, isMarquee ) => {
 			// Swiper went to another slide meanwhile, as it does for a link
 			// that gets keyboard focus: the old target no longer follows from
 			// where it is, and the marquee would stop for good on reaching it.
-			if ( Math.abs( swiper.translate - heldAt ) > 1 ) {
+			if ( Math.abs( swiper.translate - heldAt! ) > 1 ) {
 				swiper.autoplay.start();
 				return;
 			}
@@ -107,7 +122,7 @@ const getMotionControl = ( swiperEl, isMarquee ) => {
 					( swiper.slidesGrid[ 1 ] ?? 0 ) - swiper.slidesGrid[ 0 ]
 				) || swiper.width;
 			const remaining =
-				Math.min( 1, distance / step ) * swiper.params.speed;
+				Math.min( 1, distance / step ) * swiper.params.speed!;
 			if ( remaining < 1 ) {
 				swiper.setTranslate( target );
 				swiper.autoplay.start();
@@ -137,7 +152,7 @@ const getMotionControl = ( swiperEl, isMarquee ) => {
 		 * Whether the carousel moves on its own now, or would without the
 		 * holds on it. False under reduced motion.
 		 *
-		 * @return {boolean} True when there is motion to hold.
+		 * @return True when there is motion to hold.
 		 */
 		hasMotion() {
 			return (
@@ -150,10 +165,10 @@ const getMotionControl = ( swiperEl, isMarquee ) => {
 		/**
 		 * Hold the motion for a reason; the first hold stops it.
 		 *
-		 * @param {string} reason Who holds it, such as `visitor`, `focus` or `hover`.
-		 * @return {boolean} False when there is no Swiper to hold.
+		 * @param reason Who holds it, such as `visitor`, `focus` or `hover`.
+		 * @return False when there is no Swiper to hold.
 		 */
-		hold( reason ) {
+		hold( reason: string ) {
 			const swiper = getSwiper();
 			if ( ! swiper ) {
 				return false;
@@ -168,9 +183,9 @@ const getMotionControl = ( swiperEl, isMarquee ) => {
 		/**
 		 * End one hold; the motion restarts when no hold is left.
 		 *
-		 * @param {string} reason The reason given to hold().
+		 * @param reason The reason given to hold().
 		 */
-		release( reason ) {
+		release( reason: string ) {
 			if ( holds.delete( reason ) && ! holds.size ) {
 				start();
 			}

@@ -1,5 +1,6 @@
 /* global Swiper */
 /* eslint-disable import/no-unresolved, no-console */
+import type { SwiperOptions } from 'swiper/types';
 import {
 	initEntranceAnimations,
 	applyStaggerDelays,
@@ -8,6 +9,7 @@ import {
 	registerReducedMotionSwiper,
 	onReducedMotionChange,
 	prefersReducedMotion,
+	type SwiperConstructor,
 } from '@Utils/animation-utils';
 import createFittedSwiper from './fitColumns';
 import {
@@ -22,24 +24,29 @@ import initPlayPause from './playPause';
 import initFocusHold from './focusHold';
 import initHoverHold, { dropSwiperHoverPause } from './hoverHold';
 import resolveControls from './controls';
+import type { SwiperElement } from './types';
 
 /**
  * Initialize the carousels of one dynamic block on the page. Call it once the
  * document has loaded.
  *
- * @param {string} wrapperSelector       Selector of the block wrapper that holds the
- *                                       Swiper settings in `data-swiper-settings`.
- * @param {Object} options               What differs per block.
- * @param {string} options.imageSelector Selector of the card image that centred
- *                                       arrows line up with (see arrowPosition.ts).
+ * @param wrapperSelector       Selector of the block wrapper that holds the
+ *                              Swiper settings in `data-swiper-settings`.
+ * @param options               What differs per block.
+ * @param options.imageSelector Selector of the card image that centred
+ *                              arrows line up with (see arrowPosition.ts).
  */
-const initCarousels = ( wrapperSelector, { imageSelector } = {} ) => {
+const initCarousels = (
+	wrapperSelector: string,
+	{ imageSelector }: { imageSelector?: string } = {}
+) => {
 	/**
 	 * Initialize every carousel of the block on the page idempotently.
 	 */
 	const initializeSliders = () => {
 		// Select all carousel containers of the block
-		const sliders = document.querySelectorAll( wrapperSelector );
+		const sliders =
+			document.querySelectorAll< HTMLElement >( wrapperSelector );
 
 		sliders.forEach( ( sliderContainer ) => {
 			if ( sliderContainer.dataset.swiperInitialized === 'true' ) {
@@ -52,7 +59,8 @@ const initCarousels = ( wrapperSelector, { imageSelector } = {} ) => {
 				const swiperSettings = sliderContainer.dataset.swiperSettings;
 
 				if ( swiperSettings ) {
-					const settings = JSON.parse( swiperSettings );
+					const settings: SwiperOptions =
+						JSON.parse( swiperSettings );
 
 					// Disable autoplay and slide transition speed when reduced motion is requested,
 					// and sync live preference changes for active instances.
@@ -67,12 +75,14 @@ const initCarousels = ( wrapperSelector, { imageSelector } = {} ) => {
 							'is-layout-newsroom'
 						)
 					) {
-						const queueElement = sliderContainer.querySelector(
-							'.gslider-newsroom-queue'
-						);
-						const mainSliderElement = sliderContainer.querySelector(
-							'.gslider-newsroom-main'
-						);
+						const queueElement =
+							sliderContainer.querySelector< HTMLElement >(
+								'.gslider-newsroom-queue'
+							);
+						const mainSliderElement =
+							sliderContainer.querySelector< HTMLElement >(
+								'.gslider-newsroom-main'
+							);
 
 						if ( mainSliderElement && queueElement ) {
 							const thumbsSwiper = new Swiper( queueElement, {
@@ -114,7 +124,7 @@ const initCarousels = ( wrapperSelector, { imageSelector } = {} ) => {
 
 							// Bind Autoplay Countdown Progress Line for Newsroom layout
 							const newsroomProgressFill =
-								sliderContainer.querySelector(
+								sliderContainer.querySelector< HTMLElement >(
 									'.gslider-autoplay-progress-fill'
 								);
 							if ( newsroomProgressFill ) {
@@ -129,7 +139,9 @@ const initCarousels = ( wrapperSelector, { imageSelector } = {} ) => {
 							}
 
 							queueElement.addEventListener( 'keydown', ( e ) => {
-								const item = e.target.closest(
+								const item = (
+									e.target as Element
+								 ).closest< HTMLElement >(
 									'.gslider-newsroom-queue-item'
 								);
 								if (
@@ -139,7 +151,7 @@ const initCarousels = ( wrapperSelector, { imageSelector } = {} ) => {
 									e.preventDefault();
 									const index =
 										parseInt(
-											item.dataset.slideIndex,
+											item.dataset.slideIndex!,
 											10
 										) || 0;
 									if ( mainSwiper.params?.loop ) {
@@ -168,9 +180,10 @@ const initCarousels = ( wrapperSelector, { imageSelector } = {} ) => {
 					} else {
 						// The thumbnail strip drives the carousel through Swiper
 						// Thumbs, like the newsroom headline list.
-						const thumbStrip = sliderContainer.querySelector(
-							'.gslider-post-thumbs'
-						);
+						const thumbStrip =
+							sliderContainer.querySelector< HTMLElement >(
+								'.gslider-post-thumbs'
+							);
 						const thumbsSwiper = thumbStrip
 							? new Swiper( thumbStrip, {
 									slidesPerView: 'auto',
@@ -182,7 +195,10 @@ const initCarousels = ( wrapperSelector, { imageSelector } = {} ) => {
 
 						// A constructor that fits the column count to the container,
 						// also used when reduced motion re-creates the carousel.
-						const FittedSwiper = function ( element, options ) {
+						const FittedSwiper = function (
+							element: HTMLElement,
+							options: SwiperOptions
+						) {
 							resolveControls( options, sliderContainer );
 							dropSwiperHoverPause( options, sliderContainer );
 							const fitted = createFittedSwiper(
@@ -199,7 +215,7 @@ const initCarousels = ( wrapperSelector, { imageSelector } = {} ) => {
 							bindScrollbar( fitted );
 							bindBulletFocus( fitted );
 							return fitted;
-						};
+						} as unknown as SwiperConstructor;
 						registerReducedMotionSwiper(
 							sliderContainer,
 							FittedSwiper
@@ -207,7 +223,9 @@ const initCarousels = ( wrapperSelector, { imageSelector } = {} ) => {
 
 						// Initialize Swiper with parsed settings
 						const swiper = new FittedSwiper(
-							sliderContainer.querySelector( '.swiper' ),
+							sliderContainer.querySelector< HTMLElement >(
+								'.swiper'
+							)!,
 							settings
 						);
 
@@ -216,7 +234,7 @@ const initCarousels = ( wrapperSelector, { imageSelector } = {} ) => {
 							onReducedMotionChange( ( reduceMotion ) => {
 								if ( reduceMotion ) {
 									keepOneHeight(
-										sliderContainer.querySelector(
+										sliderContainer.querySelector< SwiperElement >(
 											'.swiper'
 										)?.swiper
 									);
@@ -226,7 +244,9 @@ const initCarousels = ( wrapperSelector, { imageSelector } = {} ) => {
 
 						// Enter and Space on a thumbnail open its post.
 						thumbStrip?.addEventListener( 'keydown', ( e ) => {
-							const item = e.target.closest(
+							const item = (
+								e.target as Element
+							 ).closest< HTMLElement >(
 								'.gslider-newsroom-queue-item'
 							);
 							if (
@@ -237,11 +257,11 @@ const initCarousels = ( wrapperSelector, { imageSelector } = {} ) => {
 							}
 							e.preventDefault();
 							const current =
-								sliderContainer.querySelector(
+								sliderContainer.querySelector< SwiperElement >(
 									'.swiper'
-								).swiper;
+								)!.swiper;
 							const index =
-								parseInt( item.dataset.slideIndex, 10 ) || 0;
+								parseInt( item.dataset.slideIndex!, 10 ) || 0;
 							if ( current?.params?.loop ) {
 								current.slideToLoop( index );
 							} else {
@@ -250,9 +270,10 @@ const initCarousels = ( wrapperSelector, { imageSelector } = {} ) => {
 						} );
 
 						// Bind Autoplay Countdown Progress Line
-						const progressFill = sliderContainer.querySelector(
-							'.gslider-autoplay-progress-fill'
-						);
+						const progressFill =
+							sliderContainer.querySelector< HTMLElement >(
+								'.gslider-autoplay-progress-fill'
+							);
 						if ( progressFill && swiper ) {
 							swiper.on(
 								'autoplayTimeLeft',
@@ -280,7 +301,7 @@ const initCarousels = ( wrapperSelector, { imageSelector } = {} ) => {
 				) {
 					return;
 				}
-				const arrows = sliderContainer.querySelectorAll(
+				const arrows = sliderContainer.querySelectorAll< HTMLElement >(
 					'.swiper-button-prev, .swiper-button-next'
 				);
 				arrows.forEach( ( arrow ) => {
