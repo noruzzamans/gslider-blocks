@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T22:19:15+00:00\n"
+"POT-Creation-Date: 2026-12-26T01:33:31+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -78,7 +78,7 @@ msgstr ""
 #: includes/Admin/DashboardController.php:528
 #: includes/Blocks/ImageSlider/SliderLabels.php:91
 #: admin/src/tabs/BlocksTab.js:57
-#: src/blocks/image-slider/edit.js:648
+#: src/blocks/image-slider/edit.tsx:744
 msgid "Image Slider"
 msgstr ""
 
@@ -209,10 +209,10 @@ msgstr[1] ""
 #: src/blocks/flexi-content/edit.js:706
 #: src/blocks/flexi-content/edit.js:775
 #: src/blocks/flexi-content/edit.js:805
-#: src/blocks/image-slider/edit.js:1140
-#: src/blocks/image-slider/edit.js:1170
-#: src/blocks/image-slider/edit.js:1242
-#: src/blocks/image-slider/edit.js:1272
+#: src/blocks/image-slider/edit.tsx:1274
+#: src/blocks/image-slider/edit.tsx:1304
+#: src/blocks/image-slider/edit.tsx:1376
+#: src/blocks/image-slider/edit.tsx:1406
 #: src/blocks/logo-carousel/edit.js:841
 #: src/blocks/logo-carousel/edit.js:871
 #: src/blocks/logo-carousel/edit.js:943
@@ -239,10 +239,10 @@ msgstr ""
 #: src/blocks/flexi-content/edit.js:731
 #: src/blocks/flexi-content/edit.js:785
 #: src/blocks/flexi-content/edit.js:825
-#: src/blocks/image-slider/edit.js:1150
-#: src/blocks/image-slider/edit.js:1197
-#: src/blocks/image-slider/edit.js:1252
-#: src/blocks/image-slider/edit.js:1292
+#: src/blocks/image-slider/edit.tsx:1284
+#: src/blocks/image-slider/edit.tsx:1331
+#: src/blocks/image-slider/edit.tsx:1386
+#: src/blocks/image-slider/edit.tsx:1428
 #: src/blocks/logo-carousel/edit.js:851
 #: src/blocks/logo-carousel/edit.js:898
 #: src/blocks/logo-carousel/edit.js:953
@@ -807,6 +807,8 @@ msgid "{position}: {text}"
 msgstr ""
 
 #: includes/Carousel/LightboxLabels.php:72
+#: src/blocks/image-slider/components/SlideTextPopover.tsx:77
+#: src/blocks/image-slider/components/SlideTextPopover.tsx:79
 #: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:80
 #: src/blocks/logo-carousel/inspector.js:2096
 msgid "Caption"
@@ -1551,7 +1553,7 @@ msgstr ""
 
 #: src/blocks/base/edit.js:1041
 #: src/blocks/flexi-content/edit.js:853
-#: src/blocks/image-slider/edit.js:1318
+#: src/blocks/image-slider/edit.tsx:1454
 #: src/blocks/testimonial/edit.js:1338
 msgid "Slider pagination"
 msgstr ""
@@ -1697,8 +1699,8 @@ msgstr ""
 #: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:71
 #: src/blocks/logo-carousel/inspector.js:860
 #: src/blocks/testimonial/inspector.js:1560
-#: src/carousel/inspector/CarouselSettingsPanel.js:388
-#: src/carousel/inspector/CarouselSettingsPanel.js:498
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:397
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:507
 msgid "Infinite Loop"
 msgstr ""
 
@@ -1708,8 +1710,8 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:867
 #: src/blocks/news-ticker/inspector.js:303
 #: src/blocks/testimonial/inspector.js:1567
-#: src/carousel/inspector/CarouselSettingsPanel.js:395
-#: src/carousel/inspector/CarouselSettingsPanel.js:505
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:404
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:514
 msgid "Touch Swipe Control"
 msgstr ""
 
@@ -1719,8 +1721,8 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:874
 #: src/blocks/news-ticker/inspector.js:252
 #: src/blocks/testimonial/inspector.js:1574
-#: src/carousel/inspector/CarouselSettingsPanel.js:310
-#: src/carousel/inspector/CarouselSettingsPanel.js:583
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:319
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:592
 msgid "Pause on Hover"
 msgstr ""
 
@@ -1729,7 +1731,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:92
 #: src/blocks/logo-carousel/inspector.js:881
 #: src/blocks/testimonial/inspector.js:1581
-#: src/carousel/inspector/CarouselSettingsPanel.js:593
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:602
 msgid "Stop Autoplay at Last Slide"
 msgstr ""
 
@@ -1738,7 +1740,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:103
 #: src/blocks/logo-carousel/inspector.js:895
 #: src/blocks/testimonial/inspector.js:1595
-#: src/carousel/inspector/CarouselSettingsPanel.js:609
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:618
 msgid "Reverse Autoplay Direction"
 msgstr ""
 
@@ -1747,7 +1749,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:113
 #: src/blocks/logo-carousel/inspector.js:908
 #: src/blocks/testimonial/inspector.js:1608
-#: src/carousel/inspector/CarouselSettingsPanel.js:512
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:521
 msgid "Mousewheel Navigation"
 msgstr ""
 
@@ -1756,7 +1758,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:120
 #: src/blocks/logo-carousel/inspector.js:915
 #: src/blocks/testimonial/inspector.js:1615
-#: src/carousel/inspector/CarouselSettingsPanel.js:522
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:531
 msgid "Keyboard Navigation"
 msgstr ""
 
@@ -1774,7 +1776,7 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:922
 #: src/blocks/news-ticker/inspector.js:227
 #: src/blocks/testimonial/inspector.js:1622
-#: src/carousel/inspector/CarouselSettingsPanel.js:558
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:567
 msgid "Autoplay"
 msgstr ""
 
@@ -1783,7 +1785,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:135
 #: src/blocks/logo-carousel/inspector.js:932
 #: src/blocks/testimonial/inspector.js:1632
-#: src/carousel/inspector/CarouselSettingsPanel.js:569
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:578
 msgid "Autoplay Delay (ms)"
 msgstr ""
 
@@ -1793,7 +1795,7 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:947
 #: src/blocks/news-ticker/inspector.js:276
 #: src/blocks/testimonial/inspector.js:1647
-#: src/carousel/inspector/CarouselSettingsPanel.js:701
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:710
 msgid "Transition Speed (ms)"
 msgstr ""
 
@@ -1802,7 +1804,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:40
 #: src/blocks/logo-carousel/inspector.js:829
 #: src/blocks/testimonial/inspector.js:1661
-#: src/carousel/inspector/CarouselSettingsPanel.js:162
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:171
 msgid "Carousel Settings"
 msgstr ""
 
@@ -1811,8 +1813,8 @@ msgstr ""
 #: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:47
 #: src/blocks/logo-carousel/inspector.js:836
 #: src/blocks/testimonial/inspector.js:1670
-#: src/carousel/inspector/CarouselSettingsPanel.js:273
-#: src/carousel/inspector/CarouselSettingsPanel.js:461
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:282
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:470
 msgid "Number of Columns"
 msgstr ""
 
@@ -1821,8 +1823,8 @@ msgstr ""
 #: src/blocks/image-slider/inspector/general/CarouselSettingsPanel.tsx:60
 #: src/blocks/logo-carousel/inspector.js:849
 #: src/blocks/testimonial/inspector.js:1685
-#: src/carousel/inspector/CarouselSettingsPanel.js:289
-#: src/carousel/inspector/CarouselSettingsPanel.js:487
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:298
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:496
 msgid "Column Gap (px)"
 msgstr ""
 
@@ -1861,8 +1863,8 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:2754
 #: src/blocks/testimonial/inspector.js:1738
 #: src/blocks/testimonial/inspector.js:4713
-#: src/carousel/inspector/NavigationSettingsPanel.js:198
-#: src/carousel/inspector/NavStylePanel.js:62
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:224
+#: src/carousel/inspector/NavStylePanel.tsx:63
 msgid "Navigation"
 msgstr ""
 
@@ -1871,7 +1873,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:79
 #: src/blocks/logo-carousel/inspector.js:1098
 #: src/blocks/testimonial/inspector.js:1743
-#: src/carousel/inspector/NavigationSettingsPanel.js:234
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:260
 msgid "Custom Icon"
 msgstr ""
 
@@ -1881,7 +1883,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:92
 #: src/blocks/logo-carousel/inspector.js:1111
 #: src/blocks/testimonial/inspector.js:1756
-#: src/carousel/inspector/NavigationSettingsPanel.js:244
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:270
 msgid "Left Icon"
 msgstr ""
 
@@ -1891,7 +1893,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:138
 #: src/blocks/logo-carousel/inspector.js:1170
 #: src/blocks/testimonial/inspector.js:1815
-#: src/carousel/inspector/NavigationSettingsPanel.js:254
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:280
 msgid "Right Icon"
 msgstr ""
 
@@ -1900,7 +1902,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:187
 #: src/blocks/logo-carousel/inspector.js:1231
 #: src/blocks/testimonial/inspector.js:1876
-#: src/carousel/inspector/NavigationSettingsPanel.js:288
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:314
 msgid "Positioning"
 msgstr ""
 
@@ -1928,10 +1930,10 @@ msgstr ""
 #: src/blocks/testimonial/inspector.js:4580
 #: src/blocks/testimonial/inspector.js:5125
 #: src/blocks/testimonial/inspector.js:5148
-#: src/carousel/inspector/NavigationSettingsPanel.js:297
-#: src/carousel/inspector/PaginationSettingsPanel.js:47
-#: src/carousel/inspector/PaginationStylePanel.js:87
-#: src/carousel/inspector/PaginationStylePanel.js:104
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:323
+#: src/carousel/inspector/PaginationSettingsPanel.tsx:49
+#: src/carousel/inspector/PaginationStylePanel.tsx:88
+#: src/carousel/inspector/PaginationStylePanel.tsx:105
 msgid "Position"
 msgstr ""
 
@@ -1940,7 +1942,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector/general/NavigationPanel.tsx:208
 #: src/blocks/logo-carousel/inspector.js:1252
 #: src/blocks/testimonial/inspector.js:1897
-#: src/carousel/inspector/NavigationSettingsPanel.js:307
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:333
 msgid "Arrow Direction"
 msgstr ""
 
@@ -1959,11 +1961,11 @@ msgstr ""
 #: src/blocks/testimonial/inspector.js:1911
 #: src/blocks/testimonial/inspector.js:1958
 #: src/blocks/testimonial/inspector.js:2006
-#: src/carousel/inspector/NavigationSettingsPanel.js:47
-#: src/carousel/inspector/NavigationSettingsPanel.js:55
-#: src/carousel/inspector/NavigationSettingsPanel.js:63
-#: src/carousel/inspector/NavigationSettingsPanel.js:79
-#: src/carousel/inspector/NavigationSettingsPanel.js:87
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:73
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:81
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:89
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:105
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:113
 msgid "Top Offset"
 msgstr ""
 
@@ -1987,10 +1989,10 @@ msgstr ""
 #: src/blocks/testimonial/inspector.js:1979
 #: src/blocks/testimonial/inspector.js:2087
 #: src/blocks/testimonial/inspector.js:2142
-#: src/carousel/inspector/NavigationSettingsPanel.js:50
-#: src/carousel/inspector/NavigationSettingsPanel.js:58
-#: src/carousel/inspector/NavigationSettingsPanel.js:74
-#: src/carousel/inspector/NavigationSettingsPanel.js:82
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:76
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:84
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:100
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:108
 msgid "Left Offset"
 msgstr ""
 
@@ -2004,8 +2006,8 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:1553
 #: src/blocks/testimonial/inspector.js:2027
 #: src/blocks/testimonial/inspector.js:2198
-#: src/carousel/inspector/NavigationSettingsPanel.js:66
-#: src/carousel/inspector/NavigationSettingsPanel.js:90
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:92
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:116
 msgid "Right Offset"
 msgstr ""
 
@@ -2024,7 +2026,7 @@ msgstr ""
 #: src/blocks/testimonial/inspector.js:2058
 #: src/blocks/testimonial/inspector.js:2113
 #: src/blocks/testimonial/inspector.js:2169
-#: src/carousel/inspector/NavigationSettingsPanel.js:71
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:97
 msgid "Bottom Offset"
 msgstr ""
 
@@ -2036,7 +2038,7 @@ msgstr ""
 #: src/blocks/post-carousel/inspector/styles/TaxonomyStylePanel.js:465
 #: src/blocks/testimonial/inspector.js:2228
 #: src/blocks/testimonial/inspector.js:3908
-#: src/carousel/inspector/NavigationSettingsPanel.js:363
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:389
 msgid "Gap"
 msgstr ""
 
@@ -2083,8 +2085,8 @@ msgstr ""
 #: src/blocks/testimonial/inspector.js:3855
 #: src/blocks/testimonial/inspector.js:4537
 #: src/blocks/testimonial/inspector.js:6163
-#: src/carousel/inspector/AdvancedTab.js:79
-#: src/carousel/inspector/NavigationSettingsPanel.js:389
+#: src/carousel/inspector/AdvancedTab.tsx:90
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:415
 msgid "Padding"
 msgstr ""
 
@@ -2098,8 +2100,8 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:3159
 #: src/blocks/testimonial/inspector.js:2290
 #: src/blocks/testimonial/inspector.js:5118
-#: src/carousel/inspector/PaginationSettingsPanel.js:42
-#: src/carousel/inspector/PaginationStylePanel.js:80
+#: src/carousel/inspector/PaginationSettingsPanel.tsx:44
+#: src/carousel/inspector/PaginationStylePanel.tsx:81
 msgid "Pagination"
 msgstr ""
 
@@ -2109,7 +2111,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector/general/PaginationPanel.tsx:44
 #: src/blocks/logo-carousel/inspector.js:1659
 #: src/blocks/testimonial/inspector.js:2321
-#: src/carousel/inspector/PaginationSettingsPanel.js:56
+#: src/carousel/inspector/PaginationSettingsPanel.tsx:58
 msgid "Type"
 msgstr ""
 
@@ -2118,7 +2120,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector/general/PaginationPanel.tsx:54
 #: src/blocks/logo-carousel/inspector.js:1669
 #: src/blocks/testimonial/inspector.js:2331
-#: src/carousel/inspector/PaginationSettingsPanel.js:66
+#: src/carousel/inspector/PaginationSettingsPanel.tsx:68
 msgid "Dynamic Bullets"
 msgstr ""
 
@@ -2175,9 +2177,9 @@ msgstr ""
 #: src/blocks/testimonial/inspector.js:5333
 #: src/blocks/testimonial/inspector.js:5644
 #: src/blocks/testimonial/inspector.js:5985
-#: src/carousel/inspector/PaginationStylePanel.js:235
-#: src/carousel/inspector/PaginationStylePanel.js:504
-#: src/carousel/inspector/PaginationStylePanel.js:833
+#: src/carousel/inspector/PaginationStylePanel.tsx:236
+#: src/carousel/inspector/PaginationStylePanel.tsx:505
+#: src/carousel/inspector/PaginationStylePanel.tsx:834
 #: src/components/background-control/index.js:18
 #: src/components/background-control/index.js:19
 #: src/components/box-shadow-control/index.js:90
@@ -2266,13 +2268,13 @@ msgstr ""
 #: src/blocks/testimonial/inspector.js:5997
 #: src/blocks/testimonial/inspector.js:6049
 #: src/blocks/testimonial/inspector.js:6409
-#: src/carousel/inspector/AdvancedTab.js:334
-#: src/carousel/inspector/NavStylePanel.js:122
-#: src/carousel/inspector/NavStylePanel.js:250
-#: src/carousel/inspector/PaginationStylePanel.js:280
-#: src/carousel/inspector/PaginationStylePanel.js:548
-#: src/carousel/inspector/PaginationStylePanel.js:845
-#: src/carousel/inspector/PaginationStylePanel.js:889
+#: src/carousel/inspector/AdvancedTab.tsx:345
+#: src/carousel/inspector/NavStylePanel.tsx:123
+#: src/carousel/inspector/NavStylePanel.tsx:251
+#: src/carousel/inspector/PaginationStylePanel.tsx:281
+#: src/carousel/inspector/PaginationStylePanel.tsx:549
+#: src/carousel/inspector/PaginationStylePanel.tsx:846
+#: src/carousel/inspector/PaginationStylePanel.tsx:890
 msgid "Normal Color"
 msgstr ""
 
@@ -2355,12 +2357,12 @@ msgstr ""
 #: src/blocks/testimonial/inspector.js:5711
 #: src/blocks/testimonial/inspector.js:6013
 #: src/blocks/testimonial/inspector.js:6419
-#: src/carousel/inspector/AdvancedTab.js:343
-#: src/carousel/inspector/NavStylePanel.js:132
-#: src/carousel/inspector/NavStylePanel.js:261
-#: src/carousel/inspector/PaginationStylePanel.js:298
-#: src/carousel/inspector/PaginationStylePanel.js:566
-#: src/carousel/inspector/PaginationStylePanel.js:858
+#: src/carousel/inspector/AdvancedTab.tsx:354
+#: src/carousel/inspector/NavStylePanel.tsx:133
+#: src/carousel/inspector/NavStylePanel.tsx:262
+#: src/carousel/inspector/PaginationStylePanel.tsx:299
+#: src/carousel/inspector/PaginationStylePanel.tsx:567
+#: src/carousel/inspector/PaginationStylePanel.tsx:859
 msgid "Hover Color"
 msgstr ""
 
@@ -2395,8 +2397,8 @@ msgstr ""
 #: src/blocks/testimonial/inspector.js:4494
 #: src/blocks/testimonial/inspector.js:5195
 #: src/blocks/testimonial/inspector.js:6126
-#: src/carousel/inspector/AdvancedTab.js:42
-#: src/carousel/inspector/PaginationStylePanel.js:141
+#: src/carousel/inspector/AdvancedTab.tsx:53
+#: src/carousel/inspector/PaginationStylePanel.tsx:142
 msgid "Margin"
 msgstr ""
 
@@ -2450,8 +2452,8 @@ msgstr ""
 #: src/blocks/testimonial/inspector.js:4137
 #: src/blocks/testimonial/inspector.js:4827
 #: src/blocks/testimonial/inspector.js:6032
-#: src/carousel/inspector/NavStylePanel.js:144
-#: src/carousel/inspector/PaginationStylePanel.js:877
+#: src/carousel/inspector/NavStylePanel.tsx:145
+#: src/carousel/inspector/PaginationStylePanel.tsx:878
 msgid "Background Color"
 msgstr ""
 
@@ -2494,10 +2496,10 @@ msgstr ""
 #: src/blocks/testimonial/inspector.js:5348
 #: src/blocks/testimonial/inspector.js:5658
 #: src/blocks/testimonial/inspector.js:6390
-#: src/carousel/inspector/AdvancedTab.js:315
-#: src/carousel/inspector/NavStylePanel.js:230
-#: src/carousel/inspector/PaginationStylePanel.js:247
-#: src/carousel/inspector/PaginationStylePanel.js:515
+#: src/carousel/inspector/AdvancedTab.tsx:326
+#: src/carousel/inspector/NavStylePanel.tsx:231
+#: src/carousel/inspector/PaginationStylePanel.tsx:248
+#: src/carousel/inspector/PaginationStylePanel.tsx:516
 msgid "Border Style"
 msgstr ""
 
@@ -2541,10 +2543,10 @@ msgstr ""
 #: src/blocks/testimonial/inspector.js:5363
 #: src/blocks/testimonial/inspector.js:5673
 #: src/blocks/testimonial/inspector.js:6399
-#: src/carousel/inspector/AdvancedTab.js:323
-#: src/carousel/inspector/NavStylePanel.js:238
-#: src/carousel/inspector/PaginationStylePanel.js:262
-#: src/carousel/inspector/PaginationStylePanel.js:530
+#: src/carousel/inspector/AdvancedTab.tsx:334
+#: src/carousel/inspector/NavStylePanel.tsx:239
+#: src/carousel/inspector/PaginationStylePanel.tsx:263
+#: src/carousel/inspector/PaginationStylePanel.tsx:531
 msgid "Border Color"
 msgstr ""
 
@@ -2576,9 +2578,9 @@ msgstr ""
 #: src/blocks/testimonial/inspector.js:4956
 #: src/blocks/testimonial/inspector.js:5418
 #: src/blocks/testimonial/inspector.js:5728
-#: src/carousel/inspector/NavStylePanel.js:271
-#: src/carousel/inspector/PaginationStylePanel.js:314
-#: src/carousel/inspector/PaginationStylePanel.js:582
+#: src/carousel/inspector/NavStylePanel.tsx:272
+#: src/carousel/inspector/PaginationStylePanel.tsx:315
+#: src/carousel/inspector/PaginationStylePanel.tsx:583
 msgid "Border Width"
 msgstr ""
 
@@ -2622,10 +2624,10 @@ msgstr ""
 #: src/blocks/testimonial/inspector.js:5494
 #: src/blocks/testimonial/inspector.js:5804
 #: src/blocks/testimonial/inspector.js:6465
-#: src/carousel/inspector/AdvancedTab.js:395
-#: src/carousel/inspector/NavStylePanel.js:313
-#: src/carousel/inspector/PaginationStylePanel.js:387
-#: src/carousel/inspector/PaginationStylePanel.js:655
+#: src/carousel/inspector/AdvancedTab.tsx:406
+#: src/carousel/inspector/NavStylePanel.tsx:314
+#: src/carousel/inspector/PaginationStylePanel.tsx:388
+#: src/carousel/inspector/PaginationStylePanel.tsx:656
 msgid "Border Radius"
 msgstr ""
 
@@ -2650,8 +2652,8 @@ msgstr ""
 #: src/blocks/testimonial/inspector.js:4370
 #: src/blocks/testimonial/inspector.js:5065
 #: src/blocks/testimonial/inspector.js:6508
-#: src/carousel/inspector/AdvancedTab.js:442
-#: src/carousel/inspector/NavStylePanel.js:374
+#: src/carousel/inspector/AdvancedTab.tsx:453
+#: src/carousel/inspector/NavStylePanel.tsx:375
 #: src/components/box-shadow-control/index.js:9
 msgid "Box Shadow"
 msgstr ""
@@ -2677,8 +2679,8 @@ msgstr ""
 #: src/blocks/testimonial/inspector.js:4382
 #: src/blocks/testimonial/inspector.js:5077
 #: src/blocks/testimonial/inspector.js:6520
-#: src/carousel/inspector/AdvancedTab.js:453
-#: src/carousel/inspector/NavStylePanel.js:386
+#: src/carousel/inspector/AdvancedTab.tsx:464
+#: src/carousel/inspector/NavStylePanel.tsx:387
 msgid "Normal Shadow"
 msgstr ""
 
@@ -2703,8 +2705,8 @@ msgstr ""
 #: src/blocks/testimonial/inspector.js:4399
 #: src/blocks/testimonial/inspector.js:5096
 #: src/blocks/testimonial/inspector.js:6533
-#: src/carousel/inspector/AdvancedTab.js:471
-#: src/carousel/inspector/NavStylePanel.js:405
+#: src/carousel/inspector/AdvancedTab.tsx:482
+#: src/carousel/inspector/NavStylePanel.tsx:406
 msgid "Hover Shadow"
 msgstr ""
 
@@ -2720,7 +2722,7 @@ msgstr ""
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:627
 #: src/blocks/testimonial/inspector.js:4067
 #: src/blocks/testimonial/inspector.js:4718
-#: src/carousel/inspector/NavStylePanel.js:67
+#: src/carousel/inspector/NavStylePanel.tsx:68
 msgid "Icon Size"
 msgstr ""
 
@@ -2740,9 +2742,9 @@ msgstr ""
 #: src/blocks/testimonial/inspector.js:4742
 #: src/blocks/testimonial/inspector.js:5263
 #: src/blocks/testimonial/inspector.js:5574
-#: src/carousel/inspector/NavStylePanel.js:82
-#: src/carousel/inspector/PaginationStylePanel.js:197
-#: src/carousel/inspector/PaginationStylePanel.js:466
+#: src/carousel/inspector/NavStylePanel.tsx:83
+#: src/carousel/inspector/PaginationStylePanel.tsx:198
+#: src/carousel/inspector/PaginationStylePanel.tsx:467
 msgid "Width"
 msgstr ""
 
@@ -2771,10 +2773,10 @@ msgstr ""
 #: src/blocks/testimonial/inspector.js:5296
 #: src/blocks/testimonial/inspector.js:5607
 #: src/blocks/testimonial/inspector.js:6082
-#: src/carousel/inspector/NavStylePanel.js:97
-#: src/carousel/inspector/PaginationStylePanel.js:216
-#: src/carousel/inspector/PaginationStylePanel.js:485
-#: src/carousel/inspector/PaginationStylePanel.js:914
+#: src/carousel/inspector/NavStylePanel.tsx:98
+#: src/carousel/inspector/PaginationStylePanel.tsx:217
+#: src/carousel/inspector/PaginationStylePanel.tsx:486
+#: src/carousel/inspector/PaginationStylePanel.tsx:915
 msgid "Height"
 msgstr ""
 
@@ -2785,7 +2787,7 @@ msgstr ""
 #: src/blocks/post-carousel/inspector/styles/ReadMoreStylePanel.js:752
 #: src/blocks/testimonial/inspector.js:4093
 #: src/blocks/testimonial/inspector.js:4793
-#: src/carousel/inspector/NavStylePanel.js:113
+#: src/carousel/inspector/NavStylePanel.tsx:114
 msgid "Icon Color"
 msgstr ""
 
@@ -2794,7 +2796,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:161
 #: src/blocks/logo-carousel/inspector.js:3212
 #: src/blocks/testimonial/inspector.js:5171
-#: src/carousel/inspector/PaginationStylePanel.js:125
+#: src/carousel/inspector/PaginationStylePanel.tsx:126
 msgid "Outside Offset"
 msgstr ""
 
@@ -2803,7 +2805,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:238
 #: src/blocks/logo-carousel/inspector.js:3289
 #: src/blocks/testimonial/inspector.js:5248
-#: src/carousel/inspector/PaginationStylePanel.js:186
+#: src/carousel/inspector/PaginationStylePanel.tsx:187
 msgid "Bullets Style"
 msgstr ""
 
@@ -2812,7 +2814,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:943
 #: src/blocks/logo-carousel/inspector.js:4107
 #: src/blocks/testimonial/inspector.js:6066
-#: src/carousel/inspector/PaginationStylePanel.js:902
+#: src/carousel/inspector/PaginationStylePanel.tsx:903
 msgid "Active Color"
 msgstr ""
 
@@ -2823,7 +2825,7 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:4162
 #: src/blocks/product-carousel/inspector/MetaPanels.js:107
 #: src/blocks/testimonial/inspector.js:6121
-#: src/carousel/inspector/AdvancedTab.js:37
+#: src/carousel/inspector/AdvancedTab.tsx:48
 msgid "Layout"
 msgstr ""
 
@@ -2832,7 +2834,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector/advanced/LayoutPanel.tsx:124
 #: src/blocks/logo-carousel/inspector.js:4243
 #: src/blocks/testimonial/inspector.js:6202
-#: src/carousel/inspector/AdvancedTab.js:118
+#: src/carousel/inspector/AdvancedTab.tsx:129
 msgid "Z Index"
 msgstr ""
 
@@ -2841,7 +2843,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector/advanced/LayoutPanel.tsx:136
 #: src/blocks/logo-carousel/inspector.js:4255
 #: src/blocks/testimonial/inspector.js:6214
-#: src/carousel/inspector/AdvancedTab.js:130
+#: src/carousel/inspector/AdvancedTab.tsx:141
 msgid "CSS ID"
 msgstr ""
 
@@ -2850,7 +2852,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector/advanced/LayoutPanel.tsx:141
 #: src/blocks/logo-carousel/inspector.js:4260
 #: src/blocks/testimonial/inspector.js:6219
-#: src/carousel/inspector/AdvancedTab.js:135
+#: src/carousel/inspector/AdvancedTab.tsx:146
 msgid "Add an ID to the block wrapper."
 msgstr ""
 
@@ -2859,7 +2861,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector/advanced/LayoutPanel.tsx:148
 #: src/blocks/logo-carousel/inspector.js:4267
 #: src/blocks/testimonial/inspector.js:6226
-#: src/carousel/inspector/AdvancedTab.js:142
+#: src/carousel/inspector/AdvancedTab.tsx:153
 msgid "CSS Classes"
 msgstr ""
 
@@ -2868,7 +2870,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector/advanced/LayoutPanel.tsx:153
 #: src/blocks/logo-carousel/inspector.js:4272
 #: src/blocks/testimonial/inspector.js:6231
-#: src/carousel/inspector/AdvancedTab.js:147
+#: src/carousel/inspector/AdvancedTab.tsx:158
 msgid "Separate with spaces key."
 msgstr ""
 
@@ -2888,8 +2890,8 @@ msgstr ""
 #: src/blocks/testimonial/inspector.js:6239
 #: src/blocks/testimonial/inspector.js:6244
 #: src/blocks/testimonial/sortableItem.js:379
-#: src/carousel/inspector/AdvancedTab.js:155
-#: src/carousel/inspector/AdvancedTab.js:160
+#: src/carousel/inspector/AdvancedTab.tsx:166
+#: src/carousel/inspector/AdvancedTab.tsx:171
 msgid "Background"
 msgstr ""
 
@@ -2898,7 +2900,7 @@ msgstr ""
 #: src/blocks/image-slider/inspector/advanced/BorderShadowPanel.tsx:51
 #: src/blocks/logo-carousel/inspector.js:4426
 #: src/blocks/testimonial/inspector.js:6385
-#: src/carousel/inspector/AdvancedTab.js:309
+#: src/carousel/inspector/AdvancedTab.tsx:320
 msgid "Border and Shadow"
 msgstr ""
 
@@ -2913,7 +2915,7 @@ msgstr ""
 #: src/blocks/logo-carousel/inspector.js:2566
 #: src/blocks/logo-carousel/inspector.js:4469
 #: src/blocks/testimonial/inspector.js:6428
-#: src/carousel/inspector/AdvancedTab.js:353
+#: src/carousel/inspector/AdvancedTab.tsx:364
 msgid "Border"
 msgstr ""
 
@@ -2933,7 +2935,7 @@ msgid "Move item"
 msgstr ""
 
 #: src/blocks/base/sortableItem.js:84
-#: src/blocks/image-slider/edit.js:869
+#: src/blocks/image-slider/edit.tsx:967
 #: src/blocks/logo-carousel/edit.js:693
 #: src/blocks/testimonial/sortableItem.js:107
 msgid "Duplicate"
@@ -2945,7 +2947,7 @@ msgid "Duplicate item"
 msgstr ""
 
 #: src/blocks/base/sortableItem.js:92
-#: src/blocks/image-slider/edit.js:830
+#: src/blocks/image-slider/edit.tsx:928
 #: src/blocks/logo-carousel/edit.js:654
 #: src/blocks/testimonial/sortableItem.js:115
 msgid "Delete"
@@ -3083,7 +3085,7 @@ msgid "Continuous Marquee Mode"
 msgstr ""
 
 #: src/blocks/flexi-content/inspector.js:1037
-#: src/carousel/inspector/CarouselSettingsPanel.js:300
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:309
 msgid "Marquee Speed (ms)"
 msgstr ""
 
@@ -3213,98 +3215,138 @@ msgstr ""
 msgid "Bottom Shape Divider"
 msgstr ""
 
-#: src/blocks/image-slider/edit.js:65
-#: src/blocks/logo-carousel/edit.js:413
-msgid "Edit Link & Tooltip"
+#: src/blocks/image-slider/components/SlideTextPopover.tsx:64
+msgid "Informative"
 msgstr ""
 
-#: src/blocks/image-slider/edit.js:68
-#: src/blocks/logo-carousel/edit.js:415
-msgid "Edit Link"
+#: src/blocks/image-slider/components/SlideTextPopover.tsx:65
+msgid "Decorative"
 msgstr ""
 
-#: src/blocks/image-slider/edit.js:70
-#: src/blocks/logo-carousel/edit.js:411
-msgid "Edit Tooltip"
+#: src/blocks/image-slider/components/SlideTextPopover.tsx:82
+msgid "Shown on the slide when Show Caption is on."
 msgstr ""
 
-#: src/blocks/image-slider/edit.js:539
-msgid "Edit images"
+#: src/blocks/image-slider/components/SlideTextPopover.tsx:90
+msgid "This image is a link or opens the lightbox. It needs alt text, so it cannot be decorative."
 msgstr ""
 
-#: src/blocks/image-slider/edit.js:626
-msgid "Upload Clients images"
+#. translators: %s: The chosen role, "Informative" or "Decorative".
+#: src/blocks/image-slider/components/SlideTextPopover.tsx:99
+msgid "Image role: %s"
 msgstr ""
 
-#: src/blocks/image-slider/edit.js:630
-msgid "Upload multiple images directly or from your media library"
+#: src/blocks/image-slider/components/SlideTextPopover.tsx:104
+msgid "Image role"
 msgstr ""
 
-#: src/blocks/image-slider/edit.js:771
-#: src/blocks/logo-carousel/edit.js:595
-msgid "Move Left"
+#: src/blocks/image-slider/components/SlideTextPopover.tsx:119
+#: src/blocks/image-slider/components/SlideTextPopover.tsx:121
+msgid "Alt text"
 msgstr ""
 
-#: src/blocks/image-slider/edit.js:802
-#: src/blocks/logo-carousel/edit.js:626
-msgid "Move Right"
+#: src/blocks/image-slider/components/SlideTextPopover.tsx:124
+msgid "Describe the image for people who cannot see it."
 msgstr ""
 
-#: src/blocks/image-slider/edit.js:902
-msgid "Edit Video"
-msgstr ""
-
-#: src/blocks/image-slider/edit.js:922
-msgid "image Link URL"
-msgstr ""
-
-#: src/blocks/image-slider/edit.js:938
-msgid "Enter the URL for this image"
-msgstr ""
-
-#: src/blocks/image-slider/edit.js:946
-#: src/blocks/logo-carousel/edit.js:756
-msgid "Tooltip Text"
-msgstr ""
-
-#: src/blocks/image-slider/edit.js:962
-msgid "Text shown when hovering over the image"
-msgstr ""
-
-#: src/blocks/image-slider/edit.js:976
-#: src/blocks/image-slider/edit.js:1082
+#: src/blocks/image-slider/components/SlideTextPopover.tsx:143
+#: src/blocks/image-slider/edit.tsx:1110
+#: src/blocks/image-slider/edit.tsx:1216
 #: src/blocks/logo-carousel/edit.js:786
 msgid "Save"
 msgstr ""
 
-#: src/blocks/image-slider/edit.js:990
-#: src/blocks/logo-carousel/edit.js:800
-msgid "Remove Link"
-msgstr ""
-
-#: src/blocks/image-slider/edit.js:1005
-#: src/blocks/image-slider/edit.js:1113
+#: src/blocks/image-slider/components/SlideTextPopover.tsx:150
+#: src/blocks/image-slider/edit.tsx:1139
+#: src/blocks/image-slider/edit.tsx:1247
 #: src/blocks/logo-carousel/edit.js:815
 msgid "Cancel"
 msgstr ""
 
-#: src/blocks/image-slider/edit.js:1028
+#: src/blocks/image-slider/edit.tsx:84
+#: src/blocks/logo-carousel/edit.js:413
+msgid "Edit Link & Tooltip"
+msgstr ""
+
+#: src/blocks/image-slider/edit.tsx:87
+#: src/blocks/logo-carousel/edit.js:415
+msgid "Edit Link"
+msgstr ""
+
+#: src/blocks/image-slider/edit.tsx:89
+#: src/blocks/logo-carousel/edit.js:411
+msgid "Edit Tooltip"
+msgstr ""
+
+#: src/blocks/image-slider/edit.tsx:607
+msgid "Edit images"
+msgstr ""
+
+#: src/blocks/image-slider/edit.tsx:722
+msgid "Upload Clients images"
+msgstr ""
+
+#: src/blocks/image-slider/edit.tsx:726
+msgid "Upload multiple images directly or from your media library"
+msgstr ""
+
+#: src/blocks/image-slider/edit.tsx:869
+#: src/blocks/logo-carousel/edit.js:595
+msgid "Move Left"
+msgstr ""
+
+#: src/blocks/image-slider/edit.tsx:900
+#: src/blocks/logo-carousel/edit.js:626
+msgid "Move Right"
+msgstr ""
+
+#: src/blocks/image-slider/edit.tsx:985
+msgid "Edit Caption & Alt Text"
+msgstr ""
+
+#: src/blocks/image-slider/edit.tsx:1018
+msgid "Edit Video"
+msgstr ""
+
+#: src/blocks/image-slider/edit.tsx:1056
+msgid "image Link URL"
+msgstr ""
+
+#: src/blocks/image-slider/edit.tsx:1072
+msgid "Enter the URL for this image"
+msgstr ""
+
+#: src/blocks/image-slider/edit.tsx:1080
+#: src/blocks/logo-carousel/edit.js:756
+msgid "Tooltip Text"
+msgstr ""
+
+#: src/blocks/image-slider/edit.tsx:1096
+msgid "Text shown when hovering over the image"
+msgstr ""
+
+#: src/blocks/image-slider/edit.tsx:1124
+#: src/blocks/logo-carousel/edit.js:800
+msgid "Remove Link"
+msgstr ""
+
+#: src/blocks/image-slider/edit.tsx:1162
 msgid "Video Source"
 msgstr ""
 
-#: src/blocks/image-slider/edit.js:1045
+#: src/blocks/image-slider/edit.tsx:1179
 msgid "Video URL"
 msgstr ""
 
-#: src/blocks/image-slider/edit.js:1058
+#: src/blocks/image-slider/edit.tsx:1192
 msgid "Could not find a video ID in this URL."
 msgstr ""
 
-#: src/blocks/image-slider/edit.js:1062
+#: src/blocks/image-slider/edit.tsx:1196
 msgid "The video opens on click, the slide image stays as its poster."
 msgstr ""
 
-#: src/blocks/image-slider/edit.js:1098
+#: src/blocks/image-slider/edit.tsx:1232
 msgid "Remove Video"
 msgstr ""
 
@@ -3663,7 +3705,7 @@ msgid "Ticker Style"
 msgstr ""
 
 #: src/blocks/news-ticker/inspector.js:181
-#: src/carousel/inspector/CarouselSettingsPanel.js:181
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:190
 msgid "Transition Effect"
 msgstr ""
 
@@ -3681,8 +3723,8 @@ msgid "Delay (ms)"
 msgstr ""
 
 #: src/blocks/news-ticker/inspector.js:259
-#: src/carousel/inspector/CarouselSettingsPanel.js:317
-#: src/carousel/inspector/CarouselSettingsPanel.js:621
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:326
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:630
 msgid "Play/Pause Button"
 msgstr ""
 
@@ -3810,12 +3852,12 @@ msgid "Bottom Right"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/ContentOrderPanel.js:65
-#: src/carousel/inspector/NavigationSettingsPanel.js:39
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:64
 msgid "Always"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/general/ContentOrderPanel.js:66
-#: src/carousel/inspector/NavigationSettingsPanel.js:40
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:65
 msgid "On Hover"
 msgstr ""
 
@@ -4372,7 +4414,7 @@ msgstr ""
 
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:23
 #: src/blocks/testimonial/inspector.js:4592
-#: src/carousel/inspector/CarouselSettingsPanel.js:89
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:98
 #: src/components/responsive-spacing-control/index.js:240
 #: src/constants/index.tsx:300
 #: src/constants/shapeDividers.tsx:20
@@ -4381,7 +4423,7 @@ msgstr ""
 
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:24
 #: src/blocks/testimonial/inspector.js:4621
-#: src/carousel/inspector/CarouselSettingsPanel.js:90
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:99
 #: src/components/responsive-spacing-control/index.js:266
 #: src/constants/index.tsx:301
 #: src/constants/shapeDividers.tsx:21
@@ -5214,7 +5256,7 @@ msgstr ""
 
 #: src/blocks/product-carousel/inspector/DescriptionPanels.js:22
 #: src/blocks/product-carousel/inspector/NamePanel.js:23
-#: src/carousel/inspector/PaginationSettingsPanel.js:17
+#: src/carousel/inspector/PaginationSettingsPanel.tsx:19
 msgid "Lines"
 msgstr ""
 
@@ -6847,190 +6889,190 @@ msgstr ""
 msgid "Number of images or Svg to display (1–5)"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:21
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:30
 msgid "On tablets and desktops a narrow container shows fewer columns, so cards stay readable."
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:30
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:39
 msgid "Slides one arrow press or swipe moves. 0 moves a full page; a step never goes past the slides in view, and centred or spotlight carousels move one slide."
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:35
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:44
 msgid "Rows slide together and fill column by column, so the last page never starts with an empty row. More than one row turns Infinite Loop and Adaptive Height off and uses the Slide effect. Vertical, centred, spotlight and marquee carousels keep one row."
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:40
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:49
 msgid "The carousel takes the height of the slides in view, which suits one slide per view. It turns Equal Heights off; with reduced motion the height stays the same."
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:45
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:54
 msgid "Fade, Cube, Flip and Cards show one post at a time. They need the Standard Carousel mode, one column on every device and Highlight Center Slide turned off; until then the carousel slides."
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:51
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:60
 msgid "Vertical needs Highlight Center Slide turned off and the Slide or Fade effect. The Newsroom Stage keeps its own layout. Until then the carousel slides sideways."
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:57
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:66
 msgid "Leave it empty to fit the tallest card. A smaller height shrinks the images, never the text."
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:63
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:72
 msgid "Overlay Grid shows one page of up to five posts per slide, so the carousel mode and the number of columns do not apply."
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:68
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:77
 msgid "Lets visitors stop the movement with the keyboard, mouse or touch. Keep it on: a carousel that moves on its own needs a way to pause it."
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:74
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:83
 msgid "Standard Carousel"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:76
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:85
 msgid "Marquee Ticker (Continuous Smooth Glide)"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:83
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:92
 msgid "Desktop Grid / Mobile Carousel"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:170
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:179
 msgid "Carousel Mode"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:195
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:204
 msgid "Slides per Step"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:221
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:230
 msgid "Rows"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:241
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:250
 msgid "Adaptive Height"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:330
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:339
 msgid "Desktop Grid Columns"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:340
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:349
 msgid "Desktop Grid Gap (px)"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:355
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:364
 msgid "Mobile/Tablet Columns"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:374
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:383
 msgid "Mobile/Tablet Gap (px)"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:409
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:418
 msgid "Slide Direction"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:432
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:441
 msgid "Carousel Height (px)"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:457
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:466
 msgid "Posts in View"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:530
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:539
 msgid "Center the Active Slide"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:534
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:543
 msgid "Keeps the active slide in the middle, with part of the slides on each side in view."
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:546
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:555
 msgid "Free Scroll"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:547
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:556
 msgid "Swiping glides the slides and stops anywhere, instead of snapping to the next slide."
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:633
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:642
 msgid "Show Autoplay Progress Line"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:648
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:657
 msgid "Progress Line Position"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:665
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:674
 msgid "Progress Line Color"
 msgstr ""
 
-#: src/carousel/inspector/CarouselSettingsPanel.js:680
+#: src/carousel/inspector/CarouselSettingsPanel.tsx:689
 msgid "Progress Line Height (px)"
 msgstr ""
 
-#: src/carousel/inspector/NavigationSettingsPanel.js:18
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:43
 msgid "Small"
 msgstr ""
 
-#: src/carousel/inspector/NavigationSettingsPanel.js:19
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:44
 msgid "Fill Width"
 msgstr ""
 
-#: src/carousel/inspector/NavigationSettingsPanel.js:23
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:48
 msgid "Small thumbnails side by side; many posts fit in one row."
 msgstr ""
 
-#: src/carousel/inspector/NavigationSettingsPanel.js:27
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:52
 msgid "Equal thumbnails across the width: four on desktops, three on tablets, two on phones. The others scroll into view."
 msgstr ""
 
-#: src/carousel/inspector/NavigationSettingsPanel.js:33
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:58
 msgid "The strip shows under the Standard Carousel mode. The marquee and the desktop grid do not use it, and Newsroom Stage and Overlay Grid have their own navigation."
 msgstr ""
 
-#: src/carousel/inspector/NavigationSettingsPanel.js:203
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:229
 msgid "Thumbnail Strip"
 msgstr ""
 
-#: src/carousel/inspector/NavigationSettingsPanel.js:204
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:230
 msgid "A row of post images under the slider; click one to show its post."
 msgstr ""
 
-#: src/carousel/inspector/NavigationSettingsPanel.js:220
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:246
 msgid "Thumbnail Size"
 msgstr ""
 
-#: src/carousel/inspector/NavigationSettingsPanel.js:267
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:293
 msgid "Arrow Visibility"
 msgstr ""
 
-#: src/carousel/inspector/NavigationSettingsPanel.js:279
+#: src/carousel/inspector/NavigationSettingsPanel.tsx:305
 msgid "The arrows show when the pointer is over the carousel or a control in it has keyboard focus. On touch screens they always show."
 msgstr ""
 
-#: src/carousel/inspector/PaginationSettingsPanel.js:13
+#: src/carousel/inspector/PaginationSettingsPanel.tsx:15
 #: src/constants/index.tsx:216
 msgid "Bullets"
 msgstr ""
 
-#: src/carousel/inspector/PaginationSettingsPanel.js:14
+#: src/carousel/inspector/PaginationSettingsPanel.tsx:16
 #: src/constants/index.tsx:217
 msgid "Fraction"
 msgstr ""
 
-#: src/carousel/inspector/PaginationSettingsPanel.js:15
+#: src/carousel/inspector/PaginationSettingsPanel.tsx:17
 #: src/constants/index.tsx:218
 msgid "Progress Bar"
 msgstr ""
 
-#: src/carousel/inspector/PaginationSettingsPanel.js:16
+#: src/carousel/inspector/PaginationSettingsPanel.tsx:18
 msgid "Numbers"
 msgstr ""
 
-#: src/carousel/inspector/PaginationSettingsPanel.js:18
+#: src/carousel/inspector/PaginationSettingsPanel.tsx:20
 msgid "Scrollbar"
 msgstr ""
 
@@ -8074,40 +8116,40 @@ msgstr ""
 msgid "Error fetching icon data:"
 msgstr ""
 
-#: src/utils/postHelpers.js:327
+#: src/utils/postHelpers.ts:390
 msgid "just now"
 msgstr ""
 
 #. translators: %d: Number of minutes
-#: src/utils/postHelpers.js:333
+#: src/utils/postHelpers.ts:396
 msgid "%d min ago"
 msgid_plural "%d mins ago"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: Number of hours
-#: src/utils/postHelpers.js:341
+#: src/utils/postHelpers.ts:404
 msgid "%d hour ago"
 msgid_plural "%d hours ago"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: Number of days
-#: src/utils/postHelpers.js:349
+#: src/utils/postHelpers.ts:412
 msgid "%d day ago"
 msgid_plural "%d days ago"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: Number of months
-#: src/utils/postHelpers.js:357
+#: src/utils/postHelpers.ts:420
 msgid "%d month ago"
 msgid_plural "%d months ago"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: Number of years
-#: src/utils/postHelpers.js:369
+#: src/utils/postHelpers.ts:432
 msgid "%d year ago"
 msgid_plural "%d years ago"
 msgstr[0] ""
