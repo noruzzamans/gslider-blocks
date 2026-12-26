@@ -43,6 +43,28 @@ if ( ! class_exists( SlideImages::class, false ) ) {
 		private const POSTER_CLASS = 'gslider-embed-video-poster';
 
 		/**
+		 * Narrowest window of each device, the largest device first.
+		 *
+		 * @since 1.2.5
+		 *
+		 * @var array<string, int>
+		 */
+		private const MIN_WIDTHS = [
+			'Desktop' => 1025,
+			'Tablet'  => 768,
+			'Mobile'  => 0,
+		];
+
+		/**
+		 * Height of a slide without a setting, from the stylesheet of the block.
+		 *
+		 * @since 1.2.5
+		 *
+		 * @var string
+		 */
+		private const DEFAULT_HEIGHT = 'clamp(250px, 50vh, 500px)';
+
+		/**
 		 * Registers the render filter.
 		 *
 		 * @since 1.2.5
@@ -80,7 +102,8 @@ if ( ! class_exists( SlideImages::class, false ) ) {
 				return $block_content;
 			}
 
-			$images = $block['attrs']['images'] ?? [];
+			$attributes = is_array( $block['attrs'] ?? null ) ? $block['attrs'] : [];
+			$images     = $attributes['images'] ?? [];
 
 			return ResponsiveImages::add(
 				$block_content,
@@ -88,9 +111,72 @@ if ( ! class_exists( SlideImages::class, false ) ) {
 					'items'       => is_array( $images ) ? $images : [],
 					'skip_class'  => self::POSTER_CLASS,
 					'breakpoints' => ResponsiveImages::breakpoints_from_settings( $this->settings( $block_content ) ),
-					'size'        => $this->image_size( $block['attrs']['imageSize'] ?? 'full' ),
+					'covers'      => $this->covered_boxes( $attributes ),
+					'size'        => $this->image_size( $attributes['imageSize'] ?? 'full' ),
 				]
 			);
+		}
+
+		/**
+		 * Returns the box around the image on each device where the image covers it.
+		 *
+		 * The same rules as in the styles of the block: a ratio goes before the
+		 * height, and an empty entry follows the next larger device.
+		 *
+		 * @since 1.2.5
+		 *
+		 * @param array $attributes Attributes that are not the default.
+		 * @return array[] For `ResponsiveImages::sizes()`. Empty when no image covers its box.
+		 */
+		private function covered_boxes( array $attributes ): array {
+			$fits = $this->per_device( $attributes['imageFit'] ?? [] );
+			if ( ! in_array( 'cover', $fits, true ) ) {
+				return [];
+			}
+
+			$ratios  = $this->per_device( $attributes['imageAspectRatio'] ?? [] );
+			$heights = $this->per_device( $attributes['layoutHeight'] ?? [], $attributes['layoutHeightUnits'] ?? [] );
+			$boxes   = [];
+			foreach ( self::MIN_WIDTHS as $device => $min_width ) {
+				$box = [ 'min_width' => $min_width ];
+				if ( 'cover' === $fits[ $device ] ) {
+					if ( preg_match( '#^([1-9]\d*)/([1-9]\d*)$#', $ratios[ $device ], $sides ) ) {
+						$box['ratio'] = $sides[1] / $sides[2];
+					} elseif ( '' === $heights[ $device ] ) {
+						$box['height'] = self::DEFAULT_HEIGHT;
+					} elseif ( preg_match( '/^\d+(\.\d+)?(px|vh|vw|em|rem)$/', $heights[ $device ] ) ) {
+						$box['height'] = $heights[ $device ];
+					}
+				}
+				$boxes[] = $box;
+			}
+			return $boxes;
+		}
+
+		/**
+		 * Fills the empty entries of a setting with the value of the next larger device.
+		 *
+		 * @since 1.2.5
+		 *
+		 * @param mixed $values One value per device.
+		 * @param mixed $units  Unit of each value, `px` when there is none. Default null: no units.
+		 * @return array<string, string>
+		 */
+		private function per_device( $values, $units = null ): array {
+			$filled = [];
+			$larger = '';
+			foreach ( array_keys( self::MIN_WIDTHS ) as $device ) {
+				$value = is_array( $values ) ? ( $values[ $device ] ?? '' ) : '';
+				if ( is_scalar( $value ) && '' !== (string) $value ) {
+					$larger = (string) $value;
+					if ( null !== $units ) {
+						$unit    = is_array( $units ) ? ( $units[ $device ] ?? '' ) : '';
+						$larger .= is_string( $unit ) && '' !== $unit ? $unit : 'px';
+					}
+				}
+				$filled[ $device ] = $larger;
+			}
+			return $filled;
 		}
 
 		/**

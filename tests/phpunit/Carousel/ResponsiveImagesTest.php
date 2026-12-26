@@ -161,6 +161,85 @@ gslider_responsive_same( 'A site can change the value', 'min(100vw, 700px)', $go
 gslider_responsive_same( 'An empty value from a site is not used', '100vw', $got( ResponsiveImages::add( $slide( $image ), array( 'items' => array( $items[0] ) ) ) )[1] );
 remove_all_filters( 'gslider_responsive_images_sizes' );
 
+// Images that cover their box.
+$landscape = 1.6;
+$portrait  = 2 / 3;
+$one       = array( array( 'min_width' => 0, 'per_view' => 1, 'gap' => 0 ) );
+$box       = static function ( array $values, int $min_width = 0 ): array {
+	return array( array( 'min_width' => $min_width ) + $values );
+};
+foreach ( array(
+	'A landscape photo in a box of its shape'          => array( $one, $box( array( 'ratio' => 1.6 ) ), $landscape, '100vw' ),
+	'A photo that is 16:9 to the pixel'                => array( $one, $box( array( 'ratio' => 16 / 9 ) ), 1366 / 768, '100vw' ),
+	'A landscape photo in a wide box'                  => array( $one, $box( array( 'ratio' => 16 / 9 ) ), $landscape, '100vw' ),
+	'A landscape photo in a tall box'                  => array( $one, $box( array( 'ratio' => 9 / 16 ) ), $landscape, 'calc(100vw * 2.8444)' ),
+	'A portrait photo in a wide box'                   => array( $one, $box( array( 'ratio' => 16 / 9 ) ), $portrait, '100vw' ),
+	'A portrait photo in a tall box'                   => array( $one, $box( array( 'ratio' => 9 / 16 ) ), $portrait, 'calc(100vw * 1.1852)' ),
+	'A landscape photo in a box with a height'         => array( $one, $box( array( 'height' => '450px' ) ), $landscape, 'max(100vw, calc(450px * 1.6))' ),
+	'A portrait photo in a box with a height'          => array( $one, $box( array( 'height' => '450px' ) ), $portrait, 'max(100vw, calc(450px * 0.6667))' ),
+	'A box that is not known'                          => array( $one, $box( array() ), $landscape, '100vw' ),
+	'An image of unknown shape'                        => array( $one, $box( array( 'ratio' => 0.5 ) ), 0.0, '100vw' ),
+	'No columns, as with one slide at a time'          => array( array(), $box( array( 'ratio' => 1 ), 1025 ), $landscape, '(min-width: 1025px) calc(100vw * 1.6), 100vw' ),
+	'Columns and a ratio'                              => array( array( array( 'min_width' => 0, 'per_view' => 3, 'gap' => 20 ) ), $box( array( 'ratio' => 1 ) ), $landscape, 'calc(calc((100vw - 40px) / 3) * 1.6)' ),
+	'A part of the next slide'                         => array( array( array( 'min_width' => 0, 'per_view' => 1.2, 'gap' => 20 ) ), $box( array( 'height' => '20rem' ) ), $landscape, 'max(calc((100vw - 4px) / 1.2), calc(20rem * 1.6))' ),
+	'A box per screen width, columns on the wide only' => array(
+		array( array( 'min_width' => 0, 'per_view' => 1, 'gap' => 0 ), array( 'min_width' => 1025, 'per_view' => 2, 'gap' => 0 ) ),
+		array( array( 'min_width' => 1025, 'ratio' => 1 ), array( 'min_width' => 768 ), array( 'min_width' => 0, 'height' => '60vh' ) ),
+		$landscape,
+		'(min-width: 1025px) calc(calc(100vw / 2) * 1.6), (min-width: 768px) 100vw, max(100vw, calc(60vh * 1.6))',
+	),
+) as $case => list( $columns, $covers, $ratio, $sizes ) ) {
+	gslider_responsive_same( $case, $sizes, ResponsiveImages::sizes( $columns, $covers, $ratio ) );
+}
+
+$attachment_metadata_mock[21] = array(
+	'width'  => 1000,
+	'height' => 1500,
+	'file'   => '2026/01/tall.jpg',
+	'sizes'  => array( 'medium' => array( 'file' => 'tall-200x300.jpg', 'width' => 200, 'height' => 300, 'mime-type' => 'image/jpeg' ) ),
+);
+$tall   = '<img src="' . $uploads . 'tall.jpg">';
+$square = array( 'items' => array_merge( $items, array( array( 'id' => 21, 'url' => $uploads . 'tall.jpg' ) ) ), 'covers' => $box( array( 'ratio' => 1 ) ) );
+$calls  = 0;
+add_filter(
+	'gslider_responsive_images_sizes',
+	static function ( $sizes ) use ( &$calls ) {
+		++$calls;
+		return $sizes;
+	}
+);
+$html = ResponsiveImages::add( $slide( $image . $tall . $image . $tall ), $square );
+preg_match_all( '/ sizes="([^"]*)"/', $html, $match );
+gslider_responsive_same( 'Each image has the value of its shape', array( 'calc(100vw * 1.6)', '100vw', 'calc(100vw * 1.6)', '100vw' ), $match[1] );
+gslider_responsive_same( 'The filter runs once per shape', 2, $calls );
+ResponsiveImages::add( $slide( $image . $tall ), array( 'covers' => array() ) + $square );
+gslider_responsive_same( 'and once per slider when nothing is covered', 3, $calls );
+remove_all_filters( 'gslider_responsive_images_sizes' );
+gslider_responsive_same( 'A fixed value wins over the box', '80px', $got( ResponsiveImages::add( $slide( $image ), $square + array( 'sizes' => '80px' ) ) )[1] );
+foreach ( array(
+	'an external image' => '<img src="https://example.com/a.jpg">',
+	'an unknown ID'     => '<img class="wp-image-99" src="' . $uploads . 'z.jpg">',
+) as $case => $other ) {
+	gslider_responsive_same( "A covered box does not change {$case}", $slide( $other ), ResponsiveImages::add( $slide( $other ), $square ) );
+}
+$attachment_metadata_mock[22] = array( 'file' => '2026/01/no-size.jpg', 'sizes' => array( 'medium' => array( 'file' => 'no-size-300x188.jpg', 'width' => 300, 'height' => 188 ) ) );
+$attachment_metadata_mock[23] = array( 'width' => 1600, 'height' => 0, 'file' => '2026/01/no-height.jpg', 'sizes' => array() );
+foreach ( array( 22 => 'no-size', 23 => 'no-height' ) as $id => $name ) {
+	$other = $slide( '<img class="wp-image-' . $id . '" src="' . $uploads . $name . '.jpg">' );
+	gslider_responsive_same( "A covered box does not change an image with {$name} in the library", $other, ResponsiveImages::add( $other, $square ) );
+}
+
+// WordPress puts "auto" in front of the sizes of a lazy image.
+$lazy = static function ( string $sizes ): string {
+	return '<img loading="lazy" sizes="' . $sizes . '" src="a.jpg">';
+};
+gslider_responsive_same( 'It is taken out for an image wider than its slide', $lazy( 'calc(100vw * 1.6)' ), apply_filters( 'wp_content_img_tag', $lazy( 'auto, calc(100vw * 1.6)' ), 'the_content', 0 ) );
+foreach ( array( 'auto, 100vw', 'auto, 80px', 'calc(100vw * 1.6)', 'auto' ) as $sizes ) {
+	gslider_responsive_same( "It leaves this value: {$sizes}", $lazy( $sizes ), ResponsiveImages::remove_auto_size( $lazy( $sizes ) ) );
+}
+gslider_responsive_same( 'It leaves what is not a tag', null, ResponsiveImages::remove_auto_size( null ) );
+remove_all_filters( 'wp_content_img_tag' );
+
 // Saved settings.
 gslider_responsive_same(
 	'Columns are read from the settings',

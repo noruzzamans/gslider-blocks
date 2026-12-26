@@ -35,6 +35,15 @@ if ( ! class_exists( ResponsiveImages::class, false ) ) {
 		private const FULL_WIDTH = '100vw';
 
 		/**
+		 * Values of `sizes` on this page for images that are wider than their slide.
+		 *
+		 * @since 1.2.5
+		 *
+		 * @var array<string, true>
+		 */
+		private static $wide_sizes = [];
+
+		/**
 		 * Adds `srcset` and `sizes` to the media library images inside the slides.
 		 *
 		 * An image that gets no `srcset` stays as it is: an external one, one whose
@@ -53,6 +62,7 @@ if ( ! class_exists( ResponsiveImages::class, false ) ) {
 		 *     @type string  $skip_class  Images with this class stay as they are: their styles crop them, so
 		 *                                they need a file wider than the slide. Default ''.
 		 *     @type array[] $breakpoints Columns, see `breakpoints_from_settings()`.
+		 *     @type array[] $covers      Boxes the images cover, see `sizes()`. Default none.
 		 *     @type string  $sizes       A `sizes` value to use in place of the computed one.
 		 *     @type string  $size        Registered image size to show. Default 'full': the file in `src`.
 		 * }
@@ -67,7 +77,8 @@ if ( ! class_exists( ResponsiveImages::class, false ) ) {
 			$skip_class  = (string) ( $args['skip_class'] ?? '' );
 			$ids         = self::ids_by_url( (array) ( $args['items'] ?? [] ) );
 			$size        = (string) ( $args['size'] ?? 'full' );
-			$sizes       = null;
+			$covers      = ! empty( $args['covers'] );
+			$sizes       = [];
 
 			if ( $ids && function_exists( '_prime_post_caches' ) ) {
 				_prime_post_caches( array_values( array_unique( $ids ) ), false, true );
@@ -130,11 +141,14 @@ if ( ! class_exists( ResponsiveImages::class, false ) ) {
 					continue;
 				}
 
-				if ( null === $sizes ) {
-					$sizes = self::filtered_sizes( $args );
+				// Only an image that covers its box has a width of its own.
+				$ratio = $covers ? $attributes['width'] / $attributes['height'] : 0.0;
+				$key   = self::number( $ratio );
+				if ( ! isset( $sizes[ $key ] ) ) {
+					$sizes[ $key ] = self::image_sizes( $args, $ratio );
 				}
 				$processor->set_attribute( 'srcset', $attributes['srcset'] );
-				$processor->set_attribute( 'sizes', $sizes );
+				$processor->set_attribute( 'sizes', $sizes[ $key ] );
 			}
 
 			return $changed ? $processor->get_updated_html() : $html;
@@ -176,20 +190,35 @@ if ( ! class_exists( ResponsiveImages::class, false ) ) {
 		 * Based on the width of the window, which no slider is wider than: the file
 		 * the browser picks is never too small for a slide.
 		 *
+		 * An image that covers a box taller than its own shape is drawn wider than
+		 * the slide. `$covers` tells the box per screen width: its `ratio` (width by
+		 * height) or its `height` as a CSS length. An entry with neither stands for
+		 * an image that is not wider than the slide.
+		 *
 		 * @since 1.2.5
 		 *
 		 * @param array[] $breakpoints Lists of `min_width`, `per_view` and `gap`.
+		 * @param array[] $covers      Lists of `min_width` and `ratio` or `height`. Default none.
+		 * @param float   $image_ratio Width of the image by its height. Default 0: not known.
 		 * @return string Value for the attribute.
 		 */
-		public static function sizes( array $breakpoints ): string {
-			$widths = [ 0 => self::FULL_WIDTH ];
-			foreach ( $breakpoints as $breakpoint ) {
-				$widths[ max( 0, (int) ( $breakpoint['min_width'] ?? 0 ) ) ] = self::slide_width(
-					$breakpoint['per_view'] ?? 1,
-					$breakpoint['gap'] ?? 0
+		public static function sizes( array $breakpoints, array $covers = [], float $image_ratio = 0.0 ): string {
+			$columns = self::by_min_width( $breakpoints );
+			$boxes   = $image_ratio > 0 ? self::by_min_width( $covers ) : [];
+			$widths  = [];
+			$column  = [];
+			$box     = [];
+			$starts  = array_unique( array_merge( [ 0 ], array_keys( $columns ), array_keys( $boxes ) ) );
+			sort( $starts );
+			foreach ( $starts as $min_width ) {
+				$column               = $columns[ $min_width ] ?? $column;
+				$box                  = $boxes[ $min_width ] ?? $box;
+				$widths[ $min_width ] = self::image_width(
+					self::slide_width( $column['per_view'] ?? 1, $column['gap'] ?? 0 ),
+					$box,
+					$image_ratio
 				);
 			}
-			ksort( $widths );
 
 			$sizes    = [];
 			$previous = '';
@@ -223,7 +252,8 @@ if ( ! class_exists( ResponsiveImages::class, false ) ) {
 		public static function image_attributes( int $attachment_id, string $src, string $size = 'full' ): array {
 			$meta = $attachment_id > 0 ? wp_get_attachment_metadata( $attachment_id ) : false;
 			$path = wp_parse_url( $src, PHP_URL_PATH );
-			if ( ! is_array( $meta ) || ! is_string( $path ) || '' === $path ) {
+			// WordPress reads the width and height of the upload without a check.
+			if ( ! is_array( $meta ) || empty( $meta['width'] ) || empty( $meta['height'] ) || ! is_string( $path ) || '' === $path ) {
 				return [];
 			}
 
@@ -304,21 +334,50 @@ if ( ! class_exists( ResponsiveImages::class, false ) ) {
 		}
 
 		/**
-		 * Returns the `sizes` value of a slider, as a site may change it.
+		 * Takes the keyword `auto` out of the `sizes` of an image that is wider than its slide.
+		 *
+		 * WordPress puts it in front of the value of a lazy image. The browser then
+		 * goes by the box of the image, which is only as wide as the slide.
 		 *
 		 * @since 1.2.5
 		 *
-		 * @param array $args Arguments of `add()`.
+		 * @param mixed $image Image tag.
+		 * @return mixed
+		 */
+		public static function remove_auto_size( $image ) {
+			if ( ! is_string( $image ) || false === strpos( $image, 'auto, ' ) ) {
+				return $image;
+			}
+
+			$processor = new \WP_HTML_Tag_Processor( $image );
+			$sizes     = $processor->next_tag( 'img' ) ? $processor->get_attribute( 'sizes' ) : null;
+			if ( ! is_string( $sizes ) || 0 !== strpos( $sizes, 'auto, ' ) || ! isset( self::$wide_sizes[ substr( $sizes, 6 ) ] ) ) {
+				return $image;
+			}
+
+			$processor->set_attribute( 'sizes', substr( $sizes, 6 ) );
+			return $processor->get_updated_html();
+		}
+
+		/**
+		 * Returns the `sizes` value of an image, as a site may change it.
+		 *
+		 * @since 1.2.5
+		 *
+		 * @param array $args        Arguments of `add()`.
+		 * @param float $image_ratio Width of the image by its height, for an image that covers its box.
 		 * @return string
 		 */
-		private static function filtered_sizes( array $args ): string {
-			$sizes = (string) ( $args['sizes'] ?? '' );
-			if ( '' === $sizes ) {
-				$sizes = self::sizes( (array) ( $args['breakpoints'] ?? [] ) );
-			}
+		private static function image_sizes( array $args, float $image_ratio ): string {
+			$given       = (string) ( $args['sizes'] ?? '' );
+			$breakpoints = (array) ( $args['breakpoints'] ?? [] );
+			$slide_sizes = '' !== $given ? $given : self::sizes( $breakpoints );
+			$sizes       = '' !== $given ? $given : self::sizes( $breakpoints, (array) ( $args['covers'] ?? [] ), $image_ratio );
 
 			/**
 			 * Filters the `sizes` attribute of the slide images of one slider.
+			 *
+			 * It runs once per slider, or once per image shape when the images cover their boxes.
 			 *
 			 * The default counts with a slider as wide as the window. A theme with a
 			 * narrower content column can give smaller values.
@@ -326,11 +385,54 @@ if ( ! class_exists( ResponsiveImages::class, false ) ) {
 			 * @since 1.2.5
 			 *
 			 * @param string $sizes Value for the attribute.
-			 * @param array  $args  What the slider holds: `items`, `scope_class`, `skip_class`, `breakpoints`, `sizes` and `size`.
+			 * @param array  $args  What the slider holds: `items`, `scope_class`, `skip_class`, `breakpoints`, `covers`, `sizes` and `size`.
 			 */
 			$filtered = apply_filters( 'gslider_responsive_images_sizes', $sizes, $args );
 
-			return is_string( $filtered ) && '' !== trim( $filtered ) ? $filtered : $sizes;
+			$value = is_string( $filtered ) && '' !== trim( $filtered ) ? $filtered : $sizes;
+			if ( $sizes !== $slide_sizes ) {
+				self::$wide_sizes[ $value ] = true;
+				add_filter( 'wp_content_img_tag', [ self::class, 'remove_auto_size' ] );
+			}
+			return $value;
+		}
+
+		/**
+		 * Orders lists by their `min_width`.
+		 *
+		 * @since 1.2.5
+		 *
+		 * @param array[] $entries Lists with a `min_width`.
+		 * @return array<int, array>
+		 */
+		private static function by_min_width( array $entries ): array {
+			$ordered = [];
+			foreach ( $entries as $entry ) {
+				$ordered[ max( 0, (int) ( $entry['min_width'] ?? 0 ) ) ] = $entry;
+			}
+			return $ordered;
+		}
+
+		/**
+		 * Returns the width an image is drawn with as a CSS length.
+		 *
+		 * @since 1.2.5
+		 *
+		 * @param string $slide_width Width of the slide.
+		 * @param array  $box         `ratio` or `height` of the box the image covers. Empty for none.
+		 * @param float  $image_ratio Width of the image by its height.
+		 * @return string
+		 */
+		private static function image_width( string $slide_width, array $box, float $image_ratio ): string {
+			if ( ! empty( $box['ratio'] ) ) {
+				$factor = $image_ratio / $box['ratio'];
+				// Files are cut to whole pixels: 1366 by 768 counts as 16:9.
+				return round( $factor, 2 ) > 1 ? sprintf( 'calc(%s * %s)', $slide_width, self::number( $factor ) ) : $slide_width;
+			}
+			if ( ! empty( $box['height'] ) ) {
+				return sprintf( 'max(%s, calc(%s * %s))', $slide_width, $box['height'], self::number( $image_ratio ) );
+			}
+			return $slide_width;
 		}
 
 		/**

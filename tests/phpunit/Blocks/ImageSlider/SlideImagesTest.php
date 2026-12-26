@@ -108,6 +108,50 @@ foreach ( array( 'full', '', 'no-such-size', 'Large', 7, true, null, array( 'lar
 	gslider_slide_images_same( 'As without the attribute: ' . json_encode( $size ), $result, $with_size( $size ) );
 }
 
+// Image Fit. The pictures are 1600 by 1000.
+list( $html, $block ) = gslider_slide_images_saved( 'columns' );
+$with_fit = static function ( array $attributes ) use ( $service, $html, $block, $sizes_of ): string {
+	$block['attrs'] = $attributes + $block['attrs'];
+	return $sizes_of( $service->add_file_sizes( $html, $block ) )[0];
+};
+$plain  = $with_fit( array() );
+$slides = array_map(
+	static function ( string $part ): string {
+		return preg_replace( '/^\(min-width: \d+px\) /', '', $part );
+	},
+	explode( ', ', $plain )
+);
+$fitted = static function ( string $desktop, string $tablet, string $mobile ) use ( $slides ): string {
+	return vsprintf( "(min-width: 1025px) {$desktop}, (min-width: 768px) {$tablet}, {$mobile}", $slides );
+};
+$cover  = array( 'imageFit' => array( 'Desktop' => 'cover', 'Tablet' => '', 'Mobile' => '' ) );
+$tall   = array( 'imageAspectRatio' => array( 'Desktop' => '1/1', 'Tablet' => '', 'Mobile' => '' ) );
+$clamp  = 'max(%s, calc(clamp(250px, 50vh, 500px) * 1.6))';
+foreach ( array(
+	'Contain'                               => array( array( 'imageFit' => array( 'Desktop' => 'contain' ) ) + $tall, $plain ),
+	'A ratio without a fit'                 => array( $tall, $plain ),
+	'A fit that is no list'                 => array( array( 'imageFit' => 'cover' ), $plain ),
+	'An unknown fit'                        => array( array( 'imageFit' => array( 'Desktop' => array( 'cover' ), 'Mobile' => 'fill' ) ), $plain ),
+	'Cover with the height of the block'    => array( $cover, $fitted( $clamp, $clamp, $clamp ) ),
+	'Cover with a ratio on all devices'     => array( $cover + $tall, $fitted( 'calc(%s * 1.6)', 'calc(%s * 1.6)', 'calc(%s * 1.6)' ) ),
+	'Cover in a box flatter than the photo' => array( $cover + array( 'imageAspectRatio' => array( 'Desktop' => '16/9' ) ), $plain ),
+	'A ratio goes before the height'        => array( $cover + $tall + array( 'layoutHeight' => array( 'Desktop' => 300 ) ), $fitted( 'calc(%s * 1.6)', 'calc(%s * 1.6)', 'calc(%s * 1.6)' ) ),
+	'Heights with their own units'          => array(
+		$cover + array( 'layoutHeight' => array( 'Desktop' => 450, 'Tablet' => '', 'Mobile' => '60' ), 'layoutHeightUnits' => array( 'Desktop' => 'px', 'Tablet' => 'rem', 'Mobile' => 'vh' ) ),
+		$fitted( 'max(%s, calc(450px * 1.6))', 'max(%s, calc(450px * 1.6))', 'max(%s, calc(60vh * 1.6))' ),
+	),
+	'A height without a unit is in pixels'  => array( $cover + array( 'layoutHeight' => array( 'Desktop' => '450' ) ), $fitted( 'max(%s, calc(450px * 1.6))', 'max(%s, calc(450px * 1.6))', 'max(%s, calc(450px * 1.6))' ) ),
+	'A height that sizes cannot hold'       => array( $cover + array( 'layoutHeight' => array( 'Desktop' => 50 ), 'layoutHeightUnits' => array( 'Desktop' => '%' ) ), $plain ),
+	'A height that is no number'            => array( $cover + array( 'layoutHeight' => array( 'Desktop' => '1px) , 9' ) ), $plain ),
+	'Another value on each device'          => array(
+		array( 'imageFit' => array( 'Desktop' => 'cover', 'Tablet' => 'contain', 'Mobile' => 'cover' ), 'imageAspectRatio' => array( 'Desktop' => '1/1', 'Tablet' => '', 'Mobile' => 'none' ), 'layoutHeight' => array( 'Desktop' => 300, 'Tablet' => '', 'Mobile' => '' ) ),
+		$fitted( 'calc(%s * 1.6)', '%s', 'max(%s, calc(300px * 1.6))' ),
+	),
+) as $case => list( $attributes, $sizes ) ) {
+	gslider_slide_images_same( "Image Fit: {$case}", $sizes, $with_fit( $attributes ) );
+}
+
+list( $html, $block ) = gslider_slide_images_saved( 'lightbox' );
 add_filter( 'gslider_responsive_images', '__return_false' );
 gslider_slide_images_same( 'The filter switches it off', $html, $service->add_file_sizes( $html, $block ) );
 remove_all_filters( 'gslider_responsive_images' );
