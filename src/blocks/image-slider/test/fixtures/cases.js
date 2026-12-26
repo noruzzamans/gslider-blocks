@@ -199,7 +199,6 @@ const backgroundImagesOn = ( ...devices ) => ( {
 	),
 } );
 
-/** What a slide can hold, without `alt` where the name says so. */
 // The first presets are older than the corners of the dots in `baseStyles`.
 const noDotCorners = Object.fromEntries(
 	DEVICES.map( ( device ) => [
@@ -208,6 +207,7 @@ const noDotCorners = Object.fromEntries(
 	] )
 );
 
+/** What a slide can hold, without `alt` where the name says so. */
 const CAPTIONS = {
 	videoCaptionsUrl: 'https://example.com/uploads/film.vtt',
 	videoCaptionsId: 33,
