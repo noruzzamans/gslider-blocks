@@ -1,6 +1,6 @@
 /* global refreshFsLightbox */
 /* eslint-disable @typescript-eslint/no-unused-vars, react-hooks/exhaustive-deps, no-shadow, object-shorthand, jsdoc/require-param, import/no-unresolved */
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import {
 	useBlockProps,
 	BlockControls,
@@ -27,6 +27,8 @@ import bindKenBurns from '@Carousel/kenBurns';
 import { resolveAlt } from '@Carousel/imageAlt';
 import PlayPauseButton from '@Carousel/PlayPauseButton';
 import { cleanSlideHash } from '@Carousel/slideHash';
+import ThumbnailStrip from '@Carousel/ThumbnailStrip';
+import { createThumbsNav } from '@Carousel/thumbsNav';
 import SwitchToBlockSettings from '@Utils/switchToBlockSettings';
 import SwitcherControl from '@Components/switcher-control';
 import InputControls from '@Components/input-control';
@@ -58,6 +60,8 @@ import { hasPlayPause } from './playPause';
 import { withSlideEffect } from './slideEffect';
 import { hasSlowZoom } from './slowZoom';
 import generateImageSliderStyle from './styling';
+import { thumbnailProperties } from './styling/buildThumbnailStyles';
+import { thumbnailGapOf } from './thumbnailStrip';
 import { isFileVideo } from './videoFile';
 import visibleSlides from './visibleSlides';
 import usePausedPreview from './usePausedPreview';
@@ -198,6 +202,10 @@ export default function Edit( {
 		imageLinkHoverLiftUnits,
 		enableLazyLoad,
 		enableLightbox,
+
+		showThumbnails,
+		thumbnailGap,
+		thumbnailsPerView,
 	} = attributes;
 
 	/** Handle block ID generation (handles duplication and initial ID) */
@@ -236,6 +244,11 @@ export default function Edit( {
 		reset: resetPreview,
 	} = usePausedPreview( swiperInstanceRef, showsButton );
 
+	const shownImages = visibleSlides( images );
+	// As save.tsx counts them.
+	const hasThumbnailStrip =
+		showThumbnails?.[ deviceType ] === true && shownImages.length > 1;
+
 	/** Block props for container */
 	const blockProps = useBlockProps( {
 		className: `gslider-image-slider-wrapper ${ blockId } ${ navigationArrowPositionType } ${ navigationArrowPosition } ${
@@ -247,8 +260,15 @@ export default function Edit( {
 		}${
 			trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : ''
 		}${ captionClasses( attributes ) }${
-			hasSlowZoom( attributes ) ? ' has-ken-burns' : ''
-		}${ isPaused ? ' is-paused' : '' }`,
+			hasThumbnailStrip ? ' has-thumb-strip' : ''
+		}${ hasSlowZoom( attributes ) ? ' has-ken-burns' : '' }${
+			isPaused ? ' is-paused' : ''
+		}`,
+		// The canvas can be narrower than the previewed device, where the media
+		// queries would hide the strip or take the sizes of another device.
+		style: hasThumbnailStrip
+			? thumbnailProperties( attributes, deviceType )
+			: undefined,
 	} );
 
 	const onSelectFromPlaceholder = ( selection: Media | Media[] ) => {
@@ -282,6 +302,8 @@ export default function Edit( {
 
 	/** Refs for vanilla JS Swiper */
 	const swiperContainerRef = useRef< HTMLDivElement >( null );
+	const stripRef = useRef< HTMLElement >( null );
+	const stripSwiperRef = useRef< Swiper | null >( null );
 
 	/** State for link editing popover */
 	const [ editingimageId, setEditingimageId ] = useState< number | null >(
@@ -438,11 +460,21 @@ export default function Edit( {
 			images.length
 		);
 
+		// The strip first, the slider takes it as its thumbnails.
+		const thumbnails = createThumbsNav( window.Swiper, stripRef.current, {
+			spaceBetween: thumbnailGapOf( attributes, deviceType ),
+		} );
+		if ( thumbnails ) {
+			stripSwiperRef.current = thumbnails.swiper;
+			settings.thumbs = { swiper: thumbnails.swiper };
+		}
+
 		// Initialize new Swiper instance
 		swiperInstanceRef.current = new window.Swiper(
 			swiperContainerRef.current,
 			settings
 		);
+		thumbnails?.attach( swiperInstanceRef.current );
 		keepSwipeInOrder( swiperInstanceRef.current );
 		nameBullets( swiperInstanceRef.current );
 		const unbindKenBurns = hasSlowZoom( { kenBurnsEffect } )
@@ -467,6 +499,8 @@ export default function Edit( {
 						.forEach( ( shadow ) => shadow.remove() )
 				);
 			}
+			stripSwiperRef.current?.destroy( true, true );
+			stripSwiperRef.current = null;
 		};
 	}, [
 		blockId,
@@ -501,7 +535,14 @@ export default function Edit( {
 		navigationArrowsIconSwitcher,
 		navigationArrowsIconLeft,
 		navigationArrowsIconRight,
+		hasThumbnailStrip,
+		thumbnailGap,
 	] );
+
+	/** The strip measures its thumbnails again. */
+	useEffect( () => {
+		stripSwiperRef.current?.update();
+	}, [ thumbnailsPerView ] );
 
 	/** Starts again when there are other images or arrows to look at. */
 	useEffect( () => {
@@ -769,8 +810,6 @@ export default function Edit( {
 		( ( enableimageLinks && !! item.link ) ||
 			Object.values( enableLightbox || {} ).includes( true ) );
 
-	const shownImages = visibleSlides( images );
-
 	/**
 	 * The alternative text of a slide's image.
 	 *
@@ -843,6 +882,18 @@ export default function Edit( {
 				loading={ enableLazyLoad ? 'lazy' : undefined }
 			/>
 		);
+	};
+
+	/**
+	 * Show the slide of a thumbnail.
+	 *
+	 * @param index Number of the thumbnail.
+	 */
+	const selectThumbnail = ( index: number ) => {
+		// Not at the end of a drag, which also sends a click.
+		if ( stripSwiperRef.current?.allowClick ) {
+			swiperInstanceRef.current?.slideToLoop( index );
+		}
 	};
 
 	return (
@@ -1688,6 +1739,30 @@ export default function Edit( {
 					ref={ paginationOutsideRef }
 					aria-label={ __( 'Slider pagination', 'gslider-blocks' ) }
 				></div>
+
+				{ hasThumbnailStrip && (
+					<ThumbnailStrip
+						items={ images.map(
+							( { id, url, alt, caption }, index ) => ( {
+								key: id,
+								image: url,
+								label:
+									alt?.trim() ||
+									caption?.trim() ||
+									sprintf(
+										/* translators: %d: number of the slide. */
+										__( 'Slide %d', 'gslider-blocks' ),
+										index + 1
+									),
+							} )
+						) }
+						label={ __( 'Slide thumbnails', 'gslider-blocks' ) }
+						className="gslider-post-thumbs swiper"
+						stripRef={ stripRef }
+						activeIndex={ -1 }
+						onSelectIndex={ selectThumbnail }
+					/>
+				) }
 			</div>
 			<style>{ blockStyle }</style>
 		</>

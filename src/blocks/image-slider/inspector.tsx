@@ -14,6 +14,7 @@ import CarouselEffectPanel from './inspector/general/CarouselEffectPanel';
 import PerformancePanel from './inspector/general/PerformancePanel';
 import NavigationPanel from './inspector/general/NavigationPanel';
 import PaginationPanel from './inspector/general/PaginationPanel';
+import ThumbnailsPanel from './inspector/general/ThumbnailsPanel';
 import LinkSettingsPanel from './inspector/general/LinkSettingsPanel';
 import LayoutPanel from './inspector/advanced/LayoutPanel';
 import BackgroundPanel from './inspector/advanced/BackgroundPanel';
@@ -23,6 +24,7 @@ import CaptionStylePanel from './inspector/styles/CaptionStylePanel';
 import TooltipStylePanel from './inspector/styles/TooltipStylePanel';
 import NavigationStylePanel from './inspector/styles/NavigationStylePanel';
 import PaginationStylePanel from './inspector/styles/PaginationStylePanel';
+import ThumbnailsStylePanel from './inspector/styles/ThumbnailsStylePanel';
 import type { PanelProps } from './types';
 
 type InspectorProps = Pick< PanelProps, 'attributes' | 'setAttributes' >;
@@ -33,6 +35,7 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 		showCaption,
 		showNavigation,
 		showPagination,
+		showThumbnails,
 		enableimageLinks,
 		showTooltip,
 	} = attributes;
@@ -114,6 +117,15 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 				/>
 			) }
 
+			{ showThumbnails?.[ deviceType ] === true && (
+				<ThumbnailsPanel
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					openPanels={ openPanels }
+					togglePanel={ togglePanel }
+				/>
+			) }
+
 			{ enableimageLinks && (
 				<LinkSettingsPanel
 					attributes={ attributes }
@@ -173,6 +185,15 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 
 			{ showPagination?.[ deviceType ] && (
 				<PaginationStylePanel
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					openPanels={ openPanels }
+					togglePanel={ togglePanel }
+				/>
+			) }
+
+			{ showThumbnails?.[ deviceType ] === true && (
+				<ThumbnailsStylePanel
 					attributes={ attributes }
 					setAttributes={ setAttributes }
 					openPanels={ openPanels }

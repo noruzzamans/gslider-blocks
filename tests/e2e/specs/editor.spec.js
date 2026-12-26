@@ -925,3 +925,73 @@ test( 'the caption and the alt text of a slide are edited with the keyboard', as
 	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
 	expect( await images() ).toEqual( after );
 } );
+
+test( 'the thumbnails of an image slider are turned on in its settings', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const { createBlock } = window.wp.blocks;
+		const { dispatch } = window.wp.data;
+		const image =
+			'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+		dispatch( 'core/block-editor' ).insertBlock(
+			createBlock( 'gslider-blocks/image-slider', {
+				images: [ 1, 2, 3 ].map( ( id ) => ( {
+					id,
+					url: image,
+					alt: `Alt ${ id }`,
+					hidden: id === 2,
+				} ) ),
+			} )
+		);
+		dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
+	} );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const strip = canvas.locator( '.gslider-post-thumbs' );
+	const current = strip.locator( '[aria-current="true"]' );
+	const settings = page.locator( '.block-editor-block-inspector' );
+	const panel = settings.getByRole( 'button', {
+		name: 'Thumbnails',
+		exact: true,
+	} );
+	await expect( canvas.locator( '.swiper-initialized' ) ).toHaveCount( 1 );
+	await expect( strip ).toHaveCount( 0 );
+	await expect( panel ).toHaveCount( 0 );
+
+	await settings
+		.locator( '.gslider-responsive-toggle-control-wrapper', {
+			hasText: 'Show Thumbnails',
+		} )
+		.getByRole( 'checkbox' )
+		.click();
+	await expect( panel ).toBeVisible();
+	// The canvas shows a hidden slide, so the strip does too.
+	await expect( strip.getByRole( 'button' ) ).toHaveCount( 3 );
+	await expect( current ).toHaveText( 'Alt 1' );
+
+	await strip.getByRole( 'button' ).nth( 2 ).click();
+	await expect( current ).toHaveText( 'Alt 3' );
+	await strip.getByRole( 'button' ).nth( 1 ).focus();
+	await page.keyboard.press( 'Enter' );
+	await expect( current ).toHaveText( 'Alt 2' );
+
+	const { id, link } = await page.evaluate( async () => {
+		const { dispatch, select } = window.wp.data;
+		dispatch( 'core/editor' ).editPost( {
+			title: 'Thumbnails',
+			status: 'publish',
+		} );
+		await dispatch( 'core/editor' ).savePost();
+		return select( 'core/editor' ).getCurrentPost();
+	} );
+	await page.goto( `/wp-admin/post.php?post=${ id }&action=edit` );
+	await editorReady( page );
+	await expect( strip.getByRole( 'button' ) ).toHaveCount( 3 );
+	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
+
+	await page.goto( link );
+	const saved = page.locator( '.gslider-post-thumbs' ).getByRole( 'button' );
+	await expect( saved ).toHaveCount( 2 );
+	await expect( saved.nth( 1 ) ).toHaveAccessibleName( 'Alt 3' );
+} );

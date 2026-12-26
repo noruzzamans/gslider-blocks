@@ -27,6 +27,7 @@ const ShowHidePanel = ( {
 		enableimageLinks,
 		enableLightbox,
 		showTooltip,
+		showThumbnails,
 	} = attributes;
 
 	return (
@@ -92,6 +93,15 @@ const ShowHidePanel = ( {
 				onChange={ ( value ) =>
 					setAttributes( { showTooltip: value } )
 				}
+			/>
+			<ResponsiveToggleControl
+				label={ __( 'Show Thumbnails', 'gslider-blocks' ) }
+				toggleValue={ showThumbnails }
+				setToggleValue={ ( value ) =>
+					setAttributes( { showThumbnails: value } )
+				}
+				deviceType={ deviceType }
+				setAttributes={ setAttributes }
 			/>
 		</PanelBody>
 	);

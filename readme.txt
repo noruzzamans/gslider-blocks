@@ -332,6 +332,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: With Caption Position on Below image, the arrows stand in the middle of the images, and dots inside the slider stand under the captions.
 * Image Slider: A slide can be hidden with a new button in its toolbar, and shown again later with its link, caption, tooltip and video. A hidden slide is not on the page and is not counted.
 * Image Slider: New switch Hash Navigation under Carousel Settings. A slide with an anchor gets its own link, which opens the page at that slide. The address follows the slides and adds nothing to the browser history.
+* Image Slider: New switch Show Thumbnails, for each device. A row of small images below the slider shows which slide is in view, and a press on one goes to its slide. Two new Thumbnails panels set their number, gap, height, corners, opacity and the color of the active one.
 * Developers: The REST API reports the columns and gaps an Image Slider shows when its stored setting leaves out a device.
 * Developers: The filter `gslider_legacy_lightbox` brings back the previous lightbox for now. It will be removed in a later release.
 
