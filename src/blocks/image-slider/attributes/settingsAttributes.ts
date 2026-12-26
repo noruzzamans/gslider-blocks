@@ -170,10 +170,19 @@ const settingsAttributes = {
 		type: 'string',
 		default: 'slide',
 	},
-	/** Read it with `isVertical()`: not every effect can run up and down. */
+	/** Read it with `verticalDevices()`: not every effect can run up and down. */
 	carouselDirection: {
 		type: 'string',
 		default: 'horizontal',
+	},
+	/** Read it with `verticalDevices()`. */
+	carouselVerticalDevices: {
+		type: 'object',
+		default: {
+			Desktop: true,
+			Tablet: true,
+			Mobile: true,
+		},
 	},
 	/** Height of the whole slider while it is vertical. */
 	carouselVerticalHeight: {

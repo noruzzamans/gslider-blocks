@@ -15,7 +15,7 @@ import { hasPlayPause, setAutoplay } from '../../playPause';
 import showsProgressLine from '../../progressLine';
 import { slideRows, withRows } from '../../rows';
 import { effectToSave, showsSingleSlide } from '../../slideEffect';
-import { isVertical, withVertical } from '../../vertical';
+import { verticalDevices, withVertical } from '../../vertical';
 import type { PanelProps } from '../../types';
 import { hasBackgroundVideo } from '../../videoFile';
 
@@ -86,8 +86,8 @@ const CarouselSettingsPanel = ( {
 		mousewheelControl,
 		keyboardNavigation,
 		enableHashNavigation,
-	} = withVertical( attributes );
-	const vertical = isVertical( attributes );
+	} = attributes;
+	const vertical = verticalDevices( attributes )[ deviceType ];
 	const hasLoopingVideo = hasBackgroundVideo( attributes.images );
 	const marquee = isMarquee( attributes );
 	const rows = slideRows( attributes );

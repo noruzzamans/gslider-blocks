@@ -52,6 +52,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			'slideEffect',
 			'carouselEffect',
 			'carouselDirection',
+			'carouselVerticalDevices',
 			'carouselPerColumn',
 			'carouselRows',
 			'carouselAutoWidth',
@@ -642,11 +643,21 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 
 			// The Image Slider moves up and down as in vertical.ts. Slides of natural width stand side by side, so not there.
 			$is_vertical_image_slider = 'gslider-blocks/image-slider' === $block_name && class_exists( CarouselEffect::class ) && 'creative' !== $carousel_effect && 'vertical' === CarouselEffect::resolve_direction( $attrs );
+			$vertical_devices         = [];
 			if ( $is_vertical_image_slider ) {
-				$attrs['carouselAutoWidth'] = [];
+				$chosen = is_array( $attrs['carouselVerticalDevices'] ?? null ) ? $attrs['carouselVerticalDevices'] : [];
+				foreach ( [ 'Desktop', 'Tablet', 'Mobile' ] as $device ) {
+					if ( false !== ( $chosen[ $device ] ?? true ) ) {
+						$vertical_devices[] = $device;
+					}
+				}
+				$is_vertical_image_slider = [] !== $vertical_devices;
+			}
+			if ( is_array( $attrs['carouselAutoWidth'] ?? null ) ) {
+				$attrs['carouselAutoWidth'] = array_diff_key( $attrs['carouselAutoWidth'], array_flip( $vertical_devices ) );
 			}
 
-			$rows = 'gslider-blocks/image-slider' === $block_name ? self::image_slider_rows( $attrs, $is_vertical_image_slider ) : null;
+			$rows = 'gslider-blocks/image-slider' === $block_name ? self::image_slider_rows( $attrs, $vertical_devices ) : null;
 			if ( $rows ) {
 				// Swiper's grid slides and never loops. Rewind takes the place of the loop.
 				$effect                = 'slide';
@@ -748,6 +759,10 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 						'rows' => $rows[ $device ],
 						'fill' => 'column',
 					];
+				}
+
+				if ( $is_vertical_image_slider && count( $vertical_devices ) < 3 ) {
+					$breakpoint['direction'] = in_array( $device, $vertical_devices, true ) ? 'vertical' : 'horizontal';
 				}
 
 				$breakpoints[ $width ] = $breakpoint;
@@ -890,17 +905,17 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 		 *
 		 * @since 1.2.5
 		 *
-		 * @param array $attrs       Block attributes.
-		 * @param bool  $is_vertical Whether the slides move up and down.
+		 * @param array    $attrs            Block attributes.
+		 * @param string[] $vertical_devices Devices on which the slides move up and down.
 		 * @return array<string, int>|null Null for one row everywhere.
 		 */
-		private static function image_slider_rows( array $attrs, bool $is_vertical ): ?array {
+		private static function image_slider_rows( array $attrs, array $vertical_devices ): ?array {
 			if ( 'marquee' === ( $attrs['carouselMode'] ?? '' ) ) {
 				return null;
 			}
 			$rows = SwiperSettingsBuilder::carousel_rows(
 				$attrs,
-				[ 'carousel_direction' => $is_vertical ? 'vertical' : 'horizontal' ],
+				[ 'carousel_direction' => 'horizontal' ],
 				! empty( $attrs['centeredSlides'] )
 			);
 			if ( ! $rows ) {
@@ -908,7 +923,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 			}
 			$auto_width = is_array( $attrs['carouselAutoWidth'] ?? null ) ? $attrs['carouselAutoWidth'] : [];
 			foreach ( $rows as $device => $count ) {
-				if ( true === ( $auto_width[ $device ] ?? false ) ) {
+				if ( in_array( $device, $vertical_devices, true ) || true === ( $auto_width[ $device ] ?? false ) ) {
 					$rows[ $device ] = 1;
 				}
 			}

@@ -108,7 +108,7 @@ import { progressHeightOf } from './styling/buildProgressLineStyles';
 import { arrowRoom, thumbnailProperties } from './styling/buildThumbnailStyles';
 import { sideThumbs } from './thumbnailSide';
 import { thumbnailGapOf } from './thumbnailStrip';
-import { isVertical, withVertical } from './vertical';
+import { isVertical, verticalDevices, withVertical } from './vertical';
 import { isBackgroundVideo, isFileVideo } from './videoFile';
 import visibleSlides from './visibleSlides';
 import usePausedPreview from './usePausedPreview';
@@ -280,8 +280,10 @@ export default function Edit( {
 	const shownImages = visibleSlides( images );
 	const isReducedMotion = prefersReducedMotion();
 	// As view.ts decides it, with the columns save.tsx prints.
-	const vertical = isVertical( attributes );
-	const autoWidth = vertical ? null : autoWidthOf( carouselAutoWidth );
+	const vertical = verticalDevices( attributes )[ deviceType ];
+	const hasDynamicBullets = dynamicBullets && ! isVertical( attributes );
+	const usedSettings = withVertical( preview );
+	const autoWidth = autoWidthOf( usedSettings.carouselAutoWidth );
 	const isNaturalWidth = !! autoWidth?.[ deviceType ];
 	const columnsPerDevice = [
 		perViewFor( autoWidth, 'Mobile', carouselPerColumn?.Mobile || 1 ),
@@ -323,7 +325,7 @@ export default function Edit( {
 		? sideThumbs( preview )[ deviceType ]
 		: '';
 
-	const isFreeDrag = usesFreeDrag( withVertical( preview ) );
+	const isFreeDrag = usesFreeDrag( usedSettings );
 	const rows = slideRows( attributes );
 	const rowCount = rows?.[ deviceType ] ?? 1;
 
@@ -348,7 +350,7 @@ export default function Edit( {
 		preview.kenBurnsEffect === 'out'
 			? {
 					'--gslider-slow-zoom-rest': slowZoomRest(
-						preview,
+						usedSettings,
 						deviceType
 					),
 			  }
@@ -364,7 +366,7 @@ export default function Edit( {
 				: ''
 		}${ trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : '' }${
 			isSplit( attributes )
-				? splitPreviewClasses( withVertical( preview ), deviceType )
+				? splitPreviewClasses( usedSettings, deviceType )
 				: captionClasses( attributes )
 		}${ hasThumbnailStrip ? ' has-thumb-strip' : '' }${
 			thumbnailSide && ` is-thumbs-${ thumbnailSide }`
@@ -626,8 +628,8 @@ export default function Edit( {
 								: paginationInsideRef.current,
 						type: paginationType,
 						dynamicBullets:
-							paginationType === 'bullets' && ! vertical
-								? dynamicBullets
+							paginationType === 'bullets'
+								? hasDynamicBullets
 								: false,
 						clickable: true,
 						...( vertical && { progressbarOpposite: true } ),
@@ -788,7 +790,7 @@ export default function Edit( {
 		showNavigation,
 		showPagination,
 		paginationType,
-		dynamicBullets,
+		hasDynamicBullets,
 		paginationPositionType,
 		navigationArrowPositionType,
 		navigationArrowPosition,

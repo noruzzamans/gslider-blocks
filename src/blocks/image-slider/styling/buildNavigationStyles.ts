@@ -3,19 +3,49 @@
  */
 
 import { resolveGradient } from './helpers';
-import type { ImageSliderAttributes } from '../types';
-import { isVertical } from '../vertical';
+import type { Device, ImageSliderAttributes } from '../types';
+import { hasTwoDirections, verticalDevices } from '../vertical';
 
 /**
- * The room of centred arrows outside the slider: beside it, or above and below
- * it when it is vertical.
+ * The size of the room of centred arrows outside the slider.
  *
  * @param attributes Block attributes.
- * @param size       Width of the room on each side.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
+ * @return CSS length. Without a value on this device it is no valid one, and the
+ *         rule of the larger device stays. That would be the wrong rule where the
+ *         larger device has the other direction, so its value is taken there.
+ */
+export const centerRoom = (
+	attributes: ImageSliderAttributes,
+	device: Device
+) => {
+	const {
+		navigationArrowPositionOutsidePadding: values,
+		navigationArrowPositionOutsidePaddingUnits: units,
+	} = attributes;
+	const larger = ( [ 'Tablet', 'Desktop' ] as const ).find(
+		( name ) =>
+			values[ name ] && ( name === 'Desktop' || device === 'Mobile' )
+	);
+	const source =
+		( hasTwoDirections( attributes ) && ! values[ device ] && larger ) ||
+		device;
+	return `${ values[ source ] }${ units[ source ] }`;
+};
+
+/**
+ * That room: beside the slider, or above and below it where it is vertical.
+ *
+ * @param attributes Block attributes.
+ * @param device     `Desktop`, `Tablet` or `Mobile`.
  * @return Value of the CSS property `padding`.
  */
-const centerPadding = ( attributes: ImageSliderAttributes, size: string ) =>
-	isVertical( attributes ) ? `${ size } 0` : `0 ${ size }`;
+const centerPadding = ( attributes: ImageSliderAttributes, device: Device ) => {
+	const size = centerRoom( attributes, device );
+	return verticalDevices( attributes )[ device ]
+		? `${ size } 0`
+		: `0 ${ size }`;
+};
 
 /**
  * The rules of the arrows.
@@ -93,10 +123,7 @@ export const buildNavigationDesktop = ( attributes: ImageSliderAttributes ) => {
             ${
 				navigationArrowPosition === 'center'
 					? `
-                padding: ${ centerPadding(
-					attributes,
-					`${ navigationArrowPositionOutsidePadding.Desktop }${ navigationArrowPositionOutsidePaddingUnits.Desktop }`
-				) };
+                padding: ${ centerPadding( attributes, 'Desktop' ) };
 
             `
 					: ''
@@ -452,10 +479,7 @@ export const buildNavigationTablet = ( attributes: ImageSliderAttributes ) => {
                 ${
 					navigationArrowPosition === 'center'
 						? `
-                    padding: ${ centerPadding(
-						attributes,
-						`${ navigationArrowPositionOutsidePadding.Tablet }${ navigationArrowPositionOutsidePaddingUnits.Tablet }`
-					) };
+                    padding: ${ centerPadding( attributes, 'Tablet' ) };
 
                 `
 						: ''
@@ -703,10 +727,7 @@ export const buildNavigationMobile = ( attributes: ImageSliderAttributes ) => {
                 ${
 					navigationArrowPosition === 'center'
 						? `
-                    padding: ${ centerPadding(
-						attributes,
-						`${ navigationArrowPositionOutsidePadding.Mobile }${ navigationArrowPositionOutsidePaddingUnits.Mobile }`
-					) };
+                    padding: ${ centerPadding( attributes, 'Mobile' ) };
 
                 `
 						: ''

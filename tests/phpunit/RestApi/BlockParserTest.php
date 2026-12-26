@@ -2024,9 +2024,20 @@ class BlockParserTest {
 		$this->assert_true( [ 1.0, 1.0, 2.0 ] === array_column( $config['breakpoints'], 'slidesPerView' ), 'image-slider: no natural width in a vertical slider' );
 		$config = $this->normalize( [ 'mousewheelControl' => false ] + $vertical, 'gslider-blocks/image-slider' )['swiperConfig'];
 		$this->assert_true( false === $config['mousewheel'], 'image-slider: vertical without the mouse wheel' );
-		foreach ( [ [ 'carouselEffect' => 'coverflow' ], [ 'carouselEffect' => 'creative' ], [ 'carouselMode' => 'marquee' ], [ 'carouselDirection' => 'up' ] ] as $change ) {
+		$this->assert_true( [] === array_column( $config['breakpoints'], 'direction' ), 'image-slider: no direction per device when all are vertical' );
+		$by_device = [
+			'carouselVerticalDevices' => [ 'Mobile' => false ],
+			'carouselAutoWidth'       => [ 'Desktop' => true, 'Mobile' => true ],
+			'carouselRows'            => [ 'Desktop' => 2, 'Tablet' => 2, 'Mobile' => 1 ],
+		] + $vertical;
+		$config    = $this->normalize( $by_device, 'gslider-blocks/image-slider' )['swiperConfig'];
+		$this->assert_true( 'vertical' === $config['direction'] && [ 'horizontal', 'vertical', 'vertical' ] === array_column( $config['breakpoints'], 'direction' ), 'image-slider: the direction of each device' );
+		$this->assert_true( [ 'auto', 1.0, 2.0 ] === array_column( $config['breakpoints'], 'slidesPerView' ) && [] === array_column( $config['breakpoints'], 'grid' ), 'image-slider: natural width on the horizontal device, no rows on the others' );
+		$config = $this->normalize( [ 'carouselRows' => [ 'Desktop' => 2, 'Tablet' => 2, 'Mobile' => 2 ], 'carouselAutoWidth' => [] ] + $by_device, 'gslider-blocks/image-slider' )['swiperConfig'];
+		$this->assert_true( 'vertical' === $config['direction'] && [ 2, 1, 1 ] === array_column( array_column( $config['breakpoints'], 'grid' ), 'rows' ), 'image-slider: rows on the horizontal device' );
+		foreach ( [ [ 'carouselVerticalDevices' => [ 'Desktop' => false, 'Tablet' => false, 'Mobile' => false ] ], [ 'carouselEffect' => 'coverflow' ], [ 'carouselEffect' => 'creative' ], [ 'carouselMode' => 'marquee' ], [ 'carouselDirection' => 'up' ] ] as $change ) {
 			$config = $this->normalize( $change + $vertical, 'gslider-blocks/image-slider' )['swiperConfig'];
-			$this->assert_true( ! isset( $config['direction'] ) && ! isset( $config['touchReleaseOnEdges'] ) && true === $config['mousewheel'] && true === $config['pagination']['dynamicBullets'] && ! isset( $config['pagination']['progressbarOpposite'] ), 'image-slider: horizontal with ' . implode( ' ', $change ) );
+			$this->assert_true( ! isset( $config['direction'] ) && ! isset( $config['touchReleaseOnEdges'] ) && true === $config['mousewheel'] && true === $config['pagination']['dynamicBullets'] && ! isset( $config['pagination']['progressbarOpposite'] ), 'image-slider: horizontal with ' . json_encode( $change ) );
 		}
 
 		$rows   = [

@@ -41,18 +41,32 @@
 	}
 }
 
-@mixin -when-beside($phone, $tablet) {
+/*
+ * The same inside the media query of one device, where the others cannot apply.
+ *
+ * $device: `desktop`, `tablet` or `mobile`.
+ */
+@mixin when-stacked-on($device) {
 
-	&.is-caption-split-beside {
+	&:is(.is-caption-below, .is-caption-split#{if($device == mobile, "", "-stack-#{$device}")}) {
 
 		@content;
+	}
+}
+
+@mixin -when-beside($phone, $tablet) {
+
+	// The preview has the class of a vertical slider only on a vertical device.
+	&.is-caption-split-beside {
+
+		@content(".is-direction-vertical");
 	}
 
 	@media (min-width: ($phone + 0.02px)) and (max-width: $tablet) {
 
 		&.is-caption-split:where(:not(.is-caption-split-stack-tablet)) {
 
-			@content;
+			@content(".is-direction-vertical:not(.is-direction-by-device), .is-vertical-tablet");
 		}
 	}
 
@@ -60,7 +74,7 @@
 
 		&.is-caption-split:where(:not(.is-caption-split-stack-desktop)) {
 
-			@content;
+			@content(".is-direction-vertical:not(.is-direction-by-device), .is-vertical-desktop");
 		}
 	}
 }
@@ -69,8 +83,11 @@
  * Beside the image: the caption is a panel, and both have the height of the
  * box. The order on the page stays image, text, button, whichever side the
  * image is on. Without a caption the image takes the whole slide.
+ *
+ * $vertical: Selector of a wrapper whose slides move up and down. Its arrows do
+ *            not stand on the panel.
  */
-@mixin -beside($box, $media, $caption) {
+@mixin -beside($box, $media, $caption, $vertical) {
 
 	.swiper-slide #{$box} {
 		flex-direction: row;
@@ -111,11 +128,11 @@
 	}
 
 	// Room for the arrow that stands on the panel.
-	&:where(.inside.center:not(.is-direction-vertical, .is-mode-marquee):has(.swiper-button-next)) #{$caption} {
+	&:where(.inside.center:not(#{$vertical}, .is-mode-marquee):has(.swiper-button-next)) #{$caption} {
 		padding-inline-end: 64px;
 	}
 
-	&:where(.is-caption-split-reverse.inside.center:not(.is-direction-vertical, .is-mode-marquee):has(.swiper-button-next)) #{$caption} {
+	&:where(.is-caption-split-reverse.inside.center:not(#{$vertical}, .is-mode-marquee):has(.swiper-button-next)) #{$caption} {
 		padding-inline: 64px 24px;
 	}
 }
@@ -237,9 +254,9 @@
 		@include -below($box, $media, $caption);
 	}
 
-	@include -when-beside($phone, $tablet) {
+	@include -when-beside($phone, $tablet) using ($vertical) {
 
-		@include -beside($box, $media, $caption);
+		@include -beside($box, $media, $caption, $vertical);
 	}
 
 	/*

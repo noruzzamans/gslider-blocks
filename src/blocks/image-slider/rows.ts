@@ -1,7 +1,7 @@
 import { autoWidthOf } from '@Carousel/autoWidth';
 import { carouselRowsOf, rowsOf } from '@Carousel/rows';
 import type { Device, ImageSliderAttributes } from './types';
-import { isVertical } from './vertical';
+import { isVertical, verticalDevices } from './vertical';
 
 /** The attributes the rows depend on. */
 type RowsAttributes = Partial<
@@ -10,6 +10,7 @@ type RowsAttributes = Partial<
 		| 'carouselRows'
 		| 'carouselMode'
 		| 'carouselDirection'
+		| 'carouselVerticalDevices'
 		| 'carouselEffect'
 		| 'carouselPerColumn'
 		| 'carouselAutoWidth'
@@ -22,22 +23,22 @@ type RowsAttributes = Partial<
  * BlockParser.php has the same one for the REST API.
  *
  * @param attributes Block attributes.
- * @return Null for a slider with one row everywhere, which a vertical one, a
- *         marquee and one with a centred slide always are. Slides of natural
- *         width stand in one row too, on their devices.
+ * @return Null for a slider with one row everywhere, which a marquee and one
+ *         with a centred slide always are. Vertical slides and slides of
+ *         natural width stand in one row too, on their devices.
  */
 export const slideRows = ( attributes: RowsAttributes ) => {
 	const rows = carouselRowsOf( attributes, {
-		direction: isVertical( attributes ) ? 'vertical' : 'horizontal',
 		mode: attributes.carouselMode,
 		centered: attributes.centeredSlides,
 	} );
-	const autoWidth = autoWidthOf( attributes.carouselAutoWidth );
-	if ( ! rows || ! autoWidth ) {
+	if ( ! rows ) {
 		return rows;
 	}
+	const autoWidth = autoWidthOf( attributes.carouselAutoWidth );
+	const vertical = verticalDevices( attributes );
 	const rowsOn = ( device: Device ) =>
-		autoWidth[ device ] ? 1 : rows[ device ];
+		autoWidth?.[ device ] || vertical[ device ] ? 1 : rows[ device ];
 	return rowsOf( {
 		Desktop: rowsOn( 'Desktop' ),
 		Tablet: rowsOn( 'Tablet' ),
@@ -78,7 +79,7 @@ export const withRows = <
 		rewind: infiniteLoop || rewind,
 		carouselEffect: 'slide',
 		// An effect can keep a slider horizontal, and it is gone now.
-		carouselDirection: 'horizontal',
+		carouselDirection: isVertical( attributes ) ? 'vertical' : 'horizontal',
 		kenBurnsEffect: Object.values( rows ).includes( 1 )
 			? kenBurnsEffect
 			: 'none',

@@ -1888,6 +1888,10 @@ test( 'an image slider is made vertical in its settings', async ( {
 	expect( await offset( 1 ) ).toBe( 400 );
 	await page.locator( '.swiper-button-next' ).click();
 	await expect.poll( () => offset( 1 ) ).toBe( 0 );
+
+	// A phone starts horizontal.
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await expect.poll( async () => ( await layout( page ) )[ 1 ] ).toBe( 0 );
 } );
 
 test( 'a slide gets a button with the keyboard, and loses it again', async ( {

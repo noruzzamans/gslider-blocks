@@ -124,6 +124,17 @@
 		opacity: 1;
 	}
 
+	// The canvas can be narrower than the previewed device, where the media
+	// queries would give the box the size of a horizontal device.
+	&.is-direction-vertical.is-direction-vertical .gslider-image-slider-content-wrapper {
+		aspect-ratio: auto;
+		height: 100%;
+	}
+
+	&.is-direction-vertical.is-caption-below .swiper-slide .gslider-image-slider-content-wrapper .gslider-image-item {
+		aspect-ratio: auto;
+	}
+
 	// Move Up and Move Down.
 	&.is-direction-vertical .gslider-image-move-btn svg {
 		rotate: 90deg;

@@ -52,10 +52,15 @@ export const keepNaturalWidthFitted = ( swiper: Swiper ) => {
 	makeRoomForSlide( swiper );
 
 	const fit = () => {
-		const { slidesPerView, spaceBetween } = activeBreakpoint(
+		const { direction, slidesPerView, spaceBetween } = activeBreakpoint(
 			params.breakpoints,
 			window.innerWidth
 		);
+		if ( direction && direction !== params.direction ) {
+			// Slides that still stand one above the other are no row. Swiper is
+			// about to change the direction, and they are measured then.
+			return false;
+		}
 		if ( slidesPerView === 'auto' ) {
 			// Swiper is about to remove the width of the columns and to set the
 			// gap of this screen itself. The row is measured before that.
@@ -81,6 +86,22 @@ export const keepNaturalWidthFitted = ( swiper: Swiper ) => {
 
 	// Swiper applies its breakpoints right after this event.
 	swiper.on( 'beforeResize', fit );
+	if (
+		Object.values( params.breakpoints ?? {} ).some(
+			( { direction } ) => direction === 'vertical'
+		)
+	) {
+		// The slides stand side by side now, and have no gap yet.
+		swiper.on( 'changeDirection', () => {
+			if ( swiper.isHorizontal() ) {
+				swiper.slides.forEach( ( { style } ) => {
+					style.marginBottom = '';
+					style[ swiper.rtl ? 'marginLeft' : 'marginRight' ] = '0px';
+				} );
+				fit();
+			}
+		} );
+	}
 
 	el.addEventListener(
 		'load',
