@@ -13,25 +13,28 @@ const nameBullets = ( swiper: Swiper ) => {
 		const { paginationBulletMessage: message } = ( params.a11y ??
 			{} ) as A11yOptions;
 		const step = params.slidesPerGroup ?? 1;
-		if ( step < 2 || ! message ) {
+		if ( ! message ) {
 			return;
 		}
 		( swiper.pagination?.bullets ?? [] ).forEach( ( bullet, index ) => {
 			// Without a loop the last step is shorter when the slides do not
 			// divide evenly.
-			const slide = params.loop
-				? index * step
-				: slidesGrid.findIndex(
-						( position ) => position >= snapGrid[ index ] - 1
-				  );
+			const slide =
+				params.loop || step < 2
+					? index * step
+					: slidesGrid.findIndex(
+							( position ) => position >= snapGrid[ index ] - 1
+					  );
 			bullet.setAttribute(
 				'aria-label',
 				message.replace( /\{\{index\}\}/, String( slide + 1 ) )
 			);
 		} );
 	};
-	// Swiper writes its own names on the same event, before this.
+	// Swiper writes its own names on the first event, before this. Another
+	// width can move the steps without it, as long as there are as many.
 	swiper.on( 'paginationUpdate', update );
+	swiper.on( 'slidesUpdated', update );
 	update();
 };
 

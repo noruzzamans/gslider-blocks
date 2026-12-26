@@ -79,6 +79,24 @@ describe( 'nameBullets', () => {
 		expect( namesOf( swiper )[ 1 ] ).toBe( 'Go to slide 3' );
 	} );
 
+	it( 'names them again when another width moves the steps', () => {
+		// Eight slides: two in view, then three. Both have four steps.
+		const swiper = swiperWith(
+			{ slidesPerGroup: 2 },
+			[ 0, 200, 400, 600 ]
+		);
+		swiper.slidesGrid.push( 700 );
+		nameBullets( swiper );
+		expect( namesOf( swiper )[ 3 ] ).toBe( 'Go to slide 7' );
+		swiper.snapGrid = [ 0, 200, 400, 500 ];
+		swiper.emit( 'slidesUpdated' );
+		expect( namesOf( swiper )[ 3 ] ).toBe( 'Go to slide 6' );
+
+		swiper.params.slidesPerGroup = 1;
+		swiper.emit( 'slidesUpdated' );
+		expect( namesOf( swiper )[ 3 ] ).toBe( 'Go to slide 4' );
+	} );
+
 	it( 'leaves the names alone with one slide per step', () => {
 		const swiper = swiperWith( { slidesPerGroup: 1 }, [ 100, 300 ] );
 		nameBullets( swiper );
