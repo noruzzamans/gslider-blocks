@@ -36,6 +36,7 @@ use GSlider\Blocks\ImageSlider\SliderLabels;
 use GSlider\Blocks\Testimonial\RatingLabel;
 use GSlider\Blocks\ProductCarousel\ProductQuickView;
 use GSlider\Blocks\ProductCarousel\RecentlyViewed;
+use GSlider\Carousel\PictureMarkup;
 use GSlider\Query\ProductQueryCache;
 use GSlider\Blocks\ProductCarousel\ProductCardsRoute;
 use GSlider\Blocks\ProductCarousel\ProductSliderPreview;
@@ -86,6 +87,7 @@ if ( ! class_exists( Plugin::class, false ) ) {
 			SliderLabels::class,
 			RatingLabel::class,
 			SlideImages::class,
+			PictureMarkup::class,
 			ProductQuickView::class,
 			RecentlyViewed::class,
 			ProductQueryCache::class,

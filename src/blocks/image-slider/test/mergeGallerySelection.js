@@ -259,6 +259,23 @@ describe( 'Image Slider: a new choice in the gallery', () => {
 		] );
 	} );
 
+	it( 'keeps the device images of a slide', () => {
+		const deviceImages = {
+			tabletImageUrl: 'https://example.com/tablet.jpg',
+			tabletImageId: 21,
+			mobileImageUrl: 'https://example.com/phone.jpg',
+			mobileImageId: 22,
+		};
+		const [ kept, other ] = mergeGallerySelection(
+			[ 1, 2 ].map( fromLibrary ),
+			[ { ...slide, ...deviceImages }, fromLibrary( 2 ) ]
+		);
+		expect( kept ).toMatchObject( deviceImages );
+		Object.keys( deviceImages ).forEach( ( key ) =>
+			expect( other ).not.toHaveProperty( key )
+		);
+	} );
+
 	it( 'adds no key for a setting the slide does not have', () => {
 		const [ merged ] = mergeGallerySelection(
 			[ fromLibrary( 1 ) ],

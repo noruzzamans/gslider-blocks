@@ -68,6 +68,11 @@ const attributes = {
 				buttonSponsored: { type: 'boolean' },
 				/** Over its image, instead of the color of the block. Only when set */
 				overlayColor: { type: 'string' },
+				/** Instead of the image on smaller screens. Only when set */
+				tabletImageUrl: { type: 'string' },
+				tabletImageId: { type: 'number' },
+				mobileImageUrl: { type: 'string' },
+				mobileImageId: { type: 'number' },
 			},
 		},
 	},

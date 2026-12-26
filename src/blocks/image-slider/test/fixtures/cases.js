@@ -206,6 +206,13 @@ const CAPTIONS = {
 	videoCaptionsLabel: 'English',
 };
 
+const DEVICE_IMAGES = {
+	tabletImageUrl: 'https://example.com/tablet.jpg?a=1&b=2',
+	tabletImageId: 31,
+	mobileImageUrl: 'https://example.com/phone.jpg',
+	mobileImageId: 32,
+};
+
 const SLIDE = {
 	first: { id: 11, url: 'https://example.com/one.jpg', alt: 'One' },
 	second: { id: 12, url: 'https://example.com/two.jpg', alt: 'Two' },
@@ -839,6 +846,37 @@ export const savedCases = [
 	} ),
 	slider( 'slide-overlay-not-a-color', {
 		images: [ { ...SLIDE.first, overlayColor: 'url(x)' }, SLIDE.second ],
+	} ),
+
+	// The plain image, the poster and the looping video, the lightbox, a link.
+	slider( 'device-images', {
+		images: [
+			{ ...SLIDE.first, ...DEVICE_IMAGES },
+			{
+				...SLIDE.second,
+				tabletImageUrl: DEVICE_IMAGES.tabletImageUrl,
+			},
+			{ ...SLIDE.third, mobileImageUrl: DEVICE_IMAGES.mobileImageUrl },
+			{ ...SLIDE.youtube, ...DEVICE_IMAGES },
+			{
+				...SLIDE.noAlt,
+				...DEVICE_IMAGES,
+				videoSource: 'file',
+				videoFileUrl: 'https://example.com/film.mp4',
+				videoPlayback: 'background',
+			},
+			{ ...SLIDE.caption, tabletImageUrl: '', mobileImageUrl: ' ' },
+		],
+		imageFit: { Desktop: 'cover', Tablet: 'cover', Mobile: 'contain' },
+		imageCaptionPosition: 'below',
+	} ),
+	slider( 'device-images-lightbox', {
+		enableLightbox: onDevices( ...DEVICES ),
+		images: [ { ...SLIDE.first, ...DEVICE_IMAGES }, SLIDE.second ],
+	} ),
+	slider( 'device-images-links', {
+		enableimageLinks: true,
+		images: [ { ...SLIDE.linked, ...DEVICE_IMAGES }, SLIDE.second ],
 	} ),
 
 	slider( 'slide-buttons', {

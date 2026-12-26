@@ -537,6 +537,37 @@ test( 'image-video-captions: a clicked video offers them, a loop shows them', as
 	).toBeGreaterThan( -1 );
 } );
 
+for ( const { width, queries } of [
+	{ width: 1280, queries: [ '', '', '' ] },
+	{ width: 820, queries: [ '?tablet', '', '' ] },
+	{ width: 390, queries: [ '?phone', '?phone', '' ] },
+] ) {
+	test( `image-device-images: each slide shows its image at ${ width } px`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.goto( '/image-device-images/' );
+		const links = page.locator( 'a.gslider-image-link' );
+		await expect( links ).toHaveCount( 3 );
+		await expect
+			.poll( () =>
+				links
+					.locator( 'img' )
+					.evaluateAll( ( images ) =>
+						images.map(
+							( { currentSrc } ) =>
+								currentSrc && new URL( currentSrc ).search
+						)
+					)
+			)
+			.toEqual( queries );
+		// The lightbox opens the main image on every device.
+		for ( const link of await links.all() ) {
+			await expect( link ).toHaveAttribute( 'href', /^[^?]+$/ );
+		}
+	} );
+}
+
 test.describe( 'image-video-background', () => {
 	const openLoops = async ( page, name = 'image-video-background' ) => {
 		const files = [];

@@ -1067,6 +1067,10 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 					'buttonNofollow'     => ! empty( $item['buttonNofollow'] ),
 					'buttonSponsored'    => ! empty( $item['buttonSponsored'] ),
 					'overlayColor'       => sanitize_text_field( $item['overlayColor'] ?? '' ),
+					'tabletImageUrl'     => esc_url_raw( $item['tabletImageUrl'] ?? '' ),
+					'tabletImageId'      => absint( $item['tabletImageId'] ?? 0 ),
+					'mobileImageUrl'     => esc_url_raw( $item['mobileImageUrl'] ?? '' ),
+					'mobileImageId'      => absint( $item['mobileImageId'] ?? 0 ),
 				];
 			}
 

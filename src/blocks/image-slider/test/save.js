@@ -681,4 +681,70 @@ describe( 'Image Slider save', () => {
 			expect( element.querySelector( 'a img' ).alt ).toBe( text );
 		}
 	);
+
+	describe( 'an image of its own for tablets and phones', () => {
+		const DEVICE_IMAGES = {
+			tabletImageUrl: 'https://example.com/tablet.jpg?a=1&b=2',
+			tabletImageId: 2,
+			mobileImageUrl: 'https://example.com/phone.jpg',
+			mobileImageId: 3,
+		};
+		const video = {
+			videoSource: 'file',
+			videoFileUrl: 'https://example.com/film.mp4',
+		};
+
+		it.each( [
+			[ 'a plain image', {}, {} ],
+			[
+				'a linked image',
+				{ link: 'https://example.com/page' },
+				{ enableimageLinks: true },
+			],
+			[ 'a lightbox image', {}, { enableLightbox: ALL_DEVICES } ],
+			[ 'the poster of a video', video, {} ],
+			[
+				'the image under a looping video',
+				{ ...video, videoPlayback: 'background' },
+				{},
+			],
+		] )( 'puts %s in a picture element', ( name, image, settings ) => {
+			const plain = wrapperWith( image, settings );
+			const wrapper = wrapperWith(
+				{ ...image, ...DEVICE_IMAGES },
+				settings
+			);
+			const picture = wrapper.querySelector( 'picture' );
+			expect( picture.attributes ).toHaveLength( 0 );
+			expect(
+				[ ...picture.querySelectorAll( 'source' ) ].map( ( source ) => [
+					source.media,
+					source.getAttribute( 'srcset' ),
+				] )
+			).toEqual( [
+				[ '(max-width: 767px)', DEVICE_IMAGES.mobileImageUrl ],
+				[ '(max-width: 1024px)', DEVICE_IMAGES.tabletImageUrl ],
+			] );
+
+			// Nothing else is different, the address in the lightbox link too.
+			picture.replaceWith( picture.lastElementChild );
+			expect( wrapper.innerHTML ).toBe( plain.innerHTML );
+		} );
+
+		it( 'prints sources the content filter of WordPress keeps', () => {
+			expect(
+				serializedBlock( metadata.name, {
+					images: [
+						{
+							id: 1,
+							url: 'https://example.com/1.jpg',
+							...DEVICE_IMAGES,
+						},
+					],
+				} )
+			).toContain(
+				'<picture><source media="(max-width: 767px)" srcset="https://example.com/phone.jpg"/>'
+			);
+		} );
+	} );
 } );

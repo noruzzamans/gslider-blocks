@@ -50,13 +50,13 @@
 			min-height: 0;
 		}
 
-		.gslider-autoplay-video-box > img {
+		.gslider-autoplay-video-box img {
 			flex: 0 1 auto;
 			min-height: 0;
 		}
 
 		// The Image Fit of the settings wins.
-		:where(.gslider-autoplay-video-box > img) {
+		:where(.gslider-autoplay-video-box img) {
 			object-fit: cover;
 		}
 	}

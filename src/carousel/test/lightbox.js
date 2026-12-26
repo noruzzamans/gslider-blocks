@@ -781,6 +781,20 @@ describe( 'linkToItem', () => {
 		expect( linkToItem( link ).thumb ).toBe( '/300.jpg' );
 	} );
 
+	it( 'takes the image a picture element shows as the thumbnail', () => {
+		const link = make(
+			'<a href="/big.jpg"><picture><source media="(max-width: 767px)" srcset="/phone.jpg"><img src="/big.jpg" alt="Sea"></picture></a>'
+		);
+		Object.defineProperty( link.querySelector( 'img' ), 'currentSrc', {
+			value: '/phone.jpg',
+		} );
+		expect( linkToItem( link ) ).toMatchObject( {
+			src: '/big.jpg',
+			alt: 'Sea',
+			thumb: '/phone.jpg',
+		} );
+	} );
+
 	it.each( [ 'data-src', 'data-lazy-src' ] )(
 		'reads the thumbnail from %s behind a placeholder',
 		( name ) => {

@@ -9,6 +9,7 @@ import {
 	preInitProperties,
 	resolveByDevice,
 } from '@Carousel/styling/mediaFrame';
+import { hasDeviceImage } from '../deviceImages';
 import { slideRows } from '../rows';
 import type { Device, ImageSliderAttributes, Responsive } from '../types';
 import { isVertical, verticalDevices } from '../vertical';
@@ -233,7 +234,13 @@ const imageFitRules = ( attributes: ImageSliderAttributes, device: Device ) => {
             height: 100%;
         }
         ${ box } .gslider-image-item > img,
-        ${ box } .gslider-image-link > img {
+        ${ box } .gslider-image-link > img${
+			hasDeviceImage( attributes.images )
+				? `,
+        ${ box } .gslider-image-item > picture > img,
+        ${ box } .gslider-image-link > picture > img`
+				: ''
+		} {
             ${ declarations }
         }
 	`;
@@ -275,7 +282,11 @@ const loopingVideoRules = (
         ${ box } {
             height: 100%;
         }
-        ${ box } > img${ isCover ? `,\n        ${ video }` : '' } {
+        ${ box } > img${
+			hasDeviceImage( images )
+				? `,\n        ${ box } > picture > img`
+				: ''
+		}${ isCover ? `,\n        ${ video }` : '' } {
             ${ fit }
         }`
 			: ''

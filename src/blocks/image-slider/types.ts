@@ -55,6 +55,11 @@ export interface SliderImage {
 	buttonSponsored?: boolean;
 	/** Over its image, instead of the color of the block. See imageOverlay.ts. */
 	overlayColor?: string;
+	/** Instead of the image on smaller screens. See deviceImages.tsx. */
+	tabletImageUrl?: string;
+	tabletImageId?: number;
+	mobileImageUrl?: string;
+	mobileImageId?: number;
 }
 
 /** What the controls save where the default does not tell it. */
