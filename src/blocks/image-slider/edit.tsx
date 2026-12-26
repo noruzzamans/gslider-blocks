@@ -23,6 +23,7 @@ import { useDispatch } from '@wordpress/data';
 import { useState, useEffect, useRef } from '@wordpress/element';
 import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
 import keepArrowsAboveCaptions from '@Carousel/arrowsAboveCaptions';
+import { initAutoplayVideos } from '@Carousel/autoplayVideo';
 import { autoWidthOf, perViewFor } from '@Carousel/autoWidth';
 import bindKenBurns from '@Carousel/kenBurns';
 import { resolveAlt } from '@Carousel/imageAlt';
@@ -67,7 +68,7 @@ import generateImageSliderStyle from './styling';
 import { progressHeightOf } from './styling/buildProgressLineStyles';
 import { thumbnailProperties } from './styling/buildThumbnailStyles';
 import { thumbnailGapOf } from './thumbnailStrip';
-import { isFileVideo } from './videoFile';
+import { isBackgroundVideo, isFileVideo } from './videoFile';
 import visibleSlides from './visibleSlides';
 import usePausedPreview from './usePausedPreview';
 import type { Swiper, SwiperOptions } from 'swiper/types';
@@ -493,12 +494,21 @@ export default function Edit( {
 					progressFillRef.current
 			  )
 			: null;
+		const loopingVideos = images.some( isBackgroundVideo )
+			? initAutoplayVideos(
+					swiperContainerRef.current.closest< HTMLElement >(
+						'.gslider-image-slider-wrapper'
+					)!,
+					swiperContainerRef.current
+			  )
+			: null;
 		resetPreview();
 
 		// Cleanup on unmount or before re-initialization
 		return () => {
 			unbindKenBurns?.();
 			unbindProgress?.();
+			loopingVideos?.destroy();
 			if ( swiperInstanceRef.current ) {
 				const { slides } = swiperInstanceRef.current;
 				swiperInstanceRef.current.destroy( true, true );
@@ -814,13 +824,39 @@ export default function Edit( {
 	};
 
 	/**
-	 * Render the media of one slide: an embed poster, a lightbox link, or the image.
+	 * Render the media of one slide: a looping video, an embed poster, a lightbox
+	 * link, or the image.
 	 *
-	 * The three cases used to be one nested conditional in the slide's JSX.
+	 * The cases used to be one nested conditional in the slide's JSX.
 	 * @param item The slide's own item.
 	 * @return The element to show for it.
 	 */
 	const renderItemMedia = ( item: SliderImage ) => {
+		if ( isBackgroundVideo( item ) ) {
+			return (
+				<div className="gslider-autoplay-video-box">
+					<img
+						src={ item.url }
+						alt={ altOf( item, 'image', false ) }
+						loading={ enableLazyLoad ? 'lazy' : undefined }
+					/>
+					{ /* None without the button that stops it: the only one is
+					     in a hidden slide */ }
+					{ showsButton && (
+						<video
+							className="gslider-autoplay-video"
+							src={ item.videoFileUrl }
+							muted
+							loop
+							playsInline
+							preload="none"
+							aria-hidden="true"
+						/>
+					) }
+				</div>
+			);
+		}
+
 		if ( isExternalVideo( item ) || isFileVideo( item ) ) {
 			return (
 				<div className="gslider-embed-video gslider-embed-video-editor">

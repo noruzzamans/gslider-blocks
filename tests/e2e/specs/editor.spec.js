@@ -1128,50 +1128,86 @@ test( 'a mouse press on a slide or a thumbnail selects the image slider', async 
 	await expect.poll( selected ).toBe( 'gslider-blocks/image-slider' );
 } );
 
+/**
+ * Uploads the test clip and adds an Image Slider with two slides.
+ *
+ * @param {Object}   page     Playwright page.
+ * @param {string[]} withClip Alt texts of the slides that play the clip.
+ * @return {Promise<Object>} ID and address of the clip.
+ */
+const addSliderWithClip = async ( page, withClip = [] ) => {
+	const clip = readFileSync(
+		path.join( __dirname, '../site/content/clip.webm' )
+	);
+	return page.evaluate(
+		async ( [ data, names ] ) => {
+			const bytes = Uint8Array.from( window.atob( data ), ( char ) =>
+				char.charCodeAt( 0 )
+			);
+			const body = new window.FormData();
+			body.append(
+				'file',
+				new window.File( [ bytes ], 'film.webm', {
+					type: 'video/webm',
+				} )
+			);
+			const { id, source_url: url } = await window.wp.apiFetch( {
+				path: '/wp/v2/media',
+				method: 'POST',
+				body,
+			} );
+			const image =
+				'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+			window.wp.data.dispatch( 'core/block-editor' ).insertBlock(
+				window.wp.blocks.createBlock( 'gslider-blocks/image-slider', {
+					// Older slides have no ID.
+					images: [ 'Alt 1', 'Alt 2' ].map( ( alt ) => ( {
+						url: image,
+						alt,
+						...( names.includes( alt ) && {
+							videoSource: 'file',
+							videoFileUrl: url,
+							videoFileId: id,
+						} ),
+					} ) ),
+				} )
+			);
+			return { id, url };
+		},
+		[ clip.toString( 'base64' ), withClip ]
+	);
+};
+
+const imagesOfSlider = ( page ) =>
+	page.evaluate(
+		() =>
+			window.wp.data
+				.select( 'core/block-editor' )
+				.getBlocks()
+				.find( ( { name } ) => name === 'gslider-blocks/image-slider' )
+				.attributes.images
+	);
+
+/**
+ * Publishes the post.
+ *
+ * @param {Object} page Playwright page.
+ * @return {Promise<number>} Its ID.
+ */
+const publish = ( page ) =>
+	page.evaluate( async () => {
+		const { dispatch, select } = window.wp.data;
+		dispatch( 'core/editor' ).editPost( { status: 'publish' } );
+		await dispatch( 'core/editor' ).savePost();
+		return select( 'core/editor' ).getCurrentPostId();
+	} );
+
 test( 'a video file is chosen for a slide with the keyboard', async ( {
 	page,
 } ) => {
 	await openEditor( page, '/wp-admin/post-new.php' );
-	const clip = readFileSync(
-		path.join( __dirname, '../site/content/clip.webm' )
-	);
-	const file = await page.evaluate( async ( data ) => {
-		const bytes = Uint8Array.from( window.atob( data ), ( char ) =>
-			char.charCodeAt( 0 )
-		);
-		const body = new window.FormData();
-		body.append(
-			'file',
-			new window.File( [ bytes ], 'film.webm', { type: 'video/webm' } )
-		);
-		const { id, source_url: url } = await window.wp.apiFetch( {
-			path: '/wp/v2/media',
-			method: 'POST',
-			body,
-		} );
-		const image =
-			'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
-		window.wp.data.dispatch( 'core/block-editor' ).insertBlock(
-			window.wp.blocks.createBlock( 'gslider-blocks/image-slider', {
-				// Older slides have no ID.
-				images: [ 1, 2 ].map( ( n ) => ( {
-					url: image,
-					alt: `Alt ${ n }`,
-				} ) ),
-			} )
-		);
-		return { id, url };
-	}, clip.toString( 'base64' ) );
-	const images = () =>
-		page.evaluate(
-			() =>
-				window.wp.data
-					.select( 'core/block-editor' )
-					.getBlocks()
-					.find(
-						( { name } ) => name === 'gslider-blocks/image-slider'
-					).attributes.images
-		);
+	const file = await addSliderWithClip( page );
+	const images = () => imagesOfSlider( page );
 	const before = await images();
 
 	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
@@ -1221,12 +1257,7 @@ test( 'a video file is chosen for a slide with the keyboard', async ( {
 		before[ 1 ],
 	];
 	expect( await images() ).toEqual( after );
-	const post = await page.evaluate( async () => {
-		const { dispatch, select: from } = window.wp.data;
-		dispatch( 'core/editor' ).editPost( { status: 'publish' } );
-		await dispatch( 'core/editor' ).savePost();
-		return from( 'core/editor' ).getCurrentPostId();
-	} );
+	const post = await publish( page );
 	await page.goto( `/wp-admin/post.php?post=${ post }&action=edit` );
 	await editorReady( page );
 	await expect( canvas.locator( '.gslider-embed-video-play' ) ).toHaveCount(
@@ -1238,6 +1269,113 @@ test( 'a video file is chosen for a slide with the keyboard', async ( {
 	await page.goto( `/?p=${ post }` );
 	await expect( page.locator( '.gslider-embed-video-play' ) ).toHaveCount(
 		1
+	);
+} );
+
+test( 'a video file of a slide plays as a background loop', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await addSliderWithClip( page, [ 'Alt 2' ] );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const video = canvas.locator( '.gslider-autoplay-video' );
+	const button = canvas.locator( '.gslider-play-pause' );
+	const facade = canvas.locator( '.gslider-embed-video-play' );
+	const popover = page.locator( '.gslider-video-popover' );
+	const choose = async ( from, to ) => {
+		await canvas
+			.getByRole( 'button', { name: 'Edit Video' } )
+			.nth( 1 )
+			.evaluate( ( element ) => element.click() );
+		await popover
+			.getByRole( 'group', { name: `Playback: ${ from }` } )
+			.getByRole( 'button', { name: to } )
+			.click();
+		await popover.getByRole( 'button', { name: 'Save' } ).click();
+		await expect( popover ).toBeHidden();
+	};
+	const isPaused = ( paused ) =>
+		expect( video ).toHaveJSProperty( 'paused', paused );
+	const slideInView = () =>
+		canvas
+			.locator( '.gslider-image-slider-wrapper .swiper' )
+			.first()
+			.evaluate( ( { swiper } ) => swiper.realIndex );
+	const before = await imagesOfSlider( page );
+	await expect( facade ).toHaveCount( 1 );
+	await expect( button ).toHaveCount( 0 );
+
+	await choose( 'Click to play', 'Background loop' );
+	expect( await imagesOfSlider( page ) ).toEqual( [
+		before[ 0 ],
+		{
+			...before[ 1 ],
+			videoExternalUrl: '',
+			videoExternalId: '',
+			videoPlayback: 'background',
+		},
+	] );
+	await expect( facade ).toHaveCount( 0 );
+	// The slider goes back to the changed slide.
+	await isPaused( false );
+	await expect( video ).toHaveClass( /is-playing/ );
+	await expect( video ).toHaveCSS( 'opacity', '1' );
+
+	// Autoplay is off: the button is only for the video.
+	const slide = await slideInView();
+	const press = () => button.evaluate( ( element ) => element.click() );
+	await press();
+	await isPaused( true );
+	await press();
+	await isPaused( false );
+	await page.waitForTimeout( 1500 );
+	expect( await slideInView() ).toBe( slide );
+
+	// The switch tells why the button is there.
+	await page.evaluate( () => {
+		const { dispatch, select } = window.wp.data;
+		const block = select( 'core/block-editor' )
+			.getBlocks()
+			.find( ( { name } ) => name === 'gslider-blocks/image-slider' );
+		dispatch( 'core/block-editor' ).selectBlock( block.clientId );
+	} );
+	const settings = page.getByRole( 'region', { name: 'Editor settings' } );
+	const panel = settings.getByRole( 'button', {
+		name: 'Carousel Settings',
+		exact: true,
+	} );
+	if ( ( await panel.getAttribute( 'aria-expanded' ) ) !== 'true' ) {
+		await panel.click();
+	}
+	const setting = settings.getByRole( 'checkbox', {
+		name: 'Play/Pause Button',
+	} );
+	await expect( setting ).toBeChecked();
+	await expect( setting ).toBeDisabled();
+	await expect( setting ).toHaveAccessibleDescription(
+		/always shows this button/
+	);
+
+	await page.emulateMedia( { reducedMotion: 'reduce' } );
+	await isPaused( true );
+	await expect( video ).toHaveCSS( 'opacity', '0' );
+	await page.emulateMedia( { reducedMotion: 'no-preference' } );
+	await isPaused( false );
+
+	const post = await publish( page );
+	await page.goto( `/?p=${ post }` );
+	await expect( page.locator( '.gslider-autoplay-video' ) ).toHaveCount( 1 );
+	await expect( page.locator( '.gslider-play-pause' ) ).toHaveCount( 1 );
+
+	await page.goto( `/wp-admin/post.php?post=${ post }&action=edit` );
+	await editorReady( page );
+	await expect( video ).toHaveCount( 1 );
+	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
+	await choose( 'Background loop', 'Click to play' );
+	await expect( facade ).toHaveCount( 1 );
+	await expect( button ).toHaveCount( 0 );
+	expect( ( await imagesOfSlider( page ) )[ 1 ] ).not.toHaveProperty(
+		'videoPlayback'
 	);
 } );
 

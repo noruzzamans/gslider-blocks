@@ -118,6 +118,16 @@ describe( 'bindImageLightbox', () => {
 		expect( entriesOf() ).toEqual( before );
 	} );
 
+	it( 'leaves out a looping video', () => {
+		const loop =
+			'<div class="swiper-slide"><div class="gslider-image-item"><div class="gslider-autoplay-video-box"><img src="/l.jpg" alt="" /><video class="gslider-autoplay-video" src="/l.mp4"></video></div></div></div>';
+		const wrapper = slider( loop + image( 1 ) );
+		const entries = settingsFor( wrapper ).getEntries( wrapper );
+		expect(
+			entries.map( ( { item, slide } ) => [ slide, item.type ] )
+		).toEqual( [ [ 1, 'image' ] ] );
+	} );
+
 	it( 'follows the random order of the slides', () => {
 		const wrapper = slider( image( 1 ) + video + image( 2 ) );
 		shuffleSlides( wrapper.querySelector( '.swiper-wrapper' ), {

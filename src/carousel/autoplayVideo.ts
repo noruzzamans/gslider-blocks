@@ -119,8 +119,11 @@ export const initAutoplayVideos = (
 
 	// `playing` does not bubble, but it can be caught on the way down.
 	const onPlaying = ( { target }: Event ) => {
-		if ( target instanceof Element && target.matches( selector ) ) {
-			target.classList.add( PLAYING );
+		const element = target as Element;
+		// No `instanceof`: the canvas of the editor is another document, with
+		// an `Element` of its own.
+		if ( element.matches( selector ) ) {
+			element.classList.add( PLAYING );
 		}
 	};
 

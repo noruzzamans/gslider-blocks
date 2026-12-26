@@ -293,6 +293,7 @@ test.describe( 'image-video-background', () => {
 
 	test( 'the video in view plays, and the button stops it', async ( {
 		page,
+		browserName,
 	} ) => {
 		const { slider, files, button, plays } = await openLoops( page );
 		await plays( true, false );
@@ -301,6 +302,15 @@ test.describe( 'image-video-background', () => {
 		await plays( false, true );
 
 		const view = await slider.view();
+		// The button is the first stop of the Tab key in the slider.
+		await slider.root.evaluate( ( root ) => {
+			root.tabIndex = -1;
+			root.focus();
+		} );
+		await page.keyboard.press(
+			browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
+		);
+		await expect( button ).toBeFocused();
 		for ( const key of [ 'Enter', 'Space' ] ) {
 			await button.press( key );
 			await plays( false, false );

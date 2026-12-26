@@ -294,6 +294,21 @@ describe( 'initAutoplayVideos', () => {
 		expect( videos[ 0 ].classList.contains( 'is-playing' ) ).toBe( true );
 	} );
 
+	it( 'shows a video of another document, as in the canvas of the editor', () => {
+		const frame = document.createElement( 'iframe' );
+		document.body.append( frame );
+		const video = frame.contentDocument.createElement( 'video' );
+		video.className = 'gslider-autoplay-video';
+		video.pause = () => {};
+		expect( video instanceof window.Element ).toBe( false );
+		createSwiper();
+		const { destroy } = start();
+		videos[ 0 ].replaceWith( video );
+		video.dispatchEvent( new frame.contentWindow.Event( 'playing' ) );
+		expect( video.classList.contains( 'is-playing' ) ).toBe( true );
+		destroy();
+	} );
+
 	it( 'leaves a video that a click started alone', () => {
 		videos[ 0 ].className = 'other';
 		const swiper = createSwiper();

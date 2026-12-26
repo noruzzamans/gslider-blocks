@@ -11,6 +11,7 @@ import { hasPlayPause, setAutoplay } from '../../playPause';
 import showsProgressLine from '../../progressLine';
 import { effectToSave, showsSingleSlide } from '../../slideEffect';
 import type { PanelProps } from '../../types';
+import { hasBackgroundVideo } from '../../videoFile';
 
 /**
  * General tab: the panel that sets the columns, the autoplay and the speed.
@@ -55,6 +56,7 @@ const CarouselSettingsPanel = ( {
 		keyboardNavigation,
 		enableHashNavigation,
 	} = attributes;
+	const hasLoopingVideo = hasBackgroundVideo( attributes.images );
 	const autoWidth = autoWidthOf( carouselAutoWidth );
 	const isNaturalWidth = !! autoWidth?.[ deviceType ];
 	const isSingleSlide = showsSingleSlide(
@@ -253,14 +255,22 @@ const CarouselSettingsPanel = ( {
 					setAttributes( setAutoplay( value, showPlayPause ) )
 				}
 			/>
-			{ autoplay && (
+			{ ( autoplay || hasLoopingVideo ) && (
 				<ToggleControl
 					label={ __( 'Play/Pause Button', 'gslider-blocks' ) }
-					help={ __(
-						'Visitors who use a keyboard or a touch screen need it to stop the slides.',
-						'gslider-blocks'
-					) }
+					help={
+						hasLoopingVideo
+							? __(
+									'A slider with a background video always shows this button, so visitors can stop the video.',
+									'gslider-blocks'
+							  )
+							: __(
+									'Visitors who use a keyboard or a touch screen need it to stop the slides.',
+									'gslider-blocks'
+							  )
+					}
 					checked={ hasPlayPause( attributes ) }
+					disabled={ hasLoopingVideo }
 					onChange={ ( value ) =>
 						setAttributes( { showPlayPause: value } )
 					}
