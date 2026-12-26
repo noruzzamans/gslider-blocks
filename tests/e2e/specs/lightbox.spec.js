@@ -532,6 +532,45 @@ test( 'image-lightbox-buttons: a slideshow plays after a press only', async ( {
 	await expectImage( page, ZENLIGHTBOX, imageAfter( second ) );
 } );
 
+test( 'image-lightbox-options: the thumbnails of slides that wait are small files', async ( {
+	page,
+} ) => {
+	// The page of a site with a media library: each image has a list of files.
+	await page.route( '**/image-lightbox-options/', async ( route ) => {
+		const response = await route.fetch();
+		const html = await response.text();
+		await route.fulfill( {
+			response,
+			body: html.replace(
+				/<img([^>]*) src="([^"]*\/product-\d\.svg)"/g,
+				'<img loading="lazy"$1 src="$2" srcset="$2?w=1600 1600w, $2?w=300 300w" sizes="100vw"'
+			),
+		} );
+	} );
+	// The slides after the first one do not get their file.
+	await page.route( /product-[2-6]\.svg\?w=1600$/, () => {} );
+	const slider = await open( page, 'image-lightbox-options' );
+	// The thumbnail of a loaded image is the file it has.
+	await expect
+		.poll( () =>
+			linkInView( slider )
+				.locator( 'img' )
+				.evaluate(
+					( { complete, naturalWidth } ) => complete && naturalWidth
+				)
+		)
+		.toBeGreaterThan( 0 );
+
+	await linkInView( slider ).click();
+	const files = page.locator( '.zenlightbox-thumbnail-image' );
+	await expect( files ).toHaveCount( 6 );
+	expect(
+		await files.evaluateAll( ( images ) =>
+			images.map( ( { src } ) => new URL( src ).search )
+		)
+	).toEqual( [ '?w=1600', ...Array( 5 ).fill( '?w=300' ) ] );
+} );
+
 test( 'image-lightbox: the page has the files of its lightbox only', async ( {
 	page,
 } ) => {
