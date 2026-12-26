@@ -22,6 +22,7 @@ __export(testimonial_entry_exports, {
   attributes: () => attributes_default,
   deprecated: () => deprecated_default,
   meta: () => block_default,
+  presets: () => presets,
   save: () => Save,
   styling: () => styling_default
 });
@@ -32,7 +33,7 @@ var block_default = {
   $schema: "https://schemas.wp.org/trunk/block.json",
   apiVersion: 3,
   name: "gslider-blocks/testimonial",
-  version: "1.2.2",
+  version: "1.2.4",
   title: "Testimonial",
   category: "gslider-blocks",
   description: "Display customer testimonials in slider, carousel, or grid layout with star ratings.",
@@ -141,6 +142,7 @@ var attributes = {
         testimonialText: "This is the best testimonial plugin I have ever used. Highly recommended for any WordPress site!",
         authorName: "Alex Hunter",
         authorDesignation: "Software Engineer, Google",
+        reviewDate: "March 2026",
         authorImage: {
           url: "",
           id: "",
@@ -207,6 +209,7 @@ var attributes = {
         testimonialText: "I've tried many solutions, but this one stands out. It's intuitive, powerful, and exactly what I needed.",
         authorName: "Jane Smith",
         authorDesignation: "UX Designer, Google",
+        reviewDate: "February 2026",
         authorImage: {
           url: "",
           id: "",
@@ -273,6 +276,7 @@ var attributes = {
         testimonialText: "Fantastic results! The implementation was smooth and the performance is top-notch. Truly impressed with the quality.",
         authorName: "Michael Brown",
         authorDesignation: "Senior Software Engineer, Google",
+        reviewDate: "January 2026",
         authorImage: {
           url: "",
           id: "",
@@ -356,6 +360,10 @@ var attributes = {
         authorDesignation: {
           type: "string",
           default: "Software Engineer, Google"
+        },
+        reviewDate: {
+          type: "string",
+          default: "March 2026"
         },
         authorImage: {
           type: "object",
@@ -587,6 +595,10 @@ var attributes = {
     type: "boolean",
     default: true
   },
+  showReviewDate: {
+    type: "boolean",
+    default: false
+  },
   showTestimonialTitle: {
     type: "boolean",
     default: true
@@ -728,6 +740,10 @@ var attributes = {
   authorDesignationHtmlTag: {
     type: "string",
     default: "h5"
+  },
+  reviewDateHtmlTag: {
+    type: "string",
+    default: "p"
   },
   /** End Layout & Content Setting */
   /** Start Content Padding */
@@ -1198,6 +1214,108 @@ var attributes = {
   },
   /** End Author Designation Padding */
   /** End Author Designation */
+  /** Start Review Date */
+  /** Start Review Date Typography */
+  reviewDateFontFamily: {
+    type: "string",
+    default: ""
+  },
+  reviewDateFontSize: {
+    type: "object",
+    default: {
+      Desktop: "14",
+      Tablet: "14",
+      Mobile: "14"
+    }
+  },
+  reviewDateFontSizeUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  reviewDateFontWeight: {
+    type: "string",
+    default: ""
+  },
+  reviewDateFontStyle: {
+    type: "string",
+    default: ""
+  },
+  reviewDateTextTransform: {
+    type: "string",
+    default: ""
+  },
+  reviewDateTextDecoration: {
+    type: "string",
+    default: ""
+  },
+  reviewDateLineHeight: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  reviewDateLineHeightUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  reviewDateLetterSpacing: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  reviewDateLetterSpacingUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  reviewDateWordSpacing: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  reviewDateWordSpacingUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
+  /** End Review Date Typography */
+  /** Start Review Date Color */
+  reviewDateColorSwitcher: {
+    type: "string",
+    default: "normal"
+  },
+  reviewDateColor: {
+    type: "string",
+    default: ""
+  },
+  reviewDateColorHover: {
+    type: "string",
+    default: ""
+  },
+  /** End Review Date Color */
+  /** End Review Date */
   /** Start Author Image Style */
   /** Start Author Image Size */
   authorImageSize: {
@@ -3962,8 +4080,92 @@ var attributes_default = attributes;
 // ../../src/blocks/testimonial/save.js
 var import_block_editor = require("@wordpress/block-editor");
 
-// ../../src/components/icon-picker/components/icon-picker/controls/renderIcon.js
+// ../../src/utils/iconLibrary.ts
 var import_i18n = require("@wordpress/i18n");
+var STORAGE_KEY = "iconData";
+var VERSION_KEY = "iconDataVersion";
+var getPageState = () => {
+  window.gsliderSavedIcons = window.gsliderSavedIcons || {
+    library: null,
+    hasRequested: false,
+    request: null,
+    hasFailed: false
+  };
+  return window.gsliderSavedIcons;
+};
+var getIconsUrl = () => {
+  const { iconsUrl, pluginUrl = "/wp-content/plugins/gslider-blocks/" } = window.GSliderBlocksData || {};
+  return iconsUrl || `${pluginUrl}assets/icon-library/font-awesome.json`;
+};
+var getVersion = () => window.GSliderBlocksData?.iconsVersion || "";
+var readStorage = () => {
+  try {
+    const stored = JSON.parse(
+      window.localStorage.getItem(STORAGE_KEY)
+    );
+    return stored && typeof stored === "object" ? {
+      library: stored,
+      version: window.localStorage.getItem(VERSION_KEY) || ""
+    } : null;
+  } catch (error) {
+    return null;
+  }
+};
+var getLoadedLibrary = () => {
+  const state = getPageState();
+  if (!state.library && !state.hasFailed) {
+    const stored = readStorage();
+    if (stored?.version === getVersion()) {
+      state.library = stored.library;
+    }
+  }
+  return state.library;
+};
+var keepLibrary = (library) => {
+  const state = getPageState();
+  state.library = library;
+  state.hasFailed = false;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(library));
+    window.localStorage.setItem(VERSION_KEY, getVersion());
+  } catch (error) {
+  }
+  return library;
+};
+var fallBackToOlderLibrary = () => {
+  const state = getPageState();
+  state.hasFailed = true;
+  state.library = readStorage()?.library || null;
+  return state.library;
+};
+var fetchLibrary = () => {
+  const loaded = getLoadedLibrary();
+  if (loaded) {
+    return Promise.resolve(loaded);
+  }
+  const state = getPageState();
+  if (!state.request) {
+    state.request = window.fetch(getIconsUrl()).then((response) => {
+      if (!response.ok) {
+        throw new Error("Network response was not ok");
+      }
+      return response.json();
+    }).then(keepLibrary).catch((error) => {
+      console.error(
+        (0, import_i18n.__)("Error fetching icon data:", "gslider-blocks"),
+        error
+      );
+      return fallBackToOlderLibrary();
+    }).finally(() => {
+      state.request = null;
+    });
+  }
+  return state.request;
+};
+
+// ../../src/components/icon-picker/components/fetchSvgicons.js
+var fetchSvgIcons = () => fetchLibrary();
+var fetchSvgicons_default = fetchSvgIcons;
 
 // ../../src/components/icon-picker/components/icon-picker/controls/parseIcon.js
 function parseSVG(svg) {
@@ -3976,117 +4178,70 @@ function parseSVG(svg) {
 }
 var parseIcon_default = parseSVG;
 
-// ../../src/components/icon-picker/components/icon-picker/controls/renderIcon.js
+// ../../src/utils/savedIcon.tsx
 var import_jsx_runtime = require("react/jsx-runtime");
-var getIconsUrl = () => {
-  if (typeof window !== "undefined" && window.GSliderBlocksData) {
-    if (window.GSliderBlocksData.iconsUrl) {
-      return window.GSliderBlocksData.iconsUrl;
-    }
-    if (window.GSliderBlocksData.pluginUrl) {
-      return window.GSliderBlocksData.pluginUrl + "assets/icon-library/font-awesome.json";
-    }
+var ALIGN_SHAPES = {
+  "align-center": {
+    fillRule: "evenodd",
+    clipRule: "evenodd",
+    d: "M4 2H14V0H4V2ZM0 7H18V5H0V7ZM4 12H14V10H4V12Z"
+  },
+  "align-left": {
+    fillRule: "evenodd",
+    clipRule: "evenodd",
+    d: "M10 2H0V0H10V2ZM18 7H0V5H18V7ZM10 12H0V10H10V12Z"
+  },
+  "align-right": {
+    fillRule: "evenodd",
+    clipRule: "evenodd",
+    d: "M8 2H18V0H8V2ZM0 7H18V5H0V7ZM8 12H18V10H8V12Z"
+  },
+  "align-justify": {
+    d: "M0 0H18V2H0V0ZM0 5.00001H18V7.00001H0V5.00001ZM0 10H18V12H0V10Z"
   }
-  return "/wp-content/plugins/gslider-blocks/assets/icon-library/font-awesome.json";
 };
-var getDataFromLocalStorage = () => {
-  let data = localStorage.getItem("iconData");
-  data = data ? JSON.parse(data) : null;
-  return data;
-};
-var fetchFromJson = async () => {
+var printsIcons = true;
+var requestLibrary = () => {
+  const state = getPageState();
+  const url = window.GSliderBlocksData?.iconsUrl;
+  if (state.hasRequested || !url) {
+    return null;
+  }
+  state.hasRequested = true;
+  let loaded = null;
   try {
-    const iconsUrl = getIconsUrl();
-    const response = await fetch(iconsUrl);
-    if (!response.ok) {
-      throw new Error("Network response was not ok");
+    const request = new window.XMLHttpRequest();
+    request.open("GET", url, false);
+    request.send();
+    if (request.status === 200) {
+      loaded = JSON.parse(request.responseText);
     }
-    const data = await response.json();
-    localStorage.setItem("iconData", JSON.stringify(data));
-    return data;
   } catch (error) {
-    console.error(
-      (0, import_i18n.__)("Error fetching icon data:", "gslider-blocks"),
-      error
-    );
-    return null;
+    loaded = null;
   }
+  if (!loaded) {
+    fetchSvgicons_default();
+    return fallBackToOlderLibrary();
+  }
+  return keepLibrary(loaded);
 };
-function generateSvg(svgArgData) {
-  const svgData = svgArgData.svg.solid;
-  const width = svgData.width;
-  const height = svgData.height;
-  const viewBox = svgData.viewBox;
-  const elements = svgData.elements;
-  let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${viewBox}">
-`;
-  elements.forEach((element) => {
-    const type = element.type;
-    const attributes2 = element.attributes;
-    svg += `<${type}`;
-    for (const attr in attributes2) {
-      if (attributes2.hasOwnProperty(attr)) {
-        svg += ` ${attr}="${attributes2[attr]}"`;
-      }
-    }
-    svg += " />\n";
-  });
-  svg += "</svg>";
-  return svg;
-}
-function renderSVG(svg, setAttributes = false, extraProps = {}) {
-  svg = parseIcon_default(svg);
-  let data = getDataFromLocalStorage();
-  if (!data) {
-    fetchFromJson().then((fetchedData) => {
-      data = fetchedData;
-    });
-  }
-  const svgIcon = data;
-  if (!svgIcon) {
-    return;
-  }
-  let fontAwesome;
-  fontAwesome = svgIcon[svg];
-  if (!fontAwesome) {
+var getLibrary = () => {
+  if (typeof window === "undefined") {
     return null;
   }
-  const fontAwesomeSvg = fontAwesome.svg?.brands ? fontAwesome.svg.brands : fontAwesome.svg.solid;
-  const viewBox = `0 0 ${fontAwesomeSvg.width} ${fontAwesomeSvg.height}`;
-  const path = fontAwesomeSvg.path;
-  let align = null;
-  if (fontAwesome.hasOwnProperty("custom_icons") && fontAwesome.custom_icons) {
-    return generateSvg(fontAwesome);
+  return getLoadedLibrary() || requestLibrary();
+};
+var renderSavedIcon = (icon) => {
+  if (!printsIcons) {
+    return null;
   }
-  switch (svg) {
-    case "align-center":
-      align = {
-        fillRule: "evenodd",
-        clipRule: "evenodd",
-        d: "M4 2H14V0H4V2ZM0 7H18V5H0V7ZM4 12H14V10H4V12Z"
-      };
-      break;
-    case "align-left":
-      align = {
-        fillRule: "evenodd",
-        clipRule: "evenodd",
-        d: "M10 2H0V0H10V2ZM18 7H0V5H18V7ZM10 12H0V10H10V12Z"
-      };
-      break;
-    case "align-right":
-      align = {
-        fillRule: "evenodd",
-        clipRule: "evenodd",
-        d: "M8 2H18V0H8V2ZM0 7H18V5H0V7ZM8 12H18V10H8V12Z"
-      };
-      break;
-    case "align-justify":
-      align = {
-        d: "M0 0H18V2H0V0ZM0 5.00001H18V7.00001H0V5.00001ZM0 10H18V12H0V10Z"
-      };
-      break;
+  const name = typeof icon === "string" ? parseIcon_default(icon) : "";
+  const svg = name && getLibrary()?.[name]?.svg;
+  const shape = svg?.brands || svg?.solid;
+  if (!shape?.path) {
+    return null;
   }
-  if (align) {
+  if (ALIGN_SHAPES[name]) {
     return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
       "svg",
       {
@@ -4094,31 +4249,35 @@ function renderSVG(svg, setAttributes = false, extraProps = {}) {
         height: "12",
         viewBox: "0 0 18 12",
         xmlns: "http://www.w3.org/2000/svg",
-        children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { ...align })
+        children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { ...ALIGN_SHAPES[name] })
       }
     );
   }
-  return !setAttributes || "not_set" === setAttributes ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
     "svg",
     {
       xmlns: "https://www.w3.org/2000/svg",
-      viewBox,
-      ...extraProps,
-      children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: path })
-    }
-  ) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-    "svg",
-    {
-      width: "20",
-      height: "20",
-      xmlns: "https://www.w3.org/2000/svg",
-      viewBox,
-      ...extraProps,
-      children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: path })
+      viewBox: `0 0 ${shape.width} ${shape.height}`,
+      children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: shape.path })
     }
   );
-}
-var renderIcon_default = renderSVG;
+};
+var saveWithoutIcons = (save) => (props) => {
+  printsIcons = false;
+  try {
+    return save(props);
+  } finally {
+    printsIcons = true;
+  }
+};
+var withIconlessVersions = (deprecated, current) => [
+  ...deprecated,
+  ...[current, ...deprecated].map((version) => ({
+    ...version,
+    save: saveWithoutIcons(version.save)
+  }))
+];
+var savedIcon_default = renderSavedIcon;
 
 // ../../src/blocks/testimonial/save.js
 var import_jsx_runtime2 = require("react/jsx-runtime");
@@ -4146,6 +4305,7 @@ function Save({ attributes: attributes2 }) {
     dynamicBullets,
     showAuthorName,
     showAuthorDesignation,
+    showReviewDate,
     showTestimonialTitle,
     showTestimonialText,
     showAuthorImage,
@@ -4161,6 +4321,7 @@ function Save({ attributes: attributes2 }) {
     paginationPositionType,
     authorNameHtmlTag,
     authorDesignationHtmlTag,
+    reviewDateHtmlTag,
     testimonialTitleHtmlTag,
     testimonialTextHtmlTag,
     globalID,
@@ -4421,7 +4582,7 @@ function Save({ attributes: attributes2 }) {
             {
               className: "gslider-testimonial-quote-icon-wrapper",
               children: [
-                quoteIconAlign === "icon" && renderIcon_default(quoteIcon),
+                quoteIconAlign === "icon" && savedIcon_default(quoteIcon),
                 quoteIconAlign === "image" && quoteImageUrl && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                   "img",
                   {
@@ -4510,6 +4671,14 @@ function Save({ attributes: attributes2 }) {
                       className: "gslider-testimonial-author-designation",
                       value: item.authorDesignation
                     }
+                  ) }),
+                  showReviewDate && item.reviewDate && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "gslider-testimonial-review-date-wrapper", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                    import_block_editor.RichText.Content,
+                    {
+                      tagName: reviewDateHtmlTag,
+                      className: "gslider-testimonial-review-date",
+                      value: item.reviewDate
+                    }
                   ) })
                 ] })
               ]
@@ -4576,7 +4745,7 @@ function Save({ attributes: attributes2 }) {
                     alt: "",
                     "aria-hidden": "true"
                   }
-                ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(
+                ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                   navigationArrowsIconLeft
                 ) })
               }
@@ -4594,7 +4763,7 @@ function Save({ attributes: attributes2 }) {
                     alt: "",
                     "aria-hidden": "true"
                   }
-                ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(
+                ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                   navigationArrowsIconRight
                 ) })
               }
@@ -4652,7 +4821,7 @@ function Save({ attributes: attributes2 }) {
                   alt: "",
                   "aria-hidden": "true"
                 }
-              ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(navigationArrowsIconLeft) })
+              ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(navigationArrowsIconLeft) })
             }
           ),
           /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
@@ -4668,7 +4837,7 @@ function Save({ attributes: attributes2 }) {
                   alt: "",
                   "aria-hidden": "true"
                 }
-              ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(navigationArrowsIconRight) })
+              ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(navigationArrowsIconRight) })
             }
           )
         ]
@@ -4685,6 +4854,48 @@ function Save({ attributes: attributes2 }) {
 }
 
 // ../../src/blocks/testimonial/styling.js
+var getFlexAlignment = (alignment) => {
+  if (alignment === "left") {
+    return "flex-start";
+  }
+  if (alignment === "right") {
+    return "flex-end";
+  }
+  return "center";
+};
+var resolveGradient = (customEnabled, customValue, gradient, classic) => {
+  if (customEnabled && customValue) {
+    return customValue;
+  }
+  if (gradient) {
+    return gradient;
+  }
+  return classic;
+};
+var getPaginationPositionCss = (paginationType, progressbarPosition, progressbarUnits, dotsPosition, dotsUnits, device) => {
+  if (paginationType === "progressbar") {
+    return progressbarPosition[device] ? `top: ${progressbarPosition[device]}${progressbarUnits[device]} !important;` : "";
+  }
+  return dotsPosition[device] ? `bottom: ${dotsPosition[device]}${dotsUnits[device]} !important;` : "";
+};
+var getResponsiveOutsideOffset = (offsetObj, unitObj, devices) => {
+  for (const device of devices) {
+    if (offsetObj?.[device]) {
+      return `${offsetObj[device]}${unitObj?.[device] || "px"}`;
+    }
+  }
+  return "30px";
+};
+var getHasPaginationCss = (blockId, showPagination, device, fallbackDevices, shown, hidden) => {
+  const rule = (declarations) => `.${blockId}.gslider-testimonial-wrapper.has-pagination { ${declarations} }`;
+  if (showPagination?.[device]) {
+    return rule(shown);
+  }
+  if (fallbackDevices.some((d) => showPagination?.[d])) {
+    return rule(hidden);
+  }
+  return "";
+};
 var generateBaseSliderStyle = (attributes2) => {
   const {
     blockId,
@@ -4811,6 +5022,24 @@ var generateBaseSliderStyle = (attributes2) => {
     authorDesignationMobilePaddingCssStyle,
     authorDesignationPaddingLink,
     /** End Author Designation Typography, Color, Margin & Padding */
+    /** Start Review Date Typography & Color */
+    reviewDateFontFamily,
+    reviewDateFontSize,
+    reviewDateFontSizeUnits,
+    reviewDateFontWeight,
+    reviewDateFontStyle,
+    reviewDateTextTransform,
+    reviewDateTextDecoration,
+    reviewDateLineHeight,
+    reviewDateLineHeightUnits,
+    reviewDateLetterSpacing,
+    reviewDateLetterSpacingUnits,
+    reviewDateWordSpacing,
+    reviewDateWordSpacingUnits,
+    reviewDateColorSwitcher,
+    reviewDateColor,
+    reviewDateColorHover,
+    /** End Review Date Typography & Color */
     /** Start Testimonial Title Typography, Color, Margin & Padding */
     testimonialTitleFontFamily,
     testimonialTitleFontSize,
@@ -5271,8 +5500,8 @@ var generateBaseSliderStyle = (attributes2) => {
   sliderItems.forEach((item) => {
     const normalItemBackgroundType = item.normalItemBackgroundType;
     const normalItemGradientColor = item.normalItemGradientColor || item.normalItemClassicColor;
+    const gradientValue = item.normalItemCustomGradientSwitcher && item.normalItemCustomGradientInputValue ? item.normalItemCustomGradientInputValue : normalItemGradientColor;
     if (normalItemBackgroundType === "gradient") {
-      const gradientValue = item.normalItemCustomGradientSwitcher && item.normalItemCustomGradientInputValue ? item.normalItemCustomGradientInputValue : normalItemGradientColor;
       if (gradientValue) {
         const gradientStyle = `.${blockId} .gslider-content-wrapper.${item.id} {
                         background: ${gradientValue};
@@ -5336,9 +5565,9 @@ var generateBaseSliderStyle = (attributes2) => {
     sliderItemColorStyle += `
             @media only screen and (max-width: 1024px) {
                 .${blockId} .gslider-content-wrapper.${item.id} {`;
-    if (normalItemBackgroundType === "gradient" && item.normalItemGradientColor) {
+    if (normalItemBackgroundType === "gradient" && gradientValue) {
       sliderItemColorStyle += `
-                    background: ${item.normalItemGradientColor};`;
+                    background: ${gradientValue};`;
     } else if (item.normalBackgroundImageUrl.Tablet || item.normalBackgroundImageUrl.Desktop) {
       sliderItemColorStyle += `
                     background-image: url(${item.normalBackgroundImageUrl.Tablet || item.normalBackgroundImageUrl.Desktop});`;
@@ -5359,9 +5588,9 @@ var generateBaseSliderStyle = (attributes2) => {
     sliderItemColorStyle += `
             @media only screen and (max-width: 767px) {
                 .${blockId} .gslider-content-wrapper.${item.id} {`;
-    if (normalItemBackgroundType === "gradient" && item.normalItemGradientColor) {
+    if (normalItemBackgroundType === "gradient" && gradientValue) {
       sliderItemColorStyle += `
-                    background: ${item.normalItemGradientColor};`;
+                    background: ${gradientValue};`;
     } else if (item.normalBackgroundImageUrl.Mobile || item.normalBackgroundImageUrl.Tablet || item.normalBackgroundImageUrl.Desktop) {
       sliderItemColorStyle += `
                     background-image: url(${item.normalBackgroundImageUrl.Mobile || item.normalBackgroundImageUrl.Tablet || item.normalBackgroundImageUrl.Desktop});`;
@@ -5387,6 +5616,7 @@ var generateBaseSliderStyle = (attributes2) => {
     const customGradient = globalNormalCustomGradientInputValue;
     const customGradientEnabled = globalNormalCustomGradientSwitcher;
     const bgImageUrl = globalNormalBackgroundImageUrl?.[device];
+    const largerImageUrl = device === "Mobile" && globalNormalBackgroundImageUrl?.Tablet || device !== "Desktop" && globalNormalBackgroundImageUrl?.Desktop;
     const bgImagePosition = globalNormalBackgroundImagePosition?.[device];
     const bgAttachment = globalNormalBackgroundImageAttachment?.[device];
     const bgRepeat = globalNormalBackgroundImageRepeat?.[device];
@@ -5401,7 +5631,8 @@ var generateBaseSliderStyle = (attributes2) => {
       }
       return {};
     }
-    let styles = bgColor ? { background: bgColor } : {};
+    const colorProperty = !bgImageUrl && largerImageUrl ? "background-color" : "background";
+    let styles = bgColor ? { [colorProperty]: bgColor } : {};
     if (bgType !== "gradient" && bgImageUrl) {
       styles = {
         ...styles,
@@ -5421,6 +5652,7 @@ var generateBaseSliderStyle = (attributes2) => {
     const customGradient = globalHoverCustomGradientInputValue;
     const customGradientEnabled = globalHoverCustomGradientSwitcher;
     const bgImageUrl = globalHoverBackgroundImageUrl?.[device];
+    const largerImageUrl = device === "Mobile" && globalHoverBackgroundImageUrl?.Tablet || device !== "Desktop" && globalHoverBackgroundImageUrl?.Desktop;
     const bgImagePosition = globalHoverBackgroundImagePosition?.[device];
     const bgAttachment = globalHoverBackgroundImageAttachment?.[device];
     const bgRepeat = globalHoverBackgroundImageRepeat?.[device];
@@ -5435,7 +5667,8 @@ var generateBaseSliderStyle = (attributes2) => {
       }
       return {};
     }
-    let styles = bgColor ? { background: bgColor } : {};
+    const colorProperty = !bgImageUrl && largerImageUrl ? "background-color" : "background";
+    let styles = bgColor ? { [colorProperty]: bgColor } : {};
     if (bgType !== "gradient" && bgImageUrl) {
       styles = {
         ...styles,
@@ -5489,7 +5722,7 @@ var generateBaseSliderStyle = (attributes2) => {
 
         .${blockId} .swiper-wrapper {
             ${layoutHeightSwitcher !== "adapt" ? `height: auto;` : ""}
-            ${layoutHeight.Desktop && layoutHeightSwitcher === "fixed" ? `min-height: ${layoutHeight.Desktop}${layoutHeightUnits.Desktop};` : "auto"}
+            ${layoutHeight.Desktop && layoutHeightSwitcher === "fixed" ? `min-height: ${layoutHeight.Desktop}${layoutHeightUnits.Desktop};` : ""}
         }
 
         ${direction === "vertical" && Number(verticalHeight?.Desktop || "500") > 0 && (verticalHeightUnits?.Desktop || "px") !== "%" ? `.${blockId}.gslider-testimonial-wrapper > .swiper {
@@ -5498,7 +5731,7 @@ var generateBaseSliderStyle = (attributes2) => {
 
         .${blockId} .swiper-slide{
             ${layoutHeightSwitcher !== "adapt" && direction !== "vertical" ? `height: auto !important;` : ""}
-            ${layoutHeight.Desktop && layoutHeightSwitcher === "fixed" && direction !== "vertical" ? `min-height: ${layoutHeight.Desktop}${layoutHeightUnits.Desktop};` : "auto"}
+            ${layoutHeight.Desktop && layoutHeightSwitcher === "fixed" && direction !== "vertical" ? `min-height: ${layoutHeight.Desktop}${layoutHeightUnits.Desktop};` : ""}
         }
         
         .${blockId}.gslider-testimonial-wrapper .gslider-content-wrapper {
@@ -5509,7 +5742,9 @@ var generateBaseSliderStyle = (attributes2) => {
         .${blockId}.gslider-testimonial-wrapper .gslider-content-wrapper .gslider-content-inner-wrapper {
             ${contentWidth?.Desktop ? `max-width: ${contentWidth.Desktop}${contentWidthUnits?.Desktop};` : ""}
             ${contentAlignment?.Desktop ? `text-align: ${contentAlignment.Desktop};` : ""}
-            ${contentHorizontalAlignment?.Desktop ? `align-items: ${contentHorizontalAlignment.Desktop === "left" ? "flex-start" : contentHorizontalAlignment.Desktop === "right" ? "flex-end" : "center"};` : ""}
+            ${contentHorizontalAlignment?.Desktop ? `align-items: ${getFlexAlignment(
+    contentHorizontalAlignment.Desktop
+  )};` : ""}
 
             ${contentHorizontalAlignment?.Desktop === "left" ? `margin-right: auto; margin-left: 0;` : ""}
             ${contentHorizontalAlignment?.Desktop === "center" ? `margin-left: auto; margin-right: auto;` : ""}
@@ -5519,7 +5754,9 @@ var generateBaseSliderStyle = (attributes2) => {
 
         .${blockId}.gslider-testimonial-wrapper .gslider-content-wrapper .gslider-content-inner-wrapper .gslider-testimonial-content-group,
         .${blockId}.gslider-testimonial-wrapper .gslider-content-wrapper .gslider-content-inner-wrapper .gslider-author-info-group {
-            ${contentHorizontalAlignment?.Desktop ? `align-items: ${contentHorizontalAlignment.Desktop === "left" ? "flex-start" : contentHorizontalAlignment.Desktop === "right" ? "flex-end" : "center"};` : ""}
+            ${contentHorizontalAlignment?.Desktop ? `align-items: ${getFlexAlignment(
+    contentHorizontalAlignment.Desktop
+  )};` : ""}
         }
 
         .${blockId}.gslider-testimonial-wrapper .gslider-content-wrapper .gslider-content-inner-wrapper .gslider-author-info-group .gslider-author-meta {
@@ -5563,6 +5800,28 @@ var generateBaseSliderStyle = (attributes2) => {
         .${blockId}.gslider-testimonial-wrapper:hover .gslider-testimonial-author-designation-wrapper .gslider-testimonial-author-designation {
             ${authorDesignationColorHover ? `color: ${authorDesignationColorHover};` : ""}
         }
+
+        /** Start Review Date Style */
+        .${blockId}.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper .gslider-testimonial-review-date {
+            margin: 0;
+            margin-top: 4px;
+            ${reviewDateFontFamily ? `font-family: ${reviewDateFontFamily};` : ""}
+            ${reviewDateFontSize.Desktop ? `font-size: ${reviewDateFontSize.Desktop}${reviewDateFontSizeUnits?.Desktop || "px"};` : ""}
+            ${reviewDateLineHeight.Desktop ? `line-height: ${reviewDateLineHeight.Desktop}${reviewDateLineHeightUnits?.Desktop || "px"};` : ""}
+            ${reviewDateLetterSpacing.Desktop ? `letter-spacing: ${reviewDateLetterSpacing.Desktop}${reviewDateLetterSpacingUnits?.Desktop || "px"};` : ""}
+            ${reviewDateWordSpacing.Desktop ? `word-spacing: ${reviewDateWordSpacing.Desktop}${reviewDateWordSpacingUnits?.Desktop || "px"};` : ""}
+            ${reviewDateFontWeight ? `font-weight: ${reviewDateFontWeight};` : ""}
+            ${reviewDateFontStyle ? `font-style: ${reviewDateFontStyle};` : ""}
+            ${reviewDateTextTransform ? `text-transform: ${reviewDateTextTransform};` : ""}
+            ${reviewDateTextDecoration ? `text-decoration: ${reviewDateTextDecoration};` : ""}
+            ${reviewDateColor ? `color: ${reviewDateColor};` : ""}
+            transition: color .3s ease-in-out;
+        }
+        .${blockId}.gslider-testimonial-wrapper:hover .gslider-testimonial-review-date-wrapper .gslider-testimonial-review-date {
+            ${reviewDateColorHover ? `color: ${reviewDateColorHover};` : ""}
+        }
+        /** End Review Date Style */
+
 
         /** Start Author Image Style */
         .${blockId} .gslider-testimonial-author-image-wrapper .gslider-testimonial-author-image {
@@ -5626,7 +5885,12 @@ var generateBaseSliderStyle = (attributes2) => {
             ${quoteIconDesktopPaddingCssStyle ? `padding: ${quoteIconDesktopPaddingCssStyle};` : ""}
 
             ${quoteIconNormalBackgroundType === "gradient" ? `
-                background: ${quoteIconNormalCustomGradientSwitcher && quoteIconNormalCustomGradientInputValue ? quoteIconNormalCustomGradientInputValue : quoteIconNormalGradientColor ? quoteIconNormalGradientColor : quoteIconNormalClassicColor};
+                background: ${resolveGradient(
+    quoteIconNormalCustomGradientSwitcher,
+    quoteIconNormalCustomGradientInputValue,
+    quoteIconNormalGradientColor,
+    quoteIconNormalClassicColor
+  )};
             ` : `
                 ${quoteIconNormalClassicColor ? `background: ${quoteIconNormalClassicColor};` : ""}
             `}
@@ -5655,7 +5919,12 @@ var generateBaseSliderStyle = (attributes2) => {
 
         .${blockId}.gslider-testimonial-wrapper:hover .gslider-testimonial-quote-icon-wrapper {
             ${quoteIconHoverBackgroundType === "gradient" ? `
-                background: ${quoteIconHoverCustomGradientSwitcher && quoteIconHoverCustomGradientInputValue ? quoteIconHoverCustomGradientInputValue : quoteIconHoverGradientColor ? quoteIconHoverGradientColor : quoteIconHoverClassicColor};
+                background: ${resolveGradient(
+    quoteIconHoverCustomGradientSwitcher,
+    quoteIconHoverCustomGradientInputValue,
+    quoteIconHoverGradientColor,
+    quoteIconHoverClassicColor
+  )};
             ` : `
                 ${quoteIconHoverClassicColor ? `background: ${quoteIconHoverClassicColor};` : ""}
             `}
@@ -5688,7 +5957,9 @@ var generateBaseSliderStyle = (attributes2) => {
         .${blockId} .gslider-testimonial-rating-wrapper .gslider-testimonial-rating-inner {
             display: flex;
             align-items: center;
-            justify-content: ${contentHorizontalAlignment.Desktop === "left" ? "flex-start" : contentHorizontalAlignment.Desktop === "right" ? "flex-end" : "center"};
+            justify-content: ${getFlexAlignment(
+    contentHorizontalAlignment.Desktop
+  )};
             gap: ${ratingNumberGap.Desktop}${ratingNumberGapUnits.Desktop};
         }
         .${blockId} .gslider-testimonial-rating-wrapper .gslider-testimonial-rating-wrap {
@@ -5832,7 +6103,12 @@ var generateBaseSliderStyle = (attributes2) => {
         .${blockId} .swiper-button-next {
             ${navigationArrowColor ? `color: ${navigationArrowColor};` : ""}
             ${navigationArrowNormalBackgroundType === "gradient" ? `  
-                background: ${navigationArrowNormalCustomGradientSwitcher && navigationArrowNormalCustomGradientInputValue ? navigationArrowNormalCustomGradientInputValue : navigationArrowNormalGradientColor ? navigationArrowNormalGradientColor : navigationArrowNormalClassicColor};
+                background: ${resolveGradient(
+    navigationArrowNormalCustomGradientSwitcher,
+    navigationArrowNormalCustomGradientInputValue,
+    navigationArrowNormalGradientColor,
+    navigationArrowNormalClassicColor
+  )};
             ` : `
                 ${navigationArrowNormalClassicColor ? `background: ${navigationArrowNormalClassicColor};` : ""}
             `}
@@ -5867,7 +6143,12 @@ var generateBaseSliderStyle = (attributes2) => {
         .${blockId}.gslider-testimonial-wrapper:hover .swiper-button-next {
             ${navigationArrowColorHover ? `color: ${navigationArrowColorHover};` : ""}
             ${navigationArrowHoverBackgroundType === "gradient" ? `
-                background: ${navigationArrowHoverCustomGradientSwitcher && navigationArrowHoverCustomGradientInputValue ? navigationArrowHoverCustomGradientInputValue : navigationArrowHoverGradientColor ? navigationArrowHoverGradientColor : navigationArrowHoverClassicColor};
+                background: ${resolveGradient(
+    navigationArrowHoverCustomGradientSwitcher,
+    navigationArrowHoverCustomGradientInputValue,
+    navigationArrowHoverGradientColor,
+    navigationArrowHoverClassicColor
+  )};
             ` : `
                 ${navigationArrowHoverClassicColor ? `background: ${navigationArrowHoverClassicColor};` : ""}
             `}
@@ -5899,7 +6180,14 @@ var generateBaseSliderStyle = (attributes2) => {
         }
 
         .${blockId} .swiper-pagination {
-            ${paginationType === "progressbar" ? paginationProgressbarPosition.Desktop ? `top: ${paginationProgressbarPosition.Desktop}${paginationProgressbarPositionUnits.Desktop} !important;` : "" : paginationDotsPosition.Desktop ? `bottom: ${paginationDotsPosition.Desktop}${paginationDotsPositionUnits.Desktop} !important;` : ""}
+            ${getPaginationPositionCss(
+    paginationType,
+    paginationProgressbarPosition,
+    paginationProgressbarPositionUnits,
+    paginationDotsPosition,
+    paginationDotsPositionUnits,
+    "Desktop"
+  )}
             ${paginationDotsDesktopMarginCssStyle ? `margin: ${paginationDotsDesktopMarginCssStyle};` : ""}
         }
 
@@ -5963,7 +6251,11 @@ var generateBaseSliderStyle = (attributes2) => {
             .${blockId}.gslider-testimonial-wrapper .swiper-pagination-bullets.swiper-pagination-horizontal,
             .${blockId}.gslider-testimonial-wrapper .swiper-pagination-custom,
             .${blockId}.gslider-testimonial-wrapper .swiper-pagination-fraction {
-                bottom: -${paginationOutsideOffset?.Desktop ? `${paginationOutsideOffset.Desktop}${paginationOutsideOffsetUnits?.Desktop || "px"}` : "30px"} !important;
+                bottom: -${getResponsiveOutsideOffset(
+    paginationOutsideOffset,
+    paginationOutsideOffsetUnits,
+    ["Desktop"]
+  )} !important;
             }
         ` : ""}
 
@@ -5982,7 +6274,15 @@ var generateBaseSliderStyle = (attributes2) => {
                 bottom: auto !important;
                 z-index: 100 !important;
                 pointer-events: auto !important;
-                ${verticalPaginationAlignment === "left" ? `left: -${paginationOutsideOffset?.Desktop ? `${paginationOutsideOffset.Desktop}${paginationOutsideOffsetUnits?.Desktop || "px"}` : "30px"} !important; right: auto !important;` : `left: auto; right: -${paginationOutsideOffset?.Desktop ? `${paginationOutsideOffset.Desktop}${paginationOutsideOffsetUnits?.Desktop || "px"}` : "30px"} !important;`}
+                ${verticalPaginationAlignment === "left" ? `left: -${getResponsiveOutsideOffset(
+    paginationOutsideOffset,
+    paginationOutsideOffsetUnits,
+    ["Desktop"]
+  )} !important; right: auto !important;` : `left: auto; right: -${getResponsiveOutsideOffset(
+    paginationOutsideOffset,
+    paginationOutsideOffsetUnits,
+    ["Desktop"]
+  )} !important;`}
                 transform: translate3d(0, -50%, 0);
             }
             .${blockId} .swiper-pagination-vertical.swiper-pagination-clickable .swiper-pagination-bullet {
@@ -6003,13 +6303,25 @@ var generateBaseSliderStyle = (attributes2) => {
 
         ${paginationPositionType === "outside" && showPagination?.Desktop && (direction !== "vertical" || paginationType !== "bullets") ? `
         .${blockId}.gslider-testimonial-wrapper.has-pagination {
-            margin-bottom: ${paginationOutsideOffset?.Desktop ? `${paginationOutsideOffset.Desktop}${paginationOutsideOffsetUnits?.Desktop || "px"}` : "30px"};
+            margin-bottom: ${getResponsiveOutsideOffset(
+    paginationOutsideOffset,
+    paginationOutsideOffsetUnits,
+    ["Desktop"]
+  )};
         }
         ` : ""}
 
         ${paginationPositionType === "outside" && showPagination?.Desktop && direction === "vertical" && paginationType === "bullets" ? `
         .${blockId}.gslider-testimonial-wrapper.has-pagination {
-            ${verticalPaginationAlignment === "left" ? `margin-left: ${paginationOutsideOffset?.Desktop ? `${paginationOutsideOffset.Desktop}${paginationOutsideOffsetUnits?.Desktop || "px"}` : "30px"}; margin-right: 0;` : `margin-right: ${paginationOutsideOffset?.Desktop ? `${paginationOutsideOffset.Desktop}${paginationOutsideOffsetUnits?.Desktop || "px"}` : "30px"};`}
+            ${verticalPaginationAlignment === "left" ? `margin-left: ${getResponsiveOutsideOffset(
+    paginationOutsideOffset,
+    paginationOutsideOffsetUnits,
+    ["Desktop"]
+  )}; margin-right: 0;` : `margin-right: ${getResponsiveOutsideOffset(
+    paginationOutsideOffset,
+    paginationOutsideOffsetUnits,
+    ["Desktop"]
+  )};`}
         }
         ` : ""}
 
@@ -6028,7 +6340,7 @@ var generateBaseSliderStyle = (attributes2) => {
             }
 
             .${blockId} .swiper-wrapper {
-                ${layoutHeight.Tablet && layoutHeightSwitcher === "fixed" ? `min-height: ${layoutHeight.Tablet}${layoutHeightUnits.Tablet};` : "auto"}
+                ${layoutHeight.Tablet && layoutHeightSwitcher === "fixed" ? `min-height: ${layoutHeight.Tablet}${layoutHeightUnits.Tablet};` : ""}
             }
 
             ${direction === "vertical" && Number(verticalHeight?.Tablet || "420") > 0 && (verticalHeightUnits?.Tablet || "px") !== "%" ? `.${blockId}.gslider-testimonial-wrapper > .swiper {
@@ -6036,7 +6348,7 @@ var generateBaseSliderStyle = (attributes2) => {
             }` : ""}
 
             .${blockId} .swiper-slide{
-                ${layoutHeight.Tablet && layoutHeightSwitcher === "fixed" && direction !== "vertical" ? `min-height: ${layoutHeight.Tablet}${layoutHeightUnits.Tablet};` : "auto"}
+                ${layoutHeight.Tablet && layoutHeightSwitcher === "fixed" && direction !== "vertical" ? `min-height: ${layoutHeight.Tablet}${layoutHeightUnits.Tablet};` : ""}
             }
             
             .${blockId}.gslider-testimonial-wrapper .gslider-content-wrapper {
@@ -6046,7 +6358,9 @@ var generateBaseSliderStyle = (attributes2) => {
             .${blockId}.gslider-testimonial-wrapper .gslider-content-wrapper .gslider-content-inner-wrapper {
                 ${contentWidth?.Tablet ? `max-width: ${contentWidth.Tablet}${contentWidthUnits?.Tablet};` : ""}
                 ${contentAlignment?.Tablet ? `text-align: ${contentAlignment.Tablet};` : ""}
-                ${contentHorizontalAlignment?.Tablet ? `align-items: ${contentHorizontalAlignment.Tablet === "left" ? "flex-start" : contentHorizontalAlignment.Tablet === "right" ? "flex-end" : "center"};` : ""}
+                ${contentHorizontalAlignment?.Tablet ? `align-items: ${getFlexAlignment(
+    contentHorizontalAlignment.Tablet
+  )};` : ""}
 
                 ${contentHorizontalAlignment?.Tablet === "left" ? `margin-right: auto; margin-left: 0;` : ""}
                 ${contentHorizontalAlignment?.Tablet === "center" ? `margin-left: auto; margin-right: auto;` : ""}
@@ -6056,7 +6370,9 @@ var generateBaseSliderStyle = (attributes2) => {
 
             .${blockId}.gslider-testimonial-wrapper .gslider-content-wrapper .gslider-content-inner-wrapper .gslider-testimonial-content-group,
             .${blockId}.gslider-testimonial-wrapper .gslider-content-wrapper .gslider-content-inner-wrapper .gslider-author-info-group {
-                ${contentHorizontalAlignment?.Tablet ? `align-items: ${contentHorizontalAlignment.Tablet === "left" ? "flex-start" : contentHorizontalAlignment.Tablet === "right" ? "flex-end" : "center"};` : ""}
+                ${contentHorizontalAlignment?.Tablet ? `align-items: ${getFlexAlignment(
+    contentHorizontalAlignment.Tablet
+  )};` : ""}
             }
 
             .${blockId}.gslider-testimonial-wrapper .gslider-content-wrapper .gslider-content-inner-wrapper .gslider-author-info-group .gslider-author-meta {
@@ -6088,6 +6404,13 @@ var generateBaseSliderStyle = (attributes2) => {
                 ${authorDesignationWordSpacing.Tablet && authorDesignationWordSpacingUnits.Tablet ? `word-spacing: ${authorDesignationWordSpacing.Tablet}${authorDesignationWordSpacingUnits.Tablet};` : ""}
                 ${authorDesignationTabletMarginCssStyle ? `margin: ${authorDesignationTabletMarginCssStyle};` : ""} 
                 ${authorDesignationTabletPaddingCssStyle ? `padding: ${authorDesignationTabletPaddingCssStyle};` : ""}
+            }
+
+            .${blockId}.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper .gslider-testimonial-review-date {
+                ${reviewDateFontSize.Tablet ? `font-size: ${reviewDateFontSize.Tablet}${reviewDateFontSizeUnits?.Tablet || "px"};` : ""}
+                ${reviewDateLineHeight.Tablet ? `line-height: ${reviewDateLineHeight.Tablet}${reviewDateLineHeightUnits?.Tablet || "px"};` : ""}
+                ${reviewDateLetterSpacing.Tablet ? `letter-spacing: ${reviewDateLetterSpacing.Tablet}${reviewDateLetterSpacingUnits?.Tablet || "px"};` : ""}
+                ${reviewDateWordSpacing.Tablet ? `word-spacing: ${reviewDateWordSpacing.Tablet}${reviewDateWordSpacingUnits?.Tablet || "px"};` : ""}
             }
             
             /** Start Quote Icon Style */
@@ -6144,7 +6467,9 @@ var generateBaseSliderStyle = (attributes2) => {
                 ${ratingTabletPaddingCssStyle ? `padding: ${ratingTabletPaddingCssStyle};` : ""}
             }
             .${blockId} .gslider-testimonial-rating-wrapper .gslider-testimonial-rating-inner {
-                justify-content: ${contentHorizontalAlignment.Tablet === "left" ? "flex-start" : contentHorizontalAlignment.Tablet === "right" ? "flex-end" : "center"};
+                justify-content: ${getFlexAlignment(
+    contentHorizontalAlignment.Tablet
+  )};
                 gap: ${ratingNumberGap.Tablet ? `${ratingNumberGap.Tablet}${ratingNumberGapUnits.Tablet}` : "10px"};
             }
             .${blockId} .gslider-testimonial-rating-wrapper .gslider-testimonial-rating-inner .gslider-testimonial-rating-wrap {
@@ -6251,7 +6576,14 @@ var generateBaseSliderStyle = (attributes2) => {
             }
 
             .${blockId} .swiper-pagination {
-                ${paginationType === "progressbar" ? paginationProgressbarPosition.Tablet ? `top: ${paginationProgressbarPosition.Tablet}${paginationProgressbarPositionUnits.Tablet} !important;` : "" : paginationDotsPosition.Tablet ? `bottom: ${paginationDotsPosition.Tablet}${paginationDotsPositionUnits.Tablet} !important;` : ""}
+                ${getPaginationPositionCss(
+    paginationType,
+    paginationProgressbarPosition,
+    paginationProgressbarPositionUnits,
+    paginationDotsPosition,
+    paginationDotsPositionUnits,
+    "Tablet"
+  )}
                 ${paginationDotsTabletMarginCssStyle ? `margin: ${paginationDotsTabletMarginCssStyle};` : ""}
             }
 
@@ -6285,7 +6617,11 @@ var generateBaseSliderStyle = (attributes2) => {
                 .${blockId}.gslider-testimonial-wrapper .swiper-pagination-bullets.swiper-pagination-horizontal,
                 .${blockId}.gslider-testimonial-wrapper .swiper-pagination-custom,
                 .${blockId}.gslider-testimonial-wrapper .swiper-pagination-fraction {
-                    bottom: -${paginationOutsideOffset?.Tablet ? `${paginationOutsideOffset.Tablet}${paginationOutsideOffsetUnits?.Tablet || "px"}` : paginationOutsideOffset?.Desktop ? `${paginationOutsideOffset.Desktop}${paginationOutsideOffsetUnits?.Desktop || "px"}` : "30px"} !important;
+                    bottom: -${getResponsiveOutsideOffset(
+    paginationOutsideOffset,
+    paginationOutsideOffsetUnits,
+    ["Tablet", "Desktop"]
+  )} !important;
                 }
             ` : ""}
 
@@ -6296,33 +6632,51 @@ var generateBaseSliderStyle = (attributes2) => {
                     bottom: auto !important;
                     z-index: 100 !important;
                     pointer-events: auto !important;
-                    ${verticalPaginationAlignment === "left" ? `left: -${paginationOutsideOffset?.Tablet ? `${paginationOutsideOffset.Tablet}${paginationOutsideOffsetUnits?.Tablet || "px"}` : paginationOutsideOffset?.Desktop ? `${paginationOutsideOffset.Desktop}${paginationOutsideOffsetUnits?.Desktop || "px"}` : "30px"} !important; right: auto !important;` : `left: auto; right: -${paginationOutsideOffset?.Tablet ? `${paginationOutsideOffset.Tablet}${paginationOutsideOffsetUnits?.Tablet || "px"}` : paginationOutsideOffset?.Desktop ? `${paginationOutsideOffset.Desktop}${paginationOutsideOffsetUnits?.Desktop || "px"}` : "30px"} !important;`}
+                    ${verticalPaginationAlignment === "left" ? `left: -${getResponsiveOutsideOffset(
+    paginationOutsideOffset,
+    paginationOutsideOffsetUnits,
+    ["Tablet", "Desktop"]
+  )} !important; right: auto !important;` : `left: auto; right: -${getResponsiveOutsideOffset(
+    paginationOutsideOffset,
+    paginationOutsideOffsetUnits,
+    ["Tablet", "Desktop"]
+  )} !important;`}
                     transform: translate3d(0, -50%, 0);
                 }
             ` : ""}
 
             ${paginationPositionType === "outside" && (direction !== "vertical" || paginationType !== "bullets") ? `
-                ${showPagination?.Tablet ? `
-                    .${blockId}.gslider-testimonial-wrapper.has-pagination {
-                        margin-bottom: ${paginationOutsideOffset?.Tablet ? `${paginationOutsideOffset.Tablet}${paginationOutsideOffsetUnits?.Tablet || "px"}` : paginationOutsideOffset?.Desktop ? `${paginationOutsideOffset.Desktop}${paginationOutsideOffsetUnits?.Desktop || "px"}` : "30px"};
-                    }
-                ` : showPagination?.Desktop ? `
-                    .${blockId}.gslider-testimonial-wrapper.has-pagination {
-                        margin-bottom: 0;
-                    }
-                ` : ""}
+                ${getHasPaginationCss(
+    blockId,
+    showPagination,
+    "Tablet",
+    ["Desktop"],
+    `margin-bottom: ${getResponsiveOutsideOffset(
+      paginationOutsideOffset,
+      paginationOutsideOffsetUnits,
+      ["Tablet", "Desktop"]
+    )};`,
+    "margin-bottom: 0;"
+  )}
             ` : ""}
 
             ${paginationPositionType === "outside" && direction === "vertical" && paginationType === "bullets" ? `
-                ${showPagination?.Tablet ? `
-                    .${blockId}.gslider-testimonial-wrapper.has-pagination {
-                        ${verticalPaginationAlignment === "left" ? `margin-left: ${paginationOutsideOffset?.Tablet ? `${paginationOutsideOffset.Tablet}${paginationOutsideOffsetUnits?.Tablet || "px"}` : paginationOutsideOffset?.Desktop ? `${paginationOutsideOffset.Desktop}${paginationOutsideOffsetUnits?.Desktop || "px"}` : "30px"}; margin-right: 0;` : `margin-right: ${paginationOutsideOffset?.Tablet ? `${paginationOutsideOffset.Tablet}${paginationOutsideOffsetUnits?.Tablet || "px"}` : paginationOutsideOffset?.Desktop ? `${paginationOutsideOffset.Desktop}${paginationOutsideOffsetUnits?.Desktop || "px"}` : "30px"};`}
-                    }
-                ` : showPagination?.Desktop ? `
-                    .${blockId}.gslider-testimonial-wrapper.has-pagination {
-                        ${verticalPaginationAlignment === "left" ? `margin-left: 0;` : `margin-right: 0;`}
-                    }
-                ` : ""}
+                ${getHasPaginationCss(
+    blockId,
+    showPagination,
+    "Tablet",
+    ["Desktop"],
+    verticalPaginationAlignment === "left" ? `margin-left: ${getResponsiveOutsideOffset(
+      paginationOutsideOffset,
+      paginationOutsideOffsetUnits,
+      ["Tablet", "Desktop"]
+    )}; margin-right: 0;` : `margin-right: ${getResponsiveOutsideOffset(
+      paginationOutsideOffset,
+      paginationOutsideOffsetUnits,
+      ["Tablet", "Desktop"]
+    )};`,
+    verticalPaginationAlignment === "left" ? "margin-left: 0;" : "margin-right: 0;"
+  )}
             ` : ""}
         }
         
@@ -6342,7 +6696,7 @@ var generateBaseSliderStyle = (attributes2) => {
             }
 
             .${blockId} .swiper-wrapper {
-                ${layoutHeight.Mobile && layoutHeightSwitcher === "fixed" ? `min-height: ${layoutHeight.Mobile}${layoutHeightUnits.Mobile};` : "auto"}
+                ${layoutHeight.Mobile && layoutHeightSwitcher === "fixed" ? `min-height: ${layoutHeight.Mobile}${layoutHeightUnits.Mobile};` : ""}
             }
 
             ${direction === "vertical" && Number(verticalHeight?.Mobile || "350") > 0 && (verticalHeightUnits?.Mobile || "px") !== "%" ? `.${blockId}.gslider-testimonial-wrapper > .swiper {
@@ -6350,7 +6704,7 @@ var generateBaseSliderStyle = (attributes2) => {
             }` : ""}
 
             .${blockId} .swiper-slide{
-                ${layoutHeight.Mobile && layoutHeightSwitcher === "fixed" && direction !== "vertical" ? `min-height: ${layoutHeight.Mobile}${layoutHeightUnits.Mobile};` : "auto"}
+                ${layoutHeight.Mobile && layoutHeightSwitcher === "fixed" && direction !== "vertical" ? `min-height: ${layoutHeight.Mobile}${layoutHeightUnits.Mobile};` : ""}
             }
             
             .${blockId}.gslider-testimonial-wrapper .gslider-content-wrapper {
@@ -6360,7 +6714,9 @@ var generateBaseSliderStyle = (attributes2) => {
             .${blockId}.gslider-testimonial-wrapper .gslider-content-wrapper .gslider-content-inner-wrapper {
                 ${contentWidth?.Mobile ? `max-width: ${contentWidth.Mobile}${contentWidthUnits?.Mobile};` : ""}
                 ${contentAlignment?.Mobile ? `text-align: ${contentAlignment.Mobile};` : ""}
-                ${contentHorizontalAlignment?.Mobile ? `align-items: ${contentHorizontalAlignment.Mobile === "left" ? "flex-start" : contentHorizontalAlignment.Mobile === "right" ? "flex-end" : "center"};` : ""}
+                ${contentHorizontalAlignment?.Mobile ? `align-items: ${getFlexAlignment(
+    contentHorizontalAlignment.Mobile
+  )};` : ""}
 
                 ${contentHorizontalAlignment?.Mobile === "left" ? `margin-right: auto; margin-left: 0;` : ""}
                 ${contentHorizontalAlignment?.Mobile === "center" ? `margin-left: auto; margin-right: auto;` : ""}
@@ -6370,7 +6726,9 @@ var generateBaseSliderStyle = (attributes2) => {
 
             .${blockId}.gslider-testimonial-wrapper .gslider-content-wrapper .gslider-content-inner-wrapper .gslider-testimonial-content-group,
             .${blockId}.gslider-testimonial-wrapper .gslider-content-wrapper .gslider-content-inner-wrapper .gslider-author-info-group {
-                ${contentHorizontalAlignment?.Mobile ? `align-items: ${contentHorizontalAlignment.Mobile === "left" ? "flex-start" : contentHorizontalAlignment.Mobile === "right" ? "flex-end" : "center"};` : ""}
+                ${contentHorizontalAlignment?.Mobile ? `align-items: ${getFlexAlignment(
+    contentHorizontalAlignment.Mobile
+  )};` : ""}
             }
 
             .${blockId}.gslider-testimonial-wrapper .gslider-content-wrapper .gslider-content-inner-wrapper .gslider-author-info-group .gslider-author-meta {
@@ -6402,6 +6760,13 @@ var generateBaseSliderStyle = (attributes2) => {
                 ${authorDesignationWordSpacing.Mobile && authorDesignationWordSpacingUnits.Mobile ? `word-spacing: ${authorDesignationWordSpacing.Mobile}${authorDesignationWordSpacingUnits.Mobile};` : ""}
                 ${authorDesignationMobileMarginCssStyle ? `margin: ${authorDesignationMobileMarginCssStyle};` : ""} 
                 ${authorDesignationMobilePaddingCssStyle ? `padding: ${authorDesignationMobilePaddingCssStyle};` : ""}
+            }
+
+            .${blockId}.gslider-testimonial-wrapper .gslider-testimonial-review-date-wrapper .gslider-testimonial-review-date {
+                ${reviewDateFontSize.Mobile ? `font-size: ${reviewDateFontSize.Mobile}${reviewDateFontSizeUnits?.Mobile || "px"};` : ""}
+                ${reviewDateLineHeight.Mobile ? `line-height: ${reviewDateLineHeight.Mobile}${reviewDateLineHeightUnits?.Mobile || "px"};` : ""}
+                ${reviewDateLetterSpacing.Mobile ? `letter-spacing: ${reviewDateLetterSpacing.Mobile}${reviewDateLetterSpacingUnits?.Mobile || "px"};` : ""}
+                ${reviewDateWordSpacing.Mobile ? `word-spacing: ${reviewDateWordSpacing.Mobile}${reviewDateWordSpacingUnits?.Mobile || "px"};` : ""}
             }
             
             /** Start Quote Icon Style */
@@ -6458,7 +6823,9 @@ var generateBaseSliderStyle = (attributes2) => {
                 ${ratingMobilePaddingCssStyle ? `padding: ${ratingMobilePaddingCssStyle};` : ""}
             }
             .${blockId} .gslider-testimonial-rating-wrapper .gslider-testimonial-rating-inner {
-                justify-content: ${contentHorizontalAlignment.Mobile === "left" ? "flex-start" : contentHorizontalAlignment.Mobile === "right" ? "flex-end" : "center"};
+                justify-content: ${getFlexAlignment(
+    contentHorizontalAlignment.Mobile
+  )};
                 gap: ${ratingNumberGap.Mobile ? `${ratingNumberGap.Mobile}${ratingNumberGapUnits.Mobile}` : "10px"};
             }
             .${blockId} .gslider-testimonial-rating-wrapper .gslider-testimonial-rating-wrap {
@@ -6565,7 +6932,14 @@ var generateBaseSliderStyle = (attributes2) => {
             }
 
             .${blockId} .swiper-pagination {
-                ${paginationType === "progressbar" ? paginationProgressbarPosition.Mobile ? `top: ${paginationProgressbarPosition.Mobile}${paginationProgressbarPositionUnits.Mobile} !important;` : "" : paginationDotsPosition.Mobile ? `bottom: ${paginationDotsPosition.Mobile}${paginationDotsPositionUnits.Mobile} !important;` : ""}
+                ${getPaginationPositionCss(
+    paginationType,
+    paginationProgressbarPosition,
+    paginationProgressbarPositionUnits,
+    paginationDotsPosition,
+    paginationDotsPositionUnits,
+    "Mobile"
+  )}
                 ${paginationDotsMobileMarginCssStyle ? `margin: ${paginationDotsMobileMarginCssStyle};` : ""}
             }
 
@@ -6599,7 +6973,11 @@ var generateBaseSliderStyle = (attributes2) => {
                 .${blockId}.gslider-testimonial-wrapper .swiper-pagination-bullets.swiper-pagination-horizontal,
                 .${blockId}.gslider-testimonial-wrapper .swiper-pagination-custom,
                 .${blockId}.gslider-testimonial-wrapper .swiper-pagination-fraction {
-                    bottom: -${paginationOutsideOffset?.Mobile ? `${paginationOutsideOffset.Mobile}${paginationOutsideOffsetUnits?.Mobile || "px"}` : paginationOutsideOffset?.Tablet ? `${paginationOutsideOffset.Tablet}${paginationOutsideOffsetUnits?.Tablet || "px"}` : paginationOutsideOffset?.Desktop ? `${paginationOutsideOffset.Desktop}${paginationOutsideOffsetUnits?.Desktop || "px"}` : "30px"} !important;
+                    bottom: -${getResponsiveOutsideOffset(
+    paginationOutsideOffset,
+    paginationOutsideOffsetUnits,
+    ["Mobile", "Tablet", "Desktop"]
+  )} !important;
                 }
             ` : ""}
 
@@ -6610,33 +6988,51 @@ var generateBaseSliderStyle = (attributes2) => {
                     bottom: auto !important;
                     z-index: 100 !important;
                     pointer-events: auto !important;
-                    ${verticalPaginationAlignment === "left" ? `left: -${paginationOutsideOffset?.Mobile ? `${paginationOutsideOffset.Mobile}${paginationOutsideOffsetUnits?.Mobile || "px"}` : paginationOutsideOffset?.Tablet ? `${paginationOutsideOffset.Tablet}${paginationOutsideOffsetUnits?.Tablet || "px"}` : paginationOutsideOffset?.Desktop ? `${paginationOutsideOffset.Desktop}${paginationOutsideOffsetUnits?.Desktop || "px"}` : "30px"} !important; right: auto !important;` : `left: auto; right: -${paginationOutsideOffset?.Mobile ? `${paginationOutsideOffset.Mobile}${paginationOutsideOffsetUnits?.Mobile || "px"}` : paginationOutsideOffset?.Tablet ? `${paginationOutsideOffset.Tablet}${paginationOutsideOffsetUnits?.Tablet || "px"}` : paginationOutsideOffset?.Desktop ? `${paginationOutsideOffset.Desktop}${paginationOutsideOffsetUnits?.Desktop || "px"}` : "30px"} !important;`}
+                    ${verticalPaginationAlignment === "left" ? `left: -${getResponsiveOutsideOffset(
+    paginationOutsideOffset,
+    paginationOutsideOffsetUnits,
+    ["Mobile", "Tablet", "Desktop"]
+  )} !important; right: auto !important;` : `left: auto; right: -${getResponsiveOutsideOffset(
+    paginationOutsideOffset,
+    paginationOutsideOffsetUnits,
+    ["Mobile", "Tablet", "Desktop"]
+  )} !important;`}
                     transform: translate3d(0, -50%, 0);
                 }
             ` : ""}
 
             ${paginationPositionType === "outside" && (direction !== "vertical" || paginationType !== "bullets") ? `
-                ${showPagination?.Mobile ? `
-                    .${blockId}.gslider-testimonial-wrapper.has-pagination {
-                        margin-bottom: ${paginationOutsideOffset?.Mobile ? `${paginationOutsideOffset.Mobile}${paginationOutsideOffsetUnits?.Mobile || "px"}` : paginationOutsideOffset?.Tablet ? `${paginationOutsideOffset.Tablet}${paginationOutsideOffsetUnits?.Tablet || "px"}` : paginationOutsideOffset?.Desktop ? `${paginationOutsideOffset.Desktop}${paginationOutsideOffsetUnits?.Desktop || "px"}` : "30px"};
-                    }
-                ` : showPagination?.Desktop || showPagination?.Tablet ? `
-                    .${blockId}.gslider-testimonial-wrapper.has-pagination {
-                        margin-bottom: 0;
-                    }
-                ` : ""}
+                ${getHasPaginationCss(
+    blockId,
+    showPagination,
+    "Mobile",
+    ["Desktop", "Tablet"],
+    `margin-bottom: ${getResponsiveOutsideOffset(
+      paginationOutsideOffset,
+      paginationOutsideOffsetUnits,
+      ["Mobile", "Tablet", "Desktop"]
+    )};`,
+    "margin-bottom: 0;"
+  )}
             ` : ""}
 
             ${paginationPositionType === "outside" && direction === "vertical" && paginationType === "bullets" ? `
-                ${showPagination?.Mobile ? `
-                    .${blockId}.gslider-testimonial-wrapper.has-pagination {
-                        ${verticalPaginationAlignment === "left" ? `margin-left: ${paginationOutsideOffset?.Mobile ? `${paginationOutsideOffset.Mobile}${paginationOutsideOffsetUnits?.Mobile || "px"}` : paginationOutsideOffset?.Tablet ? `${paginationOutsideOffset.Tablet}${paginationOutsideOffsetUnits?.Tablet || "px"}` : paginationOutsideOffset?.Desktop ? `${paginationOutsideOffset.Desktop}${paginationOutsideOffsetUnits?.Desktop || "px"}` : "30px"}; margin-right: 0;` : `margin-right: ${paginationOutsideOffset?.Mobile ? `${paginationOutsideOffset.Mobile}${paginationOutsideOffsetUnits?.Mobile || "px"}` : paginationOutsideOffset?.Tablet ? `${paginationOutsideOffset.Tablet}${paginationOutsideOffsetUnits?.Tablet || "px"}` : paginationOutsideOffset?.Desktop ? `${paginationOutsideOffset.Desktop}${paginationOutsideOffsetUnits?.Desktop || "px"}` : "30px"};`}
-                    }
-                ` : showPagination?.Desktop || showPagination?.Tablet ? `
-                    .${blockId}.gslider-testimonial-wrapper.has-pagination {
-                        ${verticalPaginationAlignment === "left" ? `margin-left: 0;` : `margin-right: 0;`}
-                    }
-                ` : ""}
+                ${getHasPaginationCss(
+    blockId,
+    showPagination,
+    "Mobile",
+    ["Desktop", "Tablet"],
+    verticalPaginationAlignment === "left" ? `margin-left: ${getResponsiveOutsideOffset(
+      paginationOutsideOffset,
+      paginationOutsideOffsetUnits,
+      ["Mobile", "Tablet", "Desktop"]
+    )}; margin-right: 0;` : `margin-right: ${getResponsiveOutsideOffset(
+      paginationOutsideOffset,
+      paginationOutsideOffsetUnits,
+      ["Mobile", "Tablet", "Desktop"]
+    )};`,
+    verticalPaginationAlignment === "left" ? "margin-left: 0;" : "margin-right: 0;"
+  )}
             ` : ""}
         }
     `;
@@ -6962,7 +7358,7 @@ var v1_1_6 = {
               {
                 className: "gslider-testimonial-quote-icon-wrapper",
                 children: [
-                  quoteIconAlign === "icon" && renderIcon_default(quoteIcon),
+                  quoteIconAlign === "icon" && savedIcon_default(quoteIcon),
                   quoteIconAlign === "image" && quoteImageUrl && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "img",
                     {
@@ -7111,7 +7507,7 @@ var v1_1_6 = {
                   type: "button",
                   className: "swiper-button-prev",
                   "aria-label": "Previous slide",
-                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                     navigationArrowsIconLeft
                   ) })
                 }
@@ -7122,7 +7518,7 @@ var v1_1_6 = {
                   type: "button",
                   className: "swiper-button-next",
                   "aria-label": "Next slide",
-                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                     navigationArrowsIconRight
                   ) })
                 }
@@ -7213,7 +7609,7 @@ var v1_1_6 = {
                 type: "button",
                 className: "swiper-button-prev",
                 "aria-label": "Previous slide",
-                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(navigationArrowsIconLeft) })
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(navigationArrowsIconLeft) })
               }
             ),
             /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
@@ -7222,7 +7618,7 @@ var v1_1_6 = {
                 type: "button",
                 className: "swiper-button-next",
                 "aria-label": "Next slide",
-                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(navigationArrowsIconRight) })
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(navigationArrowsIconRight) })
               }
             )
           ]
@@ -7593,7 +7989,7 @@ var v1_1_7 = {
               {
                 className: "gslider-testimonial-quote-icon-wrapper",
                 children: [
-                  quoteIconAlign === "icon" && renderIcon_default(quoteIcon),
+                  quoteIconAlign === "icon" && savedIcon_default(quoteIcon),
                   quoteIconAlign === "image" && quoteImageUrl && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "img",
                     {
@@ -7742,7 +8138,7 @@ var v1_1_7 = {
                   type: "button",
                   className: "swiper-button-prev",
                   "aria-label": "Previous slide",
-                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                     navigationArrowsIconLeft
                   ) })
                 }
@@ -7753,7 +8149,7 @@ var v1_1_7 = {
                   type: "button",
                   className: "swiper-button-next",
                   "aria-label": "Next slide",
-                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                     navigationArrowsIconRight
                   ) })
                 }
@@ -7844,7 +8240,7 @@ var v1_1_7 = {
                 type: "button",
                 className: "swiper-button-prev",
                 "aria-label": "Previous slide",
-                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(navigationArrowsIconLeft) })
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(navigationArrowsIconLeft) })
               }
             ),
             /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
@@ -7853,7 +8249,7 @@ var v1_1_7 = {
                 type: "button",
                 className: "swiper-button-next",
                 "aria-label": "Next slide",
-                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(navigationArrowsIconRight) })
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(navigationArrowsIconRight) })
               }
             )
           ]
@@ -8224,7 +8620,7 @@ var v1_2_0 = {
               {
                 className: "gslider-testimonial-quote-icon-wrapper",
                 children: [
-                  quoteIconAlign === "icon" && renderIcon_default(quoteIcon),
+                  quoteIconAlign === "icon" && savedIcon_default(quoteIcon),
                   quoteIconAlign === "image" && quoteImageUrl && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "img",
                     {
@@ -8373,7 +8769,7 @@ var v1_2_0 = {
                   type: "button",
                   className: "swiper-button-prev",
                   "aria-label": "Previous slide",
-                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                     navigationArrowsIconLeft
                   ) })
                 }
@@ -8384,7 +8780,7 @@ var v1_2_0 = {
                   type: "button",
                   className: "swiper-button-next",
                   "aria-label": "Next slide",
-                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(
+                  children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                     navigationArrowsIconRight
                   ) })
                 }
@@ -8475,7 +8871,7 @@ var v1_2_0 = {
                 type: "button",
                 className: "swiper-button-prev",
                 "aria-label": "Previous slide",
-                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(navigationArrowsIconLeft) })
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(navigationArrowsIconLeft) })
               }
             ),
             /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
@@ -8484,7 +8880,7 @@ var v1_2_0 = {
                 type: "button",
                 className: "swiper-button-next",
                 "aria-label": "Next slide",
-                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(navigationArrowsIconRight) })
+                children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(navigationArrowsIconRight) })
               }
             )
           ]
@@ -8851,7 +9247,7 @@ var v1_2_1 = {
               {
                 className: "gslider-testimonial-quote-icon-wrapper",
                 children: [
-                  quoteIconAlign === "icon" && renderIcon_default(quoteIcon),
+                  quoteIconAlign === "icon" && savedIcon_default(quoteIcon),
                   quoteIconAlign === "image" && quoteImageUrl && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "img",
                     {
@@ -9007,7 +9403,7 @@ var v1_2_1 = {
                       alt: "",
                       "aria-hidden": "true"
                     }
-                  ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(
+                  ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                     navigationArrowsIconLeft
                   ) })
                 }
@@ -9025,7 +9421,7 @@ var v1_2_1 = {
                       alt: "",
                       "aria-hidden": "true"
                     }
-                  ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(
+                  ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                     navigationArrowsIconRight
                   ) })
                 }
@@ -9083,7 +9479,7 @@ var v1_2_1 = {
                     alt: "",
                     "aria-hidden": "true"
                   }
-                ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(
+                ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                   navigationArrowsIconLeft
                 ) })
               }
@@ -9101,7 +9497,7 @@ var v1_2_1 = {
                     alt: "",
                     "aria-hidden": "true"
                   }
-                ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(
+                ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                   navigationArrowsIconRight
                 ) })
               }
@@ -9431,7 +9827,7 @@ var v1_2_1_globalid = {
               {
                 className: "gslider-testimonial-quote-icon-wrapper",
                 children: [
-                  quoteIconAlign === "icon" && renderIcon_default(quoteIcon),
+                  quoteIconAlign === "icon" && savedIcon_default(quoteIcon),
                   quoteIconAlign === "image" && quoteImageUrl && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "img",
                     {
@@ -9587,7 +9983,7 @@ var v1_2_1_globalid = {
                       alt: "",
                       "aria-hidden": "true"
                     }
-                  ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(
+                  ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                     navigationArrowsIconLeft
                   ) })
                 }
@@ -9605,7 +10001,7 @@ var v1_2_1_globalid = {
                       alt: "",
                       "aria-hidden": "true"
                     }
-                  ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(
+                  ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                     navigationArrowsIconRight
                   ) })
                 }
@@ -9663,7 +10059,7 @@ var v1_2_1_globalid = {
                     alt: "",
                     "aria-hidden": "true"
                   }
-                ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(
+                ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                   navigationArrowsIconLeft
                 ) })
               }
@@ -9681,7 +10077,7 @@ var v1_2_1_globalid = {
                     alt: "",
                     "aria-hidden": "true"
                   }
-                ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: renderIcon_default(
+                ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { "aria-hidden": "true", children: savedIcon_default(
                   navigationArrowsIconRight
                 ) })
               }
@@ -9699,12 +10095,22 @@ var v1_2_1_globalid = {
     ] });
   }
 };
-var deprecated_default = [v1_2_1_globalid, v1_2_1, v1_2_0, v1_1_7, v1_1_6];
+var versions = [v1_2_1_globalid, v1_2_1, v1_2_0, v1_1_7, v1_1_6];
+var deprecated_default = withIconlessVersions(versions, {
+  apiVersion: block_default.apiVersion,
+  supports: block_default.supports,
+  attributes: attributes_default,
+  save: Save
+});
+
+// ../../src/blocks/testimonial/testimonial-entry.js
+var presets = [];
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   attributes,
   deprecated,
   meta,
+  presets,
   save,
   styling
 });

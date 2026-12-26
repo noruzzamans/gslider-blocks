@@ -13,6 +13,7 @@
  * 7. LCP image optimization (WP_HTML_Tag_Processor) prioritizes only the first real slide image,
  *    skips testimonial rating icons, cannot be abused via attribute values (XSS), and can be disabled.
  * 8. reset_styles() resets collected styles, printed IDs, and optimization state.
+ * 9. The markup save() of the Image Slider prints keeps every character, except in its first slide image.
  *
  * @package GSlider\Tests\Classes
  */
@@ -52,8 +53,10 @@ class StyleGeneratorTest {
 		$this->test_register_hooks();
 		$this->test_css_scoping_and_sanitization();
 		$this->test_css_scope_anchor_and_block_id_validation();
+		$this->test_media_frame_styles();
 		$this->test_invalid_block_id_skips_style_output();
 		$this->test_sanitize_css_emits_desktop_before_media_queries();
+		$this->test_media_prelude_validation();
 		$this->test_dynamic_css_deduplication();
 		$this->test_feed_exclusion();
 		$this->test_rest_request_exclusion();
@@ -65,6 +68,7 @@ class StyleGeneratorTest {
 		$this->test_lcp_skips_rating_icon();
 		$this->test_lcp_post_carousel_skips_avatars_icons_and_secondary_slides();
 		$this->test_lcp_skips_non_slide_markup();
+		$this->test_lcp_random_order();
 		$this->test_gslider_lcp_optimize_filter();
 		$this->test_ensure_image_dimensions();
 		$this->test_ensure_image_dimensions_edge_cases();
@@ -72,6 +76,7 @@ class StyleGeneratorTest {
 		$this->test_reset_styles();
 		$this->test_csp_nonce_injection();
 		$this->test_print_footer_styles_deduplication();
+		$this->test_real_saved_markup_changes_only_first_image();
 
 		echo "\nAll StyleGenerator unit tests passed successfully!\n";
 	}
@@ -262,6 +267,50 @@ class StyleGeneratorTest {
 	}
 
 	/**
+	 * Verify the declarations of src/carousel/styling/mediaFrame.ts are kept, and that the
+	 * selector of src/carousel/styles/_pre-init.scss has to stay in a stylesheet (#1443).
+	 *
+	 * @return void
+	 */
+	public function test_media_frame_styles(): void {
+		$generator = StyleGenerator::getInstance();
+		$block_id  = 'gslider-abc';
+		$root      = '.' . $block_id;
+
+		$clean = $generator->sanitize_css(
+			"{$root} { --gslider-per-view: 3; --gslider-gap: 20px; } "
+			. "{$root} .box { aspect-ratio: 16 / 9; height: auto; } "
+			. "{$root} .gslider-image-item > img { object-fit: cover; object-position: center top; }",
+			$block_id
+		);
+		$kept  = [
+			'--gslider-per-view:3',
+			'--gslider-gap:20px',
+			'aspect-ratio:16 / 9',
+			'.gslider-image-item > img{',
+			'object-fit:cover',
+			'object-position:center top',
+		];
+		foreach ( $kept as $part ) {
+			if ( false === strpos( $clean, $part ) ) {
+				fwrite( STDERR, "FAIL: '$part' was stripped: $clean\n" );
+				exit( 1 );
+			}
+		}
+		echo "OK: Ratio, fit, position and the two custom properties are kept\n";
+
+		$pre_init = $generator->sanitize_css(
+			"{$root} .swiper:not(.swiper-initialized) .swiper-slide { width: 50%; }",
+			$block_id
+		);
+		if ( '' !== $pre_init ) {
+			fwrite( STDERR, "FAIL: A selector with :not() was kept: $pre_init\n" );
+			exit( 1 );
+		}
+		echo "OK: A selector with :not(.swiper-initialized) is dropped\n";
+	}
+
+	/**
 	 * Verify collect_and_render_dynamic_styles skips output when blockId is invalid (#318).
 	 *
 	 * @return void
@@ -417,6 +466,50 @@ class StyleGeneratorTest {
 		}
 
 		echo "OK: sanitize_css() preserves Desktop -> Tablet -> Mobile CSS cascade order\n";
+	}
+
+	/**
+	 * Verify @media preludes the editor emits survive sanitize_css(), and a
+	 * prelude with trailing selector text after a media type is dropped.
+	 *
+	 * @return void
+	 */
+	public function test_media_prelude_validation(): void {
+		$generator = StyleGenerator::getInstance();
+		$block_id  = 'gslider-abc';
+		$root      = '.' . $block_id;
+
+		$hover = $generator->sanitize_css(
+			"@media (prefers-reduced-motion: no-preference) and (hover: hover) { {$root}:hover { transform: scale(1.02); } }",
+			$block_id
+		);
+		if ( false === strpos( $hover, 'hover:hover' ) || false === strpos( $hover, 'transform:scale(1.02)' ) ) {
+			fwrite( STDERR, "FAIL: Card hover @media block was dropped: $hover\n" );
+			exit( 1 );
+		}
+		echo "OK: (prefers-reduced-motion: no-preference) and (hover: hover) block is kept\n";
+
+		foreach ( array( '(pointer: fine)', '(pointer: coarse)', '(hover: none)' ) as $prelude ) {
+			$kept = $generator->sanitize_css(
+				"@media {$prelude} { {$root} { color: #111111; } }",
+				$block_id
+			);
+			if ( false === strpos( $kept, 'color:#111111' ) ) {
+				fwrite( STDERR, "FAIL: @media {$prelude} block was dropped: $kept\n" );
+				exit( 1 );
+			}
+		}
+		echo "OK: (pointer: *) and (hover: none) blocks are kept\n";
+
+		$poisoned = $generator->sanitize_css(
+			"@media screen } body { background: red; } {$root} { color: #111111; } @media screen { {$root} { padding: 4px; } }",
+			$block_id
+		);
+		if ( false !== strpos( $poisoned, 'background:red' ) || false !== strpos( $poisoned, 'body{' ) ) {
+			fwrite( STDERR, "FAIL: Poisoned @media prelude leaked into output: $poisoned\n" );
+			exit( 1 );
+		}
+		echo "OK: @media prelude with trailing text after a media type is dropped\n";
 	}
 
 	/**
@@ -978,6 +1071,43 @@ class StyleGeneratorTest {
 	}
 
 	/**
+	 * Verify a slider in random order gets no priority, and still is the first slider of the page.
+	 *
+	 * @return void
+	 */
+	public function test_lcp_random_order(): void {
+		$generator = StyleGenerator::getInstance();
+		$slider    = static function ( string $attribute, string $caption = '' ): string {
+			return '<div class="gslider-image-slider-wrapper"' . $attribute . '><div class="swiper"><div class="swiper-wrapper">' .
+				'<div class="swiper-slide"><img src="http://localhost/wp-content/uploads/a.jpg" alt="' . $caption . '" loading="lazy" /><p>' . $caption . '</p></div>' .
+				'</div></div></div>';
+		};
+
+		StyleGenerator::reset_styles();
+		$random = $slider( ' data-random-order="true"' );
+		if ( $random !== $generator->collect_and_render_dynamic_styles( $random, $this->slider_block( 'gslider-random' ) ) ) {
+			fwrite( STDERR, "FAIL: A slider in random order was changed\n" );
+			exit( 1 );
+		}
+		$second = $generator->collect_and_render_dynamic_styles( $slider( '' ), $this->slider_block( 'gslider-after-random' ) );
+		if ( false !== strpos( $second, 'fetchpriority' ) ) {
+			fwrite( STDERR, "FAIL: The slider after one in random order got the priority\n" );
+			exit( 1 );
+		}
+		echo "OK: A slider in random order gets no priority, and neither does the next one\n";
+
+		foreach ( [ '', 'data-random-order=&quot;true&quot;' ] as $caption ) {
+			StyleGenerator::reset_styles();
+			$saved_order = $generator->collect_and_render_dynamic_styles( $slider( '', $caption ), $this->slider_block( 'gslider-saved-order' ) );
+			if ( false === strpos( $saved_order, 'fetchpriority="high"' ) || false === strpos( $saved_order, 'loading="eager"' ) ) {
+				fwrite( STDERR, "FAIL: A slider in its saved order lost the priority: $saved_order\n" );
+				exit( 1 );
+			}
+		}
+		echo "OK: A slider in its saved order keeps the priority, also with the attribute name in a caption\n";
+	}
+
+	/**
 	 * Test 9: Verify 'gslider_lcp_optimize' filter allows disabling or customizing LCP optimization.
 	 *
 	 * @return void
@@ -1528,6 +1658,98 @@ class StyleGeneratorTest {
 			exit( 1 );
 		}
 		echo "OK: print_footer_styles() does not duplicate styles already rendered inline\n";
+	}
+
+	/**
+	 * Test: the markup and the CSS that the Image Slider really saves.
+	 *
+	 * Reads the frozen files of the JavaScript tests, so both sides check the same content.
+	 *
+	 * @return void
+	 */
+	public function test_real_saved_markup_changes_only_first_image(): void {
+		global $is_admin_mock, $is_feed_mock;
+		$is_admin_mock = false;
+		$is_feed_mock  = false;
+
+		$fixtures  = ABSPATH . 'src/blocks/image-slider/test/fixtures/';
+		$block_id  = 'gslider-image-slider-test0001';
+		$style     = $this->read_fixture( $fixtures . 'style/defaults.txt' );
+		$sanitized = $this->read_fixture( dirname( __DIR__ ) . '/fixtures/image-slider-defaults-sanitized.txt' );
+		$generator = StyleGenerator::getInstance();
+
+		// The sanitizer takes out spaces and empty rules. It keeps every declaration.
+		if ( $sanitized !== $generator->sanitize_css( $style, $block_id ) ) {
+			fwrite( STDERR, "FAIL: sanitize_css() returns another text for the default Image Slider CSS\n" );
+			exit( 1 );
+		}
+		echo "OK: sanitize_css() returns the recorded text for the default Image Slider CSS\n";
+
+		foreach ( [ 'three-images', 'lazy' ] as $name ) {
+			$saved = $this->read_fixture( $fixtures . "save/{$name}.html" );
+			if ( ! preg_match( '/^<!-- wp:gslider-blocks\/image-slider (\{.*\}) -->\n(.*)\n<!-- \/wp:gslider-blocks\/image-slider -->$/s', $saved, $parts ) ) {
+				fwrite( STDERR, "FAIL: {$name}.html is not one serialized Image Slider\n" );
+				exit( 1 );
+			}
+			$markup = $parts[2];
+			$attrs  = json_decode( $parts[1], true );
+			if ( ! is_array( $attrs ) || $block_id !== $attrs['blockId'] ) {
+				fwrite( STDERR, "FAIL: {$name}.html has no attributes, or another block ID\n" );
+				exit( 1 );
+			}
+			$attrs['blockStyle'] = $style;
+
+			// Only the first slider of a request gets its image changed.
+			StyleGenerator::reset_styles();
+			$output = $generator->collect_and_render_dynamic_styles(
+				$markup,
+				[
+					'blockName' => 'gslider-blocks/image-slider',
+					'attrs'     => $attrs,
+				]
+			);
+
+			$style_tag = '<style id="gslider-style-' . $block_id . '">' . $sanitized . '</style>';
+			if ( 0 !== strpos( $output, $style_tag ) ) {
+				fwrite( STDERR, "FAIL: {$name}: the output does not start with the style tag\n" );
+				exit( 1 );
+			}
+			$rendered = substr( $output, strlen( $style_tag ) );
+
+			// Take the additions out of the first image: what is left must be the saved markup.
+			$is_lazy   = 'lazy' === $name;
+			$additions = [ ' fetchpriority="high"', ' decoding="async"' ];
+			preg_match( '/<img[^>]*>/', $rendered, $image );
+			$first = $image[0] ?? '';
+			foreach ( array_merge( $additions, $is_lazy ? [ ' loading="eager"' ] : [] ) as $addition ) {
+				if ( 1 !== substr_count( $first, $addition ) || 1 !== substr_count( $rendered, $addition ) ) {
+					fwrite( STDERR, "FAIL: {$name}: the first image, and no other, should have{$addition}\n" );
+					exit( 1 );
+				}
+			}
+			$restored = str_replace( $additions, '', $first );
+			$restored = str_replace( ' loading="eager"', ' loading="lazy"', $restored );
+			if ( $markup !== substr_replace( $rendered, $restored, strpos( $rendered, $first ), strlen( $first ) ) ) {
+				fwrite( STDERR, "FAIL: {$name}: the saved markup changed outside the first image\n" );
+				exit( 1 );
+			}
+			echo "OK: {$name}: only the first slide image of the real saved markup changed\n";
+		}
+	}
+
+	/**
+	 * Reads a file, and stops the test when it is missing.
+	 *
+	 * @param string $path Path of the file.
+	 * @return string Its content.
+	 */
+	private function read_fixture( string $path ): string {
+		$content = is_readable( $path ) ? file_get_contents( $path ) : false;
+		if ( false === $content || '' === $content ) {
+			fwrite( STDERR, "FAIL: {$path} is missing or empty\n" );
+			exit( 1 );
+		}
+		return $content;
 	}
 
 }

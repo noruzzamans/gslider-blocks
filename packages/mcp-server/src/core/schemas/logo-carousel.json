@@ -9,8 +9,7 @@
   "allowedEffects": {
     "carouselEffect": [
       "slide",
-      "coverflow",
-      "creative"
+      "coverflow"
     ]
   },
   "totalAttributes": 413,
@@ -40,8 +39,7 @@
   "allowedValues": {
     "carouselEffect": [
       "slide",
-      "coverflow",
-      "creative"
+      "coverflow"
     ],
     "globalBorder": [
       "none",
