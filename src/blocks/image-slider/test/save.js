@@ -96,6 +96,54 @@ describe( 'Image Slider save', () => {
 		}
 	);
 
+	describe( 'the options of the lightbox', () => {
+		const ZOOM_OFF = { Desktop: false, Tablet: true, Mobile: true };
+		const optionsWith = ( settings, image = {} ) =>
+			wrapperWith( image, {
+				enableLightbox: ALL_DEVICES,
+				...settings,
+			} ).dataset.lightboxOptions;
+
+		it.each( [
+			[ 'the defaults', {} ],
+			[
+				'the lightbox off',
+				{ lightboxZoom: ZOOM_OFF, enableLightbox: {} },
+			],
+			[
+				'values that cannot be read',
+				{
+					lightboxCaption: { Desktop: 'big', Tablet: null },
+					lightboxCounter: null,
+					lightboxZoom: { Desktop: 'false', Tablet: 0, Mobile: '' },
+				},
+			],
+		] )( 'are not saved with %s', ( name, settings ) => {
+			expect( optionsWith( settings ) ).toBeUndefined();
+		} );
+
+		it( 'are not saved without an image that opens it', () => {
+			const settings = { lightboxZoom: ZOOM_OFF };
+			const video = {
+				videoSource: 'youtube',
+				videoExternalId: 'dQw4w9WgXcQ',
+			};
+			expect( optionsWith( settings, video ) ).toBeUndefined();
+			expect( optionsWith( settings ) ).toBeDefined();
+		} );
+
+		it( 'are saved together, each for every device', () => {
+			expect( optionsWith( { lightboxZoom: ZOOM_OFF } ) ).toBe(
+				JSON.stringify( {
+					caption: { Desktop: '', Tablet: '', Mobile: '' },
+					counter: { Desktop: true, Tablet: true, Mobile: true },
+					thumbnails: { Desktop: true, Tablet: true, Mobile: true },
+					zoom: ZOOM_OFF,
+				} )
+			);
+		} );
+	} );
+
 	it.each( [
 		[ 'a custom link', { enableimageLinks: true } ],
 		[ 'the lightbox', { enableLightbox: ALL_DEVICES } ],

@@ -851,6 +851,14 @@ export const savedCases = [
 			SLIDE.videoNoId,
 		],
 	} ),
+	slider( 'lightbox-options', {
+		enableLightbox: onDevices( ...DEVICES ),
+		lightboxCaption: { Desktop: 'show', Tablet: 'hide', Mobile: '' },
+		lightboxCounter: onDevices( 'Desktop', 'Tablet' ),
+		lightboxThumbnails: onDevices( 'Desktop' ),
+		lightboxZoom: onDevices( 'Tablet', 'Mobile' ),
+		images: [ SLIDE.caption, SLIDE.first ],
+	} ),
 	slider( 'videos-in-lightbox', {
 		enableLightbox: onDevices( ...DEVICES ),
 		images: [ SLIDE.youtube, SLIDE.videoWrongId ],

@@ -374,6 +374,39 @@ var imageAttributes = {
       Mobile: false
     }
   },
+  /** Empty for the captions the slides show, `show` or `hide`. */
+  lightboxCaption: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  lightboxCounter: {
+    type: "object",
+    default: {
+      Desktop: true,
+      Tablet: true,
+      Mobile: true
+    }
+  },
+  lightboxThumbnails: {
+    type: "object",
+    default: {
+      Desktop: true,
+      Tablet: true,
+      Mobile: true
+    }
+  },
+  lightboxZoom: {
+    type: "object",
+    default: {
+      Desktop: true,
+      Tablet: true,
+      Mobile: true
+    }
+  },
   showTooltip: {
     type: "boolean",
     default: false
@@ -3498,6 +3531,45 @@ var slideOverlays = (images) => images.flatMap((slide, index) => {
 });
 var imageOverlayColorOn = (attributes2, device) => isOn(attributes2, device) && safeColor(attributes2.imageOverlayColor) || "transparent";
 
+// ../../src/blocks/image-slider/lightboxOptions.ts
+var SETTINGS = {
+  caption: "lightboxCaption",
+  counter: "lightboxCounter",
+  thumbnails: "lightboxThumbnails",
+  zoom: "lightboxZoom"
+};
+var DEFAULTS = {
+  caption: "",
+  counter: true,
+  thumbnails: true,
+  zoom: true
+};
+var CAPTION_CHOICES = ["", "show", "hide"];
+var NAMES = Object.keys(SETTINGS);
+var DEVICES4 = ["Desktop", "Tablet", "Mobile"];
+var choiceOf = (name, value) => {
+  const isValid = name === "caption" ? CAPTION_CHOICES.includes(value) : typeof value === "boolean";
+  return isValid ? value : DEFAULTS[name];
+};
+var lightboxOptionsToSave = (attributes2) => {
+  const choices = NAMES.map((name) => {
+    const stored = attributes2[SETTINGS[name]];
+    return [
+      name,
+      Object.fromEntries(
+        DEVICES4.map((device) => [
+          device,
+          choiceOf(name, stored?.[device])
+        ])
+      )
+    ];
+  });
+  const isChanged = choices.some(
+    ([name, devices]) => DEVICES4.some((device) => devices[device] !== DEFAULTS[name])
+  );
+  return isChanged ? JSON.stringify(Object.fromEntries(choices)) : "";
+};
+
 // ../../src/blocks/image-slider/marquee.ts
 var NO_DEVICE = { Desktop: false, Tablet: false, Mobile: false };
 var isMarquee = ({
@@ -3885,6 +3957,9 @@ function Save({ attributes: chosen }) {
   };
   const anyPaginationEnabled = paginationEnabled.Mobile || paginationEnabled.Tablet || paginationEnabled.Desktop;
   const lightboxDevices = ["Desktop", "Tablet", "Mobile"].filter((device) => enableLightbox?.[device] === true).join(" ");
+  const lightboxOptions = lightboxDevices && shownImages.some(
+    (item) => !isVideo(item) && !isBackgroundVideo(item)
+  ) && lightboxOptionsToSave(attributes2);
   const hasLoopingVideo = hasBackgroundVideo(images);
   const videoDevices = ["Desktop", "Tablet", "Mobile"].filter(
     (device) => enableBackgroundVideo?.[device] !== false
@@ -4128,6 +4203,9 @@ function Save({ attributes: chosen }) {
       "data-swiper-settings": swiperSettings,
       ...lightboxDevices && {
         "data-slide-lightbox": lightboxDevices
+      },
+      ...lightboxOptions && {
+        "data-lightbox-options": lightboxOptions
       },
       ...hasLoopingVideo && videoDevices.length < 3 && {
         "data-autoplay-video-devices": videoDevices.join(" ")
@@ -4940,9 +5018,9 @@ var buildCaptionBelow = (attributes2, device) => {
 var buildCaptionBelowStyles_default = buildCaptionBelow;
 
 // ../../src/blocks/image-slider/styling/buildCaptionSplitStyles.ts
-var DEVICES4 = ["Desktop", "Tablet", "Mobile"];
+var DEVICES5 = ["Desktop", "Tablet", "Mobile"];
 var imageSize = (attributes2, device) => {
-  const larger = DEVICES4.slice(0, DEVICES4.indexOf(device)).reverse();
+  const larger = DEVICES5.slice(0, DEVICES5.indexOf(device)).reverse();
   const isStacked = !!stackReason(attributes2, device);
   const wasStacked = larger.length > 0 && !!stackReason(attributes2, larger[0]);
   if (!isStacked) {

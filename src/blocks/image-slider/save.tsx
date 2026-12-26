@@ -10,6 +10,7 @@ import renderSVG from '@Utils/savedIcon';
 import captionClasses from './captionClasses';
 import { splitClasses } from './captionSplit';
 import { hasImageOverlay, slideOverlayClass } from './imageOverlay';
+import { lightboxOptionsToSave } from './lightboxOptions';
 import { isMarquee, withMarquee } from './marquee';
 import { showsPlayPause } from './playPause';
 import { FREE_DRAG, usesFreeDrag } from './freeDrag';
@@ -189,6 +190,14 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 	const lightboxDevices = [ 'Desktop', 'Tablet', 'Mobile' ]
 		.filter( ( device ) => enableLightbox?.[ device as Device ] === true )
 		.join( ' ' );
+
+	// Only with an image that opens it, and with a choice that is not the default.
+	const lightboxOptions =
+		lightboxDevices &&
+		shownImages.some(
+			( item ) => ! isVideo( item ) && ! isBackgroundVideo( item )
+		) &&
+		lightboxOptionsToSave( attributes );
 
 	// Printed only with a looping video, and only when it is not the default.
 	const hasLoopingVideo = hasBackgroundVideo( images );
@@ -500,6 +509,9 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 			data-swiper-settings={ swiperSettings }
 			{ ...( lightboxDevices && {
 				'data-slide-lightbox': lightboxDevices,
+			} ) }
+			{ ...( lightboxOptions && {
+				'data-lightbox-options': lightboxOptions,
 			} ) }
 			{ ...( hasLoopingVideo &&
 				videoDevices.length < 3 && {

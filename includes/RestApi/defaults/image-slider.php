@@ -146,6 +146,26 @@ return [
 		'Tablet' => false,
 		'Mobile' => false,
 	],
+	'lightboxCaption' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'lightboxCounter' => [
+		'Desktop' => true,
+		'Tablet' => true,
+		'Mobile' => true,
+	],
+	'lightboxThumbnails' => [
+		'Desktop' => true,
+		'Tablet' => true,
+		'Mobile' => true,
+	],
+	'lightboxZoom' => [
+		'Desktop' => true,
+		'Tablet' => true,
+		'Mobile' => true,
+	],
 	'showTooltip' => false,
 	'imageLinkTarget' => '_blank',
 	'imageLinkRel' => 'noopener noreferrer',

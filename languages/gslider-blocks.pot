@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T16:32:06+00:00\n"
+"POT-Creation-Date: 2026-12-26T16:51:17+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -834,12 +834,14 @@ msgstr ""
 #: includes/Carousel/LightboxLabels.php:72
 #: src/blocks/image-slider/components/SlideTextPopover.tsx:77
 #: src/blocks/image-slider/components/SlideTextPopover.tsx:79
+#: src/blocks/image-slider/inspector/general/LightboxPanel.tsx:45
 #: src/blocks/image-slider/inspector/styles/CaptionStylePanel.tsx:81
 #: src/blocks/logo-carousel/inspector.js:2096
 msgid "Caption"
 msgstr ""
 
 #: includes/Carousel/LightboxLabels.php:73
+#: src/blocks/image-slider/inspector/general/LightboxPanel.tsx:65
 #: src/blocks/image-slider/inspector/general/ThumbnailsPanel.tsx:45
 #: src/blocks/image-slider/inspector/styles/ThumbnailsStylePanel.tsx:33
 msgid "Thumbnails"
@@ -3992,6 +3994,35 @@ msgstr ""
 msgid "Image Position"
 msgstr ""
 
+#: src/blocks/image-slider/inspector/general/LightboxPanel.tsx:8
+msgid "Same as slide"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/LightboxPanel.tsx:9
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:215
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:255
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:1089
+msgid "Show"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/LightboxPanel.tsx:10
+#: src/blocks/product-carousel/inspector/ProductsPanel.js:256
+msgid "Hide"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/LightboxPanel.tsx:40
+msgid "Lightbox"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/LightboxPanel.tsx:56
+msgid "Counter"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/LightboxPanel.tsx:74
+#: src/blocks/product-carousel/inspector/ImagePanel.js:37
+msgid "Zoom"
+msgstr ""
+
 #: src/blocks/image-slider/inspector/general/LinkSettingsPanel.tsx:27
 msgid "image Link Settings"
 msgstr ""
@@ -5925,10 +5956,6 @@ msgstr ""
 msgid "Tint"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ImagePanel.js:37
-msgid "Zoom"
-msgstr ""
-
 #: src/blocks/product-carousel/inspector/ImagePanel.js:38
 #: src/constants/index.tsx:188
 #: src/constants/index.tsx:202
@@ -6302,12 +6329,6 @@ msgstr ""
 msgid "Choose terms…"
 msgstr ""
 
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:215
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:255
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:1089
-msgid "Show"
-msgstr ""
-
 #: src/blocks/product-carousel/inspector/ProductsPanel.js:216
 msgid "Only Free Products"
 msgstr ""
@@ -6368,10 +6389,6 @@ msgstr ""
 
 #: src/blocks/product-carousel/inspector/ProductsPanel.js:250
 msgid "The Product and Its Variations"
-msgstr ""
-
-#: src/blocks/product-carousel/inspector/ProductsPanel.js:256
-msgid "Hide"
 msgstr ""
 
 #: src/blocks/product-carousel/inspector/ProductsPanel.js:260

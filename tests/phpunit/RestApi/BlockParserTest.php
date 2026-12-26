@@ -2050,6 +2050,11 @@ class BlockParserTest {
 			$this->assert_true( [] === $grid( $change + $rows ) && true === $config['loop'], 'image-slider: no rows with ' . implode( ' ', array_keys( $change ) ) );
 		}
 
+		$all_on   = [ 'Desktop' => true, 'Tablet' => true, 'Mobile' => true ];
+		$zoom     = [ 'Desktop' => false, 'Tablet' => true, 'Mobile' => true ];
+		$lightbox = $this->normalize( [ 'lightboxZoom' => $zoom ], 'gslider-blocks/image-slider' )['attrs'];
+		$this->assert_true( [ 'Desktop' => '', 'Tablet' => '', 'Mobile' => '' ] === $lightbox['lightboxCaption'] && $all_on === $lightbox['lightboxCounter'] && $all_on === $lightbox['lightboxThumbnails'] && $zoom === $lightbox['lightboxZoom'], 'image-slider: the settings of the lightbox, saved or default' );
+
 		// Logo Carousel: item URLs and a per-device URL map.
 		$logo = $this->normalize(
 			[
