@@ -157,6 +157,7 @@ const imageFitRules = ( attributes: ImageSliderAttributes, device: Device ) => {
 };
 
 export {
+	DEFAULT_HEIGHT,
 	resolveGradient,
 	ratioDeclarations,
 	boxSizeDeclarations,

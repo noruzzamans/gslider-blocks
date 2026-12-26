@@ -1,6 +1,9 @@
 import type { ImageSliderAttributes } from './types';
 
-const POSITION_CLASSES = new Map( [ [ 'hover', 'is-caption-hover' ] ] );
+const POSITION_CLASSES = new Map( [
+	[ 'hover', 'is-caption-hover' ],
+	[ 'below', 'is-caption-below' ],
+] );
 
 /**
  * The classes that tell the stylesheet where and when captions show.

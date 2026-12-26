@@ -152,7 +152,25 @@
 	}
 
 	@include embed-video.styles;
-	@include caption-position.styles(".gslider-image-slider-content-wrapper", ".gslider-image-slider-caption");
+	@include caption-position.styles(".gslider-image-slider-content-wrapper", ".gslider-image-item", ".gslider-image-slider-caption");
+
+	&.is-caption-below .gslider-image-slider-content-wrapper .gslider-image-item {
+
+		// The image grows inside its frame, and not over the caption.
+		&:is([data-hover-effect="scale"], [data-hover-effect="both"]) {
+			transform: none;
+
+			> img,
+			> .gslider-image-link {
+				transition: transform var(--transition-duration, 300ms) ease;
+			}
+
+			&:hover > img,
+			&:hover > .gslider-image-link {
+				transform: scale(var(--hover-scale, 1.05));
+			}
+		}
+	}
 
 	.swiper-pagination-bullet {
 

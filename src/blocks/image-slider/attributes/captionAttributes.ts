@@ -1,5 +1,5 @@
 const captionAttributes = {
-	/** `''` over the image, `'hover'` over the image on hover. */
+	/** `''` over the image, `'hover'` over the image on hover, `'below'` the image. */
 	imageCaptionPosition: {
 		type: 'string',
 		default: '',

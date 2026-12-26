@@ -68,6 +68,47 @@ test( 'a caption on hover fades in only without reduced motion', async ( {
 	expect( await seconds() ).toBe( 0 );
 } );
 
+for ( const slug of [ 'image-caption-below', 'image-caption-below-ratio' ] ) {
+	for ( const width of [ 1280, 820, 390 ] ) {
+		test( `${ slug } at ${ width }px`, async ( { page } ) => {
+			await page.setViewportSize( { width, height: 900 } );
+			const { boxes } = await open( page, slug );
+			const slides = await boxes.evaluateAll( ( elements ) =>
+				elements.map( ( box ) => {
+					const image = box.querySelector( '.gslider-image-item' );
+					const caption = box.querySelector(
+						'.gslider-image-slider-caption'
+					);
+					const frame = image.getBoundingClientRect();
+					const text = caption?.getBoundingClientRect();
+					return {
+						top: frame.top,
+						height: frame.height,
+						// The photo fills the frame, so there is no empty room.
+						photo: image
+							.querySelector( 'img' )
+							.getBoundingClientRect().height,
+						gap: text && text.top - frame.bottom,
+						cutOff:
+							!! text &&
+							text.bottom >
+								box.getBoundingClientRect().bottom + 1,
+					};
+				} )
+			);
+			expect( slides ).toHaveLength( 6 );
+			expect( slides[ 0 ].height ).toBeGreaterThan( 100 );
+			for ( const { top, height, photo, gap, cutOff } of slides ) {
+				expect( top ).toBeCloseTo( slides[ 0 ].top, 0 );
+				expect( height ).toBeCloseTo( slides[ 0 ].height, 0 );
+				expect( photo ).toBeCloseTo( height, 0 );
+				expect( gap ?? 0 ).toBeCloseTo( 0, 0 );
+				expect( cutOff ).toBe( false );
+			}
+		} );
+	}
+}
+
 test.describe( 'on a phone', () => {
 	const { viewport, userAgent, hasTouch, isMobile } = devices[ 'Pixel 7' ];
 	test.use( { viewport, userAgent, hasTouch, isMobile } );

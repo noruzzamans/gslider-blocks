@@ -13,6 +13,7 @@ import {
 	buildImageTablet,
 	buildImageMobile,
 } from './styling/buildImageStyles';
+import buildCaptionBelow from './styling/buildCaptionBelowStyles';
 import {
 	buildCaptionDesktop,
 	buildCaptionTablet,
@@ -47,6 +48,8 @@ const generateImageSliderStyle = ( attributes: ImageSliderAttributes ) => {
         
         ${ buildImageDesktop( attributes ) }
 
+        ${ buildCaptionBelow( attributes, 'Desktop' ) }
+
         ${ buildCaptionDesktop( attributes ) }
 
         ${ buildTooltipDesktop( attributes ) }
@@ -60,6 +63,8 @@ const generateImageSliderStyle = ( attributes: ImageSliderAttributes ) => {
             ${ buildGlobalTablet( attributes ) }
 
             ${ buildImageTablet( attributes ) }
+
+            ${ buildCaptionBelow( attributes, 'Tablet' ) }
 
             ${ buildCaptionTablet( attributes ) }
 
@@ -75,6 +80,8 @@ const generateImageSliderStyle = ( attributes: ImageSliderAttributes ) => {
             ${ buildGlobalMobile( attributes ) }
 
             ${ buildImageMobile( attributes ) }
+
+            ${ buildCaptionBelow( attributes, 'Mobile' ) }
 
             ${ buildCaptionMobile( attributes ) }
 

@@ -1,11 +1,13 @@
 /* eslint-disable import/no-unresolved */
 import { __ } from '@wordpress/i18n';
 import SelectControls from '@Components/select-controls';
+import captionPositionUpdates from '../../captionPosition';
 import type { PanelProps } from '../../types';
 
 const CAPTION_POSITIONS = [
 	{ label: __( 'Overlay', 'gslider-blocks' ), value: '' },
 	{ label: __( 'Overlay on hover', 'gslider-blocks' ), value: 'hover' },
+	{ label: __( 'Below image', 'gslider-blocks' ), value: 'below' },
 ];
 
 /**
@@ -33,7 +35,10 @@ const CaptionPositionControls = ( {
 			options={ CAPTION_POSITIONS }
 			value={ imageCaptionPosition }
 			onChange={ ( value: string ) =>
-				setAttributes( { imageCaptionPosition: value } )
+				setAttributes( {
+					imageCaptionPosition: value,
+					...captionPositionUpdates( attributes, value ),
+				} )
 			}
 		/>
 	);

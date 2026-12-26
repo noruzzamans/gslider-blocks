@@ -5,9 +5,10 @@
  * through the box, so it outranks the caption styles a block generates.
  *
  * $box:     Selector of the box around one slide's image and caption.
+ * $media:   Selector of the image in that box, without the caption.
  * $caption: Selector of the caption.
  */
-@mixin styles($box, $caption) {
+@mixin styles($box, $media, $caption) {
 
 	// A touch screen has no hover, so the caption always shows there. It is
 	// never taken out of the page, so a screen reader reads it.
@@ -39,5 +40,35 @@
 				opacity: 1;
 			}
 		}
+	}
+
+	/*
+	 * Below the image: the box grows with the caption, and the block gives the
+	 * image its height or ratio. The slider has the height of its tallest
+	 * slide, and the images stay in one line at the top.
+	 */
+	&.is-caption-below .swiper-slide {
+		align-items: flex-start;
+
+		#{$box} {
+			height: auto;
+			aspect-ratio: auto;
+		}
+	}
+
+	&.is-caption-below #{$box} #{$media} {
+		display: flex;
+		flex-direction: column;
+		// The vertical alignment that is set on the box.
+		justify-content: inherit;
+		overflow: hidden;
+
+		> * {
+			flex-shrink: 0;
+		}
+	}
+
+	&.is-caption-below #{$box} #{$caption} {
+		position: static;
 	}
 }

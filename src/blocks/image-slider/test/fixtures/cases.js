@@ -450,6 +450,20 @@ export const savedCases = [
 		globalID: 'my-slider',
 		globalClass: '  my-class other-class ',
 	} ),
+	slider( 'caption-below', {
+		imageCaptionPosition: 'below',
+		images: [ SLIDE.caption, SLIDE.first ],
+	} ),
+	slider( 'caption-below-height', {
+		imageCaptionPosition: 'below',
+		layoutHeight: { Desktop: 420, Tablet: '', Mobile: 30 },
+		layoutHeightUnits: { Desktop: 'px', Tablet: 'px', Mobile: 'vh' },
+	} ),
+	slider( 'caption-below-ratio', {
+		imageCaptionPosition: 'below',
+		imageAspectRatio: { Desktop: '4/3', Tablet: 'none', Mobile: '1/1' },
+		imageFit: { Desktop: 'cover', Tablet: '', Mobile: '' },
+	} ),
 	slider( 'caption-position-unknown', { imageCaptionPosition: 'middle' } ),
 
 	slider( 'lightbox', {

@@ -84,6 +84,26 @@ const imageColumns = ( infiniteLoop ) => [
 	},
 ];
 
+/** As the editor sets it up. One long caption, and one image without any. */
+const captionsBelow = ( attributes ) => [
+	'image-slider',
+	{
+		showCaption: allDevices( true ),
+		imageCaptionPosition: 'below',
+		imageCaptionColor: '#1e1e1e',
+		imageCaptionNormalClassicColor: '#00000000',
+		imageFit: { Desktop: 'cover', Tablet: '', Mobile: '' },
+		carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+		...attributes,
+	},
+	times( 6, ( n ) => ( {
+		url: `${ IMAGES }/hero-slide-${ ( n % 4 ) + 1 }.svg`,
+		alt: `Image ${ n }`,
+		caption:
+			[ 'Long caption. '.repeat( 20 ), '' ][ n - 1 ] ?? `Caption ${ n }`,
+	} ) ),
+];
+
 const PARAGRAPH =
 	'<!-- wp:paragraph --><p>Text beside the slider</p><!-- /wp:paragraph -->';
 
@@ -162,6 +182,10 @@ const PAGES = {
 				caption: `Caption ${ n }`,
 			} ) ),
 		],
+	],
+	'image-caption-below': [ captionsBelow( {} ) ],
+	'image-caption-below-ratio': [
+		captionsBelow( { imageAspectRatio: allDevices( '4/3' ) } ),
 	],
 	'post-marquee': [
 		[ 'post-carousel', { ...POSTS, carouselMode: 'marquee' } ],
