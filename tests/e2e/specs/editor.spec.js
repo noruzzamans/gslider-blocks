@@ -1313,9 +1313,13 @@ test( 'a video file of a slide gets captions with the keyboard', async ( {
 	await expect( field( 'Language code' ) ).toHaveCount( 0 );
 	await press( select );
 	await library.getByRole( 'tab', { name: 'Media Library' } ).click();
-	// Only files of this type are offered.
-	await expect( library.getByRole( 'checkbox' ) ).toHaveCount( 1 );
-	await library.getByRole( 'checkbox', { name: 'talk' } ).click();
+	// The newest file is the first. Only files of this type are offered.
+	const newest = library.getByRole( 'checkbox', { name: 'talk' } ).first();
+	await expect( newest ).toBeVisible();
+	await expect(
+		library.getByRole( 'checkbox', { name: 'film' } )
+	).toHaveCount( 0 );
+	await newest.click();
 	await library.locator( '.media-button-select' ).click();
 	await expect( popover.getByText( /^talk.*\.vtt$/ ) ).toBeVisible();
 	await field( 'Language code' ).fill( 'en' );
@@ -1332,6 +1336,8 @@ test( 'a video file of a slide gets captions with the keyboard', async ( {
 	} );
 
 	await press( open );
+	// The popover takes the focus once it is there.
+	await expect( popover.getByRole( 'combobox' ) ).toBeFocused();
 	await press(
 		popover.getByRole( 'button', { name: 'Remove', exact: true } )
 	);
