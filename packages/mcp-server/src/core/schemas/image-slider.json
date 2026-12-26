@@ -17,7 +17,7 @@
       "creative"
     ]
   },
-  "totalAttributes": 439,
+  "totalAttributes": 442,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -530,6 +530,26 @@
     "carouselEffect": {
       "type": "string",
       "default": "slide"
+    },
+    "carouselDirection": {
+      "type": "string",
+      "default": "horizontal"
+    },
+    "carouselVerticalHeight": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "carouselVerticalHeightUnits": {
+      "type": "object",
+      "default": {
+        "Desktop": "px",
+        "Tablet": "px",
+        "Mobile": "px"
+      }
     },
     "cardsSlideShadows": {
       "type": "boolean",

@@ -94,6 +94,17 @@ return [
 	],
 	'marqueePauseOnHover' => true,
 	'carouselEffect' => 'slide',
+	'carouselDirection' => 'horizontal',
+	'carouselVerticalHeight' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'carouselVerticalHeightUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
 	'cardsSlideShadows' => true,
 	'creativeTransitionStyle' => 'push',
 	'kenBurnsEffect' => 'none',

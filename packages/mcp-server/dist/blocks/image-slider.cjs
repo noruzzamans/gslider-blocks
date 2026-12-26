@@ -246,6 +246,28 @@ var settingsAttributes = {
     type: "string",
     default: "slide"
   },
+  /** Read it with `isVertical()`: not every effect can run up and down. */
+  carouselDirection: {
+    type: "string",
+    default: "horizontal"
+  },
+  /** Height of the whole slider while it is vertical. */
+  carouselVerticalHeight: {
+    type: "object",
+    default: {
+      Desktop: "",
+      Tablet: "",
+      Mobile: ""
+    }
+  },
+  carouselVerticalHeightUnits: {
+    type: "object",
+    default: {
+      Desktop: "px",
+      Tablet: "px",
+      Mobile: "px"
+    }
+  },
   /** Darkens the cards behind the top one. Only the effect `cards` reads it. */
   cardsSlideShadows: {
     type: "boolean",
@@ -3188,6 +3210,8 @@ var showsPlayPause = ({
 }) => showPlayPause === true && (autoplay === true || isMarquee({ carouselMode })) || hasBackgroundVideo(images);
 
 // ../../src/carousel/carouselEffect.ts
+var EFFECTS = ["slide", "coverflow", "fade", "cube", "flip", "cards"];
+var SINGLE_POST_EFFECTS = ["fade", "cube", "flip", "cards"];
 var DEFAULT_COLUMNS = { Desktop: 3, Tablet: 2, Mobile: 1 };
 var showsOnePost = (perColumn) => Object.keys(DEFAULT_COLUMNS).every(
   (device) => parseInt(
@@ -3204,6 +3228,20 @@ var canFade = (attributes2 = {}, layout = {}) => {
     return false;
   }
   return Boolean(layout.stage) || showsOnePost(carouselPerColumn);
+};
+var resolveCarouselEffect = (attributes2 = {}, layout = {}) => {
+  const effect = EFFECTS.includes(attributes2.carouselEffect) ? attributes2.carouselEffect : "slide";
+  return SINGLE_POST_EFFECTS.includes(effect) && !canFade(attributes2, layout) ? "slide" : effect;
+};
+var HORIZONTAL_ONLY_EFFECTS = ["coverflow", "cube", "flip", "cards"];
+var resolveCarouselDirection = (attributes2 = {}, layout = {}) => {
+  const { carouselDirection, carouselMode, enableSpotlight } = attributes2;
+  if (carouselDirection !== "vertical" || (carouselMode || "carousel") !== "carousel" || enableSpotlight || layout.paged || layout.stage || HORIZONTAL_ONLY_EFFECTS.includes(
+    resolveCarouselEffect(attributes2, layout)
+  )) {
+    return "horizontal";
+  }
+  return "vertical";
 };
 
 // ../../src/blocks/image-slider/slideEffect.ts
@@ -3288,6 +3326,19 @@ var renderThumbnailStrip = (attributes2, slides, isVideo2) => {
 };
 var thumbnailStrip_default = renderThumbnailStrip;
 
+// ../../src/blocks/image-slider/vertical.ts
+var isVertical = (attributes2) => attributes2.carouselEffect !== "creative" && resolveCarouselDirection(attributes2) === "vertical";
+var withVertical = (attributes2) => isVertical(attributes2) ? {
+  ...attributes2,
+  carouselAutoWidth: {
+    Desktop: false,
+    Tablet: false,
+    Mobile: false
+  },
+  dynamicBullets: false,
+  imageAspectRatio: { Desktop: "", Tablet: "", Mobile: "" }
+} : attributes2;
+
 // ../../src/blocks/image-slider/save.tsx
 var import_jsx_runtime4 = require("react/jsx-runtime");
 var VIDEO_ID_PATTERNS = {
@@ -3297,7 +3348,8 @@ var VIDEO_ID_PATTERNS = {
 var isExternalVideo = (item) => (item.videoSource === "youtube" || item.videoSource === "vimeo") && !!item.videoExternalId && VIDEO_ID_PATTERNS[item.videoSource].test(item.videoExternalId);
 var isVideo = (item) => isExternalVideo(item) || isFileVideo(item) && !isBackgroundVideo(item);
 function Save({ attributes: chosen }) {
-  const attributes2 = withMarquee(chosen);
+  const vertical = isVertical(chosen);
+  const attributes2 = withVertical(withMarquee(chosen));
   const {
     blockId,
     carouselAutoWidth,
@@ -3365,7 +3417,7 @@ function Save({ attributes: chosen }) {
     isVideo
   );
   const blockProps = import_block_editor.useBlockProps.save({
-    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}`,
+    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}${vertical ? " is-direction-vertical" : ""}`,
     ...globalID ? { id: globalID } : {}
   });
   const captionEnabled = {
@@ -3458,7 +3510,8 @@ function Save({ attributes: chosen }) {
       reverseDirection
     } : false,
     allowTouchMove,
-    mousewheel: mousewheelControl,
+    // The page scrolls on at the first and the last slide.
+    mousewheel: vertical && mousewheelControl ? { releaseOnEdges: true } : mousewheelControl,
     keyboard: keyboardNavigation ? {
       enabled: true,
       onlyInViewport: true,
@@ -3475,7 +3528,9 @@ function Save({ attributes: chosen }) {
       el: blockId ? `.${blockId} .swiper-pagination-image-slider` : ".swiper-pagination-image-slider",
       type: paginationType,
       dynamicBullets: paginationType === "bullets" ? dynamicBullets : false,
-      clickable: true
+      clickable: true,
+      // Of the bar's two places the one along the top.
+      ...vertical && { progressbarOpposite: true }
     },
     // Last and only when set, so markup of existing blocks stays the same.
     ...centeredSlides && { centeredSlides: true },
@@ -3484,7 +3539,11 @@ function Save({ attributes: chosen }) {
     ...effect === "cards" && {
       cardsEffect: { slideShadows: cardsSlideShadows }
     },
-    ...usesFreeDrag(attributes2) && FREE_DRAG
+    ...usesFreeDrag(attributes2) && FREE_DRAG,
+    ...vertical && {
+      direction: "vertical",
+      touchReleaseOnEdges: true
+    }
   });
   const altOf = (item, kind, linked) => resolveAlt({
     alt: item.alt,
@@ -3858,6 +3917,9 @@ var ratioDeclarations = (attributes2, device) => attributes2.carouselAutoWidth?.
 );
 var DEFAULT_HEIGHT = "clamp(250px, 50vh, 500px)";
 var boxSizeDeclarations = (attributes2, device) => {
+  if (isVertical(attributes2)) {
+    return "";
+  }
   const ratio = ratioDeclarations(attributes2, device);
   if (ratio) {
     return ratio;
@@ -3872,21 +3934,54 @@ var boxSizeDeclarations = (attributes2, device) => {
   }
   return ownHeight ? `height: ${ownHeight};` : "";
 };
+var verticalHeightDeclaration = (attributes2, device, perView, gap) => {
+  const {
+    carouselVerticalHeight,
+    carouselVerticalHeightUnits,
+    layoutHeight,
+    layoutHeightUnits
+  } = attributes2;
+  const devices = ["Mobile", "Tablet", "Desktop"].slice(
+    ["Mobile", "Tablet", "Desktop"].indexOf(device)
+  );
+  const valueOf = (heights, units) => {
+    const name = devices.find((item) => heights?.[item]);
+    return name ? `${heights[name]}${units?.[name] || "px"}` : "";
+  };
+  const height = valueOf(
+    carouselVerticalHeight,
+    carouselVerticalHeightUnits
+  );
+  if (height) {
+    return ` --gslider-vertical-height: ${height};`;
+  }
+  const slideHeight = valueOf(layoutHeight, layoutHeightUnits);
+  if (!slideHeight) {
+    return "";
+  }
+  const count = Math.max(1, parseFloat(String(perView)) || 1);
+  const gaps = (count - 1) * (parseInt(String(gap), 10) || 0);
+  return ` --gslider-vertical-height: calc(${count} * ${slideHeight} + ${Number(
+    gaps.toFixed(2)
+  )}px);`;
+};
 var preInitDeclarations = (attributes2, device) => {
   const { carouselPerColumn, carouselPerColumnGap } = attributes2;
   const hasRatio = ["Desktop", "Tablet", "Mobile"].some(
     (name) => ratioDeclarations(attributes2, name)
   );
-  if (!hasRatio && !autoWidthOf(attributes2.carouselAutoWidth)) {
+  const vertical = isVertical(attributes2);
+  if (!hasRatio && !autoWidthOf(attributes2.carouselAutoWidth) && !vertical) {
     return "";
   }
-  return device === "Mobile" ? preInitProperties(
+  const [perView, gap] = device === "Mobile" ? [
     carouselPerColumn?.Mobile || 1,
     carouselPerColumnGap?.Mobile || 0
-  ) : preInitProperties(
+  ] : [
     carouselPerColumn?.[device] || 2,
     carouselPerColumnGap?.[device] ?? 20
-  );
+  ];
+  return `${preInitProperties(perView, gap)}${vertical ? verticalHeightDeclaration(attributes2, device, perView, gap) : ""}`;
 };
 var imageFitDeclarations = (attributes2, device) => fitDeclarations(
   resolveByDevice(attributes2.imageFit)[device],
@@ -4365,7 +4460,7 @@ var buildImageMobile = (attributes2) => {
 var buildCaptionBelow = (attributes2, device) => {
   const { blockId, imageCaptionPosition } = attributes2;
   const size = boxSizeDeclarations(attributes2, device) || device === "Desktop" && `height: ${DEFAULT_HEIGHT};`;
-  if (imageCaptionPosition !== "below" || !size) {
+  if (imageCaptionPosition !== "below" || !size || isVertical(attributes2)) {
     return "";
   }
   return `
@@ -4643,6 +4738,7 @@ var buildTooltipMobile = (attributes2) => {
 };
 
 // ../../src/blocks/image-slider/styling/buildNavigationStyles.ts
+var centerPadding = (attributes2, size) => isVertical(attributes2) ? `${size} 0` : `0 ${size}`;
 var buildNavigationDesktop = (attributes2) => {
   const {
     blockId,
@@ -4698,7 +4794,10 @@ var buildNavigationDesktop = (attributes2) => {
             ` : ""}
 
             ${navigationArrowPosition === "center" ? `
-                padding: 0 ${navigationArrowPositionOutsidePadding.Desktop}${navigationArrowPositionOutsidePaddingUnits.Desktop};
+                padding: ${centerPadding(
+    attributes2,
+    `${navigationArrowPositionOutsidePadding.Desktop}${navigationArrowPositionOutsidePaddingUnits.Desktop}`
+  )};
 
             ` : ""}
         }
@@ -4870,7 +4969,10 @@ var buildNavigationTablet = (attributes2) => {
                 ` : ""}
         
                 ${navigationArrowPosition === "center" ? `
-                    padding: 0 ${navigationArrowPositionOutsidePadding.Tablet}${navigationArrowPositionOutsidePaddingUnits.Tablet};
+                    padding: ${centerPadding(
+    attributes2,
+    `${navigationArrowPositionOutsidePadding.Tablet}${navigationArrowPositionOutsidePaddingUnits.Tablet}`
+  )};
 
                 ` : ""}
             }
@@ -4978,7 +5080,10 @@ var buildNavigationMobile = (attributes2) => {
                 ` : ""}
         
                 ${navigationArrowPosition === "center" ? `
-                    padding: 0 ${navigationArrowPositionOutsidePadding.Mobile}${navigationArrowPositionOutsidePaddingUnits.Mobile};
+                    padding: ${centerPadding(
+    attributes2,
+    `${navigationArrowPositionOutsidePadding.Mobile}${navigationArrowPositionOutsidePaddingUnits.Mobile}`
+  )};
 
                 ` : ""}
             }
@@ -5074,6 +5179,7 @@ var getHasPaginationCss = (blockId, showPagination, device, fallbackDevices, off
   }
   return "";
 };
+var verticalBullets = (attributes2) => isVertical(attributes2) ? `.${attributes2.blockId}.gslider-image-slider-wrapper.is-direction-vertical .swiper-pagination-bullets.swiper-pagination-vertical, ` : "";
 var buildPaginationDesktop = (attributes2) => {
   const {
     blockId,
@@ -5198,7 +5304,9 @@ var buildPaginationDesktop = (attributes2) => {
         ${paginationPositionType === "outside" ? `   
             .${blockId}.gslider-image-slider-wrapper .swiper-horizontal>.swiper-pagination-bullets,
             .${blockId}.gslider-image-slider-wrapper .swiper-pagination-bullets.swiper-pagination-horizontal,
-            .${blockId}.gslider-image-slider-wrapper .swiper-pagination-custom,
+            ${verticalBullets(
+    attributes2
+  )}.${blockId}.gslider-image-slider-wrapper .swiper-pagination-custom,
             .${blockId}.gslider-image-slider-wrapper .swiper-pagination-fraction {
                 bottom: -${paginationOutsideOffset?.Desktop ? `${paginationOutsideOffset.Desktop}${paginationOutsideOffsetUnits?.Desktop || "px"}` : "30px"} !important;
             }
@@ -5288,7 +5396,9 @@ var buildPaginationTablet = (attributes2) => {
             ${paginationPositionType === "outside" ? `   
                 .${blockId}.gslider-image-slider-wrapper .swiper-horizontal>.swiper-pagination-bullets,
                 .${blockId}.gslider-image-slider-wrapper .swiper-pagination-bullets.swiper-pagination-horizontal,
-                .${blockId}.gslider-image-slider-wrapper .swiper-pagination-custom,
+                ${verticalBullets(
+    attributes2
+  )}.${blockId}.gslider-image-slider-wrapper .swiper-pagination-custom,
                 .${blockId}.gslider-image-slider-wrapper .swiper-pagination-fraction {
                     bottom: -${getResponsiveOutsideOffset(
     paginationOutsideOffset,
@@ -5390,7 +5500,9 @@ var buildPaginationMobile = (attributes2) => {
             ${paginationPositionType === "outside" ? `   
                 .${blockId}.gslider-image-slider-wrapper .swiper-horizontal>.swiper-pagination-bullets,
                 .${blockId}.gslider-image-slider-wrapper .swiper-pagination-bullets.swiper-pagination-horizontal,
-                .${blockId}.gslider-image-slider-wrapper .swiper-pagination-custom,
+                ${verticalBullets(
+    attributes2
+  )}.${blockId}.gslider-image-slider-wrapper .swiper-pagination-custom,
                 .${blockId}.gslider-image-slider-wrapper .swiper-pagination-fraction {
                     bottom: -${getResponsiveOutsideOffset(
     paginationOutsideOffset,
@@ -5545,7 +5657,7 @@ var buildThumbnailStyles_default = buildThumbnails;
 
 // ../../src/blocks/image-slider/styling.ts
 var generateImageSliderStyle = (chosen) => {
-  const attributes2 = withMarquee(chosen);
+  const attributes2 = withVertical(withMarquee(chosen));
   const imageSliderCSS = `
         ${buildGlobalDesktop(attributes2)}
         
