@@ -415,6 +415,14 @@ const PAGES = {
 				.concat( [ 'hero-slide-2', 'product-2', 'logo-2' ] )
 				.map( naturalSlide ),
 		],
+		// One slide as wide as the slider, and a narrow one at the end.
+		[
+			'image-slider',
+			NATURAL_WIDTH,
+			[ 'product-1', 'product-2', 'hero-slide-1' ]
+				.concat( [ 'logo-1', 'hero-slide-2', 'product-3' ] )
+				.map( naturalSlide ),
+		],
 	],
 	// The active slide in the middle, with a part of both neighbours.
 	'image-centered': [

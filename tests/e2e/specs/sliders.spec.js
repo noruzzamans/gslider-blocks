@@ -851,6 +851,47 @@ test( 'image slides have the width of their image', async ( { page } ) => {
 	expect( logs.filter( ( text ) => /loop/i.test( text ) ) ).toEqual( [] );
 } );
 
+test( 'every dot of slides with their own width goes to its slide', async ( {
+	page,
+} ) => {
+	await page.goto( '/image-auto-width/' );
+	const root = page.locator( '.gslider-image-slider-wrapper' ).nth( 3 );
+	const track = root.locator( '.swiper' );
+	await expect( track ).toHaveClass( /swiper-initialized/ );
+	await track.evaluate( ( { swiper } ) => {
+		swiper.params.speed = 50;
+	} );
+	const dots = root.locator( '.swiper-pagination-bullet' );
+	await expect( dots ).toHaveCount( 6 );
+	const goTo = async ( index ) => {
+		await dots.nth( index ).click();
+		await expect
+			.poll( () =>
+				track.evaluate( ( { swiper }, slide ) => {
+					const { left } = swiper.el.getBoundingClientRect();
+					const target = swiper.slides.find(
+						( { dataset } ) =>
+							Number( dataset.swiperSlideIndex ) === slide
+					);
+					return Math.abs(
+						target.getBoundingClientRect().left - left
+					);
+				}, index )
+			)
+			.toBeLessThan( 2 );
+	};
+	// From the widest slide to the last one, which is narrow.
+	await goTo( 3 );
+	await goTo( 5 );
+	// Two and three slides on, from every slide.
+	for ( const step of [ 2, 3 ] ) {
+		for ( let start = 0; start < 6; start++ ) {
+			await goTo( start );
+			await goTo( ( start + step ) % 6 );
+		}
+	}
+} );
+
 test( 'a free drag stops between two slides, an arrow on one', async ( {
 	page,
 } ) => {
