@@ -1033,23 +1033,28 @@ export default function Edit( {
 											/>
 										</div>
 
-										{ editingText?.id === item.id && (
-											<SlideTextPopover
-												item={ item }
-												anchor={ editingText.button }
-												isLinked={ isLinked( item ) }
-												onSave={ ( text ) =>
-													handleSaveText(
-														item.id,
-														text
-													)
-												}
-												onClose={ handleCloseText }
-												onFocusOutside={ () =>
-													setEditingText( null )
-												}
-											/>
-										) }
+										{ editingText &&
+											editingText.id === item.id && (
+												<SlideTextPopover
+													item={ item }
+													anchor={
+														editingText.button
+													}
+													isLinked={ isLinked(
+														item
+													) }
+													onSave={ ( text ) =>
+														handleSaveText(
+															item.id,
+															text
+														)
+													}
+													onClose={ handleCloseText }
+													onFocusOutside={ () =>
+														setEditingText( null )
+													}
+												/>
+											) }
 
 										{ editingimageId === item.id && (
 											<Popover

@@ -823,6 +823,24 @@ test( 'a new product carousel goes from loading straight to its slider', async (
 	}
 } );
 
+test( 'an image slider opens when its slides have no id', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const { createBlock } = window.wp.blocks;
+		const url =
+			'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+		window.wp.data.dispatch( 'core/block-editor' ).insertBlock(
+			createBlock( 'gslider-blocks/image-slider', {
+				images: [ 'One', 'Two' ].map( ( alt ) => ( { url, alt } ) ),
+			} )
+		);
+	} );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	await expect( canvas.locator( 'img[alt="One"]' ) ).toBeVisible();
+} );
+
 test( 'the caption and the alt text of a slide are edited with the keyboard', async ( {
 	page,
 } ) => {
