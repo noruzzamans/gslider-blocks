@@ -68,6 +68,8 @@ interface SavedValues {
 	images: SliderImage[];
 	/** Not set in sliders saved before 1.2.5. */
 	showPlayPause?: boolean;
+	/** Without a default. */
+	paginationProgressbarBGActiveColor?: string;
 	navigationArrowBoxShadowValues: ShadowValues;
 	navigationArrowBoxShadowHoverValues: ShadowValues;
 	imageBoxShadowValues: ShadowValues;

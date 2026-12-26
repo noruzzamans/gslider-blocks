@@ -20,6 +20,7 @@
 @use "../../carousel/styles/thumb-strip-buttons" as *;
 @use "../../carousel/styles/thumb-strip-side";
 @use "../../carousel/styles/vertical";
+@use "styles/preset-classic";
 @include shuffle.wait(".gslider-image-slider-wrapper[data-random-order]");
 
 /*
@@ -863,3 +864,6 @@ $dots: ".swiper-pagination:not(.swiper-pagination-progressbar)";
 }
 
 @include thumb-strip-side.styles(".gslider-image-slider-wrapper.has-thumb-strip", ".gslider-post-thumbs.swiper");
+
+// The presets come last, see styles/_preset-classic.scss.
+@include preset-classic.styles;

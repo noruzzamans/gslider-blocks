@@ -1,0 +1,111 @@
+/*
+ * The Classic preset of the Image Slider: what no setting of the block can say.
+ *
+ * How the files of the presets work:
+ * - One file with one mixin per preset, included at the very end of style.scss.
+ *   `@use` prints a file before the block's own rules, so nothing stands
+ *   outside the mixin.
+ * - What the sidebar can change is a value in presets/preset<Name>.tsx, not a
+ *   rule here. Where a rule gives such a property a start value, the generated
+ *   rule has to win. It stands later, so it wins with the same weight. The
+ *   heaviest selector for a start value (`.wrapper` and `.caption` are short
+ *   for the classes of the block):
+ *
+ *   wrapper, generated as `.id.wrapper`:
+ *     .wrapper:where(.is-preset-x)
+ *   arrows and pagination, generated as `.id .swiper-button-next`:
+ *     .wrapper:where(.is-preset-x) .swiper-button-next
+ *   slide, picture and caption, generated as `.id.wrapper .caption`:
+ *     .wrapper.is-preset-x .caption
+ *
+ *   Never `!important`.
+ * - With arrows outside in a corner the generated rule replaces the padding of
+ *   the wrapper. Room at another side is padding of `.swiper`.
+ */
+@mixin styles {
+
+	// Light: a color or a shadow of the settings wins.
+	.gslider-image-slider-wrapper:where(.is-preset-classic) {
+
+		:is(.swiper-button-prev, .swiper-button-next) {
+			--gslider-arrow-ring: 1px color-mix(in srgb, currentcolor 45%, transparent);
+
+			color: inherit;
+			box-shadow: inset 0 0 0 var(--gslider-arrow-ring);
+		}
+
+		:is(.swiper-button-prev, .swiper-button-next):hover {
+			--gslider-arrow-ring: 2px currentcolor;
+		}
+
+		.swiper-pagination-progressbar {
+			background: color-mix(in srgb, currentcolor 22%, transparent);
+		}
+
+		// Swiper's own rule has two classes.
+		.swiper-pagination-progressbar .swiper-pagination-progressbar-fill {
+			background: currentcolor;
+		}
+
+		@media (forced-colors: active) {
+
+			:is(.swiper-button-prev, .swiper-button-next) {
+				border: 1px solid ButtonText;
+			}
+
+			.swiper-pagination-progressbar .swiper-pagination-progressbar-fill {
+				background: Highlight;
+			}
+		}
+	}
+
+	.gslider-image-slider-wrapper.is-preset-classic {
+
+		// The block's own caption is white and centered.
+		.gslider-image-slider-caption {
+			align-self: stretch;
+			max-inline-size: 36ch;
+			color: inherit;
+			text-align: start;
+		}
+
+		// The corners belong to the picture. They follow the setting of the box.
+		.gslider-image-slider-content-wrapper {
+			overflow: visible;
+		}
+
+		.gslider-image-slider-content-wrapper .gslider-image-item {
+			border-radius: inherit;
+		}
+
+		// Where the row runs from right to left, the line fills from the right and
+		// the arrows point outward. Swiper sees to that only inside `.swiper`.
+		> .swiper-pagination-progressbar:dir(rtl),
+		&.outside :is(.swiper-button-prev, .swiper-button-next):dir(rtl)::after,
+		&.outside :is(.swiper-button-prev, .swiper-button-next):dir(rtl) > :is(svg, img) {
+			scale: -1 1;
+		}
+
+		/*
+		 * The line beside the arrows, in the middle of their height. Their corner
+		 * is left or right in every language, so the rule asks for the direction:
+		 * the stylesheet for languages that run from right to left would turn
+		 * `left` and `right` around.
+		 */
+		&:is(.bottom-left, .bottom-right).outside > .swiper-pagination-progressbar {
+			inset-block: auto 21px;
+			inset-inline: 0;
+			width: auto;
+		}
+
+		&.bottom-right.outside:has(.swiper-button-next) > .swiper-pagination-progressbar:dir(ltr),
+		&.bottom-left.outside:has(.swiper-button-next) > .swiper-pagination-progressbar:dir(rtl) {
+			inset-inline-end: 124px;
+		}
+
+		&.bottom-left.outside:has(.swiper-button-next) > .swiper-pagination-progressbar:dir(ltr),
+		&.bottom-right.outside:has(.swiper-button-next) > .swiper-pagination-progressbar:dir(rtl) {
+			inset-inline-start: 124px;
+		}
+	}
+}

@@ -7,6 +7,7 @@ import { DEFAULT_PRESET, IMAGE_SLIDER_PRESETS, presetStyles } from '../preset';
 import presetClass from '../presetClass';
 import save from '../save';
 import styling from '../styling';
+import applyPreset from './fixtures/applyPreset';
 import {
 	registerForTest,
 	serializedBlock,
@@ -19,35 +20,15 @@ const onDevices = ( value ) =>
 
 const defaultOf = ( name ) => attributes[ name ].default;
 
+// Without a default a preset can also leave the attribute empty.
+const typesOf = ( name ) =>
+	defaultOf( name ) === undefined
+		? [ 'undefined', attributes[ name ].type ]
+		: [ typeof defaultOf( name ) ];
+
 const defaults = Object.fromEntries(
 	Object.keys( attributes ).map( ( name ) => [ name, defaultOf( name ) ] )
 );
-
-const isBox = ( value ) => value && typeof value === 'object' && 'top' in value;
-
-/**
- * Apply a preset the way the picker does: its values replace those of the
- * block, and it writes the string of each spacing box.
- *
- * @param {Object} current Block attributes.
- * @param {string} slug    Preset slug.
- * @return {Object} Attributes after the preset.
- */
-const applyPreset = ( current, slug ) => {
-	const next = { ...current, ...presetStyles[ slug ] };
-	Object.entries( presetStyles[ slug ] ).forEach( ( [ name, box ] ) => {
-		if ( isBox( box ) ) {
-			const device = DEVICES.find( ( item ) => name.includes( item ) );
-			const { [ device ]: unit } =
-				next[ `${ name.replace( device, '' ) }Units` ];
-			const sides = [ box.top, box.right, box.bottom, box.left ];
-			next[ `${ name }CssStyle` ] = sides.some( Boolean )
-				? sides.map( ( side ) => `${ side || 0 }${ unit }` ).join( ' ' )
-				: '';
-		}
-	} );
-	return next;
-};
 
 const slugs = Object.keys( presetStyles );
 const keySet = Object.keys( presetStyles[ DEFAULT_PRESET ] ).sort();
@@ -86,7 +67,7 @@ describe( 'Image Slider presets', () => {
 		expect( Object.keys( styles ).sort() ).toEqual( keySet );
 		keySet.forEach( ( name ) => {
 			expect( attributes ).toHaveProperty( name );
-			expect( typeof styles[ name ] ).toBe( typeof defaultOf( name ) );
+			expect( typesOf( name ) ).toContain( typeof styles[ name ] );
 			// The picker writes these, except for a shadow.
 			expect( name ).not.toMatch( /CssStyle$/ );
 		} );
@@ -128,6 +109,18 @@ describe( 'Image Slider presets', () => {
 describe( 'The Standard preset', () => {
 	const { presetStyle, ...values } = presetStyles.standard;
 
+	// The default of these three strings is empty, but the style panel writes
+	// them as soon as a new slider is there.
+	const newSlider = {
+		...defaults,
+		...Object.fromEntries(
+			DEVICES.map( ( device ) => [
+				`navigationArrow${ device }BorderRadiusCssStyle`,
+				'50px 50px 50px 50px',
+			] )
+		),
+	};
+
 	// A post leaves out a value that reads the same as the default, in the same
 	// order.
 	it.each( Object.keys( values ) )( 'sets %s to its default', ( name ) => {
@@ -138,7 +131,7 @@ describe( 'The Standard preset', () => {
 
 	it( 'has the default string of each spacing box', () => {
 		expect( applyPreset( defaults, 'standard' ) ).toEqual( {
-			...defaults,
+			...newSlider,
 			presetStyle,
 		} );
 	} );
@@ -275,6 +268,19 @@ describe( 'The Standard preset', () => {
 				},
 			],
 			[ 'moving dots', { dynamicBullets: true } ],
+			[
+				'square arrows',
+				{
+					navigationArrowDesktopBorderRadius: {
+						top: '0',
+						bottom: '0',
+						left: '0',
+						right: '0',
+					},
+					navigationArrowDesktopBorderRadiusCssStyle:
+						'0px 0px 0px 0px',
+				},
+			],
 			[ 'gradients', surfaces ],
 			[
 				'a picture behind the slider',
@@ -292,7 +298,7 @@ describe( 'The Standard preset', () => {
 					''
 				),
 			} );
-			const fresh = { ...defaults, ...content };
+			const fresh = { ...newSlider, ...content };
 			const before = { ...fresh, ...settings };
 			expect( looksOf( before ) ).not.toEqual( looksOf( fresh ) );
 
@@ -302,6 +308,22 @@ describe( 'The Standard preset', () => {
 				looksOf( fresh ).markup
 			);
 		} );
+	} );
+} );
+
+describe( 'The Classic preset', () => {
+	it( 'leaves the colors to the theme', () => {
+		const style = styling( applyPreset( defaults, 'classic' ) );
+		const { imageCaptionColor, navigationArrowColor } =
+			presetStyles.classic;
+		expect( [ imageCaptionColor, navigationArrowColor ] ).toEqual( [
+			'',
+			'',
+		] );
+		expect( style ).not.toMatch( /swiper-button-next \{[^}]*[ ;]color:/ );
+		expect( style ).not.toMatch(
+			/gslider-image-slider-caption \{[^}]*[ ;]color:/
+		);
 	} );
 } );
 

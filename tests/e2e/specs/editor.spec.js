@@ -993,6 +993,188 @@ test( 'the caption and the alt text of a slide are edited with the keyboard', as
 	expect( await images() ).toEqual( after );
 } );
 
+test( 'the Classic preset of the image slider looks the same in the editor and on the page', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const { createBlock } = window.wp.blocks;
+		const { dispatch } = window.wp.data;
+		const images = [ 1, 2, 3, 4, 5 ].map( ( id ) => ( {
+			id,
+			url: `/wp-content/plugins/gslider-blocks/assets/images/patterns/product-${ id }.svg`,
+			alt: `Alt ${ id }`,
+			caption: `Caption ${ id }`,
+		} ) );
+		// A dark part of the page with light text.
+		dispatch( 'core/block-editor' ).insertBlock(
+			createBlock(
+				'core/group',
+				{
+					style: {
+						color: { background: '#101010', text: '#fafafa' },
+					},
+				},
+				[ createBlock( 'gslider-blocks/image-slider', { images } ) ]
+			)
+		);
+		dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
+	} );
+	const slider = () =>
+		page.evaluate( () => {
+			const [ group ] = window.wp.data
+				.select( 'core/block-editor' )
+				.getBlocks();
+			const [ { clientId, attributes } ] = group.innerBlocks;
+			return { clientId, attributes };
+		} );
+	const { clientId } = await slider();
+	await page.evaluate(
+		( id ) =>
+			window.wp.data.dispatch( 'core/block-editor' ).selectBlock( id ),
+		clientId
+	);
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const settings = page.locator( '.block-editor-block-inspector' );
+	const wrapper = '.gslider-image-slider-wrapper';
+	const text = 'rgb(250, 250, 250)';
+	await expect( canvas.locator( '.swiper-initialized' ) ).toHaveCount( 1 );
+	await settings
+		.getByRole( 'button', { name: 'Presets', exact: true } )
+		.click();
+
+	// One click, and one step back.
+	const before = ( await slider() ).attributes;
+	const classic = settings.getByText( 'Classic', { exact: true } );
+	await classic.click();
+	await expect( canvas.locator( wrapper ) ).toHaveClass(
+		/is-preset-classic/
+	);
+	await page.getByRole( 'button', { name: 'Undo', exact: true } ).click();
+	await expect( canvas.locator( wrapper ) ).not.toHaveClass( /is-preset-/ );
+	await expect
+		.poll( async () => ( await slider() ).attributes )
+		.toEqual( before );
+	await classic.click();
+
+	const look = async ( root ) => {
+		await expect( root.locator( '.swiper-initialized' ) ).toHaveCount( 1 );
+		return root.locator( wrapper ).evaluate( ( element ) => {
+			const find = ( selector ) => element.querySelector( selector );
+			const styleOf = ( selector ) =>
+				element.ownerDocument.defaultView.getComputedStyle(
+					find( selector )
+				);
+			const box = ( selector ) =>
+				find( selector ).getBoundingClientRect();
+			const [ image, caption, line, back, next ] = [
+				'.gslider-image-item',
+				'.gslider-image-slider-caption',
+				'.swiper-pagination',
+				'.swiper-button-prev',
+				'.swiper-button-next',
+			].map( box );
+			const frame = element.getBoundingClientRect();
+			return {
+				columns: Number( ( frame.width / image.width ).toFixed( 1 ) ),
+				ratio: Number( ( image.width / image.height ).toFixed( 2 ) ),
+				textBelow: Math.round( caption.top - image.bottom ),
+				textAtStart: Math.round( caption.left - image.left ),
+				lineHeight: line.height,
+				lineToArrows: Math.round( back.left - line.right ),
+				lineInTheMiddle:
+					Math.abs( line.top + 1 - ( next.top + next.height / 2 ) ) <=
+					1,
+				arrows: [ back.width, next.height ],
+				colors: [
+					styleOf( '.gslider-image-slider-caption' ).color,
+					styleOf( '.swiper-button-next' ).color,
+					styleOf( '.swiper-pagination-progressbar-fill' )
+						.backgroundColor,
+				],
+			};
+		} );
+	};
+	const design = {
+		ratio: 1.33,
+		textBelow: 0,
+		textAtStart: 0,
+		lineHeight: 2,
+		lineToArrows: 28,
+		lineInTheMiddle: true,
+		arrows: [ 44, 44 ],
+		colors: [ text, text, text ],
+	};
+	// The gaps make the number of columns a little larger.
+	await expect
+		.poll( () => look( canvas ) )
+		.toEqual( { ...design, columns: 3.3 } );
+
+	const publish = () =>
+		page.evaluate( async () => {
+			const { dispatch, select } = window.wp.data;
+			dispatch( 'core/editor' ).editPost( {
+				title: 'Classic',
+				status: 'publish',
+			} );
+			await dispatch( 'core/editor' ).savePost();
+			return select( 'core/editor' ).getCurrentPost();
+		} );
+	const { id, link } = await publish();
+	for ( const [ width, columns ] of [
+		[ 1280, 3.3 ],
+		[ 820, 2.1 ],
+		[ 390, 1.2 ],
+	] ) {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.goto( link );
+		await expect
+			.poll( () => look( page ) )
+			.toEqual( { ...design, columns } );
+		expect(
+			await page.evaluate(
+				() =>
+					document.documentElement.scrollWidth -
+					document.documentElement.clientWidth
+			)
+		).toBe( 0 );
+	}
+
+	// What the sidebar sets afterwards wins.
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	await page.goto( `/wp-admin/post.php?post=${ id }&action=edit` );
+	await editorReady( page );
+	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
+	await page.evaluate(
+		( block ) => {
+			const { dispatch, select } = window.wp.data;
+			const [ group ] = select( 'core/block-editor' ).getBlocks();
+			dispatch( 'core/block-editor' ).updateBlockAttributes(
+				group.innerBlocks[ 0 ].clientId,
+				block
+			);
+		},
+		{
+			imageCaptionColor: '#ff0000',
+			navigationArrowColor: '#00ff00',
+			paginationProgressbarBGActiveColor: '#0000ff',
+			paginationProgressbarHeight: {
+				Desktop: '6',
+				Tablet: '6',
+				Mobile: '6',
+			},
+		}
+	);
+	const changed = {
+		lineHeight: 6,
+		colors: [ 'rgb(255, 0, 0)', 'rgb(0, 255, 0)', 'rgb(0, 0, 255)' ],
+	};
+	await expect.poll( () => look( canvas ) ).toMatchObject( changed );
+	await publish();
+	await page.goto( link );
+	await expect.poll( () => look( page ) ).toMatchObject( changed );
+} );
+
 test( 'the thumbnails of an image slider are turned on in its settings', async ( {
 	page,
 } ) => {
