@@ -1,3 +1,9 @@
+// The build writes every grid a second time for Internet Explorer: that was
+// almost half of the stylesheet. Autoprefixer reads the next comment in the CSS
+// and leaves this out of all of it. The "!" keeps the comment until then.
+
+/*! autoprefixer grid: off */
+
 /*
  * A thumbnail strip at the left or the right of the slider, as tall as the
  * slider. Include it after `thumb-strip-buttons`, at the top level.
