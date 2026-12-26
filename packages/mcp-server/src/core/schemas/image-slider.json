@@ -91,6 +91,10 @@
       "top",
       "bottom"
     ],
+    "carouselDirection": [
+      "horizontal",
+      "vertical"
+    ],
     "carouselEffect": [
       "slide",
       "coverflow",
