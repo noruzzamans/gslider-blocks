@@ -163,6 +163,12 @@
 
 	@include embed-video.styles;
 	@include embed-video-file.styles;
+
+	// A caption over the image would cover the controls of the player.
+	&:not(.is-caption-below) .swiper-slide.has-video-player .gslider-image-slider-caption {
+		display: none;
+	}
+
 	@include caption-position.styles(".gslider-image-slider-content-wrapper", ".gslider-image-item", ".gslider-image-slider-caption");
 
 	&.is-caption-below .gslider-image-slider-content-wrapper .gslider-image-item {

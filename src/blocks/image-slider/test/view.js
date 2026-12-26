@@ -1107,6 +1107,72 @@ describe( 'view script of the Image Slider', () => {
 		} );
 	} );
 
+	describe( 'with video files', () => {
+		const VIDEO =
+			'<div class="gslider-embed-video" data-embed-type="file"><video></video></div>';
+		let paused;
+
+		/**
+		 * Two sliders with a video and a lightbox link each.
+		 *
+		 * @param {string} attributes More attributes of the wrappers.
+		 * @return {Object} Videos and links.
+		 */
+		const loadTwo = ( attributes = '' ) => {
+			const slider = saved( '1.2.3-default.html' )
+				.replace(
+					'<div ',
+					`<div data-slide-lightbox="Desktop Tablet" ${ attributes } `
+				)
+				.replace(
+					/<img[^>]*>/,
+					`${ VIDEO }<a href="#image" data-fslightbox="group"></a>`
+				);
+			load( slider + slider );
+			const links = [
+				...document.querySelectorAll( 'a[href="#image"]' ),
+			];
+			// Stands for the script of the previous lightbox.
+			links.forEach( ( link ) => {
+				link.onclick = ( event ) => event.preventDefault();
+			} );
+			return {
+				links,
+				videos: [ ...document.querySelectorAll( 'video' ) ],
+			};
+		};
+
+		beforeEach( () => {
+			const pause = jest
+				.spyOn( window.HTMLMediaElement.prototype, 'pause' )
+				.mockImplementation( () => {} );
+			paused = () => pause.mock.contexts;
+		} );
+
+		it( 'plays one at a time on the page', () => {
+			const { videos } = loadTwo();
+			videos[ 1 ].dispatchEvent( new window.Event( 'play' ) );
+			expect( paused() ).toEqual( [ videos[ 0 ] ] );
+		} );
+
+		it( 'pauses those of a slider that opens the previous lightbox', () => {
+			const { links, videos } = loadTwo(
+				'data-gslider-legacy-lightbox="true"'
+			);
+			links[ 1 ].click();
+			expect( paused() ).toEqual( [ videos[ 1 ] ] );
+		} );
+
+		it( 'pauses none on a device without the lightbox', () => {
+			const { links } = loadTwo( 'data-gslider-legacy-lightbox="true"' );
+			const { innerWidth } = window;
+			window.innerWidth = 500;
+			links[ 1 ].click();
+			window.innerWidth = innerWidth;
+			expect( paused() ).toEqual( [] );
+		} );
+	} );
+
 	it( 'names the controls in the language of the site', () => {
 		const wrapper = load(
 			saved( '1.1.9-default.html', { delay: 3000 } ).replace(

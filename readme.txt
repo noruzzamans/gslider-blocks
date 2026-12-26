@@ -58,6 +58,7 @@ A versatile carousel for displaying images, brand assets, or partner logos with 
 
 * Lightbox: Opens images and videos in a full-screen overlay with zoom, captions, thumbnails, a counter and full keyboard and screen reader support, switched on per device (Desktop, Tablet, Mobile). Custom links open where it is off
 * Custom Tooltips: Add descriptive hover text with complete styling control (typography, colors, position)
+* Video Slides: Play self-hosted video files, YouTube or Vimeo in a slide. Nothing of the video loads before a click on its play button
 * Clickable Images: Link each image to custom internal or external URLs
 * Block Transforms: Convert Core Gallery, Image, and Cover blocks directly into an Image Slider while keeping alt text, captions, and links
 * Caption Support: Display and style image captions for better context
@@ -305,6 +306,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: New setting Image Size under Performance Settings. The slides on the front end load the chosen file, and no larger one, instead of the full upload. The lightbox still opens the full image, and the editor keeps showing it. An image without a file of that size keeps the full one, and images from other sites stay as they are.
 * Image Slider: New effects Fade, Flip and Cube under Carousel Effect. They show one image at a time and run while Number of Columns is 1 on every device; with more columns the slider slides.
 * Image Slider: A slide can play a video file from your media library. Choose Video file in the video settings of the slide. The slide shows its image until a visitor presses play, and the poster image can be replaced there too.
+* Image Slider: Only one video of the Image Sliders on a page plays at a time, YouTube and Vimeo included. A caption over the image is hidden once a video file plays in its slide, so it does not cover the controls.
 * Image Slider: New effect Cards, a stack of images. The switch Card Shadows darkens the cards behind the top one.
 * Image Slider: New effect Creative with four transition styles: Push, Tilt, Depth and Shift.
 * Image Slider: One or more Image blocks, or Cover blocks with an image, can be turned into an Image Slider. The first heading or paragraph of a cover becomes the caption; its overlay, buttons and other blocks are not carried over.

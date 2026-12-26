@@ -217,6 +217,51 @@ for ( const key of [ null, 'Enter', 'Space' ] ) {
 	} );
 }
 
+test( 'image-video-files: one video plays at a time', async ( { page } ) => {
+	const files = [];
+	page.on( 'request', ( request ) => {
+		if ( request.url().includes( '.webm' ) ) {
+			files.push( request.url() );
+		}
+	} );
+	const slider = await open( page, 'image-video-files', 'image-slider' );
+	const boxes = slider.track.locator( '.gslider-embed-video' );
+	const captions = slider.track.locator( '.gslider-image-slider-caption' );
+	const videos = slider.track.locator( 'video' );
+	const isPaused = ( n, paused ) =>
+		expect( videos.nth( n ) ).toHaveJSProperty( 'paused', paused );
+	const play = async ( n ) => {
+		await boxes.nth( n ).getByRole( 'button' ).click();
+		// The clip is short.
+		await videos.nth( n ).evaluate( ( video ) => {
+			video.loop = true;
+		} );
+		await isPaused( n, false );
+	};
+	expect( files ).toEqual( [] );
+	await expect( captions.first() ).toBeVisible();
+
+	await play( 0 );
+	await expect( videos.first() ).toHaveAccessibleName( 'Image 1' );
+	await expect( captions.first() ).toBeHidden();
+	await expect( captions.nth( 1 ) ).toBeVisible();
+
+	await play( 1 );
+	await isPaused( 0, true );
+	const view = await slider.view();
+	await expect( videos.nth( 1 ) ).toBeFocused();
+	await page.keyboard.press( 'ArrowRight' );
+	await page.waitForTimeout( 800 );
+	expect( await slider.view() ).toEqual( view );
+
+	// The second video is still in view, next to an image.
+	await slider.press( slider.next );
+	await isPaused( 1, false );
+	await slider.track.locator( 'a[data-fslightbox]' ).first().click();
+	await expect( page.getByRole( 'dialog' ) ).toBeVisible();
+	await isPaused( 1, true );
+} );
+
 test.describe( 'the thumbnails of an image slider', () => {
 	const stripOf = ( slider ) => slider.root.locator( '.gslider-post-thumbs' );
 	const imageOf = ( n ) => [ expect.stringContaining( `Image ${ n }` ) ];

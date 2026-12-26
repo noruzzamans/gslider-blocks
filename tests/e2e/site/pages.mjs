@@ -437,6 +437,26 @@ const PAGES = {
 				),
 		],
 	],
+	// Two video files in view, then an image that opens the lightbox.
+	'image-video-files': [
+		[
+			'image-slider',
+			{
+				carouselPerColumn: allDevices( 2 ),
+				infiniteLoop: false,
+				keyboardNavigation: true,
+				showCaption: allDevices( true ),
+				enableLightbox: allDevices( true ),
+			},
+			SLIDES[ 'image-slider' ].slice( 0, 4 ).map( ( slide, index ) => ( {
+				...slide,
+				...( index < 2 && {
+					videoSource: 'file',
+					videoFileUrl: `${ CLIP }?${ index + 1 }`,
+				} ),
+			} ) ),
+		],
+	],
 	'image-thumbnails': [
 		[ 'image-slider', { showThumbnails: allDevices( true ) } ],
 	],
