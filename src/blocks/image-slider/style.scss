@@ -34,6 +34,16 @@
 	--swiper-pagination-bullet-horizontal-gap: 8px;
 }
 
+// Coverflow moves its slides behind the plane of their row, and then the row
+// takes the press on a link or a button in them.
+.gslider-image-slider-wrapper .swiper-coverflow > .swiper-wrapper {
+	pointer-events: none;
+
+	> .swiper-slide {
+		pointer-events: auto;
+	}
+}
+
 .gslider-image-slider-wrapper {
 
 	.swiper:not(.swiper-initialized) {
