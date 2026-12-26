@@ -304,6 +304,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: On a slider that an Author, a Contributor or a site administrator of a network saved, the pagination has its distance from the images again. Nothing has to be saved again.
 * Image Slider: New setting Image Size under Performance Settings. The slides on the front end load the chosen file, and no larger one, instead of the full upload. The lightbox still opens the full image, and the editor keeps showing it. An image without a file of that size keeps the full one, and images from other sites stay as they are.
 * Image Slider: New effects Fade, Flip and Cube under Carousel Effect. They show one image at a time and run while Number of Columns is 1 on every device; with more columns the slider slides.
+* Image Slider: A slide can play a video file from your media library. Choose Video file in the video settings of the slide. The slide shows its image until a visitor presses play, and the poster image can be replaced there too.
 * Image Slider: New effect Cards, a stack of images. The switch Card Shadows darkens the cards behind the top one.
 * Image Slider: New effect Creative with four transition styles: Push, Tilt, Depth and Shift.
 * Image Slider: One or more Image blocks, or Cover blocks with an image, can be turned into an Image Slider. The first heading or paragraph of a cover becomes the caption; its overlay, buttons and other blocks are not carried over.

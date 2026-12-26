@@ -995,3 +995,116 @@ test( 'the thumbnails of an image slider are turned on in its settings', async (
 	await expect( saved ).toHaveCount( 2 );
 	await expect( saved.nth( 1 ) ).toHaveAccessibleName( 'Alt 3' );
 } );
+
+test( 'a video file is chosen for a slide with the keyboard', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	const clip = readFileSync(
+		path.join( __dirname, '../site/content/clip.webm' )
+	);
+	const file = await page.evaluate( async ( data ) => {
+		const bytes = Uint8Array.from( window.atob( data ), ( char ) =>
+			char.charCodeAt( 0 )
+		);
+		const body = new window.FormData();
+		body.append(
+			'file',
+			new window.File( [ bytes ], 'film.webm', { type: 'video/webm' } )
+		);
+		const { id, source_url: url } = await window.wp.apiFetch( {
+			path: '/wp/v2/media',
+			method: 'POST',
+			body,
+		} );
+		const image =
+			'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+		window.wp.data.dispatch( 'core/block-editor' ).insertBlock(
+			window.wp.blocks.createBlock( 'gslider-blocks/image-slider', {
+				// Older slides have no ID.
+				images: [ 1, 2 ].map( ( n ) => ( {
+					url: image,
+					alt: `Alt ${ n }`,
+				} ) ),
+			} )
+		);
+		return { id, url };
+	}, clip.toString( 'base64' ) );
+	const images = () =>
+		page.evaluate(
+			() =>
+				window.wp.data
+					.select( 'core/block-editor' )
+					.getBlocks()
+					.find(
+						( { name } ) => name === 'gslider-blocks/image-slider'
+					).attributes.images
+		);
+	const before = await images();
+
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const open = canvas.getByRole( 'button', { name: 'Edit Video' } ).first();
+	const popover = page.locator( '.gslider-video-popover' );
+	const save = popover.getByRole( 'button', { name: 'Save' } );
+	const library = page.locator( '.media-modal:visible' );
+
+	await open.focus();
+	await page.keyboard.press( 'Enter' );
+	const source = popover.getByRole( 'combobox' );
+	await expect( source ).toBeFocused();
+	await source.selectOption( 'Video file' );
+	await expect( save ).toBeDisabled();
+
+	// The library closes without a choice, and the popover is still there.
+	const select = popover.getByRole( 'button', { name: 'Select video' } );
+	await select.focus();
+	await page.keyboard.press( 'Enter' );
+	await expect( library ).toBeFocused();
+	await page.keyboard.press( 'Escape' );
+	await expect( library ).toHaveCount( 0 );
+	await expect( select ).toBeFocused();
+
+	await page.keyboard.press( 'Enter' );
+	await library.getByRole( 'tab', { name: 'Media Library' } ).click();
+	await library.getByRole( 'checkbox', { name: 'film' } ).first().click();
+	await library.locator( '.media-button-select' ).click();
+	await expect( popover.getByText( /^film.*\.webm$/ ) ).toBeVisible();
+	await save.focus();
+	await page.keyboard.press( 'Enter' );
+	await expect( popover ).toBeHidden();
+	await expect( open ).toBeFocused();
+	await expect( canvas.locator( '.gslider-embed-video-play' ) ).toHaveCount(
+		1
+	);
+
+	const after = [
+		{
+			...before[ 0 ],
+			videoSource: 'file',
+			videoExternalUrl: '',
+			videoExternalId: '',
+			videoFileUrl: file.url,
+			videoFileId: file.id,
+		},
+		before[ 1 ],
+	];
+	expect( await images() ).toEqual( after );
+	const post = await page.evaluate( async () => {
+		const { dispatch, select: from } = window.wp.data;
+		dispatch( 'core/editor' ).editPost( { status: 'publish' } );
+		await dispatch( 'core/editor' ).savePost();
+		return from( 'core/editor' ).getCurrentPostId();
+	} );
+	await page.goto( `/wp-admin/post.php?post=${ post }&action=edit` );
+	await editorReady( page );
+	await expect( canvas.locator( '.gslider-embed-video-play' ) ).toHaveCount(
+		1
+	);
+	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
+	expect( await images() ).toEqual( after );
+
+	await page.goto( `/?p=${ post }` );
+	await expect( page.locator( '.gslider-embed-video-play' ) ).toHaveCount(
+		1
+	);
+} );

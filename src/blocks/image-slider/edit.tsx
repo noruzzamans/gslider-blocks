@@ -30,14 +30,14 @@ import { cleanSlideHash } from '@Carousel/slideHash';
 import ThumbnailStrip from '@Carousel/ThumbnailStrip';
 import { createThumbsNav } from '@Carousel/thumbsNav';
 import SwitchToBlockSettings from '@Utils/switchToBlockSettings';
-import SwitcherControl from '@Components/switcher-control';
-import InputControls from '@Components/input-control';
 import { creativeTransition } from '@Carousel/creativeTransitions';
 import { fitLoop, keepSwipeInOrder } from '@Carousel/fitColumns';
 import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
-import { IMAGE_SLIDER_VIDEO_SOURCE } from '@Constants';
 import Inspector from './inspector';
 import SlideTextPopover from './components/SlideTextPopover';
+import SlideVideoPopover from './components/SlideVideoPopover';
+import { withPoster, withVideo } from './components/slideVideo';
+import type { Poster, SlideVideo } from './components/slideVideo';
 import mergeGallerySelection from './components/mergeGallerySelection';
 
 // Swiper is loaded globally via FrontendAssets.php (swiper-bundle.min.js)
@@ -109,27 +109,6 @@ const linkTooltipLabel = ( hasLink: boolean, hasTooltip: boolean ) => {
 		return __( 'Edit Link', 'gslider-blocks' );
 	}
 	return __( 'Edit Tooltip', 'gslider-blocks' );
-};
-
-/** Only a strict ID match is stored, so the ID is safe to put in an embed URL later */
-const VIDEO_ID_PATTERNS: Record< string, RegExp > = {
-	youtube:
-		/^(?:(?:https?:)?\/\/)?(?:[\w-]+\.)*(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/)|youtu\.be\/)([\w-]{11})(?![\w-])/i,
-	/** A showcase, album, channel or group name is not the video ID, an unlisted video keeps its hash as id/hash */
-	vimeo: /^(?:(?:https?:)?\/\/)?(?:[\w-]+\.)*vimeo\.com\/(?:(?:showcase|album|channels|groups)\/[^/?#]+\/|(?!(?:showcase|album|channels|groups)\/|\d+\/)[^/?#]+\/)*(\d+(?:\/[\da-f]+)?)(?:[/?#]|$)/i,
-};
-
-const getVideoExternalId = ( type: string, url: string | undefined ) => {
-	const value = ( url || '' ).trim();
-	const id = value.match( VIDEO_ID_PATTERNS[ type ] )?.[ 1 ] || '';
-	// Unlisted player links keep the hash in ?h= instead of the path
-	const hash =
-		type === 'vimeo' &&
-		! id.includes( '/' ) &&
-		value.match( /[?&]h=([\da-f]+)/i )?.[ 1 ];
-	const videoId = id && hash ? `${ id }/${ hash }` : id;
-	// Vimeo hashes are lowercase hex, the frontend only accepts that form
-	return type === 'vimeo' ? videoId.toLowerCase() : videoId;
 };
 
 /** A slide plays an external video only when a provider ID was parsed and saved */
@@ -318,17 +297,21 @@ export default function Edit( {
 		button: HTMLElement;
 	} | null >( null );
 	/** The changed slide, to go back to once the slider has started again */
-	const changedSlideRef = useRef< typeof editingText >( null );
+	const changedSlideRef = useRef< {
+		id?: number;
+		index?: number;
+		button: HTMLElement;
+	} | null >( null );
 
-	/** State for video editing popover, saved values wait in temp state so typing does not re-render the slider */
-	const [ editingVideoimageId, setEditingVideoimageId ] = useState<
-		number | null
-	>( null );
-	const [ tempVideoSource, setTempVideoSource ] = useState( 'html5' );
-	const [ tempVideoUrl, setTempVideoUrl ] = useState< string | undefined >(
-		''
+	/** The slide whose video is open, by its place: older slides have no ID */
+	const [ editingVideo, setEditingVideo ] = useState< {
+		index: number;
+		button: HTMLElement;
+	} | null >( null );
+	/** The video button of each slide. A new poster draws its slide anew */
+	const videoButtonsRef = useRef(
+		new Map< number, HTMLButtonElement | null >()
 	);
-	const [ tempVideoId, setTempVideoId ] = useState( '' );
 
 	/** Ref for panel settings focus management */
 	const panelRef = useRef< HTMLDivElement >( null );
@@ -573,13 +556,18 @@ export default function Edit( {
 		if ( ! changed ) {
 			return;
 		}
-		const index = images.findIndex( ( { id } ) => id === changed.id );
+		const index =
+			changed.index ??
+			images.findIndex( ( { id } ) => id === changed.id );
 		if ( infiniteLoop ) {
 			swiperInstanceRef.current?.slideToLoop( index, 0 );
 		} else {
 			swiperInstanceRef.current?.slideTo( index, 0 );
 		}
-		changed.button.focus( { preventScroll: true } );
+		const button = changed.button.isConnected
+			? changed.button
+			: videoButtonsRef.current.get( index );
+		button?.focus( { preventScroll: true } );
 	}, [ images ] );
 
 	/* Custom Icon Navigation - handled by main useEffect now */
@@ -644,63 +632,26 @@ export default function Edit( {
 	/**
 	 * Video management functions
 	 */
-	const handleEditVideo = ( image: SliderImage ) => {
-		setEditingVideoimageId( image.id );
-		setTempVideoSource( image.videoSource || 'html5' );
-		setTempVideoUrl( image.videoExternalUrl || '' );
-		setTempVideoId( image.videoExternalId || '' );
-	};
-
-	const handleVideoSourceChange = ( value: string ) => {
-		setTempVideoSource( value );
-		setTempVideoId( getVideoExternalId( value, tempVideoUrl ) );
-	};
-
-	const handleVideoUrlChange = ( value: string | undefined ) => {
-		setTempVideoUrl( value );
-		setTempVideoId( getVideoExternalId( tempVideoSource, value ) );
-	};
-
-	const applyVideoAttributes = (
-		imageId: number,
-		videoSource: string,
-		videoUrl: string | undefined,
-		videoId: string
+	const handleSaveVideo = (
+		index: number,
+		video: SlideVideo,
+		poster: Poster | null
 	) => {
-		const updatedimages = images.map( ( image ) =>
-			image.id === imageId
-				? {
-						...image,
-						videoSource,
-						videoExternalUrl: videoUrl,
-						videoExternalId: videoId,
-				  }
-				: image
-		);
-		setAttributes( { images: updatedimages } );
-		setEditingVideoimageId( null );
-		setTempVideoSource( 'html5' );
-		setTempVideoUrl( '' );
-		setTempVideoId( '' );
+		setAttributes( {
+			images: images.map( ( image, i ) =>
+				i === index
+					? withPoster( withVideo( image, video ), poster, images )
+					: image
+			),
+		} );
+		changedSlideRef.current = editingVideo;
+		setEditingVideo( null );
 	};
 
-	const handleSaveVideo = () => {
-		if ( editingVideoimageId === null ) {
-			return;
-		}
-		const hasVideo = tempVideoSource !== 'html5';
-		applyVideoAttributes(
-			editingVideoimageId,
-			hasVideo ? tempVideoSource : 'html5',
-			hasVideo ? tempVideoUrl : '',
-			hasVideo ? tempVideoId : ''
-		);
-	};
-
-	const handleRemoveVideo = () => {
-		if ( editingVideoimageId !== null ) {
-			applyVideoAttributes( editingVideoimageId, 'html5', '', '' );
-		}
+	/** Not for a click elsewhere, which chose where the focus goes */
+	const handleCloseVideo = () => {
+		editingVideo?.button.focus();
+		setEditingVideo( null );
 	};
 
 	/**
@@ -1277,10 +1228,23 @@ export default function Edit( {
 											) }
 
 											<Button
+												ref={ (
+													button: HTMLButtonElement | null
+												) => {
+													videoButtonsRef.current.set(
+														index,
+														button
+													);
+												} }
 												icon={ <ToolbarVideoIcon /> }
 												className="gslider-image-action-btn gslider-image-edit-btn"
-												onClick={ () =>
-													handleEditVideo( item )
+												onClick={ (
+													event: MouseEvent< HTMLElement >
+												) =>
+													setEditingVideo( {
+														index,
+														button: event.currentTarget,
+													} )
 												}
 												label={ __(
 													'Edit Video',
@@ -1432,112 +1396,26 @@ export default function Edit( {
 											</Popover>
 										) }
 
-										{ editingVideoimageId === item.id && (
-											<Popover
-												position="middle center"
-												onClose={ () =>
-													setEditingVideoimageId(
-														null
+										{ editingVideo?.index === index && (
+											<SlideVideoPopover
+												item={ item }
+												anchor={ editingVideo.button }
+												hasVideo={
+													isExternalVideo( item ) ||
+													isFileVideo( item )
+												}
+												onSave={ ( video, poster ) =>
+													handleSaveVideo(
+														index,
+														video,
+														poster
 													)
 												}
-												focusOnMount="firstElement"
-												className="gslider-image-link-popover gslider-video-popover"
-											>
-												<div className="gslider-image-link-popover-wrapper">
-													<SwitcherControl
-														label={ __(
-															'Video Source',
-															'gslider-blocks'
-														) }
-														options={
-															IMAGE_SLIDER_VIDEO_SOURCE
-														}
-														value={
-															tempVideoSource
-														}
-														onChange={
-															handleVideoSourceChange
-														}
-													/>
-													{ tempVideoSource !==
-														'html5' && (
-														<InputControls
-															label={ __(
-																'Video URL',
-																'gslider-blocks'
-															) }
-															value={
-																tempVideoUrl
-															}
-															onChangeValue={
-																handleVideoUrlChange
-															}
-															helpText={
-																tempVideoUrl &&
-																! tempVideoId
-																	? __(
-																			'Could not find a video ID in this URL.',
-																			'gslider-blocks'
-																	  )
-																	: __(
-																			'The video opens on click, the slide image stays as its poster.',
-																			'gslider-blocks'
-																	  )
-															}
-														/>
-													) }
-													<div className="gslider-image-link-popover-buttons-wrapper">
-														<Button
-															variant="primary"
-															disabled={
-																tempVideoSource !==
-																	'html5' &&
-																! tempVideoId
-															}
-															onClick={
-																handleSaveVideo
-															}
-															className="gslider-image-link-save-button"
-														>
-															{ __(
-																'Save',
-																'gslider-blocks'
-															) }
-														</Button>
-														{ isExternalVideo(
-															item
-														) && (
-															<Button
-																variant="secondary"
-																isDestructive
-																onClick={
-																	handleRemoveVideo
-																}
-																className="gslider-image-link-remove-button"
-															>
-																{ __(
-																	'Remove Video',
-																	'gslider-blocks'
-																) }
-															</Button>
-														) }
-														<Button
-															variant="tertiary"
-															onClick={ () =>
-																setEditingVideoimageId(
-																	null
-																)
-															}
-															className="gslider-image-link-cancel-button"
-														>
-															{ __(
-																'Cancel',
-																'gslider-blocks'
-															) }
-														</Button>
-													</div>
-												</div>
-											</Popover>
+												onClose={ handleCloseVideo }
+												onFocusOutside={ () =>
+													setEditingVideo( null )
+												}
+											/>
 										) }
 									</div>
 								</div>
