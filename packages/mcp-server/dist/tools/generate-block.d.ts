@@ -53,6 +53,8 @@ export declare const generateBlockInputZod: z.ZodObject<{
         buttonNofollow: z.ZodOptional<z.ZodBoolean>;
         buttonSponsored: z.ZodOptional<z.ZodBoolean>;
         overlayColor: z.ZodOptional<z.ZodString>;
+        tabletImageUrl: z.ZodOptional<z.ZodString>;
+        mobileImageUrl: z.ZodOptional<z.ZodString>;
         blocks: z.ZodOptional<z.ZodArray<z.ZodObject<{
             type: z.ZodEnum<{
                 button: "button";
