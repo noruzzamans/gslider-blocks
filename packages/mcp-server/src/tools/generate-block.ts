@@ -59,6 +59,9 @@ const SLIDE_FIELDS: Record< GeneratableSlug, string[] > = {
 		'caption',
 		'tooltipText',
 		'slideHash',
+		'videoSource',
+		'videoFileUrl',
+		'videoFileId',
 	],
 	'logo-carousel': [ 'url', 'alt', 'link', 'caption', 'tooltipText' ],
 	'flexi-content': [ 'blocks' ],
@@ -140,6 +143,9 @@ const slideSchema = z
 		caption: z.string().optional(),
 		tooltipText: z.string().optional(),
 		slideHash: z.string().optional(),
+		videoSource: z.enum( [ 'file' ] ).optional(),
+		videoFileUrl: z.string().optional(),
+		videoFileId: z.number().int().positive().optional(),
 		blocks: z
 			.array(
 				z
@@ -363,6 +369,9 @@ function buildSlide(
 			caption: slide.caption ?? '',
 			tooltipText: slide.tooltipText ?? '',
 			...( slide.slideHash && { slideHash: slide.slideHash } ),
+			...( slide.videoSource && { videoSource: slide.videoSource } ),
+			...( slide.videoFileUrl && { videoFileUrl: slide.videoFileUrl } ),
+			...( slide.videoFileId && { videoFileId: slide.videoFileId } ),
 		};
 	}
 

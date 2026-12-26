@@ -8,6 +8,7 @@ import captionClasses from './captionClasses';
 import { showsPlayPause } from './playPause';
 import { hasSlowZoom } from './slowZoom';
 import renderThumbnailStrip from './thumbnailStrip';
+import { isFileVideo } from './videoFile';
 import visibleSlides from './visibleSlides';
 import type { Device, SaveProps, SliderImage } from './types';
 
@@ -22,6 +23,9 @@ const isExternalVideo = ( item: SliderImage ) =>
 	( item.videoSource === 'youtube' || item.videoSource === 'vimeo' ) &&
 	!! item.videoExternalId &&
 	VIDEO_ID_PATTERNS[ item.videoSource ].test( item.videoExternalId );
+
+const isVideo = ( item: SliderImage ) =>
+	isExternalVideo( item ) || isFileVideo( item );
 
 export default function Save( { attributes }: SaveProps ) {
 	const {
@@ -91,7 +95,7 @@ export default function Save( { attributes }: SaveProps ) {
 	const thumbnailStrip = renderThumbnailStrip(
 		attributes,
 		shownImages,
-		isExternalVideo
+		isVideo
 	);
 
 	const blockProps = useBlockProps.save( {
@@ -277,14 +281,18 @@ export default function Save( { attributes }: SaveProps ) {
 	 * @return The element saved for it.
 	 */
 	const renderItemMedia = ( item: SliderImage ) => {
-		if ( isExternalVideo( item ) ) {
+		if ( isVideo( item ) ) {
 			return (
 				<div
 					className="gslider-embed-video"
 					data-embed-type={ item.videoSource }
-					data-embed-id={ item.videoExternalId }
+					data-embed-id={
+						item.videoSource === 'file'
+							? item.videoFileUrl
+							: item.videoExternalId
+					}
 				>
-					{ /* Facade only, view.js loads the player iframe on play click */ }
+					{ /* Facade only, view.js loads the player on play click */ }
 					<img
 						className="gslider-embed-video-poster"
 						src={ item.url }

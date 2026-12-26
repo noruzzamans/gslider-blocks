@@ -114,6 +114,30 @@ describe( 'Image Slider save', () => {
 		}
 	);
 
+	it.each( [
+		undefined,
+		'',
+		28,
+		'/uploads/film.mp4',
+		'javascript:alert(1)//film.mp4',
+		'https://example.com/film.avi',
+		'https://example.com/film.mp4" onclick="x',
+	] )( 'prints the plain image for the video file %p', ( videoFileUrl ) => {
+		expect(
+			wrapperWith( { videoSource: 'file', videoFileUrl } ).outerHTML
+		).toBe( wrapperWith( {} ).outerHTML );
+	} );
+
+	it.each( [ undefined, 'html5', 'youtube', 'vimeo' ] )(
+		'does not print a left over video file with the source %p',
+		( videoSource ) => {
+			const file = { videoFileUrl: 'https://example.com/film.mp4' };
+			expect( wrapperWith( { videoSource, ...file } ).outerHTML ).toBe(
+				wrapperWith( { videoSource } ).outerHTML
+			);
+		}
+	);
+
 	it.each( [ undefined, 'none', '', 'zoom', true ] )(
 		'prints the same markup and style with %s as slow zoom',
 		( kenBurnsEffect ) => {

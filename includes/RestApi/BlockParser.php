@@ -946,7 +946,7 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 				}
 
 				// Old slides have no video keys, which means the same as 'html5'
-				$video_source = isset( $item['videoSource'] ) && in_array( $item['videoSource'], array( 'html5', 'youtube', 'vimeo' ), true )
+				$video_source = isset( $item['videoSource'] ) && in_array( $item['videoSource'], array( 'html5', 'youtube', 'vimeo', 'file' ), true )
 					? $item['videoSource']
 					: 'html5';
 
@@ -961,6 +961,8 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 					'videoSource'      => $video_source,
 					'videoExternalUrl' => esc_url_raw( $item['videoExternalUrl'] ?? '' ),
 					'videoExternalId'  => sanitize_text_field( $item['videoExternalId'] ?? '' ),
+					'videoFileUrl'     => esc_url_raw( $item['videoFileUrl'] ?? '' ),
+					'videoFileId'      => absint( $item['videoFileId'] ?? 0 ),
 					'slideHash'        => sanitize_title( sanitize_text_field( $item['slideHash'] ?? '' ) ),
 				];
 			}

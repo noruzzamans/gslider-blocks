@@ -138,6 +138,11 @@ if ( ! function_exists( 'sanitize_title' ) ) {
 		return trim( preg_replace( '/[^a-z0-9_-]+/', '-', strtolower( (string) $title ) ), '-' );
 	}
 }
+if ( ! function_exists( 'absint' ) ) {
+	function absint( $maybeint ) {
+		return abs( (int) $maybeint );
+	}
+}
 if ( ! function_exists( 'sanitize_key' ) ) {
 	function sanitize_key( $key ) {
 		$key = strtolower( (string) $key );
@@ -919,16 +924,25 @@ class BlockParserTest {
 						'altDecorative' => '1',
 						'videoSource'   => 'badsource',
 					],
+					[
+						'id'           => 9,
+						'url'          => 'https://example.com/film.jpg',
+						'videoSource'  => 'file',
+						'videoFileUrl' => 'https://example.com/film.mp4',
+						'videoFileId'  => '12',
+					],
 				],
 			],
 			'gslider-blocks/image-slider'
 		);
-		$this->assert_true( 3 === $image['totalSlides'] && 'https://example.com/photo.jpg' === $image['slides'][0]['url'], 'image slides stay url items' );
+		$this->assert_true( 4 === $image['totalSlides'] && 'https://example.com/photo.jpg' === $image['slides'][0]['url'], 'image slides stay url items' );
 		$this->assert_true( 'html5' === $image['slides'][0]['videoSource'] && '' === $image['slides'][0]['videoExternalId'], 'old slides without video keys normalize to html5' );
 		$this->assert_true( 'youtube' === $image['slides'][1]['videoSource'] && 'dQw4w9WgXcQ' === $image['slides'][1]['videoExternalId'], 'external video slide keys reach decoupled consumers' );
 		$this->assert_true( 'html5' === $image['slides'][2]['videoSource'], 'an unknown video source normalizes to html5' );
-		$this->assert_true( [ 'my-photo-4', '', '' ] === array_column( $image['slides'], 'slideHash' ), 'the anchor of a slide is cleaned, and empty without the key' );
-		$this->assert_true( [ false, true, true ] === array_column( $image['slides'], 'altDecorative' ), 'altDecorative is always a boolean, false without the key' );
+		$this->assert_true( 'file' === $image['slides'][3]['videoSource'] && 'https://example.com/film.mp4' === $image['slides'][3]['videoFileUrl'] && 12 === $image['slides'][3]['videoFileId'], 'a video file reaches decoupled consumers' );
+		$this->assert_true( '' === $image['slides'][1]['videoFileUrl'] && 0 === $image['slides'][1]['videoFileId'], 'a slide without a video file has empty keys' );
+		$this->assert_true( [ 'my-photo-4', '', '', '' ] === array_column( $image['slides'], 'slideHash' ), 'the anchor of a slide is cleaned, and empty without the key' );
+		$this->assert_true( [ false, true, true, false ] === array_column( $image['slides'], 'altDecorative' ), 'altDecorative is always a boolean, false without the key' );
 
 		$logo = $this->normalize(
 			[

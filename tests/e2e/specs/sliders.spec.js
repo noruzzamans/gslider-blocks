@@ -178,6 +178,45 @@ test( 'a thumbnail shows its slide', async ( { page } ) => {
 	expect( ( await slider.press( thumbnail ) )[ 0 ] ).toContain( 'Post 4' );
 } );
 
+for ( const key of [ null, 'Enter', 'Space' ] ) {
+	test( `image-video-file: the file plays after ${
+		key || 'a click'
+	} and pauses on the next slide`, async ( { page } ) => {
+		const files = [];
+		page.on( 'request', ( request ) => {
+			if ( request.url().endsWith( '.webm' ) ) {
+				files.push( request.url() );
+			}
+		} );
+		const slider = await open( page, 'image-video-file', 'image-slider' );
+		await slider.press( slider.next );
+		const box = slider.track.locator( '.gslider-embed-video' );
+		const button = box.getByRole( 'button', { name: 'Play video' } );
+		expect( files ).toEqual( [] );
+
+		if ( key ) {
+			await button.focus();
+			await page.keyboard.press( key );
+		} else {
+			await button.click();
+		}
+		const video = box.locator( 'video' );
+		await expect( video ).toHaveJSProperty( 'controls', true );
+		await expect( video ).toBeFocused();
+		await expect
+			.poll( () => video.evaluate( ( { currentTime } ) => currentTime ) )
+			.toBeGreaterThan( 0 );
+		const [ player, frame ] = await Promise.all( [
+			video.boundingBox(),
+			box.boundingBox(),
+		] );
+		expect( player ).toEqual( frame );
+
+		await slider.press( slider.next );
+		await expect( video ).toHaveJSProperty( 'paused', true );
+	} );
+}
+
 test.describe( 'the thumbnails of an image slider', () => {
 	const stripOf = ( slider ) => slider.root.locator( '.gslider-post-thumbs' );
 	const imageOf = ( n ) => [ expect.stringContaining( `Image ${ n }` ) ];

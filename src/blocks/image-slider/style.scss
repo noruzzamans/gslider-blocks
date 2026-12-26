@@ -1,5 +1,6 @@
 @use "../../carousel/styles/caption-position";
 @use "../../carousel/styles/embed-video";
+@use "../../carousel/styles/embed-video-file";
 @use "../../carousel/styles/focus-ring" as *;
 @use "../../carousel/styles/hit-area";
 @use "../../carousel/styles/ken-burns";
@@ -159,6 +160,7 @@
 	}
 
 	@include embed-video.styles;
+	@include embed-video-file.styles;
 	@include caption-position.styles(".gslider-image-slider-content-wrapper", ".gslider-image-item", ".gslider-image-slider-caption");
 
 	&.is-caption-below .gslider-image-slider-content-wrapper .gslider-image-item {

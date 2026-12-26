@@ -26,6 +26,12 @@ const mergeGallerySelection = (
 			videoExternalUrl:
 				existing.videoExternalUrl ?? fresh.videoExternalUrl,
 			videoExternalId: existing.videoExternalId ?? fresh.videoExternalId,
+			...( existing.videoFileUrl && {
+				videoFileUrl: existing.videoFileUrl,
+			} ),
+			...( existing.videoFileId && {
+				videoFileId: existing.videoFileId,
+			} ),
 			...( 'altDecorative' in existing && {
 				altDecorative: existing.altDecorative,
 			} ),

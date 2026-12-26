@@ -173,6 +173,24 @@ for ( const slug of [ 'image-slider', 'logo-carousel' ] ) {
 }
 console.log( 'ok generated image and logo slides have no attachment ids' );
 
+{
+	const videoFileUrl = 'https://example.com/film.mp4';
+	const slide = { ...slideFor( 'image-slider' ), videoSource: 'file' };
+	const { attributes, markup } = await generate( {
+		blockSlug: 'image-slider',
+		slides: [ { ...slide, videoFileUrl, videoFileId: 12 } ],
+	} );
+	const { videoSource, videoFileId } = attributes.images[ 0 ];
+	if (
+		videoSource !== 'file' ||
+		videoFileId !== 12 ||
+		! markup.includes( `data-embed-id="${ videoFileUrl }"` )
+	) {
+		fail( 'image-slider lost the video file of a slide' );
+	}
+	console.log( 'ok image-slider video file' );
+}
+
 for ( const template of listTemplates() ) {
 	let field = null;
 	if ( template.blockSlug === 'image-slider' ) {

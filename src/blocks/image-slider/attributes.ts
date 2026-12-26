@@ -44,6 +44,9 @@ const attributes = {
 				videoSource: { type: 'string' },
 				videoExternalUrl: { type: 'string' },
 				videoExternalId: { type: 'string' },
+				/** Only with the source 'file' */
+				videoFileUrl: { type: 'string' },
+				videoFileId: { type: 'number' },
 			},
 		},
 	},

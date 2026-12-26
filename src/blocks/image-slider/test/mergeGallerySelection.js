@@ -80,6 +80,24 @@ describe( 'Image Slider: a new choice in the gallery', () => {
 		expect( merged[ 1 ] ).not.toHaveProperty( 'slideHash' );
 	} );
 
+	it( 'keeps the video file of a slide beside its other settings', () => {
+		const file = {
+			videoSource: 'file',
+			videoFileUrl: 'https://example.com/film.mp4',
+			videoFileId: 28,
+		};
+		const merged = mergeGallerySelection( [ 1, 2, 3 ].map( fromLibrary ), [
+			{ ...slide, ...file },
+			{ ...slide, id: 2 },
+		] );
+		expect( merged ).toEqual( [
+			{ ...fromLibrary( 1 ), ...SETTINGS, ...file },
+			{ ...fromLibrary( 2 ), ...SETTINGS },
+			fromLibrary( 3 ),
+		] );
+		expect( merged[ 1 ] ).not.toHaveProperty( 'videoFileUrl' );
+	} );
+
 	it( 'keeps a hidden slide hidden, and hides no other', () => {
 		const images = [
 			{ ...slide, hidden: true },

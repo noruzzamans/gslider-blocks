@@ -24,10 +24,16 @@ export interface SliderImage {
 	tooltipText?: string;
 	/** Its own link, without `#`. A slide without one has no such key. */
 	slideHash?: string;
-	/** `html5` for a slide without a video. Slides of older versions have none. */
+	/**
+	 * `youtube`, `vimeo`, `file`, or `html5` for a slide without a video. Slides
+	 * of older versions have none.
+	 */
 	videoSource?: string;
 	videoExternalUrl?: string;
 	videoExternalId?: string;
+	/** The video file. Only a slide with the source `file` has the two. */
+	videoFileUrl?: string;
+	videoFileId?: number;
 }
 
 /** What the controls save where the default does not tell it. */

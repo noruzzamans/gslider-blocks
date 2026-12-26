@@ -275,6 +275,22 @@ const SLIDE = {
 		videoExternalUrl: 'https://www.youtube.com/watch?v=short',
 		videoExternalId: 'short',
 	},
+	videoFile: {
+		id: 27,
+		url: 'https://example.com/film.jpg',
+		alt: 'Our film',
+		videoSource: 'file',
+		videoFileUrl: 'https://example.com/uploads/film.mp4',
+		videoFileId: 28,
+	},
+	videoFileRelative: {
+		id: 29,
+		url: 'https://example.com/relative.jpg',
+		alt: 'No address',
+		videoSource: 'file',
+		videoFileUrl: '/uploads/film.mp4',
+		videoFileId: 28,
+	},
 	videoNoId: {
 		id: 22,
 		url: 'https://example.com/no-id.jpg',
@@ -551,6 +567,26 @@ export const savedCases = [
 	slider( 'videos-in-lightbox', {
 		enableLightbox: onDevices( ...DEVICES ),
 		images: [ SLIDE.youtube, SLIDE.videoWrongId ],
+	} ),
+	slider( 'video-file', {
+		images: [ SLIDE.videoFile, SLIDE.videoFileRelative, SLIDE.youtube ],
+	} ),
+	slider( 'video-file-with-everything', {
+		enableLightbox: onDevices( 'Desktop' ),
+		enableimageLinks: true,
+		enableLazyLoad: true,
+		showCaption: onDevices( ...DEVICES ),
+		showTooltip: true,
+		showThumbnails: onDevices( ...DEVICES ),
+		images: [
+			{
+				...SLIDE.videoFile,
+				link: 'https://example.com/page',
+				caption: 'The film',
+				tooltipText: 'Watch it',
+			},
+			SLIDE.videoFileRelative,
+		],
 	} ),
 	// The places an image is printed: a video, a link, alone, in the lightbox.
 	slider( 'lazy', {

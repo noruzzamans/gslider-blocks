@@ -58,6 +58,7 @@ import { showsPlayPause } from './playPause';
 import { withSlideEffect } from './slideEffect';
 import { hasSlowZoom } from './slowZoom';
 import generateImageSliderStyle from './styling';
+import { isFileVideo } from './videoFile';
 import visibleSlides from './visibleSlides';
 import usePausedPreview from './usePausedPreview';
 import type { Swiper, SwiperOptions } from 'swiper/types';
@@ -764,6 +765,7 @@ export default function Edit( {
 	 */
 	const isLinked = ( item: SliderImage ) =>
 		! isExternalVideo( item ) &&
+		! isFileVideo( item ) &&
 		( ( enableimageLinks && !! item.link ) ||
 			Object.values( enableLightbox || {} ).includes( true ) );
 
@@ -800,7 +802,7 @@ export default function Edit( {
 	 * @return The element to show for it.
 	 */
 	const renderItemMedia = ( item: SliderImage ) => {
-		if ( isExternalVideo( item ) ) {
+		if ( isExternalVideo( item ) || isFileVideo( item ) ) {
 			return (
 				<div className="gslider-embed-video gslider-embed-video-editor">
 					<img

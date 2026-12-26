@@ -10,6 +10,11 @@ import { handleGenerateBlock } from '../../../packages/mcp-server/dist/tools/gen
 
 const IMAGES = '/wp-content/plugins/gslider-blocks/assets/images/patterns';
 
+/** A slide takes only a whole address. server.mjs puts the clip there. */
+const CLIP = `http://127.0.0.1:${
+	process.env.E2E_PORT || '9400'
+}/gslider-e2e/clip.webm`;
+
 const allDevices = ( value ) => ( {
 	Desktop: value,
 	Tablet: value,
@@ -363,6 +368,20 @@ const PAGES = {
 	// From the last slide back to the first, without a loop.
 	'image-rewind': [
 		[ 'image-slider', { infiniteLoop: false, rewind: true } ],
+	],
+	// The second slide plays a video file.
+	'image-video-file': [
+		[
+			'image-slider',
+			{ showThumbnails: allDevices( true ) },
+			SLIDES[ 'image-slider' ]
+				.slice( 0, 3 )
+				.map( ( slide, index ) =>
+					index === 1
+						? { ...slide, videoSource: 'file', videoFileUrl: CLIP }
+						: slide
+				),
+		],
 	],
 	'image-thumbnails': [
 		[ 'image-slider', { showThumbnails: allDevices( true ) } ],
