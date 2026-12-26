@@ -184,6 +184,27 @@ const PAGES = {
 		[ 'image-slider' ],
 		`</div><!-- /wp:group -->${ PARAGRAPH }</div><!-- /wp:group -->`,
 	],
+	// Too few slides for a loop: at every width, and on the desktop only.
+	'image-few-slides': [
+		[
+			'image-slider',
+			{
+				infiniteLoop: true,
+				carouselPerColumn: { Desktop: 2, Tablet: 2, Mobile: '1.2' },
+			},
+			SLIDES[ 'image-slider' ].slice( 0, 2 ),
+		],
+	],
+	'image-loop-or-rewind': [
+		[
+			'image-slider',
+			{
+				infiniteLoop: true,
+				carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+			},
+			SLIDES[ 'image-slider' ].slice( 0, 3 ),
+		],
+	],
 	// Nothing but the links in the slides takes the keyboard focus.
 	...Object.fromEntries(
 		[ 1, 3 ].flatMap( ( count ) =>

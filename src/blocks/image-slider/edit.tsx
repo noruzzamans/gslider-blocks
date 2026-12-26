@@ -25,6 +25,7 @@ import { resolveAlt } from '@Carousel/imageAlt';
 import SwitchToBlockSettings from '@Utils/switchToBlockSettings';
 import SwitcherControl from '@Components/switcher-control';
 import InputControls from '@Components/input-control';
+import { fitLoop, keepSwipeInOrder } from '@Carousel/fitColumns';
 import { IMAGE_SLIDER_VIDEO_SOURCE } from '@Constants';
 import Inspector from './inspector';
 import SlideTextPopover from './components/SlideTextPopover';
@@ -374,11 +375,20 @@ export default function Edit( {
 			},
 		};
 
+		// Rewind where a loop has too few slides, as on the page.
+		const settings = swiperSettings as SwiperOptions;
+		settings.breakpoints = fitLoop(
+			settings.breakpoints,
+			settings,
+			images.length
+		);
+
 		// Initialize new Swiper instance
 		swiperInstanceRef.current = new window.Swiper(
 			swiperContainerRef.current,
-			swiperSettings as SwiperOptions
+			settings
 		);
+		keepSwipeInOrder( swiperInstanceRef.current );
 
 		// Cleanup on unmount or before re-initialization
 		return () => {

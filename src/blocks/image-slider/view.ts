@@ -1,6 +1,7 @@
 /* global Swiper, refreshFsLightbox */
 /* eslint-disable import/no-unresolved */
 import { initEmbedVideos, stopEmbedAutoplay } from '@Carousel/embedVideo';
+import { fitLoop, keepSwipeInOrder } from '@Carousel/fitColumns';
 import initFocusHold from '@Carousel/focusHold';
 import { keepFocusedSlideInView } from '@Carousel/focusScroll';
 import hasKeyboardControls from '@Carousel/keyboardControls';
@@ -34,10 +35,19 @@ import {
 	watchFocus,
 } from './keyboard';
 import { bindImageLightbox } from './lightbox';
+import keepLoopOrder from './loopOrder';
 
 // Without arrows and bullets the links in the slides are the only way for the
 // keyboard to get to the other images.
 const reachAll = ( swiper: SwiperInstance ) => ! hasKeyboardControls( swiper );
+
+// Without the blank slides Swiper may add, and the slides of a slider inside.
+const countSlides = ( swiperEl: SwiperElement ) =>
+	[
+		...( swiperEl.querySelector( '.swiper-wrapper' )?.children ?? [] ),
+	].filter( ( child ) =>
+		child.matches( '.swiper-slide:not(.swiper-slide-blank)' )
+	).length;
 
 document.addEventListener( 'DOMContentLoaded', () => {
 	/**
@@ -205,6 +215,13 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			};
 		}
 
+		// Rewind where a loop has too few slides. fitLoop() reads the effect.
+		settings.breakpoints = fitLoop(
+			settings.breakpoints,
+			settings,
+			countSlides( swiperEl )
+		);
+
 		// Swiper moves to a slide that gets the focus, unless it knows that the
 		// slide is in view next to the active one.
 		settings.watchSlidesProgress = true;
@@ -218,6 +235,8 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		// holds the slider, such as the open lightbox.
 		const isHeld = getMotionControl( swiperEl, false ).hasMotion();
 		const swiper = new Swiper( swiperEl, settings );
+		keepSwipeInOrder( swiper );
+		keepLoopOrder( swiper );
 
 		if ( isHeld ) {
 			swiper.autoplay?.stop();

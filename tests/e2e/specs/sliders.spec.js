@@ -873,6 +873,63 @@ test.describe( 'an image slider with autoplay stands still', () => {
 	} );
 } );
 
+test.describe( 'an image slider with too few slides for a loop', () => {
+	// Every slide of the slider, in the order of the page.
+	const order = ( slider ) =>
+		slider.track
+			.locator( '.swiper-slide img' )
+			.evaluateAll( ( images ) => images.map( ( { alt } ) => alt ) );
+	let messages;
+
+	test.beforeEach( ( { page } ) => {
+		messages = [];
+		page.on( 'console', ( message ) => messages.push( message.text() ) );
+	} );
+	test.afterEach( () => {
+		expect( messages.join() ).not.toContain( 'Swiper' );
+	} );
+
+	test( 'shows them all in their order', async ( { page } ) => {
+		const slider = await open( page, 'image-few-slides', 'image-slider' );
+		expect( await slider.view() ).toHaveLength( 2 );
+		expect( await order( slider ) ).toEqual( [ 'Image 1', 'Image 2' ] );
+		await expect( slider.next ).toBeHidden();
+	} );
+
+	test( 'goes from the last one to the first', async ( { page } ) => {
+		await page.setViewportSize( { width: 390, height: 900 } );
+		const slider = await open( page, 'image-few-slides', 'image-slider' );
+		const first = await slider.view();
+		expect( first ).toEqual( [ expect.stringContaining( 'Image 1' ) ] );
+		// A long swipe stops at the last slide.
+		const last = await slider.swipe();
+		expect( last ).toEqual( [ expect.stringContaining( 'Image 2' ) ] );
+		expect( await slider.press( slider.next ) ).toEqual( first );
+		expect( await slider.press( slider.next ) ).toEqual( last );
+		expect( await slider.press( slider.next ) ).toEqual( first );
+	} );
+
+	test( 'keeps their order after a resize', async ( { page } ) => {
+		const slider = await open(
+			page,
+			'image-loop-or-rewind',
+			'image-slider'
+		);
+		const names = [ 'Image 1', 'Image 2', 'Image 3' ];
+		// One press more each time, so the loop is left at different slides.
+		for ( const presses of [ 1, 2, 3 ] ) {
+			await page.setViewportSize( { width: 390, height: 900 } );
+			expect( await slider.view() ).toHaveLength( 1 );
+			for ( let i = 0; i < presses; i++ ) {
+				await slider.press( slider.next );
+			}
+			await page.setViewportSize( { width: 1280, height: 900 } );
+			await expect.poll( () => slider.inView() ).toHaveLength( 3 );
+			expect( await order( slider ) ).toEqual( names );
+		}
+	} );
+} );
+
 test( 'Tab goes to the links of the image slides in view only', async ( {
 	page,
 	browserName,

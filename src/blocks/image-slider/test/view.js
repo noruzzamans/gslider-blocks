@@ -164,7 +164,7 @@ afterEach( () => {
 
 describe( 'view script of the Image Slider', () => {
 	it.each( VERSIONS )( 'hands Swiper what %s saved', ( file ) => {
-		const wrapper = load( saved( file, { delay: 3000 } ) );
+		const wrapper = load( saved( file, { delay: 3000, loop: false } ) );
 		const settings = JSON.parse( wrapper.dataset.swiperSettings );
 
 		expect( created ).toHaveLength( 1 );
@@ -447,6 +447,125 @@ describe( 'view script of the Image Slider', () => {
 		).toEqual( slides.map( ( slide, index ) => index === 1 ) );
 		press( 'Enter' );
 		expect( wrapper.querySelectorAll( '[inert]' ) ).toHaveLength( 2 );
+	} );
+
+	describe( 'with a loop', () => {
+		/**
+		 * Loads a slider with six slides.
+		 *
+		 * @param {Object} columns `slidesPerView` by breakpoint.
+		 * @param {Object} change  Swiper settings to replace.
+		 */
+		const loadLoop = ( columns, change = {} ) => {
+			const page = document.createElement( 'div' );
+			page.innerHTML = saved( '1.2.3-default.html', {
+				loop: true,
+				...change,
+			} );
+			const { dataset } = page.firstChild;
+			const settings = JSON.parse( dataset.swiperSettings );
+			Object.entries( columns ).forEach( ( [ width, slidesPerView ] ) => {
+				Object.assign( settings.breakpoints[ width ], {
+					slidesPerView,
+					...change.breakpoint,
+				} );
+			} );
+			dataset.swiperSettings = JSON.stringify( settings );
+			return load( page.innerHTML );
+		};
+		const modes = ( { settings } = last() ) =>
+			Object.values( settings.breakpoints ).map( ( { loop, rewind } ) => {
+				expect( rewind ).toBe( ! loop );
+				return loop ? 'loop' : 'rewind';
+			} );
+		const LOOP = [ 'loop', 'loop', 'loop' ];
+
+		it( 'loops with enough slides', () => {
+			loadLoop( { 0: 1, 768: '2', 1025: 5 } );
+			expect( modes() ).toEqual( LOOP );
+		} );
+
+		it( 'rewinds only where there are too few slides', () => {
+			loadLoop( { 0: 1, 768: '5.2', 1025: 6 } );
+			expect( modes() ).toEqual( [ 'loop', 'rewind', 'rewind' ] );
+			// Also when the slider is created again.
+			changeMotion( true );
+			changeMotion( false );
+			expect( created ).toHaveLength( 2 );
+			expect( modes() ).toEqual( [ 'loop', 'rewind', 'rewind' ] );
+		} );
+
+		it( 'counts centred slides and the step', () => {
+			const columns = { 0: 1, 768: 3, 1025: 4 };
+			loadLoop( columns );
+			expect( modes() ).toEqual( LOOP );
+			loadLoop( { ...columns, 1025: 5 }, { centeredSlides: true } );
+			expect( modes() ).toEqual( LOOP );
+			loadLoop( { ...columns, 1025: '4.5' }, { centeredSlides: true } );
+			expect( modes() ).toEqual( LOOP );
+			loadLoop( { ...columns, 1025: '5.5' }, { centeredSlides: true } );
+			expect( modes() ).toEqual( [ 'loop', 'loop', 'rewind' ] );
+			loadLoop( columns, { breakpoint: { slidesPerGroup: 2 } } );
+			expect( modes() ).toEqual( LOOP );
+			loadLoop( columns, { breakpoint: { slidesPerGroup: 4 } } );
+			expect( modes() ).toEqual( [ 'rewind', 'rewind', 'rewind' ] );
+		} );
+
+		it( 'does not count blank slides and those of a slider inside', () => {
+			const slides = ( name, count ) =>
+				`<div class="swiper-slide ${ name }"></div>`.repeat( count );
+			load(
+				saved( '1.2.3-default.html', { loop: true } ).replace(
+					/(<div class="swiper-wrapper">).*/s,
+					`$1<div class="swiper-slide"><div class="swiper"><div class="swiper-wrapper">${ slides(
+						'',
+						3
+					) }</div></div></div>${ slides(
+						'swiper-slide-blank',
+						2
+					) }</div></div></div>`
+				)
+			);
+			expect( modes() ).toEqual( [ 'rewind', 'rewind', 'rewind' ] );
+		} );
+
+		it( 'stops a long swipe at the last slide while it rewinds', () => {
+			loadLoop( { 1025: 6 } );
+			const swipe = ( rewind, isEnd ) => {
+				const { swiper } = last();
+				Object.assign( swiper, { isEnd: false, isBeginning: true } );
+				swiper.params.rewind = rewind;
+				swiper.emit( 'touchStart' );
+				swiper.isEnd = isEnd;
+				swiper.emit( 'touchEnd' );
+				return swiper.isEnd;
+			};
+			expect( swipe( true, true ) ).toBe( false );
+			expect( swipe( false, true ) ).toBe( true );
+			changeMotion( true );
+			changeMotion( false );
+			expect( swipe( true, true ) ).toBe( false );
+		} );
+
+		it( 'puts the slides back in order before a width without a loop', () => {
+			// The test window is 1024 pixels wide.
+			const resize = ( columns, loop, offsetWidth = 600 ) => {
+				loadLoop( columns );
+				const { swiper } = last();
+				swiper.params.loop = loop;
+				swiper.loopDestroy = jest.fn();
+				Object.defineProperty( swiper.el, 'offsetWidth', {
+					value: offsetWidth,
+				} );
+				swiper.emit( 'beforeResize' );
+				return swiper.loopDestroy.mock.calls.length;
+			};
+			expect( resize( { 768: 6 }, true ) ).toBe( 1 );
+			expect( resize( { 768: 6 }, false ) ).toBe( 0 );
+			expect( resize( { 1025: 6 }, true ) ).toBe( 0 );
+			// Hidden, as in a closed tab.
+			expect( resize( { 768: 6 }, true, 0 ) ).toBe( 0 );
+		} );
 	} );
 
 	it( 'registers a slider once', () => {
