@@ -2573,6 +2573,8 @@ var attributes = {
         alt: { type: "string" },
         /** Saved with an empty alt, unless the image is a link */
         altDecorative: { type: "boolean" },
+        /** Keeps its caption and alt when the gallery is opened again */
+        textEdited: { type: "boolean" },
         link: { type: "string" },
         caption: { type: "string" },
         tooltipText: { type: "string" },

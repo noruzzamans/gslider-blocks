@@ -28,6 +28,9 @@
       "altDecorative": {
         "type": "boolean"
       },
+      "textEdited": {
+        "type": "boolean"
+      },
       "link": {
         "type": "string"
       },
@@ -262,6 +265,9 @@
             "type": "string"
           },
           "altDecorative": {
+            "type": "boolean"
+          },
+          "textEdited": {
             "type": "boolean"
           },
           "link": {
