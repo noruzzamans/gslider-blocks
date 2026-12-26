@@ -25,6 +25,12 @@ const BLOCKS = [
 	'testimonial',
 ];
 
+const sameOnAll = ( value ) => ( {
+	Desktop: value,
+	Tablet: value,
+	Mobile: value,
+} );
+
 const signIn = async ( page, user = 'e2e' ) => {
 	// The styles of WooCommerce's own blocks are some 1,400 requests. While
 	// they fill the queue, the browser drops others, a save among them.
@@ -993,187 +999,201 @@ test( 'the caption and the alt text of a slide are edited with the keyboard', as
 	expect( await images() ).toEqual( after );
 } );
 
-test( 'the Classic preset of the image slider looks the same in the editor and on the page', async ( {
-	page,
-} ) => {
-	await openEditor( page, '/wp-admin/post-new.php' );
-	await page.evaluate( () => {
-		const { createBlock } = window.wp.blocks;
-		const { dispatch } = window.wp.data;
-		const images = [ 1, 2, 3, 4, 5 ].map( ( id ) => ( {
-			id,
-			url: `/wp-content/plugins/gslider-blocks/assets/images/patterns/product-${ id }.svg`,
-			alt: `Alt ${ id }`,
-			caption: `Caption ${ id }`,
-		} ) );
-		// A dark part of the page with light text.
-		dispatch( 'core/block-editor' ).insertBlock(
-			createBlock(
-				'core/group',
-				{
-					style: {
-						color: { background: '#101010', text: '#fafafa' },
-					},
-				},
-				[ createBlock( 'gslider-blocks/image-slider', { images } ) ]
-			)
-		);
-		dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
-	} );
-	const slider = () =>
-		page.evaluate( () => {
-			const [ group ] = window.wp.data
-				.select( 'core/block-editor' )
-				.getBlocks();
-			const [ { clientId, attributes } ] = group.innerBlocks;
-			return { clientId, attributes };
-		} );
-	const { clientId } = await slider();
-	await page.evaluate(
-		( id ) =>
-			window.wp.data.dispatch( 'core/block-editor' ).selectBlock( id ),
-		clientId
-	);
-	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
-	const settings = page.locator( '.block-editor-block-inspector' );
-	const wrapper = '.gslider-image-slider-wrapper';
-	const text = 'rgb(250, 250, 250)';
-	await expect( canvas.locator( '.swiper-initialized' ) ).toHaveCount( 1 );
-	await settings
-		.getByRole( 'button', { name: 'Presets', exact: true } )
-		.click();
-
-	// One click, and one step back.
-	const before = ( await slider() ).attributes;
-	const classic = settings.getByText( 'Classic', { exact: true } );
-	await classic.click();
-	await expect( canvas.locator( wrapper ) ).toHaveClass(
-		/is-preset-classic/
-	);
-	await page.getByRole( 'button', { name: 'Undo', exact: true } ).click();
-	await expect( canvas.locator( wrapper ) ).not.toHaveClass( /is-preset-/ );
-	await expect
-		.poll( async () => ( await slider() ).attributes )
-		.toEqual( before );
-	await classic.click();
-
-	const look = async ( root ) => {
-		await expect( root.locator( '.swiper-initialized' ) ).toHaveCount( 1 );
-		return root.locator( wrapper ).evaluate( ( element ) => {
-			const find = ( selector ) => element.querySelector( selector );
-			const styleOf = ( selector ) =>
-				element.ownerDocument.defaultView.getComputedStyle(
-					find( selector )
-				);
-			const box = ( selector ) =>
-				find( selector ).getBoundingClientRect();
-			const [ image, caption, line, back, next ] = [
-				'.gslider-image-item',
+/*
+ * One entry per preset of the image slider. A row is a selector in the slider, a
+ * CSS property, and its value at 1280, 820 and 390 px, or one value for all.
+ */
+const LIGHT_TEXT = 'rgb(250, 250, 250)';
+const IMAGE_SLIDER_PRESETS = {
+	Classic: {
+		look: [
+			[ '', '--gslider-per-view', '3', '2', '1.2' ],
+			[ '.gslider-image-item', 'aspect-ratio', '4 / 3' ],
+			[ '.gslider-image-item', 'border-radius', '6px' ],
+			[ '.gslider-image-slider-caption', 'color', LIGHT_TEXT ],
+			[ '.gslider-image-slider-caption', 'text-align', 'start' ],
+			[
 				'.gslider-image-slider-caption',
-				'.swiper-pagination',
-				'.swiper-button-prev',
-				'.swiper-button-next',
-			].map( box );
-			const frame = element.getBoundingClientRect();
-			return {
-				columns: Number( ( frame.width / image.width ).toFixed( 1 ) ),
-				ratio: Number( ( image.width / image.height ).toFixed( 2 ) ),
-				textBelow: Math.round( caption.top - image.bottom ),
-				textAtStart: Math.round( caption.left - image.left ),
-				lineHeight: line.height,
-				lineToArrows: Math.round( back.left - line.right ),
-				lineInTheMiddle:
-					Math.abs( line.top + 1 - ( next.top + next.height / 2 ) ) <=
-					1,
-				arrows: [ back.width, next.height ],
-				colors: [
-					styleOf( '.gslider-image-slider-caption' ).color,
-					styleOf( '.swiper-button-next' ).color,
-					styleOf( '.swiper-pagination-progressbar-fill' )
-						.backgroundColor,
-				],
-			};
-		} );
-	};
-	const design = {
-		ratio: 1.33,
-		textBelow: 0,
-		textAtStart: 0,
-		lineHeight: 2,
-		lineToArrows: 28,
-		lineInTheMiddle: true,
-		arrows: [ 44, 44 ],
-		colors: [ text, text, text ],
-	};
-	// The gaps make the number of columns a little larger.
-	await expect
-		.poll( () => look( canvas ) )
-		.toEqual( { ...design, columns: 3.3 } );
+				'font-size',
+				'17px',
+				'17px',
+				'16px',
+			],
+			[ '.swiper-button-next', 'color', LIGHT_TEXT ],
+			[ '.swiper-button-next', 'width', '44px' ],
+			// The line stands beside the arrows, in the middle of their height.
+			[ '.swiper-pagination', 'height', '2px' ],
+			[ '.swiper-pagination', 'bottom', '21px' ],
+			[ '.swiper-pagination', 'left', '0px' ],
+			[ '.swiper-pagination', 'right', '124px' ],
+			[
+				'.swiper-pagination-progressbar-fill',
+				'background-color',
+				LIGHT_TEXT,
+			],
+		],
+		changes: {
+			imageCaptionColor: '#ff0000',
+			navigationArrowColor: '#00ff00',
+			paginationProgressbarBGActiveColor: '#0000ff',
+			paginationProgressbarHeight: sameOnAll( '6' ),
+		},
+		changed: [
+			[ '.gslider-image-slider-caption', 'color', 'rgb(255, 0, 0)' ],
+			[ '.swiper-button-next', 'color', 'rgb(0, 255, 0)' ],
+			[
+				'.swiper-pagination-progressbar-fill',
+				'background-color',
+				'rgb(0, 0, 255)',
+			],
+			[ '.swiper-pagination', 'height', '6px' ],
+		],
+	},
+};
 
-	const publish = () =>
-		page.evaluate( async () => {
-			const { dispatch, select } = window.wp.data;
-			dispatch( 'core/editor' ).editPost( {
-				title: 'Classic',
-				status: 'publish',
+for ( const [ name, { look, changes, changed } ] of Object.entries(
+	IMAGE_SLIDER_PRESETS
+) ) {
+	test( `the preset ${ name } of the image slider is the same in the editor and on the page`, async ( {
+		page,
+	} ) => {
+		// The canvas beside the sidebar is as wide as a desktop.
+		await page.setViewportSize( { width: 1600, height: 900 } );
+		await openEditor( page, '/wp-admin/post-new.php' );
+		const id = await page.evaluate( () => {
+			const { createBlock } = window.wp.blocks;
+			const { dispatch } = window.wp.data;
+			const slider = createBlock( 'gslider-blocks/image-slider', {
+				images: [ 1, 2, 3, 4, 5 ].map( ( number ) => ( {
+					id: number,
+					url: `/wp-content/plugins/gslider-blocks/assets/images/patterns/product-${ number }.svg`,
+					alt: `Alt ${ number }`,
+					caption: `Caption ${ number }`,
+					buttonText: 'More',
+					buttonLink: '/ready/',
+				} ) ),
 			} );
-			await dispatch( 'core/editor' ).savePost();
-			return select( 'core/editor' ).getCurrentPost();
+			// A dark part of the page with light text.
+			const color = { background: '#101010', text: '#fafafa' };
+			dispatch( 'core/block-editor' ).insertBlock(
+				createBlock( 'core/group', { style: { color } }, [ slider ] )
+			);
+			dispatch( 'core/block-editor' ).selectBlock( slider.clientId );
+			dispatch( 'core/edit-post' ).openGeneralSidebar(
+				'edit-post/block'
+			);
+			return slider.clientId;
 		} );
-	const { id, link } = await publish();
-	for ( const [ width, columns ] of [
-		[ 1280, 3.3 ],
-		[ 820, 2.1 ],
-		[ 390, 1.2 ],
-	] ) {
-		await page.setViewportSize( { width, height: 900 } );
-		await page.goto( link );
-		await expect
-			.poll( () => look( page ) )
-			.toEqual( { ...design, columns } );
-		expect(
-			await page.evaluate(
-				() =>
-					document.documentElement.scrollWidth -
-					document.documentElement.clientWidth
-			)
-		).toBe( 0 );
-	}
+		const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+		const settings = page.locator( '.block-editor-block-inspector' );
+		const wrapper = '.gslider-image-slider-wrapper';
+		const attributes = () =>
+			page.evaluate(
+				( block ) =>
+					window.wp.data
+						.select( 'core/block-editor' )
+						.getBlockAttributes( block ),
+				id
+			);
+		const expectLook = async ( root, rows, column = 0 ) => {
+			await expect( root.locator( '.swiper-initialized' ) ).toHaveCount(
+				1
+			);
+			await expect
+				.poll( () =>
+					root
+						.locator( wrapper )
+						.evaluate(
+							( element, wanted ) =>
+								wanted.map( ( [ selector, property ] ) => [
+									selector,
+									property,
+									element.ownerDocument.defaultView
+										.getComputedStyle(
+											selector
+												? element.querySelector(
+														selector
+												  )
+												: element
+										)
+										.getPropertyValue( property ),
+								] ),
+							rows
+						)
+				)
+				.toEqual(
+					rows.map( ( [ selector, property, ...values ] ) => [
+						selector,
+						property,
+						values[ column ] ?? values[ 0 ],
+					] )
+				);
+		};
+		const publish = () =>
+			page.evaluate( async () => {
+				const { dispatch, select } = window.wp.data;
+				dispatch( 'core/editor' ).editPost( {
+					title: 'Preset',
+					status: 'publish',
+				} );
+				await dispatch( 'core/editor' ).savePost();
+				return select( 'core/editor' ).getCurrentPost();
+			} );
 
-	// What the sidebar sets afterwards wins.
-	await page.setViewportSize( { width: 1280, height: 900 } );
-	await page.goto( `/wp-admin/post.php?post=${ id }&action=edit` );
-	await editorReady( page );
-	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
-	await page.evaluate(
-		( block ) => {
+		// One click, and one step back.
+		await expect( canvas.locator( '.swiper-initialized' ) ).toHaveCount(
+			1
+		);
+		await settings
+			.getByRole( 'button', { name: 'Presets', exact: true } )
+			.click();
+		const before = await attributes();
+		const preset = settings.getByText( name, { exact: true } );
+		await preset.click();
+		await expect( canvas.locator( wrapper ) ).toHaveClass( /is-preset-/ );
+		await page.getByRole( 'button', { name: 'Undo', exact: true } ).click();
+		await expect( canvas.locator( wrapper ) ).not.toHaveClass(
+			/is-preset-/
+		);
+		await expect.poll( attributes ).toEqual( before );
+		await preset.click();
+		await expectLook( canvas, look );
+
+		const post = await publish();
+		for ( const [ column, width ] of [ 1280, 820, 390 ].entries() ) {
+			await page.setViewportSize( { width, height: 900 } );
+			await page.goto( post.link );
+			await expectLook( page, look, column );
+			expect(
+				await page.evaluate(
+					() =>
+						document.documentElement.scrollWidth -
+						document.documentElement.clientWidth
+				)
+			).toBe( 0 );
+		}
+
+		// What the sidebar sets afterwards wins.
+		await page.setViewportSize( { width: 1600, height: 900 } );
+		await page.goto( `/wp-admin/post.php?post=${ post.id }&action=edit` );
+		await editorReady( page );
+		await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount(
+			0
+		);
+		await page.evaluate( ( values ) => {
 			const { dispatch, select } = window.wp.data;
 			const [ group ] = select( 'core/block-editor' ).getBlocks();
 			dispatch( 'core/block-editor' ).updateBlockAttributes(
 				group.innerBlocks[ 0 ].clientId,
-				block
+				values
 			);
-		},
-		{
-			imageCaptionColor: '#ff0000',
-			navigationArrowColor: '#00ff00',
-			paginationProgressbarBGActiveColor: '#0000ff',
-			paginationProgressbarHeight: {
-				Desktop: '6',
-				Tablet: '6',
-				Mobile: '6',
-			},
-		}
-	);
-	const changed = {
-		lineHeight: 6,
-		colors: [ 'rgb(255, 0, 0)', 'rgb(0, 255, 0)', 'rgb(0, 0, 255)' ],
-	};
-	await expect.poll( () => look( canvas ) ).toMatchObject( changed );
-	await publish();
-	await page.goto( link );
-	await expect.poll( () => look( page ) ).toMatchObject( changed );
-} );
+		}, changes );
+		await expectLook( canvas, changed );
+		await publish();
+		await page.goto( post.link );
+		await expectLook( page, changed );
+	} );
+}
 
 test( 'the thumbnails of an image slider are turned on in its settings', async ( {
 	page,
