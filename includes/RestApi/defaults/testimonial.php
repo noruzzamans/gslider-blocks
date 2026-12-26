@@ -39,6 +39,7 @@ return [
 			'authorName' => 'Alex Hunter',
 			'authorDesignation' => 'Software Engineer, Google',
 			'reviewDate' => 'March 2026',
+			'reviewLink' => '',
 			'authorImage' => [
 				'url' => '',
 				'id' => '',
@@ -115,6 +116,7 @@ return [
 			'authorName' => 'Jane Smith',
 			'authorDesignation' => 'UX Designer, Google',
 			'reviewDate' => 'February 2026',
+			'reviewLink' => '',
 			'authorImage' => [
 				'url' => '',
 				'id' => '',
@@ -191,6 +193,7 @@ return [
 			'authorName' => 'Michael Brown',
 			'authorDesignation' => 'Senior Software Engineer, Google',
 			'reviewDate' => 'January 2026',
+			'reviewLink' => '',
 			'authorImage' => [
 				'url' => '',
 				'id' => '',
@@ -285,6 +288,7 @@ return [
 		'Mobile' => 1000,
 	],
 	'infiniteLoop' => true,
+	'enablePreloader' => false,
 	'allowTouchMove' => true,
 	'pauseOnHover' => false,
 	'stopOnLastSlide' => false,
@@ -651,6 +655,60 @@ return [
 	'reviewDateColorSwitcher' => 'normal',
 	'reviewDateColor' => '',
 	'reviewDateColorHover' => '',
+	'showReviewLink' => [
+		'Desktop' => true,
+		'Tablet' => true,
+		'Mobile' => true,
+	],
+	'reviewLinkText' => 'Read review',
+	'reviewLinkFontFamily' => '',
+	'reviewLinkFontSize' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'reviewLinkFontSizeUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'reviewLinkFontWeight' => '',
+	'reviewLinkFontStyle' => '',
+	'reviewLinkTextTransform' => '',
+	'reviewLinkTextDecoration' => '',
+	'reviewLinkLineHeight' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'reviewLinkLineHeightUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'reviewLinkLetterSpacing' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'reviewLinkLetterSpacingUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'reviewLinkWordSpacing' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'reviewLinkWordSpacingUnits' => [
+		'Desktop' => 'px',
+		'Tablet' => 'px',
+		'Mobile' => 'px',
+	],
+	'reviewLinkColorSwitcher' => 'normal',
+	'reviewLinkColor' => '',
+	'reviewLinkColorHover' => '',
 	'authorImageSize' => [
 		'Desktop' => '80',
 		'Tablet' => '64',

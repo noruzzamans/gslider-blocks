@@ -1,6 +1,7 @@
 import { RichText, useBlockProps } from '@wordpress/block-editor';
 import renderSVG from '@Utils/savedIcon';
 import { normalizeContentOrder } from './content-order';
+import { getReviewLinkHref } from './review-link';
 
 /**
  * Saves the Testimonial Slider block's static markup and Swiper configuration.
@@ -35,6 +36,8 @@ export default function Save( { attributes } ) {
 		showAuthorName,
 		showAuthorDesignation,
 		showReviewDate,
+		showReviewLink,
+		reviewLinkText,
 		showTestimonialTitle,
 		showTestimonialText,
 		showAuthorImage,
@@ -70,7 +73,13 @@ export default function Save( { attributes } ) {
 		direction,
 		layoutHeightSwitcher,
 		contentOrder,
+		enablePreloader,
 	} = attributes;
+
+	const anyReviewLinkEnabled =
+		!! showReviewLink?.Desktop ||
+		!! showReviewLink?.Tablet ||
+		!! showReviewLink?.Mobile;
 
 	const normalizedContentOrder = normalizeContentOrder( contentOrder );
 
@@ -83,7 +92,9 @@ export default function Save( { attributes } ) {
 			showPagination?.Mobile
 				? 'has-pagination'
 				: ''
-		}${ trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : '' }`,
+		}${ enablePreloader ? ' has-preloader' : '' }${
+			trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : ''
+		}`,
 		...( globalID ? { id: globalID } : {} ),
 	} );
 
@@ -339,6 +350,10 @@ export default function Save( { attributes } ) {
 			<div className="swiper">
 				<div className="swiper-wrapper">
 					{ sliderItems.map( ( item ) => {
+						const reviewLinkHref =
+							anyReviewLinkEnabled &&
+							!! reviewLinkText?.trim() &&
+							getReviewLinkHref( item.reviewLink );
 						const renderGroupMap = {
 							quote:
 								showQuoteIcon && quoteIconAlign !== 'none' ? (
@@ -482,6 +497,18 @@ export default function Save( { attributes } ) {
 												/>
 											</div>
 										) }
+										{ reviewLinkHref && (
+											<div className="gslider-testimonial-review-link-wrapper">
+												<a
+													className="gslider-testimonial-review-link"
+													href={ reviewLinkHref }
+													target="_blank"
+													rel="noopener noreferrer"
+												>
+													{ reviewLinkText }
+												</a>
+											</div>
+										) }
 									</div>
 								</div>
 							),
@@ -591,6 +618,9 @@ export default function Save( { attributes } ) {
 						</>
 					) }
 			</div>
+			{ enablePreloader && (
+				<span className="gslider-preloader" aria-hidden="true"></span>
+			) }
 			{ anyNavigationEnabled &&
 				! navigationArrowsIconSwitcher &&
 				navigationArrowPositionType === 'outside' && (
