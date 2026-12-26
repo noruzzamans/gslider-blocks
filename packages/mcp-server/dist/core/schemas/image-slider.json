@@ -17,7 +17,7 @@
       "creative"
     ]
   },
-  "totalAttributes": 484,
+  "totalAttributes": 488,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -244,6 +244,11 @@
       "none",
       "in",
       "out"
+    ],
+    "lightboxCaption": [
+      "",
+      "show",
+      "hide"
     ],
     "navigationArrowBorder": [
       "none",
@@ -703,6 +708,38 @@
         "Desktop": false,
         "Tablet": false,
         "Mobile": false
+      }
+    },
+    "lightboxCaption": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "lightboxCounter": {
+      "type": "object",
+      "default": {
+        "Desktop": true,
+        "Tablet": true,
+        "Mobile": true
+      }
+    },
+    "lightboxThumbnails": {
+      "type": "object",
+      "default": {
+        "Desktop": true,
+        "Tablet": true,
+        "Mobile": true
+      }
+    },
+    "lightboxZoom": {
+      "type": "object",
+      "default": {
+        "Desktop": true,
+        "Tablet": true,
+        "Mobile": true
       }
     },
     "showTooltip": {
