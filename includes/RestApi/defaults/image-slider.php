@@ -1217,4 +1217,40 @@ return [
 	'globalBoxShadowCssValue' => '',
 	'globalBoxShadowHoverValues' => [],
 	'globalBoxShadowHoverCssValue' => '',
+	'showThumbnails' => [
+		'Desktop' => false,
+		'Tablet' => false,
+		'Mobile' => false,
+	],
+	'thumbnailPosition' => [
+		'Desktop' => 'below',
+		'Tablet' => 'below',
+		'Mobile' => 'below',
+	],
+	'thumbnailsPerView' => [
+		'Desktop' => 6,
+		'Tablet' => 5,
+		'Mobile' => 4,
+	],
+	'thumbnailGap' => [
+		'Desktop' => 10,
+		'Tablet' => 10,
+		'Mobile' => 8,
+	],
+	'thumbnailHeight' => [
+		'Desktop' => 72,
+		'Tablet' => 64,
+		'Mobile' => 48,
+	],
+	'thumbnailBorderRadius' => [
+		'Desktop' => 8,
+		'Tablet' => 8,
+		'Mobile' => 8,
+	],
+	'thumbnailInactiveOpacity' => [
+		'Desktop' => 0.6,
+		'Tablet' => 0.6,
+		'Mobile' => 0.6,
+	],
+	'thumbnailActiveBorderColor' => '',
 ];
