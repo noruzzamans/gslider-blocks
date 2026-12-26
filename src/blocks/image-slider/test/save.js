@@ -1,0 +1,365 @@
+/**
+ * The markup a slider leaves in the post. The editor calls a block invalid when
+ * save() prints something else for the same attributes, so the markup of
+ * settings that exist must not change.
+ *
+ * The files in fixtures/save are never edited. Before save() changes on
+ * purpose, they are copied to the old content the block has to open, and then
+ * deleted, so that this test writes them again.
+ */
+
+/**
+ * External dependencies
+ */
+const path = require( 'path' );
+
+/**
+ * Internal dependencies
+ */
+import iconLibrary from '../../../../assets/icon-library/font-awesome.json';
+import attributes from '../attributes';
+import metadata from '../block.json';
+import save from '../save';
+import styling from '../styling';
+import cases, { savedCases } from './fixtures/cases';
+import { expectFrozenFile } from '../../../test/helpers/frozenFile';
+import {
+	openSavedContent,
+	registerForTest,
+	serializedBlock,
+} from '../../../test/helpers/savedContent';
+
+const ALL_DEVICES = { Desktop: true, Tablet: true, Mobile: true };
+
+/**
+ * The HTML of a slider with one image, as an element.
+ *
+ * @param {Object} image    The image.
+ * @param {Object} settings Attributes of the block.
+ * @return {Element} The wrapper.
+ */
+const wrapperWith = ( image, settings ) => {
+	const element = document.createElement( 'div' );
+	element.innerHTML = serializedBlock( metadata.name, {
+		images: [ { id: 1, url: 'https://example.com/1.jpg', ...image } ],
+		...settings,
+	} );
+	return element.firstElementChild;
+};
+
+describe( 'Image Slider save', () => {
+	beforeAll( () => registerForTest( { metadata, attributes, save } ) );
+
+	afterEach( () => {
+		delete window.gsliderSavedIcons;
+	} );
+
+	// The helper throws when the text differs.
+	// eslint-disable-next-line jest/expect-expect
+	it.each( savedCases )( 'prints the frozen markup: $name', ( item ) => {
+		// Where save() looks for the icons.
+		window.gsliderSavedIcons = {
+			library: item.hasIconLibrary === false ? null : iconLibrary,
+			hasRequested: true,
+		};
+		expectFrozenFile(
+			path.join( __dirname, 'fixtures', 'save', `${ item.name }.html` ),
+			serializedBlock( metadata.name, item.attributes )
+		);
+	} );
+
+	it.each( [
+		[ 'a button that was never set', { autoplay: true }, 0 ],
+		[ 'the button off', { autoplay: true, showPlayPause: false }, 0 ],
+		[ 'the button on without autoplay', { showPlayPause: true }, 0 ],
+		[ 'text', { autoplay: true, showPlayPause: 'true' }, 0 ],
+		[ 'both on', { autoplay: true, showPlayPause: true }, 1 ],
+	] )(
+		'prints a play/pause button with %s: %#',
+		( name, settings, count ) => {
+			const wrapper = wrapperWith( {}, settings );
+			const buttons = wrapper.querySelectorAll( '.gslider-play-pause' );
+			expect( buttons ).toHaveLength( count );
+			buttons.forEach( ( button ) => {
+				const swiper = wrapper.querySelector( '.swiper' );
+				expect( swiper.firstElementChild ).toBe( button );
+				expect( button.outerHTML ).toBe(
+					'<button type="button" class="gslider-play-pause is-unnamed"></button>'
+				);
+				button.remove();
+			} );
+			// Nothing else depends on the setting.
+			const { showPlayPause, ...others } = settings;
+			expect( wrapper.outerHTML ).toBe(
+				wrapperWith( {}, others ).outerHTML
+			);
+		}
+	);
+
+	it.each( [
+		[ 'a custom link', { enableimageLinks: true } ],
+		[ 'the lightbox', { enableLightbox: ALL_DEVICES } ],
+	] )(
+		'ignores the decorative flag of an image in %s',
+		( name, settings ) => {
+			const image = { alt: 'Name', link: 'https://example.com/page' };
+			const linked = wrapperWith(
+				{ ...image, altDecorative: true },
+				settings
+			);
+			expect( linked.querySelector( 'a img' ).alt ).toBe( 'Name' );
+			expect( linked.outerHTML ).toBe(
+				wrapperWith( image, settings ).outerHTML
+			);
+		}
+	);
+
+	it.each( [ undefined, 'none', '', 'zoom', true ] )(
+		'prints the same markup and style with %s as slow zoom',
+		( kenBurnsEffect ) => {
+			const settings = { showCaption: ALL_DEVICES, globalClass: 'mine' };
+			const changed = { ...settings, kenBurnsEffect };
+			expect( wrapperWith( {}, changed ).outerHTML ).toBe(
+				wrapperWith( {}, settings ).outerHTML
+			);
+			const style = cases.find( ( { name } ) => name === 'defaults' );
+			expect( styling( { ...style.attributes, kenBurnsEffect } ) ).toBe(
+				styling( style.attributes )
+			);
+		}
+	);
+
+	it.each( [ 'in', 'out' ] )(
+		'adds one class at the end for the slow zoom %s',
+		( kenBurnsEffect ) => {
+			const settings = { globalClass: 'mine' };
+			const plain = wrapperWith( {}, settings );
+			const wrapper = wrapperWith( {}, { ...settings, kenBurnsEffect } );
+			expect( wrapper.className ).toBe(
+				`${ plain.className } has-ken-burns`
+			);
+			wrapper.className = plain.className;
+			expect( wrapper.outerHTML ).toBe( plain.outerHTML );
+		}
+	);
+
+	it( 'leaves out a hidden slide and counts the others', () => {
+		const [ one, two, three ] = [ 1, 2, 3 ].map( ( id ) => ( {
+			id,
+			url: `https://example.com/${ id }.jpg`,
+			alt: '',
+			caption: `Caption ${ id }`,
+		} ) );
+		const settings = {
+			showCaption: ALL_DEVICES,
+			enableLightbox: ALL_DEVICES,
+		};
+		const markup = ( ...images ) =>
+			wrapperWith( {}, { ...settings, images } ).outerHTML;
+		const hidden = markup( one, { ...two, hidden: true }, three );
+		expect( hidden ).toBe( markup( one, three ) );
+		expect( hidden ).toContain( 'alt="image 1"' );
+		expect( hidden ).toContain( 'alt="image 2"' );
+		expect( hidden ).not.toContain( 'alt="image 3"' );
+		expect( markup( one, { ...two, hidden: false } ) ).toBe(
+			markup( one, two )
+		);
+		expect( markup( { ...one, hidden: true } ) ).toBe( markup() );
+		expect( markup() ).toContain( '<div class="swiper-wrapper"></div>' );
+	} );
+
+	it( 'prints an anchor only with the switch, and no other setting', () => {
+		const image = { slideHash: 'my-photo' };
+		const on = wrapperWith( image, { enableHashNavigation: true } );
+		const off = wrapperWith( image, {} );
+		expect( off.outerHTML ).toBe( wrapperWith( {}, {} ).outerHTML );
+		expect( on.dataset.swiperSettings ).toBe( off.dataset.swiperSettings );
+		expect( on.outerHTML.replace( ' data-hash="my-photo"', '' ) ).toBe(
+			off.outerHTML
+		);
+		expect(
+			wrapperWith( { slideHash: '#!' }, { enableHashNavigation: true } )
+				.outerHTML
+		).toBe( off.outerHTML );
+	} );
+
+	it( 'has a random order only with a slide to show', () => {
+		const image = { id: 1, url: 'https://example.com/1.jpg' };
+		const order = ( hidden ) =>
+			wrapperWith(
+				{},
+				{ enableRandomOrder: true, images: [ { ...image, hidden } ] }
+			).dataset.randomOrder;
+		expect( order( false ) ).toBe( 'true' );
+		expect( order( true ) ).toBeUndefined();
+	} );
+
+	it( 'has a play/pause button only with a slide to show', () => {
+		const image = { id: 1, url: 'https://example.com/1.jpg' };
+		const button = ( hidden ) =>
+			wrapperWith(
+				{},
+				{
+					autoplay: true,
+					showPlayPause: true,
+					images: [ { ...image, hidden } ],
+				}
+			).querySelector( '.gslider-play-pause' );
+		expect( button( false ) ).not.toBeNull();
+		expect( button( true ) ).toBeNull();
+	} );
+
+	describe( 'thumbnail strip', () => {
+		const slides = ( ...changes ) => ( {
+			images: changes.map( ( change, index ) => ( {
+				id: index + 1,
+				url: `https://example.com/${ index + 1 }.jpg`,
+				...change,
+			} ) ),
+		} );
+
+		it.each( [
+			[ 'the default', undefined ],
+			[ 'no value', null ],
+			[ 'text', { Desktop: 'yes', Tablet: '', Mobile: 'false' } ],
+		] )( 'is not saved with %s', ( name, showThumbnails ) => {
+			const settings = { ...slides( {}, {} ), globalClass: 'mine' };
+			expect(
+				wrapperWith( {}, { ...settings, showThumbnails } ).outerHTML
+			).toBe( wrapperWith( {}, settings ).outerHTML );
+		} );
+
+		it.each( [
+			[ slides() ],
+			[ slides( {} ) ],
+			[ slides( {}, { hidden: true } ) ],
+		] )( 'is not saved without two slides to show', ( settings ) => {
+			expect(
+				wrapperWith( {}, { ...settings, showThumbnails: ALL_DEVICES } )
+					.outerHTML
+			).toBe( wrapperWith( {}, settings ).outerHTML );
+		} );
+
+		it( 'has no thumbnail for a hidden slide and counts the others', () => {
+			const strip = wrapperWith(
+				{},
+				{
+					...slides( {}, { alt: 'Gone', hidden: true }, {} ),
+					showThumbnails: ALL_DEVICES,
+				}
+			).lastElementChild;
+			expect(
+				[ ...strip.querySelectorAll( 'button' ) ].map( ( button ) =>
+					button.getAttribute( 'aria-label' )
+				)
+			).toEqual( [ 'Slide 1', 'Slide 2' ] );
+		} );
+
+		it.each( [ 'Desktop', 'Tablet', 'Mobile' ] )(
+			'adds a class and the last child for %s alone',
+			( device ) => {
+				const settings = {
+					...slides( {}, {} ),
+					kenBurnsEffect: 'in',
+					enableLightbox: ALL_DEVICES,
+				};
+				const plain = wrapperWith( {}, settings );
+				const wrapper = wrapperWith(
+					{},
+					{ ...settings, showThumbnails: { [ device ]: true } }
+				);
+				expect( wrapper.className ).toBe(
+					plain.className.replace(
+						/ has-ken-burns$/,
+						' has-thumb-strip has-ken-burns'
+					)
+				);
+				const strip = wrapper.lastElementChild;
+				expect( strip.matches( '.gslider-post-thumbs' ) ).toBe( true );
+				expect( strip.querySelectorAll( 'button' ) ).toHaveLength( 2 );
+
+				strip.remove();
+				wrapper.className = plain.className;
+				expect( wrapper.outerHTML ).toBe( plain.outerHTML );
+			}
+		);
+
+		it( 'names every thumbnail and saves nothing the browser sets', () => {
+			const strip = wrapperWith(
+				{},
+				{
+					...slides(
+						{ alt: 'Alt', caption: 'Caption' },
+						{ alt: ' ', caption: 'Caption' },
+						{},
+						{ alt: 'Decorative', altDecorative: true }
+					),
+					showThumbnails: ALL_DEVICES,
+				}
+			).lastElementChild;
+			expect(
+				[ ...strip.querySelectorAll( 'button' ) ].map( ( button ) =>
+					button.getAttribute( 'aria-label' )
+				)
+			).toEqual( [ 'Alt', 'Caption', 'Slide 3', 'Decorative' ] );
+			expect( strip.innerHTML ).not.toMatch(
+				/aria-current|active|data-slide-index/
+			);
+		} );
+
+		it.each( [
+			[ undefined, [ 8, 10, 10 ] ],
+			[ { Desktop: 0, Tablet: '12', Mobile: '' }, [ 8, 12, 0 ] ],
+			[ { Desktop: 30 }, [ 8, 10, 30 ] ],
+			[ { Desktop: 'x', Tablet: -4, Mobile: 1.5 }, [ 1.5, 10, 10 ] ],
+		] )( 'saves the gap %j as numbers', ( thumbnailGap, gaps ) => {
+			const strip = wrapperWith(
+				{},
+				{
+					...slides( {}, {} ),
+					showThumbnails: ALL_DEVICES,
+					thumbnailGap,
+				}
+			).lastElementChild;
+			const { breakpoints } = JSON.parse( strip.dataset.thumbsSettings );
+			expect(
+				[ 0, 768, 1025 ].map(
+					( width ) => breakpoints[ width ].spaceBetween
+				)
+			).toEqual( gaps );
+		} );
+	} );
+
+	it.each( [ '"', "'", '&', '<b>bold</b>', '-->', '😀' ] )(
+		'keeps %s in a caption and in an alt text',
+		( characters ) => {
+			const text = `a ${ characters } b`;
+			const image = {
+				id: 1,
+				url: 'https://example.com/1.jpg',
+				alt: text,
+				caption: text,
+			};
+			const content = serializedBlock( metadata.name, {
+				images: [ image ],
+				showCaption: ALL_DEVICES,
+				enableLightbox: ALL_DEVICES,
+			} );
+			const opened = openSavedContent( content );
+			expect( opened.issues ).toEqual( [] );
+			expect( opened.isValid ).toBe( true );
+			expect( opened.attributes.images ).toEqual( [ image ] );
+			expect( opened.resaved ).toBe( content );
+
+			const element = document.createElement( 'div' );
+			element.innerHTML = content;
+			const caption = element.querySelector(
+				'.gslider-image-slider-caption'
+			);
+			expect( caption.children ).toHaveLength( 0 );
+			expect( caption.textContent ).toBe( text );
+			expect( element.querySelector( 'a' ).dataset.caption ).toBe( text );
+			expect( element.querySelector( 'a img' ).alt ).toBe( text );
+		}
+	);
+} );

@@ -26,6 +26,8 @@ const BLOCK_SLUGS = [
 	'logo-carousel',
 	'flexi-content',
 	'post-carousel',
+	'news-ticker',
+	'product-carousel',
 ];
 
 const phpString = ( value ) =>
@@ -67,11 +69,17 @@ function toPhp( value, depth ) {
 }
 
 function fileHeader( slug, blockName ) {
+	const source = fs.existsSync(
+		path.join( rootDir, 'src/blocks', slug, 'attributes.ts' )
+	)
+		? 'attributes.ts'
+		: 'attributes.js';
+
 	return `<?php
 /**
  * Default attribute values for the ${ blockName } block.
  *
- * GENERATED FILE. DO NOT EDIT BY HAND. Edit src/blocks/${ slug }/attributes.js,
+ * GENERATED FILE. DO NOT EDIT BY HAND. Edit src/blocks/${ slug }/${ source },
  * then run \`npm run mcp:build\` and \`npm run defaults:generate\`
  * (\`npm run build\` runs the second one too).
  *
@@ -83,7 +91,7 @@ function fileHeader( slug, blockName ) {
  *
  * How it is made: scripts/generate-block-defaults.js reads
  * packages/mcp-server/src/core/schemas/${ slug }.json, which is extracted from
- * attributes.js, and writes each attribute's \`default\`. Attributes without a
+ * ${ source }, and writes each attribute's \`default\`. Attributes without a
  * default are left out. tests/phpunit/RestApi/BlockParserTest.php fails if this file and the
  * schema disagree.
  *

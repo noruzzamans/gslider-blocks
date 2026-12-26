@@ -1,0 +1,29 @@
+/*
+ * Hide the slides until Swiper has started, for a slider whose slides
+ * shuffleSlides.ts puts in a random order. The box of the slide keeps its size.
+ *
+ * The animation hides them, and nothing else does: after 1.5 seconds, or where
+ * animations are turned off, the slides show in their saved order, also when
+ * the scripts of the page never run. `visibility` is used so that the images
+ * load meanwhile.
+ *
+ * Include the mixin at the top level, with the selector of the wrapper.
+ */
+@mixin wait($wrapper) {
+
+	@keyframes gslider-shuffle-wait {
+
+		from,
+		to {
+			visibility: hidden;
+		}
+	}
+
+	#{$wrapper} > .swiper:not(.swiper-initialized) > .swiper-wrapper {
+		animation: gslider-shuffle-wait 1.5s;
+
+		@media (scripting: none) {
+			animation: none;
+		}
+	}
+}

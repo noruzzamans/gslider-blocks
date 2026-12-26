@@ -111,8 +111,13 @@ class MyNewService implements Registrable {
 - Fixes media library attachment JS previews for SVGs.
 
 ### 5. `AdminAssets.php` & `FrontendAssets.php`
-- Enqueues Swiper CSS/JS (`swiper-bundle.min.css`, `swiper-bundle.min.js`) and `fsLightbox.min.js`.
+- Enqueues Swiper CSS/JS (`swiper-bundle.min.css`, `swiper-bundle.min.js`).
+- Registers ZenLightbox as `gslider-blocks-zenlightbox-script` and `gslider-blocks-zenlightbox-style`. `assets/js/fslightbox.min.js` is a vendored file that stays until #1627.
 - Localizes global JavaScript object `GSliderBlocksData` (`site_url`, `ajax_url`, `nonce`, `pluginUrl`) for editor access.
+- **Lightbox on demand:** no `block.json` names a lightbox handle for a new block. The block's `render_block_<name>` callback in `FrontendAssets` asks `should_load_lightbox()` with the block's own answer, which the filter `gslider_load_lightbox` can change. When it is true, `prepare_lightbox()` calls `enqueue_lightbox()` and prints the labels on the wrapper. In a feed, a REST response and the admin it leaves the markup alone.
+
+### 6. `LightboxLabels.php` (`GSlider\Carousel`)
+- `LightboxLabels::attach( $html, $wrapper_class )` prints the translated labels of the lightbox on the slider's wrapper, in the language of the page. Translated text is never saved in post content.
 
 ---
 
