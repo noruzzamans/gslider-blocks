@@ -1257,6 +1257,21 @@ for ( const [ name, { look, within, changes, changed } ] of Object.entries(
 			expect( inner.x ).toBeGreaterThanOrEqual( outer.x );
 			expect( inner.y ).toBeGreaterThanOrEqual( outer.y );
 		};
+		// The arrow, or the second bullet of a preset without arrows, takes a press.
+		const expectPress = async () => {
+			const activeImage = page.locator( '.swiper-slide-active img' );
+			const arrow = page.locator( '.swiper-button-next' );
+			const alt = await activeImage.first().getAttribute( 'alt' );
+			await ( ( await arrow.count() )
+				? arrow
+				: page.locator( '.swiper-pagination-bullet' ).nth( 1 )
+			).click( { timeout: 5000 } );
+			await expect( activeImage.first() ).not.toHaveAttribute(
+				'alt',
+				alt,
+				{ timeout: 3000 }
+			);
+		};
 		const publish = () =>
 			page.evaluate( async () => {
 				const { dispatch, select } = window.wp.data;
@@ -1295,6 +1310,7 @@ for ( const [ name, { look, within, changes, changed } ] of Object.entries(
 			await page.goto( post.link );
 			await expectLook( page, look, column );
 			await expectWithin( page );
+			await expectPress();
 			expect(
 				await page.evaluate(
 					() =>
