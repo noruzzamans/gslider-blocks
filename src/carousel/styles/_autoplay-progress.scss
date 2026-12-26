@@ -34,7 +34,6 @@
 		height: 100%;
 		background-color: var(--gslider-autoplay-progress-color, #007cba);
 		transform: scaleX(0);
-		transition: transform 0.1s linear;
 	}
 
 	@media (prefers-reduced-motion: reduce) {

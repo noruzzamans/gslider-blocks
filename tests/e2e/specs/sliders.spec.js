@@ -300,6 +300,8 @@ test( 'the progress line of an image slider fills and starts again', async ( {
 				element.getBoundingClientRect().width
 		);
 	await page.mouse.move( 0, 0 );
+	await expect( line ).toBeVisible();
+	expect( ( await line.boundingBox() ).height ).toBe( 3 );
 	await expect.poll( part ).toBeGreaterThan( 0.7 );
 	await expect.poll( part ).toBeLessThan( 0.3 );
 

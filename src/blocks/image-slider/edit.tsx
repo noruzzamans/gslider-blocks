@@ -10,7 +10,7 @@ import {
 	store as blockEditorStore,
 } from '@wordpress/block-editor';
 import type { Media } from '@wordpress/block-editor';
-import type { MouseEvent } from 'react';
+import type { CSSProperties, MouseEvent } from 'react';
 import {
 	ToolbarGroup,
 	ToolbarButton,
@@ -62,6 +62,7 @@ import showsProgressLine from './progressLine';
 import { withSlideEffect } from './slideEffect';
 import { hasSlowZoom } from './slowZoom';
 import generateImageSliderStyle from './styling';
+import { progressHeightOf } from './styling/buildProgressLineStyles';
 import { thumbnailProperties } from './styling/buildThumbnailStyles';
 import { thumbnailGapOf } from './thumbnailStrip';
 import { isFileVideo } from './videoFile';
@@ -1538,6 +1539,17 @@ export default function Edit( {
 						{ hasProgressLine && (
 							<div
 								className={ `gslider-autoplay-progress position-${ attributes.autoplayProgressPosition }` }
+								// As for the thumbnails: the canvas can be
+								// narrower than the previewed device.
+								style={
+									{
+										'--gslider-autoplay-progress-height':
+											progressHeightOf(
+												attributes,
+												deviceType
+											),
+									} as CSSProperties
+								}
 								aria-hidden="true"
 							>
 								<span

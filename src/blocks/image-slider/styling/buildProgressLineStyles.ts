@@ -8,6 +8,21 @@ import showsProgressLine from '../progressLine';
 import type { Device, ImageSliderAttributes } from '../types';
 
 /**
+ * The height of the line on one device.
+ *
+ * @param attributes                        Block attributes.
+ * @param attributes.autoplayProgressHeight Pixels per device.
+ * @param device                            `Desktop`, `Tablet` or `Mobile`.
+ * @return CSS length.
+ */
+export const progressHeightOf = (
+	{
+		autoplayProgressHeight,
+	}: Pick< ImageSliderAttributes, 'autoplayProgressHeight' >,
+	device: Device
+): string => `${ Number( autoplayProgressHeight?.[ device ] ) || 3 }px`;
+
+/**
  * The custom properties of the line on one device.
  *
  * @param attributes Block attributes.
@@ -21,9 +36,7 @@ const buildProgressLine = (
 	if ( ! showsProgressLine( attributes ) ) {
 		return '';
 	}
-	const { blockId, autoplayProgressColor, autoplayProgressHeight } =
-		attributes;
-	const height = Number( autoplayProgressHeight?.[ device ] ) || 3;
+	const { blockId, autoplayProgressColor } = attributes;
 	const color =
 		device === 'Desktop' && autoplayProgressColor
 			? `--gslider-autoplay-progress-color: ${ autoplayProgressColor };`
@@ -31,7 +44,10 @@ const buildProgressLine = (
 
 	return `
         .${ blockId }.gslider-image-slider-wrapper {
-            --gslider-autoplay-progress-height: ${ height }px;
+            --gslider-autoplay-progress-height: ${ progressHeightOf(
+				attributes,
+				device
+			) };
             ${ color }
         }
     `;
