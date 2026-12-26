@@ -5,6 +5,21 @@ const POSITION_CLASSES = new Map( [
 	[ 'below', 'is-caption-below' ],
 ] );
 
+type CaptionAttributes = Pick<
+	ImageSliderAttributes,
+	'imageCaptionPosition' | 'imageCaptionGradient'
+>;
+
+/**
+ * Whether the captions stand on the gradient. Below the image they never do.
+ *
+ * @param attributes Block attributes.
+ * @return True with the gradient.
+ */
+export const hasCaptionGradient = ( attributes: CaptionAttributes ) =>
+	!! attributes.imageCaptionGradient &&
+	attributes.imageCaptionPosition !== 'below';
+
 /**
  * The classes that tell the stylesheet where and when captions show.
  *
@@ -14,11 +29,11 @@ const POSITION_CLASSES = new Map( [
  * @param attributes Block attributes.
  * @return The classes with a space before each, or an empty string.
  */
-const captionClasses = (
-	attributes: Pick< ImageSliderAttributes, 'imageCaptionPosition' >
-) => {
+const captionClasses = ( attributes: CaptionAttributes ) => {
 	const position = POSITION_CLASSES.get( attributes.imageCaptionPosition );
-	return position ? ` ${ position }` : '';
+	return `${ position ? ` ${ position }` : '' }${
+		hasCaptionGradient( attributes ) ? ' has-caption-gradient' : ''
+	}`;
 };
 
 export default captionClasses;

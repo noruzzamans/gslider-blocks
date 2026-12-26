@@ -4,6 +4,11 @@ const captionAttributes = {
 		type: 'string',
 		default: '',
 	},
+	/** For a caption over the image. */
+	imageCaptionGradient: {
+		type: 'boolean',
+		default: false,
+	},
 
 	/** Start image Caption Typography */
 	imageCaptionFontFamily: {

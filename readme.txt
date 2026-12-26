@@ -322,6 +322,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: New setting Slides per Step under Carousel Settings, for each device. One press or swipe can move several images or a full page, with one dot for each step.
 * Image Slider: New setting Caption Position under Layout & Content Setting. With Overlay on hover, a caption shows while the pointer is over its slide or the keyboard is used in the slider. On a touch screen it always shows.
 * Image Slider: Caption Position has the choice Below image. The images keep one size, and a long caption makes only the slide longer. Default caption colors change to dark text, which can be read on a light page. An image without a fit of its own gets Cover, so it fills its frame above the caption.
+* Image Slider: New switch Gradient behind caption. White caption text can then be read over a bright image.
 * Developers: The filter `gslider_legacy_lightbox` brings back the previous lightbox for now. It will be removed in a later release.
 
 = 1.2.4 – December 24, 2026 =

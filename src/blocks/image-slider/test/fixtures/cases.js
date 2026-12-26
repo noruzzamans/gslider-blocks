@@ -464,6 +464,16 @@ export const savedCases = [
 		imageAspectRatio: { Desktop: '4/3', Tablet: 'none', Mobile: '1/1' },
 		imageFit: { Desktop: 'cover', Tablet: '', Mobile: '' },
 	} ),
+	slider( 'caption-gradient', { imageCaptionGradient: true } ),
+	slider( 'caption-gradient-hover', {
+		imageCaptionGradient: true,
+		imageCaptionPosition: 'hover',
+	} ),
+	// Set before the position was changed, and kept for later.
+	slider( 'caption-gradient-below', {
+		imageCaptionGradient: true,
+		imageCaptionPosition: 'below',
+	} ),
 	slider( 'caption-position-unknown', { imageCaptionPosition: 'middle' } ),
 
 	slider( 'lightbox', {

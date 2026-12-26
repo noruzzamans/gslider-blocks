@@ -182,6 +182,16 @@ const PAGES = {
 				caption: `Caption ${ n }`,
 			} ) ),
 		],
+		// The gradient takes the place of the hover color.
+		[
+			'image-slider',
+			{
+				showCaption: allDevices( true ),
+				imageCaptionPosition: 'hover',
+				imageCaptionGradient: true,
+				imageCaptionHoverClassicColor: '#ff0000',
+			},
+		],
 	],
 	'image-caption-below': [ captionsBelow( {} ) ],
 	'image-caption-below-ratio': [

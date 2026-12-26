@@ -68,6 +68,23 @@ test( 'a caption on hover fades in only without reduced motion', async ( {
 	expect( await seconds() ).toBe( 0 );
 } );
 
+test( 'a gradient takes the place of the caption background', async ( {
+	page,
+} ) => {
+	await open( page, 'image-caption-hover' );
+	const slider = page.locator( '.has-caption-gradient' );
+	const caption = slider.locator( '.gslider-image-slider-caption' ).first();
+	const gradient = /^linear-gradient/;
+	await expect( slider ).toHaveCount( 1 );
+	await expect( caption ).toHaveCSS( 'background-image', gradient );
+	await expect( caption ).toHaveCSS( 'opacity', '0' );
+
+	await caption.hover();
+	await expect( caption ).toHaveCSS( 'opacity', '1' );
+	await expect( caption ).toHaveCSS( 'background-image', gradient );
+	await expect( caption ).toHaveCSS( 'background-color', 'rgba(0, 0, 0, 0)' );
+} );
+
 for ( const slug of [ 'image-caption-below', 'image-caption-below-ratio' ] ) {
 	for ( const width of [ 1280, 820, 390 ] ) {
 		test( `${ slug } at ${ width }px`, async ( { page } ) => {

@@ -8,6 +8,7 @@ import ColorControl from '@Components/color-control';
 import ResponsiveTypographyControl from '@Components/responsive-typography-control';
 import BackgroundControl from '@Components/background-control';
 import SelectControls from '@Components/select-controls';
+import { hasCaptionGradient } from '../../captionClasses';
 import type { PanelProps } from '../../types';
 
 /**
@@ -186,80 +187,82 @@ const CaptionStylePanel = ( {
 				/>
 			) }
 
-			<BackgroundControl
-				label={ __( 'Background Color', 'gslider-blocks' ) }
-				normalBackgroundType={ imageCaptionNormalBackgroundType }
-				setNormalBackgroundType={ ( value ) =>
-					setAttributes( {
-						imageCaptionNormalBackgroundType: value,
-					} )
-				}
-				normalClassicColor={ imageCaptionNormalClassicColor }
-				setNormalClassicColor={ ( value ) =>
-					setAttributes( {
-						imageCaptionNormalClassicColor: value,
-					} )
-				}
-				normalGradientColor={ imageCaptionNormalGradientColor }
-				setNormalGradientColor={ ( value ) =>
-					setAttributes( {
-						imageCaptionNormalGradientColor: value,
-					} )
-				}
-				normalCustomGradientSwitcher={
-					imageCaptionNormalCustomGradientSwitcher
-				}
-				setNormalCustomGradientSwitcher={ ( value ) =>
-					setAttributes( {
-						imageCaptionNormalCustomGradientSwitcher: value,
-					} )
-				}
-				normalCustomGradientInputValue={
-					imageCaptionNormalCustomGradientInputValue
-				}
-				setNormalCustomGradientInputValue={ ( value ) =>
-					setAttributes( {
-						imageCaptionNormalCustomGradientInputValue: value,
-					} )
-				}
-				normalClassicDefaultColor={ '#00000075' }
-				hoverBackgroundType={ imageCaptionHoverBackgroundType }
-				setHoverBackgroundType={ ( value ) =>
-					setAttributes( {
-						imageCaptionHoverBackgroundType: value,
-					} )
-				}
-				hoverClassicColor={ imageCaptionHoverClassicColor }
-				setHoverClassicColor={ ( value ) =>
-					setAttributes( {
-						imageCaptionHoverClassicColor: value,
-					} )
-				}
-				hoverGradientColor={ imageCaptionHoverGradientColor }
-				setHoverGradientColor={ ( value ) =>
-					setAttributes( {
-						imageCaptionHoverGradientColor: value,
-					} )
-				}
-				hoverCustomGradientSwitcher={
-					imageCaptionHoverCustomGradientSwitcher
-				}
-				setHoverCustomGradientSwitcher={ ( value ) =>
-					setAttributes( {
-						imageCaptionHoverCustomGradientSwitcher: value,
-					} )
-				}
-				hoverCustomGradientInputValue={
-					imageCaptionHoverCustomGradientInputValue
-				}
-				setHoverCustomGradientInputValue={ ( value ) =>
-					setAttributes( {
-						imageCaptionHoverCustomGradientInputValue: value,
-					} )
-				}
-				hoverClassicDefaultColor={ '' }
-				isBackgroundImage={ false }
-			/>
+			{ ! hasCaptionGradient( attributes ) && (
+				<BackgroundControl
+					label={ __( 'Background Color', 'gslider-blocks' ) }
+					normalBackgroundType={ imageCaptionNormalBackgroundType }
+					setNormalBackgroundType={ ( value ) =>
+						setAttributes( {
+							imageCaptionNormalBackgroundType: value,
+						} )
+					}
+					normalClassicColor={ imageCaptionNormalClassicColor }
+					setNormalClassicColor={ ( value ) =>
+						setAttributes( {
+							imageCaptionNormalClassicColor: value,
+						} )
+					}
+					normalGradientColor={ imageCaptionNormalGradientColor }
+					setNormalGradientColor={ ( value ) =>
+						setAttributes( {
+							imageCaptionNormalGradientColor: value,
+						} )
+					}
+					normalCustomGradientSwitcher={
+						imageCaptionNormalCustomGradientSwitcher
+					}
+					setNormalCustomGradientSwitcher={ ( value ) =>
+						setAttributes( {
+							imageCaptionNormalCustomGradientSwitcher: value,
+						} )
+					}
+					normalCustomGradientInputValue={
+						imageCaptionNormalCustomGradientInputValue
+					}
+					setNormalCustomGradientInputValue={ ( value ) =>
+						setAttributes( {
+							imageCaptionNormalCustomGradientInputValue: value,
+						} )
+					}
+					normalClassicDefaultColor={ '#00000075' }
+					hoverBackgroundType={ imageCaptionHoverBackgroundType }
+					setHoverBackgroundType={ ( value ) =>
+						setAttributes( {
+							imageCaptionHoverBackgroundType: value,
+						} )
+					}
+					hoverClassicColor={ imageCaptionHoverClassicColor }
+					setHoverClassicColor={ ( value ) =>
+						setAttributes( {
+							imageCaptionHoverClassicColor: value,
+						} )
+					}
+					hoverGradientColor={ imageCaptionHoverGradientColor }
+					setHoverGradientColor={ ( value ) =>
+						setAttributes( {
+							imageCaptionHoverGradientColor: value,
+						} )
+					}
+					hoverCustomGradientSwitcher={
+						imageCaptionHoverCustomGradientSwitcher
+					}
+					setHoverCustomGradientSwitcher={ ( value ) =>
+						setAttributes( {
+							imageCaptionHoverCustomGradientSwitcher: value,
+						} )
+					}
+					hoverCustomGradientInputValue={
+						imageCaptionHoverCustomGradientInputValue
+					}
+					setHoverCustomGradientInputValue={ ( value ) =>
+						setAttributes( {
+							imageCaptionHoverCustomGradientInputValue: value,
+						} )
+					}
+					hoverClassicDefaultColor={ '' }
+					isBackgroundImage={ false }
+				/>
+			) }
 
 			<SelectControls
 				label={ __( 'Border Style', 'gslider-blocks' ) }

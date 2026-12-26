@@ -71,4 +71,36 @@
 	&.is-caption-below #{$box} #{$caption} {
 		position: static;
 	}
+
+	/*
+	 * A dark gradient behind a caption over the image. The part that fades out
+	 * is above the caption, so the text never stands on it. A block or a theme
+	 * can set the two custom properties.
+	 */
+	&.has-caption-gradient #{$box} #{$caption},
+	&.has-caption-gradient #{$box} #{$caption}:hover {
+		background: linear-gradient(to top, var(--gslider-caption-scrim-from, rgba(0, 0, 0, 0.8)), var(--gslider-caption-scrim-to, rgba(0, 0, 0, 0.6)));
+		// Round corners at the top would show the image between the two parts.
+		// `!important`, because the radius a block generates carries it too.
+		border-top-left-radius: 0 !important;
+		border-top-right-radius: 0 !important;
+	}
+
+	&.has-caption-gradient #{$box} #{$caption}::before {
+		content: "";
+		position: absolute;
+		bottom: 100%;
+		// Also above the side borders of the caption. The box cuts off the rest.
+		left: -100px;
+		right: -100px;
+		box-sizing: content-box;
+		height: 48px;
+		// As thick as the top border of the caption, which it leaves free. Upside
+		// down, because that border would otherwise be at the top here too.
+		border: inherit;
+		border-color: transparent;
+		transform: scaleY(-1);
+		background: linear-gradient(var(--gslider-caption-scrim-to, rgba(0, 0, 0, 0.6)), transparent) padding-box;
+		pointer-events: none;
+	}
 }
