@@ -418,6 +418,151 @@ test.describe( 'image-video-background', () => {
 	} );
 } );
 
+test.describe( 'the button of a slide', () => {
+	const openButtons = async ( page, name = 'image-slide-button' ) => {
+		const slider = await open( page, name, 'image-slider' );
+		return {
+			slider,
+			button: ( n ) =>
+				slider.track.getByRole( 'link', {
+					name: `Button ${ n }`,
+					exact: true,
+					includeHidden: true,
+				} ),
+		};
+	};
+
+	for ( const width of [ 1280, 820, 390 ] ) {
+		test( `is a named link in its slide at ${ width }px`, async ( {
+			page,
+			browserName,
+		} ) => {
+			await page.setViewportSize( { width, height: 844 } );
+			const { slider, button } = await openButtons( page );
+			await expect( button( 1 ) ).toBeVisible();
+			// The text follows Show Caption, which is on for desktops only.
+			await expect( slider.track.getByText( 'Caption 1' ) ).toBeVisible( {
+				visible: width === 1280,
+			} );
+			const { height } = await button( 1 ).boundingBox();
+			expect( height ).toBeGreaterThanOrEqual( 24 );
+
+			// Only the button in view is a stop of the Tab key.
+			await slider.root.evaluate( ( root ) => {
+				root.tabIndex = -1;
+				root.focus();
+			} );
+			const stops = [];
+			for ( let i = 0; i < 12; i++ ) {
+				await page.keyboard.press(
+					browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
+				);
+				stops.push(
+					await page
+						.locator( ':focus' )
+						.evaluateAll( ( [ element ] ) => element?.textContent )
+				);
+			}
+			expect(
+				stops.filter( ( text ) => /^Button \d$/.test( text ) )
+			).toEqual( [ 'Button 1' ] );
+
+			await button( 1 ).click();
+			await expect( page ).toHaveURL( /\/ready\/\?button=1$/ );
+		} );
+	}
+
+	test( 'is gone while the video of its slide plays', async ( { page } ) => {
+		const { slider, button } = await openButtons( page );
+		await slider.press( slider.next );
+		await expect( button( 2 ) ).toBeVisible();
+		await slider.track.locator( '.gslider-embed-video-play' ).click();
+		await expect( button( 2 ) ).toBeHidden();
+		await button( 2 ).evaluate( ( link ) => link.focus() );
+		await expect( button( 2 ) ).not.toBeFocused();
+	} );
+
+	test( 'takes no press in a slide behind the active one', async ( {
+		page,
+	} ) => {
+		await open( page, 'image-slide-button-effects', 'image-slider' );
+		const sliders = page.locator( '.gslider-image-slider-wrapper' );
+		await expect( sliders ).toHaveCount( 5 );
+		for ( const slider of await sliders.all() ) {
+			const buttons = slider.locator( '.gslider-image-slider-button' );
+			const pressable = () =>
+				buttons.evaluateAll( ( links ) =>
+					links
+						.filter(
+							( link ) =>
+								window.getComputedStyle( link )
+									.pointerEvents !== 'none' ||
+								link.tabIndex >= 0
+						)
+						.map( ( link ) => link.textContent )
+				);
+			await slider.scrollIntoViewIfNeeded();
+			await expect.poll( pressable ).toEqual( [ 'Button 1' ] );
+			await slider.locator( '.swiper-button-next' ).click();
+			await expect.poll( pressable ).toEqual( [ 'Button 2' ] );
+			// Playwright presses only where the button itself is on top.
+			await buttons
+				.filter( { hasText: 'Button 2' } )
+				.click( { trial: true } );
+		}
+	} );
+
+	test( 'is reached in every slide without arrows and dots', async ( {
+		page,
+		browserName,
+	} ) => {
+		const { slider, button } = await openButtons(
+			page,
+			'image-slide-button-no-controls'
+		);
+		await slider.root.evaluate( ( root ) => {
+			root.tabIndex = -1;
+			root.focus();
+		} );
+		for ( let n = 1; n <= 6; n++ ) {
+			await page.keyboard.press(
+				browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
+			);
+			await expect( button( n ) ).toBeFocused();
+			await expect
+				.poll( async () => ( await slider.view() ).join() )
+				.toContain( `Button ${ n }` );
+		}
+	} );
+
+	test( 'holds the marquee while it has the keyboard focus', async ( {
+		page,
+		browserName,
+	} ) => {
+		await page.goto( '/image-slide-button-marquee/' );
+		const slider = new Slider( page, 'image-slider' );
+		await expect( slider.track ).toHaveClass( /swiper-initialized/ );
+		await slider.track.scrollIntoViewIfNeeded();
+		await slider.root.evaluate( ( root ) => {
+			root.tabIndex = -1;
+			root.focus();
+		} );
+		const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+		const focused = slider.track.locator(
+			'.gslider-image-slider-button:focus'
+		);
+		// The play/pause button comes before the slides.
+		for ( let i = 0; i < 4 && ! ( await focused.count() ); i++ ) {
+			await page.keyboard.press( tab );
+		}
+		await expect( focused ).toBeInViewport();
+		const left = async () => ( await focused.boundingBox() ).x;
+		const before = await left();
+		await page.waitForTimeout( 800 );
+		expect( Math.abs( ( await left() ) - before ) ).toBeLessThan( 1 );
+	} );
+} );
+
 test.describe( 'the thumbnails of an image slider', () => {
 	const stripOf = ( slider ) => slider.root.locator( '.gslider-post-thumbs' );
 	const imageOf = ( n ) => [ expect.stringContaining( `Image ${ n }` ) ];

@@ -36,6 +36,22 @@ const unknownSlides = (
 	return groups;
 };
 
+const BUTTON_KEYS = [
+	'buttonText',
+	'buttonLink',
+	'buttonTargetLink',
+	'buttonNofollow',
+	'buttonSponsored',
+] as const;
+
+const buttonOf = ( slide: SliderImage ): Partial< SliderImage > =>
+	Object.fromEntries(
+		BUTTON_KEYS.filter( ( key ) => key in slide ).map( ( key ) => [
+			key,
+			slide[ key ],
+		] )
+	);
+
 /**
  * The slides after a new choice in the gallery. A slide that stays keeps what
  * was set for it in the block. A setting added to the slides later belongs in
@@ -76,6 +92,7 @@ const mergeGallerySelection = (
 			...( existing.videoPlayback && {
 				videoPlayback: existing.videoPlayback,
 			} ),
+			...buttonOf( existing ),
 			...( 'altDecorative' in existing && {
 				altDecorative: existing.altDecorative,
 			} ),

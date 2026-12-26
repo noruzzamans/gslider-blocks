@@ -80,6 +80,13 @@ const LOOPS = SLIDES[ 'image-slider' ].slice( 0, 4 ).map( ( slide, index ) => ( 
 	...( index < 2 && { videoPlayback: 'background' } ),
 } ) );
 
+/** Slides of the Image Slider, each with a button. */
+const BUTTONS = SLIDES[ 'image-slider' ].map( ( slide, index ) => ( {
+	...slide,
+	buttonText: `Button ${ index + 1 }`,
+	buttonLink: `/ready/?button=${ index + 1 }`,
+} ) );
+
 const IMAGE_LIGHTBOX = [
 	'image-slider',
 	{
@@ -532,6 +539,67 @@ const PAGES = {
 				enableBackgroundVideo: { ...allDevices( true ), Mobile: false },
 			},
 			LOOPS,
+		],
+	],
+	// Each slide has a button, the second one also a video a click starts.
+	'image-slide-button': [
+		[
+			'image-slider',
+			{
+				carouselPerColumn: allDevices( 1 ),
+				infiniteLoop: false,
+				enableSlideButtons: true,
+				enableLightbox: allDevices( true ),
+				showCaption: { Desktop: true, Tablet: false, Mobile: false },
+			},
+			BUTTONS.map( ( slide, index ) => ( {
+				...slide,
+				...( index === 1 && {
+					videoSource: 'file',
+					videoFileUrl: `${ CLIP }?1`,
+				} ),
+			} ) ),
+		],
+	],
+	'image-slide-button-effects': [
+		'fade',
+		'cube',
+		'flip',
+		'cards',
+		'creative',
+	].map( ( carouselEffect ) => [
+		'image-slider',
+		{
+			carouselEffect,
+			creativeTransitionStyle: 'depth',
+			carouselPerColumn: allDevices( 1 ),
+			enableSlideButtons: true,
+			infiniteLoop: true,
+		},
+		BUTTONS,
+	] ),
+	'image-slide-button-no-controls': [
+		[
+			'image-slider',
+			{
+				enableSlideButtons: true,
+				infiniteLoop: true,
+				carouselPerColumn: allDevices( 1 ),
+				showNavigation: allDevices( false ),
+				showPagination: allDevices( false ),
+			},
+			BUTTONS,
+		],
+	],
+	'image-slide-button-marquee': [
+		[
+			'image-slider',
+			{
+				enableSlideButtons: true,
+				carouselMode: 'marquee',
+				carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+			},
+			BUTTONS,
 		],
 	],
 	'image-thumbnails': [

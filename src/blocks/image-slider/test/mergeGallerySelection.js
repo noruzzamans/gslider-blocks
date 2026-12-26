@@ -80,6 +80,21 @@ describe( 'Image Slider: a new choice in the gallery', () => {
 		expect( merged[ 1 ] ).not.toHaveProperty( 'slideHash' );
 	} );
 
+	it( 'keeps the button of a slide', () => {
+		const button = {
+			buttonText: 'Shop now',
+			buttonLink: '/shop',
+			buttonTargetLink: true,
+			buttonNofollow: false,
+			buttonSponsored: true,
+		};
+		const merged = mergeGallerySelection( [ 1, 2 ].map( fromLibrary ), [
+			{ ...slide, ...button },
+		] );
+		expect( merged[ 0 ] ).toEqual( expect.objectContaining( button ) );
+		expect( merged[ 1 ] ).toEqual( fromLibrary( 2 ) );
+	} );
+
 	it( 'keeps the video file of a slide beside its other settings', () => {
 		const file = {
 			videoSource: 'file',

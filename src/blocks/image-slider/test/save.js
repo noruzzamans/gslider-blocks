@@ -128,6 +128,63 @@ describe( 'Image Slider save', () => {
 		).toBe( wrapperWith( {} ).outerHTML );
 	} );
 
+	describe( 'with buttons', () => {
+		const button = { buttonText: ' Shop now ', buttonLink: ' /shop ' };
+		const boxOf = ( image, settings ) =>
+			wrapperWith( image, {
+				enableSlideButtons: true,
+				showCaption: ALL_DEVICES,
+				...settings,
+			} ).querySelector( '.gslider-image-slider-caption' );
+
+		it( 'prints a plain link beside the caption', () => {
+			const box = boxOf( { ...button, caption: 'Caption' } );
+			expect( box.outerHTML ).toBe(
+				'<div class="gslider-image-slider-caption has-button">' +
+					'<span class="gslider-image-slider-caption-text">Caption</span>' +
+					'<div class="gslider-image-slider-button-wrap">' +
+					'<a class="gslider-image-slider-button" href="/shop">Shop now</a>' +
+					'</div></div>'
+			);
+		} );
+
+		it.each( [
+			[ 'without a caption', button, {} ],
+			[
+				'with captions off',
+				{ ...button, caption: 'Caption' },
+				{ showCaption: {} },
+			],
+		] )( 'prints the box %s, with no text in it', ( name, ...args ) => {
+			const box = boxOf( ...args );
+			expect( box.textContent ).toBe( 'Shop now' );
+			expect( box.querySelector( 'span' ) ).toBeNull();
+		} );
+
+		it.each( [
+			[ 'the switch off', button, { enableSlideButtons: false } ],
+			[ 'no link', { buttonText: 'Shop' }, {} ],
+			[ 'no text', { buttonLink: '/shop' }, {} ],
+			[ 'spaces as text', { ...button, buttonText: ' ' }, {} ],
+			[ 'a number as text', { ...button, buttonText: 5 }, {} ],
+		] )( 'changes nothing with %s', ( name, image, settings ) => {
+			expect( boxOf( image, settings ) ).toBeNull();
+			const box = boxOf( { ...image, caption: 'Caption' }, settings );
+			expect( box.outerHTML ).toBe(
+				'<div class="gslider-image-slider-caption" aria-live="polite">Caption</div>'
+			);
+		} );
+
+		it( 'puts no link into a link', () => {
+			const wrapper = wrapperWith(
+				{ ...button, link: '/page' },
+				{ enableSlideButtons: true, enableimageLinks: true }
+			);
+			expect( wrapper.querySelectorAll( 'a' ) ).toHaveLength( 2 );
+			expect( wrapper.querySelector( 'a a' ) ).toBeNull();
+		} );
+	} );
+
 	describe( 'with a looping video', () => {
 		const loop = {
 			videoSource: 'file',

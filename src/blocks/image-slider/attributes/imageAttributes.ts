@@ -4,6 +4,11 @@ const imageAttributes = {
 		type: 'boolean',
 		default: false,
 	},
+	/** Whether a slide with a button text and a button link shows its button */
+	enableSlideButtons: {
+		type: 'boolean',
+		default: false,
+	},
 	enableLightbox: {
 		type: 'object',
 		default: {

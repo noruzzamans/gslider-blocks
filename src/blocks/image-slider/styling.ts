@@ -36,6 +36,7 @@ import {
 } from './styling/buildPaginationStyles';
 import buildMarquee from './styling/buildMarqueeStyles';
 import buildProgressLine from './styling/buildProgressLineStyles';
+import buildSlideButton from './styling/buildSlideButtonStyles';
 import buildSlowZoom from './styling/buildSlowZoomStyles';
 import buildThumbnails from './styling/buildThumbnailStyles';
 import { withMarquee } from './marquee';
@@ -58,6 +59,9 @@ const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
         ${ buildCaptionBelow( attributes, 'Desktop' ) }
 
         ${ buildCaptionDesktop( attributes ) }
+
+
+        ${ buildSlideButton( attributes, 'Desktop' ) }
 
         ${ buildTooltipDesktop( attributes ) }
 
@@ -83,6 +87,9 @@ const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
 
             ${ buildCaptionTablet( attributes ) }
 
+
+            ${ buildSlideButton( attributes, 'Tablet' ) }
+
             ${ buildTooltipTablet( attributes ) }
 
             ${ buildNavigationTablet( attributes ) }
@@ -107,6 +114,9 @@ const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
             ${ buildCaptionBelow( attributes, 'Mobile' ) }
 
             ${ buildCaptionMobile( attributes ) }
+
+
+            ${ buildSlideButton( attributes, 'Mobile' ) }
 
             ${ buildTooltipMobile( attributes ) }
 

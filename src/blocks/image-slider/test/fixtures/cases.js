@@ -61,6 +61,7 @@ const sentinel = {
 	} ),
 	// Newer than the frozen files of this set. It has cases of its own.
 	showAutoplayProgress: false,
+	enableSlideButtons: false,
 	// The style code multiplies these by 100, so a name would print NaN.
 	globalNormalBackgroundImagePosition: {
 		Desktop: { x: 0.11, y: 0.12 },
@@ -294,6 +295,13 @@ const SLIDE = {
 		videoFileId: 31,
 		videoPlayback: 'background',
 	},
+	button: {
+		id: 32,
+		url: 'https://example.com/button.jpg',
+		alt: 'With a button',
+		buttonText: 'Shop & "save" <b>',
+		buttonLink: 'https://example.com/shop?a=1&b=2',
+	},
 	videoFileRelative: {
 		id: 29,
 		url: 'https://example.com/relative.jpg',
@@ -310,6 +318,15 @@ const SLIDE = {
 		videoExternalUrl: 'https://example.com/film',
 		videoExternalId: '',
 	},
+};
+
+/** A button with every option. */
+const BUTTON_OPTIONS = {
+	buttonText: 'Read more',
+	buttonLink: '/more',
+	buttonTargetLink: true,
+	buttonNofollow: true,
+	buttonSponsored: true,
 };
 
 const THREE_IMAGES = [ SLIDE.first, SLIDE.second, SLIDE.third ];
@@ -623,6 +640,36 @@ export const savedCases = [
 		imageCaptionPosition: 'below',
 	} ),
 	slider( 'caption-position-unknown', { imageCaptionPosition: 'middle' } ),
+
+	slider( 'slide-buttons', {
+		enableSlideButtons: true,
+		showCaption: onDevices( ...DEVICES ),
+		images: [
+			SLIDE.button,
+			{ ...SLIDE.caption, ...BUTTON_OPTIONS },
+			SLIDE.caption,
+			{ ...SLIDE.first, buttonText: 'No link' },
+			{ ...SLIDE.second, buttonText: ' ', buttonLink: '/no-text' },
+		],
+	} ),
+	slider( 'slide-buttons-captions-off', {
+		enableSlideButtons: true,
+		showCaption: onDevices(),
+		images: [ { ...SLIDE.caption, ...BUTTON_OPTIONS }, SLIDE.caption ],
+	} ),
+	slider( 'slide-buttons-captions-on-tablets', {
+		enableSlideButtons: true,
+		showCaption: onDevices( 'Tablet' ),
+		imageCaptionPosition: 'below',
+		images: [ { ...SLIDE.caption, ...BUTTON_OPTIONS }, SLIDE.button ],
+	} ),
+	slider( 'slide-buttons-with-links-and-videos', {
+		enableSlideButtons: true,
+		enableimageLinks: true,
+		images: [ SLIDE.linked, SLIDE.youtube, SLIDE.videoBackground ].map(
+			( slide ) => ( { ...slide, ...BUTTON_OPTIONS } )
+		),
+	} ),
 
 	slider( 'lightbox', {
 		enableLightbox: onDevices( ...DEVICES ),

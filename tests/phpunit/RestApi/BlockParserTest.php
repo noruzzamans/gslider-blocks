@@ -918,6 +918,8 @@ class BlockParserTest {
 						'videoSource'      => 'youtube',
 						'videoExternalUrl' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
 						'videoExternalId'  => 'dQw4w9WgXcQ',
+						'buttonText'       => 'Press',
+						'buttonLink'       => 'javascript:alert(1)',
 					],
 					[
 						'id'            => 8,
@@ -927,12 +929,16 @@ class BlockParserTest {
 						'videoPlayback' => 'loud',
 					],
 					[
-						'id'            => 9,
-						'url'           => 'https://example.com/film.jpg',
-						'videoSource'   => 'file',
-						'videoFileUrl'  => 'https://example.com/film.mp4',
-						'videoFileId'   => '12',
-						'videoPlayback' => 'background',
+						'id'               => 9,
+						'url'              => 'https://example.com/film.jpg',
+						'videoSource'      => 'file',
+						'videoFileUrl'     => 'https://example.com/film.mp4',
+						'videoFileId'      => '12',
+						'videoPlayback'    => 'background',
+						'buttonText'       => '<b>Shop</b> now',
+						'buttonLink'       => 'https://example.com/shop?a=1&b=2',
+						'buttonTargetLink' => true,
+						'buttonNofollow'   => '1',
 					],
 				],
 			],
@@ -947,6 +953,31 @@ class BlockParserTest {
 		$this->assert_true( [ '', '', '', 'background' ] === array_column( $image['slides'], 'videoPlayback' ), 'a looping video is marked, and no other value gets out' );
 		$this->assert_true( [ 'my-photo-4', '', '', '' ] === array_column( $image['slides'], 'slideHash' ), 'the anchor of a slide is cleaned, and empty without the key' );
 		$this->assert_true( [ false, true, true, false ] === array_column( $image['slides'], 'altDecorative' ), 'altDecorative is always a boolean, false without the key' );
+
+		$button = static function ( array $slide ): array {
+			return array_intersect_key( $slide, array_flip( [ 'buttonText', 'buttonLink', 'buttonTargetLink', 'buttonNofollow', 'buttonSponsored' ] ) );
+		};
+		$this->assert_true(
+			[
+				'buttonText'       => 'Shop now',
+				'buttonLink'       => 'https://example.com/shop?a=1&b=2',
+				'buttonTargetLink' => true,
+				'buttonNofollow'   => true,
+				'buttonSponsored'  => false,
+			] === $button( $image['slides'][3] ),
+			'the button of a slide reaches decoupled consumers as plain text, a URL and booleans'
+		);
+		$this->assert_true(
+			[
+				'buttonText'       => '',
+				'buttonLink'       => '',
+				'buttonTargetLink' => false,
+				'buttonNofollow'   => false,
+				'buttonSponsored'  => false,
+			] === $button( $image['slides'][0] ),
+			'a slide without a button has empty keys'
+		);
+		$this->assert_true( '' === $image['slides'][1]['buttonLink'], 'a script is no button link' );
 
 		$logo = $this->normalize(
 			[

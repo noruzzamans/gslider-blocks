@@ -996,6 +996,11 @@ if ( ! class_exists( BlockParser::class, false ) ) {
 					'videoFileId'      => absint( $item['videoFileId'] ?? 0 ),
 					'videoPlayback'    => 'background' === ( $item['videoPlayback'] ?? '' ) ? 'background' : '',
 					'slideHash'        => sanitize_title( sanitize_text_field( $item['slideHash'] ?? '' ) ),
+					'buttonText'       => sanitize_text_field( $item['buttonText'] ?? '' ),
+					'buttonLink'       => esc_url_raw( $item['buttonLink'] ?? '' ),
+					'buttonTargetLink' => ! empty( $item['buttonTargetLink'] ),
+					'buttonNofollow'   => ! empty( $item['buttonNofollow'] ),
+					'buttonSponsored'  => ! empty( $item['buttonSponsored'] ),
 				];
 			}
 

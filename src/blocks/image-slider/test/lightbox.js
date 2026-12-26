@@ -182,6 +182,22 @@ describe( 'bindImageLightbox', () => {
 		expect( captions() ).toEqual( [ 'Caption 1', 'Caption 2', undefined ] );
 	} );
 
+	it( 'passes no caption where only a button shows', () => {
+		const box = ( text ) =>
+			`<div class="gslider-image-slider-caption has-button">${ text }<a href="/shop">Shop</a></div>`;
+		const text = ( className = '' ) =>
+			`<span class="gslider-image-slider-caption-text ${ className }">Caption</span>`;
+		const wrapper = slider(
+			image( 1, box( text() ) ) +
+				image( 2, box( text( 'is-hidden' ) ) ) +
+				image( 3, box( '' ) )
+		);
+		const { getEntries } = settingsFor( wrapper );
+		expect(
+			getEntries( wrapper ).map( ( { item } ) => item.caption )
+		).toEqual( [ 'Caption 1', undefined, undefined ] );
+	} );
+
 	it( 'holds the motion of its own slider', () => {
 		const wrapper = slider( image( 1 ) );
 		expect( settingsFor( wrapper ).motion ).toBe(

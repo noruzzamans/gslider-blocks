@@ -13,6 +13,7 @@ import { FREE_DRAG, usesFreeDrag } from './freeDrag';
 import showsProgressLine from './progressLine';
 import { effectToSave } from './slideEffect';
 import { hasSlowZoom } from './slowZoom';
+import slideButton from './slideButton';
 import slideKey from './slideKey';
 import renderThumbnailStrip from './thumbnailStrip';
 import {
@@ -445,6 +446,41 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 		);
 	};
 
+	/**
+	 * Render the caption box of one slide. One with a button is not `aria-live`:
+	 * a screen reader would read the link out with every slide.
+	 * @param item The slide's own item.
+	 * @return The box, or null for a slide without a caption and a button.
+	 */
+	const renderCaption = ( item: SliderImage ) => {
+		const caption = anyCaptionEnabled && item.caption;
+		const button = slideButton( attributes, item );
+		if ( button ) {
+			return (
+				<div className="gslider-image-slider-caption has-button">
+					{ caption && (
+						<span className="gslider-image-slider-caption-text">
+							{ caption }
+						</span>
+					) }
+					<div className="gslider-image-slider-button-wrap">
+						<a
+							className="gslider-image-slider-button"
+							{ ...button.link }
+						>
+							{ button.text }
+						</a>
+					</div>
+				</div>
+			);
+		}
+		return caption ? (
+			<div className="gslider-image-slider-caption" aria-live="polite">
+				{ caption }
+			</div>
+		) : null;
+	};
+
 	return (
 		<div
 			{ ...blockProps }
@@ -495,14 +531,7 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 										</div>
 									) }
 								</div>
-								{ anyCaptionEnabled && item.caption ? (
-									<div
-										className="gslider-image-slider-caption"
-										aria-live="polite"
-									>
-										{ item.caption }
-									</div>
-								) : null }
+								{ renderCaption( item ) }
 							</div>
 						</div>
 					) ) }
