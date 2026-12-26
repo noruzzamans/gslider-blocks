@@ -2571,6 +2571,8 @@ var attributes = {
         id: { type: "number" },
         url: { type: "string" },
         alt: { type: "string" },
+        /** Saved with an empty alt, unless the image is a link */
+        altDecorative: { type: "boolean" },
         link: { type: "string" },
         caption: { type: "string" },
         tooltipText: { type: "string" },
@@ -2593,6 +2595,14 @@ var attributes_default = attributes;
 
 // ../../src/blocks/image-slider/save.tsx
 var import_block_editor = require("@wordpress/block-editor");
+
+// ../../src/carousel/imageAlt.ts
+var resolveAlt = ({
+  alt,
+  decorative,
+  linked,
+  fallback
+}) => decorative && !linked ? "" : alt || fallback;
 
 // ../../src/utils/iconLibrary.ts
 var import_i18n = require("@wordpress/i18n");
@@ -2933,6 +2943,12 @@ function Save({ attributes: attributes2 }) {
       clickable: true
     }
   });
+  const altOf = (item, kind, linked) => resolveAlt({
+    alt: item.alt,
+    decorative: item.altDecorative,
+    linked,
+    fallback: `${kind} ${images.indexOf(item) + 1}`
+  });
   const renderItemMedia = (item) => {
     if (isExternalVideo(item)) {
       return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
@@ -2947,7 +2963,7 @@ function Save({ attributes: attributes2 }) {
               {
                 className: "gslider-embed-video-poster",
                 src: item.url,
-                alt: item.alt || `video ${images.indexOf(item) + 1}`,
+                alt: altOf(item, "video", false),
                 loading: enableLazyLoad ? "lazy" : void 0
               }
             ),
@@ -2980,7 +2996,7 @@ function Save({ attributes: attributes2 }) {
             "img",
             {
               src: item.url,
-              alt: item.alt || `image ${images.indexOf(item) + 1}`,
+              alt: altOf(item, "image", true),
               loading: enableLazyLoad ? "lazy" : void 0
             }
           )
@@ -2998,7 +3014,7 @@ function Save({ attributes: attributes2 }) {
           "img",
           {
             src: item.url,
-            alt: item.alt || `image ${images.indexOf(item) + 1}`,
+            alt: altOf(item, "image", true),
             loading: enableLazyLoad ? "lazy" : void 0
           }
         )
@@ -3007,7 +3023,7 @@ function Save({ attributes: attributes2 }) {
       "img",
       {
         src: item.url,
-        alt: item.alt || `image ${images.indexOf(item) + 1}`,
+        alt: altOf(item, "image", false),
         loading: enableLazyLoad ? "lazy" : void 0
       }
     ) });

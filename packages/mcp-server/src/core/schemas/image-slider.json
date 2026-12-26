@@ -25,6 +25,9 @@
       "alt": {
         "type": "string"
       },
+      "altDecorative": {
+        "type": "boolean"
+      },
       "link": {
         "type": "string"
       },
@@ -257,6 +260,9 @@
           },
           "alt": {
             "type": "string"
+          },
+          "altDecorative": {
+            "type": "boolean"
           },
           "link": {
             "type": "string"
