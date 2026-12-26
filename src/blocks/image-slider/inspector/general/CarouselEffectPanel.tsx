@@ -3,7 +3,9 @@ import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl } from '@wordpress/components';
 import { IMAGE_SLIDER_EFFECT_OPTIONS } from '@Constants';
 import SelectControls from '@Components/select-controls';
+import ResponsiveRangeControl from '@Components/responsive-range-control';
 import { isSingleSlideEffect, showsSingleSlide } from '../../slideEffect';
+import { canZoomOn, hasSlowZoom, playPauseForZoom } from '../../slowZoom';
 import type { PanelProps } from '../../types';
 
 // The names are the ones of creativeTransitions.ts.
@@ -14,8 +16,14 @@ const TRANSITION_STYLE_OPTIONS = [
 	{ label: __( 'Shift', 'gslider-blocks' ), value: 'shift' },
 ];
 
+const SLOW_ZOOM_OPTIONS = [
+	{ label: __( 'None', 'gslider-blocks' ), value: 'none' },
+	{ label: __( 'Zoom In', 'gslider-blocks' ), value: 'in' },
+	{ label: __( 'Zoom Out', 'gslider-blocks' ), value: 'out' },
+];
+
 /**
- * General tab: the panel that picks the effect between two slides.
+ * General tab: the effect between two slides, and the slow zoom of the active one.
  *
  * @param props               Component properties.
  * @param props.attributes    Block attributes.
@@ -35,6 +43,9 @@ const CarouselEffectPanel = ( {
 		carouselPerColumn,
 		cardsSlideShadows,
 		creativeTransitionStyle,
+		deviceType,
+		kenBurnsEffect,
+		kenBurnsScale,
 	} = attributes;
 
 	return (
@@ -82,6 +93,42 @@ const CarouselEffectPanel = ( {
 						setAttributes( { creativeTransitionStyle: value } )
 					}
 				/>
+			) }
+			<SelectControls
+				label={ __( 'Slow Zoom', 'gslider-blocks' ) }
+				options={ SLOW_ZOOM_OPTIONS }
+				value={ kenBurnsEffect }
+				onChange={ ( value ) =>
+					setAttributes( {
+						kenBurnsEffect: value,
+						...playPauseForZoom( value, attributes ),
+					} )
+				}
+			/>
+			{ hasSlowZoom( attributes ) && (
+				<>
+					<ResponsiveRangeControl
+						min={ 1.05 }
+						max={ 1.5 }
+						step={ 0.05 }
+						label={ __( 'Zoom Amount', 'gslider-blocks' ) }
+						rangeValue={ kenBurnsScale }
+						onChangeValue={ ( value ) =>
+							setAttributes( { kenBurnsScale: value } )
+						}
+						deviceType={ deviceType }
+						resetFallbackValue={ '1.15' }
+						isRangeUnit={ false }
+					/>
+					{ ! canZoomOn( carouselPerColumn, deviceType ) && (
+						<p className="components-base-control__help">
+							{ __(
+								'The zoom runs only where fewer than two slides show. This device shows two or more.',
+								'gslider-blocks'
+							) }
+						</p>
+					) }
+				</>
 			) }
 		</PanelBody>
 	);

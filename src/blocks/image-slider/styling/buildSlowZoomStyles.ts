@@ -4,7 +4,7 @@
  * The rules that use them are in style.scss.
  */
 
-import { hasSlowZoom } from '../slowZoom';
+import { canZoomOn, hasSlowZoom } from '../slowZoom';
 import type { Device, ImageSliderAttributes } from '../types';
 
 /** What `imagePosition` holds, such as `top left`. */
@@ -55,10 +55,9 @@ const buildSlowZoom = (
 
 	// An image that zooms out is large from the start, also in a slide that is
 	// dragged into view. Not where two slides show, as nothing zooms there.
-	const columns =
-		Number( carouselPerColumn?.[ device ] ) ||
-		( device === 'Mobile' ? 1 : 2 );
-	const rest = columns < 2 ? `scale(${ scale })` : 'none';
+	const rest = canZoomOn( carouselPerColumn, device )
+		? `scale(${ scale })`
+		: 'none';
 
 	return `
         .${ blockId }.gslider-image-slider-wrapper {

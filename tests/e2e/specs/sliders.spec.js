@@ -1034,6 +1034,38 @@ test.describe( 'an image slider with autoplay stands still', () => {
 	} );
 } );
 
+test( 'the image of the active slide zooms slowly', async ( { page } ) => {
+	const slider = await open( page, 'image-ken-burns', 'image-slider' );
+	const zoomed = () =>
+		slider.track
+			.locator( 'img' )
+			.evaluateAll( ( images ) =>
+				images
+					.filter( ( image ) =>
+						image
+							.getAnimations()
+							.some(
+								( { animationName, playState } ) =>
+									animationName === 'gslider-ken-burns' &&
+									playState === 'running'
+							)
+					)
+					.map( ( { alt } ) => alt )
+			);
+	await expect.poll( zoomed ).toEqual( [ 'Image 1' ] );
+
+	await slider.next.click();
+	await expect.poll( zoomed ).toEqual( [ 'Image 2' ] );
+
+	await page.emulateMedia( { reducedMotion: 'reduce' } );
+	await expect.poll( zoomed ).toEqual( [] );
+	await slider.next.click();
+	await expect(
+		slider.track.locator( '.swiper-slide-active img' )
+	).toHaveAttribute( 'alt', 'Image 3' );
+	expect( await zoomed() ).toEqual( [] );
+} );
+
 test( 'decimal columns show a part of the next image', async ( { page } ) => {
 	await page.setViewportSize( { width: 390, height: 900 } );
 	const slider = await open( page, 'image-peek', 'image-slider' );

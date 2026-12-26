@@ -158,6 +158,17 @@ const PAGES = {
 			},
 		],
 	],
+	// The image of the active slide zooms slowly.
+	'image-ken-burns': [
+		[
+			'image-slider',
+			{
+				carouselPerColumn: allDevices( 1 ),
+				carouselEffect: 'fade',
+				kenBurnsEffect: 'in',
+			},
+		],
+	],
 	'image-links-loop': [
 		[
 			'image-slider',

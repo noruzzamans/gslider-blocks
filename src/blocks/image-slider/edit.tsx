@@ -23,6 +23,7 @@ import { useDispatch } from '@wordpress/data';
 import { useState, useEffect, useRef } from '@wordpress/element';
 import renderSVG from '@Components/icon-picker/components/icon-picker/controls/renderIcon';
 import keepArrowsAboveCaptions from '@Carousel/arrowsAboveCaptions';
+import bindKenBurns from '@Carousel/kenBurns';
 import { resolveAlt } from '@Carousel/imageAlt';
 import PlayPauseButton from '@Carousel/PlayPauseButton';
 import { cleanSlideHash } from '@Carousel/slideHash';
@@ -55,6 +56,7 @@ import nameBullets from './bulletNames';
 import captionClasses from './captionClasses';
 import { showsPlayPause } from './playPause';
 import { withSlideEffect } from './slideEffect';
+import { hasSlowZoom } from './slowZoom';
 import generateImageSliderStyle from './styling';
 import visibleSlides from './visibleSlides';
 import usePausedPreview from './usePausedPreview';
@@ -156,6 +158,7 @@ export default function Edit( {
 		carouselEffect,
 		cardsSlideShadows,
 		creativeTransitionStyle,
+		kenBurnsEffect,
 		mousewheelControl,
 		keyboardNavigation,
 		enableHashNavigation,
@@ -242,7 +245,9 @@ export default function Edit( {
 				: ''
 		}${
 			trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : ''
-		}${ captionClasses( attributes ) }${ isPaused ? ' is-paused' : '' }`,
+		}${ captionClasses( attributes ) }${
+			hasSlowZoom( attributes ) ? ' has-ken-burns' : ''
+		}${ isPaused ? ' is-paused' : '' }`,
 	} );
 
 	const onSelectFromPlaceholder = ( selection: Media | Media[] ) => {
@@ -417,6 +422,8 @@ export default function Edit( {
 			},
 			cardsEffect: { slideShadows: cardsSlideShadows },
 			creativeEffect: creativeTransition( creativeTransitionStyle ),
+			// Tells the slow zoom which slides are in view, as on the page.
+			watchSlidesProgress: hasSlowZoom( { kenBurnsEffect } ),
 		};
 
 		// Rewind where a loop has too few slides, as on the page.
@@ -437,10 +444,14 @@ export default function Edit( {
 		);
 		keepSwipeInOrder( swiperInstanceRef.current );
 		nameBullets( swiperInstanceRef.current );
+		const unbindKenBurns = hasSlowZoom( { kenBurnsEffect } )
+			? bindKenBurns( swiperInstanceRef.current )
+			: null;
 		resetPreview();
 
 		// Cleanup on unmount or before re-initialization
 		return () => {
+			unbindKenBurns?.();
 			if ( swiperInstanceRef.current ) {
 				const { slides } = swiperInstanceRef.current;
 				swiperInstanceRef.current.destroy( true, true );
@@ -463,6 +474,7 @@ export default function Edit( {
 		carouselEffect,
 		cardsSlideShadows,
 		creativeTransitionStyle,
+		kenBurnsEffect,
 		carouselPerColumn,
 		carouselPerColumnGap,
 		slidesPerStep,
