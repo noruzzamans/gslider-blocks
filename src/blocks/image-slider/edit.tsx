@@ -50,6 +50,7 @@ import { keepRowsHeight } from '@Carousel/rowsHeight';
 import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
 import { prefersReducedMotion } from '@Utils/animation-utils';
 import Inspector from './inspector';
+import DeviceImagesPopover from './components/DeviceImagesPopover';
 import SlideButtonPopover from './components/SlideButtonPopover';
 import SlideOverlayPopover from './components/SlideOverlayPopover';
 import SlideTextPopover from './components/SlideTextPopover';
@@ -57,6 +58,8 @@ import SlideVideoPopover from './components/SlideVideoPopover';
 import applySlideButton from './components/applySlideButton';
 import applySlideOverlay from './components/applySlideOverlay';
 import type { SlideButtonValues } from './components/applySlideButton';
+import { applyDeviceImages } from './components/slideDeviceImages';
+import type { SlideDeviceImages } from './components/slideDeviceImages';
 import { withPoster, withVideo } from './components/slideVideo';
 import type { Poster, SlideVideo } from './components/slideVideo';
 import mergeGallerySelection from './components/mergeGallerySelection';
@@ -70,6 +73,7 @@ import {
 	ToolbarDuplicateIcon,
 	ToolbarLinkIcon,
 	ToolbarVideoIcon,
+	ToolbarDeviceImagesIcon,
 	ToolbarButtonIcon,
 	ToolbarCaptionIcon,
 	ToolbarOverlayIcon,
@@ -81,6 +85,7 @@ import nameBullets from './bulletNames';
 import captionClasses from './captionClasses';
 import { captionsTrack } from './captionsFile';
 import { isSplit, splitPreviewClasses, splitProperties } from './captionSplit';
+import { imageUrlOn, ownsDeviceImage } from './deviceImages';
 import { centersFewSlides } from './fewSlides';
 import { FREE_DRAG, usesFreeDrag } from './freeDrag';
 import keepMarqueeMoving from './keepMarqueeMoving';
@@ -470,6 +475,12 @@ export default function Edit( {
 		index: number;
 		button: HTMLElement;
 	} | null >( null );
+	/** The slide whose tablet and phone images are open */
+	const [ editingDeviceImages, setEditingDeviceImages ] = useState< {
+		index: number;
+		button: HTMLElement;
+	} | null >( null );
+
 	/** The video button of each slide. A new poster draws its slide anew */
 	const videoButtonsRef = useRef(
 		new Map< number, HTMLButtonElement | null >()
@@ -1017,6 +1028,27 @@ export default function Edit( {
 	};
 
 	/**
+	 * Save the tablet and the phone image of a slide
+	 *
+	 * @param index  Place of the slide.
+	 * @param values What the popover holds.
+	 */
+	const handleSaveDeviceImages = (
+		index: number,
+		values: SlideDeviceImages
+	) => {
+		setAttributes( { images: applyDeviceImages( images, index, values ) } );
+		changedSlideRef.current = editingDeviceImages;
+		setEditingDeviceImages( null );
+	};
+
+	/** Not for a click elsewhere, which chose where the focus goes */
+	const handleCloseDeviceImages = () => {
+		editingDeviceImages?.button.focus();
+		setEditingDeviceImages( null );
+	};
+
+	/**
 	 * Save the caption, the alt text and the anchor of a slide
 	 *
 	 * @param index Place of the slide.
@@ -1076,6 +1108,7 @@ export default function Edit( {
 			setEditingButton( null );
 			setEditingOverlay( null );
 			setEditingVideo( null );
+			setEditingDeviceImages( null );
 			changedSlideRef.current = moved;
 			setAttributes( { images: reordered } );
 		},
@@ -1187,7 +1220,7 @@ export default function Edit( {
 			return (
 				<div className="gslider-autoplay-video-box">
 					<img
-						src={ item.url }
+						src={ imageUrlOn( item, deviceType ) }
 						alt={ altOf( item, 'image', false ) }
 						loading={ enableLazyLoad ? 'lazy' : undefined }
 					/>
@@ -1215,7 +1248,7 @@ export default function Edit( {
 				<div className="gslider-embed-video gslider-embed-video-editor">
 					<img
 						className="gslider-embed-video-poster"
-						src={ item.url }
+						src={ imageUrlOn( item, deviceType ) }
 						alt={ altOf( item, 'video', false ) }
 					/>
 					<span
@@ -1236,7 +1269,7 @@ export default function Edit( {
 					onClick={ ( e ) => e.preventDefault() }
 				>
 					<img
-						src={ item.url }
+						src={ imageUrlOn( item, deviceType ) }
 						alt={ altOf( item, 'image', true ) }
 						loading={ enableLazyLoad ? 'lazy' : undefined }
 					/>
@@ -1246,7 +1279,7 @@ export default function Edit( {
 
 		return (
 			<img
-				src={ item.url }
+				src={ imageUrlOn( item, deviceType ) }
 				alt={ altOf( item, 'image', isLinked( item ) ) }
 				loading={ enableLazyLoad ? 'lazy' : undefined }
 			/>
@@ -1308,7 +1341,8 @@ export default function Edit( {
 			editingText ||
 			editingButton ||
 			editingOverlay ||
-			editingVideo
+			editingVideo ||
+			editingDeviceImages
 		) {
 			return;
 		}
@@ -1743,6 +1777,37 @@ export default function Edit( {
 												) }
 												showTooltip={ true }
 											/>
+
+											<Button
+												icon={
+													<ToolbarDeviceImagesIcon />
+												}
+												className={ `gslider-image-action-btn gslider-image-edit-btn${
+													ownsDeviceImage( item )
+														? ' is-in-use'
+														: ''
+												}` }
+												onClick={ (
+													event: MouseEvent< HTMLElement >
+												) =>
+													setEditingDeviceImages( {
+														index,
+														button: event.currentTarget,
+													} )
+												}
+												label={
+													ownsDeviceImage( item )
+														? __(
+																'Device Images (in use)',
+																'gslider-blocks'
+														  )
+														: __(
+																'Device Images',
+																'gslider-blocks'
+														  )
+												}
+												showTooltip={ true }
+											/>
 										</div>
 
 										{ editingText &&
@@ -1945,6 +2010,30 @@ export default function Edit( {
 												onClose={ handleCloseVideo }
 												onFocusOutside={ () =>
 													setEditingVideo( null )
+												}
+											/>
+										) }
+
+										{ editingDeviceImages?.index ===
+											index && (
+											<DeviceImagesPopover
+												item={ item }
+												anchor={
+													editingDeviceImages.button
+												}
+												onSave={ ( values ) =>
+													handleSaveDeviceImages(
+														index,
+														values
+													)
+												}
+												onClose={
+													handleCloseDeviceImages
+												}
+												onFocusOutside={ () =>
+													setEditingDeviceImages(
+														null
+													)
 												}
 											/>
 										) }

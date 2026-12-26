@@ -84,6 +84,18 @@ export const ToolbarVideoIcon = () => (
 	</svg>
 );
 
+export const ToolbarDeviceImagesIcon = () => (
+	<svg
+		xmlns="http://www.w3.org/2000/svg"
+		width="24"
+		height="24"
+		viewBox="0 0 24 24"
+		fill="currentColor"
+	>
+		<path d="M4 4h12a2 2 0 0 1 2 2v2h-2V6H4v12h7v2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm11 6h5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zm0 2v7h5v-7h-5z" />
+	</svg>
+);
+
 export const ToolbarCaptionIcon = () => (
 	<svg
 		xmlns="http://www.w3.org/2000/svg"

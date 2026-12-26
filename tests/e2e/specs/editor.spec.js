@@ -1352,6 +1352,151 @@ test( 'a video file of a slide gets captions with the keyboard', async ( {
 	} );
 } );
 
+test( 'a slide gets a tablet and a phone image with the keyboard', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	// Adds two slides, and a video file that is no image.
+	await addSliderWithClip( page );
+	const [ tablet, phone ] = await page.evaluate( async () => {
+		const files = [];
+		for ( const name of [ 'tablet-crop', 'phone-crop' ] ) {
+			const canvas = document.createElement( 'canvas' );
+			canvas.width = 60;
+			canvas.height = 80;
+			canvas.getContext( '2d' ).fillRect( 0, 0, 60, 80 );
+			const body = new window.FormData();
+			body.append(
+				'file',
+				new window.File(
+					[
+						await new Promise( ( resolve ) =>
+							canvas.toBlob( resolve )
+						),
+					],
+					`${ name }.png`,
+					{ type: 'image/png' }
+				)
+			);
+			const { id, source_url: url } = await window.wp.apiFetch( {
+				path: '/wp/v2/media',
+				method: 'POST',
+				body,
+			} );
+			files.push( { id, url } );
+		}
+		return files;
+	} );
+	const before = await imagesOfSlider( page );
+
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const open = canvas
+		.getByRole( 'button', { name: /^Device Images/ } )
+		.first();
+	const popover = page.locator( '.gslider-device-images-popover' );
+	const library = page.locator( '.media-modal:visible' );
+	const field = ( name ) => popover.getByRole( 'group', { name } );
+	// The last button of a field opens the library.
+	const choose = ( name ) => field( name ).getByRole( 'button' ).last();
+	const press = async ( button ) => {
+		await button.focus();
+		await page.keyboard.press( 'Enter' );
+	};
+	const pick = async ( name, file ) => {
+		await press( choose( name ) );
+		await library.getByRole( 'tab', { name: 'Media Library' } ).click();
+		await library.getByRole( 'checkbox', { name: file } ).first().click();
+		await library.locator( '.media-button-select' ).click();
+		await expect( library ).toHaveCount( 0 );
+		await expect( choose( name ) ).toBeFocused();
+	};
+	const save = popover.getByRole( 'button', { name: 'Save' } );
+
+	await press( open );
+	await expect( choose( 'Tablet Image' ) ).toBeFocused();
+	// The library closes without a choice, and the popover is still there.
+	await page.keyboard.press( 'Enter' );
+	await expect( library ).toBeFocused();
+	await page.keyboard.press( 'Escape' );
+	await expect( library ).toHaveCount( 0 );
+	await expect( choose( 'Tablet Image' ) ).toBeFocused();
+
+	await pick( 'Tablet Image', 'tablet-crop' );
+	await pick( 'Mobile Image', 'phone-crop' );
+	// Another file is refused, and the image stays.
+	const refused = field( 'Mobile Image' ).getByText(
+		/This file is not an image/
+	);
+	await expect( refused ).toHaveCount( 0 );
+	await pick( 'Mobile Image', 'film' );
+	await expect( refused ).toBeVisible();
+	expect( await imagesOfSlider( page ) ).toEqual( before );
+	await press( save );
+	await expect( popover ).toBeHidden();
+	await expect( open ).toBeFocused();
+	await expect( open ).toHaveAccessibleName( 'Device Images (in use)' );
+
+	const after = [
+		{
+			...before[ 0 ],
+			tabletImageUrl: tablet.url,
+			tabletImageId: tablet.id,
+			mobileImageUrl: phone.url,
+			mobileImageId: phone.id,
+		},
+		before[ 1 ],
+	];
+	expect( await imagesOfSlider( page ) ).toEqual( after );
+
+	// The canvas shows the image of the previewed device.
+	const shown = canvas.locator( '.gslider-image-item img' ).first();
+	for ( const [ device, url ] of [
+		[ 'Tablet', tablet.url ],
+		[ 'Mobile', phone.url ],
+		[ 'Desktop', before[ 0 ].url ],
+	] ) {
+		await page.evaluate(
+			( name ) =>
+				window.wp.data.dispatch( 'core/editor' ).setDeviceType( name ),
+			device
+		);
+		await expect( shown ).toHaveAttribute( 'src', url );
+	}
+
+	const post = await publish( page );
+	await page.goto( `/wp-admin/post.php?post=${ post }&action=edit` );
+	await editorReady( page );
+	await expect( open ).toHaveAccessibleName( 'Device Images (in use)' );
+	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
+	expect( await imagesOfSlider( page ) ).toEqual( after );
+
+	// Without them the slide is as before.
+	await press( open );
+	// The popover takes the focus once it is there.
+	await expect(
+		field( 'Tablet Image' ).getByRole( 'button' ).first()
+	).toBeFocused();
+	for ( const name of [ 'Tablet Image', 'Mobile Image' ] ) {
+		await press( field( name ).getByRole( 'button' ).first() );
+		await expect( field( name ).getByRole( 'button' ) ).toHaveCount( 1 );
+		await expect( choose( name ) ).toBeFocused();
+	}
+	await press( save );
+	await expect( popover ).toBeHidden();
+	expect( await imagesOfSlider( page ) ).toEqual( before );
+	await expect( open ).toHaveAccessibleName( 'Device Images' );
+
+	// It belongs to a place, where another slide is after a move.
+	await press( open );
+	await expect( choose( 'Tablet Image' ) ).toBeFocused();
+	await canvas
+		.getByRole( 'button', { name: 'Move Right' } )
+		.first()
+		.evaluate( ( button ) => button.click() );
+	await expect( popover ).toHaveCount( 0 );
+	expect( await imagesOfSlider( page ) ).toEqual( [ ...before ].reverse() );
+} );
+
 test( 'a video file of a slide plays as a background loop', async ( {
 	page,
 } ) => {

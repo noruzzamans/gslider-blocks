@@ -356,6 +356,7 @@ The plugin does not track usage or send any data about the site.
 * Image Slider: New setting Rows under Carousel Settings, for each device. Two or three rows of images slide together, with the column gap between them too. With more than one row the slider uses the Slide effect, and Rewind in place of Infinite Loop. Sliders you already have do not change.
 * Image Slider: A slide can have its own overlay color, or none, with the new button Slide Overlay in its toolbar. It shows on every device, also where Image Overlay is off.
 * Image Slider: New Caption Position Beside image. The caption and the slide button stand in a panel beside the image, on the side and in the width you choose, and below the image on phones, or on tablets too.
+* Image Slider: A slide can have another image on tablets and on phones, such as an upright crop. Choose them with the new button Device Images in the toolbar of the slide. The editor shows the image of the previewed device, and the lightbox opens the main image.
 * Image Slider: A video file can have a captions file (WebVTT) with a language and a label. Visitors switch the captions on in the menu of the player, and a background loop always shows them.
 * Image Slider: New panel Slides in the settings. Drag a slide in the list to change its position. The preview then shows the moved slide, also after Move Left and Move Right, instead of going back to the first one.
 * Developers: The REST API reports the columns and gaps an Image Slider shows when its stored setting leaves out a device.
