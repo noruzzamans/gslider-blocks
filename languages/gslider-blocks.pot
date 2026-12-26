@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T02:51:22+00:00\n"
+"POT-Creation-Date: 2026-12-26T03:01:10+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -1617,7 +1617,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1071
 #: src/blocks/flexi-content/inspector.js:657
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:51
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:113
 #: src/blocks/logo-carousel/inspector.js:788
 #: src/blocks/testimonial/inspector.js:1257
 msgid "Layout & Content Setting"
@@ -1646,7 +1646,7 @@ msgstr ""
 
 #: src/blocks/base/inspector.js:1138
 #: src/blocks/flexi-content/inspector.js:779
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:93
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:179
 #: src/blocks/logo-carousel/inspector.js:816
 #: src/blocks/post-carousel/inspector/general/LayoutContentPanel.js:64
 #: src/blocks/testimonial/inspector.js:1380
@@ -2756,7 +2756,7 @@ msgstr ""
 #: src/blocks/flexi-content/inspector.js:2381
 #: src/blocks/flexi-content/inspector.js:2692
 #: src/blocks/flexi-content/inspector.js:3167
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:71
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:133
 #: src/blocks/image-slider/inspector/styles/NavigationStylePanel.tsx:126
 #: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:278
 #: src/blocks/image-slider/inspector/styles/PaginationStylePanel.tsx:549
@@ -3446,6 +3446,8 @@ msgid "Full Size"
 msgstr ""
 
 #: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:11
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:24
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:43
 #: src/components/preset-selector/index.js:301
 #: src/components/responsive-background-image-control/index.js:220
 #: src/components/responsive-background-image-control/index.js:259
@@ -3464,9 +3466,73 @@ msgstr ""
 msgid "Fixed height"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:58
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:25
+#: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:15
+#: src/blocks/product-carousel/inspector/ImageStylePanel.js:26
+#: src/components/image-control/index.js:171
+#: src/components/responsive-background-image-control/index.js:324
+#: src/constants/index.tsx:311
+msgid "Cover"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:26
+#: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:16
+#: src/blocks/product-carousel/inspector/ImageStylePanel.js:27
+#: src/components/image-control/index.js:167
+#: src/components/responsive-background-image-control/index.js:331
+#: src/constants/index.tsx:310
+msgid "Contain"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:45
+msgid "Top left"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:49
+msgid "Top center"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:53
+msgid "Top right"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:57
+msgid "Center left"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:61
+#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:89
+#: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:22
+msgid "Center"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:65
+msgid "Center right"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:69
+msgid "Bottom left"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:73
+msgid "Bottom center"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:77
+msgid "Bottom right"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:120
 #: src/blocks/product-carousel/inspector/ImageStylePanel.js:55
 msgid "Aspect Ratio"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:155
+msgid "Image Fit"
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/LayoutContentPanel.tsx:167
+msgid "Image Position"
 msgstr ""
 
 #: src/blocks/image-slider/inspector/general/LinkSettingsPanel.tsx:27
@@ -4038,11 +4104,6 @@ msgstr ""
 msgid "Left"
 msgstr ""
 
-#: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:89
-#: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:22
-msgid "Center"
-msgstr ""
-
 #: src/blocks/post-carousel/inspector/general/LayoutModePanel.js:90
 #: src/constants/index.tsx:240
 msgid "Bottom Center"
@@ -4416,22 +4477,6 @@ msgstr ""
 #: src/blocks/post-carousel/inspector/styles/TaxonomyStylePanel.js:106
 #: src/blocks/post-carousel/inspector/styles/TitleStylePanel.js:313
 msgid "Alignment"
-msgstr ""
-
-#: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:15
-#: src/blocks/product-carousel/inspector/ImageStylePanel.js:26
-#: src/components/image-control/index.js:171
-#: src/components/responsive-background-image-control/index.js:324
-#: src/constants/index.tsx:311
-msgid "Cover"
-msgstr ""
-
-#: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:16
-#: src/blocks/product-carousel/inspector/ImageStylePanel.js:27
-#: src/components/image-control/index.js:167
-#: src/components/responsive-background-image-control/index.js:331
-#: src/constants/index.tsx:310
-msgid "Contain"
 msgstr ""
 
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:17
