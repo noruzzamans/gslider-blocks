@@ -199,6 +199,13 @@ const backgroundImagesOn = ( ...devices ) => ( {
 } );
 
 /** What a slide can hold, without `alt` where the name says so. */
+const CAPTIONS = {
+	videoCaptionsUrl: 'https://example.com/uploads/film.vtt',
+	videoCaptionsId: 33,
+	videoCaptionsLang: 'en',
+	videoCaptionsLabel: 'English',
+};
+
 const SLIDE = {
 	first: { id: 11, url: 'https://example.com/one.jpg', alt: 'One' },
 	second: { id: 12, url: 'https://example.com/two.jpg', alt: 'Two' },
@@ -936,6 +943,44 @@ export const savedCases = [
 	} ),
 	slider( 'video-file', {
 		images: [ SLIDE.videoFile, SLIDE.videoFileRelative, SLIDE.youtube ],
+	} ),
+	// A looping video prints the track, one that a click starts names it.
+	slider( 'video-captions', {
+		showPlayPause: true,
+		images: [
+			{ ...SLIDE.videoFile, ...CAPTIONS },
+			{ ...SLIDE.videoBackground, ...CAPTIONS },
+			{
+				...SLIDE.videoFile,
+				id: 34,
+				videoCaptionsUrl: CAPTIONS.videoCaptionsUrl,
+				videoCaptionsLang: '',
+				videoCaptionsLabel: '',
+			},
+			{
+				...SLIDE.videoBackground,
+				id: 35,
+				videoCaptionsUrl: CAPTIONS.videoCaptionsUrl,
+			},
+		],
+	} ),
+	// Left on a slide of another kind, or not a file that can be used.
+	slider( 'video-captions-not-used', {
+		showPlayPause: true,
+		images: [
+			{ ...SLIDE.first, ...CAPTIONS },
+			{ ...SLIDE.youtube, ...CAPTIONS },
+			{
+				...SLIDE.videoFile,
+				...CAPTIONS,
+				videoCaptionsUrl: 'javascript:alert(1)//film.vtt',
+			},
+			{
+				...SLIDE.videoBackground,
+				...CAPTIONS,
+				videoCaptionsUrl: 'https://example.com/uploads/film.txt',
+			},
+		],
 	} ),
 	slider( 'video-file-with-everything', {
 		enableLightbox: onDevices( 'Desktop' ),

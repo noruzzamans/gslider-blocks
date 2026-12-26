@@ -929,17 +929,21 @@ class BlockParserTest {
 						'videoPlayback' => 'loud',
 					],
 					[
-						'id'               => 9,
-						'url'              => 'https://example.com/film.jpg',
-						'videoSource'      => 'file',
-						'videoFileUrl'     => 'https://example.com/film.mp4',
-						'videoFileId'      => '12',
-						'videoPlayback'    => 'background',
-						'buttonText'       => '<b>Shop</b> now',
-						'buttonLink'       => 'https://example.com/shop?a=1&b=2',
-						'buttonTargetLink' => true,
-						'buttonNofollow'   => '1',
-						'overlayColor'     => '<b>#00000080</b>',
+						'id'                 => 9,
+						'url'                => 'https://example.com/film.jpg',
+						'videoSource'        => 'file',
+						'videoFileUrl'       => 'https://example.com/film.mp4',
+						'videoFileId'        => '12',
+						'videoPlayback'      => 'background',
+						'videoCaptionsUrl'   => 'https://example.com/film.vtt',
+						'videoCaptionsId'    => '33',
+						'videoCaptionsLang'  => 'en',
+						'videoCaptionsLabel' => '<b>English</b>',
+						'buttonText'         => '<b>Shop</b> now',
+						'buttonLink'         => 'https://example.com/shop?a=1&b=2',
+						'buttonTargetLink'   => true,
+						'buttonNofollow'     => '1',
+						'overlayColor'       => '<b>#00000080</b>',
 					],
 				],
 			],
@@ -954,6 +958,12 @@ class BlockParserTest {
 		$this->assert_true( [ '', '', '', 'background' ] === array_column( $image['slides'], 'videoPlayback' ), 'a looping video is marked, and no other value gets out' );
 		$this->assert_true( [ 'my-photo-4', '', '', '' ] === array_column( $image['slides'], 'slideHash' ), 'the anchor of a slide is cleaned, and empty without the key' );
 		$this->assert_true( [ false, true, true, false ] === array_column( $image['slides'], 'altDecorative' ), 'altDecorative is always a boolean, false without the key' );
+
+		$captions = static function ( array $slide ): array {
+			return [ $slide['videoCaptionsUrl'], $slide['videoCaptionsId'], $slide['videoCaptionsLang'], $slide['videoCaptionsLabel'] ];
+		};
+		$this->assert_true( [ 'https://example.com/film.vtt', 33, 'en', 'English' ] === $captions( $image['slides'][3] ), 'the captions of a video file reach decoupled consumers as a URL, a number and plain texts' );
+		$this->assert_true( [ '', 0, '', '' ] === $captions( $image['slides'][0] ), 'a slide without captions has empty keys' );
 
 		$button = static function ( array $slide ): array {
 			return array_intersect_key( $slide, array_flip( [ 'buttonText', 'buttonLink', 'buttonTargetLink', 'buttonNofollow', 'buttonSponsored' ] ) );

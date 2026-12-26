@@ -70,6 +70,58 @@ describe( 'Image Slider: the video of a slide', () => {
 	);
 } );
 
+describe( 'Image Slider: the captions of a video file', () => {
+	const captions = {
+		videoCaptionsUrl: 'https://example.com/film.vtt',
+		videoCaptionsId: 33,
+		videoCaptionsLang: 'en',
+		videoCaptionsLabel: 'English',
+	};
+	const captionsOf = ( video ) =>
+		Object.fromEntries(
+			Object.entries(
+				withVideo( { ...slide, ...FILE, ...captions }, video )
+			).filter( ( [ key ] ) => key.startsWith( 'videoCaptions' ) )
+		);
+	const file = { ...FILE, videoSource: 'file' };
+
+	it( 'keeps them, without space around the texts', () => {
+		expect(
+			captionsOf( {
+				...file,
+				...captions,
+				videoCaptionsLang: ' bn ',
+				videoCaptionsLabel: 'Bangla ',
+			} )
+		).toEqual( {
+			...captions,
+			videoCaptionsLang: 'bn',
+			videoCaptionsLabel: 'Bangla',
+		} );
+	} );
+
+	it( 'saves no key for an empty text', () => {
+		expect(
+			captionsOf( {
+				...file,
+				...captions,
+				videoCaptionsLang: '',
+				videoCaptionsLabel: ' ',
+			} )
+		).toEqual( {
+			videoCaptionsUrl: captions.videoCaptionsUrl,
+			videoCaptionsId: 33,
+		} );
+	} );
+
+	it.each( [
+		[ 'the file is removed', { ...captions, videoCaptionsUrl: undefined } ],
+		[ 'the source changes', { ...captions, videoSource: 'youtube' } ],
+	] )( 'drops all of them when %s', ( name, change ) => {
+		expect( captionsOf( { ...file, ...change } ) ).toEqual( {} );
+	} );
+} );
+
 describe( 'Image Slider: a new poster of a slide', () => {
 	const poster = { id: 5, url: 'https://example.com/5.jpg', alt: 'Five' };
 	const images = [ slide, { id: 2, url: 'https://example.com/2.jpg' } ];

@@ -44,12 +44,21 @@ const BUTTON_KEYS = [
 	'buttonSponsored',
 ] as const;
 
-const buttonOf = ( slide: SliderImage ): Partial< SliderImage > =>
+const CAPTIONS_KEYS = [
+	'videoCaptionsUrl',
+	'videoCaptionsId',
+	'videoCaptionsLang',
+	'videoCaptionsLabel',
+] as const;
+
+const settingsOf = (
+	slide: SliderImage,
+	keys: readonly ( keyof SliderImage )[]
+): Partial< SliderImage > =>
 	Object.fromEntries(
-		BUTTON_KEYS.filter( ( key ) => key in slide ).map( ( key ) => [
-			key,
-			slide[ key ],
-		] )
+		keys
+			.filter( ( key ) => key in slide )
+			.map( ( key ) => [ key, slide[ key ] ] )
 	);
 
 /**
@@ -92,7 +101,8 @@ const mergeGallerySelection = (
 			...( existing.videoPlayback && {
 				videoPlayback: existing.videoPlayback,
 			} ),
-			...buttonOf( existing ),
+			...settingsOf( existing, CAPTIONS_KEYS ),
+			...settingsOf( existing, BUTTON_KEYS ),
 			...( existing.overlayColor && {
 				overlayColor: existing.overlayColor,
 			} ),

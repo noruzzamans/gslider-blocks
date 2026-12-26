@@ -2,6 +2,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { MediaUpload, MediaUploadCheck } from '@wordpress/block-editor';
 import { BaseControl, Button, Notice, Popover } from '@wordpress/components';
 import { useRef, useState } from '@wordpress/element';
+import { isCaptionsUrl } from '@Carousel/videoCaptions';
 import InputControls from '@Components/input-control';
 import SelectControls from '@Components/select-controls';
 import SwitcherControl from '@Components/switcher-control';
@@ -43,11 +44,13 @@ const fileName = ( url: string ) => {
 interface FileFieldProps {
 	/** What the file is for. */
 	name: string;
-	type: 'image' | 'video';
+	type: 'image' | 'video' | 'text/vtt';
 	fileId?: number;
 	fileUrl?: string;
 	buttonText: string;
 	onSelect: ( media: Media ) => void;
+	/** Only for a file that can be taken away. */
+	onRemove?: () => void;
 	/** The media library opens or closes. */
 	onToggle: ( isOpen: boolean ) => void;
 }
@@ -62,6 +65,7 @@ interface FileFieldProps {
  * @param props.fileUrl    Its address.
  * @param props.buttonText Text of the button.
  * @param props.onSelect   Gets the new file.
+ * @param props.onRemove   Takes the file away.
  * @param props.onToggle   Told when the library opens and closes.
  * @return The field.
  */
@@ -72,6 +76,7 @@ const FileField = ( {
 	fileUrl,
 	buttonText,
 	onSelect,
+	onRemove,
 	onToggle,
 }: FileFieldProps ) => {
 	const buttonRef = useRef< HTMLButtonElement >( null );
@@ -109,6 +114,19 @@ const FileField = ( {
 					) }
 				/>
 			</MediaUploadCheck>
+			{ fileUrl && onRemove && (
+				<Button
+					variant="tertiary"
+					isDestructive
+					onClick={ () => {
+						// This button goes with the file.
+						buttonRef.current?.focus();
+						onRemove();
+					} }
+				>
+					{ __( 'Remove', 'gslider-blocks' ) }
+				</Button>
+			) }
 		</Field>
 	);
 };
@@ -156,6 +174,16 @@ export default function SlideVideoPopover( {
 	const [ playback, setPlayback ] = useState(
 		item.videoPlayback === 'background' ? 'background' : ''
 	);
+	const [ captions, setCaptions ] = useState( {
+		id: item.videoCaptionsId,
+		url: item.videoCaptionsUrl,
+	} );
+	const [ captionsLang, setCaptionsLang ] = useState(
+		item.videoCaptionsLang || ''
+	);
+	const [ captionsLabel, setCaptionsLabel ] = useState(
+		item.videoCaptionsLabel || ''
+	);
 	const [ poster, setPoster ] = useState< Poster | null >( null );
 	const [ isLibraryOpen, setIsLibraryOpen ] = useState( false );
 	// The focus leaves, and Escape can be pressed, before the state has changed.
@@ -186,6 +214,7 @@ export default function SlideVideoPopover( {
 		( isSavedUrl && item.videoExternalId ) ||
 		( isExternal ? getVideoExternalId( source, url ) : '' );
 	const isPlayable = isFileVideoUrl( file.url );
+	const hasWrongCaptions = !! captions.url && ! isCaptionsUrl( captions.url );
 	const sourceName =
 		IMAGE_SLIDER_VIDEO_SOURCE.find( ( { value } ) => value === source )
 			?.label ?? '';
@@ -291,6 +320,74 @@ export default function SlideVideoPopover( {
 						/>
 					</Field>
 				) }
+				{ isFile && (
+					<FileField
+						name={ __( 'Captions file (.vtt)', 'gslider-blocks' ) }
+						type="text/vtt"
+						fileId={ captions.id }
+						fileUrl={ captions.url }
+						buttonText={
+							captions.url
+								? __( 'Replace', 'gslider-blocks' )
+								: __( 'Select captions', 'gslider-blocks' )
+						}
+						onSelect={ ( media ) =>
+							setCaptions( { id: media.id, url: media.url } )
+						}
+						onRemove={ () =>
+							setCaptions( { id: undefined, url: undefined } )
+						}
+						onToggle={ onToggle }
+					/>
+				) }
+				{ isFile && hasWrongCaptions && (
+					<Notice status="error" isDismissible={ false }>
+						{ __(
+							'This is not a WebVTT file. Choose a file that ends in .vtt.',
+							'gslider-blocks'
+						) }
+					</Notice>
+				) }
+				{ isFile && captions.url && (
+					<>
+						<Field name={ __( 'Language code', 'gslider-blocks' ) }>
+							<InputControls
+								label={ __(
+									'Language code',
+									'gslider-blocks'
+								) }
+								value={ captionsLang }
+								onChangeValue={ ( value ) =>
+									setCaptionsLang( value ?? '' )
+								}
+								helpText={ __(
+									'The language of the captions, for example en or bn.',
+									'gslider-blocks'
+								) }
+							/>
+						</Field>
+						<Field name={ __( 'Label', 'gslider-blocks' ) }>
+							<InputControls
+								label={ __( 'Label', 'gslider-blocks' ) }
+								value={ captionsLabel }
+								onChangeValue={ ( value ) =>
+									setCaptionsLabel( value ?? '' )
+								}
+								helpText={
+									playback
+										? __(
+												'A name for the captions. They always show, because this video has no controls.',
+												'gslider-blocks'
+										  )
+										: __(
+												'The name in the captions menu of the player, for example English.',
+												'gslider-blocks'
+										  )
+								}
+							/>
+						</Field>
+					</>
+				) }
 				{ ( isFile || isExternal ) && (
 					<FileField
 						name={ __( 'Poster image', 'gslider-blocks' ) }
@@ -316,7 +413,7 @@ export default function SlideVideoPopover( {
 						variant="primary"
 						disabled={
 							( isExternal && ! videoId ) ||
-							( isFile && ! isPlayable )
+							( isFile && ( ! isPlayable || hasWrongCaptions ) )
 						}
 						onClick={ () =>
 							onSave(
@@ -327,6 +424,10 @@ export default function SlideVideoPopover( {
 									videoFileUrl: file.url,
 									videoFileId: file.id,
 									videoPlayback: playback,
+									videoCaptionsUrl: captions.url,
+									videoCaptionsId: captions.id,
+									videoCaptionsLang: captionsLang,
+									videoCaptionsLabel: captionsLabel,
 								},
 								isFile || isExternal ? poster : null
 							)

@@ -39,6 +39,13 @@ export interface SliderImage {
 	videoFileId?: number;
 	/** `background` for a muted loop. A video a click starts has no such key. */
 	videoPlayback?: string;
+	/** Its captions, a WebVTT file. Only with the source `file`. */
+	videoCaptionsUrl?: string;
+	videoCaptionsId?: number;
+	/** Language tag, such as `en`. */
+	videoCaptionsLang?: string;
+	/** Its name in the captions menu of the browser. */
+	videoCaptionsLabel?: string;
 	/** The button in the caption box. It needs both. See slideButton.ts. */
 	buttonText?: string;
 	buttonLink?: string;

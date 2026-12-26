@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T17:38:10+00:00\n"
+"POT-Creation-Date: 2026-12-26T17:46:31+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -78,7 +78,7 @@ msgstr ""
 #: includes/Admin/DashboardController.php:528
 #: includes/Blocks/ImageSlider/SliderLabels.php:91
 #: admin/src/tabs/BlocksTab.js:57
-#: src/blocks/image-slider/edit.tsx:1329
+#: src/blocks/image-slider/edit.tsx:1332
 msgid "Image Slider"
 msgstr ""
 
@@ -209,10 +209,10 @@ msgstr[1] ""
 #: src/blocks/flexi-content/edit.js:706
 #: src/blocks/flexi-content/edit.js:775
 #: src/blocks/flexi-content/edit.js:805
-#: src/blocks/image-slider/edit.tsx:1970
-#: src/blocks/image-slider/edit.tsx:2000
-#: src/blocks/image-slider/edit.tsx:2097
-#: src/blocks/image-slider/edit.tsx:2127
+#: src/blocks/image-slider/edit.tsx:1973
+#: src/blocks/image-slider/edit.tsx:2003
+#: src/blocks/image-slider/edit.tsx:2100
+#: src/blocks/image-slider/edit.tsx:2130
 #: src/blocks/logo-carousel/edit.js:841
 #: src/blocks/logo-carousel/edit.js:871
 #: src/blocks/logo-carousel/edit.js:943
@@ -239,10 +239,10 @@ msgstr ""
 #: src/blocks/flexi-content/edit.js:731
 #: src/blocks/flexi-content/edit.js:785
 #: src/blocks/flexi-content/edit.js:825
-#: src/blocks/image-slider/edit.tsx:1980
-#: src/blocks/image-slider/edit.tsx:2027
-#: src/blocks/image-slider/edit.tsx:2107
-#: src/blocks/image-slider/edit.tsx:2149
+#: src/blocks/image-slider/edit.tsx:1983
+#: src/blocks/image-slider/edit.tsx:2030
+#: src/blocks/image-slider/edit.tsx:2110
+#: src/blocks/image-slider/edit.tsx:2152
 #: src/blocks/logo-carousel/edit.js:851
 #: src/blocks/logo-carousel/edit.js:898
 #: src/blocks/logo-carousel/edit.js:953
@@ -272,13 +272,13 @@ msgid "Play video"
 msgstr ""
 
 #: includes/Blocks/ImageSlider/SliderLabels.php:135
-#: src/blocks/image-slider/edit.tsx:2192
+#: src/blocks/image-slider/edit.tsx:2195
 msgid "Slide thumbnails"
 msgstr ""
 
 #. translators: %d: number of the slide.
 #: includes/Blocks/ImageSlider/SliderLabels.php:139
-#: src/blocks/image-slider/edit.tsx:2188
+#: src/blocks/image-slider/edit.tsx:2191
 msgid "Slide %d"
 msgstr ""
 
@@ -303,14 +303,14 @@ msgstr ""
 
 #: includes/Blocks/ImageSlider/SliderLabels.php:174
 #: includes/Carousel/NavigationBuilder.php:118
-#: src/blocks/image-slider/edit.tsx:1338
+#: src/blocks/image-slider/edit.tsx:1341
 #: src/blocks/post-carousel/edit.js:699
 msgid "Pause carousel"
 msgstr ""
 
 #: includes/Blocks/ImageSlider/SliderLabels.php:175
 #: includes/Carousel/NavigationBuilder.php:119
-#: src/blocks/image-slider/edit.tsx:1342
+#: src/blocks/image-slider/edit.tsx:1345
 #: src/blocks/post-carousel/edit.js:695
 msgid "Play carousel"
 msgstr ""
@@ -1572,7 +1572,7 @@ msgstr ""
 
 #: src/blocks/base/edit.js:1041
 #: src/blocks/flexi-content/edit.js:853
-#: src/blocks/image-slider/edit.tsx:2175
+#: src/blocks/image-slider/edit.tsx:2178
 #: src/blocks/testimonial/edit.js:1338
 msgid "Slider pagination"
 msgstr ""
@@ -2963,7 +2963,7 @@ msgid "Move item"
 msgstr ""
 
 #: src/blocks/base/sortableItem.js:84
-#: src/blocks/image-slider/edit.tsx:1573
+#: src/blocks/image-slider/edit.tsx:1576
 #: src/blocks/logo-carousel/edit.js:693
 #: src/blocks/testimonial/sortableItem.js:107
 msgid "Duplicate"
@@ -2975,7 +2975,7 @@ msgid "Duplicate item"
 msgstr ""
 
 #: src/blocks/base/sortableItem.js:92
-#: src/blocks/image-slider/edit.tsx:1532
+#: src/blocks/image-slider/edit.tsx:1535
 #: src/blocks/logo-carousel/edit.js:654
 #: src/blocks/testimonial/sortableItem.js:115
 msgid "Delete"
@@ -3255,8 +3255,8 @@ msgstr ""
 #: src/blocks/image-slider/components/SlideButtonPopover.tsx:96
 #: src/blocks/image-slider/components/SlideOverlayPopover.tsx:75
 #: src/blocks/image-slider/components/SlideTextPopover.tsx:182
-#: src/blocks/image-slider/components/SlideVideoPopover.tsx:336
-#: src/blocks/image-slider/edit.tsx:1819
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:437
+#: src/blocks/image-slider/edit.tsx:1822
 #: src/blocks/logo-carousel/edit.js:786
 msgid "Save"
 msgstr ""
@@ -3268,8 +3268,8 @@ msgstr ""
 #: src/blocks/image-slider/components/SlideButtonPopover.tsx:113
 #: src/blocks/image-slider/components/SlideOverlayPopover.tsx:91
 #: src/blocks/image-slider/components/SlideTextPopover.tsx:189
-#: src/blocks/image-slider/components/SlideVideoPopover.tsx:353
-#: src/blocks/image-slider/edit.tsx:1848
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:454
+#: src/blocks/image-slider/edit.tsx:1851
 #: src/blocks/logo-carousel/edit.js:815
 msgid "Cancel"
 msgstr ""
@@ -3335,186 +3335,226 @@ msgstr ""
 msgid "Another slide has this anchor. A link opens the first of the two."
 msgstr ""
 
-#: src/blocks/image-slider/components/SlideVideoPopover.tsx:24
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:25
 msgid "Click to play"
 msgstr ""
 
-#: src/blocks/image-slider/components/SlideVideoPopover.tsx:25
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:26
 msgid "Background loop"
 msgstr ""
 
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:127
+msgid "Remove"
+msgstr ""
+
 #. translators: %s: The chosen source, such as "YouTube".
-#: src/blocks/image-slider/components/SlideVideoPopover.tsx:210
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:239
 msgid "Video Source: %s"
 msgstr ""
 
-#: src/blocks/image-slider/components/SlideVideoPopover.tsx:215
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:244
 msgid "Video Source"
 msgstr ""
 
-#: src/blocks/image-slider/components/SlideVideoPopover.tsx:222
-#: src/blocks/image-slider/components/SlideVideoPopover.tsx:224
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:251
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:253
 msgid "Video URL"
 msgstr ""
 
-#: src/blocks/image-slider/components/SlideVideoPopover.tsx:229
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:258
 msgid "Could not find a video ID in this URL."
 msgstr ""
 
-#: src/blocks/image-slider/components/SlideVideoPopover.tsx:233
-#: src/blocks/image-slider/components/SlideVideoPopover.tsx:286
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:262
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:315
 msgid "The video opens on click, the slide image stays as its poster."
 msgstr ""
 
-#: src/blocks/image-slider/components/SlideVideoPopover.tsx:243
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:272
 #: src/constants/index.tsx:331
 msgid "Video file"
 msgstr ""
 
-#: src/blocks/image-slider/components/SlideVideoPopover.tsx:249
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:278
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:331
 msgid "Replace"
 msgstr ""
 
-#: src/blocks/image-slider/components/SlideVideoPopover.tsx:250
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:279
 msgid "Select video"
 msgstr ""
 
-#: src/blocks/image-slider/components/SlideVideoPopover.tsx:260
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:289
 msgid "This file type cannot be played in the browser. Use MP4 or WebM."
 msgstr ""
 
 #. translators: %s: The chosen playback, such as "Background loop".
-#: src/blocks/image-slider/components/SlideVideoPopover.tsx:270
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:299
 msgid "Playback: %s"
 msgstr ""
 
-#: src/blocks/image-slider/components/SlideVideoPopover.tsx:276
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:305
 #: src/blocks/news-ticker/inspector.js:166
 msgid "Playback"
 msgstr ""
 
-#: src/blocks/image-slider/components/SlideVideoPopover.tsx:282
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:311
 msgid "The video plays without sound in a loop and has no controls of its own. The slider shows a pause button for it. Visitors who ask for reduced motion see the image."
 msgstr ""
 
-#: src/blocks/image-slider/components/SlideVideoPopover.tsx:296
-msgid "Poster image"
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:325
+msgid "Captions file (.vtt)"
 msgstr ""
 
-#: src/blocks/image-slider/components/SlideVideoPopover.tsx:300
-msgid "Replace poster image"
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:332
+msgid "Select captions"
 msgstr ""
 
 #: src/blocks/image-slider/components/SlideVideoPopover.tsx:345
+msgid "This is not a WebVTT file. Choose a file that ends in .vtt."
+msgstr ""
+
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:353
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:355
+msgid "Language code"
+msgstr ""
+
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:363
+msgid "The language of the captions, for example en or bn."
+msgstr ""
+
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:369
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:371
+#: src/blocks/news-ticker/inspector.js:335
+msgid "Label"
+msgstr ""
+
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:378
+msgid "A name for the captions. They always show, because this video has no controls."
+msgstr ""
+
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:382
+msgid "The name in the captions menu of the player, for example English."
+msgstr ""
+
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:393
+msgid "Poster image"
+msgstr ""
+
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:397
+msgid "Replace poster image"
+msgstr ""
+
+#: src/blocks/image-slider/components/SlideVideoPopover.tsx:446
 msgid "Remove Video"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:153
+#: src/blocks/image-slider/edit.tsx:154
 #: src/blocks/logo-carousel/edit.js:413
 msgid "Edit Link & Tooltip"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:156
+#: src/blocks/image-slider/edit.tsx:157
 #: src/blocks/logo-carousel/edit.js:415
 msgid "Edit Link"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:158
+#: src/blocks/image-slider/edit.tsx:159
 #: src/blocks/logo-carousel/edit.js:411
 msgid "Edit Tooltip"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:334
+#: src/blocks/image-slider/edit.tsx:335
 #: src/blocks/logo-carousel/edit.js:595
 msgid "Move Left"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:335
+#: src/blocks/image-slider/edit.tsx:336
 #: src/blocks/logo-carousel/edit.js:626
 msgid "Move Right"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:339
+#: src/blocks/image-slider/edit.tsx:340
 #: src/blocks/image-slider/inspector/general/HoverEffectPanel.tsx:55
 #: src/blocks/logo-carousel/inspector.js:980
 #: src/blocks/post-carousel/inspector/styles/ImageStylePanel.js:38
 msgid "Move Up"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:340
+#: src/blocks/image-slider/edit.tsx:341
 msgid "Move Down"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:344
+#: src/blocks/image-slider/edit.tsx:345
 msgid "Move Earlier"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:345
+#: src/blocks/image-slider/edit.tsx:346
 msgid "Move Later"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1078
+#: src/blocks/image-slider/edit.tsx:1079
 msgid "Edit images"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1298
+#: src/blocks/image-slider/edit.tsx:1301
 msgid "Upload Clients images"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1302
+#: src/blocks/image-slider/edit.tsx:1305
 msgid "Upload multiple images directly or from your media library"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1317
+#: src/blocks/image-slider/edit.tsx:1320
 msgid "All slides are hidden, so visitors see no slider here."
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1448
+#: src/blocks/image-slider/edit.tsx:1451
 msgid "Hidden"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1599
+#: src/blocks/image-slider/edit.tsx:1602
 msgid "Show slide"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1603
+#: src/blocks/image-slider/edit.tsx:1606
 msgid "Hide slide"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1622
+#: src/blocks/image-slider/edit.tsx:1625
 msgid "Edit Caption & Alt Text"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1663
+#: src/blocks/image-slider/edit.tsx:1666
 msgid "Edit Button"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1682
+#: src/blocks/image-slider/edit.tsx:1685
 msgid "Slide Overlay"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1708
+#: src/blocks/image-slider/edit.tsx:1711
 msgid "Edit Video"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1765
+#: src/blocks/image-slider/edit.tsx:1768
 msgid "image Link URL"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1781
+#: src/blocks/image-slider/edit.tsx:1784
 msgid "Enter the URL for this image"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1789
+#: src/blocks/image-slider/edit.tsx:1792
 #: src/blocks/logo-carousel/edit.js:756
 msgid "Tooltip Text"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1805
+#: src/blocks/image-slider/edit.tsx:1808
 msgid "Text shown when hovering over the image"
 msgstr ""
 
-#: src/blocks/image-slider/edit.tsx:1833
+#: src/blocks/image-slider/edit.tsx:1836
 #: src/blocks/logo-carousel/edit.js:800
 msgid "Remove Link"
 msgstr ""
@@ -4431,10 +4471,6 @@ msgstr ""
 
 #: src/blocks/news-ticker/inspector.js:291
 msgid "Previous and Next Buttons"
-msgstr ""
-
-#: src/blocks/news-ticker/inspector.js:335
-msgid "Label"
 msgstr ""
 
 #: src/blocks/news-ticker/inspector.js:449

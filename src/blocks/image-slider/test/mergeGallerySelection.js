@@ -121,6 +121,22 @@ describe( 'Image Slider: a new choice in the gallery', () => {
 		expect( merged[ 1 ] ).not.toHaveProperty( 'videoPlayback' );
 	} );
 
+	it( 'keeps the captions of a video on its slide', () => {
+		const captions = {
+			videoCaptionsUrl: 'https://example.com/film.vtt',
+			videoCaptionsId: 33,
+			videoCaptionsLang: 'en',
+			videoCaptionsLabel: 'English',
+		};
+		const merged = mergeGallerySelection( [ 1, 2 ].map( fromLibrary ), [
+			{ ...slide, ...captions },
+		] );
+		expect( merged ).toEqual( [
+			{ ...fromLibrary( 1 ), ...SETTINGS, ...captions },
+			fromLibrary( 2 ),
+		] );
+	} );
+
 	it( 'keeps a hidden slide hidden, and hides no other', () => {
 		const images = [
 			{ ...slide, hidden: true },

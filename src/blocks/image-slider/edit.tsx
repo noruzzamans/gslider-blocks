@@ -79,6 +79,7 @@ import {
 import useBlockIdGenerator from '@Utils/useBlockIdGenerator';
 import nameBullets from './bulletNames';
 import captionClasses from './captionClasses';
+import { captionsTrack } from './captionsFile';
 import { isSplit, splitPreviewClasses, splitProperties } from './captionSplit';
 import { FREE_DRAG, usesFreeDrag } from './freeDrag';
 import keepMarqueeMoving from './keepMarqueeMoving';
@@ -1153,7 +1154,9 @@ export default function Edit( {
 							playsInline
 							preload="none"
 							aria-hidden="true"
-						/>
+						>
+							{ captionsTrack( item ) }
+						</video>
 					) }
 				</div>
 			);

@@ -859,6 +859,24 @@ describe( 'embedToItem', () => {
 		} );
 	} );
 
+	it( 'passes the captions of a video file on', () => {
+		const withCaptions = ( type, src ) => {
+			const box = makeBox( type, `${ UPLOADS }a.mp4` );
+			box.setAttribute( 'data-captions-src', src );
+			box.setAttribute( 'data-captions-lang', 'en' );
+			return embedToItem( box ).tracks;
+		};
+		expect( withCaptions( 'file', 'https://a.test/a.vtt' ) ).toEqual( [
+			{ src: 'https://a.test/a.vtt', srclang: 'en' },
+		] );
+		expect( withCaptions( 'file', 'https://a.test/a.txt' ) ).toBe(
+			undefined
+		);
+		expect( withCaptions( 'youtube', 'https://a.test/a.vtt' ) ).toBe(
+			undefined
+		);
+	} );
+
 	it( 'reads the poster', () => {
 		const item = embedToItem(
 			makeBox(
