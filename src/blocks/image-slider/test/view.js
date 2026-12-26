@@ -8,6 +8,7 @@ import { join } from 'path';
  * Internal dependencies
  */
 import { creativeTransition } from '@Carousel/creativeTransitions';
+import loadSwiper from './fixtures/loadSwiper';
 
 const CONTENT = join( __dirname, 'fixtures/content' );
 
@@ -917,6 +918,53 @@ describe( 'view script of the Image Slider', () => {
 		it( 'does nothing without the line', () => {
 			load( saved( '1.2.3-default.html', { delay: 3000 } ) );
 			expect( bindings() ).toEqual( [ 0 ] );
+		} );
+	} );
+
+	describe( 'in a tab that is closed at the start', () => {
+		/**
+		 * Opens the tab of a slider that the real Swiper runs.
+		 *
+		 * @param {Object} change Swiper settings to replace.
+		 * @return {Object} Swiper, when the slider has its width.
+		 */
+		const openTab = ( change ) => {
+			let width = 0;
+			jest.spyOn(
+				window.Element.prototype,
+				'clientWidth',
+				'get'
+			).mockImplementation( () => width );
+			jest.spyOn(
+				window.HTMLElement.prototype,
+				'offsetWidth',
+				'get'
+			).mockImplementation( () => width );
+			const Swiper = loadSwiper();
+			window.Swiper = function ( element, settings ) {
+				return new Swiper( element, {
+					...settings,
+					resizeObserver: false,
+				} );
+			};
+			const wrapper = load( saved( '1.2.3-default.html', change ) );
+			width = 600;
+			window.dispatchEvent( new window.Event( 'resize' ) );
+			return wrapper.querySelector( '.swiper' ).swiper;
+		};
+
+		it.each( [
+			[ 'the cards', { effect: 'cards' } ],
+			[ 'the active slide in the middle', { centeredSlides: true } ],
+			[ 'none of them', {} ],
+		] )( 'knows the place of each slide with %s', ( name, change ) => {
+			const swiper = openTab( { ...change, loop: false } );
+			expect( swiper.slides.length ).toBeGreaterThan( 1 );
+			swiper.slides.forEach( ( { swiperSlideOffset, progress } ) => {
+				expect( swiperSlideOffset ).not.toBeNaN();
+				expect( progress ).not.toBeNaN();
+			} );
+			swiper.destroy();
 		} );
 	} );
 

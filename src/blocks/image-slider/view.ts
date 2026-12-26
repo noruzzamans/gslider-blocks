@@ -325,6 +325,12 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		}
 		allowPageScroll( swiperEl, settings.direction );
 		const swiper = new Swiper( swiperEl, settings );
+		// A centred slider, and Cards is one, has no position without a width, as
+		// in a closed tab. With the width Swiper would first place its slides by
+		// that and lose them.
+		if ( Number.isNaN( swiper.translate ) ) {
+			swiper.translate = 0;
+		}
 		followDirection( swiper );
 		thumbnails?.attach( swiper );
 		keepMarqueeEven( swiper, sliderContainer );
