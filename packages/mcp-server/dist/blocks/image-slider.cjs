@@ -5174,45 +5174,46 @@ var buildSlowZoom = (attributes2, device) => {
 var buildSlowZoomStyles_default = buildSlowZoom;
 
 // ../../src/blocks/image-slider/styling/buildThumbnailStyles.ts
-var buildThumbnails = (attributes2, device) => {
-  if (!hasThumbnails(attributes2)) {
-    return "";
-  }
-  const {
-    blockId,
-    showThumbnails,
-    thumbnailActiveBorderColor: ringColor
-  } = attributes2;
-  const wrapper = `.${blockId}.gslider-image-slider-wrapper.has-thumb-strip`;
+var thumbnailProperties = (attributes2, device) => {
+  const { showThumbnails, thumbnailActiveBorderColor: ringColor } = attributes2;
   if (showThumbnails[device] !== true) {
-    return `
-        ${wrapper} {
-            --gslider-thumbs-display: none;
-            --gslider-thumb-height: 0px;
-            --gslider-thumb-gap: 0px;
-        }
-	`;
+    return {
+      "--gslider-thumbs-display": "none",
+      "--gslider-thumb-height": "0px",
+      "--gslider-thumb-gap": "0px"
+    };
   }
   const numberOf = (name, min) => {
     const value = parseFloat(String(attributes2[name]?.[device]));
     return value >= min ? value : thumbnailAttributes_default[name].default[device];
   };
+  return {
+    "--gslider-thumbs-display": "grid",
+    "--gslider-thumb-gap": "12px",
+    "--gslider-thumb-columns": `${numberOf("thumbnailsPerView", 1)}`,
+    "--gslider-thumb-space": `${thumbnailGapOf(attributes2, device)}px`,
+    "--gslider-thumb-height": `${numberOf("thumbnailHeight", 1)}px`,
+    "--gslider-thumb-radius": `${numberOf(
+      "thumbnailBorderRadius",
+      0
+    )}px`,
+    "--gslider-thumb-opacity": `${numberOf(
+      "thumbnailInactiveOpacity",
+      0
+    )}`,
+    ...ringColor && { "--gslider-thumb-ring": ringColor }
+  };
+};
+var buildThumbnails = (attributes2, device) => {
+  if (!hasThumbnails(attributes2)) {
+    return "";
+  }
+  const properties = Object.entries(
+    thumbnailProperties(attributes2, device)
+  ).map(([name, value]) => `${name}: ${value};`);
   return `
-        ${wrapper} {
-            --gslider-thumbs-display: grid;
-            --gslider-thumb-gap: 12px;
-            --gslider-thumb-columns: ${numberOf("thumbnailsPerView", 1)};
-            --gslider-thumb-space: ${thumbnailGapOf(attributes2, device)}px;
-            --gslider-thumb-height: ${numberOf("thumbnailHeight", 1)}px;
-            --gslider-thumb-radius: ${numberOf(
-    "thumbnailBorderRadius",
-    0
-  )}px;
-            --gslider-thumb-opacity: ${numberOf(
-    "thumbnailInactiveOpacity",
-    0
-  )};
-            ${ringColor ? `--gslider-thumb-ring: ${ringColor};` : ""}
+        .${attributes2.blockId}.gslider-image-slider-wrapper.has-thumb-strip {
+            ${properties.join("\n            ")}
         }
 	`;
 };
