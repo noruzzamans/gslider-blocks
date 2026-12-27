@@ -51,6 +51,14 @@ test( 'unfolding-panels opens the panel that is pressed', async ( {
 	const slide = slider.track.locator( '.swiper-slide' ).nth( 1 );
 	await expect( slide ).not.toHaveClass( /swiper-slide-active/ );
 
+	const closed = ( await slide.boundingBox() ).width;
+
 	await slide.getByRole( 'button' ).click();
 	await expect( slide ).toHaveClass( /swiper-slide-active/ );
+	await expect
+		.poll( async () => ( await slide.boundingBox() ).width / closed )
+		.toBeGreaterThan( 3 );
+	await expect( slide.locator( '.gslider-image-slider-caption' ) ).toHaveText(
+		'Lake'
+	);
 } );
