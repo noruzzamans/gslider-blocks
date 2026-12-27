@@ -216,12 +216,7 @@ const PRESETS = readdirSync(
 
 const NARROW_PRESETS = [ 'unfold', 'next-up', 'coverflow' ];
 
-const START_PRESETS = [
-	'stack',
-	'arches',
-	'framed',
-	'gallery-grid',
-];
+const START_PRESETS = [ 'stack', 'arches', 'framed', 'gallery-grid' ];
 
 const TITLES = [
 	'Morning light over the harbour',
@@ -280,6 +275,26 @@ const PAGES = {
 	'image-slider': [ [ 'image-slider' ] ],
 	'logo-carousel': [ [ 'logo-carousel' ] ],
 	testimonial: [ [ 'testimonial' ] ],
+	'testimonial-columns': [
+		[
+			'testimonial',
+			{
+				sliderType: 'carousel',
+				carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+				carouselPerColumnGap: { Desktop: 40, Tablet: 10, Mobile: 0 },
+			},
+		],
+	],
+	'testimonial-vertical': [
+		[
+			'testimonial',
+			{
+				sliderType: 'carousel',
+				direction: 'vertical',
+				carouselPerColumn: { Desktop: 2, Tablet: 2, Mobile: 1 },
+			},
+		],
+	],
 	'flexi-content': [ [ 'flexi-content' ] ],
 	'news-ticker': [ [ 'news-ticker' ] ],
 	'post-carousel': [ [ 'post-carousel', POSTS ] ],
@@ -616,7 +631,10 @@ const PAGES = {
 			'thumbnails',
 			titledSlides.map( ( slide, index ) => ( {
 				...slide,
-				caption: index === 1 ? 'A long line of text. '.repeat( 12 ) : 'Short',
+				caption:
+					index === 1
+						? 'A long line of text. '.repeat( 12 )
+						: 'Short',
 			} ) )
 		),
 	],
@@ -1389,7 +1407,11 @@ const PAGES = {
 			{
 				enableLightbox: allDevices( true ),
 				showCaption: { Desktop: true, Tablet: false, Mobile: false },
-				lightboxCaption: { Desktop: 'hide', Tablet: '', Mobile: 'show' },
+				lightboxCaption: {
+					Desktop: 'hide',
+					Tablet: '',
+					Mobile: 'show',
+				},
 				lightboxCounter: { Desktop: false, Tablet: true, Mobile: true },
 				lightboxThumbnails: {
 					Desktop: true,
@@ -1406,8 +1428,16 @@ const PAGES = {
 			'image-slider',
 			{
 				enableLightbox: allDevices( true ),
-				lightboxFullscreen: { Desktop: false, Tablet: true, Mobile: true },
-				lightboxSlideshow: { Desktop: true, Tablet: false, Mobile: false },
+				lightboxFullscreen: {
+					Desktop: false,
+					Tablet: true,
+					Mobile: true,
+				},
+				lightboxSlideshow: {
+					Desktop: true,
+					Tablet: false,
+					Mobile: false,
+				},
 			},
 		],
 	],
