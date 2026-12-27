@@ -2289,20 +2289,49 @@ test( 'a caption of the media library is plain text in the image slider', async 
 		.getByRole( 'button', { name: 'Media Library' } )
 		.click();
 	const library = page.locator( '.media-modal:visible' );
-	await library.getByRole( 'tab', { name: 'Media Library' } ).click();
-	await library
-		.getByRole( 'checkbox', { name: 'captioned' } )
-		.first()
-		.click();
-	await library
-		.getByRole( 'button', { name: 'Create a new gallery' } )
-		.click();
-	await library.getByRole( 'button', { name: 'Insert gallery' } ).click();
-
+	const choose = async ( add ) => {
+		await library.getByRole( 'tab', { name: 'Media Library' } ).click();
+		await library
+			.getByRole( 'checkbox', { name: 'captioned' } )
+			.first()
+			.click();
+		await library.getByRole( 'button', { name: add } ).click();
+		await library
+			.getByRole( 'button', { name: /^(Insert|Update) gallery$/ } )
+			.click();
+	};
 	const caption = '.swiper-slide-active .gslider-image-slider-caption';
+	const phoneShape = () =>
+		page.evaluate(
+			() =>
+				window.wp.data
+					.select( 'core/block-editor' )
+					.getBlocks()
+					.find( ( { name } ) => name.endsWith( '/image-slider' ) )
+					.attributes.imageAspectRatio.Mobile
+		);
+	await choose( 'Create a new gallery' );
 	await expect( canvas.locator( caption ) ).toHaveText(
 		'Photo by Ann & Bob'
 	);
+	expect( await phoneShape() ).toBe( '4/3' );
+
+	// The button of the toolbar gives an empty slider the same.
+	await page.evaluate( () => window.wp.data.dispatch( 'core' ).undo() );
+	await expect.poll( phoneShape ).toBe( '' );
+	await page.evaluate( () => {
+		const { select, dispatch } = window.wp.data;
+		const slider = select( 'core/block-editor' )
+			.getBlocks()
+			.find( ( { name } ) => name.endsWith( '/image-slider' ) );
+		dispatch( 'core/block-editor' ).selectBlock( slider.clientId );
+	} );
+	await page.getByRole( 'button', { name: 'Edit images' } ).click();
+	await choose( 'Add to gallery' );
+	await expect( canvas.locator( caption ) ).toHaveText(
+		'Photo by Ann & Bob'
+	);
+	expect( await phoneShape() ).toBe( '4/3' );
 	const post = await publish( page );
 	await page.goto( `/?p=${ post }` );
 	await expect( page.locator( caption ) ).toHaveText( 'Photo by Ann & Bob' );

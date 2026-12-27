@@ -478,6 +478,7 @@ export default function Edit( {
 	const onSelectGallery = ( selection: Media | Media[] ) => {
 		setAttributes( {
 			images: mergeGallerySelection( toSlides( selection ), images ),
+			...firstPicturesShape( stored ),
 		} );
 	};
 
