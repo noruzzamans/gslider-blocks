@@ -38,6 +38,16 @@
 		&:where(:not(.is-caption-below, [class*="is-caption-split"])) .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
 			background: rgba(255, 255, 255, 0.9);
 		}
+
+		// The number is on the line of the arrows, which are 52px high.
+		> .swiper-pagination:where(:not(.swiper-pagination-progressbar)) {
+			line-height: 52px;
+		}
+
+		// Inside, below the shadow of the pile.
+		> :where(.swiper) > .swiper-pagination:where(:not(.swiper-pagination-progressbar)) {
+			margin-top: 16px;
+		}
 	}
 
 	.gslider-image-slider-wrapper.is-preset-stack {
@@ -91,7 +101,6 @@
 		// On the table below the pile, the number on the line of the arrows.
 		> .swiper-pagination:not(.swiper-pagination-progressbar) {
 			padding-bottom: var(--gslider-stack-edge);
-			line-height: 52px;
 			font-variant-numeric: tabular-nums;
 			// It is as wide as the slider and lies over the arrows.
 			pointer-events: none;
@@ -107,17 +116,14 @@
 			line-height: var(--gslider-stack-edge);
 		}
 
-		// Inside, below the shadow of the pile.
-		> .swiper > .swiper-pagination:not(.swiper-pagination-progressbar) {
-			margin-top: 16px;
-		}
-
 		/* The print */
 
 		// The settings leave out the margin at the bottom, where the text stands.
-		.gslider-image-slider-content-wrapper::after {
+		// `::after` is the focus ring of a link.
+		.gslider-image-slider-content-wrapper::before {
 			content: "";
 			flex: none;
+			order: 1;
 			height: var(--gslider-stack-margin);
 		}
 
@@ -125,7 +131,7 @@
 		&[class*="is-caption-split"] .swiper-slide .gslider-image-slider-content-wrapper {
 			gap: 0 var(--gslider-stack-margin);
 
-			&::after {
+			&::before {
 				content: none;
 			}
 
@@ -142,17 +148,19 @@
 				align-self: stretch;
 				justify-content: flex-start;
 
-				&:not(:has(.gslider-image-slider-caption))::after {
+				&::before {
 					content: "";
-				}
-
-				&:has(.gslider-image-slider-caption)::after {
-					content: none;
 				}
 
 				.gslider-image-item {
 					margin-bottom: 0;
 				}
+			}
+
+			// A text takes the place of the margin. One that is off on this device
+			// leaves it there.
+			.gslider-image-slider-caption {
+				margin-bottom: calc(-1 * var(--gslider-stack-margin));
 			}
 
 			.gslider-image-slider-caption:not(.has-button) {
