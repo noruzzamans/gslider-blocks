@@ -129,6 +129,32 @@ const openLightbox = async ( page, slider, lightbox ) => {
 	return address;
 };
 
+/**
+ * Go to a link with the Tab key, as a visitor without a mouse does.
+ *
+ * @param {Object} page        Playwright page.
+ * @param {Object} link        Locator of the link.
+ * @param {string} browserName Name of the browser.
+ */
+const tabTo = async ( page, link, browserName ) => {
+	const target = await link.elementHandle();
+	const isReached = () =>
+		target.evaluate( ( el ) => el === el.ownerDocument.activeElement );
+	// The menu of the test site has every page: start where the slider does.
+	await target.evaluate( ( el ) => {
+		const slider = el.closest( '.swiper' ).parentElement;
+		slider.tabIndex = -1;
+		slider.focus( { preventScroll: true } );
+	} );
+	for ( let i = 0; i < 5 && ! ( await isReached() ); i++ ) {
+		// Safari goes to links with the Option key only.
+		await page.keyboard.press(
+			browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
+		);
+	}
+	expect( await isReached() ).toBe( true );
+};
+
 const closeLightbox = async ( page, lightbox ) => {
 	await page.keyboard.press( 'Escape' );
 	await expect( page.locator( lightbox.dialog ) ).toHaveCount( 0 );
@@ -869,18 +895,20 @@ const openFlexi = ( page, width ) =>
 
 test( 'flexi-lightbox at 1280px: a click and Enter open the images of the slides', async ( {
 	page,
+	browserName,
 } ) => {
 	const slider = await openFlexi( page, 1280 );
+	await tabTo( page, linkInView( slider ), browserName );
+	await page.keyboard.press( 'Enter' );
+	await expectImage( page, FLEXI, await clickedLink( page ) );
+	await closeLightbox( page, FLEXI );
+
 	const clicked = await openLightbox( page, slider, FLEXI );
 	const next = image(
 		( Number( clicked.match( /(\d)\.svg$/ )[ 1 ] ) % 4 ) + 1
 	);
 	await page.keyboard.press( 'ArrowRight' );
 	await expectImage( page, FLEXI, next );
-	await closeLightbox( page, FLEXI );
-
-	await linkInView( slider ).press( 'Enter' );
-	await expectImage( page, FLEXI, await clickedLink( page ) );
 	await closeLightbox( page, FLEXI );
 } );
 
@@ -921,6 +949,7 @@ const pathsOf = ( link ) =>
 for ( const width of [ 1280, 390 ] ) {
 	test( `product-lightbox at ${ width }px: a product opens its own images`, async ( {
 		page,
+		browserName,
 	} ) => {
 		const slider = await open(
 			page,
@@ -933,7 +962,8 @@ for ( const width of [ 1280, 390 ] ) {
 			`.swiper-slide-active ${ PRODUCT_LINK }`
 		);
 		const [ first ] = await pathsOf( active );
-		await active.click();
+		await tabTo( page, active, browserName );
+		await page.keyboard.press( 'Enter' );
 		await expectImage( page, PRODUCT, first );
 		await closeLightbox( page, PRODUCT );
 		await expect( active ).toBeFocused();
@@ -948,7 +978,12 @@ for ( const width of [ 1280, 390 ] ) {
 				: slider.swipe() );
 			paths = await pathsOf( active );
 		}
-		expect( paths ).toHaveLength( 3 );
+		// The images seed.php gives to that product, in their order.
+		expect( paths.map( ( path ) => path.split( '/' ).pop() ) ).toEqual( [
+			'product-2.png',
+			'product-2-side.png',
+			'product-2-back.png',
+		] );
 		await active.click();
 		await expectImage( page, PRODUCT, paths[ 0 ] );
 		await page.keyboard.press( 'ArrowRight' );
