@@ -25,7 +25,7 @@
       "carousel"
     ]
   },
-  "totalAttributes": 602,
+  "totalAttributes": 601,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -962,10 +962,6 @@
       "type": "boolean",
       "default": true
     },
-    "enablePreloader": {
-      "type": "boolean",
-      "default": false
-    },
     "allowTouchMove": {
       "type": "boolean",
       "default": true
@@ -1729,9 +1725,9 @@
     "reviewLinkFontSize": {
       "type": "object",
       "default": {
-        "Desktop": "",
-        "Tablet": "",
-        "Mobile": ""
+        "Desktop": "14",
+        "Tablet": "14",
+        "Mobile": "14"
       }
     },
     "reviewLinkFontSizeUnits": {

@@ -457,10 +457,6 @@ const attributes = {
 		type: 'boolean',
 		default: true,
 	},
-	enablePreloader: {
-		type: 'boolean',
-		default: false,
-	},
 	allowTouchMove: {
 		type: 'boolean',
 		default: true,
@@ -1271,9 +1267,9 @@ const attributes = {
 	reviewLinkFontSize: {
 		type: 'object',
 		default: {
-			Desktop: '',
-			Tablet: '',
-			Mobile: '',
+			Desktop: '14',
+			Tablet: '14',
+			Mobile: '14',
 		},
 	},
 	reviewLinkFontSizeUnits: {

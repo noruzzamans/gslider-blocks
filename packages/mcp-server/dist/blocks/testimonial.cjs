@@ -552,10 +552,6 @@ var attributes = {
     type: "boolean",
     default: true
   },
-  enablePreloader: {
-    type: "boolean",
-    default: false
-  },
   allowTouchMove: {
     type: "boolean",
     default: true
@@ -1347,9 +1343,9 @@ var attributes = {
   reviewLinkFontSize: {
     type: "object",
     default: {
-      Desktop: "",
-      Tablet: "",
-      Mobile: ""
+      Desktop: "14",
+      Tablet: "14",
+      Mobile: "14"
     }
   },
   reviewLinkFontSizeUnits: {
@@ -4467,14 +4463,13 @@ function Save({ attributes: attributes2 }) {
     navigationArrowsIconRightImageUrl,
     direction,
     layoutHeightSwitcher,
-    contentOrder,
-    enablePreloader
+    contentOrder
   } = attributes2;
   const anyReviewLinkEnabled = !!showReviewLink?.Desktop || !!showReviewLink?.Tablet || !!showReviewLink?.Mobile;
   const normalizedContentOrder = normalizeContentOrder(contentOrder);
   const trimmedGlobalClass = globalClass?.trim();
   const blockProps = import_block_editor.useBlockProps.save({
-    className: `gslider-testimonial-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${enablePreloader ? " has-preloader" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}`,
+    className: `gslider-testimonial-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}`,
     ...globalID ? { id: globalID } : {}
   });
   const navigationEnabled = {
@@ -4922,7 +4917,6 @@ function Save({ attributes: attributes2 }) {
         }
       ) })
     ] }),
-    enablePreloader && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "gslider-preloader", "aria-hidden": "true" }),
     anyNavigationEnabled && !navigationArrowsIconSwitcher && navigationArrowPositionType === "outside" && /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_jsx_runtime2.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
       "div",
       {

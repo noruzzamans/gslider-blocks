@@ -258,7 +258,6 @@ const PAGES = {
 	'image-slider': [ [ 'image-slider' ] ],
 	'logo-carousel': [ [ 'logo-carousel' ] ],
 	testimonial: [ [ 'testimonial' ] ],
-	'testimonial-preloader': [ [ 'testimonial', { enablePreloader: true } ] ],
 	'flexi-content': [ [ 'flexi-content' ] ],
 	'news-ticker': [ [ 'news-ticker' ] ],
 	'post-carousel': [ [ 'post-carousel', POSTS ] ],

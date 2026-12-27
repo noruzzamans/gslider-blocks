@@ -147,7 +147,6 @@ const Inspector = ( {
 		showQuoteIcon,
 		showNavigation,
 		showPagination,
-		enablePreloader,
 		paginationPositionType,
 		verticalPaginationAlignment,
 		/** End Show/Hide Elements */
@@ -1231,17 +1230,6 @@ const Inspector = ( {
 					}
 					deviceType={ deviceType }
 					setAttributes={ setAttributes }
-				/>
-				<ToggleControl
-					label={ __( 'Show Preloader', 'gslider-blocks' ) }
-					help={ __(
-						'Shows a spinner on the site until the slider is ready, for five seconds at most.',
-						'gslider-blocks'
-					) }
-					checked={ enablePreloader }
-					onChange={ ( value ) =>
-						setAttributes( { enablePreloader: value } )
-					}
 				/>
 			</PanelBody>
 

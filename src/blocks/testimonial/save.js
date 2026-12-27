@@ -73,7 +73,6 @@ export default function Save( { attributes } ) {
 		direction,
 		layoutHeightSwitcher,
 		contentOrder,
-		enablePreloader,
 	} = attributes;
 
 	const anyReviewLinkEnabled =
@@ -92,9 +91,7 @@ export default function Save( { attributes } ) {
 			showPagination?.Mobile
 				? 'has-pagination'
 				: ''
-		}${ enablePreloader ? ' has-preloader' : '' }${
-			trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : ''
-		}`,
+		}${ trimmedGlobalClass ? ` ${ trimmedGlobalClass }` : '' }`,
 		...( globalID ? { id: globalID } : {} ),
 	} );
 
@@ -618,9 +615,6 @@ export default function Save( { attributes } ) {
 						</>
 					) }
 			</div>
-			{ enablePreloader && (
-				<span className="gslider-preloader" aria-hidden="true"></span>
-			) }
 			{ anyNavigationEnabled &&
 				! navigationArrowsIconSwitcher &&
 				navigationArrowPositionType === 'outside' && (

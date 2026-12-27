@@ -103,7 +103,7 @@ describe( 'review link', () => {
 				sliderItems: slidesWith( 'https://example.com/r' ),
 				showReviewLink: { Desktop: true, Tablet: false, Mobile: true },
 			} )
-		).toContain( 'review-link { display: none; }' );
+		).toContain( 'review-link { display: none;' );
 	} );
 
 	it( 'adds typography CSS only for set values', () => {
@@ -117,7 +117,11 @@ describe( 'review link', () => {
 				.split( '}' )
 				.filter( ( rule ) => rule.includes( 'review-link' ) )
 				.join( '}' );
-		expect( linkCss() ).not.toMatch( /font-|line-height|spacing|text-/ );
+		// As small as the review date next to it.
+		expect( linkCss().match( /font-size: 14px;/g ) ).toHaveLength( 3 );
+		expect( linkCss() ).not.toMatch(
+			/font-(?!size)|line-height|spacing|text-/
+		);
 		const css = linkCss( {
 			reviewLinkFontWeight: '700',
 			reviewLinkLineHeight: { Desktop: '', Tablet: '20', Mobile: '' },

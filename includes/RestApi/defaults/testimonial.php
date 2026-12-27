@@ -288,7 +288,6 @@ return [
 		'Mobile' => 1000,
 	],
 	'infiniteLoop' => true,
-	'enablePreloader' => false,
 	'allowTouchMove' => true,
 	'pauseOnHover' => false,
 	'stopOnLastSlide' => false,
@@ -663,9 +662,9 @@ return [
 	'reviewLinkText' => 'Read review',
 	'reviewLinkFontFamily' => '',
 	'reviewLinkFontSize' => [
-		'Desktop' => '',
-		'Tablet' => '',
-		'Mobile' => '',
+		'Desktop' => '14',
+		'Tablet' => '14',
+		'Mobile' => '14',
 	],
 	'reviewLinkFontSizeUnits' => [
 		'Desktop' => 'px',
