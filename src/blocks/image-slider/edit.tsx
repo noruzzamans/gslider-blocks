@@ -116,6 +116,8 @@ import {
 import { hasPlayPause } from './playPause';
 import showsProgressLine from './progressLine';
 import { slideRows, withRows } from './rows';
+import { columnsToFill, isRing, RING_CLASS } from './ring';
+import { bindRing, withRunningRing } from './runRing';
 import { bindUnfold, withRunningUnfold } from './runUnfold';
 import showOriginal, { slideAt } from './showOriginal';
 import { effectToSave, withSlideEffect } from './slideEffect';
@@ -338,7 +340,10 @@ export default function Edit( {
 	// another one. It rewinds then.
 	const loopSets =
 		fillsLoop( attributes ) && shownImages.length === images.length
-			? loopCopies( columnsPerDevice, images.length )
+			? loopCopies(
+					columnsToFill( carouselEffect, columnsPerDevice ),
+					images.length
+			  )
 			: 0;
 	// The page repeats the slides of a marquee with too few of them.
 	const marqueeSets = runsMarquee
@@ -433,9 +438,9 @@ export default function Edit( {
 			hasImageOverlay( attributes ) ? ' has-image-overlay' : ''
 		}${ rows ? ' has-rows' : '' }${
 			centersFew ? ' has-few-centered' : ''
-		}${ unfoldPreviewClasses( attributes, deviceType ) }${ namesClass(
-			preview
-		) }${ presetClass( attributes ) }`,
+		}${ unfoldPreviewClasses( attributes, deviceType ) }${
+			isRing( usedSettings ) && ! autoWidth ? ` ${ RING_CLASS }` : ''
+		}${ namesClass( preview ) }${ presetClass( attributes ) }`,
 		...( carouselEffect === 'creative' && {
 			'data-transition-style': creativeTransitionStyle,
 		} ),
@@ -733,7 +738,9 @@ export default function Edit( {
 			cardsEffect: { slideShadows: cardsSlideShadows },
 			creativeEffect: creativeTransition( creativeTransitionStyle ),
 			// Tells the slow zoom which slides are in view, as on the page.
-			watchSlidesProgress: hasSlowZoom( { kenBurnsEffect } ),
+			watchSlidesProgress:
+				hasSlowZoom( { kenBurnsEffect } ) ||
+				isRing( { carouselEffect } ),
 			...( vertical && { direction: 'vertical' } ),
 		};
 
@@ -789,9 +796,12 @@ export default function Edit( {
 		// Initialize new Swiper instance
 		swiperInstanceRef.current = new window.Swiper(
 			swiperContainerRef.current,
-			withRunningUnfold( settings, swiperContainerRef.current )
+			withRunningRing(
+				withRunningUnfold( settings, swiperContainerRef.current )
+			)
 		);
 		bindUnfold( swiperInstanceRef.current );
+		bindRing( swiperInstanceRef.current );
 		thumbnails?.attach( swiperInstanceRef.current );
 		if ( runsMarquee ) {
 			keepMarqueePace( swiperInstanceRef.current );

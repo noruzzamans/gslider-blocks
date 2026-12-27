@@ -117,7 +117,7 @@ Every block instance returned in `blocks[i].swiperConfig` contains server-compil
 | `speed` | `integer` | `800` | Transition duration in milliseconds (`speed.Desktop`). |
 | `slidesPerView` | `number \| string` | `1` (or `'auto'`) | Number of visible slides per view (only present in `'carousel'` mode). |
 | `spaceBetween` | `integer` | `20` | Gap between slides in pixels (`carouselGap.Desktop`). |
-| `effect` | `string` | `'slide'` | Swiper transition effect (`slide`, `fade`, `coverflow`, `flip`, `cube`, `cards`, `creative`). |
+| `effect` | `string` | `'slide'` | Swiper transition effect (`slide`, `fade`, `coverflow`, `flip`, `cube`, `cards`, `creative`, `ring`). |
 | `autoplay` | `object \| false` | `false` | Autoplay configuration object (`{ delay, disableOnInteraction: false }`) or `false`. |
 | `navigation` | `boolean` | `true` | Whether previous/next arrow navigation is enabled. |
 | `pagination` | `object \| false` | `{ clickable: true, type: 'bullets' }` | Pagination bullet/fraction config, or `false` if disabled. |

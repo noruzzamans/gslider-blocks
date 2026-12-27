@@ -4,7 +4,7 @@
  */
 const { test, expect, Slider } = require( '../slider' );
 
-const PRESETS = [ 'unfold', 'next-up', 'coverflow' ];
+const PRESETS = [ 'unfold', 'next-up', 'coverflow', 'orbit' ];
 
 const open = async ( page, slug, preset ) => {
 	await page.goto( `/${ slug }/` );
@@ -96,6 +96,112 @@ test( 'next-up: the number is not on the next picture in a narrow column', async
 		.boundingBox();
 	expect( number.x + number.width ).toBeLessThan( next.x );
 	expect( number.width ).toBeGreaterThan( number.height );
+} );
+
+/**
+ * Where the pictures of a ring stand, from the left to the right.
+ *
+ * @param {Element} root Wrapper of the slider.
+ * @return {Object} The front one, those that are seen and those a key reaches.
+ */
+const ringOf = ( root ) => {
+	const { swiper } = root.querySelector( '.swiper' );
+	const middle = root.getBoundingClientRect();
+	const slides = swiper.slides.map( ( slide ) => {
+		const box = slide
+			.querySelector( '.gslider-image-item' )
+			.getBoundingClientRect();
+		return {
+			slide,
+			width: box.width,
+			height: box.height,
+			off: box.x + box.width / 2 - middle.x - middle.width / 2,
+			opacity: Number( window.getComputedStyle( slide ).opacity ),
+		};
+	} );
+	const front = slides.find( ( { slide } ) =>
+		slide.classList.contains( 'swiper-slide-active' )
+	);
+	const seen = slides.filter( ( { opacity } ) => opacity > 0 );
+	return {
+		number: swiper.realIndex % 10,
+		centered: Math.abs( front.off ) < 2,
+		largest: slides.every( ( { width } ) => width <= front.width + 1 ),
+		left: seen.filter( ( { off } ) => off < -2 ).length,
+		right: seen.filter( ( { off } ) => off > 2 ).length,
+		faint: seen.some( ( { opacity } ) => opacity < 0.5 ),
+		hidden: slides.filter(
+			( { slide } ) => slide.getAttribute( 'aria-hidden' ) === 'true'
+		).length,
+		slides: slides.length,
+		titles: slides.filter(
+			( { slide } ) =>
+				window.getComputedStyle(
+					slide.querySelector( '.gslider-image-slider-caption' )
+				).opacity === '1'
+		).length,
+	};
+};
+
+for ( const width of [ 1280, 390 ] ) {
+	test( `orbit: a full ring that turns with 3, 10 and 30 pictures, ${ width }px`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.goto( '/image-ring/' );
+		for ( const index of [ 0, 1, 2 ] ) {
+			const slider = new Slider( page, 'image-slider' );
+			slider.root = page.locator( '.is-preset-orbit' ).nth( index );
+			slider.track = slider.root.locator( '.swiper' ).first();
+			await slider.ready();
+			await slider.root.scrollIntoViewIfNeeded();
+			const looks = async ( number ) => {
+				await slider.settle();
+				await expect
+					.poll( () => slider.root.evaluate( ringOf ) )
+					.toMatchObject( {
+						number,
+						centered: true,
+						largest: true,
+						faint: true,
+						titles: 1,
+					} );
+				const ring = await slider.root.evaluate( ringOf );
+				expect( ring.left ).toBeGreaterThan( 2 );
+				expect( ring.right ).toBeGreaterThan( 2 );
+				// Only the front half can be reached.
+				expect( ring.slides - ring.hidden ).toBeLessThanOrEqual( 3 );
+			};
+			await looks( 0 );
+			const next = slider.root.locator( '.swiper-button-next' );
+			await next.click();
+			await looks( 1 );
+			await next.click();
+			await looks( 2 );
+			const previous = slider.root.locator( '.swiper-button-prev' );
+			for ( const number of [ 1, 0 ] ) {
+				await previous.click();
+				await looks( number );
+			}
+		}
+		expect(
+			await page.evaluate(
+				() => document.documentElement.scrollWidth - window.innerWidth
+			)
+		).toBeLessThanOrEqual( 0 );
+	} );
+}
+
+test( 'orbit: nothing turns with reduced motion', async ( { page } ) => {
+	await page.emulateMedia( { reducedMotion: 'reduce' } );
+	await page.goto( '/image-ring/' );
+	const slider = new Slider( page, 'image-slider' );
+	slider.root = page.locator( '.is-preset-orbit' ).nth( 1 );
+	slider.track = slider.root.locator( '.swiper' ).first();
+	await slider.ready();
+	await slider.root.locator( '.swiper-button-next' ).click();
+	const ring = await slider.root.evaluate( ringOf );
+	expect( [ ring.number, ring.centered ] ).toEqual( [ 1, true ] );
 } );
 
 test( 'gallery-grid: no room is kept for arrows that are not there', async ( {
@@ -331,9 +437,9 @@ test( 'the controls stay as they are under the pointer and after a click', async
 			);
 		}
 		for ( const [ name, index ] of [
-			[ 'classic', 0 ],
+			[ 'orbit', 0 ],
 			[ 'framed', 0 ],
-			[ 'classic', 1 ],
+			[ 'orbit', 1 ],
 			[ 'next-up', 0 ],
 		] ) {
 			await states(
@@ -361,12 +467,12 @@ test( 'the controls stay as they are under the pointer and after a click', async
 	const before = await looksWith( '' );
 	expect( before[ 'name, chosen hover' ][ 0 ] ).toBe( 'rgb(0, 0, 204)' );
 	expect( before[ 'pause ring' ][ 1 ] ).toContain( '0px 0px 0px 4px' );
-	for ( const name of [ 'classic', 'framed', 'next-up' ] ) {
+	for ( const name of [ 'orbit', 'framed', 'next-up' ] ) {
 		expect( before[ `arrow, ${ name } 0 clicked` ][ 1 ] ).toContain(
 			'inset'
 		);
 	}
-	expect( before[ 'arrow, classic 1 clicked' ][ 1 ] ).toBe(
+	expect( before[ 'arrow, orbit 1 clicked' ][ 1 ] ).toBe(
 		'rgb(204, 0, 0) 0px 4px 12px 0px'
 	);
 	expect( before[ 'hero button' ][ 2 ] ).toBe( 'underline' );

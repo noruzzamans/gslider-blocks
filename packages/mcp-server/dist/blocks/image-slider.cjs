@@ -3770,6 +3770,15 @@ var resolveCarouselDirection = (attributes2 = {}, layout = {}) => {
   return "vertical";
 };
 
+// ../../src/blocks/image-slider/ring.ts
+var RING = "ring";
+var RING_CLASS = "is-effect-ring";
+var EYE = 2.15;
+var EDGE_ON = 1 / (1 + EYE);
+var isRing = ({
+  carouselEffect
+}) => carouselEffect === RING;
+
 // ../../src/carousel/styling/mediaFrame.ts
 var POSITIONS = [
   "top left",
@@ -3806,7 +3815,7 @@ var preInitProperties = (perView, gap) => {
 
 // ../../src/blocks/image-slider/vertical.ts
 var DEVICES5 = ["Desktop", "Tablet", "Mobile"];
-var canBeVertical = (attributes2) => attributes2.carouselEffect !== "creative" && resolveCarouselDirection(attributes2) === "vertical";
+var canBeVertical = (attributes2) => attributes2.carouselEffect !== "creative" && !isRing(attributes2) && resolveCarouselDirection(attributes2) === "vertical";
 var verticalDevices = (attributes2) => {
   const vertical = canBeVertical(attributes2);
   const isOn2 = (device) => vertical && attributes2.carouselVerticalDevices?.[device] !== false;
@@ -3896,7 +3905,7 @@ var withRows = (attributes2) => {
 // ../../src/blocks/image-slider/slideEffect.ts
 var SINGLE_SLIDE_EFFECTS = ["fade", "flip", "cube", "cards", "creative"];
 var isSingleSlideEffect = (effect) => SINGLE_SLIDE_EFFECTS.includes(effect);
-var effectToSave = (effect, hasNaturalWidth) => hasNaturalWidth && isSingleSlideEffect(effect) ? "slide" : effect;
+var effectToSave = (effect, hasNaturalWidth) => hasNaturalWidth && (isSingleSlideEffect(effect) || effect === RING) ? "slide" : effect;
 var showsMoreThanOne = (columns) => Object.values(columns ?? {}).some((count) => Number(count) > 1);
 var showsSingleSlide = (effect, columns) => isSingleSlideEffect(effect) && !showsMoreThanOne(columns) && canFade({
   carouselPerColumn: columns
@@ -4065,7 +4074,7 @@ var unfoldClosedSizeOf = ({ unfoldClosedSize }, device) => within(unfoldClosedSi
 var FILL_LOOP = "has-filled-loop";
 var canFillLoop = (attributes2) => {
   const { carouselAutoWidth, carouselEffect, centeredSlides, images } = attributes2;
-  return !!attributes2.infiniteLoop && !!centeredSlides && ["slide", "coverflow"].includes(carouselEffect) && !autoWidthOf(carouselAutoWidth) && !isVertical(attributes2) && !isMarquee(attributes2) && !isUnfold(attributes2) && !usesFreeDrag(attributes2) && !hasSlowZoom(attributes2) && !images.some(({ videoSource }) => videoSource);
+  return !!attributes2.infiniteLoop && (!!centeredSlides || isRing(attributes2)) && ["slide", "coverflow", RING].includes(carouselEffect) && !autoWidthOf(carouselAutoWidth) && !isVertical(attributes2) && !isMarquee(attributes2) && !isUnfold(attributes2) && !usesFreeDrag(attributes2) && !hasSlowZoom(attributes2) && !images.some(({ videoSource }) => videoSource);
 };
 var fillsLoop = (attributes2) => attributes2.fillLoop === true && canFillLoop(attributes2) && visibleSlides_default(attributes2.images).length >= MIN_SLIDES;
 
@@ -4291,7 +4300,9 @@ function Save({ attributes: stored }) {
     isVideo
   );
   const blockProps = import_block_editor.useBlockProps.save({
-    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}${verticalClasses(chosen)}${hasImageOverlay(attributes2) ? " has-image-overlay" : ""}${rows ? " has-rows" : ""}${thumbnailStrip ? sideThumbsClasses(sideThumbs(attributes2)) : ""}${splitClasses(attributes2)}${centersFew ? " has-few-centered" : ""}${fillsLoop(attributes2) ? ` ${FILL_LOOP}` : ""}${isUnfold(attributes2) ? " is-mode-unfold" : ""}${namesClass(attributes2)}${presetClass_default(chosen)}`,
+    className: `gslider-image-slider-wrapper ${blockId} ${navigationArrowPositionType} ${navigationArrowPosition} ${showPagination?.Desktop || showPagination?.Tablet || showPagination?.Mobile ? "has-pagination" : ""}${trimmedGlobalClass ? ` ${trimmedGlobalClass}` : ""}${captionClasses_default(attributes2)}${thumbnailStrip ? " has-thumb-strip" : ""}${hasSlowZoom(attributes2) ? " has-ken-burns" : ""}${autoWidthClasses(autoWidth)}${isMarquee(attributes2) ? " is-mode-marquee" : ""}${verticalClasses(chosen)}${hasImageOverlay(attributes2) ? " has-image-overlay" : ""}${rows ? " has-rows" : ""}${thumbnailStrip ? sideThumbsClasses(sideThumbs(attributes2)) : ""}${splitClasses(attributes2)}${centersFew ? " has-few-centered" : ""}${fillsLoop(attributes2) ? ` ${FILL_LOOP}` : ""}${isUnfold(attributes2) ? " is-mode-unfold" : ""}${effect === RING ? ` ${RING_CLASS}` : ""}${namesClass(
+      attributes2
+    )}${presetClass_default(chosen)}`,
     ...globalID ? { id: globalID } : {}
   });
   const captionEnabled = {
@@ -5385,7 +5396,7 @@ var sharesRoom = (attributes2, device) => {
     return false;
   }
   const isLine = paginationType === "progressbar";
-  return ["classic", "filmstrip"].includes(presetStyle) && isLine && /^bottom-(left|right)$/.test(position) || ["gallery-grid", "stack"].includes(presetStyle) && !isLine && position.startsWith("bottom-");
+  return presetStyle === "filmstrip" && isLine && /^bottom-(left|right)$/.test(position) || ["gallery-grid", "stack"].includes(presetStyle) && !isLine && position.startsWith("bottom-");
 };
 var buildArrowsOff = (attributes2) => {
   const { blockId, navigationArrowPositionType, showNavigation } = attributes2;
@@ -5894,7 +5905,7 @@ var centerPadding = (attributes2, device) => {
   const size = centerRoom(attributes2, device);
   return verticalDevices(attributes2)[device] ? `${size} 0` : `0 ${size}`;
 };
-var LINE_PRESETS = ["classic", "framed", "next-up"];
+var LINE_PRESETS = ["orbit", "framed", "next-up"];
 var buildNavigationDesktop = (attributes2) => {
   const arrowShadow = (value) => `box-shadow: ${value};${LINE_PRESETS.includes(attributes2.presetStyle) ? ` --gslider-arrow-shadow: ${value};` : ""}`;
   const {
