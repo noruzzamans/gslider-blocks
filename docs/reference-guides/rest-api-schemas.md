@@ -127,6 +127,17 @@ Every block instance returned in `blocks[i].swiperConfig` contains server-compil
 | `direction` | `string` | not set | `'vertical'` when the slides move up and down. |
 | `breakpoints` | `object` | | Options by screen width in pixels (`0`, `768`, `1025`). An Image Slider that is vertical on some devices only has a `direction` in each of them. |
 
+#### Image Slider with the effect `ring`
+
+`ring` is not an effect of Swiper. The Image Slider sets the slides in a circle with its own script, which is not part of the REST response. Without such a script, give Swiper `effect: 'slide'`, and the slides move as a row:
+
+```js
+const options =
+	swiperConfig.effect === 'ring'
+		? { ...swiperConfig, effect: 'slide', centeredSlides: true }
+		: swiperConfig;
+```
+
 #### Image Slider with a direction for each device
 
 Swiper reads `direction` once when it starts, before it looks at a breakpoint. Where the breakpoints have a `direction`, give Swiper the one of the current screen, or a right-to-left page moves the wrong way:

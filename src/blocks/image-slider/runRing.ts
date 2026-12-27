@@ -89,7 +89,13 @@ export const bindRing = ( swiper: Swiper ) => {
 				3
 			) }deg) translateZ(${ radius.toFixed( 2 ) }px)`;
 			slide.style.opacity = opacity.toFixed( 3 );
-			slide.toggleAttribute( BEHIND, isBehind );
+			// Tab and screen readers get the front one alone. Those next to it
+			// have no word, but can be clicked.
+			if ( isBehind || Math.abs( at ) >= 0.5 ) {
+				slide.setAttribute( BEHIND, isBehind ? 'far' : 'near' );
+			} else {
+				slide.removeAttribute( BEHIND );
+			}
 		} );
 	};
 

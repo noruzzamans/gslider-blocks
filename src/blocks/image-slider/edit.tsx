@@ -54,7 +54,10 @@ import { applyMarquee, marqueeSpeedOf } from '@Carousel/marquee';
 import { gridFor } from '@Carousel/rows';
 import { keepRowsHeight } from '@Carousel/rowsHeight';
 import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
-import { prefersReducedMotion } from '@Utils/animation-utils';
+import {
+	applyReducedMotionSwiperSettings,
+	prefersReducedMotion,
+} from '@Utils/animation-utils';
 import Inspector from './inspector';
 import DeviceImagesPopover from './components/DeviceImagesPopover';
 import SlideButtonPopover from './components/SlideButtonPopover';
@@ -791,6 +794,11 @@ export default function Edit( {
 			// As for the slider above.
 			thumbnails.swiper.allowTouchMove = false;
 			settings.thumbs = { swiper: thumbnails.swiper };
+		}
+
+		// As on the page. The whole ring would turn.
+		if ( isRing( { carouselEffect } ) ) {
+			applyReducedMotionSwiperSettings( settings );
 		}
 
 		// Initialize new Swiper instance

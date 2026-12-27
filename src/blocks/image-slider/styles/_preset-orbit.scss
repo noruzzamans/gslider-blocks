@@ -29,8 +29,11 @@
 @use "../../../carousel/styles/caption-position";
 @use "arrow-line" as *;
 
+// The arrows, as large as the settings make them.
+$arrow: var(--gslider-orbit-arrow-width, 44px);
+$gap: var(--gslider-orbit-arrow-gap, 12px);
 // The line with the title between the arrows.
-$line: 60px;
+$line: max(60px, var(--gslider-orbit-arrow-height, 44px) + 16px);
 $above: 22px;
 
 @mixin styles {
@@ -120,7 +123,7 @@ $above: 22px;
 		&.inside:is(.bottom-left, .bottom-center, .bottom-right) > .swiper:not(.gslider-post-thumbs, .swiper-navigation-disabled):has(.swiper-button-next) .swiper-slide {
 			box-sizing: border-box;
 			align-items: flex-start;
-			padding-bottom: $line + $above;
+			padding-bottom: calc(#{$line} + #{$above});
 		}
 
 		/* The title */
@@ -139,12 +142,12 @@ $above: 22px;
 			}
 
 			&.inside.bottom-center > .swiper:not(.gslider-post-thumbs, .swiper-navigation-disabled):has(.swiper-button-next) .swiper-slide .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
-				--gslider-orbit-title: min(var(--gslider-orbit-room), 100cqi - 104px);
+				--gslider-orbit-title: min(var(--gslider-orbit-room), 100cqi - 2 * #{$arrow} - 16px);
 			}
 
 			// In the line of the arrows.
 			&.inside:is(.bottom-left, .bottom-center, .bottom-right) > .swiper:not(.gslider-post-thumbs, .swiper-navigation-disabled):has(.swiper-button-next) .swiper-slide .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
-				margin-bottom: -($line + $above);
+				margin-bottom: calc(-1 * (#{$line} + #{$above}));
 			}
 		}
 
@@ -163,7 +166,7 @@ $above: 22px;
 					content: "";
 					order: 1;
 					// The gap of the arrows is at both sides of it.
-					width: min(var(--gslider-orbit-room) - 16px, 100cqi - 128px);
+					width: max(0px, min(var(--gslider-orbit-room) - 16px, 100cqi - 2 * #{$arrow} - 2 * #{$gap} - 16px));
 				}
 
 				> .swiper-button-next {

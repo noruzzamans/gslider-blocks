@@ -169,8 +169,8 @@ for ( const width of [ 1280, 390 ] ) {
 				const ring = await slider.root.evaluate( ringOf );
 				expect( ring.left ).toBeGreaterThan( 2 );
 				expect( ring.right ).toBeGreaterThan( 2 );
-				// Only the front half can be reached.
-				expect( ring.slides - ring.hidden ).toBeLessThanOrEqual( 3 );
+				// Only the front one can be reached.
+				expect( ring.slides - ring.hidden ).toBe( 1 );
 			};
 			await looks( 0 );
 			const next = slider.root.locator( '.swiper-button-next' );
@@ -191,6 +191,51 @@ for ( const width of [ 1280, 390 ] ) {
 		).toBeLessThanOrEqual( 0 );
 	} );
 }
+
+test( 'orbit: the button with the focus is on the front picture', async ( {
+	page,
+} ) => {
+	await page.goto( '/image-ring/' );
+	const slider = new Slider( page, 'image-slider' );
+	slider.root = page.locator( '.is-preset-orbit' ).nth( 3 );
+	slider.track = slider.root.locator( '.swiper' ).first();
+	await slider.ready();
+	await slider.root.locator( '.gslider-play-pause' ).focus();
+	const front = slider.root.locator( '.swiper-slide-active' );
+	for ( let index = 0; index < 10; index++ ) {
+		await page.keyboard.press( 'Tab' );
+		await expect( front ).toHaveAttribute(
+			'data-swiper-slide-index',
+			String( index )
+		);
+		await expect(
+			front.locator( '.gslider-image-slider-button:focus' )
+		).toHaveCount( 1 );
+		await expect(
+			front.locator( '.gslider-image-slider-caption' )
+		).toHaveCSS( 'opacity', '1' );
+	}
+} );
+
+test( 'orbit: large arrows stay beside the title on a small phone', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 320, height: 800 } );
+	await page.goto( '/image-ring/' );
+	const root = page.locator( '.is-preset-orbit' ).nth( 4 );
+	await expect( root.locator( '.swiper-initialized' ) ).toHaveCount( 1 );
+	const [ previous, title, next ] = await Promise.all(
+		[
+			'.swiper-button-prev',
+			'.swiper-slide-active .gslider-image-slider-caption',
+			'.swiper-button-next',
+		].map( ( selector ) => root.locator( selector ).boundingBox() )
+	);
+	expect( previous.x ).toBeGreaterThanOrEqual( 0 );
+	expect( previous.x + previous.width ).toBeLessThanOrEqual( title.x + 1 );
+	expect( title.x + title.width ).toBeLessThanOrEqual( next.x + 1 );
+	expect( next.x + next.width ).toBeLessThanOrEqual( 320 );
+} );
 
 test( 'orbit: nothing turns with reduced motion', async ( { page } ) => {
 	await page.emulateMedia( { reducedMotion: 'reduce' } );

@@ -25,7 +25,7 @@
 			transition: transform var(--gslider-ring-time, 0ms) ease-in-out, opacity var(--gslider-ring-time, 0ms) ease-in-out;
 		}
 
-		> .swiper-slide[data-gslider-behind] {
+		> .swiper-slide[data-gslider-behind="far"] {
 			pointer-events: none;
 		}
 

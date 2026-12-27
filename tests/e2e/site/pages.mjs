@@ -582,6 +582,26 @@ const PAGES = {
 				showPlayPause: false,
 			} )
 		),
+		// Only the buttons of the slides can be reached with the keyboard.
+		preset(
+			'orbit',
+			times( 10, ( ...args ) => ( {
+				...titledSlide( ...args ),
+				buttonText: 'More',
+				buttonLink: '/ready/',
+			} ) ),
+			{
+				autoplayDelay: allDevices( 60000 ),
+				enableSlideButtons: true,
+				showNavigation: allDevices( false ),
+			}
+		),
+		preset( 'orbit', times( 10, titledSlide ), {
+			autoplay: false,
+			showPlayPause: false,
+			navigationArrowWidth: allDevices( '100' ),
+			navigationArrowHeight: allDevices( '100' ),
+		} ),
 		'</div><!-- /wp:group -->',
 	],
 	// Every preset and the kinds of controls it can have, for forced colors.

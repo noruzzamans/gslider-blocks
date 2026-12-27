@@ -5906,6 +5906,32 @@ var centerPadding = (attributes2, device) => {
   return verticalDevices(attributes2)[device] ? `${size} 0` : `0 ${size}`;
 };
 var LINE_PRESETS = ["orbit", "framed", "next-up"];
+var orbitArrows = (attributes2, device) => {
+  const { blockId, presetStyle } = attributes2;
+  if (presetStyle !== "orbit") {
+    return "";
+  }
+  const sizes = [
+    [
+      "width",
+      attributes2.navigationArrowWidth[device],
+      attributes2.navigationArrowWidthUnits[device]
+    ],
+    [
+      "height",
+      attributes2.navigationArrowHeight[device],
+      attributes2.navigationArrowHeightUnits[device]
+    ],
+    [
+      "gap",
+      attributes2.navigationArrowGap[device],
+      attributes2.navigationArrowGapUnits[device]
+    ]
+  ].filter(([, value, unit]) => value && unit !== "%").map(
+    ([name, value, unit]) => `--gslider-orbit-arrow-${name}: ${value}${unit};`
+  );
+  return sizes.length ? `.${blockId} { ${sizes.join(" ")} }` : "";
+};
 var buildNavigationDesktop = (attributes2) => {
   const arrowShadow = (value) => `box-shadow: ${value};${LINE_PRESETS.includes(attributes2.presetStyle) ? ` --gslider-arrow-shadow: ${value};` : ""}`;
   const {
@@ -5952,6 +5978,7 @@ var buildNavigationDesktop = (attributes2) => {
     navigationArrowPositionOutsidePaddingUnits
   } = attributes2;
   return `
+        ${orbitArrows(attributes2, "Desktop")}
         .${blockId}.gslider-image-slider-wrapper.outside {
             ${navigationArrowPosition === "top-left" || navigationArrowPosition === "top-center" || navigationArrowPosition === "top-right" ? `
                 padding: ${navigationArrowPositionOutsidePadding.Desktop}${navigationArrowPositionOutsidePaddingUnits.Desktop} 0 0;
@@ -6124,6 +6151,7 @@ var buildNavigationTablet = (attributes2) => {
     navigationArrowPositionOutsidePaddingUnits
   } = attributes2;
   return `
+        ${orbitArrows(attributes2, "Tablet")}
             .${blockId}.gslider-image-slider-wrapper.outside {
                 ${navigationArrowPosition === "top-left" || navigationArrowPosition === "top-center" || navigationArrowPosition === "top-right" ? `
                     padding: ${navigationArrowPositionOutsidePadding.Tablet}${navigationArrowPositionOutsidePaddingUnits.Tablet} 0 0;
@@ -6232,6 +6260,7 @@ var buildNavigationMobile = (attributes2) => {
     navigationArrowPositionOutsidePaddingUnits
   } = attributes2;
   return `
+        ${orbitArrows(attributes2, "Mobile")}
             .${blockId}.gslider-image-slider-wrapper.outside {
                 ${navigationArrowPosition === "top-left" || navigationArrowPosition === "top-center" || navigationArrowPosition === "top-right" ? `
                     padding: ${navigationArrowPositionOutsidePadding.Mobile}${navigationArrowPositionOutsidePaddingUnits.Mobile} 0 0;
