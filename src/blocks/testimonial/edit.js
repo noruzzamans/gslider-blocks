@@ -1141,6 +1141,11 @@ export default function Edit( {
 																				) =>
 																					event.preventDefault()
 																				}
+																				onAuxClick={ (
+																					event
+																				) =>
+																					event.preventDefault()
+																				}
 																			>
 																				{
 																					reviewLinkText

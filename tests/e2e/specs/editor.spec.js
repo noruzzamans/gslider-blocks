@@ -4691,3 +4691,39 @@ test( 'an image slider becomes a marquee in its settings, held while selected', 
 		page.getByRole( 'button', { name: 'Pause carousel' } )
 	).toBeVisible();
 } );
+
+test( 'the review link of a testimonial is not followed in the editor', async ( {
+	context,
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const { createBlock } = window.wp.blocks;
+		const [ slide ] = window.wp.blocks.getBlockType(
+			'gslider-blocks/testimonial'
+		).attributes.sliderItems.default;
+		window.wp.data.dispatch( 'core/block-editor' ).insertBlock(
+			createBlock( 'gslider-blocks/testimonial', {
+				sliderItems: [
+					{ ...slide, reviewLink: 'https://example.com/review' },
+				],
+			} )
+		);
+	} );
+	const link = page
+		.frameLocator( 'iframe[name="editor-canvas"]' )
+		.locator( '.gslider-testimonial-review-link' )
+		.first();
+	await context.route( 'https://example.com/**', ( route ) =>
+		route.fulfill( { body: 'review' } )
+	);
+	const opened = [];
+	context.on( 'page', ( tab ) => opened.push( tab.url() ) );
+
+	await link.click();
+	await link.click( { button: 'middle' } );
+	await page.waitForTimeout( 1000 );
+
+	expect( opened ).toEqual( [] );
+	await expect( link ).toBeVisible();
+} );

@@ -1235,7 +1235,7 @@ const Inspector = ( {
 				<ToggleControl
 					label={ __( 'Show Preloader', 'gslider-blocks' ) }
 					help={ __(
-						'Shows a spinner on the site until the slider is ready.',
+						'Shows a spinner on the site until the slider is ready, for five seconds at most.',
 						'gslider-blocks'
 					) }
 					checked={ enablePreloader }

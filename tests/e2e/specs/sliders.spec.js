@@ -3170,3 +3170,36 @@ for ( const count of [ 1, 3 ] ) {
 		} );
 	}
 }
+
+test.describe( 'testimonial preloader', () => {
+	const openPreloader = async ( page ) => {
+		await page.goto( '/testimonial-preloader/', {
+			waitUntil: 'domcontentloaded',
+		} );
+		return {
+			spinner: page.locator( '.gslider-preloader' ),
+			slides: page.locator( '.swiper-wrapper' ),
+		};
+	};
+
+	test( 'the spinner is gone when the slider starts', async ( { page } ) => {
+		const { spinner, slides } = await openPreloader( page );
+
+		await expect( page.locator( '.swiper-initialized' ) ).toBeVisible();
+		// Not only hidden: the five-second fallback would hide it too.
+		await expect( spinner ).toHaveCSS( 'display', 'none' );
+		await expect( slides ).toBeVisible();
+	} );
+
+	test( 'the slides show after five seconds without the script', async ( {
+		page,
+	} ) => {
+		await page.route( /testimonial\/view\.js/, ( route ) => route.abort() );
+		const { spinner, slides } = await openPreloader( page );
+
+		await expect( spinner ).toBeVisible();
+		await expect( slides ).toBeHidden();
+		await expect( slides ).toBeVisible( { timeout: 10000 } );
+		await expect( spinner ).toBeHidden();
+	} );
+} );
