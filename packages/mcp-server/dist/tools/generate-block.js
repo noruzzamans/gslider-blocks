@@ -47,11 +47,18 @@ const SLIDE_FIELDS = {
         'videoFileUrl',
         'videoFileId',
         'videoPlayback',
+        'videoCaptionsUrl',
+        'videoCaptionsId',
+        'videoCaptionsLang',
+        'videoCaptionsLabel',
         'buttonText',
         'buttonLink',
         'buttonTargetLink',
         'buttonNofollow',
         'buttonSponsored',
+        'overlayColor',
+        'tabletImageUrl',
+        'mobileImageUrl',
     ],
     'logo-carousel': ['url', 'alt', 'link', 'caption', 'tooltipText'],
     'flexi-content': ['blocks'],
@@ -130,10 +137,17 @@ const slideSchema = z
     videoFileUrl: z.string().optional(),
     videoFileId: z.number().int().positive().optional(),
     videoPlayback: z.enum(['background']).optional(),
+    videoCaptionsUrl: z.string().optional(),
+    videoCaptionsId: z.number().int().positive().optional(),
+    videoCaptionsLang: z.string().optional(),
+    videoCaptionsLabel: z.string().optional(),
     buttonLink: z.string().optional(),
     buttonTargetLink: z.boolean().optional(),
     buttonNofollow: z.boolean().optional(),
     buttonSponsored: z.boolean().optional(),
+    overlayColor: z.string().optional(),
+    tabletImageUrl: z.string().optional(),
+    mobileImageUrl: z.string().optional(),
     blocks: z
         .array(z
         .object({
@@ -316,11 +330,30 @@ function buildSlide(slug, slide, index, fallback) {
             ...(slide.videoPlayback && {
                 videoPlayback: slide.videoPlayback,
             }),
+            ...(slide.videoCaptionsUrl && {
+                videoCaptionsUrl: slide.videoCaptionsUrl,
+            }),
+            ...(slide.videoCaptionsId && {
+                videoCaptionsId: slide.videoCaptionsId,
+            }),
+            ...(slide.videoCaptionsLang && {
+                videoCaptionsLang: slide.videoCaptionsLang,
+            }),
+            ...(slide.videoCaptionsLabel && {
+                videoCaptionsLabel: slide.videoCaptionsLabel,
+            }),
             ...(slide.buttonText && { buttonText: slide.buttonText }),
             ...(slide.buttonLink && { buttonLink: slide.buttonLink }),
             ...(slide.buttonTargetLink && { buttonTargetLink: true }),
             ...(slide.buttonNofollow && { buttonNofollow: true }),
             ...(slide.buttonSponsored && { buttonSponsored: true }),
+            ...(slide.overlayColor && { overlayColor: slide.overlayColor }),
+            ...(slide.tabletImageUrl && {
+                tabletImageUrl: slide.tabletImageUrl,
+            }),
+            ...(slide.mobileImageUrl && {
+                mobileImageUrl: slide.mobileImageUrl,
+            }),
         };
     }
     const item = fallback

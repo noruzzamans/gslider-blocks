@@ -13,6 +13,7 @@
  * Internal dependencies
  */
 import definitions from '../../attributes';
+import applyPreset from './applyPreset';
 
 const DEVICES = [ 'Desktop', 'Tablet', 'Mobile' ];
 
@@ -198,7 +199,29 @@ const backgroundImagesOn = ( ...devices ) => ( {
 	),
 } );
 
+// The first presets are older than the corners of the dots in `baseStyles`.
+const noDotCorners = Object.fromEntries(
+	DEVICES.map( ( device ) => [
+		`paginationNormalDots${ device }BorderRadiusCssStyle`,
+		'',
+	] )
+);
+
 /** What a slide can hold, without `alt` where the name says so. */
+const CAPTIONS = {
+	videoCaptionsUrl: 'https://example.com/uploads/film.vtt',
+	videoCaptionsId: 33,
+	videoCaptionsLang: 'en',
+	videoCaptionsLabel: 'English',
+};
+
+const DEVICE_IMAGES = {
+	tabletImageUrl: 'https://example.com/tablet.jpg?a=1&b=2',
+	tabletImageId: 31,
+	mobileImageUrl: 'https://example.com/phone.jpg',
+	mobileImageId: 32,
+};
+
 const SLIDE = {
 	first: { id: 11, url: 'https://example.com/one.jpg', alt: 'One' },
 	second: { id: 12, url: 'https://example.com/two.jpg', alt: 'Two' },
@@ -526,6 +549,49 @@ export const savedCases = [
 		centeredSlides: true,
 		paginationType: 'progressbar',
 	} ),
+	// The phone has the height, the ratio and the rows of a horizontal slider.
+	slider( 'vertical-not-mobile', {
+		carouselDirection: 'vertical',
+		carouselVerticalDevices: onDevices( 'Desktop', 'Tablet' ),
+		carouselVerticalHeight: { Desktop: 600, Tablet: '', Mobile: '' },
+		layoutHeight: { Desktop: 420, Tablet: '', Mobile: '' },
+		carouselRows: { Desktop: 2, Tablet: 1, Mobile: 2 },
+		navigationArrowPositionType: 'outside',
+		imageCaptionPosition: 'below',
+		dynamicBullets: true,
+		mousewheelControl: true,
+	} ),
+	slider( 'vertical-desktop-only', {
+		carouselDirection: 'vertical',
+		carouselVerticalDevices: onDevices( 'Desktop' ),
+		carouselAutoWidth: onDevices( ...DEVICES ),
+		imageAspectRatio: { Desktop: '16/9', Tablet: '', Mobile: '' },
+		layoutHeight: { Desktop: 420, Tablet: '', Mobile: 300 },
+	} ),
+	slider( 'vertical-tablet-only', {
+		carouselDirection: 'vertical',
+		carouselVerticalDevices: onDevices( 'Tablet' ),
+		imageAspectRatio: { Desktop: '16/9', Tablet: '', Mobile: '' },
+		navigationArrowPositionType: 'outside',
+		navigationArrowPositionOutsidePadding: {
+			Desktop: '60',
+			Tablet: '',
+			Mobile: '',
+		},
+	} ),
+	slider( 'vertical-desktop-only-with-side-strip', {
+		carouselDirection: 'vertical',
+		carouselVerticalDevices: onDevices( 'Desktop' ),
+		navigationArrowPositionType: 'outside',
+		showThumbnails: onDevices( ...DEVICES ),
+		thumbnailPosition: { Desktop: 'left', Tablet: 'right', Mobile: '' },
+	} ),
+	// The markup of a horizontal slider.
+	slider( 'vertical-no-device', {
+		carouselDirection: 'vertical',
+		carouselVerticalDevices: onDevices(),
+		dynamicBullets: true,
+	} ),
 	// They stay horizontal.
 	...[ 'coverflow', 'creative' ].map( ( effect ) =>
 		slider( `vertical-with-${ effect }`, {
@@ -640,6 +706,22 @@ export const savedCases = [
 	slider( 'rewind', { rewind: true, infiniteLoop: false } ),
 	slider( 'rewind-with-loop', { rewind: true, infiniteLoop: true } ),
 	slider( 'centered', { centeredSlides: true } ),
+	slider( 'few-centered', {
+		centerFewSlides: true,
+		infiniteLoop: false,
+		carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1.2 },
+	} ),
+	slider( 'unfold', {
+		carouselMode: 'unfold',
+		images: [ SLIDE.caption, SLIDE.first, SLIDE.button, SLIDE.youtube ],
+		enableSlideButtons: true,
+		showCaption: onDevices( 'Desktop', 'Mobile' ),
+		carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+		carouselPerColumnGap: { Desktop: 10, Tablet: 10, Mobile: 8 },
+		carouselEffect: 'coverflow',
+		showThumbnails: onDevices( ...DEVICES ),
+		layoutHeight: { Desktop: 560, Tablet: '', Mobile: 340 },
+	} ),
 	slider( 'random-order', { enableRandomOrder: true } ),
 	slider( 'random-order-lightbox', {
 		enableRandomOrder: true,
@@ -688,6 +770,75 @@ export const savedCases = [
 		imageCaptionGradient: true,
 		imageCaptionPosition: 'below',
 	} ),
+	// The options of the split layout, kept from an earlier choice.
+	slider( 'caption-split-not-chosen', {
+		imageCaptionPosition: 'below',
+		imageCaptionSplitImageSide: 'end',
+		imageCaptionSplitWidth: { Desktop: 30, Tablet: 40, Mobile: 60 },
+		imageCaptionSplitStack: 'tablet',
+	} ),
+	// The gradient was set for a caption over the image.
+	slider( 'caption-split', {
+		imageCaptionPosition: 'split',
+		imageCaptionGradient: true,
+		images: [ SLIDE.caption, SLIDE.first ],
+	} ),
+	slider( 'caption-split-options', {
+		imageCaptionPosition: 'split',
+		imageCaptionSplitImageSide: 'end',
+		imageCaptionSplitWidth: { Desktop: 35, Tablet: 40, Mobile: 60 },
+		imageCaptionSplitStack: 'tablet',
+		layoutHeight: { Desktop: 420, Tablet: '', Mobile: 30 },
+		layoutHeightUnits: { Desktop: 'px', Tablet: 'px', Mobile: 'vh' },
+	} ),
+	slider( 'caption-split-wrong-values', {
+		imageCaptionPosition: 'split',
+		imageCaptionSplitImageSide: 'left',
+		imageCaptionSplitWidth: { Desktop: 90, Tablet: '1; color: red' },
+		imageCaptionSplitStack: 'desktop',
+	} ),
+	slider( 'caption-split-ratio', {
+		imageCaptionPosition: 'split',
+		imageAspectRatio: { Desktop: '16/9', Tablet: '', Mobile: '' },
+		imageFit: { Desktop: 'cover', Tablet: '', Mobile: '' },
+	} ),
+	// Below the image on the devices with natural width.
+	slider( 'caption-split-natural-width', {
+		imageCaptionPosition: 'split',
+		carouselAutoWidth: onDevices( 'Desktop' ),
+		layoutHeight: { Desktop: 420, Tablet: '', Mobile: '' },
+	} ),
+	slider( 'caption-split-vertical', {
+		imageCaptionPosition: 'split',
+		carouselDirection: 'vertical',
+		carouselAutoWidth: onDevices( ...DEVICES ),
+	} ),
+	slider( 'caption-split-vertical-desktop-only', {
+		imageCaptionPosition: 'split',
+		carouselDirection: 'vertical',
+		carouselVerticalDevices: onDevices( 'Desktop' ),
+		layoutHeight: { Desktop: 420, Tablet: '', Mobile: 300 },
+	} ),
+	// The tablet has slides of natural width, with the text below.
+	slider( 'caption-split-vertical-mobile-only', {
+		imageCaptionPosition: 'split',
+		carouselDirection: 'vertical',
+		carouselVerticalDevices: onDevices( 'Mobile' ),
+		carouselAutoWidth: onDevices( ...DEVICES ),
+		imageAspectRatio: { Desktop: '16/9', Tablet: '4/3', Mobile: '' },
+	} ),
+	// Stacked and horizontal on the desktop, beside and vertical on the tablet.
+	slider( 'caption-split-vertical-tablet-only', {
+		imageCaptionPosition: 'split',
+		carouselDirection: 'vertical',
+		carouselVerticalDevices: onDevices( 'Tablet' ),
+		carouselAutoWidth: onDevices( ...DEVICES ),
+		layoutHeight: { Desktop: 420, Tablet: '', Mobile: '' },
+	} ),
+	slider( 'caption-split-marquee', {
+		imageCaptionPosition: 'split',
+		carouselMode: 'marquee',
+	} ),
 	slider( 'caption-position-unknown', { imageCaptionPosition: 'middle' } ),
 
 	// The color alone prints nothing.
@@ -699,6 +850,58 @@ export const savedCases = [
 	slider( 'image-overlay-not-a-color', {
 		showImageOverlay: onDevices( ...DEVICES ),
 		imageOverlayColor: 'red; } body { display: none',
+	} ),
+
+	slider( 'slide-overlay', {
+		images: [
+			SLIDE.first,
+			{ ...SLIDE.second, hidden: true },
+			{ ...SLIDE.caption, overlayColor: '#ff000080' },
+			{ ...SLIDE.third, overlayColor: 'red; } body { display: none' },
+			SLIDE.noAlt,
+		],
+	} ),
+	slider( 'slide-overlay-over-the-one-of-the-block', {
+		showImageOverlay: onDevices( 'Desktop', 'Mobile' ),
+		images: [
+			SLIDE.first,
+			{ ...SLIDE.second, overlayColor: '#00000000' },
+			{ ...SLIDE.linked, overlayColor: ' rgb(0 0 0 / 60%) ' },
+		],
+	} ),
+	slider( 'slide-overlay-not-a-color', {
+		images: [ { ...SLIDE.first, overlayColor: 'url(x)' }, SLIDE.second ],
+	} ),
+
+	// The plain image, the poster and the looping video, the lightbox, a link.
+	slider( 'device-images', {
+		images: [
+			{ ...SLIDE.first, ...DEVICE_IMAGES },
+			{
+				...SLIDE.second,
+				tabletImageUrl: DEVICE_IMAGES.tabletImageUrl,
+			},
+			{ ...SLIDE.third, mobileImageUrl: DEVICE_IMAGES.mobileImageUrl },
+			{ ...SLIDE.youtube, ...DEVICE_IMAGES },
+			{
+				...SLIDE.noAlt,
+				...DEVICE_IMAGES,
+				videoSource: 'file',
+				videoFileUrl: 'https://example.com/film.mp4',
+				videoPlayback: 'background',
+			},
+			{ ...SLIDE.caption, tabletImageUrl: '', mobileImageUrl: ' ' },
+		],
+		imageFit: { Desktop: 'cover', Tablet: 'cover', Mobile: 'contain' },
+		imageCaptionPosition: 'below',
+	} ),
+	slider( 'device-images-lightbox', {
+		enableLightbox: onDevices( ...DEVICES ),
+		images: [ { ...SLIDE.first, ...DEVICE_IMAGES }, SLIDE.second ],
+	} ),
+	slider( 'device-images-links', {
+		enableimageLinks: true,
+		images: [ { ...SLIDE.linked, ...DEVICE_IMAGES }, SLIDE.second ],
 	} ),
 
 	slider( 'slide-buttons', {
@@ -783,12 +986,64 @@ export const savedCases = [
 			SLIDE.videoNoId,
 		],
 	} ),
+	slider( 'lightbox-options', {
+		enableLightbox: onDevices( ...DEVICES ),
+		lightboxCaption: { Desktop: 'show', Tablet: 'hide', Mobile: '' },
+		lightboxCounter: onDevices( 'Desktop', 'Tablet' ),
+		lightboxThumbnails: onDevices( 'Desktop' ),
+		lightboxZoom: onDevices( 'Tablet', 'Mobile' ),
+		images: [ SLIDE.caption, SLIDE.first ],
+	} ),
+	slider( 'lightbox-buttons', {
+		enableLightbox: onDevices( ...DEVICES ),
+		lightboxFullscreen: onDevices( 'Desktop', 'Mobile' ),
+		lightboxSlideshow: onDevices( 'Tablet' ),
+		images: [ SLIDE.caption, SLIDE.first ],
+	} ),
 	slider( 'videos-in-lightbox', {
 		enableLightbox: onDevices( ...DEVICES ),
 		images: [ SLIDE.youtube, SLIDE.videoWrongId ],
 	} ),
 	slider( 'video-file', {
 		images: [ SLIDE.videoFile, SLIDE.videoFileRelative, SLIDE.youtube ],
+	} ),
+	// A looping video prints the track, one that a click starts names it.
+	slider( 'video-captions', {
+		showPlayPause: true,
+		images: [
+			{ ...SLIDE.videoFile, ...CAPTIONS },
+			{ ...SLIDE.videoBackground, ...CAPTIONS },
+			{
+				...SLIDE.videoFile,
+				id: 34,
+				videoCaptionsUrl: CAPTIONS.videoCaptionsUrl,
+				videoCaptionsLang: '',
+				videoCaptionsLabel: '',
+			},
+			{
+				...SLIDE.videoBackground,
+				id: 35,
+				videoCaptionsUrl: CAPTIONS.videoCaptionsUrl,
+			},
+		],
+	} ),
+	// Left on a slide of another kind, or not a file that can be used.
+	slider( 'video-captions-not-used', {
+		showPlayPause: true,
+		images: [
+			{ ...SLIDE.first, ...CAPTIONS },
+			{ ...SLIDE.youtube, ...CAPTIONS },
+			{
+				...SLIDE.videoFile,
+				...CAPTIONS,
+				videoCaptionsUrl: 'javascript:alert(1)//film.vtt',
+			},
+			{
+				...SLIDE.videoBackground,
+				...CAPTIONS,
+				videoCaptionsUrl: 'https://example.com/uploads/film.txt',
+			},
+		],
 	} ),
 	slider( 'video-file-with-everything', {
 		enableLightbox: onDevices( 'Desktop' ),
@@ -931,6 +1186,31 @@ export const savedCases = [
 	} ),
 
 	slider( 'thumbnails', { showThumbnails: onDevices( ...DEVICES ) } ),
+	slider( 'thumbs-left-desktop', {
+		showThumbnails: onDevices( ...DEVICES ),
+		thumbnailPosition: {
+			Desktop: 'left',
+			Tablet: 'below',
+			Mobile: 'below',
+		},
+	} ),
+	slider( 'thumbs-right-all', {
+		showThumbnails: onDevices( ...DEVICES ),
+		thumbnailPosition: {
+			Desktop: 'right',
+			Tablet: 'right',
+			Mobile: 'right',
+		},
+		thumbnailSideWidth: { Desktop: 120, Tablet: '', Mobile: 60 },
+		navigationArrowPositionType: 'outside',
+		navigationArrowPosition: 'center',
+	} ),
+	// A device with more rows has no strip, so it has none at a side.
+	slider( 'thumbs-left-rows', {
+		showThumbnails: onDevices( ...DEVICES ),
+		thumbnailPosition: { Desktop: 'left', Tablet: 'left', Mobile: 'left' },
+		carouselRows: { Desktop: 2, Tablet: 1, Mobile: 1 },
+	} ),
 	slider( 'thumbnails-mobile', { showThumbnails: onDevices( 'Mobile' ) } ),
 	slider( 'thumbnails-names-and-videos', {
 		showThumbnails: onDevices( ...DEVICES ),
@@ -979,7 +1259,6 @@ export const savedCases = [
 		stopOnLastSlide: true,
 		showThumbnails: onDevices( ...DEVICES ),
 		showAutoplayProgress: true,
-		carouselAutoWidth: onDevices( ...DEVICES ),
 		enableHashNavigation: true,
 		images: [
 			{ ...SLIDE.linked, slideHash: 'one' },
@@ -987,10 +1266,53 @@ export const savedCases = [
 			SLIDE.tooltip,
 		],
 	} ),
+	slider( 'marquee-auto-width', {
+		carouselMode: 'marquee',
+		carouselAutoWidth: onDevices( 'Desktop', 'Mobile' ),
+		carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+		images: [ SLIDE.linked, SLIDE.caption, SLIDE.tooltip ],
+	} ),
 	slider( 'marquee-creative', {
 		carouselMode: 'marquee',
 		carouselEffect: 'creative',
 	} ),
+
+	slider( 'preset-classic', {
+		...applyPreset( {}, 'classic' ),
+		...noDotCorners,
+	} ),
+	slider( 'preset-hero', {
+		...applyPreset( {}, 'hero' ),
+		...noDotCorners,
+	} ),
+	slider( 'preset-thumbnails', applyPreset( {}, 'thumbnails' ) ),
+	slider( 'preset-gallery-grid', applyPreset( {}, 'gallery-grid' ) ),
+	slider( 'preset-arches', applyPreset( {}, 'arches' ) ),
+	slider( 'preset-framed', applyPreset( {}, 'framed' ) ),
+	slider( 'preset-stack', applyPreset( {}, 'stack' ) ),
+	slider( 'preset-coverflow', applyPreset( {}, 'coverflow' ) ),
+	slider( 'preset-filmstrip', applyPreset( {}, 'filmstrip' ) ),
+	slider( 'preset-marquee', applyPreset( {}, 'marquee' ) ),
+	slider( 'preset-next-up', applyPreset( {}, 'next-up' ) ),
+	slider( 'pagination-names', {
+		paginationType: 'names',
+		showCaption: onDevices( true ),
+	} ),
+	slider( 'preset-unfold', applyPreset( {}, 'unfold' ) ),
+	slider( 'preset-standard', { presetStyle: 'standard' } ),
+	// The class of the preset is the last one.
+	slider( 'preset-after-every-other-class', {
+		presetStyle: 'standard',
+		carouselDirection: 'vertical',
+		carouselVerticalDevices: onDevices( 'Desktop' ),
+		imageCaptionPosition: 'split',
+		imageCaptionSplitImageSide: 'end',
+		imageCaptionSplitStack: 'tablet',
+		showImageOverlay: onDevices( ...DEVICES ),
+		showThumbnails: onDevices( ...DEVICES ),
+		thumbnailPosition: { Desktop: 'left', Tablet: 'right', Mobile: '' },
+	} ),
+	slider( 'preset-wrong-slug', { presetStyle: 'Not a slug' } ),
 ];
 
 export default [

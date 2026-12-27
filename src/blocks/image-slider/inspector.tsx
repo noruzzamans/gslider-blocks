@@ -6,7 +6,9 @@ import { useState, useCallback, memo } from '@wordpress/element';
 import './editor.scss';
 import InspectorControl from '@Components/inspector-controls';
 import useInspectorEffects from './inspector/useInspectorEffects';
+import PresetPanel from './inspector/general/PresetPanel';
 import ShowHidePanel from './inspector/general/ShowHidePanel';
+import SlidesPanel from './inspector/general/SlidesPanel';
 import LayoutContentPanel from './inspector/general/LayoutContentPanel';
 import CarouselSettingsPanel from './inspector/general/CarouselSettingsPanel';
 import HoverEffectPanel from './inspector/general/HoverEffectPanel';
@@ -16,6 +18,7 @@ import NavigationPanel from './inspector/general/NavigationPanel';
 import PaginationPanel from './inspector/general/PaginationPanel';
 import ThumbnailsPanel from './inspector/general/ThumbnailsPanel';
 import LinkSettingsPanel from './inspector/general/LinkSettingsPanel';
+import LightboxPanel from './inspector/general/LightboxPanel';
 import LayoutPanel from './inspector/advanced/LayoutPanel';
 import BackgroundPanel from './inspector/advanced/BackgroundPanel';
 import BorderShadowPanel from './inspector/advanced/BorderShadowPanel';
@@ -27,11 +30,20 @@ import NavigationStylePanel from './inspector/styles/NavigationStylePanel';
 import PaginationStylePanel from './inspector/styles/PaginationStylePanel';
 import ThumbnailsStylePanel from './inspector/styles/ThumbnailsStylePanel';
 import { isMarquee, withMarquee } from './marquee';
-import type { PanelProps } from './types';
+import { withRows } from './rows';
+import { isUnfold, withUnfold } from './unfold';
+import type { PanelProps, ReorderSlides } from './types';
 
-type InspectorProps = Pick< PanelProps, 'attributes' | 'setAttributes' >;
+interface InspectorProps
+	extends Pick< PanelProps, 'attributes' | 'setAttributes' > {
+	onReorder: ReorderSlides;
+}
 
-const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
+const Inspector = ( {
+	attributes,
+	setAttributes,
+	onReorder,
+}: InspectorProps ) => {
 	const {
 		deviceType,
 		showCaption,
@@ -39,14 +51,15 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 		showPagination,
 		showThumbnails,
 		enableimageLinks,
+		enableLightbox,
 		enableSlideButtons,
 		showTooltip,
-	} = withMarquee( attributes );
+	} = withRows( withMarquee( withUnfold( attributes ) ) );
 
 	useInspectorEffects( attributes, setAttributes );
 
 	const defaultOpenPanels = {
-		general: 'show-hide-elements',
+		general: 'presets',
 		styles: 'content',
 		advanced: 'layout',
 	};
@@ -69,12 +82,27 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 	 */
 	const generalControls = (
 		<>
+			<PresetPanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				openPanels={ openPanels }
+				togglePanel={ togglePanel }
+			/>
+
 			<ShowHidePanel
 				attributes={ attributes }
 				setAttributes={ setAttributes }
 				openPanels={ openPanels }
 				togglePanel={ togglePanel }
 			/>
+			{ attributes.images.length > 1 && (
+				<SlidesPanel
+					images={ attributes.images }
+					onReorder={ onReorder }
+					openPanels={ openPanels }
+					togglePanel={ togglePanel }
+				/>
+			) }
 			<LayoutContentPanel
 				attributes={ attributes }
 				setAttributes={ setAttributes }
@@ -95,7 +123,7 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 				openPanels={ openPanels }
 				togglePanel={ togglePanel }
 			/>
-			{ ! isMarquee( attributes ) && (
+			{ ! isMarquee( attributes ) && ! isUnfold( attributes ) && (
 				<CarouselEffectPanel
 					attributes={ attributes }
 					setAttributes={ setAttributes }
@@ -133,6 +161,15 @@ const Inspector = ( { attributes, setAttributes }: InspectorProps ) => {
 
 			{ enableimageLinks && (
 				<LinkSettingsPanel
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					openPanels={ openPanels }
+					togglePanel={ togglePanel }
+				/>
+			) }
+
+			{ enableLightbox?.[ deviceType ] === true && (
+				<LightboxPanel
 					attributes={ attributes }
 					setAttributes={ setAttributes }
 					openPanels={ openPanels }

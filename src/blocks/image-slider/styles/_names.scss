@@ -1,0 +1,96 @@
+/*
+ * The names of the slides as the pagination: a plain list below the slider, one
+ * name per line. The text settings of the number print on the list, and the
+ * names take them over.
+ */
+@mixin styles {
+
+	// Three times: a theme can give the buttons under the pointer a color. The
+	// hover color of the settings has the same weight and stands later.
+	:where(.gslider-image-slider-wrapper.has-names > .swiper-pagination) > .swiper-pagination-bullet.swiper-pagination-bullet.swiper-pagination-bullet {
+		color: inherit;
+	}
+
+	.gslider-image-slider-wrapper.has-names > .swiper-pagination {
+		position: static;
+		width: 100%;
+		text-align: start;
+
+		> .swiper-pagination-bullet {
+			align-items: center;
+			box-sizing: border-box;
+			width: 100%;
+			height: auto;
+			min-height: 44px;
+			padding: 4px 0;
+			border: 0;
+			border-radius: 0;
+			opacity: 1;
+			font: inherit;
+			letter-spacing: inherit;
+			word-spacing: inherit;
+			text-transform: inherit;
+			text-align: start;
+
+			// The whole line takes the press.
+			&::after {
+				content: none;
+			}
+
+			> span {
+				display: -webkit-box;
+				overflow: hidden;
+				-webkit-box-orient: vertical;
+				-webkit-line-clamp: 2;
+				// A tight line height would cut the tail of a "g".
+				margin-block: -0.12em;
+				padding-block: 0.12em;
+				overflow-wrap: anywhere;
+			}
+		}
+	}
+
+	// Strong: many themes color a button that is not under the pointer, often in
+	// the color of the page. The names take the color of the list, where the
+	// settings print. On white, 70% has a contrast of 4.5:1 with a text color up
+	// to #3b3b3b, and of 3:1 up to #666. A browser without `color-mix()` shows
+	// every name in the full color.
+	.gslider-image-slider-wrapper.has-names.has-names > .swiper-pagination > .swiper-pagination-bullet:not(:hover) {
+		color: inherit;
+
+		&:where(:not(.swiper-pagination-bullet-active)) {
+			color: color-mix(in srgb, currentcolor 70%, transparent);
+		}
+	}
+
+	// The room of the list, before Swiper has drawn the names. Light: a preset
+	// gives its own.
+	@media (scripting: enabled) {
+
+		.gslider-image-slider-wrapper.has-names > .swiper:where(:not(.swiper-initialized)) ~ .swiper-pagination:where(:empty) {
+			min-height: calc(var(--gslider-names, 0) * 44px);
+		}
+	}
+
+	@media (forced-colors: active) {
+
+		.gslider-image-slider-wrapper.has-names > .swiper-pagination > .swiper-pagination-bullet-active > span {
+			text-decoration: underline;
+		}
+	}
+
+	// Three times: the dots of a vertical slider have such a weight, and themes
+	// fill the buttons in a group with a background color.
+	.gslider-image-slider-wrapper.has-names.has-names.has-names > .swiper-pagination > .swiper-pagination-bullet {
+		display: flex;
+		margin: 0;
+		background: none;
+		box-shadow: none;
+
+		// Inside, as a list that scrolls cuts what is around a name.
+		&:focus-visible {
+			outline: 2px solid;
+			outline-offset: -2px;
+		}
+	}
+}

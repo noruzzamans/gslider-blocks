@@ -205,6 +205,7 @@ foreach ( array(
 ) as $case => list( $attributes, $sizes ) ) {
 	gslider_slide_images_same( "Vertical: {$case}", $sizes, $with_vertical( $attributes ) );
 }
+gslider_slide_images_same( 'Vertical: not on a phone', '(min-width: 1025px) max(100vw, calc(500px * 1.6)), (min-width: 768px) max(100vw, calc(750px * 1.6)), calc(100vw * 1.6)', $with_vertical( array( 'carouselVerticalDevices' => array( 'Mobile' => false ) ) + $covers + $shared + $height ) );
 $attachment_metadata_mock[31] = array( 'width' => 2400, 'height' => 800, 'file' => '2026/01/wide.jpg', 'sizes' => array() );
 $with_wide = array( 'images' => array( array( 'id' => 11, 'url' => $old_url ), array( 'id' => 31, 'url' => '' ), array( 'id' => 9999 ), 'no slide' ) );
 gslider_slide_images_same( 'Natural width: a wider image counts', '(min-width: 768px) 1200px, 752px', $with_auto( array( $auto, $auto, $auto ), $with_wide + $height ) );
@@ -242,6 +243,30 @@ foreach ( array(
 		'(min-width: 1025px) calc((100vw - 70px) / 8), (min-width: 768px) calc((100vw - 40px) / 5), calc((100vw - 24px) / 4)',
 	),
 	'Values that are no lists'               => array( array( 'thumbnailsPerView' => 3, 'thumbnailGap' => null ), $default_sizes ),
+) as $case => list( $attributes, $sizes ) ) {
+	gslider_slide_images_same( "Thumbnails: {$case}", array( $sizes ), $strip_sizes( $attributes ) );
+}
+
+$on   = static function ( ...$devices ): array {
+	return array( 'showThumbnails' => array_fill_keys( $devices, true ) );
+};
+$left = array( 'Desktop' => 'left', 'Tablet' => 'right', 'Mobile' => 'left' );
+foreach ( array(
+	'A strip at a side, not on a phone' => array(
+		$on( 'Desktop', 'Tablet', 'Mobile' ) + array( 'thumbnailPosition' => $left ),
+		'(min-width: 1025px) 96px, (min-width: 768px) 80px, calc((100vw - 24px) / 4)',
+	),
+	'Its width, and one device below'   => array(
+		$on( 'Desktop', 'Tablet', 'Mobile' ) + array( 'thumbnailPosition' => array( 'Desktop' => 'right' ), 'thumbnailSideWidth' => array( 'Desktop' => 140 ) ),
+		'(min-width: 1025px) 140px, (min-width: 768px) calc((100vw - 40px) / 5), calc((100vw - 24px) / 4)',
+	),
+	'A width that is no number'         => array(
+		$on( 'Desktop' ) + array( 'thumbnailPosition' => $left, 'thumbnailSideWidth' => array( 'Desktop' => 'x' ) ),
+		'(min-width: 1025px) 96px, (min-width: 768px) calc((100vw - 40px) / 5), calc((100vw - 24px) / 4)',
+	),
+	'A side without a strip'            => array( $on( 'Mobile' ) + array( 'thumbnailPosition' => $left ), $default_sizes ),
+	'An unknown position'               => array( $on( 'Desktop' ) + array( 'thumbnailPosition' => array( 'Desktop' => 'top' ) ), $default_sizes ),
+	'A position that is no list'        => array( $on( 'Desktop' ) + array( 'thumbnailPosition' => 'left' ), $default_sizes ),
 ) as $case => list( $attributes, $sizes ) ) {
 	gslider_slide_images_same( "Thumbnails: {$case}", array( $sizes ), $strip_sizes( $attributes ) );
 }
@@ -290,5 +315,69 @@ foreach ( array( 'is_admin_mock' => 'wp-admin', 'is_rest_mock' => 'a REST answer
 gslider_slide_images_same( 'Null stays null', null, $service->add_file_sizes( null, $block ) );
 gslider_slide_images_same( 'A block without images stays the same', $html, $service->add_file_sizes( $html, array( 'attrs' => array( 'images' => 'x' ) ) ) );
 gslider_slide_images_same( 'A block without attributes stays the same', $html, $service->add_file_sizes( $html ) );
+
+// The images for tablets and phones.
+list( $html, $block ) = gslider_slide_images_saved( 'device-images' );
+foreach ( array( 31 => 'tablet.jpg', 32 => 'phone.jpg' ) as $id => $file ) {
+	$attachment_metadata_mock[ $id ] = array(
+		'width'  => 1000,
+		'height' => 1500,
+		'file'   => "2026/01/{$file}",
+		'sizes'  => array( 'medium_large' => array( 'file' => "768-{$file}", 'width' => 768, 'height' => 1152 ) ),
+	);
+}
+$sources_of = static function ( string $markup ): array {
+	preg_match_all( '/<source[^>]*>/', $markup, $match );
+	return $match[0];
+};
+$result     = $service->add_file_sizes( $html, $block );
+$sources    = $sources_of( $result );
+gslider_slide_images_same( 'The first slide has two sources with the files of their image', array( 1, 1 ), array( substr_count( $sources[0], '768-phone.jpg 768w' ), substr_count( $sources[1], '768-tablet.jpg 768w' ) ) );
+gslider_slide_images_same( 'with their width and height', true, false !== strpos( $sources[0], 'width="1000"' ) && false !== strpos( $sources[0], 'height="1500"' ) );
+$no_ids = $block;
+foreach ( $no_ids['attrs']['images'] as $index => $image ) {
+	unset( $no_ids['attrs']['images'][ $index ]['tabletImageId'], $no_ids['attrs']['images'][ $index ]['mobileImageId'] );
+}
+gslider_slide_images_same( 'Without IDs the sources stay as they are', $sources_of( $html ), $sources_of( $service->add_file_sizes( $html, $no_ids ) ) );
+preg_match( '/<picture>(?:(?!<\/picture>).)*gslider-embed-video-poster.*?<\/picture>/s', $html, $poster );
+gslider_slide_images_same( 'The sources of the picture of a video stay as they are', true, false !== strpos( $result, $poster[0] ) );
+gslider_slide_images_same( 'The markup without the sources is the same as before', preg_replace( '/<source[^>]*>/', '', $result ), preg_replace( '/<source[^>]*>/', '', $service->add_file_sizes( $html, array( 'attrs' => array( 'images' => array_map( static fn( $image ) => array_diff_key( $image, array( 'tabletImageUrl' => 1, 'mobileImageUrl' => 1 ) ), $block['attrs']['images'] ) ) + $block['attrs'] ) ) ) );
+
+$as_author = $block;
+foreach ( $as_author['attrs']['images'] as $index => $image ) {
+	if ( isset( $image['tabletImageUrl'] ) ) {
+		$as_author['attrs']['images'][ $index ]['tabletImageUrl'] = str_replace( '&', '&amp;', $image['tabletImageUrl'] );
+	}
+}
+gslider_slide_images_same( 'An address with &amp; in the block finds its source', $result, $service->add_file_sizes( $html, $as_author ) );
+
+// An open door: one column, and an image that covers the height.
+list( $unfold_html, $unfold ) = gslider_slide_images_saved( 'unfold' );
+$plain = $unfold;
+$plain['attrs'] = array( 'carouselMode' => 'carousel', 'imageFit' => array( 'Desktop' => 'cover' ) ) + $unfold['attrs'];
+unset( $plain['attrs']['imageAspectRatio'] );
+$doors = $sizes_of( $service->add_file_sizes( $unfold_html, $unfold ) );
+gslider_slide_images_same( 'Every door gets sizes but the picture of the video', count( $unfold['attrs']['images'] ) - 1, count( $doors ) );
+gslider_slide_images_same( 'They are those of a covered slide in one column', $sizes_of( $service->add_file_sizes( $unfold_html, $plain ) ), $doors );
+$unfold['attrs']['imageAspectRatio'] = array( 'Desktop' => '1/1', 'Tablet' => '', 'Mobile' => '' );
+gslider_slide_images_same( 'A stored ratio counts for nothing', $doors, $sizes_of( $service->add_file_sizes( $unfold_html, $unfold ) ) );
+
+// A percentage is the default height, on the devices that follow it too.
+$unfold['attrs']['layoutHeight']      = array( 'Desktop' => '', 'Tablet' => '', 'Mobile' => '' );
+$unfold['attrs']['layoutHeightUnits'] = array( 'Desktop' => 'px', 'Tablet' => 'px', 'Mobile' => 'px' );
+$default_height                       = $sizes_of( $service->add_file_sizes( $unfold_html, $unfold ) );
+$unfold['attrs']['layoutHeight']      = array( 'Desktop' => '80', 'Tablet' => '', 'Mobile' => '60' );
+$unfold['attrs']['layoutHeightUnits'] = array( 'Desktop' => '%', 'Tablet' => 'px', 'Mobile' => '%' );
+gslider_slide_images_same( 'A percentage height is the default one', $default_height, $sizes_of( $service->add_file_sizes( $unfold_html, $unfold ) ) );
+gslider_slide_images_same( 'And the image covers that height', true, false !== strpos( implode( ' ', $default_height ), 'clamp(250px, 50vh, 500px)' ) );
+
+add_filter( 'gslider_responsive_images', '__return_false' );
+gslider_slide_images_same( 'The filter leaves the sources as saved', $html, $service->add_file_sizes( $html, $block ) );
+remove_all_filters( 'gslider_responsive_images' );
+foreach ( array( 'is_admin_mock', 'is_rest_mock', 'is_feed_mock' ) as $request ) {
+	$GLOBALS[ $request ] = true;
+	gslider_slide_images_same( "Nothing runs with {$request}", $html, $service->add_file_sizes( $html, $block ) );
+	$GLOBALS[ $request ] = false;
+}
 
 echo "\nAll SlideImages unit tests passed successfully!\n";

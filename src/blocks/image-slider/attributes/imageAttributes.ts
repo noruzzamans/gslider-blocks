@@ -17,6 +17,55 @@ const imageAttributes = {
 			Mobile: false,
 		},
 	},
+	/** Empty for the captions the slides show, `show` or `hide`. */
+	lightboxCaption: {
+		type: 'object',
+		default: {
+			Desktop: '',
+			Tablet: '',
+			Mobile: '',
+		},
+	},
+	lightboxCounter: {
+		type: 'object',
+		default: {
+			Desktop: true,
+			Tablet: true,
+			Mobile: true,
+		},
+	},
+	lightboxThumbnails: {
+		type: 'object',
+		default: {
+			Desktop: true,
+			Tablet: true,
+			Mobile: true,
+		},
+	},
+	lightboxZoom: {
+		type: 'object',
+		default: {
+			Desktop: true,
+			Tablet: true,
+			Mobile: true,
+		},
+	},
+	lightboxFullscreen: {
+		type: 'object',
+		default: {
+			Desktop: true,
+			Tablet: true,
+			Mobile: true,
+		},
+	},
+	lightboxSlideshow: {
+		type: 'object',
+		default: {
+			Desktop: false,
+			Tablet: false,
+			Mobile: false,
+		},
+	},
 	showTooltip: {
 		type: 'boolean',
 		default: false,

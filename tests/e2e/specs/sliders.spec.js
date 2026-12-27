@@ -125,6 +125,54 @@ test( 'image-rows: two rows page together and keep one height', async ( {
 	expect( await heightOf() ).toBeLessThan( height );
 } );
 
+test( 'image-vertical-not-mobile: the direction follows the window', async ( {
+	page,
+} ) => {
+	const slider = await open(
+		page,
+		'image-vertical-not-mobile',
+		'image-slider'
+	);
+	// Whether the slides stand one above the other, and the page can be
+	// scrolled from the slider.
+	const layout = () =>
+		slider.track.evaluate( ( track ) => {
+			const [ first, second ] = [
+				...track.querySelectorAll( '.swiper-slide' ),
+			].map( ( slide ) => slide.getBoundingClientRect() );
+			const swiper = track.closest( '.swiper' );
+			return [
+				Math.round( Math.abs( second.top - first.top ) ) > 0,
+				Math.round( Math.abs( second.left - first.left ) ) > 0,
+				swiper.classList.contains( 'swiper-vertical' ),
+				window.getComputedStyle( swiper ).touchAction,
+			];
+		} );
+	const vertical = [ true, false, true, 'auto' ];
+	const horizontal = [ false, true, false, 'pan-y' ];
+	const resize = async ( width ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		await slider.settle();
+	};
+
+	await resize( 1280 );
+	expect( await layout() ).toEqual( vertical );
+	const second = await slider.press( slider.next );
+
+	await resize( 390 );
+	await expect.poll( layout ).toEqual( horizontal );
+	expect( await slider.view(), 'the same slide' ).toEqual( second );
+	const third = await slider.press( slider.next );
+	expect( third ).not.toEqual( second );
+	expect( await slider.press( slider.prev ) ).toEqual( second );
+	expect( await slider.swipe() ).toEqual( third );
+
+	await resize( 820 );
+	await expect.poll( layout ).toEqual( vertical );
+	expect( await slider.view(), 'the same slide' ).toEqual( third );
+	expect( await slider.press( slider.prev ) ).toEqual( second );
+} );
+
 test( 'image-vertical-scroll: the page goes on at the last slide', async ( {
 	page,
 } ) => {
@@ -444,6 +492,82 @@ test.describe( 'image-video-autoplay: when a video file ends, the slider', () =>
 	} );
 } );
 
+test( 'image-video-captions: a clicked video offers them, a loop shows them', async ( {
+	page,
+} ) => {
+	const slider = await open( page, 'image-video-captions', 'image-slider' );
+	/**
+	 * The captions of a video.
+	 *
+	 * @param {Object} video Locator of the video.
+	 * @return {Promise<Array>} Mode, language, name and the text on screen.
+	 */
+	const captionsOf = ( video ) =>
+		video.evaluate( ( { textTracks } ) =>
+			[ ...textTracks ].map( ( track ) => [
+				track.mode,
+				track.language,
+				track.label,
+				track.activeCues?.[ 0 ]?.text ?? '',
+			] )
+		);
+	const box = slider.track.locator( '.gslider-embed-video' );
+	await box.getByRole( 'button', { name: 'Play video' } ).click();
+	const video = box.locator( 'video' );
+	await expect
+		.poll( () => captionsOf( video ) )
+		.toEqual( [ [ 'disabled', 'en', 'English', '' ] ] );
+	// What the menu of the browser does.
+	await video.evaluate( ( { textTracks } ) => {
+		textTracks[ 0 ].mode = 'showing';
+	} );
+	const shown = [ [ 'showing', 'en', 'English', 'The caption of the clip' ] ];
+	await expect.poll( () => captionsOf( video ) ).toEqual( shown );
+
+	await slider.press( slider.next );
+	const loop = slider.track.locator( '.gslider-autoplay-video' );
+	await expect.poll( () => captionsOf( loop ) ).toEqual( shown );
+	// They stand at the lower end of the video, which no slide cuts off.
+	expect(
+		await loop.evaluate(
+			( element ) =>
+				element.closest( '.swiper-slide' ).getBoundingClientRect()
+					.bottom - element.getBoundingClientRect().bottom
+		)
+	).toBeGreaterThan( -1 );
+} );
+
+for ( const { width, queries } of [
+	{ width: 1280, queries: [ '', '', '' ] },
+	{ width: 820, queries: [ '?tablet', '', '' ] },
+	{ width: 390, queries: [ '?phone', '?phone', '' ] },
+] ) {
+	test( `image-device-images: each slide shows its image at ${ width } px`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.goto( '/image-device-images/' );
+		const links = page.locator( 'a.gslider-image-link' );
+		await expect( links ).toHaveCount( 3 );
+		await expect
+			.poll( () =>
+				links
+					.locator( 'img' )
+					.evaluateAll( ( images ) =>
+						images.map(
+							( { currentSrc } ) =>
+								currentSrc && new URL( currentSrc ).search
+						)
+					)
+			)
+			.toEqual( queries );
+		// The lightbox opens the main image on every device.
+		for ( const link of await links.all() ) {
+			await expect( link ).toHaveAttribute( 'href', /^[^?]+$/ );
+		}
+	} );
+}
+
 test.describe( 'image-video-background', () => {
 	const openLoops = async ( page, name = 'image-video-background' ) => {
 		const files = [];
@@ -696,6 +820,25 @@ test.describe( 'the button of a slide', () => {
 		}
 	} );
 
+	test( 'takes a press on every turned slide, as its image link does', async ( {
+		page,
+	} ) => {
+		const { slider, button } = await openButtons(
+			page,
+			'image-coverflow-links'
+		);
+		// Playwright presses only what is on top in the middle.
+		for ( const n of [ 1, 2, 3 ] ) {
+			await button( n ).click( { trial: true } );
+			await slider.track
+				.locator( '.gslider-image-link' )
+				.nth( n - 1 )
+				.click( { trial: true } );
+		}
+		await button( 1 ).click();
+		await expect( page ).toHaveURL( /\/ready\/\?button=1$/ );
+	} );
+
 	test( 'has its own look, also under the pointer and with the focus', async ( {
 		page,
 		browserName,
@@ -743,6 +886,46 @@ test.describe( 'the button of a slide', () => {
 		}
 		const { height } = await first.boundingBox();
 		expect( height ).toBeGreaterThanOrEqual( 24 );
+	} );
+
+	test( 'keeps its colors with the focus in a theme that fills links', async ( {
+		page,
+		browserName,
+	} ) => {
+		const { slider, button } = await openButtons(
+			page,
+			'image-slide-button-styled'
+		);
+		const first = button( 1 ).first();
+		await page.addStyleTag( {
+			content: `
+				main a:focus:not(.one):not(.two):not(.three):not(.four) {
+					outline: 2px solid transparent;
+					background: rgba(255, 255, 255, 0.9);
+					color: rgb(255, 255, 255);
+				}
+				* { transition: none !important; }
+			`,
+		} );
+		await slider.root.evaluate( ( root ) => {
+			root.tabIndex = -1;
+			root.focus();
+		} );
+		await expect( async () => {
+			await page.keyboard.press(
+				browserName === 'webkit' ? 'Alt+Tab' : 'Tab'
+			);
+			await expect( first ).toBeFocused( { timeout: 100 } );
+		} ).toPass();
+		await expect( first ).toHaveCSS( 'color', 'rgb(0, 0, 0)' );
+		await expect( first ).toHaveCSS(
+			'background-color',
+			'rgb(255, 215, 0)'
+		);
+		await expect( first ).toHaveCSS(
+			'outline-color',
+			'rgb(255, 255, 255)'
+		);
 	} );
 
 	test( 'is reached in every slide without arrows and dots', async ( {
@@ -796,6 +979,90 @@ test.describe( 'the button of a slide', () => {
 	} );
 } );
 
+test( 'image-slider: arrows outside are gone where they are off, with their room', async ( {
+	page,
+} ) => {
+	const slug = 'image-arrows-not-mobile';
+	// Whether the arrow shows, and the room beside the slider.
+	const look = async () => {
+		const slider = await open( page, slug, 'image-slider' );
+		return [
+			await slider.next.isVisible(),
+			await slider.track.evaluate( ( track ) => {
+				const swiper = track.closest( '.swiper' );
+				return swiper.parentElement.offsetWidth - swiper.offsetWidth;
+			} ),
+		];
+	};
+
+	expect( await look() ).toEqual( [ true, 120 ] );
+	await page.setViewportSize( { width: 390, height: 900 } );
+	expect( await look() ).toEqual( [ false, 0 ] );
+
+	// A slider saved before has no rules for that, and keeps the room.
+	await page.route( `**/${ slug }/`, async ( route ) => {
+		const response = await route.fetch();
+		const body = await response.text();
+		expect( body ).toContain( 'max-width:767.98px' );
+		await route.fulfill( {
+			response,
+			body: body.replaceAll( 'max-width:767.98px', 'max-width:1px' ),
+		} );
+	} );
+	expect( await look() ).toEqual( [ false, 90 ] );
+} );
+
+test( 'image-slider: arrows in a corner point outward from right to left', async ( {
+	page,
+} ) => {
+	await page.route( '**/image-corner-arrows/', async ( route ) => {
+		const response = await route.fetch();
+		await route.fulfill( {
+			response,
+			body: ( await response.text() ).replace(
+				'<html ',
+				'<html dir="rtl" '
+			),
+		} );
+	} );
+	await page.goto( '/image-corner-arrows/' );
+	await expect( page.locator( '.swiper-initialized' ) ).toHaveCount( 3 );
+	const [ plain, icons, vertical ] = await page
+		.locator( '.gslider-image-slider-wrapper' )
+		.evaluateAll( ( wrappers ) =>
+			wrappers.map( ( wrapper ) =>
+				[ 'prev', 'next' ].map( ( name ) => {
+					const arrow = wrapper.querySelector(
+						`.swiper-button-${ name }`
+					);
+					const icon = arrow.querySelector( 'svg' );
+					return {
+						x: arrow.getBoundingClientRect().x,
+						sign: window.getComputedStyle( arrow, '::after' )
+							.content,
+						turn: icon && window.getComputedStyle( icon ).transform,
+					};
+				} )
+			)
+		);
+	// The row starts at the right, and so do the arrows.
+	expect( plain[ 0 ].x ).toBeGreaterThan( plain[ 1 ].x );
+	expect( plain.map( ( { sign } ) => sign ) ).toEqual( [
+		'"next"',
+		'"prev"',
+	] );
+	expect( icons[ 0 ].x ).toBeGreaterThan( icons[ 1 ].x );
+	expect( icons.map( ( { turn } ) => turn ) ).toEqual( [
+		'matrix(-1, 0, 0, 1, 0, 0)',
+		'matrix(-1, 0, 0, 1, 0, 0)',
+	] );
+	// Up and down are the same in every language.
+	expect( vertical.map( ( { sign } ) => sign ) ).toEqual( [
+		'"prev"',
+		'"next"',
+	] );
+} );
+
 test.describe( 'the thumbnails of an image slider', () => {
 	const stripOf = ( slider ) => slider.root.locator( '.gslider-post-thumbs' );
 	const imageOf = ( n ) => [ expect.stringContaining( `Image ${ n }` ) ];
@@ -845,6 +1112,94 @@ test.describe( 'the thumbnails of an image slider', () => {
 					document.documentElement.clientWidth
 			)
 		).toBe( 0 );
+	} );
+
+	const boxOf = ( locator ) => locator.boundingBox();
+
+	for ( const rtl of [ false, true ] ) {
+		test( `stand left of the slider${
+			rtl ? ' on a right-to-left page' : ''
+		}`, async ( { page } ) => {
+			if ( rtl ) {
+				// As WordPress sends it, with the stylesheet for that direction.
+				await page.route(
+					'**/image-thumbnails-side/',
+					async ( route ) => {
+						const response = await route.fetch();
+						const html = await response.text();
+						await route.fulfill( {
+							response,
+							body: html
+								.replace( '<html ', '<html dir="rtl" ' )
+								.replace(
+									/\/image-slider\/(style-index|features)\.css/g,
+									'/image-slider/$1-rtl.css'
+								),
+						} );
+					}
+				);
+			}
+			const slider = await open(
+				page,
+				'image-thumbnails-side',
+				'image-slider'
+			);
+			const strip = stripOf( slider );
+			await expect( strip ).toHaveCSS( 'direction', rtl ? 'rtl' : 'ltr' );
+			await expect(
+				page.locator( 'link[href*="/image-slider/features-rtl.css"]' )
+			).toHaveCount( rtl ? 1 : 0 );
+			const thumbnails = strip.getByRole( 'button' );
+			for ( const width of [ 1280, 820 ] ) {
+				await page.setViewportSize( { width, height: 800 } );
+				await slider.track.scrollIntoViewIfNeeded();
+				await expect
+					.poll( async () => {
+						const main = await boxOf( slider.track );
+						const side = await boxOf( strip );
+						return (
+							side.x + side.width <= main.x &&
+							Math.abs( side.height - main.height ) <= 1 &&
+							Math.abs( side.y - main.y ) <= 1
+						);
+					} )
+					.toBe( true );
+			}
+			expect( await slider.press( thumbnails.nth( 3 ) ) ).toEqual(
+				imageOf( 4 )
+			);
+			// The last one is outside the column until the slider gets there.
+			const isInside = async ( n ) => {
+				const side = await boxOf( strip );
+				const { y, height } = await boxOf( thumbnails.nth( n - 1 ) );
+				return (
+					y >= side.y - 1 && y + height <= side.y + side.height + 1
+				);
+			};
+			await slider.press( slider.next );
+			await slider.press( slider.next );
+			await expect.poll( () => isInside( 6 ) ).toBe( true );
+			expect( await isInside( 1 ) ).toBe( false );
+		} );
+	}
+
+	test( 'move below the slider on a phone', async ( { page } ) => {
+		await page.setViewportSize( { width: 390, height: 800 } );
+		const slider = await open(
+			page,
+			'image-thumbnails-side',
+			'image-slider'
+		);
+		const main = await boxOf( slider.track );
+		const strip = await boxOf( stripOf( slider ) );
+		expect( strip.y ).toBeGreaterThanOrEqual( main.y + main.height );
+		const [ first, second ] = await Promise.all(
+			[ 0, 1 ].map( ( n ) =>
+				boxOf( stripOf( slider ).getByRole( 'button' ).nth( n ) )
+			)
+		);
+		expect( second.x ).toBeGreaterThan( first.x );
+		expect( second.y ).toBe( first.y );
 	} );
 
 	test( 'follow the random order of the slides', async ( { page } ) => {
@@ -919,6 +1274,33 @@ test( 'autoplay rests for visitors who ask for less motion', async ( {
 	await page.waitForTimeout( 3000 );
 	expect( await slider.inView() ).toEqual( first );
 	expect( await slider.press( slider.next ) ).not.toEqual( first );
+} );
+
+test( 'image-autoplay-in-view: no pause button where nothing can move', async ( {
+	page,
+} ) => {
+	await page.goto( '/image-autoplay-in-view/' );
+	await expect( page.locator( '.swiper-initialized' ) ).toHaveCount( 2 );
+	const [ one, three ] = await page.locator( '.gslider-play-pause' ).all();
+	await expect( one ).toBeHidden();
+	await expect( three ).toBeHidden();
+	await page.setViewportSize( { width: 390, height: 900 } );
+	await expect( three ).toBeVisible();
+	await expect( one ).toBeHidden();
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	await expect( three ).toBeHidden();
+} );
+
+test( 'an image slider loads the styles of features only where it uses one', async ( {
+	page,
+} ) => {
+	const features = page.locator(
+		'#gslider-blocks-image-slider-features-style-css'
+	);
+	await open( page, 'image-autoplay', 'image-slider' );
+	await expect( features ).toHaveCount( 0 );
+	await open( page, 'image-thumbnails-side', 'image-slider' );
+	await expect( features ).toHaveCount( 1 );
 } );
 
 test( 'an image slider follows the reduced motion setting', async ( {
@@ -1039,6 +1421,36 @@ test( 'an image slider fits its images as saved', async ( { page } ) => {
 		await expect( image ).toHaveCSS( 'object-position', '50% 0%' );
 		await expect( image ).toHaveCSS( 'height', '300px' );
 	}
+} );
+
+test( 'image-auto-width-long-caption: the whole text can be read', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 390, height: 844 } );
+	const slider = await open(
+		page,
+		'image-auto-width-long-caption',
+		'image-slider'
+	);
+	expect(
+		await slider.track
+			.locator( '.swiper-slide-active .gslider-image-slider-caption' )
+			.evaluate( ( caption ) => {
+				const box = caption.closest(
+					'.gslider-image-slider-content-wrapper'
+				);
+				const isLong = caption.scrollHeight > caption.clientHeight;
+				caption.scrollTop = caption.scrollHeight;
+				return [
+					Math.round(
+						caption.getBoundingClientRect().top -
+							box.getBoundingClientRect().top
+					),
+					isLong,
+					caption.scrollTop > 0,
+				];
+			} )
+	).toEqual( [ 0, true, true ] );
 } );
 
 test( 'image slides have the width of their image', async ( { page } ) => {
@@ -1273,13 +1685,245 @@ for ( const when of [ 'from the start', 'later' ] ) {
 	} );
 }
 
-test( 'an image marquee with too few images is a standard slider', async ( {
-	page,
-} ) => {
-	await page.goto( '/image-marquee-few/' );
-	const slider = await new Slider( page, 'image-slider' ).ready();
-	await expect( slider.root ).not.toHaveClass( /is-mode-marquee/ );
-	expect( await slider.view() ).toHaveLength( 3 );
+test.describe( 'an image marquee with fewer images than columns', () => {
+	test.beforeEach( async ( { page } ) => {
+		await page.emulateMedia( { reducedMotion: 'no-preference' } );
+		await page.goto( '/image-marquee-short/' );
+		await page
+			.locator( '.gslider-image-slider-wrapper .swiper-initialized' )
+			.scrollIntoViewIfNeeded();
+	} );
+
+	test( 'moves without a hole', async ( { page } ) => {
+		const seen = await page
+			.locator( '.gslider-image-slider-wrapper .swiper' )
+			.evaluate(
+				( swiperEl ) =>
+					new Promise( ( resolve ) => {
+						const result = { holes: 0, first: new Set() };
+						const end = window.performance.now() + 10_000;
+						const look = () => {
+							const frame = swiperEl.getBoundingClientRect();
+							const boxes = [
+								...swiperEl.querySelectorAll( '.swiper-slide' ),
+							]
+								.map( ( slide ) =>
+									slide.getBoundingClientRect()
+								)
+								.sort( ( a, b ) => a.left - b.left );
+							const { gap } = window.getComputedStyle(
+								swiperEl.querySelector( '.swiper-wrapper' )
+							);
+							const space =
+								swiperEl.swiper.params.spaceBetween ||
+								parseFloat( gap ) ||
+								0;
+							if (
+								boxes[ 0 ].left > frame.left + space + 1 ||
+								boxes.at( -1 ).right < frame.right - space - 1
+							) {
+								result.holes++;
+							}
+							result.first.add( swiperEl.swiper.realIndex );
+							if ( window.performance.now() < end ) {
+								window.requestAnimationFrame( look );
+							} else {
+								resolve( {
+									...result,
+									first: result.first.size,
+								} );
+							}
+						};
+						look();
+					} )
+			);
+		// Around the row of three images and their copies.
+		expect( seen.first ).toBe( 6 );
+		// WebKit can give the places before and after a step in one frame.
+		expect( seen.holes ).toBeLessThan( 2 );
+	} );
+
+	test( 'has each image once for the keyboard and the lightbox', async ( {
+		page,
+		browserName,
+	} ) => {
+		const slider = new Slider( page, 'image-slider' );
+		await slider.root.evaluate( ( root ) => {
+			root.tabIndex = -1;
+			root.focus();
+		} );
+		const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+		const reached = [];
+		for ( let i = 0; i < 8; i++ ) {
+			await page.keyboard.press( tab );
+			reached.push(
+				await page.evaluate( () => {
+					const { activeElement } = document;
+					const slide = activeElement.closest( '.swiper-slide' );
+					return slide
+						? activeElement.querySelector( 'img' ).alt
+						: '';
+				} )
+			);
+		}
+		expect( reached.filter( Boolean ) ).toEqual( [
+			'Image 1',
+			'Image 2',
+			'Image 3',
+		] );
+
+		const copy = slider.track
+			.locator( '.is-marquee-copy a', {
+				has: page.locator( 'img[alt="Image 2"]' ),
+			} )
+			.first();
+		await copy.dispatchEvent( 'click' );
+		const dialog = page.getByRole( 'dialog' );
+		await expect( dialog ).toBeVisible();
+		await expect( dialog ).toContainText( '2 of 3' );
+	} );
+
+	test( 'has no copies as a standard slider', async ( { page } ) => {
+		const copies = page.locator( '.is-marquee-copy' );
+		await expect( copies ).toHaveCount( 3 );
+		await page.emulateMedia( { reducedMotion: 'reduce' } );
+		await expect( copies ).toHaveCount( 0 );
+		await expect(
+			page.locator( '.gslider-image-slider-wrapper .swiper-slide' )
+		).toHaveCount( 3 );
+	} );
+} );
+
+test.describe( 'an image marquee with slides of natural width', () => {
+	test.beforeEach( async ( { page } ) => {
+		await page.emulateMedia( { reducedMotion: 'no-preference' } );
+		await page.goto( '/image-marquee-auto-width/' );
+		// Their shape is not known before.
+		await page.waitForFunction( () =>
+			[
+				...document.querySelectorAll(
+					'.gslider-image-slider-wrapper .swiper-initialized img'
+				),
+			].every( ( image ) => image.complete && image.naturalWidth )
+		);
+	} );
+
+	/**
+	 * How far a row moves in each second, and whether it has a hole.
+	 *
+	 * @param {import('@playwright/test').Locator} swiperEl The `.swiper` element.
+	 * @param {number}                             seconds  How long to look.
+	 * @return {Promise<{ speeds: number[], holes: number }>} What was seen.
+	 */
+	const watch = ( swiperEl, seconds ) =>
+		swiperEl.evaluate(
+			( element, count ) =>
+				new Promise( ( resolve ) => {
+					const slides = [
+						...element.querySelectorAll( '.swiper-slide' ),
+					];
+					const boxes = () =>
+						slides.map( ( slide ) =>
+							slide.getBoundingClientRect()
+						);
+					const speeds = [];
+					let holes = 0;
+					let way = 0;
+					let last = boxes();
+					let start = window.performance.now();
+					const look = () => {
+						const now = boxes();
+						// The loop takes some slides to the other end.
+						const moves = now
+							.map( ( { x }, index ) => last[ index ].x - x )
+							.sort( ( a, b ) => a - b );
+						way += moves[ Math.floor( moves.length / 2 ) ];
+						last = now;
+						const frame = element.getBoundingClientRect();
+						const space = element.swiper.params.spaceBetween + 1;
+						if (
+							Math.min( ...now.map( ( { left } ) => left ) ) >
+								frame.left + space ||
+							Math.max( ...now.map( ( { right } ) => right ) ) <
+								frame.right - space
+						) {
+							holes++;
+						}
+						const time = window.performance.now() - start;
+						if ( time >= 1000 ) {
+							speeds.push( ( way / time ) * 1000 );
+							way = 0;
+							start += time;
+						}
+						if ( speeds.length < count ) {
+							window.requestAnimationFrame( look );
+						} else {
+							resolve( { speeds, holes } );
+						}
+					};
+					window.requestAnimationFrame( look );
+				} ),
+			seconds
+		);
+
+	/**
+	 * Expect the same speed in every second, within a tenth.
+	 *
+	 * @param {number[]} speeds Pixels in each second.
+	 * @param {number}   speed  The speed to expect.
+	 */
+	const expectSpeed = ( speeds, speed ) =>
+		speeds.forEach( ( seen ) => {
+			expect( seen ).toBeGreaterThan( speed * 0.9 );
+			expect( seen ).toBeLessThan( speed * 1.1 );
+		} );
+
+	/**
+	 * The speed that belongs to the setting: an average slide in 1.5 seconds.
+	 *
+	 * @param {import('@playwright/test').Locator} swiperEl The `.swiper` element.
+	 */
+	const speedOf = ( swiperEl ) =>
+		swiperEl.evaluate( ( { swiper: { slidesSizesGrid, params } } ) => {
+			const row = slidesSizesGrid.reduce( ( sum, size ) => sum + size );
+			return ( row / slidesSizesGrid.length + params.spaceBetween ) / 1.5;
+		} );
+
+	for ( const [ index, name ] of [ 'six images', 'one image' ].entries() ) {
+		test( `moves ${ name } at one speed without a hole`, async ( {
+			page,
+		} ) => {
+			const swiperEl = page
+				.locator( '.gslider-image-slider-wrapper .swiper-initialized' )
+				.nth( index );
+			await swiperEl.scrollIntoViewIfNeeded();
+			const { speeds, holes } = await watch( swiperEl, 10 );
+			expectSpeed( speeds, await speedOf( swiperEl ) );
+			expect( holes ).toBeLessThan( 2 );
+		} );
+	}
+
+	test( 'moves on at the same speed after the pointer', async ( {
+		page,
+	} ) => {
+		const swiperEl = page
+			.locator( '.gslider-image-slider-wrapper .swiper-initialized' )
+			.first();
+		await swiperEl.scrollIntoViewIfNeeded();
+		for ( let i = 0; i < 3; i++ ) {
+			await swiperEl.hover( {
+				position: { x: 200, y: 60 },
+				force: true,
+			} );
+			const { speeds } = await watch( swiperEl, 1 );
+			expect( Math.abs( speeds[ 0 ] ) ).toBeLessThan( 5 );
+			await page.mouse.move( 0, 0 );
+			expectSpeed(
+				( await watch( swiperEl, 2 ) ).speeds,
+				await speedOf( swiperEl )
+			);
+		}
+	} );
 } );
 
 /**
@@ -1782,6 +2426,51 @@ for ( const count of [ 1, 3 ] ) {
 	} );
 }
 
+test( 'each preset of the image slider fills a Stack and leaves room for a text in the flex row of a theme', async ( {
+	page,
+} ) => {
+	const expectRoom = async ( label ) => {
+		const places = await page
+			.locator( '.e2e-place' )
+			.evaluateAll( ( all ) =>
+				all.map( ( place ) => {
+					const widthOf = ( element ) =>
+						element.getBoundingClientRect().width;
+					const text = place.querySelector( ':scope > span' );
+					const slider = place.querySelector(
+						'.gslider-image-slider-wrapper'
+					);
+					// The row has a gap of 20px.
+					const beside = text ? widthOf( text ) + 20 : 0;
+					return [
+						place.dataset.name,
+						Math.round(
+							widthOf( place ) - beside - widthOf( slider )
+						),
+					];
+				} )
+			);
+		expect( places.length ).toBeGreaterThan( 20 );
+		for ( const [ name, left ] of places ) {
+			expect( left, `${ name } ${ label }` ).toBeGreaterThanOrEqual( 0 );
+			expect( left, `${ name } ${ label }` ).toBeLessThanOrEqual( 1 );
+		}
+	};
+	const last = page.locator( '.swiper-initialized' ).last();
+
+	for ( const width of [ 390, 1280 ] ) {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.goto( '/image-presets-in-flex/' );
+		await expect( last ).toBeAttached();
+		await expectRoom( `at ${ width }px` );
+	}
+	for ( const width of [ 820, 390 ] ) {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.waitForTimeout( 500 );
+		await expectRoom( `after a resize to ${ width }px` );
+	}
+} );
+
 test.describe( 'on a phone', () => {
 	test.use( { viewport: { width: 390, height: 844 }, hasTouch: true } );
 
@@ -2093,6 +2782,124 @@ for ( const width of [ 1280, 390 ] ) {
 	} );
 }
 
+test.describe( 'few images stand in the middle of their slider', () => {
+	const wrappers = '.gslider-image-slider-wrapper';
+	/**
+	 * Where the row of each slider stands: the room before it and after it, and
+	 * whether an arrow shows.
+	 *
+	 * @param {Object} page Playwright page.
+	 * @return {Promise<Object[]>} One entry per slider.
+	 */
+	const rows = ( page ) =>
+		page.locator( wrappers ).evaluateAll( ( sliders ) =>
+			sliders.map( ( slider ) => {
+				const isColumn =
+					window.getComputedStyle(
+						slider.querySelector( '.swiper-wrapper' )
+					).flexDirection === 'column';
+				const [ start, end ] = isColumn
+					? [ 'top', 'bottom' ]
+					: [ 'left', 'right' ];
+				const frame = slider
+					.querySelector( '.swiper' )
+					.getBoundingClientRect();
+				const boxes = [
+					...slider.querySelectorAll( '.swiper-slide' ),
+				].map( ( slide ) => slide.getBoundingClientRect() );
+				return {
+					before: Math.round(
+						Math.min( ...boxes.map( ( box ) => box[ start ] ) ) -
+							frame[ start ]
+					),
+					after: Math.round(
+						frame[ end ] -
+							Math.max( ...boxes.map( ( box ) => box[ end ] ) )
+					),
+					hasArrows: slider
+						.querySelector( '.swiper-button-next' )
+						.checkVisibility(),
+				};
+			} )
+		);
+	// The sliders whose images all fit, by their place on the page.
+	const FITS = {
+		1280: [ true, true, true, false, true, true, true ],
+		820: [ true, true, false, false, true, true, true ],
+		390: [ true, false, false, false, true, true, true ],
+	};
+	const expectPlaces = async ( page, width ) => {
+		await expect( page.locator( '.swiper-initialized' ) ).toHaveCount( 7 );
+		await expect
+			.poll( async () =>
+				( await rows( page ) ).map( ( { hasArrows } ) => ! hasArrows )
+			)
+			.toEqual( FITS[ width ] );
+		for ( const [ index, { before, after } ] of (
+			await rows( page )
+		).entries() ) {
+			if ( FITS[ width ][ index ] ) {
+				expect( Math.abs( before - after ) ).toBeLessThanOrEqual( 1 );
+				expect( before ).toBeGreaterThanOrEqual( 0 );
+			} else {
+				expect( before ).toBe( 0 );
+				expect( after ).toBeLessThan( -20 );
+			}
+		}
+	};
+
+	for ( const dir of [ 'ltr', 'rtl' ] ) {
+		test( `without a jump at the start: ${ dir }`, async ( { page } ) => {
+			await page.route( '**/image-few-centered/', async ( route ) => {
+				const response = await route.fetch();
+				await route.fulfill( {
+					response,
+					body: ( await response.text() ).replace(
+						'<html ',
+						`<html dir="${ dir }" `
+					),
+				} );
+			} );
+			for ( const width of [ 1280, 820, 390 ] ) {
+				await page.setViewportSize( { width, height: 900 } );
+				await page.route( /swiper-bundle\.min\.js/, ( route ) =>
+					route.abort()
+				);
+				await page.goto( '/image-few-centered/' );
+				const places = ( all ) =>
+					all.map( ( { before, after } ) => [ before, after ] );
+				const early = places( await rows( page ) );
+				await page.unroute( /swiper-bundle\.min\.js/ );
+				await page.goto( '/image-few-centered/' );
+				await expect(
+					page.locator( '.swiper-initialized' )
+				).toHaveCount( 7 );
+				const started = places( await rows( page ) );
+				started
+					.flat()
+					.forEach( ( place, index ) =>
+						expect(
+							Math.abs( place - early.flat()[ index ] )
+						).toBeLessThanOrEqual( 1 )
+					);
+				if ( dir === 'ltr' ) {
+					await expectPlaces( page, width );
+				}
+			}
+		} );
+	}
+
+	test( 'and follow the window', async ( { page } ) => {
+		await page.goto( '/image-few-centered/' );
+		// The theme gives the slider one width at 820 and 1280, and Swiper reads
+		// its breakpoints again only with another one. So there is a phone between.
+		for ( const width of [ 1280, 390, 820, 390, 1280 ] ) {
+			await page.setViewportSize( { width, height: 900 } );
+			await expectPlaces( page, width );
+		}
+	} );
+} );
+
 test.describe( 'an image slider with too few slides for a loop', () => {
 	// Every slide of the slider, in the order of the page.
 	const order = ( slider ) =>
@@ -2145,7 +2952,7 @@ test.describe( 'an image slider with too few slides for a loop', () => {
 			}
 			await page.setViewportSize( { width: 1280, height: 900 } );
 			await expect.poll( () => slider.inView() ).toHaveLength( 3 );
-			expect( await order( slider ) ).toEqual( names );
+			await expect.poll( () => order( slider ) ).toEqual( names );
 		}
 	} );
 } );
@@ -2205,6 +3012,62 @@ test( 'Tab goes to the link of the shown slide only when the others are behind i
 		await page.keyboard.press( back );
 		await expect( link ).toHaveCount( 0 );
 		await slider.press( slider.next );
+	}
+} );
+
+test( 'a press on the small picture in the corner goes to it and opens nothing', async ( {
+	page,
+} ) => {
+	await open( page, 'image-corner', 'image-slider' );
+	const address = page.url();
+	const roots = page.locator( '.gslider-image-slider-wrapper' );
+	await expect( roots ).toHaveCount( 3 );
+	for ( const root of await roots.all() ) {
+		await root.scrollIntoViewIfNeeded();
+		const track = root.locator( '.swiper' );
+		// Where the small picture is, once the slider stands still.
+		const corner = () =>
+			track.evaluate( ( element ) => {
+				const { slides, realIndex, animating } = element.swiper;
+				const small = element.querySelector(
+					'.swiper-slide-active + .swiper-slide-next'
+				);
+				if ( animating || ! small ) {
+					return null;
+				}
+				const frame = element.getBoundingClientRect();
+				const box = small.getBoundingClientRect();
+				return {
+					isNext:
+						Number( small.dataset.swiperSlideIndex ) ===
+						( realIndex + 1 ) % slides.length,
+					realIndex,
+					size: Number( ( box.width / frame.width ).toFixed( 2 ) ),
+					right: Math.round( frame.right - box.right ),
+					bottom: Math.round( frame.bottom - box.bottom ),
+				};
+			} );
+		const design = { isNext: true, size: 0.28, right: 28, bottom: 28 };
+		const count = await track.locator( '.swiper-slide' ).count();
+		await expect.poll( corner ).toEqual( { ...design, realIndex: 0 } );
+		// Once around, and one more.
+		for ( let step = 1; step <= count + 1; step++ ) {
+			await track
+				.locator( '.swiper-slide-active + .swiper-slide-next' )
+				.click();
+			await expect
+				.poll( corner )
+				.toEqual( { ...design, realIndex: step % count } );
+			await expect( page.locator( 'dialog[open]' ) ).toHaveCount( 0 );
+			expect( page.url() ).toBe( address );
+		}
+		// And back.
+		for ( const place of [ 0, count - 1 ] ) {
+			await root.locator( '.swiper-button-prev' ).click();
+			await expect
+				.poll( corner )
+				.toEqual( { ...design, realIndex: place } );
+		}
 	}
 } );
 

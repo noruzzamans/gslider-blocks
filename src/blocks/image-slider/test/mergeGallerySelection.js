@@ -121,6 +121,22 @@ describe( 'Image Slider: a new choice in the gallery', () => {
 		expect( merged[ 1 ] ).not.toHaveProperty( 'videoPlayback' );
 	} );
 
+	it( 'keeps the captions of a video on its slide', () => {
+		const captions = {
+			videoCaptionsUrl: 'https://example.com/film.vtt',
+			videoCaptionsId: 33,
+			videoCaptionsLang: 'en',
+			videoCaptionsLabel: 'English',
+		};
+		const merged = mergeGallerySelection( [ 1, 2 ].map( fromLibrary ), [
+			{ ...slide, ...captions },
+		] );
+		expect( merged ).toEqual( [
+			{ ...fromLibrary( 1 ), ...SETTINGS, ...captions },
+			fromLibrary( 2 ),
+		] );
+	} );
+
 	it( 'keeps a hidden slide hidden, and hides no other', () => {
 		const images = [
 			{ ...slide, hidden: true },
@@ -230,6 +246,34 @@ describe( 'Image Slider: a new choice in the gallery', () => {
 				)
 			).toEqual( [ 1 ] );
 		} );
+	} );
+
+	it( 'keeps the overlay color of a slide', () => {
+		const merged = mergeGallerySelection( [ 2, 1 ].map( fromLibrary ), [
+			{ ...slide, overlayColor: '#00000000' },
+			fromLibrary( 2 ),
+		] );
+		expect( merged.map( ( { overlayColor } ) => overlayColor ) ).toEqual( [
+			undefined,
+			'#00000000',
+		] );
+	} );
+
+	it( 'keeps the device images of a slide', () => {
+		const deviceImages = {
+			tabletImageUrl: 'https://example.com/tablet.jpg',
+			tabletImageId: 21,
+			mobileImageUrl: 'https://example.com/phone.jpg',
+			mobileImageId: 22,
+		};
+		const [ kept, other ] = mergeGallerySelection(
+			[ 1, 2 ].map( fromLibrary ),
+			[ { ...slide, ...deviceImages }, fromLibrary( 2 ) ]
+		);
+		expect( kept ).toMatchObject( deviceImages );
+		Object.keys( deviceImages ).forEach( ( key ) =>
+			expect( other ).not.toHaveProperty( key )
+		);
 	} );
 
 	it( 'adds no key for a setting the slide does not have', () => {

@@ -8,6 +8,7 @@ import { join } from 'path';
  * Internal dependencies
  */
 import { creativeTransition } from '@Carousel/creativeTransitions';
+import loadSwiper from './fixtures/loadSwiper';
 
 const CONTENT = join( __dirname, 'fixtures/content' );
 
@@ -186,6 +187,8 @@ describe( 'view script of the Image Slider', () => {
 		expect( last().element ).toBe( wrapper.querySelector( '.swiper' ) );
 		expect( last().settings ).toEqual( {
 			...settings,
+			// The default of our own Swiper.
+			containerModifierClass: 'swiper-',
 			watchSlidesProgress: true,
 			navigation: {
 				...settings.navigation,
@@ -709,24 +712,31 @@ describe( 'view script of the Image Slider', () => {
 			expect( swipe( true, true ) ).toBe( false );
 		} );
 
-		it( 'puts the slides back in order before a width without a loop', () => {
-			// The test window is 1024 pixels wide.
-			const resize = ( columns, loop, offsetWidth = 600 ) => {
-				loadLoop( columns );
-				const { swiper } = last();
-				swiper.params.loop = loop;
-				swiper.loopDestroy = jest.fn();
-				Object.defineProperty( swiper.el, 'offsetWidth', {
-					value: offsetWidth,
+		it( 'puts the slides back in order at a width without a loop', () => {
+			const slides = ( numbered ) =>
+				[ 2, 0, 1 ].map( ( index ) => {
+					const slide = document.createElement( 'div' );
+					if ( numbered ) {
+						slide.setAttribute( 'data-swiper-slide-index', index );
+					}
+					return slide;
 				} );
-				swiper.emit( 'beforeResize' );
-				return swiper.loopDestroy.mock.calls.length;
+			// Whether Swiper was told to, and with which loop it was called.
+			const change = ( loop, numbered ) => {
+				loadLoop( { 768: 6 } );
+				const { swiper } = last();
+				const calls = [];
+				swiper.params.loop = loop;
+				swiper.slides = slides( numbered );
+				// It does nothing while the loop is off.
+				swiper.loopDestroy = () => calls.push( swiper.params.loop );
+				swiper.emit( 'breakpoint' );
+				expect( swiper.params.loop ).toBe( loop );
+				return calls;
 			};
-			expect( resize( { 768: 6 }, true ) ).toBe( 1 );
-			expect( resize( { 768: 6 }, false ) ).toBe( 0 );
-			expect( resize( { 1025: 6 }, true ) ).toBe( 0 );
-			// Hidden, as in a closed tab.
-			expect( resize( { 768: 6 }, true, 0 ) ).toBe( 0 );
+			expect( change( false, true ) ).toEqual( [ true ] );
+			expect( change( false, false ) ).toEqual( [] );
+			expect( change( true, true ) ).toEqual( [] );
 		} );
 	} );
 
@@ -887,6 +897,35 @@ describe( 'view script of the Image Slider', () => {
 			} );
 		} );
 
+		it( 'marks a slider whose slides are all in view', () => {
+			const wrapper = load( withButton() );
+			const isMarked = () =>
+				wrapper.classList.contains( 'is-motionless' );
+			expect( isMarked() ).toBe( false );
+			const { swiper } = last();
+			swiper.isLocked = true;
+			swiper.emit( 'lock' );
+			expect( isMarked() ).toBe( true );
+			swiper.isLocked = false;
+			swiper.emit( 'unlock' );
+			expect( isMarked() ).toBe( false );
+		} );
+
+		it( 'does not mark one whose image zooms', () => {
+			const wrapper = load(
+				withButton().replace(
+					'gslider-image-slider-wrapper',
+					'$& has-ken-burns'
+				)
+			);
+			const { swiper } = last();
+			swiper.isLocked = true;
+			swiper.emit( 'lock' );
+			expect( wrapper.classList.contains( 'is-motionless' ) ).toBe(
+				false
+			);
+		} );
+
 		it( 'hides it with reduced motion', () => {
 			isReduced = true;
 			expect( buttonOf( load( withButton() ) ).hidden ).toBe( true );
@@ -918,6 +957,136 @@ describe( 'view script of the Image Slider', () => {
 			load( saved( '1.2.3-default.html', { delay: 3000 } ) );
 			expect( bindings() ).toEqual( [ 0 ] );
 		} );
+	} );
+
+	describe( 'in a tab that is closed at the start', () => {
+		/**
+		 * Opens the tab of a slider that the real Swiper runs.
+		 *
+		 * @param {Object} change Swiper settings to replace.
+		 * @return {Object} Swiper, when the slider has its width.
+		 */
+		const openTab = ( change ) => {
+			let width = 0;
+			jest.spyOn(
+				window.Element.prototype,
+				'clientWidth',
+				'get'
+			).mockImplementation( () => width );
+			jest.spyOn(
+				window.HTMLElement.prototype,
+				'offsetWidth',
+				'get'
+			).mockImplementation( () => width );
+			const Swiper = loadSwiper();
+			window.Swiper = function ( element, settings ) {
+				return new Swiper( element, {
+					...settings,
+					resizeObserver: false,
+				} );
+			};
+			const wrapper = load( saved( '1.2.3-default.html', change ) );
+			width = 600;
+			window.dispatchEvent( new window.Event( 'resize' ) );
+			return wrapper.querySelector( '.swiper' ).swiper;
+		};
+
+		it.each( [
+			[ 'the cards', { effect: 'cards' } ],
+			[ 'the active slide in the middle', { centeredSlides: true } ],
+			[ 'none of them', {} ],
+		] )( 'knows the place of each slide with %s', ( name, change ) => {
+			const swiper = openTab( { ...change, loop: false } );
+			expect( swiper.slides.length ).toBeGreaterThan( 1 );
+			swiper.slides.forEach( ( { swiperSlideOffset, progress } ) => {
+				expect( swiperSlideOffset ).not.toBeNaN();
+				expect( progress ).not.toBeNaN();
+			} );
+			swiper.destroy();
+		} );
+	} );
+
+	it( 'has the columns of the device in a slider that keeps its width', () => {
+		const resizeWindow = ( width ) => {
+			window.innerWidth = width;
+			window.dispatchEvent( new window.Event( 'resize' ) );
+			jest.runAllTimers();
+		};
+		jest.useFakeTimers();
+		const { innerWidth } = window;
+		window.matchMedia = ( query ) => ( {
+			matches:
+				window.innerWidth >=
+				( query.match( /min-width: (\d+)px/ )?.[ 1 ] ?? Infinity ),
+			addEventListener: () => {},
+			removeEventListener: () => {},
+		} );
+		// With it Swiper does not listen to the window.
+		window.ResizeObserver = class {
+			observe() {}
+			unobserve() {}
+			disconnect() {}
+		};
+		[
+			[ window.Element.prototype, 'clientWidth' ],
+			[ window.HTMLElement.prototype, 'offsetWidth' ],
+		].forEach( ( [ prototype, side ] ) =>
+			jest.spyOn( prototype, side, 'get' ).mockReturnValue( 600 )
+		);
+		window.Swiper = loadSwiper();
+		window.innerWidth = 1280;
+		const { swiper } = load(
+			saved( '1.2.3-default.html', {
+				loop: false,
+				breakpoints: {
+					0: { slidesPerView: 1 },
+					768: { slidesPerView: 2 },
+					1025: { slidesPerView: 3 },
+				},
+			} )
+		).querySelector( '.swiper' );
+		const columns = [ 820, 390, 1280 ].map( ( width ) => {
+			resizeWindow( width );
+			return swiper.params.slidesPerView;
+		} );
+		expect( columns ).toEqual( [ 2, 1, 3 ] );
+
+		const onResize = jest.fn();
+		swiper.on( 'resize', onResize );
+		resizeWindow( 1100 );
+		// This slider got another width too, and Swiper was first.
+		window.innerWidth = 820;
+		window.dispatchEvent( new window.Event( 'resize' ) );
+		swiper.setBreakpoint();
+		jest.runAllTimers();
+		expect( onResize ).not.toHaveBeenCalled();
+
+		swiper.destroy();
+		jest.useRealTimers();
+		delete window.ResizeObserver;
+		window.innerWidth = innerWidth;
+	} );
+
+	it.each( [
+		[ 'repeats the images for our Swiper', true ],
+		[ 'leaves the copies to an older Swiper', false ],
+	] )( '%s where the loop has too few', ( _, isOurs ) => {
+		if ( isOurs ) {
+			FakeSwiper.prototype.recalcSlides = () => {};
+		}
+		const wrapper = load(
+			saved( '1.2.3-default.html', {
+				breakpoints: Object.fromEntries(
+					[ 0, 768, 1025 ].map( ( width ) => [
+						width,
+						{ slidesPerView: 6 },
+					] )
+				),
+			} ).replace( 'class="', 'class="has-filled-loop ' )
+		);
+		delete FakeSwiper.prototype.recalcSlides;
+		expect( last().element ).toBe( wrapper.querySelector( '.swiper' ) );
+		expect( !! wrapper.querySelector( '.is-marquee-copy' ) ).toBe( isOurs );
 	} );
 
 	it( 'takes the live region off the captions before Swiper starts', () => {
@@ -1291,6 +1460,25 @@ describe( 'view script of the Image Slider', () => {
 			expect( main.swiper.slideToLoop ).toHaveBeenCalledWith( 2 );
 		} );
 
+		describe( 'at a side', () => {
+			const { innerWidth } = window;
+			afterEach( () => {
+				window.innerWidth = innerWidth;
+			} );
+
+			it.each( [
+				[ 'thumbs-left-desktop', 1280, 'vertical' ],
+				[ 'thumbs-left-desktop', 1024, 'horizontal' ],
+				[ 'thumbs-right-all', 1024, 'vertical' ],
+				[ 'thumbs-right-all', 390, 'horizontal' ],
+				[ 'thumbnails', 1280, 'horizontal' ],
+			] )( 'starts %s at %d px %s', ( file, width, direction ) => {
+				window.innerWidth = width;
+				load( page( file ) );
+				expect( created[ 0 ].settings.direction ).toBe( direction );
+			} );
+		} );
+
 		it( 'keeps it when the slider is created again', () => {
 			const wrapper = load( page() );
 			const strip = created[ 0 ].swiper;
@@ -1576,6 +1764,23 @@ describe( 'view script of the Image Slider', () => {
 			paused = () => pause.mock.contexts;
 		} );
 
+		it( 'pauses them for an older Swiper, which does not pass itself', () => {
+			window.Swiper = function ( element, settings ) {
+				// There is no Swiper on the element yet.
+				settings.on.slideChange();
+				settings.on.resize();
+				FakeSwiper.call( this, element, settings );
+			};
+			const { videos } = loadTwo();
+			expect( created ).toHaveLength( 2 );
+			expect( paused() ).toEqual( [] );
+			const { settings, swiper } = created[ 0 ];
+			swiper.activeIndex = 1;
+			settings.on.slideChange();
+			settings.on.resize();
+			expect( paused() ).toEqual( [ videos[ 0 ], videos[ 0 ] ] );
+		} );
+
 		it( 'plays one at a time on the page', () => {
 			const { videos } = loadTwo();
 			videos[ 1 ].dispatchEvent( new window.Event( 'play' ) );
@@ -1763,23 +1968,138 @@ describe( 'view script of the Image Slider', () => {
 		} );
 
 		it.each( [
-			[ 2, true ],
-			[ 2.5, false ],
-			[ 3, false ],
+			[ 2, 0 ],
+			[ 2.5, 1 ],
+			[ 3, 1 ],
+			[ 12, 4 ],
 		] )(
-			'with three images in %s columns it runs: %s',
-			( columns, runs ) => {
+			'with three images in %s columns it repeats them %s times',
+			( columns, times ) => {
 				const wrapper = load(
 					page( 'marquee', withColumns( columns ) )
 				);
-				expect( wrapper.classList.contains( 'is-mode-marquee' ) ).toBe(
-					runs
+				const copies = () =>
+					wrapper.querySelectorAll( '.is-marquee-copy' );
+				expect( copies() ).toHaveLength( times * 3 );
+				const { settings, swiper } = last();
+				expect( swiper.slides ).toHaveLength( times * 3 + 3 );
+				expect( settings.navigation.enabled ).toBe( false );
+				expect( settings.autoplay.delay ).toBe( 0 );
+				// It names a slide "1 / 3", not "1 / 6".
+				expect( settings.a11y?.slideLabelMessage ).toBe(
+					times ? '{{index}} / 3' : undefined
 				);
-				const { navigation, autoplay } = last().settings;
-				expect( navigation.enabled ).toBe( ! runs );
-				expect( autoplay.delay ).toBe( runs ? 0 : undefined );
+
+				// The standard slider has none, and stands on the same image.
+				swiper.realIndex = swiper.slides.length - 1;
+				changeMotion( true );
+				expect( copies() ).toHaveLength( 0 );
+				expect( last().swiper.slides ).toHaveLength( 3 );
+				expect( last().swiper.slideToLoop ).toHaveBeenCalledWith(
+					2,
+					0,
+					false
+				);
+				expect( last().settings.a11y ).toBeUndefined();
+				changeMotion( false );
+				expect( copies() ).toHaveLength( times * 3 );
 			}
 		);
+
+		describe( 'with slides of natural width', () => {
+			const widths = {};
+			beforeEach( () => {
+				Object.assign( widths, { slide: 300, slider: 1000 } );
+				// A desktop. The test window is a tablet.
+				window.innerWidth = 1280;
+				jest.spyOn(
+					window.HTMLElement.prototype,
+					'offsetWidth',
+					'get'
+				).mockImplementation( () => widths.slide );
+				jest.spyOn(
+					window.Element.prototype,
+					'clientWidth',
+					'get'
+				).mockImplementation( () => widths.slider );
+				for ( const name of [
+					'loopDestroy',
+					'loopCreate',
+					'recalcSlides',
+					'updateSlides',
+				] ) {
+					FakeSwiper.prototype[ name ] = jest.fn();
+				}
+			} );
+			afterEach( () => {
+				window.innerWidth = 1024;
+				jest.restoreAllMocks();
+			} );
+			const copies = ( wrapper ) =>
+				wrapper.querySelectorAll( '.is-marquee-copy' ).length;
+
+			it( 'repeats them until the row is twice as wide as the slider', () => {
+				const wrapper = load( page( 'marquee-auto-width' ) );
+				// 900 pixels, three times.
+				expect( copies( wrapper ) ).toBe( 6 );
+				const { settings } = last();
+				expect( settings.breakpoints[ 1025 ].slidesPerView ).toBe(
+					'auto'
+				);
+				expect( settings.on.beforeLoopFix ).toBeDefined();
+				expect( settings.a11y.slideLabelMessage ).toBe(
+					'{{index}} / 3'
+				);
+				changeMotion( true );
+				expect( copies( wrapper ) ).toBe( 0 );
+			} );
+
+			it( 'repeats them more in a wider slider and for a narrow image', () => {
+				const wrapper = load( page( 'marquee-auto-width' ) );
+				const { swiper } = last();
+				swiper.emit( 'resize' );
+				expect( swiper.loopCreate ).not.toHaveBeenCalled();
+				swiper.realIndex = 4;
+				widths.slider = 1500;
+				swiper.emit( 'resize' );
+				expect( copies( wrapper ) ).toBe( 9 );
+				expect( swiper.loopCreate ).toHaveBeenCalledWith( 4 );
+				expect( swiper.activeIndex ).toBe( 4 );
+				widths.slide = 200;
+				wrapper
+					.querySelector( 'img' )
+					.dispatchEvent( new window.Event( 'load' ) );
+				expect( copies( wrapper ) ).toBe( 12 );
+				// Never fewer again, and none in the standard slider.
+				widths.slider = 100;
+				swiper.emit( 'resize' );
+				expect( copies( wrapper ) ).toBe( 12 );
+				changeMotion( true );
+				expect( copies( wrapper ) ).toBe( 0 );
+			} );
+
+			it( 'is a standard slider with images it can not fill it with', () => {
+				widths.slide = 1;
+				const wrapper = load( page( 'marquee-auto-width' ) );
+				expect( wrapper.classList.contains( 'is-mode-marquee' ) ).toBe(
+					false
+				);
+			} );
+		} );
+
+		it( 'has no copies with reduced motion', () => {
+			isReduced = true;
+			const wrapper = load( page( 'marquee', withColumns( 5 ) ) );
+			expect( wrapper.querySelector( '.is-marquee-copy' ) ).toBeNull();
+		} );
+
+		it( 'is a standard slider with more columns than it can fill', () => {
+			const wrapper = load( page( 'marquee', withColumns( 60 ) ) );
+			expect( wrapper.classList.contains( 'is-mode-marquee' ) ).toBe(
+				false
+			);
+			expect( wrapper.querySelector( '.is-marquee-copy' ) ).toBeNull();
+		} );
 	} );
 
 	it( 'names the controls in the language of the site', () => {

@@ -18,7 +18,14 @@ const getOffset = ( wrapper: HTMLElement, imageSelector: string ) => {
 	const parent = wrapper.querySelector< HTMLElement >(
 		'.swiper-button-prev, .swiper-button-next'
 	)?.offsetParent as HTMLElement | null | undefined;
-	if ( ! parent || ! wrapper.matches( '.is-caption-below.center' ) ) {
+	// Beside its text an image is as high as the slide, so its middle is right too.
+	// The preview in the editor has a class of its own for that.
+	if (
+		! parent ||
+		! wrapper.matches(
+			':is(.is-caption-below, .is-caption-split, .is-caption-split-beside).center'
+		)
+	) {
 		return '';
 	}
 	const centres: number[] = [];

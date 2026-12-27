@@ -32,7 +32,7 @@ __export(core_saves_entry_exports, {
 });
 module.exports = __toCommonJS(core_saves_entry_exports);
 
-// node_modules/clsx/dist/clsx.mjs
+// ../../../w1778/packages/mcp-server/node_modules/clsx/dist/clsx.mjs
 function r(e) {
   var t, f, n = "";
   if ("string" == typeof e || "number" == typeof e) n += e;
@@ -48,7 +48,7 @@ function clsx() {
 }
 var clsx_default = clsx;
 
-// node_modules/@wordpress/block-library/src/paragraph/save.js
+// ../../../w1778/packages/mcp-server/node_modules/@wordpress/block-library/src/paragraph/save.js
 var import_block_editor = require("@wordpress/block-editor");
 var import_i18n = require("@wordpress/i18n");
 var import_jsx_runtime = require("react/jsx-runtime");
@@ -61,7 +61,7 @@ function save({ attributes }) {
   return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { ...import_block_editor.useBlockProps.save({ className, dir: direction }), children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_block_editor.RichText.Content, { value: content }) });
 }
 
-// node_modules/@wordpress/block-library/src/paragraph/block.json
+// ../../../w1778/packages/mcp-server/node_modules/@wordpress/block-library/src/paragraph/block.json
 var block_default = {
   $schema: "https://schemas.wp.org/trunk/block.json",
   apiVersion: 3,
@@ -151,7 +151,7 @@ var block_default = {
   style: "wp-block-paragraph"
 };
 
-// node_modules/@wordpress/block-library/src/heading/save.js
+// ../../../w1778/packages/mcp-server/node_modules/@wordpress/block-library/src/heading/save.js
 var import_block_editor2 = require("@wordpress/block-editor");
 var import_jsx_runtime2 = require("react/jsx-runtime");
 function save2({ attributes }) {
@@ -160,7 +160,7 @@ function save2({ attributes }) {
   return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(TagName, { ...import_block_editor2.useBlockProps.save(), children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_block_editor2.RichText.Content, { value: content }) });
 }
 
-// node_modules/@wordpress/block-library/src/heading/block.json
+// ../../../w1778/packages/mcp-server/node_modules/@wordpress/block-library/src/heading/block.json
 var block_default2 = {
   $schema: "https://schemas.wp.org/trunk/block.json",
   apiVersion: 3,
@@ -241,15 +241,15 @@ var block_default2 = {
   style: "wp-block-heading"
 };
 
-// node_modules/@wordpress/block-library/src/image/save.js
+// ../../../w1778/packages/mcp-server/node_modules/@wordpress/block-library/src/image/save.js
 var import_block_editor3 = require("@wordpress/block-editor");
 
-// node_modules/@wordpress/block-library/src/image/utils.js
+// ../../../w1778/packages/mcp-server/node_modules/@wordpress/block-library/src/image/utils.js
 function mediaPosition({ x, y } = { x: 0.5, y: 0.5 }) {
   return `${Math.round(x * 100)}% ${Math.round(y * 100)}%`;
 }
 
-// node_modules/@wordpress/block-library/src/image/save.js
+// ../../../w1778/packages/mcp-server/node_modules/@wordpress/block-library/src/image/save.js
 var import_jsx_runtime3 = require("react/jsx-runtime");
 function save3({ attributes }) {
   const {
@@ -342,7 +342,7 @@ function save3({ attributes }) {
   return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("figure", { ...import_block_editor3.useBlockProps.save({ className: classes }), children: figure });
 }
 
-// node_modules/@wordpress/block-library/src/image/block.json
+// ../../../w1778/packages/mcp-server/node_modules/@wordpress/block-library/src/image/block.json
 var block_default3 = {
   $schema: "https://schemas.wp.org/trunk/block.json",
   apiVersion: 3,
@@ -505,7 +505,7 @@ var block_default3 = {
   style: "wp-block-image"
 };
 
-// node_modules/@wordpress/block-library/src/button/save.js
+// ../../../w1778/packages/mcp-server/node_modules/@wordpress/block-library/src/button/save.js
 var import_block_editor4 = require("@wordpress/block-editor");
 var import_jsx_runtime4 = require("react/jsx-runtime");
 function save4({ attributes }) {
@@ -565,7 +565,7 @@ function save4({ attributes }) {
   ) });
 }
 
-// node_modules/@wordpress/block-library/src/button/block.json
+// ../../../w1778/packages/mcp-server/node_modules/@wordpress/block-library/src/button/block.json
 var block_default4 = {
   $schema: "https://schemas.wp.org/trunk/block.json",
   apiVersion: 3,
@@ -725,7 +725,7 @@ var block_default4 = {
   }
 };
 
-// node_modules/@wordpress/block-library/src/buttons/save.js
+// ../../../w1778/packages/mcp-server/node_modules/@wordpress/block-library/src/buttons/save.js
 var import_block_editor5 = require("@wordpress/block-editor");
 var import_jsx_runtime5 = require("react/jsx-runtime");
 function save5({ attributes, className }) {
@@ -739,7 +739,7 @@ function save5({ attributes, className }) {
   return /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { ...innerBlocksProps });
 }
 
-// node_modules/@wordpress/block-library/src/buttons/block.json
+// ../../../w1778/packages/mcp-server/node_modules/@wordpress/block-library/src/buttons/block.json
 var block_default5 = {
   $schema: "https://schemas.wp.org/trunk/block.json",
   apiVersion: 3,

@@ -1,0 +1,423 @@
+/**
+ * Image Slider presets in places of a page that are not as wide as the window.
+ * The pages come from tests/e2e/site/pages.mjs.
+ */
+const { test, expect, Slider } = require( '../slider' );
+
+const PRESETS = [ 'unfold', 'next-up', 'coverflow' ];
+
+const open = async ( page, slug, preset ) => {
+	await page.goto( `/${ slug }/` );
+	const slider = new Slider( page, 'image-slider' );
+	slider.root = page.locator( `.is-preset-${ preset }` );
+	slider.track = slider.root.locator( '.swiper' ).first();
+	return slider.ready();
+};
+
+/**
+ * Words of the active caption that are cut off, or that lie on the number.
+ *
+ * @param {Element} root Wrapper of the slider.
+ * @return {string[]} The words, with what is wrong.
+ */
+const lostWords = ( root ) => {
+	const caption = root.querySelector(
+		'.swiper-slide-active .gslider-image-slider-caption'
+	);
+	const text = document
+		.createTreeWalker( caption, window.NodeFilter.SHOW_TEXT )
+		.nextNode();
+	const number = root
+		.querySelector( '.swiper-pagination-fraction' )
+		?.getBoundingClientRect();
+	const lost = [];
+	for ( const { 0: word, index } of text.data.matchAll( /\S+/g ) ) {
+		const range = document.createRange();
+		range.setStart( text, index );
+		range.setEnd( text, index + word.length );
+		for ( const box of range.getClientRects() ) {
+			for ( let el = caption; el !== root; el = el.parentElement ) {
+				const { overflowX, overflowY } = window.getComputedStyle( el );
+				const edge = el.getBoundingClientRect();
+				if (
+					( overflowX !== 'visible' &&
+						( box.left < edge.left - 1 ||
+							box.right > edge.right + 1 ) ) ||
+					// The box of a line is higher than its letters.
+					( overflowY !== 'visible' &&
+						( box.top < edge.top - 4 ||
+							box.bottom > edge.bottom + 4 ) )
+				) {
+					lost.push( `${ word } is cut` );
+				}
+			}
+			if (
+				number?.width &&
+				box.left < number.right &&
+				box.right > number.left &&
+				box.top < number.bottom &&
+				box.bottom > number.top
+			) {
+				lost.push( `${ word } is under the number` );
+			}
+		}
+	}
+	return lost;
+};
+
+for ( const preset of PRESETS ) {
+	test( `${ preset }: whole captions in a narrow column`, async ( {
+		page,
+	} ) => {
+		const slider = await open( page, 'image-presets-narrow', preset );
+		for ( const index of [ 0, 1, 2 ] ) {
+			await slider.track.evaluate( ( { swiper }, to ) => {
+				if ( swiper.params.loop ) {
+					swiper.slideToLoop( to, 0 );
+				} else {
+					swiper.slideTo( to, 0 );
+				}
+			}, index );
+			await slider.settle();
+			expect( await slider.root.evaluate( lostWords ) ).toEqual( [] );
+		}
+	} );
+}
+
+test( 'next-up: the number is not on the next picture in a narrow column', async ( {
+	page,
+} ) => {
+	const slider = await open( page, 'image-presets-narrow', 'next-up' );
+	const number = await slider.root
+		.locator( '.swiper-pagination' )
+		.boundingBox();
+	const next = await slider.root
+		.locator( '.swiper-slide-next' )
+		.boundingBox();
+	expect( number.x + number.width ).toBeLessThan( next.x );
+	expect( number.width ).toBeGreaterThan( number.height );
+} );
+
+test( 'gallery-grid: no room is kept for arrows that are not there', async ( {
+	page,
+} ) => {
+	await page.goto( '/image-grid-one-page/' );
+	const roomBelow = ( index ) =>
+		page
+			.locator( '.is-preset-gallery-grid' )
+			.nth( index )
+			.evaluate(
+				( root ) =>
+					root.getBoundingClientRect().bottom -
+					root.querySelector( '.swiper' ).getBoundingClientRect()
+						.bottom
+			);
+	await new Slider( page, 'image-slider' ).ready();
+	await expect.poll( () => roomBelow( 0 ) ).toBeLessThan( 1 );
+	await expect( page.locator( '.swiper-button-next' ).last() ).toBeVisible();
+	expect( await roomBelow( 1 ) ).toBeGreaterThan( 60 );
+
+	// Two columns on a phone: eight pictures are two pages.
+	await page.setViewportSize( { width: 390, height: 900 } );
+	await expect( page.locator( '.swiper-button-next' ).first() ).toBeVisible();
+	expect( await roomBelow( 0 ) ).toBeGreaterThan( 50 );
+} );
+
+/** What a classic theme does to every button, also in a colored group. */
+const THEME_BUTTONS = `
+	button:not(:hover):not(:active):not(.has-text-color),
+	.has-background button:not(:hover):not(:active):not(.has-text-color) {
+		background-color: rgb(1, 2, 3);
+		color: rgb(209, 228, 221);
+	}
+	button:hover { background-color: rgb(1, 2, 3); color: rgb(209, 228, 221); }
+	button { padding: 15px 30px; border: 3px solid; }
+	* { transition: none !important; }
+`;
+
+/**
+ * Color, background, padding and border of an element.
+ *
+ * @param {Object} locator Locator of the element.
+ * @return {Promise<string[]>} Computed values.
+ */
+const lookOf = ( locator ) =>
+	locator.evaluate( ( element ) => {
+		const style = window.getComputedStyle( element );
+		return [
+			style.color,
+			style.backgroundColor,
+			style.padding,
+			style.borderInlineWidth,
+		];
+	} );
+
+test( 'the names and the pause button do not look like the buttons of a theme', async ( {
+	page,
+} ) => {
+	const looks = async () => {
+		const result = {};
+		for ( const [ index, name ] of [ 'inherited', 'chosen' ].entries() ) {
+			const names = page
+				.locator( '.has-names' )
+				.nth( index )
+				.locator( '.swiper-pagination-bullet' );
+			for ( const place of [ 0, 1 ] ) {
+				await page.mouse.move( 0, 0 );
+				result[ `${ name } ${ place }` ] = await lookOf(
+					names.nth( place )
+				);
+				await names.nth( place ).focus();
+				result[ `${ name } ${ place } focus` ] = await lookOf(
+					names.nth( place )
+				);
+				await names.nth( place ).hover();
+				result[ `${ name } ${ place } hover` ] = await lookOf(
+					names.nth( place )
+				);
+			}
+		}
+		for ( const [ name, root ] of Object.entries( {
+			hero: '.is-preset-hero',
+			marquee: '.is-preset-marquee',
+			plain: '.gslider-image-slider-wrapper:not( [class*="is-preset-"] )',
+		} ) ) {
+			const button = page.locator( `${ root } .gslider-play-pause` );
+			await page.mouse.move( 0, 0 );
+			result[ name ] = await lookOf( button );
+			await button.hover();
+			result[ `${ name } hover` ] = await lookOf( button );
+		}
+		return result;
+	};
+	await page.goto( '/image-in-colored-group/' );
+	await new Slider( page, 'image-slider' ).ready();
+	await page.addStyleTag( {
+		content: '* { transition: none !important; }',
+	} );
+	const before = await looks();
+	expect( before[ 'inherited 0' ][ 0 ] ).toBe( 'rgb(40, 48, 61)' );
+	expect( before[ 'chosen 0' ][ 0 ] ).toBe( 'rgb(170, 0, 0)' );
+	expect( before[ 'chosen 1 hover' ][ 0 ] ).toBe( 'rgb(0, 0, 204)' );
+	expect( before.marquee[ 0 ] ).toBe( 'rgb(255, 255, 255)' );
+	expect( before.plain.slice( 0, 2 ) ).toEqual( [
+		'rgb(255, 255, 255)',
+		'rgba(17, 28, 45, 0.75)',
+	] );
+
+	await page.addStyleTag( { content: THEME_BUTTONS } );
+	expect( await looks() ).toEqual( before );
+} );
+
+/**
+ * Rules of themes for buttons and links under the pointer, in focus and after a
+ * click, in a file that loads after those of the block.
+ */
+const THEME_STATES = `
+	button:hover, button:focus, button:active {
+		color: #fff;
+		box-shadow: 0 15px 25px -7px rgba(0, 0, 0, 0.5);
+	}
+	[type="button"]:hover, [type="button"]:focus { color: #fff; }
+	[tabindex]:not([tabindex="-1"]):not([contenteditable]):focus:not(:focus-visible) {
+		box-shadow: none;
+		outline: none;
+	}
+	.wp-block-group.has-background a {
+		box-shadow: inset 0 -1px 0 #0f0f0f;
+		text-decoration: underline;
+	}
+	.has-background a:hover {
+		box-shadow: 0 3px 0 #000;
+		text-decoration: none;
+	}
+`;
+
+test( 'the controls stay as they are under the pointer and after a click', async ( {
+	page,
+} ) => {
+	const look = ( locator ) =>
+		locator.evaluate( ( element ) => {
+			const style = window.getComputedStyle( element );
+			return [ style.color, style.boxShadow, style.textDecorationLine ];
+		} );
+	const looksWith = async ( content ) => {
+		await page.goto( '/image-theme-states/' );
+		await new Slider( page, 'image-slider' ).ready();
+		await page.addStyleTag( {
+			content: `* { transition: none !important; } ${ content }`,
+		} );
+		const result = {};
+		const pause = page.locator(
+			'.gslider-image-slider-wrapper:not( [class*="is-preset-"], .has-names ) .gslider-play-pause'
+		);
+		const states = async ( name, control ) => {
+			await control.hover();
+			result[ `${ name } hover` ] = await look( control );
+			await page.mouse.down();
+			result[ `${ name } pressed` ] = await look( control );
+			await page.mouse.up();
+			result[ `${ name } clicked, hover` ] = await look( control );
+			await page.mouse.move( 0, 0 );
+			result[ `${ name } clicked` ] = await look( control );
+		};
+		await states( 'pause', pause );
+		for ( const [ index, name ] of [ 'inherited', 'chosen' ].entries() ) {
+			await states(
+				`name, ${ name }`,
+				page
+					.locator( '.has-names' )
+					.nth( index )
+					.locator( '.swiper-pagination-bullet' )
+					.nth( 1 )
+			);
+		}
+		for ( const [ name, index ] of [
+			[ 'classic', 0 ],
+			[ 'framed', 0 ],
+			[ 'classic', 1 ],
+			[ 'next-up', 0 ],
+		] ) {
+			await states(
+				`arrow, ${ name } ${ index }`,
+				page
+					.locator( `.is-preset-${ name }` )
+					.nth( index )
+					.locator( '.swiper-button-next' )
+			);
+		}
+		const button = page
+			.locator(
+				'.is-preset-hero .swiper-slide-active .gslider-image-slider-button'
+			)
+			.first();
+		result[ 'hero button' ] = await look( button );
+		await button.hover();
+		result[ 'hero button hover' ] = await look( button );
+		// The ring of the keyboard, which is a shadow too.
+		await page.keyboard.press( 'Tab' );
+		await pause.focus();
+		result[ 'pause ring' ] = await look( pause );
+		return result;
+	};
+	const before = await looksWith( '' );
+	expect( before[ 'name, chosen hover' ][ 0 ] ).toBe( 'rgb(0, 0, 204)' );
+	expect( before[ 'pause ring' ][ 1 ] ).toContain( '0px 0px 0px 4px' );
+	for ( const name of [ 'classic', 'framed', 'next-up' ] ) {
+		expect( before[ `arrow, ${ name } 0 clicked` ][ 1 ] ).toContain(
+			'inset'
+		);
+	}
+	expect( before[ 'arrow, classic 1 clicked' ][ 1 ] ).toBe(
+		'rgb(204, 0, 0) 0px 4px 12px 0px'
+	);
+	expect( before[ 'hero button' ][ 2 ] ).toBe( 'underline' );
+
+	expect( await looksWith( THEME_STATES ) ).toEqual( before );
+} );
+
+for ( const dir of [ 'ltr', 'rtl' ] ) {
+	test( `coverflow: the line fills from the start of the row, ${ dir }`, async ( {
+		page,
+	} ) => {
+		if ( dir === 'rtl' ) {
+			// As WordPress prints a page in such a language.
+			await page.route( '**/image-presets-narrow/', async ( route ) => {
+				const response = await route.fetch();
+				await route.fulfill( {
+					response,
+					body: ( await response.text() )
+						.replace( '<html ', '<html dir="rtl" ' )
+						.replace(
+							/\/image-slider\/([\w-]+)\.css/g,
+							'/image-slider/$1-rtl.css'
+						),
+				} );
+			} );
+		}
+		const slider = await open( page, 'image-presets-narrow', 'coverflow' );
+		await expect( slider.root ).toHaveCSS( 'direction', dir );
+		// The room of the line before and after its filled part.
+		const room = () =>
+			slider.root
+				.locator( '.swiper-pagination-progressbar' )
+				.evaluate( ( line, isRtl ) => {
+					const all = line.getBoundingClientRect();
+					const fill = line.firstElementChild.getBoundingClientRect();
+					const sides = [
+						fill.left - all.left,
+						all.right - fill.right,
+					];
+					return isRtl ? sides.reverse() : sides;
+				}, dir === 'rtl' );
+		await expect
+			.poll( async () => ( await room() )[ 1 ] )
+			.toBeGreaterThan( 20 );
+		expect( Math.abs( ( await room() )[ 0 ] ) ).toBeLessThan( 1 );
+	} );
+}
+
+test.describe( 'a long caption on a touch screen', () => {
+	test.use( { viewport: { width: 390, height: 844 }, hasTouch: true } );
+
+	test( 'gallery-grid: two lines, and the picture stays in sight', async ( {
+		page,
+		browserName,
+	} ) => {
+		test.skip(
+			browserName === 'firefox',
+			'Firefox has no touch screen without a hover here.'
+		);
+		const slider = await open(
+			page,
+			'image-long-captions',
+			'gallery-grid'
+		);
+		const caption = slider.root
+			.locator( '.swiper-slide-active .gslider-image-slider-caption' )
+			.first();
+		await expect( caption ).toHaveCSS( 'opacity', '1' );
+		const part = await caption.evaluate( ( box ) => {
+			const picture = box.parentElement.getBoundingClientRect().height;
+			const { paddingTop, paddingBottom, lineHeight } =
+				window.getComputedStyle( box );
+			const strip = window.getComputedStyle( box, '::after' );
+			return {
+				lines:
+					( box.clientHeight -
+						parseFloat( paddingTop ) -
+						parseFloat( paddingBottom ) ) /
+					parseFloat( lineHeight ),
+				ofPicture: box.offsetHeight / picture,
+				// What hides the third line.
+				strip: strip.paddingBottom === paddingBottom,
+				sameColor:
+					strip.backgroundColor ===
+					window.getComputedStyle( box ).backgroundColor,
+			};
+		} );
+		expect( part.lines ).toBeCloseTo( 2, 0 );
+		expect( part.ofPicture ).toBeLessThan( 0.5 );
+		expect( part ).toMatchObject( { strip: true, sameColor: true } );
+	} );
+
+	test( 'next-up: the text fades out and can be scrolled to its end', async ( {
+		page,
+	} ) => {
+		const slider = await open( page, 'image-long-captions', 'next-up' );
+		const caption = slider.root.locator(
+			'.swiper-slide-active .gslider-image-slider-caption'
+		);
+		await expect( caption ).toHaveCSS( 'mask-image', /linear-gradient/ );
+		const room = await caption.evaluate( ( box ) => {
+			box.scrollTop = box.scrollHeight;
+			const range = document.createRange();
+			range.selectNodeContents( box );
+			return (
+				box.getBoundingClientRect().bottom -
+				range.getBoundingClientRect().bottom
+			);
+		} );
+		expect( room ).toBeGreaterThan( 48 );
+	} );
+} );

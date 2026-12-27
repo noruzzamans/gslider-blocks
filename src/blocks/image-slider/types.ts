@@ -39,6 +39,13 @@ export interface SliderImage {
 	videoFileId?: number;
 	/** `background` for a muted loop. A video a click starts has no such key. */
 	videoPlayback?: string;
+	/** Its captions, a WebVTT file. Only with the source `file`. */
+	videoCaptionsUrl?: string;
+	videoCaptionsId?: number;
+	/** Language tag, such as `en`. */
+	videoCaptionsLang?: string;
+	/** Its name in the captions menu of the browser. */
+	videoCaptionsLabel?: string;
 	/** The button in the caption box. It needs both. See slideButton.ts. */
 	buttonText?: string;
 	buttonLink?: string;
@@ -46,6 +53,13 @@ export interface SliderImage {
 	buttonTargetLink?: boolean;
 	buttonNofollow?: boolean;
 	buttonSponsored?: boolean;
+	/** Over its image, instead of the color of the block. See imageOverlay.ts. */
+	overlayColor?: string;
+	/** Instead of the image on smaller screens. See deviceImages.tsx. */
+	tabletImageUrl?: string;
+	tabletImageId?: number;
+	mobileImageUrl?: string;
+	mobileImageId?: number;
 }
 
 /** What the controls save where the default does not tell it. */
@@ -54,6 +68,8 @@ interface SavedValues {
 	images: SliderImage[];
 	/** Not set in sliders saved before 1.2.5. */
 	showPlayPause?: boolean;
+	/** Without a default. */
+	paginationProgressbarBGActiveColor?: string;
 	navigationArrowBoxShadowValues: ShadowValues;
 	navigationArrowBoxShadowHoverValues: ShadowValues;
 	imageBoxShadowValues: ShadowValues;
@@ -107,6 +123,23 @@ export interface LegacySaveProps {
 
 export type SetAttributes = (
 	attributes: Partial< ImageSliderAttributes >
+) => void;
+
+/** A slide the preview goes to after a change. */
+export interface ChangedSlide {
+	index: number;
+	/** Gets the focus back. */
+	button?: HTMLElement;
+	/** Or the move button for this way, or the other one at an end. */
+	moved?: 'earlier' | 'later';
+	/** Or this button of the slide that is there now. */
+	pressed?: 'delete' | 'duplicate';
+}
+
+/** Saves the slides in another order, or one more or less, and shows a slide. */
+export type ReorderSlides = (
+	images: SliderImage[],
+	moved: ChangedSlide
 ) => void;
 
 type Tab = 'general' | 'styles' | 'advanced';

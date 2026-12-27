@@ -5,7 +5,7 @@
  * runs each block's own save and style code, so a page holds what the editor
  * would save today. A page of an older version is read from `content/`.
  */
-import { readFileSync } from 'fs';
+import { readdirSync, readFileSync } from 'fs';
 import { handleGenerateBlock } from '../../../packages/mcp-server/dist/tools/generate-block.js';
 
 const IMAGES = '/wp-content/plugins/gslider-blocks/assets/images/patterns';
@@ -71,14 +71,16 @@ const SLIDES = {
 };
 
 /** Slides of the Image Slider: two looping videos, an image, a video with a play button. */
-const LOOPS = SLIDES[ 'image-slider' ].slice( 0, 4 ).map( ( slide, index ) => ( {
-	...slide,
-	...( index !== 2 && {
-		videoSource: 'file',
-		videoFileUrl: `${ CLIP }?${ index + 1 }`,
-	} ),
-	...( index < 2 && { videoPlayback: 'background' } ),
-} ) );
+const LOOPS = SLIDES[ 'image-slider' ]
+	.slice( 0, 4 )
+	.map( ( slide, index ) => ( {
+		...slide,
+		...( index !== 2 && {
+			videoSource: 'file',
+			videoFileUrl: `${ CLIP }?${ index + 1 }`,
+		} ),
+		...( index < 2 && { videoPlayback: 'background' } ),
+	} ) );
 
 /** Slides of the Image Slider, each with a button. */
 const BUTTONS = SLIDES[ 'image-slider' ].map( ( slide, index ) => ( {
@@ -109,6 +111,23 @@ const naturalSlide = ( name, index ) => ( {
 	alt: `Image ${ index + 1 }`,
 } );
 
+/**
+ * Give every slide a link on its image and a button.
+ *
+ * @param {Array} block Name, attributes and slides.
+ * @return {Array} The same with the links.
+ */
+const withLinks = ( [ name, attributes, slides ] ) => [
+	name,
+	attributes,
+	slides.map( ( slide, index ) => ( {
+		...slide,
+		link: `#image-${ index + 1 }`,
+		buttonText: `Button ${ index + 1 }`,
+		buttonLink: `#button-${ index + 1 }`,
+	} ) ),
+];
+
 const imageColumns = ( infiniteLoop ) => [
 	'image-slider',
 	{
@@ -117,6 +136,84 @@ const imageColumns = ( infiniteLoop ) => [
 		carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
 	},
 ];
+
+const fewCentered = ( attributes, slides ) => [
+	'image-slider',
+	{
+		centerFewSlides: true,
+		infiniteLoop: false,
+		carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: '1.2' },
+		carouselPerColumnGap: allDevices( 20 ),
+		layoutHeight: allDevices( 200 ),
+		...attributes,
+	},
+	slides,
+];
+
+/** A slider with narrow doors, on every device the same height. */
+const doors = ( count, attributes ) => [
+	'image-slider',
+	{
+		carouselMode: 'unfold',
+		showCaption: allDevices( true ),
+		carouselPerColumnGap: allDevices( 10 ),
+		layoutHeight: allDevices( 300 ),
+		speed: allDevices( 300 ),
+		enableimageLinks: true,
+		imageLinkTarget: '_self',
+		keyboardNavigation: true,
+		...attributes,
+	},
+	times( count, ( n ) => ( {
+		url: `${ IMAGES }/product-${ ( ( n - 1 ) % 6 ) + 1 }.svg`,
+		alt: `Image ${ n }`,
+		caption: `Caption ${ n }`,
+		link: '/ready/',
+	} ) ),
+];
+
+/** An image slider with the settings of a preset, as its saved fixture has them. */
+const preset = ( name, slides, attributes ) => {
+	const [ , saved ] = readFileSync(
+		new URL(
+			`../../../src/blocks/image-slider/test/fixtures/save/preset-${ name }.html`,
+			import.meta.url
+		),
+		'utf8'
+	).match( /^<!-- wp:\S+ (\{.*\}) -->/ );
+	const settings = JSON.parse( saved );
+	delete settings.blockId;
+	delete settings.images;
+	return [ 'image-slider', { ...settings, ...attributes }, slides ];
+};
+
+/** Every preset that has a stylesheet. */
+const PRESETS = readdirSync(
+	new URL( '../../../src/blocks/image-slider/styles/', import.meta.url )
+).flatMap( ( file ) => file.match( /^_preset-(.+)\.scss$/ )?.[ 1 ] ?? [] );
+
+const NARROW_PRESETS = [ 'unfold', 'next-up', 'coverflow' ];
+
+const START_PRESETS = [
+	'stack',
+	'arches',
+	'framed',
+	'gallery-grid',
+];
+
+const TITLES = [
+	'Morning light over the harbour',
+	'Photography',
+	'A long walk through the old town in the rain',
+];
+
+const titledSlide = ( n ) => ( {
+	url: `${ IMAGES }/product-${ ( ( n - 1 ) % 6 ) + 1 }.svg`,
+	alt: `Image ${ n }`,
+	caption: TITLES[ ( n - 1 ) % 3 ],
+} );
+
+const titledSlides = times( 6, titledSlide );
 
 /** As the editor sets it up. One long caption, and one image without any. */
 const captionsBelow = ( attributes ) => [
@@ -191,6 +288,19 @@ const PAGES = {
 			{ autoplay: true, autoplayDelay: allDevices( 1000 ) },
 		],
 	],
+	// One image, and as many as a desktop shows at once.
+	'image-autoplay-in-view': [ 1, 3 ].map( ( count ) => [
+		'image-slider',
+		{
+			autoplay: true,
+			showPlayPause: true,
+			carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+		},
+		times( count, ( n ) => ( {
+			url: `${ IMAGES }/hero-slide-${ n }.svg`,
+			alt: `Image ${ n }`,
+		} ) ),
+	] ),
 	'image-play-pause': [
 		[
 			'image-slider',
@@ -276,6 +386,26 @@ const PAGES = {
 	'image-caption-below-ratio': [
 		captionsBelow( { imageAspectRatio: allDevices( '4/3' ) } ),
 	],
+	'image-split': [
+		withLinks(
+			captionsBelow( {
+				imageCaptionPosition: 'split',
+				imageCaptionSplitWidth: { Desktop: 40, Tablet: 50, Mobile: 50 },
+				carouselPerColumn: allDevices( 1 ),
+				infiniteLoop: false,
+				enableimageLinks: true,
+				imageLinkTarget: '_self',
+				enableSlideButtons: true,
+			} )
+		),
+		captionsBelow( {
+			imageCaptionPosition: 'split',
+			imageCaptionSplitImageSide: 'end',
+			imageCaptionSplitStack: 'tablet',
+			carouselPerColumn: allDevices( 1 ),
+			infiniteLoop: false,
+		} ),
+	],
 	// The size of the images is known in three ways. The last one keeps its
 	// arrows in the corner.
 	'image-caption-below-arrows': [
@@ -322,13 +452,36 @@ const PAGES = {
 			],
 		] )
 	),
+	// The next slide waits in the corner. With links, with the lightbox, and
+	// with two slides.
+	'image-corner': [
+		{ enableimageLinks: true, enableLightbox: allDevices( false ) },
+		{ enableLightbox: allDevices( true ) },
+		{ enableLightbox: allDevices( true ) },
+	].map( ( attributes, index ) => [
+		'image-slider',
+		{
+			...attributes,
+			carouselEffect: 'creative',
+			creativeTransitionStyle: 'corner',
+			carouselPerColumn: allDevices( 1 ),
+			infiniteLoop: true,
+			layoutHeight: allDevices( 300 ),
+			speed: allDevices( 200 ),
+		},
+		SLIDES[ 'image-slider' ].slice( 0, index === 2 ? 2 : undefined ),
+	] ),
 	// Every hover value differs from its default.
 	'image-hover': [
 		[
 			'image-slider',
 			{
 				imageLinkHoverEffect: 'both',
-				imageLinkHoverOpacity: { Desktop: 0.3, Tablet: 0.4, Mobile: 0.5 },
+				imageLinkHoverOpacity: {
+					Desktop: 0.3,
+					Tablet: 0.4,
+					Mobile: 0.5,
+				},
 				imageLinkHoverScale: { Desktop: 1.4, Tablet: 1.3, Mobile: 1.2 },
 			},
 		],
@@ -338,7 +491,11 @@ const PAGES = {
 			'logo-carousel',
 			{
 				logoLinkHoverEffect: 'both',
-				logoLinkHoverOpacity: { Desktop: 0.3, Tablet: 0.4, Mobile: 0.5 },
+				logoLinkHoverOpacity: {
+					Desktop: 0.3,
+					Tablet: 0.4,
+					Mobile: 0.5,
+				},
 				logoLinkHoverScale: { Desktop: 1.4, Tablet: 1.3, Mobile: 1.2 },
 			},
 		],
@@ -370,6 +527,67 @@ const PAGES = {
 		[ 'image-slider' ],
 		`${ PARAGRAPH }</div><!-- /wp:group -->`,
 	],
+	// A narrow column of the page, in a wide window.
+	'image-presets-narrow': [
+		'<!-- wp:html --><style>.e2e-narrow { width: 320px; }</style><!-- /wp:html -->',
+		'<!-- wp:group {"className":"e2e-narrow"} --><div class="wp-block-group e2e-narrow">',
+		...NARROW_PRESETS.map( ( name ) => preset( name, titledSlides ) ),
+		'</div><!-- /wp:group -->',
+	],
+	// Every preset and the kinds of controls it can have, for forced colors.
+	'image-forced-colors': [
+		...[ 'standard', ...PRESETS ].map( ( name ) =>
+			// Two pages of the Gallery Grid, so it has arrows.
+			preset( name, times( 10, titledSlide ) )
+		),
+		...[ 'bullets', 'fraction', 'progressbar' ].map( ( paginationType ) => [
+			'image-slider',
+			{
+				paginationType,
+				autoplay: true,
+				showPlayPause: true,
+				showAutoplayProgress: true,
+				autoplayDelay: allDevices( 60000 ),
+			},
+			titledSlides,
+		] ),
+		[
+			'image-slider',
+			{
+				navigationArrowPositionType: 'outside',
+				navigationArrowPosition: 'bottom-center',
+				paginationPositionType: 'outside',
+			},
+			titledSlides,
+		],
+	],
+	// Presets whose pictures or arrows get another size or place from Swiper, as
+	// wide as the window and with a text below.
+	...Object.fromEntries(
+		START_PRESETS.map( ( name ) => [
+			`image-start-${ name }`,
+			[
+				'<!-- wp:group {"align":"full"} --><div class="wp-block-group alignfull">',
+				preset( name, titledSlides ),
+				`${ PARAGRAPH }</div><!-- /wp:group -->`,
+			],
+		] )
+	),
+	// Two rows of four: one page, and one with two pictures more.
+	'image-grid-one-page': [
+		preset( 'gallery-grid', times( 8, titledSlide ) ),
+		preset( 'gallery-grid', times( 10, titledSlide ) ),
+	],
+	// A line of credits, as a media library gives it.
+	'image-long-captions': [ 'next-up', 'gallery-grid' ].map( ( name ) =>
+		preset(
+			name,
+			titledSlides.map( ( slide ) => ( {
+				...slide,
+				caption: `Photo: ${ slide.caption } by A. Photographer. CC0, via the public library of the city and its archive.`,
+			} ) )
+		)
+	),
 	// The grid of a theme, with the slider inside a cell.
 	'image-grid': [
 		'<!-- wp:html --><style>.e2e-grid { display: grid; grid-template-columns: repeat(2, 1fr); }</style><!-- /wp:html -->',
@@ -393,6 +611,18 @@ const PAGES = {
 	],
 	// Slides as wide as their images: a row that loops, one that is too short
 	// for it, and one with Free Drag.
+	'image-auto-width-long-caption': [
+		[
+			'image-slider',
+			{ ...NATURAL_WIDTH, showCaption: allDevices( true ) },
+			[ 'product-1', 'product-2', 'product-3' ]
+				.map( naturalSlide )
+				.map( ( slide ) => ( {
+					...slide,
+					caption: 'A caption with many words in it. '.repeat( 40 ),
+				} ) ),
+		],
+	],
 	'image-auto-width': [
 		[
 			'image-slider',
@@ -484,15 +714,59 @@ const PAGES = {
 			} ) ),
 		],
 	],
-	// As many images as columns: it would have a hole.
-	'image-marquee-few': [
+	// Fewer images than columns: they are repeated.
+	'image-marquee-short': [
 		[
 			'image-slider',
-			{ carouselMode: 'marquee', carouselPerColumn: allDevices( 3 ) },
+			{
+				carouselMode: 'marquee',
+				marqueeSpeed: allDevices( 1500 ),
+				carouselPerColumn: allDevices( 4 ),
+				enableimageLinks: true,
+				enableLightbox: allDevices( true ),
+			},
 			SLIDES[ 'image-slider' ].slice( 0, 3 ),
 		],
 	],
+	// Slides as wide as their images: a row that is repeated, and one image.
+	'image-marquee-auto-width': [
+		[
+			'image-slider',
+			{
+				...NATURAL_WIDTH,
+				infiniteLoop: false,
+				carouselMode: 'marquee',
+				marqueeSpeed: allDevices( 1500 ),
+			},
+			[ 'hero-slide-1', 'product-1', 'logo-1' ]
+				.concat( [ 'hero-slide-2', 'product-2', 'logo-2' ] )
+				.map( naturalSlide ),
+		],
+		[
+			'image-slider',
+			{
+				...NATURAL_WIDTH,
+				layoutHeight: allDevices( 100 ),
+				carouselMode: 'marquee',
+				marqueeSpeed: allDevices( 1500 ),
+			},
+			[ 'product-1' ].map( naturalSlide ),
+		],
+	],
 	'image-vertical': [ [ 'image-slider', VERTICAL ] ],
+	'image-vertical-not-mobile': [
+		[
+			'image-slider',
+			{
+				...VERTICAL,
+				carouselVerticalDevices: {
+					Desktop: true,
+					Tablet: true,
+					Mobile: false,
+				},
+			},
+		],
+	],
 	// The page is long enough to scroll past the slider.
 	'image-vertical-scroll': [
 		PARAGRAPH.replace( '<p>', '<p style="height:300px">' ),
@@ -560,6 +834,25 @@ const PAGES = {
 			} ) ),
 		],
 	],
+	// Another image on tablets and phones, on phones only, and none.
+	'image-device-images': [
+		[
+			'image-slider',
+			{
+				carouselPerColumn: allDevices( 1 ),
+				infiniteLoop: false,
+				autoplay: false,
+				enableLightbox: allDevices( true ),
+			},
+			SLIDES[ 'image-slider' ].slice( 0, 3 ).map( ( slide, index ) => ( {
+				...slide,
+				...( index === 0 && {
+					tabletImageUrl: `${ slide.url }?tablet`,
+				} ),
+				...( index < 2 && { mobileImageUrl: `${ slide.url }?phone` } ),
+			} ) ),
+		],
+	],
 	// Two looping videos, an image that opens the lightbox, and a video that a
 	// click starts.
 	'image-video-background': [
@@ -574,7 +867,23 @@ const PAGES = {
 			LOOPS,
 		],
 	],
-	// The same slides, whose loops do not play on phones.
+	// A video that a click starts and a looping one, with captions.
+	'image-video-captions': [
+		[
+			'image-slider',
+			{ carouselPerColumn: allDevices( 1 ), infiniteLoop: false },
+			SLIDES[ 'image-slider' ].slice( 0, 2 ).map( ( slide, index ) => ( {
+				...slide,
+				videoSource: 'file',
+				videoFileUrl: CLIP,
+				videoCaptionsUrl: CLIP.replace( '.webm', '.vtt' ),
+				videoCaptionsLang: 'en',
+				videoCaptionsLabel: 'English',
+				...( index === 1 && { videoPlayback: 'background' } ),
+			} ) ),
+		],
+	],
+	// The slides of image-video-background, whose loops do not play on phones.
 	'image-video-background-devices': [
 		[
 			'image-slider',
@@ -607,13 +916,39 @@ const PAGES = {
 			} ) ),
 		],
 	],
+	// The text covers the middle of the picture.
+	'image-hero-lightbox': [
+		[
+			'image-slider',
+			{
+				presetStyle: 'hero',
+				carouselPerColumn: allDevices( 1 ),
+				carouselEffect: 'fade',
+				layoutHeight: allDevices( 300 ),
+				imageCaptionGradient: true,
+				imageCaptionFontSize: allDevices( '60' ),
+				imageCaptionLineHeight: allDevices( '62' ),
+				enableSlideButtons: true,
+				enableLightbox: allDevices( true ),
+				showCaption: allDevices( true ),
+			},
+			BUTTONS.map( ( slide ) => ( {
+				...slide,
+				caption: 'A headline of many words that needs four lines',
+			} ) ),
+		],
+	],
 	'image-slide-button-styled': [
 		[
 			'image-slider',
 			{
 				carouselPerColumn: allDevices( 1 ),
 				enableSlideButtons: true,
-				imageButtonFontSize: { Desktop: '22', Tablet: '18', Mobile: '' },
+				imageButtonFontSize: {
+					Desktop: '22',
+					Tablet: '18',
+					Mobile: '',
+				},
 				imageButtonFontWeight: '700',
 				imageButtonColor: '#ffffff',
 				imageButtonBgColor: '#0a4b78',
@@ -625,7 +960,11 @@ const PAGES = {
 					'999px 999px 999px 999px',
 				imageButtonBorderRadiusMobileCssStyle: '0px 0px 0px 0px',
 				// The smallest padding still leaves a button of 24px.
-				imageButtonLineHeight: { Desktop: '', Tablet: '', Mobile: '10' },
+				imageButtonLineHeight: {
+					Desktop: '',
+					Tablet: '',
+					Mobile: '10',
+				},
 			},
 			BUTTONS,
 		],
@@ -647,6 +986,22 @@ const PAGES = {
 		},
 		BUTTONS,
 	] ),
+	// The slides stand behind their row, also the active one.
+	'image-coverflow-links': [
+		[
+			'image-slider',
+			{
+				carouselEffect: 'coverflow',
+				carouselPerColumn: allDevices( 3 ),
+				enableSlideButtons: true,
+				enableimageLinks: true,
+				imageLinkTarget: '_self',
+				imageCaptionPosition: 'below',
+				infiniteLoop: false,
+			},
+			BUTTONS,
+		],
+	],
 	'image-slide-button-no-controls': [
 		[
 			'image-slider',
@@ -681,7 +1036,11 @@ const PAGES = {
 				enableimageLinks: true,
 				imageLinkTarget: '_self',
 				enableSlideButtons: true,
-				showImageOverlay: { Desktop: true, Tablet: false, Mobile: true },
+				showImageOverlay: {
+					Desktop: true,
+					Tablet: false,
+					Mobile: true,
+				},
 				imageOverlayColor: '#ff000080',
 			},
 			[ BUTTONS[ 0 ], LOOPS[ 3 ], LOOPS[ 0 ] ].map( ( slide ) => ( {
@@ -692,6 +1051,18 @@ const PAGES = {
 	],
 	'image-thumbnails': [
 		[ 'image-slider', { showThumbnails: allDevices( true ) } ],
+	],
+	// Beside the slider, and below it on a phone.
+	'image-thumbnails-side': [
+		[
+			'image-slider',
+			{
+				showThumbnails: allDevices( true ),
+				thumbnailPosition: allDevices( 'left' ),
+				thumbnailsPerView: { Desktop: 4, Tablet: 4, Mobile: 3 },
+				carouselPerColumn: allDevices( 1 ),
+			},
+		],
 	],
 	'image-thumbnails-random': [
 		[
@@ -718,9 +1089,11 @@ const PAGES = {
 			{ enableHashNavigation: true },
 			SLIDES[ 'image-slider' ].slice( 0, 4 ).map( ( slide, index ) => ( {
 				...slide,
-				...[ { slideHash: 'first' }, { slideHash: 'second' }, { slideHash: 'third' } ][
-					index
-				],
+				...[
+					{ slideHash: 'first' },
+					{ slideHash: 'second' },
+					{ slideHash: 'third' },
+				][ index ],
 			} ) ),
 		],
 	],
@@ -734,6 +1107,130 @@ const PAGES = {
 			},
 			SLIDES[ 'image-slider' ].slice( 0, 2 ),
 		],
+	],
+	// One to four images in three columns, two as wide as their files, and two of
+	// three places one above the other, also on a desktop only.
+	'image-few-centered': [
+		...[ 1, 2, 3, 4 ].map( ( count ) =>
+			fewCentered( {}, SLIDES[ 'image-slider' ].slice( 0, count ) )
+		),
+		fewCentered(
+			{
+				carouselAutoWidth: allDevices( true ),
+				layoutHeight: allDevices( 120 ),
+			},
+			[ 'product-1', 'product-2' ].map( naturalSlide )
+		),
+		fewCentered(
+			{ ...VERTICAL, carouselPerColumn: allDevices( 3 ) },
+			SLIDES[ 'image-slider' ].slice( 0, 2 )
+		),
+		fewCentered(
+			{
+				...VERTICAL,
+				carouselVerticalDevices: {
+					Desktop: true,
+					Tablet: false,
+					Mobile: false,
+				},
+				carouselPerColumn: allDevices( 3 ),
+				carouselPerColumnGap: allDevices( 40 ),
+			},
+			SLIDES[ 'image-slider' ].slice( 0, 2 )
+		),
+	],
+	'image-unfold': [ doors( 20 ), doors( 5 ), doors( 2 ), doors( 1 ) ],
+	'image-unfold-autoplay': [
+		doors( 3, { autoplay: true, autoplayDelay: allDevices( 600 ) } ),
+	],
+	// More and wider gaps than a narrow column has room for.
+	'image-unfold-narrow': [
+		doors( 8, {
+			unfoldDoors: allDevices( 8 ),
+			carouselPerColumnGap: allDevices( 20 ),
+		} ),
+	],
+	// Each preset in a flex row of a theme with a text beside it, and in a Stack.
+	'image-presets-in-flex': PRESETS.flatMap( ( name ) => [
+		`<!-- wp:html --><div class="e2e-place" data-name="${ name } in a row" style="display: flex; gap: 20px;"><!-- /wp:html -->`,
+		preset( name, titledSlides ),
+		'<!-- wp:html --><span>Text</span></div><!-- /wp:html -->',
+		`<!-- wp:html --><div class="e2e-place" data-name="${ name } in a Stack"><!-- /wp:html -->`,
+		'<!-- wp:group {"layout":{"type":"flex","orientation":"vertical"}} --><div class="wp-block-group">',
+		preset( name, titledSlides ),
+		'</div><!-- /wp:group --><!-- wp:html --></div><!-- /wp:html -->',
+	] ),
+	// In a group with a background color, where themes style buttons the most.
+	'image-in-colored-group': [
+		'<!-- wp:group {"style":{"color":{"background":"#ffffff","text":"#28303d"}}} --><div class="wp-block-group has-text-color has-background" style="color:#28303d;background-color:#ffffff">',
+		[ 'image-slider', { paginationType: 'names' }, titledSlides ],
+		[
+			'image-slider',
+			{
+				paginationType: 'names',
+				paginationFractionColor: '#aa0000',
+				paginationFractionColorHover: '#0000cc',
+			},
+			titledSlides,
+		],
+		preset( 'hero', titledSlides ),
+		preset( 'marquee', titledSlides ),
+		[ 'image-slider', { autoplay: true, showPlayPause: true } ],
+		'</div><!-- /wp:group -->',
+	],
+	// The parent does not say how wide the slider is, and a row of a theme with a
+	// text beside it.
+	'image-unfold-in-group': [ {}, { presetStyle: 'framed' } ].flatMap(
+		( settings ) => {
+			const slider = doors( 5, {
+				...settings,
+				...( settings.presetStyle && { carouselMode: 'carousel' } ),
+			} );
+			return [
+				...[ 'left', 'center', 'right', 'stretch' ].flatMap(
+					( justifyContent ) => [
+						`<!-- wp:group {"className":"e2e-place","layout":{"type":"flex","orientation":"vertical","justifyContent":"${ justifyContent }"}} --><div class="wp-block-group e2e-place">`,
+						slider,
+						'</div><!-- /wp:group -->',
+					]
+				),
+				'<!-- wp:html --><div class="e2e-place" style="display: flex; flex-direction: column; align-items: center;"><!-- /wp:html -->',
+				slider,
+				'<!-- wp:html --></div><div class="e2e-place" style="display: flex;"><!-- /wp:html -->',
+				slider,
+				'<!-- wp:html --><span>Text</span></div><!-- /wp:html -->',
+			];
+		}
+	),
+	// Controls that rules of a theme for buttons and links can change.
+	'image-theme-states': [
+		'<!-- wp:group {"style":{"color":{"background":"#ffffff","text":"#28303d"}}} --><div class="wp-block-group has-text-color has-background" style="color:#28303d;background-color:#ffffff">',
+		...[
+			{},
+			{
+				paginationFractionColor: '#aa0000',
+				paginationFractionColorHover: '#0000cc',
+			},
+		].map( ( colors ) => [
+			'image-slider',
+			{
+				paginationType: 'names',
+				showCaption: allDevices( true ),
+				...colors,
+			},
+			titledSlides,
+		] ),
+		[ 'image-slider', { autoplay: true, showPlayPause: true } ],
+		preset( 'classic', titledSlides ),
+		preset( 'classic', titledSlides, {
+			navigationArrowBoxShadowCssValue: '0 4px 12px 0 #cc0000',
+		} ),
+		preset( 'framed', titledSlides ),
+		preset( 'next-up', titledSlides, {
+			navigationArrowPositionType: 'outside',
+		} ),
+		preset( 'hero', BUTTONS ),
+		'</div><!-- /wp:group -->',
 	],
 	'image-loop-or-rewind': [
 		[
@@ -790,6 +1287,33 @@ const PAGES = {
 			],
 		] )
 	),
+	// Opened from right to left.
+	'image-corner-arrows': [
+		{},
+		{
+			navigationArrowsIconSwitcher: true,
+			navigationArrowsIconLeft: 'angle-left',
+			navigationArrowsIconRight: 'angle-right',
+		},
+		VERTICAL,
+	].map( ( attributes ) => [
+		'image-slider',
+		{
+			...attributes,
+			navigationArrowPositionType: 'outside',
+			navigationArrowPosition: 'top-right',
+		},
+	] ),
+	'image-arrows-not-mobile': [
+		[
+			'image-slider',
+			{
+				navigationArrowPositionType: 'outside',
+				navigationArrowPosition: 'center',
+				showNavigation: { Desktop: true, Tablet: true, Mobile: false },
+			},
+		],
+	],
 	// The same file as filtered-image-slider-1-2-3-icon-arrows, not filtered.
 	'image-icon-arrows':
 		'../../../../src/blocks/image-slider/test/fixtures/content/1.2.3-icon-arrows.html',
@@ -814,6 +1338,36 @@ const PAGES = {
 	],
 	'image-lightbox-columns': [ imageColumns( false ) ],
 	'image-lightbox-columns-loop': [ imageColumns( true ) ],
+	// The thumbnails and the zoom differ between the devices, and the caption
+	// does not follow the slides, which show theirs on the desktop only.
+	'image-lightbox-options': [
+		[
+			'image-slider',
+			{
+				enableLightbox: allDevices( true ),
+				showCaption: { Desktop: true, Tablet: false, Mobile: false },
+				lightboxCaption: { Desktop: 'hide', Tablet: '', Mobile: 'show' },
+				lightboxCounter: { Desktop: false, Tablet: true, Mobile: true },
+				lightboxThumbnails: {
+					Desktop: true,
+					Tablet: true,
+					Mobile: false,
+				},
+				lightboxZoom: { Desktop: false, Tablet: true, Mobile: true },
+			},
+		],
+	],
+	// The desktop has the slideshow and no fullscreen, the others the default.
+	'image-lightbox-buttons': [
+		[
+			'image-slider',
+			{
+				enableLightbox: allDevices( true ),
+				lightboxFullscreen: { Desktop: false, Tablet: true, Mobile: true },
+				lightboxSlideshow: { Desktop: true, Tablet: false, Mobile: false },
+			},
+		],
+	],
 	// Three images and a YouTube video, saved in the editor by version 1.2.5.
 	'image-lightbox-video': 'image-lightbox-video.html',
 	'image-lightbox-devices': [

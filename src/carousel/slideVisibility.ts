@@ -12,7 +12,7 @@ import { isInView, syncReachableSlides } from './focusHold';
 import type { SwiperElement } from './types';
 
 /** Marks a slide that was hidden here, so that only those are shown again. */
-const HIDDEN = 'data-gslider-hidden';
+export const HIDDEN_SLIDE = 'data-gslider-hidden';
 
 /**
  * Hide the slides out of view, and show those in view.
@@ -30,18 +30,18 @@ const syncSlideVisibility = (
 		return;
 	}
 	const frame = swiper.el.getBoundingClientRect();
-	swiper.slides.forEach( ( slide ) => {
+	Array.from( swiper.slides ).forEach( ( slide ) => {
 		if (
 			showAll ||
 			isInView( swiper, slide, frame ) ||
 			slide.contains( focused )
 		) {
-			if ( slide.hasAttribute( HIDDEN ) ) {
-				slide.removeAttribute( HIDDEN );
+			if ( slide.hasAttribute( HIDDEN_SLIDE ) ) {
+				slide.removeAttribute( HIDDEN_SLIDE );
 				slide.removeAttribute( 'aria-hidden' );
 			}
 		} else if ( ! slide.hasAttribute( 'aria-hidden' ) ) {
-			slide.setAttribute( HIDDEN, '' );
+			slide.setAttribute( HIDDEN_SLIDE, '' );
 			slide.setAttribute( 'aria-hidden', 'true' );
 		}
 	} );

@@ -14,6 +14,7 @@ declare module '@wordpress/block-editor' {
 
 	interface Actions {
 		__unstableMarkNextChangeAsNotPersistent: () => { type: string };
+		__unstableMarkLastChangeAsPersistent: () => { type: string };
 	}
 
 	interface Selectors {
@@ -29,7 +30,7 @@ declare module '@wordpress/block-editor' {
 		};
 	}
 
-	/** What the media library hands over for one file. */
+	/** What the media library, or the server after an upload, hands over for one file. */
 	export interface Media {
 		id: number;
 		url: string;
@@ -38,6 +39,9 @@ declare module '@wordpress/block-editor' {
 		caption?: string;
 		type?: string;
 		mime?: string;
+		/** After an upload, in place of `type` and `mime`. */
+		media_type?: string;
+		mime_type?: string;
 		sizes?: { full?: { url?: string } };
 	}
 

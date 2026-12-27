@@ -9,9 +9,11 @@ import {
 	preInitProperties,
 	resolveByDevice,
 } from '@Carousel/styling/mediaFrame';
+import { hasDeviceImage } from '../deviceImages';
+import { centersFewSlides } from '../fewSlides';
 import { slideRows } from '../rows';
 import type { Device, ImageSliderAttributes, Responsive } from '../types';
-import { isVertical } from '../vertical';
+import { isVertical, verticalDevices } from '../vertical';
 import { hasBackgroundVideo } from '../videoFile';
 
 const resolveGradient = (
@@ -51,18 +53,44 @@ const ratioDeclarations = (
 const DEFAULT_HEIGHT = 'clamp(250px, 50vh, 500px)';
 
 /**
+ * Height as a length for a custom property. An empty value takes the one of the
+ * larger device.
+ *
+ * @param attributes                   Block attributes.
+ * @param attributes.layoutHeight
+ * @param attributes.layoutHeightUnits
+ * @param device                       `Desktop`, `Tablet` or `Mobile`.
+ * @return CSS length. The default one for a percentage, which has nothing to
+ *         refer to.
+ */
+const lengthOfHeight = (
+	{ layoutHeight, layoutHeightUnits }: ImageSliderAttributes,
+	device: Device
+) => {
+	const devices: Device[] = [ 'Mobile', 'Tablet', 'Desktop' ];
+	const from = devices
+		.slice( devices.indexOf( device ) )
+		.find( ( name ) => layoutHeight?.[ name ] );
+	const unit = from && ( layoutHeightUnits?.[ from ] || 'px' );
+	return from && unit !== '%'
+		? `${ layoutHeight[ from ] }${ unit }`
+		: DEFAULT_HEIGHT;
+};
+
+/**
  * The size of the box around the image on one device: its ratio or its height.
  *
  * @param attributes Block attributes.
  * @param device     `Desktop`, `Tablet` or `Mobile`.
- * @return CSS declarations, or an empty string in a vertical slider, where the
+ * @return CSS declarations, or an empty string on a vertical device, where the
  *         height of the slider decides.
  */
 const boxSizeDeclarations = (
 	attributes: ImageSliderAttributes,
 	device: Device
 ) => {
-	if ( isVertical( attributes ) ) {
+	const vertical = verticalDevices( attributes );
+	if ( vertical[ device ] ) {
 		return '';
 	}
 	const ratio = ratioDeclarations( attributes, device );
@@ -79,8 +107,11 @@ const boxSizeDeclarations = (
 
 	const larger =
 		device === 'Mobile' ? 'Tablet' : device === 'Tablet' && 'Desktop';
-	if ( larger && ratioDeclarations( attributes, larger ) ) {
-		// The rule of the larger device sets a ratio and no height.
+	if (
+		larger &&
+		( vertical[ larger ] || ratioDeclarations( attributes, larger ) )
+	) {
+		// The larger device has a ratio or is vertical, and sets no height.
 		const height =
 			ownHeight ||
 			heightOf( larger ) ||
@@ -146,7 +177,8 @@ const verticalHeightDeclaration = (
  * The slide width and the gap before Swiper starts, for a slider whose height
  * follows from the width, or whose slides have their natural width: those need
  * the gap. The values are the ones save.js gives Swiper. A vertical slider needs
- * both for its height, and one with rows needs them and the number of rows.
+ * both for its height, and one with rows needs them and the number of rows. Few
+ * slides need them to stand in the middle from the start.
  *
  * @param attributes Block attributes.
  * @param device     `Desktop`, `Tablet` or `Mobile`.
@@ -166,7 +198,8 @@ const preInitDeclarations = (
 		! hasRatio &&
 		! autoWidthOf( attributes.carouselAutoWidth ) &&
 		! vertical &&
-		! rows
+		! rows &&
+		! centersFewSlides( attributes )
 	) {
 		return '';
 	}
@@ -183,7 +216,7 @@ const preInitDeclarations = (
 	return `${ preInitProperties( perView, gap ) }${
 		rows ? ` --gslider-rows: ${ rows[ device ] };` : ''
 	}${
-		vertical
+		verticalDevices( attributes )[ device ]
 			? verticalHeightDeclaration( attributes, device, perView, gap )
 			: ''
 	}`;
@@ -229,7 +262,13 @@ const imageFitRules = ( attributes: ImageSliderAttributes, device: Device ) => {
             height: 100%;
         }
         ${ box } .gslider-image-item > img,
-        ${ box } .gslider-image-link > img {
+        ${ box } .gslider-image-link > img${
+			hasDeviceImage( attributes.images )
+				? `,
+        ${ box } .gslider-image-item > picture > img,
+        ${ box } .gslider-image-link > picture > img`
+				: ''
+		} {
             ${ declarations }
         }
 	`;
@@ -271,7 +310,11 @@ const loopingVideoRules = (
         ${ box } {
             height: 100%;
         }
-        ${ box } > img${ isCover ? `,\n        ${ video }` : '' } {
+        ${ box } > img${
+			hasDeviceImage( images )
+				? `,\n        ${ box } > picture > img`
+				: ''
+		}${ isCover ? `,\n        ${ video }` : '' } {
             ${ fit }
         }`
 			: ''
@@ -286,5 +329,6 @@ export {
 	preInitDeclarations,
 	imageFitDeclarations,
 	imageFitRules,
+	lengthOfHeight,
 	loopingVideoRules,
 };

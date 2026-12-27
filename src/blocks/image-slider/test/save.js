@@ -96,6 +96,111 @@ describe( 'Image Slider save', () => {
 		}
 	);
 
+	describe( 'the options of the lightbox', () => {
+		const ZOOM_OFF = { Desktop: false, Tablet: true, Mobile: true };
+		const optionsWith = ( settings, image = {} ) =>
+			wrapperWith( image, {
+				enableLightbox: ALL_DEVICES,
+				...settings,
+			} ).dataset.lightboxOptions;
+
+		it.each( [
+			[ 'the defaults', {} ],
+			[
+				'the lightbox off',
+				{ lightboxZoom: ZOOM_OFF, enableLightbox: {} },
+			],
+			[
+				'values that cannot be read',
+				{
+					lightboxCaption: { Desktop: 'big', Tablet: null },
+					lightboxCounter: null,
+					lightboxZoom: { Desktop: 'false', Tablet: 0, Mobile: '' },
+				},
+			],
+		] )( 'are not saved with %s', ( name, settings ) => {
+			expect( optionsWith( settings ) ).toBeUndefined();
+		} );
+
+		it( 'are not saved without an image that opens it', () => {
+			const settings = { lightboxZoom: ZOOM_OFF };
+			const video = {
+				videoSource: 'youtube',
+				videoExternalId: 'dQw4w9WgXcQ',
+			};
+			expect( optionsWith( settings, video ) ).toBeUndefined();
+			expect( optionsWith( settings ) ).toBeDefined();
+		} );
+
+		it( 'are saved together, each for every device', () => {
+			expect( optionsWith( { lightboxZoom: ZOOM_OFF } ) ).toBe(
+				JSON.stringify( {
+					caption: { Desktop: '', Tablet: '', Mobile: '' },
+					counter: { Desktop: true, Tablet: true, Mobile: true },
+					thumbnails: { Desktop: true, Tablet: true, Mobile: true },
+					zoom: ZOOM_OFF,
+				} )
+			);
+		} );
+
+		it.each( [
+			[
+				'lightboxFullscreen',
+				'fullscreen',
+				{ Desktop: true, Tablet: true, Mobile: false },
+			],
+			[
+				'lightboxSlideshow',
+				'slideshow',
+				{ Desktop: true, Tablet: false, Mobile: false },
+			],
+		] )( 'have %s only when it is changed', ( attribute, key, value ) => {
+			const settings = { lightboxZoom: ZOOM_OFF };
+			const before = JSON.parse( optionsWith( settings ) );
+			expect( before ).not.toHaveProperty( key );
+			const after = optionsWith( { ...settings, [ attribute ]: value } );
+			// After the four others, which stay as they are.
+			expect( after ).toBe(
+				JSON.stringify( { ...before, [ key ]: value } )
+			);
+			expect(
+				Object.keys(
+					JSON.parse( optionsWith( { [ attribute ]: value } ) )
+				)
+			).toEqual( [ 'caption', 'counter', 'thumbnails', 'zoom', key ] );
+		} );
+
+		it( 'have the two buttons in a fixed order', () => {
+			expect(
+				Object.keys(
+					JSON.parse(
+						optionsWith( {
+							lightboxSlideshow: ALL_DEVICES,
+							lightboxFullscreen: {},
+							lightboxZoom: ZOOM_OFF,
+						} )
+					)
+				)
+			).toEqual( [
+				'caption',
+				'counter',
+				'thumbnails',
+				'zoom',
+				'slideshow',
+			] );
+			expect(
+				optionsWith( {
+					lightboxSlideshow: ALL_DEVICES,
+					lightboxFullscreen: {
+						Desktop: false,
+						Tablet: false,
+						Mobile: false,
+					},
+				} )
+			).toMatch( /"fullscreen":.*"slideshow":/ );
+		} );
+	} );
+
 	it.each( [
 		[ 'a custom link', { enableimageLinks: true } ],
 		[ 'the lightbox', { enableLightbox: ALL_DEVICES } ],
@@ -471,6 +576,33 @@ describe( 'Image Slider save', () => {
 			}
 		);
 
+		it.each( [
+			[ 'of a marquee', { carouselMode: 'marquee' } ],
+			[ 'of one slide', slides( {} ) ],
+			[
+				'with rows everywhere',
+				{ carouselRows: { Desktop: 2, Tablet: 2, Mobile: 2 } },
+			],
+			[ 'on a phone', { showThumbnails: { Mobile: true } } ],
+			[
+				'with an unknown place',
+				{ thumbnailPosition: { Desktop: 'x' } },
+			],
+		] )( 'has no side %s', ( name, changes ) => {
+			const left = { Desktop: 'left', Tablet: 'left', Mobile: 'left' };
+			const wrapper = wrapperWith(
+				{},
+				{
+					...slides( {}, {} ),
+					showThumbnails: ALL_DEVICES,
+					thumbnailPosition: left,
+					...changes,
+				}
+			);
+			expect( wrapper.className ).not.toMatch( /is-thumbs/ );
+			expect( wrapper.outerHTML ).not.toMatch( /&quot;vertical&quot;/ );
+		} );
+
 		it( 'names every thumbnail and saves nothing the browser sets', () => {
 			const strip = wrapperWith(
 				{},
@@ -549,4 +681,70 @@ describe( 'Image Slider save', () => {
 			expect( element.querySelector( 'a img' ).alt ).toBe( text );
 		}
 	);
+
+	describe( 'an image of its own for tablets and phones', () => {
+		const DEVICE_IMAGES = {
+			tabletImageUrl: 'https://example.com/tablet.jpg?a=1&b=2',
+			tabletImageId: 2,
+			mobileImageUrl: 'https://example.com/phone.jpg',
+			mobileImageId: 3,
+		};
+		const video = {
+			videoSource: 'file',
+			videoFileUrl: 'https://example.com/film.mp4',
+		};
+
+		it.each( [
+			[ 'a plain image', {}, {} ],
+			[
+				'a linked image',
+				{ link: 'https://example.com/page' },
+				{ enableimageLinks: true },
+			],
+			[ 'a lightbox image', {}, { enableLightbox: ALL_DEVICES } ],
+			[ 'the poster of a video', video, {} ],
+			[
+				'the image under a looping video',
+				{ ...video, videoPlayback: 'background' },
+				{},
+			],
+		] )( 'puts %s in a picture element', ( name, image, settings ) => {
+			const plain = wrapperWith( image, settings );
+			const wrapper = wrapperWith(
+				{ ...image, ...DEVICE_IMAGES },
+				settings
+			);
+			const picture = wrapper.querySelector( 'picture' );
+			expect( picture.attributes ).toHaveLength( 0 );
+			expect(
+				[ ...picture.querySelectorAll( 'source' ) ].map( ( source ) => [
+					source.media,
+					source.getAttribute( 'srcset' ),
+				] )
+			).toEqual( [
+				[ '(max-width: 767px)', DEVICE_IMAGES.mobileImageUrl ],
+				[ '(max-width: 1024px)', DEVICE_IMAGES.tabletImageUrl ],
+			] );
+
+			// Nothing else is different, the address in the lightbox link too.
+			picture.replaceWith( picture.lastElementChild );
+			expect( wrapper.innerHTML ).toBe( plain.innerHTML );
+		} );
+
+		it( 'prints sources the content filter of WordPress keeps', () => {
+			expect(
+				serializedBlock( metadata.name, {
+					images: [
+						{
+							id: 1,
+							url: 'https://example.com/1.jpg',
+							...DEVICE_IMAGES,
+						},
+					],
+				} )
+			).toContain(
+				'<picture><source media="(max-width: 767px)" srcset="https://example.com/phone.jpg"/>'
+			);
+		} );
+	} );
 } );

@@ -4,7 +4,7 @@
 
 import { boxSizeDeclarations, DEFAULT_HEIGHT } from './helpers';
 import type { Device, ImageSliderAttributes } from '../types';
-import { isVertical } from '../vertical';
+import { verticalDevices } from '../vertical';
 
 /**
  * The height or the ratio of the image on one device while the caption is below it.
@@ -26,17 +26,19 @@ const buildCaptionBelow = (
 		boxSizeDeclarations( attributes, device ) ||
 		( device === 'Desktop' && `height: ${ DEFAULT_HEIGHT };` );
 
-	// In a vertical slider the image gets the room the caption leaves.
+	// On a vertical device the image gets the room the caption leaves.
 	if (
 		imageCaptionPosition !== 'below' ||
 		! size ||
-		isVertical( attributes )
+		verticalDevices( attributes )[ device ]
 	) {
 		return '';
 	}
 
+	const wrapper = `.${ blockId }.gslider-image-slider-wrapper`;
+
 	return `
-        .${ blockId }.gslider-image-slider-wrapper.is-caption-below .gslider-image-slider-content-wrapper .gslider-image-item {
+        ${ wrapper }.is-caption-below .gslider-image-slider-content-wrapper .gslider-image-item {
             ${ size }
         }
 	`;

@@ -35,8 +35,12 @@ export interface SlideVideo {
 	videoExternalId: string;
 	videoFileUrl?: string;
 	videoFileId?: number;
-	/** Only for a file. */
+	/** Only for a file, as the captions. */
 	videoPlayback?: string;
+	videoCaptionsUrl?: string;
+	videoCaptionsId?: number;
+	videoCaptionsLang?: string;
+	videoCaptionsLabel?: string;
 }
 
 export type Poster = Pick< SliderImage, 'id' | 'url' | 'alt' >;
@@ -52,8 +56,19 @@ export const withVideo = (
 	slide: SliderImage,
 	video: SlideVideo
 ): SliderImage => {
-	const { videoFileUrl, videoFileId, videoPlayback, ...others } = slide;
+	const {
+		videoFileUrl,
+		videoFileId,
+		videoPlayback,
+		videoCaptionsUrl,
+		videoCaptionsId,
+		videoCaptionsLang,
+		videoCaptionsLabel,
+		...others
+	} = slide;
 	const { videoSource } = video;
+	const lang = video.videoCaptionsLang?.trim();
+	const label = video.videoCaptionsLabel?.trim();
 	const isExternal = videoSource === 'youtube' || videoSource === 'vimeo';
 	return {
 		...others,
@@ -66,6 +81,15 @@ export const withVideo = (
 			// A video that a click starts has no such key.
 			...( video.videoPlayback && {
 				videoPlayback: video.videoPlayback,
+			} ),
+			// Without a file nothing is left of its captions.
+			...( video.videoCaptionsUrl && {
+				videoCaptionsUrl: video.videoCaptionsUrl,
+				...( video.videoCaptionsId && {
+					videoCaptionsId: video.videoCaptionsId,
+				} ),
+				...( lang && { videoCaptionsLang: lang } ),
+				...( label && { videoCaptionsLabel: label } ),
 			} ),
 		} ),
 	};

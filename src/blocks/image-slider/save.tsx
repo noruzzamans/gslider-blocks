@@ -8,9 +8,17 @@ import PlayPauseButton from '@Carousel/PlayPauseButton';
 import { slidesPerGroup, stepsOf } from '@Carousel/slidesPerStep';
 import renderSVG from '@Utils/savedIcon';
 import captionClasses from './captionClasses';
-import { hasImageOverlay } from './imageOverlay';
+import { captionsData, captionsTrack } from './captionsFile';
+import { splitClasses } from './captionSplit';
+import { withDeviceImages } from './deviceImages';
+import { hasImageOverlay, slideOverlayClass } from './imageOverlay';
+import { lightboxOptionsToSave } from './lightboxOptions';
+import { centersFewSlides } from './fewSlides';
+import { FILL_LOOP, fillsLoop } from './fillLoop';
 import { isMarquee, withMarquee } from './marquee';
+import { NAMES, namesClass, withNames } from './names';
 import { showsPlayPause } from './playPause';
+import presetClass from './presetClass';
 import { FREE_DRAG, usesFreeDrag } from './freeDrag';
 import showsProgressLine from './progressLine';
 import { slideRows, withRows } from './rows';
@@ -18,13 +26,15 @@ import { effectToSave } from './slideEffect';
 import { hasSlowZoom } from './slowZoom';
 import slideButton from './slideButton';
 import slideKey from './slideKey';
+import { sideThumbs, sideThumbsClasses } from './thumbnailSide';
 import renderThumbnailStrip from './thumbnailStrip';
 import {
 	hasBackgroundVideo,
 	isBackgroundVideo,
 	isFileVideo,
 } from './videoFile';
-import { isVertical, withVertical } from './vertical';
+import { isUnfold, withUnfold } from './unfold';
+import { isVertical, verticalClasses, withVertical } from './vertical';
 import visibleSlides from './visibleSlides';
 import type { Device, SaveProps, SliderImage } from './types';
 
@@ -46,10 +56,14 @@ const isVideo = ( item: SliderImage ) =>
 	isExternalVideo( item ) ||
 	( isFileVideo( item ) && ! isBackgroundVideo( item ) );
 
-export default function Save( { attributes: chosen }: SaveProps ) {
+export default function Save( { attributes: stored }: SaveProps ) {
+	const chosen = withUnfold( stored );
 	const vertical = isVertical( chosen );
-	const attributes = withRows( withVertical( withMarquee( chosen ) ) );
+	const attributes = withNames(
+		withRows( withVertical( withMarquee( chosen ) ) )
+	);
 	const rows = slideRows( attributes );
+	const centersFew = centersFewSlides( chosen );
 	const {
 		blockId,
 		carouselAutoWidth,
@@ -145,9 +159,15 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 			hasSlowZoom( attributes ) ? ' has-ken-burns' : ''
 		}${ autoWidthClasses( autoWidth ) }${
 			isMarquee( attributes ) ? ' is-mode-marquee' : ''
-		}${ vertical ? ' is-direction-vertical' : '' }${
+		}${ verticalClasses( chosen ) }${
 			hasImageOverlay( attributes ) ? ' has-image-overlay' : ''
-		}${ rows ? ' has-rows' : '' }`,
+		}${ rows ? ' has-rows' : '' }${
+			thumbnailStrip ? sideThumbsClasses( sideThumbs( attributes ) ) : ''
+		}${ splitClasses( attributes ) }${
+			centersFew ? ' has-few-centered' : ''
+		}${ fillsLoop( attributes ) ? ` ${ FILL_LOOP }` : '' }${
+			isUnfold( attributes ) ? ' is-mode-unfold' : ''
+		}${ namesClass( attributes ) }${ presetClass( chosen ) }`,
 		...( globalID ? { id: globalID } : {} ),
 	} );
 
@@ -185,6 +205,14 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 	const lightboxDevices = [ 'Desktop', 'Tablet', 'Mobile' ]
 		.filter( ( device ) => enableLightbox?.[ device as Device ] === true )
 		.join( ' ' );
+
+	// Only with an image that opens it, and with a choice that is not the default.
+	const lightboxOptions =
+		lightboxDevices &&
+		shownImages.some(
+			( item ) => ! isVideo( item ) && ! isBackgroundVideo( item )
+		) &&
+		lightboxOptionsToSave( attributes );
 
 	// Printed only with a looping video, and only when it is not the default.
 	const hasLoopingVideo = hasBackgroundVideo( images );
@@ -308,7 +336,7 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 			el: blockId
 				? `.${ blockId } .swiper-pagination-image-slider`
 				: '.swiper-pagination-image-slider',
-			type: paginationType,
+			type: paginationType === NAMES ? 'bullets' : paginationType,
 			dynamicBullets:
 				paginationType === 'bullets' ? dynamicBullets : false,
 			clickable: true,
@@ -328,6 +356,7 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 			direction: 'vertical',
 			touchReleaseOnEdges: true,
 		} ),
+		...( centersFew && { centerInsufficientSlides: true } ),
 	} );
 
 	/**
@@ -360,11 +389,14 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 		if ( isBackgroundVideo( item ) ) {
 			return (
 				<div className="gslider-autoplay-video-box">
-					<img
-						src={ item.url }
-						alt={ altOf( item, 'image', false ) }
-						loading={ enableLazyLoad ? 'lazy' : undefined }
-					/>
+					{ withDeviceImages(
+						item,
+						<img
+							src={ item.url }
+							alt={ altOf( item, 'image', false ) }
+							loading={ enableLazyLoad ? 'lazy' : undefined }
+						/>
+					) }
 					{ /* view.js plays it */ }
 					<video
 						className="gslider-autoplay-video"
@@ -374,7 +406,9 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 						playsInline
 						preload="none"
 						aria-hidden="true"
-					/>
+					>
+						{ captionsTrack( item ) }
+					</video>
 				</div>
 			);
 		}
@@ -389,14 +423,18 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 							? item.videoFileUrl
 							: item.videoExternalId
 					}
+					{ ...captionsData( item ) }
 				>
 					{ /* Facade only, view.js loads the player on play click */ }
-					<img
-						className="gslider-embed-video-poster"
-						src={ item.url }
-						alt={ altOf( item, 'video', false ) }
-						loading={ enableLazyLoad ? 'lazy' : undefined }
-					/>
+					{ withDeviceImages(
+						item,
+						<img
+							className="gslider-embed-video-poster"
+							src={ item.url }
+							alt={ altOf( item, 'video', false ) }
+							loading={ enableLazyLoad ? 'lazy' : undefined }
+						/>
+					) }
 					<button
 						type="button"
 						className="gslider-embed-video-play"
@@ -420,11 +458,14 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 							'data-image-link-rel': imageLinkRel,
 						} ) }
 				>
-					<img
-						src={ item.url }
-						alt={ altOf( item, 'image', true ) }
-						loading={ enableLazyLoad ? 'lazy' : undefined }
-					/>
+					{ withDeviceImages(
+						item,
+						<img
+							src={ item.url }
+							alt={ altOf( item, 'image', true ) }
+							loading={ enableLazyLoad ? 'lazy' : undefined }
+						/>
+					) }
 				</a>
 			);
 		}
@@ -438,18 +479,24 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 						rel={ imageLinkRel }
 						className="gslider-image-link"
 					>
-						<img
-							src={ item.url }
-							alt={ altOf( item, 'image', true ) }
-							loading={ enableLazyLoad ? 'lazy' : undefined }
-						/>
+						{ withDeviceImages(
+							item,
+							<img
+								src={ item.url }
+								alt={ altOf( item, 'image', true ) }
+								loading={ enableLazyLoad ? 'lazy' : undefined }
+							/>
+						) }
 					</a>
 				) : (
-					<img
-						src={ item.url }
-						alt={ altOf( item, 'image', false ) }
-						loading={ enableLazyLoad ? 'lazy' : undefined }
-					/>
+					withDeviceImages(
+						item,
+						<img
+							src={ item.url }
+							alt={ altOf( item, 'image', false ) }
+							loading={ enableLazyLoad ? 'lazy' : undefined }
+						/>
+					)
 				) }
 			</>
 		);
@@ -497,6 +544,9 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 			{ ...( lightboxDevices && {
 				'data-slide-lightbox': lightboxDevices,
 			} ) }
+			{ ...( lightboxOptions && {
+				'data-lightbox-options': lightboxOptions,
+			} ) }
 			{ ...( hasLoopingVideo &&
 				videoDevices.length < 3 && {
 					'data-autoplay-video-devices': videoDevices.join( ' ' ),
@@ -530,7 +580,10 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 						>
 							<div className="gslider-image-slider-content-wrapper">
 								<div
-									className="gslider-image-item"
+									className={ `gslider-image-item${ slideOverlayClass(
+										images,
+										item
+									) }` }
 									data-hover-effect={ imageLinkHoverEffect }
 								>
 									{ renderItemMedia( item ) }
@@ -542,6 +595,16 @@ export default function Save( { attributes: chosen }: SaveProps ) {
 								</div>
 								{ renderCaption( item ) }
 							</div>
+							{ isUnfold( attributes ) &&
+								anyCaptionEnabled &&
+								item.caption && (
+									<span
+										className="gslider-image-slider-door-name"
+										aria-hidden="true"
+									>
+										{ item.caption }
+									</span>
+								) }
 						</div>
 					) ) }
 				</div>

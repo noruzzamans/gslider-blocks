@@ -3,7 +3,11 @@ import { holdFocus, moveFocus } from '../../src/core/focus.js';
 
 // Firefox and Safari send no `focusout` for an element that is taken away, and
 // neither does jsdom. The first test makes sure of it.
-const later = () => new Promise( ( done ) => setTimeout( done, 5 ) );
+// Its timer starts after the one of the code, however busy the machine is.
+const later = async () => {
+	await Promise.resolve();
+	await new Promise( ( done ) => setTimeout( done, 5 ) );
+};
 const add = ( parent: Element, name = 'button' ) =>
 	parent.appendChild( document.createElement( name ) );
 let dialog: HTMLElement;

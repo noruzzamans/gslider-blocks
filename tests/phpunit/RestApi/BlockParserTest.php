@@ -726,6 +726,7 @@ class BlockParserTest {
 		$this->test_image_slider_missing_devices();
 		$this->test_image_slider_hidden_slides();
 		$this->test_image_slider_marquee();
+		$this->test_image_slider_unfold();
 		$this->test_post_carousel_normalization();
 		$this->test_post_carousel_host_post_context_and_restoration();
 		$this->test_product_carousel_without_woocommerce();
@@ -929,16 +930,25 @@ class BlockParserTest {
 						'videoPlayback' => 'loud',
 					],
 					[
-						'id'               => 9,
-						'url'              => 'https://example.com/film.jpg',
-						'videoSource'      => 'file',
-						'videoFileUrl'     => 'https://example.com/film.mp4',
-						'videoFileId'      => '12',
-						'videoPlayback'    => 'background',
-						'buttonText'       => '<b>Shop</b> now',
-						'buttonLink'       => 'https://example.com/shop?a=1&b=2',
-						'buttonTargetLink' => true,
-						'buttonNofollow'   => '1',
+						'id'                 => 9,
+						'url'                => 'https://example.com/film.jpg',
+						'videoSource'        => 'file',
+						'videoFileUrl'       => 'https://example.com/film.mp4',
+						'videoFileId'        => '12',
+						'videoPlayback'      => 'background',
+						'videoCaptionsUrl'   => 'https://example.com/film.vtt',
+						'videoCaptionsId'    => '33',
+						'videoCaptionsLang'  => 'en',
+						'videoCaptionsLabel' => '<b>English</b>',
+						'buttonText'         => '<b>Shop</b> now',
+						'buttonLink'         => 'https://example.com/shop?a=1&b=2',
+						'buttonTargetLink'   => true,
+						'buttonNofollow'     => '1',
+						'overlayColor'       => '<b>#00000080</b>',
+						'tabletImageUrl'     => 'https://example.com/film-tablet.jpg?a=1&b=2',
+						'tabletImageId'      => '21',
+						'mobileImageUrl'     => 'javascript:alert(1)',
+						'mobileImageId'      => 22,
 					],
 				],
 			],
@@ -953,6 +963,12 @@ class BlockParserTest {
 		$this->assert_true( [ '', '', '', 'background' ] === array_column( $image['slides'], 'videoPlayback' ), 'a looping video is marked, and no other value gets out' );
 		$this->assert_true( [ 'my-photo-4', '', '', '' ] === array_column( $image['slides'], 'slideHash' ), 'the anchor of a slide is cleaned, and empty without the key' );
 		$this->assert_true( [ false, true, true, false ] === array_column( $image['slides'], 'altDecorative' ), 'altDecorative is always a boolean, false without the key' );
+
+		$captions = static function ( array $slide ): array {
+			return [ $slide['videoCaptionsUrl'], $slide['videoCaptionsId'], $slide['videoCaptionsLang'], $slide['videoCaptionsLabel'] ];
+		};
+		$this->assert_true( [ 'https://example.com/film.vtt', 33, 'en', 'English' ] === $captions( $image['slides'][3] ), 'the captions of a video file reach decoupled consumers as a URL, a number and plain texts' );
+		$this->assert_true( [ '', 0, '', '' ] === $captions( $image['slides'][0] ), 'a slide without captions has empty keys' );
 
 		$button = static function ( array $slide ): array {
 			return array_intersect_key( $slide, array_flip( [ 'buttonText', 'buttonLink', 'buttonTargetLink', 'buttonNofollow', 'buttonSponsored' ] ) );
@@ -978,6 +994,9 @@ class BlockParserTest {
 			'a slide without a button has empty keys'
 		);
 		$this->assert_true( '' === $image['slides'][1]['buttonLink'], 'a script is no button link' );
+		$this->assert_true( [ '', '', '', '#00000080' ] === array_column( $image['slides'], 'overlayColor' ), 'the overlay color of a slide is plain text, and empty without the key' );
+		$this->assert_true( [ '', '', '', 'https://example.com/film-tablet.jpg?a=1&b=2' ] === array_column( $image['slides'], 'tabletImageUrl' ) && [ 0, 0, 0, 21 ] === array_column( $image['slides'], 'tabletImageId' ), 'the tablet image of a slide reaches decoupled consumers, and is empty without the keys' );
+		$this->assert_true( '' === $image['slides'][3]['mobileImageUrl'] && 22 === $image['slides'][3]['mobileImageId'], 'a script is no device image' );
 
 		$logo = $this->normalize(
 			[
@@ -1305,6 +1324,36 @@ class BlockParserTest {
 		foreach ( $marquee as $name => $value ) {
 			$this->assert_true( $value === $slider['attrs'][ $name ], "image-slider: {$name} is in the attributes" );
 		}
+	}
+
+	/**
+	 * The Unfold layout has the settings save.tsx prints: one column that rewinds.
+	 *
+	 * @return void
+	 */
+	public function test_image_slider_unfold(): void {
+		$all    = static fn( $value ) => [ 'Desktop' => $value, 'Tablet' => $value, 'Mobile' => $value ];
+		$gap    = [ 'carouselPerColumnGap' => $all( 10 ) ];
+		$stored = $gap + [
+			'carouselMode'      => 'unfold',
+			'carouselPerColumn' => $all( 3 ),
+			'carouselAutoWidth' => $all( true ),
+			'carouselRows'      => $all( 2 ),
+			'slidesPerStep'     => $all( 2 ),
+			'centeredSlides'    => true,
+			'centerFewSlides'   => true,
+			'carouselEffect'    => 'cube',
+			'freeMode'          => true,
+			'carouselDirection' => 'vertical',
+			'infiniteLoop'      => true,
+		];
+		$slider = $this->normalize( $stored, 'gslider-blocks/image-slider' );
+		$plain  = $this->normalize( $gap + [ 'carouselPerColumn' => $all( 1 ), 'infiniteLoop' => false, 'rewind' => true ], 'gslider-blocks/image-slider' );
+		$this->assert_true( $plain['swiperConfig'] === $slider['swiperConfig'], 'image-slider: the Unfold layout has one column that rewinds' );
+		$this->assert_true( 'cube' === $slider['attrs']['carouselEffect'] && $all( 3 ) === $slider['attrs']['carouselPerColumn'], 'image-slider: the stored settings stay in the attributes' );
+		$this->assert_true( [ 'Desktop' => 6, 'Tablet' => 5, 'Mobile' => 6 ] === $slider['attrs']['unfoldDoors'] && [ 'Desktop' => 86, 'Tablet' => 66, 'Mobile' => 58 ] === $slider['attrs']['unfoldClosedSize'], 'image-slider: the numbers of the doors are in the attributes' );
+		$ends = $this->normalize( [ 'infiniteLoop' => false, 'rewind' => false ] + $stored, 'gslider-blocks/image-slider' )['swiperConfig'];
+		$this->assert_true( false === $ends['loop'] && empty( $ends['rewind'] ), 'image-slider: the doors end without a loop and Rewind' );
 	}
 
 	/**
@@ -2009,6 +2058,21 @@ class BlockParserTest {
 		$this->assert_true( null === $drags( $free + [ 'carouselMode' => 'marquee' ] ), 'image-slider: no free drag in a marquee' );
 		$this->assert_true( null === $drags( [] ), 'image-slider: no free drag by default' );
 
+		$few     = [ 'centerFewSlides' => true, 'infiniteLoop' => false, 'carouselPerColumn' => [ 'Desktop' => 3, 'Tablet' => 2, 'Mobile' => 1 ] ];
+		$centers = fn( array $attrs ) => $this->normalize( $attrs, 'gslider-blocks/image-slider' )['swiperConfig']['centerInsufficientSlides'] ?? null;
+		$this->assert_true( true === $centers( $few ), 'image-slider: few slides stand in the middle' );
+		$this->assert_true( true === $centers( [ 'carouselDirection' => 'vertical' ] + $few ), 'image-slider: few slides of a vertical slider too' );
+		$this->assert_true( true === $centers( [ 'carouselEffect' => 'fade' ] + $few ), 'image-slider: few slides with an effect that runs as slide' );
+		foreach ( [ [ 'centerFewSlides' => false ], [ 'centerFewSlides' => 'true' ], [ 'infiniteLoop' => true ], [ 'centeredSlides' => true ], [ 'carouselMode' => 'marquee' ], [ 'carouselRows' => [ 'Desktop' => 1, 'Tablet' => 2, 'Mobile' => 1 ] ], [ 'carouselPerColumn' => [ 'Desktop' => 1, 'Tablet' => 1, 'Mobile' => 1 ], 'carouselEffect' => 'fade' ] ] as $change ) {
+			$this->assert_true( null === $centers( $change + $few ), 'image-slider: few slides stay where they are with ' . json_encode( $change ) );
+		}
+
+		$names = $this->normalize( [ 'paginationType' => 'names', 'dynamicBullets' => true ], 'gslider-blocks/image-slider' )['swiperConfig']['pagination'];
+		$this->assert_true( 'bullets' === $names['type'] && false === $names['dynamicBullets'], 'image-slider: a list of names is made of plain bullets' );
+		foreach ( [ 'bullets', 'fraction', 'progressbar' ] as $type ) {
+			$this->assert_true( $type === $this->normalize( [ 'paginationType' => $type ], 'gslider-blocks/image-slider' )['swiperConfig']['pagination']['type'], 'image-slider: the pagination type ' . $type );
+		}
+
 		$vertical = [
 			'carouselDirection' => 'vertical',
 			'carouselPerColumn' => [ 'Desktop' => 2, 'Tablet' => 1, 'Mobile' => 1 ],
@@ -2022,9 +2086,20 @@ class BlockParserTest {
 		$this->assert_true( [ 1.0, 1.0, 2.0 ] === array_column( $config['breakpoints'], 'slidesPerView' ), 'image-slider: no natural width in a vertical slider' );
 		$config = $this->normalize( [ 'mousewheelControl' => false ] + $vertical, 'gslider-blocks/image-slider' )['swiperConfig'];
 		$this->assert_true( false === $config['mousewheel'], 'image-slider: vertical without the mouse wheel' );
-		foreach ( [ [ 'carouselEffect' => 'coverflow' ], [ 'carouselEffect' => 'creative' ], [ 'carouselMode' => 'marquee' ], [ 'carouselDirection' => 'up' ] ] as $change ) {
+		$this->assert_true( [] === array_column( $config['breakpoints'], 'direction' ), 'image-slider: no direction per device when all are vertical' );
+		$by_device = [
+			'carouselVerticalDevices' => [ 'Mobile' => false ],
+			'carouselAutoWidth'       => [ 'Desktop' => true, 'Mobile' => true ],
+			'carouselRows'            => [ 'Desktop' => 2, 'Tablet' => 2, 'Mobile' => 1 ],
+		] + $vertical;
+		$config    = $this->normalize( $by_device, 'gslider-blocks/image-slider' )['swiperConfig'];
+		$this->assert_true( 'vertical' === $config['direction'] && [ 'horizontal', 'vertical', 'vertical' ] === array_column( $config['breakpoints'], 'direction' ), 'image-slider: the direction of each device' );
+		$this->assert_true( [ 'auto', 1.0, 2.0 ] === array_column( $config['breakpoints'], 'slidesPerView' ) && [] === array_column( $config['breakpoints'], 'grid' ), 'image-slider: natural width on the horizontal device, no rows on the others' );
+		$config = $this->normalize( [ 'carouselRows' => [ 'Desktop' => 2, 'Tablet' => 2, 'Mobile' => 2 ], 'carouselAutoWidth' => [] ] + $by_device, 'gslider-blocks/image-slider' )['swiperConfig'];
+		$this->assert_true( 'vertical' === $config['direction'] && [ 2, 1, 1 ] === array_column( array_column( $config['breakpoints'], 'grid' ), 'rows' ), 'image-slider: rows on the horizontal device' );
+		foreach ( [ [ 'carouselVerticalDevices' => [ 'Desktop' => false, 'Tablet' => false, 'Mobile' => false ] ], [ 'carouselEffect' => 'coverflow' ], [ 'carouselEffect' => 'creative' ], [ 'carouselMode' => 'marquee' ], [ 'carouselDirection' => 'up' ] ] as $change ) {
 			$config = $this->normalize( $change + $vertical, 'gslider-blocks/image-slider' )['swiperConfig'];
-			$this->assert_true( ! isset( $config['direction'] ) && ! isset( $config['touchReleaseOnEdges'] ) && true === $config['mousewheel'] && true === $config['pagination']['dynamicBullets'] && ! isset( $config['pagination']['progressbarOpposite'] ), 'image-slider: horizontal with ' . implode( ' ', $change ) );
+			$this->assert_true( ! isset( $config['direction'] ) && ! isset( $config['touchReleaseOnEdges'] ) && true === $config['mousewheel'] && true === $config['pagination']['dynamicBullets'] && ! isset( $config['pagination']['progressbarOpposite'] ), 'image-slider: horizontal with ' . json_encode( $change ) );
 		}
 
 		$rows   = [
@@ -2047,6 +2122,14 @@ class BlockParserTest {
 			$config = $this->normalize( $change + $rows, 'gslider-blocks/image-slider' )['swiperConfig'];
 			$this->assert_true( [] === $grid( $change + $rows ) && true === $config['loop'], 'image-slider: no rows with ' . implode( ' ', array_keys( $change ) ) );
 		}
+
+		$all_on   = [ 'Desktop' => true, 'Tablet' => true, 'Mobile' => true ];
+		$zoom     = [ 'Desktop' => false, 'Tablet' => true, 'Mobile' => true ];
+		$lightbox = $this->normalize( [ 'lightboxZoom' => $zoom ], 'gslider-blocks/image-slider' )['attrs'];
+		$this->assert_true( [ 'Desktop' => '', 'Tablet' => '', 'Mobile' => '' ] === $lightbox['lightboxCaption'] && $all_on === $lightbox['lightboxCounter'] && $all_on === $lightbox['lightboxThumbnails'] && $zoom === $lightbox['lightboxZoom'], 'image-slider: the settings of the lightbox, saved or default' );
+		$fullscreen = [ 'Desktop' => true, 'Tablet' => true, 'Mobile' => false ];
+		$lightbox   = $this->normalize( [ 'lightboxFullscreen' => $fullscreen ], 'gslider-blocks/image-slider' )['attrs'];
+		$this->assert_true( $fullscreen === $lightbox['lightboxFullscreen'] && [ 'Desktop' => false, 'Tablet' => false, 'Mobile' => false ] === $lightbox['lightboxSlideshow'], 'image-slider: the buttons of the lightbox, saved or default' );
 
 		// Logo Carousel: item URLs and a per-device URL map.
 		$logo = $this->normalize(

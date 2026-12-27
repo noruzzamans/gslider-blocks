@@ -107,6 +107,22 @@
 				background: #46b450 !important;
 			}
 
+			// Has something set that the slide does not show here.
+			&.is-in-use {
+				position: relative;
+
+				&::after {
+					content: "";
+					position: absolute;
+					inset-block-end: 3px;
+					inset-inline-end: 3px;
+					width: 7px;
+					height: 7px;
+					border-radius: 50%;
+					background: #72aee6;
+				}
+			}
+
 			// Move button - white/grey on hover
 			&.gslider-image-move-btn:hover {
 				background: rgba(255, 255, 255, 0.3) !important;
@@ -122,6 +138,27 @@
 
 	.swiper-slide:hover .gslider-image-action-toolbar {
 		opacity: 1;
+	}
+
+	// Not on a closed door, which only opens.
+	.swiper-slide > [inert] .gslider-image-action-toolbar {
+		display: none;
+	}
+
+	// Too small to use in the corner. A press there goes to the slide.
+	&[data-transition-style="corner"] .swiper-creative .swiper-slide-active ~ .swiper-slide .gslider-image-action-toolbar:not(:focus-within) {
+		opacity: 0;
+	}
+
+	// The canvas can be narrower than the previewed device, where the media
+	// queries would give the box the size of a horizontal device.
+	&.is-direction-vertical.is-direction-vertical .gslider-image-slider-content-wrapper {
+		aspect-ratio: auto;
+		height: 100%;
+	}
+
+	&.is-direction-vertical.is-caption-below .swiper-slide .gslider-image-slider-content-wrapper .gslider-image-item {
+		aspect-ratio: auto;
 	}
 
 	// Move Up and Move Down.
@@ -154,6 +191,51 @@
 	}
 }
 
+.gslider-slide-order {
+
+	// A long name without spaces, such as that of a file.
+	.gslider-content-order-label {
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+}
+
+.gslider-slide-order-icon {
+	position: relative;
+	display: block;
+	width: 24px;
+	height: 24px;
+	overflow: hidden;
+	border-radius: 2px;
+	background: #ddd;
+
+	img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	// The play mark.
+	&.has-video::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: rgba(0, 0, 0, 0.55);
+	}
+
+	&.has-video::before {
+		content: "";
+		position: absolute;
+		top: 7px;
+		left: 9px;
+		z-index: 1;
+		border: solid transparent;
+		border-width: 5px 0 5px 8px;
+		border-left-color: #fff;
+	}
+}
+
 .gslider-slide-text-field + .gslider-slide-text-field {
 	margin: 16px 0 0;
 }
@@ -183,6 +265,42 @@
 	}
 }
 
+// The popover would lie over the media library.
+.modal-open .gslider-device-images-popover {
+	visibility: hidden;
+}
+
+.gslider-device-images-popover {
+
+	// With a transition the button is still hidden when the library closes and
+	// gives the focus back to it.
+	.gslider-image-control-wrapper .gslider-image-upload-btn,
+	.gslider-image-control-wrapper .gslider-image-control .gslider-image-replace-btn {
+		transition: none;
+	}
+
+	.gslider-device-images-fields {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 16px;
+	}
+
+	.gslider-slide-text-field + .gslider-slide-text-field {
+		margin: 0;
+	}
+
+	.gslider-device-images-help {
+		margin: 16px 0 0;
+		color: #757575;
+		font-size: 12px;
+		line-height: 1.4;
+	}
+
+	.components-notice {
+		margin: 12px 0 0;
+	}
+}
+
 // Buttons in a grid: Aspect Ratio has two with words above rows of four ratios,
 // Image Position has one above the nine points.
 .gslider-alignment-control .gslider-alignment-group-btn {
@@ -205,6 +323,13 @@
 				outline-offset: -2px;
 			}
 		}
+	}
+
+	// These keep the shared look, and show their focus.
+	&.gslider-image-slider-thumbs-position .gslider-alignment-single-btn.components-button:focus-visible,
+	&.gslider-image-slider-lightbox-caption .gslider-alignment-single-btn.components-button:focus-visible {
+		outline: 2px solid var(--wp-admin-theme-color, #3858e9) !important;
+		outline-offset: -2px;
 	}
 
 	&.gslider-image-slider-ratio {

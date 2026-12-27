@@ -44,10 +44,17 @@ export declare const generateBlockInputZod: z.ZodObject<{
         videoPlayback: z.ZodOptional<z.ZodEnum<{
             background: "background";
         }>>;
+        videoCaptionsUrl: z.ZodOptional<z.ZodString>;
+        videoCaptionsId: z.ZodOptional<z.ZodNumber>;
+        videoCaptionsLang: z.ZodOptional<z.ZodString>;
+        videoCaptionsLabel: z.ZodOptional<z.ZodString>;
         buttonLink: z.ZodOptional<z.ZodString>;
         buttonTargetLink: z.ZodOptional<z.ZodBoolean>;
         buttonNofollow: z.ZodOptional<z.ZodBoolean>;
         buttonSponsored: z.ZodOptional<z.ZodBoolean>;
+        overlayColor: z.ZodOptional<z.ZodString>;
+        tabletImageUrl: z.ZodOptional<z.ZodString>;
+        mobileImageUrl: z.ZodOptional<z.ZodString>;
         blocks: z.ZodOptional<z.ZodArray<z.ZodObject<{
             type: z.ZodEnum<{
                 button: "button";

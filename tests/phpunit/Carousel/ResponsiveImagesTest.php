@@ -306,4 +306,58 @@ $GLOBALS['attachment_image_src_mock'] = array( 16 => array( $medium, 0, 0, true 
 gslider_responsive_same( 'A file without a width is not used', $uploads . 'd.jpg', $tag_of( ResponsiveImages::add( $slide( $linked( $uploads . 'd.jpg', 1600, 1000 ) ), $args + array( 'size' => 'medium' ) ) )[0] );
 $GLOBALS['attachment_image_src_mock'] = array();
 
+// The sources of a picture.
+$source  = static function ( string $attributes ): string {
+	return '<source media="(max-width: 767px)" ' . $attributes . '>';
+};
+$picture = static function ( string $sources, string $class = '' ) use ( $uploads ): string {
+	return '<picture>' . $sources . '<img class="' . $class . '" src="' . $uploads . 'b.jpg"></picture>';
+};
+/** Attributes of the first source. */
+$of_source = static function ( string $html ): array {
+	$processor = new WP_HTML_Tag_Processor( $html );
+	$processor->next_tag( 'source' );
+	return array_map( array( $processor, 'get_attribute' ), array( 'srcset', 'sizes', 'width', 'height' ) );
+};
+$phone     = $slide( $picture( $source( 'srcset="' . $uploads . 'a.jpg"' ) ) );
+$html      = ResponsiveImages::add_sources( $phone, $args );
+gslider_responsive_same( 'A source gets the files, sizes, width and height', array( $srcset( 'a' ), '100vw', '1600', '1000' ), $of_source( $html ) );
+gslider_responsive_same( 'and nothing else changes', $phone, str_replace( $srcset( 'a' ), $uploads . 'a.jpg', preg_replace( '/ (sizes|width|height)="[^"]*"/', '', $html ) ) );
+gslider_responsive_same( 'A second run on the sources gives the same', $html, ResponsiveImages::add_sources( $html, $args ) );
+gslider_responsive_same( 'The columns count', $expected, $of_source( ResponsiveImages::add_sources( $phone, $args + array( 'breakpoints' => $three ) ) )[1] );
+gslider_responsive_same( 'An image that covers its box counts with its own shape', 'calc(100vw * 1.6)', $of_source( ResponsiveImages::add_sources( $phone, $args + array( 'covers' => array( array( 'min_width' => 0, 'ratio' => 1 ) ) ) ) )[1] );
+gslider_responsive_same( 'Both sources of a picture', 2, substr_count( ResponsiveImages::add_sources( $slide( $picture( $source( 'srcset="' . $uploads . 'a.jpg"' ) . $source( 'srcset="' . $uploads . 'b.jpg"' ) ) ), $args ), 'sizes=' ) );
+
+$small = $slide( $picture( $source( 'srcset="' . $uploads . 'small.jpg"' ) ) );
+$html  = ResponsiveImages::add_sources( $small, $args );
+gslider_responsive_same( 'A single file keeps its address and gets its width and height', array( $uploads . 'small.jpg', null, '90', '60' ), $of_source( $html ) );
+gslider_responsive_same( 'also after a second run', $html, ResponsiveImages::add_sources( $html, $args ) );
+
+$GLOBALS['attachment_image_src_mock'] = array( 11 => array( $uploads . 'a-150x150.jpg', 150, 150, true ) );
+$html                                 = ResponsiveImages::add_sources( $phone, $args + array( 'size' => 'thumbnail' ) );
+gslider_responsive_same( 'A cropped size gives the file of that size only', array( '150', '150' ), array_slice( $of_source( $html ), 2 ) );
+gslider_responsive_same( 'and none of another shape', false, strpos( $html, '1024x640' ) );
+$GLOBALS['attachment_image_src_mock'] = array();
+
+foreach ( array(
+	'an external source'                  => $slide( $picture( $source( 'srcset="https://example.com/a.jpg"' ) ) ),
+	'a source with a list of files'       => $slide( $picture( $source( 'srcset="' . $uploads . 'a.jpg 1x, ' . $uploads . 'b.jpg 2x"' ) ) ),
+	'a source with a width'               => $slide( $picture( $source( 'srcset="' . $uploads . 'a.jpg 800w"' ) ) ),
+	'a source outside the slides'         => $picture( $source( 'srcset="' . $uploads . 'a.jpg"' ) ) . $slide( 'x' ),
+	'a source of a video'                 => $slide( '<video><source src="' . $uploads . 'a.jpg"></video>' ),
+	'a source with srcset in a video'     => $slide( '<video><source srcset="' . $uploads . 'a.jpg"></video>' ),
+	'a source without an address'         => $slide( $picture( $source( 'srcset=""' ) . $source( 'srcset' ) ) ),
+	'markup without a source'             => $slide( $image ),
+	'markup without anything, for a source' => '',
+) as $case => $markup ) {
+	gslider_responsive_same( "Unchanged: {$case}", $markup, ResponsiveImages::add_sources( $markup, $args ) );
+}
+gslider_responsive_same( 'Unchanged: a source whose ID does not own the file', $phone, ResponsiveImages::add_sources( $phone, array( 'items' => array( array( 'id' => 12, 'url' => $uploads . 'a.jpg' ) ) ) ) );
+gslider_responsive_same( 'Unchanged: a source without items', $phone, ResponsiveImages::add_sources( $phone ) );
+
+$poster = $slide( $picture( $source( 'srcset="' . $uploads . 'a.jpg"' ), 'poster' ) );
+$html   = ResponsiveImages::add_sources( $poster . $phone, $args + array( 'skip_class' => 'poster' ) );
+gslider_responsive_same( 'The sources of an image to skip stay as they are, those of the next do not', array( 0, 1 ), array( strpos( $html, $poster ), substr_count( $html, 'sizes=' ) ) );
+gslider_responsive_same( 'add() leaves the sources alone', $phone, preg_replace( '/(<img[^>]*?) srcset="[^"]*"/', '$1', preg_replace( '/ sizes="[^"]*"/', '', ResponsiveImages::add( $phone, $args ) ) ) );
+
 echo "\nAll ResponsiveImages unit tests passed successfully!\n";

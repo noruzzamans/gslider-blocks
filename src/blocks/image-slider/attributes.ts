@@ -21,6 +21,11 @@ const attributes = {
 		type: 'string',
 		default: '',
 	},
+	/** Slug of the chosen preset. Empty until one is chosen. */
+	presetStyle: {
+		type: 'string',
+		default: '',
+	},
 	images: {
 		type: 'array',
 		default: [],
@@ -50,12 +55,24 @@ const attributes = {
 				videoFileId: { type: 'number' },
 				/** 'background' for a muted loop. Only when set */
 				videoPlayback: { type: 'string' },
+				/** Captions of a video file, as WebVTT. Only when set */
+				videoCaptionsUrl: { type: 'string' },
+				videoCaptionsId: { type: 'number' },
+				videoCaptionsLang: { type: 'string' },
+				videoCaptionsLabel: { type: 'string' },
 				/** The button in the caption box. Only when set */
 				buttonText: { type: 'string' },
 				buttonLink: { type: 'string' },
 				buttonTargetLink: { type: 'boolean' },
 				buttonNofollow: { type: 'boolean' },
 				buttonSponsored: { type: 'boolean' },
+				/** Over its image, instead of the color of the block. Only when set */
+				overlayColor: { type: 'string' },
+				/** Instead of the image on smaller screens. Only when set */
+				tabletImageUrl: { type: 'string' },
+				tabletImageId: { type: 'number' },
+				mobileImageUrl: { type: 'string' },
+				mobileImageId: { type: 'number' },
 			},
 		},
 	},

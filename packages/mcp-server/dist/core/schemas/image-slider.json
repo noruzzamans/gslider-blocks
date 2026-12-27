@@ -5,7 +5,21 @@
   "description": "Versatile image slider with captions, lightbox, and advanced interactive effects.",
   "category": "gslider-blocks",
   "slideField": "images",
-  "presets": [],
+  "presets": [
+    "standard",
+    "classic",
+    "hero",
+    "thumbnails",
+    "gallery-grid",
+    "arches",
+    "framed",
+    "stack",
+    "coverflow",
+    "filmstrip",
+    "marquee",
+    "next-up",
+    "unfold"
+  ],
   "allowedEffects": {
     "carouselEffect": [
       "slide",
@@ -17,7 +31,7 @@
       "creative"
     ]
   },
-  "totalAttributes": 480,
+  "totalAttributes": 496,
   "slideItemSchema": {
     "type": "object",
     "properties": {
@@ -69,6 +83,18 @@
       "videoPlayback": {
         "type": "string"
       },
+      "videoCaptionsUrl": {
+        "type": "string"
+      },
+      "videoCaptionsId": {
+        "type": "number"
+      },
+      "videoCaptionsLang": {
+        "type": "string"
+      },
+      "videoCaptionsLabel": {
+        "type": "string"
+      },
       "buttonText": {
         "type": "string"
       },
@@ -83,6 +109,21 @@
       },
       "buttonSponsored": {
         "type": "boolean"
+      },
+      "overlayColor": {
+        "type": "string"
+      },
+      "tabletImageUrl": {
+        "type": "string"
+      },
+      "tabletImageId": {
+        "type": "number"
+      },
+      "mobileImageUrl": {
+        "type": "string"
+      },
+      "mobileImageId": {
+        "type": "number"
       }
     }
   },
@@ -106,13 +147,15 @@
     ],
     "carouselMode": [
       "carousel",
-      "marquee"
+      "marquee",
+      "unfold"
     ],
     "creativeTransitionStyle": [
       "push",
       "tilt",
       "depth",
-      "shift"
+      "shift",
+      "corner"
     ],
     "globalBorder": [
       "none",
@@ -184,10 +227,13 @@
       "normal",
       "hover"
     ],
-    "imageCaptionPosition": [
+    "imageCaptionSplitImageSide": [
       "",
-      "hover",
-      "below"
+      "end"
+    ],
+    "imageCaptionSplitStack": [
+      "",
+      "tablet"
     ],
     "imageFit": [
       "",
@@ -232,6 +278,11 @@
       "none",
       "in",
       "out"
+    ],
+    "lightboxCaption": [
+      "",
+      "show",
+      "hide"
     ],
     "navigationArrowBorder": [
       "none",
@@ -326,10 +377,10 @@
       "normal",
       "active"
     ],
-    "paginationType": [
-      "bullets",
-      "fraction",
-      "progressbar"
+    "thumbnailPosition": [
+      "left",
+      "below",
+      "right"
     ],
     "verticalAlign": [
       "flex-start",
@@ -347,6 +398,10 @@
       "default": "Desktop"
     },
     "blockStyle": {
+      "type": "string",
+      "default": ""
+    },
+    "presetStyle": {
       "type": "string",
       "default": ""
     },
@@ -404,6 +459,18 @@
           "videoPlayback": {
             "type": "string"
           },
+          "videoCaptionsUrl": {
+            "type": "string"
+          },
+          "videoCaptionsId": {
+            "type": "number"
+          },
+          "videoCaptionsLang": {
+            "type": "string"
+          },
+          "videoCaptionsLabel": {
+            "type": "string"
+          },
           "buttonText": {
             "type": "string"
           },
@@ -418,6 +485,21 @@
           },
           "buttonSponsored": {
             "type": "boolean"
+          },
+          "overlayColor": {
+            "type": "string"
+          },
+          "tabletImageUrl": {
+            "type": "string"
+          },
+          "tabletImageId": {
+            "type": "number"
+          },
+          "mobileImageUrl": {
+            "type": "string"
+          },
+          "mobileImageId": {
+            "type": "number"
           }
         }
       }
@@ -529,11 +611,19 @@
       "type": "boolean",
       "default": true
     },
+    "fillLoop": {
+      "type": "boolean",
+      "default": false
+    },
     "rewind": {
       "type": "boolean",
       "default": false
     },
     "centeredSlides": {
+      "type": "boolean",
+      "default": false
+    },
+    "centerFewSlides": {
       "type": "boolean",
       "default": false
     },
@@ -577,6 +667,22 @@
       "type": "boolean",
       "default": true
     },
+    "unfoldDoors": {
+      "type": "object",
+      "default": {
+        "Desktop": 6,
+        "Tablet": 5,
+        "Mobile": 6
+      }
+    },
+    "unfoldClosedSize": {
+      "type": "object",
+      "default": {
+        "Desktop": 86,
+        "Tablet": 66,
+        "Mobile": 58
+      }
+    },
     "carouselEffect": {
       "type": "string",
       "default": "slide"
@@ -584,6 +690,14 @@
     "carouselDirection": {
       "type": "string",
       "default": "horizontal"
+    },
+    "carouselVerticalDevices": {
+      "type": "object",
+      "default": {
+        "Desktop": true,
+        "Tablet": true,
+        "Mobile": true
+      }
     },
     "carouselVerticalHeight": {
       "type": "object",
@@ -678,6 +792,54 @@
       "default": false
     },
     "enableLightbox": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
+      }
+    },
+    "lightboxCaption": {
+      "type": "object",
+      "default": {
+        "Desktop": "",
+        "Tablet": "",
+        "Mobile": ""
+      }
+    },
+    "lightboxCounter": {
+      "type": "object",
+      "default": {
+        "Desktop": true,
+        "Tablet": true,
+        "Mobile": true
+      }
+    },
+    "lightboxThumbnails": {
+      "type": "object",
+      "default": {
+        "Desktop": true,
+        "Tablet": true,
+        "Mobile": true
+      }
+    },
+    "lightboxZoom": {
+      "type": "object",
+      "default": {
+        "Desktop": true,
+        "Tablet": true,
+        "Mobile": true
+      }
+    },
+    "lightboxFullscreen": {
+      "type": "object",
+      "default": {
+        "Desktop": true,
+        "Tablet": true,
+        "Mobile": true
+      }
+    },
+    "lightboxSlideshow": {
       "type": "object",
       "default": {
         "Desktop": false,
@@ -1045,6 +1207,22 @@
       "default": "#00000066"
     },
     "imageCaptionPosition": {
+      "type": "string",
+      "default": ""
+    },
+    "imageCaptionSplitImageSide": {
+      "type": "string",
+      "default": ""
+    },
+    "imageCaptionSplitWidth": {
+      "type": "object",
+      "default": {
+        "Desktop": 50,
+        "Tablet": 50,
+        "Mobile": 50
+      }
+    },
+    "imageCaptionSplitStack": {
       "type": "string",
       "default": ""
     },
@@ -3208,6 +3386,14 @@
         "Desktop": 72,
         "Tablet": 64,
         "Mobile": 48
+      }
+    },
+    "thumbnailSideWidth": {
+      "type": "object",
+      "default": {
+        "Desktop": 96,
+        "Tablet": 80,
+        "Mobile": 72
       }
     },
     "thumbnailBorderRadius": {

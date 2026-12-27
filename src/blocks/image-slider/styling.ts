@@ -13,7 +13,9 @@ import {
 	buildImageTablet,
 	buildImageMobile,
 } from './styling/buildImageStyles';
+import buildArrowsOff from './styling/buildArrowsOffStyles';
 import buildCaptionBelow from './styling/buildCaptionBelowStyles';
+import buildCaptionSplit from './styling/buildCaptionSplitStyles';
 import {
 	buildCaptionDesktop,
 	buildCaptionTablet,
@@ -40,13 +42,19 @@ import {
 	buildPaginationMobile,
 } from './styling/buildPaginationStyles';
 import buildMarquee from './styling/buildMarqueeStyles';
+import buildPageFill from './styling/buildPageFillStyles';
 import buildProgressLine from './styling/buildProgressLineStyles';
 import buildSlideButton from './styling/buildSlideButtonStyles';
+import buildSlideOverlays from './styling/buildSlideOverlayStyles';
 import buildSlowZoom from './styling/buildSlowZoomStyles';
 import buildThumbnails from './styling/buildThumbnailStyles';
+import buildFramed from './styling/buildFramedStyles';
+import buildUnfold from './styling/buildUnfoldStyles';
 import { withMarquee } from './marquee';
+import { withNames } from './names';
 import { withRows } from './rows';
 import type { ImageSliderAttributes } from './types';
+import { withUnfold } from './unfold';
 import { withVertical } from './vertical';
 
 /**
@@ -55,14 +63,21 @@ import { withVertical } from './vertical';
  * @return CSS string
  */
 const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
-	const attributes = withRows( withVertical( withMarquee( chosen ) ) );
+	const attributes = withNames(
+		withRows( withVertical( withMarquee( withUnfold( chosen ) ) ) )
+	);
 	/** Start All Block Style */
 	const imageSliderCSS = `
         ${ buildGlobalDesktop( attributes ) }
         
         ${ buildImageDesktop( attributes ) }
 
-        ${ buildCaptionBelow( attributes, 'Desktop' ) }
+        ${ buildSlideOverlays( attributes ) }
+
+        ${ buildCaptionBelow( attributes, 'Desktop' ) }${ buildCaptionSplit(
+			attributes,
+			'Desktop'
+		) }
 
         ${ buildCaptionDesktop( attributes ) }
 
@@ -83,7 +98,13 @@ const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
 
         ${ buildProgressLine( attributes, 'Desktop' ) }
 
-        ${ buildMarquee( attributes, 'Desktop' ) }
+        ${ buildMarquee( attributes, 'Desktop' ) }${ buildPageFill(
+			attributes,
+			'Desktop'
+		) }${ buildUnfold( attributes, 'Desktop' ) }${ buildFramed(
+			attributes,
+			'Desktop'
+		) }
 
         @media only screen and (max-width: 1024px) {
 
@@ -91,7 +112,10 @@ const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
 
             ${ buildImageTablet( attributes ) }
 
-            ${ buildCaptionBelow( attributes, 'Tablet' ) }
+            ${ buildCaptionBelow( attributes, 'Tablet' ) }${ buildCaptionSplit(
+				attributes,
+				'Tablet'
+			) }
 
             ${ buildCaptionTablet( attributes ) }
 
@@ -112,7 +136,13 @@ const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
 
             ${ buildProgressLine( attributes, 'Tablet' ) }
 
-            ${ buildMarquee( attributes, 'Tablet' ) }
+            ${ buildMarquee( attributes, 'Tablet' ) }${ buildPageFill(
+				attributes,
+				'Tablet'
+			) }${ buildUnfold( attributes, 'Tablet' ) }${ buildFramed(
+				attributes,
+				'Tablet'
+			) }
         }
         
         @media only screen and (max-width: 767px) {
@@ -121,7 +151,10 @@ const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
 
             ${ buildImageMobile( attributes ) }
 
-            ${ buildCaptionBelow( attributes, 'Mobile' ) }
+            ${ buildCaptionBelow( attributes, 'Mobile' ) }${ buildCaptionSplit(
+				attributes,
+				'Mobile'
+			) }
 
             ${ buildCaptionMobile( attributes ) }
 
@@ -142,8 +175,16 @@ const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
 
             ${ buildProgressLine( attributes, 'Mobile' ) }
 
-            ${ buildMarquee( attributes, 'Mobile' ) }
+            ${ buildMarquee( attributes, 'Mobile' ) }${ buildPageFill(
+				attributes,
+				'Mobile'
+			) }${ buildUnfold( attributes, 'Mobile' ) }${ buildFramed(
+				attributes,
+				'Mobile'
+			) }
         }
+
+        ${ buildArrowsOff( attributes ) }
     `;
 	/** End All Block Style */
 

@@ -5,6 +5,7 @@
  */
 
 import type { Swiper, SwiperOptions } from 'swiper/types';
+import { CONTAINER_CLASSES } from './olderSwiper';
 import { bindThumbStrip } from './thumbStrip';
 
 type ThumbsNavOptions = Pick<
@@ -24,6 +25,31 @@ const SLIDE = '.swiper-slide';
 const thumbnailsOf = ( stripElement: Element ) => [
 	...stripElement.querySelectorAll( SLIDE ),
 ];
+
+/**
+ * Add what else depends on the direction. Few thumbnails stand in the middle of
+ * a row, and at the top of a column. A finger on a column scrolls the page at
+ * its first and its last thumbnail.
+ *
+ * @param breakpoints Swiper values from a width of the window on.
+ * @return The same object when no breakpoint has a direction.
+ */
+const withDirectionValues = ( breakpoints: SwiperOptions[ 'breakpoints' ] ) =>
+	Object.values( breakpoints ?? {} ).some( ( { direction } ) => direction )
+		? Object.fromEntries(
+				Object.entries( breakpoints! ).map( ( [ width, values ] ) => {
+					const isColumn = values.direction === 'vertical';
+					return [
+						width,
+						{
+							...values,
+							centerInsufficientSlides: ! isColumn,
+							touchReleaseOnEdges: isColumn,
+						},
+					];
+				} )
+		  )
+		: breakpoints;
 
 /**
  * Create the Swiper of a thumbnail strip.
@@ -50,10 +76,11 @@ export const createThumbsNav = (
 	}
 
 	const strip = new SwiperClass( stripElement, {
+		...CONTAINER_CLASSES,
 		slidesPerView: 'auto',
 		direction,
 		spaceBetween,
-		breakpoints,
+		breakpoints: withDirectionValues( breakpoints ),
 		watchSlidesProgress: true,
 		centerInsufficientSlides: true,
 		// A thumbnail is a button with its own name. Swiper would make it a

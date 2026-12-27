@@ -25,6 +25,12 @@ const BLOCKS = [
 	'testimonial',
 ];
 
+const sameOnAll = ( value ) => ( {
+	Desktop: value,
+	Tablet: value,
+	Mobile: value,
+} );
+
 const signIn = async ( page, user = 'e2e' ) => {
 	// The styles of WooCommerce's own blocks are some 1,400 requests. While
 	// they fill the queue, the browser drops others, a save among them.
@@ -352,7 +358,10 @@ test( 'an Author saves a filtered slider again', async ( { page } ) => {
 	test.skip( !! failure, `Known failure: ${ failure?.issue }` );
 
 	await signIn( page, 'e2e-author' );
-	await page.goto( '/wp-admin/edit.php?s=filtered-author-draft' );
+	// In Safari a request of WordPress that the click cuts off is an error.
+	await page.goto( '/wp-admin/edit.php?s=filtered-author-draft', {
+		waitUntil: 'networkidle',
+	} );
 	await page
 		.getByRole( 'link', { name: 'filtered-author-draft' } )
 		.first()
@@ -367,12 +376,14 @@ test( 'an Author saves a filtered slider again', async ( { page } ) => {
 	await expect( slider ).toBeVisible();
 	await expect( warning ).toHaveCount( 0 );
 
-	const saved = await page.evaluate( async () => {
+	// The next browser looks for the same draft, and saves only a change.
+	const title = `filtered-author-draft ${ Date.now() }`;
+	const saved = await page.evaluate( async ( newTitle ) => {
 		const { dispatch, select } = window.wp.data;
-		dispatch( 'core/editor' ).editPost( { title: 'Saved again' } );
+		dispatch( 'core/editor' ).editPost( { title: newTitle } );
 		await dispatch( 'core/editor' ).savePost();
 		return select( 'core/editor' ).didPostSaveRequestSucceed();
-	} );
+	}, title );
 	expect( saved, 'the post is saved' ).toBe( true );
 
 	await page.reload();
@@ -385,7 +396,7 @@ test( 'an Author saves a filtered slider again', async ( { page } ) => {
 				.select( 'core/editor' )
 				.getEditedPostAttribute( 'title' )
 		)
-	).toBe( 'Saved again' );
+	).toBe( title );
 } );
 
 test( 'an icon can be removed, and undo works for icons and shadows', async ( {
@@ -993,6 +1004,925 @@ test( 'the caption and the alt text of a slide are edited with the keyboard', as
 	expect( await images() ).toEqual( after );
 } );
 
+/*
+ * One entry per preset of the image slider. A row is a selector in the slider, a
+ * CSS property, and its value at 1280, 820 and 390 px, or one value for all.
+ * `within` is an element and the one it stands on. `count` is the number of
+ * pictures.
+ */
+const LIGHT_TEXT = 'rgb(250, 250, 250)';
+const IMAGE_SLIDER_PRESETS = {
+	Classic: {
+		look: [
+			[ '', '--gslider-per-view', '3', '2', '1.2' ],
+			[ '.gslider-image-item', 'aspect-ratio', '4 / 3' ],
+			[ '.gslider-image-item', 'border-radius', '6px' ],
+			[ '.gslider-image-slider-caption', 'color', LIGHT_TEXT ],
+			[ '.gslider-image-slider-caption', 'text-align', 'start' ],
+			[
+				'.gslider-image-slider-caption',
+				'font-size',
+				'17px',
+				'17px',
+				'16px',
+			],
+			[ '.swiper-button-next', 'color', LIGHT_TEXT ],
+			[ '.swiper-button-next', 'width', '44px' ],
+			// The line stands beside the arrows, in the middle of their height.
+			[ '.swiper-pagination', 'height', '2px' ],
+			[ '.swiper-pagination', 'bottom', '21px' ],
+			[ '.swiper-pagination', 'left', '0px' ],
+			[ '.swiper-pagination', 'right', '124px' ],
+			[
+				'.swiper-pagination-progressbar-fill',
+				'background-color',
+				LIGHT_TEXT,
+			],
+		],
+		changes: {
+			imageCaptionColor: '#ff0000',
+			navigationArrowColor: '#00ff00',
+			paginationProgressbarBGActiveColor: '#0000ff',
+			paginationProgressbarHeight: sameOnAll( '6' ),
+		},
+		changed: [
+			[ '.gslider-image-slider-caption', 'color', 'rgb(255, 0, 0)' ],
+			[ '.swiper-button-next', 'color', 'rgb(0, 255, 0)' ],
+			[
+				'.swiper-pagination-progressbar-fill',
+				'background-color',
+				'rgb(0, 0, 255)',
+			],
+			[ '.swiper-pagination', 'height', '6px' ],
+		],
+	},
+	Hero: {
+		look: [
+			[ '.gslider-image-slider-content-wrapper', 'z-index', '1' ],
+			[ '.gslider-image-slider-caption', 'text-align', 'start' ],
+			[
+				'.gslider-image-slider-caption',
+				'font-size',
+				'60px',
+				'46px',
+				'36px',
+			],
+			[ '.gslider-image-slider-button', 'font-size', '16px' ],
+			[
+				'.gslider-image-slider-button',
+				'text-decoration-line',
+				'underline',
+			],
+			// The button stands beside the arrows, the number above them.
+			[ '.gslider-play-pause', 'right', '160px', '138px', '118px' ],
+			[ '.gslider-play-pause', 'bottom', '48px', '32px', '16px' ],
+			[ '.swiper-pagination', 'bottom', '100px', '84px', '27px' ],
+			[ '.gslider-autoplay-progress', 'height', '4px' ],
+		],
+		changes: {
+			imageCaptionColor: '#ff0000',
+			imageCaptionFontSize: sameOnAll( '30' ),
+			imageButtonColor: '#00ff00',
+			navigationArrowGap: sameOnAll( '20' ),
+			paginationFractionColor: '#0000ff',
+		},
+		changed: [
+			[ '.gslider-image-slider-caption', 'color', 'rgb(255, 0, 0)' ],
+			[ '.gslider-image-slider-caption', 'font-size', '30px' ],
+			[ '.gslider-image-slider-button', 'color', 'rgb(0, 255, 0)' ],
+			[ '.gslider-navigation-custom-icon-wrapper', 'column-gap', '20px' ],
+			[ '.swiper-pagination', 'color', 'rgb(0, 0, 255)' ],
+		],
+	},
+	Thumbnails: {
+		look: [
+			[ '.gslider-image-slider-caption', 'color', 'rgb(23, 33, 43)' ],
+			[ '.gslider-image-slider-caption', 'font-weight', '600' ],
+			[ '.gslider-image-slider-caption', 'min-height', '64px' ],
+			[ '', 'background-color', 'rgb(233, 237, 241)' ],
+			[ '', 'padding-top', '16px', '16px', '8px' ],
+			[ '.swiper-button-next', 'width', '44px' ],
+			[ '.swiper-button-next', 'background-color', 'rgb(23, 33, 43)' ],
+			// A column, and a strip below on a phone.
+			[
+				'.gslider-post-thumbs .swiper-wrapper',
+				'flex-direction',
+				'column',
+				'column',
+				'row',
+			],
+		],
+		within: [ '.swiper-button-prev', '.gslider-image-slider-caption' ],
+		changes: {
+			imageCaptionColor: '#ff0000',
+			imageCaptionNormalClassicColor: '#00ff00',
+			globalNormalClassicColor: '#0000ff',
+			navigationArrowWidth: sameOnAll( '30' ),
+			thumbnailSideWidth: sameOnAll( 150 ),
+		},
+		changed: [
+			[ '.gslider-image-slider-caption', 'color', 'rgb(255, 0, 0)' ],
+			[
+				'.gslider-image-slider-caption',
+				'background-color',
+				'rgb(0, 255, 0)',
+			],
+			[ '', 'background-color', 'rgb(0, 0, 255)' ],
+			[ '.swiper-button-next', 'width', '30px' ],
+			[ '.gslider-post-thumbs', 'width', '150px' ],
+		],
+	},
+	'Gallery Grid': {
+		// Two pages on a desktop.
+		count: 9,
+		look: [
+			[ '.gslider-image-item img', 'filter', 'grayscale(1)' ],
+			[ '.gslider-image-slider-caption', 'font-weight', '600' ],
+			[
+				'.gslider-image-slider-caption',
+				'background-color',
+				'rgb(11, 11, 11)',
+			],
+			[ '.swiper-button-next', 'width', '64px', '64px', '56px' ],
+			[ '.swiper-button-next', 'border-radius', '0px' ],
+			[ '.swiper-pagination', 'font-size', '44px', '44px', '34px' ],
+			[ '.swiper-pagination', 'left', '0px' ],
+			// The last of nine pictures stands in both rows.
+			[ '', '--gslider-fill-last', '100%' ],
+		],
+		changes: {
+			imageCaptionColor: '#ff0000',
+			paginationFractionColor: '#0000ff',
+			paginationFractionFontSize: sameOnAll( '20' ),
+			navigationArrowWidth: sameOnAll( '40' ),
+			carouselPerColumnGap: sameOnAll( 20 ),
+			carouselPerColumn: sameOnAll( 3 ),
+			imageLinkHoverEffect: 'none',
+		},
+		changed: [
+			[ '.gslider-image-slider-caption', 'color', 'rgb(255, 0, 0)' ],
+			[ '.swiper-pagination', 'color', 'rgb(0, 0, 255)' ],
+			[ '.swiper-pagination', 'font-size', '20px' ],
+			[ '.swiper-button-next', 'width', '40px' ],
+			[ '.swiper-slide', 'margin-right', '20px' ],
+			[ '.gslider-image-item img', 'filter', 'none' ],
+		],
+	},
+	Arches: {
+		look: [
+			// The middle picture at full size, its neighbors smaller.
+			[ '.swiper-slide-active .gslider-image-item', 'scale', 'none' ],
+			[
+				'.swiper-slide-active + .swiper-slide .gslider-image-item',
+				'scale',
+				'0.76',
+			],
+			[
+				'.swiper-slide-active .gslider-image-item img',
+				'border-radius',
+				'999px 999px 0px 0px',
+			],
+			[
+				'.swiper-slide-active .gslider-image-slider-caption',
+				'opacity',
+				'1',
+			],
+			[
+				'.swiper-slide-active + .swiper-slide .gslider-image-slider-caption',
+				'opacity',
+				'0',
+			],
+			[
+				'.gslider-image-slider-caption',
+				'font-size',
+				'23px',
+				'23px',
+				'20px',
+			],
+			[ '.gslider-image-slider-caption', 'color', 'rgb(65, 64, 31)' ],
+			[ '.swiper-button-next', 'width', '44px' ],
+			[ '', 'background-color', 'rgb(248, 240, 226)' ],
+			[ '', 'padding-top', '66px', '66px', '48px' ],
+		],
+		changes: {
+			imageCaptionColor: '#ff0000',
+			imageCaptionFontSize: sameOnAll( '30' ),
+			navigationArrowGap: sameOnAll( '20' ),
+			globalNormalClassicColor: '#00ff00',
+			carouselPerColumnGap: sameOnAll( 40 ),
+		},
+		changed: [
+			[ '.gslider-image-slider-caption', 'color', 'rgb(255, 0, 0)' ],
+			[ '.gslider-image-slider-caption', 'font-size', '30px' ],
+			[ '.gslider-navigation-custom-icon-wrapper', 'column-gap', '20px' ],
+			[ '', 'background-color', 'rgb(0, 255, 0)' ],
+			[ '.swiper-slide', 'margin-right', '40px' ],
+		],
+	},
+	Framed: {
+		look: [
+			// Three sizes of one Height.
+			[ '.gslider-image-slider-content-wrapper', 'zoom', '1' ],
+			[
+				'.swiper-slide:nth-child(2) .gslider-image-slider-content-wrapper',
+				'zoom',
+				'0.7',
+			],
+			[
+				'.swiper-slide:nth-child(3) .gslider-image-slider-content-wrapper',
+				'zoom',
+				'0.86',
+			],
+			[ '.gslider-image-item', 'border-top-width', '7px', '7px', '6px' ],
+			[ '.gslider-image-item', 'padding-top', '30px', '30px', '18px' ],
+			[ '.gslider-image-item img', 'object-fit', 'contain' ],
+			[
+				'.gslider-image-slider-caption',
+				'background-color',
+				'rgb(255, 255, 255)',
+			],
+			[ '.swiper-button-next', 'width', '56px' ],
+			[ '', 'background-color', 'rgb(183, 195, 173)' ],
+			[ '', 'padding-top', '118px', '118px', '104px' ],
+		],
+		changes: {
+			imageCaptionColor: '#ff0000',
+			imageCaptionFontSize: sameOnAll( '30' ),
+			navigationArrowGap: sameOnAll( '20' ),
+			globalNormalClassicColor: '#00ff00',
+			carouselPerColumnGap: sameOnAll( 40 ),
+			layoutHeight: sameOnAll( '200' ),
+		},
+		changed: [
+			[ '.gslider-image-slider-caption', 'color', 'rgb(255, 0, 0)' ],
+			[ '.gslider-image-slider-caption', 'font-size', '30px' ],
+			[ '.gslider-navigation-custom-icon-wrapper', 'column-gap', '20px' ],
+			[ '', 'background-color', 'rgb(0, 255, 0)' ],
+			[ '.swiper-slide', 'margin-right', '40px' ],
+			[ '', '--gslider-framed-height', '200px' ],
+		],
+	},
+	Stack: {
+		look: [
+			[ '', 'background-color', 'rgb(243, 205, 91)' ],
+			[ '', 'padding-bottom', '120px', '120px', '112px' ],
+			[
+				'.swiper-slide-active .gslider-image-slider-content-wrapper',
+				'padding-top',
+				'16px',
+				'16px',
+				'11px',
+			],
+			// Two lines of text, also for a short one.
+			[
+				'.gslider-image-slider-caption',
+				'height',
+				'48px',
+				'48px',
+				'42px',
+			],
+			[ '.gslider-image-slider-caption', 'font-style', 'italic' ],
+			[ '.swiper-button-next', 'width', '52px' ],
+			[
+				'.gslider-navigation-default-icon-wrapper',
+				'bottom',
+				'34px',
+				'34px',
+				'26px',
+			],
+			// The number is on the line of the arrows.
+			[ '.swiper-pagination', 'line-height', '52px' ],
+			[ '.swiper-pagination', 'padding-bottom', '34px', '34px', '26px' ],
+		],
+		changes: {
+			globalNormalClassicColor: '#ff0000',
+			imageNormalClassicColor: '#00ff00',
+			imageCaptionFontSize: sameOnAll( '15' ),
+			navigationArrowGap: sameOnAll( '120' ),
+			paginationFractionColor: '#0000ff',
+			paginationFractionLineHeight: sameOnAll( '30' ),
+		},
+		changed: [
+			[ '', 'background-color', 'rgb(255, 0, 0)' ],
+			[
+				'.gslider-image-slider-content-wrapper',
+				'background-color',
+				'rgb(0, 255, 0)',
+			],
+			[ '.gslider-image-slider-caption', 'font-size', '15px' ],
+			[
+				'.gslider-navigation-default-icon-wrapper',
+				'column-gap',
+				'120px',
+			],
+			[ '.swiper-pagination', 'color', 'rgb(0, 0, 255)' ],
+			[ '.swiper-pagination', 'line-height', '30px' ],
+		],
+	},
+	Coverflow: {
+		look: [
+			[
+				'',
+				'background-image',
+				'radial-gradient(at 50% 38%, rgb(53, 58, 99) 0%, rgb(20, 22, 43) 58%, rgb(11, 12, 24) 100%)',
+			],
+			[ '', 'padding-top', '46px', '46px', '34px' ],
+			// The mirror needs a cover that does not cut what is below it.
+			[ '.gslider-image-item', 'overflow', 'visible' ],
+			// Only the title of the middle cover shows.
+			[
+				'.swiper-slide-active .gslider-image-slider-caption',
+				'opacity',
+				'1',
+			],
+			[
+				'.swiper-slide:not(.swiper-slide-active) .gslider-image-slider-caption',
+				'opacity',
+				'0',
+			],
+			[
+				'.swiper-slide-active .gslider-image-slider-caption',
+				'padding-top',
+				'92px',
+				'92px',
+				'70px',
+			],
+			[ '.swiper-pagination', 'width', '210px', '210px', '160px' ],
+			[ '.swiper-button-next', 'width', '44px' ],
+		],
+		changes: {
+			globalNormalGradientColor:
+				'linear-gradient(90deg, #ff0000 0%, #0000ff 100%)',
+			imageCaptionFontSize: sameOnAll( '30' ),
+			paginationProgressbarHeight: sameOnAll( '6' ),
+			navigationArrowGap: sameOnAll( '300' ),
+		},
+		changed: [
+			[
+				'',
+				'background-image',
+				'linear-gradient(90deg, rgb(255, 0, 0) 0%, rgb(0, 0, 255) 100%)',
+			],
+			[ '.gslider-image-slider-caption', 'font-size', '30px' ],
+			[ '.swiper-pagination', 'height', '6px' ],
+			[
+				'.gslider-navigation-default-icon-wrapper',
+				'column-gap',
+				'300px',
+			],
+		],
+	},
+	Filmstrip: {
+		count: 9,
+		look: [
+			[ '.gslider-image-item', 'height', '380px', '310px', '270px' ],
+			[ '.gslider-image-item', 'border-radius', '3px' ],
+			[ '.swiper-slide', 'margin-right', '6px' ],
+			[ '.gslider-image-slider-caption', 'text-transform', 'uppercase' ],
+			[ '.gslider-image-slider-caption', 'white-space', 'nowrap' ],
+			[ '.gslider-image-slider-caption', 'color', 'rgb(244, 173, 66)' ],
+			[ '.swiper-pagination-progressbar', 'height', '2px' ],
+			[ '.swiper-pagination-progressbar', 'bottom', '33px' ],
+			[ '', 'background-color', 'rgb(10, 10, 10)' ],
+		],
+		changes: {
+			imageCaptionColor: '#ff0000',
+			imageCaptionFontSize: sameOnAll( '30' ),
+			navigationArrowGap: sameOnAll( '20' ),
+			globalNormalClassicColor: '#00ff00',
+			carouselPerColumnGap: sameOnAll( 40 ),
+			layoutHeight: sameOnAll( '200' ),
+		},
+		changed: [
+			[ '.gslider-image-slider-caption', 'color', 'rgb(255, 0, 0)' ],
+			[ '.gslider-image-slider-caption', 'font-size', '30px' ],
+			[ '.gslider-navigation-custom-icon-wrapper', 'column-gap', '20px' ],
+			[ '', 'background-color', 'rgb(0, 255, 0)' ],
+			[ '.swiper-slide', 'margin-right', '40px' ],
+			[ '.gslider-image-item', 'height', '200px' ],
+		],
+	},
+	Marquee: {
+		press: '.gslider-play-pause',
+		look: [
+			[ '', 'overflow-x', 'clip' ],
+			[ '.swiper-wrapper', 'rotate', '-2.2deg' ],
+			[ '.swiper-slide', 'margin-right', '18px' ],
+			[ '.gslider-image-item', 'height', '230px', '230px', '160px' ],
+			[
+				'.gslider-image-slider-content-wrapper',
+				'border-top-left-radius',
+				'28px',
+				'28px',
+				'20px',
+			],
+			[ '.gslider-play-pause', 'width', '64px' ],
+			[ '.gslider-play-pause', 'background-color', 'rgb(22, 48, 44)' ],
+			[ '.swiper-button-next', 'color', 'rgb(255, 255, 255)' ],
+		],
+		changes: {
+			carouselPerColumnGap: sameOnAll( 40 ),
+			layoutHeight: sameOnAll( '200' ),
+			navigationArrowColor: '#ff0000',
+			globalNormalClassicColor: '#00ff00',
+		},
+		changed: [
+			[ '.swiper-slide', 'margin-right', '40px' ],
+			[ '.gslider-image-item', 'height', '200px' ],
+			[ '.swiper-button-next', 'color', 'rgb(255, 0, 0)' ],
+			[ '', 'background-color', 'rgb(0, 255, 0)' ],
+		],
+	},
+	'Next Up': {
+		look: [
+			[
+				'.gslider-image-slider-caption',
+				'font-size',
+				'48px',
+				'40px',
+				'30px',
+			],
+			[ '.gslider-image-slider-caption', 'top', '0px' ],
+			[ '.gslider-image-slider-caption', 'text-align', 'start' ],
+			// The next picture, small and above the current one.
+			[ '.swiper-slide-active + .swiper-slide', 'z-index', '9999' ],
+			[ '.swiper-slide-active + .swiper-slide', 'border-radius', '80px' ],
+			[ '.swiper-button-next', 'width', '56px', '56px', '48px' ],
+			[
+				'.gslider-navigation-default-icon-wrapper',
+				'left',
+				'44px',
+				'32px',
+				'18px',
+			],
+			// The number stands beside the arrows. A phone has none.
+			[ '.swiper-pagination', 'left', '186px', '174px', 'auto' ],
+			[ '.swiper-pagination', 'bottom', '40px', '30px', 'auto' ],
+		],
+		changes: {
+			imageCaptionColor: '#ff0000',
+			imageCaptionFontSize: sameOnAll( '30' ),
+			navigationArrowNormalClassicColor: '#00ff00',
+			navigationArrowGap: sameOnAll( '20' ),
+			paginationFractionColor: '#0000ff',
+		},
+		changed: [
+			[ '.gslider-image-slider-caption', 'color', 'rgb(255, 0, 0)' ],
+			[ '.gslider-image-slider-caption', 'font-size', '30px' ],
+			[ '.swiper-button-next', 'background-color', 'rgb(0, 255, 0)' ],
+			[
+				'.gslider-navigation-default-icon-wrapper',
+				'column-gap',
+				'20px',
+			],
+			[ '.swiper-pagination', 'color', 'rgb(0, 0, 255)' ],
+		],
+	},
+	Unfold: {
+		look: [
+			[
+				'.gslider-image-slider-caption',
+				'font-size',
+				'34px',
+				'28px',
+				'26px',
+			],
+			[ '.gslider-image-slider-caption', 'text-align', 'start' ],
+			[ '.gslider-image-slider-door-name', 'font-size', '17px' ],
+			[
+				'.gslider-image-slider-door-name',
+				'writing-mode',
+				'vertical-rl',
+				'vertical-rl',
+				'horizontal-tb',
+			],
+			// Upright doors, that lie on a phone.
+			[ '.swiper-wrapper', 'flex-direction', 'row', 'row', 'column' ],
+			[ '.swiper-slide-active', 'height', '560px', '470px', '340px' ],
+			[ '.swiper-slide-active', 'border-radius', '20px', '20px', '16px' ],
+			[ '.swiper-slide-next', 'visibility', 'visible' ],
+		],
+		changes: {
+			imageCaptionColor: '#ff0000',
+			imageCaptionFontSize: sameOnAll( '20' ),
+			carouselPerColumnGap: sameOnAll( 30 ),
+			layoutHeight: sameOnAll( '400' ),
+			unfoldDoors: sameOnAll( 3 ),
+			unfoldClosedSize: sameOnAll( 50 ),
+		},
+		changed: [
+			[ '.gslider-image-slider-caption', 'color', 'rgb(255, 0, 0)' ],
+			[ '.gslider-image-slider-caption', 'font-size', '20px' ],
+			[ '.swiper-slide-active', 'margin-right', '30px' ],
+			[ '.swiper-slide-active', 'height', '400px' ],
+			[ '.swiper-slide-next', 'width', '50px' ],
+			[ '.swiper-slide:nth-child(4)', 'visibility', 'hidden' ],
+		],
+	},
+};
+
+for ( const [
+	name,
+	{ look, within, press, changes, changed, count = 5 },
+] of Object.entries( IMAGE_SLIDER_PRESETS ) ) {
+	test( `the preset ${ name } of the image slider is the same in the editor and on the page`, async ( {
+		page,
+	} ) => {
+		// The canvas beside the sidebar is as wide as a desktop.
+		await page.setViewportSize( { width: 1600, height: 900 } );
+		await openEditor( page, '/wp-admin/post-new.php' );
+		const id = await page.evaluate( ( length ) => {
+			const { createBlock } = window.wp.blocks;
+			const { dispatch } = window.wp.data;
+			const slider = createBlock( 'gslider-blocks/image-slider', {
+				images: Array.from( { length }, ( _, index ) => index + 1 ).map(
+					( number ) => ( {
+						id: number,
+						url: `/wp-content/plugins/gslider-blocks/assets/images/patterns/product-${
+							( ( number - 1 ) % 5 ) + 1
+						}.svg`,
+						alt: `Alt ${ number }`,
+						caption: `Caption ${ number }`,
+						buttonText: 'More',
+						buttonLink: '/ready/',
+					} )
+				),
+			} );
+			// A dark part of the page with light text.
+			const color = { background: '#101010', text: '#fafafa' };
+			dispatch( 'core/block-editor' ).insertBlock(
+				createBlock( 'core/group', { style: { color } }, [ slider ] )
+			);
+			dispatch( 'core/block-editor' ).selectBlock( slider.clientId );
+			dispatch( 'core/edit-post' ).openGeneralSidebar(
+				'edit-post/block'
+			);
+			return slider.clientId;
+		}, count );
+		const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+		const settings = page.locator( '.block-editor-block-inspector' );
+		const wrapper = '.gslider-image-slider-wrapper';
+		const attributes = () =>
+			page.evaluate(
+				( block ) =>
+					window.wp.data
+						.select( 'core/block-editor' )
+						.getBlockAttributes( block ),
+				id
+			);
+		const expectLook = async ( root, rows, column = 0 ) => {
+			await expect(
+				root.locator( '.swiper-initialized:not(.gslider-post-thumbs)' )
+			).toHaveCount( 1 );
+			await expect
+				.poll( () =>
+					root
+						.locator( wrapper )
+						.evaluate(
+							( element, wanted ) =>
+								wanted.map( ( [ selector, property ] ) => [
+									selector,
+									property,
+									element.ownerDocument.defaultView
+										.getComputedStyle(
+											selector
+												? element.querySelector(
+														selector
+												  )
+												: element
+										)
+										.getPropertyValue( property ),
+								] ),
+							rows
+						)
+				)
+				.toEqual(
+					rows.map( ( [ selector, property, ...values ] ) => [
+						selector,
+						property,
+						values[ column ] ?? values[ 0 ],
+					] )
+				);
+		};
+		const expectWithin = async ( root ) => {
+			if ( ! within ) {
+				return;
+			}
+			const [ inner, outer ] = await Promise.all(
+				within.map( ( selector ) =>
+					root.locator( selector ).first().boundingBox()
+				)
+			);
+			expect( inner.x ).toBeGreaterThanOrEqual( outer.x );
+			expect( inner.y ).toBeGreaterThanOrEqual( outer.y );
+		};
+		// The arrow takes a press. In a preset without arrows it is a closed door,
+		// the second bullet, or the button of a row that never stops.
+		const expectPress = async ( root ) => {
+			if ( press ) {
+				const button = root.locator( press );
+				const label = await button.getAttribute( 'aria-label' );
+				await button.click( { timeout: 5000 } );
+				await expect( button ).not.toHaveAttribute(
+					'aria-label',
+					label
+				);
+				return;
+			}
+			const activeImage = root.locator( '.swiper-slide-active img' );
+			const arrow = root.locator( '.swiper-button-next' );
+			const door = root.locator( '.gslider-image-slider-door:visible' );
+			const alt = await activeImage.first().getAttribute( 'alt' );
+			let control = root.locator( '.swiper-pagination-bullet' ).nth( 1 );
+			if ( await arrow.count() ) {
+				control = arrow;
+			} else if ( await door.count() ) {
+				control = door.first();
+			}
+			await control.click( { timeout: 5000 } );
+			await expect( activeImage.first() ).not.toHaveAttribute(
+				'alt',
+				alt,
+				{ timeout: 3000 }
+			);
+		};
+		const publish = () =>
+			page.evaluate( async () => {
+				const { dispatch, select } = window.wp.data;
+				// Private, so it is not in the post sliders of the other tests.
+				dispatch( 'core/editor' ).editPost( {
+					title: 'Preset',
+					status: 'private',
+				} );
+				await dispatch( 'core/editor' ).savePost();
+				return select( 'core/editor' ).getCurrentPost();
+			} );
+
+		// One click, and one step back.
+		await expect( canvas.locator( '.swiper-initialized' ) ).toHaveCount(
+			1
+		);
+		// The panel is open from the start.
+		await expect(
+			settings.getByRole( 'button', { name: 'Presets', exact: true } )
+		).toHaveAttribute( 'aria-expanded', 'true' );
+		const before = await attributes();
+		const preset = settings.getByText( name, { exact: true } );
+		await preset.click();
+		await expect( canvas.locator( wrapper ) ).toHaveClass( /is-preset-/ );
+		await page.getByRole( 'button', { name: 'Undo', exact: true } ).click();
+		await expect( canvas.locator( wrapper ) ).not.toHaveClass(
+			/is-preset-/
+		);
+		await expect.poll( attributes ).toEqual( before );
+		await preset.click();
+		await expectLook( canvas, look );
+		await expectWithin( canvas );
+		for ( const device of [ 'Desktop', 'Tablet', 'Mobile' ] ) {
+			await page.evaluate(
+				( type ) =>
+					window.wp.data
+						.dispatch( 'core/editor' )
+						.setDeviceType( type ),
+				device
+			);
+			// The slider starts anew with the device.
+			await expect( () => expectPress( canvas ) ).toPass( {
+				timeout: 20000,
+			} );
+		}
+
+		const post = await publish();
+		for ( const [ column, width ] of [ 1280, 820, 390 ].entries() ) {
+			await page.setViewportSize( { width, height: 900 } );
+			await page.goto( post.link );
+			await expectLook( page, look, column );
+			await expectWithin( page );
+			await expectPress( page );
+			expect(
+				await page.evaluate(
+					() =>
+						document.documentElement.scrollWidth -
+						document.documentElement.clientWidth
+				)
+			).toBe( 0 );
+		}
+
+		// What the sidebar sets afterwards wins.
+		await page.setViewportSize( { width: 1600, height: 900 } );
+		await page.goto( `/wp-admin/post.php?post=${ post.id }&action=edit` );
+		await editorReady( page );
+		await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount(
+			0
+		);
+		await page.evaluate( ( values ) => {
+			const { dispatch, select } = window.wp.data;
+			const [ group ] = select( 'core/block-editor' ).getBlocks();
+			dispatch( 'core/block-editor' ).updateBlockAttributes(
+				group.innerBlocks[ 0 ].clientId,
+				values
+			);
+		}, changes );
+		await expectLook( canvas, changed );
+		await publish();
+		await page.goto( post.link );
+		await expectLook( page, changed );
+	} );
+}
+
+test( 'a print of the preset Stack shows the focus of its link, and keeps its margin without a text', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	const block = await page.evaluate( () => {
+		const { dispatch } = window.wp.data;
+		const slider = window.wp.blocks.createBlock(
+			'gslider-blocks/image-slider',
+			{
+				images: [ 1, 2, 3 ].map( ( number ) => ( {
+					id: number,
+					url: `/wp-content/plugins/gslider-blocks/assets/images/patterns/product-${ number }.svg`,
+					alt: `Alt ${ number }`,
+					caption: `Caption ${ number }`,
+				} ) ),
+			}
+		);
+		dispatch( 'core/block-editor' ).insertBlock( slider );
+		dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
+		return slider.clientId;
+	} );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const settings = page.locator( '.block-editor-block-inspector' );
+	// The panel is open from the start.
+	await expect(
+		settings.getByRole( 'button', { name: 'Presets', exact: true } )
+	).toHaveAttribute( 'aria-expanded', 'true' );
+	await settings.getByText( 'Stack', { exact: true } ).click();
+	await expect( canvas.locator( '.is-preset-stack' ) ).toHaveCount( 1 );
+	await page.evaluate(
+		( id ) =>
+			window.wp.data
+				.dispatch( 'core/block-editor' )
+				.updateBlockAttributes( id, {
+					enableLightbox: {
+						Desktop: true,
+						Tablet: true,
+						Mobile: true,
+					},
+					showCaption: { Desktop: true, Tablet: true, Mobile: false },
+				} ),
+		block
+	);
+	// The style of the changed settings is ready.
+	await expect
+		.poll( () =>
+			page.evaluate(
+				( id ) =>
+					window.wp.data
+						.select( 'core/block-editor' )
+						.getBlockAttributes( id )
+						.blockStyle.includes( 'display: none' ),
+				block
+			)
+		)
+		.toBe( true );
+	const post = await publish( page );
+
+	for ( const [ width, margin ] of [
+		[ 1280, 0 ],
+		[ 390, 11 ],
+	] ) {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.goto( `/?p=${ post }` );
+		await expect( page.locator( '.swiper-initialized' ) ).toHaveCount( 1 );
+		// A key before it, so the focus counts as one from the keyboard.
+		await page.keyboard.press( 'Tab' );
+		const print = page.locator(
+			'.swiper-slide-active .gslider-image-slider-content-wrapper'
+		);
+		await print.locator( '.gslider-image-link' ).focus();
+		const look = await print.evaluate( ( element ) => {
+			const ring = window.getComputedStyle( element, '::after' );
+			const last =
+				element.querySelector( '.gslider-image-slider-caption' )
+					?.offsetHeight > 0
+					? '.gslider-image-slider-caption'
+					: '.gslider-image-item';
+			const { offsetTop, offsetHeight } = element.querySelector( last );
+			return {
+				outline: ring.outlineStyle,
+				ringHeight: Math.round( parseFloat( ring.height ) ),
+				height: element.clientHeight,
+				margin: element.clientHeight - offsetTop - offsetHeight,
+			};
+		} );
+		expect( look ).toEqual( {
+			outline: 'solid',
+			ringHeight: look.height,
+			height: look.height,
+			margin,
+		} );
+	}
+} );
+
+test( 'every image slider follows the preview of the editor, without a change to the post', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const preview = ( device ) =>
+		page.evaluate(
+			( type ) =>
+				window.wp.data.dispatch( 'core/editor' ).setDeviceType( type ),
+			device
+		);
+	const select = ( index ) =>
+		page.evaluate( ( n ) => {
+			const editor = window.wp.data.select( 'core/block-editor' );
+			const { selectBlock, clearSelectedBlock } =
+				window.wp.data.dispatch( 'core/block-editor' );
+			return n === null
+				? clearSelectedBlock()
+				: selectBlock( editor.getBlocks()[ n ].clientId );
+		}, index );
+	const history = () =>
+		page.evaluate( () => ( {
+			changed: window.wp.data.select( 'core/editor' ).isEditedPostDirty(),
+			undo: window.wp.data.select( 'core' ).hasUndo(),
+		} ) );
+	const untouched = { changed: false, undo: false };
+	const arrows = ( root ) =>
+		root
+			.locator( '.gslider-image-slider-wrapper' )
+			.evaluateAll( ( sliders ) =>
+				sliders.map(
+					( slider ) =>
+						[
+							...slider.querySelectorAll(
+								'.swiper-button-prev, .swiper-button-next'
+							),
+						].filter( ( { offsetWidth } ) => offsetWidth ).length
+				)
+			);
+	const expectArrows = ( root, count ) =>
+		expect.poll( () => arrows( root ) ).toEqual( [ count, count ] );
+
+	// Slider one was saved by an older version, in the phone preview.
+	await page.evaluate( () => {
+		const image =
+			'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+		window.wp.data.dispatch( 'core/block-editor' ).insertBlocks(
+			[ { deviceType: 'Mobile' }, {} ].map( ( device ) =>
+				window.wp.blocks.createBlock( 'gslider-blocks/image-slider', {
+					images: [ 'Alt 1', 'Alt 2', 'Alt 3' ].map( ( alt ) => ( {
+						url: image,
+						alt,
+					} ) ),
+					showNavigation: {
+						Desktop: true,
+						Tablet: true,
+						Mobile: false,
+					},
+					...device,
+				} )
+			)
+		);
+	} );
+	await expectArrows( canvas, 2 );
+	await select( 1 );
+	await preview( 'Mobile' );
+	await expectArrows( canvas, 0 );
+	const post = await publish( page );
+
+	await page.goto( `/wp-admin/post.php?post=${ post }&action=edit` );
+	await editorReady( page );
+	await expectArrows( canvas, 2 );
+	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
+	for ( const selected of [ null, 0, 1 ] ) {
+		await select( selected );
+		for ( const [ device, count ] of [
+			[ 'Mobile', 0 ],
+			[ 'Tablet', 2 ],
+			[ 'Mobile', 0 ],
+			[ 'Desktop', 2 ],
+		] ) {
+			await preview( device );
+			await expectArrows( canvas, count );
+		}
+		expect( await history() ).toEqual( untouched );
+	}
+
+	for ( const [ width, count ] of [
+		[ 1280, 2 ],
+		[ 820, 2 ],
+		[ 390, 0 ],
+	] ) {
+		await page.setViewportSize( { width, height: 900 } );
+		await page.goto( `/?p=${ post }` );
+		await expectArrows( page, count );
+	}
+} );
+
 test( 'the thumbnails of an image slider are turned on in its settings', async ( {
 	page,
 } ) => {
@@ -1022,6 +1952,9 @@ test( 'the thumbnails of an image slider are turned on in its settings', async (
 		name: 'Thumbnails',
 		exact: true,
 	} );
+	await settings
+		.getByRole( 'button', { name: 'Show / Hide Elements', exact: true } )
+		.click();
 	await expect( canvas.locator( '.swiper-initialized' ) ).toHaveCount( 1 );
 	await expect( strip ).toHaveCount( 0 );
 	await expect( panel ).toHaveCount( 0 );
@@ -1202,6 +2135,185 @@ const publish = ( page ) =>
 		return select( 'core/editor' ).getCurrentPostId();
 	} );
 
+test( 'images uploaded in the empty image slider become its slides', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const images = () => imagesOfSlider( page );
+	await page.evaluate( () =>
+		window.wp.data
+			.dispatch( 'core/block-editor' )
+			.insertBlock(
+				window.wp.blocks.createBlock( 'gslider-blocks/image-slider' )
+			)
+	);
+
+	// Real pictures: WordPress refuses a file that is not what it says.
+	const files = await page.evaluate( () =>
+		[ 'red', 'blue' ].map( ( color ) => {
+			const picture = document.createElement( 'canvas' );
+			picture.width = 60;
+			picture.height = 40;
+			const context = picture.getContext( '2d' );
+			context.fillStyle = color;
+			context.fillRect( 0, 0, 60, 40 );
+			return {
+				name: `upload-${ color }.png`,
+				data: picture.toDataURL().split( ',' )[ 1 ],
+			};
+		} )
+	);
+	await canvas
+		.locator( '.components-placeholder input[type="file"]' )
+		.setInputFiles(
+			files.map( ( { name, data } ) => ( {
+				name,
+				mimeType: 'image/png',
+				buffer: Buffer.from( data, 'base64' ),
+			} ) )
+		);
+
+	await expect
+		.poll( async () => ( await images() ).map( ( { alt } ) => alt ).sort() )
+		.toEqual( [ 'upload-blue', 'upload-red' ] );
+	for ( const { id, url } of await images() ) {
+		expect( id ).toBeGreaterThan( 0 );
+		expect( url ).toMatch( /^http.*\.png$/ );
+	}
+	// Set with the pictures: the preset Standard, whose shape on a phone leaves
+	// no empty room around them.
+	const look = () =>
+		page.evaluate( () => {
+			const { attributes } = window.wp.data
+				.select( 'core/block-editor' )
+				.getBlocks()
+				.find( ( { name } ) => name.endsWith( '/image-slider' ) );
+			return [
+				attributes.presetStyle,
+				attributes.imageAspectRatio.Mobile,
+			];
+		} );
+	expect( await look() ).toEqual( [ 'standard', '4/3' ] );
+	await expect(
+		canvas.locator( '.gslider-image-slider-wrapper img[alt^="upload-"]' )
+	).not.toHaveCount( 0 );
+
+	// One Undo takes back the upload, and Redo brings it again.
+	await page.evaluate( () => window.wp.data.dispatch( 'core' ).undo() );
+	await expect.poll( async () => ( await images() ).length ).toBe( 0 );
+	expect( await look() ).toEqual( [ '', '' ] );
+	await page.evaluate( () => window.wp.data.dispatch( 'core' ).redo() );
+	await expect.poll( async () => ( await images() ).length ).toBe( 2 );
+	// The style follows the settings, a moment later.
+	await expect
+		.poll( () =>
+			page.evaluate(
+				() =>
+					window.wp.data
+						.select( 'core/block-editor' )
+						.getBlocks()
+						.find( ( { name } ) =>
+							name.endsWith( '/image-slider' )
+						).attributes.blockStyle
+			)
+		)
+		.toMatch( /aspect-ratio: ?4 ?\/ ?3/ );
+
+	const post = await publish( page );
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await page.goto( `/?p=${ post }` );
+	await expect(
+		page.locator( '.gslider-image-slider-content-wrapper' ).first()
+	).toHaveCSS( 'aspect-ratio', '4 / 3' );
+	await expect(
+		page.locator( '.gslider-image-slider-wrapper img[alt^="upload-"]' )
+	).not.toHaveCount( 0 );
+} );
+
+test( 'a caption of the media library is plain text in the image slider', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( async () => {
+		const picture = document.createElement( 'canvas' );
+		picture.width = 60;
+		picture.height = 40;
+		const blob = await new Promise( ( done ) => picture.toBlob( done ) );
+		const body = new window.FormData();
+		body.append(
+			'file',
+			new window.File( [ blob ], 'captioned.png', { type: 'image/png' } )
+		);
+		body.append(
+			'caption',
+			'Photo by <a href="https://example.com">Ann</a> &amp; <em>Bob</em>'
+		);
+		await window.wp.apiFetch( {
+			path: '/wp/v2/media',
+			method: 'POST',
+			body,
+		} );
+		window.wp.data.dispatch( 'core/block-editor' ).insertBlock(
+			window.wp.blocks.createBlock( 'gslider-blocks/image-slider', {
+				showCaption: { Desktop: true, Tablet: true, Mobile: true },
+			} )
+		);
+	} );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	await canvas
+		.locator( '.components-placeholder' )
+		.getByRole( 'button', { name: 'Media Library' } )
+		.click();
+	const library = page.locator( '.media-modal:visible' );
+	const choose = async ( add ) => {
+		await library.getByRole( 'tab', { name: 'Media Library' } ).click();
+		await library
+			.getByRole( 'checkbox', { name: 'captioned' } )
+			.first()
+			.click();
+		await library.getByRole( 'button', { name: add } ).click();
+		await library
+			.getByRole( 'button', { name: /^(Insert|Update) gallery$/ } )
+			.click();
+	};
+	const caption = '.swiper-slide-active .gslider-image-slider-caption';
+	const phoneShape = () =>
+		page.evaluate(
+			() =>
+				window.wp.data
+					.select( 'core/block-editor' )
+					.getBlocks()
+					.find( ( { name } ) => name.endsWith( '/image-slider' ) )
+					.attributes.imageAspectRatio.Mobile
+		);
+	await choose( 'Create a new gallery' );
+	await expect( canvas.locator( caption ) ).toHaveText(
+		'Photo by Ann & Bob'
+	);
+	expect( await phoneShape() ).toBe( '4/3' );
+
+	// The button of the toolbar gives an empty slider the same.
+	await page.evaluate( () => window.wp.data.dispatch( 'core' ).undo() );
+	await expect.poll( phoneShape ).toBe( '' );
+	await page.evaluate( () => {
+		const { select, dispatch } = window.wp.data;
+		const slider = select( 'core/block-editor' )
+			.getBlocks()
+			.find( ( { name } ) => name.endsWith( '/image-slider' ) );
+		dispatch( 'core/block-editor' ).selectBlock( slider.clientId );
+	} );
+	await page.getByRole( 'button', { name: 'Edit images' } ).click();
+	await choose( 'Add to gallery' );
+	await expect( canvas.locator( caption ) ).toHaveText(
+		'Photo by Ann & Bob'
+	);
+	expect( await phoneShape() ).toBe( '4/3' );
+	const post = await publish( page );
+	await page.goto( `/?p=${ post }` );
+	await expect( page.locator( caption ) ).toHaveText( 'Photo by Ann & Bob' );
+} );
+
 test( 'a video file is chosen for a slide with the keyboard', async ( {
 	page,
 } ) => {
@@ -1270,6 +2382,301 @@ test( 'a video file is chosen for a slide with the keyboard', async ( {
 	await expect( page.locator( '.gslider-embed-video-play' ) ).toHaveCount(
 		1
 	);
+} );
+
+test( 'a video file of a slide gets captions with the keyboard', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await addSliderWithClip( page, [ 'Alt 1' ] );
+	const file = await page.evaluate( async () => {
+		const body = new window.FormData();
+		body.append(
+			'file',
+			new window.File(
+				[ 'WEBVTT\n\n00:00.000 --> 01:00.000\nA caption\n' ],
+				'talk.vtt',
+				{ type: 'text/vtt' }
+			)
+		);
+		const { id, source_url: url } = await window.wp.apiFetch( {
+			path: '/wp/v2/media',
+			method: 'POST',
+			body,
+		} );
+		return { videoCaptionsId: id, videoCaptionsUrl: url };
+	} );
+	const [ before ] = await imagesOfSlider( page );
+
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const open = canvas.getByRole( 'button', { name: 'Edit Video' } ).first();
+	const popover = page.locator( '.gslider-video-popover' );
+	const library = page.locator( '.media-modal:visible' );
+	const select = popover.getByRole( 'button', { name: 'Select captions' } );
+	const field = ( name ) =>
+		popover.getByRole( 'group', { name } ).getByRole( 'textbox' );
+	const press = async ( button ) => {
+		await button.focus();
+		await page.keyboard.press( 'Enter' );
+	};
+
+	await press( open );
+	await expect( popover.getByRole( 'combobox' ) ).toBeFocused();
+	await expect( field( 'Language code' ) ).toHaveCount( 0 );
+	await press( select );
+	await library.getByRole( 'tab', { name: 'Media Library' } ).click();
+	// The newest file is the first. Only files of this type are offered.
+	const newest = library.getByRole( 'checkbox', { name: 'talk' } ).first();
+	await expect( newest ).toBeVisible();
+	await expect(
+		library.getByRole( 'checkbox', { name: 'film' } )
+	).toHaveCount( 0 );
+	await newest.click();
+	await library.locator( '.media-button-select' ).click();
+	await expect( popover.getByText( /^talk.*\.vtt$/ ) ).toBeVisible();
+	await field( 'Language code' ).fill( 'en' );
+	await field( 'Label' ).fill( 'English' );
+	await press( popover.getByRole( 'button', { name: 'Save' } ) );
+	await expect( popover ).toBeHidden();
+	expect( ( await imagesOfSlider( page ) )[ 0 ] ).toEqual( {
+		...before,
+		...file,
+		videoExternalUrl: '',
+		videoExternalId: '',
+		videoCaptionsLang: 'en',
+		videoCaptionsLabel: 'English',
+	} );
+
+	await press( open );
+	// The popover takes the focus once it is there.
+	await expect( popover.getByRole( 'combobox' ) ).toBeFocused();
+	await press(
+		popover.getByRole( 'button', { name: 'Remove', exact: true } )
+	);
+	await expect( select ).toBeFocused();
+	await expect( field( 'Label' ) ).toHaveCount( 0 );
+	await press( popover.getByRole( 'button', { name: 'Save' } ) );
+	await expect( popover ).toBeHidden();
+	expect( ( await imagesOfSlider( page ) )[ 0 ] ).toEqual( {
+		...before,
+		videoExternalUrl: '',
+		videoExternalId: '',
+	} );
+} );
+
+test( 'a slide stays in place while its popover is open, though the slider plays', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const image =
+			'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+		const all = ( value ) => ( {
+			Desktop: value,
+			Tablet: value,
+			Mobile: value,
+		} );
+		window.wp.data.dispatch( 'core/block-editor' ).insertBlock(
+			window.wp.blocks.createBlock( 'gslider-blocks/image-slider', {
+				images: [ 'Alt 1', 'Alt 2', 'Alt 3', 'Alt 4' ].map(
+					( alt ) => ( { url: image, alt } )
+				),
+				carouselPerColumn: all( 1 ),
+				autoplay: true,
+				autoplayDelay: all( 1000 ),
+				pauseOnHover: false,
+				enableimageLinks: true,
+			} )
+		);
+	} );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const slider = canvas.locator( '.swiper-initialized' ).first();
+	const state = () =>
+		slider.evaluate( ( { swiper } ) => ( {
+			slide: swiper.realIndex,
+			isMoving: swiper.animating,
+			isRunning: swiper.autoplay.running,
+		} ) );
+	const popovers = {
+		'Edit Link': '.gslider-image-link-popover',
+		'Edit Caption & Alt Text': '.gslider-slide-text-popover',
+	};
+	for ( const [ name, selector ] of Object.entries( popovers ) ) {
+		await expect
+			.poll( async () => ( await state() ).isRunning )
+			.toBe( true );
+		// Without the mouse: the slide can be on its way.
+		await slider.evaluate( ( { swiper }, label ) => {
+			swiper.slides[ swiper.activeIndex ]
+				.querySelector( `button[aria-label="${ label }"]` )
+				.click();
+		}, name );
+		const popover = page.locator( selector );
+		await expect( popover ).toBeVisible();
+		await expect
+			.poll( async () => ( await state() ).isMoving )
+			.toBe( false );
+		// It follows the slide to its place.
+		await page.waitForTimeout( 500 );
+		const { slide } = await state();
+		const { x } = await popover.boundingBox();
+		// Longer than two slides take.
+		await page.waitForTimeout( 3000 );
+		expect( await state() ).toEqual( {
+			slide,
+			isMoving: false,
+			isRunning: false,
+		} );
+		expect( ( await popover.boundingBox() ).x ).toBeCloseTo( x, 0 );
+		await page.keyboard.press( 'Escape' );
+		await expect( popover ).toHaveCount( 0 );
+	}
+	await expect.poll( async () => ( await state() ).isRunning ).toBe( true );
+} );
+
+test( 'a slide gets a tablet and a phone image with the keyboard', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	// Adds two slides, and a video file that is no image.
+	await addSliderWithClip( page );
+	const [ tablet, phone ] = await page.evaluate( async () => {
+		const files = [];
+		for ( const name of [ 'tablet-crop', 'phone-crop' ] ) {
+			const canvas = document.createElement( 'canvas' );
+			canvas.width = 60;
+			canvas.height = 80;
+			canvas.getContext( '2d' ).fillRect( 0, 0, 60, 80 );
+			const body = new window.FormData();
+			body.append(
+				'file',
+				new window.File(
+					[
+						await new Promise( ( resolve ) =>
+							canvas.toBlob( resolve )
+						),
+					],
+					`${ name }.png`,
+					{ type: 'image/png' }
+				)
+			);
+			const { id, source_url: url } = await window.wp.apiFetch( {
+				path: '/wp/v2/media',
+				method: 'POST',
+				body,
+			} );
+			files.push( { id, url } );
+		}
+		return files;
+	} );
+	const before = await imagesOfSlider( page );
+
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const open = canvas
+		.getByRole( 'button', { name: /^Device Images/ } )
+		.first();
+	const popover = page.locator( '.gslider-device-images-popover' );
+	const library = page.locator( '.media-modal:visible' );
+	const field = ( name ) => popover.getByRole( 'group', { name } );
+	// The last button of a field opens the library.
+	const choose = ( name ) => field( name ).getByRole( 'button' ).last();
+	const press = async ( button ) => {
+		await button.focus();
+		await page.keyboard.press( 'Enter' );
+	};
+	const pick = async ( name, file ) => {
+		await press( choose( name ) );
+		await library.getByRole( 'tab', { name: 'Media Library' } ).click();
+		await library.getByRole( 'checkbox', { name: file } ).first().click();
+		await library.locator( '.media-button-select' ).click();
+		await expect( library ).toHaveCount( 0 );
+		await expect( choose( name ) ).toBeFocused();
+	};
+	const save = popover.getByRole( 'button', { name: 'Save' } );
+
+	await press( open );
+	await expect( choose( 'Tablet Image' ) ).toBeFocused();
+	// The library closes without a choice, and the popover is still there.
+	await page.keyboard.press( 'Enter' );
+	await expect( library ).toBeFocused();
+	await page.keyboard.press( 'Escape' );
+	await expect( library ).toHaveCount( 0 );
+	await expect( choose( 'Tablet Image' ) ).toBeFocused();
+
+	await pick( 'Tablet Image', 'tablet-crop' );
+	await pick( 'Mobile Image', 'phone-crop' );
+	// Another file is refused, and the image stays.
+	const refused = field( 'Mobile Image' ).getByText(
+		/This file is not an image/
+	);
+	await expect( refused ).toHaveCount( 0 );
+	await pick( 'Mobile Image', 'film' );
+	await expect( refused ).toBeVisible();
+	expect( await imagesOfSlider( page ) ).toEqual( before );
+	await press( save );
+	await expect( popover ).toBeHidden();
+	await expect( open ).toBeFocused();
+	await expect( open ).toHaveAccessibleName( 'Device Images (in use)' );
+
+	const after = [
+		{
+			...before[ 0 ],
+			tabletImageUrl: tablet.url,
+			tabletImageId: tablet.id,
+			mobileImageUrl: phone.url,
+			mobileImageId: phone.id,
+		},
+		before[ 1 ],
+	];
+	expect( await imagesOfSlider( page ) ).toEqual( after );
+
+	// The canvas shows the image of the previewed device.
+	const shown = canvas.locator( '.gslider-image-item img' ).first();
+	for ( const [ device, url ] of [
+		[ 'Tablet', tablet.url ],
+		[ 'Mobile', phone.url ],
+		[ 'Desktop', before[ 0 ].url ],
+	] ) {
+		await page.evaluate(
+			( name ) =>
+				window.wp.data.dispatch( 'core/editor' ).setDeviceType( name ),
+			device
+		);
+		await expect( shown ).toHaveAttribute( 'src', url );
+	}
+
+	const post = await publish( page );
+	await page.goto( `/wp-admin/post.php?post=${ post }&action=edit` );
+	await editorReady( page );
+	await expect( open ).toHaveAccessibleName( 'Device Images (in use)' );
+	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
+	expect( await imagesOfSlider( page ) ).toEqual( after );
+
+	// Without them the slide is as before.
+	await press( open );
+	// The popover takes the focus once it is there.
+	await expect(
+		field( 'Tablet Image' ).getByRole( 'button' ).first()
+	).toBeFocused();
+	for ( const name of [ 'Tablet Image', 'Mobile Image' ] ) {
+		await press( field( name ).getByRole( 'button' ).first() );
+		await expect( field( name ).getByRole( 'button' ) ).toHaveCount( 1 );
+		await expect( choose( name ) ).toBeFocused();
+	}
+	await press( save );
+	await expect( popover ).toBeHidden();
+	expect( await imagesOfSlider( page ) ).toEqual( before );
+	await expect( open ).toHaveAccessibleName( 'Device Images' );
+
+	// It belongs to a place, where another slide is after a move.
+	await press( open );
+	await expect( choose( 'Tablet Image' ) ).toBeFocused();
+	await canvas
+		.getByRole( 'button', { name: 'Move Right' } )
+		.first()
+		.evaluate( ( button ) => button.click() );
+	await expect( popover ).toHaveCount( 0 );
+	expect( await imagesOfSlider( page ) ).toEqual( [ ...before ].reverse() );
 } );
 
 test( 'a video file of a slide plays as a background loop', async ( {
@@ -1387,10 +2794,14 @@ test( 'a video file of a slide plays as a background loop', async ( {
 	const images = await imagesOfSlider( page );
 	const stays = { Desktop: 60000, Tablet: 60000, Mobile: 60000 };
 	await update( {
-		images: images.map( ( image ) => ( {
-			...image,
-			hidden: !! image.videoPlayback,
-		} ) ),
+		// Without the hidden slide there are two, so autoplay has a button.
+		images: [
+			...images.map( ( image ) => ( {
+				...image,
+				hidden: !! image.videoPlayback,
+			} ) ),
+			{ ...images[ 0 ], alt: 'Alt 3' },
+		],
 		autoplay: true,
 		autoplayDelay: stays,
 		showPlayPause: false,
@@ -1440,7 +2851,8 @@ test( 'the slides of an image slider get the width of their image in its setting
 				images: [ 'hero-slide-1', 'product-1', 'logo-1' ].map(
 					( name, index ) => ( {
 						id: index + 1,
-						url: `/wp-content/plugins/gslider-blocks/assets/images/patterns/${ name }.svg`,
+						// The canvas of WordPress 6.6 does not load an address without a host.
+						url: `${ window.location.origin }/wp-content/plugins/gslider-blocks/assets/images/patterns/${ name }.svg`,
 						alt: `Alt ${ index + 1 }`,
 					} )
 				),
@@ -1498,6 +2910,881 @@ test( 'the slides of an image slider get the width of their image in its setting
 	await page.setViewportSize( { width: 390, height: 844 } );
 	await page.reload();
 	await expect.poll( () => widths( page ) ).toBe( 1 );
+} );
+
+test( 'few images move to the middle of an image slider in its settings', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	const image = ( number ) => ( {
+		id: number,
+		url: '/wp-content/plugins/gslider-blocks/assets/images/patterns/product-1.svg',
+		alt: `Alt ${ number }`,
+	} );
+	await page.evaluate(
+		( images ) => {
+			const { createBlock } = window.wp.blocks;
+			const { dispatch } = window.wp.data;
+			dispatch( 'core/block-editor' ).insertBlock(
+				createBlock( 'gslider-blocks/image-slider', {
+					images,
+					carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+				} )
+			);
+			dispatch( 'core/edit-post' ).openGeneralSidebar(
+				'edit-post/block'
+			);
+		},
+		[ image( 1 ), image( 2 ) ]
+	);
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const settings = page.locator( '.block-editor-block-inspector' );
+	// The empty places before and after the images, in slides.
+	const room = ( root ) =>
+		root
+			.locator( '.gslider-image-slider-wrapper > .swiper-initialized' )
+			.evaluate( ( slider ) => {
+				const frame = slider.getBoundingClientRect();
+				const boxes = [
+					...slider.querySelectorAll( '.swiper-slide' ),
+				].map( ( slide ) => slide.getBoundingClientRect() );
+				return [
+					boxes[ 0 ].left - frame.left,
+					frame.right - boxes[ boxes.length - 1 ].right,
+				].map( ( side ) =>
+					Number( ( side / boxes[ 0 ].width ).toFixed( 1 ) )
+				);
+			} );
+	const panel = settings.getByRole( 'button', {
+		name: 'Carousel Settings',
+		exact: true,
+	} );
+	if ( ( await panel.getAttribute( 'aria-expanded' ) ) !== 'true' ) {
+		await panel.click();
+	}
+	const toggle = settings.getByLabel( 'Center Few Slides', { exact: true } );
+	await expect( toggle ).toHaveCount( 0 );
+	await settings.getByLabel( 'Infinite Loop', { exact: true } ).click();
+	await expect.poll( () => room( canvas ) ).toEqual( [ 0, 1 ] );
+	await toggle.click();
+	await expect.poll( () => room( canvas ) ).toEqual( [ 0.5, 0.5 ] );
+
+	const setImages = ( images ) =>
+		page.evaluate( ( value ) => {
+			const { dispatch, select } = window.wp.data;
+			const [ block ] = select( 'core/block-editor' ).getBlocks();
+			dispatch( 'core/block-editor' ).updateBlockAttributes(
+				block.clientId,
+				{ images: value }
+			);
+		}, images );
+	await setImages( [ 1, 2, 3, 4 ].map( image ) );
+	await expect.poll( () => room( canvas ) ).toEqual( [ 0, -1 ] );
+	await setImages( [ image( 1 ) ] );
+	await expect.poll( () => room( canvas ) ).toEqual( [ 1, 1 ] );
+
+	const { id, link } = await page.evaluate( async () => {
+		const { dispatch, select } = window.wp.data;
+		dispatch( 'core/editor' ).editPost( {
+			title: 'Few',
+			status: 'publish',
+		} );
+		await dispatch( 'core/editor' ).savePost();
+		return select( 'core/editor' ).getCurrentPost();
+	} );
+	await page.goto( `/wp-admin/post.php?post=${ id }&action=edit` );
+	await editorReady( page );
+	await expect.poll( () => room( canvas ) ).toEqual( [ 1, 1 ] );
+	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
+	await page.goto( link );
+	await expect.poll( () => room( page ) ).toEqual( [ 1, 1 ] );
+} );
+
+test( 'the mouse wheel leaves a vertical image slider at its last slide', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const image =
+			'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+		const all = ( value ) => ( {
+			Desktop: value,
+			Tablet: value,
+			Mobile: value,
+		} );
+		const { createBlock } = window.wp.blocks;
+		window.wp.data.dispatch( 'core/block-editor' ).insertBlocks( [
+			createBlock( 'gslider-blocks/image-slider', {
+				images: [ 'Alt 1', 'Alt 2', 'Alt 3' ].map( ( alt ) => ( {
+					url: image,
+					alt,
+				} ) ),
+				carouselPerColumn: all( 1 ),
+				carouselDirection: 'vertical',
+				carouselVerticalHeight: all( '400' ),
+				infiniteLoop: false,
+				mousewheelControl: true,
+			} ),
+			createBlock( 'core/spacer', { height: '3000px' } ),
+		] );
+	} );
+	const slider = page
+		.frameLocator( 'iframe[name="editor-canvas"]' )
+		.locator( '.swiper-initialized' )
+		.first();
+	const slide = () => slider.evaluate( ( { swiper } ) => swiper.activeIndex );
+	const top = async () => ( await slider.boundingBox() ).y;
+
+	await slider.scrollIntoViewIfNeeded();
+	await slider.hover();
+	const before = await top();
+	await page.mouse.wheel( 0, 100 );
+	await expect.poll( slide ).toBe( 1 );
+	expect( await top() ).toBeCloseTo( before, 0 );
+	await expect( async () => {
+		await page.mouse.wheel( 0, 100 );
+		expect( await top() ).toBeLessThan( before - 50 );
+	} ).toPass( { timeout: 15000 } );
+} );
+
+test( 'a centered loop with three images is filled at both sides', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const { createBlock } = window.wp.blocks;
+		const { dispatch } = window.wp.data;
+		const all = ( value ) => ( {
+			Desktop: value,
+			Tablet: value,
+			Mobile: value,
+		} );
+		dispatch( 'core/block-editor' ).insertBlock(
+			createBlock( 'gslider-blocks/image-slider', {
+				images: [ 1, 2, 3 ].map( ( number ) => ( {
+					id: number,
+					url: '/wp-content/plugins/gslider-blocks/assets/images/patterns/product-1.svg',
+					alt: `Alt ${ number }`,
+				} ) ),
+				carouselPerColumn: all( 3 ),
+				centeredSlides: true,
+				enableLightbox: all( true ),
+				showPagination: all( true ),
+				speed: all( 100 ),
+			} )
+		);
+		dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
+	} );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const settings = page.locator( '.block-editor-block-inspector' );
+	// The images in view from left to right, a copy with a "c", and the dots.
+	const row = ( root ) =>
+		root
+			.locator( '.gslider-image-slider-wrapper > .swiper-initialized' )
+			.evaluate( ( slider ) => {
+				const frame = slider.getBoundingClientRect();
+				const inView = [ ...slider.querySelectorAll( '.swiper-slide' ) ]
+					.map( ( slide ) => ( {
+						box: slide.getBoundingClientRect(),
+						name:
+							slide.querySelector( 'img' ).alt.slice( -1 ) +
+							( slide.classList.contains( 'is-marquee-copy' )
+								? 'c'
+								: '' ),
+					} ) )
+					.filter(
+						( { box } ) =>
+							box.right > frame.left + 9 &&
+							box.left < frame.right - 9
+					)
+					.sort( ( a, b ) => a.box.left - b.box.left )
+					.map( ( { name } ) => name )
+					.join( ' ' );
+				return `${ inView }, ${
+					slider.parentElement.querySelectorAll(
+						'.swiper-pagination-bullet'
+					).length
+				} dots`;
+			} );
+	const panel = settings.getByRole( 'button', {
+		name: 'Carousel Settings',
+		exact: true,
+	} );
+	if ( ( await panel.getAttribute( 'aria-expanded' ) ) !== 'true' ) {
+		await panel.click();
+	}
+	// Nothing before the first image.
+	await expect.poll( () => row( canvas ) ).toBe( '1 2, 3 dots' );
+	const toggle = settings.getByLabel( 'Fill the Loop', { exact: true } );
+	await toggle.click();
+	await expect.poll( () => row( canvas ) ).toBe( '3 1 2, 3 dots' );
+	const next = '.swiper-button-next';
+	for ( const images of [ '1 2 3', '2 3 1', '3 1 2' ] ) {
+		await canvas.locator( next ).click();
+		await expect.poll( () => row( canvas ) ).toBe( `${ images }, 3 dots` );
+	}
+
+	const link = await page.evaluate( async () => {
+		const { dispatch, select } = window.wp.data;
+		dispatch( 'core/editor' ).editPost( {
+			title: 'Filled loop',
+			status: 'publish',
+		} );
+		await dispatch( 'core/editor' ).savePost();
+		return select( 'core/editor' ).getCurrentPost().link;
+	} );
+	await page.goto( link );
+	await expect.poll( () => row( page ) ).toBe( '3 1 2, 3 dots' );
+	for ( const images of [ '1 2 3', '2 3 1' ] ) {
+		await page.locator( next ).first().click();
+		await expect.poll( () => row( page ) ).toBe( `${ images }, 3 dots` );
+	}
+	// Each image once.
+	await page
+		.locator( '.swiper-slide-active .gslider-image-item a' )
+		.first()
+		.click();
+	await expect(
+		page.getByRole( 'group', { name: 'Image 3 of 3', exact: true } )
+	).toBeVisible();
+	await page.keyboard.press( 'Escape' );
+	await expect.poll( () => row( page ) ).toBe( '2 3 1, 3 dots' );
+} );
+
+test( 'the preset Arches fits into a narrow column of a wide page', async ( {
+	page,
+} ) => {
+	test.setTimeout( 90000 );
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	await openEditor( page, '/wp-admin/post-new.php' );
+	// A column, a Stack and a Stack that stretches its blocks.
+	const ids = await page.evaluate( () => {
+		const { createBlock } = window.wp.blocks;
+		const { dispatch } = window.wp.data;
+		const images = [ 1, 2, 3, 4, 5 ].map( ( number ) => ( {
+			id: number,
+			url: '/wp-content/plugins/gslider-blocks/assets/images/patterns/product-1.svg',
+			alt: `Alt ${ number }`,
+			caption: `The barn in meadow ${ number }`,
+		} ) );
+		const stack = { type: 'flex', orientation: 'vertical' };
+		const layouts = [
+			{ type: 'default' },
+			stack,
+			{ ...stack, justifyContent: 'stretch' },
+		];
+		return [ [ 'Arches', layouts ] ].map( ( [ preset, groups ] ) => {
+			const sliders = groups.map( () =>
+				createBlock( 'gslider-blocks/image-slider', { images } )
+			);
+			dispatch( 'core/block-editor' ).insertBlocks(
+				groups.map( ( layout, index ) =>
+					createBlock( 'core/columns', { isStackedOnMobile: false }, [
+						createBlock( 'core/column', { width: '320px' }, [
+							createBlock( 'core/group', { layout }, [
+								sliders[ index ],
+							] ),
+						] ),
+						createBlock( 'core/column' ),
+					] )
+				)
+			);
+			return [ preset, sliders.map( ( { clientId } ) => clientId ) ];
+		} );
+	} );
+	const settings = page.locator( '.block-editor-block-inspector' );
+	for ( const [ preset, sliders ] of ids ) {
+		for ( const id of sliders ) {
+			await page.evaluate( ( clientId ) => {
+				const { dispatch } = window.wp.data;
+				dispatch( 'core/block-editor' ).selectBlock( clientId );
+				dispatch( 'core/edit-post' ).openGeneralSidebar(
+					'edit-post/block'
+				);
+			}, id );
+			const panel = settings.getByRole( 'button', {
+				name: 'Presets',
+				exact: true,
+			} );
+			if ( ( await panel.getAttribute( 'aria-expanded' ) ) !== 'true' ) {
+				await panel.click();
+			}
+			await settings.getByText( preset, { exact: true } ).first().click();
+			await expect
+				.poll( () =>
+					page.evaluate(
+						( clientId ) =>
+							window.wp.data
+								.select( 'core/block-editor' )
+								.getBlockAttributes( clientId ).presetStyle,
+						id
+					)
+				)
+				.toBe( preset.toLowerCase() );
+		}
+	}
+
+	await page.evaluate(
+		( sliders ) => {
+			const { updateBlockAttributes } =
+				window.wp.data.dispatch( 'core/block-editor' );
+			updateBlockAttributes( sliders, {
+				speed: { Desktop: 100, Tablet: 100, Mobile: 100 },
+			} );
+		},
+		ids.flatMap( ( [ , sliders ] ) => sliders )
+	);
+
+	// What is out of the slider or on something else, for each slider.
+	const faults = ( root ) =>
+		root
+			.locator( '.gslider-image-slider-wrapper' )
+			.evaluateAll( ( wrappers ) =>
+				wrappers.map( ( wrapper ) => {
+					const box = ( selector ) =>
+						wrapper
+							.querySelector( selector )
+							?.getBoundingClientRect();
+					const frame = wrapper.getBoundingClientRect();
+					const active = '.swiper-slide-active .gslider-image-slider';
+					const text = box( `${ active }-caption-text` );
+					const found = [];
+					if ( Math.round( frame.width ) !== 320 ) {
+						found.push( `${ frame.width }px wide` );
+					}
+					const parts = {
+						text,
+						previous: box( '.swiper-button-prev' ),
+						next: box( '.swiper-button-next' ),
+					};
+					for ( const [ name, part ] of Object.entries( parts ) ) {
+						if (
+							part &&
+							( part.left < frame.left ||
+								part.right > frame.right ||
+								part.bottom > frame.bottom )
+						) {
+							found.push( `${ name } outside` );
+						}
+					}
+					// The text of Arches has no element of its own.
+					const caption = wrapper.querySelector(
+						`${ active }-caption`
+					);
+					const range = caption.ownerDocument.createRange();
+					range.selectNodeContents( caption );
+					if ( range.getBoundingClientRect().width < 100 ) {
+						found.push( 'text too narrow' );
+					}
+					return found.join( ', ' );
+				} )
+			);
+	// The image and the text on top in the middle, once the slider stands still.
+	const seen = ( slider ) =>
+		slider.evaluate( ( wrapper ) => {
+			const { swiper } = wrapper.querySelector( '.swiper' );
+			if ( swiper.animating ) {
+				return 'moving';
+			}
+			const root = wrapper.ownerDocument;
+			const slide = wrapper.querySelector( '.swiper-slide-active' );
+			slide.scrollIntoView( { block: 'center', behavior: 'instant' } );
+			const frame = wrapper.getBoundingClientRect();
+			const onTop = ( { top, height } ) =>
+				root
+					.elementFromPoint(
+						frame.left + frame.width / 2,
+						top + height / 2
+					)
+					?.closest( '.swiper-slide' );
+			const caption = slide.querySelector(
+				'.gslider-image-slider-caption'
+			);
+			const range = root.createRange();
+			range.selectNodeContents(
+				caption.querySelector( '.gslider-image-slider-caption-text' ) ??
+					caption
+			);
+			const text = range.getBoundingClientRect();
+			if (
+				text.left < frame.left ||
+				text.right > frame.right ||
+				text.bottom > frame.bottom ||
+				window.getComputedStyle( caption ).opacity !== '1'
+			) {
+				return 'the text is out of sight';
+			}
+			return [
+				onTop(
+					slide.querySelector( 'img' ).getBoundingClientRect()
+				)?.querySelector( 'img' ).alt,
+				onTop( text )?.querySelector( '.gslider-image-slider-caption' )
+					.textContent,
+			].join( ', ' );
+		} );
+	const press = async ( root ) => {
+		for ( const arches of await root
+			.locator( '.is-preset-arches' )
+			.all() ) {
+			await arches.locator( '.swiper-button-next' ).click();
+			await expect
+				.poll( () => seen( arches ) )
+				.toContain( 'Alt 2, The barn in meadow 2' );
+			await arches.locator( '.swiper-button-prev' ).click();
+			await expect
+				.poll( () => seen( arches ) )
+				.toContain( 'Alt 1, The barn in meadow 1' );
+		}
+	};
+	const none = Array( 3 ).fill( '' );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	await expect.poll( () => faults( canvas ) ).toEqual( none );
+	await press( canvas );
+
+	await page.goto( `/?p=${ await publish( page ) }` );
+	await expect(
+		page.locator( '.gslider-image-slider-wrapper > .swiper-initialized' )
+	).toHaveCount( 3 );
+	await expect.poll( () => faults( page ) ).toEqual( none );
+	await press( page );
+} );
+
+test( 'three presets keep their captions in a narrow column of a wide page', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	await openEditor( page, '/wp-admin/post-new.php' );
+	// Each preset in a column, in a Stack and in a Stack that stretches its blocks.
+	await page.evaluate( async () => {
+		const { createBlock, cloneBlock, parse } = window.wp.blocks;
+		const [ { content } ] = await window.wp.apiFetch( {
+			path: '/wp/v2/pages?slug=image-presets-narrow&context=edit',
+		} );
+		const sliders = parse( content.raw ).find(
+			( { name } ) => name === 'core/group'
+		).innerBlocks;
+		const stack = { type: 'flex', orientation: 'vertical' };
+		window.wp.data.dispatch( 'core/block-editor' ).insertBlocks(
+			[
+				{ type: 'default' },
+				stack,
+				{ ...stack, justifyContent: 'stretch' },
+			].map( ( layout ) =>
+				createBlock( 'core/columns', { isStackedOnMobile: false }, [
+					createBlock( 'core/column', { width: '320px' }, [
+						createBlock(
+							'core/group',
+							{ layout },
+							sliders.map( ( slider ) => cloneBlock( slider ) )
+						),
+					] ),
+					createBlock( 'core/column' ),
+				] )
+			)
+		);
+	} );
+
+	// What is wrong with each slider, and nothing where all is well.
+	const faults = ( root ) =>
+		root
+			.locator( '.gslider-image-slider-wrapper' )
+			.evaluateAll( ( wrappers ) =>
+				wrappers.map( ( wrapper ) => {
+					const { offsetWidth, ownerDocument } = wrapper;
+					if ( offsetWidth !== 320 ) {
+						return `${ offsetWidth }px wide`;
+					}
+					const caption = wrapper.querySelector(
+						'.swiper-slide-active .gslider-image-slider-caption'
+					);
+					if ( ! caption ) {
+						return 'not started';
+					}
+					const range = ownerDocument.createRange();
+					range.selectNodeContents( caption );
+					for ( const line of range.getClientRects() ) {
+						for (
+							let el = caption;
+							el !== wrapper;
+							el = el.parentElement
+						) {
+							const style = window.getComputedStyle( el );
+							const edge = el.getBoundingClientRect();
+							if (
+								( style.overflowX !== 'visible' &&
+									( line.left < edge.left - 1 ||
+										line.right > edge.right + 1 ) ) ||
+								// The box of a line is higher than its letters.
+								( style.overflowY !== 'visible' &&
+									( line.top < edge.top - 4 ||
+										line.bottom > edge.bottom + 4 ) )
+							) {
+								return 'the caption is cut';
+							}
+						}
+					}
+					return '';
+				} )
+			);
+	const none = Array( 9 ).fill( '' );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	await expect.poll( () => faults( canvas ) ).toEqual( none );
+
+	await page.goto( `/?p=${ await publish( page ) }` );
+	await expect.poll( () => faults( page ) ).toEqual( none );
+} );
+
+test( 'an image slider gets two rows in its settings', async ( { page } ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const { createBlock } = window.wp.blocks;
+		const { dispatch } = window.wp.data;
+		const all = ( value ) => ( {
+			Desktop: value,
+			Tablet: value,
+			Mobile: value,
+		} );
+		dispatch( 'core/block-editor' ).insertBlock(
+			createBlock( 'gslider-blocks/image-slider', {
+				images: [ 1, 2, 3, 4, 5, 6, 7, 8 ].map( ( number ) => ( {
+					id: number,
+					url: '/wp-content/plugins/gslider-blocks/assets/images/patterns/product-1.svg',
+					alt: `Alt ${ number }`,
+				} ) ),
+				carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+				carouselPerColumnGap: all( 20 ),
+				layoutHeight: all( 150 ),
+			} )
+		);
+		dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
+	} );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const settings = page.locator( '.block-editor-block-inspector' );
+	// The slides in view, and the slider's height.
+	const layout = async ( root ) => {
+		await expect( root.locator( '.swiper-initialized' ) ).toHaveCount( 1 );
+		return root
+			.locator( '.gslider-image-slider-wrapper > .swiper' )
+			.evaluate( ( slider ) => {
+				const frame = slider.getBoundingClientRect();
+				const inView = [
+					...slider.querySelectorAll( '.swiper-slide' ),
+				].filter( ( slide ) => {
+					const box = slide.getBoundingClientRect();
+					return (
+						box.left >= frame.left - 2 &&
+						box.right <= frame.right + 2 &&
+						box.bottom <= frame.bottom + 2
+					);
+				} );
+				return [ inView.length, slider.offsetHeight ];
+			} );
+	};
+	const panel = settings.getByRole( 'button', {
+		name: 'Carousel Settings',
+		exact: true,
+	} );
+	if ( ( await panel.getAttribute( 'aria-expanded' ) ) !== 'true' ) {
+		await panel.click();
+	}
+	const rows = settings
+		.locator( '.components-base-control', { hasText: /^Rows/ } )
+		.getByRole( 'spinbutton' )
+		.first();
+	// Seven of the eight slides can move on. With rows the next place can be
+	// below, so the buttons name no side.
+	const movesOn = ( name ) =>
+		canvas.locator( `.gslider-image-move-btn[aria-label="${ name }"]` );
+	await expect.poll( () => layout( canvas ) ).toEqual( [ 3, 150 ] );
+	await expect( movesOn( 'Move Right' ) ).toHaveCount( 7 );
+	await rows.fill( '2' );
+	await expect.poll( () => layout( canvas ) ).toEqual( [ 6, 320 ] );
+	await expect( movesOn( 'Move Later' ) ).toHaveCount( 7 );
+	await expect( movesOn( 'Move Right' ) ).toHaveCount( 0 );
+	// A canvas narrower than a desktop takes the zoom of a desktop too: none
+	// with two rows.
+	const zoom = ( attributes ) =>
+		page.evaluate( ( values ) => {
+			const { dispatch, select } = window.wp.data;
+			const [ block ] = select( 'core/block-editor' ).getBlocks();
+			dispatch( 'core/block-editor' ).updateBlockAttributes(
+				block.clientId,
+				values
+			);
+		}, attributes );
+	await zoom( {
+		kenBurnsEffect: 'out',
+		carouselPerColumn: { Desktop: 1, Tablet: 1, Mobile: 1 },
+		carouselRows: { Desktop: 2, Tablet: 1, Mobile: 1 },
+	} );
+	expect(
+		await canvas.locator( 'html' ).evaluate( ( html ) => html.clientWidth )
+	).toBeLessThan( 1025 );
+	const resting = canvas
+		.locator( '.swiper-slide .gslider-image-item img' )
+		.last();
+	await expect( resting ).toHaveCSS( 'transform', 'none' );
+	await zoom( { carouselRows: { Desktop: 1, Tablet: 1, Mobile: 1 } } );
+	await expect( resting ).toHaveCSS( 'transform', /^matrix\(1\.15/ );
+	await zoom( {
+		kenBurnsEffect: 'none',
+		carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+		carouselRows: { Desktop: 2, Tablet: 1, Mobile: 1 },
+	} );
+	await expect.poll( () => layout( canvas ) ).toEqual( [ 6, 320 ] );
+	// Back to one row leaves no height behind.
+	await rows.fill( '1' );
+	await expect.poll( () => layout( canvas ) ).toEqual( [ 3, 150 ] );
+	await rows.fill( '2' );
+	await expect.poll( () => layout( canvas ) ).toEqual( [ 6, 320 ] );
+
+	const { id, link } = await page.evaluate( async () => {
+		const { dispatch, select } = window.wp.data;
+		dispatch( 'core/editor' ).editPost( {
+			title: 'Rows',
+			status: 'publish',
+		} );
+		await dispatch( 'core/editor' ).savePost();
+		return select( 'core/editor' ).getCurrentPost();
+	} );
+	await page.goto( `/wp-admin/post.php?post=${ id }&action=edit` );
+	await editorReady( page );
+	await expect.poll( () => layout( canvas ) ).toEqual( [ 6, 320 ] );
+	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
+
+	await page.goto( link );
+	await expect.poll( () => layout( page ) ).toEqual( [ 6, 320 ] );
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await expect.poll( () => layout( page ) ).toEqual( [ 1, 150 ] );
+} );
+
+test( 'the arrows of a split image slider with rows stand alike in the editor and on the page', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const { createBlock } = window.wp.blocks;
+		const all = ( value ) => ( {
+			Desktop: value,
+			Tablet: value,
+			Mobile: value,
+		} );
+		window.wp.data.dispatch( 'core/block-editor' ).insertBlock(
+			createBlock( 'gslider-blocks/image-slider', {
+				images: [ 1, 2, 3, 4, 5, 6 ].map( ( n ) => ( {
+					id: n,
+					url: '/wp-content/plugins/gslider-blocks/assets/images/patterns/hero-slide-1.svg',
+					alt: `Alt ${ n }`,
+					caption: `Caption ${ n }`,
+				} ) ),
+				carouselPerColumn: all( 1 ),
+				carouselRows: all( 2 ),
+				layoutHeight: all( '200' ),
+				showCaption: all( true ),
+				imageCaptionPosition: 'split',
+			} )
+		);
+		window.wp.data.dispatch( 'core/editor' ).setDeviceType( 'Tablet' );
+	} );
+	// How far the middle of the arrow is from the top of the first row, in rows.
+	const place = ( root ) =>
+		root
+			.locator( '.gslider-image-slider-wrapper' )
+			.evaluate( ( slider ) => {
+				const box = ( selector ) =>
+					slider.querySelector( selector ).getBoundingClientRect();
+				const arrow = box( '.swiper-button-next' );
+				const row = box( '.swiper-slide .gslider-image-item' );
+				return ( arrow.top + arrow.height / 2 - row.top ) / row.height;
+			} );
+	const expectFirstRow = async ( root ) => {
+		await expect( root.locator( '.swiper-initialized' ) ).toHaveCount( 1 );
+		await expect.poll( () => place( root ) ).toBeCloseTo( 0.5, 1 );
+	};
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	await expect( canvas.locator( '.is-caption-split-beside' ) ).toHaveCount(
+		1
+	);
+	await expectFirstRow( canvas );
+
+	const post = await publish( page );
+	await page.setViewportSize( { width: 820, height: 900 } );
+	await page.goto( `/?p=${ post }` );
+	await expectFirstRow( page );
+} );
+
+test( 'the thumbnails of an image slider move beside it in the settings', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const { createBlock } = window.wp.blocks;
+		const { dispatch } = window.wp.data;
+		const all = ( value ) => ( {
+			Desktop: value,
+			Tablet: value,
+			Mobile: value,
+		} );
+		dispatch( 'core/block-editor' ).insertBlock(
+			createBlock( 'gslider-blocks/image-slider', {
+				images: [ 1, 2, 3, 4, 5, 6 ].map( ( number ) => ( {
+					id: number,
+					url: '/wp-content/plugins/gslider-blocks/assets/images/patterns/product-1.svg',
+					alt: `Alt ${ number }`,
+				} ) ),
+				carouselPerColumn: all( 1 ),
+				showThumbnails: all( true ),
+			} )
+		);
+		dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
+	} );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const settings = page.locator( '.block-editor-block-inspector' );
+	// Where the strip is, once both sliders run.
+	const place = async ( root ) => {
+		await expect( root.locator( '.swiper-initialized' ) ).toHaveCount( 2 );
+		return root
+			.locator( '.gslider-image-slider-wrapper' )
+			.evaluate( ( wrapper ) => {
+				const [ slider, strip ] = [
+					'.swiper',
+					'.gslider-post-thumbs',
+				].map( ( name ) =>
+					wrapper.querySelector( name ).getBoundingClientRect()
+				);
+				if ( strip.top >= slider.bottom ) {
+					return 'below';
+				}
+				const sameHeight =
+					Math.abs( strip.top - slider.top ) <= 1 &&
+					Math.abs( strip.height - slider.height ) <= 1;
+				if ( sameHeight && strip.right <= slider.left ) {
+					return 'left';
+				}
+				return sameHeight && strip.left >= slider.right
+					? 'right'
+					: 'somewhere else';
+			} );
+	};
+	const previewOn = ( device ) =>
+		page.evaluate(
+			( type ) =>
+				window.wp.data.dispatch( 'core/editor' ).setDeviceType( type ),
+			device
+		);
+
+	await expect.poll( () => place( canvas ) ).toBe( 'below' );
+	// A preset has the same name as the panel, so its list is closed first.
+	await settings
+		.getByRole( 'button', { name: 'Presets', exact: true } )
+		.click();
+	await settings
+		.getByRole( 'button', { name: 'Thumbnails', exact: true } )
+		.click();
+	const option = ( name ) =>
+		settings.getByRole( 'button', { name, exact: true } );
+	await option( 'Right' ).click();
+	await expect.poll( () => place( canvas ) ).toBe( 'right' );
+	await option( 'Below' ).focus();
+	await page.keyboard.press( 'Shift+Tab' );
+	await expect( option( 'Left' ) ).toBeFocused();
+	await expect( option( 'Left' ) ).toHaveCSS( 'outline-style', 'solid' );
+	await page.keyboard.press( 'Enter' );
+	await expect.poll( () => place( canvas ) ).toBe( 'left' );
+	await expect( settings.getByText( 'Strip Width (px)' ) ).toBeVisible();
+
+	// The previewed device counts, not the width of the canvas.
+	await previewOn( 'Mobile' );
+	await expect.poll( () => place( canvas ) ).toBe( 'below' );
+	await expect( option( 'Left' ) ).toHaveCount( 0 );
+	await expect( settings.getByText( 'Strip Width (px)' ) ).toHaveCount( 0 );
+	await previewOn( 'Desktop' );
+	await expect.poll( () => place( canvas ) ).toBe( 'left' );
+
+	const { id, link } = await page.evaluate( async () => {
+		const { dispatch, select } = window.wp.data;
+		dispatch( 'core/editor' ).editPost( {
+			title: 'Thumbnails',
+			status: 'publish',
+		} );
+		await dispatch( 'core/editor' ).savePost();
+		return select( 'core/editor' ).getCurrentPost();
+	} );
+	await page.goto( `/wp-admin/post.php?post=${ id }&action=edit` );
+	await editorReady( page );
+	await expect.poll( () => place( canvas ) ).toBe( 'left' );
+	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
+
+	await page.setViewportSize( { width: 1280, height: 844 } );
+	await page.goto( link );
+	await expect.poll( () => place( page ) ).toBe( 'left' );
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await expect.poll( () => place( page ) ).toBe( 'below' );
+} );
+
+test( 'the lightbox of an image slider has settings where it is on', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const { createBlock } = window.wp.blocks;
+		const { dispatch } = window.wp.data;
+		dispatch( 'core/block-editor' ).insertBlock(
+			createBlock( 'gslider-blocks/image-slider', {
+				images: [ 1, 2 ].map( ( number ) => ( {
+					id: number,
+					url: `/wp-content/plugins/gslider-blocks/assets/images/patterns/product-${ number }.svg`,
+					alt: `Alt ${ number }`,
+				} ) ),
+				enableLightbox: { Desktop: true, Tablet: true, Mobile: false },
+			} )
+		);
+		dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
+	} );
+	const settings = page.locator( '.block-editor-block-inspector' );
+	const button = ( name ) =>
+		settings.getByRole( 'button', { name, exact: true } );
+
+	await button( 'Lightbox' ).click();
+	await button( 'Show' ).focus();
+	await page.keyboard.press( 'Shift+Tab' );
+	await expect( button( 'Same as slide' ) ).toBeFocused();
+	await expect( button( 'Same as slide' ) ).toHaveCSS(
+		'outline-style',
+		'solid'
+	);
+	await button( 'Hide' ).press( 'Enter' );
+	await settings
+		.locator( '.gslider-responsive-toggle-control-wrapper', {
+			hasText: 'Zoom',
+		} )
+		.getByRole( 'checkbox' )
+		.press( 'Space' );
+
+	const link = await page.evaluate( async () => {
+		const { dispatch, select } = window.wp.data;
+		dispatch( 'core/editor' ).editPost( {
+			title: 'Lightbox settings',
+			status: 'publish',
+		} );
+		await dispatch( 'core/editor' ).savePost();
+		return select( 'core/editor' ).getCurrentPost().link;
+	} );
+
+	// Nothing to set on a device without the lightbox.
+	await page.evaluate( () =>
+		window.wp.data.dispatch( 'core/editor' ).setDeviceType( 'Mobile' )
+	);
+	await expect( button( 'Lightbox' ) ).toHaveCount( 0 );
+
+	await page.goto( link );
+	const saved = await page
+		.locator( '.gslider-image-slider-wrapper' )
+		.getAttribute( 'data-lightbox-options' );
+	expect( JSON.parse( saved ) ).toMatchObject( {
+		caption: { Desktop: 'hide', Tablet: '', Mobile: '' },
+		zoom: { Desktop: false, Tablet: true, Mobile: true },
+	} );
 } );
 
 test( 'an image slider is made vertical in its settings', async ( {
@@ -1588,6 +3875,10 @@ test( 'an image slider is made vertical in its settings', async ( {
 	expect( await offset( 1 ) ).toBe( 400 );
 	await page.locator( '.swiper-button-next' ).click();
 	await expect.poll( () => offset( 1 ) ).toBe( 0 );
+
+	// A phone starts horizontal.
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await expect.poll( async () => ( await layout( page ) )[ 1 ] ).toBe( 0 );
 } );
 
 test( 'a slide gets a button with the keyboard, and loses it again', async ( {
@@ -1638,6 +3929,9 @@ test( 'a slide gets a button with the keyboard, and loses it again', async ( {
 
 	await expect( caption ).toHaveText( 'Caption 2' );
 	await expect( open ).toHaveCount( 0 );
+	await page
+		.getByRole( 'button', { name: 'Show / Hide Elements', exact: true } )
+		.click();
 	const setting = page.getByRole( 'checkbox', {
 		name: 'Enable Slide Buttons',
 	} );
@@ -1737,6 +4031,553 @@ test( 'a slide gets a button with the keyboard, and loses it again', async ( {
 	await expect( caption ).toHaveText( 'Caption 2' );
 	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
 	expect( await images() ).toEqual( before );
+} );
+
+test( 'a slide gets its own overlay color with the keyboard, and keeps it when moved', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const url =
+			'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+		window.wp.data.dispatch( 'core/block-editor' ).insertBlock(
+			window.wp.blocks.createBlock( 'gslider-blocks/image-slider', {
+				infiniteLoop: false,
+				carouselPerColumn: { Desktop: 3, Tablet: 3, Mobile: 3 },
+				// Older slides have no ID.
+				images: [ 1, 2, 3 ].map( ( number ) => ( {
+					url,
+					alt: `Alt ${ number }`,
+				} ) ),
+			} )
+		);
+	} );
+	const images = () => imagesOfSlider( page );
+	const before = await images();
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const press = async ( name, n ) => {
+		await canvas
+			.getByRole( 'button', { name, exact: true } )
+			.nth( n )
+			.focus();
+		await page.keyboard.press( 'Enter' );
+	};
+	const open = canvas.getByRole( 'button', { name: 'Slide Overlay' } );
+	const popover = page.locator( '.gslider-slide-overlay-popover' );
+	const reset = popover.locator( '.gslider-reset-button' );
+	const ball = popover.locator( '.color-ball' );
+	const picker = page.locator( '.gslider-setting-panel-icon-popup' );
+	const choose = async ( name ) => {
+		await popover.getByRole( 'button', { name } ).focus();
+		await page.keyboard.press( 'Enter' );
+		await expect( popover ).toBeHidden();
+	};
+	/**
+	 * The color over each image, null without a layer.
+	 *
+	 * @param {Object} root The page or the canvas.
+	 * @return {Promise<string[]>} The colors.
+	 */
+	const layers = ( root ) =>
+		root.locator( '.gslider-image-item' ).evaluateAll( ( items ) =>
+			items.map( ( item ) => {
+				const { content, backgroundColor } =
+					item.ownerDocument.defaultView.getComputedStyle(
+						item,
+						'::after'
+					);
+				return content === 'none' ? null : backgroundColor;
+			} )
+		);
+	const RED = 'rgba(255, 0, 0, 0.5)';
+	const NONE = 'rgba(0, 0, 0, 0)';
+
+	await expect( open ).toHaveCount( 3 );
+	await press( 'Slide Overlay', 1 );
+	await expect( popover ).toBeVisible();
+	await expect(
+		popover.getByRole( 'button', { name: 'Use Block Setting' } )
+	).toHaveCount( 0 );
+	await page.keyboard.press( 'Escape' );
+	await expect( popover ).toBeHidden();
+	await expect( open.nth( 1 ) ).toBeFocused();
+	expect( await images() ).toEqual( before );
+
+	// The picker opens in a popover of its own. The first one stays.
+	await page.keyboard.press( 'Enter' );
+	// A popover takes the focus a moment after it opens.
+	await expect( reset ).toBeFocused();
+	await ball.focus();
+	await page.keyboard.press( 'Enter' );
+	const hex = picker.getByRole( 'textbox' ).first();
+	await hex.fill( 'ff000080' );
+	await page.keyboard.press( 'Enter' );
+	// The picker reports a color a moment later, and not once it is closed.
+	await expect( ball ).toHaveCSS( 'background-color', RED );
+	await page.keyboard.press( 'Escape' );
+	await expect( picker ).toBeHidden();
+	await expect( ball ).toBeFocused();
+	expect( await images() ).toEqual( before );
+	await choose( 'Save' );
+	await expect( open.nth( 1 ) ).toBeFocused();
+	expect( await images() ).toEqual( [
+		before[ 0 ],
+		{ ...before[ 1 ], overlayColor: '#ff000080' },
+		before[ 2 ],
+	] );
+	await expect.poll( () => layers( canvas ) ).toEqual( [ NONE, RED, NONE ] );
+
+	await press( 'Move Right', 1 );
+	await expect.poll( () => layers( canvas ) ).toEqual( [ NONE, NONE, RED ] );
+	// The first slide has no such button.
+	await press( 'Move Left', 1 );
+	await expect.poll( () => layers( canvas ) ).toEqual( [ NONE, RED, NONE ] );
+	await press( 'Duplicate', 1 );
+	await expect
+		.poll( () => layers( canvas ) )
+		.toEqual( [ NONE, RED, RED, NONE ] );
+	await press( 'Slide Overlay', 1 );
+	await expect( reset ).toBeFocused();
+	await choose( 'Use Block Setting' );
+	await expect
+		.poll( () => layers( canvas ) )
+		.toEqual( [ NONE, NONE, RED, NONE ] );
+
+	const post = await publish( page );
+	await page.goto( `/?p=${ post }` );
+	expect( await layers( page ) ).toEqual( [ NONE, NONE, RED, NONE ] );
+
+	await page.goto( `/wp-admin/post.php?post=${ post }&action=edit` );
+	await editorReady( page );
+	await expect
+		.poll( () => layers( canvas ) )
+		.toEqual( [ NONE, NONE, RED, NONE ] );
+	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
+} );
+
+test.describe( 'the slides of an image slider get another order', () => {
+	/**
+	 * A slider with four images, one in view.
+	 *
+	 * @param {Object} page     The page.
+	 * @param {Object} settings Other attributes.
+	 */
+	const addSlider = ( page, settings = {} ) =>
+		page.evaluate( ( others ) => {
+			const { createBlock } = window.wp.blocks;
+			const { dispatch } = window.wp.data;
+			const one = { Desktop: 1, Tablet: 1, Mobile: 1 };
+			dispatch( 'core/block-editor' ).insertBlock(
+				createBlock( 'gslider-blocks/image-slider', {
+					carouselPerColumn: one,
+					layoutHeight: { Desktop: 200, Tablet: 200, Mobile: 200 },
+					images: [ 1, 2, 3, 4 ].map( ( n ) => ( {
+						id: n,
+						url: `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${ n }0' height='10'/%3E`,
+						alt: `Alt ${ n }`,
+						caption: `Caption ${ n }`,
+						link: `https://example.com/${ n }`,
+						tooltipText: `Tip ${ n }`,
+						...( n === 4 && {
+							overlayColor: '#ff000080',
+							videoSource: 'youtube',
+							videoExternalUrl: 'https://youtu.be/abcdefghijk',
+							videoExternalId: 'abcdefghijk',
+						} ),
+					} ) ),
+					...others,
+				} )
+			);
+			dispatch( 'core/edit-post' ).openGeneralSidebar(
+				'edit-post/block'
+			);
+		}, settings );
+	const altsOf = async ( page ) =>
+		( await imagesOfSlider( page ) ).map( ( { alt } ) => alt );
+	const shown = ( root ) =>
+		root.locator(
+			'.gslider-image-slider-wrapper .swiper-slide-active img'
+		);
+
+	test( 'by drag and drop in the settings', async ( { page } ) => {
+		await openEditor( page, '/wp-admin/post-new.php' );
+		await addSlider( page );
+		const before = await imagesOfSlider( page );
+		const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+		const settings = page.locator( '.block-editor-block-inspector' );
+		await settings
+			.getByRole( 'button', { name: 'Slides', exact: true } )
+			.click();
+		const rows = settings.locator( '.gslider-content-order-item' );
+		await expect( rows ).toHaveText( [
+			'1. Alt 1',
+			'2. Alt 2',
+			'3. Alt 3',
+			'4. Alt 4',
+		] );
+		await expect( settings.locator( '.has-video' ) ).toHaveCount( 1 );
+		await expect( rows.locator( 'img' ).first() ).toHaveCSS(
+			'width',
+			'24px'
+		);
+
+		/**
+		 * Drag a row to the place of another one.
+		 *
+		 * @param {number} from Place of the row.
+		 * @param {number} to   Where it goes.
+		 */
+		const drag = async ( from, to ) => {
+			await rows.nth( Math.max( from, to ) ).scrollIntoViewIfNeeded();
+			const target = await rows.nth( to ).boundingBox();
+			const handle = rows
+				.nth( from )
+				.locator( '.gslider-content-order-handle' );
+			await handle.hover();
+			await page.mouse.down();
+			const { x } = await handle.boundingBox();
+			await page.mouse.move( x + 8, target.y + target.height / 2, {
+				steps: 12,
+			} );
+			await expect( rows.nth( from ) ).toHaveAttribute(
+				'aria-pressed',
+				'true'
+			);
+			await page.mouse.up();
+		};
+
+		await drag( 3, 0 );
+		await expect
+			.poll( () => imagesOfSlider( page ) )
+			.toEqual( [ before[ 3 ], ...before.slice( 0, 3 ) ] );
+		await expect( rows.first() ).toHaveText( '1. Alt 4' );
+		await expect( shown( canvas ) ).toHaveAttribute( 'alt', 'Alt 4' );
+
+		// Of two neighbours, the preview shows the one that was dragged.
+		await drag( 1, 2 );
+		await expect
+			.poll( () => altsOf( page ) )
+			.toEqual( [ 'Alt 4', 'Alt 2', 'Alt 1', 'Alt 3' ] );
+		await expect( shown( canvas ) ).toHaveAttribute( 'alt', 'Alt 1' );
+		await drag( 2, 1 );
+		await expect
+			.poll( () => altsOf( page ) )
+			.toEqual( [ 'Alt 4', 'Alt 1', 'Alt 2', 'Alt 3' ] );
+		await expect( shown( canvas ) ).toHaveAttribute( 'alt', 'Alt 1' );
+
+		// A drop is one step to undo, also right after another one.
+		for ( const order of [ '4213', '4123', '1234' ] ) {
+			await page.evaluate( () =>
+				window.wp.data.dispatch( 'core/editor' ).undo()
+			);
+			await expect
+				.poll( () => altsOf( page ) )
+				.toEqual( [ ...order ].map( ( n ) => `Alt ${ n }` ) );
+		}
+		expect( await imagesOfSlider( page ) ).toEqual( before );
+		for ( let i = 0; i < 3; i++ ) {
+			await page.evaluate( () =>
+				window.wp.data.dispatch( 'core/editor' ).redo()
+			);
+		}
+
+		const post = await publish( page );
+		await page.goto( `/?p=${ post }` );
+		await expect( shown( page ) ).toHaveAttribute( 'alt', 'Alt 4' );
+		await page.goto( `/wp-admin/post.php?post=${ post }&action=edit` );
+		await editorReady( page );
+		await expect( canvas.locator( '.swiper-slide' ) ).toHaveCount( 4 );
+		await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount(
+			0
+		);
+		expect( await imagesOfSlider( page ) ).toEqual( [
+			before[ 3 ],
+			...before.slice( 0, 3 ),
+		] );
+	} );
+
+	test( 'with the keyboard and the move buttons', async ( { page } ) => {
+		await openEditor( page, '/wp-admin/post-new.php' );
+		await addSlider( page );
+		const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+		const button = ( name, n ) =>
+			canvas
+				.locator( `.swiper-slide:has( img[alt="Alt ${ n }"] )` )
+				.getByRole( 'button', { name, exact: true } );
+
+		await button( 'Move Left', 4 ).focus();
+		for ( const order of [ '1243', '1423', '4123' ] ) {
+			await page.keyboard.press( 'Enter' );
+			await expect
+				.poll( () => altsOf( page ) )
+				.toEqual( [ ...order ].map( ( n ) => `Alt ${ n }` ) );
+			await expect( shown( canvas ) ).toHaveAttribute( 'alt', 'Alt 4' );
+			// The first slide has only the other button.
+			await expect(
+				button( order === '4123' ? 'Move Right' : 'Move Left', 4 )
+			).toBeFocused();
+		}
+		await page.keyboard.press( 'Enter' );
+		await expect
+			.poll( () => altsOf( page ) )
+			.toEqual( [ 'Alt 1', 'Alt 4', 'Alt 2', 'Alt 3' ] );
+		await expect( button( 'Move Right', 4 ) ).toBeFocused();
+		await expect( shown( canvas ) ).toHaveAttribute( 'alt', 'Alt 4' );
+	} );
+
+	test( 'and each move, copy and deletion is one step to undo', async ( {
+		page,
+	} ) => {
+		await openEditor( page, '/wp-admin/post-new.php' );
+		await addSlider( page, { infiniteLoop: false } );
+		const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+		const expectOrder = ( order ) =>
+			expect
+				.poll( () => altsOf( page ) )
+				.toEqual( [ ...order ].map( ( n ) => `Alt ${ n }` ) );
+		// A press on the first slide with this image.
+		const steps = [
+			[ 'Duplicate', 2, '12234' ],
+			[ 'Duplicate', 3, '122334' ],
+			[ 'Delete', 1, '22334' ],
+			[ 'Delete', 4, '2233' ],
+			[ 'Move Left', 3, '2323' ],
+			[ 'Move Left', 3, '3223' ],
+		];
+		for ( const [ name, n, order ] of steps ) {
+			await canvas
+				.locator( `.swiper-slide:has( img[alt="Alt ${ n }"] )` )
+				.first()
+				.getByRole( 'button', { name, exact: true } )
+				.press( 'Enter' );
+			await expectOrder( order );
+		}
+		const orders = [ '1234', ...steps.map( ( [ , , order ] ) => order ) ];
+		for ( const order of orders.slice( 0, -1 ).reverse() ) {
+			await page.evaluate( () =>
+				window.wp.data.dispatch( 'core/editor' ).undo()
+			);
+			await expectOrder( order );
+		}
+		for ( const order of orders.slice( 1 ) ) {
+			await page.evaluate( () =>
+				window.wp.data.dispatch( 'core/editor' ).redo()
+			);
+			await expectOrder( order );
+		}
+	} );
+
+	for ( const [ kind, settings ] of [
+		[ 'a row of doors', { carouselMode: 'unfold' } ],
+		[ 'the preset Framed', { presetStyle: 'framed' } ],
+	] ) {
+		test( `${ kind } is as wide as a vertical Group`, async ( {
+			page,
+		} ) => {
+			await openEditor( page, '/wp-admin/post-new.php' );
+			const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+			await addSlider( page, settings );
+			await page.evaluate( () => {
+				const { select, dispatch } = window.wp.data;
+				const [ slider ] = select( 'core/block-editor' ).getBlocks();
+				const { createBlock, cloneBlock } = window.wp.blocks;
+				dispatch( 'core/block-editor' ).replaceBlocks(
+					slider.clientId,
+					[ 'left', 'center', 'right', 'stretch' ].map(
+						( justifyContent ) =>
+							createBlock(
+								'core/group',
+								{
+									layout: {
+										type: 'flex',
+										orientation: 'vertical',
+										justifyContent,
+									},
+								},
+								[ cloneBlock( slider ) ]
+							)
+					)
+				);
+			} );
+			const sliders = canvas.locator(
+				'.wp-block-group .gslider-image-slider-wrapper'
+			);
+			await expect( sliders ).toHaveCount( 4 );
+			for ( const slider of await sliders.all() ) {
+				await expect
+					.poll( () =>
+						slider.evaluate(
+							( root ) =>
+								root.closest( '.wp-block-group' ).clientWidth -
+								root.offsetWidth
+						)
+					)
+					.toBeLessThanOrEqual( 1 );
+			}
+		} );
+	}
+
+	for ( const [ kind, mode ] of [
+		[ 'a carousel', {} ],
+		[ 'a row of doors', { carouselMode: 'unfold' } ],
+	] ) {
+		test( `${ kind } stays at a slide that is copied, deleted or gets a link`, async ( {
+			page,
+		} ) => {
+			await openEditor( page, '/wp-admin/post-new.php' );
+			await addSlider( page, { enableimageLinks: true, ...mode } );
+			const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+			// The shown slide, of two copies the one that is shown.
+			const button = ( name ) =>
+				canvas
+					.locator( '.swiper-slide-active' )
+					.getByRole( 'button', { name, exact: true } );
+			const expectSlide = async ( order, place, label ) => {
+				await expect
+					.poll( () => altsOf( page ) )
+					.toEqual( [ ...order ].map( ( n ) => `Alt ${ n }` ) );
+				await expect( button( label ) ).toBeFocused();
+				expect(
+					await canvas
+						.locator( '.swiper-initialized' )
+						.first()
+						.evaluate( ( { swiper } ) => swiper.realIndex )
+				).toBe( place );
+			};
+
+			// A slider that was just added is made anew once or twice, at its first slide.
+			await expect( async () => {
+				await canvas
+					.locator( '.swiper-initialized' )
+					.first()
+					.evaluate( ( { swiper } ) => swiper.slideToLoop( 2, 0 ) );
+				await page.waitForTimeout( 500 );
+				expect(
+					await canvas
+						.locator( '.swiper-slide-active img' )
+						.first()
+						.getAttribute( 'alt' )
+				).toBe( 'Alt 3' );
+			} ).toPass( { timeout: 15000 } );
+			await button( 'Duplicate' ).focus();
+			await page.keyboard.press( 'Enter' );
+			await expectSlide( '12334', 3, 'Duplicate' );
+
+			await button( 'Edit Link' ).focus();
+			await page.keyboard.press( 'Enter' );
+			const popover = page.locator( '.gslider-image-link-popover' );
+			await popover
+				.getByRole( 'textbox' )
+				.first()
+				.fill( 'https://example.com/new' );
+			await popover.getByRole( 'button', { name: 'Save' } ).click();
+			await expect( popover ).toHaveCount( 0 );
+			await expectSlide( '12334', 3, 'Edit Link' );
+			expect( ( await imagesOfSlider( page ) )[ 3 ].link ).toBe(
+				'https://example.com/new'
+			);
+
+			await button( 'Delete' ).focus();
+			await page.keyboard.press( 'Enter' );
+			await expectSlide( '1234', 3, 'Delete' );
+			// The last one: the slide before it is shown.
+			await page.keyboard.press( 'Enter' );
+			await expectSlide( '123', 2, 'Delete' );
+		} );
+	}
+
+	test( 'or lose their link, and keep the tooltip', async ( { page } ) => {
+		await openEditor( page, '/wp-admin/post-new.php' );
+		await addSlider( page, { enableimageLinks: true, showTooltip: true } );
+		const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+		const open = ( name ) =>
+			canvas
+				.locator( '.swiper-slide-active' )
+				.getByRole( 'button', { name, exact: true } )
+				.press( 'Enter' );
+		const popover = page.locator( '.gslider-image-link-popover' );
+		const remove = popover.getByRole( 'button', { name: 'Remove Link' } );
+
+		await open( 'Edit Link & Tooltip' );
+		await remove.click();
+		await expect( popover ).toHaveCount( 0 );
+		const [ first, second ] = await imagesOfSlider( page );
+		expect( first ).toMatchObject( { link: '', tooltipText: 'Tip 1' } );
+		expect( second ).toMatchObject( {
+			link: 'https://example.com/2',
+			tooltipText: 'Tip 2',
+		} );
+
+		// With the links off there is none to remove.
+		await page.evaluate( () => {
+			const { dispatch, select } = window.wp.data;
+			const { clientId } =
+				select( 'core/block-editor' ).getSelectedBlock();
+			dispatch( 'core/block-editor' ).updateBlockAttributes( clientId, {
+				enableimageLinks: false,
+			} );
+		} );
+		await canvas
+			.locator( '.swiper-initialized' )
+			.first()
+			.evaluate( ( { swiper } ) => swiper.slideToLoop( 1, 0 ) );
+		await open( 'Edit Tooltip' );
+		await expect( popover ).toBeVisible();
+		await expect( remove ).toHaveCount( 0 );
+	} );
+
+	test( 'in a marquee, which stands still at the moved slide', async ( {
+		page,
+	} ) => {
+		await openEditor( page, '/wp-admin/post-new.php' );
+		await addSlider( page, {
+			carouselMode: 'marquee',
+			carouselPerColumn: { Desktop: 2, Tablet: 2, Mobile: 2 },
+		} );
+		const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+		const slide = canvas.locator(
+			'.is-mode-marquee .swiper-slide:has( img[alt="Alt 3"] )'
+		);
+		// How far the slide is from the start of the row.
+		const distance = () =>
+			slide.evaluate( ( element ) =>
+				Math.abs(
+					element.getBoundingClientRect().left -
+						element.closest( '.swiper' ).getBoundingClientRect()
+							.left
+				)
+			);
+		await expect( slide ).toHaveCount( 1 );
+		// A slider that was just added is made anew once or twice, at its first
+		// slide. That can happen after the first press.
+		await expect( async () => {
+			const isSame = await canvas
+				.locator( '.is-mode-marquee .swiper-initialized' )
+				.first()
+				.evaluate( async ( element ) => {
+					const { swiper } = element;
+					await new Promise( ( done ) => setTimeout( done, 500 ) );
+					return element.swiper === swiper;
+				} );
+			expect( isSame ).toBe( true );
+		} ).toPass( { timeout: 15000 } );
+		for ( const order of [ '1324', '3124' ] ) {
+			await slide
+				.getByRole( 'button', { name: 'Move Left', exact: true } )
+				.focus();
+			await page.keyboard.press( 'Enter' );
+			await expect
+				.poll( () => altsOf( page ) )
+				.toEqual( [ ...order ].map( ( n ) => `Alt ${ n }` ) );
+			await expect.poll( distance ).toBeLessThan( 10 );
+			const before = await distance();
+			await page.waitForTimeout( 500 );
+			// It is held a frame or two later. A moving row would be far away.
+			expect( Math.abs( ( await distance() ) - before ) ).toBeLessThan(
+				5
+			);
+		}
+	} );
 } );
 
 test( 'an image slider becomes a marquee in its settings, held while selected', async ( {

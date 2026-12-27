@@ -82,6 +82,10 @@ copyFileSync(
 	path.join( here, 'content/clip.webm' ),
 	path.join( data, 'clip.webm' )
 );
+copyFileSync(
+	path.join( here, 'content/clip.vtt' ),
+	path.join( data, 'clip.vtt' )
+);
 writeFileSync(
 	path.join( data, 'pages.json' ),
 	JSON.stringify( await buildPages() )

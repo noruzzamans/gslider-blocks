@@ -124,6 +124,34 @@ Every block instance returned in `blocks[i].swiperConfig` contains server-compil
 | `allowTouchMove` | `boolean` | `true` | Allows dragging and touch swipe interactions. |
 | `keyboard` | `object \| false` | `{ enabled: true, onlyInViewport: true, pageUpDown: false }` | Keyboard arrow navigation config. |
 | `autoHeight` | `boolean` | `false` | Whether slider automatically adapts its container height. |
+| `direction` | `string` | not set | `'vertical'` when the slides move up and down. |
+| `breakpoints` | `object` | | Options by screen width in pixels (`0`, `768`, `1025`). An Image Slider that is vertical on some devices only has a `direction` in each of them. |
+
+#### Image Slider with a direction for each device
+
+Swiper reads `direction` once when it starts, before it looks at a breakpoint. Where the breakpoints have a `direction`, give Swiper the one of the current screen, or a right-to-left page moves the wrong way:
+
+```js
+const { breakpoints = {} } = swiperConfig;
+const width = Object.keys( breakpoints )
+	.map( Number )
+	.filter( ( min ) => min <= window.innerWidth )
+	.sort( ( a, b ) => b - a )[ 0 ];
+const direction = breakpoints[ width ]?.direction;
+
+const options = direction
+	? {
+			...swiperConfig,
+			direction,
+			pagination: {
+				...swiperConfig.pagination,
+				progressbarOpposite: direction === 'vertical',
+			},
+	  }
+	: swiperConfig;
+```
+
+Swiper changes the direction itself when the screen gets another breakpoint. The class of a progress bar stays as it was: start the slider again with the new options, or toggle `swiper-pagination-progressbar-opposite` in the `changeDirection` event.
 
 ---
 

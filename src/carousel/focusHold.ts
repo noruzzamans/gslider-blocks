@@ -23,7 +23,7 @@ export const FOCUSABLE =
 	'a[href], button, input, select, textarea, iframe, [tabindex], [contenteditable="true"]';
 
 /** Attribute that keeps the tabindex an element had before it was hidden. */
-const SAVED_TABINDEX = 'data-gslider-tabindex';
+export const SAVED_TABINDEX = 'data-gslider-tabindex';
 
 /** Effects that stack the slides, so only the active slide is in view. */
 const STACKED_EFFECTS = [ 'fade', 'cube', 'flip', 'cards', 'creative' ];
@@ -101,7 +101,9 @@ export const syncReachableSlides = (
 		return;
 	}
 	const frame = swiper.el.getBoundingClientRect();
-	swiper.slides.forEach( ( slide ) => {
+	// An older Swiper that another script put on the page has a list of slides
+	// without the methods of an array.
+	Array.from( swiper.slides ).forEach( ( slide ) => {
 		const reach = reachAll || isInView( swiper, slide, frame );
 		slide
 			.querySelectorAll< HTMLElement >( FOCUSABLE )

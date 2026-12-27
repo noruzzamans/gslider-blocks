@@ -116,11 +116,20 @@ const settingsAttributes = {
 		type: 'boolean',
 		default: true,
 	},
+	/** Repeats the images where a centred loop has too few of them. */
+	fillLoop: {
+		type: 'boolean',
+		default: false,
+	},
 	rewind: {
 		type: 'boolean',
 		default: false,
 	},
 	centeredSlides: {
+		type: 'boolean',
+		default: false,
+	},
+	centerFewSlides: {
 		type: 'boolean',
 		default: false,
 	},
@@ -148,7 +157,10 @@ const settingsAttributes = {
 		type: 'boolean',
 		default: false,
 	},
-	/** `carousel`, or `marquee` for one row that never stops. */
+	/**
+	 * `carousel`, `marquee` for one row that never stops, or `unfold` for one open
+	 * picture beside narrow doors.
+	 */
 	carouselMode: {
 		type: 'string',
 		default: 'carousel',
@@ -166,14 +178,41 @@ const settingsAttributes = {
 		type: 'boolean',
 		default: true,
 	},
+	/** Doors in view in the Unfold layout, 2 to 8. The open one counts. */
+	unfoldDoors: {
+		type: 'object',
+		default: {
+			Desktop: 6,
+			Tablet: 5,
+			Mobile: 6,
+		},
+	},
+	/** Pixels of a closed door, 48 to 160. */
+	unfoldClosedSize: {
+		type: 'object',
+		default: {
+			Desktop: 86,
+			Tablet: 66,
+			Mobile: 58,
+		},
+	},
 	carouselEffect: {
 		type: 'string',
 		default: 'slide',
 	},
-	/** Read it with `isVertical()`: not every effect can run up and down. */
+	/** Read it with `verticalDevices()`: not every effect can run up and down. */
 	carouselDirection: {
 		type: 'string',
 		default: 'horizontal',
+	},
+	/** Read it with `verticalDevices()`. */
+	carouselVerticalDevices: {
+		type: 'object',
+		default: {
+			Desktop: true,
+			Tablet: true,
+			Mobile: true,
+		},
 	},
 	/** Height of the whole slider while it is vertical. */
 	carouselVerticalHeight: {

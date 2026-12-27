@@ -1,10 +1,21 @@
 /**
  * Internal dependencies
  */
-import { isVertical, withVertical } from '../vertical';
+import {
+	canBeVertical,
+	isVertical,
+	verticalClasses,
+	verticalDevices,
+	withVertical,
+} from '../vertical';
 
 const ON = { Desktop: true, Tablet: false, Mobile: false };
 const NONE = { Desktop: '', Tablet: '', Mobile: '' };
+const devices = ( Desktop, Tablet = Desktop, Mobile = Tablet ) => ( {
+	Desktop,
+	Tablet,
+	Mobile,
+} );
 const columns = ( Desktop ) => ( { Desktop, Tablet: 1, Mobile: 1 } );
 
 const slider = ( changes ) => ( {
@@ -46,9 +57,47 @@ describe( 'Image Slider: the vertical direction', () => {
 			...stored,
 			carouselAutoWidth: { Desktop: false, Tablet: false, Mobile: false },
 			dynamicBullets: false,
-			imageAspectRatio: NONE,
+			imageAspectRatio: devices( 'none' ),
 		} );
 		const horizontal = { ...stored, carouselDirection: 'horizontal' };
 		expect( withVertical( horizontal ) ).toBe( horizontal );
+	} );
+
+	it( 'counts on the devices that are not turned off', () => {
+		const everywhere = slider();
+		expect( verticalDevices( everywhere ) ).toEqual( devices( true ) );
+		expect( verticalClasses( everywhere ) ).toBe(
+			' is-direction-vertical'
+		);
+
+		const some = slider( { carouselVerticalDevices: { Mobile: false } } );
+		expect( verticalDevices( some ) ).toEqual(
+			devices( true, true, false )
+		);
+		expect( verticalClasses( some ) ).toBe(
+			' is-direction-vertical is-direction-by-device is-vertical-desktop is-vertical-tablet'
+		);
+
+		const none = slider( { carouselVerticalDevices: devices( false ) } );
+		expect( canBeVertical( none ) ).toBe( true );
+		expect( isVertical( none ) ).toBe( false );
+		expect( verticalClasses( none ) ).toBe( '' );
+		expect( withVertical( none ) ).toBe( none );
+	} );
+
+	it( 'leaves a horizontal device its settings', () => {
+		expect(
+			withVertical(
+				slider( {
+					carouselVerticalDevices: devices( true, true, false ),
+					carouselAutoWidth: devices( true ),
+					// The phone follows the desktop.
+					imageAspectRatio: { ...NONE, Desktop: '16/9' },
+				} )
+			)
+		).toMatchObject( {
+			carouselAutoWidth: devices( false, false, true ),
+			imageAspectRatio: devices( 'none', 'none', '16/9' ),
+		} );
 	} );
 } );

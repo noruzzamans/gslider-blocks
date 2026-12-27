@@ -2,6 +2,8 @@ import { __ } from '@wordpress/i18n';
 import { PanelBody, ToggleControl } from '@wordpress/components';
 import ResponsiveToggleControl from '@Components/responsive-toggle-control';
 import { isMarquee } from '../../marquee';
+import { slideRows } from '../../rows';
+import { isUnfold } from '../../unfold';
 import type { PanelProps } from '../../types';
 
 /**
@@ -31,6 +33,19 @@ const ShowHidePanel = ( {
 		showTooltip,
 		showThumbnails,
 	} = attributes;
+	const rowCount = slideRows( attributes )?.[ deviceType ] ?? 1;
+	let noThumbnailsNote = '';
+	if ( isMarquee( attributes ) || isUnfold( attributes ) ) {
+		noThumbnailsNote = __(
+			'Thumbnails work in the Carousel Mode Standard Slider only.',
+			'gslider-blocks'
+		);
+	} else if ( rowCount > 1 ) {
+		noThumbnailsNote = __(
+			'Thumbnails need one row on this device. Set Rows to 1 under Carousel Settings.',
+			'gslider-blocks'
+		);
+	}
 
 	return (
 		<PanelBody
@@ -107,7 +122,11 @@ const ShowHidePanel = ( {
 					setAttributes( { showTooltip: value } )
 				}
 			/>
-			{ ! isMarquee( attributes ) && (
+			{ noThumbnailsNote ? (
+				<p className="components-base-control__help">
+					{ noThumbnailsNote }
+				</p>
+			) : (
 				<ResponsiveToggleControl
 					label={ __( 'Show Thumbnails', 'gslider-blocks' ) }
 					toggleValue={ showThumbnails }

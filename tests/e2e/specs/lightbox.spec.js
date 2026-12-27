@@ -42,9 +42,9 @@ const image = ( n ) =>
 const imageAfter = ( address ) =>
 	image( ( Number( address.match( /(\d)\.svg$/ )[ 1 ] ) % 6 ) + 1 );
 
-const open = async ( page, slug, width = 1280 ) => {
+const open = async ( page, slug, width = 1280, waitUntil = 'load' ) => {
 	await page.setViewportSize( { width, height: 900 } );
-	await page.goto( `/${ slug }/` );
+	await page.goto( `/${ slug }/`, { waitUntil } );
 	// With autoplay the next slide can come in at any time, so the page itself
 	// tells which link was clicked.
 	await page.evaluate( () =>
@@ -454,6 +454,129 @@ for ( const [ width, height, isOpen ] of [
 	} );
 }
 
+for ( const { width, caption, counter, thumbnails, zoom } of [
+	{ width: 1280, caption: 0, counter: 0, thumbnails: 6, zoom: 0 },
+	{ width: 820, caption: 0, counter: 1, thumbnails: 6, zoom: 1 },
+	{ width: 390, caption: 1, counter: 1, thumbnails: 0, zoom: 1 },
+] ) {
+	test( `image-lightbox-options at ${ width }px: what the author chose for the device`, async ( {
+		page,
+	} ) => {
+		const slider = await open( page, 'image-lightbox-options', width );
+		await openLightbox( page, slider, ZENLIGHTBOX );
+		const dialog = page.locator( ZENLIGHTBOX.dialog );
+		await expect(
+			dialog.getByText( /Caption \d/ ).filter( { visible: true } )
+		).toHaveCount( caption );
+		await expect(
+			dialog.locator( '.zenlightbox-counter' ).filter( { visible: true } )
+		).toHaveCount( counter );
+		await expect(
+			dialog
+				.locator( '.zenlightbox-thumbnail-image' )
+				.filter( { visible: true } )
+		).toHaveCount( thumbnails );
+		await expect(
+			dialog.getByRole( 'button', { name: /(Show|Hide) thumbnails/ } )
+		).toHaveCount( thumbnails ? 1 : 0 );
+		await expect(
+			dialog.getByRole( 'button', { name: 'Zoom in' } )
+		).toHaveCount( zoom );
+	} );
+}
+
+for ( const { width, fullscreen, slideshow } of [
+	{ width: 1280, fullscreen: 0, slideshow: 1 },
+	{ width: 390, fullscreen: 1, slideshow: 0 },
+] ) {
+	test( `image-lightbox-buttons at ${ width }px: the buttons of the device`, async ( {
+		page,
+	} ) => {
+		const slider = await open( page, 'image-lightbox-buttons', width );
+		await openLightbox( page, slider, ZENLIGHTBOX );
+		const dialog = page.locator( ZENLIGHTBOX.dialog );
+		await expect(
+			dialog.getByRole( 'button', { name: 'Zoom in' } )
+		).toHaveCount( 1 );
+		await expect(
+			dialog.getByRole( 'button', { name: 'Enter fullscreen' } )
+		).toHaveCount( fullscreen );
+		await expect(
+			dialog.getByRole( 'button', { name: 'Play slideshow' } )
+		).toHaveCount( slideshow );
+	} );
+}
+
+test( 'image-lightbox-buttons: a slideshow plays after a press only', async ( {
+	page,
+} ) => {
+	const slider = await open( page, 'image-lightbox-buttons' );
+	const first = await openLightbox( page, slider, ZENLIGHTBOX );
+	const button = ( name ) => page.getByRole( 'button', { name } );
+
+	// Longer than the four seconds of one image.
+	await page.waitForTimeout( 5000 );
+	await expectImage( page, ZENLIGHTBOX, first );
+
+	await button( 'Play slideshow' ).click();
+	await expect( button( 'Pause slideshow' ) ).toBeVisible();
+	const second = imageAfter( first );
+	await expectImage( page, ZENLIGHTBOX, second );
+
+	await button( 'Pause slideshow' ).press( 'Enter' );
+	await expect( button( 'Play slideshow' ) ).toBeFocused();
+	await page.waitForTimeout( 5000 );
+	await expectImage( page, ZENLIGHTBOX, second );
+
+	await page.keyboard.press( 'Enter' );
+	await expectImage( page, ZENLIGHTBOX, imageAfter( second ) );
+} );
+
+test( 'image-lightbox-options: the thumbnails of slides that wait are small files', async ( {
+	page,
+} ) => {
+	// The page of a site with a media library: each image has a list of files.
+	await page.route( '**/image-lightbox-options/', async ( route ) => {
+		const response = await route.fetch();
+		const html = await response.text();
+		await route.fulfill( {
+			response,
+			body: html.replace(
+				/<img([^>]*) src="([^"]*\/product-\d\.svg)"/g,
+				'<img loading="lazy"$1 src="$2" srcset="$2?w=1600 1600w, $2?w=300 300w" sizes="100vw"'
+			),
+		} );
+	} );
+	// The slides after the first one do not get their file.
+	await page.route( /product-[2-6]\.svg\?w=1600$/, () => {} );
+	// Safari waits for those files too before the page counts as loaded.
+	const slider = await open(
+		page,
+		'image-lightbox-options',
+		1280,
+		'domcontentloaded'
+	);
+	// The thumbnail of a loaded image is the file it has.
+	await expect
+		.poll( () =>
+			linkInView( slider )
+				.locator( 'img' )
+				.evaluate(
+					( { complete, naturalWidth } ) => complete && naturalWidth
+				)
+		)
+		.toBeGreaterThan( 0 );
+
+	await linkInView( slider ).click();
+	const files = page.locator( '.zenlightbox-thumbnail-image' );
+	await expect( files ).toHaveCount( 6 );
+	expect(
+		await files.evaluateAll( ( images ) =>
+			images.map( ( { src } ) => new URL( src ).search )
+		)
+	).toEqual( [ '?w=1600', ...Array( 5 ).fill( '?w=300' ) ] );
+} );
+
 test( 'image-lightbox: the page has the files of its lightbox only', async ( {
 	page,
 } ) => {
@@ -486,15 +609,29 @@ test( 'image-slider: no lightbox file with the lightbox off', async ( {
 
 test( 'image-lightbox: a named dialog that keeps the focus inside', async ( {
 	page,
+	browserName,
 } ) => {
+	// The images of the page are 800 pixels wide. On a screen with two pixels
+	// for each one they are sharp as they open, so "Zoom in" is disabled there.
+	await page.route( '**/patterns/product-*.svg', ( route ) =>
+		route.fulfill( {
+			contentType: 'image/svg+xml',
+			body: '<svg xmlns="http://www.w3.org/2000/svg" width="3200" height="3200"><rect width="3200" height="3200" fill="#888"/></svg>',
+		} )
+	);
 	const slider = await open( page, 'image-lightbox' );
 	await openLightbox( page, slider, ZENLIGHTBOX );
 	const dialog = page.getByRole( 'dialog', { name: 'Media viewer' } );
 	await expect( dialog ).toBeVisible();
+	await expect(
+		dialog.getByRole( 'button', { name: 'Zoom in' } )
+	).toBeEnabled();
 
+	// Safari leaves buttons out of the Tab order, unless the system says otherwise.
+	const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
 	const names = new Set();
 	for ( let i = 0; i < 12; i++ ) {
-		await page.keyboard.press( 'Tab' );
+		await page.keyboard.press( tab );
 		const { inPage, name } = await page.evaluate( () => {
 			const { activeElement, body } = document;
 			return {
@@ -702,4 +839,19 @@ test( 'image-random: the lightbox has the order of the slides', async ( {
 		await page.keyboard.press( 'ArrowRight' );
 		await expectImage( page, ZENLIGHTBOX, addresses[ ( start + i ) % 6 ] );
 	}
+} );
+
+test( 'image-hero-lightbox: a press on the text opens the picture', async ( {
+	page,
+} ) => {
+	const slider = await open( page, 'image-hero-lightbox' );
+	const slide = slider.track.locator( '.swiper-slide-active' );
+	const text = await slide
+		.locator( '.gslider-image-slider-caption-text' )
+		.boundingBox();
+	const button = slide.locator( '.gslider-image-slider-button' );
+	// A trial does everything but the press, so the page stays.
+	await button.click( { trial: true } );
+	await page.mouse.click( text.x + text.width / 2, text.y + text.height / 2 );
+	await expect( page.locator( ZENLIGHTBOX.dialog ) ).toBeVisible();
 } );

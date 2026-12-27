@@ -29,6 +29,7 @@ return [
 	'blockId' => '',
 	'deviceType' => 'Desktop',
 	'blockStyle' => '',
+	'presetStyle' => '',
 	'images' => [],
 	'carouselPerColumn' => [
 		'Desktop' => 1,
@@ -83,8 +84,10 @@ return [
 		'Mobile' => 3,
 	],
 	'infiniteLoop' => true,
+	'fillLoop' => false,
 	'rewind' => false,
 	'centeredSlides' => false,
+	'centerFewSlides' => false,
 	'enableRandomOrder' => false,
 	'allowTouchMove' => true,
 	'freeMode' => false,
@@ -98,8 +101,23 @@ return [
 		'Mobile' => 6000,
 	],
 	'marqueePauseOnHover' => true,
+	'unfoldDoors' => [
+		'Desktop' => 6,
+		'Tablet' => 5,
+		'Mobile' => 6,
+	],
+	'unfoldClosedSize' => [
+		'Desktop' => 86,
+		'Tablet' => 66,
+		'Mobile' => 58,
+	],
 	'carouselEffect' => 'slide',
 	'carouselDirection' => 'horizontal',
+	'carouselVerticalDevices' => [
+		'Desktop' => true,
+		'Tablet' => true,
+		'Mobile' => true,
+	],
 	'carouselVerticalHeight' => [
 		'Desktop' => '',
 		'Tablet' => '',
@@ -142,6 +160,36 @@ return [
 	'enableimageLinks' => false,
 	'enableSlideButtons' => false,
 	'enableLightbox' => [
+		'Desktop' => false,
+		'Tablet' => false,
+		'Mobile' => false,
+	],
+	'lightboxCaption' => [
+		'Desktop' => '',
+		'Tablet' => '',
+		'Mobile' => '',
+	],
+	'lightboxCounter' => [
+		'Desktop' => true,
+		'Tablet' => true,
+		'Mobile' => true,
+	],
+	'lightboxThumbnails' => [
+		'Desktop' => true,
+		'Tablet' => true,
+		'Mobile' => true,
+	],
+	'lightboxZoom' => [
+		'Desktop' => true,
+		'Tablet' => true,
+		'Mobile' => true,
+	],
+	'lightboxFullscreen' => [
+		'Desktop' => true,
+		'Tablet' => true,
+		'Mobile' => true,
+	],
+	'lightboxSlideshow' => [
 		'Desktop' => false,
 		'Tablet' => false,
 		'Mobile' => false,
@@ -320,6 +368,13 @@ return [
 	],
 	'imageOverlayColor' => '#00000066',
 	'imageCaptionPosition' => '',
+	'imageCaptionSplitImageSide' => '',
+	'imageCaptionSplitWidth' => [
+		'Desktop' => 50,
+		'Tablet' => 50,
+		'Mobile' => 50,
+	],
+	'imageCaptionSplitStack' => '',
 	'imageCaptionGradient' => false,
 	'imageCaptionFontFamily' => '',
 	'imageCaptionFontSize' => [
@@ -1398,6 +1453,11 @@ return [
 		'Desktop' => 72,
 		'Tablet' => 64,
 		'Mobile' => 48,
+	],
+	'thumbnailSideWidth' => [
+		'Desktop' => 96,
+		'Tablet' => 80,
+		'Mobile' => 72,
 	],
 	'thumbnailBorderRadius' => [
 		'Desktop' => 8,

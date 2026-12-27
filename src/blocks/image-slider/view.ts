@@ -14,12 +14,17 @@ import { rowsInView } from '@Carousel/gridColumns';
 import { applyA11yLabels, readLabels } from '@Carousel/labels';
 import { LEGACY_FLAG_ATTRIBUTE } from '@Carousel/lightbox';
 import bindAutoplayProgress from '@Carousel/autoplayProgress';
+import {
+	CONTAINER_CLASSES,
+	markPaginationDirection,
+} from '@Carousel/olderSwiper';
 import initPlayPause from '@Carousel/playPause';
 import { createPlayPause, namePlayPause } from '@Carousel/playPauseNames';
 import { keepRowsHeight } from '@Carousel/rowsHeight';
 import { bindSlideHash, revealHashedSlide } from '@Carousel/slideHash';
 import initSlideVisibility from '@Carousel/slideVisibility';
 import type { Device, SwiperElement } from '@Carousel/types';
+import { initVideoCaptions } from '@Carousel/videoCaptions';
 import { initVideoPlayback, pauseVideosIn } from '@Carousel/videoPlayback';
 import initVisibilityHold from '@Carousel/visibilityHold';
 import {
@@ -44,6 +49,7 @@ import {
 	syncVideos,
 } from './autoplayHolds';
 import nameBullets from './bulletNames';
+import { bindCornerPress, keepNextInCorner } from './cornerTransition';
 import goToDotAfterDrag from './dotsAfterDrag';
 import {
 	announceFocus,
@@ -51,25 +57,35 @@ import {
 	letTabThrough,
 	watchFocus,
 } from './keyboard';
+import { withFilledLoop } from './fillLoop';
 import { bindImageLightbox } from './lightbox';
 import { hasLoopingVideo, initLoopingVideos } from './loopingVideos';
 import keepLoopOrder from './loopOrder';
+import { followNames, namesPagination } from './namesPagination';
 import { fitNaturalWidth, keepNaturalWidthFitted } from './naturalWidth';
 import randomizeOrder from './randomOrder';
 import rewindByKeyboard from './rewindKeys';
 import {
 	checkMarquee,
 	isMarqueeSlider,
+	keepMarqueeEven,
 	motionOf,
 	stopMarqueeForReducedMotion,
 	withRunningMarquee,
 } from './runMarquee';
+import { bindUnfold, isUnfoldSlider, withRunningUnfold } from './runUnfold';
 import { withSlideEffect } from './slideEffect';
 import getThumbnails from './thumbnails';
+import {
+	allowPageScroll,
+	followDirection,
+	withDirections,
+} from './directionByDevice';
 
 // Without arrows and bullets the links in the slides are the only way for the
-// keyboard to get to the other images.
-const reachAll = ( swiper: SwiperInstance ) => ! hasKeyboardControls( swiper );
+// keyboard to get to the other images. Doors have buttons of their own.
+const reachAll = ( swiper: SwiperInstance ) =>
+	! isUnfoldSlider( swiper.el ) && ! hasKeyboardControls( swiper );
 
 // Without the blank slides Swiper may add, and the slides of a slider inside.
 const countSlides = ( swiperEl: SwiperElement ) =>
@@ -194,6 +210,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 	initEmbedVideos( '.gslider-image-slider-wrapper' );
 	initVideoHolds( '.gslider-image-slider-wrapper' );
 	initVideoPlayback( '.gslider-image-slider-wrapper' );
+	initVideoCaptions( '.gslider-image-slider-wrapper' );
 
 	/**
 	 * Start the slider of a wrapper. It is created again from its saved
@@ -208,10 +225,13 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		swiperEl: SwiperElement,
 		saved: SwiperOptions & { pagination?: PaginationOptions }
 	) {
-		let settings: typeof saved = withSlideEffect( saved );
 		const sliderContainer = swiperEl.closest< HTMLElement >(
 			'.gslider-image-slider-wrapper'
 		)!;
+		let settings: typeof saved = withDirections(
+			withSlideEffect( saved ),
+			sliderContainer
+		);
 
 		if ( settings.effect === 'creative' ) {
 			settings.creativeEffect = creativeTransition(
@@ -255,16 +275,31 @@ document.addEventListener( 'DOMContentLoaded', () => {
 				settings.pagination.el = paginationEl;
 			}
 		}
-
-		// Slides without videos keep the plain init, only pause players that exist
-		if ( sliderContainer.querySelector( '.gslider-embed-video' ) ) {
-			settings.on = {
-				...settings.on,
-				slideChange: syncVideos,
-				resize: syncVideos,
+		const hasNames = sliderContainer.classList.contains( 'has-names' );
+		if ( hasNames ) {
+			settings.pagination = {
+				...( settings.pagination as object ),
+				...namesPagination,
 			};
 		}
 
+		// Slides without videos keep the plain init, only pause players that exist
+		if ( sliderContainer.querySelector( '.gslider-embed-video' ) ) {
+			// An older Swiper does not pass itself, and there is none yet when it
+			// calls this from its constructor.
+			const sync = () => {
+				if ( swiperEl.swiper ) {
+					syncVideos( swiperEl.swiper );
+				}
+			};
+			settings.on = { ...settings.on, slideChange: sync, resize: sync };
+		}
+
+		// An older Swiper, which another script can put on the page, makes copies
+		// of its own for a loop.
+		if ( 'recalcSlides' in Swiper.prototype ) {
+			settings = withFilledLoop( settings, swiperEl );
+		}
 		// Rewind where a loop has too few slides. fitLoop() reads the effect.
 		settings.breakpoints = fitLoop(
 			settings.breakpoints,
@@ -284,6 +319,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		const isFreeDrag = !! settings.freeMode;
 		// It goes on looping where fitLoop() rewinds: checkMarquee() counted.
 		settings = withRunningMarquee( settings, sliderContainer );
+		settings = withRunningUnfold( settings, sliderContainer );
 
 		// Swiper moves to a slide that gets the focus, unless it knows that the
 		// slide is in view next to the active one.
@@ -312,15 +348,36 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		if ( thumbnails ) {
 			settings.thumbs = { swiper: thumbnails.swiper };
 		}
-		if ( settings.direction === 'vertical' ) {
-			// The stylesheet of Swiper keeps a finger on the slider from
-			// scrolling the page, until the first touch is over, or for good
-			// when the slides cannot be swiped. Swiper stops the page itself
-			// while a slide moves.
-			swiperEl.style.touchAction = 'auto';
+		allowPageScroll( swiperEl, settings.direction );
+		const swiper = new Swiper( swiperEl, {
+			...CONTAINER_CLASSES,
+			...settings,
+		} );
+		markPaginationDirection( swiper );
+		// A centred slider, and Cards is one, has no position without a width, as
+		// in a closed tab. With the width Swiper would first place its slides by
+		// that and lose them.
+		if ( Number.isNaN( swiper.translate ) ) {
+			swiper.translate = 0;
 		}
-		const swiper = new Swiper( swiperEl, settings );
+		// Autoplay moves nothing while every slide is in view, as with one image,
+		// so its button would do nothing. initLoopingVideos() decides for videos.
+		if (
+			! hasLoopingVideo( sliderContainer ) &&
+			! sliderContainer.classList.contains( 'has-ken-burns' )
+		) {
+			const markMotionless = () =>
+				sliderContainer.classList.toggle(
+					'is-motionless',
+					!! swiper.isLocked
+				);
+			markMotionless();
+			swiper.on( 'lock unlock', markMotionless );
+		}
+		bindUnfold( swiper );
+		followDirection( swiper );
 		thumbnails?.attach( swiper );
+		keepMarqueeEven( swiper, sliderContainer );
 		if (
 			Object.values( settings.breakpoints ?? {} ).some(
 				( params ) => rowsInView( { params } ) > 1
@@ -329,11 +386,15 @@ document.addEventListener( 'DOMContentLoaded', () => {
 			keepRowsHeight( swiperEl, swiper );
 		}
 		keepSwipeInOrder( swiper );
-		// Before keepLoopOrder(), which reads what this one writes.
 		keepNaturalWidthFitted( swiper );
 		keepLoopOrder( swiper );
+		keepNextInCorner( swiper );
 		rewindByKeyboard( swiper, sliderContainer );
-		nameBullets( swiper );
+		if ( hasNames ) {
+			followNames( swiper );
+		} else {
+			nameBullets( swiper );
+		}
 		if ( sliderContainer.classList.contains( 'has-ken-burns' ) ) {
 			bindKenBurns( swiper );
 		}
@@ -416,10 +477,11 @@ document.addEventListener( 'DOMContentLoaded', () => {
 							ImageSwiper
 						);
 						const swiper = new ImageSwiper( swiperEl, settings );
+						bindCornerPress( sliderContainer );
 						revealHashedSlide( swiper, sliderContainer );
 						if (
-							sliderContainer.classList.contains(
-								'is-caption-below'
+							sliderContainer.matches(
+								'.is-caption-below, .is-caption-split'
 							)
 						) {
 							keepArrowsAboveCaptions(
@@ -493,6 +555,35 @@ document.addEventListener( 'DOMContentLoaded', () => {
 
 	// Initialize sliders on page load
 	initializeSliders();
+
+	// Swiper looks for the breakpoint only when the width of the slider changes.
+	// A slider can be as wide on a tablet as on a desktop.
+	let device = getCurrentDevice();
+	let breakpointTimer: number;
+	window.addEventListener( 'resize', () => {
+		if ( device === getCurrentDevice() ) {
+			return;
+		}
+		device = getCurrentDevice();
+		window.clearTimeout( breakpointTimer );
+		// Swiper goes first, in the next frame.
+		breakpointTimer = window.setTimeout( () => {
+			document
+				.querySelectorAll< SwiperElement >(
+					'.gslider-image-slider-wrapper .swiper'
+				)
+				.forEach( ( { swiper, offsetWidth } ) => {
+					if (
+						swiper &&
+						offsetWidth &&
+						swiper.currentBreakpoint !==
+							swiper.getBreakpoint( swiper.params.breakpoints )
+					) {
+						swiper.emit( 'resize' );
+					}
+				} );
+		}, 100 );
+	} );
 
 	// After registerReducedMotionSwiper() did its part for a change.
 	onReducedMotionChange( ( reduceMotion ) => {

@@ -84,6 +84,18 @@ export const ToolbarVideoIcon = () => (
 	</svg>
 );
 
+export const ToolbarDeviceImagesIcon = () => (
+	<svg
+		xmlns="http://www.w3.org/2000/svg"
+		width="24"
+		height="24"
+		viewBox="0 0 24 24"
+		fill="currentColor"
+	>
+		<path d="M4 4h12a2 2 0 0 1 2 2v2h-2V6H4v12h7v2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm11 6h5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zm0 2v7h5v-7h-5z" />
+	</svg>
+);
+
 export const ToolbarCaptionIcon = () => (
 	<svg
 		xmlns="http://www.w3.org/2000/svg"
@@ -109,6 +121,21 @@ export const ToolbarButtonIcon = () => (
 			d="M5 7h14a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3zm0 2a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1z"
 		/>
 		<path d="M7 11h10v2H7z" />
+	</svg>
+);
+
+export const ToolbarOverlayIcon = () => (
+	<svg
+		xmlns="http://www.w3.org/2000/svg"
+		width="24"
+		height="24"
+		viewBox="0 0 24 24"
+		fill="currentColor"
+	>
+		<path
+			fillRule="evenodd"
+			d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm0 2v14a7 7 0 0 0 0-14z"
+		/>
 	</svg>
 );
 
