@@ -178,7 +178,7 @@ A slider with a background video always keeps the button.
 
 = Which browsers do the sliders need? =
 
-Chrome or Edge 110, Firefox 110, Safari 16.4, or a newer version. Some details of the Image Slider presets, such as the mirror on the floor of Coverflow, show only in browsers that know them.
+Chrome or Edge 110, Firefox 112, Safari 16.4, or a newer version. Some details of the Image Slider presets, such as the mirror on the floor of Coverflow, show only in browsers that know them.
 
 = Where can I explore the design system and UI components? =
 
@@ -418,7 +418,7 @@ The plugin does not track usage or send any data about the site.
 * Post Carousel: The Read More arrow and custom arrow icons now always show on the page, also in blocks saved before the editor had loaded its icons.
 * Base Slider, Flexi Content, Image Slider, Logo Carousel & Testimonial: Blocks with custom arrow icons or a quote icon no longer show "unexpected or invalid content" when a page is opened in another browser.
 * Post Carousel: The arrows stay usable after a swipe to the first or last page, and the last page has no empty slot.
-* Slider Engine: Updated Swiper to version 14.5. Sliders now need Chrome or Edge 110, Firefox 110, or Safari 16.4 and newer.
+* Slider Engine: Updated Swiper to version 14.5. Sliders now need Chrome or Edge 110, Firefox 112, or Safari 16.4 and newer.
 * Responsive Design: Background images and custom gradients now stay in place on tablets and phones.
 * Image Slider & Logo Carousel: The chosen hover values now apply on the live site.
 * Base Slider & Testimonial: New blocks now get their default content padding on every device.
