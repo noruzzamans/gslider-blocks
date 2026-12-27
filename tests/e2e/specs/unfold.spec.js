@@ -309,6 +309,11 @@ test( 'the keyboard goes through the doors and opens them', async ( {
 test( 'autoplay goes around', async ( { page } ) => {
 	await page.emulateMedia( { reducedMotion: 'no-preference' } );
 	await page.goto( '/image-unfold-autoplay/' );
+	// Every door is in view, and still there is something to pause.
+	await expect( page.locator( '.swiper-initialized' ) ).toHaveCount( 1 );
+	await expect(
+		page.locator( '.gslider-image-slider-wrapper' )
+	).not.toHaveClass( /is-motionless/ );
 	await started( page, 1 );
 	const slider = new Slider( page, 'image-slider' );
 	await slider.track.scrollIntoViewIfNeeded();

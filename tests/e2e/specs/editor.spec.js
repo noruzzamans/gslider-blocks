@@ -1240,6 +1240,100 @@ const IMAGE_SLIDER_PRESETS = {
 			[ '.gslider-image-item img', 'filter', 'none' ],
 		],
 	},
+	Arches: {
+		look: [
+			// The middle picture at full size, its neighbors smaller.
+			[ '.swiper-slide-active .gslider-image-item', 'scale', 'none' ],
+			[
+				'.swiper-slide-active + .swiper-slide .gslider-image-item',
+				'scale',
+				'0.76',
+			],
+			[
+				'.swiper-slide-active .gslider-image-item img',
+				'border-radius',
+				'999px 999px 0px 0px',
+			],
+			[
+				'.swiper-slide-active .gslider-image-slider-caption',
+				'opacity',
+				'1',
+			],
+			[
+				'.swiper-slide-active + .swiper-slide .gslider-image-slider-caption',
+				'opacity',
+				'0',
+			],
+			[
+				'.gslider-image-slider-caption',
+				'font-size',
+				'23px',
+				'23px',
+				'20px',
+			],
+			[ '.gslider-image-slider-caption', 'color', 'rgb(65, 64, 31)' ],
+			[ '.swiper-button-next', 'width', '44px' ],
+			[ '', 'background-color', 'rgb(248, 240, 226)' ],
+			[ '', 'padding-top', '66px', '66px', '48px' ],
+		],
+		changes: {
+			imageCaptionColor: '#ff0000',
+			imageCaptionFontSize: sameOnAll( '30' ),
+			navigationArrowGap: sameOnAll( '20' ),
+			globalNormalClassicColor: '#00ff00',
+			carouselPerColumnGap: sameOnAll( 40 ),
+		},
+		changed: [
+			[ '.gslider-image-slider-caption', 'color', 'rgb(255, 0, 0)' ],
+			[ '.gslider-image-slider-caption', 'font-size', '30px' ],
+			[ '.gslider-navigation-custom-icon-wrapper', 'column-gap', '20px' ],
+			[ '', 'background-color', 'rgb(0, 255, 0)' ],
+			[ '.swiper-slide', 'margin-right', '40px' ],
+		],
+	},
+	Framed: {
+		look: [
+			// Three sizes of one Height.
+			[ '.gslider-image-slider-content-wrapper', 'zoom', '1' ],
+			[
+				'.swiper-slide:nth-child(2) .gslider-image-slider-content-wrapper',
+				'zoom',
+				'0.7',
+			],
+			[
+				'.swiper-slide:nth-child(3) .gslider-image-slider-content-wrapper',
+				'zoom',
+				'0.86',
+			],
+			[ '.gslider-image-item', 'border-top-width', '7px', '7px', '6px' ],
+			[ '.gslider-image-item', 'padding-top', '30px', '30px', '18px' ],
+			[ '.gslider-image-item img', 'object-fit', 'contain' ],
+			[
+				'.gslider-image-slider-caption',
+				'background-color',
+				'rgb(255, 255, 255)',
+			],
+			[ '.swiper-button-next', 'width', '56px' ],
+			[ '', 'background-color', 'rgb(183, 195, 173)' ],
+			[ '', 'padding-top', '118px', '118px', '104px' ],
+		],
+		changes: {
+			imageCaptionColor: '#ff0000',
+			imageCaptionFontSize: sameOnAll( '30' ),
+			navigationArrowGap: sameOnAll( '20' ),
+			globalNormalClassicColor: '#00ff00',
+			carouselPerColumnGap: sameOnAll( 40 ),
+			layoutHeight: sameOnAll( '200' ),
+		},
+		changed: [
+			[ '.gslider-image-slider-caption', 'color', 'rgb(255, 0, 0)' ],
+			[ '.gslider-image-slider-caption', 'font-size', '30px' ],
+			[ '.gslider-navigation-custom-icon-wrapper', 'column-gap', '20px' ],
+			[ '', 'background-color', 'rgb(0, 255, 0)' ],
+			[ '.swiper-slide', 'margin-right', '40px' ],
+			[ '', '--gslider-framed-height', '200px' ],
+		],
+	},
 	'Next Up': {
 		look: [
 			[
@@ -1689,6 +1783,69 @@ const publish = ( page ) =>
 		return select( 'core/editor' ).getCurrentPostId();
 	} );
 
+test( 'images uploaded in the empty image slider become its slides', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const images = () => imagesOfSlider( page );
+	await page.evaluate( () =>
+		window.wp.data
+			.dispatch( 'core/block-editor' )
+			.insertBlock(
+				window.wp.blocks.createBlock( 'gslider-blocks/image-slider' )
+			)
+	);
+
+	// Real pictures: WordPress refuses a file that is not what it says.
+	const files = await page.evaluate( () =>
+		[ 'red', 'blue' ].map( ( color ) => {
+			const picture = document.createElement( 'canvas' );
+			picture.width = 60;
+			picture.height = 40;
+			const context = picture.getContext( '2d' );
+			context.fillStyle = color;
+			context.fillRect( 0, 0, 60, 40 );
+			return {
+				name: `upload-${ color }.png`,
+				data: picture.toDataURL().split( ',' )[ 1 ],
+			};
+		} )
+	);
+	await canvas
+		.locator( '.components-placeholder input[type="file"]' )
+		.setInputFiles(
+			files.map( ( { name, data } ) => ( {
+				name,
+				mimeType: 'image/png',
+				buffer: Buffer.from( data, 'base64' ),
+			} ) )
+		);
+
+	await expect
+		.poll( async () => ( await images() ).map( ( { alt } ) => alt ).sort() )
+		.toEqual( [ 'upload-blue', 'upload-red' ] );
+	for ( const { id, url } of await images() ) {
+		expect( id ).toBeGreaterThan( 0 );
+		expect( url ).toMatch( /^http.*\.png$/ );
+	}
+	await expect(
+		canvas.locator( '.gslider-image-slider-wrapper img[alt^="upload-"]' )
+	).not.toHaveCount( 0 );
+
+	// One Undo takes back the upload, and Redo brings it again.
+	await page.evaluate( () => window.wp.data.dispatch( 'core' ).undo() );
+	await expect.poll( async () => ( await images() ).length ).toBe( 0 );
+	await page.evaluate( () => window.wp.data.dispatch( 'core' ).redo() );
+	await expect.poll( async () => ( await images() ).length ).toBe( 2 );
+
+	const post = await publish( page );
+	await page.goto( `/?p=${ post }` );
+	await expect(
+		page.locator( '.gslider-image-slider-wrapper img[alt^="upload-"]' )
+	).not.toHaveCount( 0 );
+} );
+
 test( 'a video file is chosen for a slide with the keyboard', async ( {
 	page,
 } ) => {
@@ -2099,10 +2256,14 @@ test( 'a video file of a slide plays as a background loop', async ( {
 	const images = await imagesOfSlider( page );
 	const stays = { Desktop: 60000, Tablet: 60000, Mobile: 60000 };
 	await update( {
-		images: images.map( ( image ) => ( {
-			...image,
-			hidden: !! image.videoPlayback,
-		} ) ),
+		// Without the hidden slide there are two, so autoplay has a button.
+		images: [
+			...images.map( ( image ) => ( {
+				...image,
+				hidden: !! image.videoPlayback,
+			} ) ),
+			{ ...images[ 0 ], alt: 'Alt 3' },
+		],
 		autoplay: true,
 		autoplayDelay: stays,
 		showPlayPause: false,

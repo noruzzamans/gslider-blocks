@@ -245,6 +245,19 @@ const PAGES = {
 			{ autoplay: true, autoplayDelay: allDevices( 1000 ) },
 		],
 	],
+	// One image, and as many as a desktop shows at once.
+	'image-autoplay-in-view': [ 1, 3 ].map( ( count ) => [
+		'image-slider',
+		{
+			autoplay: true,
+			showPlayPause: true,
+			carouselPerColumn: { Desktop: 3, Tablet: 2, Mobile: 1 },
+		},
+		times( count, ( n ) => ( {
+			url: `${ IMAGES }/hero-slide-${ n }.svg`,
+			alt: `Image ${ n }`,
+		} ) ),
+	] ),
 	'image-play-pause': [
 		[
 			'image-slider',
@@ -494,6 +507,18 @@ const PAGES = {
 	],
 	// Slides as wide as their images: a row that loops, one that is too short
 	// for it, and one with Free Drag.
+	'image-auto-width-long-caption': [
+		[
+			'image-slider',
+			{ ...NATURAL_WIDTH, showCaption: allDevices( true ) },
+			[ 'product-1', 'product-2', 'product-3' ]
+				.map( naturalSlide )
+				.map( ( slide ) => ( {
+					...slide,
+					caption: 'A caption with many words in it. '.repeat( 40 ),
+				} ) ),
+		],
+	],
 	'image-auto-width': [
 		[
 			'image-slider',
@@ -784,6 +809,28 @@ const PAGES = {
 					videoSource: 'file',
 					videoFileUrl: `${ CLIP }?1`,
 				} ),
+			} ) ),
+		],
+	],
+	// The text covers the middle of the picture.
+	'image-hero-lightbox': [
+		[
+			'image-slider',
+			{
+				presetStyle: 'hero',
+				carouselPerColumn: allDevices( 1 ),
+				carouselEffect: 'fade',
+				layoutHeight: allDevices( 300 ),
+				imageCaptionGradient: true,
+				imageCaptionFontSize: allDevices( '60' ),
+				imageCaptionLineHeight: allDevices( '62' ),
+				enableSlideButtons: true,
+				enableLightbox: allDevices( true ),
+				showCaption: allDevices( true ),
+			},
+			BUTTONS.map( ( slide ) => ( {
+				...slide,
+				caption: 'A headline of many words that needs four lines',
 			} ) ),
 		],
 	],

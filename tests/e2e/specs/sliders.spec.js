@@ -1238,6 +1238,21 @@ test( 'autoplay rests for visitors who ask for less motion', async ( {
 	expect( await slider.press( slider.next ) ).not.toEqual( first );
 } );
 
+test( 'image-autoplay-in-view: no pause button where nothing can move', async ( {
+	page,
+} ) => {
+	await page.goto( '/image-autoplay-in-view/' );
+	await expect( page.locator( '.swiper-initialized' ) ).toHaveCount( 2 );
+	const [ one, three ] = await page.locator( '.gslider-play-pause' ).all();
+	await expect( one ).toBeHidden();
+	await expect( three ).toBeHidden();
+	await page.setViewportSize( { width: 390, height: 900 } );
+	await expect( three ).toBeVisible();
+	await expect( one ).toBeHidden();
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	await expect( three ).toBeHidden();
+} );
+
 test( 'an image slider follows the reduced motion setting', async ( {
 	page,
 } ) => {
@@ -1356,6 +1371,36 @@ test( 'an image slider fits its images as saved', async ( { page } ) => {
 		await expect( image ).toHaveCSS( 'object-position', '50% 0%' );
 		await expect( image ).toHaveCSS( 'height', '300px' );
 	}
+} );
+
+test( 'image-auto-width-long-caption: the whole text can be read', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 390, height: 844 } );
+	const slider = await open(
+		page,
+		'image-auto-width-long-caption',
+		'image-slider'
+	);
+	expect(
+		await slider.track
+			.locator( '.swiper-slide-active .gslider-image-slider-caption' )
+			.evaluate( ( caption ) => {
+				const box = caption.closest(
+					'.gslider-image-slider-content-wrapper'
+				);
+				const isLong = caption.scrollHeight > caption.clientHeight;
+				caption.scrollTop = caption.scrollHeight;
+				return [
+					Math.round(
+						caption.getBoundingClientRect().top -
+							box.getBoundingClientRect().top
+					),
+					isLong,
+					caption.scrollTop > 0,
+				];
+			} )
+	).toEqual( [ 0, true, true ] );
 } );
 
 test( 'image slides have the width of their image', async ( { page } ) => {

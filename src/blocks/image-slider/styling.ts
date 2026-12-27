@@ -48,6 +48,7 @@ import buildSlideButton from './styling/buildSlideButtonStyles';
 import buildSlideOverlays from './styling/buildSlideOverlayStyles';
 import buildSlowZoom from './styling/buildSlowZoomStyles';
 import buildThumbnails from './styling/buildThumbnailStyles';
+import buildFramed from './styling/buildFramedStyles';
 import buildUnfold from './styling/buildUnfoldStyles';
 import { withMarquee } from './marquee';
 import { withRows } from './rows';
@@ -99,7 +100,10 @@ const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
         ${ buildMarquee( attributes, 'Desktop' ) }${ buildPageFill(
 			attributes,
 			'Desktop'
-		) }${ buildUnfold( attributes, 'Desktop' ) }
+		) }${ buildUnfold( attributes, 'Desktop' ) }${ buildFramed(
+			attributes,
+			'Desktop'
+		) }
 
         @media only screen and (max-width: 1024px) {
 
@@ -134,7 +138,10 @@ const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
             ${ buildMarquee( attributes, 'Tablet' ) }${ buildPageFill(
 				attributes,
 				'Tablet'
-			) }${ buildUnfold( attributes, 'Tablet' ) }
+			) }${ buildUnfold( attributes, 'Tablet' ) }${ buildFramed(
+				attributes,
+				'Tablet'
+			) }
         }
         
         @media only screen and (max-width: 767px) {
@@ -170,7 +177,10 @@ const generateImageSliderStyle = ( chosen: ImageSliderAttributes ) => {
             ${ buildMarquee( attributes, 'Mobile' ) }${ buildPageFill(
 				attributes,
 				'Mobile'
-			) }${ buildUnfold( attributes, 'Mobile' ) }
+			) }${ buildUnfold( attributes, 'Mobile' ) }${ buildFramed(
+				attributes,
+				'Mobile'
+			) }
         }
 
         ${ buildArrowsOff( attributes ) }

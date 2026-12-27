@@ -356,6 +356,25 @@ describe( 'The Theatre preset', () => {
 		expect( style.match( /object-fit: contain/g ) ).toHaveLength( 3 );
 		expect( style ).not.toMatch( /object-fit: cover/ );
 	} );
+
+	it( 'leaves the picture most of a narrow slide', () => {
+		const style = styling( {
+			...applyPreset( defaults, 'theatre' ),
+			imagePaddingTabletCssStyle: '0px 0px 0px 40px',
+		} );
+		expect( style ).toContain(
+			'padding: 0px min(92px, 15%) 0px min(92px, 15%);'
+		);
+		expect( style ).toContain( 'padding: 0px 0px 0px min(40px, 15%);' );
+	} );
+
+	it( 'has light dots for the dark room', () => {
+		const style = styling( {
+			...applyPreset( defaults, 'theatre' ),
+			paginationType: 'bullets',
+		} );
+		expect( style ).not.toContain( '#333333' );
+	} );
 } );
 
 describe( 'The Split preset', () => {
@@ -461,6 +480,48 @@ describe( 'The Gallery Grid preset', () => {
 		expect(
 			styling( { ...applyPreset( defaults, 'classic' ), images } )
 		).not.toContain( '--gslider-fill' );
+	} );
+} );
+
+describe( 'The Arches preset', () => {
+	const { arches } = presetStyles;
+
+	it( 'has one picture in the middle and its neighbors beside it', () => {
+		expect( arches.centeredSlides ).toBe( true );
+		// Neighbors at both sides on every device.
+		Object.values( arches.carouselPerColumn ).forEach( ( columns ) =>
+			expect( columns ).toBeGreaterThan( 1 )
+		);
+	} );
+
+	it( 'has arches with a flat foot', () => {
+		DEVICES.forEach( ( device ) => {
+			const { top, right, bottom, left } =
+				arches[ `imageBorderRadius${ device }` ];
+			expect( [ bottom, left ] ).toEqual( [ '0', '0' ] );
+			expect( Number( top ) ).toBeGreaterThan( 500 );
+			expect( right ).toBe( top );
+		} );
+	} );
+} );
+
+describe( 'The Framed preset', () => {
+	const { framed } = presetStyles;
+
+	it( 'shows whole pictures, each as wide as it is', () => {
+		DEVICES.forEach( ( device ) => {
+			expect( framed.carouselAutoWidth[ device ] ).toBe( true );
+			expect( framed.imageAspectRatio[ device ] ).toBe( '' );
+			expect( Number( framed.layoutHeight[ device ] ) ).toBeGreaterThan(
+				0
+			);
+		} );
+	} );
+
+	it( 'does not loop, as that would change the three heights', () => {
+		expect( framed.infiniteLoop ).toBe( false );
+		expect( framed.rewind ).toBe( true );
+		expect( framed.centerFewSlides ).toBe( true );
 	} );
 } );
 

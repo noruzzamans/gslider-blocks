@@ -5,33 +5,7 @@
 import type { Device, ImageSliderAttributes } from '../types';
 import { isUnfold, unfoldClosedSizeOf, unfoldDoorsOf } from '../unfold';
 import visibleSlides from '../visibleSlides';
-import { DEFAULT_HEIGHT } from './helpers';
-
-const DEVICES: Device[] = [ 'Mobile', 'Tablet', 'Desktop' ];
-
-/**
- * The height of an open door. Like Height, an empty value takes the one of the
- * larger device.
- *
- * @param attributes                   Block attributes.
- * @param attributes.layoutHeight
- * @param attributes.layoutHeightUnits
- * @param device                       `Desktop`, `Tablet` or `Mobile`.
- * @return CSS length. The default one for a percentage, which has nothing to
- *         refer to.
- */
-const heightOf = (
-	{ layoutHeight, layoutHeightUnits }: ImageSliderAttributes,
-	device: Device
-) => {
-	const from = DEVICES.slice( DEVICES.indexOf( device ) ).find(
-		( name ) => layoutHeight?.[ name ]
-	);
-	const unit = from && ( layoutHeightUnits?.[ from ] || 'px' );
-	return from && unit !== '%'
-		? `${ layoutHeight[ from ] }${ unit }`
-		: DEFAULT_HEIGHT;
-};
+import { lengthOfHeight } from './helpers';
 
 /**
  * The numbers of one device, for _unfold.scss. The editor sets those of the
@@ -63,7 +37,7 @@ export const unfoldProperties = (
 			device
 		) }px`,
 		'--gslider-unfold-gap': `${ gap > 0 ? gap : 0 }px`,
-		'--gslider-unfold-height': heightOf( attributes, device ),
+		'--gslider-unfold-height': lengthOfHeight( attributes, device ),
 		'--gslider-unfold-names': attributes.showCaption?.[ device ]
 			? 'block'
 			: 'none',

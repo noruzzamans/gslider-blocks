@@ -19,7 +19,7 @@ import {
 	Notice,
 	TextControl,
 } from '@wordpress/components';
-import { useDispatch } from '@wordpress/data';
+import { useDispatch, useSelect } from '@wordpress/data';
 import {
 	useCallback,
 	useState,
@@ -68,6 +68,7 @@ import { applyDeviceImages } from './components/slideDeviceImages';
 import type { SlideDeviceImages } from './components/slideDeviceImages';
 import { withPoster, withVideo } from './components/slideVideo';
 import type { Poster, SlideVideo } from './components/slideVideo';
+import { addToSlides, toSlides } from './components/fromLibrary';
 import mergeGallerySelection from './components/mergeGallerySelection';
 
 // Swiper is loaded globally via FrontendAssets.php (swiper-bundle.min.js)
@@ -127,7 +128,11 @@ import { unfoldProperties } from './styling/buildUnfoldStyles';
 import { thumbnailGapOf } from './thumbnailStrip';
 import { isUnfold, unfoldPreviewClasses, withUnfold } from './unfold';
 import { isVertical, verticalDevices, withVertical } from './vertical';
-import { isBackgroundVideo, isFileVideo } from './videoFile';
+import {
+	hasBackgroundVideo,
+	isBackgroundVideo,
+	isFileVideo,
+} from './videoFile';
 import visibleSlides from './visibleSlides';
 import { pageFillProperties } from './pageFill';
 import usePausedPreview from './usePausedPreview';
@@ -146,18 +151,6 @@ interface EditProps {
 	clientId: string;
 	isSelected: boolean;
 }
-
-const mapMedia = ( m: Media ) => ( {
-	id: m.id,
-	url: m?.sizes?.full?.url || m.url,
-	alt: m.alt || m.title || '',
-	caption: m.caption || '',
-	link: '',
-	tooltipText: '',
-	videoSource: 'html5',
-	videoExternalUrl: '',
-	videoExternalId: '',
-} );
 
 /**
  * Return the toolbar label of the link and tooltip button for one image.
@@ -291,15 +284,22 @@ export default function Edit( {
 
 	const swiperInstanceRef = useRef< Swiper | null >( null );
 	const playsLoops = enableBackgroundVideo?.[ deviceType ] !== false;
+	const shownImages = visibleSlides( images );
 	// As on the page: none where neither a slide nor a video moves. In the
 	// preview of a marquee, autoplay is on.
-	const showsButton = hasPlayPause( preview ) && ( autoplay || playsLoops );
+	const movesSlides =
+		autoplay &&
+		( shownImages.length > 1 ||
+			isMarquee( attributes ) ||
+			hasSlowZoom( preview ) );
+	const showsButton =
+		hasPlayPause( preview ) &&
+		( movesSlides || ( playsLoops && hasBackgroundVideo( images ) ) );
 	const loopingVideosRef = useRef< ReturnType<
 		typeof initAutoplayVideos
 	> | null >( null );
 	const hasProgressLine = showsProgressLine( preview );
 
-	const shownImages = visibleSlides( images );
 	const isReducedMotion = prefersReducedMotion();
 	// As view.ts decides it, with the columns save.tsx prints.
 	const vertical = verticalDevices( attributes )[ deviceType ];
@@ -427,30 +427,28 @@ export default function Edit( {
 		},
 	} );
 
+	const { getBlockAttributes } = useSelect( blockEditorStore );
+
 	const onSelectFromPlaceholder = ( selection: Media | Media[] ) => {
-		const list = Array.isArray( selection ) ? selection : [ selection ];
-		const next = list
-			.filter(
-				( m ) =>
-					m &&
-					( m.type === 'image' ||
-						( m.mime && m.mime.startsWith( 'image/' ) ) )
-			)
-			.map( mapMedia );
+		// The files of an upload can come one by one, after this render.
+		const current = getBlockAttributes( clientId )?.images as
+			| SliderImage[]
+			| undefined;
+		const next = current && addToSlides( selection, current );
+		if ( ! next ) {
+			return;
+		}
+		// One Undo takes back the whole upload.
+		if ( current.length ) {
+			__unstableMarkNextChangeAsNotPersistent();
+		}
 		setAttributes( { images: next } );
 	};
 
 	const onSelectGallery = ( selection: Media | Media[] ) => {
-		const list = Array.isArray( selection ) ? selection : [ selection ];
-		const next = list
-			.filter(
-				( m ) =>
-					m &&
-					( m.type === 'image' ||
-						( m.mime && m.mime.startsWith( 'image/' ) ) )
-			)
-			.map( mapMedia );
-		setAttributes( { images: mergeGallerySelection( next, images ) } );
+		setAttributes( {
+			images: mergeGallerySelection( toSlides( selection ), images ),
+		} );
 	};
 
 	/** Local state management for slider items and active slide index */

@@ -323,8 +323,8 @@ if ( ! class_exists( SlideImages::class, false ) ) {
 					}
 				}
 			}
-			// A percentage has nothing to refer to in a row of doors: heightOf() in
-			// buildUnfoldStyles.ts takes the default height for it.
+			// A percentage has nothing to refer to in a row of doors: lengthOfHeight() in
+			// styling/helpers.ts takes the default height for it.
 			$is_unfold = 'unfold' === ( $attributes['carouselMode'] ?? '' );
 			$boxes     = [];
 			foreach ( self::MIN_WIDTHS as $device => $min_width ) {
