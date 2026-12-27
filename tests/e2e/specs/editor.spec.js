@@ -4728,3 +4728,37 @@ test( 'the review link of a testimonial is not followed in the editor', async ( 
 	expect( opened ).toEqual( [] );
 	await expect( link ).toBeVisible();
 } );
+
+test( 'the review link of a testimonial shows in the editor before it has an address', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	await page.evaluate( () => {
+		const { dispatch } = window.wp.data;
+		const block = window.wp.blocks.createBlock(
+			'gslider-blocks/testimonial'
+		);
+		dispatch( 'core/block-editor' ).insertBlock( block );
+		dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
+	} );
+	const link = page
+		.frameLocator( 'iframe[name="editor-canvas"]' )
+		.locator( '.gslider-testimonial-review-link' )
+		.first();
+	const toggle = page.getByLabel( 'Show Review Link' );
+
+	await expect( toggle ).not.toBeChecked();
+	await expect( link ).toHaveCount( 0 );
+	await toggle.click();
+
+	await expect( link ).toBeVisible();
+	await expect( link ).toHaveCSS( 'font-size', '14px' );
+	await expect( link ).not.toHaveAttribute( 'href' );
+	expect(
+		await page.evaluate( () =>
+			window.wp.blocks.serialize(
+				window.wp.data.select( 'core/block-editor' ).getBlocks()
+			)
+		)
+	).not.toContain( '<a class="gslider-testimonial-review-link"' );
+} );

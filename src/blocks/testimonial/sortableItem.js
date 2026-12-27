@@ -241,7 +241,7 @@ export default function SortableItem( {
 											)
 										}
 										helpText={ __(
-											'Address of the original review. It shows while Show Review Link is on.',
+											'Address of the original review. It shows while Show Review Link is on. A slide without an address has no link on the site.',
 											'gslider-blocks'
 										) }
 									/>

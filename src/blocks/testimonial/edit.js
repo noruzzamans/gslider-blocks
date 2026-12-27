@@ -1124,16 +1124,27 @@ export default function Edit( {
 																	</div>
 																) }
 																{ showReviewLink &&
-																	!! reviewLinkText?.trim() &&
-																	getReviewLinkHref(
-																		item.reviewLink
-																	) && (
+																	!! reviewLinkText?.trim() && (
 																		<div className="gslider-testimonial-review-link-wrapper">
 																			<a
 																				className="gslider-testimonial-review-link"
-																				href={ getReviewLinkHref(
-																					item.reviewLink
-																				) }
+																				// Without an address it is a preview, which is not saved.
+																				href={
+																					getReviewLinkHref(
+																						item.reviewLink
+																					) ||
+																					undefined
+																				}
+																				title={
+																					getReviewLinkHref(
+																						item.reviewLink
+																					)
+																						? undefined
+																						: __(
+																								'Add a Review Link URL to this slide to show the link on the site.',
+																								'gslider-blocks'
+																						  )
+																				}
 																				onClick={ (
 																					event
 																				) =>

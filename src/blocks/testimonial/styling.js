@@ -4,8 +4,6 @@
  * Returns Dynamic Generated CSS
  */
 
-import { getReviewLinkHref } from './review-link';
-
 const getFlexAlignment = ( alignment ) => {
 	if ( alignment === 'left' ) {
 		return 'flex-start';
@@ -773,10 +771,7 @@ const generateBaseSliderStyle = ( attributes ) => {
 
 	/** Start Slider Item Color Style */
 	let reviewLinkStyle = '';
-	if (
-		showReviewLink &&
-		sliderItems.some( ( item ) => getReviewLinkHref( item.reviewLink ) )
-	) {
+	if ( showReviewLink ) {
 		const selector = `.${ blockId }.gslider-testimonial-wrapper .gslider-testimonial-review-link`;
 		const sized = ( property, value, units, device ) =>
 			value?.[ device ]

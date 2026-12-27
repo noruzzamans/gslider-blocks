@@ -5646,7 +5646,7 @@ var generateBaseSliderStyle = (attributes2) => {
     /** End Global Box Shadow */
   } = attributes2;
   let reviewLinkStyle = "";
-  if (showReviewLink && sliderItems.some((item) => getReviewLinkHref(item.reviewLink))) {
+  if (showReviewLink) {
     const selector = `.${blockId}.gslider-testimonial-wrapper .gslider-testimonial-review-link`;
     const sized = (property, value, units, device) => value?.[device] ? `${property}: ${value[device]}${units?.[device] || "px"};` : "";
     const plain = (property, value) => value ? `${property}: ${value};` : "";

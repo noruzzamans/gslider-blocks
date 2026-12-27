@@ -98,21 +98,13 @@ describe( 'review link', () => {
 		).not.toContain( 'review-link' );
 	} );
 
-	it( 'adds CSS only when a slide has an address', () => {
-		const set = {
-			...DEFAULTS,
-			blockId: 'gslider-test',
-			showReviewLink: true,
-		};
+	it( 'adds CSS only when it is on', () => {
+		const set = { ...DEFAULTS, blockId: 'gslider-test' };
 		expect( generateStyle( set ) ).not.toContain( 'review-link' );
-		const linked = {
-			...set,
-			sliderItems: slidesWith( 'https://example.com/r' ),
-		};
-		expect( generateStyle( linked ) ).toContain( 'review-link {' );
-		expect(
-			generateStyle( { ...linked, showReviewLink: false } )
-		).not.toContain( 'review-link' );
+		// Also without an address: the editor shows a preview of the link.
+		expect( generateStyle( { ...set, showReviewLink: true } ) ).toContain(
+			'review-link {'
+		);
 	} );
 
 	it( 'adds typography CSS only for set values', () => {
