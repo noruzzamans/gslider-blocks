@@ -1325,12 +1325,8 @@ var attributes = {
   /** End Review Date */
   /** Start Review Link */
   showReviewLink: {
-    type: "object",
-    default: {
-      Desktop: true,
-      Tablet: true,
-      Mobile: true
-    }
+    type: "boolean",
+    default: true
   },
   reviewLinkText: {
     type: "string",
@@ -4465,7 +4461,6 @@ function Save({ attributes: attributes2 }) {
     layoutHeightSwitcher,
     contentOrder
   } = attributes2;
-  const anyReviewLinkEnabled = !!showReviewLink?.Desktop || !!showReviewLink?.Tablet || !!showReviewLink?.Mobile;
   const normalizedContentOrder = normalizeContentOrder(contentOrder);
   const trimmedGlobalClass = globalClass?.trim();
   const blockProps = import_block_editor.useBlockProps.save({
@@ -4703,7 +4698,7 @@ function Save({ attributes: attributes2 }) {
   return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { ...blockProps, "data-swiper-settings": swiperSettings, children: [
     /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "swiper", children: [
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "swiper-wrapper", children: sliderItems.map((item) => {
-        const reviewLinkHref = anyReviewLinkEnabled && !!reviewLinkText?.trim() && getReviewLinkHref(item.reviewLink);
+        const reviewLinkHref = showReviewLink && !!reviewLinkText?.trim() && getReviewLinkHref(item.reviewLink);
         const renderGroupMap = {
           quote: showQuoteIcon && quoteIconAlign !== "none" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
             "div",
@@ -5651,11 +5646,11 @@ var generateBaseSliderStyle = (attributes2) => {
     /** End Global Box Shadow */
   } = attributes2;
   let reviewLinkStyle = "";
-  if (sliderItems.some((item) => getReviewLinkHref(item.reviewLink))) {
+  if (showReviewLink && sliderItems.some((item) => getReviewLinkHref(item.reviewLink))) {
     const selector = `.${blockId}.gslider-testimonial-wrapper .gslider-testimonial-review-link`;
     const sized = (property, value, units, device) => value?.[device] ? `${property}: ${value[device]}${units?.[device] || "px"};` : "";
     const plain = (property, value) => value ? `${property}: ${value};` : "";
-    const deviceCss = (device) => `display: ${showReviewLink?.[device] ? "inline-block" : "none"};` + sized(
+    const deviceCss = (device) => sized(
       "font-size",
       reviewLinkFontSize,
       reviewLinkFontSizeUnits,
@@ -5679,6 +5674,7 @@ var generateBaseSliderStyle = (attributes2) => {
     const fontCss = plain("font-family", reviewLinkFontFamily) + plain("font-weight", reviewLinkFontWeight) + plain("font-style", reviewLinkFontStyle) + plain("text-transform", reviewLinkTextTransform) + plain("text-decoration", reviewLinkTextDecoration);
     reviewLinkStyle = `
             ${selector} {
+                display: inline-block;
                 margin-top: 4px;
                 ${reviewLinkColor ? `color: ${reviewLinkColor};` : ""}
                 transition: color .3s ease-in-out;

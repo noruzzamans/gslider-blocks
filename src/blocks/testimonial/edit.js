@@ -1123,9 +1123,7 @@ export default function Edit( {
 																		/>
 																	</div>
 																) }
-																{ showReviewLink?.[
-																	deviceType
-																] &&
+																{ showReviewLink &&
 																	!! reviewLinkText?.trim() &&
 																	getReviewLinkHref(
 																		item.reviewLink

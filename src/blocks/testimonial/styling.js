@@ -774,6 +774,7 @@ const generateBaseSliderStyle = ( attributes ) => {
 	/** Start Slider Item Color Style */
 	let reviewLinkStyle = '';
 	if (
+		showReviewLink &&
 		sliderItems.some( ( item ) => getReviewLinkHref( item.reviewLink ) )
 	) {
 		const selector = `.${ blockId }.gslider-testimonial-wrapper .gslider-testimonial-review-link`;
@@ -786,9 +787,6 @@ const generateBaseSliderStyle = ( attributes ) => {
 		const plain = ( property, value ) =>
 			value ? `${ property }: ${ value };` : '';
 		const deviceCss = ( device ) =>
-			`display: ${
-				showReviewLink?.[ device ] ? 'inline-block' : 'none'
-			};` +
 			sized(
 				'font-size',
 				reviewLinkFontSize,
@@ -821,6 +819,7 @@ const generateBaseSliderStyle = ( attributes ) => {
 			plain( 'text-decoration', reviewLinkTextDecoration );
 		reviewLinkStyle = `
             ${ selector } {
+                display: inline-block;
                 margin-top: 4px;
                 ${ reviewLinkColor ? `color: ${ reviewLinkColor };` : '' }
                 transition: color .3s ease-in-out;

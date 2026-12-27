@@ -75,11 +75,6 @@ export default function Save( { attributes } ) {
 		contentOrder,
 	} = attributes;
 
-	const anyReviewLinkEnabled =
-		!! showReviewLink?.Desktop ||
-		!! showReviewLink?.Tablet ||
-		!! showReviewLink?.Mobile;
-
 	const normalizedContentOrder = normalizeContentOrder( contentOrder );
 
 	const trimmedGlobalClass = globalClass?.trim();
@@ -348,7 +343,7 @@ export default function Save( { attributes } ) {
 				<div className="swiper-wrapper">
 					{ sliderItems.map( ( item ) => {
 						const reviewLinkHref =
-							anyReviewLinkEnabled &&
+							showReviewLink &&
 							!! reviewLinkText?.trim() &&
 							getReviewLinkHref( item.reviewLink );
 						const renderGroupMap = {

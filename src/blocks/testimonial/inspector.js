@@ -1183,14 +1183,12 @@ const Inspector = ( {
 						setAttributes( { showReviewDate: value } )
 					}
 				/>
-				<ResponsiveToggleControl
+				<ToggleControl
 					label={ __( 'Show Review Link', 'gslider-blocks' ) }
-					toggleValue={ showReviewLink }
-					setToggleValue={ ( value ) =>
+					checked={ showReviewLink }
+					onChange={ ( value ) =>
 						setAttributes( { showReviewLink: value } )
 					}
-					deviceType={ deviceType }
-					setAttributes={ setAttributes }
 				/>
 				<ToggleControl
 					label={ __( 'Show Author Image', 'gslider-blocks' ) }
@@ -3266,9 +3264,7 @@ const Inspector = ( {
 				</PanelBody>
 			) }
 
-			{ ( showReviewLink?.Desktop ||
-				showReviewLink?.Tablet ||
-				showReviewLink?.Mobile ) && (
+			{ showReviewLink && (
 				<PanelBody
 					title={ __( 'Review Link', 'gslider-blocks' ) }
 					opened={ openPanels.styles === 'reviewLink' }

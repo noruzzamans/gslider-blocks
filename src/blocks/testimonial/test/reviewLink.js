@@ -81,15 +81,11 @@ describe( 'review link', () => {
 		);
 	} );
 
-	it( 'prints no anchor when it is off on every device', () => {
+	it( 'prints no anchor when it is off', () => {
 		expect(
 			html( {
 				sliderItems: slidesWith( 'https://example.com/r' ),
-				showReviewLink: {
-					Desktop: false,
-					Tablet: false,
-					Mobile: false,
-				},
+				showReviewLink: false,
 			} )
 		).not.toContain( 'review-link' );
 	} );
@@ -97,13 +93,14 @@ describe( 'review link', () => {
 	it( 'adds CSS only when a slide has an address', () => {
 		const set = { ...DEFAULTS, blockId: 'gslider-test' };
 		expect( generateStyle( set ) ).not.toContain( 'review-link' );
+		const linked = {
+			...set,
+			sliderItems: slidesWith( 'https://example.com/r' ),
+		};
+		expect( generateStyle( linked ) ).toContain( 'review-link {' );
 		expect(
-			generateStyle( {
-				...set,
-				sliderItems: slidesWith( 'https://example.com/r' ),
-				showReviewLink: { Desktop: true, Tablet: false, Mobile: true },
-			} )
-		).toContain( 'review-link { display: none;' );
+			generateStyle( { ...linked, showReviewLink: false } )
+		).not.toContain( 'review-link' );
 	} );
 
 	it( 'adds typography CSS only for set values', () => {

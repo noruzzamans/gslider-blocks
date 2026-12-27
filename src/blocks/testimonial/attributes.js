@@ -1249,12 +1249,8 @@ const attributes = {
 
 	/** Start Review Link */
 	showReviewLink: {
-		type: 'object',
-		default: {
-			Desktop: true,
-			Tablet: true,
-			Mobile: true,
-		},
+		type: 'boolean',
+		default: true,
 	},
 	reviewLinkText: {
 		type: 'string',

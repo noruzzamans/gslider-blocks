@@ -654,11 +654,7 @@ return [
 	'reviewDateColorSwitcher' => 'normal',
 	'reviewDateColor' => '',
 	'reviewDateColorHover' => '',
-	'showReviewLink' => [
-		'Desktop' => true,
-		'Tablet' => true,
-		'Mobile' => true,
-	],
+	'showReviewLink' => true,
 	'reviewLinkText' => 'Read review',
 	'reviewLinkFontFamily' => '',
 	'reviewLinkFontSize' => [
