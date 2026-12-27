@@ -3224,9 +3224,11 @@ test( 'a centered loop with three images is filled at both sides', async ( {
 test( 'the presets Arches and Split fit into a narrow column of a wide page', async ( {
 	page,
 } ) => {
+	test.setTimeout( 90000 );
 	await page.setViewportSize( { width: 1280, height: 900 } );
 	await openEditor( page, '/wp-admin/post-new.php' );
 	// A column, a Stack and a Stack that stretches its blocks, for each preset.
+	// The last one is for a slider that is vertical on tablets only.
 	const ids = await page.evaluate( () => {
 		const { createBlock } = window.wp.blocks;
 		const { dispatch } = window.wp.data;
@@ -3234,7 +3236,7 @@ test( 'the presets Arches and Split fit into a narrow column of a wide page', as
 			id: number,
 			url: '/wp-content/plugins/gslider-blocks/assets/images/patterns/product-1.svg',
 			alt: `Alt ${ number }`,
-			caption: 'The barn in the meadow',
+			caption: `The barn in meadow ${ number }`,
 			buttonText: 'See the pictures',
 			buttonLink: '/ready/',
 		} ) );
@@ -3244,12 +3246,15 @@ test( 'the presets Arches and Split fit into a narrow column of a wide page', as
 			stack,
 			{ ...stack, justifyContent: 'stretch' },
 		];
-		return [ 'Arches', 'Split' ].map( ( preset ) => {
-			const sliders = layouts.map( () =>
+		return [
+			[ 'Arches', layouts ],
+			[ 'Split', [ ...layouts, { type: 'default' } ] ],
+		].map( ( [ preset, groups ] ) => {
+			const sliders = groups.map( () =>
 				createBlock( 'gslider-blocks/image-slider', { images } )
 			);
 			dispatch( 'core/block-editor' ).insertBlocks(
-				layouts.map( ( layout, index ) =>
+				groups.map( ( layout, index ) =>
 					createBlock( 'core/columns', { isStackedOnMobile: false }, [
 						createBlock( 'core/column', { width: '320px' }, [
 							createBlock( 'core/group', { layout }, [
@@ -3294,6 +3299,25 @@ test( 'the presets Arches and Split fit into a narrow column of a wide page', as
 				.toBe( preset.toLowerCase() );
 		}
 	}
+
+	await page.evaluate(
+		( sliders ) => {
+			const { updateBlockAttributes } =
+				window.wp.data.dispatch( 'core/block-editor' );
+			updateBlockAttributes( sliders, {
+				speed: { Desktop: 100, Tablet: 100, Mobile: 100 },
+			} );
+			updateBlockAttributes( sliders.slice( -1 ), {
+				carouselDirection: 'vertical',
+				carouselVerticalDevices: {
+					Desktop: false,
+					Tablet: true,
+					Mobile: false,
+				},
+			} );
+		},
+		ids.flatMap( ( [ , sliders ] ) => sliders )
+	);
 
 	// What is out of the slider or on something else, for each slider.
 	const faults = ( root ) =>
@@ -3346,27 +3370,73 @@ test( 'the presets Arches and Split fit into a narrow column of a wide page', as
 					return found.join( ', ' );
 				} )
 			);
-	// A loop takes no press while it moves.
-	const active = ( slider ) =>
-		slider
-			.locator( '> .swiper' )
-			.evaluate( ( { swiper } ) =>
-				swiper.animating ? 'moving' : swiper.realIndex
+	// The image and the text on top in the middle, once the slider stands still.
+	const seen = ( slider ) =>
+		slider.evaluate( ( wrapper ) => {
+			const { swiper } = wrapper.querySelector( '.swiper' );
+			if ( swiper.animating ) {
+				return 'moving';
+			}
+			const root = wrapper.ownerDocument;
+			const slide = wrapper.querySelector( '.swiper-slide-active' );
+			slide.scrollIntoView( { block: 'center', behavior: 'instant' } );
+			const frame = wrapper.getBoundingClientRect();
+			const onTop = ( { top, height } ) =>
+				root
+					.elementFromPoint(
+						frame.left + frame.width / 2,
+						top + height / 2
+					)
+					?.closest( '.swiper-slide' );
+			const caption = slide.querySelector(
+				'.gslider-image-slider-caption'
 			);
+			const range = root.createRange();
+			range.selectNodeContents(
+				caption.querySelector( '.gslider-image-slider-caption-text' ) ??
+					caption
+			);
+			const text = range.getBoundingClientRect();
+			if (
+				text.left < frame.left ||
+				text.right > frame.right ||
+				text.bottom > frame.bottom ||
+				window.getComputedStyle( caption ).opacity !== '1'
+			) {
+				return 'the text is out of sight';
+			}
+			return [
+				onTop(
+					slide.querySelector( 'img' ).getBoundingClientRect()
+				)?.querySelector( 'img' ).alt,
+				onTop( text )?.querySelector( '.gslider-image-slider-caption' )
+					.textContent,
+			].join( ', ' );
+		} );
 	const press = async ( root ) => {
-		const arches = root.locator( '.is-preset-arches' ).first();
-		await arches.locator( '.swiper-button-next' ).click();
-		await expect.poll( () => active( arches ) ).toBe( 1 );
-		await arches.locator( '.swiper-button-prev' ).click();
-		await expect.poll( () => active( arches ) ).toBe( 0 );
-		const split = root.locator( '.is-preset-split' ).first();
-		await split.locator( '.swiper-pagination-bullet' ).last().click();
-		await expect.poll( () => active( split ) ).toBe( 4 );
-		await split
-			.locator( '.swiper-slide-active .gslider-image-slider-button' )
-			.click( { trial: true } );
+		for ( const arches of await root
+			.locator( '.is-preset-arches' )
+			.all() ) {
+			await arches.locator( '.swiper-button-next' ).click();
+			await expect
+				.poll( () => seen( arches ) )
+				.toContain( 'Alt 2, The barn in meadow 2' );
+			await arches.locator( '.swiper-button-prev' ).click();
+			await expect
+				.poll( () => seen( arches ) )
+				.toContain( 'Alt 1, The barn in meadow 1' );
+		}
+		for ( const split of await root.locator( '.is-preset-split' ).all() ) {
+			await split.locator( '.swiper-pagination-bullet' ).last().click();
+			await expect
+				.poll( () => seen( split ) )
+				.toContain( 'Alt 5, The barn in meadow 5' );
+			await split
+				.locator( '.swiper-slide-active .gslider-image-slider-button' )
+				.click( { trial: true } );
+		}
 	};
-	const none = Array( 6 ).fill( '' );
+	const none = Array( 7 ).fill( '' );
 	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
 	await expect.poll( () => faults( canvas ) ).toEqual( none );
 	await press( canvas );
@@ -3374,7 +3444,7 @@ test( 'the presets Arches and Split fit into a narrow column of a wide page', as
 	await page.goto( `/?p=${ await publish( page ) }` );
 	await expect(
 		page.locator( '.gslider-image-slider-wrapper > .swiper-initialized' )
-	).toHaveCount( 6 );
+	).toHaveCount( 7 );
 	await expect.poll( () => faults( page ) ).toEqual( none );
 	await press( page );
 } );

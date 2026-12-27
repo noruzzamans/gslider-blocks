@@ -224,7 +224,7 @@ $line: 112px;
 				&.is-caption-below:not(.is-mode-marquee) {
 
 					.swiper-initialized .gslider-image-slider-caption {
-						width: max(128%, min(300px, 100cqi - 112px));
+						width: min(100cqi - 112px, max(128%, 300px));
 					}
 
 					// Unseen, and now over the text in the middle.
@@ -238,7 +238,7 @@ $line: 112px;
 						.swiper:not(.swiper-initialized) {
 
 							.gslider-image-slider-caption {
-								width: max(128%, min(300px, 100cqi - 112px));
+								width: min(100cqi - 112px, max(128%, 300px));
 							}
 
 							.swiper-slide:not(:first-child) .gslider-image-slider-caption {

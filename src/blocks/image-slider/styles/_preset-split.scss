@@ -279,19 +279,29 @@ $narrow: 0.7;
 				> .swiper > .swiper-pagination:is(.swiper-pagination-bullets, .swiper-pagination-fraction) {
 					padding-inline: calc(var(--gslider-split-edge) * #{$narrow});
 				}
-
-				// Ten in a line, as many as there is room for above the text.
-				&:not(.is-direction-vertical) > .swiper > .swiper-pagination .swiper-pagination-bullet {
-					max-width: 10%;
-				}
 			}
 		}
 
 		@each $device, $window in (tablet: "(min-width: 768px) and (max-width: 1024.98px)", desktop: "(min-width: 1025px)") {
 
+			// A slider can be vertical on one device only. The preview has the first
+			// class on a vertical device.
+			$vertical: ".is-direction-vertical:not(.is-direction-by-device), .is-vertical-#{$device}";
+
 			@media #{$window} {
 
-				&:is(.is-caption-split-beside, .is-caption-split:not(.is-caption-split-stack-#{$device})):not(.is-direction-vertical) {
+				// Ten in a line, as many as there is room for above the text.
+				&:not(#{$vertical}) {
+
+					@container (max-width: 599.98px) {
+
+						> .swiper > .swiper-pagination .swiper-pagination-bullet {
+							max-width: 10%;
+						}
+					}
+				}
+
+				&:is(.is-caption-split-beside, .is-caption-split:not(.is-caption-split-stack-#{$device})):not(#{$vertical}) {
 
 					@container (max-width: 599.98px) {
 
