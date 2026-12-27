@@ -29,6 +29,8 @@ const SLIDERS = {
 	'image-thumbnails': { block: 'image-slider', shown: 1 },
 	'logo-carousel': { block: 'logo-carousel', shown: 2 },
 	testimonial: { block: 'testimonial', shown: 1 },
+	'testimonial-columns': { block: 'testimonial', shown: 3 },
+	'testimonial-vertical': { block: 'testimonial', isVertical: true },
 	'flexi-content': { block: 'flexi-content', shown: 1 },
 	'post-carousel': { block: 'post-carousel', shown: 2 },
 	'product-carousel': { block: 'product-carousel', shown: 3 },

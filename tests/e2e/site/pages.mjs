@@ -292,6 +292,8 @@ const PAGES = {
 				sliderType: 'carousel',
 				direction: 'vertical',
 				carouselPerColumn: { Desktop: 2, Tablet: 2, Mobile: 1 },
+				// Outside, the touch area of the dots is wider than a phone.
+				paginationPositionType: 'inside',
 			},
 		],
 	],
