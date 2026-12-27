@@ -3671,6 +3671,10 @@ test( 'the thumbnails of an image slider move beside it in the settings', async 
 		);
 
 	await expect.poll( () => place( canvas ) ).toBe( 'below' );
+	// A preset has the same name as the panel, so its list is closed first.
+	await settings
+		.getByRole( 'button', { name: 'Presets', exact: true } )
+		.click();
 	await settings
 		.getByRole( 'button', { name: 'Thumbnails', exact: true } )
 		.click();
@@ -3922,6 +3926,9 @@ test( 'a slide gets a button with the keyboard, and loses it again', async ( {
 
 	await expect( caption ).toHaveText( 'Caption 2' );
 	await expect( open ).toHaveCount( 0 );
+	await page
+		.getByRole( 'button', { name: 'Show / Hide Elements', exact: true } )
+		.click();
 	const setting = page.getByRole( 'checkbox', {
 		name: 'Enable Slide Buttons',
 	} );
