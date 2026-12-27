@@ -1250,7 +1250,7 @@ const attributes = {
 	/** Start Review Link */
 	showReviewLink: {
 		type: 'boolean',
-		default: true,
+		default: false,
 	},
 	reviewLinkText: {
 		type: 'string',

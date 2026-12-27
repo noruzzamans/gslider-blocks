@@ -241,7 +241,7 @@ export default function SortableItem( {
 											)
 										}
 										helpText={ __(
-											'Address of the original review. Leave blank to hide the link.',
+											'Address of the original review. It shows while Show Review Link is on.',
 											'gslider-blocks'
 										) }
 									/>

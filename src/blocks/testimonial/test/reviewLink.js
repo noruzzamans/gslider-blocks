@@ -40,7 +40,11 @@ const slidesWith = ( reviewLink ) =>
 	);
 
 const html = ( set ) =>
-	getSaveContent( metadata.name, { ...DEFAULTS, ...set } );
+	getSaveContent( metadata.name, {
+		...DEFAULTS,
+		showReviewLink: true,
+		...set,
+	} );
 
 beforeAll( () => registerForTest( { metadata, attributes, save } ) );
 
@@ -81,6 +85,10 @@ describe( 'review link', () => {
 		);
 	} );
 
+	it( 'is off by default', () => {
+		expect( DEFAULTS.showReviewLink ).toBe( false );
+	} );
+
 	it( 'prints no anchor when it is off', () => {
 		expect(
 			html( {
@@ -91,7 +99,11 @@ describe( 'review link', () => {
 	} );
 
 	it( 'adds CSS only when a slide has an address', () => {
-		const set = { ...DEFAULTS, blockId: 'gslider-test' };
+		const set = {
+			...DEFAULTS,
+			blockId: 'gslider-test',
+			showReviewLink: true,
+		};
 		expect( generateStyle( set ) ).not.toContain( 'review-link' );
 		const linked = {
 			...set,
@@ -107,6 +119,7 @@ describe( 'review link', () => {
 		const set = {
 			...DEFAULTS,
 			blockId: 'gslider-test',
+			showReviewLink: true,
 			sliderItems: slidesWith( 'https://example.com/r' ),
 		};
 		const linkCss = ( extra ) =>
@@ -129,6 +142,7 @@ describe( 'review link', () => {
 
 	it( 'opens what it saved as a valid block', () => {
 		const content = serializedBlock( metadata.name, {
+			showReviewLink: true,
 			sliderItems: slidesWith( 'https://example.com/r' ),
 		} );
 		expect( openSavedContent( content ) ).toMatchObject( {

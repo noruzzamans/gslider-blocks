@@ -4704,6 +4704,7 @@ test( 'the review link of a testimonial is not followed in the editor', async ( 
 		).attributes.sliderItems.default;
 		window.wp.data.dispatch( 'core/block-editor' ).insertBlock(
 			createBlock( 'gslider-blocks/testimonial', {
+				showReviewLink: true,
 				sliderItems: [
 					{ ...slide, reviewLink: 'https://example.com/review' },
 				],

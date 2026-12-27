@@ -654,7 +654,7 @@ return [
 	'reviewDateColorSwitcher' => 'normal',
 	'reviewDateColor' => '',
 	'reviewDateColorHover' => '',
-	'showReviewLink' => true,
+	'showReviewLink' => false,
 	'reviewLinkText' => 'Read review',
 	'reviewLinkFontFamily' => '',
 	'reviewLinkFontSize' => [
