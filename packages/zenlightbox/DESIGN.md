@@ -989,7 +989,7 @@ All of them are development dependencies. None reaches `dist/`.
 | File | Measured on 2026-12-28, gzip | Limit, gzip |
 | :--- | :--- | :--- |
 | `dist/zenlightbox.min.js` | 30,691 bytes | 31,000 bytes |
-| `dist/zenlightbox.min.css` | 4,724 bytes | 4,750 bytes |
+| `dist/zenlightbox.min.css` | 4,741 bytes | 4,750 bytes |
 
 Each limit is the measured size plus about 2 %. The field `sizeBudget` in `package.json` is what counts, and `npm run size` compares the build with it. A pull request that adds a feature and goes over a limit raises it there, changes this table, and gives both values, the measured size and the reason under the heading "Size limit" in its text. The measurement has every module of version 1 in it, with the whole touch zoom (#1579 to #1581).
 
