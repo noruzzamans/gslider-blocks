@@ -126,6 +126,7 @@ import showOriginal, { slideAt } from './showOriginal';
 import {
 	CURTAIN,
 	CURTAIN_CLASS,
+	clearCurtain,
 	curtainContent,
 	withRunningCurtain,
 } from './curtain';
@@ -829,6 +830,7 @@ export default function Edit( {
 				)
 			)
 		);
+		clearCurtain( swiperContainerRef.current );
 		prepareRise(
 			swiperContainerRef.current,
 			( settings.effect as string | undefined ) === RISE
