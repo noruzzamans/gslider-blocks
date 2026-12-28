@@ -3330,6 +3330,79 @@ test( 'the preset Arches fits into a narrow column of a wide page', async ( {
 	await press( page );
 } );
 
+test( 'the preset Hero has a choice of layouts, and undo takes one back', async ( {
+	page,
+} ) => {
+	await openEditor( page, '/wp-admin/post-new.php' );
+	const id = await page.evaluate( async () => {
+		const [ { content } ] = await window.wp.apiFetch( {
+			path: '/wp/v2/pages?slug=image-hero-layouts&context=edit',
+		} );
+		const { images } = window.wp.blocks.parse( content.raw )[ 0 ]
+			.attributes;
+		const slider = window.wp.blocks.createBlock(
+			'gslider-blocks/image-slider',
+			{ images }
+		);
+		const { dispatch } = window.wp.data;
+		await dispatch( 'core/block-editor' ).insertBlock( slider );
+		dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
+		return slider.clientId;
+	} );
+	const chosen = () =>
+		page.evaluate( ( clientId ) => {
+			const { presetStyle, presetLayout, carouselEffect } = window.wp.data
+				.select( 'core/block-editor' )
+				.getBlockAttributes( clientId );
+			return [ presetStyle, presetLayout, carouselEffect ];
+		}, id );
+	const settings = page.locator( '.block-editor-block-inspector' );
+	const panel = settings.getByRole( 'button', {
+		name: 'Presets',
+		exact: true,
+	} );
+	if ( ( await panel.getAttribute( 'aria-expanded' ) ) !== 'true' ) {
+		await panel.click();
+	}
+	const card = ( name ) =>
+		settings
+			.locator( '.gslider-preset-selector-card' )
+			.filter( { hasText: name } );
+	const layout = settings
+		.locator( '.gslider-select-control' )
+		.filter( { hasText: 'Layout' } )
+		.locator( 'select' );
+	await expect( layout ).toHaveCount( 0 );
+
+	await card( 'Hero' ).click();
+	await expect.poll( chosen ).toEqual( [ 'hero', 'chapters', 'curtain' ] );
+	await expect( layout ).toHaveValue( 'chapters' );
+	const wrapper = page
+		.frameLocator( 'iframe[name="editor-canvas"]' )
+		.locator( '.gslider-image-slider-wrapper' );
+	await expect( wrapper ).toHaveClass( /has-layout-chapters/ );
+
+	await layout.selectOption( 'classic' );
+	await expect.poll( chosen ).toEqual( [ 'hero', 'classic', 'fade' ] );
+	await expect( wrapper ).toHaveClass( /has-layout-classic/ );
+	await page.evaluate( () =>
+		window.wp.data.dispatch( 'core/editor' ).undo()
+	);
+	await expect.poll( chosen ).toEqual( [ 'hero', 'chapters', 'curtain' ] );
+
+	await layout.selectOption( 'classic' );
+	await card( 'Orbit' ).click();
+	await expect.poll( chosen ).toEqual( [ 'orbit', '', 'ring' ] );
+	await expect( layout ).toHaveCount( 0 );
+	await card( 'Hero' ).click();
+	await expect( layout ).toHaveValue( 'chapters' );
+
+	await page.goto( `/?p=${ await publish( page ) }` );
+	await expect(
+		page.locator( '.gslider-image-slider-wrapper.has-layout-chapters' )
+	).toBeVisible();
+} );
+
 test( 'four presets keep their captions in a narrow column of a wide page', async ( {
 	page,
 } ) => {

@@ -78,16 +78,27 @@ export const followNames = ( swiper: Swiper ) => {
 		const current = list?.querySelector(
 			'.swiper-pagination-bullet-active'
 		);
-		if ( ! list || ! current || list.scrollHeight <= list.clientHeight ) {
+		if (
+			! list ||
+			! current ||
+			( list.scrollHeight <= list.clientHeight &&
+				list.scrollWidth <= list.clientWidth )
+		) {
 			return;
 		}
 		const frame = list.getBoundingClientRect();
 		const name = current.getBoundingClientRect();
-		if ( name.top >= frame.top && name.bottom <= frame.bottom ) {
+		if (
+			name.top >= frame.top &&
+			name.bottom <= frame.bottom &&
+			name.left >= frame.left &&
+			name.right <= frame.right
+		) {
 			return;
 		}
 		list.scrollBy( {
 			top: ( name.top + name.bottom - frame.top - frame.bottom ) / 2,
+			left: ( name.left + name.right - frame.left - frame.right ) / 2,
 			behavior,
 		} );
 	};
@@ -95,4 +106,23 @@ export const followNames = ( swiper: Swiper ) => {
 		follow( prefersReducedMotion() ? 'auto' : 'smooth' )
 	);
 	follow( 'auto' );
+};
+
+/**
+ * Give the list the part of the time that has passed, for a line that fills at
+ * the current name. Without autoplay the list never gets it.
+ *
+ * @param swiper Swiper instance.
+ */
+export const timeNames = ( swiper: Swiper ) => {
+	swiper.on(
+		'autoplayTimeLeft',
+		( _swiper, _time, left ) =>
+			(
+				swiper.pagination?.el as HTMLElement | undefined
+			 )?.style.setProperty(
+				'--gslider-name-time',
+				String( Math.min( 1, Math.max( 0, 1 - left ) ) )
+			)
+	);
 };
