@@ -14,6 +14,7 @@
  */
 import definitions from '../../attributes';
 import { coverflowLineupStyles } from '../../presets/presetCoverflow';
+import { galleryGridMosaicStyles } from '../../presets/presetGalleryGrid';
 import { heroNotchStyles } from '../../presets/presetHero';
 import applyPreset, { applyStyles } from './applyPreset';
 
@@ -1293,6 +1294,10 @@ export const savedCases = [
 	} ),
 	slider( 'preset-thumbnails', applyPreset( {}, 'thumbnails' ) ),
 	slider( 'preset-gallery-grid', applyPreset( {}, 'gallery-grid' ) ),
+	slider(
+		'preset-gallery-grid-mosaic',
+		applyStyles( {}, galleryGridMosaicStyles )
+	),
 	slider( 'preset-arches', applyPreset( {}, 'arches' ) ),
 	slider( 'preset-framed', applyPreset( {}, 'framed' ) ),
 	slider( 'preset-stack', applyPreset( {}, 'stack' ) ),

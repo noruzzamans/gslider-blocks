@@ -1,6 +1,7 @@
 import { resolveCarouselDirection } from '@Carousel/carouselEffect';
 import { CURTAIN } from './curtain';
 import { isLineup } from './lineup';
+import { isMosaic } from './mosaic';
 import { isRing } from './ring';
 import { RISE } from './rise';
 import { resolveByDevice } from '@Carousel/styling/mediaFrame';
@@ -32,6 +33,7 @@ export const canBeVertical = ( attributes: DirectionAttributes ): boolean =>
 	attributes.carouselEffect !== RISE &&
 	! isRing( attributes ) &&
 	! isLineup( attributes ) &&
+	! isMosaic( attributes ) &&
 	resolveCarouselDirection( attributes ) === 'vertical';
 
 /**
