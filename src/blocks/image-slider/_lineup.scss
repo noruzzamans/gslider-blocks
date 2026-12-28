@@ -4,8 +4,15 @@
  * and says how much of it shows. A slide keeps the size of the front one all
  * the time, so a move changes no layout.
  */
+$loop: '[data-swiper-settings*=\'"loop":true\']:has(.swiper-slide:nth-child(3))';
+
 .gslider-image-slider-wrapper.is-effect-lineup > .swiper:not(.gslider-post-thumbs) {
 	overflow: hidden;
+
+	// They all stand on the line, whatever their proportions.
+	.gslider-image-slider-content-wrapper {
+		justify-content: flex-end;
+	}
 
 	.gslider-image-item {
 		clip-path: var(--gslider-lineup-cut, none);
@@ -25,6 +32,8 @@
 		}
 
 		.gslider-image-item {
+			// The box around it can be hidden.
+			visibility: visible;
 			transition: clip-path #{$move}, transform var(--transition-duration, 300ms) ease;
 			pointer-events: auto;
 
@@ -44,18 +53,23 @@
 			z-index: 1;
 		}
 
+		// The border, the ground and the shadow of the settings are as large as
+		// the front slide, so they come when it is open.
+		.gslider-image-slider-content-wrapper {
+			transition: visibility 0s, border-color 0.3s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+			transition-delay: var(--gslider-lineup-time, 0ms);
+		}
+
 		// A press on any other slide brings it to the front.
 		> .swiper-slide:not(.swiper-slide-active) {
 			cursor: pointer;
 
-			// The border, the ground and the shadow of the settings are as large as
-			// the front slide.
 			.gslider-image-slider-content-wrapper {
 				visibility: hidden;
-			}
-
-			.gslider-image-item {
-				visibility: visible;
+				border-color: transparent;
+				background-color: transparent;
+				box-shadow: none !important;
+				transition-delay: 0s;
 			}
 
 			.gslider-image-item > * {
@@ -69,10 +83,12 @@
 		}
 
 		> .swiper-slide-active .gslider-image-slider-caption {
+			visibility: visible;
 			pointer-events: auto;
 		}
 
 		> .swiper-slide:not(.swiper-slide-active) .gslider-image-slider-caption {
+			visibility: hidden;
 			opacity: 0;
 			translate: 0 14px;
 			transition-duration: 0.18s;
@@ -93,6 +109,14 @@
 
 		&:not(.swiper-initialized) > .swiper-wrapper > .swiper-slide {
 
+			&:first-child {
+				margin-inline-start: calc((100% - 100% / var(--gslider-per-view, 1)) * var(--gslider-lineup-front, 0.12));
+			}
+
+			&:only-child {
+				margin-inline-start: calc((100% - 100% / var(--gslider-per-view, 1)) * 0.5);
+			}
+
 			&:nth-child(2) {
 				--gslider-lineup-cut: inset(20% 31% 0%);
 				--gslider-lineup-shift: 10%;
@@ -107,21 +131,38 @@
 				transform: translateX(-98.5%);
 			}
 
-			&:nth-child(n + 4) {
+			&:nth-child(4) {
 				--gslider-lineup-cut: inset(63% 40% 0%);
 				--gslider-lineup-shift: 31.5%;
 
 				transform: translateX(-175%);
 			}
 
-			&:not(:first-child) .gslider-image-slider-caption {
-				opacity: 0;
+			&:nth-child(n + 5) {
+				visibility: hidden;
+			}
+
+			&:not(:first-child) {
+
+				.gslider-image-slider-content-wrapper,
+				.gslider-image-slider-caption {
+					visibility: hidden;
+				}
+
+				&:nth-child(-n + 4) .gslider-image-item {
+					visibility: visible;
+				}
 			}
 		}
 	}
 }
 
-// A loop has slides before the first one too.
-.gslider-image-slider-wrapper.is-effect-lineup.has-filled-loop > .swiper:not(.swiper-initialized, .gslider-post-thumbs) > .swiper-wrapper > .swiper-slide:first-child {
-	margin-inline-start: calc((100% - 100% / var(--gslider-per-view, 1)) * 0.45);
+// On the image the caption has a ground, which must not leave it.
+.gslider-image-slider-wrapper.is-effect-lineup:not(.is-caption-below, .is-caption-split) > .swiper.swiper-initialized > .swiper-wrapper > .swiper-slide:not(.swiper-slide-active) .gslider-image-slider-caption {
+	translate: none;
+}
+
+// A loop has slides before the first one. lineupFront() has the same shares.
+.gslider-image-slider-wrapper.is-effect-lineup:is(.has-filled-loop, #{$loop}) {
+	--gslider-lineup-front: 0.45;
 }

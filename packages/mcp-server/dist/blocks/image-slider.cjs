@@ -3594,6 +3594,15 @@ var CURTAIN_CLASS = "is-effect-curtain";
 var RISE = "rise";
 var RISE_CLASS = "is-effect-rise";
 
+// ../../src/blocks/image-slider/lineup.ts
+var LINEUP = "lineup";
+var LINEUP_CLASS = "is-effect-lineup";
+var FIRST = 0.12;
+var LAST = 1 - FIRST;
+var isLineup = ({
+  carouselEffect
+}) => carouselEffect === LINEUP;
+
 // ../../src/blocks/image-slider/captionSplit.ts
 var PANEL_WIDTH = { min: 20, max: 70, default: 50 };
 var isSplit = ({
@@ -3601,10 +3610,14 @@ var isSplit = ({
 }) => imageCaptionPosition === "split";
 var stackReason = ({
   carouselAutoWidth,
+  carouselEffect,
   imageCaptionSplitStack
 }, device) => {
   if (carouselAutoWidth?.[device] === true) {
     return "natural-width";
+  }
+  if (isLineup({ carouselEffect })) {
+    return "lineup";
   }
   return device === "Mobile" || device === "Tablet" && imageCaptionSplitStack === "tablet" ? "chosen" : "";
 };
@@ -3782,15 +3795,6 @@ var resolveCarouselDirection = (attributes2 = {}, layout = {}) => {
   }
   return "vertical";
 };
-
-// ../../src/blocks/image-slider/lineup.ts
-var LINEUP = "lineup";
-var LINEUP_CLASS = "is-effect-lineup";
-var FIRST = 0.12;
-var LAST = 1 - FIRST;
-var isLineup = ({
-  carouselEffect
-}) => carouselEffect === LINEUP;
 
 // ../../src/blocks/image-slider/ring.ts
 var RING = "ring";

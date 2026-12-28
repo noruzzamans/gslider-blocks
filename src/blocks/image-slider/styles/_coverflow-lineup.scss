@@ -62,7 +62,7 @@ $lineup: ".is-preset-coverflow.has-layout-lineup";
 		}
 
 		&:where(:not(.is-caption-below, [class*="is-caption-split"])) .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
-			background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
+			background: none;
 			color: #fff;
 		}
 	}
@@ -81,7 +81,7 @@ $lineup: ".is-preset-coverflow.has-layout-lineup";
 			--gslider-lineup-edge: 16px;
 		}
 
-		&:is(:not(:has(.swiper-button-next)), :has(> .swiper-navigation-disabled)) {
+		&:is(:not(.bottom-right, :has(.bottom-right > .swiper-button-next)), :not(:has(.swiper-button-next)), :has(> .swiper-navigation-disabled)) {
 			--gslider-lineup-arrows: #{$none};
 		}
 
@@ -90,7 +90,7 @@ $lineup: ".is-preset-coverflow.has-layout-lineup";
 			padding-bottom: 68px;
 		}
 
-		.gslider-image-slider-content-wrapper {
+		&:is(.is-caption-below, .is-caption-split) .gslider-image-slider-content-wrapper {
 			overflow: visible;
 		}
 
@@ -99,15 +99,48 @@ $lineup: ".is-preset-coverflow.has-layout-lineup";
 			text-wrap: balance;
 		}
 
+		// On the picture: the padding of the settings is for a text below it, so
+		// the text keeps away from the edges, and its ground goes on to them.
+		&:not(.is-caption-below, .is-caption-split) .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+			inset: auto 24px 20px;
+			isolation: isolate;
+
+			&::after {
+				content: "";
+				position: absolute;
+				inset: -24px -24px -20px;
+				z-index: -1;
+				background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
+			}
+		}
+
 		// From the start of the front picture to the edge of the slider.
 		&:is(.is-caption-below, .is-caption-split) .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
 			align-self: flex-start;
 			width: max(100%, var(--gslider-lineup-text, 100%) - var(--gslider-lineup-edge));
 		}
 
-		// The thumbnails stand below the arrows.
+		// The thumbnails stand below the arrows, or at a side.
 		&.has-thumb-strip > .swiper-pagination {
 			--gslider-lineup-below: calc(12px + var(--gslider-thumb-height));
+		}
+
+		&:is(.is-thumbs-left, .is-thumbs-right) > .swiper-pagination {
+			--gslider-lineup-below: #{$none};
+		}
+
+		@media (min-width: 768px) and (max-width: 1024.98px) {
+
+			&:is(.is-thumbs-left-tablet, .is-thumbs-right-tablet) > .swiper-pagination {
+				--gslider-lineup-below: #{$none};
+			}
+		}
+
+		@media (min-width: 1025px) {
+
+			&:is(.is-thumbs-left-desktop, .is-thumbs-right-desktop) > .swiper-pagination {
+				--gslider-lineup-below: #{$none};
+			}
 		}
 
 		.swiper-pagination.swiper-pagination-progressbar {
@@ -122,11 +155,17 @@ $lineup: ".is-preset-coverflow.has-layout-lineup";
 		}
 
 		// The number stands where the line starts.
-		.swiper-pagination.swiper-pagination-fraction {
-			position: absolute;
-			inset: auto calc(var(--gslider-lineup-edge) + var(--gslider-lineup-arrows)) var(--gslider-lineup-below, 0) var(--gslider-lineup-edge);
+		.swiper-pagination.swiper-pagination-fraction,
+		> .swiper > .swiper-pagination:not(.swiper-pagination-progressbar) {
+			position: absolute !important;
+			top: auto !important;
+			bottom: var(--gslider-lineup-below, 0) !important;
+			inset-inline: var(--gslider-lineup-edge) calc(var(--gslider-lineup-edge) + var(--gslider-lineup-arrows));
 			width: auto;
+			min-height: 0;
 			margin: 0;
+			padding: 0;
+			line-height: 46px;
 			text-align: start;
 			font-variant-numeric: tabular-nums;
 		}

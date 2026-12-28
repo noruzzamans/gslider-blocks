@@ -1299,6 +1299,54 @@ for ( const width of [ 1280, 390 ] ) {
 	} );
 }
 
+for ( const [ name, index ] of [
+	[ 'with copies', 0 ],
+	[ 'without a loop', 1 ],
+] ) {
+	test( `coverflow, lineup: a finger takes the pictures where they are, ${ name }`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 1280, height: 900 } );
+		const { slider, rests } = await openLineup( page, index );
+		await rests( 0 );
+		// The second picture on its way to the front.
+		const place = () =>
+			slider.root.evaluate( ( root ) => {
+				const item = root.querySelector(
+					'.swiper-slide-active .gslider-image-item'
+				);
+				const { left } = item.getBoundingClientRect();
+				const { visibility } = window.getComputedStyle( item );
+				return {
+					left,
+					visibility,
+					alt: item.querySelector( 'img' ).alt,
+				};
+			} );
+		await slider.root.evaluate( ( root ) =>
+			root.querySelector( '.swiper' ).swiper.slideNext( 6000 )
+		);
+		await page.waitForTimeout( 2000 );
+		const before = await place();
+		expect( before ).toMatchObject( {
+			alt: 'Image 2',
+			visibility: 'visible',
+		} );
+		const box = await slider.track.boundingBox();
+		const x = box.x + box.width / 2;
+		await page.mouse.move( x, box.y + 200 );
+		await page.mouse.down();
+		await page.mouse.move( x - 8, box.y + 200 );
+		await page.mouse.move( x - 12, box.y + 200 );
+		const taken = await place();
+		expect( taken.alt ).toBe( 'Image 2' );
+		// It has far more than this to go.
+		expect( Math.abs( taken.left - before.left ) ).toBeLessThan( 90 );
+		await page.mouse.up();
+		await rests( 1 );
+	} );
+}
+
 test( 'coverflow, lineup: nothing moves with reduced motion', async ( {
 	page,
 } ) => {

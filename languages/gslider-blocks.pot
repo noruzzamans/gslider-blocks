@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T07:15:43+00:00\n"
+"POT-Creation-Date: 2026-12-28T07:42:43+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -3681,26 +3681,30 @@ msgid "Image Side"
 msgstr ""
 
 #: src/blocks/image-slider/inspector/general/CaptionPositionControls.tsx:102
+msgid "The text is below the image: the effect Lineup has no room beside it. Image Side and Panel Width are not used here."
+msgstr ""
+
+#: src/blocks/image-slider/inspector/general/CaptionPositionControls.tsx:107
 msgid "The text is below the image on this device: with Natural Image Width a slide is as wide as its image. Image Side and Panel Width are not used here."
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/CaptionPositionControls.tsx:106
+#: src/blocks/image-slider/inspector/general/CaptionPositionControls.tsx:112
 msgid "The text is below the image on this device. Image Side and Panel Width are used on wider screens."
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/CaptionPositionControls.tsx:113
+#: src/blocks/image-slider/inspector/general/CaptionPositionControls.tsx:119
 msgid "Panel Width (%)"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/CaptionPositionControls.tsx:129
+#: src/blocks/image-slider/inspector/general/CaptionPositionControls.tsx:135
 msgid "Stack Below"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/CaptionPositionControls.tsx:140
+#: src/blocks/image-slider/inspector/general/CaptionPositionControls.tsx:146
 msgid "Gradient behind caption"
 msgstr ""
 
-#: src/blocks/image-slider/inspector/general/CaptionPositionControls.tsx:141
+#: src/blocks/image-slider/inspector/general/CaptionPositionControls.tsx:147
 msgid "A dark gradient in place of the caption background. It suits a light caption color."
 msgstr ""
 

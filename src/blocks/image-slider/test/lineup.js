@@ -211,6 +211,7 @@ describe( 'The slides on the page', () => {
 			slidesSizesGrid: slides.map( () => size ),
 			params: { spaceBetween: GAP, loop },
 			rtlTranslate: isRtl,
+			getTranslate: () => swiper.translate,
 			on: ( name, listener ) =>
 				( listeners[ name ] ??= [] ).push( listener ),
 			emit: ( name, ...args ) =>
@@ -305,6 +306,7 @@ describe( 'The slides on the page', () => {
 			);
 			return {};
 		};
+		swiper.emit( 'setTransition', 1000 );
 		goTo( 1 );
 		expectNoGaps();
 		expect( fronts() ).toEqual( [ 1 ] );
@@ -313,6 +315,54 @@ describe( 'The slides on the page', () => {
 		expect( first[ 0 ].start ).toBeGreaterThan( before[ 3 ].end );
 		expect( shown()[ 4 ].start ).toBeGreaterThan( shown()[ 3 ].end );
 		expect( document.querySelector( '.is-lineup-moved' ) ).toBeNull();
+	} );
+
+	it( 'are taken by the finger where they are', () => {
+		build( { count: 7, loop: true } );
+		const start = swiper.getTranslate();
+		expect( start ).toBe( swiper.translate );
+		swiper.emit( 'setTransition', 1000 );
+		goTo( 1 );
+		slides[ 0 ].getAnimations = () => [
+			{
+				transitionProperty: 'transform',
+				effect: { getComputedTiming: () => ( { progress: 0.25 } ) },
+			},
+		];
+		expect( swiper.getTranslate() ).toBeCloseTo( start - 0.25 * STEP, 5 );
+		// Swiper sorts the slides of a loop: they stay where they are.
+		swiper.emit( 'beforeLoopFix' );
+		goTo( 1 );
+		swiper.emit( 'loopFix' );
+		expect( shown()[ 1 ].height ).toBeCloseTo( 0.85, 2 );
+		const taken = swiper.getTranslate();
+		expect( taken ).toBeCloseTo( start - 0.25 * STEP, 5 );
+		swiper.emit( 'setTransition', 0 );
+		swiper.translate = taken;
+		swiper.emit( 'setTranslate' );
+		expect( shown()[ 1 ].height ).toBeCloseTo( 0.85, 2 );
+		expect( swiper.getTranslate() ).toBe( taken );
+	} );
+
+	it( 'go on to their places after a touch that moves none', async () => {
+		build( { count: 7 } );
+		swiper.touchEventsData = { isTouched: false };
+		swiper.emit( 'setTransition', 1000 );
+		goTo( 1 );
+		slides[ 0 ].getAnimations = () => [
+			{
+				transitionProperty: 'transform',
+				effect: { getComputedTiming: () => ( { progress: 0.25 } ) },
+			},
+		];
+		swiper.touchEventsData.isTouched = true;
+		swiper.emit( 'setTransition', 0 );
+		expect( shown()[ 1 ].height ).toBeCloseTo( 0.85, 2 );
+		swiper.emit( 'touchEnd' );
+		swiper.touchEventsData.isTouched = false;
+		await Promise.resolve();
+		expect( shown()[ 1 ].height ).toBe( 1 );
+		expect( shown()[ 0 ].height ).toBeLessThan( 0.9 );
 	} );
 
 	it( 'give the text the room up to the edge', () => {
