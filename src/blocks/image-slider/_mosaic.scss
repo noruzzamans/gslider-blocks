@@ -83,6 +83,7 @@ $media: ".gslider-image-item > :first-child";
 
 	// The settings of the frame are for one picture, and this is a wall.
 	#{$box} {
+		align-items: flex-start;
 		width: var(--gslider-mosaic-full);
 		padding: 0;
 		border: 0;
@@ -94,7 +95,6 @@ $media: ".gslider-image-item > :first-child";
 	.gslider-image-item {
 		display: block;
 		width: 100%;
-		height: 100%;
 		max-height: none;
 		margin: 0;
 		border-radius: inherit;
@@ -160,9 +160,9 @@ $media: ".gslider-image-item > :first-child";
 		aspect-ratio: auto;
 	}
 
+	// The height or the ratio of the settings.
 	.gslider-image-item {
 		width: var(--gslider-mosaic-full);
-		height: auto;
 	}
 
 	// A very long text scrolls.
@@ -176,6 +176,11 @@ $media: ".gslider-image-item > :first-child";
 		scrollbar-width: thin;
 		text-align: start;
 	}
+}
+
+// With the text on the picture its box has the size of the settings.
+.gslider-image-slider-wrapper.is-effect-mosaic:not(.is-caption-below, .is-caption-split) > .swiper:not(.gslider-post-thumbs) .gslider-image-item {
+	height: 100%;
 }
 
 .gslider-image-slider-wrapper.is-effect-mosaic > .swiper:not(.gslider-post-thumbs) {
@@ -272,6 +277,12 @@ $media: ".gslider-image-item > :first-child";
 // After it is measured.
 .gslider-image-slider-wrapper.is-effect-mosaic > .swiper:not(.gslider-post-thumbs).swiper-initialized > .swiper-wrapper > .swiper-slide[style*="--gslider-mosaic-height"] .gslider-image-item.gslider-image-item {
 	width: var(--gslider-mosaic-large);
+	height: var(--gslider-mosaic-height);
+	aspect-ratio: auto;
+}
+
+// The text on the picture stands at the end of this box.
+.gslider-image-slider-wrapper.is-effect-mosaic:not(.is-caption-below, .is-caption-split) > .swiper:not(.gslider-post-thumbs).swiper-initialized > .swiper-wrapper > .swiper-slide[style*="--gslider-mosaic-height"] #{$box} {
 	height: var(--gslider-mosaic-height);
 	aspect-ratio: auto;
 }

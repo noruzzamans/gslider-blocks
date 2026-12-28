@@ -129,8 +129,6 @@ interface Picture {
 	text: HTMLElement | null;
 	/** Whether the text stands on the picture. */
 	isOnPicture: boolean;
-	/** What is above the end of the text while it is not moved. */
-	floor: number;
 	/** Size of the picture in front. */
 	width: number;
 	height: number;
@@ -377,7 +375,6 @@ export const bindMosaic = ( swiper: Swiper ) => {
 			const picture: Picture = {
 				...part,
 				isOnPicture: isOnPicture[ index ],
-				floor: high,
 				width: front,
 				height: isAlone( index, count )
 					? resting( index )[ index ].height
@@ -446,7 +443,7 @@ export const bindMosaic = ( swiper: Swiper ) => {
 				text.style.opacity = isOnHover ? '' : share.toFixed( 3 );
 				if ( share && isOnPicture ) {
 					text.style.translate = `0 ${ px(
-						height - picture.floor
+						height - picture.height
 					) }`;
 				} else if ( share ) {
 					// Below the upper picture, or above the lower one.
@@ -521,6 +518,7 @@ export const bindMosaic = ( swiper: Swiper ) => {
 
 	/** The pictures are in their places. */
 	const rest = () => {
+		time = 0;
 		move = null;
 		taken = null;
 		isDragged = false;

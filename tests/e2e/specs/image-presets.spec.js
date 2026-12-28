@@ -1553,6 +1553,36 @@ test( 'gallery grid, mosaic: three pictures rewind in place of a loop, and one s
 	} );
 } );
 
+test( 'gallery grid, mosaic: a title on the picture stands at its lower edge', async ( {
+	page,
+} ) => {
+	for ( const width of [ 1280, 390 ] ) {
+		await page.setViewportSize( { width, height: 900 } );
+		const { slider } = await openMosaic( page, 4 );
+		for ( const front of [ 0, 1, 2 ] ) {
+			await slider.root.evaluate(
+				( root, index ) =>
+					root.querySelector( '.swiper' ).swiper.slideTo( index, 0 ),
+				front
+			);
+			await expect
+				.poll( () =>
+					slider.root.evaluate( ( root, index ) => {
+						const { swiper } = root.querySelector( '.swiper' );
+						const { top, height } = swiper.slides[ index ]
+							.querySelector( '.gslider-image-item' )
+							.getBoundingClientRect();
+						const text = swiper.slides[ index ]
+							.querySelector( '.gslider-image-slider-caption' )
+							.getBoundingClientRect();
+						return Math.round( top + height - text.bottom );
+					}, front )
+				)
+				.toBe( 20 );
+		}
+	}
+} );
+
 test( 'gallery grid, mosaic: a finger takes the pictures where they are', async ( {
 	page,
 } ) => {

@@ -622,6 +622,10 @@ const PAGES = {
 		'<!-- wp:group {"className":"e2e-narrow"} --><div class="wp-block-group e2e-narrow">',
 		preset( 'gallery-grid-mosaic', times( 9, titledSlide ) ),
 		'</div><!-- /wp:group -->',
+		// With the title on the picture, and the last one alone in its column.
+		preset( 'gallery-grid-mosaic', times( 3, titledSlide ), {
+			imageCaptionPosition: '',
+		} ),
 	],
 	// A ring with three pictures, with ten and with thirty.
 	'image-ring': [
