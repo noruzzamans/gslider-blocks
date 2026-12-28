@@ -298,3 +298,42 @@ for ( const how of [ 'swipe', 'button', 'key' ] as const ) {
 		).toBe( how === 'key' );
 	} );
 }
+
+test( 'a blur handler of the opener that sends focus on has the last word', async ( {
+	page,
+} ) => {
+	await page.evaluate( () => {
+		const field = document.createElement( 'input' );
+		field.id = 'field';
+		const link = document.createElement( 'a' );
+		link.href = '/tests/fixtures/grid-1.png';
+		link.id = 'opener';
+		link.textContent = 'opener';
+		document.body.append( link, field );
+		const lightbox = window.ZenLightbox.createLightbox( {
+			items: [ { src: link.href } ],
+		} );
+		Object.assign( window, { lightbox } );
+		link.addEventListener( 'click', ( event ) => {
+			event.preventDefault();
+			lightbox.open( 0, { opener: link } );
+		} );
+	} );
+	await page.locator( '#opener' ).click();
+	await opened( page );
+	await page.evaluate( () => {
+		const link = document.querySelector< HTMLElement >( '#opener' )!;
+		// As Safari has it after a swipe: the browser gives focus back with a ring.
+		Object.assign( link, {
+			matches: ( selector: string ) =>
+				selector === ':focus-visible' ||
+				Element.prototype.matches.call( link, selector ),
+		} );
+		link.addEventListener( 'blur', () =>
+			document.querySelector< HTMLElement >( '#field' )!.focus()
+		);
+	} );
+	await page.locator( '.zenlightbox-close' ).click();
+	await expect( dialog( page ) ).toHaveCount( 0 );
+	await expect( page.locator( '#field' ) ).toBeFocused();
+} );

@@ -91,9 +91,14 @@ export function moveFocus( element: Element, focusVisible?: boolean ): boolean {
 		// Safari does not think again about an element that has focus.
 		if (
 			focusVisible !== undefined &&
+			element.matches( ':focus' ) &&
 			element.matches( ':focus-visible' ) !== focusVisible
 		) {
 			HTMLElement.prototype.blur.call( element );
+			// A blur handler of the page may have sent focus on. It stays there.
+			if ( focusedElement() ) {
+				return false;
+			}
 		}
 		HTMLElement.prototype.focus.call( element, options );
 		// The body is the active element also when nothing has focus.
