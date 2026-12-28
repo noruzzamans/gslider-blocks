@@ -115,18 +115,19 @@ export function moveFocus( element: Element, focusVisible?: boolean ): boolean {
  * Focuses the first of `targets` that takes it, after the dialog is gone.
  * `previous` had focus before the dialog opened, and the browser may have given
  * it back there. When focus is anywhere else, the visitor or a script of the
- * page put it there, and it stays.
+ * page put it there, and it stays. `focusVisible` is that of `moveFocus()`.
  */
 export function returnFocus(
 	targets: readonly ( Element | null | undefined )[],
-	previous: Element | null
+	previous: Element | null,
+	focusVisible?: boolean
 ) {
 	for ( const target of targets ) {
 		const current = focusedElement();
 		if ( current && current !== previous ) {
 			return;
 		}
-		if ( target && moveFocus( target ) ) {
+		if ( target && moveFocus( target, focusVisible ) ) {
 			return;
 		}
 	}
