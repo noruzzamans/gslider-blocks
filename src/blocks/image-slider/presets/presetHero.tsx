@@ -4,7 +4,7 @@ import type { Preset, PresetStyles } from './baseStyles';
 
 const noColor = '#00000000';
 const buttonPadding = { ...box( '0' ), top: '10', bottom: '10' };
-const notchPadding = { top: '30', bottom: '18', left: '4', right: '24' };
+const notchPadding = { ...box( '4' ), top: '30', bottom: '18' };
 const notchButton = { top: '12', bottom: '12', left: '24', right: '24' };
 
 /**

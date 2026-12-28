@@ -594,6 +594,7 @@ const PAGES = {
 				index ? { ...slide, caption: '' } : slide
 			)
 		),
+		preset( 'hero-notch', titledSlides ),
 	],
 	// A ring with three pictures, with ten and with thirty.
 	'image-ring': [

@@ -1,9 +1,12 @@
 @use "sass:list";
 
+// The custom properties go from the general case to the special ones.
+/* stylelint-disable no-descending-specificity */
+
 /*
  * The layout "Notch" of the preset Hero. Two corners are cut out of the
- * picture: one for the text, and one for the arrows. They are real holes, so the page
- * shows there, whatever its background is.
+ * picture: one for the text, and one for the arrows. They are real holes, so
+ * the page shows there, whatever its background is.
  *
  * A mask makes the shape: seven rectangles, six discs for the outer corners and
  * two pieces for the inner ones. Without a text or without arrows both sizes of
@@ -326,13 +329,27 @@ $nav-height: var(--gslider-notch-nav-height, 0px);
 				@container (max-width: 639.98px) {
 
 					.gslider-image-slider-caption {
-						width: calc(($w - 20px) / 0.62);
-						max-height: calc((64% - var(--gslider-notch-line)) / 0.62);
 						zoom: 0.62;
 					}
 
 					.gslider-image-slider-button {
 						zoom: 1.6129;
+					}
+				}
+			}
+		}
+
+		// `zoom` makes a length smaller, and leaves a part of the picture alone.
+		&:not([class*="is-caption-below"], [class*="is-caption-split"]) > .swiper:not(.gslider-post-thumbs) {
+
+			@media (min-width: 768px) {
+
+				@container (max-width: 639.98px) {
+
+					.gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+						inset-block-end: calc(var(--gslider-notch-line) / 0.62);
+						width: calc(($w - 20px) / 0.62);
+						max-height: calc(64% - var(--gslider-notch-line) / 0.62);
 					}
 				}
 			}
