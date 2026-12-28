@@ -1019,9 +1019,9 @@ const IMAGE_SLIDER_PRESETS = {
 			[
 				'.gslider-image-slider-caption',
 				'font-size',
-				'60px',
+				'88px',
+				'64px',
 				'46px',
-				'36px',
 			],
 			[ '.gslider-image-slider-button', 'font-size', '16px' ],
 			[
@@ -1029,11 +1029,12 @@ const IMAGE_SLIDER_PRESETS = {
 				'text-decoration-line',
 				'underline',
 			],
-			// The button stands beside the arrows, the number above them.
-			[ '.gslider-play-pause', 'right', '160px', '138px', '118px' ],
-			[ '.gslider-play-pause', 'bottom', '48px', '32px', '16px' ],
-			[ '.swiper-pagination', 'bottom', '100px', '84px', '27px' ],
-			[ '.gslider-autoplay-progress', 'height', '4px' ],
+			// The button stands beside the arrows, at the top on a phone.
+			[ '.gslider-play-pause', 'right', '172px', '152px', '120px' ],
+			[ '.gslider-play-pause', 'width', '48px', '48px', '44px' ],
+			// The names have the line with the time.
+			[ '.swiper-pagination', 'margin-bottom', '54px', '54px', '44px' ],
+			[ '.gslider-autoplay-progress', 'display', 'none' ],
 		],
 		changes: {
 			imageCaptionColor: '#ff0000',
@@ -1046,7 +1047,11 @@ const IMAGE_SLIDER_PRESETS = {
 			[ '.gslider-image-slider-caption', 'color', 'rgb(255, 0, 0)' ],
 			[ '.gslider-image-slider-caption', 'font-size', '30px' ],
 			[ '.gslider-image-slider-button', 'color', 'rgb(0, 255, 0)' ],
-			[ '.gslider-navigation-custom-icon-wrapper', 'column-gap', '20px' ],
+			[
+				'.gslider-navigation-default-icon-wrapper',
+				'column-gap',
+				'20px',
+			],
 			[ '.swiper-pagination', 'color', 'rgb(0, 0, 255)' ],
 		],
 	},
