@@ -1,0 +1,145 @@
+@use "arrow-line" as *;
+
+/*
+ * The layout "Lineup" of the preset Coverflow: what its settings in
+ * presets/presetCoverflow.tsx cannot say. `_lineup.scss` stands the pictures on
+ * the line. The rules for a preset file are in `_preset-orbit.scss`.
+ */
+// With its unit, for `calc()`.
+$none: 0 * 1px;
+$lineup: ".is-preset-coverflow.has-layout-lineup";
+
+@mixin styles {
+
+	@include arrow-line("coverflow.has-layout-lineup", inset 0 0 0 var(--gslider-arrow-ring));
+
+	// Light: a setting wins.
+	.gslider-image-slider-wrapper:where(#{$lineup}) {
+		--swiper-pagination-color: currentcolor;
+		--swiper-pagination-bullet-inactive-color: currentcolor;
+		--swiper-pagination-bullet-inactive-opacity: 0.3;
+
+		:is(.swiper-button-prev, .swiper-button-next) {
+			--gslider-arrow-ring: 1px currentcolor;
+
+			color: inherit;
+		}
+
+		:is(.swiper-button-prev, .swiper-button-next):hover {
+			--gslider-arrow-ring: 2px currentcolor;
+		}
+
+		.swiper-pagination-progressbar {
+			background: rgba(128, 128, 128, 0.35);
+		}
+
+		.swiper-pagination:not(.swiper-pagination-progressbar) {
+			line-height: 46px;
+		}
+
+		@supports (color: color-mix(in srgb, red, transparent)) {
+
+			:is(.swiper-button-prev, .swiper-button-next):not(:hover) {
+				--gslider-arrow-ring: 1px color-mix(in srgb, currentcolor 30%, transparent);
+			}
+
+			.swiper-pagination-progressbar {
+				background: color-mix(in srgb, currentcolor 16%, transparent);
+			}
+		}
+
+		// On the pictures the arrows have a ground.
+		&:where(.inside:not(.bottom-left, .bottom-center, .bottom-right)) :is(.swiper-button-prev, .swiper-button-next) {
+			--gslider-arrow-ring: 0 transparent;
+
+			background: #fff;
+			color: #16181d;
+		}
+
+		&:where(.is-caption-below, [class*="is-caption-split"]) .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+			background: none;
+			color: inherit;
+		}
+
+		&:where(:not(.is-caption-below, [class*="is-caption-split"])) .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+			background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
+			color: #fff;
+		}
+	}
+
+	.gslider-image-slider-wrapper#{$lineup} {
+		// The edge of the line and of the arrows, the same as in the settings.
+		--gslider-lineup-edge: 40px;
+		// Two arrows, and room before them.
+		--gslider-lineup-arrows: 124px;
+
+		@media (max-width: 1024.98px) {
+			--gslider-lineup-edge: 28px;
+		}
+
+		@media (max-width: 767.98px) {
+			--gslider-lineup-edge: 16px;
+		}
+
+		&:is(:not(:has(.swiper-button-next)), :has(> .swiper-navigation-disabled)) {
+			--gslider-lineup-arrows: #{$none};
+		}
+
+		// The line of the arrows.
+		> .swiper:not(.gslider-post-thumbs) {
+			padding-bottom: 68px;
+		}
+
+		.gslider-image-slider-content-wrapper {
+			overflow: visible;
+		}
+
+		.gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+			text-align: start;
+			text-wrap: balance;
+		}
+
+		// From the start of the front picture to the edge of the slider.
+		&:is(.is-caption-below, .is-caption-split) .gslider-image-slider-content-wrapper .gslider-image-slider-caption {
+			align-self: flex-start;
+			width: max(100%, var(--gslider-lineup-text, 100%) - var(--gslider-lineup-edge));
+		}
+
+		// The thumbnails stand below the arrows.
+		&.has-thumb-strip > .swiper-pagination {
+			--gslider-lineup-below: calc(12px + var(--gslider-thumb-height));
+		}
+
+		.swiper-pagination.swiper-pagination-progressbar {
+			inset: auto calc(var(--gslider-lineup-edge) + var(--gslider-lineup-arrows)) calc(var(--gslider-lineup-below, #{$none}) + 21.5px) var(--gslider-lineup-edge);
+			width: auto;
+		}
+
+		// Where the row runs from right to left, the line fills from the right.
+		// Swiper sees to that only inside `.swiper`.
+		> .swiper-pagination-progressbar:dir(rtl) {
+			scale: -1 1;
+		}
+
+		// The number stands where the line starts.
+		.swiper-pagination.swiper-pagination-fraction {
+			position: absolute;
+			inset: auto calc(var(--gslider-lineup-edge) + var(--gslider-lineup-arrows)) var(--gslider-lineup-below, 0) var(--gslider-lineup-edge);
+			width: auto;
+			margin: 0;
+			text-align: start;
+			font-variant-numeric: tabular-nums;
+		}
+
+		@media (forced-colors: active) {
+
+			.swiper-pagination-progressbar {
+				background: GrayText;
+			}
+
+			.swiper-pagination-progressbar .swiper-pagination-progressbar-fill {
+				background: Highlight;
+			}
+		}
+	}
+}
