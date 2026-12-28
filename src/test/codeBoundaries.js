@@ -183,19 +183,33 @@ const targetsOf = ( file, text = read( file ) ) => {
 };
 
 /**
- * Tells whether code has `ZenLightbox` as a property: after a dot, in
- * brackets or in a destructuring. Comments are taken out first; strings stay,
- * since the name in brackets is one.
+ * Tells whether code reads `ZenLightbox` as a property: after a dot, in
+ * brackets or in a destructuring. Comments go out first, and so does the text
+ * of every string that is not the name itself; code in a template stays.
  *
- * @param {string} code JS or TS code.
- * @return {boolean} True when the code has the property.
+ * @param {string} text JS or TS code.
+ * @return {boolean} True when the code reads the property.
  */
-const usesLightboxGlobal = ( code ) =>
-	/\.\s*ZenLightbox\b|[\w$)\].]\[\s*(['"`])ZenLightbox\1\s*\]|[{,]\s*ZenLightbox\s*[:,}=]/.test(
-		code.replace( COMMENT_OR_STRING, ( token ) =>
-			token.startsWith( '/' ) ? ' ' : token
-		)
-	);
+const usesLightboxGlobal = ( text ) => {
+	const code = text.replace( COMMENT_OR_STRING, ( token ) => {
+		if ( token.startsWith( '/' ) ) {
+			return ' ';
+		}
+		if ( token.slice( 1, -1 ) === 'ZenLightbox' ) {
+			return '"ZenLightbox"';
+		}
+		return token.startsWith( '`' )
+			? `"" ${ ( token.match( /\$\{[^}]*\}/g ) || [] ).join( ' ' ) }`
+			: '""';
+	} );
+	return [
+		/\.\s*ZenLightbox\b/,
+		// An array after a keyword is no access: `return [ 'ZenLightbox' ]`.
+		/(?:[\w$)\]]|\?\.)(?<!\b(?:return|case|of|in))\s*\[\s*"ZenLightbox"\s*\]/,
+		// A pattern is followed by `=`; an object, a type and an import are not.
+		/\{(?:(?:[^{}]|\{[^{}]*\})*,)?\s*"?ZenLightbox"?(?=\s*[:,}=])(?:[^{}]|\{[^{}]*\})*\}(?:\s*:[^=;]+)?\s*=(?![=>])/,
+	].some( ( pattern ) => pattern.test( code ) );
+};
 
 const isRelative = ( target ) => /^\.\.?(\/|$)/.test( target );
 
@@ -291,6 +305,14 @@ describe( 'code boundaries', () => {
 			'const { ZenLightbox = null } = window;',
 			'const {\n\tSwiper,\n\tZenLightbox,\n} = window;',
 			"const url = 'https://a.b'; window.ZenLightbox;",
+			"window [ 'ZenLightbox' ];",
+			"window\n[ 'ZenLightbox' ];",
+			"window /* the page */ [ 'ZenLightbox' ];",
+			"const { 'ZenLightbox': library } = window;",
+			'const { ZenLightbox = {}, Swiper } = window;',
+			'const { ZenLightbox }: Window = window;',
+			'/* library */ window.ZenLightbox;',
+			'const text = `${ window.ZenLightbox }`;',
 		].forEach( ( code ) =>
 			expect( [ code, usesLightboxGlobal( code ) ] ).toEqual( [
 				code,
@@ -307,6 +329,14 @@ describe( 'code boundaries', () => {
 			"const names = [ 'ZenLightbox' ];",
 			'window.ZenLightboxOptions;',
 			'const library = getLightboxLibrary( window );',
+			'/*\nwindow.ZenLightbox\n*/',
+			"import library from './vendor.ZenLightbox';",
+			"const message = 'window.ZenLightbox';",
+			'const message = `window.ZenLightbox`;',
+			"return [ 'ZenLightbox' ];",
+			'const options = { ZenLightbox: createLibrary };',
+			'type Page = { ZenLightbox: Library };',
+			"import { ZenLightbox, open } from './vendor';",
 		].forEach( ( code ) =>
 			expect( [ code, usesLightboxGlobal( code ) ] ).toEqual( [
 				code,
@@ -317,9 +347,9 @@ describe( 'code boundaries', () => {
 
 	it( 'only the shared lightbox code reads the lightbox global', () => {
 		expect(
-			filesIn( 'src', { extensions: /\.(js|tsx?)$/ } ).filter( ( file ) =>
-				usesLightboxGlobal( codeLines( file ).join( '\n' ) )
-			)
+			filesIn( 'src', {
+				extensions: /\.([cm]?[jt]s|[jt]sx)$/,
+			} ).filter( ( file ) => usesLightboxGlobal( read( file ) ) )
 		).toEqual( [ 'src/carousel/lightbox.ts' ] );
 	} );
 
