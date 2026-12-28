@@ -927,6 +927,24 @@ for ( const [ name, width, index ] of [
 	} );
 }
 
+test( 'hero, chapters: a slide without a caption shows its number alone', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	const { root } = await openHero( page, 3 );
+	const names = root.locator( '.swiper-pagination-bullet' );
+	const widths = await names.evaluateAll( ( buttons ) =>
+		buttons.map(
+			( button ) =>
+				button.querySelector( 'span' ).getBoundingClientRect().width
+		)
+	);
+	expect( widths[ 0 ] ).toBeGreaterThan( 20 );
+	expect( Math.max( ...widths.slice( 1 ) ) ).toBeLessThanOrEqual( 1 );
+	// Its description is still read out.
+	await expect( names.nth( 1 ) ).toHaveAccessibleName( /\S{2,}/ );
+} );
+
 test( 'hero, classic: the headline keeps its words in a narrow column', async ( {
 	page,
 } ) => {

@@ -4,22 +4,19 @@ import type { A11yOptions, PaginationOptions, Swiper } from 'swiper/types';
 /** What save.tsx writes for an image without a text. */
 const NO_TEXT = /^(image|video) \d+$/;
 
-/**
- * The name of a slide: its caption, or the alternative text of its image.
- *
- * @param slide The slide.
- * @return Empty when it has neither.
- */
-const nameOf = ( slide?: HTMLElement ): string => {
+/** Class of a name that is no caption, for a design with room for short texts. */
+const NO_CAPTION_CLASS = 'has-no-caption';
+
+const captionOf = ( slide?: HTMLElement ): string => {
 	const caption =
 		slide?.querySelector( '.gslider-image-slider-caption-text' ) ??
 		slide?.querySelector(
 			'.gslider-image-slider-caption:not(.has-button)'
 		);
-	const text = caption?.textContent?.trim();
-	if ( text ) {
-		return text;
-	}
+	return caption?.textContent?.trim() ?? '';
+};
+
+const altOf = ( slide?: HTMLElement ): string => {
 	const alt =
 		slide
 			?.querySelector( '.gslider-image-item img' )
@@ -29,7 +26,8 @@ const nameOf = ( slide?: HTMLElement ): string => {
 };
 
 /**
- * One name of the list. Swiper calls it with itself as `this`.
+ * One name of the list: the caption of the slide, or the alternative text of its
+ * image, or its place. Swiper calls it with itself as `this`.
  *
  * @param this      Swiper instance.
  * @param index     Place of the slide.
@@ -48,10 +46,14 @@ function renderName( this: Swiper, index: number, className: string ): string {
 	const { slideLabelMessage } = ( params.a11y ?? {} ) as A11yOptions;
 	const button = document.createElement( 'button' );
 	button.type = 'button';
-	button.className = className;
+	const caption = captionOf( slide );
+	button.className = caption
+		? className
+		: `${ className } ${ NO_CAPTION_CLASS }`;
 	const name = document.createElement( 'span' );
 	name.textContent =
-		nameOf( slide ) ||
+		caption ||
+		altOf( slide ) ||
 		( slideLabelMessage || '{{index}}' )
 			.replace( '{{index}}', String( index + 1 ) )
 			.replace( '{{slidesLength}}', String( slides.length ) );

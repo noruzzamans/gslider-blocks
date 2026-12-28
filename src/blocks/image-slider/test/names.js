@@ -116,6 +116,21 @@ describe( 'namesPagination', () => {
 		).toEqual( [ 'Harbor', 'A boat', 'Slide 3 of 4', 'Slide 4 of 4' ] );
 	} );
 
+	it( 'marks a name that is no caption', () => {
+		const slides = [
+			slide( '<div class="gslider-image-slider-caption">Harbor</div>' ),
+			slide( image( 'A boat' ) ),
+			slide( image( '' ) ),
+		];
+		expect(
+			slides.map( ( _, index ) => nameIn( slides, index ).className )
+		).toEqual( [
+			'swiper-pagination-bullet',
+			'swiper-pagination-bullet has-no-caption',
+			'swiper-pagination-bullet has-no-caption',
+		] );
+	} );
+
 	it( 'leaves the text of a slide button out', () => {
 		const slides = [
 			slide(

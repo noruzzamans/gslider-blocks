@@ -581,6 +581,13 @@ const PAGES = {
 		preset( 'hero', titledSlides ),
 		preset( 'hero-classic', titledSlides ),
 		'</div><!-- /wp:group -->',
+		// Only the first slide has a caption.
+		preset(
+			'hero',
+			titledSlides.map( ( slide, index ) =>
+				index ? { ...slide, caption: '' } : slide
+			)
+		),
 	],
 	// A ring with three pictures, with ten and with thirty.
 	'image-ring': [

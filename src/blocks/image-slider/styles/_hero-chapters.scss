@@ -3,7 +3,40 @@
  * It stands on the picture, or below it where the text stands below or beside
  * the picture or where thumbnails follow.
  */
+@mixin only-heard {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	padding: 0;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+@mixin fades($name, $to) {
+
+	@keyframes #{$name} {
+
+		0% {
+			mask-image: linear-gradient($to, #000 calc(100% - 72px), transparent);
+		}
+
+		2%,
+		98% {
+			mask-image: linear-gradient($to, transparent, #000 72px calc(100% - 72px), transparent);
+		}
+
+		100% {
+			mask-image: linear-gradient($to, transparent, #000 72px);
+		}
+	}
+}
+
 @mixin styles {
+
+	@include fades(gslider-chapters-more, to right);
+	@include fades(gslider-chapters-more-rtl, to left);
+
 
 	.gslider-image-slider-wrapper.has-layout-chapters.is-preset-hero {
 		container-type: inline-size;
@@ -137,6 +170,13 @@
 						letter-spacing: 0.02em;
 					}
 
+					// The description of a picture is too long for a name. The number
+					// stands alone there.
+					&.has-no-caption > span {
+
+						@include only-heard;
+					}
+
 					// The line: a pale one, and on it the part of the time that is over.
 					&::after {
 						content: "";
@@ -162,6 +202,25 @@
 				}
 			}
 
+			// A row that scrolls fades out where more names follow. Without an
+			// overflow the timeline does not run, so nothing fades.
+			@supports (animation-timeline: scroll(self inline)) {
+
+				> .swiper-pagination {
+					animation: gslider-chapters-more linear both;
+					animation-timeline: scroll(self inline);
+
+					&:dir(rtl) {
+						animation-name: gslider-chapters-more-rtl;
+					}
+				}
+			}
+
+			// Numbers alone need less room.
+			> .swiper-pagination:not(:has(> .swiper-pagination-bullet:not(.has-no-caption))) > .swiper-pagination-bullet {
+				flex-basis: 40px;
+			}
+
 			&:is(.has-thumb-strip, [class*="is-caption-below"], [class*="is-caption-split"]) > .swiper-pagination {
 				position: static;
 				margin-block: 20px 16px;
@@ -181,13 +240,8 @@
 						padding: 14px 0 0;
 
 						> span {
-							position: absolute;
-							width: 1px;
-							height: 1px;
-							margin: 0;
-							padding: 0;
-							clip-path: inset(50%);
-							white-space: nowrap;
+
+							@include only-heard;
 						}
 					}
 				}
