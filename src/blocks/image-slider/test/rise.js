@@ -76,6 +76,8 @@ describe( 'The effect Rise', () => {
 			// A finger takes the picture, or the slider ends.
 			emit( 'setTransition', 900 );
 			emit( 'setTransition', 0 );
+			jest.runAllTimers();
+			expect( ended ).toHaveBeenCalledTimes( times );
 			emit( 'setTransition', 900 );
 			emit( 'destroy' );
 			jest.runAllTimers();
