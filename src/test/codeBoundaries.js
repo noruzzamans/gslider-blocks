@@ -6,6 +6,7 @@
  * 3. `src/components/` uses neither blocks nor the shared slider code.
  * 4. The ZenLightbox package and the plugin source stay apart: neither
  *    imports the other, and the library names nothing of the plugin.
+ * 5. Only `src/carousel/lightbox.ts` reads the global `ZenLightbox`.
  *
  * KNOWN_DEBT lists the places that break a rule today. Fix one, remove it
  * from the list. Never add to the list: move the code to a shared folder.
@@ -181,6 +182,21 @@ const targetsOf = ( file, text = read( file ) ) => {
 	};
 };
 
+/**
+ * Tells whether code has `ZenLightbox` as a property: after a dot, in
+ * brackets or in a destructuring. Comments are taken out first; strings stay,
+ * since the name in brackets is one.
+ *
+ * @param {string} code JS or TS code.
+ * @return {boolean} True when the code has the property.
+ */
+const usesLightboxGlobal = ( code ) =>
+	/\.\s*ZenLightbox\b|[\w$)\].]\[\s*(['"`])ZenLightbox\1\s*\]|[{,]\s*ZenLightbox\s*[:,}=]/.test(
+		code.replace( COMMENT_OR_STRING, ( token ) =>
+			token.startsWith( '/' ) ? ' ' : token
+		)
+	);
+
 const isRelative = ( target ) => /^\.\.?(\/|$)/.test( target );
 
 /**
@@ -261,6 +277,50 @@ describe( 'code boundaries', () => {
 				)
 			)
 		).toEqual( [] );
+	} );
+
+	it( 'the pattern finds the lightbox global in each form', () => {
+		[
+			'window.ZenLightbox;',
+			'const library = view?.ZenLightbox;',
+			'window\n\t.ZenLightbox.createLightbox();',
+			"window[ 'ZenLightbox' ];",
+			'view?.[ "ZenLightbox" ];',
+			'const { ZenLightbox } = window;',
+			'const { ZenLightbox: library } = window;',
+			'const { ZenLightbox = null } = window;',
+			'const {\n\tSwiper,\n\tZenLightbox,\n} = window;',
+			"const url = 'https://a.b'; window.ZenLightbox;",
+		].forEach( ( code ) =>
+			expect( [ code, usesLightboxGlobal( code ) ] ).toEqual( [
+				code,
+				true,
+			] )
+		);
+		[
+			'// window.ZenLightbox',
+			'/* const { ZenLightbox } = window; */',
+			"/**\n * window[ 'ZenLightbox' ]\n */",
+			'open(); // Not through window.ZenLightbox.',
+			"import a from './ZenLightbox';",
+			"import a from '../vendor/ZenLightbox/index';",
+			"const names = [ 'ZenLightbox' ];",
+			'window.ZenLightboxOptions;',
+			'const library = getLightboxLibrary( window );',
+		].forEach( ( code ) =>
+			expect( [ code, usesLightboxGlobal( code ) ] ).toEqual( [
+				code,
+				false,
+			] )
+		);
+	} );
+
+	it( 'only the shared lightbox code reads the lightbox global', () => {
+		expect(
+			filesIn( 'src', { extensions: /\.(js|tsx?)$/ } ).filter( ( file ) =>
+				usesLightboxGlobal( codeLines( file ).join( '\n' ) )
+			)
+		).toEqual( [ 'src/carousel/lightbox.ts' ] );
 	} );
 
 	it( 'the list of known debt holds only what is still broken', () => {
