@@ -80,6 +80,7 @@ import { bindUnfold, isUnfoldSlider, withRunningUnfold } from './runUnfold';
 import { prepareCurtain, withRunningCurtain } from './curtain';
 import fitNotch from './notch';
 import { prepareRise, withRunningRise } from './rise';
+import { bindSlices, withRunningSlices } from './runSlices';
 import { withSlideEffect } from './slideEffect';
 import getThumbnails from './thumbnails';
 import {
@@ -329,6 +330,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		settings = withRunningRing( settings );
 		settings = withRunningLineup( settings );
 		settings = withRunningMosaic( settings );
+		settings = withRunningSlices( settings );
 		settings = withRunningCurtain( settings );
 		if ( settings.parallax ) {
 			prepareCurtain( swiperEl );
@@ -397,6 +399,7 @@ document.addEventListener( 'DOMContentLoaded', () => {
 		bindRing( swiper );
 		bindLineup( swiper );
 		bindMosaic( swiper );
+		bindSlices( swiper );
 		followDirection( swiper );
 		thumbnails?.attach( swiper );
 		keepMarqueeEven( swiper, sliderContainer );

@@ -14,6 +14,7 @@ import { LINEUP } from './lineup';
 import { MOSAIC } from './mosaic';
 import { RING } from './ring';
 import { RISE } from './rise';
+import { SLICES } from './slices';
 
 /** Number of columns per device, as stored or as printed. */
 type Columns = Partial< Responsive< number | string | undefined > >;
@@ -26,6 +27,7 @@ const SINGLE_SLIDE_EFFECTS = [
 	'creative',
 	CURTAIN,
 	RISE,
+	SLICES,
 ];
 
 /**

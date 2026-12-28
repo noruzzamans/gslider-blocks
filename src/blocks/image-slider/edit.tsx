@@ -136,6 +136,8 @@ import {
 } from './curtain';
 import fitNotch from './notch';
 import { prepareRise, RISE, RISE_CLASS, withRunningRise } from './rise';
+import { bindSlices, withRunningSlices } from './runSlices';
+import { SLICES, SLICES_CLASS } from './slices';
 import { effectToSave, showsSingleSlide, withSlideEffect } from './slideEffect';
 import slideButton from './slideButton';
 import slideKey from './slideKey';
@@ -444,6 +446,11 @@ export default function Edit( {
 		! autoWidth &&
 		showsSingleSlide( RISE, usedSettings.carouselPerColumn );
 
+	const isSlices =
+		usedSettings.carouselEffect === SLICES &&
+		! autoWidth &&
+		showsSingleSlide( SLICES, usedSettings.carouselPerColumn );
+
 	/** Block props for container */
 	const blockProps = useBlockProps( {
 		className: `gslider-image-slider-wrapper ${ blockId } ${ navigationArrowPositionType } ${ navigationArrowPosition } ${
@@ -474,7 +481,9 @@ export default function Edit( {
 			isMosaic( usedSettings ) && ! autoWidth ? ` ${ MOSAIC_CLASS }` : ''
 		}${ isCurtain ? ` ${ CURTAIN_CLASS }` : '' }${
 			isRise ? ` ${ RISE_CLASS }` : ''
-		}${ namesClass( preview ) }${ presetClass( attributes ) }`,
+		}${ isSlices ? ` ${ SLICES_CLASS }` : '' }${ namesClass(
+			preview
+		) }${ presetClass( attributes ) }`,
 		...( carouselEffect === 'creative' && {
 			'data-transition-style': creativeTransitionStyle,
 		} ),
@@ -834,7 +843,8 @@ export default function Edit( {
 		if (
 			isRing( { carouselEffect } ) ||
 			isLineup( { carouselEffect } ) ||
-			isMosaic( { carouselEffect } )
+			isMosaic( { carouselEffect } ) ||
+			carouselEffect === SLICES
 		) {
 			applyReducedMotionSwiperSettings( settings );
 		}
@@ -846,7 +856,7 @@ export default function Edit( {
 					withRunningLineup(
 						withRunningRing(
 							withRunningUnfold(
-								settings,
+								withRunningSlices( settings ),
 								swiperContainerRef.current
 							)
 						)
@@ -867,6 +877,7 @@ export default function Edit( {
 		bindRing( swiperInstanceRef.current );
 		bindLineup( swiperInstanceRef.current );
 		bindMosaic( swiperInstanceRef.current );
+		bindSlices( swiperInstanceRef.current );
 		thumbnails?.attach( swiperInstanceRef.current );
 		if ( runsMarquee ) {
 			keepMarqueePace( swiperInstanceRef.current );

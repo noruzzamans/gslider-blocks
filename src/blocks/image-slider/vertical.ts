@@ -4,6 +4,7 @@ import { isLineup } from './lineup';
 import { isMosaic } from './mosaic';
 import { isRing } from './ring';
 import { RISE } from './rise';
+import { SLICES } from './slices';
 import { resolveByDevice } from '@Carousel/styling/mediaFrame';
 import type { Device, ImageSliderAttributes, Responsive } from './types';
 
@@ -31,6 +32,7 @@ export const canBeVertical = ( attributes: DirectionAttributes ): boolean =>
 	attributes.carouselEffect !== 'creative' &&
 	attributes.carouselEffect !== CURTAIN &&
 	attributes.carouselEffect !== RISE &&
+	attributes.carouselEffect !== SLICES &&
 	! isRing( attributes ) &&
 	! isLineup( attributes ) &&
 	! isMosaic( attributes ) &&
