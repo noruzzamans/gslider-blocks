@@ -694,7 +694,8 @@ class BeforeAfterRendererTest {
 			'another unit'                  => array( array( 'Desktop' => '50', 'Tablet' => '', 'Mobile' => '' ), array( 'Desktop' => '%' ) + $px, '100vw' ),
 			'another unit on the tablet'    => array( array( 'Desktop' => '600', 'Tablet' => '80', 'Mobile' => '300' ), array( 'Tablet' => 'vw' ) + $px, '(max-width: 767px) min(100vw, 300px), (max-width: 1024px) 100vw, min(100vw, 600px)' ),
 			'a width without a unit'        => array( array( 'Desktop' => '600' ), array(), 'min(100vw, 600px)' ),
-			'a width of 0, which is no one' => array( array( 'Desktop' => '600', 'Tablet' => '0', 'Mobile' => 0 ), $px, 'min(100vw, 600px)' ),
+			'a width of 0, which is no limit' => array( array( 'Desktop' => '600', 'Tablet' => '0', 'Mobile' => '' ), $px, '(max-width: 1024px) 100vw, min(100vw, 600px)' ),
+			'a number 0 on the phone'       => array( array( 'Desktop' => '600', 'Tablet' => '', 'Mobile' => 0 ), $px, '(max-width: 767px) 100vw, min(100vw, 600px)' ),
 			'a value that is no number'     => array( array( 'Desktop' => '1px" onload="x', 'Tablet' => array( 5 ), 'Mobile' => "300\n" ), $px, '100vw' ),
 			'values of another shape'       => array( 'x', 5, '100vw' ),
 		);

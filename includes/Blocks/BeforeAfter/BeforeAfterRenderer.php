@@ -476,8 +476,8 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             $sizes  = array();
             foreach ( $image_widths as $device => $percent ) {
                 $width = is_array( $widths ) ? $widths[ $device ] ?? '' : '';
-                // A device without a width has the one of the next larger device, as in the stylesheet.
-                if ( ( is_string( $width ) || is_int( $width ) || is_float( $width ) ) && preg_match( '/^\d+(\.\d+)?$/D', (string) $width ) && (float) $width > 0 ) {
+                // A device without a width has the one of the next larger device, and 0 is no limit, as in the stylesheet.
+                if ( ( is_string( $width ) || is_int( $width ) || is_float( $width ) ) && preg_match( '/^\d+(\.\d+)?$/D', (string) $width ) ) {
                     $unit  = is_array( $units ) ? $units[ $device ] ?? '' : '';
                     $limit = in_array( $unit, array( '', 'px' ), true ) ? (float) $width : 0;
                 }
