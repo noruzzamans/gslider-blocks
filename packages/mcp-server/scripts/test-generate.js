@@ -1187,6 +1187,19 @@ for ( const [ input, needle ] of [
 		'needs a beforeUrl and an afterUrl',
 	],
 	[
+		{ slides: [ { ...comparison, beforeUrl: '   ' } ] },
+		'needs a beforeUrl and an afterUrl',
+	],
+	[
+		{ slides: [ { ...comparison, afterUrl: '   ' } ] },
+		'needs a beforeUrl and an afterUrl',
+	],
+	[
+		{ slides: [ { ...comparison, beforeId: '11' } ] },
+		'slides.0.beforeId: ',
+	],
+	[ { slides: [ { ...comparison, afterId: '12' } ] }, 'slides.0.afterId: ' ],
+	[
 		{ slides: [ { ...comparison, caption: 'A' } ] },
 		'"caption" is not valid for before-after',
 	],
@@ -1217,6 +1230,27 @@ await rejects(
 	},
 	'"beforeAlt" is not valid for image-slider'
 );
+// An empty style may be missing from the comment. Any other difference is told.
+for ( const input of [
+	{
+		blockSlug: 'image-slider',
+		attributes: { blockId: 'gslider-image-slider-abcd1234' },
+	},
+	{
+		blockSlug: 'before-after',
+		attributes: {
+			blockId: 'gslider-before-after-abcd1234',
+			blockStyle: '.gslider-before-after-abcd1234{color:red}',
+		},
+	},
+] ) {
+	const { warnings } = JSON.parse(
+		( await handleValidateBlock( input ) ).content[ 0 ].text
+	);
+	if ( ! warnings.some( ( item ) => item.includes( 'rewrites it' ) ) ) {
+		fail( `${ input.blockSlug }: a different blockStyle is not told` );
+	}
+}
 const comparisonItemReport = JSON.parse(
 	(
 		await handleValidateBlock( {
