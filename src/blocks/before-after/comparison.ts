@@ -296,8 +296,14 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 		}
 	};
 	const onKeyUp = () => wrapper.classList.remove( 'is-key-held' );
-	const onBlur = () =>
-		wrapper.classList.remove( 'is-key-held', 'is-pointer-focus' );
+	const onBlur = () => {
+		onKeyUp();
+		// Another window has the focus now: the input gets it back later, still
+		// without a key.
+		if ( frame.ownerDocument.activeElement !== input ) {
+			wrapper.classList.remove( 'is-pointer-focus' );
+		}
+	};
 
 	const listeners = {
 		pointerdown: onDown,
@@ -329,7 +335,7 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 		input.removeEventListener( 'keydown', onKeyDown );
 		input.removeEventListener( 'keyup', onKeyUp );
 		input.removeEventListener( 'blur', onBlur );
-		onBlur();
+		wrapper.classList.remove( 'is-key-held', 'is-pointer-focus' );
 		forget();
 	};
 };

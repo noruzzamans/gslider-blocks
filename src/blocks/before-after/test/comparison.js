@@ -781,8 +781,11 @@ describe( 'the keyboard focus', () => {
 			new window.KeyboardEvent( 'keydown', { key: 'ArrowRight' } )
 		);
 		expect( isQuiet() ).toBe( false );
-		// Tab comes back to it later.
+		// The visitor switches to another window and comes back.
 		pressPicture();
+		input.dispatchEvent( new window.Event( 'blur' ) );
+		expect( isQuiet() ).toBe( true );
+		// Tab comes back to it later.
 		input.blur();
 		expect( isQuiet() ).toBe( false );
 	} );
@@ -794,6 +797,22 @@ describe( 'the keyboard focus', () => {
 		send( picture, 'move', 100, 150, FINGER );
 		send( picture, 'cancel', 0, 0, FINGER );
 		click( frame );
+		send( picture, 'down', 100, 40, FINGER );
+		time += 500;
+		send( picture, 'up', 100, 40, FINGER );
+		click( frame );
+		expect( hasFocus( comparison ) ).toBe( false );
+	} );
+
+	it( 'is not taken by the click of a press that moved nothing', () => {
+		const comparison = add();
+		const { picture, frame, input } = comparison;
+		// A drag of a finger, which no click follows.
+		send( picture, 'down', 100, 40, FINGER );
+		send( picture, 'move', 140, 40, FINGER );
+		send( picture, 'up', 140, 40, FINGER );
+		expect( hasFocus( comparison ) ).toBe( true );
+		input.blur();
 		send( picture, 'down', 100, 40, FINGER );
 		time += 500;
 		send( picture, 'up', 100, 40, FINGER );
