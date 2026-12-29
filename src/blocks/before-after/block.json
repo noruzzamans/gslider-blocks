@@ -25,7 +25,8 @@
 		"html": false,
 		"anchor": false,
 		"customClassName": false,
-		"align": [ "wide", "full" ]
+		"align": [ "wide", "full" ],
+		"inserter": false
 	},
 	"textdomain": "gslider-blocks",
 	"editorScript": "file:./index.js",
