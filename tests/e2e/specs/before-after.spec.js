@@ -378,7 +378,7 @@ test( 'before-after: images of the media library have their sizes', async ( {
 	}
 } );
 
-test( 'before-after: works on a page that an Author saved', async ( {
+test( 'before-after: works on a page that an Author saves', async ( {
 	page,
 } ) => {
 	const comparison = await open( page, 'filtered-before-after-author' );
@@ -387,6 +387,10 @@ test( 'before-after: works on a page that an Author saved', async ( {
 		images.map( ( { src } ) => new URL( src ).search )
 	);
 	expect( queries ).toEqual( [ '?size=large&v=2', '?size=large&v=2' ] );
+	await expect( comparison.images.first() ).toHaveAttribute(
+		'alt',
+		'Kitchen & hall, old'
+	);
 	await comparison.expectAt( 50 );
 	await comparison.drag( 30 );
 } );

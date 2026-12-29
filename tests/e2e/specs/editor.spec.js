@@ -2077,6 +2077,10 @@ test( 'the first click on a comparison only selects the block', async ( {
 	await frame.click( { position } );
 	await expect.poll( selected ).toBe( 'gslider-blocks/before-after' );
 	expect( await place() ).toBe( 50 );
+	// The handle glides, so it has hardly moved yet. The input changes at once.
+	expect(
+		await frame.locator( '.gslider-before-after-range' ).inputValue()
+	).toBe( '50' );
 
 	// The second one shows that the first could have moved the divider.
 	await frame.click( { position } );
