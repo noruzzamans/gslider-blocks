@@ -437,9 +437,13 @@ it( 'takes a typed address in a placeholder, and refuses one the page leaves out
 
 it( 'adds a class while the sides are swapped', () => {
 	attributes.items = [ BOTH ];
+	const classes = () =>
+		container.querySelector( '.gslider-before-after-wrapper' ).className;
 	attributes.swapSides = true;
 	render();
-	expect(
-		container.querySelector( '.gslider-before-after-wrapper' ).className
-	).toContain( ' is-type-wipe is-swapped' );
+	expect( classes() ).toContain( ' is-type-wipe is-swapped' );
+	// PHP asks for `true` too: any other value is no setting.
+	attributes.swapSides = 'false';
+	render();
+	expect( classes() ).not.toContain( 'is-swapped' );
 } );

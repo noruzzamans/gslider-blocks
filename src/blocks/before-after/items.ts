@@ -10,6 +10,24 @@ const EMPTY_ITEM: ComparisonItem = {
 	afterAlt: '',
 };
 
+/** What is_numeric() of PHP takes for a number: no hexadecimal or binary one. */
+const NUMERIC = /^\s*[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\s*$/i;
+
+/**
+ * Reads the ID of an attachment.
+ *
+ * @param value Stored value.
+ * @return A whole number, 0 for anything that names no attachment.
+ */
+const toId = ( value: unknown ) => {
+	const id =
+		typeof value === 'number' ||
+		( typeof value === 'string' && NUMERIC.test( value ) )
+			? Math.trunc( Number( value ) )
+			: 0;
+	return id > 0 && id < 2 ** 63 ? id : 0;
+};
+
 /**
  * Returns an item with every key, its default and its type, as ItemDefaults of
  * PHP does.
@@ -22,10 +40,7 @@ export const completeItem = ( stored?: Partial< ComparisonItem > | null ) =>
 		Object.entries( EMPTY_ITEM ).map( ( [ key, empty ] ) => {
 			const value: unknown = stored?.[ key as keyof ComparisonItem ];
 			if ( typeof empty === 'number' ) {
-				return [
-					key,
-					Math.max( 0, Math.trunc( Number( value ) ) || 0 ),
-				];
+				return [ key, toId( value ) ];
 			}
 			return [
 				key,

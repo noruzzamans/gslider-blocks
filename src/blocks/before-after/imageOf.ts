@@ -12,6 +12,9 @@ export interface LibraryImage {
 /** Per attachment ID. An attachment that is not in it shows its stored address. */
 export type LibraryImages = Partial< Record< number, LibraryImage > >;
 
+/** A colon, also as the number of its sign. */
+const COLON = /:|&#(?:0*58|x0*3a);/i;
+
 /**
  * Cleans an address as esc_url() does with the schemes `http` and `https`. The
  * page prints it that way, so the canvas shows the same image, or none.
@@ -20,23 +23,32 @@ export type LibraryImages = Partial< Record< number, LibraryImage > >;
  * @return The address, empty when WordPress refuses it.
  */
 export const cleanAddress = ( url: string ) => {
-	const address = url
+	let address = url
 		.replace( /^[ \t\n\r\v]+/, '' )
 		.replace( / /g, '%20' )
 		// The signs that WordPress leaves in an address.
-		.replace( /[^a-z\d\-~+_.?#=!&;,/:%@$|*'()[\]\u0080-\uffff]/gi, '' )
-		.replace( /%0[ad]/gi, '' )
-		.replace( /;\/\//g, '://' );
+		.replace( /[^a-z\d\-~+_.?#=!&;,/:%@$|*'()[\]\u0080-\uffff]/gi, '' );
+	// Encoded line breaks, also one that appears when another is gone.
+	while ( /%0[ad]/i.test( address ) ) {
+		address = address.replace( /%0[ad]/gi, '' );
+	}
+	address = address.replace( /;\/\//g, '://' );
 	if ( ! address || address.startsWith( '/' ) ) {
 		return address;
 	}
-	if ( ! address.includes( ':' ) ) {
-		// WordPress takes any other name for one of a site.
-		return /^(?:[#?]|[a-z\d-]+\.php)/i.test( address )
-			? address
-			: `http://${ address }`;
+	// WordPress takes a name without a colon for one of a site.
+	if (
+		! address.includes( ':' ) &&
+		! /^(?:[#?]|[a-z\d-]+\.php)/i.test( address )
+	) {
+		return `http://${ address }`;
 	}
-	return /^https?:/i.test( address ) ? address : '';
+	// A colon ends the scheme, unless a query has begun before it.
+	const colon = address.search( COLON );
+	const scheme = address.slice( 0, colon );
+	return colon < 0 || scheme.includes( '/?' ) || /^https?:/i.test( address )
+		? address
+		: '';
 };
 
 /**
@@ -49,7 +61,8 @@ export const cleanAddress = ( url: string ) => {
 const stripTags = ( text: string ) =>
 	text
 		.replace( /<(script|style)[^>]*>.*?<\/\1>/gis, '' )
-		.replace( /<(?!\s)(?:"[^"]*"|'[^']*'|[^>"'])*(?:>|$)/g, '' )
+		.replace( /<!--.*?(?:-->|$)/gs, '' )
+		.replace( /<(?!\s)(?:"[^"]*(?:"|$)|'[^']*(?:'|$)|[^>"'])*(?:>|$)/g, '' )
 		.trim();
 
 /**

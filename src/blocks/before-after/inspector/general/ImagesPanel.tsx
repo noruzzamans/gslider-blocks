@@ -108,15 +108,21 @@ const ImagesPanel = ( {
 				value={ beforeUrl }
 				onCommit={ ( address ) => chooseAddress( 'before', address ) }
 			/>
+			{ /* The control prints its label as plain text, so the group has the name. */ }
 			{ ( beforeUrl || !! item?.beforeId ) && (
-				<InputControl
-					label={ __( 'Before Alt Text', 'gslider-blocks' ) }
-					value={ savedText( item?.beforeAlt ?? '' ) }
-					onChangeValue={ ( alt?: string ) =>
-						storeAlt( 'before', alt ?? '' )
-					}
-					helpText={ altHelp }
-				/>
+				<div
+					role="group"
+					aria-label={ __( 'Before Alt Text', 'gslider-blocks' ) }
+				>
+					<InputControl
+						label={ __( 'Before Alt Text', 'gslider-blocks' ) }
+						value={ savedText( item?.beforeAlt ?? '' ) }
+						onChangeValue={ ( alt?: string ) =>
+							storeAlt( 'before', alt ?? '' )
+						}
+						helpText={ altHelp }
+					/>
+				</div>
 			) }
 			<ImageControl
 				label={ __( 'After image', 'gslider-blocks' ) }
@@ -133,14 +139,19 @@ const ImagesPanel = ( {
 				onCommit={ ( address ) => chooseAddress( 'after', address ) }
 			/>
 			{ ( afterUrl || !! item?.afterId ) && (
-				<InputControl
-					label={ __( 'After Alt Text', 'gslider-blocks' ) }
-					value={ savedText( item?.afterAlt ?? '' ) }
-					onChangeValue={ ( alt?: string ) =>
-						storeAlt( 'after', alt ?? '' )
-					}
-					helpText={ altHelp }
-				/>
+				<div
+					role="group"
+					aria-label={ __( 'After Alt Text', 'gslider-blocks' ) }
+				>
+					<InputControl
+						label={ __( 'After Alt Text', 'gslider-blocks' ) }
+						value={ savedText( item?.afterAlt ?? '' ) }
+						onChangeValue={ ( alt?: string ) =>
+							storeAlt( 'after', alt ?? '' )
+						}
+						helpText={ altHelp }
+					/>
+				</div>
 			) }
 		</PanelBody>
 	);

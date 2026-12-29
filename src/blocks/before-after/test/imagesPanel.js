@@ -426,3 +426,86 @@ it( 'shows the Comparison panel with the switch for the sides', () => {
 	act( () => toggle.click() );
 	expect( setAttributes ).toHaveBeenCalledWith( { swapSides: true } );
 } );
+
+it( 'writes the fields of the after image to the after image', () => {
+	items = [ BOTH ];
+	render();
+	type( fields()[ 3 ], 'The new kitchen' );
+	expect( items ).toEqual( [ { ...BOTH, afterAlt: 'The new kitchen' } ] );
+	type( fields()[ 2 ], 'https://example.com/typed.jpg' );
+	leave( fields()[ 2 ] );
+	expect( items ).toEqual( [
+		{
+			...BOTH,
+			afterId: 0,
+			afterUrl: 'https://example.com/typed.jpg',
+			afterAlt: '',
+		},
+	] );
+} );
+
+it.each( [ { ctrlKey: true }, { metaKey: true } ] )(
+	'stores a typed address before the post is saved with %j and S',
+	( modifier ) => {
+		const [ field ] = fields();
+		type( field, 'https://example.com/typed.jpg' );
+		const hold = ( more ) =>
+			act( () => {
+				field.dispatchEvent(
+					new window.KeyboardEvent( 'keydown', {
+						key: 's',
+						bubbles: true,
+						...more,
+					} )
+				);
+			} );
+		hold();
+		expect( setAttributes ).not.toHaveBeenCalled();
+		hold( modifier );
+		expect( items[ 0 ].beforeUrl ).toBe( 'https://example.com/typed.jpg' );
+	}
+);
+
+it( 'drops the spaces around a pasted address', () => {
+	type( fields()[ 0 ], ' https://example.com/a.jpg \n' );
+	leave( fields()[ 0 ] );
+	expect( items[ 0 ].beforeUrl ).toBe( 'https://example.com/a.jpg' );
+} );
+
+it( 'keeps the image of the library when its own address is pasted', () => {
+	items = [
+		{ ...BOTH, beforeUrl: 'https://example.com/a b.jpg?w=1&amp;h=2' },
+	];
+	render();
+	for ( const pasted of [
+		'https://example.com/a%20b.jpg?w=1&h=2',
+		'https://example.com/a b.jpg?w=1&amp;h=2 ',
+	] ) {
+		type( fields()[ 0 ], pasted );
+		leave( fields()[ 0 ] );
+	}
+	expect( setAttributes ).not.toHaveBeenCalled();
+} );
+
+it( 'can clear an address that is no image', () => {
+	items = [ { ...BOTH, beforeId: 0, beforeUrl: 'javascript:x' } ];
+	render();
+	type( fields()[ 0 ], '' );
+	leave( fields()[ 0 ] );
+	expect( items[ 0 ].beforeUrl ).toBe( '' );
+} );
+
+it( 'gives each text field a name', () => {
+	items = [ BOTH ];
+	render();
+	expect(
+		fields().map( ( field ) =>
+			field.closest( '[role="group"]' ).getAttribute( 'aria-label' )
+		)
+	).toEqual( [
+		'Before Image URL',
+		'Before Alt Text',
+		'After Image URL',
+		'After Alt Text',
+	] );
+} );

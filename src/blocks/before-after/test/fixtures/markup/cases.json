@@ -326,5 +326,59 @@
 				}
 			]
 		}
+	},
+	{
+		"name": "library-text-with-comment",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"beforeId": 12,
+					"afterId": 13
+				}
+			]
+		},
+		"media": {
+			"12": {
+				"url": "https://example.com/library-before.jpg",
+				"alt": "The old <!-- a > b, <i>not</i> shown --> kitchen",
+				"width": 1600,
+				"height": 900
+			},
+			"13": {
+				"url": "https://example.com/library-after.jpg",
+				"alt": "New <!-- never closed",
+				"width": 1600,
+				"height": 900
+			}
+		}
+	},
+	{
+		"name": "ids-that-are-no-numbers",
+		"attributes": {
+			"blockId": "gslider-before-after-1a2b3c4d",
+			"items": [
+				{
+					"id": "k3v9x2pq",
+					"beforeUrl": "https://example.com/before.jpg",
+					"afterUrl": "https://example.com/after.jpg",
+					"beforeId": "0xC",
+					"afterId": [
+						12
+					]
+				}
+			]
+		},
+		"media": {
+			"12": {
+				"url": "https://example.com/not-shown.jpg",
+				"alt": "",
+				"width": 1600,
+				"height": 900
+			}
+		}
 	}
 ]

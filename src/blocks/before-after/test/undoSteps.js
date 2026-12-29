@@ -27,20 +27,24 @@ import useChangeImage from '../useChangeImage';
 import { registerForTest } from '../../../test/helpers/savedContent';
 
 let change;
+/** A second control with the same hook, as the toolbar beside the panel. */
+let toolbar;
 let root;
 let clientId;
 
 const stored = () => select( blockEditorStore ).getBlockAttributes( clientId );
 
 const Control = () => {
-	change = useChangeImage( {
+	const props = {
 		attributes: stored(),
 		setAttributes: ( changed ) =>
 			dispatch( blockEditorStore ).updateBlockAttributes(
 				clientId,
 				changed
 			),
-	} );
+	};
+	change = useChangeImage( props );
+	toolbar = useChangeImage( props );
 	return null;
 };
 
@@ -108,4 +112,15 @@ it( 'takes back a whole alt text, and not the change before it', () => {
 		afterAlt: 'Old',
 		afterId: 1,
 	} );
+} );
+
+it( 'ends the typing when another control changes the images', () => {
+	isStep( () => change.chooseImage( 'before', image( 1 ) ) );
+	expect( [
+		isStep( () => change.storeAlt( 'before', 'O' ) ),
+		isStep( () => change.storeAlt( 'before', 'Ol' ) ),
+		isStep( () => toolbar.swapImages() ),
+		isStep( () => change.storeAlt( 'before', 'N' ) ),
+		isStep( () => change.storeAlt( 'before', 'Ne' ) ),
+	] ).toEqual( [ true, false, true, true, false ] );
 } );

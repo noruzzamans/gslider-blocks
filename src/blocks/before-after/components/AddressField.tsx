@@ -12,7 +12,8 @@ interface AddressFieldProps {
 
 /**
  * A field for the address of an image. The address counts when the field is
- * left or Enter is pressed: a half typed one is no image.
+ * left, on Enter and before the post is saved with the keyboard: a half typed
+ * one is no image.
  *
  * @param props          Component properties.
  * @param props.label    Label of the field.
@@ -31,12 +32,17 @@ const AddressField = ( { label, value, onCommit }: AddressFieldProps ) => {
 	};
 
 	return (
-		// The control tells only what is typed, so both events are heard here.
-		// eslint-disable-next-line jsx-a11y/no-static-element-interactions
+		// The control tells only what is typed, so both events are heard here. It
+		// prints its label as plain text, so the group has the name.
+		// eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
 		<div
+			role="group"
+			aria-label={ label }
 			onBlur={ commit }
-			onKeyDown={ ( { key } ) => {
-				if ( key === 'Enter' ) {
+			onKeyDown={ ( { key, ctrlKey, metaKey } ) => {
+				const isSave =
+					( ctrlKey || metaKey ) && key.toLowerCase() === 's';
+				if ( key === 'Enter' || isSave ) {
 					commit();
 				}
 			} }

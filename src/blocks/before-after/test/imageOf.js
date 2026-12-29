@@ -21,10 +21,12 @@ it.each( [
 	[ '/a.jpg' ],
 	[ '?image=1' ],
 	[ 'image.php' ],
+	[ 'images/?name=a:b' ],
 	[ ' \n https://example.com/a.jpg', 'https://example.com/a.jpg' ],
 	[ 'https://example.com/a b.jpg', 'https://example.com/a%20b.jpg' ],
 	[ 'example.com/a.jpg', 'http://example.com/a.jpg' ],
 	[ 'a.jpg', 'http://a.jpg' ],
+	[ 'https://example.com/%0%0aAa.jpg', 'https://example.com/a.jpg' ],
 	[ 'https;//example.com/a.jpg', 'https://example.com/a.jpg' ],
 	[ 'https://example.com/<b>"é.jpg', 'https://example.com/bé.jpg' ],
 ] )( 'takes %j', ( typed, address = typed ) => {
@@ -47,9 +49,31 @@ it.each( [
 	'ftp://example.com/a.jpg',
 	'img/a:b.jpg',
 	'photo 1:2.jpg',
+	'?image&#58;1',
+	'#a&#058;b',
+	'image.php?a&#x3a;b',
 	'<>',
 	'   ',
 	'',
 ] )( 'refuses %j', ( typed ) => {
 	expect( cleanAddress( typed ) ).toBe( '' );
+} );
+
+it.each( [
+	[ 12, 12 ],
+	[ '12', 12 ],
+	[ ' 12.9 ', 12 ],
+	[ '1e3', 1000 ],
+	[ '0xC', 0 ],
+	[ '0b11', 0 ],
+	[ '12abc', 0 ],
+	[ '', 0 ],
+	[ true, 0 ],
+	[ [ 12 ], 0 ],
+	[ null, 0 ],
+	[ -5, 0 ],
+	[ 1e30, 0 ],
+	[ 'Infinity', 0 ],
+] )( 'reads the ID %j as %i', ( beforeId, expected ) => {
+	expect( completeItem( { beforeId } ).beforeId ).toBe( expected );
 } );

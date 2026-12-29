@@ -46,12 +46,19 @@ const useChangeImage = ( { attributes, setAttributes }: InspectorProps ) => {
 
 	/** The alt text that was typed last: its letters are one undo step. */
 	const typedSide = useRef< Side | null >( null );
+	// The canvas and the panel both use this hook. A change by the other one ends
+	// the typing.
+	const written = useRef< ComparisonItem[] | null >( null );
 
 	const write = ( changed: ComparisonItem[], typed: Side | null = null ) => {
+		const isTyping =
+			typed !== null &&
+			typed === typedSide.current &&
+			items.current === written.current;
+		typedSide.current = typed;
+		written.current = changed;
 		// A second image can come before the block is drawn again.
 		items.current = changed;
-		const isTyping = typed !== null && typed === typedSide.current;
-		typedSide.current = typed;
 		registry.batch( () => {
 			if ( isTyping ) {
 				__unstableMarkNextChangeAsNotPersistent();
@@ -77,8 +84,10 @@ const useChangeImage = ( { attributes, setAttributes }: InspectorProps ) => {
 			write( [ swapItem( first ), ...others ] );
 		},
 		chooseAddress: ( side: Side, typed: string ) => {
-			const address = cleanAddress( typed );
-			if ( typed.trim() && ! address ) {
+			// A copied address often has a space at its end.
+			const wanted = typed.trim();
+			const address = cleanAddress( wanted );
+			if ( wanted && ! address ) {
 				showError(
 					__(
 						'This address cannot be used for an image. Use one that starts with https://.',
@@ -88,7 +97,9 @@ const useChangeImage = ( { attributes, setAttributes }: InspectorProps ) => {
 				return false;
 			}
 			const stored = items.current[ 0 ]?.[ `${ side }Url` ] ?? '';
-			if ( address === savedText( stored ) ) {
+			const asShown = ( url: string ) => savedText( cleanAddress( url ) );
+			// The same address keeps the image of the library.
+			if ( wanted ? asShown( wanted ) === asShown( stored ) : ! stored ) {
 				return false;
 			}
 			storeImage( side, address, null );
