@@ -518,8 +518,9 @@ export const initComparison = (
 			release: holdAutoplay( frame ),
 		};
 		if ( isHandle && ! isClickOnly ) {
-			startDrag( press );
+			// First, as a drag ends the glide.
 			hold( press, divider );
+			startDrag( press );
 		}
 		frame.setPointerCapture( event.pointerId );
 	};
