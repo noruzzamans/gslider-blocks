@@ -12,18 +12,31 @@ export interface LibraryImage {
 /** Per attachment ID. An attachment that is not in it shows its stored address. */
 export type LibraryImages = Partial< Record< number, LibraryImage > >;
 
-/** An address with a scheme, other than those an image on a page can have. */
-const REFUSED = /^(?!(?:https?|ftps?):)[a-z][a-z\d+.-]*:/i;
-
 /**
- * Cleans an address as esc_url() does, as far as it decides whether there is an image.
+ * Cleans an address as esc_url() does with the schemes `http` and `https`. The
+ * page prints it that way, so the canvas shows the same image, or none.
  *
- * @param url Stored address.
+ * @param url Stored or typed address.
  * @return The address, empty when WordPress refuses it.
  */
-const cleanUrl = ( url: string ) => {
-	const address = url.trim();
-	return REFUSED.test( address ) ? '' : address;
+export const cleanAddress = ( url: string ) => {
+	const address = url
+		.replace( /^[ \t\n\r\v]+/, '' )
+		.replace( / /g, '%20' )
+		// The signs that WordPress leaves in an address.
+		.replace( /[^a-z\d\-~+_.?#=!&;,/:%@$|*'()[\]\u0080-\uffff]/gi, '' )
+		.replace( /%0[ad]/gi, '' )
+		.replace( /;\/\//g, '://' );
+	if ( ! address || address.startsWith( '/' ) ) {
+		return address;
+	}
+	if ( ! address.includes( ':' ) ) {
+		// WordPress takes any other name for one of a site.
+		return /^(?:[#?]|[a-z\d-]+\.php)/i.test( address )
+			? address
+			: `http://${ address }`;
+	}
+	return /^https?:/i.test( address ) ? address : '';
 };
 
 /**
@@ -58,7 +71,7 @@ const imageOf = ( item: ComparisonItem, side: Side, media: LibraryImages ) => {
 				width: library.width || undefined,
 				height: library.height || undefined,
 		  }
-		: { src: cleanUrl( savedText( item[ `${ side }Url` ] ) ), alt };
+		: { src: savedText( cleanAddress( item[ `${ side }Url` ] ) ), alt };
 };
 
 export default imageOf;

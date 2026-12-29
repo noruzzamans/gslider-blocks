@@ -39,9 +39,25 @@ export const completeItem = ( stored?: Partial< ComparisonItem > | null ) =>
 const randomId = () => Math.random().toString( 36 ).slice( 2, 10 );
 
 /**
- * Sets or removes one image of the first comparison, and makes the comparison
- * with the first image. The alt text goes, because it described the image that
- * was there. The other image and every other key stay.
+ * Changes keys of the first comparison, and makes the comparison when there is
+ * none. Every other key and the other comparisons stay.
+ *
+ * @param items   The comparisons.
+ * @param changes The new values.
+ * @return The comparisons with the change.
+ */
+const changeFirst = (
+	items: ComparisonItem[],
+	changes: Partial< ComparisonItem >
+): ComparisonItem[] => {
+	const [ first, ...others ] = items;
+	const item = { ...EMPTY_ITEM, ...first };
+	return [ { ...item, id: item.id || randomId(), ...changes }, ...others ];
+};
+
+/**
+ * Sets or removes one image of the first comparison. The alt text goes, because
+ * it described the image that was there.
  *
  * @param items The comparisons.
  * @param side  Which image.
@@ -54,17 +70,37 @@ export const setImage = (
 	side: Side,
 	url: string | null,
 	id: number | null
-): ComparisonItem[] => {
-	const [ first, ...others ] = items;
-	const item = { ...EMPTY_ITEM, ...first };
-	return [
-		{
-			...item,
-			id: item.id || randomId(),
-			[ `${ side }Id` ]: id ?? 0,
-			[ `${ side }Url` ]: url ?? '',
-			[ `${ side }Alt` ]: '',
-		},
-		...others,
-	];
-};
+) =>
+	changeFirst( items, {
+		[ `${ side }Id` ]: id ?? 0,
+		[ `${ side }Url` ]: url ?? '',
+		[ `${ side }Alt` ]: '',
+	} );
+
+/**
+ * Describes one image of the first comparison.
+ *
+ * @param items The comparisons.
+ * @param side  Which image.
+ * @param alt   Its alt text. Empty shows the text of the media library.
+ * @return The comparisons with the change.
+ */
+export const setAlt = ( items: ComparisonItem[], side: Side, alt: string ) =>
+	changeFirst( items, { [ `${ side }Alt` ]: alt } );
+
+/**
+ * Exchanges the two images: every key that starts with `before` changes its name
+ * with the one that starts with `after`. A key that is added later goes along.
+ *
+ * @param item A comparison.
+ * @return The comparison with its images the other way round.
+ */
+export const swapItem = ( item: ComparisonItem ) =>
+	Object.fromEntries(
+		Object.entries( item ).map( ( [ key, value ] ) => [
+			key.replace( /^(before|after)(?=[A-Z])/, ( side ) =>
+				side === 'before' ? 'after' : 'before'
+			),
+			value,
+		] )
+	) as unknown as ComparisonItem;
