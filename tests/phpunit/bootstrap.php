@@ -942,6 +942,12 @@ if ( ! function_exists( 'wp_register_script' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wp_json_file_decode' ) ) {
+	function wp_json_file_decode( $filename, $options = [] ) {
+		return json_decode( (string) file_get_contents( $filename ), ! empty( $options['associative'] ) );
+	}
+}
+
 if ( ! function_exists( 'register_block_type' ) ) {
 	function register_block_type( $file_or_folder, $args = [] ) {
 		global $registered_block_types;
@@ -963,6 +969,7 @@ if ( ! function_exists( 'register_block_type' ) ) {
 					}
 					$view_handles[] = $entry;
 				}
+				$view_handles = apply_filters( 'block_type_metadata_settings', [ 'view_script_handles' => $view_handles ], $data )['view_script_handles'];
 			}
 		}
 

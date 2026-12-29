@@ -15,6 +15,8 @@
  * 9. Every block.json in src/blocks/ with a view script names the Swiper handle.
  * 10. A block that does not name the Swiper handle gets a deferred view script without Swiper.
  * 11. A block without a view script registers none.
+ * 12. A site filter that takes the handles out of the block type does not take Swiper away.
+ * 13. A block.json that cannot be read keeps the Swiper dependency.
  *
  * Block registration uses temporary fixture block.json files with the viewScript of the real
  * src/blocks/<slug>/block.json, never the git-ignored build/ folder.
@@ -63,6 +65,8 @@ class RegistrationBlocksTest {
 		$this->test_every_block_json_with_view_script_names_swiper();
 		$this->test_view_script_without_swiper_handle();
 		$this->test_block_without_view_script();
+		$this->test_site_filter_does_not_take_swiper_away();
+		$this->test_unreadable_block_json_keeps_swiper();
 
 		echo "\nAll RegistrationBlocks unit tests passed successfully!\n";
 	}
@@ -93,7 +97,10 @@ class RegistrationBlocksTest {
 
 		$dir = rtrim( sys_get_temp_dir(), '/' ) . '/gslider-blocks-fixture-' . getmypid() . '/';
 
-		$fixtures = [ 'without-swiper' => [ 'viewScript' => [ 'file:./view.js' ] ] ];
+		$fixtures = [
+			'without-swiper'           => [ 'viewScript' => [ 'file:./view.js' ] ],
+			'without-swiper-as-string' => [ 'viewScript' => 'file:./view.js' ],
+		];
 		foreach ( array_merge( $this->slugs, [ 'flexi-content-item' ] ) as $slug ) {
 			$fixtures[ $slug ] = array_intersect_key( $this->read_block_json( $slug ), [ 'viewScript' => true ] );
 		}
@@ -104,6 +111,8 @@ class RegistrationBlocksTest {
 			}
 			file_put_contents( $dir . $slug . '/block.json', json_encode( [ 'name' => "gslider-blocks/{$slug}" ] + $metadata ) );
 		}
+		mkdir( $dir . 'unreadable', 0777, true );
+		file_put_contents( $dir . 'unreadable/block.json', '{' );
 
 		register_shutdown_function(
 			static function () use ( $dir ) {
@@ -382,7 +391,7 @@ class RegistrationBlocksTest {
 
 		// Prepare the script a second time. Registering the block again would replace the script and its dependencies.
 		$this->register_single( $this->fixture_build_dir(), 'base' );
-		$method->invoke( RegistrationBlocks::getInstance(), 'base', [ 'gslider-blocks-swiper-script' ] );
+		$method->invoke( RegistrationBlocks::getInstance(), 'base', true );
 
 		$base_handle = 'gslider-blocks-base-view-script';
 		$scripts     = wp_scripts();
@@ -450,20 +459,26 @@ class RegistrationBlocksTest {
 	public function test_view_script_without_swiper_handle(): void {
 		$this->reset_scripts();
 		FrontendAssets::getInstance()->register_vendor_scripts();
-		$this->register_single( $this->fixture_build_dir(), 'without-swiper' );
 
-		$script = wp_scripts()->registered['gslider-blocks-without-swiper-view-script'];
-		if ( ( $script->extra['strategy'] ?? null ) !== 'defer' ) {
-			$this->fail( 'A view script without the Swiper handle is not deferred' );
-		}
-		if ( [] !== $script->deps ) {
-			$this->fail( 'A view script without the Swiper handle has dependencies: ' . implode( ', ', $script->deps ) );
+		foreach ( [ 'without-swiper', 'without-swiper-as-string' ] as $slug ) {
+			$this->register_single( $this->fixture_build_dir(), $slug );
+
+			$script = wp_scripts()->registered[ "gslider-blocks-{$slug}-view-script" ];
+			if ( ( $script->extra['strategy'] ?? null ) !== 'defer' ) {
+				$this->fail( 'A view script without the Swiper handle is not deferred' );
+			}
+			if ( [] !== $script->deps ) {
+				$this->fail( 'A view script without the Swiper handle has dependencies: ' . implode( ', ', $script->deps ) );
+			}
 		}
 		echo "OK: A view script without the Swiper handle is deferred and has no Swiper dependency\n";
 	}
 
 	/**
 	 * Test 12: Verify a block without a view script registers none.
+	 *
+	 * Covers the result only. It passes without the early return for an unregistered view
+	 * script too, because WordPress ignores script data for a handle it does not know.
 	 *
 	 * @return void
 	 */
@@ -477,6 +492,49 @@ class RegistrationBlocksTest {
 			$this->fail( 'A block without a view script registered a script' );
 		}
 		echo "OK: A block without a view script registers none\n";
+	}
+
+	/**
+	 * Test 13: Verify a site filter that empties the handles of the block type leaves the dependency.
+	 *
+	 * @return void
+	 */
+	public function test_site_filter_does_not_take_swiper_away(): void {
+		$this->reset_scripts();
+		FrontendAssets::getInstance()->register_vendor_scripts();
+
+		add_filter(
+			'block_type_metadata_settings',
+			static function ( $settings ) {
+				$settings['view_script_handles'] = [];
+				return $settings;
+			}
+		);
+		foreach ( $this->slugs as $slug ) {
+			$this->register_single( $this->fixture_build_dir(), $slug );
+			if ( [ 'gslider-blocks-swiper-script' ] !== wp_scripts()->registered[ "gslider-blocks-{$slug}-view-script" ]->deps ) {
+				$this->fail( "A site filter took the Swiper dependency of '{$slug}' away" );
+			}
+		}
+		remove_all_filters( 'block_type_metadata_settings' );
+		echo "OK: A site filter on the block type does not take Swiper away\n";
+	}
+
+	/**
+	 * Test 14: Verify a block.json that cannot be read keeps the Swiper dependency.
+	 *
+	 * @return void
+	 */
+	public function test_unreadable_block_json_keeps_swiper(): void {
+		$this->reset_scripts();
+		FrontendAssets::getInstance()->register_vendor_scripts();
+		wp_register_script( 'gslider-blocks-unreadable-view-script', 'view.js', [], '1.0.0', true );
+		$this->register_single( $this->fixture_build_dir(), 'unreadable' );
+
+		if ( [ 'gslider-blocks-swiper-script' ] !== wp_scripts()->registered['gslider-blocks-unreadable-view-script']->deps ) {
+			$this->fail( 'A block.json that cannot be read took the Swiper dependency away' );
+		}
+		echo "OK: A block.json that cannot be read keeps the Swiper dependency\n";
 	}
 }
 

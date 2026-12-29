@@ -111,27 +111,46 @@ if ( ! class_exists( RegistrationBlocks::class, false ) ) {
                 throw new \Exception( 'block.json not found for ' . esc_html( $block ) );
             }
 
-            $block_type = register_block_type( $block_dir );
-            if ( false === $block_type ) {
+            if ( false === register_block_type( $block_dir ) ) {
                 throw new \Exception( 'Block registration failed for ' . esc_html( $block ) );
             }
 
-            $this->prepare_view_script( sanitize_file_name( $block ), (array) $block_type->view_script_handles );
+            $this->prepare_view_script( sanitize_file_name( $block ), $this->names_swiper( $block_dir . 'block.json' ) );
+        }
+
+        /**
+         * Tells whether a block.json names the Swiper handle in viewScript.
+         *
+         * Reads the file and not the registered block type: a filter of the site can take
+         * handles out of the type, and a slider would then load without Swiper.
+         *
+         * @since 1.2.6
+         *
+         * @param string $block_json Path to the block.json file.
+         * @return bool True when it does, and when the file cannot be read.
+         */
+        private function names_swiper( string $block_json ): bool {
+            $metadata = wp_json_file_decode( $block_json, [ 'associative' => true ] );
+            if ( ! is_array( $metadata ) ) {
+                return true;
+            }
+
+            return in_array( 'gslider-blocks-swiper-script', (array) ( $metadata['viewScript'] ?? [] ), true );
         }
 
         /**
          * Applies defer to a block's generated view-script handle, and the Swiper dependency
-         * when the block's block.json names the Swiper handle in viewScript.
+         * when the block needs it.
          *
          * This is the single place where block view scripts get the defer strategy.
          *
          * @since 1.2.0
          *
-         * @param string   $slug                Block folder slug (e.g. "image-slider").
-         * @param string[] $view_script_handles View-script handles of the registered block type.
+         * @param string $slug         Block folder slug (e.g. "image-slider").
+         * @param bool   $needs_swiper Whether the view script depends on Swiper.
          * @return void
          */
-        private function prepare_view_script( string $slug, array $view_script_handles ) {
+        private function prepare_view_script( string $slug, bool $needs_swiper ) {
             $view_handle   = 'gslider-blocks-' . $slug . '-view-script';
             $swiper_handle = 'gslider-blocks-swiper-script';
 
@@ -141,8 +160,7 @@ if ( ! class_exists( RegistrationBlocks::class, false ) ) {
 
             wp_script_add_data( $view_handle, 'strategy', 'defer' );
 
-            // A block that does not name Swiper in its block.json does without it.
-            if ( ! in_array( $swiper_handle, $view_script_handles, true ) ) {
+            if ( ! $needs_swiper ) {
                 return;
             }
 
