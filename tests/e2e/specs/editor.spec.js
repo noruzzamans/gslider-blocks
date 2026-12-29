@@ -2192,10 +2192,39 @@ test( 'the images of a comparison can be changed in a locked pattern', async ( {
 	await expect.poll( images ).toEqual( [ after, before ] );
 } );
 
+test( 'a comparison that is switched off leaves the inserter and stays on its page', async ( {
+	page,
+	baseURL,
+} ) => {
+	// The switch is off for this browser only: site/filters.php reads the cookie.
+	await page
+		.context()
+		.addCookies( [
+			{ name: 'e2e_disabled_block', value: 'before-after', url: baseURL },
+		] );
+	const { frame } = await openComparison( page );
+	const names = await offered( page );
+	expect( names ).toContain( 'base' );
+	expect( names ).not.toContain( 'before-after' );
+	await expect(
+		page
+			.frameLocator( 'iframe[name="editor-canvas"]' )
+			.locator( '.block-editor-warning' )
+	).toHaveCount( 0 );
+	await expect( frame.locator( '.gslider-before-after-image' ) ).toHaveCount(
+		2
+	);
+
+	const response = await page.request.get( '/before-after/' );
+	expect( await response.text() ).toContain(
+		'class="gslider-before-after-frame'
+	);
+} );
+
 test( 'two Image blocks become a comparison and two Image blocks again', async ( {
 	page,
 } ) => {
-	await openEditor( page, '/wp-admin/post-new.php?post_type=page' );
+	await openEditor( page, '/wp-admin/post-new.php' );
 	const files = [ 'before-after-1-before.svg', 'before-after-1-after.svg' ];
 	await page.evaluate( ( names ) => {
 		const { createBlock } = window.wp.blocks;
@@ -2235,35 +2264,6 @@ test( 'two Image blocks become a comparison and two Image blocks again', async (
 		.toEqual( files );
 	await expect( canvas.locator( '.gslider-before-after-frame' ) ).toHaveCount(
 		0
-	);
-} );
-
-test( 'a comparison that is switched off leaves the inserter and stays on its page', async ( {
-	page,
-	baseURL,
-} ) => {
-	// The switch is off for this browser only: site/filters.php reads the cookie.
-	await page
-		.context()
-		.addCookies( [
-			{ name: 'e2e_disabled_block', value: 'before-after', url: baseURL },
-		] );
-	const { frame } = await openComparison( page );
-	const names = await offered( page );
-	expect( names ).toContain( 'base' );
-	expect( names ).not.toContain( 'before-after' );
-	await expect(
-		page
-			.frameLocator( 'iframe[name="editor-canvas"]' )
-			.locator( '.block-editor-warning' )
-	).toHaveCount( 0 );
-	await expect( frame.locator( '.gslider-before-after-image' ) ).toHaveCount(
-		2
-	);
-
-	const response = await page.request.get( '/before-after/' );
-	expect( await response.text() ).toContain(
-		'class="gslider-before-after-frame'
 	);
 } );
 
