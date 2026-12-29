@@ -16,7 +16,7 @@ interface RelatedPostsNoteProps {
 
 /**
  * Says why normal posts show while related posts are on: the open document is
- * a page or a template, not a post.
+ * a page, a template or a post of a type without the chosen taxonomy.
  *
  * @param props                      Component properties.
  * @param props.relatedPostsTaxonomy Taxonomy that relates the posts.
@@ -45,7 +45,7 @@ const RelatedPostsNote = ( {
 		<PanelBody>
 			<Notice status="info" isDismissible={ false }>
 				{ __(
-					'This is not a single post, so the normal posts show here. On a single post, the block shows related posts.',
+					'Related posts need a single post whose type has the chosen taxonomy. Everywhere else, such as here, the normal posts show.',
 					'gslider-blocks'
 				) }
 			</Notice>

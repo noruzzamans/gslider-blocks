@@ -47,7 +47,7 @@ describe( 'RelatedPostsNote', () => {
 
 	it( 'shows on a page and in a template', () => {
 		expect( noteFor( {}, 'category' ) ).toContain(
-			'This is not a single post'
+			'Related posts need a single post'
 		);
 	} );
 

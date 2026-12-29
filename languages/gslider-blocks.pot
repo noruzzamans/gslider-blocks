@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29T02:36:21+00:00\n"
+"POT-Creation-Date: 2026-12-29T02:55:29+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: gslider-blocks\n"
@@ -8109,7 +8109,7 @@ msgid "Scrollbar"
 msgstr ""
 
 #: src/carousel/inspector/RelatedPostsNote.tsx:47
-msgid "This is not a single post, so the normal posts show here. On a single post, the block shows related posts."
+msgid "Related posts need a single post whose type has the chosen taxonomy. Everywhere else, such as here, the normal posts show."
 msgstr ""
 
 #: src/components/animation-control/index.js:17
