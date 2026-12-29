@@ -44,6 +44,15 @@ const open = async (
 };
 
 /**
+ * @param {Object} slider The slider, with one case in view.
+ * @param {string} title  What the case in view has to be called.
+ */
+const expectInView = async ( slider, title ) =>
+	expect( await slider.view() ).toEqual( [
+		expect.stringContaining( title ),
+	] );
+
+/**
  * How far the slides are from their first place, also in the middle of a drag.
  *
  * @param {Object} slider The slider.
@@ -150,36 +159,51 @@ test( 'the keys on the control move the divider and never the slide', async ( {
 	await expect.poll( place ).toBe( 1 );
 } );
 
-test( 'the Tab key goes through the case in view, the arrows and one dot', async ( {
-	page,
-	browserName,
-} ) => {
-	// Safari goes to links and buttons with Option and Tab only.
-	const key = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
-	const { slider, place } = await open( page );
-	await slider.next.click();
-	await expect.poll( place ).toBe( 1 );
-	const second = slider.root.locator( '.gslider-before-after-case' ).nth( 1 );
-	await second.locator( '.gslider-before-after-expand' ).focus();
-	for ( const element of [
-		second.locator( '.gslider-before-after-range' ),
-		second.getByRole( 'link', { name: 'plan' } ),
-		second.getByRole( 'link', { name: 'Book a visit' } ),
-		slider.prev,
-		slider.next,
-		slider.dots.nth( 1 ),
-	] ) {
+for ( const width of [ 1280, 390 ] ) {
+	test( `the Tab key goes through the case in view and its controls at ${ width } px`, async ( {
+		page,
+		browserName,
+	} ) => {
+		await page.setViewportSize( { width, height: 900 } );
+		// Safari goes to links and buttons with Option and Tab only.
+		const key = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+		const back = key.replace( 'Tab', 'Shift+Tab' );
+		const { slider, place } = await open( page );
+		const hasFocus = () =>
+			slider.root.evaluate( ( root ) =>
+				root.contains( root.ownerDocument.activeElement )
+			);
+		// A phone has no arrows.
+		const arrows = width === 390 ? [] : [ slider.prev, slider.next ];
+		await expect( slider.next ).toBeVisible( {
+			visible: arrows.length > 0,
+		} );
+		await slider.dots.nth( 1 ).click();
+		await expect.poll( place ).toBe( 1 );
+		const second = slider.root
+			.locator( '.gslider-before-after-case' )
+			.nth( 1 );
+		const expand = second.locator( '.gslider-before-after-expand' );
+		await expand.focus();
+		for ( const element of [
+			second.locator( '.gslider-before-after-range' ),
+			second.getByRole( 'link', { name: 'plan' } ),
+			second.getByRole( 'link', { name: 'Book a visit' } ),
+			...arrows,
+			slider.dots.nth( 1 ),
+		] ) {
+			await page.keyboard.press( key );
+			await expect( element ).toBeFocused();
+		}
 		await page.keyboard.press( key );
-		await expect( element ).toBeFocused();
-	}
-	await page.keyboard.press( key );
-	expect(
-		await slider.root.evaluate( ( root ) =>
-			root.contains( root.ownerDocument.activeElement )
-		)
-	).toBe( false );
-	expect( await place() ).toBe( 1 );
-} );
+		expect( await hasFocus() ).toBe( false );
+		// Nor does the way back lead into the case before.
+		await expand.focus();
+		await page.keyboard.press( back );
+		expect( await hasFocus() ).toBe( false );
+		expect( await place() ).toBe( 1 );
+	} );
+}
 
 test( 'a drag that begins on the text moves the slide and no divider', async ( {
 	page,
@@ -199,6 +223,7 @@ test( 'a drag that begins on the text moves the slide and no divider', async ( {
 		await mouse.move( box.x - 160, y, { steps: 10 } );
 		await mouse.up();
 		await expect.poll( place, name ).toBe( index + 1 );
+		await expectInView( slider, [ 'Bathroom', 'Hall' ][ index ] );
 	}
 	expect( await valuesOf( slider.root ) ).toEqual( [
 		'70',
@@ -458,6 +483,7 @@ test.describe( 'with a finger', () => {
 			await first.point( 5, 125 )
 		);
 		await expect.poll( place ).toBe( 1 );
+		await expectInView( slider, 'Bathroom' );
 		expect( await valuesOf( slider.root ) ).toEqual( [
 			'15',
 			'50',
@@ -466,6 +492,7 @@ test.describe( 'with a finger', () => {
 		] );
 		await slider.dots.nth( 3 ).tap();
 		await expect.poll( place ).toBe( 3 );
+		await expectInView( slider, 'Garden' );
 	} );
 
 	test( 'an up-down divider leaves the sideways swipes to the slides', async ( {
@@ -488,6 +515,7 @@ test.describe( 'with a finger', () => {
 			await first.point( 5, 30 )
 		);
 		await expect.poll( place ).toBe( 1 );
+		await expectInView( slider, 'The next one' );
 		expect( await valuesOf( slider.root ) ).toEqual( [ '80', '50' ] );
 	} );
 } );
