@@ -63,7 +63,7 @@ Exhaustive technical references for APIs, schemas, and extension points.
 - 🔌 **[REST API Schemas & Endpoints Reference](reference-guides/rest-api-schemas.md)**
   Complete OpenAPI/JSON schema definitions, parameter types, authentication checks, and `swiperConfig` specifications for `/wp-json/gslider/v1/blocks/{id}` and `gslider_blocks`.
 - 📐 **[Block Attributes & Schema Conventions](reference-guides/block-attributes.md)**
-  Standardized 8-key spacing pattern, 13-key typography pattern, 3-key color pattern, responsive object rules, and block-specific slide structures across all 5 blocks.
+  Standardized 8-key spacing pattern, 13-key typography pattern, 3-key color pattern, responsive object rules, and block-specific slide structures.
 - 📰 **[Post Carousel Block Reference](reference-guides/post-carousel.md)**
   File map, editor and frontend rendering pipeline, layout modes and presets, carousel and query rules, right-to-left behaviour, and the rules for changing the block.
 - **[News Ticker Block Reference](reference-guides/news-ticker.md)**

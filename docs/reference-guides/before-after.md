@@ -93,7 +93,7 @@ The value is the share of the before image, from 0% to 100%, always with the per
 - **Finger or pen:** a press on the handle drags it at once. On the picture, a drag starts after 8px of travel to the side, and a tap (under 8px and under 300 ms) brings the divider to that point.
 - **Page scroll:** a swipe up or down that starts on the picture scrolls the page and does not move the divider. The frame has `touch-action: pan-y pinch-zoom`, and the script never prevents the default of a touch. A second finger ends a press that is not a drag yet, so two fingers can zoom.
 - **A press the browser cancels** puts the divider back where it was.
-- **Both ends:** a drag reaches 0 and 100 wherever the handle was taken: the last 8px before an edge count as the end. The center of the handle stays 28px away from the edges, so the whole handle shows at both ends.
+- **Both ends:** a drag reaches 0 and 100 wherever the handle was taken: the last 8px before an edge count as the end, and over the last 48px the divider can move faster or slower than the pointer to get there. The center of the handle stays 28px away from the edges, so the whole handle shows at both ends.
 - **Links and buttons:** only a press on an image, on the bare frame, or on the handle and the area around it starts anything. That area is 24 by 24px, also when the handle is drawn smaller.
 - **Range input:** each move of the divider writes the rounded number into `value`, and into `aria-valuetext` through the pattern in `data-value-text`.
 - **While dragging** the wrapper has the class `is-dragging`.
