@@ -157,14 +157,40 @@ describe( 'a curve', () => {
 			0, 2, 0, -2, 0,
 		] );
 		expect( offsets( 'is-curve-arc', 50, false ) ).toEqual( [
-			-6, -1.5, 0, -1.5, -6,
+			-6, -1.42, 0, -1.42, -6,
 		] );
 		expect( offsets( 'is-curve-arc', 50, true ) ).toEqual( [
-			6, 1.5, 0, 1.5, 6,
+			6, 1.42, 0, 1.42, 6,
 		] );
 		expect( offsets( 'is-curve-arc', 0, false ) ).toEqual( [
 			0, 0, 0, 0, 0,
 		] );
+	} );
+
+	it( 'is the ellipse of the stylesheet between the ends of a bend', () => {
+		knowsShape( true );
+		const wave = curveSeam( wrapper( 'is-curve-wave' ) )( null, 50 );
+		expect( wave( 0.05, false ) ).toBeCloseTo( 2.32 );
+		expect( wave( 0.95, false ) ).toBeCloseTo( -2.32 );
+	} );
+
+	it( 'finds a bend that no end and no middle of a wide label is at', () => {
+		knowsShape( true );
+		const seam = curveSeam( wrapper( 'is-curve-wave' ) )( null, 11 );
+		const along = { start: 14, end: 386 };
+		// The divider is at 79px, and its bend at 36px crosses the label.
+		expect(
+			labelOpacity(
+				11,
+				{
+					before: { start: 14, end: 42 },
+					after: { start: 678, end: 706 },
+					size: 720,
+				},
+				seam,
+				{ before: along, after: along, size: 400 }
+			).before
+		).toBe( 0 );
 	} );
 
 	it( 'is straight in a browser that cannot draw it', () => {
@@ -346,6 +372,35 @@ describe( 'fadeLabels', () => {
 		stop = fadeLabels( wrapper, diagonalSeam );
 		sizes.tell();
 		expect( shown() ).toEqual( [ '0', '1' ] );
+	} );
+
+	it( 'counts from where a label in the middle is seen', async () => {
+		stop();
+		axis = 'y';
+		// Up and down, a label in the middle begins at 50% and is moved back.
+		[ 'before', 'after' ].forEach( ( side ) =>
+			place( label( side ), { offsetLeft: 200, offsetWidth: 300 } )
+		);
+		window.getComputedStyle.mockImplementation( ( element ) => ( {
+			getPropertyValue: ( name ) => {
+				if ( name === 'translate' ) {
+					return element.className.includes( 'label' )
+						? '-50%'
+						: 'none';
+				}
+				return name === '--gslider-ba-axis'
+					? axis
+					: element.style.getPropertyValue( name );
+			},
+		} ) );
+		const alongs = [];
+		stop = fadeLabels( wrapper, () => ( along ) => {
+			alongs.push( along * SIZE );
+			return 0;
+		} );
+		sizes.tell();
+		expect( Math.min( ...alongs ) ).toBe( 50 );
+		expect( Math.max( ...alongs ) ).toBe( 350 );
 	} );
 
 	it( 'waits for the sizes, then follows the divider', async () => {

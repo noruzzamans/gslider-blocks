@@ -33,6 +33,9 @@ const FADE = 24;
 const START_ROOM_OF_THREE = 20;
 const FADE_OF_THREE = 16;
 
+/** The places of a label that are compared with a seam: a bend can be between its ends. */
+const STEPS = Array.from( { length: 17 }, ( empty, step ) => step / 16 );
+
 /** Where a label begins and ends along the way of the divider, in px. */
 interface Span {
 	start: number;
@@ -82,17 +85,20 @@ export const labelOpacity = (
 	const fade = middle ? FADE_OF_THREE : FADE;
 	const opacityAt = ( distance: number ) =>
 		Math.min( Math.max( ( distance - room ) / fade + 1, 0 ), 1 );
-	// The seam at both ends of a label and in its middle. The nearest one counts.
+	// The seam from one end of a label to the other. The nearest place counts.
 	const seamAt = ( side: ImageSide, position: number ) => {
 		const share = ( position / 100 ) * size;
 		const divider = isMirrored ? size - share : share;
 		const along = seam ? cross?.[ side ] : undefined;
 		return seam && along && cross
-			? [ along.start, ( along.start + along.end ) / 2, along.end ].map(
-					( place ) =>
+			? STEPS.map( ( step ) => {
+					const place =
+						along.start + step * ( along.end - along.start );
+					return (
 						divider +
 						( seam( place / cross.size, isMirrored ) / 100 ) * size
-			  )
+					);
+			  } )
 			: [ divider ];
 	};
 	// From a label to a divider that comes after it, seen from its image.
@@ -190,14 +196,27 @@ export const fadeLabels = (
 		}
 		if ( labels ) {
 			const { before, middle, after } = labels;
-			const across = ( { offsetLeft, offsetWidth }: HTMLElement ) => ( {
-				start: offsetLeft,
-				end: offsetLeft + offsetWidth,
-			} );
-			const down = ( { offsetTop, offsetHeight }: HTMLElement ) => ( {
-				start: offsetTop,
-				end: offsetTop + offsetHeight,
-			} );
+			// A label in the middle is moved by half its size, which its offset
+			// leaves out.
+			const span = (
+				label: HTMLElement,
+				offset: number,
+				size: number,
+				axis: 0 | 1
+			) => {
+				const moved = view
+					.getComputedStyle( label )
+					.getPropertyValue( 'translate' )
+					.split( ' ' )[ axis ];
+				const start = moved?.endsWith( '%' )
+					? offset + ( parseFloat( moved ) / 100 ) * size
+					: offset;
+				return { start, end: start + size };
+			};
+			const across = ( label: HTMLElement ) =>
+				span( label, label.offsetLeft, label.offsetWidth, 0 );
+			const down = ( label: HTMLElement ) =>
+				span( label, label.offsetTop, label.offsetHeight, 1 );
 			places = {
 				x: {
 					before: across( before ),

@@ -113,6 +113,10 @@
 			margin: 0;
 			offset: var(--gslider-ba-way) 25%;
 		}
+	}
+
+	/* A curve is straight there, so it keeps the line of a wipe. */
+	&.is-type-diagonal .gslider-before-after-frame .gslider-before-after-divider::before {
 
 		@supports not (offset-path: polygon(0 0, 1px 1px)) {
 			display: none;

@@ -46,10 +46,19 @@ export const diagonalSeam: Seam = ( style ) => {
 };
 
 /**
- * From 0 at both ends of a bend to 1 in its middle.
- * @param along
+ * A bend is a piece of an ellipse, as in `_type-curve.scss`.
+ *
+ * @param along  Place along the seam, from the middle of the bend.
+ * @param half   Half the length of the ellipse, as a part of the seam.
+ * @param radius Its radius across, in heights of the bend.
+ * @return From 0 at both ends of the bend to 1 in its middle.
  */
-const bow = ( along: number ) => 4 * along * ( 1 - along );
+const bow = ( along: number, half: number, radius: number ) =>
+	radius * Math.sqrt( Math.max( 1 - ( along / half ) ** 2, 0 ) ) -
+	( radius - 1 );
+
+const waveBow = ( along: number ) => bow( along, 0.83333 / 2, 5 );
+const arcBow = ( along: number ) => bow( along, 1, 7.4641 );
 
 /**
  * The seam of the type Curve.
@@ -69,9 +78,12 @@ export const curveSeam = ( wrapper: HTMLElement ): Seam | undefined => {
 		return ( along, isMirrored ) => {
 			let offset;
 			if ( isArc ) {
-				offset = bow( along ) - 1;
+				offset = arcBow( along - 0.5 ) - 1;
 			} else {
-				offset = along < 0.5 ? bow( 2 * along ) : -bow( 2 * along - 1 );
+				offset =
+					along < 0.5
+						? waveBow( along - 0.25 )
+						: -waveBow( along - 0.75 );
 			}
 			return bend * offset * ( isMirrored ? -1 : 1 );
 		};

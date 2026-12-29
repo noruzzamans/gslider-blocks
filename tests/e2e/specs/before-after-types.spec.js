@@ -1266,39 +1266,58 @@ test.describe( 'before-after as a curve', () => {
 				.toBe( 'a'.repeat( 10 ) );
 		} );
 
-		test( `without shape() the seam is straight, with a line: ${ name }`, async ( {
-			page,
-		} ) => {
-			const comparison = await open( page, name );
-			await page.evaluate( () => {
-				const drop = ( owner ) =>
-					[ ...owner.cssRules ].reverse().forEach( ( rule ) => {
-						const at = [ ...owner.cssRules ].indexOf( rule );
-						if ( rule.conditionText?.includes( 'shape(' ) ) {
+		for ( const hasLine of [ true, false ] ) {
+			test( `without shape() ${
+				hasLine ? '' : 'and a way for the line '
+			}the seam is straight, with a line: ${ name }`, async ( {
+				page,
+			} ) => {
+				const comparison = await open( page, name );
+				await page.evaluate( ( knowsWay ) => {
+					// As the browser reads the rules that ask for what it lacks.
+					const drop = ( owner ) =>
+						[ ...owner.cssRules ].reverse().forEach( ( rule ) => {
+							const asks = rule.conditionText ?? '';
+							const isWay =
+								! knowsWay && asks.includes( 'offset-path' );
+							if ( ! isWay && ! asks.includes( 'shape(' ) ) {
+								return;
+							}
+							const at = [ ...owner.cssRules ].indexOf( rule );
+							const texts = asks.startsWith( 'not' )
+								? [ ...rule.cssRules ].map(
+										( { cssText } ) => cssText
+								  )
+								: [];
 							owner.deleteRule( at );
-						}
-					} );
-				[ ...document.styleSheets ]
-					.filter( ( { href } ) => href?.includes( 'before-after' ) )
-					.forEach( drop );
+							texts.forEach( ( text ) =>
+								owner.insertRule( text, at )
+							);
+						} );
+					[ ...document.styleSheets ]
+						.filter( ( { href } ) =>
+							href?.includes( 'before-after' )
+						)
+						.forEach( drop );
+				}, hasLine );
+				const straight = [ 1, 25, 75, 99 ].flatMap( ( down ) => [
+					[ 49, down ],
+					[ 51, down ],
+				] );
+				await expect
+					.poll( () => look( comparison, straight ) )
+					.toBe( 'babababa' );
+				expect(
+					await comparison.frame
+						.locator( '.gslider-before-after-divider' )
+						.evaluate(
+							( divider ) =>
+								window.getComputedStyle( divider, '::before' )
+									.display
+						)
+				).toBe( 'block' );
 			} );
-			const straight = [ 1, 25, 75, 99 ].flatMap( ( down ) => [
-				[ 49, down ],
-				[ 51, down ],
-			] );
-			await expect
-				.poll( () => look( comparison, straight ) )
-				.toBe( 'babababa' );
-			expect(
-				await comparison.frame
-					.locator( '.gslider-before-after-divider' )
-					.evaluate(
-						( divider ) =>
-							window.getComputedStyle( divider, '::before' )
-								.display
-					)
-			).toBe( 'block' );
-		} );
+		}
 	}
 
 	/*
