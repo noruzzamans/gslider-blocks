@@ -111,7 +111,7 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             $value_text = __( '{value}% before', 'gslider-blocks' );
 
             $output  = '<figure class="gslider-before-after"><div class="gslider-before-after-frame">';
-            $output .= $after . $before;
+            $output .= $before . $after;
             $output .= '<span class="gslider-before-after-label is-before">' . esc_html( __( 'Before', 'gslider-blocks' ) ) . '</span>';
             $output .= '<span class="gslider-before-after-label is-after">' . esc_html( __( 'After', 'gslider-blocks' ) ) . '</span>';
             // The divider follows the input: the focus ring of the handle needs this order.
@@ -139,19 +139,21 @@ if ( ! class_exists( BeforeAfterRenderer::class, false ) ) {
             $class = 'gslider-before-after-image is-' . $side;
 
             if ( $image['id'] > 0 ) {
-                return (string) wp_get_attachment_image(
-                    $image['id'],
-                    'full',
-                    false,
-                    array(
-                        'class'     => $class,
-                        'loading'   => 'lazy',
-                        'decoding'  => 'async',
-                        'draggable' => 'false',
-                        'sizes'     => self::image_sizes(),
-                        'alt'       => $image['alt'],
-                    )
+                $attr = array(
+                    'class'     => $class,
+                    'loading'   => 'lazy',
+                    'decoding'  => 'async',
+                    'draggable' => 'false',
+                    'alt'       => $image['alt'],
                 );
+                // WordPress adds "auto" to the sizes of a lazy image. Without a width and a height,
+                // as for an SVG, the browser would then ignore the ratio the file has.
+                $source = wp_get_attachment_image_src( $image['id'], 'full' );
+                if ( ! empty( $source[1] ) && ! empty( $source[2] ) ) {
+                    $attr['sizes'] = self::image_sizes();
+                }
+
+                return (string) wp_get_attachment_image( $image['id'], 'full', false, $attr );
             }
 
             if ( '' === $image['url'] ) {

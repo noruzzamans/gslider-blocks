@@ -119,7 +119,7 @@ function get_post_meta( $post_id, $key = '', $single = false ) {
 function wp_get_attachment_image_src( $attachment_id, $size = 'thumbnail' ) {
 	unset( $size );
 	$image = $GLOBALS['gslider_test_attachments'][ $attachment_id ] ?? null;
-	return $image ? array( $image['url'], 1200, 800, false ) : false;
+	return $image ? array( $image['url'], $image['width'] ?? 1200, $image['height'] ?? 800, false ) : false;
 }
 
 /**
@@ -138,7 +138,7 @@ function wp_get_attachment_image( $attachment_id, $size = 'thumbnail', $icon = f
 		return '';
 	}
 	$attr += array( 'alt' => get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ) );
-	$html  = '<img width="1200" height="800" src="' . $image[0] . '" srcset="' . $image[0] . ' 1200w" data-size="' . $size . '"';
+	$html  = '<img' . ( $image[1] ? " width=\"{$image[1]}\"" : '' ) . ( $image[2] ? " height=\"{$image[2]}\"" : '' ) . ' src="' . $image[0] . '" srcset="' . $image[0] . ' 1200w" data-size="' . $size . '"';
 	foreach ( $attr as $name => $value ) {
 		$html .= ' ' . $name . '="' . esc_attr( $value ) . '"';
 	}
@@ -258,8 +258,8 @@ class BeforeAfterRendererTest {
 			'<div class="gslider-before-after-wrapper gslider-before-after-1a2b3c4d is-type-wipe wp-block-gslider-blocks-before-after" style="--gslider-ba-start-desktop:50%;--gslider-ba-start-tablet:50%;--gslider-ba-start-mobile:50%">'
 			. '<figure class="gslider-before-after">'
 			. '<div class="gslider-before-after-frame">'
-			. '<img src="https://example.com/after.jpg" class="gslider-before-after-image is-after" alt="" loading="lazy" decoding="async" draggable="false">'
 			. '<img src="https://example.com/before.jpg" class="gslider-before-after-image is-before" alt="" loading="lazy" decoding="async" draggable="false">'
+			. '<img src="https://example.com/after.jpg" class="gslider-before-after-image is-after" alt="" loading="lazy" decoding="async" draggable="false">'
 			. '<span class="gslider-before-after-label is-before">Before</span>'
 			. '<span class="gslider-before-after-label is-after">After</span>'
 			. '<input type="range" class="gslider-before-after-range" min="0" max="100" step="1" value="50" aria-label="Compare before and after" aria-valuetext="50% before" data-value-text="{value}% before">'
@@ -280,12 +280,12 @@ class BeforeAfterRendererTest {
 		$html = $this->render(
 			array(),
 			array(
-				'blockId'     => 'gslider-before-after-1a2b3c4d',
+				'blockId'     => 'gslider-before-after-1a2b3c4d" onclick="x',
 				'globalClass' => 'mine "><script> other',
 				'globalID'    => 'top"pair',
 			)
 		);
-		$this->assert_true( false !== strpos( $html, 'class="gslider-before-after-wrapper gslider-before-after-1a2b3c4d is-type-wipe mine script other wp-block-' ), 'The custom classes are sanitized' );
+		$this->assert_true( false !== strpos( $html, 'class="gslider-before-after-wrapper gslider-before-after-1a2b3c4donclickx is-type-wipe mine script other wp-block-' ), 'The block ID and the custom classes are sanitized' );
 		$this->assert_true( false !== strpos( $html, ' id="toppair"' ), 'The custom ID is sanitized' );
 
 		$wrong = $this->render(
@@ -308,17 +308,32 @@ class BeforeAfterRendererTest {
 		$GLOBALS['gslider_test_attachments'] = array(
 			12 => array(
 				'url' => 'https://example.com/library.jpg',
-				'alt' => 'From the library',
+				'alt' => " From <b>the</b> library\n",
+			),
+			13 => array(
+				'url'    => 'https://example.com/drawing.svg',
+				'width'  => 0,
+				'height' => 0,
+			),
+			14 => array(
+				'url'    => 'https://example.com/old-import.jpg',
+				'width'  => 800,
+				'height' => 0,
 			),
 		);
 
 		$html = $this->render( array( 'beforeId' => 12 ) );
 		$this->assert_same(
-			'<img width="1200" height="800" src="https://example.com/library.jpg" srcset="https://example.com/library.jpg 1200w" data-size="full" class="gslider-before-after-image is-before" loading="lazy" decoding="async" draggable="false" sizes="100vw" alt="From the library" />',
+			'<img width="1200" height="800" src="https://example.com/library.jpg" srcset="https://example.com/library.jpg 1200w" data-size="full" class="gslider-before-after-image is-before" loading="lazy" decoding="async" draggable="false" alt="From the library" sizes="100vw" />',
 			$this->image( $html, 'before' ),
-			'WordPress prints a library image in full size, with the alt text of the library'
+			'WordPress prints a library image in full size, with the alt text of the library, without its tags'
 		);
 		$this->assert_true( false === strpos( $this->image( $html, 'after' ), 'srcset' ), 'The other image is still the one by address' );
+
+		foreach ( array( 13, 14 ) as $id ) {
+			$image = $this->image( $this->render( array( 'afterId' => $id ) ), 'after' );
+			$this->assert_true( '' !== $image && false === strpos( $image, 'sizes=' ), "The attachment {$id} has no size of its own, so it gets no sizes attribute" );
+		}
 
 		$own = $this->image( $this->render( array( 'beforeId' => 12, 'beforeAlt' => 'My own' ) ), 'before' );
 		$this->assert_true( false !== strpos( $own, 'alt="My own"' ) && false === strpos( $own, 'From the library' ), 'The alt text of the item wins over the one of the library' );
@@ -401,6 +416,7 @@ class BeforeAfterRendererTest {
 	public function test_escaping(): void {
 		$GLOBALS['gslider_test_translations'] = array(
 			'Before'                   => '<b>Avant</b>',
+			'After'                    => '<i>Après</i>',
 			'Compare before and after' => 'Comparer "avant" <i>',
 			'{value}% before'          => '{value} % "avant"',
 		);
@@ -408,7 +424,7 @@ class BeforeAfterRendererTest {
 		$html = $this->render( array( 'beforeAlt' => '"><script>alert(1)</script>', 'beforeUrl' => 'https://example.com/a.jpg?x="><script>&y' ) );
 		$this->assert_true( false === strpos( $html, '<script' ), 'An alt text and an address cannot add markup' );
 		$this->assert_true( false !== strpos( $html, 'alt="&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;"' ), 'The alt text is escaped' );
-		$this->assert_true( false !== strpos( $html, '<span class="gslider-before-after-label is-before">&lt;b&gt;Avant&lt;/b&gt;</span>' ), 'A label is translated and escaped' );
+		$this->assert_true( false !== strpos( $html, '<span class="gslider-before-after-label is-before">&lt;b&gt;Avant&lt;/b&gt;</span><span class="gslider-before-after-label is-after">&lt;i&gt;Après&lt;/i&gt;</span>' ), 'Both labels are translated and escaped' );
 		$this->assert_true( false !== strpos( $html, 'aria-label="Comparer &quot;avant&quot; &lt;i&gt;" aria-valuetext="50 % &quot;avant&quot;" data-value-text="{value} % &quot;avant&quot;"' ), 'The texts of the control are translated and escaped' );
 
 		$GLOBALS['gslider_test_translations'] = array();

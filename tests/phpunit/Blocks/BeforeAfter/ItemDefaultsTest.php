@@ -12,6 +12,17 @@
  */
 
 require_once dirname( __DIR__, 2 ) . '/bootstrap.php';
+
+set_error_handler(
+	static function ( $severity, $message, $file, $line ) {
+		if ( ! ( error_reporting() & $severity ) ) {
+			return false;
+		}
+		fwrite( STDERR, "FAIL: PHP warning {$message} in {$file}:{$line}\n" );
+		exit( 1 );
+	}
+);
+
 require_once ABSPATH . 'includes/Blocks/BeforeAfter/ItemDefaults.php';
 
 use GSlider\Blocks\BeforeAfter\ItemDefaults;
@@ -99,6 +110,10 @@ class ItemDefaultsTest {
 			'A number and a string change type, another shape becomes the default, an unknown key is left out'
 		);
 		$this->assert_same( 0, ItemDefaults::complete( array( 'beforeId' => -5 ) )['beforeId'], 'An ID is never negative' );
+
+		foreach ( array( 1e30, '99999999999999999999', INF, NAN, PHP_INT_MAX ) as $large ) {
+			$this->assert_same( 0, ItemDefaults::complete( array( 'beforeId' => $large ) )['beforeId'], 'A number too large for an ID becomes 0: ' . var_export( $large, true ) );
+		}
 
 		echo "\nAll ItemDefaults unit tests passed successfully!\n";
 	}

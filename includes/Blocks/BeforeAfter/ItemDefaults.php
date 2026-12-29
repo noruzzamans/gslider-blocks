@@ -51,7 +51,9 @@ if ( ! class_exists( ItemDefaults::class, false ) ) {
             foreach ( self::DEFAULTS as $key => $default ) {
                 $value = $item[ $key ] ?? $default;
                 if ( is_int( $default ) ) {
-                    $complete[ $key ] = is_numeric( $value ) ? max( 0, (int) $value ) : $default;
+                    $number = is_numeric( $value ) ? $value + 0 : $default;
+                    // A number too large for an integer cannot be cast, and names no attachment.
+                    $complete[ $key ] = $number > 0 && $number < PHP_INT_MAX ? (int) $number : 0;
                 } elseif ( is_string( $value ) || is_numeric( $value ) ) {
                     $complete[ $key ] = (string) $value;
                 }
