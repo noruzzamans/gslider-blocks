@@ -2,7 +2,7 @@
  * Before/After Block - One comparison.
  * Moves the divider with a mouse, a finger or a pen, and with the range input
  * for a keyboard or a screen reader. The page keeps scrolling: nothing here
- * prevents the default of a touch or a key, or measures an image.
+ * prevents the default of a touch or measures an image.
  */
 
 import {
@@ -259,13 +259,41 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 		}
 	};
 
-	// The keys and the gesture of a screen reader change the input by themselves.
+	// The other keys and the gesture of a screen reader change the input by
+	// themselves.
 	const onInput = () => moveTo( Number( input.value ) );
 
 	// The glide of one key press is too slow for a key that is held down.
 	const onKeyDown = ( event: KeyboardEvent ) => {
 		wrapper.classList.toggle( 'is-key-held', event.repeat );
 		wrapper.classList.remove( 'is-pointer-focus' );
+
+		// Safari does not turn these two around in a right-to-left frame. Here
+		// the divider goes to the side of the key in every browser.
+		const isRight = event.key === 'ArrowRight';
+		if (
+			( ! isRight && event.key !== 'ArrowLeft' ) ||
+			event.ctrlKey ||
+			event.altKey ||
+			event.metaKey
+		) {
+			return;
+		}
+		event.preventDefault();
+		const before = input.value;
+		if (
+			isRight ===
+			( view.getComputedStyle( frame ).direction !== 'rtl' )
+		) {
+			input.stepUp();
+		} else {
+			input.stepDown();
+		}
+		if ( input.value !== before ) {
+			input.dispatchEvent(
+				new view.Event( 'input', { bubbles: true, composed: true } )
+			);
+		}
 	};
 	const onKeyUp = () => wrapper.classList.remove( 'is-key-held' );
 	const onBlur = () =>

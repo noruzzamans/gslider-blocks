@@ -584,15 +584,28 @@ describe( 'with the range input', () => {
 		input.dispatchEvent( new window.Event( 'input', { bubbles: true } ) );
 	};
 
-	const key = ( input, type, repeat = false ) =>
+	/**
+	 * Sends a key.
+	 *
+	 * @param {HTMLInputElement} input   The input.
+	 * @param {string}           type    Type of the event.
+	 * @param {boolean}          repeat  Whether the key is held down.
+	 * @param {Object}           details The key, when it is not Page Up.
+	 * @return {boolean} Whether the browser goes on with the key.
+	 */
+	const key = ( input, type, repeat = false, details = {} ) =>
 		input.dispatchEvent(
 			new window.KeyboardEvent( type, {
-				key: 'ArrowRight',
+				key: 'PageUp',
 				repeat,
 				bubbles: true,
 				cancelable: true,
+				...details,
 			} )
 		);
+
+	const arrow = ( input, name, details ) =>
+		key( input, 'keydown', false, { key: `Arrow${ name }`, ...details } );
 
 	it.each( [ 'ltr', 'rtl' ] )(
 		'moves the divider in a frame that is %s',
@@ -636,10 +649,75 @@ describe( 'with the range input', () => {
 		expect( isHeld() ).toBe( false );
 	} );
 
-	it( 'leaves every key to the browser', () => {
+	it.each( [
+		[ 'ltr', 'Right', '51%' ],
+		[ 'ltr', 'Left', '49%' ],
+		[ 'rtl', 'Right', '49%' ],
+		[ 'rtl', 'Left', '51%' ],
+	] )(
+		'goes to the side of the key, %s and %s: %s',
+		( direction, name, result ) => {
+			const { input, moved, says } = add( { direction } );
+			const inputs = jest.fn();
+			document.body.addEventListener( 'input', inputs, { once: true } );
+			expect( arrow( input, name ) ).toBe( false );
+			expect( moved() ).toBe( result );
+			expect( says()[ 1 ] ).toBe( `${ result } before` );
+			// The event of the browser, for a script that listens to it.
+			expect( inputs ).toHaveBeenCalledTimes( 1 );
+		}
+	);
+
+	it( 'reads the direction at each key', () => {
+		const { frame, input, moved } = add();
+		arrow( input, 'Right' );
+		frame.style.direction = 'rtl';
+		arrow( input, 'Right' );
+		arrow( input, 'Right' );
+		expect( moved() ).toBe( '49%' );
+	} );
+
+	it( 'stops at the end without a word, and the page does not scroll', () => {
+		const { input, moved } = add( { start: '100%' } );
+		const inputs = jest.fn();
+		input.addEventListener( 'input', inputs );
+		expect( arrow( input, 'Right' ) ).toBe( false );
+		expect( inputs ).not.toHaveBeenCalled();
+		expect( moved() ).toBe( '' );
+	} );
+
+	it( 'goes on while the key is held down', () => {
+		const { wrapper, input, moved } = add();
+		arrow( input, 'Right' );
+		arrow( input, 'Right', { repeat: true } );
+		arrow( input, 'Right', { repeat: true } );
+		expect( moved() ).toBe( '53%' );
+		expect( wrapper.classList ).toContain( 'is-key-held' );
+	} );
+
+	it.each( [ 'ctrlKey', 'altKey', 'metaKey' ] )(
+		'leaves a shortcut with %s to the browser',
+		( modifier ) => {
+			const { input, moved } = add();
+			expect( arrow( input, 'Left', { [ modifier ]: true } ) ).toBe(
+				true
+			);
+			expect( moved() ).toBe( '' );
+		}
+	);
+
+	it.each( [
+		'ArrowUp',
+		'ArrowDown',
+		'PageUp',
+		'PageDown',
+		'Home',
+		'End',
+		'Tab',
+	] )( 'leaves %s to the browser', ( name ) => {
 		const { input, moved } = add();
-		expect( key( input, 'keydown' ) ).toBe( true );
-		expect( key( input, 'keydown', true ) ).toBe( true );
+		expect( key( input, 'keydown', false, { key: name } ) ).toBe( true );
+		expect( key( input, 'keydown', true, { key: name } ) ).toBe( true );
 		expect( moved() ).toBe( '' );
 	} );
 
@@ -649,7 +727,7 @@ describe( 'with the range input', () => {
 		stop();
 		expect( wrapper.classList ).not.toContain( 'is-key-held' );
 		change( input, 62 );
-		key( input, 'keydown', true );
+		arrow( input, 'Right', { repeat: true } );
 		expect( moved() ).toBe( '' );
 		expect( wrapper.classList ).not.toContain( 'is-key-held' );
 	} );
