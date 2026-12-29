@@ -38,8 +38,8 @@ const add = ( { height = 400, around = '' } = {} ) => {
 	const input = wrapper.querySelector( 'input' );
 	let top = SCREEN;
 	figure.getBoundingClientRect = () => ( { top, height } );
-	const stop = initScrollMove( wrapper );
-	stops.push( stop, initComparison( wrapper ) );
+	const { onUse, stop } = initScrollMove( wrapper );
+	stops.push( stop, initComparison( wrapper, onUse ) );
 	return {
 		place,
 		wrapper,
@@ -47,6 +47,18 @@ const add = ( { height = 400, around = '' } = {} ) => {
 		frame,
 		input,
 		stop,
+		onUse,
+		/**
+		 * The class of a press on the handle comes, or goes.
+		 *
+		 * @param {boolean} isOn Whether the press begins.
+		 */
+		press: async ( isOn ) => {
+			wrapper.classList.toggle( 'is-dragging', isOn );
+			await Promise.resolve();
+			jest.advanceTimersByTime( 1 );
+		},
+		taken: () => frame.style.getPropertyValue( POSITION ),
 		show: ( isIntersecting = true ) =>
 			observers.get( figure )?.( [ { isIntersecting } ] ),
 		scroll: ( to ) => {
@@ -209,6 +221,26 @@ describe( 'Where the stylesheet cannot move it', () => {
 		expect( move.says() ).toEqual( [ '50', '50% before' ] );
 	} );
 
+	it( 'nothing is drawn any more once reduced motion is on', () => {
+		const move = add();
+		move.show();
+		move.figure.getBoundingClientRect = () => ( { top: 40, height: 400 } );
+		window.dispatchEvent( new window.Event( 'scroll' ) );
+		changeMotion( true );
+		jest.advanceTimersByTime( 16 );
+		expect( move.drawn() ).toBe( '' );
+	} );
+
+	it( 'the start position is printed', () => {
+		const move = add();
+		move.show();
+		move.scroll( 100 );
+		window.dispatchEvent( new window.Event( 'beforeprint' ) );
+		expect( move.drawn() ).toBe( 'inherit' );
+		window.dispatchEvent( new window.Event( 'afterprint' ) );
+		expect( move.drawn() ).toBe( '25%' );
+	} );
+
 	it( 'ends with the comparison', () => {
 		const move = add();
 		move.show();
@@ -350,4 +382,39 @@ describe( 'A visitor who moves the divider', () => {
 		move.show( false );
 		expect( move.frame.style.getPropertyValue( POSITION ) ).toBe( '60%' );
 	} );
+
+	it( 'gives it back after a drag that ends out of view', async () => {
+		const move = add();
+		move.show();
+		await move.press( true );
+		move.onUse();
+		move.frame.style.setProperty( POSITION, '60%' );
+		move.show( false );
+		expect( move.taken() ).toBe( '60%' );
+		await move.press( false );
+		expect( move.taken() ).toBe( '' );
+	} );
+
+	it.each( [ true, false ] )(
+		'holds it with a press, and keeps it only after a move, moved by the stylesheet: %s',
+		async ( isByStyle ) => {
+			hasTimeline = isByStyle;
+			const move = add();
+			move.show();
+			styled = 75;
+			move.scroll( 300 );
+			await move.press( true );
+			styled = 25;
+			move.scroll( 100 );
+			expect( move.taken() ).toBe( '75%' );
+			await move.press( false );
+			expect( move.taken() ).toBe( '' );
+			expect( move.says()[ 0 ] ).toBe( '25' );
+
+			await move.press( true );
+			move.onUse();
+			await move.press( false );
+			expect( move.taken() ).toBe( '25%' );
+		}
+	);
 } );

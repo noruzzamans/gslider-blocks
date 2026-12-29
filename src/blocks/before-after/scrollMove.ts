@@ -17,6 +17,8 @@ import { drawAt, POSITION, positionOf, tellInput } from './comparison';
  */
 const REST = 150;
 
+const DRAGGING = 'is-dragging';
+
 /**
  * The position for a place on the screen, as `animation-range: contain` has it.
  *
@@ -80,9 +82,10 @@ const isMovedByStyle = ( figure: HTMLElement ) => {
  * Starts the scroll movement of one comparison.
  *
  * @param wrapper Wrapper of the block.
- * @return Function that removes the listeners.
+ * @return `onUse()` for each time a visitor moves the divider, and `stop()` that
+ *         removes the listeners.
  */
-const initScrollMove = ( wrapper: HTMLElement ): ( () => void ) => {
+const initScrollMove = ( wrapper: HTMLElement ) => {
 	const figure = wrapper.querySelector< HTMLElement >(
 		'.gslider-before-after'
 	);
@@ -98,7 +101,7 @@ const initScrollMove = ( wrapper: HTMLElement ): ( () => void ) => {
 		! input ||
 		! ( 'IntersectionObserver' in window )
 	) {
-		return () => {};
+		return { onUse: () => {}, stop: () => {} };
 	}
 
 	let isReduced = prefersReducedMotion();
@@ -106,6 +109,10 @@ const initScrollMove = ( wrapper: HTMLElement ): ( () => void ) => {
 	let isByStyle = true;
 	let request = 0;
 	let timer = 0;
+	let releaseTimer = 0;
+	let isDragging = false;
+	/** A press keeps the divider in place, and has not moved it yet. */
+	let isHeld = false;
 
 	/** The visitor moved the divider: it is theirs until it leaves the screen. */
 	const isTaken = () => !! frame.style.getPropertyValue( POSITION );
@@ -118,6 +125,9 @@ const initScrollMove = ( wrapper: HTMLElement ): ( () => void ) => {
 
 	const draw = () => {
 		request = 0;
+		if ( isReduced ) {
+			return;
+		}
 		const { top, height } = figure.getBoundingClientRect();
 		drawAt(
 			figure,
@@ -149,6 +159,8 @@ const initScrollMove = ( wrapper: HTMLElement ): ( () => void ) => {
 
 	/** Puts the divider in its place at once, or back to the start position. */
 	const place = () => {
+		window.cancelAnimationFrame( request );
+		request = 0;
 		if ( isByStyle || isReduced ) {
 			figure.style.removeProperty( POSITION );
 		} else {
@@ -164,11 +176,44 @@ const initScrollMove = ( wrapper: HTMLElement ): ( () => void ) => {
 		if ( isInView ) {
 			listen();
 			isByStyle = isMovedByStyle( figure );
-		} else if ( ! wrapper.classList.contains( 'is-dragging' ) ) {
+		} else if ( ! wrapper.classList.contains( DRAGGING ) ) {
 			frame.style.removeProperty( POSITION );
 		}
 		place();
 	} );
+
+	/** The scroll has the divider again, unless the visitor moved it in view. */
+	const release = () => {
+		if ( isHeld || ! isInView ) {
+			isHeld = false;
+			frame.style.removeProperty( POSITION );
+			tell();
+		}
+	};
+
+	// The class goes at each end of a press, however it comes.
+	const presses = new window.MutationObserver( () => {
+		if ( isDragging === wrapper.classList.contains( DRAGGING ) ) {
+			return;
+		}
+		isDragging = ! isDragging;
+		window.clearTimeout( releaseTimer );
+		if ( ! isDragging ) {
+			// After all that the end of a press does, such as the snap of a fade.
+			releaseTimer = window.setTimeout( release );
+		} else if ( ! isTaken() ) {
+			isHeld = true;
+			drawAt( frame, positionOf( frame ) );
+		}
+	} );
+
+	/**
+	 * What goes with the divider, such as the labels, has to hear of the start
+	 * position before the page is printed. The stylesheet alone cannot tell it.
+	 */
+	const onPrint = () =>
+		// Wins over the animation, which goes on after that without a new start.
+		figure.style.setProperty( POSITION, 'inherit', 'important' );
 
 	const ignoreMotionChange = onReducedMotionChange( ( reduceMotion ) => {
 		isReduced = reduceMotion;
@@ -178,14 +223,28 @@ const initScrollMove = ( wrapper: HTMLElement ): ( () => void ) => {
 	// Before the comparison hears of a key, so that it goes on from here.
 	wrapper.addEventListener( 'focusin', tell );
 	wrapper.addEventListener( 'keydown', tell, true );
+	window.addEventListener( 'beforeprint', onPrint );
+	window.addEventListener( 'afterprint', place );
+	presses.observe( wrapper, { attributeFilter: [ 'class' ] } );
 	observer.observe( figure );
 
-	return () => {
+	const stop = () => {
 		ignore();
+		window.clearTimeout( releaseTimer );
+		window.removeEventListener( 'beforeprint', onPrint );
+		window.removeEventListener( 'afterprint', place );
+		presses.disconnect();
 		observer.disconnect();
 		ignoreMotionChange();
 		wrapper.removeEventListener( 'focusin', tell );
 		wrapper.removeEventListener( 'keydown', tell, true );
+	};
+
+	return {
+		onUse: () => {
+			isHeld = false;
+		},
+		stop,
 	};
 };
 

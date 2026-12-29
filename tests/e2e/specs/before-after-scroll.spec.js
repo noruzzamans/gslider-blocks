@@ -229,3 +229,86 @@ for ( const isOld of [ false, true ] ) {
 		expectClose( [ await placeOf( comparison ) ], [ 75 ] );
 	} );
 }
+
+for ( const isOld of [ false, true ] ) {
+	const by = isOld ? 'script' : 'stylesheet';
+
+	test( `before-after scroll: a press on the handle holds it, by the ${ by }`, async ( {
+		page,
+	} ) => {
+		const comparison = await open( page, { isOld } );
+		await scrollTo( comparison, 0.5 );
+		await page.mouse.move( ...( await comparison.point( 50, 50 ) ) );
+		await page.mouse.down();
+		await scrollTo( comparison, 0.7 );
+		expectClose( [ await placeOf( comparison ) ], [ 50 ] );
+		// Without a move the page has it again.
+		await page.mouse.up();
+		await expect
+			.poll( async () =>
+				Math.abs( ( await placeOf( comparison ) ) - 30 )
+			)
+			.toBeLessThanOrEqual( 1 );
+
+		await page.mouse.move( ...( await comparison.point( 30, 50 ) ) );
+		await page.mouse.down();
+		await scrollTo( comparison, 0.5 );
+		// The first move goes on from the place of the press.
+		await page.mouse.move( ...( await comparison.point( 32, 50 ) ) );
+		expectClose( [ await placeOf( comparison ) ], [ 32 ] );
+		await page.mouse.up();
+		await scrollTo( comparison, 0.6 );
+		expectClose( [ await placeOf( comparison ) ], [ 32 ] );
+	} );
+
+	test( `before-after scroll: a drag that ends out of view is over when it comes back, by the ${ by }`, async ( {
+		page,
+	} ) => {
+		const comparison = await open( page, { isOld } );
+		await scrollTo( comparison, 0.5 );
+		await page.mouse.move( ...( await comparison.point( 50, 50 ) ) );
+		await page.mouse.down();
+		await page.mouse.move( ...( await comparison.point( 80, 50 ) ) );
+		expectClose( [ await placeOf( comparison ) ], [ 80 ] );
+		await page.evaluate( () => window.scrollTo( 0, 0 ) );
+		await expect( comparison.frame ).not.toBeInViewport();
+		// The observer of the page tells the script in the same time.
+		await page.waitForTimeout( 200 );
+		await page.mouse.up();
+		await scrollTo( comparison, 0.25 );
+		expectClose( [ await placeOf( comparison ) ], [ 75 ] );
+	} );
+
+	test( `before-after scroll: the start position is on paper, by the ${ by }`, async ( {
+		page,
+	} ) => {
+		const comparison = await open( page, { isOld } );
+		const print = async ( isOn ) => {
+			await page.emulateMedia( { media: isOn ? 'print' : 'screen' } );
+			await comparison.show();
+			return placeOf( comparison );
+		};
+		await scrollTo( comparison, 0.97 );
+		expectClose( [ await placeOf( comparison ) ], [ 3 ] );
+		expect( await print( true ) ).toBe( 50 );
+		await print( false );
+
+		// The labels hear of it from the event, as with the print dialog.
+		const labels = comparison.root.locator( '.gslider-before-after-label' );
+		await scrollTo( comparison, 0.97 );
+		await expect( labels.first() ).toHaveCSS( 'opacity', '0' );
+		await page.evaluate( () =>
+			window.dispatchEvent( new window.Event( 'beforeprint' ) )
+		);
+		await expect( labels.first() ).toHaveCSS( 'opacity', '1' );
+		await page.evaluate( () =>
+			window.dispatchEvent( new window.Event( 'afterprint' ) )
+		);
+		await expect( labels.first() ).toHaveCSS( 'opacity', '0' );
+
+		// A visitor's own place stays.
+		await page.mouse.click( ...( await comparison.point( 80, 50 ) ) );
+		await comparison.expectAt( 80 );
+		expect( await print( true ) ).toBe( 80 );
+	} );
+}

@@ -205,11 +205,13 @@ it( 'starts the scroll movement only where it is on, instead of a sweep, and sto
 	const [ first, second ] = document.body.children;
 	second.classList.add( 'has-scroll-move', 'has-auto-sweep', 'has-hint' );
 	const stop = jest.fn();
-	initScrollMove.mockReturnValueOnce( stop );
+	const onUse = jest.fn();
+	initScrollMove.mockReturnValueOnce( { onUse, stop } );
 	load();
 	expect( wrappersOf( initScrollMove ) ).toEqual( [ second ] );
 	expect( initAutoSweep ).not.toHaveBeenCalled();
 	expect( initHint ).not.toHaveBeenCalled();
+	expect( initComparison ).toHaveBeenCalledWith( second, onUse );
 	expect( first.isConnected ).toBe( true );
 	second.remove();
 	await settle();

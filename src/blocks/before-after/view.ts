@@ -30,7 +30,7 @@ const started = new Map< Wrapper, () => void >();
  */
 const startMotion = ( wrapper: HTMLElement ) => {
 	if ( wrapper.classList.contains( 'has-scroll-move' ) ) {
-		return { onUse: undefined, stop: initScrollMove( wrapper ) };
+		return initScrollMove( wrapper );
 	}
 	if ( wrapper.classList.contains( 'has-auto-sweep' ) ) {
 		return initAutoSweep( wrapper );
