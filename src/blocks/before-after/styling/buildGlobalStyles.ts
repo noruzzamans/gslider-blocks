@@ -97,6 +97,16 @@ const backgroundStyles = ( background: Background, device: Device ) => {
 };
 
 /**
+ * The reset button of the shadow control stores a shadow of no size. Printed, a
+ * reset hover shadow would take the normal one away.
+ *
+ * @param value CSS value of the control.
+ * @return The value, or nothing for a shadow of no size.
+ */
+const shadow = ( value?: string ) =>
+	/^\s*(?:-?0(?:px)?\s*){4}$/.test( value ?? '' ) ? '' : value;
+
+/**
  * Build the rules of the wrapper for one device.
  *
  * @param attributes Block attributes.
@@ -178,7 +188,10 @@ export const buildGlobalStyles = (
 				: '',
 			declare( 'border-radius', borderRadius ),
 			isDesktop
-				? declare( 'box-shadow', attributes.globalBoxShadowCssValue )
+				? declare(
+						'box-shadow',
+						shadow( attributes.globalBoxShadowCssValue )
+				  )
 				: '',
 			declare( 'z-index', attributes.globalZIndex?.[ device ] ),
 		] ),
@@ -190,7 +203,7 @@ export const buildGlobalStyles = (
 			isDesktop
 				? declare(
 						'box-shadow',
-						attributes.globalBoxShadowHoverCssValue
+						shadow( attributes.globalBoxShadowHoverCssValue )
 				  )
 				: '',
 		] ),

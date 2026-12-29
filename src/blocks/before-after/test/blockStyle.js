@@ -29,6 +29,22 @@ describe( 'Before/After blockStyle', () => {
 		expect( generateBeforeAfterStyle( defaults ) ).toBe( '' );
 	} );
 
+	it( 'prints nothing for a shadow that was reset, and keeps a real one', () => {
+		const reset = '0px 0px 0px 0px  ';
+		const style = ( normal, hover ) =>
+			generateBeforeAfterStyle( {
+				...defaults,
+				blockId: 'gslider-before-after-test0001',
+				globalBoxShadowCssValue: normal,
+				globalBoxShadowHoverCssValue: hover,
+			} );
+		expect( style( reset, reset ) ).toBe( '' );
+		const normalOnly = style( '4px 6px 12px 2px #000', reset );
+		expect( normalOnly ).toContain( 'box-shadow: 4px 6px 12px 2px #000' );
+		expect( normalOnly ).not.toContain( ':hover' );
+		expect( style( '0px 0px 0px 2px #000', '' ) ).toContain( 'box-shadow' );
+	} );
+
 	it( 'keeps to the selectors that the page prints', () => {
 		for ( const { name, attributes } of cases ) {
 			const css = generateBeforeAfterStyle( attributes );
