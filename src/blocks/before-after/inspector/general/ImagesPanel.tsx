@@ -26,7 +26,7 @@ const ImagesPanel = ( {
 }: PanelProps ) => {
 	const { items } = attributes;
 	const item = items[ 0 ];
-	const { chooseImage, removeImage } = useChangeImage( {
+	const { chooseImage, storeImage } = useChangeImage( {
 		attributes,
 		setAttributes,
 	} );
@@ -39,10 +39,11 @@ const ImagesPanel = ( {
 	const panelRef = useRef< HTMLDivElement >( null );
 	const changedSide = useRef< Side | null >( null );
 
-	const change = ( side: Side, id: number | null ) => {
+	const change = ( side: Side, id?: number | null ) => {
 		const url = chosenUrl.current;
+		// Removed, or a file that is not in the library: its type is not known.
 		if ( ! id || ! url ) {
-			removeImage( side );
+			storeImage( side, url, null );
 			changedSide.current = side;
 			return;
 		}

@@ -111,3 +111,42 @@ it( 'keeps the editor from dragging the block with the divider', () => {
 	expect( startDrag() ).toEqual( [ 0, true ] );
 	act( () => root.unmount() );
 } );
+
+it( 'keeps the click that ends a drag from the block, and no other click', () => {
+	render( true );
+	const block = container.firstElementChild;
+	const frame = block.querySelector( '.gslider-before-after-frame' );
+	const seen = jest.fn();
+	block.addEventListener( 'click', seen );
+	const fire = ( type, clientX, more ) => {
+		const event = new window.MouseEvent( type, {
+			bubbles: true,
+			clientX,
+			buttons: 1,
+			detail: 1,
+			...more,
+		} );
+		frame.dispatchEvent( event );
+	};
+	const press = ( ...places ) => {
+		seen.mockClear();
+		fire( 'pointerdown', places[ 0 ] );
+		places.forEach( ( place ) => fire( 'pointermove', place ) );
+		fire( 'click', places.at( -1 ) );
+		return seen.mock.calls.length;
+	};
+	expect( press( 10 ) ).toBe( 1 );
+	expect( press( 10, 11 ) ).toBe( 1 );
+	expect( press( 10, 40 ) ).toBe( 0 );
+	// A drag can end where it began.
+	expect( press( 10, 40, 10 ) ).toBe( 0 );
+	expect( press( 10 ) ).toBe( 1 );
+	// A drag that ends outside has no click. A key press after it counts.
+	fire( 'pointerdown', 10 );
+	fire( 'pointermove', 40 );
+	seen.mockClear();
+	fire( 'click', 0, { detail: 0 } );
+	expect( seen ).toHaveBeenCalledTimes( 1 );
+	block.removeEventListener( 'click', seen );
+	act( () => root.unmount() );
+} );

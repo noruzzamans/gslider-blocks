@@ -53,11 +53,12 @@ const control = ( side ) =>
 /**
  * Presses a button of a picker, and chooses an image where the library opens.
  *
- * @param {string} side     Which picker.
- * @param {string} button   Selector of the button.
- * @param {Object} [chosen] The image, as the media library gives it.
+ * @param {string}   side           Which picker.
+ * @param {string}   button         Selector of the button.
+ * @param {Object}   [chosen]       The image, as the media library gives it.
+ * @param {Function} [beforeRender] Runs after the choice, before the panel is drawn again.
  */
-const press = ( side, button, chosen ) => {
+const press = ( side, button, chosen, beforeRender = () => {} ) => {
 	let select;
 	window.wp = {
 		media: Object.assign(
@@ -83,6 +84,7 @@ const press = ( side, button, chosen ) => {
 	// The library gives the focus back to the button that opened it.
 	control( side ).querySelector( button ).focus();
 	act( () => control( side ).querySelector( button ).click() );
+	beforeRender();
 	render();
 };
 
@@ -246,12 +248,19 @@ it( 'does not take the focus from another field', () => {
 	const field = document.body.appendChild(
 		document.createElement( 'input' )
 	);
-	press( 'before', UPLOAD, kitchen );
-	field.focus();
-	items = [ ...items ];
-	render();
+	press( 'before', UPLOAD, kitchen, () => field.focus() );
+	expect( items[ 0 ].beforeId ).toBe( 12 );
 	expect( document.activeElement ).toBe( field );
 	field.remove();
+} );
+
+it( 'stores a file that is not in the library with its address alone', () => {
+	press( 'before', UPLOAD, kitchen );
+	press( 'before', REPLACE, { url: 'https://example.com/other.jpg' } );
+	expect( items[ 0 ] ).toMatchObject( {
+		beforeId: 0,
+		beforeUrl: 'https://example.com/other.jpg',
+	} );
 } );
 
 it( 'stores each key with the type that the attribute declares', () => {

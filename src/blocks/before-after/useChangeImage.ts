@@ -18,8 +18,9 @@ interface NoticeActions {
  * @param props               Component properties.
  * @param props.attributes    Block attributes.
  * @param props.setAttributes Attribute setter.
- * @return Function that sets an image, function that removes one, and function
- *         that shows an error. The first two tell whether the block changed.
+ * @return `storeImage()` sets an address with its attachment, or removes the
+ *         image without one. `chooseImage()` takes a file of the editor and
+ *         tells whether the block changed. `showError()` shows a notice.
  */
 const useChangeImage = ( { attributes, setAttributes }: InspectorProps ) => {
 	const { createErrorNotice } = useDispatch(
@@ -37,20 +38,23 @@ const useChangeImage = ( { attributes, setAttributes }: InspectorProps ) => {
 			type: 'snackbar',
 		} );
 
-	const write = ( side: Side, url: string | null, id: number | null ) => {
+	const storeImage = (
+		side: Side,
+		url: string | null,
+		id: number | null
+	) => {
+		// A second image can come before the block is drawn again.
+		items.current = setImage( items.current, side, url, id );
 		// The editor would put one choice right after another into one undo step.
 		registry.batch( () => {
-			setAttributes( {
-				items: setImage( items.current, side, url, id ),
-			} );
+			setAttributes( { items: items.current } );
 			__unstableMarkLastChangeAsPersistent();
 		} );
-		return true;
 	};
 
 	return {
 		showError,
-		removeImage: ( side: Side ) => write( side, null, null ),
+		storeImage,
 		chooseImage: ( side: Side, media?: Media ) => {
 			// While a file is on its way, the editor hands it over without an ID.
 			if ( ! media?.id ) {
@@ -65,7 +69,8 @@ const useChangeImage = ( { attributes, setAttributes }: InspectorProps ) => {
 				);
 				return false;
 			}
-			return write( side, media.url, media.id );
+			storeImage( side, media.url, media.id );
+			return true;
 		},
 	};
 };

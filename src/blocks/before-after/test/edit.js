@@ -237,6 +237,8 @@ it( 'refuses a file that is not an image and passes on a failed upload', () => {
 		type: 'video',
 		mime: 'video/mp4',
 	} );
+	// A file on its way has no ID yet. It is no reason for a notice.
+	choose( 'Before image', { url: 'blob:https://example.com/1' } );
 	expect( itemWrites() ).toEqual( [] );
 	act( () => {
 		const { onError } = mockPlaceholders[ 'Before image' ];
@@ -336,4 +338,29 @@ it( 'starts the comparison only in a selected block that shows one', () => {
 
 	render( false );
 	expect( mockStop ).toHaveBeenCalledTimes( 1 );
+} );
+
+it( 'keeps both images when the second comes before the block is drawn again', () => {
+	render();
+	const before = mockPlaceholders[ 'Before image' ].onSelect;
+	const after = mockPlaceholders[ 'After image' ].onSelect;
+	act( () => {
+		before( uploaded( 8 ) );
+		after( uploaded( 7 ) );
+	} );
+	expect( attributes.items ).toHaveLength( 1 );
+	expect( attributes.items[ 0 ] ).toMatchObject( {
+		beforeId: 8,
+		afterId: 7,
+	} );
+} );
+
+it( 'does not take the focus into a block that is not selected', () => {
+	render( false );
+	act( () => {
+		mockPlaceholders[ 'Before image' ].onSelect( uploaded( 8 ) );
+	} );
+	render( false );
+	expect( container.querySelectorAll( 'img' ) ).toHaveLength( 1 );
+	expect( document.activeElement ).toBe( document.body );
 } );
