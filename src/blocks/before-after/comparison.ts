@@ -4,7 +4,12 @@
  * nothing here prevents the default of a touch or measures an image.
  */
 
-import { directionOfTravel, pointToValue } from './position';
+import {
+	directionOfTravel,
+	dragToValue,
+	pointToValue,
+	START_POSITION,
+} from './position';
 import type { Hold } from './position';
 
 /** The share of the before image. The stylesheet draws everything from it. */
@@ -59,7 +64,7 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 		const value = parseFloat(
 			view.getComputedStyle( frame ).getPropertyValue( POSITION )
 		);
-		return Number.isNaN( value ) ? 50 : value;
+		return Number.isNaN( value ) ? START_POSITION : value;
 	};
 
 	const tellInput = ( value: number ) => {
@@ -78,9 +83,6 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 		tellInput( value );
 	};
 
-	const valueAt = ( { clientX }: PointerEvent, from: Press ) =>
-		pointToValue( clientX, from.frame, from.direction, from.hold );
-
 	const startDrag = ( from: Press ) => {
 		from.isDragging = true;
 		wrapper.classList.add( 'is-dragging' );
@@ -96,6 +98,11 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 	const onDown = ( event: PointerEvent ) => {
 		const target = event.target as Element;
 		const isHandle = !! target.closest( HANDLE );
+		// A comparison that was taken out of the page during a press never heard
+		// of its end.
+		if ( press && ! frame.hasPointerCapture( press.pointerId ) ) {
+			forget();
+		}
 		// Two fingers zoom the page. The first one is no tap and no drag then.
 		if ( press && ! press.isDragging && ! event.isPrimary ) {
 			forget();
@@ -152,7 +159,14 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 			}
 			startDrag( press );
 		}
-		moveTo( valueAt( event, press ) );
+		moveTo(
+			dragToValue(
+				event.clientX,
+				press.frame,
+				press.direction,
+				press.hold
+			)
+		);
 	};
 
 	const onUp = ( event: PointerEvent ) => {
@@ -165,7 +179,9 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 				event.clientY - press.y
 			) && event.timeStamp - press.time < TAP_TIME;
 		if ( ! press.isDragging && ( press.isMouse || isTap ) ) {
-			moveTo( valueAt( event, press ) );
+			moveTo(
+				pointToValue( event.clientX, press.frame, press.direction )
+			);
 		}
 		forget();
 	};

@@ -2,14 +2,19 @@
  * Before/After Block - The math of the divider.
  */
 
+/** Where the divider stands when nothing else is known, in percent. */
+export const START_POSITION = 50;
+
 /** Travel in px after which a press of a finger is no tap any more. */
 const SLOP = 8;
 
-/** This near to an edge of the frame, in px, the pointer means the end. */
+/** This near to an edge of the frame, in px, a drag is at the end. */
 const REACH = 8;
 
-/** Where the way to the end begins to stretch, in px from the edge. */
+/** Where the way of a drag to the end begins to stretch, in px from the edge. */
 const STRETCH = 48;
+
+type Edges = Pick< DOMRect, 'left' | 'right' >;
 
 /** How a handle is held. Its center is seldom hit exactly. */
 export interface Hold {
@@ -20,8 +25,33 @@ export interface Hold {
 }
 
 /**
- * The way to the edge that is 0. A pointer cannot always go as far as the
- * divider has to, so the last part of its way is stretched, without a jump.
+ * Place in px from the edge that is 0: in a right-to-left frame the right one.
+ * @param x
+ * @param root0
+ * @param root0.left
+ * @param root0.right
+ * @param direction
+ */
+const fromEdge = ( x: number, { left, right }: Edges, direction: string ) =>
+	direction === 'rtl' ? right - x : x - left;
+
+const toPercent = ( place: number, { left, right }: Edges ) =>
+	Math.min( Math.max( ( place / ( right - left ) ) * 100, 0 ), 100 );
+
+/**
+ * Turns a point into the share of the before image.
+ *
+ * @param x         Place from the left edge of the window, in px.
+ * @param frame     The frame, as `getBoundingClientRect()` gives it.
+ * @param direction Direction of the frame.
+ * @return A number from 0 to 100.
+ */
+export const pointToValue = ( x: number, frame: Edges, direction: string ) =>
+	toPercent( fromEdge( x, frame, direction ), frame );
+
+/**
+ * The last part of a drag to the edge that is 0. A pointer cannot always go as
+ * far as the divider has to, so this part of its way is stretched.
  *
  * @param passed   Place of the pointer from the edge, in px.
  * @param start    Where the stretched part begins, in px from the edge.
@@ -37,31 +67,28 @@ const towardsEdge = ( passed: number, start: number, distance: number ) => {
 };
 
 /**
- * Turns the place of a pointer into the share of the before image.
+ * Turns the place of a dragging pointer into the share of the before image. It
+ * reaches both ends however the handle is held, and never jumps.
  *
- * @param x           Place from the left edge of the window, in px.
- * @param frame       The frame, as `getBoundingClientRect()` gives it.
- * @param frame.left
- * @param frame.right
- * @param direction   Direction of the frame. In `rtl` its right edge is 0.
- * @param hold        How the handle is held. Without it the divider goes to
- *                    the pointer.
+ * @param x         Place from the left edge of the window, in px.
+ * @param frame     The frame, as `getBoundingClientRect()` gives it.
+ * @param direction Direction of the frame.
+ * @param hold      How the handle is held. A drag on the picture has none: the
+ *                  divider goes to the pointer.
  * @return A number from 0 to 100.
  */
-export const pointToValue = (
+export const dragToValue = (
 	x: number,
-	{ left, right }: Pick< DOMRect, 'left' | 'right' >,
+	frame: Edges,
 	direction: string,
 	hold?: Hold
 ) => {
-	const width = right - left;
-	const fromEdge = ( place: number ) =>
-		direction === 'rtl' ? right - place : place - left;
-	const passed = fromEdge( x );
+	const width = frame.right - frame.left;
+	const passed = fromEdge( x, frame, direction );
 
 	// The stretched parts leave out the place where the handle was taken.
 	const stretch = Math.min( STRETCH, width / 2 );
-	const held = hold ? fromEdge( hold.x ) : width / 2;
+	const held = hold ? fromEdge( hold.x, frame, direction ) : width / 2;
 	const distance = hold ? ( hold.value / 100 ) * width - held : 0;
 	const start = Math.min( stretch, held );
 	const startOfEnd = Math.min( stretch, width - held );
@@ -72,7 +99,7 @@ export const pointToValue = (
 	} else if ( width - passed < startOfEnd ) {
 		place = width - towardsEdge( width - passed, startOfEnd, -distance );
 	}
-	return Math.min( Math.max( ( place / width ) * 100, 0 ), 100 );
+	return toPercent( place, frame );
 };
 
 /**

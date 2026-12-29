@@ -1,7 +1,7 @@
 /**
  * The math of the divider.
  */
-import { directionOfTravel, pointToValue } from '../position';
+import { directionOfTravel, dragToValue, pointToValue } from '../position';
 
 /** A frame that starts 100px from the left and is 400px wide. */
 const FRAME = { left: 100, right: 500 };
@@ -36,17 +36,19 @@ describe( 'pointToValue', () => {
 	it( 'keeps the fraction, so that a wide picture moves smoothly', () => {
 		expect( pointToValue( 201, FRAME, 'ltr' ) ).toBe( 25.25 );
 	} );
+
+	it( 'is exact near an edge too: only a drag is stretched', () => {
+		expect( pointToValue( 104, FRAME, 'ltr' ) ).toBe( 1 );
+		expect( pointToValue( 120, FRAME, 'ltr' ) ).toBe( 5 );
+	} );
 } );
 
-describe.each( [ 'ltr', 'rtl' ] )( 'the way to the ends, %s', ( direction ) => {
-	/**
-	 * Places from the edge that is 0, in a frame of 400px.
-	 * @param place
-	 */
+describe.each( [ 'ltr', 'rtl' ] )( 'dragToValue, %s', ( direction ) => {
+	// A place in px from the edge that is 0, in a frame of 400px.
 	const at = ( place ) =>
 		direction === 'rtl' ? FRAME.right - place : FRAME.left + place;
 	const value = ( place, hold ) =>
-		pointToValue( at( place ), FRAME, direction, hold );
+		dragToValue( at( place ), FRAME, direction, hold );
 
 	/** Each way to hold the handle: place of the press, and the position. */
 	const holds = [
@@ -77,8 +79,9 @@ describe.each( [ 'ltr', 'rtl' ] )( 'the way to the ends, %s', ( direction ) => {
 		for ( let place = 0.5; place <= 400; place += 0.5 ) {
 			const now = value( place, hold );
 			expect( now ).toBeGreaterThanOrEqual( before - 1e-9 );
-			// Half a px of the pointer is never more than 2px of the divider.
-			expect( now - before ).toBeLessThan( 0.5 );
+			// Under 4px of the divider for half a px of the pointer, also where
+			// the handle is held at the very edge.
+			expect( now - before ).toBeLessThan( 1 );
 			before = now;
 		}
 	} );
@@ -86,9 +89,10 @@ describe.each( [ 'ltr', 'rtl' ] )( 'the way to the ends, %s', ( direction ) => {
 	it.each( holds.slice( 1 ) )(
 		'starts where the divider is, held %s',
 		( _, hold ) => {
-			expect(
-				pointToValue( hold.x, FRAME, direction, hold )
-			).toBeCloseTo( hold.value, 9 );
+			expect( dragToValue( hold.x, FRAME, direction, hold ) ).toBeCloseTo(
+				hold.value,
+				9
+			);
 		}
 	);
 
@@ -102,7 +106,7 @@ describe.each( [ 'ltr', 'rtl' ] )( 'the way to the ends, %s', ( direction ) => {
 it( 'reaches both ends of a frame that is narrower than both ways', () => {
 	const small = { left: 0, right: 60 };
 	expect(
-		[ 5, 30, 55 ].map( ( x ) => pointToValue( x, small, 'ltr' ) )
+		[ 5, 30, 55 ].map( ( x ) => dragToValue( x, small, 'ltr' ) )
 	).toEqual( [ 0, 50, 100 ] );
 } );
 

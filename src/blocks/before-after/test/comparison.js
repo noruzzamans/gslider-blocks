@@ -48,7 +48,9 @@ const add = ( { inside, direction = 'ltr', start = '50%' } = {} ) => {
 		width: WIDTH,
 		height: HEIGHT,
 	} ) );
-	frame.setPointerCapture = jest.fn();
+	let captured = null;
+	frame.setPointerCapture = jest.fn( ( id ) => ( captured = id ) );
+	frame.hasPointerCapture = ( id ) => captured === id;
 	started.set( frame, { start } );
 	const stop = initComparison( wrapper );
 	stops.push( stop );
@@ -63,6 +65,11 @@ const add = ( { inside, direction = 'ltr', start = '50%' } = {} ) => {
 		/** What the script wrote, or an empty string. */
 		moved: () => frame.style.getPropertyValue( '--gslider-ba-position' ),
 		says: () => [ input.value, input.getAttribute( 'aria-valuetext' ) ],
+		/** What the browser does when the comparison leaves the page. */
+		takeOut: () => {
+			captured = null;
+			wrapper.remove();
+		},
 		startsAt: ( value ) => started.set( frame, { start: value } ),
 	};
 };
@@ -373,6 +380,44 @@ it( 'leaves the picture to a second finger, which zooms the page', () => {
 	expect( moved() ).toBe( '' );
 } );
 
+it( 'works again after it was taken out of the page during a drag', () => {
+	const { wrapper, picture, handle, moved, takeOut } = add();
+	send( handle, 'down', 200, 150, FINGER );
+	send( handle, 'move', 160, 150, FINGER );
+	takeOut();
+	// The finger is lifted somewhere else, and the comparison comes back.
+	document.body.append( wrapper );
+	send( picture, 'down', 100, 40, { ...FINGER, pointerId: 11 } );
+	expect( wrapper.classList ).not.toContain( 'is-dragging' );
+	send( picture, 'up', 100, 40, { ...FINGER, pointerId: 11 } );
+	expect( moved() ).toBe( '25%' );
+} );
+
+it( 'stays with the finger that holds the handle when a mouse is pressed', () => {
+	const { frame, picture, handle, moved } = add();
+	send( handle, 'down', 200, 150, FINGER );
+	send( picture, 'down', 300, 40 );
+	send( picture, 'move', 320, 40 );
+	send( picture, 'up', 320, 40 );
+	expect( moved() ).toBe( '' );
+	send( frame, 'move', 160, 150, FINGER );
+	expect( moved() ).toBe( '40%' );
+} );
+
+it( 'takes a press on the frame itself, where no image is under it', () => {
+	const { frame, moved } = add();
+	send( frame, 'down', 100, 40 );
+	send( frame, 'up', 100, 40 );
+	expect( moved() ).toBe( '25%' );
+} );
+
+it( 'jumps exactly to a tap near an edge', () => {
+	const { picture, moved } = add();
+	send( picture, 'down', 20, 40, FINGER );
+	send( picture, 'up', 20, 40, FINGER );
+	expect( moved() ).toBe( '5%' );
+} );
+
 it( 'reaches both ends in one drag of the handle', () => {
 	const { frame, handle, moved } = add( { start: '0%' } );
 	send( handle, 'down', 40, 150, FINGER );
@@ -491,10 +536,15 @@ it( 'only adds passive pointer listeners, and takes them all away', () => {
 		window.EventTarget.prototype,
 		'addEventListener'
 	);
-	const { wrapper, frame, picture, handle, moved, stop } = add();
-	const own = added.mock.calls.filter( ( [ type ] ) =>
-		/pointer/.test( type )
+	const removed = jest.spyOn(
+		window.EventTarget.prototype,
+		'removeEventListener'
 	);
+	const { wrapper, frame, picture, handle, moved, stop } = add();
+	const isOwn = ( [ type ] ) => /pointer|selectstart/.test( type );
+	const all = added.mock.calls.filter( isOwn );
+	const own = all.filter( ( [ type ] ) => type !== 'selectstart' );
+	expect( all ).toHaveLength( own.length + 1 );
 	expect( own.map( ( [ type ] ) => type ).sort() ).toEqual( [
 		'lostpointercapture',
 		'pointercancel',
@@ -509,6 +559,11 @@ it( 'only adds passive pointer listeners, and takes them all away', () => {
 	// Stopped in the middle of a drag, as when the block is deselected.
 	send( handle, 'down', 200, 150 );
 	stop();
+	const pairs = ( { mock } ) =>
+		mock.calls
+			.filter( isOwn )
+			.map( ( [ type, listener ] ) => [ type, listener ] );
+	expect( pairs( removed ) ).toEqual( pairs( added ) );
 	expect( wrapper.classList ).not.toContain( 'is-dragging' );
 	send( frame, 'move', 100, 150 );
 	send( picture, 'down', 100, 40 );
