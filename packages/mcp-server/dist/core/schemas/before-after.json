@@ -143,6 +143,7 @@
     },
     "items": {
       "type": "array",
+      "role": "content",
       "default": [],
       "items": {
         "type": "object",
