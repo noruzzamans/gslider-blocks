@@ -2195,7 +2195,7 @@ test( 'the images of a comparison can be changed in a locked pattern', async ( {
 test( 'the cases of a comparison are added, copied, moved and removed with the keyboard', async ( {
 	page,
 } ) => {
-	await openEditor( page, '/wp-admin/post-new.php?post_type=page' );
+	await openEditor( page, '/wp-admin/post-new.php' );
 	await page.evaluate( () => {
 		const { createBlock } = window.wp.blocks;
 		const images =
