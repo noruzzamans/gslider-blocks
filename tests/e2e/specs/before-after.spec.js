@@ -61,15 +61,19 @@ class Comparison {
 				root.querySelector( `.gslider-before-after-${ name }` );
 			const box = find( 'frame' ).getBoundingClientRect();
 			// An image is not hit where it is cut off.
-			const imageAt = ( x ) =>
-				document
+			const imageAt = ( x ) => {
+				const image = document
 					.elementsFromPoint( box.left + x, box.top + 10 )
 					.find( ( element ) =>
 						element.matches( '.gslider-before-after-image' )
-					)
-					?.classList.contains( 'is-before' )
+					);
+				if ( ! image ) {
+					return 'none';
+				}
+				return image.classList.contains( 'is-before' )
 					? 'before'
 					: 'after';
+			};
 			let shown = 0;
 			while ( shown < box.width && imageAt( shown + 0.5 ) === 'before' ) {
 				shown++;
@@ -80,6 +84,9 @@ class Comparison {
 			const input = find( 'range' );
 			return {
 				before: Math.round( ( shown / box.width ) * 100 ),
+				isAfterThere:
+					shown >= box.width ||
+					imageAt( box.width - 0.5 ) === 'after',
 				isHandleThere: Math.abs( center - line ) <= 1.5,
 				value: input.value,
 				text: input.getAttribute( 'aria-valuetext' ),
@@ -97,6 +104,7 @@ class Comparison {
 			.poll( () => this.look() )
 			.toEqual( {
 				before: value,
+				isAfterThere: true,
 				isHandleThere: true,
 				value: String( value ),
 				text: `${ value }% before`,
@@ -162,6 +170,20 @@ const open = async ( page, slug = 'before-after' ) => {
 };
 
 const scrolled = ( page ) => page.evaluate( () => window.scrollY );
+
+// The `page` of the tests notices an error that is thrown, not one that is logged.
+let logged = [];
+test.beforeEach( ( { page } ) => {
+	logged = [];
+	page.on( 'console', ( message ) => {
+		if ( message.type() === 'error' ) {
+			logged.push( message.text() );
+		}
+	} );
+} );
+test.afterEach( () => {
+	expect( logged, 'errors in the console' ).toEqual( [] );
+} );
 
 test( 'before-after: the handle follows the mouse and stops at both ends', async ( {
 	page,
@@ -551,6 +573,10 @@ for ( const [ reducedMotion, name ] of [
 		} );
 		await page.mouse.click( ...( await comparison.point( 80 ) ) );
 		await comparison.expectAt( 80 );
+		// The last place is noted with the next frame.
+		await expect
+			.poll( () => page.evaluate( () => window.e2ePlaces.length ) )
+			.toBeGreaterThan( 1 );
 		const count = await page.evaluate( () => window.e2ePlaces.length );
 		if ( reducedMotion === 'reduce' ) {
 			// Where it was, and where it is.
