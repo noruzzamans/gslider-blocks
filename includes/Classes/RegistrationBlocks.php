@@ -111,24 +111,27 @@ if ( ! class_exists( RegistrationBlocks::class, false ) ) {
                 throw new \Exception( 'block.json not found for ' . esc_html( $block ) );
             }
 
-            if ( false === register_block_type( $block_dir ) ) {
+            $block_type = register_block_type( $block_dir );
+            if ( false === $block_type ) {
                 throw new \Exception( 'Block registration failed for ' . esc_html( $block ) );
             }
 
-            $this->prepare_view_script( sanitize_file_name( $block ) );
+            $this->prepare_view_script( sanitize_file_name( $block ), (array) $block_type->view_script_handles );
         }
 
         /**
-         * Applies defer and the Swiper dependency to a block's generated view-script handle.
+         * Applies defer to a block's generated view-script handle, and the Swiper dependency
+         * when the block's block.json names the Swiper handle in viewScript.
          *
          * This is the single place where block view scripts get the defer strategy.
          *
          * @since 1.2.0
          *
-         * @param string $slug Block folder slug (e.g. "image-slider").
+         * @param string   $slug                Block folder slug (e.g. "image-slider").
+         * @param string[] $view_script_handles View-script handles of the registered block type.
          * @return void
          */
-        private function prepare_view_script( string $slug ) {
+        private function prepare_view_script( string $slug, array $view_script_handles ) {
             $view_handle   = 'gslider-blocks-' . $slug . '-view-script';
             $swiper_handle = 'gslider-blocks-swiper-script';
 
@@ -137,6 +140,11 @@ if ( ! class_exists( RegistrationBlocks::class, false ) ) {
             }
 
             wp_script_add_data( $view_handle, 'strategy', 'defer' );
+
+            // A block that does not name Swiper in its block.json does without it.
+            if ( ! in_array( $swiper_handle, $view_script_handles, true ) ) {
+                return;
+            }
 
             // Only depend on Swiper when it is registered, otherwise WordPress would drop the view script.
             if ( ! wp_script_is( $swiper_handle, 'registered' ) ) {

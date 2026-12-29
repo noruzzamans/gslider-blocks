@@ -950,17 +950,26 @@ if ( ! function_exists( 'register_block_type' ) ) {
 		}
 		$registered_block_types[] = $file_or_folder;
 
-		$json_file = is_string( $file_or_folder ) ? rtrim( $file_or_folder, '/' ) . '/block.json' : '';
+		$json_file    = is_string( $file_or_folder ) ? rtrim( $file_or_folder, '/' ) . '/block.json' : '';
+		$view_handles = [];
 		if ( file_exists( $json_file ) ) {
 			$data = json_decode( file_get_contents( $json_file ), true );
 			if ( ! empty( $data['name'] ) ) {
-				$slug   = str_replace( 'gslider-blocks/', '', $data['name'] );
-				$handle = 'gslider-blocks-' . $slug . '-view-script';
-				wp_register_script( $handle, 'view.js', [], '1.0.0', true );
+				// As WordPress does: a "file:" entry is registered under a generated handle, any other entry is a handle already.
+				foreach ( (array) ( $data['viewScript'] ?? [] ) as $index => $entry ) {
+					if ( 0 === strpos( $entry, 'file:' ) ) {
+						$entry = str_replace( '/', '-', $data['name'] ) . '-view-script' . ( $index > 0 ? '-' . ( $index + 1 ) : '' );
+						wp_register_script( $entry, 'view.js', [], '1.0.0', true );
+					}
+					$view_handles[] = $entry;
+				}
 			}
 		}
 
-		return (object) [ 'name' => is_string( $file_or_folder ) ? basename( $file_or_folder ) : 'mock-block' ];
+		return (object) [
+			'name'                => is_string( $file_or_folder ) ? basename( $file_or_folder ) : 'mock-block',
+			'view_script_handles' => $view_handles,
+		];
 	}
 }
 if ( ! function_exists( 'get_queried_object_id' ) ) {
