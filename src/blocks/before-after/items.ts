@@ -1,6 +1,7 @@
 import type { ComparisonItem, Side } from './types';
 
-const EMPTY_ITEM: ComparisonItem = {
+/** Every key of an item. PHP has the same defaults in ItemDefaults. */
+export const EMPTY_ITEM: ComparisonItem = {
 	id: '',
 	beforeId: 0,
 	beforeUrl: '',
