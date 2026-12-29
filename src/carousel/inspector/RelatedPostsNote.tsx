@@ -1,5 +1,5 @@
 import { __ } from '@wordpress/i18n';
-import { Notice } from '@wordpress/components';
+import { Notice, PanelBody } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
 import { canRelatePosts } from '@Utils/relatedPosts';
 
@@ -42,12 +42,14 @@ const RelatedPostsNote = ( {
 		return null;
 	}
 	return (
-		<Notice status="info" isDismissible={ false }>
-			{ __(
-				'This is not a single post, so the normal posts show here. On a single post, the block shows related posts.',
-				'gslider-blocks'
-			) }
-		</Notice>
+		<PanelBody>
+			<Notice status="info" isDismissible={ false }>
+				{ __(
+					'This is not a single post, so the normal posts show here. On a single post, the block shows related posts.',
+					'gslider-blocks'
+				) }
+			</Notice>
+		</PanelBody>
 	);
 };
 
