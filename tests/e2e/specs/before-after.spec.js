@@ -21,6 +21,8 @@ class Comparison {
 		this.images = this.root.locator( '.gslider-before-after-image' );
 		this.handle = this.root.locator( '.gslider-before-after-handle' );
 		this.input = this.root.locator( '.gslider-before-after-range' );
+		/** Whether the before image is expected on the right. */
+		this.isMirrored = false;
 	}
 
 	/**
@@ -50,41 +52,55 @@ class Comparison {
 	}
 
 	/**
-	 * What a visitor sees: how much of the before image shows from the left, in
-	 * percent, and whether the handle stands where it ends.
+	 * What a visitor sees: how much of the before image shows from its side of
+	 * the frame, in percent, and whether the handle stands where it ends.
 	 *
 	 * @return {Promise<Object>} That, and what the range input says.
 	 */
 	look() {
-		return this.root.evaluate( ( root, edge ) => {
-			const find = ( name ) =>
-				root.querySelector( `.gslider-before-after-${ name }` );
-			const box = find( 'frame' ).getBoundingClientRect();
-			// An image is not hit where it is cut off.
-			const imageAt = ( x ) =>
-				document
-					.elementsFromPoint( box.left + x, box.top + 10 )
-					.find( ( element ) =>
-						element.matches( '.gslider-before-after-image' )
-					)
-					?.classList.contains( 'is-before' )
-					? 'before'
-					: 'after';
-			let shown = 0;
-			while ( shown < box.width && imageAt( shown + 0.5 ) === 'before' ) {
-				shown++;
-			}
-			const handle = find( 'handle' ).getBoundingClientRect();
-			const center = handle.left + handle.width / 2 - box.left;
-			const line = Math.min( Math.max( shown, edge ), box.width - edge );
-			const input = find( 'range' );
-			return {
-				before: Math.round( ( shown / box.width ) * 100 ),
-				isHandleThere: Math.abs( center - line ) <= 1.5,
-				value: input.value,
-				text: input.getAttribute( 'aria-valuetext' ),
-			};
-		}, EDGE );
+		return this.root.evaluate(
+			( root, [ edge, isMirrored ] ) => {
+				const find = ( name ) =>
+					root.querySelector( `.gslider-before-after-${ name }` );
+				const box = find( 'frame' ).getBoundingClientRect();
+				const fromSide = ( x ) =>
+					isMirrored ? box.right - x : x - box.left;
+				// An image is not hit where it is cut off.
+				const imageAt = ( x ) =>
+					document
+						.elementsFromPoint(
+							isMirrored ? box.right - x : box.left + x,
+							box.top + 10
+						)
+						.find( ( element ) =>
+							element.matches( '.gslider-before-after-image' )
+						)
+						?.classList.contains( 'is-before' )
+						? 'before'
+						: 'after';
+				let shown = 0;
+				while (
+					shown < box.width &&
+					imageAt( shown + 0.5 ) === 'before'
+				) {
+					shown++;
+				}
+				const handle = find( 'handle' ).getBoundingClientRect();
+				const center = fromSide( handle.left + handle.width / 2 );
+				const line = Math.min(
+					Math.max( shown, edge ),
+					box.width - edge
+				);
+				const input = find( 'range' );
+				return {
+					before: Math.round( ( shown / box.width ) * 100 ),
+					isHandleThere: Math.abs( center - line ) <= 1.5,
+					value: input.value,
+					text: input.getAttribute( 'aria-valuetext' ),
+				};
+			},
+			[ EDGE, this.isMirrored ]
+		);
 	}
 
 	/**
@@ -133,7 +149,8 @@ class Comparison {
 			await mouse.move( ...( await this.point( stop, 50 ) ), {
 				steps: 6,
 			} );
-			await this.expectAt( Math.min( Math.max( stop, 0 ), 100 ) );
+			const place = Math.min( Math.max( stop, 0 ), 100 );
+			await this.expectAt( this.isMirrored ? 100 - place : place );
 		}
 		await mouse.up();
 	}
@@ -568,4 +585,21 @@ test.describe( 'before-after without scripts', () => {
 		const comparison = await open( page );
 		await comparison.expectAt( 50 );
 	} );
+} );
+
+test( 'before-after: swapped sides turn the picture, the mouse and the keys around', async ( {
+	page,
+} ) => {
+	const comparison = await open( page, 'before-after-swapped' );
+	comparison.isMirrored = true;
+	await comparison.expectAt( 50 );
+	// To the right: more of the after image.
+	await comparison.drag( 70 );
+	await page.mouse.click( ...( await comparison.point( 40 ) ) );
+	await comparison.expectAt( 60 );
+	await comparison.input.focus();
+	await page.keyboard.press( 'ArrowLeft' );
+	await comparison.expectAt( 61 );
+	await page.keyboard.press( 'ArrowRight' );
+	await comparison.expectAt( 60 );
 } );
