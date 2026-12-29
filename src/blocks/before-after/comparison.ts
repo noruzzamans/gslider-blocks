@@ -5,6 +5,7 @@
  */
 
 import { directionOfTravel, pointToValue } from './position';
+import type { Hold } from './position';
 
 /** The share of the before image. The stylesheet draws everything from it. */
 const POSITION = '--gslider-ba-position';
@@ -28,8 +29,8 @@ interface Press {
 	/** The position the script had written before, or an empty string. */
 	written: string;
 	isDragging: boolean;
-	/** From the pointer to the divider: the handle is not always hit in its center. */
-	offset: number;
+	/** Only for a press on the handle. */
+	hold?: Hold;
 }
 
 /**
@@ -78,7 +79,7 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 	};
 
 	const valueAt = ( { clientX }: PointerEvent, from: Press ) =>
-		pointToValue( clientX + from.offset, from.frame, from.direction );
+		pointToValue( clientX, from.frame, from.direction, from.hold );
 
 	const startDrag = ( from: Press ) => {
 		from.isDragging = true;
@@ -95,6 +96,11 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 	const onDown = ( event: PointerEvent ) => {
 		const target = event.target as Element;
 		const isHandle = !! target.closest( HANDLE );
+		// Two fingers zoom the page. The first one is no tap and no drag then.
+		if ( press && ! press.isDragging && ! event.isPrimary ) {
+			forget();
+			return;
+		}
 		if (
 			press ||
 			! event.isPrimary ||
@@ -104,26 +110,19 @@ export const initComparison = ( wrapper: HTMLElement ): ( () => void ) => {
 			return;
 		}
 
-		const rect = frame.getBoundingClientRect();
-		const { direction } = view.getComputedStyle( frame );
 		press = {
 			pointerId: event.pointerId,
 			x: event.clientX,
 			y: event.clientY,
 			time: event.timeStamp,
 			isMouse: event.pointerType === 'mouse',
-			frame: rect,
-			direction,
+			frame: frame.getBoundingClientRect(),
+			direction: view.getComputedStyle( frame ).direction,
 			written: frame.style.getPropertyValue( POSITION ),
 			isDragging: false,
-			offset: 0,
 		};
 		if ( isHandle ) {
-			const passed =
-				( currentValue() / 100 ) * ( rect.right - rect.left );
-			const divider =
-				direction === 'rtl' ? rect.right - passed : rect.left + passed;
-			press.offset = divider - event.clientX;
+			press.hold = { x: event.clientX, value: currentValue() };
 			startDrag( press );
 		}
 		frame.setPointerCapture( event.pointerId );

@@ -358,6 +358,30 @@ it( 'ignores a second finger', () => {
 	expect( moved() ).toBe( '25%' );
 } );
 
+it( 'leaves the picture to a second finger, which zooms the page', () => {
+	const { picture, moved } = add();
+	const second = { pointerType: 'touch', pointerId: 9, isPrimary: false };
+	send( picture, 'down', 200, 100, FINGER );
+	time += 100;
+	send( picture, 'down', 240, 100, second );
+	// Both go sideways, before the browser takes them.
+	send( picture, 'move', 150, 100, FINGER );
+	send( picture, 'move', 290, 100, second );
+	expect( moved() ).toBe( '' );
+	send( picture, 'up', 150, 100, FINGER );
+	send( picture, 'up', 290, 100, second );
+	expect( moved() ).toBe( '' );
+} );
+
+it( 'reaches both ends in one drag of the handle', () => {
+	const { frame, handle, moved } = add( { start: '0%' } );
+	send( handle, 'down', 40, 150, FINGER );
+	send( frame, 'move', 393, 150, FINGER );
+	expect( moved() ).toBe( '100%' );
+	send( frame, 'move', 7, 150, FINGER );
+	expect( moved() ).toBe( '0%' );
+} );
+
 it( 'keeps a drag when the browser moves the finger from the image to the frame', () => {
 	const { picture, handle, frame, moved } = add();
 	send( handle, 'down', 200, 150, FINGER );
