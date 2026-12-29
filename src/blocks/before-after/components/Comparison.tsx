@@ -1,47 +1,14 @@
 import { __ } from '@wordpress/i18n';
-import { EMPTY_ITEM } from '../items';
-import type { BeforeAfterAttributes, ComparisonItem, Side } from '../types';
+import imageOf from '../imageOf';
+import type { LibraryImages } from '../imageOf';
+import { completeItem } from '../items';
+import type { BeforeAfterAttributes, Side } from '../types';
 import { START_POSITION } from '../wrapperProps';
-
-/** What the media library knows about an image. */
-export interface LibraryImage {
-	url: string;
-	alt: string;
-	width: number;
-	height: number;
-}
 
 interface ComparisonProps {
 	attributes: Pick< BeforeAfterAttributes, 'items' >;
-	/** Per attachment ID. An attachment that is not in it shows its stored address. */
-	media?: Partial< Record< number, LibraryImage > >;
+	media?: LibraryImages;
 }
-
-/**
- * The image of one side, as BeforeAfterRenderer::image_of() decides it.
- *
- * @param item  The comparison.
- * @param side  Which image.
- * @param media What the media library knows.
- * @return Attributes of the image; the address is empty without an image.
- */
-const imageOf = (
-	item: ComparisonItem,
-	side: Side,
-	media: NonNullable< ComparisonProps[ 'media' ] >
-) => {
-	const alt = item[ `${ side }Alt` ];
-	const library = media[ item[ `${ side }Id` ] ];
-	return library
-		? {
-				src: library.url,
-				alt: alt || library.alt.trim(),
-				// An SVG has no stored size: 0 would hide it.
-				width: library.width || undefined,
-				height: library.height || undefined,
-		  }
-		: { src: item[ `${ side }Url` ], alt };
-};
 
 /**
  * The comparison as the page shows it: the first item that has both images.
@@ -56,7 +23,7 @@ const imageOf = (
 const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
 	const images = attributes.items
 		.map( ( stored ) => {
-			const item = { ...EMPTY_ITEM, ...stored };
+			const item = completeItem( stored );
 			return {
 				before: imageOf( item, 'before', media ),
 				after: imageOf( item, 'after', media ),
@@ -103,10 +70,9 @@ const Comparison = ( { attributes, media = {} }: ComparisonProps ) => {
 						'Compare before and after',
 						'gslider-blocks'
 					) }
-					aria-valuetext={ valueText.replace(
-						'{value}',
-						String( START_POSITION )
-					) }
+					aria-valuetext={ valueText
+						.split( '{value}' )
+						.join( String( START_POSITION ) ) }
 					data-value-text={ valueText }
 				/>
 				<div

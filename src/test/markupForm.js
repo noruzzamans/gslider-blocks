@@ -7,7 +7,7 @@ describe( 'markupForm', () => {
 	it( 'puts each tag and each text on a line of its own', () => {
 		expect(
 			markupForm( '<p>One <b>two</b><br/>three</p><!-- note --><hr>' )
-		).toBe( '<p>\nOne\n<b>\ntwo\n</b>\n<br>\nthree\n</p>\n<hr>\n' );
+		).toBe( '<p>\nOne \n<b>\ntwo\n</b>\n<br>\nthree\n</p>\n<hr>\n' );
 	} );
 
 	it( 'sorts the attributes and writes names in lower case', () => {
@@ -43,8 +43,22 @@ describe( 'markupForm', () => {
 	} );
 
 	it( 'trims text and drops empty text, but keeps a no-break space', () => {
-		expect( markupForm( '<i> \n a \t b </i> <b>\u00a0</b>' ) ).toBe(
-			'<i>\na b\n</i>\n<b>\n\u00a0\n</b>\n'
+		expect(
+			markupForm( '<p> \n a \t b </p> <div> <p>\u00a0</p>\n</div>' )
+		).toBe( '<p>\na b\n</p>\n<div>\n<p>\n\u00a0\n</p>\n</div>\n' );
+	} );
+
+	// The PHP test of a block that builds this form checks the same pairs.
+	it.each( [
+		[ '<p>Photo by <a>Ann</a></p>', '<p>Photo by<a>Ann</a></p>' ],
+		[ '<p><a>Ann</a> took it</p>', '<p><a>Ann</a>took it</p>' ],
+		[ '<p>by<a> Ann</a></p>', '<p>by<a>Ann</a></p>' ],
+		[ '<p><a>Ann </a>took it</p>', '<p><a>Ann</a>took it</p>' ],
+		[ '<p><b>a</b> <i>b</i></p>', '<p><b>a</b><i>b</i></p>' ],
+	] )( 'tells %s from %s', ( spaced, joined ) => {
+		expect( markupForm( spaced ) ).not.toBe( markupForm( joined ) );
+		expect( markupForm( spaced.replace( / /g, ' \n\t' ) ) ).toBe(
+			markupForm( spaced )
 		);
 	} );
 

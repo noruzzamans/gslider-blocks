@@ -7,8 +7,11 @@
  * - Attributes in alphabetical order, names in lower case, values in double quotes.
  * - `class` with one space between names, `style` with trimmed declarations
  *   joined by `;`. Both keep their order.
- * - Text trimmed, each run of white space as one space, empty text dropped.
- *   A no-break space is not white space here.
+ * - Text with each run of white space as one space. The space at its edge stays
+ *   where it touches an inline element, because it shows on the page: beside
+ *   one, or at the edge inside one. Every other text is trimmed, and white space
+ *   alone counts only between two inline elements. A no-break space is not white
+ *   space here.
  */
 
 const VOID_TAGS = [
@@ -27,13 +30,60 @@ const VOID_TAGS = [
 	'wbr',
 ];
 
+const INLINE_TAGS = [
+	'a',
+	'abbr',
+	'b',
+	'bdi',
+	'bdo',
+	'button',
+	'cite',
+	'code',
+	'del',
+	'em',
+	'i',
+	'img',
+	'input',
+	'ins',
+	'kbd',
+	'mark',
+	'q',
+	's',
+	'small',
+	'span',
+	'strong',
+	'sub',
+	'sup',
+	'svg',
+	'time',
+	'u',
+];
+
 const ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 
 const escaped = ( text ) =>
 	text.replace( /[&<>"]/g, ( sign ) => ENTITIES[ sign ] );
 
-const singleSpaced = ( text ) =>
-	text.replace( /[ \t\n\f\r]+/g, ' ' ).replace( /^ | $/g, '' );
+const collapsed = ( text ) => text.replace( /[ \t\n\f\r]+/g, ' ' );
+
+const singleSpaced = ( text ) => collapsed( text ).replace( /^ | $/g, '' );
+
+const isInline = ( node ) =>
+	INLINE_TAGS.includes( node?.nodeName.toLowerCase() );
+
+const textOf = ( { data, previousSibling, nextSibling, parentNode } ) => {
+	const text = collapsed( data );
+	if ( text === ' ' ) {
+		return isInline( previousSibling ) && isInline( nextSibling )
+			? text
+			: '';
+	}
+	const start = isInline( previousSibling ?? parentNode );
+	const end = isInline( nextSibling ?? parentNode );
+	return text
+		.replace( /^ /, start ? ' ' : '' )
+		.replace( / $/, end ? ' ' : '' );
+};
 
 const valueOf = ( name, value ) => {
 	if ( name === 'class' ) {
@@ -51,7 +101,7 @@ const valueOf = ( name, value ) => {
 
 const linesOf = ( node, leftOut ) => {
 	if ( node.nodeType === node.TEXT_NODE ) {
-		const text = singleSpaced( node.data );
+		const text = textOf( node );
 		return text ? [ escaped( text ) ] : [];
 	}
 	if ( node.nodeType !== node.ELEMENT_NODE ) {

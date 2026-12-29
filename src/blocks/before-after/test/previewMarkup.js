@@ -16,6 +16,11 @@ const fs = require( 'fs' );
 const path = require( 'path' );
 
 /**
+ * WordPress dependencies
+ */
+import { resetLocaleData, setLocaleData } from '@wordpress/i18n';
+
+/**
  * Internal dependencies
  */
 import attributeDefinitions from '../attributes';
@@ -102,6 +107,19 @@ describe( 'The markup of the editor preview', () => {
 		} );
 		expect( html ).toContain( 'src="https://example.com/drawing.svg"' );
 		expect( html ).not.toMatch( / (width|height)=/ );
+	} );
+
+	it( 'fills in the start position wherever a translation has it', () => {
+		setLocaleData(
+			{ '{value}% before': [ '{value} % avant ({value})' ] },
+			'gslider-blocks'
+		);
+		const html = print( cases[ 0 ] );
+		resetLocaleData( {}, 'gslider-blocks' );
+		expect( html ).toContain( 'aria-valuetext="50 % avant (50)"' );
+		expect( html ).toContain(
+			'data-value-text="{value} % avant ({value})"'
+		);
 	} );
 
 	it( 'is empty without a complete comparison', () => {

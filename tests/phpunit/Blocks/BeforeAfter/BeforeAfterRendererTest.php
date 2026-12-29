@@ -68,13 +68,14 @@ function esc_attr( $text ) {
 }
 
 /**
- * Stub for WordPress esc_url(): drops a script address and escapes the rest.
+ * Stub for WordPress esc_url(): refuses a scheme that no image on a page has, and escapes the rest.
  *
  * @param string $url Address.
  * @return string Escaped address.
  */
 function esc_url( $url ) {
-	return preg_match( '/^\s*javascript:/i', (string) $url ) ? '' : str_replace( array( '&', "'", '"', '<', '>', ' ' ), array( '&#038;', '&#039;', '', '', '', '%20' ), (string) $url );
+	$url = trim( (string) $url );
+	return preg_match( '/^(?!(?:https?|ftps?):)[a-z][a-z\d+.-]*:/i', $url ) ? '' : str_replace( array( '&', "'", '"', '<', '>', ' ' ), array( '&#038;', '&#039;', '', '', '', '%20' ), $url );
 }
 
 /**
@@ -249,6 +250,7 @@ class BeforeAfterRendererTest {
 		$this->test_escaping();
 		$this->test_right_to_left();
 		$this->test_render_file();
+		$this->test_markup_form();
 		$this->test_editor_preview_markup();
 
 		echo "\nAll BeforeAfterRenderer unit tests passed successfully!\n";
@@ -467,6 +469,29 @@ class BeforeAfterRendererTest {
 	}
 
 	/**
+	 * The normal form keeps a space that shows on the page, and no other. The same pairs as in src/test/markupForm.js.
+	 *
+	 * @return void
+	 */
+	public function test_markup_form(): void {
+		foreach (
+			array(
+				'<p>Photo by <a>Ann</a></p>'  => '<p>Photo by<a>Ann</a></p>',
+				'<p><a>Ann</a> took it</p>'   => '<p><a>Ann</a>took it</p>',
+				'<p>by<a> Ann</a></p>'        => '<p>by<a>Ann</a></p>',
+				'<p><a>Ann </a>took it</p>'   => '<p><a>Ann</a>took it</p>',
+				'<p><b>a</b> <i>b</i></p>'    => '<p><b>a</b><i>b</i></p>',
+			) as $spaced => $joined
+		) {
+			$form = $this->markup_form( $spaced, array() );
+			$this->assert_true( $form !== $this->markup_form( $joined, array() ), "A space at an inline element counts: {$spaced}" );
+			$this->assert_same( $form, $this->markup_form( str_replace( ' ', " \n\t", $spaced ), array() ), 'More white space is the same as one space' );
+		}
+		$this->assert_same( "<p>\nOne \n<b>\ntwo\n</b>\n<br>\nthree\n</p>\n<hr>\n", $this->markup_form( '<p>One <b>two</b><br/>three</p><!-- note --><hr>', array() ), 'One tag or text per line' );
+		$this->assert_same( "<p>\na b\n</p>\n<div>\n<p>\n\u{a0}\n</p>\n</div>\n", $this->markup_form( "<p> \n a \t b </p> <div> <p>\u{a0}</p>\n</div>", array() ), 'Other text is trimmed, a no-break space stays' );
+	}
+
+	/**
 	 * The markup cases that the JavaScript test of the editor preview checks too.
 	 *
 	 * @return void
@@ -522,6 +547,26 @@ class BeforeAfterRendererTest {
 	}
 
 	/**
+	 * The normal form of a text: a space at its edge stays where it touches an inline element.
+	 *
+	 * @param DOMText $node Text.
+	 * @return string Text, empty when it shows nothing.
+	 */
+	private function text_form( DOMText $node ): string {
+		$is_inline = static function ( ?DOMNode $element ): bool {
+			$tags = array( 'a', 'abbr', 'b', 'bdi', 'bdo', 'button', 'cite', 'code', 'del', 'em', 'i', 'img', 'input', 'ins', 'kbd', 'mark', 'q', 's', 'small', 'span', 'strong', 'sub', 'sup', 'svg', 'time', 'u' );
+			return $element && in_array( strtolower( $element->nodeName ), $tags, true );
+		};
+
+		$text = (string) preg_replace( '/[ \t\n\f\r]+/', ' ', $node->data );
+		if ( ' ' === $text ) {
+			return $is_inline( $node->previousSibling ) && $is_inline( $node->nextSibling ) ? $text : '';
+		}
+		$text = $is_inline( $node->previousSibling ?? $node->parentNode ) ? $text : ltrim( $text, ' ' );
+		return $is_inline( $node->nextSibling ?? $node->parentNode ) ? $text : rtrim( $text, ' ' );
+	}
+
+	/**
 	 * The normal form of one node with all inside it.
 	 *
 	 * @param DOMNode                 $node     Node.
@@ -537,7 +582,7 @@ class BeforeAfterRendererTest {
 		};
 
 		if ( $node instanceof DOMText ) {
-			$text = $single_spaced( $node->data );
+			$text = $this->text_form( $node );
 			return '' === $text ? '' : $escaped( $text ) . "\n";
 		}
 		if ( ! $node instanceof DOMElement ) {
