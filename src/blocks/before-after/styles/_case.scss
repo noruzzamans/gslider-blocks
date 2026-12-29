@@ -11,8 +11,12 @@
 	grid-template-columns: minmax(0, 760px) minmax(0, 1fr);
 	flex-grow: 1;
 
-	/* A theme can give it auto margins, which would leave it no width here. */
-	> * {
+	/*
+	 * A theme can give it auto margins, which would leave it no width here. The
+	 * arrows and the pagination of a carousel have their place from the whole
+	 * block, and not from the columns, which end where its padding begins.
+	 */
+	> :where(:not(.swiper-pagination, [class*="icon-wrapper"])) {
 		grid-column: 1 / -1;
 		width: 100%;
 	}
