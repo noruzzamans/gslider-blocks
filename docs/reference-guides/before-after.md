@@ -254,7 +254,7 @@ The value is the share of the before image, from 0% to 100%, always with the per
 
 So structure and behavior belong in `style.scss` and in the script. `blockStyle` is only for what the author set.
 
-For the arrows and the pagination, the selectors in `blockStyle` start with two classes of the wrapper, as in `.ID.gslider-before-after-wrapper .swiper-pagination-bullet`. CSS of a site that changes these parts needs one class more than that, or `!important`.
+For the arrows and the pagination, the selectors in `blockStyle` start with two classes of the wrapper, as in `.ID.gslider-before-after-wrapper .swiper-pagination-bullet`. Some have more, such as `.ID.gslider-before-after-wrapper .swiper-pagination.is-numbers .swiper-pagination-bullet-active`. CSS of a site has to be more specific than the rule it changes, or use `!important`.
 
 ## 7. Dashboard, REST and MCP
 

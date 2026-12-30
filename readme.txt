@@ -129,10 +129,10 @@ Show two pictures of the same thing, before and after, and let visitors compare 
 * Movement: A short hint when the comparison comes into view, an automatic sweep with a pause button, or a divider that moves with the page scroll
 * Images: Size of the file, aspect ratio for each device, fit, focus point, caption, credits, and a text or image watermark
 * Large View: A button opens the comparison large over the page, where it works the same, with buttons for the previous and the next case
-* Videos: Two video files instead of the images, which play together with one button
+* Videos: Two video files that play together with one button, for Wipe, Fade, Diagonal, and Curve; the two images show until the videos play
 * Case Content: A short line, title, text, details, and a button, below the comparison, as a card, beside it, or over the picture
 * Several Cases: One below the other, as a carousel with thumbnails, or as a grid with buttons that filter by category and a row to swipe on phones
-* Block Transforms: Convert two Image blocks, or a Gallery with two images, into a comparison, and a comparison back into two Image blocks
+* Block Transforms: Convert two Image blocks, or a Gallery with two images, into a comparison, and a single comparison without texts back into two Image blocks
 * Keyboard, screen reader, right-to-left and reduced-motion support
 
 == Key Features ==
