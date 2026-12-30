@@ -291,12 +291,17 @@ export default function Edit( {
 	};
 
 	// A layout with a place for the text shows it empty, too. Elsewhere the author
-	// asks for the fields.
-	const [ wantsText, setWantsText ] = useState< boolean | undefined >();
-	const hasEmptyFields = wantsText ?? contentLayout( attributes ) !== 'plain';
+	// asks for the fields. Another layout starts anew.
+	const layout = contentLayout( attributes );
+	const [ asked, setAsked ] = useState( {
+		layout,
+		isShown: layout !== 'plain',
+	} );
+	const hasEmptyFields =
+		asked.layout === layout ? asked.isShown : layout !== 'plain';
 	const isTextAsked = useRef( false );
 	const onToggleText = () => {
-		setWantsText( ! hasEmptyFields );
+		setAsked( { layout, isShown: ! hasEmptyFields } );
 		isTextAsked.current = ! hasEmptyFields;
 	};
 	useEffect( () => {
@@ -320,7 +325,7 @@ export default function Edit( {
 				...change: Parameters< typeof changes.storeText >
 			) => {
 				// A field that is emptied stays, with the cursor in it.
-				setWantsText( true );
+				setAsked( { layout, isShown: true } );
 				changes.storeText( ...change );
 			},
 		};

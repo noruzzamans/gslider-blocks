@@ -368,6 +368,26 @@ it( 'has a placeholder for each missing image, then the comparison', async () =>
 	expect( mockUndoSteps ).toHaveBeenCalledTimes( 2 );
 } );
 
+it( 'keeps an open library for its image when another image arrives', () => {
+	attributes.items = [ { ...BOTH, beforeUrl: '' } ];
+	render();
+	let id = 20;
+	// Which image each library of the toolbar sets.
+	const places = () => {
+		mockUploads.length = 0;
+		render();
+		return [ ...mockUploads ].map( ( { onSelect } ) => {
+			id++;
+			act( () => onSelect( uploaded( id ) ) );
+			const [ { beforeId, middleId, afterId } ] = attributes.items;
+			return [ beforeId, middleId, afterId ].indexOf( id );
+		} );
+	};
+	expect( places() ).toEqual( [ 0, 1, 2 ] );
+	attributes.items = [ BOTH ];
+	expect( places() ).toEqual( [ 0, 1, 2 ] );
+} );
+
 it( 'replaces an image from the toolbar and keeps the rest', () => {
 	attributes.items = [ BOTH ];
 	render();
@@ -867,6 +887,20 @@ describe( 'The content of the case', () => {
 		render( false );
 		expect( content() ).toEqual( [] );
 		render();
+		pressTool( 'Title and text' );
+		expect( content() ).toEqual( [] );
+	} );
+
+	it( 'starts anew with its fields in another layout', () => {
+		attributes.items = [ BOTH ];
+		attributes.caseTitleTag = 'h2';
+		render();
+		pressTool( 'Title and text' );
+		pressTool( 'Title and text' );
+		expect( content() ).toEqual( [] );
+		attributes.contentLayout = 'split';
+		render();
+		expect( content() ).toEqual( FIELDS );
 		pressTool( 'Title and text' );
 		expect( content() ).toEqual( [] );
 	} );

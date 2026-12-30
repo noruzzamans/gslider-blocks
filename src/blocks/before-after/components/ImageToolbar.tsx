@@ -14,6 +14,8 @@ import { __ } from '@wordpress/i18n';
 import type { ReactElement } from 'react';
 import type { ComparisonItem, ImageSide } from '../types';
 
+const ALL_SIDES: ImageSide[] = [ 'before', 'middle', 'after' ];
+
 const imageName = ( side: ImageSide ) =>
 	( {
 		before: __( 'Before image', 'gslider-blocks' ),
@@ -42,8 +44,6 @@ interface ImageToolbarProps {
 	onSwap?: () => void;
 }
 
-type OpenLibrary = () => void;
-
 /**
  * Block toolbar: a menu that replaces an image, and a button that exchanges the
  * before and the after image.
@@ -62,10 +62,11 @@ const ImageToolbar = ( {
 	onSwap,
 }: ImageToolbarProps ) => {
 	// The libraries are around the menu: one in it would go as the menu closes,
-	// before a file is chosen.
+	// before a file is chosen. Every side always has its own: an open library
+	// must not become the one of another side as an upload of that one ends.
 	const withLibraries = (
 		left: ImageSide[],
-		opens: OpenLibrary[]
+		opens: Partial< Record< ImageSide, () => void > >
 	): ReactElement => {
 		const [ side, ...others ] = left;
 		if ( side ) {
@@ -75,14 +76,14 @@ const ImageToolbar = ( {
 					value={ item[ `${ side }Id` ] }
 					onSelect={ ( media ) => onSelect( side, media as Media ) }
 					render={ ( { open } ) =>
-						withLibraries( others, [ ...opens, open ] )
+						withLibraries( others, { ...opens, [ side ]: open } )
 					}
 				/>
 			);
 		}
-		if ( opens.length === 1 ) {
+		if ( sides.length === 1 ) {
 			return (
-				<ToolbarButton onClick={ opens[ 0 ] }>
+				<ToolbarButton onClick={ opens[ sides[ 0 ] ] }>
 					{ __( 'Replace', 'gslider-blocks' ) }
 				</ToolbarButton>
 			);
@@ -92,9 +93,9 @@ const ImageToolbar = ( {
 				icon={ null }
 				text={ __( 'Replace', 'gslider-blocks' ) }
 				label={ __( 'Replace an image', 'gslider-blocks' ) }
-				controls={ sides.map( ( name, index ) => ( {
+				controls={ sides.map( ( name ) => ( {
 					title: imageName( name ),
-					onClick: opens[ index ],
+					onClick: opens[ name ],
 				} ) ) }
 			/>
 		);
@@ -104,7 +105,7 @@ const ImageToolbar = ( {
 		<BlockControls>
 			<ToolbarGroup>
 				<MediaUploadCheck>
-					{ withLibraries( sides, [] ) }
+					{ withLibraries( ALL_SIDES, {} ) }
 				</MediaUploadCheck>
 				{ onSwap && (
 					<ToolbarButton
