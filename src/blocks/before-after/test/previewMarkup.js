@@ -147,10 +147,10 @@ describe( 'The markup of the editor preview', () => {
 	);
 
 	it.each( [
-		[ 'wipe', 'Enlarge comparison' ],
-		[ 'switch', 'Image shown' ],
+		[ 'wipe', 'Enlarge comparison', 'buttons' ],
+		[ 'switch', 'Image shown', 'buttons' ],
 		[ 'switch', 'Hold to see after', 'hold' ],
-		[ 'spotlight', 'Show whole picture' ],
+		[ 'spotlight', 'Show whole picture', 'buttons' ],
 	] )( 'names the case in a control of %s: %s', ( type, name, mode ) => {
 		const { attributes } = cases.find( ( one ) => one.name === 'hero' );
 		const { id, beforeUrl, afterUrl } = attributes.items[ 0 ];
