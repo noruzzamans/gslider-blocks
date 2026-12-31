@@ -168,7 +168,7 @@ export default function SortableItem( {
 												value
 											)
 										}
-										help="Leave blank to hide description"
+										help={ __( 'Leave blank to hide description', 'gslider-blocks' ) }
 									/>
 									<TextControl
 										label={ __(
