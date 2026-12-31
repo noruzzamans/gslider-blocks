@@ -189,6 +189,14 @@ var attributes = {
     type: "string",
     default: "slide"
   },
+  enableParallax: {
+    type: "object",
+    default: {
+      Desktop: false,
+      Tablet: false,
+      Mobile: false
+    }
+  },
   mousewheelControl: {
     type: "boolean",
     default: false
@@ -2254,6 +2262,7 @@ function Save({ attributes: attributes2 }) {
     direction,
     carouselEffect,
     slideEffect,
+    enableParallax,
     mousewheelControl,
     keyboardNavigation,
     paginationType,
@@ -2342,6 +2351,12 @@ function Save({ attributes: attributes2 }) {
     Desktop: !!showPagination?.Desktop
   };
   const anyPaginationEnabled = paginationEnabled.Mobile || paginationEnabled.Tablet || paginationEnabled.Desktop;
+  const parallaxEnabled = {
+    Mobile: !!enableParallax?.Mobile,
+    Tablet: !!enableParallax?.Tablet,
+    Desktop: !!enableParallax?.Desktop
+  };
+  const anyParallaxEnabled = parallaxEnabled.Mobile || parallaxEnabled.Tablet || parallaxEnabled.Desktop;
   const showAutoplayProgress = autoplay && (enableAutoplayProgress?.Desktop || enableAutoplayProgress?.Tablet || enableAutoplayProgress?.Mobile);
   const anyTopDivider = enableTopDivider?.Desktop || enableTopDivider?.Tablet || enableTopDivider?.Mobile;
   const anyBottomDivider = enableBottomDivider?.Desktop || enableBottomDivider?.Tablet || enableBottomDivider?.Mobile;
@@ -2362,7 +2377,10 @@ function Save({ attributes: attributes2 }) {
         autoplay: getBreakpointAutoplay("Mobile"),
         navigation: { enabled: navigationEnabled.Mobile },
         pagination: { enabled: paginationEnabled.Mobile },
-        ...isGrabCursor && { grabCursor: true }
+        ...isGrabCursor && { grabCursor: true },
+        ...anyParallaxEnabled && {
+          parallax: { enabled: parallaxEnabled.Mobile }
+        }
       },
       768: {
         ...sliderType === "carousel" && {
@@ -2373,7 +2391,10 @@ function Save({ attributes: attributes2 }) {
         autoplay: getBreakpointAutoplay("Tablet"),
         navigation: { enabled: navigationEnabled.Tablet },
         pagination: { enabled: paginationEnabled.Tablet },
-        ...isGrabCursor && { grabCursor: true }
+        ...isGrabCursor && { grabCursor: true },
+        ...anyParallaxEnabled && {
+          parallax: { enabled: parallaxEnabled.Tablet }
+        }
       },
       1025: {
         ...sliderType === "carousel" && {
@@ -2384,7 +2405,10 @@ function Save({ attributes: attributes2 }) {
         autoplay: getBreakpointAutoplay("Desktop"),
         navigation: { enabled: navigationEnabled.Desktop },
         pagination: { enabled: paginationEnabled.Desktop },
-        ...isGrabCursor && { grabCursor: true }
+        ...isGrabCursor && { grabCursor: true },
+        ...anyParallaxEnabled && {
+          parallax: { enabled: parallaxEnabled.Desktop }
+        }
       }
     },
     ...direction === "vertical" && { direction: "vertical" },
@@ -2426,6 +2450,11 @@ function Save({ attributes: attributes2 }) {
       type: paginationType,
       dynamicBullets: paginationType === "bullets" ? dynamicBullets : false,
       clickable: true
+    },
+    // Only saved when enabled, so markup of existing blocks stays the same.
+    // On at init so Swiper tracks slide progress, breakpoints turn it off per device.
+    ...anyParallaxEnabled && {
+      parallax: { enabled: true }
     },
     // Creative effect settings if needed
     ...slideEffect === "creative" && {

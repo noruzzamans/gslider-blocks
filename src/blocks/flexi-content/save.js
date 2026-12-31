@@ -23,6 +23,7 @@ export default function Save( { attributes } ) {
 		direction,
 		carouselEffect,
 		slideEffect,
+		enableParallax,
 		mousewheelControl,
 		keyboardNavigation,
 		paginationType,
@@ -158,6 +159,15 @@ export default function Save( { attributes } ) {
 		paginationEnabled.Tablet ||
 		paginationEnabled.Desktop;
 
+	const parallaxEnabled = {
+		Mobile: !! enableParallax?.Mobile,
+		Tablet: !! enableParallax?.Tablet,
+		Desktop: !! enableParallax?.Desktop,
+	};
+	const anyParallaxEnabled =
+		parallaxEnabled.Mobile ||
+		parallaxEnabled.Tablet ||
+		parallaxEnabled.Desktop;
 	// Only output the progress bar when enabled, so markup of existing blocks stays the same
 	const showAutoplayProgress =
 		autoplay &&
@@ -203,6 +213,9 @@ export default function Save( { attributes } ) {
 				navigation: { enabled: navigationEnabled.Mobile },
 				pagination: { enabled: paginationEnabled.Mobile },
 				...( isGrabCursor && { grabCursor: true } ),
+				...( anyParallaxEnabled && {
+					parallax: { enabled: parallaxEnabled.Mobile },
+				} ),
 			},
 			768: {
 				...( sliderType === 'carousel' && {
@@ -216,6 +229,9 @@ export default function Save( { attributes } ) {
 				navigation: { enabled: navigationEnabled.Tablet },
 				pagination: { enabled: paginationEnabled.Tablet },
 				...( isGrabCursor && { grabCursor: true } ),
+				...( anyParallaxEnabled && {
+					parallax: { enabled: parallaxEnabled.Tablet },
+				} ),
 			},
 			1025: {
 				...( sliderType === 'carousel' && {
@@ -229,6 +245,9 @@ export default function Save( { attributes } ) {
 				navigation: { enabled: navigationEnabled.Desktop },
 				pagination: { enabled: paginationEnabled.Desktop },
 				...( isGrabCursor && { grabCursor: true } ),
+				...( anyParallaxEnabled && {
+					parallax: { enabled: parallaxEnabled.Desktop },
+				} ),
 			},
 		},
 
@@ -285,6 +304,12 @@ export default function Save( { attributes } ) {
 				paginationType === 'bullets' ? dynamicBullets : false,
 			clickable: true,
 		},
+
+		// Only saved when enabled, so markup of existing blocks stays the same.
+		// On at init so Swiper tracks slide progress, breakpoints turn it off per device.
+		...( anyParallaxEnabled && {
+			parallax: { enabled: true },
+		} ),
 
 		// Creative effect settings if needed
 		...( slideEffect === 'creative' && {

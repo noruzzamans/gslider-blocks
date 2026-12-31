@@ -23,7 +23,7 @@
       "carousel"
     ]
   },
-  "totalAttributes": 310,
+  "totalAttributes": 311,
   "slideItemSchema": {
     "type": "childBlock",
     "name": "gslider-blocks/flexi-content-item",
@@ -360,6 +360,14 @@
     "carouselEffect": {
       "type": "string",
       "default": "slide"
+    },
+    "enableParallax": {
+      "type": "object",
+      "default": {
+        "Desktop": false,
+        "Tablet": false,
+        "Mobile": false
+      }
     },
     "mousewheelControl": {
       "type": "boolean",
