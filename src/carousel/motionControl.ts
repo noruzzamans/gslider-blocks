@@ -203,6 +203,10 @@ const getMotionControl = (
 
 		/** Forget every hold without moving anything (reduced motion). */
 		reset() {
+			const swiper = getSwiper();
+			if ( swiper ) {
+				stopResume( swiper );
+			}
 			holds.clear();
 			resumeTarget = null;
 		},
