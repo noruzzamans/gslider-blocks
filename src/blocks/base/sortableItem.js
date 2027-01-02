@@ -201,7 +201,10 @@ export default function SortableItem( {
 												value
 											)
 										}
-										help={ __( 'Leave blank to hide button text', 'gslider-blocks' ) }
+										help={ __(
+											'Leave blank to hide button text',
+											'gslider-blocks'
+										) }
 									/>
 									<UrlControl
 										url={ item.primaryButtonLink }
