@@ -153,7 +153,10 @@ export default function SortableItem( {
 												value
 											)
 										}
-										help={ __( 'Leave blank to hide title', 'gslider-blocks' ) }
+										help={ __(
+											'Leave blank to hide title',
+											'gslider-blocks'
+										) }
 									/>
 									<TextareaControl
 										label={ __(
